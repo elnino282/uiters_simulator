@@ -54,10 +54,10 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   come from the shared `ItemCatalog` (`data/items/item_catalog.tres`, PD-079); the quest is
   `data/quests/quest_orientation_day.tres`.
 - `Net` (`NetClient`), `PlayerPicker` (finds a room member under the pointer) and `BubbleArranger` (each frame,
-  lifts the chat bubbles of the characters in view clear of each other and folds the rest to "…", using the pure
-  `BubbleLayout`).
+  lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
+  folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel`, `EmoteBar` (six preset lines sent through the chat), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel`, `EmoteBar` (four quick lines said to the room through the chat), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
@@ -73,7 +73,7 @@ account's look and the character creator. `ChatWiring` sends
 the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
-text size, bubbles, join lines). The shell clears the room's conversation only when the player joins a different room.
+text size, bubbles, join lines; `EXPRESSIONS_*`: `shows_expressions(peer)` decides whether a clap and the offer to clap show). The shell clears the room's conversation only when the player joins a different room.
 
 **Modes (PD-033, PD-044).** `ModeController` (`scripts/gameplay/mode_controller.gd`) allows one mode at a time:
 `EXPLORE`, `DIALOGUE`, `MAP`, `PHOTO`, `MENU`, `MINIGAME`. An overlay `request()`s a mode from `EXPLORE` and
@@ -190,6 +190,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
+| `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
 
@@ -216,24 +217,27 @@ connection; the client does not treat that as a lost connection, signs Google ou
 (`GoogleSignInWeb.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
 Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
 
-**Friends (PD-058).** `NetFriends` carries list, request, answer, removal and invite RPCs; `ServerFriends` applies
+**Friends (PD-058).** `NetFriends` carries list, request, answer and removal RPCs; `ServerFriends` applies
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
 the invite list of the versus lobby.
 
 **Moderation (PD-084).** `NetFriends` also carries `_block` and `_report` (a room member, by peer) and `_unblock`
-(by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`
-and `ServerMatches` the check. `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
+(by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`,
+`ServerMeets`, `ServerMatches` and `ServerPiano` the check. A block also ends what waits between the two
+(`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
 `deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days). On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
-hidden peers; the Bạn bè tab lists the blocked players with Bỏ chặn.
+hidden peers until the next room; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
-**Meeting invitations (PD-085).** The `MiniCard`'s Rủ chơi sends `NetFriends.meet(peer, spot)` (places in
-`MeetRules`); `ServerFriends.meet` checks and forwards it, `meet_reply` tells the inviter "coming" or "busy" once.
-`MeetWiring` (shell) shows the offer on `InviteCard` (with the inviter's level when it is another one) and, on Đồng ý,
-points `GuidanceWiring.set_meet_target` at the play spot or the inviter (their `LevelPresence` stand-in on a shared
-floor) until the player arrives. `MeetWiring.place_of` works the place out from the level the player is in: in another
+**Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ gặp sends `NetFriends.meet(peer, spot)` (places in
+`MeetRules`); `ServerMeets` gives every invitation an id and an end (120 s, at most five waiting per player, none
+replacing another's) and tells both players each `MeetRules.State` (`NetFriends.meet_changed`). On the client
+`MeetWiring` (shell) keeps them in `MeetInbox` with the basketball invitations: `InviteCard` shows one at a time while
+exploring, the Bạn bè tab lists them, and `InviteBadge` counts them over a minigame or a dialogue. Only the server's
+ACCEPTED starts the walk: `MeetWiring` points `GuidanceWiring.set_meet_target` at the play spot or the inviter (their `LevelPresence` stand-in on a shared
+floor) until the player arrives, cancels or the inviter leaves. `MeetWiring.place_of` works the place out from the level the player is in: in another
 level it is the door or stair towards it (`LevelFacade.exit_to`, from the inviter's replicated `level_id`, or out to the
 campus for a play spot), again every 0.5 s and on each level load. The profile card carries `common` (same major, same
 cohort).
@@ -248,6 +252,10 @@ any room) checks the text with `ServerChat.screen` and sends `WHISPER_IN` to the
 the player sends in its `ChatOutbox` under a random number, sends it, and clears it when the server's copy comes back
 (`NetClient.chat_confirmed`, `WHISPER_OUT`); a refusal, a lost connection or 5 s without an answer leaves it as "Chưa
 gửi". `ServerChat.already_sent` recognises a number sent again and only confirms it.
+
+**Emoji.** `twemoji_upl.ttf`, a colour subset built by `game/art_source/ui_font_emoji_v01/make_emoji_font.py`, is the
+fallback of the body fonts in `ui_theme.tres`. `ChatEmoji.PICKER` is the chat box's drawer. `ChatRules.fit` cuts a line
+at 120 code points without splitting an emoji; it is written out because the Web build lacks the TextServer's ICU data.
 
 **Bench seats (PD-087).** The campus's `BenchSeats` (`LevelFacade.bench_seats`) gives each bench two "Ngồi" seats;
 sitting sends `NetClient.set_on_bench` → `NetRoom._submit_bench`, and `RemotePlayer.on_bench` (replicated) draws the

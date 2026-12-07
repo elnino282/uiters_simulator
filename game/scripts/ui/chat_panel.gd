@@ -11,6 +11,9 @@ extends PanelContainer
 ## never on the closed box, which may be on a projector: it only says "1 tin riêng", a button to that conversation.
 ## Sending (PD-097, ChatOutbox): a line waits as "Đang gửi" under the log until the server has it; one that did not go
 ## through stays as "Chưa gửi" with Gửi lại and Bỏ. A friend who is offline cannot be written to: the box says so.
+## Two buttons open a drawer over the field: 😀 beside it puts an emoji where the caret is; Nói nhanh beside the
+## conversations sends one of EmoteBar.LINES at once to the conversation shown ("Gửi ngay cho…") and leaves the draft alone.
+## A line is at most ChatRules.MAX_LENGTH characters: what is typed or pasted beyond it is cut off at a whole emoji.
 ## Closed, the box folds to a thin line (owner, 2026-11-28: the HUD leaves the screen to the campus): the key that opens
 ## it with the number of unread room messages, and above it the room's last lines for RECENT_SECONDS after one arrives.
 ## On touch it folds to those lines only: the touch HUD's Chat button opens it and carries the count. Open, the log
@@ -20,6 +23,8 @@ extends PanelContainer
 ## field, in the accent from COUNT_WARN (UX audit 2026-12-02).
 ## Keyboard: while open, Tab goes round the box's own buttons; closed, none of them takes focus, so that Enter and Space
 ## keep their use in the world.
+
+enum Drawer { NONE, EMOJI, QUICK }
 
 signal opened
 signal closed
@@ -51,7 +56,7 @@ const YOU := "Bạn"
 ## How long the last lines stay on the folded box after a message.
 const RECENT_SECONDS := 8.0
 const LEFT := 8.0
-const OPEN_WIDTH := 220.0
+const OPEN_WIDTH := 264.0
 ## On touch the open box hangs from the top edge, so the phone's keyboard never reaches the field.
 const TOUCH_TOP := 8.0
 const TOUCH_LEFT := 10.0
@@ -65,6 +70,12 @@ const RECENT_HEIGHT := 32.0
 const RECENT_WIDTH := 198.0
 const TOUCH_BUTTON := 44.0
 const TOUCH_TARGET := 33.0
+## An emoji of the drawer, and how many show on touch (two rows: the phone's keyboard has the rest).
+const EMOJI_SLOT := Vector2(28.0, 22.0)
+const TOUCH_EMOJI_SLOT := Vector2(33.0, 33.0)
+const TOUCH_EMOJI := 16
+const EMOJI_FONT_SIZE := 16
+const QUICK_FORMAT := "Gửi ngay cho %s"
 const HINT_TEXT := "Chat"
 const UNREAD_FORMAT := "Chat · %d"
 const NEW_BELOW_FORMAT := "Xem %d tin mới"
@@ -97,6 +108,9 @@ var _private_told: int = 0
 ## Lines added below the view while the player reads further up.
 var _below: int = 0
 var _target_buttons: Dictionary[int, Button] = {}
+var _drawer: Drawer = Drawer.NONE
+## The field's text before the last change, to find what was typed or pasted.
+var _typed: String = ""
 
 @onready var _log: RichTextLabel = %Log
 @onready var _field: LineEdit = %Input
@@ -107,6 +121,7 @@ var _target_buttons: Dictionary[int, Button] = {}
 @onready var _hint_label: Label = %HintLabel
 @onready var _new_below: Button = %NewBelow
 @onready var _private_unread: Button = %PrivateUnread
+@onready var _target_bar: Control = %TargetBar
 @onready var _targets: ScrollContainer = %Targets
 @onready var _target_row: HBoxContainer = %TargetRow
 @onready var _status: Label = %Status
@@ -115,13 +130,18 @@ var _target_buttons: Dictionary[int, Button] = {}
 @onready var _retry: Button = %Retry
 @onready var _drop: Button = %Drop
 @onready var _counter: Label = %Counter
+@onready var _emoji: Button = %Emoji
+@onready var _quick: Button = %Quick
+@onready var _emoji_drawer: GridContainer = %EmojiDrawer
+@onready var _quick_drawer: Control = %QuickDrawer
+@onready var _quick_title: Label = %QuickTitle
+@onready var _quick_row: Control = %QuickRow
 
 
 func _ready() -> void:
 	_talks.start(ROOM, ROOM_NAME)
-	_field.max_length = ChatRules.MAX_LENGTH
 	_field.text_submitted.connect(_on_text_submitted)
-	_field.text_changed.connect(func(_text: String) -> void: _refresh_counter())
+	_field.text_changed.connect(_on_text_changed)
 	_send.pressed.connect(func() -> void:
 		_on_text_submitted(_field.text))
 	# A click on the field opens the chat like the key does, so the shell takes the controls.
@@ -143,6 +163,22 @@ func _ready() -> void:
 		_answer_failed(retry_requested))
 	_drop.pressed.connect(func() -> void:
 		_answer_failed(drop_requested))
+	_emoji.pressed.connect(_toggle_drawer.bind(Drawer.EMOJI))
+	_quick.pressed.connect(_toggle_drawer.bind(Drawer.QUICK))
+	for emoji in ChatEmoji.PICKER:
+		var slot := Button.new()
+		slot.theme_type_variation = &"EmoteSlot"
+		slot.text = emoji
+		slot.add_theme_font_size_override(&"font_size", EMOJI_FONT_SIZE)
+		slot.pressed.connect(insert_emoji.bind(emoji))
+		_emoji_drawer.add_child(slot)
+	for line in EmoteBar.LINES:
+		var button := Button.new()
+		button.theme_type_variation = &"OnlineButton"
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.text = line
+		button.pressed.connect(send_quick.bind(line))
+		_quick_row.add_child(button)
 	_log.meta_clicked.connect(_on_name_clicked)
 	var bar := _log.get_v_scroll_bar()
 	var grabber := StyleBoxFlat.new()
@@ -301,6 +337,7 @@ func close() -> void:
 	if focused != null and is_ancestor_of(focused):
 		focused.release_focus()
 	_open = false
+	_drawer = Drawer.NONE
 	_select(ROOM)
 	_set_below(0)
 	_recent_left = RECENT_SECONDS if not _talks.lines(ROOM).is_empty() else 0.0
@@ -312,8 +349,7 @@ func _select(key: int) -> void:
 	if key != _current:
 		_talks.set_draft(_current, _field.text)
 		_current = key
-		_field.text = _talks.draft(key)
-		_field.caret_column = _field.text.length()
+		_write(_talks.draft(key))
 		_set_below(0)
 		_redraw_log(true)
 	if _open:
@@ -331,7 +367,63 @@ func _edit_field() -> void:
 
 func _focus_field() -> void:
 	if _open:
-		_field.grab_focus()
+		_field.edit()
+
+
+## Replaces what the field holds.
+func _write(text: String) -> void:
+	_field.text = text
+	_field.caret_column = text.length()
+	_typed = text
+	_refresh_counter()
+
+
+## Cuts what was just typed or pasted to what still fits, at a whole emoji; what was there before stays.
+func _on_text_changed(text: String) -> void:
+	var over := text.length() > ChatRules.MAX_LENGTH
+	if over:
+		var start := 0
+		var shortest := mini(text.length(), _typed.length())
+		while start < shortest and text[start] == _typed[start]:
+			start += 1
+		var after := 0
+		while after < shortest - start and text[text.length() - 1 - after] == _typed[_typed.length() - 1 - after]:
+			after += 1
+		var added := text.substr(start, text.length() - start - after)
+		var kept := ChatRules.fit(added, ChatRules.MAX_LENGTH - start - after)
+		_field.text = text.left(start) + kept + text.right(after)
+		_field.caret_column = start + kept.length()
+	_typed = _field.text
+	_refresh_counter()
+
+
+## Puts `emoji` where the caret is.
+func insert_emoji(emoji: String) -> void:
+	_focus_field()
+	if _field.has_ime_text():
+		_field.apply_ime()
+	if _field.has_selection():
+		_field.delete_text(_field.get_selection_from_column(), _field.get_selection_to_column())
+		_field.deselect()
+	if _field.text.length() + emoji.length() <= ChatRules.MAX_LENGTH:
+		_field.insert_text_at_caret(emoji)
+	_on_text_changed(_field.text)
+
+
+## Sends `line` at once where the field writes to; the draft stays.
+func send_quick(line: String) -> void:
+	if _unreachable(_current).is_empty():
+		_submit(line)
+	_drawer = Drawer.NONE
+	_refresh_layout()
+	_focus_field()
+
+
+func _toggle_drawer(which: Drawer) -> void:
+	_drawer = Drawer.NONE if _drawer == which else which
+	_refresh_layout()
+	if _drawer == Drawer.NONE or _touch_enabled:
+		_focus_field()
 
 
 func _refresh_layout() -> void:
@@ -348,7 +440,9 @@ func _refresh_layout() -> void:
 	_private_unread.visible = folded and private > 0
 	_private_unread.custom_minimum_size.y = TOUCH_BUTTON if _touch_enabled else 0.0
 	_input_row.visible = not folded
-	_log.visible = not folded or _recent_left > 0.0
+	_refresh_drawer()
+	# On touch the drawer takes the log's place: the phone's keyboard leaves no more room.
+	_log.visible = _recent_left > 0.0 if folded else not (_touch_enabled and _drawer != Drawer.NONE)
 	var grow := float(TEXT_LARGE) / TEXT_NORMAL if _text_large else 1.0
 	_log.custom_minimum_size = Vector2(RECENT_WIDTH, roundf(RECENT_HEIGHT * grow)) if folded \
 			else Vector2(0.0, TOUCH_LOG_HEIGHT if _touch_enabled else LOG_HEIGHT)
@@ -391,6 +485,8 @@ func _place_above_keyboard() -> void:
 		return
 	var view_h := get_viewport().get_visible_rect().size.y
 	var keyboard_top := view_h - float(vk_px) * view_h / screen_h
+	if not _log.visible:
+		return
 	var rest := get_combined_minimum_size().y - _log.custom_minimum_size.y
 	_log.custom_minimum_size.y = clampf(floorf(keyboard_top - 6.0 - TOUCH_TOP - rest), TOUCH_LOG_MIN, TOUCH_LOG_HEIGHT)
 
@@ -409,8 +505,7 @@ func add_system(text: String) -> void:
 func clear_log() -> void:
 	_talks.clear_room()
 	if _current == ROOM:
-		_field.clear()
-		_refresh_counter()
+		_write("")
 		_set_below(0)
 		_redraw_log(true)
 	_tell_unread()
@@ -520,8 +615,11 @@ func _on_text_submitted(text: String) -> void:
 		return
 	if not _unreachable(_current).is_empty():
 		return
-	_field.clear()
-	_refresh_counter()
+	_write("")
+	_submit(text)
+
+
+func _submit(text: String) -> void:
 	scroll_to_end()
 	if _current != ROOM:
 		whisper_submitted.emit(_current, text)
@@ -546,7 +644,7 @@ func _target_phrase(key: int) -> String:
 
 
 func _refresh_targets() -> void:
-	_targets.visible = _open
+	_target_bar.visible = _open
 	for key in _talks.keys():
 		if not _target_buttons.has(key):
 			var button := Button.new()
@@ -565,6 +663,22 @@ func _refresh_targets() -> void:
 	_targets.custom_minimum_size.y = _target_row.get_combined_minimum_size().y
 	if _open and is_inside_tree():
 		_targets.ensure_control_visible.call_deferred(_target_buttons[_current])
+
+
+func _refresh_drawer() -> void:
+	_emoji.set_pressed_no_signal(_drawer == Drawer.EMOJI)
+	_quick.set_pressed_no_signal(_drawer == Drawer.QUICK)
+	_emoji_drawer.visible = _drawer == Drawer.EMOJI
+	_quick_drawer.visible = _drawer == Drawer.QUICK
+	_quick_title.text = QUICK_FORMAT % _target_phrase(_current)
+	var reachable := _unreachable(_current).is_empty()
+	for button: Button in [_emoji, _quick] + _quick_row.get_children():
+		button.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
+	for button: Button in _quick_row.get_children():
+		button.disabled = not reachable
+	for slot: Button in _emoji_drawer.get_children():
+		slot.custom_minimum_size = TOUCH_EMOJI_SLOT if _touch_enabled else EMOJI_SLOT
+		slot.visible = not _touch_enabled or slot.get_index() < TOUCH_EMOJI
 
 
 func _refresh_failed() -> void:
@@ -599,7 +713,10 @@ func _refresh_focus() -> void:
 	var ring: Array[Control] = []
 	for key in _talks.keys():
 		ring.append(_target_buttons[key])
-	ring.append_array([_new_below, _retry, _drop, _field, _send])
+	ring.append_array([_quick, _new_below, _retry, _drop])
+	ring.append_array(_emoji_drawer.get_children())
+	ring.append_array(_quick_row.get_children())
+	ring.append_array([_field, _emoji, _send])
 	for control in ring:
 		if control != _field:
 			control.focus_mode = Control.FOCUS_ALL if _open and not _touch_enabled else Control.FOCUS_NONE

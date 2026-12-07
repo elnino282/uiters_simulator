@@ -4,8 +4,9 @@ extends PanelContainer
 ## StudentCard with that player's name, major, MSSV and Khoá, then the game's line (year badge, title, ĐRL) and
 ## "Kết bạn" when the two are not friends yet ("Đã là bạn", "Đã gửi lời mời" otherwise). It stands beside the player,
 ## inside the screen's safe margin. A second row keeps the player safe (PD-084): Ẩn tin hides that player's chat for
-## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons.
-## A friend's card has Nhắn riêng (PD-097). Rủ chơi (PD-085) shows the places to meet that this level has (set_meet_spots), and a line under the game's line
+## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons;
+## two lines under the row say how far the first two reach.
+## A friend's card has Nhắn riêng (PD-097). Rủ gặp (PD-085) shows the places to meet that this level has (set_meet_spots), and a line under the game's line
 ## says what the two share (the server's `common`: Cùng ngành, Cùng khóa).
 ## Only a view: the signals ask the shell to send the request, hide the chat or report.
 
@@ -25,9 +26,11 @@ const HIDE := "Ẩn tin"
 const UNHIDE := "Hiện tin"
 const BLOCK := "Chặn"
 const BLOCK_CONFIRM := "Bấm lần nữa để chặn"
+## What Ẩn tin and Chặn each do, under their buttons.
+const SAFETY_NOTE := "Ẩn tin: ẩn chat phòng trên máy bạn, tới khi rời phòng\nChặn: hủy kết bạn, hai bên không nhắn hay rủ được nhau"
 const REPORT := "Báo cáo"
 const REPORT_CANCEL := "Hủy"
-const MEET := "Rủ chơi"
+const MEET := "Rủ gặp"
 const WHISPER := "Nhắn riêng"
 const MEET_COLUMNS := 3
 const LINE_FORMAT := "%s · %d ĐRL"
@@ -47,6 +50,7 @@ var _state: Label
 var _whisper: Button
 var _close_hint: Label
 var _safety: HBoxContainer
+var _safety_note: Label
 var _reasons: HBoxContainer
 var _hide: Button
 var _block: Button
@@ -54,7 +58,7 @@ var _hidden: bool = false
 ## The places in rows of MEET_COLUMNS, so the card keeps its width.
 var _meet_row: GridContainer
 var _common: Label
-## [[spot id, label]] the Rủ chơi row offers.
+## [[spot id, label]] the Rủ gặp row offers.
 var _spots: Array = [[MeetRules.HERE, MeetRules.label(MeetRules.HERE)]]
 var _block_armed: bool = false
 
@@ -115,11 +119,7 @@ func _ready() -> void:
 	meet.text = MEET
 	meet.theme_type_variation = &"OnlinePrimary"
 	meet.focus_mode = Control.FOCUS_NONE
-	meet.pressed.connect(func() -> void:
-		_fill_meet_row()
-		_safety.hide()
-		_reasons.hide()
-		_meet_row.show())
+	meet.pressed.connect(open_meet)
 	actions.add_child(meet)
 	_state = _label(10)
 	actions.add_child(_state)
@@ -145,6 +145,13 @@ func _ready() -> void:
 	_small_button("Report", REPORT, func() -> void:
 		_safety.hide()
 		_reasons.show())
+	_safety_note = Label.new()
+	_safety_note.name = "SafetyNote"
+	_safety_note.text = SAFETY_NOTE
+	_safety_note.theme_type_variation = &"OnlineMeta"
+	rows.add_child(_safety_note)
+	# The note goes with the row: the reasons and the places take their place.
+	_safety.visibility_changed.connect(func() -> void: _safety_note.visible = _safety.visible)
 	_reasons = HBoxContainer.new()
 	_reasons.name = "Reasons"
 	_reasons.add_theme_constant_override(&"separation", 4)
@@ -215,7 +222,15 @@ func _show_friend(state: String) -> void:
 	_close_hint.visible = state != "friend"
 
 
-## The places Rủ chơi offers: [[spot id, label]], the player's own spot first (MeetWiring, from the level).
+## Rủ gặp: shows the places.
+func open_meet() -> void:
+	_fill_meet_row()
+	_safety.hide()
+	_reasons.hide()
+	_meet_row.show()
+
+
+## The places Rủ gặp offers: [[spot id, label]], the player's own spot first (MeetWiring, from the level).
 func set_meet_spots(spots: Array) -> void:
 	_spots = spots
 

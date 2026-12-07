@@ -177,7 +177,8 @@ godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 `net_rooms_test.gd` covers the rooms (G2b); `chat_test.gd` covers chat between three clients (room-only delivery, the
 length and rate limits, the word filter, names, join and leave lines); `chat_panel_test.gd` covers the chat box in the
 shell against a real server. `progress_test.gd` covers the first quest's progress (G5a): the schema migration,
-replayed events, the lanyard and polo seen by another client, `away`, and logging in again.
+replayed events, the lanyard and polo seen by another client, `away`, and logging in again. `social_privacy_test.gd`
+covers privacy and blocking between three players, and the two-player demo of `PLAYTEST.md`.
 
 ## 4. Google sign-in on the Web build
 
@@ -241,7 +242,8 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    "Bạn bè (1/50)" with a green dot and "Phòng UIT".
 5. Duplicates: send a request again to someone who is already a friend, or send one back while a request is pending:
    a refusal notice and no new line.
-6. Pick a friend in the list: **Mời vào trận** (the friend gets a notice inviting them to the court) and **Xóa bạn**.
+6. Pick a friend in the list: **Rủ gặp** comes first for one in the same room (section 8), **Nhắn riêng** for one in
+   another room; one offline has only a line saying nothing can be sent. **Xóa bạn** asks twice.
 7. Close window 2: in window 1 the friend turns to a grey dot "Ngoại tuyến". Reopen it, log in with the same name and
    create a private room: it shows "Phòng riêng" (no code).
 8. Match lobby (section 5, step 3): friends in the same room come first in the invite list, marked
@@ -255,7 +257,8 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    messages no longer show in window 1 (log and bubble); **Hiện tin** brings them back.
 2. Window 1: **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
    cannot send window 1 a friend request ("Không gửi được tới người này"). Window 1's Bạn bè tab lists window 2 under
-   "Đã chặn"; **Bỏ chặn** lifts it.
+   "Đã chặn"; **Bỏ chặn** lifts it. With an invitation from window 2 on the card (or the arrow already leading to
+   window 2) at that moment, the card and the arrow go at once (PD-099).
 3. Window 2 says something, then window 1 reports it (**Báo cáo**, a reason): "Đã gửi báo cáo…".
 4. With the server's database (the server may keep running):
 
@@ -268,18 +271,22 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login. On the VPS the
    same commands run through `deploy/ctl.sh mod <command>`.
 
-## 8. Meeting invitations (PD-085)
+## 8. Meeting invitations (PD-085, PD-098)
 
 1. Two windows in the room UIT. Window 1: click window 2's player; the card says "Cùng ngành" when both chose the same
-   major. Press **Rủ chơi**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
-2. Window 2 gets the card "… rủ bạn ra sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads "… đang tới";
-   window 2's quest arrow points at the court, and "Đã tới chỗ hẹn" shows on arrival. **Bỏ qua** gives "… chưa rảnh".
+   major. Press **Rủ gặp**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
+2. Window 2 gets the card "… rủ bạn / Đấu bóng rổ · Sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads
+   "… đang tới"; window 2's quest arrow points at the court, and the card says where it leads, with **Hủy chỉ đường**
+   (window 1 then reads "… không tới nữa"). On arrival the card offers **Vào trận**. **Bỏ qua** gives "… chưa rảnh".
 3. **Chỗ mình** points window 2 at window 1's player, following it as it walks.
 4. Window 1 walks into Tòa C and up to floor 2, then asks window 2 (on the campus) to **Chỗ mình**: the card reads
-   "… rủ bạn tới chỗ bạn ấy · Tòa C tầng 2". **Đồng ý**: the arrow points at the Tòa C door, inside at the stair up,
+   "Gặp … · Tòa C tầng 2". **Đồng ý**: the arrow points at the Tòa C door, inside at the stair up,
    and on floor 2 at window 1's player; "Đã tới chỗ hẹn" shows next to it.
 5. Window 2 walks into Tòa A; window 1 (on the campus) asks it to **Bóng rổ**: window 2's arrow points at the way out,
    then on the campus at the court.
+6. Window 2 opens the menu (or sits at the piano); window 1 asks it to **Piano**: no card, only the red dot on Bạn bè
+   (or "1 lời mời" over the piano). The tab lists it under "Lời mời đang chờ"; closing the menu brings the card back.
+   Left alone for two minutes, both windows read that it lapsed; with window 1 changing rooms first, that it left.
 
 ## 9. Private messages (PD-086)
 

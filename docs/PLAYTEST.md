@@ -225,7 +225,8 @@ hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại m
 - [ ] **Android:** Gboard (tiếng Việt) và Laban Key trên Chrome, kể cả chọn từ gợi ý trên thanh bàn phím.
 - [ ] **iPhone:** bàn phím tiếng Việt của iOS trên Safari, kể cả chọn từ gợi ý.
 - [ ] **Dán:** chép câu mẫu từ nơi khác rồi dán vào ô chat (Ctrl+V, ⌘V, hoặc giữ ngón tay rồi Dán trên điện thoại).
-- [ ] **Emoji:** gõ một emoji từ bàn phím điện thoại; ghi lại nó hiện ra thế nào (font chưa có emoji).
+- [ ] **Emoji:** gõ ❤️ 👍🏽 👩‍🎓 🇻🇳 từ bàn phím điện thoại: hiện đúng màu trong ô, log và bong bóng (👍🏽 hiện không màu da, emoji lạ
+      hiện ô vuông trơn); Backspace xóa trọn từng cái.
 - [ ] **Enter khi đang ghép chữ:** gõ "Chào bạn" bằng Telex rồi Enter ngay sau chữ cuối: tin gửi đi đủ chữ, đúng dấu, một
       lần; ô trống, không sót chữ.
 - [ ] **Xóa:** gõ nửa từ có dấu ("việ") rồi Backspace từng ký tự: mỗi lần xóa một chữ, không lặp chữ.
@@ -234,3 +235,58 @@ hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại m
       còn đó.
 - [ ] **Điện thoại:** khi bàn phím bật, vẫn thấy hàng nơi gửi, ô nhập và nút Gửi.
 - [ ] **Sau khi gõ:** đóng ô chat rồi đi bằng WASD hoặc cần gạt: nhân vật không tự đi, không kẹt hướng.
+
+## Demo hai người: hẹn nhau nghe đàn
+
+Một màn demo có điểm đến, dài **60–90 giây**: A nhắn riêng B → rủ tới sảnh Tòa A → B đi theo mũi tên → A đàn một bài → B vỗ
+tay. Chạy **3 lượt**, mỗi lượt một cặp khác nhau hoặc đổi vai. Test tự động `social_privacy_test` đã chạy chuỗi này với server
+thật; buổi này tìm chỗ **người thật** bị vướng.
+
+### Chuẩn bị
+
+- Hai máy (ít nhất một lượt có một điện thoại), hai tài khoản **đã là bạn** và đã xong "Trở thành Uiter", cùng ở Phòng UIT.
+- Cả hai **đã qua cổng A**, đứng ngay trong cổng. Cổng đóng lại mỗi lần vào game (bấm E ở bảo vệ để mở), mà mũi tên chỉ đường không nhắc
+  việc đó: đứng ngoài cổng thì lượt thử đo cái cổng chứ không đo lời rủ.
+- A đã hiệu chỉnh độ trễ Piano. Bài để đàn: **Khát Vọng 20**, mức Dễ (khoảng 31 giây). Phải đàn **hết bài** thì B mới có
+  nút Vỗ tay.
+- Một người quan sát cầm đồng hồ và phiếu. Nếu được, quay cả hai màn hình.
+
+### Chỉ nói đúng một câu cho mỗi người
+
+- **A:** "Nhắn riêng B rủ đi nghe đàn, rồi mời B tới piano ở Tòa A và đàn Khát Vọng 20 cho B nghe."
+- **B:** "A sẽ rủ bạn đi nghe đàn. Đi theo lời rủ, nghe xong thì vỗ tay."
+
+Sau câu đó **không nhắc thao tác**. Ai đứng yên quá 20 giây hoặc hỏi "bấm đâu?" thì ghi vào phiếu, vẫn không chỉ. Quá 3 phút
+thì dừng lượt.
+
+### Bấm giờ
+
+Bắt đầu khi A mở ô chat hoặc menu, kết thúc khi A thấy B vỗ tay.
+
+| Mốc | Đạt khi | Lượt 1 | Lượt 2 | Lượt 3 |
+|---|---|---|---|---|
+| 1. B đọc tin riêng | B mở cuộc "Riêng · A" | giây | giây | giây |
+| 2. B nhận lời | B bấm Đồng ý | giây | giây | giây |
+| 3. B tới nơi | Thẻ "Đã tới · Nghe A đàn nhé" | giây | giây | giây |
+| 4. A bắt đầu đàn | Nốt đầu tiên | giây | giây | giây |
+| 5. B vỗ tay | A thấy hai bàn tay trên đầu B | giây | giây | giây |
+
+### Phiếu ghi chỗ vướng
+
+Mỗi ô ghi **ai** (A hoặc B), **lúc nào** và **họ đã làm gì**; không vướng thì gạch ngang.
+
+| Chỗ vướng | Lượt 1 | Lượt 2 | Lượt 3 |
+|---|---|---|---|
+| **Nhầm kênh:** tin riêng gửi ra phòng, hoặc ngược lại | | | |
+| **Không thấy tin riêng:** B không biết có tin | | | |
+| **Không tìm được lời mời:** B không thấy thẻ, hoặc để thẻ thu vào rồi không mở lại được | | | |
+| **Đến sai chỗ:** B đi nhầm tòa, dừng ở cửa, không thấy mũi tên | | | |
+| **Không tìm được nút:** rủ gặp, đàn, vỗ tay (ghi nút nào) | | | |
+| **Khác** | | | |
+
+### Sau ba lượt
+
+- Đạt: cả ba lượt xong trong 90 giây, không ai phải hỏi.
+- Chỉ sửa chỗ vướng **xuất hiện từ hai lượt trở lên**; chỗ chỉ gặp một lần thì ghi lại, chưa sửa. Góp ý "thích" hay "không
+  thích" không tính là chỗ vướng.
+- Gửi phiếu vào mô tả của PR sửa.

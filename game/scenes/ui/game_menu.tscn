@@ -182,6 +182,19 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 3
 
+[node name="InvitesTitle" type="Label" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Lời mời đang chờ (0)"
+
+[node name="Invites" type="VBoxContainer" parent="Friends/Columns/Right/Scroll/Lists"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
 [node name="IncomingCount" type="Label" parent="Friends/Columns/Right/Scroll/Lists"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -545,36 +558,30 @@ button_pressed = true
 theme_type_variation = &"OnlineToggle"
 text = "Vào/rời phòng"
 
-[node name="TouchRow" type="HBoxContainer" parent="Settings/Columns/Left"]
+[node name="ExpressionRow" type="HBoxContainer" parent="Settings/Columns/Left"]
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
 
-[node name="Label" type="Label" parent="Settings/Columns/Left/TouchRow"]
+[node name="Label" type="Label" parent="Settings/Columns/Left/ExpressionRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Cảm ứng"
+text = "Biểu cảm"
 
-[node name="TouchAuto" type="Button" parent="Settings/Columns/Left/TouchRow"]
+[node name="ExpressionsReduced" type="Button" parent="Settings/Columns/Left/ExpressionRow"]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "Không hiện vỗ tay và lời mời vỗ tay"
 toggle_mode = true
-button_pressed = true
 theme_type_variation = &"OnlineToggle"
-text = "Tự động"
+text = "Giảm"
 
-[node name="TouchOn" type="Button" parent="Settings/Columns/Left/TouchRow"]
+[node name="ExpressionsFriends" type="Button" parent="Settings/Columns/Left/ExpressionRow"]
 unique_name_in_owner = true
 layout_mode = 2
+tooltip_text = "Chỉ hiện biểu cảm của bạn bè"
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
-text = "Bật"
-
-[node name="TouchOff" type="Button" parent="Settings/Columns/Left/TouchRow"]
-unique_name_in_owner = true
-layout_mode = 2
-toggle_mode = true
-theme_type_variation = &"OnlineToggle"
-text = "Tắt"
+text = "Chỉ từ bạn bè"
 
 [node name="Spacer" type="Control" parent="Settings/Columns/Left"]
 layout_mode = 2
@@ -733,6 +740,37 @@ script = ExtResource("5_key")
 text = "Enter"
 quiet = true
 
+[node name="TouchRow" type="HBoxContainer" parent="Settings/Columns/Right"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/Columns/Right/TouchRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cảm ứng"
+
+[node name="TouchAuto" type="Button" parent="Settings/Columns/Right/TouchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Tự động"
+
+[node name="TouchOn" type="Button" parent="Settings/Columns/Right/TouchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Bật"
+
+[node name="TouchOff" type="Button" parent="Settings/Columns/Right/TouchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Tắt"
+
 [node name="MinigameTitle" type="Label" parent="Settings/Columns/Right"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
@@ -778,13 +816,13 @@ button_pressed = true
 theme_type_variation = &"OnlineToggle"
 text = "Tắt"
 
-[node name="AccountTitle" type="Label" parent="Settings/Columns/Right"]
+[node name="AccountRow" type="HBoxContainer" parent="Settings/Columns/Right"]
+layout_mode = 2
+
+[node name="AccountTitle" type="Label" parent="Settings/Columns/Right/AccountRow"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Tài khoản"
-
-[node name="AccountRow" type="HBoxContainer" parent="Settings/Columns/Right"]
-layout_mode = 2
 
 [node name="Account" type="Label" parent="Settings/Columns/Right/AccountRow"]
 unique_name_in_owner = true

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_clap_v01",
+  "kind": "ui",
+  "status": "review",
+  "description": "The clap shown over a listener who claps after a song at the piano (PD-094): two 16x16 frames in a 32x16 strip, the hands apart and together.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 32,
+    "height": 16,
+    "frame_width": 16,
+    "frame_height": 16
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model, no paid API (in the plan the owner approved in chat, 2026-12-07): hand-placed pixel rows in game/art_source/ui_clap_v01/make_clap_v01.py write PixelSpec files (specs/), rendered by codeart2d render_pixelspec.py --strict-qc (render/, QA pass) and packed into the strip by make_clap_v01.py --pack. Colours of ui_emote_icons_v01's waving hand, upl_core_v1 only; hand-drawn #222034 outline; binary alpha.",
+  "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+  "reviewer": "",
+  "depends_on": [],
+  "integration": [
+    "game/scenes/ui/overhead_labels.tscn"
+  ],
+  "files": [
+    {
+      "path": "game/assets/ui/emotes/ui_clap_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 32,
+        "height": 16,
+        "frame_width": 16,
+        "frame_height": 16
+      },
+      "transparency": true
+    }
+  ]
+}

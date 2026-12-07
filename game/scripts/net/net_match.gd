@@ -24,7 +24,7 @@ signal snapshot_received(ack_seq: int, tick: int, bytes: PackedByteArray)
 signal event_received(tick: int, kind: StringName, a: int, b: int)
 signal ended(result: Dictionary)
 signal refused(reason: int)
-signal invited(from_name: String, court: String, mode: String)
+signal invited(from: int, from_name: String, court: String, mode: String)
 signal rating_received(rating: Dictionary)
 
 
@@ -138,7 +138,7 @@ func deliver(peer_id: int, kind: StringName, payload: Array) -> void:
 		&"refused":
 			_refused.rpc_id(peer_id, payload[0])
 		&"invited":
-			_invited.rpc_id(peer_id, payload[0], payload[1], payload[2])
+			_invited.rpc_id(peer_id, payload[0], payload[1], payload[2], payload[3])
 		&"rating":
 			_rating.rpc_id(peer_id, JSON.stringify(payload[0]))
 
@@ -180,8 +180,8 @@ func _refused(reason: int) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _invited(from_name: String, court: String, mode: String) -> void:
-	invited.emit(from_name, court, mode)
+func _invited(from: int, from_name: String, court: String, mode: String) -> void:
+	invited.emit(from, from_name, court, mode)
 
 
 @rpc("authority", "call_remote", "reliable")

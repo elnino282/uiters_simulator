@@ -51,6 +51,7 @@ var raising_hand: bool = false:
 var look: AvatarLook = AvatarLook.new()
 var _time: float = 0.0
 var _celebrate_left: float = 0.0
+var _clap_left: float = 0.0
 var _overhead_sprite: Sprite2D
 
 @onready var _material: ShaderMaterial = (material as ShaderMaterial).duplicate() as ShaderMaterial
@@ -124,6 +125,12 @@ func celebrate_item(icon: Texture2D, duration: float = 0.9) -> void:
 	_update_frame()
 
 
+## Holds a hand up for `duration` seconds, unless walking or seated: the body of someone who claps (OverheadLabels.clap).
+func clap(duration: float) -> void:
+	_clap_left = duration
+	_update_frame()
+
+
 func is_celebrating() -> bool:
 	return _celebrate_left > 0.0
 
@@ -142,6 +149,8 @@ func current_column() -> int:
 		return SIT_COLUMN
 	if walking:
 		return WALK_COLUMNS[int(_time * WALK_FPS) % WALK_COLUMNS.size()]
+	if _clap_left > 0.0:
+		return RAISE_HAND_COLUMN
 	var blink_phase := fmod(_time, BLINK_PERIOD)
 	if blink_phase >= BLINK_PERIOD - BLINK_DURATION:
 		return BLINK_COLUMN
@@ -158,6 +167,7 @@ func layer_texture(layer: StringName) -> Texture2D:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_clap_left = maxf(_clap_left - delta, 0.0)
 	if _celebrate_left > 0.0:
 		_celebrate_left = maxf(_celebrate_left - delta, 0.0)
 		if _celebrate_left <= 0.0:

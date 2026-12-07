@@ -228,6 +228,8 @@ func _test_client() -> void:
 	var reasons := card.find_child("Reasons", true, false) as Control
 	check(hide_button.visible and block_button.visible and report_button.visible and not reasons.visible, "The card offers Ẩn tin, Chặn and Báo cáo")
 	check(MiniCard.SAFE.encloses(card.get_global_rect()), "and stays on screen (%s)" % card.get_global_rect())
+	var note := card.find_child("SafetyNote", true, false) as Label
+	check(note.is_visible_in_tree() and note.text == MiniCard.SAFETY_NOTE, "Two lines say how far Ẩn tin and Chặn reach")
 	hide_button.pressed.emit()
 	check(hides == [[7, true]] and hide_button.text == MiniCard.UNHIDE, "Ẩn tin hides the player's chat and turns into Hiện tin")
 	hide_button.pressed.emit()
@@ -252,6 +254,7 @@ func _test_client() -> void:
 	await ticks(1)
 	report_button.pressed.emit()
 	check(reasons.visible and not (card.find_child("Safety", true, false) as Control).visible, "Báo cáo shows the reasons")
+	check(not note.visible, "in place of the row and its lines")
 	(card.find_child("Reason%d" % ModerationRules.Reason.SPAM, true, false) as Button).pressed.emit()
 	check(reports == [[7, "Chi", ModerationRules.Reason.SPAM]] and not card.visible, "A reason reports and closes the card")
 

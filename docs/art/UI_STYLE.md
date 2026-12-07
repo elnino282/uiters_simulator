@@ -375,7 +375,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 `ui_kit_wood_v1`, margin 8, lề trong 11). Ba khung dưới màn cách đáy 8 px; khung chat và phím nhanh cách mép trái/phải
 10 px như Figma. Cả ba ẩn khi hộp thoại, bản đồ, biển đọc hay màn Chọn phòng giữ điều khiển.
 
-- **Khung chat** (dưới trái, x 8, rộng 220): 6 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 88, bước dòng 18,
+- **Khung chat** (dưới trái, x 8, rộng 264): 6 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 88, bước dòng 18,
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
   nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý nêu nơi gửi ("Nhắn phòng UIT…", "Nhắn riêng Lan…"), tối đa 120 ký tự. Giữ 50 tin gần nhất;
   khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì nút "Xem N tin mới"
@@ -391,7 +391,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   (2.98:1, mục 8).
 - **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ chat" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
   theo), hàng "Chat hiện" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
-  phòng"); mặc định Thường, cả hai bật. Đổi là lưu và áp dụng ngay.
+  phòng"); mặc định Thường, cả hai bật. Hàng "Biểu cảm", tách khỏi bong bóng: "Giảm" (không hiện vỗ tay và thẻ mời vỗ tay) và
+  "Chỉ từ bạn bè"; mặc định cả hai tắt. Đổi là lưu và áp dụng ngay.
 - **Trạng thái gửi** (PD-097): tin chưa được máy chủ xác nhận nằm cuối log: "Đang gửi: …" (`#987051`) hoặc "Chưa gửi: …"
   (`#914b4b`). Có tin chưa gửi thì trên ô nhập là hàng "Chưa gửi · <lý do>" với "Gửi lại" (`OnlinePrimary`) và "Bỏ".
 - **Bàn phím**: khi khung mở, Tab đi vòng qua ô nhập và các nút của khung; khi đóng, không nút nào nhận focus, để Enter
@@ -401,14 +402,22 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   "Chat · N" (không đếm dòng hệ thống và tin của chính mình), mở khung thì về 0. Bấm vào thẻ cũng mở khung. Log thu
   gọn không nhận chuột và chỉ có tin phòng; có tin riêng thì thêm nút "N tin riêng" (`OnlinePrimary`), không hiện nội
   dung, bấm vào thì mở đúng cuộc đó.
-- **Thanh emote** (`HudChip`, căn giữa đáy màn): 6 ô 22×22, không có phím (T mở chat) (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`),
-  cách nhau 4 px. Mỗi ô mang một icon 16×16 ở giữa (lề 3) và gửi một câu có sẵn qua chat khi bấm hoặc chạm: bàn tay vẫy
-  "Xin chào!", bóng rổ có dấu hỏi "Đấu không?", mặt cười lớn "Haha", ngôi sao "Hay quá!", đồng hồ cát "Chờ chút", cửa
-  mở có mũi tên ra "Tạm biệt" (`EmoteBar.LINES`). Rê chuột lên ô thì hiện câu, viền ô đổi `#e5ac69` và con trỏ thành
-  bàn tay; bấm thì nền ô nháy `#e5ac69` 0,12 s (đổi màu, không alpha); bong bóng và log vẫn là chữ. Icon
-  (`ui_emote_icons_v01`, vẽ bằng code, chủ dự án duyệt 02/12): dải 96×16, viền `#222034` 1 px vẽ tay, chỉ màu
-  upl_core_v1 không thuộc nhóm cấm ở mục 2, tối đa 4 màu cộng viền, sáng từ trên-trái, alpha nhị phân, không hoạt ảnh.
-  Chỉ hiện khi đã vào phòng.
+- **Ba hành động** (07/12): **Emoji** chèn vào tin đang soạn, **Nói nhanh** gửi một câu ngay, **Biểu cảm** là nhân vật làm
+  trong thế giới (hiện chỉ có vỗ tay). Mỗi thứ có nút và chữ riêng, không dùng chung một mặt cười.
+- **Emoji trong khung chat**: nút 😀 cạnh ô nhập (tooltip "Chèn emoji vào tin đang soạn") mở ngăn 8 cột × 3 hàng ô 28×22 (biến
+  thể `EmoteSlot`) trên ô nhập; bấm một ô thì emoji vào chỗ con trỏ, không gửi. Font `twemoji_upl.ttf` (Twemoji có màu,
+  cắt gọn) là font dự phòng của Be Vietnam Pro trong `ui_theme.tres`, nên ô nhập, log và bong bóng đều vẽ được emoji mà
+  không đổi chiều cao dòng; emoji ngoài bộ hiện thành ô vuông trơn. Gõ hay dán quá 120 ký tự thì phần thừa bị cắt ở ranh
+  giới một emoji trọn vẹn.
+- **Nói nhanh trong khung chat**: nút "Nói nhanh" cuối hàng nơi gửi mở ngăn "Gửi ngay cho phòng UIT" (hoặc "… riêng Lan") với bốn
+  câu; bấm là gửi ngay tới nơi đó, bản nháp giữ nguyên. Bạn ngoại tuyến thì bốn nút khóa.
+- **Thanh Nói nhanh** (`EmoteBar`, `HudChip`, căn giữa đáy màn): một dòng gồm chữ "Nói với phòng" (`OnlineMeta`) rồi 4 ô 22×22 cách nhau 4 px (`EmoteSlot`: nút nền
+  `#dfbf8a`, viền 1 px `#987051`; rê chuột viền `#e5ac69`, đang bấm nền `#e5ac69`). Mỗi ô một icon 16×16, câu là tooltip:
+  bàn tay vẫy "Chào!", cửa có mũi tên "Tới ngay", đồng hồ cát "Chờ chút", ngôi sao "Hay quá!" (`EmoteBar.LINES`, chủ dự án
+  chọn 07/12). Icon lấy từ `ui_emote_icons_v01` (dải 96×16, vẽ bằng code, chủ dự án duyệt 02/12). Không có phím, không
+  nhận focus; chỉ hiện khi đã vào phòng và đang đi lại, ẩn khi khung chat mở.
+- **Vỗ tay** (`ui_clap_v01`, hai khung 16×16 vẽ bằng code, đổi mỗi 0,16 s, 2 giây): hiện giữa tên và bong bóng của người vỗ, cùng
+  dáng giơ tay khi người đó đứng yên. Không âm thanh, không điểm.
 - **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline,
   chữ luôn hiện; trong nhà không có "M Bản đồ". Bấm vào phím hoặc chữ làm như nhấn phím (con trỏ bàn tay, tooltip "Bản
   đồ (M)", "Menu (Esc)").
@@ -423,8 +432,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   người nói. Thời gian hiện 2,5 s + 0,06 s mỗi ký tự, trong khoảng 3–8 s, rồi tắt hẳn (không mờ dần, mục 1). Tin mới
   đẩy tin trước lên trên (cách 2 px, chữ đổi sang màu phụ `#987051`, không dùng alpha); tối đa hai bong bóng mỗi người,
   tin mới hết giờ thì cả hai tắt.
-- **Bong bóng trong đám đông** (`BubbleArranger`, `BubbleLayout`): bong bóng thấp nhất trên màn (người đứng trước) giữ
-  chỗ; bong bóng nào đè lên bong bóng đã đặt thì được nâng lên trên nó, cách 2 px, và đuôi kéo thành vạch 1 px xuống
+- **Bong bóng trong đám đông** (`BubbleArranger`, `BubbleLayout`): người đứng trong 112 px quanh người chơi được
+  giữ chỗ trước, rồi tới người vừa nói sau cùng; không bong bóng nào đè nút [E] hay dấu chỉ đường. Bong bóng nào đè lên bong bóng đã đặt thì được nâng lên trên nó, cách 2 px, và đuôi kéo thành vạch 1 px xuống
   đầu người nói. Nâng quá 64 px thì thu thành một bong bóng nhỏ "…" ở chỗ cũ. Tên và bong bóng vẽ trên thế giới
   (`z_index` 100), cỡ chữ mặc định của theme (10) vì camera zoom 1.
 - **Vào phòng**: mọi người bắt đầu ở cùng điểm xuất hiện; người thứ n bước sang ô n quanh đó (`SpawnSpread`: tại chỗ,
@@ -434,18 +443,27 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   dòng "Nhấn ra ngoài để đóng".
 - **An toàn trên thẻ người chơi** (`MiniCard`, PD-084): dưới hàng Kết bạn là một hàng nút `OnlineButton` cách nhau
   4 px: "Ẩn tin" (thành "Hiện tin" khi đã ẩn), "Chặn" (bấm lần đầu đổi thành "Bấm lần nữa để chặn") và "Báo cáo" (thay
-  hàng bằng ba lý do "Quấy rối", "Thô tục", "Spam" và "Hủy"). Chặn hoặc chọn lý do thì thẻ đóng; thông báo xác nhận là
-  toast. Hàng nút của một bạn trong tab Bạn bè: "Mời vào trận", "Nhắn riêng" (xám khi bạn ngoại tuyến), "Xóa bạn" (bấm
+  hàng bằng ba lý do "Quấy rối", "Thô tục", "Spam" và "Hủy"). Dưới hàng nút là hai dòng `OnlineMeta` ghi phạm vi của Ẩn tin
+  và của Chặn; chúng ẩn cùng hàng nút. Chặn hoặc chọn lý do thì thẻ đóng; thông báo xác nhận là
+  toast. Hàng nút của một bạn trong tab Bạn bè, việc hữu ích đứng đầu (`OnlinePrimary`, PD-098): cùng phòng là "Rủ gặp" rồi
+  "Nhắn riêng", khác phòng là "Nhắn riêng", ngoại tuyến thì không có nút mà có dòng "Đang ngoại tuyến, chưa gửi được"; cuối hàng là "Xóa bạn" (bấm
   lần đầu đổi thành "Bấm lần nữa để xóa"). Tab "Bạn bè" có chấm như tab Tủ đồ khi có lời mời chờ trả lời. Tab Bạn bè có mục "Đã chặn" (tiêu đề `OnlineTitle`, mỗi dòng tên + "Bỏ chặn") dưới "Đã gửi", ẩn khi trống.
 - **Ghế đá** (PD-087): mỗi ghế có 2 chỗ ngồi (cách tâm ghế ±6 px), lời nhắc [E] "Ngồi", không có icon gợi ý. Ngồi thì
   nhân vật dùng khung `sit` quay mặt xuống, nâng 4 px lên mặt ghế; đứng dậy ra trước ghế 10 px. Hai người ngồi trong
   vòng 40 px thì bong bóng chat hiện gấp đôi thời gian.
-- **Rủ chơi trên thẻ người chơi** (PD-085): nút "Rủ chơi" (`OnlinePrimary`) cạnh "Kết bạn" mở một hàng nút
+- **Rủ gặp trên thẻ người chơi** (PD-085): nút "Rủ gặp" (`OnlinePrimary`) cạnh "Kết bạn" mở một hàng nút
   `OnlineButton` (lưới 3 cột) các chỗ hẹn của màn ("Chỗ mình", "Bóng rổ", "Bóng đá", "Cầu lông", "Piano", "Lớp học") và "Hủy"; chọn
   chỗ thì thẻ đóng. Dưới dòng năm học là dòng điểm chung (`OnlineMeta`, căn giữa, "Cùng ngành · Cùng khóa 2024"),
   ẩn khi không có gì chung.
 - **Thẻ mời** (`InviteCard`, PD-083/085): dưới hai nút là thanh đếm ngược cao 2 px màu `#c46c56`, ngắn dần theo 15 giây
-  còn lại. Lời rủ gặp ghi "Lan rủ bạn ra sân bóng rổ"; Đồng ý thì mũi tên nhiệm vụ chỉ tới chỗ hẹn tới khi đến nơi.
+  còn lại; hết giờ thì thẻ thu vào danh sách. Lời rủ gặp có hai dòng: "Lan rủ bạn" và chỗ hẹn ("Piano · Sảnh Tòa A", "Gặp Lan ·
+  Tòa C tầng 2"). Khi đang được dẫn đường (PD-098), thẻ ghi chỗ hẹn, "Đi theo mũi tên" hoặc "Đang cập nhật đường…" và một nút
+  "Hủy chỉ đường", không có thanh đếm. Tới đàn hoặc sân bóng rổ, thẻ ghi việc cùng làm ("Đã tới · Nghe Lan đàn nhé"; "Đã tới
+  sân bóng rổ" với "Vào trận") và "Đóng". Chỉ bóng rổ nhắc tới đấu với bạn; bóng đá và cầu lông ghi "Gặp ở sân…".
+- **Lời mời đang chờ** (PD-098): mục đầu cột phải tab Bạn bè, ẩn khi trống; mỗi lời hai dòng chữ, "Đồng ý" và "Bỏ qua"; lời
+  mình gửi có dòng trạng thái ("Đang gửi…", "Đã gửi · chờ trả lời", "Đang tới"). Có lời chờ trả lời thì tab Bạn bè (cả ở màn Tủ
+  đồ) và phím [Esc] trên HUD có chấm đỏ, nút Menu cảm ứng có số; đang chơi hay đang nói chuyện thì góc phải dưới, trên dòng
+  phím 26 px, có `HudChip` "2 lời mời" không bấm được.
 - Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.
   Enter gửi và giữ ô mở; Enter khi ô trống hoặc Esc đóng ô (Esc không mở menu tạm dừng).
 
@@ -648,12 +666,12 @@ Tính theo công thức relative luminance của WCAG 2.x.
   đều ẩn).
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
   màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè; `ChatPanel` cũng neo ở mép trên
-  (`top = 8`, log 3 dòng) kèm nút `Gửi`; hàng nơi gửi cao 33. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt
+  (`top = 8`, log 3 dòng) kèm nút `Gửi`; hàng nơi gửi cao 33; ngăn emoji (2 hàng ô 33×33) và ngăn Nói nhanh thay chỗ log. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt
   báo chiều cao.
 - **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây và nút "N tin riêng"
   cao 44, không còn gì thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải mở kênh phòng; số tin phòng chưa đọc là huy hiệu ở góc trên
   phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
-  đó. Thanh emote thành lưới 3×2 ô 44×44 với icon 2× (32×32) (vẫn căn giữa), không đè khung chat, cần gạt hay lưới nút phải.
+  đó. Thanh Nói nhanh thành lưới 2×2 ô 78×44 có icon và chữ dưới chữ "Nói với phòng" (vẫn căn giữa), không đè khung chat, cần gạt hay lưới nút phải.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
   cảm ứng chỉ hiện sơ đồ mini và mẹo theo tên nút (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
   và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano

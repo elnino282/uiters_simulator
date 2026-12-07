@@ -20,18 +20,22 @@ này nằm ở nút Chat). Người nói ở tòa khác được ghi kèm nơi (
 lịch sử chat. Cài đặt có cỡ chữ chat (Thường/Lớn) và nút tắt bong bóng hoặc dòng vào/rời phòng.
 Người mới vào phòng đứng lệch ra quanh điểm xuất hiện thay vì chồng lên nhau. Mỗi người có tối đa hai bong bóng (tin
 cũ chữ nhạt màu, đẩy lên trên), thời gian hiện theo độ dài tin; bong bóng của những người đứng gần được nâng lên để không đè
-nhau, quá chật thì thu thành "…".
-Thanh emote có sáu câu có sẵn, mỗi ô một icon 16×16 (vẫy tay, bóng rổ, mặt cười, ngôi sao, đồng hồ cát, cửa ra), gửi
-qua chat; trên cảm ứng là lưới 3×2 ô 44 px, icon 2×. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
+nhau (người ở gần và tin mới được giữ chỗ trước, không đè nút [E] và dấu chỉ đường), quá chật thì thu thành "…".
+Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin đang soạn và ngăn Nói nhanh gửi ngay một trong bốn câu
+"Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn; thanh "Nói với phòng" dưới màn có cùng bốn câu. Vỗ tay sau
+bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
 khi trao đổi; bản cũ được báo tải lại trang (PD-082).
-An toàn (PD-084): bấm vào một người trong phòng để Ẩn tin (chỉ phía mình), Chặn (không còn thấy chat của nhau, không
-gửi lời mời được; bỏ chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
+An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
+Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
+chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
 phòng). Chủ dự án xem báo cáo và khóa chat hoặc khóa tài khoản bằng `deploy/ctl.sh mod`.
-Rủ chơi (PD-085): trên thẻ người chơi chọn "Chỗ mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học; người được rủ
-nhận thẻ mời có thanh đếm ngược 15 giây, Đồng ý thì mũi tên dẫn tới chỗ hẹn (chỗ hẹn ở tòa hoặc tầng khác thì mũi tên
-chỉ cửa và cầu thang dẫn tới đó) và người rủ nhận "… đang tới". Người rủ đang ở tòa hoặc tầng khác thì thẻ mời ghi nơi
-("… · Tòa C tầng 2"). Thẻ người chơi ghi điểm chung (Cùng ngành, Cùng khóa).
+Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ gặp của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
+mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học. Lời rủ chờ 2 phút, giữ trong phiên: người được rủ đang đi lại thì
+thấy thẻ mời 15 giây, sau đó (hoặc khi đang bận) nó nằm ở "Lời mời đang chờ" trong tab Bạn bè, kèm chấm đỏ; nhiều lời rủ
+không đè nhau. Cả hai phía thấy kết quả: đã gửi, đang tới, chưa rảnh, hết hạn, rời phòng. Đồng ý thì mũi tên dẫn tới chỗ
+hẹn qua cửa và cầu thang, thẻ nhỏ ghi nơi đến và có Hủy chỉ đường; tới nơi thì gợi ý việc cùng làm (nghe bạn đàn, hoặc
+Vào trận ở sân bóng rổ). Thẻ người chơi ghi điểm chung (Cùng ngành, Cùng khóa).
 Nhắn riêng (PD-086, PD-097): bấm Nhắn riêng ở tab Bạn bè hoặc trên thẻ của một người bạn (bấm tên trong khung chat để mở
 thẻ); bạn ở phòng nào cũng nhận được. Mỗi cuộc trò chuyện có tin, số chưa đọc và bản nháp riêng, giữ trong phiên chơi;
 hàng nút trên ô nhập ghi rõ đang gửi cho ai. Khung thu gọn không bao giờ hiện nội dung tin riêng. Tin chưa được máy chủ
@@ -40,7 +44,7 @@ Ghế đá (PD-087): mỗi ghế đá trên campus có 2 chỗ, bấm E "Ngồi"
 những người ngồi cạnh nhau có bong bóng chat lâu gấp đôi.
 Esc mở menu 6 tab (Thẻ SV, Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt; I mở thẳng Tủ đồ), không dừng game; cài đặt được lưu ngay khi đổi.
 Sổ tay hiện năm học, ĐRL (cả ĐRL hôm nay) và, khi xong nhiệm vụ, thử thách hôm nay. Bạn bè: tối đa 50, 10 lời mời
-chờ mỗi chiều, thấy online/offline và phòng, rủ chơi. Cài đặt có Đổi phòng: mở màn Chọn phòng ngay trong game (Quay lại
+chờ mỗi chiều, thấy online/offline và phòng, rủ gặp. Cài đặt có Đổi phòng: mở màn Chọn phòng ngay trong game (Quay lại
 để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay.
 Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập (bằng phiên, nên vẫn được sau khi token Google hết
 hạn) và tự vào lại phòng (4 lần thử); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
@@ -242,3 +246,4 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 9. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
+10. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.

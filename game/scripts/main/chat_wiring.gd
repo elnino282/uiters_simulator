@@ -6,6 +6,7 @@ extends RefCounted
 ## everyone drawn in the player's level (chat audit A2). On touch the Chat button carries the unread count. A speaker
 ## in another place than the player is named with it (P1-5). The chat settings (P1-8) set the text size, the bubbles
 ## and whether join and leave lines show. People seated together on benches (P2-3) keep their bubbles twice as long.
+## A clap (PD-094) shows as hands over the one who claps, unless the settings ask for fewer expressions or only friends'.
 ## Private messages between friends (P1-4) go through the friends channel.
 ## Every message the player sends waits in the ChatOutbox until the server confirms it (PD-097): refused, unanswered or cut
 ## off by a lost connection, it stays on the box to be sent again.
@@ -28,6 +29,11 @@ var _hidden: Dictionary[int, bool] = {}
 ## The name of a level id ("" is the campus); the shell sets it from LevelHost.
 var level_name: Callable = func(_level: StringName) -> String: return ""
 var _bubbles: bool = true
+## Expressions (a clap, the offer to clap): none, or only those of friends (settings; apart from the bubbles).
+var _expressions_reduced: bool = false
+var _expressions_friends: bool = false
+## Peers in the player's room who are friends.
+var _friend_peers: Dictionary[int, bool] = {}
 ## Two seated players this close (pixels) talk at one bench: their bubbles last SEATED_SCALE times as long.
 const SEATED_RADIUS := 40.0
 const SEATED_SCALE := 2.0
@@ -56,10 +62,14 @@ func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: Bubb
 	panel.drop_requested.connect(outbox.drop)
 	if arranger != null:
 		arranger.source = speakers_here
+		arranger.listener = func() -> Vector2:
+			var me := player.call() as Player
+			return me.global_position if me != null else Vector2.INF
 	if touch_hud != null:
 		panel.unread_changed.connect(touch_hud.set_chat_unread)
 	net.room_joined.connect(func(code: String) -> void:
 		_hidden.clear()
+		_friend_peers.clear()
 		outbox.enter_room(code)
 		panel.set_room_name(room_name(code))
 		_bind_friends())
@@ -116,8 +126,11 @@ func _on_whisper(kind: int, account_id: int, display_name: String, text: String,
 
 func _on_friends(data: Dictionary) -> void:
 	var online := {}
+	_friend_peers.clear()
 	for row: Dictionary in data.get("friends", []):
 		online[int(row.id)] = bool(row.get("online", false))
+		if int(row.get("peer", 0)) != 0:
+			_friend_peers[int(row.peer)] = true
 	_panel.set_friends(online)
 
 
@@ -126,6 +139,8 @@ func apply_settings(local: LocalSettings) -> void:
 	_panel.set_text_large(bool(local.value(SettingsPage.SECTION, SettingsPage.CHAT_LARGE, false)))
 	_bubbles = bool(local.value(SettingsPage.SECTION, SettingsPage.CHAT_BUBBLES, true))
 	_join_lines = bool(local.value(SettingsPage.SECTION, SettingsPage.CHAT_PRESENCE, true))
+	_expressions_reduced = bool(local.value(SettingsPage.SECTION, SettingsPage.EXPRESSIONS_REDUCED, false))
+	_expressions_friends = bool(local.value(SettingsPage.SECTION, SettingsPage.EXPRESSIONS_FRIENDS, false))
 
 
 ## Hides (or shows again) what the peer says, for this player only.
@@ -168,6 +183,28 @@ func show_bubble(sender_id: int, text: String) -> void:
 			player.overhead().say(text, SEATED_SCALE if _seated_near(player, null) else 1.0)
 	elif sender != null:
 		sender.say(text, SEATED_SCALE if _seated_near(player, sender) else 1.0)
+
+
+## Whether the player wants to see the expressions of `peer_id`.
+func shows_expressions(peer_id: int) -> bool:
+	if _expressions_reduced or _hidden.has(peer_id):
+		return false
+	return not _expressions_friends or _net.is_me(peer_id) or _friend_peers.has(peer_id)
+
+
+## A room member (or the player) claps.
+func show_clap(peer_id: int) -> void:
+	if not shows_expressions(peer_id):
+		return
+	var player := _player.call() as Player
+	if _net.is_me(peer_id):
+		if player != null:
+			player.overhead().clap()
+			player.paperdoll().clap(OverheadLabels.CLAP_SECONDS)
+		return
+	var member := _net.room.player_node(peer_id) if _net.room != null else null
+	if member != null:
+		member.clap()
 
 
 ## Whether the player sits on a bench with `other` (or, for null, with anyone in the room) close by.

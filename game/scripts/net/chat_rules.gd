@@ -12,6 +12,11 @@ const MAX_LENGTH := 120
 const RATE_PER_SECOND := 1.0
 const BURST := 3.0
 const MASK := "***"
+## The code point that joins two emoji into one (👩‍🎓), and those that change the one before them: the emoji variation
+## selector, the keycap, the skin tones and the combining marks.
+const JOINER := 0x200D
+const VARIATION := 0xFE0F
+const KEYCAP := 0x20E3
 ## One word per line, lower case; lines starting with # are comments. The owner edits it.
 const BLOCKED_WORDS_PATH := "res://data/chat/blocked_words.txt"
 const SYSTEM_NAME := "Hệ thống"
@@ -37,7 +42,39 @@ static func clean(text: String) -> String:
 			result += " "
 			space = false
 		result += c
+	# A joiner with nothing after it would take hold of whatever is drawn next.
+	while not result.is_empty() and result.unicode_at(result.length() - 1) == JOINER:
+		result = result.left(result.length() - 1)
 	return result
+
+
+## The start of `text` that fits in `limit` characters without cutting an emoji in two. Written out instead of asking
+## the TextServer: the Web build ships without the tables it needs.
+static func fit(text: String, limit: int) -> String:
+	if text.length() <= limit:
+		return text
+	var cut := maxi(limit, 0)
+	while cut > 0 and _joined(text, cut):
+		cut -= 1
+	return text.left(cut)
+
+
+## Whether the characters before and at `index` draw as one.
+static func _joined(text: String, index: int) -> bool:
+	var code := text.unicode_at(index)
+	if code in [JOINER, VARIATION, KEYCAP] or (code >= 0x1F3FB and code <= 0x1F3FF) or (code >= 0x300 and code <= 0x36F) \
+			or text.unicode_at(index - 1) == JOINER:
+		return true
+	if not _is_flag_letter(code):
+		return false
+	var before := 0
+	while before < index and _is_flag_letter(text.unicode_at(index - 1 - before)):
+		before += 1
+	return before % 2 == 1
+
+
+static func _is_flag_letter(code: int) -> bool:
+	return code >= 0x1F1E6 and code <= 0x1F1FF
 
 
 ## Checks a cleaned message's content (ServerChat applies the rate: TOO_FAST).

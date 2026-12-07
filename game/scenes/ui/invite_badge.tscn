@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/invite_badge.gd" id="1_badge"]
+
+[node name="InviteBadge" type="PanelContainer"]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+offset_top = -34.0
+offset_right = -8.0
+offset_bottom = -34.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudChip"
+script = ExtResource("1_badge")
+metadata/note = "PD-098: no Figma frame. The HUD line of KeyHints, above the key line a minigame may have in that corner."
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "1 lời mời"

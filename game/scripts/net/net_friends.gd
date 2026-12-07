@@ -2,27 +2,28 @@ class_name NetFriends
 extends Node
 ## The friends system on the wire (G10, PD-058): a child named "Friends" of the NetLobby, so its RPC paths are the
 ## same on the server and on every client. Client → server: ask for the list, send a request to a room member by
-## name, answer a request, remove a friend or a request, invite a friend into the match lobby. Server → client: the
-## whole list (friends with where they are, requests in both directions), a refusal, and a short event (someone
-## asked, someone accepted, a friend invites to play). Moderation (PD-084) rides the same channel: block or report a
+## name, answer a request, remove a friend or a request. Server → client: the whole list (friends with where they are,
+## requests in both directions), a refusal, and a short event (someone asked, someone accepted). Moderation (PD-084) rides the same channel: block or report a
 ## member of the room (by peer), lift a block (by account); the list carries the blocked players and the events confirm.
 ## So do the piano's melodies between friends (PD-096): send one, list those received, mark one heard.
-## No rules here: ServerFriends, ServerModeration and ServerPianoMail decide, FriendsWiring and PianoMailWiring show.
+## Meeting invitations (PD-098) too. No rules here: ServerFriends, ServerMeets, ServerModeration and ServerPianoMail
+## decide; FriendsWiring, MeetWiring and PianoMailWiring show.
 
 ## Server side.
 signal list_requested(peer_id: int)
 signal friend_requested(peer_id: int, display_name: String)
 signal answered(peer_id: int, account_id: int, accept: bool)
 signal removal_requested(peer_id: int, account_id: int)
-signal invite_requested(peer_id: int, account_id: int)
 signal block_requested(peer_id: int, target: int)
 signal unblock_requested(peer_id: int, account_id: int)
 signal report_requested(peer_id: int, target: int, reason: int)
-## Meeting invitations (PD-085): a player asks a room member to come to a place (MeetRules), the member answers.
+## Meeting invitations (PD-085, PD-098): a player asks a room member to come to a place (MeetRules); the member answers
+## the invitation `id` with a MeetRules.Answer.
 signal meet_requested(peer_id: int, target: int, spot: String)
-signal meet_replied(peer_id: int, inviter: int, accept: bool)
-## Client side: `inviter` (a peer) asks the player to come to `spot`.
-signal meet_received(inviter: int, display_name: String, spot: String)
+signal meet_answered(peer_id: int, id: int, how: int)
+## Client side: an invitation's new state, {id, state (MeetRules.State), mine (the player is the inviter), peer and name
+## (the other player), spot, left (seconds until it lapses)}; a REFUSED one has id 0 and `reason` (FriendRules.Refusal).
+signal meet_changed(data: Dictionary)
 ## Melodies between friends (PD-096): `notes` as in PianoLetter, `reply_to` a letter's id or 0.
 signal letter_requested(peer_id: int, account_id: int, notes: PackedInt32Array, reply_to: int)
 signal letters_requested(peer_id: int)
@@ -45,9 +46,8 @@ const WHISPER_REFUSED := 2
 ## blocked: [{id, name}]}; `here` is true and `peer` the friend's peer id when it is in the player's room.
 signal friends_received(data: Dictionary)
 signal refused(reason: int)
-## "asked" (someone sent a request), "accepted" (someone accepted one), "play" (a friend invites to play), "blocked"
-## (the player's block is saved), "reported" (its report is saved), "coming" or "busy" (the answer to the player's
-## meeting invitation), "letter" (a melody waits, PD-096), with that player's name; "letters" has their number instead.
+## "asked" (someone sent a request), "accepted" (someone accepted one), "blocked" (the player's block is saved),
+## "reported" (its report is saved), "letter" (a melody waits, PD-096), with that player's name; "letters" has their number instead.
 signal event_received(kind: String, display_name: String)
 
 
@@ -65,10 +65,6 @@ func answer(account_id: int, accept: bool) -> void:
 
 func remove(account_id: int) -> void:
 	_remove.rpc_id(1, account_id)
-
-
-func invite(account_id: int) -> void:
-	_invite.rpc_id(1, account_id)
 
 
 ## Blocks the room member `peer` (PD-084).
@@ -90,9 +86,9 @@ func meet(peer: int, spot: String) -> void:
 	_meet.rpc_id(1, peer, spot)
 
 
-## Answers the meeting invitation of `inviter`.
-func meet_reply(inviter: int, accept: bool) -> void:
-	_meet_reply.rpc_id(1, inviter, accept)
+## Answers the meeting invitation `id` (MeetRules.Answer).
+func meet_answer(id: int, how: MeetRules.Answer) -> void:
+	_meet_answer.rpc_id(1, id, how)
 
 
 ## Sends `text` to the friend `account_id` (online, anywhere on the server).
@@ -156,12 +152,6 @@ func _remove(account_id: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _invite(account_id: int) -> void:
-	if multiplayer.is_server():
-		invite_requested.emit(multiplayer.get_remote_sender_id(), account_id)
-
-
-@rpc("any_peer", "call_remote", "reliable")
 func _block(peer: int) -> void:
 	if multiplayer.is_server():
 		block_requested.emit(multiplayer.get_remote_sender_id(), peer)
@@ -186,9 +176,9 @@ func _meet(peer: int, spot: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _meet_reply(inviter: int, accept: bool) -> void:
+func _meet_answer(id: int, how: int) -> void:
 	if multiplayer.is_server():
-		meet_replied.emit(multiplayer.get_remote_sender_id(), inviter, accept)
+		meet_answered.emit(multiplayer.get_remote_sender_id(), id, how)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -211,8 +201,8 @@ func send_event(peer_id: int, kind: String, display_name: String) -> void:
 	_event.rpc_id(peer_id, kind, display_name)
 
 
-func send_meet(peer_id: int, inviter: int, display_name: String, spot: String) -> void:
-	_meet_offer.rpc_id(peer_id, inviter, display_name, spot)
+func send_meet(peer_id: int, data: Dictionary) -> void:
+	_meet_state.rpc_id(peer_id, JSON.stringify(data))
 
 
 func send_whisper(peer_id: int, kind: int, account_id: int, display_name: String, text: String, id: int) -> void:
@@ -257,8 +247,10 @@ func _event(kind: String, display_name: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _meet_offer(inviter: int, display_name: String, spot: String) -> void:
-	meet_received.emit(inviter, display_name, spot)
+func _meet_state(data_json: String) -> void:
+	var data: Variant = JSON.parse_string(data_json)
+	if data is Dictionary:
+		meet_changed.emit(data)
 
 
 @rpc("authority", "call_remote", "reliable")

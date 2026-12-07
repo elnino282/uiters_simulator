@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/chat_panel.tscn" id="22_chat"]
 [ext_resource type="PackedScene" path="res://scenes/ui/emote_bar.tscn" id="23_emote_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/invite_card.tscn" id="p2_invite_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/invite_badge.tscn" id="p98_invite_badge"]
 [ext_resource type="PackedScene" path="res://scenes/ui/clap_card.tscn" id="p94_clap_card"]
 [ext_resource type="PackedScene" path="res://scenes/ui/key_hints.tscn" id="24_key_hints"]
 [ext_resource type="PackedScene" path="res://scenes/ui/login_screen.tscn" id="25_login"]
@@ -75,7 +76,7 @@
 [ext_resource type="Script" path="res://scripts/ui/bubble_arranger.gd" id="chat_arranger"]
 [ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="p91_transition"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "invite_card", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "bubble_arranger")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "invite_card", "invite_badge", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "bubble_arranger")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -88,6 +89,7 @@ toast = NodePath("HUD/Toast")
 chat_panel = NodePath("HUD/ChatPanel")
 emote_bar = NodePath("HUD/EmoteBar")
 invite_card = NodePath("HUD/InviteCard")
+invite_badge = NodePath("HUD/InviteBadge")
 clap_card = NodePath("HUD/ClapCard")
 key_hints = NodePath("HUD/KeyHints")
 touch_hud = NodePath("HUD/CampusTouchHud")
@@ -131,8 +133,10 @@ metadata/note = "NetClient: gets the player and room from the level facade; conn
 script = ExtResource("g12_picker")
 metadata/note = "Finds the room member under the mouse or a tap (G12c); the shell gives it the members drawn in the level."
 
-[node name="BubbleArranger" type="Node" parent="."]
+[node name="BubbleArranger" type="Node" parent="." node_paths=PackedStringArray("prompt", "pointer")]
 script = ExtResource("chat_arranger")
+prompt = NodePath("../HUD/InteractionPrompt")
+pointer = NodePath("../HUD/ObjectivePointer")
 metadata/note = "Keeps the chat bubbles of the characters in view from covering each other; ChatWiring gives it the speakers."
 
 [node name="HUD" type="CanvasLayer" parent="."]
@@ -165,7 +169,7 @@ visible = false
 
 [node name="InviteCard" parent="HUD" instance=ExtResource("p2_invite_card")]
 visible = false
-metadata/note = "An invitation into a versus lobby with Đồng ý and Bỏ qua (PD-083)."
+metadata/note = "An invitation with Đồng ý and Bỏ qua, or the meeting the player walks to (PD-083, PD-098)."
 
 [node name="ClapCard" parent="HUD" instance=ExtResource("p94_clap_card")]
 visible = false
@@ -213,6 +217,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 metadata/note = "Minigame screens (G6, BasketballWiring): above the room HUD and wardrobe, below the pause menu."
+
+[node name="InviteBadge" parent="HUD" instance=ExtResource("p98_invite_badge")]
+visible = false
+metadata/note = "Invitations waiting while the player is busy (PD-098): above the menus and the minigames."
 
 [node name="SceneTransition" parent="HUD" instance=ExtResource("p91_transition")]
 metadata/note = "Opaque stepped pixel shutter curtain on doors that request a transition (PD-091)."

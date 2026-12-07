@@ -85,17 +85,32 @@ layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Chat"
 
-[node name="Targets" type="ScrollContainer" parent="Rows"]
+[node name="TargetBar" type="HBoxContainer" parent="Rows"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Targets" type="ScrollContainer" parent="Rows/TargetBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 horizontal_scroll_mode = 3
 vertical_scroll_mode = 0
 
-[node name="TargetRow" type="HBoxContainer" parent="Rows/Targets"]
+[node name="TargetRow" type="HBoxContainer" parent="Rows/TargetBar/Targets"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
+
+[node name="Quick" type="Button" parent="Rows/TargetBar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Gửi ngay một câu có sẵn"
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Nói nhanh"
 
 [node name="Status" type="Label" parent="Rows"]
 unique_name_in_owner = true
@@ -135,6 +150,31 @@ focus_mode = 0
 theme_type_variation = &"OnlineButton"
 text = "Bỏ"
 
+[node name="EmojiDrawer" type="GridContainer" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+columns = 8
+
+[node name="QuickDrawer" type="VBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="QuickTitle" type="Label" parent="Rows/QuickDrawer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Gửi ngay cho phòng UIT"
+
+[node name="QuickRow" type="HBoxContainer" parent="Rows/QuickDrawer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
 [node name="InputRow" type="HBoxContainer" parent="Rows"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -145,10 +185,19 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 accessibility_name = "Tin nhắn"
-max_length = 120
 keep_editing_on_text_submit = true
 context_menu_enabled = false
 emoji_menu_enabled = false
+
+[node name="Emoji" type="Button" parent="Rows/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Chèn emoji vào tin đang soạn"
+focus_mode = 0
+accessibility_name = "Chèn emoji"
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "😀"
 
 [node name="Counter" type="Label" parent="Rows/InputRow"]
 unique_name_in_owner = true

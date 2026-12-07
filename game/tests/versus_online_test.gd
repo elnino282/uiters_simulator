@@ -128,7 +128,7 @@ func _test_lobby(uptime: Array) -> void:
 	check_eq(names, ["Bao Ngoc", "Gia Huy"], "It lists the room members who can be invited")
 	_match("A").invite(_peer("B"))
 	check(await _wait(func() -> bool: return invitations["B"].size() == 1), "An invitation reaches the member")
-	check_eq(invitations["B"][0], ["Minh Khoa", String(COURT), "friend_1v1"], "naming who asks, where and for what")
+	check_eq(invitations["B"][0], [_peer("A"), "Minh Khoa", String(COURT), "friend_1v1"], "naming who asks, where and for what")
 	for index in 6:
 		_match("A").invite(_peer("C"))
 	await ticks(30)
@@ -353,12 +353,15 @@ func _test_shell(uptime: Array) -> void:
 	await ticks(3)
 	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "Quay lại gives a guest the controls back (no Kiểu đấu screen away from the court)")
 	check(await _wait(func() -> bool: return (server.matches.match_at("UIT", COURT).lobby_state().seats as Array).any(func(row: Dictionary) -> bool: return row.npc)), "and frees the seat")
-	# A busy player gets the line as a notice, as before.
+	# A busy player gets no card, only the badge (PD-098); the card comes when the player is free.
 	game.gameplay.modes.request(ModeController.Mode.DIALOGUE)
 	var said := record(game.toast.message_shown)
 	_match("A").invite(peer)
-	check(await _wait(func() -> bool: return said.size() >= 1) and not card.visible, "During a dialogue the invitation is a notice, not a card")
+	check(await _wait(func() -> bool: return game.invite_badge.visible) and not card.visible, "During a dialogue the invitation is a badge, not a card")
 	game.gameplay.modes.release(ModeController.Mode.DIALOGUE)
+	await ticks(2)
+	check(card.visible and not game.invite_badge.visible, "which becomes the card when the player walks again")
+	(card.get_node("%Decline") as Button).pressed.emit()
 	# The seat was taken in the meantime: the server refuses, and a guest is put back on the campus.
 	uptime[0] += 60.0  # invitations are limited per inviter
 	_match("A").invite(peer)

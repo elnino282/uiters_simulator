@@ -105,10 +105,11 @@ suite | 3 | --fixed-fps 60 --script res://tests/game_menu_test.gd | Esc menu wit
 suite | 2 | --fixed-fps 60 --script res://tests/touch_controls_test.gd | Touch controls and campus touch HUD (PD-068)
 suite | 1 | --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd | Touch UI conversion across onboarding, HUD, menus, minigames, and classroom (Figma A00-A42)
 suite | 2 | --fixed-fps 60 --script res://tests/android_platform_test.gd | Android native platform adaptation, Back routing, and safe-area helpers
-suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (requests, both directions, limits, spam, presence, invite; G10, PD-058)
+suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (requests, both directions, limits, spam, presence; G10, PD-058)
 suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
 suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI, server: block, report, mute, ban; mini card, hidden chat, Đã chặn; PD-084)
-suite | 11 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: invite, answer once, refusals, common, the inviter's floor; mini card Rủ chơi, invite countdown, pointer through doors and floors; PD-085)
+suite | 11 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: states to both, several at once, lapse, leaving, refusals, common; inbox, mini card Rủ gặp, invite card, pointer through doors and floors; PD-085, PD-098)
+suite | 2 | --fixed-fps 60 --script res://tests/social_privacy_test.gd | Privacy and blocking with three players, and the two-player demo (private message, Ẩn tin, Chặn, invitation to clap; PD-084, PD-098)
 suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends and the chat conversations (any room, own copy, refusals; drafts, unread, outbox, resend; P1-4, PD-097)
 suite | 3 | --fixed-fps 60 --script res://tests/bench_seats_test.gd | Bench seats (two per bench, sit and get up, held seat, campus benches, replicated, off on a level change, longer bubble; P2-3)
 suite | 3 | --fixed-fps 60 --script res://tests/readable_sign_test.gd | Readable sign (main scene)

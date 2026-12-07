@@ -3,34 +3,38 @@ extends RefCounted
 ## Friends on the client (G10, PD-058), split from the shell: the menu's Bạn bè page sends what the player asks to
 ## the server (NetFriends) and shows the list the server sends back. The same list gives the map column its
 ## "friends in the room" and the versus lobby the friends among the people it can invite. Refusals and events
-## (someone asked, someone accepted, a friend invites to play) show as notices. Nothing is kept on the client:
+## (someone asked, someone accepted) show as notices. Nothing is kept on the client:
 ## offline, or before a room is joined, the page is empty and sends nothing.
 
 ## The page's Nhắn riêng (P1-4): the shell closes the menu and opens the chat to that friend.
 signal whisper_requested(account_id: int, display_name: String)
+## The page's Rủ gặp: the shell closes the menu and opens that player's card at the places to meet.
+signal meet_requested(peer_id: int, display_name: String)
 
 const ASKED_FORMAT := "%s muốn kết bạn · mở tab Bạn bè"
 const ACCEPTED_FORMAT := "%s đã nhận lời kết bạn"
-const PLAY_FORMAT := "%s rủ bạn ra sân đấu bóng rổ"
 ## PD-084: the server saved the player's block or report.
 const BLOCKED_FORMAT := "Đã chặn %s · bỏ chặn ở tab Bạn bè"
 const REPORTED_FORMAT := "Đã gửi báo cáo về %s. Cảm ơn bạn!"
-## PD-085: the answer to the player's meeting invitation.
-const COMING_FORMAT := "%s đang tới chỗ hẹn"
-const BUSY_FORMAT := "%s chưa rảnh lúc này"
 ## PD-096: melodies wait at the piano (a name, or how many).
 const LETTER_FORMAT := "%s gửi bạn một giai điệu, tới đàn Tòa A để nghe"
 const LETTERS_FORMAT := "Bạn có %s giai điệu chưa nghe, tới đàn Tòa A để nghe"
 const SENT := "Đã gửi lời mời kết bạn"
-const INVITED := "Đã gửi lời rủ vào trận"
 
 var net: NetClient
 var page: FriendsPage
 var pages: MenuPages
 var toast: Toast
 var versus: VersusWiring
+## The menu's first screen, whose tab bar shows the same dot (the shell sets it).
+var wardrobe: WardrobeScreen
 ## The server's last list.
 var data: Dictionary = {}
+## Invitations waiting (MeetWiring): the tab's red dot stands for them too.
+var invites_waiting: int = 0:
+	set(value):
+		invites_waiting = value
+		_refresh_dot()
 var _channel: NetFriends
 
 
@@ -59,10 +63,7 @@ func _init(net_client: NetClient, friends_page: FriendsPage, menu_pages: MenuPag
 	page.unblocked.connect(func(account_id: int) -> void:
 		if _ready_to_send():
 			_channel.unblock(account_id))
-	page.invited.connect(func(account_id: int) -> void:
-		if _ready_to_send():
-			_channel.invite(account_id)
-			toast.show_message(INVITED))
+	page.meet_requested.connect(meet_requested.emit)
 
 
 ## The Bạn bè tab opens: show what is known and ask the server for the list again.
@@ -93,9 +94,8 @@ func _bind() -> void:
 	_channel.friends_received.connect(_on_list)
 	_channel.refused.connect(func(reason: int) -> void: toast.show_message(FriendRules.refusal_text(reason)))
 	_channel.event_received.connect(func(kind: String, display_name: String) -> void:
-		var format: String = {"asked": ASKED_FORMAT, "accepted": ACCEPTED_FORMAT, "play": PLAY_FORMAT,
-				"blocked": BLOCKED_FORMAT, "reported": REPORTED_FORMAT, "coming": COMING_FORMAT,
-				"busy": BUSY_FORMAT, "letter": LETTER_FORMAT, "letters": LETTERS_FORMAT}.get(kind, "")
+		var format: String = {"asked": ASKED_FORMAT, "accepted": ACCEPTED_FORMAT,
+				"blocked": BLOCKED_FORMAT, "reported": REPORTED_FORMAT, "letter": LETTER_FORMAT, "letters": LETTERS_FORMAT}.get(kind, "")
 		if not format.is_empty():
 			toast.show_message(format % display_name))
 
@@ -109,8 +109,15 @@ func _on_list(list: Dictionary) -> void:
 			here.append(str(row.name))
 			peers.append(int(row.get("peer", 0)))
 	pages.friends_in_room = here
-	# A red dot on the Bạn bè tab while requests wait for an answer (P1-6).
-	if pages.menu != null:
-		pages.menu.set_tab_dot(GameMenu.Tab.FRIENDS, not (list.get("incoming", []) as Array).is_empty())
+	_refresh_dot()
 	versus.friend_peers = peers
 	page.show_list(data, _ready_to_send())
+
+
+## A red dot on the Bạn bè tab while friend requests (P1-6) or invitations wait for an answer.
+func _refresh_dot() -> void:
+	var on := invites_waiting > 0 or not (data.get("incoming", []) as Array).is_empty()
+	if pages.menu != null:
+		pages.menu.set_tab_dot(GameMenu.Tab.FRIENDS, on)
+	if wardrobe != null:
+		wardrobe.set_tab_dot(GameMenu.Tab.FRIENDS, on)

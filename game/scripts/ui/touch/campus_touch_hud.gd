@@ -55,5 +55,10 @@ func set_chat_unread(count: int) -> void:
 	_chat_btn.badge = count
 
 
+## The invitations waiting in the menu (PD-098), on the Menu button.
+func set_menu_badge(count: int) -> void:
+	_menu_btn.badge = count
+
+
 func chat_unread() -> int:
 	return _chat_btn.badge

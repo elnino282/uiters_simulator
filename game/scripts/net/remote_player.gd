@@ -13,6 +13,7 @@ extends Node2D
 
 ## A chat bubble was shown (a proxy in a shared interior repeats it).
 signal said(text: String)
+signal clapped
 
 ## How far behind the newest snapshot the client draws (seconds).
 const INTERP_DELAY := 0.1
@@ -103,6 +104,13 @@ func _ready() -> void:
 func say(text: String, scale: float = 1.0) -> void:
 	_overhead.say(text, scale)
 	said.emit(text)
+
+
+## Claps (PD-094): the hands over the head, and one raised.
+func clap() -> void:
+	_overhead.clap()
+	_sprite.clap(OverheadLabels.CLAP_SECONDS)
+	clapped.emit()
 
 
 func overhead() -> OverheadLabels:
