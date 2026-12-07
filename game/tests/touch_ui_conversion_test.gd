@@ -571,5 +571,39 @@ func _test_classroom_touch_conversion() -> void:
 	await ticks(1)
 	check(scr._present_button != null and scr._present_button.text == "Có!" and scr._present_button.size.y >= 40.0, "Roll call uses Có! >= 40 px without Space hint")
 
+	var notch := {"left": 30.0, "top": 10.0, "right": 20.0, "bottom": 10.0}
+	var safe_rect := Rect2(30.0, 10.0, 590.0, 340.0)
+	scr.show_state({"phase": "lobby", "subject": "net", "subject_name": "Mạng máy tính", "real": 1, "bots": 5, "min_class": 12, "ends_in_ms": 5000, "capacity": 36}, true, false)
+	scr.apply_safe_area(notch)
+	scr.apply_safe_area(notch)
+	await ticks(1)
+	var grades_frame := scr._grade_rows.get_parent() as Control
+	var lobby_leave := scr._layer.get_node("TouchLeaveBtn") as Control
+	check(safe_rect.encloses(grades_frame.get_global_rect()), "Classroom lobby grade book stays inside safe area (%s)" % grades_frame.get_global_rect())
+	check(safe_rect.encloses(lobby_leave.get_global_rect()), "Classroom lobby TouchLeaveBtn stays inside safe area (%s)" % lobby_leave.get_global_rect())
+
+	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
+	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
+	scr.show_teacher("Thầy Biến", "Câu này dễ lắm!")
+	await ticks(1)
+	var hand_rect := scr._hand_button.get_global_rect()
+	var teacher_rect := scr._teacher_bar.get_global_rect()
+	var leave_rect := (scr._layer.get_node("TouchLeaveBtn") as Control).get_global_rect()
+	check(safe_rect.encloses(hand_rect), "Classroom hand button moves clear of right/bottom cutout (%s)" % hand_rect)
+	check(safe_rect.encloses(teacher_rect), "Classroom teacher bar stays clear of left/right/bottom cutouts (%s)" % teacher_rect)
+	check(not leave_rect.intersects(teacher_rect), "Classroom TouchLeaveBtn and teacher bar stay separated (%s vs %s)" % [leave_rect, teacher_rect])
+	check(scr._tiles.all(func(t: Button) -> bool: return safe_rect.encloses(t.get_global_rect()) and not t.get_global_rect().intersects(hand_rect)),
+			"Classroom tiles stay inside safe area and clear of hand button")
+
+	scr.show_result({"total": 10, "correct": 7, "passed": true, "rank": 1, "score": 5000, "top": [], "next_ms": 10000})
+	await ticks(1)
+	check(safe_rect.encloses(scr._result_board.get_global_rect()), "Classroom result board stays inside safe area (%s)" % scr._result_board.get_global_rect())
+
+	scr.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
+	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
+	await ticks(1)
+	check_eq(scr._hand_button.position, Vector2(560, 284), "Classroom restores base hand button position when safe area clears")
+
 	scr.queue_free()
 	await ticks(1)
