@@ -166,10 +166,10 @@ func _test_resume() -> void:
 	server.stop()
 	server.free()
 	check(await _wait(func() -> bool: return screen.visible and game.connection.is_resuming()), "The server goes away for good")
-	var waited := 0
-	while game.connection.is_resuming() and waited < 6000:
-		await ticks(10)
-		waited += 10
+	# Wait on real wall clock (and tick frames) so Windows loopback TCP refusals finish all RETRY_DELAYS.
+	var deadline := Time.get_ticks_msec() + 20000
+	while game.connection.is_resuming() and Time.get_ticks_msec() < deadline:
+		await ticks(1)
 	check(not game.connection.is_resuming() and screen.visible and screen.title_text() == NetClient.FAILED_TEXT, "After the last attempt the screen says the server cannot be reached")
 	check(not (screen.get_node("%Retry") as Button).disabled, "and Thử lại is the player's again")
 	(screen.get_node("%Offline") as Button).pressed.emit()
