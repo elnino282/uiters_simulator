@@ -5,14 +5,15 @@
   {
    "id": "q_ai_001",
    "kind": "text",
-   "text": "Mô hình rất tốt trên dữ liệu huấn luyện nhưng kém trên dữ liệu mới là hiện tượng gì?",
+   "text": "Mô hình của nhóm bạn đúng 99% trên dữ liệu luyện, nhưng chỉ 55% trên ảnh mới. Đây là hiện tượng gì?",
    "choices": [
     "Overfitting",
     "Underfitting",
     "Regularization",
     "Normalization"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": "Mô hình học thuộc dữ liệu luyện nên gặp dữ liệu mới thì sai."
   },
   {
    "id": "q_ai_002",

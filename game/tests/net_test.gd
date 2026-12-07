@@ -26,6 +26,7 @@ func _test_config() -> void:
 	check_eq(NetConfig.pick_url(PackedStringArray(["--server"]), "", setting), setting, "A --server without a value is ignored")
 	check_eq(NetConfig.pick_port(PackedStringArray(["--port", "9100"])), 9100, "--port <n>")
 	check_eq(NetConfig.pick_port(PackedStringArray(["--port=9101"])), 9101, "--port=<n>")
+	check(NetConfig.class_demo(PackedStringArray(["--class-demo"])) and not NetConfig.class_demo(PackedStringArray()), "--class-demo")
 	check_eq(NetConfig.pick_port(PackedStringArray(["--port", "70000"])), NetConfig.DEFAULT_PORT, "An out-of-range port falls back")
 	check_eq(NetConfig.pick_port(PackedStringArray()), 9080, "The default port is 9080")
 	check_eq(str(ProjectSettings.get_setting(NetConfig.SETTING)), "ws://127.0.0.1:9080", "The dev server URL is a project setting")

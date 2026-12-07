@@ -17,14 +17,15 @@
   {
    "id": "q_dsa_002",
    "kind": "text",
-   "text": "Cấu trúc dữ liệu nào hoạt động theo nguyên tắc LIFO (vào sau ra trước)?",
+   "text": "Ctrl+Z hoàn tác việc bạn làm gần nhất trước. Cấu trúc dữ liệu nào hợp nhất để lưu các việc đó?",
    "choices": [
     "Hàng đợi (queue)",
     "Ngăn xếp (stack)",
-    "Danh sách liên kết",
-    "Bảng băm"
+    "Bảng băm",
+    "Cây nhị phân"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": "Ngăn xếp lấy ra trước thứ vào sau cùng (LIFO), đúng như hoàn tác."
   },
   {
    "id": "q_dsa_003",

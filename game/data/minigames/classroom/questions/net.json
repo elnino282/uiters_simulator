@@ -17,14 +17,15 @@
   {
    "id": "q_net_002",
    "kind": "text",
-   "text": "Giao thức nào phân giải tên miền thành địa chỉ IP?",
+   "text": "Bạn chỉ gõ uit.edu.vn, không cần nhớ địa chỉ IP. Giao thức nào đổi tên miền thành IP?",
    "choices": [
     "DHCP",
     "DNS",
     "ARP",
     "FTP"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": "DNS giống danh bạ: tra tên miền ra địa chỉ IP."
   },
   {
    "id": "q_net_003",
@@ -89,14 +90,15 @@
   {
    "id": "q_net_008",
    "kind": "text",
-   "text": "Mã trạng thái HTTP 404 nghĩa là gì?",
+   "text": "Bạn gõ sai đường dẫn nộp bài và trình duyệt báo lỗi 404. Lỗi này nghĩa là gì?",
    "choices": [
-    "Thành công",
-    "Không tìm thấy tài nguyên",
-    "Lỗi máy chủ",
-    "Chuyển hướng"
+    "Sai mật khẩu",
+    "Không tìm thấy trang",
+    "Máy bạn mất mạng",
+    "Trang đang chuyển hướng"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": "404 là Not Found: máy chủ vẫn trả lời, nhưng không có trang đó."
   },
   {
    "id": "q_net_009",

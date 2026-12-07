@@ -4,7 +4,8 @@ extends SceneTreeTest
 ## the campus is not disturbed by a lesson; two ask for one seat; everyone is ready; one comes late and watches; a press
 ## is Đang gửi, then Đã nhận; a hidden tab finds the server's time again; hands and guesses; the one answering gets up and
 ## the turn passes; the podium; each player who finished is saved once (score and ĐRL), whoever watched or left is not;
-## then a second lesson whose database write fails never says "Đã lưu".
+## then a second lesson whose database write fails never says "Đã lưu"; A reads what it missed while a third lesson runs,
+## comes back late and goes out by Ra sảnh.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_classroom_regression_settings.cfg"
@@ -189,6 +190,33 @@ func run_tests() -> void:
 			"says it was not saved")
 	check_eq([_rows(a_id), _rows(b_id), _rows(c_id)], [1, 1, 0], "No row was written")
 	check_eq([_lessons(a_id), _lessons(b_id), _lessons(c_id)], [1, 1, 0], "and no ĐRL")
+
+	# A reads the questions it missed: it leaves its seat, and the next lesson runs without it.
+	fast.r1_answer_ms = 4000
+	screen.review_requested.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.seat_of(a_id) == -1), "Reading again, A leaves its seat")
+	check(wiring.screen == screen and wiring.seat == -1 and not player.is_sitting() and _texts(screen).has(ClassroomScreen.review_text(2)), "and the questions stay on screen")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.phase == ClassSession.Phase.LOBBY), "A third lobby")
+	(b.net as NetClient).room.classroom.start_now()
+	(c.net as NetClient).room.classroom.start_now()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.phase == ClassSession.Phase.ANSWER), "B and C start without A")
+	await ticks(5)
+	check(wiring.screen == screen and _texts(screen).has(ClassroomScreen.review_text(2)), "A still reads")
+	await tap_action(&"pause")
+	check(wiring.screen == null and game.gameplay.modes.is_exploring(), "until it closes the page")
+
+	# Late for that lesson, A goes out by Ra sảnh.
+	var seats_taken := _session._seats.keys()
+	var a_seat: int = range(PLACES.seats.size()).filter(func(seat: int) -> bool: return not seats_taken.has(seat))[0]
+	player.global_position = PLACES.seats[a_seat] + PLACES.stand_offset
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _node(a_id).net_position.distance_to(player.global_position) < 2.0), "A walks to a free seat")
+	facade.minigame_entries[a_seat].interact(player)
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return wiring.seat == a_seat and _texts(wiring.screen).any(func(text: String) -> bool: return text.begins_with("Đang học câu "))), "and reads which question is on")
+	wiring.screen.exit_requested.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return game.level_host.facade().classroom_crowd == null and _session.seat_of(a_id) == -1), "Ra sảnh: A is out of the classroom and its seat is free")
+	check(wiring.screen == null and not game.gameplay.player.is_sitting(), "with the controls back")
 	game.queue_free()
 	NetTestSupport.cleanup(_server, [b, c, d])
 	await ticks(2)

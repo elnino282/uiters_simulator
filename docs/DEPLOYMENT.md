@@ -26,7 +26,8 @@ stack "uiters" (deploy/compose.yaml)
   http page). `?server=` in the page URL still wins. The plain "Web" preset is unchanged for local development.
 - **Server main scene.** The "Linux Server" preset exports in dedicated-server mode; `run/main_scene.dedicated_server`
   makes `scenes/net/server_main.tscn` the main scene and `run/flush_stdout_on_print.dedicated_server` keeps
-  `docker logs` live. `--dev-login` is ignored in this release build.
+  `docker logs` live. `--dev-login` is ignored in this release build. For a demo day, add `"--class-demo"` to the end of
+  the `server` command in `compose.yaml` (every classroom lesson asks the demo set) and take it out afterwards.
 - **Nothing is published beyond 127.0.0.1:8080.** Cockpit (9090), Portainer (tailnet 443), Tailscale serve, SSH and
   UFW are not touched. Public traffic only arrives through the Cloudflare Tunnel (outbound connection).
 - **Limits:** server 1.5 CPU / 768 MB, caddy 0.5 / 128 MB, cloudflared 0.5 / 128 MB. Measured idle: server ≈ 49 MB,

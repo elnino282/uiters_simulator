@@ -132,7 +132,7 @@ mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ;
 
 **Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
 (2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Toàn, câu vàng, điểm danh, bục,
-sổ điểm, bảng tuần, danh hiệu Thủ khoa. 66 câu hỏi, 7 môn. C5 (hiệp 3) đã bỏ. Chưa làm: C8 (màn chiếu clip), C9 (ngân
+sổ điểm, bảng tuần, danh hiệu Thủ khoa, xem lại câu hụt. 66 câu hỏi, 7 môn; cờ server `--class-demo` cho mọi buổi dùng bộ 10 câu demo. C5 (hiệp 3) đã bỏ. Chưa làm: C8 (màn chiếu clip), C9 (ngân
 hàng câu hỏi đầy đủ). Chi tiết: [CLASSROOM.md](CLASSROOM.md) mục 14.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
@@ -236,8 +236,8 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
    thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2); Tòa A tầng 3 và Tòa B tầng 1 cần video đi bộ hoặc ảnh khảo sát như Tòa A. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
-4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; kiểm 6 câu về UIT
-   (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.
+4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; chơi thử với 3 người mới
+   ([PLAYTEST.md](PLAYTEST.md), mục Riêng Lớp học); kiểm 6 câu về UIT (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
