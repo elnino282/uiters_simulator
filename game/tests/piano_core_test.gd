@@ -178,11 +178,14 @@ func _test_combo_and_score() -> void:
 
 
 func _test_rules() -> void:
+	# A variable, not the constant: the editor folds PARAMS.grade_floors while parsing, where a non-@tool resource reads null.
+	var params: PianoParams = PARAMS
+	var floors := params.grade_floors
 	check_eq(PianoRules.letter(1.0, PARAMS), "S", "Full accuracy is S")
-	check_eq(PianoRules.letter(PARAMS.grade_floors[1], PARAMS), "A", "A floor belongs to its letter")
-	check_eq(PianoRules.letter(PARAMS.grade_floors[3] - 0.01, PARAMS), "D", "Below the last floor is D")
-	check(PianoRules.unlocks_headphones(PARAMS.grade_floors[1], PARAMS) and PianoRules.unlocks_headphones(1.0, PARAMS)
-			and not PianoRules.unlocks_headphones(PARAMS.grade_floors[1] - 0.01, PARAMS), "A and S unlock the headphones, B does not")
+	check_eq(PianoRules.letter(floors[1], PARAMS), "A", "A floor belongs to its letter")
+	check_eq(PianoRules.letter(floors[3] - 0.01, PARAMS), "D", "Below the last floor is D")
+	check(PianoRules.unlocks_headphones(floors[1], PARAMS) and PianoRules.unlocks_headphones(1.0, PARAMS)
+			and not PianoRules.unlocks_headphones(floors[1] - 0.01, PARAMS), "A and S unlock the headphones, B does not")
 	# 6 Perfects and 2 Goods with a longest combo of 5: no combo bonus is reached, so the score is the base points.
 	var fair := {"total": 10, "perfect": 6, "good": 2, "miss": 2, "stray": 0, "max_combo": 5, "score": 700, "accuracy": 0.7}
 	check(PianoRules.is_possible(fair, 10, PARAMS), "A fair summary is possible")
