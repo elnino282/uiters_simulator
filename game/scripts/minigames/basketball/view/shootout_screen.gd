@@ -83,6 +83,8 @@ var _clock: float = 0.0
 var _throw_from := Vector3.ZERO
 var _throw_target := Vector3.ZERO
 var _slow_left: float = 0.0
+## The swipe held now was once long enough to throw (a tap never was: it brings the hint back).
+var _swiped: bool = false
 ## Web: the browser's touchcancel listener (_on_web_touch_cancel).
 var _web_cancel: JavaScriptObject
 
@@ -243,6 +245,7 @@ func _glide_to_spot() -> void:
 	_move_to = params.spot_point(rules.spot_index)
 	if _move_to != _move_from:
 		_ball_view.last_power = -1.0
+		_hint.dismiss()
 	_move_left = params.camera_move_seconds
 	if _move_left <= 0.0 or _move_from == _move_to:
 		_move_left = 0.0
@@ -318,6 +321,10 @@ func _resolve() -> void:
 	var coach := ""
 	if not ShootoutRules.is_make(grade):
 		coach = ShootoutRules.coach_word(ShotSolver.aim_error(_throw_from, _throw_target), params)
+		var fix := rules.repeat_fix(coach)
+		if not fix.is_empty() and rules.running:
+			coach = ""
+			_hint.show_line(camera.project(_at), fix)
 	var points_to := _fx.get_global_transform().affine_inverse() * _hud.score_anchor()
 	if not practice and int(result.get("gained", 0)) > 0:
 		_hud.hold_points(int(result.gained))
@@ -424,12 +431,15 @@ func _begin_aim(pos: Vector2) -> bool:
 	_samples.clear()
 	_sample()
 	_was_in_sweet_spot = false
-	_hint.dismiss()
+	_swiped = false
+	_hint.pressed()
+	_hud.arcade_button().release_focus()
 	return true
 
 
 func _update_aim(pos: Vector2) -> void:
 	swipe = pos - _press_at
+	_swiped = _swiped or can_throw()
 	_sample()
 
 
@@ -444,7 +454,10 @@ func _throw() -> void:
 	var shoot := can_throw()
 	aiming = false
 	if not shoot:
+		if not _swiped and _hint.line().is_empty():
+			_hint.show_at(ball_screen(), camera.swipe_for_rim(ball.position), AimHint.REMIND_SECONDS)
 		return
+	_hint.dismiss()
 	var aim := camera.swipe_to_aim(ball.position, swipe)
 	_throw_from = ball.position
 	_throw_target = ShotSolver.target_of(ball.position, aim.x, aim.y, params)
@@ -484,13 +497,17 @@ func _input(event: InputEvent) -> void:
 		pause()
 
 
-## Luyện tập: ← and → change the spot.
+## Luyện tập: ← and → change the spot; ↑ or Tab (D-pad up) goes to "Thử Arcade 60 giây" once it shows, never while aiming.
 func _unhandled_input(event: InputEvent) -> void:
 	if not practice or not is_visible_in_tree() or event.is_echo():
 		return
 	if event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
 		get_viewport().set_input_as_handled()
 		_step_spot(1 if event.is_action_pressed(&"ui_right") else -1)
+	elif (event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_focus_next")) and not aiming and not paused \
+			and _hud.arcade_button().is_visible_in_tree():
+		get_viewport().set_input_as_handled()
+		_hud.arcade_button().grab_focus()
 
 
 func _on_finished() -> void:

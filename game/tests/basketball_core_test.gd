@@ -178,6 +178,23 @@ func _test_coach() -> void:
 	var weak := ShotSolver.target_of(spot, 0.1, 0.0, PARAMS)
 	check_eq(ShootoutRules.coach_word(ShotSolver.aim_error(spot, weak), PARAMS), ShootoutRules.COACH_SHORT,
 			"A weak throw from a real spot is short")
+	# The same miss twice in a row from one spot: how to fix it.
+	var twice := ShootoutRules.new(PARAMS)
+	twice.start(true)
+	check_eq(twice.repeat_fix(ShootoutRules.COACH_LONG), "", "The first miss only has its word")
+	check_eq(twice.repeat_fix(ShootoutRules.COACH_LONG), "Kéo ngắn hơn vạch vừa rồi", "The same miss again says how to fix it")
+	check_eq(twice.repeat_fix(ShootoutRules.COACH_SHORT), "", "Another miss starts over")
+	check_eq(twice.repeat_fix(ShootoutRules.COACH_SHORT), "Kéo dài hơn vạch vừa rồi", "Too short twice")
+	twice.choose_spot(1)
+	check_eq(twice.repeat_fix(ShootoutRules.COACH_SHORT), "", "A new spot starts over")
+	twice.record_result(ShootoutRules.Grade.RIM_IN)
+	check_eq(twice.repeat_fix(ShootoutRules.COACH_SHORT), "", "and so does a make")
+	twice.repeat_fix(ShootoutRules.COACH_NEAR)
+	check_eq(twice.repeat_fix(ShootoutRules.COACH_NEAR), "", "Suýt vào! was aimed right: it never says to change")
+	twice.repeat_fix(ShootoutRules.COACH_LEFT)
+	check_eq(twice.repeat_fix(ShootoutRules.COACH_LEFT), "Vuốt sang phải một chút", "Left twice: to the right")
+	twice.repeat_fix(ShootoutRules.COACH_RIGHT)
+	check_eq(twice.repeat_fix(ShootoutRules.COACH_RIGHT), "Vuốt sang trái một chút", "Right twice: to the left")
 	# The landing ring: always in Luyện tập, only the warm-up throws of an Arcade round.
 	var rules := ShootoutRules.new(PARAMS)
 	rules.start()

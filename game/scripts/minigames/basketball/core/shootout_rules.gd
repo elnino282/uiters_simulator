@@ -21,6 +21,10 @@ const COACH_LONG := "Mạnh quá"
 const COACH_SHORT := "Nhẹ quá"
 const COACH_LEFT := "Lệch trái"
 const COACH_RIGHT := "Lệch phải"
+## What to do differently after the same miss twice in a row (repeat_fix()): the power ones point at the tick the ring
+## keeps at the last throw's power.
+const FIXES := {COACH_LONG: "Kéo ngắn hơn vạch vừa rồi", COACH_SHORT: "Kéo dài hơn vạch vừa rồi",
+		COACH_LEFT: "Vuốt sang phải một chút", COACH_RIGHT: "Vuốt sang trái một chút"}
 ## The most throws one 60-second round can hold (a throw, its flight and the next ball take more than a second).
 const MAX_ATTEMPTS := 60
 
@@ -42,6 +46,8 @@ var bonus_points: int = 0
 ## Makes without the rim or the backboard (Bóng sạch and Hoàn hảo), and the Hoàn hảo among them.
 var clean_makes: int = 0
 var perfect_makes: int = 0
+## The coaching word of the last miss from this spot ("" after a make, a near miss or a new spot).
+var _last_miss: String = ""
 
 
 func _init(shootout_params: ShootoutParams) -> void:
@@ -76,7 +82,16 @@ static func coach_word(error: Vector2, shootout_params: ShootoutParams) -> Strin
 	return COACH_RIGHT if error.x > 0.0 else COACH_LEFT
 
 
+## Records a miss coached with `word` (coach_word()). The second and later ones in a row of the same kind from the same
+## spot return how to fix it (FIXES); a near miss was aimed right, so it never does.
+func repeat_fix(word: String) -> String:
+	var fix: String = FIXES.get(word, "") if word == _last_miss else ""
+	_last_miss = word if FIXES.has(word) else ""
+	return fix
+
+
 func reset() -> void:
+	_last_miss = ""
 	time_left = params.duration
 	running = false
 	clock_started = false
@@ -130,6 +145,7 @@ func record_attempt() -> void:
 func choose_spot(index: int) -> void:
 	if practice:
 		spot_index = posmod(index, params.spots.size())
+		_last_miss = ""
 
 
 ## The shot from the current spot ended with `shot`. Returns {gained, extra (grade bonus), bonus (streak), streak,
@@ -139,6 +155,7 @@ func record_result(shot: Grade) -> Dictionary:
 	if not running:
 		return result
 	if is_make(shot):
+		_last_miss = ""
 		makes += 1
 		streak += 1
 		best_streak = maxi(best_streak, streak)

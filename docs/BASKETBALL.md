@@ -32,16 +32,19 @@
   kết quả. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→). Từ quả vào rổ đầu tiên của buổi tập, nút **Thử
   Arcade 60 giây** hiện ngay dưới nút tạm dừng (góc phải trên, không che rổ hay bóng; cao 44 px khi chơi cảm ứng) và ở
   đó tới khi bấm hoặc rời buổi tập; bấm là vào ngay một lượt Arcade. Arcade không bao giờ hiện nút này. Bàn phím và tay
-  cầm vẫn dùng Esc → **Chơi Arcade** trong menu tạm dừng.
+  cầm tới nút bằng ↑ hoặc Tab (có viền và ▸), Enter để vào, ↓ hoặc Tab để thôi; nút không bao giờ tự lấy focus và không
+  nhận focus khi đang ngắm. Esc → **Chơi Arcade** trong menu tạm dừng vẫn dùng được.
 - **6 vị trí đối xứng:** bắt đầu ở chính giữa 2 điểm → hai cánh 2 điểm → đỉnh 3 điểm → hai góc 3 điểm. Trong Arcade,
   camera chỉ lướt sang vị trí kế sau mỗi cú **vào rổ** (ném trượt giữ nguyên chỗ để chỉnh tay ngay).
 - **Góc nhìn ngôi thứ nhất** kiểu Basketball FRVR (không thấy nhân vật): bóng ở giữa đáy màn hình, nhấn rồi vuốt lên
   phía rổ và thả (độ dài là lực, góc lệch là hướng). Vòng lực quanh bóng có vạch **vùng lực chuẩn** và đổi màu khi
-  trúng tầm (kèm tiếng `ding` nhẹ, vành rổ sáng nhẹ và đường chấm quỹ đạo 62% chặng bay trong Arcade / 100% trong Luyện
+  trúng tầm, thêm dấu ✓ **Đủ lực** cạnh bóng (kèm tiếng `ding` nhẹ, vành rổ sáng nhẹ và đường chấm quỹ đạo 62% chặng bay trong Arcade / 100% trong Luyện
   tập) hoặc cảnh báo cam đỏ khi kéo quá mạnh. Chuột phải hoặc Esc để hủy. Sân vẽ bằng code theo ảnh sân sau Tòa C.
 - **Cú ngắm bị hủy** (không ném, không tốn lượt, không chạy giờ) khi đổi góc, khi hệ thống hủy ngón đang ngắm (cuộc gọi,
   cử chỉ mép màn hình; hủy ngón khác thì vẫn ngắm), và khi chuyển cửa sổ hoặc tab. Chuyển cửa sổ hoặc tab còn mở màn tạm
   dừng: bóng đang bay thì dừng lại, quay về mới bay tiếp và chỉ tính một lần.
+- **Gợi ý cạnh bóng:** quả đầu mỗi lượt hiện bàn tay vuốt và chữ **Vuốt về phía rổ**, chạm là ẩn; chỉ chạm mà không vuốt
+  thì hiện lại khoảng 3 giây.
 - **Vuốt dễ:** vuốt lệch hướng rổ dưới 8° vẫn ném thẳng (quá 8° thì góc tính từ mép vùng này, không bị giật). Giữ yên
   ngón tay rồi thả thì cú ném lấy vị trí 0,08 s trước khi nhấc tay, bỏ cú giật lúc nhấc; vuốt nhanh (đi hơn 12 px trong
   0,08 s cuối) thì lấy đúng chỗ thả.
@@ -50,7 +53,9 @@
 - **Chỉ dẫn sau cú trượt:** chữ dưới rổ nói cần sửa gì theo chỗ đã nhắm: **Mạnh quá**, **Nhẹ quá**, **Lệch trái**,
   **Lệch phải** (theo trục lệch nhiều hơn), hoặc **Suýt vào!** khi đã nhắm trong vành mà bóng bật ra, kèm tiếng "ồ" nhỏ
   của khán giả (cả khi bóng chạm vành rồi bật ra) để không nhìn cũng biết là trượt. Vòng lực giữ một
-  vạch ở mức lực cú vừa ném (tới khi đổi vị trí) để chỉnh tương đối.
+  vạch ở mức lực cú vừa ném (tới khi đổi vị trí) để chỉnh tương đối. Trượt cùng một kiểu hai lần liền ở cùng vị trí thì
+  thay chữ đó bằng cách sửa, hiện cạnh bóng tới cú ném kế: **Kéo ngắn hơn / dài hơn vạch vừa rồi**, **Vuốt sang trái / phải
+  một chút**. Suýt vào! không tính vì đã ngắm đúng.
 - **Hiệu ứng vào rổ:** bóng chậm lại 0,15 s khi lọt lưới (đồng hồ vẫn chạy), "+N" bay vào ô điểm và ô điểm nảy lên;
   điện thoại rung nhẹ khi thả bóng và khi vào rổ (mạnh hơn khi Hoàn hảo; chỉ khi chơi cảm ứng). Chuỗi từ 3 thì bóng bốc
   lửa. HUD: điểm và đồng hồ nằm trên tấm nền mực, chữ Be Vietnam Pro Bold có viền.

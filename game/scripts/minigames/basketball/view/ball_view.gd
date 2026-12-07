@@ -2,7 +2,7 @@ class_name BallView
 extends Control
 ## The ball of Ném bóng (G6, drawn in code) seen through the ShotCamera: big at the bottom of the screen, smaller as it
 ## flies away, with its shadow on the ground. While aiming: the swipe line from the ball, the power ring (it turns
-## green in the sweet spot), a faint tick at the last throw's power, dots along the first `preview_fraction` of the
+## green in the sweet spot, with a ✓ and "Đủ lực" beside the ball: never colour alone), a faint tick at the last throw's power, dots along the first `preview_fraction` of the
 ## flight, getting smaller, and (when `show_target`) a landing ring where the throw meets the rim's height, green when
 ## it goes in. In flight the ball spins and leaves a short trail; while the streak is hot it also burns with flickering
 ## pixel flames. The court's front rim and net are drawn over the ball when it drops through.
@@ -24,6 +24,9 @@ const TRAIL_EMBER := Color("c46c56")
 const TRAIL_LENGTH := 5
 const TRAIL_LENGTH_HOT := 7
 const FLAMES := 5
+## The word beside the ball in the sweet spot, and its gap from the ring.
+const READY_WORD := "Đủ lực"
+const READY_GAP := 6.0
 
 var params: ShootoutParams
 var camera: ShotCamera
@@ -154,8 +157,22 @@ func _draw_aim(at: Vector2, radius: float) -> void:
 		draw_line((at + dir * (ring - 2.0)).round(), (at + dir * (ring + 2.0)).round(), INK, 1.0)
 	if last_power >= 0.0:
 		var last_dir := Vector2.from_angle(-PI / 2.0 + TAU * last_power)
-		draw_line((at + last_dir * (ring - 4.0)).round(), (at + last_dir * (ring + 4.0)).round(), INK, 3.0)
-		draw_line((at + last_dir * (ring - 3.0)).round(), (at + last_dir * (ring + 3.0)).round(), LINE, 1.0)
+		draw_line((at + last_dir * (ring - 4.0)).round(), (at + last_dir * (ring + 4.0)).round(), INK, 5.0)
+		draw_line((at + last_dir * (ring - 3.0)).round(), (at + last_dir * (ring + 3.0)).round(), LINE, 3.0)
+	if in_sweet:
+		_draw_ready(at + Vector2(ring + READY_GAP, 0.0))
+
+
+## A ✓ on a cream chip and "Đủ lực", from `left` (its middle) rightwards.
+func _draw_ready(left: Vector2) -> void:
+	var chip := Rect2((left - Vector2(0.0, UiMarks.CHECK_SIZE.y / 2.0 + 3.0)).round(), UiMarks.CHECK_SIZE + Vector2(6, 6))
+	draw_rect(chip, INK)
+	draw_rect(chip.grow(-1.0), LINE)
+	UiMarks.draw_check(self, chip.position + Vector2(3, 3))
+	var font := get_theme_font(&"font", &"MinigamePopup")
+	var font_size := get_theme_font_size(&"font_size", &"MinigamePopup")
+	var base := Vector2(chip.end.x + 5.0, roundf(left.y + (font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0))
+	OutlineLabel.draw_outlined(self, font, base, READY_WORD, font_size, RING_FULL)
 
 
 ## The landing ring: a flat ellipse a little wider than the ball on the rim's plane at `target`, inked, green when it
