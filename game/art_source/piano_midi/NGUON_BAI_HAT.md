@@ -106,3 +106,93 @@ File này do `python tools/piano_song.py sources` sinh ra từ `songs.json`; kh�
 | Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
 | Dòng hiện cho người chơi | YouTube, kênh SHEET PIANO FREE |
 | File nốt | `noi_nay_co_anh_son_tung_m_tp.mid` (sha256 `abaedcb9…00d4315f`) |
+
+## Chắc Ai Đó Sẽ Về - Sơn Tùng M-TP
+
+| | |
+|---|---|
+| Mã bài | `song_chac_ai_do_se_ve_son_tung_m_tp` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=9vZPkYKD_y8 ("Chắc Ai Đó Sẽ Về - Sơn Tùng M-TP (Piano Tutorial)") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube ThePiano |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 2:29 đến 3:14 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh ThePiano |
+| File nốt | `chac_ai_do_se_ve_son_tung_m_tp.mid` (sha256 `fa1aeb68…4b59c7c4`) |
+
+## Âm Thầm Bên Em - Sơn Tùng MTP |
+
+| | |
+|---|---|
+| Mã bài | `song_am_tham_ben_em_son_tung_mtp` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=Hjkvv1OqQ78 ("Âm Thầm Bên Em - Sơn Tùng MTP | Piano Cover - Piano Tutorial With Sheet Music VanDT") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube VanDT |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 0:16 đến 1:01 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh VanDT |
+| File nốt | `am_tham_ben_em_son_tung_mtp.mid` (sha256 `5e7d0e0d…1dc38f9e`) |
+
+## ĐỪNG LÀM TRÁI TIM ANH ĐAU - SƠN
+
+| | |
+|---|---|
+| Mã bài | `song_dung_lam_trai_tim_anh_dau_son` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=FC_6zJcGBsg ("ĐỪNG LÀM TRÁI TIM ANH ĐAU - SƠN TÙNG M-TP | Piano For Beginner") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube PIANO For BEGINNERS |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 0:00 đến 0:45 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh PIANO For BEGINNERS |
+| File nốt | `dung_lam_trai_tim_anh_dau_son.mid` (sha256 `e8eb0ce5…b11736e7`) |
+
+## DANE HỒNG NHAN - JACK | Hướng Dẫ
+
+| | |
+|---|---|
+| Mã bài | `song_dane_hong_nhan_jack_huong_da` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=Vhz0ZWI7V5w ("DANE HỒNG NHAN - JACK | Hướng Dẫn Piano | Sheet Free") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube SHEET PIANO FREE |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 0:20 đến 1:05 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh SHEET PIANO FREE |
+| File nốt | `dane_hong_nhan_jack_huong_da.mid` (sha256 `59bc4a40…1ae48376`) |
+
+## Hướng Dẫn - BẠC PHẬN | K-ICM ft.
+
+| | |
+|---|---|
+| Mã bài | `song_huong_dan_bac_phan_k_icm_ft` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=uVvFTxEq_FU ("Hướng Dẫn - BẠC PHẬN | K-ICM ft. JACK - Piano Version") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube N T H Audio Production |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 3:31 đến 4:16 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh N T H Audio Production |
+| File nốt | `huong_dan_bac_phan_k_icm_ft.mid` (sha256 `f12439e9…c6c45676`) |
+
+## SÓNG GIÓ -  K-ICM x JACK - PIANO
+
+| | |
+|---|---|
+| Mã bài | `song_song_gio_k_icm_x_jack_piano` |
+| Sáng tác | Chưa rõ |
+| Lấy từ đâu | YouTube: https://www.youtube.com/watch?v=t3KCx6-YmSk ("SÓNG GIÓ -  K-ICM x JACK - PIANO TUTORIAL") |
+| Người trình bày, kênh đăng hoặc người chép | Kênh YouTube Nim Quizz |
+| Ngày lấy | 2026-12-07 |
+| Đoạn dùng trong game | Từ 3:36 đến 4:21 của bản gốc |
+| Đã sửa gì | Nốt do máy nghe từ bản thu (Transkun; không dùng bản thu) |
+| Quyền dùng | **Chưa xin phép** (dùng phi thương mại) |
+| Dòng hiện cho người chơi | YouTube, kênh Nim Quizz |
+| File nốt | `song_gio_k_icm_x_jack_piano.mid` (sha256 `6f59a826…b90d1b73`) |
