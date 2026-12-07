@@ -82,16 +82,16 @@ func present(peer_id: int, code: String) -> void:
 		classroom.present(peer_id, clock.call())
 
 
-func raise_hand(peer_id: int, code: String) -> void:
+func raise_hand(peer_id: int, number: int, code: String) -> void:
 	var classroom := session(code)
 	if classroom != null and room_of.call(peer_id) == code:
-		classroom.raise_hand(peer_id, clock.call())
+		classroom.raise_hand(peer_id, number, clock.call())
 
 
-func guess(peer_id: int, number: int, right: bool, code: String) -> void:
+func guess(peer_id: int, number: int, order: int, right: bool, code: String) -> void:
 	var classroom := session(code)
 	if classroom != null and room_of.call(peer_id) == code:
-		classroom.guess(peer_id, number, right, clock.call())
+		classroom.guess(peer_id, number, order, right, clock.call())
 
 
 ## Vào học ngay: a seated member asks to start without waiting.

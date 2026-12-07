@@ -8,7 +8,8 @@ extends Control
 ## lesson's result with what the server saved and the subject's leaderboard (C7;
 ## the lobby has the Sổ điểm column). Built in code from the UI theme's type variations; no blue
 ## (UI v2): the answers are brick red, orange, green and navy, each with a shape. Keys 1–4 (cl_answer_1…4) or a click
-## pick an answer once; Esc (pause) gets up. ClassroomWiring feeds it the server's messages; it shows, never decides.
+## pick an answer once; Esc (pause) gets up. ClassroomWiring feeds it the server's messages; it shows, never decides:
+## after a press it says Đang gửi, then Đã nhận or Hết giờ as the server heard it ("heard").
 
 signal answer_chosen(choice: int)
 signal leave_requested
@@ -19,6 +20,8 @@ signal hand_raised
 signal guess_chosen(right: bool)
 ## The roll call (C6): the player answered "Có!".
 signal present_pressed
+## The game ran again after a pause of the browser (a hidden tab): the countdown on screen may be wrong.
+signal resumed
 
 const ACTIONS: Array[StringName] = [&"cl_answer_1", &"cl_answer_2", &"cl_answer_3", &"cl_answer_4"]
 const LETTERS := ["A", "B", "C", "D"]
@@ -45,6 +48,13 @@ const PRESENT_ACTION := &"cl_present"
 const PRESENT := "Có! · Space"
 const PRESENT_TOUCH := "Có!"
 const PRESENT_DONE := "Đã điểm danh"
+## What the server made of the player's last press (the chip beside the countdown).
+const SENDING := "Đang gửi…"
+const HEARD := "Đã nhận"
+const TIME_UP := "Hết giờ"
+const TOO_EARLY := "Giơ sớm quá, bấm lại"
+## A gap between two frames that means the tab was hidden.
+const RESUME_GAP_MS := 1000
 const GOLDEN_CHIP := "Câu vàng ×3 · sai -500"
 const PODIUM_TITLE := "Bục vinh danh"
 ## How long a line of the lecturer stays in the HUD.
@@ -111,6 +121,14 @@ var _hand_names: Array = []
 var _hand_button: Button
 var _guess_buttons: Array[Button] = []
 var _tally_label: Label
+## Round 2: the turn on screen (1 or 2; 0 before the first).
+var turn_order: int = 0
+## What the player sent for the frame on screen (&"answer", &"hand", &"guess", &"present") and waits to hear about.
+var _sent: StringName = &""
+var _status_label: Label
+## The frame's countdown reached 0: the server closed it already, so nothing more can be pressed.
+var _time_up: bool = false
+var _last_frame_ms: int = 0
 ## The question on screen is the lesson's golden question (C6).
 var _golden: bool = false
 ## The roll call's "Có!" button while the player's name is called.
@@ -147,6 +165,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var now_ms := Time.get_ticks_msec()
+	if _last_frame_ms > 0 and now_ms - _last_frame_ms > RESUME_GAP_MS:
+		resumed.emit()
+	_last_frame_ms = now_ms
 	if _teacher_bar.visible:
 		_teacher_left -= delta
 		if _teacher_left <= 0.0:
@@ -157,6 +179,8 @@ func _process(delta: float) -> void:
 	_countdown_label.text = _countdown_text.call(left)
 	if _timer_bar != null:
 		_timer_bar.value = float(left) / maxf(_countdown_ms, 1.0) * 100.0
+	if left == 0 and not _time_up and _mode != &"wait":
+		_close_frame()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -185,13 +209,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Taps answer `index` of the question on screen (once).
 func pick(index: int) -> void:
-	if not _mode in [&"tap", &"answer"] or picked >= 0 or _tiles.size() != ClassQuestion.CHOICES or index < 0 or index >= _tiles.size():
+	if not _mode in [&"tap", &"answer"] or _time_up or picked >= 0 or _tiles.size() != ClassQuestion.CHOICES or index < 0 or index >= _tiles.size():
 		return
 	picked = index
 	for i in _tiles.size():
 		_tiles[i].disabled = true
 		if i != index:
 			_fade_tile(_tiles[i])
+	_send(&"answer")
 	answer_chosen.emit(index)
 
 
@@ -200,6 +225,7 @@ func raise_hand() -> void:
 	if _mode != &"hand" or _hand_button == null or _hand_button.disabled:
 		return
 	_hand_button.disabled = true
+	_send(&"hand")
 	hand_raised.emit()
 
 
@@ -208,7 +234,8 @@ func answer_roll_call() -> void:
 	if _present_button == null or _present_button.disabled:
 		return
 	_present_button.disabled = true
-	_present_button.text = PRESENT_DONE
+	_present_button.text = SENDING
+	_sent = &"present"
 	present_pressed.emit()
 
 
@@ -219,7 +246,35 @@ func guess(right: bool) -> void:
 	for button in _guess_buttons:
 		button.disabled = true
 	_fade_tile(_guess_buttons[1 if right else 0])
+	_send(&"guess")
 	guess_chosen.emit(right)
+
+
+func _send(what: StringName) -> void:
+	_sent = what
+	_show_status(SENDING, HIGHLIGHT, INK)
+
+
+## The countdown ran out on screen. It starts when the server's message arrives, so it never ends before the server's:
+## what was not pressed yet is too late, and what was sent keeps waiting to hear about itself.
+func _close_frame() -> void:
+	_time_up = true
+	for button: Button in _tiles + _guess_buttons:
+		button.disabled = true
+	if _hand_button != null:
+		_hand_button.disabled = true
+	if _sent.is_empty():
+		_show_status(TIME_UP, INK, HIGHLIGHT)
+
+
+func _show_status(text: String, face: Color, ink: Color) -> void:
+	if _status_label == null:
+		return
+	_status_label.text = text
+	_status_label.add_theme_color_override(&"font_color", ink)
+	var chip := _status_label.get_parent() as PanelContainer
+	chip.add_theme_stylebox_override(&"panel", _flat(face, INK, 3))
+	chip.show()
 
 
 ## An answer that was not picked keeps its letter and text, in the opaque locked colours (no alpha, UI_STYLE §1).
@@ -234,6 +289,34 @@ func _fade_tile(tile: Button) -> void:
 
 
 # --- what the server says ---
+
+## Whether the press on its way counts. Nothing else on screen changes: the reveal tells the points.
+func show_heard(payload: Dictionary) -> void:
+	if _sent.is_empty() or str(payload.get("what", "")) != String(_sent) or int(payload.get("number", 0)) != number:
+		return
+	var what := _sent
+	_sent = &""
+	var ok := bool(payload.get("ok", false))
+	if what == &"present":
+		if _present_button != null:
+			_present_button.text = PRESENT_DONE if ok else TIME_UP
+	elif ok:
+		_sent = &"done"
+		_show_status(HEARD, GOOD, PANEL)
+	elif str(payload.get("reason", "")) == ClassSession.EARLY and _hand_button != null and not _time_up:
+		_hand_button.disabled = false
+		_show_status(TOO_EARLY, INK, HIGHLIGHT)
+	else:
+		_close_frame()
+		_show_status(TIME_UP, INK, HIGHLIGHT)
+
+
+## The server's own time left for what is on screen (its state, which follows every message before it).
+func sync_clock(new_state: Dictionary) -> void:
+	var left := int(new_state.get("ends_in_ms", -1))
+	if _deadline_usec != 0 and left >= 0:
+		_deadline_usec = Time.get_ticks_usec() + left * 1000
+
 
 ## Before the server confirmed the seat.
 func show_waiting() -> void:
@@ -265,7 +348,13 @@ func show_question(payload: Dictionary) -> void:
 	_hand_seats = []
 	_hand_names = []
 	picked = -1
+	turn_order = 0
 	_mode = &"wait"
+	if number == 1:
+		# A new lesson: the last one's score, rank and streak are over.
+		_score = 0
+		_rank_text = ""
+		_streak = 0
 	_show_question_frame(int(payload.get("read_ms", 0)), "Đọc câu hỏi…" if _round == 1 else "Đọc câu hỏi… Giơ tay sớm sẽ bị khóa 1 giây.")
 
 
@@ -296,14 +385,14 @@ func show_turn(payload: Dictionary) -> void:
 	if int(payload.get("number", 0)) != number:
 		return
 	picked = -1
-	var order := int(payload.get("order", 1))
+	turn_order = int(payload.get("order", 1))
 	if bool(payload.get("me", false)):
 		_mode = &"answer"
 		_show_question_frame(int(payload.get("answer_ms", 0)), "Lượt của bạn! Chọn đáp án: phím 1–4 hoặc bấm chuột")
 	else:
 		_mode = &"guess"
 		_show_question_frame(int(payload.get("answer_ms", 0)), "%s đang trả lời%s. Bạn đoán Đúng hay Sai?" % [
-				str(payload.get("name", "")), " (lượt 2)" if order == 2 else ""])
+				str(payload.get("name", "")), " (lượt 2)" if turn_order == 2 else ""])
 
 
 ## Round 2: the first answer was wrong (or never came) and the second hand is next.
@@ -326,7 +415,7 @@ func show_teacher(speaker: String, text: String) -> void:
 ## The surprise roll call (C6), on a board: who is called, and a "Có!" button when the player is. The outcome is told
 ## by ClassroomWiring (a notice), since the next question replaces this panel at once.
 func show_roll_call(payload: Dictionary) -> void:
-	if payload.has("done") or payload.has("answered"):
+	if payload.has("done"):
 		return
 	var panel := _panel(Rect2(170, 248, 300, 80))
 	panel.add_child(_chip("Điểm danh bất chợt!", BRICK, PANEL))
@@ -651,6 +740,9 @@ func _show_question_frame(duration_ms: int, hint: String) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
+	_status_label = _chip_label("")
+	(_status_label.get_parent() as Control).hide()
+	top.add_child(_status_label.get_parent())
 	_countdown_label = _label("", &"OnlineHeading")
 	_countdown_label.add_theme_color_override(&"font_color", BRICK)
 	top.add_child(_countdown_label)
@@ -874,6 +966,9 @@ func _clear() -> void:
 	_hand_button = null
 	_tally_label = null
 	_present_button = null
+	_status_label = null
+	_sent = &""
+	_time_up = false
 	_guess_buttons.clear()
 	_tiles.clear()
 	_deadline_usec = 0

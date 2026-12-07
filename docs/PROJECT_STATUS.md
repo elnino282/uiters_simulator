@@ -102,7 +102,7 @@ Art vẽ bằng code, chủ dự án đã duyệt; cách xếp xe, số mái và
 
 **Nhân vật.** Paperdoll `char_paperdoll_v03` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
 nâng vật phẩm; chủ dự án đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
-dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Biến đã vẽ lại,
+dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Toàn đã vẽ lại,
 có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: tạo nhân vật, tủ đồ, phòng chờ, kết quả, HUD cầu
 lông, bục lớp học, Ném bóng, piano) hiện look của người chơi.
 
@@ -131,7 +131,7 @@ tính điểm. Sau lượt thi có Tập câu: nghe
 mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. Chi tiết: [PIANO.md](PIANO.md).
 
 **Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
-(2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Biến, câu vàng, điểm danh, bục,
+(2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Toàn, câu vàng, điểm danh, bục,
 sổ điểm, bảng tuần, danh hiệu Thủ khoa. 66 câu hỏi, 7 môn. C5 (hiệp 3) đã bỏ. Chưa làm: C8 (màn chiếu clip), C9 (ngân
 hàng câu hỏi đầy đủ). Chi tiết: [CLASSROOM.md](CLASSROOM.md) mục 14.
 
@@ -237,7 +237,7 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2); Tòa A tầng 3 và Tòa B tầng 1 cần video đi bộ hoặc ảnh khảo sát như Tòa A. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
 4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; kiểm 6 câu về UIT
-   (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Biến.
+   (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).

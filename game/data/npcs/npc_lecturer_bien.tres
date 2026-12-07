@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1_npc")
 npc_id = &"npc_lecturer_bien"
-display_name = "Thầy Biến"
+display_name = "Thầy Toàn"
 role = "Giảng viên của lớp học CLC Tòa C trong minigame Lớp học (C6): đứng cạnh bàn giảng viên, nói một câu ngắn theo diễn biến buổi học. Nhân vật hư cấu, không dùng tên hay hình giảng viên thật."
 dialogue = ExtResource("2_dialogue")
 tint = Color(1, 1, 1, 1)

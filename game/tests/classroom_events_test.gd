@@ -93,7 +93,7 @@ func _test_lines() -> void:
 	check(LINES.pick(TeacherLines.STREAK, rng, "Lan").contains("Lan") and not LINES.pick(TeacherLines.STREAK, rng, "Lan").contains("%s"),
 			"A named line carries the player's name")
 	check(LINES.pick(&"nonsense", rng).is_empty() and LINES.lines(&"nonsense").is_empty(), "An unknown event has no line")
-	check_eq(LINES.speaker, "Thầy Biến", "The lecturer's name")
+	check_eq(LINES.speaker, "Thầy Toàn", "The lecturer's name")
 
 
 func _test_golden_placement() -> void:
@@ -162,8 +162,8 @@ func _test_golden_round2() -> void:
 	var now: int = start[1] + PARAMS.read_ms
 	session.tick(now)
 	var number: int = session.state()["question"]
-	session.raise_hand(A, now + 100)
-	session.raise_hand(B, now + 200)
+	session.raise_hand(A, number, now + 100)
+	session.raise_hand(B, number, now + 200)
 	session.answer(A, number, (session.current_question().answer + 1) % 4, now + 600)
 	now += 600 + PARAMS.r2_pass_ms
 	session.tick(now)
@@ -195,11 +195,11 @@ func _test_roll_call() -> void:
 	check(open.names.size() == 1 and int(open.ms) == PARAMS.roll_call_ms and bool(_last(other, &"roll_call").me) == false, "One real player is called")
 	var before := _score(session, called)
 	session.present(other, now + 100)
-	check(not _last(other, &"roll_call").has("answered"), "Someone who was not called cannot answer")
+	check(_last(other, &"heard").get("ok", true) == false, "Someone who was not called cannot answer")
 	session.tick(now + PARAMS.board_ms + 100)
 	check_eq(session.phase, ClassSession.Phase.BOARD, "The board stays for the roll call's time")
 	session.present(called, now + 1500)
-	check(_last(called, &"roll_call").get("answered", false) == true, "The called player answers Có")
+	check(_last(called, &"heard").get("what") == "present" and _last(called, &"heard").get("ok") == true, "The called player answers Có")
 	session.tick(now + PARAMS.roll_call_ms)
 	var done: Dictionary = _got(called, &"roll_call").filter(func(m: Dictionary) -> bool: return m.has("done"))[-1]
 	check(done.results[0].present == true and int(done.points) == 0 and _score(session, called) == before, "Answered in time: no points lost")
@@ -249,7 +249,7 @@ func _test_teacher_and_podium() -> void:
 	var session: ClassSession = start[0]
 	var now: int = start[1]
 	var events := func() -> Array: return _got(WATCHER, &"teacher").map(func(m: Dictionary) -> String: return m.event)
-	check(events.call() == ["open"] and _last(WATCHER, &"teacher").speaker == "Thầy Biến" and not str(_last(WATCHER, &"teacher").text).is_empty(),
+	check(events.call() == ["open"] and _last(WATCHER, &"teacher").speaker == "Thầy Toàn" and not str(_last(WATCHER, &"teacher").text).is_empty(),
 			"The lecturer opens the lesson, for the whole room")
 	# Round 1: A answers right three times in a row (a named line), then both stay silent.
 	for index in 3:
@@ -302,7 +302,7 @@ func _test_level() -> void:
 	await ticks(2)
 	var facade := level.get_node("LevelFacade") as LevelFacade
 	var lecturer := facade.npcs.get_node_or_null("ThayBien") as NPC
-	check(lecturer != null and lecturer.npc_id() == &"npc_lecturer_bien" and lecturer.definition.display_name == "Thầy Biến",
+	check(lecturer != null and lecturer.npc_id() == &"npc_lecturer_bien" and lecturer.definition.display_name == "Thầy Toàn",
 			"The classroom has its lecturer, a made-up character")
 	check(lecturer != null and lecturer.get_node_or_null("Paperdoll") != null and Rect2(-112, -144, 224, 60).has_point(lecturer.position),
 			"drawn as a 16x32 paperdoll in the front of the room")
@@ -337,16 +337,42 @@ func _test_screen() -> void:
 	await tap_action(ClassroomScreen.PRESENT_ACTION)
 	await tap_action(ClassroomScreen.PRESENT_ACTION)
 	check_eq(pressed.size(), 1, "Space answers Có, once")
+	screen.show_heard({"what": "present", "number": 5, "ok": true})
+	check_eq(screen._present_button.text, ClassroomScreen.PRESENT_DONE, "and the button says so once the server heard it")
 	screen.show_question({"number": 6, "total": 10, "round": 2, "golden": false, "text": "Câu hỏi?", "read_ms": 3000})
 	screen.show_roll_call({"number": 6, "names": ["Huy"], "me": false, "ms": 3000})
 	await ticks(1)
 	await tap_action(ClassroomScreen.PRESENT_ACTION)
 	check(pressed.size() == 1 and _texts(screen).has("Thầy không gọi tên bạn."), "A player who is not called has no button")
+	# Đang gửi, then what the server made of it; a countdown that ran out.
+	var answered := record(screen.answer_chosen)
+	for outcome: Array in [[{"ok": true}, ClassroomScreen.HEARD], [{"ok": false, "reason": "late"}, ClassroomScreen.TIME_UP]]:
+		screen.show_question({"number": 2, "total": 10, "round": 1, "text": "Câu hỏi?", "read_ms": 3000})
+		screen.show_choices({"number": 2, "choices": ["a", "b", "c", "d"], "answer_ms": 9000})
+		screen.pick(1)
+		check_eq(screen._status_label.text, ClassroomScreen.SENDING, "A tap says it is being sent")
+		screen.show_heard({"what": "answer", "number": 1, "ok": true})
+		check_eq(screen._status_label.text, ClassroomScreen.SENDING, "News of another question changes nothing")
+		screen.show_heard(({"what": "answer", "number": 2} as Dictionary).merged(outcome[0]))
+		check_eq(screen._status_label.text, outcome[1], "then: %s" % outcome[1])
+	answered.clear()
+	screen.show_question({"number": 2, "total": 10, "round": 1, "text": "Câu hỏi?", "read_ms": 3000})
+	screen.show_choices({"number": 2, "choices": ["a", "b", "c", "d"], "answer_ms": 9000})
+	screen.sync_clock({"ends_in_ms": 0})
+	await ticks(2)
+	screen.pick(0)
+	check(screen._status_label.text == ClassroomScreen.TIME_UP and screen._tiles[0].disabled and answered.is_empty(),
+			"When the time is up nothing can be tapped any more")
+	screen.show_question({"number": 6, "total": 10, "round": 2, "text": "Câu hỏi?", "read_ms": 3000})
+	screen.show_choices({"number": 6, "choices": ["a", "b", "c", "d"], "hand_ms": 5000})
+	screen.raise_hand()
+	screen.show_heard({"what": "hand", "number": 6, "ok": false, "reason": "early"})
+	check(not screen._hand_button.disabled, "A hand that was locked out can be raised again")
 	# The lecturer's bar outlives the frames and hides by itself.
-	screen.show_teacher("Thầy Biến", "Cả lớp ổn định, mình bắt đầu nhé.")
+	screen.show_teacher("Thầy Toàn", "Cả lớp ổn định, mình bắt đầu nhé.")
 	screen.show_question({"number": 7, "total": 10, "round": 2, "golden": false, "text": "Câu hỏi?", "read_ms": 3000})
 	await ticks(1)
-	check(_texts(screen).has("Thầy Biến: Cả lớp ổn định, mình bắt đầu nhé."), "The lecturer's line stays in its bar across frames")
+	check(_texts(screen).has("Thầy Toàn: Cả lớp ổn định, mình bắt đầu nhé."), "The lecturer's line stays in its bar across frames")
 	await ticks(int(ClassroomScreen.TEACHER_SECONDS * 60) + 10)
 	check(not screen._teacher_bar.visible, "and hides after a few seconds")
 	# The podium.

@@ -503,9 +503,10 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over
   `data/minigames/classroom/questions/<subject>.json`, `ClassBot`s). `NetClassroom` carries it; `ClassroomWiring`
   seats the player and drives `ClassroomScreen` and the level's `ClassroomCrowd`. Lessons are saved as scores; the
-  week's summed board names the Thủ khoa.
+  week's summed board names the Thủ khoa. After a press the screen says Đang gửi until the session's `heard`; back from a
+  hidden tab it asks for the state and takes the server's countdown.
   Tests: `classroom_room_test`, `classroom_core_test`, `classroom_session_test`, `classroom_online_test`,
-  `classroom_scores_test`, `classroom_round2_test`, `classroom_events_test`.
+  `classroom_scores_test`, `classroom_round2_test`, `classroom_events_test`, `classroom_regression_test`.
 
 ## 8. Progression
 
@@ -614,7 +615,7 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
 
 - **`game/tests/suites.txt`** lists every Godot check in order, one line each: `kind | seconds | arguments | label`.
   Kinds: `import` (`--editor --quit`), `check` (exit 0 and no `SCRIPT ERROR`: the smoke run and the builder checks),
-  `export` (`export_overrides_check.gd`: the Web export keeps every scene's properties) and `suite`. A new suite is
+  `export` (`export_overrides_check.gd`: the Web and server exports keep every scene's properties and the data resources) and `suite`. A new suite is
   added here in the same change.
 - **`tools/run_godot_suites.py`** runs them: all in order locally, `--shard k/n` (CI uses 1/3…3/3), `--only <name>` and `--list`.
   The Godot binary comes from `--godot`, `$GODOT` or `godot` on PATH.

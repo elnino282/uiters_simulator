@@ -90,11 +90,15 @@ func open(seat_id: StringName) -> bool:
 		if _is_online():
 			_net.room.classroom.present())
 	screen.hand_raised.connect(func() -> void:
-		if _is_online():
-			_net.room.classroom.raise_hand())
+		if _is_online() and screen != null:
+			_net.room.classroom.raise_hand(screen.number))
 	screen.guess_chosen.connect(func(right: bool) -> void:
 		if _is_online() and screen != null:
-			_net.room.classroom.guess(screen.number, right))
+			_net.room.classroom.guess(screen.number, screen.turn_order, right))
+	# The browser tab was hidden: the messages came in a burst, so ask how much time is really left.
+	screen.resumed.connect(func() -> void:
+		if _is_online():
+			_net.room.classroom.request_state())
 	_net.room.classroom.sit(index)
 	return true
 
@@ -186,6 +190,9 @@ func _on_received(kind: StringName, payload: Dictionary) -> void:
 		&"guesses":
 			if is_open():
 				screen.show_guesses(payload)
+		&"heard":
+			if is_open():
+				screen.show_heard(payload)
 		&"teacher":
 			# The lecturer speaks in the room (a bubble anyone in the classroom sees) and in the HUD of the seated.
 			if _crowd != null:
@@ -254,6 +261,8 @@ func _apply_state(state: Dictionary) -> void:
 		screen.show_state(state, seat >= 0, false)
 		if str(state.get("subject", "")) != _grades_subject:
 			_request_grades(str(state.get("subject", "")))
+	else:
+		screen.sync_clock(state)
 
 
 ## Round 2: whose hands are up, drawn in the room for everyone in it: over the NPCs (the crowd) and over the other

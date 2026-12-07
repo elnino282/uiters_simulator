@@ -1,15 +1,18 @@
 extends SceneTree
-## Checks that the Web export keeps every property a scene sets. Godot 4.7.2's export dropped some PackedStringArray
-## overrides from inherited scenes (the football and badminton result tables, fixed in PR #108), which no test inside
-## the editor can see. Two runs, the second on the exported pack (see .github/workflows/validate.yml):
+## Checks that an export keeps every property a scene sets and every value of the data resources (res://data). Godot
+## 4.7.2's export drops a packed array whose @export default is an array literal (`PackedStringArray = []`): the
+## football and badminton result tables (PR #108), the lecturer's lines and the dialogue replies were lost that way,
+## which no test inside the editor can see. Two runs, the second on each exported pack (tools/run_godot_suites.py):
 ##   godot --headless --path game --script res://tests/export_overrides_check.gd -- --dump <file.json>
 ##   godot --headless --path game --export-pack "Web Hosted" <web.pck>
 ##   godot --headless --main-pack <web.pck> --script <abs path to this file> -- --compare <file.json>
-## The dump lists, for every scene the export ships, the value each stored property has on the instanced scene; the
-## compare instances the same scenes from the pack and reports each property that is missing or reads differently. It ends with one summary line
+## The dump lists, for every scene the export ships, the value each stored property has on the instanced scene, and for
+## every data resource the value of each stored property (its sub-resources too); the compare loads the same files from
+## the pack and reports each property that is missing or reads differently. It ends with one summary line
 ## (EXPORT_OVERRIDES: ...) and exits 1 on any difference. Self-contained: tests/ is not in the pack.
 
 ## Folders the "Web Hosted" preset leaves out (export_presets.cfg exclude_filter) and the import cache.
+const DATA_DIR := "res://data"
 const SKIP_DIRS: PackedStringArray = ["res://.godot", "res://tests", "res://scenes/tests", "res://addons"]
 ## Differences the export makes that do not change the game ("scene|node path|property" -> why). Anything else fails.
 const ACCEPTED := {
@@ -35,8 +38,12 @@ func _initialize() -> void:
 func _dump(out_path: String) -> void:
 	var scenes := {}
 	var count := 0
-	for path in _scene_paths("res://"):
+	for path in _paths("res://", "tscn"):
 		var properties := _properties(path)
+		scenes[path] = properties
+		count += properties.size()
+	for path in _paths(DATA_DIR, "tres"):
+		var properties := _resource_properties(path)
 		scenes[path] = properties
 		count += properties.size()
 	var file := FileAccess.open(out_path, FileAccess.WRITE)
@@ -46,7 +53,7 @@ func _dump(out_path: String) -> void:
 		return
 	file.store_string(JSON.stringify(scenes, "", true))
 	file.close()
-	print("EXPORT_OVERRIDES dump: %d scenes, %d properties" % [scenes.size(), count])
+	print("EXPORT_OVERRIDES dump: %d files, %d properties" % [scenes.size(), count])
 	quit(0)
 
 
@@ -54,13 +61,22 @@ func _compare(in_path: String) -> void:
 	var text := FileAccess.get_file_as_string(in_path)
 	var expected: Variant = JSON.parse_string(text)
 	if not expected is Dictionary or (expected as Dictionary).is_empty():
-		push_error("no scenes in %s" % in_path)
+		push_error("nothing to compare in %s" % in_path)
 		quit(2)
 		return
 	var differences := 0
 	var checked := 0
 	for path: String in expected:
 		var wanted: Dictionary = expected[path]
+		if path.get_extension() == "tres":
+			var found_values := _resource_properties(path)
+			for key: String in wanted:
+				checked += 1
+				var found_value: String = found_values.get(key, "<nothing>")
+				if found_value != wanted[key]:
+					differences += 1
+					print("CHANGED  %s  %s: %s -> %s" % [path, key, wanted[key], found_value])
+			continue
 		var scene := load(path) as PackedScene
 		if scene == null:
 			differences += 1
@@ -80,22 +96,22 @@ func _compare(in_path: String) -> void:
 			differences += 1
 			print("CHANGED  %s  %s: %s -> %s" % [path, key, wanted[key], found])
 		root.free()
-	print("EXPORT_OVERRIDES: %d scenes, %d properties, %d differences" % [(expected as Dictionary).size(), checked,
+	print("EXPORT_OVERRIDES: %d files, %d properties, %d differences" % [(expected as Dictionary).size(), checked,
 			differences])
 	quit(1 if differences > 0 else 0)
 
 
-## Every .tscn under `dir`, outside SKIP_DIRS.
-func _scene_paths(dir: String) -> PackedStringArray:
+## Every file with `extension` under `dir`, outside SKIP_DIRS.
+func _paths(dir: String, extension: String) -> PackedStringArray:
 	var found := PackedStringArray()
 	for skip in SKIP_DIRS:
 		if dir.trim_suffix("/") == skip:
 			return found
 	for file in DirAccess.get_files_at(dir):
-		if file.get_extension() == "tscn":
+		if file.get_extension() == extension:
 			found.append(dir.path_join(file))
 	for sub in DirAccess.get_directories_at(dir):
-		found.append_array(_scene_paths(dir.path_join(sub)))
+		found.append_array(_paths(dir.path_join(sub), extension))
 	return found
 
 
@@ -118,6 +134,36 @@ func _properties(path: String) -> Dictionary:
 			result["%s|%s" % [node_path, property]] = "<no node>" if target == null else _text(target.get(property))
 	root.free()
 	return result
+
+
+## "property" (or "property/0/property" inside arrays and sub-resources) -> a comparable text, for every stored value of
+## the resource file `path`.
+func _resource_properties(path: String) -> Dictionary:
+	var result := {}
+	var resource := load(path) as Resource
+	if resource == null:
+		result["<resource>"] = "not loaded"
+	else:
+		_add_resource(result, "", resource)
+	return result
+
+
+func _add_resource(result: Dictionary, prefix: String, resource: Resource) -> void:
+	for property in resource.get_property_list():
+		if int(property.usage) & PROPERTY_USAGE_STORAGE and not str(property.name).begins_with("resource_"):
+			_add_value(result, prefix + str(property.name), resource.get(property.name))
+
+
+func _add_value(result: Dictionary, key: String, value: Variant) -> void:
+	if value is Resource and not value is Script \
+			and ((value as Resource).resource_path.is_empty() or "::" in (value as Resource).resource_path):
+		_add_resource(result, key + "/", value)
+	elif value is Array:
+		result[key] = "%d entries" % (value as Array).size()
+		for index in (value as Array).size():
+			_add_value(result, "%s/%d" % [key, index], value[index])
+	else:
+		result[key] = _text(value)
 
 
 ## Resources by their file (or by class when they live inside the scene); everything else as Godot writes it.
