@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -20,7 +21,8 @@ spec.loader.exec_module(tool)
 
 SONG = {"title": "Bài Thử Đầu Tiên", "composer": "Người Thử", "source": "Tự soạn cho test", "by": "Người Thử", "taken": "2026-12-07",
         "part": "Cả bài", "changes": "Không", "license": "Own work", "credit": "Tự soạn"}
-LOW_PITCH = 34  # the game has no sample of it
+LOW_PITCH = 34
+PITCHES = [LOW_PITCH, *range(60, 72, 2)]  # what write_midi plays
 
 
 def write_midi(path: Path, beats: int = 64) -> None:
@@ -42,6 +44,13 @@ class RepositoryTest(unittest.TestCase):
     def test_every_song_says_where_it_is_from(self) -> None:
         self.assertEqual(tool.check(), [])
 
+    def test_the_tests_name_no_song_that_can_be_removed(self) -> None:
+        """Else removing that song (or adding another) would break them: use the song marked "keep" instead."""
+        songs = [song["id"] for song in tool.load_songs() if not song.get("keep")]
+        for path in (*sorted((ROOT / "game" / "tests").rglob("*.gd")), *sorted((ROOT / "tests").glob("*.py"))):
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual([song for song in songs if re.search(rf"\b{song}\b", text)], [], path.name)
+
     def test_a_song_without_a_source_is_found(self) -> None:
         songs = [tool.load_songs()[0] | {"source": " "}]
         self.assertEqual(len(tool.origin_problems(songs[0])), 1)
@@ -57,9 +66,8 @@ class AddRemoveTest(unittest.TestCase):
         for name in ("SOURCE_DIR", "SONG_DIR", "SAMPLE_DIR"):
             shutil.copytree(getattr(tool, name), self.root / name)
         shutil.copyfile(tool.CHART_GD, self.root / "chart.gd")
-        (self.root / "tests").mkdir()
         self.patch(tool, SOURCE_DIR=self.root / "SOURCE_DIR", SONG_DIR=self.root / "SONG_DIR", SAMPLE_DIR=self.root / "SAMPLE_DIR",
-                   CHART_GD=self.root / "chart.gd", TEST_DIR=self.root / "tests")
+                   CHART_GD=self.root / "chart.gd")
         self.patch(tool.beatmap, SOURCE_DIR=self.root / "SOURCE_DIR")
         self.patch(tool.samples, SONG_DIR=self.root / "SONG_DIR")
         self.midi = self.root / "in.mid"
@@ -79,7 +87,8 @@ class AddRemoveTest(unittest.TestCase):
         self.assertEqual(entry["id"], "song_bai_thu_dau_tien")
         self.assertEqual(tool.check(), [])
         added = set(self.files()) - set(before)
-        self.assertEqual(added, {"SOURCE_DIR/bai_thu_dau_tien.mid", "SONG_DIR/song_bai_thu_dau_tien.json", f"SAMPLE_DIR/piano_{LOW_PITCH:03d}.wav"})
+        samples = {f"SAMPLE_DIR/piano_{pitch:03d}.wav" for pitch in PITCHES} - set(before)  # those no other song has
+        self.assertEqual(added, {"SOURCE_DIR/bai_thu_dau_tien.mid", "SONG_DIR/song_bai_thu_dau_tien.json"} | samples)
         old = before["SOURCE_DIR/songs.json"].decode().splitlines()
         now = (self.root / "SOURCE_DIR" / "songs.json").read_text(encoding="utf-8").splitlines()
         self.assertEqual([line for line in old if line not in now], [], "the other songs keep their lines")
@@ -116,17 +125,24 @@ class AddRemoveTest(unittest.TestCase):
         write_midi(short, 4)
         for midi, song in ((self.midi, SONG | {"source": ""}), (self.midi, SONG | {"credit": ""}), (self.midi, SONG | {"license": ""}),
                            (self.midi, SONG | {"title": "x" * 80}), (self.midi, SONG | {"title": "!!!"}), (self.midi, SONG | {"credit": "YouTube, 王 🎵"}),
-                           (self.midi, SONG | {"title": "Canon in D"}), (short, SONG)):
+                           (self.midi, SONG | {"title": tool.load_songs()[0]["title"]}), (short, SONG)):
             with self.assertRaises(tool.SongError):
                 tool.add(midi, song)
         self.assertEqual(self.files(), before)
 
-    def test_a_song_the_tests_use_is_not_removed(self) -> None:
-        (self.root / "tests" / "a_test.gd").write_text('load_song(&"song_canon_in_d")', encoding="utf-8")
-        with self.assertRaises(tool.SongError):
-            tool.remove("song_canon_in_d")
-        with self.assertRaises(tool.SongError):
-            tool.remove("song_missing")
+    def test_every_song_but_the_kept_one_can_be_removed(self) -> None:
+        kept = [song["id"] for song in tool.load_songs() if song.get("keep")]
+        self.assertEqual(len(kept), 1)
+        tool.add(self.midi, SONG)
+        tool.add(self.midi, SONG | {"title": "Bài Hai"})
+        others = [song["id"] for song in tool.load_songs() if not song.get("keep")]
+        for song_id in others[:-1]:
+            tool.remove(song_id)
+            self.assertEqual(tool.check(), [])
+        for song_id in (kept[0], others[-1], "song_missing"):  # the last one would leave the game a single song
+            with self.assertRaises(tool.SongError):
+                tool.remove(song_id)
+        self.assertEqual([song["id"] for song in tool.load_songs()], [kept[0], others[-1]])
 
 
 class PhraseTest(unittest.TestCase):

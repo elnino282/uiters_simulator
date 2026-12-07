@@ -251,7 +251,7 @@ func _test_menu() -> void:
 	await tap_action(&"ui_left")
 	check_eq(menu.difficulty(), &"easy", "Left lowers it to Dễ")
 	check(changes.size() >= 4 and changes.back() == [PianoChart.SONG_IDS[1], &"easy"], "Every change is announced")
-	check_eq(str(menu.board().get_node("%Subtitle").get(&"text")), "Canon in D · Dễ", "The leaderboard names the song and difficulty")
+	check_eq(str(menu.board().get_node("%Subtitle").get(&"text")), "%s · Dễ" % PianoChart.load_song(PianoChart.SONG_IDS[1]).title, "The leaderboard names the song and difficulty")
 	check_eq(str(menu.board().get_node("%Source").get(&"text")), PianoBoard.SOURCE_FORMAT % PianoChart.load_song(PianoChart.SONG_IDS[1]).credit, "and says where the song is from")
 	for step in rows.size():
 		await tap_action(&"ui_down")
@@ -307,12 +307,12 @@ func _test_song_library() -> void:
 
 	var search := menu.get_node("%Search") as LineEdit
 	var empty := menu.get_node("%Empty") as Label
-	await _type("khat")
-	check_eq(search.text, "khat", "Typing over the list writes in the search")
-	check(Array(menu.shown_songs()) == [&"song_khat_vong"] and menu.song_id() == &"song_khat_vong", "It finds Khát Vọng 20 without its marks and chooses it")
+	await _type("freude")
+	check_eq(search.text, "freude", "Typing over the list writes in the search")
+	check(Array(menu.shown_songs()) == [&"song_ode_to_joy_v2"] and menu.song_id() == &"song_ode_to_joy_v2", "It finds Ode an die Freude and chooses it")
 	check(search.has_focus() and piano.screen == menu, "and goes on typing (the game's keys do nothing)")
 	await tap_action(&"ui_down")
-	check(get_root().gui_get_focus_owner() == menu._rows[PianoChart.SONG_IDS.find(&"song_khat_vong")], "Down goes to what it found")
+	check(get_root().gui_get_focus_owner() == menu._rows[PianoChart.SONG_IDS.find(&"song_ode_to_joy_v2")], "Down goes to what it found")
 	await _type("zz")
 	check(menu.shown_songs().is_empty() and empty.visible and empty.text == PianoMenu.NO_MATCH and not scroll.visible, "A search that finds nothing says so")
 	await tap_action(&"pause")
@@ -323,9 +323,15 @@ func _test_song_library() -> void:
 	order.pressed.emit()
 	check(order.text == "Xếp: Mới thêm" and menu.shown_songs()[0] == PianoChart.SONG_IDS[-1], "Xếp puts the newest song first")
 	order.pressed.emit()
-	check(order.text == "Xếp: Tên A–Z" and menu.get_node("%Songs").get_child(0) == menu._rows[PianoChart.SONG_IDS.find(&"song_canon_in_d")], "then goes by title")
+	var charts: Array[PianoChart] = []
+	charts.assign(Array(PianoChart.SONG_IDS).map(func(id: StringName) -> PianoChart: return PianoChart.load_song(id)))
+	var by_title := PianoLibrary.new()
+	by_title.order = PianoLibrary.Order.TITLE
+	var first := by_title.find(charts, "", false)[0]
+	var chosen := PianoChart.SONG_IDS[first]
+	check(order.text == "Xếp: Tên A–Z" and menu.get_node("%Songs").get_child(0) == menu._rows[first], "then goes by title")
 	await tap_action(&"ui_home")
-	check_eq(menu.song_id(), &"song_canon_in_d", "The keys follow the order on screen")
+	check_eq(menu.song_id(), chosen, "The keys follow the order on screen")
 	order.pressed.emit()
 	check_eq(menu.shown_songs()[0], PianoChart.SONG_IDS[0], "and back to the game's order")
 
@@ -334,15 +340,16 @@ func _test_song_library() -> void:
 	only.button_pressed = true
 	check(empty.visible and empty.text == PianoMenu.NO_FAVOURITE, "Without favourites Yêu thích says how to keep one")
 	heart.button_pressed = true
-	check_eq(menu.shown_songs(), [&"song_canon_in_d"] as Array[StringName], "The heart keeps the chosen song")
-	check_eq(LocalSettings.new(TEST_SETTINGS).value("piano", "favourites", []), PackedStringArray(["song_canon_in_d"]), "on this device")
+	check_eq(menu.shown_songs(), [chosen] as Array[StringName], "The heart keeps the chosen song")
+	check_eq(LocalSettings.new(TEST_SETTINGS).value("piano", "favourites", []), PackedStringArray([String(chosen)]), "on this device")
 	await tap_action(&"pause")
 	menu = await _open_menu()
 	heart = menu.get_node("%Heart") as Button
-	check(menu.song_id() == &"song_canon_in_d" and heart.button_pressed and menu.shown_songs().size() == PianoChart.SONG_IDS.size(), "The next visit knows it and lists every song")
+	check(menu.song_id() == chosen and heart.button_pressed and menu.shown_songs().size() == PianoChart.SONG_IDS.size(), "The next visit knows it and lists every song")
 	heart.button_pressed = false
 	check((LocalSettings.new(TEST_SETTINGS).value("piano", "favourites", ["x"]) as PackedStringArray).is_empty(), "The heart again lets it go")
 
+	await tap_action(&"ui_home")
 	var preview := menu.get_node("%Preview") as PianoPreview
 	var listen := menu.get_node("%Listen") as Button
 	var clock := [0]
@@ -690,5 +697,3 @@ func _test_practise() -> void:
 	check(screen != null and screen.run.is_ranked() and screen.difficulty == &"easy", "Chơi cả bài plays the whole song for the score")
 	piano.close()
 	await ticks(2)
-	var canon := PianoChart.load_song(&"song_canon_in_d")
-	check(canon == null or canon.phrases.is_empty(), "A song without phrases has nothing to practise")
