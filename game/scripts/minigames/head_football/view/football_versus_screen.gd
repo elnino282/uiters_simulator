@@ -102,9 +102,6 @@ func _ready() -> void:
 	_how_to.connect(&"back_requested", _close_how_to)
 	pitch.draw_words = false
 	pitch.shouted.connect(func(text: String, at: Vector2, colour: Color) -> void:
-		# The last-second line already says it.
-		if text == FootballPitchView.MOMENT_WORDS[&"buzzer"] and hud.banner() == late_line():
-			return
 		hud.call_out(text, at, colour if colour != Color.WHITE else FootballHud.HIGHLIGHT))
 
 
