@@ -13,8 +13,14 @@ class KickPreview:
 	var points := PackedVector2Array()
 	var impact := Impact.NONE
 	var end: Vector2
+	## It meets a side wall above the bar.
+	var off_wall: bool = false
 
+## What the ball physically met, on every collision step (a ball held against a head reports it again and again).
 signal contact(kind: StringName, seat: int)
+## A header or body touch (&"head", &"body") as a person counts it: once while the ball stays with that player. The
+## statistics, the sounds and the flash follow this one.
+signal touched(kind: StringName, seat: int)
 
 const PARAMS: FootballParams = preload("res://data/minigames/head_football/match.tres")
 const WIDTH := 640.0
@@ -48,6 +54,16 @@ const KICK_CLASH_KNOCK := 420.0
 const KICK_CLASH_BALL := Vector2(80, -400)
 ## Ticks before either can swing again; by then the ball is above the heads.
 const KICK_CLASH_RECOVERY := 16
+## A kicked ball that goes from one player to the other this many times, without getting this far to one side or out of
+## touch of both for this many ticks, is jammed between them.
+const JAM_TURNS := 3
+const JAM_DISTANCE := 24.0
+const JAM_FREE_TICKS := 4
+## A player this many ticks without the ball has let go of it: the next touch is a new one.
+const TOUCH_APART := 6
+const TOUCH_HEAD := 1
+const TOUCH_BODY := 2
+const TOUCH_SAVE := 4
 
 var params: FootballParams
 var hybrid: bool
@@ -66,7 +82,11 @@ var own_goal: bool = false
 var _heads_touching: bool = false
 var _impact := Impact.NONE
 var _impact_at: Vector2
+## The ball met a side wall above the bar this tick.
+var _off_wall: bool = false
 var _ball_strikes: int = 0
+## Which way a plain kick has already sent the ball this tick (0: none).
+var _struck_side: float = 0.0
 var _kick_origin: Vector2
 var _kick_direction: Vector2
 ## Ticks left of the 3-2-1 before the first kick-off (Phase.KICKOFF).
@@ -86,8 +106,16 @@ var _save_candidate: int = -1
 var _ahead_defender: int = -1
 ## Bits of what the ball touched this tick: 1 and 2 the players, 4 the frame or a wall.
 var _contacts: int = 0
-## Which way each player's head or body pushed the ball this tick (zero: no touch).
-var _pushes: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+## A ball going back and forth between the players: where it began, who touched it last (bits), how many times it changed
+## sides, the ticks since anyone touched it, and whether a kick began it.
+var _jam_x: float = 0.0
+var _jam_seats: int = 0
+var _jam_turns: int = 0
+var _jam_free: int = 0
+var _jam_kicked: bool = false
+## Per seat: the ticks since it last met the ball, and what it has been credited with since the ball came to it (bits).
+var _apart_ticks := PackedInt32Array([0, 0])
+var _told := PackedInt32Array([0, 0])
 var _stuck_ticks: int = 0
 var _stuck_anchor: Vector2
 ## Which way the last kick clash on the halfway line sent the ball (0: none yet).
@@ -138,6 +166,8 @@ func _serve() -> void:
 		players[0].reset(Vector2(left, FLOOR))
 		players[1].reset(Vector2(right, FLOOR))
 	last_touch = -1
+	_end_jam()
+	_told.fill(0)
 	_heads_touching = false
 	spin = 0.0
 	phase = Phase.LIVE
@@ -169,7 +199,8 @@ func step(left_keys: int, right_keys: int) -> void:
 	_advance_ball(true)
 	if _save_candidate >= 0 and phase == Phase.LIVE:
 		if goal_ahead(60) < 0 or _ahead_defender != _save_candidate:
-			contact.emit(&"save", _save_candidate)
+			if _tell(1 << _save_candidate, TOUCH_SAVE):
+				contact.emit(&"save", _save_candidate)
 	_check_stuck()
 	if ball.y >= FLOOR - BALL - 0.5:
 		spin = velocity.x / BALL
@@ -179,9 +210,17 @@ func step(left_keys: int, right_keys: int) -> void:
 ## One tick of the ball: gravity, then substeps of travel, touches and the frame. Projections leave the players out.
 func _advance_ball(with_players: bool) -> void:
 	_impact = Impact.NONE
+	_off_wall = false
 	_ball_strikes = 0
+	_struck_side = 0.0
+	_jam_free = 0 if _contacts & 3 else _jam_free + 1
+	if _jam_free > JAM_FREE_TICKS:
+		_end_jam()
+	for i in players.size():
+		_apart_ticks[i] = 0 if _contacts & 1 << i else _apart_ticks[i] + 1
+		if _apart_ticks[i] > TOUCH_APART:
+			_told[i] = 0
 	_contacts = 0
-	_pushes.fill(Vector2.ZERO)
 	velocity.y += params.ball_gravity * DT
 	velocity = velocity.limit_length(params.max_ball_speed)
 	# Sample the travel in increments smaller than half the ball radius, even on a Super.
@@ -219,6 +258,8 @@ func goal_ahead(ticks: int) -> int:
 	trial.projections = false
 	trial.ball = ball
 	trial.velocity = velocity
+	trial.last_touch = last_touch
+	trial.touch_style = touch_style
 	for t in ticks:
 		trial._advance_ball(false)
 		if trial.phase == Phase.GOAL:
@@ -292,11 +333,14 @@ func _touch_players() -> void:
 	var kicks := Vector2.ZERO
 	var super_kicks := Vector2.ZERO
 	var kick_sides := 1.0
+	# Bits of the players who meet the ball with the boot or the side of the body.
+	var beside := 0
 	var strikes := 0
 	var supers := 0
 	var super_seat := -1
 	var touches := 0
-	var audible := false
+	# Bits of the players who met the ball hard enough to be heard.
+	var audible := 0
 	var seat := -1
 	var kind: StringName = &"head"
 	var style: StringName = &""
@@ -323,6 +367,7 @@ func _touch_players() -> void:
 			touches += 1
 			seat = i
 			_contacts |= 1 << i
+			beside |= 1 << i
 			continue
 		var center := p.head()
 		var radius := HEAD
@@ -342,8 +387,9 @@ func _touch_players() -> void:
 			normal = Vector2(signf(delta.x) if absf(delta.x) > 0.5 else float(p.side), 0)
 			depth = radius + BALL - absf(delta.x)
 		normals[i] = normal
-		_pushes[i] = normal
 		_contacts |= 1 << i
+		if absf(normal.y) < 0.5:
+			beside |= 1 << i
 		correction += normal * depth
 		if surface == &"head" and normal.y < -0.5:
 			crowns += 1
@@ -374,12 +420,16 @@ func _touch_players() -> void:
 			seat = i
 			kind = surface
 			headed = headed or surface == &"head"
-			audible = audible or -along > 22
-	if strikes == 2 and supers != 1 and kick_sides < 0:
-		_ball_strikes += 2
+			if -along > 22:
+				audible |= 1 << i
+	if beside != 0:
+		_watch_jam(beside, strikes > 0)
+	if supers != 1 and (strikes == 2 and kick_sides < 0 or strikes == 1 and kick_sides * _struck_side < 0):
+		_ball_strikes += strikes
 		_clash_kicks()
 		return
-	if strikes == 0 and _pinched(_pushes) and players.any(func(p: FootballPlayer) -> bool: return p.swing > 0 and p.hit):
+	if (strikes == 0 and touches > 0 and _jam_kicked and _jam_turns >= JAM_TURNS and velocity.y > -params.squeeze_pop * 0.5
+			and not players[0].kick_pending() and not players[1].kick_pending()):
 		# Kicked into the other player's body with no room to go: it would rattle from one to the other.
 		_clash_kicks()
 		return
@@ -415,6 +465,7 @@ func _touch_players() -> void:
 		velocity = super_kicks / supers if supers > 0 else kicks / strikes
 		_kick_direction = velocity.normalized()
 		spin = velocity.x / BALL
+		_struck_side = signf(velocity.x) if supers == 0 else 0.0
 		kind = &"kick"
 		last_kick_style = style
 	else:
@@ -432,8 +483,41 @@ func _touch_players() -> void:
 		touch_style = (style if strikes > 0 else kind) if credited else &""
 		if seat == _threat_seat and credited:
 			_save_candidate = seat
-		if audible or strikes > 0:
+		if strikes > 0:
+			_told.fill(0)
 			contact.emit(kind, last_touch)
+		elif audible != 0:
+			contact.emit(kind, last_touch)
+			if _tell(audible, TOUCH_HEAD if kind == &"head" else TOUCH_BODY):
+				touched.emit(kind, last_touch)
+
+
+## Credits the players in `seats` (bits) with `what`; false if all of them already have it since the ball came to them.
+func _tell(seats: int, what: int) -> bool:
+	var fresh := false
+	for i in players.size():
+		if seats & 1 << i and not _told[i] & what:
+			_told[i] |= what
+			fresh = true
+	return fresh
+
+
+## Follows a ball that goes from one player to the other: those in `seats` (bits) met it with the boot or the side of
+## the body.
+func _watch_jam(seats: int, kicked: bool) -> void:
+	if _jam_seats == 0 or absf(ball.x - _jam_x) > JAM_DISTANCE:
+		_end_jam()
+		_jam_x = ball.x
+	elif seats == 3 or seats & _jam_seats == 0:
+		_jam_turns += 1
+	_jam_seats = seats
+	_jam_kicked = _jam_kicked or kicked
+
+
+func _end_jam() -> void:
+	_jam_seats = 0
+	_jam_turns = 0
+	_jam_kicked = false
 
 
 ## Whether both players push the ball sideways from opposite sides and it is not already on its way up and out.
@@ -452,8 +536,7 @@ func _clash_kicks() -> void:
 	for i in players.size():
 		var p := players[i]
 		p.velocity = Vector2((apart if i == 1 else -apart) * KICK_CLASH_KNOCK, maxf(p.velocity.y, 0.0))
-		p.swing = KICK_CLASH_RECOVERY
-		p.move = &""
+		p.throw_back(KICK_CLASH_RECOVERY)
 	var side := signf(WIDTH * 0.5 - ball.x)
 	if side == 0.0:
 		side = -_clash_side if _clash_side != 0.0 else (1.0 if ticks_left % 2 == 0 else -1.0)
@@ -462,6 +545,7 @@ func _clash_kicks() -> void:
 	spin = velocity.x / BALL
 	last_touch = -1
 	touch_style = &""
+	_end_jam()
 	_record_impact(Impact.PLAYER, ball)
 	contact.emit(&"scramble", -1)
 
@@ -608,7 +692,9 @@ func _touch_ground_and_frame(from: Vector2, slice_dt: float) -> void:
 		ball.x = clampf(ball.x, BALL, WIDTH - BALL)
 		_contacts |= 4
 		_record_impact(Impact.FRAME, ball)
-		velocity.x = side * absf(velocity.x) * params.rebound
+		_off_wall = _off_wall or ball.y < BAR_Y
+		var overhead := hybrid and touch_style == &"bicycle" and last_touch == (1 if left else 0) and ball.y < BAR_Y
+		velocity.x = side * absf(velocity.x) * (params.bicycle_wall_rebound if overhead else params.rebound)
 
 
 func _score_goal(left: bool, crossing: Vector2) -> void:
@@ -637,7 +723,7 @@ func preview_kick(seat: int, left_keys: int, right_keys: int, through: bool = fa
 		return null
 	var player := players[seat]
 	var keys := left_keys if seat == 0 else right_keys
-	if player.swing > 1 or (keys | player.previous) & FootballPlayer.Action.KICK:
+	if player.swing > 1 or player.stun > 1 or (keys | player.previous) & FootballPlayer.Action.KICK:
 		return null
 	# A normal kick reaches contact in at most seven ticks, including its wind-up.
 	if player.feet.distance_squared_to(ball) > 140.0 ** 2:
@@ -650,7 +736,13 @@ func preview_kick(seat: int, left_keys: int, right_keys: int, through: bool = fa
 	trial.velocity = velocity
 	trial.ticks_left = ticks_left
 	trial.last_touch = last_touch
+	trial.touch_style = touch_style
 	trial._heads_touching = _heads_touching
+	trial._jam_x = _jam_x
+	trial._jam_seats = _jam_seats
+	trial._jam_turns = _jam_turns
+	trial._jam_free = _jam_free
+	trial._jam_kicked = _jam_kicked
 	for i in players.size():
 		trial.players[i].copy_state_from(players[i])
 	const MOVEMENT := FootballPlayer.Action.LEFT | FootballPlayer.Action.RIGHT
@@ -691,6 +783,7 @@ func _trace_kick(left_keys: int, right_keys: int, through: bool, max_distance: f
 		if traveled > max_distance:
 			guide.points.append(point.move_toward(previous_point, traveled - max_distance))
 			break
+		guide.off_wall = guide.off_wall or _off_wall
 		if impact != Impact.NONE and not (through and impact in [Impact.GRASS, Impact.FRAME]):
 			guide.impact = impact
 			guide.end = point

@@ -12,6 +12,8 @@ var swing: int = 0
 var charged: bool = false
 var super_available: bool
 var hit: bool = false
+## Ticks before a new kick may begin (thrown back from a kick clash).
+var stun: int = 0
 var previous: int = 0
 var jump_buffer: int = 0
 ## The football move on show (&"kick_drive", &"kick_chip", &"volley", &"bicycle", &"header", &"trap_chest",
@@ -43,6 +45,7 @@ func reset(at: Vector2) -> void:
 	swing = 0
 	charged = false
 	hit = false
+	stun = 0
 	jump_buffer = 0
 	move = &""
 	move_age = 0
@@ -72,6 +75,20 @@ func can_strike() -> bool:
 	return not hit and swing >= (3 if strike_window_long else 5) and swing <= 8
 
 
+## A kick under way that has not met the ball and still may.
+func kick_pending() -> bool:
+	return not hit and swing >= (3 if strike_window_long else 5)
+
+
+## Ends the kick under way, if any; no other begins for `ticks`.
+func throw_back(ticks: int) -> void:
+	swing = 0
+	hit = true
+	charged = false
+	move = &""
+	stun = ticks
+
+
 ## The first ticks of a plain kick, before the boot can meet the ball.
 func winding_up() -> bool:
 	return not hit and not charged and move in KICKS and swing > 8
@@ -92,13 +109,16 @@ func step(keys: int, hybrid: bool, params: FootballParams, ball: Vector2) -> voi
 			velocity.y = -params.jump_speed
 			jump_buffer = 0
 	swing = maxi(0, swing - 1)
+	stun = maxi(0, stun - 1)
 	move_age += 1
 	if (move in KICKS and swing == 0) or (move_age > TOUCH_MOVE_TICKS and move not in KICKS):
 		move = &""
 	if swing == 0:
 		facing = movement_facing
 		charged = false
-		if super_available and pressed & Action.SUPER:
+		if stun > 0:
+			pass
+		elif super_available and pressed & Action.SUPER:
 			super_available = false
 			charged = true
 			swing = 26
@@ -158,6 +178,7 @@ func copy_state_from(source: FootballPlayer) -> void:
 	charged = source.charged
 	super_available = source.super_available
 	hit = source.hit
+	stun = source.stun
 	previous = source.previous
 	jump_buffer = source.jump_buffer
 	move = source.move

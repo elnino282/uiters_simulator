@@ -49,6 +49,9 @@ extends Resource
 ## Overhead (bicycle) kick: reach from the centre of the head to the ball above it, and power over a kick.
 @export var bicycle_reach: float = 44.0
 @export var bicycle_power: float = 1.15
+## Hybrid: how much of its speed an overhead kick keeps off the wall above the goal it attacks, so it does not come all
+## the way back into the kicker's own goal. Equal to `rebound`, it is a wall like any other.
+@export_range(0.0, 1.0) var bicycle_wall_rebound: float = 0.5
 ## A slower ball meeting the chest or thigh from the front is cushioned: it bounces with 1 + this restitution.
 @export var trap_speed: float = 260.0
 @export var trap_rebound: float = 1.15

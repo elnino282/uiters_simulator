@@ -441,8 +441,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Tests: `basketball_core_test`, `shot_camera_test`, `shootout_test`, `match_rules_test`, `match_sim_test`,
   `basketball_ai_test`, `versus_test`, `versus_audio_test`, `tutorial_test`, `versus_touch_test`.
 - **Head football** ([HEAD_FOOTBALL.md](HEAD_FOOTBALL.md), PD-066). `FootballMatch`/`FootballPlayer` (core),
-  `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút (the same
-  `FootballTutorial`, one lesson from `football_first_shot.tres`, no server round), and a standalone playtest scene
+  `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
+  optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
   shared mode menu with Đá ngay and Thử một cú sút. "Bóng đá: giảm chuyển động" (`SettingsPage.FOOTBALL_REDUCED`) is read
   when a match starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does

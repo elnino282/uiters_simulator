@@ -143,8 +143,10 @@ func set_look(seat: int, look: AvatarLook) -> void:
 func bind(model: FootballMatch, effects: bool, reduced: bool) -> void:
 	if sim != null:
 		sim.contact.disconnect(_on_contact)
+		sim.touched.disconnect(_on_touched)
 	sim = model
 	sim.contact.connect(_on_contact)
+	sim.touched.connect(_on_touched)
 	wow = effects
 	reduced_motion = reduced
 	ticks = 0
@@ -315,14 +317,30 @@ func _play(kind: StringName) -> void:
 	audio.play(kind)
 
 
+## A header or body touch, once while the ball stays with that player.
+func _on_touched(kind: StringName, _seat: int) -> void:
+	if not wow:
+		return
+	audio.on_event(kind)
+	if kind == &"head":
+		_flash()
+
+
+func _flash() -> void:
+	if not reduced_motion:
+		flash_ticks = 7
+		flash_at = sim.ball.round()
+
+
 func _on_contact(kind: StringName, seat: int) -> void:
+	if kind in [&"head", &"body"]:
+		return  # every collision step; _on_touched counts them
 	if kind == &"goal" or kind == &"kick" or wow:
 		audio.on_event(kind)
 	if not wow:
 		return
-	if kind in [&"kick", &"head", &"bar"] and not reduced_motion:
-		flash_ticks = 7
-		flash_at = sim.ball.round()
+	if kind in [&"kick", &"bar"]:
+		_flash()
 	if kind == &"bar" and not reduced_motion:
 		bar_ticks = BAR_TICKS
 		bar_seat = 0 if sim.ball.x < FootballMatch.WIDTH * 0.5 else 1

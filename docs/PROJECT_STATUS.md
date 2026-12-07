@@ -109,7 +109,7 @@ chương, 12 bài. Âm thanh (S1) xong; S2–S4 (kiểu cầu thủ, Đang nóng
 Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 
 **Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
-đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Đá ngay (vào thẳng mức Dễ), Thử một cú sút cho người mới, Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
+đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Đá ngay (vào thẳng mức Dễ), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm

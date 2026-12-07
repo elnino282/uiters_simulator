@@ -17,6 +17,8 @@ const AI_LEVELS: Array[StringName] = [&"", &"easy", &"normal", &"hard"]
 @onready var reverse: CheckButton = %Mirror
 @onready var super_shot: CheckButton = %Super
 @onready var reduced: CheckButton = %Reduced
+## A/B: an overhead kick comes off the far wall as hard as any other ball (as it did before bicycle_wall_rebound).
+@onready var old_wall: CheckButton = %OldWall
 var page := Page.SETUP
 var sim: FootballMatch
 ## The computer on seat 1, or null when P2 is a person.
@@ -61,6 +63,7 @@ func _update_options() -> void:
 	reverse.disabled = drill.selected == FootballMatch.Scenario.MATCH
 	super_shot.disabled = mode.selected != FootballMatch.VariantMode.WOW
 	reduced.disabled = super_shot.disabled
+	old_wall.disabled = mode.selected == FootballMatch.VariantMode.CLASSIC
 	_update_hints()
 
 
@@ -102,8 +105,12 @@ func _buttons(seat: int) -> int:
 
 
 func start() -> void:
+	var tuning := FootballMatch.PARAMS
+	if old_wall.button_pressed:
+		tuning = tuning.duplicate() as FootballParams
+		tuning.bicycle_wall_rebound = tuning.rebound
 	sim = FootballMatch.new(mode.selected as FootballMatch.VariantMode, drill.selected as FootballMatch.Scenario,
-			reverse.button_pressed and not reverse.disabled, super_shot.button_pressed)
+			reverse.button_pressed and not reverse.disabled, super_shot.button_pressed, tuning)
 	ai = null
 	if opponent.selected > 0:
 		var level := AI_LEVELS[opponent.selected]
