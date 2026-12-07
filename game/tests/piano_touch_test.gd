@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/piano_touch_test.gd
-## PD-068 Pha 4: PianoTouchHud on PianoScreen (visibility by TouchSettings/pause/finish), 7-lane multi-touch chord
+## PD-068 Pha 4: PianoTouchHud on PianoScreen (visibility by TouchSettings/pause/finish), 4-lane multi-touch chord
 ## presses into PianoScreen/PianoJudge, PauseBtn, and ShootoutHud touch readiness.
 
 const PIANO_SCENE := "res://scenes/minigames/piano/piano_screen.tscn"
@@ -39,24 +39,24 @@ func _test_piano_touch() -> void:
 	check(touch_hud.visible, "PianoTouchHud shows when touch mode is ON")
 	check(not (screen.get_node("%PauseHint") as Control).visible, "Piano PauseHint hides when ON")
 
-	# Simultaneous multi-touch chord on lanes 0 and 4.
+	# Simultaneous multi-touch chord on lanes 0 and 3.
 	var pad := touch_hud.get_node("%Pad") as Control
 	var rect := pad.get_global_rect()
-	for pair: Array in [[0, 0], [1, 4]]:
+	for pair: Array in [[0, 0], [1, 3]]:
 		var down := InputEventScreenTouch.new()
 		down.index = int(pair[0])
 		down.pressed = true
 		down.position = rect.position + Vector2(int(pair[1]) * PianoLanes.LANE_STEP + 20.0, 40.0)
 		Input.parse_input_event(down)
 	await ticks(1)
-	check(touch_hud.is_lane_held(0) and touch_hud.is_lane_held(4), "PianoTouchHud holds multi-touch chord across lanes 0 and 4")
-	check(screen._lanes.held[0] == 1 and screen._lanes.held[4] == 1, "PianoLanes highlights both held lanes")
+	check(touch_hud.is_lane_held(0) and touch_hud.is_lane_held(3), "PianoTouchHud holds multi-touch chord across lanes 0 and 3")
+	check(screen._lanes.held[0] == 1 and screen._lanes.held[3] == 1, "PianoLanes highlights both held lanes")
 
 	# Pause hides TouchHud and releases held lanes.
 	screen.pause()
 	await ticks(1)
 	check(not touch_hud.visible, "PianoTouchHud hides on pause")
-	check(not touch_hud.is_lane_held(0) and not touch_hud.is_lane_held(4), "PianoTouchHud releases lanes when paused")
+	check(not touch_hud.is_lane_held(0) and not touch_hud.is_lane_held(3), "PianoTouchHud releases lanes when paused")
 	screen.queue_free()
 	await ticks(1)
 

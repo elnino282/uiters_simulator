@@ -1,39 +1,34 @@
 class_name PianoMenu
 extends Control
 ## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the songs with their length and the player's best
-## letter (the list scrolls), the difficulty (Dễ / Thường / Khó), Đàn dạo (free play) and Giữ nhịp (the chosen song's tune, timing only;
-## only for a song with phrases), Song tấu (a duet, online; Vào song tấu while someone waits), none scored, Hộp thư (melodies from friends, online), then Chơi, Hiệu chỉnh độ trễ and Rời đàn;
-## on the right where the chosen song is from and its leaderboard at the chosen difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
+## letter (the list scrolls), the difficulty (Dễ, the one chosen first / Thường / Khó) and three things to do: Chơi (for
+## the score), Đàn tự do (PianoJam, with the melodies friends sent; their count shows here) and Chơi cùng bạn (Song tấu,
+## online; Vào chơi cùng while someone waits); then Rời đàn. On the right where the chosen song is from and its
+## leaderboard at the chosen difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
 ## A view only: PianoWiring listens to its signals.
 
 signal play_requested(song_id: StringName, difficulty: StringName)
-## Đàn dạo: free play over a loop.
+## Đàn tự do: free play over a loop.
 signal jam_requested
-## Giữ nhịp on the chosen song (it has phrases).
-signal rhythm_requested(song_id: StringName)
 ## Song tấu: open a duet of the chosen song, or join the one waiting.
 signal duet_requested(song_id: StringName, difficulty: StringName)
-## Hộp thư: the melodies friends sent.
-signal mail_requested
 ## Another song or difficulty is shown (the wiring asks the server for its leaderboard).
 signal selection_changed(song_id: StringName, difficulty: StringName)
-signal offset_changed(offset_ms: int)
 signal back_requested
 
-const DUET_OPEN := "Song tấu"
-const DUET_JOIN := "Vào song tấu"
-const MAIL := "Hộp thư"
-const MAIL_FORMAT := "Hộp thư (%d)"
+const DUET_OPEN := "Chơi cùng bạn"
+const DUET_JOIN := "Vào chơi cùng"
+const JAM := "Đàn tự do"
+## With the melodies not heard yet.
+const JAM_FORMAT := "Đàn tự do (%d)"
 const NO_LETTER := "–"
 const LENGTH_FORMAT := "%d:%02d"
-const OFFSET_FORMAT := "Độ trễ %+d ms"
 const ROW_HEIGHT := 36.0
 ## How much wider the title is than the composer; a longer text ends in "…".
 const TITLE_SHARE := 1.6
 
 var charts: Array[PianoChart] = []
 var online: bool = false
-var offset_ms: int = 0
 ## Board key → the best letter known (the session's plays and the server's answers).
 var _letters: Dictionary[String, String] = {}
 var _rows: Array[Button] = []
@@ -46,7 +41,6 @@ var _last_tapped_row: int = -1
 var _last_tap_ms: int = 0
 
 @onready var _board: PianoBoard = %Board
-@onready var _calibration: PianoCalibration = %Calibration
 @onready var _difficulty_buttons: Array[Button] = [%Easy, %Normal, %Hard]
 
 
@@ -60,22 +54,11 @@ func _ready() -> void:
 	(%Scroll as ScrollContainer).scroll_started.connect(func() -> void: _last_tapped_row = -1)  # two swipes are not a double tap
 	(%Play as Button).pressed.connect(_play)
 	(%Jam as Button).pressed.connect(jam_requested.emit)
-	(%Rhythm as Button).pressed.connect(func() -> void: rhythm_requested.emit(song_id()))
 	(%Duet as Button).pressed.connect(func() -> void: duet_requested.emit(song_id(), difficulty()))
-	(%Mail as Button).pressed.connect(mail_requested.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
 	var touch_close := get_node_or_null("%TouchClose") as Button
 	if touch_close != null:
 		touch_close.pressed.connect(back_requested.emit)
-	(%Calibrate as Button).pressed.connect(func() -> void: _calibration.open(offset_ms))
-	_calibration.saved.connect(func(value: int) -> void:
-		_show_offset(value)
-		offset_changed.emit(value)
-		_calibration.close()
-		focus_default())
-	_calibration.cancelled.connect(func() -> void:
-		_calibration.close()
-		focus_default())
 
 
 ## Hides PC key hints and reveals the top-right 44x44 Close button on touch screens (Figma A23).
@@ -87,15 +70,12 @@ func set_touch_enabled(on: bool) -> void:
 	var touch_close := get_node_or_null("%TouchClose") as Button
 	if touch_close != null:
 		touch_close.visible = on
-	if _calibration != null and _calibration.has_method(&"set_touch_enabled"):
-		_calibration.set_touch_enabled(on)
 
 
 ## Fills the list; `is_online` decides whether the leaderboard waits for the server.
-func setup(songs: Array[PianoChart], current_offset: int, is_online: bool) -> void:
+func setup(songs: Array[PianoChart], is_online: bool) -> void:
 	charts = songs
 	online = is_online
-	_show_offset(current_offset)
 	var songs_box := %Songs as VBoxContainer
 	for child in songs_box.get_children():
 		songs_box.remove_child(child)
@@ -139,10 +119,9 @@ func show_duet_offer(on: bool) -> void:
 
 ## `unheard` melodies wait in the mailbox.
 func show_mail(unheard: int) -> void:
-	var button := %Mail as Button
-	button.text = MAIL if unheard == 0 else MAIL_FORMAT % unheard
+	var button := %Jam as Button
+	button.text = JAM if unheard == 0 else JAM_FORMAT % unheard
 	button.theme_type_variation = &"OnlineButton" if unheard == 0 else &"OnlinePrimary"
-	button.disabled = not online
 
 
 func _refresh_duet() -> void:
@@ -165,7 +144,7 @@ func difficulty() -> StringName:
 	for index in _difficulty_buttons.size():
 		if _difficulty_buttons[index].button_pressed:
 			return PianoChart.DIFFICULTIES[index]
-	return PianoChart.DIFFICULTIES[1]
+	return PianoChart.DIFFICULTIES[0]
 
 
 func difficulty_name() -> String:
@@ -188,12 +167,8 @@ func board() -> PianoBoard:
 	return _board
 
 
-func is_calibrating() -> bool:
-	return _calibration.visible
-
-
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or event.is_echo() or _calibration.visible:
+	if not is_visible_in_tree() or event.is_echo():
 		return
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
@@ -227,7 +202,6 @@ func _selection_changed() -> void:
 		return
 	_board.show_song(charts[_song_index].title, difficulty_name(), online)
 	_board.show_source(charts[_song_index].credit)
-	(%Rhythm as Button).disabled = charts[_song_index].phrases.is_empty()
 	_refresh_duet()
 	_refresh_letters()
 	selection_changed.emit(song_id(), difficulty())
@@ -236,11 +210,6 @@ func _selection_changed() -> void:
 func _refresh_letters() -> void:
 	for index in _letter_labels.size():
 		_letter_labels[index].text = _letters.get(PianoChart.board_key(charts[index].song_id, difficulty()), NO_LETTER)
-
-
-func _show_offset(value: int) -> void:
-	offset_ms = value
-	(%OffsetLabel as Label).text = OFFSET_FORMAT % value
 
 
 ## One song line: the title and the composer, the length, and the best letter in a box.

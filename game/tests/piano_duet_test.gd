@@ -161,16 +161,16 @@ func _test_lobby() -> void:
 	check(not server.piano_duet.is_waiting(_id(0)), "and only of a song with phrases")
 
 	var menu := _open(0)
-	check(menu != null and not _duet_button(0).disabled and _duet_button(0).text == "Song tấu", "The song list offers Song tấu")
+	check(menu != null and not _duet_button(0).disabled and _duet_button(0).text == PianoMenu.DUET_OPEN, "The song list offers Song tấu")
 	menu.duet_requested.emit(SONG, &"easy")
 	var lobby := wirings[0].screen as PianoDuetLobby
 	check(lobby != null and str(lobby.get_node("%Song").get(&"text")) == "Ode an die Freude · Dễ" and str(lobby.get_node("%Status").get(&"text")) == PianoDuetLobby.WAITING,
 			"A waits for a partner")
 	check(await _until(func() -> bool: return wirings[1].duet.has_offer()), "B, in the level, is told")
-	check_eq(notices, [["Minh Khoa chờ người song tấu ở đàn"]], "in a notice, without leaving the walk")
+	check_eq(notices, [["Minh Khoa chờ người chơi cùng ở đàn"]], "in a notice, without leaving the walk")
 	check(not wirings[1].is_open(), "and stays out of the piano")
 	_open(1)
-	check(_duet_button(1).text == "Vào song tấu" and not _duet_button(1).disabled, "B's song list says Vào song tấu")
+	check(_duet_button(1).text == PianoMenu.DUET_JOIN and not _duet_button(1).disabled, "B's song list says Vào song tấu")
 	_duet_button(1).pressed.emit()
 	var refused := func() -> bool:
 		return wirings[1].screen is PianoDuetLobby and str(wirings[1].screen.get_node("%Status").get(&"text")) == PianoDuetLobby.REFUSED
@@ -188,7 +188,7 @@ func _test_lobby() -> void:
 	(wirings[0].screen.get_node("%Cancel") as Button).pressed.emit()
 	check(wirings[0].screen is PianoMenu, "Hủy goes back to the song list")
 	check(await _until(func() -> bool: return not wirings[1].duet.has_offer()), "and the offer goes")
-	check(_duet_button(1).text == "Song tấu", "B's song list says Song tấu again")
+	check(_duet_button(1).text == PianoMenu.DUET_OPEN, "B's song list says Song tấu again")
 	told_c.clear()
 	_duet_button(0).pressed.emit()
 	await _until(func() -> bool: return wirings[1].duet.has_offer())
@@ -260,8 +260,8 @@ func _test_play() -> void:
 	check(end != null and wirings[1].screen is PianoPracticeEnd, "The song ends for both")
 	if end == null:
 		return
-	check_eq(str(end.get_node("%Title").get(&"text")), "Song tấu xong", "on the end of the duet")
-	check(str(end.get_node("%Note").get(&"text")).contains("Bao Ngoc") and (end.get_node("%Again") as Button).text == "Song tấu tiếp"
+	check_eq(str(end.get_node("%Title").get(&"text")), PianoPracticeEnd.DUET_TITLE, "on the end of the duet")
+	check(str(end.get_node("%Note").get(&"text")).contains("Bao Ngoc") and (end.get_node("%Again") as Button).text == PianoPracticeEnd.DUET_AGAIN
 			and not (end.get_node("%Full") as Control).visible, "naming the partner")
 	check(await _until(func() -> bool: return not hearing.is_hearing(_id(0))), "C hears it end")
 	await ticks(20)

@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/piano_mail_test.gd
 ## Hộp thư giai điệu (PD-096). PianoLetter: what a melody may be. AccountStore: letters kept, heard, dropped, gone with a
 ## block, and a schema 7 file opened at schema 8. A real server and clients: only friends, no block, the rate, the full
-## mailbox, two weeks. The flow at the piano: record in Đàn dạo, hear it again, send it to a friend who is offline; the
+## mailbox, two weeks. The flow at the piano: record in Đàn tự do, hear it again, send it to a friend who is offline; the
 ## friend is told on coming online, hears it at the piano and answers.
 
 const PLACE := &"loc_piano_toa_a"
@@ -50,7 +50,7 @@ func _test_rules() -> void:
 	check(PianoLetter.is_valid(long), "32 notes are allowed")
 	long.append_array([100, 0])
 	check(not PianoLetter.is_valid(long), "33 are not")
-	check_eq(PianoLetter.KEYS, PianoJam.ACTIONS.size(), "The keys are those of Đàn dạo")
+	check_eq(PianoLetter.KEYS, PianoJam.ACTIONS.size(), "The keys are those of Đàn tự do")
 	for reason: int in PianoLetter.Refusal.values():
 		check((PianoLetter.result_text(reason) == PianoLetter.SENT) == (reason == PianoLetter.Refusal.NONE), "Refusal %d has a text" % reason)
 	check_eq([PianoLetter.age_text(5), PianoLetter.age_text(130), PianoLetter.age_text(7300), PianoLetter.age_text(3 * DAY)],
@@ -137,10 +137,10 @@ func _test_flow() -> void:
 	await _until(func() -> bool: return server.login.peer_of(_stored("Bao Ngoc")) == 0)
 	var a := wirings["A"]
 	check(a.open(PLACE), "A opens the piano")
-	check((a.screen.get_node("%Mail") as Button).text == PianoMenu.MAIL and not (a.screen.get_node("%Mail") as Button).disabled, "The song list has the mailbox")
 	(a.screen.get_node("%Jam") as Button).pressed.emit()
 	var jam := a.screen as PianoJam
 	await ticks(2)
+	check(_button(jam, "Mail").text == PianoJam.MAIL and not _button(jam, "Mail").disabled, "Đàn tự do has the mailbox")
 	check(_button(jam, "Listen").disabled and _button(jam, "Send").disabled, "Before a recording there is nothing to hear or send")
 	_button(jam, "Record").pressed.emit()
 	check(jam.take_state == PianoJam.Take.RECORDING and _button(jam, "Record").text == PianoJam.STOP, "Ghi starts a recording")
@@ -191,9 +191,13 @@ func _test_flow() -> void:
 	check(await _until(func() -> bool: return events["B"].has(["letter", "Minh Khoa"])), "and is told a melody waits")
 	var b := wirings["B"]
 	b.open(PLACE)
-	var mail_button := b.screen.get_node("%Mail") as Button
-	check(await _until(func() -> bool: return mail_button.text == PianoMenu.MAIL_FORMAT % 1), "The song list counts it")
-	mail_button.pressed.emit()
+	var jam_button := b.screen.get_node("%Jam") as Button
+	check(await _until(func() -> bool: return jam_button.text == PianoMenu.JAM_FORMAT % 1), "The song list counts it on Đàn tự do")
+	jam_button.pressed.emit()
+	jam = b.screen as PianoJam
+	check(_button(jam, "Mail").text == PianoJam.MAIL_FORMAT % 1, "and Đàn tự do on Hộp thư")
+	jam.take = PackedInt32Array([100, 2])
+	_button(jam, "Mail").pressed.emit()
 	list = b.screen as PianoMailbox
 	await ticks(2)
 	var row := list.get_node("%List").get_child(0) as Button
@@ -217,7 +221,11 @@ func _test_flow() -> void:
 	await ticks(2)
 	check(not (list.get_node("%List").get_child(0) as Button).text.begins_with("Mới"), "where the melody is no longer new")
 	await tap_action(&"pause")
-	check(b.screen is PianoMenu and (b.screen.get_node("%Mail") as Button).text == PianoMenu.MAIL, "and again to the song list")
+	jam = b.screen as PianoJam
+	check(jam != null and _button(jam, "Mail").text == PianoJam.MAIL and jam.take == PackedInt32Array([100, 2]), "and again to Đàn tự do, which kept its melody")
+	await ticks(2)
+	await tap_action(&"pause")
+	check(b.screen is PianoMenu and (b.screen.get_node("%Jam") as Button).text == PianoMenu.JAM, "and again to the song list")
 	b.close()
 	# A comes back for the answer.
 	events["A"].clear()

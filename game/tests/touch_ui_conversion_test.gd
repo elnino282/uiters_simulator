@@ -413,7 +413,7 @@ func _test_shootout_and_versus_menus() -> void:
 func _test_piano_touch_conversion() -> void:
 	var pmenu := await _mount_control("res://scenes/minigames/piano/piano_menu.tscn") as PianoMenu
 	var charts: Array[PianoChart] = [PianoChart.load_song(PianoChart.SONG_IDS[0]), PianoChart.load_song(PianoChart.SONG_IDS[1])]
-	pmenu.setup(charts, 0, false)
+	pmenu.setup(charts, false)
 	pmenu.set_touch_enabled(true)
 	await ticks(1)
 	check(not (pmenu.get_node("Card/Rows/Hints") as Control).visible, "A23: PianoMenu hides Enter/Esc hints on touch")
@@ -443,7 +443,7 @@ func _test_piano_touch_conversion() -> void:
 	root.add_child(pscreen)
 	pscreen.start(PianoRun.full(charts[0], &"normal"), 0)
 	await ticks(1)
-	check(not (pscreen.get_node("LanesPanel/Rows/Keys/Key0/Cap") as Control).visible, "A24: PianoScreen hides PC KeyCap letters on touch")
+	check(not pscreen._lanes.show_letters, "A24: PianoScreen hides PC KeyCap letters on touch")
 	var ptouch := pscreen.get_node("%TouchHud") as PianoTouchHud
 	check_eq((ptouch.get_node("%PauseBtn") as Control).size, Vector2(44, 44), "A24: Piano PauseBtn is 44x44 II button")
 	pscreen.queue_free()

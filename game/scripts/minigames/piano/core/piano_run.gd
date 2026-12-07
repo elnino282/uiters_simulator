@@ -2,14 +2,11 @@ class_name PianoRun
 extends RefCounted
 ## What one PianoScreen play plays (docs/PIANO.md): the whole song for the score (FULL, the only kind that is ranked,
 ## saved and relayed), one phrase to practise (PHRASE), the same phrase played by the game itself to listen to (DEMO),
-## Giữ nhịp (RHYTHM): the Dễ notes of a phrase in one lane, so only the timing counts, or one part of a Song tấu (DUET,
-## PD-095): the whole song, of which only every other phrase is the player's. A practice run counts in for
+## or one part of a Song tấu (DUET, PD-095): the whole song, of which only every other phrase is the player's. A practice run counts in for
 ## `count_in_beats` beats before its phrase and ends with it. Pure data, no nodes.
 
-enum Kind { FULL, PHRASE, DEMO, RHYTHM, DUET }
+enum Kind { FULL, PHRASE, DEMO, DUET }
 
-## Giữ nhịp plays every note in this lane (the middle one).
-const RHYTHM_LANE := 3
 ## Beats counted in before a phrase.
 const COUNT_IN_BEATS := 4
 
@@ -58,17 +55,6 @@ static func phrase_of(song: PianoChart, level: StringName, index: int, demo: boo
 	return run
 
 
-## Giữ nhịp on phrase `index`: the Dễ notes, all in RHYTHM_LANE; a hit still sounds the note's own pitch.
-static func rhythm(song: PianoChart, index: int) -> PianoRun:
-	var run := phrase_of(song, &"easy", index)
-	run.kind = Kind.RHYTHM
-	var one_lane: Array[Vector3i] = []
-	for note in run.notes:
-		one_lane.append(Vector3i(note.x, RHYTHM_LANE, note.z))
-	run.notes = one_lane
-	return run
-
-
 ## Part `duet_part` (0 or 1) of a Song tấu: the player's phrases to hit, the partner's in `others`.
 static func duet(song: PianoChart, level: StringName, duet_part: int) -> PianoRun:
 	var run := full(song, level)
@@ -87,8 +73,6 @@ func again() -> PianoRun:
 	match kind:
 		Kind.FULL:
 			return full(chart, difficulty)
-		Kind.RHYTHM:
-			return rhythm(chart, phrase)
 		Kind.DUET:
 			return duet(chart, difficulty, part)
 		_:

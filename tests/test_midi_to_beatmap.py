@@ -102,13 +102,21 @@ class MidiToBeatmapTest(unittest.TestCase):
         self.assertEqual(tool.tick_to_us(960, tempos, 480), 750_000)
         self.assertEqual(tool.tick_to_us(240, [], 480), 250_000)
 
-    def test_lanes_follow_pitch(self) -> None:
-        lanes = tool.lanes_for([60, 62, 64, 65, 67, 69, 71, 72])
-        self.assertEqual(lanes, sorted(lanes))
-        self.assertEqual((lanes[0], lanes[-1]), (0, tool.LANES - 1))
-        self.assertEqual(len(set(tool.lanes_for([60, 60, 60]))), 1)
-        pair = tool.lanes_for([60, 61] + [48, 72] * 10)
-        self.assertNotEqual(pair[0], pair[1])
+    def test_lanes_follow_the_tune_one_step_at_a_time(self) -> None:
+        def lanes(*pitches: int) -> list[int]:
+            return [lane for _, lane, _ in tool.assign_lanes([(t, midi) for t, midi in enumerate(pitches)])]
+        self.assertEqual(lanes(60, 60, 84, 84, 40), [1, 1, 2, 2, 1])
+        self.assertEqual(lanes(60, 62, 64, 65, 67), [1, 2, 3, 2, 3])  # at the edge it turns back
+        self.assertEqual(tool.assign_lanes([(0, 60), (0, 48), (0, 55)]), [[0, 0, 55], [0, 1, 60], [0, 2, 48]])
+        with self.assertRaises(ValueError):
+            tool.assign_lanes([(0, midi) for midi in range(60, 65)])
+        for song_id, chart in self.charts.items():
+            for name, data in chart["difficulties"].items():
+                tune: dict[int, tuple[int, int]] = {}
+                for t, lane, midi in data["notes"]:
+                    tune[t] = max(tune.get(t, (0, 0)), (midi, lane))
+                path = [tune[t][1] for t in sorted(tune)]
+                self.assertTrue(all(abs(b - a) <= 1 for a, b in zip(path, path[1:])), f"{song_id} {name} jumps")
 
 
 if __name__ == "__main__":

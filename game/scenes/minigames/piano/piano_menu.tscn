@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/minigames/piano/view/piano_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_board.tscn" id="3_board"]
-[ext_resource type="PackedScene" path="res://scenes/minigames/piano/piano_calibration.tscn" id="4_calibration"]
 
 [node name="PianoMenu" type="Control"]
 layout_mode = 3
@@ -115,6 +114,7 @@ unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
+button_pressed = true
 theme_type_variation = &"OnlineToggle"
 text = "Dễ"
 
@@ -123,7 +123,6 @@ unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
-button_pressed = true
 theme_type_variation = &"OnlineToggle"
 text = "Thường"
 
@@ -135,13 +134,12 @@ toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Khó"
 
-[node name="OffsetLabel" type="Label" parent="Card/Rows/Difficulty"]
+[node name="Play" type="Button" parent="Card/Rows"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineMeta"
-text = "Độ trễ +0 ms"
-horizontal_alignment = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Chơi"
 
 [node name="Modes" type="HBoxContainer" parent="Card/Rows"]
 layout_mode = 2
@@ -153,15 +151,7 @@ custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
-text = "Đàn dạo"
-
-[node name="Rhythm" type="Button" parent="Card/Rows/Modes"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineButton"
-text = "Giữ nhịp"
+text = "Đàn tự do"
 
 [node name="Duet" type="Button" parent="Card/Rows/Modes"]
 unique_name_in_owner = true
@@ -169,36 +159,9 @@ custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"OnlineButton"
-text = "Song tấu"
+text = "Chơi cùng bạn"
 
-[node name="Mail" type="Button" parent="Card/Rows/Modes"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineButton"
-text = "Hộp thư"
-
-[node name="Buttons" type="HBoxContainer" parent="Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"UiHStackTight"
-
-[node name="Play" type="Button" parent="Card/Rows/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 33)
-layout_mode = 2
-theme_type_variation = &"OnlinePrimary"
-text = "Chơi"
-
-[node name="Calibrate" type="Button" parent="Card/Rows/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineButton"
-text = "Hiệu chỉnh độ trễ"
-
-[node name="Back" type="Button" parent="Card/Rows/Buttons"]
+[node name="Back" type="Button" parent="Card/Rows/Modes"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(66, 33)
 layout_mode = 2
@@ -239,8 +202,3 @@ offset_left = 374.0
 offset_top = 60.0
 offset_right = 614.0
 offset_bottom = 346.0
-
-[node name="Calibration" parent="." instance=ExtResource("4_calibration")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1

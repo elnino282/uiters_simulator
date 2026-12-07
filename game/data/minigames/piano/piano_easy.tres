@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PianoParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/core/piano_params.gd" id="1_params"]
+
+[resource]
+script = ExtResource("1_params")
+perfect_ms = 70
+good_ms = 150
+fall_ms = 2000
+metadata/note = "Dễ: more time to press and slower notes. Points and grades stay those of piano.tres, which the server checks with."

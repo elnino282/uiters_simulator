@@ -3,11 +3,11 @@ extends RefCounted
 ## One song of the piano minigame (G7, PD-051): a beatmap written by tools/midi_to_beatmap.py
 ## (data/minigames/piano/songs/<song_id>.json, format 1). Times are milliseconds from the start of the music. Some
 ## charts also say how long their notes sound (the others ring out). Some
-## charts also have their phrases (the musical sentences Giữ nhịp, Tập câu and Song tấu work on) and the length of
+## charts also have their phrases (the musical sentences Tập câu and Song tấu work on) and the length of
 ## their beat. Read-only data, no nodes.
 
 const FORMAT := 1
-const LANES := 7
+const LANES := 4
 const DIFFICULTIES: Array[StringName] = [&"easy", &"normal", &"hard"]
 const SONG_DIR := "res://data/minigames/piano/songs/"
 ## The songs of the game, in menu order: the classics from short to long, UIT's own, then the ones
