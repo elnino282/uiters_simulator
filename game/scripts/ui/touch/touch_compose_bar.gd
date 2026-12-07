@@ -145,9 +145,7 @@ func _place_bar() -> void:
 func _on_target_gui_input(event: InputEvent, target: LineEdit) -> void:
 	if not enabled or _syncing or _active == target:
 		return
-	var tapped := event is InputEventScreenTouch and event.is_pressed()
-	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
-	if tapped or clicked:
+	if _is_tap_or_click(event):
 		target.accept_event()
 		open_for(target)
 
@@ -201,11 +199,17 @@ func _commit(text: String) -> void:
 func _on_backdrop_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	var tapped := event is InputEventScreenTouch and event.is_pressed()
-	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
-	if tapped or clicked:
+	if _is_tap_or_click(event):
 		accept_event()
 		dismiss(true)
+
+
+static func _is_tap_or_click(event: InputEvent) -> bool:
+	if event.device == InputEvent.DEVICE_ID_EMULATION or not event.is_pressed():
+		return false
+	if event is InputEventScreenTouch:
+		return true
+	return event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
 
 
 func _options_of(target: LineEdit) -> Dictionary:

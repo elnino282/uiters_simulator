@@ -492,6 +492,25 @@ func _test_piano_touch_conversion() -> void:
 	check_eq(pmenu.shown_songs(), [PianoChart.SONG_IDS[1]] as Array[StringName], "A23: and finds songs while typing")
 	bar._input.text_submitted.emit("canon")
 	check(not bar.visible and pmenu.shown_songs().size() == 1, "A23: Tìm closes it and keeps what it found")
+	# Touch (which Godot also pairs with an emulated mouse click over the now-visible backdrop) keeps the compose bar open.
+	for down: bool in [true, false]:
+		var search_touch := InputEventScreenTouch.new()
+		search_touch.index = 0
+		search_touch.pressed = down
+		search_touch.position = root.get_final_transform() * find.get_global_rect().get_center()
+		Input.parse_input_event(search_touch)
+		Input.flush_buffered_events()
+		await ticks(1)
+	var emu_backdrop := InputEventMouseButton.new()
+	emu_backdrop.button_index = MOUSE_BUTTON_LEFT
+	emu_backdrop.pressed = true
+	emu_backdrop.device = InputEvent.DEVICE_ID_EMULATION
+	emu_backdrop.position = find.get_global_rect().get_center()
+	emu_backdrop.global_position = emu_backdrop.position
+	root.push_input(emu_backdrop, true)
+	await ticks(1)
+	check(bar.is_open_for(find), "A23: TouchComposeBar stays open past DEVICE_ID_EMULATION backdrop click")
+	bar.dismiss(true)
 	pmenu.get_parent().free()
 
 	var local := LocalSettings.new(TEST_SETTINGS)
