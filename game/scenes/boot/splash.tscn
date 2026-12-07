@@ -120,3 +120,4 @@ bus = &"SFX"
 [node name="Music" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 bus = &"Music"
+playback_type = 1
