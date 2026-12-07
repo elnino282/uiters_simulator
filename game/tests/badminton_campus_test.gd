@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/badminton_campus_test.gd
 ## PD-074 part b: UIT Badminton on the campus, laid out like the head-football flow. The two court areas the owner
 ## named have their painted courts and a sign with a MinigameEntry each, at the edge of the area; E there opens Kiểu đấu in the MINIGAME mode (asking once
-## whether to read Cách chơi). Đấu máy 1v1 → a level → Đã hiểu, vào trận starts a match in which the player's bd_*
+## whether to try Tập trả cầu: two shuttles to send back, nothing counted, then the Dễ computer). Đấu máy 1v1 → a level → Đã hiểu, vào trận starts a match in which the player's bd_*
 ## keys drive seat 0. Esc opens the shared pause (Cách chơi goes to the controls and back). The last point shows the
 ## shared result with both sides' statistics and reports the match; Đấu lại plays again, Rời sân gives the campus
 ## back. On a touch screen Cách chơi shows the Badminton touch controls and mini layout diagram, and starts the
@@ -33,8 +33,10 @@ func run_tests() -> void:
 	_test_entries()
 	await _test_nameplate_height()
 	await _test_keys_idle()
+	await _test_drill()
 	await _test_flow()
 	await _test_match()
+	await _test_saving()
 	await _test_touch()
 	physics_frame.disconnect(_drive)
 	_test_server_rules()
@@ -115,6 +117,134 @@ func _open_court(index: int = 0) -> VersusModeMenu:
 	await tap_action(&"interact")
 	await ticks(2)
 	return badminton.screen as VersusModeMenu
+
+
+## Tập trả cầu: from the first-time card, missed shuttles come again, the second one lands aside, and after it the card
+## leads on. The server hears of none of it and nothing is kept on the device.
+func _test_drill() -> void:
+	var menu := await _open_court() as BadmintonModeMenu
+	check(menu != null and menu.offer_shown(), "The first visit asks whether to try Tập trả cầu")
+	if menu == null:
+		return
+	await _press(menu.get_node("%OfferYes"))
+	var drill := badminton.screen as BadmintonDrillScreen
+	check(drill != null and drill.page == Page.LIVE and drill.ai == null and drill.level == null, "It opens the drill, with nobody playing against")
+	if drill == null:
+		return
+	check((drill.get_node("%Status") as Label).text.contains("J") and drill.court.show_reach and drill.shuttle_index == 0, "The first shuttle has a hint and the ring")
+	check((drill.get_node("%Score") as Label).text == "Quả 1 / 2" and (drill.get_node("%Level") as Label).text == "Tập trả cầu", "The strip says which shuttle it is")
+	# Nobody swings: it comes to the player, falls, and is fed again.
+	var first := drill.sim
+	var said: Array[String] = []
+	drill.court.shouted.connect(func(word: String, _at: Vector2, _colour: Color) -> void: said.append(word))
+	var reached := false
+	var count := 0
+	while drill.sim == first and count < 600:
+		await physics_frame
+		reached = reached or drill.court.in_reach
+		count += 1
+	check(reached and first.point_winner == 1 and drill.sim != first and drill.shuttle_index == 0 and drill.page == Page.LIVE, "A shuttle missed is fed again, at once")
+	check(said == ["THỬ LẠI NÀO!"], "Nobody scores: it says to try again (%s)" % [said])
+	said.clear()
+	# Leaving the window and coming back.
+	drill.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	check(drill.page == Page.PAUSED and (drill.get_node("VersusPause") as Control).visible, "Leaving the window pauses it")
+	await _press(drill.get_node("VersusPause").get_node("%Resume"))
+	# Standing still and swinging once when the ring shows is enough for the first shuttle, quickly or slowly.
+	for delay: int in [2, 12, 22]:
+		drill.start()
+		var model := drill.sim
+		var since := -1
+		count = 0
+		while drill.sim == model and count < 600:
+			since = since + 1 if since >= 0 else (0 if drill.court.in_reach else -1)
+			drill.pressed_between_ticks = BadmintonPlayer.Action.SWING if since == delay else 0
+			await physics_frame
+			count += 1
+		check(drill.shuttle_index == 1, "One swing %d ticks after the ring sends the first shuttle back" % delay)
+	check(said.count("QUA LƯỚI RỒI!") == 3 and not said.has("ĂN ĐIỂM!"), "A return that lands in is called over the net (%s)" % [said])
+	check(not drill.court.show_reach and (drill.get_node("%Status") as Label).text.is_empty(), "The second has no help")
+	while drill.sim.phase == BadmintonMatch.Phase.SERVE:
+		await physics_frame
+	var flight: PackedVector2Array = drill.sim.forecast().points
+	var lands := flight[flight.size() - 1].x
+	check(absf(lands - drill.sim.players[0].feet.x) > 50.0 and lands > BadmintonMatch.LINE_LEFT and lands < BadmintonMatch.NET_X, "And lands a few steps aside (%.0f)" % lands)
+	_bot = BadmintonAI.new(load("res://data/minigames/badminton/ai_hard.tres"), 0, 5)
+	count = 0
+	while drill.page == Page.LIVE and count < 6000:
+		await physics_frame
+		count += 1
+	_bot = null
+	await ticks(1)
+	check(drill.page == Page.RESULT and (drill.get_node("%Break") as Control).is_visible_in_tree(), "Sending both back shows the card")
+	check((drill.get_node("%Continue") as Button).text == "Vào trận máy Dễ" and (drill.get_node("%Continue") as Button).is_visible_in_tree(), "It leads to a match against the Dễ computer")
+	var card := (drill.get_node("Shade/Center/Panel") as Control).get_global_rect()
+	check(Rect2(0, 0, 640, 360).encloses(card), "The card fits the screen (%s)" % card)
+	var kept := LocalSettings.new(TEST_SETTINGS)
+	check(_reports.is_empty() and int(kept.value("badminton", "longest_rally", 0)) == 0 and int(kept.value("badminton", "stars_easy", 0)) == 0,
+			"Nothing of the drill is reported or kept")
+	await _press(drill.get_node("%Replay"))
+	check(drill.page == Page.LIVE and drill.shuttle_index == 0 and not (drill.get_node("%Shade") as Control).visible, "Tập lại starts over")
+	drill._finish()
+	await tap_action(&"pause")
+	check(badminton.screen is BadmintonModeMenu, "Esc on the card goes back to Kiểu đấu")
+	await _press((badminton.screen as Control).get_node("%Drill"))
+	drill = badminton.screen as BadmintonDrillScreen
+	check(drill != null, "Kiểu đấu has Tập trả cầu too")
+	await tap_action(&"pause")
+	await _press(drill.get_node("VersusPause").get_node("%Leave"))
+	check(badminton.screen is BadmintonModeMenu, "The drill can be left at any time")
+	await _press((badminton.screen as Control).get_node("%Drill"))
+	drill = badminton.screen as BadmintonDrillScreen
+	drill._finish()
+	await _press(drill.get_node("%Continue"))
+	var live := badminton.screen as BadmintonVersusScreen
+	check(live != null and not live is BadmintonDrillScreen and live.level.level_id == &"easy", "Vào trận máy Dễ starts that match")
+	await tap_action(&"pause")
+	await _press(live.get_node("VersusPause").get_node("%Leave"))
+	check(not badminton.is_open() and gameplay.modes.is_exploring(), "And the match leaves as usual")
+	# The next test is a first visit again.
+	badminton.settings.set_value(BadmintonWiring.SETTINGS_SECTION, BadmintonWiring.OFFERED_KEY, false)
+
+
+## The result page says what is known of the saving, and never holds Đấu lại back.
+func _test_saving() -> void:
+	badminton.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, true)
+	await _open_court()
+	badminton.difficulty = &"easy"
+	badminton._start_match()
+	var live := badminton.screen as BadmintonVersusScreen
+	check(live.court.reduced_motion, "Cài đặt's less motion reaches the badminton court")
+	badminton.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false)
+	live.sim.score = PackedInt32Array([7, 2])
+	live.sim.winner = 0
+	live._show_break(true)
+	await ticks(2)
+	var result := badminton.screen as BadmintonResult
+	var line := result.get_node("%Saving") as Label
+	var rematch := result.get_node("%Rematch") as Button
+	check(line.text == "Ngoại tuyến · kết quả không lưu" and line.is_visible_in_tree(), "Offline it says the result is not saved")
+	check(Rect2(0, 0, 640, 360).encloses((result.get_node("Center/Card") as Control).get_global_rect()), "The card with the line fits the screen")
+	result.show_sent(true)
+	check_eq(line.text, "Đang lưu…", "Online it waits for the server")
+	game.net.round_result.emit({"game": "shootout", "saved": true})
+	check_eq(line.text, "Đang lưu…", "Another minigame's answer is not its own")
+	await ticks(int(BadmintonResult.CONFIRM_SECONDS * 60.0) + 5)
+	check(line.text == "Chưa xác nhận lưu" and not rematch.disabled, "With no answer it says the saving is not confirmed; Đấu lại is open")
+	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": true})
+	check_eq(line.text, "Máy chủ đã nhận kết quả", "An answer that comes late still counts")
+	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.NOT_AT_COURT})
+	check_eq(line.text, ShootoutResult.REFUSED[ServerScores.Refusal.NOT_AT_COURT], "A refusal says why")
+	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
+	check_eq(line.text, ShootoutResult.REFUSED_OTHER, "Or that the round does not count")
+	result.show_sent(true)
+	await _press(rematch)
+	check(badminton.screen is BadmintonVersusScreen, "Đấu lại does not wait for an answer")
+	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": true})
+	badminton.close()
+	await ticks(int(BadmintonResult.CONFIRM_SECONDS * 60.0) + 5)
+	check(not badminton.is_open(), "A result that is gone waits for nothing")
+	_reports.clear()
 
 
 func _test_flow() -> void:
@@ -274,19 +404,23 @@ func _check_touch_how_to(page: Node, what: String) -> void:
 ## of the inherited scene, which is applied after its anchors and offsets and throws it to the top left corner
 ## (playtest 2026-11-28: the Web build showed Tạm dừng there and no score).
 func _test_exported_layout() -> void:
-	var source := (load(BadmintonWiring.MATCH) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN_INHERITED)
-	var exported := PackedScene.new()
-	check_eq(exported.pack(source), OK, "The match scene packs")
-	source.free()
-	var live := exported.instantiate() as BadmintonVersusScreen
-	root.add_child(live)
-	live.begin(&"easy", 5)
-	await ticks(2)
-	check_eq((live.get_node("%HUD/Strip") as Control).get_global_rect(), Rect2(0, 0, 640, 32), "Exported: the score strip spans the top")
-	check_eq((live.get_node("%Score") as Control).get_global_rect(), Rect2(0, 0, 640, 32), "Exported: the score is centred in the strip")
-	check_eq((live.get_node("%Pause") as Control).get_global_rect(), Rect2(529, 3, 105, 26), "Exported: Tạm dừng sits at the strip's right end")
-	check_eq((live.get_node("%Banner") as Control).get_global_rect().position, Vector2(0, 70), "Exported: the banner keeps its place")
-	live.free()
+	for path: String in [BadmintonWiring.MATCH, BadmintonWiring.DRILL]:
+		var source := (load(path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN_INHERITED)
+		var exported := PackedScene.new()
+		check_eq(exported.pack(source), OK, "%s packs" % path.get_file())
+		source.free()
+		var live := exported.instantiate() as BadmintonVersusScreen
+		root.add_child(live)
+		if live is BadmintonDrillScreen:
+			(live as BadmintonDrillScreen).begin_drill()
+		else:
+			live.begin(&"easy", 5)
+		await ticks(2)
+		check_eq((live.get_node("%HUD/Strip") as Control).get_global_rect(), Rect2(0, 0, 640, 32), "Exported: the score strip spans the top")
+		check_eq((live.get_node("%Score") as Control).get_global_rect(), Rect2(0, 0, 640, 32), "Exported: the score is centred in the strip")
+		check_eq((live.get_node("%Pause") as Control).get_global_rect(), Rect2(529, 3, 105, 26), "Exported: Tạm dừng sits at the strip's right end")
+		check_eq((live.get_node("%Banner") as Control).get_global_rect().position, Vector2(0, 70), "Exported: the banner keeps its place")
+		live.free()
 
 
 func _test_server_rules() -> void:

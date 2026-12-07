@@ -118,7 +118,7 @@ Phần trình diễn có ở trận trên campus và bản C:
 - **Tiếng:** khán giả nền (to hơn trong 10 giây cuối), beep 3-2-1, còi bắt đầu và kết thúc, tiếng reo khi có bàn.
 - **Đồng hồ:** nháy đỏ trong 10 giây cuối.
 
-**Giảm chuyển động** (trên campus: Cài đặt → Minigame → **Bóng đá: giảm chuyển động**, mặc định tắt) tắt rung, quay chậm và vệt bóng. Lời hô vẫn hiện nhưng không nảy.
+**Giảm chuyển động** (trên campus: Cài đặt → Minigame → **Bóng đá, Cầu lông: giảm chuyển động**, mặc định tắt) tắt rung, quay chậm và vệt bóng. Lời hô vẫn hiện nhưng không nảy.
 
 ## Sân thử đối chứng hai người
 

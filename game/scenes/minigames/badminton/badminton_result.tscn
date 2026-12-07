@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_result.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_court_view.gd" id="2_court"]
+[ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_result.gd" id="3_result"]
 
 [sub_resource type="StyleBoxFlat" id="team_blue"]
 content_margin_left = 5.0
@@ -20,6 +21,7 @@ bg_color = Color(0.333333, 0.537255, 0.6, 1)
 anti_aliasing = false
 
 [node name="BadmintonResult" instance=ExtResource("1_base")]
+script = ExtResource("3_result")
 stat_keys = Array[String](["score", "perfects/hits", "winners", "errors", "smashes", "saves", "whiffs"])
 metadata/figma = "No frame yet: 19 · Kết quả trận + Elo v2 (109:642), badminton copy"
 
@@ -61,3 +63,8 @@ text = "Vung hụt"
 
 [node name="Unrated" parent="Center/Card/Columns/Left"]
 text = "Đấu máy không tính Elo"
+
+[node name="Saving" type="Label" parent="Center/Card/Columns/Left" index="3"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"

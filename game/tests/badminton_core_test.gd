@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/badminton_core_test.gd
 ## The badminton core (PD-074): the shuttle's flight, the net and the lines, the swing's window and grades, the shots
-## by where the racket meets the shuttle, the assists, the stamina, the slide, the serve, the scoring, mirrored play
+## by where the racket meets the shuttle, what comes first within a tick (racket, net or floor), the assists, the stamina, the slide, the serve, the scoring, mirrored play
 ## and repeatability.
 
 const Keys = BadmintonPlayer.Action
@@ -14,6 +14,10 @@ const NET_X := BadmintonMatch.NET_X
 func run_tests() -> void:
 	_flight()
 	_net_and_tape()
+	_floor_first()
+	_net_first()
+	_tape_once()
+	_centre_line()
 	_lines()
 	_swing_window()
 	_grades()
@@ -24,8 +28,13 @@ func run_tests() -> void:
 	_assists()
 	_stamina()
 	_slide()
+	_slide_phase()
+	_worn_swing()
+	_whiff_reasons()
 	_serve()
+	_serve_edges()
 	_scoring()
+	_possible_scores()
 	_countdown()
 	_mirror()
 	_repeatable()
@@ -135,6 +144,117 @@ func _net_and_tape() -> void:
 	var seen_clear := record(clear.event)
 	clear.step(0, 0)
 	check(seen_clear.is_empty() and clear.velocity.x > 500.0, "A shuttle well over the net is not touched")
+
+
+## `seat`'s racket is out, with several ticks of its window left.
+func _open_racket(sim: BadmintonMatch, seat: int) -> void:
+	var p := sim.players[seat]
+	p.swing_tick = sim.params.windup_ticks + 1
+	p.swing_total = sim.params.windup_ticks + sim.params.active_ticks + sim.params.recover_ticks
+	p.hit = false
+
+
+## `point` of the left half, or its mirror image for seat 1.
+func _for_seat(seat: int, point: Vector2) -> Vector2:
+	return point if seat == 0 else Vector2(BadmintonMatch.WIDTH - point.x, point.y)
+
+
+## The floor ends the rally at the moment the shuttle is down, though the racket would reach it later in the same tick.
+func _floor_first() -> void:
+	for seat in 2:
+		var side := 1.0 if seat == 0 else -1.0
+		# [what, start from the chest (facing right), speed, whether the racket is in time]
+		for case: Array in [["a swing after it is down", Vector2(60, 45), Vector2(-900, 300), false],
+				["a swing before it is down", Vector2(50, 41), Vector2(-300, 300), true],
+				["a slide after it is down", Vector2(91, 45), Vector2(-900, 300), false],
+				["a slide before it is down", Vector2(80, 41), Vector2(-300, 300), true]]:
+			var sim := BadmintonMatch.new()
+			var p := sim.players[seat]
+			p.feet = _for_seat(seat, Vector2(150, FLOOR))
+			if String(case[0]).contains("slide"):
+				p.slide_tick = 5
+				p.slide_total = sim.params.slide_ticks + sim.params.slide_recover_ticks
+				p.slide_dir = p.side
+			else:
+				_open_racket(sim, seat)
+			sim.put_in_play(_for_seat(seat, Vector2(150, FLOOR + BadmintonPlayer.CHEST.y) + case[1]), Vector2(case[2].x * side, case[2].y), 1 - seat)
+			var seen := record(sim.event)
+			sim.step(0, 0)
+			var hits := _kinds(seen, &"hit")
+			var points := _kinds(seen, &"point")
+			check(hits == int(case[3]) and points == int(not case[3]), "Seat %d, %s: %d hits, %d points" % [seat, case[0], hits, points])
+			if not case[3]:
+				check(sim.point_winner == 1 - seat and sim.score[1 - seat] == 1 and sim.shuttle.y == FLOOR, "Seat %d, %s: the point is the other's" % [seat, case[0]])
+
+
+## What the net does to the shuttle comes before the receiver's racket behind it: one verdict for each flight.
+func _net_first() -> void:
+	for seat in 2:
+		var side := 1.0 if seat == 0 else -1.0
+		# [row at the net, the net's verdict, whether the receiver may strike it]
+		for case: Array in [[270.0, &"net", false], [290.0, &"under", false], [BadmintonMatch.NET_TOP - 1.5, &"tape", true], [225.0, &"", true]]:
+			var sim := BadmintonMatch.new()
+			sim.players[1 - seat].feet = _for_seat(seat, Vector2(360, FLOOR))
+			_open_racket(sim, 1 - seat)
+			sim.put_in_play(_for_seat(seat, Vector2(312, case[0])), Vector2(960 * side, 0), seat)
+			var seen := record(sim.event)
+			sim.step(0, 0)
+			var verdicts := _kinds(seen, &"net") + _kinds(seen, &"under") + _kinds(seen, &"tape")
+			check(verdicts == int(case[1] != &"") and (case[1] == &"" or _kinds(seen, case[1]) == 1), "Seat %d's shuttle at row %.1f: the net says %s once" % [seat, case[0], case[1]])
+			check_eq(_kinds(seen, &"hit"), int(case[2]), "Seat %d's shuttle at row %.1f: the receiver %s it" % [seat, case[0], "strikes" if case[2] else "cannot strike"])
+			if case[2]:
+				continue
+			for i in 200:
+				if sim.phase != Phase.RALLY:
+					break
+				_open_racket(sim, 1 - seat)
+				sim.step(0, 0)
+			check(sim.point_winner == 1 - seat and sim.point_reason == case[1] and _kinds(seen, &"hit") == 0 and _kinds(seen, &"point") == 1,
+					"Seat %d's dead shuttle stays dead (%s)" % [seat, sim.point_reason])
+	# On the floor before it reaches the net: short, not under it.
+	var short := BadmintonMatch.new()
+	short.put_in_play(Vector2(312, FLOOR - 1), Vector2(960, 300), 0)
+	var seen_short := record(short.event)
+	short.step(0, 0)
+	check(short.point_winner == 1 and short.point_reason == &"short" and _kinds(seen_short, &"under") == 0, "Down before the net is short, not under (%s)" % short.point_reason)
+
+
+## A shuttle whose tick ends exactly on the net's line meets the tape once; one that comes back meets it again.
+func _tape_once() -> void:
+	for seat in 2:
+		var speed := Vector2(600 if seat == 0 else -600, 0)
+		var row := BadmintonMatch.NET_TOP - 1.0
+		var probe := BadmintonFlight.tick(Vector2(NET_X, row), speed, BadmintonMatch.PARAMS)[0]
+		var sim := BadmintonMatch.new()
+		sim.put_in_play(Vector2(NET_X - (probe.x - NET_X), row - (probe.y - row)), speed, seat)
+		var seen := record(sim.event)
+		sim.step(0, 0)
+		check_eq(sim.shuttle.x, NET_X, "The test's tick ends on the net's line")
+		var slowed := absf(sim.velocity.x)
+		sim.step(0, 0)
+		sim.step(0, 0)
+		check_eq(_kinds(seen, &"tape"), 1, "Seat %d's shuttle meets the tape once" % seat)
+		check(absf(sim.velocity.x) > slowed * 0.85, "And is slowed once (%.0f, %.0f px/s)" % [slowed, absf(sim.velocity.x)])
+		sim.put_in_play(Vector2(NET_X + signf(speed.x) * 4.0, row), -speed, 1 - seat)
+		sim.step(0, 0)
+		check_eq(_kinds(seen, &"tape"), 2, "Coming back over, it meets the tape again")
+
+
+## Down exactly under the net: the half it came from, else its striker's fault. No seat is favoured.
+func _centre_line() -> void:
+	for seat in 2:
+		var side := 1.0 if seat == 0 else -1.0
+		# [where it comes down from the net, toward the far half; does the striker win]
+		for case: Array in [[-1.0 / 256.0, false], [0.0, false], [1.0 / 256.0, true]]:
+			var sim := BadmintonMatch.new()
+			sim.put_in_play(Vector2(NET_X + float(case[0]) * side, FLOOR - 2.0), Vector2(0, 300), seat)
+			sim.step(0, 0)
+			check_eq(sim.point_winner, seat if case[1] else 1 - seat, "Seat %d's shuttle down %.3f px past the net" % [seat, case[0]])
+		var dead := BadmintonMatch.new()
+		dead.put_in_play(Vector2(NET_X, FLOOR - 2.0), Vector2(0, 300), seat)
+		dead.under_net = true
+		dead.step(0, 0)
+		check(dead.point_winner == 1 - seat and dead.point_reason == &"under", "Under the net keeps its reason there")
 
 
 func _lines() -> void:
@@ -533,6 +653,163 @@ func _slide() -> void:
 	check_eq([serving.players[0].slide_tick, serving.players[1].slide_tick, serving.players[0].stamina], [0, 0, p.stamina_max], "No slide while a serve waits")
 
 
+## The run along the floor and the power to save end on the same tick.
+func _slide_phase() -> void:
+	var p := BadmintonMatch.PARAMS
+	for seat in 2:
+		var toward := Keys.RIGHT if seat == 0 else Keys.LEFT
+		for tick: int in [p.slide_ticks, p.slide_ticks + 1]:
+			var sim := BadmintonMatch.new()
+			sim.players[seat].feet = _for_seat(seat, Vector2(120, FLOOR))
+			var saves := record(sim.event)
+			var before := 0.0
+			for i in tick:
+				var ahead := sim.players[seat].feet + Vector2(60 * sim.players[seat].side, -14) if i == tick - 1 else Vector2(_for_seat(seat, Vector2(500, 60)))
+				sim.put_in_play(ahead, Vector2.ZERO, 1 - seat if i == tick - 1 else seat)
+				before = sim.players[seat].feet.x
+				var keys := (Keys.DASH | toward) if i == 0 else 0
+				sim.step(keys if seat == 0 else 0, keys if seat == 1 else 0)
+			var moved := absf(sim.players[seat].feet.x - before)
+			var last := tick == p.slide_ticks
+			check_eq(_kinds(saves, &"hit"), int(last), "Seat %d, slide tick %d %s" % [seat, tick, "saves" if last else "no longer saves"])
+			check(is_equal_approx(moved, p.slide_speed * BadmintonFlight.DT) == last, "Seat %d, slide tick %d %s (%.1f px)" % [seat, tick, "still travels" if last else "is getting up", moved])
+	# At the edge of the court it stops there.
+	var wall := BadmintonMatch.new()
+	wall.players[0].feet = Vector2(40, FLOOR)
+	for i in p.slide_ticks + 2:
+		wall.put_in_play(Vector2(500, 60), Vector2.ZERO, 0)
+		wall.step((Keys.DASH | Keys.LEFT) if i == 0 else 0, 0)
+	check_eq(wall.players[0].feet.x, BadmintonMatch.EDGE, "A slide stops at the edge")
+
+
+## A swing is tired or not from the moment it starts, for its power and its recovery alike; a soft stroke keeps its
+## placing but not a quicker recovery; and running out of breath on a smash is told.
+func _worn_swing() -> void:
+	var p := BadmintonMatch.PARAMS
+	var usual := p.windup_ticks + p.active_ticks + p.recover_ticks
+	var back := Vector2(-38, -38)
+	var full := _stroke(back, p.stamina_max)
+	# [breath at the start, tired]
+	for case: Array in [[p.tired_below - 0.5, true], [p.tired_below, false], [p.tired_below + p.swing_cost - 1.0, false]]:
+		var sim := _stroke(back, case[0])
+		var share := sim.velocity.length() / full.velocity.length()
+		check(absf(share - (p.tired_power if case[1] else 1.0)) < 0.01, "A swing begun with %.1f breath has %.2f of its power" % [case[0], share])
+		check_eq(sim.players[0].swing_total, usual + (p.tired_recover_ticks if case[1] else 0), "And the recovery that goes with it")
+	var soft := _held(back)
+	soft.players[0].stamina = p.tired_below - 1.0
+	soft.players[0].stamina_idle = 0
+	_swing_at(soft, back, Keys.SWING | Keys.RIGHT, 6)
+	var land := BadmintonFlight.landing(soft.shuttle, soft.velocity, p, FLOOR)
+	check(soft.last_shot == &"drop" and absf(land.x - NET_X - p.touch_perfect) < 8.0, "A tired drop is placed as well as ever (%.1f)" % (land.x - NET_X))
+	check_eq(soft.players[0].swing_total, usual + p.tired_recover_ticks, "But the racket comes back as slowly")
+	# The smash itself takes the last of it: full power, and the match says so once.
+	var sim := _held(Vector2(40, -30))
+	var seen := record(sim.event)
+	for i in 12:
+		sim.put_in_play(Vector2(500, 60), Vector2.ZERO, 1)
+		sim.step(Keys.JUMP if i == 0 else 0, 0)
+	sim.players[0].stamina = p.tired_below + p.swing_cost + p.smash_cost - 1.0
+	sim.players[0].stamina_idle = 0
+	sim.put_in_play(sim.players[0].chest() + Vector2(40, -30), Vector2.ZERO, 1)
+	_swing_at(sim, Vector2(40, -30), Keys.SWING, 6, true)
+	check(sim.last_shot == &"jump_smash" and sim.players[0].tired(p), "The smash spent the last breath (%s, %.1f)" % [sim.last_shot, sim.players[0].stamina])
+	check(_kinds(seen, &"tired") == 1 and sim.stats[0][&"tired"] == 1, "And that is told, once (%d)" % _kinds(seen, &"tired"))
+
+
+## The serve's edges: keys held through the countdown and from one point to the next, the timeout's own tick, the lines
+## to the grid, who serves, and nine all.
+func _serve_edges() -> void:
+	var p := BadmintonMatch.PARAMS
+	var unit := 1.0 / 256.0
+	for server in 2:
+		var toward := Keys.RIGHT if server == 0 else Keys.LEFT
+		# Held from the countdown on: nothing until it is let go and pressed again.
+		var held := BadmintonMatch.new(p, server, true)
+		var seen := record(held.event)
+		for i in p.countdown_ticks + 40:
+			held.step(Keys.SWING if server == 0 else 0, Keys.SWING if server == 1 else 0)
+		check_eq(_kinds(seen, &"serve"), 0, "Seat %d: a key held through the countdown does not serve" % server)
+		held.step(0, 0)
+		held.step(Keys.SWING if server == 0 else 0, Keys.SWING if server == 1 else 0)
+		check(_kinds(seen, &"serve") == 1 and seen.any(func(e: Array) -> bool: return e[0] == &"serve" and e[1] == server), "Pressed again, it does")
+		# Held from the last rally into the next serve.
+		var next := BadmintonMatch.new(p, 1 - server)
+		next.put_in_play(_for_seat(server, Vector2(450, FLOOR - 4)), Vector2(0, 200), server)
+		var seen_next := record(next.event)
+		for i in p.point_pause_ticks + 40:
+			next.step(Keys.SWING if server == 0 else 0, Keys.SWING if server == 1 else 0)
+		check(next.phase == Phase.SERVE and next.server == server and _kinds(seen_next, &"serve") == 0 and _kinds(seen_next, &"point") == 1,
+				"Seat %d won the point and serves; the held key does not" % server)
+		# The timeout: not a tick before, once with the key on the same tick, and always the high serve.
+		for press: bool in [false, true]:
+			var wait := BadmintonMatch.new(p, server)
+			var seen_wait := record(wait.event)
+			for i in p.serve_timeout_ticks - 1:
+				wait.step(0, 0)
+			check_eq(wait.phase, Phase.SERVE, "Seat %d still holds the shuttle a tick before the timeout" % server)
+			var keys := (Keys.SWING | toward) if press else toward
+			wait.step(keys if server == 0 else 0, keys if server == 1 else 0)
+			check(_kinds(seen_wait, &"serve") == 1 and wait.phase == Phase.RALLY, "One serve on the timeout's tick")
+			var past := absf(BadmintonFlight.landing(wait.shuttle, wait.velocity, p, FLOOR).x - NET_X)
+			check((past < 150.0) == press, "A press serves short as held, the timeout high (%.0f)" % past)
+		# The far service line and back line, to the grid.
+		for case: Array in [[BadmintonMatch.SERVICE_LINE - unit, &"fault"], [BadmintonMatch.SERVICE_LINE, &"in"],
+				[BadmintonMatch.LINE_RIGHT - NET_X, &"in"], [BadmintonMatch.LINE_RIGHT - NET_X + unit, &"out"]]:
+			var fall := BadmintonMatch.new(p, server)
+			fall.put_in_play(_for_seat(server, Vector2(NET_X + float(case[0]), FLOOR - 2)), Vector2(0, 300), server)
+			fall.serve_live = true
+			var told := record(fall.event)
+			fall.step(0, 0)
+			var won := server if case[1] == &"in" else 1 - server
+			check(fall.point_reason == case[1] and fall.point_winner == won and _kinds(told, &"point") == 1 and fall.score[won] == 1 and fall.server == won,
+					"Seat %d's serve down %.3f px past the net: %s (%s)" % [server, case[0], case[1], fall.point_reason])
+		# Nine all: one more point, one result.
+		var last := BadmintonMatch.new(p, server)
+		last.score = PackedInt32Array([p.points_cap - 1, p.points_cap - 1])
+		last.put_in_play(_for_seat(server, Vector2(450, FLOOR - 4)), Vector2(0, 200), server)
+		var ended := record(last.event)
+		for i in 60:
+			last.step(Keys.SWING, Keys.SWING)
+		check(last.phase == Phase.FINISHED and last.winner == server and _kinds(ended, &"match") == 1 and _kinds(ended, &"point") == 1 and _kinds(ended, &"serve") == 0,
+				"Seat %d takes nine all with one point" % server)
+
+
+## Every final score play can reach, and no other, is one the server takes.
+func _possible_scores() -> void:
+	var p := BadmintonMatch.PARAMS
+	var reached := {}
+	var open: Array[Vector2i] = [Vector2i.ZERO]
+	var seen := {Vector2i.ZERO: true}
+	while not open.is_empty():
+		var at: Vector2i = open.pop_back()
+		for next: Vector2i in [at + Vector2i(1, 0), at + Vector2i(0, 1)]:
+			if seen.has(next):
+				continue
+			seen[next] = true
+			# The match itself says whether it is over.
+			var sim := BadmintonMatch.new()
+			sim.score = PackedInt32Array([at.x, at.y])
+			sim.put_in_play(Vector2(450.0 if next.x > at.x else 190.0, FLOOR - 2.0), Vector2(0, 300), 0 if next.x > at.x else 1)
+			sim.step(0, 0)
+			if sim.phase == Phase.FINISHED:
+				reached[next] = sim.winner
+			else:
+				open.append(next)
+	var rules := BadmintonScoreGame.new()
+	var wrong := PackedStringArray()
+	for x in p.points_cap + 4:
+		for y in p.points_cap + 4:
+			for winner in [-1, 0, 1]:
+				var want: bool = reached.get(Vector2i(x, y), -2) == winner
+				for team in 2:
+					if rules.is_possible({"score": [x, y], "my_team": team, "winner": winner, "difficulty": "easy"}, "easy") != want:
+						wrong.append("%d-%d won by %d" % [x, y, winner])
+	check(wrong.is_empty() and reached.size() == 20, "The server takes the final scores play can reach (%d) and no other: %s" % [reached.size(), ", ".join(wrong)])
+	for broken: Variant in [null, [], "7-0", {}, {"score": [7], "my_team": 0, "winner": 0, "difficulty": "easy"}, {"score": ["7", 0], "my_team": 0, "winner": 0, "difficulty": "easy"},
+			{"score": [7.5, 0], "my_team": 0, "winner": 0, "difficulty": "easy"}, {"score": [7, -1], "my_team": 0, "winner": 0, "difficulty": "easy"}, {"score": [7, 0], "winner": 0, "difficulty": "easy"}]:
+		check(not rules.is_possible(broken, "easy"), "A broken report is refused (%s)" % [broken])
+
+
 func _serve() -> void:
 	var p := BadmintonMatch.PARAMS
 	for server in 2:
@@ -726,3 +1003,29 @@ func _repeatable() -> void:
 		a.step(left, right)
 		copy.step(left, right)
 	check(copy.shuttle == a.shuttle and copy.score == a.score and copy.stats[0] == a.stats[0], "A copied match carries on the same")
+
+
+## A swing that meets nothing knows why: [the shuttle from the chest, its speed, the hitter, the reason] (seat 0's frame).
+func _whiff_reasons() -> void:
+	for case: Array in [[Vector2(10, -230), Vector2(0, 0), 1, &"early"], [Vector2(-6, -55), Vector2(-900, -200), 1, &"late"],
+			[Vector2(-120, -150), Vector2(0, 0), 1, &"reach"], [Vector2(330, -200), Vector2(-100, -300), 1, &"miss"],
+			[Vector2(150, -200), Vector2(400, -300), 0, &""], [Vector2(190, -10), Vector2(-500, 0), 1, &""]]:
+		for seat in 2:
+			var sim := BadmintonMatch.new()
+			sim.players[seat].feet = _for_seat(seat, Vector2(180, BadmintonMatch.FLOOR))
+			var flip := 1.0 if seat == 0 else -1.0
+			var rel: Vector2 = case[0]
+			var speed: Vector2 = case[1]
+			sim.put_in_play(sim.players[seat].chest() + Vector2(rel.x * flip, rel.y), Vector2(speed.x * flip, speed.y), case[2] if seat == 0 else 1 - case[2])
+			var seen := record(sim.event)
+			for i in 12:
+				var keys := Keys.SWING if i == 0 else 0
+				sim.step(keys if seat == 0 else 0, keys if seat == 1 else 0)
+			check_eq(_kinds(seen, &"whiff"), 1, "Seat %d swings at nothing (%s)" % [seat, rel])
+			check_eq(sim.whiff_why, case[3], "And it is told why")
+	var sim := BadmintonMatch.new()
+	sim.whiff_why = &"late"
+	sim.reach_ago = PackedInt32Array([3, 7])
+	var copy := BadmintonMatch.new()
+	copy.copy_state_from(sim)
+	check(copy.whiff_why == &"late" and copy.reach_ago == sim.reach_ago, "A copy of the match knows it too")

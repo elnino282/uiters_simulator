@@ -2,8 +2,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_mode_menu.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_court_view.gd" id="2_court"]
+[ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_mode_menu.gd" id="3_menu"]
 
 [node name="BadmintonModeMenu" instance=ExtResource("1_base")]
+script = ExtResource("3_menu")
 metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), badminton copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -29,7 +31,15 @@ text = "Online trong phòng · sắp có cho cầu lông"
 text = "Cách chơi"
 
 [node name="Line1" parent="TutorialCard/Row/Text"]
-text = "Phím bấm · các cú đánh · cách khắc chế · thể lực"
+text = "Phím bấm · cú đánh · cách khắc chế"
+
+[node name="Drill" type="Button" parent="TutorialCard/Row" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Tập trả cầu"
 
 [node name="Tutorial" parent="TutorialCard/Row"]
 text = "Xem"
@@ -38,7 +48,7 @@ text = "Xem"
 text = "Lần đầu chơi cầu lông?"
 
 [node name="Line" parent="Offer/Center/Card/Rows"]
-text = "Xem Cách chơi một phút: các phím, cú đánh nào khắc cú nào, và vì sao không nên bấm đánh liên tục."
+text = "Máy phát hai quả, bạn đánh trả qua lưới. Chưa tới một phút, không tính ĐRL."
 
 [node name="OfferYes" parent="Offer/Center/Card/Rows/Buttons"]
-text = "Xem cách chơi"
+text = "Tập trả cầu"

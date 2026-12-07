@@ -44,6 +44,9 @@ trang Cách chơi tự chuyển sang sơ đồ chạm (`VersusHowTo.LayoutKind.B
   dưới để hở: cầu rúc vào mắt lưới thì bật lại, cầu **chui gầm lưới** thì bay tiếp nhưng là lỗi của người đánh.
   Cầu chạm đúng băng lưới thì chậm lại nhưng vẫn qua.
 - Không ai được đánh hai lần liên tiếp. Không với vợt qua lưới.
+- Trong một tick, mọi việc xử theo đúng thứ tự quả cầu gặp trên đường bay: vợt, lưới, sàn. Cầu đã chạm sàn hay mắt lưới
+  thì không cứu được nữa; **cùng một thời điểm thì sàn thắng**. Băng lưới chỉ tính một lần mỗi lần cầu qua lưới. Cầu rơi
+  đúng chân lưới (x = 320) tính cho nửa sân mà nó vừa bay ra; rơi thẳng đứng ở đó thì lỗi người đánh cuối.
 - Giao cầu: người giao **đứng yên** trong ô giao cầu, bấm đánh là giao cao sâu; **giữ hướng về lưới** khi bấm là giao
   ngắn. Chờ quá 3 giây thì tự giao cao. Người nhận được dịch chuyển nhưng phải đứng sau vạch giao cầu ngắn (cách lưới
   76 px) cho tới khi cầu được giao.
@@ -95,17 +98,18 @@ Mỗi người có 100 thể lực, hiện bằng thanh nhỏ dưới chân (xá
 | Hồi | +18 mỗi giây, sau 24 tick không tiêu gì |
 
 - **Hết hơi** (dưới 20): mọi cú đánh còn 75% lực, smash không được cộng lực nhảy, hồi vợt thêm 4 tick, không trượt
-  được. Game hô "MỆT!" và nhắc "đừng bấm đánh liên tục".
+  được. Một cú vung là mệt hay không được chốt **lúc bắt đầu vung** (cú cứu cầu thì lúc chạm); bỏ nhỏ khi mệt vẫn chính
+  xác nhưng vẫn hồi vợt chậm. Game hô "MỆT!" và nhắc "đừng bấm đánh liên tục".
 - **Trượt cứu cầu (Shift):** chỉ khi đứng trên sân, không đang vung, đủ 35 thể lực. Trượt theo hướng đang giữ (không
-  giữ thì về phía lưới) 420 px/s trong 14 tick (≈ 98 px). Trong lúc trượt, cầu thấp hơn ngực và trong tầm 90 px phía
+  giữ thì về phía lưới) 420 px/s trong 14 tick (≈ 98 px). Đúng trong 14 tick đó, cầu thấp hơn ngực và trong tầm 90 px phía
   trước được **tự cứu**: đỡ nâng cao 80% lực (cứu một quả smash thì chỉ chặn ngắn). Sau đó chống dậy 22 tick, chạy
   30% tốc độ. Trượt hụt vẫn mất thể lực và thời gian.
 - **Không còn cứu cầu tự động** bằng nút đánh: cầu ngoài tầm vợt mà không trượt thì mất điểm.
 
 **Vì sao hết spam.** Trước đây vung vợt không tốn gì và cầu rơi qua vùng với tới trong khoảng 20 tick, nên bấm liên
 tục vẫn trúng. Giờ mỗi cú hụt tốn 14 thể lực và khóa vợt 29 tick; bấm loạn cạn sức trong vài giây rồi đánh yếu hoặc
-không vung nổi. Số đo (`badminton_balance_test`, 12 trận trước máy Dễ): người bấm loạn ghi 50 điểm, thua 86, hết
-hơi 132 lần, hụt 621 cú; người chỉ vung khi cầu vào tầm ghi 85, thua 28, không hết hơi lần nào, hụt 1 cú.
+không vung nổi. Số đo (`badminton_balance_test`, 12 trận trước máy Dễ): người bấm loạn ghi 56 điểm, thua 92, hết
+hơi 144 lần, hụt 674 cú; người chỉ vung khi cầu vào tầm ghi 85, thua 24, không hết hơi lần nào, hụt 2 cú.
 
 ### Khắc chế
 
@@ -152,8 +156,8 @@ không gian 0.6. Repo đó **không có licence**, nên chỉ cơ chế được
 
 ## 6. Máy đấu
 
-Máy bấm cùng bốn nút như người, cùng vật lí, không chạy nhanh hơn người. Sau một độ trễ phản xạ, nó đọc đường bay
-bằng chính `BadmintonFlight`, chọn cú đánh theo vị trí muốn đón cầu, chạy tới và vung sao cho vợt tới đúng lúc. Ba
+Máy bấm cùng các nút như người, cùng vật lí, không chạy nhanh hơn người. Sau một độ trễ phản xạ, nó đọc đường bay
+bằng chính dự báo của trận (`BadmintonMatch.forecast`, có tính lưới và sàn; cầu sắp mắc lưới thì bỏ), chọn cú đánh theo vị trí muốn đón cầu, chạy tới và vung sao cho vợt tới đúng lúc. Ba
 mức chỉ khác thông số (`game/data/minigames/badminton/ai_*.tres`):
 
 | | Dễ (Minh) | Vừa (Lan) | Khó (Khoa) |
@@ -172,18 +176,20 @@ mức chỉ khác thông số (`game/data/minigames/badminton/ai_*.tres`):
 Máy sai nhiều hơn khi phải chạy xa so với thời gian có, và khi không đọc kịp smash: điều cầu và smash là cách người
 chơi ghi điểm. Tên đối thủ là hư cấu.
 
-Số đo máy đấu máy (`tests/badminton_balance_test.gd`, 12 trận mỗi cặp, seed cố định, 2026-11-25):
+Số đo máy đấu máy (`tests/badminton_balance_test.gd`, 12 trận mỗi cặp, seed cố định):
 
 | Cặp | Chạm mỗi rally | Rally dài nhất | Trận trung bình |
 |---|---|---|---|
-| Dễ – Dễ | 5.0 | 19 | 80 giây |
-| Vừa – Vừa | 10.6 | 44 | 145 giây |
-| Khó – Khó | 22.1 | 115 | 255 giây |
+| Dễ – Dễ | 4.7 | 19 | 75 giây |
+| Vừa – Vừa | 10.1 | 46 | 137 giây |
+| Khó – Khó | 19.9 | 116 | 241 giây |
 
-(Đo lại 27/11 sau khi thêm thể lực và cú trượt.) Mỗi trận, hai máy cộng lại: Dễ trượt 1,2 lần (cứu được 1,2), Vừa
-1,9 (1,6), Khó 4,7 (3,0); vung hụt 6,2 / 4,7 / 4,6 lần; không máy nào hết hơi. Vừa – Vừa vẫn dùng đủ các cú (clear,
-drive, đỡ nâng, bỏ nhỏ, smash đều trên 2%). Khó – Khó dài hơn trước (22,1 so với 18,6 chạm) vì máy Khó trượt cứu
-nhiều; người chơi không gặp cặp này. Mức cao hơn thắng ít nhất 9/12 trận (`badminton_ai_test`).
+Mỗi trận, hai máy cộng lại: Dễ trượt 1,2 lần (cứu được 1,2), Vừa 1,5 (1,5), Khó 3,2 (3,2); vung hụt 6,6 / 4,8 / 4,0
+lần; không máy nào hết hơi. Vừa – Vừa dùng đủ các cú (clear, drive, đỡ nâng, bỏ nhỏ, smash đều trên 2%). Mức cao hơn
+thắng ít nhất 18/24 trận (`badminton_ai_test`).
+
+Ba lối chơi một kiểu của máy Vừa gặp nhau (24 trận mỗi cặp, số trận thắng trên 48): áp lưới bỏ nhỏ 18, giữa sân drive
+20, ép gần–xa 34. Không lối nào thắng áp đảo (test chặn ở 80%), nên **chưa chỉnh số nào**.
 Đây là số của máy, **chưa có số đo với người chơi**.
 
 ## 7. Phản hồi (game feel)
@@ -192,9 +198,15 @@ nhiều; người chơi không gặp cặp này. Mức cao hơn thắng ít nh�
   khi cầu chạm lưới.
 - Lời hô: PERFECT!, SMASH!, PERFECT SMASH!, BỎ NHỎ!, CỨU CẦU!, CHẠM LƯỚI!, ĂN ĐIỂM!, RA NGOÀI!, MẮC LƯỚI!, CHUI GẦM
   LƯỚI!, GIAO CẦU NGẮN!; "Sớm" / "Muộn" cho người chơi.
+- Vung hụt thì hô lý do cho người chơi: **HỤT · Sớm** (cầu sắp tới tầm), **HỤT · Muộn** (cầu vừa qua tầm), **HỤT · Ngoài
+  tầm** (phải chạy hoặc trượt) hoặc HỤT. Cầu đã chết thì không hô.
+- Chữ nhỏ **Bỏ nhỏ** trên đầu người chơi khi cú sắp đánh sẽ là bỏ nhỏ (đang giữ về lưới, chân chạm đất, cầu sắp tới tầm).
+- Cứu cầu sát sàn có bụi và tiếng bật; cứu xong, đánh tiếp rồi ăn điểm trong cùng rally thì hô **CỨU CẦU PHẢN CÔNG!**
+  (không cộng điểm).
+- Quả cầu có viền tối để nổi trên nền tường sáng; dấu điểm rơi màu vàng, tính cả khi cầu sẽ mắc lưới.
 - Vệt cầu khi bay nhanh, bóng cầu trên sàn, dấu điểm rơi, mũi tên khi cầu vượt mép trên màn hình.
-- Khán giả to dần khi rally từ 8 chạm hoặc ở điểm quyết định; điểm kết thúc trận chiếu chậm một nửa.
-- Tất cả chỉ ở phần hình: bật "Giảm chuyển động" cho cùng một trận đấu (`badminton_prototype_test` kiểm).
+- Khán giả to dần khi rally từ 8 chạm hoặc ở điểm quyết định. Sau điểm kết thúc trận, phần ăn mừng chiếu chậm một nửa; trong lúc còn đánh thì nhịp phím không đổi.
+- Tất cả chỉ ở phần hình: bật "Giảm chuyển động" (trên campus: Cài đặt → Minigame, chung với bóng đá) cho cùng một trận đấu (`badminton_prototype_test` kiểm).
 - Tiếng cầu lông riêng (27/11, `tools/audio/make_bd_sfx.py`, tổng hợp bằng script, không dùng mẫu ngoài): vợt chạm
   cầu, smash, cú mềm, vung, vung hụt, cầu rơi, chạm lưới, trượt, thở mệt. Khán giả, còi, nhạc vẫn của bóng rổ.
 
@@ -229,14 +241,20 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   sân đôi 13,40 × 6,10 m, chạy theo chiều dài bãi (`scenes/world/badminton_court_markings.tscn`, chỉ để nhìn; chủ dự
   án chọn 1 sân mỗi bãi ngày 5/12). **Vị trí và số sân chưa khảo sát thực địa.**
 - **Vào chơi:** bấm E ở biển đầu bãi (`World/BadmintonCourts/Court1`, `Court2`, cạnh `Sign1`, `Sign2`) → Kiểu đấu → độ khó → Cách chơi → trận →
-  kết quả (Đấu lại / Rời sân). Lần đầu được hỏi có xem Cách chơi không. Esc trong trận mở màn tạm dừng dùng chung.
+  kết quả (Đấu lại / Rời sân). Lần đầu được mời **Tập trả cầu** (mục dưới). Rời cửa sổ hay
+  chuyển app thì trận tự tạm dừng và nhả mọi phím. Esc trong trận mở màn tạm dừng dùng chung.
   Các màn kế thừa khung đối kháng (`versus_*`), nền là sân cầu lông.
+- **Tập trả cầu** (`BadmintonDrillScreen`, nút trên thẻ Cách chơi): quả 1 rơi ngay chỗ đứng, có lời nhắc và vòng vàng
+  quanh cầu khi bấm là trúng; quả 2 rơi lệch vài bước, không nhắc. Đánh hỏng thì phát lại ngay. Xong có thẻ Vào trận máy
+  Dễ / Tập lại / Quay lại. Bỏ ngang được bằng Esc. Không mở lượt trên server, không ĐRL, không lưu sao.
 - **Mã:** `BadmintonWiring` (điều phối, như `FootballWiring`), `BadmintonVersusScreen` (màn trận, kế thừa màn chơi
   thử), nhánh `&"badminton"` trong `GameShell`.
 - **Lưu kết quả:** khi online, mỗi trận gửi lên server là `badminton_npc` (`BadmintonScoreGame`): người chơi phải
-  đứng trong bãi sân, trận dài ít nhất 15 giây và tỉ số phải là tỉ số kết thúc hợp lệ (chạm 7 cách 2, hoặc chạm 10).
+  đứng trong bãi sân, trận dài ít nhất 15 giây và tỉ số phải là tỉ số mà trận thật có thể kết thúc (7–0 đến 7–5, 8–6, 9–7, 10–8, 10–9).
   Không có bảng xếp hạng và không tính Elo. Mỗi trận lưu được cộng ĐRL như minigame khác (+2, +1 khi thắng, chung
   trần 20/ngày, [PROGRESSION.md](PROGRESSION.md) §2.2). Sao và rally dài nhất vẫn lưu trên máy.
+  Màn kết quả chỉ nói "Máy chủ đã nhận kết quả" khi server trả lời; quá 6 giây thì "Chưa xác nhận lưu", ngoại tuyến thì
+  "kết quả không lưu". Game không tự gửi lại; Đấu lại luôn bấm được.
 - **Thanh điểm trên bản export (28/11/2026):** bản Web hiện nút Tạm dừng ở góc trái và mất thanh điểm. Bản export
   đóng gói lại scene từ các node; node `Control` viết tay thiếu `layout_mode` bị ghi `layout_mode = 0` thành phần ghi
   đè của scene kế thừa (`badminton_versus.tscn`), áp sau anchor và offset nên bị đẩy về góc trái trên. Các node HUD
@@ -250,7 +268,7 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 ## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
-- Chưa có: thử thách ngày, Học chơi từng bài (hiện chỉ có trang Cách chơi), online.
+- Chưa có: thử thách ngày, Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu), online.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`. Tiếng cầu
   lông riêng chưa có.
 - Online về sau: lõi tất định theo tick, mỗi ghế một mặt nạ nút, state là field thường (`copy_state_from`); chưa có
@@ -260,10 +278,10 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 
 | Suite | Kiểm gì |
 |---|---|
-| `badminton_core_test` | Đường bay, mắt lưới, băng lưới và gầm lưới, biên sân, pha vung, xếp loại, các cú đánh, bỏ nhỏ, chặn smash, trợ lực, thể lực (chi phí, hồi, hết hơi, bấm loạn), trượt cứu cầu, giao cầu (đứng yên, vạch giao cầu, lỗi giao cầu), tính điểm, đối xứng gương, lặp lại được |
-| `badminton_ai_test` | Ba mức, cùng seed cùng trận, trả giao cầu ở cả hai ghế, chọn cú đánh, bỏ cầu ra ngoài, mức cao hơn thắng |
-| `badminton_balance_test` | Độ dài rally, tỉ lệ cú đánh, cách kết thúc điểm, mọi trận đều kết thúc, máy có trượt cứu cầu, bấm loạn thua đánh đúng nhịp |
-| `badminton_prototype_test` | Phím (năm action), bảng art khớp với số liệu trận, tư thế và vợt theo từng cú đánh, cú trượt, thanh thể lực, tiếng hụt và mệt, lưới rung, luồng chọn → trận → tạm dừng → kết quả → đấu lại, lưu sao, phần hình không đổi trận đấu |
-| `badminton_campus_test` | Hai điểm vào trên campus, luồng menu dùng chung, trận, tạm dừng, kết quả, báo cáo trận, luật lưu điểm của server |
-| `badminton_touch_test` | `BadmintonTouchHud` (←/→/Đánh/Nhảy/Trượt/II), điều khiển `bd_*` thật, chống kẹt nút khi pause/kết thúc, `BadmintonHowTo` chạm, safe-area và giữ nguyên bản PC |
+| `badminton_core_test` | Đường bay, mắt lưới, băng lưới và gầm lưới, biên sân, pha vung, xếp loại, các cú đánh, bỏ nhỏ, chặn smash, trợ lực, thể lực (chi phí, hồi, hết hơi, bấm loạn), trượt cứu cầu, giao cầu (đứng yên, vạch giao cầu, lỗi giao cầu, giữ phím, tự giao), thứ tự vợt–lưới–sàn, chân lưới, lý do hụt, tính điểm, đối xứng gương, lặp lại được |
+| `badminton_ai_test` | Ba mức, cùng seed cùng trận, trả giao cầu ở cả hai ghế, chọn cú đánh, bỏ cầu ra ngoài và cầu mắc lưới, dự báo khớp đường bay, mức cao hơn thắng |
+| `badminton_balance_test` | Độ dài rally, tỉ lệ cú đánh, cách kết thúc điểm, mọi trận đều kết thúc, máy có trượt cứu cầu, bấm loạn thua đánh đúng nhịp, không lối chơi nào áp đảo |
+| `badminton_prototype_test` | Phím (năm action), bảng art khớp với số liệu trận, tư thế và vợt theo từng cú đánh, cú trượt, thanh thể lực, tiếng hụt và mệt, lưới rung, luồng chọn → trận → tạm dừng → kết quả → đấu lại, lưu sao, lời hô và lời nhắc, bấm lại trong một tick, rời cửa sổ, phần hình không đổi trận đấu |
+| `badminton_campus_test` | Hai điểm vào trên campus, luồng menu dùng chung, Tập trả cầu, trận, tạm dừng, kết quả, trạng thái lưu, báo cáo trận, luật lưu điểm của server |
+| `badminton_touch_test` | `BadmintonTouchHud` (←/→/Đánh/Nhảy/Trượt/II), điều khiển `bd_*` thật, chống kẹt nút khi pause/kết thúc/rời app, `BadmintonHowTo` chạm, safe-area và giữ nguyên bản PC |
 | `tests/test_side_view_art.py` (Python) | Sprite trên đĩa đúng với script vẽ, bảng sân và bảng khung nhân vật đúng bố cục |

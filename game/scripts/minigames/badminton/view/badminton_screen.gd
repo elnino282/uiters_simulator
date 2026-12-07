@@ -10,9 +10,12 @@ const ACTIONS: Array[StringName] = [&"bd_left", &"bd_right", &"bd_jump", &"bd_sw
 const RIVALS := ["Tập đánh · bên kia đứng yên", "Đấu máy · Dễ", "Đấu máy · Vừa", "Đấu máy · Khó"]
 const AI_LEVELS: Array[StringName] = [&"", &"easy", &"normal", &"hard"]
 const SETTINGS_SECTION := "badminton"
-## The last point of a match plays at half speed: when it is this many ticks from the floor, for this many frames.
-const SLOW_LOOKAHEAD := 18
-const SLOW_FRAMES := 50
+## The player left the window or the tab (a browser only reports the window's own): the match pauses.
+const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED,
+		NOTIFICATION_WM_WINDOW_FOCUS_OUT]
+## Once the match is decided the court moves at half speed for this many frames. Never before: the keys must always
+## answer at the same pace.
+const SLOW_FRAMES := 40
 ## Ticks the court stays on show after the last point before the result.
 const FINISH_TICKS := 80
 
@@ -32,7 +35,6 @@ var ai: BadmintonAI
 var level: BadmintonAIParams
 var pressed_between_ticks: int = 0
 var stars: int = 0
-var _slow_frames: int = 0
 var _finish_ticks: int = 0
 
 
@@ -114,7 +116,6 @@ func start() -> void:
 	court.bind(sim, true, reduced.button_pressed)
 	%Level.text = RIVALS[rival.selected]
 	stars = 0
-	_slow_frames = 0
 	_finish_ticks = 0
 	_resume()
 
@@ -198,35 +199,32 @@ func _serve_hint_text() -> String:
 	return "%s để giao cầu   ·   giữ %s để giao ngắn" % [_key_name(&"bd_swing"), _key_name(&"bd_right")]
 
 
-## The shuttle is about to come down, untouched, for the point that ends the match.
-func _decider_ahead() -> bool:
-	if sim.phase != BadmintonMatch.Phase.RALLY or not (sim.match_point(0) or sim.match_point(1)):
-		return false
-	if BadmintonFlight.landing(sim.shuttle, sim.velocity, sim.params, BadmintonMatch.FLOOR, SLOW_LOOKAHEAD + 1).y > SLOW_LOOKAHEAD:
-		return false
-	var ghost := BadmintonMatch.new(sim.params)
-	ghost.copy_state_from(sim)
-	for i in SLOW_LOOKAHEAD:
-		ghost.step(0, 0)
-	return ghost.phase == BadmintonMatch.Phase.FINISHED
+func _notification(what: int) -> void:
+	if what in LEFT_NOTICES and page == Page.LIVE:
+		# No key's release reaches a window without the focus.
+		for action in ACTIONS:
+			Input.action_release(action)
+		pressed_between_ticks = 0
+		_pause()
 
 
 func _physics_process(_delta: float) -> void:
 	if page != Page.LIVE:
 		return
 	if sim.phase == BadmintonMatch.Phase.FINISHED:
-		court.advance()
 		_finish_ticks += 1
+		if court.reduced_motion or _finish_ticks > SLOW_FRAMES or _finish_ticks % 2 == 0:
+			court.advance()
 		if _finish_ticks >= FINISH_TICKS:
 			_show_break(true)
 		return
-	# The last point of a match plays at half speed (the match itself is unchanged).
-	if not court.reduced_motion and _slow_frames < SLOW_FRAMES and _decider_ahead():
-		_slow_frames += 1
-		if _slow_frames % 2 == 1:
-			return
-	elif sim.phase != BadmintonMatch.Phase.RALLY:
-		_slow_frames = 0
+	_tick()
+
+
+## One tick of the match and of what shows it.
+func _tick() -> void:
+	# A key let go and pressed again within a tick is a new press.
+	sim.players[0].previous &= ~pressed_between_ticks
 	sim.step(_buttons() | pressed_between_ticks, ai.decide(sim) if ai != null else 0)
 	pressed_between_ticks = 0
 	court.advance()
