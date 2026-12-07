@@ -192,6 +192,8 @@ func start() -> Error:
 	moderation.list_changed = friends.push
 	friends.blocked = moderation.accounts_blocked
 	friends.screen = chat.screen
+	friends.already_sent = chat.already_sent
+	chat.account_of = login.account_of
 	matches.blocked = moderation.is_blocked
 	piano.blocked = moderation.is_blocked
 	piano_duet.blocked = moderation.is_blocked
@@ -445,9 +447,9 @@ func _send_count(code: String) -> void:
 		lobby.send_member_count(member, list.size())
 
 
-func _on_chat_submitted(peer_id: int, text: String, code: String) -> void:
+func _on_chat_submitted(peer_id: int, text: String, id: int, code: String) -> void:
 	if room_of(peer_id) == code:
-		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now())
+		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now(), id)
 
 
 ## A member sat on a campus bench or got up (P2-3); only on the campus.

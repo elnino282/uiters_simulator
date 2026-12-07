@@ -6,6 +6,12 @@ extends RefCounted
 ## Moderation (PD-084): a muted player is told until when; two players with a block between them never get each
 ## other's messages; each room keeps its latest lines for the reports made in it. A private message to a friend
 ## (P1-4, ServerFriends) goes through the same checks (screen), the same rate and the same filter.
+## Confirmed sending (PD-097): a client numbers its messages. The sender's own copy, or a refusal, carries that number
+## back; a message sent again with a number the server already took is only confirmed again, never said twice.
+
+## How many of an account's taken messages are remembered, and for how long (seconds), to recognise one sent again.
+const SENT_KEPT := 20
+const SENT_SECONDS := 120.0
 
 var lobby: NetLobby
 var words: PackedStringArray
@@ -17,6 +23,10 @@ var muted_until: Callable = func(_peer: int) -> int: return 0
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## Each player's sending rate; only accepted messages spend from it.
 var _rate := RateLimit.new(ChatRules.RATE_PER_SECOND, ChatRules.BURST)
+## The account behind a peer, for the numbers of sent messages: they outlive a lost connection. NetServer sets it.
+var account_of: Callable = func(peer: int) -> int: return peer
+## Account → its latest taken messages, [[id, text, server time]] (at most SENT_KEPT, for SENT_SECONDS).
+var _sent: Dictionary[int, Array] = {}
 ## Room code → its latest lines, [{at, name, text}] (at most ModerationRules.CONTEXT_LINES).
 var _history: Dictionary[String, Array] = {}
 
@@ -26,32 +36,36 @@ func _init(chat_lobby: NetLobby, blocked_words: PackedStringArray) -> void:
 	words = blocked_words
 
 
-## A message from `peer_id` in room `code`, received at server time `now`.
-func submit(code: String, members: Array[int], peer_id: int, display_name: String, text: String, now: float) -> ChatRules.Refusal:
+## Message `id` of `peer_id` in room `code`, received at server time `now`.
+func submit(code: String, members: Array[int], peer_id: int, display_name: String, text: String, now: float, id: int = 0) -> ChatRules.Refusal:
 	var room := lobby.room(code)
+	var sent := already_sent(peer_id, id, now)
+	if not sent.is_empty():
+		room.deliver_chat(peer_id, peer_id, display_name, sent, id)
+		return ChatRules.Refusal.NONE
 	var cleaned := ChatRules.clean(text)
 	var reason := ChatRules.check(cleaned)
 	var until: int = muted_until.call(peer_id)
 	if reason == ChatRules.Refusal.NONE and until > int(clock.call()):
-		room.deliver_system(peer_id, ModerationRules.MUTED_FORMAT % ModerationRules.clock_text(until))
+		room.deliver_refusal(peer_id, id, ModerationRules.MUTED_FORMAT % ModerationRules.clock_text(until))
 		return ChatRules.Refusal.MUTED
 	if reason == ChatRules.Refusal.NONE and not _rate.allow(peer_id, now):
 		reason = ChatRules.Refusal.TOO_FAST
 	if reason != ChatRules.Refusal.NONE:
-		if reason != ChatRules.Refusal.EMPTY:
-			room.deliver_system(peer_id, ChatRules.refusal_text(reason))
+		room.deliver_refusal(peer_id, id, ChatRules.refusal_text(reason))
 		return reason
 	var shown := ChatRules.filter(cleaned, words)
 	_remember(code, display_name, shown)
+	_remember_sent(peer_id, id, shown, now)
 	for member in members:
 		if member == peer_id or not blocked.call(peer_id, member):
-			room.deliver_chat(member, peer_id, display_name, shown)
+			room.deliver_chat(member, peer_id, display_name, shown, id if member == peer_id else 0)
 	return reason
 
 
 ## Checks a private message from `peer_id` like a room message (cleaning, length, mute, rate, filter): {text} to send,
-## or {refusal} to tell the sender ("" for an empty message, which is dropped).
-func screen(peer_id: int, text: String, now: float) -> Dictionary:
+## or {refusal} to tell the sender ("" for an empty message). What passes counts as sent: the caller delivers it.
+func screen(peer_id: int, text: String, now: float, id: int = 0) -> Dictionary:
 	var cleaned := ChatRules.clean(text)
 	var reason := ChatRules.check(cleaned)
 	if reason == ChatRules.Refusal.EMPTY:
@@ -63,7 +77,18 @@ func screen(peer_id: int, text: String, now: float) -> Dictionary:
 		return {"refusal": ModerationRules.MUTED_FORMAT % ModerationRules.clock_text(until)}
 	if not _rate.allow(peer_id, now):
 		return {"refusal": ChatRules.refusal_text(ChatRules.Refusal.TOO_FAST)}
-	return {"text": ChatRules.filter(cleaned, words)}
+	var shown := ChatRules.filter(cleaned, words)
+	_remember_sent(peer_id, id, shown, now)
+	return {"text": shown}
+
+
+## The text the peer's account already sent as message `id`, or "" (always "" for id 0: an unnumbered message).
+func already_sent(peer_id: int, id: int, now: float) -> String:
+	if id != 0:
+		for entry: Array in _sent.get(account_of.call(peer_id), []):
+			if int(entry[0]) == id and now - float(entry[2]) <= SENT_SECONDS:
+				return str(entry[1])
+	return ""
 
 
 ## A system line ("X đã vào phòng") to every member of room `code`.
@@ -85,6 +110,21 @@ func forget(peer_id: int) -> void:
 ## A room that closed takes its lines with it.
 func forget_room(code: String) -> void:
 	_history.erase(code)
+
+
+func _remember_sent(peer_id: int, id: int, text: String, now: float) -> void:
+	if id == 0:
+		return
+	# Accounts whose last message is old leave, so the list stays as long as the people who are talking.
+	for account: int in _sent.keys():
+		if now - float(_sent[account][-1][2]) > SENT_SECONDS:
+			_sent.erase(account)
+	var account: int = account_of.call(peer_id)
+	var entries: Array = _sent.get(account, [])
+	entries.append([id, text, now])
+	if entries.size() > SENT_KEPT:
+		entries.pop_front()
+	_sent[account] = entries
 
 
 func _remember(code: String, display_name: String, text: String) -> void:

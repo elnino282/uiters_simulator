@@ -73,7 +73,7 @@ account's look and the character creator. `ChatWiring` sends
 the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
-text size, bubbles, join lines). The shell clears the log only when the player joins a different room.
+text size, bubbles, join lines). The shell clears the room's conversation only when the player joins a different room.
 
 **Modes (PD-033, PD-044).** `ModeController` (`scripts/gameplay/mode_controller.gd`) allows one mode at a time:
 `EXPLORE`, `DIALOGUE`, `MAP`, `PHOTO`, `MENU`, `MINIGAME`. An overlay `request()`s a mode from `EXPLORE` and
@@ -238,10 +238,16 @@ level it is the door or stair towards it (`LevelFacade.exit_to`, from the invite
 campus for a play spot), again every 0.5 s and on each level load. The profile card carries `common` (same major, same
 cohort).
 
-**Private messages (PD-086).** `NetFriends.whisper(account, text)` → `ServerFriends.whisper` (friends only, no block,
+**Private messages (PD-086).** `NetFriends.whisper(account, text, id)` → `ServerFriends.whisper` (friends only, no block,
 any room) checks the text with `ServerChat.screen` and sends `WHISPER_IN` to the friend and `WHISPER_OUT` back;
-`ChatWiring` writes them in the log. The Bạn bè tab's Nhắn riêng opens `ChatPanel.start_whisper`; `FriendsWiring` puts a
-dot on the Bạn bè tab while requests wait.
+`ChatWiring` writes them in that friend's conversation. Nhắn riêng in the Bạn bè tab or on a friend's `MiniCard` opens
+`ChatPanel.start_whisper`; `FriendsWiring` puts a dot on the Bạn bè tab while requests wait.
+
+**Conversations and confirmed sending (PD-097).** `ChatPanel` shows one conversation of its `ChatConversations` at a time
+(the room, or a friend by account id), each with its own lines, unread count and draft. `ChatWiring` puts every message
+the player sends in its `ChatOutbox` under a random number, sends it, and clears it when the server's copy comes back
+(`NetClient.chat_confirmed`, `WHISPER_OUT`); a refusal, a lost connection or 5 s without an answer leaves it as "Chưa
+gửi". `ServerChat.already_sent` recognises a number sent again and only confirms it.
 
 **Bench seats (PD-087).** The campus's `BenchSeats` (`LevelFacade.bench_seats`) gives each bench two "Ngồi" seats;
 sitting sends `NetClient.set_on_bench` → `NetRoom._submit_bench`, and `RemotePlayer.on_bench` (replicated) draws the

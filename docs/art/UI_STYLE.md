@@ -377,23 +377,30 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 
 - **Khung chat** (dưới trái, x 8, rộng 220): 6 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 88, bước dòng 18,
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
-  nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý "Nhấn Enter để chat…", tối đa 120 ký tự. Giữ 50 tin gần nhất;
-  khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì dòng "Xem N tin mới"
-  (`OnlineMeta`, giữa) hiện dưới log; bấm vào thì về tin cuối. Người nói ở nơi khác người chơi (tòa khác, lớp học)
+  nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý nêu nơi gửi ("Nhắn phòng UIT…", "Nhắn riêng Lan…"), tối đa 120 ký tự. Giữ 50 tin gần nhất;
+  khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì nút "Xem N tin mới"
+  (`OnlineButton`) hiện dưới log; bấm vào thì về tin cuối. Người nói ở nơi khác người chơi (tòa khác, lớp học)
   thì sau tên có nơi đó: "Lan · Tòa A: …" (tên nơi lấy từ `LevelDefinition.display_name`). Chỉ hiện khi đã vào phòng.
   Tin là chữ thường, không phải BBCode. Kết nối lại vào đúng phòng cũ thì giữ nguyên các tin; vào phòng khác thì log
-  trống. Tin nhắn riêng (PD-086) cùng log, chữ `#914b4b` (`ChatLog/whisper_color`, bóng của màu nhấn): "Tới Lan: …"
-  (mình gửi), "Lan (riêng): …" (nhận), không dùng mũi tên (mục 5). Khi đang nhắn riêng, trên ô nhập có dòng `OnlineMeta` cùng màu "Nhắn riêng cho
-  Lan · bấm để về chat phòng" (xuống dòng nếu dài); bấm vào dòng đó hoặc đóng khung là về chat phòng. Tiền tố "Tới"/"(riêng)" là dấu hiệu chính, màu chỉ phụ (không truyền
-  thông tin chỉ bằng màu). Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
+  trống. Bấm tên người nói thì mở thẻ của người đó.
+- **Nơi gửi** (PD-097): giữa log và ô nhập là hàng nút `OnlineToggle`, cuộn ngang khi dài: "Phòng UIT", rồi mỗi người bạn
+  một nút "Riêng · Lan"; nút đang chọn sáng, tin chưa đọc ghi sau tên "(2)". Chọn nút nào thì log, bản nháp và chữ gợi ý
+  là của cuộc đó. Enter luôn mở kênh phòng. Trong cuộc riêng, tin màu `#914b4b` (`ChatLog/whisper_color`, bóng của màu
+  nhấn); nút đang chọn và chữ gợi ý là dấu hiệu chính, màu chỉ phụ (không truyền thông tin chỉ bằng màu). Bạn ngoại
+  tuyến thì dòng `OnlineMeta` trên ô nhập ghi "Lan đang ngoại tuyến, chưa gửi được". Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
   (2.98:1, mục 8).
 - **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ chat" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
   theo), hàng "Chat hiện" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
   phòng"); mặc định Thường, cả hai bật. Đổi là lưu và áp dụng ngay.
+- **Trạng thái gửi** (PD-097): tin chưa được máy chủ xác nhận nằm cuối log: "Đang gửi: …" (`#987051`) hoặc "Chưa gửi: …"
+  (`#914b4b`). Có tin chưa gửi thì trên ô nhập là hàng "Chưa gửi · <lý do>" với "Gửi lại" (`OnlinePrimary`) và "Bỏ".
+- **Bàn phím**: khi khung mở, Tab đi vòng qua ô nhập và các nút của khung; khi đóng, không nút nào nhận focus, để Enter
+  và Space giữ việc của chúng ngoài thế giới.
 - **Bộ đếm ký tự**: từ 90 ký tự, bên phải ô nhập hiện "N/120" (`OnlineMeta`); từ 110 chữ đổi sang `#914b4b`.
 - **Khung chat thu gọn** (`HudChip`): phím Enter + "Chat"; tin của người khác đến khi khung không mở được đếm thành
   "Chat · N" (không đếm dòng hệ thống và tin của chính mình), mở khung thì về 0. Bấm vào thẻ cũng mở khung. Log thu
-  gọn không nhận chuột.
+  gọn không nhận chuột và chỉ có tin phòng; có tin riêng thì thêm nút "N tin riêng" (`OnlinePrimary`), không hiện nội
+  dung, bấm vào thì mở đúng cuộc đó.
 - **Thanh emote** (x 245): 6 ô 22×22, không có phím (T mở chat) (`EmoteSlot`: nền `#dfbf8a`, viền 1 px `#987051`),
   cách nhau 4 px. Mỗi ô mang một icon 16×16 ở giữa (lề 3) và gửi một câu có sẵn qua chat khi bấm hoặc chạm: bàn tay vẫy
   "Xin chào!", bóng rổ có dấu hỏi "Đấu không?", mặt cười lớn "Haha", ngôi sao "Hay quá!", đồng hồ cát "Chờ chút", cửa
@@ -423,6 +430,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - **Vào phòng**: mọi người bắt đầu ở cùng điểm xuất hiện; người thứ n bước sang ô n quanh đó (`SpawnSpread`: tại chỗ,
   ±36 ngang, hàng dưới cách 24, rồi ±72), bỏ qua ô bị tường chặn và ô đang có người đứng (đợi 0,5 s sau khi vào
   để biết chỗ của người đã ở đó), để tên và bong bóng không chồng lên nhau.
+- **Nhắn riêng trên thẻ người chơi** (PD-097): thẻ của một người bạn có nút "Nhắn riêng" (`OnlinePrimary`) ở đầu hàng, thay
+  dòng "Nhấn ra ngoài để đóng".
 - **An toàn trên thẻ người chơi** (`MiniCard`, PD-084): dưới hàng Kết bạn là một hàng nút `OnlineButton` cách nhau
   4 px: "Ẩn tin" (thành "Hiện tin" khi đã ẩn), "Chặn" (bấm lần đầu đổi thành "Bấm lần nữa để chặn") và "Báo cáo" (thay
   hàng bằng ba lý do "Quấy rối", "Thô tục", "Spam" và "Hủy"). Chặn hoặc chọn lý do thì thẻ đóng; thông báo xác nhận là
@@ -625,11 +634,11 @@ Tính theo công thức relative luminance của WCAG 2.x.
   `‹ Quay lại`, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
   đều ẩn).
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
-  màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè; `ChatPanel` dời lên nửa trên (`top = 64`,
-  `bottom = 172`, log 3 dòng) kèm nút `Gửi`. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt
+  màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè; `ChatPanel` cũng neo ở mép trên
+  (`top = 8`, log 3 dòng) kèm nút `Gửi`; hàng nơi gửi cao 33. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt
   báo chiều cao.
-- **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây, không còn gì
-  thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải là lối mở duy nhất; số tin chưa đọc là huy hiệu ở góc trên
+- **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây và nút "N tin riêng"
+  cao 44, không còn gì thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải mở kênh phòng; số tin phòng chưa đọc là huy hiệu ở góc trên
   phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
   đó. Thanh emote thành lưới 3×2 ô 44×44 với icon 2× (32×32) (vẫn ở x 245), không đè khung chat, cần gạt hay lưới nút phải.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên

@@ -1,43 +1,70 @@
 class_name ChatPanel
 extends PanelContainer
-## The chat box in the bottom-left corner (G2c, Figma 57:145): the latest room messages, the sender's name in the
-## secondary colour and system lines in green, over an input field. `chat_open` (T or Enter) opens the field while
-## `enabled`; Enter sends and keeps it open, Enter on an empty field or Esc closes it. Only a view: it emits
-## `message_submitted` and shows what it is given. The shell holds MENU while it is open (PD-033), so typing never
-## moves the player, and Esc closes the field before the pause menu sees it.
-## Closed, the box folds to a thin line (owner, 2026-11-28: the HUD leaves the screen to the campus): the key that
-## opens it (a click on it opens it too) with the number of unread messages, and above it the last lines for
-## RECENT_SECONDS after one arrives. On touch it folds too, to those lines only: the touch HUD's Chat button opens it
-## and carries the unread count (owner, 2026-12-01). Open, the log scrolls with the wheel; scrolled up, new lines
-## below are counted on a "Xem N tin mới" line that scrolls back down. A speaker who is in another place than the
-## player carries that place after the name ("Lan · Tòa A"). The text can be larger (chat settings).
-## Private messages (P1-4): start_whisper() opens the box writing to one friend (a tag over the field says whom; a
-## click on the tag goes back to the room's chat and keeps the box open; Esc or closing ends it too); private lines show in the palette's accent (UI_STYLE.md: no blue outside the student card),
-## "Tới Lan: …" sent and "Lan (riêng): …" received (words, not arrows: the body font has no arrow glyphs).
-## From COUNT_FROM characters a "N/120" count shows beside the field, in the accent from COUNT_WARN (UX audit
-## 2026-12-02).
+## The chat box in the bottom-left corner (G2c, Figma 57:145): the lines of one conversation over an input field, the
+## sender's name in the secondary colour and system lines in green. `chat_open` (T or Enter) opens the room's
+## conversation while `enabled`; Enter sends and keeps the field open, Enter on an empty field or Esc closes it. Only a
+## view: it emits what the player asks and shows what it is given. The shell holds MENU while it is open (PD-033), so
+## typing never moves the player, and Esc closes the field before the pause menu sees it.
+## Conversations (PD-097, ChatConversations): the room and each friend written with. The row over the field names where
+## a line goes ("Phòng UIT", "Riêng · Lan"), and so does the empty field; choosing another one puts the draft away with
+## its own conversation. Private lines show in the palette's accent (UI_STYLE.md: no blue outside the student card) and
+## never on the closed box, which may be on a projector: it only says "1 tin riêng", a button to that conversation.
+## Sending (PD-097, ChatOutbox): a line waits as "Đang gửi" under the log until the server has it; one that did not go
+## through stays as "Chưa gửi" with Gửi lại and Bỏ. A friend who is offline cannot be written to: the box says so.
+## Closed, the box folds to a thin line (owner, 2026-11-28: the HUD leaves the screen to the campus): the key that opens
+## it with the number of unread room messages, and above it the room's last lines for RECENT_SECONDS after one arrives.
+## On touch it folds to those lines only: the touch HUD's Chat button opens it and carries the count. Open, the log
+## scrolls with the wheel; scrolled up, new lines are counted on "Xem N tin mới", which scrolls back down. A speaker in
+## another place than the player carries that place after the name ("Lan · Tòa A"), and a speaker's name opens that
+## player's card. The text can be larger (chat settings). From COUNT_FROM characters a "N/120" count shows beside the
+## field, in the accent from COUNT_WARN (UX audit 2026-12-02).
+## Keyboard: while open, Tab goes round the box's own buttons; closed, none of them takes focus, so that Enter and Space
+## keep their use in the world.
 
 signal opened
 signal closed
 signal message_submitted(text: String)
 signal whisper_submitted(account_id: int, text: String)
-## The messages from other players that arrived while the box was not open (0 once it opens).
+## The player chose a speaker's name in the room's log; `near` is where on the screen.
+signal name_pressed(peer_id: int, display_name: String, near: Vector2)
+signal retry_requested(message_id: int)
+signal drop_requested(message_id: int)
+## The room messages from others that arrived while the player was not reading the room, and the private ones unread.
 signal unread_changed(count: int)
+signal private_unread_changed(count: int)
 
-## Messages kept in the log; older ones are dropped.
-const MAX_MESSAGES := 50
-const PLACEHOLDER_PC := "Nhấn Enter để chat…"
-const PLACEHOLDER_TOUCH := "Chạm để chat…"
+const ROOM := ChatConversations.ROOM
+## Messages kept in each conversation; older ones are dropped.
+const MAX_MESSAGES := ChatConversations.MAX_LINES
+const ROOM_NAME := "Phòng"
+const PRIVATE_FORMAT := "Riêng · %s"
+const TARGET_UNREAD_FORMAT := "%s (%d)"
+const PLACEHOLDER_FORMAT := "Nhắn %s…"
+const PRIVATE_UNREAD_FORMAT := "%d tin riêng"
+const SENDING_FORMAT := "Đang gửi: %s"
+const FAILED_FORMAT := "Chưa gửi: %s"
+const FAILED_REASON_FORMAT := "Chưa gửi · %s"
+const FAILED_TEXT := "Chưa gửi"
+const OFFLINE_FORMAT := "%s đang ngoại tuyến, chưa gửi được"
+const NOT_FRIENDS := "Chỉ nhắn riêng được với bạn bè"
+const YOU := "Bạn"
 ## How long the last lines stay on the folded box after a message.
 const RECENT_SECONDS := 8.0
 const LEFT := 8.0
 const OPEN_WIDTH := 220.0
-## The log's height open (six lines; three on touch, where the box sits above the keyboard), and folded (two lines).
+## On touch the open box hangs from the top edge, so the phone's keyboard never reaches the field.
+const TOUCH_TOP := 8.0
+const TOUCH_LEFT := 10.0
+const TOUCH_WIDTH := 300.0
+## The log's height open (six lines; three on touch), at the least on touch over a tall keyboard, and folded (two lines).
 const LOG_HEIGHT := 88.0
 const TOUCH_LOG_HEIGHT := 52.0
+const TOUCH_LOG_MIN := 16.0
 const RECENT_HEIGHT := 32.0
 ## The folded log is as wide as the open one's.
 const RECENT_WIDTH := 198.0
+const TOUCH_BUTTON := 44.0
+const TOUCH_TARGET := 33.0
 const HINT_TEXT := "Chat"
 const UNREAD_FORMAT := "Chat · %d"
 const NEW_BELOW_FORMAT := "Xem %d tin mới"
@@ -45,9 +72,6 @@ const NEW_BELOW_FORMAT := "Xem %d tin mới"
 const TEXT_NORMAL := 10
 const TEXT_LARGE := 13
 const PLACE_FORMAT := "%s · %s"
-const WHISPER_TAG_FORMAT := "Nhắn riêng cho %s · bấm để về chat phòng"
-const WHISPER_OUT_FORMAT := "Tới %s: "
-const WHISPER_IN_FORMAT := "%s (riêng): "
 const COUNT_FORMAT := "%d/%d"
 const COUNT_FROM := 90
 const COUNT_WARN := 110
@@ -57,40 +81,69 @@ const GRABBER_COLOR := Color("987051")
 ## The shell turns it on while the player is in a room and exploring.
 var enabled: bool = false
 var _open: bool = false
-var _messages: int = 0
+var _talks := ChatConversations.new()
+## The conversation shown (and written to).
+var _current: int = ROOM
+var _outbox: ChatOutbox
+## The waiting lines drawn under the conversation's own.
+var _waiting_drawn: int = 0
+## Account id → whether that friend is online; null until the server's list is known.
+var _friends: Variant = null
 var _touch_enabled: bool = false
 var _recent_left: float = 0.0
-var _unread: int = 0
 var _text_large: bool = false
-## The friend the field writes to (0: the room).
-var _whisper_to: int = 0
+var _unread_told: int = 0
+var _private_told: int = 0
 ## Lines added below the view while the player reads further up.
 var _below: int = 0
+var _target_buttons: Dictionary[int, Button] = {}
 
 @onready var _log: RichTextLabel = %Log
 @onready var _field: LineEdit = %Input
 @onready var _send: Button = %Send
-@onready var _hint: Control = %Hint
+@onready var _hint: Button = %Hint
+@onready var _hint_row: Control = %HintRow
 @onready var _input_row: Control = %InputRow
 @onready var _hint_label: Label = %HintLabel
-@onready var _new_below: Label = %NewBelow
-@onready var _whisper_tag: Label = %WhisperTag
+@onready var _new_below: Button = %NewBelow
+@onready var _private_unread: Button = %PrivateUnread
+@onready var _targets: ScrollContainer = %Targets
+@onready var _target_row: HBoxContainer = %TargetRow
+@onready var _status: Label = %Status
+@onready var _failed: Control = %Failed
+@onready var _failed_label: Label = %FailedLabel
+@onready var _retry: Button = %Retry
+@onready var _drop: Button = %Drop
 @onready var _counter: Label = %Counter
 
 
 func _ready() -> void:
+	_talks.start(ROOM, ROOM_NAME)
 	_field.max_length = ChatRules.MAX_LENGTH
 	_field.text_submitted.connect(_on_text_submitted)
 	_field.text_changed.connect(func(_text: String) -> void: _refresh_counter())
-	_whisper_tag.gui_input.connect(_on_whisper_tag_input)
 	_send.pressed.connect(func() -> void:
 		_on_text_submitted(_field.text))
 	# A click on the field opens the chat like the key does, so the shell takes the controls.
 	_field.focus_entered.connect(func() -> void:
 		if not _open:
 			open())
-	_hint.gui_input.connect(_on_hint_input)
-	_new_below.gui_input.connect(_on_new_below_input)
+	_hint.pressed.connect(func() -> void:
+		if enabled and visible:
+			open())
+	_hint_row.minimum_size_changed.connect(_fit_hint)
+	_fit_hint()
+	_private_unread.pressed.connect(func() -> void:
+		if enabled and visible:
+			open(_talks.latest_unread()))
+	_new_below.pressed.connect(func() -> void:
+		scroll_to_end()
+		_focus_field())
+	_retry.pressed.connect(func() -> void:
+		_answer_failed(retry_requested))
+	_drop.pressed.connect(func() -> void:
+		_answer_failed(drop_requested))
+	_log.meta_clicked.connect(_on_name_clicked)
 	var bar := _log.get_v_scroll_bar()
 	var grabber := StyleBoxFlat.new()
 	grabber.bg_color = GRABBER_COLOR
@@ -103,14 +156,32 @@ func _ready() -> void:
 	bar.value_changed.connect(func(_value: float) -> void:
 		if _at_bottom():
 			_set_below(0))
-	_refresh_touch_layout()
+	_refresh_layout()
 
 
-## Adapts placeholder, inline Send button, and upper-half keyboard-safe placement on touch (Figma A08/A12).
+## Adapts the Send button, the button sizes and the place on the screen to touch (Figma A08/A12).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if is_node_ready():
-		_refresh_touch_layout()
+		_refresh_layout()
+
+
+## The messages the server has not confirmed (ChatWiring's).
+func bind_outbox(outbox: ChatOutbox) -> void:
+	_outbox = outbox
+	outbox.changed.connect(_on_outbox_changed)
+
+
+## The room's name over the field ("Phòng UIT").
+func set_room_name(display_name: String) -> void:
+	_talks.start(ROOM, display_name)
+	_refresh_layout()
+
+
+## The player's friends: account id → online. Writing to anyone else, or to a friend who is offline, is not offered.
+func set_friends(online: Dictionary) -> void:
+	_friends = online
+	_refresh_layout()
 
 
 func _process(delta: float) -> void:
@@ -119,7 +190,7 @@ func _process(delta: float) -> void:
 	if _recent_left > 0.0:
 		_recent_left -= delta
 		if _recent_left <= 0.0:
-			_refresh_touch_layout()
+			_refresh_layout()
 
 
 ## Folded to its thin line: closed (on touch too).
@@ -127,36 +198,27 @@ func is_folded() -> bool:
 	return not _open
 
 
-## Opens the box writing to the friend `account_id` (P1-4) until it closes.
+## Opens the box on the conversation with the friend `account_id` (P1-4).
 func start_whisper(account_id: int, display_name: String) -> void:
-	_whisper_to = account_id
-	_whisper_tag.text = WHISPER_TAG_FORMAT % display_name
-	if _open:
-		_refresh_touch_layout()
-	else:
-		open()
+	_talks.start(account_id, display_name)
+	open(account_id)
 
 
+## The friend the field writes to (ROOM: the room).
 func whisper_target() -> int:
-	return _whisper_to
+	return _current
 
 
-## Back to the room's chat; the box stays open.
-func end_whisper() -> void:
-	_whisper_to = 0
-	_refresh_touch_layout()
-	if _open:
-		_field.grab_focus()
+## Shows conversation `key`; what was being written stays with the one left.
+func select(key: int) -> void:
+	_select(key)
+	_focus_field()
 
 
-## A private line: the player's own to `display_name` (`outgoing`), or one from `display_name`.
-func add_whisper(display_name: String, text: String, outgoing: bool) -> void:
-	if not outgoing and not _open:
-		_set_unread(_unread + 1)
-	_new_line()
-	_log.push_color(get_theme_color(&"whisper_color", &"ChatLog"))
-	_log.add_text((WHISPER_OUT_FORMAT if outgoing else WHISPER_IN_FORMAT) % display_name + text)
-	_log.pop()
+## A private line of the conversation with `account_id`: the player's own (`outgoing`), or the friend's.
+func add_whisper(account_id: int, display_name: String, text: String, outgoing: bool) -> void:
+	_talks.start(account_id, display_name)
+	_add(account_id, {"kind": &"private", "name": YOU if outgoing else _talks.name_of(account_id), "text": text}, not outgoing)
 
 
 ## Larger chat text (chat settings).
@@ -164,15 +226,20 @@ func set_text_large(on: bool) -> void:
 	_text_large = on
 	if is_node_ready():
 		_log.add_theme_font_size_override(&"normal_font_size", TEXT_LARGE if on else TEXT_NORMAL)
-		_refresh_touch_layout()
+		_refresh_layout()
 
 
 func is_text_large() -> bool:
 	return _text_large
 
 
+## The unread room messages.
 func unread() -> int:
-	return _unread
+	return _talks.unread(ROOM)
+
+
+func private_unread() -> int:
+	return _talks.private_unread()
 
 
 ## Lines added below what the open log shows (the player scrolled up).
@@ -209,41 +276,77 @@ func is_open() -> bool:
 	return _open
 
 
-func open() -> void:
+## Opens the box on conversation `key`: the room, unless the player asked for a friend.
+func open(key: int = ROOM) -> void:
 	if _open:
+		if key != _current:
+			select(key)
 		return
 	_open = true
-	_set_unread(0)
+	_select(key)
 	_field.grab_focus()
 	# Opened by a key (T, Enter), the field has focus but the Web build's text input (IME) only starts when the field
 	# starts editing after that key's event: edit() on the next frame starts it (a click starts it by itself).
-	_field.edit.call_deferred()
-	_refresh_touch_layout()
+	_edit_field.call_deferred()
 	opened.emit()
 
 
-## Closes the field and gives the keyboard back (an IME keeps keys away from the game while a field has focus).
+## Closes the field and gives the keyboard back (an IME keeps keys away from the game while a field has focus). The focus
+## goes first: whatever an IME was still composing lands in the draft it belongs to.
 func close() -> void:
 	if not _open:
 		return
-	_open = false
-	_whisper_to = 0
-	_set_below(0)
-	_field.clear()
-	_refresh_counter()
 	_field.release_focus()
-	_recent_left = RECENT_SECONDS if _messages > 0 else 0.0
-	_refresh_touch_layout()
+	var focused := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	if focused != null and is_ancestor_of(focused):
+		focused.release_focus()
+	_open = false
+	_select(ROOM)
+	_set_below(0)
+	_recent_left = RECENT_SECONDS if not _talks.lines(ROOM).is_empty() else 0.0
+	_refresh_layout()
 	closed.emit()
 
 
-func _refresh_touch_layout() -> void:
-	_field.placeholder_text = PLACEHOLDER_TOUCH if _touch_enabled else PLACEHOLDER_PC
-	_send.visible = _touch_enabled and _open
+func _select(key: int) -> void:
+	if key != _current:
+		_talks.set_draft(_current, _field.text)
+		_current = key
+		_field.text = _talks.draft(key)
+		_field.caret_column = _field.text.length()
+		_set_below(0)
+		_redraw_log(true)
+	if _open:
+		_talks.mark_read(key)
+	_refresh_counter()
+	_tell_unread()
+	_refresh_layout()
+
+
+## A box closed again in the same frame stays closed: edit() would take the focus back.
+func _edit_field() -> void:
+	if _open:
+		_field.edit()
+
+
+func _focus_field() -> void:
+	if _open:
+		_field.grab_focus()
+
+
+func _refresh_layout() -> void:
+	if not is_node_ready():
+		return
 	var folded := is_folded()
+	_field.placeholder_text = PLACEHOLDER_FORMAT % _target_phrase(_current)
+	_send.visible = _touch_enabled and _open
 	theme_type_variation = &"HudChip" if folded else &"OnlinePanel"
 	# On touch the Chat button opens the box, so the folded box has no key to show.
 	_hint.visible = folded and not _touch_enabled
+	var private := _talks.private_unread()
+	_private_unread.text = PRIVATE_UNREAD_FORMAT % private
+	_private_unread.visible = folded and private > 0
+	_private_unread.custom_minimum_size.y = TOUCH_BUTTON if _touch_enabled else 0.0
 	_input_row.visible = not folded
 	_log.visible = not folded or _recent_left > 0.0
 	var grow := float(TEXT_LARGE) / TEXT_NORMAL if _text_large else 1.0
@@ -252,15 +355,19 @@ func _refresh_touch_layout() -> void:
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE if folded else Control.MOUSE_FILTER_STOP
 	_log.get_v_scroll_bar().modulate.a = 0.0 if folded else 1.0
 	_new_below.visible = not folded and _below > 0
-	_whisper_tag.visible = not folded and _whisper_to != 0
+	_refresh_targets()
+	_refresh_failed()
+	var problem := _unreachable(_current)
+	_status.text = problem
+	_status.visible = not folded and not problem.is_empty()
 	# Nothing to show folded on touch: no empty chip either.
-	self_modulate.a = 0.0 if folded and not _hint.visible and not _log.visible else 1.0
+	self_modulate.a = 0.0 if folded and not _hint.visible and not _log.visible and not _private_unread.visible else 1.0
 	if _touch_enabled and _open:
 		anchor_top = 0.0
 		anchor_bottom = 0.0
 		grow_vertical = Control.GROW_DIRECTION_END
-		offset_left = 10.0
-		offset_right = 310.0
+		offset_left = TOUCH_LEFT
+		offset_right = TOUCH_LEFT + TOUCH_WIDTH
 		_place_above_keyboard()
 	else:
 		anchor_top = 1.0
@@ -271,78 +378,249 @@ func _refresh_touch_layout() -> void:
 		# Folded, the box is as wide as what it shows.
 		offset_right = LEFT if folded else LEFT + OPEN_WIDTH
 		offset_bottom = -8.0
+	_refresh_focus()
 
 
+## Hangs the open box from the top edge; a keyboard that still reaches it takes its height from the log.
 func _place_above_keyboard() -> void:
-	var top := 64.0
-	var bottom := 172.0
+	offset_top = TOUCH_TOP
+	offset_bottom = TOUCH_TOP
 	var vk_px := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
-	if vk_px > 0:
-		var win_size := get_viewport().get_visible_rect().size
-		var screen_h := float(DisplayServer.window_get_size().y)
-		if screen_h > 0.0:
-			var vk_game_top := win_size.y - (float(vk_px) * win_size.y / screen_h)
-			bottom = minf(bottom, maxf(116.0, vk_game_top - 6.0))
-			top = minf(top, maxf(8.0, bottom - 108.0))
-	offset_top = roundf(top)
-	offset_bottom = roundf(bottom)
+	var screen_h := float(DisplayServer.window_get_size().y)
+	if vk_px <= 0 or screen_h <= 0.0:
+		return
+	var view_h := get_viewport().get_visible_rect().size.y
+	var keyboard_top := view_h - float(vk_px) * view_h / screen_h
+	var rest := get_combined_minimum_size().y - _log.custom_minimum_size.y
+	_log.custom_minimum_size.y = clampf(floorf(keyboard_top - 6.0 - TOUCH_TOP - rest), TOUCH_LOG_MIN, TOUCH_LOG_HEIGHT)
 
 
-## A player's message; `unread` false for the player's own (it never counts as unread); `place` names where the
-## speaker is when that is not where the player is.
-func add_message(display_name: String, text: String, unread: bool = true, place: String = "") -> void:
-	if unread and not _open:
-		_set_unread(_unread + 1)
-	_new_line()
-	_log.push_color(get_theme_color(&"name_color", &"ChatLog"))
-	_log.add_text((PLACE_FORMAT % [display_name, place] if not place.is_empty() else display_name) + ": ")
-	_log.pop()
-	_log.add_text(text)
+## A room message; `unread` false for the player's own (it never counts as unread); `place` names where the speaker is
+## when that is not where the player is; `peer_id` (0 for none) makes the name open that player's card.
+func add_message(display_name: String, text: String, unread: bool = true, place: String = "", peer_id: int = 0) -> void:
+	_add(ROOM, {"kind": &"room", "name": display_name, "place": place, "text": text, "peer": peer_id}, unread)
 
 
 func add_system(text: String) -> void:
-	_new_line()
-	_log.push_color(get_theme_color(&"system_color", &"ChatLog"))
-	_log.add_text(ChatRules.SYSTEM_NAME + ": " + text)
-	_log.pop()
+	_add(ROOM, {"kind": &"system", "name": ChatRules.SYSTEM_NAME, "text": text}, false)
 
 
+## Another room: its conversation starts empty. The friends' stay.
 func clear_log() -> void:
-	_log.clear()
-	_messages = 0
-	_set_unread(0)
-	_set_below(0)
+	_talks.clear_room()
+	if _current == ROOM:
+		_field.clear()
+		_refresh_counter()
+		_set_below(0)
+		_redraw_log(true)
+	_tell_unread()
+	_refresh_layout()
 
 
-## The log as plain text, one message per line (tests, previews).
+## The conversation shown as plain text, one message per line (tests, previews).
 func log_text() -> String:
 	return _log.get_parsed_text()
 
 
-func _new_line() -> void:
-	if _open and _messages > 0 and not _at_bottom():
-		_set_below(_below + 1)
-	_recent_left = RECENT_SECONDS
-	if is_node_ready() and not _log.visible:
-		_refresh_touch_layout()
-	if _messages >= MAX_MESSAGES:
-		_log.remove_paragraph(0)
-		_messages -= 1
-	if _messages > 0:
+func _add(key: int, line: Dictionary, counts: bool) -> void:
+	var had := not _talks.lines(key).is_empty()
+	var up := _open and key == _current and had and not _at_bottom()
+	var dropped := _talks.add(key, line)
+	if counts and not (_open and key == _current):
+		_talks.count_unread(key)
+		_tell_unread()
+	if key == ROOM:
+		_recent_left = RECENT_SECONDS
+	if key == _current:
+		if _waiting_drawn > 0:
+			_redraw_log(false)
+		else:
+			if dropped:
+				_log.remove_paragraph(0)
+			_draw_line(line, had)
+		if up:
+			_set_below(_below + 1)
+	_refresh_layout()
+
+
+## Draws the conversation again; scrolled up, the view stays where it was unless `to_end`.
+func _redraw_log(to_end: bool) -> void:
+	if not is_node_ready():
+		return
+	var bar := _log.get_v_scroll_bar()
+	var keep := -1.0 if to_end or not _open or _at_bottom() else bar.value
+	_log.clear()
+	_log.scroll_following = keep < 0.0
+	var first := true
+	for line: Dictionary in _talks.lines(_current):
+		_draw_line(line, not first)
+		first = false
+	_waiting_drawn = 0
+	for entry in _waiting():
+		var failed: bool = entry.state == ChatOutbox.State.FAILED
+		if not first:
+			_log.newline()
+		first = false
+		_log.push_color(get_theme_color(&"whisper_color" if failed else &"name_color", &"ChatLog"))
+		_log.add_text((FAILED_FORMAT if failed else SENDING_FORMAT) % str(entry.text))
+		_log.pop()
+		_waiting_drawn += 1
+	if keep >= 0.0:
+		_log.get_line_count()  # lays the text out, so that the bar reaches as far as before
+		bar.value = keep
+		_log.scroll_following = true
+
+
+func _draw_line(line: Dictionary, new_line: bool) -> void:
+	if new_line:
 		_log.newline()
-	_messages += 1
+	match line.kind:
+		&"room":
+			var label: String = line.name if str(line.place).is_empty() else PLACE_FORMAT % [line.name, line.place]
+			_log.push_color(get_theme_color(&"name_color", &"ChatLog"))
+			if int(line.peer) != 0:
+				_log.push_meta([int(line.peer), str(line.name)], RichTextLabel.META_UNDERLINE_ON_HOVER)
+				_log.add_text(label)
+				_log.pop()
+				_log.add_text(": ")
+			else:
+				_log.add_text(label + ": ")
+			_log.pop()
+			_log.add_text(line.text)
+		&"private":
+			_log.push_color(get_theme_color(&"whisper_color", &"ChatLog"))
+			_log.add_text("%s: %s" % [line.name, line.text])
+			_log.pop()
+		_:
+			_log.push_color(get_theme_color(&"system_color", &"ChatLog"))
+			_log.add_text("%s: %s" % [line.name, line.text])
+			_log.pop()
+
+
+func _waiting() -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	return _outbox.entries(_current) if _outbox != null else none
+
+
+func _on_outbox_changed() -> void:
+	if not _waiting().is_empty() or _waiting_drawn > 0:
+		_redraw_log(false)
+		# A line that did not go through shows on the closed box for a while too.
+		if not _open and _waiting_drawn > 0:
+			_recent_left = RECENT_SECONDS
+	_refresh_layout()
 
 
 func _on_text_submitted(text: String) -> void:
+	if _field.has_ime_text():
+		_field.apply_ime()
+		text = _field.text
 	if text.strip_edges().is_empty():
 		close()
 		return
-	if _whisper_to != 0:
-		whisper_submitted.emit(_whisper_to, text)
-	else:
-		message_submitted.emit(text)
+	if not _unreachable(_current).is_empty():
+		return
 	_field.clear()
 	_refresh_counter()
+	scroll_to_end()
+	if _current != ROOM:
+		whisper_submitted.emit(_current, text)
+	else:
+		message_submitted.emit(text)
+
+
+## Why nothing can be sent to conversation `key` now; "" when it can.
+func _unreachable(key: int) -> String:
+	if key == ROOM or _friends == null:
+		return ""
+	var friends: Dictionary = _friends
+	if not friends.has(key):
+		return NOT_FRIENDS
+	return "" if bool(friends[key]) else OFFLINE_FORMAT % _talks.name_of(key)
+
+
+## Where the field writes, inside a sentence: "phòng UIT", "riêng Lan".
+func _target_phrase(key: int) -> String:
+	var target := _talks.name_of(key)
+	return target.left(1).to_lower() + target.substr(1) if key == ROOM else "riêng " + target
+
+
+func _refresh_targets() -> void:
+	_targets.visible = _open
+	for key in _talks.keys():
+		if not _target_buttons.has(key):
+			var button := Button.new()
+			button.name = "Target%d" % key
+			button.toggle_mode = true
+			button.theme_type_variation = &"OnlineToggle"
+			button.pressed.connect(select.bind(key))
+			_target_row.add_child(button)
+			_target_buttons[key] = button
+		var label := _talks.name_of(key) if key == ROOM else PRIVATE_FORMAT % _talks.name_of(key)
+		var count := _talks.unread(key)
+		var target := _target_buttons[key]
+		target.text = TARGET_UNREAD_FORMAT % [label, count] if count > 0 else label
+		target.set_pressed_no_signal(key == _current)
+		target.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
+	_targets.custom_minimum_size.y = _target_row.get_combined_minimum_size().y
+	if _open and is_inside_tree():
+		_targets.ensure_control_visible.call_deferred(_target_buttons[_current])
+
+
+func _refresh_failed() -> void:
+	var first := _first_failed()
+	_failed.visible = _open and not first.is_empty()
+	if first.is_empty():
+		return
+	var reason := str(first.reason)
+	_failed_label.text = FAILED_TEXT if reason.is_empty() else FAILED_REASON_FORMAT % reason
+	_failed_label.tooltip_text = _failed_label.text
+	for button: Button in [_retry, _drop]:
+		button.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
+
+
+func _first_failed() -> Dictionary:
+	for entry in _waiting():
+		if entry.state == ChatOutbox.State.FAILED:
+			return entry
+	return {}
+
+
+func _answer_failed(ask: Signal) -> void:
+	var first := _first_failed()
+	if not first.is_empty():
+		ask.emit(int(first.id))
+	_focus_field()
+
+
+## Open, Tab and the arrows go round the box's own controls; closed, only the field can be clicked into. On touch the
+## buttons never take the focus: the phone's keyboard would close and open again.
+func _refresh_focus() -> void:
+	var ring: Array[Control] = []
+	for key in _talks.keys():
+		ring.append(_target_buttons[key])
+	ring.append_array([_new_below, _retry, _drop, _field, _send])
+	for control in ring:
+		if control != _field:
+			control.focus_mode = Control.FOCUS_ALL if _open and not _touch_enabled else Control.FOCUS_NONE
+	if not _open or not is_inside_tree():
+		return
+	var shown := ring.filter(func(control: Control) -> bool: return control.is_visible_in_tree())
+	for i in shown.size():
+		var control: Control = shown[i]
+		var before := control.get_path_to(shown[posmod(i - 1, shown.size())])
+		var after := control.get_path_to(shown[(i + 1) % shown.size()])
+		control.focus_previous = before
+		control.focus_next = after
+		control.focus_neighbor_left = before
+		control.focus_neighbor_top = before
+		control.focus_neighbor_right = after
+		control.focus_neighbor_bottom = after
+
+
+func _on_name_clicked(meta: Variant) -> void:
+	var who: Array = meta
+	name_pressed.emit(int(who[0]), str(who[1]), get_global_mouse_position())
 
 
 func _at_bottom() -> bool:
@@ -357,13 +635,17 @@ func scroll_to_end() -> void:
 	_set_below(0)
 
 
-func _set_unread(count: int) -> void:
-	if count == _unread:
-		return
-	_unread = count
-	if is_node_ready():
-		_hint_label.text = UNREAD_FORMAT % count if count > 0 else HINT_TEXT
-	unread_changed.emit(count)
+func _tell_unread() -> void:
+	var room := _talks.unread(ROOM)
+	var private := _talks.private_unread()
+	if room != _unread_told:
+		_unread_told = room
+		if is_node_ready():
+			_hint_label.text = UNREAD_FORMAT % room if room > 0 else HINT_TEXT
+		unread_changed.emit(room)
+	if private != _private_told:
+		_private_told = private
+		private_unread_changed.emit(private)
 
 
 func _set_below(count: int) -> void:
@@ -373,19 +655,9 @@ func _set_below(count: int) -> void:
 		_new_below.visible = _open and count > 0
 
 
-func _on_hint_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and enabled and visible:
-		_hint.accept_event()
-		open()
-
-
-func _on_whisper_tag_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	var tap := event as InputEventScreenTouch
-	if (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) or (tap != null and tap.pressed):
-		_whisper_tag.accept_event()
-		end_whisper()
+## The folded box's button is as large as the key and the word in it.
+func _fit_hint() -> void:
+	_hint.custom_minimum_size = _hint_row.get_combined_minimum_size()
 
 
 ## The "N/120" count once the line is long, in the accent near the end.
@@ -397,10 +669,3 @@ func _refresh_counter() -> void:
 		_counter.add_theme_color_override(&"font_color", get_theme_color(&"whisper_color", &"ChatLog"))
 	else:
 		_counter.remove_theme_color_override(&"font_color")
-
-
-func _on_new_below_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		_new_below.accept_event()
-		scroll_to_end()

@@ -223,9 +223,7 @@ func _ready() -> void:
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
 		chat.apply_settings(LocalSettings.new(settings_path)))
 	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, basketball.versus)
-	menu_pages.friends.whisper_requested.connect(func(account_id: int, display_name: String) -> void:
-		menu.close()
-		chat_panel.start_whisper.call_deferred(account_id, display_name))
+	menu_pages.friends.whisper_requested.connect(_on_whisper_requested)
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
@@ -237,6 +235,9 @@ func _ready() -> void:
 		daily.changed.connect(_show_decor)
 	if mini_card != null and player_picker != null:
 		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast, chat)
+		player_card.friend_account = menu_pages.friends.account_of_peer
+		player_card.whisper_requested.connect(_on_whisper_requested)
+		chat_panel.name_pressed.connect(player_card.show_member)
 		meet = MeetWiring.new(net, mini_card, invite_card, toast,
 				func() -> LevelFacade: return _facade if _facade != null and is_instance_valid(_facade) else null,
 				func() -> GuidanceWiring: return gameplay.guidance,
@@ -602,6 +603,12 @@ func _on_offline_started() -> void:
 	room_panel.show_offline()
 	_room_shown = true
 	_refresh_bottom_hud()
+
+
+## Nhắn riêng in the Bạn bè tab or on a friend's card: the chat opens to that friend.
+func _on_whisper_requested(account_id: int, display_name: String) -> void:
+	menu.close()
+	chat_panel.start_whisper.call_deferred(account_id, display_name)
 
 
 func _on_chat_opened() -> void:

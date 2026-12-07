@@ -52,11 +52,11 @@ func _test_panel() -> void:
 	var input := panel.get_node("%Input") as LineEdit
 	var sent := record(panel.message_submitted)
 	var opened := record(panel.opened)
-	check_eq(input.placeholder_text, "Nhấn Enter để chat…", "Placeholder copied from Figma")
+	check_eq(input.placeholder_text, "Nhắn phòng…", "The empty field says where a line goes (PD-097)")
 	check_eq(input.max_length, ChatRules.MAX_LENGTH, "The field stops at 120 characters")
 	# Folded (owner, 2026-11-28): closed, the box is a thin line with the key that opens it.
 	var log := panel.get_node("%Log") as Control
-	var hint := panel.get_node("%Hint") as Control
+	var hint := panel.get_node("%Hint") as Button
 	check(panel.is_folded() and hint.visible and not input.is_visible_in_tree() and not log.visible, "Closed, the box folds to its key hint")
 	check_eq(panel.theme_type_variation, &"HudChip", "as a thin line")
 	check(panel.size.y <= 26.0 and panel.size.x < 80.0, "that takes little of the screen (%s)" % panel.size)
@@ -115,10 +115,7 @@ func _test_panel() -> void:
 	check(panel.get_global_rect().end.y == 352.0 and SAFE.encloses(panel.get_global_rect()), "which stays in its corner")
 	await ticks(int(ChatPanel.RECENT_SECONDS * 60.0) + 2)
 	check(not log.visible and hint.visible, "and leaves after a while")
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	hint.gui_input.emit(press)
+	hint.pressed.emit()
 	await ticks(1)
 	check(panel.is_open() and panel.unread() == 0 and unread.back() == [0], "A click on the folded box opens it and clears the count")
 	check_eq(hint_label.text, "Chat", "which the box no longer shows")
@@ -146,7 +143,7 @@ func _test_panel() -> void:
 	panel.open()
 	await ticks(2)
 	var bar := (log as RichTextLabel).get_v_scroll_bar()
-	var new_below := panel.get_node("%NewBelow") as Label
+	var new_below := panel.get_node("%NewBelow") as Button
 	check(bar.max_value > bar.page, "Fifty lines overflow the open log, so it scrolls")
 	bar.value = 0.0
 	await ticks(1)
@@ -155,16 +152,20 @@ func _test_panel() -> void:
 	await ticks(1)
 	check(panel.new_below() == 2 and new_below.visible and new_below.text == "Xem 2 tin mới", "Scrolled up, new lines are counted below (%d)" % panel.new_below())
 	check_eq(bar.value, 0.0, "without pulling the view down")
-	new_below.gui_input.emit(press)
+	new_below.pressed.emit()
 	await ticks(1)
-	check(panel.new_below() == 0 and not new_below.visible, "A click on the count goes back to the newest line")
+	check(panel.new_below() == 0 and not new_below.visible, "The button goes back to the newest line")
 	check(bar.value >= bar.max_value - bar.page - 1.0, "at the bottom")
 	# Every fixed text of the box has its glyphs in the font that draws it (a missing one shows as a box on Web).
 	var log_font := (log as RichTextLabel).get_theme_font(&"normal_font")
-	for text in [ChatPanel.PLACEHOLDER_PC, ChatPanel.PLACEHOLDER_TOUCH, ChatPanel.HINT_TEXT, ChatPanel.UNREAD_FORMAT,
-			ChatPanel.PLACE_FORMAT, ChatPanel.WHISPER_TAG_FORMAT, ChatPanel.WHISPER_OUT_FORMAT, ChatPanel.WHISPER_IN_FORMAT]:
+	for text in [ChatPanel.PLACEHOLDER_FORMAT, ChatPanel.HINT_TEXT, ChatPanel.UNREAD_FORMAT, ChatPanel.PLACE_FORMAT,
+			ChatPanel.PRIVATE_FORMAT, ChatPanel.SENDING_FORMAT, ChatPanel.FAILED_FORMAT, ChatPanel.OFFLINE_FORMAT]:
 		check(_missing_glyphs(log_font, text).is_empty(), "The chat font draws '%s' (missing: %s)" % [text, _missing_glyphs(log_font, text)])
 	check(_missing_glyphs(new_below.get_theme_font(&"font"), ChatPanel.NEW_BELOW_FORMAT).is_empty(), "The new-lines count's font draws its text")
+	# A speaker's name opens that player's card (PD-097).
+	var names := record(panel.name_pressed)
+	(log as RichTextLabel).meta_clicked.emit([7, "Lan"])
+	check(names.size() == 1 and names[0].slice(0, 2) == [7, "Lan"], "A name in the log asks for that player's card")
 	panel.close()
 	panel.get_parent().free()
 

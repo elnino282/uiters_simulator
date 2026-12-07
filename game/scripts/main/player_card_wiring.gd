@@ -4,7 +4,12 @@ extends RefCounted
 ## member's card (NetClient.profile_received), the MiniCard shows it beside the member; "Kết bạn" sends a friend
 ## request by name (the friends channel of G10). Only in a room, while exploring. Safety (PD-084): Ẩn tin hides
 ## the member's chat here (ChatWiring); Chặn and Báo cáo go to the server, and hide the member's chat at once too.
+## A speaker's name in the chat opens the same card (PD-097), and the card of a friend offers Nhắn riêng.
 
+## The card's Nhắn riêng: the shell opens the chat to that friend.
+signal whisper_requested(account_id: int, display_name: String)
+
+const GONE_FORMAT := "%s không còn trong phòng"
 const REQUEST_SENT := "Đã gửi lời mời kết bạn tới %s"
 const HIDDEN_FORMAT := "Đã ẩn tin nhắn của %s"
 const SHOWN_FORMAT := "Đã hiện lại tin nhắn của %s"
@@ -15,6 +20,8 @@ var _card: MiniCard
 var _toast: Toast
 var _near := Vector2.ZERO
 var _chat: ChatWiring
+## Peer → the account of that friend, 0 for anyone else (FriendsWiring; the shell sets it).
+var friend_account: Callable = func(_peer: int) -> int: return 0
 
 
 func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, chat: ChatWiring = null) -> void:
@@ -36,6 +43,13 @@ func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, c
 		if net.friends != null and not display_name.is_empty():
 			net.friends.send_request(display_name)
 			toast.show_message(REQUEST_SENT % display_name))
+	card.whisper_requested.connect(func(peer_id: int, display_name: String) -> void:
+		var account: int = friend_account.call(peer_id)
+		picker.clear()
+		if account != 0:
+			whisper_requested.emit(account, display_name)
+		else:
+			toast.show_message(ChatPanel.NOT_FRIENDS))
 	card.hide_toggled.connect(func(peer_id: int, hidden: bool) -> void:
 		if _chat != null:
 			_chat.set_hidden(peer_id, hidden)
@@ -50,6 +64,14 @@ func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, c
 			net.friends.report(peer_id, reason)
 		if _chat != null:
 			_chat.set_hidden(peer_id, true))
+
+
+## The card of a member chosen by name in the chat, beside `near`.
+func show_member(peer_id: int, display_name: String, near: Vector2) -> void:
+	if _net.room != null and _net.room.player_node(peer_id) != null:
+		_picker.pick(peer_id, near)
+	else:
+		_toast.show_message(GONE_FORMAT % display_name)
 
 
 ## The members a pointer can pick in the level the player is in: [peer_id, world position] of each one drawn here.

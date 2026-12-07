@@ -73,6 +73,14 @@ func open() -> void:
 		_channel.request_list()
 
 
+## The account of the friend who is peer `peer_id` in this room; 0 for anyone else.
+func account_of_peer(peer_id: int) -> int:
+	for row: Dictionary in data.get("friends", []):
+		if peer_id != 0 and int(row.get("peer", 0)) == peer_id:
+			return int(row.id)
+	return 0
+
+
 func _ready_to_send() -> bool:
 	return _channel != null and net.is_online() and net.room != null
 

@@ -14,6 +14,7 @@ extends RefCounted
 ## Nothing is stored.
 
 const WHISPER_OFFLINE := "Bạn ấy không còn trực tuyến"
+const WHISPER_NOT_FRIENDS := "Chỉ nhắn riêng được với bạn bè"
 
 const PUBLIC_ROOM := "Phòng UIT"
 const PRIVATE_ROOM := "Phòng riêng"
@@ -27,7 +28,9 @@ var room_of: Callable
 var members: Callable
 var name_of: Callable
 ## Checks a private message like room chat (ServerChat.screen; NetServer sets it).
-var screen: Callable = func(_peer: int, text: String, _now: float) -> Dictionary: return {"text": text}
+var screen: Callable = func(_peer: int, text: String, _now: float, _id: int) -> Dictionary: return {"text": text}
+## What the peer already sent as message `id`, or "" (ServerChat.already_sent; NetServer sets it).
+var already_sent: Callable = func(_peer: int, _id: int, _now: float) -> String: return ""
 ## Whether two accounts have a block between them, either way (PD-084; NetServer sets it).
 var blocked: Callable = func(_a: int, _b: int) -> bool: return false
 ## Unix seconds, and seconds for the limits (tests replace them).
@@ -196,24 +199,28 @@ func meet_reply(peer_id: int, inviter: int, accept: bool) -> void:
 		net.send_event(inviter, "coming" if accept else "busy", str(name_of.call(peer_id)))
 
 
-## The peer sends `text` to its friend `other`.
-func whisper(peer_id: int, other: int, text: String) -> void:
+## The peer sends `text` to its friend `other` as its message `id`. A message sent again after its answer was lost
+## (PD-097) is confirmed again, not delivered twice.
+func whisper(peer_id: int, other: int, text: String, id: int) -> void:
 	var me := login.account_of(peer_id)
 	var row := accounts.friendship(me, other) if me != 0 else {}
 	var target := login.peer_of(other)
 	if row.is_empty() or int(row.status) != AccountStore.FRIEND_ACCEPTED or bool(blocked.call(me, other)):
-		net.send_refused(peer_id, FriendRules.Refusal.NOT_HERE if me != 0 else FriendRules.Refusal.NOT_LOGGED_IN)
+		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, other, "", WHISPER_NOT_FRIENDS, id)
+		return
+	var sent: String = already_sent.call(peer_id, id, float(uptime.call()))
+	if not sent.is_empty():
+		net.send_whisper(peer_id, NetFriends.WHISPER_OUT, other, _name_of_account(other), sent, id)
 		return
 	if target == 0:
-		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, "", WHISPER_OFFLINE)
+		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, other, "", WHISPER_OFFLINE, id)
 		return
-	var checked: Dictionary = screen.call(peer_id, text, float(uptime.call()))
+	var checked: Dictionary = screen.call(peer_id, text, float(uptime.call()), id)
 	if checked.has("refusal"):
-		if not str(checked.refusal).is_empty():
-			net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, "", str(checked.refusal))
+		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, other, "", str(checked.refusal), id)
 		return
-	net.send_whisper(target, NetFriends.WHISPER_IN, str(name_of.call(peer_id)), str(checked.text))
-	net.send_whisper(peer_id, NetFriends.WHISPER_OUT, str(name_of.call(target)), str(checked.text))
+	net.send_whisper(target, NetFriends.WHISPER_IN, me, str(name_of.call(peer_id)), str(checked.text), 0)
+	net.send_whisper(peer_id, NetFriends.WHISPER_OUT, other, str(name_of.call(target)), str(checked.text), id)
 
 
 ## A peer that left has no invitation waiting.
@@ -239,6 +246,12 @@ func _account_named(peer_id: int, wanted: String) -> int:
 			if member != peer_id:
 				break
 	return found
+
+
+## The name an online account goes by, or "".
+func _name_of_account(account_id: int) -> String:
+	var peer := login.peer_of(account_id)
+	return str(name_of.call(peer)) if peer != 0 else ""
 
 
 ## Sends the account its list again if it is online.

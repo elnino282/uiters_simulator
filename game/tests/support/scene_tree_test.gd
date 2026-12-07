@@ -43,8 +43,8 @@ func check_eq(actual: Variant, expected: Variant, message: String) -> void:
 ## Records every emission of `sig` (up to four arguments) as an Array of argument arrays.
 func record(sig: Signal) -> Array:
 	var calls: Array = []
-	sig.connect(func(a: Variant = null, b: Variant = null, c: Variant = null, d: Variant = null) -> void:
-		calls.append([a, b, c, d].slice(0, _arity(sig))))
+	sig.connect(func(a: Variant = null, b: Variant = null, c: Variant = null, d: Variant = null, e: Variant = null) -> void:
+		calls.append([a, b, c, d, e].slice(0, _arity(sig))))
 	return calls
 
 
