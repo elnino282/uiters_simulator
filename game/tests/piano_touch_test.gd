@@ -161,13 +161,17 @@ func _test_piano_screens_touch() -> void:
 	var menu := (load(MENU_SCENE) as PackedScene).instantiate() as PianoMenu
 	menu.settings = auto_settings
 	root.add_child(menu)
+	menu.setup([PianoChart.load_song(PianoChart.SONG_IDS[0])], false)
 	await ticks(1)
 	var tclose := menu.get_node("%TouchClose") as Control
 	var top_bar := menu.get_node("Top") as Control
-	var notch := {"left": 12.0, "top": 8.0, "right": 16.0, "bottom": 0.0}
+	var card := menu.get_node("Card") as Control
+	var detail := menu.get_node("Detail") as Control
+	var notch := {"left": 12.0, "top": 8.0, "right": 16.0, "bottom": 4.0}
 	menu.apply_safe_area(notch)
 	menu.apply_safe_area(notch)
 	check_eq([top_bar.offset_left, top_bar.offset_top, top_bar.offset_right], [20.0, 10.0, 616.0], "PianoMenu Top bar applies safe-area without accumulating")
+	check_eq([card.offset_left, card.offset_top, detail.offset_right, detail.offset_bottom], [20.0, 56.0, 616.0, 348.0], "PianoMenu Card & Detail respect safe-area insets")
 	var first_touch := InputEventScreenTouch.new()
 	first_touch.index = 0
 	first_touch.pressed = true
@@ -175,6 +179,12 @@ func _test_piano_screens_touch() -> void:
 	root.push_input(first_touch, true)
 	await ticks(1)
 	check(tclose.visible, "PianoMenu enables touch UI on first screen touch in AUTO")
+	(menu.get_node("%Listen") as Button).pressed.emit()
+	await ticks(1)
+	check((menu.get_node("%Preview") as PianoPreview).is_playing(), "Nghe thử starts PianoPreview")
+	menu.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	await ticks(1)
+	check(not (menu.get_node("%Preview") as PianoPreview).is_playing(), "PianoMenu stops PianoPreview on Android app pause")
 	menu.queue_free()
 	await ticks(1)
 

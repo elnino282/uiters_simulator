@@ -178,7 +178,8 @@ static func _inset_rect(control: Control, left: float, top: float, right: float,
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT,
+			NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_EXIT_TREE] and is_node_ready():
 		_preview.stop()
 
 
