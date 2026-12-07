@@ -187,7 +187,7 @@ func _test_panel() -> void:
 	while at != null and not seen.has(at) and seen.size() < 20:
 		seen.append(at)
 		at = at.find_next_valid_focus()
-	check(at == input and seen.size() == 4, "Tab goes field → the three conversations → field (%d)" % seen.size())
+	check(at == input and seen.size() == 6, "Tab goes field → emoji → the three conversations → Nói nhanh → field (%d)" % seen.size())
 	check(seen.all(func(c: Control) -> bool: return panel.is_ancestor_of(c)), "and never leaves the box")
 	panel.close()
 	check(panel.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return b.focus_mode == Control.FOCUS_NONE), "Closed, no button can take Enter or Space from the game")

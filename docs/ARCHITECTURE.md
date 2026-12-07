@@ -54,10 +54,10 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   come from the shared `ItemCatalog` (`data/items/item_catalog.tres`, PD-079); the quest is
   `data/quests/quest_orientation_day.tres`.
 - `Net` (`NetClient`), `PlayerPicker` (finds a room member under the pointer) and `BubbleArranger` (each frame,
-  lifts the chat bubbles of the characters in view clear of each other and folds the rest to "…", using the pure
-  `BubbleLayout`).
+  lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
+  folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel`, `EmoteBar` (six preset lines sent through the chat), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel`, `EmoteBar` (four quick lines said to the room through the chat), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
@@ -73,7 +73,7 @@ account's look and the character creator. `ChatWiring` sends
 the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
-text size, bubbles, join lines). The shell clears the room's conversation only when the player joins a different room.
+text size, bubbles, join lines; `EXPRESSIONS_*`: `shows_expressions(peer)` decides whether a clap and the offer to clap show). The shell clears the room's conversation only when the player joins a different room.
 
 **Modes (PD-033, PD-044).** `ModeController` (`scripts/gameplay/mode_controller.gd`) allows one mode at a time:
 `EXPLORE`, `DIALOGUE`, `MAP`, `PHOTO`, `MENU`, `MINIGAME`. An overlay `request()`s a mode from `EXPLORE` and
@@ -248,6 +248,10 @@ any room) checks the text with `ServerChat.screen` and sends `WHISPER_IN` to the
 the player sends in its `ChatOutbox` under a random number, sends it, and clears it when the server's copy comes back
 (`NetClient.chat_confirmed`, `WHISPER_OUT`); a refusal, a lost connection or 5 s without an answer leaves it as "Chưa
 gửi". `ServerChat.already_sent` recognises a number sent again and only confirms it.
+
+**Emoji.** `twemoji_upl.ttf`, a colour subset built by `game/art_source/ui_font_emoji_v01/make_emoji_font.py`, is the
+fallback of the body fonts in `ui_theme.tres`. `ChatEmoji.PICKER` is the chat box's drawer. `ChatRules.fit` cuts a line
+at 120 code points without splitting an emoji; it is written out because the Web build lacks the TextServer's ICU data.
 
 **Bench seats (PD-087).** The campus's `BenchSeats` (`LevelFacade.bench_seats`) gives each bench two "Ngồi" seats;
 sitting sends `NetClient.set_on_bench` → `NetRoom._submit_bench`, and `RemotePlayer.on_bench` (replicated) draws the

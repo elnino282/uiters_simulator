@@ -225,7 +225,8 @@ hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại m
 - [ ] **Android:** Gboard (tiếng Việt) và Laban Key trên Chrome, kể cả chọn từ gợi ý trên thanh bàn phím.
 - [ ] **iPhone:** bàn phím tiếng Việt của iOS trên Safari, kể cả chọn từ gợi ý.
 - [ ] **Dán:** chép câu mẫu từ nơi khác rồi dán vào ô chat (Ctrl+V, ⌘V, hoặc giữ ngón tay rồi Dán trên điện thoại).
-- [ ] **Emoji:** gõ một emoji từ bàn phím điện thoại; ghi lại nó hiện ra thế nào (font chưa có emoji).
+- [ ] **Emoji:** gõ ❤️ 👍🏽 👩‍🎓 🇻🇳 từ bàn phím điện thoại: hiện đúng màu trong ô, log và bong bóng (👍🏽 hiện không màu da, emoji lạ
+      hiện ô vuông trơn); Backspace xóa trọn từng cái.
 - [ ] **Enter khi đang ghép chữ:** gõ "Chào bạn" bằng Telex rồi Enter ngay sau chữ cuối: tin gửi đi đủ chữ, đúng dấu, một
       lần; ô trống, không sót chữ.
 - [ ] **Xóa:** gõ nửa từ có dấu ("việ") rồi Backspace từng ký tự: mỗi lần xóa một chữ, không lặp chữ.

@@ -131,8 +131,10 @@ metadata/note = "NetClient: gets the player and room from the level facade; conn
 script = ExtResource("g12_picker")
 metadata/note = "Finds the room member under the mouse or a tap (G12c); the shell gives it the members drawn in the level."
 
-[node name="BubbleArranger" type="Node" parent="."]
+[node name="BubbleArranger" type="Node" parent="." node_paths=PackedStringArray("prompt", "pointer")]
 script = ExtResource("chat_arranger")
+prompt = NodePath("../HUD/InteractionPrompt")
+pointer = NodePath("../HUD/ObjectivePointer")
 metadata/note = "Keeps the chat bubbles of the characters in view from covering each other; ChatWiring gives it the speakers."
 
 [node name="HUD" type="CanvasLayer" parent="."]

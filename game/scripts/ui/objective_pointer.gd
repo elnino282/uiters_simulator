@@ -98,6 +98,11 @@ func _clear_of_panels(at: Vector2, box: Rect2) -> Vector2:
 	return at
 
 
+## What the mark covers, in this control's space.
+func mark_rect() -> Rect2:
+	return Rect2(mark_position, Vector2.ZERO).grow(ARROW_EXTENT)
+
+
 func _draw() -> void:
 	match shown:
 		Shown.MARK:

@@ -17,48 +17,23 @@ mouse_filter = 2
 theme_type_variation = &"HudChip"
 script = ExtResource("2_bar")
 icons = ExtResource("3_icons")
-metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:166 (Thanh emote, HUD 04), half scale, as a thin line (HudChip; owner, 2026-12-07); the six slots carry the ui_emote_icons_v01 icons"
+metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 57:166 (Thanh emote, HUD 04), half scale, as a thin line (HudChip; owner, 2026-12-07); \"Nói với phòng\" and four slots with ui_emote_icons_v01 icons"
 
-[node name="Row" type="GridContainer" parent="."]
+[node name="Rows" type="BoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Nói với phòng"
+
+[node name="Row" type="GridContainer" parent="Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
-columns = 6
-
-[node name="Slot1" type="Panel" parent="Row"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"EmoteSlot"
-
-[node name="Slot2" type="Panel" parent="Row"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"EmoteSlot"
-
-[node name="Slot3" type="Panel" parent="Row"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"EmoteSlot"
-
-[node name="Slot4" type="Panel" parent="Row"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"EmoteSlot"
-
-[node name="Slot5" type="Panel" parent="Row"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"EmoteSlot"
-
-[node name="Slot6" type="Panel" parent="Row"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"EmoteSlot"
+columns = 4

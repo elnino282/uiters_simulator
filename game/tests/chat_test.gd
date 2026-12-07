@@ -18,6 +18,14 @@ func _test_rules() -> void:
 	check_eq(ChatRules.check(""), ChatRules.Refusal.EMPTY, "An empty message is refused")
 	check_eq(ChatRules.check("a".repeat(120)), ChatRules.Refusal.NONE, "120 characters pass")
 	check_eq(ChatRules.check("a".repeat(121)), ChatRules.Refusal.TOO_LONG, "121 characters are too long")
+	check_eq(ChatRules.clean("đi 👩\u200d"), "đi 👩", "A joiner with nothing after it is dropped")
+	check_eq(ChatRules.fit("abcdef", 4), "abcd", "Text is cut to what fits")
+	for emoji: String in ["❤️", "👍🏽", "👩\u200d🎓", "🇻🇳"]:
+		var whole := "ab" + emoji
+		check_eq(ChatRules.fit(whole, whole.length()), whole, "%s fits whole" % emoji)
+		for limit in range(2, whole.length()):
+			check_eq(ChatRules.fit(whole, limit), "ab", "%s is not cut in two at %d" % [emoji, limit])
+	check_eq(ChatRules.fit("🇻🇳🇻🇳", 3), "🇻🇳", "Two flags are cut between them")
 	# The rate (owner, 2026-12-01): three at once, then one a second on average (ServerChat's bucket).
 	var rate := RateLimit.new(ChatRules.RATE_PER_SECOND, ChatRules.BURST)
 	check(rate.allow(1, 0.0) and rate.allow(1, 0.1) and rate.allow(1, 0.2), "Three messages at once pass")
