@@ -196,6 +196,16 @@ func pause() -> void:
 	_pause.open(practice)
 
 
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		if aiming:
+			aiming = false
+			_aim_finger = -1
+			_sync_aim()
+		if rules != null and rules.running:
+			pause()
+
+
 func resume() -> void:
 	paused = false
 	_pause.close()

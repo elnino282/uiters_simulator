@@ -199,3 +199,9 @@ func _row(rank: int, display_name: String, score: int, mine: bool) -> Control:
 	chip.mouse_filter = MOUSE_FILTER_IGNORE
 	chip.add_child(line)
 	return chip
+
+
+func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		leave_requested.emit()

@@ -383,8 +383,34 @@ func _test_shootout_and_versus_menus() -> void:
 	await ticks(1)
 	check_eq(shootout.rules.attempts, 1, "Touch release throws shot in Shootout")
 
+	# Focus loss mid-aim pauses and releases _aim_finger so subsequent touch aiming never gets stuck.
+	shootout.start(10, false)
+	await ticks(2)
+	root.push_input(down0, true)
+	await ticks(1)
+	check(shootout.aiming, "Touch starts Shootout aim before focus loss")
+	shootout.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await ticks(1)
+	check(shootout.paused and not shootout.aiming and shootout._aim_finger == -1,
+			"Shootout focus loss pauses and clears touch aim state")
+	shootout.resume()
+	await ticks(1)
+	var down_after := InputEventScreenTouch.new()
+	down_after.index = 2
+	down_after.pressed = true
+	down_after.position = aim_start
+	root.push_input(down_after, true)
+	await ticks(1)
+	check(shootout.aiming, "Touch aiming works cleanly after focus-loss resume")
+
 	shootout.queue_free()
 	await ticks(1)
+
+	var sresult := await _mount_control("res://scenes/minigames/basketball/shootout_result.tscn") as ShootoutResult
+	var sleaves := record(sresult.leave_requested)
+	await tap_action(&"pause")
+	check_eq(sleaves.size(), 1, "ShootoutResult handles Back (&\"pause\") by emitting leave_requested")
+	sresult.get_parent().free()
 
 	var mode_menu := await _mount_control("res://scenes/minigames/basketball/versus_mode_menu.tscn") as VersusModeMenu
 	mode_menu.set_touch_enabled(true)
