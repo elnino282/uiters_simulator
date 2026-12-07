@@ -9,7 +9,8 @@ extends SceneTreeTest
 ## row, "Đang xem"); 20 makes give the headband once, and the headband may then be worn. The shell online: the court
 ## menu shows the record, the week's leader and the watchers; a round sent from the game is saved, the result shows the
 ## leaderboard (both tabs) and the headband, with its notice; it says when the round finished today's Ném bóng challenge,
-## and the next round shows "Lượt trước" (the previous saved round, from the save answer).
+## and the next round shows "Lượt trước" (the previous saved round, from the save answer). An answer (or daily list) that
+## comes once the next round's result is open changes nothing there.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V2_DB := "user://test_scores_v2.db"
@@ -22,6 +23,23 @@ const MONDAY := 1794762000
 const WEEK := 7 * 86400
 
 
+## A connection that is always open and only counts what is sent; the test gives the server's answers.
+class FakeNet extends NetClient:
+	var results_sent: int = 0
+
+	func is_online() -> bool:
+		return true
+
+	func open_round(_game: String, _court: StringName, _variant: String = "") -> void:
+		pass
+
+	func finish_round(_game: String, _summary: Dictionary) -> void:
+		results_sent += 1
+
+	func request_board(_game: String, _court: StringName, _variant: String = "") -> void:
+		pass
+
+
 func run_tests() -> void:
 	_test_week()
 	_test_store()
@@ -30,6 +48,7 @@ func run_tests() -> void:
 	await _test_server()
 	await _test_failed_insert()
 	await _test_shell()
+	await _test_late_answer()
 	for path in [V2_DB, TEST_SETTINGS]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -419,3 +438,71 @@ func _test_shell() -> void:
 	server.stop()
 	server.queue_free()
 	await ticks(2)
+
+
+## Round A's answer comes while round B's result is open: B's page follows B's answer only.
+func _test_late_answer() -> void:
+	var host := Control.new()
+	root.add_child(host)
+	var net := FakeNet.new()
+	var basketball := BasketballWiring.new(ModeController.new(), host)
+	basketball.bind_net(net)
+	var challenge := func(progress: int) -> Dictionary:
+		return {"challenges": [{"id": "daily_shootout_makes", "progress": progress, "target": 9, "done": progress >= 9}]}
+	net.daily_received.emit(challenge.call(0))
+	# Plays rounds A and B; returns B's result, with both answers missing.
+	var two_rounds := func() -> ShootoutResult:
+		for round_number in 2:
+			basketball._start_shootout()
+			basketball._show_result(_summary(3, 9, 6))
+		return basketball.screen as ShootoutResult
+	var saved := func(record: bool, items: Array, makes: int) -> Dictionary:
+		return {"game": GAME, "saved": true, "score": 6, "best": 60, "new_record": record, "items": items, "previous": {"makes": makes, "attempts": 10}}
+	var refused := func(reason: int) -> Dictionary: return {"game": GAME, "saved": false, "reason": reason}
+
+	var result: ShootoutResult = two_rounds.call()
+	var status := result.get_node("%Status") as Label
+	var items := record(basketball.items_received)
+	check_eq(net.results_sent, 2, "Each round is sent once")
+	net.round_result.emit(saved.call(true, ["item_headband"], 1))
+	net.daily_received.emit(challenge.call(3))
+	check(status.text == ShootoutResult.SAVING and not (result.get_node("%NewRecord") as Control).visible
+			and not (result.get_node("%PreviousLabel") as Control).visible, "A's answer does not say B was saved (%s)" % status.text)
+	check(not (result.get_node("%ChallengeLabel") as Control).visible, "nor does A's daily list give B its line")
+	check(items.size() == 1 and basketball.best_points == 60, "What A earned is kept all the same")
+	check(not (result.get_node("%Replay") as Button).disabled, "Chơi lại stays open")
+	net.round_result.emit(saved.call(false, [], 2))
+	net.daily_received.emit(challenge.call(6))
+	check(status.text != ShootoutResult.SAVING and (result.get_node("%PreviousLabel") as Label).text == ShootoutResult.PREVIOUS_FORMAT % [2, 10], "B's answer changes B's page")
+	check((result.get_node("%ChallengeLabel") as Label).visible and (result.get_node("%ChallengeLabel") as Label).text.contains("6/9"), "and B's daily list gives its line")
+
+	result = two_rounds.call()
+	status = result.get_node("%Status") as Label
+	net.round_result.emit(refused.call(ServerScores.Refusal.NOT_SAVED))
+	check_eq(status.text, ShootoutResult.SAVING, "A's refusal is not B's")
+	net.round_result.emit(saved.call(false, [], 4))
+	net.daily_received.emit(challenge.call(7))
+	check((result.get_node("%PreviousLabel") as Control).visible and (result.get_node("%ChallengeLabel") as Control).visible, "B is saved, with its challenge line")
+
+	# A's round was refused when it opened: that answer is not the one for a result.
+	net.round_result.emit(refused.call(ServerScores.Refusal.NOT_AT_COURT))
+	result = two_rounds.call()
+	status = result.get_node("%Status") as Label
+	net.round_result.emit(refused.call(ServerScores.Refusal.NOT_AT_COURT))
+	net.round_result.emit(refused.call(ServerScores.Refusal.NO_ROUND))
+	check_eq(status.text, ShootoutResult.SAVING, "A round refused when it opened does not use up B's answer")
+	net.round_result.emit(saved.call(false, [], 4))
+	check(status.text != ShootoutResult.SAVING, "B's own does")
+
+	# The connection was lost with an answer on the way: the new one starts afresh.
+	result = two_rounds.call()
+	net.connected.emit()
+	basketball._start_shootout()
+	basketball._show_result(_summary(3, 9, 6))
+	result = basketball.screen as ShootoutResult
+	net.round_result.emit(saved.call(false, [], 5))
+	check((result.get_node("%PreviousLabel") as Control).visible, "After a lost connection the next answer counts again")
+	basketball._swap(null)
+	host.queue_free()
+	net.free()
+	await ticks(1)

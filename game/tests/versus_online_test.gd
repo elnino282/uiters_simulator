@@ -223,6 +223,9 @@ func _test_drop_and_return() -> void:
 	_net("B").disconnect_from_server()
 	check(await _wait(func() -> bool: return found.people().size() == 1), "B drops out of the match")
 	check(found.seat_of_account(account) == 1 and found.phase == ServerMatch.Phase.PLAYING, "Its seat waits for the account")
+	# Plays B does not see.
+	found.sim.event.emit(found.sim.tick, &"shot", 1, 60)
+	found.sim.event.emit(found.sim.tick, &"score", 1, 3)
 	(clients["B"].holder as Node).free()
 	check(await _connect("B", "Bao Ngoc"), "B logs in again and joins the room")
 	check(await _wait(func() -> bool: return starts["B"].size() == 1), "and is put back into the match")
@@ -232,6 +235,9 @@ func _test_drop_and_return() -> void:
 	found.sim._score(1, 2, 1)
 	check(await _wait(func() -> bool: return results["B"].size() == 1), "The match ends normally")
 	check(int(results["B"][0][0].elo_after) > 1184 and not results["B"][0][0].left, "B, who came back, did not leave: it wins its points")
+	var counted: Array = results["B"][0][0].get("stats", [])
+	check(counted.size() == 2 and int(counted[1].threes) == 1 and int(counted[1].makes) >= 2 and int(counted[1].shots) >= 1, "The result counts the plays B missed (%s)" % [counted])
+	check_eq(counted, results["A"].back()[0].get("stats"), "and both players get the same statistics")
 
 
 func _test_leaving_is_a_loss() -> void:
@@ -347,6 +353,12 @@ func _test_shell(uptime: Array) -> void:
 	await tap_action(&"pause")
 	_match("B").open(COURT, &"friend_1v1")
 	await _wait(func() -> bool: return refusals["B"].size() > 0)
+	# Counted by the server only, as the plays of someone who was cut off for a while.
+	var told := found.send
+	found.send = func(_peer: int, _kind: StringName, _payload: Array) -> void: pass
+	for thief: int in [0, 1, 1]:
+		found.sim.event.emit(found.sim.tick, &"steal", thief, 1 - thief)
+	found.send = told
 	found.sim.rules.score[0] = 9
 	found.sim.rules.ticks_left = 0
 	found.sim._score(0, 2, 0)
@@ -355,6 +367,7 @@ func _test_shell(uptime: Array) -> void:
 	check(not basketball.versus.is_online_match(), "The online match is over")
 	check_eq([str(result.get_node("%EloChange").get(&"text")), str(result.get_node("%EloAfter").get(&"text"))], ["+%d" % (int(str(result.get_node("%EloAfter").get(&"text"))) - 1200), str(server.accounts.rating(server.login.account_of(peer), GAME, 1200))], "with the Elo the server saved")
 	check(result.row_count() > 0, "and the rating leaderboard")
+	check_eq([str(result.get_node("%StealsValue").get(&"text")), str(result.get_node("%StealsTheirs").get(&"text"))], ["1", "2"], "and the statistics the server counted")
 	# Đấu lại waits in the lobby for the other one; nothing starts by itself.
 	(result.get_node("%Rematch") as Button).pressed.emit()
 	(result.get_node("%Rematch") as Button).pressed.emit()

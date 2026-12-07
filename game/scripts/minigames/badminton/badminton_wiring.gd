@@ -22,8 +22,6 @@ const MATCH := SCENE_DIR + "badminton_versus.tscn"
 const RESULT := SCENE_DIR + "badminton_result.tscn"
 const SETTINGS_SECTION := "badminton"
 const OFFERED_KEY := "how_to_offered"
-## Refusals the server gives when a round opens; the round's result gets an answer of its own.
-const OPENING_REFUSALS: Array[ServerScores.Refusal] = [ServerScores.Refusal.NOT_AT_COURT, ServerScores.Refusal.UNKNOWN_GAME]
 
 var modes: ModeController
 var host: Control
@@ -172,7 +170,7 @@ func _show_result(summary: Dictionary) -> void:
 ## The server's answer to a round. Another minigame's, an earlier match's, or one that comes once the result is closed
 ## is not shown.
 func _on_round_result(answer: Dictionary) -> void:
-	if str(answer.get("game", "")) != BadmintonScoreGame.GAME or int(answer.get("reason", -1)) in OPENING_REFUSALS:
+	if str(answer.get("game", "")) != BadmintonScoreGame.GAME or int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
 		return
 	_unanswered = maxi(_unanswered - 1, 0)
 	if _unanswered == 0 and screen is BadmintonResult:

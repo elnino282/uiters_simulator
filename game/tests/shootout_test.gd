@@ -125,7 +125,7 @@ func _test_entries() -> void:
 	var places := load("res://data/minigames/basketball/courts.tres") as CourtAreas
 	for entry: MinigameEntry in courts:
 		check(COURTS.has(entry.court_id), "%s opens basketball at a court" % entry.name)
-		check(places.is_at(entry.court_id, entry.global_position + Vector2(0, 12)), "%s: the server takes a player at its sign as at the court" % entry.name)
+		check(CourtSigns.all_at_court(entry, places), "%s: the server takes a player anywhere in reach of its sign as at the court" % entry.name)
 		check(not (COURTS[entry.court_id] as Rect2).grow(-40.0).has_point(entry.global_position), "%s is at the court's edge, not in the middle" % entry.name)
 		var problem := CourtSigns.problem(entry, "Sân bóng rổ")
 		check(problem.is_empty(), "%s stands at a Sân bóng rổ sign (%s)" % [entry.name, problem])

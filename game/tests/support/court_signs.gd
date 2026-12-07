@@ -8,6 +8,8 @@ const NAMEPLATE_TOP := 63.0
 ## The nearest a player's feet come to the board's foot from the south: the board's 3 px footprint centred 2 px up and
 ## half of the player's 14 px body.
 const CLOSEST_FEET := 6.5
+## How far from the player's origin their [E] reaches (player.tscn: InteractionDetector/Reach).
+const PLAYER_REACH := 18.0
 
 ## The sign a court's entry stands at (a MinigameSign beside it in the same group, within 2 px), or null.
 static func sign_of(entry: Node2D) -> MinigameSign:
@@ -40,3 +42,12 @@ static func problem(entry: MinigameEntry, title: String) -> String:
 	if not entry.get_world_2d().direct_space_state.intersect_point(query, 1).is_empty():
 		return "nowhere to stand in front of it"
 	return ""
+
+
+## Whether the server takes a player as at the entry's court wherever its [E] can be pressed, all around the sign.
+static func all_at_court(entry: MinigameEntry, places: CourtAreas) -> bool:
+	var reach := ((entry.get_node("Reach") as CollisionShape2D).shape as CircleShape2D).radius + PLAYER_REACH
+	for i in 16:
+		if not places.is_at(entry.court_id, entry.global_position + Vector2.from_angle(TAU * i / 16.0) * reach):
+			return false
+	return true

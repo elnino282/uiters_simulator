@@ -19,7 +19,7 @@ extends RefCounted
 ## People who only watch get the snapshots and send nothing.
 
 ## The match is over: {mode, court, room, score, winner, rated, ticks, cancelled, players: [{account_id, peer_id, team,
-## seat, left}]}. A cancelled match counts for nothing.
+## seat, left}], stats (MatchStats.teams)}. A cancelled match counts for nothing.
 signal ended(result: Dictionary)
 
 enum Phase { LOBBY, PLAYING, ENDED }
@@ -47,6 +47,7 @@ var team_size: int
 var phase: Phase = Phase.LOBBY
 var sim: MatchSim
 var rated: bool = false
+var stats := MatchStats.new()
 ## Seat → {account_id, peer_id, name, look, ready} for a person (look: the account's avatar_json), or null (played by
 ## the computer once the match starts).
 var slots: Array = []
@@ -382,6 +383,7 @@ func _mark_left(seat: int) -> void:
 
 
 func _on_event(event_tick: int, kind: StringName, a: int, b: int) -> void:
+	stats.count(sim, kind, a, b)
 	_broadcast(&"event", [event_tick, kind, a, b])
 
 
@@ -423,4 +425,5 @@ func _finish(cancelled: bool = false) -> void:
 			players.append({"account_id": int(slots[seat].account_id), "peer_id": int(slots[seat].peer_id),
 					"team": seat / team_size, "seat": seat, "left": bool(seats[seat].left)})
 	ended.emit({"mode": String(mode), "court": court, "room": room, "score": [sim.rules.score[0], sim.rules.score[1]],
-			"winner": sim.rules.winner, "rated": rated, "ticks": sim.tick, "cancelled": cancelled, "players": players})
+			"winner": sim.rules.winner, "rated": rated, "ticks": sim.tick, "cancelled": cancelled, "players": players,
+			"stats": stats.teams})

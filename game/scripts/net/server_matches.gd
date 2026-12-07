@@ -283,7 +283,7 @@ func _on_ended(result: Dictionary, key: String) -> void:
 			"score_a": int(result.score[0]), "score_b": int(result.score[1]), "winner": int(result.winner),
 			"rated": bool(result.rated), "started_at": _started_at.get(key, now), "ended_at": now}, rows)
 	var common := {"winner": int(result.winner), "score": result.score, "mode": result.mode, "rated": bool(result.rated),
-			"seconds": int(result.ticks) / 60, "saved": match_id > 0}
+			"seconds": int(result.ticks) / 60, "saved": match_id > 0, "stats": result.stats}
 	if match_id <= 0:
 		push_warning("A match at %s could not be saved: no rating changes." % result.court)
 	for entry: Dictionary in players:

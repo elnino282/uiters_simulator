@@ -67,9 +67,8 @@ var team_looks: Array[AvatarLook] = [null, null]
 var feel: VersusFeel = FEEL
 ## One input source per seat: LocalInput or AIInput.
 var inputs: Array = []
-## The player's statistics for the result, and the other side's (everything, for someone who only watches).
-var stats := _new_stats()
-var opponent_stats := _new_stats()
+## Both teams' statistics for the result, as far as this screen saw the match.
+var stats := MatchStats.new()
 ## The online match's client, or null offline.
 var online: MatchClient
 ## The online match is gone (show_gone): only its card is left.
@@ -491,9 +490,9 @@ func _dust(view: AthleteView) -> void:
 
 func _on_event(tick: int, kind: StringName, a: int, b: int) -> void:
 	audio.on_event(kind)
+	stats.count(sim, kind, a, b)
 	match kind:
 		&"shot":
-			_count(sim.team_of(a), "shots")
 			if a == _super_seat:
 				_super_seat = -1
 				hitstop(feel.super_hitstop_ticks)
@@ -504,12 +503,8 @@ func _on_event(tick: int, kind: StringName, a: int, b: int) -> void:
 				hud.flash_meter()
 		&"super":
 			_super_seat = a
-			_count(sim.team_of(a), "supers")
 			_call_over(a, VersusHud.WORDS[&"super_dunk" if b == 1 else kind])
 		&"score":
-			_count(a, "makes")
-			if b == 3:
-				_count(a, "threes")
 			var side := MatchRules.attack_side(a)
 			var rim := art.to_screen(PARAMS.rim_x(side), PARAMS.ball.rim_z)
 			court_front.swish(side)
@@ -524,8 +519,6 @@ func _on_event(tick: int, kind: StringName, a: int, b: int) -> void:
 			if buzzer:
 				hud.call_out(VersusHud.BUZZER_BEATER, rim - Vector2(0.0, feel.callout_lift * 2.0))
 		&"dunk":
-			_count(sim.team_of(a), "shots")
-			_count(sim.team_of(a), "dunks")
 			shake(feel.dunk_shake, feel.dunk_shake_ticks)
 			hitstop(feel.slam_hitstop_ticks)
 			if a == _super_seat:
@@ -533,17 +526,14 @@ func _on_event(tick: int, kind: StringName, a: int, b: int) -> void:
 			audio.play(&"dunk")
 			_call_over(a, VersusHud.WORDS[kind])
 		&"steal":
-			_count(sim.team_of(a), "steals")
 			_call_over(a, VersusHud.WORDS[kind])
 		&"brick":
-			_count(sim.team_of(a), "shots")
 			audio.play(&"ooh")
 			_call_over(a, VersusHud.WORDS[kind])
 		&"block_score":
 			_call_over(a, VersusHud.WORDS[kind])
 		&"dunk_block", &"air_steal", &"charge":
 			# G8T-4 counters: a dunk blocked at the rim, a ball stolen in the air, a charge into a stance.
-			_count(sim.team_of(a), "blocks" if kind == &"dunk_block" else "steals")
 			hitstop(feel.counter_hitstop_ticks)
 			shake(feel.counter_shake, feel.counter_shake_ticks)
 			audio.play(&"cheer" if kind == &"air_steal" else &"ooh")
@@ -559,7 +549,6 @@ func _on_event(tick: int, kind: StringName, a: int, b: int) -> void:
 			if a >= 0 and a < views.size():
 				views[a].tired_ticks = AthleteView.TIRED_TICKS
 		&"block":
-			_count(sim.team_of(a), "blocks")
 			shake(feel.block_shake, feel.block_shake_ticks)
 			hitstop(feel.block_hitstop_ticks)
 			_call_over(a, VersusHud.WORDS[kind])
@@ -586,16 +575,6 @@ func _dunking(team: int) -> bool:
 	return false
 
 
-## One more `key` for `team`: the player's statistics or the other side's.
-func _count(team: int, key: String) -> void:
-	var bucket := stats if my_seat >= 0 and team == sim.team_of(my_seat) else opponent_stats
-	bucket[key] = int(bucket[key]) + 1
-
-
-static func _new_stats() -> Dictionary:
-	return {"shots": 0, "makes": 0, "threes": 0, "dunks": 0, "steals": 0, "blocks": 0, "supers": 0}
-
-
 ## The other side's display name (the result's second column).
 func opponent_name() -> String:
 	for view in views:
@@ -612,9 +591,10 @@ func _call_over(seat: int, text: String, colour: Color = VersusHud.HIGHLIGHT) ->
 
 
 func _summary() -> Dictionary:
-	return {"winner": sim.rules.winner, "my_team": sim.team_of(my_seat), "score": [sim.rules.score[0], sim.rules.score[1]],
-			"mode": String(mode), "difficulty": String(difficulty), "seconds": sim.tick / 60, "stats": stats.duplicate(),
-			"opponent_stats": opponent_stats.duplicate(), "opponent": opponent_name(), "rated": false}
+	var team := sim.team_of(my_seat)
+	return {"winner": sim.rules.winner, "my_team": team, "score": [sim.rules.score[0], sim.rules.score[1]],
+			"mode": String(mode), "difficulty": String(difficulty), "seconds": sim.tick / 60, "stats": stats.teams[team].duplicate(),
+			"opponent_stats": stats.teams[1 - team].duplicate(), "opponent": opponent_name(), "rated": false}
 
 
 func _open_how_to() -> void:

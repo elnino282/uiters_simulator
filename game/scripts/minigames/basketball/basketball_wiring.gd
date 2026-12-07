@@ -48,6 +48,9 @@ var _challenges: Dictionary = shootout_challenges()
 var _daily: Array = []
 ## The list before the round whose result waits for the next list; null when none waits.
 var _daily_before: Variant = null
+## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
+## the last answer awaited (and the daily list after it) is about the result on show.
+var _unanswered: int = 0
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -69,6 +72,7 @@ func bind_net(net: NetClient) -> void:
 	net.round_result.connect(_on_round_result)
 	net.board_received.connect(_on_board)
 	net.daily_received.connect(_on_daily)
+	net.connected.connect(func() -> void: _unanswered = 0)
 	versus.bind_net(net)
 
 
@@ -172,6 +176,7 @@ func _show_result(summary: Dictionary) -> void:
 		result.practice_requested.connect(_start_shootout.bind(true, int(weak.spot)))
 	if is_online():
 		_daily_before = _daily.duplicate(true)
+		_unanswered += 1
 		_net.finish_round(ShootoutRules.GAME_ID, summary)
 
 
@@ -183,14 +188,17 @@ func _request_board() -> void:
 func _on_round_result(answer: Dictionary) -> void:
 	if str(answer.get("game", ShootoutRules.GAME_ID)) != ShootoutRules.GAME_ID:
 		return  # another minigame's round (the piano, G7)
+	if int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
+		return
+	_unanswered = maxi(_unanswered - 1, 0)
 	if bool(answer.get("saved", false)):
 		best_points = maxi(best_points, int(answer.get("best", -1)))
-	else:
+	elif _unanswered == 0:
 		_daily_before = null  # no daily list follows a refused round
 	var items: Array[StringName] = []
 	for item_id: Variant in answer.get("items", []):
 		items.append(StringName(str(item_id)))
-	if screen is ShootoutResult:
+	if _unanswered == 0 and screen is ShootoutResult:
 		(screen as ShootoutResult).show_saved(answer)
 		_request_board()
 	if not items.is_empty():
@@ -211,6 +219,10 @@ func _on_board(board: Dictionary) -> void:
 func _on_daily(state: Dictionary) -> void:
 	var list: Variant = state.get("challenges", [])
 	_daily = list if list is Array else []
+	if _unanswered > 0:
+		# An earlier round's: the one on show starts from here.
+		_daily_before = _daily.duplicate(true)
+		return
 	if _daily_before is Array and screen is ShootoutResult:
 		(screen as ShootoutResult).show_challenge(_daily_before, _daily, _challenges)
 	_daily_before = null

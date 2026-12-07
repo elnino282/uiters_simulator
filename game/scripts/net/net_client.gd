@@ -120,9 +120,14 @@ var _piano_notes: PackedInt32Array = PackedInt32Array()
 var _since_piano: float = 0.0
 ## Positions inside an interior are relative to its root.
 var _level_root: Node2D
+## Web: hears the page being left (kept, or the browser's side of it is freed).
+var _web_hide: JavaScriptObject
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		_web_hide = JavaScriptBridge.create_callback(func(_args: Array) -> void: drop())
+		JavaScriptBridge.get_interface("window").addEventListener("pagehide", _web_hide)
 	if not server_url.is_empty() and lobby != null:
 		connect_to(server_url)
 
@@ -355,6 +360,16 @@ func disconnect_from_server() -> void:
 	api = null
 	room = null
 	room_code = ""
+
+
+## The player leaves the page (Web): the connection closes now. The browser may keep the page, and a connection with it,
+## for when the player comes back (bfcache), and meanwhile the account would count as in the game. A page that does come
+## back finds its connection lost and picks it up (ConnectionWiring).
+func drop() -> void:
+	var peer := api.multiplayer_peer as WebSocketMultiplayerPeer if api != null else null
+	var socket := peer.get_peer(MultiplayerPeer.TARGET_PEER_SERVER) if peer != null else null
+	if socket != null:
+		socket.close()
 
 
 func _exit_tree() -> void:

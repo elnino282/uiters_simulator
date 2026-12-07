@@ -89,7 +89,7 @@ func _test_entry() -> void:
 	check(pitch != null and entry.global_position.distance_to(pitch.global_position) > 100.0,
 			"The entry is not in the middle of the pitch")
 	var places := load("res://data/minigames/head_football/pitch.tres") as CourtAreas
-	check(places.is_at(entry.court_id, entry.global_position + Vector2(0, 12)), "The server takes a player at the sign as at the pitch")
+	check(CourtSigns.all_at_court(entry, places), "The server takes a player anywhere in reach of the sign as at the pitch")
 
 
 func _test_keys_idle() -> void:
