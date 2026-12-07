@@ -347,6 +347,15 @@ func best_accuracy(player_id: int, game: String, song_id: String = "") -> float:
 	return float(rows[0].accuracy) if not rows.is_empty() else -1.0
 
 
+## Song → that accuracy, for every song of `game` the player has played.
+func best_accuracies(player_id: int, game: String) -> Dictionary:
+	var best := {}
+	for row in _select("""SELECT song_id, accuracy FROM scores WHERE player_id = ? AND game = ?
+			ORDER BY score DESC, created_at ASC""", [player_id, game]):
+		best.get_or_add(str(row.song_id), float(row.accuracy))
+	return best
+
+
 ## The leaderboard of `game` (and `song_id`) since `since`: each player's best score, highest first (then the
 ## earliest to reach it), at most `limit` rows of {player_id, name, score}.
 func board(game: String, since: int, limit: int, song_id: String = "") -> Array[Dictionary]:

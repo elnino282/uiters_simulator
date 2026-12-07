@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/quest_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
 
 [node name="QuestHud" type="PanelContainer"]
 offset_left = 8.0
@@ -8,12 +9,13 @@ offset_top = 8.0
 offset_right = 328.0
 offset_bottom = 40.0
 mouse_filter = 2
+theme_type_variation = &"HudCard"
 script = ExtResource("1_hud")
 
 [node name="Frame" type="PanelContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"UiFrame"
+theme_type_variation = &"HudCardRows"
 
 [node name="Rows" type="VBoxContainer" parent="Frame"]
 unique_name_in_owner = true
@@ -24,7 +26,7 @@ theme_type_variation = &"UiHudRows"
 [node name="Meta" type="Label" parent="Frame/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"UiMetaLabel"
+theme_type_variation = &"UiNote"
 
 [node name="Title" type="Label" parent="Frame/Rows"]
 unique_name_in_owner = true
@@ -60,43 +62,16 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"UiHStackTight"
 
-[node name="Key" type="ColorRect" parent="Frame/Rows/Chip"]
-custom_minimum_size = Vector2(24, 19)
+[node name="Key" type="Control" parent="Frame/Rows/Chip"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-color = Color(0.133333, 0.12549, 0.203922, 1)
-
-[node name="Face" type="ColorRect" parent="Frame/Rows/Chip/Key"]
-layout_mode = 0
-offset_left = 1.0
-offset_top = 1.0
-offset_right = 23.0
-offset_bottom = 17.0
-mouse_filter = 2
-color = Color(0.768627, 0.423529, 0.337255, 1)
-
-[node name="Shadow" type="ColorRect" parent="Frame/Rows/Chip/Key"]
-layout_mode = 0
-offset_left = 1.0
-offset_top = 17.0
-offset_right = 23.0
-offset_bottom = 18.0
-mouse_filter = 2
-color = Color(0.568627, 0.294118, 0.294118, 1)
-
-[node name="Glyph" type="Label" parent="Frame/Rows/Chip/Key"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_bottom = -1.0
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_type_variation = &"UiInkLabel"
+script = ExtResource("2_key")
 text = "Tab"
+compact = true
+quiet = true
 
 [node name="Label" type="Label" parent="Frame/Rows/Chip"]
 layout_mode = 2
-theme_type_variation = &"UiMetaLabel"
+theme_type_variation = &"OnlineTitle"
 text = "Nhiệm vụ"

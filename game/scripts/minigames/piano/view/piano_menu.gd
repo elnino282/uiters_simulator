@@ -1,10 +1,12 @@
 class_name PianoMenu
 extends Control
-## 20 · Chọn bài piano (G7, Figma 97:118, half scale): the songs with their length and the player's best
-## letter (the list scrolls), the difficulty (Dễ, the one chosen first / Thường / Khó) and three things to do: Chơi (for
-## the score), Đàn tự do (PianoJam, with the melodies friends sent; their count shows here) and Chơi cùng bạn (Song tấu,
-## online; Vào chơi cùng while someone waits); then Rời đàn. On the right where the chosen song is from and its
-## leaderboard at the chosen difficulty. Up and Down pick a song, Left and Right the difficulty, Enter plays, Esc leaves.
+## 20 · Chọn bài piano (G7). Left, the songs (PianoLibrary): the title and composer, the length and the player's best
+## letter at the chosen difficulty; a field finds songs by title or composer without their marks, Yêu thích keeps the
+## favourites only and Xếp orders them. Right, the chosen song: Yêu thích (the heart), Nghe thử (PianoPreview), the
+## difficulty, Chơi (for the score), Chơi cùng bạn (Song tấu, online; Vào chơi cùng while someone waits), its leaderboard
+## and where it is from. Above, Rời đàn and Đàn tự do (PianoJam, with the melodies friends sent; their count shows here).
+## Up, Down, Page and Home/End pick a song, Left and Right the difficulty, Enter plays, a letter starts a search, Tab
+## goes to the chosen song's buttons; Esc empties the search, then leaves.
 ## A view only: PianoWiring listens to its signals.
 
 signal play_requested(song_id: StringName, difficulty: StringName)
@@ -21,27 +23,102 @@ const DUET_JOIN := "Vào chơi cùng"
 const JAM := "Đàn tự do"
 ## With the melodies not heard yet.
 const JAM_FORMAT := "Đàn tự do (%d)"
+const LISTEN := "Nghe thử"
+const LISTENING := "Dừng"
+const ORDER_NAMES: Dictionary[PianoLibrary.Order, String] = {
+	PianoLibrary.Order.DEFAULT: "Xếp: Mặc định",
+	PianoLibrary.Order.NEWEST: "Xếp: Mới thêm",
+	PianoLibrary.Order.TITLE: "Xếp: Tên A–Z",
+}
+const NO_MATCH := "Không có bài nào khớp."
+const NO_FAVOURITE := "Chưa có bài yêu thích. Bấm hình tim ở bên phải để lưu."
 const NO_LETTER := "–"
 const LENGTH_FORMAT := "%d:%02d"
-const ROW_HEIGHT := 36.0
-## How much wider the title is than the composer; a longer text ends in "…".
-const TITLE_SHARE := 1.6
+## The length and the notes to hit, then the best letter when there is one.
+const META_FORMAT := "%s · %d nốt"
+const META_LETTER_FORMAT := " · Hạng %s"
+const ROW_HEIGHT := 32.0
+const TOUCH_ROW_HEIGHT := 40.0
+const TOUCH_BUTTON_HEIGHT := 32.0
+const PAGE := 6
 
 var charts: Array[PianoChart] = []
 var online: bool = false
-## Board key → the best letter known (the session's plays and the server's answers).
-var _letters: Dictionary[String, String] = {}
-var _rows: Array[Button] = []
-var _letter_labels: Array[Label] = []
-var _song_index: int = 0
+var library := PianoLibrary.new()
+## One line for each of `charts`, in its order (the list shows them in the order of `_shown`).
+var _rows: Array[SongRow] = []
+## The indexes of the songs listed now, in the list's order.
+var _shown: PackedInt32Array = []
+## The chosen song, or -1 before setup().
+var _song_index: int = -1
 ## Someone in the level waits for a partner.
 var _duet_offer: bool = false
 var _touch_enabled: bool = false
 var _last_tapped_row: int = -1
 var _last_tap_ms: int = 0
+var _compose_bar: TouchComposeBar
 
 @onready var _board: PianoBoard = %Board
 @onready var _difficulty_buttons: Array[Button] = [%Easy, %Normal, %Hard]
+@onready var _scroll: ScrollContainer = %Scroll
+@onready var _songs: VBoxContainer = %Songs
+@onready var _search: LineEdit = %Search
+@onready var _heart: Button = %Heart
+@onready var _preview: PianoPreview = %Preview
+
+
+## One song line: the title over the composer, the heart of a favourite, the length and the best letter.
+class SongRow:
+	extends Button
+	var composer := Label.new()
+	var heart := Control.new()
+	var letter := Label.new()
+
+	func _init(chart: PianoChart) -> void:
+		toggle_mode = true
+		theme_type_variation = &"SongRow"
+		mouse_filter = MOUSE_FILTER_PASS  # a swipe on the line scrolls the list
+		var line := HBoxContainer.new()
+		line.theme_type_variation = &"UiHStackLoose"
+		line.mouse_filter = MOUSE_FILTER_IGNORE
+		line.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		line.offset_left = 6
+		line.offset_right = -4
+		add_child(line)
+		var names := VBoxContainer.new()
+		names.alignment = BoxContainer.ALIGNMENT_CENTER
+		names.mouse_filter = MOUSE_FILTER_IGNORE
+		names.size_flags_horizontal = SIZE_EXPAND_FILL
+		names.add_theme_constant_override(&"separation", -3)
+		line.add_child(names)
+		var title := Label.new()
+		title.text = chart.title
+		title.theme_type_variation = &"UiInkLabel"
+		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		names.add_child(title)
+		composer.text = PianoLibrary.composer_of(chart)
+		composer.visible = not composer.text.is_empty()
+		composer.theme_type_variation = &"OnlineMeta"
+		composer.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		names.add_child(composer)
+		heart.custom_minimum_size = UiMarks.HEART_SIZE
+		heart.size_flags_vertical = SIZE_SHRINK_CENTER
+		heart.mouse_filter = MOUSE_FILTER_IGNORE
+		heart.draw.connect(func() -> void: UiMarks.draw_heart(heart, Vector2.ZERO, true))
+		line.add_child(heart)
+		var length := Label.new()
+		length.text = PianoMenu.length_text(chart)
+		length.custom_minimum_size = Vector2(26, 0)
+		length.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		line.add_child(length)
+		letter.theme_type_variation = &"UiInkLabel"
+		letter.custom_minimum_size = Vector2(16, 0)
+		letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_child(letter)
+		for part: Label in [title, composer, length, letter]:
+			part.mouse_filter = MOUSE_FILTER_IGNORE
+		# The brown of small text only reads on paper (UI_STYLE §2).
+		toggled.connect(func(on: bool) -> void: composer.theme_type_variation = &"SongInk" if on else &"OnlineMeta")
 
 
 func _ready() -> void:
@@ -51,46 +128,79 @@ func _ready() -> void:
 		button.toggled.connect(func(on: bool) -> void:
 			if on:
 				_selection_changed())
-	(%Scroll as ScrollContainer).scroll_started.connect(func() -> void: _last_tapped_row = -1)  # two swipes are not a double tap
+	_scroll.get_v_scroll_bar().theme_type_variation = &"SongScrollBar"
+	_scroll.scroll_started.connect(func() -> void: _last_tapped_row = -1)  # two swipes are not a double tap
+	_search.text_changed.connect(func(_text: String) -> void: _refresh_list())
+	_search.text_submitted.connect(func(_text: String) -> void: focus_default())
+	_compose_bar = TouchUi.ensure_compose_bar(self)
+	_compose_bar.bind_field(_search, {"action_text": "Tìm"})
+	(%Clear as Button).pressed.connect(_clear_search)
+	(%FavouritesOnly as Button).toggled.connect(func(_on: bool) -> void: _refresh_list())
+	(%Order as Button).pressed.connect(_next_order)
+	_heart.toggled.connect(_on_heart_toggled)
+	_heart.draw.connect(func() -> void:
+		UiMarks.draw_heart(_heart, ((_heart.size - UiMarks.HEART_SIZE) / 2.0).floor(), _heart.button_pressed))
+	(%Listen as Button).pressed.connect(_toggle_preview)
+	_preview.changed.connect(func() -> void: (%Listen as Button).text = LISTENING if _preview.is_playing() else LISTEN)
 	(%Play as Button).pressed.connect(_play)
 	(%Jam as Button).pressed.connect(jam_requested.emit)
 	(%Duet as Button).pressed.connect(func() -> void: duet_requested.emit(song_id(), difficulty()))
 	(%Back as Button).pressed.connect(back_requested.emit)
-	var touch_close := get_node_or_null("%TouchClose") as Button
-	if touch_close != null:
-		touch_close.pressed.connect(back_requested.emit)
+	(%TouchClose as Button).pressed.connect(back_requested.emit)
 
 
-## Hides PC key hints and reveals the top-right 44x44 Close button on touch screens (Figma A23).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+		_preview.stop()
+
+
+## Hides PC key hints, reveals the top-right 44x44 Close button (Figma A23) and grows what fingers tap.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
-	var hints := get_node_or_null("Card/Rows/Hints") as Control
-	if hints != null:
-		hints.visible = not on
-	var touch_close := get_node_or_null("%TouchClose") as Button
-	if touch_close != null:
-		touch_close.visible = on
+	(get_node("Card/Rows/Hints") as Control).visible = not on
+	(%EscKey as Control).visible = not on
+	(%Back as Control).visible = not on
+	(%TouchClose as Control).visible = on
+	_compose_bar.enabled = on
+	for button: Control in [%Search, %Easy, %Normal, %Hard, %Jam]:
+		TouchUi.apply_min_height(button, on, TOUCH_BUTTON_HEIGHT)
+	for row in _rows:
+		row.custom_minimum_size.y = _row_height()
 
 
-## Fills the list; `is_online` decides whether the leaderboard waits for the server.
-func setup(songs: Array[PianoChart], is_online: bool) -> void:
+## Fills the list; `is_online` decides whether the leaderboard waits for the server. `known` is what the list keeps from
+## one visit to the next.
+func setup(songs: Array[PianoChart], is_online: bool, known: PianoLibrary = null) -> void:
+	if known != null:
+		library = known
+	charts = []  # the difficulty shown is not a choice of the player's
+	_difficulty_buttons[maxi(PianoChart.DIFFICULTIES.find(library.difficulty), 0)].button_pressed = true
 	charts = songs
 	online = is_online
-	var songs_box := %Songs as VBoxContainer
-	for child in songs_box.get_children():
-		songs_box.remove_child(child)
+	for child in _songs.get_children():
+		_songs.remove_child(child)
 		child.queue_free()
 	_rows.clear()
-	_letter_labels.clear()
+	_song_index = -1
 	var group := ButtonGroup.new()
 	for index in songs.size():
-		var row := _song_row(songs[index])
+		var row := SongRow.new(songs[index])
+		row.custom_minimum_size.y = _row_height()
 		row.button_group = group
 		row.focus_entered.connect(_select_song.bind(index))
 		row.gui_input.connect(_on_song_row_gui_input.bind(index))
-		songs_box.add_child(row)
+		_songs.add_child(row)
 		_rows.append(row)
-	_select_song(0)
+	refresh_letters()
+	_refresh_hearts()
+	(%Order as Button).text = ORDER_NAMES[library.order]
+	var last := songs.find_custom(func(chart: PianoChart) -> bool: return chart.song_id == library.song_id)
+	_select_song(maxi(last, 0))
+	_refresh_list()
+
+
+func _row_height() -> float:
+	return TOUCH_ROW_HEIGHT if _touch_enabled else ROW_HEIGHT
 
 
 func _on_song_row_gui_input(event: InputEvent, index: int) -> void:
@@ -131,9 +241,15 @@ func _refresh_duet() -> void:
 	button.disabled = not online or not (_duet_offer or (not charts.is_empty() and PianoDuet.can_share(charts[_song_index])))
 
 
+## Gives the keyboard to the chosen song, or to the search when no song is listed.
 func focus_default() -> void:
-	if not _rows.is_empty():
-		_rows[_song_index].grab_focus()
+	if _shown.is_empty():
+		_search.grab_focus()
+		return
+	_rows[_song_index].grab_focus()
+	await get_tree().process_frame  # the list has its size now
+	if is_inside_tree():
+		_scroll.ensure_control_visible(_rows[_song_index])
 
 
 func song_id() -> StringName:
@@ -151,10 +267,18 @@ func difficulty_name() -> String:
 	return PianoScreen.DIFFICULTY_NAMES[difficulty()]
 
 
+## The songs listed now, from the top.
+func shown_songs() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for index in _shown:
+		ids.append(charts[index].song_id)
+	return ids
+
+
 ## Remembers a best letter and shows it if its song and difficulty are on screen.
 func show_letter(board_key: String, letter: String) -> void:
-	_letters[board_key] = letter
-	_refresh_letters()
+	library.letters[board_key] = letter
+	refresh_letters()
 
 
 ## The server's leaderboard for `board_key`; ignored when another song or difficulty is on screen now.
@@ -167,15 +291,27 @@ func board() -> PianoBoard:
 	return _board
 
 
+static func length_text(chart: PianoChart) -> String:
+	return LENGTH_FORMAT % [chart.duration_ms / 60000, chart.duration_ms / 1000 % 60]
+
+
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or event.is_echo():
 		return
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
-		back_requested.emit()
+		if _compose_bar.visible:
+			_compose_bar.dismiss()
+		elif not _search.text.is_empty():
+			_clear_search()
+		else:
+			back_requested.emit()
 		return
 	var focused := get_viewport().gui_get_focus_owner()
-	if not focused in _rows:
+	if focused == _search and event.is_action_pressed(&"ui_down"):
+		get_viewport().set_input_as_handled()
+		focus_default()
+	if not focused is SongRow:
 		return
 	if event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
@@ -185,65 +321,134 @@ func _input(event: InputEvent) -> void:
 		var step := -1 if event.is_action_pressed(&"ui_left") else 1
 		var index := clampi(PianoChart.DIFFICULTIES.find(difficulty()) + step, 0, _difficulty_buttons.size() - 1)
 		_difficulty_buttons[index].button_pressed = true
+	elif event.is_action_pressed(&"ui_home"):
+		_move(-_shown.size())
+	elif event.is_action_pressed(&"ui_end"):
+		_move(_shown.size())
+	elif event.is_action_pressed(&"ui_page_up"):
+		_move(-PAGE)
+	elif event.is_action_pressed(&"ui_page_down"):
+		_move(PAGE)
+	elif event is InputEventKey and event.is_pressed():
+		_type(event as InputEventKey)
+
+
+## A letter or digit typed over the list starts a search with it.
+func _type(event: InputEventKey) -> void:
+	if event.unicode <= 32 or event.unicode == 127 or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	get_viewport().set_input_as_handled()
+	_search.grab_focus()
+	_search.edit()
+	_search.text += char(event.unicode)
+	_search.caret_column = _search.text.length()
+	_refresh_list()
+
+
+## Picks the song `by` lines further down the list, or its end.
+func _move(by: int) -> void:
+	get_viewport().set_input_as_handled()
+	var place := clampi(_shown.find(_song_index) + by, 0, _shown.size() - 1)
+	_rows[_shown[place]].grab_focus()
 
 
 func _play() -> void:
-	play_requested.emit(song_id(), difficulty())
+	if not charts.is_empty():
+		play_requested.emit(song_id(), difficulty())
+
+
+func _toggle_preview() -> void:
+	if _preview.is_playing():
+		_preview.stop()
+	elif not charts.is_empty():
+		_preview.play(charts[_song_index])
+
+
+func _clear_search() -> void:
+	_search.clear()
+	_refresh_list()
+	if not _touch_enabled:
+		focus_default()
+
+
+func _next_order() -> void:
+	library.order = (library.order + 1) % ORDER_NAMES.size() as PianoLibrary.Order
+	(%Order as Button).text = ORDER_NAMES[library.order]
+	_refresh_list()
+	_scroll.scroll_vertical = 0
+
+
+func _on_heart_toggled(on: bool) -> void:
+	if charts.is_empty():
+		return
+	library.set_favourite(song_id(), on)
+	_refresh_hearts()
+	if (%FavouritesOnly as Button).button_pressed:
+		_refresh_list()
+
+
+func _refresh_hearts() -> void:
+	for index in _rows.size():
+		_rows[index].heart.visible = library.is_favourite(charts[index].song_id)
+
+
+## Lists the songs the search and the filter leave, in the chosen order. When the chosen song is not one of them, the
+## first that is gets chosen.
+func _refresh_list() -> void:
+	(%Clear as Button).visible = not _search.text.is_empty()
+	var favourites_only := (%FavouritesOnly as Button).button_pressed
+	_shown = library.find(charts, _search.text, favourites_only)
+	for index in _rows.size():
+		_rows[index].visible = _shown.has(index)
+	for place in _shown.size():
+		var row := _rows[_shown[place]]
+		_songs.move_child(row, place)
+		row.focus_neighbor_top = row.get_path_to(_rows[_shown[place - 1]] if place > 0 else _search as Control)
+		row.focus_neighbor_bottom = row.get_path_to(_rows[_shown[mini(place + 1, _shown.size() - 1)]])
+		row.focus_next = row.get_path_to(%Play)
+		row.focus_previous = row.get_path_to(_search)
+	_scroll.visible = not _shown.is_empty()
+	var empty := %Empty as Label
+	empty.visible = _shown.is_empty()
+	empty.text = NO_FAVOURITE if favourites_only and _search.text.is_empty() else NO_MATCH
+	if not _shown.is_empty() and not _shown.has(_song_index):
+		_select_song(_shown[0])
 
 
 func _select_song(index: int) -> void:
+	if index == _song_index or index >= charts.size():
+		return
 	_song_index = index
 	_rows[index].button_pressed = true
+	for button: Control in [%Heart, %Listen, %Play]:  # back to the chosen song, not to the line next to the button
+		button.focus_neighbor_left = button.get_path_to(_rows[index])
 	_selection_changed()
 
 
 func _selection_changed() -> void:
-	if charts.is_empty():
+	if charts.is_empty() or _song_index < 0:
 		return
-	_board.show_song(charts[_song_index].title, difficulty_name(), online)
-	_board.show_source(charts[_song_index].credit)
+	_preview.stop()
+	var chart := charts[_song_index]
+	library.song_id = chart.song_id
+	library.difficulty = difficulty()
+	(%SongTitle as Label).text = chart.title
+	_heart.set_pressed_no_signal(library.is_favourite(chart.song_id))
+	_heart.queue_redraw()
+	_board.show_song(chart.title, difficulty_name(), online)
+	_board.show_source(chart.credit)
 	_refresh_duet()
-	_refresh_letters()
+	refresh_letters()
 	selection_changed.emit(song_id(), difficulty())
 
 
-func _refresh_letters() -> void:
-	for index in _letter_labels.size():
-		_letter_labels[index].text = _letters.get(PianoChart.board_key(charts[index].song_id, difficulty()), NO_LETTER)
-
-
-## One song line: the title and the composer, the length, and the best letter in a box.
-func _song_row(chart: PianoChart) -> Button:
-	var row := Button.new()
-	row.toggle_mode = true
-	row.theme_type_variation = &"OnlineToggle"
-	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
-	row.mouse_filter = MOUSE_FILTER_PASS  # a swipe on the line scrolls the list
-	var line := HBoxContainer.new()
-	line.mouse_filter = MOUSE_FILTER_IGNORE
-	line.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
-	row.add_child(line)
-	var title := Label.new()
-	title.text = chart.title
-	title.theme_type_variation = &"OnlineTitle"
-	title.size_flags_horizontal = SIZE_EXPAND_FILL
-	title.size_flags_stretch_ratio = TITLE_SHARE
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	line.add_child(title)
-	var composer := Label.new()
-	composer.text = chart.composer
-	composer.theme_type_variation = &"OnlineMeta"
-	composer.size_flags_horizontal = SIZE_EXPAND_FILL
-	composer.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	line.add_child(composer)
-	var length := Label.new()
-	length.text = LENGTH_FORMAT % [chart.duration_ms / 60000, chart.duration_ms / 1000 % 60]
-	line.add_child(length)
-	var letter := Label.new()
-	letter.text = NO_LETTER
-	letter.theme_type_variation = &"OnlineTitle"
-	letter.custom_minimum_size = Vector2(44, 0)
-	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line.add_child(letter)
-	_letter_labels.append(letter)
-	return row
+## Shows the letters of `library`, after they changed.
+func refresh_letters() -> void:
+	for index in _rows.size():
+		_rows[index].letter.text = library.letters.get(PianoChart.board_key(charts[index].song_id, difficulty()), NO_LETTER)
+	if _song_index < 0:
+		return
+	var chart := charts[_song_index]
+	var letter: String = library.letters.get(PianoChart.board_key(chart.song_id, difficulty()), "")
+	(%Meta as Label).text = META_FORMAT % [length_text(chart), chart.note_count(difficulty())] \
+			+ ("" if letter.is_empty() else META_LETTER_FORMAT % letter)

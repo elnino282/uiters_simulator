@@ -1,8 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/piano_test.gd
 ## G7: the piano in the shell. The piano stands on Tòa A floor 1 at the wood box beside the main lobby, reachable; its keys do nothing while
-## exploring; E opens the song list (Figma 97:118) holding MINIGAME: the songs, Up/Down pick one, Left/Right the
-## difficulty, Esc leaves. Enter starts the play (16:29): the song clock starts in the lead-in, a key on time is
+## exploring; E opens the song list holding MINIGAME: the songs, Up/Down pick one, Left/Right the difficulty, a letter
+## searches, the heart keeps a favourite, Nghe thử plays the start, Esc leaves; the next visit finds the same song chosen. Enter starts the play (16:29): the song clock starts in the lead-in, a key on time is
 ## Perfect and sounds, a late one Good, a note left alone a Miss, the HUD counts; the piano's own pause (99:127) stops
 ## the song without pausing the game and counts back in; a whole song ends on the result (59:49) with the letter and
 ## the session's record; Chơi lại, Chọn bài khác and Rời đàn. The calibration (98:123) measures twelve taps and saves
@@ -13,9 +13,9 @@ const TEST_SETTINGS := "user://test_piano_settings.cfg"
 const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
 const WALK := Rect2(16, 64, 1568, 640)  # the walkable box of scenes/levels/toa_a/toa_a_f1.tscn
 const WOOD_BOX := Rect2(640, 160, 320, 320)  # the A116/A118 wood box the piano stands against
-const MENU_TEXT := {"TitleFrame/Heading": "Chọn bài", "Card/Rows/Header/Length": "Thời lượng", "Card/Rows/Header/Best": "Hạng",
-	"Card/Rows/Difficulty/Label": "Độ khó", "%Easy": "Dễ", "%Normal": "Thường", "%Hard": "Khó", "%Play": "Chơi",
-	"%Back": "Rời đàn", "Card/Rows/Hints/EscLabel": "Rời đàn", "%Jam": "Đàn tự do", "%Duet": "Chơi cùng bạn"}
+const MENU_TEXT := {"Heading": "Chọn bài", "%Easy": "Dễ", "%Normal": "Thường", "%Hard": "Khó", "%Play": "Chơi",
+	"%Back": "Rời đàn", "%Jam": "Đàn tự do", "%Duet": "Chơi cùng bạn", "%Listen": "Nghe thử", "%FavouritesOnly": "Yêu thích",
+	"%Order": "Xếp: Mặc định", "Card/Rows/Hints/EnterLabel": "Chơi  ", "Card/Rows/Hints/DifficultyLabel": "Độ khó"}
 const JAM_TEXT := {"TitleFrame/Heading": "Đàn tự do", "%Back": "Về chọn bài", "Card/Rows/Hints/EscLabel": "Về chọn bài",
 	"Card/Rows/Note": "Vòng đệm tự chạy. Bấm phím nào cũng hợp, không tính điểm."}
 const PAUSE_TEXT := {"Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Chơi lại",
@@ -45,6 +45,7 @@ func run_tests() -> void:
 	await ticks(3)
 	await _test_entry()
 	await _test_menu()
+	await _test_song_library()
 	await _test_play()
 	await _test_pause()
 	await _test_tune()
@@ -234,7 +235,7 @@ func _test_menu() -> void:
 	check(menu.song_id() == PianoChart.SONG_IDS[0] and menu.difficulty() == &"easy", "The first song at Dễ is chosen")
 	check((menu.get_node("Card") as Control).get_global_rect().end.y <= 360.0, "The song list and the buttons fit the screen")
 	var scroll := menu.get_node("%Scroll") as ScrollContainer
-	check(scroll.size.y >= 3 * PianoMenu.ROW_HEIGHT, "and three songs are in sight")
+	check(scroll.size.y >= 6 * PianoMenu.ROW_HEIGHT, "and six songs are in sight")
 	check(get_root().gui_get_focus_owner() == rows[0], "and has the keyboard")
 	check_eq(str(menu.board().get_node("%Status").get(&"text")), PianoBoard.OFFLINE, "Offline the leaderboard says scores are not saved")
 	var changes := record(menu.selection_changed)
@@ -268,6 +269,100 @@ func _test_menu() -> void:
 	check(not game.get_tree().paused, "without pausing the game")
 
 
+## Types `text` on the keyboard.
+func _type(text: String) -> void:
+	for c in text:
+		for down: bool in [true, false]:
+			var event := InputEventKey.new()
+			event.keycode = OS.find_keycode_from_string(c.to_upper())
+			event.physical_keycode = event.keycode
+			event.unicode = c.unicode_at(0)
+			event.pressed = down
+			Input.parse_input_event(event)
+			await ticks(1)
+
+
+func _test_song_library() -> void:
+	var menu := await _open_menu()
+	if menu == null:
+		check(false, "The song list opens again")
+		return
+	var scroll := menu.get_node("%Scroll") as ScrollContainer
+	var rows := menu.get_node("%Songs").get_children()
+	check(menu.song_id() == PianoChart.SONG_IDS[-1] and get_root().gui_get_focus_owner() == rows[-1], "The list opens at the song chosen last")
+	await ticks(2)
+	check(scroll.get_global_rect().encloses((rows[-1] as Control).get_global_rect()), "which is in sight")
+	await tap_action(&"ui_right")
+	await tap_action(&"pause")
+	menu = await _open_menu()
+	check_eq(menu.difficulty(), &"normal", "and at the difficulty chosen last")
+	scroll = menu.get_node("%Scroll") as ScrollContainer
+	await tap_action(&"ui_left")
+	await tap_action(&"ui_home")
+	check_eq(menu.song_id(), PianoChart.SONG_IDS[0], "Home goes to the first song")
+	await tap_action(&"ui_page_down")
+	check_eq(menu.song_id(), PianoChart.SONG_IDS[mini(PianoMenu.PAGE, PianoChart.SONG_IDS.size() - 1)], "Page Down several songs on")
+	await tap_action(&"ui_end")
+	check_eq(menu.song_id(), PianoChart.SONG_IDS[-1], "End to the last")
+
+	var search := menu.get_node("%Search") as LineEdit
+	var empty := menu.get_node("%Empty") as Label
+	await _type("khat")
+	check_eq(search.text, "khat", "Typing over the list writes in the search")
+	check(Array(menu.shown_songs()) == [&"song_khat_vong"] and menu.song_id() == &"song_khat_vong", "It finds Khát Vọng 20 without its marks and chooses it")
+	check(search.has_focus() and piano.screen == menu, "and goes on typing (the game's keys do nothing)")
+	await tap_action(&"ui_down")
+	check(get_root().gui_get_focus_owner() == menu._rows[PianoChart.SONG_IDS.find(&"song_khat_vong")], "Down goes to what it found")
+	await _type("zz")
+	check(menu.shown_songs().is_empty() and empty.visible and empty.text == PianoMenu.NO_MATCH and not scroll.visible, "A search that finds nothing says so")
+	await tap_action(&"pause")
+	check(piano.screen == menu and search.text.is_empty() and menu.shown_songs().size() == PianoChart.SONG_IDS.size(), "Esc empties the search first")
+	check_eq(get_root().gui_get_focus_owner(), menu._rows[menu._song_index], "and gives the keyboard back to the list")
+
+	var order := menu.get_node("%Order") as Button
+	order.pressed.emit()
+	check(order.text == "Xếp: Mới thêm" and menu.shown_songs()[0] == PianoChart.SONG_IDS[-1], "Xếp puts the newest song first")
+	order.pressed.emit()
+	check(order.text == "Xếp: Tên A–Z" and menu.get_node("%Songs").get_child(0) == menu._rows[PianoChart.SONG_IDS.find(&"song_canon_in_d")], "then goes by title")
+	await tap_action(&"ui_home")
+	check_eq(menu.song_id(), &"song_canon_in_d", "The keys follow the order on screen")
+	order.pressed.emit()
+	check_eq(menu.shown_songs()[0], PianoChart.SONG_IDS[0], "and back to the game's order")
+
+	var heart := menu.get_node("%Heart") as Button
+	var only := menu.get_node("%FavouritesOnly") as Button
+	only.button_pressed = true
+	check(empty.visible and empty.text == PianoMenu.NO_FAVOURITE, "Without favourites Yêu thích says how to keep one")
+	heart.button_pressed = true
+	check_eq(menu.shown_songs(), [&"song_canon_in_d"] as Array[StringName], "The heart keeps the chosen song")
+	check_eq(LocalSettings.new(TEST_SETTINGS).value("piano", "favourites", []), PackedStringArray(["song_canon_in_d"]), "on this device")
+	await tap_action(&"pause")
+	menu = await _open_menu()
+	heart = menu.get_node("%Heart") as Button
+	check(menu.song_id() == &"song_canon_in_d" and heart.button_pressed and menu.shown_songs().size() == PianoChart.SONG_IDS.size(), "The next visit knows it and lists every song")
+	heart.button_pressed = false
+	check((LocalSettings.new(TEST_SETTINGS).value("piano", "favourites", ["x"]) as PackedStringArray).is_empty(), "The heart again lets it go")
+
+	var preview := menu.get_node("%Preview") as PianoPreview
+	var listen := menu.get_node("%Listen") as Button
+	var clock := [0]
+	preview.now_msec = func() -> int: return clock[0]
+	var rounds := record(piano.round_finished)
+	listen.pressed.emit()
+	await ticks(2)
+	check(preview.is_playing() and listen.text == PianoMenu.LISTENING and preview._cursor > 0, "Nghe thử plays the song")
+	clock[0] = PianoPreview.LENGTH_MS + 1
+	await ticks(2)
+	check(not preview.is_playing() and listen.text == PianoMenu.LISTEN, "for ten seconds")
+	listen.pressed.emit()
+	listen.pressed.emit()
+	check(not preview.is_playing(), "or until it is pressed again")
+	listen.pressed.emit()
+	await tap_action(&"ui_down")
+	check(not preview.is_playing() and rounds.is_empty(), "Another song stops it")
+	await tap_action(&"pause")
+
+
 ## Moves the play's clock so the song is at `at_ms`.
 func _seek(screen: PianoScreen, at_ms: int) -> void:
 	now += (at_ms - screen.song_ms()) * 1000
@@ -291,6 +386,7 @@ func _hit(screen: PianoScreen, lane: int, at_ms: int) -> void:
 func _start_play(song: int = 0) -> PianoScreen:
 	now = 0
 	var menu := await _open_menu()
+	await tap_action(&"ui_home")  # the list opens at the song of the visit before
 	for step in song:
 		await tap_action(&"ui_down")
 	await tap_action(&"ui_accept")
@@ -413,6 +509,7 @@ func _test_whole_song() -> void:
 	(result.get_node("%Songs") as Button).pressed.emit()
 	await ticks(2)
 	check(piano.screen is PianoMenu and gameplay.modes.current() == ModeController.Mode.MINIGAME, "Chọn bài khác goes back to the song list")
+	check_eq(str(piano.screen.get_node("%Meta").get(&"text")), "0:38 · 57 nốt · Hạng S", "which shows the letter of the play")
 	(piano.screen.get_node("%Play") as Button).pressed.emit()
 	await ticks(2)
 	check(piano.screen is PianoScreen, "Chơi starts a play")
