@@ -8,7 +8,8 @@ extends Control
 ## tập). A swipe near the hoop's direction throws straight, and a steady hold ignores the jitter of lifting the finger
 ## (ShotCamera, ShotSolver.settled_swipe). While aiming, a landing ring marks where the throw meets the rim's height (in
 ## Luyện tập, and for the first throws of an Arcade round). Release to throw; a right click, Esc or a short swipe
-## cancels. Every shot ends with feedback (ShotFx, the rim and the net): a make slows the ball for a moment, its "+N"
+## cancels, and so does a touch the system takes away, changing the spot, and leaving the window or the tab (which also
+## pauses: a ball in the air waits and is counted once). Every shot ends with feedback (ShotFx, the rim and the net): a make slows the ball for a moment, its "+N"
 ## flies into the score and a phone buzzes; a miss says what to fix with a low "ồ" from the crowd, and the ring keeps a
 ## tick at that throw's power. When the clock runs out the horn sounds and "Hết giờ!" shows for TIME_UP_HOLD_SECONDS
 ## before the result, so the end of the round is seen and heard, not only a screen that changes.
@@ -42,6 +43,9 @@ const BUZZ_MAKE := 40
 const BUZZ_PERFECT := 70
 ## Swipe samples kept while aiming (the last fraction of a second is enough for settled_swipe).
 const MAX_SAMPLES := 32
+## The player left the window or the tab. A browser only reports the window's own.
+const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED,
+		NOTIFICATION_WM_WINDOW_FOCUS_OUT]
 
 @export var params: ShootoutParams = preload("res://data/minigames/basketball/shootout.tres")
 ## The court's sounds (the versus match's set, PD-060): the release, the rim, the board, the net, "ồ" for a miss and
@@ -79,6 +83,8 @@ var _clock: float = 0.0
 var _throw_from := Vector3.ZERO
 var _throw_target := Vector3.ZERO
 var _slow_left: float = 0.0
+## Web: the browser's touchcancel listener (_on_web_touch_cancel).
+var _web_cancel: JavaScriptObject
 
 @onready var _stage: Control = %Stage
 @onready var _court: CourtView = %CourtView
@@ -125,6 +131,20 @@ func _ready() -> void:
 	_hold(params.spot_point(0))
 	_hud.show_state(rules)
 	_refresh_touch_ui()
+	if OS.has_feature("web"):
+		_web_cancel = JavaScriptBridge.create_callback(_on_web_touch_cancel)
+		JavaScriptBridge.get_interface("window").addEventListener("touchcancel", _web_cancel, true)
+
+
+func _exit_tree() -> void:
+	if _web_cancel != null:
+		JavaScriptBridge.get_interface("window").removeEventListener("touchcancel", _web_cancel, true)
+		_web_cancel = null
+
+
+func _notification(what: int) -> void:
+	if what in LEFT_NOTICES and rules != null:
+		pause()
 
 
 ## Starts an Arcade round (or Luyện tập when `practice_mode`); `best_points` is the best Arcade score so far (below
@@ -139,8 +159,7 @@ func start(best_points: int, practice_mode: bool = false) -> void:
 	rules.start(practice)
 	_hud.setup(practice, best_points)
 	_ball_view.preview_fraction = params.practice_preview_fraction if practice else params.preview_fraction
-	aiming = false
-	_aim_finger = -1
+	_cancel_aim()
 	paused = false
 	_pause.close()
 	_fx.clear()
@@ -155,7 +174,6 @@ func start(best_points: int, practice_mode: bool = false) -> void:
 	_hold(params.spot_point(rules.spot_index))
 	_hint.show_at(ball_screen(), camera.swipe_for_rim(ball.position))
 	_hud.show_state(rules)
-	_sync_aim()
 	_refresh_touch_ui()
 
 
@@ -189,9 +207,7 @@ func pause() -> void:
 	if paused or not rules.running:
 		return
 	paused = true
-	aiming = false
-	_aim_finger = -1
-	_sync_aim()
+	_cancel_aim()
 	_refresh_touch_ui()
 	_pause.open(practice)
 
@@ -238,10 +254,9 @@ func _glide_to_spot() -> void:
 ## Luyện tập: the next (+1) or previous (-1) spot.
 func _step_spot(direction: int) -> void:
 	if practice and rules.running and not paused and ready_to_aim():
-		aiming = false
+		_cancel_aim()
 		rules.choose_spot(rules.spot_index + direction)
 		_glide_to_spot()
-		_sync_aim()
 
 
 func _process(delta: float) -> void:
@@ -340,7 +355,9 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
-		if touch.pressed and _aim_finger == -1 and _begin_aim(touch.position):
+		if touch.canceled:
+			_cancel_touch(touch.index)
+		elif touch.pressed and _aim_finger == -1 and _begin_aim(touch.position):
 			_aim_finger = touch.index
 			accept_event()
 		elif not touch.pressed and aiming and touch.index == _aim_finger:
@@ -354,7 +371,9 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
-		if button.pressed and button.button_index == MOUSE_BUTTON_LEFT and _aim_finger == -1 and _begin_aim(button.position):
+		if button.canceled:
+			_cancel_touch(-2)
+		elif button.pressed and button.button_index == MOUSE_BUTTON_LEFT and _aim_finger == -1 and _begin_aim(button.position):
 			_aim_finger = -2
 			accept_event()
 		elif not button.pressed and button.button_index == MOUSE_BUTTON_LEFT and aiming and _aim_finger == -2:
@@ -362,13 +381,35 @@ func _gui_input(event: InputEvent) -> void:
 			_end_aim(button.position)
 			accept_event()
 		elif button.pressed and button.button_index == MOUSE_BUTTON_RIGHT and aiming:
-			aiming = false
-			_aim_finger = -1
+			_cancel_aim()
 			accept_event()
 	elif event is InputEventMouseMotion and aiming and _aim_finger == -2:
 		_update_aim((event as InputEventMouseMotion).position)
 		accept_event()
 	_sync_aim()
+
+
+## Drops the aim and frees the pointer that held it: its release throws nothing and the next press aims again.
+func _cancel_aim() -> void:
+	aiming = false
+	_aim_finger = -1
+	swipe = Vector2.ZERO
+	_samples.clear()
+	_sync_aim()
+
+
+## The system took pointer `index` (as _aim_finger) away: only the aiming one cancels the aim.
+func _cancel_touch(index: int) -> void:
+	if aiming and index == _aim_finger:
+		_cancel_aim()
+
+
+## Godot's Web build reports the browser's touchcancel as an ordinary release (never `canceled`), which would throw:
+## this hears it first, in the capture phase.
+func _on_web_touch_cancel(args: Array) -> void:
+	var touches: Variant = args[0].changedTouches
+	for i in int(touches.length):
+		_cancel_touch(int(touches.item(i).identifier))
 
 
 func _begin_aim(pos: Vector2) -> bool:
@@ -436,9 +477,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if aiming:
-		aiming = false
-		_aim_finger = -1
-		_sync_aim()
+		_cancel_aim()
 	elif paused:
 		resume()
 	else:
@@ -455,9 +494,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_finished() -> void:
-	aiming = false
-	_aim_finger = -1
-	_sync_aim()
+	_cancel_aim()
 	_hint.dismiss()
 	_hud.show_state(rules)
 	if _buzzer_resolving:

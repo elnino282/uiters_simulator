@@ -11,7 +11,8 @@ extends SceneTreeTest
 ## result (Figma 59:146) shows the round and "Kỷ lục mới!"; Chơi lại, Chơi lại in the pause and Rời sân. Luyện tập:
 ## no clock, the arrows and ←/→ change the spot and it stays, "Thử Arcade 60 giây" on the court from the first make
 ## (never in Arcade), Chơi Arcade from the pause. The result's online lines ("Lượt trước", today's challenge) and the
-## challenge line's rules.
+## challenge line's rules. An aim dropped by changing the spot frees the pointer; leaving the window cancels the aim and
+## pauses, and a ball in the air is counted once; a ball released before 0:00 counts once and nothing is thrown after.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_shootout_settings.cfg"
@@ -62,6 +63,9 @@ func run_tests() -> void:
 	await _test_menu()
 	await _test_round()
 	await _test_practice()
+	await _test_cancelled_aim()
+	await _test_left_window()
+	await _test_buzzer_beater()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -480,6 +484,93 @@ func _test_practice() -> void:
 	(arcade.get_node("%Pause/%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(not basketball.is_open() and gameplay.modes.is_exploring(), "Rời sân in the pause leaves the court")
+
+
+## A press and a swipe at the rim that keep holding; returns where the pointer is.
+func _hold_aim(screen: ShootoutScreen) -> Vector2:
+	var from := Vector2(500, 200)
+	await _press(from, MOUSE_BUTTON_LEFT, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = from + screen.camera.swipe_for_rim(screen.ball.position)
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(motion, true)
+	await ticks(1)
+	return motion.position
+
+
+func _start(button: String) -> ShootoutScreen:
+	var menu := await _open_menu()
+	(menu.get_node(button) as Button).pressed.emit()
+	await ticks(2)
+	return basketball.screen as ShootoutScreen
+
+
+## Changing the spot in the middle of a swipe drops the aim and frees the pointer.
+func _test_cancelled_aim() -> void:
+	var screen := await _start("%PlayPractice")
+	var finishes := record(screen.round_finished)
+	var at := await _hold_aim(screen)
+	check(screen.aiming and screen.can_throw(), "Holding a swipe in Luyện tập")
+	await _tap_key(KEY_RIGHT)
+	check(not screen.aiming, "Changing the spot drops the aim")
+	await _press(at, MOUSE_BUTTON_LEFT, false)
+	check_eq(screen.rules.attempts, 0, "and letting go throws nothing")
+	check(await _ready_for_ball(screen) and _at_spot(screen, 1), "The camera reaches the new spot")
+	var grades := await _shoot_at_rim(screen)
+	check(grades.size() == 1 and screen.rules.attempts == 1, "and the next swipe throws at once")
+	check(finishes.is_empty(), "Luyện tập never reports a round")
+	basketball.close()
+	await ticks(1)
+
+
+## Alt-Tab or another tab: before the first throw nothing is spent, in the middle of a flight the ball waits.
+func _test_left_window() -> void:
+	var screen := await _start("%PlayShootout")
+	var at := await _hold_aim(screen)
+	screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	check(screen.paused and not screen.aiming, "Leaving the window cancels the aim and pauses")
+	await _press(at, MOUSE_BUTTON_LEFT, false)
+	screen.resume()
+	await _press(at, MOUSE_BUTTON_LEFT, false)
+	await ticks(10)
+	check(screen.rules.attempts == 0 and not screen.rules.clock_started and screen.rules.time_left == screen.params.duration,
+			"Before the first throw it spends no throw and no clock")
+	var grades := record(screen.shot_resolved)
+	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position), Vector2(500, 200))
+	await ticks(10)
+	check(screen.ball.phase == BallSim.Phase.FLYING, "The ball is in the air")
+	screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	screen.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	var ball_at := screen.ball.position
+	var left := screen.rules.time_left
+	await ticks(90)
+	check(screen.ball.position == ball_at and screen.rules.time_left == left and grades.is_empty(), "Leaving the window holds the ball and the clock")
+	screen.resume()
+	check(await _wait_for(func() -> bool: return not grades.is_empty()), "Back in the game it flies on")
+	await ticks(60)
+	var gained := int((grades[0][1] as Dictionary).gained) if not grades.is_empty() else -1
+	check(grades.size() == 1 and screen.rules.attempts == 1 and screen.rules.points == gained, "and is counted once (%s)" % [grades])
+	basketball.close()
+	await ticks(1)
+
+
+## A ball that left the hands before 0:00 counts once; no ball is thrown after it.
+func _test_buzzer_beater() -> void:
+	var screen := await _start("%PlayShootout")
+	var grades := record(screen.shot_resolved)
+	var finishes := record(screen.round_finished)
+	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position), Vector2(500, 200))
+	screen.rules.time_left = 0.05
+	check(await _wait_for(func() -> bool: return screen.rules.buzzer_pending), "The clock reaches 0:00 with the ball in the air")
+	await _drag(screen, Vector2(0, -60), Vector2(500, 200))
+	check(await _wait_for(func() -> bool: return not grades.is_empty()), "The ball still lands")
+	await _drag(screen, Vector2(0, -60), Vector2(500, 200))
+	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "and then the round ends")
+	var summary: Dictionary = finishes[0][0] if not finishes.is_empty() else {}
+	check(grades.size() == 1 and finishes.size() == 1 and int(summary.get("attempts", -1)) == 1 and int(summary.get("makes", -1)) == 1,
+			"The last ball counts once and nothing is thrown after it (%s)" % [summary])
+	basketball.close()
+	await ticks(1)
 
 
 func gameplay_look() -> AvatarLook:

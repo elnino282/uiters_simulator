@@ -39,6 +39,9 @@
   phía rổ và thả (độ dài là lực, góc lệch là hướng). Vòng lực quanh bóng có vạch **vùng lực chuẩn** và đổi màu khi
   trúng tầm (kèm tiếng `ding` nhẹ, vành rổ sáng nhẹ và đường chấm quỹ đạo 62% chặng bay trong Arcade / 100% trong Luyện
   tập) hoặc cảnh báo cam đỏ khi kéo quá mạnh. Chuột phải hoặc Esc để hủy. Sân vẽ bằng code theo ảnh sân sau Tòa C.
+- **Cú ngắm bị hủy** (không ném, không tốn lượt, không chạy giờ) khi đổi góc, khi hệ thống hủy ngón đang ngắm (cuộc gọi,
+  cử chỉ mép màn hình; hủy ngón khác thì vẫn ngắm), và khi chuyển cửa sổ hoặc tab. Chuyển cửa sổ hoặc tab còn mở màn tạm
+  dừng: bóng đang bay thì dừng lại, quay về mới bay tiếp và chỉ tính một lần.
 - **Vuốt dễ:** vuốt lệch hướng rổ dưới 8° vẫn ném thẳng (quá 8° thì góc tính từ mép vùng này, không bị giật). Giữ yên
   ngón tay rồi thả thì cú ném lấy vị trí 0,08 s trước khi nhấc tay, bỏ cú giật lúc nhấc; vuốt nhanh (đi hơn 12 px trong
   0,08 s cuối) thì lấy đúng chỗ thả.
