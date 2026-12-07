@@ -97,6 +97,7 @@ func _test_config() -> void:
 	check_eq(BootSplash.WINDOW_TITLE, "UITERS", "The window and the browser tab are titled with the game's name")
 	check_eq(config.slogan_parts.size(), 3, "in three parts, one for each phrase of the voice")
 	check(config.voice != null and config.music != null, "The voice and the music are set")
+	check(config.music.get_length() > 240.0, "The music is the whole song")
 	var broken := config.duplicate() as BootSplashConfig
 	broken.slogan_cues = PackedFloat32Array([0.0, 0.5])
 	broken.logo_blocks = PackedInt32Array([8, 4])
@@ -254,6 +255,7 @@ func _test_title_and_music() -> void:
 	await _seconds(splash.config.music_fade_seconds)
 	check(is_equal_approx(splash.music_db(), splash.config.music_db), "The music is at its level on the title")
 	check((splash.get_node("%Music") as AudioStreamPlayer).finished.is_connected((splash.get_node("%Music") as AudioStreamPlayer).play), "When the music ends it starts again")
+	check_eq((splash.get_node("%Music") as AudioStreamPlayer).playback_type, AudioServer.PLAYBACK_TYPE_STREAM, "The Web build does not unpack the whole song into memory")
 	title.start_requested.emit()
 	await _seconds(splash.config.music_out_seconds + 0.1)
 	check(is_equal_approx(splash.music_db(), splash.config.music_silent_db), "Bắt đầu takes the music down")
