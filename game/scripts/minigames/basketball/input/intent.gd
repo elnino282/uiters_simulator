@@ -13,6 +13,10 @@ const JUMP := 4
 const DASH := 8
 const SUPER := 16
 const DOWN := 32
+## The player cannot use the keys now (another window, a menu, the chat, a stalled connection): nothing was let go on
+## purpose. A ball held for a shot comes down in the hands; the other bits are keys still down, which must be pressed
+## again to count.
+const CANCEL := 64
 
 ## Order of this Intent in its sender's stream (G9).
 var seq: int = 0

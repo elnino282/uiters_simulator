@@ -52,6 +52,12 @@ func run_tests() -> void:
 	_test_stamina()
 	_test_counters()
 	_test_air_super()
+	_test_seats_are_equal()
+	_test_walls()
+	_test_repeated_steals()
+	_test_pressure()
+	_test_rebounds()
+	_test_last_shot()
 
 
 ## A live 1v1 with seat 0 (team 0, attacking the rim at x 582) holding the ball after an inbound; athletes are then
@@ -557,7 +563,7 @@ func _test_steal() -> void:
 	_step(empty, {})
 	_step(empty, {1: Intent.make(Vector2.ZERO, Intent.THROW)})
 	_step(empty, {}, PARAMS.steal_active_tick)
-	check(empty.athletes[0].action == AthleteState.Action.STUN and _kinds().has(&"stun"), "An opponent without the ball is stunned too")
+	check(empty.athletes[0].stun_ticks == PARAMS.stagger_ticks and empty.athletes[0].action == AthleteState.Action.STUN and _kinds().has(&"stun"), "An opponent without the ball staggers")
 
 
 ## A stealer whose player saw the holder a few ticks ago (an online player): the lunge is judged by what it saw, but
@@ -976,7 +982,13 @@ func _test_air_super() -> void:
 	_step(far, {0: Intent.make(Vector2.ZERO, Intent.JUMP), 1: Intent.make(Vector2.ZERO, Intent.JUMP)})
 	_step(far, {}, 10)
 	_step(far, {0: Intent.make(Vector2.ZERO, Intent.SUPER)})
-	check(far.ball_mode == MatchSim.BallMode.SHOT and far.shot_super and far.athletes[0].energy < 1.0 and _kinds().has(&"super"), "W then I with a full bar: a super shot straight from the air")
+	var height := far.athletes[0].z
+	check(far.athletes[0].action == AthleteState.Action.SUPER and height > 0.0 and far.athletes[0].energy < 1.0 and _kinds().has(&"super"), "W then I with a full bar: it hangs in the air first")
+	_step(far, {0: Intent.make(Vector2.ZERO, Intent.SUPER)}, PARAMS.air_super_ticks - 1)
+	check(far.holder == 0 and far.athletes[0].z == height, "for %d ticks, the ball still in its hands" % PARAMS.air_super_ticks)
+	_step(far, {})
+	check(far.ball_mode == MatchSim.BallMode.SHOT and far.shot_super and far.athletes[0].energy < PARAMS.energy_per_second, "then a super shot from the air")
+	check_eq(_kinds().count(&"super"), 1, "One super, one bar")
 	_step(far, {}, 200)
 	check(not _kinds().has(&"block") and far.rules.score[0] == 3, "never blocked, no error: 3 points")
 	var dunk := _live()
@@ -986,7 +998,9 @@ func _test_air_super() -> void:
 	_step(dunk, {0: Intent.make(Vector2.ZERO, Intent.JUMP)})
 	_step(dunk, {}, TOP - 1)
 	_step(dunk, {0: Intent.make(Vector2.ZERO, Intent.SUPER)})
-	check(dunk.athletes[0].action == AthleteState.Action.DUNK and dunk.dunk_super and _last(&"super")[3] == 1, "Near the rim it is a super dunk")
+	check(dunk.holder == 0 and _last(&"super")[3] == 1, "Near the rim the same wind-up")
+	_step(dunk, {}, PARAMS.air_super_ticks)
+	check(dunk.athletes[0].action == AthleteState.Action.DUNK and dunk.dunk_super, "becomes a super dunk")
 	for tick in 40:
 		_step(dunk, {1: Intent.make(Vector2.ZERO, Intent.JUMP if tick == 6 else 0)})
 	check(not _kinds().has(&"dunk_block") and dunk.rules.score[0] == 2, "that no block stops")
@@ -999,4 +1013,253 @@ func _test_air_super() -> void:
 	_step(ground, {1: Intent.make(Vector2.ZERO, Intent.STEAL)})
 	_step(ground, {}, PARAMS.steal_active_tick)
 	check(ground.holder == 1 and _kinds().has(&"steal"), "where it can be stolen (G8T-4)")
+	for case: Array in [[3, true, "A swipe while it hangs in the air takes the ball"], [PARAMS.air_super_ticks + 1, false, "a swipe after it let go takes nothing"]]:
+		var read := _live()
+		read.athletes[0].pos = Vector2(300, 0)
+		read.athletes[1].pos = Vector2(330, 0)
+		read.athletes[0].energy = PARAMS.energy_max
+		_step(read, {0: Intent.make(Vector2.ZERO, Intent.JUMP), 1: Intent.make(Vector2.ZERO, Intent.JUMP)})
+		_step(read, {}, 14)
+		_step(read, {0: Intent.make(Vector2.ZERO, Intent.SUPER)})
+		_step(read, {}, int(case[0]))
+		_step(read, {1: Intent.make(Vector2.ZERO, Intent.STEAL)})
+		_step(read, {}, 2)
+		check_eq(_kinds().has(&"air_steal") and read.holder == 1, case[1], case[2])
+		check(read.athletes[0].energy < PARAMS.energy_per_second, "(the bar is spent either way)")
 
+
+## Puts a still ball on the floor at the centre, both athletes `left` and `right` px from it and free to take it.
+func _contest(sim: MatchSim, left: float, right: float) -> int:
+	sim.athletes[0].pos = Vector2(CENTRE - left, 0)
+	sim.athletes[1].pos = Vector2(CENTRE + right, 0)
+	for athlete in sim.athletes:
+		sim._reset_athlete(athlete)
+	sim.holder = -1
+	sim.lock_ticks = 0
+	sim._set_ball_world(Vector3(CENTRE, 0.0, PARAMS.ball.ball_radius), Vector3.ZERO)
+	sim.ball_mode = MatchSim.BallMode.LOOSE
+	_step(sim, {})
+	return sim.holder
+
+
+## The dunk of _dunk_against by the athlete of either seat, the court mirrored for seat 1: how it ended.
+func _dunk_result(dunker: int, jump_at: int) -> StringName:
+	var sure: MatchParams = PARAMS.duplicate()
+	sure.dunk_success = 1.0
+	var sim := _live(1, sure)
+	if dunker == 1:
+		sim.rules.possession = 1
+		sim._setup_inbound(-1)
+		_step(sim, {}, sure.inbound_ticks)
+	var side := MatchRules.attack_side(dunker)
+	sim.athletes[dunker].pos = Vector2(PARAMS.rim_x(side) - side * 40.0, 0)
+	sim.athletes[1 - dunker].pos = Vector2(PARAMS.rim_x(side) - side * 4.0, 0)
+	events.clear()
+	_step(sim, {dunker: Intent.make(Vector2.ZERO, Intent.JUMP)})
+	_step(sim, {}, TOP - 1)
+	_step(sim, {dunker: Intent.make(Vector2.ZERO, Intent.THROW)})
+	for tick in 80:
+		_step(sim, {1 - dunker: Intent.make(Vector2.ZERO, Intent.JUMP if tick == jump_at else 0)})
+		for kind: StringName in [&"dunk_block", &"score"]:
+			if _kinds().has(kind):
+				return kind
+	return &""
+
+
+## Nothing is decided by the seat number (P0 01, 02): a ball both reach at once goes to each side in turn, a dunk and
+## its block end the same whoever dunks, and two lunges at once both land.
+func _test_seats_are_equal() -> void:
+	check_eq([_contest(_live(), 14.0, 10.0), _contest(_live(), 10.0, 14.0)], [1, 0], "The nearer athlete takes a loose ball")
+	check_eq([_contest(_live(), 14.0, 13.0), _contest(_live(), 13.0, 14.0)], [1, 0], "also by a single pixel")
+	var sim := _live()
+	var takers := []
+	for attempt in 4:
+		takers.append(_contest(sim, 14.0, 14.0))
+	check(takers[0] != takers[1] and takers[0] == takers[2] and takers[1] == takers[3], "Reached at the same moment it goes to each side in turn (%s)" % [takers])
+	var copy := MatchSim.new(PARAMS, 1, 99)
+	copy.restore(sim.snapshot())
+	check(copy.snapshot() == sim.snapshot() and _contest(copy, 14.0, 14.0) == _contest(sim, 14.0, 14.0), "A snapshot keeps whose turn it is")
+	var firsts := [0, 0]
+	for rng_seed in 40:
+		firsts[_contest(_live(rng_seed), 14.0, 14.0)] += 1
+	check(firsts[0] >= 8 and firsts[1] >= 8, "and the first turn is drawn by lot (%s)" % [firsts])
+	var tips := [0, 0]
+	for rng_seed in 40:
+		var tip := MatchSim.new(PARAMS, 1, rng_seed)
+		_step(tip, {0: Intent.make(Vector2.RIGHT), 1: Intent.make(Vector2.LEFT)}, PARAMS.inbound_ticks + 120)
+		if tip.holder >= 0:
+			tips[tip.holder] += 1
+	check(tips[0] >= 8 and tips[1] >= 8, "Both running to the jump ball from the start: either side may win it (%s)" % [tips])
+
+	var same := true
+	var found := {}
+	for jump_at in range(0, 24):
+		var by_red := _dunk_result(0, jump_at)
+		found[by_red] = true
+		if by_red != _dunk_result(1, jump_at):
+			same = false
+			print("  dunk, jump at %d: seat 0 dunks → %s, seat 1 dunks → %s" % [jump_at, by_red, _dunk_result(1, jump_at)])
+	check(found.has(&"dunk_block") and found.has(&"score"), "(some jumps block the dunk, some do not)")
+	check(same, "A dunk ends the same whichever seat dunks")
+
+	var duel := _live()
+	duel.athletes[0].pos = Vector2(300, 0)
+	duel.athletes[1].pos = Vector2(330, 0)
+	duel.holder = -1
+	duel._set_ball_world(Vector3(315, 0, 260), Vector3(0, 0, 300))
+	duel.ball_mode = MatchSim.BallMode.LOOSE
+	_step(duel, {})
+	_step(duel, {0: Intent.make(Vector2.ZERO, Intent.STEAL), 1: Intent.make(Vector2.ZERO, Intent.STEAL)})
+	_step(duel, {}, PARAMS.steal_active_tick)
+	check(duel.athletes[0].action == AthleteState.Action.STUN and duel.athletes[1].action == AthleteState.Action.STUN
+			and duel.athletes[0].stun_ticks == duel.athletes[1].stun_ticks, "Two lunges at the same moment hit both")
+
+
+## Two athletes pressed against an end of the floor still keep apart (P0 03).
+func _test_walls() -> void:
+	var low := PARAMS.min_x() + PARAMS.athlete_radius
+	var high := PARAMS.max_x() - PARAMS.athlete_radius
+	for pinned in 2:
+		for case: Array in [[low, 1.0, Vector2.LEFT], [high, -1.0, Vector2.RIGHT]]:
+			for gap: float in [0.0, 5.0, 20.0]:
+				var sim := _live()
+				sim.athletes[pinned].pos = Vector2(case[0], 0)
+				sim.athletes[1 - pinned].pos = Vector2(float(case[0]) + float(case[1]) * gap, 0)
+				_step(sim, {})
+				var apart := absf(sim.athletes[0].pos.x - sim.athletes[1].pos.x)
+				check(apart >= PARAMS.athlete_radius * 2.0 - 0.01, "At x %.0f with seat %d in the corner, %.0f px apart: pushed to %.1f" % [case[0], pinned, gap, apart])
+				_step(sim, {0: Intent.make(case[2]), 1: Intent.make(case[2])}, 30)
+				apart = absf(sim.athletes[0].pos.x - sim.athletes[1].pos.x)
+				var inside := sim.athletes.all(func(x: AthleteState) -> bool: return x.pos.x >= low - 0.01 and x.pos.x <= high + 0.01)
+				check(apart >= PARAMS.athlete_radius * 2.0 - 0.01 and inside, "and running into the wall keeps them apart on the floor (%.1f)" % apart)
+
+
+## Someone without the ball, hit again and again by a stealer mashing J, can act between two hits (07).
+func _test_repeated_steals() -> void:
+	for seat in 2:
+		var sim := _live()
+		sim.holder = -1
+		sim._set_ball_world(Vector3(60 if seat == 1 else 580, 0, 20), Vector3.ZERO)  # both look at the ball: the stealer towards the other
+		sim.ball_mode = MatchSim.BallMode.LOOSE
+		sim.athletes[0].pos = Vector2(300, 0)
+		sim.athletes[1].pos = Vector2(330, 0)
+		var victim := sim.athletes[1 - seat]
+		var hits := 0
+		var free := 0
+		var least := 1000
+		for tick in 240:
+			var before := _kinds().count(&"stun")
+			_step(sim, {seat: Intent.make(Vector2.ZERO, Intent.THROW if tick % 2 == 0 else 0)})
+			if _kinds().count(&"stun") > before:
+				if hits > 0:
+					least = mini(least, free)
+				hits += 1
+				free = 0
+			elif victim.action == AthleteState.Action.FREE:
+				free += 1
+		check(hits >= 3 and least >= 10, "Seat %d mashing J: the other is free at least 10 ticks between two hits (%d hits, %d ticks)" % [seat, hits, least])
+
+
+## The distance that narrows the meter's green window, and the meter shows just what the release is judged by (08).
+func _test_pressure() -> void:
+	for seat in 2:
+		var side := MatchRules.attack_side(seat)
+		var sim := _live()
+		var me := sim.athletes[seat]
+		var other := sim.athletes[1 - seat]
+		me.pos = Vector2(CENTRE, 0)
+		other.pos = Vector2(CENTRE + side * 30.0, 0)
+		check_eq(sim.pressure_distance(me), 30.0, "Seat %d: a defender in front presses from where it stands" % seat)
+		other.pos = Vector2(CENTRE - side * 30.0, 0)
+		check_eq(sim.pressure_distance(me), 30.0 * PARAMS.pressure_behind, "one behind presses less")
+		other.pos = Vector2(CENTRE + side * 30.0, 0)
+		other.z = PARAMS.body_height
+		check_eq(sim.pressure_distance(me), INF, "one jumping overhead does not")
+		other.z = 10.0
+		other.baited = true
+		check_eq(sim.pressure_distance(me), INF, "nor one that bit on a pump fake")
+		sim._land(other)
+		check_eq(sim.pressure_distance(me), INF, "until it has landed from it")
+		var copy := MatchSim.new(PARAMS, 1, 9)
+		copy.restore(sim.snapshot())
+		check_eq(copy.pressure_distance(copy.athletes[seat]), INF, "(also for an online player)")
+		other.action = AthleteState.Action.STUN
+		check_eq(sim.pressure_distance(me), INF, "nor a stunned one")
+	for hold in range(10, 32):
+		var sim := _live(hold)
+		sim.athletes[0].pos = Vector2(400, 0)
+		sim.athletes[1].pos = Vector2(480, 0)
+		for tick in hold:
+			_step(sim, {0: Intent.make(Vector2.ZERO, Intent.THROW), 1: Intent.make(Vector2.LEFT)})
+		var green := VersusHud.green_of(sim, 0)
+		var off := absf(sim.athletes[0].action_tick + 1.0 - VersusHud.sweet_of(sim, 0)) - green
+		_step(sim, {1: Intent.make(Vector2.LEFT)})
+		check_eq(_last(&"shot")[3], roundi(clampf(1.0 - off / PARAMS.falloff_ticks, 0.0, 1.0) * 100.0), "Released at tick %d it is worth what the meter showed" % hold)
+
+
+## A shot of `team` in the air over its rim, `out` px on the court's side of the rim's centre, off the rim or not.
+func _over_rim(team: int, out: float, height: float, touched: bool) -> MatchSim:
+	var sim := _live()
+	var side := MatchRules.attack_side(team)
+	sim.holder = -1
+	sim.shooter = team
+	sim.shot_points = 2
+	sim.athletes[team].pos = Vector2(CENTRE, 0)
+	var other := sim.athletes[1 - team]
+	other.pos = Vector2(PARAMS.rim_x(side) - side * out, 0)
+	other.z = 70.0
+	other.vz = 0.0
+	other.action = AthleteState.Action.JUMP
+	sim._set_ball_world(Vector3(PARAMS.rim_x(side) - side * out, 0.0, PARAMS.ball.rim_z + height), Vector3(0, 0, -60))
+	sim.ball.touched_rim = touched
+	sim.ball_mode = MatchSim.BallMode.SHOT
+	return sim
+
+
+## A ball off the rim or the board: inside the ring nobody takes it; outside it is a rebound at once, not a block (09).
+func _test_rebounds() -> void:
+	for team in 2:
+		var dropping := _over_rim(team, 0.0, 16.0, true)
+		_step(dropping, {}, 20)
+		check(dropping.rules.score[team] == 2 and _kinds().count(&"score") == 1 and not _kinds().has(&"pickup"), "Team %d: a ball off the rim that drops in scores, a hand under it or not" % team)
+		var out := _over_rim(team, 34.0, 0.0, true)
+		_step(out, {}, 3)
+		check(out.holder == 1 - team and out.rules.possession == 1 - team and _kinds().count(&"pickup") == 1, "one that bounced out is taken at once")
+		check(not _kinds().has(&"block") and out.athletes[1 - team].energy < PARAMS.energy_start + PARAMS.energy_block, "as a rebound, not a block")
+		check(not _kinds().has(&"score"), "and nothing scores")
+		var clean := _over_rim(team, 0.0, 16.0, false)
+		_step(clean, {}, 20)
+		check(clean.rules.score[team] == 2 and _kinds().count(&"score") == 1, "A clean shot scores")
+		var early := _over_rim(team, 100.0, 0.0, false)
+		_step(early, {}, 3)
+		check(_kinds().count(&"block") == 1 and not _kinds().has(&"score"), "A fresh shot away from the rim is still blocked, once")
+
+
+## 0:00 waits for a shot already begun, and the period ends exactly once (12).
+func _test_last_shot() -> void:
+	# [what, ticks left when J goes down, defender's x from the shooter, its jump tick, hold, winner after 400 ticks]
+	for case: Array in [["pressed on the last tick, it goes in", 1, -400.0, -1, PARAMS.sweet_tick, 0],
+			["pressed on the last tick, it misses", 1, -400.0, -1, 4, -1],
+			["blocked after the clock ran out", 1, 28.0, 6, PARAMS.sweet_tick, -1]]:
+		var sim := _live(3)
+		sim.athletes[0].pos = Vector2(HOOP.x - 120.0, 0)
+		sim.athletes[1].pos = Vector2(HOOP.x - 120.0 + float(case[2]), 0)
+		sim.rules.ticks_left = int(case[1])
+		var waited := false
+		for tick in 200:
+			var shoot := Intent.make(Vector2.ZERO, Intent.THROW if tick <= int(case[4]) else 0)
+			_step(sim, {0: shoot, 1: Intent.make(Vector2.ZERO, Intent.JUMP if tick == int(case[3]) else 0)})
+			waited = waited or sim.is_last_shot()
+			if sim.rules.is_over() or sim.rules.overtime > 0:
+				break
+		var ends := _kinds().count(&"over") + _kinds().count(&"overtime")
+		check(waited and ends == 1, "Last shot, %s: the clock waits, then the period ends once" % case[0])
+		check_eq(sim.rules.winner, case[5], "(%s)" % ("it wins" if int(case[5]) == 0 else "still a tie: an overtime"))
+		check(not sim.is_last_shot(), "and it is the last shot no more")
+	var late := _live()
+	late.athletes[0].pos = Vector2(HOOP.x - 120.0, 0)
+	late.rules.score[1] = 2
+	late.rules.ticks_left = 1
+	_step(late, {})
+	_step(late, {0: Intent.make(Vector2.ZERO, Intent.THROW)}, 30)
+	check(late.rules.is_over() and late.rules.winner == 1 and not _kinds().has(&"shot") and _kinds().count(&"over") == 1, "J after 0:00 shoots nothing")

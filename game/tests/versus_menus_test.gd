@@ -107,6 +107,7 @@ func run_tests() -> void:
 	await _test_pause()
 	await _test_result()
 	await _test_tutorial_screens()
+	await _test_lobby_confirm()
 	check(true, "Ran to the end")
 
 
@@ -222,6 +223,21 @@ func _test_mode_menu() -> void:
 	menu.show_offer()
 	await _click(menu.get_node("%OfferYes"))
 	check_eq(learn.size(), 2, "Kiểu đấu: the card's Học chơi opens the lessons")
+	menu.close_offer()
+	# Thử 30 giây is basketball's: football and badminton use this menu too.
+	var quick := record(menu.quick_chosen)
+	check(not (menu.get_node("%Quick") as Control).visible and not (menu.get_node("%OfferQuick") as Control).visible, "Kiểu đấu: no Thử 30 giây until it is asked for")
+	menu.enable_quick()
+	await ticks(2)
+	_check_screen(menu, {}, "Kiểu đấu with Thử 30 giây")
+	await _click(menu.get_node("%Quick"))
+	check_eq(quick.size(), 1, "Kiểu đấu: Thử 30 giây")
+	menu.show_offer()
+	await ticks(2)
+	_check_screen(menu.get_node("Offer"), {}, "Kiểu đấu first-time card with Thử 30 giây")
+	check(_focused() == menu.get_node("%OfferQuick"), "Kiểu đấu: the card's focus is on Thử 30 giây")
+	await tap_action(&"ui_accept")
+	check_eq(quick.size(), 2, "Kiểu đấu: Enter takes it")
 	menu.close_offer()
 	menu.hide()
 	await tap_action(&"pause")
@@ -429,6 +445,16 @@ func _test_result() -> void:
 	check_eq([heading.text, _text(result, "%PointsValue")], ["Thắng!", "11"], "Kết quả: the green team's player wins with 11")
 
 	result.show_result(_summary(0, 0, [11, 8], true))
+	result.show_unsaved()
+	await ticks(2)
+	check(not elo.visible and unrated.visible and unrated.text == VersusResult.UNSAVED, "Kết quả chưa lưu: no Elo side, and one line says the rating was not saved")
+	_check_screen(result, {}, "Kết quả chưa lưu")
+	result.show_result(_summary(1, -1, [6, 11], true))
+	await ticks(2)
+	check(heading.text == VersusResult.SIDE_WON[1] and not elo.visible, "Kết quả của người xem: which side won, no Thua! and no Elo side")
+	_check_screen(result, {}, "Kết quả của người xem")
+
+	result.show_result(_summary(0, 0, [11, 8], true))
 	await ticks(2)
 	check(elo.visible and not unrated.visible, "Kết quả online: the Elo side shows, the NPC line does not")
 	check_eq([_text(result, "%EloChange"), result.row_count()], ["…", 0], "Kết quả online: Elo waits for the server")
@@ -500,3 +526,47 @@ func _test_tutorial_screens() -> void:
 	_check_screen(tutorial.get_node("%Done"), {"%DoneTitle": "Xong chương 3 · Khắc chế & Siêu", "%Play": "Vào trận",
 			"%DoneChapters": "Chọn chương"}, "Học chơi · xong chương")
 	await _close(tutorial)
+
+
+## Someone left the lobby and the host starts all the same: the card asks before a match against the computer.
+func _test_lobby_confirm() -> void:
+	var lobby := await _open_lobby()
+	var starts := record(lobby.start_requested)
+	var readies := record(lobby.ready_toggled)
+	var backs := record(lobby.back_requested)
+	var card := lobby.get_node("%Confirm") as Control
+	var state := {"mode": "friend_1v1", "host": 1, "can_start": true, "rated": false, "candidates": [], "confirm_npc": false, "seats": [
+		{"seat": 0, "team": 0, "npc": false, "name": "An", "ready": true, "peer_id": 1},
+		{"seat": 1, "team": 1, "npc": true, "name": "", "ready": false, "peer_id": 0}]}
+	lobby.my_peer = 1
+	lobby.show_state(state)
+	check(not card.visible, "Phòng chờ: no question at first")
+	state.confirm_npc = true
+	lobby.my_peer = 2
+	lobby.show_state(state)
+	check(not card.visible, "Phòng chờ: only the host is asked")
+	lobby.my_peer = 1
+	lobby.show_state(state)
+	await ticks(2)
+	check(card.visible and _focused() == lobby.get_node("%ConfirmNo"), "Phòng chờ: the host is asked, on Chờ bạn")
+	_check_screen(card, {}, "Phòng chờ question")
+	await _click(lobby.get_node("%Start"))
+	check(starts.is_empty(), "Phòng chờ: the card covers Bắt đầu")
+	await _click(lobby.get_node("%ConfirmYes"))
+	check_eq(starts.size(), 1, "Phòng chờ: Đấu máy · Không tính Elo starts")
+	await _click(lobby.get_node("%ConfirmNo"))
+	check(not card.visible and readies.back() == [false] and starts.size() == 1, "Phòng chờ: Chờ bạn takes Sẵn sàng back")
+	lobby.show_state(state)
+	await ticks(2)
+	await tap_action(&"pause")
+	check(not card.visible and backs.is_empty(), "Phòng chờ: Esc closes the question, not the lobby")
+	await tap_action(&"pause")
+	check_eq(backs.size(), 1, "Phòng chờ: the next Esc leaves")
+	await _close(lobby)
+
+
+func _open_lobby() -> VersusLobby:
+	var lobby := (load(DIR + "versus_lobby.tscn") as PackedScene).instantiate() as VersusLobby
+	root.add_child(lobby)
+	await ticks(2)
+	return lobby

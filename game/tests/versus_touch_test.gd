@@ -14,6 +14,8 @@ func run_tests() -> void:
 	TouchSettings.reset_session_touch()
 	await _test_versus_touch_hud()
 	await _test_tutorial_touch()
+	await _test_interrupted()
+	await _test_taps_in_slow_motion()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
@@ -102,4 +104,79 @@ func _test_tutorial_touch() -> void:
 	check(not skip_btn.visible, "SkipDemo hides during PLAY")
 	check(touch_hud.visible, "VersusTouchHud shows during PLAY")
 	tut.queue_free()
+	await ticks(1)
+
+
+## A match with the player's athlete (seat 0) holding the ball, J held for `ticks_held`.
+func _shooting(local: LocalSettings, ticks_held: int) -> VersusScreen:
+	var screen := (load(VERSUS_SCENE) as PackedScene).instantiate() as VersusScreen
+	screen.settings = local
+	root.add_child(screen)
+	screen.start(&"npc_1v1", &"easy", 1)
+	screen.inputs = [screen.player_input()]
+	screen.sim.stage_drill(PackedFloat32Array([400.0, 60.0]), 0, PackedFloat32Array([0.0, 0.0]))
+	await ticks(1)
+	Input.action_press(&"bb_throw")
+	await ticks(ticks_held)
+	return screen
+
+
+## The keys are taken away in the middle of a shot (13): nothing is let go, and only a new press shoots.
+func _test_interrupted() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.OFF)
+	for how: StringName in [&"focus", &"pause", &"touch"]:
+		var screen := await _shooting(local, 8)
+		var shots := record(screen.sim.event)
+		check_eq(screen.sim.athletes[0].action, AthleteState.Action.JUMP_SHOT, "%s: (the shot is on its way up)" % how)
+		match how:
+			&"focus":
+				screen.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+				Input.action_release(&"bb_throw")  # what the engine does when the window loses the focus
+				check(screen.paused, "Leaving the window pauses a match against the computer")
+				await ticks(3)
+				screen.resume()
+			&"pause":
+				screen.pause()
+				await ticks(3)
+				Input.action_release(&"bb_throw")
+				await ticks(2)
+				screen.resume()
+			&"touch":
+				(screen.get_node("%TouchHud") as VersusTouchHud).interrupted.emit()
+				Input.action_release(&"bb_throw")
+		await ticks(60)
+		check(screen.sim.holder == 0 and not shots.any(func(row: Array) -> bool: return row[1] == &"shot"), "%s: no shot goes off, the ball stays in the hands" % how)
+		Input.action_press(&"bb_throw")
+		await ticks(12)
+		Input.action_release(&"bb_throw")
+		await ticks(30)
+		check_eq(shots.filter(func(row: Array) -> bool: return row[1] == &"shot").size(), 1, "%s: a new press shoots once" % how)
+		screen.queue_free()
+		await ticks(2)
+	# A key held all the way through must be pressed again.
+	var kept := await _shooting(local, 8)
+	var seen := record(kept.sim.event)
+	kept.pause()
+	await ticks(3)
+	kept.resume()
+	await ticks(60)
+	check(kept.sim.holder == 0 and seen.filter(func(row: Array) -> bool: return row[1] == &"shot").is_empty(), "J held through the pause shoots nothing by itself")
+	Input.action_release(&"bb_throw")
+	await ticks(60)
+	check(seen.filter(func(row: Array) -> bool: return row[1] == &"shot").is_empty(), "nor when it is let go")
+	kept.queue_free()
+	await ticks(2)
+
+
+## A key tapped between two steps of the slow motion still counts (20).
+func _test_taps_in_slow_motion() -> void:
+	var keys := LocalInput.new()
+	keys.intent(null)
+	Input.action_press(&"bb_jump")
+	keys.latch()
+	Input.action_release(&"bb_jump")
+	keys.latch()
+	check(keys.intent(null).has(Intent.JUMP), "A tap between two steps is not lost")
+	check(not keys.intent(null).has(Intent.JUMP), "and counts once")
 	await ticks(1)

@@ -57,7 +57,7 @@ func write(buffer: StreamPeerBuffer) -> void:
 	for value: float in [pos.x, pos.y, vel.x, vel.y, z, vz, facing.x, facing.y, energy, from_z, stamina]:
 		buffer.put_float(value)
 	buffer.put_u8(action)
-	buffer.put_u16(action_tick)
+	buffer.put_16(action_tick)  # below 0 while a baited athlete lands
 	buffer.put_u16(steal_cd)
 	buffer.put_u16(dash_cd)
 	buffer.put_u16(mini(stamina_idle, 65535))
@@ -81,7 +81,7 @@ func read(buffer: StreamPeerBuffer) -> void:
 	from_z = buffer.get_float()
 	stamina = buffer.get_float()
 	action = buffer.get_u8() as Action
-	action_tick = buffer.get_u16()
+	action_tick = buffer.get_16()
 	steal_cd = buffer.get_u16()
 	dash_cd = buffer.get_u16()
 	stamina_idle = buffer.get_u16()

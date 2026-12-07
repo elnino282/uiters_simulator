@@ -27,3 +27,4 @@ fake_bite_rate = 0.5
 stance_rate = 0.3
 evade_rate = 0.3
 contest_range = 70.0
+dunk_read_rate = 0.35

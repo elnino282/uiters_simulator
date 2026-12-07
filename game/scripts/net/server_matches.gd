@@ -4,7 +4,8 @@ extends RefCounted
 ## simulation, ticked 60 times a second from NetServer. A logged-in room member standing at a court opens or joins
 ## that court's lobby; while a match runs there, others can only watch. A finished match is saved (AccountStore,
 ## one transaction) and, when it was rated (people on every seat), changes its players' Elo (EloRules); everyone gets
-## the result with their own rating before and after and the rating leaderboard. A seat belongs to the account: when
+## the result with their own rating before and after and the rating leaderboard. One that could not be saved changes no
+## rating and says so ("saved": false), and one both players dropped out of is cancelled. A seat belongs to the account: when
 ## a member joins a room again within 30 seconds of dropping out, it gets its seat back (member_ready).
 ## Invitations go to room members and are rate-limited per inviter.
 
@@ -249,6 +250,12 @@ func _rating_of(account_id: int) -> Dictionary:
 func _on_ended(result: Dictionary, key: String) -> void:
 	var found := _matches[key]
 	var players: Array = result.players
+	if bool(result.cancelled):
+		for peer_id in found.spectators:
+			_send(str(result.room), peer_id, &"ended", [{"cancelled": true, "winner": -1, "score": result.score,
+					"mode": result.mode, "rated": false, "my_team": -1}])
+		_drop(key)
+		return
 	var before: Dictionary[int, int] = {}
 	for entry: Dictionary in players:
 		before[int(entry.account_id)] = accounts.rating(int(entry.account_id), GAME, params.elo_start)
@@ -276,13 +283,17 @@ func _on_ended(result: Dictionary, key: String) -> void:
 			"score_a": int(result.score[0]), "score_b": int(result.score[1]), "winner": int(result.winner),
 			"rated": bool(result.rated), "started_at": _started_at.get(key, now), "ended_at": now}, rows)
 	var common := {"winner": int(result.winner), "score": result.score, "mode": result.mode, "rated": bool(result.rated),
-			"seconds": int(result.ticks) / 60}
+			"seconds": int(result.ticks) / 60, "saved": match_id > 0}
+	if match_id <= 0:
+		push_warning("A match at %s could not be saved: no rating changes." % result.court)
 	for entry: Dictionary in players:
 		if int(entry.peer_id) == 0:
 			continue
 		var account := int(entry.account_id)
-		_send(str(result.room), int(entry.peer_id), &"ended", [common.merged({"my_team": int(entry.team), "left": bool(entry.left),
-				"elo_before": before[account], "elo_after": after[account], "board": _rating_of(account).board})])
+		var own := {"my_team": int(entry.team), "left": bool(entry.left)}
+		if match_id > 0:
+			own.merge({"elo_before": before[account], "elo_after": after[account], "board": _rating_of(account).board})
+		_send(str(result.room), int(entry.peer_id), &"ended", [common.merged(own)])
 	for peer_id in found.spectators:
 		_send(str(result.room), peer_id, &"ended", [common.merged({"my_team": -1})])
 	if match_id > 0:

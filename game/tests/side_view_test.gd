@@ -25,6 +25,8 @@ func run_tests() -> void:
 	await _test_screen()
 	await _test_events()
 	await _test_feel_keeps_the_match()
+	await _test_defence_words()
+	await _test_reduced_motion()
 	check(true, "Ran to the end")
 
 
@@ -289,3 +291,52 @@ class _Fixed:
 
 	func intent(_sim: MatchSim) -> Intent:
 		return intent_value
+
+
+## A defence that went wrong says so too, on a quieter plate than a good play.
+func _test_defence_words() -> void:
+	var screen := _screen(7)
+	await ticks(1)
+	_step(screen, PARAMS.inbound_ticks + 2)
+	screen.sim.event.emit(screen.sim.tick, &"whiff", 0, 0)
+	check("CƯỚP HỤT!" in screen.hud.words(), "A lunge that reaches nobody says CƯỚP HỤT!")
+	screen.sim.event.emit(screen.sim.tick, &"bait", 1, 0)
+	check("BỊ BẮT BÀI!" in screen.hud.words() and not "BẮT BÀI!" in screen.hud.words(), "The player who bit on a fake reads BỊ BẮT BÀI!")
+	_step(screen, 90)
+	screen.sim.event.emit(screen.sim.tick, &"bait", 0, 1)
+	check("BẮT BÀI!" in screen.hud.words() and not "BỊ BẮT BÀI!" in screen.hud.words(), "and the player whose fake worked BẮT BÀI!")
+	screen.queue_free()
+	await ticks(1)
+
+
+## Giảm chuyển động (the settings' switch): nothing shakes, holds or slows down, the words stay, and the match is the same.
+func _test_reduced_motion() -> void:
+	var path := "user://test_side_view_settings.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var settings := LocalSettings.new(path)
+	settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, true)
+	var screen := (load(SCENE) as PackedScene).instantiate() as VersusScreen
+	screen.settings = settings
+	root.add_child(screen)
+	screen.set_physics_process(false)
+	screen.start(&"npc_1v1", &"normal", 99)
+	var full := _screen(99)
+	await ticks(1)
+	check(screen.hud.reduced_motion and not full.hud.reduced_motion, "Giảm chuyển động is read from the settings; without it all moves")
+	_step(screen, PARAMS.inbound_ticks + 2)
+	_step(full, PARAMS.inbound_ticks + 2)
+	for kind: StringName in [&"block", &"dunk"]:
+		screen.sim.event.emit(screen.sim.tick, kind, 1, 0)
+		full.sim.event.emit(full.sim.tick, kind, 1, 0)
+	check(full.shake_left > 0 and full.hitstop_left > 0, "(a block and a dunk shake and hold the court)")
+	check(screen.shake_left == 0 and screen.hitstop_left == 0, "Reduced: neither")
+	check("CHẶN!" in screen.hud.words() and "ÚP RỔ!" in screen.hud.words(), "The words are still there")
+	for i in 300:
+		_step(screen, 1)
+		while full.sim.tick < screen.sim.tick:
+			_step(full, 1)
+	check(screen.sim.snapshot() == full.sim.snapshot(), "and the match is byte for byte the same")
+	screen.queue_free()
+	full.queue_free()
+	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

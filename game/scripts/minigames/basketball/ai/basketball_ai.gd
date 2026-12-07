@@ -12,6 +12,8 @@ extends RefCounted
 ## three times a possession), plants the block stance against a dash, and runs to a loose ball (jumping for a high
 ## one). Its own seeded RNG keeps a match repeatable. Difficulty is only AIParams.
 
+enum Read { NONE, DUNK, NOTHING }
+
 const STRIDE := MatchSim.STRIDE
 ## A pump fake is held this long.
 const FAKE_HOLD := 14
@@ -19,6 +21,10 @@ const FAKE_HOLD := 14
 const STANCE_HOLD := 30
 ## Bites on pump fakes per possession.
 const BITES := 3
+## A holder seen this much farther out than a dunk's reach, coming in or in the air, may be about to dunk.
+const DUNK_READ_MARGIN := 50.0
+## Ticks between the two sights that tell which way the holder runs.
+const DUNK_LOOK_TICKS := 4
 
 var params: AIParams
 var seat: int
@@ -45,6 +51,9 @@ var _spot: float = -1.0
 ## Bites on pump fakes left in this possession, and the holder it counts them for.
 var _bites_left: int = BITES
 var _last_holder: int = -1
+## The holder's present run at its rim: not judged yet, read as a dunk or not; and whether it was seen jumping.
+var _read: Read = Read.NONE
+var _read_jump: bool = false
 
 
 func _init(ai_params: AIParams, ai_seat: int, rng_seed: int) -> void:
@@ -64,6 +73,8 @@ func decide(sim: MatchSim) -> Intent:
 	if sim.holder != _last_holder:
 		_last_holder = sim.holder
 		_bites_left = BITES
+		_read = Read.NONE
+		_read_jump = false
 	if me.action in [AthleteState.Action.JUMP_SHOT, AthleteState.Action.AIR_SHOT] and sim.holder == seat:
 		# The shot's jump (or the air shot): hold J until the tick chosen when it began.
 		_held.clear()
@@ -79,7 +90,9 @@ func decide(sim: MatchSim) -> Intent:
 	if sim.holder != seat:
 		_spot = -1.0
 	_think_left -= 1
-	if _think_left <= 0:
+	if _meet_dunk(sim, me):
+		_think_left = maxi(_think_left, 1)
+	elif _think_left <= 0:
 		_think_left = params.think_ticks
 		_think(sim, me)
 	var buttons := 0
@@ -233,6 +246,38 @@ func _jump(sim: MatchSim, drift_x: float, for_dunk: bool) -> void:
 	_target_x = drift_x
 	_press(Intent.JUMP)
 	_moving = false
+
+
+## Whether it answers a dunk now: the holder it sees (as late as everything else) runs or jumps at its rim, and it
+## read that as a dunk (dunk_read_rate, once for each run and each jump). It waits under the rim and jumps when it sees
+## the holder in the air. It reads places, not keys: a jump that ends in a shot, a pump fake or a landing fools it.
+func _meet_dunk(sim: MatchSim, me: AthleteState) -> bool:
+	if params.dunk_read_rate <= 0.0 or sim.holder < 0 or sim.team_of(sim.holder) == me.team:
+		return false
+	var p := sim.params
+	var at := sim.holder * STRIDE
+	var seen := sim.history_at(sim.tick - params.reaction_ticks)
+	var before := sim.history_at(sim.tick - params.reaction_ticks - DUNK_LOOK_TICKS)
+	var rim_x := sim.attack_hoop(1 - me.team).x
+	var jumping := seen[at + 2] > 0.0
+	var gap := absf(seen[at] - rim_x)
+	var coming := gap < absf(before[at] - rim_x) - p.dribble_speed * MatchSim.STEP * DUNK_LOOK_TICKS * 0.5
+	if int(seen[at + 3]) == AthleteState.Action.FAKE or gap > p.dunk_range + DUNK_READ_MARGIN or (_read_jump and not jumping):
+		_read = Read.NONE
+		_read_jump = false
+		return false
+	if not coming and not jumping and _read == Read.NONE:
+		return false
+	if _read == Read.NONE or (jumping and not _read_jump and _read == Read.NOTHING):
+		_read = Read.DUNK if rng.randf() < params.dunk_read_rate else Read.NOTHING
+	if jumping and not _read_jump:
+		_read_jump = true
+		if _read == Read.DUNK and absf(me.pos.x - rim_x) <= p.dunk_range:
+			_press(Intent.JUMP)
+	if _read != Read.DUNK:
+		return false
+	_walk_to(rim_x)
+	return true
 
 
 func _defend(sim: MatchSim, me: AthleteState, seen: PackedFloat32Array) -> void:

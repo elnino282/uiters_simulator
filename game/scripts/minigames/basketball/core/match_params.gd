@@ -80,6 +80,8 @@ extends Resource
 ## A defender closer than this (along x) narrows the green window, down to this share of it.
 @export var pressure_range: float = 60.0
 @export_range(0.0, 1.0) var pressure_min: float = 0.4
+## A defender behind the shooter (away from the rim) presses as if it stood this many times as far.
+@export var pressure_behind: float = 2.0
 ## Distance narrows it too: full width up to easy_range from the rim, down to far_green_min of it at hard_range.
 @export var easy_range: float = 110.0
 @export var hard_range: float = 300.0
@@ -113,6 +115,8 @@ extends Resource
 @export var energy_bait: float = 10.0
 ## The super shot leaves the hands at this tick of its jump.
 @export var super_ticks: int = 20
+## From a jump the athlete hangs in the air this long first: the moment in which a swipe can still take the ball.
+@export var air_super_ticks: int = 12
 
 @export_group("Dunk")
 ## G8T: J in the air with the ball this close (|x − rim x|) to the rim attacked, feet at least dunk_min_z up, is a
@@ -132,16 +136,18 @@ extends Resource
 
 @export_group("Steal")
 ## G8T, G8T-2: at steal_active_tick the lunge hits every opponent on the floor within steal_range_x in front (feet no
-## higher than steal_reach_z): it is stunned for steal_stun_ticks and the stealer takes a held ball. A miss costs only
-## the lunge.
+## higher than steal_reach_z). A holder is stunned for steal_stun_ticks and loses the ball; anyone else only staggers for
+## stagger_ticks. The next lunge may start steal_cooldown_ticks after this one began, so the one hit has a moment to
+## act before it.
 @export var steal_range_x: float = 44.0
 @export var steal_reach_z: float = 20.0
 @export var steal_ticks: int = 16
 @export var steal_active_tick: int = 8
 ## The stealer slides forward for this many ticks of the lunge.
 @export var steal_lunge_ticks: int = 4
-@export var steal_cooldown_ticks: int = 0
+@export var steal_cooldown_ticks: int = 26
 @export var steal_stun_ticks: int = 30
+@export var stagger_ticks: int = 12
 ## G8T-4: a lunge that reaches nobody leaves the stealer off balance this long.
 @export var whiff_stun_ticks: int = 18
 ## G8T-4: a jumper without the ball swipes (J or K, once a jump) at a ball held in the air within this reach of its

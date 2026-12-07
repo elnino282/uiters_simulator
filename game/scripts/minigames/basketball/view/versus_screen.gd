@@ -45,6 +45,9 @@ const NPC_NAMES: PackedStringArray = ["Gia Huy", "Minh Anh", "Lan Chi", "Quốc 
 const END_TICKS := 90
 ## Pixels kept between two name tags that would touch.
 const TAG_SPACING := 2.0
+## The player went to another window, tab or app.
+const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED,
+		NOTIFICATION_WM_WINDOW_FOCUS_OUT]
 
 var sim: MatchSim
 var mode: StringName = &"npc_1v1"
@@ -69,6 +72,8 @@ var stats := _new_stats()
 var opponent_stats := _new_stats()
 ## The online match's client, or null offline.
 var online: MatchClient
+## The online match is gone (show_gone): only its card is left.
+var gone: bool = false
 var views: Array[AthleteView] = []
 ## View ticks the court's drawing still stands still (hitstop), and the shake still running.
 var hitstop_left: int = 0
@@ -125,6 +130,7 @@ func _ready() -> void:
 		_how_to.connect(&"back_requested", _close_how_to)
 	for node: Node in [court_back, court_front, shadows, ball_view, fx]:
 		node.call(&"setup", art, feel)
+	_touch_hud.interrupted.connect(_interrupt)
 	add_child(audio)
 	audio.setup(SOUNDS, 0)
 
@@ -196,6 +202,7 @@ func pause() -> void:
 		return
 	paused = true
 	_local.enabled = false
+	_local.interrupt()
 	if not is_online():
 		audio.set_paused(true)
 	if _pause != null and not tutorial:
@@ -216,13 +223,30 @@ func resume() -> void:
 	_refresh_touch_hud()
 
 
+## The online match ended while the player was disconnected: the card that says so, with Về sân (P0 05).
+func show_gone() -> void:
+	gone = true
+	paused = true
+	_local.enabled = false
+	if _how_to != null:
+		_how_to.hide()
+	if _pause != null:
+		_pause.call(&"open_ended")
+	audio.set_paused(true)
+	_refresh_touch_hud()
+
+
 ## The court's drawing stands still for `ticks` view ticks (the match goes on).
 func hitstop(ticks: int) -> void:
+	if hud.reduced_motion:
+		return
 	hitstop_left = maxi(hitstop_left, ticks)
 
 
 ## The court (not the HUD) shakes `amplitude` pixels, fading over `ticks`.
 func shake(amplitude: float, ticks: int) -> void:
+	if hud.reduced_motion:
+		return
 	_shake_amplitude = amplitude
 	_shake_ticks = maxi(ticks, 1)
 	shake_left = _shake_ticks
@@ -231,10 +255,12 @@ func shake(amplitude: float, ticks: int) -> void:
 func _physics_process(_delta: float) -> void:
 	if sim == null:
 		return
+	if gone:
+		return
 	if is_online():
 		# The server decides everything, also when the match is over; the pause only takes the keys away.
 		_local.enabled = not paused and not get_viewport().gui_get_focus_owner() is LineEdit
-		online.advance(_local.intent(sim) if my_seat >= 0 else null)
+		online.advance(_local.intent(sim) if my_seat >= 0 and not is_over() else null)
 		_refresh()
 		return
 	if paused:
@@ -253,18 +279,33 @@ func _physics_process(_delta: float) -> void:
 		sim.step(intents)
 		last_intents = intents
 		stepped.emit()
+	else:
+		_local.latch()
 	_refresh()
 
 
 ## Offline only: a shot that would tie or win is in the air in the match's last moment, so it is shown slower.
 func slow_motion() -> bool:
-	if is_online() or feel.slowmo_every <= 1 or sim.ball_mode != MatchSim.BallMode.SHOT or sim.shooter < 0:
+	if is_online() or hud.reduced_motion or feel.slowmo_every <= 1 or sim.ball_mode != MatchSim.BallMode.SHOT or sim.shooter < 0:
 		return false
 	if sim.ball.phase != BallSim.Phase.FLYING or sim.rules.ticks_left > feel.slowmo_clock_ticks:
 		return false
 	var team := sim.team_of(sim.shooter)
 	var behind := sim.rules.score[1 - team] - sim.rules.score[team]
 	return behind >= 0 and behind <= sim.shot_points
+
+
+## The player left the window or the tab: no key counts as let go. Offline the match waits (a lesson pauses itself).
+func _notification(what: int) -> void:
+	if what in LEFT_NOTICES and sim != null and is_visible_in_tree():
+		_interrupt()
+		if not is_online() and not tutorial:
+			pause()
+
+
+func _interrupt() -> void:
+	_local.interrupt()
+	_touch_hud.release_all()
 
 
 func _input(event: InputEvent) -> void:
@@ -276,7 +317,9 @@ func _input(event: InputEvent) -> void:
 	if _how_to != null and _how_to.visible:
 		return  # the controls page takes Esc itself
 	get_viewport().set_input_as_handled()
-	if paused:
+	if gone:
+		leave_requested.emit()
+	elif paused:
 		resume()
 	else:
 		pause()
@@ -315,6 +358,8 @@ func _build(names: PackedStringArray = PackedStringArray(), seat_looks: PackedSt
 		_last_z[i] = sim.athletes[i].z
 		_last_action[i] = sim.athletes[i].action
 	team_looks = looks
+	# Cài đặt: no shake, no held drawing, no slow motion and still words (the same key as head football's).
+	hud.reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
 	hud.setup(art, feel, PARAMS, looks)
 
 
@@ -334,14 +379,24 @@ func _refresh() -> void:
 	if my_seat >= 0 and my_seat < views.size():
 		var tag := views[my_seat].tag_rect()
 		meter_head = Vector2(tag.get_center().x, tag.position.y) + world.position
-	var ping := roundi(online.pending_count() * 1000.0 / 60.0) if is_online() else -1
-	hud.show_match(sim, my_seat, meter_head, ping)
+	hud.show_match(sim, my_seat, meter_head, _chip())
 	hud.advance()
 	_hud_sounds()
 	var lead := absi(sim.rules.score[0] - sim.rules.score[1])
 	audio.tense = sim.rules.ticks_left <= SOUNDS.tense_seconds * 60 or (lead <= SOUNDS.tense_margin and sim.tick > PARAMS.inbound_ticks)
 	audio.advance()
 	_refresh_touch_hud()
+
+
+## What the connection's chip says: the delay, or that nothing comes through.
+func _chip() -> String:
+	if not is_online():
+		return ""
+	if online.is_stalled() and not is_over():
+		return VersusHud.STALLED
+	if my_seat < 0:
+		return VersusHud.WATCHING
+	return VersusHud.DELAY_FORMAT % online.delay_ms() if online.delay_ms() >= 0 else VersusHud.ONLINE
 
 
 func _refresh_touch_hud() -> void:
@@ -434,7 +489,7 @@ func _dust(view: AthleteView) -> void:
 	_last_action[seat] = athlete.action
 
 
-func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
+func _on_event(tick: int, kind: StringName, a: int, b: int) -> void:
 	audio.on_event(kind)
 	match kind:
 		&"shot":
@@ -463,7 +518,8 @@ func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
 			hud.flash_score(a)
 			if not _dunking(a):
 				audio.play(&"swish")
-			var buzzer := sim.rules.ticks_left <= 0
+			# Online the view may stand a tick or two before the basket.
+			var buzzer := sim.rules.ticks_left - maxi(tick - 1 - sim.tick, 0) <= 0
 			audio.play(&"cheer", 3.0 if b == 3 or buzzer else 0.0)
 			if buzzer:
 				hud.call_out(VersusHud.BUZZER_BEATER, rim - Vector2(0.0, feel.callout_lift * 2.0))
@@ -493,7 +549,12 @@ func _on_event(_tick: int, kind: StringName, a: int, b: int) -> void:
 			audio.play(&"cheer" if kind == &"air_steal" else &"ooh")
 			_call_over(a, VersusHud.WORDS[kind])
 		&"bait":
-			_call_over(a, VersusHud.WORDS[kind])
+			if b == my_seat:
+				_call_over(b, VersusHud.WORDS[&"baited"], VersusHud.PANEL)
+			else:
+				_call_over(a, VersusHud.WORDS[kind])
+		&"whiff":
+			_call_over(a, VersusHud.WORDS[kind], VersusHud.PANEL)
 		&"tired":
 			if a >= 0 and a < views.size():
 				views[a].tired_ticks = AthleteView.TIRED_TICKS
@@ -544,10 +605,10 @@ func opponent_name() -> String:
 
 
 ## A word pops up over the head of `seat`'s athlete.
-func _call_over(seat: int, text: String) -> void:
+func _call_over(seat: int, text: String, colour: Color = VersusHud.HIGHLIGHT) -> void:
 	if seat < 0 or seat >= views.size():
 		return
-	hud.call_out(text, views[seat].head_top() + world.position - Vector2(0.0, feel.callout_lift))
+	hud.call_out(text, views[seat].head_top() + world.position - Vector2(0.0, feel.callout_lift), colour)
 
 
 func _summary() -> Dictionary:

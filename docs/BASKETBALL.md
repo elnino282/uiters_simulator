@@ -92,8 +92,13 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
   bóng có 60 tick đứng yên trước khi bóng sống.
 - **Năng lượng** 0–100, đầu trận 35: +3,5 mỗi giây khi bóng sống; ném +8, cướp +15, chặn +18, ghi điểm +18; chặn úp rổ
   +30, cướp trên không +25, đâm đổ +20, bắt bài +10. Đầy thì dùng được Siêu ném (mục 4.3), dùng xong về 0.
-- Không phạm lỗi, không luật 24 giây, không ném phạt. Bóng rơi tự do thì ai chạm trước người đó cầm.
+- Không phạm lỗi, không luật 24 giây, không ném phạt. Bóng rơi tự do thì ai chạm trước người đó
+  cầm; hai người chạm cùng lúc (chênh dưới 0,5 px) thì hai đội luân phiên được bóng.
+- **Cú cuối:** đồng hồ về 0:00 mà cú ném hoặc cú úp đã bắt đầu thì trận chờ nó xong; bảng tỉ số ghi "Cú cuối".
+- **Bóng bật ra:** cú ném đã chạm vành hoặc bảng thì tranh được ngay và không tính là chặn. Chỉ khi bóng đang rơi trong
+  lòng vành thì chưa ai được chạm.
 - Trận với NPC không tính Elo. Bạn bè 1v1 tính Elo (mục 4.6). Rời trận tính thua.
+- Đòn của hai người trong cùng một tick được xét sau khi cả hai đã di chuyển, nên ghế 0 và ghế 1 như nhau.
 
 ### 4.2 Điều khiển
 **PC** (không thêm phím vật lý; PD-046, PD-059, PD-061):
@@ -109,6 +114,8 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
 | I | **Siêu ném** khi đầy năng lượng; W rồi I là siêu úp hoặc siêu ném trên không | — |
 | Esc | Tạm dừng (trận online vẫn chạy) | |
 
+- **Rời cửa sổ hoặc đổi tab:** đấu máy và Học chơi tự tạm dừng. Trận online vẫn chạy: mọi phím coi như được thả, cú ném
+  đang giữ thì hạ bóng xuống chứ không ném. Phím còn giữ phải bấm lại.
 - Giữ phím nhảy thì nhảy lại ngay khi hết khựng tiếp đất. Luôn nhìn về mục tiêu; hướng nhìn chỉ xoay khi mục tiêu cách
   hơn 4 px.
 - **Bộ đệm phím** 6 tick: J, W, I, K, Shift bấm lúc đang bận (tiếp đất, lunge, giả ném, choáng) vẫn được làm khi rảnh.
@@ -131,7 +138,8 @@ màn cảm ứng thấy sơ đồ nút và mẹo gọi theo tên nút (Ném, Cư
 - **Dưới đất:** giữ J thì bật nhảy nhỏ và con trỏ thanh lực chạy; tick ngọt là 20. Thả trong **vùng xanh** là cú ném
   chất lượng tối đa (**HOÀN HẢO!**); ngoài vùng xanh chất lượng giảm về 0 trong 12 tick. Giữ tới 40 tick thì tự ném kém.
 - **Vùng xanh** ±4 tick khi cách vành ≤ 110 px, hẹp dần tới 35 % (±1,4 tick) ở 300 px; đối thủ đứng trong 60 px làm hẹp
-  thêm, xuống tới 40 %.
+  thêm, xuống tới 40 %. Người kèm đứng sau lưng tính như xa gấp đôi; người đang choáng, đang dính giả ném hoặc chênh cả
+  thân người về độ cao thì không gây áp lực. Vùng xanh trên màn hình và kết quả cú ném dùng chung cách tính này.
 - **Trên không:** W rồi giữ J (ngoài vùng úp rổ): thanh lực là chính cú nhảy (62 tick), tick ngọt là đỉnh nhảy (31);
   vùng xanh tính như ném dưới đất (`air_green_scale` 1,0). Vẫn lái được; nhả J để ném, chạm đất thì tự ném kém.
 - Chất lượng quyết định điểm rơi lệch tâm vành (1 px khi tối đa, 60 px khi bằng 0, cộng thêm khi xa hơn 120 px). Vào
@@ -153,9 +161,11 @@ màn cảm ứng thấy sơ đồ nút và mẹo gọi theo tên nút (Ném, Cư
 
 **Cướp**
 - Lunge 16 tick, trượt tới 4 tick đầu, chạm ở tick 8: trúng mọi đối thủ **đứng dưới đất** trong 44 px phía trước. Trúng
-  người cầm bóng thì **người cướp cầm bóng ngay**; nạn nhân choáng 30 tick. Người đang trên không, đang Siêu ném hay đang
+  người cầm bóng thì **người cướp cầm bóng ngay**; nạn nhân choáng 30 tick. Trúng người không bóng thì
+  người đó chỉ khựng 12 tick. Người đang trên không, đang Siêu ném hay đang
   úp rổ thì miễn.
-- **Cướp hụt bị hớ** 18 tick (có sao choáng). Người chơi không có hồi chiêu cướp; AI có thời gian chờ (mục 4.4).
+- **Cướp hụt bị hớ** 18 tick (có sao choáng, chữ "CƯỚP HỤT!"). Hai cú cướp cách nhau ít nhất 26 tick tính từ lúc bắt
+  đầu, nên không thể khóa cứng đối thủ; AI còn chờ lâu hơn (mục 4.4).
 - **Cướp trên không:** nhảy không bóng rồi bấm J/K, mỗi cú nhảy một lần; lấy bóng của đối thủ đang trên không trong
   tầm 30 px từ ngực tới tay.
 
@@ -167,7 +177,8 @@ màn cảm ứng thấy sơ đồ nút và mẹo gọi theo tên nút (Ném, Cư
 
 **Siêu ném**
 - **I dưới đất** khi đầy năng lượng: lấy đà 20 tick trên sàn (bị cướp được trong lúc này), rồi ném không sai số.
-- **W rồi I:** sát rổ là **siêu úp** (không chặn được, không hụt), xa rổ là siêu ném ngay từ trên không.
+- **W rồi I:** treo người 12 tick (báo trước; đối thủ cướp trên không được), rồi sát rổ là **siêu úp** (không chặn được,
+  không hụt), xa rổ là siêu ném từ trên không.
 
 **Bảng khắc chế** (mỗi lựa chọn có cách bắt bài và cái giá khi bắt bài sai):
 
@@ -180,7 +191,7 @@ màn cảm ứng thấy sơ đồ nút và mẹo gọi theo tên nút (Ném, Cư
 | Đứng dẫn bóng | Cướp | Cướp hụt bị hớ 18 tick |
 | Giả ném | — (là đòn bắt bài người nhảy) | Giả ném lâu dễ bị cướp |
 | Siêu ném dưới đất | Cướp trong 20 tick lấy đà | — |
-| Siêu úp / siêu ném trên không | Không chặn được; chỉ cướp trên không trước khi bấm I | Phải nhảy trước nên lộ ý đồ |
+| Siêu úp / siêu ném trên không | Cướp trên không trong 12 tick treo người | Cướp trên không sai lúc thì khựng khi tiếp đất |
 
 ### 4.4 AI
 `BasketballAI` giống nhau ở mọi mức; mức chỉ đổi số trong `ai_easy/normal/hard.tres` (`AIParams`).
@@ -189,7 +200,8 @@ màn cảm ứng thấy sơ đồ nút và mẹo gọi theo tên nút (Ném, Cư
   bấm J; giả ném bằng S, lướt (chỉ khi đủ stamina, giữ lại `dash_reserve` lần), nhảy qua người kèm rồi ném trên không,
   lùi lại; nhảy khỏi đòn cướp (`evade_rate`); đầy năng lượng thì Siêu ném, siêu úp hoặc siêu ném trên không.
 - **Phòng thủ:** kèm phía trong (`guard_distance`); cướp bằng J, chờ `steal_wait_ticks` giữa hai lần; nhảy theo người ném
-  trong `contest_range`, kể cả cú ném trên không; cướp trên không theo `air_steal_rate`; nhảy chặn khi thấy úp rổ; cắn
+  trong `contest_range`, kể cả cú ném trên không; cướp trên không theo `air_steal_rate`; đọc trước cú úp rổ và nhảy chặn
+  theo `dunk_read_rate`; cắn
   giả ném (`fake_bite_rate`, tối đa 3 lần mỗi lượt); thế thủ khi bị lướt tới; không lướt vào người đang thế thủ.
 
 | Thông số | Dễ | Vừa | Khó |
@@ -200,6 +212,7 @@ màn cảm ứng thấy sơ đồ nút và mẹo gọi theo tên nút (Ném, Cư
 | `steal_wait_ticks` | 200 | 120 | 78 |
 | `fake_bite_rate` | 0,8 | 0,5 | 0,2 |
 | `air_steal_rate` | 0,2 | 0,5 | 0,8 |
+| `dunk_read_rate` | 0 | 0,35 | 0,6 |
 | `dash_reserve` | 1 | 1 | 2 |
 
 **Đo gần nhất** (6 trận AI đấu AI mỗi mức, 18/11, sau hệ khắc chế):
@@ -226,6 +239,7 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
 - Esc: Tiếp tục · Xem mẫu lại · Bỏ qua bài · Chọn chương · Thoát. Enter bỏ qua phần mẫu. Hết chương: Chương tiếp · Vào
   trận · Chọn chương.
 - Vào từ thẻ Học chơi ở Kiểu đấu và nút ở Cách chơi. Lần đầu mở Kiểu đấu có thẻ hỏi "Lần đầu chơi Đối kháng?" (một lần).
+  **Thử 30 giây** (trên thẻ đó và ở thẻ Học chơi): ghi một bàn, thế thủ một lần, rồi **Đấu ngay** vào trận mức Dễ.
   Câu đã hỏi và chương đã xong lưu trên máy (`LocalSettings` mục `basketball`).
 - Kỹ thuật: `TutorialLesson`, `TutorialCourse`, `TutorialRules` (chấm, thuần), `TutorBot`; `MatchSim.stage_drill()` chỉ
   dùng offline. `tutorial_test` kiểm rằng phần mẫu của từng bài tự vượt qua bài đó, nên đổi luật mà bài hỏng thì test báo.
@@ -235,25 +249,33 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   `NetServer`. `ServerMatch` (không node, không socket) có phòng chờ rồi chạy `MatchSim`; snapshot 20 Hz (mỗi 3 tick).
 - **Dây:** `NetMatch` là node con "Match" của mỗi `NetRoom`: RPC phòng chờ, xem, mời, `Intent` (có số thứ tự, gửi kèm 2
   cái trước đó nên mất gói không mất phím), snapshot, sự kiện, kết quả.
-- **Client** (`MatchClient`): dự đoán chuyển động trên sàn của mình (`MatchSim.step_movement`); người kia và bóng vẽ chậm
-  6 tick (100 ms), nội suy giữa hai snapshot; bóng luôn theo server. Nhảy, ném, cướp, chặn hiện khi server báo.
+- **Client** (`MatchClient`): dự đoán cú chạy, cú nhảy và thanh lực của mình (`MatchSim.predict`); người kia và bóng vẽ
+  chậm 6 tick (100 ms), nội suy giữa hai snapshot; bóng luôn theo server. Cướp, chặn và điểm hiện khi server báo; tiếng
+  và chữ của sự kiện chờ tới đúng tick đang vẽ. Hết trận, pha cuối hiện thêm 1,5 giây rồi mới tới Kết quả.
+- **Mạng khựng:** phím dồn lại được server rút dần (bỏ bớt Intent trùng, không bỏ lần bấm nào), nên độ trễ về lại như cũ.
 - **Bù trễ:** cướp và chặn xét theo vị trí người chơi đã thấy, lùi tối đa 9 tick (150 ms, `lag_comp_ticks`).
 - **Phòng chờ** (`VersusLobby`, Figma 62:58): Đội Đỏ / Đội Xanh lá, Đổi đội, Sẵn sàng; người vào đầu là chủ trận và bấm
-  Bắt đầu khi mọi người sẵn sàng. Ghế trống do máy chơi, trận đó **không tính Elo**. Mời người trong phòng. Phải đứng ở
+  Bắt đầu khi mọi người sẵn sàng. Ghế trống do máy chơi, trận đó **không tính Elo**. Bạn vừa rời
+  phòng chờ mà chủ trận bấm Bắt đầu thì có thẻ hỏi "Đấu máy · Không tính Elo" hay "Chờ bạn". Mời người trong phòng. Phải đứng ở
   sân mới mở được phòng chờ, trừ người được mời.
 - **Lời mời (PD-083):** người được mời đang đi dạo thấy thẻ "… mời bạn đấu 1v1 ở sân bóng rổ" với **Đồng ý** / **Bỏ
   qua** ở bên phải, dưới đồng hồ (tự ẩn sau 15 giây); Đồng ý là vào thẳng phòng chờ đó dù đang ở đâu trong phòng. Người đang bận (menu, hội
   thoại, minigame) chỉ nhận dòng thông báo. Lời mời có hiệu lực 10 phút cho đúng phòng chờ đó. Khách không có màn Kiểu
-  đấu: Quay lại là rời hẳn, Đấu lại là xin vào lại phòng chờ cũ.
+  đấu: Quay lại là rời hẳn.
+- **Đấu lại:** vào thẳng phòng chờ của sân, ai vào trước chờ người kia; trận chỉ bắt đầu khi cả hai Sẵn sàng. Người xem thì
+  về Kiểu đấu.
 - **Người xem:** sân đang có trận thì người khác chỉ vào xem; người xem nhận snapshot và không gửi gì.
 - **Rớt mạng:** ghế giữ theo tài khoản; máy chơi thay; vào lại trong 30 giây thì nhận lại ghế. Quá hạn hoặc bấm Rời trận
-  là rời trận: tính thua và trận kết thúc ngay.
+  là rời trận: tính thua và trận kết thúc ngay. **Cả hai cùng rớt:** ai quay lại thì chơi tiếp, và thắng khi hết hạn của
+  người kia; không ai quay lại, hoặc hết giờ trận khi cả hai đang vắng, thì hủy trận, không tính Elo. Bấm Rời trận lúc
+  mất mạng thì vào lại phòng là rời trận. Quay lại quá muộn thì thấy thẻ "Trận đã kết thúc" và nút Về sân.
 - **Elo** (`EloRules`): K = 32, khởi đầu 1200; người rời trận nhận điểm của bên thua. Trận có máy không đổi Elo nhưng vẫn
   lưu lịch sử. Lưu ở `ratings`, `matches`, `match_players` (schema 4) trong một transaction. Màn kết quả hiện Elo
-  trước/sau và BXH Elo.
+  trước/sau và BXH Elo. Lưu lỗi thì không ai đổi Elo, không có ĐRL, và màn kết quả ghi rõ là chưa lưu.
 - **Ngoại hình:** server gửi `avatar_json` của từng ghế trong `started`, nên mỗi người mặc look của mình; máy (và server
   cũ không gửi look) dùng look cố định theo ghế và tên (`VersusArt.look_of` / `look_for`).
-- **Chat** trong trận là chat phòng (PD-054). Chip "Online · N ms" ở góc phải trên.
+- **Chat** trong trận là chat phòng (PD-054). Chip ở góc phải trên ghi độ trễ thật ("Trễ N ms"), "Mạng nghẽn" khi quá
+  0,5 giây không nhận được gì, hoặc "Đang xem" với người xem.
 - **Chơi thử độ trễ:** chạy client với `-- --net-lag-ms 200` (bản phát hành bỏ qua). Cách chạy server dev:
   [NETWORK_DEV.md](NETWORK_DEV.md).
 - **Test:** `elo_test`, `versus_netcode_test` (đường truyền giả lập 100/200 ms, 10 % mất gói), `versus_online_test`.
@@ -270,27 +292,28 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   `action_tick` của sim, nhảy theo `vz`.
 - **Cảm giác** (chỉ phần nhìn, `VersusFeel`): rung màn khi úp rổ và chặn; hitstop 4–5 tick khi chặn và khi siêu ném rời
   tay; pha khắc chế khựng 6 tick và rung 2,5 px; khung hình đứng 6 tick khi úp vào; lưới rung, bụi, vệt lửa, chấm quỹ
-  đạo. Sim vẫn giống từng byte dù view rung hay hitstop.
+  đạo. Sim vẫn giống từng byte dù view rung hay hitstop. Cài đặt **giảm chuyển động** (chung với bóng đá) tắt rung,
+  hitstop, slow-motion và nhấp nháy; chữ nổi vẫn hiện.
 - **HUD** (Figma 112:173): bảng tỉ số gỗ giữa trên (chip đội có mặt cầu thủ, điểm, đồng hồ "0:42" trên "Hiệp 1" /
-  "Hiệp phụ"); hai ô Siêu ném hai bên, ô của người chơi khi đầy ghi "SIÊU NÉM sẵn sàng · I"; thanh lực 28×5 trên thẻ tên;
+  "Hiệp phụ" / "Cú cuối"); hai ô Siêu ném hai bên, ô của người chơi khi đầy ghi "SIÊU NÉM sẵn sàng · I"; thanh lực 28×5 trên thẻ tên;
   dải phím ở y 336–360, "Esc Tạm dừng" góc phải dưới. Đếm 3-2-1 trong lần giao bóng đầu, rồi "Bắt đầu!"; "Hiệp phụ!";
   "Hết giờ!". Bảng tỉ số cao 40 px (Figma 36) để vừa hai dòng chữ Uiters Pixel 16 px.
 - **Chữ nổi:** CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2 / +3, HOÀN HẢO!, SÁT GIỜ!, HỤT!, CHẶN GHI ĐIỂM!, CHẶN ÚP RỔ!,
-  CƯỚP TRÊN KHÔNG!, ĐÂM ĐỔ!, BẮT BÀI!, SIÊU ÚP!. HOÀN HẢO! chỉ hiện cho cú ném của người chơi (người xem thấy cả hai bên).
+  CƯỚP TRÊN KHÔNG!, ĐÂM ĐỔ!, BẮT BÀI!, SIÊU ÚP!; màu nhạt hơn cho đòn hỏng: CƯỚP HỤT!, BỊ BẮT BÀI!. HOÀN HẢO! chỉ hiện cho cú ném của người chơi (người xem thấy cả hai bên).
 - **Âm thanh** (S1, PD-060; `VersusAudio`, `versus_sounds.tres`, 18 âm tự tổng hợp bằng `tools/audio/make_bb_sfx.py`):
   đập bóng, lưới, vành, bảng rổ, úp rổ, chặn, cướp, lướt, Siêu ném; một tiếng chuông khi con trỏ vào vùng xanh; còi,
   3-2-1, còi hết giờ; khán giả (nền, "ồ", reo; to lên khi còn ≤ 10 giây hoặc cách biệt ≤ 1 điểm); nhạc nền chiptune. Sim
   chỉ phát thêm event `rim`, `board`, `bounce`; "hoàn hảo" lấy từ event `shot` chất lượng 100, "sát giờ" từ lúc ghi điểm
   khi đồng hồ về 0. Phát qua bus SFX/Music.
 - **Slow-motion** (chỉ offline): cú ném đang bay khi đồng hồ còn ≤ 90 tick và bên ném hòa hoặc kém tối đa bằng số điểm
-  của cú ném: màn đấu bước sim 1 lần mỗi 3 khung hình.
+  của cú ném: màn đấu bước sim 1 lần mỗi 3 khung hình. Phím bấm giữa hai bước vẫn được tính.
 - **Menu** (Figma v2): Kiểu đấu, Độ khó, Cách chơi, Tạm dừng, Kết quả (Bạn và đối thủ cạnh nhau, có Úp rổ và Siêu ném);
   nền là sân v02 dưới lớp mực 45 % (55 % ở Kết quả và Tạm dừng).
 
 ### 4.8 Kiến trúc và art
 - **Lõi** (`core/`, tất định): `MatchParams`, `AthleteState`, `MatchRules`, `MatchSim`, `CourtFrame`, `ShotModel`,
   `BallSim`, `ShotSolver`. `MatchSim.step(intents)` chạy một tick 60 Hz; cùng seed và cùng `Intent` cho ra cùng trận từng
-  byte; `snapshot()`/`restore()`, `history_at`, `step_movement`, `hand_of`, `ball_world` là bề mặt tầng mạng dùng.
+  byte; `snapshot()`/`restore()`, `history_at`, `predict`, `step_movement`, `hand_of`, `ball_world` là bề mặt tầng mạng dùng.
   Bóng luôn bay trong hệ tọa độ của một rổ (`CourtFrame`).
 - **Input:** `Intent` (hướng và nút theo mức); `LocalInput` (action `bb_*`, chỉ trục ngang), `AIInput`, `TutorBot`.
 - **Art v02** (vẽ bằng code theo khung xương từ bộ phận pixel vẽ tay, chỉnh trong Pixelorama; chủ dự án duyệt 17/11):
@@ -328,10 +351,9 @@ và đi qua `sim.rng`. Số khởi đầu và luật chi tiết: PD-060 và bả
 
 ## 7. Còn mở
 - **Cân bằng:** Siêu ném nhiều (khoảng 8 lần mỗi trận ở mức Vừa và Khó) vì thưởng năng lượng lớn; AI Khó gần như luôn thả
-  trúng vùng xanh; AI hiếm khi chặn úp rổ (phản ứng chậm hơn cửa sổ 8 tick) và ít ném trên không (`jump_rate` thấp); AI
+  trúng vùng xanh; AI ít ném trên không (`jump_rate` thấp); AI
   không bao giờ đâm vào thế thủ (đúng thiết kế). Mọi số nằm trong `match.tres` và `ai_*.tres`.
 - **Art:** thế thủ dùng tạm khung 0 của `block`; khựng tiếp đất dùng khung tiếp đất của `jump`. Bóng vẽ phóng ×1,5
   không phải bội số nguyên; muốn sắc nét cần sprite 24 px (cần chủ dự án yêu cầu art).
 - **Figma:** frame Cách chơi và dải phím chưa cập nhật theo phím G8T.
-- **Cài đặt** chưa có mục "giảm chuyển động" cho Đối kháng bóng rổ, nên rung màn chưa tắt được.
 - Vạch sân và cột rổ trên bản đồ campus: đợt art sau, cần yêu cầu riêng.
