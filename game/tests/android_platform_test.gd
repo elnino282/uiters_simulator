@@ -375,10 +375,24 @@ func _test_shell_back_navigation() -> void:
 	game.call(&"_refresh_bottom_hud")  # re-applies the real (headless: zero) insets
 	await ticks(1)
 	check_eq(quest.size.x, chip_w, "The bottom HUD refresh keeps the folded chip's own width")
+	# Toast, InviteCard, and ClapCard also respect safe-area insets without accumulating or overlapping.
+	game.apply_safe_area(notch)
+	game.apply_safe_area(notch)
+	game.toast.show_message(Toast.MAP_LOCKED)
+	await ticks(2)
+	check_eq(game.invite_card.offset_right, -22.0, "InviteCard shifts left by safe-area right without accumulating")
+	check_eq(game.invite_card.offset_top, 82.0, "InviteCard shifts down by safe-area top")
+	check_eq(game.clap_card.offset_top, 14.0, "ClapCard shifts down by safe-area top")
+	check(not game.toast.get_global_rect().intersects(game.clock_panel.get_global_rect()), "Toast stays clear of ClockPanel under safe-area")
+	game.clock_panel.show_place("Tòa A tầng 2")
+	await ticks(1)
+	check(not game.toast.get_global_rect().intersects(game.clock_panel.get_global_rect()), "Toast stays clear when ClockPanel shows indoor floor line")
+	game.toast.hide()
 	game.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	await ticks(1)
-	check_eq([game.room_panel.offset_left, game.room_panel.offset_top, game.clock_panel.offset_right, game.clock_panel.offset_top],
-			[8.0, 8.0, -8.0, 8.0], "GameShell restores original chip offsets when safe area clears")
+	check_eq([game.room_panel.offset_left, game.room_panel.offset_top, game.clock_panel.offset_right, game.clock_panel.offset_top,
+			game.invite_card.offset_right, game.invite_card.offset_top, game.clap_card.offset_top],
+			[8.0, 8.0, -8.0, 8.0, -8.0, 76.0, 8.0], "GameShell restores original chip/card offsets when safe area clears")
 
 	game.queue_free()
 	await ticks(1)

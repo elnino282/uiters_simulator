@@ -749,4 +749,8 @@ func apply_safe_area(insets: Dictionary) -> void:
 	MobilePlatform.apply_anchored_safe_area(room_panel, insets, 1, 1)
 	MobilePlatform.apply_anchored_safe_area(clock_panel, insets, -1, 1)
 	MobilePlatform.apply_anchored_safe_area(quest_hud, insets, 1, 0)
+	if toast != null:
+		toast.apply_safe_area(insets)
+	MobilePlatform.apply_anchored_safe_area(invite_card, insets, -1, 1)
+	MobilePlatform.apply_anchored_safe_area(clap_card, insets, 0, 1)
 	_refresh_quest_hud_position()

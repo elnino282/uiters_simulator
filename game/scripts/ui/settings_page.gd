@@ -130,7 +130,7 @@ func _build_touch_guide() -> void:
 	for line_text: String in [
 		"Tự động: bật khi chạm hoặc trên điện thoại.",
 		"• Trái: cần gạt di chuyển 8 hướng",
-		"• Phải: Chat, Bản đồ, Menu, Tương tác [E]",
+		"• Phải: Chat, Bản đồ, Menu, Tương tác",
 	]:
 		var lbl := Label.new()
 		lbl.text = line_text

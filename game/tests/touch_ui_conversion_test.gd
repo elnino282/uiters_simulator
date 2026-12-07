@@ -279,7 +279,10 @@ func _test_chat_and_menus() -> void:
 	check((menu.get_node("%Tabs") as Control).size.y >= 40.0, "A13: GameMenu tabs enlarged for touch")
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	check(not (settings.get_node("Columns/Right/Key0") as Control).visible, "A17: Settings hides PC key rows on touch")
-	check((settings.get_node("Columns/Right/TouchGuide") as Control).visible, "A17: Settings shows TouchGuide on touch")
+	var touch_guide := settings.get_node("Columns/Right/TouchGuide") as Control
+	check(touch_guide.visible, "A17: Settings shows TouchGuide on touch")
+	check(not touch_guide.get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text.contains("[E]")),
+			"A17: Settings TouchGuide omits [E] PC keycap")
 	menu.open(GameMenu.Tab.FRIENDS)
 	await ticks(1)
 	var friends := menu.page(GameMenu.Tab.FRIENDS) as FriendsPage
@@ -295,6 +298,18 @@ func _test_chat_and_menus() -> void:
 	var wclose := wardrobe.get_node("%Close") as Button
 	check(wclose.size.x >= 44.0 and wclose.size.y >= 44.0, "A13: Wardrobe Close is >= 44x44 px")
 	wardrobe.get_parent().free()
+
+	var clap := await _mount_control("res://scenes/ui/clap_card.tscn") as ClapCard
+	clap.offer("Minh Khoa", 1)
+	clap.set_touch_enabled(true)
+	await ticks(1)
+	check(not (clap.get_node("%ClapKey") as Control).visible, "ClapCard hides V keycap on touch")
+	check((clap.get_node("%Clap") as Control).size.y >= 44.0, "ClapCard button >= 44 px tall on touch")
+	clap.set_touch_enabled(false)
+	await ticks(1)
+	check((clap.get_node("%ClapKey") as Control).visible and (clap.get_node("%Clap") as Control).size.y == 33.0,
+			"ClapCard restores V keycap and 33 px button on desktop")
+	clap.get_parent().free()
 
 
 func _test_shootout_and_versus_menus() -> void:
