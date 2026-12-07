@@ -150,6 +150,11 @@ var _present_button: Button
 var _teacher_bar: PanelContainer
 var _teacher_label: Label
 var _teacher_left: float = 0.0
+## The projector question's clip (C8; {} for an ordinary question), when its beat on screen began, and the reveal that
+## shows again as text beside the board.
+var _clip: Dictionary = {}
+var _clip_ms: int = 0
+var _clip_reveal: Dictionary = {}
 ## The subject's grade book and leaderboard (ServerScores.board with ClassroomScoreGame.board_extra); {} before it
 ## arrives. The lobby's Sổ điểm rows and the result's leaderboard show it when they are on screen.
 var _grades: Dictionary = {}
@@ -372,6 +377,9 @@ func show_question(payload: Dictionary) -> void:
 	_question_text = str(payload.get("text", ""))
 	_round = int(payload.get("round", 1))
 	_golden = bool(payload.get("golden", false))
+	_clip = payload.get("clip", {})
+	_clip_ms = Time.get_ticks_msec()
+	_clip_reveal = {}
 	_choices = []
 	_hand_seats = []
 	_hand_names = []
@@ -569,7 +577,14 @@ func show_reveal(payload: Dictionary) -> void:
 	_mode = &"wait"
 	if int(payload.get("round", 1)) == 2:
 		_show_reveal_round2(payload)
-		return
+	elif not _clip.is_empty():
+		_clip_reveal = payload
+		_show_clip_reveal(payload)
+	else:
+		_show_reveal_round1(payload)
+
+
+func _show_reveal_round1(payload: Dictionary) -> void:
 	_clear()
 	var panel := _panel(Rect2(13, 6, 330, 236))
 	var chips := HBoxContainer.new()
@@ -585,18 +600,52 @@ func show_reveal(payload: Dictionary) -> void:
 	for index in ClassQuestion.CHOICES:
 		var share := float(counts[index]) / everyone
 		panel.add_child(_reveal_row(index, share, index == right))
-	var correct := bool(payload.get("correct", false))
-	var choice := int(payload.get("choice", -1))
+	panel.add_child(_verdict_line(payload))
+	_add_why(panel, str(payload.get("why", "")))
+	_leave_hint()
+
+
+## Round 1: what the player did with the question and what it gave.
+func _verdict_line(payload: Dictionary) -> HBoxContainer:
 	var line := HBoxContainer.new()
 	var verdict := "Bạn: chưa trả lời"
-	if choice >= 0:
-		verdict = "Bạn: %s sau %s giây" % ["đúng" if correct else "sai", _seconds(int(payload.get("ms", 0)))]
+	if int(payload.get("choice", -1)) >= 0:
+		verdict = "Bạn: %s sau %s giây" % ["đúng" if bool(payload.get("correct", false)) else "sai", _seconds(int(payload.get("ms", 0)))]
 	line.add_child(_chip(verdict, PANEL, INK))
 	var points := int(payload.get("points", 0))
 	line.add_child(_chip("%+d điểm" % points if points != 0 else "0 điểm", GOOD if points > 0 else META, PANEL))
-	panel.add_child(line)
+	return line
+
+
+## The projector question's second beat: the clip plays the explanation, with the answer and the player's points under it.
+func _show_clip_reveal(payload: Dictionary) -> void:
+	_clear()
+	_clip_ms = Time.get_ticks_msec()
+	var panel := _panel(Rect2(26, 12, 588, 150))
+	var chips := HBoxContainer.new()
+	chips.add_child(_chip("Hiệp 1 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
+	var right := int(payload.get("answer", -1))
+	if right >= 0 and right < _choices.size():
+		chips.add_child(_chip("Đáp án: %s" % str(_choices[right]), GOOD, PANEL))
+	panel.add_child(chips)
+	panel.add_child(_projector(2))
 	_add_why(panel, str(payload.get("why", "")))
+	panel.add_child(_verdict_line(payload))
 	_leave_hint()
+
+
+## The projector in the HUD, at beat `beat` of the question's clip.
+func _projector(beat: int) -> ProjectorView:
+	var view := ProjectorView.new()
+	view.custom_minimum_size = Vector2(0, 70)
+	view.reduced = reduced_motion(settings)
+	view.ready.connect(func() -> void: view.play(_clip, beat, Time.get_ticks_msec() - _clip_ms))
+	return view
+
+
+## Whether the player asked for less motion.
+static func reduced_motion(stored: LocalSettings) -> bool:
+	return stored != null and bool(stored.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
 
 
 ## Round 2: the right answer, what each turn came to, and what the question gave the player.
@@ -659,6 +708,9 @@ func _add_why(rows: VBoxContainer, why: String) -> void:
 func show_board(payload: Dictionary) -> void:
 	_score = int(payload.get("score", _score))
 	_rank_text = "Hạng %d/%d" % [int(payload.get("rank", 0)), int(payload.get("count", 0))]
+	if not _clip_reveal.is_empty():
+		_show_reveal_round1(_clip_reveal)
+		_clip_reveal = {}
 	var panel := _panel(Rect2(353, 6, 274, 236))
 	panel.add_child(_label("Bảng tạm · sau câu %d/%d" % [int(payload.get("number", 0)), int(payload.get("total", 0))], &"OnlineTitle"))
 	_board_rows(panel, payload)
@@ -869,7 +921,9 @@ func _show_question_frame(duration_ms: int, hint: String, big: bool = false) -> 
 	_countdown_label.add_theme_color_override(&"font_color", BRICK)
 	top.add_child(_countdown_label)
 	panel.add_child(top)
-	panel.add_child(_label(_question_text, _question_variation(_question_text), true))
+	panel.add_child(_label(_question_text, _question_variation(_question_text) if _clip.is_empty() else &"OnlineTitle", true))
+	if not _clip.is_empty():
+		panel.add_child(_projector(1))
 	_timer_bar = ProgressBar.new()
 	_timer_bar.show_percentage = false
 	_timer_bar.custom_minimum_size = Vector2(0, 6)
@@ -883,7 +937,7 @@ func _show_question_frame(duration_ms: int, hint: String, big: bool = false) -> 
 		role.theme_type_variation = &"OnlineSubheading"
 		role.clip_text = true
 		panel.add_child(band)
-	else:
+	elif _clip.is_empty():
 		panel.add_child(_label(hint, &"OnlineMeta"))
 	_start_countdown(duration_ms)
 	_tiles.clear()

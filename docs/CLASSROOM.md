@@ -1,7 +1,7 @@
 # Minigame Lớp học (Tòa C) – University Pixel Life
 
 > Ngày 22/11/2026, sửa 23/11 và 24/11 (chủ dự án bỏ hiệp 3, buổi học còn 2 hiệp, 10 câu) · Trạng thái: **đã có trong game**
-> (C1–C4, C6, C7 đã merge qua PR #80–#82, #89); C5 bỏ; **chưa làm** C8 (màn chiếu, câu xem clip, câu bắt chữ) và C9 (ngân
+> (C1–C4, C6, C7 đã merge qua PR #80–#82, #89); C5 bỏ; C8 mới có **một câu màn chiếu** (mục 9.1); **chưa làm** phần còn lại của C8 (thêm câu xem clip, câu bắt chữ) và C9 (ngân
 > hàng câu đầy đủ). Thiết kế kỹ thuật: **PD-067 (Accepted 23/11)** và [ARCHITECTURE.md](ARCHITECTURE.md) "Lớp học".
 > Phác thảo Figma (greybox, chưa duyệt): file `x5P1rmDvcDGn8Jp3A7Yxiz`, section `141:138`. Nhật ký dựng C2–C7 (mục 14.0–14.5)
 > và phác thảo Figma (mục 13) đã bỏ khỏi tài liệu; bản cũ: [CLASSROOM.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/CLASSROOM.md).
@@ -72,7 +72,7 @@ Nguyên tắc:
 | Thứ 7 | **AI & Dữ liệu** | Overfitting là gì? |
 | Chủ nhật | **Ôn tập tổng hợp** | Trộn 6 môn, nhiều câu đời sống UIT hơn (~50/50) |
 
-Ngân hàng câu hỏi bản đầu: **6 môn × 25 câu = 150** + **60 câu đời sống UIT** ≈ **210 câu** (C9, chưa làm). Mỗi môn chỉ dùng 1 ngày/tuần nên 25 câu đủ cho vài tuần mà không lặp nhiều. Hiện có **66 câu** (mỗi môn 10, đời sống UIT 6); môn thiếu câu thì lấy bù từ môn khác. Ưu tiên câu cả lớp chưa gặp; mỗi lần rút thì xáo lại thứ tự đáp án.
+Ngân hàng câu hỏi bản đầu: **6 môn × 25 câu = 150** + **60 câu đời sống UIT** ≈ **210 câu** (C9, chưa làm). Mỗi môn chỉ dùng 1 ngày/tuần nên 25 câu đủ cho vài tuần mà không lặp nhiều. Hiện có **67 câu** (mỗi môn 10, thêm 1 câu màn chiếu của CTDL, đời sống UIT 6); môn thiếu câu thì lấy bù từ môn khác. Ưu tiên câu cả lớp chưa gặp; mỗi lần rút thì xáo lại thứ tự đáp án.
 
 Sổ điểm theo môn:
 - Mỗi buổi đúng **≥ 50%** = 1 buổi đạt của môn đó. Ở hiệp 2, một câu tính là "đúng" cho người trả lời đúng **hoặc đoán trúng** ở một lượt của câu đó (mỗi câu tính một lần); chỉ tính người trả lời thì gần như không ai đạt nổi 50%.
@@ -226,7 +226,7 @@ Cách hiểu khi code (`ClassRules`, C2, chủ dự án duyệt 23/11):
   - D: tím than (`chữ/chính`), hình vuông.
 - **Bộ màu và vị trí này dùng chung cho cả 2 hiệp**, để người chơi không phải học lại.
 - Sau khi chọn thì khóa luôn, không đổi được. Cách này giữ áp lực "nhanh hay chắc".
-- **Câu 5 là câu đuổi hình bắt chữ** (mục 9.3). Ngoài ra, hiệp 1 và hiệp 2 có tổng cộng 2–3 **câu xem clip** (mục 9.2). Cả hai loại vẫn trả lời bằng 4 ô và chấm điểm như câu thường của hiệp.
+- **Câu màn chiếu** (mục 9.1): hiện có một câu, chỉ ra ở hiệp 1. Dự kiến về sau: câu 5 là câu đuổi hình bắt chữ (mục 9.3), thêm 2–3 câu xem clip (mục 9.2). Các loại này vẫn trả lời bằng 4 ô và chấm điểm như câu thường của hiệp.
 
 ### 7.2 Hiệp 2 – Giơ tay giành quyền
 - Câu hỏi hiện ra thì có **5 giây** để bấm Space giơ tay. Nhân vật giơ tay thật trong phòng.
@@ -278,7 +278,7 @@ Tên trong game: **Thầy Toàn** (hư cấu; ID dữ liệu vẫn là `npc_lect
   - Tích tắc 3 giây cuối.
   - "Ting" khi đúng, "bụp" khi sai.
 - **Ánh sáng:** đèn tối đi khi có câu vàng. Ánh sáng cửa sổ theo buổi thật trong ngày (GDD dòng 13).
-- **Người ngoài:** người đứng ở hành lang hoặc cửa nhìn vào thấy lớp đang thi (GDD dòng 11), nên lớp học tự quảng cáo cho mình.
+- **Người ngoài:** cạnh cửa CLC ở hành lang hiện nhãn **"Lớp đang học"** khi buổi đang chạy. Không hiện câu hỏi hay đáp án, không hiện thông báo, không chặn người đi qua. Người đứng trong lớp thì thấy màn chiếu.
 
 ### 9.1 Màn chiếu chiếu clip dựng trong game
 Mục tiêu: màn chiếu không chỉ hiện chữ, mà "chiếu video" để lớp học sinh động hơn (quyết định 21).
@@ -290,17 +290,19 @@ Mục tiêu: màn chiếu không chỉ hiện chữ, mà "chiếu video" để l
 - Game không được tải gì qua mạng, nên cũng không nhúng YouTube được.
 
 **Cách làm:**
-- Mỗi "clip" là một hoạt hình pixel do code vẽ.
-- Clip được vẽ trong một `SubViewport`. `ViewportTexture` của nó hiện cùng lúc ở 2 nơi:
-  - **màn chiếu trong phòng**, khoảng 6×1,5 ô. Người vào sau, đứng xem ở cửa, cũng thấy (từ sảnh và hành lang Tòa C chưa nhìn vào phòng được);
-  - **khung HUD "màn chiếu"**, phóng to bằng nearest-neighbor để đọc được.
-- Clip được sinh **xác định từ (loại clip, seed, tham số)**:
-  - server chỉ gửi seed, nên mọi máy chiếu cùng một clip;
-  - đáp án đúng do lõi thuần tính ra, kiểm thử được;
-  - gần như không tốn dung lượng, và nội dung không giới hạn.
+- Mỗi "clip" là một hoạt hình pixel do code vẽ, tính **xác định từ dữ liệu của câu hỏi**: mọi máy chiếu cùng một clip, đáp án đúng do lõi thuần tính ra nên kiểm thử được, gần như không tốn dung lượng.
+- Clip hiện ở 2 nơi, mỗi nơi tự vẽ theo trạng thái server gửi (nhịp mấy, bắt đầu bao lâu rồi):
+  - **màn chiếu trong phòng**, khoảng 6×1,5 ô, chỉ có ô màu và con trỏ. Người vào sau, đứng xem, cũng thấy đúng đoạn đang chiếu;
+  - **khung câu hỏi của HUD**, có số và một dòng chữ để đọc được.
+
+**Câu đã có: tìm kiếm nhị phân, hai nhịp** (`q_dsa_011`, câu 5 của bộ demo):
+1. **Nhịp 1** (lúc đọc): bảy số lần lượt hiện ra, con trỏ chạy tới số giữa rồi dừng. Thầy hỏi "Lượt sau tìm về bên nào?". Cả lớp chọn 1–4 như câu thường.
+2. **Nhịp 2** (lúc lật đáp án, 3,5 giây): nửa bị loại tối đi, con trỏ chạy tiếp tới khi thấy số cần tìm, kèm lời giải thích.
+
+Câu màn chiếu chỉ ra ở hiệp 1 (rút trúng hiệp 2 thì đổi chỗ với câu cuối hiệp 1) và không bao giờ là câu vàng. Bật "Thể thao: giảm chuyển động" thì mỗi nhịp hiện thẳng hình cuối.
 
 ### 9.2 Câu hỏi "xem clip"
-Có 2 kiểu:
+Mới có một câu kiểu Dừng hình (mục 9.1); phần còn lại của mục này là dự kiến. Có 2 kiểu:
 - **Đoán khi đang chạy:** clip chạy trong lúc trả lời. Ai nhận ra sớm thì bấm sớm, nên điểm tốc độ của hiệp tự thưởng cho người hiểu bài.
 - **Dừng hình!:** clip dừng ở khoảnh khắc quyết định, người chơi đoán bước tiếp theo.
 
@@ -374,11 +376,9 @@ Thiết kế kỹ thuật ở **PD-067** (chủ dự án duyệt 23/11) và [ARC
   - dòng trong `data/net/shared_levels.tres` để người chơi thấy nhau.
 - Câu hỏi, lịch môn và thoại là dữ liệu (định dạng file: [MỞ]).
 - **Màn chiếu (mục 9.1):**
-  - `SubViewport` cộng `ViewportTexture`, cùng một texture hiện trên prop màn chiếu và trên khung HUD. Đây sẽ là màn hình đầu tiên trong game hiển thị nội dung thay đổi.
-  - Bộ sinh clip là lõi thuần, nhận (loại, seed, tham số) và trả ra các bước vẽ và đáp án, nên kiểm thử được trên headless.
-  - View chỉ vẽ lại các bước đó.
+  - `core/projector_clip.gd` là lõi thuần: nhận `clip` của câu hỏi (`kind`, `numbers`, `target`), trả ra các bước, đáp án và hình ở từng thời điểm, nên kiểm thử được trên headless.
+  - `view/projector_view.gd` chỉ vẽ lại hình đó, dùng cho cả prop màn chiếu lẫn khung HUD.
   - Không dùng file video, nên không đụng PD-065.
-  - Chưa làm (C8).
 
 ## 12. Còn mở [MỞ]
 - Vị trí cửa, tầng và số chỗ thật của phòng CLC (mục 3.1). Trong game, lớp học vào từ cửa CLC ở sảnh tầng 1 Tòa C (PD-090); chỗ này là lựa chọn của game, chưa xác minh.
@@ -404,8 +404,8 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 | C5 | ~~Hiệp 3: đứng dậy chạy thảm, loại người~~ | **Bỏ** (chủ dự án, 24/11) |
 | C6 | Thầy Toàn và thoại, câu vàng, điểm danh bất chợt, bục | Đã merge (`classroom_events_test`); thoại chờ chủ dự án duyệt |
 | C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa | Đã merge (`classroom_scores_test`) |
-| C8 | Màn chiếu: `SubViewport`, `ProjectorClip`, câu xem clip; câu bắt chữ cần hình, chỉ vẽ khi được yêu cầu | Chưa làm |
-| C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chưa làm (hiện 66 câu; 6 câu UIT chờ chủ dự án xác nhận) |
+| C8 | Màn chiếu: `ProjectorClip`, câu xem clip; câu bắt chữ cần hình, chỉ vẽ khi được yêu cầu | Có một câu (tìm kiếm nhị phân, mục 9.1); còn lại chưa làm |
+| C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chưa làm (hiện 67 câu; 6 câu UIT chờ chủ dự án xác nhận) |
 
 **Chơi thử C1–C7** (server dev và hai client theo [NETWORK_DEV.md](NETWORK_DEV.md), vào phòng UIT):
 1. Tới sảnh mở của Tòa C (lối vào phía tây, cạnh hai sân bóng rổ), bấm E "Vào Tòa C": vào sảnh tầng 1. Tới cửa CLC bên

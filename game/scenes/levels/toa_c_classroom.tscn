@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="18_npc"]
 [ext_resource type="Resource" path="res://data/npcs/npc_lecturer_bien.tres" id="19_lecturer"]
 [ext_resource type="PackedScene" path="res://scenes/ui/overhead_labels.tscn" id="20_overhead"]
+[ext_resource type="Script" path="res://scripts/minigames/classroom/view/projector_view.gd" id="21_projector"]
 
 [sub_resource type="RectangleShape2D" id="Wall_front"]
 size = Vector2(256, 32)
@@ -84,7 +85,7 @@ texture = ExtResource("11_wall_front")
 stretch_mode = 1
 
 [node name="ProjectorScreen" type="Node2D" parent="."]
-metadata/note = "Pull-down screen on the front wall, left of centre (about 6x1.5 tiles). C8 replaces Surface with the projector's SubViewport texture (PD-067)."
+metadata/note = "Pull-down screen on the front wall, left of centre (about 6x1.5 tiles). Picture draws the projector question's clip over Surface (PD-067, C8)."
 
 [node name="Case" type="ColorRect" parent="ProjectorScreen"]
 offset_left = -58.0
@@ -101,6 +102,15 @@ offset_right = 45.0
 offset_bottom = -149.0
 mouse_filter = 2
 color = Color(0.933333, 0.898039, 0.811765, 1)
+
+[node name="Picture" type="Control" parent="ProjectorScreen/Surface"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("21_projector")
 
 [node name="BottomBar" type="ColorRect" parent="ProjectorScreen"]
 offset_left = -55.0
@@ -1048,7 +1058,7 @@ court_id = &"seat_35"
 [node name="Camera2D" type="Camera2D" parent="."]
 metadata/note = "Fixed on the room: 16x22 tiles fit the 640x360 view, with room for HUD panels on both sides."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "classroom_crowd")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "classroom_crowd", "projector")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_c_classroom"
 player = NodePath("../World/Player")
@@ -1062,4 +1072,5 @@ exits = [NodePath("../FrontExit"), NodePath("../BackExit")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../Seats/Seat00"), NodePath("../Seats/Seat01"), NodePath("../Seats/Seat02"), NodePath("../Seats/Seat03"), NodePath("../Seats/Seat04"), NodePath("../Seats/Seat05"), NodePath("../Seats/Seat06"), NodePath("../Seats/Seat07"), NodePath("../Seats/Seat08"), NodePath("../Seats/Seat09"), NodePath("../Seats/Seat10"), NodePath("../Seats/Seat11"), NodePath("../Seats/Seat12"), NodePath("../Seats/Seat13"), NodePath("../Seats/Seat14"), NodePath("../Seats/Seat15"), NodePath("../Seats/Seat16"), NodePath("../Seats/Seat17"), NodePath("../Seats/Seat18"), NodePath("../Seats/Seat19"), NodePath("../Seats/Seat20"), NodePath("../Seats/Seat21"), NodePath("../Seats/Seat22"), NodePath("../Seats/Seat23"), NodePath("../Seats/Seat24"), NodePath("../Seats/Seat25"), NodePath("../Seats/Seat26"), NodePath("../Seats/Seat27"), NodePath("../Seats/Seat28"), NodePath("../Seats/Seat29"), NodePath("../Seats/Seat30"), NodePath("../Seats/Seat31"), NodePath("../Seats/Seat32"), NodePath("../Seats/Seat33"), NodePath("../Seats/Seat34"), NodePath("../Seats/Seat35")]
 classroom_crowd = NodePath("../World/Crowd")
+projector = NodePath("../ProjectorScreen/Surface/Picture")
 metadata/note = "What the shell (game.tscn) binds to when the player goes into the classroom."

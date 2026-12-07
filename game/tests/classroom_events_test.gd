@@ -35,6 +35,7 @@ func run_tests() -> void:
 	await _test_level()
 	await _test_screen()
 	await _test_newcomer_screen()
+	await _test_projector_screen()
 
 
 func _on_send(peer: int, kind: StringName, payload: Dictionary) -> void:
@@ -480,3 +481,48 @@ func _check_texts(screen: ClassroomScreen, wanted: Array) -> void:
 	var texts := _texts(screen)
 	for text: String in wanted:
 		check(texts.has(text), "The screen says: %s" % text)
+
+
+func _views(screen: ClassroomScreen) -> Array:
+	return screen.find_children("*", "Control", true, false).filter(func(n: Node) -> bool: return n is ProjectorView and not n.is_queued_for_deletion())
+
+
+## The projector question (C8) in the HUD: beat 1 over the four answers, which it does not restart; beat 2 with the answer,
+## then the usual reveal beside the board; still pictures when the player asked for less motion.
+func _test_projector_screen() -> void:
+	var clip := {"kind": "binary_search", "numbers": [3, 8, 12, 19, 25, 31, 40], "target": 31}
+	var stored := LocalSettings.new("user://test_classroom_events_settings.cfg")
+	for reduced: bool in [false, true]:
+		stored.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, reduced)
+		var screen := SCREEN.instantiate() as ClassroomScreen
+		screen.settings = stored
+		root.add_child(screen)
+		await ticks(1)
+		screen.show_question({"number": 5, "total": 10, "round": 1, "text": "Thầy tìm số 31 bằng tìm kiếm nhị phân. Lượt sau tìm về bên nào?", "read_ms": 3000, "clip": clip})
+		await ticks(1)
+		var views := _views(screen)
+		check(views.size() == 1 and (views[0] as ProjectorView).visible, "The projector shows in the question panel")
+		check((views[0] as ProjectorView).current_frame().mid == (3 if reduced else -1), "moving, or still with less motion (%s)" % reduced)
+		screen._clip_ms -= 5000
+		screen.show_choices({"number": 5, "choices": ["Bên trái", "Bên phải", "c", "d"], "answer_ms": 10000})
+		await ticks(1)
+		views = _views(screen)
+		check(views.size() == 1 and (views[0] as ProjectorView).current_frame().mid == 3, "The answers do not restart the clip")
+		var panel: Control = views[0]
+		while not panel is PanelContainer:
+			panel = panel.get_parent() as Control
+		check(panel.get_global_rect().end.y <= screen._tiles[0].get_global_rect().position.y, "and lie under it (%s)" % panel.get_global_rect())
+		screen.show_reveal({"number": 5, "round": 1, "answer": 1, "why": "Vì lớn hơn.", "counts": [2, 8, 1, 0], "choice": 1, "correct": true, "points": 900, "ms": 1200, "score": 900, "streak": 1})
+		await ticks(1)
+		views = _views(screen)
+		check(views.size() == 1 and (views[0] as ProjectorView).current_frame().found == reduced, "Beat 2 plays the rest")
+		_check_texts(screen, ["Đáp án: Bên phải", "Vì sao: Vì lớn hơn.", "+900 điểm"])
+		screen.show_board({"number": 5, "total": 10, "top": [], "rank": 1, "count": 12, "score": 900})
+		await ticks(1)
+		check(_views(screen).is_empty() and _texts(screen).has("+900 điểm") and _texts(screen).has("Bảng tạm · sau câu 5/10"), "Then the usual reveal beside the board")
+		screen.show_question({"number": 6, "total": 10, "round": 2, "text": "Câu hỏi?", "read_ms": 3000})
+		await ticks(1)
+		check(_views(screen).is_empty(), "The next question has none")
+		screen.queue_free()
+		await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_classroom_events_settings.cfg"))

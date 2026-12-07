@@ -22,6 +22,7 @@ func run_tests() -> void:
 	fast.read_ms = 200
 	fast.r1_answer_ms = 1200
 	fast.reveal_ms = 150
+	fast.clip_reveal_ms = 150
 	fast.board_ms = 150
 	fast.result_ms = 600
 	fast.rounds_played = 1

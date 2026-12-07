@@ -5,7 +5,8 @@ extends SceneTreeTest
 ## is Đang gửi, then Đã nhận; a hidden tab finds the server's time again; hands and guesses; the one answering gets up and
 ## the turn passes; the podium; each player who finished is saved once (score and ĐRL), whoever watched or left is not;
 ## then a second lesson whose database write fails never says "Đã lưu"; A reads what it missed while a third lesson runs,
-## comes back late and goes out by Ra sảnh.
+## comes back late and goes out by Ra sảnh. That lesson opens with the projector question (C8): the room's screen plays it,
+## and the hallway only says that a lesson runs.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_classroom_regression_settings.cfg"
@@ -29,6 +30,7 @@ func run_tests() -> void:
 	fast.read_ms = 250
 	fast.r1_answer_ms = 1500
 	fast.reveal_ms = 300
+	fast.clip_reveal_ms = 300
 	fast.board_ms = 200
 	fast.roll_call_ms = 300
 	fast.r2_hand_ms = 1000
@@ -197,11 +199,15 @@ func run_tests() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.seat_of(a_id) == -1), "Reading again, A leaves its seat")
 	check(wiring.screen == screen and wiring.seat == -1 and not player.is_sitting() and _texts(screen).has(ClassroomScreen.review_text(2)), "and the questions stay on screen")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.phase == ClassSession.Phase.LOBBY), "A third lobby")
+	check(not facade.projector.visible, "The projector is off")
+	var demo := _server.classroom._bank.demo_lesson()
+	_session.fixed_lesson = [demo[4], demo[0], demo[1], demo[2], demo[3]]
 	(b.net as NetClient).room.classroom.start_now()
 	(c.net as NetClient).room.classroom.start_now()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.phase == ClassSession.Phase.ANSWER), "B and C start without A")
 	await ticks(5)
 	check(wiring.screen == screen and _texts(screen).has(ClassroomScreen.review_text(2)), "A still reads")
+	check(facade.projector.visible and facade.projector.current_frame().get("found") == false, "and the room's projector asks its question")
 	await tap_action(&"pause")
 	check(wiring.screen == null and game.gameplay.modes.is_exploring(), "until it closes the page")
 
@@ -217,6 +223,15 @@ func run_tests() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return game.level_host.facade().classroom_crowd == null and _session.seat_of(a_id) == -1), "Ra sảnh: A is out of the classroom and its seat is free")
 	check(wiring.screen == null and not game.gameplay.player.is_sitting(), "with the controls back")
+	var hall := game.level_host.facade()
+	check(hall.level_id == &"level_toa_c_f1" and await NetTestSupport.wait_until(self, func() -> bool: return hall.lesson_sign.visible), "In the hallway: Lớp đang học")
+	var question := _session.current_question()
+	check(game.gameplay.modes.is_exploring() and not _shown(game).any(func(text: String) -> bool:
+		return text.contains(question.text) or Array(question.choices).has(text)), "and nothing of the question or its answers")
+	(b.net as NetClient).room.classroom.stand()
+	(c.net as NetClient).room.classroom.stand()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.phase == ClassSession.Phase.LOBBY and not hall.lesson_sign.visible),
+			"The lesson is over: the sign goes")
 	game.queue_free()
 	NetTestSupport.cleanup(_server, [b, c, d])
 	await ticks(2)

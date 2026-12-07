@@ -147,6 +147,7 @@ func _test_server() -> void:
 	fast.read_ms = 100
 	fast.r1_answer_ms = 400
 	fast.reveal_ms = 80
+	fast.clip_reveal_ms = 80
 	fast.board_ms = 80
 	fast.result_ms = 500
 	fast.min_class = 4

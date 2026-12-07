@@ -12,8 +12,9 @@ var text: String
 ## Four answers; `answer` is the index of the right one.
 var choices: PackedStringArray
 var answer: int
-## text for now; clip (C8) and rebus (C8) come later.
+## text, or clip (C8: the projector shows `clip`, a ProjectorClip); rebus (C8) comes later.
 var kind: StringName
+var clip: Dictionary = {}
 ## Why the answer is right, in one line; "" when the question has none.
 var why: String
 ## For the content review only (source, doubts); never shown.
@@ -33,6 +34,7 @@ func shuffled(rng: RandomNumberGenerator) -> ClassQuestion:
 	copy.subject = subject
 	copy.text = text
 	copy.kind = kind
+	copy.clip = clip
 	copy.why = why
 	copy.note = note
 	for index in order:

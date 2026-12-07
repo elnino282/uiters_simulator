@@ -23,6 +23,7 @@ func run_tests() -> void:
 	fast.read_ms = 250
 	fast.r1_answer_ms = 500
 	fast.reveal_ms = 300
+	fast.clip_reveal_ms = 300
 	fast.board_ms = 200
 	fast.result_ms = 1500
 	fast.r2_hand_ms = 1200

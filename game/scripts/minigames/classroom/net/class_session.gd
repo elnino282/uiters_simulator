@@ -123,6 +123,8 @@ var _gained: Dictionary = {}
 var _golden_index: int = -1
 var _roll_call_index: int = -1
 var _called: Array[Member] = []
+## When the beat on the projector began (server ms): a projector question's reading, or its reveal.
+var _beat_ms: int = 0
 ## The last clock reading (the state's time left is counted from it).
 var _now_ms: int = 0
 
@@ -381,7 +383,17 @@ func state() -> Dictionary:
 		"question": _index + 1,
 		"questions": _questions.size(),
 		"round": round_number(),
+		"screen": _screen(),
 	}
+
+
+## What the room's projector shows: the clip of the question on (C8), its beat (1 until the reveal, then 2) and how long
+## ago the beat began. {}: nothing.
+func _screen() -> Dictionary:
+	var question := current_question()
+	if question == null or question.clip.is_empty() or not phase in [Phase.READ, Phase.ANSWER, Phase.REVEAL, Phase.BOARD]:
+		return {}
+	return {"beat": 1 if phase in [Phase.READ, Phase.ANSWER] else 2, "clip": question.clip, "age_ms": maxi(_now_ms - _beat_ms, 0)}
 
 
 ## The round (1 or 2) of the question being asked; 0 outside a lesson.
@@ -423,12 +435,23 @@ func _start_lesson(now_ms: int) -> void:
 	else:
 		for question in fixed_lesson:
 			lesson.append(question.shuffled(_rng))
+	# The projector question (C8) is one for everyone to answer: in round 2 it trades places with round 1's last question.
+	var clip_index := -1
+	for index in lesson.size():
+		if not lesson[index].clip.is_empty():
+			clip_index = mini(index, _params.questions_per_round - 1)
+			var other := lesson[clip_index]
+			lesson[clip_index] = lesson[index]
+			lesson[index] = other
+			break
 	_questions = lesson.slice(0, _params.rounds_played * _params.questions_per_round)
 	for question in _questions:
 		seen[question.id] = true
 	_index = -1
-	# At most one golden question (never the first) and one roll call a lesson.
+	# At most one golden question (never the first, never the projector's) and one roll call a lesson.
 	_golden_index = _rng.randi_range(1, _questions.size() - 1) if _questions.size() > 1 and _rng.randf() < _params.golden_chance else -1
+	if _golden_index >= 0 and _golden_index == clip_index:
+		_golden_index = _golden_index + 1 if _golden_index + 1 < _questions.size() else -1
 	_roll_call_index = _rng.randi_range(0, _questions.size() - 1) if not _questions.is_empty() and _rng.randf() < _params.roll_call_chance else -1
 	_say(TeacherLines.OPEN)
 	_next_question(now_ms)
@@ -474,15 +497,19 @@ func _next_question(now_ms: int) -> void:
 	_answerer = null
 	phase = Phase.READ
 	_phase_end_ms = now_ms + _params.read_ms
+	_beat_ms = now_ms
 	var question := _questions[_index]
 	if round_number() == 2:
 		_send_hands()
 	if is_golden():
 		_say(TeacherLines.GOLDEN)
+	elif not question.clip.is_empty():
+		_say(TeacherLines.CLIP)
 	_to_players(&"question", {
 		"number": _index + 1, "total": _questions.size(), "round": round_number(), "rounds": _params.rounds_played,
 		"golden": is_golden(),
 		"text": question.text, "subject": String(subject), "read_ms": _params.read_ms,
+		"clip": question.clip,
 	})
 	# After the question, so a player of the lesson already shows it: whoever watches sees which question is on.
 	_send_state()
@@ -667,11 +694,14 @@ func _reveal_round2() -> void:
 func _reveal(now_ms: int) -> void:
 	phase = Phase.REVEAL
 	_phase_end_ms = now_ms + _params.reveal_ms
+	_beat_ms = now_ms
 	if round_number() == 2:
 		_phase_end_ms = now_ms + _params.r2_reveal_ms
 		_reveal_round2()
 		return
 	var question := _questions[_index]
+	if not question.clip.is_empty():
+		_phase_end_ms = now_ms + _params.clip_reveal_ms
 	var counts := [0, 0, 0, 0]
 	var points := {}
 	for member: Member in _seats.values():
@@ -699,6 +729,8 @@ func _reveal(now_ms: int) -> void:
 				"streak": member.streak, "score": member.score, "golden": is_golden(),
 			})
 	_say_after_round1(question)
+	if not question.clip.is_empty():
+		_send_state()
 
 
 ## `member` did not get the question on the board: kept to read again after the lesson.

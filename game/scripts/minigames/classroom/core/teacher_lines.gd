@@ -14,7 +14,8 @@ const NO_HANDS := &"no_hands"
 const ROLL_CALL := &"roll_call"
 const ROLL_CALL_MISS := &"roll_call_miss"
 const CLOSE := &"close"
-const EVENTS: Array[StringName] = [OPEN, STREAK, ALL_WRONG, ALL_RIGHT, GOLDEN, NO_HANDS, ROLL_CALL, ROLL_CALL_MISS, CLOSE]
+const CLIP := &"clip"
+const EVENTS: Array[StringName] = [OPEN, STREAK, ALL_WRONG, ALL_RIGHT, GOLDEN, NO_HANDS, ROLL_CALL, ROLL_CALL_MISS, CLOSE, CLIP]
 ## The events whose lines may name a player.
 const NAMED: Array[StringName] = [STREAK, ROLL_CALL_MISS]
 
@@ -30,6 +31,8 @@ const NAMED: Array[StringName] = [STREAK, ROLL_CALL_MISS]
 @export var roll_call: PackedStringArray = PackedStringArray()
 @export var roll_call_miss: PackedStringArray = PackedStringArray()
 @export var close: PackedStringArray = PackedStringArray()
+## The projector question (C8).
+@export var clip: PackedStringArray = PackedStringArray()
 
 
 ## Every line of `event` (empty for an unknown event).
