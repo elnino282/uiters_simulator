@@ -1,0 +1,17 @@
+# Trống cơm (dân ca quan họ Bắc Ninh), the folk tune as quan họ singers have it. Own left hand.
+bpm 92
+bar 2
+lh fifth
+[a]
+melody: C5e G4e C5e G4e | G4e C5e C5e D5s C5s | G4e. G4s G4e C5e | C5e C5s C5s G4s F4s G4e | G4e C5s C5s G4s F4s G4e | G4q -e C5e |
+  C5e. D5s C5e D5e | E5q -e C5e | C5e. D5s C5e D5e | E5e E5s E5s G4e. A4s | G4e. A4s G4s A4s G4s A4s |
+  C5e C5s C5s A4s G4s A4s C5s | G4e A4e C5e A4e | G4q -e G4s G4s |
+  C5e C5s C5s G4s A4s G4s A4s | C5q -e G4s G4s | C5e C5s C5s G4s A4s G4s A4s | C5q -e C5e |
+  C5e. D5s C5e D5s C5s | G4q G5e. A5s | G5e. G5s G5e E5s D5s | E5q -e E5e | E5e G5e G5e E5s D5s | C5e A4e C5e A4e |
+  G4q -e A4s G4s | E4e. G4s E4s G4s E4s D4s | C4q -e A4s G4s | E4e. G4s E4s G4s E4s D4s | C4h
+chords: C5 | C5 | G5 | C5 | C5 | G5 |
+  C5 | C5 | C5 | A5 | A5 |
+  F5 | A5 | G5 |
+  C5 | C5 | C5 | C5 |
+  G5 | C5 | C5 | A5 | C5 | F5 |
+  G5 | C5 | C5 | G5 | C5

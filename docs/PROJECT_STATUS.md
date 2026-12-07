@@ -124,11 +124,11 @@ PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md]
 vẫn còn. Chưa có: Học chơi từng bài, đấu online người với người, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
-**Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, danh sách bài trong `NGUON_BAI_HAT.md` (thêm hoặc gỡ bằng `tools/piano_song.py`, mỗi bài ghi rõ nguồn; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
+**Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 30 bài có quyền rõ ràng, ghi trong `MUSIC_CREDITS.md` (thêm hoặc gỡ bằng `tools/piano_song.py`; bài chưa xác minh quyền bị chặn ở CI và khi build; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
 xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
 phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư giai điệu: ghi 8 giây trong Đàn tự do, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 4 phím. Đàn tự do: 5 phím ngũ cung trên vòng đệm, không
 tính điểm. Sau lượt thi có Tập câu: nghe
-mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. Chi tiết: [PIANO.md](PIANO.md).
+mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. 26 bài của bộ sưu tập chưa ai nghe bằng tai. Chi tiết: [PIANO.md](PIANO.md).
 
 **Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
 (2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Toàn, câu vàng, điểm danh, bục,

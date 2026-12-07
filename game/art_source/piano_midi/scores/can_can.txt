@@ -1,0 +1,11 @@
+# Can-Can: the Galop infernal of "Orphée aux enfers" (Jacques Offenbach, 1858), its main tune. Own left hand.
+bpm 150
+bar 2
+lh oompah
+play a^-12 a^-12 a a end
+[a]
+melody: C5h | D5e F5e E5e D5e | G5q G5q | G5e A5e E5e F5e | D5q D5q | D5e F5e E5e D5e | C5e C6e B5e A5e | G5e F5e E5e D5e
+chords: C | G7 | C | C | G | G7 | C | G7
+[end]
+melody: C5h
+chords: C

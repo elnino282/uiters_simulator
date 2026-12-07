@@ -1,0 +1,8 @@
+# London Bridge Is Falling Down (English traditional). Own left hand.
+bpm 124
+bar 4
+lh alberti
+play a a
+[a]
+melody: D5q. E5e D5q C5q | B4q C5q D5h | A4q B4q C5h | B4q C5q D5h | D5q. E5e D5q C5q | B4q C5q D5h | A4h D5h | B4q G4h_q
+chords: G | G | D7 | G | G | G | D7 | G

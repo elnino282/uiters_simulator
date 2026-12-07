@@ -1,0 +1,18 @@
+# We Wish You a Merry Christmas (English traditional): the folk tune only, nothing of a later arrangement. Own left hand.
+bpm 124
+bar 3
+lh waltz
+[up]
+melody: -h D4q
+chords: -
+[a]
+melody: G4q G4e A4e G4e F#4e | E4q E4q E4q | A4q A4e B4e A4e G4e | F#4q D4q D4q |
+  B4q B4e C5e B4e A4e | G4q E4q D4e D4e | E4q A4q F#4q | G4h D4q
+chords: G | C | A7 | D | B7 | Em | C:1 D7:2 | G
+[b]
+melody: G4q G4q G4q | F#4h F#4q | G4q F#4q E4q | D4h A4q | B4q A4q G4q | D5q D4q D4e D4e | E4q A4q F#4q | G4h D4q
+chords: G | D | A7 | D | G | D | C:1 D7:2 | G
+[c]
+melody: G4q G4e A4e G4e F#4e | E4q E4q E4q | A4q A4e B4e A4e G4e | F#4q D4q D4q |
+  B4q B4e C5e B4e A4e | G4q E4q D4e D4e | E4q A4q F#4q | G4h.
+chords: G | C | A7 | D | B7 | Em | C:1 D7:2 | G

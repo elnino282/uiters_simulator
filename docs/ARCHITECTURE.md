@@ -483,7 +483,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `badminton_campus_test`, `badminton_touch_test`.
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`; `tools/piano_song.py` adds and removes
-  songs and keeps the record of where each is from. Four lanes at every difficulty; `assign_lanes` moves the tune one lane
+  songs and keeps the record of where each is from; `tools/music_rights.py` refuses a song whose rights are not verified
+  (in CI and before a release export). Four lanes at every difficulty; `assign_lanes` moves the tune one lane
   at a time. `piano_easy.tres` gives Dễ wider windows; its points stay those the server checks with. A chart may say how long its notes sound (`lengths`, `PianoVoices.play`). The latency offset from
   `PianoCalibration` is kept in `LocalSettings`. Online, `ServerPiano` relays a play to the people nearby, who hear it
   through `PianoListener`; their proxies sit at the piano. A saved song lets them clap (`PianoAudience`, `ClapCard`, PD-094). `PianoJam` (Đàn tự do) plays `PianoJamLoop` and five keys
@@ -496,8 +497,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `PianoMailWiring` talks to `ServerPianoMail` over `NetFriends`; kept in `piano_letters`.
   The song list (`PianoMenu`) shows what `PianoLibrary` (no nodes: search, favourites, order) finds; `PianoWiring` keeps
   that library between visits, saves the favourites in `LocalSettings` and asks for a board only once a song stays
-  chosen 0.2 s. The board's `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays a
-  song's first 10 s locally.
+  chosen 0.2 s. The board's `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays
+  10 s of a song locally, from its start or the chart's `preview_ms`.
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over

@@ -1,0 +1,15 @@
+# Qua cầu gió bay (dân ca quan họ Bắc Ninh): the folk tune only. Own left hand, no chords of a later arrangement.
+bpm 76
+bar 2
+lh fifth
+transpose 5
+[a]
+melody: -q. A4s A4s | A4q. G4s A4s | B4e A4e G4e B4e | A4q -e E4s D4s | E4q G4e A4e | E4e E4s E4s G4e A4e | D4e E4e A4s G4s A4s B4s |
+  A4q -e D4e | E4e G4e E4s D4s E4s G4s | A3q -e D4e | E4e G4e E4s D4s E4s G4s | A3q -e A3e |
+  A3e A3e E4s D4s E4s G4s | E4q -e A3e | A3e A3e E4s D4s E4s G4s | E4q -e A4s A4s
+chords: - | A5 | G5 | A5 | C5 | C5 | D5 | A5 | C5 | A5 | C5 | A5 | A5 | C5 | A5 | C5
+[b]
+melody: A4q. G4s A4s | B4e A4e G4e B4e | A4q -e E4s D4s | E4q G4e A4e | E4e E4s E4s G4e A4e | D4e E4e A4s G4s A4s B4s |
+  A4q -e D4e | E4e G4e E4s D4s E4s G4s | A3q -e D4e | E4e G4e E4s D4s E4s G4s | A3q -e A3e |
+  A3e A3e E4s D4s E4s G4s | E4q -e A3e | A3e A3e E4s D4s E4s G4s | E4h
+chords: A5 | G5 | A5 | C5 | C5 | D5 | A5 | C5 | A5 | C5 | A5 | A5 | C5 | A5 | A5

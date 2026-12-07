@@ -1,0 +1,11 @@
+# Lý cây bông (dân ca Nam Bộ). Own left hand.
+bpm 80
+bar 2
+lh fifth
+[a]
+melody: -q A4e G4e | A4q A4e G4s A4s | C5e E4e G4e E4e | G4q A4s G4s E4s G4s | A4q. A4e |
+  A4e G4e C4e G4e | E4e. G4s A4s G4s E4s G4s | A4q. D4e | E4e. G4s E4s D4s C4e | A3h | C4e G3e A3s C4s D4s E4s |
+  D4q. D4e | E4e. G4s E4e D4s C4s | A3h | C4e G3e A3s C4s D4s E4s |
+  D4q. D5e | E5e. G5s E5s D5s C5e | A4h | C5e G4e A4s C5s D5s E5s |
+  D5q. D5e | E5e. G5s E5e D5s C5s | A4h | C5e G4e A4s C5s D5s E5s | D5h
+chords: - | A5 | A5 | C5 | A5 | C5 | C5 | A5 | C5 | A5 | C5 | D5 | C5 | A5 | C5 | D5 | C5 | A5 | C5 | D5 | C5 | A5 | C5 | D5

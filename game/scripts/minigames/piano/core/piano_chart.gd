@@ -10,10 +10,10 @@ const FORMAT := 1
 const LANES := 4
 const DIFFICULTIES: Array[StringName] = [&"easy", &"normal", &"hard"]
 const SONG_DIR := "res://data/minigames/piano/songs/"
-## The songs of the game, in menu order: the classics from short to long, UIT's own, then the ones
-## tools/piano_song.py added (it edits this line).
+## The songs of the game, in menu order: the first classics, UIT's own, then the ones tools/piano_song.py added (it edits
+## this line).
 ## Ode is v2 since it was arranged by hand: a new id, so its leaderboards start apart from the old chart's.
-const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise", &"song_khat_vong", &"song_see_you_again", &"song_avicii_wake_me_up_piano_tuto", &"song_noi_nay_co_anh_son_tung_m_tp", &"song_chac_ai_do_se_ve_son_tung_m_tp", &"song_am_tham_ben_em_son_tung_mtp", &"song_dung_lam_trai_tim_anh_dau_son", &"song_dane_hong_nhan_jack_huong_da", &"song_huong_dan_bac_phan_k_icm_ft", &"song_song_gio_k_icm_x_jack_piano", &"song_coldplay_viva_la_vida_easy_pi", &"song_ed_sheeran_shape_of_you_easy", &"song_piano_tutorial_thang_dien", &"song_anh_nang_cua_anh_duc_phuc_pi", &"song_nang_tho_hoang_dung"]
+const SONG_IDS: Array[StringName] = [&"song_ode_to_joy_v2", &"song_canon_in_d", &"song_fur_elise", &"song_khat_vong", &"song_happy_birthday", &"song_jingle_bells", &"song_we_wish_you", &"song_trong_com", &"song_twinkle", &"song_frere_jacques", &"song_bac_kim_thang", &"song_turkish_march", &"song_auld_lang_syne", &"song_silent_night", &"song_london_bridge", &"song_old_macdonald", &"song_co_la", &"song_ly_cay_bong", &"song_qua_cau_gio_bay", &"song_can_can", &"song_swan_lake", &"song_sakura", &"song_mo_li_hua", &"song_shchedryk", &"song_beethoven_fifth", &"song_mountain_king", &"song_bumblebee", &"song_the_entertainer", &"song_nocturne_op9_no2", &"song_moonlight_sonata"]
 ## The beat of a chart that does not say (milliseconds).
 const DEFAULT_BEAT_MS := 500
 
@@ -26,6 +26,8 @@ var license: String
 var credit: String
 var lead_in_ms: int
 var duration_ms: int
+## Where Nghe thử starts (milliseconds).
+var preview_ms: int = 0
 var beat_ms: int = DEFAULT_BEAT_MS
 ## The phrases, in order: (start_ms, end_ms), each starting where the one before ended or later. Empty when the chart
 ## has none.
@@ -55,8 +57,9 @@ static func parse(text: String) -> PianoChart:
 	chart.credit = str(data.get("credit", ""))
 	chart.lead_in_ms = int(data.get("lead_in_ms", 0))
 	chart.duration_ms = int(data.get("duration_ms", 0))
+	chart.preview_ms = int(data.get("preview_ms", 0))
 	chart.beat_ms = int(data.get("beat_ms", DEFAULT_BEAT_MS))
-	if chart.song_id.is_empty() or chart.duration_ms <= 0 or chart.beat_ms <= 0:
+	if chart.song_id.is_empty() or chart.duration_ms <= 0 or chart.beat_ms <= 0 or chart.preview_ms < 0 or chart.preview_ms >= chart.duration_ms:
 		return null
 	var phrases: Variant = data.get("phrases", [])
 	if not phrases is Array:

@@ -1,0 +1,14 @@
+# Frère Jacques (French traditional). The second time the left hand follows two bars later: the round it is sung as.
+bpm 120
+bar 4
+lh oompah
+[a]
+melody: F4q G4q A4q F4q | F4q G4q A4q F4q | A4q Bb4q C5h | A4q Bb4q C5h |
+  C5e D5e C5e Bb4e A4q F4q | C5e D5e C5e Bb4e A4q F4q | F4q C4q F4h | F4q C4q F4h
+chords: F | F | F | F | F | F | F:1 C:1 F:2 | F:1 C:1 F:2
+[b]
+melody: F4q G4q A4q F4q | F4q G4q A4q F4q | A4q Bb4q C5h | A4q Bb4q C5h |
+  C5e D5e C5e Bb4e A4q F4q | C5e D5e C5e Bb4e A4q F4q | F4q C4q F4h | F4q C4q F4h
+left: -w | -w | F3q G3q A3q F3q | F3q G3q A3q F3q | A3q Bb3q C4h | A3q Bb3q C4h |
+  C4e D4e C4e Bb3e A3q F3q | C4e D4e C4e Bb3e A3q F3q
+left2: F2h C3h | F2h C3h | F2h C3h | F2h C3h | F2h C3h | F2h C3h | F2q C3q F2h | F2q C3q F2h

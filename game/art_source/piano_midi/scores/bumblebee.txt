@@ -1,0 +1,29 @@
+# Flight of the Bumblebee, from "The Tale of Tsar Saltan" (N. Rimsky-Korsakov, 1900): the theme, shortened. Own left hand.
+bpm 108
+bar 2
+lh offbeat
+play intro t t v up up w t t v2 end
+[intro]
+melody: E6s D#6s D6s C#6s C6s B5s Bb5s A5s | G#5s G5s F#5s F5s E5s D#5s D5s D#5s
+chords: - | E7
+[t]
+melody: E5s D#5s D5s C#5s D5s C#5s C5s B4s | C5s C#5s D5s D#5s E5s F5s E5s D#5s
+chords: Am | Am
+[v]
+melody: E5s D#5s D5s C#5s C5s F5s E5s D#5s | E5s D#5s D5s C#5s C5s C#5s D5s D#5s |
+  E5s D#5s D5s C#5s D5s C#5s C5s B4s | C5s C#5s D5s D#5s E5s F5s F#5s G#5s
+chords: Am | Am | Am | E7
+[up]
+melody: A5s G#5s G5s F#5s G5s F#5s F5s E5s | F5s F#5s G5s G#5s A5s Bb5s A5s G#5s
+chords: Dm | Dm
+[w]
+melody: A5s G#5s G5s F#5s F5s Bb5s A5s G#5s | A5s G#5s G5s F#5s F5s F#5s G5s G#5s |
+  A5s G#5s G5s F#5s G5s F#5s F5s E5s | F5s E5s Eb5s D5s C#5s D5s D#5s F5s
+chords: Dm | Dm | Dm | E7
+[v2]
+melody: E5s D#5s D5s C#5s C5s F5s E5s D#5s | E5s D#5s D5s C#5s C5s C#5s D5s D#5s |
+  E5s F5s F#5s G5s G#5s A5s Bb5s B5s | C6s C#6s D6s D#6s E6s F6s F#6s G#6s
+chords: Am | Am | E7 | E7
+[end]
+melody: A6q A5q
+chords: Am

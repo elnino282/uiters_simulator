@@ -1,0 +1,11 @@
+# Swan Lake, the theme of act 2, no. 10 (P. I. Tchaikovsky, 1877). Own left hand.
+bpm 84
+bar 4
+lh arp
+play a a b
+[a]
+melody: F#5h B4e C#5e D5e E5e | F#5q. D5e F#5q. D5e | F#5q. B4e D5e B4e G4e D5e | B4h. E5t D5t C#5t
+chords: Bm | D:2 Bm:2 | Bm:2 G:2 | Bm:3 F#7:1
+[b]
+melody: F#5h B4e C#5e D5e E5e | F#5q. D5e F#5q. D5e | F#5q. B4e D5e B4e G4e D5e | B4w
+chords: Bm | D:2 Bm:2 | Bm:2 G:2 | Bm

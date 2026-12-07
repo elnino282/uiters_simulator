@@ -1,0 +1,11 @@
+# Moonlight Sonata, Op. 27 No. 2, first movement, bars 1-9 (L. van Beethoven, 1802), and a closing chord.
+bpm 54
+bar 4
+[a]
+melody: -w | -w | -w | -w | -h. G#4e. G#4s | G#4h. G#4e. G#4s | G#4h A4h | G#4h F#4q B4q | E4w | E4w
+melody2: G#3t C#4t E4t G#3t C#4t E4t G#3t C#4t E4t G#3t C#4t E4t | G#3t C#4t E4t G#3t C#4t E4t G#3t C#4t E4t G#3t C#4t E4t |
+  A3t C#4t E4t A3t C#4t E4t A3t D4t F#4t A3t D4t F#4t | G#3t C4t F#4t G#3t C#4t E4t G#3t C#4t D#4t F#3t C4t D#4t |
+  E3t G#3t C#4t G#3t C#4t E4t G#3t C#4t E4t G#3t C#4t E4t | G#3t D#4t F#4t G#3t D#4t F#4t G#3t D#4t F#4t G#3t D#4t F#4t |
+  G#3t C#4t E4t G#3t C#4t E4t A3t C#4t F#4t A3t C#4t F#4t | G#3t B3t E4t G#3t B3t E4t A3t B3t D#4t A3t B3t D#4t |
+  E3t G#3t B3t E3t G#3t B3t E3t G#3t B3t E3t G#3t B3t | E3,G#3,B3w
+left: C#2,C#3w | B1,B2w | A1,A2h F#1,F#2h | G#1,G#2h G#1,G#2h | C#2,G#2w | G#1,G#2w | C#2,C#3h F#1,F#2h | B1,B2h B1,B2h | E2w | E1,E2w
