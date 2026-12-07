@@ -24,6 +24,13 @@ const HINT_FORMAT := "Mẹo: %s"
 const RETRY := "Thử lại!"
 const DONE_FORMAT := "Xong chương %d · %s"
 const DONE_LINE := "Tiếp theo: chương %d · %s"
+## Thử 30 giây: the lessons it takes from the course (one success each) and what its card says.
+const QUICK_LESSONS: Array[StringName] = [&"l_jump_shot", &"l_stance"]
+const QUICK_STEP_FORMAT := "Thử nhanh · Bài %d/%d"
+const QUICK_GOAL := "Ghi 1 bàn"
+const QUICK_DONE := "Bạn biết ném và chặn rồi!"
+const QUICK_DONE_LINE := "Đấu với máy mức Dễ, hoặc học thêm 10 động tác khác."
+const QUICK_PLAY := "Đấu ngay"
 const ALL_DONE_LINE := "Bạn đã học đủ mọi động tác. Vào trận thôi!"
 ## Ticks after a try is decided before the drill is staged again, after the goal is met before the next lesson, and
 ## the longest a demo plays.
@@ -56,6 +63,8 @@ enum Phase { DEMO, PLAY, PASSED, DONE }
 
 var course: TutorialCourse = COURSE
 var chapter: int = 0
+## Thử 30 giây instead of a chapter.
+var quick: bool = false
 var lessons: Array[TutorialLesson] = []
 ## The lesson on show.
 var index: int = 0
@@ -97,7 +106,27 @@ func _ready() -> void:
 ## Opens chapter `chapter_index` at its first lesson.
 func start(chapter_index: int, rng_seed: int = 1) -> void:
 	chapter = chapter_index
-	lessons = course.lessons_of(chapter)
+	quick = false
+	_begin(course.lessons_of(chapter), rng_seed)
+
+
+## Thử 30 giây: one basket with the meter, one dash stopped by the stance, then a match.
+func start_quick(rng_seed: int = 1) -> void:
+	quick = true
+	var short: Array[TutorialLesson] = []
+	for id in QUICK_LESSONS:
+		for full in course.lessons:
+			if full.id == id:
+				var copy := full.duplicate() as TutorialLesson
+				if copy.goal_count > 1:
+					copy.goal_count = 1
+					copy.goal_label = QUICK_GOAL
+				short.append(copy)
+	_begin(short, rng_seed)
+
+
+func _begin(course_lessons: Array[TutorialLesson], rng_seed: int) -> void:
+	lessons = course_lessons
 	(%Done as Control).hide()
 	(%Panel as Control).show()
 	if screen.sim == null:
@@ -139,6 +168,9 @@ func next_lesson() -> void:
 		return
 	phase = Phase.DONE
 	screen.pause()
+	if quick:
+		_show_quick_done()
+		return
 	var last := chapter + 1 >= course.chapter_count()
 	(%DoneTitle as Label).text = DONE_FORMAT % [chapter + 1, course.chapters[chapter]]
 	(%DoneLine as Label).text = ALL_DONE_LINE if last else DONE_LINE % [chapter + 2, course.chapters[chapter + 1]]
@@ -148,6 +180,18 @@ func next_lesson() -> void:
 	(%Next as Button if not last else %Play as Button).grab_focus()
 	screen.audio.play(&"cheer")
 	chapter_completed.emit(chapter)
+
+
+func _show_quick_done() -> void:
+	(%DoneTitle as Label).text = QUICK_DONE
+	(%DoneLine as Label).text = QUICK_DONE_LINE
+	(%Next as Button).hide()
+	(%Play as Button).text = QUICK_PLAY
+	(%Play as Button).theme_type_variation = &"OnlinePrimary"
+	(%Panel as Control).hide()
+	(%Done as Control).show()
+	(%Play as Button).grab_focus()
+	screen.audio.play(&"cheer")
 
 
 func pause() -> void:
@@ -161,6 +205,12 @@ func pause() -> void:
 func resume() -> void:
 	(%PauseMenu as Control).hide()
 	screen.resume()
+
+
+## The player left the window or the tab: the lesson waits.
+func _notification(what: int) -> void:
+	if what in VersusScreen.LEFT_NOTICES and is_node_ready() and is_visible_in_tree() and screen.sim != null:
+		pause()
 
 
 func is_paused() -> bool:
@@ -274,7 +324,7 @@ func _build_keys() -> void:
 
 func _refresh_panel() -> void:
 	var current := lesson()
-	(%Step as Label).text = STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
+	(%Step as Label).text = QUICK_STEP_FORMAT % [index + 1, lessons.size()] if quick else STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
 	(%Title as Label).text = current.title
 	var demo := phase == Phase.DEMO
 	(%Phase as Label).text = DEMO_LABEL if demo else PLAY_LABEL

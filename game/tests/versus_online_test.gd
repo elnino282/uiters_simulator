@@ -42,7 +42,9 @@ func run_tests() -> void:
 	await _test_drop_and_return()
 	await _test_leaving_is_a_loss()
 	await _test_npc_fill_is_unrated()
+	await _test_failed_save()
 	await _test_shell(uptime)
+	await _test_shell_connection()
 	NetTestSupport.cleanup(server, clients.values())
 	await ticks(2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -267,6 +269,32 @@ func _test_npc_fill_is_unrated() -> void:
 	check(server.accounts.match_count() == matches + 1 and server.accounts.rating(_account("A"), GAME, 1200) == before, "The match is kept in the history; the rating is not touched")
 
 
+## The database refuses the match (P0 04): nobody's Elo changes, on the server or on screen, and it counts for nothing.
+func _test_failed_save() -> void:
+	var saved := record(server.matches.match_saved)
+	var matches := server.accounts.match_count()
+	var before := [server.accounts.rating(_account("A"), GAME, 1200), server.accounts.rating(_account("B"), GAME, 1200)]
+	var count := results["A"].size()
+	check(server.accounts._exec("CREATE TRIGGER refuse BEFORE INSERT ON match_players WHEN NEW.seat = 1 BEGIN SELECT RAISE(ABORT, 'test'); END"), "(the database refuses the second player's row)")
+	var found := await _start_1v1()
+	found.sim.rules.score[0] = 9
+	found.sim.rules.ticks_left = 0
+	found.sim._score(0, 2, 0)
+	check(await _wait(func() -> bool: return results["A"].size() > count), "A match that cannot be saved still ends")
+	var result: Dictionary = results["A"].back()[0]
+	check(result.rated and not result.saved and not result.has("elo_after") and not result.has("board"), "and its result says so, with no Elo")
+	check_eq([server.accounts.rating(_account("A"), GAME, 1200), server.accounts.rating(_account("B"), GAME, 1200)], before, "No rating changed")
+	check(server.accounts.match_count() == matches and saved.is_empty(), "Nothing was saved and nothing is rewarded")
+	server.accounts._exec("DROP TRIGGER refuse")
+	count = results["A"].size()
+	found = await _start_1v1()
+	found.sim.rules.score[0] = 9
+	found.sim.rules.ticks_left = 0
+	found.sim._score(0, 2, 0)
+	await _wait(func() -> bool: return results["A"].size() > count)
+	check(results["A"].back()[0].saved and results["A"].back()[0].has("elo_after") and saved.size() == 1, "The next match is saved as usual")
+
+
 func _test_shell(uptime: Array) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
@@ -327,9 +355,22 @@ func _test_shell(uptime: Array) -> void:
 	check(not basketball.versus.is_online_match(), "The online match is over")
 	check_eq([str(result.get_node("%EloChange").get(&"text")), str(result.get_node("%EloAfter").get(&"text"))], ["+%d" % (int(str(result.get_node("%EloAfter").get(&"text"))) - 1200), str(server.accounts.rating(server.login.account_of(peer), GAME, 1200))], "with the Elo the server saved")
 	check(result.row_count() > 0, "and the rating leaderboard")
-	(result.get_node("%Leave") as Button).pressed.emit()
+	# Đấu lại waits in the lobby for the other one; nothing starts by itself.
+	(result.get_node("%Rematch") as Button).pressed.emit()
+	(result.get_node("%Rematch") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return basketball.screen is VersusLobby), "Đấu lại goes straight to the lobby")
+	var again := server.matches.match_at("UIT", COURT)
+	check(again.phase == ServerMatch.Phase.LOBBY and again.people().size() == 1, "which holds the player once, however often it was pressed")
+	_match("A").open(COURT, &"friend_1v1")
+	check(await _wait(func() -> bool: return again.people().size() == 2), "The other one comes to the same lobby")
+	await ticks(30)
+	check(again.phase == ServerMatch.Phase.LOBBY and not again.can_start(), "Nothing starts until both are ready again")
+	_match("A").leave()
+	await _wait(func() -> bool: return again.people().size() == 1)
+	basketball.close()
 	await ticks(3)
-	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "Rời sân gives the controls back")
+	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "Leaving gives the controls back")
+	check(await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) == null), "and the lobby is gone")
 	# PD-083: an invitation is a card with Đồng ý; the player, anywhere in the room, lands in the lobby.
 	game.gameplay.player.global_position = Vector2.ZERO
 	server.lobby.room("UIT").player_node(peer).net_position = Vector2.ZERO
@@ -375,6 +416,113 @@ func _test_shell(uptime: Array) -> void:
 	_match("B").leave()
 	basketball.close()
 	_match("A").leave()
+	game.net.disconnect_from_server()
+	game.queue_free()
+	await ticks(2)
+
+
+## The shell's player and A in a started 1v1; returns its screen.
+func _shell_match(game: GameShell, peer: int) -> VersusScreen:
+	server.lobby.room("UIT").player_node(peer).net_position = COURT_AT
+	game.gameplay.player.global_position = COURT_AT
+	if not game.basketball.is_open():
+		game.basketball.open(COURT)
+	game.basketball.versus.open(COURT)
+	game.basketball.versus._on_mode_chosen(&"friend_1v1")
+	await _wait(func() -> bool: return game.basketball.screen is VersusLobby)
+	_match("A").open(COURT, &"friend_1v1")
+	var found := server.matches.match_at("UIT", COURT)
+	await _wait(func() -> bool: return found.people().size() == 2)
+	_match("A").set_ready(true)
+	(game.basketball.screen as VersusLobby).ready_toggled.emit(true)
+	await _wait(func() -> bool: return found.can_start())
+	(game.basketball.screen as VersusLobby).start_requested.emit()
+	await _wait(func() -> bool: return game.basketball.screen is VersusScreen)
+	return game.basketball.screen as VersusScreen
+
+
+## Cuts the shell's connection as a lost network would, and waits until the game has noticed.
+func _cut(game: GameShell, peer: int) -> void:
+	server.api.multiplayer_peer.disconnect_peer(peer)
+	await _wait(func() -> bool: return game.connection.is_resuming())
+
+
+## P0 05: the connection drops in the lobby and in a match. Every button stays safe, and coming back leads to the match,
+## to a card that says it is over, or out of it when Rời trận was chosen meanwhile.
+func _test_shell_connection() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.net.server_url = NetTestSupport.url(server)
+	root.add_child(game)
+	check(await NetTestSupport.login_shell(self, game, "Hoai An"), "The shell logs in")
+	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	await _wait(func() -> bool: return game.chat_panel.visible)
+	var basketball := game.basketball
+	var versus := basketball.versus
+	var said := record(versus.notice)
+	var peer_of := func() -> int: return game.net.api.get_unique_id()
+	await _wait(func() -> bool: return server.lobby.room("UIT").player_node(peer_of.call()) != null)
+
+	# In the lobby.
+	server.lobby.room("UIT").player_node(peer_of.call()).net_position = COURT_AT
+	game.gameplay.player.global_position = COURT_AT
+	basketball.open(COURT)
+	versus.open(COURT)
+	versus._on_mode_chosen(&"friend_1v1")
+	check(await _wait(func() -> bool: return basketball.screen is VersusLobby), "The player is in a lobby")
+	await _cut(game, peer_of.call())
+	var lobby := basketball.screen as VersusLobby
+	lobby.team_requested.emit(1)
+	lobby.ready_toggled.emit(true)
+	lobby.start_requested.emit()
+	lobby.invite_requested.emit(_peer("A"))
+	check(basketball.screen == lobby, "Cut off, the lobby's buttons do nothing")
+	check(await _wait(func() -> bool: return basketball.screen is VersusModeMenu), "Back in the room the lost seat leads to Kiểu đấu")
+	check(said.any(func(entry: Array) -> bool: return entry[0] == VersusWiring.LOBBY_GONE), "which says why")
+
+	# Back in time: the match goes on.
+	basketball.close()
+	var screen := await _shell_match(game, peer_of.call())
+	check(screen != null and versus.is_online_match(), "A match starts")
+	await _cut(game, peer_of.call())
+	await ticks(20)
+	check(basketball.screen == screen, "Cut off, the match stays on screen under the connection screen")
+	check(await _wait(func() -> bool: return basketball.screen is VersusScreen and basketball.screen != screen), "Back in time the server gives the seat back")
+	check(said.any(func(entry: Array) -> bool: return entry[0] == VersusWiring.RETURNED), "and the game says so")
+	var back := basketball.screen as VersusScreen
+	var tick := back.sim.tick
+	check(await _wait(func() -> bool: return back.sim.tick > tick + 10) and not back.gone, "The match runs on")
+	await ticks(roundi(VersusWiring.RETURN_SECONDS * 60.0) + 20)
+	check(not back.gone and basketball.screen == back, "and is not taken for a lost one")
+
+	# It ended meanwhile.
+	await _cut(game, peer_of.call())
+	server.matches.leave(_peer("A"))
+	check(await _wait(func() -> bool: return back.gone), "Back too late, a card says the match is over")
+	check(not versus.is_online_match() and (back.get_node("VersusPause/%Leave") as Button).is_visible_in_tree()
+			and str(back.get_node("VersusPause/%Leave").get(&"text")) == VersusPause.TO_COURT and not (back.get_node("VersusPause/%Resume") as Button).visible, "with Về sân only")
+	(back.get_node("VersusPause/%Leave") as Button).pressed.emit()
+	await ticks(3)
+	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "which gives the controls back")
+
+	# Rời trận while cut off.
+	screen = await _shell_match(game, peer_of.call())
+	var before := server.accounts.rating(server.login.account_of(peer_of.call()), GAME, 1200)
+	var account := server.login.account_of(peer_of.call())
+	var count := results["A"].size()
+	await _cut(game, peer_of.call())
+	screen.leave_requested.emit()
+	await ticks(3)
+	check(not basketball.is_open(), "Rời trận while cut off closes the match at once")
+	check(await _wait(func() -> bool: return results["A"].size() > count), "Back in the room the server hears it")
+	await ticks(10)
+	check(int(results["A"].back()[0].winner) != -1 and not results["A"].back()[0].left and server.accounts.rating(account, GAME, 1200) < before, "It is a loss, as Rời trận says")
+	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "and nothing pulls the player back onto the court")
+
+	# A lobby's state that arrives after the player left it opens nothing.
+	versus._on_lobby({"mode": "friend_1v1", "seats": []})
+	check(not basketball.is_open() and basketball.screen == null, "A stale lobby message opens nothing")
 	game.net.disconnect_from_server()
 	game.queue_free()
 	await ticks(2)

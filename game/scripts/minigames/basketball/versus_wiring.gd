@@ -8,7 +8,8 @@ extends RefCounted
 ## sàng, Bắt đầu for the host, Mời for room members). The server starts the match and runs it; this side gives the
 ## screen a MatchClient fed with the server's snapshots and events and sends the player's Intents. When a match is
 ## already running at the court the player watches it. The result shows the Elo change of a rated match and the
-## rating leaderboard. A player who dropped out and comes back within 30 seconds is put back into the match.
+## rating leaderboard. A player who dropped out and comes back within 30 seconds is put back into the match; one who
+## comes back too late gets a card with Về sân, and Rời trận while disconnected is done on the way back in (P0 05).
 ## Học chơi (G8T-5, PD-065): the Kiểu đấu card and the Cách chơi button open the chapter screen, then the lessons of a
 ## chapter (VersusTutorial); a finished chapter offers the next one, a match (độ khó) or the chapter screen, and Thoát
 ## comes back to Kiểu đấu. The first time Kiểu đấu opens it asks once whether to learn first. Both the question asked and
@@ -46,6 +47,13 @@ const CHAPTERS_KEY := "tutorial_chapters"
 ## Since the side view (G8R, PD-059) only 1v1 is played: Đấu NPC 1v1 offline and Bạn bè 1v1 online.
 const ONLINE_MODES: Array[StringName] = [&"friend_1v1"]
 const MODE_NAMES := {"friend_1v1": "1v1"}
+## Seconds after joining the room again until a match that was not given back counts as over.
+const RETURN_SECONDS := 3.0
+## Seconds an online match that ended stays on screen before its result.
+const RESULT_SECONDS := 1.5
+const RETURNED := "Đã vào lại trận"
+const LOBBY_GONE := "Mất kết nối nên bạn đã rời phòng chờ"
+const CANCELLED := "Trận bị hủy vì cả hai mất kết nối · không tính Elo"
 const INVITED_FORMAT := "%s mời bạn đấu %s ở sân bóng rổ"
 const REFUSED := {ServerMatches.Refusal.NOT_LOGGED_IN: "Chưa vào phòng nên chưa đấu online được",
 		ServerMatches.Refusal.NOT_AT_COURT: "Bạn không đứng ở sân", ServerMatches.Refusal.FULL: "Phòng chờ đã đủ người",
@@ -76,6 +84,10 @@ var _client: MatchClient
 var _screen: Control
 ## The player came by invitation and does not stand at the court (PD-083).
 var _guest: bool = false
+## The player asked for a lobby and has not left it: a lobby state that arrives otherwise is stale.
+var _in_lobby: bool = false
+## Rời trận was chosen while disconnected: the seat is given up once the server gives it back.
+var _leave_on_return: bool = false
 
 
 func _init(swap_screen: Callable) -> void:
@@ -86,7 +98,7 @@ func _init(swap_screen: Callable) -> void:
 func bind_net(net: NetClient) -> void:
 	_net = net
 	net.room_joined.connect(_on_room_joined)
-	net.disconnected.connect(func() -> void: _match = null)
+	net.disconnected.connect(_on_disconnected)
 
 
 func is_online() -> bool:
@@ -106,11 +118,54 @@ func request_rating() -> void:
 
 ## The flow was closed from outside: an online lobby or match is left.
 func closed() -> void:
-	if is_online() and (_client != null or _screen is VersusLobby):
-		_match.leave()
+	_leave()
 	_end_online()
 	_screen = null
 	_guest = false
+
+
+## The player goes on without a server (ConnectionScreen's Xem thử trường): an online match or lobby on show is over.
+func went_offline() -> void:
+	_match = null
+	_leave_on_return = false
+	if is_online_match():
+		_show_gone()
+	elif _in_lobby:
+		leave_requested.emit()
+
+
+## The match on show is over for this player.
+func _show_gone() -> void:
+	var screen := _screen as VersusScreen
+	_end_online()
+	screen.show_gone()
+
+
+## Leaves the online lobby or match on show. While disconnected the server cannot hear it: it is told when it puts the
+## player back into the match.
+func _leave() -> void:
+	if is_online() and (_client != null or _in_lobby):
+		_match.leave()
+	elif _client != null:
+		_leave_on_return = true
+	_in_lobby = false
+
+
+## Asks the server for the lobby of the court; without a connection it says so and returns false.
+func _ask_for_lobby() -> bool:
+	if not is_online():
+		notice.emit(REFUSED[ServerMatches.Refusal.NOT_LOGGED_IN])
+		return false
+	_in_lobby = true
+	_match.open(court_id, mode)
+	return true
+
+
+## The connection is gone. The screens stay (the connection screen covers them) until the room is joined again.
+func _on_disconnected() -> void:
+	_match = null
+	if _client != null:
+		_client.send_input = Callable()
 
 
 ## Takes an invitation (PD-083): opens the basketball flow from wherever the player stands and asks the server for
@@ -122,8 +177,7 @@ func accept_invite(court: StringName, match_mode: StringName) -> bool:
 	mode = match_mode
 	_guest = true
 	_lobby_screen()  # a screen at once: the flow holds the controls from here, and Quay lại leaves it
-	_match.open(court, match_mode)
-	return true
+	return _ask_for_lobby()
 
 
 ## Opens the first screen: the kind of match.
@@ -135,6 +189,8 @@ func open(court: StringName) -> void:
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", back_requested.emit)
 	menu.connect(&"tutorial_chosen", open_tutorial)
+	menu.connect(&"quick_chosen", open_quick)
+	menu.call(&"enable_quick")
 	menu.call(&"focus_default")
 	if settings != null and not bool(settings.value(SETTINGS_SECTION, OFFERED_KEY, false)):
 		settings.set_value(SETTINGS_SECTION, OFFERED_KEY, true)
@@ -144,8 +200,7 @@ func open(court: StringName) -> void:
 func _on_mode_chosen(chosen: StringName) -> void:
 	mode = chosen
 	if chosen in ONLINE_MODES:
-		if is_online():
-			_match.open(court_id, chosen)  # the server answers with the lobby's state, or a refusal
+		_ask_for_lobby()  # the server answers with the lobby's state, or a refusal
 		return
 	var screen := _show(DIFFICULTY)
 	screen.call(&"setup", chosen)
@@ -168,7 +223,7 @@ func _start_match() -> void:
 	var screen := _show(MATCH) as VersusScreen
 	screen.match_finished.connect(_show_result)
 	screen.leave_requested.connect(leave_requested.emit)
-	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
+	var rng_seed := _new_seed()
 	next_seed = 0
 	screen.settings = settings
 	screen.my_look = _player_look()
@@ -195,14 +250,33 @@ func chapters_done() -> Array:
 
 
 func _start_tutorial(chapter: int) -> void:
+	var screen := _tutorial_screen()
+	screen.match_requested.connect(_on_mode_chosen.bind(&"npc_1v1"))
+	screen.start(chapter, _new_seed())
+
+
+## Thử 30 giây: one shot and one stance, then a match against Dễ at once.
+func open_quick() -> void:
+	var screen := _tutorial_screen()
+	screen.match_requested.connect(func() -> void:
+		mode = &"npc_1v1"
+		difficulty = &"easy"
+		_start_match())
+	screen.start_quick(_new_seed())
+
+
+func _tutorial_screen() -> VersusTutorial:
 	var screen := _show(TUTORIAL) as VersusTutorial
 	screen.chapter_completed.connect(_on_chapter_completed)
 	screen.chapters_requested.connect(open_tutorial)
-	screen.match_requested.connect(_on_mode_chosen.bind(&"npc_1v1"))
 	screen.exit_requested.connect(open.bind(court_id))
 	screen.screen.settings = settings
 	screen.screen.my_look = _player_look()
-	screen.start(chapter, next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1)
+	return screen
+
+
+func _new_seed() -> int:
+	return next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
 
 
 func _on_chapter_completed(chapter: int) -> void:
@@ -243,6 +317,7 @@ static func simulated_lag_ticks(args: PackedStringArray) -> int:
 
 func _on_room_joined(_code: String) -> void:
 	_match = _net.room.match
+	_pick_up()
 	if _match.lobby_received.is_connected(_on_lobby):
 		return
 	_match.lobby_received.connect(_on_lobby)
@@ -260,8 +335,27 @@ func _on_room_joined(_code: String) -> void:
 	_match.rating_received.connect(func(rating: Dictionary) -> void: rating_received.emit(int(rating.get("rating", -1))))
 
 
+## The room is joined (again). The server gives a match still running back at once; one it does not give back is over.
+## The seat in a lobby was lost with the connection.
+func _pick_up() -> void:
+	if is_online_match():
+		var lost := _client
+		(_screen as VersusScreen).get_tree().create_timer(RETURN_SECONDS).timeout.connect(func() -> void:
+			if _client == lost and is_online_match():
+				_show_gone())
+	elif _in_lobby:
+		_in_lobby = false
+		notice.emit(LOBBY_GONE)
+		if _guest:
+			leave_requested.emit()
+		else:
+			open.call_deferred(court_id)
+	elif _leave_on_return and _net.is_inside_tree():
+		_net.get_tree().create_timer(RETURN_SECONDS).timeout.connect(func() -> void: _leave_on_return = false)
+
+
 func _on_lobby(state: Dictionary) -> void:
-	if _client != null:
+	if _client != null or not _in_lobby:
 		return
 	var lobby := _lobby_screen()
 	lobby.friend_peers = friend_peers
@@ -274,12 +368,13 @@ func _lobby_screen() -> VersusLobby:
 	if lobby == null or not is_instance_valid(lobby):
 		lobby = _show(LOBBY) as VersusLobby
 		lobby.my_peer = _net.api.get_unique_id()
-		lobby.team_requested.connect(_match.choose_team)
-		lobby.ready_toggled.connect(_match.set_ready)
-		lobby.start_requested.connect(_match.start)
-		lobby.invite_requested.connect(_match.invite)
+		# The room's NetMatch changes when the connection was lost and picked up again: always the one of now.
+		lobby.team_requested.connect(func(team: int) -> void: _tell(&"choose_team", [team]))
+		lobby.ready_toggled.connect(func(on: bool) -> void: _tell(&"set_ready", [on]))
+		lobby.start_requested.connect(func() -> void: _tell(&"start"))
+		lobby.invite_requested.connect(func(peer: int) -> void: _tell(&"invite", [peer]))
 		lobby.back_requested.connect(func() -> void:
-			_match.leave()
+			_leave()
 			# A guest is not at the court: there is no Kiểu đấu screen to go back to.
 			if _guest:
 				leave_requested.emit()
@@ -289,8 +384,21 @@ func _lobby_screen() -> VersusLobby:
 	return lobby
 
 
+## Sends `what` to the server's match, when there is a connection.
+func _tell(what: StringName, args: Array = []) -> void:
+	if is_online():
+		_match.callv(what, args)
+
+
 ## The server started the match (or put the player back into it, or lets it watch).
 func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
+	_in_lobby = false
+	var back := bool(info.get("resumed", false))
+	if _leave_on_return:
+		_leave_on_return = false
+		if back:
+			_match.leave()
+			return
 	court_id = StringName(str(info.get("court", court_id)))
 	if _screen == null or not is_instance_valid(_screen):
 		if not ensure_open.is_valid() or not ensure_open.call(court_id):
@@ -302,7 +410,7 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 	_client.lag_ticks = simulated_lag_ticks(OS.get_cmdline_user_args())
 	var screen := _show(MATCH) as VersusScreen
 	screen.leave_requested.connect(func() -> void:
-		_match.leave()
+		_leave()
 		_end_online()
 		leave_requested.emit())
 	var names := PackedStringArray()
@@ -315,9 +423,29 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 	screen.my_look = _player_look()
 	screen.start_online(_client, mode, names, looks)
 	online_changed.emit()
+	if back:
+		notice.emit(RETURNED)
 
 
 func _on_ended(result: Dictionary) -> void:
+	if _client == null:
+		return  # already left
+	if bool(result.get("cancelled", false)):
+		_end_online()
+		notice.emit(CANCELLED)
+		leave_requested.emit()
+		return
+	if is_online_match():
+		# The last play first: the view is a moment behind, and so are its events.
+		var finished := _client
+		_screen.get_tree().create_timer(RESULT_SECONDS).timeout.connect(func() -> void:
+			if _client == finished and is_online_match():
+				_show_online_result(result))
+	else:
+		_show_online_result(result)
+
+
+func _show_online_result(result: Dictionary) -> void:
 	var screen := _screen as VersusScreen if _screen is VersusScreen and is_instance_valid(_screen) else null
 	var stats: Dictionary = screen.stats.duplicate() if screen != null else {}
 	var opponent_stats: Dictionary = screen.opponent_stats.duplicate() if screen != null else {}
@@ -335,13 +463,22 @@ func _on_ended(result: Dictionary) -> void:
 	view.call(&"show_faces", looks)
 	if bool(result.rated) and result.has("elo_after"):
 		view.call(&"show_elo", int(result.elo_before), int(result.elo_after), result.get("board", {}))
-	# A guest asks for the same lobby again; at the court a rematch starts from Kiểu đấu.
-	view.connect(&"rematch_requested", (func() -> void: _match.open(court_id, mode)) if _guest else open.bind(court_id))
+	elif bool(result.rated) and not bool(result.get("saved", true)) and int(summary.my_team) >= 0:
+		view.call(&"show_unsaved")
+	# A rematch is asked for in the lobby: whoever comes first waits there for the other. Someone who only watched chooses.
+	view.connect(&"rematch_requested", _rematch if int(summary.my_team) >= 0 or _guest else open.bind(court_id))
 	view.connect(&"leave_requested", leave_requested.emit)
 	view.call(&"focus_default")
 
 
+## Đấu lại: the court's lobby, asked for once however often the button is pressed.
+func _rematch() -> void:
+	if not _in_lobby:
+		_ask_for_lobby()
+
+
 func _on_refused(reason: int) -> void:
+	_in_lobby = false
 	notice.emit(REFUSED.get(reason, REFUSED[ServerMatches.Refusal.UNKNOWN_MODE]))
 	if _guest:
 		# The lobby is gone, full or already playing: a guest has no screen at the court to fall back to.

@@ -3,7 +3,7 @@ extends VersusHudBase
 ## The HUD of the side-view versus match (G8R, PD-059; Figma 112:173 "16 HUD thi đấu PC v2", half scale), over the
 ## court and never shaken with it. Its nodes are in versus.tscn: the wood scoreboard at the top (ĐỎ, the player's
 ## head, the score | the clock "0:42" over "Hiệp 1" or "Hiệp phụ" | the score, the head, XANH LÁ), the key strip and
-## Esc in the bottom band, the "Online · 62 ms" chip. It draws the rest itself:
+## Esc in the bottom band, the "Trễ 62 ms" chip. It draws the rest itself:
 ## - the two Siêu ném panels beside the scoreboard (ink with a wood edge, bottom-aligned with it): red fills from
 ##   the left, green from the right; a full bar glows, and the player's own one says "SIÊU NÉM sẵn sàng · I";
 ## - the shot meter over the player's own athlete while it holds J in a jump shot (G8T-2, PD-062): the green window
@@ -17,13 +17,19 @@ extends VersusHudBase
 
 const PERIOD := "Hiệp 1"
 const OVERTIME := "Hiệp phụ"
-const PING_FORMAT := "Online · %d ms"
+## Under 0:00 while a shot already begun is still played.
+const LAST_SHOT := "Cú cuối"
+const DELAY_FORMAT := "Trễ %d ms"
+const STALLED := "Mạng nghẽn"
+const WATCHING := "Đang xem"
+const ONLINE := "Online"
 const ENERGY := "Siêu ném"
 const ENERGY_READY := "SIÊU NÉM sẵn sàng · I"
 const ENERGY_READY_TOUCH := "SIÊU NÉM sẵn sàng"
 const WORDS := {&"block": "CHẶN!", &"steal": "CƯỚP!", &"dunk": "ÚP RỔ!", &"super": "SIÊU NÉM!", &"perfect": "HOÀN HẢO!",
 		&"brick": "HỤT!", &"block_score": "CHẶN GHI ĐIỂM!", &"dunk_block": "CHẶN ÚP RỔ!", &"air_steal": "CƯỚP TRÊN KHÔNG!",
-		&"charge": "ĐÂM ĐỔ!", &"bait": "BẮT BÀI!", &"super_dunk": "SIÊU ÚP!"}
+		&"charge": "ĐÂM ĐỔ!", &"bait": "BẮT BÀI!", &"baited": "BỊ BẮT BÀI!", &"whiff": "CƯỚP HỤT!",
+		&"super_dunk": "SIÊU ÚP!"}
 const POINTS_FORMAT := "+%d"
 ## What the clock says in Học chơi (G8T-5).
 const PRACTICE := "Học chơi"
@@ -73,16 +79,17 @@ func setup(versus_art: VersusArt, versus_feel: VersusFeel, match_params: MatchPa
 
 
 ## Shows the match now. `my_seat` is the player's seat (-1: watching); `meter_head` is the top middle of the player's
-## name tag on the screen (the meter goes above it), or null.
-func show_match(sim: MatchSim, my_seat: int, meter_head: Variant, ping_ms: int) -> void:
+## name tag on the screen (the meter goes above it), or null; `chip` what the connection's chip says ("": none).
+func show_match(sim: MatchSim, my_seat: int, meter_head: Variant, chip: String) -> void:
 	(%RedScore as Label).text = str(sim.rules.score[0])
 	(%GreenScore as Label).text = str(sim.rules.score[1])
 	var seconds := ceili(sim.rules.ticks_left / 60.0)
 	(%WinLabel as Label).text = CLOCK_FORMAT % [seconds / 60, seconds % 60] if practice_label.is_empty() else practice_label
-	(%Period as Label).text = (OVERTIME if sim.rules.overtime > 0 else PERIOD) if practice_label.is_empty() else ""
-	(%OnlineChip as Label).visible = ping_ms >= 0
-	if ping_ms >= 0:
-		(%OnlineChip as Label).text = PING_FORMAT % ping_ms
+	var period := OVERTIME if sim.rules.overtime > 0 else PERIOD
+	(%Period as Label).text = (LAST_SHOT if sim.is_last_shot() else period) if practice_label.is_empty() else ""
+	(%OnlineChip as Label).visible = not chip.is_empty()
+	(%OnlineChip as Label).text = chip
+	(%OnlineChip as Label).self_modulate = HIGHLIGHT if chip == STALLED else Color.WHITE
 	_my_team = sim.team_of(my_seat) if my_seat >= 0 else -1
 	for athlete in sim.athletes:
 		_energy[athlete.team] = athlete.energy / params.energy_max
@@ -106,7 +113,7 @@ func show_match(sim: MatchSim, my_seat: int, meter_head: Variant, ping_ms: int) 
 static func green_of(sim: MatchSim, seat: int) -> float:
 	var athlete := sim.athletes[seat]
 	var scale := sim.params.air_green_scale if athlete.action == AthleteState.Action.AIR_SHOT else 1.0
-	return ShotModel.green_window(sim.nearest_opponent_distance(athlete), absf(sim.attack_hoop(athlete.team).x - athlete.pos.x), sim.params, scale)
+	return ShotModel.green_window(sim.pressure_distance(athlete), absf(sim.attack_hoop(athlete.team).x - athlete.pos.x), sim.params, scale)
 
 
 ## The sweet tick of `seat`'s shot now: the meter's for a jump shot, the top of the jump for a shot from the air.
@@ -183,7 +190,7 @@ func _draw() -> void:
 func _draw_bar(team: int, font: Font, font_size: int) -> void:
 	var panel := panel_rect(team)
 	var full := _energy[team] >= 1.0
-	if full and (_ticks / (GLOW_TICKS / 2)) % 2 == 0:
+	if full and (reduced_motion or (_ticks / (GLOW_TICKS / 2)) % 2 == 0):
 		draw_rect(panel.grow(1.0), HIGHLIGHT)
 	draw_rect(panel, TRACK)
 	draw_rect(panel.grow(-1.0), INK)
@@ -205,7 +212,7 @@ func _draw_bar(team: int, font: Font, font_size: int) -> void:
 
 func _draw_meter() -> void:
 	var box := Rect2((_meter_at - METER_SIZE / 2.0).round(), METER_SIZE)
-	if _meter_flash > 0 and (_meter_flash / 3) % 2 == 0:
+	if _meter_flash > 0 and (reduced_motion or (_meter_flash / 3) % 2 == 0):
 		draw_rect(box.grow(1.0), HIGHLIGHT)
 	draw_rect(box, INK)
 	var inner := box.grow(-1.0)

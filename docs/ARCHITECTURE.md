@@ -280,7 +280,11 @@ expiry). Multi-row writes go through `transaction()`.
 
 **Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
-`MatchClient` predicts the local athlete, interpolates the rest 100 ms behind and resends recent Intents (PD-055).
+`MatchClient` predicts the local athlete (run, jump and shot meter, `MatchSim.predict`), interpolates the rest 100 ms
+behind, holds each event until the tick on show, and resends recent Intents (PD-055). `Intent.CANCEL` says the player
+lost the keys (focus, menu, stalled link), which is not a release: a held shot comes down. After a stall `ServerMatch`
+drains its Intent queue without losing a press. A match whose two people are both gone is cancelled and not saved; a
+match the database refused is sent with `saved: false` and no Elo.
 Rated matches change Elo (`EloRules`, game ID `basketball_versus`). In-match chat is the room chat (PD-054).
 
 Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
@@ -460,8 +464,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
-  shared mode menu with Đá ngay and Thử một cú sút. "Bóng đá, Cầu lông, Ném bóng: giảm chuyển động"
-  (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (badminton too) or a shootout round starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
+  shared mode menu with Đá ngay and Thử một cú sút. "Thể thao: giảm chuyển động"
+  (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball) or a shootout round starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
   not send `NOTIFICATION_APPLICATION_FOCUS_OUT`.
   Tests: `head_football_test`, `football_ai_test`, `football_balance_test`, `football_versus_test`,
   `football_tutorial_test`, `football_touch_test`.

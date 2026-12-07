@@ -8,7 +8,7 @@ extends PanelContainer
 ## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường,
 ## Lớn) for the chat box, and whether chat shows bubbles over heads and the "X đã vào phòng" lines
 ## (`chat_settings_changed`). Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
-## bè (only those of friends). Minigame also has "Bóng đá, Cầu lông, Ném bóng: giảm
+## bè (only those of friends). Minigame also has "Thể thao: giảm
 ## chuyển động" (no shake, slow motion, confetti or bouncing words).
 
 signal calibrate_requested

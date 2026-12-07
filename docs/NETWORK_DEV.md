@@ -221,14 +221,14 @@ covers privacy and blocking between three players, and the two-player demo of `P
    - **Steal:** stand in front of the ball handler and press K; a miss leaves the stealer off balance for a moment.
    - **Super shot:** when the Siêu ném box is full and reads "SIÊU NÉM sẵn sàng · I", press I; the ball leaves a fire
      trail and goes in.
-   - **The "Online · N ms" chip** at the top right. With `--net-lag-ms 200` the number goes up and your own moves still
-     respond at once.
+   - **The "Trễ N ms" chip** (measured delay) at the top right. With `--net-lag-ms 200` it reads about 200 and your own
+     run, jump and shot meter still respond at once.
    - **Chat** (T or Enter) during the match.
 7. End of the match: the result screen shows Elo before and after (two new players: +16 / −16) and the Elo
    leaderboard. Open the court menu again: the Đối kháng card shows the new Elo.
 8. Dropping out: close one window during a match; an NPC plays in its place. Reopen it within 30 seconds, log in with
    the same name and join the room UIT: the player is put back into the match. After 30 seconds that player loses and
-   the Elo changes.
+   the Elo changes. When both windows drop and neither comes back, the match is cancelled with no Elo change.
 9. A third player at the court who picks Bạn bè 1v1 while a match is on gets a notice and watches.
 
 ## 6. Menu and friends on one machine (G10)

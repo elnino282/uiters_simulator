@@ -74,7 +74,7 @@ func _test_flow() -> void:
 	var kinds := basketball.screen as VersusModeMenu
 	check(kinds != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "It opens the kind of match, still in MINIGAME")
 	check((kinds.get_node("%Friend1v1") as Button).disabled and not kinds.has_node("%Online2v2"), "The online kind is locked offline; there is no 2v2")
-	check(kinds.offer_shown() and root.gui_get_focus_owner() == kinds.get_node("%OfferYes"), "The first time, it asks whether to learn first (G8T-5), on Học chơi")
+	check(kinds.offer_shown() and root.gui_get_focus_owner() == kinds.get_node("%OfferQuick"), "The first time, it asks whether to learn first (G8T-5), on Thử 30 giây")
 	await tap_action(&"pause")
 	check(basketball.screen == kinds and not kinds.offer_shown(), "Esc answers Để sau and stays on the kind of match")
 	await tap_action(&"pause")

@@ -5,8 +5,9 @@ extends SceneTreeTest
 ## same 60-second clock as offline). With 100 and 200 ms of delay, jitter and 10 % of the unreliable messages lost:
 ## the player's own athlete is predicted close to where the server puts it and lands exactly on it once it stops, no
 ## Intent is applied twice or out of order, almost none is lost, the other athlete and the ball are shown where the
-## server had them 100 ms before; jumps are not predicted, and the other athlete's height moves smoothly. Events
-## arrive. A steal judged by what the player saw
+## server had them 100 ms before; the player's own jump and shot meter answer at once (a release the meter shows as green
+## is green on the server), and the other athlete's height moves smoothly. Events are passed on once, in order, when the
+## screen reaches their tick, and the last snapshot shows how it ended. After a stall the queue of Intents drains. A steal judged by what the player saw
 ## connects with about 150 ms of view lag and misses with more, and misses without compensation. Too many Intents at
 ## once are cut down. Dropping out: the computer plays the seat, the account gets it back within 30 seconds, after
 ## that (or on Rời trận) the player has left and a 1v1 is forfeited. People who watch get snapshots and send nothing.
@@ -37,7 +38,14 @@ func run_tests() -> void:
 	_test_simulated_lag()
 	_test_input_queue()
 	_test_drop_and_return()
+	_test_both_drop()
 	_test_spectator()
+	_test_own_moves_at_once()
+	_test_events_on_time()
+	_test_last_snapshot()
+	_test_delay()
+	_test_stall_and_burst()
+	_test_stalled_shot()
 
 
 func _new_match(mode: StringName, link_delay: int = 6, link_jitter: int = 1, link_loss: float = 0.1) -> void:
@@ -147,7 +155,19 @@ func _test_lobby() -> void:
 	_run(delay + 3)
 	state = lobby_states.get(1, {})
 	check(state.seats[1].npc and state.seats[0].name == "An" and state.seats[0].ready and not state.rated, "with the free seat shown as a computer player, so the match is not rated")
-	check(server.start(1) and server.phase == ServerMatch.Phase.PLAYING and not server.rated, "The host starts; a computer player fills up; unrated")
+	check(not state.confirm_npc and not server.start(1) and server.phase == ServerMatch.Phase.LOBBY, "The host starts after someone left: the server asks first")
+	_run(delay + 3)
+	check(lobby_states[1].confirm_npc, "in the lobby's state")
+	server.set_ready(1, false)
+	_run(delay + 3)
+	check(not lobby_states[1].confirm_npc and not server.start(1), "Chờ bạn: the question is gone and nothing starts")
+	server.set_ready(1, true)
+	check(not server.start(1), "Ready again it is asked again")
+	check(server.join(2, 102, "Bình") and not server.lobby_state().confirm_npc, "Someone comes: nothing to ask")
+	server.set_ready(2, true)
+	server.peer_left(2)
+	check(not server.start(1), "and leaves again: asked again")
+	check(server.start(1) and server.phase == ServerMatch.Phase.PLAYING and not server.rated, "Starting a second time says yes; a computer player fills up; unrated")
 	check_eq(server.sim.rules.ticks_left, PARAMS.match_seconds * 60, "An online match has the same 60-second clock as offline")
 	check(not server.join(4, 104, "Dũng"), "Nobody joins a running match")
 	_run(delay + 3)
@@ -209,7 +229,7 @@ func _test_prediction(link_delay: int, label: String) -> void:
 	var moved := truth.pos.x - start_x
 	check(moved >= expected * 0.95 and moved <= expected + 0.5, "%s: every Intent counted once: the server moved the athlete %.1f of %.1f px" % [label, moved, expected])
 
-	# Both jump: a jump is not predicted (the player's athlete shows the server's), the other's height moves smoothly.
+	# Both jump: the player's own jump is predicted and lands where the server's does, the other's height moves smoothly.
 	var heights: Dictionary[int, float] = {}
 	var own_top := 0.0
 	var other_z_error := 0.0
@@ -316,6 +336,7 @@ func _test_drop_and_return() -> void:
 	_start_1v1(0, 1, 0, 0.0)
 	var seat_two := server.sim.athletes[1]
 	var at := seat_two.pos
+	server.input(2, int(server.seats[1].queued_seq) + 1, -1, PackedInt32Array([0, 0, 0, 0, 0, 0]))
 	server.peer_left(2)
 	check(server.seat_of(2) == -1 and server.seat_of_account(102) == 1 and not server.is_empty(), "A person who drops out keeps the seat by account")
 	_run(120)
@@ -327,6 +348,7 @@ func _test_drop_and_return() -> void:
 	var x := seat_two.pos.x
 	_run(40, func(peer_id: int) -> Intent: return Intent.make(Vector2.RIGHT) if peer_id == 3 else null)
 	check(seat_two.pos.x > x + 40.0, "Its keys drive the athlete again")
+	check(clients[3].delay_ms() > 0 and clients[3]._acked <= clients[3]._seq, "and nothing of the old connection is taken for an answer to them")
 	check(results.is_empty(), "The match went on all along")
 
 	server.peer_left(3)
@@ -345,6 +367,67 @@ func _test_drop_and_return() -> void:
 	server.leave(1)
 	check(results.size() == 1 and int(results[0][0].winner) == 1 and results[0][0].players[0].left, "Rời trận in a 1v1 is a loss at once")
 	check_eq((results[0][0].players as Array).filter(func(row: Dictionary) -> bool: return row.left).size(), 1, "and the result says who left")
+
+
+## Both people of a 1v1 drop out (P0 06): no seat loses for being first.
+func _test_both_drop() -> void:
+	var late := ServerMatch.REJOIN_TICKS + 5
+	for first: int in [1, 2]:
+		# Neither comes back: cancelled, whoever dropped first.
+		_start_1v1(0, 1, 0, 0.0)
+		server.peer_left(first)
+		_tick_server(100)
+		server.peer_left(3 - first)
+		_tick_server(late - 100)
+		check(results.is_empty() and not server.seats.any(func(entry: Dictionary) -> bool: return entry.left), "Peer %d's time is over while the other is away too: nobody has lost yet" % first)
+		_tick_server(110)
+		check(results.size() == 1 and results[0][0].cancelled and server.phase == ServerMatch.Phase.ENDED, "Neither came back: the match is cancelled")
+		check(not (results[0][0].players as Array).any(func(row: Dictionary) -> bool: return row.left), "and nobody is marked as having left")
+		# One comes back: it wins once the other's time is over.
+		for back: int in [1, 2]:
+			_start_1v1(0, 1, 0, 0.0)
+			server.peer_left(first)
+			_tick_server(100)
+			server.peer_left(3 - first)
+			_tick_server(late - 100)
+			check(server.rejoin(10 + back, 100 + back), "Peer %d dropped first, account %d comes back" % [first, 100 + back])
+			_tick_server(110)
+			check(results.size() == 1 and not results[0][0].cancelled and int(results[0][0].winner) == back - 1, "and wins: the other did not")
+	# The clock runs out with nobody there.
+	_start_1v1(0, 1, 0, 0.0)
+	server.peer_left(1)
+	server.peer_left(2)
+	server.sim.rules.score[0] = 9
+	server.sim.rules.ticks_left = 0
+	server.sim._score(0, 2, 0)
+	_tick_server(2)
+	check(results.size() == 1 and results[0][0].cancelled, "A match that ends with nobody there is cancelled")
+	# One away while the other plays to the end: a normal result.
+	_start_1v1(0, 1, 0, 0.0)
+	server.peer_left(1)
+	server.sim.rules.score[1] = 9
+	server.sim.rules.ticks_left = 0
+	server.sim._score(1, 2, 1)
+	_tick_server(2)
+	check(results.size() == 1 and not results[0][0].cancelled and int(results[0][0].winner) == 1, "With one of them there it counts")
+	# Rời trận with the other away is still a loss.
+	_start_1v1(0, 1, 0, 0.0)
+	server.peer_left(2)
+	server.leave(1)
+	check(results.size() == 1 and int(results[0][0].winner) == 1 and not results[0][0].cancelled, "Rời trận while the other is away is still a loss")
+	# A person against the computer has nobody to wait for.
+	_new_match(&"friend_1v1", 1, 0, 0.0)
+	server.join(1, 101, "An")
+	server.set_ready(1, true)
+	server.start(1)
+	server.peer_left(1)
+	_tick_server(late)
+	check(results.size() == 1 and not results[0][0].cancelled and results[0][0].players[0].left, "Against the computer the person has left after 30 seconds, as before")
+
+
+func _tick_server(ticks: int) -> void:
+	for tick in ticks:
+		server.tick()
 
 
 func _test_spectator() -> void:
@@ -366,3 +449,149 @@ func _test_spectator() -> void:
 	server.spectate(9, true)
 	server.peer_left(9)
 	check(server.spectators.is_empty(), "and is forgotten when it disconnects")
+
+
+## The player's own jump, and the meter of its shot, answer on the tick of the key; a release the meter shows on the
+## sweet tick is judged so, whatever the delay.
+func _test_own_moves_at_once() -> void:
+	for link_delay: int in [3, 6, 12]:
+		_start_1v1(0, link_delay, 0, 0.0)
+		server.sim.athletes[0].pos = Vector2(480, 0)
+		server.sim.athletes[1].pos = Vector2(60, 0)
+		_run(link_delay * 2 + 12)
+		var me := clients[1].sim.athletes[0]
+		_run(1, func(peer_id: int) -> Intent: return Intent.make(Vector2.ZERO, Intent.JUMP) if peer_id == 1 else null)
+		_run(1)
+		check(me.z > 0.0 and server.sim.athletes[0].z == 0.0, "%d ticks of delay: the player's jump starts before the server has the key" % link_delay)
+		_run(120)
+		check(me.z == 0.0 and me.action == AthleteState.Action.FREE, "and lands")
+		var shots := record(server.sim.event)
+		var held := [0]
+		for tick in 60:
+			var green := me.action == AthleteState.Action.JUMP_SHOT and me.action_tick >= PARAMS.sweet_tick - 1
+			if held[0] == 0 and green:
+				held[0] = 1
+			_run(1, func(peer_id: int) -> Intent: return Intent.make(Vector2.ZERO, Intent.THROW if held[0] == 0 else 0) if peer_id == 1 else null)
+			if tick == 1:
+				check(me.action == AthleteState.Action.JUMP_SHOT, "the shot's meter runs at once")
+		var shot: Array = shots.filter(func(row: Array) -> bool: return row[1] == &"shot")
+		check(shot.size() == 1 and shot[0][3] == 100, "and what it shows as perfect is perfect on the server (%s)" % [shot])
+	# Nobody runs during an inbound, so nothing is predicted.
+	_start_1v1(0, 12, 0, 0.0)
+	server.sim._score(0, 2, 0)
+	_run(40, func(_peer_id: int) -> Intent: return Intent.make(Vector2.LEFT))
+	check_eq(clients[1].sim.athletes[0].pos.x, server.sim.athletes[0].pos.x, "During an inbound the player's athlete stands still on its screen too")
+
+
+## Every event comes once, in order, and not before the screen shows its tick.
+func _test_events_on_time() -> void:
+	_start_1v1(0, 6, 2, 0.1)
+	var sent := record(server.sim.event)
+	var early := [0]
+	clients[1].event.connect(func(tick: int, _kind: StringName, _a: int, _b: int) -> void:
+		if tick > clients[1].render_tick():
+			early[0] += 1)
+	client_events[1].clear()
+	sent.clear()
+	_run(400, func(peer_id: int) -> Intent: return Intent.make(Vector2.RIGHT, Intent.THROW if (now / 25) % 2 == 0 else 0) if peer_id == 1 else null)
+	_run(60)
+	check(sent.size() > 5 and early[0] == 0, "No event is passed on before the screen reaches it (%d events)" % sent.size())
+	check_eq(client_events[1], sent.slice(0, client_events[1].size()), "every one once and in order")
+	check(client_events[1].size() >= sent.size() - 2, "and soon")
+
+
+## The final score is on every screen when the match is over.
+func _test_last_snapshot() -> void:
+	_start_1v1(0, 3, 0, 0.0)
+	server.spectate(9, true)
+	_run(12)
+	server.sim.rules.ticks_left = 0
+	server.sim._score(0, 3, 0)
+	_run(40)
+	for peer_id: int in [1, 2, 9]:
+		check(clients[peer_id].sim.rules.is_over() and clients[peer_id].sim.rules.score[0] == 3, "Peer %d sees the last basket and the end" % peer_id)
+		check_eq(client_events[peer_id].filter(func(row: Array) -> bool: return row[1] == &"over").size(), 1, "and one end")
+	_start_1v1(0, 3, 0, 0.0)
+	server.leave(1)
+	_run(20)
+	check(clients[2].sim.rules.is_over() and clients[2].sim.rules.winner == 1, "also when the other left")
+
+
+func _test_delay() -> void:
+	for link_delay: int in [3, 12]:
+		_start_1v1(0, link_delay, 0, 0.0)
+		_run(120)
+		var least := link_delay * 2 * 1000.0 / 60.0
+		check(clients[1].delay_ms() >= least and clients[1].delay_ms() <= least + 120.0, "With %.0f ms there and back the chip measures %d ms" % [least, clients[1].delay_ms()])
+	check(not clients[1].is_stalled(), "The connection is fine")
+	_stall(MatchClient.STALL_TICKS + 20)
+	check(clients[1].is_stalled(), "Half a second without a word is a stall")
+	_run(30)
+	check(not clients[1].is_stalled(), "that is over with the next snapshot")
+	_run(30)
+	server.sim.athletes[0].pos = Vector2(60, 0)
+	server.sim.athletes[1].pos = Vector2(600, 0)
+	_run(40)
+	var from := clients[1].sim.athletes[0].pos.x
+	_stall(70, Intent.make(Vector2.RIGHT))
+	var limit := MatchClient.PREDICT_LIMIT * PARAMS.run_speed / 60.0 + 1.0
+	check(clients[1].sim.athletes[0].pos.x - from <= limit, "Meanwhile the player's athlete runs no farther than half a second (%.0f of %.0f px)" % [clients[1].sim.athletes[0].pos.x - from, limit])
+
+
+## The line stands still for `ticks` in both directions (what is sent comes later, all at once).
+func _stall(ticks: int, intent: Intent = null) -> void:
+	for step in ticks:
+		now += 1
+		for peer_id: int in clients:
+			clients[peer_id].advance(Intent.make(intent.move, intent.buttons) if intent != null and peer_id == 1 else Intent.new())
+		server.tick()
+
+
+## A stall, then everything at once: no key is lost, and the delay it built up goes away again.
+func _test_stall_and_burst() -> void:
+	_start_1v1(0, 2, 0, 0.0)
+	server.sim.athletes[0].pos = Vector2(200, 0)
+	var entry: Dictionary = server.seats[0]
+	_run(130)
+	check((entry.queue as Array).size() <= 1 and int(entry.dropped) == 0, "A steady line leaves nothing waiting and drops nothing")
+	var jumps := [0]
+	var was := [0.0]
+	_stall(4)
+	_stall(2, Intent.make(Vector2.ZERO, Intent.JUMP))
+	_stall(14)
+	var deepest := 0
+	for tick in 60:
+		_run(1)
+		deepest = maxi(deepest, (entry.queue as Array).size())
+		if was[0] == 0.0 and server.sim.athletes[0].z > 0.0:
+			jumps[0] += 1
+		was[0] = server.sim.athletes[0].z
+	check(deepest >= 3, "(the burst fills the queue: %d)" % deepest)
+	check_eq(jumps[0], 1, "The jump pressed during the stall happens, once")
+	_run(ServerMatch.DRAIN_TICKS * 6)
+	check((entry.queue as Array).size() <= 1, "Some seconds later nothing waits any more (%d)" % (entry.queue as Array).size())
+	_run(60)
+	check(clients[1].sim.athletes[0].pos.distance_to(server.sim.athletes[0].pos) < 0.5, "and the two agree where the player stands")
+	var queued := int(entry.queued_seq)
+	server.input(1, queued + ServerMatch.SEQ_GAP + 50, -1, PackedInt32Array([0]))
+	check_eq(int(entry.queued_seq), queued, "A message left over from another match is ignored")
+
+
+## A connection that stalls in the middle of a shot lets nothing go; nor does a key held through it shoot afterwards.
+func _test_stalled_shot() -> void:
+	_start_1v1(0, 1, 0, 0.0)
+	server.sim.athletes[0].pos = Vector2(400, 0)
+	server.sim.athletes[1].pos = Vector2(60, 0)
+	var shots := record(server.sim.event)
+	var throwing := func(peer_id: int) -> Intent: return Intent.make(Vector2.ZERO, Intent.THROW) if peer_id == 1 else null
+	_run(8, throwing)
+	check_eq(server.sim.athletes[0].action, AthleteState.Action.JUMP_SHOT, "(a shot is on its way up)")
+	for tick in 60:
+		server.tick()
+	check(server.sim.holder == 0 and server.sim.athletes[0].z == 0.0, "The connection stalls: the shooter comes down with the ball")
+	_run(40, throwing)
+	check(not shots.any(func(row: Array) -> bool: return row[1] == &"shot"), "The key still held shoots nothing")
+	_run(4)
+	_run(PARAMS.sweet_tick, throwing)
+	_run(20)
+	check_eq(shots.filter(func(row: Array) -> bool: return row[1] == &"shot").size(), 1, "A new press shoots, once")

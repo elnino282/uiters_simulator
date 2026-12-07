@@ -110,8 +110,9 @@ lông, bục lớp học, Ném bóng, piano) hiện look của người chơi.
 tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); online điểm được
 server kiểm và lưu, có kỷ lục và bảng xếp hạng (Tuần này / Mọi lúc), băng đô khi ghi 20 quả; màn kết quả so với
 lượt trước ("Lượt trước 5/12"), hiện tiến độ thử thách ngày của Ném bóng và góc cần tập (**Tập góc này**). Đối kháng nhìn ngang 1v1
-(PD-059, PD-061…065): đấu máy 3 mức (lưu `versus_npc`) và đấu online do server chạy, có Elo và người xem; Học chơi 3
-chương, 12 bài. Âm thanh (S1) xong; S2–S4 (kiểu cầu thủ, Đang nóng, vật phẩm, cân bằng) chưa làm.
+(PD-059, PD-061…065): đấu máy 3 mức (lưu `versus_npc`) và đấu online do server chạy, có Elo, người xem, chip độ trễ
+thật và Đấu lại vào thẳng phòng chờ; Học chơi 3 chương, 12 bài, và Thử 30 giây cho người mới. Âm thanh (S1) xong; S2–S4
+(kiểu cầu thủ, Đang nóng, vật phẩm, cân bằng) chưa làm.
 Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 
 **Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI

@@ -3,6 +3,9 @@ extends Control
 ## Touch controls for side-view 1v1 Basketball Versus (PD-068, Figma 112:294 / 63:201).
 ## Left: Left, Right, Down (fake/stance); Right: Throw (large), Jump, Steal, Dash, Super; Top-left: Pause.
 
+## The system took a finger away (a call, a gesture): the button was not let go on purpose.
+signal interrupted
+
 @onready var _left: TouchActionButton = %LeftBtn
 @onready var _right: TouchActionButton = %RightBtn
 @onready var _down: TouchActionButton = %DownBtn
@@ -16,6 +19,8 @@ extends Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for button: TouchActionButton in [_left, _right, _down, _throw, _jump, _steal, _dash, _super]:
+		button.touch_cancelled.connect(interrupted.emit)
 	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
 	_apply_viewport_safe_area()
 

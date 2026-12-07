@@ -9,8 +9,11 @@ extends Control
 signal mode_chosen(mode: StringName)
 signal back_requested
 signal tutorial_chosen
+## Thử 30 giây (basketball only, enable_quick).
+signal quick_chosen
 
 const SOON := "Sắp có"
+const QUICK_OFFER := "Thử nhanh: ném một cú, chặn một cú rồi vào trận. Học chơi đủ 12 bài mất khoảng 5 phút."
 ## The "Chọn" button of each mode.
 const BUTTONS := {&"npc_1v1": ^"%Npc1v1", &"friend_1v1": ^"%Friend1v1"}
 const ONLINE_MODES: Array[StringName] = [&"friend_1v1"]
@@ -22,6 +25,8 @@ func _ready() -> void:
 	(%Back as Button).pressed.connect(back_requested.emit)
 	(%Tutorial as Button).pressed.connect(tutorial_chosen.emit)
 	(%OfferYes as Button).pressed.connect(_accept_offer)
+	(%Quick as Button).pressed.connect(quick_chosen.emit)
+	(%OfferQuick as Button).pressed.connect(quick_chosen.emit)
 	(%OfferNo as Button).pressed.connect(close_offer)
 	_bind_card_tap("Npc1v1Card", default_button())
 	_bind_card_tap("Friend1v1Card", %Friend1v1 as Button)
@@ -61,10 +66,19 @@ func _bind_card_tap(card_name: String, button: Button) -> void:
 			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## Shows Thử 30 giây on the Học chơi card and, as its lit button, on the first-time card.
+func enable_quick() -> void:
+	(%Quick as Control).show()
+	(%OfferQuick as Control).show()
+	(%OfferYes as Button).theme_type_variation = &"OnlineButton"
+	(get_node("Offer/Center/Card/Rows/Line") as Label).text = QUICK_OFFER
+
+
 ## The first-time card: Học chơi or Để sau.
 func show_offer() -> void:
 	(%Offer as Control).show()
-	(%OfferYes as Button).grab_focus()
+	var lit := %OfferQuick as Button if (%OfferQuick as Control).visible else %OfferYes as Button
+	lit.grab_focus()
 
 
 func close_offer() -> void:

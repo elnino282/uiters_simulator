@@ -15,6 +15,10 @@ const WON := "Thắng!"
 const LOST := "Thua!"
 ## A drawn match (winner −1), which head football allows.
 const DRAWN := "Hòa!"
+## For someone who only watched (my_team −1).
+const SIDE_WON: Array[String] = ["Đội Đỏ thắng!", "Đội Xanh lá thắng!"]
+## A rated match the server could not save.
+const UNSAVED := "Chưa lưu xếp hạng · Elo không đổi"
 const SCORE_FORMAT := "%d – %d"
 const SHOTS_FORMAT := "%d/%d"
 const ELO_CHANGE_FORMAT := "%+d"
@@ -56,10 +60,13 @@ const STAT_KEYS: Array[String] = [SCORE_KEY, "makes/shots", "threes", "dunks", "
 @export var stat_rows: Array[String] = STAT_ROWS
 
 var _elo_colour := ELO_UP
+## The scene's own line for a match that is not rated.
+var _unrated: String = ""
 var _row_padding := StyleBoxEmpty.new()
 
 
 func _ready() -> void:
+	_unrated = (%Unrated as Label).text
 	(%RedFace as Control).hide()
 	(%GreenFace as Control).hide()
 	(%Rematch as Button).pressed.connect(rematch_requested.emit)
@@ -91,7 +98,10 @@ func show_result(summary: Dictionary) -> void:
 	var heading := %Heading as Label
 	for team in 2:
 		(get_node("%RedFace" if team == 0 else "%GreenFace") as AthleteFace).star = int(summary.winner) == team
-	if int(summary.winner) == my_team:
+	if my_team < 0 and int(summary.winner) >= 0:
+		heading.text = SIDE_WON[int(summary.winner)]
+		heading.remove_theme_color_override(&"font_color")
+	elif int(summary.winner) == my_team:
 		heading.text = WON
 		heading.add_theme_color_override(&"font_color", GOOD)
 	else:
@@ -105,13 +115,21 @@ func show_result(summary: Dictionary) -> void:
 		(get_node("%%%sValue" % stat_rows[i]) as Label).text = mine[i]
 		(get_node("%%%sTheirs" % stat_rows[i]) as Label).text = theirs[i]
 	var rated := bool(summary.get("rated", false))
-	(%EloColumn as Control).visible = rated
+	(%EloColumn as Control).visible = rated and my_team >= 0
 	(%Unrated as Label).visible = not rated
+	(%Unrated as Label).text = _unrated
 	(%EloChange as Label).text = WAITING
 	(%EloArrow as Control).hide()
 	(%EloAfter as Label).hide()
 	(%EloRank as Label).hide()
 	_clear_rows()
+
+
+## The server could not save this rated match (P0 04): no Elo, and a line that says so.
+func show_unsaved() -> void:
+	(%EloColumn as Control).hide()
+	(%Unrated as Label).text = UNSAVED
+	(%Unrated as Label).show()
 
 
 ## The two sides' looks [red, green] as the match showed them: their heads beside the chips. Until then (or for a
