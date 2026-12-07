@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/overhead_labels.gd" id="1_overhead"]
+[ext_resource type="Texture2D" path="res://assets/ui/emotes/ui_clap_v01.png" id="2_clap"]
 
 [node name="OverheadLabels" type="Node2D"]
 z_index = 100
@@ -27,6 +28,12 @@ offset_right = 8.0
 offset_bottom = 18.0
 mouse_filter = 2
 theme_type_variation = &"UiTagLabel"
+
+[node name="Clap" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+texture = ExtResource("2_clap")
+hframes = 2
 
 [node name="Bubble" type="Label" parent="."]
 visible = false

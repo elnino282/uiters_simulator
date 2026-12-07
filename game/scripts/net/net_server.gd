@@ -196,6 +196,7 @@ func start() -> Error:
 	chat.account_of = login.account_of
 	matches.blocked = moderation.is_blocked
 	piano.blocked = moderation.is_blocked
+	piano.muted_until = moderation.muted_until
 	piano_duet.blocked = moderation.is_blocked
 	piano_mail = ServerPianoMail.new(lobby.get_node("Friends") as NetFriends, accounts, login,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))

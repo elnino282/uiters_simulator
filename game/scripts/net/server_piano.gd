@@ -7,7 +7,8 @@ extends RefCounted
 ## with the song time it has reached. Nothing is stored.
 ## The audience (PD-094): when the server saves a song a pianist finished, the others in the level are told and each
 ## may clap once in the next PianoRules.CLAP_SECONDS (plus CLAP_GRACE), unless the pianist plays again first. A clap
-## goes to everyone in the level, the pianist included, but not across a block (PD-084).
+## goes to everyone in the level, the pianist included, but not across a block (PD-084), as the news of the song; a
+## player whose chat is locked cannot clap.
 
 ## Note batches a pianist may send: a short burst, then twice the client's send rate.
 const BURST := 6.0
@@ -25,6 +26,8 @@ var clock: Callable = RemotePlayer.now
 var _sessions: Dictionary[int, Dictionary] = {}
 ## Whether two peers have a block between them (PD-084; NetServer sets it).
 var blocked: Callable = func(_a: int, _b: int) -> bool: return false
+## Until when a peer's chat is locked, in Unix seconds (PD-084; NetServer sets it).
+var muted_until: Callable = func(_peer: int) -> int: return 0
 ## pianist peer → {until: seconds, clapped: {peer: true}}: a song just finished.
 var _applause: Dictionary[int, Dictionary] = {}
 ## Song tấu (PD-095): the guest's peer → the host's, whose session carries the notes of both to the people nearby.
@@ -97,6 +100,8 @@ func round_recorded(peer_id: int, game: String, _info: Dictionary) -> void:
 		return
 	_applause[peer_id] = {"until": float(clock.call()) + PianoRules.CLAP_SECONDS + CLAP_GRACE, "clapped": {}}
 	for listener in _listeners(peer_id):
+		if bool(blocked.call(peer_id, listener)):
+			continue
 		lobby.room(str(room_of.call(peer_id))).deliver_piano_finished(listener, peer_id)
 
 
@@ -105,7 +110,8 @@ func round_recorded(peer_id: int, game: String, _info: Dictionary) -> void:
 func clap(peer_id: int, pianist_id: int, code: String) -> void:
 	var applause: Dictionary = _applause.get(pianist_id, {})
 	if applause.is_empty() or float(clock.call()) > float(applause.until) or applause.clapped.has(peer_id) \
-			or room_of.call(peer_id) != code or not peer_id in _listeners(pianist_id) or bool(blocked.call(peer_id, pianist_id)):
+			or room_of.call(peer_id) != code or not peer_id in _listeners(pianist_id) or bool(blocked.call(peer_id, pianist_id)) \
+			or int(muted_until.call(peer_id)) > int(Time.get_unix_time_from_system()):
 		return
 	applause.clapped[peer_id] = true
 	for member: int in _listeners(pianist_id) + [pianist_id]:

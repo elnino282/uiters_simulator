@@ -41,7 +41,7 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   ([PROGRESSION.md](PROGRESSION.md) §2.2). Piano có 2 thử thách ngày: đàn trọn một bài, đạt 70% chính xác ở một bài.
 - Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc và chữ **Đang đàn** trên đầu.
 - **Vỗ tay** (PD-094): bài đàn xong và được lưu thì người đứng trong tòa A thấy thẻ "<tên> vừa đàn xong · Vỗ tay" 10 giây, bấm **V**
-  hoặc nút; không mở màn piano nào, không phải xếp hàng. Mỗi người vỗ một lần mỗi bài, hiện bong bóng "Vỗ tay!" trên đầu họ.
+  hoặc nút; không mở màn piano nào, không phải xếp hàng. Mỗi người vỗ một lần mỗi bài, hiện icon vỗ tay và dáng giơ tay trên người họ (Cài đặt → Biểu cảm tắt được).
   Người đàn chỉ thấy tên người vỗ ở màn Kết quả; đàn lại thì thẻ tắt, nên không bị mất nhịp.
 
 ## 2. Các bài

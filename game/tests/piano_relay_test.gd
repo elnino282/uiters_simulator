@@ -85,9 +85,9 @@ func _test_audience(server: NetServer, clients: Array, relay_now: Array, answers
 	var card := (load("res://scenes/ui/clap_card.tscn") as PackedScene).instantiate() as ClapCard
 	root.add_child(card)
 	var free := [true]
-	var bubbles: Array = []
-	var audience := PianoAudience.new(net_b, card, func() -> bool: return free[0],
-			func(peer_id: int, text: String) -> void: bubbles.append([peer_id, text]))
+	var shown: Array = []
+	var audience := PianoAudience.new(net_b, card, func(_pianist: int) -> bool: return free[0],
+			func(peer_id: int) -> void: shown.append(peer_id))
 	check(audience != null and not card.visible, "The clap card starts hidden")
 
 	relay_now[0] += 60.0  # the songs saved above are over
@@ -114,7 +114,7 @@ func _test_audience(server: NetServer, clients: Array, relay_now: Array, answers
 	net_b.send_piano_clap(a_id)
 	await ticks(15)
 	check(claps_a == [[a_id, b_id]] and claps_b == [[a_id, b_id]], "The pianist and the level see one clap: not one from the campus, the pianist's own or a second one")
-	check(not card.visible and bubbles == [[b_id, PianoAudience.CLAP_TEXT]], "The card goes and the clap shows over the listener")
+	check(not card.visible and shown == [b_id], "The card goes and the clap shows over the listener")
 
 	await _finish_song(clients, answers)
 	relay_now[0] += PianoRules.CLAP_SECONDS + ServerPiano.CLAP_GRACE + 1.0
@@ -136,10 +136,18 @@ func _test_audience(server: NetServer, clients: Array, relay_now: Array, answers
 	net_a.send_piano_session(false, 0, KEY)
 	await ticks(10)
 
-	server.piano.blocked = func(_a: int, _b: int) -> bool: return true
 	free[0] = false
 	await _finish_song(clients, answers)
 	check(not card.visible, "No card while the listener is busy")
+	server.piano.muted_until = func(_peer: int) -> int: return int(Time.get_unix_time_from_system()) + 60
+	net_b.send_piano_clap(a_id)
+	await ticks(15)
+	check_eq(claps_a.size(), 1, "A player whose chat is locked cannot clap")
+	server.piano.muted_until = server.moderation.muted_until
+	server.piano.blocked = func(_a: int, _b: int) -> bool: return true
+	var told := finished_b.size()
+	await _finish_song(clients, answers)
+	check_eq(finished_b.size(), told, "The end of a song is not told across a block")
 	net_b.send_piano_clap(a_id)
 	await ticks(15)
 	check_eq(claps_a.size(), 1, "No clap crosses a block")

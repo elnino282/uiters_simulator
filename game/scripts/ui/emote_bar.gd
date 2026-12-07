@@ -1,76 +1,57 @@
 class_name EmoteBar
 extends PanelContainer
-## The six quick lines of the bottom HUD (GDD §2 #16). Each slot shows an icon (ui_emote_icons_v01, owner 2026-12-02)
-## and sends its line through the chat, so the server's chat rules and the bubble over the player apply unchanged; the
-## line is the slot's tooltip. On touch the slots grow to a finger's size in a 3×2 grid and the icons to 2×. A view
-## only: the shell sends what `line_chosen` carries. A slot under the pointer gets a #e5ac69 border and a pointing
-## hand; a chosen slot flashes #e5ac69 for FLASH_SECONDS (palette swaps, no alpha: UI_STYLE §1).
+## Nói nhanh: the four quick lines of the bottom HUD (GDD §2 #16), said aloud to the room as its heading tells ("Nói với
+## phòng"). A slot sends its line at once through the chat, so the server's chat rules and the bubble over the player
+## apply unchanged. With a mouse a slot is an icon (ui_emote_icons_v01) with the line as its tooltip; on touch the slots
+## grow to a finger's size in a 2×2 grid with the line written out. A view only: the shell sends what `line_chosen`
+## carries, and hides the bar while the chat is open (the box has the same lines, sent where it writes to).
 
 signal line_chosen(text: String)
 
-## The line each slot sends, in the order of the icon strip (owner, 2026-12-01).
-const LINES: Array[String] = ["Xin chào!", "Đấu không?", "Haha", "Hay quá!", "Chờ chút", "Tạm biệt"]
-## A slot with a keyboard and mouse, and on touch (UI_STYLE.md: touch targets of 44 px at least); the grid's columns
-## on touch.
-const SLOT := 22.0
-const TOUCH_SLOT := 44.0
-const TOUCH_COLUMNS := 3
-## One icon of the strip; drawn at 1× in a slot, 2× on touch.
+## The lines (owner, 2026-12-07), and each one's icon in the strip.
+const LINES: Array[String] = ["Chào!", "Tới ngay", "Chờ chút", "Hay quá!"]
+const ICONS: Array[int] = [0, 5, 4, 3]
+## A slot with a keyboard and mouse, and on touch (UI_STYLE.md: touch targets of 44 px at least).
+const SLOT := Vector2(22.0, 22.0)
+const TOUCH_SLOT := Vector2(78.0, 44.0)
+const TOUCH_COLUMNS := 2
 const ICON_SIZE := 16.0
-## The hover border and the press flash (PIN, UI_STYLE §2).
-const ACCENT := Color("#e5ac69")
-const FLASH_SECONDS := 0.12
 
-## The icon strip: LINES.size() icons of ICON_SIZE side by side.
+## The icon strip: icons of ICON_SIZE side by side.
 @export var icons: Texture2D
 
 var _touch_enabled: bool = false
-var _slots: Array[Panel] = []
-var _marks: Array[TextureRect] = []
-var _hover_style: StyleBoxFlat
-var _flash_style: StyleBoxFlat
-## The slot under the pointer and the one flashing (-1: none).
-var _hovered: int = -1
-var _flashing: int = -1
+var _slots: Array[Button] = []
 
 
 func _ready() -> void:
-	var slots := find_children("Slot*", "Panel", true, false)
-	for index in mini(slots.size(), LINES.size()):
-		var slot := slots[index] as Panel
-		_slots.append(slot)
-		var icon := AtlasTexture.new()
-		icon.atlas = icons
-		icon.region = Rect2(index * ICON_SIZE, 0.0, ICON_SIZE, ICON_SIZE)
-		var mark := TextureRect.new()
-		mark.texture = icon
-		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		mark.stretch_mode = TextureRect.STRETCH_SCALE
-		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.add_child(mark)
-		_marks.append(mark)
-		slot.tooltip_text = LINES[index]
-		slot.mouse_filter = Control.MOUSE_FILTER_STOP
-		slot.gui_input.connect(_on_slot_input.bind(index))
+	for index in LINES.size():
+		var slot := Button.new()
+		slot.name = "Slot%d" % (index + 1)
+		slot.theme_type_variation = &"EmoteSlot"
+		# Never focused: Enter and Space keep their use in the world.
+		slot.focus_mode = Control.FOCUS_NONE
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		slot.mouse_entered.connect(func() -> void:
-			_hovered = index
-			_restyle(index))
-		slot.mouse_exited.connect(func() -> void:
-			if _hovered == index:
-				_hovered = -1
-			_restyle(index))
-	if not _slots.is_empty():
-		var base := _slots[0].get_theme_stylebox(&"panel") as StyleBoxFlat
-		if base != null:
-			_hover_style = base.duplicate() as StyleBoxFlat
-			_hover_style.border_color = ACCENT
-			_flash_style = _hover_style.duplicate() as StyleBoxFlat
-			_flash_style.bg_color = ACCENT
+		slot.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		slot.icon = icon_of(icons, index)
+		slot.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot.tooltip_text = LINES[index]
+		slot.accessibility_name = LINES[index]
+		slot.pressed.connect(choose.bind(index))
+		%Row.add_child(slot)
+		_slots.append(slot)
 	_size_slots()
 
 
-## Finger-sized slots with 2× icons in a 3×2 grid on touch, 22 px slots in one row with a keyboard and mouse.
+## The icon of line `index` in the strip `icons`.
+static func icon_of(icons: Texture2D, index: int) -> AtlasTexture:
+	var icon := AtlasTexture.new()
+	icon.atlas = icons
+	icon.region = Rect2(ICONS[index] * ICON_SIZE, 0.0, ICON_SIZE, ICON_SIZE)
+	return icon
+
+
+## Finger-sized slots with their lines in a 2×2 grid on touch, 22 px icons in one row with a keyboard and mouse.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if is_node_ready():
@@ -79,55 +60,13 @@ func set_touch_enabled(on: bool) -> void:
 
 func _size_slots() -> void:
 	(%Row as GridContainer).columns = TOUCH_COLUMNS if _touch_enabled else _slots.size()
-	var side := TOUCH_SLOT if _touch_enabled else SLOT
-	var icon_side := ICON_SIZE * (2.0 if _touch_enabled else 1.0)
 	for index in _slots.size():
-		_slots[index].custom_minimum_size = Vector2(side, side)
-		# Centred on whole pixels: (22 − 16) / 2 and (44 − 32) / 2.
-		_marks[index].position = Vector2.ONE * (side - icon_side) / 2.0
-		_marks[index].size = Vector2.ONE * icon_side
+		_slots[index].text = LINES[index] if _touch_enabled else ""
+		_slots[index].icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if _touch_enabled else HORIZONTAL_ALIGNMENT_CENTER
+		_slots[index].custom_minimum_size = TOUCH_SLOT if _touch_enabled else SLOT
 
 
-## Sends the line of slot `index` (0–5).
+## Sends the line of slot `index`.
 func choose(index: int) -> void:
 	if index >= 0 and index < LINES.size():
-		_flash(index)
 		line_chosen.emit(LINES[index])
-
-
-## The look of slot `index`: flashing, under the pointer, or the theme's.
-func slot_style(index: int) -> StyleBox:
-	return _slots[index].get_theme_stylebox(&"panel")
-
-
-func _flash(index: int) -> void:
-	if index >= _slots.size() or not is_inside_tree():
-		return
-	var previous := _flashing
-	_flashing = index
-	if previous >= 0 and previous != index:
-		_restyle(previous)
-	_restyle(index)
-	get_tree().create_timer(FLASH_SECONDS).timeout.connect(func() -> void:
-		if _flashing == index:
-			_flashing = -1
-			_restyle(index))
-
-
-func _restyle(index: int) -> void:
-	var slot := _slots[index]
-	if _hover_style == null:
-		return
-	if index == _flashing:
-		slot.add_theme_stylebox_override(&"panel", _flash_style)
-	elif index == _hovered:
-		slot.add_theme_stylebox_override(&"panel", _hover_style)
-	else:
-		slot.remove_theme_stylebox_override(&"panel")
-
-
-func _on_slot_input(event: InputEvent, index: int) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		choose(index)
-		accept_event()

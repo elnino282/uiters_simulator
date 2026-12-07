@@ -193,8 +193,8 @@ func _ready() -> void:
 	piano.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	piano.player_name = _player_name
 	piano.notice.connect(toast.show_message)
-	piano_audience = PianoAudience.new(net, clap_card, func() -> bool: return _in_room and gameplay.modes.is_exploring(),
-			chat.show_bubble)
+	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
+		return _in_room and gameplay.modes.is_exploring() and chat.shows_expressions(pianist), chat.show_clap)
 	football = FootballWiring.new(gameplay.modes, minigame_host)
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	football.settings = LocalSettings.new(settings_path)
@@ -635,7 +635,8 @@ func _on_versus_invited(text: String, court: StringName, match_mode: StringName)
 		toast.show_message(text)
 
 
-## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room.
+## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room, the
+## emote bar not while typing.
 func _refresh_bottom_hud() -> void:
 	var free := gameplay.modes.is_exploring() or _chat_holds_menu
 	if player_picker != null and (not free or not _in_room):
@@ -647,7 +648,8 @@ func _refresh_bottom_hud() -> void:
 	_sync_touch_ui(touch)
 	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = _in_room and (free or in_match)
-	emote_bar.visible = _in_room and free
+	# Nói nhanh on the HUD speaks to the room; the open chat box has its own, to where it writes.
+	emote_bar.visible = _in_room and gameplay.modes.is_exploring()
 	if not (_in_room and gameplay.modes.is_exploring()):
 		invite_card.dismiss()
 	if not (_in_room and free):

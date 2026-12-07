@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_font_twemoji_upl",
+  "kind": "ui",
+  "status": "review",
+  "description": "The chat's emoji font: a colour subset (COLR v0) of Twemoji, the fallback of Be Vietnam Pro in ui_theme.tres, so the chat field, the log and the bubbles draw emoji. 24 picker emoji and some 45 more; any other emoji shows as a plain square. Runtime file game/assets/ui/font/twemoji_upl.ttf with licence game/assets/ui/font/TWEMOJI_LICENSE.txt. The manifest file list is empty because the schema registers PNG/SVG images only.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 10,
+    "height": 10,
+    "frame_width": 10,
+    "frame_height": 10
+  },
+  "campus_verified": false,
+  "provenance": "Twemoji.Mozilla.ttf v0.7.0 from https://github.com/mozilla/twemoji-colr/releases/tag/v0.7.0 (SHA-256 6d90152ee0d29e82fe2a87793af5aa4b7ad13e6538360889e141e81ed299ee8e, downloaded 2026-12-07, not kept in the repository), cut by game/art_source/ui_font_emoji_v01/make_emoji_font.py. Chosen by the project owner in chat (2026-12-07).",
+  "rights": "Emoji art CC-BY 4.0 (Twemoji, Twitter, Inc and other contributors); font build Apache-2.0 (Mozilla Foundation). Attribution in game/assets/ui/font/TWEMOJI_LICENSE.txt, which ships in the client exports through include_filter.",
+  "reviewer": "",
+  "files": [],
+  "depends_on": [
+    "ui_font_be_vietnam_pro"
+  ],
+  "integration": [
+    "game/assets/ui/ui_theme.tres"
+  ]
+}

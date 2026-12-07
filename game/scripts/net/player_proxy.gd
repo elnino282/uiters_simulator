@@ -27,6 +27,7 @@ var _hand: int = 0
 func follow(player: RemotePlayer) -> void:
 	source = player
 	source.said.connect(_on_said)
+	source.clapped.connect(_on_clapped)
 
 
 func _ready() -> void:
@@ -104,3 +105,8 @@ func _apply_look() -> void:
 
 func _on_said(text: String) -> void:
 	_overhead.say(text)
+
+
+func _on_clapped() -> void:
+	_overhead.clap()
+	_sprite.clap(OverheadLabels.CLAP_SECONDS)
