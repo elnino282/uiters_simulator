@@ -297,11 +297,17 @@ func _test_settings() -> void:
 	(page.get_node("%TextLarge") as Button).button_pressed = true
 	check(bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.CHAT_LARGE, false)), "A toggle is kept at once")
 	(page.get_node("%TextNormal") as Button).button_pressed = true
+	(page.get_node("%FootballReduced") as Button).button_pressed = true
+	check(bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.FOOTBALL_REDUCED, false)), "Bóng đá: giảm chuyển động is kept at once")
 	slider.value = 0
 	check(AudioServer.is_bus_mute(piano_bus), "Zero mutes the bus")
 	(page.get_node("%Defaults") as Button).pressed.emit()
 	check(int(slider.value) == SettingsPage.DEFAULT_VOLUME and not AudioServer.is_bus_mute(piano_bus), "Khôi phục mặc định puts the default back")
 	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), SettingsPage.DEFAULT_VOLUME, "and keeps it")
+	check(not bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.FOOTBALL_REDUCED, true)), "and turns less motion off again")
+	var right := page.get_node("Columns/Right") as Control
+	check(right.get_combined_minimum_size().y <= right.size.y and page.get_rect().end.y <= 352.0,
+			"The motion row fits in Cài đặt (%s of %s, page end %s)" % [right.get_combined_minimum_size().y, right.size.y, page.get_rect().end.y])
 	slider.value = 40
 	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), SettingsPage.DEFAULT_VOLUME, "A slider moved by keys is not written at every step")
 	game.menu.close()

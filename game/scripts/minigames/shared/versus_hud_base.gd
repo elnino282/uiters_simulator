@@ -30,6 +30,8 @@ const STACK_GAP := 30.0
 const FONT_TYPE := &"MinigamePopup"
 
 var feel: VersusFeel
+## Words stand still instead of popping up and falling.
+var reduced_motion: bool = false
 var art: VersusArt
 ## Live words: [text, colour, screen point, age].
 var _words: Array[Array] = []
@@ -132,6 +134,9 @@ func _draw_word(word: Array, font: Font, font_size: int, top: float) -> void:
 	var lift := feel.pop_rise * clampf(float(age) / maxf(feel.pop_ticks, 1.0), 0.0, 1.0)
 	var falling := clampf(float(age - feel.pop_ticks - feel.hold_ticks) / maxf(feel.fall_ticks, 1.0), 0.0, 1.0)
 	var drop := feel.fall_distance * falling * falling
+	if reduced_motion:
+		lift = feel.pop_rise
+		drop = 0.0
 	var text: String = word[0]
 	var box := OutlineLabel.chunky_size(font, text, font_size, WORD_SCALE)
 	var corner := (word[2] as Vector2) - Vector2(box.x / 2.0, box.y) + Vector2(0.0, drop - lift)

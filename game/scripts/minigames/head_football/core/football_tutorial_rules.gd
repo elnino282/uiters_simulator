@@ -6,11 +6,15 @@ extends RefCounted
 ## Goals: &"goal" (seat 0 scores, of `goal_shot` style when set), &"over" (the ball passes the defender without it
 ## touching it), &"header" (seat 0 heads it forward), &"trap" (a chest or thigh trap), &"kick_style" (a kick of
 ## `goal_shot` style), &"save" (a save that keeps the goal out). An attempt fails when the ball goes into seat 0's
-## goal, when the defender touches a ball it should not, or when time runs out. Pure logic: FootballTutorial shows it.
+## goal, when the defender touches a ball it should not, or when time runs out. Kicks that meet no ball are counted in a
+## row (`whiffs`) with what to do about the last one (`whiff_tip`). In the first shot (&"fb_first_shot": a ball rolling
+## to the feet, the defender behind) a whiff, or a shot that does not go in, fails at once. Pure logic: FootballTutorial shows it.
 
 signal progressed(count: int)
 signal passed
 signal failed(fails: int)
+## A kick met no ball (after `failed`, when that failed the attempt).
+signal whiffed(whiffs: int)
 
 const Keys = FootballPlayer.Action
 ## How long an attempt may run before it counts as a miss (ticks).
@@ -19,6 +23,18 @@ const ATTEMPT_TICKS := 300
 const HINT_AFTER := 3
 ## Where the drills stand the two athletes and the ball.
 const PLAYER_X := 300.0
+const FIRST_SHOT := &"fb_first_shot"
+## The first shot: far enough out that a ball scooped off the toe comes down under the bar; the ball rolls in from
+## `FIRST_SHOT_BALL` ahead.
+const FIRST_SHOT_X := 250.0
+const FIRST_SHOT_BALL := 150.0
+const FIRST_SHOT_ROLL := 110.0
+## A first shot that has not gone in this long after the kick is a miss.
+const FIRST_SHOT_FLIGHT := 180
+## The tip of a whiff shows from this many in a row.
+const TIP_AFTER := 2
+const TIP_CLOSER := "Tiến gần bóng"
+const TIP_WAIT := "Đợi bóng rơi"
 
 var lesson: TutorialLesson
 var sim: FootballMatch
@@ -26,6 +42,12 @@ var count: int = 0
 var fails: int = 0
 ## The attempt is over (passed or failed); the screen stages it again or moves on.
 var decided: bool = false
+## Kicks in a row that met no ball, and the tip for the last one ("" in the bicycle lesson, which has its own timing).
+var whiffs: int = 0
+var whiff_tip: String = ""
+var _swing: int = 0
+var _swing_open: bool = false
+var _flight: int = -1
 var _passed: bool = false
 var _ticks: int = 0
 var _pressed: Dictionary = {}
@@ -68,8 +90,15 @@ func stage() -> FootballMatch:
 			sim.ball = me.feet + Vector2(32, -140)
 		&"fb_bicycle":
 			sim.ball = me.head() + Vector2(4, -150)
+		FIRST_SHOT:
+			me.feet.x = FIRST_SHOT_X
+			sim.ball = me.feet + Vector2(FIRST_SHOT_BALL, -FootballMatch.BALL)
+			sim.velocity = Vector2(-FIRST_SHOT_ROLL, 0)
 	_ticks = 0
 	_pressed.clear()
+	_swing = 0
+	_swing_open = false
+	_flight = -1
 	decided = false
 	return sim
 
@@ -79,6 +108,7 @@ func clear() -> void:
 	count = 0
 	_passed = false
 	decided = false
+	whiffs = 0
 
 
 func is_passed() -> bool:
@@ -95,6 +125,8 @@ func demo_keys() -> int:
 	match lesson.demo:
 		&"fb_drive", &"fb_chip":
 			return _once(&"kick", Keys.KICK, _ticks >= 10)
+		FIRST_SHOT:
+			return _once(&"kick", Keys.KICK, sim.ball.x - me.feet.x <= 46.0)
 		&"fb_super":
 			return _once(&"super", Keys.SUPER, _ticks >= 10)
 		&"fb_volley":
@@ -123,6 +155,9 @@ func watch() -> void:
 		return
 	_ticks += 1
 	var me := sim.players[0]
+	_watch_kick(me)
+	if decided:
+		return
 	match lesson.goal:
 		&"trap":
 			if String(me.move).begins_with("trap"):
@@ -136,6 +171,33 @@ func watch() -> void:
 		_fail()
 	elif _ticks >= (lesson.attempt_ticks if lesson.attempt_ticks > 0 else ATTEMPT_TICKS):
 		_fail()
+
+
+## Counts the kicks that meet no ball. A kick is judged when its swing ends (or the next one begins); its tip is read
+## when it begins: where the ball was at the press.
+func _watch_kick(me: FootballPlayer) -> void:
+	var began := me.swing > _swing
+	if _swing_open:
+		if me.hit and not began:
+			_swing_open = false
+			whiffs = 0
+			_flight = 0
+		elif began or me.swing == 0:
+			_swing_open = false
+			whiffs += 1
+			if lesson.demo == FIRST_SHOT:
+				_fail()
+			whiffed.emit(whiffs)
+	if began and not decided:
+		_swing_open = true
+		whiff_tip = TIP_WAIT if sim.ball.y < me.head().y - FootballMatch.HEAD else TIP_CLOSER
+		if lesson.demo == &"fb_bicycle":
+			whiff_tip = ""
+	_swing = me.swing
+	if _flight >= 0 and not decided:
+		_flight += 1
+		if lesson.demo == FIRST_SHOT and _flight >= FIRST_SHOT_FLIGHT and sim.phase == FootballMatch.Phase.LIVE:
+			_fail()
 
 
 func _on_contact(kind: StringName, seat: int) -> void:

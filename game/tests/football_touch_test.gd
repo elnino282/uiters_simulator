@@ -16,6 +16,8 @@ func run_tests() -> void:
 	await _test_versus_touch()
 	await _test_how_to_android()
 	await _test_tutorial_touch()
+	await _test_first_shot_touch()
+	await _test_focus_loss()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
@@ -118,3 +120,51 @@ func _test_tutorial_touch() -> void:
 	tut.queue_free()
 	await ticks(1)
 
+
+
+func _test_first_shot_touch() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	var tut := (load(TUTORIAL_SCENE) as PackedScene).instantiate() as FootballTutorial
+	root.add_child(tut)
+	tut.screen.settings = local
+	tut.start_first_shot()
+	await ticks(2)
+	check_eq((tut.get_node("%Keys").get_child(0) as KeyCap).text, "Sút", "Thử một cú sút on touch names the button, not the key")
+	check_eq((tut.get_node("%Instruction") as Label).text, tut.lesson().touch_instruction, "and so does its line")
+	check((tut.screen.get_node("%TouchHud") as Control).visible, "The touch buttons show at once")
+	tut.queue_free()
+	await ticks(1)
+
+
+func _touch(at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = 0
+	event.pressed = pressed
+	event.position = at
+	Input.parse_input_event(event)
+
+
+func _test_focus_loss() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	var screen := (load(VERSUS_SCENE) as PackedScene).instantiate() as FootballVersusScreen
+	screen.settings = local
+	root.add_child(screen)
+	screen.start(&"easy", 1)
+	await ticks(2)
+	var kick := screen.get_node("%TouchHud").get_node("%KickBtn") as TouchActionButton
+	var center := kick.get_global_rect().get_center()
+	_touch(center, true)
+	await ticks(1)
+	check(Input.is_action_pressed(&"hf_p1_kick"), "Sút is held")
+	screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await ticks(1)
+	check(screen.paused and not kick.is_pressed() and not Input.is_action_pressed(&"hf_p1_kick"),
+			"Leaving the tab pauses the match and lets go of the touch buttons")
+	_touch(center, false)
+	screen.resume()
+	await ticks(2)
+	check(not screen.paused and not Input.is_action_pressed(&"hf_p1_kick"), "Nothing is stuck after Tiếp tục")
+	screen.queue_free()
+	await ticks(1)
