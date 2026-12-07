@@ -176,6 +176,21 @@ func _test_first_shot_touch() -> void:
 	check_eq((tut.get_node("%Keys").get_child(0) as KeyCap).text, "Sút", "Thử một cú sút on touch names the button, not the key")
 	check_eq((tut.get_node("%Instruction") as Label).text, tut.lesson().touch_instruction, "and so does its line")
 	check((tut.screen.get_node("%TouchHud") as Control).visible, "The touch buttons show at once")
+	tut.next_lesson()
+	await ticks(1)
+	var extra_btn := tut.get_node("%Next") as Button
+	check(tut.phase == FootballTutorial.Phase.DONE and extra_btn.visible and not (tut.screen.get_node("%TouchHud") as Control).visible,
+			"Thử một cú sút DONE hides TouchHud and offers Tập thêm 2 bài")
+	extra_btn.pressed.emit()
+	await ticks(2)
+	check(tut.phase == FootballTutorial.Phase.DEMO and not (tut.screen.get_node("%TouchHud") as Control).visible,
+			"Tập thêm 2 bài starts in DEMO with TouchHud hidden")
+	check_eq((tut.get_node("%Phase") as Label).text, FootballTutorial.DEMO_LABEL_TOUCH, "Tập thêm DEMO hides Enter hint on touch")
+	(tut.get_node("%SkipDemo") as Button).pressed.emit()
+	await ticks(2)
+	check(tut.phase == FootballTutorial.Phase.PLAY and (tut.screen.get_node("%TouchHud") as Control).visible,
+			"Tập thêm PLAY enables TouchHud")
+	check_eq((tut.get_node("%Instruction") as Label).text, tut.lesson().touch_instruction, "Tập thêm shows touch_instruction")
 	tut.queue_free()
 	await ticks(1)
 
