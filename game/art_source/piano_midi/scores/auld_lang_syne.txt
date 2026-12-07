@@ -1,0 +1,12 @@
+# Auld Lang Syne (Scottish traditional, printed with this tune in 1799). Own left hand.
+bpm 100
+bar 4
+lh arp
+[a]
+melody: -h. C4q | F4q. F4e F4q A4q | G4q. F4e G4q A4q | F4q. F4e A4q C5q | D5h. D5q |
+  C5q. A4e A4q F4q | G4q. F4e G4q A4q | F4q. D4e D4q C4q | F4h. D5q
+chords: - | F | C | F | Bb | F | C | Bb:2 C7:2 | F
+[b]
+melody: C5q. A4e A4q F4q | G4q. F4e G4q D5q | C5q. A4e A4q C5q | D5h. D5q |
+  C5q. A4e A4q F4q | G4q. F4e G4q A4q | F4q. D4e D4q C4q | F4w
+chords: F | C | F | Bb | F | C | Bb:2 C7:2 | F

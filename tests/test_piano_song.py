@@ -20,7 +20,8 @@ sys.modules["piano_song"] = tool
 spec.loader.exec_module(tool)
 
 SONG = {"title": "Bài Thử Đầu Tiên", "composer": "Người Thử", "source": "Tự soạn cho test", "by": "Người Thử", "taken": "2026-12-07",
-        "part": "Cả bài", "changes": "Không", "license": "Own work", "credit": "Tự soạn"}
+        "part": "Cả bài", "changes": "Không", "license": "Own work", "credit": "Tự soạn",
+        "rights": {"status": "verified", "author": "Người Thử", "published": "2026", "basis": "Tự soạn cho test", "checked": "2026-12-08"}}
 LOW_PITCH = 34
 PITCHES = [LOW_PITCH, *range(60, 72, 2)]  # what write_midi plays
 
@@ -125,10 +126,26 @@ class AddRemoveTest(unittest.TestCase):
         write_midi(short, 4)
         for midi, song in ((self.midi, SONG | {"source": ""}), (self.midi, SONG | {"credit": ""}), (self.midi, SONG | {"license": ""}),
                            (self.midi, SONG | {"title": "x" * 80}), (self.midi, SONG | {"title": "!!!"}), (self.midi, SONG | {"credit": "YouTube, 王 🎵"}),
-                           (self.midi, SONG | {"title": tool.load_songs()[0]["title"]}), (short, SONG)):
+                           (self.midi, SONG | {"title": tool.load_songs()[0]["title"]}), (short, SONG),
+                           (self.midi, SONG | {"rights": {}}), (self.midi, SONG | {"license": "No permission (non-commercial)"}),
+                           (self.midi, SONG | {"rights": SONG["rights"] | {"status": "unverified"}})):
             with self.assertRaises(tool.SongError):
                 tool.add(midi, song)
         self.assertEqual(self.files(), before)
+
+    def test_a_blocked_song_cannot_go_in(self) -> None:
+        blocked = json.loads((self.root / "SOURCE_DIR" / "songs.json").read_text(encoding="utf-8"))["blocked"]
+        for song in ({"title": blocked[0]["title"]}, {"id": blocked[-1]["id"]}):
+            with self.assertRaisesRegex(tool.SongError, "bị chặn"):
+                tool.add(self.midi, SONG | song)
+
+    def test_the_command_line_refuses_a_song_without_rights(self) -> None:
+        """What the owner's song tool calls: it does not know --rights yet."""
+        words = [word for key in ("title", "composer", *tool.ORIGIN) for word in (f"--{key}", SONG[key])]
+        before = self.files()
+        self.assertEqual(tool.main(["add", "--midi", str(self.midi), *words]), 1)
+        self.assertEqual(self.files(), before)
+        self.assertEqual(tool.main(["add", "--midi", str(self.midi), *words, "--rights", json.dumps(SONG["rights"])]), 0)
 
     def test_every_song_but_the_kept_one_can_be_removed(self) -> None:
         kept = [song["id"] for song in tool.load_songs() if song.get("keep")]

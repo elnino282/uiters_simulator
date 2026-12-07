@@ -17,6 +17,8 @@ How a chart is made
     one lane left, the same note stays, so the player's hand never jumps. At the edge it turns back.
   * "hard" adds chords: on a beat where the backing has a lower note at the same instant, that
     note becomes a second key beside it (and leaves the backing).
+  * A song with "fills" (a slow tune, whose difficulties would be much the same) gives "normal" and "hard" backing notes to
+    hit while the tune holds (FILLS), and leaves out a second key of "hard" that would make a lane repeat too fast (SAME_LANE_MS).
 
 A song with a "hand_chart" (a JSON file next to the MIDI) is arranged by hand instead: the file lists the
 phrases and, per difficulty, every note the player hits as [beat, lane, midi] (the lane is not used any more:
@@ -33,6 +35,7 @@ Chart format 1 (times are integer milliseconds from the start of the music):
   lengths [t_ms, midi, length_ms]   how long each note sounds (only with "note_lengths"; otherwise it rings out)
   phrases [[start_ms, end_ms], ...] the song's phrases, in order (only with "hand_chart" or "phrase_beats")
   beat_ms                           the length of a beat at the start (only with phrases)
+  preview_ms                        where Nghe thử starts (only with "preview_ms"; otherwise at the first note)
 """
 from __future__ import annotations
 
@@ -54,6 +57,9 @@ DEFAULT_TEMPO = 500000  # microseconds per beat, the MIDI default
 # "hard" also plays a second key on the beat where the backing has a lower note at the same instant.
 DOUBLES_ON = "hard"
 DOUBLE_GAP_MS = 400
+# "fills": difficulty -> the weakest beat_rank of a backing note the player gets, and how far it stays from every other key.
+FILLS = {"normal": (0, 480), "hard": (3, 220)}
+SAME_LANE_MS = 160
 SHORTEST_MS = 100  # a note sounds at least this long
 
 
@@ -132,6 +138,30 @@ def thin(melody: list[dict], min_gap_ms: int) -> set[int]:
         if all(abs(t - melody[other]["t"]) >= min_gap_ms for other in kept):
             kept.append(index)
     return set(kept)
+
+
+def fill(played_ms: list[int], rest: list[tuple[int, int, int]], ranks: dict[int, int], weakest: int, gap_ms: int) -> list[tuple[int, int, int]]:
+    """The notes of `rest` a difficulty plays too: the top one of an instant, strong beats first, `gap_ms` from every other key."""
+    times = list(played_ms)
+    chosen = []
+    for t in sorted({note[0] for note in rest}, key=lambda t: (ranks.get(t, 3), t)):
+        if ranks.get(t, 3) <= weakest and all(abs(t - other) >= gap_ms for other in times):
+            times.append(t)
+            chosen.append(max((note for note in rest if note[0] == t), key=lambda note: note[1]))
+    return chosen
+
+
+def hurried(notes: list[tuple[int, int]], doubles: list[tuple[int, int, int]]) -> tuple[int, int, int] | None:
+    """The first of `doubles`, the second keys of `notes`, next to a note of its lane less than SAME_LANE_MS away; None when none is."""
+    last: dict[int, tuple[int, int]] = {}
+    seconds = {(t, midi): (t, midi, velocity) for t, midi, velocity in doubles}
+    for t, lane, midi in assign_lanes(notes):
+        if lane in last and t - last[lane][0] < SAME_LANE_MS:
+            found = seconds.get((t, midi)) or seconds.get(last[lane])
+            if found:
+                return found
+        last[lane] = (t, midi)
+    return None
 
 
 def assign_lanes(sounded: list[tuple[int, int]]) -> list[list[int]]:
@@ -227,8 +257,11 @@ def build_chart(song: dict) -> dict:
         chord = sorted(onsets[tick], reverse=True)
         melody.append({"t": to_ms(tick), "midi": chord[0][0], "velocity": chord[0][1], "rank": beat_rank(tick, tpb)})
         backing.extend((to_ms(tick), note, velocity) for note, velocity in chord[1:])
+    ranks: dict[int, int] = {}
     for index in song.get("backing_tracks", []):
-        backing.extend((to_ms(tick), note, velocity) for tick, note, velocity in track_notes(midi.tracks[index]))
+        for tick, note, velocity in track_notes(midi.tracks[index]):
+            backing.append((to_ms(tick), note, velocity))
+            ranks[to_ms(tick)] = beat_rank(tick, tpb)
 
     last_tick = max(sum(message.time for message in track) for track in midi.tracks)
     duration_ms = to_ms(last_tick)
@@ -257,6 +290,8 @@ def build_chart(song: dict) -> dict:
         "lead_in_ms": song.get("lead_in_ms", 2000),
         "duration_ms": duration_ms,
     }
+    if "preview_ms" in song:
+        head["preview_ms"] = song["preview_ms"]
     if song.get("note_lengths"):
         tracks = [midi.tracks[index] for index in song["melody_tracks"] + song.get("backing_tracks", [])]
         head["lengths"] = [row for row in note_lengths(tracks, to_ms) if row[0] < duration_ms]
@@ -271,8 +306,13 @@ def build_chart(song: dict) -> dict:
         dropped = [(note["t"], note["midi"], note["velocity"]) for i, note in enumerate(melody) if i not in kept]
         notes = [(note["t"], note["midi"]) for note in played]
         rest = sorted(set(backing + dropped))
+        if song.get("fills") and name in FILLS:
+            for extra in fill([note["t"] for note in played], rest, ranks, *FILLS[name]):
+                rest.remove(extra)
+                notes.append((extra[0], extra[1]))
         if name == DOUBLES_ON:
             last_double = -DOUBLE_GAP_MS
+            doubles = []
             for note in played:
                 if note["rank"] != 0 or note["t"] - last_double < DOUBLE_GAP_MS:
                     continue
@@ -282,7 +322,12 @@ def build_chart(song: dict) -> dict:
                 second = max(lower, key=lambda other: other[1])
                 rest.remove(second)
                 notes.append((note["t"], second[1]))
+                doubles.append(second)
                 last_double = note["t"]
+            while song.get("fills") and (extra := hurried(notes, doubles)):
+                doubles.remove(extra)
+                notes.remove((extra[0], extra[1]))
+                rest = sorted(rest + [extra])
         difficulties[name] = {"notes": assign_lanes(notes), "backing": [list(note) for note in rest]}
     if "phrase_beats" in song:
         easy_ms = [note[0] for note in difficulties["easy"]["notes"]]

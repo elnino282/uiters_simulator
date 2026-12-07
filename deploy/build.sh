@@ -13,6 +13,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:?set GODOT to the Godot 4.7.2 editor}"
 
 cd "$ROOT"
+# No release with a piano song whose rights are not verified (docs/PIANO.md §3).
+"$(command -v python3 || command -v python)" tools/music_rights.py
 mkdir -p "$stage/web" "$stage/server"
 # The export cache follows a .tres file, not its script: a fix in a script alone would ship the old copy.
 rm -rf game/.godot/exported

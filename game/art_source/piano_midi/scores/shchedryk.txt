@@ -1,0 +1,40 @@
+# Shchedryk (Mykola Leontovych, 1916): the choir piece "Carol of the Bells" was made from. The soprano and the choir's other
+# parts, the bass an octave lower. Nothing of the English version of 1936.
+bpm 124
+bar 3
+lh block
+[a]
+melody: Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q
+left: -h. | -h. | -h. | -h.
+[b]
+melody: Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q
+left: G4h. | F4h. | Eb4h. | D4h.
+[c]
+melody: Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q
+left: G4h. | F4h. | Eb4h. | D4h.
+left2: Eb4h. | Bb3h. | C4h. | G3h.
+[d]
+melody: Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q
+left: G4q G4e G4e -q | G4q G4e G4e -q | G4q G4e G4e -q | G4q G4e G4e -q
+left2: C4q C4e C4e C4q | D4q D4e D4e D4q | Eb4q Eb4e Eb4e Eb4q | D4q D4e D4e D4q
+left3: Eb2q Eb2e Eb2e Eb2q | G2q G2e G2e G2q | C3q C3e C3e C3q | G2q G2e G2e G2q
+[e]
+melody: D5q C5e D5e Bb4q | D5q C5e D5e Bb4q | D5q C5e D5e Bb4q | D5q C5e D5e Bb4q
+left: Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q
+left2: D4h. | E4h. | F4q Eb4q D4q | G4e F4e Eb4q D4q
+left3: G2q G2e G2e G2q | G2q G2e G2e G2q | G2q G2e G2e G2q | G2q G2e G2e G2q
+[f]
+melody: G5q G5e G5e F5e Eb5e | D5q D5e D5e C5e Bb4e | C5q C5e C5e D5e C5e | G4q G4e G4e G4q
+left: G4q G4e G4e G4q | G4q G4e G4e G4q | G4q G4e G4e G4q | D4q D4e D4e D4q
+left2: D4q Eb4e Eb4e D4e C4e | D4q D4e D4e D4q | Eb4q Eb4e Eb4e F4e Eb4e | -h.
+left3: Bb2q A2e Bb2e G2q | Bb2q A2e Bb2e G2q | Bb2q A2e Bb2e G2q | Bb2q A2e Bb2e G2q
+[g]
+melody: D4e E4e F#4e G4e A4e Bb4e | C5e D5e C5q Bb4q | D4e E4e F#4e G4e A4e Bb4e | C5e D5e C5q Bb4q
+left: -h. | E4q F#4q G4q | -h. | E4q F#4q G4q
+left2: Bb3q A3e Bb3e G3q | Bb3q A3e Bb3e G3q | Bb3q A3e Bb3e G3q | Bb3q A3e Bb3e G3q
+left3: D2h. | D2h. | D2h. | D2h.
+[h]
+melody: Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | Bb4q A4e Bb4e G4q | G4h.
+left: D4h. | C4h. | F4h. | Eb4h. | D4h.
+left2: G3h. | G3h. | G3h. | G3h. | Bb3h.
+left3: F2h. | Eb2h. | D2h. | C2h. | G2h.

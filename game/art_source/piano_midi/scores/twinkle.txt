@@ -1,0 +1,10 @@
+# Twinkle Twinkle Little Star: "Ah! vous dirai-je, maman" (French, printed 1761). Own left hand.
+bpm 96
+bar 4
+lh alberti
+[a]
+melody: C5q C5q G5q G5q | A5q A5q G5h | F5q F5q E5q E5q | D5q D5q C5h |
+  G5q G5q F5q F5q | E5q E5q D5h | G5q G5q F5q F5q | E5q E5q D5h |
+  C5q C5q G5q G5q | A5q A5q G5h | F5q F5q E5q E5q | D5q D5q C5h
+chords: C | F:2 C:2 | F:2 C:2 | G7:2 C:2 | C:2 F:2 | C:2 G:2 | C:2 F:2 | C:2 G:2 | C | F:2 C:2 | F:2 C:2 | G7:2 C:2
+left: C2w | F2h C2h | F2h C2h | G2h C2h | C2h F2h | C2h G2h | C2h F2h | C2h G2h | C2w | F2h C2h | F2h C2h | G2h C2h

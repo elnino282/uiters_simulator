@@ -12,6 +12,7 @@ const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
 func run_tests() -> void:
 	_test_charts()
 	_test_bad_charts()
+	_test_every_song_can_be_played()
 	_test_judge()
 	_test_easy()
 	_test_combo_and_score()
@@ -62,6 +63,27 @@ func _test_charts() -> void:
 	check(PianoChart.load_song(&"song_missing") == null, "A missing song is null")
 
 
+## A player who hits every note on time, through the real judge: every song and difficulty is all Perfect, the server takes
+## the result, and a song that starts its preview later has notes there.
+func _test_every_song_can_be_played() -> void:
+	for id in PianoChart.SONG_IDS:
+		var chart := PianoChart.load_song(id)
+		for difficulty in PianoChart.DIFFICULTIES:
+			var params := PianoScreen.EASY_PARAMS if difficulty == &"easy" else PARAMS
+			var judge := PianoJudge.new(chart.notes(difficulty), params)
+			for note in chart.notes(difficulty):
+				judge.advance(note.x)
+				judge.press(note.y, note.x)
+			judge.advance(chart.duration_ms + params.good_ms + 1)
+			var summary := judge.summary()
+			check(judge.is_done() and summary.perfect == chart.note_count(difficulty) and summary.miss == 0 and summary.stray == 0,
+					"%s %s: every note can be a Perfect" % [id, difficulty])
+			check(PianoRules.is_possible(summary, chart.note_count(difficulty), params), "%s %s: and the server takes it" % [id, difficulty])
+		var from := chart.preview_ms
+		check(chart.notes(PianoChart.DIFFICULTIES[-1]).any(func(note: Vector3i) -> bool: return note.x >= from and note.x < from + PianoPreview.LENGTH_MS),
+				"%s: the preview has something to play" % id)
+
+
 ## Whether the top note of each instant is at most one lane from the one before.
 func _steps_by_one(notes: Array[Vector3i]) -> bool:
 	var tune: Array[Vector3i] = []
@@ -98,6 +120,9 @@ func _test_bad_charts() -> void:
 			"A note's length is read; without one it rings out")
 	check(PianoChart.parse(lasting.replace("[0,60,250]", "[0,60,0]")) == null and PianoChart.parse(lasting.replace("[0,60,250]", "[0,60]")) == null, "A bad length is refused")
 	check(PianoChart.parse(phrased.replace('"beat_ms":250', '"beat_ms":0')) == null, "A beat of 0 is refused")
+	var later := good.replace('"duration_ms":1000,', '"duration_ms":1000,"preview_ms":400,')
+	check(PianoChart.parse(later) != null and PianoChart.parse(later).preview_ms == 400 and plain.preview_ms == 0, "Where the preview starts is read; without it, at the start")
+	check(PianoChart.parse(later.replace('"preview_ms":400', '"preview_ms":1000')) == null, "A preview past the end is refused")
 
 
 func _notes(rows: Array) -> Array[Vector3i]:

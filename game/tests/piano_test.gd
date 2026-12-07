@@ -367,6 +367,13 @@ func _test_song_library() -> void:
 	listen.pressed.emit()
 	await tap_action(&"ui_down")
 	check(not preview.is_playing() and rounds.is_empty(), "Another song stops it")
+	var later := PianoChart.load_song(PianoChart.SONG_IDS[0])
+	later.preview_ms = 20000
+	clock[0] = 0
+	preview.play(later)
+	check(preview._notes[0].x >= 20000 and preview._notes[0].x < 22000 and preview._notes[-1].x < preview._notes[0].x + PianoPreview.LENGTH_MS,
+			"A song that says where its best known passage is starts there")
+	preview.stop()
 	await tap_action(&"pause")
 
 

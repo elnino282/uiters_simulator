@@ -1,0 +1,10 @@
+# Old MacDonald Had a Farm (traditional). Own left hand.
+bpm 124
+bar 4
+lh oompah
+[a]
+melody: G4q G4q G4q D4q | E4q E4q D4h | B4q B4q A4q A4q | G4h. D4q | G4q G4q G4q D4q | E4q E4q D4h | B4q B4q A4q A4q | G4h. D4e D4e |
+  G4q G4q G4q D4e D4e | G4q G4q G4h | G4e G4e G4q G4e G4e G4q | G4e G4e G4e G4e G4q G4q |
+  G4q G4q G4q D4q | E4q E4q D4h | B4q B4q A4q A4q | G4w
+chords: G | C:2 G:2 | G:2 D7:2 | G | G | C:2 G:2 | G:2 D7:2 | G |
+  G | G | G | G | G | C:2 G:2 | G:2 D7:2 | G
