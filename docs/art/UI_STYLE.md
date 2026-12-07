@@ -444,17 +444,25 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - **An toàn trên thẻ người chơi** (`MiniCard`, PD-084): dưới hàng Kết bạn là một hàng nút `OnlineButton` cách nhau
   4 px: "Ẩn tin" (thành "Hiện tin" khi đã ẩn), "Chặn" (bấm lần đầu đổi thành "Bấm lần nữa để chặn") và "Báo cáo" (thay
   hàng bằng ba lý do "Quấy rối", "Thô tục", "Spam" và "Hủy"). Chặn hoặc chọn lý do thì thẻ đóng; thông báo xác nhận là
-  toast. Hàng nút của một bạn trong tab Bạn bè: "Mời vào trận", "Nhắn riêng" (xám khi bạn ngoại tuyến), "Xóa bạn" (bấm
+  toast. Hàng nút của một bạn trong tab Bạn bè, việc hữu ích đứng đầu (`OnlinePrimary`, PD-098): cùng phòng là "Rủ gặp" rồi
+  "Nhắn riêng", khác phòng là "Nhắn riêng", ngoại tuyến thì không có nút mà có dòng "Đang ngoại tuyến, chưa gửi được"; cuối hàng là "Xóa bạn" (bấm
   lần đầu đổi thành "Bấm lần nữa để xóa"). Tab "Bạn bè" có chấm như tab Tủ đồ khi có lời mời chờ trả lời. Tab Bạn bè có mục "Đã chặn" (tiêu đề `OnlineTitle`, mỗi dòng tên + "Bỏ chặn") dưới "Đã gửi", ẩn khi trống.
 - **Ghế đá** (PD-087): mỗi ghế có 2 chỗ ngồi (cách tâm ghế ±6 px), lời nhắc [E] "Ngồi", không có icon gợi ý. Ngồi thì
   nhân vật dùng khung `sit` quay mặt xuống, nâng 4 px lên mặt ghế; đứng dậy ra trước ghế 10 px. Hai người ngồi trong
   vòng 40 px thì bong bóng chat hiện gấp đôi thời gian.
-- **Rủ chơi trên thẻ người chơi** (PD-085): nút "Rủ chơi" (`OnlinePrimary`) cạnh "Kết bạn" mở một hàng nút
+- **Rủ gặp trên thẻ người chơi** (PD-085): nút "Rủ gặp" (`OnlinePrimary`) cạnh "Kết bạn" mở một hàng nút
   `OnlineButton` (lưới 3 cột) các chỗ hẹn của màn ("Chỗ mình", "Bóng rổ", "Bóng đá", "Cầu lông", "Piano", "Lớp học") và "Hủy"; chọn
   chỗ thì thẻ đóng. Dưới dòng năm học là dòng điểm chung (`OnlineMeta`, căn giữa, "Cùng ngành · Cùng khóa 2024"),
   ẩn khi không có gì chung.
 - **Thẻ mời** (`InviteCard`, PD-083/085): dưới hai nút là thanh đếm ngược cao 2 px màu `#c46c56`, ngắn dần theo 15 giây
-  còn lại. Lời rủ gặp ghi "Lan rủ bạn ra sân bóng rổ"; Đồng ý thì mũi tên nhiệm vụ chỉ tới chỗ hẹn tới khi đến nơi.
+  còn lại; hết giờ thì thẻ thu vào danh sách. Lời rủ gặp có hai dòng: "Lan rủ bạn" và chỗ hẹn ("Piano · Sảnh Tòa A", "Gặp Lan ·
+  Tòa C tầng 2"). Khi đang được dẫn đường (PD-098), thẻ ghi chỗ hẹn, "Đi theo mũi tên" hoặc "Đang cập nhật đường…" và một nút
+  "Hủy chỉ đường", không có thanh đếm. Tới đàn hoặc sân bóng rổ, thẻ ghi việc cùng làm ("Đã tới · Nghe Lan đàn nhé"; "Đã tới
+  sân bóng rổ" với "Vào trận") và "Đóng". Chỉ bóng rổ nhắc tới đấu với bạn; bóng đá và cầu lông ghi "Gặp ở sân…".
+- **Lời mời đang chờ** (PD-098): mục đầu cột phải tab Bạn bè, ẩn khi trống; mỗi lời hai dòng chữ, "Đồng ý" và "Bỏ qua"; lời
+  mình gửi có dòng trạng thái ("Đang gửi…", "Đã gửi · chờ trả lời", "Đang tới"). Có lời chờ trả lời thì tab Bạn bè (cả ở màn Tủ
+  đồ) và phím [Esc] trên HUD có chấm đỏ, nút Menu cảm ứng có số; đang chơi hay đang nói chuyện thì góc phải dưới, trên dòng
+  phím 26 px, có `HudChip` "2 lời mời" không bấm được.
 - Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.
   Enter gửi và giữ ô mở; Enter khi ô trống hoặc Esc đóng ô (Esc không mở menu tạm dừng).
 

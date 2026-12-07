@@ -167,7 +167,7 @@ func refresh() -> void:
 		if _level != null:
 			for spot in _level.play_spots:
 				spots.append(spot.global_position)
-				# The names Rủ chơi uses for the same places (PD-085), else the spot's own prompt.
+				# The names Rủ gặp uses for the same places (PD-085), else the spot's own prompt.
 				names.append(str(MeetRules.SPOTS.get(String(spot.subject_id), [spot.prompt])[0]))
 		_map.set_play_spots(spots, names)
 		var was_locked := _map.locked

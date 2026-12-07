@@ -27,6 +27,8 @@ signal back_to_title_requested
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
 const SELF_NAME := "Bạn"
+## Where the card of a friend picked in the Bạn bè tab opens: beside the middle of the screen.
+const CARD_AT := Vector2(320, 180)
 ## How long after joining a new member waits for the others' positions before it steps off the spawn (SpawnSpread).
 const SPREAD_DELAY := 0.5
 
@@ -50,6 +52,7 @@ const SPREAD_DELAY := 0.5
 @export var chat_panel: ChatPanel
 @export var emote_bar: EmoteBar
 @export var invite_card: InviteCard
+@export var invite_badge: InviteBadge
 ## Vỗ tay after someone nearby finished a song (PD-094).
 @export var clap_card: ClapCard
 @export var key_hints: Control
@@ -107,7 +110,7 @@ var _saving_look := false
 var player_card: PlayerCardWiring
 ## The chat box, the emote bar and the bubbles over the speakers (G2c).
 var chat: ChatWiring
-## Meeting invitations: Rủ chơi on the mini card, the invite card's answer and the pointer to the place (PD-085).
+## Meeting invitations: Rủ gặp on the mini card, the invitations waiting and the pointer to the place (PD-085, PD-098).
 var meet: MeetWiring
 ## Milestone rewards waiting until the player is free to see them (not in a minigame or a menu).
 var _pending_rewards: Array[Dictionary] = []
@@ -177,9 +180,6 @@ func _ready() -> void:
 	basketball.items_received.connect(_on_items_received)
 	basketball.settings = LocalSettings.new(settings_path)
 	basketball.versus.notice.connect(toast.show_message)
-	basketball.versus.invited.connect(_on_versus_invited)
-	invite_card.accepted.connect(func(court: StringName, match_mode: StringName) -> void:
-		basketball.versus.accept_invite(court, match_mode))
 	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	basketball.player_look = basketball.versus.player_look
 	basketball.player_name = _player_name
@@ -224,6 +224,10 @@ func _ready() -> void:
 		chat.apply_settings(LocalSettings.new(settings_path)))
 	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, basketball.versus)
 	menu_pages.friends.whisper_requested.connect(_on_whisper_requested)
+	menu_pages.friends.meet_requested.connect(_on_meet_requested)
+	menu_pages.friends.wardrobe = wardrobe_screen
+	for screen: Control in [game_menu, wardrobe_screen]:
+		screen.visibility_changed.connect(_refresh_invite_badge)
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	gameplay.inventory.item_added.connect(_on_item_added)
 	net.progress_received.connect(_on_progress_received)
@@ -244,6 +248,12 @@ func _ready() -> void:
 				func() -> bool: return _in_room and gameplay.modes.is_exploring(),
 				func() -> Player: return gameplay.player)
 		meet.level_name = chat.level_name
+		meet.close_menu = menu.close
+		meet.bind_page(game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage)
+		meet.waiting_changed.connect(_on_invites_waiting)
+		meet.versus_requested.connect(func(court: StringName, match_mode: StringName) -> void:
+			basketball.versus.accept_invite(court, match_mode))
+		basketball.versus.invited.connect(meet.receive_match)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
@@ -625,13 +635,25 @@ func _on_chat_closed() -> void:
 	_refresh_bottom_hud()
 
 
-## An invitation into a versus lobby (PD-083): a card with Đồng ý while the player walks around; a busy player (a
-## menu, a dialogue, a minigame) gets the line as a notice, as before.
-func _on_versus_invited(text: String, court: StringName, match_mode: StringName) -> void:
-	if _in_room and gameplay.modes.is_exploring():
-		invite_card.offer(text, court, match_mode)
-	else:
-		toast.show_message(text)
+## Rủ gặp in the Bạn bè tab: that friend's card, at the places to meet.
+func _on_meet_requested(peer_id: int, display_name: String) -> void:
+	menu.close()
+	if player_card != null:
+		player_card.show_member.call_deferred(peer_id, display_name, CARD_AT, true)
+
+
+## Invitations wait for an answer (PD-098): a badge on the menu and its Bạn bè tab, and over a screen that covers both.
+func _on_invites_waiting(count: int) -> void:
+	menu_pages.friends.invites_waiting = count
+	(key_hints as KeyHints).set_waiting(count > 0)
+	if touch_hud != null:
+		touch_hud.set_menu_badge(count)
+	invite_badge.count = count
+
+
+## The badge is for a screen without the menu's tab bar, whose Bạn bè tab has a dot.
+func _refresh_invite_badge() -> void:
+	invite_badge.busy = not (gameplay.modes.is_exploring() or _chat_holds_menu or menu.is_open())
 
 
 ## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room, the
@@ -649,8 +671,9 @@ func _refresh_bottom_hud() -> void:
 	chat_panel.visible = _in_room and (free or in_match)
 	# Nói nhanh on the HUD speaks to the room; the open chat box has its own, to where it writes.
 	emote_bar.visible = _in_room and gameplay.modes.is_exploring()
-	if not (_in_room and gameplay.modes.is_exploring()):
-		invite_card.dismiss()
+	if meet != null:
+		meet.refresh()
+	_refresh_invite_badge()
 	if not (_in_room and free):
 		clap_card.dismiss()
 	# The top-left corner holds one big panel at a time: the open quest card, or the room with the quest chip under

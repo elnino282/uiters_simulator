@@ -72,6 +72,7 @@ var piano_duet: ServerPianoDuet
 var matches: ServerMatches
 var classroom: ServerClassroom
 var friends: ServerFriends
+var meets: ServerMeets
 var moderation: ServerModeration
 var piano_mail: ServerPianoMail
 var daily: ServerDaily
@@ -185,12 +186,17 @@ func start() -> Error:
 	lobby.profile_requested.connect(_on_profile_requested)
 	drl.graduated.connect(_on_graduated)
 	daily.titles = _titles_of
-	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, matches, room_of, members,
+	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, room_of, members,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	meets = ServerMeets.new(lobby.get_node("Friends") as NetFriends, login, room_of,
+			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	if not get_tree().physics_frame.is_connected(meets.tick):
+		get_tree().physics_frame.connect(meets.tick)
 	moderation = ServerModeration.new(lobby.get_node("Friends") as NetFriends, accounts, login, chat, room_of,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	moderation.list_changed = friends.push
 	friends.blocked = moderation.accounts_blocked
+	meets.blocked = moderation.accounts_blocked
 	friends.screen = chat.screen
 	friends.already_sent = chat.already_sent
 	chat.account_of = login.account_of
@@ -228,6 +234,8 @@ func stop() -> void:
 	api = null
 	if matches != null and get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.disconnect(matches.tick)
+	if meets != null and get_tree().physics_frame.is_connected(meets.tick):
+		get_tree().physics_frame.disconnect(meets.tick)
 	if classroom != null and get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.disconnect(classroom.tick)
 	accounts.close()
@@ -296,7 +304,6 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	login.forget(peer_id)
 	friends.presence_changed(account)
 	moderation.forget(account)
-	friends.forget(peer_id)
 	piano_mail.forget(peer_id)
 	scores.forget(peer_id)
 	drl.forget(peer_id)
@@ -415,9 +422,16 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	matches.peer_left(peer_id)
+	meets.left(peer_id)
 	classroom.peer_left(peer_id)
 	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
+	if not dropped:
+		# The members it leaves must spawn on its client again if it comes back to this room.
+		for member in members(code):
+			var other := lobby.room(code).player_node(member)
+			if other != null:
+				other.set_visible_to(peer_id, false)
 	if dropped and RoomRules.is_private_code(code) and members(code).is_empty():
 		var timer := get_tree().create_timer(empty_room_grace)
 		_closing[code] = timer

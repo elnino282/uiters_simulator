@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="1_key"]
 [ext_resource type="Script" path="res://scripts/ui/key_hints.gd" id="2_hints"]
+[ext_resource type="Texture2D" path="res://assets/ui/progression/ui_new_dot.png" id="3_dot"]
 
 [node name="KeyHints" type="PanelContainer"]
 anchors_preset = 3
@@ -50,6 +51,14 @@ mouse_filter = 2
 script = ExtResource("1_key")
 text = "Esc"
 quiet = true
+
+[node name="MenuDot" type="TextureRect" parent="Row"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_dot")
+stretch_mode = 3
 
 [node name="MenuLabel" type="Label" parent="Row"]
 layout_mode = 2
