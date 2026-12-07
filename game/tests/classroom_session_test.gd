@@ -43,6 +43,7 @@ func run_tests() -> void:
 	_test_late_presses()
 	_test_watchers_do_not_keep_a_lesson()
 	_test_fixed_lesson_and_missed()
+	_test_projector_question()
 
 
 ## A session of round 1 only (the C3 tests), or of the whole lesson.
@@ -605,3 +606,69 @@ func _test_fixed_lesson_and_missed() -> void:
 	check(missed[0].answer == "a2" and missed[0].mine != "" and missed[0].mine != "a2" and missed[1].mine == "" and missed[1].why == "Vì 1",
 			"with the right answer, A's own and why")
 	check(_last(B, &"result").missed.is_empty(), "B missed none")
+
+
+## The projector question (C8): asked in round 1 and never golden, wherever it was drawn; the room's state carries its clip
+## and beat, only while it is on; its reveal stays longer.
+func _test_projector_question() -> void:
+	var clip := {"kind": "binary_search", "numbers": [3, 8, 12, 19, 25, 31, 40], "target": 31}
+	for place: int in [1, 8]:
+		for rng_seed in range(1, 21):
+			var session := _new_session(2)
+			session._params.golden_chance = 1.0
+			session._rng.seed = rng_seed
+			for id in 10:
+				var question := ClassQuestion.new()
+				question.id = StringName("q_test_%03d" % id)
+				question.text = "Câu %d" % id
+				question.choices = PackedStringArray(["Bên trái", "Bên phải", "c", "d"])
+				question.answer = 1
+				question.clip = clip if id == place else {}
+				session.fixed_lesson.append(question)
+			session.sit(A, "Lan", 3, 0)
+			session.tick(PARAMS.lobby_ms)
+			var at := range(10).filter(func(i: int) -> bool: return not session._questions[i].clip.is_empty())
+			check(at == [1 if place == 1 else 4] and session._golden_index >= 1 and session._golden_index != at[0],
+					"Drawn %d (seed %d): asked in round 1, and another question is golden" % [place, rng_seed])
+			var ids := {}
+			for question in session._questions:
+				ids[question.id] = true
+			check_eq(ids.size(), 10, "No question is lost")
+	var session := _new_session()
+	session._params.golden_chance = 0.0
+	for id in 5:
+		var question := ClassQuestion.new()
+		question.id = StringName("q_test_%03d" % id)
+		question.choices = PackedStringArray(["Bên trái", "Bên phải", "c", "d"])
+		question.answer = 1
+		question.clip = clip if id == 1 else {}
+		session.fixed_lesson.append(question)
+	session.sit(A, "Lan", 3, 0)
+	session.tick(PARAMS.lobby_ms)
+	var now := PARAMS.lobby_ms
+	check(_last(A, &"question").clip.is_empty() and session.state().screen.is_empty(), "An ordinary question: the projector is off")
+	now += PARAMS.read_ms
+	session.tick(now)
+	for step: int in [PARAMS.r1_answer_ms, PARAMS.reveal_ms, PARAMS.board_ms]:
+		now += step
+		session.tick(now)
+	check_eq(_last(A, &"question").clip, clip, "The projector question carries its clip")
+	check_eq(_last(WATCHER, &"state").screen, {"beat": 1, "clip": clip, "age_ms": 0}, "The room sees beat 1")
+	session.tick(now + 700)
+	check_eq(session.state().screen.age_ms, 700, "whoever walks in later joins it where it is")
+	now += PARAMS.read_ms
+	session.tick(now)
+	check_eq(session.state().screen.beat, 1, "Beat 1 stays while the class answers")
+	now += PARAMS.r1_answer_ms
+	session.tick(now)
+	check(session.phase == ClassSession.Phase.REVEAL and _last(WATCHER, &"state").screen == {"beat": 2, "clip": clip, "age_ms": 0}, "The reveal plays beat 2")
+	session.tick(now + PARAMS.clip_reveal_ms - 1)
+	check_eq(session.phase, ClassSession.Phase.REVEAL, "for its own, longer time")
+	now += PARAMS.clip_reveal_ms
+	session.tick(now)
+	check_eq(session.phase, ClassSession.Phase.BOARD, "then the board")
+	now += PARAMS.board_ms
+	session.tick(now)
+	check(_last(WATCHER, &"state").screen.is_empty() and int(_last(WATCHER, &"state").question) == 3, "The next question turns it off")
+	session.stand(A, now)
+	check(session.state().screen.is_empty(), "and so does an empty class")

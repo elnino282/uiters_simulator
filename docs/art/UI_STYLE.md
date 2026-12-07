@@ -629,6 +629,11 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Lớp học, xem lại:** nút "Xem lại N câu hụt" ở (382, 262) dưới bảng xếp hạng của màn kết quả; mở panel 440 px ở (100, 14),
   mỗi câu có câu hỏi, "Bạn chọn: …", chip "Đáp án: …" nền `#e5ac69`, "Vì sao: …"; nút "Xong" cuối panel. Không có đồng hồ.
 
+- **Lớp học, câu màn chiếu:** trong khung câu hỏi (câu hỏi ở bậc Chữ đậm), dải 70 px nền `#222034` thay dòng gợi ý: một dòng
+  chữ `#eee5cf`, hàng ô số nền `#eee5cf` chữ `#222034`, con trỏ tam giác `#c46c56` bên dưới. Ô con trỏ đang đứng `#e5ac69`, ô bị
+  loại nền `#3f3f55` chữ `#9b9c91`, ô tìm thấy `#527a49`. Màn chiếu trong phòng dùng cùng màu, không có chữ.
+- **Lớp học, hành lang:** nhãn giấy `UiTagLabel` "Lớp đang học" trên cửa CLC, chỉ hiện khi buổi đang chạy.
+
 ### Sổ điểm, kết quả, Thủ khoa (C7)
 
 - **Sảnh chờ, cột Sổ điểm** (bên phải màn 25): panel `OnlinePanel` tại (456, 12), rộng 176: "Sổ điểm" (bậc Chữ đậm),

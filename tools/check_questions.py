@@ -8,9 +8,11 @@ rules as QuestionBank.parse in game/scripts/minigames/classroom/core/question_ba
   * each question: an "id" q_<subject>_NNN not used before, a "kind" in KINDS, a non-empty "text" of at most
     MAX_TEXT characters, four different non-empty "choices" of at most MAX_CHOICE characters each, an integer
     "answer" 0..3, an optional "why" (one line, at most MAX_WHY characters) and an optional string "note";
+  * a "clip" question (the projector) also has a "clip", a binary search as in core/projector_clip.gd, and its right
+    choice is the side that search goes to after its first look;
   * there is one file for each subject of the weekly schedule (class_schedule.tres) and one for UIT life, and no other;
   * demo_lesson.json (the server's --class-demo) names DEMO_SIZE different questions of those files, each with a "why",
-    the first one about UIT life.
+    the first one about UIT life, and at most one clip, in the first round.
 
     python tools/check_questions.py            # check, print a summary
     python tools/check_questions.py --check    # the same (the CI spelling)
@@ -34,7 +36,10 @@ MAX_CHOICE = 48
 MAX_WHY = 80
 DEMO = DATA_DIR / "demo_lesson.json"
 DEMO_SIZE = 10
-KINDS = ("text",)
+ROUND_SIZE = 5
+KINDS = ("text", "clip")
+CLIP_NUMBERS = range(5, 10)
+CLIP_LOOKS = range(2, 4)
 REVIEW_SUBJECT = "review"
 UIT_SUBJECT = "uit"
 
@@ -52,6 +57,27 @@ def schedule_subjects(text: str) -> list[str]:
         if day != REVIEW_SUBJECT and day not in subjects:
             subjects.append(day)
     return subjects + [UIT_SUBJECT]
+
+
+def clip_answer(clip: object) -> str | None:
+    """The right answer of a clip (ProjectorClip.answer), or None when the clip breaks a rule (ProjectorClip.is_valid)."""
+    if not isinstance(clip, dict) or clip.get("kind") != "binary_search":
+        return None
+    numbers, target = clip.get("numbers"), clip.get("target")
+    if not isinstance(numbers, list) or len(numbers) not in CLIP_NUMBERS \
+            or any(isinstance(n, bool) or not isinstance(n, int) for n in [*numbers, target]) \
+            or any(a >= b for a, b in zip(numbers, numbers[1:])) or target not in numbers:
+        return None
+    low, high, looks = 0, len(numbers) - 1, []
+    while not looks or numbers[looks[-1]] != target:
+        looks.append((low + high) // 2)
+        if numbers[looks[-1]] < target:
+            low = looks[-1] + 1
+        else:
+            high = looks[-1] - 1
+    if len(looks) not in CLIP_LOOKS:
+        return None
+    return "Bên phải" if target > numbers[looks[0]] else "Bên trái"
 
 
 def check_file(subject: str, text: str) -> list[str]:
@@ -99,6 +125,13 @@ def check_file(subject: str, text: str) -> list[str]:
         answer = question.get("answer")
         if isinstance(answer, bool) or not isinstance(answer, int) or not 0 <= answer < CHOICES:
             errors.append(f"{where}: answer must be an integer 0..{CHOICES - 1}")
+        if question.get("kind") == "clip":
+            side = clip_answer(question.get("clip"))
+            if side is None:
+                errors.append(f"{where}: clip must be a binary search that ends within {CLIP_LOOKS[-1]} looks")
+            elif not (isinstance(choices, list) and isinstance(answer, int) and 0 <= answer < len(choices)
+                      and choices[answer] == side):
+                errors.append(f"{where}: the clip's answer is {side}")
         why = question.get("why", "")
         if not isinstance(why, str) or len(why.strip()) > MAX_WHY or "\n" in why:
             errors.append(f"{where}: why must be one line of at most {MAX_WHY} characters")
@@ -120,6 +153,9 @@ def check_demo(text: str, questions: dict[str, dict]) -> list[str]:
     errors += [f"demo_lesson: {qid} needs a why" for qid in ids if qid in questions and not questions[qid].get("why", "").strip()]
     if not str(ids[0]).startswith(f"q_{UIT_SUBJECT}_"):
         errors.append("demo_lesson: the first question must be about UIT life")
+    clips = [index for index, qid in enumerate(ids) if questions.get(qid, {}).get("kind") == "clip"]
+    if len(clips) > 1 or any(index >= ROUND_SIZE for index in clips):
+        errors.append(f"demo_lesson: at most one clip, among the first {ROUND_SIZE}")
     return errors
 
 

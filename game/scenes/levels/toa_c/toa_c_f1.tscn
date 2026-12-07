@@ -294,6 +294,21 @@ target_level = &"level_toa_c_classroom"
 target_spawn = &"front_door"
 metadata/note = "The CLC classroom door in the lobby (owner, chat 2026-12-04); its real place is unverified (CAMPUS_REFERENCE.md). Same subject_id as the campus door: the meeting spot \"Lớp học\" (MeetRules) on this floor."
 
+[node name="LessonSign" type="Label" parent="."]
+visible = false
+z_index = 20
+offset_left = 424.0
+offset_top = 40.0
+offset_right = 424.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"UiTagLabel"
+text = "Lớp đang học"
+horizontal_alignment = 1
+metadata/note = "Shown over the CLC door while a lesson runs (ClassroomWiring, LevelFacade.lesson_sign). Nothing of the lesson itself shows out here."
+
 [node name="StairA" parent="." instance=ExtResource("4_exit")]
 position = Vector2(448, 298)
 subject_id = &"stair_toa_c_a"
@@ -327,7 +342,7 @@ target_level = &"level_campus"
 target_spawn = &"toa_c_cafe_door"
 metadata/note = "The tower C door to the street, on the mat (owner, chat 2026-12-05): out to the campus at the east end of Tòa C, facing the café."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "play_spots")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "play_spots", "lesson_sign")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_c_f1"
 player = NodePath("../World/Player")
@@ -340,4 +355,5 @@ spawns = NodePath("../Spawns")
 exits = [NodePath("../ExitCampus"), NodePath("../ExitTorii"), NodePath("../ClcDoor"), NodePath("../StairA"), NodePath("../StairB"), NodePath("../StairC"), NodePath("../ExitStreetC")]
 camera = NodePath("../World/Player/FloorCamera")
 play_spots = [NodePath("../ClcDoor")]
+lesson_sign = NodePath("../LessonSign")
 metadata/note = "What the shell (game.tscn) binds to when the player is on Tòa C tầng 1. exits[0] is the way out: the main entrance."

@@ -34,6 +34,10 @@ extends Node
 @export var play_spots: Array[Interactable] = []
 ## The classroom's NPC classmates (PD-067), if this level is the classroom.
 @export var classroom_crowd: ClassroomCrowd
+## The classroom's pull-down screen (C8), if this level is the classroom.
+@export var projector: ProjectorView
+## Shown while a lesson runs in the classroom ("Lớp đang học", beside its door), if the level has the door.
+@export var lesson_sign: CanvasItem
 ## The benches' seats (chat audit P2-3), if this level has benches.
 @export var bench_seats: BenchSeats
 ## Decorations of seasonal events (G12e, PD-077), shown while the server says their event runs.

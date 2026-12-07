@@ -16,8 +16,9 @@ const MAX_CHOICE := 48
 const MAX_WHY := 80
 ## The demo lesson (--class-demo): { "format": 1, "questions": ["q_uit_004", …] }, the IDs in order.
 const DEMO_PATH := "res://data/minigames/classroom/demo_lesson.json"
-## Only text questions for now; clip and rebus questions come with the projector (C8).
-const KINDS: Array[StringName] = [&"text"]
+## A clip question also has "clip" (ProjectorClip), and its right answer is the one the clip gives.
+const CLIP := &"clip"
+const KINDS: Array[StringName] = [&"text", CLIP]
 
 ## Subject → its questions, in file order.
 var _questions: Dictionary[StringName, Array] = {}
@@ -147,4 +148,9 @@ static func _question(entry: Variant, subject: StringName, id_pattern: RegEx) ->
 	if id_pattern.search(String(question.id)) == null or not KINDS.has(question.kind) \
 			or question.text.is_empty() or question.text.length() > MAX_TEXT or question.why.length() > MAX_WHY:
 		return null
+	if question.kind == CLIP:
+		var clip: Variant = entry.get("clip")
+		if not ProjectorClip.is_valid(clip) or question.choices[question.answer] != ProjectorClip.answer(clip):
+			return null
+		question.clip = clip
 	return question

@@ -61,11 +61,17 @@ func bind_net(net: NetClient) -> void:
 func bind_level(level: LevelFacade) -> void:
 	_level = level
 	_crowd = level.classroom_crowd
+	if level.lesson_sign != null:
+		level.lesson_sign.hide()
 	if _crowd == null:
 		close()
-		return
-	if _is_online():
+	if _shows_lesson() and _is_online():
 		_net.room.classroom.request_state()
+
+
+## Whether this level shows something of the class: the classroom, or its door.
+func _shows_lesson() -> bool:
+	return _level != null and (_crowd != null or _level.lesson_sign != null)
 
 
 func is_open() -> bool:
@@ -152,7 +158,7 @@ func _is_online() -> bool:
 func _on_room_joined(_code: String) -> void:
 	if not _net.room.classroom.received.is_connected(_on_received):
 		_net.room.classroom.received.connect(_on_received)
-	if _crowd != null:
+	if _shows_lesson():
 		_net.room.classroom.request_state()
 
 
@@ -160,6 +166,7 @@ func _on_disconnected() -> void:
 	close()
 	if _crowd != null:
 		_crowd.show_seats([])
+	_show_room({})
 
 
 ## Asks the server for the grade book and the leaderboard of `subject` (C7); the answer goes to the screen.
@@ -256,6 +263,7 @@ func _apply_state(state: Dictionary) -> void:
 	var seats: Array = state.get("seats", [])
 	if _crowd != null:
 		_crowd.show_seats(seats)
+	_show_room(state)
 	var seated_peers := {}
 	var mine := -1
 	for row: Array in seats:
@@ -291,6 +299,18 @@ func _apply_state(state: Dictionary) -> void:
 			_request_grades(str(state.get("subject", "")))
 	else:
 		screen.sync_clock(state)
+
+
+## What the level itself shows of the lesson: the classroom's projector, and the sign beside the classroom's door.
+func _show_room(state: Dictionary) -> void:
+	if _level == null:
+		return
+	if _level.lesson_sign != null:
+		_level.lesson_sign.visible = not str(state.get("phase", "lobby")) == "lobby"
+	if _level.projector != null:
+		var shown: Dictionary = state.get("screen", {})
+		_level.projector.reduced = ClassroomScreen.reduced_motion(settings)
+		_level.projector.play(shown.get("clip", {}), int(shown.get("beat", 0)), int(shown.get("age_ms", 0)))
 
 
 ## Round 2: whose hands are up, drawn in the room for everyone in it: over the NPCs (the crowd) and over the other
