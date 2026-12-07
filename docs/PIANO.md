@@ -18,6 +18,9 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   nút Tạm dừng thay dòng gợi ý Esc.
   Perfect ±45 ms, Good ±100 ms; riêng **Dễ** Perfect ±70 ms, Good ±150 ms và nốt rơi chậm hơn (2 giây). Quá hạn là Miss. Bấm vào làn không có nốt
   ("bấm trượt") thì hiện "TRƯỢT", mất combo, bị trừ 20 điểm và tính vào độ chính xác; giữ phím không tính là bấm lại.
+- **Giai điệu không đứt:** tới giờ của một nốt mà chưa ai bấm thì đàn kêu nốt đó thật nhỏ (−16 dB); bấm trúng thì nốt vang to lên, không gõ lại.
+  Bấm sớm thì tiếng chờ tới 40 ms trước nhịp mới kêu (phím, điểm và chữ PERFECT/GOOD vẫn hiện ngay). Bấm hụt vẫn nghe tiếng nhỏ nhưng vẫn là Miss.
+  Chỉ người đàn nghe tiếng nhỏ; người đứng gần và bạn đàn cùng chỉ nghe nốt bấm trúng.
 - **Esc** mở tạm dừng riêng của đàn (Figma 99:127); Tiếp tục thì bài lùi lại một chút và đếm 3 nhịp. Chuyển tab, chuyển
   cửa sổ hoặc đưa ứng dụng xuống nền thì bài tự tạm dừng và nhả các phím đang giữ.
 - **Hiệu chỉnh độ trễ** (Figma 98:123, mở từ Tạm dừng): gõ J theo 12 tiếng gõ nhịp; kết quả lưu trên máy (`LocalSettings`, khóa `piano/offset_ms`).
@@ -84,7 +87,7 @@ game/art_source/piano_midi/*.mid + songs.json
 
 - **Beatmap** (format 1, thời gian là mili giây nguyên): `notes` = `[t_ms, làn 0..3, midi]` người chơi đánh; `backing` = `[t_ms, midi, velocity]` game tự phát.
 - **Nốt tắt đúng lúc** (`"note_lengths": true` trong `songs.json`, bài thêm bằng `piano_song.py` luôn có): beatmap có thêm `lengths` =
-  `[t_ms, midi, length_ms]` lấy từ MIDI; hết độ dài thì tiếng tắt trong 0,1 giây, kể cả nốt người chơi bấm. Bốn bài có sẵn không có khóa này nên
+  `[t_ms, midi, length_ms]` lấy từ MIDI; hết độ dài thì tiếng tắt trong 0,25 giây, kể cả nốt người chơi bấm. Bốn bài có sẵn không có khóa này nên
   vẫn ngân như cũ. Người đứng gần và tiếng bạn song tấu truyền qua mạng vẫn ngân.
 - Bài sinh tự động (Canon, Für Elise): giai điệu là bè cao nhất. Độ khó giữ các nốt cách nhau tối thiểu 480 ms (Dễ), 240 ms
   (Thường), 110 ms (Khó), ưu tiên phách mạnh; nốt bị bỏ chuyển sang `backing` nên bài luôn nghe đủ. Khó thêm **hợp âm hai phím**
@@ -115,7 +118,11 @@ game/art_source/piano_midi/*.mid + songs.json
 | Server | `scripts/net/score_games/` (`ScoreGame`, `ShootoutScoreGame`, `PianoScoreGame`), `server_scores.gd`, `server_piano.gd`, `server_piano_duet.gd`, `server_piano_mail.gd` (bảng `piano_letters`), `rate_limit.gd` |
 
 **Đồng hồ bài.** `PianoClock` không cộng dồn `delta`: nó là đồng hồ đơn điệu neo lúc bắt đầu, được kéo về vị trí phát của một track
-im lặng (đồng hồ audio). Kết quả đo trên Web ở PD-051. Độ trễ hiệu chỉnh dịch cả việc chấm lẫn vị trí nốt rơi.
+im lặng (đồng hồ audio). Kết quả đo trên Web ở PD-051. Mỗi khung hình chỉ kéo 2 % chỗ lệch, vì vị trí phát nhảy không đều và nốt rơi sẽ giật theo; nốt
+vẽ ở vị trí lẻ, không làm tròn về điểm ảnh gốc. Độ trễ hiệu chỉnh dịch cả việc chấm lẫn vị trí nốt rơi.
+
+**Tiếng.** `PianoVoices` cho tối đa 32 nốt kêu cùng lúc; nốt thứ 33 làm nốt gần hết nhất tắt nhanh (40 ms). `PianoScreen` nạp mọi mẫu âm của
+bài trước khi đồng hồ chạy.
 
 **Điểm.** Perfect 100, Good 50; cứ 10 combo cộng 10 % (tối đa +100 %). Mỗi lần bấm trượt trừ 20 điểm (không xuống dưới 0). Độ chính xác = (Perfect + Good/2) / (tổng nốt + 0,5 × số lần bấm trượt), nên bấm bừa cả bốn phím cho hạng D và gần 0 điểm. Hạng: S ≥ 95 %, A ≥ 85 %, B ≥ 70 %, C ≥ 50 %.
 
@@ -132,9 +139,9 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 
 ## 5. Test
 
-- `piano_core_test`: mọi beatmap (đủ nguồn, quyền), câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ.
+- `piano_core_test`: mọi beatmap (đủ nguồn, quyền), câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ (kể cả khi vị trí phát nhảy không đều).
 - `piano_test`: luồng trong shell: E ở đàn, chọn bài, chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
-  hiệu chỉnh và lưu, Đàn tự do (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Tập câu (đúng câu hụt nhiều nhất,
+  giai điệu không đứt (nốt kêu nhỏ, vang to, bấm sớm, bấm hụt), 32 nốt cùng lúc, hiệu chỉnh và lưu, Đàn tự do (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Tập câu (đúng câu hụt nhiều nhất,
   nghe mẫu rồi tự tập, không lưu điểm).
 - `piano_relay_test`: mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
   người nghe ra khỏi level, rời phòng, vỗ tay (chỉ sau khi xong bài, một lần, đúng level, hết hạn, đàn lại, chặn).
@@ -158,6 +165,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 ## 7. Chưa làm / cần chủ dự án
 
 - **Chơi thử 4 phím:** chưa ai chơi bằng tay bản D F J K; cần xem tay có thoải mái, mức Dễ có vừa sức và menu có dễ hiểu không.
+- **Chơi thử độ mượt:** cần chủ dự án chơi một bài Dễ xem giai điệu còn vấp không và tiếng nhỏ (−16 dB) có vừa tai không.
 - **Nghe thử:** tiếng đàn tổng hợp và độ khớp nhịp trên Web chưa có ai nghe bằng tai; test chỉ kiểm tra logic và phổ tần của mẫu.
   Danh sách kiểm tay: [PLAYTEST.md](PLAYTEST.md), mục "Kiểm tra trên điện thoại thật", dòng Piano.
 - **Nghe ba mức Ode chỉnh tay:** cần chủ dự án nghe xem ba mức có còn nhận ra cùng một bài và đúng kỹ năng mong muốn không.

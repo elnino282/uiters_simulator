@@ -240,10 +240,21 @@ func _test_clock() -> void:
 	check_eq(clock.song_ms(1_000_000), 700, "A large difference to the audio clock is taken over at once")
 	clock.sync(2_000_000, 1720.0)
 	var after := clock.song_ms(2_000_000)
-	check(after > 1700 and after < 1720, "A small one is closed gradually (%d)" % after)
-	for step in 60:
+	check(after >= 1700 and after < 1705, "A small one is closed gradually (%d)" % after)
+	for step in 240:
 		clock.sync(2_000_000, 1720.0)
 	check(absi(clock.song_ms(2_000_000) - 1720) <= 1, "until the clocks agree")
 	clock.pause(2_000_000)
 	clock.sync(2_000_000, 5000.0)
 	check_eq(clock.song_ms(9_000_000), clock.song_ms(2_000_000), "A paused clock ignores the audio clock")
+	clock.start(0, 0)
+	check(is_equal_approx(clock.exact_ms(1_000_400), 1000.4), "The time to draw has its fraction of a millisecond")
+	# An audio position that jumps 10 ms either way from one frame to the next (60 frames a second).
+	var worst := 0.0
+	var last := clock.exact_ms(0)
+	for frame in range(1, 301):
+		var now := frame * 16_667
+		clock.sync(now, now / 1000.0 + (10.0 if frame % 2 == 0 else -10.0))
+		worst = maxf(worst, absf(clock.exact_ms(now) - last - 16.667))
+		last = clock.exact_ms(now)
+	check(worst < 0.5, "An uneven audio clock does not shake the notes (%.2f ms)" % worst)
