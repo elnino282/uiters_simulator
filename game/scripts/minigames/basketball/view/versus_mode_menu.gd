@@ -48,7 +48,7 @@ func _bind_card_tap(card_name: String, button: Button) -> void:
 	if card == null or button == null:
 		return
 	var on_gui := func(event: InputEvent, source: Control) -> void:
-		if button.disabled:
+		if button.disabled or event.device == InputEvent.DEVICE_ID_EMULATION:
 			return
 		var tapped := event is InputEventScreenTouch and event.is_pressed()
 		var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()

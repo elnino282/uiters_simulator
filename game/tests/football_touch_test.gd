@@ -30,6 +30,9 @@ func _test_versus_touch() -> void:
 	screen.start(&"normal", 1)
 	await ticks(2)
 	var touch_hud := screen.get_node("%TouchHud") as FootballTouchHud
+	for btn_name: String in ["%PauseBtn", "%LeftBtn", "%RightBtn", "%SuperBtn", "%JumpBtn", "%KickBtn"]:
+		var btn := touch_hud.get_node(btn_name) as Control
+		check(btn.size.x >= 44.0 and btn.size.y >= 44.0, "FootballTouchHud %s is >= 44x44 (%s)" % [btn.name, btn.size])
 	check(not touch_hud.visible, "FootballTouchHud stays hidden when touch mode is OFF")
 	check((screen.hud.get_node("%Hints") as Control).visible, "Football PC hints stay visible when OFF")
 
@@ -110,13 +113,53 @@ func _test_tutorial_touch() -> void:
 	var touch_hud := tut.screen.get_node("%TouchHud") as FootballTouchHud
 	var skip_btn := tut.get_node("%SkipDemo") as Button
 	check(tut.phase == FootballTutorial.Phase.DEMO, "FootballTutorial starts in DEMO")
-	check(skip_btn.visible, "FootballTutorial SkipDemo visible during DEMO")
+	check_eq((tut.get_node("%Phase") as Label).text, FootballTutorial.DEMO_LABEL_TOUCH, "FootballTutorial hides Enter hint on touch DEMO")
+	check(skip_btn.visible and skip_btn.size.y >= 44.0, "FootballTutorial SkipDemo visible and >= 44 px tall during touch DEMO")
 	check(not touch_hud.visible, "FootballTouchHud hidden during DEMO")
 	skip_btn.pressed.emit()
 	await ticks(2)
 	check(tut.phase == FootballTutorial.Phase.PLAY, "FootballTutorial SkipDemo moves to PLAY")
 	check(not skip_btn.visible, "FootballTutorial SkipDemo hides during PLAY")
 	check(touch_hud.visible, "FootballTouchHud visible during PLAY")
+	check_eq((tut.get_node("%Instruction") as Label).text, tut.lesson().touch_instruction, "FootballTutorial uses touch_instruction on touch")
+	check(not (tut.get_node("%Instruction") as Label).text.contains("bấm S"), "FootballTutorial touch instruction drops keyboard key")
+
+	# Holding KickBtn then opening Tutorial Pause hides TouchHud and releases hf_p1_kick immediately.
+	var kick_btn := touch_hud.get_node("%KickBtn") as TouchActionButton
+	var emu_kick := InputEventMouseButton.new()
+	emu_kick.button_index = MOUSE_BUTTON_LEFT
+	emu_kick.pressed = true
+	emu_kick.device = InputEvent.DEVICE_ID_EMULATION
+	emu_kick.position = kick_btn.get_global_rect().get_center()
+	Input.parse_input_event(emu_kick)
+	await ticks(1)
+	check(not kick_btn.is_pressed(), "TouchActionButton ignores DEVICE_ID_EMULATION mouse click")
+	_touch(kick_btn.get_global_rect().get_center(), true)
+	await ticks(1)
+	check(Input.is_action_pressed(&"hf_p1_kick"), "KickBtn holds action in tutorial PLAY")
+	tut.pause()
+	await ticks(1)
+	check(not touch_hud.visible and not Input.is_action_pressed(&"hf_p1_kick"), "FootballTutorial.pause() hides TouchHud and releases held actions")
+	_touch(kick_btn.get_global_rect().get_center(), false)
+	tut.resume()
+	await ticks(1)
+	check(touch_hud.visible, "FootballTutorial.resume() restores TouchHud")
+
+	# Phase.DONE hides TouchHud and releases held actions cleanly.
+	_touch(kick_btn.get_global_rect().get_center(), true)
+	await ticks(1)
+	tut.index = tut.lessons.size() - 1
+	tut.next_lesson()
+	await ticks(1)
+	check(tut.phase == FootballTutorial.Phase.DONE and not touch_hud.visible and not Input.is_action_pressed(&"hf_p1_kick"),
+			"FootballTutorial Phase.DONE hides TouchHud and releases held actions")
+	_touch(kick_btn.get_global_rect().get_center(), false)
+
+	# All football_course lessons with keyboard hints provide non-empty touch_instruction without raw S/W/I keys.
+	for item: TutorialLesson in FootballTutorial.COURSE.lessons:
+		if item.instruction.contains("bấm ") or item.instruction.contains("(W)"):
+			check(not item.touch_instruction.is_empty(), "Course lesson %s defines touch_instruction" % item.id)
+	check_eq(FootballTutorial._touch_hint("Bấm I khi bóng nằm yên trước chân"), "Bấm nút Siêu khi bóng nằm yên trước chân", "Super hint adapts cleanly on touch")
 	tut.queue_free()
 	await ticks(1)
 
