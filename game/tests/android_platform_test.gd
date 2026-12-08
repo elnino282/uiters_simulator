@@ -15,6 +15,7 @@ func run_tests() -> void:
 	await _test_login_screen_android()
 	await _test_android_google_sign_in()
 	await _test_shell_back_navigation()
+	await _test_shell_touch_focus_reset()
 	TouchSettings.reset_session_touch()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -488,3 +489,38 @@ func _test_shell_back_navigation() -> void:
 	check(MobilePlatform.claim_go_back_request(1250, MobilePlatform.OS_BACK_DEBOUNCE_MS, true),
 			"Subsequent Android Back request after 200ms window is claimed")
 	MobilePlatform.reset_back_debounce()
+
+
+func _test_shell_touch_focus_reset() -> void:
+	TouchSettings.set_mode(LocalSettings.new(TEST_SETTINGS), TouchSettings.Mode.ON)
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.handle_navigation = false
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+
+	var facade := game.level_host.facade()
+	var interact_btn := game.touch_hud.get_node("%InteractBtn") as TouchActionButton
+	check(not interact_btn.accent, "InteractBtn starts unaccented without focus")
+
+	var toa_b_door: Interactable = null
+	for exit_door: LevelExit in facade.exits:
+		if exit_door.name == &"ToaBFrontDoor":
+			toa_b_door = exit_door
+			break
+	check(toa_b_door != null, "Campus level has ToaBFrontDoor interactable")
+	if toa_b_door != null:
+		facade.player.global_position = toa_b_door.global_position
+		await ticks(6)
+		check(interact_btn.accent, "InteractBtn highlights when focusing ToaBFrontDoor before level change")
+		check_eq(interact_btn.label_text, "O", "InteractBtn shows O for ToaBFrontDoor interact_alt")
+
+	var toa_a := game.level_host.load_level(load("res://scenes/levels/toa_a/toa_a_f1.tscn") as PackedScene)
+	await ticks(4)
+	check(toa_a != null and toa_a.level_id == &"level_toa_a", "Loading Toa A switches level to level_toa_a")
+	check(not interact_btn.accent, "InteractBtn clears focus highlight after level transition when unfocused")
+	check_eq(interact_btn.label_text, "E", "InteractBtn resets label back to E after level transition")
+
+	game.queue_free()
+	await ticks(2)

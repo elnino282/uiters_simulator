@@ -95,8 +95,11 @@ func refresh_invite_badge() -> void:
 
 
 func bind_level(facade: LevelFacade) -> void:
-	if touch_hud != null and facade.detector != null and not facade.detector.focus_changed.is_connected(on_detector_focus_changed):
+	if touch_hud == null:
+		return
+	if facade.detector != null and not facade.detector.focus_changed.is_connected(on_detector_focus_changed):
 		facade.detector.focus_changed.connect(on_detector_focus_changed)
+	on_detector_focus_changed(facade.detector.focus if facade.detector != null else null)
 
 
 func on_detector_focus_changed(target: Interactable) -> void:
