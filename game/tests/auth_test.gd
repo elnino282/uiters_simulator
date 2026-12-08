@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## G3 accounts (PD-048): Google ID tokens signed with an RSA key made at run time (no key is stored in the repo) and
 ## checked by GoogleIdToken; the JWKS → key conversion; AccountStore on SQLite (memory and a file that survives a
 ## reopen); NetConfig; and a real server: dev login off, joining before login, Google login creating and reloading an
-## account, one peer per account, refused domains and expired tokens, and the joined name saved to the account.
+## account, one peer per account, refused tokens, and the joined name saved to the account. Accounts from outside UIT
+## (PD-100): a Gmail, another school's Workspace and an 8-digit Gmail log in with a made-up student number they keep.
 ## Sessions (PD-088): the stored hash and its expiry, a session login after a Google one, a refused session, logout.
 
 const CLIENT_ID := "test-client.apps.googleusercontent.com"
@@ -22,6 +23,7 @@ func run_tests() -> void:
 	_test_session_store()
 	await _test_server()
 	await _test_sessions()
+	await _test_guests()
 
 
 ## A fresh 2048-bit key; its public half goes through the JWK path (n, e) like Google's keys do.
@@ -64,8 +66,16 @@ func _test_tokens() -> void:
 	check_eq(result.reason, GoogleIdToken.Reason.NONE, "A signed @gm.uit.edu.vn token is accepted")
 	check_eq(result.claims.get("sub"), "1234567890", "and its claims are read")
 	check_eq(GoogleIdToken.key_id(good), KID, "The kid is read from the header")
-	check_eq(_verify(_token(_claims({"hd": "gmail.com"}))), GoogleIdToken.Reason.WRONG_DOMAIN, "Another hosted domain is refused")
-	check_eq(_verify(_token(_claims({"email": "a@gmail.com"}))), GoogleIdToken.Reason.WRONG_DOMAIN, "An email outside @gm.uit.edu.vn is refused")
+	check_eq(_verify(_token(_claims({"hd": "hcmus.edu.vn", "email": "a@hcmus.edu.vn"}))), GoogleIdToken.Reason.NONE, "Another school's account is accepted (PD-100)")
+	var gmail := _claims({"email": "a@gmail.com"})
+	gmail.erase("hd")
+	check_eq(_verify(_token(gmail)), GoogleIdToken.Reason.NONE, "So is a personal Gmail")
+	check(GoogleIdToken.is_uit(_claims()), "A UIT account is told apart by its hosted domain and email")
+	check(not GoogleIdToken.is_uit(gmail), "a Gmail is not one")
+	check(not GoogleIdToken.is_uit(_claims({"email": "23520001@gmail.com"})), "nor another email with UIT's hosted domain")
+	var no_hd := _claims()
+	no_hd.erase("hd")
+	check(not GoogleIdToken.is_uit(no_hd), "nor a UIT email without the hosted domain")
 	check_eq(_verify(_token(_claims({"email_verified": false}))), GoogleIdToken.Reason.UNVERIFIED_EMAIL, "An unverified email is refused")
 	var past := int(Time.get_unix_time_from_system()) - 600
 	check_eq(_verify(_token(_claims({"exp": past}))), GoogleIdToken.Reason.EXPIRED, "An expired token is refused")
@@ -84,7 +94,7 @@ func _test_tokens() -> void:
 
 func _test_rules_and_config() -> void:
 	check_eq(LoginRules.from_token(GoogleIdToken.Reason.EXPIRED), LoginRules.Refusal.EXPIRED, "Expired maps to its message")
-	check_eq(LoginRules.from_token(GoogleIdToken.Reason.UNVERIFIED_EMAIL), LoginRules.Refusal.WRONG_DOMAIN, "Unverified email reads as the domain rule")
+	check_eq(LoginRules.from_token(GoogleIdToken.Reason.UNVERIFIED_EMAIL), LoginRules.Refusal.UNVERIFIED_EMAIL, "Unverified email has its message")
 	check_eq(LoginRules.from_token(GoogleIdToken.Reason.BAD_SIGNATURE), LoginRules.Refusal.BAD_TOKEN, "Other token problems read as one message")
 	for reason: int in LoginRules.REFUSAL_TEXT:
 		check(not LoginRules.refusal_text(reason).is_empty(), "Login refusal %d has a message" % reason)
@@ -162,9 +172,9 @@ func _test_server() -> void:
 	a.login_dev("Lan")
 	check(await _wait(func() -> bool: return a_refused.size() == 1), "Dev login is refused when the server has it off")
 	check_eq(a_refused[0][0] if not a_refused.is_empty() else -1, LoginRules.Refusal.DEV_LOGIN_OFF, "with its reason")
-	a.login_google(_token(_claims({"hd": "gmail.com", "email": "a@gmail.com"})))
-	check(await _wait(func() -> bool: return a_refused.size() == 2), "A token from another domain is refused")
-	check_eq(a_refused[1][0] if a_refused.size() > 1 else -1, LoginRules.Refusal.WRONG_DOMAIN, "with the domain message")
+	a.login_google(_token(_claims({"email_verified": false})))
+	check(await _wait(func() -> bool: return a_refused.size() == 2), "A token with an unverified email is refused")
+	check_eq(a_refused[1][0] if a_refused.size() > 1 else -1, LoginRules.Refusal.UNVERIFIED_EMAIL, "with its message")
 	a.login_google(_token(_claims({"exp": int(Time.get_unix_time_from_system()) - 600})))
 	check(await _wait(func() -> bool: return a_refused.size() == 3), "An expired token is refused")
 	check_eq(a_refused[2][0] if a_refused.size() > 2 else -1, LoginRules.Refusal.EXPIRED, "with the expiry message")
@@ -314,6 +324,73 @@ func _test_sessions() -> void:
 	check_eq(a_refused[1][0] if a_refused.size() > 1 else -1, LoginRules.Refusal.SESSION_EXPIRED, "as expired")
 	check(a_in.size() == 1, "A logged in once only")
 	NetTestSupport.cleanup(server, clients)
+
+
+## Accounts from outside UIT (PD-100): any verified Google account logs in; its student number is made up once, never
+## read from its email, and kept. A UIT account keeps the number in its email. Tokens for another app, expired or
+## changed stay refused.
+func _test_guests() -> void:
+	check_eq(LoginRules.guest_mssv(2026, 1234), "26991234", "A made-up student number: the year, 99, four digits")
+	check_eq(LoginRules.guest_mssv(2026, 7), "26990007", "always eight digits")
+	check(LoginRules.is_guest_mssv("26991234") and not LoginRules.is_guest_mssv("26521234") and not LoginRules.is_guest_mssv(""),
+			"and told apart from a real one")
+	var server := (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
+	server.name = "Server"
+	server.start_on_ready = false
+	server.port = 20000 + randi() % 20000
+	server.client_id = CLIENT_ID
+	var keys := GoogleKeys.new()
+	keys.fetch_enabled = false
+	keys.set_keys({KID: _public})
+	server.google_keys = keys
+	server.add_child(keys)
+	root.add_child(server)
+	server.start()
+	var client: Dictionary = NetTestSupport.make_client(self, "Guest")
+	var net := client.net as NetClient
+	var refused := record(net.login_refused)
+	net.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return net.is_online()), "A player connects")
+	var parts := _token(_claims()).split(".")
+	var changed := GoogleIdToken.base64url_encode(JSON.stringify(_claims({"sub": "999"})).to_utf8_buffer())
+	for bad: Array in [[_token(_claims({"aud": "other-client"})), LoginRules.Refusal.BAD_TOKEN, "for another app"],
+			[_token(_claims({"exp": int(Time.get_unix_time_from_system()) - 600})), LoginRules.Refusal.EXPIRED, "that expired"],
+			[parts[0] + "." + changed + "." + parts[2], LoginRules.Refusal.BAD_TOKEN, "that was changed"]]:
+		var before := refused.size()
+		net.login_google(bad[0])
+		check(await _wait(func() -> bool: return refused.size() == before + 1), "A token %s is refused" % bad[2])
+		check_eq(refused[-1][0] if not refused.is_empty() else -1, bad[1], "with its message")
+	check_eq(server.accounts.count(), 0, "and makes no account")
+	# [sub, hosted domain, email, the student number ("" for a made-up one)]
+	for case: Array in [["u1", GoogleIdToken.DOMAIN, "23520001@gm.uit.edu.vn", "23520001"],
+			["g1", "", "lan.nguyen@gmail.com", ""],
+			["g2", "hcmus.edu.vn", "23120001@student.hcmus.edu.vn", ""],
+			["g3", "", "23520001@gmail.com", ""]]:
+		var claims := _claims({"sub": case[0], "hd": case[1], "email": case[2]})
+		if str(case[1]).is_empty():
+			claims.erase("hd")
+		var first := await _mssv_after_login(server, client, _token(claims))
+		if not str(case[3]).is_empty():
+			check_eq(first, case[3], "%s keeps the number in its email" % case[2])
+			continue
+		check(LoginRules.is_guest_mssv(first), "%s gets a made-up student number (%s)" % [case[2], first])
+		check_eq(await _mssv_after_login(server, client, _token(claims)), first, "and the same one at the next login")
+	check_eq(server.accounts.count(), 4, "Four accounts: the same email name on two services is two players")
+	NetTestSupport.cleanup(server, [client])
+
+
+## The account's student number after logging in with `token`; then the client leaves and connects again.
+func _mssv_after_login(server: NetServer, client: Dictionary, token: String) -> String:
+	var net := client.net as NetClient
+	if not net.is_online():
+		net.connect_to(NetTestSupport.url(server))
+		await _wait(func() -> bool: return net.is_online())
+	net.login_google(token)
+	await _wait(func() -> bool: return _peer_of(server, client) != 0)
+	var mssv := str(server.accounts.player(server.login.account_of(_peer_of(server, client))).get("mssv", ""))
+	net.disconnect_from_server()
+	await _wait(func() -> bool: return server.login._account_of.is_empty())
+	return mssv
 
 
 func _peer_of(server: NetServer, client: Dictionary) -> int:

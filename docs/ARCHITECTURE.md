@@ -37,7 +37,8 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 - **Builds** (`game/export_presets.cfg`). `Web` and `Web Hosted` (feature `hosted`: the server is the page's own host
   at `/ws`), `Head Football Playtest` (Web, the playtest scene), `Linux Server` (`dedicated_server=true`), and
   `Android` (debug APK, `arm64-v8a`, `INTERNET`, `window/handheld/orientation=4`, `keep_screen_on.mobile`,
-  `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override). Web and Android presets exclude
+  `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override), and `Android Hosted` (Gradle, feature
+  `android_hosted`, with the sign-in plugin; `android/build.sh`). Web and Android presets exclude
   `tests/`, `scenes/tests/` and `addons/godot-sqlite/`. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
   the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, and Android USB debug APK build are in
   [DEPLOYMENT.md](DEPLOYMENT.md).
@@ -201,23 +202,32 @@ characters), `NetMovementRules` (speed cap on submitted positions after the firs
 campus collision),
 `LoginRules`, `FriendRules`, `EloRules`, `RateLimit` (token bucket).
 
-**Login (PD-048).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google Identity
-Services bridge in `web/shell.html` for an ID token; `ServerLogin` checks it with `GoogleIdToken` (RS256 signature,
-`aud`, expiry, a verified `@gm.uit.edu.vn` account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call
-to Google per login. The MSSV comes from the email (`LoginRules.mssv_from_email`). A new account goes through the
-character creator before the room screen.
+**Login (PD-048, PD-100).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google
+Identity Services bridge in `web/shell.html` for an ID token; on Android `AndroidSignIn` asks the plugin of
+`android/uiters_signin` (Credential Manager), which the export plugin `addons/uiters_signin` adds to Gradle exports.
+`ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email; any Google
+account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
+(`GoogleIdToken.is_uit`) has the MSSV of its email (`LoginRules.mssv_from_email`); any other account gets a made-up
+`YY99xxxx` (`LoginRules.guest_mssv`) once. Other players never receive an MSSV. A new account goes through the character
+creator before the room screen.
 
 **Sessions and logout (PD-088).** After a Google or dev login `ServerLogin` issues a session: 32 random bytes, hex, sent
 to that client only (`NetLobby.send_session`); the server keeps only its SHA-256 in `sessions` (30 days, extended on
 every session login). A later login of kind `session` (`NetLobby.LOGIN_SESSION`) skips Google; an unknown or expired
 token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google login for the session, so the
 automatic reconnect works after the Google token expires. In the shell `SessionWiring` keeps the token in
-`LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build); `OnlineScreensWiring` tries it
+`LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build), or on Android in the plugin,
+encrypted under a Keystore key (`SessionVault`); `OnlineScreensWiring` tries it
 on `auth_info`, and `SessionWiring` forgets it when it is refused. Đăng xuất (Cài đặt, room screen) sends `_logout`:
 the server deletes the session, takes the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
-connection; the client does not treat that as a lost connection, signs Google out on the Web
-(`GoogleSignInWeb.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
+connection; the client does not treat that as a lost connection, signs Google out
+(`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
 Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
+
+**Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
+player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
+`players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
+`web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept.
 
 **Friends (PD-058).** `NetFriends` carries list, request, answer and removal RPCs; `ServerFriends` applies
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
@@ -276,10 +286,10 @@ player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng
 line (`ShootoutResult.challenge_line`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **7**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`SCHEMA_VERSION` is **8**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
-expiry). Multi-row writes go through `transaction()`.
+expiry), `piano_letters`. Multi-row writes go through `transaction()`.
 
 **Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
@@ -527,7 +537,8 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items. `TitleRules.pick` chooses
   the title over the name.
-- **Student card.** `StudentCard` shows name, major, MSSV and Khoá (`LoginRules.cohort`). `PlayerPicker` and
+- **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
+  (`LoginRules.cohort`). `PlayerPicker` and
   `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn and the safety row (PD-084).
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
@@ -581,9 +592,9 @@ display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, 
 `CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`, and minigame HUDs including
 `PianoTouchHud`'s pause button without shifting its centered note pad; an anchored chip moves by the inset and keeps
 its current size, so the folded quest chip and the clock's status line keep their own width). `InteractionPrompt` keeps its 19 px visual
-bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile. On Android without `--dev-login`
-or an OAuth plugin, `LoginScreen` shows `ANDROID_OAUTH_PENDING` and an `%Offline` fallback inside the `StudentCard`
-layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
+bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile. On Android `LoginScreen` shows
+the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
+`%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud`, `BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
 handles direct `InputEventScreenTouch`/`Drag` and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
 (and the Luyện tập `ArcadeHint` to 44 px high) on touch, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views. `web/shell.html`

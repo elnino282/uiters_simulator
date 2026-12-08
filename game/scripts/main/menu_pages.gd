@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Đăng xuất was pressed (twice).
 signal logout_requested
+## Xóa tài khoản was pressed (twice).
+signal account_deletion_requested
 signal switch_room_requested
 
 const CALIBRATION := preload("res://scenes/minigames/piano/piano_calibration.tscn")
@@ -44,6 +46,7 @@ func _init(root: GameplayRoot, game_menu: GameMenu, clock: ClockPanel, basketbal
 	settings_path = local_settings_path
 	var page := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	page.logout_requested.connect(logout_requested.emit)
+	page.account_deletion_requested.connect(account_deletion_requested.emit)
 	page.switch_room_requested.connect(switch_room_requested.emit)
 	page.calibrate_requested.connect(_calibrate)
 	basketball.versus.rating_received.connect(func(rating: int) -> void: elo = rating)

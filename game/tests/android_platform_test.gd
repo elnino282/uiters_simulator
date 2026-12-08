@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/android_platform_test.gd
 ## Verifies Android native platform adaptations, system Back navigation routing,
-## LoginScreen Android OAuth placeholder + offline fallback, safe-area inset math,
+## LoginScreen Android Google sign-in (PD-100) + offline fallback, safe-area inset math,
 ## and project configuration without breaking Desktop or Web behavior.
 
 const TEST_SETTINGS := "user://test_android_platform_settings.cfg"
@@ -13,6 +13,7 @@ func run_tests() -> void:
 	await _test_mobile_platform_and_safe_area()
 	await _test_title_and_settings_platform()
 	await _test_login_screen_android()
+	await _test_android_google_sign_in()
 	await _test_shell_back_navigation()
 	TouchSettings.reset_session_touch()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -181,10 +182,10 @@ func _test_login_screen_android() -> void:
 	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
 	login.open(false, "client-id", "", false, true)
 	await ticks(1)
-	check(not (login.get_node("%Google") as CanvasItem).visible, "Android LoginScreen hides Web Google button without plugin")
+	check(not (login.get_node("%Google") as CanvasItem).visible, "Android LoginScreen hides the Google button without the plugin")
 	check(not (login.get_node("%DevRow") as CanvasItem).visible, "Android LoginScreen hides DevRow when server has dev_login=false")
 	check((login.get_node("%Offline") as CanvasItem).visible, "Android LoginScreen shows offline fallback button")
-	check_eq((login.get_node("%Status") as Label).text, LoginScreen.ANDROID_OAUTH_PENDING, "Android LoginScreen explains OAuth is pending")
+	check_eq((login.get_node("%Status") as Label).text, LoginScreen.ANDROID_NO_PLUGIN, "Android LoginScreen without the plugin says so")
 	var panel_rect := (login.get_node("Panel") as Control).get_global_rect()
 	check(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(panel_rect), "Android StudentCard login panel fits inside 640x360 (%s)" % panel_rect)
 
@@ -205,6 +206,55 @@ func _test_login_screen_android() -> void:
 	login.open(false, "client-id", "", true, false)
 	check((login.get_node("%Google") as CanvasItem).visible, "Web LoginScreen shows Google button")
 	check(not (login.get_node("%Offline") as CanvasItem).visible, "Web LoginScreen hides Android offline fallback")
+	login.get_parent().free()
+
+
+## PD-100: the slot opens Google's account sheet through the plugin (a stand-in here), and shows how it ended.
+func _test_android_google_sign_in() -> void:
+	check(not AndroidSignIn.is_installed() and AndroidSignIn.find() == null, "A desktop build has no sign-in plugin")
+	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
+	var plugin := AndroidSignInStandIn.new()
+	login.use_android_sign_in(AndroidSignIn.new(plugin))
+	var google := login.get_node("%Google") as Button
+	var tokens := record(login.token_received)
+
+	login.open(false, "client-id", "", false, true)
+	login.set_touch_enabled(true)
+	await ticks(2)
+	check(google.visible, "Android LoginScreen with the plugin shows the Google button")
+	check_eq(login.status_text(), "", "with no message")
+	var panel_rect := (login.get_node("Panel") as Control).get_global_rect()
+	check(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(panel_rect), "and the panel still fits inside 640x360 (%s)" % panel_rect)
+
+	google.pressed.emit()
+	check_eq(plugin.asked, ["client-id"] as Array[String], "The button opens Google's sheet for the server's Web client")
+	check(google.disabled and login.status_text() == LoginScreen.WAITING, "and waits")
+	plugin.sign_in_failed.emit("cancelled")
+	await ticks(2)
+	check(not google.disabled and login.status_text().is_empty(), "Closing the sheet brings the button back quietly")
+	google.pressed.emit()
+	plugin.sign_in_failed.emit("no_account")
+	await ticks(2)
+	check_eq(login.status_text(), LoginScreen.NO_ACCOUNT, "A phone without a Google account is told so")
+	google.pressed.emit()
+	plugin.sign_in_failed.emit("unavailable")
+	await ticks(2)
+	check(not google.disabled and login.status_text() == LoginScreen.SIGN_IN_FAILED, "Any other failure can be tried again")
+	google.pressed.emit()
+	plugin.token_received.emit("id-token")
+	await ticks(2)
+	check_eq(tokens, [["id-token"]], "The ID token goes the same way as on the Web")
+	check(google.disabled, "and the button waits for the server")
+	login.show_refusal(LoginRules.Refusal.BAD_TOKEN)
+	check(not google.disabled, "A refusal brings it back")
+
+	plugin.asked.clear()
+	login.open(false, "", "", false, true)
+	check_eq(login.status_text(), LoginScreen.NO_CLIENT_ID, "A server without Google sign-in says so on Android too")
+	google.pressed.emit()
+	check(plugin.asked.is_empty(), "and the button asks for nothing")
+	login.open(false, "client-id", "", false, false)
+	check(not google.visible, "The plugin changes nothing off Android")
 	login.get_parent().free()
 
 

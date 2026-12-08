@@ -24,8 +24,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
   screen or the room screen takes over (the room screen says why); after the fourth failed attempt Thử lại is the
   player's again.
-- **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build signs in with Google;
-  only verified `@gm.uit.edu.vn` accounts get in. A desktop build cannot show Google's sign-in, so it logs in with a
+- **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build and the
+  `Android Hosted` app sign in with any Google account (PD-100). A desktop build cannot show Google's sign-in, so it logs in with a
   name, and only on a server started with `--dev-login`. The server keeps one account per Google account in SQLite
   (`players`); the name typed on the room screen is saved to it. One window per account at a time.
 - **Rooms** (G2b): once logged in, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters,
@@ -67,12 +67,16 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   Its client ID is the project setting `uiters/auth/google_client_id`; the server may override it with
   `-- --google-client-id ID`. The client secret is not used and is stored nowhere. Authorised JavaScript origins:
   `http://localhost:8060`, `http://localhost` and the hosted build `https://uiters.vinci-048.tech` (G11, [DEPLOYMENT.md](DEPLOYMENT.md)).
-- **Testing mode:** the OAuth app is in "Testing", so only the test users listed under Google Auth Platform →
-  Audience can sign in (the owner's UIT account is there). To let every UIT student in, complete Branding and press
-  **Publish app**; the `openid email profile` scopes need no Google review.
+- **Who can sign in:** any Google account. Google Auth Platform → Audience must be **External**; Branding holds the home
+  page and `https://uiters.vinci-048.tech/privacy.html`; the scopes stay `openid email profile`, which need no Google
+  review. Google's test-user list does not limit an app with only these scopes; confirm with an account that is not on it.
+- **Android:** the app asks for a token for "Uiters Web" too, so the server checks one client ID. Google also needs an
+  OAuth client of type Android in the same project, with the package `com.uiters.simulator` and the SHA-1 of the signing
+  key ([DEPLOYMENT.md](DEPLOYMENT.md) §8).
 - **How the server checks a token:** it downloads Google's public keys (`https://www.googleapis.com/oauth2/v3/certs`,
   cached for the `max-age` Google sends) and checks the RS256 signature, `iss`, `aud` (the client ID), `exp` (60 s
-  skew), `hd = gm.uit.edu.vn` and a verified `@gm.uit.edu.vn` email. The server needs internet access for the keys.
+  skew) and that Google verified the email. The `hd` claim and the email's domain only decide whether the student number
+  comes from the email (UIT) or is made up (`YY99xxxx`). The server needs internet access for the keys.
 - **Sessions (PD-088):** after each login the server sends that client a random session token and keeps only its
   SHA-256 in the `sessions` table, valid 30 days and extended at each use. The Web build saves the token in
   `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
@@ -187,7 +191,7 @@ covers privacy and blocking between three players, and the two-player demo of `P
 2. Serve `builds/web` on port 8060 (section 3, step 4) and open `http://localhost:8060/index.html?server=ws://127.0.0.1:9080`
    in a normal browser (Chrome, Safari, Edge). Use `localhost`, not `127.0.0.1`: only the registered origin works.
    The built-in browser of the Claude desktop app blocks Google's sign-in popup.
-3. Press **Bắt đầu**, then Google's **Đăng nhập bằng Google** button in the panel, and pick a test-user UIT account.
+3. Press **Bắt đầu**, then Google's **Đăng nhập bằng Google** button in the panel, and pick a Google account, UIT or not.
    The room screen opens with the Google name filled in (empty if it is longer than 16 characters). The server stores
    one `google:` account in SQLite.
 

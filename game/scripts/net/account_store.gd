@@ -12,7 +12,7 @@ extends RefCounted
 ## touch several rows go through transaction().
 ## Schema 5 (G12, PD-075) adds the ĐRL ledger `drl_events(id, player_id, source, ref, amount, day, created_at)` (one row
 ## per award, unique per (player_id, source, ref), `day` the Vietnam day number of DailyRules) and three player columns:
-## `mssv` (the student number from the UIT email), `drl_total` (a cache of the ledger's sum) and `last_login` (Unix
+## `mssv` (the student number from the UIT email, or a made-up one, PD-100), `drl_total` (a cache of the ledger's sum) and `last_login` (Unix
 ## seconds of the previous login, for the return bonus).
 ## Schema 6 (PD-084) adds `blocks(blocker, blocked, created_at)` (one row per player who blocked another),
 ## `reports(id, reporter, target, reason, room, context_json, created_at, handled)` (the reporter's room chat at the time)
@@ -29,6 +29,9 @@ const SCHEMA_VERSION := 8
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
+## players.google_sub of a deleted account starts with it (PD-100).
+const DELETED := "deleted:"
+const DELETED_NAME := "Đã xóa"
 ## The most rows a ranking query reads.
 const MAX_ROWS := 100000
 const DEFAULT_PATH := "user://uiters.db"
@@ -232,9 +235,14 @@ func count() -> int:
 	return int(rows[0].n) if not rows.is_empty() else 0
 
 
-## The student number (G12c): "" when the email is not an 8-digit UIT one.
+## The student number (G12c): the one in a UIT email ("" when it is not 8 digits), made up for a player from outside
+## UIT (PD-100).
 func set_mssv(id: int, mssv: String) -> void:
 	_exec("UPDATE players SET mssv = ? WHERE id = ?", [mssv, id])
+
+
+func mssv_taken(mssv: String) -> bool:
+	return not _select("SELECT 1 AS x FROM players WHERE mssv = ? LIMIT 1", [mssv]).is_empty()
 
 
 ## Records a login at Unix time `at` and returns the previous one (0 for none) (G12a, the return bonus).
@@ -243,6 +251,30 @@ func touch_login(id: int, at: int) -> int:
 	var before := int(rows[0].last_login) if not rows.is_empty() else 0
 	_exec("UPDATE players SET last_login = ? WHERE id = ?", [at, id])
 	return before
+
+
+## The player deletes their account (PD-100): everything that is theirs goes. The row stays without a name or an owner, so
+## that other players' match history and the reports still read; the next login of that Google account makes a new one.
+## While a mute or ban runs at Unix time `now`, the row keeps its owner and the blocks against it: deleting lifts neither.
+func delete_account(id: int, now: int) -> bool:
+	var row := player(id)
+	if row.is_empty():
+		return false
+	var held := int(row.chat_muted_until) > now or int(row.banned_until) > now
+	return transaction(func() -> bool:
+		for sql: String in ["DELETE FROM sessions WHERE player_id = ?", "DELETE FROM scores WHERE player_id = ?",
+				"DELETE FROM ratings WHERE player_id = ?", "DELETE FROM drl_events WHERE player_id = ?",
+				"DELETE FROM friendships WHERE ? IN (user_a, user_b)", "DELETE FROM piano_letters WHERE ? IN (from_account, to_account)",
+				"DELETE FROM blocks WHERE blocker = ?" if held else "DELETE FROM blocks WHERE ? IN (blocker, blocked)"]:
+			if not _exec(sql, [id]):
+				return false
+		return _exec("""UPDATE players SET google_sub = ?, name = ?, major = '', avatar_json = '', progress_json = '',
+				mssv = '', drl_total = 0, last_login = 0 WHERE id = ?""",
+				[str(row.google_sub) if held else DELETED + str(id), DELETED_NAME, id]))
+
+
+func is_deleted(id: int) -> bool:
+	return str(player(id).get("google_sub", "")).begins_with(DELETED)
 
 
 # --- ĐRL ledger (G12a, PD-075): append only; one row per (player, source, ref) ---
@@ -441,7 +473,7 @@ func record_match(info: Dictionary, players: Array[Dictionary]) -> int:
 					VALUES (?, ?, ?, ?, ?, ?, ?)""", [saved[0], entry.player_id, entry.team, entry.seat,
 					1 if entry.left else 0, entry.rating_before, entry.rating_after]):
 				return false
-			if info.rated and not _exec("""INSERT INTO ratings (player_id, game, rating, wins, losses, updated_at)
+			if info.rated and not is_deleted(int(entry.player_id)) and not _exec("""INSERT INTO ratings (player_id, game, rating, wins, losses, updated_at)
 					VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(player_id, game) DO UPDATE SET rating = excluded.rating,
 					wins = wins + excluded.wins, losses = losses + excluded.losses, updated_at = excluded.updated_at""",
 					[entry.player_id, info.game, entry.rating_after, 1 if entry.won else 0, 0 if entry.won else 1, info.ended_at]):

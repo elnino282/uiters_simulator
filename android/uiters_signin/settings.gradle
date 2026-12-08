@@ -1,0 +1,20 @@
+// The Android sign-in plugin (PD-100), built by android/build.sh. Tool versions come from the Godot build template.
+pluginManagement {
+    apply from: '../../game/android/build/config.gradle'
+    plugins {
+        id 'com.android.library' version versions.androidGradlePlugin
+        id 'org.jetbrains.kotlin.android' version versions.kotlinVersion
+    }
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'uiters_signin'

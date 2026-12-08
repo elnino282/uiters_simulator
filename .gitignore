@@ -89,3 +89,10 @@ mono_crash.*.json
 .claude/skills/generate2dmedia/
 .claude/skills/generate2dsprite/
 .claude/skills/video2dsprite/
+
+# Android build (android/build.sh): Godot's Gradle template and the sign-in library it compiles
+/game/android/
+/game/addons/uiters_signin/bin/
+/android/uiters_signin/build/
+/android/uiters_signin/.gradle/
+/android/uiters_signin/local.properties

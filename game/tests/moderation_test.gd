@@ -51,6 +51,15 @@ func _test_store() -> void:
 	check(store.set_banned_until(c, 900) and int(store.player(c).banned_until) == 900, "and a ban")
 	check(not store.set_banned_until(999, 1), "not for an account that does not exist")
 	check_eq(store.find_players("bin").map(func(row: Dictionary) -> int: return int(row.id)), [b], "Accounts are found by part of the name")
+	# Deleting an account (PD-100) does not lift a mute or a ban, nor hide who was reported.
+	store.block(a, c, 20)
+	check(store.delete_account(c, 800), "A banned account is deleted")
+	check_eq(int(store.find_or_create("t:c", "Chi").id), c, "but its Google account stays tied to the ban")
+	check(int(store.player(c).banned_until) == 900 and store.blocks(a, c), "which goes on, like the blocks against it")
+	check(store.delete_account(c, 1000) and store.is_deleted(c), "Once the ban is over it is let go")
+	check(int(store.find_or_create("t:c", "Chi").id) != c, "and the next login is a new account")
+	check_eq(str(store.reports(true)[0].target_name), AccountStore.DELETED_NAME, "The report still reads")
+	check(not store.delete_account(999, 1), "An unknown account is not deleted")
 	store.close()
 
 

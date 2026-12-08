@@ -61,8 +61,9 @@ const SPREAD_DELAY := 0.5
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
 ## Off in headless tests so Back navigation checks do not swap out the test SceneTree.
 @export var handle_navigation: bool = true
-## Whether the session token is written to `settings_path` (PD-088): on the Web build only, unless a test says so.
-@export var persist_session: bool = OS.has_feature("web")
+## Whether the session token is kept on this device (PD-088): on the Web build and on Android with the sign-in plugin
+## (PD-100), unless a test says so.
+@export var persist_session: bool = OS.has_feature("web") or AndroidSignIn.is_installed()
 ## The mini card over another player and the picker that finds one under the pointer (G12c).
 @export var mini_card: MiniCard
 @export var player_picker: PlayerPicker
@@ -136,7 +137,7 @@ func _ready() -> void:
 	level_host.level_loaded.connect(_on_level_loaded)
 	net.connected.connect(_on_connected)
 	net.logged_in.connect(_on_logged_in)
-	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session)
+	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session, AndroidSignIn.find())
 	online = OnlineScreensWiring.new(net, session, login_screen, room_screen, gameplay.modes, settings_path)
 	online.logout_scene = logout_scene
 	online.in_room = func() -> bool: return _in_room
@@ -215,6 +216,7 @@ func _ready() -> void:
 	menu.fill_page = menu_pages.fill
 	online.menu = menu
 	menu_pages.logout_requested.connect(online.logout)
+	menu_pages.account_deletion_requested.connect(online.delete_account)
 	menu_pages.switch_room_requested.connect(online.switch_room)
 	if key_hints is KeyHints:
 		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))

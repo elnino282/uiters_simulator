@@ -65,10 +65,21 @@ func open_rooms(name: String) -> void:
 ## Đăng xuất (Cài đặt or the room screen): the session ends on the server and on this device (PD-088), then the title
 ## screen (there is no local save, PD-048). The server closes the connection; after LOGOUT_WAIT this closes it anyway.
 func logout() -> void:
+	await _leave_for_good(net.logout)
+
+
+## Xóa tài khoản (Cài đặt, PD-100): the server erases the account, then as a logout.
+func delete_account() -> void:
+	await _leave_for_good(net.delete_account)
+
+
+func _leave_for_good(ask_server: Callable) -> void:
 	menu.close()
 	session.forget()
 	GoogleSignInWeb.sign_out()
-	net.logout()
+	if session.android != null:
+		session.android.sign_out()
+	ask_server.call()
 	var tree := room_screen.get_tree()
 	var deadline := Time.get_ticks_msec() + int(SessionWiring.LOGOUT_WAIT * 1000.0)
 	while net.is_online() and Time.get_ticks_msec() < deadline:

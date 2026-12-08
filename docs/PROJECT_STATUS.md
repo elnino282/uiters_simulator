@@ -5,7 +5,7 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 ## Định hướng
 
 - **Game chỉ chơi online.** Chapter 1 (chơi một mình) và ý tưởng chia chương đã bỏ. Người chơi đăng nhập bằng tài
-  khoản Google UIT, gặp nhau trong phòng, chat và chơi minigame (piano, bóng rổ, bóng đá, cầu lông, lớp học).
+  khoản Google, gặp nhau trong phòng, chat và chơi minigame (piano, bóng rổ, bóng đá, cầu lông, lớp học).
 - Thiết kế: [GDD.md](GDD.md). Quyết định kiến trúc: [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) (chỉ làm mục
   `Accepted`). Kiến trúc của code hiện có: [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -50,17 +50,20 @@ Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đ
 hạn) và tự vào lại phòng (4 lần thử); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 
-**App Android (APK debug, chưa Google OAuth).** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
+**App Android.** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
 autoload theo PD-009): xử lý nút/cử chỉ Back (`BootSplash` bỏ qua intro, `TitleScreen` thoát app, `GameShell` đóng
 `TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, ẩn `MiniCard`, giữ hội thoại NPC đang mở, hấp thu Back lúc `SceneTransition` đang chạy, hoặc phát `&"pause"`),
 chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`) và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`),
-ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện trạng thái chờ OAuth kèm nút
+ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện nút
 "Xem thử trường (không lưu)" trên `LoginScreen` khi tắt `--dev-login`, khóa ngang cảm biến và giữ sáng màn hình khi
 chơi, cùng preset `"Android"` (`game/export_presets.cfg`, chi tiết trong [DEPLOYMENT.md](DEPLOYMENT.md) mục 8). Kiểm thử tự
-động bằng `android_platform_test` và `badminton_touch_test` (`suites.txt`) cùng `tests/test_android_export.py`. Còn chờ plugin Google Sign-In
-Android và kiểm tra tay trên điện thoại thật.
+động bằng `android_platform_test` và `badminton_touch_test` (`suites.txt`) cùng `tests/test_android_export.py`. Preset
+`"Android Hosted"` (`android/build.sh`) có đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore (PD-100). Trên
+máy ảo: app mở được, bảng tài khoản Google hiện ra, hủy được, mở lại tự đăng nhập. Chưa thử đăng nhập thật: còn chờ khóa phát
+hành, OAuth client Android và điện thoại thật.
 
-**Tài khoản và lưu trữ.** Bản Web đăng nhập Google `@gm.uit.edu.vn` (server kiểm token); bản desktop dùng `--dev-login`
+**Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
+`YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
 với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 8 (`AccountStore.SCHEMA_VERSION`): ngoại
 hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): bấm Bắt đầu là vào thẳng màn Chọn phòng. Đăng xuất (ở Cài đặt, hỏi lại
@@ -137,7 +140,7 @@ hàng câu hỏi đầy đủ). Chi tiết: [CLASSROOM.md](CLASSROOM.md) mục 1
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt
-nghiệp. Thẻ SV dùng chung (MSSV lấy từ email, Khoá), điểm danh tuần. Tủ đồ có sân khấu nhân vật và mười mục có tên
+nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ có sân khấu nhân vật và mười mục có tên
 (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc). Sự kiện Giáng sinh 15–31/12/2026 (`--event-now` để thử). Chi tiết:
 [PROGRESSION.md](PROGRESSION.md).
 
@@ -151,7 +154,7 @@ Python. `build.yml` dựng bản phát hành ở mỗi lần push lên `main` (g
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` dựng trên máy Mac, tải lên, kích hoạt và tự rollback
-khi health check hỏng; mỗi deploy cập nhật site public. Bản đang chạy: xem bằng `deploy/ctl.sh status`.
+khi Docker Compose lỗi hoặc health check hỏng; mỗi deploy cập nhật site public. Bản đang chạy: xem bằng `deploy/ctl.sh status`.
 Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Lộ trình
@@ -186,7 +189,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; minigame bida, bi lắc, bóng bàn chưa làm; tầng 3 chờ dữ liệu |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
-| G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area đa HUD, `BadmintonTouchHud`, fallback ngoại tuyến, preset Android) đã sẵn, còn chờ Google OAuth Android |
+| G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area đa HUD, `BadmintonTouchHud`, fallback ngoại tuyến, preset Android) và đăng nhập Google trên Android đã có, còn chờ khóa phát hành và thử máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
 
 ## Mốc kiểm thử
@@ -218,7 +221,8 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 
 | Rủi ro | Giảm thiểu |
 |---|---|
-| OAuth Google còn ở chế độ Testing trong khi site đã public: chỉ người có trong danh sách test đăng nhập được | Hoàn tất Branding và publish app, hoặc thêm người thử vào danh sách |
+| Chưa thử đăng nhập bằng một Gmail ngoài danh sách test của Google | Chủ dự án đặt Audience là External, điền Branding rồi thử ([NETWORK_DEV.md](NETWORK_DEV.md)) |
+| Ai cũng tạo được nhiều tài khoản Google nên khóa tài khoản dễ bị lách | Chặn và báo cáo trong game; theo dõi `deploy/ctl.sh mod reports` |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
 | `NetServer` dài 550 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
@@ -242,7 +246,7 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
    Nhà xe: đo FPS ở nhà xe lớn trên điện thoại ([LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md), mục Motorbike parking).
-8. Việc còn lại của G11 và sau đó: Google OAuth & `persist_session` cho bản Android + test máy thật; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
+8. Việc còn lại của G11 và sau đó: Google Console (External, Branding), khóa phát hành và OAuth client Android, thử máy thật ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), chọn người xử lý báo cáo; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 9. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ

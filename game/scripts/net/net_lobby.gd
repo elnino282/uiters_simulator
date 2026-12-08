@@ -17,6 +17,8 @@ extends Node2D
 signal login_requested(peer_id: int, kind: String, value: String)
 ## Server side: the peer logs out for good (PD-088): forget its session and close the connection.
 signal logout_requested(peer_id: int)
+## Server side: the peer deletes its account (PD-100).
+signal account_deletion_requested(peer_id: int)
 signal profile_save_requested(peer_id: int, display_name: String, major: String, avatar_json: String)
 signal rooms_requested(peer_id: int)
 signal join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool)
@@ -48,7 +50,7 @@ signal board_received(board_json: String)
 signal daily_received(state_json: String)
 ## Client side: the player's ĐRL (ServerDrl.state as JSON, G12a).
 signal drl_received(state_json: String)
-## Client side: another member's mini card (G12c): {peer, name, major, mssv, cohort, badge, title, drl, friend}.
+## Client side: another member's mini card (G12c): {peer, name, major, cohort, badge, title, drl, friend}.
 signal profile_received(profile_json: String)
 ## Client side: a line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
 signal announcement_received(text: String, celebrate: bool)
@@ -109,6 +111,16 @@ func request_logout() -> void:
 func _logout() -> void:
 	if multiplayer.is_server():
 		logout_requested.emit(multiplayer.get_remote_sender_id())
+
+
+func request_account_deletion() -> void:
+	_delete_account.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _delete_account() -> void:
+	if multiplayer.is_server():
+		account_deletion_requested.emit(multiplayer.get_remote_sender_id())
 
 
 func request_save_profile(display_name: String, major: String, avatar_json: String) -> void:

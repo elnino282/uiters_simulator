@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+apply from: '../../game/android/build/config.gradle'
+
+android {
+    namespace = 'com.uiters.signin'
+    compileSdkVersion versions.compileSdk
+    buildToolsVersion versions.buildTools
+    defaultConfig {
+        minSdkVersion versions.minSdk
+    }
+    compileOptions {
+        sourceCompatibility versions.javaVersion
+        targetCompatibility versions.javaVersion
+    }
+    kotlinOptions {
+        jvmTarget = versions.javaVersion
+    }
+}
+
+// The export adds the same libraries to the app: keep the versions equal to DEPENDENCIES in
+// game/addons/uiters_signin/plugin.gd (tests/test_android_export.py compares them).
+dependencies {
+    compileOnly files('../../game/android/build/libs/release/godot-lib.template_release.aar')
+    implementation 'androidx.credentials:credentials:1.6.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+}
