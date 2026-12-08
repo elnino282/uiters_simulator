@@ -51,17 +51,16 @@ hạn) và tự vào lại phòng (4 lần thử); đang ở trong tòa thì v�
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 
 **App Android.** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
-autoload theo PD-009): xử lý nút/cử chỉ Back (`BootSplash` bỏ qua intro, `TitleScreen` thoát app, `GameShell` đóng
-`TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, ẩn `MiniCard`, giữ hội thoại NPC đang mở, hấp thu Back lúc `SceneTransition` đang chạy, hoặc phát `&"pause"`),
+autoload theo PD-009): tắt `auto_accept_quit` / `quit_on_go_back` khi khởi chạy Android và chống trùng lặp `NOTIFICATION_WM_GO_BACK_REQUEST` (`claim_go_back_request`, 200 ms) để nút/cử chỉ Back (`BootSplash` bỏ qua intro, `TitleScreen` thoát app, `GameShell` đóng
+`TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, ẩn `MiniCard`, giữ hội thoại NPC đang mở, hấp thu Back lúc `SceneTransition` đang chạy, hoặc phát `&"pause"`) không thoát nhầm hay bật lặp `Thẻ SV`,
 chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`, `Toast`, `InviteCard`, `ClapCard`), `InviteBadge`, `MiniCard`, khung chat 4 cạnh kèm bàn phím ảo và xoay/đổi cỡ màn hình (`ChatPanel`), nút đóng `PianoMenu`, `ClassroomScreen` (kể cả nút Giơ tay, `Rời lớp` 82×44, chống tràn tên môn ở thanh trên, các ô đáp án, thanh giảng viên và bảng sảnh/kết quả/xem lại) và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`),
 chuẩn hóa vùng nhận chạm thực tế `>= 44×44` px (`TouchHitButton` và nút action cảm ứng) trên `GameMenu` 6 tab, `WardrobeScreen`, `SettingsPage`, `FriendsPage`, `InviteCard`, `MiniCard`, `BadmintonDrillScreen`, `VersusTutorial` (gồm Thử 30 giây), `ShootoutResult` (`Tập góc này`) và các màn chọn chế độ/độ khó/phòng chờ/kết quả,
 ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện nút
 "Xem thử trường (không lưu)" trên `LoginScreen` khi tắt `--dev-login`, khóa ngang cảm biến và giữ sáng màn hình khi
 chơi, cùng preset `"Android"` (`game/export_presets.cfg`, chi tiết trong [DEPLOYMENT.md](DEPLOYMENT.md) mục 8). Kiểm thử tự
-động bằng `android_platform_test` và `badminton_touch_test` (`suites.txt`) cùng `tests/test_android_export.py`. Preset
-`"Android Hosted"` (`android/build.sh`) có đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore (PD-100). Trên
-máy ảo: app mở được, bảng tài khoản Google hiện ra, hủy được, mở lại tự đăng nhập. Chưa thử đăng nhập thật: còn chờ khóa phát
-hành, OAuth client Android và điện thoại thật.
+động bằng `android_platform_test` và `badminton_touch_test` (`suites.txt`) cùng `tests/test_android_export.py`. Đã kiểm thử smoke APK debug (`uiters_debug.apk`) trực tiếp trên điện thoại thật Android 16 (TECNO POVA 7, 2460×1080 ngang): hiển thị màn tiêu đề/kết nối ngoại tuyến, lề khoét màn hình, cần gạt & nút E/Bản đồ/Menu, hội thoại bảo vệ, 6 tab `GameMenu`, `Quyền riêng tư`, hiệu chỉnh độ trễ và nút Back hệ thống (`KEYCODE_BACK`) hoạt động đúng. Preset
+`"Android Hosted"` (`android/build.sh`) có đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore (PD-100); trên
+máy ảo: app mở được, bảng tài khoản Google hiện ra, hủy được, mở lại tự đăng nhập. Chưa thử trên máy thật: luồng đăng nhập thật/OAuth online, gõ chat tiếng Việt online và chơi các minigame trong nhà/sân (còn chờ khóa phát hành và OAuth client Android).
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
@@ -147,7 +146,7 @@ nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ c�
 
 **Cảm ứng.** PD-068: `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`,
 `BadmintonTouchHud`, `PianoTouchHud`, `TouchComposeBar` cho ô nhập, `TouchHitButton` (mở rộng vùng nhận chạm thực tế `>= 44×44` trong khi giữ nút nhỏ gọn ở `ChatPanel`, `MiniCard`, `SettingsPage`, `WardrobeScreen`), `InteractionPrompt` giữ chiều cao 19 px với vùng chạm 44×44, `ChatPanel` chừa 4 cạnh safe-area + bàn phím ảo, `ShootoutScreen`/`ShootoutHud`/`ShootoutResult` hỗ trợ chạm trực tiếp & nút góc ném/Tập góc này 44 px, `BadmintonDrillScreen` & `VersusTutorial` (Thử 30 giây) chuẩn hóa nút 44 px, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
-trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Chưa thử trên điện thoại thật.
+trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Đã kiểm thử smoke HUD cảm ứng, menu, hội thoại, cài đặt và nút Back trên điện thoại thật (Android 16); cần thử thêm vào tòa/minigame và gõ chat online trên máy thật.
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
 `validate.yml` chia 3 shard (job `headless` là check bắt buộc), gồm cả check bản xuất Web; `assets.yml` chạy các check
@@ -190,7 +189,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; minigame bida, bi lắc, bóng bàn chưa làm; tầng 3 chờ dữ liệu |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
-| G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area đa HUD, `BadmintonTouchHud`, fallback ngoại tuyến, preset Android) và đăng nhập Google trên Android đã có, còn chờ khóa phát hành và thử máy thật |
+| G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test smoke HUD/menu/Back trên điện thoại Android 16 thật; đăng nhập Google Android đã thử máy ảo, còn chờ test minigame/chat online trên máy, khóa phát hành và OAuth client Android |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
 
 ## Mốc kiểm thử

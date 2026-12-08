@@ -594,7 +594,7 @@ cards and drawers (`ChatPanel` `%Quick` and emoji slots, `MiniCard` actions/safe
 `SettingsPage` actions, `WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
 `TouchComposeBar` keeps text entry
 above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
-closes on the touch only); `MobilePlatform` (static, no autoload) handles Android system Back
+closes on the touch only); `MobilePlatform` (static, no autoload) configures `auto_accept_quit = false` and `quit_on_go_back = false` on Android (`configure_back_handling()`), debounces duplicate `WM_GO_BACK_REQUEST` notifications (`claim_go_back_request()`, 200 ms on Android), handles Android system Back
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
 `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
