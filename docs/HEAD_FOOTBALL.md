@@ -11,14 +11,14 @@
 2. Tới biển **Sân bóng đá** ở mép sân, phía con đường dọc Tòa C. Khi hiện chữ **Chơi bóng đá**, bấm E.
 3. Lần đầu sẽ có câu hỏi **Lần đầu chơi bóng đá?**: **Thử một cú sút** (xem dưới), hoặc **Để sau** để chọn kiểu đấu.
 4. Màn **Kiểu đấu** giống bóng rổ: **Đấu máy 1v1**, **Bạn bè 1v1** (Sắp có) và thẻ **Học chơi**. **Đá ngay** (được chọn sẵn) vào thẳng trận mức Dễ. **Chọn độ khó** đi qua **Dễ / Vừa / Khó** và **Cách chơi** rồi vào trận. Esc lùi lại một màn.
-5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, S sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
+5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, J sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
 6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Chọn **Đấu lại** để chơi tiếp cùng mức, hoặc rời sân để về campus.
 
 Khi online, mỗi trận với máy được lưu lên server là `football_npc` (không tính Elo): +2 ĐRL, +1 khi thắng, chung trần
 minigame 20 ĐRL/ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Bóng đá có 2 thử thách ngày: chơi một trận với máy, ghi 3
 bàn trong một trận.
 
-**Thử một cú sút:** bóng lăn tới chân, hậu vệ đứng sau lưng, không có máy làm mẫu. Cứ bấm S (hoặc nút **Sút**) khi thấy
+**Thử một cú sút:** bóng lăn tới chân, hậu vệ đứng sau lưng, không có máy làm mẫu. Cứ bấm J (hoặc nút **Sút**) khi thấy
 mũi tên ngắm là bóng vào; hụt thì bóng trở lại sau khoảng 1/4 giây. Ghi bàn xong có nút **Vào trận 60 giây** (mức Dễ,
 được chọn sẵn) và **Tập thêm 2 bài**. Không lưu lên server nên không có ĐRL.
 
@@ -50,7 +50,7 @@ Cân bằng "sút là chính" (luật B/C; luật A, Classic, giữ nguyên):
 - Sút bóng trên cỏ ở xa mũi chân đi căng thấp 14° (`ground_drive_angle`).
 - Đầu trả lại bóng ×1,4 (`head_rebound`); lực nhảy chỉ cộng 50 % vào cú đánh đầu (`header_jump_share`); bóng nảy trên
   cỏ ×0,5 (`ground_rebound`).
-- Cửa sổ chân chạm bóng khi sút: 6 tick. Bấm S đúng lúc bóng chạm đầu mà bóng còn trong tầm chân thì là sút, không phải
+- Cửa sổ chân chạm bóng khi sút: 6 tick. Bấm J đúng lúc bóng chạm đầu mà bóng còn trong tầm chân thì là sút, không phải
   đánh đầu.
 - Móc bóng đập biên phía trên khung mình đang tấn công thì bật về ×0,5 (`bicycle_wall_rebound`) thay vì ×0,74, để cú
   móc không dội hết sân thành phản lưới. Móc bóng giữa sân, biên nhà, trần, xà và các cú khác giữ nguyên; phản lưới thật
@@ -77,10 +77,10 @@ Cầu thủ có bộ tư thế bóng đá riêng, vẽ bằng chính rig của c
 
 | Động tác | Cách làm | Trông thế nào |
 |---|---|---|
-| Sút căng | S khi bóng ở xa mũi chân; bóng trên cỏ đi căng thấp | lấy đà (chân ra sau) → chạm bóng → theo đà (chân lên cao) → thu chân |
-| Hất bổng | S khi bóng trên cỏ sát mũi chân | chân xúc dưới bóng, người ngả sau |
-| Vô-lê | S khi bóng ở trên gối hoặc đang bay | nghiêng người, đùi ngang hông |
-| Móc bóng chổng ngược | Nhảy, chờ bóng tới ngay trên đầu, bấm S | quay lưng về khung đang tấn công, ngả người ra sau gần nằm ngang, chân vung qua đầu; bóng bay về khung đối phương, có lời hô MÓC BÓNG! |
+| Sút căng | J khi bóng ở xa mũi chân; bóng trên cỏ đi căng thấp | lấy đà (chân ra sau) → chạm bóng → theo đà (chân lên cao) → thu chân |
+| Hất bổng | J khi bóng trên cỏ sát mũi chân | chân xúc dưới bóng, người ngả sau |
+| Vô-lê | J khi bóng ở trên gối hoặc đang bay | nghiêng người, đùi ngang hông |
+| Móc bóng chổng ngược | Nhảy, chờ bóng tới ngay trên đầu, bấm J | quay lưng về khung đang tấn công, ngả người ra sau gần nằm ngang, chân vung qua đầu; bóng bay về khung đối phương, có lời hô MÓC BÓNG! |
 | Đánh đầu | Bóng chạm đầu | ngửa cổ rồi gật đầu |
 | Đệm ngực / đệm đùi | Đứng yên trên cỏ, đón bóng chậm (dưới 260 px/s) bay tới từ phía trước | ưỡn ngực hoặc nâng đùi; bóng chết lại rơi trước chân. Bóng mạnh hơn thì vẫn bật ra |
 | Dắt bóng | Chạy khi bóng lăn trước chân | bước ngắn, mũi giày đẩy bóng |
@@ -140,14 +140,14 @@ Mở [sân thử trên máy](http://127.0.0.1:8822/).
 
 | Người chơi | Trái / phải | Nhảy | Sút | Super khi bật |
 |---|---|---|---|---|
-| P1, áo xanh | A / D | W | S | I |
+| P1, áo xanh | A / D | W | J | I |
 | P2, sân phải | ← / → | ↑ | ↓ | L |
 
 ## Chơi thử
 
 1. Chọn **Trận 60 giây** hoặc một tình huống dựng sẵn. **Đổi phía tình huống** phản chiếu vị trí và vận tốc ban đầu của cả hai người và quả bóng.
 2. Chọn A, B hoặc C. Ở A, cú sút có hai góc cố định: bóng dưới gối đi căng, bóng trên gối đi lốp. Ở B, góc đi theo đường từ chân tới bóng: chạm càng cao thì càng bổng. Cũng có thể đón bằng trán lúc bật nhảy. C dùng cùng vật lý với B và thêm phản hồi hình/tiếng. Thử C với Super tắt trước.
-3. Bấm **Vào trận**. Tiến vào tầm sút để thấy mũi tên sát bóng và đoạn quỹ đạo ngắn trước khi bấm S hoặc ↓. P1 có dấu tròn xanh và P2 có dấu vuông vàng. Vạch ngang báo chạm cỏ, hình thoi báo chạm xà hoặc biên. Cầu thủ chọn phía có bóng khi bấm sút. Bóng ngay dưới người đi về hướng tấn công. Trong bài **Cứu bóng sát xà**, thử đứng im một lượt rồi nhảy khi bóng đến gần để so sánh. Bóng phải qua vạch toàn bộ. Tỷ số ngang nhau khi hết giờ là hòa. Trong trận, Esc mở tạm dừng. **Chơi lại từ đầu** đặt lại cả điểm, giờ và tình huống. Sau bàn thắng sân tự giao bóng lại, ở C có thể bỏ qua ăn mừng.
+3. Bấm **Vào trận**. Tiến vào tầm sút để thấy mũi tên sát bóng và đoạn quỹ đạo ngắn trước khi bấm J hoặc ↓. P1 có dấu tròn xanh và P2 có dấu vuông vàng. Vạch ngang báo chạm cỏ, hình thoi báo chạm xà hoặc biên. Cầu thủ chọn phía có bóng khi bấm sút. Bóng ngay dưới người đi về hướng tấn công. Trong bài **Cứu bóng sát xà**, thử đứng im một lượt rồi nhảy khi bóng đến gần để so sánh. Bóng phải qua vạch toàn bộ. Tỷ số ngang nhau khi hết giờ là hòa. Trong trận, Esc mở tạm dừng. **Chơi lại từ đầu** đặt lại cả điểm, giờ và tình huống. Sau bàn thắng sân tự giao bóng lại, ở C có thể bỏ qua ăn mừng.
 4. Riêng ở C, bật Super trong cấu hình, thử sút trượt rồi thử lại từ đầu để tập đỡ. Mỗi bên có một lượt kể cả khi hụt. **Giảm chuyển động** tắt rung, khựng hình, vệt va chạm và rung lưới.
 5. Trên laptop, thử đồng thời chạy, nhảy và sút ở cả hai ghế để phát hiện tổ hợp phím bị bàn phím bỏ sót. Ghi mẫu máy, hệ điều hành và trình duyệt.
 

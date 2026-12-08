@@ -230,7 +230,7 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   nút nào.
 - [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 4 làn của Piano
   (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.
-- [ ] **Bóng đá:** lần đầu tới sân, chọn **Thử một cú sút**: thẻ ghi "Sút" (không ghi phím S), sút vào rồi **Vào trận 60
+- [ ] **Bóng đá:** lần đầu tới sân, chọn **Thử một cú sút**: thẻ ghi "Sút" (không ghi phím J), sút vào rồi **Vào trận 60
   giây**. Trong trận, giữ → và Nhảy rồi chạm Sút nhiều lần thật nhanh: cú nào cũng ăn. Đang giữ nút thì chuyển sang ứng
   dụng khác: trận tự tạm dừng, quay lại không có nút nào kẹt.
 - [ ] **Piano (Tòa A), bằng bàn phím trên Web và trên điện thoại:** chơi trọn "Ode an die Freude" mức Dễ, lần đầu chạy

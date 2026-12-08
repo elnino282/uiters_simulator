@@ -252,15 +252,15 @@ layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "·"
 
-[node name="KeyS" type="Control" parent="Hud/Hints/Row"]
+[node name="KeyJ" type="Control" parent="Hud/Hints/Row"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_key")
-text = "S"
+text = "J"
 compact = true
 
-[node name="LabelS" type="Label" parent="Hud/Hints/Row"]
+[node name="LabelJ" type="Label" parent="Hud/Hints/Row"]
 layout_mode = 2
 text = "Sút"
 

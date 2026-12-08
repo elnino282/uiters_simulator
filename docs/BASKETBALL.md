@@ -139,8 +139,9 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
 **Cảm ứng** (`VersusTouchHud`, PD-068, Figma 112:294 / 63:201): bên trái Trái, Phải, Xuống (giả ném / thế thủ); bên
 phải **Ném** (nút lớn), Nhảy, Cướp, Lướt, Siêu; Tạm dừng ở góc trái trên. Nút chỉ hiện khi máy dùng cảm ứng
 (`TouchSettings`), và ẩn khi tạm dừng, hết trận hoặc khi máy đang làm mẫu trong Học chơi. Màn **Cách chơi** (cả trước
-trận lẫn mở từ màn tạm dừng) chỉ hiện điều khiển của máy đang dùng, không có tab: máy tính thấy phím và mẹo theo phím;
-màn cảm ứng thấy sơ đồ nút và mẹo gọi theo tên nút (Ném, Cướp, Siêu…). Bóng đá dùng chung trang này.
+trận lẫn mở từ màn tạm dừng) chỉ hiện điều khiển của máy đang dùng, không có tab: máy tính thấy bảng phím, màn cảm
+ứng thấy sơ đồ nút; trang chỉ nói nút nào làm gì, không có dòng mẹo, và khung giấy cao vừa nội dung. Bóng đá và cầu lông
+dùng chung trang này.
 
 ### 4.3 Động tác và hệ khắc chế
 **Chạy, nhảy, lướt**

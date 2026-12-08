@@ -12,7 +12,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_view")
-touch_tips = Array[String](["Giữ Ném rồi thả trong vùng xanh để ném · Càng xa vùng xanh càng hẹp", "Không bóng: bấm Cướp · Nhảy rồi bấm Cướp để cướp trên không", "Nhảy rồi giữ Ném để ném trên không · Sát rổ bấm Ném để úp rổ", "Thủ: cầm bóng thì giả ném, phòng thủ thì đứng chắn", "Đầy thanh: Siêu · Nhảy + Siêu = siêu ném trên không", "Trận 60 giây · Hòa thì hiệp phụ 15 giây"])
 metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 109:522 (15 · Hướng dẫn điều khiển v2), half scale"
 
 [node name="CourtBack" type="Node2D" parent="."]
@@ -83,9 +82,9 @@ horizontal_alignment = 1
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 60.0
+offset_top = 84.0
 offset_right = 624.0
-offset_bottom = 330.0
+offset_bottom = 84.0
 theme_type_variation = &"OnlinePanel"
 
 [node name="Rows" type="VBoxContainer" parent="Panel"]
@@ -319,121 +318,9 @@ size_flags_horizontal = 3
 text = "Siêu ném"
 autowrap_mode = 3
 
-[node name="Tips" type="VBoxContainer" parent="Panel/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 1
-
-[node name="Tip1" type="HBoxContainer" parent="Panel/Rows/Tips"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip1"]
-custom_minimum_size = Vector2(3, 3)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.768627, 0.423529, 0.337255, 1)
-
-[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip1"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineMeta"
-theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
-text = "Giữ J rồi thả trong vùng xanh để ném · Càng xa vùng xanh càng hẹp"
-
-[node name="Tip2" type="HBoxContainer" parent="Panel/Rows/Tips"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip2"]
-custom_minimum_size = Vector2(3, 3)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.768627, 0.423529, 0.337255, 1)
-
-[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip2"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineMeta"
-theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
-text = "Không bóng: J để cướp · Nhảy + J cướp trên không"
-
-[node name="Tip3" type="HBoxContainer" parent="Panel/Rows/Tips"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip3"]
-custom_minimum_size = Vector2(3, 3)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.768627, 0.423529, 0.337255, 1)
-
-[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip3"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineMeta"
-theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
-text = "Nhảy rồi giữ J để ném trên không · Sát rổ bấm J để úp rổ"
-
-[node name="Tip4" type="HBoxContainer" parent="Panel/Rows/Tips"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip4"]
-custom_minimum_size = Vector2(3, 3)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.768627, 0.423529, 0.337255, 1)
-
-[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip4"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineMeta"
-theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
-text = "S: cầm bóng thì giả ném, phòng thủ thì đứng chắn"
-
-[node name="Tip5" type="HBoxContainer" parent="Panel/Rows/Tips"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip5"]
-custom_minimum_size = Vector2(3, 3)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.768627, 0.423529, 0.337255, 1)
-
-[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip5"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineMeta"
-theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
-text = "Đầy thanh: I · Nhảy + I = siêu ném trên không"
-
-[node name="Tip6" type="HBoxContainer" parent="Panel/Rows/Tips"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="Bullet" type="ColorRect" parent="Panel/Rows/Tips/Tip6"]
-custom_minimum_size = Vector2(3, 3)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.768627, 0.423529, 0.337255, 1)
-
-[node name="Text" type="Label" parent="Panel/Rows/Tips/Tip6"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlineMeta"
-theme_override_colors/font_color = Color(0.133333, 0.12549, 0.203922, 1)
-text = "Trận 60 giây · Hòa thì hiệp phụ 15 giây"
-
 [node name="Spacer" type="Control" parent="Panel/Rows"]
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
-size_flags_vertical = 3
 mouse_filter = 2
 
 [node name="Actions" type="HBoxContainer" parent="Panel/Rows"]
