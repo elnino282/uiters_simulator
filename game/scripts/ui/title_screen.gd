@@ -51,6 +51,7 @@ var _touch_enabled: bool = false
 
 
 func _ready() -> void:
+	MobilePlatform.configure_back_handling(get_tree())
 	apply_platform(OS.has_feature("web"))
 	PixelScale.apply(get_window())
 	_start.pressed.connect(_on_start_pressed)
@@ -108,7 +109,7 @@ func _process(_delta: float) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and MobilePlatform.claim_go_back_request():
 		_on_quit_pressed()
 
 

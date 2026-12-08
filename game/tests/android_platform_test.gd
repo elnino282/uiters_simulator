@@ -466,3 +466,25 @@ func _test_shell_back_navigation() -> void:
 
 	game.queue_free()
 	await ticks(1)
+
+	# 12. Android Back configuration disables SceneTree auto-quit on Back so hardware Back never force-exits mid-game.
+	var tree := root.get_tree()
+	var prev_auto_quit: bool = tree.auto_accept_quit
+	var prev_back_quit: bool = tree.quit_on_go_back
+	MobilePlatform.configure_back_handling(tree, true)
+	check(not tree.auto_accept_quit and not tree.quit_on_go_back,
+			"MobilePlatform.configure_back_handling disables auto_accept_quit and quit_on_go_back on Android")
+	tree.auto_accept_quit = prev_auto_quit
+	tree.quit_on_go_back = prev_back_quit
+
+	# 13. Android OS WM_GO_BACK_REQUEST debounce absorbs duplicate same-press dispatches while allowing real second presses.
+	MobilePlatform.reset_back_debounce()
+	check(MobilePlatform.claim_go_back_request(1000, MobilePlatform.OS_BACK_DEBOUNCE_MS, true),
+			"First Android Back request at t=1000 is claimed")
+	check(not MobilePlatform.claim_go_back_request(1005, MobilePlatform.OS_BACK_DEBOUNCE_MS, true),
+			"Duplicate Android Back request 5ms later is coalesced")
+	check(not MobilePlatform.claim_go_back_request(1150, MobilePlatform.OS_BACK_DEBOUNCE_MS, true),
+			"Duplicate Android Back request inside 200ms window is coalesced")
+	check(MobilePlatform.claim_go_back_request(1250, MobilePlatform.OS_BACK_DEBOUNCE_MS, true),
+			"Subsequent Android Back request after 200ms window is claimed")
+	MobilePlatform.reset_back_debounce()
