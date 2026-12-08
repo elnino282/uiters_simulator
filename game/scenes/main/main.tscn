@@ -297,6 +297,151 @@ visible = false
 process_mode = 4
 metadata/note = "Generated v01 rows, replaced in this scene by World/GateFrontage. process_mode disabled removes their bodies from physics."
 
+[node name="Tree_tree_e0fe5f2c" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_7e72af32" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_9c38ea49" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_0a86979d" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_53a86380" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_41814c33" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_c9683d4c" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_25cea917" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_d1902ee6" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_2f17ce1c" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_aa84219c" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_bcae7400" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_706206c2" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_e50f218b" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_92ce1e92" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_56073572" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_26db4f19" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_5f561065" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_d2f24d55" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_7e6b911d" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_7a94a7f4" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_44616fe0" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_0f6013ce" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_cc22da13" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_eca33ee9" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="vegetation_09718fd3" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
+
+[node name="vegetation_2266b0ca" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
+
+[node name="vegetation_8c3f0e03" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
+
+[node name="vegetation_e48cbb80" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
+
+[node name="vegetation_aedfe33d" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
+
 [node name="LeftGateLeaf" parent="World/GateAArtSet/Gate"]
 visible = false
 process_mode = 4
@@ -4455,6 +4600,37 @@ position = Vector2(-430, -1815)
 
 [node name="Conifer2" parent="World/Landscape/ToaC" instance=ExtResource("29_tree_tall")]
 position = Vector2(-395, -1850)
+
+[node name="PlazaTree0" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-451, -2141)
+metadata/note = "PlazaTree0-9 (owner, 2026-12-08): evenly spaced trees in the planting beds of the plaza west of Tòa C, in place of the model's overlapping clusters (hidden Tree_tree_* overrides). Positions are game-only: along the bed axes of the ground v02 overlay."
+
+[node name="PlazaTree1" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-481, -2111)
+
+[node name="PlazaTree2" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-427, -2093)
+
+[node name="PlazaTree3" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-453, -2065)
+
+[node name="PlazaTree4" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-528, -2060)
+
+[node name="PlazaTree5" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-490, -2025)
+
+[node name="PlazaTree6" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-454, -1989)
+
+[node name="PlazaTree7" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-432, -1971)
+
+[node name="PlazaTree8" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-398, -1938)
+
+[node name="PlazaTree9" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-376, -1919)
 
 [node name="North" type="Node2D" parent="World/Landscape"]
 y_sort_enabled = true
