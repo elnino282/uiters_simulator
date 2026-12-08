@@ -34,7 +34,7 @@
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
 | 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042, nay là PD-044…048 |
 | 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 2 hiệp (bấm 4 ô màu · giơ tay giành quyền; hiệp 3 chạy thảm bỏ ngày 24/11), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm. Bước C8 mới có một câu màn chiếu hai nhịp; dự kiến thêm: màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
-| 22 | Minigame: bida | **Thiết kế 9/12, chưa có code**: 8 bi nhìn từ trên xuống ở bốn bàn Tòa A tầng 2; đấu máy ba mức và bạn bè 1v1 online tại bàn (giữ chỗ khi rớt mạng, đấu lại, không Elo, không mời từ xa); luật WPA rút gọn (không gọi lỗ, lỗi thì đối thủ đặt bi cái tự do, 30 giây mỗi cú khi online); giữ 640×360; art chính thức vẽ bằng script. PD-102, PD-103 chờ duyệt. Chi tiết ở [POOL.md](POOL.md) |
+| 22 | Minigame: bida | **Chốt 9/12, đã có code**: 8 bi nhìn từ trên xuống ở bốn bàn Tòa A tầng 2; đấu máy ba mức và bạn bè 1v1 online tại bàn (giữ chỗ khi rớt mạng, đấu lại, không Elo, không mời từ xa); luật WPA rút gọn (không gọi lỗ, lỗi thì đối thủ đặt bi cái tự do, 30 giây mỗi cú khi online); giữ 640×360; art chính thức vẽ bằng script (chưa làm, bàn và bi đang vẽ bằng code). PD-102, PD-103. Chi tiết ở [POOL.md](POOL.md) |
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
@@ -177,8 +177,8 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 
 ## 8. Còn mở [MỞ]
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
-- Ý tưởng minigame tiếp theo và địa điểm của chúng. Đã chốt chỗ: **bida, bi lắc, bóng bàn ở Tòa A tầng 2** (sảnh trò chơi và khu bóng bàn, bàn đã đặt sẵn, PD-093). Bida đã có thiết kế (dòng 22); bi lắc và bóng bàn chưa có luật chơi.
-- Bida (dòng 22): chấp nhận PD-102 và PD-103; màu nỉ và kích thước bàn chốt khi duyệt Figma; thử thách ngày cho bida chưa quyết ([POOL.md](POOL.md) mục 13).
+- Ý tưởng minigame tiếp theo và địa điểm của chúng. Đã chốt chỗ: **bida, bi lắc, bóng bàn ở Tòa A tầng 2** (sảnh trò chơi và khu bóng bàn, bàn đã đặt sẵn, PD-093). Bida đã chơi được (dòng 22); bi lắc và bóng bàn chưa có luật chơi.
+- Bida (dòng 22): khung Figma và màu nỉ, art chính thức, thử thách ngày cho bida chưa quyết ([POOL.md](POOL.md) mục 13).
 - Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày, danh hiệu "Chăm chỉ" (mục 2d, PD-070) và danh hiệu "Thủ khoa <môn>" theo tuần (+10 ĐRL) đã có; bằng khen khi qua môn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
 - Chụp ảnh / album: có giữ cho tab Sổ tay không (code còn, tắt khỏi luồng).

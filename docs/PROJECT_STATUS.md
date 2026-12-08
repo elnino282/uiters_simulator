@@ -72,7 +72,7 @@ máy người chơi không lưu gì.
 
 **Campus và nội thất.** Campus pixel art ngoài trời (scene sinh bằng builder), shell `game.tscn` nạp level qua
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
-Uiter": cổng A → bảo vệ → sảnh Tòa A (An đưa thẻ SV, Huy đưa áo polo UIT và chỉ sang cây đàn; tới cây đàn là xong; An hỏi "Thử 3 cú ném" thì mũi tên dẫn ra sân bóng rổ 1, "Tiếp tục khám phá" thì dẫn tới chỗ chơi gần nhất chưa ghé). Tòa A tầng 1 dựng lại theo video đi bộ của chủ dự án (PD-092): vào bằng bậc đá ở quảng trường là sảnh piano, rẽ phải là hành lang A.113, A.111, thang 1, A.109, hành lang khoa học ốp gỗ có poster, hành lang sau có chữ UIT, sảnh vườn, hộp gỗ A116/A118 có cây đàn ở góc, tủ thư, hành lang xanh, hành lang tây có phòng 123, sảnh kính màu có bàn dài, sảnh chính có quầy lễ tân (An, Huy và bàn phát thẻ đứng cạnh quầy); sảnh chính là cửa sau ra campus phía sau Tòa A. Thang 1 và thang 3 lên tầng 2 (có hỏi xác nhận), thang 2 vẽ đóng. Tòa A tầng 2 dựng theo video của chủ dự án (PD-093): lên thang 3 là chiếu nghỉ có ban công, sảnh trò chơi cao hai tầng có 4 bàn bida, 3 bàn bi lắc, xe đạp tập, tường panel cam xanh và thang đỏ lên gác lửng (gác lửng vẽ, mờ đi khi đi bên dưới, chưa lên được); đi dưới gác lửng sang sảnh học tập phía nam và thang 1, vòng qua sảnh học tập phía đông, sảnh cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu 4 bàn bóng bàn và hành lang tây. Bấm E ở bàn bida, bi lắc, bóng bàn thì báo minigame đang làm; thang lên tầng 3 đóng. Art tầng 2 đang chờ duyệt (`review`); chỗ khớp và chưa biết ghi ở mục Tòa A floor 2. Dùng chung (PD-050), camera theo người chơi; art vẽ bằng code, chủ dự án đã duyệt; chỗ khớp và chưa biết ghi trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1. Tòa C có ba lối vào (PD-090): cửa chính ở mép dưới sảnh tầng 1, người chơi vào là nhìn lên cổng torii; cổng torii vào từ phía sân bóng đá; cửa phía quán cafe vào tháp thang C. Ra bằng cửa chính, torii hoặc cửa tháp thang C (ra phía quán cafe). Sảnh tầng 1: hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, thang A ngắn có
+Uiter": cổng A → bảo vệ → sảnh Tòa A (An đưa thẻ SV, Huy đưa áo polo UIT và chỉ sang cây đàn; tới cây đàn là xong; An hỏi "Thử 3 cú ném" thì mũi tên dẫn ra sân bóng rổ 1, "Tiếp tục khám phá" thì dẫn tới chỗ chơi gần nhất chưa ghé). Tòa A tầng 1 dựng lại theo video đi bộ của chủ dự án (PD-092): vào bằng bậc đá ở quảng trường là sảnh piano, rẽ phải là hành lang A.113, A.111, thang 1, A.109, hành lang khoa học ốp gỗ có poster, hành lang sau có chữ UIT, sảnh vườn, hộp gỗ A116/A118 có cây đàn ở góc, tủ thư, hành lang xanh, hành lang tây có phòng 123, sảnh kính màu có bàn dài, sảnh chính có quầy lễ tân (An, Huy và bàn phát thẻ đứng cạnh quầy); sảnh chính là cửa sau ra campus phía sau Tòa A. Thang 1 và thang 3 lên tầng 2 (có hỏi xác nhận), thang 2 vẽ đóng. Tòa A tầng 2 dựng theo video của chủ dự án (PD-093): lên thang 3 là chiếu nghỉ có ban công, sảnh trò chơi cao hai tầng có 4 bàn bida, 3 bàn bi lắc, xe đạp tập, tường panel cam xanh và thang đỏ lên gác lửng (gác lửng vẽ, mờ đi khi đi bên dưới, chưa lên được); đi dưới gác lửng sang sảnh học tập phía nam và thang 1, vòng qua sảnh học tập phía đông, sảnh cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu 4 bàn bóng bàn và hành lang tây. Bấm E ở bàn bida thì mở minigame bida (mục Bida); ở bàn bi lắc, bóng bàn thì báo minigame đang làm; thang lên tầng 3 đóng. Art tầng 2 đang chờ duyệt (`review`); chỗ khớp và chưa biết ghi ở mục Tòa A floor 2. Dùng chung (PD-050), camera theo người chơi; art vẽ bằng code, chủ dự án đã duyệt; chỗ khớp và chưa biết ghi trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1. Tòa C có ba lối vào (PD-090): cửa chính ở mép dưới sảnh tầng 1, người chơi vào là nhìn lên cổng torii; cổng torii vào từ phía sân bóng đá; cửa phía quán cafe vào tháp thang C. Ra bằng cửa chính, torii hoặc cửa tháp thang C (ra phía quán cafe). Sảnh tầng 1: hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, thang A ngắn có
 tay vịn ngay bên trái cửa chính, hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, tháp thang B (đầu phải) và tháp thang C (đầu trái) vẽ gọn, có tay vịn và biển tên thang; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh), thang B và thang C (hai đầu hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 sân
 cầu lông phía tây (mỗi bãi một sân); mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
 giờ Việt Nam, buổi và % khám phá (10 nơi); trong nhà, dưới giờ có thêm dòng tên tòa và tầng (vd. "Tòa C tầng 2", lấy
@@ -128,9 +128,13 @@ PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md]
 vẫn còn. Chưa có: Học chơi từng bài, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và chưa ai thử trận online bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
-**Bida.** UIT 8-Ball Pool ở bốn bàn Tòa A tầng 2 mới có thiết kế, chưa có code: đấu máy ba mức và bạn bè 1v1 online, lõi
-vật lý tự viết, luật WPA rút gọn. PD-102 (module, vật lý, luật, máy, điểm vào) và PD-103 (online, `NetProtocol.VERSION` 18)
-đang `Proposed`. Bốn bàn vẫn báo "sắp có". Chi tiết và các bước P0a–P8: [POOL.md](POOL.md).
+**Bida.** UIT 8-Ball Pool ở bốn bàn Tòa A tầng 2 (PD-102, PD-103): bấm E ở bàn → Kiểu đấu → đấu máy ba mức hoặc
+**Bạn bè 1v1 online**. Lõi vật lý tự viết (trượt, lăn, xoáy trên, dưới, ngang), luật WPA rút gọn, đường ngắm, thanh
+lực, bảng xoáy, chuột, bàn phím và cảm ứng, 9 âm thanh tổng hợp. Đấu máy khi online lưu `pool_npc`. Online: server chạy
+trận, 30 giây mỗi cú, rớt mạng thì ghế được giữ 45 giây và vào lại nhận nguyên bàn, Rời trận là thua, đấu lại đổi người
+phá, trận lưu là `pool` (không Elo) và cộng ĐRL; cần `NetProtocol.VERSION` 18 nên server và bản Web phải deploy cùng
+lúc. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web và chơi thử trên điện thoại,
+thử thách ngày, Elo, lời mời, xem trận. Chưa ai chơi bằng tay, kể cả trận online. Chi tiết: [POOL.md](POOL.md).
 
 **Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 30 bài có quyền rõ ràng, ghi trong `MUSIC_CREDITS.md` (thêm hoặc gỡ bằng `tools/piano_song.py`; bài chưa xác minh quyền bị chặn ở CI và khi build; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
 xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
@@ -192,7 +196,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); art đã duyệt |
 | TB | Sân khấu mini và nội thất Tòa B (PD-091): tầng G, tầng 1 chưa mở | Đã dựng, art đã duyệt; tầng 1 chờ dữ liệu khảo sát |
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; bida xem dòng PL; bi lắc, bóng bàn chưa làm; tầng 3 chờ dữ liệu |
-| PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), các bước P0a–P8 trong [POOL.md](POOL.md) | P0a (spec và hai PD `Proposed`) đã viết; chưa có code; bước kế tiếp P0b (đo đối chứng lõi tự viết và `RigidBody2D`) chờ chấp nhận PD-102 |
+| PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Code xong: đấu máy, online 1v1 có giữ chỗ và đấu lại, âm thanh; chưa deploy; còn khung Figma, art chính thức, đo bản Web, chơi thử bằng tay |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area đa HUD, `BadmintonTouchHud`, fallback ngoại tuyến, preset Android) và đăng nhập Google trên Android đã có, còn chờ khóa phát hành và thử máy thật |
@@ -200,8 +204,9 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất: cả 135 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
-bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
+`game/tests/suites.txt` có 149 check Godot. Lần chạy đủ gần nhất ở máy là trước khi có bida (macOS, Godot 4.7.2, gồm
+check bản xuất Web): đạt. Mười suite bida cùng các suite mạng, shell và minigame mà bida đụng tới đã chạy riêng và đạt;
+cả danh sách chạy trên CI của mỗi PR, trong 3 shard. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
 ## Lỗi đã biết
@@ -231,8 +236,10 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 | Ai cũng tạo được nhiều tài khoản Google nên khóa tài khoản dễ bị lách | Chặn và báo cáo trong game; theo dõi `deploy/ctl.sh mod reports` |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
-| `NetServer` dài 632 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
-| `GameShell` dài 782 dòng (luồng màn online đã tách sang `OnlineScreensWiring`) | Tách tiếp phần tủ đồ và ngoại hình, hoặc phần HUD dưới, sang `*_wiring.gd` trước khi thêm tính năng vào shell |
+| `NetServer` dài 611 dòng (phần quản lý trận đã tách sang `ServerMatchHub`) | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
+| Ba registry trận online (`ServerMatches`, `ServerBadmintonMatches`, `ServerPoolMatches`) cùng một khuôn | Gộp lớp cơ sở chung trong một PR riêng (PD-103) |
+| Kết quả bida giữa trình duyệt (WASM) và server Linux chưa được so; client luôn theo snapshot của server nên lệch chỉ là bi giật nhẹ | Xem khi chơi thử online trên site public |
+| `GameShell` dài 729 dòng (luồng màn online đã tách sang `OnlineScreensWiring`, phần tạo minigame sang `MinigamesWiring`) | Tách tiếp phần tủ đồ và ngoại hình, hoặc phần HUD dưới, sang `*_wiring.gd` trước khi thêm tính năng vào shell |
 | `GameplayRoot` dài 214 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu; điểm minigame được server kiểm (PD-047) |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |
@@ -241,9 +248,9 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 ## Việc chờ chủ dự án
 
 1. PD-023 (sinh NPC theo roster) vẫn `Proposed`. PD-089 (`Proposed`): ghi nhận `GameShell` và `GameplayRoot` cùng là
-   gốc nối hệ thống (sửa PD-002 cho khớp code); chờ duyệt. PD-102 và PD-103 (`Proposed`): minigame bida và phần online
-   của nó ([POOL.md](POOL.md)); chấp nhận PD-102 thì mới bắt đầu bước P0b và viết code, PD-103 cần thêm duyệt
-   `NetProtocol.VERSION` 18.
+   gốc nối hệ thống (sửa PD-002 cho khớp code); chờ duyệt. Bida (PD-102, PD-103, [POOL.md](POOL.md) mục 10): chơi thử
+   theo [PLAYTEST.md](PLAYTEST.md), duyệt deploy (server và bản Web cùng lúc vì `NetProtocol.VERSION` 18), duyệt khung
+   Figma và màu nỉ, yêu cầu art chính thức, đo bản Web trên điện thoại.
 2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8, gồm các câu mới về tiến trình: nhịp ĐRL (hiện Năm 2 sớm nhất ngày 3),
    thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2); Tòa A tầng 3 và Tòa B tầng 1 cần video đi bộ hoặc ảnh khảo sát như Tòa A. Số phòng Tòa C
