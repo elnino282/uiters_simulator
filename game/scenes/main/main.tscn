@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://data/locations/loc_toa_a_front.tres" id="6_loc_toa_a"]
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="7_npc"]
 [ext_resource type="Resource" path="res://data/npcs/npc_student_binh.tres" id="9_binh"]
-[ext_resource type="Resource" path="res://data/npcs/npc_student_chi.tres" id="10_chi"]
 [ext_resource type="PackedScene" path="res://scenes/interaction/gate_checkpoint.tscn" id="16_gate_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/world/gate_barrier.tscn" id="17_gate_barrier"]
 [ext_resource type="Resource" uid="uid://riyjm2sk0m30" path="res://data/dialogue/gate_no_card.tres" id="18_gate_no_card"]
@@ -3877,10 +3876,6 @@ y_sort_enabled = true
 [node name="StudentBinh" parent="World/NPCs" index="0" unique_id=444396731 instance=ExtResource("7_npc")]
 position = Vector2(-466, -2262)
 definition = ExtResource("9_binh")
-
-[node name="StudentChi" parent="World/NPCs" index="1" unique_id=9401102 instance=ExtResource("7_npc")]
-position = Vector2(-1094, -2178)
-definition = ExtResource("10_chi")
 
 [node name="GateGuard" parent="World/NPCs" instance=ExtResource("7_npc")]
 position = Vector2(22, 8)

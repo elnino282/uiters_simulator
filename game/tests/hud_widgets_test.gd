@@ -521,24 +521,24 @@ func _test_main_scene() -> void:
 	var prompt := game.get_node("HUD/InteractionPrompt") as InteractionPrompt
 	var hud := game.get_node("HUD/QuestHud") as QuestHud
 	var box := game.get_node("HUD/DialogueBox") as DialogueBox
-	var chi := main.get_node("World/NPCs/StudentChi") as NPC
-	player.global_position = chi.global_position + Vector2(0, 30)
+	var binh := main.get_node("World/NPCs/StudentBinh") as NPC
+	player.global_position = binh.global_position + Vector2(0, 24)
 	await ticks(SLIDE_TICKS)
-	check(prompt.visible, "Main: prompt shows near Chi")
+	check(prompt.visible, "Main: prompt shows near Bình")
 	check_eq(prompt.get_parent_area_size(), Vector2(640, 360), "Main: prompt clamps against the 640x360 viewport")
-	var target := chi.get_node("Interactable") as Interactable
+	var target := binh.get_node("Interactable") as Interactable
 	var origin := target.get_global_transform_with_canvas().origin
-	check_eq(prompt.get_rect().get_center().x, origin.x, "Main: prompt centers over Chi under the real camera")
-	# Chi is a 16x32 paperdoll (G4): the prompt rises to her head through her marker height.
-	check_eq(target.marker_height, Paperdoll.HEAD_TOP + 4.0, "Main: Chi's marker sits 4 px above her 32 px head")
-	check_eq(prompt.get_rect().end.y, origin.y - Paperdoll.HEAD_TOP - 4.0, "Main: prompt stands above Chi under the real camera")
+	check_eq(prompt.get_rect().get_center().x, origin.x, "Main: prompt centers over Bình under the real camera")
+	# Bình is a 16x32 paperdoll (G4): the prompt rises to his head through her marker height.
+	check_eq(target.marker_height, Paperdoll.HEAD_TOP + 4.0, "Main: Bình's marker sits 4 px above his 32 px head")
+	check_eq(prompt.get_rect().end.y, origin.y - Paperdoll.HEAD_TOP - 4.0, "Main: prompt stands above Bình under the real camera")
 	await tap_action(&"interact")
 	await ticks(SLIDE_TICKS)
 	check(box.visible, "Main: dialogue opens")
 	check(not prompt.visible, "Main: prompt is hidden while the dialogue is open")
-	# Chi's two lines by Nhà ăn (chi_default).
-	await _next_line(box)
-	await _next_line(box)
+	# Bình's three lines and the reply to the first choice (binh_default).
+	for i in 4:
+		await _next_line(box)
 	await ticks(SLIDE_TICKS)
 	check(not box.visible and prompt.visible, "Main: prompt returns after the dialogue")
 	# The card's period is the clock's (Việt Nam time), so the two never disagree.
