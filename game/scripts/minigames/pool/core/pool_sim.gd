@@ -156,6 +156,14 @@ func is_at_rest() -> bool:
 	return true
 
 
+## Stops every ball where it is (a shot that ran past its time).
+func halt() -> void:
+	for ball in BALLS:
+		vel[ball] = Vector2.ZERO
+		roll[ball] = Vector2.ZERO
+		side[ball] = 0.0
+
+
 func on_table(ball: int) -> bool:
 	return potted[ball] == 0
 

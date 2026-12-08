@@ -62,6 +62,7 @@ suite | 1 | --script res://tests/badminton_netcode_test.gd | Badminton netcode o
 suite | 3 | --fixed-fps 60 --script res://tests/badminton_online_test.gd | Badminton online with a real server (lobby, match, forfeit, saved result, shell, lost connection; PD-101)
 suite | 13 | --script res://tests/pool_physics_test.gd | Pool physics (table, rack, shot numbers, energy, 1000 breaks, repeatable, snapshot, follow and draw, side spin, pockets, aim; PD-102)
 suite | 1 | --script res://tests/pool_perf_test.gd | Pool performance (work of a break, time of a tick; PD-102)
+suite | 2 | --script res://tests/pool_rules_test.gd | Pool rules (verdict table, break, groups, fouls, ball in hand, the 8, shot clock, forfeit, snapshot; PD-102)
 suite | 1 | --script res://tests/basketball_core_test.gd | Basketball core (G6a)
 suite | 1 | --script res://tests/shot_camera_test.gd | Ném bóng camera (G6a)
 suite | 3 | --fixed-fps 60 --script res://tests/shootout_test.gd | Ném bóng (G6a)
