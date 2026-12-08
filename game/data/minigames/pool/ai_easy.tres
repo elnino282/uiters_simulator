@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PoolAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pool/ai/pool_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_id = &"easy"
+display_name = "Dễ"
+rival_name = "Minh"
+aim_error = 0.75
+power_error = 0.12
+mistake_chance = 0.2
+break_power = 0.85
+trials = 0
+powers = PackedFloat32Array(0.4)
+use_spin = false
+position_weight = 0.0
+safety_weight = 0.0
+max_cut = 50.0
+think_ticks_min = 60
+think_ticks_max = 120

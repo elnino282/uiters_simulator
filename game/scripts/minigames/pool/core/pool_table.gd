@@ -48,6 +48,8 @@ var pockets := PackedVector2Array()
 var pocket_radii := PackedFloat32Array()
 ## The middle of each pocket's mouth: where a ball is sent to pot it.
 var pocket_mouths := PackedVector2Array()
+## The way into each pocket, out of the table: a ball travelling along it goes straight in.
+var pocket_axes := PackedVector2Array()
 var _built := false
 
 
@@ -74,6 +76,7 @@ func build() -> PoolTable:
 				pockets.append(Vector2(mid, y - sy * side_depth))
 				pocket_radii.append(side_radius)
 				pocket_mouths.append(Vector2(mid, y))
+				pocket_axes.append(Vector2(0.0, -sy))
 				for lean: float in [1.0, -1.0]:
 					_add_jaw(Vector2(mid - lean * side_gap, y), Vector2(lean * sin(side_angle), -sy * cos(side_angle)),
 							Vector2(mid, y))
@@ -84,6 +87,7 @@ func build() -> PoolTable:
 			pocket_radii.append(corner_radius)
 			var mouth := Vector2(x + sx * corner_gap * 0.5, y + sy * corner_gap * 0.5)
 			pocket_mouths.append(mouth)
+			pocket_axes.append(Vector2(-sx, -sy).normalized())
 			_add_jaw(Vector2(x + sx * corner_gap, y), Vector2(-sx * cos(corner_angle), -sy * sin(corner_angle)), mouth)
 			_add_jaw(Vector2(x, y + sy * corner_gap), Vector2(-sx * sin(corner_angle), -sy * cos(corner_angle)), mouth)
 	return self

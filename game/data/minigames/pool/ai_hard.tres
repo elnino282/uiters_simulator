@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PoolAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pool/ai/pool_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_id = &"hard"
+display_name = "Khó"
+rival_name = "Quân"
+aim_error = 0.22
+power_error = 0.04
+mistake_chance = 0.07
+break_power = 1.0
+trials = 8
+powers = PackedFloat32Array(0.3, 0.5, 0.75)
+use_spin = true
+position_weight = 0.6
+safety_weight = 0.6
+max_cut = 72.0
+think_ticks_min = 45
+think_ticks_max = 90
