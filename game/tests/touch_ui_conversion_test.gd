@@ -12,6 +12,7 @@ func run_tests() -> void:
 	TouchSettings.reset_session_touch()
 	await _test_title_login_connection()
 	await _test_character_and_room_compose_bars()
+	await _test_compose_bar_finger_tap()
 	await _test_campus_hud_prompt_quest_dialogue_sign()
 	await _test_chat_and_menus()
 	await _test_shootout_and_versus_menus()
@@ -61,6 +62,16 @@ func _press_at(pos: Vector2, index: int = 0) -> void:
 	up.position = pos
 	Input.parse_input_event(up)
 	await ticks(1)
+
+
+## A finger's tap as a phone sends it: the engine adds the emulated click before each touch event.
+func _finger_tap(pos: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var touch := InputEventScreenTouch.new()
+		touch.pressed = pressed
+		touch.position = root.get_final_transform() * pos
+		Input.parse_input_event(touch)
+		await ticks(2)
 
 
 func _test_title_login_connection() -> void:
@@ -140,6 +151,40 @@ func _test_character_and_room_compose_bars() -> void:
 	await ticks(1)
 	check_eq(joins, [["Lan", "K7F2QA"]], "A07: Vào button submits the entered room code")
 	room.get_parent().free()
+
+
+func _test_compose_bar_finger_tap() -> void:
+	var char_scr := await _mount_control("res://scenes/ui/character_screen.tscn") as CharacterScreen
+	char_scr.set_touch_enabled(true)
+	char_scr.open("An", &"major_se")
+	await ticks(2)
+	var name_input := char_scr.get_node("%NameInput") as LineEdit
+	var bar := char_scr.get_node("TouchComposeBar") as TouchComposeBar
+	var name_at := name_input.get_global_rect().get_center()
+	var closes := record(bar.closed)
+	var presses: Array[String] = []
+	var note_press := func(event: InputEvent) -> void:
+		if event.is_pressed():
+			presses.append("%s %s" % [event.get_class(), event.device == InputEvent.DEVICE_ID_EMULATION])
+	name_input.gui_input.connect(note_press)
+
+	await _finger_tap(name_at)
+	check_eq(presses, ["InputEventMouseButton true", "InputEventScreenTouch false"],
+			"One finger tap reaches the field as an emulated click, then the touch")
+	check(bar.is_open_for(name_input), "A finger tap on the field opens the compose bar and it stays open")
+	check_eq(closes.size(), 0, "The second event of the tap does not close the bar")
+	check(bar._input.has_focus(), "The bar's own field has the focus, for the phone's keyboard")
+
+	var sent := record(char_scr.profile_submitted)
+	await _finger_tap((char_scr.get_node("%Continue") as Control).get_global_rect().get_center())
+	check(not bar.visible and closes.size() == 1, "A finger tap outside the bar closes it once")
+	check_eq(sent.size(), 0, "That tap does not press the button under the scrim")
+
+	await _finger_tap(name_at)
+	check(bar.is_open_for(name_input), "Tapping the field again opens the bar again")
+	await _finger_tap(name_at)
+	check(not bar.visible, "A tap over the field's place, under the scrim, closes the bar and does not reopen it")
+	char_scr.get_parent().free()
 
 
 func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
