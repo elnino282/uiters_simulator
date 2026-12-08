@@ -175,7 +175,8 @@ func on_round(peer_id: int, game: String, info: Dictionary) -> void:
 
 ## An online match was saved: every human player gets a minigame award (with a friend among the other players, +20%).
 ## `players`: [{peer_id, account_id, won}].
-func on_match(match_id: int, players: Array) -> void:
+## `game` is the one the seasonal multiplier looks up (basketball's by default; badminton passes its own, PD-101).
+func on_match(match_id: int, players: Array, game: String = ServerMatches.GAME) -> void:
 	for entry: Dictionary in players:
 		var peer_id := int(entry.peer_id)
 		if peer_id == 0 or not login.is_logged_in(peer_id):
@@ -185,7 +186,7 @@ func on_match(match_id: int, players: Array) -> void:
 			if int(other.account_id) != int(entry.account_id):
 				others.append(int(other.account_id))
 		var now := int(clock.call())
-		var factor := float(multiplier.call(ServerMatches.GAME)) if multiplier.is_valid() else 1.0
+		var factor := float(multiplier.call(game)) if multiplier.is_valid() else 1.0
 		var points := DrlRules.minigame_points(bool(entry.won), has_friend(int(entry.account_id), others), factor)
 		var used := accounts.drl_on_day(int(entry.account_id), DailyRules.day_of(now), [DrlRules.MINIGAME])
 		add(peer_id, DrlRules.MINIGAME, "match:%d" % match_id, DrlRules.capped_minigame(points, used))

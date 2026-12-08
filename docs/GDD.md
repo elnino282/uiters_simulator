@@ -83,7 +83,8 @@
 - **Thể lực và trượt cứu cầu (27/11):** vung hụt, smash và trượt tốn thể lực; hết hơi thì đánh yếu và không trượt được. Cầu thấp ngoài tầm chỉ cứu được bằng **Shift** (trượt), không còn tự cứu. Bấm đánh liên tục sẽ thua người đánh đúng nhịp.
 - **Khắc chế:** đối thủ đứng sâu thì bỏ nhỏ, lên lưới thì đánh sâu ra sau, cầu cao ngắn thì smash, đỡ smash phải chạm Perfect, đối thủ vừa trượt thì đánh vào khoảng trống.
 - **Trên campus (27/11):** hai bãi sân cầu lông ở phía tây (chủ dự án chỉ vị trí, chưa khảo sát), bấm E để vào: Kiểu đấu → độ khó → Cách chơi → trận → kết quả; người mới có Tập trả cầu (hai quả, không tính điểm). Kết quả lưu lên server khi online (`badminton_npc`), không tính Elo; sao và rally dài nhất lưu trên máy. Art và tiếng cầu lông ở mức bản nháp, chờ duyệt. Chi tiết và số liệu: [BADMINTON.md](BADMINTON.md).
-- **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, HUD cảm ứng, Học chơi từng bài, đấu online.
+- **Bạn bè 1v1 online (PD-101):** hai người cùng phòng đứng ở cùng bãi sân, chọn Bạn bè 1v1, gặp nhau ở phòng chờ, cả hai Sẵn sàng rồi chủ trận Bắt đầu. Server chạy trận và quyết định mọi điểm; rời trận hoặc mất kết nối là thua ngay. Trận được lưu, không tính Elo, có cộng ĐRL.
+- **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, HUD cảm ứng, Học chơi từng bài; với online: Elo, lời mời, xem trận, vào lại trận.
 
 ### 2f. ĐRL & năm học (G12, PD-075…077; chi tiết [PROGRESSION.md](PROGRESSION.md))
 - **Điểm rèn luyện (ĐRL)** là tiền tệ duy nhất: chỉ tăng, server tính. Nguồn: nhiệm vụ đầu, tem địa điểm, lượt minigame (trần 20/ngày), thử thách ngày, buổi Lớp học (2 buổi/ngày), điểm danh ở cổng, quay lại sau ≥ 3 ngày; chơi cùng bạn +20%.
