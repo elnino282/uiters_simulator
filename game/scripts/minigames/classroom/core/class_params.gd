@@ -19,6 +19,8 @@ extends Resource
 @export var read_ms: int = 3000
 @export var reveal_ms: int = 2000
 @export var board_ms: int = 2000
+## The reveal of a projector question (C8): its clip plays the explanation.
+@export var clip_reveal_ms: int = 3500
 ## The final ranking stays up this long before the next lobby.
 @export var result_ms: int = 10000
 ## The top three stand on the podium this long before the result (C6); 0 skips the podium.

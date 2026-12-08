@@ -1,0 +1,9 @@
+# Sakura Sakura (Japanese traditional, Edo period). Own left hand.
+bpm 88
+bar 4
+lh fifth
+[a]
+melody: A4q A4q B4h | A4q A4q B4h | A4q B4q C5q B4q | A4q B4e A4e F4h | E4q C4q E4q F4q | E4q E4e C4e B3h |
+  A4q B4q C5q B4q | A4q B4e A4e F4h | E4q C4q E4q F4q | E4q E4e C4e B3h |
+  A4q A4q B4h | A4q A4q B4h | E4q F4q B4e A4e F4q | E4w
+chords: A5 | A5 | A5 | D5 | A5 | E5 | A5 | D5 | A5 | E5 | A5 | A5 | D5 | E5

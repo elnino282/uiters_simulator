@@ -13,7 +13,7 @@
     "ĐH Huế"
    ],
    "answer": 0,
-   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
   },
   {
    "id": "q_uit_002",
@@ -26,7 +26,8 @@
     "2016"
    ],
    "answer": 1,
-   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+   "why": "UIT được thành lập ngày 8/6/2006.",
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
   },
   {
    "id": "q_uit_003",
@@ -39,7 +40,7 @@
     "Trường ĐH Kinh tế - Luật"
    ],
    "answer": 0,
-   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
   },
   {
    "id": "q_uit_004",
@@ -52,20 +53,22 @@
     "Tourism"
    ],
    "answer": 0,
-   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9). University of Information Technology."
+   "why": "UIT là viết tắt của University of Information Technology.",
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
   },
   {
    "id": "q_uit_005",
    "kind": "text",
    "text": "UIT nằm trong khu nào?",
    "choices": [
-    "Làng Đại học ĐHQG-HCM (Thủ Đức)",
+    "Khu đô thị ĐHQG-HCM",
     "Khu Công nghệ cao Hòa Lạc",
     "Trung tâm Quận 1, TP.HCM",
     "Thành phố Cần Thơ"
    ],
    "answer": 0,
-   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+   "why": "Địa chỉ trường bắt đầu bằng Khu đô thị ĐHQG-HCM.",
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
   },
   {
    "id": "q_uit_006",
@@ -78,7 +81,7 @@
     "uit.org"
    ],
    "answer": 0,
-   "note": "Sự thật về UIT, chờ chủ dự án xác nhận (C9)."
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
   }
  ]
 }

@@ -37,7 +37,8 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 - **Builds** (`game/export_presets.cfg`). `Web` and `Web Hosted` (feature `hosted`: the server is the page's own host
   at `/ws`), `Head Football Playtest` (Web, the playtest scene), `Linux Server` (`dedicated_server=true`), and
   `Android` (debug APK, `arm64-v8a`, `INTERNET`, `window/handheld/orientation=4`, `keep_screen_on.mobile`,
-  `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override). Web and Android presets exclude
+  `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override), and `Android Hosted` (Gradle, feature
+  `android_hosted`, with the sign-in plugin; `android/build.sh`). Web and Android presets exclude
   `tests/`, `scenes/tests/` and `addons/godot-sqlite/`. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
   the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, and Android USB debug APK build are in
   [DEPLOYMENT.md](DEPLOYMENT.md).
@@ -54,10 +55,10 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   come from the shared `ItemCatalog` (`data/items/item_catalog.tres`, PD-079); the quest is
   `data/quests/quest_orientation_day.tres`.
 - `Net` (`NetClient`), `PlayerPicker` (finds a room member under the pointer) and `BubbleArranger` (each frame,
-  lifts the chat bubbles of the characters in view clear of each other and folds the rest to "…", using the pure
-  `BubbleLayout`).
+  lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
+  folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel`, `EmoteBar` (six preset lines sent through the chat), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
@@ -74,7 +75,7 @@ screens (auth_info, a refused login, a stopped resume, join and create with the 
 the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
-text size, bubbles, join lines). The shell clears the log only when the player joins a different room.
+text size, bubbles, join lines; `EXPRESSIONS_*`: `shows_expressions(peer)` decides whether a clap and the offer to clap show). The shell clears the room's conversation only when the player joins a different room.
 
 **Modes (PD-033, PD-044).** `ModeController` (`scripts/gameplay/mode_controller.gd`) allows one mode at a time:
 `EXPLORE`, `DIALOGUE`, `MAP`, `PHOTO`, `MENU`, `MINIGAME`. An overlay `request()`s a mode from `EXPLORE` and
@@ -84,8 +85,8 @@ online, so nothing pauses the tree.
 **Levels.** A level is a hand-owned scene with a `LevelFacade` child (`scripts/world/level_facade.gd`) at its root.
 The facade is the only thing the shell reads: `level_id`, `player`, `detector`, `hint_sensor`, `locations`, `npcs`,
 `gate`, `campus_map`, `net_lobby`, `presence`, `bench_seats`, `readable_signs`, `spawns` (`Marker2D` children named by spawn ID),
-`exits`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd` and `decorations`. Optional entries stay
-empty. `LevelHost.level_loaded(facade)` tells the shell; `GameShell._on_level_loaded` connects doors, minigame
+`exits`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd`, `projector`, `lesson_sign` and `decorations`.
+Optional entries stay empty. `LevelHost.level_loaded(facade)` tells the shell; `GameShell._on_level_loaded` connects doors, minigame
 entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` rebinds the simulation. `LevelLinks`
 (`scripts/gameplay/level_links.gd`) records every connection to the bound level so the next bind undoes them first.
 
@@ -160,7 +161,9 @@ not let in and `ConnectionScreen` tells it to reload.
 `--google-client-id`, and the debug-only `--dev-login`, `--dev-mssv=<8 digits>` and `--event-now=<id>`. The client
 takes its server URL from `--server`, then the page query `?server=`, then the project setting
 `uiters/network/server_url` (`same-origin` in the hosted export). The server pings each client every 30 s
-(`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. A private room is freed when its last member leaves;
+(`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. On the Web a page being left (`pagehide`) closes its
+connection (`NetClient.drop`): a browser that keeps the page (bfcache) keeps the connection too, and the account would
+stay "in the game". A private room is freed when its last member leaves;
 when that member's connection ended instead, only after `empty_room_grace` (60 s), so that `ConnectionWiring` can
 put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 
@@ -191,6 +194,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
+| `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
 
@@ -199,50 +203,72 @@ characters), `NetMovementRules` (speed cap on submitted positions after the firs
 campus collision),
 `LoginRules`, `FriendRules`, `EloRules`, `RateLimit` (token bucket).
 
-**Login (PD-048).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google Identity
-Services bridge in `web/shell.html` for an ID token; `ServerLogin` checks it with `GoogleIdToken` (RS256 signature,
-`aud`, expiry, a verified `@gm.uit.edu.vn` account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call
-to Google per login. The MSSV comes from the email (`LoginRules.mssv_from_email`). A new account goes through the
-character creator before the room screen.
+**Login (PD-048, PD-100).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google
+Identity Services bridge in `web/shell.html` for an ID token; on Android `AndroidSignIn` asks the plugin of
+`android/uiters_signin` (Credential Manager), which the export plugin `addons/uiters_signin` adds to Gradle exports.
+`ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email; any Google
+account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
+(`GoogleIdToken.is_uit`) has the MSSV of its email (`LoginRules.mssv_from_email`); any other account gets a made-up
+`YY99xxxx` (`LoginRules.guest_mssv`) once. Other players never receive an MSSV. A new account goes through the character
+creator before the room screen.
 
 **Sessions and logout (PD-088).** After a Google or dev login `ServerLogin` issues a session: 32 random bytes, hex, sent
 to that client only (`NetLobby.send_session`); the server keeps only its SHA-256 in `sessions` (30 days, extended on
 every session login). A later login of kind `session` (`NetLobby.LOGIN_SESSION`) skips Google; an unknown or expired
 token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google login for the session, so the
 automatic reconnect works after the Google token expires. In the shell `SessionWiring` keeps the token in
-`LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build); `OnlineScreensWiring` tries it
+`LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build), or on Android in the plugin,
+encrypted under a Keystore key (`SessionVault`); `OnlineScreensWiring` tries it
 on `auth_info`, and `SessionWiring` forgets it when it is refused. Đăng xuất (Cài đặt, room screen) sends `_logout`:
 the server deletes the session, takes the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
-connection; the client does not treat that as a lost connection, signs Google out on the Web
-(`GoogleSignInWeb.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
+connection; the client does not treat that as a lost connection, signs Google out
+(`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
 Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
 
-**Friends (PD-058).** `NetFriends` carries list, request, answer, removal and invite RPCs; `ServerFriends` applies
+**Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
+player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
+`players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
+`web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept.
+
+**Friends (PD-058).** `NetFriends` carries list, request, answer and removal RPCs; `ServerFriends` applies
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
 the invite list of the versus lobby.
 
 **Moderation (PD-084).** `NetFriends` also carries `_block` and `_report` (a room member, by peer) and `_unblock`
-(by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`
-and `ServerMatches` the check. `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
+(by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`,
+`ServerMeets`, `ServerMatches` and `ServerPiano` the check. A block also ends what waits between the two
+(`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
 `deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days). On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
-hidden peers; the Bạn bè tab lists the blocked players with Bỏ chặn.
+hidden peers until the next room; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
-**Meeting invitations (PD-085).** The `MiniCard`'s Rủ chơi sends `NetFriends.meet(peer, spot)` (places in
-`MeetRules`); `ServerFriends.meet` checks and forwards it, `meet_reply` tells the inviter "coming" or "busy" once.
-`MeetWiring` (shell) shows the offer on `InviteCard` (with the inviter's level when it is another one) and, on Đồng ý,
-points `GuidanceWiring.set_meet_target` at the play spot or the inviter (their `LevelPresence` stand-in on a shared
-floor) until the player arrives. `MeetWiring.place_of` works the place out from the level the player is in: in another
+**Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ gặp sends `NetFriends.meet(peer, spot)` (places in
+`MeetRules`); `ServerMeets` gives every invitation an id and an end (120 s, at most five waiting per player, none
+replacing another's) and tells both players each `MeetRules.State` (`NetFriends.meet_changed`). On the client
+`MeetWiring` (shell) keeps them in `MeetInbox` with the basketball invitations: `InviteCard` shows one at a time while
+exploring, the Bạn bè tab lists them, and `InviteBadge` counts them over a minigame or a dialogue. Only the server's
+ACCEPTED starts the walk: `MeetWiring` points `GuidanceWiring.set_meet_target` at the play spot or the inviter (their `LevelPresence` stand-in on a shared
+floor) until the player arrives, cancels or the inviter leaves. `MeetWiring.place_of` works the place out from the level the player is in: in another
 level it is the door or stair towards it (`LevelFacade.exit_to`, from the inviter's replicated `level_id`, or out to the
 campus for a play spot), again every 0.5 s and on each level load. The profile card carries `common` (same major, same
 cohort).
 
-**Private messages (PD-086).** `NetFriends.whisper(account, text)` → `ServerFriends.whisper` (friends only, no block,
+**Private messages (PD-086).** `NetFriends.whisper(account, text, id)` → `ServerFriends.whisper` (friends only, no block,
 any room) checks the text with `ServerChat.screen` and sends `WHISPER_IN` to the friend and `WHISPER_OUT` back;
-`ChatWiring` writes them in the log. The Bạn bè tab's Nhắn riêng opens `ChatPanel.start_whisper`; `FriendsWiring` puts a
-dot on the Bạn bè tab while requests wait.
+`ChatWiring` writes them in that friend's conversation. Nhắn riêng in the Bạn bè tab or on a friend's `MiniCard` opens
+`ChatPanel.start_whisper`; `FriendsWiring` puts a dot on the Bạn bè tab while requests wait.
+
+**Conversations and confirmed sending (PD-097).** `ChatPanel` shows one conversation of its `ChatConversations` at a time
+(the room, or a friend by account id), each with its own lines, unread count and draft. `ChatWiring` puts every message
+the player sends in its `ChatOutbox` under a random number, sends it, and clears it when the server's copy comes back
+(`NetClient.chat_confirmed`, `WHISPER_OUT`); a refusal, a lost connection or 5 s without an answer leaves it as "Chưa
+gửi". `ServerChat.already_sent` recognises a number sent again and only confirms it.
+
+**Emoji.** `twemoji_upl.ttf`, a colour subset built by `game/art_source/ui_font_emoji_v01/make_emoji_font.py`, is the
+fallback of the body fonts in `ui_theme.tres`. `ChatEmoji.PICKER` is the chat box's drawer. `ChatRules.fit` cuts a line
+at 120 code points without splitting an emoji; it is written out because the Web build lacks the TextServer's ICU data.
 
 **Bench seats (PD-087).** The campus's `BenchSeats` (`LevelFacade.bench_seats`) gives each bench two "Ngồi" seats;
 sitting sends `NetClient.set_on_bench` → `NetRoom._submit_bench`, and `RemotePlayer.on_bench` (replicated) draws the
@@ -254,20 +280,25 @@ its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame
 difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
 player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). Accepted rounds may grant items through
-`ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`). The save answer also carries the details of the
+`ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`). A round the database cannot write is answered
+as a refused one (`Refusal.NOT_SAVED`): no item, no signal. The save answer also carries the details of the
 player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước"), and
 `BasketballWiring` pairs the daily list that follows a saved round with the one before it for the result's challenge
 line (`ShootoutResult.challenge_line`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **7**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`SCHEMA_VERSION` is **8**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
-expiry). Multi-row writes go through `transaction()`.
+expiry), `piano_letters`. Multi-row writes go through `transaction()`.
 
 **Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
-`MatchClient` predicts the local athlete, interpolates the rest 100 ms behind and resends recent Intents (PD-055).
+`MatchClient` predicts the local athlete (run, jump and shot meter, `MatchSim.predict`), interpolates the rest 100 ms
+behind, holds each event until the tick on show, and resends recent Intents (PD-055). `Intent.CANCEL` says the player
+lost the keys (focus, menu, stalled link), which is not a release: a held shot comes down. After a stall `ServerMatch`
+drains its Intent queue without losing a press. A match whose two people are both gone is cancelled and not saved; a
+match the database refused is sent with `saved: false` and no Elo.
 Rated matches change Elo (`EloRules`, game ID `basketball_versus`). In-match chat is the room chat (PD-054).
 
 Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
@@ -372,7 +403,7 @@ Options carry a 24x24 icon, a lock reason, `full_body`, `covers_hair` and `npc_o
 options are refused). `MajorList` (`data/avatar/majors.tres`) holds the majors for the card.
 
 **Screens.** `CharacterScreen` (the creator: preview, options, card; emits `profile_submitted`), `WardrobeScreen`
-(Thẻ SV and Tủ đồ sub-tabs; `look_saved` on close), `WardrobeStage` (the turning ×4 preview), `StudentCard` (one
+(the Thẻ SV and Tủ đồ tabs; `look_saved` on close), `WardrobeStage` (the ×5 preview), `StudentCard` (one
 card for login, Thẻ SV and `MiniCard`) and `LookPortrait` (a head-and-shoulders photo of a look for the shootout and
 piano results).
 
@@ -383,7 +414,9 @@ shader and key ramps as the paperdoll. `VersusArt.headgear_entries()` overlays g
 `assets/minigames/shared/headgear_v02/` on the `head` anchor (PD-080). In `scripts/minigames/shared/`: `AthleteHead`
 composes a head image on the CPU (scoreboard chips, `small()`), `AthleteFace` shows it at full size (lobby rows,
 result chips), `AthleteFigure` shows the whole athlete (the Thể thao preview of the creator and wardrobe), and
-`VersusHudBase` is the shared HUD base of the versus screens.
+`VersusHudBase` is the shared HUD base of the versus screens. With `AthleteFigure.outfit` (the wardrobe's stage only)
+`AthleteHead.figure()` swaps the jersey for the look's own top and puts its bottom under it, from the single-frame
+layers of `assets/minigames/shared/outfit_v01/` (`char_athlete_outfit_v01`); a match always draws the team jersey.
 
 **How looks travel.** The server sets `RemotePlayer.avatar_json` with the spawn and again when the look changes
 (`ServerProgress.look_changed`, or a profile saved from the wardrobe), so remote players and interior proxies draw
@@ -435,7 +468,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `ShotCamera`, an Arcade round and Luyện tập from the court menu. The aim's forgiveness (straight snap, release
   smoothing, the landing ring's warm-up) is pure logic in `ShotCamera`, `ShotSolver` and `ShootoutRules` tuned in
   `shootout.tres`, and so is the coaching word after a miss (`ShotSolver.aim_error`, `ShootoutRules.coach_word`);
-  `BallView`, `ShotFx` and `ShootoutHud` only draw it. Đối kháng (versus, PD-059…065): a 1v1 side view on
+  `BallView`, `ShotFx` and `ShootoutHud` only draw it. Godot's Web build reports the browser's `touchcancel` as a plain
+  release, so `ShootoutScreen` listens for it itself (`JavaScriptBridge`) to cancel the aim instead of throwing.
+  `ShootoutRules.weak_spot()` gives the result screen its Tập góc này; it stays on the client. Đối kháng (versus, PD-059…065): a 1v1 side view on
   `MatchSim` driven by `Intent`s from `LocalInput`, `AIInput`/`BasketballAI` or the network; Học chơi lessons are
   `TutorialLesson` data in `tutorial_course.tres`; `VersusFeel`, `VersusAudio` and `VersusSounds` add feel and sound
   without changing the match. Offline against the computer, or online through the court lobby (section 3).
@@ -445,20 +480,24 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
-  shared mode menu with Đá ngay and Thử một cú sút. "Bóng đá: giảm chuyển động" (`SettingsPage.FOOTBALL_REDUCED`) is read
-  when a match starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
+  shared mode menu with Đá ngay and Thử một cú sút. "Thể thao: giảm chuyển động"
+  (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball) or a shootout round starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
   not send `NOTIFICATION_APPLICATION_FOCUS_OUT`.
   Tests: `head_football_test`, `football_ai_test`, `football_balance_test`, `football_versus_test`,
   `football_tutorial_test`, `football_touch_test`.
 - **Badminton** ([BADMINTON.md](BADMINTON.md), PD-074). `BadmintonMatch`, `BadmintonFlight`, `BadmintonPlayer`,
   `BadmintonAI`; the playtest scene `BadmintonScreen` and its campus subclass `BadmintonVersusScreen` (plus
-  `BadmintonTouchHud` on touch screens). Against the computer; results reported as `badminton_npc`, stars and the
-  longest rally kept on the device.
+  `BadmintonTouchHud` on touch screens). Within a tick `BadmintonMatch` settles racket, net and floor in the order the
+  shuttle meets them; `forecast()` is that flight with nobody striking, read by the landing mark and the computer.
+  `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
+  Against the computer; results reported as `badminton_npc` (`BadmintonResult` shows the server's answer, or that none
+  came), stars and the longest rally kept on the device.
   Tests: `badminton_core_test`, `badminton_ai_test`, `badminton_balance_test`, `badminton_prototype_test`,
   `badminton_campus_test`, `badminton_touch_test`.
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`; `tools/piano_song.py` adds and removes
-  songs and keeps the record of where each is from. Four lanes at every difficulty; `assign_lanes` moves the tune one lane
+  songs and keeps the record of where each is from; `tools/music_rights.py` refuses a song whose rights are not verified
+  (in CI and before a release export). Four lanes at every difficulty; `assign_lanes` moves the tune one lane
   at a time. `piano_easy.tres` gives Dễ wider windows; its points stay those the server checks with. A chart may say how long its notes sound (`lengths`, `PianoVoices.play`). The latency offset from
   `PianoCalibration` is kept in `LocalSettings`. Online, `ServerPiano` relays a play to the people nearby, who hear it
   through `PianoListener`; their proxies sit at the piano. A saved song lets them clap (`PianoAudience`, `ClapCard`, PD-094). `PianoJam` (Đàn tự do) plays `PianoJamLoop` and five keys
@@ -471,16 +510,21 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `PianoMailWiring` talks to `ServerPianoMail` over `NetFriends`; kept in `piano_letters`.
   The song list (`PianoMenu`) shows what `PianoLibrary` (no nodes: search, favourites, order) finds; `PianoWiring` keeps
   that library between visits, saves the favourites in `LocalSettings` and asks for a board only once a song stays
-  chosen 0.2 s. The board's `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays a
-  song's first 10 s locally.
+  chosen 0.2 s. The board's `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays
+  10 s of a song locally, from its start or the chart's `preview_ms`.
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over
   `data/minigames/classroom/questions/<subject>.json`, `ClassBot`s). `NetClassroom` carries it; `ClassroomWiring`
   seats the player and drives `ClassroomScreen` and the level's `ClassroomCrowd`. Lessons are saved as scores; the
-  week's summed board names the Thủ khoa.
+  week's summed board names the Thủ khoa. After a press the screen says Đang gửi until the session's `heard`; back from a
+  hidden tab it asks for the state and takes the server's countdown. The room's `state` follows every question, so someone
+  who comes late reads where the lesson is. `--class-demo` (`NetConfig.class_demo`) makes every lesson the fixed set of
+  `data/minigames/classroom/demo_lesson.json` (`ClassSession.fixed_lesson`). A projector question (`kind: clip`) carries a
+  `ProjectorClip`, a pure description of its two beats; `state.screen` says which beat is on and how old it is, and a
+  `ProjectorView` draws it on the room's screen and in the HUD. The T1 hallway's `lesson_sign` follows `state.phase` only.
   Tests: `classroom_room_test`, `classroom_core_test`, `classroom_session_test`, `classroom_online_test`,
-  `classroom_scores_test`, `classroom_round2_test`, `classroom_events_test`.
+  `classroom_scores_test`, `classroom_round2_test`, `classroom_events_test`, `classroom_regression_test`.
 
 ## 8. Progression
 
@@ -495,8 +539,9 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items. `TitleRules.pick` chooses
-  the title over the name.
-- **Student card.** `StudentCard` shows name, major, MSSV and Khoá (`LoginRules.cohort`). `PlayerPicker` and
+  the title; it shows on the cards and in the wardrobe preview, not over the head.
+- **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
+  (`LoginRules.cohort`). `PlayerPicker` and
   `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn and the safety row (PD-084).
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
@@ -524,15 +569,18 @@ and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or
 time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either
 changes, or while the pointer is over it or after a click. Indoors a fixed line under the time names the level (its
 `LevelDefinition.display_name`, e.g. "Tòa C tầng 2"): `GameShell._on_level_loaded` passes it to
-`ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps, spells out their
-words for the first seconds and on hover, and each cap is a button that opens the map or the menu.
+`ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps
+with their words; each is a button that opens the map or the menu.
 
-**Esc menu (PD-057).** `GameMenu` has five tabs (`Tab`: `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`). The
-first is the `WardrobeScreen` and the second the level's own map (`CampusPixelMap`, with `MapSide`); the others are
+**Esc menu (PD-057).** `GameMenu` has six tabs (`Tab`: `CARD`, `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`).
+The first two are the pages of the `WardrobeScreen` (its `Page` values are the tab indices; Esc opens `CARD`, I opens
+`WARDROBE`) and the third the level's own map (`CampusPixelMap`, with `MapSide`); the others are
 `FriendsPage`, `NotebookPage` and `SettingsPage`. `MenuWiring` opens the right screen per tab and `MenuPages` fills
 the pages (Sổ tay gets the `DrlWiring` state and the `DailyWiring` challenges). The menu holds `MENU`; nothing pauses.
-Settings are saved on the device only (`LocalSettings`), at each change. The map tab checks first whether the level has
-a map: indoors it stays on the open tab and a toast says why. `CampusPixelMap` draws its building names as tags and
+Settings are saved on the device only (`LocalSettings`), at each change. Inside a building the map is the campus's:
+the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
+the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
+the open tab and a toast says why. `CampusPixelMap` draws its building names as tags and
 gate names beside their dots, kept inside the panel and clear of the player's pin, play spots, and each other
 (`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` outlines the matching tag
 (`place_focused`).
@@ -541,7 +589,8 @@ gate names beside their dots, kept inside the panel and clear of the player's pi
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
 finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions; `TouchUi`
 adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchComposeBar` keeps text entry
-above the virtual keyboard; `MobilePlatform` (static, no autoload) handles Android system Back
+above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
+closes on the touch only); `MobilePlatform` (static, no autoload) handles Android system Back
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
 `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
@@ -550,15 +599,15 @@ display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, 
 `ClockPanel.resized`), minigame HUDs, `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
 button active during `DEMO` while hiding `%Pad`, without shifting the centered note pad; an anchored chip moves by the inset and keeps
 its current size, so the folded quest chip and the clock's status line keep their own width), and `ClassroomScreen`
-(keeping lobby, question tiles, Giơ tay/Đúng/Sai, roll call, reveal/board, podium, result, teacher bar and Rời lớp inside the safe rect). `InteractionPrompt` keeps its 19 px visual
+(keeping lobby, question tiles, Giơ tay/Đúng/Sai, roll call, reveal/board, podium, result, review, teacher bar and Rời lớp inside the safe rect). `InteractionPrompt` keeps its 19 px visual
 bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `PianoMailbox`, and
 `FootballTutorial`'s `SkipDemo` expand action targets to 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
-guard). On Android without `--dev-login`
-or an OAuth plugin, `LoginScreen` shows `ANDROID_OAUTH_PENDING` and an `%Offline` fallback inside the `StudentCard`
-layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
+guard). On Android `LoginScreen` shows
+the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
+`%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
 `BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
-handles direct `InputEventScreenTouch`/`Drag` (releasing aim and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
+handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
 (and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts layout and safe area too. `ShellHudWiring` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
 asks a phone held upright to rotate.
 
@@ -593,7 +642,7 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
 
 - **`game/tests/suites.txt`** lists every Godot check in order, one line each: `kind | seconds | arguments | label`.
   Kinds: `import` (`--editor --quit`), `check` (exit 0 and no `SCRIPT ERROR`: the smoke run and the builder checks),
-  `export` (`export_overrides_check.gd`: the Web export keeps every scene's properties) and `suite`. A new suite is
+  `export` (`export_overrides_check.gd`: the Web and server exports keep every scene's properties and the data resources) and `suite`. A new suite is
   added here in the same change.
 - **`tools/run_godot_suites.py`** runs them: all in order locally, `--shard k/n` (CI uses 1/3…3/3), `--only <name>` and `--list`.
   The Godot binary comes from `--godot`, `$GODOT` or `godot` on PATH.

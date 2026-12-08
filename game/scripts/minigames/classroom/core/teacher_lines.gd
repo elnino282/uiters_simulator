@@ -14,21 +14,25 @@ const NO_HANDS := &"no_hands"
 const ROLL_CALL := &"roll_call"
 const ROLL_CALL_MISS := &"roll_call_miss"
 const CLOSE := &"close"
-const EVENTS: Array[StringName] = [OPEN, STREAK, ALL_WRONG, ALL_RIGHT, GOLDEN, NO_HANDS, ROLL_CALL, ROLL_CALL_MISS, CLOSE]
+const CLIP := &"clip"
+const EVENTS: Array[StringName] = [OPEN, STREAK, ALL_WRONG, ALL_RIGHT, GOLDEN, NO_HANDS, ROLL_CALL, ROLL_CALL_MISS, CLOSE, CLIP]
 ## The events whose lines may name a player.
 const NAMED: Array[StringName] = [STREAK, ROLL_CALL_MISS]
 
 ## The name on the bubble and in the HUD.
-@export var speaker: String = "Thầy Biến"
-@export var open: PackedStringArray = []
-@export var streak: PackedStringArray = []
-@export var all_wrong: PackedStringArray = []
-@export var all_right: PackedStringArray = []
-@export var golden: PackedStringArray = []
-@export var no_hands: PackedStringArray = []
-@export var roll_call: PackedStringArray = []
-@export var roll_call_miss: PackedStringArray = []
-@export var close: PackedStringArray = []
+@export var speaker: String = "Thầy Toàn"
+## A packed array's default must not be an array literal (`= []`): Godot 4.7.2's export then drops the .tres values.
+@export var open: PackedStringArray = PackedStringArray()
+@export var streak: PackedStringArray = PackedStringArray()
+@export var all_wrong: PackedStringArray = PackedStringArray()
+@export var all_right: PackedStringArray = PackedStringArray()
+@export var golden: PackedStringArray = PackedStringArray()
+@export var no_hands: PackedStringArray = PackedStringArray()
+@export var roll_call: PackedStringArray = PackedStringArray()
+@export var roll_call_miss: PackedStringArray = PackedStringArray()
+@export var close: PackedStringArray = PackedStringArray()
+## The projector question (C8).
+@export var clip: PackedStringArray = PackedStringArray()
 
 
 ## Every line of `event` (empty for an unknown event).

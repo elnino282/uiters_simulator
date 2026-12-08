@@ -8,9 +8,10 @@ extends Control
 ## tập). A swipe near the hoop's direction throws straight, and a steady hold ignores the jitter of lifting the finger
 ## (ShotCamera, ShotSolver.settled_swipe). While aiming, a landing ring marks where the throw meets the rim's height (in
 ## Luyện tập, and for the first throws of an Arcade round). Release to throw; a right click, Esc or a short swipe
-## cancels. Every shot ends with feedback (ShotFx, the rim and the net): a make slows the ball for a moment, its "+N"
-## flies into the score and a phone buzzes; a miss says what to fix with a low "ồ" from the crowd, and the ring keeps a
-## tick at that throw's power. When the clock runs out the horn sounds and "Hết giờ!" shows for TIME_UP_HOLD_SECONDS
+## cancels, and so does a touch the system takes away, changing the spot, and leaving the window or the tab (which also
+## pauses: a ball in the air waits and is counted once). Every shot ends with feedback (ShotFx, the rim and the net): a make slows the ball for a moment, its "+N"
+## flies into the score and a phone buzzes (the net first, its words and the crowd's cheer a moment later); a miss says
+## what to fix with a low "ồ" from the crowd, and the ring keeps a tick at that throw's power. When the clock runs out the horn sounds and "Hết giờ!" shows for TIME_UP_HOLD_SECONDS
 ## before the result, so the end of the round is seen and heard, not only a screen that changes.
 ## Esc or the pause button opens the minigame's own pause. Rules and flight come from the headless core
 ## (ShootoutRules, BallSim, ShotSolver); the signals drive the sounds (VersusAudio with the versus match's set).
@@ -42,6 +43,9 @@ const BUZZ_MAKE := 40
 const BUZZ_PERFECT := 70
 ## Swipe samples kept while aiming (the last fraction of a second is enough for settled_swipe).
 const MAX_SAMPLES := 32
+## The player left the window or the tab. A browser only reports the window's own.
+const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED,
+		NOTIFICATION_WM_WINDOW_FOCUS_OUT]
 
 @export var params: ShootoutParams = preload("res://data/minigames/basketball/shootout.tres")
 ## The court's sounds (the versus match's set, PD-060): the release, the rim, the board, the net, "ồ" for a miss and
@@ -79,6 +83,12 @@ var _clock: float = 0.0
 var _throw_from := Vector3.ZERO
 var _throw_target := Vector3.ZERO
 var _slow_left: float = 0.0
+## The swipe held now was once long enough to throw (a tap never was: it brings the hint back).
+var _swiped: bool = false
+## Seconds until the crowd cheers a hot streak or a buzzer-beater (negative: none waits).
+var _cheer_in: float = -1.0
+## Web: the browser's touchcancel listener (_on_web_touch_cancel).
+var _web_cancel: JavaScriptObject
 
 @onready var _stage: Control = %Stage
 @onready var _court: CourtView = %CourtView
@@ -125,22 +135,41 @@ func _ready() -> void:
 	_hold(params.spot_point(0))
 	_hud.show_state(rules)
 	_refresh_touch_ui()
+	if OS.has_feature("web"):
+		_web_cancel = JavaScriptBridge.create_callback(_on_web_touch_cancel)
+		JavaScriptBridge.get_interface("window").addEventListener("touchcancel", _web_cancel, true)
 
 
-## Starts an Arcade round (or Luyện tập when `practice_mode`); `best_points` is the best Arcade score so far (below
-## 0: none).
+func _exit_tree() -> void:
+	if _web_cancel != null:
+		JavaScriptBridge.get_interface("window").removeEventListener("touchcancel", _web_cancel, true)
+		_web_cancel = null
+
+
+func _notification(what: int) -> void:
+	if what in LEFT_NOTICES:
+		if aiming:
+			_cancel_aim()
+		if rules != null and rules.running:
+			pause()
+
+
 ## The player's chip on the HUD (ShootoutHud.show_player).
 func show_player(look: AvatarLook, display_name: String) -> void:
 	_hud.show_player(look, display_name)
 
 
-func start(best_points: int, practice_mode: bool = false) -> void:
+## Starts an Arcade round, or Luyện tập at `spot` when `practice_mode`; `best_points` is the best Arcade score so far
+## (below 0: none).
+func start(best_points: int, practice_mode: bool = false, spot: int = 0) -> void:
 	practice = practice_mode
 	rules.start(practice)
+	rules.choose_spot(spot)
+	_fx.reduced = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	_ball_view.reduced = _fx.reduced
 	_hud.setup(practice, best_points)
 	_ball_view.preview_fraction = params.practice_preview_fraction if practice else params.preview_fraction
-	aiming = false
-	_aim_finger = -1
+	_cancel_aim()
 	paused = false
 	_pause.close()
 	_fx.clear()
@@ -150,12 +179,12 @@ func start(best_points: int, practice_mode: bool = false) -> void:
 	_buzzer_resolving = false
 	_buzzer_finish_in = -1.0
 	_slow_left = 0.0
+	_cheer_in = -1.0
 	_ball_view.last_power = -1.0
 	_hoop.aim_locked = false
 	_hold(params.spot_point(rules.spot_index))
 	_hint.show_at(ball_screen(), camera.swipe_for_rim(ball.position))
 	_hud.show_state(rules)
-	_sync_aim()
 	_refresh_touch_ui()
 
 
@@ -189,21 +218,9 @@ func pause() -> void:
 	if paused or not rules.running:
 		return
 	paused = true
-	aiming = false
-	_aim_finger = -1
-	_sync_aim()
+	_cancel_aim()
 	_refresh_touch_ui()
 	_pause.open(practice)
-
-
-func _notification(what: int) -> void:
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
-		if aiming:
-			aiming = false
-			_aim_finger = -1
-			_sync_aim()
-		if rules != null and rules.running:
-			pause()
 
 
 func resume() -> void:
@@ -237,6 +254,7 @@ func _glide_to_spot() -> void:
 	_move_to = params.spot_point(rules.spot_index)
 	if _move_to != _move_from:
 		_ball_view.last_power = -1.0
+		_hint.dismiss()
 	_move_left = params.camera_move_seconds
 	if _move_left <= 0.0 or _move_from == _move_to:
 		_move_left = 0.0
@@ -248,16 +266,19 @@ func _glide_to_spot() -> void:
 ## Luyện tập: the next (+1) or previous (-1) spot.
 func _step_spot(direction: int) -> void:
 	if practice and rules.running and not paused and ready_to_aim():
-		aiming = false
+		_cancel_aim()
 		rules.choose_spot(rules.spot_index + direction)
 		_glide_to_spot()
-		_sync_aim()
 
 
 func _process(delta: float) -> void:
 	if paused:
 		return
 	_clock += delta
+	if _cheer_in >= 0.0:
+		_cheer_in -= delta
+		if _cheer_in < 0.0:
+			audio.play(&"cheer", -4.0)
 	var ball_delta := delta
 	if _slow_left > 0.0:
 		_slow_left = maxf(_slow_left - delta, 0.0)
@@ -313,13 +334,17 @@ func _resolve() -> void:
 	var coach := ""
 	if not ShootoutRules.is_make(grade):
 		coach = ShootoutRules.coach_word(ShotSolver.aim_error(_throw_from, _throw_target), params)
+		var fix := rules.repeat_fix(coach)
+		if not fix.is_empty() and rules.running:
+			coach = ""
+			_hint.show_line(camera.project(_at), fix)
 	var points_to := _fx.get_global_transform().affine_inverse() * _hud.score_anchor()
 	if not practice and int(result.get("gained", 0)) > 0:
 		_hud.hold_points(int(result.gained))
 	_fx.play(grade, result, hoop_screen(), not practice, coach, points_to)
 	if ShootoutRules.is_make(grade):
 		_hoop.swish(grade == ShootoutRules.Grade.PERFECT or bool(result.get("buzzer", false)))
-		_slow_left = SLOW_SECONDS
+		_slow_left = 0.0 if _fx.reduced else SLOW_SECONDS
 		_buzz(BUZZ_PERFECT if grade == ShootoutRules.Grade.PERFECT else BUZZ_MAKE)
 	if was_buzzer:
 		audio.play(&"buzzer")
@@ -330,7 +355,7 @@ func _resolve() -> void:
 
 
 ## The net for a make (rising pitch with streak; two bell notes for a perfect one), "ồ" for a miss, plus cheer on hot
-## milestones.
+## milestones, after the net.
 func _on_shot_sound(grade: ShootoutRules.Grade, result: Dictionary) -> void:
 	var streak := int(result.get("streak", 0))
 	var pitch := clampf(1.0 + 0.055 * float(maxi(streak - 1, 0)), 1.0, 1.45)
@@ -341,8 +366,8 @@ func _on_shot_sound(grade: ShootoutRules.Grade, result: Dictionary) -> void:
 			audio.play(&"swish", 0.0, pitch)
 		ShootoutRules.Grade.RIM_OUT, ShootoutRules.Grade.MISS:
 			audio.play(&"ooh", MISS_DB)
-	if bool(result.get("buzzer", false)) or streak == 3 or streak == 5 or streak == 10:
-		audio.play(&"cheer", -4.0)
+	if bool(result.get("buzzer", false)) or streak in ShotFx.HOT_STREAKS:
+		_cheer_in = ShotFx.HOT_DELAY
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -350,7 +375,9 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
-		if touch.pressed and _aim_finger == -1 and _begin_aim(touch.position):
+		if touch.canceled:
+			_cancel_touch(touch.index)
+		elif touch.pressed and _aim_finger == -1 and _begin_aim(touch.position):
 			_aim_finger = touch.index
 			accept_event()
 		elif not touch.pressed and aiming and touch.index == _aim_finger:
@@ -364,7 +391,9 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
-		if button.pressed and button.button_index == MOUSE_BUTTON_LEFT and _aim_finger == -1 and _begin_aim(button.position):
+		if button.canceled:
+			_cancel_touch(-2)
+		elif button.pressed and button.button_index == MOUSE_BUTTON_LEFT and _aim_finger == -1 and _begin_aim(button.position):
 			_aim_finger = -2
 			accept_event()
 		elif not button.pressed and button.button_index == MOUSE_BUTTON_LEFT and aiming and _aim_finger == -2:
@@ -372,13 +401,35 @@ func _gui_input(event: InputEvent) -> void:
 			_end_aim(button.position)
 			accept_event()
 		elif button.pressed and button.button_index == MOUSE_BUTTON_RIGHT and aiming:
-			aiming = false
-			_aim_finger = -1
+			_cancel_aim()
 			accept_event()
 	elif event is InputEventMouseMotion and aiming and _aim_finger == -2:
 		_update_aim((event as InputEventMouseMotion).position)
 		accept_event()
 	_sync_aim()
+
+
+## Drops the aim and frees the pointer that held it: its release throws nothing and the next press aims again.
+func _cancel_aim() -> void:
+	aiming = false
+	_aim_finger = -1
+	swipe = Vector2.ZERO
+	_samples.clear()
+	_sync_aim()
+
+
+## The system took pointer `index` (as _aim_finger) away: only the aiming one cancels the aim.
+func _cancel_touch(index: int) -> void:
+	if aiming and index == _aim_finger:
+		_cancel_aim()
+
+
+## Godot's Web build reports the browser's touchcancel as an ordinary release (never `canceled`), which would throw:
+## this hears it first, in the capture phase.
+func _on_web_touch_cancel(args: Array) -> void:
+	var touches: Variant = args[0].changedTouches
+	for i in int(touches.length):
+		_cancel_touch(int(touches.item(i).identifier))
 
 
 func _begin_aim(pos: Vector2) -> bool:
@@ -393,12 +444,16 @@ func _begin_aim(pos: Vector2) -> bool:
 	_samples.clear()
 	_sample()
 	_was_in_sweet_spot = false
-	_hint.dismiss()
+	_swiped = false
+	_hint.pressed()
+	_fx.clear_praise()
+	_hud.arcade_button().release_focus()
 	return true
 
 
 func _update_aim(pos: Vector2) -> void:
 	swipe = pos - _press_at
+	_swiped = _swiped or can_throw()
 	_sample()
 
 
@@ -413,7 +468,10 @@ func _throw() -> void:
 	var shoot := can_throw()
 	aiming = false
 	if not shoot:
+		if not _swiped and _hint.line().is_empty():
+			_hint.show_at(ball_screen(), camera.swipe_for_rim(ball.position), AimHint.REMIND_SECONDS)
 		return
+	_hint.dismiss()
 	var aim := camera.swipe_to_aim(ball.position, swipe)
 	_throw_from = ball.position
 	_throw_target = ShotSolver.target_of(ball.position, aim.x, aim.y, params)
@@ -446,28 +504,28 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if aiming:
-		aiming = false
-		_aim_finger = -1
-		_sync_aim()
+		_cancel_aim()
 	elif paused:
 		resume()
 	else:
 		pause()
 
 
-## Luyện tập: ← and → change the spot.
+## Luyện tập: ← and → change the spot; ↑ or Tab (D-pad up) goes to "Thử Arcade 60 giây" once it shows, never while aiming.
 func _unhandled_input(event: InputEvent) -> void:
 	if not practice or not is_visible_in_tree() or event.is_echo():
 		return
 	if event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
 		get_viewport().set_input_as_handled()
 		_step_spot(1 if event.is_action_pressed(&"ui_right") else -1)
+	elif (event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_focus_next")) and not aiming and not paused \
+			and _hud.arcade_button().is_visible_in_tree():
+		get_viewport().set_input_as_handled()
+		_hud.arcade_button().grab_focus()
 
 
 func _on_finished() -> void:
-	aiming = false
-	_aim_finger = -1
-	_sync_aim()
+	_cancel_aim()
 	_hint.dismiss()
 	_hud.show_state(rules)
 	if _buzzer_resolving:

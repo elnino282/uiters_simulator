@@ -9,6 +9,9 @@ signal how_to_requested
 signal leave_requested
 
 const SOON := "Sắp có"
+const ENDED := "Trận đã kết thúc"
+const ENDED_NOTE := "lúc bạn mất kết nối"
+const TO_COURT := "Về sân"
 
 
 func _ready() -> void:
@@ -25,6 +28,18 @@ func open(online: bool, focus: bool = true) -> void:
 	show()
 	if focus:
 		(%Resume as Button).grab_focus()
+
+
+## The card of an online match that is gone (it ended while the player was disconnected): only Về sân (leave_requested).
+func open_ended() -> void:
+	(get_node("Center/Card/Rows/Title") as Label).text = ENDED
+	(%OnlineNote as Label).text = ENDED_NOTE
+	(%OnlineNote as Label).show()
+	for button: Button in [%Resume, %HowTo, %Settings]:
+		button.hide()
+	(%Leave as Button).text = TO_COURT
+	show()
+	(%Leave as Button).grab_focus()
 
 
 func close() -> void:

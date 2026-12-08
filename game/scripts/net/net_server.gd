@@ -72,6 +72,7 @@ var piano_duet: ServerPianoDuet
 var matches: ServerMatches
 var classroom: ServerClassroom
 var friends: ServerFriends
+var meets: ServerMeets
 var moderation: ServerModeration
 var piano_mail: ServerPianoMail
 var daily: ServerDaily
@@ -99,6 +100,8 @@ var _arriving: Dictionary[int, bool] = {}
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## A seasonal event to run whatever the date (`--event-now`, dev builds only, G12e).
 var event_now: StringName = &""
+## Every classroom lesson asks the demo set (`--class-demo`).
+var class_demo: bool = false
 ## The student number dev logins get (`--dev-mssv`, G12c).
 var dev_mssv: String = ""
 ## Where each member inside an interior left the campus.
@@ -117,6 +120,7 @@ func _ready() -> void:
 		client_id = NetConfig.google_client_id(args)
 		event_now = NetConfig.event_now(args)
 		dev_mssv = NetConfig.dev_mssv(args)
+		class_demo = NetConfig.class_demo(args)
 		start()
 
 
@@ -164,6 +168,7 @@ func start() -> Error:
 		get_tree().physics_frame.connect(matches.tick)
 	classroom = ServerClassroom.new(lobby, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	classroom.scores = scores
+	classroom.demo = class_demo
 	classroom.avatar_of = login.avatar_of
 	daily.extra_title = classroom.champion_title
 	if not get_tree().physics_frame.is_connected(classroom.tick):
@@ -185,21 +190,35 @@ func start() -> Error:
 	lobby.profile_requested.connect(_on_profile_requested)
 	drl.graduated.connect(_on_graduated)
 	daily.titles = _titles_of
-	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, matches, room_of, members,
+	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, room_of, members,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	meets = ServerMeets.new(lobby.get_node("Friends") as NetFriends, login, room_of,
+			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	if not get_tree().physics_frame.is_connected(meets.tick):
+		get_tree().physics_frame.connect(meets.tick)
 	moderation = ServerModeration.new(lobby.get_node("Friends") as NetFriends, accounts, login, chat, room_of,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	moderation.list_changed = friends.push
 	friends.blocked = moderation.accounts_blocked
+	meets.blocked = moderation.accounts_blocked
+	moderation.cut = func(a: int, b: int) -> void:
+		meets.cut(a, b)
+		for pair: Array in [[a, b], [b, a]]:
+			matches.uninvite(pair[0], pair[1])
+			meets.revoke_match(pair[0], pair[1])
 	friends.screen = chat.screen
+	friends.already_sent = chat.already_sent
+	chat.account_of = login.account_of
 	matches.blocked = moderation.is_blocked
 	piano.blocked = moderation.is_blocked
+	piano.muted_until = moderation.muted_until
 	piano_duet.blocked = moderation.is_blocked
 	piano_mail = ServerPianoMail.new(lobby.get_node("Friends") as NetFriends, accounts, login,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	piano_mail.blocked = moderation.accounts_blocked
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
+	lobby.account_deletion_requested.connect(_on_account_deletion_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
 		if login.save_profile(peer_id, display_name, major, avatar_json) == LoginRules.Refusal.NONE:
@@ -225,6 +244,8 @@ func stop() -> void:
 	api = null
 	if matches != null and get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.disconnect(matches.tick)
+	if meets != null and get_tree().physics_frame.is_connected(meets.tick):
+		get_tree().physics_frame.disconnect(meets.tick)
 	if classroom != null and get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.disconnect(classroom.tick)
 	accounts.close()
@@ -293,7 +314,6 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	login.forget(peer_id)
 	friends.presence_changed(account)
 	moderation.forget(account)
-	friends.forget(peer_id)
 	piano_mail.forget(peer_id)
 	scores.forget(peer_id)
 	drl.forget(peer_id)
@@ -309,6 +329,23 @@ func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 func _on_logout_requested(peer_id: int) -> void:
 	login.logout(peer_id)
 	_leave(peer_id)
+	api.multiplayer_peer.disconnect_peer(peer_id)
+
+
+## The peer deletes its account (PD-100). It is logged out first, so that nothing it still sends, and no clean-up after it,
+## writes to the account again.
+func _on_account_deletion_requested(peer_id: int) -> void:
+	var account := login.account_of(peer_id)
+	if account == 0:
+		return
+	var others := accounts.friends_of(account) + accounts.requests_to(account) + accounts.requests_from(account)
+	_leave(peer_id)
+	login.forget(peer_id)
+	moderation.forget(account)
+	if not accounts.delete_account(account, int(Time.get_unix_time_from_system())):
+		push_error("NetServer: account %d was not deleted" % account)
+	for other in others:
+		friends.push(int(other.player_id))
 	api.multiplayer_peer.disconnect_peer(peer_id)
 
 
@@ -412,9 +449,16 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	matches.peer_left(peer_id)
+	meets.left(peer_id)
 	classroom.peer_left(peer_id)
 	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
+	if not dropped:
+		# The members it leaves must spawn on its client again if it comes back to this room.
+		for member in members(code):
+			var other := lobby.room(code).player_node(member)
+			if other != null:
+				other.set_visible_to(peer_id, false)
 	if dropped and RoomRules.is_private_code(code) and members(code).is_empty():
 		var timer := get_tree().create_timer(empty_room_grace)
 		_closing[code] = timer
@@ -445,9 +489,9 @@ func _send_count(code: String) -> void:
 		lobby.send_member_count(member, list.size())
 
 
-func _on_chat_submitted(peer_id: int, text: String, code: String) -> void:
+func _on_chat_submitted(peer_id: int, text: String, id: int, code: String) -> void:
 	if room_of(peer_id) == code:
-		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now())
+		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now(), id)
 
 
 ## A member sat on a campus bench or got up (P2-3); only on the campus.
@@ -509,7 +553,8 @@ func _on_graduated(peer_id: int) -> void:
 		lobby.send_announcement(peer, text, room_of(peer) == code and not code.is_empty())
 
 
-## A member asks for another member's mini card (G12c): only for someone in the same room.
+## A member asks for another member's mini card (G12c): only for someone in the same room. The student number stays with
+## its owner (PD-100): it is also the UIT email.
 func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var code := room_of(peer_id)
 	if code.is_empty() or room_of(other_peer) != code or not login.is_logged_in(other_peer) or peer_id == other_peer:
@@ -522,14 +567,19 @@ func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var mine := accounts.player(me)
 	# What the two share (PD-085): the mini card's line that helps start a conversation.
 	var common := MeetRules.common(str(mine.get("major", "")), str(row.get("major", "")),
-			int(drl.state(me, int(drl.clock.call())).cohort), int(state.cohort))
+			_shared_cohort(drl.card_of(me)), _shared_cohort(state))
 	var friend := "none"
 	if not friendship.is_empty():
 		friend = "friend" if int(friendship.status) == AccountStore.FRIEND_ACCEPTED else "pending"
 	lobby.send_profile(peer_id, JSON.stringify({"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
-			"major": str(row.get("major", "")), "mssv": state.mssv, "cohort": state.cohort, "badge": state.badge,
+			"major": str(row.get("major", "")), "cohort": state.cohort, "badge": state.badge,
 			"title": daily.title_of(other_peer), "drl": state.drl, "avatar_json": str(row.get("avatar_json", "")),
 			"friend": friend, "common": Array(common)}))
+
+
+## The intake year of a student card that counts as shared with another's: none for a made-up student number (PD-100).
+func _shared_cohort(card: Dictionary) -> int:
+	return 0 if LoginRules.is_guest_mssv(str(card.mssv)) else int(card.cohort)
 
 
 ## The title choice and title items of an account (G12b) for ServerDaily's title.

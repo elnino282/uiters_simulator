@@ -41,6 +41,9 @@ signal join_refused(reason: RoomRules.Refusal)
 signal member_count_changed(count: int)
 ## Chat of the joined room (relayed from its NetRoom).
 signal chat_received(sender_id: int, display_name: String, text: String)
+## The server took the player's message `id` (PD-097; the line itself follows in chat_received), or refused it.
+signal chat_confirmed(id: int)
+signal chat_refused(id: int, reason: String)
 signal system_message(text: String)
 ## Piano (G7): a member nearby started, continued (`playing`) or stopped a play of `song_key` at song time `at_ms`;
 ## and the notes it sounds, [t_ms, midi, …].
@@ -69,6 +72,8 @@ signal announcement(text: String, celebrate: bool)
 const SEND_RATE := 20.0
 ## set_away(true) without a level: some private interior.
 const PRIVATE_LEVEL := &"private"
+## Confirmed chat messages remembered, so that a message sent again shows once (PD-097).
+const CONFIRMED_KEPT := 50
 const CONNECTED_TEXT := "Đã kết nối máy chủ"
 const FAILED_TEXT := "Không kết nối được máy chủ"
 const LOST_TEXT := "Mất kết nối máy chủ"
@@ -109,14 +114,20 @@ var _last_room: Array = []
 ## The display name of the last join or create request.
 var _join_name: String = ""
 var _since_send: float = 0.0
+var _confirmed: Array[int] = []
 ## Piano notes waiting for the next batch: [t_ms, midi, t_ms, midi, …].
 var _piano_notes: PackedInt32Array = PackedInt32Array()
 var _since_piano: float = 0.0
 ## Positions inside an interior are relative to its root.
 var _level_root: Node2D
+## Web: hears the page being left (kept, or the browser's side of it is freed).
+var _web_hide: JavaScriptObject
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		_web_hide = JavaScriptBridge.create_callback(func(_args: Array) -> void: drop())
+		JavaScriptBridge.get_interface("window").addEventListener("pagehide", _web_hide)
 	if not server_url.is_empty() and lobby != null:
 		connect_to(server_url)
 
@@ -199,6 +210,14 @@ func logout() -> void:
 	if is_online():
 		_logging_out = true
 		lobby.request_logout()
+	forget_session()
+
+
+## Deletes the account (PD-100): the server erases it and closes the connection, as a logout does.
+func delete_account() -> void:
+	if is_online():
+		_logging_out = true
+		lobby.request_account_deletion()
 	forget_session()
 
 
@@ -320,10 +339,11 @@ func join(display_name: String, code: String) -> void:
 		lobby.request_join(display_name, code)
 
 
-## Sends a chat message to the joined room; the server checks it (ChatRules).
-func send_chat(text: String) -> void:
+## Sends a chat message to the joined room; the server checks it (ChatRules). `id` numbers it for the confirmation
+## (PD-097; ChatOutbox); 0 for a message nobody follows, whose refusal arrives as a system line.
+func send_chat(text: String, id: int = 0) -> void:
 	if room != null and is_online():
-		room.send_chat(text)
+		room.send_chat(text, id)
 
 
 ## True for this client's own peer id.
@@ -348,6 +368,16 @@ func disconnect_from_server() -> void:
 	api = null
 	room = null
 	room_code = ""
+
+
+## The player leaves the page (Web): the connection closes now. The browser may keep the page, and a connection with it,
+## for when the player comes back (bfcache), and meanwhile the account would count as in the game. A page that does come
+## back finds its connection lost and picks it up (ConnectionWiring).
+func drop() -> void:
+	var peer := api.multiplayer_peer as WebSocketMultiplayerPeer if api != null else null
+	var socket := peer.get_peer(MultiplayerPeer.TARGET_PEER_SERVER) if peer != null else null
+	if socket != null:
+		socket.close()
 
 
 func _exit_tree() -> void:
@@ -417,8 +447,9 @@ func _on_joined(code: String, joined_room: NetRoom) -> void:
 	_last_room = [_join_name, RoomRules.PUBLIC_CODE if RoomRules.is_public(code) else code]
 	if away:
 		room.send_level(level_id)
-	if not room.chat_received.is_connected(chat_received.emit):
-		room.chat_received.connect(chat_received.emit)
+	if not room.chat_received.is_connected(_on_room_chat):
+		room.chat_received.connect(_on_room_chat)
+		room.chat_refused.connect(_on_room_chat_refused)
 		room.system_received.connect(system_message.emit)
 		room.piano_session_received.connect(piano_session_received.emit)
 		room.piano_notes_received.connect(piano_notes_received.emit)
@@ -426,6 +457,25 @@ func _on_joined(code: String, joined_room: NetRoom) -> void:
 		room.piano_clap_received.connect(piano_clap_received.emit)
 		room.piano_duet_received.connect(piano_duet_received.emit)
 	room_joined.emit(code)
+
+
+## The player's own line confirms its message. A message sent again may be confirmed twice: its line shows once.
+func _on_room_chat(sender_id: int, display_name: String, text: String, id: int) -> void:
+	if id != 0:
+		if _confirmed.has(id):
+			return
+		_confirmed.append(id)
+		if _confirmed.size() > CONFIRMED_KEPT:
+			_confirmed.remove_at(0)
+		chat_confirmed.emit(id)
+	chat_received.emit(sender_id, display_name, text)
+
+
+func _on_room_chat_refused(id: int, reason: String) -> void:
+	if id != 0:
+		chat_refused.emit(id, reason)
+	elif not reason.is_empty():
+		system_message.emit(reason)
 
 
 func _on_refused(reason: RoomRules.Refusal) -> void:

@@ -5,7 +5,8 @@ extends Control
 ## Đang chờ, after the head its athlete will wear (AthleteFace, character sync S3); a free seat is a dotted outline and
 ## "Ô trống · NPC sẽ lấp chỗ". Đổi đội, the rules line (it says whether the match counts
 ## for Elo), Sẵn sàng, and Bắt đầu for the host once everyone is ready. Right, the room members who are not in the
-## lobby, each with Mời. Esc leaves the lobby. A view only: it shows the server's lobby state and reports through
+## lobby, each with Mời. When someone left and the host starts all the same, a card asks first: Đấu máy · Không tính
+## Elo, or Chờ bạn (the host is then not ready any more). Esc leaves the lobby. A view only: it shows the server's lobby state and reports through
 ## signals.
 
 signal team_requested(team: int)
@@ -51,6 +52,8 @@ func _ready() -> void:
 	(%Switch as Button).pressed.connect(func() -> void: team_requested.emit(1 - my_team()))
 	(%Ready as Button).toggled.connect(func(on: bool) -> void: ready_toggled.emit(on))
 	(%Start as Button).pressed.connect(start_requested.emit)
+	(%ConfirmYes as Button).pressed.connect(start_requested.emit)
+	(%ConfirmNo as Button).pressed.connect(decline_npc)
 
 
 ## Adapts top-left Back button for touch screens ("‹ Rời phòng chờ", 44 px tall, Figma A34).
@@ -63,6 +66,13 @@ func focus_default() -> void:
 	(%Ready as Button).grab_focus()
 
 
+## Not against the computer: wait for someone to come.
+func decline_npc() -> void:
+	(%Confirm as Control).hide()
+	focus_default()
+	ready_toggled.emit(false)
+
+
 ## The player's team in the lobby (0 red, 1 green; 0 before the first state).
 func my_team() -> int:
 	for seat: Dictionary in state.get("seats", []):
@@ -72,7 +82,7 @@ func my_team() -> int:
 
 
 ## Shows the server's lobby state: {mode, seats: [{seat, team, npc, name, ready, peer_id, elo, look}], host, can_start, rated,
-## candidates: [{peer_id, name}]}.
+## candidates: [{peer_id, name}], confirm_npc}.
 func show_state(lobby: Dictionary) -> void:
 	state = lobby
 	(%Heading as Label).text = TITLES.get(StringName(str(lobby.get("mode", ""))), TITLES[&"friend_1v1"])
@@ -99,6 +109,10 @@ func show_state(lobby: Dictionary) -> void:
 	var start := %Start as Button
 	start.text = START_FORMAT % [ready, people]
 	start.disabled = not bool(lobby.get("can_start", false)) or int(lobby.get("host", 0)) != my_peer
+	var asked := bool(lobby.get("confirm_npc", false)) and int(lobby.get("host", 0)) == my_peer
+	if asked and not (%Confirm as Control).visible:
+		(%ConfirmNo as Button).grab_focus.call_deferred()
+	(%Confirm as Control).visible = asked
 	var list := %People as VBoxContainer
 	for child in list.get_children():
 		list.remove_child(child)
@@ -227,4 +241,7 @@ static func _box(fill: Color, edge: Color, dashed: bool) -> StyleBoxFlat:
 func _input(event: InputEvent) -> void:
 	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
-		back_requested.emit()
+		if (%Confirm as Control).visible:
+			decline_npc()
+		else:
+			back_requested.emit()

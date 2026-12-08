@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_lines")
-speaker = "Thầy Biến"
+speaker = "Thầy Toàn"
 open = PackedStringArray("Cả lớp ổn định, mình bắt đầu nhé.", "Hôm nay kiểm tra nhanh, ai cũng có phần.", "Cất điện thoại đi các em, vào bài thôi.")
 streak = PackedStringArray("%s hôm nay ăn gì mà giỏi vậy?", "%s đúng ba câu liền, cả lớp nhìn mà học.", "Thầy thấy %s có học bài đó nha.")
 all_wrong = PackedStringArray("Cả lớp sai hết. Thầy buồn nhẹ.", "Câu này thầy giảng tuần trước rồi mà.", "Không ai đúng? Về xem lại bài nhé.")
@@ -14,4 +14,5 @@ no_hands = PackedStringArray("Không ai à? Vậy thầy đọc đáp án.", "Im
 roll_call = PackedStringArray("Điểm danh bất chợt! Ai có mặt nói Có.", "Thầy điểm danh một chút nhé.")
 roll_call_miss = PackedStringArray("%s vắng à? Trừ điểm chuyên cần.", "%s đâu rồi? Ngủ gật hả em?", "Thầy ghi %s vắng nhé.")
 close = PackedStringArray("Hết giờ. Về nhớ ôn bài nhé.", "Buổi nay tới đây, hẹn cả lớp buổi sau.", "Cả lớp nghỉ, nhớ xem lại câu sai.")
+clip = PackedStringArray("Lượt sau tìm về bên nào?", "Nhìn màn chiếu nhé: lượt sau tìm về bên nào?")
 metadata/note = "Lines of the classroom's made-up lecturer (C6). A draft by Claude for the owner to edit; one %s in streak and roll_call_miss lines is the player's name."

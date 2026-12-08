@@ -9,7 +9,6 @@ const MIGRATION_DB := "user://test_moderation_v5.db"
 const MINI_CARD := "res://scenes/ui/mini_card.tscn"
 const GAME_MENU := "res://scenes/ui/game_menu.tscn"
 const CHAT_PANEL := "res://scenes/ui/chat_panel.tscn"
-const EMOTE_BAR := "res://scenes/ui/emote_bar.tscn"
 
 var server: NetServer
 var clients: Array = []
@@ -51,6 +50,15 @@ func _test_store() -> void:
 	check(store.set_banned_until(c, 900) and int(store.player(c).banned_until) == 900, "and a ban")
 	check(not store.set_banned_until(999, 1), "not for an account that does not exist")
 	check_eq(store.find_players("bin").map(func(row: Dictionary) -> int: return int(row.id)), [b], "Accounts are found by part of the name")
+	# Deleting an account (PD-100) does not lift a mute or a ban, nor hide who was reported.
+	store.block(a, c, 20)
+	check(store.delete_account(c, 800), "A banned account is deleted")
+	check_eq(int(store.find_or_create("t:c", "Chi").id), c, "but its Google account stays tied to the ban")
+	check(int(store.player(c).banned_until) == 900 and store.blocks(a, c), "which goes on, like the blocks against it")
+	check(store.delete_account(c, 1000) and store.is_deleted(c), "Once the ban is over it is let go")
+	check(int(store.find_or_create("t:c", "Chi").id) != c, "and the next login is a new account")
+	check_eq(str(store.reports(true)[0].target_name), AccountStore.DELETED_NAME, "The report still reads")
+	check(not store.delete_account(999, 1), "An unknown account is not deleted")
 	store.close()
 
 
@@ -151,6 +159,19 @@ func _test_server() -> void:
 	var a_lists := record(net_a.friends.friends_received)
 	var b_refusals := record(net_b.friends.refused)
 
+	# The database cannot write the block: A is told so, and nothing between the two changes.
+	var a_refusals := record(net_a.friends.refused)
+	var account_a := server.login.account_of(net_a.api.get_unique_id())
+	var account_b := server.login.account_of(peer_b)
+	server.accounts.add_friend_request(account_a, account_b, 1)
+	server.accounts._exec("CREATE TRIGGER no_blocks BEFORE INSERT ON blocks BEGIN SELECT RAISE(ABORT, 'test'); END")
+	net_a.friends.block(peer_b)
+	check(await _wait(func() -> bool: return not a_refusals.is_empty()), "A block that cannot be saved is refused")
+	check_eq(a_refusals[0][0] if not a_refusals.is_empty() else -1, FriendRules.Refusal.NOT_SAVED, "with the reason")
+	check(not a_events.any(func(e: Array) -> bool: return e[0] == "blocked") and not server.moderation.accounts_blocked(account_a, account_b), "A is not told that B is blocked")
+	check(not server.accounts.friendship(account_a, account_b).is_empty(), "and what was between them stays")
+	server.accounts._exec("DROP TRIGGER no_blocks")
+
 	net_a.friends.block(peer_b)
 	check(await _wait(func() -> bool: return a_events.any(func(e: Array) -> bool: return e == ["blocked", "Binh"])), "A blocks B and is told")
 	check(await _wait(func() -> bool: return a_lists.any(func(e: Array) -> bool:
@@ -228,6 +249,8 @@ func _test_client() -> void:
 	var reasons := card.find_child("Reasons", true, false) as Control
 	check(hide_button.visible and block_button.visible and report_button.visible and not reasons.visible, "The card offers Ẩn tin, Chặn and Báo cáo")
 	check(MiniCard.SAFE.encloses(card.get_global_rect()), "and stays on screen (%s)" % card.get_global_rect())
+	var note := card.find_child("SafetyNote", true, false) as Label
+	check(note.is_visible_in_tree() and note.text == MiniCard.SAFETY_NOTE, "Two lines say how far Ẩn tin and Chặn reach")
 	hide_button.pressed.emit()
 	check(hides == [[7, true]] and hide_button.text == MiniCard.UNHIDE, "Ẩn tin hides the player's chat and turns into Hiện tin")
 	hide_button.pressed.emit()
@@ -239,8 +262,20 @@ func _test_client() -> void:
 	card.show_profile({"peer": 7, "name": "Chi", "friend": "none", "hidden": true}, Vector2(200, 180))
 	await ticks(1)
 	check(hide_button.text == MiniCard.UNHIDE and block_button.text == MiniCard.BLOCK, "A card opened again knows the chat is hidden, and asks again before a block")
+	# A friend's card writes to that friend (PD-097); anyone else's does not.
+	var whisper_button := card.find_child("Whisper", true, false) as Button
+	var whispers := record(card.whisper_requested)
+	check(not whisper_button.visible, "Nhắn riêng is not offered to someone who is not a friend")
+	card.show_profile({"peer": 7, "name": "Chi", "friend": "friend"}, Vector2(600, 180))
+	await ticks(1)
+	check(whisper_button.visible and MiniCard.SAFE.encloses(card.get_global_rect()), "A friend's card offers Nhắn riêng and stays on screen (%s)" % card.get_global_rect())
+	whisper_button.pressed.emit()
+	check(whispers == [[7, "Chi"]] and not card.visible, "which asks to write to that friend and closes the card")
+	card.show_profile({"peer": 7, "name": "Chi", "friend": "none", "hidden": true}, Vector2(200, 180))
+	await ticks(1)
 	report_button.pressed.emit()
 	check(reasons.visible and not (card.find_child("Safety", true, false) as Control).visible, "Báo cáo shows the reasons")
+	check(not note.visible, "in place of the row and its lines")
 	(card.find_child("Reason%d" % ModerationRules.Reason.SPAM, true, false) as Button).pressed.emit()
 	check(reports == [[7, "Chi", ModerationRules.Reason.SPAM]] and not card.visible, "A reason reports and closes the card")
 
@@ -248,11 +283,9 @@ func _test_client() -> void:
 	var net := NetClient.new()
 	cell.add_child(net)
 	var panel := (load(CHAT_PANEL) as PackedScene).instantiate() as ChatPanel
-	var bar := (load(EMOTE_BAR) as PackedScene).instantiate() as EmoteBar
 	cell.add_child(panel)
-	cell.add_child(bar)
 	await ticks(1)
-	var chat := ChatWiring.new(net, panel, bar, null, func() -> Player: return null, func() -> LevelPresence: return null)
+	var chat := ChatWiring.new(net, panel, null, func() -> Player: return null, func() -> LevelPresence: return null)
 	chat.set_hidden(7, true)
 	net.chat_received.emit(7, "Chi", "spam")
 	net.chat_received.emit(8, "An", "chào")

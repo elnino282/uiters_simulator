@@ -20,6 +20,8 @@ const SOURCE_FORMAT := "Nguồn: %s"
 @export var compact: bool = false
 
 var _board: Dictionary = {}
+## Why the play was not saved (show_refused); the leaderboard that follows keeps it on the status line.
+var _refused: String = ""
 
 
 func _ready() -> void:
@@ -51,6 +53,12 @@ func show_status(text: String) -> void:
 	(%Status as Label).visible = not text.is_empty()
 
 
+## Says why the play was not saved, and keeps saying it over the leaderboard.
+func show_refused(text: String) -> void:
+	_refused = text
+	show_status(text)
+
+
 ## The server's leaderboard (ServerScores.board).
 func show_board(board: Dictionary) -> void:
 	_board = board
@@ -77,7 +85,8 @@ func _show_rows() -> void:
 	var top: Array = period.get("top", [])
 	var own: Dictionary = period.get("own", {})
 	var outside := int(own.get("rank", 0)) > top.size() and int(own.get("score", -1)) >= 0
-	show_status((EMPTY_COMPACT if compact else EMPTY) if top.is_empty() else BoardRival.text(_board))
+	var status := (EMPTY_COMPACT if compact else EMPTY) if top.is_empty() else BoardRival.text(_board)
+	show_status(status if _refused.is_empty() else _refused)
 	for entry: Dictionary in top.slice(0, COMPACT_LINES - 1 if compact and outside else top.size()):
 		rows.add_child(_row(int(entry.rank), str(entry.name), int(entry.score), bool(entry.get("mine", false))))
 	if outside:

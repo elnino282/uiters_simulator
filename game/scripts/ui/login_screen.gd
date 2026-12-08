@@ -2,8 +2,8 @@ class_name LoginScreen
 extends Control
 ## The login screen (G3; owner 2026-11-28): the shared UIT student card (StudentCard, G12c) over the Sân cờ key art,
 ## the mascot Đậu Đậu as its photo and the card's fields empty until the player signs in. On the Web build Google's own sign-in button sits over the
-## "Đăng nhập bằng Google" slot (GoogleSignInWeb);
-## a desktop build cannot show Google's sign-in, so a development server offers a name field instead. Only a view: it
+## "Đăng nhập bằng Google" slot (GoogleSignInWeb); on Android the slot itself opens Google's account sheet
+## (AndroidSignIn, PD-100). A desktop build cannot show Google's sign-in, so a development server offers a name field. Only a view: it
 ## emits what the player chose and shows the server's answer. The guest button and Cài đặt are hidden for now.
 
 signal dev_login_requested(display_name: String)
@@ -14,11 +14,15 @@ const WAITING := "Đang đăng nhập…"
 ## The photo of the card before signing in: Đậu Đậu, the UIT panda mascot (owner, 2026-11-28).
 const MASCOT := preload("res://assets/ui/login/ui_portrait_dau_dau_v01.png")
 const WEB_ONLY := "Đăng nhập Google chỉ có trên bản Web"
-const ANDROID_OAUTH_PENDING := "Đăng nhập Google trên app Android sắp có"
+## An Android build without the sign-in plugin (the "Android" debug preset).
+const ANDROID_NO_PLUGIN := "Bản Android này chưa có đăng nhập Google"
+const NO_ACCOUNT := "Máy chưa có tài khoản Google nào"
+const SIGN_IN_FAILED := "Không đăng nhập Google được, bạn thử lại nhé"
 const NO_CLIENT_ID := "Máy chủ chưa cấu hình đăng nhập Google"
 
 var _client_id: String = ""
 var _web: bool = false
+var _android_sign_in: AndroidSignIn
 var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
 
@@ -40,10 +44,10 @@ func _ready() -> void:
 	_dev_button.pressed.connect(_submit_dev)
 	_dev_name.text_submitted.connect(func(_text: String) -> void: _submit_dev())
 	_offline.pressed.connect(offline_requested.emit)
+	(%Privacy as LinkButton).pressed.connect(PrivacyPage.open)
 	_sign_in.token_received.connect(_on_token)
-	_google.pressed.connect(func() -> void:
-		if not _sign_in.is_available():
-			_set_status(WEB_ONLY))
+	use_android_sign_in(AndroidSignIn.find())
+	_google.pressed.connect(_on_google_pressed)
 	# Google's button follows the slot: after the panel's first layout, when the centred panel grows or shrinks (the
 	# status line moves the slot without changing its rect in the panel), and when the page resizes the canvas.
 	_google.item_rect_changed.connect(_place_google_button)
@@ -56,20 +60,21 @@ func _ready() -> void:
 
 
 ## Shows the screen for a server that allows `dev_login`, with the OAuth `client_id`; `web` is the Web build.
-## On Android without dev login or OAuth plugin, shows the Android placeholder status and offers offline exploration.
+## On Android without dev login it also offers offline exploration, and says so when the build has no sign-in plugin.
 func open(dev_login: bool, client_id: String, saved_name: String = "", web: bool = OS.has_feature("web"),
 		android: bool = MobilePlatform.is_android()) -> void:
 	_client_id = client_id
 	_web = web
-	_google.visible = web
+	var native := android and _android_sign_in != null
+	_google.visible = web or native
 	_dev_row.visible = dev_login
 	_dev_name.text = saved_name
 	_offline.visible = android and not web and not dev_login
 	_set_busy(false)
-	if web and client_id.is_empty():
-		_set_status(NO_CLIENT_ID)
-	elif not web and not dev_login:
-		_set_status(ANDROID_OAUTH_PENDING if android else WEB_ONLY)
+	if _google.visible:
+		_set_status(NO_CLIENT_ID if client_id.is_empty() else "")
+	elif not dev_login:
+		_set_status(ANDROID_NO_PLUGIN if android else WEB_ONLY)
 	else:
 		_set_status("")
 	show()
@@ -110,6 +115,14 @@ func status_text() -> String:
 	return _status.text
 
 
+## The Android plugin, null when the build has none; tests pass their own.
+func use_android_sign_in(sign_in: AndroidSignIn) -> void:
+	_android_sign_in = sign_in
+	if sign_in != null:
+		sign_in.token_received.connect(_on_token)
+		sign_in.failed.connect(_on_android_failed)
+
+
 func _submit_dev() -> void:
 	var name := RoomRules.clean_name(_dev_name.text)
 	if not RoomRules.is_valid_name(name):
@@ -117,6 +130,28 @@ func _submit_dev() -> void:
 		return
 	_set_busy(true)
 	dev_login_requested.emit(name)
+
+
+## On the Web Google's button covers this one, so a press only gets here when the page could not draw it.
+func _on_google_pressed() -> void:
+	if _web or _android_sign_in == null:
+		if not _sign_in.is_available():
+			_set_status(WEB_ONLY)
+		return
+	if not _client_id.is_empty():
+		_set_busy(true)
+		_android_sign_in.sign_in(_client_id)
+
+
+func _on_android_failed(kind: String) -> void:
+	_set_busy(false)
+	match kind:
+		"cancelled":
+			_set_status("")
+		"no_account":
+			_set_status(NO_ACCOUNT)
+		_:
+			_set_status(SIGN_IN_FAILED)
 
 
 func _on_token(token: String) -> void:

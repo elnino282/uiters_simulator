@@ -1,0 +1,13 @@
+# Nocturne Op. 9 No. 2 (Frédéric Chopin, 1832), bars 1-4 twice; a beat is a dotted quarter of the 12/8. The left hand follows
+# the harmony of the piece.
+bpm 46
+bar 4
+lh triplet
+[a]
+melody: -h. -d Bb4t | G5q_t F5t G5t F5q Eb5d Bb4t | G5d C5t C6d G5t Bb5q Ab5d G5t | F5q G5d D5t Eb5q C5q |
+  Bb4t D6t C6t Bb5x Ab5x G5x Ab5x C5x D5x Eb5q -d Bb4t
+chords: - | Eb:2 Bb7:1 Eb:1 | C7:2 Fm:2 | Bb7:1 G7:1 Cm:1 F7:1 | Bb7:2 Eb:2
+[b]
+melody: G5q F5x G5x F5x E5x F5x G5x F5q Eb5d Bb4t | G5d C5t C6d G5t Bb5q Ab5d G5t | F5q G5d D5t Eb5q C5q |
+  Bb4t D6t C6t Bb5x Ab5x G5x Ab5x C5x D5x Eb5h
+chords: Eb:2 Bb7:1 Eb:1 | C7:2 Fm:2 | Bb7:1 G7:1 Cm:1 F7:1 | Bb7:2 Eb:2

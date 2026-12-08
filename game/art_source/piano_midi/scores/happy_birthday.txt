@@ -1,0 +1,16 @@
+# Happy Birthday to You: the tune of "Good Morning to All" (Mildred J. and Patty Hill, 1893). Own left hand.
+bpm 92
+bar 3
+lh waltz
+play up a b
+[up]
+melody: -h C4e. C4s
+chords: -
+[a]
+melody: D4q C4q F4q | E4h C4e. C4s | D4q C4q G4q | F4h C4e. C4s |
+  C5q A4q F4q | E4q D4q Bb4e. Bb4s | A4q F4q G4q | F4h C4e. C4s
+chords: F | C | C7 | F | F | Bb | F:2 C7:1 | F
+[b]
+melody: D4q C4q F4q | E4h C4e. C4s | D4q C4q G4q | F4h C4e. C4s |
+  C5q A4q F4q | E4q D4q Bb4e. Bb4s | A4q F4q G4q | F4h.
+chords: F | C | C7 | F | F | Bb | F:2 C7:1 | F

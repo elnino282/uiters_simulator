@@ -74,7 +74,7 @@ func _test_flow() -> void:
 	var kinds := basketball.screen as VersusModeMenu
 	check(kinds != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "It opens the kind of match, still in MINIGAME")
 	check((kinds.get_node("%Friend1v1") as Button).disabled and not kinds.has_node("%Online2v2"), "The online kind is locked offline; there is no 2v2")
-	check(kinds.offer_shown() and root.gui_get_focus_owner() == kinds.get_node("%OfferYes"), "The first time, it asks whether to learn first (G8T-5), on Học chơi")
+	check(kinds.offer_shown() and root.gui_get_focus_owner() == kinds.get_node("%OfferQuick"), "The first time, it asks whether to learn first (G8T-5), on Thử 30 giây")
 	await tap_action(&"pause")
 	check(basketball.screen == kinds and not kinds.offer_shown(), "Esc answers Để sau and stays on the kind of match")
 	await tap_action(&"pause")
@@ -143,13 +143,13 @@ func _test_match() -> void:
 	_hold(&"bb_throw", false)
 	await ticks(2)
 	check(events.any(func(entry: Array) -> bool: return entry[1] == &"shot" and entry[2] == 0), "Letting J go shoots")
-	check_eq(screen.stats.shots, 1, "The player's shot is counted")
+	check_eq(screen.stats.teams[0].shots, 1, "The player's shot is counted")
 	check(not screen.hud.meter_shown(), "Without the ball the meter is gone")
 	for tick in 150:
-		if screen.stats.makes > 0:
+		if screen.stats.teams[0].makes > 0:
 			break
 		await ticks(1)
-	check(screen.stats.makes == 1 and str(screen.get_node("%RedScore").get(&"text")) == "2", "A sweet release scores and the scoreboard counts it")
+	check(screen.stats.teams[0].makes == 1 and str(screen.get_node("%RedScore").get(&"text")) == "2", "A sweet release scores and the scoreboard counts it")
 	check("+2" in screen.hud.words(), "The points pop up over the hoop")
 
 	# Side view: the whole court is on screen and stands still (only a dunk or a block shakes it for a moment).

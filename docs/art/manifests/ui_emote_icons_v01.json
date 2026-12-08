@@ -3,7 +3,7 @@
   "asset_id": "ui_emote_icons_v01",
   "kind": "ui",
   "status": "approved",
-  "description": "Six 16x16 emote icons for the emote bar, in a 96x16 strip: waving hand (Xin chào!), basketball with a question mark (Đấu không?), laughing face (Haha), star (Hay quá!), hourglass (Chờ chút), open door with an arrow going out (Tạm biệt).",
+  "description": "Six 16x16 emote icons in a 96x16 strip (made for the HUD emote bar, removed 2026-12-08; not shown anywhere now): waving hand (Xin chào!), basketball with a question mark (Đấu không?), laughing face (Haha), star (Hay quá!), hourglass (Chờ chút), open door with an arrow going out (Tạm biệt).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -17,9 +17,7 @@
   "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
   "reviewer": "Approved in chat by project owner (elnino282, 2026-12-02) from the review board (render/review_board.png: 1x, 2x, 4x, touch slot, 8x; silhouette sheet).",
   "depends_on": [],
-  "integration": [
-    "game/scenes/ui/emote_bar.tscn"
-  ],
+  "integration": [],
   "files": [
     {
       "path": "game/assets/ui/emotes/ui_emote_icons_v01.png",

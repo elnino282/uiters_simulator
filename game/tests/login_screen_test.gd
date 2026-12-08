@@ -12,7 +12,7 @@ const CARD := "Panel/Rows/Body/Rows/"
 ## The copy around the student card (owner, 2026-11-28; the card itself is StudentCard, G12c); it replaces Figma 56:42.
 const FIGMA_TEXT := {
 	CARD + "Intro": "Đăng nhập để nhận thẻ sinh viên của bạn.",
-	CARD + "Google": "Đăng nhập bằng Google", CARD + "Footer": "Dùng tài khoản sinh viên UIT",
+	CARD + "Google": "Đăng nhập bằng Google", CARD + "FooterRow/Privacy": "Quyền riêng tư",
 }
 const UIT_BLUE := "0954d3"
 
@@ -59,6 +59,10 @@ func _test_screen() -> void:
 	check(SAFE.encloses(panel), "The panel stays in the safe margin (%s)" % panel)
 	check_eq(panel.position, panel.position.round(), "The panel sits on whole pixels")
 	check_eq(panel.get_center().x, 320.0, "The card is centred")
+	var footer := screen.get_node(CARD + "FooterRow") as Control
+	var privacy := screen.get_node("%Privacy") as Control
+	check_eq(footer.get_child_count(), 1, "The footer holds the privacy link alone (owner, 2026-12-08)")
+	check(privacy.is_visible_in_tree() and absf(privacy.get_global_rect().get_center().x - 320.0) <= 1.0, "centred under the card")
 	var card := screen.get_node("%Card") as StudentCard
 	check(card != null and card.text_of(&"title") == StudentCard.TITLE, "The card is the shared student card (G12c)")
 	check_eq(StudentCard.UIT_BLUE.to_html(false), UIT_BLUE, "its band is the UIT blue")

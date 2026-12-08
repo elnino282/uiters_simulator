@@ -34,6 +34,7 @@ func run_tests() -> void:
 	await _test_misses_and_pause()
 	await _test_chapter_menu()
 	await _test_wiring()
+	await _test_quick()
 	check(true, "Ran to the end")
 
 
@@ -353,6 +354,64 @@ func _test_wiring() -> void:
 	bare.open(&"court_1")
 	await ticks(1)
 	check(not (shown.back() as VersusModeMenu).offer_shown(), "Without settings it does not ask")
+	swap.call(null)
+	host.queue_free()
+	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+## Thử 30 giây: one basket, one stance, then a match against Dễ at once.
+func _test_quick() -> void:
+	var tutorial := _tutorial()
+	await ticks(1)
+	var chapters := record(tutorial.chapter_completed)
+	var asked := record(tutorial.match_requested)
+	tutorial.start_quick(3)
+	check_eq(tutorial.lessons.map(func(lesson: TutorialLesson) -> StringName: return lesson.id), Array(VersusTutorial.QUICK_LESSONS), "Thử 30 giây: the shot and the stance")
+	check_eq((tutorial.get_node("%Step") as Label).text, "Thử nhanh · Bài 1/2", "Thử nhanh · Bài 1/2")
+	check_eq(tutorial.lessons[0].goal_count, 1, "One basket is enough")
+	check(COURSE.lessons.any(func(lesson: TutorialLesson) -> bool: return lesson.id == &"l_jump_shot" and lesson.goal_count > 1), "The course's own lesson still asks for more")
+	var spent := 0
+	for i in 2:
+		tutorial.skip_demo()
+		tutorial.player_source = TutorBot.new(tutorial.lesson().demo, 0)
+		tutorial.replay_demo()
+		tutorial.skip_demo()
+		spent += _until(tutorial, func() -> bool: return tutorial.phase == VersusTutorial.Phase.DONE or tutorial.index > i, 2400)
+	check(tutorial.phase == VersusTutorial.Phase.DONE, "Both are done")
+	check(spent <= 30 * 60, "in 30 seconds without the demos (%.1f s)" % (spent / 60.0))
+	check(chapters.is_empty(), "No chapter counts as finished")
+	check_eq([(tutorial.get_node("%DoneTitle") as Label).text, (tutorial.get_node("%Play") as Button).text], [VersusTutorial.QUICK_DONE, VersusTutorial.QUICK_PLAY], "Its card offers Đấu ngay")
+	check(root.gui_get_focus_owner() == tutorial.get_node("%Play") and not (tutorial.get_node("%Next") as Control).visible, "with the focus, and no Chương tiếp")
+	(tutorial.get_node("%Play") as Button).pressed.emit()
+	check_eq(asked.size(), 1, "Đấu ngay asks for a match")
+	tutorial.queue_free()
+	await ticks(1)
+
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var host := Control.new()
+	host.size = Vector2(640, 360)
+	root.add_child(host)
+	var shown: Array[Control] = []
+	var swap := func(screen: Control) -> void:
+		for child in host.get_children():
+			host.remove_child(child)
+			child.queue_free()
+		if screen != null:
+			host.add_child(screen)
+			shown.append(screen)
+	var wiring := VersusWiring.new(swap)
+	wiring.settings = LocalSettings.new(TEST_SETTINGS)
+	wiring.open(&"court_1")
+	await ticks(1)
+	(shown.back().get_node("%OfferQuick") as Button).pressed.emit()
+	await ticks(1)
+	var quick := shown.back() as VersusTutorial
+	check(quick != null and quick.quick, "Kiểu đấu's Thử 30 giây opens it")
+	quick.match_requested.emit()
+	await ticks(1)
+	check(shown.back() is VersusScreen and wiring.difficulty == &"easy" and wiring.mode == &"npc_1v1", "Đấu ngay is a match against Dễ at once")
+	check_eq(wiring.chapters_done(), [], "and no chapter is kept as finished")
 	swap.call(null)
 	host.queue_free()
 	await ticks(1)

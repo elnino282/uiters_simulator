@@ -1,0 +1,14 @@
+# Jingle Bells (James Lord Pierpont, 1857): the refrain as it is sung today, the verse, the refrain. Own left hand.
+bpm 184
+bar 4
+lh oompah
+transpose -5
+play refrain verse refrain
+[refrain]
+melody: E5q E5q E5h | E5q E5q E5h | E5q G5q C5q. D5e | E5w | F5q F5q F5q. F5e | F5q E5q E5q E5e E5e | E5q D5q D5q E5q | D5h G5h |
+  E5q E5q E5h | E5q E5q E5h | E5q G5q C5q. D5e | E5w | F5q F5q F5q. F5e | F5q E5q E5q E5e E5e | G5q G5q F5q D5q | C5w
+chords: C | C | C | C | F | C | D7 | G | C | C | C | C | F | C | G7 | C
+[verse]
+melody: G4q E5q D5q C5q | G4h. G4e G4e | G4q E5q D5q C5q | A4h. A4q | A4q F5q E5q D5q | B4w | G5q G5q F5q D5q | E5w |
+  G4q E5q D5q C5q | G4w | G4q E5q D5q C5q | A4h. A4q | A4q F5q E5q D5q | G5q G5q G5q G5q | A5q G5q F5q D5q | C5h G5h
+chords: C | C | C | F | F | G | G7 | C | C | C | C | F | F | G | G7 | C

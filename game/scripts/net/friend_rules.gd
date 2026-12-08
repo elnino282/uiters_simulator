@@ -5,7 +5,7 @@ extends RefCounted
 ## Static, no state.
 
 enum Refusal { NONE, NOT_LOGGED_IN, SELF, UNKNOWN_PLAYER, ALREADY_FRIENDS, ALREADY_ASKED, FULL, THEIR_FULL,
-		TOO_MANY_PENDING, THEIR_PENDING_FULL, TOO_FAST, DECLINED_RECENTLY, NO_REQUEST, NOT_HERE, BLOCKED }
+		TOO_MANY_PENDING, THEIR_PENDING_FULL, TOO_FAST, DECLINED_RECENTLY, NO_REQUEST, NOT_HERE, BLOCKED, NOT_SAVED }
 
 const MAX_FRIENDS := 50
 const MAX_PENDING := 10
@@ -26,6 +26,7 @@ const TEXT := {
 	Refusal.NO_REQUEST: "Không còn lời mời này",
 	Refusal.NOT_HERE: "Bạn ấy không ở cùng phòng với bạn",
 	Refusal.BLOCKED: "Không gửi được tới người này",
+	Refusal.NOT_SAVED: "Máy chủ bị lỗi, bạn thử lại nhé",
 }
 
 

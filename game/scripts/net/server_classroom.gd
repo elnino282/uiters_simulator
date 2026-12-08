@@ -28,6 +28,8 @@ var params: ClassParams = PARAMS
 var rng := RandomNumberGenerator.new()
 ## Where finished lessons are saved (NetServer sets it); without it nothing is saved.
 var scores: ServerScores
+## Every lesson asks the demo set (--class-demo, NetServer sets it).
+var demo: bool = false
 var _bank: QuestionBank
 ## Room code → its classroom.
 var _sessions: Dictionary[String, ClassSession] = {}
@@ -82,16 +84,16 @@ func present(peer_id: int, code: String) -> void:
 		classroom.present(peer_id, clock.call())
 
 
-func raise_hand(peer_id: int, code: String) -> void:
+func raise_hand(peer_id: int, number: int, code: String) -> void:
 	var classroom := session(code)
 	if classroom != null and room_of.call(peer_id) == code:
-		classroom.raise_hand(peer_id, clock.call())
+		classroom.raise_hand(peer_id, number, clock.call())
 
 
-func guess(peer_id: int, number: int, right: bool, code: String) -> void:
+func guess(peer_id: int, number: int, order: int, right: bool, code: String) -> void:
 	var classroom := session(code)
 	if classroom != null and room_of.call(peer_id) == code:
-		classroom.guess(peer_id, number, right, clock.call())
+		classroom.guess(peer_id, number, order, right, clock.call())
 
 
 ## Vào học ngay: a seated member asks to start without waiting.
@@ -138,6 +140,8 @@ func _open(code: String) -> ClassSession:
 		classroom.avatar_of = avatar_of
 		classroom.on_result = _save_lesson
 		classroom.teacher_lines = TEACHER
+		if demo:
+			classroom.fixed_lesson = _bank.demo_lesson()
 		_sessions[code] = classroom
 	return _sessions[code]
 

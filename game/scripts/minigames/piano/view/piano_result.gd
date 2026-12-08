@@ -23,7 +23,8 @@ const LOCKED := "Tai nghe: đạt hạng A để mở khóa"
 const OWNED := "Tai nghe: đã có"
 ## Why the server did not save the play (ServerScores.Refusal), short.
 const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng nhập",
-		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở đàn"}
+		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở đàn",
+		ServerScores.Refusal.NOT_SAVED: "Không lưu: máy chủ bị lỗi"}
 const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
 const BOX := Color("e5ac69")
 const INK := Color("222034")
@@ -93,7 +94,9 @@ func show_summary(title: String, difficulty_name: String, summary: Dictionary, n
 ## The server's answer for this play (ServerScores.finish_round).
 func show_saved(answer: Dictionary) -> void:
 	if not bool(answer.get("saved", false)):
-		_board.show_status(REFUSED.get(int(answer.get("reason", -1)), REFUSED_OTHER))
+		_board.show_refused(REFUSED.get(int(answer.get("reason", -1)), REFUSED_OTHER))
+		if (%Unlock as Label).text == UNLOCKED:
+			(%Unlock as Label).text = LOCKED  # shown before the server answered; no item came
 		return
 	(%NewRecord as Control).visible = bool(answer.get("new_record", false))
 	_board.show_status(PianoBoard.LOADING)

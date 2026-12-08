@@ -19,6 +19,7 @@ func run_tests() -> void:
 	_test_matches()
 	_test_levels_differ()
 	_test_new_moves()
+	_test_reads_dunks()
 
 
 func _level(id: StringName) -> AIParams:
@@ -133,3 +134,55 @@ func _test_new_moves() -> void:
 			counts[kind] = int(counts.get(kind, 0)) + int(played[kind])
 	for kind: StringName in [&"dunk", &"fake", &"steal", &"block", &"shot", &"air_steal", &"whiff"]:
 		check(int(counts.get(kind, 0)) > 0, "Over three matches the AI uses %s (%s)" % [kind, counts])
+
+
+## Seat `seat` runs at the rim from `jump` + 50 px out and jumps `jump` px from it; then it dunks, or (`fake`) comes
+## down with the ball. A computer player waits under the rim. Returns how it ended, and whether the computer jumped.
+func _dunk_run(id: StringName, seat: int, rng_seed: int, jump: float, fake: bool) -> Array:
+	var sim := MatchSim.new(PARAMS, 1, rng_seed)
+	var side := MatchRules.attack_side(seat)
+	var rim_x := sim.attack_hoop(seat).x
+	var places := PackedFloat32Array([0.0, 0.0])
+	places[seat] = rim_x - side * (jump + 50.0)
+	places[1 - seat] = rim_x - side * 20.0
+	sim.stage_drill(places, seat, PackedFloat32Array([0.0, 0.0]))
+	var ai := BasketballAI.new(_level(id), 1 - seat, rng_seed)
+	var events := record(sim.event)
+	var bitten := false
+	for tick in 120:
+		var me := sim.athletes[seat]
+		var keys := Intent.make(Vector2(side, 0.0))
+		if me.action == AthleteState.Action.FREE and absf(rim_x - me.pos.x) <= jump:
+			keys.buttons = Intent.JUMP
+		elif me.action == AthleteState.Action.JUMP and not fake and sim._can_dunk(me) and me.action_tick >= 14:
+			keys.buttons = Intent.THROW
+		var row: Array[Intent] = [keys, keys]
+		row[1 - seat] = ai.decide(sim)
+		sim.step(row)
+		bitten = bitten or (me.action == AthleteState.Action.JUMP and sim.athletes[1 - seat].action == AthleteState.Action.JUMP)
+		for entry: Array in events:
+			if entry[1] in [&"dunk", &"dunk_block", &"brick", &"steal", &"air_steal"]:
+				return [entry[1], bitten]
+	return [&"", bitten]
+
+
+## Vừa and Khó read some announced dunks from what they see; Dễ lets a first dunk happen (11).
+func _test_reads_dunks() -> void:
+	var blocked := {}
+	for id in LEVELS:
+		blocked[id] = [0, 0]
+		var through := 0
+		for seat in 2:
+			for rng_seed in 30:
+				for jump: float in [90.0, 110.0]:
+					var how: StringName = _dunk_run(id, seat, rng_seed, jump, false)[0]
+					blocked[id][seat] += 1 if how == &"dunk_block" else 0
+					through += 1 if how in [&"dunk", &"brick"] else 0
+		check(through >= 20, "%s: not every dunk is stopped (%d of 120 got to the rim)" % [id, through])
+	check_eq(blocked[&"easy"], [0, 0], "Dễ blocks no dunk")
+	for id: StringName in [&"normal", &"hard"]:
+		check(blocked[id][0] >= 5 and blocked[id][1] >= 5, "%s blocks some on either side (%s)" % [id, blocked[id]])
+	var fooled := 0
+	for rng_seed in 30:
+		fooled += 1 if _dunk_run(&"normal", rng_seed % 2, rng_seed, 110.0, true)[1] else 0
+	check(fooled >= 5, "A jump that is no dunk fools Vừa now and then (%d of 30)" % fooled)

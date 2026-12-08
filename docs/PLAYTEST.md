@@ -27,7 +27,7 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 | Bước | Việc | Ghi lại |
 |---|---|---|
 | 1 | Tự vào game, làm "Trở thành Uiter". Không giải thích gì | Chỗ nào dừng lại quá 10 giây, hỏi gì |
-| 2 | Ném bóng: 3 lượt Arcade | Lượt đầu có hiểu "Kéo lên phía rổ · thả để ném" không |
+| 2 | Ném bóng: 3 lượt Arcade | Lượt đầu có hiểu "Vuốt về phía rổ" không |
 | 3 | Bóng rổ đối kháng, đấu máy: mức **Vừa** 3 trận. Thua cả 3 thì thêm **Dễ** 3 trận; thắng cả 3 thì thêm **Khó** 3 trận | Có xem "Học chơi" không; câu than phiền đầu tiên |
 | 4 | Bóng đá, đấu máy: làm như bước 3 (người mới tự chọn Thử một cú sút hay Đá ngay) | Như trên. Mỗi lần hụt, ghi thuộc loại nào: **không kịp chạm bóng** hay **chạm được nhưng không hiểu vì sao bóng bổng** |
 | 5 | Piano: một bài, mức tự chọn | Có nhận ra phím nào ứng với cột nào không |
@@ -53,6 +53,33 @@ Số đo máy đấu máy **không** dùng để chốt Dễ / Vừa / Khó. Ở
 
 Chỉ chỉnh cách máy áp sát hoặc cách giao bóng khi từ hai người trở lên cùng vướng một chỗ. Với móc bóng: giữ số mới
 (`bicycle_wall_rebound`) nếu không ai thấy cú móc yếu đi vô lý; ngược lại đặt bằng `rebound` để trở về như cũ.
+
+### Riêng Lớp học: 3 người mới
+
+Mục tiêu: **ít nhất 2 trong 3 người** tự hiểu cả hai việc của hiệp 2, giơ tay và đoán Đúng/Sai, không cần ai chỉ.
+
+Chuẩn bị: thêm `--class-demo` vào lệnh server ở trên (cả ba buổi hỏi đúng 10 câu như nhau). Mỗi người chơi một buổi riêng,
+cùng **một người quen** ngồi sẵn trong lớp để có lượt của người khác mà đoán. Có người dùng điện thoại thì càng tốt.
+
+1. Đưa người chơi tới trước ghế, chỉ nói: "Bạn vào học một buổi nhé." Không nói gì thêm cho tới màn kết quả.
+2. Câu 6: người quen **không** giơ tay. Câu 7 và 8: người quen giơ tay ngay, câu 7 trả lời sai, câu 8 trả lời đúng. Câu 9 và
+   10: người quen không giơ tay.
+3. Hết buổi, để yên 10 giây xem người chơi có tự bấm **Xem lại** không, rồi hỏi ba câu ở cuối phiếu.
+
+| Quan sát (mỗi người một cột) | Người 1 | Người 2 | Người 3 |
+|---|---|---|---|
+| PC hay điện thoại | | | |
+| Ở sảnh chờ, biết lớp đang chờ gì (tự bấm Vào học ngay hoặc nói ra) | | | |
+| Câu đầu tiên tự giơ tay (6–10, hoặc không) | | | |
+| Câu đầu tiên tự đoán Đúng/Sai (7–8, hoặc không) | | | |
+| Bấm 1 hoặc 2 vì tưởng đang chọn đáp án A, B | | | |
+| Tự bấm Xem lại câu hụt | | | |
+| Hỏi "lúc bạn khác trả lời thì bạn làm gì?" (nguyên văn) | | | |
+| Hỏi "bạn được +100 vì sao?" (nguyên văn) | | | |
+| Hỏi "câu nào khó hiểu hoặc thấy đáp án sai?" (nguyên văn) | | | |
+
+**Đạt** khi một người vừa tự giơ tay vừa tự đoán ít nhất một lần, và trả lời được câu "lúc bạn khác trả lời thì bạn làm gì".
+Dưới 2 người đạt thì sửa dòng vai và nút đoán trước, chưa thêm gì mới.
 
 ## Lấy số liệu
 
@@ -193,7 +220,7 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
 - [ ] **Tương tác và hội thoại:** tới gần NPC, cửa, biển hiệu thì nút **E** nổi bật, bấm mở được thoại, vào Tòa A, mở biển
   hiệu. Chạm vào khung thoại để hiện hết chữ, qua trang, qua câu; chạm chọn đáp án được. Đang xem biển hiệu, chạm màn hình
   để đóng.
-- [ ] **Bản đồ và Menu:** nút **M** mở bản đồ, chuyển tab và nút đóng hoạt động. **Menu** mở đủ 5 tab (Thẻ SV & Tủ đồ, Bản
+- [ ] **Bản đồ và Menu:** nút **M** mở bản đồ, chuyển tab và nút đóng hoạt động. **Menu** mở đủ 6 tab (Thẻ SV, Tủ đồ, Bản
   đồ, Bạn bè, Sổ tay, Cài đặt). Trong lúc mở Menu, thoại hoặc bản đồ, cần gạt và nút cảm ứng tự ẩn, không kẹt hướng đi.
 - [ ] **Bàn phím ảo:** chạm vào ô nhập tên, mã phòng, ô Chat thì bàn phím điện thoại bật lên
   (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).
@@ -225,5 +252,68 @@ hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại m
 - [ ] **Android:** Gboard (tiếng Việt) và Laban Key trên Chrome, kể cả chọn từ gợi ý trên thanh bàn phím.
 - [ ] **iPhone:** bàn phím tiếng Việt của iOS trên Safari, kể cả chọn từ gợi ý.
 - [ ] **Dán:** chép câu mẫu từ nơi khác rồi dán vào ô chat (Ctrl+V, ⌘V, hoặc giữ ngón tay rồi Dán trên điện thoại).
-- [ ] **Emoji:** gõ một emoji từ bàn phím điện thoại; ghi lại nó hiện ra thế nào (font chưa có emoji).
+- [ ] **Emoji:** gõ ❤️ 👍🏽 👩‍🎓 🇻🇳 từ bàn phím điện thoại: hiện đúng màu trong ô, log và bong bóng (👍🏽 hiện không màu da, emoji lạ
+      hiện ô vuông trơn); Backspace xóa trọn từng cái.
+- [ ] **Enter khi đang ghép chữ:** gõ "Chào bạn" bằng Telex rồi Enter ngay sau chữ cuối: tin gửi đi đủ chữ, đúng dấu, một
+      lần; ô trống, không sót chữ.
+- [ ] **Xóa:** gõ nửa từ có dấu ("việ") rồi Backspace từng ký tự: mỗi lần xóa một chữ, không lặp chữ.
+- [ ] **Đóng khi đang ghép:** gõ nửa từ rồi Esc (hoặc chạm ra ngoài); mở lại: bản nháp còn đúng chữ đã gõ, đúng kênh.
+- [ ] **Đổi kênh khi đang ghép:** gõ nửa từ ở kênh phòng rồi bấm "Riêng · …": ô của bạn trống, quay lại kênh phòng thì chữ
+      còn đó.
+- [ ] **Điện thoại:** khi bàn phím bật, vẫn thấy hàng nơi gửi, ô nhập và nút Gửi.
 - [ ] **Sau khi gõ:** đóng ô chat rồi đi bằng WASD hoặc cần gạt: nhân vật không tự đi, không kẹt hướng.
+
+## Demo hai người: hẹn nhau nghe đàn
+
+Một màn demo có điểm đến, dài **60–90 giây**: A nhắn riêng B → rủ tới sảnh Tòa A → B đi theo mũi tên → A đàn một bài → B vỗ
+tay. Chạy **3 lượt**, mỗi lượt một cặp khác nhau hoặc đổi vai. Test tự động `social_privacy_test` đã chạy chuỗi này với server
+thật; buổi này tìm chỗ **người thật** bị vướng.
+
+### Chuẩn bị
+
+- Hai máy (ít nhất một lượt có một điện thoại), hai tài khoản **đã là bạn** và đã xong "Trở thành Uiter", cùng ở Phòng UIT.
+- Cả hai **đã qua cổng A**, đứng ngay trong cổng. Cổng đóng lại mỗi lần vào game (bấm E ở bảo vệ để mở), mà mũi tên chỉ đường không nhắc
+  việc đó: đứng ngoài cổng thì lượt thử đo cái cổng chứ không đo lời rủ.
+- A đã hiệu chỉnh độ trễ Piano. Bài để đàn: **Khát Vọng 20**, mức Dễ (khoảng 31 giây). Phải đàn **hết bài** thì B mới có
+  nút Vỗ tay.
+- Một người quan sát cầm đồng hồ và phiếu. Nếu được, quay cả hai màn hình.
+
+### Chỉ nói đúng một câu cho mỗi người
+
+- **A:** "Nhắn riêng B rủ đi nghe đàn, rồi mời B tới piano ở Tòa A và đàn Khát Vọng 20 cho B nghe."
+- **B:** "A sẽ rủ bạn đi nghe đàn. Đi theo lời rủ, nghe xong thì vỗ tay."
+
+Sau câu đó **không nhắc thao tác**. Ai đứng yên quá 20 giây hoặc hỏi "bấm đâu?" thì ghi vào phiếu, vẫn không chỉ. Quá 3 phút
+thì dừng lượt.
+
+### Bấm giờ
+
+Bắt đầu khi A mở ô chat hoặc menu, kết thúc khi A thấy B vỗ tay.
+
+| Mốc | Đạt khi | Lượt 1 | Lượt 2 | Lượt 3 |
+|---|---|---|---|---|
+| 1. B đọc tin riêng | B mở cuộc "Riêng · A" | giây | giây | giây |
+| 2. B nhận lời | B bấm Đồng ý | giây | giây | giây |
+| 3. B tới nơi | Thẻ "Đã tới · Nghe A đàn nhé" | giây | giây | giây |
+| 4. A bắt đầu đàn | Nốt đầu tiên | giây | giây | giây |
+| 5. B vỗ tay | A thấy hai bàn tay trên đầu B | giây | giây | giây |
+
+### Phiếu ghi chỗ vướng
+
+Mỗi ô ghi **ai** (A hoặc B), **lúc nào** và **họ đã làm gì**; không vướng thì gạch ngang.
+
+| Chỗ vướng | Lượt 1 | Lượt 2 | Lượt 3 |
+|---|---|---|---|
+| **Nhầm kênh:** tin riêng gửi ra phòng, hoặc ngược lại | | | |
+| **Không thấy tin riêng:** B không biết có tin | | | |
+| **Không tìm được lời mời:** B không thấy thẻ, hoặc để thẻ thu vào rồi không mở lại được | | | |
+| **Đến sai chỗ:** B đi nhầm tòa, dừng ở cửa, không thấy mũi tên | | | |
+| **Không tìm được nút:** rủ gặp, đàn, vỗ tay (ghi nút nào) | | | |
+| **Khác** | | | |
+
+### Sau ba lượt
+
+- Đạt: cả ba lượt xong trong 90 giây, không ai phải hỏi.
+- Chỉ sửa chỗ vướng **xuất hiện từ hai lượt trở lên**; chỗ chỉ gặp một lần thì ghi lại, chưa sửa. Góp ý "thích" hay "không
+  thích" không tính là chỗ vướng.
+- Gửi phiếu vào mô tả của PR sửa.

@@ -1,11 +1,12 @@
 class_name MiniCard
 extends PanelContainer
 ## The mini student card over another player (G12c; Figma 27 "Thẻ thu nhỏ" 208:4223, half scale): the shared
-## StudentCard with that player's name, major, MSSV and Khoá, then the game's line (year badge, title, ĐRL) and
+## StudentCard with that player's name, major and Khoá (never the MSSV, PD-100), then the game's line (year badge, title, ĐRL) and
 ## "Kết bạn" when the two are not friends yet ("Đã là bạn", "Đã gửi lời mời" otherwise). It stands beside the player,
 ## inside the screen's safe margin. A second row keeps the player safe (PD-084): Ẩn tin hides that player's chat for
-## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons.
-## Rủ chơi (PD-085) shows the places to meet that this level has (set_meet_spots), and a line under the game's line
+## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons;
+## two lines under the row say how far the first two reach.
+## A friend's card has Nhắn riêng (PD-097). Rủ gặp (PD-085) shows the places to meet that this level has (set_meet_spots), and a line under the game's line
 ## says what the two share (the server's `common`: Cùng ngành, Cùng khóa).
 ## Only a view: the signals ask the shell to send the request, hide the chat or report.
 
@@ -13,6 +14,8 @@ signal friend_requested(display_name: String)
 signal hide_toggled(peer_id: int, hidden: bool)
 signal block_requested(peer_id: int, display_name: String)
 signal report_requested(peer_id: int, display_name: String, reason: int)
+## A friend's card: write to that friend (PD-097).
+signal whisper_requested(peer_id: int, display_name: String)
 signal meet_requested(peer_id: int, display_name: String, spot: String)
 
 const FRIEND := "Đã là bạn"
@@ -23,9 +26,12 @@ const HIDE := "Ẩn tin"
 const UNHIDE := "Hiện tin"
 const BLOCK := "Chặn"
 const BLOCK_CONFIRM := "Bấm lần nữa để chặn"
+## What Ẩn tin and Chặn each do, under their buttons.
+const SAFETY_NOTE := "Ẩn tin: ẩn chat phòng trên máy bạn, tới khi rời phòng\nChặn: hủy kết bạn, hai bên không nhắn hay rủ được nhau"
 const REPORT := "Báo cáo"
 const REPORT_CANCEL := "Hủy"
-const MEET := "Rủ chơi"
+const MEET := "Rủ gặp"
+const WHISPER := "Nhắn riêng"
 const MEET_COLUMNS := 3
 const LINE_FORMAT := "%s · %d ĐRL"
 const SAFE := Rect2(8, 8, 624, 344)
@@ -41,7 +47,10 @@ var _line: Label
 var _title: Label
 var _add: Button
 var _state: Label
+var _whisper: Button
+var _close_hint: Label
 var _safety: HBoxContainer
+var _safety_note: Label
 var _reasons: HBoxContainer
 var _hide: Button
 var _block: Button
@@ -49,7 +58,7 @@ var _hidden: bool = false
 ## The places in rows of MEET_COLUMNS, so the card keeps its width.
 var _meet_row: GridContainer
 var _common: Label
-## [[spot id, label]] the Rủ chơi row offers.
+## [[spot id, label]] the Rủ gặp row offers.
 var _spots: Array = [[MeetRules.HERE, MeetRules.label(MeetRules.HERE)]]
 var _block_armed: bool = false
 
@@ -70,7 +79,7 @@ func _ready() -> void:
 	info.add_theme_constant_override(&"separation", 4)
 	rows.add_child(info)
 	_badge = TextureRect.new()
-	_badge.custom_minimum_size = Vector2(14, 14)
+	_badge.custom_minimum_size = Vector2(18, 18)
 	_badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -96,23 +105,28 @@ func _ready() -> void:
 		friend_requested.emit(str(profile.get("name", "")))
 		_show_friend("pending"))
 	actions.add_child(_add)
+	_whisper = Button.new()
+	_whisper.name = "Whisper"
+	_whisper.text = WHISPER
+	_whisper.theme_type_variation = &"OnlinePrimary"
+	_whisper.focus_mode = Control.FOCUS_NONE
+	_whisper.pressed.connect(func() -> void:
+		hide()
+		whisper_requested.emit(peer(), str(profile.get("name", ""))))
+	actions.add_child(_whisper)
 	var meet := Button.new()
 	meet.name = "Meet"
 	meet.text = MEET
 	meet.theme_type_variation = &"OnlinePrimary"
 	meet.focus_mode = Control.FOCUS_NONE
-	meet.pressed.connect(func() -> void:
-		_fill_meet_row()
-		_safety.hide()
-		_reasons.hide()
-		_meet_row.show())
+	meet.pressed.connect(open_meet)
 	actions.add_child(meet)
 	_state = _label(10)
 	actions.add_child(_state)
-	var hint := Label.new()
-	hint.text = CLOSE_HINT
-	hint.theme_type_variation = &"OnlineMeta"
-	actions.add_child(hint)
+	_close_hint = Label.new()
+	_close_hint.text = CLOSE_HINT
+	_close_hint.theme_type_variation = &"OnlineMeta"
+	actions.add_child(_close_hint)
 	_safety = HBoxContainer.new()
 	_safety.name = "Safety"
 	_safety.add_theme_constant_override(&"separation", 4)
@@ -131,6 +145,13 @@ func _ready() -> void:
 	_small_button("Report", REPORT, func() -> void:
 		_safety.hide()
 		_reasons.show())
+	_safety_note = Label.new()
+	_safety_note.name = "SafetyNote"
+	_safety_note.text = SAFETY_NOTE
+	_safety_note.theme_type_variation = &"OnlineMeta"
+	rows.add_child(_safety_note)
+	# The note goes with the row: the reasons and the places take their place.
+	_safety.visibility_changed.connect(func() -> void: _safety_note.visible = _safety.visible)
 	_reasons = HBoxContainer.new()
 	_reasons.name = "Reasons"
 	_reasons.add_theme_constant_override(&"separation", 4)
@@ -152,7 +173,7 @@ func _ready() -> void:
 	rows.add_child(_meet_row)
 
 
-## Shows another player's card beside `near` (its head on the screen): {peer, name, major, mssv, cohort, badge,
+## Shows another player's card beside `near` (its head on the screen): {peer, name, major, cohort, badge,
 ## title, drl, avatar_json, friend ("none" | "pending" | "friend"), hidden (its chat is hidden here)}.
 func show_profile(data: Dictionary, near: Vector2) -> void:
 	profile = data
@@ -167,7 +188,7 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 	_common.text = " · ".join(PackedStringArray(common))
 	_common.visible = not common.is_empty()
 	_card.show_card({"name": str(data.get("name", "")), "major": MAJORS.name_of(StringName(str(data.get("major", "")))),
-			"mssv": str(data.get("mssv", "")), "cohort": int(data.get("cohort", 0))})
+			"cohort": int(data.get("cohort", 0))})
 	_card.show_look(AvatarLook.from_json(str(data.get("avatar_json", "")), load("res://data/avatar/avatar_catalog.tres")))
 	var badge := clampi(int(data.get("badge", 1)), 1, 5)
 	_badge.texture = OverheadLabels.BADGES[badge]
@@ -196,9 +217,20 @@ func _show_friend(state: String) -> void:
 	_add.visible = state == "none"
 	_state.visible = state != "none"
 	_state.text = FRIEND if state == "friend" else PENDING
+	# A friend's row has one button more: the hint gives its place.
+	_whisper.visible = state == "friend"
+	_close_hint.visible = state != "friend"
 
 
-## The places Rủ chơi offers: [[spot id, label]], the player's own spot first (MeetWiring, from the level).
+## Rủ gặp: shows the places.
+func open_meet() -> void:
+	_fill_meet_row()
+	_safety.hide()
+	_reasons.hide()
+	_meet_row.show()
+
+
+## The places Rủ gặp offers: [[spot id, label]], the player's own spot first (MeetWiring, from the level).
 func set_meet_spots(spots: Array) -> void:
 	_spots = spots
 

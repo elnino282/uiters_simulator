@@ -51,3 +51,6 @@ extends Resource
 @export var dash_reserve: float = 1.0
 ## G8T-4: the chance it swipes (J) at an opponent's ball in reach while both are in the air.
 @export_range(0.0, 1.0) var air_steal_rate: float = 0.5
+## The chance, for each run or jump at its rim that it sees, to read a dunk: it goes to the rim and jumps when it sees
+## the holder jump.
+@export_range(0.0, 1.0) var dunk_read_rate: float = 0.0

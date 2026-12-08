@@ -13,6 +13,7 @@ extends Node2D
 
 ## A chat bubble was shown (a proxy in a shared interior repeats it).
 signal said(text: String)
+signal clapped
 
 ## How far behind the newest snapshot the client draws (seconds).
 const INTERP_DELAY := 0.1
@@ -37,12 +38,8 @@ const MAX_SNAPSHOTS := 16
 		if is_node_ready():
 			_apply_look()
 ## The title the player holds (the daily challenges, PD-070), set by the server and sent again when it changes; ""
-## for none. It shows over the name.
-@export var title: String = "":
-	set(value):
-		title = value
-		if is_node_ready():
-			_overhead.set_title(value)
+## for none. It shows on the player's card (MiniCard), not over the head.
+@export var title: String = ""
 ## The school-year badge (G12b, PD-076): 1 to 4, 5 once graduated, 0 for none yet; set by the server, shown before
 ## the name.
 @export var year: int = 0:
@@ -92,7 +89,6 @@ var _snapshots: Array = []
 func _ready() -> void:
 	position = net_position
 	_overhead.set_display_name(display_name)
-	_overhead.set_title(title)
 	_overhead.set_year(year)
 	_apply_look()
 	_apply_bench()
@@ -103,6 +99,13 @@ func _ready() -> void:
 func say(text: String, scale: float = 1.0) -> void:
 	_overhead.say(text, scale)
 	said.emit(text)
+
+
+## Claps (PD-094): the hands over the head, and one raised.
+func clap() -> void:
+	_overhead.clap()
+	_sprite.clap(OverheadLabels.CLAP_SECONDS)
+	clapped.emit()
 
 
 func overhead() -> OverheadLabels:

@@ -479,4 +479,4 @@ func _test_route() -> void:
 			cut.append(str(p))
 	check(cut.is_empty(), "The video's walk from the junction to the parking is open (%s)" % [cut])
 	var sign := main.get_node("World/BadmintonCourts/Sign2") as Node2D
-	check(_reached(sign.global_position, 1), "The badminton court 2 entry beside the bend stays reachable")
+	check(_reached(sign.global_position, 1), "The badminton court 2 entry stays reachable")

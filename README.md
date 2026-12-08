@@ -61,7 +61,7 @@ other players in the room can see you play.
 
 ## Features
 
-- **Sign in with a UIT Google account** (`@gm.uit.edu.vn`); progress lives on the server.
+- **Sign in with any Google account**; UIT students get their own student number, and progress lives on the server.
 - **Rooms of up to 20 players**: the shared UIT room or a private one by code, with chat, chat bubbles and friends.
 - **A pixel-art campus** built from a 3D layout of UIT, with shared interiors (Tòa A, the Tòa C classroom).
 - **[Minigames](#minigames)**: basketball (shootout and 1v1 versus), head football, badminton, piano and a classroom
@@ -74,7 +74,7 @@ other players in the room can see you play.
 
 | To | You need |
 | --- | --- |
-| Play | A modern browser and a `@gm.uit.edu.vn` account. While the Google OAuth app is in testing, only listed test users can sign in. |
+| Play | A modern browser and a Google account. |
 | Develop | Godot **4.7.2** Standard (not .NET), Python 3.11+ (`pip install -r tools/requirements-dev.txt`) |
 
 ## Quick start

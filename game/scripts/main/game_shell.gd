@@ -6,12 +6,12 @@ extends Node
 ## Online (G2b, G3): once the client connects it holds the controls (MENU): the login screen first (G3), then the
 ## room screen until a room is joined; the
 ## joined room shows in the top-left panel and the quest card moves below it.
-## Chat (G2c, Figma 57:76): in a room the chat box and the emote bar show at the bottom, with "Bạn" above the player's
+## Chat (G2c, Figma 57:76): in a room the chat box shows at the bottom, with "Bạn" above the player's
 ## head; typing holds MENU. The bottom HUD (with the key hints) hides while another overlay holds the controls.
 ## Doors (G5): a level's exits ask LevelHost to enter another level; inside a level without a NetLobby (an interior)
 ## the player is away for the room. Progress (G5, PD-048): quest events go to the server, which answers with the
 ## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
-## Wardrobe (G5b): I opens "Thẻ SV & Tủ đồ" while exploring (holding MENU); Lưu saves the look through the G4 profile
+## Wardrobe (G5b): I opens Tủ đồ while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
 ## Minigames (G6): a level's minigame entries open the basketball flow (BasketballWiring) in MinigameHost; the piano
 ## in Tòa A opens the piano flow (PianoWiring, G7). The seats of the classroom in Tòa C open the classroom
@@ -24,6 +24,8 @@ extends Node
 
 signal back_to_title_requested
 
+## Where the card of a friend picked in the Bạn bè tab opens: beside the middle of the screen.
+const CARD_AT := Vector2(320, 180)
 ## How long after joining a new member waits for the others' positions before it steps off the spawn (SpawnSpread).
 const SPREAD_DELAY := 0.5
 
@@ -45,8 +47,8 @@ const SPREAD_DELAY := 0.5
 @export var quest_hud: Control
 @export var toast: Toast
 @export var chat_panel: ChatPanel
-@export var emote_bar: EmoteBar
 @export var invite_card: InviteCard
+@export var invite_badge: InviteBadge
 ## Vỗ tay after someone nearby finished a song (PD-094).
 @export var clap_card: ClapCard
 @export var key_hints: Control
@@ -55,8 +57,9 @@ const SPREAD_DELAY := 0.5
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
 ## Off in headless tests so Back navigation checks do not swap out the test SceneTree.
 @export var handle_navigation: bool = true
-## Whether the session token is written to `settings_path` (PD-088): on the Web build only, unless a test says so.
-@export var persist_session: bool = OS.has_feature("web")
+## Whether the session token is kept on this device (PD-088): on the Web build and on Android with the sign-in plugin
+## (PD-100), unless a test says so.
+@export var persist_session: bool = OS.has_feature("web") or AndroidSignIn.is_installed()
 ## The mini card over another player and the picker that finds one under the pointer (G12c).
 @export var mini_card: MiniCard
 @export var player_picker: PlayerPicker
@@ -98,9 +101,9 @@ var hud: ShellHudWiring
 ## Where Đăng xuất goes; tests clear it to stay in the shell (read once, when the shell is ready).
 var logout_scene: String = PauseMenu.TITLE_SCENE
 var player_card: PlayerCardWiring
-## The chat box, the emote bar and the bubbles over the speakers (G2c).
+## The chat box and the bubbles over the speakers (G2c).
 var chat: ChatWiring
-## Meeting invitations: Rủ chơi on the mini card, the invite card's answer and the pointer to the place (PD-085).
+## Meeting invitations: Rủ gặp on the mini card, the invitations waiting and the pointer to the place (PD-085, PD-098).
 var meet: MeetWiring
 ## The level the shell is bound to (its seasonal decor follows the daily state, G12e).
 var _facade: LevelFacade
@@ -119,7 +122,7 @@ func _ready() -> void:
 	level_host.level_loaded.connect(_on_level_loaded)
 	net.connected.connect(_on_connected)
 	net.logged_in.connect(_on_logged_in)
-	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session)
+	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session, AndroidSignIn.find())
 	online = OnlineScreensWiring.new(net, session, login_screen, room_screen, gameplay.modes, settings_path)
 	online.logout_scene = logout_scene
 	online.in_room = func() -> bool: return _in_room
@@ -130,7 +133,7 @@ func _ready() -> void:
 	net.member_count_changed.connect(room_panel.set_count)
 	net.member_count_changed.connect(_on_member_count)
 	room_panel.code_copied.connect(func(_code: String) -> void: toast.show_message(RoomPanel.COPIED_TEXT))
-	chat = ChatWiring.new(net, chat_panel, emote_bar, bubble_arranger, func() -> Player: return gameplay.player,
+	chat = ChatWiring.new(net, chat_panel, bubble_arranger, func() -> Player: return gameplay.player,
 			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null,
 			touch_hud)
 	chat.level_name = func(level: StringName) -> String:
@@ -148,9 +151,6 @@ func _ready() -> void:
 	basketball.has_item = gameplay.inventory.has_item
 	basketball.settings = LocalSettings.new(settings_path)
 	basketball.versus.notice.connect(toast.show_message)
-	basketball.versus.invited.connect(_on_versus_invited)
-	invite_card.accepted.connect(func(court: StringName, match_mode: StringName) -> void:
-		basketball.versus.accept_invite(court, match_mode))
 	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	basketball.player_look = basketball.versus.player_look
 	basketball.player_name = _player_name
@@ -163,8 +163,8 @@ func _ready() -> void:
 	piano.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	piano.player_name = _player_name
 	piano.notice.connect(toast.show_message)
-	piano_audience = PianoAudience.new(net, clap_card, func() -> bool: return _in_room and gameplay.modes.is_exploring(),
-			chat.show_bubble)
+	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
+		return _in_room and gameplay.modes.is_exploring() and chat.shows_expressions(pianist), chat.show_clap)
 	football = FootballWiring.new(gameplay.modes, minigame_host)
 	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
 	football.settings = LocalSettings.new(settings_path)
@@ -184,17 +184,18 @@ func _ready() -> void:
 	menu.fill_page = menu_pages.fill
 	online.menu = menu
 	menu_pages.logout_requested.connect(online.logout)
+	menu_pages.account_deletion_requested.connect(online.delete_account)
 	menu_pages.switch_room_requested.connect(online.switch_room)
 	if key_hints is KeyHints:
 		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))
-		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.WARDROBE))
+		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.CARD))
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
 		chat.apply_settings(LocalSettings.new(settings_path)))
 	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, basketball.versus)
-	menu_pages.friends.whisper_requested.connect(func(account_id: int, display_name: String) -> void:
-		menu.close()
-		chat_panel.start_whisper.call_deferred(account_id, display_name))
+	menu_pages.friends.whisper_requested.connect(_on_whisper_requested)
+	menu_pages.friends.meet_requested.connect(_on_meet_requested)
+	menu_pages.friends.wardrobe = wardrobe_screen
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
 	online.bind_connection(connection)
@@ -204,12 +205,20 @@ func _ready() -> void:
 		daily.changed.connect(_show_decor)
 	if mini_card != null and player_picker != null:
 		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast, chat)
+		player_card.friend_account = menu_pages.friends.account_of_peer
+		player_card.whisper_requested.connect(_on_whisper_requested)
+		chat_panel.name_pressed.connect(player_card.show_member)
 		meet = MeetWiring.new(net, mini_card, invite_card, toast,
 				func() -> LevelFacade: return _facade if _facade != null and is_instance_valid(_facade) else null,
 				func() -> GuidanceWiring: return gameplay.guidance,
 				func() -> bool: return _in_room and gameplay.modes.is_exploring(),
 				func() -> Player: return gameplay.player)
 		meet.level_name = chat.level_name
+		meet.close_menu = menu.close
+		meet.bind_page(game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage)
+		meet.versus_requested.connect(func(court: StringName, match_mode: StringName) -> void:
+			basketball.versus.accept_invite(court, match_mode))
+		basketball.versus.invited.connect(meet.receive_match)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
@@ -232,10 +241,14 @@ func _ready() -> void:
 		wardrobe.celebrate_announcement(text, here))
 	hud = ShellHudWiring.new(gameplay, online, wardrobe, menu, menu_pages, connection_screen, {
 		"room_panel": room_panel, "clock_panel": clock_panel, "quest_hud": quest_hud, "toast": toast,
-		"chat_panel": chat_panel, "emote_bar": emote_bar, "invite_card": invite_card, "clap_card": clap_card,
+		"chat_panel": chat_panel, "invite_card": invite_card, "invite_badge": invite_badge, "clap_card": clap_card,
 		"key_hints": key_hints, "touch_hud": touch_hud, "player_picker": player_picker,
 	}, settings_path)
-	hud.bind_systems(drl, daily, basketball, piano, [basketball, basketball.versus, piano, football, badminton, classroom])
+	hud.bind_systems(drl, daily, basketball, piano, [basketball, basketball.versus, piano, football, badminton, classroom], meet)
+	for screen: Control in [game_menu, wardrobe_screen]:
+		screen.visibility_changed.connect(hud.refresh_invite_badge)
+	if meet != null:
+		meet.waiting_changed.connect(hud.on_invites_waiting)
 	hud.apply_viewport_safe_area()
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker, level_host)
 	connection.offline_started.connect(_on_offline_started)
@@ -255,7 +268,7 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	if facade.gate != null and not facade.gate.card_shown.is_connected(net.report_checkin):
 		facade.gate.card_shown.connect(net.report_checkin)
 	_show_decor()
-	gameplay.bind_level(facade)
+	gameplay.bind_level(facade, level_host.away_map())
 	net.bind_level(facade)
 	if meet != null:
 		meet.level_loaded(facade)
@@ -268,13 +281,13 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 				return node is RemotePlayer and (node as RemotePlayer).on_bench \
 						and (node as RemotePlayer).net_position.distance_to(at) < 4.0)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
-	menu.bind_level(facade)
+	menu.bind_level(facade, level_host.away_map())
 	classroom.bind_level(facade)
 	# Indoors the clock names the building and floor (improvement review item 9).
 	var place := level_host.find_level(facade.level_id)
 	clock_panel.show_place(place.display_name if place != null and facade.net_lobby == null else "")
-	# M opens the map only where the level has one (not indoors).
-	(key_hints as KeyHints).set_map_available(facade.campus_map != null)
+	# M opens the level's map, or indoors the campus map the cached campus lends.
+	(key_hints as KeyHints).set_map_available(gameplay.overlay_map != null)
 	for door in facade.exits:
 		if not door.exit_requested.is_connected(_on_exit_requested):
 			door.exit_requested.connect(_on_exit_requested)
@@ -453,9 +466,16 @@ func _on_left_room() -> void:
 
 ## Xem thử trường (ConnectionScreen): the room panel says the game is offline and that nothing is saved.
 func _on_offline_started() -> void:
+	basketball.versus.went_offline()
 	room_panel.show_offline()
 	_room_shown = true
 	_refresh_bottom_hud()
+
+
+## Nhắn riêng in the Bạn bè tab or on a friend's card: the chat opens to that friend.
+func _on_whisper_requested(account_id: int, display_name: String) -> void:
+	menu.close()
+	chat_panel.start_whisper.call_deferred(account_id, display_name)
 
 
 func _on_chat_opened() -> void:
@@ -473,13 +493,11 @@ func _on_chat_closed() -> void:
 	_refresh_bottom_hud()
 
 
-## An invitation into a versus lobby (PD-083): a card with Đồng ý while the player walks around; a busy player (a
-## menu, a dialogue, a minigame) gets the line as a notice, as before.
-func _on_versus_invited(text: String, court: StringName, match_mode: StringName) -> void:
-	if _in_room and gameplay.modes.is_exploring():
-		invite_card.offer(text, court, match_mode)
-	else:
-		toast.show_message(text)
+## Rủ gặp in the Bạn bè tab: that friend's card, at the places to meet.
+func _on_meet_requested(peer_id: int, display_name: String) -> void:
+	menu.close()
+	if player_card != null:
+		player_card.show_member.call_deferred(peer_id, display_name, CARD_AT, true)
 
 
 func _refresh_bottom_hud() -> void:

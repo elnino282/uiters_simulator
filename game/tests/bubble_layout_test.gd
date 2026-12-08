@@ -11,6 +11,7 @@ func run_tests() -> void:
 	_test_layout()
 	await _test_two_bubbles()
 	await _test_crowd()
+	await _test_priority()
 	await _test_spawn_spread()
 
 
@@ -38,6 +39,13 @@ func _test_layout() -> void:
 			shown.append(Rect2(crowd[i].position - Vector2(0, lifts[i]), crowd[i].size))
 	check(folded > 0 and shown.size() >= 3, "Twenty on one spot: a few stack, the rest fold (%d folded)" % folded)
 	check(not _any_overlap(shown), "No two shown bubbles cover each other")
+	var ranked: Array[int] = [2, 1]
+	lifts = BubbleLayout.arrange(front, 64.0, ranked)
+	check(lifts[0] == 0.0 and lifts[1] > 0.0, "A higher rank keeps its place before a lower bubble")
+	var sign: Array[Rect2] = [Rect2(0, 5, 30, 19)]
+	var lone: Array[Rect2] = [Rect2(0, 0, 40, 20)]
+	lifts = BubbleLayout.arrange(lone, 64.0, [], sign)
+	check_eq(lifts[0], 15.0 + BubbleLayout.GAP, "A bubble rises above the prompt it would cover")
 	var empty: Array[Rect2] = [Rect2(), Rect2(0, 0, 40, 20)]
 	check_eq(BubbleLayout.arrange(empty, 64.0), PackedFloat32Array([0.0, 0.0]), "A speaker without a bubble is left alone")
 
@@ -129,6 +137,40 @@ func _test_crowd() -> void:
 	BubbleArranger.arrange(labels)
 	check(not (labels[0] as OverheadLabels).is_collapsed() and (labels[0] as OverheadLabels).bubble_lift() == 0.0,
 			"A speaker whose bubble is gone is reset")
+	holder.free()
+
+
+## Who is near the player, then who spoke last, keeps the place (item 12); the clapping hands sit under the bubble.
+func _test_priority() -> void:
+	var holder := Node2D.new()
+	root.add_child(holder)
+	var labels: Array = []
+	for x: float in [0.0, 10.0, 20.0]:
+		var overhead := (load(OVERHEAD) as PackedScene).instantiate() as OverheadLabels
+		overhead.position = Vector2(300.0 + x, 200.0)
+		holder.add_child(overhead)
+		labels.append(overhead)
+	await ticks(1)
+	for label: OverheadLabels in labels:
+		label.say("Xin chào cả phòng")
+	BubbleArranger.arrange(labels, Vector2(300, 200))
+	check((labels[2] as OverheadLabels).bubble_lift() == 0.0 and (labels[0] as OverheadLabels).bubble_lift() > 0.0, "Among people nearby the last to speak keeps the place")
+	BubbleArranger.arrange(labels, Vector2(300.0 - BubbleArranger.NEAR + 5.0, 200))
+	check((labels[0] as OverheadLabels).bubble_lift() == 0.0 and (labels[2] as OverheadLabels).bubble_lift() > 0.0, "Someone near goes before someone who spoke later further off")
+	var clapper := labels[0] as OverheadLabels
+	clapper.set_bubble_lift(0.0)
+	var top := (clapper.get_node("Bubble") as Label).position.y
+	clapper.clap()
+	var hands := clapper.get_node("Clap") as Sprite2D
+	check(clapper.is_clapping() and hands.visible and (clapper.get_node("Bubble") as Label).position.y == top - 18.0, "A clap shows the hands and moves the bubble up")
+	clapper._process(OverheadLabels.CLAP_SECONDS + 0.1)
+	check(not clapper.is_clapping() and not hands.visible and clapper.has_bubble(), "for a moment; the bubble stays")
+	var alone := (load(OVERHEAD) as PackedScene).instantiate() as OverheadLabels
+	holder.add_child(alone)
+	alone.clap()
+	check(hands != null and not alone.has_bubble() and alone.is_processing(), "Without a bubble the hands show alone")
+	alone._process(OverheadLabels.CLAP_SECONDS + 0.1)
+	check(not alone.is_processing(), "and go")
 	holder.free()
 
 

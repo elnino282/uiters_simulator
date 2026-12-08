@@ -8,10 +8,10 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 - Đàn nằm **ở tầng 1 tòa A, góc hộp gỗ phòng A116 và A118, cạnh sảnh chính**: đàn đen phủ khăn đỏ viền tua, có bình hoa và ghế đàn, dải đá granite trên sàn dẫn tới (theo video đi bộ của chủ dự án; xem [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
 - Đứng trước đàn bấm **E** → màn **Chọn bài**: bên trái là thư viện, bên phải là bài đang chọn (độ khó, Chơi, bảng xếp hạng). ↑ ↓ chọn bài (Home, End,
   PageUp, PageDown để nhảy xa), ← → chọn độ khó (mặc định **Dễ**), Enter chơi, Esc rời đàn. Chỉ có ba việc: **Chơi** (có điểm), **Đàn tự do** và **Chơi cùng bạn**.
-  - **Tìm:** gõ chữ ở bất kỳ hàng nào là tìm theo tên bài và tác giả, không cần dấu ("noi nay" ra "Nơi Này Có Anh"). Esc lần đầu xóa chữ, lần sau rời đàn.
+  - **Tìm:** gõ chữ ở bất kỳ hàng nào là tìm theo tên bài và tác giả, không cần dấu ("trong com" ra "Trống cơm"). Esc lần đầu xóa chữ, lần sau rời đàn.
   - **Yêu thích:** nút tim ở bài đang chọn, nút **Yêu thích** chỉ hiện các bài đó; lưu trên máy (`LocalSettings`, khóa `piano/favourites`).
   - **Xếp:** Mặc định → Mới thêm → Tên A–Z. Trong phiên chơi, màn nhớ bài, độ khó và cách xếp vừa chọn.
-  - **Nghe thử:** khoảng 10 giây đầu bài, chỉ người chọn nghe; bấm lại, đổi bài hoặc rời màn là dừng.
+  - **Nghe thử:** khoảng 10 giây từ đầu bài (hoặc từ `preview_ms` của bài: Canon vào thẳng đoạn nổi tiếng), chỉ người chọn nghe; bấm lại, đổi bài hoặc rời màn là dừng.
   - Mỗi hàng có thời lượng và hạng cao nhất của bạn ở độ khó đang chọn.
 - **Đàn tự do** (nút ở màn Chọn bài): vòng đệm Đô – La thứ – Fa – Sol tự chạy (84 BPM), người chơi bấm 5 phím **S D F J K**
   (hoặc 5 ô chạm lớn, bấm nhiều ngón được) ra Đô Rê Mi Sol La, nên bấm gì cũng hợp tai. Không chấm, không điểm, không ĐRL,
@@ -46,14 +46,16 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   ([PROGRESSION.md](PROGRESSION.md) §2.2). Piano có 2 thử thách ngày: đàn trọn một bài, đạt 70% chính xác ở một bài.
 - Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc và chữ **Đang đàn** trên đầu.
 - **Vỗ tay** (PD-094): bài đàn xong và được lưu thì người đứng trong tòa A thấy thẻ "<tên> vừa đàn xong · Vỗ tay" 10 giây, bấm **V**
-  hoặc nút; không mở màn piano nào, không phải xếp hàng. Mỗi người vỗ một lần mỗi bài, hiện bong bóng "Vỗ tay!" trên đầu họ.
+  hoặc nút; không mở màn piano nào, không phải xếp hàng. Mỗi người vỗ một lần mỗi bài, hiện icon vỗ tay và dáng giơ tay trên người họ (Cài đặt → Biểu cảm tắt được).
   Người đàn chỉ thấy tên người vỗ ở màn Kết quả; đàn lại thì thẻ tắt, nên không bị mất nhịp.
 
 ## 2. Các bài
 
-Nguồn, người chép hoặc kênh đăng, ngày lấy, đoạn dùng, thay đổi và quyền của **từng bài**:
-[NGUON_BAI_HAT.md](../game/art_source/piano_midi/NGUON_BAI_HAT.md) (sinh từ `songs.json`). Bài nào thiếu một mục thì CI báo lỗi.
-Màn Chọn bài hiện dòng "Nguồn: …" của bài đang chọn.
+Thư viện có 30 bài: nhạc kinh điển, dân ca và bài mừng lễ, cùng Khát Vọng 20 của UIT. Tác giả, xuất xứ, nguồn tải, giấy phép và căn cứ
+quyền của **từng bài**, kèm danh sách **bài bị chặn**: [MUSIC_CREDITS.md](../game/art_source/piano_midi/MUSIC_CREDITS.md) (sinh từ
+`songs.json`). Màn Chọn bài hiện dòng "Nguồn: …" của bài đang chọn.
+
+**Bài chưa xác minh quyền thì không phát hành được** (§3, Cổng bản quyền).
 
 **Ode an die Freude chỉnh tay** (`game/art_source/piano_midi/ode_hand.json`, mã bài `song_ode_to_joy_v2`). Bài chia **4 câu**,
 mỗi câu 4 ô nhịp (A A' B A', 600 ms một phách). Ba mức cùng một giai điệu soprano nhưng đòi kỹ năng khác nhau:
@@ -105,9 +107,20 @@ game/art_source/piano_midi/*.mid + songs.json
   nguyên, chạm mép thì quay vào. Nốt khác của hợp âm lấy phím gần nhất còn trống.
 - **Tiếng đàn** là tổng hợp cộng (dây hơi lệch tông, tắt dần hai giai đoạn, tiếng búa ngắn), mỗi cao độ dùng trong bài một file WAV mono 22,05 kHz.
   Không có bản thu hay sample của bên thứ ba.
+- **Cổng bản quyền** (`tools/music_rights.py`): mỗi bài trong `songs.json` có khối `rights` (tác giả và năm mất, hoặc dân ca; năm công bố; căn cứ;
+  link; ngày kiểm tra; `status: verified`). Chỉ nhận phạm vi công cộng, CC0, CC BY, tự ký âm, tự sáng tác hoặc được phép dùng; tác giả phải mất
+  hơn 70 năm nếu dựa vào phạm vi công cộng. Bài thiếu căn cứ, beatmap không có trong `songs.json` hoặc mã nằm trong `blocked` đều bị từ chối ở
+  ba nơi: `piano_song.py add`, CI `assets` (qua unittest) và `deploy/build.sh` trước khi export.
+- **Bộ sưu tập** (`game/art_source/piano_midi/make_collection.py`): 21 bài tự ký âm dạng chữ trong `scores/`, 5 bài cắt từ MIDI phạm vi công cộng của
+  Mutopia trong `mutopia/`. Lệnh này sinh các file `.mid`; `--check` báo file nào cũ.
+- **Bè đệm lấp chỗ ngân** (`"fills": true` trong `songs.json`): ở chỗ giai điệu ngân dài, Thường và Khó cho người chơi đánh thêm nốt của bè đệm, để
+  ba mức của bài chậm khác nhau. Khó của các bài này không bắt lặp một phím nhanh hơn 160 ms bằng hợp âm. Bài không có khóa này ra beatmap như cũ.
 - **Thêm hoặc gỡ bài:** `tools/piano_song.py add` / `remove`. Một lệnh làm hết: chép MIDI (track 1 giai điệu, track 2 bè đệm), ghi
-  `songs.json`, beatmap, mẫu âm còn thiếu, `PianoChart.SONG_IDS` và bảng nguồn; bài không chơi được hoặc thiếu nguồn thì từ chối và không đổi
-  gì. Mẫu âm mới cần mở Godot một lần (`--editor --quit`) để sinh `.import`. Công cụ trên máy chủ dự án (`tool_piano`) gọi lệnh này rồi mở PR.
+  `songs.json`, beatmap, mẫu âm còn thiếu, `PianoChart.SONG_IDS` và bảng nguồn; bài không chơi được, thiếu nguồn hoặc chưa rõ quyền (`--rights`) thì từ chối và không đổi
+  gì. Mẫu âm mới cần mở Godot một lần (`--editor --quit`) để sinh `.import`. Công cụ trên máy chủ dự án (`tool_piano`) gọi lệnh này rồi mở PR, một PR nhiều bài.
+- **Bài gốc** (`"keep": true` trong `songs.json`): Ode an die Freude, không gỡ được vì test của game chơi bài này; game cũng luôn cần ít nhất 2 bài. Mọi bài khác
+  gỡ lúc nào cũng được, nên test không được gọi mã bài nào khác bài gốc (`tests/test_piano_song.py` canh việc này). Điểm của bài đã gỡ vẫn nằm trong
+  database nhưng không hiện, và server không nhận lượt mới.
 - `midi_to_beatmap.py` và `make_piano_samples.py` có `--check` (chạy trong `assets.yml`). `--check` của mẫu âm cho phép lệch 1 bậc mỗi mẫu vì `sin/exp` làm tròn khác nhau giữa các máy.
 
 ## 4. Code
@@ -145,7 +158,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 
 ## 5. Test
 
-- `piano_core_test`: mọi beatmap (đủ nguồn, quyền), câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ (kể cả khi vị trí phát nhảy không đều), tìm không dấu, lọc và xếp bài.
+- `piano_core_test`: mọi beatmap (đủ nguồn, quyền), máy đàn cả thư viện ở ba mức (toàn Perfect, server chấp nhận điểm), đoạn nghe thử, câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ (kể cả khi vị trí phát nhảy không đều), tìm không dấu, lọc và xếp bài.
 - `piano_test`: luồng trong shell: E ở đàn, chọn bài (tìm, yêu thích, xếp, nghe thử, nhớ lựa chọn), chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
   giai điệu không đứt (nốt kêu nhỏ, vang to, bấm sớm, bấm hụt), 32 nốt cùng lúc, hiệu chỉnh và lưu, Đàn tự do (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Tập câu (đúng câu hụt nhiều nhất,
   nghe mẫu rồi tự tập, không lưu điểm).
@@ -156,7 +169,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 - `piano_mail_test`: luật giai điệu, lưu và hết hạn, nâng database schema 7, chỉ bạn bè, chặn, hộp đầy, gửi dồn; ghi → nghe lại →
   gửi lúc bạn offline → bạn vào được báo → nghe → đáp.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
-- Python `tests/test_midi_to_beatmap.py` (beatmap, chart chỉnh tay), `tests/test_piano_song.py` (thêm rồi gỡ bài trả lại y như cũ, đủ nguồn).
+- Python `tests/test_music_rights.py` (cổng bản quyền, kể cả `deploy/build.sh`), `tests/test_midi_to_beatmap.py` (beatmap, chart chỉnh tay, tay theo kịp, bộ sưu tập), `tests/test_piano_song.py` (thêm rồi gỡ bài trả lại y như cũ, đủ nguồn, test không gọi bài gỡ được).
 
 ## 6. Chơi thử bằng tay
 
@@ -177,6 +190,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 - **Nghe ba mức Ode chỉnh tay:** cần chủ dự án nghe xem ba mức có còn nhận ra cùng một bài và đúng kỹ năng mong muốn không.
 - **Khát Vọng 20:** chủ dự án nghe và nhận ra bài (2026-12-07). Nốt do máy tách nên còn có thể lệch ở chỗ ca sĩ luyến; sửa trong
   `make_khat_vong.py` và `khat_vong_hand.json` rồi chạy lại pipeline §3. Chưa rõ tên tác giả bài hát; ba mức chưa ai chơi thử.
+- **Nghe 26 bài của bộ sưu tập:** chưa ai nghe bằng tai. Dễ sai giai điệu nhất là dân ca Việt, nhất là câu cuối của Qua cầu gió bay (nhịp đoán từ cảm âm);
+  sau đó là đoạn nối của Swan Lake và đoạn cắt của Flight of the Bumblebee. Sửa trong `scores/<bài>.txt` rồi chạy lại pipeline §3.
 - Glyph "ü" cho font.
 - Bảng BXH đặt trong thế giới cạnh đàn (GDD) chưa có; BXH hiện ở màn chọn bài và màn kết quả.
 - Bản cảm ứng (`PianoTouchHud`) chưa thử trên điện thoại thật: xem [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra trên điện thoại thật".

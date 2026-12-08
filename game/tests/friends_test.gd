@@ -5,10 +5,8 @@ extends SceneTreeTest
 ## A real server and real clients: a request goes to a member of the room by name, arrives with a notice, cannot be
 ## sent twice or crossed, is taken back, accepted (both lists, with where the friend is) or declined (the asker
 ## waits before asking again); the limits of 50 friends and 10 waiting requests in each direction; the rate limit;
-## online, offline and the room without a private room's code; removing a friend; inviting a friend in the same
-## room to play: a plain notice (rate-limited) without a lobby, the lobby's invitation with the court from one.
+## online, offline and the room without a private room's code; removing a friend.
 
-const COURT := &"loc_basketball_court_1"
 const COURT_AT := Vector2(478, -1886)
 
 var server: NetServer
@@ -25,7 +23,6 @@ func run_tests() -> void:
 	_test_store()
 	server = NetTestSupport.start_server(self)
 	server.friends.uptime = func() -> float: return uptime[0]
-	server.matches.uptime = func() -> float: return uptime[0]
 	for person: Array in [["A", "Minh Khoa"], ["B", "Bao Ngoc"], ["C", "Gia Huy"]]:
 		check(await _connect(person[0], person[1]), "%s is in the room" % person[1])
 	await _test_request_and_duplicates()
@@ -34,7 +31,7 @@ func run_tests() -> void:
 	await _test_rate_limit()
 	await _test_limits()
 	await _test_presence()
-	await _test_invite()
+	await _test_second_friend()
 	await _test_remove()
 	NetTestSupport.cleanup(server, clients.values())
 	await ticks(2)
@@ -334,48 +331,14 @@ func _test_presence() -> void:
 	check_eq(refusals["C"][-1][0], FriendRules.Refusal.UNKNOWN_PLAYER, "it is not in this room")
 
 
-func _test_invite() -> void:
-	var b := _account("B")
+func _test_second_friend() -> void:
 	var c := _account("C")
 	uptime[0] += 100.0
 	var seen := lists["A"].size()
 	_friends("C").send_request("Minh Khoa")
 	await _listed("A", seen + 1)
 	_friends("A").answer(c, true)
-	await _listed("A", seen + 2)
-	var invited := record(_net("C").room.match.invited)
-	var count := refusals["A"].size()
-	var notices := events["C"].size()
-	# Without a lobby the friend gets a plain notice; two at once, then the sender has to wait.
-	_friends("A").invite(c)
-	check(await _wait(func() -> bool: return events["C"].size() == notices + 1), "a friend in the room gets the invitation to play")
-	check_eq(events["C"][-1], ["play", "Minh Khoa"], "with who invites")
-	_friends("A").invite(c)
-	await _wait(func() -> bool: return events["C"].size() == notices + 2)
-	_friends("A").invite(c)
-	check(await _refused("A", count + 1), "a third invitation in a row is refused")
-	check_eq(refusals["A"][-1][0], FriendRules.Refusal.TOO_FAST, "as too fast")
-	check_eq(events["C"].size(), notices + 2, "and does not reach the friend")
-	uptime[0] += 100.0
-	_friends("A").invite(b)
-	check(await _refused("A", count + 2), "a friend in another room cannot be invited")
-	check_eq(refusals["A"][-1][0], FriendRules.Refusal.NOT_HERE, "it is not here")
-	_friends("A").invite(int(server.accounts.find_or_create("t:friend0", "").id))
-	check(await _refused("A", count + 3), "nor someone who is not a friend")
-	_friends("B").invite(c)
-	check(await _refused("B", refusals["B"].size() + 1), "nor a room member who is not a friend")
-	check_eq(events["C"].size(), notices + 2, "none of these reached anybody")
-	# From a match lobby the friend gets the lobby's invitation, with the court and the kind.
-	_net("A").room.match.open(COURT, &"friend_1v1")
-	check(await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null), "A opens a lobby at the court")
-	check_eq(invited.size(), 0, "nobody was invited into a lobby so far")
-	_friends("A").invite(c)
-	check(await _wait(func() -> bool: return invited.size() == 1), "from a lobby the friend gets the lobby's invitation")
-	check_eq(invited[-1], ["Minh Khoa", String(COURT), "friend_1v1"], "with who invites, the court and the kind")
-	check_eq(events["C"].size(), notices + 2, "and no second notice")
-	check_eq(refusals["A"].size(), count + 3, "and no refusal")
-	_net("A").room.match.leave()
-	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) == null)
+	check(await _listed("A", seen + 2), "a second friend")
 
 
 func _test_remove() -> void:

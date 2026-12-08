@@ -32,8 +32,13 @@ window/stretch/scale_mode="integer"
 window/handheld/orientation=4
 window/energy_saving/keep_screen_on.mobile=true
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/uiters_signin/plugin.cfg")
+
 [gui]
 
+timers/tooltip_delay_sec=0.2
 theme/custom="res://assets/ui/ui_theme.tres"
 
 [input]

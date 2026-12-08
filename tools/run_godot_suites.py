@@ -29,6 +29,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LIST = ROOT / "game/tests/suites.txt"
 KINDS = ("import", "check", "suite", "export")
+## The export presets a release ships (deploy/build.sh).
+EXPORT_PRESETS = ("Web Hosted", "Linux Server")
 ## A suite's last line: "<SUITE>: N checks, M failures" (SceneTreeTest; older suites name themselves with spaces, and
 ## player_day2_test prints "DAY2 PASS: N checks").
 SUMMARY = re.compile(r"^(.+?): (\d+) checks(?:, (\d+) failures)?$", re.M)
@@ -95,23 +97,26 @@ def run(command: list[str], timeout: float) -> tuple[int, str]:
 
 
 def export_check(godot: str, timeout: float) -> tuple[int, str]:
-	"""The Web export keeps every scene's properties: dump each scene, export the pack, compare inside it."""
+	"""The exports keep every scene's properties and every data resource: dump them, export each pack, compare inside it."""
 	logs = []
 	with tempfile.TemporaryDirectory() as tmp:
-		scenes, pack = str(Path(tmp) / "scenes.json"), str(Path(tmp) / "web.pck")
+		values = str(Path(tmp) / "values.json")
 		check = str(ROOT / "game/tests/export_overrides_check.gd")
-		for command in (
-			godot_command(godot, f"--script res://tests/export_overrides_check.gd -- --dump {scenes}"),
-			godot_command(godot, "--export-pack") + ["Web Hosted", pack],
-			[godot, "--headless", "--main-pack", pack, "--script", check, "--", "--compare", scenes],
-		):
+		# The export cache follows a .tres file, not its script: a script's change alone would test the old copy.
+		shutil.rmtree(ROOT / "game/.godot/exported", ignore_errors=True)
+		commands = [godot_command(godot, f"--script res://tests/export_overrides_check.gd -- --dump {values}")]
+		for preset in EXPORT_PRESETS:
+			pack = str(Path(tmp) / (preset.replace(" ", "_") + ".pck"))
+			commands.append(godot_command(godot, "--export-pack") + [preset, pack])
+			commands.append([godot, "--headless", "--main-pack", pack, "--script", check, "--", "--compare", values])
+		for command in commands:
 			code, out = run(command, timeout)
 			logs.append(out)
 			if code != 0:
 				return code, "".join(logs)
 	out = "".join(logs)
-	if not re.search(r"^EXPORT_OVERRIDES: .*, 0 differences$", out, re.M):
-		return 1, out + "\n(no `EXPORT_OVERRIDES: ..., 0 differences` line)\n"
+	if len(re.findall(r"^EXPORT_OVERRIDES: .*, 0 differences$", out, re.M)) != len(EXPORT_PRESETS):
+		return 1, out + "\n(an export has no `EXPORT_OVERRIDES: ..., 0 differences` line)\n"
 	return 0, out
 
 

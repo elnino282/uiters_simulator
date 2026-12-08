@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/chat_test.gd
 ## G2c chat (PD-047): ChatRules, then a real server and three clients in one process: messages reach the sender's room
 ## only (the sender included), too long and too fast messages are refused with a line to the sender, blocked words are
-## masked, system lines announce joins and leaves, and names reach the other players' nodes.
+## masked, a message sent again under its number is confirmed again but said once (PD-097), system lines announce joins and leaves, and names reach the other players' nodes.
 
 var server: NetServer
 var clients: Array = []
@@ -18,6 +18,14 @@ func _test_rules() -> void:
 	check_eq(ChatRules.check(""), ChatRules.Refusal.EMPTY, "An empty message is refused")
 	check_eq(ChatRules.check("a".repeat(120)), ChatRules.Refusal.NONE, "120 characters pass")
 	check_eq(ChatRules.check("a".repeat(121)), ChatRules.Refusal.TOO_LONG, "121 characters are too long")
+	check_eq(ChatRules.clean("đi 👩\u200d"), "đi 👩", "A joiner with nothing after it is dropped")
+	check_eq(ChatRules.fit("abcdef", 4), "abcd", "Text is cut to what fits")
+	for emoji: String in ["❤️", "👍🏽", "👩\u200d🎓", "🇻🇳"]:
+		var whole := "ab" + emoji
+		check_eq(ChatRules.fit(whole, whole.length()), whole, "%s fits whole" % emoji)
+		for limit in range(2, whole.length()):
+			check_eq(ChatRules.fit(whole, limit), "ab", "%s is not cut in two at %d" % [emoji, limit])
+	check_eq(ChatRules.fit("🇻🇳🇻🇳", 3), "🇻🇳", "Two flags are cut between them")
 	# The rate (owner, 2026-12-01): three at once, then one a second on average (ServerChat's bucket).
 	var rate := RateLimit.new(ChatRules.RATE_PER_SECOND, ChatRules.BURST)
 	check(rate.allow(1, 0.0) and rate.allow(1, 0.1) and rate.allow(1, 0.2), "Three messages at once pass")
@@ -86,11 +94,31 @@ func _test_chat() -> void:
 	await _wait(func() -> bool: return Time.get_ticks_msec() >= later)
 	net_a.send_chat("Giờ thì được")
 	check(await _wait(func() -> bool: return b_chat.size() == 4), "A second later one more goes through")
+	# Confirmed sending (PD-097): the sender's own copy confirms; the same number again (its answer was lost) is
+	# confirmed again without a second line for anyone, and a number refused once may be sent again.
+	var a_confirmed := record(net_a.chat_confirmed)
+	var a_refused := record(net_a.chat_refused)
+	var a_echo := record(net_a.room.chat_received)
+	later = Time.get_ticks_msec() + int((ChatRules.BURST / ChatRules.RATE_PER_SECOND + 0.1) * 1000.0)
+	await _wait(func() -> bool: return Time.get_ticks_msec() >= later)
+	net_a.send_chat("Có xác nhận", 77)
+	check(await _wait(func() -> bool: return a_confirmed == [[77]] and b_chat.size() == 5), "A numbered message is confirmed to its sender")
+	net_a.send_chat("Có xác nhận", 77)
+	check(await _wait(func() -> bool: return a_echo.size() == 2), "The same number again is answered again")
+	await ticks(10)
+	check(b_chat.size() == 5 and a_chat.size() == 5 and a_confirmed.size() == 1, "but nobody reads the line twice")
+	net_a.send_chat("x".repeat(ChatRules.MAX_LENGTH + 1), 78)
+	check(await _wait(func() -> bool: return a_refused == [[78, ChatRules.refusal_text(ChatRules.Refusal.TOO_LONG)]]), "A refusal names the message")
+	net_a.send_chat("Ngắn lại", 78)
+	check(await _wait(func() -> bool: return a_confirmed.back() == [78]), "which may then be sent again")
+	# The number belongs to the account, so it also survives a lost connection.
+	check_eq(server.chat.account_of.call(a_id), server.login.account_of(a_id), "The server remembers numbers by account")
+	a_echo.clear()
 	net_c.send_chat("Ai ở UIT không?")
 	check(await _wait(func() -> bool: return c_chat.size() == 1), "C chats in UIT")
 	await ticks(10)
-	check_eq(b_chat.size(), 4, "B never gets UIT messages")
-	check_eq(a_chat.size(), 4, "nor does A")
+	check_eq(b_chat.size(), 6, "B never gets UIT messages")
+	check_eq(a_chat.size(), 6, "nor does A")
 	check(c_chat.size() == 1 and c_system.all(func(e: Array) -> bool: return not String(e[0]).contains("An")), "C never gets the private room's chat or its system lines")
 
 	net_a.disconnect_from_server()

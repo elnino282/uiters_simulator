@@ -6,8 +6,17 @@ extends RefCounted
 ## everyone drawn in the player's level (chat audit A2). On touch the Chat button carries the unread count. A speaker
 ## in another place than the player is named with it (P1-5). The chat settings (P1-8) set the text size, the bubbles
 ## and whether join and leave lines show. People seated together on benches (P2-3) keep their bubbles twice as long.
+## A clap (PD-094) shows as hands over the one who claps, unless the settings ask for fewer expressions or only friends'.
 ## Private messages between friends (P1-4) go through the friends channel.
+## Every message the player sends waits in the ChatOutbox until the server confirms it (PD-097): refused, unanswered or cut
+## off by a lost connection, it stays on the box to be sent again.
 
+## The room's name in the box (no code: the box may be on a projector).
+const PUBLIC_ROOM := "Phòng UIT"
+const PUBLIC_ROOM_FORMAT := "Phòng UIT %d"
+const PRIVATE_ROOM := "Phòng riêng"
+
+var outbox := ChatOutbox.new()
 var _net: NetClient
 var _panel: ChatPanel
 ## Returns the local Player (it changes with the level).
@@ -20,13 +29,18 @@ var _hidden: Dictionary[int, bool] = {}
 ## The name of a level id ("" is the campus); the shell sets it from LevelHost.
 var level_name: Callable = func(_level: StringName) -> String: return ""
 var _bubbles: bool = true
+## Expressions (a clap, the offer to clap): none, or only those of friends (settings; apart from the bubbles).
+var _expressions_reduced: bool = false
+var _expressions_friends: bool = false
+## Peers in the player's room who are friends.
+var _friend_peers: Dictionary[int, bool] = {}
 ## Two seated players this close (pixels) talk at one bench: their bubbles last SEATED_SCALE times as long.
 const SEATED_RADIUS := 40.0
 const SEATED_SCALE := 2.0
 var _join_lines: bool = true
 
 
-func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: BubbleArranger, player: Callable,
+func _init(net: NetClient, panel: ChatPanel, arranger: BubbleArranger, player: Callable,
 		presence: Callable, touch_hud: CampusTouchHud = null) -> void:
 	_net = net
 	_panel = panel
@@ -34,30 +48,89 @@ func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: Bubb
 	_presence = presence
 	net.chat_received.connect(_on_chat_received)
 	net.system_message.connect(_on_system)
-	panel.message_submitted.connect(net.send_chat)
-	emote_bar.line_chosen.connect(net.send_chat)
+	net.chat_confirmed.connect(outbox.confirm)
+	net.chat_refused.connect(_on_refused)
+	net.disconnected.connect(outbox.fail_all.bind(ChatOutbox.LOST))
+	panel.bind_outbox(outbox)
+	panel.message_submitted.connect(_send.bind(ChatOutbox.ROOM))
+	panel.whisper_submitted.connect(func(account_id: int, text: String) -> void: _send(text, account_id))
+	panel.retry_requested.connect(func(id: int) -> void:
+		var entry := outbox.retry(id)
+		if not entry.is_empty():
+			_transmit(entry))
+	panel.drop_requested.connect(outbox.drop)
 	if arranger != null:
 		arranger.source = speakers_here
+		arranger.listener = func() -> Vector2:
+			var me := player.call() as Player
+			return me.global_position if me != null else Vector2.INF
 	if touch_hud != null:
 		panel.unread_changed.connect(touch_hud.set_chat_unread)
-	net.room_joined.connect(func(_code: String) -> void:
+	net.room_joined.connect(func(code: String) -> void:
 		_hidden.clear()
+		_friend_peers.clear()
+		outbox.enter_room(code)
+		panel.set_room_name(room_name(code))
 		_bind_friends())
-	panel.whisper_submitted.connect(func(account_id: int, text: String) -> void:
-		if _net.friends != null:
-			_net.friends.whisper(account_id, text))
+
+
+static func room_name(code: String) -> String:
+	if not RoomRules.is_public(code):
+		return PRIVATE_ROOM
+	return PUBLIC_ROOM if code == RoomRules.PUBLIC_CODE else PUBLIC_ROOM_FORMAT % RoomRules.public_number(code)
 
 
 func _bind_friends() -> void:
 	if _net.friends != null and not _net.friends.whisper_received.is_connected(_on_whisper):
 		_net.friends.whisper_received.connect(_on_whisper)
+		_net.friends.friends_received.connect(_on_friends)
 
 
-func _on_whisper(kind: int, display_name: String, text: String) -> void:
-	if kind == NetFriends.WHISPER_REFUSED:
-		_panel.add_system(text)
+## Sends `text` to the room, or to the friend `target`.
+func _send(text: String, target: int) -> void:
+	_transmit(outbox.entry(outbox.add(target, _net.room_code if target == ChatOutbox.ROOM else "", text)))
+
+
+func _transmit(entry: Dictionary) -> void:
+	var id := int(entry.id)
+	if _net.room == null or not _net.is_online():
+		outbox.fail(id, ChatOutbox.LOST)
+		return
+	if int(entry.target) == ChatOutbox.ROOM:
+		_net.send_chat(str(entry.text), id)
 	else:
-		_panel.add_whisper(display_name, text, kind == NetFriends.WHISPER_OUT)
+		_net.friends.whisper(int(entry.target), str(entry.text), id)
+	if _panel.is_inside_tree():
+		_panel.get_tree().create_timer(ChatOutbox.SENDING_SECONDS).timeout.connect(outbox.expire.bind(id, int(entry.attempt)))
+
+
+## A refusal without a reason is an empty message: there is nothing to send again.
+func _on_refused(id: int, reason: String) -> void:
+	if reason.is_empty():
+		outbox.drop(id)
+	else:
+		outbox.fail(id, reason)
+
+
+func _on_whisper(kind: int, account_id: int, display_name: String, text: String, id: int) -> void:
+	match kind:
+		NetFriends.WHISPER_REFUSED:
+			_on_refused(id, text)
+		NetFriends.WHISPER_OUT:
+			if outbox.confirm(id):
+				_panel.add_whisper(account_id, display_name, text, true)
+		_:
+			_panel.add_whisper(account_id, display_name, text, false)
+
+
+func _on_friends(data: Dictionary) -> void:
+	var online := {}
+	_friend_peers.clear()
+	for row: Dictionary in data.get("friends", []):
+		online[int(row.id)] = bool(row.get("online", false))
+		if int(row.get("peer", 0)) != 0:
+			_friend_peers[int(row.peer)] = true
+	_panel.set_friends(online)
 
 
 ## Applies the chat settings saved in `local` (SettingsPage keys).
@@ -65,6 +138,8 @@ func apply_settings(local: LocalSettings) -> void:
 	_panel.set_text_large(bool(local.value(SettingsPage.SECTION, SettingsPage.CHAT_LARGE, false)))
 	_bubbles = bool(local.value(SettingsPage.SECTION, SettingsPage.CHAT_BUBBLES, true))
 	_join_lines = bool(local.value(SettingsPage.SECTION, SettingsPage.CHAT_PRESENCE, true))
+	_expressions_reduced = bool(local.value(SettingsPage.SECTION, SettingsPage.EXPRESSIONS_REDUCED, false))
+	_expressions_friends = bool(local.value(SettingsPage.SECTION, SettingsPage.EXPRESSIONS_FRIENDS, false))
 
 
 ## Hides (or shows again) what the peer says, for this player only.
@@ -89,7 +164,8 @@ func _on_chat_received(sender_id: int, display_name: String, text: String) -> vo
 	var place := ""
 	if sender != null and sender.level_id != _net.level_id:
 		place = str(level_name.call(sender.level_id))
-	_panel.add_message(display_name, text, not _net.is_me(sender_id), place)
+	var mine := _net.is_me(sender_id)
+	_panel.add_message(display_name, text, not mine, place, 0 if mine else sender_id)
 	show_bubble(sender_id, text)
 
 
@@ -106,6 +182,28 @@ func show_bubble(sender_id: int, text: String) -> void:
 			player.overhead().say(text, SEATED_SCALE if _seated_near(player, null) else 1.0)
 	elif sender != null:
 		sender.say(text, SEATED_SCALE if _seated_near(player, sender) else 1.0)
+
+
+## Whether the player wants to see the expressions of `peer_id`.
+func shows_expressions(peer_id: int) -> bool:
+	if _expressions_reduced or _hidden.has(peer_id):
+		return false
+	return not _expressions_friends or _net.is_me(peer_id) or _friend_peers.has(peer_id)
+
+
+## A room member (or the player) claps.
+func show_clap(peer_id: int) -> void:
+	if not shows_expressions(peer_id):
+		return
+	var player := _player.call() as Player
+	if _net.is_me(peer_id):
+		if player != null:
+			player.overhead().clap()
+			player.paperdoll().clap(OverheadLabels.CLAP_SECONDS)
+		return
+	var member := _net.room.player_node(peer_id) if _net.room != null else null
+	if member != null:
+		member.clap()
 
 
 ## Whether the player sits on a bench with `other` (or, for null, with anyone in the room) close by.

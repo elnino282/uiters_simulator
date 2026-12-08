@@ -1,7 +1,7 @@
 class_name PianoPreview
 extends Node
-## Nghe thử on the song list: the first seconds of a song, both hands, heard by this player only. stop() or the end
-## fades it out.
+## Nghe thử on the song list: ten seconds of a song, from its start or its best known passage, both hands, heard by this
+## player only. stop() or the end fades it out.
 
 ## The preview began or ended.
 signal changed
@@ -39,6 +39,7 @@ func play(chart: PianoChart) -> void:
 	for note in chart.notes(level):
 		_notes.append(Vector3i(note.x, note.z, 0))
 	_notes.append_array(chart.backing(level))
+	_notes.assign(_notes.filter(func(note: Vector3i) -> bool: return note.x >= chart.preview_ms))
 	_notes.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return a.x < b.x)
 	var from := _notes[0].x
 	_end_ms = from + LENGTH_MS

@@ -8,4 +8,4 @@ extends Resource
 ## Shown on the choice button: at most 26 characters so it fits one row (docs/art/UI_STYLE.md).
 @export var text: String
 ## What the speaker of the offering line answers, one entry per line.
-@export var reply: PackedStringArray = []
+@export var reply: PackedStringArray = PackedStringArray()

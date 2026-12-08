@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/ui/chat_panel.gd" id="1_chat"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
 
+[sub_resource type="StyleBoxEmpty" id="hint_empty"]
+
 [node name="ChatPanel" type="PanelContainer"]
 anchors_preset = 2
 anchor_top = 1.0
@@ -32,45 +34,146 @@ scroll_following = true
 autowrap_mode = 3
 shortcut_keys_enabled = false
 
-[node name="NewBelow" type="Label" parent="Rows"]
+[node name="NewBelow" type="Button" parent="Rows"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-mouse_filter = 0
-mouse_default_cursor_shape = 2
-theme_type_variation = &"OnlineMeta"
+focus_mode = 0
+theme_type_variation = &"OnlineButton"
 text = "Xem 1 tin mới"
-horizontal_alignment = 1
 
-[node name="WhisperTag" type="Label" parent="Rows"]
+[node name="PrivateUnread" type="Button" parent="Rows"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-mouse_filter = 0
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.568627, 0.294118, 0.294118, 1)
-text = "Nhắn riêng cho"
-autowrap_mode = 3
+size_flags_horizontal = 0
+focus_mode = 0
+theme_type_variation = &"OnlinePrimary"
+text = "1 tin riêng"
 
-[node name="Hint" type="HBoxContainer" parent="Rows"]
+[node name="Hint" type="Button" parent="Rows"]
 unique_name_in_owner = true
 layout_mode = 2
+focus_mode = 0
 mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("hint_empty")
+theme_override_styles/hover = SubResource("hint_empty")
+theme_override_styles/pressed = SubResource("hint_empty")
+theme_override_styles/focus = SubResource("hint_empty")
+accessibility_name = "Mở chat"
+
+[node name="HintRow" type="HBoxContainer" parent="Rows/Hint"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Key" type="Control" parent="Rows/Hint"]
+[node name="Key" type="Control" parent="Rows/Hint/HintRow"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("2_key")
 text = "Enter"
+quiet = true
 
-[node name="HintLabel" type="Label" parent="Rows/Hint"]
+[node name="HintLabel" type="Label" parent="Rows/Hint/HintRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Chat"
+
+[node name="TargetBar" type="HBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Targets" type="ScrollContainer" parent="Rows/TargetBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 0
+
+[node name="TargetRow" type="HBoxContainer" parent="Rows/TargetBar/Targets"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Quick" type="Button" parent="Rows/TargetBar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Gửi ngay một câu có sẵn"
+focus_mode = 0
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Nói nhanh"
+
+[node name="Status" type="Label" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+autowrap_mode = 3
+
+[node name="Failed" type="HBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="FailedLabel" type="Label" parent="Rows/Failed"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"OnlineMeta"
+theme_override_colors/font_color = Color(0.568627, 0.294118, 0.294118, 1)
+text = "Chưa gửi"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Retry" type="Button" parent="Rows/Failed"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"OnlinePrimary"
+text = "Gửi lại"
+
+[node name="Drop" type="Button" parent="Rows/Failed"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"OnlineButton"
+text = "Bỏ"
+
+[node name="EmojiDrawer" type="GridContainer" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+columns = 8
+
+[node name="QuickDrawer" type="VBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="QuickTitle" type="Label" parent="Rows/QuickDrawer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Gửi ngay cho phòng UIT"
+
+[node name="QuickRow" type="HBoxContainer" parent="Rows/QuickDrawer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
 
 [node name="InputRow" type="HBoxContainer" parent="Rows"]
 unique_name_in_owner = true
@@ -81,11 +184,20 @@ theme_type_variation = &"UiHStackTight"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "Nhấn Enter để chat…"
-max_length = 120
+accessibility_name = "Tin nhắn"
 keep_editing_on_text_submit = true
 context_menu_enabled = false
 emoji_menu_enabled = false
+
+[node name="Emoji" type="Button" parent="Rows/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Chèn emoji vào tin đang soạn"
+focus_mode = 0
+accessibility_name = "Chèn emoji"
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "😀"
 
 [node name="Counter" type="Label" parent="Rows/InputRow"]
 unique_name_in_owner = true

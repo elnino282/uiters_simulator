@@ -24,8 +24,8 @@
 | 9 | Dây thẻ | Màu dây hiện xanh navy, có thể khác theo khoa. **Không dùng màu dây để báo năm** |
 | 10 | Điểm danh | Lần quẹt thẻ ở cổng đầu tiên trong ngày = điểm danh. Đủ 5/7 ngày trong tuần thì thưởng |
 | 11 | Sự kiện theo mùa | Có; viết bằng dữ liệu; **Giáng sinh làm trước** |
-| 12 | Thẻ SV | **Giống thẻ thật UIT** (mẫu thẻ mới). MSSV **lấy thật từ tên gmail** `@gm.uit.edu.vn`; Khoá suy ra từ MSSV |
-| 13 | Menu | Tab "Thẻ SV & Tủ đồ" tách **2 tab con**: Thẻ SV · Tủ đồ |
+| 12 | Thẻ SV | **Giống thẻ thật UIT** (mẫu thẻ mới). MSSV **lấy thật từ tên gmail** `@gm.uit.edu.vn`; người ngoài UIT được cấp MSSV ngẫu nhiên; Khoá suy ra từ MSSV (§2.8) |
+| 13 | Menu | **Thẻ SV** và **Tủ đồ** là hai tab riêng của menu (07/12/2026, thay hai tab con) |
 | 14 | Tủ đồ | Hiện cả đồ **chưa mở khóa** (xám + ổ khóa + điều kiện). Nhấn là mặc ngay; đóng menu thì lưu |
 | 15 | Ngoại hình | Tạo nhân vật thì đổi được nhiều kiểu; **sau khi tạo không đổi tóc, màu tóc, da nữa** |
 | 16 | Thẻ thực tập | Năm 4 mở; người chơi **tự chọn đeo thẻ SV hay thẻ thực tập** |
@@ -94,8 +94,8 @@ Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
 - Danh hiệu theo tuần ("Thủ khoa") hết hạn thì tự rơi về lựa chọn kế tiếp.
 
 ### 2.5 Bảng tên và thẻ thu nhỏ
-- Trên đầu: `[huy hiệu năm] Tên`, dòng dưới là danh hiệu (nếu có).
-  - Huy hiệu là ô pixel 7×7 trong game, nền `nhấn/highlight`, viền mực, số 1–4. Tốt nghiệp: icon mũ cử nhân.
+- Trên đầu: `[huy hiệu năm] Tên`. Danh hiệu không hiện trên đầu; xem ở Thẻ SV, thẻ thu nhỏ và Tủ đồ.
+  - Huy hiệu là ô pixel 9×9 trong game, nền `nhấn/highlight`, viền mực, số 1–4. Tốt nghiệp: icon mũ cử nhân.
   - Phân biệt bằng **số/hình**, không chỉ bằng màu.
 - Di chuột (PC) hoặc nhấn (cảm ứng) vào người chơi khác → **thẻ SV thu nhỏ**: chân dung, tên, ngành, năm, danh hiệu, ĐRL. Có nút "Kết bạn" nếu chưa là bạn. Figma 27 (`208:4223`).
 
@@ -123,7 +123,7 @@ Mẫu: thẻ SV mới của UIT (không dùng mẫu cũ "Khóa 8 - 2013").
 | "Khoá 2019" | **Khoá = 2000 + 2 số đầu MSSV** |
 | Ngành ("Kỹ thuật Phần mềm") | Ngành chọn lúc tạo nhân vật (`MajorList`). Thẻ ghi **ngành, không ghi khoa** |
 | Ảnh thẻ viền xanh mảnh | Chân dung tự cắt từ paperdoll |
-| MSSV dưới ảnh (`19520324`) | **Phần trước `@` của email**, nếu đúng 8 chữ số (`^\d{8}$`). Không khớp thì hiện "—" và Khoá theo năm tạo tài khoản |
+| MSSV dưới ảnh (`19520324`) | Email `@gm.uit.edu.vn`: **phần trước `@`**, nếu đúng 8 chữ số (`^\d{8}$`); không khớp thì hiện "—" và Khoá theo năm tạo tài khoản. Tài khoản Google khác: **`YY99xxxx`** (hai số cuối của năm, `99`, bốn số ngẫu nhiên), cấp ở lần đăng nhập đầu rồi giữ nguyên |
 | Dải xanh chân thẻ "http://www.uit.edu.vn" | Giữ |
 | Hoa văn chìm | Vòng tròn mờ đơn giản |
 
@@ -131,7 +131,8 @@ Mẫu: thẻ SV mới của UIT (không dùng mẫu cũ "Khóa 8 - 2013").
 - **Màn đăng nhập** đang là thẻ SV (Đậu Đậu làm ảnh) → dùng **chung một scene thẻ** (`StudentCard`) cho đăng nhập, tab Thẻ SV, thẻ thu nhỏ.
 - **Thẻ thực tập (Năm 4):** cùng bố cục; dải đầu đổi thành tên công ty giả lập, tiêu đề "THẺ THỰC TẬP SINH".
 - **Thẻ trên dây (sprite):** vài pixel: nền trắng, vạch xanh trên, chấm ảnh.
-- MSSV là dữ liệu tài khoản: server lấy từ ID token lúc đăng nhập, lưu cột `players.mssv`; gửi cho người khác qua thẻ thu nhỏ (chủ dự án đã chọn hiện MSSV thật).
+- MSSV là dữ liệu tài khoản: server lấy từ ID token lúc đăng nhập, lưu cột `players.mssv`. **Chỉ chủ thẻ thấy MSSV của mình**; server không gửi MSSV cho người khác (chủ dự án chốt 08/12/2026).
+- Người ngoài UIT chọn ngành ở ô **Ngành** như mọi người khi tạo nhân vật; "Cùng khóa" không tính họ.
 
 ### 2.9 Tủ đồ
 Bố cục theo Figma 26 (`195:4306`):
@@ -181,7 +182,7 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
 | Mũ | Mũ cử nhân, mũ Noel |
 | Cầm tay (lớp mới) | Ổ cắm điện, quyển khóa luận, bằng tốt nghiệp |
 | Thẻ | Thẻ thực tập (trên dây + thẻ lớn) |
-| UI | Huy hiệu năm 1–4 + mũ cử nhân (7×7), ổ khóa, ✓, chấm mới |
+| UI | Huy hiệu năm 1–4 + mũ cử nhân (9×9), ổ khóa, ✓, chấm mới (7×7) |
 | Sự kiện | Cây thông, đèn, mũ Noel |
 
 ---

@@ -6,7 +6,7 @@
 
 import | 13 | --editor --quit | Import and parse
 check | 3 | --quit-after 60 | Smoke test
-export | 12 | export_overrides_check.gd | Web export keeps every scene's properties (export the pack, compare each scene with the source)
+export | 12 | export_overrides_check.gd | Web export and server export keep every scene's properties and the data resources (compare inside each pack)
 suite | 4 | --script res://tests/scene_load_test.gd | Scene loading (and the glyphs of every scene text in its font)
 suite | 1 | --script res://tests/dialogue_runner_test.gd | Dialogue runner
 suite | 1 | --script res://tests/ui_theme_test.gd | UI theme (and the tooltip panel)
@@ -75,6 +75,7 @@ suite | 13 | --fixed-fps 60 --script res://tests/classroom_online_test.gd | Clas
 suite | 6 | --fixed-fps 60 --script res://tests/classroom_scores_test.gd | Classroom scores (saved lessons, summed week, grade book, Thủ khoa, PD-067, C7)
 suite | 17 | --fixed-fps 60 --script res://tests/classroom_round2_test.gd | Classroom round 2 in the shell (raise a hand, answer, guess, pass, PD-067, C4)
 suite | 1 | --fixed-fps 60 --script res://tests/classroom_events_test.gd | Classroom events (lecturer, golden question, roll call, podium, PD-067, C6)
+suite | 25 | --fixed-fps 60 --script res://tests/classroom_regression_test.gd | Classroom regression (seats, late comer, hands, a leaver, podium, saved once, failed save)
 suite | 2 | --fixed-fps 60 --script res://tests/daily_test.gd | Daily challenges (rules, pool, NPC match rounds, card, title, PD-070)
 suite | 1 | --fixed-fps 60 --script res://tests/drl_test.gd | ĐRL ledger (rules, schema 5, sources, caps, friend bonus, G12a, PD-075)
 suite | 1 | --fixed-fps 60 --script res://tests/progression_test.gd | ĐRL road (milestones, titles, year badge, graduation, G12b, PD-076)
@@ -101,15 +102,16 @@ suite | 3 | --fixed-fps 60 --script res://tests/versus_online_test.gd | Versus o
 suite | 1 | --fixed-fps 60 --script res://tests/character_sync_test.gd | Character look in every versus match (online seat looks, computer looks, scoreboard headgear)
 suite | 1 | --fixed-fps 60 --script res://tests/character_sync_ui_test.gd | Character sync screens (lobby faces, result faces, badminton strip, podium, shootout, piano, Thể thao previews; S1–S8)
 suite | 1 | --script res://tests/headgear_fit_test.gd | Headgear v02 fits the athlete in every frame of the three games (lenses on the eyes, hats over the hair)
-suite | 3 | --fixed-fps 60 --script res://tests/game_menu_test.gd | Esc menu with five tabs, clock, exploration, settings (G10; replaces the pause flow, PD-057)
+suite | 3 | --fixed-fps 60 --script res://tests/game_menu_test.gd | Esc menu with six tabs, clock, exploration, settings (G10; replaces the pause flow, PD-057)
 suite | 2 | --fixed-fps 60 --script res://tests/touch_controls_test.gd | Touch controls and campus touch HUD (PD-068)
 suite | 1 | --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd | Touch UI conversion across onboarding, HUD, menus, minigames, and classroom (Figma A00-A42)
 suite | 2 | --fixed-fps 60 --script res://tests/android_platform_test.gd | Android native platform adaptation, Back routing, and safe-area helpers
-suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (requests, both directions, limits, spam, presence, invite; G10, PD-058)
+suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (requests, both directions, limits, spam, presence; G10, PD-058)
 suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
 suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI, server: block, report, mute, ban; mini card, hidden chat, Đã chặn; PD-084)
-suite | 11 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: invite, answer once, refusals, common, the inviter's floor; mini card Rủ chơi, invite countdown, pointer through doors and floors; PD-085)
-suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends (any room, own copy, filter, stranger, block, offline, too long; chat box; P1-4)
+suite | 11 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: states to both, several at once, lapse, leaving, refusals, common; inbox, mini card Rủ gặp, invite card, pointer through doors and floors; PD-085, PD-098)
+suite | 2 | --fixed-fps 60 --script res://tests/social_privacy_test.gd | Privacy and blocking with three players, and the two-player demo (private message, Ẩn tin, Chặn, invitation to clap; PD-084, PD-098)
+suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends and the chat conversations (any room, own copy, refusals; drafts, unread, outbox, resend; P1-4, PD-097)
 suite | 3 | --fixed-fps 60 --script res://tests/bench_seats_test.gd | Bench seats (two per bench, sit and get up, held seat, campus benches, replicated, off on a level change, longer bubble; P2-3)
 suite | 3 | --fixed-fps 60 --script res://tests/readable_sign_test.gd | Readable sign (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_frontage_test.gd | Gate frontage (main scene)

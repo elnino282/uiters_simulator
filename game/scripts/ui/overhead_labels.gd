@@ -6,7 +6,7 @@ extends Node2D
 ## A new message pushes the previous one up, its text in the secondary colour (two at most; no alpha, UI_STYLE.md
 ## section 1); each hides after its time, longer for longer lines.
 ## BubbleArranger may lift the bubbles clear of other characters' (the tail then runs down to the head) or fold them
-## to "…" in a crowd. Presentation only; it draws above the world (z_index) and takes no input.
+## to "…" in a crowd. clap() shows the clapping hands between the name and the bubble for CLAP_SECONDS. Presentation only; it draws above the world (z_index) and takes no input.
 
 const GAP := 2.0
 const BUBBLE_MAX_WIDTH := 160.0
@@ -22,14 +22,21 @@ const COLLAPSED_TEXT := "…"
 const BADGES: Array[Texture2D] = [null, preload("res://assets/ui/progression/badge_year_1.png"),
 		preload("res://assets/ui/progression/badge_year_2.png"), preload("res://assets/ui/progression/badge_year_3.png"),
 		preload("res://assets/ui/progression/badge_year_4.png"), preload("res://assets/ui/progression/badge_year_grad.png")]
+## How long the clapping hands show, and how long each of their two frames.
+const CLAP_SECONDS := 2.0
+const CLAP_BEAT := 0.16
 ## Between the badge and the name tag.
-const BADGE_GAP := 1.0
+const BADGE_GAP := 2.0
 
 ## Seconds every bubble shows; 0 times each one by its length (BUBBLE_BASE…).
 @export var bubble_seconds: float = 0.0
 
 var _bubble_left: float = 0.0
 var _older_left: float = 0.0
+var _clap_left: float = 0.0
+## Counts every line said, by anyone: a later one has a higher number.
+static var _said_count: int = 0
+var _said_order: int = 0
 ## A previous message is up (the label hides while the bubbles are folded).
 var _older_shown: bool = false
 var _year: int = 0
@@ -48,6 +55,7 @@ var _tail: Node2D
 @onready var _bubble: Label = $Bubble
 @onready var _older: Label = $Older
 @onready var _badge: TextureRect = $Badge
+@onready var _clap: Sprite2D = $Clap
 
 
 func _ready() -> void:
@@ -69,7 +77,8 @@ func set_display_name(text: String) -> void:
 	_layout()
 
 
-## A title over the name (the daily challenges, PD-070); "" hides it. It shows only with a name.
+## A line over the name; "" hides it. It shows only with a name. In the world it is a status only ("Đang đàn");
+## a player's title shows on the cards and in the wardrobe preview, not over the head (owner, 2026-12-08).
 func set_title(text: String) -> void:
 	_title.text = text
 	_layout()
@@ -102,10 +111,29 @@ func say(text: String, scale: float = 1.0) -> void:
 		_older_shown = true
 		_older_left = _bubble_left
 	_text = text
+	_said_count += 1
+	_said_order = _said_count
 	_bubble.show()
 	_bubble_left = bubble_time(text) * scale
 	set_process(true)
 	_layout()
+
+
+## Shows the clapping hands for CLAP_SECONDS.
+func clap() -> void:
+	_clap_left = CLAP_SECONDS
+	_clap.show()
+	set_process(true)
+	_layout()
+
+
+func is_clapping() -> bool:
+	return _clap_left > 0.0
+
+
+## When the newest line was said, as a number that grows with every line said by anyone.
+func said_order() -> int:
+	return _said_order
 
 
 ## The text of the newest bubble while it shows, else "".
@@ -160,18 +188,24 @@ func is_collapsed() -> bool:
 
 
 func _process(delta: float) -> void:
+	var relayout := false
+	if _clap_left > 0.0:
+		_clap_left -= delta
+		_clap.frame = int(maxf(_clap_left, 0.0) / CLAP_BEAT) % 2
+		if _clap_left <= 0.0:
+			_clap.hide()
+			relayout = true
 	_bubble_left -= delta
 	_older_left -= delta
-	var relayout := false
 	if _older_shown and _older_left <= 0.0:
 		_older_shown = false
 		relayout = true
-	if _bubble_left <= 0.0:
+	if _bubble.visible and _bubble_left <= 0.0:
 		_bubble.hide()
 		_older_shown = false
 		_text = ""
-		set_process(false)
 		relayout = true
+	set_process(_bubble.visible or _clap_left > 0.0)
 	if relayout:
 		_layout()
 
@@ -200,6 +234,10 @@ func _layout() -> void:
 		# No gap: the title sits on the name like a ribbon.
 		_title.position = Vector2(-_title.size.x / 2.0, _tag.position.y - _title.size.y)
 		top = _title.position.y - GAP
+	if _clap.visible:
+		var height := _clap.texture.get_height()
+		_clap.position = Vector2(0.0, top - height / 2.0)
+		top -= height + GAP
 	_anchor_y = top
 	_stack_rect = Rect2()
 	if _bubble.visible:

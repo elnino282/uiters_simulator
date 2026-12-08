@@ -4,7 +4,7 @@
 # deploy/deploy.sh calls it on the Mac before uploading; .github/workflows/build.yml calls it on every push to main and
 # keeps the folder as a CI artifact. Env: GODOT (the Godot 4.7.2 editor with its 4.7.2 export templates installed).
 # Writes <stage>/web (index.html/.wasm/.pck/.js, their .gz and, with brotli installed, .br; opening/logo.png;
-# VERSION), <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
+# privacy.html; VERSION), <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
 set -euo pipefail
 
 stage="${1:?usage: deploy/build.sh <stage_dir> <version>}"
@@ -13,7 +13,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:?set GODOT to the Godot 4.7.2 editor}"
 
 cd "$ROOT"
+# No release with a piano song whose rights are not verified (docs/PIANO.md §3).
+"$(command -v python3 || command -v python)" tools/music_rights.py
 mkdir -p "$stage/web" "$stage/server"
+# The export cache follows a .tres file, not its script: a fix in a script alone would ship the old copy.
+rm -rf game/.godot/exported
 
 echo "== export Web Hosted"
 "$GODOT" --headless --path game --export-release "Web Hosted" "$stage/web/index.html" >"$stage/export-web.log" 2>&1 \
@@ -27,6 +31,8 @@ rm -f "$stage"/export-*.log
 # The loading screen of web/shell.html shows the boot splash's own logo.
 mkdir -p "$stage/web/opening"
 cp game/assets/ui/boot/ui_logo_uit_mark_v02.png "$stage/web/opening/logo.png"
+# The privacy page (PD-100): linked from the loading screen, the login screen and Cài đặt.
+cp game/web/privacy.html "$stage/web/privacy.html"
 
 echo "== precompress (brotli + gzip)"
 for f in "$stage"/web/*.{wasm,pck,js,html}; do

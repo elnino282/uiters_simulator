@@ -1,0 +1,10 @@
+# Mo Li Hua (Chinese traditional): the old tune as John Barrow printed it in 1804, not the 20th-century version. Own left hand.
+bpm 92
+bar 4
+lh fifth
+transpose 5
+[a]
+melody: E4q E4e G4e A4e C5e C5e A4e | G4q G4e A4e G4q -q | E4q E4e G4e A4e C5e C5e A4e | G4q G4e A4e G4q -q |
+  G4q G4q G4q E4e G4e | A4q A4q G4h | E4q D4e E4e G4q E4e D4e | C4q C4e D4e C4h |
+  E4e D4e C4e E4e D4q. E4e | G4q A4e C5e G4h | D4q E4e G4e D4e E4e C4e A3e | G3h A3q C4q | D4q. E4e C4e D4e C4e A3e | G3w
+chords: C5 | C5 | C5 | C5 | C5 | F5:2 C5:2 | C5 | C5 | C5:2 G5:2 | C5 | G5:2 A5:2 | G5:2 A5:2 | G5:2 A5:2 | G5

@@ -1,4 +1,5 @@
 """tools/midi_to_beatmap.py: the piano charts of G7 (PD-051)."""
+import importlib.util
 import json
 import sys
 import tempfile
@@ -20,9 +21,6 @@ class MidiToBeatmapTest(unittest.TestCase):
     def test_songs_have_their_midi(self) -> None:
         for song in self.config["songs"]:
             self.assertTrue((tool.SOURCE_DIR / song["midi"]).exists(), song["midi"])
-        durations = sorted(chart["duration_ms"] for chart in self.charts.values())
-        self.assertLess(durations[0], 60_000)
-        self.assertGreater(durations[-1], 120_000)
 
     def test_charts_on_disk_are_fresh(self) -> None:
         self.assertEqual(tool.main(["--check"]), 0)
@@ -51,6 +49,41 @@ class MidiToBeatmapTest(unittest.TestCase):
                 self.assertLessEqual(widest, chord if name == tool.DOUBLES_ON else 1, f"{song_id} {name} chords")
                 self.assertTrue(all(len(set(lanes)) == len(lanes) for lanes in at_once.values()))
 
+    def test_hands_can_keep_up(self) -> None:
+        """No lane again before a finger can, and never more keys in a second than a difficulty should ask for."""
+        most = {"easy": 3, "normal": 5, "hard": 10}
+        for song in self.config["songs"]:
+            for name, data in self.charts[song["id"]]["difficulties"].items():
+                times = [t for t, _, _ in data["notes"]]
+                peak = max(sum(t <= other < t + 1000 for other in times) for t in times)
+                self.assertLessEqual(peak, most[name], f"{song['id']} {name}: keys in one second")
+                if song.get("note_lengths"):  # not the first four: their charts stay as they are (their leaderboards)
+                    last: dict[int, int] = {}
+                    for t, lane, _ in data["notes"]:
+                        self.assertGreaterEqual(t - last.get(lane, -tool.SAME_LANE_MS), tool.SAME_LANE_MS, f"{song['id']} {name} lane {lane} at {t}")
+                        last[lane] = t
+
+    def test_no_more_notes_sound_at_once_than_the_piano_has_voices(self) -> None:
+        for song in self.config["songs"]:
+            chart = self.charts[song["id"]]
+            if not song.get("note_lengths"):
+                continue  # its notes ring out and the oldest give way
+            spans = [(t, t + length + 250) for t, _, length in chart["lengths"]]  # 250 ms to die away
+            self.assertLessEqual(max(sum(start <= t < end for start, end in spans) for t, _ in spans), 32, song["id"])
+
+    def test_fills_give_the_player_backing_notes_while_the_tune_holds(self) -> None:
+        rest = [(0, 48, 54), (500, 52, 54), (500, 55, 54), (700, 48, 54), (1000, 48, 54)]
+        ranks = {0: 0, 500: 0, 700: 3, 1000: 0}
+        self.assertEqual(tool.fill([0, 1000], rest, ranks, 0, 480), [(500, 55, 54)])
+        self.assertEqual(tool.fill([0, 1000], rest, ranks, 0, 600), [])
+        self.assertEqual(tool.fill([0, 1000], rest, ranks, 3, 200), [(500, 55, 54), (700, 48, 54)])
+
+    def test_the_collection_is_fresh(self) -> None:
+        spec = importlib.util.spec_from_file_location("make_collection", tool.SOURCE_DIR / "make_collection.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.main(["--check"]), 0)
+
     def test_difficulties_differ_and_the_tune_stays_whole(self) -> None:
         for song_id, chart in self.charts.items():
             counts = {name: len(data["notes"]) for name, data in chart["difficulties"].items()}
@@ -65,7 +98,7 @@ class MidiToBeatmapTest(unittest.TestCase):
 
     def test_hand_chart_has_phrases_and_only_source_notes(self) -> None:
         songs = {song["id"]: song for song in self.config["songs"] if "hand_chart" in song}
-        self.assertLessEqual({"song_ode_to_joy_v2", "song_khat_vong"}, set(songs))
+        self.assertIn("song_ode_to_joy_v2", songs)
         ode = self.charts["song_ode_to_joy_v2"]
         self.assertEqual(ode["beat_ms"], 600)
         self.assertEqual(ode["phrases"], [[0, 9600], [9600, 19200], [19200, 28800], [28800, 38400]])

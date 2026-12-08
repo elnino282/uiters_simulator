@@ -24,8 +24,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
   screen or the room screen takes over (the room screen says why); after the fourth failed attempt Thử lại is the
   player's again.
-- **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build signs in with Google;
-  only verified `@gm.uit.edu.vn` accounts get in. A desktop build cannot show Google's sign-in, so it logs in with a
+- **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build and the
+  `Android Hosted` app sign in with any Google account (PD-100). A desktop build cannot show Google's sign-in, so it logs in with a
   name, and only on a server started with `--dev-login`. The server keeps one account per Google account in SQLite
   (`players`); the name typed on the room screen is saved to it. One window per account at a time.
 - **Rooms** (G2b): once logged in, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters,
@@ -38,7 +38,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
   **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
   show in the box and in a bubble over the sender for 3–8 s (longer lines longer). The server refuses messages over
-  120 characters and, past three at once, more than one a second on average (a green "Hệ thống" line says why), masks the words in `game/data/chat/blocked_words.txt`, and
+  120 characters and, past three at once, more than one a second on average (the line stays as "Chưa gửi" with the reason, Gửi lại and Bỏ), masks the words in `game/data/chat/blocked_words.txt`, and
   announces "X đã vào phòng" / "X đã rời phòng".
 - **Character** (G4): the first login of an account opens the character creator (hair, colours, skin, top, bottom,
   display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Characters are 24×32
@@ -52,7 +52,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floor 1, the Tòa C
   classroom and floors, the Tòa B floors) are shared: players of the same room inside them see each other, and the server keeps their positions
   inside the level's bounds. Any other interior is private: the player is hidden from the room and sends no position.
-- **Wardrobe** (G5b, G12): **I** opens "Thẻ SV & Tủ đồ" (also the first tab of the **Esc** menu). **Lưu** sends the look
+- **Wardrobe** (G5b, G12): **I** opens Tủ đồ (the second tab of the **Esc** menu). Closing it sends the look
   with the profile message; the server allows only items the account owns, keeps the lanyard with the card, and shows
   the new look to the room at once.
 
@@ -67,12 +67,16 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   Its client ID is the project setting `uiters/auth/google_client_id`; the server may override it with
   `-- --google-client-id ID`. The client secret is not used and is stored nowhere. Authorised JavaScript origins:
   `http://localhost:8060`, `http://localhost` and the hosted build `https://uiters.vinci-048.tech` (G11, [DEPLOYMENT.md](DEPLOYMENT.md)).
-- **Testing mode:** the OAuth app is in "Testing", so only the test users listed under Google Auth Platform →
-  Audience can sign in (the owner's UIT account is there). To let every UIT student in, complete Branding and press
-  **Publish app**; the `openid email profile` scopes need no Google review.
+- **Who can sign in:** any Google account. Google Auth Platform → Audience must be **External**; Branding holds the home
+  page and `https://uiters.vinci-048.tech/privacy.html`; the scopes stay `openid email profile`, which need no Google
+  review. Google's test-user list does not limit an app with only these scopes; confirm with an account that is not on it.
+- **Android:** the app asks for a token for "Uiters Web" too, so the server checks one client ID. Google also needs an
+  OAuth client of type Android in the same project, with the package `com.uiters.simulator` and the SHA-1 of the signing
+  key ([DEPLOYMENT.md](DEPLOYMENT.md) §8).
 - **How the server checks a token:** it downloads Google's public keys (`https://www.googleapis.com/oauth2/v3/certs`,
   cached for the `max-age` Google sends) and checks the RS256 signature, `iss`, `aud` (the client ID), `exp` (60 s
-  skew), `hd = gm.uit.edu.vn` and a verified `@gm.uit.edu.vn` email. The server needs internet access for the keys.
+  skew) and that Google verified the email. The `hd` claim and the email's domain only decide whether the student number
+  comes from the email (UIT) or is made up (`YY99xxxx`). The server needs internet access for the keys.
 - **Sessions (PD-088):** after each login the server sends that client a random session token and keeps only its
   SHA-256 in the `sessions` table, valid 30 days and extended at each use. The Web build saves the token in
   `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
@@ -100,7 +104,8 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 ```
 
 It prints `NetServer: listening on port 9080 (dev login on)`. Drop `--dev-login` to allow Google sign-in only (desktop
-windows then cannot log in). Stop it with Ctrl+C.
+windows then cannot log in). `--class-demo` makes every classroom lesson ask the ten questions of
+`data/minigames/classroom/demo_lesson.json` (also in a release build). Stop it with Ctrl+C.
 
 ## 2. Run two clients
 
@@ -177,7 +182,8 @@ godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 `net_rooms_test.gd` covers the rooms (G2b); `chat_test.gd` covers chat between three clients (room-only delivery, the
 length and rate limits, the word filter, names, join and leave lines); `chat_panel_test.gd` covers the chat box in the
 shell against a real server. `progress_test.gd` covers the first quest's progress (G5a): the schema migration,
-replayed events, the lanyard and polo seen by another client, `away`, and logging in again.
+replayed events, the lanyard and polo seen by another client, `away`, and logging in again. `social_privacy_test.gd`
+covers privacy and blocking between three players, and the two-player demo of `PLAYTEST.md`.
 
 ## 4. Google sign-in on the Web build
 
@@ -185,7 +191,7 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
 2. Serve `builds/web` on port 8060 (section 3, step 4) and open `http://localhost:8060/index.html?server=ws://127.0.0.1:9080`
    in a normal browser (Chrome, Safari, Edge). Use `localhost`, not `127.0.0.1`: only the registered origin works.
    The built-in browser of the Claude desktop app blocks Google's sign-in popup.
-3. Press **Bắt đầu**, then Google's **Đăng nhập bằng Google** button in the panel, and pick a test-user UIT account.
+3. Press **Bắt đầu**, then Google's **Đăng nhập bằng Google** button in the panel, and pick a Google account, UIT or not.
    The room screen opens with the Google name filled in (empty if it is longer than 16 characters). The server stores
    one `google:` account in SQLite.
 
@@ -220,20 +226,20 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    - **Steal:** stand in front of the ball handler and press K; a miss leaves the stealer off balance for a moment.
    - **Super shot:** when the Siêu ném box is full and reads "SIÊU NÉM sẵn sàng · I", press I; the ball leaves a fire
      trail and goes in.
-   - **The "Online · N ms" chip** at the top right. With `--net-lag-ms 200` the number goes up and your own moves still
-     respond at once.
+   - **The "Trễ N ms" chip** (measured delay) at the top right. With `--net-lag-ms 200` it reads about 200 and your own
+     run, jump and shot meter still respond at once.
    - **Chat** (T or Enter) during the match.
 7. End of the match: the result screen shows Elo before and after (two new players: +16 / −16) and the Elo
    leaderboard. Open the court menu again: the Đối kháng card shows the new Elo.
 8. Dropping out: close one window during a match; an NPC plays in its place. Reopen it within 30 seconds, log in with
    the same name and join the room UIT: the player is put back into the match. After 30 seconds that player loses and
-   the Elo changes.
+   the Elo changes. When both windows drop and neither comes back, the match is cancelled with no Elo change.
 9. A third player at the court who picks Bạn bè 1v1 while a match is on gets a notice and watches.
 
 ## 6. Menu and friends on one machine (G10)
 
 1. Server and two windows as in section 5 (example names: Minh Khoa and Bao Ngoc), both in the room UIT.
-2. Window 1: **Esc** opens the menu on the Thẻ SV & Tủ đồ tab; click through the tabs; **M** opens the Bản đồ tab
+2. Window 1: **Esc** opens the menu on the Thẻ SV tab; click through the tabs; **M** opens the Bản đồ tab
    directly; the top right shows Vietnam time, the period of the day and the exploration %.
 3. Window 1, **Bạn bè** tab: type `Bao Ngoc` in the Thêm bạn field and press Gửi lời mời. The name shows under
    "Đã gửi"; window 2 gets a notice.
@@ -241,7 +247,8 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    "Bạn bè (1/50)" with a green dot and "Phòng UIT".
 5. Duplicates: send a request again to someone who is already a friend, or send one back while a request is pending:
    a refusal notice and no new line.
-6. Pick a friend in the list: **Mời vào trận** (the friend gets a notice inviting them to the court) and **Xóa bạn**.
+6. Pick a friend in the list: **Rủ gặp** comes first for one in the same room (section 8), **Nhắn riêng** for one in
+   another room; one offline has only a line saying nothing can be sent. **Xóa bạn** asks twice.
 7. Close window 2: in window 1 the friend turns to a grey dot "Ngoại tuyến". Reopen it, log in with the same name and
    create a private room: it shows "Phòng riêng" (no code).
 8. Match lobby (section 5, step 3): friends in the same room come first in the invite list, marked
@@ -255,7 +262,8 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    messages no longer show in window 1 (log and bubble); **Hiện tin** brings them back.
 2. Window 1: **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
    cannot send window 1 a friend request ("Không gửi được tới người này"). Window 1's Bạn bè tab lists window 2 under
-   "Đã chặn"; **Bỏ chặn** lifts it.
+   "Đã chặn"; **Bỏ chặn** lifts it. With an invitation from window 2 on the card (or the arrow already leading to
+   window 2) at that moment, the card and the arrow go at once (PD-099).
 3. Window 2 says something, then window 1 reports it (**Báo cáo**, a reason): "Đã gửi báo cáo…".
 4. With the server's database (the server may keep running):
 
@@ -268,25 +276,35 @@ replayed events, the lanyard and polo seen by another client, `away`, and loggin
    message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login. On the VPS the
    same commands run through `deploy/ctl.sh mod <command>`.
 
-## 8. Meeting invitations (PD-085)
+## 8. Meeting invitations (PD-085, PD-098)
 
 1. Two windows in the room UIT. Window 1: click window 2's player; the card says "Cùng ngành" when both chose the same
-   major. Press **Rủ chơi**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
-2. Window 2 gets the card "… rủ bạn ra sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads "… đang tới";
-   window 2's quest arrow points at the court, and "Đã tới chỗ hẹn" shows on arrival. **Bỏ qua** gives "… chưa rảnh".
+   major. Press **Rủ gặp**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
+2. Window 2 gets the card "… rủ bạn / Đấu bóng rổ · Sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads
+   "… đang tới"; window 2's quest arrow points at the court, and the card says where it leads, with **Hủy chỉ đường**
+   (window 1 then reads "… không tới nữa"). On arrival the card offers **Vào trận**. **Bỏ qua** gives "… chưa rảnh".
 3. **Chỗ mình** points window 2 at window 1's player, following it as it walks.
 4. Window 1 walks into Tòa C and up to floor 2, then asks window 2 (on the campus) to **Chỗ mình**: the card reads
-   "… rủ bạn tới chỗ bạn ấy · Tòa C tầng 2". **Đồng ý**: the arrow points at the Tòa C door, inside at the stair up,
+   "Gặp … · Tòa C tầng 2". **Đồng ý**: the arrow points at the Tòa C door, inside at the stair up,
    and on floor 2 at window 1's player; "Đã tới chỗ hẹn" shows next to it.
 5. Window 2 walks into Tòa A; window 1 (on the campus) asks it to **Bóng rổ**: window 2's arrow points at the way out,
    then on the campus at the court.
+6. Window 2 opens the menu (or sits at the piano); window 1 asks it to **Piano**: no card, only the red dot on Bạn bè
+   (or "1 lời mời" over the piano). The tab lists it under "Lời mời đang chờ"; closing the menu brings the card back.
+   Left alone for two minutes, both windows read that it lapsed; with window 1 changing rooms first, that it left.
 
 ## 9. Private messages (PD-086)
 
 1. Two windows that are friends (section 6); window 2 creates a private room. Window 1, Bạn bè tab: pick window 2's
-   name, **Nhắn riêng**: the menu closes and the chat opens with "Nhắn riêng cho …". Type and press Enter: window 1
-   reads "→ …: …" and window 2 "… (riêng): …" in the accent colour, though they are in different rooms. Esc ends it.
-2. Close window 2 and write again: "Bạn ấy không còn trực tuyến". While a request waits, the Bạn bè tab has a dot.
+   name, **Nhắn riêng**: the menu closes and the chat opens on "Riêng · …". Type and press Enter: both read the line in
+   that conversation, though they are in different rooms. Window 2's closed chat box only says "1 tin riêng"; a click on
+   it opens the conversation.
+2. Type something without sending, choose **Phòng UIT** and back: the draft stays with the friend, the room's field is
+   empty (PD-097).
+3. Close window 2: window 1's conversation says "… đang ngoại tuyến, chưa gửi được". While a request waits, the Bạn bè
+   tab has a dot.
+4. Stop the server, send a line before the game notices: it stays as "Chưa gửi". Start the server again; once the game is
+   back in the room, **Gửi lại** says it once.
 
 ## 10. Bench seats (PD-087)
 

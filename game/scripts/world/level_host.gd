@@ -5,6 +5,8 @@ extends Node
 ## left (the campus) stays cached in the tree, hidden and not processing, so its collision leaves physics but its
 ## NetLobby, set to process on its own, keeps the room and its RPC paths (PD-049); other levels are freed. Each
 ## arrival places the player on the door's spawn, makes the level's camera current and reports the LevelFacade.
+## The cached level lends its map (away_map): inside a building the campus map still opens, its pin where the
+## player left the campus (owner, 2026-12-08).
 
 signal level_loaded(facade: LevelFacade)
 
@@ -66,6 +68,15 @@ func facade() -> LevelFacade:
 	return current.get_node_or_null(FACADE_NAME) as LevelFacade if current != null else null
 
 
+## The cached level's map while another level is active (null without one). It takes its own input and shows the
+## canvas layer it lives in while it is open, though its level is parked.
+func away_map() -> CampusPixelMap:
+	if cached == null:
+		return null
+	var cached_facade := cached.get_node_or_null(FACADE_NAME) as LevelFacade
+	return cached_facade.campus_map if cached_facade != null else null
+
+
 func find_level(level_id: StringName) -> LevelDefinition:
 	for definition in levels:
 		if definition.level_id == level_id:
@@ -104,9 +115,19 @@ func _park(level: Node) -> void:
 		if layer.visible:
 			layer.visible = false
 			_hidden_layers.append(layer)
+	var map := (level.get_node_or_null(FACADE_NAME) as LevelFacade).campus_map if level.has_node(FACADE_NAME) else null
+	if map != null:
+		map.hide()
+		map.process_mode = Node.PROCESS_MODE_ALWAYS
+		map.visibility_changed.connect(_show_away_map.bind(map))
 
 
 func _unpark(level: Node) -> void:
+	var map := (level.get_node_or_null(FACADE_NAME) as LevelFacade).campus_map if level.has_node(FACADE_NAME) else null
+	if map != null and map.visibility_changed.is_connected(_show_away_map):
+		map.visibility_changed.disconnect(_show_away_map)
+		map.hide()
+		map.process_mode = Node.PROCESS_MODE_INHERIT
 	level.process_mode = Node.PROCESS_MODE_INHERIT
 	if level is CanvasItem:
 		(level as CanvasItem).visible = true
@@ -114,3 +135,12 @@ func _unpark(level: Node) -> void:
 		if is_instance_valid(layer):
 			layer.visible = true
 	_hidden_layers.clear()
+
+
+## The parked level's map opened or closed: the canvas layer it lives in shows with it.
+func _show_away_map(map: CampusPixelMap) -> void:
+	var node := map.get_parent()
+	while node != null and not node is CanvasLayer:
+		node = node.get_parent()
+	if node != null:
+		(node as CanvasLayer).visible = map.visible

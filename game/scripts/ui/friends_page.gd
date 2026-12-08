@@ -1,28 +1,35 @@
 class_name FriendsPage
 extends PanelContainer
 ## The menu's Bạn bè tab (G10, Figma 100:140, half scale). Left: "Bạn bè (n/50)" and the friends, each with a dot and
-## where it is (its room, Trực tuyến, Ngoại tuyến); picking one opens its buttons, Mời vào trận (only for a friend in
-## the player's room) and Xóa bạn. Right: "Lời mời (n/10)" with Chấp nhận and Từ chối, "Đã gửi" with Hủy, and Thêm
+## where it is (its room, Trực tuyến, Ngoại tuyến); picking one opens its buttons, the useful one first (PD-098): Rủ gặp
+## for a friend in the player's room, Nhắn riêng for one online elsewhere, and for one offline a line saying nothing can
+## be sent; then Xóa bạn. Right: "Lời mời đang chờ (n)", the invitations to meet or play (show_invites; hidden while
+## there are none), "Lời mời (n/10)" with Chấp nhận and Từ chối, "Đã gửi" with Hủy, and Thêm
 ## bạn: the name of a player in the room and Gửi lời mời; "Đã chặn" lists the players the player blocked, with Bỏ chặn
-## (PD-084; the section hides while nobody is blocked). A friend's buttons also hold Nhắn riêng (P1-4, online friends),
-## and Xóa bạn asks once more (forgotten when another friend is picked); a locked Mời vào trận or Nhắn riêng says why
-## in its tooltip. A view only: it shows the server's list and reports
+## (PD-084; the section hides while nobody is blocked). Xóa bạn asks once more (forgotten when another friend is
+## picked). A view only: it shows the server's list and reports
 ## through signals; the server decides everything (PD-058).
 
 signal request_submitted(display_name: String)
 signal answered(account_id: int, accept: bool)
 signal removed(account_id: int)
-signal invited(account_id: int)
+## Rủ gặp: that friend's peer in this room.
+signal meet_requested(peer_id: int, display_name: String)
+## An answer to one of show_invites' rows.
+signal invite_answered(id: int, accept: bool)
 signal unblocked(account_id: int)
 signal whisper_requested(account_id: int, display_name: String)
 
 const FRIENDS_FORMAT := "Bạn bè (%d/%d)"
+const INVITES_FORMAT := "Lời mời đang chờ (%d)"
 const INCOMING_FORMAT := "Lời mời (%d/%d)"
 const EMPTY := "Chưa có bạn nào. Gửi lời mời cho người cùng phòng nhé."
 const OFFLINE_NOTE := "Vào phòng online để dùng danh sách bạn bè."
 const ONLINE := "Trực tuyến"
 const OFFLINE := "Ngoại tuyến"
-const INVITE := "Mời vào trận"
+const MEET := "Rủ gặp"
+const INVITE_ACCEPT := "Đồng ý"
+const INVITE_DECLINE := "Bỏ qua"
 const REMOVE := "Xóa bạn"
 const ACCEPT := "Chấp nhận"
 const DECLINE := "Từ chối"
@@ -30,9 +37,8 @@ const CANCEL := "Hủy"
 const UNBLOCK := "Bỏ chặn"
 const WHISPER := "Nhắn riêng"
 const REMOVE_CONFIRM := "Bấm lần nữa để xóa"
-## Why Mời vào trận and Nhắn riêng are locked (their tooltips).
-const INVITE_LOCKED := "Chỉ mời được bạn đang ở cùng phòng"
-const WHISPER_LOCKED := "Chỉ nhắn được cho bạn đang trực tuyến"
+## Instead of the buttons of a friend who is offline.
+const UNREACHABLE := "Đang ngoại tuyến, chưa gửi được"
 const NOBODY := "—"
 const INK := Color("222034")
 const PANEL := Color("eee5cf")
@@ -54,6 +60,8 @@ var _compose_bar: TouchComposeBar
 @onready var _count: Label = %FriendsCount
 @onready var _list: VBoxContainer = %FriendList
 @onready var _empty: Label = %FriendsEmpty
+@onready var _invites_title: Label = %InvitesTitle
+@onready var _invites: VBoxContainer = %Invites
 @onready var _incoming_count: Label = %IncomingCount
 @onready var _incoming: VBoxContainer = %Incoming
 @onready var _outgoing: VBoxContainer = %Outgoing
@@ -123,6 +131,30 @@ func show_list(data: Dictionary, online: bool) -> void:
 	_blocked_title.visible = _blocked.get_child_count() > 0
 	_blocked.visible = _blocked_title.visible
 	_refresh_send()
+
+
+## Shows the invitations of MeetWiring.rows(): [{id, text, status}]; one without a status waits for an answer.
+func show_invites(rows: Array[Dictionary]) -> void:
+	_clear(_invites)
+	for row in rows:
+		var id := int(row.id)
+		var status := str(row.status)
+		var text := Label.new()
+		text.text = str(row.text) if status.is_empty() else "%s\n%s" % [row.text, status]
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.size_flags_horizontal = SIZE_EXPAND_FILL
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override(&"separation", 5)
+		line.add_child(text)
+		if status.is_empty():
+			for entry: Array in [[INVITE_ACCEPT, &"OnlinePrimary", true], [INVITE_DECLINE, &"OnlineButton", false]]:
+				var button := _button(entry[0], entry[1], func() -> void: invite_answered.emit(id, entry[2]))
+				button.size_flags_vertical = SIZE_SHRINK_CENTER
+				line.add_child(button)
+		_invites.add_child(line)
+	_invites_title.text = INVITES_FORMAT % rows.size()
+	_invites_title.visible = not rows.is_empty()
+	_invites.visible = not rows.is_empty()
 
 
 ## The text of a friend's status: its room, or that it is online or offline.
@@ -211,17 +243,25 @@ func _friend_row(row: Dictionary) -> Control:
 			margin.add_theme_constant_override(side, 5)
 		margin.add_child(buttons)
 		rows.add_child(margin)
-		var invite := _button(INVITE, &"OnlinePrimary", func() -> void: invited.emit(id))
-		invite.name = "Invite"
-		invite.size_flags_horizontal = SIZE_EXPAND_FILL
-		invite.disabled = not _online or not bool(row.get("here", false))
-		invite.tooltip_text = INVITE_LOCKED if invite.disabled else ""
-		buttons.add_child(invite)
-		var whisper := _button(WHISPER, &"OnlineButton", func() -> void: whisper_requested.emit(id, str(row.name)))
-		whisper.name = "Whisper"
-		whisper.disabled = not _online or not bool(row.get("online", false))
-		whisper.tooltip_text = WHISPER_LOCKED if whisper.disabled else ""
-		buttons.add_child(whisper)
+		var here := _online and bool(row.get("here", false))
+		if here:
+			var meet := _button(MEET, &"OnlinePrimary", func() -> void: meet_requested.emit(int(row.get("peer", 0)), str(row.name)))
+			meet.name = "Meet"
+			meet.size_flags_horizontal = SIZE_EXPAND_FILL
+			buttons.add_child(meet)
+		if _online and bool(row.get("online", false)):
+			var whisper := _button(WHISPER, &"OnlineButton" if here else &"OnlinePrimary",
+					func() -> void: whisper_requested.emit(id, str(row.name)))
+			whisper.name = "Whisper"
+			if not here:
+				whisper.size_flags_horizontal = SIZE_EXPAND_FILL
+			buttons.add_child(whisper)
+		else:
+			var note := _note(UNREACHABLE)
+			note.name = "Unreachable"
+			note.size_flags_horizontal = SIZE_EXPAND_FILL
+			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			buttons.add_child(note)
 		var remove := _button(REMOVE_CONFIRM if _remove_armed == id else REMOVE, &"OnlineButton", func() -> void:
 			if _remove_armed != id:
 				_remove_armed = id

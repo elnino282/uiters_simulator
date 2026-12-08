@@ -1,9 +1,9 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd
-## G12c/G12d (PD-076; Figma 25 "Thẻ SV" 195:4218, 26 "Tủ đồ" 195:4306): the menu's first tab with two sub-tabs.
+## G12c/G12d (PD-076; Figma 25 "Thẻ SV" 195:4218, 26 "Tủ đồ" 195:4306): the menu's first two tabs.
 ## Thẻ SV: the shared StudentCard with the player's name, major, MSSV and Khoá; the Hồ sơ strip (year, title, badges);
 ## the ĐRL, the bar to the next year, the road of nine milestones (done, next, locked) and Hôm nay with the week's
-## check-ins. Tủ đồ: seven slots, seven categories (Q / E), "đã có x/y", items not owned greyed with their condition,
+## check-ins. Tủ đồ: ten named categories (Q / E), "đã có x/y", items not owned greyed with their condition,
 ## worn ones ticked, new ones dotted until seen, event items "Giới hạn"; pressing wears at once, a worn optional item
 ## comes off, the bachelor's gown covers the bottom, the title choice; closing saves the look once. Text fits. Then the
 ## shell: offline a change applies on closing; online the server stores the look (a backpack and a hat the player
@@ -67,7 +67,7 @@ func _test_card_page() -> void:
 	await ticks(1)
 	_open(screen, ["item_student_card", "item_title_qua_mon"])
 	await ticks(3)
-	check(screen.visible and screen.page == WardrobeScreen.Page.CARD, "The tab opens on Thẻ SV")
+	check(screen.visible and screen.page == WardrobeScreen.Page.CARD, "The screen opens on Thẻ SV")
 	var card := screen.find_child("StudentCard", true, false) as StudentCard
 	check(card != null and card.text_of(&"name") == "QUỲNH" and card.text_of(&"major") == "Kỹ thuật Phần mềm", "The shared card: name in capitals, the major")
 	check(card.text_of(&"mssv") == "26520001" and card.text_of(&"cohort") == "Khoá 2026", "the MSSV and the Khoá")
@@ -80,9 +80,23 @@ func _test_card_page() -> void:
 	check(_text_in(screen.find_child("Today", true, false)).contains("32 / 60 ĐRL") and _text_in(screen.find_child("Today", true, false)).contains("4/5"),
 			"Hôm nay: today's ĐRL and the week's check-ins")
 	check(_text_in(screen.find_child("Profile", true, false)).contains("Năm 2"), "The Hồ sơ strip shows the year")
+	# The year leads the box on a highlight band, and the five years are a track (owner, 2026-12-08).
+	var band := screen.find_child("YearBand", true, false) as PanelContainer
+	check(band != null and (band.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color == WardrobeScreen.HIGHLIGHT, "The year sits on a highlight band")
+	check_eq((band.find_child("Year", true, false) as Label).text, "Năm 2", "naming the year")
+	var year_badge := band.find_children("*", "TextureRect", true, false)[0] as TextureRect
+	check(year_badge.texture == OverheadLabels.BADGES[2] and year_badge.size == Vector2(18, 18), "beside its badge at twice its size")
+	for i in 5:
+		var frame := screen.find_child("Year%d" % (i + 1), true, false) as PanelContainer
+		var slot := frame.get_child(0) as TextureRect
+		check(slot.texture == (OverheadLabels.BADGES[i + 1] if i < 2 else WardrobeScreen.LOCK), "Track %d: the badge of a year reached, a lock for one ahead" % (i + 1))
+		check_eq(slot.modulate, Color.WHITE, "drawn at full strength (no alpha, UI_STYLE §1)")
+		check_eq((frame.get_theme_stylebox(&"panel") as StyleBoxFlat).border_color == WardrobeScreen.INK, i == 1, "Only the current year is framed in ink (%d)" % (i + 1))
 	_fits_all(screen, "Thẻ SV")
+	ContrastSupport.check_text(self, screen.find_child("CardPage", true, false), "Thẻ SV", [card])
 	(screen.find_child("ChangeTitle", true, false) as Button).pressed.emit()
 	check(screen.page == WardrobeScreen.Page.WARDROBE and WardrobeScreen.CATEGORIES[screen.category][0] == &"title", "Đổi opens the wardrobe on Danh hiệu")
+	check_eq((screen.get_node("%Tabs") as TabBar).current_tab, GameMenu.Tab.WARDROBE, "and the bar follows")
 	cell.queue_free()
 	await ticks(1)
 
@@ -108,14 +122,13 @@ func _test_wardrobe_page() -> void:
 	screen.show_page(WardrobeScreen.Page.WARDROBE)
 	await ticks(2)
 	var stage := screen.find_child("Stage", true, false) as WardrobeStage
-	var slots := screen.find_child("Worn", true, false).find_children("Slot_*", "Button", true, false)
-	check_eq(slots.size(), WardrobeScreen.CATEGORIES.size(), "Đang mặc: ten icon slots (including Kính, Tóc, Màu)")
-	check(slots.all(func(b: Node) -> bool: return stage.get_global_rect().encloses((b as Control).get_global_rect())),
-			"on the sides of the stage")
+	for turn_name: String in ["RotateLeft", "RotateRight"]:
+		check(stage.get_global_rect().encloses((screen.find_child(turn_name, true, false) as Control).get_global_rect()), "%s is on the stage" % turn_name)
 	for i in WardrobeScreen.CATEGORIES.size():
 		var tab := screen.find_child("Category_" + String(WardrobeScreen.CATEGORIES[i][0]), true, false) as Button
-		check(tab.tooltip_text == WardrobeScreen.CATEGORIES[i][1] and tab.find_children("*", "TextureRect", true, false).size() == 1,
-				"Tab %s: an icon and its name as a tooltip" % WardrobeScreen.CATEGORIES[i][1])
+		check(tab.tooltip_text.begins_with(WardrobeScreen.CATEGORIES[i][1] + ": ") and _text_in(tab) == WardrobeScreen.CATEGORIES[i][1]
+				and tab.find_children("*", "TextureRect", true, false).size() == 1,
+				"Tab %s: an icon, its name, and what is worn as a tooltip" % WardrobeScreen.CATEGORIES[i][1])
 	screen.show_category(1)
 	await ticks(1)
 	var tops := screen.entries(&"top")
@@ -135,11 +148,12 @@ func _test_wardrobe_page() -> void:
 	screen.press(&"youth_union")
 	check_eq(screen.look.get_id(&"top"), &"club_shirt", "a top not owned is not worn")
 	check(_text_in(screen.find_child("Detail", true, false)).contains("Mở khóa: Năm 2"), "its details show how to unlock it")
+	check(not (screen.find_child("Wear", true, false) as Control).visible, "with nothing to press")
 	screen.press(&"grad_gown")
 	var doll := screen.find_child("Paperdoll", true, false) as Paperdoll
 	check(doll.layer_texture(&"bottom") == null, "The bachelor's gown covers the bottom in the preview")
-	(screen.find_child("Slot_bag", true, false) as Button).pressed.emit()
-	check_eq(WardrobeScreen.CATEGORIES[screen.category][0], &"bag", "A worn slot opens its category")
+	(screen.find_child("Category_bag", true, false) as Button).pressed.emit()
+	check_eq(WardrobeScreen.CATEGORIES[screen.category][0], &"bag", "A category tab opens its items")
 	check(not screen.entries(&"top").filter(func(e: Dictionary) -> bool: return e.id == &"club_shirt")[0].new, "Leaving Áo marks its items seen")
 	screen.press(&"uit_red")
 	check_eq(screen.look.get_id(&"bag"), &"uit_red", "Balo: the UIT backpack goes on")
@@ -173,6 +187,7 @@ func _test_wardrobe_page() -> void:
 	screen.show_page(WardrobeScreen.Page.WARDROBE)
 	await ticks(2)
 	_fits_all(screen, "Tủ đồ")
+	ContrastSupport.check_text(self, screen.find_child("WardrobePage", true, false), "Tủ đồ", [stage])
 	for node in screen.find_child("WardrobePage", true, false).find_children("*", "Label", true, false):
 		var label := node as Label
 		if label.is_visible_in_tree():
@@ -202,7 +217,7 @@ func _test_wardrobe_page() -> void:
 	await ticks(1)
 
 
-## The stage turns the doll by itself until the player turns it; opening the screen turns it on again.
+## The doll faces front until the player turns it; opening the screen faces front again.
 func _test_stage() -> void:
 	var cell := Control.new()
 	cell.size = Vector2(640, 360)
@@ -215,18 +230,16 @@ func _test_stage() -> void:
 	screen.show_page(WardrobeScreen.Page.WARDROBE)
 	await ticks(1)
 	var stage := screen.find_child("Stage", true, false) as WardrobeStage
-	check(stage.auto_turn and screen.facing() == &"down", "The doll faces front and turns by itself")
-	stage._process(WardrobeStage.AUTO_TURN_SECONDS + 0.01)
-	check_eq(screen.facing(), &"right", "a quarter turn after %s s" % WardrobeStage.AUTO_TURN_SECONDS)
-	(screen.find_child("RotateLeft", true, false) as Button).pressed.emit()
-	check(not stage.auto_turn and screen.facing() == &"down", "Turning it by hand stops the auto-turn")
-	stage._process(WardrobeStage.AUTO_TURN_SECONDS * 2)
-	check_eq(screen.facing(), &"down", "so it stays")
+	check_eq(screen.facing(), &"down", "The doll faces front")
+	stage._process(10.0)
+	check_eq(screen.facing(), &"down", "and stays so")
+	(screen.find_child("RotateRight", true, false) as Button).pressed.emit()
+	check_eq(screen.facing(), &"right", "until the player turns it")
 	var doll := stage.doll()
 	check(doll.is_processing(), "The doll keeps its idle animation")
 	screen.close()
 	_open(screen, ["item_student_card"])
-	check(stage.auto_turn and screen.facing() == &"down", "Opening again faces front and turns by itself")
+	check_eq(screen.facing(), &"down", "Opening again faces front")
 	cell.queue_free()
 	await ticks(1)
 
@@ -286,7 +299,7 @@ func _test_shell_online() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return int(game.drl.state.get("badge", 0)) == 1), "with its ĐRL state")
 	await ticks(10)
 	check(not game.reward_dialog.visible and game.gameplay.modes.is_exploring(), "Năm 1 gear on entering a room comes quietly (no box)")
-	check(game.game_menu.get_node("%Tabs").get_tab_icon(0) != null, "the menu's first tab has a red dot")
+	check(game.game_menu.get_node("%Tabs").get_tab_icon(GameMenu.Tab.WARDROBE) != null, "the menu's Tủ đồ tab has a red dot")
 
 	var other: Dictionary = NetTestSupport.make_client(self, "Other")
 	var other_net := other.net as NetClient

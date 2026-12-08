@@ -15,7 +15,7 @@
 |---|---|---|
 | 1 | Chế độ chơi | **Chỉ online.** Chương 1 chơi một mình, chế độ chương, save cục bộ: **bỏ** (15/11). Nhiệm vụ duy nhất là chuỗi ngắn "Trở thành Uiter" (2a). Ngoại lệ chạy trên máy: Ném bóng và Đấu NPC (điểm vẫn gửi server). Khi không nối được server, màn kết nối có "Xem thử trường" để đi dạo campus ngoại tuyến, không lưu gì |
 | 2 | Phòng | Phòng công khai "UIT" + **phòng riêng bằng mã** cho nhóm bạn, tối đa ~20 người/phòng. Phòng UIT đầy thì người kế tiếp tự vào "Phòng UIT chung 2", 3… (tối đa 10 phòng chung; phòng tràn trống thì đóng); mở rộng ~50 sau. Màn chọn phòng có thêm danh sách **phòng bạn bè đang mở** |
-| 3 | Đăng nhập | **Google, chỉ `@gm.uit.edu.vn`** (server kiểm ID token + claim `hd`). **Đã làm ở G3** (16/11): màn 01, tài khoản lưu SQLite trên server; bản desktop chỉ vào được bằng `--dev-login` khi phát triển |
+| 3 | Đăng nhập | **Mọi tài khoản Google** (08/12/2026, PD-100; trước đó chỉ `@gm.uit.edu.vn`); server kiểm ID token. Người ngoài UIT được cấp MSSV ngẫu nhiên và chọn ngành như mọi người ([PROGRESSION.md](PROGRESSION.md) §2.8). Tài khoản lưu SQLite trên server, xóa được trong Cài đặt; bản desktop chỉ vào được bằng `--dev-login` khi phát triển |
 | 4 | Chế độ khách | **Hoãn – chưa làm ở bản đầu** (15/11). Ý tưởng giữ lại cho sau: dành cho test / giám khảo, điểm **không** lên BXH, thẻ "Khách tham quan", vẫn làm nhiệm vụ đầu |
 | 5 | Vào game | Đăng nhập → tạo avatar (**mặc định không có đồ UIT**) → chọn phòng → xuất hiện **ngoài cổng**. **Lần đầu:** trình **giấy báo nhập học** để vào, rồi làm nhiệm vụ "Trở thành Uiter" (2a). **Từ lần sau:** nhấn E trình **thẻ SV** (`GateCheckpoint` có sẵn) → đi bộ vào |
 | 6 | Khám phá | Dùng lại `Interactable`, `DialogueRunner`, bảng thông tin, NPC – chạy **cục bộ trên client**, không tốn mạng |
@@ -26,14 +26,14 @@
 | 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
 | 12 | UI | **v2: bố cục kiểu Stardew + tông màu sổ tay gỗ cũ** (`ui-style-decisions.md`), **khung gỗ pixel nhiều lớp**, font **Uiters Pixel** (font tự làm) cho chữ hiển thị, **Be Vietnam Pro** cho chữ thân và chữ UI (PD-072; xem 6a). Tông gỗ cam kiểu Stardew và bộ Handjet/VT323 đã thử và **bỏ** |
 | 13 | HUD trên phải | Cụm đồng hồ **giờ thật VN** (thứ, ngày, giờ, buổi + icon) – ánh sáng map đổi theo buổi thật; dưới là **% khám phá trường**; trong nhà thêm dòng tên tòa và tầng ("Tòa C tầng 2"). Chưa có tiền tệ |
-| 14 | Menu | **Một bảng có tab** (Esc; phím M mở thẳng tab Bản đồ): **Thẻ SV & Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt**. Không có tab Xếp hạng |
+| 14 | Menu | **Một bảng có tab** (Esc; phím I mở thẳng Tủ đồ, M mở thẳng Bản đồ): **Thẻ SV · Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt**. Không có tab Xếp hạng |
 | 15 | Chân dung | Người chơi: **tự động** – cắt đầu 16×16 của sprite, phóng ×4 = 64×64; sau này vẽ tay dần. NPC: chưa làm ở bản đầu |
-| 16 | Emote | Sáu ô gửi sáu câu có sẵn qua chat ("Xin chào!", "Đấu không?", "Haha", "Hay quá!", "Chờ chút", "Tạm biệt"), hiện thành bong bóng; mỗi ô mang một icon 16×16: bàn tay vẫy, bóng rổ có dấu hỏi, mặt cười lớn, ngôi sao, đồng hồ cát, cửa mở có mũi tên ra (vẽ bằng code, chủ dự án duyệt 02/12; [art/UI_STYLE.md](art/UI_STYLE.md) "HUD trong phòng") |
+| 16 | Emoji, Nói nhanh, Biểu cảm | Ba hành động tách nhau: emoji chèn vào tin đang soạn (bộ nhỏ, font Twemoji có màu); Nói nhanh gửi ngay một trong bốn câu "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" (từ ngăn Nói nhanh của khung chat, tới nơi gửi đã chọn; HUD không có thanh riêng); biểu cảm duy nhất là vỗ tay sau bài đàn (icon trên đầu, không âm thanh, không điểm, tắt được) (chủ dự án, 07/12; [art/UI_STYLE.md](art/UI_STYLE.md) "HUD trong phòng") |
 | 17 | Kết quả minigame | Mỗi minigame có màn kết quả: điểm/hạng, thống kê, kỷ lục mới, tiến độ mở khóa phụ kiện, nút Chơi lại / Rời; bên phải là BXH của minigame đó (tab Tuần này / Mọi lúc, dòng của mình được tô sáng) |
 | 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
 | 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042, nay là PD-044…048 |
-| 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 2 hiệp (bấm 4 ô màu · giơ tay giành quyền; hiệp 3 chạy thảm bỏ ngày 24/11), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm. Dự kiến (bước C8, chưa làm): màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
+| 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 2 hiệp (bấm 4 ô màu · giơ tay giành quyền; hiệp 3 chạy thảm bỏ ngày 24/11), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm. Bước C8 mới có một câu màn chiếu hai nhịp; dự kiến thêm: màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
@@ -82,14 +82,14 @@
 - **Lưới và giao cầu theo luật thật (26/11):** lưới chỉ có mắt lưới ở nửa trên, cầu chui gầm lưới là lỗi; người giao đứng yên trong ô giao cầu, người nhận đứng sau vạch giao cầu ngắn, quả giao rơi trước vạch là lỗi.
 - **Thể lực và trượt cứu cầu (27/11):** vung hụt, smash và trượt tốn thể lực; hết hơi thì đánh yếu và không trượt được. Cầu thấp ngoài tầm chỉ cứu được bằng **Shift** (trượt), không còn tự cứu. Bấm đánh liên tục sẽ thua người đánh đúng nhịp.
 - **Khắc chế:** đối thủ đứng sâu thì bỏ nhỏ, lên lưới thì đánh sâu ra sau, cầu cao ngắn thì smash, đỡ smash phải chạm Perfect, đối thủ vừa trượt thì đánh vào khoảng trống.
-- **Trên campus (27/11):** hai bãi sân cầu lông ở phía tây (chủ dự án chỉ vị trí, chưa khảo sát), bấm E để vào: Kiểu đấu → độ khó → Cách chơi → trận → kết quả. Kết quả lưu lên server khi online (`badminton_npc`), không tính Elo; sao và rally dài nhất lưu trên máy. Art và tiếng cầu lông ở mức bản nháp, chờ duyệt. Chi tiết và số liệu: [BADMINTON.md](BADMINTON.md).
+- **Trên campus (27/11):** hai bãi sân cầu lông ở phía tây (chủ dự án chỉ vị trí, chưa khảo sát), bấm E để vào: Kiểu đấu → độ khó → Cách chơi → trận → kết quả; người mới có Tập trả cầu (hai quả, không tính điểm). Kết quả lưu lên server khi online (`badminton_npc`), không tính Elo; sao và rally dài nhất lưu trên máy. Art và tiếng cầu lông ở mức bản nháp, chờ duyệt. Chi tiết và số liệu: [BADMINTON.md](BADMINTON.md).
 - **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, HUD cảm ứng, Học chơi từng bài, đấu online.
 
 ### 2f. ĐRL & năm học (G12, PD-075…077; chi tiết [PROGRESSION.md](PROGRESSION.md))
 - **Điểm rèn luyện (ĐRL)** là tiền tệ duy nhất: chỉ tăng, server tính. Nguồn: nhiệm vụ đầu, tem địa điểm, lượt minigame (trần 20/ngày), thử thách ngày, buổi Lớp học (2 buổi/ngày), điểm danh ở cổng, quay lại sau ≥ 3 ngày; chơi cùng bạn +20%.
 - **Năm học:** mỗi năm 200 ĐRL (Năm 2 = 200 … Tốt nghiệp = 800). Huy hiệu số năm trước tên trên bảng tên; tốt nghiệp thì có pháo giấy và thông báo toàn server.
 - **Phần thưởng chỉ để trang trí** theo mốc (áo CLB, áo Đoàn, Mùa hè xanh, thẻ thực tập, áo cử nhân…) và danh hiệu ("Qua môn", "Sinh viên 5 tốt", "Đạt chuẩn đầu ra ngoại ngữ"). Không ảnh hưởng BXH, Elo hay minigame nào.
-- **Thẻ SV giống thẻ thật** (MSSV từ email `@gm.uit.edu.vn`, Khoá từ MSSV) và **Tủ đồ** 7 slot (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu) theo Figma 25/26.
+- **Thẻ SV giống thẻ thật** (MSSV từ email `@gm.uit.edu.vn`, hoặc ngẫu nhiên cho người ngoài UIT; Khoá từ MSSV) và **Tủ đồ** 7 slot (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu) theo Figma 25/26.
 - **Sự kiện theo mùa** bằng dữ liệu; Giáng sinh 15–31/12/2026 làm trước.
 
 ## 3. Kỹ thuật
@@ -136,13 +136,13 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 1. **Vào game:** logo "UITERS", nền cổng UIT + mây; bảng gỗ: đăng nhập Google UIT / vào với tư cách khách (**nút khách ẩn ở bản đầu** – chế độ khách hoãn); góc dưới: phiên bản, Cài đặt.
 2. **Tạo nhân vật** (đã duyệt: khá ổn): Xem trước (sprite, xoay, Ngẫu nhiên) · Tùy biến (kiểu tóc, màu tóc, màu da, áo, quần, phụ kiện khóa) · Thẻ SV (chân dung tự động, tên hiển thị, ngành, Tiếp tục). **Cần sửa:** bỏ polo UIT khỏi lựa chọn áo (nhận qua nhiệm vụ).
 3. **Chọn phòng:** 3 thẻ – Phòng UIT chung (sĩ số, ai đang ở đây) · Nhập mã 6 ký tự · Tạo phòng riêng (Riêng tư/Công khai); dưới là **phòng bạn bè đang mở** (tên phòng, ai trong đó, sĩ số, Vào). Không có BXH.
-4. **HUD:** trên trái = phòng + mã + Sao chép mã; trên phải = đồng hồ giờ thật + buổi + % khám phá; dưới trái = chat; dưới giữa = phím T + 6 ô emote (câu có sẵn); dưới phải = M Bản đồ, Esc Menu; tên trên đầu, bong bóng chat; gợi ý [E] Chơi đàn piano. Bảng BXH piano đặt trong thế giới cạnh đàn: dự kiến (hiện BXH nằm trong menu đàn và màn kết quả).
+4. **HUD:** trên trái = phòng + mã + Sao chép mã; trên phải = đồng hồ giờ thật + buổi + % khám phá; dưới trái = chat (có ngăn Nói nhanh với 4 câu có sẵn); dưới phải = M Bản đồ, Esc Menu; tên trên đầu, bong bóng chat; gợi ý [E] Chơi đàn piano. Bảng BXH piano đặt trong thế giới cạnh đàn: dự kiến (hiện BXH nằm trong menu đàn và màn kết quả).
 5. **Piano:** trái = bài, độ khó, tiến độ, độ trễ; giữa = khung đàn 4 làn, vạch đỏ, làn đang bấm sáng, PERFECT, phím; phải = điểm, combo, Perfect/Good/Miss, người đang xem; Esc tạm dừng.
 6. **Kết quả piano:** "Hoàn thành!"; hạng chữ (A), điểm, Kỷ lục mới, độ chính xác, combo dài nhất, Perfect/Good/Miss, phụ kiện vừa mở khóa; Chơi lại / Chọn bài khác / Rời đàn; phải = BXH bài đó.
 7. **Bóng rổ:** nhìn từ sau lưng về phía rổ; bóng trong tay, vòng lực quanh bóng ("Lực 78%"), đường kéo nét đứt tới con trỏ, quỹ đạo dự đoán (nửa đầu); trái = thời gian, vào rổ, liên tiếp, điểm; phải = kỷ lục; dưới = hướng dẫn kéo-thả.
 8. **Kết quả bóng rổ:** "Hết giờ!"; số quả vào/ném, điểm, tỉ lệ, chuỗi dài nhất, thưởng liên tiếp, bóng sạch; tiến độ mở khóa Băng đô; Chơi lại / Rời sân; phải = BXH bóng rổ.
 9. **Bản đồ (M):** tab Bản đồ của menu; bản đồ trường (tòa, cổng, điểm minigame, vị trí mình + bạn bè) – bố cục minh họa, khi làm thật dùng bản đồ UIT; phải = % khám phá tổng và từng khu, bạn bè đang ở đâu, Đặt điểm hẹn.
-10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh, bóng đá: giảm chuyển động), tài khoản (Đổi phòng, đăng xuất hỏi lại một lần); đổi là lưu ngay, Khôi phục mặc định.
+10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh, bóng đá, cầu lông, Ném bóng: giảm chuyển động), tài khoản (Đổi phòng, đăng xuất hỏi lại một lần); đổi là lưu ngay, Khôi phục mặc định.
 
 ### 6b. Đối kháng bóng rổ (màn 11–19, 15/11)
 Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC hoặc Android, theo máy đang dùng) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md); node ID ở [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.

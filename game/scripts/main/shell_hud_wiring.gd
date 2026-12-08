@@ -1,7 +1,7 @@
 class_name ShellHudWiring
 extends RefCounted
 ## Top and bottom shell HUD layout, touch UI mode synchronization, and display-cutout safe-area positioning
-## (PD-018, PD-068): keeps the room/clock/quest chips, chat/emote bars, touch controls and overhead labels aligned
+## (PD-018, PD-068): keeps the room/clock/quest chips, chat box, invite badge, touch controls and overhead labels aligned
 ## without accumulating safe-area offsets.
 
 ## Space between the room panel and the quest card.
@@ -22,18 +22,20 @@ var clock_panel: ClockPanel
 var quest_hud: Control
 var toast: Toast
 var chat_panel: ChatPanel
-var emote_bar: EmoteBar
 var invite_card: InviteCard
+var invite_badge: InviteBadge
 var clap_card: ClapCard
 var key_hints: Control
 var touch_hud: CampusTouchHud
 var player_picker: PlayerPicker
 var basketball: BasketballWiring
 var piano: PianoWiring
+var meet: MeetWiring
 var minigames: Array = []
 var settings_path: String
 
 var _quest_top: float = 0.0
+var _chat_holds_menu: bool = false
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 
 
@@ -51,8 +53,8 @@ func _init(gameplay_root: GameplayRoot, online_wiring: OnlineScreensWiring, ward
 	quest_hud = hud_nodes["quest_hud"] as Control
 	toast = hud_nodes["toast"] as Toast
 	chat_panel = hud_nodes["chat_panel"] as ChatPanel
-	emote_bar = hud_nodes["emote_bar"] as EmoteBar
 	invite_card = hud_nodes["invite_card"] as InviteCard
+	invite_badge = hud_nodes.get("invite_badge") as InviteBadge
 	clap_card = hud_nodes["clap_card"] as ClapCard
 	key_hints = hud_nodes["key_hints"] as Control
 	touch_hud = hud_nodes["touch_hud"] as CampusTouchHud
@@ -63,12 +65,31 @@ func _init(gameplay_root: GameplayRoot, online_wiring: OnlineScreensWiring, ward
 
 
 func bind_systems(drl_wiring: DrlWiring, daily_wiring: DailyWiring,
-		basketball_wiring: BasketballWiring, piano_wiring: PianoWiring, all_minigames: Array) -> void:
+		basketball_wiring: BasketballWiring, piano_wiring: PianoWiring, all_minigames: Array,
+		meet_wiring: MeetWiring = null) -> void:
 	drl = drl_wiring
 	daily = daily_wiring
 	basketball = basketball_wiring
 	piano = piano_wiring
 	minigames = all_minigames
+	meet = meet_wiring
+
+
+## Invitations wait for an answer (PD-098): a badge on the menu and its Bạn bè tab, and over a screen that covers both.
+func on_invites_waiting(count: int) -> void:
+	menu_pages.friends.invites_waiting = count
+	if key_hints is KeyHints:
+		(key_hints as KeyHints).set_waiting(count > 0)
+	if touch_hud != null:
+		touch_hud.set_menu_badge(count)
+	if invite_badge != null:
+		invite_badge.count = count
+
+
+## The badge is for a screen without the menu's tab bar, whose Bạn bè tab has a dot.
+func refresh_invite_badge() -> void:
+	if invite_badge != null:
+		invite_badge.busy = not (gameplay.modes.is_exploring() or _chat_holds_menu or menu.is_open())
 
 
 func bind_level(facade: LevelFacade) -> void:
@@ -93,8 +114,9 @@ func note_touch_event(event: InputEvent, in_room: bool, room_shown: bool, chat_h
 			refresh(in_room, room_shown, chat_holds_menu)
 
 
-## The bottom HUD shows while exploring (or typing); the chat box and emote bar only in a room.
+## The bottom HUD shows while exploring (or typing); the chat box only in a room.
 func refresh(in_room: bool, room_shown: bool, chat_holds_menu: bool) -> void:
+	_chat_holds_menu = chat_holds_menu
 	var free := gameplay.modes.is_exploring() or chat_holds_menu
 	if player_picker != null and (not free or not in_room):
 		player_picker.clear()
@@ -104,9 +126,9 @@ func refresh(in_room: bool, room_shown: bool, chat_holds_menu: bool) -> void:
 	sync_touch_ui(touch, in_room)
 	chat_panel.enabled = in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = in_room and (free or in_match)
-	emote_bar.visible = in_room and free
-	if not (in_room and gameplay.modes.is_exploring()):
-		invite_card.dismiss()
+	if meet != null:
+		meet.refresh()
+	refresh_invite_badge()
 	if not (in_room and free):
 		clap_card.dismiss()
 	# The top-left corner holds one big panel at a time: the open quest card, or the room with the quest chip under
@@ -118,18 +140,18 @@ func refresh(in_room: bool, room_shown: bool, chat_holds_menu: bool) -> void:
 	key_hints.visible = free and not touch
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring() and not gameplay.is_transition_locked() and not chat_holds_menu,
-				in_room, gameplay.campus_map != null)
+				in_room, gameplay.overlay_map != null)
 	apply_viewport_safe_area()
 	clock_panel.visible = free
 
 
 func sync_touch_ui(touch: bool, in_room: bool) -> void:
 	gameplay.touch_enabled = touch
-	if gameplay.campus_map != null:
-		gameplay.campus_map.touch_enabled = touch
+	if gameplay.overlay_map != null:
+		gameplay.overlay_map.touch_enabled = touch
 	for control: Variant in [
 		gameplay.prompt, gameplay.dialogue_box, gameplay.sign_view,
-		quest_hud as QuestHud, chat_panel, emote_bar, clap_card,
+		quest_hud as QuestHud, chat_panel, clap_card,
 		menu.menu, wardrobe.wardrobe, online.login_screen,
 		connection_screen, wardrobe.character, online.room_screen,
 	]:
@@ -145,7 +167,6 @@ func sync_touch_ui(touch: bool, in_room: bool) -> void:
 	menu_pages.refresh_explored()
 	if gameplay.player != null:
 		gameplay.player.overhead().set_display_name(SELF_NAME if in_room else "")
-		gameplay.player.overhead().set_title(daily.title if in_room and daily != null else "")
 		gameplay.player.overhead().set_year(drl.badge() if in_room and drl != null else 0)
 
 

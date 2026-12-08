@@ -47,7 +47,7 @@ func _init(client: NetClient, gameplay_root: GameplayRoot, wardrobe_ui: Wardrobe
 	net.profile_saved.connect(_on_profile_saved)
 	net.profile_refused.connect(_on_profile_refused)
 	net.progress_received.connect(_on_progress_received)
-	wardrobe.open_requested.connect(open)
+	wardrobe.settings_path = settings_path
 	wardrobe.closed.connect(_on_wardrobe_closed)
 	wardrobe.look_saved.connect(_on_wardrobe_saved)
 	gameplay.inventory.item_added.connect(_on_item_added)

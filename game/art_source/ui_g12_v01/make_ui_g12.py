@@ -2,7 +2,7 @@
 
 - Wardrobe icons, 24x24: each wearable option cut from its own paperdoll sheet (char_paperdoll_v02), scaled by the
   largest whole number that fits and centred, so the icon always matches what the player wears; plus hand-drawn icons for titles and the empty slot.
-- Badges, 7x7: school year 1-4 and the bachelor's cap (graduated), the lock, the tick and the "new" dot.
+- Badges: school year 1-4 and the bachelor's cap (graduated), 9x9; the lock, the tick and the "new" dot, 7x7.
 - The student card's portrait frame, 44x56.
 - Christmas props: a pine tree 32x48 and a string of lights 48x8.
 
@@ -80,25 +80,27 @@ TITLE_ICON = [
 TITLE_COLOURS = {"O": INK, "y": "#f0c040", "G": "#c9942a", "r": "#d8343a"}
 
 DIGITS = {
-    "1": [".OO", "OOO", ".OO", ".OO", "OOO"],
+    "1": [".O.", "OO.", ".O.", ".O.", "OOO"],
     "2": ["OOO", "..O", "OOO", "O..", "OOO"],
     "3": ["OOO", "..O", ".OO", "..O", "OOO"],
     "4": ["O.O", "O.O", "OOO", "..O", "..O"],
 }
-BADGE_COLOURS = {"O": INK, "p": "#f1c9a0", "b": INK}
+# The fill is the UI highlight (PROGRESSION §2.5), never a skin tone: the ink digit must read on it at 1x.
+BADGE_COLOURS = {"O": INK, "p": "#e5ac69", "b": INK}
 
 
 def year_badge(d):
-    """7x7: an ink border, the highlight fill, the digit in ink."""
-    rows = [list("bbbbbbb")] + [list("bpppppb") for _ in range(5)] + [list("bbbbbbb")]
+    """9x9: an ink border, the highlight fill, the 3x5 digit in ink with a 2 px margin around it."""
+    rows = [list("bbbbbbbbb")] + [list("bpppppppb") for _ in range(7)] + [list("bbbbbbbbb")]
     for y, r in enumerate(DIGITS[d]):
         for x, ch in enumerate(r):
             if ch == "O":
-                rows[1 + y][2 + x] = "O"
+                rows[2 + y][3 + x] = "O"
     return draw(["".join(r) for r in rows], BADGE_COLOURS)
 
 
-GRAD_BADGE = ["bbbbbbb", "bppOppb", "bOOOOOb", "bpOOOyb", "bpOOOyb", "bpppppb", "bbbbbbb"]
+GRAD_BADGE = ["bbbbbbbbb", "bpppppppb", "bpppOpppb", "bpOOOOOpb", "bppOOOypb", "bppOOOypb", "bpppppypb", "bpppppppb",
+              "bbbbbbbbb"]
 LOCK = [".OOO...", "O...O..", "O...O..", "OOOOOOO", "OgggggO", "OggOggO", "OOOOOOO"]
 TICK = ["......O", ".....Og", "O...Og.", "gO.Og..", ".gOg...", "..g....", "......."]
 NEW_DOT = [".......", "..rr...", ".rRRr..", ".rRRr..", "..rr...", ".......", "......."]

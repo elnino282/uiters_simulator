@@ -13,6 +13,7 @@ extends RefCounted
 ## (ServerProgress.grant). The answer also carries the details of the player's round before it (`previous`, {} for a
 ## first round): the Ném bóng result shows "Lượt trước 5/12". The leaderboard is each player's best score this week
 ## (from Monday 00:00, Vietnam time) and of all time, top BOARD_SIZE plus the player's own row, with the room members near the place ("Đang xem").
+## A round the database could not write is answered like a refused one (NOT_SAVED): no item, no signal.
 ## The summary is the client's word: the server can only check that it fits, not that it was played.
 
 ## An accepted round of the peer was saved (the daily challenges count it, PD-070).
@@ -21,7 +22,10 @@ signal round_saved(peer_id: int)
 ## the computer).
 signal round_recorded(peer_id: int, game: String, info: Dictionary)
 
-enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, UNKNOWN_GAME, NO_ROUND, TOO_EARLY, TOO_LATE, IMPOSSIBLE }
+enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, UNKNOWN_GAME, NO_ROUND, TOO_EARLY, TOO_LATE, IMPOSSIBLE, NOT_SAVED }
+
+## Refusals that only answer open_round: the round's result gets an answer of its own.
+const OPENING_REFUSALS: Array[Refusal] = [Refusal.NOT_AT_COURT, Refusal.UNKNOWN_GAME]
 
 const BOARD_SIZE := 5
 const WEEK_SECONDS := 7 * 86400
@@ -107,6 +111,9 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 	var best_before := accounts.best_score(player_id, game, 0, variant)
 	var previous := accounts.last_detail(player_id, game, variant)
 	var row_id := accounts.add_score(player_id, game, score, rules.accuracy(summary), JSON.stringify(rules.detail(summary)), now, variant)
+	if row_id == 0:
+		lobby.send_round_result(peer_id, JSON.stringify({"game": game, "saved": false, "reason": Refusal.NOT_SAVED}))
+		return
 	var items: Array[String] = []
 	for item_id in rules.rewards(summary):
 		if progress.grant(peer_id, item_id):
@@ -122,7 +129,7 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 
 ## Saves a round the server itself played and scored (the classroom's lesson, PD-067 point 7): no client summary
 ## is involved. Returns what the player is told: {saved, best, new_record, week_total, week_rank, row_id}; `saved` is false
-## for a peer that is not logged in or a game or variant the server does not know.
+## for a peer that is not logged in, a game or variant the server does not know, or a row the database could not write.
 func record_server_round(peer_id: int, game: String, variant: String, score: int, accuracy: float, detail: Dictionary) -> Dictionary:
 	var rules: ScoreGame = games.get(game)
 	if not login.is_logged_in(peer_id) or rules == null or not rules.has_variant(variant):
@@ -131,6 +138,8 @@ func record_server_round(peer_id: int, game: String, variant: String, score: int
 	var now := int(clock.call())
 	var best_before := accounts.best_score(player_id, game, 0, variant)
 	var row_id := accounts.add_score(player_id, game, score, accuracy, JSON.stringify(detail), now, variant)
+	if row_id == 0:
+		return {"saved": false}
 	var week := _rows(player_id, game, week_start(now), variant).own as Dictionary
 	round_saved.emit(peer_id)
 	return {"saved": true, "best": maxi(best_before, score), "new_record": score > best_before,

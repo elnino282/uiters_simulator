@@ -2,8 +2,8 @@ class_name BasketballWiring
 extends RefCounted
 ## The basketball minigame flow (G6, PD-044/045), created by the shell. E at a court opens the court menu (Figma 61:49)
 ## while the player explores; Ném bóng (Figma 17:38) plays an Arcade round of 60 seconds, whose result (Figma 59:146)
-## offers Chơi lại or Rời sân, or a Luyện tập session left through its pause (Chơi Arcade, Rời sân). The flow holds
-## the MINIGAME mode from the menu to the exit, so the player stands still on the court (still seen by the room). The
+## offers Chơi lại, Rời sân or (after a round with a weak spot) Tập góc này, or a Luyện tập session left through its
+## pause (Chơi Arcade, Rời sân). The flow holds the MINIGAME mode from the menu to the exit, so the player stands still on the court (still seen by the room). The
 ## screens live in the shell's MinigameHost; this object only switches them.
 ## Scores (G6b): online (bind_net) an Arcade round is opened on the server when it starts and its summary sent when it
 ## ends; the server's answer (saved, best, record, items) and the leaderboard (this week, all time, "Đang xem") fill
@@ -48,6 +48,9 @@ var _challenges: Dictionary = shootout_challenges()
 var _daily: Array = []
 ## The list before the round whose result waits for the next list; null when none waits.
 var _daily_before: Variant = null
+## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
+## the last answer awaited (and the daily list after it) is about the result on show.
+var _unanswered: int = 0
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -69,6 +72,7 @@ func bind_net(net: NetClient) -> void:
 	net.round_result.connect(_on_round_result)
 	net.board_received.connect(_on_board)
 	net.daily_received.connect(_on_daily)
+	net.connected.connect(func() -> void: _unanswered = 0)
 	versus.bind_net(net)
 
 
@@ -134,7 +138,7 @@ func _show_menu() -> void:
 	versus.request_rating()
 
 
-func _start_shootout(practice: bool = false) -> void:
+func _start_shootout(practice: bool = false, spot: int = 0) -> void:
 	var game := SHOOTOUT.instantiate() as ShootoutScreen
 	game.settings = settings
 	_swap(game)
@@ -142,7 +146,7 @@ func _start_shootout(practice: bool = false) -> void:
 	game.replay_requested.connect(_start_shootout.bind(practice))
 	game.arcade_requested.connect(_start_shootout.bind(false))
 	game.leave_requested.connect(close)
-	game.start(best_points, practice)
+	game.start(best_points, practice, spot)
 	if player_look.is_valid():
 		game.show_player(player_look.call(), str(player_name.call()))
 	if not practice and is_online():
@@ -155,6 +159,9 @@ func _show_result(summary: Dictionary) -> void:
 		new_record = int(summary.makes) > 0 and int(summary.points) > best_points
 		best_points = maxi(best_points, int(summary.points))
 	round_finished.emit(court_id, summary)
+	var played := screen as ShootoutScreen
+	var weak: Dictionary = played.rules.weak_spot() if played != null else {}
+	var weak_name := played.params.spot_name(int(weak.spot)) if not weak.is_empty() else ""
 	var result := RESULT.instantiate() as ShootoutResult
 	_swap(result)
 	result.show_summary(summary, new_record, has_item.call(ShootoutRules.HEADBAND_ITEM))
@@ -164,8 +171,12 @@ func _show_result(summary: Dictionary) -> void:
 	result.focus_default()
 	result.replay_requested.connect(_start_shootout.bind(false))
 	result.leave_requested.connect(close)
+	if not weak.is_empty():
+		result.show_weak_spot(weak_name, int(weak.makes), int(weak.tries))
+		result.practice_requested.connect(_start_shootout.bind(true, int(weak.spot)))
 	if is_online():
 		_daily_before = _daily.duplicate(true)
+		_unanswered += 1
 		_net.finish_round(ShootoutRules.GAME_ID, summary)
 
 
@@ -177,14 +188,17 @@ func _request_board() -> void:
 func _on_round_result(answer: Dictionary) -> void:
 	if str(answer.get("game", ShootoutRules.GAME_ID)) != ShootoutRules.GAME_ID:
 		return  # another minigame's round (the piano, G7)
+	if int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
+		return
+	_unanswered = maxi(_unanswered - 1, 0)
 	if bool(answer.get("saved", false)):
 		best_points = maxi(best_points, int(answer.get("best", -1)))
-	else:
+	elif _unanswered == 0:
 		_daily_before = null  # no daily list follows a refused round
 	var items: Array[StringName] = []
 	for item_id: Variant in answer.get("items", []):
 		items.append(StringName(str(item_id)))
-	if screen is ShootoutResult:
+	if _unanswered == 0 and screen is ShootoutResult:
 		(screen as ShootoutResult).show_saved(answer)
 		_request_board()
 	if not items.is_empty():
@@ -205,6 +219,10 @@ func _on_board(board: Dictionary) -> void:
 func _on_daily(state: Dictionary) -> void:
 	var list: Variant = state.get("challenges", [])
 	_daily = list if list is Array else []
+	if _unanswered > 0:
+		# An earlier round's: the one on show starts from here.
+		_daily_before = _daily.duplicate(true)
+		return
 	if _daily_before is Array and screen is ShootoutResult:
 		(screen as ShootoutResult).show_challenge(_daily_before, _daily, _challenges)
 	_daily_before = null

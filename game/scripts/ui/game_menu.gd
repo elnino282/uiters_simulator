@@ -1,13 +1,14 @@
 class_name GameMenu
 extends Control
-## The Esc menu (G10, GDD #14, PD-057): five tabs: Thẻ SV & Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt. The first tab
-## is the WardrobeScreen and the second the level's map; both keep their own screens and show the same tab bar in
-## the same place, so moving between tabs looks like one menu. This node is the tab bar plus the pages of the
+## The Esc menu (G10, GDD #14, PD-057): six tabs: Thẻ SV · Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt. The first two are
+## the pages of the WardrobeScreen and the third the level's map; both keep their own screens and show the same tab bar
+## in the same place, so moving between tabs looks like one menu. This node is the tab bar plus the pages of the
 ## other three tabs, and, while the map is open, the bar over it with the exploration column beside it (Figma
 ## 60:54). It holds no mode itself: MenuWiring opens and closes the right screen for a tab. Esc opens the menu
 ## (first tab) while exploring and closes a page.
 
-enum Tab { WARDROBE, MAP, FRIENDS, NOTEBOOK, SETTINGS }
+## CARD and WARDROBE are WardrobeScreen.Page, in its order.
+enum Tab { CARD, WARDROBE, MAP, FRIENDS, NOTEBOOK, SETTINGS }
 
 ## A tab was picked on the bar.
 signal tab_requested(tab: Tab)

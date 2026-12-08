@@ -11,6 +11,8 @@ extends RefCounted
 
 ## How long a session token is accepted after its last use.
 const SESSION_DAYS := 30
+## How many made-up student numbers are tried for a player from outside UIT before giving up (PD-100).
+const GUEST_MSSV_TRIES := 50
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -80,6 +82,7 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 	# Google's own order of the name, the default before 2026-11-28.
 	var old_default := ""
 	var mssv := ""
+	var claims := {}
 	if kind == NetLobby.LOGIN_DEV:
 		mssv = dev_mssv
 		if not dev_login:
@@ -94,10 +97,10 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 		var reason := LoginRules.from_token(check.reason)
 		if reason != LoginRules.Refusal.NONE:
 			return _refuse(peer_id, reason)
-		sub = "google:" + str(check.claims.get("sub", ""))
-		name = LoginRules.name_from_claims(check.claims)
-		old_default = LoginRules.default_name(str(check.claims.get("name", "")))
-		mssv = LoginRules.mssv_from_email(str(check.claims.get("email", "")))
+		claims = check.claims
+		sub = "google:" + str(claims.get("sub", ""))
+		name = LoginRules.name_from_claims(claims)
+		old_default = LoginRules.default_name(str(claims.get("name", "")))
 	if not is_connected.call():
 		return LoginRules.Refusal.NONE
 	if not accounts.is_open():
@@ -107,7 +110,26 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 	if not account.is_new and not name.is_empty() and account.name == old_default and account.name != name:
 		accounts.set_name(account.id, name)
 		account.name = name
+	if not claims.is_empty():
+		mssv = _mssv_of(account.id, claims)
 	return _admit(peer_id, account, mssv, "", now)
+
+
+## The student number of a Google account: the one in a UIT email; a player from outside UIT keeps the number made up at
+## the first login (PD-100).
+func _mssv_of(account_id: int, claims: Dictionary) -> String:
+	if GoogleIdToken.is_uit(claims):
+		return LoginRules.mssv_from_email(str(claims.get("email", "")))
+	var row := accounts.player(account_id)
+	var kept := str(row.get("mssv", ""))
+	if LoginRules.is_guest_mssv(kept):
+		return kept
+	var year := LoginRules.cohort("", str(row.get("created_at", "")))
+	for i in GUEST_MSSV_TRIES:
+		var made := LoginRules.guest_mssv(year, randi())
+		if not accounts.mssv_taken(made):
+			return made
+	return ""
 
 
 ## The checks every kind of login shares, then logged_in. `mssv` is "" for a session login (it keeps the stored one);
@@ -121,7 +143,7 @@ func _admit(peer_id: int, account: Dictionary, mssv: String, session_hash: Strin
 	_account_of[peer_id] = account.id
 	_previous_login[peer_id] = accounts.touch_login(account.id, now)
 	if session_hash.is_empty():
-		accounts.set_mssv(account.id, mssv)  # read from the email at every login (G12c)
+		accounts.set_mssv(account.id, mssv)  # read again at every Google login (G12c, PD-100)
 	lobby.send_logged_in(peer_id, account.name, account.major, account.is_new, account.avatar_json)
 	var expires := now + SESSION_DAYS * 86400
 	if session_hash.is_empty():

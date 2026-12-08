@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## PD-018 / PD-049 (G5): going through a door swaps levels under the shell. Into Tòa A: the same GameState, the player
 ## on the door's spawn, the interior's camera current, Gameplay and Net bound to the interior (Net keeps the campus
 ## lobby and is away), the campus cached in the tree but hidden and not processing (its NetLobby still processes),
-## and M does nothing indoors. Back out: the interior is freed, the campus shows and runs again with the player at
+## and M opens the campus map the cached campus lends. Back out: the interior is freed, the campus shows and runs again with the player at
 ## the Tòa A door, and no connection is doubled by binding the campus twice.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -68,8 +68,11 @@ func _test_round_trip() -> void:
 	check(not (campus.get_node("HUD") as CanvasLayer).visible, "with its canvas layers hidden")
 	check(lobby.can_process(), "Its NetLobby still processes (PD-049)")
 	check(game.net.player == facade.player and game.net.lobby == lobby and game.net.away, "Net keeps the campus lobby and is away")
-	check(gameplay.campus_map == null, "No map indoors")
-	check(not (game.key_hints.get_node("Row/MapKey") as CanvasItem).visible, "and no M hint at the bottom")
+	# Indoors the cached campus lends its map (owner, 2026-12-08): M opens it, the pin where the player left the campus.
+	var away := campus_facade.campus_map
+	check(gameplay.campus_map == null and gameplay.overlay_map == away and host.away_map() == away, "The interior has no map of its own; M opens the campus's")
+	check((game.key_hints.get_node("Row/MapKey") as CanvasItem).visible, "so the M hint stays at the bottom")
+	away.set_locked(false)  # a new game keeps the map locked until the student card (GuidanceWiring)
 	var press := InputEventKey.new()
 	press.physical_keycode = KEY_M
 	press.pressed = true
@@ -79,7 +82,20 @@ func _test_round_trip() -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 	await ticks(1)
-	check(not campus_facade.campus_map.visible, "M does not open the campus map indoors")
+	check(away.is_visible_in_tree() and (campus.get_node("HUD") as CanvasLayer).visible, "M opens the campus map indoors, on its own layer")
+	check(not (campus as CanvasItem).visible and not campus.can_process(), "while the campus itself stays parked")
+	check_eq(gameplay.modes.current(), ModeController.Mode.MAP, "The map holds the MAP mode")
+	check_eq(away.player_marker_position(), away._to_map(campus_facade.player.global_position).round(), "The pin is where the player left the campus")
+	check(game.menu.menu.over_map, "with the menu's tab bar over it")
+	Input.parse_input_event(press)
+	await ticks(1)
+	Input.parse_input_event(release)
+	await ticks(1)
+	check(not away.visible and not (campus.get_node("HUD") as CanvasLayer).visible and gameplay.modes.is_exploring(), "M again closes it and hides the layer")
+	check(game.menu.open(GameMenu.Tab.MAP) and away.visible, "The Bản đồ tab opens it too")
+	game.menu.close()
+	await ticks(1)
+	check(not away.visible and gameplay.modes.is_exploring(), "and closes with the menu")
 	check(not PhysicsServer2D.body_get_space(campus_facade.player.get_rid()).is_valid(), "The cached campus player has left physics")
 	check(PhysicsServer2D.body_get_space(facade.player.get_rid()).is_valid(), "and the interior player is in it")
 

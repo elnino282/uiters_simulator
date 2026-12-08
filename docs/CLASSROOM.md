@@ -1,7 +1,7 @@
 # Minigame Lớp học (Tòa C) – University Pixel Life
 
 > Ngày 22/11/2026, sửa 23/11 và 24/11 (chủ dự án bỏ hiệp 3, buổi học còn 2 hiệp, 10 câu) · Trạng thái: **đã có trong game**
-> (C1–C4, C6, C7 đã merge qua PR #80–#82, #89); C5 bỏ; **chưa làm** C8 (màn chiếu, câu xem clip, câu bắt chữ) và C9 (ngân
+> (C1–C4, C6, C7 đã merge qua PR #80–#82, #89); C5 bỏ; C8 mới có **một câu màn chiếu** (mục 9.1); **chưa làm** phần còn lại của C8 (thêm câu xem clip, câu bắt chữ) và C9 (ngân
 > hàng câu đầy đủ). Thiết kế kỹ thuật: **PD-067 (Accepted 23/11)** và [ARCHITECTURE.md](ARCHITECTURE.md) "Lớp học".
 > Phác thảo Figma (greybox, chưa duyệt): file `x5P1rmDvcDGn8Jp3A7Yxiz`, section `141:138`. Nhật ký dựng C2–C7 (mục 14.0–14.5)
 > và phác thảo Figma (mục 13) đã bỏ khỏi tài liệu; bản cũ: [CLASSROOM.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/CLASSROOM.md).
@@ -31,7 +31,7 @@
 | 2 | Bắt đầu buổi | **Đổi 23/11:** bỏ "giờ học chính". Mọi buổi như nhau: có người ngồi vào thì **đếm ngược 60 giây**, thiếu người thì **NPC bạn học** lấp cho đủ **12** |
 | 3 | Cách trả lời | **2 hiệp/buổi** (đổi 24/11: bỏ hiệp 3 chạy thảm): (1) bấm đáp án 4 ô màu · (2) **giơ tay giành quyền** (Space; sai thì nhường người thứ 2) |
 | 4 | Nội dung câu hỏi | ~**70% IT dễ–vừa**, ~**30% đời sống UIT**; **đổi môn theo thứ** (mục 2) |
-| 5 | Phần thưởng | **Sổ điểm + điểm danh** (đủ buổi → qua môn → **bằng khen** trong hồ sơ; bằng khen chưa làm, mục 2) + **danh hiệu trên đầu** cho top tuần (vd "Thủ khoa Mạng") + **ĐRL**: buổi trọn vẹn +5, top 3 buổi +3, học cùng bạn +20%, tối đa 2 buổi/ngày; Thủ khoa tuần +10 ([PROGRESSION.md](PROGRESSION.md) §2.2). Không dùng phụ kiện cho lớp học |
+| 5 | Phần thưởng | **Sổ điểm + điểm danh** (đủ buổi → qua môn → **bằng khen** trong hồ sơ; bằng khen chưa làm, mục 2) + **danh hiệu** cho top tuần (vd "Thủ khoa Mạng") + **ĐRL**: buổi trọn vẹn +5, top 3 buổi +3, học cùng bạn +20%, tối đa 2 buổi/ngày; Thủ khoa tuần +10 ([PROGRESSION.md](PROGRESSION.md) §2.2). Không dùng phụ kiện cho lớp học |
 | 6 | Chỗ ngồi | Chỉ để ngồi, **ai vào trước chọn trước**, không ảnh hưởng điểm |
 | 7 | Vị trí | **Tòa C**, phòng nội thất đầu tiên của tòa C. Gần 2 sân bóng rổ sau tòa C, nên khu C thành điểm tụ tập |
 | 8 | Bố cục phòng | **Phòng học CLC nhà C** theo UIT Tour 360 (mục 3) |
@@ -72,7 +72,7 @@ Nguyên tắc:
 | Thứ 7 | **AI & Dữ liệu** | Overfitting là gì? |
 | Chủ nhật | **Ôn tập tổng hợp** | Trộn 6 môn, nhiều câu đời sống UIT hơn (~50/50) |
 
-Ngân hàng câu hỏi bản đầu: **6 môn × 25 câu = 150** + **60 câu đời sống UIT** ≈ **210 câu** (C9, chưa làm). Mỗi môn chỉ dùng 1 ngày/tuần nên 25 câu đủ cho vài tuần mà không lặp nhiều. Hiện có **66 câu** (mỗi môn 10, đời sống UIT 6); môn thiếu câu thì lấy bù từ môn khác. Ưu tiên câu cả lớp chưa gặp; mỗi lần rút thì xáo lại thứ tự đáp án.
+Ngân hàng câu hỏi bản đầu: **6 môn × 25 câu = 150** + **60 câu đời sống UIT** ≈ **210 câu** (C9, chưa làm). Mỗi môn chỉ dùng 1 ngày/tuần nên 25 câu đủ cho vài tuần mà không lặp nhiều. Hiện có **67 câu** (mỗi môn 10, thêm 1 câu màn chiếu của CTDL, đời sống UIT 6); môn thiếu câu thì lấy bù từ môn khác. Ưu tiên câu cả lớp chưa gặp; mỗi lần rút thì xáo lại thứ tự đáp án.
 
 Sổ điểm theo môn:
 - Mỗi buổi đúng **≥ 50%** = 1 buổi đạt của môn đó. Ở hiệp 2, một câu tính là "đúng" cho người trả lời đúng **hoặc đoán trúng** ở một lượt của câu đó (mỗi câu tính một lần); chỉ tính người trả lời thì gần như không ai đạt nổi 50%.
@@ -162,7 +162,7 @@ Mỗi tính năng phải phục vụ ít nhất một động lực. Không ph�
 | Động lực | Người chơi cảm thấy | Tính năng phục vụ |
 |---|---|---|
 | **Năng lực** | "Mình biết câu này!" | Câu dễ–vừa; thầy đọc trước rồi mới tính giờ (mục 5); sổ điểm ≥ 50%; qua môn; bằng khen |
-| **So kè xã hội** | "Mình hơn bạn kia 200 điểm" | Bảng tạm sau mỗi câu; "cách hạng trên X điểm"; bục top 3; danh hiệu tuần trên đầu; người đứng xem ở cửa |
+| **So kè xã hội** | "Mình hơn bạn kia 200 điểm" | Bảng tạm sau mỗi câu; "cách hạng trên X điểm"; bục top 3; danh hiệu tuần trên thẻ; người đứng xem ở cửa |
 | **Bất ngờ** | "Ơ, câu vàng!" | Câu vàng, điểm danh bất chợt |
 | **Hài thể chất** | "Ai giơ tay nhanh thế!" | Giơ tay giành quyền, đoán Đúng/Sai bạn đang trả lời, NPC ngủ gật |
 
@@ -173,7 +173,7 @@ Hai hiệp tăng dần độ "động": ngồi bấm → giơ tay giành quyền
 
 | Giai đoạn | Thời gian | Cảm giác | Nội dung |
 |---|---|---|---|
-| Sảnh chờ | 60 giây từ khi người thật đầu tiên ngồi; mọi người thật đang ngồi bấm **Vào học ngay** thì mở luôn | Háo hức | Chọn chỗ ngồi (E "Ngồi vào chỗ" trước ghế, Esc đứng dậy), chat; công bố môn của ngày. Hết giờ chờ thì NPC ngồi vào ghế trống cho đủ 12 |
+| Sảnh chờ | 60 giây từ khi người thật đầu tiên ngồi; mọi người thật đang ngồi bấm **Vào học ngay** thì mở luôn | Háo hức | Chọn chỗ ngồi (E "Ngồi vào chỗ" trước ghế, Esc đứng dậy), chat; công bố môn của ngày. Bảng ghi "1/2 bạn sẵn sàng · tự mở sau 18 giây" và "2 bạn thật · 10 bạn NPC sẽ vào cho đủ 12". Hết giờ chờ thì NPC ngồi vào ghế trống cho đủ 12 |
 | Hiệp 1 – Khởi động | ~2 phút | Ấm máy | Ngồi bấm 4 ô màu, ai cũng được trả lời; có thể có câu xem clip; câu 5 là đuổi hình bắt chữ |
 | Hiệp 2 – Giành quyền | ~1,5 phút | Căng | Phản xạ; một người trả lời, cả lớp đoán Đúng/Sai |
 | Bục | 6 giây bục + 10 giây kết quả | Vinh danh | Top 3 lên bục (NPC cũng có thể lên; mỗi bậc là nhân vật đúng look, hạng 1 giơ tay), sau đó là màn kết quả rồi sảnh chờ mới (GDD dòng 17) |
@@ -181,11 +181,15 @@ Hai hiệp tăng dần độ "động": ngồi bấm → giơ tay giành quyền
 **Mỗi câu hỏi:**
 1. **Đọc (3 giây):** thầy đọc, câu hỏi hiện lên nhưng **chưa có đáp án**. Như vậy điểm tốc độ đo tốc độ nghĩ, không đo tốc độ đọc tiếng Việt.
 2. **Trả lời:** đáp án hiện ra, đồng hồ chạy (10 giây ở hiệp 1; 5 giây giơ tay + 8 giây trả lời ở hiệp 2).
-3. **Lật đáp án (2 giây):** ô đúng sáng lên, kèm **% người chọn mỗi ô**.
+3. **Lật đáp án (2 giây):** ô đúng sáng lên, kèm **% người chọn mỗi ô** và một dòng "Vì sao" nếu câu đó có.
 4. **Bảng tạm (2 giây):** top 5, hạng của mình, "cách hạng trên X điểm".
 5. **Một câu thoại** của thầy, theo kết quả câu vừa rồi (mục 8.3).
 
-Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi thì xem và học từ buổi sau.
+**Một quy tắc đồng hồ** cho trả lời, giơ tay, đoán và điểm danh: server chốt hết giờ trước rồi mới nghe lượt bấm, tính theo lúc server nhận (không bù ping). Bấm xong màn hình báo **Đang gửi**, rồi **Đã nhận** hoặc **Hết giờ** theo câu trả lời của server; đồng hồ trên màn hình về 0 thì khóa nút. Tab bị ẩn rồi mở lại thì lấy lại đồng hồ của server.
+
+Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi đọc "Đang học câu 6/10 · bạn vào buổi sau", chọn **Xem lớp** (thu bảng lại để nhìn phòng) hoặc **Ra sảnh** (đứng dậy, ra cửa lớp).
+
+Màn kết quả có nút **Xem lại N câu hụt** (tối đa 2: câu trả lời sai trước, rồi câu bỏ trống). Bấm thì người chơi rời ghế, đọc lại câu hỏi, đáp án của mình, đáp án đúng và vì sao, không giới hạn giờ; buổi sau vẫn mở đúng giờ và không kéo người đang đọc vào.
 
 ## 6. Điểm số (duyệt 23/11)
 Chủ dự án duyệt bảng này ngày 23/11. Các con số nằm trong `data/minigames/classroom/classroom.tres` (`ClassParams`), sửa được mà không cần sửa code.
@@ -222,13 +226,14 @@ Cách hiểu khi code (`ClassRules`, C2, chủ dự án duyệt 23/11):
   - D: tím than (`chữ/chính`), hình vuông.
 - **Bộ màu và vị trí này dùng chung cho cả 2 hiệp**, để người chơi không phải học lại.
 - Sau khi chọn thì khóa luôn, không đổi được. Cách này giữ áp lực "nhanh hay chắc".
-- **Câu 5 là câu đuổi hình bắt chữ** (mục 9.3). Ngoài ra, hiệp 1 và hiệp 2 có tổng cộng 2–3 **câu xem clip** (mục 9.2). Cả hai loại vẫn trả lời bằng 4 ô và chấm điểm như câu thường của hiệp.
+- **Câu màn chiếu** (mục 9.1): hiện có một câu, chỉ ra ở hiệp 1. Dự kiến về sau: câu 5 là câu đuổi hình bắt chữ (mục 9.3), thêm 2–3 câu xem clip (mục 9.2). Các loại này vẫn trả lời bằng 4 ô và chấm điểm như câu thường của hiệp.
 
 ### 7.2 Hiệp 2 – Giơ tay giành quyền
 - Câu hỏi hiện ra thì có **5 giây** để bấm Space giơ tay. Nhân vật giơ tay thật trong phòng.
 - **Bấm trong lúc đọc câu hỏi** thì bị khóa 1 giây kể từ lúc được phép giơ tay, để chống bấm bừa.
 - Người thứ nhất được trả lời trong **8 giây**. Sai thì nghỉ 1,5 giây rồi người thứ 2 (theo thứ tự giơ tay) có 8 giây. Người giơ tay thứ 2 làm cửa sổ giơ tay đóng ngay, vì chỉ hai người đầu được trả lời. Hết giờ mà chưa trả lời: 0 điểm (không tính là sai), vẫn chuyển lượt; người đang trả lời rời ghế thì lượt đó kết thúc. Lật đáp án ở hiệp 2 kéo dài 3,5 giây.
 - **Cả lớp còn lại đoán Đúng/Sai** cho người đang trả lời. Phải khóa lựa chọn trước khi lật đáp án; đoán trúng được +100. Có cược thì 19 người kia cũng có lý do để căng thẳng theo, thay vì ngồi xem. Người đang trả lời thấy tỉ lệ đoán Đúng/Sai của cả lớp ngay trong lúc trả lời (quyết định 20).
+- Mỗi lượt có một dòng lớn nói việc của người chơi: "Lượt của bạn · chọn 1–4" hoặc "Minh đang trả lời · bạn đoán 1 Đúng / 2 Sai". Lật đáp án ghi riêng "Bạn đoán đúng · +100" hoặc "Bạn đoán sai", tách khỏi điểm của người trả lời.
 - Không ai giơ tay: thầy tự trả lời ("Không ai à? Đáp án là…"), không ai được điểm.
 - Thứ tự giơ tay tính theo **thời điểm server nhận** (server có quyền quyết định). Rủi ro độ trễ: xem mục 10.
 
@@ -251,7 +256,7 @@ Cách hiểu khi code (`ClassRules`, C2, chủ dự án duyệt 23/11):
 - NPC được xếp hạng bình thường, nên bục có thể có NPC. Nhưng NPC **không nhận phần thưởng, danh hiệu, hay chỗ trên bảng xếp hạng server**. Tỉ lệ đúng tối đa ~75% để người chơi giỏi luôn thắng được NPC.
 
 ### 8.3 Giảng viên NPC (hư cấu)
-Tên tạm trong phác thảo: **Thầy Biến** (hư cấu). Thoại ngắn (1 dòng), rút ngẫu nhiên theo sự kiện:
+Tên trong game: **Thầy Toàn** (hư cấu; ID dữ liệu vẫn là `npc_lecturer_bien`). Thoại ngắn (1 dòng), rút ngẫu nhiên theo sự kiện:
 - Mở buổi.
 - Chuỗi đúng 3 câu ("Bạn X hôm nay ăn gì mà giỏi vậy?").
 - Cả lớp sai.
@@ -273,7 +278,7 @@ Tên tạm trong phác thảo: **Thầy Biến** (hư cấu). Thoại ngắn (1 
   - Tích tắc 3 giây cuối.
   - "Ting" khi đúng, "bụp" khi sai.
 - **Ánh sáng:** đèn tối đi khi có câu vàng. Ánh sáng cửa sổ theo buổi thật trong ngày (GDD dòng 13).
-- **Người ngoài:** người đứng ở hành lang hoặc cửa nhìn vào thấy lớp đang thi (GDD dòng 11), nên lớp học tự quảng cáo cho mình.
+- **Người ngoài:** cạnh cửa CLC ở hành lang hiện nhãn **"Lớp đang học"** khi buổi đang chạy. Không hiện câu hỏi hay đáp án, không hiện thông báo, không chặn người đi qua. Người đứng trong lớp thì thấy màn chiếu.
 
 ### 9.1 Màn chiếu chiếu clip dựng trong game
 Mục tiêu: màn chiếu không chỉ hiện chữ, mà "chiếu video" để lớp học sinh động hơn (quyết định 21).
@@ -285,17 +290,19 @@ Mục tiêu: màn chiếu không chỉ hiện chữ, mà "chiếu video" để l
 - Game không được tải gì qua mạng, nên cũng không nhúng YouTube được.
 
 **Cách làm:**
-- Mỗi "clip" là một hoạt hình pixel do code vẽ.
-- Clip được vẽ trong một `SubViewport`. `ViewportTexture` của nó hiện cùng lúc ở 2 nơi:
-  - **màn chiếu trong phòng**, khoảng 6×1,5 ô. Người vào sau, đứng xem ở cửa, cũng thấy (từ sảnh và hành lang Tòa C chưa nhìn vào phòng được);
-  - **khung HUD "màn chiếu"**, phóng to bằng nearest-neighbor để đọc được.
-- Clip được sinh **xác định từ (loại clip, seed, tham số)**:
-  - server chỉ gửi seed, nên mọi máy chiếu cùng một clip;
-  - đáp án đúng do lõi thuần tính ra, kiểm thử được;
-  - gần như không tốn dung lượng, và nội dung không giới hạn.
+- Mỗi "clip" là một hoạt hình pixel do code vẽ, tính **xác định từ dữ liệu của câu hỏi**: mọi máy chiếu cùng một clip, đáp án đúng do lõi thuần tính ra nên kiểm thử được, gần như không tốn dung lượng.
+- Clip hiện ở 2 nơi, mỗi nơi tự vẽ theo trạng thái server gửi (nhịp mấy, bắt đầu bao lâu rồi):
+  - **màn chiếu trong phòng**, khoảng 6×1,5 ô, chỉ có ô màu và con trỏ. Người vào sau, đứng xem, cũng thấy đúng đoạn đang chiếu;
+  - **khung câu hỏi của HUD**, có số và một dòng chữ để đọc được.
+
+**Câu đã có: tìm kiếm nhị phân, hai nhịp** (`q_dsa_011`, câu 5 của bộ demo):
+1. **Nhịp 1** (lúc đọc): bảy số lần lượt hiện ra, con trỏ chạy tới số giữa rồi dừng. Thầy hỏi "Lượt sau tìm về bên nào?". Cả lớp chọn 1–4 như câu thường.
+2. **Nhịp 2** (lúc lật đáp án, 3,5 giây): nửa bị loại tối đi, con trỏ chạy tiếp tới khi thấy số cần tìm, kèm lời giải thích.
+
+Câu màn chiếu chỉ ra ở hiệp 1 (rút trúng hiệp 2 thì đổi chỗ với câu cuối hiệp 1) và không bao giờ là câu vàng. Bật "Thể thao: giảm chuyển động" thì mỗi nhịp hiện thẳng hình cuối.
 
 ### 9.2 Câu hỏi "xem clip"
-Có 2 kiểu:
+Mới có một câu kiểu Dừng hình (mục 9.1); phần còn lại của mục này là dự kiến. Có 2 kiểu:
 - **Đoán khi đang chạy:** clip chạy trong lúc trả lời. Ai nhận ra sớm thì bấm sớm, nên điểm tốc độ của hiệp tự thưởng cho người hiểu bài.
 - **Dừng hình!:** clip dừng ở khoảnh khắc quyết định, người chơi đoán bước tiếp theo.
 
@@ -355,7 +362,8 @@ Mỗi môn một nhóm clip, khớp lịch môn ở mục 2:
 ## 11. Ghi chú kỹ thuật
 Thiết kế kỹ thuật ở **PD-067** (chủ dự án duyệt 23/11) và [ARCHITECTURE.md](ARCHITECTURE.md) "Lớp học". Tóm tắt:
 - Đây là trò **nhiều người thi cùng lúc đầu tiên**. Server (`ServerClassroom`, một `ClassSession` cho mỗi phòng mạng) điều khiển câu hỏi, đồng hồ, chấm điểm, thứ tự giơ tay và NPC; số liệu trong `data/minigames/classroom/classroom.tres` (`ClassParams`).
-- Câu hỏi: mỗi môn một file `data/minigames/classroom/questions/<môn>.json` (`format: 1`), kiểm bằng `python tools/check_questions.py --check` cùng luật với loader.
+- Câu hỏi: mỗi môn một file `data/minigames/classroom/questions/<môn>.json` (`format: 1`), kiểm bằng `python tools/check_questions.py --check` cùng luật với loader. Trường tùy chọn `why` (một dòng, tối đa 80 ký tự) nói vì sao đáp án đúng.
+- **Bộ demo:** `data/minigames/classroom/demo_lesson.json` ghi 10 ID theo thứ tự (câu đầu về UIT, câu nào cũng có `why`). Server chạy với cờ `--class-demo` thì mọi buổi dùng đúng bộ này; không có cờ thì rút câu theo lịch môn như thường.
 - Theo mẫu minigame hiện có (PD-044, PD-051, PD-056):
   - lõi thuần không có node trong `scripts/minigames/classroom/core/`;
   - màn hình trong `view/`;
@@ -368,11 +376,9 @@ Thiết kế kỹ thuật ở **PD-067** (chủ dự án duyệt 23/11) và [ARC
   - dòng trong `data/net/shared_levels.tres` để người chơi thấy nhau.
 - Câu hỏi, lịch môn và thoại là dữ liệu (định dạng file: [MỞ]).
 - **Màn chiếu (mục 9.1):**
-  - `SubViewport` cộng `ViewportTexture`, cùng một texture hiện trên prop màn chiếu và trên khung HUD. Đây sẽ là màn hình đầu tiên trong game hiển thị nội dung thay đổi.
-  - Bộ sinh clip là lõi thuần, nhận (loại, seed, tham số) và trả ra các bước vẽ và đáp án, nên kiểm thử được trên headless.
-  - View chỉ vẽ lại các bước đó.
+  - `core/projector_clip.gd` là lõi thuần: nhận `clip` của câu hỏi (`kind`, `numbers`, `target`), trả ra các bước, đáp án và hình ở từng thời điểm, nên kiểm thử được trên headless.
+  - `view/projector_view.gd` chỉ vẽ lại hình đó, dùng cho cả prop màn chiếu lẫn khung HUD.
   - Không dùng file video, nên không đụng PD-065.
-  - Chưa làm (C8).
 
 ## 12. Còn mở [MỞ]
 - Vị trí cửa, tầng và số chỗ thật của phòng CLC (mục 3.1). Trong game, lớp học vào từ cửa CLC ở sảnh tầng 1 Tòa C (PD-090); chỗ này là lựa chọn của game, chưa xác minh.
@@ -396,17 +402,17 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 | C3 | `ClassSession` trên server và hiệp 1 online, NPC lấp cho đủ 12 | Đã merge (`classroom_session_test`, `classroom_online_test`) |
 | C4 | Hiệp 2: giơ tay, đoán Đúng/Sai, tỉ lệ đoán | Đã merge (`classroom_round2_test`) |
 | C5 | ~~Hiệp 3: đứng dậy chạy thảm, loại người~~ | **Bỏ** (chủ dự án, 24/11) |
-| C6 | Thầy Biến và thoại, câu vàng, điểm danh bất chợt, bục | Đã merge (`classroom_events_test`); thoại chờ chủ dự án duyệt |
+| C6 | Thầy Toàn và thoại, câu vàng, điểm danh bất chợt, bục | Đã merge (`classroom_events_test`); thoại chờ chủ dự án duyệt |
 | C7 | Ghi điểm phía server, bảng Tuần này (tổng) / Mọi lúc (cao nhất), sổ điểm, thủ khoa | Đã merge (`classroom_scores_test`) |
-| C8 | Màn chiếu: `SubViewport`, `ProjectorClip`, câu xem clip; câu bắt chữ cần hình, chỉ vẽ khi được yêu cầu | Chưa làm |
-| C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chưa làm (hiện 66 câu; 6 câu UIT chờ chủ dự án xác nhận) |
+| C8 | Màn chiếu: `ProjectorClip`, câu xem clip; câu bắt chữ cần hình, chỉ vẽ khi được yêu cầu | Có một câu (tìm kiếm nhị phân, mục 9.1); còn lại chưa làm |
+| C9 | Ngân hàng câu hỏi đầy đủ (khoảng 150 câu môn + 60 câu đời sống UIT), Claude soạn, chủ dự án duyệt | Chưa làm (hiện 67 câu; 6 câu UIT chờ chủ dự án xác nhận) |
 
 **Chơi thử C1–C7** (server dev và hai client theo [NETWORK_DEV.md](NETWORK_DEV.md), vào phòng UIT):
 1. Tới sảnh mở của Tòa C (lối vào phía tây, cạnh hai sân bóng rổ), bấm E "Vào Tòa C": vào sảnh tầng 1. Tới cửa CLC bên
    trái cổng torii, bấm E "Vào lớp học CLC". Trong lớp: camera cố định, bàn chặn, ghế đi xuyên được, nhân vật luôn vẽ trước
    ghế. Client thứ hai cũng vào: hai người thấy nhau. Ở cửa, E "Ra sảnh" về trước cửa CLC.
-2. Tới gần thầy Biến bấm E: thầy nói một câu. Trước ghế bấm E "Ngồi vào chỗ": sảnh chờ hiện thứ, môn, đồng hồ 1:00, số
-   người và cột **Sổ điểm**. Ghế có người thì báo "Chỗ này có người ngồi rồi". Esc để đứng dậy.
+2. Tới gần thầy Toàn bấm E: thầy nói một câu. Trước ghế bấm E "Ngồi vào chỗ": sảnh chờ hiện thứ, môn, số bạn sẵn sàng,
+   giây còn lại, số bạn thật và NPC, cột **Sổ điểm**. Ghế có người thì báo "Chỗ này có người ngồi rồi". Esc để đứng dậy.
 3. **Vào học ngay** (hoặc đợi 60 giây): 11 NPC ngồi vào. Hiệp 1: đọc 3 giây, rồi phím 1–4 hoặc chuột; lật đáp án có % mỗi ô,
    bảng tạm top 5 và khoảng cách tới hạng trên.
 4. Hiệp 2 (câu 6–10): Space giơ tay; tới lượt thì chọn đáp án và thấy tỉ lệ cả lớp đoán; lượt người khác thì đoán 1 · Đúng /
@@ -414,5 +420,5 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 5. Câu vàng và điểm danh (mỗi loại khoảng 60% số buổi): chip "Câu vàng ×3 · sai -500"; "Điểm danh bất chợt!" với tên bị gọi,
    bấm Space trong 3 giây.
 6. Sau câu 10: bục 6 giây (đúng look, hạng 1 giơ tay), rồi kết quả "Đã lưu · kỷ lục mới!", tổng tuần và hạng, buổi đạt, bảng
-   xếp hạng Tuần này / Mọi lúc. `python tools/playtest_report.py --db <uiters.db>` có bảng "Lớp học". Thủ khoa chỉ thấy
+   xếp hạng Tuần này / Mọi lúc, và nút "Xem lại 2 câu hụt" nếu có câu sai. `python tools/playtest_report.py --db <uiters.db>` có bảng "Lớp học". Thủ khoa chỉ thấy
    từ tuần sau.

@@ -7,7 +7,8 @@ extends RefCounted
 ## just past the net. Rally-point scoring, the winner of a point serves, and the floor has lines: a shuttle that
 ## comes down past the far line is out. The net is a real one: mesh from the tape down to NET_DEPTH and open below, so
 ## a shuttle that goes under it is a fault; and a serve is struck standing still inside the service court and must
-## reach the far service line.
+## reach the far service line. Within a tick things happen in the order the shuttle meets them along its flight: a
+## racket, the net, the floor; on the same instant the floor comes first.
 
 enum Phase { COUNTDOWN, SERVE, RALLY, POINT, FINISHED }
 ## How the racket met the shuttle: jammed against the body (pressed late), on the tip (pressed early), on the strings,
@@ -37,10 +38,14 @@ const NET_GAP := 24.0
 const EDGE := 28.0
 const HOME := 170.0
 const DT := BadmintonFlight.DT
-## Points along a tick's flight tested against a racket.
+## Points along a stretch of flight tested against a racket.
 const SAMPLES := 4
 ## A slide still saves a shuttle this far behind the chest (px).
 const SLIDE_BEHIND := 10.0
+## A swing that met nothing was late when the shuttle was in the racket's reach at most this many ticks before it ended,
+## and early when the shuttle will be there within this many ticks.
+const LATE_TICKS := 18
+const EARLY_TICKS := 40
 const STAT_KEYS: Array[StringName] = [&"hits", &"perfects", &"smashes", &"perfect_smashes", &"saves", &"winners",
 		&"errors", &"swings", &"whiffs", &"slides", &"tired"]
 
@@ -76,6 +81,11 @@ var point_winner: int = -1
 var point_reason: StringName = &""
 var landed_at: Vector2
 var winner: int = -1
+## Why the last swing met nothing: &"early", &"late", &"reach" (the shuttle never comes near enough), &"miss" (no
+## telling), or &"" when there was nothing to meet. The view shows it.
+var whiff_why: StringName = &""
+## Per seat: ticks since the shuttle was last where its racket could meet it.
+var reach_ago := PackedInt32Array([1000, 1000])
 ## Per seat: the count of each of STAT_KEYS.
 var stats: Array[Dictionary] = []
 
@@ -107,6 +117,7 @@ func _set_up_point() -> void:
 	under_net = false
 	serve_live = false
 	serve_ticks = 0
+	reach_ago = PackedInt32Array([1000, 1000])
 	phase = Phase.SERVE
 	shuttle = BadmintonFlight.snap(players[server].hand())
 
@@ -169,15 +180,37 @@ func _step_player(seat: int, keys: int, may_swing: bool, gap: float) -> void:
 		p.step(keys, params, NET_X + gap, WIDTH - EDGE, may_swing)
 	if p.whiffed:
 		stats[seat][&"whiffs"] += 1
+		whiff_why = _why_missed(seat)
 		event.emit(&"whiff", seat)
 	if p.slid:
 		stats[seat][&"slides"] += 1
 		event.emit(&"slide", seat)
-	if p.tired(params) and not was_tired:
-		stats[seat][&"tired"] += 1
+	if not _tell_tired(seat, was_tired) and p.refused:
 		event.emit(&"tired", seat)
-	elif p.refused:
-		event.emit(&"tired", seat)
+
+
+## Tells that `seat` has run out of breath, if it has and had not before.
+func _tell_tired(seat: int, was_tired: bool) -> bool:
+	if was_tired or not players[seat].tired(params):
+		return false
+	stats[seat][&"tired"] += 1
+	event.emit(&"tired", seat)
+	return true
+
+
+## What to say of `seat`'s swing that met nothing.
+func _why_missed(seat: int) -> StringName:
+	if phase != Phase.RALLY or under_net or last_hitter == seat:
+		return &""
+	if reach_ago[seat] <= LATE_TICKS:
+		return &"late"
+	var flight := forecast(EARLY_TICKS)
+	for at: Vector2 in flight.points:
+		if in_reach(seat, at):
+			return &"early"
+	if flight.dead:
+		return &""
+	return &"reach" if (shuttle.x - NET_X) * players[seat].side < 0.0 else &"miss"
 
 
 func _step_serve(keys: int) -> void:
@@ -193,10 +226,22 @@ func _step_serve(keys: int) -> void:
 
 ## The serve: high to the back of the far half, or short just past the net when the server holds toward it.
 func _serve(short: bool) -> void:
+	if short:
+		_send(NET_X + params.serve_short, params.serve_short_speed)
+	else:
+		_send(LINE_RIGHT - params.serve_deep, params.serve_high_speed)
+
+
+## The server sends a high shuttle down at `target_x`, anywhere on the far half (the drill; not bound by the service line).
+func feed(target_x: float) -> void:
+	_send(_to_left(server, Vector2(target_x, FLOOR)).x, params.serve_high_speed)
+	serve_live = false
+
+
+## The server puts the shuttle in play, upward at `rise`, to come down at `target` (in the left player's frame).
+func _send(target: float, rise: float) -> void:
 	var p := players[server]
-	var from := _to_left(server, shuttle)
-	var target := NET_X + params.serve_short if short else LINE_RIGHT - params.serve_deep
-	var speed := _placed(from, target, params.serve_short_speed if short else params.serve_high_speed, params.net_clearance)
+	var speed := _placed(_to_left(server, shuttle), target, rise, params.net_clearance)
 	velocity = BadmintonFlight.snap(Vector2(speed.x * p.side, speed.y))
 	last_hitter = server
 	serve_live = true
@@ -212,22 +257,49 @@ func _serve(short: bool) -> void:
 func _step_rally() -> void:
 	var from := shuttle
 	var next := BadmintonFlight.tick(shuttle, velocity, params)
-	shuttle = next[0]
+	var to := next[0]
+	var down := to.y >= FLOOR
+	if down:
+		to = _floor_point(from, to)
 	velocity = next[1]
-	if _strike(from):
+	var start := from
+	var row := _net_row(from, to)
+	if row != INF:
+		# The stretch before the net, then what the net does, then the stretch past it.
+		start = Vector2(NET_X, row)
+		if _strike(from, start, false):
+			return
+		shuttle = to
+		if _meet_net(from, row):
+			return
+	if _strike(start, to, down):
 		return
-	if _meet_net(from):
-		return
-	if shuttle.y >= FLOOR:
-		var share := 1.0 if shuttle.y <= from.y else clampf((FLOOR - from.y) / (shuttle.y - from.y), 0.0, 1.0)
-		shuttle = BadmintonFlight.moved(Vector2(from.x, FLOOR), Vector2((shuttle.x - from.x) * share, 0.0))
+	shuttle = to
+	for seat in 2:
+		reach_ago[seat] = 0 if last_hitter != seat and in_reach(seat, shuttle) else reach_ago[seat] + 1
+	if down:
 		velocity = Vector2.ZERO
-		_award()
+		_award(from.x)
 
 
-## A racket meets the shuttle somewhere along this tick's flight: a swing in its window, or a slide that comes under
-## a low shuttle ahead of it.
-func _strike(from: Vector2) -> bool:
+## Where a tick's flight that ends below the floor comes down on it.
+static func _floor_point(from: Vector2, to: Vector2) -> Vector2:
+	var share := 1.0 if to.y <= from.y else clampf((FLOOR - from.y) / (to.y - from.y), 0.0, 1.0)
+	return BadmintonFlight.moved(Vector2(from.x, FLOOR), Vector2((to.x - from.x) * share, 0.0))
+
+
+## The row at which a stretch of flight meets the net's line, or INF. Ending on the line meets it, starting on it does
+## not (it was met on the way there), and neither does coming down right under it.
+static func _net_row(from: Vector2, to: Vector2) -> float:
+	var side := signf(from.x - NET_X)
+	if side == 0.0 or signf(to.x - NET_X) == side or (to.x == NET_X and to.y >= FLOOR):
+		return INF
+	return lerpf(from.y, to.y, (NET_X - from.x) / (to.x - from.x))
+
+
+## A racket meets the shuttle somewhere between `from` and `to`: a swing in its window, or a slide that comes under a
+## low shuttle ahead of it. With `down`, `to` is on the floor: too late there.
+func _strike(from: Vector2, to: Vector2, down: bool) -> bool:
 	if under_net:
 		return false
 	for seat in 2:
@@ -236,9 +308,9 @@ func _strike(from: Vector2) -> bool:
 		if seat == last_hitter or not (slide or p.can_strike(params)):
 			continue
 		var chest := p.chest()
-		for i in range(1, SAMPLES + 1):
+		for i in range(1, SAMPLES if down else SAMPLES + 1):
 			# On the grid, so both seats work from the same numbers and mirrored play stays mirrored.
-			var at := BadmintonFlight.moved(from, (shuttle - from) * (float(i) / SAMPLES))
+			var at := BadmintonFlight.moved(from, (to - from) * (float(i) / SAMPLES))
 			if (at.x - NET_X) * p.side >= 0.0:
 				continue
 			var rel := Vector2((at.x - chest.x) * p.side, at.y - chest.y)
@@ -247,10 +319,23 @@ func _strike(from: Vector2) -> bool:
 				if rel.y > 0.0 and reach <= params.slide_reach and (at.x - chest.x) * p.slide_dir > -SLIDE_BEHIND:
 					_hit(seat, at, rel, true)
 					return true
-			elif reach >= params.reach_min and reach <= params.reach_max and not _behind(rel):
+			elif _in_ring(rel):
 				_hit(seat, at, rel, false)
 				return true
 	return false
+
+
+## Where a racket meets the shuttle (`rel` from the chest, facing right).
+func _in_ring(rel: Vector2) -> bool:
+	var reach := rel.length()
+	return reach >= params.reach_min and reach <= params.reach_max and not _behind(rel)
+
+
+## The racket of `seat` could meet a shuttle at `at` from where it stands.
+func in_reach(seat: int, at: Vector2) -> bool:
+	var p := players[seat]
+	var chest := p.chest()
+	return (at.x - NET_X) * p.side < 0.0 and _in_ring(Vector2((at.x - chest.x) * p.side, at.y - chest.y))
 
 
 ## In the wedge behind the back, where no racket reaches (`rel` from the chest, facing right).
@@ -280,6 +365,7 @@ func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
 	var held := p.previous & (Keys.LEFT | Keys.RIGHT)
 	var touch := params.touch_enabled and not save and not in_air and held == (Keys.RIGHT if p.side > 0 else Keys.LEFT)
 	var smashed := last_shot == &"smash" or last_shot == &"jump_smash"
+	var was_tired := p.tired(params)
 	if touch:
 		speed = _touch(left, under, grade)
 	elif under and smashed and grade != Grade.PERFECT and grade != Grade.LATE:
@@ -292,7 +378,8 @@ func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
 			power = params.perfect_power
 		elif grade == Grade.LATE:
 			power = params.late_power
-		var worn := p.tired(params)
+		# A swing is tired or not from its start, a save from the moment it is made.
+		var worn := was_tired if save else p.worn
 		if in_air and speed.y > 0.0:
 			if not worn:
 				power *= params.jump_smash_power
@@ -310,6 +397,7 @@ func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
 	velocity = BadmintonFlight.snap(Vector2(speed.x * p.side, speed.y))
 	last_hitter = seat
 	serve_live = false
+	reach_ago = PackedInt32Array([1000, 1000])
 	rally_hits += 1
 	if save:
 		p.connect_save()
@@ -327,6 +415,7 @@ func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
 	if save:
 		counts[&"saves"] += 1
 	event.emit(&"hit", seat)
+	_tell_tired(seat, was_tired)
 
 
 ## The name of a stroke, from where it was struck and where it goes (in the left player's frame).
@@ -401,19 +490,16 @@ func _assisted(at: Vector2, speed: Vector2, depth: bool) -> Vector2:
 	return speed
 
 
-## The shuttle crosses the net's line this tick: under the mesh (a fault, it flies on), into it, over the tape, or
-## clear.
-func _meet_net(from: Vector2) -> bool:
-	if shuttle.x == from.x or (from.x - NET_X) * (shuttle.x - NET_X) > 0.0:
-		return false
-	var row := lerpf(from.y, shuttle.y, (NET_X - from.x) / (shuttle.x - from.x))
+## The shuttle, coming from `from`, crosses the net's line at `row`: under the mesh (a fault, it flies on), into it
+## (true), over the tape, or clear.
+func _meet_net(from: Vector2, row: float) -> bool:
 	if row > NET_TOP + NET_DEPTH:
 		if not under_net:
 			under_net = true
 			event.emit(&"under", last_hitter)
 		return false
 	if row >= NET_TOP:
-		shuttle = BadmintonFlight.snap(Vector2(NET_X - 1.0 if from.x < NET_X else NET_X + 1.0, minf(row, FLOOR - 1.0)))
+		shuttle = _off_mesh(from, row)
 		velocity = BadmintonFlight.snap(Vector2(-velocity.x * params.net_rebound, velocity.y))
 		net_touched = true
 		event.emit(&"net", last_hitter)
@@ -424,10 +510,51 @@ func _meet_net(from: Vector2) -> bool:
 	return false
 
 
+## Where a shuttle coming from `from` is after the mesh stopped it at `row`.
+static func _off_mesh(from: Vector2, row: float) -> Vector2:
+	return BadmintonFlight.snap(Vector2(NET_X - 1.0 if from.x < NET_X else NET_X + 1.0, minf(row, FLOOR - 1.0)))
+
+
+## The flight from here if nobody strikes the shuttle, with the net and the floor in its way: {points: its place on each
+## of the next ticks (at most `limit`; the last is on the floor when it gets there), dead: the mesh stops it or it goes
+## under the net, now or on the way}.
+func forecast(limit: int = 600) -> Dictionary:
+	var points := PackedVector2Array()
+	var dead := under_net or net_touched
+	var at := shuttle
+	var speed := velocity
+	for t in limit:
+		var next := BadmintonFlight.tick(at, speed, params)
+		var to := next[0]
+		speed = next[1]
+		var down := to.y >= FLOOR
+		if down:
+			to = _floor_point(at, to)
+		var row := _net_row(at, to)
+		if row != INF:
+			if row > NET_TOP + NET_DEPTH:
+				dead = true
+			elif row >= NET_TOP:
+				dead = true
+				down = false
+				to = _off_mesh(at, row)
+				speed = BadmintonFlight.snap(Vector2(-speed.x * params.net_rebound, speed.y))
+			elif row >= NET_TOP - params.tape_height:
+				speed = BadmintonFlight.snap(Vector2(speed.x * params.tape_keep, speed.y))
+		at = to
+		points.append(at)
+		if down:
+			break
+	return {"points": points, "dead": dead}
+
+
 ## The shuttle is down: inside a half the other seat wins the point; outside, the seat that did not strike it last.
 ## One that went under the net, or a serve that fell before the far service line, is the striker's fault.
-func _award() -> void:
+## Right under the net it counts for the half it came from (`from_x`), or for its striker's when it fell straight down.
+func _award(from_x: float) -> void:
 	var half := 0 if shuttle.x < NET_X else 1
+	if shuttle.x == NET_X:
+		half = (0 if from_x < NET_X else 1) if from_x != NET_X else (last_hitter if last_hitter >= 0 else server)
 	landed_at = shuttle
 	var short_serve := serve_live and half != last_hitter and absf(shuttle.x - NET_X) < SERVICE_LINE
 	if last_hitter >= 0 and (under_net or short_serve):
@@ -445,8 +572,7 @@ func _award() -> void:
 	server = point_winner
 	event.emit(&"floor", half)
 	event.emit(&"point", point_winner)
-	var lead := score[point_winner] - score[1 - point_winner]
-	if score[point_winner] >= params.points_cap or (score[point_winner] >= params.points_to_win and lead >= params.win_by):
+	if params.decides(score[point_winner], score[1 - point_winner]):
 		winner = point_winner
 		phase = Phase.FINISHED
 		event.emit(&"match", winner)
@@ -457,8 +583,7 @@ func _award() -> void:
 
 ## Whether the next point decides the match for `seat`.
 func match_point(seat: int) -> bool:
-	var next := score[seat] + 1
-	return next >= params.points_cap or (next >= params.points_to_win and next - score[1 - seat] >= params.win_by)
+	return params.decides(score[seat] + 1, score[1 - seat])
 
 
 ## A point of seat `seat`'s half seen as the left player sees its own (mirrored about the net for seat 1).
@@ -492,3 +617,5 @@ func copy_state_from(source: BadmintonMatch) -> void:
 	point_reason = source.point_reason
 	landed_at = source.landed_at
 	winner = source.winner
+	whiff_why = source.whiff_why
+	reach_ago = source.reach_ago.duplicate()

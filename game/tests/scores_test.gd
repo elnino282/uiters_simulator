@@ -2,12 +2,15 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/scores_test.gd
 ## G6b, PD-047/048: Ném bóng scores live on the server. The Vietnam week (Monday 00:00, UTC+7); AccountStore schema 3
 ## (scores, migrated from a schema 2 file): best scores, one leaderboard row per player, ranks, the week filter.
+## A round the database cannot write is answered as not saved, with no signal, item or ĐRL, and the result screens keep
+## saying so over their leaderboard.
 ## ServerScores with real clients: no round, a round opened away from the court, a summary sent too early, impossible
 ## numbers and Luyện tập are refused; an accepted round is saved with its record and rank; the leaderboard (top, own
 ## row, "Đang xem"); 20 makes give the headband once, and the headband may then be worn. The shell online: the court
 ## menu shows the record, the week's leader and the watchers; a round sent from the game is saved, the result shows the
 ## leaderboard (both tabs) and the headband, with its notice; it says when the round finished today's Ném bóng challenge,
-## and the next round shows "Lượt trước" (the previous saved round, from the save answer).
+## and the next round shows "Lượt trước" (the previous saved round, from the save answer). An answer (or daily list) that
+## comes once the next round's result is open changes nothing there.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V2_DB := "user://test_scores_v2.db"
@@ -20,12 +23,32 @@ const MONDAY := 1794762000
 const WEEK := 7 * 86400
 
 
+## A connection that is always open and only counts what is sent; the test gives the server's answers.
+class FakeNet extends NetClient:
+	var results_sent: int = 0
+
+	func is_online() -> bool:
+		return true
+
+	func open_round(_game: String, _court: StringName, _variant: String = "") -> void:
+		pass
+
+	func finish_round(_game: String, _summary: Dictionary) -> void:
+		results_sent += 1
+
+	func request_board(_game: String, _court: StringName, _variant: String = "") -> void:
+		pass
+
+
 func run_tests() -> void:
 	_test_week()
 	_test_store()
 	await _test_rival_line()
+	await _test_refused_line()
 	await _test_server()
+	await _test_failed_insert()
 	await _test_shell()
+	await _test_late_answer()
 	for path in [V2_DB, TEST_SETTINGS]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -62,6 +85,34 @@ func _test_rival_line() -> void:
 		view.call(&"show_board", board)
 		check(not status.visible, "%s hides it when no friend is ahead" % view.name)
 		board["rival"] = {"name": "Nguyễn Thị Bảo Ngọc", "score": 52}
+		view.queue_free()
+		await ticks(1)
+
+
+## A round that was not saved says why, also once the leaderboard is in; the piano takes back its unlocked headphones.
+func _test_refused_line() -> void:
+	var rows: Array = []
+	for rank in 5:
+		rows.append({"rank": rank + 1, "name": "Người chơi %d" % rank, "score": 90 - rank, "mine": false})
+	var period := {"top": rows, "own": {"rank": 9, "score": 40}}
+	var full := {"week": period, "all": period, "best": 40, "rival": {"name": "Bảo Ngọc", "score": 52}}
+	var none := {"top": [], "own": {"rank": 0, "score": -1}}
+	for path: String in ["res://scenes/minigames/basketball/shootout_result.tscn", "res://scenes/minigames/piano/piano_result.tscn"]:
+		var view := (load(path) as PackedScene).instantiate() as Control
+		root.add_child(view)
+		await ticks(2)
+		if view is PianoResult:
+			(view as PianoResult).show_summary("Ode to Joy", "Dễ", {"letter": "S", "score": 900, "accuracy": 1.0, "max_combo": 9,
+					"perfect": 9, "good": 0, "miss": 0}, false, false, true)
+		view.call(&"show_saved", {"saved": false, "reason": ServerScores.Refusal.NOT_SAVED})
+		var status := view.find_child("Status", true, false) as Label
+		for board: Dictionary in [{}, full, {"week": none, "all": none, "best": -1}]:
+			view.call(&"show_board", board)
+			await ticks(2)
+			check(status.visible and status.text == "Không lưu: máy chủ bị lỗi", "%s says the round was not saved (%s)" % [view.name, status.text])
+			check((status.get_parent_control().get_global_rect().grow(1.0)).encloses(status.get_global_rect()), "%s keeps it inside its board" % view.name)
+		if view is PianoResult:
+			check_eq((view.get_node("%Unlock") as Label).text, PianoResult.LOCKED, "The headphones did not come")
 		view.queue_free()
 		await ticks(1)
 
@@ -256,6 +307,58 @@ func _test_server() -> void:
 	await ticks(2)
 
 
+## The INSERT fails (a trigger aborts it, as a full or locked disk would): nothing says the round was saved.
+func _test_failed_insert() -> void:
+	var server := NetTestSupport.start_server(self)
+	var now := [MONDAY + 3600]
+	server.scores.clock = func() -> int: return now[0]
+	var a: Dictionary = NetTestSupport.make_client(self, "A")
+	var net := a.net as NetClient
+	net.connect_to(NetTestSupport.url(server))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net.is_online()) and await NetTestSupport.login(self, a, "Minh Khoa"), "A client logs in")
+	net.join("Minh Khoa", RoomRules.PUBLIC_CODE)
+	var peer := net.api.get_unique_id()
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return server.lobby.room(RoomRules.PUBLIC_CODE) != null and server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer) != null), "and is in the room")
+	_stand(server, a, peer, COURT_AT)
+	await ticks(5)
+	var account := server.login.account_of(peer)
+	var drl := server.accounts.drl_total(account)
+	var answers := record(net.round_result)
+	var saved := record(server.scores.round_saved)
+	var recorded := record(server.scores.round_recorded)
+	var lessons := record(server.classroom.lesson_saved)
+	var lesson := {"subject": "net", "score": 3000, "correct": 5, "total": 5, "rank": 1, "count": 12, "passed": true}
+	check(server.accounts._exec("CREATE TRIGGER no_scores BEFORE INSERT ON scores BEGIN SELECT RAISE(ABORT, 'test'); END"), "The database refuses new scores")
+	check_eq(server.accounts.add_score(account, GAME, 1, 0.5, "{}", now[0]), 0, "add_score answers 0")
+
+	# 20 makes would earn the headband.
+	net.open_round(GAME, COURT)
+	await ticks(10)
+	now[0] += 62
+	net.finish_round(GAME, _summary(20, 30, 60))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 1), "The round is answered")
+	check_eq(answers[0][0] if not answers.is_empty() else {}, {"game": GAME, "saved": false, "reason": float(ServerScores.Refusal.NOT_SAVED)}, "as not saved, with the reason")
+	check_eq(server.classroom._save_lesson(peer, lesson), {"saved": false}, "A lesson is not saved either")
+	check(saved.is_empty() and recorded.is_empty() and lessons.is_empty(), "Nothing says a round was saved")
+	check(not server.progress.state_of(peer).items.has(&"item_headband"), "No headband")
+	check_eq(server.accounts.drl_total(account), drl, "No ĐRL")
+	check_eq(server.accounts.best_score(account, GAME), -1, "No row")
+
+	# The database is back: the next round is saved as usual.
+	server.accounts._exec("DROP TRIGGER no_scores")
+	net.open_round(GAME, COURT)
+	await ticks(10)
+	now[0] += 62
+	net.finish_round(GAME, _summary(20, 30, 60))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 2) and answers[1][0].saved
+			and answers[1][0].items == ["item_headband"], "The next round is saved, with the headband")
+	check(bool(server.classroom._save_lesson(peer, lesson).saved), "and so is a lesson")
+	check(saved.size() == 2 and recorded.size() == 1 and lessons.size() == 1 and server.accounts.drl_total(account) > drl, "with their signals and ĐRL")
+	NetTestSupport.cleanup(server, [a])
+	await ticks(2)
+
+
 func _test_shell() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	var server := NetTestSupport.start_server(self)
@@ -322,8 +425,84 @@ func _test_shell() -> void:
 	await ticks(20)
 	check(not (result.get_node("%ChallengeLabel") as Control).visible, "A challenge done before this round shows no line")
 	basketball.close()
+	server.scores._rounds.erase(peer)
+	basketball.open(COURT)
+	(basketball.screen.get_node("%PlayPractice") as Button).pressed.emit()
+	await ticks(10)
+	basketball._start_shootout(true, 5)
+	await ticks(10)
+	check((basketball.screen as ShootoutScreen).practice and not server.scores._rounds.has(peer), "Luyện tập and Tập góc này open no round on the server")
+	basketball.close()
 	game.net.disconnect_from_server()
 	game.queue_free()
 	server.stop()
 	server.queue_free()
 	await ticks(2)
+
+
+## Round A's answer comes while round B's result is open: B's page follows B's answer only.
+func _test_late_answer() -> void:
+	var host := Control.new()
+	root.add_child(host)
+	var net := FakeNet.new()
+	var basketball := BasketballWiring.new(ModeController.new(), host)
+	basketball.bind_net(net)
+	var challenge := func(progress: int) -> Dictionary:
+		return {"challenges": [{"id": "daily_shootout_makes", "progress": progress, "target": 9, "done": progress >= 9}]}
+	net.daily_received.emit(challenge.call(0))
+	# Plays rounds A and B; returns B's result, with both answers missing.
+	var two_rounds := func() -> ShootoutResult:
+		for round_number in 2:
+			basketball._start_shootout()
+			basketball._show_result(_summary(3, 9, 6))
+		return basketball.screen as ShootoutResult
+	var saved := func(record: bool, items: Array, makes: int) -> Dictionary:
+		return {"game": GAME, "saved": true, "score": 6, "best": 60, "new_record": record, "items": items, "previous": {"makes": makes, "attempts": 10}}
+	var refused := func(reason: int) -> Dictionary: return {"game": GAME, "saved": false, "reason": reason}
+
+	var result: ShootoutResult = two_rounds.call()
+	var status := result.get_node("%Status") as Label
+	var items := record(basketball.items_received)
+	check_eq(net.results_sent, 2, "Each round is sent once")
+	net.round_result.emit(saved.call(true, ["item_headband"], 1))
+	net.daily_received.emit(challenge.call(3))
+	check(status.text == ShootoutResult.SAVING and not (result.get_node("%NewRecord") as Control).visible
+			and not (result.get_node("%PreviousLabel") as Control).visible, "A's answer does not say B was saved (%s)" % status.text)
+	check(not (result.get_node("%ChallengeLabel") as Control).visible, "nor does A's daily list give B its line")
+	check(items.size() == 1 and basketball.best_points == 60, "What A earned is kept all the same")
+	check(not (result.get_node("%Replay") as Button).disabled, "Chơi lại stays open")
+	net.round_result.emit(saved.call(false, [], 2))
+	net.daily_received.emit(challenge.call(6))
+	check(status.text != ShootoutResult.SAVING and (result.get_node("%PreviousLabel") as Label).text == ShootoutResult.PREVIOUS_FORMAT % [2, 10], "B's answer changes B's page")
+	check((result.get_node("%ChallengeLabel") as Label).visible and (result.get_node("%ChallengeLabel") as Label).text.contains("6/9"), "and B's daily list gives its line")
+
+	result = two_rounds.call()
+	status = result.get_node("%Status") as Label
+	net.round_result.emit(refused.call(ServerScores.Refusal.NOT_SAVED))
+	check_eq(status.text, ShootoutResult.SAVING, "A's refusal is not B's")
+	net.round_result.emit(saved.call(false, [], 4))
+	net.daily_received.emit(challenge.call(7))
+	check((result.get_node("%PreviousLabel") as Control).visible and (result.get_node("%ChallengeLabel") as Control).visible, "B is saved, with its challenge line")
+
+	# A's round was refused when it opened: that answer is not the one for a result.
+	net.round_result.emit(refused.call(ServerScores.Refusal.NOT_AT_COURT))
+	result = two_rounds.call()
+	status = result.get_node("%Status") as Label
+	net.round_result.emit(refused.call(ServerScores.Refusal.NOT_AT_COURT))
+	net.round_result.emit(refused.call(ServerScores.Refusal.NO_ROUND))
+	check_eq(status.text, ShootoutResult.SAVING, "A round refused when it opened does not use up B's answer")
+	net.round_result.emit(saved.call(false, [], 4))
+	check(status.text != ShootoutResult.SAVING, "B's own does")
+
+	# The connection was lost with an answer on the way: the new one starts afresh.
+	result = two_rounds.call()
+	net.connected.emit()
+	basketball._start_shootout()
+	basketball._show_result(_summary(3, 9, 6))
+	result = basketball.screen as ShootoutResult
+	net.round_result.emit(saved.call(false, [], 5))
+	check((result.get_node("%PreviousLabel") as Control).visible, "After a lost connection the next answer counts again")
+	basketball._swap(null)
+	host.queue_free()
+	net.free()
+	await ticks(1)

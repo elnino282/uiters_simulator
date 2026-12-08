@@ -4,6 +4,8 @@ extends Control
 ## Tracks its own finger index (`InputEventScreenTouch`) and also accepts mouse clicks for PC testing.
 
 signal tapped
+## The system took the finger away: the release that follows is not the player's.
+signal touch_cancelled
 
 const INK := Color("222034")
 const WOOD := Color("674c3b")
@@ -71,6 +73,8 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif not touch.pressed and touch.index == _finger:
 			_finger = -1
+			if touch.canceled:
+				touch_cancelled.emit()
 			_set_pressed(false)
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
