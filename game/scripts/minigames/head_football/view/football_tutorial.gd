@@ -29,7 +29,7 @@ const EXTRA_STEP := "Tập thêm · Bài %d/%d"
 const EXTRA_DONE := "Xong 2 bài tập thêm!"
 const LEARN := "Học chơi"
 ## The touch buttons of the keys (FootballTouchHud).
-const TOUCH_KEYS := {"A": "←", "D": "→", "W": "Nhảy", "S": "Sút", "I": "Siêu"}
+const TOUCH_KEYS := {"A": "←", "D": "→", "W": "Nhảy", "J": "Sút", "I": "Siêu"}
 const DEMO_LABEL := "XEM MẪU · Enter bỏ qua"
 const PLAY_LABEL := "ĐẾN LƯỢT BẠN"
 const STEP_FORMAT := "Chương %d · Bài %d/%d"
@@ -62,7 +62,7 @@ const CHECK_SCALE := 3
 const FEEDBACK_GAP := 6.0
 const KEY_DIM := Color(1, 1, 1, 0.5)
 const KEY_BITS := {"A": FootballPlayer.Action.LEFT, "D": FootballPlayer.Action.RIGHT, "W": FootballPlayer.Action.JUMP,
-		"S": FootballPlayer.Action.KICK, "I": FootballPlayer.Action.SUPER}
+		"J": FootballPlayer.Action.KICK, "I": FootballPlayer.Action.SUPER}
 const GOOD := Color("a4bb72")
 const BAD := Color("e5ac69")
 const DEMO_COLOUR := Color("e5ac69")
