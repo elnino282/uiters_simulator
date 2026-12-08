@@ -11,7 +11,6 @@ them is a claim about the real campus:
 | `loc_toa_a_front` | (-716, -436), r 40 | Next to the front-most corner of the Tòa A draft footprint (`building_sprites.json` pivot). No real entrance, door or access route is implied. |
 | `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; now behind the card desk (below) |
 | `npc_student_binh` | (-466, -2262) | Beside `loc_cafe_voi`, in front of the Canteen (VS4, 2026-11-11); game choice, not a campus claim |
-| `npc_student_chi` | (-1094, -2178) | Ambient, by `loc_nha_an_door` (VS4, 2026-11-11); game choice, not a campus claim |
 
 All NPCs, names and dialogue are fictional. `placement_verified` stays false for these
 locations, and quest text only names the documented building identity ("Tòa A").
@@ -20,13 +19,16 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 
 | ID | Position (main-scene px) | Basis |
 |---|---|---|
-| `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. `World/ToaBFrontDoor` (`door_toa_b_front`, key `O` / clickable prompt) sits at the steps `(-849, -1444)` with spawn `(-849, -1410)` facing south. |
+| `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. `World/ToaBFrontDoor` (`door_toa_b_front`, key `E`; closed for now, see below) sits at the steps `(-849, -1444)` with spawn `(-849, -1410)` facing south. |
 | `loc_toa_b_lobby` | (-917, -1723), r 32 | On the plaza side, at the foot of the steps between blocks 3 and 4. The tour view "Sảnh nhà B" shows entrances between blocks there; which gap is the main lobby is unverified. |
-| `World/ToaBBackDoor` (`door_toa_b_west`, key `O` / clickable prompt), spawn `World/Spawns/toa_b_west_door` | door (-1159, -1824), spawn (-1170, -1824) facing west | West facade sidewalk opposite the asphalt T-junction (`building_06` Apron, owner chat 2026-12-06); bidirectional with Floor G's left doorway (`exit_elevator_3` / `ExitCampusBack`, `PD-091`, game-only). |
+| `World/ToaBBackDoor` (`door_toa_b_west`, key `E`; closed for now), spawn `World/Spawns/toa_b_west_door` | door (-1159, -1824), spawn (-1170, -1824) facing west | West facade sidewalk opposite the asphalt T-junction (`building_06` Apron, owner chat 2026-12-06); bidirectional with Floor G's left doorway (`exit_elevator_3` / `ExitCampusBack`, `PD-091`, game-only). |
 | `World/Spawns/toa_b_courtyard_door` | spawn (-928, -1886) facing east | Courtyard apron beside the mini stage (`StageCourt`) near the painted gap between blocks 5 and 6; destination of Floor 1's clickable `[O] Ra sân khấu mini` exit (`PD-091`, game-only). |
 
 `loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
 player is hidden behind the building there and only the PD-073 window shows them. No quest uses the point.
+
+Both campus doors of Tòa B are **closed** (owner, 2026-12-08; `LevelExit.closed`): `[E] Vào Tòa B` plays
+`toa_b_closed` and the player stays outside until the interior is updated. The floors below stay in the game.
 
 Tòa B interior floors (PD-091, 2026-12-06), **game-only** and unverified: no survey of Floor G or Floor 1 exists, and
 the guard and the CCTV desk are fictional. The owner approved the plan and its reversed order in chat (2026-12-06).
@@ -162,7 +164,7 @@ pond west, between the wing corridors, so the two agree; the other sides are **g
 | Rooms outside the filmed stretch are "trước sảnh" (in front of the lobby) | **owner**; drawn as a three-bay wing west of the lobby | chat 2026-12-03 |
 | Room order on every floor, from the myuit grid: by stair A C?01 (odd side) and C?02, C?04 (even side) with a WC beyond C?01; on the other side of the lobby the long rows C?03–C?13 (C315 on T3) and C?06–C?18 (T1: C104–C110); at the far end a WC and a store room "Kho"; on T1 C104, C110 and C102 span about two bays | **myuit** (third-party map, not verified), followed at the **owner's** choice; matched to the game frame by what stands next to stair A, not by compass; widths are **game-only**; WC and Kho are drawn as doors only | myuit.vercel.app, chat 2026-12-04 |
 | On T2 and T3 the room over the lobby (C206, C306) is the wall behind the atrium, with two glass doors | myuit puts C?06 over the lobby column; the doors and the wall are **game-only** (T3 keeps the cyan porthole wall, K2, K5) | myuit.vercel.app, chat 2026-12-04 |
-| On T2 and T3 the lobby around the atrium is symmetric about the entrance axis: one floor tile across it (T3 tumbling blocks, T2 grey), black granite bands at the corridor mouths as on T1, benches, study sets and planters in mirrored pairs | **game-only** (owner's request, chat 2026-12-04) | chat 2026-12-04 |
+| On T2 and T3 the lobby around the atrium is symmetric about the entrance axis: one floor tile across it (T3 tumbling blocks, T2 grey), black granite bands at the corridor mouths as on T1, four study sets, one beside each atrium column, and planters in mirrored pairs (the two small benches were removed) | **game-only** (owner's request, chat 2026-12-04 and 2026-12-08) | chat 2026-12-04, 2026-12-08 |
 | T1 lobby under a multi-storey atrium, cream stone columns, black tile border, national-flag strings, desks along the sides | **observed** (K10, K11, K15, K16); only national flags (owner) | video, photos |
 | T1 lobby north face: an open colonnade (stone pillars, a wide opening onto cypresses, a green corrugated site fence and paving), two slim cyan columns either side of the torii, cyan walls and upper beams | **observed** (K16, video 2:48–3:10) | photo, video |
 | T1 lobby floor of big plain cream tiles (about 60 cm), a black granite band across the floor where a corridor enters the lobby | **observed** (K16, video 2:52) | photo, video |
@@ -188,7 +190,7 @@ pond west, between the wing corridors, so the two agree; the other sides are **g
 | Stair tower C at the west end of every floor (x 0–128, in the two wing bays that had no room), built like tower B: T1 a flight up and a street door to the campus (the café entrance), T2 a flight down beside a flight up, T3 a flight down | the café entrance is the **owner's**; that it opens into a stair tower like B is the **owner's choice** (chat 2026-12-05); the tower, its place in the frame and its layout are **game-only** | chat 2026-12-05 |
 | Stair A: one shaft for all floors at the south edge of the lobby | **owner's choice**, real position **inferred** | chat 2026-12-04 |
 | Stair A on T1: a flight going up between two columns, a green mesh folding gate beside it, white benches either side | **observed** (owner's photo of the stair, 360 "Sảnh") | photo, 360 |
-| On T1 the game draws stair A left of the main entrance as a short flight up against the south wall (treads, rails, a landing band), closed at its foot by the green bar, with a "THANG A" plate | **game-only** (owner's requests: the full flight was too big, chat 2026-12-04; the stair must be seen on entering, chat 2026-12-05) | chat 2026-12-04, chat 2026-12-05 |
+| On T1 the game draws stair A left of the main entrance as a short flight up against the south wall (treads, rails, a landing band), closed at its foot by the green bar, with a "THANG A" plate | **game-only** (owner's requests: the full flight was too big, chat 2026-12-04; the stair must be seen on entering, chat 2026-12-05; shortened to 24 px to free lobby floor, and the long desks moved against the column lines, chat 2026-12-08) | chat 2026-12-04, chat 2026-12-05, chat 2026-12-08 |
 | On T2 and T3 the wing corridors look down over parapets onto the T1 fish-pond yard, like the east courtyard | place follows the **owner's** pond; the view is **game-only** | chat 2026-12-04 |
 | On T2 and T3 stair A is marked like T1 by the green bar at the lobby's south wall (T2: a down bar and an up bar side by side; T3: a down bar), and tower B is one terrazzo floor with its flights along the east wall (T2: the flight down beside the flight up, as in the real two-flight stair; T3: one flight down) | stair A's markers are **game-only** (owner's request, chat 2026-12-04); the two-flight stair is **observed** (K5–K8), its drawn layout **game-only** | video, chat 2026-12-04 |
 | Which room has which door, and the rooms' real widths | **unknown**; myuit gives only the order on its grid | not filmed |
@@ -443,7 +445,8 @@ Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey
   site (`images/locations/toae/1.webp`): teal grid curtain glass, a light volume with small windows, a grey stone podium,
   silver columns. The model's navy core does not match these sources and is not used.
 - Roof sign: the photo confirms the model's blue letters "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN" standing on the roof edge
-  along the glass facade. The back row exists only in the model.
+  along the glass facade. The back row exists only in the model. The game draws both rows as light letters on a dark
+  stepped plate and lets the back row read left to right (owner, 2026-12-08): a legibility choice, **game-only**.
 - Main entrance: the stair up to the lobby on the face towards the A–E courtyard (360 view, position from the model).
 - Unverified: the yellow UIT plate's place along the facade, the flagpole, the palms, the topiaries and the UIT letter
   sculpture are estimates from the photo and the 360 views.

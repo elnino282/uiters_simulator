@@ -77,7 +77,7 @@
 - **ĐRL:** mỗi thử thách +5, đủ 3 thêm +5; điểm danh tuần và mũ Noel của thử thách Giáng sinh là phần thưởng theo tuần và theo mùa ([PROGRESSION.md](PROGRESSION.md)). Không có chuỗi ngày (cố ý: lỡ ngày không bị phạt). Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 
 ### 2e. Cầu lông (PD-074; trên campus từ 27/11)
-- **Đấu máy 1v1**, nhìn ngang, ba mức Dễ / Vừa / Khó. Luật arcade có biên sân: chạm 7, cách 2, trần 10; ai thắng điểm thì giao cầu.
+- **Đấu máy 1v1**, nhìn ngang, ba mức Dễ / Vừa / Khó. Luật arcade có biên sân: chạm 11, cách 2, trần 15; ai thắng điểm thì giao cầu.
 - **Một nút đánh.** Cú đánh do vị trí của cầu quanh ngực lúc chạm quyết định (clear, drive, smash khi nhảy, đỡ nâng, cứu cầu); giữ hướng về lưới là bỏ nhỏ. Chạm đúng mặt vợt là **Perfect**; chạm sớm dễ ra ngoài, chạm muộn dễ rúc lưới.
 - **Lưới và giao cầu theo luật thật (26/11):** lưới chỉ có mắt lưới ở nửa trên, cầu chui gầm lưới là lỗi; người giao đứng yên trong ô giao cầu, người nhận đứng sau vạch giao cầu ngắn, quả giao rơi trước vạch là lỗi.
 - **Thể lực và trượt cứu cầu (27/11):** vung hụt, smash và trượt tốn thể lực; hết hơi thì đánh yếu và không trượt được. Cầu thấp ngoài tầm chỉ cứu được bằng **Shift** (trượt), không còn tự cứu. Bấm đánh liên tục sẽ thua người đánh đúng nhịp.

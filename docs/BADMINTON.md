@@ -37,7 +37,7 @@ trang Cách chơi tự chuyển sang sơ đồ chạm (`VersusHowTo.LayoutKind.B
 
 ## 3. Luật
 
-- Rally-point: ai thắng điểm thì giao cầu. **Chạm 7, cách 2, trần 10.**
+- Rally-point: ai thắng điểm thì giao cầu. **Chạm 11, cách 2, trần 15.**
 - Sân có biên: cầu rơi ngoài vạch cuối sân (x = 64 và x = 576) là mất điểm của người đánh cuối; cầu rơi trong nửa
   sân nào thì bên kia được điểm. Cầu mắc lưới rơi lại phía mình là mất điểm.
 - Lưới cao 70 px (x = 320), ngang vai nhân vật như lưới thật 1,55 m. Mắt lưới chỉ treo 34 px dưới băng lưới, bên
@@ -55,7 +55,7 @@ trang Cách chơi tự chuyển sang sơ đồ chạm (`VersusHowTo.LayoutKind.B
 
 ## 4. Một nút, nhiều cú đánh
 
-Vợt chạm được cầu trong vành 18–70 px quanh ngực, trừ hình nêm 41° sau lưng. **Vị trí của cầu quanh ngực lúc chạm
+Vợt chạm được cầu trong vành 18–70 px quanh ngực, trừ hình nêm 41° sau lưng (cầu sát người phía trên ngực, dưới 32 px, thì nêm chỉ còn 20°: cầu ngang mặt vừa lướt qua đầu vẫn chạm được, tính là Muộn). **Vị trí của cầu quanh ngực lúc chạm
 quyết định cú đánh** (hướng cầu là tiếp tuyến của cung vợt cộng một độ lệch lên-trước, ý tưởng lấy từ bản tham khảo):
 
 | Cầu ở đâu lúc chạm | Cú đánh |
@@ -77,7 +77,7 @@ lại; bấm trong 6 tick cuối của một cú vung thì được nhớ.
 | 46–60 px | **Perfect** | Mạnh hơn 15%, bỏ nhỏ sát lưới nhất, đỡ được smash sâu như thường |
 | 32–46 px | Tốt | Cú đánh chuẩn |
 | trên 60 px (đầu vợt, do bấm sớm) | Sớm | Vẫn qua lưới nhưng **không được ghìm trong sân**: từ giữa sân dễ ra ngoài |
-| dưới 32 px (sát người, do bấm muộn) | Muộn | Còn 70% lực, không trợ lực: dễ rúc lưới hoặc không qua lưới |
+| dưới 32 px (sát người, do bấm muộn) | Muộn | Còn 70% lực. Chạm phía trước, trên ngực thì cầu được bẻ lên cho qua băng lưới nếu đủ lực (từ cuối sân vẫn rơi ngắn); các ca khác không trợ lực |
 
 Trợ lực: mọi cú không Muộn được nâng cho qua băng lưới ít nhất 10 px; cú Tốt và Perfect được ghìm rơi trong vạch
 cuối sân 16 px. Vì vậy biên sân là hệ quả của timing.
@@ -136,7 +136,7 @@ tiếp, tự đánh hỏng, smash, cứu cầu, vung hụt.
 | Sân đơn 13,40 m; vạch biên, vạch giao cầu | Sân 512 px, vạch vẽ đúng tỉ lệ dọc sân | **Đã sửa** phần hình (mục 7b) |
 | Cầu chạm vạch là trong | Đúng (x = 64 và 576 là trong) | Giữ |
 | Đánh hai lần, với vợt qua lưới là lỗi | Không thể xảy ra | Giữ |
-| Ván 21 điểm, cách 2, trần 30, thắng 2/3 ván | Chạm 7, cách 2, trần 10, một ván | Giữ theo lựa chọn của chủ dự án (trận 2 phút) |
+| Ván 21 điểm, cách 2, trần 30, thắng 2/3 ván | Chạm 11, cách 2, trần 15, một ván | Giữ theo lựa chọn của chủ dự án (trận khoảng 3 phút) |
 | Giao cầu chéo sân, đổi ô theo điểm chẵn lẻ | Không có (sân nhìn ngang, không có chiều sâu) | Bỏ |
 | Cầu chạm người là lỗi | Cầu bay xuyên qua người | Chưa làm: kết quả gần như giống nhau |
 | Lực cản không khí tỉ lệ bình phương tốc độ | Tỉ lệ bậc nhất (theo bản tham khảo) | Giữ: đổi sẽ phải cân bằng lại toàn bộ, chưa có số đo với người |

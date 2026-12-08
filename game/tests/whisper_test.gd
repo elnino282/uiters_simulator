@@ -99,42 +99,45 @@ func _test_panel() -> void:
 	panel.start_whisper(12, "Binh")
 	await ticks(1)
 	check(panel.is_open() and panel.whisper_target() == 12, "Nhắn riêng opens the box on that friend")
-	check_eq(_targets(panel), ["Phòng UIT", "Riêng · Binh*"], "The row over the field names where the line goes")
-	check_eq(input.placeholder_text, "Nhắn riêng Binh…", "and so does the empty field")
+	var prefix := panel.get_node("%Prefix") as Button
+	check_eq(prefix.text, "Tới Binh:", "The prefix before the field names where the line goes")
+	check_eq(input.placeholder_text, ChatPanel.PRIVATE_PLACEHOLDER, "and the empty field says Tab goes back to the room")
+	check(panel.get_node_or_null("%TargetBar") == null and panel.get_node_or_null("%Find") == null, "There is no row of buttons to choose it (owner, 2026-12-08)")
 	input.text = "tối nay rảnh không"
 	input.text_submitted.emit(input.text)
 	check(whispers == [[12, "tối nay rảnh không"]] and messages.is_empty(), "Enter writes to the friend, not the room")
 	check_eq(input.text, "", "and the next line is still for that friend")
 
 	# The drafts (PD-097): room → A, A → B, A → room. What is being written never changes conversation.
-	var room_target := _target(panel, ChatPanel.ROOM)
-	room_target.pressed.emit()
-	check(panel.is_open() and panel.whisper_target() == ChatPanel.ROOM and input.has_focus(), "Choosing the room keeps the box open and the field ready")
+	prefix.pressed.emit()
+	check(panel.is_open() and panel.whisper_target() == ChatPanel.ROOM and input.has_focus(), "A press on the prefix goes back to the room, the box open and the field ready")
+	check(prefix.text == "Phòng UIT:" and input.placeholder_text == ChatPanel.ROOM_PLACEHOLDER, "which the prefix and the empty field say")
 	input.text = "nháp cho phòng"
-	_target(panel, 12).pressed.emit()
+	panel.select(12)
 	check_eq(input.text, "", "Room → A: the room's draft does not come along")
 	input.text = "nháp cho Binh"
 	panel.start_whisper(13, "Chi")
 	check(panel.whisper_target() == 13 and input.text == "", "A → B: nor does A's")
 	input.text = "nháp cho Chi"
-	_target(panel, 12).pressed.emit()
+	panel.select(12)
 	check_eq(input.text, "nháp cho Binh", "Back at A, A's draft is there")
-	room_target.pressed.emit()
+	prefix.pressed.emit()
 	check_eq(input.text, "nháp cho phòng", "A → room: the room's own draft")
 	check(whispers.size() == 1 and messages.is_empty(), "and nothing was sent on the way")
 	input.text_submitted.emit(input.text)
 	check_eq(messages, [["nháp cho phòng"]], "The room's draft goes to the room")
-	_target(panel, 13).pressed.emit()
+	panel.select(13)
 	panel.close()
 	await ticks(1)
 	check(panel.whisper_target() == ChatPanel.ROOM and input.text == "", "Closing goes back to the room")
 	panel.open()
-	check(panel.whisper_target() == ChatPanel.ROOM and input.placeholder_text == "Nhắn phòng UIT…", "Enter always opens the room's conversation")
-	_target(panel, 13).pressed.emit()
+	check(panel.whisper_target() == ChatPanel.ROOM and prefix.text == "Phòng UIT:", "Enter always opens on the room")
+	panel.select(13)
 	check_eq(input.text, "nháp cho Chi", "The friend's draft waited through it")
 	panel.close()
 
-	# Two logs (PD-097): private lines only in their conversation, never on the closed box; unread counts apart.
+	# One log (owner, 2026-12-08): open, the room's lines and the private ones together, in the order they came; never
+	# a private one on the closed box. Unread counts apart.
 	var told := record(panel.private_unread_changed)
 	panel.add_message("Minh Anh", "ra sân không", true, "", 7)
 	panel.add_whisper(12, "Binh", "rảnh nè", false)
@@ -146,21 +149,24 @@ func _test_panel() -> void:
 	check(panel.unread() == 1 and panel.private_unread() == 1 and told == [[1]], "The room's and the private count are apart; the player's own line is not counted")
 	panel.open()
 	await ticks(1)
-	check(panel.unread() == 0 and panel.private_unread() == 1, "Reading the room leaves the private count")
-	check_eq(_targets(panel), ["Phòng UIT*", "Riêng · Binh (1)", "Riêng · Chi"], "which the friend's button carries")
+	check(panel.unread() == 0 and panel.private_unread() == 0 and told.back() == [0], "The open box shows every line, so both counts clear")
+	check_eq(panel.log_text(), "Minh Anh: ra sân không\n(Riêng) Binh: rảnh nè\n(Riêng) Tới Binh: ok", "The open log holds the room's and the private lines in the order they came")
+	check_eq(panel.whisper_target(), ChatPanel.ROOM, "and the field still writes to the room")
+	(panel.get_node("%Log") as RichTextLabel).meta_clicked.emit({"account": 12})
+	check(panel.whisper_target() == 12 and prefix.text == "Tới Binh:", "The friend's name in a private line makes the field write to that friend")
+	panel.add_message("Lan", "đông vui ghê", true)
+	check(panel.unread() == 0 and panel.log_text().ends_with("Lan: đông vui ghê"), "A room line meanwhile shows in the same log, read")
 	panel.close()
+	await ticks(1)
+	check_eq(panel.log_text(), "Minh Anh: ra sân không\nLan: đông vui ghê", "Closed again, only the room's lines are left on the box")
+	panel.add_whisper(12, "Binh", "còn đó không", false)
+	check(private.visible and panel.private_unread() == 1 and not panel.log_text().contains("còn đó"), "A private line that comes then only counts")
 	private.pressed.emit()
 	await ticks(1)
-	check(panel.is_open() and panel.whisper_target() == 12 and panel.private_unread() == 0, "The count opens that friend's conversation and clears")
-	check_eq(panel.log_text(), "Binh: rảnh nè\nBạn: ok", "with both sides of it")
-	panel.add_message("Lan", "đông vui ghê", true)
-	check(panel.unread() == 1 and not panel.log_text().contains("Lan"), "A room line meanwhile counts for the room")
-	panel.close()
-	check_eq(panel.unread(), 1, "and closing from a private conversation does not mark the room read")
+	check(panel.is_open() and panel.whisper_target() == 12 and panel.private_unread() == 0, "The count opens the box on that friend and clears")
+	check(panel.log_text().ends_with("(Riêng) Binh: còn đó không"), "with the line in the log")
 	panel.clear_log()
-	check(panel.log_text() == "" and panel.unread() == 0, "Another room empties the room's lines")
-	panel.open(12)
-	check_eq(panel.log_text(), "Binh: rảnh nè\nBạn: ok", "not the friend's")
+	check_eq(panel.log_text(), "(Riêng) Binh: rảnh nè\n(Riêng) Tới Binh: ok\n(Riêng) Binh: còn đó không", "Another room drops the room's lines, not the friends'")
 
 	# Who can be written to: a friend who is online.
 	var status := panel.get_node("%Status") as Label
@@ -179,7 +185,8 @@ func _test_panel() -> void:
 	check_eq(whisper.to_html(false), "914b4b", "Private lines use the theme's whisper colour")
 	check(_contrast(whisper, PAPER) >= 4.5, "The whisper colour reads as body text on the paper panel (%.2f:1)" % _contrast(whisper, PAPER))
 
-	# Keyboard (PD-097): open, Tab goes round the box's own controls; closed, none of them takes the focus.
+	# Keyboard (PD-097): open, the focus goes round the box's own controls (the arrows, Shift+Tab; Tab alone in the field
+	# finds a friend, chat_panel_test); closed, none of them takes the focus.
 	panel.select(ChatPanel.ROOM)
 	await ticks(1)
 	var seen: Array[Control] = []
@@ -187,7 +194,7 @@ func _test_panel() -> void:
 	while at != null and not seen.has(at) and seen.size() < 20:
 		seen.append(at)
 		at = at.find_next_valid_focus()
-	check(at == input and seen.size() == 6, "Tab goes field → emoji → the three conversations → Nói nhanh → field (%d)" % seen.size())
+	check(at == input and seen.size() == 4, "The focus goes field → emoji → Nói nhanh → the prefix → field (%d)" % seen.size())
 	check(seen.all(func(c: Control) -> bool: return panel.is_ancestor_of(c)), "and never leaves the box")
 	panel.close()
 	check(panel.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return b.focus_mode == Control.FOCUS_NONE), "Closed, no button can take Enter or Space from the game")
@@ -199,8 +206,9 @@ func _test_panel() -> void:
 	panel.open()
 	await ticks(2)
 	check(panel.get_global_rect().position.y == ChatPanel.TOUCH_TOP and panel.get_global_rect().end.y <= 172.0, "The open box hangs from the top edge (%s)" % panel.get_global_rect())
-	check(room_target.is_visible_in_tree() and (panel.get_node("%Send") as Button).is_visible_in_tree(), "with where the line goes and Gửi in view")
-	check(room_target.size.y >= ChatPanel.TOUCH_TARGET and room_target.focus_mode == Control.FOCUS_NONE, "in finger-sized buttons")
+	check(prefix.is_visible_in_tree() and (panel.get_node("%Send") as Button).is_visible_in_tree(), "with where the line goes and Gửi in view")
+	check(prefix.size.y >= ChatPanel.TOUCH_TARGET and not prefix.flat and prefix.focus_mode == Control.FOCUS_NONE, "the prefix a finger-sized button there, as no key changes where a line goes")
+	check_eq(input.placeholder_text, ChatPanel.TOUCH_PLACEHOLDER, "and the empty field does not speak of Tab")
 	cell.free()
 
 
@@ -260,25 +268,15 @@ func _test_sending() -> void:
 	panel.start_whisper(12, "Binh")
 	input.text = "riêng nè"
 	input.text_submitted.emit(input.text)
-	check(panel.log_text() == "Chưa gửi: riêng nè" and failed.visible, "A private line waits in its own conversation")
+	check(panel.log_text() == "An: có ai không\nChưa gửi: (Riêng) Tới Binh: riêng nè" and failed.visible, "A private line waits under the log, named with the friend it is for")
 	panel.select(ChatPanel.ROOM)
-	check(panel.log_text() == "An: có ai không" and not failed.visible, "not in the room's")
-	panel.select(12)
+	check(panel.log_text().ends_with("Chưa gửi: (Riêng) Tới Binh: riêng nè") and failed.visible, "and stays in view when the field writes to the room again")
 	(panel.get_node("%Drop") as Button).pressed.emit()
-	check(panel.log_text() == "" and not failed.visible, "Bỏ drops it")
+	check(panel.log_text() == "An: có ai không" and not failed.visible, "Bỏ drops it")
 	check_eq(ChatWiring.room_name("UIT"), "Phòng UIT", "The shared room's name")
 	check_eq(ChatWiring.room_name("UIT2"), "Phòng UIT 2", "an overflow room's")
 	check_eq(ChatWiring.room_name("ABC234"), "Phòng riêng", "a private room's, without its code")
 	cell.free()
-
-
-## The conversations' buttons, left to right; "*" marks the chosen one.
-func _targets(panel: ChatPanel) -> Array:
-	return panel.get_node("%TargetRow").get_children().map(func(b: Button) -> String: return b.text + ("*" if b.button_pressed else ""))
-
-
-func _target(panel: ChatPanel, key: int) -> Button:
-	return panel.get_node("%%TargetRow/Target%d" % key) as Button
 
 
 ## WCAG contrast ratio of two opaque colours.

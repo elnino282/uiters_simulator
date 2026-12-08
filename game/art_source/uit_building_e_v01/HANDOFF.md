@@ -152,7 +152,9 @@ Tạo `.pxo` có hai layer `base_generated` và `touchup` như tòa B. Xuất ra
 ### Thay đổi của v02
 - **Chữ trên mái:**
   - mỗi chữ đứng thẳng, chân chữ xuống bậc theo mép mái che. Kiểu nghiêng hẳn theo mép đọc không ra ở 1x;
-  - hàng sau vẫn lật gương;
+  - hàng sau đọc xuôi như hàng trước (chủ dự án, 8/12; trước đó lật gương như mô hình);
+  - chữ sáng (`n4`) trên nền bảng tối (`cool1`) xuống bậc theo chữ: dòng chữ đã dài 145 px, không đủ chỗ cho nét 2 px,
+    nên độ rõ lấy từ tương phản;
   - khoảng cách giữa các từ là 2 px, chữ I rộng 1 px (tham số `slim_i` trong `sign_font`);
   - chữ bắt đầu cách góc mái 2 px.
 - **Cầu thang xoắn:** trong phần hở có mũi bậc. Phần sửa tay trong Pixelorama thêm trụ giữa và viền nắp.

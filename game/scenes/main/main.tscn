@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://data/locations/loc_toa_a_front.tres" id="6_loc_toa_a"]
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="7_npc"]
 [ext_resource type="Resource" path="res://data/npcs/npc_student_binh.tres" id="9_binh"]
-[ext_resource type="Resource" path="res://data/npcs/npc_student_chi.tres" id="10_chi"]
 [ext_resource type="PackedScene" path="res://scenes/interaction/gate_checkpoint.tscn" id="16_gate_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/world/gate_barrier.tscn" id="17_gate_barrier"]
 [ext_resource type="Resource" uid="uid://riyjm2sk0m30" path="res://data/dialogue/gate_no_card.tres" id="18_gate_no_card"]
@@ -65,6 +64,7 @@
 [ext_resource type="Texture2D" path="res://assets/campus/nha_an/uit_canteen_props_v02.png" id="60_nha_an_props"]
 [ext_resource type="Resource" path="res://data/locations/loc_nha_an_door.tres" id="61_loc_nha_an_door"]
 [ext_resource type="Resource" path="res://data/dialogue/nha_an_preparing.tres" id="62_nha_an_preparing"]
+[ext_resource type="Resource" path="res://data/dialogue/toa_b_closed.tres" id="p91_toa_b_closed"]
 [ext_resource type="PackedScene" path="res://scenes/interaction/interactable.tscn" id="63_interactable"]
 [ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_cafe_voi_v02.png" id="64_cafe_voi"]
 [ext_resource type="Texture2D" path="res://assets/campus/cafe_voi/uit_cafe_voi_props_v02.png" id="65_cafe_voi_props"]
@@ -296,6 +296,151 @@ metadata/note = "Data fence collision. World/GateFrontage owns the frontage coll
 visible = false
 process_mode = 4
 metadata/note = "Generated v01 rows, replaced in this scene by World/GateFrontage. process_mode disabled removes their bodies from physics."
+
+[node name="Tree_tree_e0fe5f2c" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_7e72af32" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_9c38ea49" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_0a86979d" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_53a86380" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_41814c33" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_c9683d4c" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_25cea917" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_d1902ee6" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_2f17ce1c" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_aa84219c" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_bcae7400" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_706206c2" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_e50f218b" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_92ce1e92" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_56073572" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_26db4f19" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_5f561065" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree cluster on the Tòa C plaza beds, replaced by the spaced World/Landscape/ToaC/PlazaTree* (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_d2f24d55" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_7e6b911d" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_7a94a7f4" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_44616fe0" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_0f6013ce" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_cc22da13" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_eca33ee9" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="vegetation_09718fd3" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
+
+[node name="vegetation_2266b0ca" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
+
+[node name="vegetation_8c3f0e03" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
+
+[node name="vegetation_e48cbb80" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
+
+[node name="vegetation_aedfe33d" parent="Phase02/Vegetation"]
+visible = false
+metadata/note = "Layout placeholder (light green patch) left showing on the Tòa C plaza."
 
 [node name="LeftGateLeaf" parent="World/GateAArtSet/Gate"]
 visible = false
@@ -635,7 +780,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-7, -106)
 region_enabled = true
-region_rect = Rect2(963, 721, 8, 73)
+region_rect = Rect2(977, 721, 8, 73)
 
 [node name="UpperCol2" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-18, -1192)
@@ -643,7 +788,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-7, -109)
 region_enabled = true
-region_rect = Rect2(905, 721, 9, 76)
+region_rect = Rect2(919, 721, 9, 76)
 
 [node name="UpperCol3" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(19, -1157)
@@ -651,7 +796,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-8, -109)
 region_enabled = true
-region_rect = Rect2(916, 721, 9, 76)
+region_rect = Rect2(930, 721, 9, 76)
 
 [node name="UpperCol4" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(56, -1122)
@@ -659,7 +804,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-7, -108)
 region_enabled = true
-region_rect = Rect2(927, 721, 9, 76)
+region_rect = Rect2(941, 721, 9, 76)
 
 [node name="UpperCol5" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(93, -1086)
@@ -667,7 +812,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-7, -109)
 region_enabled = true
-region_rect = Rect2(938, 721, 13, 76)
+region_rect = Rect2(952, 721, 13, 76)
 
 [node name="UpperCol6" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(121, -1116)
@@ -675,7 +820,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-1, -108)
 region_enabled = true
-region_rect = Rect2(953, 721, 8, 76)
+region_rect = Rect2(967, 721, 8, 76)
 
 [node name="UpperE02" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(151, -1148)
@@ -683,7 +828,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(0, -423)
 region_enabled = true
-region_rect = Rect2(896, 721, 1, 389)
+region_rect = Rect2(910, 721, 1, 389)
 
 [node name="UpperE03" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(140, -1137)
@@ -691,7 +836,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(0, -433)
 region_enabled = true
-region_rect = Rect2(831, 721, 11, 400)
+region_rect = Rect2(845, 721, 11, 400)
 
 [node name="UpperE04" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(129, -1125)
@@ -699,7 +844,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(0, -433)
 region_enabled = true
-region_rect = Rect2(857, 721, 11, 399)
+region_rect = Rect2(871, 721, 11, 399)
 
 [node name="UpperE05" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(118, -1113)
@@ -707,7 +852,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(0, -434)
 region_enabled = true
-region_rect = Rect2(844, 721, 11, 400)
+region_rect = Rect2(858, 721, 11, 400)
 
 [node name="UpperE06" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(107, -1102)
@@ -715,7 +860,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(0, -433)
 region_enabled = true
-region_rect = Rect2(870, 721, 11, 399)
+region_rect = Rect2(884, 721, 11, 399)
 
 [node name="UpperE07" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(96, -1090)
@@ -723,7 +868,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(0, -434)
 region_enabled = true
-region_rect = Rect2(883, 721, 11, 397)
+region_rect = Rect2(897, 721, 11, 397)
 
 [node name="UpperE08" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(93, -1088)
@@ -731,7 +876,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-1, -424)
 region_enabled = true
-region_rect = Rect2(899, 721, 4, 324)
+region_rect = Rect2(913, 721, 4, 324)
 
 [node name="UpperS00" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-131, -1266)
@@ -739,7 +884,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-11, -494)
 region_enabled = true
-region_rect = Rect2(752, 721, 77, 460)
+region_rect = Rect2(766, 721, 77, 460)
 
 [node name="UpperS01" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-117, -1258)
@@ -747,7 +892,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-14, -496)
 region_enabled = true
-region_rect = Rect2(673, 721, 77, 463)
+region_rect = Rect2(687, 721, 77, 463)
 
 [node name="UpperS02" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-112, -1255)
@@ -755,7 +900,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-5, -549)
 region_enabled = true
-region_rect = Rect2(1210, 0, 119, 516)
+region_rect = Rect2(120, 721, 119, 516)
 
 [node name="UpperS03" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-78, -1251)
@@ -763,7 +908,7 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-18, -546)
 region_enabled = true
-region_rect = Rect2(333, 721, 109, 513)
+region_rect = Rect2(460, 721, 109, 513)
 
 [node name="UpperS04" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-68, -1239)
@@ -771,111 +916,111 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-10, -548)
 region_enabled = true
-region_rect = Rect2(228, 721, 103, 514)
+region_rect = Rect2(241, 721, 103, 514)
 
 [node name="UpperS05" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-55, -1229)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-13, -548)
+offset = Vector2(-13, -552)
 region_enabled = true
-region_rect = Rect2(444, 721, 111, 510)
+region_rect = Rect2(346, 721, 112, 514)
 
 [node name="UpperS06" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-44, -1218)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-11, -550)
+offset = Vector2(-11, -554)
 region_enabled = true
-region_rect = Rect2(1331, 0, 106, 516)
+region_rect = Rect2(1004, 0, 110, 520)
 
 [node name="UpperS07" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-32, -1207)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-12, -553)
+offset = Vector2(-12, -554)
 region_enabled = true
-region_rect = Rect2(444, 0, 109, 519)
+region_rect = Rect2(1116, 0, 110, 520)
 
 [node name="UpperS08" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-20, -1196)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-20, -551)
+offset = Vector2(-20, -553)
 region_enabled = true
-region_rect = Rect2(0, 721, 116, 515)
+region_rect = Rect2(0, 721, 118, 517)
 
 [node name="UpperS09" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(-9, -1185)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-11, -551)
+offset = Vector2(-11, -554)
 region_enabled = true
-region_rect = Rect2(990, 0, 108, 517)
+region_rect = Rect2(1228, 0, 111, 520)
 
 [node name="UpperS10" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(3, -1174)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-12, -551)
+offset = Vector2(-12, -554)
 region_enabled = true
-region_rect = Rect2(666, 0, 108, 518)
+region_rect = Rect2(667, 0, 111, 521)
 
 [node name="UpperS11" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(14, -1163)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-11, -551)
+offset = Vector2(-11, -555)
 region_enabled = true
-region_rect = Rect2(118, 721, 108, 515)
+region_rect = Rect2(1453, 0, 110, 519)
 
 [node name="UpperS12" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(26, -1152)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-12, -551)
+offset = Vector2(-12, -553)
 region_enabled = true
-region_rect = Rect2(776, 0, 106, 518)
+region_rect = Rect2(1341, 0, 110, 520)
 
 [node name="UpperS13" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(37, -1141)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-11, -552)
+offset = Vector2(-11, -556)
 region_enabled = true
-region_rect = Rect2(884, 0, 104, 518)
+region_rect = Rect2(443, 0, 110, 522)
 
 [node name="UpperS14" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(49, -1130)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-12, -553)
+offset = Vector2(-12, -554)
 region_enabled = true
-region_rect = Rect2(334, 0, 108, 520)
+region_rect = Rect2(780, 0, 109, 521)
 
 [node name="UpperS15" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(61, -1119)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-12, -550)
+offset = Vector2(-12, -554)
 region_enabled = true
-region_rect = Rect2(1100, 0, 108, 517)
+region_rect = Rect2(891, 0, 111, 521)
 
 [node name="UpperS16" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(72, -1108)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-12, -552)
+offset = Vector2(-12, -555)
 region_enabled = true
-region_rect = Rect2(555, 0, 109, 519)
+region_rect = Rect2(555, 0, 110, 522)
 
 [node name="UpperS17" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(84, -1097)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-12, -549)
+offset = Vector2(-12, -556)
 region_enabled = true
-region_rect = Rect2(1439, 0, 105, 516)
+region_rect = Rect2(334, 0, 107, 523)
 
 [node name="UpperS18" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(93, -1088)
@@ -883,15 +1028,15 @@ texture = ExtResource("46_toa_e")
 centered = false
 offset = Vector2(-10, -515)
 region_enabled = true
-region_rect = Rect2(557, 721, 68, 475)
+region_rect = Rect2(571, 721, 68, 475)
 
 [node name="UpperSpiral" type="Sprite2D" parent="World/ToaE"]
 position = Vector2(170, -1141)
 texture = ExtResource("46_toa_e")
 centered = false
-offset = Vector2(-24, -500)
+offset = Vector2(-24, -501)
 region_enabled = true
-region_rect = Rect2(627, 721, 44, 467)
+region_rect = Rect2(641, 721, 44, 468)
 
 [node name="TopiaryLeft" type="StaticBody2D" parent="World/ToaE"]
 position = Vector2(-84, -1213)
@@ -3878,10 +4023,6 @@ y_sort_enabled = true
 position = Vector2(-466, -2262)
 definition = ExtResource("9_binh")
 
-[node name="StudentChi" parent="World/NPCs" index="1" unique_id=9401102 instance=ExtResource("7_npc")]
-position = Vector2(-1094, -2178)
-definition = ExtResource("10_chi")
-
 [node name="GateGuard" parent="World/NPCs" instance=ExtResource("7_npc")]
 position = Vector2(22, 8)
 definition = ExtResource("93_guard")
@@ -4459,6 +4600,37 @@ position = Vector2(-430, -1815)
 
 [node name="Conifer2" parent="World/Landscape/ToaC" instance=ExtResource("29_tree_tall")]
 position = Vector2(-395, -1850)
+
+[node name="PlazaTree0" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-451, -2141)
+metadata/note = "PlazaTree0-9 (owner, 2026-12-08): evenly spaced trees in the planting beds of the plaza west of Tòa C, in place of the model's overlapping clusters (hidden Tree_tree_* overrides). Positions are game-only: along the bed axes of the ground v02 overlay."
+
+[node name="PlazaTree1" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-481, -2111)
+
+[node name="PlazaTree2" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-427, -2093)
+
+[node name="PlazaTree3" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-453, -2065)
+
+[node name="PlazaTree4" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-528, -2060)
+
+[node name="PlazaTree5" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-490, -2025)
+
+[node name="PlazaTree6" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-454, -1989)
+
+[node name="PlazaTree7" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-432, -1971)
+
+[node name="PlazaTree8" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-398, -1938)
+
+[node name="PlazaTree9" parent="World/Landscape/ToaC" instance=ExtResource("28_tree_round")]
+position = Vector2(-376, -1919)
 
 [node name="North" type="Node2D" parent="World/Landscape"]
 y_sort_enabled = true
@@ -8560,25 +8732,25 @@ metadata/placement = "owner (chat 2026-12-05): the torii at the back of the Tòa
 position = Vector2(-849, -1444)
 subject_id = &"door_toa_b_front"
 prompt = "Vào Tòa B"
-interact_action = &"interact_alt"
-key_label = "O"
+dialogue = ExtResource("p91_toa_b_closed")
+closed = true
 target_level = &"level_toa_b_g"
 target_spawn = &"entrance"
 leads_to = Array[StringName]([&"level_toa_b_f1"])
 transition = true
-metadata/placement = "owner (chat 2026-12-06, PD-091): at the convex double glass entrance of Tòa B (World/ToaB/Steps), opens Tòa B Floor G with key O or click on prompt + stepped curtain transition."
+metadata/placement = "owner (chat 2026-12-06, PD-091): at the convex double glass entrance of Tòa B (World/ToaB/Steps), leads to Tòa B Floor G + stepped curtain transition. Closed for now (owner, chat 2026-12-08): E plays toa_b_closed; set closed = false to reopen."
 
 [node name="ToaBBackDoor" parent="World" instance=ExtResource("104_level_exit")]
 position = Vector2(-1159, -1824)
 subject_id = &"door_toa_b_west"
 prompt = "Vào Tòa B"
-interact_action = &"interact_alt"
-key_label = "O"
+dialogue = ExtResource("p91_toa_b_closed")
+closed = true
 target_level = &"level_toa_b_g"
 target_spawn = &"exit_elevator_3"
 leads_to = Array[StringName]([&"level_toa_b_f1"])
 transition = true
-metadata/placement = "owner (chat 2026-12-06, PD-091): west facade gate of Tòa B opposite the asphalt T-junction, opens Tòa B Floor G at the left doorway (exit_elevator_3) with key O or click on prompt + stepped curtain transition."
+metadata/placement = "owner (chat 2026-12-06, PD-091): west facade gate of Tòa B opposite the asphalt T-junction, leads to Tòa B Floor G at the left doorway (exit_elevator_3) + stepped curtain transition. Closed for now (owner, chat 2026-12-08): E plays toa_b_closed; set closed = false to reopen."
 
 [node name="BasketballCourts" type="Node2D" parent="World"]
 y_sort_enabled = true
