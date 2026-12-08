@@ -21,5 +21,8 @@ script = ExtResource("2_match")
 [node name="Badminton" type="Node" parent="."]
 script = ExtResource("2_match")
 
+[node name="Pool" type="Node" parent="."]
+script = ExtResource("2_match")
+
 [node name="Classroom" type="Node" parent="."]
 script = ExtResource("3_classroom")

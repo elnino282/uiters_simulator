@@ -257,6 +257,31 @@ covers privacy and blocking between three players, and the two-player demo of `P
    with Về sân when it is back in the room.
 7. A third player at that court who picks Bạn bè 1v1 during the match is told "Sân đang có trận".
 
+### 5c. Online pool on one machine (PD-103)
+
+Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third `NetMatch` node, `Pool`).
+
+1. Server and two client windows as in steps 1 and 2 of section 5 (two different names, both in the room UIT;
+   `-- --net-lag-ms 100` or `200` on a window to try a slow connection).
+2. Both go into Tòa A, up to floor 2, to the same pool table of the game hall, and press E → Bạn bè 1v1. The first to
+   come hosts; the second joins the same lobby. One player alone cannot start: there is no computer seat.
+3. Both press Sẵn sàng and the host presses Bắt đầu. The host breaks, cue ball in hand behind the head string; each
+   shot has 30 seconds.
+4. Check:
+   - **Shot:** the cue goes through the ball at once in the shooter's window and the balls run a moment later in both;
+     at rest both windows show the same table, the same groups and the same turn.
+   - **Aim:** the other window sees the shooter's cue turn.
+   - **Clock:** letting it run out is a foul and gives the other player the cue ball in hand; three in a row forfeit.
+   - **Pause:** Esc opens the pause; the match runs on.
+5. End of the game: both windows show the result with "Máy chủ đã nhận kết quả" and how the game ended. Đấu lại leads
+   back to the table's lobby, where the first to press waits; in the next game the other player breaks.
+6. Dropping out: close one window while the balls run. The other window reads "… mất kết nối · chờ nối lại", the balls
+   run to rest and the shot is judged; the shot clock stands while it is the absent player's turn. Reopen the window
+   within 45 seconds, log in with the same name and join the room UIT: the match is on screen again with the table as
+   it stands. After 45 seconds the absent player has lost. With both windows gone until then, the match is dropped and
+   not saved. Esc → Rời trận is a loss at once.
+7. A third player at that table who picks Bạn bè 1v1 during the match is told "Bàn đang có trận".
+
 ## 6. Menu and friends on one machine (G10)
 
 1. Server and two windows as in section 5 (example names: Minh Khoa and Bao Ngoc), both in the room UIT.

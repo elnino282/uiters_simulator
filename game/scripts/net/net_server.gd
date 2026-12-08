@@ -69,8 +69,8 @@ var progress: ServerProgress
 var scores: ServerScores
 var piano: ServerPiano
 var piano_duet: ServerPianoDuet
-var matches: ServerMatches
-var badminton_matches: ServerBadmintonMatches
+## The online matches of basketball, badminton and pool.
+var match_hub: ServerMatchHub
 var classroom: ServerClassroom
 var friends: ServerFriends
 var meets: ServerMeets
@@ -164,13 +164,9 @@ func start() -> Error:
 	piano = ServerPiano.new(lobby, scores, room_of, members)
 	scores.round_recorded.connect(piano.round_recorded)
 	piano_duet = ServerPianoDuet.new(lobby, scores, piano, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
-	matches = ServerMatches.new(lobby, login, accounts, scores, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
-	if not get_tree().physics_frame.is_connected(matches.tick):
-		get_tree().physics_frame.connect(matches.tick)
-	badminton_matches = ServerBadmintonMatches.new(lobby, login, accounts, scores, room_of, func(peer_id: int) -> String: return _names.get(peer_id, ""))
-	badminton_matches.leave_other = matches.leave
-	if not get_tree().physics_frame.is_connected(badminton_matches.tick):
-		get_tree().physics_frame.connect(badminton_matches.tick)
+	match_hub = ServerMatchHub.new(lobby, login, accounts, scores, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	if not get_tree().physics_frame.is_connected(match_hub.tick):
+		get_tree().physics_frame.connect(match_hub.tick)
 	classroom = ServerClassroom.new(lobby, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	classroom.scores = scores
 	classroom.demo = class_demo
@@ -180,8 +176,9 @@ func start() -> Error:
 		get_tree().physics_frame.connect(classroom.tick)
 	drl = ServerDrl.new(lobby, accounts, login, progress, daily, room_of)
 	scores.round_recorded.connect(drl.on_round)
-	matches.match_saved.connect(drl.on_match)
-	badminton_matches.match_saved.connect(drl.on_match.bind(BadmintonScoreGame.GAME))
+	match_hub.basketball.match_saved.connect(drl.on_match)
+	match_hub.badminton.match_saved.connect(drl.on_match.bind(BadmintonScoreGame.GAME))
+	match_hub.pool.match_saved.connect(drl.on_match.bind(PoolScoreGame.GAME))
 	classroom.lesson_saved.connect(drl.on_lesson)
 	progress.progress_changed.connect(drl.on_progress)
 	daily.forced_event = event_now
@@ -210,12 +207,12 @@ func start() -> Error:
 	moderation.cut = func(a: int, b: int) -> void:
 		meets.cut(a, b)
 		for pair: Array in [[a, b], [b, a]]:
-			matches.uninvite(pair[0], pair[1])
+			match_hub.basketball.uninvite(pair[0], pair[1])
 			meets.revoke_match(pair[0], pair[1])
 	friends.screen = chat.screen
 	friends.already_sent = chat.already_sent
 	chat.account_of = login.account_of
-	matches.blocked = moderation.is_blocked
+	match_hub.basketball.blocked = moderation.is_blocked
 	piano.blocked = moderation.is_blocked
 	piano.muted_until = moderation.muted_until
 	piano_duet.blocked = moderation.is_blocked
@@ -248,10 +245,8 @@ func stop() -> void:
 	api.multiplayer_peer.close()
 	api.multiplayer_peer = OfflineMultiplayerPeer.new()
 	api = null
-	if matches != null and get_tree().physics_frame.is_connected(matches.tick):
-		get_tree().physics_frame.disconnect(matches.tick)
-	if badminton_matches != null and get_tree().physics_frame.is_connected(badminton_matches.tick):
-		get_tree().physics_frame.disconnect(badminton_matches.tick)
+	if match_hub != null and get_tree().physics_frame.is_connected(match_hub.tick):
+		get_tree().physics_frame.disconnect(match_hub.tick)
 	if meets != null and get_tree().physics_frame.is_connected(meets.tick):
 		get_tree().physics_frame.disconnect(meets.tick)
 	if classroom != null and get_tree().physics_frame.is_connected(classroom.tick):
@@ -287,22 +282,7 @@ func _open_room(code: String) -> NetRoom:
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
 		room.piano_clap_submitted.connect(piano.clap.bind(code))
 		room.piano_duet_asked.connect(piano_duet.ask.bind(code))
-		room.match.open_requested.connect(matches.open.bind(code))
-		room.match.team_requested.connect(matches.choose_team)
-		room.match.ready_requested.connect(matches.set_ready)
-		room.match.start_requested.connect(matches.start)
-		room.match.leave_requested.connect(matches.leave)
-		room.match.spectate_requested.connect(matches.spectate.bind(code))
-		room.match.invite_requested.connect(matches.invite.bind(code))
-		room.match.rating_requested.connect(matches.send_rating.bind(code))
-		room.match.input_received.connect(matches.input)
-		# Opening a lobby of one game leaves the other's (PD-101).
-		room.match.open_requested.connect(func(peer_id: int, _court: String, _mode: String) -> void: badminton_matches.leave(peer_id))
-		room.badminton.open_requested.connect(badminton_matches.open.bind(code))
-		room.badminton.ready_requested.connect(badminton_matches.set_ready)
-		room.badminton.start_requested.connect(badminton_matches.start)
-		room.badminton.leave_requested.connect(badminton_matches.leave)
-		room.badminton.input_received.connect(badminton_matches.input)
+		match_hub.bind_room(room, code)
 		room.classroom.sit_requested.connect(classroom.sit.bind(code))
 		room.classroom.stand_requested.connect(classroom.stand.bind(code))
 		room.classroom.answer_received.connect(classroom.answer.bind(code))
@@ -444,7 +424,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	_send_count(code)
 	chat.announce(code, members(code), ChatRules.JOINED_FORMAT % _names[peer_id])
 	room_joined.emit(peer_id, code)
-	matches.member_ready(peer_id, login.account_of(peer_id), code)
+	match_hub.member_ready(peer_id, login.account_of(peer_id), code)
 	friends.presence_changed(login.account_of(peer_id))
 	_refresh_daily(peer_id)
 	drl.on_room_ready(peer_id)
@@ -463,8 +443,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	_arriving.erase(peer_id)
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
-	matches.peer_left(peer_id)
-	badminton_matches.leave(peer_id)
+	match_hub.peer_left(peer_id, dropped)
 	meets.left(peer_id)
 	classroom.peer_left(peer_id)
 	chat.forget(peer_id)

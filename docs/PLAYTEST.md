@@ -189,8 +189,8 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
   không. Chọn **Ở lại tầng 1** thì không đi; chọn **Lên tầng 2** thì màn chuyển cảnh chạy và nhân vật đứng ở đầu đúng
   cầu thang đó trên tầng 2. Thang 2 vẫn báo tầng trên chưa mở.
 - Từ thang 3: nhìn thấy vách kính màu, cửa WC (bấm **E** đọc biển), ban công có lan can đen và chậu cây ở mép dưới.
-- Sảnh trò chơi: 4 bàn bida dọc cửa sổ, 3 bàn bi lắc và xe đạp tập trước tường panel cam xanh. Bấm **E** ở từng bàn:
-  báo minigame bida, bi lắc đang làm. Không đi xuyên bàn.
+- Sảnh trò chơi: 4 bàn bida dọc cửa sổ, 3 bàn bi lắc và xe đạp tập trước tường panel cam xanh. Bấm **E** ở bàn bida:
+  mở minigame bida (mục Chơi thử bida); ở bàn bi lắc: báo minigame đang làm. Không đi xuyên bàn.
 - Thang đỏ lên gác lửng: không leo được, bấm **E** ở chân thang báo gác lửng chưa mở. Đi vào dưới gác lửng: tấm gác mờ đi
   để thấy nhân vật, đi ra thì hiện lại.
 - Đi tiếp sang sảnh học tập phía nam, tới thang 1 (tủ chữa cháy, bấm **E**), rồi vòng lên sảnh học tập phía đông, sảnh
@@ -200,6 +200,36 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
 - Hai người cùng phòng (cần server mới): người ở tầng 1 và người ở tầng 2 không thấy nhau; hai người cùng ở tầng 2 thấy
   nhau.
 - Trên điện thoại: đi vài vòng tầng 2, để ý FPS (thêm một ảnh nền lớn 1600×704).
+
+## Chơi thử bida
+
+Luật và điều khiển: [POOL.md](POOL.md). Chưa ai chơi bằng tay; ghi lại mọi chỗ thấy lạ.
+
+**Đấu máy (không cần server).** Lên Tòa A tầng 2, tới một bàn bida, bấm **E** → Đấu máy 1v1 → chọn mức → Đã hiểu, vào trận.
+
+- Đặt bi cái sau vạch đầu bàn (kéo bi trắng, hoặc **L** rồi W A S D), ngắm (kéo trên bàn hoặc A / D, giữ Shift để ngắm
+  tinh), kéo thanh lực bên trái xuống rồi thả (hoặc W / S rồi **J**). Cú phá mạnh: bi tản ra, không bi nào chồng lên
+  nhau hay lọt ra ngoài băng, màn rung nhẹ, nghe tiếng gậy, tiếng bi và tiếng băng.
+- Xoáy: kéo chấm đỏ trên bi trắng ở góc phải. Đánh dưới tâm vào một bi thẳng hàng: bi cái lùi lại; trên tâm: đi tiếp;
+  giữa: dừng. Xoáy ngang: bi cái bật khỏi băng lệch về phía xoáy.
+- Đường ngắm: vòng bi ma ở chỗ chạm, vạch hướng bi mục tiêu và vạch hướng bi cái; ngắm vào bi của đối thủ (sau khi đã
+  chia nhóm) thì hiện dấu cấm.
+- Luật: bi đầu tiên vào lỗ sau cú phá quyết định trơn hay sọc (chữ lớn trên bàn); đánh trượt hết mọi bi là lỗi và máy
+  được đặt bi cái; đưa bi 8 vào lỗ khi nhóm chưa hết là thua; hết nhóm rồi đưa bi 8 vào là thắng.
+- Máy: Dễ hay đánh lệch; Khó ít khi trượt cú thẳng và dùng xoáy. Máy "nghĩ" một hai giây rồi mới đánh, màn không khựng.
+- Kết quả: điểm là số bi của mỗi bên, có dòng lý do kết thúc; Đấu lại xếp bàn mới; Rời bàn về lại tầng 2.
+
+**Online 1v1 (cần server mới, hai cửa sổ).** Làm theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 5c: phòng chờ, cú đánh khớp ở
+hai cửa sổ, đồng hồ 30 giây, đóng một cửa sổ giữa cú đánh rồi mở lại trong 45 giây, Rời trận, Đấu lại đổi người phá.
+
+**Đo bản Web (chưa đo).** Feature tag `pool_playtest` đổi scene chính sang scene chơi thử
+(`scenes/minigames/pool/prototype.tscn`; chưa có preset export riêng): trong Godot mở Project → Export → Web, thêm
+`pool_playtest` vào Custom Features, xuất ra một thư mục riêng (ví dụ `builds/pool/`) rồi bỏ thay đổi của
+`export_presets.cfg`. Mở bản đó trên Chrome máy bàn và trên một điện thoại Android tầm trung, bật "Đo thời gian tick",
+phá mạnh năm lần và đọc dòng đo (trung bình và xấu nhất).
+Ngưỡng: chậm nhất ≤ 6 ms trên máy bàn, ≤ 10 ms trên điện thoại ([POOL.md](POOL.md) mục 9). Trên điện thoại thử thêm:
+kéo ngắm, kéo thanh lực, kéo chấm xoáy, hai nút mũi tên chỉnh ngắm, nút II; các nút không bị tai thỏ che.
+Scene chơi thử trên máy: mở scene đó trong Godot rồi bấm F6.
 
 ## Kiểm tra trên điện thoại thật
 

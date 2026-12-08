@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="VersusSounds" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_sounds.gd" id="1_sounds"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/cue.wav" id="2_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_hard.wav" id="3_ball_hard"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/ball.wav" id="4_ball"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_soft.wav" id="5_ball_soft"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/cushion.wav" id="6_cushion"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/pocket.wav" id="7_pocket"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/foul.wav" id="8_foul"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/win.wav" id="9_win"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/lose.wav" id="10_lose"]
+
+[resource]
+script = ExtResource("1_sounds")
+cues = Dictionary[StringName, AudioStream]({
+&"cue": ExtResource("2_cue"),
+&"ball_hard": ExtResource("3_ball_hard"),
+&"ball": ExtResource("4_ball"),
+&"ball_soft": ExtResource("5_ball_soft"),
+&"cushion": ExtResource("6_cushion"),
+&"pocket": ExtResource("7_pocket"),
+&"foul": ExtResource("8_foul"),
+&"win": ExtResource("9_win"),
+&"lose": ExtResource("10_lose")
+})
+cue_db = Dictionary[StringName, float]({
+&"cue": -2.0,
+&"ball_hard": -1.0,
+&"ball": -3.0,
+&"ball_soft": -6.0,
+&"cushion": -4.0,
+&"pocket": -2.0,
+&"foul": -8.0,
+&"win": -6.0,
+&"lose": -8.0
+})
+voices = 8
+metadata/note = "PD-102: every sound is synthesised by tools/audio/make_pl_sfx.py. No crowd and no music: a pool table is quiet. PoolScreen picks the ball cue from the speed of the hardest hit of a tick."

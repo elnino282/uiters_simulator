@@ -5,7 +5,7 @@ extends SceneTreeTest
 ## stair 2 stays closed; stair 3 down first, stair 1 down second, both asking first; spawns on clear floor and out of
 ## the stairs' reach; a walk from stair 3 reaches every band, the balcony, the space under the mezzanine, every game
 ## table and every sign, and never enters a closed block or the mezzanine stair; the filmed order along the south
-## (stair 3, the game hall, the mezzanine, stair 1); each game table waits for its minigame; the mezzanine fades over
+## (stair 3, the game hall, the mezzanine, stair 1); each pool table opens pool and the other game tables wait for their minigames; the mezzanine fades over
 ## the player; the follow camera's limits; the climb campus → floor 1 → stair 1 up → floor 2 → stair 3 down →
 ## floor 1 → campus in the shell, declining once; and the server placing a member on floor 2.
 
@@ -146,15 +146,21 @@ func _test_layout() -> void:
 		var inside := (BLOCKS[block] as Rect2).grow(-4.0)
 		check(not reached.keys().any(func(cell: Vector2) -> bool: return inside.has_point(cell)), "Nobody walks into the %s" % block)
 
-	# The game tables wait for their minigames: one spot each, reachable, a line that says so.
+	# The game tables: one spot each, reachable. A pool table opens its minigame (PD-102); the others say theirs is coming.
 	for label: String in TABLES:
 		var count := 0
 		for spot: Node in level.get_children():
 			if spot.name.begins_with(label) and spot is Interactable:
 				var it := spot as Interactable
 				count += 1
-				check(it.subject_id == TABLES[label][0] and it.dialogue != null and it.dialogue.lines[0].text.contains("sắp có"),
-						"%s says its minigame is coming" % it.name)
+				if it is MinigameEntry:
+					var entry := it as MinigameEntry
+					check(label == "Billiards" and it.subject_id == TABLES[label][0] and entry.game_id == &"pool"
+							and entry.court_id == StringName("loc_pool_toa_a_%d" % count) and facade.minigame_entries.has(entry),
+							"%s opens pool at its table, and the shell is told of it" % it.name)
+				else:
+					check(it.subject_id == TABLES[label][0] and it.dialogue != null and it.dialogue.lines[0].text.contains("sắp có"),
+							"%s says its minigame is coming" % it.name)
 				check(_reaches(reached, it.global_position, REACH * 0.75), "The walk reaches %s" % it.name)
 		check_eq(count, TABLES[label][1], "%s tables as filmed" % label)
 	var billiards := level.get_node("Billiards1") as Node2D

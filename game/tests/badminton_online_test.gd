@@ -100,9 +100,9 @@ func _connect(key: String, display_name: String) -> bool:
 func _start(first: String = "A", second: String = "B") -> BadmintonServerMatch:
 	var before := [starts[first].size(), starts[second].size()]
 	_bd(first).open(COURT, MODE)
-	await _wait(func() -> bool: return server.badminton_matches.match_at("UIT", COURT) != null)
+	await _wait(func() -> bool: return server.match_hub.badminton.match_at("UIT", COURT) != null)
 	_bd(second).open(COURT, MODE)
-	var found := server.badminton_matches.match_at("UIT", COURT)
+	var found := server.match_hub.badminton.match_at("UIT", COURT)
 	await _wait(func() -> bool: return found.people().size() == 2)
 	_bd(first).set_ready(true)
 	_bd(second).set_ready(true)
@@ -135,7 +135,7 @@ func _test_lobby_and_start() -> void:
 	check(str(state.mode) == "friend_1v1" and int(state.host) == _peer("A") and (state.seats as Array).size() == 2
 			and str(state.seats[0].name) == "Minh Khoa" and state.seats[1].npc and not state.rated and not state.can_start,
 			"and gets its state: hosted by A, a free seat, unrated, not ready to start")
-	var found := server.badminton_matches.match_at("UIT", COURT)
+	var found := server.match_hub.badminton.match_at("UIT", COURT)
 	_bd("A").set_ready(true)
 	_bd("A").start()
 	await ticks(10)
@@ -157,12 +157,12 @@ func _test_lobby_and_start() -> void:
 	check(first.phase == Phase.COUNTDOWN and first.countdown_left > 0, "of a match in its 3-2-1")
 	_bd("C").open(COURT, MODE)
 	check(await _wait(func() -> bool: return refusals["C"].size() == 2) and refusals["C"][1][0] == ServerMatches.Refusal.BUSY, "The court is busy for a third member")
-	check(server.matches.match_at("UIT", COURT) == null and basketball_heard["A"].is_empty() and basketball_heard["B"].is_empty(),
+	check(server.match_hub.basketball.match_at("UIT", COURT) == null and basketball_heard["A"].is_empty() and basketball_heard["B"].is_empty(),
 			"None of it is a basketball match or reaches the basketball NetMatch")
 
 
 func _test_play_and_result() -> void:
-	var found := server.badminton_matches.match_at("UIT", COURT)
+	var found := server.match_hub.badminton.match_at("UIT", COURT)
 	found.sim.countdown_left = 1
 	await _wait(func() -> bool: return found.sim.phase != Phase.COUNTDOWN)
 	found.sim.put_in_play(Vector2(200, 60), Vector2.ZERO, 1)
@@ -173,7 +173,7 @@ func _test_play_and_result() -> void:
 	check(await _wait(func() -> bool: return found.sim.players[0].feet.x > from + 20.0), "A's masks move its player on the server")
 	check(await _wait(func() -> bool: return snapshots["A"].size() > 3 and int(snapshots["A"].back()[0]) > 0), "The snapshots come back, answering the masks")
 	check(int(snapshots["B"].back()[0]) == 0, "B, who sent nothing, has nothing answered")
-	var saved := record(server.badminton_matches.match_saved)
+	var saved := record(server.match_hub.badminton.match_saved)
 	var matches := server.accounts.match_count()
 	var drl := server.accounts.drl_sum(_account("A"))
 	_decide(found)
@@ -191,7 +191,7 @@ func _test_play_and_result() -> void:
 	check(server.accounts._select("SELECT COUNT(*) AS n FROM ratings WHERE game = ?", [GAME])[0].n == 0, "No rating is kept for badminton")
 	check(saved.size() == 1 and (saved[0][1] as Array).size() == 2 and saved[0][1][0].won and not saved[0][1][1].won, "The ĐRL ledger hears of it")
 	check(server.accounts.drl_sum(_account("A")) > drl, "and the winner gets ĐRL for it")
-	check(server.badminton_matches.match_at("UIT", COURT) == null, "The court is free at once")
+	check(server.match_hub.badminton.match_at("UIT", COURT) == null, "The court is free at once")
 
 
 func _test_leaving_is_a_loss() -> void:
@@ -208,7 +208,7 @@ func _test_leaving_is_a_loss() -> void:
 
 
 func _test_failed_save() -> void:
-	var saved := record(server.badminton_matches.match_saved)
+	var saved := record(server.match_hub.badminton.match_saved)
 	var matches := server.accounts.match_count()
 	var count := results["A"].size()
 	check(server.accounts._exec("CREATE TRIGGER refuse BEFORE INSERT ON match_players WHEN NEW.seat = 1 BEGIN SELECT RAISE(ABORT, 'test'); END"), "(the database refuses the second player's row)")
@@ -242,7 +242,7 @@ func _stand_at_court(game: GameShell) -> void:
 
 func _test_shell() -> void:
 	var game := await _shell("Thanh Tam")
-	var badminton := game.badminton
+	var badminton := game.minigames.badminton
 	var said := record(badminton.notice)
 	check(badminton.open(COURT), "The badminton court opens")
 	var kinds := badminton.screen as BadmintonModeMenu
@@ -263,7 +263,7 @@ func _test_shell() -> void:
 	check(screen.is_online() and screen.client.my_seat == 0 and badminton.is_online_match() and screen.page == BadmintonScreen.Page.LIVE, "as an online match on the host's seat")
 	check(game.gameplay.modes.current() == ModeController.Mode.MINIGAME, "still in MINIGAME")
 	check_eq(str(screen.get_node("%Score").get(&"text")), "Bạn   0  –  0   Minh Khoa", "The strip names both sides")
-	var found := server.badminton_matches.match_at("UIT", COURT)
+	var found := server.match_hub.badminton.match_at("UIT", COURT)
 	var tick := screen.sim.ticks
 	check(await _wait(func() -> bool: return screen.sim.ticks > tick + 30) and absi(screen.sim.ticks - found.sim.ticks) < 30, "The view follows the server")
 	found.sim.countdown_left = 1
@@ -292,19 +292,19 @@ func _test_shell() -> void:
 	(result.get_node("%Rematch") as Button).pressed.emit()
 	(result.get_node("%Rematch") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return badminton.screen is VersusLobby), "Đấu lại goes to the lobby")
-	var again := server.badminton_matches.match_at("UIT", COURT)
+	var again := server.match_hub.badminton.match_at("UIT", COURT)
 	check(again.phase == BadmintonServerMatch.Phase.LOBBY and again.people().size() == 1, "which holds the player once, however often it was pressed")
 	await tap_action(&"pause")
-	check(await _wait(func() -> bool: return badminton.screen is BadmintonModeMenu and server.badminton_matches.match_at("UIT", COURT) == null), "Esc leaves the lobby for Kiểu đấu, and the server's lobby is gone")
+	check(await _wait(func() -> bool: return badminton.screen is BadmintonModeMenu and server.match_hub.badminton.match_at("UIT", COURT) == null), "Esc leaves the lobby for Kiểu đấu, and the server's lobby is gone")
 
 	# Joining second: the right half.
 	_bd("A").open(COURT, MODE)
-	await _wait(func() -> bool: return server.badminton_matches.match_at("UIT", COURT) != null)
+	await _wait(func() -> bool: return server.match_hub.badminton.match_at("UIT", COURT) != null)
 	(badminton.screen.get_node("%Friend1v1") as Button).pressed.emit()
 	await _wait(func() -> bool: return badminton.screen is VersusLobby)
 	(badminton.screen.get_node("%Ready") as Button).button_pressed = true
 	_bd("A").set_ready(true)
-	found = server.badminton_matches.match_at("UIT", COURT)
+	found = server.match_hub.badminton.match_at("UIT", COURT)
 	await _wait(func() -> bool: return found.can_start())
 	_bd("A").start()
 	check(await _wait(func() -> bool: return badminton.screen is BadmintonVersusScreen), "A hosts and starts: the match shows")
@@ -319,7 +319,7 @@ func _test_shell() -> void:
 	(badminton.screen.get_node("%Rematch") as Button).pressed.emit()
 	await _wait(func() -> bool: return badminton.screen is VersusLobby)
 	_bd("A").open(COURT, MODE)
-	found = server.badminton_matches.match_at("UIT", COURT)
+	found = server.match_hub.badminton.match_at("UIT", COURT)
 	await _wait(func() -> bool: return found.people().size() == 2)
 	_bd("A").set_ready(true)
 	(badminton.screen.get_node("%Ready") as Button).button_pressed = true
@@ -338,7 +338,7 @@ func _test_shell() -> void:
 
 func _test_shell_connection() -> void:
 	var game := await _shell("Hoai An")
-	var badminton := game.badminton
+	var badminton := game.minigames.badminton
 	var said := record(badminton.notice)
 	var peer_of := func() -> int: return game.net.api.get_unique_id()
 	# In the lobby.
@@ -353,7 +353,7 @@ func _test_shell_connection() -> void:
 	check(badminton.screen == lobby, "Cut off, the lobby's buttons do nothing")
 	check(await _wait(func() -> bool: return badminton.screen is BadmintonModeMenu), "Back in the room the lost seat leads to Kiểu đấu")
 	check(said.any(func(entry: Array) -> bool: return entry[0] == BadmintonWiring.LOBBY_GONE), "which says why")
-	check(server.badminton_matches.match_at("UIT", COURT) == null, "The server's lobby went with the connection")
+	check(server.match_hub.badminton.match_at("UIT", COURT) == null, "The server's lobby went with the connection")
 	# In a match.
 	await _wait(func() -> bool: return server.lobby.room("UIT").player_node(peer_of.call()) != null)
 	_stand_at_court(game)
@@ -361,7 +361,7 @@ func _test_shell_connection() -> void:
 	(badminton.screen.get_node("%Friend1v1") as Button).pressed.emit()
 	await _wait(func() -> bool: return badminton.screen is VersusLobby)
 	_bd("A").open(COURT, MODE)
-	var found := server.badminton_matches.match_at("UIT", COURT)
+	var found := server.match_hub.badminton.match_at("UIT", COURT)
 	await _wait(func() -> bool: return found != null and found.people().size() == 2)
 	_bd("A").set_ready(true)
 	(badminton.screen.get_node("%Ready") as Button).button_pressed = true
@@ -387,4 +387,4 @@ func _test_dropping_is_a_loss() -> void:
 	server.api.multiplayer_peer.disconnect_peer(_peer("C"))
 	check(await _wait(func() -> bool: return results["A"].size() > count), "A player whose connection ends has lost")
 	check(int(results["A"].back()[0].winner) == 0 and results["A"].back()[0].forfeit and found.phase == BadmintonServerMatch.Phase.ENDED, "by forfeit, at once: nobody takes the seat or comes back to it")
-	check(server.badminton_matches.match_at("UIT", COURT) == null, "The court is free")
+	check(server.match_hub.badminton.match_at("UIT", COURT) == null, "The court is free")

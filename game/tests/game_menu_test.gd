@@ -210,11 +210,11 @@ func _test_not_in_other_modes() -> void:
 			await tap_action(&"interact")
 			await ticks(30)
 	check(gameplay.modes.is_exploring(), "(the dialogue is over)")
-	check(game.basketball.open(&"loc_basketball_court_1"), "A minigame opens")
+	check(game.minigames.basketball.open(&"loc_basketball_court_1"), "A minigame opens")
 	await _tap_key(KEY_M)
 	check(not map.visible and not menu.visible, "M does nothing in a minigame")
 	await tap_action(&"pause")
-	check(not game.basketball.is_open() and not wardrobe.visible and not menu.visible, "Esc there belongs to the minigame, not to the menu")
+	check(not game.minigames.basketball.is_open() and not wardrobe.visible and not menu.visible, "Esc there belongs to the minigame, not to the menu")
 
 
 func _test_exploration_and_notebook() -> void:

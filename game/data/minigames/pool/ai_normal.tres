@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PoolAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pool/ai/pool_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_id = &"normal"
+display_name = "Vừa"
+rival_name = "Khoa"
+aim_error = 0.45
+power_error = 0.07
+mistake_chance = 0.14
+break_power = 0.95
+trials = 4
+powers = PackedFloat32Array(0.35, 0.6)
+use_spin = false
+position_weight = 0.25
+safety_weight = 0.3
+max_cut = 62.0
+think_ticks_min = 50
+think_ticks_max = 110
+guide = 0.7

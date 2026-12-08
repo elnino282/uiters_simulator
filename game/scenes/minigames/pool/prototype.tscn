@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_prototype.gd" id="1_proto"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/pool/pool_match.tscn" id="2_match"]
+
+[sub_resource type="StyleBoxFlat" id="card"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.93, 0.9, 0.82, 1)
+border_width_top = 4
+border_color = Color(0.03, 0.33, 0.82, 1)
+shadow_color = Color(0.1, 0.14, 0.16, 0.8)
+shadow_size = 2
+shadow_offset = Vector2(3, 4)
+
+[node name="Pool" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_proto")
+
+[node name="Match" parent="." instance=ExtResource("2_match")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Perf" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 232.0
+offset_top = 34.0
+offset_right = 408.0
+offset_bottom = 52.0
+theme_type_variation = &"OnlineOnDark"
+horizontal_alignment = 1
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.12, 0.17, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Shade"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Shade/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Setup" type="VBoxContainer" parent="Shade/Center/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Heading" type="Label" parent="Shade/Center/Panel/Setup"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "UIT 8-Ball Pool"
+horizontal_alignment = 1
+
+[node name="Rival" type="OptionButton" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ShowPerf" type="CheckButton" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Đo thời gian tick"
+
+[node name="Legend" type="Label" parent="Shade/Center/Panel/Setup"]
+layout_mode = 2
+theme_type_variation = &"UiInkLabel"
+text = "Kéo trên bàn để xoay gậy · kéo thanh lực xuống rồi thả để đánh
+Bi trắng góc phải: đặt chấm đỏ để đánh xoáy
+Bi trơn 1–7, bi sọc 9–15 · hết nhóm của mình mới được đánh bi 8
+Phạm lỗi: đối thủ được đặt bi cái ở bất kỳ đâu"
+horizontal_alignment = 1
+
+[node name="Start" type="Button" parent="Shade/Center/Panel/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Vào trận"
+
+[node name="Break" type="VBoxContainer" parent="Shade/Center/Panel"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="BreakHeading" type="Label" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+horizontal_alignment = 1
+
+[node name="Reason" type="Label" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiInkLabel"
+horizontal_alignment = 1
+
+[node name="Stats" type="Label" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UiInkLabel"
+horizontal_alignment = 1
+
+[node name="Replay" type="Button" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Đấu lại"
+
+[node name="SetupButton" type="Button" parent="Shade/Center/Panel/Break"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Về bàn thử"

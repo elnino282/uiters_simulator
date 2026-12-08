@@ -132,7 +132,7 @@ more and lengths are compressed, as on floor 1. The owner approved the greybox (
 | Which side of the building each zone lies on, the widths of the bands, the closed middle block | **inferred**; the owner approved the greybox (chat 2026-12-06) | chat 2026-12-06 |
 | Only stairs 1 and 3 link floors 1 and 2; stair 2 is not drawn on floor 2 | **owner** (chat 2026-12-06) | chat 2026-12-06 |
 | The mezzanine is drawn but closed; the flights up to floor 3 are drawn closed | **owner** (mezzanine, chat 2026-12-06); floor 3 **game-only** | chat 2026-12-06 |
-| The billiards, foosball and table-tennis tables say their minigame is coming | **owner** (chat 2026-12-06); the minigames are future work | chat 2026-12-06 |
+| The four billiard tables open the pool minigame (PD-102); the foosball and table-tennis tables say their minigame is coming | **owner** (chat 2026-12-06 and 2026-12-09); foosball and table tennis are future work | chat 2026-12-06, 2026-12-09 |
 | Real dimensions, the rooms of the middle block, room names and numbers, the poster texts, what is on the mezzanine | **unknown**; not legible or not filmed (plates drawn blank) | — |
 
 Tòa C classroom door and interior (C1, PD-067, 2026-11-23, game-only and unverified):

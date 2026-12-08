@@ -13,7 +13,7 @@ signal back_requested
 ## Học chơi (G8T-5, PD-065), shown with Đã hiểu, vào trận.
 signal tutorial_requested
 
-enum LayoutKind { BASKETBALL, FOOTBALL, BADMINTON }
+enum LayoutKind { BASKETBALL, FOOTBALL, BADMINTON, POOL }
 
 const INK := Color("222034")
 const COURT_GREEN := Color("527a49")
@@ -62,7 +62,7 @@ func _build_android_diagram() -> void:
 	_mini_layout.draw.connect(_draw_mini_layout)
 	wrap.add_child(_mini_layout)
 	var note := Label.new()
-	note.text = "Đa chạm: giữ nhiều nút cùng lúc."
+	note.text = "Chạm thẳng vào bàn, thanh lực và bi xoáy." if layout_kind == LayoutKind.POOL else "Đa chạm: giữ nhiều nút cùng lúc."
 	note.theme_type_variation = &"OnlineMeta"
 	note.custom_minimum_size = Vector2(170, 0)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -86,6 +86,16 @@ func _draw_mini_layout() -> void:
 	_mini_layout.draw_rect(r.grow(-1), COURT_GREEN)
 	var font := _mini_layout.get_theme_default_font()
 	var fsize := 16
+	if layout_kind == LayoutKind.POOL:
+		# The table in the middle, the power bar on the left; on the right the spin picker, the two turns, II.
+		_mini_box(_mini_layout, Rect2(26, 22, r.size.x - 52, r.size.y - 44), INK)
+		_mini_box(_mini_layout, Rect2(6, 14, 12, r.size.y - 28), BTN_FACE)
+		_mini_box(_mini_layout, Rect2(r.size.x - 20, 6, 14, 14), SUPER_RED)
+		_mini_box(_mini_layout, Rect2(r.size.x - 20, 30, 14, 14), BTN_FACE)
+		_mini_box(_mini_layout, Rect2(r.size.x - 20, 46, 14, 14), BTN_FACE)
+		_mini_box(_mini_layout, Rect2(r.size.x - 20, r.size.y - 20, 14, 14), BTN_FACE)
+		_mini_layout.draw_string(font, Vector2(r.size.x - 18, r.size.y - 8), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
+		return
 	# Left directions
 	_mini_box(_mini_layout, Rect2(4, r.size.y - 20, 14, 14), BTN_FACE)
 	_mini_box(_mini_layout, Rect2(20, r.size.y - 20, 14, 14), BTN_FACE)

@@ -64,7 +64,7 @@ func run_tests() -> void:
 	player.global_position = PLACES.seats[SEAT_A] + PLACES.stand_offset
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.call(a_id).net_position.distance_to(player.global_position) < 2.0), "and walks to seat 9")
 	facade.minigame_entries[SEAT_A].interact(player)
-	var wiring := game.classroom
+	var wiring := game.minigames.classroom
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.seat == SEAT_A), "E on the seat: the server seats A there")
 	check(player.is_sitting() and player.global_position == PLACES.seats[SEAT_A] and player.paperdoll().facing == &"up", "A sits facing the board")
 	check(game.gameplay.modes.current() == ModeController.Mode.MINIGAME and wiring.screen != null and wiring.screen.visible, "with the controls held and the HUD up")

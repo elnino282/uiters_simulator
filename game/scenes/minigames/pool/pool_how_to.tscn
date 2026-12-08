@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_how_to.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_table_view.gd" id="2_table"]
+
+[node name="PoolHowTo" instance=ExtResource("1_base")]
+layout_kind = 3
+metadata/figma = "No frame yet: 15 · Hướng dẫn điều khiển v2 (109:522), pool copy"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_table")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Run/Row"]
+text = "Xoay gậy · chuột: kéo trên bàn"
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Jump/Row"]
+text = "Lực mạnh hơn (S: nhẹ hơn) · chuột: kéo thanh lực"
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+text = "Đánh (hoặc Space)"
+
+[node name="K" parent="Panel/Rows/Columns/Right/Steal/Row/Keys"]
+text = "K"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Steal/Row"]
+text = "Xoáy: bật rồi W A S D"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Dash/Row"]
+text = "Giữ để ngắm tinh"
+
+[node name="I" parent="Panel/Rows/Columns/Right/Super/Row/Keys"]
+text = "L"
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
+text = "Đặt bi cái: bật rồi W A S D"
+
+[node name="Tutorial" parent="Panel/Rows/Actions"]
+visible = false
+
+[node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Kéo trên bàn : Xoay gậy ngắm"
+
+[node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Hai nút mũi tên : Chỉnh ngắm từng chút"
+
+[node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
+text = "II (góc dưới phải) : Tạm dừng"
+
+[node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Thanh lực : Kéo xuống rồi thả để đánh"
+
+[node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Bi trắng góc phải : Kéo chấm đỏ để xoáy"
+
+[node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Bi cái trong tay : Kéo bi trắng để đặt"
