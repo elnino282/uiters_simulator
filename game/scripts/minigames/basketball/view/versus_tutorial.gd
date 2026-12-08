@@ -17,6 +17,7 @@ signal exit_requested
 
 const COURSE: TutorialCourse = preload("res://data/minigames/basketball/tutorial_course.tres")
 const DEMO_LABEL := "XEM MẪU · Enter bỏ qua"
+const DEMO_LABEL_TOUCH := "XEM MẪU"
 const PLAY_LABEL := "ĐẾN LƯỢT BẠN"
 const STEP_FORMAT := "Chương %d · Bài %d/%d"
 const PROGRESS_FORMAT := "%s: %d/%d"
@@ -80,6 +81,7 @@ var _demo_ticks: int = 0
 var _flash: String = ""
 var _flash_good: bool = false
 var _flash_ticks: int = 0
+var _touch_enabled: bool = false
 
 @onready var screen: VersusScreen = %Screen
 
@@ -101,6 +103,26 @@ func _ready() -> void:
 	(%SkipDemo as Button).pressed.connect(skip_demo)
 	(%PauseMenu as Control).hide()
 	(%Done as Control).hide()
+	_apply_touch_buttons()
+
+
+## Adapts tutorial & quick-start action buttons (>= 44 px) and removes keyboard hints on touch screens.
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	if is_node_ready():
+		_apply_touch_buttons()
+		if not lessons.is_empty():
+			_refresh_panel()
+
+
+func _is_touch() -> bool:
+	return _touch_enabled or TouchSettings.is_enabled(screen.settings if screen != null else null)
+
+
+func _apply_touch_buttons() -> void:
+	var on := _is_touch()
+	for path: String in ["%SkipDemo", "%Resume", "%Replay", "%Skip", "%Chapters", "%Leave", "%Next", "%Play", "%DoneChapters"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 
 
 ## Opens chapter `chapter_index` at its first lesson.
@@ -127,6 +149,7 @@ func start_quick(rng_seed: int = 1) -> void:
 
 func _begin(course_lessons: Array[TutorialLesson], rng_seed: int) -> void:
 	lessons = course_lessons
+	_apply_touch_buttons()
 	(%Done as Control).hide()
 	(%Panel as Control).show()
 	if screen.sim == null:
@@ -327,7 +350,8 @@ func _refresh_panel() -> void:
 	(%Step as Label).text = QUICK_STEP_FORMAT % [index + 1, lessons.size()] if quick else STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
 	(%Title as Label).text = current.title
 	var demo := phase == Phase.DEMO
-	(%Phase as Label).text = DEMO_LABEL if demo else PLAY_LABEL
+	var demo_text := DEMO_LABEL_TOUCH if _is_touch() else DEMO_LABEL
+	(%Phase as Label).text = demo_text if demo else PLAY_LABEL
 	(%Phase as Label).add_theme_color_override(&"font_color", DEMO_COLOUR if demo else PLAY_COLOUR)
 	(%SkipDemo as Button).visible = demo
 	(%Instruction as Label).text = current.instruction

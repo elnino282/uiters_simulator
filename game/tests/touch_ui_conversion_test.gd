@@ -642,10 +642,55 @@ func _test_shootout_and_versus_menus() -> void:
 	await ticks(1)
 
 	var sresult := await _mount_control("res://scenes/minigames/basketball/shootout_result.tscn") as ShootoutResult
+	sresult.set_touch_enabled(true)
+	sresult.show_weak_spot("Góc phải 3 điểm", 1, 4)
+	await ticks(1)
+	for btn_path: String in ["%Replay", "%Leave", "%PracticeSpot"]:
+		check((sresult.get_node(btn_path) as Button).size.y >= 44.0, "ShootoutResult %s >= 44 px tall on touch" % btn_path)
+	var spot_row := sresult.get_node("%SpotRow") as Control
+	var s_card := sresult.get_node("Card") as Control
+	check(spot_row.get_global_rect().position.y >= s_card.get_global_rect().end.y and spot_row.get_global_rect().end.y <= 360.0,
+			"ShootoutResult 44px SpotRow stays below Card and inside 360 px (%s)" % spot_row.get_global_rect())
+	var prac_hits := record(sresult.practice_requested)
+	var prac_btn := sresult.get_node("%PracticeSpot") as Button
+	await _finger_tap(prac_btn.get_global_rect().end - Vector2(4.0, 3.0))
+	check_eq(prac_hits.size(), 1, "Tapping bottom edge of Tập góc này emits practice_requested")
+	sresult.set_touch_enabled(false)
+	await ticks(1)
+	check_eq(prac_btn.size.y, 33.0, "ShootoutResult restores 33 px Tập góc này when touch is OFF")
 	var sleaves := record(sresult.leave_requested)
 	await tap_action(&"pause")
 	check_eq(sleaves.size(), 1, "ShootoutResult handles Back (&\"pause\") by emitting leave_requested")
 	sresult.get_parent().free()
+
+	# End-to-end BasketballWiring flow: Shootout weak spot -> Tập góc này -> ShootoutScreen practice at weak spot.
+	var bmodes := ModeController.new()
+	var bhost := Control.new()
+	bhost.size = Vector2(640, 360)
+	root.add_child(bhost)
+	var bwiring := BasketballWiring.new(bmodes, bhost)
+	bwiring.settings = local
+	bwiring.open(&"court_main")
+	bwiring._start_shootout(false)
+	var active_shoot := bwiring.screen as ShootoutScreen
+	var weak_spot_name := active_shoot.params.spot_name(2)
+	active_shoot.rules.spot_tries[2] = 4
+	active_shoot.rules.spot_makes[2] = 0
+	active_shoot.rules.attempts = 4
+	bwiring._show_result(active_shoot.rules.summary())
+	await ticks(2)
+	var wired_result := bwiring.screen as ShootoutResult
+	var wprac_btn := wired_result.get_node("%PracticeSpot") as Button
+	check(wprac_btn.size.y >= 44.0 and wired_result.get_node("%SpotLabel").text.contains(weak_spot_name),
+			"BasketballWiring enables 44px touch buttons on ShootoutResult with weak spot")
+	await _finger_tap(wprac_btn.get_global_rect().end - Vector2(4.0, 3.0))
+	await ticks(2)
+	var prac_screen := bwiring.screen as ShootoutScreen
+	check(prac_screen != null and prac_screen.practice and prac_screen.rules.spot_index == 2,
+			"Tapping Tập góc này opens ShootoutScreen in practice at the weak spot")
+	bwiring.close()
+	bhost.queue_free()
+	await ticks(1)
 
 	var mode_menu := await _mount_control("res://scenes/minigames/basketball/versus_mode_menu.tscn") as VersusModeMenu
 	mode_menu.set_touch_enabled(true)
@@ -781,7 +826,8 @@ func _test_classroom_touch_conversion() -> void:
 	scr.show_state({"phase": "lobby", "subject": "Tin học đại cương", "subject_name": "Tin học đại cương", "real": 1, "bots": 5, "min_class": 12, "ends_in_ms": 5000, "capacity": 36}, true, false)
 	await ticks(1)
 	var leave_btn := scr._layer.get_node_or_null("TouchLeaveBtn") as Button
-	check(leave_btn != null and leave_btn.text == "Rời lớp", "A39: Touch mode shows tappable Rời lớp button")
+	check(leave_btn != null and leave_btn.text == "Rời lớp" and leave_btn.size.y >= 44.0,
+			"A39: Touch mode shows >= 44 px tall Rời lớp button")
 	if leave_btn != null:
 		leave_btn.pressed.emit()
 	check_eq(leaves.size(), 1, "A39: TouchLeaveBtn emits leave_requested")
@@ -833,6 +879,15 @@ func _test_classroom_touch_conversion() -> void:
 	scr.show_result({"total": 10, "correct": 7, "passed": true, "rank": 1, "score": 5000, "top": [], "next_ms": 10000})
 	await ticks(1)
 	check(safe_rect.encloses(scr._result_board.get_global_rect()), "Classroom result board stays inside safe area (%s)" % scr._result_board.get_global_rect())
+
+	# Top bar with long subject name + status chip stays within frame width inside notched safe area.
+	scr.show_question({"number": 10, "total": 10, "round": 2, "subject_name": "Kiến trúc máy tính và hệ điều hành", "text": "Câu hỏi kiểm tra tràn viền?"})
+	scr.show_choices({"number": 10, "choices": ["A", "B", "C", "D"], "hand_ms": 5000})
+	scr._show_status(ClassroomScreen.TIME_UP, ClassroomScreen.INK, ClassroomScreen.HIGHLIGHT)
+	await ticks(1)
+	var q_frame := scr._status_label.get_parent().get_parent().get_parent().get_parent() as Control
+	check(q_frame.get_global_rect().encloses(scr._status_label.get_global_rect()) and q_frame.size.x <= 590.0,
+			"Classroom long subject + status chip stay enclosed inside notched question frame (%s)" % q_frame.get_global_rect())
 
 	scr.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})

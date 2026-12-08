@@ -162,6 +162,7 @@ var _grade_rows: VBoxContainer
 var _result_board: PianoBoard
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var _layouts: Array[Callable] = []
+var _fit_top_cb: Callable = Callable()
 
 
 func _ready() -> void:
@@ -331,6 +332,8 @@ func _show_status(text: String, face: Color, ink: Color) -> void:
 	var chip := _status_label.get_parent() as PanelContainer
 	chip.add_theme_stylebox_override(&"panel", _flat(face, INK, 3))
 	chip.show()
+	if _fit_top_cb.is_valid():
+		_fit_top_cb.call()
 
 
 ## An answer that was not picked keeps its letter and text, in the opaque locked colours (no alpha, UI_STYLE §1).
@@ -1021,7 +1024,8 @@ func _show_question_frame(duration_ms: int, hint: String, big: bool = false) -> 
 	top.add_child(_chip("Hiệp %d · %s" % [_round, ROUND_NAMES.get(_round, "")], HIGHLIGHT, INK))
 	top.add_child(_chip("Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	# The golden question (C6, screen 30) wears its own chip instead of the subject's, in ink with gold letters.
-	top.add_child(_chip(GOLDEN_CHIP, INK, HIGHLIGHT) if _golden else _chip(_subject_name, HIGHLIGHT, INK))
+	var subject_chip := _chip(GOLDEN_CHIP, INK, HIGHLIGHT) if _golden else _chip(_subject_name, HIGHLIGHT, INK)
+	top.add_child(subject_chip)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
@@ -1110,15 +1114,31 @@ func _show_question_frame(duration_ms: int, hint: String, big: bool = false) -> 
 	var tiles_copy := _tiles.duplicate()
 	var guesses_copy := _guess_buttons.duplicate()
 	var hand_ref := _hand_button
+	_fit_top_cb = func() -> void:
+		_fit_question_top(frame, top, subject_chip)
 	_register_layout(func() -> void:
-		_layout_question_frame(frame, q_label, chips, touch, hand_ref, guesses_copy, tiles_copy))
+		_layout_question_frame(frame, q_label, chips, touch, hand_ref, guesses_copy, tiles_copy, top, subject_chip))
 	if _round == 2:
 		_show_hand_list()
 	_leave_hint()
 
 
+func _fit_question_top(frame: Control, top: HBoxContainer, subject_chip: PanelContainer) -> void:
+	if not is_instance_valid(frame) or not is_instance_valid(top) or not is_instance_valid(subject_chip):
+		return
+	var q_width := frame.custom_minimum_size.x
+	var subject_label := subject_chip.get_child(0) as Label
+	subject_label.clip_text = false
+	subject_label.custom_minimum_size.x = 0.0
+	var top_overflow := top.get_combined_minimum_size().x - (q_width - 20.0)
+	if top_overflow > 0.0:
+		subject_label.clip_text = true
+		subject_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		subject_label.custom_minimum_size.x = maxf(48.0, subject_chip.get_combined_minimum_size().x - top_overflow - 8.0)
+
+
 func _layout_question_frame(frame: Control, q_label: Label, chips: Control, touch: bool,
-		hand: Button, guesses: Array[Button], tiles: Array[Button]) -> void:
+		hand: Button, guesses: Array[Button], tiles: Array[Button], top: HBoxContainer, subject_chip: PanelContainer) -> void:
 	var left := _inset("left")
 	var top_inset := _inset("top")
 	var right := _inset("right")
@@ -1128,6 +1148,7 @@ func _layout_question_frame(frame: Control, q_label: Label, chips: Control, touc
 	var q_width := maxf(240.0, q_right - q_left)
 	frame.position = Vector2(q_left, 12.0 + top_inset)
 	frame.custom_minimum_size = Vector2(q_width, 138.0)
+	_fit_question_top(frame, top, subject_chip)
 	if frame.size.y > 0.0 and not is_equal_approx(frame.size.x, q_width):
 		frame.reset_size()
 	if _clip.is_empty():
@@ -1305,12 +1326,12 @@ func _leave_hint() -> void:
 		leave_btn.theme_type_variation = &"OnlineButton"
 		leave_btn.text = "Rời lớp"
 		leave_btn.focus_mode = Control.FOCUS_NONE
-		leave_btn.position = Vector2(8, 314)
-		leave_btn.size = Vector2(82, 38)
+		leave_btn.position = Vector2(8, 308)
+		leave_btn.size = Vector2(82, 44)
 		leave_btn.pressed.connect(leave_requested.emit)
 		_layer.add_child(leave_btn)
 		_register_layout(func() -> void:
-			leave_btn.position = Vector2(8.0 + _inset("left"), 314.0 - _inset("bottom")))
+			leave_btn.position = Vector2(8.0 + _inset("left"), 308.0 - _inset("bottom")))
 		return
 	var hint := HBoxContainer.new()
 	hint.position = Vector2(8, 336)
@@ -1341,6 +1362,7 @@ func _touch_enabled() -> bool:
 
 func _clear() -> void:
 	_layouts.clear()
+	_fit_top_cb = Callable()
 	for child in _layer.get_children():
 		_layer.remove_child(child)
 		child.queue_free()

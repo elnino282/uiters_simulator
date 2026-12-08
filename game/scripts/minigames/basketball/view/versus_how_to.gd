@@ -53,11 +53,13 @@ func _ready() -> void:
 	_show_scheme(_touch_enabled)
 
 
-## Adapts the Back button and shows this device's controls: the touch ones on a touch screen (Figma A20/A22).
+## Adapts the Back button, >= 44 px action buttons, and shows this device's controls: the touch ones on a touch screen (Figma A20/A22).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
 			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+	for path: String in ["%Start", "%Tutorial"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 	if is_node_ready():
 		_show_scheme(on)
 

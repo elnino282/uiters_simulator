@@ -88,6 +88,12 @@ func focus_default() -> void:
 	(%Rematch as Button).grab_focus()
 
 
+## Enlarges Đấu lại and Rời sân action buttons to >= 44 px tall on touch screens while preserving desktop 33 px.
+func set_touch_enabled(on: bool) -> void:
+	for path: String in ["%Rematch", "%Leave"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
+
+
 ## Shows a match summary: {"winner": 0 red / 1 green, "my_team", "score": [red, green], "stats": {"shots", "makes",
 ## "threes", "dunks", "supers", "steals", "blocks"} of the player, "opponent_stats" and "opponent" (the other side's
 ## statistics and name, when known), "rated"}. A rated match waits for show_elo().

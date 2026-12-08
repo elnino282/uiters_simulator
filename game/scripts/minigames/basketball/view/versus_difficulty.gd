@@ -26,10 +26,12 @@ func setup(mode: StringName) -> void:
 	(%Heading as Label).text = TITLES.get(mode, TITLES[&"npc_1v1"])
 
 
-## Adapts Back button and Football's "Siêu sút (I)" rule text for touch screens (Figma A33/A37).
+## Adapts Back button, >= 44 px rows/Start button, and Football's "Siêu sút (I)" rule text for touch screens (Figma A33/A37).
 func set_touch_enabled(on: bool) -> void:
 	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
 			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+	for path: String in ["%Easy", "%Normal", "%Hard", "%Start"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 	var rule4 := get_node_or_null("RulesPanel/Rows/Rule4") as Label
 	if rule4 != null:
 		if not rule4.has_meta(&"_desktop_text"):

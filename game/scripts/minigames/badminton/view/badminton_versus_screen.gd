@@ -119,6 +119,8 @@ func _refresh_touch_hud() -> void:
 	var pause_btn := get_node_or_null("%Pause") as Control
 	if pause_btn != null:
 		pause_btn.visible = not touch_enabled
+	for path: String in ["%Continue", "%Replay", "%SetupButton"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, touch_enabled)
 
 
 func _place_faces() -> void:
