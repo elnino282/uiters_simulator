@@ -33,3 +33,7 @@ extends Resource
 ## It shoots after a wait between these (ticks), however fast it has chosen.
 @export var think_ticks_min: int = 50
 @export var think_ticks_max: int = 110
+
+@export_group("The player's help")
+## The share of the aiming guide's two short lines the player sees against this level (PoolAimGuide.reach).
+@export_range(0.0, 1.0) var guide: float = 1.0

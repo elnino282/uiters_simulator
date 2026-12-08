@@ -19,3 +19,4 @@ safety_weight = 0.3
 max_cut = 62.0
 think_ticks_min = 50
 think_ticks_max = 110
+guide = 0.7

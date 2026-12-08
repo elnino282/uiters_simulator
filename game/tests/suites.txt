@@ -65,6 +65,8 @@ suite | 1 | --script res://tests/pool_perf_test.gd | Pool performance (work of a
 suite | 2 | --script res://tests/pool_rules_test.gd | Pool rules (verdict table, break, groups, fouls, ball in hand, the 8, shot clock, forfeit, snapshot; PD-102)
 suite | 3 | --script res://tests/pool_ai_test.gd | Pool computer player (straight pot, blocked lines, legal first ball, the 8 last, break, ball in hand, seed, slicing, budget; PD-102)
 suite | 20 | --script res://tests/pool_balance_test.gd | Pool balance (pot rate of each level on 100 tables, computer against computer; PD-102)
+suite | 3 | --fixed-fps 60 --script res://tests/pool_prototype_test.gd | Pool playtest scene (cue ball in hand, aiming, guide, keys, power bar, spin, computer's turn, pause, result, stars; PD-102)
+suite | 2 | --fixed-fps 60 --script res://tests/pool_touch_test.gd | Pool touch controls (InputMap keys, controls page, layout, fingers, cancelled touch, turn buttons, safe area; PD-068/PD-102)
 suite | 1 | --script res://tests/basketball_core_test.gd | Basketball core (G6a)
 suite | 1 | --script res://tests/shot_camera_test.gd | Ném bóng camera (G6a)
 suite | 3 | --fixed-fps 60 --script res://tests/shootout_test.gd | Ném bóng (G6a)

@@ -1,0 +1,736 @@
+class_name PoolScreen
+extends Control
+## The match screen of UIT 8-Ball Pool (PD-102): the table, the cue, the aiming guide, the power bar, the spin
+## picker and the HUD around one PoolMatch. It owns the input and never pauses the SceneTree.
+##
+## Against the computer (begin) this screen steps the match: the player is seat 0, PoolAI plays seat 1 and thinks a
+## little every frame. Online (start_online, PD-103) the server runs the match and `client` (PoolMatchClient) gives
+## this screen a match to draw; the screen only sends what the player means (the aim, the cue ball's place, a shot).
+##
+## A turn at the table: drag on the table to turn the cue (a tap points it there), pull the power bar down and let
+## go to shoot, put the red dot of the spin picker where the tip should meet the cue ball. With the cue ball in hand
+## it is dragged to its place. The keys do the same (pl_* actions). Esc opens the shared pause (VersusPause); a
+## finished match is reported through `match_finished`.
+
+## The match ended: {winner, my_team, score, mode, difficulty, level_name, opponent, seconds, points, stars, stats,
+## opponent_stats, rated, ending}. Plain values only: the wiring sends it to the server.
+signal match_finished(summary: Dictionary)
+signal leave_requested
+
+enum Page { IDLE, LIVE, PAUSED, RESULT }
+## What the direction keys move: the cue and the power, the tip on the cue ball, or the cue ball in hand.
+enum Keys { AIM, SPIN, PLACE }
+enum Hold { NONE, AIM, CUE_BALL }
+
+const PAUSE_SCENE := "res://scenes/minigames/basketball/versus_pause.tscn"
+const HOW_TO_SCENE := "res://scenes/minigames/pool/pool_how_to.tscn"
+const LEVEL_PATH := "res://data/minigames/pool/ai_%s.tres"
+const SOUNDS_PATH := "res://data/minigames/pool/pool_sounds.tres"
+const SETTINGS_SECTION := "pool"
+const ONLINE_MODE := &"friend_1v1"
+const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED,
+		NOTIFICATION_WM_WINDOW_FOCUS_OUT]
+## Radians a second the keys turn the cue, and with the fine key held (or the touch buttons).
+const TURN_RATE := 1.5
+const FINE_RATE := 0.12
+## Shares a second the keys change the power and move the tip; pixels a second they move the cue ball.
+const POWER_RATE := 0.6
+const SPIN_RATE := 1.4
+const PLACE_SPEED := 110.0
+const PLACE_FINE := 24.0
+## The keys' power starts here and never goes under the least.
+const KEY_POWER := 0.5
+const KEY_POWER_MIN := 0.05
+## Ticks the cue takes to go through the ball before the shot is played.
+const STROKE_TICKS := 5
+## Ticks the table stays on show after the last ball before the result.
+const FINISH_TICKS := 100
+## How close to the cue ball a press picks it up (with a mouse, with a finger), in table units.
+const GRAB := 11.0
+const GRAB_TOUCH := 22.0
+## A press that moved less than this is a tap: the cue points at it.
+const TAP_SLOP := 3.0
+## Time the computer may think in one frame.
+const AI_BUDGET_USEC := 2500
+## A power from which the table shakes on the break.
+const SHAKE_POWER := 800
+const NOTICE_TICKS := 170
+## Against a friend the guide's short lines are this long.
+const ONLINE_GUIDE := 0.7
+const YOU := "Bạn"
+const FOUL_TEXT := {PoolRules.Foul.SCRATCH: "Bi cái rơi lỗ", PoolRules.Foul.NO_HIT: "Không chạm bi nào",
+		PoolRules.Foul.WRONG_BALL: "Chạm sai bi trước", PoolRules.Foul.NO_RAIL: "Sau khi chạm không bi nào tới băng",
+		PoolRules.Foul.TIMEOUT: "Hết giờ"}
+const GROUP_TEXT := {PoolRules.Group.SOLIDS: "bi trơn", PoolRules.Group.STRIPES: "bi sọc"}
+const GROUP_SHOUT := {PoolRules.Group.SOLIDS: "BẠN: BI TRƠN", PoolRules.Group.STRIPES: "BẠN: BI SỌC"}
+const ENDING_TEXT := {PoolRules.Ending.EIGHT: "bi 8 vào lỗ hợp lệ", PoolRules.Ending.EIGHT_EARLY: "bi 8 rơi khi nhóm chưa hết",
+		PoolRules.Ending.EIGHT_FOUL: "bi 8 rơi trong cú phạm lỗi", PoolRules.Ending.FORFEIT: "bỏ cuộc"}
+
+## Where stars are kept (tests use their own file).
+var settings_path := LocalSettings.DEFAULT_PATH
+var settings: LocalSettings
+## A touch screen (the wiring sets it): the touch buttons show and the hints name fingers, not keys.
+var touch_enabled: bool = false
+## The player's look (the wiring sets it before a start), or null for the default head.
+var my_look: AvatarLook
+var team_looks: Array[AvatarLook] = [null, null]
+## &"npc_1v1" or &"friend_1v1".
+var mode: StringName = &"npc_1v1"
+var page := Page.IDLE
+var game: PoolMatch
+## The computer on the other seat, or null online.
+var ai: PoolAI
+var level: PoolAIParams
+## The online match on show, or null against the computer.
+var client: PoolMatchClient
+var my_seat: int = 0
+var names := PackedStringArray([YOU, ""])
+## Where the player's cue points (radians, 0 along +x), the power the keys set and what the direction keys move.
+var aim: float = 0.0
+var key_power: float = KEY_POWER
+var keys := Keys.AIM
+## The pause is open over an online match (which plays on), and the match is gone (it ended while disconnected).
+var menu_open: bool = false
+var gone: bool = false
+var opponent_left: bool = false
+var stars: int = 0
+var audio: VersusAudio
+## How long the last tick of the match and its view took (microseconds), for the playtest's readout.
+var tick_usec: int = 0
+## The stroke on its way through the ball: the shot, its seat and the ticks left.
+var _pending: PoolShot
+var _pending_seat: int = -1
+var _stroke_left: int = 0
+var _stroke_power: float = 0.0
+var _ai_begun: bool = false
+var _ai_waited: int = 0
+var _ai_placed: bool = false
+var _hold := Hold.NONE
+var _hold_last := Vector2.ZERO
+var _hold_from := Vector2.ZERO
+var _tap: bool = false
+## The last thing that set the power was a key: the bar shows the keys' power.
+var _by_keys: bool = false
+var _notice: String = ""
+var _notice_left: int = 0
+var _finish_ticks: int = 0
+## The shot the server has not answered yet (its number), so that it is not sent twice; -1: none.
+var _sent_shot: int = -1
+## The tick of the table whose sounds were played last: [shot, its tick].
+var _heard := Vector2i(-1, -1)
+var _pause_menu: Control
+var _how_to: Control
+@onready var table_view: PoolTableView = %Table
+@onready var hud: PoolHud = %HUD
+@onready var power_bar: PoolPowerBar = %PowerBar
+@onready var spin_picker: PoolSpinPicker = %SpinPicker
+@onready var aim_pad: PoolPointer = %AimPad
+@onready var _touch_hud: PoolTouchHud = %TouchHud
+
+
+func _ready() -> void:
+	for scene: Array in [[PAUSE_SCENE, &"_pause_menu"], [HOW_TO_SCENE, &"_how_to"]]:
+		var node := (load(scene[0]) as PackedScene).instantiate() as Control
+		node.hide()
+		add_child(node)
+		set(scene[1], node)
+	_pause_menu.connect(&"resume_requested", _resume)
+	_pause_menu.connect(&"leave_requested", leave_requested.emit)
+	_pause_menu.connect(&"how_to_requested", _open_how_to)
+	_how_to.call(&"setup", false)
+	_how_to.connect(&"back_requested", _close_how_to)
+	(%Pause as Button).pressed.connect(_pause)
+	aim_pad.pointer_pressed.connect(_on_pad_pressed)
+	aim_pad.pointer_dragged.connect(_on_pad_dragged)
+	aim_pad.pointer_released.connect(_on_pad_released)
+	aim_pad.pointer_cancelled.connect(func() -> void: _hold = Hold.NONE)
+	power_bar.power_changed.connect(func(_power: float) -> void: _by_keys = false)
+	power_bar.shot_asked.connect(ask_shot)
+	if ResourceLoader.exists(SOUNDS_PATH):
+		audio = VersusAudio.new()
+		audio.name = "Audio"
+		add_child(audio)
+		audio.setup(load(SOUNDS_PATH) as VersusSounds, 1)
+	show_idle()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_EXIT_TREE and _touch_hud != null:
+		_touch_hud.release_all()
+	if what in LEFT_NOTICES and page == Page.LIVE:
+		_pause()
+
+
+## Nothing to play yet: the untouched table waits behind the menus.
+func show_idle() -> void:
+	if _pause_menu != null:
+		_pause_menu.hide()
+		_how_to.hide()
+	page = Page.IDLE
+	game = PoolMatch.new()
+	table_view.bind(game)
+	table_view.set_paused(true)
+	hud.hide()
+	power_bar.hide()
+	spin_picker.hide()
+	_refresh_touch_hud()
+
+
+## A match against the computer at `level_id` ("easy", "normal", "hard"). The player breaks.
+func begin(level_id: StringName, rng_seed: int) -> void:
+	level = load(LEVEL_PATH % level_id) as PoolAIParams
+	var match_seed := rng_seed if rng_seed > 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
+	client = null
+	mode = &"npc_1v1"
+	my_seat = 0
+	names = PackedStringArray([YOU, level.rival_name])
+	ai = PoolAI.new(level, match_seed)
+	game = PoolMatch.new(PoolMatch.TABLE, PoolMatch.PARAMS, match_seed, 0, false)
+	team_looks = [my_look if my_look != null else VersusArt.look_for("seat0"), VersusArt.look_for("pool:%s" % level.rival_name)]
+	table_view.guide.reach = level.guide
+	_start()
+
+
+## An online match (PD-103): `match_client` shows it, `seat_names` and `seat_looks` (avatar_json) are the two seats'.
+func start_online(match_client: PoolMatchClient, seat_names: PackedStringArray, seat_looks: PackedStringArray) -> void:
+	client = match_client
+	ai = null
+	level = null
+	mode = ONLINE_MODE
+	my_seat = client.my_seat
+	names = seat_names
+	game = client.game
+	for seat in 2:
+		var json: String = seat_looks[seat] if seat < seat_looks.size() else ""
+		team_looks[seat] = my_look if seat == my_seat and my_look != null else VersusArt.look_of(json, "%d:%s" % [seat, name_of(seat)])
+	table_view.guide.reach = ONLINE_GUIDE
+	_start()
+
+
+func _start() -> void:
+	table_view.reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	table_view.bind(game)
+	game.event.connect(_on_event)
+	hud.setup(game, _shown_names(), my_seat)
+	var art := VersusArt.new()
+	var faces: Array[Texture2D] = []
+	for seat in 2:
+		faces.append(AthleteHead.small(art, team_looks[seat], seat))
+	hud.show_faces(faces)
+	hud.show()
+	power_bar.show()
+	spin_picker.show()
+	aim = 0.0 if my_seat == 0 else PI
+	key_power = KEY_POWER
+	keys = Keys.AIM
+	spin_picker.spin = Vector2.ZERO
+	stars = 0
+	gone = false
+	opponent_left = false
+	menu_open = false
+	_pending = null
+	_sent_shot = -1
+	_heard = Vector2i(-1, -1)
+	_ai_begun = false
+	_notice_left = 0
+	_finish_ticks = 0
+	_by_keys = false
+	page = Page.LIVE
+	table_view.set_paused(false)
+	get_viewport().gui_release_focus()
+	_refresh()
+	_refresh_touch_hud()
+
+
+func is_online() -> bool:
+	return client != null
+
+
+func name_of(seat: int) -> String:
+	return names[seat] if seat < names.size() else ""
+
+
+func opponent_name() -> String:
+	return name_of(1 - my_seat)
+
+
+## The names as the HUD shows them: the player's own seat is "Bạn".
+func _shown_names() -> PackedStringArray:
+	var shown := PackedStringArray()
+	for seat in 2:
+		shown.append(YOU if seat == my_seat else name_of(seat))
+	return shown
+
+
+## Whether the player may act at the table now.
+func my_turn() -> bool:
+	return (page == Page.LIVE and not menu_open and not gone and game.phase == PoolMatch.Phase.AIM
+			and game.turn == my_seat and _pending == null and game.shot_no != _sent_shot)
+
+
+## The online match is not there any more (it ended while the connection was lost): only Về sân is left.
+func show_gone() -> void:
+	gone = true
+	menu_open = true
+	table_view.set_paused(true)
+	_how_to.hide()
+	_pause_menu.call(&"open_ended")
+	_refresh_touch_hud()
+
+
+func _physics_process(_delta: float) -> void:
+	if page != Page.LIVE or gone:
+		return
+	if game.phase == PoolMatch.Phase.FINISHED and client == null:
+		_finish_ticks += 1
+		table_view.advance()
+		_refresh()
+		hud.advance()
+		if _finish_ticks >= FINISH_TICKS:
+			_finish()
+		return
+	_tick()
+
+
+## One tick of the match and of what shows it.
+func _tick() -> void:
+	var started := Time.get_ticks_usec()
+	_drive_keys()
+	_drive_ai()
+	_drive_stroke()
+	if client != null:
+		client.advance()
+	else:
+		game.step()
+	_play_hits()
+	table_view.advance()
+	_refresh()
+	hud.advance()
+	if _notice_left > 0:
+		_notice_left -= 1
+	tick_usec = Time.get_ticks_usec() - started
+
+
+## The direction keys, for as long as they are held.
+func _drive_keys() -> void:
+	if not my_turn():
+		return
+	var across := Input.get_axis(&"pl_left", &"pl_right")
+	var up := Input.get_axis(&"pl_down", &"pl_up")
+	var fine := Input.is_action_pressed(&"pl_fine")
+	var nudge := Input.get_axis(&"pl_nudge_left", &"pl_nudge_right")
+	if nudge != 0.0:
+		aim += nudge * FINE_RATE * PoolSim.DT
+	if across == 0.0 and up == 0.0:
+		return
+	match keys:
+		Keys.AIM:
+			aim += across * (FINE_RATE if fine else TURN_RATE) * PoolSim.DT
+			if up != 0.0:
+				key_power = clampf(key_power + up * POWER_RATE * PoolSim.DT, KEY_POWER_MIN, 1.0)
+				_by_keys = true
+		Keys.SPIN:
+			spin_picker.spin += Vector2(across, up) * SPIN_RATE * PoolSim.DT
+		Keys.PLACE:
+			var speed := PLACE_FINE if fine else PLACE_SPEED
+			_try_place(game.sim.pos[PoolSim.CUE] + Vector2(across, -up) * speed * PoolSim.DT)
+
+
+## The computer's turn: it thinks a little every frame, waits as a person would, puts the cue ball down, turns its
+## cue to the shot and plays it.
+func _drive_ai() -> void:
+	if ai == null or game.phase != PoolMatch.Phase.AIM or game.turn == my_seat or _pending != null:
+		return
+	var seat := game.turn
+	if not _ai_begun:
+		ai.begin(game)
+		_ai_begun = true
+		_ai_waited = 0
+		_ai_placed = false
+	_ai_waited += 1
+	if not ai.think(AI_BUDGET_USEC):
+		return
+	if ai.moves_cue and not _ai_placed and _ai_waited * 2 >= ai.wait_ticks:
+		game.place_cue(seat, ai.place)
+		_ai_placed = true
+	if not ai.moves_cue or _ai_placed:
+		var want := ai.shot.angle * TAU / PoolShot.TURN
+		var shown := lerp_angle(game.aim_angle * TAU / PoolShot.TURN, want, 0.14)
+		game.set_aim(seat, roundi(shown / TAU * PoolShot.TURN))
+	if _ai_waited < ai.wait_ticks:
+		return
+	if ai.moves_cue and not _ai_placed:
+		game.place_cue(seat, ai.place)
+		_ai_placed = true
+	game.set_aim(seat, ai.shot.angle)
+	_stroke(seat, ai.shot)
+
+
+## A shot at `power` (0…1) along the cue, with the picker's spin: the cue goes through the ball, then the shot is
+## played (online it is sent at once; the cue's stroke covers the way to the server).
+func ask_shot(power: float) -> void:
+	if not my_turn() or not game.can_shoot(my_seat):
+		return
+	var shot := PoolShot.make(Vector2.from_angle(aim), power, spin_picker.spin)
+	if client != null:
+		client.shoot(shot)
+		_sent_shot = game.shot_no
+	_stroke(my_seat, shot)
+
+
+func _stroke(seat: int, shot: PoolShot) -> void:
+	_pending = shot
+	_pending_seat = seat
+	_stroke_left = STROKE_TICKS
+	_stroke_power = shot.strength()
+	_hold = Hold.NONE
+	aim_pad.cancel()
+
+
+func _drive_stroke() -> void:
+	if _pending == null:
+		return
+	_stroke_left -= 1
+	if _stroke_left > 0:
+		return
+	if client == null:
+		game.shoot(_pending_seat, _pending)
+	if _pending_seat == my_seat:
+		# The next shot starts from a centre hit.
+		spin_picker.spin = Vector2.ZERO
+		keys = Keys.AIM
+	_pending = null
+
+
+## Puts the cue ball in hand at `at` if it may lie there.
+func _try_place(at: Vector2) -> void:
+	at = game.table.clamped(at)
+	if game.breaking:
+		at.x = minf(at.x, game.table.head_x())
+	if not game.can_place_cue(my_seat, at):
+		return
+	if client != null:
+		client.place(at)
+	else:
+		game.place_cue(my_seat, at)
+
+
+func _pad_point(at: Vector2) -> Vector2:
+	return table_view.to_table(aim_pad.get_global_transform() * at)
+
+
+func _on_pad_pressed(at: Vector2) -> void:
+	_hold = Hold.NONE
+	if not my_turn():
+		return
+	var point := _pad_point(at)
+	var cue := game.sim.pos[PoolSim.CUE]
+	if game.in_hand and point.distance_to(cue) <= (GRAB_TOUCH if touch_enabled else GRAB):
+		_hold = Hold.CUE_BALL
+		return
+	_hold = Hold.AIM
+	_hold_last = point
+	_hold_from = point
+	_tap = true
+
+
+func _on_pad_dragged(at: Vector2) -> void:
+	if not my_turn():
+		_hold = Hold.NONE
+		return
+	var point := _pad_point(at)
+	var cue := game.sim.pos[PoolSim.CUE]
+	match _hold:
+		Hold.CUE_BALL:
+			_try_place(point)
+		Hold.AIM:
+			if point.distance_to(_hold_from) > TAP_SLOP:
+				_tap = false
+			var radius := game.table.ball_radius
+			# The cue turns by the angle the pointer went around the cue ball: far from it the aim is fine.
+			if not _tap and (point - cue).length() > radius and (_hold_last - cue).length() > radius:
+				aim += (_hold_last - cue).angle_to(point - cue)
+			_hold_last = point
+
+
+func _on_pad_released(at: Vector2) -> void:
+	var held := _hold
+	_hold = Hold.NONE
+	if held != Hold.AIM or not _tap or not my_turn():
+		return
+	var point := _pad_point(at)
+	var cue := game.sim.pos[PoolSim.CUE]
+	if point.distance_to(cue) > game.table.ball_radius:
+		aim = (point - cue).angle()
+
+
+func _on_event(kind: StringName, a: int, b: int) -> void:
+	match kind:
+		&"shot":
+			if b >= SHAKE_POWER and game.breaking:
+				table_view.shake(8)
+			_play(&"cue", lerpf(-8.0, 0.0, b / float(PoolShot.POWER_MAX)))
+		&"foul":
+			_note("%s · %s" % ["Phạm lỗi", FOUL_TEXT.get(b, "")])
+			hud.shout("PHẠM LỖI")
+			_play(&"foul")
+		&"groups":
+			var mine := b if a == my_seat else PoolRules.other(b as PoolRules.Group)
+			_note("Bạn đánh %s · %s đánh %s" % [GROUP_TEXT[mine], opponent_name(), GROUP_TEXT[PoolRules.other(mine as PoolRules.Group)]])
+			hud.shout(GROUP_SHOUT[mine])
+		&"respot":
+			_note("Bi 8 rơi khi phá: đặt lại điểm chân bàn")
+		&"turn":
+			_ai_begun = false
+			_sent_shot = -1
+			if a == my_seat:
+				keys = Keys.AIM
+		&"forfeit":
+			if a != my_seat:
+				opponent_left = true
+		&"win":
+			hud.shout("THẮNG!" if a == my_seat else "THUA")
+			_play(&"win" if a == my_seat else &"lose")
+
+
+## A line under the table that stays for a while.
+func _note(text: String) -> void:
+	_notice = text
+	_notice_left = NOTICE_TICKS
+
+
+func _play(cue: StringName, extra_db: float = 0.0) -> void:
+	if audio != null:
+		audio.play(cue, extra_db)
+
+
+## The sounds of what the balls met in the last tick: the loudest ball on ball, cushion and pocket.
+func _play_hits() -> void:
+	var heard := Vector2i(game.shot_no, game.shot_ticks)
+	if audio == null or heard == _heard:
+		return
+	_heard = heard
+	var hits := game.sim.hits
+	var loudest: Array[float] = [0.0, 0.0, 0.0]
+	for at in range(0, hits.size(), PoolSim.HIT_SIZE):
+		var kind := hits[at]
+		loudest[kind] = maxf(loudest[kind], maxf(float(hits[at + 3]), 1.0))
+	var top := game.params.max_speed
+	if loudest[PoolSim.HIT_BALL] > 0.0:
+		var share := clampf(loudest[PoolSim.HIT_BALL] / top, 0.0, 1.0)
+		_play(&"ball_hard" if share > 0.45 else (&"ball" if share > 0.12 else &"ball_soft"), lerpf(-10.0, 0.0, sqrt(share)))
+	if loudest[PoolSim.HIT_CUSHION] > 0.0:
+		_play(&"cushion", lerpf(-14.0, -2.0, sqrt(clampf(loudest[PoolSim.HIT_CUSHION] / top, 0.0, 1.0))))
+	if loudest[PoolSim.HIT_POCKET] > 0.0:
+		_play(&"pocket")
+
+
+## What the table, the bar and the HUD show after a tick.
+func _refresh() -> void:
+	var sim := game.sim
+	var aiming := game.phase == PoolMatch.Phase.AIM and sim.on_table(PoolSim.CUE)
+	var mine := game.turn == my_seat
+	if aiming and mine and _pending == null:
+		var steps := posmod(roundi(aim / TAU * PoolShot.TURN), PoolShot.TURN)
+		if client != null:
+			client.aim(steps)
+		else:
+			game.set_aim(my_seat, steps)
+	var angle := aim if mine else game.aim_angle * TAU / PoolShot.TURN
+	power_bar.enabled = my_turn()
+	spin_picker.enabled = my_turn()
+	if not power_bar.is_held():
+		power_bar.shown = key_power if _by_keys and my_turn() else 0.0
+	table_view.aim = angle
+	table_view.stick_shown = (aiming or _pending != null) and _hold != Hold.CUE_BALL and keys != Keys.PLACE
+	if _pending != null:
+		# The cue goes from its pull through the ball.
+		table_view.pull = lerpf(-0.1, _stroke_power, float(_stroke_left) / STROKE_TICKS)
+	else:
+		table_view.pull = power_bar.shown if mine else 0.15
+	table_view.hand_ring = my_turn() and game.in_hand
+	if aiming and _pending == null and table_view.stick_shown:
+		var found: Dictionary = PoolAim.first_contact(sim, sim.pos[PoolSim.CUE], Vector2.from_angle(angle))
+		var legal := int(found.kind) != PoolAim.Kind.BALL or game.may_hit(int(found.ball))
+		table_view.guide.point(sim.pos[PoolSim.CUE], found, legal, game.table.ball_radius)
+	else:
+		table_view.guide.clear()
+	hud.set_status(_status_text())
+
+
+func _status_text() -> String:
+	if game.phase == PoolMatch.Phase.FINISHED:
+		var why: String = ENDING_TEXT.get(game.ending, "")
+		if opponent_left:
+			return "%s đã rời trận · bạn thắng" % opponent_name()
+		return "%s · %s" % ["Bạn thắng" if game.winner == my_seat else "%s thắng" % opponent_name(), why]
+	if client != null and client.is_stalled():
+		return "Đang chờ máy chủ…"
+	if game.clock_paused:
+		return "Đang chờ %s nối lại…" % opponent_name()
+	if _notice_left > 0:
+		return _notice
+	if game.phase != PoolMatch.Phase.AIM:
+		return ""
+	if game.turn != my_seat:
+		return "%s đang ngắm…" % opponent_name()
+	match keys:
+		Keys.SPIN:
+			return "Chỉnh xoáy: W A S D đặt điểm chạm · %s xong" % _key_name(&"pl_spin")
+		Keys.PLACE:
+			return "Đặt bi cái: W A S D · %s xong" % _key_name(&"pl_shoot")
+	if game.in_hand:
+		var where := " sau vạch đầu bàn" if game.breaking else ""
+		if touch_enabled:
+			return "Bi cái trong tay: kéo bi trắng để đặt%s" % where
+		return "Bi cái trong tay: kéo bi trắng để đặt%s (hoặc %s rồi W A S D)" % [where, _key_name(&"pl_place")]
+	if touch_enabled:
+		return "Kéo trên bàn để ngắm · kéo thanh lực xuống rồi thả để đánh"
+	return "%s / %s ngắm · %s / %s lực · %s đánh · %s xoáy · giữ %s ngắm tinh" % [_key_name(&"pl_left"), _key_name(&"pl_right"),
+			_key_name(&"pl_up"), _key_name(&"pl_down"), _key_name(&"pl_shoot"), _key_name(&"pl_spin"), _key_name(&"pl_fine")]
+
+
+func _key_name(action: StringName) -> String:
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			return (event as InputEventKey).as_text_physical_keycode()
+	return "?"
+
+
+func _finish() -> void:
+	page = Page.RESULT
+	table_view.set_paused(true)
+	_refresh_touch_hud()
+	stars = stars_for(game, my_seat)
+	_save_records()
+	match_finished.emit(summary())
+
+
+## Stars of a finished match for `seat`: a win, a win without a foul, and a win with a run of three balls or more.
+static func stars_for(played: PoolMatch, seat: int) -> int:
+	if played.winner != seat:
+		return 0
+	return 1 + int(int(played.stats[seat][&"fouls"]) == 0) + int(int(played.stats[seat][&"best_run"]) >= 3)
+
+
+## Balls `seat` has to its name: its group's potted ones, and the 8 when it won with it.
+static func score_of(played: PoolMatch, seat: int) -> int:
+	var potted := 7 - played.left(seat) if played.groups[seat] != PoolRules.Group.NONE else 0
+	return potted + int(played.winner == seat and played.ending == PoolRules.Ending.EIGHT)
+
+
+## Keeps the best stars against this level on this device.
+func _save_records() -> void:
+	if level == null:
+		return
+	var store := LocalSettings.new(settings_path)
+	var key := "stars_%s" % level.level_id
+	if stars > int(store.value(SETTINGS_SECTION, key, 0)):
+		store.set_value(SETTINGS_SECTION, key, stars)
+
+
+## The finished match in plain values.
+func summary() -> Dictionary:
+	var score := [score_of(game, 0), score_of(game, 1)]
+	return {"winner": game.winner, "my_team": my_seat, "score": score, "mode": String(mode),
+			"difficulty": String(level.level_id) if level != null else "", "level_name": level.display_name if level != null else "",
+			"opponent": opponent_name(), "seconds": game.ticks / 60, "points": score[0] + score[1], "stars": stars,
+			"stats": _plain(game.stats[my_seat]), "opponent_stats": _plain(game.stats[1 - my_seat]), "rated": false,
+			"ending": int(game.ending)}
+
+
+static func _plain(counts: Dictionary) -> Dictionary:
+	var out := {}
+	for key: StringName in counts:
+		out[String(key)] = int(counts[key])
+	return out
+
+
+func set_touch_enabled(on: bool) -> void:
+	touch_enabled = on
+	_refresh_touch_hud()
+
+
+func _refresh_touch_hud() -> void:
+	if _touch_hud != null:
+		_touch_hud.set_active(touch_enabled and page == Page.LIVE and not menu_open and (_how_to == null or not _how_to.visible))
+	var pause_button := get_node_or_null("%Pause") as Control
+	if pause_button != null:
+		pause_button.visible = not touch_enabled and page != Page.IDLE
+
+
+func _pause() -> void:
+	if page != Page.LIVE or gone:
+		return
+	aim_pad.cancel()
+	power_bar.cancel()
+	spin_picker.cancel()
+	if client != null:
+		# The match plays on under the pause.
+		if menu_open:
+			return
+		menu_open = true
+		_refresh_touch_hud()
+		_pause_menu.call(&"open", true)
+		return
+	page = Page.PAUSED
+	table_view.set_paused(true)
+	_refresh_touch_hud()
+	_pause_menu.call(&"open", false)
+
+
+func _resume() -> void:
+	_pause_menu.hide()
+	_how_to.hide()
+	if client != null:
+		menu_open = false
+	elif page == Page.PAUSED:
+		page = Page.LIVE
+		table_view.set_paused(false)
+	get_viewport().gui_release_focus()
+	_refresh_touch_hud()
+
+
+func _open_how_to() -> void:
+	_pause_menu.hide()
+	_how_to.call(&"set_touch_enabled", touch_enabled)
+	_how_to.show()
+	_refresh_touch_hud()
+
+
+func _close_how_to() -> void:
+	_how_to.hide()
+	_pause_menu.call(&"open", client != null)
+	_refresh_touch_hud()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		touch_enabled = TouchSettings.is_enabled(settings) if settings != null else true
+		_refresh_touch_hud()
+	if _how_to != null and _how_to.visible:
+		return  # the controls page takes Esc itself
+	if event.is_action_pressed(&"pause") and not gone:
+		if page == Page.LIVE and not menu_open:
+			_pause()
+			get_viewport().set_input_as_handled()
+		elif page == Page.PAUSED or (client != null and menu_open):
+			_resume()
+			get_viewport().set_input_as_handled()
+		return
+	if not my_turn() or event.is_echo():
+		return
+	if event.is_action_pressed(&"pl_shoot"):
+		if keys == Keys.PLACE:
+			keys = Keys.AIM
+		else:
+			_by_keys = true
+			ask_shot(key_power)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"pl_spin"):
+		keys = Keys.AIM if keys == Keys.SPIN else Keys.SPIN
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"pl_place") and game.in_hand:
+		keys = Keys.AIM if keys == Keys.PLACE else Keys.PLACE
+		get_viewport().set_input_as_handled()
