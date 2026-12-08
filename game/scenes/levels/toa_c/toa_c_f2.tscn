@@ -137,22 +137,22 @@ position = Vector2(468, 272)
 position = Vector2(620, 272)
 
 [node name="StudySet1" parent="World/Props" instance=ExtResource("p5_study_set")]
-position = Vector2(430, 330)
+position = Vector2(436, 146)
 
 [node name="StudySet2" parent="World/Props" instance=ExtResource("p5_study_set")]
-position = Vector2(658, 330)
+position = Vector2(652, 146)
+
+[node name="StudySet3" parent="World/Props" instance=ExtResource("p5_study_set")]
+position = Vector2(436, 262)
+
+[node name="StudySet4" parent="World/Props" instance=ExtResource("p5_study_set")]
+position = Vector2(652, 262)
 
 [node name="Planter1" parent="World/Props" instance=ExtResource("p2_planter")]
 position = Vector2(396, 346)
 
 [node name="Planter2" parent="World/Props" instance=ExtResource("p2_planter")]
 position = Vector2(692, 346)
-
-[node name="BenchBlue1" parent="World/Props" instance=ExtResource("p0_bench_blue")]
-position = Vector2(406, 228)
-
-[node name="BenchBlue2" parent="World/Props" instance=ExtResource("p0_bench_blue")]
-position = Vector2(682, 228)
 
 [node name="Planter3" parent="World/Props" instance=ExtResource("p2_planter")]
 position = Vector2(946, 146)

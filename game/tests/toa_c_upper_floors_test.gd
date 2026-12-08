@@ -138,7 +138,7 @@ func _test_layout(level: StringName) -> void:
 	for kind: String in ["StairGateGreen", "StairGateGreenDown"]:
 		check_eq(props_by_kind.get(kind, 0), spec.markers.get(kind, 0), "%d %s markers" % [spec.markers.get(kind, 0), kind])
 	check_eq(props_by_kind.get("ColumnCyan", 0), 4, "Four cyan columns at the atrium corners")
-	check_eq(props_by_kind.get("StudySet", 0), 2, "Two study sets either side of stair A")
+	check_eq(props_by_kind.get("StudySet", 0), 4, "Four study sets, one beside each atrium column (owner)")
 	# The lobby (x 384-704) is symmetric about the entrance axis (owner): each prop there has its mirror image.
 	var lobby_props := floor.get_node("World/Props").get_children().filter(func(p: Node2D) -> bool:
 		return p.position.x >= LOBBY.x and p.position.x <= LOBBY.y and not String(p.name).begins_with("StairGateGreen"))

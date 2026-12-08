@@ -1619,12 +1619,11 @@ def build_upper(f, top):
     else:
         stair_a_markers(f, [("stair_gate_green_down", "Thang A xuống tầng 1"), ("stair_gate_green", "Thang A lên tầng 3")])
     atrium(f, 2 if top else 1)
-    for cx in (46, 274):                   # study sets either side of stair A, clear of its markers
-        put_bottom(f, "study_set", cx, 330)
+    for cx in (52, 268):                   # four study sets beside the atrium columns (owner, chat 2026-12-08)
+        for by in (146, 262):
+            put_bottom(f, "study_set", cx, by)
     for cx in (12, 308):
         put_bottom(f, "planter", cx, 346)
-    for cx in (22, 298):                   # benches against the parapets, looking down into the yards
-        put_bottom(f, "bench_blue", cx, 228)
     note(f, "zone", 0, COR_Y, 320, SWALL_Y - COR_Y, "Sảnh quanh giếng trời, đối xứng (K2, K3, ảnh comment; bố cục game)")
     note(f, "infer", 0, WALL_Y, 320, 64, f"{LOBBY_NORTH[f]} sau giếng trời: theo myuit")
     # rows and courtyard
