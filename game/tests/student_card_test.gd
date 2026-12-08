@@ -86,10 +86,10 @@ func _test_mini_card() -> void:
 	cell.add_child(mini)
 	await ticks(1)
 	var requests := record(mini.friend_requested)
-	mini.show_profile({"peer": 5, "name": "Lan Anh", "major": "major_is", "mssv": "24520117", "cohort": 2024, "badge": 2,
+	mini.show_profile({"peer": 5, "name": "Lan Anh", "major": "major_is", "cohort": 2024, "badge": 2,
 			"title": "Qua môn", "drl": 320, "avatar_json": "", "friend": "none"}, Vector2(600, 200))
 	await ticks(2)
-	check(mini.visible and mini.card().text_of(&"name") == "LAN ANH" and mini.card().text_of(&"mssv") == "24520117", "The other player's card")
+	check(mini.visible and mini.card().text_of(&"name") == "LAN ANH" and mini.card().text_of(&"mssv") == StudentCard.NO_MSSV, "The other player's card, without the MSSV (PD-100)")
 	check_eq(mini.card().text_of(&"major"), (load("res://data/avatar/majors.tres") as MajorList).name_of(&"major_is"), "with the major's name")
 	check(SAFE.encloses(mini.get_rect()), "inside the safe margin, even near the right edge (%s)" % mini.get_rect())
 	check(mini.get_rect().end.x <= 600 - MiniCard.GAP + 0.5, "on the player's left when there is no room on its right")
@@ -164,12 +164,17 @@ func _test_server() -> void:
 	net_a.request_profile(b_id)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return profiles.size() >= 1), "A asks for B's card")
 	var card: Dictionary = profiles[0][0]
-	check(int(card.peer) == b_id and str(card.name) == "Bao Ngoc" and str(card.mssv) == "26520001" and int(card.badge) == 1,
-			"and gets B's name, MSSV and year")
+	check(int(card.peer) == b_id and str(card.name) == "Bao Ngoc" and int(card.badge) == 1, "and gets B's name and year")
+	check(not card.has("mssv"), "but not B's MSSV (PD-100)")
+	check((card.common as Array).has(MeetRules.SAME_COHORT_FORMAT % 2026), "Two students of one Khoá share it")
+	server.accounts.set_mssv(server.login.account_of(b_id), "26991234")
+	net_a.request_profile(b_id)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return profiles.size() >= 2), "A asks for the card of a player from outside UIT")
+	check((profiles[1][0].common as Array).is_empty() and int(profiles[1][0].cohort) == 2026, "whose made-up Khoá is shown but not shared")
 	check_eq(str(card.friend), "none", "not friends yet")
 	server.accounts.add_friend_request(account, server.login.account_of(b_id), now[0])
 	net_a.request_profile(b_id)
-	check(await NetTestSupport.wait_until(self, func() -> bool: return profiles.size() >= 2) and str(profiles[1][0].friend) == "pending",
+	check(await NetTestSupport.wait_until(self, func() -> bool: return profiles.size() >= 3) and str(profiles[2][0].friend) == "pending",
 			"a sent request shows as pending")
 
 	# The gate check-in: once a day, the fifth day of the week +15, only on the campus.

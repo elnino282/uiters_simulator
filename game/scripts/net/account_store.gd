@@ -12,7 +12,7 @@ extends RefCounted
 ## touch several rows go through transaction().
 ## Schema 5 (G12, PD-075) adds the ĐRL ledger `drl_events(id, player_id, source, ref, amount, day, created_at)` (one row
 ## per award, unique per (player_id, source, ref), `day` the Vietnam day number of DailyRules) and three player columns:
-## `mssv` (the student number from the UIT email), `drl_total` (a cache of the ledger's sum) and `last_login` (Unix
+## `mssv` (the student number from the UIT email, or a made-up one, PD-100), `drl_total` (a cache of the ledger's sum) and `last_login` (Unix
 ## seconds of the previous login, for the return bonus).
 ## Schema 6 (PD-084) adds `blocks(blocker, blocked, created_at)` (one row per player who blocked another),
 ## `reports(id, reporter, target, reason, room, context_json, created_at, handled)` (the reporter's room chat at the time)
@@ -232,9 +232,14 @@ func count() -> int:
 	return int(rows[0].n) if not rows.is_empty() else 0
 
 
-## The student number (G12c): "" when the email is not an 8-digit UIT one.
+## The student number (G12c): the one in a UIT email ("" when it is not 8 digits), made up for a player from outside
+## UIT (PD-100).
 func set_mssv(id: int, mssv: String) -> void:
 	_exec("UPDATE players SET mssv = ? WHERE id = ?", [mssv, id])
+
+
+func mssv_taken(mssv: String) -> bool:
+	return not _select("SELECT 1 AS x FROM players WHERE mssv = ? LIMIT 1", [mssv]).is_empty()
 
 
 ## Records a login at Unix time `at` and returns the previous one (0 for none) (G12a, the return bonus).

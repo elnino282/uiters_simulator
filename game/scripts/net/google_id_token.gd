@@ -2,11 +2,13 @@ class_name GoogleIdToken
 extends RefCounted
 ## Checks a Google ID token on the server (G3, PD-048) without calling Google: the JWT must be RS256, signed by one of
 ## Google's public keys (GoogleKeys, by `kid`), issued by Google for this game's OAuth client (`aud`), not expired, and
-## belong to a verified @gm.uit.edu.vn account (`hd` and the email). Pure functions; the clock and keys are passed in.
+## belong to a verified email. Any Google account may play (PD-100); is_uit() tells a UIT one apart. Pure functions; the
+## clock and keys are passed in.
 
 enum Reason { NONE, MALFORMED, BAD_ALGORITHM, UNKNOWN_KEY, BAD_SIGNATURE, BAD_ISSUER, BAD_AUDIENCE, EXPIRED,
-		WRONG_DOMAIN, UNVERIFIED_EMAIL }
+		UNVERIFIED_EMAIL }
 
+## The Google Workspace domain of UIT's students.
 const DOMAIN := "gm.uit.edu.vn"
 const ISSUERS: Array[String] = ["accounts.google.com", "https://accounts.google.com"]
 ## Allowed clock difference between the server and Google (seconds).
@@ -52,12 +54,15 @@ static func verify(token: String, keys: Dictionary, client_id: String, now: floa
 		return _fail(result, Reason.BAD_AUDIENCE)
 	if float(claims.get("exp", 0)) + CLOCK_SKEW < now:
 		return _fail(result, Reason.EXPIRED)
-	var email := str(claims.get("email", "")).to_lower()
-	if str(claims.get("hd", "")) != DOMAIN or not email.ends_with("@" + DOMAIN):
-		return _fail(result, Reason.WRONG_DOMAIN)
 	if claims.get("email_verified", false) != true:
 		return _fail(result, Reason.UNVERIFIED_EMAIL)
 	return _fail(result, Reason.NONE)
+
+
+## Whether a verified token's claims are those of a UIT account: Google's hosted domain (`hd`, which a personal account
+## never has) and the email both say so.
+static func is_uit(claims: Dictionary) -> bool:
+	return str(claims.get("hd", "")) == DOMAIN and str(claims.get("email", "")).to_lower().ends_with("@" + DOMAIN)
 
 
 ## A public key from a JWK's modulus `n` and exponent `e` (base64url), as Google publishes them.

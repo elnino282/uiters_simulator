@@ -2,7 +2,7 @@ class_name LoginRules
 extends RefCounted
 ## Why the server refused a login (G3) and what the login screen says. Shared by NetServer and the login screen.
 
-enum Refusal { NONE, DEV_LOGIN_OFF, BAD_NAME, BAD_TOKEN, EXPIRED, WRONG_DOMAIN, ALREADY_ONLINE, NO_DATABASE,
+enum Refusal { NONE, DEV_LOGIN_OFF, BAD_NAME, BAD_TOKEN, EXPIRED, UNVERIFIED_EMAIL, ALREADY_ONLINE, NO_DATABASE,
 		NOT_LOGGED_IN, BAD_MAJOR, BAD_LOOK, BANNED, SESSION_EXPIRED }
 
 const REFUSAL_TEXT := {
@@ -10,7 +10,7 @@ const REFUSAL_TEXT := {
 	Refusal.BAD_NAME: "Tên cần 2–16 ký tự: chữ, số, khoảng trắng",
 	Refusal.BAD_TOKEN: "Không xác minh được tài khoản Google",
 	Refusal.EXPIRED: "Phiên đăng nhập đã hết hạn, thử lại",
-	Refusal.WRONG_DOMAIN: "Chỉ nhận email @gm.uit.edu.vn",
+	Refusal.UNVERIFIED_EMAIL: "Email Google chưa được xác minh",
 	Refusal.ALREADY_ONLINE: "Tài khoản này đang ở trong game",
 	Refusal.NO_DATABASE: "Máy chủ chưa sẵn sàng, thử lại sau",
 	Refusal.NOT_LOGGED_IN: "Cần đăng nhập trước",
@@ -19,6 +19,9 @@ const REFUSAL_TEXT := {
 	Refusal.BANNED: "Tài khoản đang bị tạm khóa",
 	Refusal.SESSION_EXPIRED: "Phiên đăng nhập đã hết hạn, đăng nhập lại",
 }
+
+## The third and fourth digit of a made-up student number (guest_mssv).
+const GUEST_MARK := "99"
 
 
 static func refusal_text(reason: Refusal) -> String:
@@ -32,8 +35,8 @@ static func from_token(reason: GoogleIdToken.Reason) -> Refusal:
 			return Refusal.NONE
 		GoogleIdToken.Reason.EXPIRED:
 			return Refusal.EXPIRED
-		GoogleIdToken.Reason.WRONG_DOMAIN, GoogleIdToken.Reason.UNVERIFIED_EMAIL:
-			return Refusal.WRONG_DOMAIN
+		GoogleIdToken.Reason.UNVERIFIED_EMAIL:
+			return Refusal.UNVERIFIED_EMAIL
 	return Refusal.BAD_TOKEN
 
 
@@ -48,7 +51,8 @@ static func default_name(google_name: String, family_name: String = "", given_na
 	return name if RoomRules.is_valid_name(name) else ""
 
 
-## The student number (MSSV) in a UIT email (G12c): the part before "@" when it is exactly 8 digits, else "".
+## The student number (MSSV) in a UIT email (G12c): the part before "@" when it is exactly 8 digits, else "". Only for an
+## account GoogleIdToken.is_uit() accepts: anyone may have 8 digits before the "@" of another mail service.
 static func mssv_from_email(email: String) -> String:
 	var local := email.get_slice("@", 0).strip_edges()
 	if local.length() != 8:
@@ -57,6 +61,16 @@ static func mssv_from_email(email: String) -> String:
 		if not ch in "0123456789":
 			return ""
 	return local
+
+
+## The made-up student number of a player from outside UIT (PD-100): the year of their account, GUEST_MARK and four digits
+## picked by `roll`. UIT's own numbers have another pair of digits there, so it is never a real student's.
+static func guest_mssv(year: int, roll: int) -> String:
+	return "%02d%s%04d" % [posmod(year, 100), GUEST_MARK, posmod(roll, 10000)]
+
+
+static func is_guest_mssv(mssv: String) -> bool:
+	return mssv.length() == 8 and mssv.substr(2, 2) == GUEST_MARK
 
 
 ## The intake year (Khoá) of a student (G12c): 2000 + the first two digits of the MSSV; without an MSSV, the year the

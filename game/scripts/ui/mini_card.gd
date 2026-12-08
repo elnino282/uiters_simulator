@@ -1,7 +1,7 @@
 class_name MiniCard
 extends PanelContainer
 ## The mini student card over another player (G12c; Figma 27 "Thẻ thu nhỏ" 208:4223, half scale): the shared
-## StudentCard with that player's name, major, MSSV and Khoá, then the game's line (year badge, title, ĐRL) and
+## StudentCard with that player's name, major and Khoá (never the MSSV, PD-100), then the game's line (year badge, title, ĐRL) and
 ## "Kết bạn" when the two are not friends yet ("Đã là bạn", "Đã gửi lời mời" otherwise). It stands beside the player,
 ## inside the screen's safe margin. A second row keeps the player safe (PD-084): Ẩn tin hides that player's chat for
 ## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons;
@@ -173,7 +173,7 @@ func _ready() -> void:
 	rows.add_child(_meet_row)
 
 
-## Shows another player's card beside `near` (its head on the screen): {peer, name, major, mssv, cohort, badge,
+## Shows another player's card beside `near` (its head on the screen): {peer, name, major, cohort, badge,
 ## title, drl, avatar_json, friend ("none" | "pending" | "friend"), hidden (its chat is hidden here)}.
 func show_profile(data: Dictionary, near: Vector2) -> void:
 	profile = data
@@ -188,7 +188,7 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 	_common.text = " · ".join(PackedStringArray(common))
 	_common.visible = not common.is_empty()
 	_card.show_card({"name": str(data.get("name", "")), "major": MAJORS.name_of(StringName(str(data.get("major", "")))),
-			"mssv": str(data.get("mssv", "")), "cohort": int(data.get("cohort", 0))})
+			"cohort": int(data.get("cohort", 0))})
 	_card.show_look(AvatarLook.from_json(str(data.get("avatar_json", "")), load("res://data/avatar/avatar_catalog.tres")))
 	var badge := clampi(int(data.get("badge", 1)), 1, 5)
 	_badge.texture = OverheadLabels.BADGES[badge]

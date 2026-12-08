@@ -535,7 +535,8 @@ func _on_graduated(peer_id: int) -> void:
 		lobby.send_announcement(peer, text, room_of(peer) == code and not code.is_empty())
 
 
-## A member asks for another member's mini card (G12c): only for someone in the same room.
+## A member asks for another member's mini card (G12c): only for someone in the same room. The student number stays with
+## its owner (PD-100): it is also the UIT email.
 func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var code := room_of(peer_id)
 	if code.is_empty() or room_of(other_peer) != code or not login.is_logged_in(other_peer) or peer_id == other_peer:
@@ -548,14 +549,19 @@ func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var mine := accounts.player(me)
 	# What the two share (PD-085): the mini card's line that helps start a conversation.
 	var common := MeetRules.common(str(mine.get("major", "")), str(row.get("major", "")),
-			int(drl.state(me, int(drl.clock.call())).cohort), int(state.cohort))
+			_shared_cohort(drl.card_of(me)), _shared_cohort(state))
 	var friend := "none"
 	if not friendship.is_empty():
 		friend = "friend" if int(friendship.status) == AccountStore.FRIEND_ACCEPTED else "pending"
 	lobby.send_profile(peer_id, JSON.stringify({"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
-			"major": str(row.get("major", "")), "mssv": state.mssv, "cohort": state.cohort, "badge": state.badge,
+			"major": str(row.get("major", "")), "cohort": state.cohort, "badge": state.badge,
 			"title": daily.title_of(other_peer), "drl": state.drl, "avatar_json": str(row.get("avatar_json", "")),
 			"friend": friend, "common": Array(common)}))
+
+
+## The intake year of a student card that counts as shared with another's: none for a made-up student number (PD-100).
+func _shared_cohort(card: Dictionary) -> int:
+	return 0 if LoginRules.is_guest_mssv(str(card.mssv)) else int(card.cohort)
 
 
 ## The title choice and title items of an account (G12b) for ServerDaily's title.

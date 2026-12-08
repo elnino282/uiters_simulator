@@ -140,7 +140,7 @@ text = "Xem thử trường (không lưu)"
 [node name="Footer" type="Label" parent="Panel/Rows/Body/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Dùng tài khoản sinh viên UIT"
+text = "Dùng tài khoản Google bất kỳ"
 horizontal_alignment = 1
 
 [node name="Settings" type="Button" parent="."]

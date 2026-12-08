@@ -38,6 +38,8 @@ const BASIC_LINE := "Lựa chọn %s có sẵn từ khi tạo nhân vật."
 const NOTHING_LINE := "Đang để trống · chọn một món ở trên để mặc."
 const NEXT := "Tiếp theo"
 const ROAD_TITLE := "Quà theo mốc ĐRL"
+## Beside it: the ĐRL of the game is not the school's (PD-100).
+const ROAD_NOTE := "Không phải ĐRL của trường"
 const EMPTY := "Trống"
 const AUTO_TITLE := "Tự động"
 const WEAR := "Mặc"
@@ -656,7 +658,14 @@ func _build_card_page() -> Control:
 	_ui.year_bar = _bar(8)
 	right.add_child(_ui.year_bar)
 	right.add_child(_build_today())
-	right.add_child(_label(ROAD_TITLE, 10, INK, true))
+	var road_title := HBoxContainer.new()
+	right.add_child(road_title)
+	var road_name := _label(ROAD_TITLE, 10, INK, true)
+	road_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	road_title.add_child(road_name)
+	var road_note := _label(ROAD_NOTE, 10, NOTE, true)
+	road_note.name = "RoadNote"
+	road_title.add_child(road_note)
 	var road := VBoxContainer.new()
 	road.name = "Road"
 	road.size_flags_vertical = Control.SIZE_EXPAND_FILL

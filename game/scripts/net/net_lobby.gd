@@ -48,7 +48,7 @@ signal board_received(board_json: String)
 signal daily_received(state_json: String)
 ## Client side: the player's ĐRL (ServerDrl.state as JSON, G12a).
 signal drl_received(state_json: String)
-## Client side: another member's mini card (G12c): {peer, name, major, mssv, cohort, badge, title, drl, friend}.
+## Client side: another member's mini card (G12c): {peer, name, major, cohort, badge, title, drl, friend}.
 signal profile_received(profile_json: String)
 ## Client side: a line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
 signal announcement_received(text: String, celebrate: bool)

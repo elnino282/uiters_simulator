@@ -292,7 +292,7 @@ window.uitersOpening = (function () {
 	};
 }());
 
-// Godot calls show() with the rect of the login screen's "Đăng nhập Google UIT" slot in game coordinates (a baseW×baseH
+// Godot calls show() with the rect of the login screen's "Đăng nhập bằng Google" slot in game coordinates (a baseW×baseH
 // viewport, scaled by whole numbers from 2x up and by a fraction below, centred in the canvas, as PixelScale does); Google's own button is drawn over it. The ID token goes back to Godot through the callback; the server checks it.
 window.uitersGoogle = (function () {
 	let initialisedFor = '';
@@ -333,7 +333,6 @@ window.uitersGoogle = (function () {
 				if (initialisedFor !== clientId) {
 					google.accounts.id.initialize({
 						client_id: clientId,
-						hd: 'gm.uit.edu.vn',
 						ux_mode: 'popup',
 						auto_select: false,
 						callback: (response) => { if (onToken) { onToken(response.credential); } },
