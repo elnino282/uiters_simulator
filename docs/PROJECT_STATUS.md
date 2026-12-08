@@ -128,6 +128,10 @@ PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md]
 vẫn còn. Chưa có: Học chơi từng bài, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và chưa ai thử trận online bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
+**Bida.** UIT 8-Ball Pool ở bốn bàn Tòa A tầng 2 mới có thiết kế, chưa có code: đấu máy ba mức và bạn bè 1v1 online, lõi
+vật lý tự viết, luật WPA rút gọn. PD-102 (module, vật lý, luật, máy, điểm vào) và PD-103 (online, `NetProtocol.VERSION` 18)
+đang `Proposed`. Bốn bàn vẫn báo "sắp có". Chi tiết và các bước P0a–P8: [POOL.md](POOL.md).
+
 **Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 30 bài có quyền rõ ràng, ghi trong `MUSIC_CREDITS.md` (thêm hoặc gỡ bằng `tools/piano_song.py`; bài chưa xác minh quyền bị chặn ở CI và khi build; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
 xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
 phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư giai điệu: ghi 8 giây trong Đàn tự do, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 4 phím. Đàn tự do: 5 phím ngũ cung trên vòng đệm, không
@@ -187,7 +191,8 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | NX | Nhà xe theo video của chủ dự án, điểm khám phá thứ 10 | Đã dựng, art đã duyệt; còn đo FPS ở nhà xe lớn trên điện thoại |
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); art đã duyệt |
 | TB | Sân khấu mini và nội thất Tòa B (PD-091): tầng G, tầng 1 chưa mở | Đã dựng, art đã duyệt; tầng 1 chờ dữ liệu khảo sát |
-| TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; minigame bida, bi lắc, bóng bàn chưa làm; tầng 3 chờ dữ liệu |
+| TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; bida xem dòng PL; bi lắc, bóng bàn chưa làm; tầng 3 chờ dữ liệu |
+| PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), các bước P0a–P8 trong [POOL.md](POOL.md) | P0a (spec và hai PD `Proposed`) đã viết; chưa có code; bước kế tiếp P0b (đo đối chứng lõi tự viết và `RigidBody2D`) chờ chấp nhận PD-102 |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area đa HUD, `BadmintonTouchHud`, fallback ngoại tuyến, preset Android) và đăng nhập Google trên Android đã có, còn chờ khóa phát hành và thử máy thật |
@@ -226,8 +231,8 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 | Ai cũng tạo được nhiều tài khoản Google nên khóa tài khoản dễ bị lách | Chặn và báo cáo trong game; theo dõi `deploy/ctl.sh mod reports` |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
-| `NetServer` dài 550 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
-| `GameShell` dài 720 dòng (luồng màn online đã tách sang `OnlineScreensWiring`) | Tách tiếp phần tủ đồ và ngoại hình, hoặc phần HUD dưới, sang `*_wiring.gd` trước khi thêm tính năng vào shell |
+| `NetServer` dài 632 dòng | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
+| `GameShell` dài 782 dòng (luồng màn online đã tách sang `OnlineScreensWiring`) | Tách tiếp phần tủ đồ và ngoại hình, hoặc phần HUD dưới, sang `*_wiring.gd` trước khi thêm tính năng vào shell |
 | `GameplayRoot` dài 214 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu; điểm minigame được server kiểm (PD-047) |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |
@@ -236,7 +241,9 @@ bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó tro
 ## Việc chờ chủ dự án
 
 1. PD-023 (sinh NPC theo roster) vẫn `Proposed`. PD-089 (`Proposed`): ghi nhận `GameShell` và `GameplayRoot` cùng là
-   gốc nối hệ thống (sửa PD-002 cho khớp code); chờ duyệt.
+   gốc nối hệ thống (sửa PD-002 cho khớp code); chờ duyệt. PD-102 và PD-103 (`Proposed`): minigame bida và phần online
+   của nó ([POOL.md](POOL.md)); chấp nhận PD-102 thì mới bắt đầu bước P0b và viết code, PD-103 cần thêm duyệt
+   `NetProtocol.VERSION` 18.
 2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8, gồm các câu mới về tiến trình: nhịp ĐRL (hiện Năm 2 sớm nhất ngày 3),
    thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2); Tòa A tầng 3 và Tòa B tầng 1 cần video đi bộ hoặc ảnh khảo sát như Tòa A. Số phòng Tòa C
