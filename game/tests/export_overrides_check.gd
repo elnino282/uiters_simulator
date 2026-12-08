@@ -101,9 +101,12 @@ func _compare(in_path: String) -> void:
 	quit(1 if differences > 0 else 0)
 
 
-## Every file with `extension` under `dir`, outside SKIP_DIRS.
+## Every file with `extension` under `dir`, outside SKIP_DIRS and the folders Godot ignores (`.gdignore`, such as the
+## Android build template).
 func _paths(dir: String, extension: String) -> PackedStringArray:
 	var found := PackedStringArray()
+	if FileAccess.file_exists(dir.path_join(".gdignore")):
+		return found
 	for skip in SKIP_DIRS:
 		if dir.trim_suffix("/") == skip:
 			return found
