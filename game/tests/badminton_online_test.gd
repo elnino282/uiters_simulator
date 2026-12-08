@@ -114,9 +114,9 @@ func _start(first: String = "A", second: String = "B") -> BadmintonServerMatch:
 	return found
 
 
-## Seat 0 wins the point that is in the air, which decides the match 7-2.
+## Seat 0 wins the point that is in the air, which decides the match 11-2.
 func _decide(found: BadmintonServerMatch) -> void:
-	found.sim.score = PackedInt32Array([6, 2])
+	found.sim.score = PackedInt32Array([10, 2])
 	found.sim.put_in_play(Vector2(450, 300), Vector2(0, 100), 0)
 
 
@@ -180,13 +180,13 @@ func _test_play_and_result() -> void:
 	check(await _wait(func() -> bool: return results["A"].size() == 1 and results["B"].size() == 1), "The match ends: both get the result")
 	var mine: Dictionary = results["A"][0][0]
 	var theirs: Dictionary = results["B"][0][0]
-	check(int(mine.winner) == 0 and mine.score == [7.0, 2.0] and int(mine.my_team) == 0 and int(theirs.my_team) == 1
-			and mine.saved and not mine.rated and not mine.forfeit and (mine.stats as Array).size() == 2, "7-2 for seat 0, saved, unrated, with both seats' counts")
+	check(int(mine.winner) == 0 and mine.score == [11.0, 2.0] and int(mine.my_team) == 0 and int(theirs.my_team) == 1
+			and mine.saved and not mine.rated and not mine.forfeit and (mine.stats as Array).size() == 2, "11-2 for seat 0, saved, unrated, with both seats' counts")
 	check(events["B"].any(func(row: Array) -> bool: return row[1] == &"point" and row[2] == 0)
 			and events["B"].any(func(row: Array) -> bool: return row[1] == &"match"), "The point and the end of the match were told with their ticks")
 	check_eq(server.accounts.match_count(), matches + 1, "One match is saved")
 	var row: Dictionary = server.accounts._select("SELECT game, mode, court, score_a, score_b, winner, rated FROM matches ORDER BY id DESC LIMIT 1")[0]
-	check(str(row.game) == GAME and str(row.mode) == "friend_1v1" and str(row.court) == String(COURT) and int(row.score_a) == 7
+	check(str(row.game) == GAME and str(row.mode) == "friend_1v1" and str(row.court) == String(COURT) and int(row.score_a) == 11
 			and int(row.score_b) == 2 and int(row.winner) == 0 and int(row.rated) == 0, "as an unrated badminton match with its score")
 	check(server.accounts._select("SELECT COUNT(*) AS n FROM ratings WHERE game = ?", [GAME])[0].n == 0, "No rating is kept for badminton")
 	check(saved.size() == 1 and (saved[0][1] as Array).size() == 2 and saved[0][1][0].won and not saved[0][1][1].won, "The ĐRL ledger hears of it")
@@ -250,7 +250,7 @@ func _test_shell() -> void:
 	(kinds.get_node("%Friend1v1") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return badminton.screen is VersusLobby), "It shows the lobby")
 	var lobby := badminton.screen as VersusLobby
-	check(str(lobby.get_node("%Rules").get(&"text")).contains("7 điểm") and (lobby.get_node("%Start") as Button).disabled
+	check(str(lobby.get_node("%Rules").get(&"text")).contains("11 điểm") and (lobby.get_node("%Start") as Button).disabled
 			and not (lobby.get_node("%Switch") as Control).visible, "with badminton's rules, no side to change, and no start alone")
 	_bd("A").open(COURT, MODE)
 	check(await _wait(func() -> bool: return (lobby.state.get("seats", []) as Array).all(func(row: Dictionary) -> bool: return not row.npc)), "A joins: the lobby shows both people")
@@ -288,7 +288,7 @@ func _test_shell() -> void:
 	var result := badminton.screen as BadmintonResult
 	check(not badminton.is_online_match() and result.saving == BadmintonResult.Saving.SAVED, "saved by the server")
 	check_eq([str(result.get_node("%Heading").get(&"text")), str(result.get_node("%Score").get(&"text")), str(result.get_node("%Opponent").get(&"text"))],
-			[VersusResult.WON, VersusResult.SCORE_FORMAT % [7, 2], "Minh Khoa"], "a win, 7-2, against A")
+			[VersusResult.WON, VersusResult.SCORE_FORMAT % [11, 2], "Minh Khoa"], "a win, 11-2, against A")
 	(result.get_node("%Rematch") as Button).pressed.emit()
 	(result.get_node("%Rematch") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return badminton.screen is VersusLobby), "Đấu lại goes to the lobby")

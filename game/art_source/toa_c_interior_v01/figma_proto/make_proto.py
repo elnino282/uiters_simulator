@@ -870,10 +870,11 @@ def stair_b_down(w=56):
     return im
 
 
-def stair_a_t1(w=56, h=40):
+def stair_a_t1(w=56, h=24):
     """Stair A on T1 (owner, chat 2026-12-05: the stair must be seen from the entrance): a short flight beside the
     main entrance rising south into the shaft, its head a landing band at the south wall; compact, since the full
-    flight was too big (chat 2026-12-04). The green marker bar stands at its foot."""
+    flight was too big (chat 2026-12-04) and the 40 px one still took too much of the lobby floor (chat 2026-12-08).
+    The green marker bar stands at its foot."""
     im = stair_flight(w=w, h=h, down=False).transpose(Image.FLIP_TOP_BOTTOM)
     R(im, 5, h - 6, w - 6, h - 1, N3)
     R(im, 5, h - 7, w - 6, h - 7, N2)
@@ -1619,12 +1620,11 @@ def build_upper(f, top):
     else:
         stair_a_markers(f, [("stair_gate_green_down", "Thang A xuống tầng 1"), ("stair_gate_green", "Thang A lên tầng 3")])
     atrium(f, 2 if top else 1)
-    for cx in (46, 274):                   # study sets either side of stair A, clear of its markers
-        put_bottom(f, "study_set", cx, 330)
+    for cx in (52, 268):                   # four study sets beside the atrium columns (owner, chat 2026-12-08)
+        for by in (146, 262):
+            put_bottom(f, "study_set", cx, by)
     for cx in (12, 308):
         put_bottom(f, "planter", cx, 346)
-    for cx in (22, 298):                   # benches against the parapets, looking down into the yards
-        put_bottom(f, "bench_blue", cx, 228)
     note(f, "zone", 0, COR_Y, 320, SWALL_Y - COR_Y, "Sảnh quanh giếng trời, đối xứng (K2, K3, ảnh comment; bố cục game)")
     note(f, "infer", 0, WALL_Y, 320, 64, f"{LOBBY_NORTH[f]} sau giếng trời: theo myuit")
     # rows and courtyard
@@ -1673,18 +1673,18 @@ def build_t1(f="T1"):
     # stair A beside the entrance, on its left (the white tower east of the real entrance; owner): a short flight
     # rising south into the shaft, the green bar at its foot, its plate on the wall top
     put_bottom(f, "stair_a_t1", 64, SWALL_Y)
-    put_bottom(f, "stair_gate_green", 64, 316)
+    put_bottom(f, "stair_gate_green", 64, 332)
     put(f, "plate_thang_a", 44, SWALL_Y + 4)
-    note(f, "exit", 40, 290, 48, 16, "Thang A lên tầng 2")
+    note(f, "exit", 40, 306, 48, 16, "Thang A lên tầng 2")
     note(f, "spawn", 108, 292, 16, 16, "spawn thang A")
     # a hypostyle hall (360 photos "Sảnh tòa nhà C"): two lines of three stone columns either side of the aisle
     # x 104-216, rows of long desks between the columns and the walls, the aisle and the north band kept clear
     for cx in (88, 232):
         for by in (144, 216, 288):
             put_bottom(f, "column_stone", cx, by)
-    for by in (180, 228, 276):               # three rows a side, wide aisles, a lane along each column line
-        put_bottom(f, "desk_long", 36, by)
-        put_bottom(f, "desk_long", 284, by)
+    for by in (180, 228, 276):               # three rows a side against the column lines, the lanes along the walls
+        put_bottom(f, "desk_long", 52, by)   # (owner, chat 2026-12-08: the desks closer to the columns)
+        put_bottom(f, "desk_long", 268, by)
     put_bottom(f, "tree_decor_orange", 304, 344)   # in the south-east corner, out of the walking lines
     put_bottom(f, "planter_palm", 18, 140)    # at the lobby's west edge, by the fish pond (360 photos "Hồ cá")
     put_bottom(f, "bench_white", 264, 340)

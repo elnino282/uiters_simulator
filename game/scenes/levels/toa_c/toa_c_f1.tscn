@@ -40,7 +40,7 @@ size = Vector2(774, 144)
 size = Vector2(62, 110)
 
 [sub_resource type="RectangleShape2D" id="Wall_StairA"]
-size = Vector2(56, 46)
+size = Vector2(56, 30)
 
 [sub_resource type="RectangleShape2D" id="Wall_StairC"]
 size = Vector2(62, 110)
@@ -95,7 +95,7 @@ position = Vector2(1595, 207)
 shape = SubResource("Wall_StairB")
 
 [node name="StairA" type="CollisionShape2D" parent="Walls"]
-position = Vector2(448, 329)
+position = Vector2(448, 337)
 shape = SubResource("Wall_StairA")
 
 [node name="StairC" type="CollisionShape2D" parent="Walls"]
@@ -112,7 +112,7 @@ y_sort_enabled = true
 position = Vector2(544, 81)
 
 [node name="StairGateGreen1" parent="World/Props" instance=ExtResource("p8_stair_gate_green")]
-position = Vector2(448, 316)
+position = Vector2(448, 332)
 
 [node name="ColumnStone1" parent="World/Props" instance=ExtResource("p2_column_stone")]
 position = Vector2(472, 144)
@@ -133,22 +133,22 @@ position = Vector2(616, 216)
 position = Vector2(616, 288)
 
 [node name="DeskLong1" parent="World/Props" instance=ExtResource("p3_desk_long")]
-position = Vector2(420, 180)
+position = Vector2(436, 180)
 
 [node name="DeskLong2" parent="World/Props" instance=ExtResource("p3_desk_long")]
-position = Vector2(668, 180)
+position = Vector2(652, 180)
 
 [node name="DeskLong3" parent="World/Props" instance=ExtResource("p3_desk_long")]
-position = Vector2(420, 228)
+position = Vector2(436, 228)
 
 [node name="DeskLong4" parent="World/Props" instance=ExtResource("p3_desk_long")]
-position = Vector2(668, 228)
+position = Vector2(652, 228)
 
 [node name="DeskLong5" parent="World/Props" instance=ExtResource("p3_desk_long")]
-position = Vector2(420, 276)
+position = Vector2(436, 276)
 
 [node name="DeskLong6" parent="World/Props" instance=ExtResource("p3_desk_long")]
-position = Vector2(668, 276)
+position = Vector2(652, 276)
 
 [node name="TreeDecorOrange1" parent="World/Props" instance=ExtResource("p10_tree_decor_orange")]
 position = Vector2(688, 344)
@@ -310,7 +310,7 @@ horizontal_alignment = 1
 metadata/note = "Shown over the CLC door while a lesson runs (ClassroomWiring, LevelFacade.lesson_sign). Nothing of the lesson itself shows out here."
 
 [node name="StairA" parent="." instance=ExtResource("4_exit")]
-position = Vector2(448, 298)
+position = Vector2(448, 314)
 subject_id = &"stair_toa_c_a"
 prompt = "Lên tầng 2"
 target_level = &"level_toa_c_f2"

@@ -5,7 +5,7 @@
 
 [node name="BadmintonLobby" instance=ExtResource("1_base")]
 team_names = PackedStringArray("Bên trái", "Bên phải")
-rules_unrated = "Luật: chạm 7 điểm · cách 2 điểm · tối đa 10 · không tính Elo"
+rules_unrated = "Luật: chạm 11 điểm · cách 2 điểm · tối đa 15 · không tính Elo"
 empty_note = "Chờ người thứ hai"
 shows_elo = false
 metadata/figma = "No frame yet: 14 · Phòng chờ trận (62:58), badminton copy"

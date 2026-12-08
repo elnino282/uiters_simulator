@@ -1,10 +1,10 @@
 class_name VersusHowTo
 extends Control
 ## 15 · Hướng dẫn điều khiển (G8; v2 G8R, Figma 109:522, half scale): the six actions of a side-view match and their
-## keys on PC (Chạy, Nhảy, Ném | Cướp, Lướt, Siêu ném) and the six Mẹo chơi lines (118:296, with "Siêu ném không bị
-## chặn" 120:178). Before
+## keys on PC (Chạy, Nhảy, Ném | Cướp, Lướt, Siêu ném), and nothing else: what each button does, no tips (owner,
+## 2026-12-08), on a paper that is as tall as its rows. Before
 ## a match "Đã hiểu, vào trận" starts it; opened from the pause it only goes back. The page shows the controls of this
-## device only: the PC keys, or on a touch screen the touch buttons (Figma A20/A22) and the tips in their words; a game
+## device only: the PC keys, or on a touch screen the touch buttons (Figma A20/A22); a game
 ## without touch controls (`android_enabled` false) says so instead and offers no way into a match it cannot be played
 ## in. Esc (or Quay lại) goes back. A view only.
 
@@ -24,31 +24,19 @@ const SUPER_RED := Color("c46c56")
 @export var layout_kind: LayoutKind = LayoutKind.BASKETBALL
 ## The game has touch controls; false: a touch screen gets %TouchSoon instead of the controls.
 @export var android_enabled: bool = true
-## The Mẹo chơi lines on a touch screen, in Tips order, naming the touch buttons; empty: the PC lines on both. A typed
-## Array, not a PackedStringArray: the Godot 4.7.2 Web export drops PackedStringArray overrides (see VersusResult).
-@export var touch_tips: Array[String] = []
 
 @onready var _pc_columns: Control = $Panel/Rows/Columns
 @onready var _android_columns: Control = %AndroidColumns
 @onready var _touch_soon: Control = %TouchSoon
-@onready var _panel: Control = $Panel
-@onready var _panel_bottom: float = $Panel.offset_bottom
 var _touch_enabled: bool = false
 var _can_start: bool = true
 var _mini_layout: Control
-var _tip_labels: Array[Label] = []
-var _pc_tips: Array[String] = []
 
 
 func _ready() -> void:
 	(%Start as Button).pressed.connect(start_requested.emit)
 	(%Tutorial as Button).pressed.connect(tutorial_requested.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
-	for tip in $Panel/Rows/Tips.get_children():
-		var text := tip.get_node_or_null("Text") as Label
-		if text != null:
-			_tip_labels.append(text)
-			_pc_tips.append(text.text)
 	_build_android_diagram()
 	_show_scheme(_touch_enabled)
 
@@ -137,9 +125,6 @@ func _show_scheme(touch: bool) -> void:
 	_pc_columns.visible = not touch
 	_android_columns.visible = use_android
 	_touch_soon.visible = touch and not android_enabled
-	var tips := touch_tips if use_android and touch_tips.size() == _tip_labels.size() else _pc_tips
-	for i in _tip_labels.size():
-		_tip_labels[i].text = tips[i]
 	_show_start()
 
 
@@ -149,20 +134,9 @@ func _show_start() -> void:
 	(%Start as Button).visible = _can_start and playable
 	if not playable:
 		(%Tutorial as Button).hide()
-	# Nothing to start: no button row, and the paper ends under the tips instead of leaving half of it empty.
+	# Nothing to start: no button row. The paper has no height of its own, so it ends under its last row.
 	$Panel/Rows/Actions.visible = playable
 	$Panel/Rows/Spacer.visible = playable
-	if _panel == null:
-		return
-	_panel.offset_bottom = _panel_bottom
-	if not playable:
-		_shorten_panel.call_deferred()
-
-
-## After the rows are sorted: a wrapping line that was hidden has no width before, and measures one word per line.
-func _shorten_panel() -> void:
-	if _touch_enabled and not android_enabled:
-		_panel.size = Vector2(_panel.size.x, 0.0)
 
 
 ## `can_start` shows "Đã hiểu, vào trận" and Học chơi; false when the page is read during a match (only back). A

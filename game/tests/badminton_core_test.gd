@@ -25,6 +25,7 @@ func run_tests() -> void:
 	_touch()
 	_block()
 	_reach_limits()
+	_face_height()
 	_assists()
 	_stamina()
 	_slide()
@@ -804,7 +805,7 @@ func _possible_scores() -> void:
 				for team in 2:
 					if rules.is_possible({"score": [x, y], "my_team": team, "winner": winner, "difficulty": "easy"}, "easy") != want:
 						wrong.append("%d-%d won by %d" % [x, y, winner])
-	check(wrong.is_empty() and reached.size() == 20, "The server takes the final scores play can reach (%d) and no other: %s" % [reached.size(), ", ".join(wrong)])
+	check(wrong.is_empty() and reached.size() == 30, "The server takes the final scores play can reach (%d) and no other: %s" % [reached.size(), ", ".join(wrong)])
 	for broken: Variant in [null, [], "7-0", {}, {"score": [7], "my_team": 0, "winner": 0, "difficulty": "easy"}, {"score": ["7", 0], "my_team": 0, "winner": 0, "difficulty": "easy"},
 			{"score": [7.5, 0], "my_team": 0, "winner": 0, "difficulty": "easy"}, {"score": [7, -1], "my_team": 0, "winner": 0, "difficulty": "easy"}, {"score": [7, 0], "winner": 0, "difficulty": "easy"}]:
 		check(not rules.is_possible(broken, "easy"), "A broken report is refused (%s)" % [broken])
@@ -1005,9 +1006,36 @@ func _repeatable() -> void:
 	check(copy.shuttle == a.shuttle and copy.score == a.score and copy.stats[0] == a.stats[0], "A copied match carries on the same")
 
 
+## A shuttle at the height of the face (some 20 px above the chest, below the tape): jammed in front it still goes
+## over from mid-court, and just past the head it is still met.
+func _face_height() -> void:
+	var p := BadmintonMatch.PARAMS
+	for rel: Vector2 in [Vector2(25, -16), Vector2(20, -20), Vector2(10, -24)]:
+		for feet_x: float in [180.0, 220.0, 250.0]:
+			var sim := _held(rel, feet_x)
+			_swing_at(sim, rel, Keys.SWING, 4)
+			var row := BadmintonFlight.height_at(sim.shuttle, sim.velocity, p, NET_X, FLOOR)
+			check(sim.last_grade == Grade.LATE and row <= BadmintonMatch.NET_TOP - p.net_clearance + 1.0,
+					"A Late contact at the face %s from x=%d clears the tape (row %.0f)" % [rel, feet_x, row])
+	var sim := BadmintonMatch.new()
+	check(sim.in_reach(0, sim.players[0].chest() + Vector2(-22, -16)), "A shuttle just past the head is still within the racket's reach")
+	check(not sim.in_reach(0, sim.players[0].chest() + Vector2(-22, 16)), "Not one behind the back below the chest")
+	check(not sim.in_reach(0, sim.players[0].chest() + Vector2(-50, -36)), "Nor one well behind the head")
+	# A flat drive at the face, swung at late: it has passed the head when the racket comes round.
+	var drive := BadmintonMatch.new()
+	drive.players[0].feet = Vector2(120.0, FLOOR)
+	drive.put_in_play(drive.players[0].chest() + Vector2(110, -22), Vector2(-800, -120), 1)
+	for i in 30:
+		drive.step(Keys.SWING if i == 12 else 0, 0)
+		if drive.last_hitter == 0:
+			break
+	check(drive.last_hitter == 0 and drive.last_grade == Grade.LATE and BadmintonFlight.landing(drive.shuttle, drive.velocity, p, FLOOR).x > NET_X,
+			"A drive at the face swung at late is scrambled back over the net")
+
+
 ## A swing that meets nothing knows why: [the shuttle from the chest, its speed, the hitter, the reason] (seat 0's frame).
 func _whiff_reasons() -> void:
-	for case: Array in [[Vector2(10, -230), Vector2(0, 0), 1, &"early"], [Vector2(-6, -55), Vector2(-900, -200), 1, &"late"],
+	for case: Array in [[Vector2(10, -230), Vector2(0, 0), 1, &"early"], [Vector2(-20, -55), Vector2(-900, -200), 1, &"late"],
 			[Vector2(-120, -150), Vector2(0, 0), 1, &"reach"], [Vector2(330, -200), Vector2(-100, -300), 1, &"miss"],
 			[Vector2(150, -200), Vector2(400, -300), 0, &""], [Vector2(190, -10), Vector2(-500, 0), 1, &""]]:
 		for seat in 2:

@@ -136,7 +136,7 @@ func _test_layout() -> void:
 	for side: Vector2 in [Vector2(500, 336), Vector2(588, 336)]:
 		check(_free_box(space, side) and _reaches(reached, side, STEP * 1.5), "The lobby floor beside the main entrance is open at %s" % side)
 	check(not _reaches(reached, Vector2(448, 336), 4.0), "Stair A's short flight beside the entrance is a wall: the door at its bar takes the player up")
-	check(_reaches(reached, Vector2(448, 296), STEP * 1.5), "and the floor in front of its bar is open")
+	check(_reaches(reached, Vector2(448, 312), STEP * 1.5), "and the floor in front of its bar is open")
 	# The lobby (360 photos): two lines of three stone columns, rows of long desks on both sides, a green gate on stair A.
 	var props_by_kind := {}
 	for prop in floor.get_node("World/Props").get_children():
@@ -144,10 +144,13 @@ func _test_layout() -> void:
 		props_by_kind[kind] = props_by_kind.get(kind, 0) + 1
 	check_eq(props_by_kind.get("ColumnStone", 0), 6, "The lobby has six stone columns")
 	check_eq(props_by_kind.get("DeskLong", 0), 6, "and six long desks, three rows a side")
-	for aisle: Vector2 in [Vector2(420, 199), Vector2(420, 247), Vector2(668, 199), Vector2(668, 247)]:
+	for aisle: Vector2 in [Vector2(436, 199), Vector2(436, 247), Vector2(652, 199), Vector2(652, 247)]:
 		check(_free_box(space, aisle) and _reaches(reached, aisle, STEP * 1.5), "A player walks the aisle between the desk rows at %s" % aisle)
-	for lane: Vector2 in [Vector2(454, 176), Vector2(454, 220), Vector2(454, 268), Vector2(634, 176), Vector2(634, 220), Vector2(634, 268)]:
-		check(_free_box(space, lane) and _reaches(reached, lane, STEP * 1.5), "A player walks the lane between the desks and the columns at %s" % lane)
+	for lane: Vector2 in [Vector2(400, 176), Vector2(400, 220), Vector2(400, 268), Vector2(688, 176), Vector2(688, 220), Vector2(688, 268)]:
+		check(_free_box(space, lane) and _reaches(reached, lane, STEP * 1.5), "A player walks the lane between the desks and the wall at %s" % lane)
+	for desk in floor.get_node("World/Props").get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("DeskLong")):
+		var column_x := 472.0 if (desk as Node2D).position.x < 544.0 else 616.0
+		check(absf((desk as Node2D).position.x - column_x) - 32.0 <= 4.0, "%s stands against its column line (owner)" % desk.name)
 	var gate := floor.get_node("World/Props/StairGateGreen1") as Node2D
 	check(gate != null and gate.global_position.distance_to(up.global_position) < 20.0 and gate.global_position.x < out.global_position.x - 64.0, "The green bar of stair A stands at its door, left of the main entrance (owner)")
 	var in_front := floor.get_node("World/Props").get_children().filter(func(n: Node) -> bool:

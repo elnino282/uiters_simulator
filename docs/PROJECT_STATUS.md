@@ -22,7 +22,7 @@ Người mới vào phòng đứng lệch ra quanh điểm xuất hiện thay v�
 cũ chữ nhạt màu, đẩy lên trên), thời gian hiện theo độ dài tin; bong bóng của những người đứng gần được nâng lên để không đè
 nhau (người ở gần và tin mới được giữ chỗ trước, không đè nút [E] và dấu chỉ đường), quá chật thì thu thành "…".
 Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin đang soạn và ngăn Nói nhanh gửi ngay một trong bốn câu
-"Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Vỗ tay sau
+"Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
 khi trao đổi; bản cũ được báo tải lại trang (PD-082).
@@ -38,7 +38,7 @@ hẹn qua cửa và cầu thang, thẻ nhỏ ghi nơi đến và có Hủy chỉ
 Vào trận ở sân bóng rổ). Thẻ người chơi ghi điểm chung (Cùng ngành, Cùng khóa).
 Nhắn riêng (PD-086, PD-097): bấm Nhắn riêng ở tab Bạn bè hoặc trên thẻ của một người bạn (bấm tên trong khung chat để mở
 thẻ); bạn ở phòng nào cũng nhận được. Mỗi cuộc trò chuyện có tin, số chưa đọc và bản nháp riêng, giữ trong phiên chơi;
-hàng nút trên ô nhập ghi rõ đang gửi cho ai. Khung thu gọn không bao giờ hiện nội dung tin riêng. Tin chưa được máy chủ
+tin phòng và tin riêng nằm chung một log (tin riêng ghi "(Riêng)"), tiền tố đầu dòng nhập ghi rõ đang gửi cho ai. Khung thu gọn không bao giờ hiện nội dung tin riêng. Tin chưa được máy chủ
 xác nhận nằm lại với nút Gửi lại. Tab Bạn bè có chấm đỏ khi có lời mời chờ, và Xóa bạn hỏi lại một lần.
 Ghế đá (PD-087): mỗi ghế đá trên campus có 2 chỗ, bấm E "Ngồi", di chuyển là đứng dậy; người khác thấy mình ngồi, và
 những người ngồi cạnh nhau có bong bóng chat lâu gấp đôi.
@@ -84,7 +84,8 @@ ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường,
 
 **Tòa B.** Sân khấu mini trước Tòa B theo mặt bằng mô hình campus: vòng đi bộ, dải bậc cong nối vào chân tòa nhà,
 9 ghế đá ngồi được. Khi đi sau khối Tòa B, game mở ô sáng nhỏ viền dither quanh nhân vật (PD-073). Hai cửa vào tầng G
-(cửa chính mặt đường, cửa phụ vỉa hè phía tây) qua màn chuyển cảnh, lên tầng có hỏi xác nhận (PD-091). Tầng G có cầu
+(cửa chính mặt đường, cửa phụ vỉa hè phía tây) dùng phím E và đang tạm đóng: bấm E chỉ hiện câu báo đóng cửa, chờ
+chủ dự án cập nhật nội thất. Bên trong vẫn giữ màn chuyển cảnh và hỏi xác nhận khi lên tầng (PD-091). Tầng G có cầu
 thang, thang máy, WC, tủ báo cháy, bảo vệ trực camera và chỗ đậu xe hơi (thứ tự trong
 [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa B interior floors); tầng 1 tạm chưa mở, chỉ là lối ra sân khấu mini. Art vẽ bằng
 code, chủ dự án đã duyệt; bố trí nội thất là lựa chọn game, chưa đối chiếu tại trường
@@ -123,7 +124,7 @@ Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
-7 cách 2 trần 10, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Bạn bè 1v1 online** (PD-101): hai người cùng phòng gặp nhau ở phòng chờ của sân, server chạy trận, rời trận hoặc rớt mạng là thua, trận lưu là `badminton` (không Elo) và cộng ĐRL; chưa có Elo, lời mời, xem trận, vào lại trận. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
+11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Bạn bè 1v1 online** (PD-101): hai người cùng phòng gặp nhau ở phòng chờ của sân, server chạy trận, rời trận hoặc rớt mạng là thua, trận lưu là `badminton` (không Elo) và cộng ĐRL; chưa có Elo, lời mời, xem trận, vào lại trận. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
 vẫn còn. Chưa có: Học chơi từng bài, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và chưa ai thử trận online bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 

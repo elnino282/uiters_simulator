@@ -112,7 +112,7 @@ func _test_placement() -> void:
 		query.collision_mask = 2
 		query.exclude = [n.get_rid()]
 		check(space.intersect_shape(query, 1).is_empty(), "NPC does not overlap campus solids: " + npc.name)
-	for id in [&"npc_student_binh", &"npc_student_chi", &"npc_gate_guard"]:
+	for id in [&"npc_student_binh", &"npc_gate_guard"]:
 		check(ids.has(id), "NPC placed: " + id)
 	for id in [&"npc_guide_an", &"npc_desk_staff"]:
 		check(not ids.has(id), "The counter staff are inside Tòa A, not on the campus (G5): " + id)
@@ -128,7 +128,7 @@ func _test_placement() -> void:
 	for id in [&"loc_gate_a_arrival", &"loc_toa_a_front"]:
 		check(locations.get_location_ids().has(id) and locations.get_location_anchor(id) != null, "Location anchor exists: " + id)
 	check(not locations.get_location_ids().has(&"loc_courtyard_a_e"), "The card desk location is gone (G0b)")
-	for pair in [[&"npc_student_binh", &"loc_cafe_voi"], [&"npc_student_chi", &"loc_nha_an_door"]]:
+	for pair in [[&"npc_student_binh", &"loc_cafe_voi"]]:
 		var npc := _npc(pair[0])
 		var anchor := locations.get_location_anchor(pair[1]).global_position
 		check(npc.global_position.distance_to(anchor) <= 48.0, "%s stands at %s" % pair)
@@ -167,7 +167,7 @@ func _talk(expected_first_line: String, line_count: int) -> void:
 
 func _test_loop() -> void:
 	var state := gameplay.state
-	var chi := _npc(&"npc_student_chi")
+	var binh := _npc(&"npc_student_binh")
 	check_eq(state.status_of(QUEST_ID), GameState.QuestStatus.ACTIVE, "The quest starts with the game")
 	check_eq(gameplay.quest_tracker.quests()[0].objectives.size(), 4, "Gate, card, polo, piano")
 	check_eq(state.step_of(QUEST_ID), 0, "Step 0 is current")
@@ -184,20 +184,20 @@ func _test_loop() -> void:
 	check(not CampusPixelMap.TITLE.contains("chưa xác minh"), "The map title has no unverified-north note")
 
 	# Talking to an NPC before the gate check is a default line and does not skip a step.
-	await _go_to(chi, Vector2(0, 30))
-	check(prompt.visible and prompt.text.contains("Chi"), "Prompt names the NPC in reach")
+	await _go_to(binh, Vector2(0, 24))
+	check(prompt.visible and prompt.text.contains("Bình"), "Prompt names the NPC in reach")
 	await tap_action(&"interact")
 	check(box.visible and gameplay.dialogue.current_line() != null, "E opens the dialogue")
-	check_eq(chi.mode, NPC.Mode.TALKING, "NPC is TALKING during dialogue")
+	check_eq(binh.mode, NPC.Mode.TALKING, "NPC is TALKING during dialogue")
 	var before := player.global_position
 	Input.action_press(&"move_left")
 	await ticks(6)
 	Input.action_release(&"move_left")
 	check(player.global_position.is_equal_approx(before), "Movement keys ignored during dialogue")
-	await _next_line()
-	await _next_line()
-	check(not box.visible and chi.mode == NPC.Mode.IDLE, "Default dialogue finished; NPC idle again")
-	check_eq(state.step_of(QUEST_ID), 0, "Talking to Chi does not skip the gate")
+	for i in 4:  # 3 lines + the reply to the first choice
+		await _next_line()
+	check(not box.visible and binh.mode == NPC.Mode.IDLE, "Default dialogue finished; NPC idle again")
+	check_eq(state.step_of(QUEST_ID), 0, "Talking to Bình does not skip the gate")
 
 	# Step 0: the letter check at the gate.
 	await _go_to(checkpoint, Vector2(0, 14))
@@ -237,7 +237,6 @@ func _test_loop() -> void:
 	check_eq(map.player_marker_position(), map.player_marker_position().round(), "The map pin sits on whole pixels")
 
 	# Bình waits at the Canteen: one-level choice, no state change.
-	var binh := _npc(&"npc_student_binh")
 	await _go_to(binh, Vector2(0, 24))
 	await _talk("Bình", 4)  # 3 lines + the reply to the first choice
 	check_eq(state.step_of(QUEST_ID), 1, "Talking to Bình does not move the quest")
@@ -329,14 +328,14 @@ func _test_inspection_lock() -> void:
 func _test_modes() -> void:
 	var map := main.get_node("HUD/CampusMap") as CampusPixelMap
 	check(gameplay.campus_map == map, "GameplayRoot resolves the campus map")
-	await _go_to(_npc(&"npc_student_chi"), Vector2(0, 30))
+	await _go_to(_npc(&"npc_student_binh"), Vector2(0, 24))
 	await tap_action(&"interact")
 	check_eq(gameplay.modes.current(), ModeController.Mode.DIALOGUE, "Talking enters DIALOGUE")
 	check(not hud.visible, "The quest tracker hides during a dialogue")
 	await _tap_key(KEY_M)
 	check(not map.visible, "M does not open the map over a dialogue")
-	await _next_line()
-	await _next_line()
+	for i in 4:
+		await _next_line()
 	check(gameplay.modes.is_exploring() and not box.visible, "The dialogue ends in EXPLORE")
 	await _tap_key(KEY_M)
 	check(map.visible and gameplay.modes.current() == ModeController.Mode.MAP, "M opens the map while exploring")

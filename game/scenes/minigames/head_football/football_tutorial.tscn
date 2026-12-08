@@ -104,7 +104,7 @@ custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"UiInkLabel"
-text = "Bấm S để sút"
+text = "Bấm J để sút"
 autowrap_mode = 3
 
 [node name="Foot" type="HBoxContainer" parent="Panel/Rows"]

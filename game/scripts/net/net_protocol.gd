@@ -4,10 +4,11 @@ extends RefCounted
 ## (SceneMultiplayer.auth_callback), before any RPC: a client built for another version never reaches the RPCs, whose
 ## IDs depend on each script's whole RPC list. Raise VERSION whenever an @rpc is added, removed or changes its
 ## arguments, and set RPC_FINGERPRINT to the value net_protocol_test prints. Also raised when the server stops accepting
-## something old clients still send: 7 renamed the piano's Ode chart (song_ode_to_joy_v2, docs/PIANO.md §2); and when a
-## client needs a node the older server lacks: 16 added the room's `Badminton` NetMatch (PD-101).
+## something old clients still send: 7 renamed the piano's Ode chart (song_ode_to_joy_v2, docs/PIANO.md §2);
+## 16 changed the badminton scores it takes (11 points, cap 15). And when a client needs a node the older server lacks:
+## 17 added the room's `Badminton` NetMatch (PD-101).
 
-const VERSION := 16
+const VERSION := 17
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
 const RPC_FINGERPRINT := "39c5766d622f1ac9"
 const PREFIX := "upl:"

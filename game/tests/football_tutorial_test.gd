@@ -12,7 +12,7 @@ const COURSE: TutorialCourse = preload("res://data/minigames/head_football/footb
 const TUTORIAL_SCENE := "res://scenes/minigames/head_football/football_tutorial.tscn"
 const TEST_SETTINGS := "user://test_football_tutorial_settings.cfg"
 const GOALS: Array[StringName] = [&"goal", &"over", &"header", &"trap", &"kick_style", &"save"]
-const KEYS: PackedStringArray = ["A", "D", "W", "S", "I"]
+const KEYS: PackedStringArray = ["A", "D", "W", "J", "I"]
 ## Lessons a player who presses nothing passes anyway: a trap is standing still, a header is the ball meeting the head.
 const IDLE_PASSES: Array[StringName] = [&"l_fb_header", &"l_fb_trap"]
 ## The longest a lesson may take its demo to pass (ticks).
@@ -288,7 +288,7 @@ func _test_first_shot_screen() -> void:
 	check(tutorial.phase == FootballTutorial.Phase.PLAY, "Thử một cú sút has no demo: the player's turn at once")
 	check_eq((tutorial.get_node("%Title") as Label).text, "Thử một cú sút", "It is titled so")
 	check_eq((tutorial.get_node("%Step") as Label).text, FootballTutorial.FIRST_SHOT_STEP, "and is no lesson of a chapter")
-	check_eq((tutorial.get_node("%Keys").get_child(0) as KeyCap).text, "S", "The key is S")
+	check_eq((tutorial.get_node("%Keys").get_child(0) as KeyCap).text, "J", "The key is J")
 	_step(tutorial, 4)
 	_tap_kick(tutorial)
 	_until(tutorial, func() -> bool: return tutorial.rules.fails > 0, 60)

@@ -669,7 +669,7 @@ func _high_save() -> void:
 func _bindings() -> void:
 	var left := InputMap.action_get_events(&"hf_p1_kick")[0] as InputEventKey
 	var right := InputMap.action_get_events(&"hf_p2_kick")[0] as InputEventKey
-	check_eq(left.physical_keycode, KEY_S, "P1 kicks with S")
+	check_eq(left.physical_keycode, KEY_J, "P1 kicks with J")
 	check_eq(right.physical_keycode, KEY_DOWN, "P2 kicks with Down")
 
 

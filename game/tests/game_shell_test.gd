@@ -73,14 +73,14 @@ func _test_reload() -> void:
 	check_eq(tracker.quest_updated.get_connections().size(), listeners, "No guidance wiring is left over from the old level")
 	check(not facade.campus_map.locked, "The new map reads the unlocked flag at once")
 	# The prompt and the location triggers work on the new level.
-	var chi: NPC = null
+	var binh: NPC = null
 	for npc in facade.npcs.get_children():
-		if npc is NPC and (npc as NPC).npc_id() == &"npc_student_chi":
-			chi = npc
-	gameplay.player.global_position = chi.global_position + Vector2(0, 30)
+		if npc is NPC and (npc as NPC).npc_id() == &"npc_student_binh":
+			binh = npc
+	gameplay.player.global_position = binh.global_position + Vector2(0, 24)
 	await ticks(6)
 	var prompt := game.get_node("HUD/InteractionPrompt") as InteractionPrompt
-	check(prompt.visible and prompt.text.contains("Chi"), "The prompt follows the new level's detector")
+	check(prompt.visible and prompt.text.contains("Bình"), "The prompt follows the new level's detector")
 	var before := state.count_of(QuestTracker.VISITED, &"loc_cafe_voi")
 	gameplay.player.global_position = facade.locations.get_location_anchor(&"loc_cafe_voi").global_position
 	await ticks(6)

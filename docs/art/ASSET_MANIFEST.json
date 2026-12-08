@@ -6124,7 +6124,7 @@
     {
       "id": "uit_building_e_v02",
       "category": "architecture",
-      "description": "Tòa E v02 atlas (PD-025): region `base` (podium storey and column feet, wall pixels below 33 px, drawn under the player at the building pivot 37,-1085, z_index -2 so the entrance stair draws over it), 19 strips `upper_s00`..`upper_s18` along the long axis, 7 rows `upper_e02`..`upper_e08` on the south-east face, `upper_spiral` and `upper_col1`..`upper_col6`, each Y-sorted at its front-most ground point. Region rects, node positions and offsets: game/art_source/uit_building_e_v01/export_draft/uit_building_e_v02.atlas.json. v02 changes: roof letters 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN' upright on stepped baselines along the canopy edges (2 px word gaps), spiral stair treads, and a Pixelorama touch-up (spiral centre post, cap rim).",
+      "description": "Tòa E v02 atlas (PD-025): region `base` (podium storey and column feet, wall pixels below 33 px, drawn under the player at the building pivot 37,-1085, z_index -2 so the entrance stair draws over it), 19 strips `upper_s00`..`upper_s18` along the long axis, 7 rows `upper_e02`..`upper_e08` on the south-east face, `upper_spiral` and `upper_col1`..`upper_col6`, each Y-sorted at its front-most ground point. Region rects, node positions and offsets: game/art_source/uit_building_e_v01/export_draft/uit_building_e_v02.atlas.json. v02 changes: roof letters 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN' upright on stepped baselines along the canopy edges (2 px word gaps; since 2026-12-08 light letters on a dark stepped plate, and the back row reads left to right like the front one, at the owner's request), spiral stair treads, and a Pixelorama touch-up (spiral centre post, cap rim).",
       "source_refs": {
         "depends_on": [
           "building_e_v01"
@@ -6135,10 +6135,10 @@
       "editable_source": "game/art_source/uit_building_e_v01/codeart/touchup/building_e_touchup_v02.png",
       "exported_png": "game/assets/campus/buildings/uit_building_e_v02.png",
       "expected_size": {
-        "width": 1544,
-        "height": 1236,
-        "frame_width": 1544,
-        "frame_height": 1236
+        "width": 1563,
+        "height": 1238,
+        "frame_width": 1563,
+        "frame_height": 1238
       },
       "pivot": {
         "x": 179.0,
