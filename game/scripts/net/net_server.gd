@@ -218,6 +218,7 @@ func start() -> Error:
 	piano_mail.blocked = moderation.accounts_blocked
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
+	lobby.account_deletion_requested.connect(_on_account_deletion_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
 		if login.save_profile(peer_id, display_name, major, avatar_json) == LoginRules.Refusal.NONE:
@@ -328,6 +329,23 @@ func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 func _on_logout_requested(peer_id: int) -> void:
 	login.logout(peer_id)
 	_leave(peer_id)
+	api.multiplayer_peer.disconnect_peer(peer_id)
+
+
+## The peer deletes its account (PD-100). It is logged out first, so that nothing it still sends, and no clean-up after it,
+## writes to the account again.
+func _on_account_deletion_requested(peer_id: int) -> void:
+	var account := login.account_of(peer_id)
+	if account == 0:
+		return
+	var others := accounts.friends_of(account) + accounts.requests_to(account) + accounts.requests_from(account)
+	_leave(peer_id)
+	login.forget(peer_id)
+	moderation.forget(account)
+	if not accounts.delete_account(account, int(Time.get_unix_time_from_system())):
+		push_error("NetServer: account %d was not deleted" % account)
+	for other in others:
+		friends.push(int(other.player_id))
 	api.multiplayer_peer.disconnect_peer(peer_id)
 
 

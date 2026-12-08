@@ -137,11 +137,20 @@ layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Xem thử trường (không lưu)"
 
-[node name="Footer" type="Label" parent="Panel/Rows/Body/Rows"]
+[node name="FooterRow" type="HBoxContainer" parent="Panel/Rows/Body/Rows"]
+layout_mode = 2
+alignment = 1
+
+[node name="Footer" type="Label" parent="Panel/Rows/Body/Rows/FooterRow"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Dùng tài khoản Google bất kỳ"
-horizontal_alignment = 1
+
+[node name="Privacy" type="LinkButton" parent="Panel/Rows/Body/Rows/FooterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0588, 0.1725, 0.5882, 1)
+text = "Quyền riêng tư"
 
 [node name="Settings" type="Button" parent="."]
 visible = false

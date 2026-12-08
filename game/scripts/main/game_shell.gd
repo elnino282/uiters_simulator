@@ -215,6 +215,7 @@ func _ready() -> void:
 	menu.fill_page = menu_pages.fill
 	online.menu = menu
 	menu_pages.logout_requested.connect(online.logout)
+	menu_pages.account_deletion_requested.connect(online.delete_account)
 	menu_pages.switch_room_requested.connect(online.switch_room)
 	if key_hints is KeyHints:
 		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))

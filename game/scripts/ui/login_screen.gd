@@ -40,6 +40,7 @@ func _ready() -> void:
 	_dev_button.pressed.connect(_submit_dev)
 	_dev_name.text_submitted.connect(func(_text: String) -> void: _submit_dev())
 	_offline.pressed.connect(offline_requested.emit)
+	(%Privacy as LinkButton).pressed.connect(PrivacyPage.open)
 	_sign_in.token_received.connect(_on_token)
 	_google.pressed.connect(func() -> void:
 		if not _sign_in.is_available():

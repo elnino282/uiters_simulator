@@ -213,6 +213,14 @@ func logout() -> void:
 	forget_session()
 
 
+## Deletes the account (PD-100): the server erases it and closes the connection, as a logout does.
+func delete_account() -> void:
+	if is_online():
+		_logging_out = true
+		lobby.request_account_deletion()
+	forget_session()
+
+
 ## Whether a lost connection can be picked up where it was: this session logged in and was in a room.
 func can_resume() -> bool:
 	return _last_login.size() == 2 and _last_room.size() == 2

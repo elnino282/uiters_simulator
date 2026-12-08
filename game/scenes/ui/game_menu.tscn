@@ -599,6 +599,13 @@ layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Khôi phục mặc định"
 
+[node name="Privacy" type="Button" parent="Settings/Columns/Left/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Quyền riêng tư"
+
 [node name="Status" type="Label" parent="Settings/Columns/Left/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -845,3 +852,56 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Đăng xuất"
+
+[node name="PrivacyInfo" type="VBoxContainer" parent="Settings"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Settings/PrivacyInfo"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Quyền riêng tư"
+
+[node name="Kept" type="Label" parent="Settings/PrivacyInfo"]
+layout_mode = 2
+text = "Game lưu trên máy chủ: mã tài khoản Google, tên hiển thị, ngành, MSSV, ngoại hình, điểm, bạn bè và tiến độ. Game không lưu email hay mật khẩu. MSSV chỉ mình bạn thấy."
+autowrap_mode = 3
+
+[node name="Erase" type="Label" parent="Settings/PrivacyInfo"]
+layout_mode = 2
+text = "Xóa tài khoản sẽ xóa hẳn các thứ trên và không lấy lại được. Lần đăng nhập sau bạn bắt đầu lại từ đầu."
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="Settings/PrivacyInfo"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Settings/PrivacyInfo"]
+layout_mode = 2
+
+[node name="PrivacyBack" type="Button" parent="Settings/PrivacyInfo/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Quay lại"
+
+[node name="PrivacyPage" type="Button" parent="Settings/PrivacyInfo/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Xem trang đầy đủ"
+
+[node name="Gap" type="Control" parent="Settings/PrivacyInfo/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DeleteAccount" type="Button" parent="Settings/PrivacyInfo/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Xóa tài khoản"

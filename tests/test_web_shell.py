@@ -1,4 +1,4 @@
-"""Static checks for mobile-web portrait rotation overlay and virtual keyboard preset."""
+"""Static checks for the Web shell: rotation overlay, virtual keyboard preset, sign-in and the privacy page."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -16,6 +16,17 @@ class WebShellMobileTests(unittest.TestCase):
         self.assertIn("touch-action: none", html)
         self.assertIn("fitButton", html)
         self.assertIn("box.style.overflow = 'hidden'", html)
+
+    def test_privacy_page_is_linked_and_shipped(self) -> None:
+        html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
+        self.assertIn('href="privacy.html"', html)
+        page = (ROOT / "game/web/privacy.html").read_text(encoding="utf-8")
+        self.assertIn('id="xoa-tai-khoan"', page)
+        self.assertIn("privacy.html", (ROOT / "deploy/build.sh").read_text(encoding="utf-8"))
+
+    def test_google_sign_in_takes_any_account(self) -> None:
+        html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
+        self.assertNotIn("hd:", html)
 
     def test_web_export_enables_virtual_keyboard(self) -> None:
         presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")

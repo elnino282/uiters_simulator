@@ -29,6 +29,9 @@ const SCHEMA_VERSION := 8
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
+## players.google_sub of a deleted account starts with it (PD-100).
+const DELETED := "deleted:"
+const DELETED_NAME := "Đã xóa"
 ## The most rows a ranking query reads.
 const MAX_ROWS := 100000
 const DEFAULT_PATH := "user://uiters.db"
@@ -250,6 +253,30 @@ func touch_login(id: int, at: int) -> int:
 	return before
 
 
+## The player deletes their account (PD-100): everything that is theirs goes. The row stays without a name or an owner, so
+## that other players' match history and the reports still read; the next login of that Google account makes a new one.
+## While a mute or ban runs at Unix time `now`, the row keeps its owner and the blocks against it: deleting lifts neither.
+func delete_account(id: int, now: int) -> bool:
+	var row := player(id)
+	if row.is_empty():
+		return false
+	var held := int(row.chat_muted_until) > now or int(row.banned_until) > now
+	return transaction(func() -> bool:
+		for sql: String in ["DELETE FROM sessions WHERE player_id = ?", "DELETE FROM scores WHERE player_id = ?",
+				"DELETE FROM ratings WHERE player_id = ?", "DELETE FROM drl_events WHERE player_id = ?",
+				"DELETE FROM friendships WHERE ? IN (user_a, user_b)", "DELETE FROM piano_letters WHERE ? IN (from_account, to_account)",
+				"DELETE FROM blocks WHERE blocker = ?" if held else "DELETE FROM blocks WHERE ? IN (blocker, blocked)"]:
+			if not _exec(sql, [id]):
+				return false
+		return _exec("""UPDATE players SET google_sub = ?, name = ?, major = '', avatar_json = '', progress_json = '',
+				mssv = '', drl_total = 0, last_login = 0 WHERE id = ?""",
+				[str(row.google_sub) if held else DELETED + str(id), DELETED_NAME, id]))
+
+
+func is_deleted(id: int) -> bool:
+	return str(player(id).get("google_sub", "")).begins_with(DELETED)
+
+
 # --- ĐRL ledger (G12a, PD-075): append only; one row per (player, source, ref) ---
 
 ## Adds `amount` ĐRL to `player_id` for (`source`, `ref`) on Vietnam day `day`, and the cached total with it.
@@ -446,7 +473,7 @@ func record_match(info: Dictionary, players: Array[Dictionary]) -> int:
 					VALUES (?, ?, ?, ?, ?, ?, ?)""", [saved[0], entry.player_id, entry.team, entry.seat,
 					1 if entry.left else 0, entry.rating_before, entry.rating_after]):
 				return false
-			if info.rated and not _exec("""INSERT INTO ratings (player_id, game, rating, wins, losses, updated_at)
+			if info.rated and not is_deleted(int(entry.player_id)) and not _exec("""INSERT INTO ratings (player_id, game, rating, wins, losses, updated_at)
 					VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(player_id, game) DO UPDATE SET rating = excluded.rating,
 					wins = wins + excluded.wins, losses = losses + excluded.losses, updated_at = excluded.updated_at""",
 					[entry.player_id, info.game, entry.rating_after, 1 if entry.won else 0, 0 if entry.won else 1, info.ended_at]):

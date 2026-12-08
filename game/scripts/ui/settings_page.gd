@@ -7,12 +7,15 @@ extends PanelContainer
 ## once; a volume slider is kept when it is let go and when the page closes. Khôi phục mặc định puts the defaults back
 ## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường,
 ## Lớn) for the chat box, and whether chat shows bubbles over heads and the "X đã vào phòng" lines
-## (`chat_settings_changed`). Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
+## (`chat_settings_changed`). Quyền riêng tư (PD-100) shows what the game keeps in place of the settings, with the
+## privacy page's link and, in a room, Xóa tài khoản, which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Thể thao: giảm
 ## chuyển động" (no shake, slow motion, confetti or bouncing words).
 
 signal calibrate_requested
 signal logout_requested
+## Xóa tài khoản was pressed twice (PD-100).
+signal account_deletion_requested
 ## Đổi phòng: the room screen over the game, to join another room (PD-088).
 signal switch_room_requested
 signal touch_mode_changed
@@ -27,6 +30,8 @@ const SOON := "Sắp có"
 const SAVED := "Đã lưu"
 const LOGOUT := "Đăng xuất"
 const LOGOUT_CONFIRM := "Bấm lần nữa để thoát"
+const DELETE := "Xóa tài khoản"
+const DELETE_CONFIRM := "Bấm lần nữa để xóa hẳn"
 ## LocalSettings keys of the chat settings (SECTION), and their defaults: normal text, bubbles and join lines on.
 const CHAT_LARGE := "chat_text_large"
 const CHAT_BUBBLES := "chat_bubbles"
@@ -44,6 +49,7 @@ var _touch_enabled: bool = false
 var _opened: bool = false
 ## Đăng xuất was pressed once and waits for the second press.
 var _logout_armed: bool = false
+var _delete_armed: bool = false
 var _touch_guide: VBoxContainer
 
 @onready var _sliders: Dictionary[StringName, HSlider] = {&"Music": %MusicSlider, &"SFX": %SfxSlider, &"Piano": %PianoSlider}
@@ -63,6 +69,9 @@ var _touch_guide: VBoxContainer
 @onready var _football_full: Button = %FootballFull
 @onready var _logout: Button = %Logout
 @onready var _switch_room: Button = %SwitchRoom
+@onready var _columns: Control = $Columns
+@onready var _privacy: Control = %PrivacyInfo
+@onready var _delete: Button = %DeleteAccount
 
 
 func _ready() -> void:
@@ -98,6 +107,10 @@ func _ready() -> void:
 	(%Calibrate as Button).pressed.connect(calibrate_requested.emit)
 	_logout.pressed.connect(_on_logout_pressed)
 	_switch_room.pressed.connect(switch_room_requested.emit)
+	(%Privacy as Button).pressed.connect(show_privacy.bind(true))
+	(%PrivacyBack as Button).pressed.connect(show_privacy.bind(false))
+	(%PrivacyPage as Button).pressed.connect(PrivacyPage.open)
+	_delete.pressed.connect(_on_delete_pressed)
 	for locked: Button in [%LightOn, %LightOff]:
 		locked.disabled = true
 		locked.tooltip_text = SOON
@@ -157,6 +170,8 @@ func open(local: LocalSettings, display_name: String, online: bool = false) -> v
 	_logout_armed = false
 	_logout.text = LOGOUT
 	_switch_room.visible = online
+	_delete.visible = online
+	show_privacy(false)
 	for bus: StringName in _sliders:
 		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUME))
 		_percents[bus].text = PERCENT_FORMAT % int(_sliders[bus].value)
@@ -236,6 +251,25 @@ func _on_logout_pressed() -> void:
 	_logout_armed = false
 	_logout.text = LOGOUT
 	logout_requested.emit()
+
+
+## What the game keeps, in place of the settings (PD-100), or the settings again.
+func show_privacy(on: bool) -> void:
+	_delete_armed = false
+	_delete.text = DELETE
+	_columns.visible = not on
+	_privacy.visible = on
+	if is_visible_in_tree():
+		(%PrivacyBack if on else %Privacy).grab_focus()
+
+
+func _on_delete_pressed() -> void:
+	if not _delete_armed:
+		_delete_armed = true
+		_delete.text = DELETE_CONFIRM
+		return
+	show_privacy(false)
+	account_deletion_requested.emit()
 
 
 ## Applies the saved settings when the game starts.

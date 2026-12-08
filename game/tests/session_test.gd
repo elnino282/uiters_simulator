@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## PD-088 in the shell against a real dev-login server: the session token saved after a login, a later start that
 ## goes straight to the room screen, Đổi phòng (Quay lại, and a join that leaves the old room, which closes at once),
 ## Đăng xuất asked twice in Cài đặt and once on the room screen (the session gone on both sides), and a refused saved
-## token that opens the login screen quietly.
+## token that opens the login screen quietly. Xóa tài khoản (PD-100): asked twice, the account gone, others untouched.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_session_settings.cfg"
@@ -15,6 +15,7 @@ func run_tests() -> void:
 	await _test_first_login_and_switch(server)
 	await _test_saved_session_and_logout(server)
 	await _test_refused_token(server)
+	await _test_account_deletion(server)
 	server.stop()
 	server.queue_free()
 	await ticks(2)
@@ -69,6 +70,49 @@ func _test_first_login_and_switch(server: NetServer) -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.lobby.room(private_code) == null), "The emptied private room closes at once")
 	await _close(game)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.login._account_of.is_empty()), "Closing the page leaves the server")
+
+
+## Xóa tài khoản in Cài đặt's Quyền riêng tư: the account is erased on the server, a friend keeps theirs, and the next login
+## of the same name starts a new account.
+func _test_account_deletion(server: NetServer) -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var game := _shell(server)
+	check(await NetTestSupport.login_shell(self, game, "Xoa Toi"), "A player logs in")
+	game.room_screen.join_requested.emit("Xoa Toi", RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE), "and joins a room")
+	var account := server.login.account_of(game.net.api.get_unique_id())
+	var token := _saved_token()
+	var friend := int(server.accounts.find_or_create("dev:ban", "Ban").id)
+	server.accounts.add_friend_request(account, friend, 1)
+	server.accounts.accept_friend(account, friend)
+	server.accounts.add_score(account, "test", 10, 1.0, "{}", 1)
+	server.accounts.add_score(friend, "test", 5, 1.0, "{}", 1)
+	var settings := game.game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	game.menu.open(GameMenu.Tab.SETTINGS)
+	await ticks(2)
+	(settings.get_node("%Privacy") as Button).pressed.emit()
+	await ticks(1)
+	check((settings.get_node("%PrivacyInfo") as Control).is_visible_in_tree() and not (settings.get_node("Columns") as Control).visible,
+			"Quyền riêng tư says what the game keeps")
+	(settings.get_node("%PrivacyBack") as Button).pressed.emit()
+	check((settings.get_node("Columns") as Control).visible, "Quay lại shows the settings again")
+	(settings.get_node("%Privacy") as Button).pressed.emit()
+	var delete := settings.get_node("%DeleteAccount") as Button
+	check(delete.visible, "It offers Xóa tài khoản in a room")
+	delete.pressed.emit()
+	check(delete.text == SettingsPage.DELETE_CONFIRM and game.net.is_online(), "whose first press only asks again")
+	delete.pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.net.is_online()), "The second closes the connection")
+	var row := server.accounts.player(account)
+	check(server.accounts.is_deleted(account) and str(row.name) == AccountStore.DELETED_NAME and str(row.avatar_json).is_empty()
+			and str(row.mssv).is_empty() and str(row.progress_json).is_empty(), "The account keeps nothing of the player")
+	check_eq(server.accounts.best_score(account, "test"), -1, "nor their scores")
+	check(server.accounts.friends_of(friend).is_empty(), "nor their friendships")
+	check_eq(server.accounts.best_score(friend, "test"), 5, "The friend's own scores stay")
+	check(_saved_token().is_empty(), "The saved session is forgotten on this device")
+	check_eq(server.accounts.session_player(token.sha256_text(), 0), 0, "and refused by the server")
+	await _close(game)
+	check(not server.accounts.is_deleted(int(server.accounts.find_or_create("dev:xoa toi", "Xoa Toi").id)), "The next login is a new account")
 
 
 func _test_saved_session_and_logout(server: NetServer) -> void:

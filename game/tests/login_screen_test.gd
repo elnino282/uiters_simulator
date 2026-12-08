@@ -12,7 +12,7 @@ const CARD := "Panel/Rows/Body/Rows/"
 ## The copy around the student card (owner, 2026-11-28; the card itself is StudentCard, G12c); it replaces Figma 56:42.
 const FIGMA_TEXT := {
 	CARD + "Intro": "Đăng nhập để nhận thẻ sinh viên của bạn.",
-	CARD + "Google": "Đăng nhập bằng Google", CARD + "Footer": "Dùng tài khoản Google bất kỳ",
+	CARD + "Google": "Đăng nhập bằng Google", CARD + "FooterRow/Footer": "Dùng tài khoản Google bất kỳ",
 }
 const UIT_BLUE := "0954d3"
 
