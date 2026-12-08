@@ -58,7 +58,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; Tab in the room's field or the Riêng button asks for a friend's name, Tab again completes it and opens that conversation by account id, Tab there goes back to the room), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).

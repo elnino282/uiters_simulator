@@ -260,7 +260,7 @@ hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại m
       lần; ô trống, không sót chữ.
 - [ ] **Xóa:** gõ nửa từ có dấu ("việ") rồi Backspace từng ký tự: mỗi lần xóa một chữ, không lặp chữ.
 - [ ] **Đóng khi đang ghép:** gõ nửa từ rồi Esc (hoặc chạm ra ngoài); mở lại: bản nháp còn đúng chữ đã gõ, đúng kênh.
-- [ ] **Đổi kênh khi đang ghép:** gõ nửa từ ở kênh phòng rồi bấm "Riêng · …": ô của bạn trống, quay lại kênh phòng thì chữ
+- [ ] **Đổi kênh khi đang ghép:** gõ nửa từ ở kênh phòng rồi Tab, chọn một người bạn, Tab: ô của bạn trống, quay lại kênh phòng thì chữ
       còn đó.
 - [ ] **Điện thoại:** khi bàn phím bật, vẫn thấy hàng nơi gửi, ô nhập và nút Gửi.
 - [ ] **Sau khi gõ:** đóng ô chat rồi đi bằng WASD hoặc cần gạt: nhân vật không tự đi, không kẹt hướng.
@@ -294,7 +294,7 @@ Bắt đầu khi A mở ô chat hoặc menu, kết thúc khi A thấy B vỗ tay
 
 | Mốc | Đạt khi | Lượt 1 | Lượt 2 | Lượt 3 |
 |---|---|---|---|---|
-| 1. B đọc tin riêng | B mở cuộc "Riêng · A" | giây | giây | giây |
+| 1. B đọc tin riêng | B mở khung chat, thấy "(Riêng) A: …" | giây | giây | giây |
 | 2. B nhận lời | B bấm Đồng ý | giây | giây | giây |
 | 3. B tới nơi | Thẻ "Đã tới · Nghe A đàn nhé" | giây | giây | giây |
 | 4. A bắt đầu đàn | Nốt đầu tiên | giây | giây | giây |

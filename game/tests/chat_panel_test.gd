@@ -53,7 +53,7 @@ func _test_panel() -> void:
 	var input := panel.get_node("%Input") as LineEdit
 	var sent := record(panel.message_submitted)
 	var opened := record(panel.opened)
-	check_eq(input.placeholder_text, "Nhắn phòng…", "The empty field says where a line goes (PD-097)")
+	check_eq(input.placeholder_text, ChatPanel.ROOM_PLACEHOLDER, "The empty field says what Tab does")
 	# Folded (owner, 2026-11-28): closed, the box is a thin line with the key that opens it.
 	var log := panel.get_node("%Log") as Control
 	var hint := panel.get_node("%Hint") as Button
@@ -137,7 +137,7 @@ func _test_panel() -> void:
 	check(panel.log_text().ends_with("Lan: [b]không phải BBCode[/b]"), "Messages are shown as plain text, not markup")
 	for i in ChatPanel.MAX_MESSAGES + 5:
 		panel.add_message("An", "tin %d" % i)
-	check_eq(panel.log_text().split("\n").size(), ChatPanel.MAX_MESSAGES, "The log keeps the latest 50 messages")
+	check_eq(panel.log_text().split("\n").size(), ChatPanel.MAX_MESSAGES, "The log keeps the latest %d messages" % ChatPanel.MAX_MESSAGES)
 	check(panel.log_text().ends_with("tin %d" % (ChatPanel.MAX_MESSAGES + 4)), "The newest message is last")
 	# Reading back: scrolled up, new lines are counted below and one click goes back down.
 	panel.open()
@@ -158,8 +158,8 @@ func _test_panel() -> void:
 	check(bar.value >= bar.max_value - bar.page - 1.0, "at the bottom")
 	# Every fixed text of the box has its glyphs in the font that draws it (a missing one shows as a box on Web).
 	var log_font := (log as RichTextLabel).get_theme_font(&"normal_font")
-	for text in [ChatPanel.PLACEHOLDER_FORMAT, ChatPanel.HINT_TEXT, ChatPanel.UNREAD_FORMAT, ChatPanel.PLACE_FORMAT,
-			ChatPanel.PRIVATE_FORMAT, ChatPanel.SENDING_FORMAT, ChatPanel.FAILED_FORMAT, ChatPanel.OFFLINE_FORMAT]:
+	for text in [ChatPanel.ROOM_PLACEHOLDER, ChatPanel.PRIVATE_PLACEHOLDER, ChatPanel.TOUCH_PLACEHOLDER, ChatPanel.HINT_TEXT, ChatPanel.UNREAD_FORMAT, ChatPanel.PLACE_FORMAT,
+			ChatPanel.PRIVATE_PREFIX_FORMAT, ChatPanel.PRIVATE_OUT_FORMAT, ChatPanel.PRIVATE_IN_FORMAT, ChatPanel.SENDING_FORMAT, ChatPanel.FAILED_FORMAT, ChatPanel.OFFLINE_FORMAT]:
 		check(_missing_glyphs(log_font, text).is_empty(), "The chat font draws '%s' (missing: %s)" % [text, _missing_glyphs(log_font, text)])
 	check(_missing_glyphs(new_below.get_theme_font(&"font"), ChatPanel.NEW_BELOW_FORMAT).is_empty(), "The new-lines count's font draws its text")
 	# A speaker's name opens that player's card (PD-097).
@@ -537,20 +537,19 @@ func _test_finder() -> void:
 	var finder := panel.get_node("%Finder") as Control
 	var list := panel.get_node("%FinderList") as Control
 	var title := panel.get_node("%FinderTitle") as Label
-	var find := panel.get_node("%Find") as Button
+	var prefix := panel.get_node("%Prefix") as Button
 	var rows := func() -> Array:
 		return list.get_children().filter(func(row: Button) -> bool: return row.visible).map(func(row: Button) -> String: return row.text)
 	await _press(&"ui_focus_next")
 	check(not panel.is_finding() and not panel.is_open(), "Closed, Tab does not reach the chat box")
 	panel.open()
 	await ticks(2)
-	check(not finder.visible and find.is_visible_in_tree() and not find.button_pressed, "Open, the box writes to the room and offers Riêng")
+	check(not finder.visible and prefix.is_visible_in_tree() and prefix.text == "Phòng UIT:", "Open, the box writes to the room, as the prefix says")
 	input.text = "đang viết dở"
 	await _press(&"ui_focus_next")
-	check(panel.is_finding() and finder.visible and find.button_pressed, "Tab in the field starts finding a friend")
+	check(panel.is_finding() and finder.visible, "Tab in the field starts finding a friend")
 	check(not (panel.get_node("%Log") as Control).visible, "The list takes the log's place")
 	check(input.text == "" and input.placeholder_text == ChatPanel.FIND_PLACEHOLDER and input.has_focus(), "The field is now the search, still under the keys")
-	var prefix := panel.get_node("%Prefix") as Label
 	check(prefix.is_visible_in_tree() and prefix.text == ChatPanel.FIND_PREFIX, "after \"Tới\"")
 	check_eq(rows.call(), ["> Đức", "Lan", "Minh Anh", "Lan · ngoại tuyến"], "Every friend is listed, those online first, the first one marked")
 	check(SAFE.encloses(panel.get_global_rect()), "and the box stays on screen (%s)" % panel.get_global_rect())
@@ -578,11 +577,10 @@ func _test_finder() -> void:
 	input.text_submitted.emit(input.text)
 	check(not panel.is_finding() and not finder.visible and panel.whisper_target() == 5, "Enter opens the conversation with the friend marked")
 	check((panel.get_node("%Log") as Control).visible, "and the log is back")
-	check(input.text == "" and input.placeholder_text == "Nhắn riêng Minh Anh…" and said.is_empty() and whispered.is_empty(), "with an empty line to that friend, and nothing sent yet")
+	check(input.text == "" and prefix.text == "Tới Minh Anh:" and said.is_empty() and whispered.is_empty(), "with an empty line to that friend, and nothing sent yet")
 	input.text = "ê"
 	input.text_submitted.emit(input.text)
 	check_eq(whispered, [[5, "ê"]], "The next line goes to that friend")
-	check(not prefix.visible, "\"Tới\" is gone once the name is chosen")
 	# Tab in a friend's field goes back to the room's; the next search starts on that friend, selected.
 	await _press(&"ui_focus_next")
 	check(not panel.is_finding() and panel.whisper_target() == ChatPanel.ROOM and input.text == "đang viết dở", "Tab in a friend's field goes back to the room's line")
@@ -624,11 +622,12 @@ func _test_finder() -> void:
 	panel.set_touch_enabled(true)
 	panel.open()
 	await ticks(2)
-	find.pressed.emit()
+	prefix.pressed.emit()
 	await ticks(2)
-	check(panel.is_finding() and not (panel.get_node("%Log") as Control).visible, "On touch Riêng opens the list in the log's place")
+	check(panel.is_finding() and not (panel.get_node("%Log") as Control).visible, "On touch a tap on the prefix opens the list in the log's place")
+	check(rows.call().size() == 4 and input.text == "", "the whole list, with no name filled in")
 	var second := list.get_child(1) as Button
-	check(second.size.y >= ChatPanel.TOUCH_TARGET and find.size.y >= ChatPanel.TOUCH_TARGET, "with finger-sized rows (%s)" % second.size)
+	check(second.size.y >= ChatPanel.TOUCH_TARGET and prefix.size.y >= ChatPanel.TOUCH_TARGET, "with finger-sized rows (%s)" % second.size)
 	second.pressed.emit()
 	check(not panel.is_finding() and panel.whisper_target() == 8, "A tap on a name opens that friend's conversation")
 	panel.close()

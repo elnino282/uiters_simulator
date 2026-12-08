@@ -296,8 +296,8 @@ covers privacy and blocking between three players, and the two-player demo of `P
 ## 9. Private messages (PD-086)
 
 1. Two windows that are friends (section 6); window 2 creates a private room. Window 1, Bạn bè tab: pick window 2's
-   name, **Nhắn riêng**: the menu closes and the chat opens on "Riêng · …". Type and press Enter: both read the line in
-   that conversation, though they are in different rooms. Window 2's closed chat box only says "1 tin riêng"; a click on
+   name, **Nhắn riêng**: the menu closes and the chat opens with the prefix "Tới …:". Type and press Enter: both read the line
+   in the log as "(Riêng) …", though they are in different rooms. Window 2's closed chat box only says "1 tin riêng"; a click on
    it opens the conversation.
 2. Type something without sending, choose **Phòng UIT** and back: the draft stays with the friend, the room's field is
    empty (PD-097).

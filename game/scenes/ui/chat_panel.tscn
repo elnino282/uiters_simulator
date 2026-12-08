@@ -85,43 +85,6 @@ layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Chat"
 
-[node name="TargetBar" type="HBoxContainer" parent="Rows"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"UiHStackTight"
-
-[node name="Targets" type="ScrollContainer" parent="Rows/TargetBar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-horizontal_scroll_mode = 3
-vertical_scroll_mode = 0
-
-[node name="TargetRow" type="HBoxContainer" parent="Rows/TargetBar/Targets"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"UiHStackTight"
-
-[node name="Find" type="Button" parent="Rows/TargetBar"]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Tìm bạn để nhắn riêng (Tab, gõ tên, Tab)"
-focus_mode = 0
-accessibility_name = "Tìm bạn để nhắn riêng"
-toggle_mode = true
-theme_type_variation = &"OnlineToggle"
-text = "Riêng"
-
-[node name="Quick" type="Button" parent="Rows/TargetBar"]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Gửi ngay một câu có sẵn"
-focus_mode = 0
-toggle_mode = true
-theme_type_variation = &"OnlineToggle"
-text = "Nói nhanh"
-
 [node name="Status" type="Label" parent="Rows"]
 unique_name_in_owner = true
 visible = false
@@ -208,12 +171,17 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
 
-[node name="Prefix" type="Label" parent="Rows/InputRow"]
+[node name="Prefix" type="Button" parent="Rows/InputRow"]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Tới"
+tooltip_text = "Đổi nơi gửi: phòng hoặc một người bạn (Tab)"
+focus_mode = 0
+accessibility_name = "Nơi gửi"
+theme_type_variation = &"OnlineToggle"
+text = "Phòng:"
+flat = true
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="Input" type="LineEdit" parent="Rows/InputRow"]
 unique_name_in_owner = true
@@ -233,6 +201,16 @@ accessibility_name = "Chèn emoji"
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "😀"
+
+[node name="Quick" type="Button" parent="Rows/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Nói nhanh: gửi ngay một câu có sẵn"
+focus_mode = 0
+accessibility_name = "Nói nhanh"
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "👋"
 
 [node name="Counter" type="Label" parent="Rows/InputRow"]
 unique_name_in_owner = true
