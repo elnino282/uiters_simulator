@@ -149,11 +149,24 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	TouchUi.apply_close_button(get_node_or_null("CloseHint") as Control, get_node_or_null("%Close") as Button, on)
 	if _tabs != null:
-		_tabs.custom_minimum_size.y = 40.0 if on else 0.0
-		_tabs.offset_top = 12.0 if on else 23.0
+		_tabs.custom_minimum_size.y = 44.0 if on else 0.0
+		_tabs.offset_top = 8.0 if on else 23.0
 		_tabs.offset_bottom = 52.0
 	if _ui.has("hint"):
 		(_ui.hint as Label).text = WEAR_HINT + ("" if on else KEYS_HINT)
+	if _ui.has("detail"):
+		var wear := (_ui.detail as Dictionary).get("button") as Button
+		if wear != null:
+			wear.custom_minimum_size = Vector2(52, 44 if on else 24)
+	if _ui.has("change_title"):
+		(_ui.change_title as TouchHitButton).touch_hit_enabled = on
+	for btn: TouchHitButton in _ui.get("rotate_buttons", []):
+		btn.touch_hit_enabled = on
+		var step: int = -1 if btn.name == "RotateLeft" else 1
+		btn.position = Vector2((8.0 if on else 6.0) if step < 0 else WardrobeStage.SIZE.x - (8.0 if on else 6.0) - TURN.x,
+				WardrobeStage.SIZE.y - (10.0 if on else 6.0) - TURN.y)
+	for btn: TouchHitButton in _ui.get("mode_buttons", []):
+		btn.touch_hit_enabled = on
 
 
 func _input(event: InputEvent) -> void:
@@ -713,14 +726,16 @@ func _build_profile() -> Control:
 	_ui.title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ui.title.clip_text = true
 	title_line.add_child(_ui.title)
-	var change := Button.new()
+	var change := TouchHitButton.new()
 	change.name = "ChangeTitle"
 	change.text = "Đổi"
 	change.tooltip_text = "Chọn danh hiệu trong Tủ đồ"
 	change.add_theme_font_size_override(&"font_size", 9)
+	change.touch_hit_enabled = _touch_enabled
 	change.pressed.connect(func() -> void:
 		category = _category_index(&"title")
 		show_page(Page.WARDROBE))
+	_ui.change_title = change
 	title_line.add_child(change)
 	# The five years as a track: the ones reached show their badge, the current one in an ink frame, the rest a lock.
 	var badge_line := _profile_row(rows, "Huy hiệu")
@@ -860,6 +875,7 @@ func _build_stage() -> Control:
 	modes.add_theme_constant_override(&"separation", 0)
 	stage.add_child(modes)
 	var mode_group := ButtonGroup.new()
+	_ui.mode_buttons = []
 	for sport: bool in [false, true]:
 		var mode_button := _toggle("Thể thao" if sport else "Đi học")
 		mode_button.toggled.connect(func(on: bool) -> void:
@@ -870,6 +886,9 @@ func _build_stage() -> Control:
 		mode_button.button_pressed = not sport
 		mode_button.button_group = mode_group
 		mode_button.focus_mode = Control.FOCUS_NONE
+		if mode_button is TouchHitButton:
+			(mode_button as TouchHitButton).touch_hit_enabled = _touch_enabled
+			_ui.mode_buttons.append(mode_button)
 		modes.add_child(mode_button)
 	# Not in a container: it takes its own minimum size and is centred again whenever that changes (the theme's fonts
 	# are known only in the tree).
@@ -878,14 +897,18 @@ func _build_stage() -> Control:
 		modes.position = Vector2(roundf((WardrobeStage.SIZE.x - modes.size.x) / 2.0), MODES_Y)
 	modes.minimum_size_changed.connect(place)
 	modes.ready.connect(place)
+	_ui.rotate_buttons = []
 	for step: int in [-1, 1]:
-		var button := Button.new()
+		var button := TouchHitButton.new()
 		button.name = "RotateLeft" if step < 0 else "RotateRight"
 		button.text = "<" if step < 0 else ">"
 		button.tooltip_text = "Xoay nhân vật"
 		button.size = TURN
-		button.position = Vector2(6.0 if step < 0 else WardrobeStage.SIZE.x - 6.0 - TURN.x, WardrobeStage.SIZE.y - 6.0 - TURN.y)
+		button.touch_hit_enabled = _touch_enabled
+		button.position = Vector2((8.0 if _touch_enabled else 6.0) if step < 0 else WardrobeStage.SIZE.x - (8.0 if _touch_enabled else 6.0) - TURN.x,
+				WardrobeStage.SIZE.y - (10.0 if _touch_enabled else 6.0) - TURN.y)
 		button.pressed.connect(_rotate.bind(step))
+		_ui.rotate_buttons.append(button)
 		stage.add_child(button)
 	return stage
 
@@ -966,7 +989,7 @@ func _build_detail() -> Control:
 	var wear := Button.new()
 	wear.name = "Wear"
 	wear.text = WEAR
-	wear.custom_minimum_size = Vector2(52, 24)
+	wear.custom_minimum_size = Vector2(52, 44 if _touch_enabled else 24)
 	wear.add_theme_font_override(&"font", BOLD)
 	wear.add_theme_color_override(&"font_color", INK)
 	wear.add_theme_color_override(&"font_hover_color", INK)
@@ -993,7 +1016,7 @@ func _build_detail() -> Control:
 
 
 func _toggle(text: String) -> Button:
-	var button := Button.new()
+	var button := TouchHitButton.new()
 	button.text = text
 	button.toggle_mode = true
 	for state: StringName in [&"normal", &"focus"]:

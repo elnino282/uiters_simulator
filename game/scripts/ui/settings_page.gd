@@ -125,9 +125,15 @@ func apply_platform(is_android: bool) -> void:
 		row.visible = not is_android
 
 
-## Swaps the PC key legend for the touch controls summary when touch is enabled (Figma A17).
+## Swaps the PC key legend for the touch controls summary and expands action touch targets when touch is enabled (Figma A17).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
+	for path: String in ["%PrivacyBack", "%PrivacyPage", "%DeleteAccount"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
+	for path: String in ["%Defaults", "%Privacy", "%Calibrate", "%SwitchRoom", "%Logout"]:
+		var btn := get_node_or_null(path)
+		if btn is TouchHitButton:
+			(btn as TouchHitButton).touch_hit_enabled = on
 	var right := get_node_or_null("Columns/Right")
 	if right == null:
 		return

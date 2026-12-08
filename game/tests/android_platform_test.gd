@@ -310,6 +310,15 @@ func _test_shell_back_navigation() -> void:
 	await ticks(2)
 	check(not game.wardrobe_screen.visible and game.gameplay.modes.is_exploring(), "Second Back closes WardrobeScreen back to EXPLORE")
 
+	# Opening via toggle_bag (I) must fire once via MenuWiring onto Wardrobe tab without duplicate handling.
+	await tap_action(&"toggle_bag")
+	await ticks(1)
+	check(game.wardrobe_screen.visible and game.wardrobe_screen.page == WardrobeScreen.Page.WARDROBE,
+			"toggle_bag opens WardrobeScreen on WARDROBE tab via MenuWiring")
+	await tap_action(&"toggle_bag")
+	await ticks(1)
+	check(not game.wardrobe_screen.visible and game.gameplay.modes.is_exploring(), "Second toggle_bag closes WardrobeScreen")
+
 	game.menu.open(GameMenu.Tab.SETTINGS)
 	await ticks(1)
 	check(game.game_menu.visible, "GameMenu opens on Settings tab")
@@ -438,11 +447,22 @@ func _test_shell_back_navigation() -> void:
 	await ticks(1)
 	check(not game.toast.get_global_rect().intersects(game.clock_panel.get_global_rect()), "Toast stays clear when ClockPanel shows indoor floor line")
 	game.toast.hide()
+	game.hud.on_invites_waiting(2)
+	game.gameplay.modes.request(ModeController.Mode.MINIGAME)
+	game.call(&"_refresh_bottom_hud")
+	game.apply_safe_area(notch)
+	game.apply_safe_area(notch)
+	await ticks(1)
+	check(game.invite_badge.visible and game.invite_badge.offset_right == -22.0 and game.invite_badge.offset_bottom == -38.0,
+			"InviteBadge shifts inward by right/bottom safe-area without accumulating while busy")
+	game.gameplay.modes.release(ModeController.Mode.MINIGAME)
+	game.hud.on_invites_waiting(0)
 	game.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	await ticks(1)
 	check_eq([game.room_panel.offset_left, game.room_panel.offset_top, game.clock_panel.offset_right, game.clock_panel.offset_top,
-			game.invite_card.offset_right, game.invite_card.offset_top, game.clap_card.offset_top],
-			[8.0, 8.0, -8.0, 8.0, -8.0, 76.0, 8.0], "GameShell restores original chip/card offsets when safe area clears")
+			game.invite_card.offset_right, game.invite_card.offset_top, game.clap_card.offset_top,
+			game.invite_badge.offset_right, game.invite_badge.offset_bottom],
+			[8.0, 8.0, -8.0, 8.0, -8.0, 76.0, 8.0, -8.0, -34.0], "GameShell restores original chip/card/badge offsets when safe area clears")
 
 	game.queue_free()
 	await ticks(1)

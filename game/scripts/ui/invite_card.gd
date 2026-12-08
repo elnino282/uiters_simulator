@@ -38,6 +38,12 @@ func _ready() -> void:
 	dismiss()
 
 
+## Expands Đồng ý / Bỏ qua / Đóng action buttons to >= 44 px height on touch screens (desktop untouched).
+func set_touch_enabled(on: bool) -> void:
+	TouchUi.apply_min_height(_accept, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
+	TouchUi.apply_min_height(_decline, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
+
+
 ## Shows invitation `id`; showing it again keeps its time.
 func show_invite(id: int, text: String) -> void:
 	if mode == Mode.INVITE and _id == id:

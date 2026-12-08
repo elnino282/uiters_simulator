@@ -25,6 +25,7 @@ var chat_panel: ChatPanel
 var invite_card: InviteCard
 var invite_badge: InviteBadge
 var clap_card: ClapCard
+var mini_card: MiniCard
 var key_hints: Control
 var touch_hud: CampusTouchHud
 var player_picker: PlayerPicker
@@ -56,6 +57,7 @@ func _init(gameplay_root: GameplayRoot, online_wiring: OnlineScreensWiring, ward
 	invite_card = hud_nodes["invite_card"] as InviteCard
 	invite_badge = hud_nodes.get("invite_badge") as InviteBadge
 	clap_card = hud_nodes["clap_card"] as ClapCard
+	mini_card = hud_nodes.get("mini_card") as MiniCard
 	key_hints = hud_nodes["key_hints"] as Control
 	touch_hud = hud_nodes["touch_hud"] as CampusTouchHud
 	player_picker = hud_nodes["player_picker"] as PlayerPicker
@@ -151,7 +153,7 @@ func sync_touch_ui(touch: bool, in_room: bool) -> void:
 		gameplay.overlay_map.touch_enabled = touch
 	for control: Variant in [
 		gameplay.prompt, gameplay.dialogue_box, gameplay.sign_view,
-		quest_hud as QuestHud, chat_panel, clap_card,
+		quest_hud as QuestHud, chat_panel, invite_card, clap_card, mini_card,
 		menu.menu, wardrobe.wardrobe, online.login_screen,
 		connection_screen, wardrobe.character, online.room_screen,
 	]:
@@ -184,7 +186,13 @@ func apply_safe_area(insets: Dictionary) -> void:
 	if toast != null:
 		toast.apply_safe_area(insets)
 	MobilePlatform.apply_anchored_safe_area(invite_card, insets, -1, 1)
+	if invite_badge != null:
+		MobilePlatform.apply_anchored_safe_area(invite_badge, insets, -1, -1)
 	MobilePlatform.apply_anchored_safe_area(clap_card, insets, 0, 1)
+	if chat_panel != null:
+		chat_panel.apply_safe_area(insets)
+	if mini_card != null:
+		mini_card.apply_safe_area(insets)
 	_refresh_quest_hud_position()
 
 

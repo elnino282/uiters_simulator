@@ -64,6 +64,16 @@ func _press_at(pos: Vector2, index: int = 0) -> void:
 	await ticks(1)
 
 
+func _hit_rect(control: Control) -> Rect2:
+	if control is TouchHitButton:
+		return (control as TouchHitButton).global_touch_hit_rect()
+	return control.get_global_rect()
+
+
+func _has_min_hit(control: Control, min_size: Vector2 = Vector2(44.0, 44.0)) -> bool:
+	return _hit_rect(control).size.x >= min_size.x - 0.1 and _hit_rect(control).size.y >= min_size.y - 0.1
+
+
 ## A finger's tap as a phone sends it: the engine adds the emulated click before each touch event.
 func _finger_tap(pos: Vector2) -> void:
 	for pressed: bool in [true, false]:
@@ -302,16 +312,101 @@ func _test_chat_and_menus() -> void:
 	check_eq((chat.get_node("%Input") as LineEdit).placeholder_text, "Nhắn phòng…", "A08: Touch chat placeholder says where a line goes")
 	chat.open()
 	await ticks(2)
-	check((chat.get_node("%Send") as Button).visible, "A12: Send button shows when typing on touch")
+	var send_btn := chat.get_node("%Send") as Button
+	check(send_btn.visible and send_btn.size.y >= 44.0 and send_btn.size.x >= 44.0, "A12: Send button >= 44x44 when typing on touch")
 	check(chat.get_global_rect().position.y <= 80.0 and chat.get_global_rect().end.y <= 180.0, "A12: Chat moves above mobile keyboard")
+	var emoji_btn := chat.get_node("%Emoji") as Button
+	var quick_btn := chat.get_node("%Quick") as Button
+	check(emoji_btn.size.x >= 44.0 and emoji_btn.size.y >= 44.0, "Chat Emoji toggle >= 44x44 on touch")
+	check(quick_btn.size.x >= 44.0 and quick_btn.size.y >= ChatPanel.TOUCH_TARGET and _has_min_hit(quick_btn),
+			"Chat Quick toggle keeps compact bar height and >= 44x44 touch hit rect")
+	for btn: Button in chat._target_buttons.values():
+		check(_has_min_hit(btn), "Chat conversation target tab >= 44x44 on touch")
 	var sent := record(chat.message_submitted)
 	(chat.get_node("%Input") as LineEdit).text = "Xin chào"
-	(chat.get_node("%Send") as Button).pressed.emit()
-	check_eq(sent, [["Xin chào"]], "A12: Gửi button submits chat message")
+	await _finger_tap(send_btn.get_global_rect().end - Vector2(3.0, 3.0))
+	check_eq(sent, [["Xin chào"]], "A12: Tapping bottom-right edge of 44px Send submits chat message")
+	chat._toggle_drawer(ChatPanel.Drawer.EMOJI)
+	await ticks(2)
+	var first_emoji := chat._emoji_drawer.get_child(0) as Control
+	var emoji_hit := _hit_rect(first_emoji)
+	check(emoji_hit.size.x >= 44.0 and emoji_hit.size.y >= 44.0, "Emoji drawer slot expands real hit rect to >= 44x44 on touch")
+	await _finger_tap(Vector2(emoji_hit.get_center().x, emoji_hit.position.y + 2.0))
+	check((chat.get_node("%Input") as LineEdit).text.contains(first_emoji.get(&"text")),
+			"Real touch at top 44px boundary of compact emoji slot inserts emoji")
+	(chat.get_node("%Input") as LineEdit).clear()
+	chat._toggle_drawer(ChatPanel.Drawer.QUICK)
+	await ticks(2)
+	var q0 := chat._quick_row.get_child(0) as Button
+	check(q0.size.y >= 44.0, "Chat QuickRow action buttons >= 44 px tall on touch")
+	await _finger_tap(q0.get_global_rect().get_center())
+	check_eq(sent.size(), 2, "Tapping QuickRow button sends quick phrase immediately")
+	chat._toggle_drawer(ChatPanel.Drawer.NONE)
+	var outbox := ChatOutbox.new()
+	chat.bind_outbox(outbox)
+	var fid := outbox.add(ChatOutbox.ROOM, "", "Thử lỗi")
+	outbox.fail(fid, "Mất mạng")
+	await ticks(1)
+	var retry_btn := chat.get_node("%Retry") as Button
+	var drop_btn := chat.get_node("%Drop") as Button
+	check(retry_btn.size.y >= 44.0 and drop_btn.size.y >= 44.0 and drop_btn.size.x >= 44.0,
+			"Chat Retry/Drop action buttons >= 44 px on touch")
+	var retries := record(chat.retry_requested)
+	await _finger_tap(retry_btn.get_global_rect().get_center())
+	check_eq(retries, [[fid]], "Tapping Gửi lại triggers retry_requested")
+	chat._toggle_drawer(ChatPanel.Drawer.NONE)
+	var notch4 := {"left": 36.0, "top": 24.0, "right": 28.0, "bottom": 20.0}
+	chat.apply_safe_area(notch4)
+	chat.apply_safe_area(notch4)
+	await ticks(2)
+	var open_safe := Rect2(36.0, 24.0, 640.0 - 36.0 - 28.0, 360.0 - 24.0 - 20.0)
+	check(open_safe.encloses(chat.get_global_rect()), "Open ChatPanel stays inside all 4 safe-area edges (%s)" % chat.get_global_rect())
+	chat.keyboard_height_override_px = 210
+	await ticks(2)
+	check(chat.get_global_rect().end.y <= 360.0 - 20.0, "Open ChatPanel shrinks log above virtual keyboard + bottom inset")
+	chat.keyboard_height_override_px = -1
+	var host_cell := chat.get_parent() as Control
+	var orig_scale := root.content_scale_size
+	root.content_scale_size = Vector2i(320, 480)
+	host_cell.size = Vector2(320, 480)
+	chat.get_viewport().size_changed.emit()
+	await ticks(2)
+	check(chat.get_global_rect().end.x <= 320.0 - 28.0 and chat.get_global_rect().position.x >= 36.0 + ChatPanel.TOUCH_LEFT,
+			"ChatPanel adapts width across portrait/resize rotation inside left/right safe-area")
+	root.content_scale_size = orig_scale
+	host_cell.size = Vector2(640, 360)
+	chat.get_viewport().size_changed.emit()
+	await ticks(2)
 	chat.close()
 	await ticks(1)
-	check(not (chat.get_node("%Send") as Button).visible and chat.get_global_rect().end.y > 300.0, "A12: Closing returns chat to bottom")
+	check(not (chat.get_node("%Send") as Button).visible and chat.get_global_rect().end.y > 280.0 and chat.get_global_rect().end.y <= 340.0,
+			"A12: Closing returns chat to bottom inside bottom safe-area")
+	check(chat.get_global_rect().position.x >= 36.0 + ChatPanel.LEFT, "Folded ChatPanel respects left safe-area")
+	chat.add_whisper(77, "Lan", "Tin nhắn chờ", false)
+	await ticks(1)
+	var priv_btn := chat.get_node("%PrivateUnread") as Button
+	check(priv_btn.visible and priv_btn.size.y >= 44.0 and priv_btn.size.x >= 44.0, "Folded PrivateUnread button >= 44x44 on touch")
+	chat.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	chat.set_touch_enabled(false)
+	await ticks(1)
+	check_eq(chat.offset_left, ChatPanel.LEFT, "ChatPanel restores desktop left offset when touch & safe-area clear")
 	chat.get_parent().free()
+
+	var inv := await _mount_control("res://scenes/ui/invite_card.tscn") as InviteCard
+	inv.set_touch_enabled(true)
+	inv.show_invite(9, "An mời bạn tới Cổng A")
+	await ticks(1)
+	var inv_acc := inv.get_node("%Accept") as Button
+	var inv_dec := inv.get_node("%Decline") as Button
+	check(inv_acc.size.y >= 44.0 and inv_dec.size.y >= 44.0, "InviteCard Đồng ý / Bỏ qua >= 44 px tall on touch")
+	var inv_ans := record(inv.answered)
+	await _finger_tap(inv_acc.get_global_rect().end - Vector2(4.0, 3.0))
+	check_eq(inv_ans, [[9, true]], "Tapping bottom edge of InviteCard Đồng ý triggers accept")
+	inv.set_touch_enabled(false)
+	inv.show_invite(10, "An mời lại")
+	await ticks(1)
+	check_eq(inv_acc.size.y, 33.0, "InviteCard restores 33 px button height on desktop")
+	inv.get_parent().free()
 
 	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
 	menu.set_touch_enabled(true)
@@ -321,18 +416,52 @@ func _test_chat_and_menus() -> void:
 	var mclose := menu.get_node("%Close") as Button
 	check_eq(mclose.text, "Đóng", "A13: GameMenu Close says Đóng")
 	check(mclose.size.x >= 44.0 and mclose.size.y >= 44.0, "A13: GameMenu Close is >= 44x44 px")
-	check((menu.get_node("%Tabs") as Control).size.y >= 40.0, "A13: GameMenu tabs enlarged for touch")
+	check((menu.get_node("%Tabs") as Control).size.y >= 44.0, "A13: GameMenu tabs enlarged to >= 44 px for touch")
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	check(not (settings.get_node("Columns/Right/Key0") as Control).visible, "A17: Settings hides PC key rows on touch")
 	var touch_guide := settings.get_node("Columns/Right/TouchGuide") as Control
 	check(touch_guide.visible, "A17: Settings shows TouchGuide on touch")
 	check(not touch_guide.get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text.contains("[E]")),
 			"A17: Settings TouchGuide omits [E] PC keycap")
+	for sbtn_path: String in ["%Defaults", "%Privacy", "%Calibrate", "%SwitchRoom", "%Logout"]:
+		var sbtn := settings.get_node(sbtn_path) as Control
+		check(_has_min_hit(sbtn), "SettingsPage %s has >= 44x44 touch hit target" % sbtn_path)
+	check(settings.get_global_rect().encloses((settings.get_node("Columns") as Control).get_global_rect()),
+			"SettingsPage Columns stay enclosed inside 300 px panel on touch")
+	await _finger_tap(_hit_rect(settings.get_node("%Privacy") as Control).get_center())
+	await ticks(1)
+	check((settings.get_node("%PrivacyInfo") as Control).visible, "Real tap on Quyền riêng tư opens PrivacyInfo")
+	settings.open(LocalSettings.new(TEST_SETTINGS), "Lan", true)
+	settings.show_privacy(true)
+	await ticks(1)
+	for pbtn_path: String in ["%PrivacyBack", "%PrivacyPage", "%DeleteAccount"]:
+		var pbtn := settings.get_node(pbtn_path) as Control
+		check(pbtn.size.y >= 44.0, "SettingsPage %s >= 44 px tall on touch" % pbtn_path)
+	settings.show_privacy(false)
 	menu.open(GameMenu.Tab.FRIENDS)
 	await ticks(1)
 	var friends := menu.page(GameMenu.Tab.FRIENDS) as FriendsPage
-	check((friends.get_node("%SendRequest") as Control).size.y >= 33.0, "A15: Friends SendRequest >= 33 px tall on touch")
+	check((friends.get_node("%SendRequest") as Control).size.y >= 44.0, "A15: Friends SendRequest >= 44 px tall on touch")
 	check(friends.get_node_or_null("TouchComposeBar") != null, "A15: FriendsPage mounts TouchComposeBar")
+	friends.set_touch_enabled(false)
+	friends.show_invites([{"id": 5, "text": "Huy mời gặp ở Sân bóng rổ", "status": ""}])
+	friends.show_list({"friends": [{"id": 11, "name": "Minh Anh", "online": true, "room": "Phòng UIT", "here": true, "peer": 501}],
+			"incoming": [{"id": 21, "name": "Bảo Ngọc"}], "outgoing": [{"id": 31, "name": "Thu Hà"}]}, true)
+	await ticks(1)
+	friends.set_touch_enabled(true)
+	await ticks(1)
+	var inv_buttons := friends.get_node("%Invites").find_children("*", "Button", true, false)
+	check(inv_buttons.size() == 2 and (inv_buttons[0] as Button).size.y >= 44.0 and (inv_buttons[1] as Button).size.y >= 44.0,
+			"FriendsPage rebuilds pending invite Đồng ý / Bỏ qua >= 44 px when set_touch_enabled toggles")
+	var inv_hits := record(friends.invite_answered)
+	await _finger_tap((inv_buttons[0] as Button).get_global_rect().end - Vector2(4.0, 3.0))
+	check_eq(inv_hits, [[5, true]], "Tapping bottom edge of FriendsPage invite Đồng ý triggers invite_answered")
+	var head0 := friends.get_node("%FriendList").get_child(0).get_child(0).get_child(0) as Button
+	check(head0.size.y >= 44.0, "FriendsPage friend head row >= 44 px tall on touch")
+	head0.pressed.emit()
+	await ticks(1)
+	for fbtn: Button in friends.get_node("%FriendList").get_child(0).find_children("*", "Button", true, false):
+		check(fbtn.size.y >= 44.0, "FriendsPage expanded row button '%s' >= 44 px tall" % fbtn.text)
 	menu.get_parent().free()
 
 	var wardrobe := await _mount_control("res://scenes/ui/wardrobe_screen.tscn") as WardrobeScreen
@@ -340,9 +469,35 @@ func _test_chat_and_menus() -> void:
 	wardrobe.open(AvatarLook.new(), "Lan", &"major_se", false, [])
 	await ticks(2)
 	check(not (wardrobe.get_node("CloseHint") as Control).visible, "A13: Wardrobe hides Esc CloseHint on touch")
+	check((wardrobe.get_node("%Tabs") as Control).size.y >= 44.0, "A13: Wardrobe tabs enlarged to >= 44 px on touch")
 	var wclose := wardrobe.get_node("%Close") as Button
 	check(wclose.size.x >= 44.0 and wclose.size.y >= 44.0, "A13: Wardrobe Close is >= 44x44 px")
+	var change_title := wardrobe.find_child("ChangeTitle", true, false) as TouchHitButton
+	check(change_title != null and _has_min_hit(change_title), "Wardrobe ChangeTitle has >= 44x44 touch hit rect")
+	await _finger_tap(change_title.global_touch_hit_rect().position + Vector2(2.0, 2.0))
+	await ticks(1)
+	check_eq(wardrobe.page, WardrobeScreen.Page.WARDROBE, "Tapping expanded ChangeTitle hit margin switches to WardrobePage")
+	check(_has_min_hit(wardrobe.find_child("RotateLeft", true, false) as Control), "Wardrobe RotateLeft >= 44x44 hit rect")
+	check(_has_min_hit(wardrobe.find_child("Wear", true, false) as Control), "Wardrobe Wear button >= 44x44")
 	wardrobe.get_parent().free()
+
+	var mcard := await _mount_control("res://scenes/ui/mini_card.tscn") as MiniCard
+	mcard.set_touch_enabled(true)
+	var mnotch := {"left": 24.0, "top": 12.0, "right": 20.0, "bottom": 16.0}
+	mcard.apply_safe_area(mnotch)
+	mcard.show_profile({"peer": 8, "name": "Huy", "major": "major_se", "cohort": 2024, "badge": 1, "drl": 50,
+			"friend": "friend", "hidden": false, "common": ["Cùng ngành"]}, Vector2(620, 350))
+	await ticks(2)
+	check(Rect2(32.0, 20.0, 624.0 - 44.0, 344.0 - 28.0).encloses(mcard.get_global_rect()),
+			"MiniCard fits inside notch-inset safe rect (%s)" % mcard.get_global_rect())
+	for cname: String in ["Whisper", "Meet", "Hide", "Block", "Report"]:
+		var mcbtn := mcard.find_child(cname, true, false) as Control
+		check(mcbtn != null and _has_min_hit(mcbtn), "MiniCard %s has >= 44x44 touch hit target" % cname)
+	var hidden_sigs := record(mcard.hide_toggled)
+	var hide_btn := mcard.find_child("Hide", true, false) as TouchHitButton
+	await _finger_tap(Vector2(hide_btn.global_touch_hit_rect().get_center().x, hide_btn.global_touch_hit_rect().position.y + 2.0))
+	check_eq(hidden_sigs, [[8, true]], "Tapping expanded top edge of MiniCard Hide triggers hide_toggled")
+	mcard.get_parent().free()
 
 	var clap := await _mount_control("res://scenes/ui/clap_card.tscn") as ClapCard
 	clap.offer("Minh Khoa", 1)

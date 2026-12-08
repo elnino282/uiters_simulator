@@ -242,7 +242,7 @@ func _ready() -> void:
 	hud = ShellHudWiring.new(gameplay, online, wardrobe, menu, menu_pages, connection_screen, {
 		"room_panel": room_panel, "clock_panel": clock_panel, "quest_hud": quest_hud, "toast": toast,
 		"chat_panel": chat_panel, "invite_card": invite_card, "invite_badge": invite_badge, "clap_card": clap_card,
-		"key_hints": key_hints, "touch_hud": touch_hud, "player_picker": player_picker,
+		"mini_card": mini_card, "key_hints": key_hints, "touch_hud": touch_hud, "player_picker": player_picker,
 	}, settings_path)
 	hud.bind_systems(drl, daily, basketball, piano, [basketball, basketball.versus, piano, football, badminton, classroom], meet)
 	for screen: Control in [game_menu, wardrobe_screen]:
@@ -338,7 +338,10 @@ func handle_back_request() -> bool:
 	if scene_transition != null and scene_transition.is_playing():
 		return true
 	var friends := game_menu.page(GameMenu.Tab.FRIENDS)
-	if MobilePlatform.dismiss_open_compose_bar([login_screen, character_screen, room_screen, friends]):
+	var compose_hosts: Array[Node] = [login_screen, character_screen, room_screen, friends]
+	if minigame_host != null:
+		compose_hosts.append_array(minigame_host.get_children())
+	if MobilePlatform.dismiss_open_compose_bar(compose_hosts):
 		return true
 	if online != null and online.is_switching_room():
 		online.close_room_switch()

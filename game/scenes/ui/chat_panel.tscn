@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/chat_panel.gd" id="1_chat"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
+[ext_resource type="Script" path="res://scripts/ui/touch/touch_hit_button.gd" id="3_touch_hit"]
 
 [sub_resource type="StyleBoxEmpty" id="hint_empty"]
 
@@ -111,6 +112,7 @@ focus_mode = 0
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "Nói nhanh"
+script = ExtResource("3_touch_hit")
 
 [node name="Status" type="Label" parent="Rows"]
 unique_name_in_owner = true

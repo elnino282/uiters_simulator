@@ -53,6 +53,7 @@ var selected: int = 0
 ## The friend whose Xóa bạn was pressed once (0: none).
 var _remove_armed: int = 0
 var _data: Dictionary = {}
+var _invite_rows: Array[Dictionary] = []
 var _online: bool = false
 var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
@@ -80,14 +81,15 @@ func _ready() -> void:
 	show_list({}, false)
 
 
-## Enables >= 33 px action buttons and top compose bar on touch screens (Figma A15).
+## Enables >= 44 px action buttons and top compose bar on touch screens (Figma A15).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if _compose_bar != null:
 		_compose_bar.enabled = on
-	TouchUi.apply_min_height(_send, on, 33.0)
+	TouchUi.apply_min_height(_send, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	if is_node_ready():
 		show_list(_data, _online)
+		show_invites(_invite_rows)
 
 
 func focus_default() -> void:
@@ -135,6 +137,7 @@ func show_list(data: Dictionary, online: bool) -> void:
 
 ## Shows the invitations of MeetWiring.rows(): [{id, text, status}]; one without a status waits for an answer.
 func show_invites(rows: Array[Dictionary]) -> void:
+	_invite_rows = rows.duplicate()
 	_clear(_invites)
 	for row in rows:
 		var id := int(row.id)
@@ -189,7 +192,7 @@ func _friend_row(row: Dictionary) -> Control:
 	card.add_child(rows)
 	var head := Button.new()
 	head.name = "Head"
-	head.custom_minimum_size = Vector2(0, 33 if _touch_enabled else 20)
+	head.custom_minimum_size = Vector2(0, 44 if _touch_enabled else 20)
 	head.focus_mode = FOCUS_ALL
 	var fill := HIGHLIGHT if open else ROW
 	for state: StringName in [&"normal", &"pressed", &"disabled"]:
@@ -299,7 +302,7 @@ func _button(text: String, variation: StringName, action: Callable) -> Button:
 	button.text = text
 	button.theme_type_variation = variation
 	if _touch_enabled:
-		button.custom_minimum_size.y = 33.0
+		button.custom_minimum_size = Vector2(TouchUi.DEFAULT_TOUCH_MIN_HEIGHT, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	button.pressed.connect(action)
 	return button
 
