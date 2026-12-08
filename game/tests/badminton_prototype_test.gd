@@ -194,7 +194,7 @@ func _words_on_court() -> void:
 	var court := BadmintonCourtView.new()
 	root.add_child(court)
 	await ticks(1)
-	for case: Array in [[Vector2(10, -230), Vector2.ZERO, "HỤT · Sớm"], [Vector2(-6, -55), Vector2(-900, -200), "HỤT · Muộn"],
+	for case: Array in [[Vector2(10, -230), Vector2.ZERO, "HỤT · Sớm"], [Vector2(-20, -55), Vector2(-900, -200), "HỤT · Muộn"],
 			[Vector2(-120, -150), Vector2.ZERO, "HỤT · Ngoài tầm"], [Vector2(330, -200), Vector2(-100, -300), "HỤT"]]:
 		for coached: int in [0, -1]:
 			var sim := BadmintonMatch.new()

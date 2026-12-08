@@ -5,10 +5,10 @@ extends Resource
 ## tick), scaled by 0.6 in space; the mechanics are written anew, no code or asset of it is used.
 
 @export_group("Rules")
-@export var points_to_win: int = 7
+@export var points_to_win: int = 11
 @export var win_by: int = 2
 ## The first to this many points wins whatever the lead.
-@export var points_cap: int = 10
+@export var points_cap: int = 15
 ## Ticks of the 3-2-1 before the first serve (0: none).
 @export var countdown_ticks: int = 90
 ## Ticks between a point and the next serve.
@@ -76,6 +76,9 @@ extends Resource
 @export var reach_max: float = 70.0
 ## Half-angle of that wedge, from the backward horizontal (degrees).
 @export var back_wedge_deg: float = 41.0
+## The same above the chest for a shuttle closer than `late_max`: one at face height that has just passed the head is
+## still scrambled back (a Late contact), not swung through.
+@export var back_wedge_near_deg: float = 20.0
 ## Contact on the strings' sweet band is Perfect, beyond it (the tip) Early, closer than `late_max` jammed (Late).
 @export var sweet_min: float = 46.0
 @export var sweet_max: float = 60.0
@@ -110,7 +113,8 @@ extends Resource
 @export var touch_clearance: float = 6.0
 
 @export_group("Assist")
-## Every contact but a Late one clears the tape by at least this much. A Good or Perfect one also lands at least
+## Every contact clears the tape by at least this much, but a Late one behind the head or below the chest, which
+## goes up by itself. A Good or Perfect one also lands at least
 ## `depth_margin` inside the far line; an Early one (on the tip) flies its full length and may go out, unless
 ## `early_depth_assist` is on.
 @export var net_clearance: float = 10.0

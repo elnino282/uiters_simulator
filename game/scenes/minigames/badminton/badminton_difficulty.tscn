@@ -29,7 +29,7 @@ text = "Smash nhiều, giữ sức, hay cứu cầu"
 text = "· Nhìn ngang · 1 đấu 1 · có biên sân"
 
 [node name="Rule2" parent="RulesPanel/Rows"]
-text = "· Chạm 7 · cách 2 · trần 10"
+text = "· Chạm 11 · cách 2 · trần 15"
 
 [node name="Rule3" parent="RulesPanel/Rows"]
 text = "· Ai thắng điểm thì giao cầu"

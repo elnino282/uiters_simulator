@@ -6,7 +6,7 @@ extends RefCounted
 ## arguments, and set RPC_FINGERPRINT to the value net_protocol_test prints. Also raised when the server stops accepting
 ## something old clients still send: 7 renamed the piano's Ode chart (song_ode_to_joy_v2, docs/PIANO.md §2).
 
-const VERSION := 15
+const VERSION := 16
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
 const RPC_FINGERPRINT := "39c5766d622f1ac9"
 const PREFIX := "upl:"

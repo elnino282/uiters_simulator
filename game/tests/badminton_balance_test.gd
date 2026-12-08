@@ -20,7 +20,7 @@ func run_tests() -> void:
 	var hard := _series("hard", "hard")
 	for series: Dictionary in [easy, normal, hard]:
 		check_eq(series.finished, GAMES, "%s: every match ends within the tick cap" % series.name)
-		check(series.seconds > 40.0 and series.seconds < 330.0, "%s: a match lasts %.0f s on average" % [series.name, series.seconds])
+		check(series.seconds > 60.0 and series.seconds < 520.0, "%s: a match lasts %.0f s on average" % [series.name, series.seconds])
 		print("%s: rally %.1f (longest %d), match %.0f s, strokes %s, grades L/E/G/P %s, points %s" % [series.name, series.rally,
 				series.longest, series.seconds, series.shots, series.grades, series.reasons])
 	check(easy.rally >= 3.0 and easy.rally <= 9.0, "Easy rallies are short (%.1f strokes)" % easy.rally)

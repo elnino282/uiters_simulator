@@ -124,7 +124,7 @@ Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
-7 cách 2 trần 10, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
+11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
 vẫn còn. Chưa có: Học chơi từng bài, đấu online người với người, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 

@@ -308,7 +308,8 @@ func _strike(from: Vector2, to: Vector2, down: bool) -> bool:
 		if seat == last_hitter or not (slide or p.can_strike(params)):
 			continue
 		var chest := p.chest()
-		for i in range(1, SAMPLES if down else SAMPLES + 1):
+		# From where the shuttle is: a racket that comes round this tick meets one already inside its ring.
+		for i in range(0, SAMPLES if down else SAMPLES + 1):
 			# On the grid, so both seats work from the same numbers and mirrored play stays mirrored.
 			var at := BadmintonFlight.moved(from, (to - from) * (float(i) / SAMPLES))
 			if (at.x - NET_X) * p.side >= 0.0:
@@ -340,7 +341,10 @@ func in_reach(seat: int, at: Vector2) -> bool:
 
 ## In the wedge behind the back, where no racket reaches (`rel` from the chest, facing right).
 func _behind(rel: Vector2) -> bool:
-	return rel.x < 0.0 and absf(rel.y) < -rel.x * tan(deg_to_rad(params.back_wedge_deg))
+	var half := params.back_wedge_deg
+	if rel.y < 0.0 and rel.length() < params.late_max:
+		half = params.back_wedge_near_deg
+	return rel.x < 0.0 and absf(rel.y) < -rel.x * tan(deg_to_rad(half))
 
 
 func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
@@ -389,6 +393,10 @@ func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
 		speed *= power
 		if grade != Grade.LATE:
 			speed = _assisted(left, speed, grade != Grade.EARLY or params.early_depth_assist)
+		elif not under and rel.x >= 0.0:
+			# Jammed in front of the face: the arc sends it flat or down. Weak as it is, it is turned up to clear the
+			# tape where it has the length to, or every late swing at a flat drive near the net would die in it.
+			speed = _raised(left, speed)
 	var land := BadmintonFlight.landing(left, speed, params, FLOOR)
 	last_shot = &"drop" if touch else _classify(left, speed, land.x, under, save, in_air)
 	last_grade = grade
@@ -487,6 +495,19 @@ func _assisted(at: Vector2, speed: Vector2, depth: bool) -> Vector2:
 				changed = true
 		if not changed:
 			break
+	return speed
+
+
+## A stroke from the left half turned upward until it clears the tape; one that cannot (too weak, too far back) is
+## left as it was struck.
+func _raised(at: Vector2, speed: Vector2) -> Vector2:
+	var turned := speed
+	for i in 24:
+		if BadmintonFlight.height_at(at, turned, params, NET_X, FLOOR) <= NET_TOP - params.net_clearance:
+			return turned
+		if -turned.y > turned.x * 3.0:
+			break
+		turned = turned.rotated(deg_to_rad(-4.0))
 	return speed
 
 
