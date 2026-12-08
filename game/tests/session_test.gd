@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## PD-088 in the shell against a real dev-login server: the session token saved after a login, a later start that
 ## goes straight to the room screen, Đổi phòng (Quay lại, and a join that leaves the old room, which closes at once),
 ## Đăng xuất asked twice in Cài đặt and once on the room screen (the session gone on both sides), and a refused saved
-## token that opens the login screen quietly. Xóa tài khoản (PD-100): asked twice, the account gone, others untouched.
+## token that opens the login screen quietly. On Android the token goes to the sign-in plugin instead (PD-100). Xóa tài khoản (PD-100): asked twice, the account gone, others untouched.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_session_settings.cfg"
@@ -16,6 +16,7 @@ func run_tests() -> void:
 	await _test_saved_session_and_logout(server)
 	await _test_refused_token(server)
 	await _test_account_deletion(server)
+	await _test_android_store()
 	server.stop()
 	server.queue_free()
 	await ticks(2)
@@ -161,3 +162,22 @@ func _test_refused_token(server: NetServer) -> void:
 	check_eq(game.login_screen.status_text(), "", "without an error line")
 	check(_saved_token().is_empty(), "and the bad token is forgotten")
 	await _close(game)
+
+
+## PD-100: with the Android plugin the token is kept by it, never in the settings file.
+func _test_android_store() -> void:
+	var plugin := AndroidSignInStandIn.new()
+	var net := NetClient.new()
+	var session := SessionWiring.new(net, LocalSettings.new(TEST_SETTINGS), true, AndroidSignIn.new(plugin))
+	net.session_received.emit("android-token")
+	check_eq(plugin.stored, "android-token", "The Android plugin keeps the session token")
+	check_eq(session.saved_token(), "android-token", "and gives it back")
+	check(_saved_token().is_empty(), "The settings file has no copy")
+	session.refused(LoginRules.Refusal.ALREADY_ONLINE)
+	check_eq(plugin.stored, "android-token", "An account online elsewhere keeps it")
+	session.refused(LoginRules.Refusal.BAD_TOKEN)
+	check(plugin.stored.is_empty(), "A refused token is erased")
+	net.session_received.emit("android-token")
+	session.forget()
+	check(plugin.stored.is_empty(), "So is a logout's")
+	net.free()

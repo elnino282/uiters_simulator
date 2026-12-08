@@ -77,6 +77,8 @@ func _leave_for_good(ask_server: Callable) -> void:
 	menu.close()
 	session.forget()
 	GoogleSignInWeb.sign_out()
+	if session.android != null:
+		session.android.sign_out()
 	ask_server.call()
 	var tree := room_screen.get_tree()
 	var deadline := Time.get_ticks_msec() + int(SessionWiring.LOGOUT_WAIT * 1000.0)

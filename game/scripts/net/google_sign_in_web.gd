@@ -2,7 +2,7 @@ class_name GoogleSignInWeb
 extends Node
 ## Google Sign-In on the Web build (G3): the HTML shell (game/web/shell.html) loads Google Identity Services and
 ## exposes `window.uitersGoogle`. This node asks it to draw Google's own button over a rect of the game (the "Đăng
-## nhập Google UIT" slot of the login screen) and receives the ID token through a JavaScriptBridge callback. Outside the
+## nhập bằng Google" slot of the login screen) and receives the ID token through a JavaScriptBridge callback. Outside the
 ## Web build, or when the shell lacks the bridge, it does nothing.
 
 signal token_received(token: String)
