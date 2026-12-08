@@ -65,11 +65,12 @@ Deploying is still `deploy/deploy.sh` from the Mac.
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> |
 
 What `deploy.sh` does: checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → precompresses
-`.wasm/.pck/.js/.html` → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release → makes a
+`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release → makes a
 hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel) → runs
 `remote/activate.sh`: DB backup, switch `current`, `docker compose up -d --force-recreate`, then a health check
 (both containers healthy, `/healthz`, `index.html`, served `VERSION` equals the new version, WebSocket 101 on `/ws`).
-If the check fails it switches back to the previous release and exits non-zero. It keeps the newest 5 releases and 20
+If `docker compose` or the check fails it starts the previous release again and exits non-zero
+(`tests/test_deploy_activate.py`, Linux only). It keeps the newest 5 releases and 20
 database backups. A full run takes about 1.5 minutes; players are disconnected for a few seconds.
 
 A rollback changes code only; the database stays. If a release changed the database in a way the old code cannot
@@ -106,7 +107,7 @@ The site is public at `https://uiters.vinci-048.tech`. The steps below rebuild t
    `ssh vps 'bash apps/uiters/current/deploy/remote/activate.sh $(basename $(readlink apps/uiters/current))'`
    (re-activates the live release with the tunnel service).
 3. Google Cloud Console → the OAuth client in `uiters/auth/google_client_id` → add `https://<sub>.<domain>` to
-   *Authorized JavaScript origins*. While the OAuth app is in *Testing*, only listed test users can sign in.
+   *Authorized JavaScript origins*. Audience, Branding and the privacy page: [NETWORK_DEV.md](NETWORK_DEV.md).
 4. Check `https://<sub>.<domain>`: title screen, "Đã kết nối máy chủ", Google sign-in, two tabs in one room.
 
 To go private again: remove `COMPOSE_PROFILES=public` from `.env` and re-activate (step 2).
@@ -136,16 +137,16 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
 - Backups live on the same disk. Copy them off the machine from time to time:
   `rsync -a vps:apps/uiters/backups/ ~/Backups/uiters/`.
 
-## 8. Android debug APK (USB testing, without Google OAuth)
+## 8. Android
+
+### Debug APK (USB testing, without Google sign-in)
 
 - **Export preset (`game/export_presets.cfg`, `[preset.4]` `"Android"`):** `arm64-v8a`, `INTERNET` permission, immersive
   landscape (`window/handheld/orientation=4`, `keep_screen_on.mobile=true`, `import_etc2_astc=true`), excluding `tests/*`,
   `scenes/tests/*`, and `addons/godot-sqlite/*`. Signing keys and passwords are never stored in `export_presets.cfg`;
   debug builds use the local Godot Editor debug keystore (`debug.keystore`).
-- **Server URL:** debug builds default to `ws://127.0.0.1:9080` for local `--dev-login` server testing over USB. Adding
-  the custom feature `android_hosted` selects `uiters/network/server_url.android_hosted="wss://uiters.vinci-048.tech/ws"`
-  automatically via `ProjectSettings.get_setting_with_override()`. Without `--dev-login` (until native Google OAuth is
-  integrated), `LoginScreen` offers `"Xem thử trường (không lưu)"` offline exploration.
+- **Server URL:** `ws://127.0.0.1:9080`, for a local `--dev-login` server over USB. Without `--dev-login`, `LoginScreen`
+  offers `"Xem thử trường (không lưu)"` offline exploration.
 - **Local build & USB install (Windows):**
   ```powershell
   adb reverse tcp:9080 tcp:9080
@@ -153,3 +154,31 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
   godot --headless --path game --export-debug "Android" ../builds/android/uiters_debug.apk
   adb install -r builds/android/uiters_debug.apk
   ```
+
+### App with Google sign-in (PD-100)
+
+`android/build.sh [debug|release]` unpacks Godot's Gradle template into `game/android/` (ignored by git), builds the
+sign-in library and exports the preset `Android Hosted` to `builds/android/uiters_hosted_<type>.apk`. The app plays on
+`wss://uiters.vinci-048.tech/ws`, so the site must run a server with the same `NetProtocol.VERSION`.
+
+- **Once per machine:** JDK 17 (`brew install openjdk@17`; `JAVA_HOME`), the Android SDK (`ANDROID_HOME`), the Godot
+  4.7.2 export templates, and both SDK paths in Godot's Editor Settings → Export → Android. Gradle fetches the SDK
+  packages and libraries it needs. Set `GODOT` when `godot` is not on PATH.
+- **Library versions:** `androidx.credentials` 1.6.0 and `googleid` 1.1.1; `googleid` 1.2 needs a newer Kotlin than
+  Godot 4.7.2's template. `build.gradle` and `addons/uiters_signin/plugin.gd` must name the same versions.
+- **Signing key (owner only, never in git):** create it once and keep a copy somewhere safe; losing it means no update
+  can be installed over the old app. `keytool` asks for the password itself:
+
+  ```bash
+  keytool -genkeypair -v -keystore ~/uiters-release.keystore -alias uiters -keyalg RSA -keysize 4096 -validity 10000
+  ```
+
+  A release build reads `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` (the alias) and `_PASSWORD`.
+- **OAuth client (owner only):** Google Auth Platform → Clients → create one of type Android with the package
+  `com.uiters.simulator` and the SHA-1 that `keytool -list -v` prints for the key; a second one for the debug key if
+  debug builds must sign in. Without it Google's sheet closes by itself and the game says the sign-in failed.
+- **Before handing the app out:** on a real phone, sign in with a UIT and a non-UIT account, cancel once, close and
+  reopen the app (no login screen), log out, sign in with another account.
+
+Google Play is a separate milestone: an AAB, Play App Signing (its SHA-1 also needs an OAuth client), the store's
+data-safety form, and a Web page where an account can be deleted without the app.

@@ -2,7 +2,7 @@
 
 ## Project context
 An online, browser-first, top-down pixel-art university-life game inspired by the UIT campus: players sign in
-with a UIT Google account, meet in rooms, chat and play minigames. Current state, roadmap, test baseline and open
+with a Google account, meet in rooms, chat and play minigames. Current state, roadmap, test baseline and open
 items: `docs/PROJECT_STATUS.md`. Index of all docs: `docs/README.md`.
 
 ## Fixed stack

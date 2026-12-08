@@ -15,7 +15,7 @@
 |---|---|---|
 | 1 | Chế độ chơi | **Chỉ online.** Chương 1 chơi một mình, chế độ chương, save cục bộ: **bỏ** (15/11). Nhiệm vụ duy nhất là chuỗi ngắn "Trở thành Uiter" (2a). Ngoại lệ chạy trên máy: Ném bóng và Đấu NPC (điểm vẫn gửi server). Khi không nối được server, màn kết nối có "Xem thử trường" để đi dạo campus ngoại tuyến, không lưu gì |
 | 2 | Phòng | Phòng công khai "UIT" + **phòng riêng bằng mã** cho nhóm bạn, tối đa ~20 người/phòng. Phòng UIT đầy thì người kế tiếp tự vào "Phòng UIT chung 2", 3… (tối đa 10 phòng chung; phòng tràn trống thì đóng); mở rộng ~50 sau. Màn chọn phòng có thêm danh sách **phòng bạn bè đang mở** |
-| 3 | Đăng nhập | **Google, chỉ `@gm.uit.edu.vn`** (server kiểm ID token + claim `hd`). **Đã làm ở G3** (16/11): màn 01, tài khoản lưu SQLite trên server; bản desktop chỉ vào được bằng `--dev-login` khi phát triển |
+| 3 | Đăng nhập | **Mọi tài khoản Google** (08/12/2026, PD-100; trước đó chỉ `@gm.uit.edu.vn`); server kiểm ID token. Người ngoài UIT được cấp MSSV ngẫu nhiên và chọn ngành như mọi người ([PROGRESSION.md](PROGRESSION.md) §2.8). Tài khoản lưu SQLite trên server, xóa được trong Cài đặt; bản desktop chỉ vào được bằng `--dev-login` khi phát triển |
 | 4 | Chế độ khách | **Hoãn – chưa làm ở bản đầu** (15/11). Ý tưởng giữ lại cho sau: dành cho test / giám khảo, điểm **không** lên BXH, thẻ "Khách tham quan", vẫn làm nhiệm vụ đầu |
 | 5 | Vào game | Đăng nhập → tạo avatar (**mặc định không có đồ UIT**) → chọn phòng → xuất hiện **ngoài cổng**. **Lần đầu:** trình **giấy báo nhập học** để vào, rồi làm nhiệm vụ "Trở thành Uiter" (2a). **Từ lần sau:** nhấn E trình **thẻ SV** (`GateCheckpoint` có sẵn) → đi bộ vào |
 | 6 | Khám phá | Dùng lại `Interactable`, `DialogueRunner`, bảng thông tin, NPC – chạy **cục bộ trên client**, không tốn mạng |
@@ -89,7 +89,7 @@
 - **Điểm rèn luyện (ĐRL)** là tiền tệ duy nhất: chỉ tăng, server tính. Nguồn: nhiệm vụ đầu, tem địa điểm, lượt minigame (trần 20/ngày), thử thách ngày, buổi Lớp học (2 buổi/ngày), điểm danh ở cổng, quay lại sau ≥ 3 ngày; chơi cùng bạn +20%.
 - **Năm học:** mỗi năm 200 ĐRL (Năm 2 = 200 … Tốt nghiệp = 800). Huy hiệu số năm trước tên trên bảng tên; tốt nghiệp thì có pháo giấy và thông báo toàn server.
 - **Phần thưởng chỉ để trang trí** theo mốc (áo CLB, áo Đoàn, Mùa hè xanh, thẻ thực tập, áo cử nhân…) và danh hiệu ("Qua môn", "Sinh viên 5 tốt", "Đạt chuẩn đầu ra ngoại ngữ"). Không ảnh hưởng BXH, Elo hay minigame nào.
-- **Thẻ SV giống thẻ thật** (MSSV từ email `@gm.uit.edu.vn`, Khoá từ MSSV) và **Tủ đồ** 7 slot (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu) theo Figma 25/26.
+- **Thẻ SV giống thẻ thật** (MSSV từ email `@gm.uit.edu.vn`, hoặc ngẫu nhiên cho người ngoài UIT; Khoá từ MSSV) và **Tủ đồ** 7 slot (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu) theo Figma 25/26.
 - **Sự kiện theo mùa** bằng dữ liệu; Giáng sinh 15–31/12/2026 làm trước.
 
 ## 3. Kỹ thuật
