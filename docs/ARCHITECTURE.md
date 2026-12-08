@@ -58,7 +58,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines), `InviteBadge`, `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
@@ -72,7 +72,7 @@ per feature, each connected to the nodes it needs): `BasketballWiring`, `PianoWi
 screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất and
 Đổi phòng; `WardrobeWiring` runs the account's look, character creator, wardrobe saves and milestone rewards; and
 `ShellHudWiring` runs HUD panel visibility, touch UI syncing and display-cutout safe-area layout. `ChatWiring` sends
-the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
+the chat box (including Nói nhanh) through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
 text size, bubbles, join lines; `EXPRESSIONS_*`: `shows_expressions(peer)` decides whether a clap and the offer to clap show). The shell clears the room's conversation only when the player joins a different room.
@@ -588,7 +588,11 @@ gate names beside their dots, kept inside the panel and clear of the player's pi
 **Touch (PD-068).** `TouchSettings` (Auto / On / Off in `LocalSettings`; Auto turns on for mobile Web or native, or
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
 finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions; `TouchUi`
-adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchComposeBar` keeps text entry
+adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchHitButton` expands
+`_has_point()` hit testing to at least 44×44 px on touch while keeping compact visual pills/buttons inside tight
+cards and drawers (`ChatPanel` `%Quick` and emoji slots, `MiniCard` actions/safety/reasons/meet spots,
+`SettingsPage` actions, `WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
+`TouchComposeBar` keeps text entry
 above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
 closes on the touch only); `MobilePlatform` (static, no autoload) handles Android system Back
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
@@ -596,12 +600,12 @@ closes on the touch only); `MobilePlatform` (static, no autoload) handles Androi
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
 display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
 `CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`/`Toast`/`InviteCard`/`ClapCard` (`Toast` also tracks
-`ClockPanel.resized`), minigame HUDs, `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
+`ClockPanel.resized`), `InviteBadge`, `MiniCard`, 4-edge safe-area + virtual keyboard + viewport resize layout on `ChatPanel`, minigame HUDs, `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
 button active during `DEMO` while hiding `%Pad`, without shifting the centered note pad; an anchored chip moves by the inset and keeps
 its current size, so the folded quest chip and the clock's status line keep their own width), and `ClassroomScreen`
-(keeping lobby, question tiles, Giơ tay/Đúng/Sai, roll call, reveal/board, podium, result, review, teacher bar and Rời lớp inside the safe rect). `InteractionPrompt` keeps its 19 px visual
-bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `PianoMailbox`, and
-`FootballTutorial`'s `SkipDemo` expand action targets to 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
+(keeping lobby, question tiles, Giơ tay/Đúng/Sai, roll call, reveal/board, podium, result, review, teacher bar, 82×44 `TouchLeaveBtn` and question top-bar ellipsis cleanly inside the safe rect). `InteractionPrompt` keeps its 19 px visual
+bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `InviteCard`, `FriendsPage`, `GameMenu` tabs, `PianoMailbox`,
+`CourtMenu`, `VersusModeMenu`/`BadmintonModeMenu`/`FootballModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
 guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released

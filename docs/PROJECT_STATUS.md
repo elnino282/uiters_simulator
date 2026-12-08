@@ -53,7 +53,8 @@ ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 **App Android.** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
 autoload theo PD-009): xử lý nút/cử chỉ Back (`BootSplash` bỏ qua intro, `TitleScreen` thoát app, `GameShell` đóng
 `TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, ẩn `MiniCard`, giữ hội thoại NPC đang mở, hấp thu Back lúc `SceneTransition` đang chạy, hoặc phát `&"pause"`),
-chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`, `Toast`, `InviteCard`, `ClapCard`), nút đóng `PianoMenu`, `ClassroomScreen` (kể cả nút Giơ tay, các ô đáp án, thanh giảng viên và bảng sảnh/kết quả/xem lại) và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`),
+chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`, `Toast`, `InviteCard`, `ClapCard`), `InviteBadge`, `MiniCard`, khung chat 4 cạnh kèm bàn phím ảo và xoay/đổi cỡ màn hình (`ChatPanel`), nút đóng `PianoMenu`, `ClassroomScreen` (kể cả nút Giơ tay, `Rời lớp` 82×44, chống tràn tên môn ở thanh trên, các ô đáp án, thanh giảng viên và bảng sảnh/kết quả/xem lại) và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`),
+chuẩn hóa vùng nhận chạm thực tế `>= 44×44` px (`TouchHitButton` và nút action cảm ứng) trên `GameMenu` 6 tab, `WardrobeScreen`, `SettingsPage`, `FriendsPage`, `InviteCard`, `MiniCard`, `BadmintonDrillScreen`, `VersusTutorial` (gồm Thử 30 giây), `ShootoutResult` (`Tập góc này`) và các màn chọn chế độ/độ khó/phòng chờ/kết quả,
 ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện nút
 "Xem thử trường (không lưu)" trên `LoginScreen` khi tắt `--dev-login`, khóa ngang cảm biến và giữ sáng màn hình khi
 chơi, cùng preset `"Android"` (`game/export_presets.cfg`, chi tiết trong [DEPLOYMENT.md](DEPLOYMENT.md) mục 8). Kiểm thử tự
@@ -145,7 +146,7 @@ nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ c�
 [PROGRESSION.md](PROGRESSION.md).
 
 **Cảm ứng.** PD-068: `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`,
-`BadmintonTouchHud`, `PianoTouchHud`, `TouchComposeBar` cho ô nhập, `InteractionPrompt` giữ chiều cao 19 px với vùng chạm 44×44, `ShootoutScreen`/`ShootoutHud` hỗ trợ chạm trực tiếp & nút góc ném 44×44, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
+`BadmintonTouchHud`, `PianoTouchHud`, `TouchComposeBar` cho ô nhập, `TouchHitButton` (mở rộng vùng nhận chạm thực tế `>= 44×44` trong khi giữ nút nhỏ gọn ở `ChatPanel`, `MiniCard`, `SettingsPage`, `WardrobeScreen`), `InteractionPrompt` giữ chiều cao 19 px với vùng chạm 44×44, `ChatPanel` chừa 4 cạnh safe-area + bàn phím ảo, `ShootoutScreen`/`ShootoutHud`/`ShootoutResult` hỗ trợ chạm trực tiếp & nút góc ném/Tập góc này 44 px, `BadmintonDrillScreen` & `VersusTutorial` (Thử 30 giây) chuẩn hóa nút 44 px, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
 trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Chưa thử trên điện thoại thật.
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
@@ -194,8 +195,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-Mốc mới nhất: cả 135 check Godot trong `game/tests/suites.txt` đạt trên macOS với Godot 4.7.2 (gồm check
-bản xuất Web); các check Python đạt. CI chạy cùng danh sách đó trong 3 shard. Chạy ở máy:
+Mốc mới nhất trên macOS CI đạt 135 check Godot trong `game/tests/suites.txt` (gồm check bản xuất Web); danh sách hiện tại gồm 137 check (bổ sung `touch_ui_conversion_test`, `android_platform_test` cùng kiểm thử hành vi cho `BadmintonDrillScreen`, `VersusQuick`, `ShootoutResult`, `ChatPanel` và `MiniCard`). Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
 ## Lỗi đã biết
