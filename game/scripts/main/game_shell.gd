@@ -359,7 +359,7 @@ func handle_back_request() -> bool:
 
 func _on_login_offline_requested() -> void:
 	login_screen.close()
-	net.disconnect_from_server()
+	net.go_offline()
 	gameplay.modes.release(ModeController.Mode.MENU)
 	_on_offline_started()
 
