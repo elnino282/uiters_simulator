@@ -488,6 +488,12 @@ func _on_event(kind: StringName, a: int, b: int) -> void:
 		&"forfeit":
 			if a != my_seat:
 				opponent_left = true
+		&"away":
+			if a != my_seat:
+				_note("%s mất kết nối · chờ nối lại" % opponent_name())
+		&"back":
+			if a != my_seat:
+				_note("%s đã quay lại" % opponent_name())
 		&"win":
 			hud.shout("THẮNG!" if a == my_seat else "THUA")
 			_play(&"win" if a == my_seat else &"lose")
@@ -615,8 +621,7 @@ static func stars_for(played: PoolMatch, seat: int) -> int:
 
 ## Balls `seat` has to its name: its group's potted ones, and the 8 when it won with it.
 static func score_of(played: PoolMatch, seat: int) -> int:
-	var potted := 7 - played.left(seat) if played.groups[seat] != PoolRules.Group.NONE else 0
-	return potted + int(played.winner == seat and played.ending == PoolRules.Ending.EIGHT)
+	return played.score_of(seat)
 
 
 ## Keeps the best stars against this level on this device.

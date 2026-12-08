@@ -34,7 +34,7 @@ var ratings: Dictionary[String, Array] = {}
 func run_tests() -> void:
 	server = NetTestSupport.start_server(self)
 	var uptime := [100.0]
-	server.matches.uptime = func() -> float: return uptime[0]
+	server.match_hub.basketball.uptime = func() -> float: return uptime[0]
 	for person: Array in [["A", "Minh Khoa"], ["B", "Bao Ngoc"], ["C", "Gia Huy"]]:
 		check(await _connect(person[0], person[1]), "%s is in the room" % person[1])
 	await _test_lobby(uptime)
@@ -102,9 +102,9 @@ func _account(key: String) -> int:
 func _start_1v1() -> ServerMatch:
 	var before := [starts["A"].size(), starts["B"].size()]
 	_match("A").open(COURT, &"friend_1v1")
-	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null)
+	await _wait(func() -> bool: return server.match_hub.basketball.match_at("UIT", COURT) != null)
 	_match("B").open(COURT, &"friend_1v1")
-	var found := server.matches.match_at("UIT", COURT)
+	var found := server.match_hub.basketball.match_at("UIT", COURT)
 	await _wait(func() -> bool: return found.people().size() == 2)
 	_match("A").set_ready(true)
 	_match("B").set_ready(true)
@@ -164,7 +164,7 @@ func _test_lobby(uptime: Array) -> void:
 	check(starts["A"].is_empty(), "Only the host starts it")
 	_match("A").leave()
 	_match("B").leave()
-	check(await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) == null), "A lobby everyone left is closed")
+	check(await _wait(func() -> bool: return server.match_hub.basketball.match_at("UIT", COURT) == null), "A lobby everyone left is closed")
 
 
 func _test_match_and_elo() -> void:
@@ -211,7 +211,7 @@ func _test_match_and_elo() -> void:
 	check(top.size() == 2 and str(top[0].name) == "Minh Khoa" and int(top[0].score) == 1216 and top[0].mine, "The result carries the rating leaderboard")
 	check(server.accounts.match_count() == 1 and server.accounts.rating(_account("A"), GAME, 1200) == 1216
 			and server.accounts.rating_row(_account("B"), GAME, 1200) == {"rating": 1184, "wins": 0, "losses": 1}, "The match and the ratings are saved")
-	check(server.matches.match_at("UIT", COURT) == null, "The court is free again")
+	check(server.match_hub.basketball.match_at("UIT", COURT) == null, "The court is free again")
 	_match("B").request_rating()
 	check(await _wait(func() -> bool: return ratings["B"].size() == 1), "A player can ask for its rating")
 	check(int(ratings["B"][0][0].rating) == 1184 and int(ratings["B"][0][0].rank) == 2, "and gets it with its rank")
@@ -260,8 +260,8 @@ func _test_npc_fill_is_unrated() -> void:
 	_match("A").open(COURT, &"online_2v2")
 	check(await _wait(func() -> bool: return refusals["A"].size() > refused) and refusals["A"].back()[0] == ServerMatches.Refusal.UNKNOWN_MODE, "2v2 is not a mode any more")
 	_match("A").open(COURT, &"friend_1v1")
-	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null)
-	var found := server.matches.match_at("UIT", COURT)
+	await _wait(func() -> bool: return server.match_hub.basketball.match_at("UIT", COURT) != null)
+	var found := server.match_hub.basketball.match_at("UIT", COURT)
 	_match("A").set_ready(true)
 	await _wait(func() -> bool: return found.can_start())
 	_match("A").start()
@@ -277,7 +277,7 @@ func _test_npc_fill_is_unrated() -> void:
 
 ## The database refuses the match (P0 04): nobody's Elo changes, on the server or on screen, and it counts for nothing.
 func _test_failed_save() -> void:
-	var saved := record(server.matches.match_saved)
+	var saved := record(server.match_hub.basketball.match_saved)
 	var matches := server.accounts.match_count()
 	var before := [server.accounts.rating(_account("A"), GAME, 1200), server.accounts.rating(_account("B"), GAME, 1200)]
 	var count := results["A"].size()
@@ -341,7 +341,7 @@ func _test_shell(uptime: Array) -> void:
 	check(screen.is_online() and screen.my_seat == 0 and basketball.versus.is_online_match(), "as an online match on the host's seat")
 	check(game.gameplay.modes.current() == ModeController.Mode.MINIGAME and game.chat_panel.visible and game.chat_panel.enabled, "still in MINIGAME, with the room chat on")
 	check(not (screen.get_node("%Hints") as Control).visible, "The key hints make room for it")
-	var found := server.matches.match_at("UIT", COURT)
+	var found := server.match_hub.basketball.match_at("UIT", COURT)
 	var tick := screen.sim.tick
 	await _wait(func() -> bool: return screen.sim.tick > tick + 30)
 	var seconds := ceili(screen.sim.rules.ticks_left / 60.0)
@@ -372,7 +372,7 @@ func _test_shell(uptime: Array) -> void:
 	(result.get_node("%Rematch") as Button).pressed.emit()
 	(result.get_node("%Rematch") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return basketball.screen is VersusLobby), "Đấu lại goes straight to the lobby")
-	var again := server.matches.match_at("UIT", COURT)
+	var again := server.match_hub.basketball.match_at("UIT", COURT)
 	check(again.phase == ServerMatch.Phase.LOBBY and again.people().size() == 1, "which holds the player once, however often it was pressed")
 	_match("A").open(COURT, &"friend_1v1")
 	check(await _wait(func() -> bool: return again.people().size() == 2), "The other one comes to the same lobby")
@@ -383,12 +383,12 @@ func _test_shell(uptime: Array) -> void:
 	basketball.close()
 	await ticks(3)
 	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "Leaving gives the controls back")
-	check(await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) == null), "and the lobby is gone")
+	check(await _wait(func() -> bool: return server.match_hub.basketball.match_at("UIT", COURT) == null), "and the lobby is gone")
 	# PD-083: an invitation is a card with Đồng ý; the player, anywhere in the room, lands in the lobby.
 	game.gameplay.player.global_position = Vector2.ZERO
 	server.lobby.room("UIT").player_node(peer).net_position = Vector2.ZERO
 	_match("A").open(COURT, &"friend_1v1")
-	await _wait(func() -> bool: return server.matches.match_at("UIT", COURT) != null)
+	await _wait(func() -> bool: return server.match_hub.basketball.match_at("UIT", COURT) != null)
 	var card := game.invite_card
 	check(not card.visible, "No invitation card before an invitation")
 	_match("A").invite(peer)
@@ -406,7 +406,7 @@ func _test_shell(uptime: Array) -> void:
 	(basketball.screen as VersusLobby).back_requested.emit()
 	await ticks(3)
 	check(not basketball.is_open() and game.gameplay.modes.is_exploring(), "Quay lại gives a guest the controls back (no Kiểu đấu screen away from the court)")
-	check(await _wait(func() -> bool: return (server.matches.match_at("UIT", COURT).lobby_state().seats as Array).any(func(row: Dictionary) -> bool: return row.npc)), "and frees the seat")
+	check(await _wait(func() -> bool: return (server.match_hub.basketball.match_at("UIT", COURT).lobby_state().seats as Array).any(func(row: Dictionary) -> bool: return row.npc)), "and frees the seat")
 	# A busy player gets no card, only the badge (PD-098); the card comes when the player is free.
 	game.gameplay.modes.request(ModeController.Mode.DIALOGUE)
 	var said := record(game.toast.message_shown)
@@ -444,7 +444,7 @@ func _shell_match(game: GameShell, peer: int) -> VersusScreen:
 	game.minigames.basketball.versus._on_mode_chosen(&"friend_1v1")
 	await _wait(func() -> bool: return game.minigames.basketball.screen is VersusLobby)
 	_match("A").open(COURT, &"friend_1v1")
-	var found := server.matches.match_at("UIT", COURT)
+	var found := server.match_hub.basketball.match_at("UIT", COURT)
 	await _wait(func() -> bool: return found.people().size() == 2)
 	_match("A").set_ready(true)
 	(game.minigames.basketball.screen as VersusLobby).ready_toggled.emit(true)
@@ -511,7 +511,7 @@ func _test_shell_connection() -> void:
 
 	# It ended meanwhile.
 	await _cut(game, peer_of.call())
-	server.matches.leave(_peer("A"))
+	server.match_hub.basketball.leave(_peer("A"))
 	check(await _wait(func() -> bool: return back.gone), "Back too late, a card says the match is over")
 	check(not versus.is_online_match() and (back.get_node("VersusPause/%Leave") as Button).is_visible_in_tree()
 			and str(back.get_node("VersusPause/%Leave").get(&"text")) == VersusPause.TO_COURT and not (back.get_node("VersusPause/%Resume") as Button).visible, "with Về sân only")

@@ -164,6 +164,12 @@ func left(seat: int) -> int:
 	return 7 if groups[seat] == Group.NONE else PoolRules.left(sim, groups[seat] as Group)
 
 
+## Balls `seat` has to its name: its group's potted ones, and the 8 when it won with it.
+func score_of(seat: int) -> int:
+	var potted := 7 - left(seat) if groups[seat] != Group.NONE else 0
+	return potted + int(winner == seat and ending == PoolRules.Ending.EIGHT)
+
+
 func _judge() -> void:
 	var seat := turn
 	var group := groups[seat] as Group
