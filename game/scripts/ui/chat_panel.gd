@@ -5,14 +5,16 @@ extends PanelContainer
 ## conversation while `enabled`; Enter sends and keeps the field open, Enter on an empty field or Esc closes it. Only a
 ## view: it emits what the player asks and shows what it is given. The shell holds MENU while it is open (PD-033), so
 ## typing never moves the player, and Esc closes the field before the pause menu sees it.
-## Conversations (PD-097, ChatConversations): the room and each friend written with. The row over the field names where
-## a line goes ("Phòng UIT", "Riêng · Lan"), and so does the empty field; choosing another one puts the draft away with
-## its own conversation. Private lines show in the palette's accent (UI_STYLE.md: no blue outside the student card) and
-## never on the closed box, which may be on a projector: it only says "1 tin riêng", a button to that conversation.
+## Conversations (PD-097, ChatConversations): the room and each friend written with share one log, and the field writes
+## to one of them. The prefix before the field names it ("Phòng UIT:", "Tới Lan:"); Tab, or a press on the prefix,
+## changes it (owner, 2026-12-08: no row of buttons), and the draft stays with the conversation left. Private lines
+## read "(Riêng) Tới Lan: …" or "(Riêng) Lan: …" in the palette's accent (UI_STYLE.md: no blue outside the student
+## card); the friend's name in one makes the field write to that friend. They never show on the closed box, which may
+## be on a projector: it only says "1 tin riêng", a button to that conversation.
 ## Sending (PD-097, ChatOutbox): a line waits as "Đang gửi" under the log until the server has it; one that did not go
 ## through stays as "Chưa gửi" with Gửi lại and Bỏ. A friend who is offline cannot be written to: the box says so.
-## Two buttons open a drawer over the field: 😀 beside it puts an emoji where the caret is; Nói nhanh beside the
-## conversations sends one of QUICK_LINES at once to the conversation shown ("Gửi ngay cho…") and leaves the draft alone.
+## Two buttons beside the field open a drawer over it: 😀 puts an emoji where the caret is; Nói nhanh sends one of
+## QUICK_LINES at once where the field writes ("Gửi ngay cho…") and leaves the draft alone.
 ## A line is at most ChatRules.MAX_LENGTH characters: what is typed or pasted beyond it is cut off at a whole emoji.
 ## Closed, the box folds to a thin line (owner, 2026-11-28: the HUD leaves the screen to the campus): the key that opens
 ## it with the number of unread room messages, and above it the room's last lines for RECENT_SECONDS after one arrives.
@@ -21,8 +23,14 @@ extends PanelContainer
 ## another place than the player carries that place after the name ("Lan · Tòa A"), and a speaker's name opens that
 ## player's card. The text can be larger (chat settings). From COUNT_FROM characters a "N/120" count shows beside the
 ## field, in the accent from COUNT_WARN (UX audit 2026-12-02).
-## Keyboard: while open, Tab goes round the box's own buttons; closed, none of them takes focus, so that Enter and Space
-## keep their use in the world.
+## Keyboard: while open, the arrows and Shift+Tab go round the box's own buttons; closed, none of them takes focus, so
+## that Enter and Space keep their use in the world.
+## Finding a friend (owner, 2026-12-08, after the whisper of a team shooter): Tab in the room's field, or a press on
+## the prefix, turns the field into "Tới" and a friend's name. Typing narrows the list over the field (no marks or capitals
+## needed, friends online first), Up and Down move the mark, and Tab again (or Enter, or a tap) completes the name: the
+## field then writes to that friend. Tab in a friend's field goes back to the room's, and the next search starts on the
+## friend last written to, selected, so that Tab alone returns there. Esc, or Tab on a name nobody carries, leaves the
+## search. A friend is chosen by account id: two friends may carry the same name.
 
 enum Drawer { NONE, EMOJI, QUICK }
 
@@ -45,9 +53,17 @@ const ROOM := ChatConversations.ROOM
 ## Messages kept in each conversation; older ones are dropped.
 const MAX_MESSAGES := ChatConversations.MAX_LINES
 const ROOM_NAME := "Phòng"
-const PRIVATE_FORMAT := "Riêng · %s"
-const TARGET_UNREAD_FORMAT := "%s (%d)"
-const PLACEHOLDER_FORMAT := "Nhắn %s…"
+## The prefix before the field, and the longest it gets (a longer name is cut).
+const ROOM_PREFIX_FORMAT := "%s:"
+const PRIVATE_PREFIX_FORMAT := "Tới %s:"
+const PREFIX_MAX := 80.0
+## The empty field says what Tab does; on touch, where no key does it, only that a line is written here.
+const ROOM_PLACEHOLDER := "Tab: nhắn riêng"
+const PRIVATE_PLACEHOLDER := "Tab: về phòng"
+const TOUCH_PLACEHOLDER := "Nhắn…"
+## A private line in the log: the player's own, and a friend's.
+const PRIVATE_OUT_FORMAT := "(Riêng) Tới %s"
+const PRIVATE_IN_FORMAT := "(Riêng) %s"
 const PRIVATE_UNREAD_FORMAT := "%d tin riêng"
 const SENDING_FORMAT := "Đang gửi: %s"
 const FAILED_FORMAT := "Chưa gửi: %s"
@@ -55,7 +71,6 @@ const FAILED_REASON_FORMAT := "Chưa gửi · %s"
 const FAILED_TEXT := "Chưa gửi"
 const OFFLINE_FORMAT := "%s đang ngoại tuyến, chưa gửi được"
 const NOT_FRIENDS := "Chỉ nhắn riêng được với bạn bè"
-const YOU := "Bạn"
 ## How long the last lines stay on the folded box after a message.
 const RECENT_SECONDS := 8.0
 const LEFT := 8.0
@@ -79,6 +94,17 @@ const TOUCH_EMOJI_SLOT := Vector2(33.0, 33.0)
 const TOUCH_EMOJI := 16
 const EMOJI_FONT_SIZE := 16
 const QUICK_FORMAT := "Gửi ngay cho %s"
+## Finding a friend to write to: the field, the line over the list, a row, and how many rows show.
+const FIND_PREFIX := "Tới"
+const FIND_PLACEHOLDER := "Tên bạn"
+const FIND_TITLE := "Gõ tên bạn · Tab để chọn"
+const FIND_TOOLTIP := "Đổi nơi gửi: phòng hoặc một người bạn (Tab)"
+const FIND_TITLE_TOUCH := "Chọn bạn để nhắn riêng"
+const FIND_NONE := "Không có bạn nào tên như vậy"
+const FIND_NO_FRIENDS := "Chưa có bạn bè để nhắn riêng"
+const FIND_MARK := "> %s"
+const FIND_OFFLINE_FORMAT := "%s · ngoại tuyến"
+const FIND_ROWS := 5
 const HINT_TEXT := "Chat"
 const UNREAD_FORMAT := "Chat · %d"
 const NEW_BELOW_FORMAT := "Xem %d tin mới"
@@ -96,13 +122,21 @@ const GRABBER_COLOR := Color("987051")
 var enabled: bool = false
 var _open: bool = false
 var _talks := ChatConversations.new()
-## The conversation shown (and written to).
+## The conversation the field writes to.
 var _current: int = ROOM
 var _outbox: ChatOutbox
 ## The waiting lines drawn under the conversation's own.
 var _waiting_drawn: int = 0
 ## Account id → whether that friend is online; null until the server's list is known.
 var _friends: Variant = null
+## Account id → the friend's name, for finding one to write to.
+var _friend_names: Dictionary[int, String] = {}
+## The field searches the friends' names instead of writing a line; the friends found and the one marked.
+var _finding: bool = false
+var _found: Array[int] = []
+var _find_at: int = 0
+## The friend last written to (0: none yet): the search starts on that name.
+var _last_friend: int = 0
 var _touch_enabled: bool = false
 var _recent_left: float = 0.0
 var _text_large: bool = false
@@ -110,7 +144,6 @@ var _unread_told: int = 0
 var _private_told: int = 0
 ## Lines added below the view while the player reads further up.
 var _below: int = 0
-var _target_buttons: Dictionary[int, Button] = {}
 var _drawer: Drawer = Drawer.NONE
 ## The field's text before the last change, to find what was typed or pasted.
 var _typed: String = ""
@@ -124,9 +157,6 @@ var _typed: String = ""
 @onready var _hint_label: Label = %HintLabel
 @onready var _new_below: Button = %NewBelow
 @onready var _private_unread: Button = %PrivateUnread
-@onready var _target_bar: Control = %TargetBar
-@onready var _targets: ScrollContainer = %Targets
-@onready var _target_row: HBoxContainer = %TargetRow
 @onready var _status: Label = %Status
 @onready var _failed: Control = %Failed
 @onready var _failed_label: Label = %FailedLabel
@@ -139,6 +169,10 @@ var _typed: String = ""
 @onready var _quick_drawer: Control = %QuickDrawer
 @onready var _quick_title: Label = %QuickTitle
 @onready var _quick_row: Control = %QuickRow
+@onready var _finder: Control = %Finder
+@onready var _finder_title: Label = %FinderTitle
+@onready var _finder_list: Control = %FinderList
+@onready var _prefix: Button = %Prefix
 
 
 func _ready() -> void:
@@ -168,6 +202,7 @@ func _ready() -> void:
 		_answer_failed(drop_requested))
 	_emoji.pressed.connect(_toggle_drawer.bind(Drawer.EMOJI))
 	_quick.pressed.connect(_toggle_drawer.bind(Drawer.QUICK))
+	_prefix.pressed.connect(_next_target)
 	for emoji in ChatEmoji.PICKER:
 		var slot := Button.new()
 		slot.theme_type_variation = &"EmoteSlot"
@@ -211,16 +246,106 @@ func bind_outbox(outbox: ChatOutbox) -> void:
 	outbox.changed.connect(_on_outbox_changed)
 
 
-## The room's name over the field ("Phòng UIT").
+## The room's name before the field ("Phòng UIT").
 func set_room_name(display_name: String) -> void:
 	_talks.start(ROOM, display_name)
 	_refresh_layout()
 
 
 ## The player's friends: account id → online. Writing to anyone else, or to a friend who is offline, is not offered.
-func set_friends(online: Dictionary) -> void:
+## `names` (account id → name) are the ones a friend is found by.
+func set_friends(online: Dictionary, names: Dictionary = {}) -> void:
 	_friends = online
+	_friend_names.clear()
+	for id: int in names:
+		_friend_names[id] = str(names[id])
 	_refresh_layout()
+
+
+## Whether the field searches the friends' names.
+func is_finding() -> bool:
+	return _finding
+
+
+## Turns the field into the search of a friend to write to, or back into the line being written.
+func set_finding(on: bool) -> void:
+	if on == _finding or (on and not _open):
+		return
+	if on:
+		_talks.set_draft(_current, _field.text)
+		_drawer = Drawer.NONE
+	_finding = on
+	_find_at = 0
+	_write("" if on else _talks.draft(_current))
+	_refresh_layout()
+	_focus_field()
+	# On touch the list is what is tapped: it stays whole.
+	if on and not _touch_enabled and _friend_names.has(_last_friend):
+		_write(_friend_names[_last_friend])
+		_field.select_all()
+		_refresh_finder()
+
+
+## The friends whose name holds what the field says, those online first, then by name: at most FIND_ROWS.
+func found_friends() -> Array[int]:
+	var asked := PianoLibrary.fold(_field.text.strip_edges())
+	var ids: Array[int] = []
+	for id in _friend_names:
+		if asked.is_empty() or PianoLibrary.fold(_friend_names[id]).contains(asked):
+			ids.append(id)
+	ids.sort_custom(func(a: int, b: int) -> bool:
+		var a_on := _friend_online(a)
+		if a_on != _friend_online(b):
+			return a_on
+		var order := PianoLibrary.fold(_friend_names[a]).naturalnocasecmp_to(PianoLibrary.fold(_friend_names[b]))
+		return order < 0 if order != 0 else a < b)
+	return ids.slice(0, FIND_ROWS)
+
+
+func _friend_online(id: int) -> bool:
+	return _friends != null and bool((_friends as Dictionary).get(id, false))
+
+
+## Opens the conversation with the friend marked in the list, if there is one.
+func _pick_found(index: int) -> void:
+	if index < 0 or index >= _found.size():
+		return
+	var id := _found[index]
+	_last_friend = id
+	set_finding(false)
+	start_whisper(id, _friend_names[id])
+
+
+func _refresh_finder() -> void:
+	_finder.visible = _open and _finding
+	if not _finder.visible:
+		return
+	_found = found_friends()
+	_find_at = clampi(_find_at, 0, maxi(_found.size() - 1, 0))
+	_finder_title.text = FIND_TITLE_TOUCH if _touch_enabled else FIND_TITLE
+	if _found.is_empty():
+		_finder_title.text = FIND_NO_FRIENDS if _friend_names.is_empty() else FIND_NONE
+	while _finder_list.get_child_count() < _found.size():
+		var row := Button.new()
+		row.theme_type_variation = &"OnlineToggle"
+		row.toggle_mode = true
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.focus_mode = Control.FOCUS_NONE
+		row.clip_text = true
+		row.pressed.connect(func() -> void:
+			_pick_found(row.get_index()))
+		_finder_list.add_child(row)
+	for i in _finder_list.get_child_count():
+		var row := _finder_list.get_child(i) as Button
+		row.visible = i < _found.size()
+		if not row.visible:
+			continue
+		var id := _found[i]
+		var label := _friend_names[id] if _friend_online(id) else FIND_OFFLINE_FORMAT % _friend_names[id]
+		row.text = FIND_MARK % label if i == _find_at else label
+		row.set_pressed_no_signal(i == _find_at)
+		row.modulate.a = 1.0 if _friend_online(id) else 0.6
+		row.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
 
 
 func _process(delta: float) -> void:
@@ -240,6 +365,7 @@ func is_folded() -> bool:
 ## Opens the box on the conversation with the friend `account_id` (P1-4).
 func start_whisper(account_id: int, display_name: String) -> void:
 	_talks.start(account_id, display_name)
+	_last_friend = account_id
 	open(account_id)
 
 
@@ -248,7 +374,7 @@ func whisper_target() -> int:
 	return _current
 
 
-## Shows conversation `key`; what was being written stays with the one left.
+## Makes the field write to conversation `key`; what was being written stays with the one left.
 func select(key: int) -> void:
 	_select(key)
 	_focus_field()
@@ -257,7 +383,7 @@ func select(key: int) -> void:
 ## A private line of the conversation with `account_id`: the player's own (`outgoing`), or the friend's.
 func add_whisper(account_id: int, display_name: String, text: String, outgoing: bool) -> void:
 	_talks.start(account_id, display_name)
-	_add(account_id, {"kind": &"private", "name": YOU if outgoing else _talks.name_of(account_id), "text": text}, not outgoing)
+	_add(account_id, {"kind": &"private", "name": _talks.name_of(account_id), "outgoing": outgoing, "text": text}, not outgoing)
 
 
 ## Larger chat text (chat settings).
@@ -300,7 +426,21 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
-		close()
+		if _finding:
+			set_finding(false)
+		else:
+			close()
+		return
+	# Tab alone (ui_focus_next, not Shift+Tab) while writing: the room's field asks for a friend, the name asked for
+	# is completed, and a friend's field goes back to the room's.
+	if event.is_action_pressed(&"ui_focus_next", false, true) and (_finding or _field.has_focus()):
+		get_viewport().set_input_as_handled()
+		_next_target()
+		return
+	if _finding and (event.is_action_pressed(&"ui_up", true) or event.is_action_pressed(&"ui_down", true)):
+		get_viewport().set_input_as_handled()
+		_find_at = posmod(_find_at + (1 if event.is_action_pressed(&"ui_down", true) else -1), maxi(_found.size(), 1))
+		_refresh_finder()
 		return
 	var tapped := event is InputEventScreenTouch and event.is_pressed()
 	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
@@ -309,6 +449,23 @@ func _input(event: InputEvent) -> void:
 		var local := get_global_transform_with_canvas().affine_inverse() * pos
 		if not Rect2(Vector2.ZERO, size).has_point(local):
 			close()
+
+
+## What Tab does: the room's field asks for a friend, the name asked for is completed (none: back to the line), and
+## a friend's field goes back to the room's.
+func _next_target() -> void:
+	if not _open:
+		return
+	if not _finding:
+		if _current == ROOM:
+			set_finding(true)
+		else:
+			_last_friend = _current
+			select(ROOM)
+	elif _found.is_empty():
+		set_finding(false)
+	else:
+		_pick_found(_find_at)
 
 
 func is_open() -> bool:
@@ -323,6 +480,9 @@ func open(key: int = ROOM) -> void:
 		return
 	_open = true
 	_select(key)
+	_talks.mark_all_read()
+	_tell_unread()
+	_redraw_log(true)
 	_field.grab_focus()
 	# Opened by a key (T, Enter), the field has focus but the Web build's text input (IME) only starts when the field
 	# starts editing after that key's event: edit() on the next frame starts it (a click starts it by itself).
@@ -341,8 +501,12 @@ func close() -> void:
 		focused.release_focus()
 	_open = false
 	_drawer = Drawer.NONE
+	if _finding:
+		_finding = false
+		_write(_talks.draft(_current))
 	_select(ROOM)
 	_set_below(0)
+	_redraw_log(true)
 	_recent_left = RECENT_SECONDS if not _talks.lines(ROOM).is_empty() else 0.0
 	_refresh_layout()
 	closed.emit()
@@ -353,10 +517,6 @@ func _select(key: int) -> void:
 		_talks.set_draft(_current, _field.text)
 		_current = key
 		_write(_talks.draft(key))
-		_set_below(0)
-		_redraw_log(true)
-	if _open:
-		_talks.mark_read(key)
 	_refresh_counter()
 	_tell_unread()
 	_refresh_layout()
@@ -383,6 +543,11 @@ func _write(text: String) -> void:
 
 ## Cuts what was just typed or pasted to what still fits, at a whole emoji; what was there before stays.
 func _on_text_changed(text: String) -> void:
+	if _finding:
+		_typed = text
+		_find_at = 0
+		_refresh_finder()
+		return
 	var over := text.length() > ChatRules.MAX_LENGTH
 	if over:
 		var start := 0
@@ -423,6 +588,7 @@ func send_quick(line: String) -> void:
 
 
 func _toggle_drawer(which: Drawer) -> void:
+	set_finding(false)
 	_drawer = Drawer.NONE if _drawer == which else which
 	_refresh_layout()
 	if _drawer == Drawer.NONE or _touch_enabled:
@@ -433,7 +599,13 @@ func _refresh_layout() -> void:
 	if not is_node_ready():
 		return
 	var folded := is_folded()
-	_field.placeholder_text = PLACEHOLDER_FORMAT % _target_phrase(_current)
+	if _finding:
+		_field.placeholder_text = FIND_PLACEHOLDER
+	elif _touch_enabled:
+		_field.placeholder_text = TOUCH_PLACEHOLDER
+	else:
+		_field.placeholder_text = ROOM_PLACEHOLDER if _current == ROOM else PRIVATE_PLACEHOLDER
+	_refresh_prefix()
 	_send.visible = _touch_enabled and _open
 	theme_type_variation = &"HudChip" if folded else &"OnlinePanel"
 	# On touch the Chat button opens the box, so the folded box has no key to show.
@@ -444,19 +616,20 @@ func _refresh_layout() -> void:
 	_private_unread.custom_minimum_size.y = TOUCH_BUTTON if _touch_enabled else 0.0
 	_input_row.visible = not folded
 	_refresh_drawer()
-	# On touch the drawer takes the log's place: the phone's keyboard leaves no more room.
-	_log.visible = _recent_left > 0.0 if folded else not (_touch_enabled and _drawer != Drawer.NONE)
+	_refresh_finder()
+	# On touch the drawer takes the log's place: the phone's keyboard leaves no more room. The friends found always do,
+	# so that five of them fit on the screen.
+	_log.visible = _recent_left > 0.0 if folded else not (_finding or (_touch_enabled and _drawer != Drawer.NONE))
 	var grow := float(TEXT_LARGE) / TEXT_NORMAL if _text_large else 1.0
 	_log.custom_minimum_size = Vector2(RECENT_WIDTH, roundf(RECENT_HEIGHT * grow)) if folded \
 			else Vector2(0.0, TOUCH_LOG_HEIGHT if _touch_enabled else LOG_HEIGHT)
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE if folded else Control.MOUSE_FILTER_STOP
 	_log.get_v_scroll_bar().modulate.a = 0.0 if folded else 1.0
 	_new_below.visible = not folded and _below > 0
-	_refresh_targets()
 	_refresh_failed()
 	var problem := _unreachable(_current)
 	_status.text = problem
-	_status.visible = not folded and not problem.is_empty()
+	_status.visible = not folded and not problem.is_empty() and not _finding
 	# Nothing to show folded on touch: no empty chip either.
 	self_modulate.a = 0.0 if folded and not _hint.visible and not _log.visible and not _private_unread.visible else 1.0
 	if _touch_enabled and _open:
@@ -504,44 +677,48 @@ func add_system(text: String) -> void:
 	_add(ROOM, {"kind": &"system", "name": ChatRules.SYSTEM_NAME, "text": text}, false)
 
 
-## Another room: its conversation starts empty. The friends' stay.
+## Another room: its lines and its draft go. The friends' stay.
 func clear_log() -> void:
 	_talks.clear_room()
 	if _current == ROOM:
 		_write("")
-		_set_below(0)
-		_redraw_log(true)
+	_set_below(0)
+	_redraw_log(true)
 	_tell_unread()
 	_refresh_layout()
 
 
-## The conversation shown as plain text, one message per line (tests, previews).
+## The log shown as plain text, one message per line (tests, previews).
 func log_text() -> String:
 	return _log.get_parsed_text()
 
 
+## The lines the log shows: all of them open, the room's only on the closed box.
+func _shown() -> Array[Dictionary]:
+	return _talks.all_lines() if _open else _talks.lines(ROOM)
+
+
 func _add(key: int, line: Dictionary, counts: bool) -> void:
-	var had := not _talks.lines(key).is_empty()
-	var up := _open and key == _current and had and not _at_bottom()
+	var drawn := _open or key == ROOM
+	var had := not _shown().is_empty()
+	var up := _open and had and not _at_bottom()
 	var dropped := _talks.add(key, line)
-	if counts and not (_open and key == _current):
+	if counts and not _open:
 		_talks.count_unread(key)
 		_tell_unread()
 	if key == ROOM:
 		_recent_left = RECENT_SECONDS
-	if key == _current:
-		if _waiting_drawn > 0:
+	if drawn or dropped:
+		if _waiting_drawn > 0 or dropped:
 			_redraw_log(false)
 		else:
-			if dropped:
-				_log.remove_paragraph(0)
 			_draw_line(line, had)
-		if up:
+		if up and drawn:
 			_set_below(_below + 1)
 	_refresh_layout()
 
 
-## Draws the conversation again; scrolled up, the view stays where it was unless `to_end`.
+## Draws the log again; scrolled up, the view stays where it was unless `to_end`.
 func _redraw_log(to_end: bool) -> void:
 	if not is_node_ready():
 		return
@@ -550,7 +727,7 @@ func _redraw_log(to_end: bool) -> void:
 	_log.clear()
 	_log.scroll_following = keep < 0.0
 	var first := true
-	for line: Dictionary in _talks.lines(_current):
+	for line in _shown():
 		_draw_line(line, not first)
 		first = false
 	_waiting_drawn = 0
@@ -559,8 +736,11 @@ func _redraw_log(to_end: bool) -> void:
 		if not first:
 			_log.newline()
 		first = false
+		var text := str(entry.text)
+		if int(entry.target) != ROOM:
+			text = "%s: %s" % [PRIVATE_OUT_FORMAT % _talks.name_of(int(entry.target)), text]
 		_log.push_color(get_theme_color(&"whisper_color" if failed else &"name_color", &"ChatLog"))
-		_log.add_text((FAILED_FORMAT if failed else SENDING_FORMAT) % str(entry.text))
+		_log.add_text((FAILED_FORMAT if failed else SENDING_FORMAT) % text)
 		_log.pop()
 		_waiting_drawn += 1
 	if keep >= 0.0:
@@ -587,7 +767,10 @@ func _draw_line(line: Dictionary, new_line: bool) -> void:
 			_log.add_text(line.text)
 		&"private":
 			_log.push_color(get_theme_color(&"whisper_color", &"ChatLog"))
-			_log.add_text("%s: %s" % [line.name, line.text])
+			_log.push_meta({"account": int(line.key)}, RichTextLabel.META_UNDERLINE_ON_HOVER)
+			_log.add_text((PRIVATE_OUT_FORMAT if bool(line.outgoing) else PRIVATE_IN_FORMAT) % line.name)
+			_log.pop()
+			_log.add_text(": %s" % line.text)
 			_log.pop()
 		_:
 			_log.push_color(get_theme_color(&"system_color", &"ChatLog"))
@@ -595,9 +778,15 @@ func _draw_line(line: Dictionary, new_line: bool) -> void:
 			_log.pop()
 
 
+## The messages still waiting for the server: the room's on the closed box, the friends' too once open.
 func _waiting() -> Array[Dictionary]:
-	var none: Array[Dictionary] = []
-	return _outbox.entries(_current) if _outbox != null else none
+	var out: Array[Dictionary] = []
+	if _outbox == null:
+		return out
+	for key in _talks.keys():
+		if _open or key == ROOM:
+			out.append_array(_outbox.entries(key))
+	return out
 
 
 func _on_outbox_changed() -> void:
@@ -613,6 +802,9 @@ func _on_text_submitted(text: String) -> void:
 	if _field.has_ime_text():
 		_field.apply_ime()
 		text = _field.text
+	if _finding:
+		_pick_found(_find_at)
+		return
 	if text.strip_edges().is_empty():
 		close()
 		return
@@ -646,26 +838,24 @@ func _target_phrase(key: int) -> String:
 	return target.left(1).to_lower() + target.substr(1) if key == ROOM else "riêng " + target
 
 
-func _refresh_targets() -> void:
-	_target_bar.visible = _open
-	for key in _talks.keys():
-		if not _target_buttons.has(key):
-			var button := Button.new()
-			button.name = "Target%d" % key
-			button.toggle_mode = true
-			button.theme_type_variation = &"OnlineToggle"
-			button.pressed.connect(select.bind(key))
-			_target_row.add_child(button)
-			_target_buttons[key] = button
-		var label := _talks.name_of(key) if key == ROOM else PRIVATE_FORMAT % _talks.name_of(key)
-		var count := _talks.unread(key)
-		var target := _target_buttons[key]
-		target.text = TARGET_UNREAD_FORMAT % [label, count] if count > 0 else label
-		target.set_pressed_no_signal(key == _current)
-		target.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
-	_targets.custom_minimum_size.y = _target_row.get_combined_minimum_size().y
-	if _open and is_inside_tree():
-		_targets.ensure_control_visible.call_deferred(_target_buttons[_current])
+## The prefix before the field: where a line goes, or "Tới" while a friend is asked for. A press does what Tab does.
+func _refresh_prefix() -> void:
+	var private := _current != ROOM and not _finding
+	if _finding:
+		_prefix.text = FIND_PREFIX
+	else:
+		_prefix.text = (PRIVATE_PREFIX_FORMAT if private else ROOM_PREFIX_FORMAT) % _talks.name_of(_current)
+	_prefix.tooltip_text = FIND_TOOLTIP
+	# A plain word under the keys; a button under a finger, which has no Tab.
+	_prefix.flat = not _touch_enabled
+	var color := get_theme_color(&"whisper_color" if private or _finding else &"name_color", &"ChatLog")
+	for state in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
+		_prefix.add_theme_color_override(state, color)
+	# clip_text leaves the word out of the button's own size: as wide as the word, up to PREFIX_MAX.
+	var font := _prefix.get_theme_font(&"font")
+	var wide := font.get_string_size(_prefix.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _prefix.get_theme_font_size(&"font_size")).x
+	wide += _prefix.get_theme_stylebox(&"normal").get_minimum_size().x
+	_prefix.custom_minimum_size = Vector2(minf(ceilf(wide), PREFIX_MAX), TOUCH_TARGET if _touch_enabled else 0.0)
 
 
 func _refresh_drawer() -> void:
@@ -714,12 +904,10 @@ func _answer_failed(ask: Signal) -> void:
 ## buttons never take the focus: the phone's keyboard would close and open again.
 func _refresh_focus() -> void:
 	var ring: Array[Control] = []
-	for key in _talks.keys():
-		ring.append(_target_buttons[key])
-	ring.append_array([_quick, _new_below, _retry, _drop])
+	ring.append_array([_new_below, _retry, _drop])
 	ring.append_array(_emoji_drawer.get_children())
 	ring.append_array(_quick_row.get_children())
-	ring.append_array([_field, _emoji, _send])
+	ring.append_array([_prefix, _field, _emoji, _quick, _send])
 	for control in ring:
 		if control != _field:
 			control.focus_mode = Control.FOCUS_ALL if _open and not _touch_enabled else Control.FOCUS_NONE
@@ -738,7 +926,11 @@ func _refresh_focus() -> void:
 		control.focus_neighbor_bottom = after
 
 
+## A speaker's name in a room line opens that player's card; a friend's in a private line writes to that friend.
 func _on_name_clicked(meta: Variant) -> void:
+	if meta is Dictionary:
+		select(int((meta as Dictionary).account))
+		return
 	var who: Array = meta
 	name_pressed.emit(int(who[0]), str(who[1]), get_global_mouse_position())
 

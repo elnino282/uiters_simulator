@@ -2,8 +2,9 @@
 split for Y-sort as PD-025 decides, packed in one atlas.
 
 Generator changes against v01 (owner's touch-up list, 2026-11-08):
-- roof sign: the same blue 4x7 letters along the canopy edges, but each letter stays upright and sits on its own
-  baseline, which steps down with the edge (fully sheared letters did not read at 1x); back row still mirrored;
+- roof sign: the same 4x7 letters along the canopy edges, but each letter stays upright and sits on its own
+  baseline, which steps down with the edge (fully sheared letters did not read at 1x); since 2026-12-08 light letters
+  on a dark stepped plate, and the back row reads left to right like the front one (owner);
 - spiral stair: the open part between the balustrade bands shows tread nosings and the centre post.
 Then touchup/building_e_touchup_v02.png (hand edits in touchup/building_e_touchup_v02.pxo, same canvas; transparent =
 keep the generated pixel) is laid on top, so re-running keeps the hand edits.
@@ -35,7 +36,9 @@ EU, NV = V1.EU, V1.NV
 
 # ---- generator changes ------------------------------------------------------------------------------------------
 def _row(lay, ox, oy, side, key):
-    """One sign row with upright letters on stepped baselines along a canopy edge. side -1 = back row, mirrored."""
+    """One sign row with upright letters on stepped baselines along a canopy edge: light letters on a dark plate that
+    steps down with them (owner, chat 2026-12-08: the 1 px blue letters did not read on the ribbed canopy, and the
+    145 px line leaves no room for 2 px strokes). Both rows read left to right: the back row is no longer mirrored."""
     a, b = V1._canopy_edge(side)
     slope = (b[1] - a[1]) / (b[0] - a[0])
     txt = V1.SIGN_TEXT
@@ -46,15 +49,16 @@ def _row(lay, ox, oy, side, key):
     # keep 2 px clear of the canopy's first corner (the outline there merged with the T); may end 1 px past the edge
     x0 = math.floor(min(max(mid - width / 2, a[0] + 2), b[0] + 1 - width))
     z_base = V1.SIGN["z_px"][0]
-    letters = list(sign_font.glyphs(txt, **FONT))
-    for lx, pts, w in letters:
-        if side < 0:                                      # seen from behind: letter order and each glyph flipped
-            lx, pts = width - lx - w, {(w - 1 - dx, dy) for dx, dy in pts}
-        X = x0 + lx
-        yb = a[1] + (X + w / 2 - a[0]) * slope           # edge under the letter's centre
+    placed = []
+    for lx, pts, w in sign_font.glyphs(txt, **FONT):
+        X = x0 + lx - math.floor(ox)
+        yb = a[1] + (x0 + lx + w / 2 - a[0]) * slope     # edge under the letter's centre
         top = math.floor(yb - (z_base + 6) - oy)
+        placed.append((X, top, pts, w))
+        lay[top - 4:top + 10, X - 1:X + w + 1] = P["cool1"]          # plate: marks reach y -3, the dot below y 8
+    for X, top, pts, w in placed:
         for dx, dy in pts:
-            lay[top + dy, X + dx - math.floor(ox)] = P["cool1"]
+            lay[top + dy, X + dx] = P["n4"]
 
 
 def sign_stepped(ox, oy, W, H):

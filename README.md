@@ -51,7 +51,7 @@ other players in the room can see you play.
   </tr>
   <tr>
     <td><img src="docs/media/football.png" alt="Head football"><br><b>UIT Head Football</b><br><sub>1v1 against the computer on the pitch between Tòa C and Tòa D: 60 seconds, headers, volleys and a super kick.</sub></td>
-    <td><img src="docs/media/badminton.png" alt="Badminton"><br><b>UIT Badminton</b><br><sub>1v1 against the computer with one swing button, stamina and a sliding save; first to 7, win by 2.</sub></td>
+    <td><img src="docs/media/badminton.png" alt="Badminton"><br><b>UIT Badminton</b><br><sub>1v1 against the computer with one swing button, stamina and a sliding save; first to 11, win by 2.</sub></td>
   </tr>
   <tr>
     <td><img src="docs/media/piano.png" alt="Piano"><br><b>Piano</b><br><sub>A 7-lane rhythm game at the piano in Tòa A: three pieces, three difficulties, a leaderboard per song.</sub></td>

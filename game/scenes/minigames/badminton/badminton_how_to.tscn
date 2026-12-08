@@ -5,7 +5,7 @@
 
 [node name="BadmintonHowTo" instance=ExtResource("1_base")]
 layout_kind = 2
-touch_tips = Array[String](["Cầu trên đầu: Đánh cao sâu · Nhảy + Đánh: smash · Dưới ngực: đỡ nâng", "Đối thủ đứng sâu: giữ Phải + Đánh bỏ nhỏ · Lên lưới: đánh cao sâu ra sau lưng", "Cầu cao và ngắn: smash · Đỡ smash: đứng giữa sân, chạm Perfect mới đỡ sâu", "Thanh dưới chân là thể lực: hụt, smash và trượt đều tốn; đứng yên thì hồi", "Hết hơi thì đánh yếu, không trượt được: chờ cầu tới mới bấm Đánh", "Đối thủ vừa trượt: đánh sang khoảng trống · Chạm 7, cách 2, trần 10"])
+touch_tips = Array[String](["Cầu trên đầu: Đánh cao sâu · Nhảy + Đánh: smash · Dưới ngực: đỡ nâng", "Đối thủ đứng sâu: giữ Phải + Đánh bỏ nhỏ · Lên lưới: đánh cao sâu ra sau lưng", "Cầu cao và ngắn: smash · Đỡ smash: đứng giữa sân, chạm Perfect mới đỡ sâu", "Thanh dưới chân là thể lực: hụt, smash và trượt đều tốn; đứng yên thì hồi", "Hết hơi thì đánh yếu, không trượt được: chờ cầu tới mới bấm Đánh", "Đối thủ vừa trượt: đánh sang khoảng trống · Chạm 11, cách 2, trần 15"])
 metadata/figma = "No frame yet: 15 · Hướng dẫn điều khiển v2 (109:522), badminton copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -52,7 +52,7 @@ text = "Thanh dưới chân là thể lực: vung hụt, smash và trượt đ�
 text = "Hết hơi thì đánh yếu, không trượt được: chờ cầu tới mới vung, đừng bấm liên tục"
 
 [node name="Text" parent="Panel/Rows/Tips/Tip6"]
-text = "Đối thủ vừa trượt: đánh sang khoảng trống · Chạm 7, cách 2, trần 10"
+text = "Đối thủ vừa trượt: đánh sang khoảng trống · Chạm 11, cách 2, trần 15"
 
 [node name="Tutorial" parent="Panel/Rows/Actions"]
 visible = false
