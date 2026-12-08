@@ -236,6 +236,27 @@ covers privacy and blocking between three players, and the two-player demo of `P
    the Elo changes. When both windows drop and neither comes back, the match is cancelled with no Elo change.
 9. A third player at the court who picks Bạn bè 1v1 while a match is on gets a notice and watches.
 
+### 5b. Online badminton on one machine (PD-101)
+
+1. Server and two client windows as in steps 1 and 2 above (two different names, both in the room UIT;
+   `-- --net-lag-ms 100` or `200` on a window to try a slow connection).
+2. Both walk to the same badminton court area west of Tòa B and press E at its sign → Bạn bè 1v1. The first to come
+   plays the left half and hosts; the second joins the same lobby and plays the right half. One player alone cannot
+   start: there is no computer seat.
+3. Both press Sẵn sàng and the host presses Bắt đầu. After the 3-2-1 the server's pick serves (the swing key; hold
+   toward the net for a short serve). First to 7, win by 2, cap 10.
+4. Check:
+   - **Timing:** a swing that looks on time in the window hits; with `--net-lag-ms 200` the player's own run, jump and
+     swing still answer at once. Right after the other player's stroke the shuttle may jump a little on a slow link.
+   - **Points:** both windows show the same score; a point never shows in one window and is then taken back.
+   - **Pause:** Esc opens the pause; the other window sees the match run on and the paused player stand still.
+5. End of the match: both windows show the result with "Máy chủ đã nhận kết quả". Đấu lại leads back to the court's
+   lobby, where the first to press waits for the other.
+6. Leaving: press Esc → Rời trận in one window, or close it. The other window reads "… đã rời trận · bạn thắng" and then
+   shows the result as a win. Nobody is put back into a match: a window that lost its connection shows "Trận đã kết thúc"
+   with Về sân when it is back in the room.
+7. A third player at that court who picks Bạn bè 1v1 during the match is told "Sân đang có trận".
+
 ## 6. Menu and friends on one machine (G10)
 
 1. Server and two windows as in section 5 (example names: Minh Khoa and Bao Ngoc), both in the room UIT.

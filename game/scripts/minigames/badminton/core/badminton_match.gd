@@ -16,7 +16,8 @@ enum Phase { COUNTDOWN, SERVE, RALLY, POINT, FINISHED }
 enum Grade { LATE, EARLY, GOOD, PERFECT }
 
 ## &"swing", &"serve", &"hit", &"net", &"tape", &"under", &"floor", &"point", &"match"; &"whiff" (a swing through the
-## air), &"slide" (a slide begins) and &"tired" (out of breath, or a slide refused for want of it). The fields below
+## air), &"slide" (a slide begins), &"tired" (out of breath, or a slide refused for want of it) and &"forfeit" (the seat
+## gave the match up; &"match" follows). They are told within step(), so `ticks` is their tick. The fields below
 ## say the rest.
 signal event(kind: StringName, seat: int)
 
@@ -619,3 +620,69 @@ func copy_state_from(source: BadmintonMatch) -> void:
 	winner = source.winner
 	whiff_why = source.whiff_why
 	reach_ago = source.reach_ago.duplicate()
+
+
+## `seat` gives the match up (an online player who left, PD-101): the other seat wins with the score as it stands.
+func forfeit(seat: int) -> void:
+	if phase == Phase.FINISHED:
+		return
+	winner = 1 - seat
+	phase = Phase.FINISHED
+	velocity = Vector2.ZERO
+	event.emit(&"forfeit", seat)
+	event.emit(&"match", winner)
+
+
+## The whole state, bit for bit (PD-101): a match restored from it steps exactly as this one does.
+func snapshot() -> PackedByteArray:
+	var buffer := StreamPeerBuffer.new()
+	for seat in 2:
+		players[seat].write(buffer)
+		for key in STAT_KEYS:
+			buffer.put_32(int(stats[seat][key]))
+		buffer.put_32(score[seat])
+		buffer.put_32(reach_ago[seat])
+	for value: Vector2 in [shuttle, velocity, hit_at, landed_at]:
+		buffer.put_float(value.x)
+		buffer.put_float(value.y)
+	for value: int in [phase, server, last_hitter, rally_hits, longest_rally, countdown_left, point_left, serve_ticks, ticks,
+			last_grade, point_winner, winner]:
+		buffer.put_32(value)
+	buffer.put_u8(int(net_touched) | int(under_net) << 1 | int(serve_live) << 2)
+	for value: StringName in [last_shot, point_reason, whiff_why]:
+		buffer.put_utf8_string(String(value))
+	return buffer.data_array
+
+
+func restore(bytes: PackedByteArray) -> void:
+	var buffer := StreamPeerBuffer.new()
+	buffer.data_array = bytes
+	for seat in 2:
+		players[seat].read(buffer)
+		for key in STAT_KEYS:
+			stats[seat][key] = buffer.get_32()
+		score[seat] = buffer.get_32()
+		reach_ago[seat] = buffer.get_32()
+	shuttle = Vector2(buffer.get_float(), buffer.get_float())
+	velocity = Vector2(buffer.get_float(), buffer.get_float())
+	hit_at = Vector2(buffer.get_float(), buffer.get_float())
+	landed_at = Vector2(buffer.get_float(), buffer.get_float())
+	phase = buffer.get_32() as Phase
+	server = buffer.get_32()
+	last_hitter = buffer.get_32()
+	rally_hits = buffer.get_32()
+	longest_rally = buffer.get_32()
+	countdown_left = buffer.get_32()
+	point_left = buffer.get_32()
+	serve_ticks = buffer.get_32()
+	ticks = buffer.get_32()
+	last_grade = buffer.get_32() as Grade
+	point_winner = buffer.get_32()
+	winner = buffer.get_32()
+	var flags := buffer.get_u8()
+	net_touched = bool(flags & 1)
+	under_net = bool(flags & 2)
+	serve_live = bool(flags & 4)
+	last_shot = StringName(buffer.get_utf8_string())
+	point_reason = StringName(buffer.get_utf8_string())
+	whiff_why = StringName(buffer.get_utf8_string())

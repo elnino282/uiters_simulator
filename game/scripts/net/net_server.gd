@@ -70,6 +70,7 @@ var scores: ServerScores
 var piano: ServerPiano
 var piano_duet: ServerPianoDuet
 var matches: ServerMatches
+var badminton_matches: ServerBadmintonMatches
 var classroom: ServerClassroom
 var friends: ServerFriends
 var meets: ServerMeets
@@ -166,6 +167,10 @@ func start() -> Error:
 	matches = ServerMatches.new(lobby, login, accounts, scores, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	if not get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.connect(matches.tick)
+	badminton_matches = ServerBadmintonMatches.new(lobby, login, accounts, scores, room_of, func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	badminton_matches.leave_other = matches.leave
+	if not get_tree().physics_frame.is_connected(badminton_matches.tick):
+		get_tree().physics_frame.connect(badminton_matches.tick)
 	classroom = ServerClassroom.new(lobby, room_of, members, func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	classroom.scores = scores
 	classroom.demo = class_demo
@@ -176,6 +181,7 @@ func start() -> Error:
 	drl = ServerDrl.new(lobby, accounts, login, progress, daily, room_of)
 	scores.round_recorded.connect(drl.on_round)
 	matches.match_saved.connect(drl.on_match)
+	badminton_matches.match_saved.connect(drl.on_match.bind(BadmintonScoreGame.GAME))
 	classroom.lesson_saved.connect(drl.on_lesson)
 	progress.progress_changed.connect(drl.on_progress)
 	daily.forced_event = event_now
@@ -244,6 +250,8 @@ func stop() -> void:
 	api = null
 	if matches != null and get_tree().physics_frame.is_connected(matches.tick):
 		get_tree().physics_frame.disconnect(matches.tick)
+	if badminton_matches != null and get_tree().physics_frame.is_connected(badminton_matches.tick):
+		get_tree().physics_frame.disconnect(badminton_matches.tick)
 	if meets != null and get_tree().physics_frame.is_connected(meets.tick):
 		get_tree().physics_frame.disconnect(meets.tick)
 	if classroom != null and get_tree().physics_frame.is_connected(classroom.tick):
@@ -288,6 +296,13 @@ func _open_room(code: String) -> NetRoom:
 		room.match.invite_requested.connect(matches.invite.bind(code))
 		room.match.rating_requested.connect(matches.send_rating.bind(code))
 		room.match.input_received.connect(matches.input)
+		# Opening a lobby of one game leaves the other's (PD-101).
+		room.match.open_requested.connect(func(peer_id: int, _court: String, _mode: String) -> void: badminton_matches.leave(peer_id))
+		room.badminton.open_requested.connect(badminton_matches.open.bind(code))
+		room.badminton.ready_requested.connect(badminton_matches.set_ready)
+		room.badminton.start_requested.connect(badminton_matches.start)
+		room.badminton.leave_requested.connect(badminton_matches.leave)
+		room.badminton.input_received.connect(badminton_matches.input)
 		room.classroom.sit_requested.connect(classroom.sit.bind(code))
 		room.classroom.stand_requested.connect(classroom.stand.bind(code))
 		room.classroom.answer_received.connect(classroom.answer.bind(code))
@@ -449,6 +464,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	matches.peer_left(peer_id)
+	badminton_matches.leave(peer_id)
 	meets.left(peer_id)
 	classroom.peer_left(peer_id)
 	chat.forget(peer_id)

@@ -171,8 +171,8 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 - `NetLobby` (`scenes/net/net_lobby.tscn`): the login, profile, room, progress, score, daily, ĐRL and profile-card
   RPCs; its `Friends` child is `NetFriends`. On the client it lives in the campus level (`World/NetLobby`).
 - `NetRoom` (`scenes/net/net_room.tscn`), one child `room_<CODE>` per room: `Players` and its `PlayerSpawner`
-  (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`) and
-  `Classroom` (`NetClassroom`). A client holds only the room it joined.
+  (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`, basketball),
+  `Badminton` (a second `NetMatch`, PD-101: the two games never hear each other) and `Classroom` (`NetClassroom`). A client holds only the room it joined.
 - `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
   `level_id`, replicated only to members of its room; clients draw it `INTERP_DELAY` (0.1 s) behind, interpolated.
 
@@ -190,6 +190,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerDaily` | the day's challenges and the daily title (PD-070) |
 | `ServerPiano` | relays a pianist's session and notes to the room members in the same level |
 | `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame`; an invited member may open its lobby away from the court (PD-083) |
+| `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
@@ -491,8 +492,15 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
   Against the computer; results reported as `badminton_npc` (`BadmintonResult` shows the server's answer, or that none
   came), stars and the longest rally kept on the device.
+  Bạn bè 1v1 online (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
+  `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
+  seat, a snapshot every 3 ticks, a player who leaves forfeits); `net/BadmintonMatchClient` restores each snapshot and
+  plays the unanswered masks again, so `BadmintonVersusScreen.start_online()` draws the court at the tick the player's
+  keys are for, and it passes events to the court on `sim.event` (the player's own at once, the rest from the server).
+  `BadmintonWiring` asks for the lobby over `NetRoom.badminton`, shows `badminton_lobby.tscn` (the shared `VersusLobby`
+  with badminton's words), the match and the server's result.
   Tests: `badminton_core_test`, `badminton_ai_test`, `badminton_balance_test`, `badminton_prototype_test`,
-  `badminton_campus_test`, `badminton_touch_test`.
+  `badminton_campus_test`, `badminton_touch_test`, `badminton_netcode_test`, `badminton_online_test`.
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`; `tools/piano_song.py` adds and removes
   songs and keeps the record of where each is from; `tools/music_rights.py` refuses a song whose rights are not verified

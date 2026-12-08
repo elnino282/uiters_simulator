@@ -39,6 +39,13 @@ const ROW_EDGE := Color("987051")
 ## Between a seat's face and its name.
 const FACE_GAP := 6
 
+## The words another game's lobby says instead (badminton, PD-101): the two sides, the rules line of an unrated match
+## and the note under a free seat. Without `shows_elo` a seat has no Elo line.
+@export var team_names: PackedStringArray = TEAM_NAMES
+@export var rules_unrated: String = RULES_UNRATED
+@export var empty_note: String = EMPTY_NOTE
+@export var shows_elo: bool = true
+
 ## This client's peer id (to mark "Bạn").
 var my_peer: int = 0
 ## The peers of the player's friends in the room (G10): they come first among the people to invite.
@@ -104,7 +111,7 @@ func show_state(lobby: Dictionary) -> void:
 				ready += 1 if bool(seat.ready) else 0
 				if int(seat.peer_id) == my_peer:
 					mine_ready = bool(seat.ready)
-	(%Rules as Label).text = RULES_RATED if bool(lobby.get("rated", false)) else RULES_UNRATED
+	(%Rules as Label).text = RULES_RATED if bool(lobby.get("rated", false)) else rules_unrated
 	(%Ready as Button).set_pressed_no_signal(mine_ready)
 	var start := %Start as Button
 	start.text = START_FORMAT % [ready, people]
@@ -127,7 +134,7 @@ func show_state(lobby: Dictionary) -> void:
 
 func _team_header(team: int) -> Control:
 	var label := Label.new()
-	label.text = TEAM_NAMES[team]
+	label.text = team_names[team]
 	label.theme_type_variation = &"OnlineTitle"
 	label.add_theme_color_override(&"font_color", PANEL)
 	label.add_theme_stylebox_override(&"normal", _box(TEAM_COLOURS[team], TEAM_COLOURS[team], false))
@@ -159,12 +166,12 @@ func _seat_row(seat: Dictionary, host: int) -> Control:
 	if free:
 		name_label.text = EMPTY
 		name_label.add_theme_color_override(&"font_color", ROW_EDGE)
-		note.text = EMPTY_NOTE
+		note.text = empty_note
 		return panel
 	var shown := YOU if int(seat.peer_id) == my_peer else str(seat.name)
 	name_label.text = HOST_FORMAT % shown if int(seat.peer_id) == host else shown
 	name_label.clip_text = true
-	note.text = ELO_FORMAT % int(seat.get("elo", 0))
+	note.text = ELO_FORMAT % int(seat.get("elo", 0)) if shows_elo else ""
 	var chip := Label.new()
 	var is_ready := bool(seat.ready)
 	chip.text = READY if is_ready else WAITING

@@ -204,6 +204,7 @@ func _ready() -> void:
 	badminton.settings = LocalSettings.new(settings_path)
 	badminton.settings_path = settings_path
 	badminton.bind_net(net)
+	badminton.notice.connect(toast.show_message)
 	classroom = ClassroomWiring.new(gameplay.modes, minigame_host)
 	classroom.settings = LocalSettings.new(settings_path)
 	classroom.bind_net(net)

@@ -3,15 +3,21 @@ extends RefCounted
 ## The badminton flow on the campus (PD-074 part b), a Mediator laid out like the head-football flow
 ## (FootballWiring). The shell opens it when the player presses E at a badminton court's MinigameEntry; it holds
 ## ModeController's MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Kiểu đấu
-## (Đấu máy 1v1; Bạn bè 1v1 "Sắp có"; Cách chơi; Tập trả cầu) → độ khó → cách chơi → the match → the result (Đấu lại
+## (Đấu máy 1v1; Bạn bè 1v1; Cách chơi; Tập trả cầu) → độ khó → cách chơi → the match → the result (Đấu lại
 ## or Rời sân). Esc goes one screen back; from Kiểu đấu it leaves. The first time Kiểu đấu opens it offers Tập trả cầu
 ## once (kept on this device, LocalSettings section `badminton`; without settings, tests, it is not
 ## asked). Matches against the computer run on this device and are not rated; `match_finished` reports each one, and
 ## online the server keeps its result (bind_net) and the result page shows its answer. Stars and the longest rally stay on the device
 ## (BadmintonScreen keeps them).
+## Bạn bè 1v1 (PD-101) is there when the player is online in a room: the card asks the server for this court's lobby
+## over the room's `Badminton` NetMatch, the lobby (the shared VersusLobby, badminton's words) shows who is ready, the
+## server starts the match and runs it (BadmintonMatchClient shows it), and its `ended` brings the result, saved or
+## not. Đấu lại asks for the lobby again. Leaving any of these screens tells the server; leaving a match loses it. A
+## lost connection ends the lobby or the match: back in the room the player is told and the match screen offers Về sân.
 
 signal match_finished(court_id: StringName, summary: Dictionary)
 signal closed
+signal notice(text: String)
 
 const SCENE_DIR := "res://scenes/minigames/badminton/"
 const MODE_MENU := SCENE_DIR + "badminton_mode_menu.tscn"
@@ -20,6 +26,15 @@ const HOW_TO := SCENE_DIR + "badminton_how_to.tscn"
 const DRILL := SCENE_DIR + "badminton_drill.tscn"
 const MATCH := SCENE_DIR + "badminton_versus.tscn"
 const RESULT := SCENE_DIR + "badminton_result.tscn"
+const LOBBY := SCENE_DIR + "badminton_lobby.tscn"
+const ONLINE_MODE := &"friend_1v1"
+## The court stays on show this long after the server's result, for the last point to be seen.
+const RESULT_SECONDS := 1.5
+const LOBBY_GONE := "Mất kết nối nên bạn đã rời phòng chờ"
+const OPPONENT_LEFT := "Đối thủ đã rời trận · bạn thắng"
+const REFUSED := {ServerMatches.Refusal.NOT_LOGGED_IN: "Chưa vào phòng nên chưa đấu online được",
+		ServerMatches.Refusal.NOT_AT_COURT: "Bạn không đứng ở sân", ServerMatches.Refusal.FULL: "Phòng chờ đã đủ người",
+		ServerMatches.Refusal.BUSY: "Sân đang có trận · chờ trận xong nhé", ServerMatches.Refusal.UNKNOWN_MODE: "Kiểu đấu không hợp lệ"}
 const SETTINGS_SECTION := "badminton"
 const OFFERED_KEY := "how_to_offered"
 
@@ -41,6 +56,10 @@ var _net: NetClient
 ## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
 ## the last answer awaited is about the result on show.
 var _unanswered: int = 0
+## The room's `Badminton` NetMatch (null out of a room), the online match on show, and whether a lobby was asked for.
+var _match: NetMatch
+var _client: BadmintonMatchClient
+var _in_lobby: bool = false
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -53,6 +72,8 @@ func bind_net(net: NetClient) -> void:
 	_net = net
 	net.round_result.connect(_on_round_result)
 	net.connected.connect(func() -> void: _unanswered = 0)
+	net.room_joined.connect(_on_room_joined)
+	net.disconnected.connect(_on_disconnected)
 
 
 func is_open() -> bool:
@@ -67,9 +88,20 @@ func open(court: StringName) -> bool:
 	return true
 
 
+## Online in a room: Bạn bè 1v1 can be played.
+func is_online() -> bool:
+	return _net != null and _net.is_online() and _match != null and is_instance_valid(_match)
+
+
+## An online match is on show.
+func is_online_match() -> bool:
+	return _client != null and screen is BadmintonVersusScreen
+
+
 func close() -> void:
 	if not is_open():
 		return
+	_leave()
 	_swap(null)
 	modes.release(ModeController.Mode.MINIGAME)
 	closed.emit()
@@ -77,7 +109,7 @@ func close() -> void:
 
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU)
-	menu.call(&"set_online_enabled", false)
+	menu.call(&"set_online_enabled", is_online())
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", _read_how_to)
@@ -96,8 +128,12 @@ func _read_how_to() -> void:
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
+	if chosen == ONLINE_MODE:
+		mode = chosen
+		_ask_for_lobby()
+		return
 	if chosen != &"npc_1v1":
-		return  # online badminton is not there yet; its card says "Sắp có"
+		return
 	mode = chosen
 	var page := _show(DIFFICULTY)
 	page.connect(&"difficulty_chosen", _on_difficulty_chosen)
@@ -175,6 +211,139 @@ func _on_round_result(answer: Dictionary) -> void:
 	_unanswered = maxi(_unanswered - 1, 0)
 	if _unanswered == 0 and screen is BadmintonResult:
 		(screen as BadmintonResult).show_saved(answer)
+
+
+# --- Bạn bè 1v1 online (PD-101) ---
+
+func _on_room_joined(_code: String) -> void:
+	_match = _net.room.badminton
+	if is_online_match():
+		# The connection was lost during a match: the server counted that as leaving, and the match is over.
+		_client = null
+		(screen as BadmintonVersusScreen).show_gone()
+	elif _in_lobby:
+		_in_lobby = false
+		notice.emit(LOBBY_GONE)
+		if is_open():
+			_show_modes()
+	if _match.lobby_received.is_connected(_on_lobby):
+		return
+	_match.lobby_received.connect(_on_lobby)
+	_match.started.connect(_on_started)
+	_match.snapshot_received.connect(func(ack_seq: int, tick: int, bytes: PackedByteArray) -> void:
+		if _client != null:
+			_client.on_snapshot(ack_seq, tick, bytes))
+	_match.event_received.connect(func(tick: int, kind: StringName, seat: int, b: int) -> void:
+		if _client != null:
+			_client.on_event(tick, kind, seat, b))
+	_match.ended.connect(_on_ended)
+	_match.refused.connect(_on_refused)
+
+
+## The connection is gone. The screens stay (the connection screen covers them) until the room is joined again.
+func _on_disconnected() -> void:
+	_match = null
+	if _client != null:
+		_client.send_input = Callable()
+
+
+## Asks the server for this court's lobby; its state brings the lobby screen.
+func _ask_for_lobby() -> void:
+	if not is_online():
+		notice.emit(REFUSED[ServerMatches.Refusal.NOT_LOGGED_IN])
+		return
+	_in_lobby = true
+	_match.open(court_id, ONLINE_MODE)
+
+
+## Tells the server the player is out of the lobby or the match (a match is lost by it).
+func _leave() -> void:
+	if is_online() and (_client != null or _in_lobby):
+		_match.leave()
+	_client = null
+	_in_lobby = false
+
+
+func _tell(what: StringName, args: Array = []) -> void:
+	if is_online():
+		_match.callv(what, args)
+
+
+func _on_lobby(state: Dictionary) -> void:
+	if _client != null or not _in_lobby or not is_open():
+		return
+	var lobby := screen as VersusLobby
+	if lobby == null:
+		lobby = _show(LOBBY) as VersusLobby
+		lobby.my_peer = _net.api.get_unique_id()
+		lobby.ready_toggled.connect(func(on: bool) -> void: _tell(&"set_ready", [on]))
+		lobby.start_requested.connect(func() -> void: _tell(&"start"))
+		lobby.back_requested.connect(func() -> void:
+			_leave()
+			_show_modes())
+		lobby.focus_default()
+	lobby.show_state(state)
+
+
+## The server started the match.
+func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
+	if not _in_lobby or not is_open():
+		_match.leave()
+		return
+	_in_lobby = false
+	mode = ONLINE_MODE
+	_client = BadmintonMatchClient.new(BadmintonMatch.PARAMS, int(info.seat), int(info.tick), snapshot)
+	_client.send_input = _match.send_input
+	_client.lag_ticks = VersusWiring.simulated_lag_ticks(OS.get_cmdline_user_args())
+	var game := _open_court(MATCH)
+	game.leave_requested.connect(close)
+	var names := PackedStringArray()
+	for seat_name: Variant in info.get("names", []):
+		names.append(str(seat_name))
+	var looks := PackedStringArray()
+	for seat_look: Variant in info.get("looks", []):
+		looks.append(str(seat_look))
+	game.start_online(_client, names, looks)
+
+
+## The server's result. The court shows the last point first.
+func _on_ended(result: Dictionary) -> void:
+	if not is_online_match():
+		return  # already left
+	var finished := _client
+	screen.get_tree().create_timer(RESULT_SECONDS).timeout.connect(func() -> void:
+		if _client == finished and is_online_match():
+			_show_online_result(result))
+
+
+func _show_online_result(result: Dictionary) -> void:
+	var game := screen as BadmintonVersusScreen
+	var me := clampi(int(result.get("my_team", 0)), 0, 1)
+	var stats: Array = result.get("stats", [{}, {}])
+	var score: Array = result.score
+	var summary := {"winner": int(result.winner), "my_team": me, "score": [int(score[0]), int(score[1])],
+			"mode": String(ONLINE_MODE), "difficulty": "", "level_name": "", "opponent": game.opponent_name(),
+			"seconds": int(result.get("seconds", 0)), "points": int(score[0]) + int(score[1]), "stars": 0,
+			"stats": stats[me], "opponent_stats": stats[1 - me], "rated": false}
+	var looks: Array = game.team_looks
+	_client = null
+	if bool(result.get("forfeit", false)) and int(result.winner) == me:
+		notice.emit(OPPONENT_LEFT)
+	var view := _show(RESULT) as BadmintonResult
+	view.show_result(summary)
+	view.show_match_saved(bool(result.get("saved", false)))
+	view.call(&"show_faces", looks)
+	# Đấu lại is asked for in the lobby: whoever comes first waits there for the other.
+	view.connect(&"rematch_requested", func() -> void:
+		if not _in_lobby:
+			_ask_for_lobby())
+	view.connect(&"leave_requested", close)
+	view.call(&"focus_default")
+
+
+func _on_refused(reason: int) -> void:
+	_in_lobby = false
+	notice.emit(REFUSED.get(reason, REFUSED[ServerMatches.Refusal.UNKNOWN_MODE]))
 
 
 func _show(path: String) -> Control:
