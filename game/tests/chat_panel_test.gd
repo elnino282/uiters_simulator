@@ -550,6 +550,8 @@ func _test_finder() -> void:
 	check(panel.is_finding() and finder.visible and find.button_pressed, "Tab in the field starts finding a friend")
 	check(not (panel.get_node("%Log") as Control).visible, "The list takes the log's place")
 	check(input.text == "" and input.placeholder_text == ChatPanel.FIND_PLACEHOLDER and input.has_focus(), "The field is now the search, still under the keys")
+	var prefix := panel.get_node("%Prefix") as Label
+	check(prefix.is_visible_in_tree() and prefix.text == ChatPanel.FIND_PREFIX, "after \"Tới\"")
 	check_eq(rows.call(), ["> Đức", "Lan", "Minh Anh", "Lan · ngoại tuyến"], "Every friend is listed, those online first, the first one marked")
 	check(SAFE.encloses(panel.get_global_rect()), "and the box stays on screen (%s)" % panel.get_global_rect())
 	input.text = "LAN"
@@ -580,7 +582,17 @@ func _test_finder() -> void:
 	input.text = "ê"
 	input.text_submitted.emit(input.text)
 	check_eq(whispered, [[5, "ê"]], "The next line goes to that friend")
+	check(not prefix.visible, "\"Tới\" is gone once the name is chosen")
+	# Tab in a friend's field goes back to the room's; the next search starts on that friend, selected.
+	await _press(&"ui_focus_next")
+	check(not panel.is_finding() and panel.whisper_target() == ChatPanel.ROOM and input.text == "đang viết dở", "Tab in a friend's field goes back to the room's line")
+	await _press(&"ui_focus_next")
+	check(panel.is_finding() and input.text == "Minh Anh" and input.get_selected_text() == "Minh Anh", "Tab again asks for a friend, starting on the last one, selected")
+	check_eq(rows.call(), ["> Minh Anh"], "who is the one listed")
+	await _press(&"ui_focus_next")
+	check(not panel.is_finding() and panel.whisper_target() == 5 and input.text == "", "and one more Tab writes to that friend again")
 	# Two friends of one name are told apart by account, not by name.
+	await _press(&"ui_focus_next")
 	await _press(&"ui_focus_next")
 	input.text = "lan"
 	input.text_changed.emit(input.text)
@@ -595,7 +607,14 @@ func _test_finder() -> void:
 	input.text = "mi"
 	input.text_changed.emit(input.text)
 	await _press(&"ui_focus_next")
-	check(not panel.is_finding() and input.text == "đang viết dở" and panel.whisper_target() == ChatPanel.ROOM, "Tab again goes back to the line")
+	check(not panel.is_finding() and panel.whisper_target() == 5 and whispered.size() == 1, "Tab completes the name typed: the field writes to that friend, nothing sent")
+	await _press(&"ui_focus_next")
+	check(panel.whisper_target() == ChatPanel.ROOM and input.text == "đang viết dở", "and Tab goes back to the room's line")
+	await _press(&"ui_focus_next")
+	input.text = "zz"
+	input.text_changed.emit(input.text)
+	await _press(&"ui_focus_next")
+	check(not panel.is_finding() and input.text == "đang viết dở" and panel.whisper_target() == ChatPanel.ROOM, "Tab on a name nobody carries goes back to the line")
 	await _press(&"ui_focus_next")
 	await _press(&"pause")
 	check(not panel.is_finding() and panel.is_open() and input.text == "đang viết dở", "Esc leaves the search first, not the box")

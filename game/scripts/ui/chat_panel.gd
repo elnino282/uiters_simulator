@@ -23,10 +23,12 @@ extends PanelContainer
 ## field, in the accent from COUNT_WARN (UX audit 2026-12-02).
 ## Keyboard: while open, the arrows and Shift+Tab go round the box's own buttons; closed, none of them takes focus, so
 ## that Enter and Space keep their use in the world.
-## Finding a friend (owner, 2026-12-08): Tab in the field, or the Riêng button, turns the field into a search of the
-## friends' names. Typing narrows the list over the field (no marks or capitals needed, friends online first), Up and
-## Down move the mark, Enter or a tap opens that friend's conversation; Tab or Esc goes back to the line being written.
-## A friend is chosen by account id: two friends may carry the same name.
+## Finding a friend (owner, 2026-12-08, after the whisper of a team shooter): Tab in the room's field, or the Riêng
+## button, turns the field into "Tới" and a friend's name. Typing narrows the list over the field (no marks or capitals
+## needed, friends online first), Up and Down move the mark, and Tab again (or Enter, or a tap) completes the name: the
+## field then writes to that friend. Tab in a friend's field goes back to the room's, and the next search starts on the
+## friend last written to, selected, so that Tab alone returns there. Esc, or Tab on a name nobody carries, leaves the
+## search. A friend is chosen by account id: two friends may carry the same name.
 
 enum Drawer { NONE, EMOJI, QUICK }
 
@@ -84,8 +86,9 @@ const TOUCH_EMOJI := 16
 const EMOJI_FONT_SIZE := 16
 const QUICK_FORMAT := "Gửi ngay cho %s"
 ## Finding a friend to write to: the field, the line over the list, a row, and how many rows show.
-const FIND_PLACEHOLDER := "Tìm bạn để nhắn riêng…"
-const FIND_TITLE := "Chọn bạn · Enter để nhắn · Tab để quay lại"
+const FIND_PREFIX := "Tới"
+const FIND_PLACEHOLDER := "Tên bạn"
+const FIND_TITLE := "Gõ tên bạn · Tab để chọn"
 const FIND_TITLE_TOUCH := "Chọn bạn để nhắn riêng"
 const FIND_NONE := "Không có bạn nào tên như vậy"
 const FIND_NO_FRIENDS := "Chưa có bạn bè để nhắn riêng"
@@ -122,6 +125,8 @@ var _friend_names: Dictionary[int, String] = {}
 var _finding: bool = false
 var _found: Array[int] = []
 var _find_at: int = 0
+## The friend last written to (0: none yet): the search starts on that name.
+var _last_friend: int = 0
 var _touch_enabled: bool = false
 var _recent_left: float = 0.0
 var _text_large: bool = false
@@ -162,6 +167,7 @@ var _typed: String = ""
 @onready var _finder: Control = %Finder
 @onready var _finder_title: Label = %FinderTitle
 @onready var _finder_list: Control = %FinderList
+@onready var _prefix: Label = %Prefix
 
 
 func _ready() -> void:
@@ -269,6 +275,11 @@ func set_finding(on: bool) -> void:
 	_write("" if on else _talks.draft(_current))
 	_refresh_layout()
 	_focus_field()
+	# On touch the list is what is tapped: it stays whole.
+	if on and not _touch_enabled and _friend_names.has(_last_friend):
+		_write(_friend_names[_last_friend])
+		_field.select_all()
+		_refresh_finder()
 
 
 ## The friends whose name holds what the field says, those online first, then by name: at most FIND_ROWS.
@@ -296,6 +307,7 @@ func _pick_found(index: int) -> void:
 	if index < 0 or index >= _found.size():
 		return
 	var id := _found[index]
+	_last_friend = id
 	set_finding(false)
 	start_whisper(id, _friend_names[id])
 
@@ -351,6 +363,7 @@ func is_folded() -> bool:
 ## Opens the box on the conversation with the friend `account_id` (P1-4).
 func start_whisper(account_id: int, display_name: String) -> void:
 	_talks.start(account_id, display_name)
+	_last_friend = account_id
 	open(account_id)
 
 
@@ -416,10 +429,20 @@ func _input(event: InputEvent) -> void:
 		else:
 			close()
 		return
-	# Tab alone (ui_focus_next, not Shift+Tab) while writing: find a friend, or go back to the line.
+	# Tab alone (ui_focus_next, not Shift+Tab) while writing: the room's field asks for a friend, the name asked for
+	# is completed, and a friend's field goes back to the room's.
 	if event.is_action_pressed(&"ui_focus_next", false, true) and (_finding or _field.has_focus()):
 		get_viewport().set_input_as_handled()
-		set_finding(not _finding)
+		if not _finding:
+			if _current == ROOM:
+				set_finding(true)
+			else:
+				_last_friend = _current
+				select(ROOM)
+		elif _found.is_empty():
+			set_finding(false)
+		else:
+			_pick_found(_find_at)
 		return
 	if _finding and (event.is_action_pressed(&"ui_up", true) or event.is_action_pressed(&"ui_down", true)):
 		get_viewport().set_input_as_handled()
@@ -567,6 +590,7 @@ func _refresh_layout() -> void:
 		return
 	var folded := is_folded()
 	_field.placeholder_text = FIND_PLACEHOLDER if _finding else PLACEHOLDER_FORMAT % _target_phrase(_current)
+	_prefix.visible = _finding
 	_send.visible = _touch_enabled and _open
 	theme_type_variation = &"HudChip" if folded else &"OnlinePanel"
 	# On touch the Chat button opens the box, so the folded box has no key to show.

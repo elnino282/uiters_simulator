@@ -22,7 +22,7 @@ Người mới vào phòng đứng lệch ra quanh điểm xuất hiện thay v�
 cũ chữ nhạt màu, đẩy lên trên), thời gian hiện theo độ dài tin; bong bóng của những người đứng gần được nâng lên để không đè
 nhau (người ở gần và tin mới được giữ chỗ trước, không đè nút [E] và dấu chỉ đường), quá chật thì thu thành "…".
 Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin đang soạn và ngăn Nói nhanh gửi ngay một trong bốn câu
-"Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc nút "Riêng") để tìm bạn theo tên rồi nhắn riêng. Vỗ tay sau
+"Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc nút "Riêng"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
 khi trao đổi; bản cũ được báo tải lại trang (PD-082).

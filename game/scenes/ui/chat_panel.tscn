@@ -106,7 +106,7 @@ theme_type_variation = &"UiHStackTight"
 [node name="Find" type="Button" parent="Rows/TargetBar"]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Tìm bạn để nhắn riêng (Tab)"
+tooltip_text = "Tìm bạn để nhắn riêng (Tab, gõ tên, Tab)"
 focus_mode = 0
 accessibility_name = "Tìm bạn để nhắn riêng"
 toggle_mode = true
@@ -207,6 +207,13 @@ theme_type_variation = &"UiVStackTight"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
+
+[node name="Prefix" type="Label" parent="Rows/InputRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Tới"
 
 [node name="Input" type="LineEdit" parent="Rows/InputRow"]
 unique_name_in_owner = true
