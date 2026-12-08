@@ -145,10 +145,10 @@ func _place_bar() -> void:
 func _on_target_gui_input(event: InputEvent, target: LineEdit) -> void:
 	if not enabled or _syncing or _active == target:
 		return
-	var tapped := event is InputEventScreenTouch and event.is_pressed()
-	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
-	if tapped or clicked:
-		target.accept_event()
+	if not _is_press(event):
+		return
+	target.accept_event()
+	if not _is_emulated(event):
 		open_for(target)
 
 
@@ -201,11 +201,24 @@ func _commit(text: String) -> void:
 func _on_backdrop_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	var tapped := event is InputEventScreenTouch and event.is_pressed()
-	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
-	if tapped or clicked:
-		accept_event()
+	if not _is_press(event):
+		return
+	accept_event()
+	if not _is_emulated(event):
 		dismiss(true)
+
+
+func _is_press(event: InputEvent) -> bool:
+	if not event.is_pressed():
+		return false
+	var click := event as InputEventMouseButton
+	return event is InputEventScreenTouch or (click != null and click.button_index == MOUSE_BUTTON_LEFT)
+
+
+## One tap arrives twice: first as an emulated click, then as the touch itself. Only the touch counts: if the click
+## opened the bar, the touch would land on the scrim and close it at once.
+func _is_emulated(event: InputEvent) -> bool:
+	return event.device == InputEvent.DEVICE_ID_EMULATION
 
 
 func _options_of(target: LineEdit) -> Dictionary:

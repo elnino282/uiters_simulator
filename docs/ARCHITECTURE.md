@@ -584,7 +584,8 @@ gate names beside their dots, kept inside the panel and clear of the player's pi
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
 finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions; `TouchUi`
 adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchComposeBar` keeps text entry
-above the virtual keyboard; `MobilePlatform` (static, no autoload) handles Android system Back
+above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
+closes on the touch only); `MobilePlatform` (static, no autoload) handles Android system Back
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
 `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
