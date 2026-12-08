@@ -445,7 +445,8 @@ Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey
   site (`images/locations/toae/1.webp`): teal grid curtain glass, a light volume with small windows, a grey stone podium,
   silver columns. The model's navy core does not match these sources and is not used.
 - Roof sign: the photo confirms the model's blue letters "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN" standing on the roof edge
-  along the glass facade. The back row exists only in the model.
+  along the glass facade. The back row exists only in the model. The game draws both rows as light letters on a dark
+  stepped plate and lets the back row read left to right (owner, 2026-12-08): a legibility choice, **game-only**.
 - Main entrance: the stair up to the lobby on the face towards the A–E courtyard (360 view, position from the model).
 - Unverified: the yellow UIT plate's place along the facade, the flagpole, the palms, the topiaries and the UIT letter
   sculpture are estimates from the photo and the 360 views.
