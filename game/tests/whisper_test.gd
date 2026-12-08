@@ -179,7 +179,8 @@ func _test_panel() -> void:
 	check_eq(whisper.to_html(false), "914b4b", "Private lines use the theme's whisper colour")
 	check(_contrast(whisper, PAPER) >= 4.5, "The whisper colour reads as body text on the paper panel (%.2f:1)" % _contrast(whisper, PAPER))
 
-	# Keyboard (PD-097): open, Tab goes round the box's own controls; closed, none of them takes the focus.
+	# Keyboard (PD-097): open, the focus goes round the box's own controls (the arrows, Shift+Tab; Tab alone in the field
+	# finds a friend, chat_panel_test); closed, none of them takes the focus.
 	panel.select(ChatPanel.ROOM)
 	await ticks(1)
 	var seen: Array[Control] = []
@@ -187,7 +188,7 @@ func _test_panel() -> void:
 	while at != null and not seen.has(at) and seen.size() < 20:
 		seen.append(at)
 		at = at.find_next_valid_focus()
-	check(at == input and seen.size() == 6, "Tab goes field → emoji → the three conversations → Nói nhanh → field (%d)" % seen.size())
+	check(at == input and seen.size() == 7, "The focus goes field → emoji → the three conversations → Riêng → Nói nhanh → field (%d)" % seen.size())
 	check(seen.all(func(c: Control) -> bool: return panel.is_ancestor_of(c)), "and never leaves the box")
 	panel.close()
 	check(panel.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return b.focus_mode == Control.FOCUS_NONE), "Closed, no button can take Enter or Space from the game")

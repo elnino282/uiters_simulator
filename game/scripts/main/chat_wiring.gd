@@ -125,12 +125,14 @@ func _on_whisper(kind: int, account_id: int, display_name: String, text: String,
 
 func _on_friends(data: Dictionary) -> void:
 	var online := {}
+	var names := {}
 	_friend_peers.clear()
 	for row: Dictionary in data.get("friends", []):
 		online[int(row.id)] = bool(row.get("online", false))
+		names[int(row.id)] = str(row.get("name", ""))
 		if int(row.get("peer", 0)) != 0:
 			_friend_peers[int(row.peer)] = true
-	_panel.set_friends(online)
+	_panel.set_friends(online, names)
 
 
 ## Applies the chat settings saved in `local` (SettingsPage keys).

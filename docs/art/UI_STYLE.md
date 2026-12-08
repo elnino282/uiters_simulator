@@ -399,8 +399,13 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   "Chỉ từ bạn bè"; mặc định cả hai tắt. Đổi là lưu và áp dụng ngay.
 - **Trạng thái gửi** (PD-097): tin chưa được máy chủ xác nhận nằm cuối log: "Đang gửi: …" (`#987051`) hoặc "Chưa gửi: …"
   (`#914b4b`). Có tin chưa gửi thì trên ô nhập là hàng "Chưa gửi · <lý do>" với "Gửi lại" (`OnlinePrimary`) và "Bỏ".
-- **Bàn phím**: khi khung mở, Tab đi vòng qua ô nhập và các nút của khung; khi đóng, không nút nào nhận focus, để Enter
-  và Space giữ việc của chúng ngoài thế giới.
+- **Bàn phím**: khi khung mở, phím mũi tên và Shift+Tab đi vòng qua ô nhập và các nút của khung; khi đóng, không nút nào
+  nhận focus, để Enter và Space giữ việc của chúng ngoài thế giới.
+- **Tìm bạn để nhắn riêng** (chủ dự án, 08/12): bấm **Tab** trong ô nhập, hoặc nút "Riêng" (`OnlineToggle`) trên hàng nơi
+  gửi, thì ô nhập thành ô tìm ("Tìm bạn để nhắn riêng…") và danh sách bạn thay chỗ log: tối đa 5 dòng `OnlineToggle`, lọc
+  theo tên không phân biệt hoa thường và dấu, bạn trực tuyến xếp trước, bạn ngoại tuyến mờ 60% kèm "· ngoại tuyến". Dòng
+  đang chọn có "> " ở đầu và nền nút đang bật; ↑/↓ đổi dòng, Enter hoặc chạm mở cuộc "Riêng · <tên>". Tab lần nữa hoặc Esc
+  trở về tin đang soạn (Esc lần hai mới đóng khung). Trên cảm ứng dòng cao 33.
 - **Bộ đếm ký tự**: từ 90 ký tự, bên phải ô nhập hiện "N/120" (`OnlineMeta`); từ 110 chữ đổi sang `#914b4b`.
 - **Khung chat thu gọn** (`HudChip`): phím Enter + "Chat"; tin của người khác đến khi khung không mở được đếm thành
   "Chat · N" (không đếm dòng hệ thống và tin của chính mình), mở khung thì về 0. Bấm vào thẻ cũng mở khung. Log thu

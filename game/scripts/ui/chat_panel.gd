@@ -21,8 +21,12 @@ extends PanelContainer
 ## another place than the player carries that place after the name ("Lan · Tòa A"), and a speaker's name opens that
 ## player's card. The text can be larger (chat settings). From COUNT_FROM characters a "N/120" count shows beside the
 ## field, in the accent from COUNT_WARN (UX audit 2026-12-02).
-## Keyboard: while open, Tab goes round the box's own buttons; closed, none of them takes focus, so that Enter and Space
-## keep their use in the world.
+## Keyboard: while open, the arrows and Shift+Tab go round the box's own buttons; closed, none of them takes focus, so
+## that Enter and Space keep their use in the world.
+## Finding a friend (owner, 2026-12-08): Tab in the field, or the Riêng button, turns the field into a search of the
+## friends' names. Typing narrows the list over the field (no marks or capitals needed, friends online first), Up and
+## Down move the mark, Enter or a tap opens that friend's conversation; Tab or Esc goes back to the line being written.
+## A friend is chosen by account id: two friends may carry the same name.
 
 enum Drawer { NONE, EMOJI, QUICK }
 
@@ -79,6 +83,15 @@ const TOUCH_EMOJI_SLOT := Vector2(33.0, 33.0)
 const TOUCH_EMOJI := 16
 const EMOJI_FONT_SIZE := 16
 const QUICK_FORMAT := "Gửi ngay cho %s"
+## Finding a friend to write to: the field, the line over the list, a row, and how many rows show.
+const FIND_PLACEHOLDER := "Tìm bạn để nhắn riêng…"
+const FIND_TITLE := "Chọn bạn · Enter để nhắn · Tab để quay lại"
+const FIND_TITLE_TOUCH := "Chọn bạn để nhắn riêng"
+const FIND_NONE := "Không có bạn nào tên như vậy"
+const FIND_NO_FRIENDS := "Chưa có bạn bè để nhắn riêng"
+const FIND_MARK := "> %s"
+const FIND_OFFLINE_FORMAT := "%s · ngoại tuyến"
+const FIND_ROWS := 5
 const HINT_TEXT := "Chat"
 const UNREAD_FORMAT := "Chat · %d"
 const NEW_BELOW_FORMAT := "Xem %d tin mới"
@@ -103,6 +116,12 @@ var _outbox: ChatOutbox
 var _waiting_drawn: int = 0
 ## Account id → whether that friend is online; null until the server's list is known.
 var _friends: Variant = null
+## Account id → the friend's name, for finding one to write to.
+var _friend_names: Dictionary[int, String] = {}
+## The field searches the friends' names instead of writing a line; the friends found and the one marked.
+var _finding: bool = false
+var _found: Array[int] = []
+var _find_at: int = 0
 var _touch_enabled: bool = false
 var _recent_left: float = 0.0
 var _text_large: bool = false
@@ -139,6 +158,10 @@ var _typed: String = ""
 @onready var _quick_drawer: Control = %QuickDrawer
 @onready var _quick_title: Label = %QuickTitle
 @onready var _quick_row: Control = %QuickRow
+@onready var _find: Button = %Find
+@onready var _finder: Control = %Finder
+@onready var _finder_title: Label = %FinderTitle
+@onready var _finder_list: Control = %FinderList
 
 
 func _ready() -> void:
@@ -168,6 +191,8 @@ func _ready() -> void:
 		_answer_failed(drop_requested))
 	_emoji.pressed.connect(_toggle_drawer.bind(Drawer.EMOJI))
 	_quick.pressed.connect(_toggle_drawer.bind(Drawer.QUICK))
+	_find.pressed.connect(func() -> void:
+		set_finding(not _finding))
 	for emoji in ChatEmoji.PICKER:
 		var slot := Button.new()
 		slot.theme_type_variation = &"EmoteSlot"
@@ -218,9 +243,95 @@ func set_room_name(display_name: String) -> void:
 
 
 ## The player's friends: account id → online. Writing to anyone else, or to a friend who is offline, is not offered.
-func set_friends(online: Dictionary) -> void:
+## `names` (account id → name) are the ones a friend is found by.
+func set_friends(online: Dictionary, names: Dictionary = {}) -> void:
 	_friends = online
+	_friend_names.clear()
+	for id: int in names:
+		_friend_names[id] = str(names[id])
 	_refresh_layout()
+
+
+## Whether the field searches the friends' names.
+func is_finding() -> bool:
+	return _finding
+
+
+## Turns the field into the search of a friend to write to, or back into the line being written.
+func set_finding(on: bool) -> void:
+	if on == _finding or (on and not _open):
+		return
+	if on:
+		_talks.set_draft(_current, _field.text)
+		_drawer = Drawer.NONE
+	_finding = on
+	_find_at = 0
+	_write("" if on else _talks.draft(_current))
+	_refresh_layout()
+	_focus_field()
+
+
+## The friends whose name holds what the field says, those online first, then by name: at most FIND_ROWS.
+func found_friends() -> Array[int]:
+	var asked := PianoLibrary.fold(_field.text.strip_edges())
+	var ids: Array[int] = []
+	for id in _friend_names:
+		if asked.is_empty() or PianoLibrary.fold(_friend_names[id]).contains(asked):
+			ids.append(id)
+	ids.sort_custom(func(a: int, b: int) -> bool:
+		var a_on := _friend_online(a)
+		if a_on != _friend_online(b):
+			return a_on
+		var order := PianoLibrary.fold(_friend_names[a]).naturalnocasecmp_to(PianoLibrary.fold(_friend_names[b]))
+		return order < 0 if order != 0 else a < b)
+	return ids.slice(0, FIND_ROWS)
+
+
+func _friend_online(id: int) -> bool:
+	return _friends != null and bool((_friends as Dictionary).get(id, false))
+
+
+## Opens the conversation with the friend marked in the list, if there is one.
+func _pick_found(index: int) -> void:
+	if index < 0 or index >= _found.size():
+		return
+	var id := _found[index]
+	set_finding(false)
+	start_whisper(id, _friend_names[id])
+
+
+func _refresh_finder() -> void:
+	_find.set_pressed_no_signal(_finding)
+	_find.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
+	_finder.visible = _open and _finding
+	if not _finder.visible:
+		return
+	_found = found_friends()
+	_find_at = clampi(_find_at, 0, maxi(_found.size() - 1, 0))
+	_finder_title.text = FIND_TITLE_TOUCH if _touch_enabled else FIND_TITLE
+	if _found.is_empty():
+		_finder_title.text = FIND_NO_FRIENDS if _friend_names.is_empty() else FIND_NONE
+	while _finder_list.get_child_count() < _found.size():
+		var row := Button.new()
+		row.theme_type_variation = &"OnlineToggle"
+		row.toggle_mode = true
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.focus_mode = Control.FOCUS_NONE
+		row.clip_text = true
+		row.pressed.connect(func() -> void:
+			_pick_found(row.get_index()))
+		_finder_list.add_child(row)
+	for i in _finder_list.get_child_count():
+		var row := _finder_list.get_child(i) as Button
+		row.visible = i < _found.size()
+		if not row.visible:
+			continue
+		var id := _found[i]
+		var label := _friend_names[id] if _friend_online(id) else FIND_OFFLINE_FORMAT % _friend_names[id]
+		row.text = FIND_MARK % label if i == _find_at else label
+		row.set_pressed_no_signal(i == _find_at)
+		row.modulate.a = 1.0 if _friend_online(id) else 0.6
+		row.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
 
 
 func _process(delta: float) -> void:
@@ -300,7 +411,20 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
-		close()
+		if _finding:
+			set_finding(false)
+		else:
+			close()
+		return
+	# Tab alone (ui_focus_next, not Shift+Tab) while writing: find a friend, or go back to the line.
+	if event.is_action_pressed(&"ui_focus_next", false, true) and (_finding or _field.has_focus()):
+		get_viewport().set_input_as_handled()
+		set_finding(not _finding)
+		return
+	if _finding and (event.is_action_pressed(&"ui_up", true) or event.is_action_pressed(&"ui_down", true)):
+		get_viewport().set_input_as_handled()
+		_find_at = posmod(_find_at + (1 if event.is_action_pressed(&"ui_down", true) else -1), maxi(_found.size(), 1))
+		_refresh_finder()
 		return
 	var tapped := event is InputEventScreenTouch and event.is_pressed()
 	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
@@ -341,6 +465,9 @@ func close() -> void:
 		focused.release_focus()
 	_open = false
 	_drawer = Drawer.NONE
+	if _finding:
+		_finding = false
+		_write(_talks.draft(_current))
 	_select(ROOM)
 	_set_below(0)
 	_recent_left = RECENT_SECONDS if not _talks.lines(ROOM).is_empty() else 0.0
@@ -383,6 +510,11 @@ func _write(text: String) -> void:
 
 ## Cuts what was just typed or pasted to what still fits, at a whole emoji; what was there before stays.
 func _on_text_changed(text: String) -> void:
+	if _finding:
+		_typed = text
+		_find_at = 0
+		_refresh_finder()
+		return
 	var over := text.length() > ChatRules.MAX_LENGTH
 	if over:
 		var start := 0
@@ -423,6 +555,7 @@ func send_quick(line: String) -> void:
 
 
 func _toggle_drawer(which: Drawer) -> void:
+	set_finding(false)
 	_drawer = Drawer.NONE if _drawer == which else which
 	_refresh_layout()
 	if _drawer == Drawer.NONE or _touch_enabled:
@@ -433,7 +566,7 @@ func _refresh_layout() -> void:
 	if not is_node_ready():
 		return
 	var folded := is_folded()
-	_field.placeholder_text = PLACEHOLDER_FORMAT % _target_phrase(_current)
+	_field.placeholder_text = FIND_PLACEHOLDER if _finding else PLACEHOLDER_FORMAT % _target_phrase(_current)
 	_send.visible = _touch_enabled and _open
 	theme_type_variation = &"HudChip" if folded else &"OnlinePanel"
 	# On touch the Chat button opens the box, so the folded box has no key to show.
@@ -444,8 +577,10 @@ func _refresh_layout() -> void:
 	_private_unread.custom_minimum_size.y = TOUCH_BUTTON if _touch_enabled else 0.0
 	_input_row.visible = not folded
 	_refresh_drawer()
-	# On touch the drawer takes the log's place: the phone's keyboard leaves no more room.
-	_log.visible = _recent_left > 0.0 if folded else not (_touch_enabled and _drawer != Drawer.NONE)
+	_refresh_finder()
+	# On touch the drawer takes the log's place: the phone's keyboard leaves no more room. The friends found always do,
+	# so that five of them fit on the screen.
+	_log.visible = _recent_left > 0.0 if folded else not (_finding or (_touch_enabled and _drawer != Drawer.NONE))
 	var grow := float(TEXT_LARGE) / TEXT_NORMAL if _text_large else 1.0
 	_log.custom_minimum_size = Vector2(RECENT_WIDTH, roundf(RECENT_HEIGHT * grow)) if folded \
 			else Vector2(0.0, TOUCH_LOG_HEIGHT if _touch_enabled else LOG_HEIGHT)
@@ -456,7 +591,7 @@ func _refresh_layout() -> void:
 	_refresh_failed()
 	var problem := _unreachable(_current)
 	_status.text = problem
-	_status.visible = not folded and not problem.is_empty()
+	_status.visible = not folded and not problem.is_empty() and not _finding
 	# Nothing to show folded on touch: no empty chip either.
 	self_modulate.a = 0.0 if folded and not _hint.visible and not _log.visible and not _private_unread.visible else 1.0
 	if _touch_enabled and _open:
@@ -613,6 +748,9 @@ func _on_text_submitted(text: String) -> void:
 	if _field.has_ime_text():
 		_field.apply_ime()
 		text = _field.text
+	if _finding:
+		_pick_found(_find_at)
+		return
 	if text.strip_edges().is_empty():
 		close()
 		return
@@ -716,7 +854,7 @@ func _refresh_focus() -> void:
 	var ring: Array[Control] = []
 	for key in _talks.keys():
 		ring.append(_target_buttons[key])
-	ring.append_array([_quick, _new_below, _retry, _drop])
+	ring.append_array([_find, _quick, _new_below, _retry, _drop])
 	ring.append_array(_emoji_drawer.get_children())
 	ring.append_array(_quick_row.get_children())
 	ring.append_array([_field, _emoji, _send])
