@@ -372,7 +372,7 @@ func _test_shell_back_navigation() -> void:
 	await ticks(1)
 
 	# 10. GameShell syncs badminton settings, hides/releases touch HUD during SceneTransition, and absorbs Back.
-	check(game.badminton.settings != null, "GameShell syncs active LocalSettings to BadmintonWiring")
+	check(game.minigames.badminton.settings != null, "GameShell syncs active LocalSettings to BadmintonWiring")
 	game.touch_hud._interact._set_pressed(true)
 	await ticks(1)
 	check(game.touch_hud._interact.is_pressed() and Input.is_action_pressed(&"interact"), "Sanity: touch interact held before SceneTransition")

@@ -242,7 +242,7 @@ func _stand_at_court(game: GameShell) -> void:
 
 func _test_shell() -> void:
 	var game := await _shell("Thanh Tam")
-	var badminton := game.badminton
+	var badminton := game.minigames.badminton
 	var said := record(badminton.notice)
 	check(badminton.open(COURT), "The badminton court opens")
 	var kinds := badminton.screen as BadmintonModeMenu
@@ -338,7 +338,7 @@ func _test_shell() -> void:
 
 func _test_shell_connection() -> void:
 	var game := await _shell("Hoai An")
-	var badminton := game.badminton
+	var badminton := game.minigames.badminton
 	var said := record(badminton.notice)
 	var peer_of := func() -> int: return game.net.api.get_unique_id()
 	# In the lobby.

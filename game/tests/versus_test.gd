@@ -26,7 +26,7 @@ func run_tests() -> void:
 	current_scene = game
 	await ticks(3)
 	gameplay = game.gameplay
-	basketball = game.basketball
+	basketball = game.minigames.basketball
 	await _test_actions()
 	await _test_flow()
 	await _test_match()

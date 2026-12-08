@@ -315,7 +315,7 @@ func _test_shell(uptime: Array) -> void:
 	game.gameplay.player.global_position = COURT_AT
 	server.lobby.room("UIT").player_node(peer).net_position = COURT_AT
 	await ticks(5)
-	var basketball := game.basketball
+	var basketball := game.minigames.basketball
 	check(basketball.open(COURT), "The court menu opens")
 	var menu := basketball.screen as CourtMenu
 	check(await _wait(func() -> bool: return (menu.get_node("%VersusChip") as Label).text == "Elo: 1200"), "Online the court menu shows the player's Elo")
@@ -438,20 +438,20 @@ func _test_shell(uptime: Array) -> void:
 func _shell_match(game: GameShell, peer: int) -> VersusScreen:
 	server.lobby.room("UIT").player_node(peer).net_position = COURT_AT
 	game.gameplay.player.global_position = COURT_AT
-	if not game.basketball.is_open():
-		game.basketball.open(COURT)
-	game.basketball.versus.open(COURT)
-	game.basketball.versus._on_mode_chosen(&"friend_1v1")
-	await _wait(func() -> bool: return game.basketball.screen is VersusLobby)
+	if not game.minigames.basketball.is_open():
+		game.minigames.basketball.open(COURT)
+	game.minigames.basketball.versus.open(COURT)
+	game.minigames.basketball.versus._on_mode_chosen(&"friend_1v1")
+	await _wait(func() -> bool: return game.minigames.basketball.screen is VersusLobby)
 	_match("A").open(COURT, &"friend_1v1")
 	var found := server.matches.match_at("UIT", COURT)
 	await _wait(func() -> bool: return found.people().size() == 2)
 	_match("A").set_ready(true)
-	(game.basketball.screen as VersusLobby).ready_toggled.emit(true)
+	(game.minigames.basketball.screen as VersusLobby).ready_toggled.emit(true)
 	await _wait(func() -> bool: return found.can_start())
-	(game.basketball.screen as VersusLobby).start_requested.emit()
-	await _wait(func() -> bool: return game.basketball.screen is VersusScreen)
-	return game.basketball.screen as VersusScreen
+	(game.minigames.basketball.screen as VersusLobby).start_requested.emit()
+	await _wait(func() -> bool: return game.minigames.basketball.screen is VersusScreen)
+	return game.minigames.basketball.screen as VersusScreen
 
 
 ## Cuts the shell's connection as a lost network would, and waits until the game has noticed.
@@ -471,7 +471,7 @@ func _test_shell_connection() -> void:
 	check(await NetTestSupport.login_shell(self, game, "Hoai An"), "The shell logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
 	await _wait(func() -> bool: return game.chat_panel.visible)
-	var basketball := game.basketball
+	var basketball := game.minigames.basketball
 	var versus := basketball.versus
 	var said := record(versus.notice)
 	var peer_of := func() -> int: return game.net.api.get_unique_id()

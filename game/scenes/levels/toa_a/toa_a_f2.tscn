@@ -15,7 +15,7 @@
 [ext_resource type="Resource" path="res://data/dialogue/toa_a_mezzanine_closed.tres" id="d2_mezzanine"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_a_wc.tres" id="d3_wc"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_a_pccc.tres" id="d4_pccc"]
-[ext_resource type="Resource" path="res://data/dialogue/toa_a_billiards.tres" id="d5_toa_a_billiards"]
+[ext_resource type="PackedScene" path="res://scenes/world/minigame_entry.tscn" id="d5_pool_entry"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_a_foosball.tres" id="d6_toa_a_foosball"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_a_pingpong.tres" id="d7_toa_a_pingpong"]
 [ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/billiard_table.tscn" id="p0_billiard_table"]
@@ -394,33 +394,38 @@ dialogue = ExtResource("d4_pccc")
 marker_height = 34.0
 metadata/note = "The fire point on the north wall (v8 1:08-1:19)."
 
-[node name="Billiards1" parent="." instance=ExtResource("9_inspect")]
+[node name="Billiards1" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(272, 604)
 subject_id = &"billiards_toa_a"
 prompt = "Chơi bida"
-dialogue = ExtResource("d5_toa_a_billiards")
 marker_height = 34.0
+game_id = &"pool"
+court_id = &"loc_pool_toa_a_1"
+metadata/note = "The four pool tables open UIT 8-Ball Pool (PD-102): a MinigameEntry in front of each table, in place of the spot that said the minigame was coming (PD-093 (4)). The server knows the tables from data/minigames/pool/pool_places.tres."
 
-[node name="Billiards2" parent="." instance=ExtResource("9_inspect")]
+[node name="Billiards2" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(368, 604)
 subject_id = &"billiards_toa_a"
 prompt = "Chơi bida"
-dialogue = ExtResource("d5_toa_a_billiards")
 marker_height = 34.0
+game_id = &"pool"
+court_id = &"loc_pool_toa_a_2"
 
-[node name="Billiards3" parent="." instance=ExtResource("9_inspect")]
+[node name="Billiards3" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(464, 604)
 subject_id = &"billiards_toa_a"
 prompt = "Chơi bida"
-dialogue = ExtResource("d5_toa_a_billiards")
 marker_height = 34.0
+game_id = &"pool"
+court_id = &"loc_pool_toa_a_3"
 
-[node name="Billiards4" parent="." instance=ExtResource("9_inspect")]
+[node name="Billiards4" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(560, 604)
 subject_id = &"billiards_toa_a"
 prompt = "Chơi bida"
-dialogue = ExtResource("d5_toa_a_billiards")
 marker_height = 34.0
+game_id = &"pool"
+court_id = &"loc_pool_toa_a_4"
 
 [node name="Foosball1" parent="." instance=ExtResource("9_inspect")]
 position = Vector2(560, 276)
@@ -471,7 +476,7 @@ prompt = "Chơi bóng bàn"
 dialogue = ExtResource("d7_toa_a_pingpong")
 marker_height = 30.0
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_a_f2"
 player = NodePath("../World/Player")
@@ -483,4 +488,5 @@ presence = NodePath("../World/Presence")
 spawns = NodePath("../Spawns")
 exits = [NodePath("../Stair3Down"), NodePath("../Stair1Down")]
 camera = NodePath("../World/Player/FloorCamera")
+minigame_entries = [NodePath("../Billiards1"), NodePath("../Billiards2"), NodePath("../Billiards3"), NodePath("../Billiards4")]
 metadata/note = "What the shell (game.tscn) binds to when the player is on Tòa A tầng 2. exits[0] is the way out: stair 3 down to floor 1; exits[1] stair 1 down."

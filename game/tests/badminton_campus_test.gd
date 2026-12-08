@@ -42,7 +42,7 @@ func run_tests() -> void:
 	current_scene = game
 	await ticks(3)
 	gameplay = game.gameplay
-	badminton = game.badminton
+	badminton = game.minigames.badminton
 	badminton.match_finished.connect(func(court: StringName, summary: Dictionary) -> void: _reports.append([court, summary]))
 	physics_frame.connect(_drive)
 	_test_entries()

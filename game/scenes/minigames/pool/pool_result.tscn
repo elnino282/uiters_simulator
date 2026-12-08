@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_result.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_table_view.gd" id="2_table"]
+[ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_result.gd" id="3_result"]
+
+[sub_resource type="StyleBoxFlat" id="chip_plain"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+bg_color = Color(0.247059, 0.247059, 0.333333, 1)
+anti_aliasing = false
+
+[node name="PoolResult" instance=ExtResource("1_base")]
+script = ExtResource("3_result")
+stat_keys = Array[String](["score", "shots", "potted", "fouls", "best_run"])
+stat_rows = Array[String](["Points", "Shots", "Threes", "Dunks", "Supers"])
+metadata/figma = "No frame yet: 19 · Kết quả trận + Elo v2 (109:642), pool copy"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_table")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="RedChip" parent="Center/Card/Columns/Left/ScoreRow"]
+theme_override_styles/normal = SubResource("chip_plain")
+text = "BÀN MỞ"
+
+[node name="GreenChip" parent="Center/Card/Columns/Left/ScoreRow"]
+theme_override_styles/normal = SubResource("chip_plain")
+text = "BÀN MỞ"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Points/Cells"]
+text = "Bi của nhóm đã vào"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Shots/Cells"]
+text = "Số cú đánh"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Threes/Cells"]
+text = "Bi vào lỗ"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Dunks/Cells"]
+text = "Lỗi"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Supers/Cells"]
+text = "Chuỗi dài nhất"
+
+[node name="Steals" parent="Center/Card/Columns/Left/Table/TableRows"]
+visible = false
+
+[node name="Blocks" parent="Center/Card/Columns/Left/Table/TableRows"]
+visible = false
+
+[node name="Unrated" parent="Center/Card/Columns/Left"]
+text = "Bida không tính Elo"
+
+[node name="Why" type="Label" parent="Center/Card/Columns/Left" index="3"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="Saving" type="Label" parent="Center/Card/Columns/Left" index="4"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="Leave" parent="Center/Card/Columns/Left/Buttons"]
+text = "Rời bàn"

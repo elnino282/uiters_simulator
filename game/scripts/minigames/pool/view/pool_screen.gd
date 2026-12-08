@@ -636,7 +636,7 @@ func summary() -> Dictionary:
 			"difficulty": String(level.level_id) if level != null else "", "level_name": level.display_name if level != null else "",
 			"opponent": opponent_name(), "seconds": game.ticks / 60, "points": score[0] + score[1], "stars": stars,
 			"stats": _plain(game.stats[my_seat]), "opponent_stats": _plain(game.stats[1 - my_seat]), "rated": false,
-			"ending": int(game.ending)}
+			"ending": int(game.ending), "groups": [game.groups[0], game.groups[1]]}
 
 
 static func _plain(counts: Dictionary) -> Dictionary:
