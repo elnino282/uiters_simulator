@@ -84,7 +84,8 @@ ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường,
 
 **Tòa B.** Sân khấu mini trước Tòa B theo mặt bằng mô hình campus: vòng đi bộ, dải bậc cong nối vào chân tòa nhà,
 9 ghế đá ngồi được. Khi đi sau khối Tòa B, game mở ô sáng nhỏ viền dither quanh nhân vật (PD-073). Hai cửa vào tầng G
-(cửa chính mặt đường, cửa phụ vỉa hè phía tây) qua màn chuyển cảnh, lên tầng có hỏi xác nhận (PD-091). Tầng G có cầu
+(cửa chính mặt đường, cửa phụ vỉa hè phía tây) dùng phím E và đang tạm đóng: bấm E chỉ hiện câu báo đóng cửa, chờ
+chủ dự án cập nhật nội thất. Bên trong vẫn giữ màn chuyển cảnh và hỏi xác nhận khi lên tầng (PD-091). Tầng G có cầu
 thang, thang máy, WC, tủ báo cháy, bảo vệ trực camera và chỗ đậu xe hơi (thứ tự trong
 [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa B interior floors); tầng 1 tạm chưa mở, chỉ là lối ra sân khấu mini. Art vẽ bằng
 code, chủ dự án đã duyệt; bố trí nội thất là lựa chọn game, chưa đối chiếu tại trường

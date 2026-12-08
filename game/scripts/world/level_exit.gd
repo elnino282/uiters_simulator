@@ -2,7 +2,7 @@ class_name LevelExit
 extends Interactable
 ## A door to another level (PD-018): pressing E on it asks the shell to put the player at `target_spawn` in
 ## `target_level`. It names both by ID, so two levels that lead to each other never load each other's scene.
-## No dialogue: the interaction is instant.
+## No dialogue: the interaction is instant, unless the door is `closed`.
 
 signal exit_requested(level_id: StringName, spawn_id: StringName)
 
@@ -13,8 +13,12 @@ signal exit_requested(level_id: StringName, spawn_id: StringName)
 @export var leads_to: Array[StringName] = []
 ## Plays the shell's stepped shutter curtain across this transition when true (PD-091).
 @export var transition: bool = false
+## True keeps the door shut: E plays `dialogue` (a "closed" line) and the player stays where they are.
+@export var closed: bool = false
 
 
 func interact(actor: Node2D) -> void:
 	super(actor)
+	if closed:
+		return
 	exit_requested.emit(target_level, target_spawn)

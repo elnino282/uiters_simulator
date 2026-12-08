@@ -147,13 +147,15 @@ quanh sân khấu. Khi đi vào vùng bị khối Tòa B che, mái nhà chỉ m�
 
 ## Chơi thử nội thất Tòa B (Tầng G và Tầng 1)
 
-- Từ cổng A đi lên cửa kính lồi phía đường của Tòa B (cạnh đèn đường và bảng thông báo): khi bước tới sẽ thấy nút **[O] Vào Tòa B**.
-- Bấm phím **O** hoặc **click trực tiếp vào nút `[O] Vào Tòa B`** (lớp phủ debug `O` trên bản phát triển không bị bật nhầm): màn chập chuyển cảnh chạy và đưa nhân vật đứng ngay bên **ô cửa bên phải** của **Tầng G** (đối diện Thang máy 1).
+**Tòa B đang tạm đóng:** ở cửa kính lồi phía đường và cổng vỉa hè phía tây, nút là **[E] Vào Tòa B**; bấm **E** (hoặc click nút) chỉ hiện câu "Tòa B tạm đóng cửa, sẽ mở lại sau." và nhân vật đứng yên ngoài sân. Các bước dưới đây dùng lại khi mở cửa (bỏ `closed = true` ở `ToaBFrontDoor` và `ToaBBackDoor` trong `main.tscn`).
+
+- Từ cổng A đi lên cửa kính lồi phía đường của Tòa B (cạnh đèn đường và bảng thông báo): khi bước tới sẽ thấy nút **[E] Vào Tòa B**.
+- Bấm phím **E** hoặc **click trực tiếp vào nút `[E] Vào Tòa B`**: màn chập chuyển cảnh chạy và đưa nhân vật đứng ngay bên **ô cửa bên phải** của **Tầng G** (đối diện Thang máy 1).
 - Kiểm tra khu vực **xe hơi đậu theo chiều dọc** ở phần nền dưới (không đi xuyên được đầu xe), rồi đi từ trái sang phải dọc tường bắc, so thứ tự cầu thang, WC, thang máy, tủ báo cháy và bảo vệ với danh sách trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) (mục Tòa B interior floors).
 - Nói chuyện với **Bảo vệ Tòa B** hoặc bấm **E** tại tủ báo cháy, WC, trạm camera CCTV để xem thoại mô tả.
 - Bấm **E** tại một **thang máy** hoặc **cầu thang lên tầng 1**: chọn **Ở lại tầng G** thì không chuyển map; thử lại và chọn **Lên tầng 1** để xem chuyển cảnh sang **Tầng 1** (tầng chưa mở, chỉ có bảng thông báo; không còn chữ tạm trên sàn).
 - Trên **Tầng 1**, đi xuống lối dẫn mép dưới (`SAN KHAU`) rồi bấm **O** hoặc click **`[O] Ra sân khấu mini`**: nhân vật chuyển cảnh thoát thẳng ra khu sân trong cạnh **sân khấu mini**.
-- Từ **Tầng G** (quay xuống qua thang/thang máy đối ứng) kiểm tra **2 cổng vào/ra**: đi ra **ô cửa bên trái** (đối diện Thang máy 3) để ra vỉa hè mặt tây Tòa B ngay ngã ba đường nhựa, rồi bấm **O** hoặc click **`[O] Vào Tòa B`** ngay tại đó để vào lại đúng **ô cửa bên trái** Tầng G; đi ra **ô cửa bên phải** để quay lại cửa kính mặt đường.
+- Từ **Tầng G** (quay xuống qua thang/thang máy đối ứng) kiểm tra **2 cổng vào/ra**: đi ra **ô cửa bên trái** (đối diện Thang máy 3) để ra vỉa hè mặt tây Tòa B ngay ngã ba đường nhựa, rồi bấm **E** hoặc click **`[E] Vào Tòa B`** ngay tại đó để vào lại đúng **ô cửa bên trái** Tầng G; đi ra **ô cửa bên phải** để quay lại cửa kính mặt đường.
 
 ## Chơi thử nội thất Tòa A
 

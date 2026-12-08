@@ -11,7 +11,6 @@ them is a claim about the real campus:
 | `loc_toa_a_front` | (-716, -436), r 40 | Next to the front-most corner of the Tòa A draft footprint (`building_sprites.json` pivot). No real entrance, door or access route is implied. |
 | `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; now behind the card desk (below) |
 | `npc_student_binh` | (-466, -2262) | Beside `loc_cafe_voi`, in front of the Canteen (VS4, 2026-11-11); game choice, not a campus claim |
-| `npc_student_chi` | (-1094, -2178) | Ambient, by `loc_nha_an_door` (VS4, 2026-11-11); game choice, not a campus claim |
 
 All NPCs, names and dialogue are fictional. `placement_verified` stays false for these
 locations, and quest text only names the documented building identity ("Tòa A").
@@ -20,13 +19,16 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 
 | ID | Position (main-scene px) | Basis |
 |---|---|---|
-| `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. `World/ToaBFrontDoor` (`door_toa_b_front`, key `O` / clickable prompt) sits at the steps `(-849, -1444)` with spawn `(-849, -1410)` facing south. |
+| `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. `World/ToaBFrontDoor` (`door_toa_b_front`, key `E`; closed for now, see below) sits at the steps `(-849, -1444)` with spawn `(-849, -1410)` facing south. |
 | `loc_toa_b_lobby` | (-917, -1723), r 32 | On the plaza side, at the foot of the steps between blocks 3 and 4. The tour view "Sảnh nhà B" shows entrances between blocks there; which gap is the main lobby is unverified. |
-| `World/ToaBBackDoor` (`door_toa_b_west`, key `O` / clickable prompt), spawn `World/Spawns/toa_b_west_door` | door (-1159, -1824), spawn (-1170, -1824) facing west | West facade sidewalk opposite the asphalt T-junction (`building_06` Apron, owner chat 2026-12-06); bidirectional with Floor G's left doorway (`exit_elevator_3` / `ExitCampusBack`, `PD-091`, game-only). |
+| `World/ToaBBackDoor` (`door_toa_b_west`, key `E`; closed for now), spawn `World/Spawns/toa_b_west_door` | door (-1159, -1824), spawn (-1170, -1824) facing west | West facade sidewalk opposite the asphalt T-junction (`building_06` Apron, owner chat 2026-12-06); bidirectional with Floor G's left doorway (`exit_elevator_3` / `ExitCampusBack`, `PD-091`, game-only). |
 | `World/Spawns/toa_b_courtyard_door` | spawn (-928, -1886) facing east | Courtyard apron beside the mini stage (`StageCourt`) near the painted gap between blocks 5 and 6; destination of Floor 1's clickable `[O] Ra sân khấu mini` exit (`PD-091`, game-only). |
 
 `loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
 player is hidden behind the building there and only the PD-073 window shows them. No quest uses the point.
+
+Both campus doors of Tòa B are **closed** (owner, 2026-12-08; `LevelExit.closed`): `[E] Vào Tòa B` plays
+`toa_b_closed` and the player stays outside until the interior is updated. The floors below stay in the game.
 
 Tòa B interior floors (PD-091, 2026-12-06), **game-only** and unverified: no survey of Floor G or Floor 1 exists, and
 the guard and the CCTV desk are fictional. The owner approved the plan and its reversed order in chat (2026-12-06).

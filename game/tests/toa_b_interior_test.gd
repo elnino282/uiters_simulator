@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_b_interior_test.gd
-## PD-091: Tòa B interior (Floor G and Floor 1, which is not open yet), O-key and clickable door prompt, stepped shutter
+## PD-091: Tòa B interior (Floor G and Floor 1, which is not open yet), the two campus doors closed for now ([E] plays a line), the O-key stage exit, stepped shutter
 ## curtain transition, and confirmable elevators/stairs. Validates the reversed left-to-right order along Floor G
 ## (docs/CAMPUS_REFERENCE.md, Tòa B interior floors), parked cars, ONLY two campus exits (the front entry at the RIGHT
 ## doorway x=1208 opposite Elevator 1, the back entry at the LEFT doorway x=496 opposite Elevator 3), full
@@ -232,37 +232,26 @@ func _test_shell_flow() -> void:
 	var host := game.level_host
 	var campus := host.facade()
 	var campus_node := host.current
-	var overlay := campus_node.get_node("ReferenceOverlay") as ReferenceOverlay
-	var overlay_was := overlay.overlay_visible
-
-	# 1) Stand at convex front door: prompt shows [O], E does not enter, O enters Floor G with stepped transition
-	#    and does NOT trigger ReferenceOverlay debug toggle!
+	# 1) The campus doors are closed for now (owner, 2026-12-08): the prompt is [E], E plays the closed line and the
+	#    player stays on the campus. The rest of the flow walks the interior as it will be when the doors reopen.
 	campus.player.global_position = Vector2(-849, -1434)
 	await ticks(3)
-	var front_door := campus.player.get_parent().get_parent().get_node("World/ToaBFrontDoor") as LevelExit
+	var front_door := campus_node.get_node("World/ToaBFrontDoor") as LevelExit
 	check(campus.detector.focus == front_door, "Front steps focus ToaBFrontDoor")
-	check(game.gameplay.prompt.visible and game.gameplay.prompt.text == "[O] Vào Tòa B",
-			"Prompt displays [O] Vào Tòa B")
-
+	check(front_door.closed and front_door.interact_action == &"interact", "The front door is closed and answers to E")
+	check(game.gameplay.prompt.visible and game.gameplay.prompt.text == "[E] Vào Tòa B",
+			"Prompt displays [E] Vào Tòa B")
 	await tap_action(&"interact")
 	await ticks(3)
-	check_eq(host.facade().level_id, &"level_campus", "Pressing E at an [O] door does not enter early")
+	var box := game.gameplay.dialogue_box
+	check(box.visible and str(box.get_node("%Text").get(&"text")).contains("tạm đóng"), "E at the closed door says that Tòa B is closed")
+	check(not game.scene_transition.is_playing(), "and starts no transition")
+	await _close_dialogue(game)
+	check_eq(host.facade().level_id, &"level_campus", "The player stays on the campus")
 
-	var press_o := InputEventKey.new()
-	press_o.physical_keycode = KEY_O
-	press_o.pressed = true
-	Input.parse_input_event(press_o)
-	await ticks(1)
-	var rel_o := press_o.duplicate() as InputEventKey
-	rel_o.pressed = false
-	Input.parse_input_event(rel_o)
-	await ticks(2)
-	check(game.scene_transition.is_playing(), "Pressing O starts stepped curtain SceneTransition")
-	await ticks(32)
-	check(not game.scene_transition.is_playing(), "SceneTransition completes smoothly")
-	check_eq(overlay.overlay_visible, overlay_was, "Consuming O at Tòa B door does not toggle debug ReferenceOverlay")
+	await _open_door(game, front_door)
 	var floor_g := host.facade()
-	check_eq(floor_g.level_id, LEVEL_G, "Pressing O transitions into Tòa B Floor G")
+	check_eq(floor_g.level_id, LEVEL_G, "The reopened front door leads into Tòa B Floor G")
 	check_eq(floor_g.player.global_position, floor_g.spawn_point(&"entrance").global_position,
 			"Player spawns at Floor G right doorway (entrance x=1208)")
 
@@ -285,7 +274,6 @@ func _test_shell_flow() -> void:
 	await ticks(12) # clear dialogue open input lock (0.15 s)
 	await tap_action(&"interact") # finish typing so choices open
 	await ticks(12) # wait for choices arm lock (0.15 s)
-	var box := game.gameplay.dialogue_box
 	check(box.is_choosing() and box.choice_buttons().size() == 2, "Elevator 1 offers confirm choices for Floor 1")
 	box.choice_buttons()[1].pressed.emit() # "Ở lại tầng G"
 	while box.visible:
@@ -340,18 +328,17 @@ func _test_shell_flow() -> void:
 			"Exits onto Tòa B west T-junction sidewalk")
 	var c_space := campus.player.get_world_2d().direct_space_state
 	check(_free_box(c_space, west_spawn.global_position), "West gate spawn stands clear of building wall")
-	var west_door := campus.player.get_parent().get_parent().get_node("World/ToaBBackDoor") as LevelExit
+	var west_door := host.current.get_node("World/ToaBBackDoor") as LevelExit
 	check(campus.detector.focus == west_door, "West gate focuses ToaBBackDoor immediately at exit spot")
-	check(game.gameplay.prompt.visible and game.gameplay.prompt.text == "[O] Vào Tòa B",
-			"West gate displays clickable [O] Vào Tòa B prompt")
+	check(west_door.closed and game.gameplay.prompt.visible and game.gameplay.prompt.text == "[E] Vào Tòa B",
+			"West gate displays [E] Vào Tòa B and is closed too")
+	await tap_action(&"interact")
+	await ticks(3)
+	check(box.visible and host.facade().level_id == &"level_campus", "E at the closed west gate says so and goes nowhere")
+	await _close_dialogue(game)
 
-	# Re-enter via Gate 2 (ToaBBackDoor, key O) -> spawns inside Floor G at left doorway (exit_elevator_3)
-	Input.parse_input_event(press_o)
-	await ticks(1)
-	Input.parse_input_event(rel_o)
-	await ticks(2)
-	check(game.scene_transition.is_playing(), "Pressing O at west Gate 2 starts SceneTransition")
-	await ticks(32)
+	# Reopened, Gate 2 leads inside Floor G at the left doorway (exit_elevator_3)
+	await _open_door(game, west_door)
 	floor_g = host.facade()
 	check_eq(floor_g.level_id, LEVEL_G, "West Gate 2 re-enters Floor G")
 	check_eq(floor_g.player.global_position, floor_g.spawn_point(&"exit_elevator_3").global_position,
@@ -389,17 +376,14 @@ func _test_shell_flow() -> void:
 	check_eq(campus.player.global_position, campus.spawn_point(&"toa_b_courtyard_door").global_position,
 			"Floor 1 [O] exit lands directly at mini-stage courtyard spot")
 
-	# Re-enter via Gate 2 click -> exit Right door (x=1208) -> campus steps -> test clicking [O] at Gate 1!
+	# Re-enter via Gate 2 -> exit Right door (x=1208) -> campus steps
 	campus.player.global_position = west_spawn.global_position
 	await ticks(3)
-	Input.parse_input_event(press_o)
-	await ticks(1)
-	Input.parse_input_event(rel_o)
-	await ticks(32)
+	await _open_door(game, host.current.get_node("World/ToaBBackDoor") as LevelExit)
 	floor_g = host.facade()
 	check_eq(floor_g.level_id, LEVEL_G, "Back on Floor G via Gate 2")
 
-	# Return out Right door (x=1208) -> campus steps, then test clicking [O] prompt directly!
+	# Return out Right door (x=1208) -> campus steps; clicking the prompt of the closed door plays its line too
 	floor_g.player.global_position = Vector2(1208, 286)
 	await ticks(3)
 	await tap_action(&"interact")
@@ -416,14 +400,31 @@ func _test_shell_flow() -> void:
 	click.position = Vector2(4, 4)
 	game.gameplay.prompt._gui_input(click)
 	await ticks(2)
-	check(game.scene_transition.is_playing(), "Clicking [O] prompt starts transition into Floor G")
-	await ticks(32)
-	check_eq(host.facade().level_id, LEVEL_G, "Clicking [O] prompt enters Tòa B Floor G")
-	check_eq(host.facade().player.global_position, host.facade().spawn_point(&"entrance").global_position,
-			"Clicking [O] prompt places player at right doorway")
+	check(box.visible and not game.scene_transition.is_playing(), "Clicking the prompt of the closed door plays its line")
+	await _close_dialogue(game)
+	check_eq(host.facade().level_id, &"level_campus", "and the player stays outside")
 
 	game.queue_free()
 	await ticks(1)
+
+
+## Steps through whatever dialogue is open.
+func _close_dialogue(game: GameShell) -> void:
+	for step in 12:
+		if not game.gameplay.dialogue_box.visible:
+			break
+		await ticks(12)
+		await tap_action(&"interact")
+		await ticks(2)
+
+
+## Goes through a campus door as it will once it reopens: the door's own request, with its curtain.
+func _open_door(game: GameShell, door: LevelExit) -> void:
+	door.exit_requested.emit(door.target_level, door.target_spawn)
+	await ticks(2)
+	check(game.scene_transition.is_playing(), "%s plays the stepped curtain" % door.name)
+	await ticks(32)
+	check(not game.scene_transition.is_playing(), "and the curtain ends")
 
 
 func _test_server_placement() -> void:
