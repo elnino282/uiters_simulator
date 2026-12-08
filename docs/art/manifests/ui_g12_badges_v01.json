@@ -3,7 +3,7 @@
   "asset_id": "ui_g12_badges_v01",
   "kind": "ui",
   "status": "review",
-  "description": "7x7 G12 marks: the school-year badges 1-4 (ink border, highlight fill, ink digit) and the graduate badge (a bachelor's cap), told apart by the digit or shape, not only by colour (PROGRESSION §2.5); the lock, the tick and the red \"new\" dot of the wardrobe.",
+  "description": "7x7 G12 marks of the wardrobe and the ĐRL road: the lock, the tick and the red \"new\" dot. The school-year badges moved to ui_year_badges_v02 (9x9) on 2026-12-08.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -17,61 +17,6 @@
   "rights": "Project-owned: drawn for Uiters by the project's own script.",
   "reviewer": "Pending: project owner (drawn 2026-11-28, not yet reviewed)",
   "files": [
-    {
-      "path": "game/assets/ui/progression/badge_year_1.png",
-      "role": "production",
-      "dimensions": {
-        "width": 7,
-        "height": 7,
-        "frame_width": 7,
-        "frame_height": 7
-      },
-      "transparency": false
-    },
-    {
-      "path": "game/assets/ui/progression/badge_year_2.png",
-      "role": "production",
-      "dimensions": {
-        "width": 7,
-        "height": 7,
-        "frame_width": 7,
-        "frame_height": 7
-      },
-      "transparency": false
-    },
-    {
-      "path": "game/assets/ui/progression/badge_year_3.png",
-      "role": "production",
-      "dimensions": {
-        "width": 7,
-        "height": 7,
-        "frame_width": 7,
-        "frame_height": 7
-      },
-      "transparency": false
-    },
-    {
-      "path": "game/assets/ui/progression/badge_year_4.png",
-      "role": "production",
-      "dimensions": {
-        "width": 7,
-        "height": 7,
-        "frame_width": 7,
-        "frame_height": 7
-      },
-      "transparency": false
-    },
-    {
-      "path": "game/assets/ui/progression/badge_year_grad.png",
-      "role": "production",
-      "dimensions": {
-        "width": 7,
-        "height": 7,
-        "frame_width": 7,
-        "frame_height": 7
-      },
-      "transparency": false
-    },
     {
       "path": "game/assets/ui/progression/ui_lock.png",
       "role": "production",
@@ -108,7 +53,6 @@
   ],
   "depends_on": [],
   "integration": [
-    "game/scenes/ui/overhead_labels.tscn",
     "game/scenes/ui/wardrobe_screen.tscn"
   ]
 }

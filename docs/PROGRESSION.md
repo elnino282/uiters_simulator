@@ -94,8 +94,8 @@ Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
 - Danh hiệu theo tuần ("Thủ khoa") hết hạn thì tự rơi về lựa chọn kế tiếp.
 
 ### 2.5 Bảng tên và thẻ thu nhỏ
-- Trên đầu: `[huy hiệu năm] Tên`, dòng dưới là danh hiệu (nếu có).
-  - Huy hiệu là ô pixel 7×7 trong game, nền `nhấn/highlight`, viền mực, số 1–4. Tốt nghiệp: icon mũ cử nhân.
+- Trên đầu: `[huy hiệu năm] Tên`. Danh hiệu không hiện trên đầu; xem ở Thẻ SV, thẻ thu nhỏ và Tủ đồ.
+  - Huy hiệu là ô pixel 9×9 trong game, nền `nhấn/highlight`, viền mực, số 1–4. Tốt nghiệp: icon mũ cử nhân.
   - Phân biệt bằng **số/hình**, không chỉ bằng màu.
 - Di chuột (PC) hoặc nhấn (cảm ứng) vào người chơi khác → **thẻ SV thu nhỏ**: chân dung, tên, ngành, năm, danh hiệu, ĐRL. Có nút "Kết bạn" nếu chưa là bạn. Figma 27 (`208:4223`).
 
@@ -182,7 +182,7 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
 | Mũ | Mũ cử nhân, mũ Noel |
 | Cầm tay (lớp mới) | Ổ cắm điện, quyển khóa luận, bằng tốt nghiệp |
 | Thẻ | Thẻ thực tập (trên dây + thẻ lớn) |
-| UI | Huy hiệu năm 1–4 + mũ cử nhân (7×7), ổ khóa, ✓, chấm mới |
+| UI | Huy hiệu năm 1–4 + mũ cử nhân (9×9), ổ khóa, ✓, chấm mới (7×7) |
 | Sự kiện | Cây thông, đèn, mũ Noel |
 
 ---

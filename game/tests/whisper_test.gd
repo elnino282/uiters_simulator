@@ -235,12 +235,11 @@ func _test_sending() -> void:
 	cell.size = Vector2(640, 360)
 	root.add_child(cell)
 	var panel := (load(CHAT_PANEL) as PackedScene).instantiate() as ChatPanel
-	var bar := (load("res://scenes/ui/emote_bar.tscn") as PackedScene).instantiate() as EmoteBar
 	var net := NetClient.new()
-	for node in [panel, bar, net]:
+	for node in [panel, net]:
 		cell.add_child(node)
 	await ticks(1)
-	var chat := ChatWiring.new(net, panel, bar, null, func() -> Player: return null, func() -> LevelPresence: return null)
+	var chat := ChatWiring.new(net, panel, null, func() -> Player: return null, func() -> LevelPresence: return null)
 	var input := panel.get_node("%Input") as LineEdit
 	var failed := panel.get_node("%Failed") as Control
 	panel.open()

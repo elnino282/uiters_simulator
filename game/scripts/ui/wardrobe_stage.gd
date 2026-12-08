@@ -15,7 +15,7 @@ const DOLL_ROOT := Vector2(88, PLATFORM_Y + 4 - 8 * SCALE)
 ## The athlete's scale, around its feet.
 const ATHLETE_SCALE := 2
 ## The athlete is taller than the doll: the name tag sits this much higher over it.
-const SPORT_TAG_LIFT := 16.0
+const SPORT_TAG_LIFT := 12.0
 const TAG_Y := DOLL_ROOT.y - Paperdoll.HEAD_TOP * SCALE - 2
 const CELEBRATE_SECONDS := 0.4
 const HOP_PX := 4.0
@@ -63,6 +63,7 @@ func _init() -> void:
 	_athlete = AthleteFigure.new()
 	_athlete.name = "Athlete"
 	_athlete.visible = false
+	_athlete.outfit = true
 	_athlete.feet_margin = SIZE.y - (PLATFORM_Y + 4)
 	_athlete.size = SIZE
 	_athlete.scale = Vector2.ONE * ATHLETE_SCALE

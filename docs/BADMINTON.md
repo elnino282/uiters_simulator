@@ -7,8 +7,8 @@ nháp, chủ dự án chưa duyệt. Chưa có người chơi thử bằng tay c
 
 ## 1. Chạy
 
-- **Trên campus:** chạy game, tới biển **Sân cầu lông** ở đầu một trong hai bãi sân (phía tây campus, cạnh con đường
-  chéo), bấm E ("Chơi cầu lông").
+- **Trên campus:** chạy game, tới biển **Sân cầu lông** của một trong hai bãi sân (phía tây campus, cạnh con đường
+  chéo; biển nằm ở phía đi từ Tòa B sang), bấm E ("Chơi cầu lông").
 
 - Trong Godot: mở `game/scenes/minigames/badminton/prototype.tscn` rồi bấm F6.
 - Dòng lệnh: `godot --path game res://scenes/minigames/badminton/prototype.tscn`.
@@ -240,7 +240,7 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   (-1996, -1859)) do chủ dự án chỉ trên ảnh chụp bản đồ ngày 27/11. Mỗi bãi vẽ 1 sân cầu lông đúng tỉ lệ
   sân đôi 13,40 × 6,10 m, chạy theo chiều dài bãi (`scenes/world/badminton_court_markings.tscn`, chỉ để nhìn; chủ dự
   án chọn 1 sân mỗi bãi ngày 5/12). **Vị trí và số sân chưa khảo sát thực địa.**
-- **Vào chơi:** bấm E ở biển đầu bãi (`World/BadmintonCourts/Court1`, `Court2`, cạnh `Sign1`, `Sign2`) → Kiểu đấu → độ khó → Cách chơi → trận →
+- **Vào chơi:** bấm E ở biển của bãi (`World/BadmintonCourts/Court1`, `Court2`, cạnh `Sign1`, `Sign2`). Hai biển nằm ở phía đông, phía người đi từ Tòa B gặp trước: biển 1 ở góc lát gạch giữa hai bãi (-2006, -1920), biển 2 ở mũi phía đông của bãi 2 cạnh đường chéo (-1908, -1884) → Kiểu đấu → độ khó → Cách chơi → trận →
   kết quả (Đấu lại / Rời sân). Lần đầu được mời **Tập trả cầu** (mục dưới). Rời cửa sổ hay
   chuyển app thì trận tự tạm dừng và nhả mọi phím. Esc trong trận mở màn tạm dừng dùng chung.
   Các màn kế thừa khung đối kháng (`versus_*`), nền là sân cầu lông.

@@ -45,6 +45,8 @@ var detector: InteractionDetector
 var locations: CampusLocations
 var gate: GateCheckpoint
 var campus_map: CampusPixelMap
+## The map M opens: the level's own, or indoors the cached campus's (LevelHost.away_map); null where there is none.
+var overlay_map: CampusPixelMap
 var npcs: Node2D
 var _level: LevelFacade
 var _active_target: Interactable = null
@@ -72,7 +74,7 @@ func _ready() -> void:
 
 
 ## Wires a newly loaded level (PD-018), after undoing the previous level's connections and guidance.
-func bind_level(level: LevelFacade) -> void:
+func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	_unbind_level()
 	_level = level
 	player = level.player
@@ -80,6 +82,7 @@ func bind_level(level: LevelFacade) -> void:
 	locations = level.locations
 	gate = level.gate
 	campus_map = level.campus_map
+	overlay_map = campus_map if campus_map != null else away_map
 	npcs = level.npcs
 	_links.link(detector.focus_changed, prompt.show_target)
 	_links.link(detector.interaction_requested, _on_interaction_requested)
@@ -93,16 +96,16 @@ func bind_level(level: LevelFacade) -> void:
 			toast.show_message(Toast.MAP_UNLOCKED_TOUCH if touch_enabled else Toast.MAP_UNLOCKED))
 		guidance.tour_started.connect(func() -> void:
 			toast.show_message(Toast.PLAY_SPOTS_TOUCH if touch_enabled else Toast.PLAY_SPOTS))
-		if campus_map != null:
-			_links.link(campus_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
+		if overlay_map != null:
+			_links.link(overlay_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
 	guidance.tour_started.connect(_offer_court)
 	if gate != null:
 		gate.configure(state)
 	if sign_view != null:
 		for reader in level.readable_signs:
 			_links.link(reader.read_requested, sign_view.show_sign)
-	if campus_map != null:
-		_links.bind_overlay(campus_map, ModeController.Mode.MAP, modes)
+	if overlay_map != null:
+		_links.bind_overlay(overlay_map, ModeController.Mode.MAP, modes)
 	guidance.refresh()
 	_on_mode_changed(modes.current())
 
@@ -226,7 +229,7 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	detector.enabled = exploring
 	guidance.set_active(exploring)
 	_level.set_inspection_enabled(CampusDebugKeys.inspection_allowed(exploring))
-	if campus_map != null:
+	if overlay_map != null:
 		var map_active := exploring or mode == ModeController.Mode.MAP
-		campus_map.set_process_unhandled_key_input(map_active)
-		campus_map.set_process_unhandled_input(map_active)
+		overlay_map.set_process_unhandled_key_input(map_active)
+		overlay_map.set_process_unhandled_input(map_active)

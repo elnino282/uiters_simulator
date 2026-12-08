@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 83
+    "review": 85
   },
   "assets": [
     {
@@ -1912,6 +1912,35 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/char_athlete_fb_v01.json"
+    },
+    {
+      "id": "char_athlete_outfit_v01",
+      "category": "character",
+      "description": "The wardrobe's Thể thao preview: the 11 tops and 2 bottoms a player can own, each as one 64x96 layer over the side-view athlete's standing frame (idle 0 of athlete_v02). A top replaces the team jersey, a bottom goes under it; the bachelor's gown is full-body. Shapes are taken from the athlete's own pixels (jersey mask, near arm, shorts and legs), colours from each item's paperdoll sheet (char_paperdoll_v03). Shown only in the wardrobe; a match keeps the team jersey (owner, 2026-12-08).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/athlete_outfit_v01/make_athlete_outfit_v01.py (Claude Code, 2026-12-08)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/shared/outfit_v01/mg_outfit_bottom_jeans_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/wardrobe_screen.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-12-08, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/char_athlete_outfit_v01.json"
     },
     {
       "id": "char_athlete_v01",
@@ -5013,7 +5042,7 @@
     {
       "id": "ui_emote_icons_v01",
       "category": "ui",
-      "description": "Six 16x16 emote icons for the emote bar, in a 96x16 strip: waving hand (Xin chào!), basketball with a question mark (Đấu không?), laughing face (Haha), star (Hay quá!), hourglass (Chờ chút), open door with an arrow going out (Tạm biệt).",
+      "description": "Six 16x16 emote icons in a 96x16 strip (made for the HUD emote bar, removed 2026-12-08; not shown anywhere now): waving hand (Xin chào!), basketball with a question mark (Đấu không?), laughing face (Haha), star (Hay quá!), hourglass (Chờ chút), open door with an arrow going out (Tạm biệt).",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -5028,9 +5057,7 @@
         "frame_height": 16
       },
       "pivot": null,
-      "godot_scenes": [
-        "game/scenes/ui/emote_bar.tscn"
-      ],
+      "godot_scenes": [],
       "art_status": "approved",
       "review_status": "approved",
       "reviewer": "Approved in chat by project owner (elnino282, 2026-12-02) from the review board (render/review_board.png: 1x, 2x, 4x, touch slot, 8x; silhouette sheet).",
@@ -5158,14 +5185,14 @@
     {
       "id": "ui_g12_badges_v01",
       "category": "ui",
-      "description": "7x7 G12 marks: the school-year badges 1-4 (ink border, highlight fill, ink digit) and the graduate badge (a bachelor's cap), told apart by the digit or shape, not only by colour (PROGRESSION §2.5); the lock, the tick and the red \"new\" dot of the wardrobe.",
+      "description": "7x7 G12 marks of the wardrobe and the ĐRL road: the lock, the tick and the red \"new\" dot. The school-year badges moved to ui_year_badges_v02 (9x9) on 2026-12-08.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
         "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-11-28)."
       },
       "editable_source": null,
-      "exported_png": "game/assets/ui/progression/badge_year_1.png",
+      "exported_png": "game/assets/ui/progression/ui_lock.png",
       "expected_size": {
         "width": 7,
         "height": 7,
@@ -5174,7 +5201,6 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/ui/overhead_labels.tscn",
         "game/scenes/ui/wardrobe_screen.tscn"
       ],
       "art_status": "review",
@@ -5489,6 +5515,35 @@
       "campus_verified": false,
       "pipeline_status": "approved",
       "manifest": "docs/art/manifests/ui_wardrobe_icons_v03.json"
+    },
+    {
+      "id": "ui_year_badges_v02",
+      "category": "ui",
+      "description": "9x9 school-year badges before a player's name and on the cards: years 1-4 (ink border, highlight fill #e5ac69, ink 3x5 digit with a 2 px margin) and the graduate badge (a bachelor's cap), told apart by the digit or shape, not only by colour (PROGRESSION §2.5). They replace the 7x7 badges of ui_g12_badges_v01, whose digits did not read (owner, 2026-12-08).",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-12-08)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/progression/badge_year_1.png",
+      "expected_size": {
+        "width": 9,
+        "height": 9,
+        "frame_width": 9,
+        "frame_height": 9
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/overhead_labels.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (drawn 2026-12-08, not yet reviewed)",
+      "rights": "Project-owned: drawn for Uiters by the project's own script.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/ui_year_badges_v02.json"
     },
     {
       "id": "uit_asphalt_v02",

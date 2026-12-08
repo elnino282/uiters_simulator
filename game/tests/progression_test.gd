@@ -101,7 +101,7 @@ func _test_badge() -> void:
 	labels.set_display_name("Quỳnh")
 	await ticks(1)
 	check(badge.visible and badge.texture == OverheadLabels.BADGES[2], "The year's badge shows before the name")
-	check(badge.position.x + badge.size.x < tag.position.x and is_equal_approx(badge.size.x, 7.0), "left of the tag, 7 px")
+	check(badge.position.x + badge.size.x < tag.position.x and is_equal_approx(badge.size.x, 9.0), "left of the tag, 9 px")
 	var middle := (badge.position.x + tag.position.x + tag.size.x) / 2.0
 	check(absf(middle) <= 1.0, "badge and tag are centred together")
 	check(badge.position.y >= tag.position.y and badge.position.y + badge.size.y <= tag.position.y + tag.size.y, "level with the tag")

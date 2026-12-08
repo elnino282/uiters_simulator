@@ -17,6 +17,7 @@ SCRIPTS = [
     ROOT / "game/art_source/football_side_v01/athlete/make_athlete_fb.py",
     ROOT / "game/art_source/bd_side_v01/court/make_bd_side_v01.py",
     ROOT / "game/art_source/bd_side_v01/athlete/make_athlete_bd.py",
+    ROOT / "game/art_source/athlete_outfit_v01/make_athlete_outfit_v01.py",
 ]
 
 

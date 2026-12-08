@@ -50,7 +50,6 @@ const SPREAD_DELAY := 0.5
 @export var quest_hud: Control
 @export var toast: Toast
 @export var chat_panel: ChatPanel
-@export var emote_bar: EmoteBar
 @export var invite_card: InviteCard
 @export var invite_badge: InviteBadge
 ## Vỗ tay after someone nearby finished a song (PD-094).
@@ -162,7 +161,7 @@ func _ready() -> void:
 	net.member_count_changed.connect(room_panel.set_count)
 	net.member_count_changed.connect(_on_member_count)
 	room_panel.code_copied.connect(func(_code: String) -> void: toast.show_message(RoomPanel.COPIED_TEXT))
-	chat = ChatWiring.new(net, chat_panel, emote_bar, bubble_arranger, func() -> Player: return gameplay.player,
+	chat = ChatWiring.new(net, chat_panel, bubble_arranger, func() -> Player: return gameplay.player,
 			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null,
 			touch_hud)
 	chat.level_name = func(level: StringName) -> String:
@@ -302,7 +301,7 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	if facade.gate != null and not facade.gate.card_shown.is_connected(net.report_checkin):
 		facade.gate.card_shown.connect(net.report_checkin)
 	_show_decor()
-	gameplay.bind_level(facade)
+	gameplay.bind_level(facade, level_host.away_map())
 	net.bind_level(facade)
 	if meet != null:
 		meet.level_loaded(facade)
@@ -315,13 +314,13 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 				return node is RemotePlayer and (node as RemotePlayer).on_bench \
 						and (node as RemotePlayer).net_position.distance_to(at) < 4.0)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
-	menu.bind_level(facade)
+	menu.bind_level(facade, level_host.away_map())
 	classroom.bind_level(facade)
 	# Indoors the clock names the building and floor (improvement review item 9).
 	var place := level_host.find_level(facade.level_id)
 	clock_panel.show_place(place.display_name if place != null and facade.net_lobby == null else "")
-	# M opens the map only where the level has one (not indoors).
-	(key_hints as KeyHints).set_map_available(facade.campus_map != null)
+	# M opens the level's map, or indoors the campus map the cached campus lends.
+	(key_hints as KeyHints).set_map_available(gameplay.overlay_map != null)
 	for door in facade.exits:
 		if not door.exit_requested.is_connected(_on_exit_requested):
 			door.exit_requested.connect(_on_exit_requested)
@@ -672,8 +671,6 @@ func _refresh_bottom_hud() -> void:
 	_sync_touch_ui(touch)
 	chat_panel.enabled = _in_room and (gameplay.modes.is_exploring() or in_match)
 	chat_panel.visible = _in_room and (free or in_match)
-	# Nói nhanh on the HUD speaks to the room; the open chat box has its own, to where it writes.
-	emote_bar.visible = _in_room and gameplay.modes.is_exploring()
 	if meet != null:
 		meet.refresh()
 	_refresh_invite_badge()
@@ -688,15 +685,15 @@ func _refresh_bottom_hud() -> void:
 	key_hints.visible = free and not touch
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring() and not gameplay.is_transition_locked() and not _chat_holds_menu,
-				_in_room, gameplay.campus_map != null)
+				_in_room, gameplay.overlay_map != null)
 	_apply_safe_area()
 	clock_panel.visible = free
 
 
 func _sync_touch_ui(touch: bool) -> void:
 	gameplay.touch_enabled = touch
-	if gameplay.campus_map != null:
-		gameplay.campus_map.touch_enabled = touch
+	if gameplay.overlay_map != null:
+		gameplay.overlay_map.touch_enabled = touch
 	if gameplay.prompt != null and gameplay.prompt.has_method(&"set_touch_enabled"):
 		gameplay.prompt.set_touch_enabled(touch)
 	if gameplay.dialogue_box != null and gameplay.dialogue_box.has_method(&"set_touch_enabled"):
@@ -706,7 +703,6 @@ func _sync_touch_ui(touch: bool) -> void:
 	if quest_hud is QuestHud:
 		(quest_hud as QuestHud).set_touch_enabled(touch)
 	chat_panel.set_touch_enabled(touch)
-	emote_bar.set_touch_enabled(touch)
 	clap_card.set_touch_enabled(touch)
 	game_menu.set_touch_enabled(touch)
 	wardrobe_screen.set_touch_enabled(touch)
@@ -730,7 +726,6 @@ func _sync_touch_ui(touch: bool) -> void:
 	menu_pages.refresh_explored()
 	if gameplay.player != null:
 		gameplay.player.overhead().set_display_name(SELF_NAME if _in_room else "")
-		gameplay.player.overhead().set_title(daily.title if _in_room and daily != null else "")
 		gameplay.player.overhead().set_year(drl.badge() if _in_room and drl != null else 0)
 
 

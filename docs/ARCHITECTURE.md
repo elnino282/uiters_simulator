@@ -58,7 +58,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel`, `EmoteBar` (four quick lines said to the room through the chat), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
@@ -413,7 +413,9 @@ shader and key ramps as the paperdoll. `VersusArt.headgear_entries()` overlays g
 `assets/minigames/shared/headgear_v02/` on the `head` anchor (PD-080). In `scripts/minigames/shared/`: `AthleteHead`
 composes a head image on the CPU (scoreboard chips, `small()`), `AthleteFace` shows it at full size (lobby rows,
 result chips), `AthleteFigure` shows the whole athlete (the Thể thao preview of the creator and wardrobe), and
-`VersusHudBase` is the shared HUD base of the versus screens.
+`VersusHudBase` is the shared HUD base of the versus screens. With `AthleteFigure.outfit` (the wardrobe's stage only)
+`AthleteHead.figure()` swaps the jersey for the look's own top and puts its bottom under it, from the single-frame
+layers of `assets/minigames/shared/outfit_v01/` (`char_athlete_outfit_v01`); a match always draws the team jersey.
 
 **How looks travel.** The server sets `RemotePlayer.avatar_json` with the spawn and again when the look changes
 (`ServerProgress.look_changed`, or a profile saved from the wardrobe), so remote players and interior proxies draw
@@ -536,7 +538,7 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items. `TitleRules.pick` chooses
-  the title over the name.
+  the title; it shows on the cards and in the wardrobe preview, not over the head.
 - **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
   (`LoginRules.cohort`). `PlayerPicker` and
   `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn and the safety row (PD-084).
@@ -574,8 +576,10 @@ The first two are the pages of the `WardrobeScreen` (its `Page` values are the t
 `WARDROBE`) and the third the level's own map (`CampusPixelMap`, with `MapSide`); the others are
 `FriendsPage`, `NotebookPage` and `SettingsPage`. `MenuWiring` opens the right screen per tab and `MenuPages` fills
 the pages (Sổ tay gets the `DrlWiring` state and the `DailyWiring` challenges). The menu holds `MENU`; nothing pauses.
-Settings are saved on the device only (`LocalSettings`), at each change. The map tab checks first whether the level has
-a map: indoors it stays on the open tab and a toast says why. `CampusPixelMap` draws its building names as tags and
+Settings are saved on the device only (`LocalSettings`), at each change. Inside a building the map is the campus's:
+the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
+the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
+the open tab and a toast says why. `CampusPixelMap` draws its building names as tags and
 gate names beside their dots, kept inside the panel and clear of the player's pin, play spots, and each other
 (`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` outlines the matching tag
 (`place_focused`).

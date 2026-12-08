@@ -26,7 +26,7 @@ const BADGES: Array[Texture2D] = [null, preload("res://assets/ui/progression/bad
 const CLAP_SECONDS := 2.0
 const CLAP_BEAT := 0.16
 ## Between the badge and the name tag.
-const BADGE_GAP := 1.0
+const BADGE_GAP := 2.0
 
 ## Seconds every bubble shows; 0 times each one by its length (BUBBLE_BASE…).
 @export var bubble_seconds: float = 0.0
@@ -77,7 +77,8 @@ func set_display_name(text: String) -> void:
 	_layout()
 
 
-## A title over the name (the daily challenges, PD-070); "" hides it. It shows only with a name.
+## A line over the name; "" hides it. It shows only with a name. In the world it is a status only ("Đang đàn");
+## a player's title shows on the cards and in the wardrobe preview, not over the head (owner, 2026-12-08).
 func set_title(text: String) -> void:
 	_title.text = text
 	_layout()

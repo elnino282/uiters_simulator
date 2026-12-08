@@ -8,8 +8,9 @@ extends PanelContainer
 const NO_QUEST := "Chưa có nhiệm vụ"
 const DONE := "Xong"
 const NOW := "Đang làm"
-const EXPLORE_FORMAT := "%d %%"
-const NONE := "Chưa chơi"
+const EXPLORE_FORMAT := "%d%%"
+## A best that does not exist yet: a dash where the number will be, so the caption under it still names the best.
+const NONE := "—"
 const SHOOTOUT := "Kỷ lục ném bóng"
 const PIANO := "Piano"
 const PIANO_FORMAT := "Hạng %s"
@@ -68,7 +69,7 @@ func show_daily(challenges: Array) -> void:
 	_quest_title.text = DAILY_TITLE % [done, challenges.size()]
 
 
-## Bests: a negative number or an empty letter shows as "Chưa chơi". `drl`: the ĐRL state of the room (DrlWiring.state;
+## Bests: a negative number or an empty letter shows as NONE. `drl`: the ĐRL state of the room (DrlWiring.state;
 ## empty outside one, and then no ĐRL tiles).
 func show_records(shootout_best: int, piano_letter: String, elo: int, accessories: int, accessories_total: int,
 		drl: Dictionary = {}) -> void:
@@ -113,7 +114,8 @@ func _row(text: String, checked: bool, right: String = "", current: bool = false
 	return line
 
 
-## One best: the value over its caption ("" for none yet).
+## One best: the value in the section type over its caption ("" for none yet). The caption stays ink: the note
+## colour on a tile is under 4.5:1.
 func _tile(value: String, caption: String) -> void:
 	var tile := PanelContainer.new()
 	tile.theme_type_variation = &"UiTile"
@@ -123,8 +125,7 @@ func _tile(value: String, caption: String) -> void:
 	rows.theme_type_variation = &"UiTileRows"
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
 	tile.add_child(rows)
-	for part: Array in [[value if not value.is_empty() else NONE, &"UiSection" if not value.is_empty() else &"Label"],
-			[caption, &"Label"]]:
+	for part: Array in [[value if not value.is_empty() else NONE, &"UiSection"], [caption, &"Label"]]:
 		var label := Label.new()
 		label.text = part[0]
 		label.theme_type_variation = part[1]

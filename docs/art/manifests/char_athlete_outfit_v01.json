@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "asset_id": "char_athlete_outfit_v01",
+  "kind": "character",
+  "status": "review",
+  "description": "The wardrobe's Thể thao preview: the 11 tops and 2 bottoms a player can own, each as one 64x96 layer over the side-view athlete's standing frame (idle 0 of athlete_v02). A top replaces the team jersey, a bottom goes under it; the bachelor's gown is full-body. Shapes are taken from the athlete's own pixels (jersey mask, near arm, shorts and legs), colours from each item's paperdoll sheet (char_paperdoll_v03). Shown only in the wardrobe; a match keeps the team jersey (owner, 2026-12-08).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 64,
+    "height": 96,
+    "frame_width": 64,
+    "frame_height": 96
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model: game/art_source/athlete_outfit_v01/make_athlete_outfit_v01.py (Claude Code, 2026-12-08).",
+  "rights": "Project-owned: drawn for Uiters by the project's own script.",
+  "reviewer": "Pending: project owner (drawn 2026-12-08, not yet reviewed)",
+  "files": [
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_bottom_jeans_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_bottom_kaki_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_club_shirt_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_faculty_shirt_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_grad_gown_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_hoodie_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_mhx_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_raincoat_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_shirt_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_tee_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_uit_polo_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_xyt_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/minigames/shared/outfit_v01/mg_outfit_top_youth_union_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 96,
+        "frame_width": 64,
+        "frame_height": 96
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/ui/wardrobe_screen.tscn"
+  ]
+}

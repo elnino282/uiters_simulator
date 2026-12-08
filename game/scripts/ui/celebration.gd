@@ -40,7 +40,7 @@ func _ready() -> void:
 	rows.add_child(head)
 	var cap := TextureRect.new()
 	cap.texture = OverheadLabels.BADGES[5]
-	cap.custom_minimum_size = Vector2(14, 14)
+	cap.custom_minimum_size = Vector2(18, 18)
 	cap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cap.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER

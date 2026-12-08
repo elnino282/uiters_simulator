@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 
 
 func _title() -> String:
-	return PLAYING_TITLE if source.playing_piano else source.title
+	return PLAYING_TITLE if source.playing_piano else ""
 
 
 ## A seated member sits on the chair (lifted SIT_RAISE) and stands up beside it to raise a hand (the raise pose is a

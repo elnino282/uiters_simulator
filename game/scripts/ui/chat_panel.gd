@@ -12,7 +12,7 @@ extends PanelContainer
 ## Sending (PD-097, ChatOutbox): a line waits as "Đang gửi" under the log until the server has it; one that did not go
 ## through stays as "Chưa gửi" with Gửi lại and Bỏ. A friend who is offline cannot be written to: the box says so.
 ## Two buttons open a drawer over the field: 😀 beside it puts an emoji where the caret is; Nói nhanh beside the
-## conversations sends one of EmoteBar.LINES at once to the conversation shown ("Gửi ngay cho…") and leaves the draft alone.
+## conversations sends one of QUICK_LINES at once to the conversation shown ("Gửi ngay cho…") and leaves the draft alone.
 ## A line is at most ChatRules.MAX_LENGTH characters: what is typed or pasted beyond it is cut off at a whole emoji.
 ## Closed, the box folds to a thin line (owner, 2026-11-28: the HUD leaves the screen to the campus): the key that opens
 ## it with the number of unread room messages, and above it the room's last lines for RECENT_SECONDS after one arrives.
@@ -38,6 +38,9 @@ signal drop_requested(message_id: int)
 signal unread_changed(count: int)
 signal private_unread_changed(count: int)
 
+## Nói nhanh: the four lines sent at once from the box's drawer (owner, 2026-12-07). The HUD has no bar of its own for
+## them (owner, 2026-12-08).
+const QUICK_LINES: Array[String] = ["Chào!", "Tới ngay", "Chờ chút", "Hay quá!"]
 const ROOM := ChatConversations.ROOM
 ## Messages kept in each conversation; older ones are dropped.
 const MAX_MESSAGES := ChatConversations.MAX_LINES
@@ -172,7 +175,7 @@ func _ready() -> void:
 		slot.add_theme_font_size_override(&"font_size", EMOJI_FONT_SIZE)
 		slot.pressed.connect(insert_emoji.bind(emoji))
 		_emoji_drawer.add_child(slot)
-	for line in EmoteBar.LINES:
+	for line in QUICK_LINES:
 		var button := Button.new()
 		button.theme_type_variation = &"OnlineButton"
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

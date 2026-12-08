@@ -217,13 +217,15 @@ the court surfaces by Nhà phục vụ sinh viên on a screenshot of the campus 
 panoramas 26–29 show blue badminton surfaces on concrete somewhere in this group (`docs/campus/APPEARANCE_EVIDENCE.md`),
 but which surface is which, how many courts each holds and their exact place are **not surveyed**, so
 `placement_verified` stays false. The game draws one regulation doubles court in each, along the area's long
-axis (the owner's choice on 2026-12-05), and puts a `MinigameEntry` at each (PD-074 part b), since 2026-12-02 at a
-sign on the paved end of the area (a game choice):
+axis (the owner's choice on 2026-12-05), and puts a `MinigameEntry` at each (PD-074 part b), at a sign on the paving
+(a game choice). Since 2026-12-08 both signs stand on the east side, which a player walking from Tòa B reaches first:
+court 1's at (-2006, -1920) on the paved corner between the two areas, court 2's at (-1908, -1884) by its east tip
+beside the diagonal road; court 2's server box reaches 14 px past the area to take in its sign:
 
 | Polygon ID | Ground v02 centre (main-scene px) | Size and rotation | Bounding box used by the server | Entry point |
 |---|---|---|---|---|
 | `court_or_plaza_4a61f474` | (-2081, -1992) | 176.6 × 74.2 px, -2.380 rad | x -2171…-1991, y -2080…-1904 | `loc_badminton_court_1` |
-| `court_or_plaza_1355dcb5` | (-1996, -1859) | 151 × 74.2 px, -0.809 rad | x -2075…-1917, y -1940…-1778 | `loc_badminton_court_2` |
+| `court_or_plaza_1355dcb5` | (-1996, -1859) | 151 × 74.2 px, -0.809 rad | x -2075…-1903, y -1940…-1778 | `loc_badminton_court_2` |
 
 What one of the courts looks like (owner's photo, 2026-11-16, `game/references/basketball/uit_court_1_reference.png`;
 which of the two it shows is not stated): a green hard surface with white lines (baseline, key with hash marks,

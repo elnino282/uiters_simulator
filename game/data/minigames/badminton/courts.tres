@@ -6,6 +6,6 @@
 script = ExtResource("1_areas")
 areas = Dictionary[StringName, Rect2]({
 &"loc_badminton_court_1": Rect2(-2171, -2080, 180, 176),
-&"loc_badminton_court_2": Rect2(-2075, -1940, 158, 162)
+&"loc_badminton_court_2": Rect2(-2075, -1940, 172, 162)
 })
-metadata/note = "Bounding boxes of the two court areas the owner named as the badminton courts (2026-11-27): ground v02 court_or_plaza_4a61f474 (176.6 x 74.2 px, turned -2.3796 about (-2081, -1992)) and court_or_plaza_1355dcb5 (151 x 74.2 px, turned -0.8088 about (-1996, -1859)); placement provisional, not surveyed (PD-074, CAMPUS_REFERENCE.md)."
+metadata/note = "Bounding boxes of the two court areas the owner named as the badminton courts (2026-11-27): ground v02 court_or_plaza_4a61f474 (176.6 x 74.2 px, turned -2.3796 about (-2081, -1992)) and court_or_plaza_1355dcb5 (151 x 74.2 px, turned -0.8088 about (-1996, -1859)); the second box reaches 14 px past the area's east tip to take in its entry sign on the paving there (owner 2026-12-08); placement provisional, not surveyed (PD-074, CAMPUS_REFERENCE.md)."

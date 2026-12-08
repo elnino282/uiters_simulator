@@ -40,7 +40,7 @@ const SEATED_SCALE := 2.0
 var _join_lines: bool = true
 
 
-func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: BubbleArranger, player: Callable,
+func _init(net: NetClient, panel: ChatPanel, arranger: BubbleArranger, player: Callable,
 		presence: Callable, touch_hud: CampusTouchHud = null) -> void:
 	_net = net
 	_panel = panel
@@ -53,7 +53,6 @@ func _init(net: NetClient, panel: ChatPanel, emote_bar: EmoteBar, arranger: Bubb
 	net.disconnected.connect(outbox.fail_all.bind(ChatOutbox.LOST))
 	panel.bind_outbox(outbox)
 	panel.message_submitted.connect(_send.bind(ChatOutbox.ROOM))
-	emote_bar.line_chosen.connect(_send.bind(ChatOutbox.ROOM))
 	panel.whisper_submitted.connect(func(account_id: int, text: String) -> void: _send(text, account_id))
 	panel.retry_requested.connect(func(id: int) -> void:
 		var entry := outbox.retry(id)

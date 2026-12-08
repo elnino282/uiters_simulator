@@ -13,6 +13,8 @@ static var _art: VersusArt
 
 ## Rows between the feet and the bottom edge.
 @export var feet_margin: float = 4.0
+## Wears the look's own top and bottom instead of the jersey (the wardrobe's preview, char_athlete_outfit_v01).
+@export var outfit: bool = false
 var _texture: ImageTexture
 
 
@@ -23,7 +25,7 @@ func _init() -> void:
 func show_look(look: AvatarLook, team: int = 0) -> void:
 	if _art == null:
 		_art = VersusArt.new()
-	_texture = ImageTexture.create_from_image(AthleteHead.figure(_art, look, team))
+	_texture = ImageTexture.create_from_image(AthleteHead.figure(_art, look, team, outfit))
 	queue_redraw()
 
 

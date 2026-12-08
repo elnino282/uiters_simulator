@@ -317,6 +317,44 @@ func _test_creator_sport() -> void:
 	await ticks(1)
 
 
+## The wardrobe's athlete wears the look's own clothes (char_athlete_outfit_v01): a layer for every top and bottom a
+## player can own, the jersey gone, a full-body top hiding the bottom; a match keeps the jersey.
+func _check_sport_outfits(stage: WardrobeStage) -> void:
+	var art := VersusArt.new()
+	var catalog := VersusArt.CATALOG
+	var missing: Array[String] = []
+	for slot: StringName in [&"top", &"bottom"]:
+		for option in catalog.options(slot):
+			if not option.npc_only and not ResourceLoader.exists(AthleteHead.OUTFIT_PATH % [slot, option.id]):
+				missing.append("%s/%s" % [slot, option.id])
+	check(missing.is_empty(), "S2: every top and bottom of the wardrobe has its athlete layer (missing %s)" % [missing])
+	var tee := _dressed()
+	var hoodie := _dressed()
+	hoodie.set_id(&"top", &"hoodie")
+	var jersey := AthleteHead.figure(art, tee, 0)
+	var in_tee := AthleteHead.figure(art, tee, 0, true)
+	check(in_tee.get_data() != jersey.get_data(), "S2: the wardrobe's athlete wears the look's top, not the jersey")
+	check(AthleteHead.figure(art, hoodie, 0, true).get_data() != in_tee.get_data(), "S2: another top is another picture")
+	var kaki := _dressed()
+	kaki.set_id(&"bottom", &"kaki")
+	check(AthleteHead.figure(art, kaki, 0, true).get_data() != in_tee.get_data(), "S2: and so is another bottom")
+	var gown := _dressed()
+	gown.set_id(&"top", &"grad_gown")
+	var gown_kaki := gown.duplicate_look()
+	gown_kaki.set_id(&"bottom", &"kaki")
+	check_eq(AthleteHead.figure(art, gown, 0, true).get_data(), AthleteHead.figure(art, gown_kaki, 0, true).get_data(), "S2: a full-body top hides the bottom")
+	check_eq(in_tee.get_size(), jersey.get_size(), "S2: in the same box as the jersey's figure")
+	var skin_keys := catalog.skin_key
+	var layer := (load(AthleteHead.OUTFIT_PATH % [&"top", &"tee"]) as Texture2D).get_image()
+	var clash := false
+	for y in layer.get_height():
+		for x in layer.get_width():
+			var c := layer.get_pixel(x, y)
+			clash = clash or (c.a > 0.5 and Color(c.r, c.g, c.b) in Array(skin_keys))
+	check(not clash and layer.get_size() == Vector2i(art.frame_size()), "S2: a layer is one frame and uses none of the skin's key colours")
+	check(stage.athlete().outfit, "S2: the stage asks for the look's clothes")
+
+
 func _test_wardrobe_sport() -> void:
 	var screen := (load(WARDROBE) as PackedScene).instantiate() as WardrobeScreen
 	screen.settings_path = "user://character_sync_ui_test.cfg"
@@ -332,12 +370,26 @@ func _test_wardrobe_sport() -> void:
 	await ticks(1)
 	check(stage.sport and stage.athlete().visible and not stage.doll().visible, "S2: Thể thao puts the athlete on the platform")
 	check(not (screen.find_child("RotateLeft", true, false) as Control).visible, "S2: and hides the turn buttons")
-	check_eq(stage.athlete().texture().get_image().get_data(), AthleteHead.figure(VersusArt.new(), _dressed(), 0).get_data(), "S2: wearing the look being tried")
+	check_eq(stage.athlete().texture().get_image().get_data(), AthleteHead.figure(VersusArt.new(), _dressed(), 0, true).get_data(), "S2: wearing the look being tried")
+	_check_sport_outfits(stage)
+	for on: bool in [true, false]:
+		stage.set_sport(on)
+		await ticks(1)
+		var mode := "Thể thao" if on else "Đi học"
+		check(absf(modes.get_global_rect().get_center().x - stage.get_global_rect().get_center().x) <= 1.0, "S2: the two modes are centred on the stage (%s)" % mode)
+		stage.show_look(_dressed(), "Quỳnh", 2, "Thủ khoa")
+		await ticks(2)
+		var tag_top := INF
+		for label: Label in [stage.tag().get_node("Tag"), stage.tag().get_node("Title")]:
+			check(label.visible, "S2: the tag shows its %s" % label.name)
+			tag_top = minf(tag_top, label.get_global_rect().position.y)
+		check(modes.get_global_rect().end.y <= tag_top, "S2: and stay clear of the name tag and its title (%s: %s, %s)" % [mode, modes.get_global_rect().end.y, tag_top])
+	stage.set_sport(true)
 	check_eq(stage.athlete().feet().y, float(WardrobeStage.PLATFORM_Y + 4), "S2: standing where the paperdoll stands")
 	var hatless := _dressed()
 	hatless.set_id(&"accessory", &"")
 	stage.show_look(hatless, "Quỳnh", 2, "")
-	check_eq(stage.athlete().texture().get_image().get_data(), AthleteHead.figure(VersusArt.new(), hatless, 0).get_data(), "S2: and changes at once with a try-on")
+	check_eq(stage.athlete().texture().get_image().get_data(), AthleteHead.figure(VersusArt.new(), hatless, 0, true).get_data(), "S2: and changes at once with a try-on")
 	(modes.find_child("SchoolMode", false, false) as Button).button_pressed = true
 	await ticks(1)
 	check(not stage.sport and stage.doll().visible and (screen.find_child("RotateLeft", true, false) as Control).visible, "S2: Đi học brings the doll and the turn buttons back")
