@@ -80,6 +80,18 @@ func _test_card_page() -> void:
 	check(_text_in(screen.find_child("Today", true, false)).contains("32 / 60 ĐRL") and _text_in(screen.find_child("Today", true, false)).contains("4/5"),
 			"Hôm nay: today's ĐRL and the week's check-ins")
 	check(_text_in(screen.find_child("Profile", true, false)).contains("Năm 2"), "The Hồ sơ strip shows the year")
+	# The year leads the box on a highlight band, and the five years are a track (owner, 2026-12-08).
+	var band := screen.find_child("YearBand", true, false) as PanelContainer
+	check(band != null and (band.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color == WardrobeScreen.HIGHLIGHT, "The year sits on a highlight band")
+	check_eq((band.find_child("Year", true, false) as Label).text, "Năm 2", "naming the year")
+	var year_badge := band.find_children("*", "TextureRect", true, false)[0] as TextureRect
+	check(year_badge.texture == OverheadLabels.BADGES[2] and year_badge.size == Vector2(18, 18), "beside its badge at twice its size")
+	for i in 5:
+		var frame := screen.find_child("Year%d" % (i + 1), true, false) as PanelContainer
+		var slot := frame.get_child(0) as TextureRect
+		check(slot.texture == (OverheadLabels.BADGES[i + 1] if i < 2 else WardrobeScreen.LOCK), "Track %d: the badge of a year reached, a lock for one ahead" % (i + 1))
+		check_eq(slot.modulate, Color.WHITE, "drawn at full strength (no alpha, UI_STYLE §1)")
+		check_eq((frame.get_theme_stylebox(&"panel") as StyleBoxFlat).border_color == WardrobeScreen.INK, i == 1, "Only the current year is framed in ink (%d)" % (i + 1))
 	_fits_all(screen, "Thẻ SV")
 	ContrastSupport.check_text(self, screen.find_child("CardPage", true, false), "Thẻ SV", [card])
 	(screen.find_child("ChangeTitle", true, false) as Button).pressed.emit()

@@ -31,7 +31,7 @@
 | 2 | Bắt đầu buổi | **Đổi 23/11:** bỏ "giờ học chính". Mọi buổi như nhau: có người ngồi vào thì **đếm ngược 60 giây**, thiếu người thì **NPC bạn học** lấp cho đủ **12** |
 | 3 | Cách trả lời | **2 hiệp/buổi** (đổi 24/11: bỏ hiệp 3 chạy thảm): (1) bấm đáp án 4 ô màu · (2) **giơ tay giành quyền** (Space; sai thì nhường người thứ 2) |
 | 4 | Nội dung câu hỏi | ~**70% IT dễ–vừa**, ~**30% đời sống UIT**; **đổi môn theo thứ** (mục 2) |
-| 5 | Phần thưởng | **Sổ điểm + điểm danh** (đủ buổi → qua môn → **bằng khen** trong hồ sơ; bằng khen chưa làm, mục 2) + **danh hiệu trên đầu** cho top tuần (vd "Thủ khoa Mạng") + **ĐRL**: buổi trọn vẹn +5, top 3 buổi +3, học cùng bạn +20%, tối đa 2 buổi/ngày; Thủ khoa tuần +10 ([PROGRESSION.md](PROGRESSION.md) §2.2). Không dùng phụ kiện cho lớp học |
+| 5 | Phần thưởng | **Sổ điểm + điểm danh** (đủ buổi → qua môn → **bằng khen** trong hồ sơ; bằng khen chưa làm, mục 2) + **danh hiệu** cho top tuần (vd "Thủ khoa Mạng") + **ĐRL**: buổi trọn vẹn +5, top 3 buổi +3, học cùng bạn +20%, tối đa 2 buổi/ngày; Thủ khoa tuần +10 ([PROGRESSION.md](PROGRESSION.md) §2.2). Không dùng phụ kiện cho lớp học |
 | 6 | Chỗ ngồi | Chỉ để ngồi, **ai vào trước chọn trước**, không ảnh hưởng điểm |
 | 7 | Vị trí | **Tòa C**, phòng nội thất đầu tiên của tòa C. Gần 2 sân bóng rổ sau tòa C, nên khu C thành điểm tụ tập |
 | 8 | Bố cục phòng | **Phòng học CLC nhà C** theo UIT Tour 360 (mục 3) |
@@ -162,7 +162,7 @@ Mỗi tính năng phải phục vụ ít nhất một động lực. Không ph�
 | Động lực | Người chơi cảm thấy | Tính năng phục vụ |
 |---|---|---|
 | **Năng lực** | "Mình biết câu này!" | Câu dễ–vừa; thầy đọc trước rồi mới tính giờ (mục 5); sổ điểm ≥ 50%; qua môn; bằng khen |
-| **So kè xã hội** | "Mình hơn bạn kia 200 điểm" | Bảng tạm sau mỗi câu; "cách hạng trên X điểm"; bục top 3; danh hiệu tuần trên đầu; người đứng xem ở cửa |
+| **So kè xã hội** | "Mình hơn bạn kia 200 điểm" | Bảng tạm sau mỗi câu; "cách hạng trên X điểm"; bục top 3; danh hiệu tuần trên thẻ; người đứng xem ở cửa |
 | **Bất ngờ** | "Ơ, câu vàng!" | Câu vàng, điểm danh bất chợt |
 | **Hài thể chất** | "Ai giơ tay nhanh thế!" | Giơ tay giành quyền, đoán Đúng/Sai bạn đang trả lời, NPC ngủ gật |
 

@@ -325,8 +325,8 @@ func _test_server() -> void:
 		return room_b.players.get_node_or_null(str(a_id)) as RemotePlayer if room_b != null else null
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return seen_by_b.call() != null and seen_by_b.call().title == DailyRules.TITLE), "The other client receives it")
-	check(seen_by_b.call().overhead().title() == DailyRules.TITLE and seen_by_b.call().overhead().display_name() == "Minh Khoa",
-			"and shows it over the name")
+	check(seen_by_b.call().overhead().title().is_empty() and seen_by_b.call().overhead().display_name() == "Minh Khoa",
+			"and keeps it for the card: over the head is the name alone (owner, 2026-12-08)")
 	check(server.daily.title_of(net_b.api.get_unique_id()).is_empty(), "The other player has no title")
 
 	# The finished day is in the ĐRL ledger (ServerDrl, after a saved round), and the title is kept for good (PD-081).
@@ -343,7 +343,7 @@ func _test_server() -> void:
 			and int(lists.back()[0].done) == 0 and str(lists.back()[0].title) == DailyRules.TITLE,
 			"A month without the challenges keeps the title")
 	check_eq(room.player_node(a_id).title, DailyRules.TITLE, "on the player's node")
-	check(seen_by_b.call().title == DailyRules.TITLE and seen_by_b.call().overhead().title() == DailyRules.TITLE, "and for the other client")
+	check(seen_by_b.call().title == DailyRules.TITLE and seen_by_b.call().overhead().title().is_empty(), "and for the other client")
 	check(server.daily.title_of(net_b.api.get_unique_id()).is_empty(), "A player who never finished a day still has none")
 	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)

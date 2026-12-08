@@ -79,7 +79,7 @@ func _ready() -> void:
 	info.add_theme_constant_override(&"separation", 4)
 	rows.add_child(info)
 	_badge = TextureRect.new()
-	_badge.custom_minimum_size = Vector2(14, 14)
+	_badge.custom_minimum_size = Vector2(18, 18)
 	_badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

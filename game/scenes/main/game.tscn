@@ -26,7 +26,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/room_panel.tscn" id="20_room_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_screen.tscn" id="21_room_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/chat_panel.tscn" id="22_chat"]
-[ext_resource type="PackedScene" path="res://scenes/ui/emote_bar.tscn" id="23_emote_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/invite_card.tscn" id="p2_invite_card"]
 [ext_resource type="PackedScene" path="res://scenes/ui/invite_badge.tscn" id="p98_invite_badge"]
 [ext_resource type="PackedScene" path="res://scenes/ui/clap_card.tscn" id="p94_clap_card"]
@@ -76,7 +75,7 @@
 [ext_resource type="Script" path="res://scripts/ui/bubble_arranger.gd" id="chat_arranger"]
 [ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="p91_transition"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "emote_bar", "invite_card", "invite_badge", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "bubble_arranger")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "bubble_arranger")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -87,7 +86,6 @@ room_panel = NodePath("HUD/RoomPanel")
 quest_hud = NodePath("HUD/QuestHud")
 toast = NodePath("HUD/Toast")
 chat_panel = NodePath("HUD/ChatPanel")
-emote_bar = NodePath("HUD/EmoteBar")
 invite_card = NodePath("HUD/InviteCard")
 invite_badge = NodePath("HUD/InviteBadge")
 clap_card = NodePath("HUD/ClapCard")
@@ -149,7 +147,7 @@ metadata/note = "UI sounds (audit 2026-11-24): watches the buttons under HUD; th
 [node name="InteractHints" parent="HUD" instance=ExtResource("12_hints")]
 
 [node name="ObjectivePointer" parent="HUD" node_paths=PackedStringArray("avoid") instance=ExtResource("13_pointer")]
-avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel"), NodePath("../ChatPanel"), NodePath("../EmoteBar"), NodePath("../KeyHints"), NodePath("../ClockPanel")]
+avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel"), NodePath("../ChatPanel"), NodePath("../KeyHints"), NodePath("../ClockPanel")]
 
 [node name="RoomPanel" parent="HUD" instance=ExtResource("20_room_panel")]
 
@@ -162,9 +160,6 @@ metadata/note = "Graduation (G12b, Figma 29): the banner, and confetti in the gr
 below = NodePath("../ClockPanel")
 
 [node name="ChatPanel" parent="HUD" instance=ExtResource("22_chat")]
-visible = false
-
-[node name="EmoteBar" parent="HUD" instance=ExtResource("23_emote_bar")]
 visible = false
 
 [node name="InviteCard" parent="HUD" instance=ExtResource("p2_invite_card")]

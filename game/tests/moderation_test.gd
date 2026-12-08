@@ -9,7 +9,6 @@ const MIGRATION_DB := "user://test_moderation_v5.db"
 const MINI_CARD := "res://scenes/ui/mini_card.tscn"
 const GAME_MENU := "res://scenes/ui/game_menu.tscn"
 const CHAT_PANEL := "res://scenes/ui/chat_panel.tscn"
-const EMOTE_BAR := "res://scenes/ui/emote_bar.tscn"
 
 var server: NetServer
 var clients: Array = []
@@ -284,11 +283,9 @@ func _test_client() -> void:
 	var net := NetClient.new()
 	cell.add_child(net)
 	var panel := (load(CHAT_PANEL) as PackedScene).instantiate() as ChatPanel
-	var bar := (load(EMOTE_BAR) as PackedScene).instantiate() as EmoteBar
 	cell.add_child(panel)
-	cell.add_child(bar)
 	await ticks(1)
-	var chat := ChatWiring.new(net, panel, bar, null, func() -> Player: return null, func() -> LevelPresence: return null)
+	var chat := ChatWiring.new(net, panel, null, func() -> Player: return null, func() -> LevelPresence: return null)
 	chat.set_hidden(7, true)
 	net.chat_received.emit(7, "Chi", "spam")
 	net.chat_received.emit(8, "An", "chào")

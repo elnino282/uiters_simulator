@@ -17,8 +17,8 @@ theme_type_variation = &"NameTag"
 
 [node name="Badge" type="TextureRect" parent="."]
 visible = false
-offset_right = 7.0
-offset_bottom = 7.0
+offset_right = 9.0
+offset_bottom = 9.0
 mouse_filter = 2
 stretch_mode = 2
 

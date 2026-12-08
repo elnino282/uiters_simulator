@@ -4,8 +4,9 @@ extends RefCounted
 ## Thẻ SV and Tủ đồ are the pages of the WardrobeScreen, Bản đồ the level's own map (it keeps its M key and MAP mode),
 ## and Bạn bè, Sổ tay and Cài đặt are pages of GameMenu, which also shows the tab bar over the open map. open(tab)
 ## closes whatever is open and opens the screen of that tab, so the player moves between tabs as in one menu. Esc while
-## exploring opens the first tab, I opens Tủ đồ. The pages hold the MENU mode; nothing pauses the game. Bản đồ that
-## cannot open (inside a building, or before the gate) says why in a toast and leaves the open tab as it is. Hovering a
+## exploring opens the first tab, I opens Tủ đồ. The pages hold the MENU mode; nothing pauses the game. Inside a
+## building Bản đồ is the campus map lent by the cached campus (LevelHost.away_map). Bản đồ that cannot open (a level
+## with no map at all, or before the gate) says why in a toast and leaves the open tab as it is. Hovering a
 ## place in the map's column rings that building on the map.
 
 ## Where the level's map is drawn while the menu's bar is over it: under the tab bar, left of the exploration column.
@@ -44,11 +45,12 @@ func _init(mode_controller: ModeController, game_menu: GameMenu, wardrobe_screen
 	wardrobe.tab_requested.connect(func(tab: int) -> void: open(tab as GameMenu.Tab))
 
 
-## The level's map (null indoors) joins the menu: it is drawn under the tab bar, and the bar shows while it is open.
-func bind_level(level: LevelFacade) -> void:
+## The level's map, or `away_map` where the level has none (indoors: the cached campus's), joins the menu: it is drawn
+## under the tab bar, and the bar shows while it is open.
+func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	if _map != null and is_instance_valid(_map) and _map.visibility_changed.is_connected(_on_map_visibility):
 		_map.visibility_changed.disconnect(_on_map_visibility)
-	_map = level.campus_map
+	_map = level.campus_map if level.campus_map != null else away_map
 	if _map != null:
 		_map.set_panel(MAP_PANEL)
 		_map.visibility_changed.connect(_on_map_visibility)

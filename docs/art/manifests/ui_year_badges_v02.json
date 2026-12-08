@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_year_badges_v02",
+  "kind": "ui",
+  "status": "review",
+  "description": "9x9 school-year badges before a player's name and on the cards: years 1-4 (ink border, highlight fill #e5ac69, ink 3x5 digit with a 2 px margin) and the graduate badge (a bachelor's cap), told apart by the digit or shape, not only by colour (PROGRESSION §2.5). They replace the 7x7 badges of ui_g12_badges_v01, whose digits did not read (owner, 2026-12-08).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 9,
+    "height": 9,
+    "frame_width": 9,
+    "frame_height": 9
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model: game/art_source/ui_g12_v01/make_ui_g12.py (Claude Code, 2026-12-08).",
+  "rights": "Project-owned: drawn for Uiters by the project's own script.",
+  "reviewer": "Pending: project owner (drawn 2026-12-08, not yet reviewed)",
+  "files": [
+    {
+      "path": "game/assets/ui/progression/badge_year_1.png",
+      "role": "production",
+      "dimensions": {
+        "width": 9,
+        "height": 9,
+        "frame_width": 9,
+        "frame_height": 9
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/ui/progression/badge_year_2.png",
+      "role": "production",
+      "dimensions": {
+        "width": 9,
+        "height": 9,
+        "frame_width": 9,
+        "frame_height": 9
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/ui/progression/badge_year_3.png",
+      "role": "production",
+      "dimensions": {
+        "width": 9,
+        "height": 9,
+        "frame_width": 9,
+        "frame_height": 9
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/ui/progression/badge_year_4.png",
+      "role": "production",
+      "dimensions": {
+        "width": 9,
+        "height": 9,
+        "frame_width": 9,
+        "frame_height": 9
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/ui/progression/badge_year_grad.png",
+      "role": "production",
+      "dimensions": {
+        "width": 9,
+        "height": 9,
+        "frame_width": 9,
+        "frame_height": 9
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/ui/overhead_labels.tscn"
+  ]
+}

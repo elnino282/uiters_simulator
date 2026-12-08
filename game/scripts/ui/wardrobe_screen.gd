@@ -75,6 +75,8 @@ const TAB := Vector2(72, 28)
 const TAB_ICON := Rect2(1, 2, 24, 24)
 const LABEL_COLUMN := 56
 const ROAD_ROW := 17
+## A school-year badge (9×9) at twice its size, on Thẻ SV.
+const BADGE_SLOT := Vector2(18, 18)
 ## The tab of a category with nothing worn shows its category's icon in this dark tint (no alpha).
 const EMPTY_TINT := Color(0.55, 0.47, 0.4)
 ## The palette of Figma's "UI gỗ" variables.
@@ -90,6 +92,8 @@ const SOFT := Color("c49a6c")
 const HIGHLIGHT := Color("e5ac69")
 ## Đi học / Thể thao on the stage: small, so the athlete's feet stay clear.
 const MODE_FONT := 8
+## The top of Đi học / Thể thao on the stage: above the name tag and its title in both modes.
+const MODES_Y := 4.0
 const KEY := Color("c46c56")
 const DONE := Color("527a49")
 const PROGRESS := Color("a4bb72")
@@ -414,7 +418,9 @@ func _refresh_card() -> void:
 		var reached := badge > i
 		var slot := _ui.badges[i] as TextureRect
 		slot.texture = BADGES[i + 1] if reached else LOCK
-		slot.modulate = Color.WHITE if reached else Color(1, 1, 1, 0.6)
+		var current := i == clampi(badge, 1, 5) - 1
+		(slot.get_parent() as PanelContainer).add_theme_stylebox_override(&"panel",
+				_box(PANEL if current else Color.TRANSPARENT, INK if current else Color.TRANSPARENT, 1, 1))
 	(_ui.drl_total as Label).text = str(drl)
 	var next := int(_drl.get("next_year_at", DrlRules.next_year_at(drl)))
 	(_ui.next_year as Label).text = "" if next < 0 else NEXT_YEAR_FORMAT % [next - drl,
@@ -687,11 +693,21 @@ func _build_profile() -> Control:
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
 	rows.add_theme_constant_override(&"separation", 6)
 	profile.add_child(rows)
-	var year_line := _profile_row(rows, "Năm học")
-	_ui.badge = _texture(null, Vector2(14, 14))
+	# The year leads the box on a highlight band: its badge at twice its size, then "Năm N" (owner, 2026-12-08).
+	var band := PanelContainer.new()
+	band.name = "YearBand"
+	band.add_theme_stylebox_override(&"panel", _box(HIGHLIGHT, INK, 1, 4))
+	rows.add_child(band)
+	var year_line := HBoxContainer.new()
+	year_line.add_theme_constant_override(&"separation", 6)
+	band.add_child(year_line)
+	_ui.badge = _texture(null, BADGE_SLOT)
 	year_line.add_child(_ui.badge)
-	_ui.year = _label("", 12, INK, true)
+	_ui.year = _label("", 13, INK, true)
+	_ui.year.name = "Year"
+	_ui.year.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	year_line.add_child(_ui.year)
+	year_line.add_child(_label("Năm học", 9, INK))
 	var title_line := _profile_row(rows, "Danh hiệu")
 	_ui.title = _label("", 10, INK, true)
 	_ui.title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -706,13 +722,16 @@ func _build_profile() -> Control:
 		category = _category_index(&"title")
 		show_page(Page.WARDROBE))
 	title_line.add_child(change)
+	# The five years as a track: the ones reached show their badge, the current one in an ink frame, the rest a lock.
 	var badge_line := _profile_row(rows, "Huy hiệu")
-	badge_line.add_theme_constant_override(&"separation", 8)
 	_ui.badges = []
 	for i in 5:
-		var slot := _texture(null, Vector2(14, 14))
+		var frame := PanelContainer.new()
+		frame.name = "Year%d" % (i + 1)
+		var slot := _texture(null, BADGE_SLOT)
+		frame.add_child(slot)
 		_ui.badges.append(slot)
-		badge_line.add_child(slot)
+		badge_line.add_child(frame)
 	return profile
 
 
@@ -852,7 +871,13 @@ func _build_stage() -> Control:
 		mode_button.button_group = mode_group
 		mode_button.focus_mode = Control.FOCUS_NONE
 		modes.add_child(mode_button)
-	modes.position = Vector2(roundf((WardrobeStage.SIZE.x - modes.get_combined_minimum_size().x) / 2.0), 6)
+	# Not in a container: it takes its own minimum size and is centred again whenever that changes (the theme's fonts
+	# are known only in the tree).
+	var place := func() -> void:
+		modes.size = modes.get_combined_minimum_size()
+		modes.position = Vector2(roundf((WardrobeStage.SIZE.x - modes.size.x) / 2.0), MODES_Y)
+	modes.minimum_size_changed.connect(place)
+	modes.ready.connect(place)
 	for step: int in [-1, 1]:
 		var button := Button.new()
 		button.name = "RotateLeft" if step < 0 else "RotateRight"

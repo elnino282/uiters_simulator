@@ -156,7 +156,7 @@ func _test_map_tab() -> void:
 	map.set_panel(MenuWiring.MAP_PANEL)
 	await _tap_key(KEY_ESCAPE)
 	check(not map.visible and not menu.visible and gameplay.modes.is_exploring(), "Esc closes the map and the bar")
-	# Inside a building there is no campus map: Bản đồ says so and the open tab stays (UX audit 2026-12-02).
+	# A level with no map at all (no cached campus to lend one): Bản đồ says so and the open tab stays (UX audit 2026-12-02).
 	var indoors := LevelFacade.new()
 	game.menu.bind_level(indoors)
 	check(game.menu.open(GameMenu.Tab.SETTINGS), "Cài đặt opens indoors")
@@ -240,11 +240,16 @@ func _test_exploration_and_notebook() -> void:
 	var quest := gameplay.quest_tracker.quests()[0]
 	check_eq(str(page.get_node("%QuestTitle").get(&"text")), quest.title, "It names the quest")
 	check_eq(page.get_node("%Steps").get_child_count(), quest.objectives.size(), "with one line per step")
-	check_eq(str(page.get_node("%ExplorePercent").get(&"text")), "%d %%" % places.percent(gameplay.state.visited), "the exploration share")
+	check_eq(str(page.get_node("%ExplorePercent").get(&"text")), "%d%%" % places.percent(gameplay.state.visited), "the exploration share")
 	check_eq(page.get_node("%NotebookPlaces").get_child_count(), places.names.size(), "every place")
 	check_eq((page.get_node("%NotebookBar") as UiProgressBar).percent, places.percent(gameplay.state.visited), "and the bar")
 	check_eq(page.get_node("%Records").get_child_count(), 4, "and four bests")
-	check_eq(_texts(page.get_node("%Records").get_child(0)), ["Chưa chơi", "Kỷ lục ném bóng"], "A best that does not exist yet says so")
+	var first_tile := page.get_node("%Records").get_child(0)
+	check_eq(_texts(first_tile), ["—", "Kỷ lục ném bóng"], "A best that does not exist yet is a dash over its name")
+	var tile_labels := first_tile.find_children("*", "Label", true, false)
+	check_eq([(tile_labels[0] as Label).theme_type_variation, (tile_labels[1] as Label).theme_type_variation], [&"UiSection", &"Label"],
+			"A tile is its number in the section type over its caption, a dash included (owner, 2026-12-08)")
+	check_eq((page.get_node("%Records") as GridContainer).get_theme_constant(&"h_separation"), 8, "with the tiles 8 px apart")
 	ContrastSupport.check_text(self, page, "Sổ tay")
 	game.menu.close()
 	# In a room Thành tích starts with the year and the ĐRL; once the quests are done, today's challenges replace

@@ -8610,10 +8610,10 @@ title = "Sân bóng rổ"
 
 [node name="BadmintonCourts" type="Node2D" parent="World"]
 y_sort_enabled = true
-metadata/note = "UIT Badminton entry points (PD-074 part b) at the two court areas, each at its Sign on the paved end of the area (owner 2026-12-02); the areas are those the owner named as the badminton courts on 2026-11-27 (ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, CAMPUS_REFERENCE.md); provisional, not surveyed. The painted courts and nets are BadmintonCourtMarkings1/2 (display only)."
+metadata/note = "UIT Badminton entry points (PD-074 part b) at the two court areas, each at its Sign on the east end of the area, the side a player walking from Tòa B reaches first: court 1 on the paved corner between the two areas, court 2 at its east tip by the diagonal road (owner 2026-12-08); the areas are those the owner named as the badminton courts on 2026-11-27 (ground v02 court_or_plaza_4a61f474 and court_or_plaza_1355dcb5, CAMPUS_REFERENCE.md); provisional, not surveyed. The painted courts and nets are BadmintonCourtMarkings1/2 (display only)."
 
 [node name="Court1" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(-2156, -2064)
+position = Vector2(-2006, -1920)
 subject_id = &"court_badminton_1"
 prompt = "Chơi cầu lông"
 marker_height = 78.0
@@ -8621,7 +8621,7 @@ game_id = &"badminton"
 court_id = &"loc_badminton_court_1"
 
 [node name="Court2" parent="World/BadmintonCourts" instance=ExtResource("105_minigame_entry")]
-position = Vector2(-2068, -1783)
+position = Vector2(-1908, -1884)
 subject_id = &"court_badminton_2"
 prompt = "Chơi cầu lông"
 marker_height = 78.0
@@ -8629,11 +8629,11 @@ game_id = &"badminton"
 court_id = &"loc_badminton_court_2"
 
 [node name="Sign1" parent="World/BadmintonCourts" instance=ExtResource("120_minigame_sign")]
-position = Vector2(-2156, -2064)
+position = Vector2(-2006, -1920)
 title = "Sân cầu lông"
 
 [node name="Sign2" parent="World/BadmintonCourts" instance=ExtResource("120_minigame_sign")]
-position = Vector2(-2068, -1783)
+position = Vector2(-1908, -1884)
 title = "Sân cầu lông"
 
 [node name="FootballPitch" type="Node2D" parent="World"]

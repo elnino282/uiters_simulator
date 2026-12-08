@@ -1,11 +1,10 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/chat_panel_test.gd
-## G2c UI (Figma 57:76): the chat box (open, send, close, Esc, log), the emote bar and key hints, the name tag and
+## G2c UI (Figma 57:76): the chat box (open, send, close, Esc, log), the key hints, the name tag and
 ## chat bubble above a head, and the shell flow against a real server: joining shows the chat and "Bạn"; typing holds
 ## MENU so the player stands still; Esc closes the chat without pausing; a dialogue hides the bottom HUD.
 
 const CHAT_PANEL := "res://scenes/ui/chat_panel.tscn"
-const EMOTE_BAR := "res://scenes/ui/emote_bar.tscn"
 const KEY_HINTS := "res://scenes/ui/key_hints.tscn"
 const OVERHEAD := "res://scenes/ui/overhead_labels.tscn"
 const TOUCH_HUD := "res://scenes/ui/touch/campus_touch_hud.tscn"
@@ -183,7 +182,7 @@ func _test_bottom_layout() -> void:
 	cell.size = Vector2(640, 360)
 	root.add_child(cell)
 	var rects: Array[Rect2] = []
-	for path in [CHAT_PANEL, EMOTE_BAR, KEY_HINTS]:
+	for path in [CHAT_PANEL, KEY_HINTS]:
 		var node := (load(path) as PackedScene).instantiate() as Control
 		cell.add_child(node)
 	await ticks(3)
@@ -194,15 +193,14 @@ func _test_bottom_layout() -> void:
 		check(SAFE.encloses(rect), "%s stays in the safe margin (%s)" % [control.name, rect])
 		check_eq(rect.position, rect.position.round(), control.name + " sits on whole pixels")
 		check_eq(rect.end.y, 352.0, control.name + " stands 8 px above the bottom")
-	for index in 3:
+	for index in 2:
 		check_eq((cell.get_child(index) as Control).theme_type_variation, &"HudChip", "%s is a thin line" % cell.get_child(index).name)
 		check(rects[index].size.y <= 26.0, "%s is at most 26 px tall (%s)" % [cell.get_child(index).name, rects[index].size])
-	check(rects[0].end.x < rects[1].position.x and rects[1].end.x < rects[2].position.x, "Chat, emote bar and key hints do not overlap")
+	check(rects[0].end.x < rects[1].position.x, "Chat and key hints do not overlap")
 	check_eq(rects[0].position.x, 8.0, "The chat box starts 8 px from the left")
-	check_eq(rects[1].get_center().x, 320.0, "The emote bar is centred")
-	check_eq(rects[2].end.x, 632.0, "The key hints end 8 px from the right")
+	check_eq(rects[1].end.x, 632.0, "The key hints end 8 px from the right")
 	# The key hints always spell the keys out (owner, 2026-12-07).
-	var hints := cell.get_child(2) as KeyHints
+	var hints := cell.get_child(1) as KeyHints
 	var map_label := hints.get_node("Row/MapLabel") as Control
 	var menu_label := hints.get_node("Row/MenuLabel") as Control
 	check(map_label.visible and menu_label.visible, "The key hints say what M and Esc do")
@@ -211,21 +209,11 @@ func _test_bottom_layout() -> void:
 	hints.set_map_available(true)
 	await ticks(1)
 	check(map_label.visible and hints.get_global_rect().end.x == 632.0, "and back outdoors it is, still in the corner (%s)" % hints.size)
-	var bar := cell.get_child(1) as EmoteBar
-	check_eq(Array(EmoteBar.LINES), ["Chào!", "Tới ngay", "Chờ chút", "Hay quá!"], "The owner's four quick lines (2026-12-07)")
-	check_eq((bar.get_node("Rows/Title") as Label).text, "Nói với phòng", "The bar says whom it speaks to")
-	var slots := bar.get_node("%Row").get_children()
-	check_eq(slots.map(func(s: Button) -> String: return s.tooltip_text), Array(EmoteBar.LINES), "Each slot names its line")
-	for index in slots.size():
-		var slot := slots[index] as Button
-		check_eq(slot.size, Vector2(22, 22), "Slot %d is 22 px square" % index)
-		check_eq((slot.icon as AtlasTexture).region, Rect2(16 * EmoteBar.ICONS[index], 0, 16, 16), "and shows its icon of the strip")
-		check_eq(slot.focus_mode, Control.FOCUS_NONE, "and never takes the focus from the world")
-	var chosen := record(bar.line_chosen)
-	(slots[1] as Button).pressed.emit()
-	check_eq(chosen, [["Tới ngay"]], "A press on a slot chooses its line")
+	# Nói nhanh lives in the chat box alone (owner, 2026-12-08): the bottom of the HUD has no bar for it.
+	check_eq(Array(ChatPanel.QUICK_LINES), ["Chào!", "Tới ngay", "Chờ chút", "Hay quá!"], "The owner's four quick lines (2026-12-07)")
+	check_eq(cell.find_children("*", "PanelContainer", false, false).size(), 2, "Two chips at the bottom: the chat box and the key hints")
 	var keys: Array = cell.find_children("*", "KeyCap", true, false)
-	check_eq(keys.map(func(k: KeyCap) -> String: return k.text), ["Enter", "M", "Esc"], "Keys Enter, M and Esc (the emote bar has no key: T opens the chat)")
+	check_eq(keys.map(func(k: KeyCap) -> String: return k.text), ["Enter", "M", "Esc"], "Keys Enter, M and Esc")
 	for key: KeyCap in keys:
 		check(key.size.y == KeyCap.HEIGHT and int(key.size.x) % 2 == 0, "Key %s is 19 px tall with an even width (%s)" % [key.text, key.size])
 		check(text_width(key.text) <= key.size.x - 2.0 * (KeyCap.PADDING + 1.0), "Key %s fits its text" % key.text)
@@ -333,28 +321,22 @@ func _test_composer() -> void:
 	cell.free()
 
 
-## On touch (Figma A08, owner 2026-12-01): the chat box folded to its last lines, the emote grid, the stick and the
+## On touch (Figma A08, owner 2026-12-01): the chat box folded to its last lines, the stick and the
 ## right buttons share the bottom without overlapping; the Chat button carries the unread count.
 func _test_touch_layout() -> void:
 	var cell := Control.new()
 	cell.size = Vector2(640, 360)
 	root.add_child(cell)
 	var chat := (load(CHAT_PANEL) as PackedScene).instantiate() as ChatPanel
-	var bar := (load(EMOTE_BAR) as PackedScene).instantiate() as EmoteBar
 	var hud := (load(TOUCH_HUD) as PackedScene).instantiate() as CampusTouchHud
-	for node in [chat, bar, hud]:
+	for node in [chat, hud]:
 		cell.add_child(node)
 	chat.set_touch_enabled(true)
-	bar.set_touch_enabled(true)
 	hud.configure(true, true, true, true)
 	chat.unread_changed.connect(hud.set_chat_unread)
 	chat.add_message("Minh Anh", "ra sân bóng không?")
 	await ticks(3)
-	var slots := bar.get_node("%Row").get_children()
-	check(slots.all(func(s: Button) -> bool: return s.size.x >= 44.0 and s.size.y >= 44.0), "The quick lines are finger-sized on touch")
-	check_eq(slots.map(func(s: Button) -> String: return s.text), Array(EmoteBar.LINES), "with the line written out")
-	check_eq((bar.get_node("%Row") as GridContainer).columns, 2, "in a 2×2 grid")
-	var rects := {"chat": chat.get_global_rect(), "emotes": bar.get_global_rect(),
+	var rects := {"chat": chat.get_global_rect(),
 			"stick": (hud.get_node("%Stick") as Control).get_global_rect(),
 			"buttons": (hud.get_node("RightButtons") as Control).get_global_rect()}
 	for key: String in rects:
@@ -366,9 +348,6 @@ func _test_touch_layout() -> void:
 	check_eq(hud.chat_unread(), 1, "The Chat button counts the unread message")
 	chat.open()
 	check_eq(hud.chat_unread(), 0, "and clears once the chat opens")
-	bar.set_touch_enabled(false)
-	await ticks(1)
-	check(slots.all(func(s: Button) -> bool: return s.size.y == 22.0), "Back on a keyboard the slots are one row again")
 	cell.free()
 
 
@@ -381,9 +360,8 @@ func _test_chat_settings() -> void:
 	cell.size = Vector2(640, 360)
 	root.add_child(cell)
 	var panel := (load(CHAT_PANEL) as PackedScene).instantiate() as ChatPanel
-	var bar := (load(EMOTE_BAR) as PackedScene).instantiate() as EmoteBar
 	var net := NetClient.new()
-	for node in [panel, bar, net]:
+	for node in [panel, net]:
 		cell.add_child(node)
 	await ticks(1)
 	panel.add_message("Lan", "ai lên Tòa A không", true, "Tòa A")
@@ -400,7 +378,7 @@ func _test_chat_settings() -> void:
 	var player := (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as Player
 	cell.add_child(player)
 	await ticks(1)
-	var chat := ChatWiring.new(net, panel, bar, null, func() -> Player: return player, func() -> LevelPresence: return null)
+	var chat := ChatWiring.new(net, panel, null, func() -> Player: return player, func() -> LevelPresence: return null)
 	chat.apply_settings(local)
 	check(not panel.is_text_large(), "By default the text is normal")
 	net.system_message.emit("Chi đã vào phòng")
@@ -468,7 +446,7 @@ func _test_shell_flow() -> void:
 	(game.room_screen.get_node("%NameInput") as LineEdit).text = "Lan"
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.visible), "Joining shows the chat box")
-	check(game.key_hints.visible and game.emote_bar.visible, "the key hints and the emote bar")
+	check(game.key_hints.visible and game.get_node_or_null("HUD/EmoteBar") == null, "and the key hints; the HUD has no quick-line bar (owner, 2026-12-08)")
 	var player := game.gameplay.player
 	check_eq(player.overhead().display_name(), "Bạn", "'Bạn' shows above the player")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return player.global_position.distance_to(spawn) >= 24.0),
@@ -504,10 +482,13 @@ func _test_shell_flow() -> void:
 	await ticks(10)
 	check(not Input.is_action_pressed(&"move_up") and player.global_position == before, "does not walk the player when the chat closes")
 	check(not paused and not (game.get_node("HUD/PauseMenu") as Control).visible, "without opening the pause menu")
-	# Right after a line (owner, 2026-12-01: three at once, then one a second): the emote is not refused.
-	game.emote_bar.choose(0)
-	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().ends_with("Lan: Chào!")), "An emote slot sends its line through the chat, even right after a message")
-	check(player.overhead().bubble_text() == "Chào!" and modes.is_exploring(), "into a bubble, without opening the chat box")
+	# Right after a line (owner, 2026-12-01: three at once, then one a second): the quick line is not refused.
+	chat.open()
+	chat.send_quick(ChatPanel.QUICK_LINES[0])
+	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().ends_with("Lan: Chào!")), "A quick line of the chat box goes through the chat, even right after a message")
+	check_eq(player.overhead().bubble_text(), "Chào!", "into a bubble")
+	await _press(&"pause")
+	check(not chat.is_open() and modes.is_exploring(), "and Esc closes the box again")
 	# A lost connection picked up again rejoins the same room: the lines stay (P1-9); another room starts empty.
 	var lines := chat.log_text()
 	game._on_room_joined(RoomRules.PUBLIC_CODE)
@@ -515,11 +496,11 @@ func _test_shell_flow() -> void:
 	game._on_room_joined("ABC234")
 	check_eq(chat.log_text(), "", "Another room starts with an empty chat")
 	game._on_room_joined(RoomRules.PUBLIC_CODE)
-	check_eq(chat.unread(), 0, "The player's own emote is not unread")
+	check_eq(chat.unread(), 0, "The player's own quick line is not unread")
 
 	modes.request(ModeController.Mode.DIALOGUE)
 	await ticks(1)
-	check(not chat.visible and not game.emote_bar.visible and not game.key_hints.visible, "A dialogue hides the bottom HUD")
+	check(not chat.visible and not game.key_hints.visible, "A dialogue hides the bottom HUD")
 	await _press(&"chat_open")
 	check(not chat.is_open(), "and chat cannot open during it")
 	modes.release(ModeController.Mode.DIALOGUE)
@@ -528,7 +509,7 @@ func _test_shell_flow() -> void:
 
 	server.stop()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not chat.visible), "Losing the server hides the chat box")
-	check(not game.emote_bar.visible and player.overhead().display_name() == "", "the emote bar and the 'Bạn' tag")
+	check(player.overhead().display_name() == "", "and the 'Bạn' tag")
 	# A lost connection asks what to do (ConnectionScreen, audit 2026-11-24); the HUD is back once the player goes on.
 	check(game.connection_screen.visible and not game.key_hints.visible, "The connection screen holds the controls")
 	(game.connection_screen.get_node("%Offline") as Button).pressed.emit()

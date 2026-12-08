@@ -56,10 +56,8 @@ func _start() -> void:
 	net_c = chi.net as NetClient
 	var panel := (load("res://scenes/ui/chat_panel.tscn") as PackedScene).instantiate() as ChatPanel
 	(chi.holder as Node).add_child(panel)
-	var bar := (load("res://scenes/ui/emote_bar.tscn") as PackedScene).instantiate() as EmoteBar
-	(chi.holder as Node).add_child(bar)
 	chi["panel"] = panel
-	chi["chat"] = ChatWiring.new(net_c, panel, bar, null, func() -> Player: return null, func() -> LevelPresence: return null)
+	chi["chat"] = ChatWiring.new(net_c, panel, null, func() -> Player: return null, func() -> LevelPresence: return null)
 	game = (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
 	game.net.server_url = NetTestSupport.url(server)

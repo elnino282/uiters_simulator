@@ -29,7 +29,7 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 > - **Đăng nhập = thẻ sinh viên UIT.** Nền là ảnh Sân cờ của màn tiêu đề (`ui_title_flag_yard_v01`) dưới lớp phủ
 >   `#222034` alpha 0.50. Thẻ rộng 320, viền mực 2 px, nền giấy; dải đầu **xanh UIT `#0954d3`** (viền dưới `#0f2c96`)
 >   với chữ "UITERS" Uiters Pixel Bold 32 màu trắng và "THẺ SINH VIÊN"; ô ảnh thẻ là chân dung linh vật **Đậu Đậu** 88×88 đúng
->   từng pixel (`ui_portrait_dau_dau_v01`, đang chờ duyệt); hai dòng "Họ tên", "MSSV" để trống; nút "Đăng nhập bằng Google"; dòng "Dùng tài khoản Google bất kỳ" cạnh liên kết "Quyền riêng tư".
+>   từng pixel (`ui_portrait_dau_dau_v01`, đang chờ duyệt); hai dòng "Họ tên", "MSSV" để trống; nút "Đăng nhập bằng Google"; dưới nút chỉ còn liên kết "Quyền riêng tư" căn giữa.
 >   Không còn "v0.1" và "Chỉ nhận email @gm.uit.edu.vn". **Đây là ngoại lệ của mục 1** (không dùng xanh dương): xanh
 >   UIT chỉ dùng trên tấm thẻ này, đúng quy tắc "dải màu thương hiệu chỉ cho vật mang thương hiệu UIT" của STYLE_GUIDE.
 >   Thay cho khung Figma 56:42.
@@ -326,8 +326,10 @@ lần. Esc mở Thẻ SV, I mở thẳng Tủ đồ; I hoặc Esc đóng màn.
 
 #### Trang Thẻ SV
 
-- **Trái (240):** thẻ sinh viên 240×152, dưới là thẻ Hồ sơ (`UiCard`): Năm học, Danh hiệu kèm nút "Đổi" (mở Tủ đồ ở mục
-  Danh hiệu), Huy hiệu của năm năm.
+- **Trái (240):** thẻ sinh viên 240×152, dưới là thẻ Hồ sơ (`UiCard`): trên cùng là **dải Năm học** nền nhấn `#e5ac69`
+  viền mực 1 px, gồm huy hiệu năm ở 2× (18×18), chữ "Năm N" Bold 13 và nhãn "Năm học" bên phải; rồi Danh hiệu kèm nút "Đổi"
+  (mở Tủ đồ ở mục Danh hiệu); rồi **Huy hiệu** là dãy năm ô 18×18: năm đã đạt hiện huy hiệu, năm hiện tại có khung mực,
+  năm chưa tới hiện ổ khóa (không dùng alpha).
 - **Phải (304):** tổng ĐRL (Bold 20) và "Còn N ĐRL lên Năm X", thanh năm cao 8; thẻ **Hôm nay** (`UiCard`): "50 / 60 ĐRL",
   thanh cao 6, bảy ô điểm danh (ô đã điểm danh nền `#a4bb72`, hôm nay viền mực) và "2/5 ngày · +15 ĐRL"; rồi **Quà theo
   mốc ĐRL**: 9 hàng cao 17, không kẻ sọc. Chỉ mốc kế tiếp có nền `#e5ac69` và chữ "Tiếp theo"; mốc đã qua có ✓, mốc
@@ -344,7 +346,9 @@ Bên trái là sân khấu, bên phải là kho đồ, hai cột cách nhau 12 p
   - Bệ gỗ là elip 104×20: mặt `#c49a6c`, cạnh và bóng `#674c3b`.
   - Paperdoll phóng ×5, đứng giữa bệ, có bảng tên như ngoài thế giới. Nhân vật nhìn thẳng ra trước; nút `<` `>` 28×24 ở
     hai góc dưới xoay từng phần tư vòng. Mỗi lần mở màn, nhân vật lại nhìn thẳng.
-  - Trên cùng, giữa sân khấu: Đi học / Thể thao. Thể thao hiện vận động viên phóng ×2 và ẩn nút xoay.
+  - Trên cùng, căn giữa sân khấu (y 4, không đè bảng tên): Đi học / Thể thao. Thể thao hiện vận động viên phóng ×2 và
+    ẩn nút xoay. Vận động viên mặc đúng áo và quần đang thử (`char_athlete_outfit_v01`: 11 áo, 2 quần; lễ phục cử nhân
+    che quần); vào trận vẫn mặc áo đội. Balo, đồ cầm tay và thẻ không hiện ở Thể thao.
   - Khi mặc một món: nhân vật quay ra trước, nhảy 4 px trong 0,24 s, và 8 đốm chữ thập (`#fbfcff` / `#e5ac69`) bung
     từ bán kính 28 đến 64 px trong 0,4 s. Tab của danh mục đó nảy (scale 1,1).
 - **Tab danh mục:** 10 nút 72×28 xếp 5 cột × 2 hàng, mỗi nút có icon 24 px của món đang mặc và tên danh mục (9). Tooltip ghi
@@ -411,11 +415,9 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   giới một emoji trọn vẹn.
 - **Nói nhanh trong khung chat**: nút "Nói nhanh" cuối hàng nơi gửi mở ngăn "Gửi ngay cho phòng UIT" (hoặc "… riêng Lan") với bốn
   câu; bấm là gửi ngay tới nơi đó, bản nháp giữ nguyên. Bạn ngoại tuyến thì bốn nút khóa.
-- **Thanh Nói nhanh** (`EmoteBar`, `HudChip`, căn giữa đáy màn): một dòng gồm chữ "Nói với phòng" (`OnlineMeta`) rồi 4 ô 22×22 cách nhau 4 px (`EmoteSlot`: nút nền
-  `#dfbf8a`, viền 1 px `#987051`; rê chuột viền `#e5ac69`, đang bấm nền `#e5ac69`). Mỗi ô một icon 16×16, câu là tooltip:
-  bàn tay vẫy "Chào!", cửa có mũi tên "Tới ngay", đồng hồ cát "Chờ chút", ngôi sao "Hay quá!" (`EmoteBar.LINES`, chủ dự án
-  chọn 07/12). Icon lấy từ `ui_emote_icons_v01` (dải 96×16, vẽ bằng code, chủ dự án duyệt 02/12). Không có phím, không
-  nhận focus; chỉ hiện khi đã vào phòng và đang đi lại, ẩn khi khung chat mở.
+- **Không có thanh Nói nhanh trên HUD** (chủ dự án, 08/12): bốn câu "Chào!", "Tới ngay", "Chờ chút", "Hay quá!"
+  (`ChatPanel.QUICK_LINES`) chỉ gửi từ ngăn Nói nhanh của khung chat, trên máy tính lẫn cảm ứng. Đáy màn chỉ còn khung
+  chat (trái) và gợi ý phím (phải). Dải icon `ui_emote_icons_v01` hiện không dùng ở đâu.
 - **Vỗ tay** (`ui_clap_v01`, hai khung 16×16 vẽ bằng code, đổi mỗi 0,16 s, 2 giây): hiện giữa tên và bong bóng của người vỗ, cùng
   dáng giơ tay khi người đó đứng yên. Không âm thanh, không điểm.
 - **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline,
@@ -472,10 +474,10 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 `NotebookPage`, trang 560×270. Bên trái là việc cần làm và thành tích, bên phải là Khám phá (rộng 196).
 - **Việc cần làm** (`UiCard`, chiếm hết chỗ trống): tên nhiệm vụ, hoặc "Thử thách hôm nay · 1/3" (`UiSection`). Mỗi bước
   một hàng: dấu ✓ hoặc ô trống 10×10 (`UiCheckMark.boxed`), nội dung, rồi "Xong", "Đang làm" (Bold) hoặc "0/1".
-- **Thành tích:** lưới ô `UiTile` cao 40 trở lên, số ở trên (`UiSection`), nhãn ở dưới. Trong phòng có 6 ô, 3 cột: "Năm 2 /
-  250 ĐRL", "+50/60 / ĐRL hôm nay", "Kỷ lục ném bóng", "Piano", "Elo đối kháng", "Phụ kiện đã mở". Ngoài phòng không có
-  hai ô đầu, lưới 2 cột. Chưa có kết quả thì ghi "Chưa chơi".
-- **Khám phá** (`UiCard`): "20 %", thanh tiến độ, mỗi địa điểm một hàng có ✓ hoặc ô trống.
+- **Thành tích:** lưới ô `UiTile` cao 40 trở lên, cách nhau 8, số ở trên (`UiSection`), nhãn ở dưới (chữ mực;
+  `UiNote` trên ô không đủ tương phản 4,5:1). Trong phòng có 6 ô, 3 cột: "Năm 2 / 250 ĐRL", "+50/60 / ĐRL hôm nay", "Kỷ lục ném bóng", "Piano",
+  "Elo đối kháng", "Phụ kiện đã mở". Ngoài phòng không có hai ô đầu, lưới 2 cột. Chưa có kết quả thì số là "—".
+- **Khám phá** (`UiCard`): "20%" (viết liền như cột Bản đồ), thanh tiến độ, mỗi địa điểm một hàng có ✓ hoặc ô trống.
 
 ### Sổ tay cũ (phím J, không còn trong luồng chơi)
 
@@ -604,8 +606,9 @@ Tính theo công thức relative luminance của WCAG 2.x.
   "… · Xong" khi xong. Mỗi dòng phải vừa một hàng (`daily_test` kiểm bề rộng). Chip khi gập: "[Tab] Thử thách 1/3". Thẻ tự
   mở 4 giây khi danh sách tới và khi có thêm một thử thách xong; khi đó các hàng nháy nền `#e5ac69` 0,25 s như lúc đổi
   bước nhiệm vụ.
-- **Danh hiệu trên bảng tên:** nhãn giấy (`UiTagLabel`) nằm sát trên nhãn tên tối (`NameTag`), không có khe; bong bóng
-  chat nằm trên danh hiệu. Chỉ hiện khi có nhãn tên.
+- **Bảng tên chỉ có huy hiệu năm và tên.** Danh hiệu không hiện trên đầu nhân vật trong thế giới game; nó hiện ở Thẻ SV,
+  thẻ thu nhỏ và hình xem trước của Tủ đồ. Nhãn giấy (`UiTagLabel`) sát trên nhãn tên chỉ còn dùng cho trạng thái
+  "Đang đàn" và cho hình xem trước Tủ đồ. Huy hiệu năm 9×9 nằm trước tên, cách 2 px.
 - **Câu hướng dẫn ném:** mọi màn Ném bóng dùng một câu "Kéo lên phía rổ · thả để ném".
 
 ## 11. Lớp học
@@ -642,7 +645,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Màn kết quả** (màn 31): panel xếp hạng buổi học tại (88, 14) rộng 286, bảng xếp hạng môn (`PianoBoard`, hai tab) tại
   (382, 14). Dưới bảng buổi học: chip "Đã lưu · kỷ lục mới!" nền `#e5ac69`, hoặc "Đã lưu · cao nhất …" nền giấy; dòng
   "Tuần này: … điểm · hạng n"; dòng "Buổi đạt x/5".
-- **Danh hiệu Thủ khoa:** dùng nhãn giấy trên bảng tên như "Chăm chỉ"; chữ là "Thủ khoa <tên ngắn của môn>".
+- **Danh hiệu Thủ khoa:** chữ là "Thủ khoa <tên ngắn của môn>"; hiện ở cùng những chỗ như "Chăm chỉ" (Thẻ SV, thẻ thu nhỏ, Tủ đồ).
 
 ### Hiệp 2 (C4)
 
@@ -687,7 +690,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây và nút "N tin riêng"
   cao 44, không còn gì thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải mở kênh phòng; số tin phòng chưa đọc là huy hiệu ở góc trên
   phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
-  đó. Thanh Nói nhanh thành lưới 2×2 ô 78×44 có icon và chữ dưới chữ "Nói với phòng" (vẫn căn giữa), không đè khung chat, cần gạt hay lưới nút phải.
+  đó. Không có thanh Nói nhanh trên HUD; bốn câu nằm trong ngăn Nói nhanh của khung chat.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
   cảm ứng chỉ hiện sơ đồ mini và mẹo theo tên nút (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
   và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano

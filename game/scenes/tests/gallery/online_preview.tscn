@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/room_screen.tscn" id="2_room_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_panel.tscn" id="3_room_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/chat_panel.tscn" id="4_chat"]
-[ext_resource type="PackedScene" path="res://scenes/ui/emote_bar.tscn" id="5_emote_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/key_hints.tscn" id="6_key_hints"]
 [ext_resource type="PackedScene" path="res://scenes/ui/login_screen.tscn" id="7_login"]
 [ext_resource type="PackedScene" path="res://scenes/ui/character_screen.tscn" id="8_character"]
@@ -20,7 +19,7 @@ offset_right = 1920.0
 offset_bottom = 360.0
 mouse_filter = 2
 script = ExtResource("1_preview")
-samples = [NodePath("ScreenRoom/RoomScreen"), NodePath("ScreenHud/PrivatePanel"), NodePath("ScreenHud/SharedPanel"), NodePath("ScreenHud/ChatPanel"), NodePath("ScreenHud/EmoteBar"), NodePath("ScreenHud/KeyHints"), NodePath("ScreenLogin/LoginScreen"), NodePath("ScreenCharacter/CharacterScreen"), NodePath("ScreenWardrobe/WardrobeScreen"), NodePath("ScreenCourt/CourtMenu"), NodePath("ScreenShootout/ShootoutScreen"), NodePath("ScreenResult/ShootoutResult"), NodePath("ScreenPause/ShootoutScreen")]
+samples = [NodePath("ScreenRoom/RoomScreen"), NodePath("ScreenHud/PrivatePanel"), NodePath("ScreenHud/SharedPanel"), NodePath("ScreenHud/ChatPanel"), NodePath("ScreenHud/KeyHints"), NodePath("ScreenLogin/LoginScreen"), NodePath("ScreenCharacter/CharacterScreen"), NodePath("ScreenWardrobe/WardrobeScreen"), NodePath("ScreenCourt/CourtMenu"), NodePath("ScreenShootout/ShootoutScreen"), NodePath("ScreenResult/ShootoutResult"), NodePath("ScreenPause/ShootoutScreen")]
 room_screen = NodePath("ScreenRoom/RoomScreen")
 private_panel = NodePath("ScreenHud/PrivatePanel")
 shared_panel = NodePath("ScreenHud/SharedPanel")
@@ -71,8 +70,6 @@ offset_bottom = 133.0
 [node name="Players" type="Node2D" parent="ScreenHud"]
 
 [node name="ChatPanel" parent="ScreenHud" instance=ExtResource("4_chat")]
-
-[node name="EmoteBar" parent="ScreenHud" instance=ExtResource("5_emote_bar")]
 
 [node name="KeyHints" parent="ScreenHud" instance=ExtResource("6_key_hints")]
 
