@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## The pool playtest scene and its match screen (PD-102), through the real input pipeline: the setup card, the cue
 ## ball in hand on the break, aiming with the mouse (a tap, a drag) and the keys, the aiming guide, the power bar
 ## (a pull plays the shot, a short one and a lost pointer do not), the spin picker, the computer's turn, the pause,
-## the controls page, the end of a game, the stars kept on this device and a second game.
+## the controls page, the sounds of a break, the end of a game, the stars kept on this device and a second game.
 
 const SCENE := "res://scenes/minigames/pool/prototype.tscn"
 const TEST_SETTINGS := "user://test_pool_prototype_settings.cfg"
@@ -297,6 +297,9 @@ func _test_power_bar() -> void:
 	check(moved, "The balls on the table move with the match")
 	await _settle()
 	check(screen.game.sim.is_at_rest(), "The break comes to rest")
+	var heard := screen.audio.played
+	check(heard.has(&"cue") and heard.has(&"ball_hard") and heard.has(&"cushion"), "The stroke, the rack breaking and the cushions were heard")
+	check(heard.find(&"cue") < heard.find(&"ball_hard"), "the stroke first")
 	check(screen.tick_usec > 0, "The screen times its ticks for the playtest's readout")
 
 
@@ -396,6 +399,7 @@ func _test_finish_and_replay() -> void:
 	screen.game.forfeit(1)
 	await ticks(3)
 	check_eq(screen.hud.banner(), "THẮNG!", "The end is shouted over the table")
+	check(screen.audio.played.has(&"win"), "and heard")
 	check(screen.hud.status().contains("bạn thắng"), "The status line says the rival left and the player won")
 	check_eq(finished.size(), 0, "The table stays on show for a moment")
 	await ticks(PoolScreen.FINISH_TICKS + 2)
