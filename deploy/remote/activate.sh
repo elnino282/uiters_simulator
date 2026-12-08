@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Make an uploaded release live: backup the DB, switch `current`, recreate the stack, check health,
-# and roll back to the previous release if the check fails. Called by deploy/deploy.sh.
+# and roll back to the previous release if either of the last two fails. Called by deploy/deploy.sh.
 # Usage: activate.sh <version>
 set -euo pipefail
 # shellcheck source=deploy/remote/common.sh
@@ -16,19 +16,21 @@ if [[ -f "$APP_DIR/data/uiters.db" ]]; then
 	bash "$APP_DIR/releases/$ver/deploy/remote/backup.sh" "pre-$ver"
 fi
 
-switch_to "$ver"
-compose up -d --force-recreate --remove-orphans
+# Switch, recreate the stack and check it. Not left to `set -e`: a Compose error must reach the rollback below too.
+bring_up() {
+	switch_to "$1"
+	compose up -d --force-recreate --remove-orphans || { log "docker compose up failed for $1"; return 1; }
+	check_health "$1"
+}
 
-if ! check_health "$ver"; then
+if ! bring_up "$ver"; then
 	compose logs --tail 40 server caddy || true
 	if [[ "$prev" != none && "$prev" != "$ver" && -d "$APP_DIR/releases/$prev" ]]; then
 		log "rolling back to $prev"
-		switch_to "$prev"
-		compose up -d --force-recreate --remove-orphans
-		check_health "$prev" || log "previous release $prev is not healthy either"
+		bring_up "$prev" || log "previous release $prev is not healthy either"
 		purge_cdn
 	fi
-	die "release $ver failed its health check"
+	die "release $ver did not start or failed its health check"
 fi
 purge_cdn
 
