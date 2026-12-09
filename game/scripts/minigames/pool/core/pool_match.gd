@@ -7,12 +7,17 @@ extends RefCounted
 ## A turn: the seat whose turn it is may move the cue ball while it has it in hand (place_cue), then shoots (shoot).
 ## The balls run (MOVING) until they rest, the shot is judged, the table settles for a moment (SETTLE) and the next
 ## turn begins (AIM), or the game is over (FINISHED).
+##
+## Practice (`practice`): one player alone at the table. No turn passes, no shot is a foul, no group is taken and the
+## game never ends; a pocketed cue ball comes back in hand, and the fifteen are racked again when the last one is
+## down or when the player asks (rerack). Only played on the device: `practice` is not part of the snapshot.
 
 enum Phase { AIM, MOVING, SETTLE, FINISHED }
 
 ## What happened, for the screen and the sounds: `kind` with two numbers.
 ##   shot (seat, power) · pot (ball, pocket) · foul (seat, PoolRules.Foul) · groups (seat, its group)
 ##   respot (ball, 0) · turn (seat, 1 with the cue ball in hand) · forfeit (seat, 0) · win (seat, PoolRules.Ending)
+##   rack (0, 0): the balls of a practice table were racked again
 signal event(kind: StringName, a: int, b: int)
 
 const TABLE: PoolTable = preload("res://data/minigames/pool/table.tres")
@@ -55,10 +60,15 @@ var aim_angle: int = 0
 ## Balls the seat at the table has potted in this visit.
 var run: int = 0
 var stats: Array[Dictionary] = []
+## One player alone: no turns, no fouls, no end.
+var practice: bool = false
+var _rack_seed: int = 0
 
 
 func _init(layout: PoolTable = TABLE, tuning: PoolParams = PARAMS, rack_seed: int = 0, breaker: int = 0,
-		with_clock: bool = false) -> void:
+		with_clock: bool = false, alone: bool = false) -> void:
+	practice = alone
+	_rack_seed = rack_seed
 	table = layout.build()
 	params = tuning
 	sim = PoolSim.new(table, params)
@@ -147,6 +157,8 @@ func cleared(seat: int) -> bool:
 
 ## Whether the seat whose turn it is may meet `ball` first.
 func may_hit(ball: int) -> bool:
+	if practice:
+		return sim.on_table(ball)
 	return sim.on_table(ball) and PoolRules.may_hit(ball, groups[turn] as Group, cleared(turn), breaking)
 
 
@@ -170,8 +182,43 @@ func score_of(seat: int) -> int:
 	return potted + int(winner == seat and ending == PoolRules.Ending.EIGHT)
 
 
+## Racks the fifteen again on a practice table at rest; the cue ball is in hand behind the head string.
+func rerack(rack_seed: int) -> bool:
+	if not practice or phase != Phase.AIM:
+		return false
+	_rack_seed = rack_seed
+	sim.rack(rack_seed)
+	trace.clear()
+	breaking = true
+	in_hand = true
+	run = 0
+	aim_angle = 0
+	event.emit(&"rack", 0, 0)
+	return true
+
+
+## Object balls still on the table.
+func balls_left() -> int:
+	var count := 0
+	for ball in range(1, PoolSim.BALLS):
+		count += int(sim.on_table(ball))
+	return count
+
+
 func _judge() -> void:
 	var seat := turn
+	if practice:
+		var down := 0
+		for ball in trace.potted:
+			down += int(ball != PoolSim.CUE)
+		stats[seat][&"potted"] += down
+		run = run + down if down > 0 and sim.on_table(PoolSim.CUE) else 0
+		stats[seat][&"best_run"] = maxi(stats[seat][&"best_run"], run)
+		in_hand = not sim.on_table(PoolSim.CUE)
+		breaking = false
+		phase = Phase.SETTLE
+		settle_left = params.settle_ticks
+		return
 	var group := groups[seat] as Group
 	var dropped := 0
 	var of_group := 0
@@ -218,6 +265,8 @@ func _begin_turn() -> void:
 		# A scratched cue ball comes back on the head spot (or the nearest free place); its player may move it.
 		sim.potted[PoolSim.CUE] = 0
 		sim.place(PoolSim.CUE, sim.free_spot(PoolSim.CUE, Vector2(table.head_x(), table.height * 0.5), Vector2.LEFT))
+	if practice and balls_left() == 0:
+		rerack(_rack_seed + 1)
 	event.emit(&"turn", turn, int(in_hand))
 
 
@@ -275,6 +324,8 @@ func copy_state_from(source: PoolMatch) -> void:
 	last_shooter = source.last_shooter
 	aim_angle = source.aim_angle
 	run = source.run
+	practice = source.practice
+	_rack_seed = source._rack_seed
 	for seat in 2:
 		stats[seat] = source.stats[seat].duplicate()
 

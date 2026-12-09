@@ -146,7 +146,7 @@ func to_table(screen_point: Vector2) -> Vector2:
 ## The rectangle of the whole table (frame included) on the screen.
 func frame_rect() -> Rect2:
 	var table := PoolMatch.TABLE if game == null else game.table
-	return Rect2(_home - Vector2(FRAME, FRAME), Vector2(table.width, table.height) + Vector2(FRAME, FRAME) * 2.0)
+	return Rect2(_home - Vector2(FRAME, FRAME) * scale, (Vector2(table.width, table.height) + Vector2(FRAME, FRAME) * 2.0) * scale)
 
 
 func drops() -> int:

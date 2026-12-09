@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c4rj4efw6fe7"
-path="res://.godot/imported/cushion.wav-a7110eabc75a302b403fb7c6b82314b0.sample"
+uid="uid://bamxa0kj0ai22"
+path="res://.godot/imported/cue_2.wav-0c62f2c5555a2da4eac74544bbfd6853.sample"
 
 [deps]
 
-source_file="res://assets/audio/pool/cushion.wav"
-dest_files=["res://.godot/imported/cushion.wav-a7110eabc75a302b403fb7c6b82314b0.sample"]
+source_file="res://assets/audio/pool/cue_2.wav"
+dest_files=["res://.godot/imported/cue_2.wav-0c62f2c5555a2da4eac74544bbfd6853.sample"]
 
 [params]
 

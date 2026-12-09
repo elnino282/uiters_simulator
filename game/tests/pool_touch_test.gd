@@ -1,17 +1,17 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/pool_touch_test.gd
-## Touch on the pool match screen (PD-102, PD-068): the pl_* actions add no physical key; the controls page for a
+## Touch on the pool match screen (PD-102, PD-068): no key plays (only the two touch turns are actions, with no key);
+## the controls page for a mouse names no key; the controls page for a
 ## touch screen; the touch buttons show only in touch mode, are big enough and cover nothing; a finger aims, moves
 ## the cue ball and pulls the power bar; a second finger does not take a held control; a touch the system cancels
 ## (and the browser's touchcancel) plays no shot; the two turn buttons; nothing stays held after a pause; the safe
-## area; and the keyboard and mouse screen when touch is off.
+## area; and the mouse screen when touch is off.
 
 const MATCH_SCENE := "res://scenes/minigames/pool/pool_match.tscn"
 const HOW_TO_SCENE := "res://scenes/minigames/pool/pool_how_to.tscn"
 const TOUCH_HUD_SCENE := "res://scenes/minigames/pool/pool_touch_hud.tscn"
 const TEST_SETTINGS := "user://test_pool_touch_settings.cfg"
-const ACTIONS: Array[StringName] = [&"pl_left", &"pl_right", &"pl_up", &"pl_down", &"pl_shoot", &"pl_spin", &"pl_place", &"pl_fine",
-		&"pl_nudge_left", &"pl_nudge_right"]
+const ACTIONS: Array[StringName] = [&"pl_nudge_left", &"pl_nudge_right"]
 const MIN_TOUCH := 44.0
 
 var screen: PoolScreen
@@ -63,18 +63,12 @@ func _cue() -> Vector2:
 
 
 func _test_input_map() -> void:
-	var others := {}
+	var found: Array[String] = []
 	for action in InputMap.get_actions():
 		if String(action).begins_with("pl_"):
-			continue
-		for event in InputMap.action_get_events(action):
-			if event is InputEventKey:
-				others[(event as InputEventKey).physical_keycode] = true
-	for action in ACTIONS:
-		check(InputMap.has_action(action), "InputMap defines %s" % action)
-		for event in InputMap.action_get_events(action):
-			check(event is InputEventKey and others.has((event as InputEventKey).physical_keycode),
-					"%s is on a key the game already uses (PD-046)" % action)
+			found.append(String(action))
+	found.sort()
+	check_eq(found, ["pl_nudge_left", "pl_nudge_right"], "The only pool actions are the two touch turns: no key plays")
 	check(InputMap.action_get_events(&"pl_nudge_left").is_empty() and InputMap.action_get_events(&"pl_nudge_right").is_empty(),
 			"The two turn buttons have no key")
 
@@ -99,9 +93,14 @@ func _test_how_to() -> void:
 	page.set_touch_enabled(false)
 	await ticks(1)
 	check((page.get_node("Panel/Rows/Columns") as Control).visible and not (page.get_node("%AndroidColumns") as Control).visible,
-			"With touch off the keys are back")
-	check_eq(page.get_node("Panel/Rows/Columns/Right/Steal/Row/Keys/K").get(&"text"), "K", "The spin key is K")
-	check_eq(page.get_node("Panel/Rows/Columns/Right/Super/Row/Keys/I").get(&"text"), "L", "The cue ball key is L")
+			"With touch off the mouse rows show")
+	var words := ""
+	for row: String in ["Left/Run", "Left/Jump", "Left/Shoot", "Right/Steal", "Right/Dash", "Right/Super"]:
+		check(not (page.get_node("Panel/Rows/Columns/%s/Row/Keys" % row) as Control).visible, "Mouse row %s shows no keycap" % row)
+		words += (page.get_node("Panel/Rows/Columns/%s/Row/Name" % row) as Label).text + "\n"
+	check(words.contains("Lăn chuột") and words.contains("Thanh lực") and words.contains("chấm đỏ") and words.contains("bi trắng"),
+			"The mouse rows explain the wheel, the power bar, the spin and the cue ball in hand")
+	check(not words.contains("W A S D") and not words.contains("Space") and not words.contains("Shift"), "and name no playing key")
 	page.queue_free()
 	await ticks(1)
 
@@ -118,7 +117,7 @@ func _test_layout() -> void:
 	var hud := screen.get_node("%TouchHud") as PoolTouchHud
 	var pause := screen.get_node("%Pause") as Control
 	check(not hud.visible and pause.visible, "With touch off: no touch buttons, the Dừng button shows")
-	check(screen.hud.status().contains("kéo bi trắng") and screen.hud.status().contains("W A S D"), "The hints name the keys")
+	check(screen.hud.status().contains("kéo bi trắng") and not screen.hud.status().contains("W A S D"), "The hint names no key")
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
 	screen.set_touch_enabled(true)
 	await ticks(2)
