@@ -10,6 +10,8 @@ const CONFIRM_SECONDS := 6.0
 const SAVING_LINES := {Saving.OFFLINE: "Ngoại tuyến · kết quả không lưu", Saving.WAITING: "Đang lưu…",
 		Saving.UNCONFIRMED: "Chưa xác nhận lưu", Saving.SAVED: "Máy chủ đã nhận kết quả"}
 
+const UNSAVED_MATCH := "Máy chủ chưa lưu được trận này"
+
 var saving := Saving.OFFLINE
 
 
@@ -25,6 +27,13 @@ func show_saved(answer: Dictionary) -> void:
 	_show_saving(Saving.SAVED if bool(answer.get("saved", false)) else Saving.REFUSED)
 	if saving == Saving.REFUSED:
 		(%Saving as Label).text = ShootoutResult.REFUSED.get(int(answer.get("reason", -1)), ShootoutResult.REFUSED_OTHER)
+
+
+## An online match (PD-101): the server ran it and says whether it kept the result.
+func show_match_saved(saved: bool) -> void:
+	_show_saving(Saving.SAVED if saved else Saving.REFUSED)
+	if not saved:
+		(%Saving as Label).text = UNSAVED_MATCH
 
 
 func give_up_waiting() -> void:

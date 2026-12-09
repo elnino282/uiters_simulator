@@ -65,7 +65,7 @@ func run_tests() -> void:
 	var b_id := (b.net as NetClient).api.get_unique_id()
 	var c_id := (c.net as NetClient).api.get_unique_id()
 	var d_id := (d.net as NetClient).api.get_unique_id()
-	var wiring := game.classroom
+	var wiring := game.minigames.classroom
 
 	# A is on the campus while B starts a lesson alone.
 	var a_got := record(game.net.room.classroom.received)

@@ -309,7 +309,7 @@ func _test_chat_and_menus() -> void:
 	chat.set_touch_enabled(true)
 	chat.enabled = true
 	await ticks(1)
-	check_eq((chat.get_node("%Input") as LineEdit).placeholder_text, "Nhắn phòng…", "A08: Touch chat placeholder says where a line goes")
+	check_eq((chat.get_node("%Input") as LineEdit).placeholder_text, ChatPanel.TOUCH_PLACEHOLDER, "A08: Touch chat placeholder says a line is written here")
 	chat.open()
 	await ticks(2)
 	var send_btn := chat.get_node("%Send") as Button
@@ -317,11 +317,11 @@ func _test_chat_and_menus() -> void:
 	check(chat.get_global_rect().position.y <= 80.0 and chat.get_global_rect().end.y <= 180.0, "A12: Chat moves above mobile keyboard")
 	var emoji_btn := chat.get_node("%Emoji") as Button
 	var quick_btn := chat.get_node("%Quick") as Button
+	var prefix_btn := chat.get_node("%Prefix") as Button
 	check(emoji_btn.size.x >= 44.0 and emoji_btn.size.y >= 44.0, "Chat Emoji toggle >= 44x44 on touch")
 	check(quick_btn.size.x >= 44.0 and quick_btn.size.y >= ChatPanel.TOUCH_TARGET and _has_min_hit(quick_btn),
 			"Chat Quick toggle keeps compact bar height and >= 44x44 touch hit rect")
-	for btn: Button in chat._target_buttons.values():
-		check(_has_min_hit(btn), "Chat conversation target tab >= 44x44 on touch")
+	check(prefix_btn.size.y >= ChatPanel.TOUCH_TARGET, "Chat Prefix target button is finger-height on touch")
 	var sent := record(chat.message_submitted)
 	(chat.get_node("%Input") as LineEdit).text = "Xin chào"
 	await _finger_tap(send_btn.get_global_rect().end - Vector2(3.0, 3.0))

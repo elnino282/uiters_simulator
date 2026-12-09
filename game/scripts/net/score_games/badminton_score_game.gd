@@ -2,12 +2,12 @@ class_name BadmintonScoreGame
 extends NpcMatchScoreGame
 ## A badminton match against the computer for ServerScores (PD-074 part b), kept like the other NPC matches
 ## (NpcMatchScoreGame: balance from real players' results, nothing earned, no leaderboard shown). Badminton has no
-## clock, so two things differ: a round is at least MIN_SECONDS long (seven points cannot be played faster), and the
+## clock, so two things differ: a round is at least MIN_SECONDS long (eleven points cannot be played faster), and the
 ## final score must be one play can end on: it decides the match, and the score a point before did not.
 
 const GAME := "badminton_npc"
-## Seven points, each a serve, a flight and the pause after it, take longer than this.
-const MIN_SECONDS := 15
+## Eleven points, each a serve, a flight and the pause after it, take longer than this.
+const MIN_SECONDS := 23
 const RULES: BadmintonParams = preload("res://data/minigames/badminton/match.tres")
 
 

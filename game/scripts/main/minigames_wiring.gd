@@ -1,0 +1,89 @@
+class_name MinigamesWiring
+extends RefCounted
+## The shell's minigames (PD-102): the Mediator of each game (basketball, the piano, head football, badminton, the
+## classroom, pool), made here with what it needs from the shell, so that GameShell asks for a game by the ID its
+## MinigameEntry carries and never names the games one by one. The shell still reaches a flow it works with directly
+## (the versus match for chat and invites, the piano for its audience) through the fields below.
+
+signal items_received(item_ids: Array[StringName])
+signal notice(text: String)
+
+var basketball: BasketballWiring
+var piano: PianoWiring
+var football: FootballWiring
+var badminton: BadmintonWiring
+var classroom: ClassroomWiring
+var pool: PoolWiring
+
+
+## `has_item`: (StringName) -> bool; `player`: () -> Player; `player_name`: () -> String.
+func _init(modes: ModeController, host: Control, net: NetClient, settings_path: String, has_item: Callable,
+		player: Callable, player_name: Callable) -> void:
+	var look := func() -> AvatarLook: return (player.call() as Player).paperdoll().look
+	basketball = BasketballWiring.new(modes, host)
+	basketball.bind_net(net)
+	basketball.has_item = has_item
+	basketball.items_received.connect(items_received.emit)
+	basketball.versus.notice.connect(notice.emit)
+	basketball.versus.player_look = look
+	basketball.player_look = look
+	basketball.player_name = player_name
+	piano = PianoWiring.new(modes, host)
+	piano.bind_net(net)
+	piano.has_item = has_item
+	piano.items_received.connect(items_received.emit)
+	piano.player_look = look
+	piano.player_name = player_name
+	piano.notice.connect(notice.emit)
+	football = FootballWiring.new(modes, host)
+	football.player_look = look
+	football.bind_net(net)
+	badminton = BadmintonWiring.new(modes, host)
+	badminton.player_look = look
+	badminton.settings_path = settings_path
+	badminton.bind_net(net)
+	badminton.notice.connect(notice.emit)
+	classroom = ClassroomWiring.new(modes, host)
+	classroom.bind_net(net)
+	classroom.player = player
+	classroom.notice.connect(notice.emit)
+	pool = PoolWiring.new(modes, host)
+	pool.player_look = look
+	pool.settings_path = settings_path
+	pool.bind_net(net)
+	pool.notice.connect(notice.emit)
+	apply_settings(LocalSettings.new(settings_path))
+
+
+## Opens the game a MinigameEntry asks for at its court or place. False for an unknown game or when it cannot open.
+func open(game_id: StringName, court_id: StringName) -> bool:
+	match game_id:
+		&"basketball":
+			return basketball.open(court_id)
+		&"piano":
+			return piano.open(court_id)
+		&"football":
+			return football.open(court_id)
+		&"badminton":
+			return badminton.open(court_id)
+		&"classroom":
+			return classroom.open(court_id)
+		&"pool":
+			return pool.open(court_id)
+	return false
+
+
+## This device's settings as they are now (the shell reads them again when they may have changed).
+func apply_settings(settings: LocalSettings) -> void:
+	basketball.settings = settings
+	basketball.versus.settings = settings
+	piano.settings = settings
+	football.settings = settings
+	badminton.settings = settings
+	classroom.settings = settings
+	pool.settings = settings
+
+
+## The level on show (the classroom finds its room in it).
+func bind_level(facade: LevelFacade) -> void:
+	classroom.bind_level(facade)

@@ -382,7 +382,7 @@ func _test_shell() -> void:
 	game.gameplay.player.global_position = COURT_AT
 	(node.call() as RemotePlayer).net_position = COURT_AT
 	await ticks(5)
-	var basketball := game.basketball
+	var basketball := game.minigames.basketball
 	check(basketball.open(COURT), "The court menu opens")
 	var menu := basketball.screen as CourtMenu
 	check(await NetTestSupport.wait_until(self, func() -> bool: return (menu.get_node("%Watching") as Label).text == "Đang xem: 0 người"), "Online the menu shows the watchers")

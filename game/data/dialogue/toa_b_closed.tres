@@ -5,10 +5,10 @@
 
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
-speaker = "Bàn bida"
-text = "Bàn bida của Tòa A. Minigame bida đang được làm, sắp có!"
+speaker = "Tòa B"
+text = "Tòa B tạm đóng cửa, sẽ mở lại sau."
 
 [resource]
 script = ExtResource("2_data")
-dialogue_id = &"toa_a_billiards"
+dialogue_id = &"toa_b_closed"
 lines = Array[ExtResource("1_line")]([SubResource("Line_0")])

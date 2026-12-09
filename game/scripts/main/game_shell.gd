@@ -13,9 +13,8 @@ extends Node
 ## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
 ## Wardrobe (G5b): I opens Tủ đồ while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
-## Minigames (G6): a level's minigame entries open the basketball flow (BasketballWiring) in MinigameHost; the piano
-## in Tòa A opens the piano flow (PianoWiring, G7). The seats of the classroom in Tòa C open the classroom
-## (ClassroomWiring, PD-067).
+## Minigames (G6): a level's minigame entries open their game's flow in MinigameHost through MinigamesWiring (the
+## courts, the piano in Tòa A, the seats of the classroom in Tòa C, the pool tables of Tòa A floor 2).
 ## Daily challenges (PD-070): in a room the server sends the day's three challenges; DailyWiring shows them on the
 ## quest card once the quests are done, and the title they earn sits over the player's own name tag.
 ## Sessions (PD-088): a saved session token logs in without the login screen (SessionWiring); the login and room
@@ -75,12 +74,9 @@ var _in_room: bool = false
 var _room_shown: bool = false
 ## True while the chat field holds MENU (the room screen holds it too, so a close must not release theirs).
 var _chat_holds_menu: bool = false
-var basketball: BasketballWiring
-var piano: PianoWiring
+## The minigames' flows; a level's MinigameEntry opens one by its game ID.
+var minigames: MinigamesWiring
 var piano_audience: PianoAudience
-var football: FootballWiring
-var badminton: BadmintonWiring
-var classroom: ClassroomWiring
 ## The Esc menu (G10): its tabs across the wardrobe, the map and the menu's pages, and what the pages show.
 var menu: MenuWiring
 ## The screen for an unreachable server or a lost connection, and the choice to go on without one.
@@ -145,41 +141,14 @@ func _ready() -> void:
 	if quest_hud is QuestHud:
 		(quest_hud as QuestHud).view_changed.connect(_refresh_bottom_hud)
 	gameplay.quest_event.connect(net.report_quest_event)
-	basketball = BasketballWiring.new(gameplay.modes, minigame_host)
-	basketball.bind_net(net)
-	basketball.has_item = gameplay.inventory.has_item
-	basketball.settings = LocalSettings.new(settings_path)
-	basketball.versus.notice.connect(toast.show_message)
-	basketball.versus.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
-	basketball.player_look = basketball.versus.player_look
-	basketball.player_name = _player_name
-	basketball.versus.settings = LocalSettings.new(settings_path)
-	basketball.versus.online_changed.connect(_refresh_bottom_hud)
-	piano = PianoWiring.new(gameplay.modes, minigame_host)
-	piano.settings = LocalSettings.new(settings_path)
-	piano.bind_net(net)
-	piano.has_item = gameplay.inventory.has_item
-	piano.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
-	piano.player_name = _player_name
-	piano.notice.connect(toast.show_message)
+	minigames = MinigamesWiring.new(gameplay.modes, minigame_host, net, settings_path, gameplay.inventory.has_item,
+			func() -> Player: return gameplay.player, _player_name)
+	minigames.notice.connect(toast.show_message)
+	minigames.basketball.versus.online_changed.connect(_refresh_bottom_hud)
 	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
 		return _in_room and gameplay.modes.is_exploring() and chat.shows_expressions(pianist), chat.show_clap)
-	football = FootballWiring.new(gameplay.modes, minigame_host)
-	football.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
-	football.settings = LocalSettings.new(settings_path)
-	football.bind_net(net)
-	badminton = BadmintonWiring.new(gameplay.modes, minigame_host)
-	badminton.player_look = func() -> AvatarLook: return gameplay.player.paperdoll().look
-	badminton.settings = LocalSettings.new(settings_path)
-	badminton.settings_path = settings_path
-	badminton.bind_net(net)
-	classroom = ClassroomWiring.new(gameplay.modes, minigame_host)
-	classroom.settings = LocalSettings.new(settings_path)
-	classroom.bind_net(net)
-	classroom.player = func() -> Player: return gameplay.player
-	classroom.notice.connect(toast.show_message)
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
-	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, basketball, piano, settings_path)
+	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, minigames.basketball, minigames.piano, settings_path)
 	menu.fill_page = menu_pages.fill
 	online.menu = menu
 	menu_pages.logout_requested.connect(online.logout)
@@ -191,7 +160,7 @@ func _ready() -> void:
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
 		chat.apply_settings(LocalSettings.new(settings_path)))
-	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, basketball.versus)
+	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, minigames.basketball.versus)
 	menu_pages.friends.whisper_requested.connect(_on_whisper_requested)
 	menu_pages.friends.meet_requested.connect(_on_meet_requested)
 	menu_pages.friends.wardrobe = wardrobe_screen
@@ -216,8 +185,8 @@ func _ready() -> void:
 		meet.close_menu = menu.close
 		meet.bind_page(game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage)
 		meet.versus_requested.connect(func(court: StringName, match_mode: StringName) -> void:
-			basketball.versus.accept_invite(court, match_mode))
-		basketball.versus.invited.connect(meet.receive_match)
+			minigames.basketball.versus.accept_invite(court, match_mode))
+		minigames.basketball.versus.invited.connect(meet.receive_match)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
@@ -232,8 +201,7 @@ func _ready() -> void:
 	wardrobe.open_wardrobe_tab = func() -> void: menu.open(GameMenu.Tab.WARDROBE)
 	wardrobe.bind_progression(drl, daily)
 	menu.open_wardrobe = wardrobe.open
-	basketball.items_received.connect(wardrobe.notify_items)
-	piano.items_received.connect(wardrobe.notify_items)
+	minigames.items_received.connect(wardrobe.notify_items)
 	net.announcement.connect(func(text: String, here: bool) -> void:
 		chat_panel.add_system(text)
 		toast.show_message(text)
@@ -243,7 +211,10 @@ func _ready() -> void:
 		"chat_panel": chat_panel, "invite_card": invite_card, "invite_badge": invite_badge, "clap_card": clap_card,
 		"mini_card": mini_card, "key_hints": key_hints, "touch_hud": touch_hud, "player_picker": player_picker,
 	}, settings_path)
-	hud.bind_systems(drl, daily, basketball, piano, [basketball, basketball.versus, piano, football, badminton, classroom], meet)
+	hud.bind_systems(drl, daily, minigames.basketball, minigames.piano, [
+		minigames.basketball, minigames.basketball.versus, minigames.piano, minigames.football,
+		minigames.badminton, minigames.classroom, minigames.pool,
+	], meet)
 	for screen: Control in [game_menu, wardrobe_screen]:
 		screen.visibility_changed.connect(hud.refresh_invite_badge)
 	if meet != null:
@@ -281,7 +252,7 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 						and (node as RemotePlayer).net_position.distance_to(at) < 4.0)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade, level_host.away_map())
-	classroom.bind_level(facade)
+	minigames.bind_level(facade)
 	# Indoors the clock names the building and floor (improvement review item 9).
 	var place := level_host.find_level(facade.level_id)
 	clock_panel.show_place(place.display_name if place != null and facade.net_lobby == null else "")
@@ -306,17 +277,7 @@ func _input(event: InputEvent) -> void:
 func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 	if gameplay.player == null:
 		return
-	match game_id:
-		&"basketball":
-			basketball.open(court_id)
-		&"piano":
-			piano.open(court_id)
-		&"football":
-			football.open(court_id)
-		&"badminton":
-			badminton.open(court_id)
-		&"classroom":
-			classroom.open(court_id)
+	minigames.open(game_id, court_id)
 
 
 func _return_to_title() -> void:
@@ -468,7 +429,7 @@ func _on_left_room() -> void:
 
 ## Xem thử trường (ConnectionScreen): the room panel says the game is offline and that nothing is saved.
 func _on_offline_started() -> void:
-	basketball.versus.went_offline()
+	minigames.basketball.versus.went_offline()
 	room_panel.show_offline()
 	_room_shown = true
 	_refresh_bottom_hud()
@@ -483,7 +444,7 @@ func _on_whisper_requested(account_id: int, display_name: String) -> void:
 func _on_chat_opened() -> void:
 	_chat_holds_menu = gameplay.modes.request(ModeController.Mode.MENU)
 	# In an online match the room chat stays usable (PD-054): the match keeps its mode, the field takes the keys.
-	if not _chat_holds_menu and not basketball.versus.is_online_match():
+	if not _chat_holds_menu and not minigames.basketball.versus.is_online_match():
 		chat_panel.close()
 	_refresh_bottom_hud()
 

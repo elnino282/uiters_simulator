@@ -16,7 +16,8 @@ enum Phase { COUNTDOWN, SERVE, RALLY, POINT, FINISHED }
 enum Grade { LATE, EARLY, GOOD, PERFECT }
 
 ## &"swing", &"serve", &"hit", &"net", &"tape", &"under", &"floor", &"point", &"match"; &"whiff" (a swing through the
-## air), &"slide" (a slide begins) and &"tired" (out of breath, or a slide refused for want of it). The fields below
+## air), &"slide" (a slide begins), &"tired" (out of breath, or a slide refused for want of it) and &"forfeit" (the seat
+## gave the match up; &"match" follows). They are told within step(), so `ticks` is their tick. The fields below
 ## say the rest.
 signal event(kind: StringName, seat: int)
 
@@ -308,7 +309,8 @@ func _strike(from: Vector2, to: Vector2, down: bool) -> bool:
 		if seat == last_hitter or not (slide or p.can_strike(params)):
 			continue
 		var chest := p.chest()
-		for i in range(1, SAMPLES if down else SAMPLES + 1):
+		# From where the shuttle is: a racket that comes round this tick meets one already inside its ring.
+		for i in range(0, SAMPLES if down else SAMPLES + 1):
 			# On the grid, so both seats work from the same numbers and mirrored play stays mirrored.
 			var at := BadmintonFlight.moved(from, (to - from) * (float(i) / SAMPLES))
 			if (at.x - NET_X) * p.side >= 0.0:
@@ -340,7 +342,10 @@ func in_reach(seat: int, at: Vector2) -> bool:
 
 ## In the wedge behind the back, where no racket reaches (`rel` from the chest, facing right).
 func _behind(rel: Vector2) -> bool:
-	return rel.x < 0.0 and absf(rel.y) < -rel.x * tan(deg_to_rad(params.back_wedge_deg))
+	var half := params.back_wedge_deg
+	if rel.y < 0.0 and rel.length() < params.late_max:
+		half = params.back_wedge_near_deg
+	return rel.x < 0.0 and absf(rel.y) < -rel.x * tan(deg_to_rad(half))
 
 
 func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
@@ -389,6 +394,10 @@ func _hit(seat: int, at: Vector2, rel: Vector2, save: bool) -> void:
 		speed *= power
 		if grade != Grade.LATE:
 			speed = _assisted(left, speed, grade != Grade.EARLY or params.early_depth_assist)
+		elif not under and rel.x >= 0.0:
+			# Jammed in front of the face: the arc sends it flat or down. Weak as it is, it is turned up to clear the
+			# tape where it has the length to, or every late swing at a flat drive near the net would die in it.
+			speed = _raised(left, speed)
 	var land := BadmintonFlight.landing(left, speed, params, FLOOR)
 	last_shot = &"drop" if touch else _classify(left, speed, land.x, under, save, in_air)
 	last_grade = grade
@@ -487,6 +496,19 @@ func _assisted(at: Vector2, speed: Vector2, depth: bool) -> Vector2:
 				changed = true
 		if not changed:
 			break
+	return speed
+
+
+## A stroke from the left half turned upward until it clears the tape; one that cannot (too weak, too far back) is
+## left as it was struck.
+func _raised(at: Vector2, speed: Vector2) -> Vector2:
+	var turned := speed
+	for i in 24:
+		if BadmintonFlight.height_at(at, turned, params, NET_X, FLOOR) <= NET_TOP - params.net_clearance:
+			return turned
+		if -turned.y > turned.x * 3.0:
+			break
+		turned = turned.rotated(deg_to_rad(-4.0))
 	return speed
 
 
@@ -619,3 +641,69 @@ func copy_state_from(source: BadmintonMatch) -> void:
 	winner = source.winner
 	whiff_why = source.whiff_why
 	reach_ago = source.reach_ago.duplicate()
+
+
+## `seat` gives the match up (an online player who left, PD-101): the other seat wins with the score as it stands.
+func forfeit(seat: int) -> void:
+	if phase == Phase.FINISHED:
+		return
+	winner = 1 - seat
+	phase = Phase.FINISHED
+	velocity = Vector2.ZERO
+	event.emit(&"forfeit", seat)
+	event.emit(&"match", winner)
+
+
+## The whole state, bit for bit (PD-101): a match restored from it steps exactly as this one does.
+func snapshot() -> PackedByteArray:
+	var buffer := StreamPeerBuffer.new()
+	for seat in 2:
+		players[seat].write(buffer)
+		for key in STAT_KEYS:
+			buffer.put_32(int(stats[seat][key]))
+		buffer.put_32(score[seat])
+		buffer.put_32(reach_ago[seat])
+	for value: Vector2 in [shuttle, velocity, hit_at, landed_at]:
+		buffer.put_float(value.x)
+		buffer.put_float(value.y)
+	for value: int in [phase, server, last_hitter, rally_hits, longest_rally, countdown_left, point_left, serve_ticks, ticks,
+			last_grade, point_winner, winner]:
+		buffer.put_32(value)
+	buffer.put_u8(int(net_touched) | int(under_net) << 1 | int(serve_live) << 2)
+	for value: StringName in [last_shot, point_reason, whiff_why]:
+		buffer.put_utf8_string(String(value))
+	return buffer.data_array
+
+
+func restore(bytes: PackedByteArray) -> void:
+	var buffer := StreamPeerBuffer.new()
+	buffer.data_array = bytes
+	for seat in 2:
+		players[seat].read(buffer)
+		for key in STAT_KEYS:
+			stats[seat][key] = buffer.get_32()
+		score[seat] = buffer.get_32()
+		reach_ago[seat] = buffer.get_32()
+	shuttle = Vector2(buffer.get_float(), buffer.get_float())
+	velocity = Vector2(buffer.get_float(), buffer.get_float())
+	hit_at = Vector2(buffer.get_float(), buffer.get_float())
+	landed_at = Vector2(buffer.get_float(), buffer.get_float())
+	phase = buffer.get_32() as Phase
+	server = buffer.get_32()
+	last_hitter = buffer.get_32()
+	rally_hits = buffer.get_32()
+	longest_rally = buffer.get_32()
+	countdown_left = buffer.get_32()
+	point_left = buffer.get_32()
+	serve_ticks = buffer.get_32()
+	ticks = buffer.get_32()
+	last_grade = buffer.get_32() as Grade
+	point_winner = buffer.get_32()
+	winner = buffer.get_32()
+	var flags := buffer.get_u8()
+	net_touched = bool(flags & 1)
+	under_net = bool(flags & 2)
+	serve_live = bool(flags & 4)
+	last_shot = StringName(buffer.get_utf8_string())
+	point_reason = StringName(buffer.get_utf8_string())
+	whiff_why = StringName(buffer.get_utf8_string())

@@ -58,21 +58,21 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines), `InviteBadge`, `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteBadge`, `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
 
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
-per feature, each connected to the nodes it needs): `BasketballWiring`, `PianoWiring`, `FootballWiring`,
-`BadmintonWiring`, `ClassroomWiring`, `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
+per feature, each connected to the nodes it needs): `MinigamesWiring` (which makes the six minigame wirings, section 6),
+`MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
 `DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
 `ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
 screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất and
 Đổi phòng; `WardrobeWiring` runs the account's look, character creator, wardrobe saves and milestone rewards; and
 `ShellHudWiring` runs HUD panel visibility, touch UI syncing and display-cutout safe-area layout. `ChatWiring` sends
-the chat box (including Nói nhanh) through the `NetClient`, puts each message in the log and a bubble over its sender, and
+the chat box and emote bar (including Nói nhanh) through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
 text size, bubbles, join lines; `EXPRESSIONS_*`: `shows_expressions(peer)` decides whether a clap and the offer to clap show). The shell clears the room's conversation only when the player joins a different room.
@@ -94,7 +94,7 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 |---|---|---|
 | `level_campus` | `scenes/main/main.tscn` | inherits the generated `CampusPixelArt.tscn`; `keep_loaded` |
 | `level_toa_a` | `scenes/levels/toa_a/toa_a_f1.tscn` | Tòa A tầng 1 (PD-092): shared; the whole floor after the owner's walk videos (`CAMPUS_REFERENCE.md`, Tòa A floor 1): the granite steps (`entrance`, `ExitDoor` = `exits[0]`, back to the plaza), the main lobby with the reception, An, Huy and the card desk (`back_door`, `BackDoor` to `ToaABackDoor` behind Tòa A), the piano at the A116/A118 wood box, the corridors and halls, stairs 1 and 3 up to floor 2 (`Stair3`, `Stair1` = `exits[2]`, `exits[3]`, spawns `stair_3`, `stair_1` for the way down), stair 2 closed, readable signs; the camera follows the player |
-| `level_toa_a_f2` | `scenes/levels/toa_a/toa_a_f2.tscn` | Tòa A tầng 2 (PD-093): shared; the floor after the owner's walk video (`CAMPUS_REFERENCE.md`, Tòa A floor 2): stairs 3 and 1 down to floor 1 (`Stair3Down` = `exits[0]`, `Stair1Down`, spawns `stair_3`, `stair_1`), the double-height game hall with the billiards, foosball and table-tennis tables (`InspectableSpot`s waiting for their minigames), the mezzanine slab that fades over the player (`CanopyFade`), the study halls, the balcony, closed flights to floor 3; the camera follows the player |
+| `level_toa_a_f2` | `scenes/levels/toa_a/toa_a_f2.tscn` | Tòa A tầng 2 (PD-093): shared; the floor after the owner's walk video (`CAMPUS_REFERENCE.md`, Tòa A floor 2): stairs 3 and 1 down to floor 1 (`Stair3Down` = `exits[0]`, `Stair1Down`, spawns `stair_3`, `stair_1`), the double-height game hall with the four billiard tables (each a `MinigameEntry` of the pool minigame, PD-102) and the foosball and table-tennis tables (`InspectableSpot`s waiting for their minigames), the mezzanine slab that fades over the player (`CanopyFade`), the study halls, the balcony, closed flights to floor 3; the camera follows the player |
 | `level_toa_c_classroom` | `scenes/levels/toa_c_classroom.tscn` | shared interior with 36 seats (the classroom); its doors lead to the T1 lobby |
 | `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the main entrance (`entrance`, `exits[0]`) and the torii (`torii`), both back to the campus, the CLC door, both corridors, stairs A, B and C up to T2, tower C's street door (`street_c`) to the campus; the camera follows the player |
 | `level_toa_c_f2` | `scenes/levels/toa_c/toa_c_f2.tscn` | Tòa C tầng 2 (PD-090): shared; the gallery around the atrium, both corridors, stairs A, B and C down to T1 and up to T3; entry at stair A |
@@ -107,7 +107,7 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 **Doors.** `LevelExit` (`scripts/world/level_exit.gd`, extends `Interactable`) names `target_level` and
 `target_spawn` by ID and emits `exit_requested(level_id, spawn_id)`; the shell calls `LevelHost.enter()` deferred
 or through `SceneTransition` (opaque `#222034` stepped pixel shutter curtain in `game.tscn`) when `transition = true` (PD-091). `ConfirmLevelExit` (`scripts/world/confirm_level_exit.gd`) confirms via `DialogueRunner` choices before emitting `exit_requested`.
-`Interactable` supports custom `interact_action` (`interact_alt` = O at Tòa B gates and Floor 1 mini-stage exit, PD-091) and clickable `InteractionPrompt` badges.
+`Interactable` supports custom `interact_action` (`interact_alt` = O at the Tòa B Floor 1 mini-stage exit, PD-091) and clickable `InteractionPrompt` badges. A `LevelExit` with `closed = true` plays its `dialogue` and leads nowhere (the two campus doors of Tòa B, for now).
 `leads_to` lists the levels behind its target (the campus Tòa C and Tòa B doors), and
 `LevelFacade.exit_to()` uses it before falling back to the level's first door, so guidance points through it.
 `enter()` places the player on the spawn (optional `facing` metadata), makes the level's camera current and reports
@@ -172,8 +172,9 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 - `NetLobby` (`scenes/net/net_lobby.tscn`): the login, profile, room, progress, score, daily, ĐRL and profile-card
   RPCs; its `Friends` child is `NetFriends`. On the client it lives in the campus level (`World/NetLobby`).
 - `NetRoom` (`scenes/net/net_room.tscn`), one child `room_<CODE>` per room: `Players` and its `PlayerSpawner`
-  (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`) and
-  `Classroom` (`NetClassroom`). A client holds only the room it joined.
+  (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`, basketball),
+  `Badminton` and `Pool` (a second and a third `NetMatch`, PD-101 and PD-103: the three games never hear each other)
+  and `Classroom` (`NetClassroom`). A client holds only the room it joined.
 - `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
   `level_id`, replicated only to members of its room; clients draw it `INTERP_DELAY` (0.1 s) behind, interpolated.
 
@@ -191,6 +192,9 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerDaily` | the day's challenges and the daily title (PD-070) |
 | `ServerPiano` | relays a pianist's session and notes to the room members in the same level |
 | `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame`; an invited member may open its lobby away from the court (PD-083) |
+| `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
+| `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
+| `ServerMatchHub` | holds the three match registries above for `NetServer`: their one `physics_frame` tick, the signals of each new room's `Match`, `Badminton` and `Pool` nodes, `member_ready` and `peer_left`, and the rule that opening a lobby of one game leaves the others' |
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
@@ -438,23 +442,28 @@ names: `football_match.gd`, `football_player.gd` and `football_params.gd` sit at
 the tutorial rules. Screens are in `scenes/minigames/<game>/`.
 
 **Entry.** A level lists `MinigameEntry` nodes (`scripts/world/minigame_entry.gd`, extends `Interactable`) with
-`game_id` and `court_id`; E emits `minigame_requested(game_id, court_id)`. `GameShell._on_minigame_requested` opens
-the matching wiring: `basketball`, `football`, `badminton` (campus courts), `piano` (Tòa A), `classroom` (Tòa C seats).
+`game_id` and `court_id`; E emits `minigame_requested(game_id, court_id)`. `GameShell._on_minigame_requested` passes
+it to `MinigamesWiring.open`, which opens the matching wiring: `basketball`, `football`, `badminton` (campus courts),
+`piano` (Tòa A), `classroom` (Tòa C seats), `pool` (the four tables of Tòa A floor 2).
 On the campus each court entry stands at a `MinigameSign` (`scenes/world/minigame_sign.tscn`, display only: the notice
 board with the court's name on a tag, set by its `title`) on the court's edge, where the server's court box plus its
 margin (`CourtAreas`) still takes the player as at the court.
 
-**Wirings.** `BasketballWiring` (with its `VersusWiring`), `FootballWiring`, `BadmintonWiring`, `PianoWiring` and
-`ClassroomWiring` are `RefCounted` mediators made by the shell with the `ModeController` and `MinigameHost`. A wiring
+**Wirings.** `BasketballWiring` (with its `VersusWiring`), `FootballWiring`, `BadmintonWiring`, `PianoWiring`,
+`ClassroomWiring` and `PoolWiring` are `RefCounted` mediators made by `MinigamesWiring`
+(`scripts/main/minigames_wiring.gd`, PD-102) with the `ModeController`, the `MinigameHost` and what each needs from the
+shell (the `NetClient`, the settings, the player's look and name); the shell reaches a flow it works with directly
+through its fields (`minigames.basketball.versus`, `minigames.piano`). A wiring
 `request()`s `MINIGAME` when it opens (the player stands still and stays visible to the room), shows one screen at a
 time in `MinigameHost`, steps back on Esc and `release()`s the mode when it closes (`closed`). Keys are per-game
-`InputMap` actions (`bb_*`, `hf_*`, `bd_*`, `pn_lane_*`, `cl_*`; PD-046). First-run questions and finished tutorial
+`InputMap` actions (`bb_*`, `hf_*`, `bd_*`, `pn_lane_*`, `cl_*`, `pl_*`; PD-046). First-run questions and finished tutorial
 chapters are kept in `LocalSettings`.
 
-**Shared versus screens.** The basketball versus scenes are the base for the other side-view games: football and
-badminton inherit `versus_mode_menu.tscn`, `versus_difficulty.tscn`, `versus_how_to.tscn` and `versus_result.tscn`
-(their own `football_*`/`badminton_*` scenes add a pitch or court view), and both matches use `VersusPause`. Flow:
-Kiểu đấu → độ khó → cách chơi → match → result (Đấu lại / Rời sân).
+**Shared versus screens.** The basketball versus scenes are the base for the other games: football, badminton and
+pool inherit `versus_mode_menu.tscn`, `versus_difficulty.tscn`, `versus_how_to.tscn` and `versus_result.tscn`
+(their own `football_*`/`badminton_*`/`pool_*` scenes add a pitch, court or table view; badminton and pool also inherit
+`versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Kiểu đấu → độ khó → cách chơi → match → result
+(Đấu lại / Rời sân, Rời bàn for pool).
 
 **Score saving.** Each wiring has `bind_net(net)`. Online, a round is opened on the server when it starts and its
 summary sent when it ends (section 3, Scores); the answer (saved, best, record, items) fills the menus and results.
@@ -492,8 +501,35 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
   Against the computer; results reported as `badminton_npc` (`BadmintonResult` shows the server's answer, or that none
   came), stars and the longest rally kept on the device.
+  Bạn bè 1v1 online (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
+  `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
+  seat, a snapshot every 3 ticks, a player who leaves forfeits); `net/BadmintonMatchClient` restores each snapshot and
+  plays the unanswered masks again, so `BadmintonVersusScreen.start_online()` draws the court at the tick the player's
+  keys are for, and it passes events to the court on `sim.event` (the player's own at once, the rest from the server).
+  `BadmintonWiring` asks for the lobby over `NetRoom.badminton`, shows `badminton_lobby.tscn` (the shared `VersusLobby`
+  with badminton's words), the match and the server's result.
   Tests: `badminton_core_test`, `badminton_ai_test`, `badminton_balance_test`, `badminton_prototype_test`,
-  `badminton_campus_test`, `badminton_touch_test`.
+  `badminton_campus_test`, `badminton_touch_test`, `badminton_netcode_test`, `badminton_online_test`.
+- **Pool** ([POOL.md](POOL.md), PD-102). 8-ball from above at the four tables of Tòa A floor 2. Core: `PoolTable`
+  and `PoolParams` (geometry and numbers), `PoolShot` (a shot as integers), `PoolSim` (16 balls at 60 Hz: velocity,
+  roll and side spin per ball, sub-steps so that no ball moves more than 0.4 radius, contacts of one sub-step solved
+  together in ball order, `hits` of the last tick for the sounds, `write`/`read`), `PoolAim` (the guide's geometry),
+  `PoolTrace` and `PoolRules` (the verdict on a shot from what it did), `PoolMatch` (turns, groups, ball in hand, shot
+  clock, forfeit, `event`, `snapshot()`/`restore()`). `PoolAI` lists ghost-ball shots and tries the best on a copy of
+  the table in slices of a frame; three `PoolAIParams` levels. View: `PoolScreen` (the match page: keys, pointer, the
+  computer's turn, the stroke, notices) over `PoolTableView` with `PoolAimGuide` and `PoolBallArt` (all drawn in code),
+  `PoolHud`, `PoolPowerBar`, `PoolSpinPicker`, `PoolTouchHud`, `PoolResult`; `PoolPrototype` is the standalone playtest
+  scene with a tick-time readout. `PoolWiring` runs the flow; a match against the computer is reported as `pool_npc`
+  (`PoolScoreGame`, whose place check is by level: `pool_places.tres`), stars kept on the device.
+  Bạn bè 1v1 online (PD-103): the client sends `PoolWire` records (AIM, PLACE, SHOOT with a sequence number and the
+  shot number) over `NetRoom.pool`; `net/PoolServerMatch` is the lobby and the match on the server (it takes a command
+  once, from the seat whose turn it is, for the current shot; a snapshot every 3 ticks while balls move and every 6
+  otherwise; a seat held for `hold_ticks` when its connection ends, the shot clock standing while that seat has the
+  table); `net/PoolMatchClient` restores each snapshot and steps the shared core between snapshots while the balls
+  run, never past the tick that judges the shot, so the balls glide and a verdict only ever comes from the server.
+  A returning account gets `started` with `resumed` and the table as it stands, also after a restart of the game.
+  Tests: `pool_physics_test`, `pool_perf_test`, `pool_rules_test`, `pool_ai_test`, `pool_balance_test`,
+  `pool_prototype_test`, `pool_touch_test`, `pool_campus_test`, `pool_netcode_test`, `pool_online_test`.
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`; `tools/piano_song.py` adds and removes
   songs and keeps the record of where each is from; `tools/music_rights.py` refuses a song whose rights are not verified
@@ -533,7 +569,7 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
 - **ĐRL ledger (PD-075).** `DrlRules` (`scripts/progression/drl_rules.gd`, static) holds the points per source, the
   day caps, the friend bonus and the years (200 ĐRL each, graduation at 800). `ServerDrl` writes one `drl_events` row
   per award, unique per `(player, source, ref)`, only while the player is in a room. Sources arrive as signals:
-  `ServerScores.round_recorded`, `ServerMatches.match_saved`, `ServerClassroom.lesson_saved`,
+  `ServerScores.round_recorded`, the three match registries' `match_saved`, `ServerClassroom.lesson_saved`,
   `ServerProgress.progress_changed`, the room entry and the gate check-in (`GateCheckpoint.card_shown` →
   `NetClient.report_checkin`). After each award the server sends the state; `DrlWiring` keeps it and shows "+N ĐRL".
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
@@ -622,9 +658,9 @@ Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_tes
 
 **Buses** (`default_bus_layout.tres`): Master, `Music`, `SFX`, `Piano`; the Cài đặt sliders set them. `UiAudio` (in
 the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door, and watches every button
-under the HUD. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd}_sfx.py` and `make_piano_samples.py`
+under the HUD. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl}_sfx.py` and `make_piano_samples.py`
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
-`football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`.
+`football_sounds.tres`, `badminton_sounds.tres`, `pool_sounds.tres`); the piano plays through `PianoVoices`.
 
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in
@@ -648,15 +684,15 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
   Kinds: `import` (`--editor --quit`), `check` (exit 0 and no `SCRIPT ERROR`: the smoke run and the builder checks),
   `export` (`export_overrides_check.gd`: the Web and server exports keep every scene's properties and the data resources) and `suite`. A new suite is
   added here in the same change.
-- **`tools/run_godot_suites.py`** runs them: all in order locally, `--shard k/n` (CI uses 1/3…3/3), `--only <name>` and `--list`.
+- **`tools/run_godot_suites.py`** runs them: all in order locally, `--jobs n` suites at a time (CI uses 2), `--shard k/n`, `--only <name>` and `--list`.
   The Godot binary comes from `--godot`, `$GODOT` or `godot` on PATH.
-- **`.github/workflows/validate.yml`** runs three balanced shards in parallel (each starts with the import); its
-  `headless` job is the required check and also passes on documentation-only pull requests.
-- **`.github/workflows/assets.yml`** runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
+- **`.circleci/config.yml`**, job `headless`, a required check, runs them all.
+  `tools/ci_scope.py` lets it pass at once when there is nothing new to check (documentation, or a merge already tested).
+- Its job `assets`, also required, runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
   --check`, `tools/art/build_asset_index.py --check`, `tools/midi_to_beatmap.py --check`, the `tools/audio/*.py
   --check` generators, `tools/check_questions.py --check` and `python -m unittest discover -s tests` (root `tests/`, including `test_android_export.py` and `test_web_shell.py`).
-- **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) on pushes
-  to `main` or by hand and keeps it as an artifact; it deploys nothing.
+- **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) for `v*`
+  tags or by hand and keeps it as an artifact; it deploys nothing.
 
 ## 12. Dependency and code rules
 

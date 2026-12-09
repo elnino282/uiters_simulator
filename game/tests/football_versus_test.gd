@@ -37,7 +37,7 @@ func run_tests() -> void:
 	current_scene = game
 	await ticks(3)
 	gameplay = game.gameplay
-	football = game.football
+	football = game.minigames.football
 	_test_entry()
 	await _test_keys_idle()
 	await _test_flow()

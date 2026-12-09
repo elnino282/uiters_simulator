@@ -61,14 +61,6 @@ const HOW_TO_ACTIONS := [
 	["Right/Dash", ["Shift"], "Lướt"],
 	["Right/Super", ["I"], "Siêu ném"],
 ]
-## Mẹo chơi under the keys (Figma 15 v2, 118:296; the Siêu ném line 120:178 added 2026-11-17; G8T controls,
-## PD-061: the Figma frame is to be updated to these lines).
-const HOW_TO_TIPS := [
-	"Giữ J rồi thả trong vùng xanh để ném · Càng xa vùng xanh càng hẹp",
-	"Không bóng: J để cướp · Nhảy + J cướp trên không", "Nhảy rồi giữ J để ném trên không · Sát rổ bấm J để úp rổ",
-	"S: cầm bóng thì giả ném, phòng thủ thì đứng chắn", "Đầy thanh: I · Nhảy + I = siêu ném trên không",
-	"Trận 60 giây · Hòa thì hiệp phụ 15 giây",
-]
 const HOW_TO_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Cách chơi",
 	"%Start": "Đã hiểu, vào trận", "%Tutorial": "Học chơi",
@@ -293,13 +285,15 @@ func _test_how_to() -> void:
 			keys.append(key.get("text"))
 		check_eq(keys, PackedStringArray(action[1]), "Cách chơi: keys of %s" % action[2])
 	check_eq(copy.size(), HOW_TO_TEXT.size() + 6, "Cách chơi lists six actions")
-	for index in HOW_TO_TIPS.size():
-		copy["Panel/Rows/Tips/Tip%d/Text" % (index + 1)] = HOW_TO_TIPS[index]
-	check_eq(screen.get_node("Panel/Rows/Tips").get_child_count(), HOW_TO_TIPS.size(), "Cách chơi: six tips, Siêu ném không bị chặn among them")
+	check(not screen.has_node("Panel/Rows/Tips"), "Cách chơi: the buttons and what they do, no tips under them")
 	check(not screen.has_node("Panel/Rows/Columns/Right/Pass") and not screen.has_node("Panel/Rows/Columns/Right/Block"), "Cách chơi: no pass and no L block row (PD-059)")
 	screen.setup(true)
 	await ticks(1)
 	_check_screen(screen, copy, "Cách chơi")
+	var paper := screen.get_node("Panel") as Control
+	var actions := screen.get_node("Panel/Rows/Actions") as Control
+	check(paper.get_global_rect().end.y - actions.get_global_rect().end.y <= 12.0, "Cách chơi: the paper ends under the buttons (%s)" % paper.get_global_rect())
+	check(actions.get_global_rect().position.y - (screen.get_node("Panel/Rows/Columns") as Control).get_global_rect().end.y <= 16.0, "Cách chơi: no empty band between the keys and the buttons")
 	var starts := record(screen.start_requested)
 	var backs := record(screen.back_requested)
 	await _check_one_scheme(screen, "Cách chơi")
@@ -328,26 +322,24 @@ func _test_how_to() -> void:
 	await _close(screen)
 
 
-## The page shows the controls of the device in use only (owner, 2026-12-02): no PC/Android tabs; the keys and the PC
-## tips on a PC, the touch buttons and touch tips (no keyboard key named) on touch, and back to PC when touch goes off.
+## The page shows the controls of the device in use only (owner, 2026-12-02): no PC/Android tabs; the keys on a PC,
+## the touch buttons on touch, and back to PC when touch goes off.
 func _check_one_scheme(screen: VersusHowTo, what: String) -> void:
 	var keys := screen.get_node("Panel/Rows/Columns") as Control
 	var touch := screen.get_node("%AndroidColumns") as Control
-	var tip := screen.get_node("Panel/Rows/Tips/Tip1/Text") as Label
-	var pc_tip := tip.text
 	check(not screen.has_node("Panel/Rows/Tabs") and not screen.has_node("%PcTab") and not screen.has_node("%AndroidTab"), "%s: no PC/Android tabs" % what)
 	check(keys.visible and not touch.visible and not (screen.get_node("%TouchSoon") as Control).visible, "%s on a PC: the keys only" % what)
 	screen.set_touch_enabled(true)
 	await ticks(1)
 	check(touch.visible and not keys.visible, "%s on touch: the touch buttons only" % what)
-	check_eq(screen.touch_tips.size(), 6, "%s: six touch tips" % what)
-	for index in screen.touch_tips.size():
-		var line := (screen.get_node("Panel/Rows/Tips/Tip%d/Text" % (index + 1)) as Label).text
-		check_eq(line, screen.touch_tips[index], "%s on touch: tip %d" % [what, index + 1])
-		check(_keyboard_keys(line).is_empty(), "%s on touch: tip %d names no key (%s)" % [what, index + 1, ", ".join(_keyboard_keys(line))])
+	for label in touch.find_children("*", "Label", true, false):
+		var line := (label as Label).text
+		check(_keyboard_keys(line).is_empty(), "%s on touch: %s names no key (%s)" % [what, label.name, ", ".join(_keyboard_keys(line))])
+	var paper := (screen.get_node("Panel") as Control).get_global_rect()
+	check(paper.position.y >= 0.0 and paper.end.y <= 360.0, "%s on touch: the paper stays on the screen (%s)" % [what, paper])
 	screen.set_touch_enabled(false)
 	await ticks(1)
-	check(keys.visible and not touch.visible and tip.text == pc_tip, "%s: touch off brings the keys and the PC tips back" % what)
+	check(keys.visible and not touch.visible, "%s: touch off brings the keys back" % what)
 
 
 ## Keyboard keys a line names as words of their own.

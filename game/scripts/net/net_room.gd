@@ -43,6 +43,10 @@ const PIANO_BATCH_NOTES := 16
 @onready var players: Node2D = $Players
 ## The online versus match's RPCs (G9).
 @onready var match: NetMatch = $Match
+## Online badminton's RPCs: a second NetMatch, so the two games never hear each other (PD-101).
+@onready var badminton: NetMatch = $Badminton
+## Online pool's RPCs: a third NetMatch (PD-103).
+@onready var pool: NetMatch = $Pool
 ## The classroom's RPCs (PD-067).
 @onready var classroom: NetClassroom = $Classroom
 

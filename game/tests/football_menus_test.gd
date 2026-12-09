@@ -34,9 +34,9 @@ const DIFFICULTY_TEXT := {
 const HOW_TO_ROWS := {
 	"Panel/Rows/Columns/Left/Run": [["A", "D"], "Chạy"],
 	"Panel/Rows/Columns/Left/Jump": [["W"], "Nhảy · Đánh đầu"],
-	"Panel/Rows/Columns/Left/Shoot": [["S"], "Sút · Vô-lê · Hất bổng"],
+	"Panel/Rows/Columns/Left/Shoot": [["J"], "Sút · Vô-lê · Hất bổng"],
 	"Panel/Rows/Columns/Right/Steal": [["I"], "Siêu sút (1 lần)"],
-	"Panel/Rows/Columns/Right/Dash": [["W", "S"], "Nhảy rồi sút: móc bóng"],
+	"Panel/Rows/Columns/Right/Dash": [["W", "J"], "Nhảy rồi sút: móc bóng"],
 	"Panel/Rows/Columns/Right/Super": [["Esc"], "Tạm dừng"],
 }
 const RESULT_ROWS := {"Points": "Bàn thắng", "OwnGoals": "Phản lưới", "Shots": "Sút trúng / sút", "Threes": "Đánh đầu", "Dunks": "Vô-lê · móc bóng",
@@ -177,9 +177,7 @@ func _test_how_to() -> void:
 		for cap in (page.get_node(row + "/Row/Keys") as Node).get_children():
 			keys.append((cap as KeyCap).text)
 		check(keys == PackedStringArray(HOW_TO_ROWS[row][0]), "Cách chơi keys of %s: %s" % [row.get_file(), keys])
-	for tip in 6:
-		var text := (page.get_node("Panel/Rows/Tips/Tip%d/Text" % (tip + 1)) as Label).text
-		check(not text.contains("ném") and not text.contains("J "), "Tip %d is about football: %s" % [tip + 1, text])
+	check(not page.has_node("Panel/Rows/Tips"), "Cách chơi: no tips under the keys")
 	await _close(page)
 
 

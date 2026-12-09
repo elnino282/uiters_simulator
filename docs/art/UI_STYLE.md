@@ -381,16 +381,21 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 
 - **Khung chat** (dưới trái, x 8, rộng 264): 6 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 88, bước dòng 18,
   xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
-  nhập (`LineEdit`, khung `kit_slot`) với chữ gợi ý nêu nơi gửi ("Nhắn phòng UIT…", "Nhắn riêng Lan…"), tối đa 120 ký tự. Giữ 50 tin gần nhất;
+  nhập (`LineEdit`, khung `kit_slot`), tối đa 120 ký tự. Giữ 80 tin gần nhất;
   khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì nút "Xem N tin mới"
   (`OnlineButton`) hiện dưới log; bấm vào thì về tin cuối. Người nói ở nơi khác người chơi (tòa khác, lớp học)
   thì sau tên có nơi đó: "Lan · Tòa A: …" (tên nơi lấy từ `LevelDefinition.display_name`). Chỉ hiện khi đã vào phòng.
   Tin là chữ thường, không phải BBCode. Kết nối lại vào đúng phòng cũ thì giữ nguyên các tin; vào phòng khác thì log
   trống. Bấm tên người nói thì mở thẻ của người đó.
-- **Nơi gửi** (PD-097): giữa log và ô nhập là hàng nút `OnlineToggle`, cuộn ngang khi dài: "Phòng UIT", rồi mỗi người bạn
-  một nút "Riêng · Lan"; nút đang chọn sáng, tin chưa đọc ghi sau tên "(2)". Chọn nút nào thì log, bản nháp và chữ gợi ý
-  là của cuộc đó. Enter luôn mở kênh phòng. Trong cuộc riêng, tin màu `#914b4b` (`ChatLog/whisper_color`, bóng của màu
-  nhấn); nút đang chọn và chữ gợi ý là dấu hiệu chính, màu chỉ phụ (không truyền thông tin chỉ bằng màu). Bạn ngoại
+- **Nơi gửi** (PD-097; chủ dự án, 08/12: không có hàng nút): đầu dòng nhập là **tiền tố** nêu nơi gửi, "Phòng UIT:"
+  (`#987051`) hoặc "Tới Lan:" (`#914b4b`), tối đa 80 px, tên dài cắt bằng "…". Tab, hoặc bấm/chạm vào tiền tố, đổi nơi
+  gửi; bản nháp ở lại với nơi vừa rời. Tiền tố là chữ phẳng trên máy tính và là nút `OnlineToggle` cao 33 trên cảm ứng
+  (ở đó không có phím Tab). Chữ gợi ý trong ô nhập nói Tab làm gì: "Tab: nhắn riêng" ở phòng, "Tab: về phòng" ở cuộc
+  riêng; trên cảm ứng chỉ là "Nhắn…". Enter luôn mở khung ở phòng.
+- **Một log chung**: khung mở hiện tin phòng và tin riêng theo thứ tự đến. Tin riêng màu `#914b4b`
+  (`ChatLog/whisper_color`, bóng của màu nhấn) và luôn có chữ: "(Riêng) Tới Lan: …" cho tin mình gửi, "(Riêng) Lan: …"
+  cho tin nhận (không truyền thông tin chỉ bằng màu). Bấm tên trong dòng riêng thì ô nhập chuyển sang bạn đó. Tin đang
+  gửi hoặc chưa gửi nằm cuối log, tin riêng ghi kèm "(Riêng) Tới <tên>". Khung thu gọn chỉ hiện tin phòng. Bạn ngoại
   tuyến thì dòng `OnlineMeta` trên ô nhập ghi "Lan đang ngoại tuyến, chưa gửi được". Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
   (2.98:1, mục 8).
 - **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ chat" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
@@ -399,8 +404,17 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   "Chỉ từ bạn bè"; mặc định cả hai tắt. Đổi là lưu và áp dụng ngay.
 - **Trạng thái gửi** (PD-097): tin chưa được máy chủ xác nhận nằm cuối log: "Đang gửi: …" (`#987051`) hoặc "Chưa gửi: …"
   (`#914b4b`). Có tin chưa gửi thì trên ô nhập là hàng "Chưa gửi · <lý do>" với "Gửi lại" (`OnlinePrimary`) và "Bỏ".
-- **Bàn phím**: khi khung mở, Tab đi vòng qua ô nhập và các nút của khung; khi đóng, không nút nào nhận focus, để Enter
-  và Space giữ việc của chúng ngoài thế giới.
+- **Bàn phím**: khi khung mở, phím mũi tên và Shift+Tab đi vòng qua ô nhập và các nút của khung; khi đóng, không nút nào
+  nhận focus, để Enter và Space giữ việc của chúng ngoài thế giới.
+- **Tìm bạn để nhắn riêng** (chủ dự án, 08/12, theo kiểu nhắn riêng của game bắn súng đồng đội): bấm **Tab** trong ô
+  nhập của phòng, hoặc bấm/chạm vào tiền tố, thì tiền tố thành "Tới", ô
+  nhập thành ô gõ tên ("Tên bạn") và danh sách bạn thay chỗ log dưới dòng "Gõ tên bạn · Tab để chọn": tối đa 5 dòng
+  `OnlineToggle`, lọc theo tên không phân biệt hoa thường và dấu, bạn trực tuyến xếp trước, bạn ngoại tuyến mờ 60% kèm
+  "· ngoại tuyến". Dòng đang chọn có "> " ở đầu và nền nút đang bật; ↑/↓ đổi dòng. **Tab lần nữa** (hoặc Enter, hoặc
+  chạm) chốt tên: tiền tố thành "Tới <tên>:" và ô nhập viết cho bạn đó. Tab trong ô nhập của một cuộc riêng trở về phòng; lần tìm sau
+  điền sẵn tên bạn vừa nhắn, đã bôi chọn, nên Tab hai lần là quay lại bạn đó, còn gõ là thay tên khác (trên cảm ứng
+  không điền sẵn, để danh sách đủ cho ngón tay). Tab khi không tên nào khớp, hoặc Esc, trở về tin đang soạn (Esc lần hai
+  mới đóng khung). Trên cảm ứng dòng cao 33.
 - **Bộ đếm ký tự**: từ 90 ký tự, bên phải ô nhập hiện "N/120" (`OnlineMeta`); từ 110 chữ đổi sang `#914b4b`.
 - **Khung chat thu gọn** (`HudChip`): phím Enter + "Chat"; tin của người khác đến khi khung không mở được đếm thành
   "Chat · N" (không đếm dòng hệ thống và tin của chính mình), mở khung thì về 0. Bấm vào thẻ cũng mở khung. Log thu
@@ -413,7 +427,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   cắt gọn) là font dự phòng của Be Vietnam Pro trong `ui_theme.tres`, nên ô nhập, log và bong bóng đều vẽ được emoji mà
   không đổi chiều cao dòng; emoji ngoài bộ hiện thành ô vuông trơn. Gõ hay dán quá 120 ký tự thì phần thừa bị cắt ở ranh
   giới một emoji trọn vẹn.
-- **Nói nhanh trong khung chat**: nút "Nói nhanh" cuối hàng nơi gửi mở ngăn "Gửi ngay cho phòng UIT" (hoặc "… riêng Lan") với bốn
+- **Nói nhanh trong khung chat**: nút 👋 (`OnlineToggle`) sau nút emoji trên dòng nhập mở ngăn "Gửi ngay cho phòng UIT" (hoặc "… riêng Lan") với bốn
   câu; bấm là gửi ngay tới nơi đó, bản nháp giữ nguyên. Bạn ngoại tuyến thì bốn nút khóa.
 - **Không có thanh Nói nhanh trên HUD** (chủ dự án, 08/12): bốn câu "Chào!", "Tới ngay", "Chờ chút", "Hay quá!"
   (`ChatPanel.QUICK_LINES`) chỉ gửi từ ngăn Nói nhanh của khung chat, trên máy tính lẫn cảm ứng. Đáy màn chỉ còn khung
@@ -685,14 +699,14 @@ Tính theo công thức relative luminance của WCAG 2.x.
   đều ẩn).
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
   màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè; `ChatPanel` cũng neo ở mép trên
-  (`top = 8`, log 3 dòng) kèm nút `Gửi`; hàng nơi gửi cao 33; ngăn emoji (2 hàng ô 33×33) và ngăn Nói nhanh thay chỗ log. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt
+  (`top = 8`, log 3 dòng) kèm nút `Gửi`; tiền tố nơi gửi cao 33; ngăn emoji (2 hàng ô 33×33) và ngăn Nói nhanh thay chỗ log. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt
   báo chiều cao.
 - **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây và nút "N tin riêng"
   cao 44, không còn gì thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải mở kênh phòng; số tin phòng chưa đọc là huy hiệu ở góc trên
   phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
   đó. Không có thanh Nói nhanh trên HUD; bốn câu nằm trong ngăn Nói nhanh của khung chat.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
-  cảm ứng chỉ hiện sơ đồ mini và mẹo theo tên nút (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
+  cảm ứng chỉ hiện sơ đồ mini và chức năng từng nút, không có dòng mẹo (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
   và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano
   `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; Lớp học dùng nút `Rời lớp` 82×38 ở `(8, 314)`, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
 

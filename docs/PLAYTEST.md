@@ -147,13 +147,15 @@ quanh sân khấu. Khi đi vào vùng bị khối Tòa B che, mái nhà chỉ m�
 
 ## Chơi thử nội thất Tòa B (Tầng G và Tầng 1)
 
-- Từ cổng A đi lên cửa kính lồi phía đường của Tòa B (cạnh đèn đường và bảng thông báo): khi bước tới sẽ thấy nút **[O] Vào Tòa B**.
-- Bấm phím **O** hoặc **click trực tiếp vào nút `[O] Vào Tòa B`** (lớp phủ debug `O` trên bản phát triển không bị bật nhầm): màn chập chuyển cảnh chạy và đưa nhân vật đứng ngay bên **ô cửa bên phải** của **Tầng G** (đối diện Thang máy 1).
+**Tòa B đang tạm đóng:** ở cửa kính lồi phía đường và cổng vỉa hè phía tây, nút là **[E] Vào Tòa B**; bấm **E** (hoặc click nút) chỉ hiện câu "Tòa B tạm đóng cửa, sẽ mở lại sau." và nhân vật đứng yên ngoài sân. Các bước dưới đây dùng lại khi mở cửa (bỏ `closed = true` ở `ToaBFrontDoor` và `ToaBBackDoor` trong `main.tscn`).
+
+- Từ cổng A đi lên cửa kính lồi phía đường của Tòa B (cạnh đèn đường và bảng thông báo): khi bước tới sẽ thấy nút **[E] Vào Tòa B**.
+- Bấm phím **E** hoặc **click trực tiếp vào nút `[E] Vào Tòa B`**: màn chập chuyển cảnh chạy và đưa nhân vật đứng ngay bên **ô cửa bên phải** của **Tầng G** (đối diện Thang máy 1).
 - Kiểm tra khu vực **xe hơi đậu theo chiều dọc** ở phần nền dưới (không đi xuyên được đầu xe), rồi đi từ trái sang phải dọc tường bắc, so thứ tự cầu thang, WC, thang máy, tủ báo cháy và bảo vệ với danh sách trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) (mục Tòa B interior floors).
 - Nói chuyện với **Bảo vệ Tòa B** hoặc bấm **E** tại tủ báo cháy, WC, trạm camera CCTV để xem thoại mô tả.
 - Bấm **E** tại một **thang máy** hoặc **cầu thang lên tầng 1**: chọn **Ở lại tầng G** thì không chuyển map; thử lại và chọn **Lên tầng 1** để xem chuyển cảnh sang **Tầng 1** (tầng chưa mở, chỉ có bảng thông báo; không còn chữ tạm trên sàn).
 - Trên **Tầng 1**, đi xuống lối dẫn mép dưới (`SAN KHAU`) rồi bấm **O** hoặc click **`[O] Ra sân khấu mini`**: nhân vật chuyển cảnh thoát thẳng ra khu sân trong cạnh **sân khấu mini**.
-- Từ **Tầng G** (quay xuống qua thang/thang máy đối ứng) kiểm tra **2 cổng vào/ra**: đi ra **ô cửa bên trái** (đối diện Thang máy 3) để ra vỉa hè mặt tây Tòa B ngay ngã ba đường nhựa, rồi bấm **O** hoặc click **`[O] Vào Tòa B`** ngay tại đó để vào lại đúng **ô cửa bên trái** Tầng G; đi ra **ô cửa bên phải** để quay lại cửa kính mặt đường.
+- Từ **Tầng G** (quay xuống qua thang/thang máy đối ứng) kiểm tra **2 cổng vào/ra**: đi ra **ô cửa bên trái** (đối diện Thang máy 3) để ra vỉa hè mặt tây Tòa B ngay ngã ba đường nhựa, rồi bấm **E** hoặc click **`[E] Vào Tòa B`** ngay tại đó để vào lại đúng **ô cửa bên trái** Tầng G; đi ra **ô cửa bên phải** để quay lại cửa kính mặt đường.
 
 ## Chơi thử nội thất Tòa A
 
@@ -187,8 +189,8 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
   không. Chọn **Ở lại tầng 1** thì không đi; chọn **Lên tầng 2** thì màn chuyển cảnh chạy và nhân vật đứng ở đầu đúng
   cầu thang đó trên tầng 2. Thang 2 vẫn báo tầng trên chưa mở.
 - Từ thang 3: nhìn thấy vách kính màu, cửa WC (bấm **E** đọc biển), ban công có lan can đen và chậu cây ở mép dưới.
-- Sảnh trò chơi: 4 bàn bida dọc cửa sổ, 3 bàn bi lắc và xe đạp tập trước tường panel cam xanh. Bấm **E** ở từng bàn:
-  báo minigame bida, bi lắc đang làm. Không đi xuyên bàn.
+- Sảnh trò chơi: 4 bàn bida dọc cửa sổ, 3 bàn bi lắc và xe đạp tập trước tường panel cam xanh. Bấm **E** ở bàn bida:
+  mở minigame bida (mục Chơi thử bida); ở bàn bi lắc: báo minigame đang làm. Không đi xuyên bàn.
 - Thang đỏ lên gác lửng: không leo được, bấm **E** ở chân thang báo gác lửng chưa mở. Đi vào dưới gác lửng: tấm gác mờ đi
   để thấy nhân vật, đi ra thì hiện lại.
 - Đi tiếp sang sảnh học tập phía nam, tới thang 1 (tủ chữa cháy, bấm **E**), rồi vòng lên sảnh học tập phía đông, sảnh
@@ -198,6 +200,36 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
 - Hai người cùng phòng (cần server mới): người ở tầng 1 và người ở tầng 2 không thấy nhau; hai người cùng ở tầng 2 thấy
   nhau.
 - Trên điện thoại: đi vài vòng tầng 2, để ý FPS (thêm một ảnh nền lớn 1600×704).
+
+## Chơi thử bida
+
+Luật và điều khiển: [POOL.md](POOL.md). Chưa ai chơi bằng tay; ghi lại mọi chỗ thấy lạ.
+
+**Đấu máy (không cần server).** Lên Tòa A tầng 2, tới một bàn bida, bấm **E** → Đấu máy 1v1 → chọn mức → Đã hiểu, vào trận.
+
+- Đặt bi cái sau vạch đầu bàn (kéo bi trắng, hoặc **L** rồi W A S D), ngắm (kéo trên bàn hoặc A / D, giữ Shift để ngắm
+  tinh), kéo thanh lực bên trái xuống rồi thả (hoặc W / S rồi **J**). Cú phá mạnh: bi tản ra, không bi nào chồng lên
+  nhau hay lọt ra ngoài băng, màn rung nhẹ, nghe tiếng gậy, tiếng bi và tiếng băng.
+- Xoáy: kéo chấm đỏ trên bi trắng ở góc phải. Đánh dưới tâm vào một bi thẳng hàng: bi cái lùi lại; trên tâm: đi tiếp;
+  giữa: dừng. Xoáy ngang: bi cái bật khỏi băng lệch về phía xoáy.
+- Đường ngắm: vòng bi ma ở chỗ chạm, vạch hướng bi mục tiêu và vạch hướng bi cái; ngắm vào bi của đối thủ (sau khi đã
+  chia nhóm) thì hiện dấu cấm.
+- Luật: bi đầu tiên vào lỗ sau cú phá quyết định trơn hay sọc (chữ lớn trên bàn); đánh trượt hết mọi bi là lỗi và máy
+  được đặt bi cái; đưa bi 8 vào lỗ khi nhóm chưa hết là thua; hết nhóm rồi đưa bi 8 vào là thắng.
+- Máy: Dễ hay đánh lệch; Khó ít khi trượt cú thẳng và dùng xoáy. Máy "nghĩ" một hai giây rồi mới đánh, màn không khựng.
+- Kết quả: điểm là số bi của mỗi bên, có dòng lý do kết thúc; Đấu lại xếp bàn mới; Rời bàn về lại tầng 2.
+
+**Online 1v1 (cần server mới, hai cửa sổ).** Làm theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 5c: phòng chờ, cú đánh khớp ở
+hai cửa sổ, đồng hồ 30 giây, đóng một cửa sổ giữa cú đánh rồi mở lại trong 45 giây, Rời trận, Đấu lại đổi người phá.
+
+**Đo bản Web (máy bàn đã đạt, điện thoại chưa đo).** Feature tag `pool_playtest` đổi scene chính sang scene chơi thử
+(`scenes/minigames/pool/prototype.tscn`; chưa có preset export riêng): trong Godot mở Project → Export → Web, thêm
+`pool_playtest` vào Custom Features, xuất ra một thư mục riêng (ví dụ `builds/pool/`) rồi bỏ thay đổi của
+`export_presets.cfg`. Mở bản đó trên Chrome máy bàn và trên một điện thoại Android tầm trung, bật "Đo thời gian tick",
+phá mạnh năm lần và đọc dòng đo (trung bình và xấu nhất).
+Ngưỡng: chậm nhất ≤ 6 ms trên máy bàn, ≤ 10 ms trên điện thoại ([POOL.md](POOL.md) mục 9). Trên điện thoại thử thêm:
+kéo ngắm, kéo thanh lực, kéo chấm xoáy, hai nút mũi tên chỉnh ngắm, nút II; các nút không bị tai thỏ che.
+Scene chơi thử trên máy: mở scene đó trong Godot rồi bấm F6.
 
 ## Kiểm tra trên điện thoại thật
 
@@ -228,7 +260,7 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   nút nào.
 - [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 4 làn của Piano
   (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.
-- [ ] **Bóng đá:** lần đầu tới sân, chọn **Thử một cú sút**: thẻ ghi "Sút" (không ghi phím S), sút vào rồi **Vào trận 60
+- [ ] **Bóng đá:** lần đầu tới sân, chọn **Thử một cú sút**: thẻ ghi "Sút" (không ghi phím J), sút vào rồi **Vào trận 60
   giây**. Trong trận, giữ → và Nhảy rồi chạm Sút nhiều lần thật nhanh: cú nào cũng ăn. Đang giữ nút thì chuyển sang ứng
   dụng khác: trận tự tạm dừng, quay lại không có nút nào kẹt.
 - [ ] **Piano (Tòa A), bằng bàn phím trên Web và trên điện thoại:** chơi trọn "Ode an die Freude" mức Dễ, lần đầu chạy
@@ -258,7 +290,7 @@ hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại m
       lần; ô trống, không sót chữ.
 - [ ] **Xóa:** gõ nửa từ có dấu ("việ") rồi Backspace từng ký tự: mỗi lần xóa một chữ, không lặp chữ.
 - [ ] **Đóng khi đang ghép:** gõ nửa từ rồi Esc (hoặc chạm ra ngoài); mở lại: bản nháp còn đúng chữ đã gõ, đúng kênh.
-- [ ] **Đổi kênh khi đang ghép:** gõ nửa từ ở kênh phòng rồi bấm "Riêng · …": ô của bạn trống, quay lại kênh phòng thì chữ
+- [ ] **Đổi kênh khi đang ghép:** gõ nửa từ ở kênh phòng rồi Tab, chọn một người bạn, Tab: ô của bạn trống, quay lại kênh phòng thì chữ
       còn đó.
 - [ ] **Điện thoại:** khi bàn phím bật, vẫn thấy hàng nơi gửi, ô nhập và nút Gửi.
 - [ ] **Sau khi gõ:** đóng ô chat rồi đi bằng WASD hoặc cần gạt: nhân vật không tự đi, không kẹt hướng.
@@ -292,7 +324,7 @@ Bắt đầu khi A mở ô chat hoặc menu, kết thúc khi A thấy B vỗ tay
 
 | Mốc | Đạt khi | Lượt 1 | Lượt 2 | Lượt 3 |
 |---|---|---|---|---|
-| 1. B đọc tin riêng | B mở cuộc "Riêng · A" | giây | giây | giây |
+| 1. B đọc tin riêng | B mở khung chat, thấy "(Riêng) A: …" | giây | giây | giây |
 | 2. B nhận lời | B bấm Đồng ý | giây | giây | giây |
 | 3. B tới nơi | Thẻ "Đã tới · Nghe A đàn nhé" | giây | giây | giây |
 | 4. A bắt đầu đàn | Nốt đầu tiên | giây | giây | giây |

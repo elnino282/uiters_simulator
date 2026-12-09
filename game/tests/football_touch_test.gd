@@ -96,8 +96,7 @@ func _test_how_to_android() -> void:
 	page.set_touch_enabled(true)
 	await ticks(1)
 	check((page.get_node("%AndroidColumns") as Control).visible and not (page.get_node("Panel/Rows/Columns") as Control).visible, "FootballHowTo on touch shows the football touch guide only")
-	check_eq((page.get_node("Panel/Rows/Tips/Tip6/Text") as Label).text, page.touch_tips[5], "FootballHowTo on touch shows the touch tips")
-	check(not (page.get_node("Panel/Rows/Tips/Tip6/Text") as Label).text.contains(": I"), "and the Siêu sút tip names the button, not I")
+	check(not page.has_node("Panel/Rows/Tips"), "FootballHowTo on touch has no tips under the guide")
 	page.queue_free()
 	await ticks(1)
 

@@ -37,7 +37,7 @@ trang Cách chơi tự chuyển sang sơ đồ chạm (`VersusHowTo.LayoutKind.B
 
 ## 3. Luật
 
-- Rally-point: ai thắng điểm thì giao cầu. **Chạm 7, cách 2, trần 10.**
+- Rally-point: ai thắng điểm thì giao cầu. **Chạm 11, cách 2, trần 15.**
 - Sân có biên: cầu rơi ngoài vạch cuối sân (x = 64 và x = 576) là mất điểm của người đánh cuối; cầu rơi trong nửa
   sân nào thì bên kia được điểm. Cầu mắc lưới rơi lại phía mình là mất điểm.
 - Lưới cao 70 px (x = 320), ngang vai nhân vật như lưới thật 1,55 m. Mắt lưới chỉ treo 34 px dưới băng lưới, bên
@@ -55,7 +55,7 @@ trang Cách chơi tự chuyển sang sơ đồ chạm (`VersusHowTo.LayoutKind.B
 
 ## 4. Một nút, nhiều cú đánh
 
-Vợt chạm được cầu trong vành 18–70 px quanh ngực, trừ hình nêm 41° sau lưng. **Vị trí của cầu quanh ngực lúc chạm
+Vợt chạm được cầu trong vành 18–70 px quanh ngực, trừ hình nêm 41° sau lưng (cầu sát người phía trên ngực, dưới 32 px, thì nêm chỉ còn 20°: cầu ngang mặt vừa lướt qua đầu vẫn chạm được, tính là Muộn). **Vị trí của cầu quanh ngực lúc chạm
 quyết định cú đánh** (hướng cầu là tiếp tuyến của cung vợt cộng một độ lệch lên-trước, ý tưởng lấy từ bản tham khảo):
 
 | Cầu ở đâu lúc chạm | Cú đánh |
@@ -77,7 +77,7 @@ lại; bấm trong 6 tick cuối của một cú vung thì được nhớ.
 | 46–60 px | **Perfect** | Mạnh hơn 15%, bỏ nhỏ sát lưới nhất, đỡ được smash sâu như thường |
 | 32–46 px | Tốt | Cú đánh chuẩn |
 | trên 60 px (đầu vợt, do bấm sớm) | Sớm | Vẫn qua lưới nhưng **không được ghìm trong sân**: từ giữa sân dễ ra ngoài |
-| dưới 32 px (sát người, do bấm muộn) | Muộn | Còn 70% lực, không trợ lực: dễ rúc lưới hoặc không qua lưới |
+| dưới 32 px (sát người, do bấm muộn) | Muộn | Còn 70% lực. Chạm phía trước, trên ngực thì cầu được bẻ lên cho qua băng lưới nếu đủ lực (từ cuối sân vẫn rơi ngắn); các ca khác không trợ lực |
 
 Trợ lực: mọi cú không Muộn được nâng cho qua băng lưới ít nhất 10 px; cú Tốt và Perfect được ghìm rơi trong vạch
 cuối sân 16 px. Vì vậy biên sân là hệ quả của timing.
@@ -136,7 +136,7 @@ tiếp, tự đánh hỏng, smash, cứu cầu, vung hụt.
 | Sân đơn 13,40 m; vạch biên, vạch giao cầu | Sân 512 px, vạch vẽ đúng tỉ lệ dọc sân | **Đã sửa** phần hình (mục 7b) |
 | Cầu chạm vạch là trong | Đúng (x = 64 và 576 là trong) | Giữ |
 | Đánh hai lần, với vợt qua lưới là lỗi | Không thể xảy ra | Giữ |
-| Ván 21 điểm, cách 2, trần 30, thắng 2/3 ván | Chạm 7, cách 2, trần 10, một ván | Giữ theo lựa chọn của chủ dự án (trận 2 phút) |
+| Ván 21 điểm, cách 2, trần 30, thắng 2/3 ván | Chạm 11, cách 2, trần 15, một ván | Giữ theo lựa chọn của chủ dự án (trận khoảng 3 phút) |
 | Giao cầu chéo sân, đổi ô theo điểm chẵn lẻ | Không có (sân nhìn ngang, không có chiều sâu) | Bỏ |
 | Cầu chạm người là lỗi | Cầu bay xuyên qua người | Chưa làm: kết quả gần như giống nhau |
 | Lực cản không khí tỉ lệ bình phương tốc độ | Tỉ lệ bậc nhất (theo bản tham khảo) | Giữ: đổi sẽ phải cân bằng lại toàn bộ, chưa có số đo với người |
@@ -264,16 +264,44 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   Lưu ý khi export: Godot giữ bản đã chuyển đổi của từng scene trong `game/.godot/exported/` và không làm lại
   `badminton_versus.tscn` khi chỉ scene gốc của nó đổi. Sau lần sửa này phải xoá mục `*-badminton_versus.scn` ở đó
   (hoặc cả thư mục) trước khi export, nếu không bản build vẫn mang scene cũ.
-- Chưa có: bạn bè 1v1 online, thử thách ngày, mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
+- Chưa có: thử thách ngày, mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
+
+## 7d. Bạn bè 1v1 online (PD-101)
+
+Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy trận và quyết định mọi điểm.
+
+- **Vào trận:** cả hai đứng ở cùng một bãi sân, bấm E → Kiểu đấu → **Bạn bè 1v1** (thẻ chỉ mở khi đang online trong
+  phòng). Người vào trước đứng nửa trái và làm chủ trận; người thứ hai vào cùng phòng chờ, đứng nửa phải. Cả hai bấm
+  Sẵn sàng, chủ trận bấm Bắt đầu. Không có ghế máy: một người thì không bắt đầu được. Sân đang có trận thì người thứ
+  ba bị từ chối ("Sân đang có trận").
+- **Luật:** như đấu máy (chạm 11, cách 2, trần 15, đếm 3-2-1 trước quả đầu). Ai giao trước do server chọn.
+- **Điều khiển:** phím như đấu máy. Người ở nửa phải quay mặt sang trái: giao ngắn và bỏ nhỏ là giữ **Trái**.
+- **Tạm dừng:** Esc mở thẻ tạm dừng nhưng trận vẫn chạy (thẻ ghi rõ); trong lúc thẻ mở nhân vật đứng yên.
+- **Rời trận hoặc mất kết nối là thua ngay**, tỉ số giữ nguyên. Người ở lại thấy "… đã rời trận · bạn thắng" rồi tới
+  màn kết quả. Người mất kết nối khi vào lại phòng thấy thẻ "Trận đã kết thúc" với nút Về sân. Mất kết nối trong
+  phòng chờ thì về Kiểu đấu kèm thông báo. Không vào lại trận được.
+- **Kết quả:** server lưu một trận `badminton` (bảng `matches`, không tính Elo, không có bảng xếp hạng) và gửi kết quả
+  cho cả hai; màn kết quả ghi "Máy chủ đã nhận kết quả" hoặc "Máy chủ chưa lưu được trận này". Trận lưu được cộng ĐRL
+  như trận bóng rổ online (minigame, chung trần ngày, +20 % khi đấu với bạn bè, [PROGRESSION.md](PROGRESSION.md) §2.2).
+  Sao và rally dài nhất trên máy không đổi. Đấu lại đưa về phòng chờ của sân, chờ người kia.
+- **Mạng:** client gửi mặt nạ nút mỗi tick (kèm hai mặt nạ trước đó), server áp mỗi tick một mặt nạ và gửi snapshot 20
+  lần mỗi giây. Client vẽ cả sân ở đúng tick mà phím của mình sẽ tới server: mỗi snapshot nó dựng lại trận rồi chạy lại
+  các mặt nạ chưa được trả lời, coi như đối thủ giữ nguyên phím. Vì lõi tất định nên quả cầu mình vung vợt vào nằm
+  đúng chỗ server sẽ thấy. Phím đối thủ vừa đổi thì snapshot kế tiếp sửa lại (cầu có thể giật nhẹ ngay sau cú đánh của
+  đối thủ khi mạng chậm). Client không bao giờ tự cộng điểm trước server.
+- **Mã:** `core/` thêm `snapshot()`, `restore()`, `forfeit()`; `net/badminton_server_match.gd` (phòng chờ và trận trên
+  server), `net/badminton_match_client.gd`; `scripts/net/server_badminton_matches.gd` (sổ trận theo phòng và sân); node
+  `Badminton` trong `net_room.tscn`; `badminton_lobby.tscn` (phòng chờ dùng chung, chữ của cầu lông).
+- **Chưa có:** Elo, lời mời từ phòng chờ, xem trận, vào lại trận sau khi rớt mạng, chat trong trận.
+- **Chưa ai chơi thử bằng tay qua mạng thật.** Các bước thử trên một máy: [NETWORK_DEV.md](NETWORK_DEV.md) §5b.
 
 ## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
-- Chưa có: thử thách ngày, Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu), online.
+- Chưa có: thử thách ngày, Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu).
+- Online (mục 7d) mới có lõi bạn bè 1v1: chưa có Elo, lời mời, xem trận, vào lại trận.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`. Tiếng cầu
   lông riêng chưa có.
-- Online về sau: lõi tất định theo tick, mỗi ghế một mặt nạ nút, state là field thường (`copy_state_from`); chưa có
-  mã mạng nào.
 
 ## 9. Kiểm chứng
 
@@ -285,4 +313,6 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 | `badminton_prototype_test` | Phím (năm action), bảng art khớp với số liệu trận, tư thế và vợt theo từng cú đánh, cú trượt, thanh thể lực, tiếng hụt và mệt, lưới rung, luồng chọn → trận → tạm dừng → kết quả → đấu lại, lưu sao, lời hô và lời nhắc, bấm lại trong một tick, rời cửa sổ, phần hình không đổi trận đấu |
 | `badminton_campus_test` | Hai điểm vào trên campus, luồng menu dùng chung, Tập trả cầu, trận, tạm dừng, kết quả, trạng thái lưu, báo cáo trận, luật lưu điểm của server |
 | `badminton_touch_test` | `BadmintonTouchHud` (←/→/Đánh/Nhảy/Trượt/II), điều khiển `bd_*` thật, chống kẹt nút khi pause/kết thúc/rời app, `BadmintonHowTo` chạm, safe-area và giữ nguyên bản PC |
+| `badminton_netcode_test` | Snapshot khôi phục trận đúng từng bit, bỏ cuộc, phòng chờ, client khớp server từng tick trên mạng sạch, dự đoán với trễ 100/200 ms và mất gói, cả trận do hai máy đấu qua đường truyền giả, rời trận là thua, hàng đợi phím, mạng đứng |
+| `badminton_online_test` | Server thật: mở phòng chờ ở sân, bắt đầu, phím tới server, lưu trận `badminton`, ĐRL, rời trận và rớt mạng là thua, lưu hỏng; trong shell: thẻ Bạn bè 1v1, phòng chờ, trận, tạm dừng không dừng trận, kết quả, Đấu lại, mất kết nối |
 | `tests/test_side_view_art.py` (Python) | Sprite trên đĩa đúng với script vẽ, bảng sân và bảng khung nhân vật đúng bố cục |

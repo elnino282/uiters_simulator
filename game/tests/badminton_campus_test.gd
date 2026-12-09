@@ -42,7 +42,7 @@ func run_tests() -> void:
 	current_scene = game
 	await ticks(3)
 	gameplay = game.gameplay
-	badminton = game.badminton
+	badminton = game.minigames.badminton
 	badminton.match_finished.connect(func(court: StringName, summary: Dictionary) -> void: _reports.append([court, summary]))
 	physics_frame.connect(_drive)
 	_test_entries()
@@ -232,7 +232,7 @@ func _test_saving() -> void:
 	var live := badminton.screen as BadmintonVersusScreen
 	check(live.court.reduced_motion, "Cài đặt's less motion reaches the badminton court")
 	badminton.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false)
-	live.sim.score = PackedInt32Array([7, 2])
+	live.sim.score = PackedInt32Array([11, 2])
 	live.sim.winner = 0
 	live._show_break(true)
 	await ticks(2)
@@ -323,10 +323,10 @@ func _test_late_answer() -> void:
 	_reports.clear()
 
 
-## Ends the match on show 7–2.
+## Ends the match on show 11–2.
 func _end_match() -> void:
 	var live := badminton.screen as BadmintonVersusScreen
-	live.sim.score = PackedInt32Array([7, 2])
+	live.sim.score = PackedInt32Array([11, 2])
 	live.sim.winner = 0
 	live._show_break(true)
 	await ticks(2)
@@ -518,9 +518,9 @@ func _test_server_rules() -> void:
 	check(rules.has_variant("hard") and not rules.has_variant("insane"), "Its variants are the three levels")
 	check_eq(rules.min_seconds("easy"), BadmintonScoreGame.MIN_SECONDS, "A round is at least %d s" % BadmintonScoreGame.MIN_SECONDS)
 	# [score, winner, taken]
-	for case: Array in [[[7, 0], 0, true], [[7, 5], 0, true], [[5, 7], 1, true], [[9, 7], 0, true], [[10, 9], 0, true], [[8, 10], 1, true],
-			[[7, 6], 0, false], [[6, 4], 0, false], [[11, 9], 0, false], [[7, 3], 1, false], [[7, 7], -1, false], [[3, 7], 0, false]]:
+	for case: Array in [[[11, 0], 0, true], [[11, 9], 0, true], [[9, 11], 1, true], [[13, 11], 0, true], [[15, 14], 0, true], [[13, 15], 1, true],
+			[[11, 10], 0, false], [[7, 5], 0, false], [[10, 4], 0, false], [[16, 14], 0, false], [[11, 3], 1, false], [[11, 11], -1, false], [[3, 11], 0, false]]:
 		var summary := {"score": case[0], "my_team": 0, "winner": case[1], "difficulty": "normal"}
 		check_eq(rules.is_possible(summary, "normal"), case[2], "A final score of %s won by seat %d is %s" % [case[0], case[1], "taken" if case[2] else "refused"])
-	check(not rules.is_possible({"score": [7, 2], "my_team": 0, "winner": 0, "difficulty": "easy"}, "hard"), "A round opened for another level is refused")
-	check_eq([rules.score({"score": [7, 4], "my_team": 0, "winner": 0}), rules.accuracy({"score": [7, 4], "my_team": 0, "winner": 0})], [7, 1.0], "The player's points and the win are kept")
+	check(not rules.is_possible({"score": [11, 2], "my_team": 0, "winner": 0, "difficulty": "easy"}, "hard"), "A round opened for another level is refused")
+	check_eq([rules.score({"score": [11, 4], "my_team": 0, "winner": 0}), rules.accuracy({"score": [11, 4], "my_team": 0, "winner": 0})], [11, 1.0], "The player's points and the win are kept")

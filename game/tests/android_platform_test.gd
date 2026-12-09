@@ -382,7 +382,7 @@ func _test_shell_back_navigation() -> void:
 	await ticks(1)
 
 	# 10. GameShell syncs badminton settings, hides/releases touch HUD during SceneTransition, and absorbs Back.
-	check(game.badminton.settings != null, "GameShell syncs active LocalSettings to BadmintonWiring")
+	check(game.minigames.badminton.settings != null, "GameShell syncs active LocalSettings to BadmintonWiring")
 	game.touch_hud._interact._set_pressed(true)
 	await ticks(1)
 	check(game.touch_hud._interact.is_pressed() and Input.is_action_pressed(&"interact"), "Sanity: touch interact held before SceneTransition")
@@ -502,19 +502,21 @@ func _test_shell_touch_focus_reset() -> void:
 
 	var facade := game.level_host.facade()
 	var interact_btn := game.touch_hud.get_node("%InteractBtn") as TouchActionButton
-	check(not interact_btn.accent, "InteractBtn starts unaccented without focus")
+	check(facade != null and not interact_btn.accent, "InteractBtn starts unaccented without focus")
 
-	var toa_b_door: Interactable = null
-	for exit_door: LevelExit in facade.exits:
-		if exit_door.name == &"ToaBFrontDoor":
-			toa_b_door = exit_door
+	var toa_b_f1 := game.level_host.load_level(load("res://scenes/levels/toa_b/toa_b_f1.tscn") as PackedScene)
+	await ticks(4)
+	var stage_exit: Interactable = null
+	for exit_door: LevelExit in toa_b_f1.exits:
+		if exit_door.name == &"ExitStageCourt":
+			stage_exit = exit_door
 			break
-	check(toa_b_door != null, "Campus level has ToaBFrontDoor interactable")
-	if toa_b_door != null:
-		facade.player.global_position = toa_b_door.global_position
+	check(stage_exit != null, "Toa B F1 has ExitStageCourt interact_alt exit")
+	if stage_exit != null:
+		toa_b_f1.player.global_position = stage_exit.global_position
 		await ticks(6)
-		check(interact_btn.accent, "InteractBtn highlights when focusing ToaBFrontDoor before level change")
-		check_eq(interact_btn.label_text, "O", "InteractBtn shows O for ToaBFrontDoor interact_alt")
+		check(interact_btn.accent, "InteractBtn highlights when focusing ExitStageCourt before level change")
+		check_eq(interact_btn.label_text, "O", "InteractBtn shows O for ExitStageCourt interact_alt")
 
 	var toa_a := game.level_host.load_level(load("res://scenes/levels/toa_a/toa_a_f1.tscn") as PackedScene)
 	await ticks(4)

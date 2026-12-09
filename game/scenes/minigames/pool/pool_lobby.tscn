@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_lobby.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_table_view.gd" id="2_table"]
+
+[node name="PoolLobby" instance=ExtResource("1_base")]
+team_names = PackedStringArray("Cơ thủ 1", "Cơ thủ 2")
+rules_unrated = "Luật: 8 bi · lỗi thì đối thủ đặt bi cái · 30 giây mỗi cú · không tính Elo"
+empty_note = "Chờ người thứ hai"
+shows_elo = false
+metadata/figma = "No frame yet: 14 · Phòng chờ trận (62:58), pool copy"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_table")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Switch" parent="Card/Rows"]
+visible = false
+
+[node name="Title" parent="InvitePanel/Rows"]
+text = "Rủ bạn cùng phòng"
+
+[node name="Nobody" parent="InvitePanel/Rows"]
+text = "Bạn của bạn tới bàn này, chọn Bạn bè 1v1 là vào cùng phòng chờ."

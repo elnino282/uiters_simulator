@@ -11,7 +11,7 @@ extends SceneTreeTest
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_game_menu_settings.cfg"
-const GUIDE := &"npc_student_chi"
+const GUIDE := &"npc_student_binh"
 
 var game: GameShell
 var gameplay: GameplayRoot
@@ -210,11 +210,11 @@ func _test_not_in_other_modes() -> void:
 			await tap_action(&"interact")
 			await ticks(30)
 	check(gameplay.modes.is_exploring(), "(the dialogue is over)")
-	check(game.basketball.open(&"loc_basketball_court_1"), "A minigame opens")
+	check(game.minigames.basketball.open(&"loc_basketball_court_1"), "A minigame opens")
 	await _tap_key(KEY_M)
 	check(not map.visible and not menu.visible, "M does nothing in a minigame")
 	await tap_action(&"pause")
-	check(not game.basketball.is_open() and not wardrobe.visible and not menu.visible, "Esc there belongs to the minigame, not to the menu")
+	check(not game.minigames.basketball.is_open() and not wardrobe.visible and not menu.visible, "Esc there belongs to the minigame, not to the menu")
 
 
 func _test_exploration_and_notebook() -> void:
@@ -225,14 +225,14 @@ func _test_exploration_and_notebook() -> void:
 		check(facade.locations.get_location_ids().has(id) or id == &"loc_toa_a_lobby", "%s is a location of the game" % id)
 	var before := places.percent(gameplay.state.visited)
 	var events := record(gameplay.quest_event)
-	gameplay._on_location_entered(&"loc_cafe_voi")
-	check(gameplay.state.visited.has(&"loc_cafe_voi") and places.percent(gameplay.state.visited) > before, "A first visit raises the exploration share")
-	check(events.has([QuestTracker.VISITED, &"loc_cafe_voi"]), "and is reported to the server")
-	gameplay._on_location_entered(&"loc_cafe_voi")
-	check_eq(events.count([QuestTracker.VISITED, &"loc_cafe_voi"]), 1, "A second visit is not")
+	gameplay._on_location_entered(&"loc_nha_an_door")
+	check(gameplay.state.visited.has(&"loc_nha_an_door") and places.percent(gameplay.state.visited) > before, "A first visit raises the exploration share")
+	check(events.has([QuestTracker.VISITED, &"loc_nha_an_door"]), "and is reported to the server")
+	gameplay._on_location_entered(&"loc_nha_an_door")
+	check_eq(events.count([QuestTracker.VISITED, &"loc_nha_an_door"]), 1, "A second visit is not")
 	var copy := GameState.new()
 	copy.apply_progress_json(gameplay.state.to_progress_json())
-	check(copy.visited.has(&"loc_cafe_voi"), "Visited places are in the progress")
+	check(copy.visited.has(&"loc_nha_an_door"), "Visited places are in the progress")
 	check(str(game.clock_panel.get_node("%Status").get(&"text")).ends_with("Khám phá %d%%" % places.percent(gameplay.state.visited)), "The HUD shows the share")
 
 	check(game.menu.open(GameMenu.Tab.NOTEBOOK), "Sổ tay opens")

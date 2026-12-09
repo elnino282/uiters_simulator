@@ -22,10 +22,10 @@ text = "Sân cầu lông"
 text = "Đấu máy 1v1"
 
 [node name="Line1" parent="Npc1v1Card/Rows"]
-text = "Chạm 7 điểm · 3 độ khó · không tính Elo"
+text = "Chạm 11 điểm · 3 độ khó · không tính Elo"
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
-text = "Online trong phòng · sắp có cho cầu lông"
+text = "Online trong phòng · bạn tới cùng sân · không tính Elo"
 
 [node name="Title" parent="TutorialCard/Row/Text"]
 text = "Cách chơi"

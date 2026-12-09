@@ -1,15 +1,18 @@
 class_name ChatConversations
 extends RefCounted
-## What the chat box holds, by conversation (PD-097): the room (ROOM) and one for each friend written with in this
-## session (the friend's account id). Each keeps its latest lines, how many arrived unread and the line being written, so
-## a draft never follows the player to another conversation. Another room empties the room's conversation only. Nothing
-## is saved. Pure data: ChatPanel shows one conversation at a time.
+## What the chat box holds (PD-097): one log of the latest lines, the room's and the private ones together in the order
+## they came, and, for the room (ROOM) and each friend written with in this session (the friend's account id), how many
+## lines arrived unread and the line being written, so a draft never follows the player to another conversation.
+## Another room drops the room's lines only. Nothing is saved. Pure data: ChatPanel shows the log and writes to one
+## conversation at a time.
 
 const ROOM := 0
-const MAX_LINES := 50
+const MAX_LINES := 80
 
-## Conversation → {name, lines: [{kind, name, place, text, peer}], unread, draft}, the room first, then as they started.
+## Conversation → {name, unread, draft}, the room first, then as they started.
 var _all: Dictionary[int, Dictionary] = {}
+## Every line kept, the oldest first: {key, kind, name, text, …}.
+var _log: Array[Dictionary] = []
 ## The friends with unread lines, the latest last.
 var _waiting: Array[int] = []
 
@@ -36,18 +39,24 @@ func name_of(key: int) -> String:
 	return str(_all[key].name) if _all.has(key) else ""
 
 
-func lines(key: int) -> Array:
-	return _all[key].lines if _all.has(key) else []
+## Every line, the oldest first.
+func all_lines() -> Array[Dictionary]:
+	return _log
 
 
-## Adds a line; true when the oldest one had to go.
+## The lines of one conversation.
+func lines(key: int) -> Array[Dictionary]:
+	return _log.filter(func(line: Dictionary) -> bool: return int(line.key) == key)
+
+
+## Adds a line of conversation `key`; true when the oldest line of the log had to go.
 func add(key: int, line: Dictionary) -> bool:
 	start(key, "")
-	var list: Array = _all[key].lines
-	list.append(line)
-	if list.size() <= MAX_LINES:
+	line.key = key
+	_log.append(line)
+	if _log.size() <= MAX_LINES:
 		return false
-	list.pop_front()
+	_log.pop_front()
 	return true
 
 
@@ -81,6 +90,13 @@ func mark_read(key: int) -> void:
 	_waiting.erase(key)
 
 
+## The player sees the whole log.
+func mark_all_read() -> void:
+	for key in _all:
+		_all[key].unread = 0
+	_waiting.clear()
+
+
 func draft(key: int) -> String:
 	return str(_all[key].draft) if _all.has(key) else ""
 
@@ -94,7 +110,8 @@ func set_draft(key: int, text: String) -> void:
 func clear_room() -> void:
 	var display_name := name_of(ROOM)
 	_all[ROOM] = _empty(display_name)
+	_log = _log.filter(func(line: Dictionary) -> bool: return int(line.key) != ROOM)
 
 
 static func _empty(display_name: String) -> Dictionary:
-	return {"name": display_name, "lines": [], "unread": 0, "draft": ""}
+	return {"name": display_name, "unread": 0, "draft": ""}

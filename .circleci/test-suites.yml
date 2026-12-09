@@ -1,0 +1,10 @@
+# CircleCI Smarter Testing: the headless job runs `circleci testsuite run "godot"` (docs/TESTING_STRATEGY.md).
+# Free features only: test results, and "rerun failed tests" runs just those. The options that cost test atoms (test impact
+# analysis, dynamic splitting, auto-rerun) stay off: the list has about 150 atoms and the free plan has 1,000 a month.
+name: godot
+discover: python3 tools/run_godot_suites.py --atoms
+run: python3 tools/run_godot_suites.py --jobs 2 --timeout 600 --junit "<< outputs.junit >>" --run-atoms << test.atoms >>
+outputs:
+  junit: test-reports/godot.xml
+options:
+  store-test-results: true

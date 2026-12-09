@@ -38,7 +38,7 @@ func run_tests() -> void:
 	current_scene = game
 	await ticks(3)
 	gameplay = game.gameplay
-	piano = game.piano
+	piano = game.minigames.piano
 	piano.now_usec = func() -> int: return now
 	piano.use_audio_clock = false
 	game.level_host.enter(&"level_toa_a", &"entrance")

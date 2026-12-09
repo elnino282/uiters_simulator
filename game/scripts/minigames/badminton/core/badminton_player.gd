@@ -232,3 +232,40 @@ func copy_state_from(source: BadmintonPlayer) -> void:
 	whiffed = source.whiffed
 	slid = source.slid
 	refused = source.refused
+
+
+## The whole state, bit for bit, for a snapshot (PD-101).
+func write(buffer: StreamPeerBuffer) -> void:
+	for value: Vector2 in [feet, velocity]:
+		buffer.put_float(value.x)
+		buffer.put_float(value.y)
+	for value: int in [previous, pressed, jump_buffer, swing_buffer, swing_tick, swing_total, slide_tick, slide_total,
+			slide_dir + 1, stamina_idle]:
+		buffer.put_16(value)
+	buffer.put_u8(int(hit) | int(worn) << 1 | int(saved) << 2 | int(whiffed) << 3 | int(slid) << 4 | int(refused) << 5)
+	buffer.put_double(stamina)
+	buffer.put_utf8_string(String(move))
+
+
+func read(buffer: StreamPeerBuffer) -> void:
+	feet = Vector2(buffer.get_float(), buffer.get_float())
+	velocity = Vector2(buffer.get_float(), buffer.get_float())
+	previous = buffer.get_16()
+	pressed = buffer.get_16()
+	jump_buffer = buffer.get_16()
+	swing_buffer = buffer.get_16()
+	swing_tick = buffer.get_16()
+	swing_total = buffer.get_16()
+	slide_tick = buffer.get_16()
+	slide_total = buffer.get_16()
+	slide_dir = buffer.get_16() - 1
+	stamina_idle = buffer.get_16()
+	var flags := buffer.get_u8()
+	hit = bool(flags & 1)
+	worn = bool(flags & 2)
+	saved = bool(flags & 4)
+	whiffed = bool(flags & 8)
+	slid = bool(flags & 16)
+	refused = bool(flags & 32)
+	stamina = buffer.get_double()
+	move = StringName(buffer.get_utf8_string())

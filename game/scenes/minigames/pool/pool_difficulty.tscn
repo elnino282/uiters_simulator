@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_difficulty.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_table_view.gd" id="2_table"]
+
+[node name="PoolDifficulty" instance=ExtResource("1_base")]
+metadata/figma = "No frame yet: 13 · Đấu NPC: chọn độ khó v2 (109:287), pool copy"
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_table")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Heading" parent="TitleFrame"]
+text = "Đấu máy 1v1"
+
+[node name="Text" parent="LevelPanel/Rows/Easy/Row"]
+text = "Ngắm hay lệch, đường ngắm dài cho bạn"
+
+[node name="Text" parent="LevelPanel/Rows/Normal/Row"]
+text = "Biết thử cú trước khi đánh, biết đánh an toàn"
+
+[node name="Text" parent="LevelPanel/Rows/Hard/Row"]
+text = "Ngắm chuẩn, dùng xoáy, tính bi cái cho cú sau"
+
+[node name="Rule1" parent="RulesPanel/Rows"]
+text = "· 8 bi · bạn phá bi · bàn mở sau cú phá"
+
+[node name="Rule2" parent="RulesPanel/Rows"]
+text = "· Bi đầu vào lỗ quyết định trơn hay sọc"
+
+[node name="Rule3" parent="RulesPanel/Rows"]
+text = "· Lỗi: đối thủ đặt bi cái ở đâu cũng được"
+
+[node name="Rule4" parent="RulesPanel/Rows"]
+text = "· Hết nhóm mình rồi mới được đánh bi 8"
+
+[node name="Rule5" parent="RulesPanel/Rows"]
+text = "· Bi 8 rơi sớm hoặc kèm lỗi là thua"

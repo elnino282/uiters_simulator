@@ -264,7 +264,7 @@ func _test_shell() -> void:
 	check_eq(_text(page, "%FriendsCount"), "Bạn bè (1/50)", "and counted")
 	check(await _toast(game, FriendsWiring.ACCEPTED_FORMAT % "Minh Khoa"), "with a notice")
 	check_eq(game.menu_pages.friends_in_room, PackedStringArray(["Minh Khoa"]), "The map column gets the friends in the room")
-	check_eq(game.basketball.versus.friend_peers, [other_net.api.get_unique_id()] as Array[int], "and the versus lobby their peers")
+	check_eq(game.minigames.basketball.versus.friend_peers, [other_net.api.get_unique_id()] as Array[int], "and the versus lobby their peers")
 	game.menu_pages.fill(GameMenu.Tab.MAP)
 	check_eq(str(game.game_menu.get_node("%FriendsInRoom").get_child(0).get_child(0).get(&"text")), "Minh Khoa", "The map column lists the friend")
 
@@ -310,7 +310,7 @@ func _test_shell() -> void:
 	# The friend leaves: the list says so while the tab is open.
 	other_net.disconnect_from_server()
 	check(await _wait(func() -> bool: return _friend_list(page).get_child_count() == 1 and _row(page, 0)[1] == "Ngoại tuyến"), "A friend going offline updates the open tab")
-	check(game.menu_pages.friends_in_room.is_empty() and game.basketball.versus.friend_peers.is_empty(), "and the room's friends")
+	check(game.menu_pages.friends_in_room.is_empty() and game.minigames.basketball.versus.friend_peers.is_empty(), "and the room's friends")
 	check(page.selected == other_account and _friend_list(page).get_child(0).find_child("Meet", true, false) == null,
 			"The picked friend stays picked, and can no longer be asked to meet")
 	check(await _wait(func() -> bool: return not (page.get_node("%Invites") as Control).visible), "and the invitations between the two are gone")

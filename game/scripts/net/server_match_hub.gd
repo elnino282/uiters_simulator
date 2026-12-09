@@ -1,0 +1,74 @@
+class_name ServerMatchHub
+extends RefCounted
+## The server's online matches (PD-103): basketball's (ServerMatches), badminton's (ServerBadmintonMatches) and
+## pool's (ServerPoolMatches), each with its own NetMatch node in a room. NetServer makes one hub, ticks it with the
+## physics frame and tells it of rooms and of members coming and going; the hub keeps the games apart: sitting down in
+## one game's lobby leaves the others'.
+
+var basketball: ServerMatches
+var badminton: ServerBadmintonMatches
+var pool: ServerPoolMatches
+
+
+## `room_of`: peer → room code; `members`: room code → its peers; `name_of`: peer → display name (NetServer).
+func _init(lobby: NetLobby, login: ServerLogin, accounts: AccountStore, scores: ServerScores, room_of: Callable,
+		members: Callable, name_of: Callable) -> void:
+	basketball = ServerMatches.new(lobby, login, accounts, scores, room_of, members, name_of)
+	badminton = ServerBadmintonMatches.new(lobby, login, accounts, scores, room_of, name_of)
+	badminton.leave_other = func(peer_id: int) -> void:
+		basketball.leave(peer_id)
+		pool.leave(peer_id)
+	pool = ServerPoolMatches.new(lobby, login, accounts, scores, room_of, name_of)
+	pool.leave_other = func(peer_id: int) -> void:
+		basketball.leave(peer_id)
+		badminton.leave(peer_id)
+
+
+## One server tick.
+func tick() -> void:
+	basketball.tick()
+	badminton.tick()
+	pool.tick()
+
+
+## The match messages of a new room reach the games.
+func bind_room(room: NetRoom, code: String) -> void:
+	room.match.open_requested.connect(basketball.open.bind(code))
+	room.match.team_requested.connect(basketball.choose_team)
+	room.match.ready_requested.connect(basketball.set_ready)
+	room.match.start_requested.connect(basketball.start)
+	room.match.leave_requested.connect(basketball.leave)
+	room.match.spectate_requested.connect(basketball.spectate.bind(code))
+	room.match.invite_requested.connect(basketball.invite.bind(code))
+	room.match.rating_requested.connect(basketball.send_rating.bind(code))
+	room.match.input_received.connect(basketball.input)
+	# Opening a lobby of one game leaves the others' (PD-101, PD-103).
+	room.match.open_requested.connect(func(peer_id: int, _court: String, _mode: String) -> void:
+		badminton.leave(peer_id)
+		pool.leave(peer_id))
+	room.badminton.open_requested.connect(badminton.open.bind(code))
+	room.badminton.ready_requested.connect(badminton.set_ready)
+	room.badminton.start_requested.connect(badminton.start)
+	room.badminton.leave_requested.connect(badminton.leave)
+	room.badminton.input_received.connect(badminton.input)
+	room.pool.open_requested.connect(pool.open.bind(code))
+	room.pool.ready_requested.connect(pool.set_ready)
+	room.pool.start_requested.connect(pool.start)
+	room.pool.leave_requested.connect(pool.leave)
+	room.pool.input_received.connect(pool.input)
+
+
+## A member's room is ready on its client: a seat its account dropped out of is given back.
+func member_ready(peer_id: int, account_id: int, code: String) -> void:
+	basketball.member_ready(peer_id, account_id, code)
+	pool.member_ready(peer_id, account_id, code)
+
+
+## A member is out of its room. `dropped`: its connection ended (it did not choose to go).
+func peer_left(peer_id: int, dropped: bool) -> void:
+	basketball.peer_left(peer_id)
+	badminton.leave(peer_id)
+	if dropped:
+		pool.peer_left(peer_id)
+	else:
+		pool.leave(peer_id)

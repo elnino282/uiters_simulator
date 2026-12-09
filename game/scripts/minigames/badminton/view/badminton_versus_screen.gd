@@ -5,6 +5,10 @@ extends BadmintonScreen
 ## shared pause (VersusPause: Tiếp tục, Cách chơi, Rời trận); a finished match is reported through `match_finished`
 ## instead of the playtest's result card. The score strip has each side's head (AthleteHead.small, as the basketball and
 ## football scoreboards; character sync S5) on either side of the score.
+## Bạn bè 1v1 online (PD-101, start_online): the server runs the match and `client` (BadmintonMatchClient) gives this
+## screen a match to draw, so the player's seat may be the right one. Nothing here can stop an online match: Esc opens
+## the pause over a court that plays on (the keys rest meanwhile), and the wiring shows the result when the server sends
+## it. When the other player leaves the match ends and the status line says why.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, level_name, opponent, seconds, points, stars, stats,
 ## opponent_stats, rated}. Plain values only: the wiring sends it to the server.
@@ -24,6 +28,16 @@ var settings: LocalSettings
 var touch_enabled: bool = false
 ## Each side's look as the court and the scoreboard show it ([player, computer]), for the HUD's and the result's faces.
 var team_looks: Array[AvatarLook] = [null, null]
+## &"npc_1v1" or &"friend_1v1".
+var mode: StringName = &"npc_1v1"
+## The online match on show, or null against the computer; each seat's name; the pause is open over it; the match is
+## gone (it ended while the connection was lost).
+var client: BadmintonMatchClient
+var names := PackedStringArray()
+var menu_open: bool = false
+var gone: bool = false
+## The other player left the match.
+var opponent_left: bool = false
 var _pause_menu: Control
 ## The strip heads [player, computer] (TextureRects in %HUD, 18 x 20).
 var _faces: Array[TextureRect] = []
@@ -86,6 +100,112 @@ func begin(level_id: StringName, rng_seed: int) -> void:
 	_refresh_touch_hud()
 
 
+## An online match (PD-101): `match_client` shows it, `seat_names` and `seat_looks` (avatar_json) are the two seats'.
+func start_online(match_client: BadmintonMatchClient, seat_names: PackedStringArray, seat_looks: PackedStringArray) -> void:
+	client = match_client
+	names = seat_names
+	mode = &"friend_1v1"
+	ai = null
+	level = null
+	sim = client.sim
+	var me := client.my_seat
+	reduced.button_pressed = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	var art := VersusArt.new()
+	for seat in 2:
+		var json: String = seat_looks[seat] if seat < seat_looks.size() else ""
+		team_looks[seat] = my_look if seat == me and my_look != null else VersusArt.look_of(json, "%d:%s" % [seat, _name_of(seat)])
+		court.set_look(seat, team_looks[seat])
+		_faces[seat].texture = AthleteHead.small(art, team_looks[seat], seat)
+		_faces[seat].show()
+	court.coached_seat = me
+	court.show_landing = landing.button_pressed
+	court.bind(sim, true, reduced.button_pressed)
+	sim.event.connect(func(kind: StringName, seat: int) -> void:
+		if kind == &"forfeit" and seat != me:
+			opponent_left = true)
+	%Level.text = "Bạn bè 1v1"
+	stars = 0
+	page = Page.LIVE
+	court.set_paused(false)
+	%Shade.hide()
+	%HUD.show()
+	get_viewport().gui_release_focus()
+	pressed_between_ticks = 0
+	_update_hud()
+	_refresh_touch_hud()
+
+
+func is_online() -> bool:
+	return client != null
+
+
+## The other seat's name in an online match.
+func opponent_name() -> String:
+	return _name_of(1 - client.my_seat) if client != null else (level.rival_name if level != null else "")
+
+
+func _name_of(seat: int) -> String:
+	return names[seat] if seat < names.size() else ""
+
+
+## The online match is not there any more (it ended while the connection was lost): only Về sân is left.
+func show_gone() -> void:
+	gone = true
+	menu_open = true
+	court.set_paused(true)
+	_how_to.hide()
+	_pause_menu.call(&"open_ended")
+	_refresh_touch_hud()
+
+
+## Online the server keeps the pace: every frame sends the keys (none while the pause is open) and shows what came.
+func _physics_process(delta: float) -> void:
+	if client == null:
+		super(delta)
+		return
+	if page != Page.LIVE or gone:
+		return
+	client.advance(0 if menu_open else _buttons() | pressed_between_ticks)
+	pressed_between_ticks = 0
+	court.advance()
+	_update_hud()
+
+
+func _update_online_hud() -> void:
+	var me := client.my_seat
+	%Score.text = "%s   %d  –  %d   %s" % ["Bạn" if me == 0 else _name_of(0), sim.score[0], sim.score[1],
+			"Bạn" if me == 1 else _name_of(1)]
+	%Rally.visible = sim.rally_hits >= 4 and sim.phase == BadmintonMatch.Phase.RALLY
+	%Rally.text = "Rally %d" % sim.rally_hits
+	var banner := ""
+	var status := ""
+	match sim.phase:
+		BadmintonMatch.Phase.COUNTDOWN:
+			banner = str(ceili(sim.countdown_left / 30.0))
+		BadmintonMatch.Phase.SERVE:
+			if sim.match_point(0) or sim.match_point(1):
+				banner = "ĐIỂM QUYẾT ĐỊNH"
+			status = _online_serve_hint() if sim.server == me else "%s giao cầu" % _name_of(1 - me)
+		BadmintonMatch.Phase.RALLY:
+			if sim.players[me].tired(sim.params):
+				status = "Hết hơi: đừng bấm đánh liên tục, chờ cầu tới rồi mới vung"
+	if opponent_left:
+		status = "%s đã rời trận · bạn thắng" % _name_of(1 - me)
+	elif client.is_stalled() and sim.phase != BadmintonMatch.Phase.FINISHED:
+		status = "Đang chờ máy chủ…"
+	%Banner.text = banner
+	%Banner.visible = not banner.is_empty()
+	%Status.text = status
+
+
+## A short serve is held toward the net: Phải from the left half, Trái from the right one.
+func _online_serve_hint() -> String:
+	var left_half := client.my_seat == 0
+	if touch_enabled:
+		return "Bấm Đánh để giao cầu   ·   giữ %s để giao ngắn" % ("Phải" if left_half else "Trái")
+	return "%s để giao cầu   ·   giữ %s để giao ngắn" % [_key_name(&"bd_swing"), _key_name(&"bd_right" if left_half else &"bd_left")]
+
+
 ## The player's look and "giảm chuyển động" of Cài đặt (one switch for football, badminton and Ném bóng), before a start.
 func _prepare() -> void:
 	reduced.button_pressed = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
@@ -95,7 +215,10 @@ func _prepare() -> void:
 
 ## The strip heads beside the score text, which is centred on the strip and changes width with the score.
 func _update_hud() -> void:
-	super()
+	if client != null:
+		_update_online_hud()
+	else:
+		super()
 	_place_faces()
 
 
@@ -114,7 +237,7 @@ func set_touch_enabled(on: bool) -> void:
 
 func _refresh_touch_hud() -> void:
 	if _touch_hud != null:
-		var active := touch_enabled and page == Page.LIVE and (_how_to == null or not _how_to.visible)
+		var active := touch_enabled and page == Page.LIVE and not menu_open and (_how_to == null or not _how_to.visible)
 		_touch_hud.set_active(active)
 	var pause_btn := get_node_or_null("%Pause") as Control
 	if pause_btn != null:
@@ -136,7 +259,15 @@ func _place_faces() -> void:
 
 
 func _pause() -> void:
-	if page != Page.LIVE:
+	if page != Page.LIVE or gone:
+		return
+	if client != null:
+		# The match plays on under the pause.
+		if menu_open:
+			return
+		menu_open = true
+		_refresh_touch_hud()
+		_pause_menu.call(&"open", true)
 		return
 	page = Page.PAUSED
 	court.set_paused(true)
@@ -148,7 +279,12 @@ func _resume() -> void:
 	if _pause_menu != null:
 		_pause_menu.hide()
 		_how_to.hide()
-	super()
+	if client != null:
+		menu_open = false
+		pressed_between_ticks = 0
+		get_viewport().gui_release_focus()
+	else:
+		super()
 	_refresh_touch_hud()
 
 
@@ -161,7 +297,7 @@ func _open_how_to() -> void:
 
 func _close_how_to() -> void:
 	_how_to.hide()
-	_pause_menu.call(&"open", false)
+	_pause_menu.call(&"open", client != null)
 	_refresh_touch_hud()
 
 
@@ -175,6 +311,11 @@ func _input(event: InputEvent) -> void:
 		_refresh_touch_hud()
 	if _how_to != null and _how_to.visible:
 		return  # the controls page takes Esc itself
+	if client != null and menu_open and not gone and event.is_action_pressed(&"pause"):
+		# Online the page stays LIVE under the pause: Esc closes it here.
+		_resume()
+		get_viewport().set_input_as_handled()
+		return
 	super(event)
 
 
@@ -191,7 +332,7 @@ func _show_break(finished: bool) -> void:
 
 ## The finished match in plain values.
 func summary() -> Dictionary:
-	return {"winner": sim.winner, "my_team": 0, "score": [sim.score[0], sim.score[1]], "mode": "npc_1v1",
+	return {"winner": sim.winner, "my_team": 0, "score": [sim.score[0], sim.score[1]], "mode": String(mode),
 			"difficulty": String(level.level_id), "level_name": level.display_name, "opponent": level.rival_name,
 			"seconds": sim.ticks / 60, "points": sim.score[0] + sim.score[1], "stars": stars, "stats": _plain(sim.stats[0]),
 			"opponent_stats": _plain(sim.stats[1]), "rated": false}
