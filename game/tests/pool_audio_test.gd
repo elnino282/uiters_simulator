@@ -48,7 +48,7 @@ func _test_list() -> void:
 		check(not variants.is_empty(), "The list has the cue %s" % cue)
 		for variant: Variant in variants:
 			check(variant is AudioStreamWAV, "Every variant of %s is a sound" % cue)
-	for cue: StringName in [&"cue", &"ball_hard", &"ball", &"ball_soft", &"cushion", &"pocket"]:
+	for cue: StringName in [&"cue", &"ball_hard", &"ball", &"ball_soft", &"cushion"]:
 		check((SOUNDS.cues[cue] as Array).size() >= 3, "%s has at least three variants (%d)" % [cue, (SOUNDS.cues[cue] as Array).size()])
 	for loop: AudioStream in [SOUNDS.roll, SOUNDS.room]:
 		check(loop is AudioStreamWAV and (loop as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "The roll and the room loop")

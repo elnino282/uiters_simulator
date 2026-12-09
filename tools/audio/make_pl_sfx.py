@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Synthesised sounds for UIT 8-Ball Pool (PD-102).
+"""Sounds for UIT 8-Ball Pool (PD-102).
 
-Writes one mono 16-bit WAV per cue to game/assets/audio/pool/. No recording, no third-party
-sample and nothing taken from another game: every sound is computed here from sines and seeded
-noise with the helpers of make_bb_sfx.py, so the files are the project's own work.
+Writes one mono 16-bit WAV per sound to game/assets/audio/pool/. Two kinds:
+
+- The table's own sounds (the cue's tip, ball on ball, the cushion, a ball dropping, balls rolling, the break) are
+  cut from the recordings of game/art_source/pool_sfx_papapley_v01 (CC0, see its README.md): mono, trimmed to the
+  sound, levelled, at the recordings' 44.1 kHz. The break is built from the ball recordings; the roll is a seamless
+  piece of the long rolling recording.
+- The room, the foul and the two endings are computed here from sines and seeded noise with the helpers of
+  make_bb_sfx.py (22.05 kHz).
 
     python tools/audio/make_pl_sfx.py            # rebuild the sounds
     python tools/audio/make_pl_sfx.py --check    # fail if a sound on disk is stale
 
-The check allows a difference of one step per sample value: sin/exp may round differently on
-another machine.
+The check allows a difference of one step per sample value: sin/exp may round differently on another machine.
 """
 from __future__ import annotations
 
 import argparse
+import struct
 import sys
+import wave
 from pathlib import Path
 
 import numpy as np
@@ -26,108 +32,66 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "game" / "assets" / "audio" / "pool"
 
 
-def tick(t: np.ndarray, seed: int, tau: float) -> np.ndarray:
-    """A burst of bright noise that dies in `tau` seconds: the instant two hard things meet."""
-    rng = np.random.default_rng(seed)
-    noise = rng.standard_normal(t.size)
-    return (noise - bb.smooth(noise, 4)) * np.exp(-t / tau)
+SOURCE_DIR = ROOT / "game" / "art_source" / "pool_sfx_papapley_v01"
+SOURCE_RATE = 44100
 
 
-def ring(t: np.ndarray, freq: float, tau: float) -> np.ndarray:
-    """A hard ball ringing: a tone and two partials that are not its harmonics."""
-    return (
-        np.sin(2.0 * np.pi * freq * t)
-        + 0.45 * np.sin(2.0 * np.pi * freq * 2.37 * t)
-        + 0.2 * np.sin(2.0 * np.pi * freq * 3.31 * t + 0.7)
-    ) * np.exp(-t / tau)
+def recording(name: str) -> np.ndarray:
+    """A source recording as mono floats (the sources are stereo, 24 bit, 44.1 kHz)."""
+    with wave.open(str(SOURCE_DIR / f"{name}.wav"), "rb") as source:
+        channels, width, rate = source.getnchannels(), source.getsampwidth(), source.getframerate()
+        raw = np.frombuffer(source.readframes(source.getnframes()), dtype=np.uint8)
+    if (width, rate) != (3, SOURCE_RATE):
+        raise SystemExit(f"{name}.wav is not 24 bit at {SOURCE_RATE} Hz")
+    parts = raw.reshape(-1, 3).astype(np.int32)
+    values = parts[:, 0] | (parts[:, 1] << 8) | (parts[:, 2] << 16)
+    values = np.where(values >= 1 << 23, values - (1 << 24), values) / float(1 << 23)
+    return values.reshape(-1, channels).mean(axis=1)
 
 
-def knock(t: np.ndarray, freq: float, tau: float) -> np.ndarray:
-    """The low body under a hit: what makes it a ball and not a click."""
-    return np.sin(2.0 * np.pi * freq * t) * np.exp(-t / tau)
+def cut(signal: np.ndarray, level: float, lead: float = 0.001, floor: float = 0.004, most: float = 1.2) -> np.ndarray:
+    """The sound without the silence around it: from just before it starts to where it has died away, faded out."""
+    peak = float(np.max(np.abs(signal)))
+    loud = np.nonzero(np.abs(signal) > peak * 0.05)[0]
+    start = max(int(loud[0]) - int(lead * SOURCE_RATE), 0)
+    quiet = np.nonzero(np.abs(signal) > peak * floor)[0]
+    end = min(int(quiet[-1]) + 1, start + int(most * SOURCE_RATE), signal.size)
+    out = signal[start:end].copy()
+    release = min(int(0.01 * SOURCE_RATE), out.size // 3)
+    out[-release:] *= np.linspace(1.0, 0.0, release)
+    return out / float(np.max(np.abs(out))) * level
 
 
-def clack(variant: int, seed: int, freq: float, tau: float, bite: float, body: float, level: float) -> np.ndarray:
-    """Ball on ball: a click, a short high ring and a little body. Each variant rings a little higher or lower."""
-    t = bb.times(0.11)
-    rng = np.random.default_rng(seed + 100 * variant)
-    freq *= 1.0 + float(rng.uniform(-0.07, 0.07))
-    tau *= 1.0 + float(rng.uniform(-0.2, 0.2))
-    hit = bite * tick(t, seed + variant, 0.0022) + ring(t, freq, tau) + body * knock(t, freq * 0.31, tau * 1.6)
-    return bb.normal(bb.fade(hit, 0.0003, 0.02), level)
-
-
-def ball_hard(variant: int) -> np.ndarray:
-    """A full hit: a ball driven into another."""
-    return clack(variant, 51, 2350.0, 0.012, 1.4, 0.55, bb.PEAK)
-
-
-def ball(variant: int) -> np.ndarray:
-    """An ordinary hit."""
-    return clack(variant, 52, 2650.0, 0.008, 0.9, 0.3, 0.7)
-
-
-def ball_soft(variant: int) -> np.ndarray:
-    """Two balls that barely meet: a small tick."""
-    return clack(variant, 53, 3000.0, 0.005, 0.5, 0.1, 0.5)
+def sample(name: str, level: float = bb.PEAK) -> np.ndarray:
+    return cut(recording(name), level)
 
 
 def break_shot(variant: int) -> np.ndarray:
-    """The rack bursting: the cue ball's hit, then the balls of the rack clattering against each other."""
-    t = bb.times(0.34)
+    """The rack bursting: one full hit, then the balls of the rack against each other, from the ball recordings."""
     rng = np.random.default_rng(60 + variant)
-    out = 1.2 * tick(t, 61 + variant, 0.003) + ring(t, 2200.0, 0.014) + 0.8 * knock(t, 520.0, 0.03)
-    for _ in range(9):
-        delay = float(rng.uniform(0.004, 0.11))
-        later = np.maximum(t - delay, 0.0)
-        level = float(rng.uniform(0.25, 0.7)) * np.exp(-delay / 0.07)
-        freq = float(rng.uniform(2300.0, 3100.0))
-        hit = np.sin(2.0 * np.pi * freq * later) * np.exp(-later / 0.007) + 0.3 * knock(later, freq * 0.3, 0.012)
-        out += level * np.where(t >= delay, hit, 0.0)
-    return bb.normal(bb.fade(out, 0.0003, 0.08), bb.PEAK)
-
-
-def cue(variant: int) -> np.ndarray:
-    """The tip on the cue ball: a dull knock of leather and wood, with a little of the ball."""
-    t = bb.times(0.13)
-    low = 420.0 * (1.0 + 0.06 * (variant - 1))
-    wood = knock(t, low, 0.012) + 0.5 * knock(t, low * 1.81, 0.008) + 0.25 * knock(t, 170.0, 0.03)
-    return bb.normal(bb.fade(wood + 0.5 * tick(t, 54 + variant, 0.003) + 0.25 * ring(t, 2200.0, 0.006), 0.0004, 0.03), 0.75)
-
-
-def cushion(variant: int) -> np.ndarray:
-    """A ball into the rubber: a soft, low thump."""
-    t = bb.times(0.15)
-    rng = np.random.default_rng(55 + variant)
-    top = 210.0 * (1.0 + 0.08 * (variant - 1))
-    thump = np.sin(bb.sweep(top, top * 0.57, t)) * np.exp(-t / 0.03)
-    cloth = bb.band(rng.standard_normal(t.size), 16, 4) * np.exp(-t / 0.012)
-    return bb.normal(bb.fade(thump + 0.6 * cloth, 0.0008, 0.04), 0.65)
-
-
-def pocket(variant: int) -> np.ndarray:
-    """A ball drops: the knock on the pocket's edge, then rolls into the hollow below."""
-    t = bb.times(0.46)
-    rng = np.random.default_rng(56 + variant)
-    out = np.zeros_like(t)
-    delay = 0.0
-    for index in range(3 + variant % 2):
-        freq = float(rng.uniform(190.0, 320.0))
-        later = np.maximum(t - delay, 0.0)
-        out += (0.62 ** index) * np.where(t >= delay, np.sin(2.0 * np.pi * freq * later) * np.exp(-later / 0.03), 0.0)
-        delay += float(rng.uniform(0.07, 0.12))
-    rumble = bb.band(rng.standard_normal(t.size), 40, 8) * np.exp(-t / 0.12)
-    return bb.normal(bb.fade(out + 0.5 * rumble, 0.0008, 0.08), 0.7)
+    balls = [sample(f"ball_collide_ball_{index}", 1.0) for index in (1, 2, 3, 4, 5)]
+    out = np.zeros(int(0.4 * SOURCE_RATE))
+    first = balls[(1, 3)[variant - 1]]
+    out[: first.size] += first
+    thump = sample("ball_collide_wall_1", 0.5)
+    out[: thump.size] += thump
+    for _ in range(10):
+        delay = float(rng.uniform(0.006, 0.13))
+        hit = balls[int(rng.integers(0, len(balls)))] * float(rng.uniform(0.25, 0.7)) * np.exp(-delay / 0.08)
+        start = int(delay * SOURCE_RATE)
+        out[start: start + hit.size] += hit[: out.size - start]
+    return cut(out, bb.PEAK)
 
 
 def roll_loop(_variant: int) -> np.ndarray:
-    """Balls rolling on the cloth: a low, soft rumble that loops. PoolAudio sets how loud and how high it is."""
-    seconds, overlap = 1.2, 0.2
-    rng = np.random.default_rng(57)
-    long = bb.band(rng.standard_normal(int((seconds + overlap + 0.2) * bb.RATE)), 70, 10)
-    t = np.arange(long.size) / bb.RATE
-    long *= 1.0 + 0.25 * np.sin(2.0 * np.pi * 7.0 * t) + 0.15 * np.sin(2.0 * np.pi * 11.3 * t + 1.0)
-    return bb.normal(bb.seamless(long, int(seconds * bb.RATE), int(overlap * bb.RATE)), 0.5)
+    """Balls rolling: a seamless piece from the middle of the long rolling recording. PoolAudio sets its level and
+    pitch."""
+    seconds, overlap = 1.5, 0.25
+    long = recording("ball_roll_in_hole")
+    start = int(1.0 * SOURCE_RATE)
+    piece = long[start: start + int((seconds + overlap) * SOURCE_RATE) + 1]
+    loop = bb.seamless(piece, int(seconds * SOURCE_RATE), int(overlap * SOURCE_RATE))
+    return loop / float(np.max(np.abs(loop))) * 0.6
 
 
 def room_loop(_variant: int) -> np.ndarray:
@@ -170,31 +134,46 @@ def lose(_variant: int) -> np.ndarray:
     return bb.normal(bb.fade(notes((523.3, 392.0), 0.16, 0.5, 0.16), 0.001, 0.08), 0.5)
 
 
-# Cue name -> (how it is built, how many variants). One variant: <name>.wav; several: <name>_1.wav, <name>_2.wav, ...
-CUES = {
-    "cue": (cue, 3),
-    "break": (break_shot, 2),
-    "ball_hard": (ball_hard, 4),
-    "ball": (ball, 4),
-    "ball_soft": (ball_soft, 4),
-    "cushion": (cushion, 3),
-    "pocket": (pocket, 3),
-    "foul": (foul, 1),
-    "win": (win, 1),
-    "lose": (lose, 1),
-}
-LOOPS = {"roll_loop": roll_loop, "room_loop": room_loop}
+# File name -> (how its samples are built, its sample rate, whether it loops). The ball recordings are numbered as in
+# the source; pool_sounds.tres says which of them a hard, an ordinary and a soft hit may use.
+def sounds() -> dict[str, tuple[np.ndarray, int, bool]]:
+    out: dict[str, tuple[np.ndarray, int, bool]] = {}
+    for index in (1, 2, 3, 4):
+        out[f"cue_{index}.wav"] = (sample(f"ball_shoot_{index}"), SOURCE_RATE, False)
+    for index in (1, 2, 3, 4, 5):
+        out[f"ball_{index}.wav"] = (sample(f"ball_collide_ball_{index}"), SOURCE_RATE, False)
+    for index in (1, 2, 3):
+        out[f"cushion_{index}.wav"] = (sample(f"ball_collide_wall_{index}"), SOURCE_RATE, False)
+    out["pocket_1.wav"] = (sample("ball_dropped_in_hole"), SOURCE_RATE, False)
+    for variant in (1, 2):
+        out[f"break_{variant}.wav"] = (break_shot(variant), SOURCE_RATE, False)
+    out["roll_loop.wav"] = (roll_loop(1), SOURCE_RATE, True)
+    out["room_loop.wav"] = (room_loop(1), bb.RATE, True)
+    for name, build in (("foul", foul), ("win", win), ("lose", lose)):
+        out[f"{name}.wav"] = (build(1), bb.RATE, False)
+    return {name: (bb.to_pcm(samples), rate, looped) for name, (samples, rate, looped) in out.items()}
 
 
-def sounds() -> dict[str, tuple[np.ndarray, bool]]:
-    """File name -> (samples, whether it loops)."""
-    out: dict[str, tuple[np.ndarray, bool]] = {}
-    for name, (build, count) in CUES.items():
-        for variant in range(1, count + 1):
-            out[f"{name}.wav" if count == 1 else f"{name}_{variant}.wav"] = (bb.to_pcm(build(variant)), False)
-    for name, build in LOOPS.items():
-        out[f"{name}.wav"] = (bb.to_pcm(build(1)), True)
-    return out
+def write_wav(path: Path, pcm: np.ndarray, rate: int, looped: bool) -> None:
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(pcm.tobytes())
+    if looped:
+        data = bytearray(path.read_bytes())
+        data += bb.smpl_chunk(pcm.size)
+        data[4:8] = struct.pack("<I", len(data) - 8)
+        path.write_bytes(bytes(data))
+
+
+def read_wav(path: Path, rate: int) -> np.ndarray | None:
+    if not path.exists():
+        return None
+    with wave.open(str(path), "rb") as source:
+        if (source.getnchannels(), source.getsampwidth(), source.getframerate()) != (1, 2, rate):
+            return None
+        return np.frombuffer(source.readframes(source.getnframes()), dtype="<i2")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -204,8 +183,8 @@ def main(argv: list[str] | None = None) -> int:
     wanted = sounds()
     if args.check:
         stale = []
-        for name, (pcm, looped) in wanted.items():
-            on_disk = bb.read_wav(OUT_DIR / name)
+        for name, (pcm, rate, looped) in wanted.items():
+            on_disk = read_wav(OUT_DIR / name, rate)
             if on_disk is None or on_disk.size != pcm.size or np.max(np.abs(on_disk.astype(np.int32) - pcm)) > 1:
                 stale.append(name)
             elif bb.has_loop(OUT_DIR / name) != looped:
@@ -217,9 +196,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Pool sounds up to date: {len(wanted)} files")
         return 0
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, (pcm, looped) in wanted.items():
-        bb.write_wav(OUT_DIR / name, pcm, looped)
-    total = sum(pcm.size * 2 for pcm, _ in wanted.values())
+    for name, (pcm, rate, looped) in wanted.items():
+        write_wav(OUT_DIR / name, pcm, rate, looped)
+    total = sum(pcm.size * 2 for pcm, _, _ in wanted.values())
     print(f"{len(wanted)} files, {total / 1_000_000:.2f} MB")
     return 0
 

@@ -4,26 +4,18 @@
 [ext_resource type="AudioStream" path="res://assets/audio/pool/cue_1.wav" id="s_cue_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/cue_2.wav" id="s_cue_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/cue_3.wav" id="s_cue_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/cue_4.wav" id="s_cue_4"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/break_1.wav" id="s_break_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/break_2.wav" id="s_break_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_hard_1.wav" id="s_ball_hard_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_hard_2.wav" id="s_ball_hard_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_hard_3.wav" id="s_ball_hard_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_hard_4.wav" id="s_ball_hard_4"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_1.wav" id="s_ball_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/ball_2.wav" id="s_ball_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_3.wav" id="s_ball_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/ball_4.wav" id="s_ball_4"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_soft_1.wav" id="s_ball_soft_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_soft_2.wav" id="s_ball_soft_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_soft_3.wav" id="s_ball_soft_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_soft_4.wav" id="s_ball_soft_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_3.wav" id="s_ball_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_1.wav" id="s_ball_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/ball_5.wav" id="s_ball_5"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/cushion_1.wav" id="s_cushion_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/cushion_2.wav" id="s_cushion_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/cushion_3.wav" id="s_cushion_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/pocket_1.wav" id="s_pocket_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/pocket_2.wav" id="s_pocket_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/pocket_3.wav" id="s_pocket_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/foul.wav" id="s_foul"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/win.wav" id="s_win"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/lose.wav" id="s_lose"]
@@ -33,13 +25,13 @@
 [resource]
 script = ExtResource("1_sounds")
 cues = Dictionary[StringName, Array]({
-&"cue": [ExtResource("s_cue_1"), ExtResource("s_cue_2"), ExtResource("s_cue_3")],
+&"cue": [ExtResource("s_cue_1"), ExtResource("s_cue_2"), ExtResource("s_cue_3"), ExtResource("s_cue_4")],
 &"break": [ExtResource("s_break_1"), ExtResource("s_break_2")],
-&"ball_hard": [ExtResource("s_ball_hard_1"), ExtResource("s_ball_hard_2"), ExtResource("s_ball_hard_3"), ExtResource("s_ball_hard_4")],
-&"ball": [ExtResource("s_ball_1"), ExtResource("s_ball_2"), ExtResource("s_ball_3"), ExtResource("s_ball_4")],
-&"ball_soft": [ExtResource("s_ball_soft_1"), ExtResource("s_ball_soft_2"), ExtResource("s_ball_soft_3"), ExtResource("s_ball_soft_4")],
+&"ball_hard": [ExtResource("s_ball_2"), ExtResource("s_ball_4"), ExtResource("s_ball_3")],
+&"ball": [ExtResource("s_ball_1"), ExtResource("s_ball_3"), ExtResource("s_ball_4"), ExtResource("s_ball_5")],
+&"ball_soft": [ExtResource("s_ball_5"), ExtResource("s_ball_1"), ExtResource("s_ball_2")],
 &"cushion": [ExtResource("s_cushion_1"), ExtResource("s_cushion_2"), ExtResource("s_cushion_3")],
-&"pocket": [ExtResource("s_pocket_1"), ExtResource("s_pocket_2"), ExtResource("s_pocket_3")],
+&"pocket": [ExtResource("s_pocket_1")],
 &"foul": [ExtResource("s_foul")],
 &"win": [ExtResource("s_win")],
 &"lose": [ExtResource("s_lose")]
@@ -48,8 +40,8 @@ cue_db = Dictionary[StringName, float]({
 &"cue": -2.0,
 &"break": -1.0,
 &"ball_hard": -1.0,
-&"ball": -2.0,
-&"ball_soft": -4.0,
+&"ball": -3.0,
+&"ball_soft": -7.0,
 &"cushion": -3.0,
 &"pocket": -2.0,
 &"foul": -8.0,
@@ -59,4 +51,4 @@ cue_db = Dictionary[StringName, float]({
 kept = Array[StringName]([&"pocket", &"break", &"foul", &"win", &"lose"])
 roll = ExtResource("s_roll_loop")
 room = ExtResource("s_room_loop")
-metadata/note = "PD-102: every sound is synthesised by tools/audio/make_pl_sfx.py; PoolAudio plays them from what the balls did (strength, variant, side). No crowd and no music: a pool table is quiet, the room loop is only air."
+metadata/note = "PD-102: built by tools/audio/make_pl_sfx.py. The cue, the balls, the cushions, the pocket, the break and the roll come from the CC0 recordings of game/art_source/pool_sfx_papapley_v01 (see its README.md); the room, the foul and the endings are synthesised. A hard, an ordinary and a soft hit share the five ball recordings: the level and the pitch make the difference. No crowd and no music: a pool table is quiet."

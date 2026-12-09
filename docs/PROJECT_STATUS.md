@@ -130,7 +130,7 @@ khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và c
 
 **Bida.** UIT 8-Ball Pool ở bốn bàn Tòa A tầng 2 (PD-102, PD-103): bấm E ở bàn → Kiểu đấu → đấu máy ba mức hoặc
 **Bạn bè 1v1 online**. Lõi vật lý tự viết (trượt, lăn, xoáy trên, dưới, ngang), luật WPA rút gọn, đường ngắm, thanh
-lực, bảng xoáy, chuột, bàn phím và cảm ứng, âm thanh phát theo va chạm (28 âm tổng hợp). Đấu máy khi online lưu `pool_npc`. Online: server chạy
+lực, bảng xoáy, chuột, bàn phím và cảm ứng, âm thanh phát theo va chạm (tiếng bàn là bản thu CC0). Đấu máy khi online lưu `pool_npc`. Online: server chạy
 trận, 30 giây mỗi cú, rớt mạng thì ghế được giữ 45 giây và vào lại nhận nguyên bàn, Rời trận là thua, đấu lại đổi người
 phá, trận lưu là `pool` (không Elo) và cộng ĐRL; cần `NetProtocol.VERSION` 18 nên server và bản Web phải deploy cùng
 lúc. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web và chơi thử trên điện thoại,

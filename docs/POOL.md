@@ -158,9 +158,12 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
   12 đầu phát dùng chung: hết chỗ thì âm mới lấy đầu phát nhỏ tiếng nhất, không lấy của tiếng rơi lỗ, phá bi, lỗi,
   thắng, thua; nhỏ hơn tất cả thì bỏ. Hai vòng lặp chạy nền: tiếng bi lăn (to và cao theo tổng vận tốc các bi) và
   tiếng phòng rất nhỏ. Không có nhạc nền và tiếng khán giả.
-- 28 file âm (0,5 MB, WAV mono 22 kHz) đều tổng hợp bằng `tools/audio/make_pl_sfx.py`, không dùng mẫu ngoài: gậy 3
-  biến thể, phá bi 2, bi chạm bi ba mức mỗi mức 4, băng 3, rơi lỗ 3, lỗi, thắng, thua, bi lăn, tiếng phòng. Thay bằng
-  mẫu thu thật chỉ là đổi `pool_sounds.tres`; mẫu ngoài phải có giấy phép ghi trong manifest trước khi đưa vào.
+- 20 file âm (0,6 MB, WAV mono 16 bit) do `tools/audio/make_pl_sfx.py` tạo. Tiếng của bàn là bản thu thật, cắt từ gói
+  "Pool And Billiards SFX Pack" của Suraj Kispotta (CC0; nguồn, ngày tải và mã băm ở
+  `game/art_source/pool_sfx_papapley_v01/README.md`): gậy 4 biến thể, bi chạm bi 5 bản thu (mức mạnh, vừa, nhẹ dùng
+  chung, khác nhau ở độ to và cao độ), băng 3, rơi lỗ 1, tiếng bi lăn cắt từ bản thu bi lăn; tiếng phá bi 2 biến thể
+  ghép từ các bản thu bi chạm bi. Tiếng phòng, lỗi, thắng, thua vẫn tổng hợp. Chưa ai nghe kết quả: việc chọn bản thu
+  nào cho va chạm nào dựa trên số đo (độ dài, độ to, độ sáng), không phải bằng tai.
 - Chưa làm, chờ chủ dự án: khung Figma cho màn trận, bảng xoáy, thanh lực và HUD (kèm chốt màu nỉ, vì
   [art/UI_STYLE.md](art/UI_STYLE.md) không dùng xanh dương cho UI); art chính thức do script trong
   `game/art_source/pool_table_v01/` sinh ra, đăng ký manifest rồi duyệt.
@@ -188,7 +191,7 @@ Trạng thái chung nằm ở [PROJECT_STATUS.md](PROJECT_STATUS.md), dòng PL.
 | Scene chơi thử, màn trận, đường ngắm, thanh lực, xoáy, HUD cảm ứng | Xong, vẽ bằng code | Chơi thử, góp ý cảm giác |
 | Trên campus: bốn bàn Tòa A tầng 2, các màn dùng chung, lưu `pool_npc` | Xong | Deploy |
 | Online 1v1: phòng chờ, trận, giữ chỗ 45 giây, đấu lại, lưu `pool` | Xong, `NetProtocol.VERSION` 18 | Deploy server cùng bản Web |
-| Âm thanh | Xong: phát theo va chạm, âm tổng hợp bằng script | Nghe thử; quyết định có dùng mẫu thu thật không |
+| Âm thanh | Xong: phát theo va chạm, tiếng bàn là bản thu thật (CC0) | Nghe thử và chỉnh độ to, bản thu nào cho va chạm nào |
 | Khung Figma: màn trận, bảng xoáy, thanh lực, HUD | Chưa làm | Duyệt Figma, màu nỉ |
 | Art chính thức của bàn, bi, gậy | Chưa làm (đang vẽ bằng code) | Yêu cầu và duyệt art |
 | Đo bản Web trên máy bàn và điện thoại | Chưa đo | Thử trên điện thoại |
@@ -217,6 +220,7 @@ Không thêm dependency, không dùng asset của repo nào dưới đây. Giấ
 | Nguồn | Giấy phép | Được dùng thế nào |
 |---|---|---|
 | [billiard-clash](https://github.com/Lujain-ALghamdi/billiard-clash) | MIT | Tham khảo bố cục dùng chung client và server, luật là hàm thuần trên vết va chạm, máy ngắm bi ma; viết lại bằng GDScript |
+| [Pool And Billiards SFX Pack](https://papapleygames.itch.io/pool-and-billiards) (Suraj Kispotta) | CC0 1.0 | 15 bản thu tiếng gậy, bi, băng, lỗ, bi lăn; không lấy nhạc và tiếng đám đông của gói |
 | [pooltool](https://github.com/ekiefl/pooltool) | Apache-2.0 | Phương trình trượt, lăn, xoáy; bi chạm bi có ma sát; băng theo Han 2005; bảng hằng số. Đoạn nào dịch sát thì kèm ghi công Apache-2.0. Không dùng bộ giải bậc bốn "1010" (giấy phép gốc chưa rõ) |
 | [tailuge/billiards](https://github.com/tailuge/billiards) | GPL-3.0 | Chỉ học ý tưởng từ các bài báo nó trích; **không dịch code** (bản Web phát tán mã nên cả game sẽ phải theo GPL) |
 | [BreakoutShot](https://github.com/danielKlmr/BreakoutShot) | MIT (code); âm thanh chưa rõ giấy phép | Bằng chứng về cách làm bằng `RigidBody2D`; không lấy asset |
