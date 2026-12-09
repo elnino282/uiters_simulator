@@ -443,4 +443,4 @@ func feedback() -> String:
 
 
 static func _touch_hint(text: String) -> String:
-	return text.replace("Bấm I ", "Bấm nút Siêu ")
+	return text.replace("Bấm I ", "Bấm nút Siêu ").replace("bấm J ", "chạm Sút ")

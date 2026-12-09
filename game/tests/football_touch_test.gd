@@ -159,6 +159,9 @@ func _test_tutorial_touch() -> void:
 		if item.instruction.contains("bấm ") or item.instruction.contains("(W)"):
 			check(not item.touch_instruction.is_empty(), "Course lesson %s defines touch_instruction" % item.id)
 	check_eq(FootballTutorial._touch_hint("Bấm I khi bóng nằm yên trước chân"), "Bấm nút Siêu khi bóng nằm yên trước chân", "Super hint adapts cleanly on touch")
+	for item: TutorialLesson in FootballTutorial.COURSE.lessons:
+		var touch_hint := FootballTutorial._touch_hint(item.hint)
+		check(not touch_hint.contains("bấm J") and not touch_hint.contains("Bấm I"), "Course lesson %s hint names no key on touch" % item.id)
 	tut.queue_free()
 	await ticks(1)
 

@@ -72,7 +72,7 @@ per feature, each connected to the nodes it needs): `MinigamesWiring` (which mak
 screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất and
 Đổi phòng; `WardrobeWiring` runs the account's look, character creator, wardrobe saves and milestone rewards; and
 `ShellHudWiring` runs HUD panel visibility, touch UI syncing and display-cutout safe-area layout. `ChatWiring` sends
-the chat box and emote bar (including Nói nhanh) through the `NetClient`, puts each message in the log and a bubble over its sender, and
+the chat box (with its Nói nhanh drawer) through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
 text size, bubbles, join lines; `EXPRESSIONS_*`: `shows_expressions(peer)` decides whether a clap and the offer to clap show). The shell clears the room's conversation only when the player joins a different room.

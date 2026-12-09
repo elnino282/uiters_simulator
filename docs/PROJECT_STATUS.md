@@ -50,21 +50,15 @@ Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đ
 hạn) và tự vào lại phòng (4 lần thử); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 
-**App Android.** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
-autoload theo PD-009): tắt `auto_accept_quit` / `quit_on_go_back` khi khởi chạy Android và chống trùng lặp `NOTIFICATION_WM_GO_BACK_REQUEST` (`claim_go_back_request`, 200 ms) để nút/cử chỉ Back (`BootSplash` bỏ qua intro, `TitleScreen` thoát app, `GameShell` đóng
-`TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, ẩn `MiniCard`, giữ hội thoại NPC đang mở, hấp thu Back lúc `SceneTransition` đang chạy, hoặc phát `&"pause"`) không thoát nhầm hay bật lặp `Thẻ SV`,
-chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`, `Toast`, `InviteCard`, `ClapCard`), `InviteBadge`, `MiniCard`, khung chat 4 cạnh kèm bàn phím ảo, màn hình dọc và xoay/đổi cỡ màn hình (`ChatPanel`, gồm `%Prefix` `TouchHitButton` và `%FinderScroll` kẹp chiều cao trên bàn phím), nút đóng `PianoMenu`, `ClassroomScreen` (kể cả gợi ý chạm hiệp 1, nút Giơ tay, `Rời lớp` 82×44, chống tràn tên môn ở thanh trên, các ô đáp án, thanh giảng viên và bảng sảnh/kết quả/nút `Xem lại` nằm gọn dưới bảng xếp hạng) và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`, `PoolHud`),
-chuẩn hóa vùng nhận chạm thực tế `>= 44×44` px (`TouchHitButton` và nút action cảm ứng) trên `GameMenu` 6 tab, `WardrobeScreen`, `SettingsPage`, `FriendsPage`, `InviteCard`, `MiniCard`, `LoginScreen`, `BadmintonDrillScreen`, `VersusTutorial` (gồm Thử 30 giây với `touch_instruction`, nhãn nút chạm và mẹo chạm), `ShootoutPause`, `ShootoutResult` (`Tập góc này`), `PoolModeMenu` (`Luyện tập`), `PoolScreen` (`Xếp lại bàn`) và các màn chọn chế độ/độ khó/phòng chờ/kết quả,
-bỏ tự động `grab_focus()` vào ô nhập lúc mở màn khi bật cảm ứng trên `LoginScreen`, `CharacterScreen`, `RoomScreen` và `FriendsPage` để bàn phím ảo chờ người chơi chạm mở `TouchComposeBar`, xử lý nút Back trạng thái `gone` khi hết trận `PoolScreen` và `BadmintonVersusScreen`,
-ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện nút
-"Xem thử trường (không lưu)" trên `LoginScreen` khi tắt `--dev-login`, khóa ngang cảm biến và giữ sáng màn hình khi
-chơi, cùng preset `"Android"` (`game/export_presets.cfg`, chi tiết trong [DEPLOYMENT.md](DEPLOYMENT.md) mục 8). Kiểm thử tự
-động bằng `android_platform_test`, `touch_ui_conversion_test`, `versus_touch_test`, `pool_touch_test` và `badminton_touch_test` (`suites.txt`) cùng `tests/test_android_export.py`. Đã kiểm thử APK debug (`uiters_debug.apk`) trực tiếp trên điện thoại thật Android 16 (TECNO POVA 7 / TECNO_LJ6, 2460×1080 ngang) cả ngoại tuyến lẫn nối server phát triển `--dev-login` qua `adb reverse`: màn tiêu đề/kết nối/đăng nhập (`TouchComposeBar`), tạo nhân vật (`TouchComposeBar`), chọn phòng, HUD online, khung chat (`EmojiDrawer`, `QuickDrawer`, `%Prefix`, `Finder`, nút Back), `Bạn bè`, `Cài đặt` (`Đổi phòng`, `Đăng xuất`), cầu thang Tòa A tầng 1→2 (`Thang 1` chuyển tầng ngay lập tức), bida Tòa A tầng 2 (`Luyện tập` 44 px, thanh HUD `24 px`, đặt bi, ngắm, bảng xoáy, đánh phá, `Xếp lại bàn` 44 px, nút `Back` -> `Tạm dừng`), bóng đá (`Thử một cú sút`, trận 60 giây, cách chơi), bóng rổ (`Ném bóng` + `ShootoutPause`, `Đối kháng` `Thử 30 giây`, đấu máy 1v1) và sảnh/vòng học `Lớp CLC` Tòa C. Preset
-`"Android Hosted"` (`android/build.sh`) có đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore (PD-100); trên
-máy ảo: app mở được, bảng tài khoản Google hiện ra, hủy được, mở lại tự đăng nhập. Trên TECNO POVA 7, APK debug đã gửi
-được chữ có dấu bằng Gboard Telex qua server phát triển và chạy bài Ode an die Freude tới bảng kết quả, chạm phím đàn,
-mở Tạm dừng và Hiệu chỉnh độ trễ. Chưa xác nhận đồng bộ tiếng và nốt bằng tai, đăng nhập Google trên bản Hosted
-và trận 1v1 online hai máy thật.
+**App Android.** App Android thuần chạy được (`MobilePlatform`, không autoload theo PD-009): nút và cử chỉ Back đi
+đúng từng màn mà không thoát nhầm, giao diện chừa lề khoét màn hình và bàn phím ảo, vùng chạm tối thiểu 44×44 trên các
+màn và menu minigame, ô nhập chờ người chơi chạm mới mở bàn phím, khóa ngang và giữ sáng màn hình khi chơi. Preset
+`"Android"` và `"Android Hosted"` (đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore, PD-100)
+nằm trong `game/export_presets.cfg`; cách dựng ở [DEPLOYMENT.md](DEPLOYMENT.md) mục 8, chi tiết kỹ thuật ở
+[ARCHITECTURE.md](ARCHITECTURE.md). Đã chơi thử APK debug trên điện thoại Android thật, cả ngoại tuyến lẫn nối server
+phát triển: onboarding, chat, bạn bè, cài đặt, bida, bóng đá, bóng rổ, piano và Lớp học; đăng nhập Google mới thử trên
+máy ảo. Chưa xác nhận: đồng bộ tiếng và nốt piano bằng tai, đăng nhập Google trên bản Hosted ở máy thật và trận 1v1
+online hai máy thật.
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`

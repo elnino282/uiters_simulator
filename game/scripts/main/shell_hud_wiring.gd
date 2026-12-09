@@ -209,4 +209,3 @@ func _move_quest_hud(top: float) -> void:
 func _refresh_quest_hud_position() -> void:
 	var top_inset := float(_safe_insets.get("top", 0.0))
 	_move_quest_hud(room_panel.bottom() + QUEST_GAP if room_panel.visible else _quest_top + top_inset)
-
