@@ -96,3 +96,6 @@ mono_crash.*.json
 /android/uiters_signin/build/
 /android/uiters_signin/.gradle/
 /android/uiters_signin/local.properties
+# Test reports and local state of CircleCI's testsuite command
+/test-reports/
+/.circleci/*.json

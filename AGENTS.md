@@ -109,15 +109,17 @@ Run from the repository root. If `godot` is not on PATH, ask for or locate the G
 the `_console.exe` variant, so headless output is captured); never download another version.
 - **Python** (CI `assets`): `tools/run_python_checks.sh` is the authoritative list: `python tools/validate_repo.py`, the
   generators' `--check` and `python -m unittest discover -s tests -v`.
-- **Godot** (CI `validate.yml`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
+- **Godot** (CI `headless`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
   `game/tests/suites.txt` in order: the import (`--editor --quit`), the smoke run, the Web export check, every suite
   and the builder freshness checks. It fails a check on a non-zero exit, a `SCRIPT ERROR` or a suite without its
   summary line. `--only <text>` keeps the import plus the checks whose label or arguments contain the text; `--list`
   prints the selection without running it.
+- **Everything, as CI does** (only when the user asks): `tools/ci_local.sh` tests the pushed commit merged with `main` and
+  posts the results to GitHub; `--no-status` posts nothing.
 
 Run only the checks of what the change adds or alters. CI runs everything on the pull request before it can merge:
 - **Markdown only:** check the content against the code, that relative links resolve, and `git diff --check`. CI
-  skips the Godot checks for a pull request that changes only `docs/` and `*.md`, but `assets.yml` still runs (it
+  skips the Godot checks for a pull request that changes only `docs/` and `*.md`, but `assets` still runs (it
   validates the manifests under `docs/`): run `python tools/validate_repo.py` when `docs/art/` or `docs/campus/` changes.
 - **A game change:** the import and the suites of the new or changed functions. Run `--only <text> --list` first and
   confirm it lists at least one check besides "Import and parse": a filter that matches nothing runs only the import and

@@ -266,5 +266,5 @@ func _budget() -> void:
 		check(ai.trials_run <= plans, "It tries at most %d shots (%d)" % [plans, ai.trials_run])
 		check(ai.trial_ticks <= ai.trials_run * PoolAI.TRIAL_CAP, "No trial runs past its cap")
 	check(most_ticks <= (HARD.trials * HARD.powers.size() + 4) * PoolAI.TRIAL_CAP, "The work of a decision has a ceiling (%d ticks)" % most_ticks)
-	check(most_time <= 400000, "The hard level decides within 400 ms (%d us)" % most_time)
+	# The time is printed only: it says more about the machine than about the computer player.
 	print("pool hard decision: most trial ticks %d, slowest %d us" % [most_ticks, most_time])

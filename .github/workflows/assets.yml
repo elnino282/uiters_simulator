@@ -1,10 +1,6 @@
 name: Repository and asset validation
-# The `assets` job is a required status check (ruleset protect-main). It runs on every change, documentation included
-# (it checks the art manifests under docs/), except a merge whose files already passed on the pull request.
+# The Python checks. By hand only, as a spare: CircleCI runs these checks (docs/TESTING_STRATEGY.md).
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
