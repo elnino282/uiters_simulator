@@ -387,6 +387,15 @@ func _test_places_across_levels() -> void:
 	check(not MeetWiring.is_destination("court_basketball_1", down) and MeetWiring.is_destination("court_basketball_1", court), "The stair is on the way, the court is the place")
 	check_eq(MeetWiring.place_of("door_toa_a", null, lobby_a), piano, "In the Tòa A lobby, Piano is the piano")
 	check(MeetWiring.is_destination("door_toa_a", piano) and not MeetWiring.is_destination("door_toa_a", toa_a), "and it is the place: the campus door is only on the way")
+	var lobby_c := _facade(world, &"level_toa_c_f1")
+	var clc := _door(world, &"door_toa_c_classroom", &"level_toa_c_classroom", [])
+	lobby_c.play_spots = [clc] as Array[Interactable]
+	campus.play_spots = [court, toa_c] as Array[Interactable]
+	check_eq(MeetWiring.place_of("door_toa_c_classroom", null, campus), toa_c, "Lớp học: from the campus, the Tòa C door")
+	check_eq(MeetWiring.place_of("door_toa_c_classroom", null, lobby_c), clc, "in the lobby, the CLC door")
+	check(not MeetWiring.is_destination("door_toa_c_classroom", toa_c) and not MeetWiring.is_destination("door_toa_c_classroom", clc), "Neither door is the classroom: both are on the way")
+	check_eq(MeetRules.level_of("door_toa_c_classroom"), &"level_toa_c_classroom", "The place is the classroom level")
+	check_eq(MeetRules.level_of("court_basketball_1"), &"", "A court is a spot, not a level")
 
 	var inviter := RemotePlayer.new()
 	inviter.peer_id = 4
@@ -480,6 +489,34 @@ func _test_guide_across_levels() -> void:
 	level[0] = campus
 	player.position = court.position
 	check(not wiring.guide_step(), "and ends at the court")
+
+	# Lớp học is the classroom itself: the campus door and the lobby's CLC door (same id) are steps on the way.
+	var toa_c := _door(world, &"door_toa_c_classroom", &"level_toa_c_f1", [&"level_toa_c_classroom"])
+	toa_c.position = Vector2(600, 0)
+	campus.play_spots = [court, toa_c] as Array[Interactable]
+	var lobby_c := _facade(world, &"level_toa_c_f1")
+	var clc := _door(world, &"door_toa_c_classroom", &"level_toa_c_classroom", [])
+	clc.position = Vector2(900, 0)
+	lobby_c.play_spots = [clc] as Array[Interactable]
+	var classroom := _facade(world, &"level_toa_c_classroom")
+	toast.seconds = 0.0
+	for i in 600:
+		if toast.current().is_empty():
+			break
+		await ticks(1)
+	toast.seconds = 2.5
+	player.position = toa_c.position
+	wiring._on_state(_state(6, MeetRules.State.ACCEPTED, "door_toa_c_classroom"))
+	check(wiring.is_guiding() and pointer.target == toa_c, "Lớp học: standing at the Tòa C door outside is not being there")
+	level[0] = lobby_c
+	wiring.level_loaded(lobby_c)
+	player.position = clc.position
+	check(wiring.guide_step() and pointer.target == clc, "nor is standing at the CLC door in the lobby")
+	check(toast.current() != MeetWiring.ARRIVED_TEXT, "and nothing says the player arrived")
+	level[0] = classroom
+	wiring.level_loaded(classroom)
+	check(not wiring.is_guiding() and pointer.target == null, "In the classroom the guidance ends")
+	check_eq(toast.current(), MeetWiring.ARRIVED_TEXT, "and the player is told they arrived")
 	net.free()
 	cell.free()
 	world.free()

@@ -338,6 +338,9 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
 6. Window 2 opens the menu (or sits at the piano); window 1 asks it to **Piano**: no card, only the red dot on Bạn bè
    (or "1 lời mời" over the piano). The tab lists it under "Lời mời đang chờ"; closing the menu brings the card back.
    Left alone for two minutes, both windows read that it lapsed; with window 1 changing rooms first, that it left.
+7. Window 1 asks window 2 (on the campus) to **Lớp học**: the arrow points at the Tòa C door and, in the lobby, at the
+   CLC door. Standing at either door is not being there: "Đã tới chỗ hẹn" (and window 1's "… đã tới chỗ hẹn") comes
+   only once window 2 is in the classroom.
 
 ## 9. Private messages (PD-086)
 
