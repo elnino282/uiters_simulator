@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_toa_b_no_moto_sign_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Tòa B floor G no-motorbike sign on its stand, bottom-centre anchor.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 14,
+    "height": 32,
+    "frame_width": 14,
+    "frame_height": 32
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API.",
+  "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_b/prop_toa_b_no_moto_sign_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 14,
+        "height": 32,
+        "frame_width": 14,
+        "frame_height": 32
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_b/props/no_moto_sign.tscn"
+  ]
+}

@@ -1,16 +1,15 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="4_exit"]
 [ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
-[ext_resource type="PackedScene" path="res://scenes/world/confirm_level_exit.tscn" id="4_confirm_exit"]
 [ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="5_presence"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_a/toa_a_f2_ground_v01.png" id="6_ground"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_mezzanine_v01.png" id="7_mezzanine"]
 [ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="8_camera"]
 [ext_resource type="PackedScene" path="res://scenes/world/inspectable_spot.tscn" id="9_inspect"]
 [ext_resource type="Script" path="res://scripts/world/canopy_fade.gd" id="10_fade"]
-[ext_resource type="Resource" path="res://data/dialogue/toa_a_down_f1.tres" id="d0_down"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_a_upper_closed.tres" id="d1_upper_closed"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_a_mezzanine_closed.tres" id="d2_mezzanine"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_a_wc.tres" id="d3_wc"]
@@ -328,22 +327,22 @@ metadata/facing = Vector2(0, 1)
 position = Vector2(1376, 528)
 metadata/facing = Vector2(0, 1)
 
-[node name="Stair3Down" parent="." instance=ExtResource("4_confirm_exit")]
+[node name="Stair3Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(140, 488)
 subject_id = &"stair_toa_a_3"
 prompt = "Xuống tầng 1"
-dialogue = ExtResource("d0_down")
 target_level = &"level_toa_a"
 target_spawn = &"stair_3"
+transition = true
 metadata/note = "Stair 3 down to floor 1 (v8 0:00, 2:08): the way out (exits[0])."
 
-[node name="Stair1Down" parent="." instance=ExtResource("4_confirm_exit")]
+[node name="Stair1Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1376, 488)
 subject_id = &"stair_toa_a_1"
 prompt = "Xuống tầng 1"
-dialogue = ExtResource("d0_down")
 target_level = &"level_toa_a"
 target_spawn = &"stair_1"
+transition = true
 metadata/note = "Stair 1 down to floor 1, beside the fire point (v8 0:29)."
 
 [node name="Stair3Up" parent="." instance=ExtResource("9_inspect")]

@@ -4,73 +4,137 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="4_exit"]
-[ext_resource type="PackedScene" path="res://scenes/world/confirm_level_exit.tscn" id="5_confirm_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/inspectable_spot.tscn" id="6_inspect"]
 [ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="7_presence"]
-[ext_resource type="Texture2D" path="res://assets/interiors/toa_b/toa_b_g_ground_v01.png" id="8_ground"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_b/toa_b_g_ground_v02.png" id="8_ground"]
 [ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="9_camera"]
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="10_npc"]
 [ext_resource type="Resource" path="res://data/npcs/npc_toa_b_guard.tres" id="11_guard_def"]
-[ext_resource type="Resource" path="res://data/dialogue/toa_b_up_f1.tres" id="12_up_dialogue"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_b_wc_f.tres" id="13_wc_f"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_b_wc_m.tres" id="14_wc_m"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_b_pccc.tres" id="15_pccc"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_b_cctv.tres" id="16_cctv"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/elevator_unit.tscn" id="p0_elevator"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/fire_pccc_set.tscn" id="p1_pccc"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/stair_gate_up.tscn" id="p2_stair"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/cctv_desk.tscn" id="p3_cctv"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/car_blue.tscn" id="p4_car_blue"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/car_cream.tscn" id="p5_car_cream"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/column_b.tscn" id="p6_column"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/column_b.tscn" id="p0_column"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/column_edge.tscn" id="p1_column_edge"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/car_cream.tscn" id="p2_car_cream"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/car_blue.tscn" id="p3_car_blue"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/car_dark.tscn" id="p4_car_dark"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/car_red.tscn" id="p5_car_red"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/cctv_desk.tscn" id="p6_cctv_desk"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/fire_pccc_set.tscn" id="p7_fire_pccc"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/water_dispenser.tscn" id="p8_water_dispenser"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/bin_dolphin.tscn" id="p9_bin_dolphin"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/bin_green.tscn" id="p10_bin_green"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/no_moto_sign.tscn" id="p11_no_moto_sign"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/umbrella_stand.tscn" id="p12_umbrella_stand"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/bicycle.tscn" id="p13_bicycle"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/cabinet_stack.tscn" id="p14_cabinet_stack"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/planter.tscn" id="p15_planter"]
 
-[sub_resource type="RectangleShape2D" id="Wall_North"]
-size = Vector2(1536, 80)
+[sub_resource type="RectangleShape2D" id="Wall_Core1"]
+size = Vector2(272, 88)
 
-[sub_resource type="RectangleShape2D" id="Wall_South"]
-size = Vector2(1536, 16)
+[sub_resource type="RectangleShape2D" id="Wall_Core2"]
+size = Vector2(280, 104)
+
+[sub_resource type="RectangleShape2D" id="Wall_Core3"]
+size = Vector2(432, 120)
+
+[sub_resource type="RectangleShape2D" id="Wall_Core4"]
+size = Vector2(296, 104)
+
+[sub_resource type="RectangleShape2D" id="Wall_Core5"]
+size = Vector2(224, 88)
 
 [sub_resource type="RectangleShape2D" id="Wall_West"]
-size = Vector2(16, 320)
+size = Vector2(16, 480)
 
 [sub_resource type="RectangleShape2D" id="Wall_East"]
-size = Vector2(16, 320)
+size = Vector2(16, 480)
+
+[sub_resource type="RectangleShape2D" id="Wall_EdgeWest"]
+size = Vector2(452, 56)
+
+[sub_resource type="RectangleShape2D" id="Wall_RampWestEnd"]
+size = Vector2(56, 24)
+
+[sub_resource type="RectangleShape2D" id="Wall_EdgeMiddle"]
+size = Vector2(656, 56)
+
+[sub_resource type="RectangleShape2D" id="Wall_RampEastEnd"]
+size = Vector2(56, 24)
+
+[sub_resource type="RectangleShape2D" id="Wall_EdgeEast"]
+size = Vector2(284, 56)
 
 [node name="ToaBG" type="Node2D"]
-metadata/note = "Tòa B, tầng G (PD-091): stairs, WCs, elevators with fire alarm cabinets and the CCTV guard along the north wall, in the order of docs/CAMPUS_REFERENCE.md (Tòa B interior floors); vertically parked cars; ONLY two campus exits, the front arrival at the RIGHT doorway (x=1208) and the west door at the LEFT doorway opposite elevator 3 (x=496). Game-only layout, no survey."
+metadata/note = "Tòa B, tầng G (PD-091): the open ground-floor car park of the owner's walk videos (2026-12-09, game/references/uit_toa_b_g_video_v01). Curved core wall on the north in five flat faces, yellow walkway along it, columns, parked cars, open south edge with two granite ramps: the front arrival (x=1208, by lift lobby 1) and the west door (x=496, by lift lobby 3). Positions come from game/art_source/toa_b_interior_v01/toa_b_g.py (review/toa_b_g_placements.json); the part west of lift lobby 2 is not filmed, see docs/CAMPUS_REFERENCE.md."
 
 [node name="Backdrop" type="ColorRect" parent="."]
 offset_left = -320.0
 offset_top = -180.0
 offset_right = 1856.0
-offset_bottom = 500.0
+offset_bottom = 660.0
 mouse_filter = 2
 color = Color(0.247059, 0.247059, 0.333333, 1)
 
 [node name="Ground" type="Sprite2D" parent="."]
 texture = ExtResource("8_ground")
 centered = false
-metadata/note = "Floor G reversed terrazzo hall, parking concrete zone, north utility alcoves and two south campus exits (toa_b_g_ground_v01)."
+metadata/note = "Floor G: core wall faces with lift lobbies, stairs, WCs and doors, the yellow walkway, concrete car park with bay lines, the planted south edge and the two ramps (toa_b_g_ground_v02)."
 
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 2
 collision_mask = 0
+metadata/note = "Core1..5 are the five faces of the curved core, west to east; Edge* close the open south edge between the ramps; Ramp*End stop the ramps at the level exits."
 
-[node name="North" type="CollisionShape2D" parent="Walls"]
-position = Vector2(768, 40)
-shape = SubResource("Wall_North")
+[node name="Core1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(152, 44)
+shape = SubResource("Wall_Core1")
 
-[node name="South" type="CollisionShape2D" parent="Walls"]
-position = Vector2(768, 312)
-shape = SubResource("Wall_South")
+[node name="Core2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(428, 52)
+shape = SubResource("Wall_Core2")
+
+[node name="Core3" type="CollisionShape2D" parent="Walls"]
+position = Vector2(784, 60)
+shape = SubResource("Wall_Core3")
+
+[node name="Core4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1148, 52)
+shape = SubResource("Wall_Core4")
+
+[node name="Core5" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1408, 44)
+shape = SubResource("Wall_Core5")
 
 [node name="West" type="CollisionShape2D" parent="Walls"]
-position = Vector2(8, 160)
+position = Vector2(8, 240)
 shape = SubResource("Wall_West")
 
 [node name="East" type="CollisionShape2D" parent="Walls"]
-position = Vector2(1528, 160)
+position = Vector2(1528, 240)
 shape = SubResource("Wall_East")
+
+[node name="EdgeWest" type="CollisionShape2D" parent="Walls"]
+position = Vector2(242, 452)
+shape = SubResource("Wall_EdgeWest")
+
+[node name="RampWestEnd" type="CollisionShape2D" parent="Walls"]
+position = Vector2(496, 468)
+shape = SubResource("Wall_RampWestEnd")
+
+[node name="EdgeMiddle" type="CollisionShape2D" parent="Walls"]
+position = Vector2(852, 452)
+shape = SubResource("Wall_EdgeMiddle")
+
+[node name="RampEastEnd" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1208, 468)
+shape = SubResource("Wall_RampEastEnd")
+
+[node name="EdgeEast" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1378, 452)
+shape = SubResource("Wall_EdgeEast")
 
 [node name="World" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -78,72 +142,213 @@ y_sort_enabled = true
 [node name="Props" type="Node2D" parent="World"]
 y_sort_enabled = true
 
-[node name="StairGateUp4" parent="World/Props" instance=ExtResource("p2_stair")]
-position = Vector2(192, 84)
+[node name="Car1" parent="World/Props" instance=ExtResource("p2_car_cream")]
+position = Vector2(128, 372)
 
-[node name="ElevatorProp3" parent="World/Props" instance=ExtResource("p0_elevator")]
-position = Vector2(496, 86)
+[node name="Car2" parent="World/Props" instance=ExtResource("p4_car_dark")]
+position = Vector2(216, 372)
 
-[node name="FirePccc3" parent="World/Props" instance=ExtResource("p1_pccc")]
-position = Vector2(542, 88)
+[node name="Car3" parent="World/Props" instance=ExtResource("p5_car_red")]
+position = Vector2(324, 372)
 
-[node name="CctvDesk" parent="World/Props" instance=ExtResource("p3_cctv")]
-position = Vector2(626, 114)
+[node name="Car4" parent="World/Props" instance=ExtResource("p3_car_blue")]
+position = Vector2(584, 372)
 
-[node name="StairGateUp3" parent="World/Props" instance=ExtResource("p2_stair")]
-position = Vector2(696, 84)
+[node name="Car5" parent="World/Props" instance=ExtResource("p2_car_cream")]
+position = Vector2(672, 372)
 
-[node name="ElevatorProp2" parent="World/Props" instance=ExtResource("p0_elevator")]
-position = Vector2(824, 86)
+[node name="Car6" parent="World/Props" instance=ExtResource("p4_car_dark")]
+position = Vector2(780, 372)
 
-[node name="FirePccc2" parent="World/Props" instance=ExtResource("p1_pccc")]
-position = Vector2(870, 88)
+[node name="Car7" parent="World/Props" instance=ExtResource("p5_car_red")]
+position = Vector2(888, 372)
 
-[node name="StairGateUp2" parent="World/Props" instance=ExtResource("p2_stair")]
-position = Vector2(960, 84)
+[node name="Car8" parent="World/Props" instance=ExtResource("p3_car_blue")]
+position = Vector2(976, 372)
 
-[node name="ElevatorProp1" parent="World/Props" instance=ExtResource("p0_elevator")]
-position = Vector2(1208, 86)
+[node name="Car9" parent="World/Props" instance=ExtResource("p2_car_cream")]
+position = Vector2(1084, 372)
 
-[node name="FirePccc1" parent="World/Props" instance=ExtResource("p1_pccc")]
-position = Vector2(1254, 88)
+[node name="Car10" parent="World/Props" instance=ExtResource("p4_car_dark")]
+position = Vector2(1344, 372)
 
-[node name="StairGateUp1" parent="World/Props" instance=ExtResource("p2_stair")]
-position = Vector2(1344, 84)
+[node name="ColumnB1" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(96, 167)
 
-[node name="Car1" parent="World/Props" instance=ExtResource("p5_car_cream")]
-position = Vector2(824, 290)
+[node name="ColumnB2" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(248, 179)
 
-[node name="Car2" parent="World/Props" instance=ExtResource("p4_car_blue")]
-position = Vector2(1388, 290)
+[node name="ColumnB3" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(400, 187)
 
-[node name="Car3" parent="World/Props" instance=ExtResource("p4_car_blue")]
-position = Vector2(320, 290)
+[node name="ColumnB4" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(552, 193)
 
-[node name="ColumnB1" parent="World/Props" instance=ExtResource("p6_column")]
-position = Vector2(264, 176)
+[node name="ColumnB5" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(704, 196)
 
-[node name="ColumnB2" parent="World/Props" instance=ExtResource("p6_column")]
-position = Vector2(416, 176)
+[node name="ColumnB6" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(856, 196)
 
-[node name="ColumnB3" parent="World/Props" instance=ExtResource("p6_column")]
-position = Vector2(760, 176)
+[node name="ColumnB7" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(1008, 192)
 
-[node name="ColumnB4" parent="World/Props" instance=ExtResource("p6_column")]
-position = Vector2(1024, 176)
+[node name="ColumnB8" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(1160, 186)
 
-[node name="ColumnB5" parent="World/Props" instance=ExtResource("p6_column")]
-position = Vector2(1280, 176)
+[node name="ColumnB9" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(1312, 177)
+
+[node name="ColumnB10" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(1464, 165)
+
+[node name="ColumnB11" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(96, 292)
+
+[node name="ColumnB12" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(248, 292)
+
+[node name="ColumnB13" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(400, 292)
+
+[node name="ColumnB14" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(552, 292)
+
+[node name="ColumnB15" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(704, 292)
+
+[node name="ColumnB16" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(856, 292)
+
+[node name="ColumnB17" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(1008, 292)
+
+[node name="ColumnB18" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(1160, 292)
+
+[node name="ColumnB19" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(1312, 292)
+
+[node name="ColumnB20" parent="World/Props" instance=ExtResource("p0_column")]
+position = Vector2(1464, 292)
+
+[node name="ColumnEdge1" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(96, 422)
+
+[node name="ColumnEdge2" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(248, 422)
+
+[node name="ColumnEdge3" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(400, 422)
+
+[node name="ColumnEdge4" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(552, 422)
+
+[node name="ColumnEdge5" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(704, 422)
+
+[node name="ColumnEdge6" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(856, 422)
+
+[node name="ColumnEdge7" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(1008, 422)
+
+[node name="ColumnEdge8" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(1160, 422)
+
+[node name="ColumnEdge9" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(1312, 422)
+
+[node name="ColumnEdge10" parent="World/Props" instance=ExtResource("p1_column_edge")]
+position = Vector2(1464, 422)
+
+[node name="CctvDesk" parent="World/Props" instance=ExtResource("p6_cctv_desk")]
+position = Vector2(1066, 216)
+
+[node name="FirePccc3" parent="World/Props" instance=ExtResource("p7_fire_pccc")]
+position = Vector2(586, 124)
+
+[node name="FirePccc2" parent="World/Props" instance=ExtResource("p7_fire_pccc")]
+position = Vector2(890, 124)
+
+[node name="FirePccc1" parent="World/Props" instance=ExtResource("p7_fire_pccc")]
+position = Vector2(1276, 108)
+
+[node name="WaterDispenser" parent="World/Props" instance=ExtResource("p8_water_dispenser")]
+position = Vector2(1028, 108)
+
+[node name="BinDolphin" parent="World/Props" instance=ExtResource("p9_bin_dolphin")]
+position = Vector2(746, 126)
+
+[node name="BinGreen1" parent="World/Props" instance=ExtResource("p10_bin_green")]
+position = Vector2(1408, 94)
+
+[node name="BinGreen2" parent="World/Props" instance=ExtResource("p10_bin_green")]
+position = Vector2(1500, 94)
+
+[node name="NoMotoSign1" parent="World/Props" instance=ExtResource("p11_no_moto_sign")]
+position = Vector2(908, 132)
+
+[node name="NoMotoSign2" parent="World/Props" instance=ExtResource("p11_no_moto_sign")]
+position = Vector2(920, 132)
+
+[node name="UmbrellaStand" parent="World/Props" instance=ExtResource("p12_umbrella_stand")]
+position = Vector2(1252, 414)
+
+[node name="Bicycle" parent="World/Props" instance=ExtResource("p13_bicycle")]
+position = Vector2(1388, 94)
+
+[node name="CabinetStack1" parent="World/Props" instance=ExtResource("p14_cabinet_stack")]
+position = Vector2(1440, 204)
+
+[node name="CabinetStack2" parent="World/Props" instance=ExtResource("p14_cabinet_stack")]
+position = Vector2(1492, 212)
+
+[node name="Planter1" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(72, 456)
+
+[node name="Planter2" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(176, 456)
+
+[node name="Planter3" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(280, 456)
+
+[node name="Planter4" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(384, 456)
+
+[node name="Planter5" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(588, 456)
+
+[node name="Planter6" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(692, 456)
+
+[node name="Planter7" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(796, 456)
+
+[node name="Planter8" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(900, 456)
+
+[node name="Planter9" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(1004, 456)
+
+[node name="Planter10" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(1108, 456)
+
+[node name="Planter11" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(1300, 456)
+
+[node name="Planter12" parent="World/Props" instance=ExtResource("p15_planter")]
+position = Vector2(1404, 456)
 
 [node name="NPCs" type="Node2D" parent="World"]
 y_sort_enabled = true
 
 [node name="GuardCctv" parent="World/NPCs" instance=ExtResource("10_npc")]
-position = Vector2(580, 114)
+position = Vector2(1020, 214)
 definition = ExtResource("11_guard_def")
 
 [node name="Player" parent="World" instance=ExtResource("2_player")]
-position = Vector2(1208, 254)
+position = Vector2(1208, 396)
 start_facing = Vector2(0, -1)
 
 [node name="FloorCamera" type="Camera2D" parent="World/Player"]
@@ -153,7 +358,7 @@ script = ExtResource("9_camera")
 limit_left = 0
 limit_top = 0
 limit_right = 1536
-limit_bottom = 320
+limit_bottom = 480
 metadata/note = "Follows the player inside the Tòa B Floor G bounds (PD-090/PD-091)."
 
 [node name="Presence" type="Node2D" parent="World"]
@@ -168,92 +373,92 @@ metadata/note = "No tracked campus discovery triggers inside Tòa B Floor G."
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="entrance" type="Marker2D" parent="Spawns"]
-position = Vector2(1208, 254)
+position = Vector2(1208, 396)
 metadata/facing = Vector2(0, -1)
 
 [node name="exit_elevator_3" type="Marker2D" parent="Spawns"]
-position = Vector2(496, 254)
+position = Vector2(496, 396)
 metadata/facing = Vector2(0, -1)
 
 [node name="stair_4" type="Marker2D" parent="Spawns"]
-position = Vector2(192, 134)
+position = Vector2(192, 142)
 metadata/facing = Vector2(0, 1)
 
 [node name="elevator_3" type="Marker2D" parent="Spawns"]
-position = Vector2(496, 138)
+position = Vector2(496, 158)
 metadata/facing = Vector2(0, 1)
 
 [node name="stair_3" type="Marker2D" parent="Spawns"]
-position = Vector2(696, 134)
+position = Vector2(632, 174)
 metadata/facing = Vector2(0, 1)
 
 [node name="elevator_2" type="Marker2D" parent="Spawns"]
-position = Vector2(824, 138)
+position = Vector2(824, 174)
 metadata/facing = Vector2(0, 1)
 
 [node name="stair_2" type="Marker2D" parent="Spawns"]
-position = Vector2(960, 134)
+position = Vector2(960, 174)
 metadata/facing = Vector2(0, 1)
 
 [node name="elevator_1" type="Marker2D" parent="Spawns"]
-position = Vector2(1208, 138)
+position = Vector2(1208, 158)
 metadata/facing = Vector2(0, 1)
 
 [node name="stair_1" type="Marker2D" parent="Spawns"]
-position = Vector2(1344, 134)
+position = Vector2(1344, 142)
 metadata/facing = Vector2(0, 1)
 
 [node name="WcFemale2" parent="." instance=ExtResource("6_inspect")]
-position = Vector2(352, 84)
+position = Vector2(320, 108)
 subject_id = &"wc_toa_b_f2"
 prompt = "Xem WC Nữ"
 dialogue = ExtResource("13_wc_f")
 marker_height = 24.0
 
 [node name="Pccc3" parent="." instance=ExtResource("6_inspect")]
-position = Vector2(542, 92)
+position = Vector2(586, 128)
 subject_id = &"pccc_toa_b_3"
 prompt = "Xem tủ báo cháy"
 dialogue = ExtResource("15_pccc")
 marker_height = 38.0
 
-[node name="CctvMonitor" parent="." instance=ExtResource("6_inspect")]
-position = Vector2(626, 118)
-subject_id = &"cctv_toa_b_g"
-prompt = "Xem camera giám sát"
-dialogue = ExtResource("16_cctv")
-marker_height = 34.0
+[node name="WcFemale1" parent="." instance=ExtResource("6_inspect")]
+position = Vector2(712, 124)
+subject_id = &"wc_toa_b_f1"
+prompt = "Xem WC Nữ"
+dialogue = ExtResource("13_wc_f")
+marker_height = 24.0
 
 [node name="Pccc2" parent="." instance=ExtResource("6_inspect")]
-position = Vector2(870, 92)
+position = Vector2(890, 128)
 subject_id = &"pccc_toa_b_2"
 prompt = "Xem tủ báo cháy"
 dialogue = ExtResource("15_pccc")
 marker_height = 38.0
 
 [node name="WcMale" parent="." instance=ExtResource("6_inspect")]
-position = Vector2(1080, 84)
+position = Vector2(1064, 108)
 subject_id = &"wc_toa_b_m"
 prompt = "Xem WC Nam"
 dialogue = ExtResource("14_wc_m")
 marker_height = 24.0
 
+[node name="CctvMonitor" parent="." instance=ExtResource("6_inspect")]
+position = Vector2(1066, 220)
+subject_id = &"cctv_toa_b_g"
+prompt = "Xem camera giám sát"
+dialogue = ExtResource("16_cctv")
+marker_height = 42.0
+
 [node name="Pccc1" parent="." instance=ExtResource("6_inspect")]
-position = Vector2(1254, 92)
+position = Vector2(1276, 112)
 subject_id = &"pccc_toa_b_1"
 prompt = "Xem tủ báo cháy"
 dialogue = ExtResource("15_pccc")
 marker_height = 38.0
 
-[node name="WcFemale1" parent="." instance=ExtResource("6_inspect")]
-position = Vector2(1464, 84)
-subject_id = &"wc_toa_b_f1"
-prompt = "Xem WC Nữ"
-dialogue = ExtResource("13_wc_f")
-marker_height = 24.0
-
 [node name="ExitCampusFront" parent="." instance=ExtResource("4_exit")]
-position = Vector2(1208, 296)
+position = Vector2(1208, 440)
 subject_id = &"door_toa_b_exit_front"
 prompt = "Ra ngoài"
 target_level = &"level_campus"
@@ -261,68 +466,68 @@ target_spawn = &"toa_b_door"
 transition = true
 
 [node name="ExitCampusBack" parent="." instance=ExtResource("4_exit")]
-position = Vector2(496, 296)
+position = Vector2(496, 440)
 subject_id = &"door_toa_b_exit_back"
 prompt = "Ra ngoài"
 target_level = &"level_campus"
 target_spawn = &"toa_b_west_door"
 transition = true
 
-[node name="Stair4Up" parent="." instance=ExtResource("5_confirm_exit")]
-position = Vector2(192, 92)
+[node name="Stair4Up" parent="." instance=ExtResource("4_exit")]
+position = Vector2(192, 100)
 subject_id = &"stair_toa_b_4"
 prompt = "Lên tầng 1"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_4"
+transition = true
 
-[node name="Elevator3Up" parent="." instance=ExtResource("5_confirm_exit")]
-position = Vector2(496, 96)
+[node name="Elevator3Up" parent="." instance=ExtResource("4_exit")]
+position = Vector2(496, 116)
 subject_id = &"elevator_toa_b_3"
 prompt = "Lên tầng 1 (Thang máy 3)"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_3"
+transition = true
 
-[node name="Stair3Up" parent="." instance=ExtResource("5_confirm_exit")]
-position = Vector2(696, 92)
+[node name="Stair3Up" parent="." instance=ExtResource("4_exit")]
+position = Vector2(632, 132)
 subject_id = &"stair_toa_b_3"
 prompt = "Lên tầng 1"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_3"
+transition = true
 
-[node name="Elevator2Up" parent="." instance=ExtResource("5_confirm_exit")]
-position = Vector2(824, 96)
+[node name="Elevator2Up" parent="." instance=ExtResource("4_exit")]
+position = Vector2(824, 132)
 subject_id = &"elevator_toa_b_2"
 prompt = "Lên tầng 1 (Thang máy 2)"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_2"
+transition = true
 
-[node name="Stair2Up" parent="." instance=ExtResource("5_confirm_exit")]
-position = Vector2(960, 92)
+[node name="Stair2Up" parent="." instance=ExtResource("4_exit")]
+position = Vector2(960, 132)
 subject_id = &"stair_toa_b_2"
 prompt = "Lên tầng 1"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_2"
+transition = true
 
-[node name="Elevator1Up" parent="." instance=ExtResource("5_confirm_exit")]
-position = Vector2(1208, 96)
+[node name="Elevator1Up" parent="." instance=ExtResource("4_exit")]
+position = Vector2(1208, 116)
 subject_id = &"elevator_toa_b_1"
 prompt = "Lên tầng 1 (Thang máy 1)"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_1"
+transition = true
 
-[node name="Stair1Up" parent="." instance=ExtResource("5_confirm_exit")]
-position = Vector2(1344, 92)
+[node name="Stair1Up" parent="." instance=ExtResource("4_exit")]
+position = Vector2(1344, 100)
 subject_id = &"stair_toa_b_1"
 prompt = "Lên tầng 1"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_1"
+transition = true
 
 [node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
 script = ExtResource("1_facade")
@@ -336,4 +541,4 @@ presence = NodePath("../World/Presence")
 spawns = NodePath("../Spawns")
 exits = [NodePath("../ExitCampusFront"), NodePath("../ExitCampusBack"), NodePath("../Stair4Up"), NodePath("../Elevator3Up"), NodePath("../Stair3Up"), NodePath("../Elevator2Up"), NodePath("../Stair2Up"), NodePath("../Elevator1Up"), NodePath("../Stair1Up")]
 camera = NodePath("../World/Player/FloorCamera")
-metadata/note = "Shell facade for Tòa B tầng G (PD-091, reversed order): exits[0] is the RIGHT entry doorway (x=1208, opposite Elevator 1); ExitCampusBack is the LEFT doorway opposite Elevator 3 (x=496 -> toa_b_west_door)."
+metadata/note = "Shell facade for Tòa B tầng G (PD-091): exits[0] is the front ramp (x=1208, by lift lobby 1); ExitCampusBack is the west ramp by lift lobby 3 (x=496 -> toa_b_west_door)."

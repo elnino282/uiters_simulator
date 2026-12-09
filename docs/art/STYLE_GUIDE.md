@@ -98,6 +98,8 @@ Added 2026-12-05 with the motorbike parking (the owner approved a paint-yellow r
 holds the safety and road paint yellow seen in the owner's parking video: `#8f7424` (worn or shaded paint), `#d4ae2a`
 (paint) and `#efd34f` (paint in sun). Use it only for the parking art (`uit_parking_*`): painted bay lines and arrows,
 the yellow trusses of the lane sheds and the yellow-black speed bumps. Red-white barriers use `upl_core_v1` warm reds.
+The ground image of the Tòa B floor G car park (`toa_b_g_ground_v02`, owner 2026-12-09) uses the same three yellows for
+its epoxy walkway and bay lines; its props stay in `upl_core_v1`.
 
 ## Godot integration
 

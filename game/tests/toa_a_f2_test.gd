@@ -59,10 +59,10 @@ func _test_floor_1_stairs() -> void:
 	var f1 := (load(FLOOR_1_SCENE) as PackedScene).instantiate()
 	var f2 := (load(FLOOR) as PackedScene).instantiate()
 	for pair: Array in [["Stair1", "stair_1", "Stair1Down"], ["Stair3", "stair_3", "Stair3Down"]]:
-		var up := f1.get_node(pair[0]) as ConfirmLevelExit
+		var up := f1.get_node(pair[0]) as LevelExit
 		check(up != null and up.target_level == LEVEL and up.target_spawn == pair[1] and up.prompt == "Lên tầng 2",
 				"Floor 1's %s leads up to floor 2" % pair[0])
-		check(up != null and up.dialogue != null and up.dialogue.lines[0].choices.size() == 2, "and asks first")
+		check(up != null and up.dialogue == null and up.transition, "at once, behind the curtain")
 		var down := f2.get_node(pair[2]) as Node2D
 		check_eq(down.position, (up as Node2D).position, "%s arrives where it leaves on floor 1" % pair[0])
 		check(f2.get_node("Spawns/" + pair[1]) != null, "Floor 2 has the spawn %s" % pair[1])
@@ -116,14 +116,14 @@ func _test_layout() -> void:
 	check_eq(facade.level_id, LEVEL, "The facade is level_toa_a_f2")
 	check(facade.presence != null and facade.presence.get_parent() == level.get_node("World"), "Members are drawn in the Y-sorted World")
 
-	var stair_3 := level.get_node("Stair3Down") as ConfirmLevelExit
-	var stair_1 := level.get_node("Stair1Down") as ConfirmLevelExit
+	var stair_3 := level.get_node("Stair3Down") as LevelExit
+	var stair_1 := level.get_node("Stair1Down") as LevelExit
 	check(facade.exits == [stair_3, stair_1], "exits[0] is stair 3 down, exits[1] stair 1 down")
 	for pair: Array in [[stair_3, &"stair_3"], [stair_1, &"stair_1"]]:
-		var door := pair[0] as ConfirmLevelExit
+		var door := pair[0] as LevelExit
 		check(door.target_level == FLOOR_1 and door.target_spawn == pair[1] and door.prompt == "Xuống tầng 1",
 				"%s leads down to floor 1" % door.name)
-		check(door.transition and door.dialogue != null and door.dialogue.lines[0].choices.size() == 2, "%s asks first" % door.name)
+		check(door.transition and door.dialogue == null, "%s goes at once, behind the curtain" % door.name)
 	check_eq(facade.exit_to(&"level_campus"), stair_3, "Guidance out points at stair 3")
 	check(stair_3.global_position.x < stair_1.global_position.x, "Stair 3 is west, stair 1 east")
 
@@ -190,24 +190,14 @@ func _test_layout() -> void:
 	await ticks(1)
 
 
-## Stands at `at`, presses E on the stair there, picks `choice` (0 go, 1 stay) and waits out the dialogue and the
-## curtain.
-func _climb(game: GameShell, at: Vector2, text: String, choice: int) -> void:
+## Stands at `at`, presses E on the stair there and waits out the curtain: the stair asks nothing.
+func _climb(game: GameShell, at: Vector2, text: String) -> void:
 	game.gameplay.player.global_position = at
 	await ticks(6)
 	check(game.gameplay.prompt.visible and game.gameplay.prompt.text.contains(text), "The prompt offers '%s'" % text)
 	await tap_action(&"interact")
-	await ticks(12)
-	await tap_action(&"interact")
-	await ticks(12)
-	var box := game.gameplay.dialogue_box
-	check(box.is_choosing() and box.choice_buttons().size() == 2, "'%s' asks before going" % text)
-	if box.is_choosing():
-		box.choice_buttons()[choice].pressed.emit()
-	while box.visible:
-		await ticks(12)
-		await tap_action(&"interact")
-		await ticks(2)
+	await ticks(2)
+	check(not game.gameplay.dialogue_box.visible and game.scene_transition.is_playing(), "'%s' goes at once" % text)
 	await ticks(40)
 
 
@@ -230,14 +220,12 @@ func _test_shell() -> void:
 	var f1 := host.facade()
 	check_eq(f1.level_id, FLOOR_1, "The plaza door enters floor 1")
 	var f1_stair_1 := f1.get_parent().get_node("Stair1") as Node2D
-	await _climb(game, f1_stair_1.global_position + Vector2(0, 14), "Lên tầng 2", 1)
-	check_eq(host.facade().level_id, FLOOR_1, "Choosing to stay keeps the player on floor 1")
-	await _climb(game, f1_stair_1.global_position + Vector2(0, 14), "Lên tầng 2", 0)
+	await _climb(game, f1_stair_1.global_position + Vector2(0, 14), "Lên tầng 2")
 	var f2 := host.facade()
 	check_eq(f2.level_id, LEVEL, "Stair 1 up loads floor 2")
 	check_eq(f2.player.global_position, f2.spawn_point(&"stair_1").global_position, "at the top of stair 1")
 	check(f2.camera.is_current(), "with the follow camera current")
-	await _climb(game, (f2.exits[0] as Node2D).global_position + Vector2(0, 14), "Xuống tầng 1", 0)
+	await _climb(game, (f2.exits[0] as Node2D).global_position + Vector2(0, 14), "Xuống tầng 1")
 	f1 = host.facade()
 	check_eq(f1.level_id, FLOOR_1, "Stair 3 down returns to floor 1")
 	check_eq(f1.player.global_position, f1.spawn_point(&"stair_3").global_position, "at the foot of stair 3")

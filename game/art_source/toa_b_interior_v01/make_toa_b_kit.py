@@ -1,10 +1,13 @@
-"""Tòa B interior runtime kit v01 (PD-091): Floor G and Floor 1 (not open yet) + Y-sorted props.
+"""Tòa B interior runtime kit (PD-091): Floor G v02, Floor 1 (not open yet) and their Y-sorted props.
 
-Code-drawn pixel art (Python + Pillow, no image model or paid API). Colours come strictly from
-game/art_source/palettes/upl_core_v1.json, 1 px #222034 outline on upright props, binary alpha (0/255),
-light from screen upper-left, 3/4 top-down projection.
+Floor G (the open ground floor of the owner's walk videos, 2026-12-09) lives in toa_b_g.py, which this script
+imports, writes, validates and `--check`s with floor 1's files. Code-drawn pixel art (Python + Pillow, no image model
+or paid API). Colours come strictly from game/art_source/palettes/upl_core_v1.json, except the upl_paint_v1 yellows of
+the floor G ground image; 1 px #222034 outline on upright props, binary alpha (0/255), light from screen upper-left,
+3/4 top-down projection.
 
-    python make_toa_b_kit.py            # write PNGs to game/assets/interiors/toa_b and 1x/2x review sheets
+    python make_toa_b_kit.py            # write PNGs to game/assets/interiors/toa_b and the review sheets
+    python make_toa_b_kit.py --layout   # write only the floor G greybox, placements and route to review/
     python make_toa_b_kit.py --check    # exit 1 if any written file differs from what the script draws
 """
 from __future__ import annotations
@@ -92,23 +95,17 @@ GLYPHS = {
 	" ": ["000", "000", "000", "000", "000"],
 }
 
-# Reversed ordered X centers along Floor G (left -> right):
-# Stair 4 -> WC Nữ -> TM 3 (+ PCCC) -> Guard/CCTV -> Stair 3 -> TM 2 (+ PCCC) -> Stair 2 -> WC Nam -> TM 1 (+ PCCC) -> Stair 1 -> WC Nữ.
-FLOOR_G_STATIONS = [
+# X centres of the shafts on Floor 1 (left -> right). Floor 1 is not open yet and keeps the first Floor G plan
+# (owner, 2026-12-06); Floor G's own layout is in toa_b_g.py.
+FLOOR_1_STATIONS = [
 	("stair_4", 192, "TANG 1"),
-	("wc_f2", 352, "WC NU"),
 	("elev_3", 496, "TM 3"),
 	("stair_3", 696, "TANG 1"),
 	("elev_2", 824, "TM 2"),
 	("stair_2", 960, "TANG 1"),
-	("wc_m", 1080, "WC NAM"),
 	("elev_1", 1208, "TM 1"),
 	("stair_1", 1344, "TANG 1"),
-	("wc_f1", 1464, "WC NU"),
 ]
-
-EXIT_LEFT_X = 496    # Left exit (west gate ToaBBackDoor, opposite Elevator 3).
-EXIT_RIGHT_X = 1208  # Right exit (front arrival door ToaBFrontDoor, opposite Elevator 1).
 
 
 def new_img(w: int, h: int, fill: tuple[int, int, int, int] = CLEAR) -> Image.Image:
@@ -224,22 +221,6 @@ def _draw_stair_alcove(im: Image.Image, cx: int, going_up: bool = True) -> None:
 	draw_plate(im, cx, 18, "TANG 1" if going_up else "TANG G", B1 if going_up else C1, N4)
 
 
-def _draw_wc_door(im: Image.Image, cx: int, label: str, accent: tuple[int, int, int, int]) -> None:
-	x0, x1 = cx - 15, cx + 14
-	rect(im, x0 - 2, 34, x1 + 2, 79, OUT)
-	rect(im, x0, 36, x1, 79, C1)
-	rect(im, x0 + 2, 38, x1 - 2, 77, C2)
-	# Door panel + window louver + handle
-	rect(im, cx - 8, 42, cx + 7, 53, C3)
-	rect(im, x1 - 6, 58, x1 - 4, 62, E4)
-	# Gender colour marker dot
-	rect(im, cx - 3, 45, cx + 2, 50, accent)
-	# Threshold & floor mat
-	rect(im, x0 - 2, 80, x1 + 2, 85, N2)
-	rect(im, x0 + 1, 81, x1 - 1, 84, C1)
-	draw_plate(im, cx, 20, label, accent, N4)
-
-
 def _draw_elevator_bay(im: Image.Image, cx: int, label: str, wall_floor_text: str) -> None:
 	# Recessed surround on north wall behind the Y-sorted elevator prop
 	x0, x1 = cx - 30, cx + 29
@@ -250,78 +231,6 @@ def _draw_elevator_bay(im: Image.Image, cx: int, label: str, wall_floor_text: st
 	draw_plate(im, cx, 18, label, DS, W3)
 	rect(im, cx - 7, 34, cx + 6, 41, OUT)
 	draw_text(im, cx - 1, 35, wall_floor_text, W3)
-
-
-def _draw_cctv_wall_board(im: Image.Image, cx: int) -> None:
-	# Wall-mounted security board behind guard desk
-	rect(im, cx - 28, 22, cx + 27, 50, OUT)
-	rect(im, cx - 26, 24, cx + 25, 48, DS)
-	# Camera feed tiles on board
-	for idx, sx in enumerate((-23, -7, 9)):
-		rect(im, cx + sx, 27, cx + sx + 13, 38, C1)
-		rect(im, cx + sx + 1, 28, cx + sx + 12, 37, C2 if idx != 1 else C3)
-		rect(im, cx + sx + 10, 29, cx + sx + 11, 30, W2)
-	draw_text(im, cx - text_width("CAMERA") // 2, 41, "CAMERA", N4)
-
-
-def build_floor_g_ground() -> Image.Image:
-	im = new_img(FLOOR_W, FLOOR_H, DS)
-	_draw_wall_shell(im, N4, C2)
-
-	# Upper service corridor floor (y = 80..207): light terrazzo grid
-	rect(im, SIDE_WALL_W, 80, FLOOR_W - SIDE_WALL_W - 1, 207, N3)
-	for y in range(80, 208, 32):
-		rect(im, SIDE_WALL_W, y, FLOOR_W - SIDE_WALL_W - 1, y, N2)
-	for x in range(SIDE_WALL_W, FLOOR_W - SIDE_WALL_W, 32):
-		rect(im, x, 80, x, 207, N2)
-
-	# Lower garage/apron zone (y = 208..303): cool neutral concrete + hazard band
-	rect(im, SIDE_WALL_W, 204, FLOOR_W - SIDE_WALL_W - 1, 207, E4)
-	rect(im, SIDE_WALL_W, 206, FLOOR_W - SIDE_WALL_W - 1, 206, W3)
-	rect(im, SIDE_WALL_W, 208, FLOOR_W - SIDE_WALL_W - 1, SOUTH_WALL_Y - 1, N2)
-	for y in range(208, SOUTH_WALL_Y, 32):
-		rect(im, SIDE_WALL_W, y, FLOOR_W - SIDE_WALL_W - 1, y, N1)
-	for x in range(SIDE_WALL_W, FLOOR_W - SIDE_WALL_W, 48):
-		rect(im, x, 208, x, SOUTH_WALL_Y - 1, N1)
-
-	# Clear pedestrian aisle mats linking Left Exit (496) -> Elevator 3 (496) and Right Exit (1208) -> Elevator 1 (1208)
-	for cx in (EXIT_LEFT_X, EXIT_RIGHT_X):
-		rect(im, cx - 28, 80, cx + 27, SOUTH_WALL_Y - 1, N3)
-		rect(im, cx - 28, 80, cx - 27, SOUTH_WALL_Y - 1, N4)
-		rect(im, cx + 26, 80, cx + 27, SOUTH_WALL_Y - 1, N4)
-
-	# Marked VERTICAL car parking stalls (top open to corridor or wheel stoppers at bottom; away from exits 496 and 1208)
-	for bay_cx in (320, 824, 1388):
-		bx0, bx1 = bay_cx - 28, bay_cx + 27
-		by0, by1 = 218, 296
-		rect(im, bx0, by0, bx1, by0 + 1, N4)
-		rect(im, bx0, by1 - 1, bx1, by1, N4)
-		rect(im, bx0, by0, bx0 + 1, by1, N4)
-		rect(im, bx1 - 1, by0, bx1, by1, N4)
-		# Rubber rear wheel stoppers near bottom of stall
-		rect(im, bay_cx - 18, by1 - 10, bay_cx - 6, by1 - 5, DS)
-		rect(im, bay_cx + 6, by1 - 10, bay_cx + 18, by1 - 5, DS)
-
-	# Subtle shadow below north wall along floor edge
-	rect(im, SIDE_WALL_W, 80, FLOOR_W - SIDE_WALL_W - 1, 82, N2)
-
-	# All 10 reversed Floor G features along the north wall
-	for kind, cx, label in FLOOR_G_STATIONS:
-		if kind == "wc_f1" or kind == "wc_f2":
-			_draw_wc_door(im, cx, label, W2)
-		elif kind == "wc_m":
-			_draw_wc_door(im, cx, label, C1)
-		elif kind.startswith("stair_"):
-			_draw_stair_alcove(im, cx, going_up=True)
-		elif kind.startswith("elev_"):
-			_draw_elevator_bay(im, cx, label, "G")
-	_draw_cctv_wall_board(im, 616)
-	draw_plate(im, 80, 20, "TANG G", C1, N4)
-
-	# ONLY TWO CAMPUS EXITS along the south wall: Left entrance (496) & Right exit (1208)
-	_draw_south_exit_cutout(im, EXIT_LEFT_X, "RA NGOAI")
-	_draw_south_exit_cutout(im, EXIT_RIGHT_X, "RA NGOAI")
-	return im
 
 
 def build_floor_1_ground() -> Image.Image:
@@ -337,7 +246,7 @@ def build_floor_1_ground() -> Image.Image:
 	rect(im, SIDE_WALL_W, 80, FLOOR_W - SIDE_WALL_W - 1, 82, N2)
 
 	# Aligned vertical shafts down to Floor G (the floor is not open yet: no survey data)
-	for kind, cx, label in FLOOR_G_STATIONS:
+	for kind, cx, label in FLOOR_1_STATIONS:
 		if kind.startswith("stair_"):
 			_draw_stair_alcove(im, cx, going_up=False)
 		elif kind.startswith("elev_"):
@@ -369,28 +278,6 @@ def build_elevator_prop() -> Image.Image:
 	return outline_prop(im)
 
 
-def build_fire_pccc_prop() -> Image.Image:
-	# Combined PCCC alarm box (top) + emergency fire extinguisher (bottom)
-	im = new_img(24, 38)
-	# Wall-mounted PCCC fire-alarm cabinet
-	rect(im, 2, 2, 17, 17, W1)
-	rect(im, 3, 3, 16, 16, W2)
-	rect(im, 5, 5, 11, 11, C3)
-	px(im, 6, 6, N4)
-	rect(im, 13, 6, 15, 8, E4)
-	# PCCC tiny white mark
-	rect(im, 4, 13, 14, 14, N4)
-	# Floor-standing pressurized red extinguisher cylinder beside cabinet
-	rect(im, 12, 21, 21, 36, W1)
-	rect(im, 13, 22, 19, 35, W2)
-	rect(im, 14, 24, 15, 32, W3)  # highlight
-	# Valve/nozzle top & black hose
-	rect(im, 15, 17, 18, 20, DS)
-	rect(im, 12, 18, 14, 19, N3)
-	rect(im, 19, 20, 21, 27, DS)
-	return outline_prop(im)
-
-
 def build_stair_gate_prop(up: bool) -> Image.Image:
 	im = new_img(48, 20)
 	rect(im, 2, 6, 6, 18, C1)
@@ -408,104 +295,25 @@ def build_stair_gate_prop(up: bool) -> Image.Image:
 	return outline_prop(im)
 
 
-def build_cctv_desk_prop() -> Image.Image:
-	im = new_img(52, 34)
-	# Multi-monitor CCTV rack on desk top
-	for mx in (6, 20, 34):
-		rect(im, mx, 2, mx + 12, 13, DS)
-		rect(im, mx + 1, 3, mx + 11, 11, C1)
-		rect(im, mx + 2, 4, mx + 6, 7, C3 if mx != 20 else V3)
-		rect(im, mx + 7, 4, mx + 10, 7, C2)
-		rect(im, mx + 5, 12, mx + 7, 15, N1)
-	# Desk surface
-	rect(im, 2, 14, 49, 25, E2)
-	rect(im, 3, 15, 48, 22, E3)
-	rect(im, 4, 16, 47, 17, E4)
-	# Clipboard & logbook on desk
-	rect(im, 9, 17, 17, 21, N4)
-	rect(im, 36, 17, 43, 21, B2)
-	# Desk front face & legs
-	rect(im, 3, 25, 48, 32, E1)
-	rect(im, 4, 26, 7, 32, DS)
-	rect(im, 44, 26, 47, 32, DS)
-	return outline_prop(im)
-
-
-def build_car_prop(primary: tuple[int, int, int, int], highlight: tuple[int, int, int, int], shade: tuple[int, int, int, int]) -> Image.Image:
-	"""Vertical 3/4 top-down parked sedan (44x70, nose facing camera/south)."""
-	im = new_img(44, 70)
-	# Soft underside contact shadow
-	rect(im, 4, 8, 39, 67, DS)
-	# Tires visible slightly on left/right sides near front & rear arches
-	for wy in (14, 46):
-		rect(im, 3, wy, 7, wy + 10, OUT)
-		rect(im, 36, wy, 40, wy + 10, OUT)
-	# Rear deck / trunk (upper edge, slightly narrowed by 3/4 foreshortening)
-	rect(im, 7, 4, 36, 16, shade)
-	rect(im, 9, 5, 34, 10, primary)
-	rect(im, 10, 5, 16, 7, W2)  # left taillight
-	rect(im, 27, 5, 33, 7, W2)  # right taillight
-	# Rear glass & cabin roof
-	rect(im, 9, 11, 34, 17, C1)
-	rect(im, 11, 12, 32, 15, C2)
-	rect(im, 8, 17, 35, 35, primary)
-	rect(im, 10, 18, 33, 28, highlight)  # roof highlight
-	# Side mirrors & side windows
-	rect(im, 3, 30, 6, 34, shade)
-	rect(im, 37, 30, 40, 34, shade)
-	rect(im, 7, 19, 9, 32, C1)
-	rect(im, 34, 19, 36, 32, C1)
-	# Front windshield
-	rect(im, 9, 31, 34, 42, C2)
-	rect(im, 11, 32, 24, 40, C3)  # upper-left light glint
-	# Hood sloping forward
-	rect(im, 6, 42, 37, 59, primary)
-	rect(im, 8, 43, 21, 56, highlight)
-	rect(im, 11, 44, 12, 55, shade)
-	rect(im, 31, 44, 32, 55, shade)
-	# Front nose, grille & headlights (facing camera at bottom)
-	rect(im, 6, 56, 37, 65, shade)
-	rect(im, 7, 57, 12, 61, E4)  # left headlight
-	rect(im, 31, 57, 36, 61, E4)  # right headlight
-	rect(im, 14, 58, 29, 63, DS)  # grille
-	rect(im, 18, 62, 25, 64, N4)  # plate
-	rect(im, 8, 64, 35, 66, OUT)  # front bumper lip
-	return outline_prop(im)
-
-
-def build_column_prop() -> Image.Image:
-	im = new_img(24, 48)
-	# Pillar base + cool granite shaft + capital
-	rect(im, 3, 3, 20, 12, N4)
-	rect(im, 4, 13, 19, 39, N3)
-	rect(im, 5, 13, 9, 39, N4)
-	rect(im, 15, 13, 19, 39, N2)
-	rect(im, 3, 36, 20, 46, C1)
-	rect(im, 4, 37, 19, 44, C2)
-	return outline_prop(im)
-
-
 def outputs() -> dict[str, Image.Image]:
-	return {
-		"toa_b_g_ground_v01.png": build_floor_g_ground(),
+	import toa_b_g   # floor G v02; imported here because it imports this module
+
+	files = {
 		"toa_b_f1_ground_v01.png": build_floor_1_ground(),
 		"prop_toa_b_elevator_v01.png": build_elevator_prop(),
-		"prop_toa_b_fire_pccc_v01.png": build_fire_pccc_prop(),
-		"prop_toa_b_stair_gate_v01.png": build_stair_gate_prop(True),
 		"prop_toa_b_stair_down_v01.png": build_stair_gate_prop(False),
-		"prop_toa_b_cctv_desk_v01.png": build_cctv_desk_prop(),
-		"prop_toa_b_car_blue_v01.png": build_car_prop(C2, C3, C1),
-		"prop_toa_b_car_cream_v01.png": build_car_prop(E4, N4, E3),
-		"prop_toa_b_column_v01.png": build_column_prop(),
 	}
+	files.update(toa_b_g.outputs())
+	return files
 
 
-def validate(name: str, im: Image.Image) -> None:
+def validate(name: str, im: Image.Image, extra: frozenset = frozenset()) -> None:
+	"""upl_core_v1 and binary alpha; `extra` colours only where the caller allows them."""
 	data = im.convert("RGBA").get_flattened_data()
 	for r, g, b, a in set(data):
 		if a not in (0, 255):
 			raise SystemExit(f"{name}: half-transparent pixel a={a}")
-		if a == 255 and (r, g, b, 255) not in PALETTE:
+		if a == 255 and (r, g, b, 255) not in PALETTE and (r, g, b, 255) not in extra:
 			raise SystemExit(f"{name}: colour #{r:02x}{g:02x}{b:02x} not in upl_core_v1")
 
 
@@ -516,11 +324,18 @@ def png_bytes(im: Image.Image) -> bytes:
 
 
 def main(argv: list[str]) -> int:
+	import toa_b_g
+
+	toa_b_g.self_check()
+	if "--layout" in argv:
+		toa_b_g.write_layout_review(REVIEW_DIR)
+		print("wrote the layout review to", os.path.relpath(REVIEW_DIR, REPO))
+		return 0
 	check = "--check" in argv
 	files = outputs()
 	stale: list[str] = []
 	for name, im in files.items():
-		validate(name, im)
+		validate(name, im, frozenset(toa_b_g.GROUND_EXTRA) if name == toa_b_g.GROUND_FILE else frozenset())
 		path = os.path.join(OUT_DIR, name)
 		if check:
 			if not os.path.exists(path):
@@ -540,11 +355,11 @@ def main(argv: list[str]) -> int:
 		print(f"toa_b kit up to date ({len(files)} files)")
 		return 0
 	os.makedirs(REVIEW_DIR, exist_ok=True)
-	for g_name in ("toa_b_g_ground_v01.png", "toa_b_f1_ground_v01.png"):
-		g = files[g_name]
-		stem = g_name.replace(".png", "")
-		g.save(os.path.join(REVIEW_DIR, f"{stem}_1x.png"))
-		g.resize((g.width * 2, g.height * 2), Image.NEAREST).save(os.path.join(REVIEW_DIR, f"{stem}_2x.png"))
+	g = files["toa_b_f1_ground_v01.png"]
+	g.save(os.path.join(REVIEW_DIR, "toa_b_f1_ground_v01_1x.png"))
+	g.resize((g.width * 2, g.height * 2), Image.NEAREST).save(os.path.join(REVIEW_DIR, "toa_b_f1_ground_v01_2x.png"))
+	toa_b_g.write_layout_review(REVIEW_DIR)
+	toa_b_g.write_review(files, REVIEW_DIR)
 	print("wrote", len(files), "files to", os.path.relpath(OUT_DIR, REPO))
 	return 0
 

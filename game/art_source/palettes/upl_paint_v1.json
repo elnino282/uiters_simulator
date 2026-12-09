@@ -1,7 +1,7 @@
 {
   "name": "upl_paint_v1",
   "extends": "upl_core_v1",
-  "note": "Safety and road paint yellow of the motorbike parking (owner's video, 2026-12-05): painted bay lines and arrows, the yellow trusses of the lane sheds, the yellow-black speed bumps. paint_deep is worn or shaded paint, paint_mid the paint, paint_light paint in sun. Parking art only; everything else stays in upl_core_v1.",
+  "note": "Safety and road paint yellow of the motorbike parking (owner's video, 2026-12-05): painted bay lines and arrows, the yellow trusses of the lane sheds, the yellow-black speed bumps. paint_deep is worn or shaded paint, paint_mid the paint, paint_light paint in sun. Parking art only (the motorbike parking, and the yellow walkway and bay lines of the Tòa B floor G car park); everything else stays in upl_core_v1.",
   "colors": [
     {
       "name": "paint_deep",

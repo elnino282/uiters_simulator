@@ -44,8 +44,6 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/directory_board.tscn" id="p10_directory_board"]
 [ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/poster_stand.tscn" id="p11_poster_stand"]
 [ext_resource type="PackedScene" path="res://scenes/levels/toa_a/props/bench_stone.tscn" id="p12_bench_stone"]
-[ext_resource type="PackedScene" path="res://scenes/world/confirm_level_exit.tscn" id="23_confirm_exit"]
-[ext_resource type="Resource" path="res://data/dialogue/toa_a_up_f2.tres" id="d9_toa_a_up_f2"]
 
 [sub_resource type="RectangleShape2D" id="Wall_North"]
 size = Vector2(1600, 64)
@@ -391,14 +389,14 @@ target_level = &"level_campus"
 target_spawn = &"toa_a_back_door"
 metadata/note = "The main-lobby front opening (v2 0:10-0:15): out to the campus by the back door of Tòa A (owner, chat 2026-12-06)."
 
-[node name="Stair1" parent="." instance=ExtResource("23_confirm_exit")]
+[node name="Stair1" parent="." instance=ExtResource("12_exit")]
 position = Vector2(1376, 488)
 subject_id = &"stair_toa_a_1"
 prompt = "Lên tầng 2"
-dialogue = ExtResource("d9_toa_a_up_f2")
 marker_height = 40.0
 target_level = &"level_toa_a_f2"
 target_spawn = &"stair_1"
+transition = true
 metadata/note = "Stair 1 up to floor 2 (PD-093; owner, chat 2026-12-06: stairs 1 and 3 go up, stair 2 stays closed)."
 
 [node name="Stair2" parent="." instance=ExtResource("19_inspect")]
@@ -408,14 +406,14 @@ prompt = "Xem cầu thang"
 dialogue = ExtResource("d0_toa_a_upper_closed")
 marker_height = 40.0
 
-[node name="Stair3" parent="." instance=ExtResource("23_confirm_exit")]
+[node name="Stair3" parent="." instance=ExtResource("12_exit")]
 position = Vector2(140, 488)
 subject_id = &"stair_toa_a_3"
 prompt = "Lên tầng 2"
-dialogue = ExtResource("d9_toa_a_up_f2")
 marker_height = 40.0
 target_level = &"level_toa_a_f2"
 target_spawn = &"stair_3"
+transition = true
 metadata/note = "Stair 3 up to floor 2 (PD-093)."
 
 [node name="Pccc1" parent="." instance=ExtResource("19_inspect")]

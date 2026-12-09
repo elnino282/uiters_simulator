@@ -6,19 +6,19 @@
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "Bảo vệ Tòa B"
-text = "Chào em! Chú đang trực chốt camera giám sát tầng G của Tòa B."
+text = "Chào em! Chú trực ở bàn bảo vệ tầng G của Tòa B, màn hình camera ở ngay đây."
 expression = &"default"
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
 speaker = "Bảo vệ Tòa B"
-text = "Tầng này có chỗ đậu xe hơi và 3 thang máy; cạnh mỗi thang có tủ báo cháy và bình chữa cháy."
+text = "Tầng này là nhà để ô tô, có 3 sảnh thang máy; cạnh mỗi sảnh có thang bộ và tủ chữa cháy."
 expression = &"thinking"
 
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("1_line")
 speaker = "Bảo vệ Tòa B"
-text = "Em có thể lên tầng 1 bằng thang máy hoặc cầu thang bộ. Muốn ra ngoài thì đi ô cửa bên phải ra mặt đường, hoặc ô cửa bên trái (đối diện thang máy 3) ra vỉa hè phía tây nhé."
+text = "Em cứ theo lối sơn vàng dọc tường là tới thang máy và thang bộ lên tầng 1. Muốn ra ngoài thì xuống dốc đá trước thang máy 1 ra mặt đường, hoặc dốc trước thang máy 3 ra vỉa hè phía tây nhé."
 expression = &"happy"
 
 [resource]

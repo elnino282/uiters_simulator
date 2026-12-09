@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_toa_b_cctv_desk_v02",
+  "kind": "prop",
+  "status": "review",
+  "description": "Tòa B floor G guard's wooden desk with the CCTV monitor on its stand, bottom-centre anchor.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 52,
+    "height": 44,
+    "frame_width": 52,
+    "frame_height": 44
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API.",
+  "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_b/prop_toa_b_cctv_desk_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 52,
+        "height": 44,
+        "frame_width": 52,
+        "frame_height": 44
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_b/props/cctv_desk.tscn"
+  ]
+}
