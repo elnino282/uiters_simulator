@@ -121,7 +121,11 @@ func open(display_name: String, major_id: StringName = &"", avatar_json: String 
 	_continue.disabled = false
 	_refresh()
 	show()
-	(_continue if RoomRules.is_valid_name(display_name) else _name).grab_focus()
+	if _touch_enabled:
+		if RoomRules.is_valid_name(display_name):
+			_continue.grab_focus()
+	else:
+		(_continue if RoomRules.is_valid_name(display_name) else _name).grab_focus()
 
 
 ## Gives the keyboard back before hiding (an open text field keeps the OS input method on).

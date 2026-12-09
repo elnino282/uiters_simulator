@@ -102,10 +102,17 @@ func _test_title_login_connection() -> void:
 	await ticks(2)
 	check((login.get_node("%Google") as Control).size.y >= 44.0, "A04: Google login button >= 44 px tall on touch")
 	var dev_name := login.get_node("%DevName") as LineEdit
+	check(dev_name.size.y >= 44.0 and (login.get_node("%DevLogin") as Control).size.y >= 44.0,
+			"A04: DevName and DevLogin >= 44 px tall on touch")
+	check(not dev_name.has_focus(), "A04: LoginScreen skips auto-focusing DevName on touch so IME waits for tap")
 	await _tap_gui(dev_name.get_global_rect().get_center())
 	var login_bar := login.get_node("TouchComposeBar") as TouchComposeBar
 	check(login_bar.visible and login_bar.is_open_for(dev_name), "A04: Tapping DevName opens top TouchComposeBar")
 	login_bar.dismiss(false)
+	login.set_touch_enabled(false)
+	login.open(true, "", "Lan", false)
+	await ticks(1)
+	check(dev_name.has_focus(), "Desktop LoginScreen keeps DevName focus on open")
 	login.get_parent().free()
 
 	var conn := await _mount_control("res://scenes/ui/connection_screen.tscn") as ConnectionScreen
@@ -451,9 +458,16 @@ func _test_chat_and_menus() -> void:
 	menu.open(GameMenu.Tab.FRIENDS)
 	await ticks(1)
 	var friends := menu.page(GameMenu.Tab.FRIENDS) as FriendsPage
+	check(not (friends.get_node("%FriendName") as LineEdit).has_focus(),
+			"A15: Switching to Friends tab skips auto-focusing FriendName on touch")
 	check((friends.get_node("%SendRequest") as Control).size.y >= 44.0, "A15: Friends SendRequest >= 44 px tall on touch")
 	check(friends.get_node_or_null("TouchComposeBar") != null, "A15: FriendsPage mounts TouchComposeBar")
 	friends.set_touch_enabled(false)
+	friends.focus_default()
+	await ticks(1)
+	check((friends.get_node("%FriendName") as LineEdit).has_focus(),
+			"Desktop FriendsPage keeps FriendName focus_default()")
+	(friends.get_node("%FriendName") as LineEdit).release_focus()
 	friends.show_invites([{"id": 5, "text": "Huy mời gặp ở Sân bóng rổ", "status": ""}])
 	friends.show_list({"friends": [{"id": 11, "name": "Minh Anh", "online": true, "room": "Phòng UIT", "here": true, "peer": 501}],
 			"incoming": [{"id": 21, "name": "Bảo Ngọc"}], "outgoing": [{"id": 31, "name": "Thu Hà"}]}, true)

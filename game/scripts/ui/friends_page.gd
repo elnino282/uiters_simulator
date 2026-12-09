@@ -93,7 +93,8 @@ func set_touch_enabled(on: bool) -> void:
 
 
 func focus_default() -> void:
-	_name.grab_focus()
+	if not _touch_enabled:
+		_name.grab_focus()
 
 
 ## Shows the server's list: {friends: [{id, name, online, room, here}], incoming: [{id, name}], outgoing: [{id,

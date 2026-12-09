@@ -84,7 +84,11 @@ func open(display_name: String, from_room: bool = false) -> void:
 	_status.text = ""
 	_set_busy(false)
 	show()
-	(_join_public if RoomRules.is_valid_name(display_name) else _name).grab_focus()
+	if _touch_enabled:
+		if RoomRules.is_valid_name(display_name):
+			_join_public.grab_focus()
+	else:
+		(_join_public if RoomRules.is_valid_name(display_name) else _name).grab_focus()
 
 
 ## Gives keyboard focus back before hiding: a name or code field that kept focus would keep the OS text input on, and
@@ -138,7 +142,8 @@ func _checked_name() -> String:
 	var name := RoomRules.clean_name(_name.text)
 	if not RoomRules.is_valid_name(name):
 		show_refusal(RoomRules.Refusal.BAD_NAME)
-		_name.grab_focus()
+		if not _touch_enabled:
+			_name.grab_focus()
 		return ""
 	return name
 
@@ -156,7 +161,8 @@ func _on_join_code() -> void:
 		return
 	if not RoomRules.is_private_code(code()):
 		show_refusal(RoomRules.Refusal.BAD_CODE)
-		_code_input.grab_focus()
+		if not _touch_enabled:
+			_code_input.grab_focus()
 		return
 	_set_busy(true)
 	join_requested.emit(name, code())
