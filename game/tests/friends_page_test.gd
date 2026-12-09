@@ -33,6 +33,7 @@ var clients: Array = []
 
 func run_tests() -> void:
 	await _test_page()
+	await _test_focus()
 	await _test_lobby_lists_friends_first()
 	_test_copy()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -61,6 +62,51 @@ func _row(page: FriendsPage, index: int) -> Array:
 
 func _buttons(box: Node) -> Array:
 	return box.find_children("*", "Button", true, false)
+
+
+## The server sends the list again whenever a friend comes or goes: the focus stays on the same button of the same
+## friend, so Enter still does what it was about to do.
+func _test_focus() -> void:
+	var menu := (load(MENU_SCENE) as PackedScene).instantiate() as GameMenu
+	root.add_child(menu)
+	menu.open(GameMenu.Tab.FRIENDS)
+	await ticks(2)
+	var page := menu.page(GameMenu.Tab.FRIENDS) as FriendsPage
+	var meetings := record(page.meet_requested)
+	page.show_list(SAMPLE, true)
+	page.selected = 12
+	page.show_list(SAMPLE, true)
+	await ticks(2)
+	var meet := _friend_list(page).get_child(1).find_child("Meet", true, false) as Button
+	meet.grab_focus()
+	check(meet.has_focus(), "Rủ gặp of the second friend has the focus")
+	var friends: Array = (SAMPLE.friends as Array).duplicate(true)
+	friends.push_front({"id": 17, "name": "An", "online": true, "room": "Phòng UIT", "here": true, "peer": 503})
+	page.show_list({"friends": friends, "incoming": [], "outgoing": []}, true)
+	await ticks(2)
+	var again := _friend_list(page).get_child(2).find_child("Meet", true, false) as Button
+	check(again != null and again != meet and again.has_focus(), "The list sent again, with a friend more above: the focus is on that friend's Rủ gặp")
+	await tap_action(&"ui_accept")
+	check_eq(meetings, [[502, "Gia Huy"]], "and Enter asks that friend")
+	friends[2].here = false
+	friends[2].room = "Phòng riêng"
+	page.show_list({"friends": friends, "incoming": [], "outgoing": []}, true)
+	await ticks(2)
+	check(_head(page, 2).has_focus() and page.selected == 12, "The friend left the room: no Rủ gặp any more, the focus goes to the friend's row")
+	friends.remove_at(2)
+	page.show_list({"friends": friends, "incoming": [], "outgoing": []}, true)
+	await ticks(2)
+	check(not _buttons(_friend_list(page)).any(func(button: Button) -> bool: return button.has_focus()), "The friend gone: no other friend takes the focus")
+	var invites: Array[Dictionary] = [{"id": 4, "text": "Lan rủ bạn", "status": ""}, {"id": 5, "text": "Huy rủ bạn", "status": ""}]
+	page.show_invites(invites)
+	await ticks(2)
+	var box := page.get_node("%Invites") as Control
+	(box.get_child(1).find_child("Accept", true, false) as Button).grab_focus()
+	invites.push_front({"id": 6, "text": "Chi rủ bạn", "status": ""})
+	page.show_invites(invites)
+	await ticks(2)
+	check((box.get_child(2).find_child("Accept", true, false) as Button).has_focus(), "The invitations keep the focus the same way")
+	menu.free()
 
 
 func _test_page() -> void:

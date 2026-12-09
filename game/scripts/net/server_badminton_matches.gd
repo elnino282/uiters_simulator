@@ -5,7 +5,8 @@ extends RefCounted
 ## NetMatch), so basketball's matches (ServerMatches) and clients never see them. A logged-in room member standing at a
 ## badminton court opens or joins that court's lobby. A finished match is saved as game "badminton" (AccountStore,
 ## unrated: no rating changes) and both players get the result; one that could not be saved says so ("saved": false).
-## No computer seat, rating, invitation, spectator or rejoin: a player who leaves or drops out has lost.
+## No computer seat, rating, invitation, spectator or rejoin: a player who leaves or drops out has lost. One whose
+## connection ended is told the result when it is back in that room within MISSED_SECONDS (member_ready).
 
 ## A match was saved (the ĐRL ledger): [{peer_id, account_id, won}] for its players.
 signal match_saved(match_id: int, players: Array)
@@ -13,6 +14,8 @@ signal match_saved(match_id: int, players: Array)
 const MODES: Array[String] = ["friend_1v1"]
 const GAME := "badminton"
 const Refusal = ServerMatches.Refusal
+## How long the result of a match waits for the player whose connection ended during it.
+const MISSED_SECONDS := 120
 
 var lobby: NetLobby
 var login: ServerLogin
@@ -31,6 +34,10 @@ var _matches: Dictionary[String, BadmintonServerMatch] = {}
 var _started_at: Dictionary[String, int] = {}
 ## peer → the key of the match it sits in.
 var _of_peer: Dictionary[int, String] = {}
+## account → {room, until, result}: the result its connection missed. `_dropped`: the account whose connection is
+## ending right now (peer_left), 0 otherwise.
+var _missed: Dictionary[int, Dictionary] = {}
+var _dropped: int = 0
 
 
 func _init(net_lobby: NetLobby, server_login: ServerLogin, store: AccountStore, server_scores: ServerScores,
@@ -76,6 +83,7 @@ func open(peer_id: int, court: String, mode: String, code: String) -> void:
 			_matches[key] = existing
 		if existing.join(peer_id, login.account_of(peer_id), str(name_of.call(peer_id)), login.avatar_of(peer_id)):
 			_of_peer[peer_id] = key
+			_missed.erase(login.account_of(peer_id))  # an older match's result is not this one's
 			return
 		refusal = Refusal.FULL
 	_send(code, peer_id, &"refused", [refusal])
@@ -110,6 +118,29 @@ func leave(peer_id: int) -> void:
 			_drop(key)
 
 
+## The peer is out of its room. `dropped`: its connection ended, so the result of the match it loses by that waits for
+## its account (member_ready).
+func peer_left(peer_id: int, dropped: bool) -> void:
+	var found := match_of(peer_id)
+	if dropped and found != null:
+		for slot: Variant in found.slots:
+			if slot != null and int(slot.peer_id) == peer_id:
+				_dropped = int(slot.account_id)
+	leave(peer_id)
+	_dropped = 0
+
+
+## The account's client is in room `code` (again): the result of the match its connection ended in, if it is still
+## waiting. "missed" marks it: the client shows it on the card of the match that is gone.
+func member_ready(peer_id: int, account_id: int, code: String) -> void:
+	var waiting: Dictionary = _missed.get(account_id, {})
+	if waiting.is_empty():
+		return
+	_missed.erase(account_id)
+	if str(waiting.room) == code and int(clock.call()) <= int(waiting.until):
+		_send(code, peer_id, &"ended", [waiting.result])
+
+
 ## One server tick: every match moves on.
 func tick() -> void:
 	for key: String in _matches.keys():
@@ -138,7 +169,8 @@ func _send(code: String, peer_id: int, kind: StringName, payload: Array) -> void
 		room.badminton.deliver(peer_id, kind, payload)
 
 
-## Saves the match and tells both players (the one who left is told nothing: it is gone).
+## Saves the match and tells both players (the one who left is told nothing: it is gone; the one whose connection ended
+## gets the result once it is back, member_ready).
 func _on_ended(result: Dictionary, key: String) -> void:
 	var players: Array = result.players
 	var winner := int(result.winner)
@@ -156,10 +188,16 @@ func _on_ended(result: Dictionary, key: String) -> void:
 			"seconds": int(result.ticks) / 60, "saved": match_id > 0, "stats": result.stats, "forfeit": bool(result.forfeit),
 			"longest_rally": int(result.longest_rally)}
 	var saved: Array = []
+	for account: int in _missed.keys():
+		if int(_missed[account].until) < now:
+			_missed.erase(account)
 	for entry: Dictionary in players:
 		saved.append({"peer_id": int(entry.peer_id), "account_id": int(entry.account_id), "won": int(entry.seat) == winner})
 		if int(entry.peer_id) != 0:
 			_send(str(result.room), int(entry.peer_id), &"ended", [common.merged({"my_team": int(entry.seat)})])
+		elif _dropped != 0 and int(entry.account_id) == _dropped:
+			_missed[_dropped] = {"room": str(result.room), "until": now + MISSED_SECONDS,
+					"result": common.merged({"my_team": int(entry.seat), "missed": true})}
 	_drop(key)  # the court is free at once
 	if match_id > 0:
 		match_saved.emit(match_id, saved)

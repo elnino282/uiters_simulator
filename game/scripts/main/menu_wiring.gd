@@ -6,11 +6,13 @@ extends RefCounted
 ## closes whatever is open and opens the screen of that tab, so the player moves between tabs as in one menu. Esc while
 ## exploring opens the first tab, I opens Tủ đồ. The pages hold the MENU mode; nothing pauses the game. Inside a
 ## building Bản đồ is the campus map lent by the cached campus (LevelHost.away_map). Bản đồ that cannot open (a level
-## with no map at all, or before the gate) says why in a toast and leaves the open tab as it is. Hovering a
-## place in the map's column rings that building on the map.
+## with no map at all, or before the gate) says why in a toast and leaves the open tab as it is. Pointing at a
+## place in the map's column (or moving the keyboard focus to it) rings it on the map.
 
 ## Where the level's map is drawn while the menu's bar is over it: under the tab bar, left of the exploration column.
 const MAP_PANEL := Rect2(25, 52, 395, 300)
+## The places of the map's column: the map marks the ones that are no building of its own.
+const PLACES: ExplorationPlaces = preload("res://data/exploration/places.tres")
 
 var modes: ModeController
 var menu: GameMenu
@@ -45,12 +47,25 @@ func _init(mode_controller: ModeController, game_menu: GameMenu, wardrobe_screen
 	wardrobe.tab_requested.connect(func(tab: int) -> void: open(tab as GameMenu.Tab))
 
 
+## Where each of `places` is in the level, by its name in the menu's list: the anchors of the level's own location
+## triggers (the ones that record the visit), so the map marks a place where the player finds it.
+static func place_positions(places: ExplorationPlaces, locations: CampusLocations) -> Dictionary[String, Vector2]:
+	var out: Dictionary[String, Vector2] = {}
+	for child in locations.get_children():
+		var location: CampusLocation = child.get(&"location")
+		if child is Node2D and location != null and places.names.has(location.location_id):
+			out[places.names[location.location_id]] = (child as Node2D).global_position
+	return out
+
+
 ## The level's map, or `away_map` where the level has none (indoors: the cached campus's), joins the menu: it is drawn
 ## under the tab bar, and the bar shows while it is open.
 func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	if _map != null and is_instance_valid(_map) and _map.visibility_changed.is_connected(_on_map_visibility):
 		_map.visibility_changed.disconnect(_on_map_visibility)
 	_map = level.campus_map if level.campus_map != null else away_map
+	if level.campus_map != null and level.locations != null:
+		level.campus_map.set_places(place_positions(PLACES, level.locations))
 	if _map != null:
 		_map.set_panel(MAP_PANEL)
 		_map.visibility_changed.connect(_on_map_visibility)

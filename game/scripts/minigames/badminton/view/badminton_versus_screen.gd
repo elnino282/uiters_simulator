@@ -148,13 +148,14 @@ func _name_of(seat: int) -> String:
 	return names[seat] if seat < names.size() else ""
 
 
-## The online match is not there any more (it ended while the connection was lost): only Về sân is left.
-func show_gone() -> void:
+## The online match is not there any more (it ended while the connection was lost): only Về sân is left. `note` says
+## how it ended, once the server told; until then the card only says when.
+func show_gone(note: String = VersusPause.ENDED_NOTE) -> void:
 	gone = true
 	menu_open = true
 	court.set_paused(true)
 	_how_to.hide()
-	_pause_menu.call(&"open_ended")
+	_pause_menu.call(&"open_ended", note)
 	_refresh_touch_hud()
 
 

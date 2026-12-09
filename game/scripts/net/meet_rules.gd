@@ -32,6 +32,11 @@ const SPOTS := {
 const INSIDE := {
 	PIANO: "piano_toa_a",
 }
+## Place id → the level that is the place: being in that level is being there, and the doors with the place's id (the
+## campus door, the lobby's CLC door) are only on the way.
+const LEVEL := {
+	"door_toa_c_classroom": &"level_toa_c_classroom",
+}
 const INVITE_FORMAT := "%s rủ bạn\n%s"
 const HERE_FORMAT := "Gặp %s"
 ## The inviter and the level they are in, when it is another one: "Gặp Lan · Tòa C tầng 2".
@@ -59,6 +64,11 @@ static func spot_of(subject: String) -> String:
 	if SPOTS.has(subject):
 		return subject
 	return str(INSIDE.find_key(subject)) if INSIDE.find_key(subject) != null else ""
+
+
+## The level that is the place `spot` (&"" when the place is a spot in a level).
+static func level_of(spot: String) -> StringName:
+	return LEVEL.get(spot, &"")
 
 
 ## What and where: "Piano · Sảnh Tòa A", "Gặp Lan · Tòa C tầng 2" (`level` when it is not the player's own).

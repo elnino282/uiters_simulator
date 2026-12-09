@@ -81,9 +81,23 @@ func focus_default() -> void:
 
 ## Not against the computer: wait for someone to come.
 func decline_npc() -> void:
-	(%Confirm as Control).hide()
+	_show_confirm(false)
 	focus_default()
 	ready_toggled.emit(false)
+
+
+## Shows or hides the question. While it shows, the keyboard stays in it: the lobby's own buttons take no focus, and
+## Tab goes from one answer to the other (the card already covers them from the mouse).
+func _show_confirm(on: bool) -> void:
+	(%Confirm as Control).visible = on
+	for button: Button in [%Switch, %Ready, %Start]:
+		button.focus_mode = Control.FOCUS_NONE if on else Control.FOCUS_ALL
+	var no := %ConfirmNo as Button
+	var yes := %ConfirmYes as Button
+	for pair: Array in [[no, yes], [yes, no]]:
+		var path := (pair[0] as Button).get_path_to(pair[1])
+		(pair[0] as Button).focus_next = path
+		(pair[0] as Button).focus_previous = path
 
 
 ## The player's team in the lobby (0 red, 1 green; 0 before the first state).
@@ -125,7 +139,7 @@ func show_state(lobby: Dictionary) -> void:
 	var asked := bool(lobby.get("confirm_npc", false)) and int(lobby.get("host", 0)) == my_peer
 	if asked and not (%Confirm as Control).visible:
 		(%ConfirmNo as Button).grab_focus.call_deferred()
-	(%Confirm as Control).visible = asked
+	_show_confirm(asked)
 	var list := %People as VBoxContainer
 	for child in list.get_children():
 		list.remove_child(child)

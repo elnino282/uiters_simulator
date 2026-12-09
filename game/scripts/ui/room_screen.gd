@@ -18,6 +18,8 @@ const NOBODY := "Chưa có ai trong phòng"
 const WAITING := "Đang vào phòng…"
 const NAME_COUNT := 3
 
+var _busy: bool = false
+
 @onready var _greeting: Label = %Greeting
 @onready var _count: Label = %OnlineCount
 @onready var _names: Label = %OnlineNames
@@ -173,8 +175,15 @@ func _on_create() -> void:
 		create_requested.emit(name, listed())
 
 
+## Waiting for the server's answer to a join or a new room. The request cannot be taken back, so Quay lại waits too:
+## going back to the old room and then being moved out of it would be worse.
+func is_busy() -> bool:
+	return _busy
+
+
 func _set_busy(busy: bool) -> void:
-	for button: Button in [_join_public, _join_code, _create]:
+	_busy = busy
+	for button: Button in [_join_public, _join_code, _create, _back]:
 		button.disabled = busy
 	if busy:
 		_status.text = WAITING

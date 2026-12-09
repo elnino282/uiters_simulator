@@ -134,7 +134,11 @@ var _friend_names: Dictionary[int, String] = {}
 ## The field searches the friends' names instead of writing a line; the friends found and the one marked.
 var _finding: bool = false
 var _found: Array[int] = []
+## The marked row of `_found` (-1: none), kept on the friend `_find_id` however the list is sorted. `_find_fresh`: the
+## search just changed, so the first row found is the one marked.
 var _find_at: int = 0
+var _find_id: int = 0
+var _find_fresh: bool = true
 ## The friend last written to (0: none yet): the search starts on that name.
 var _last_friend: int = 0
 var _touch_enabled: bool = false
@@ -310,7 +314,7 @@ func set_finding(on: bool) -> void:
 		_talks.set_draft(_current, _field.text)
 		_drawer = Drawer.NONE
 	_finding = on
-	_find_at = 0
+	_find_fresh = true
 	_write("" if on else _talks.draft(_current))
 	_refresh_layout()
 	_focus_field()
@@ -318,6 +322,7 @@ func set_finding(on: bool) -> void:
 	if on and not _touch_enabled and _friend_names.has(_last_friend):
 		_write(_friend_names[_last_friend])
 		_field.select_all()
+		_find_fresh = true
 		_refresh_finder()
 
 
@@ -356,7 +361,11 @@ func _refresh_finder() -> void:
 	if not _finder.visible:
 		return
 	_found = found_friends()
-	_find_at = clampi(_find_at, 0, maxi(_found.size() - 1, 0))
+	if _find_fresh and not _found.is_empty():
+		_find_id = _found[0]
+		_find_fresh = false
+	# The mark stays on the friend, not on the row: a friend who left the list leaves no mark, never another friend's.
+	_find_at = -1 if _find_fresh else _found.find(_find_id)
 	_finder_title.text = FIND_TITLE_TOUCH if _touch_enabled else FIND_TITLE
 	if _found.is_empty():
 		_finder_title.text = FIND_NO_FRIENDS if _friend_names.is_empty() else FIND_NONE
@@ -484,7 +493,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if _finding and (event.is_action_pressed(&"ui_up", true) or event.is_action_pressed(&"ui_down", true)):
 		get_viewport().set_input_as_handled()
-		_find_at = posmod(_find_at + (1 if event.is_action_pressed(&"ui_down", true) else -1), maxi(_found.size(), 1))
+		if not _found.is_empty():
+			var down := event.is_action_pressed(&"ui_down", true)
+			var from := _find_at if _find_at >= 0 else (-1 if down else 0)
+			_find_id = _found[posmod(from + (1 if down else -1), _found.size())]
+			_find_fresh = false
 		_refresh_finder()
 		if _finder_scroll != null and _find_at >= 0 and _find_at < _finder_list.get_child_count():
 			_finder_scroll.ensure_control_visible(_finder_list.get_child(_find_at) as Control)
@@ -592,7 +605,7 @@ func _write(text: String) -> void:
 func _on_text_changed(text: String) -> void:
 	if _finding:
 		_typed = text
-		_find_at = 0
+		_find_fresh = true
 		_refresh_finder()
 		return
 	var over := text.length() > ChatRules.MAX_LENGTH
@@ -612,17 +625,22 @@ func _on_text_changed(text: String) -> void:
 	_refresh_counter()
 
 
-## Puts `emoji` where the caret is.
+## Puts `emoji` where the caret is, in the place of the selected text if there is any (the field keeps its selection
+## while an emoji slot has the focus). An emoji that would not fit changes nothing.
 func insert_emoji(emoji: String) -> void:
 	if not _touch_enabled or _drawer != Drawer.EMOJI:
 		_focus_field()
 	if _field.has_ime_text():
 		_field.apply_ime()
-	if _field.has_selection():
-		_field.delete_text(_field.get_selection_from_column(), _field.get_selection_to_column())
+	var from := _field.get_selection_from_column() if _field.has_selection() else 0
+	var to := _field.get_selection_to_column() if _field.has_selection() else 0
+	if _field.text.length() - (to - from) + emoji.length() > ChatRules.MAX_LENGTH:
+		return
+	if to > from:
+		_field.delete_text(from, to)
 		_field.deselect()
-	if _field.text.length() + emoji.length() <= ChatRules.MAX_LENGTH:
-		_field.insert_text_at_caret(emoji)
+		_field.caret_column = from
+	_field.insert_text_at_caret(emoji)
 	_on_text_changed(_field.text)
 
 

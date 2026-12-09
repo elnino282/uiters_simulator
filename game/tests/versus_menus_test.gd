@@ -67,7 +67,7 @@ const HOW_TO_TEXT := {
 }
 const PAUSE_TEXT := {
 	"Center/Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%HowTo": "Cách chơi", "%Settings": "Cài đặt",
-	"%Leave": "Rời trận", "%OnlineNote": "Trận online vẫn đang chạy",
+	"%Leave": "Rời trận (xử thua)", "%OnlineNote": "Trận online vẫn đang chạy",
 }
 const RESULT_LEFT := "Center/Card/Columns/Left/"
 const RESULT_TEXT := {
@@ -368,6 +368,7 @@ func _test_pause() -> void:
 	pause.open(false)
 	await ticks(2)
 	check(pause.visible and not note.visible, "Tạm dừng offline: no online line")
+	check_eq((pause.get_node("%Leave") as Button).text, "Rời trận", "Tạm dừng offline: Rời trận costs nothing and says nothing")
 	check(_focused() == pause.get_node("%Resume"), "Tạm dừng: focus starts on Tiếp tục")
 	_check_screen(pause, {}, "Tạm dừng offline")
 	var card := (pause.get_node("Center/Card") as Control).get_global_rect()
@@ -544,10 +545,27 @@ func _test_lobby_confirm() -> void:
 	_check_screen(card, {}, "Phòng chờ question")
 	await _click(lobby.get_node("%Start"))
 	check(starts.is_empty(), "Phòng chờ: the card covers Bắt đầu")
+	# The keyboard stays in the question: Tab goes between its two answers, never to the lobby's buttons behind.
+	var teams := record(lobby.team_requested)
+	var ready_before := readies.size()
+	await tap_action(&"ui_focus_next")
+	check(_focused() == lobby.get_node("%ConfirmYes"), "Phòng chờ: Tab goes to Đấu máy")
+	await tap_action(&"ui_focus_next")
+	check(_focused() == lobby.get_node("%ConfirmNo"), "Phòng chờ: Tab again comes back to Chờ bạn, not to Đổi đội")
+	await tap_action(&"ui_focus_prev")
+	check(_focused() == lobby.get_node("%ConfirmYes"), "Phòng chờ: Shift+Tab stays in the question too")
+	for action: StringName in [&"ui_up", &"ui_down", &"ui_left", &"ui_right"]:
+		await tap_action(action)
+		check(_focused() == lobby.get_node("%ConfirmYes") or _focused() == lobby.get_node("%ConfirmNo"), "Phòng chờ: %s stays in the question" % action)
+	(lobby.get_node("%ConfirmNo") as Button).grab_focus()
+	await tap_action(&"ui_focus_next")
+	await tap_action(&"ui_focus_next")
+	check(teams.is_empty() and readies.size() == ready_before and starts.is_empty() and card.visible, "Phòng chờ: no lobby button behind the question was reached")
 	await _click(lobby.get_node("%ConfirmYes"))
 	check_eq(starts.size(), 1, "Phòng chờ: Đấu máy · Không tính Elo starts")
 	await _click(lobby.get_node("%ConfirmNo"))
 	check(not card.visible and readies.back() == [false] and starts.size() == 1, "Phòng chờ: Chờ bạn takes Sẵn sàng back")
+	check(_focused() == lobby.get_node("%Ready") and (lobby.get_node("%Start") as Button).focus_mode == Control.FOCUS_ALL, "Phòng chờ: with the question gone the lobby's buttons take the keyboard again")
 	lobby.show_state(state)
 	await ticks(2)
 	await tap_action(&"pause")

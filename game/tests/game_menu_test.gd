@@ -144,6 +144,32 @@ func _test_map_tab() -> void:
 		check_eq(map.highlighted_label(), "Tòa A", "Pointing at a place rings its building on the map")
 		toa_a.mouse_exited.emit()
 		check_eq(map.highlighted_label(), "", "and leaving it clears the ring")
+	# Every place of the column is marked on the map: a building's or a gate's tag, or the place's own spot.
+	for row in menu.map_side().place_rows():
+		var place := (row.get_child(0) as Label).text
+		row.mouse_entered.emit()
+		check_eq(map.highlighted_label(), place, "Pointing at %s marks it on the map" % place)
+		row.mouse_exited.emit()
+	for place: String in ["Sân bóng rổ", "Nhà xe"]:
+		map.set_highlighted_label(place)
+		check(map.place_marker_position() != Vector2.INF and map.tag_area().grow(8).has_point(map.place_marker_position()), "%s has no tag: its spot is ringed, on the map (%s)" % [place, map.place_marker_position()])
+	map.set_highlighted_label("Cổng A")
+	check(map.place_marker_position() == Vector2.INF and map.highlighted_label() == "Cổng A", "Cổng A rings the gate's own tag")
+	map.set_highlighted_label("")
+	# The keyboard reaches the places: Tab to the first, the arrows along the list, Enter as a click.
+	var rows := menu.map_side().place_rows()
+	var named := record(menu.map_side().place_focused)
+	await tap_action(&"ui_focus_next")
+	check(rows[0].has_focus() and map.highlighted_label() == (rows[0].get_child(0) as Label).text, "Tab goes to the first place and marks it")
+	await tap_action(&"ui_down")
+	check(rows[1].has_focus() and map.highlighted_label() == (rows[1].get_child(0) as Label).text, "Down goes to the next one")
+	await tap_action(&"ui_focus_next")
+	check(rows[2].has_focus() and map.highlighted_label() == (rows[2].get_child(0) as Label).text, "and so does Tab")
+	named.clear()
+	await tap_action(&"ui_accept")
+	check_eq(named, [[(rows[2].get_child(0) as Label).text]], "Enter does what a click does")
+	rows[2].release_focus()
+	check_eq(map.highlighted_label(), "", "Leaving the row clears the mark")
 	var canteen := menu.map_side().place_rows().any(func(row: Control) -> bool: return (row.get_child(0) as Label).text == "Canteen")
 	check(canteen, "The column calls building_03 Canteen, as the map does")
 	(menu.get_node("%Close") as Button).pressed.emit()

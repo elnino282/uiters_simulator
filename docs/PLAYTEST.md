@@ -207,7 +207,7 @@ Luật và điều khiển: [POOL.md](POOL.md). Chưa ai chơi bằng tay; ghi l
 
 **Luyện tập (không cần server).** Bấm **E** ở bàn → thẻ Luyện tập → Chọn: vào thẳng bàn, một mình. Đánh vài cú: không
 đổi lượt, không báo lỗi; đánh bi cái vào lỗ thì được kéo bi trắng đặt lại ở bất kỳ đâu; bấm **Xếp lại bàn** khi bi đã
-dừng thì 15 bi về tam giác; bấm khi bi đang lăn thì không có gì xảy ra. Dừng → Rời bàn về lại tầng 2, không có màn kết quả.
+dừng thì 15 bi về tam giác; lúc bi đang lăn nút tắt và dòng dưới bàn ghi "Chờ bi dừng để xếp lại". Dừng → Rời bàn về lại tầng 2, không có màn kết quả.
 
 **Đấu máy (không cần server).** Lên Tòa A tầng 2, tới một bàn bida, bấm **E** → Đấu máy 1v1 → chọn mức → Đã hiểu, vào trận.
 

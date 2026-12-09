@@ -41,6 +41,7 @@ func run_tests() -> void:
 	await _test_failed_save()
 	await _test_shell()
 	await _test_shell_connection()
+	await _test_missed_result()
 	await _test_dropping_is_a_loss()
 	NetTestSupport.cleanup(server, clients.values())
 	await ticks(2)
@@ -375,10 +376,51 @@ func _test_shell_connection() -> void:
 	check(badminton.screen == screen, "The match stays on screen under the connection screen")
 	check(await _wait(func() -> bool: return screen.gone), "Back in the room a card says the match is over")
 	check(not badminton.is_online_match() and (screen._pause_menu.get_node("%Leave") as Button).visible and not (screen._pause_menu.get_node("%Resume") as Button).visible, "with only Về sân")
+	var note := screen._pause_menu.get_node("%OnlineNote") as Label
+	check(await _wait(func() -> bool: return note.text == BadmintonWiring.MISSED_FORFEIT), "and, once the server told the result, that the match was lost by the lost connection (%s)" % note.text)
+	check(badminton.screen == screen and screen.gone and (screen._pause_menu.get_node("%Leave") as Button).text == VersusPause.TO_COURT, "on the same card")
 	(screen._pause_menu.get_node("%Leave") as Button).pressed.emit()
 	check(not badminton.is_open() and game.gameplay.modes.is_exploring(), "which leads back to the campus")
 	game.queue_free()
 	await ticks(5)
+
+
+## The result a dropped player missed: kept for its account and room for a while, and told as the client would show it.
+func _test_missed_result() -> void:
+	var matches := server.match_hub.badminton
+	check_eq(BadmintonWiring.missed_text({"winner": 1, "my_team": 0, "forfeit": true}), BadmintonWiring.MISSED_FORFEIT, "Lost by the lost connection")
+	check_eq(BadmintonWiring.missed_text({"winner": 0, "my_team": 0, "forfeit": true}), BadmintonWiring.MISSED_OPPONENT_LEFT, "The other one left too: a win")
+	check_eq(BadmintonWiring.missed_text({"winner": 0, "my_team": 0, "forfeit": false}), BadmintonWiring.MISSED_WON, "Over on points before the server noticed: a win")
+	check_eq(BadmintonWiring.missed_text({"winner": 1, "my_team": 0, "forfeit": false}), BadmintonWiring.MISSED_LOST, "or a loss")
+	var count := results["A"].size()
+	var found := await _start("A", "C")
+	var account := server.login.account_of(_peer("C"))
+	matches.leave(_peer("C"))
+	check(await _wait(func() -> bool: return results["A"].size() > count) and not matches._missed.has(account), "Rời trận keeps no result for later: the player saw it leave")
+	found = await _start("A", "C")
+	count = results["A"].size()
+	matches.peer_left(_peer("C"), true)
+	check(await _wait(func() -> bool: return results["A"].size() > count) and matches._missed.has(account), "A connection that ends keeps the result for that account")
+	var kept: Dictionary = matches._missed[account].result
+	check(bool(kept.missed) and bool(kept.forfeit) and int(kept.winner) == 0 and int(kept.my_team) == 1, "marked as missed, with the loss by forfeit (%s)" % kept)
+	matches.member_ready(_peer("C"), account, "ELSEWHERE")
+	check(not matches._missed.has(account), "Back in another room: it is forgotten, not told")
+	found = await _start("A", "C")
+	matches.peer_left(_peer("C"), true)
+	await _wait(func() -> bool: return matches._missed.has(account))
+	var now := int(matches.clock.call())
+	matches.clock = func() -> int: return now + ServerBadmintonMatches.MISSED_SECONDS + 1
+	var told := results["C"].size()
+	matches.member_ready(_peer("C"), account, "UIT")
+	await ticks(10)
+	check(results["C"].size() == told and not matches._missed.has(account), "Too late: nothing is told")
+	matches.clock = func() -> int: return now
+	found = await _start("A", "C")
+	matches.peer_left(_peer("C"), true)
+	await _wait(func() -> bool: return matches._missed.has(account))
+	matches.member_ready(_peer("C"), account, "UIT")
+	check(await _wait(func() -> bool: return results["C"].size() > told) and bool(results["C"].back()[0].get("missed", false)), "In time, in the same room: the result is told once")
+	matches.clock = func() -> int: return int(Time.get_unix_time_from_system())
 
 
 func _test_dropping_is_a_loss() -> void:

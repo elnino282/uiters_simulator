@@ -39,6 +39,8 @@ const WHEEL_STEP := 0.005
 ## The guide of a practice table is the easy level's.
 const PRACTICE_LEVEL := &"easy"
 const PRACTICE_NAME := "Luyện tập"
+## Under the practice table while the balls run: why Xếp lại bàn is off.
+const WAIT_TO_RERACK := "Chờ bi dừng để xếp lại"
 ## Ticks the cue takes to go through the ball before the shot is played.
 const STROKE_TICKS := 5
 ## Ticks the table stays on show after the last ball before the result.
@@ -611,6 +613,9 @@ func _refresh() -> void:
 	else:
 		table_view.guide.clear()
 	hud.set_status(_status_text())
+	var rerack_button := get_node_or_null("%Rerack") as Button
+	if rerack_button != null:
+		rerack_button.disabled = not my_turn()
 
 
 func _status_text() -> String:
@@ -626,7 +631,7 @@ func _status_text() -> String:
 	if _notice_left > 0:
 		return _notice
 	if game.phase != PoolMatch.Phase.AIM:
-		return ""
+		return WAIT_TO_RERACK if is_practice() else ""
 	if game.turn != my_seat:
 		return "%s đang ngắm…" % opponent_name()
 	if game.in_hand:
@@ -697,9 +702,11 @@ func _refresh_touch_hud() -> void:
 	var pause_button := get_node_or_null("%Pause") as Control
 	if pause_button != null:
 		pause_button.visible = not touch_enabled and page != Page.IDLE
-	var rerack_button := get_node_or_null("%Rerack") as Control
+	var rerack_button := get_node_or_null("%Rerack") as Button
 	if rerack_button != null:
 		rerack_button.visible = is_practice() and page in [Page.LIVE, Page.PAUSED]
+		# The table is racked again only between shots: the button is off while the balls run (WAIT_TO_RERACK says so).
+		rerack_button.disabled = not my_turn()
 
 
 func _pause() -> void:

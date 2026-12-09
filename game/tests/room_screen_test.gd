@@ -53,6 +53,24 @@ func _test_screen() -> void:
 	check(join_public.disabled and status.text == RoomScreen.WAITING, "The buttons wait for the answer")
 	screen.show_refusal(RoomRules.Refusal.FULL)
 	check(not join_public.disabled and status.text == RoomRules.refusal_text(RoomRules.Refusal.FULL), "A refusal is shown and the buttons come back")
+	# Đổi phòng: Quay lại waits with the others, so nobody goes back to a room they are about to be moved out of.
+	var back := screen.get_node("%Back") as Button
+	var backs := record(screen.back_requested)
+	screen.open("Lan", true)
+	await ticks(1)
+	check(back.visible and not back.disabled and not screen.is_busy(), "From a room, Quay lại is there")
+	join_public.pressed.emit()
+	joins.remove_at(joins.size() - 1)
+	check(screen.is_busy() and back.disabled and status.text == RoomScreen.WAITING, "While the other room is asked for, Quay lại waits too, under Đang vào phòng…")
+	back.grab_focus()
+	await tap_action(&"ui_accept")
+	check(backs.is_empty(), "and does nothing")
+	screen.show_refusal(RoomRules.Refusal.FULL)
+	check(not screen.is_busy() and not back.disabled and status.text == RoomRules.refusal_text(RoomRules.Refusal.FULL), "A refusal says why and gives Quay lại back")
+	back.pressed.emit()
+	check_eq(backs.size(), 1, "which then leads back to the room")
+	screen.open("Lan")
+	await ticks(1)
 
 	var code_input := screen.get_node("%CodeInput") as LineEdit
 	(screen.get_node("%JoinCode") as Button).pressed.emit()

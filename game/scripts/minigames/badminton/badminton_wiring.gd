@@ -32,6 +32,11 @@ const ONLINE_MODE := &"friend_1v1"
 const RESULT_SECONDS := 1.5
 const LOBBY_GONE := "Mất kết nối nên bạn đã rời phòng chờ"
 const OPPONENT_LEFT := "Đối thủ đã rời trận · bạn thắng"
+## What the card of a match that ended while the connection was lost says, once the server told the result.
+const MISSED_FORFEIT := "Bạn bị xử thua vì mất kết nối"
+const MISSED_OPPONENT_LEFT := "Đối thủ đã rời trận · bạn thắng"
+const MISSED_WON := "Bạn đã thắng trận này"
+const MISSED_LOST := "Bạn đã thua trận này"
 const REFUSED := {ServerMatches.Refusal.NOT_LOGGED_IN: "Chưa vào phòng nên chưa đấu online được",
 		ServerMatches.Refusal.NOT_AT_COURT: "Bạn không đứng ở sân", ServerMatches.Refusal.FULL: "Phòng chờ đã đủ người",
 		ServerMatches.Refusal.BUSY: "Sân đang có trận · chờ trận xong nhé", ServerMatches.Refusal.UNKNOWN_MODE: "Kiểu đấu không hợp lệ"}
@@ -306,14 +311,27 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 	game.start_online(_client, names, looks)
 
 
-## The server's result. The court shows the last point first.
+## The server's result. The court shows the last point first. A result marked "missed" is of the match the connection
+## was lost in: it goes on the card of the match that is gone, and nowhere else.
 func _on_ended(result: Dictionary) -> void:
+	if bool(result.get("missed", false)):
+		if screen is BadmintonVersusScreen and (screen as BadmintonVersusScreen).gone:
+			(screen as BadmintonVersusScreen).show_gone(missed_text(result))
+		return
 	if not is_online_match():
 		return  # already left
 	var finished := _client
 	screen.get_tree().create_timer(RESULT_SECONDS).timeout.connect(func() -> void:
 		if _client == finished and is_online_match():
 			_show_online_result(result))
+
+
+## How a match ended for the player who was disconnected: lost by that, or over on points before the server noticed.
+static func missed_text(result: Dictionary) -> String:
+	var won := int(result.get("winner", -1)) == int(result.get("my_team", 0))
+	if bool(result.get("forfeit", false)):
+		return MISSED_OPPONENT_LEFT if won else MISSED_FORFEIT
+	return MISSED_WON if won else MISSED_LOST
 
 
 func _show_online_result(result: Dictionary) -> void:

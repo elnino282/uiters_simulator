@@ -276,9 +276,12 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
   ba bị từ chối ("Sân đang có trận").
 - **Luật:** như đấu máy (chạm 11, cách 2, trần 15, đếm 3-2-1 trước quả đầu). Ai giao trước do server chọn.
 - **Điều khiển:** phím như đấu máy. Người ở nửa phải quay mặt sang trái: giao ngắn và bỏ nhỏ là giữ **Trái**.
-- **Tạm dừng:** Esc mở thẻ tạm dừng nhưng trận vẫn chạy (thẻ ghi rõ); trong lúc thẻ mở nhân vật đứng yên.
+- **Tạm dừng:** Esc mở thẻ tạm dừng nhưng trận vẫn chạy (thẻ ghi rõ); trong lúc thẻ mở nhân vật đứng yên. Nút rời
+  ghi "Rời trận (xử thua)".
 - **Rời trận hoặc mất kết nối là thua ngay**, tỉ số giữ nguyên. Người ở lại thấy "… đã rời trận · bạn thắng" rồi tới
-  màn kết quả. Người mất kết nối khi vào lại phòng thấy thẻ "Trận đã kết thúc" với nút Về sân. Mất kết nối trong
+  màn kết quả. Người mất kết nối khi vào lại phòng thấy thẻ "Trận đã kết thúc" với nút Về sân; vào lại đúng phòng đó
+  trong 120 giây thì thẻ ghi kết quả server gửi ("Bạn bị xử thua vì mất kết nối"), không thì ghi "lúc bạn mất kết
+  nối". Mất kết nối trong
   phòng chờ thì về Kiểu đấu kèm thông báo. Không vào lại trận được.
 - **Kết quả:** server lưu một trận `badminton` (bảng `matches`, không tính Elo, không có bảng xếp hạng) và gửi kết quả
   cho cả hai; màn kết quả ghi "Máy chủ đã nhận kết quả" hoặc "Máy chủ chưa lưu được trận này". Trận lưu được cộng ĐRL

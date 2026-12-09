@@ -157,9 +157,9 @@ static func door_to(facade: LevelFacade, level: StringName) -> LevelExit:
 
 
 ## Whether `node` (from place_of) is the meeting place itself rather than a door on the way there. A place inside a
-## building is in there, not at the building's door.
+## building is in there, not at the building's door; a place that is a whole level (MeetRules.LEVEL) has no such node.
 static func is_destination(spot: String, node: Node2D) -> bool:
-	if node == null:
+	if node == null or MeetRules.level_of(spot) != &"":
 		return false
 	if spot == MeetRules.HERE:
 		return not node is LevelExit
@@ -240,12 +240,14 @@ func guide_step() -> bool:
 	if not is_guiding():
 		return false
 	var guidance := _guidance.call() as GuidanceWiring
-	var place := place_of(_spot, _member(_inviter), _facade.call() as LevelFacade)
+	var facade := _facade.call() as LevelFacade
+	var inside := facade != null and facade.level_id != &"" and facade.level_id == MeetRules.level_of(_spot)
+	var place: Node2D = null if inside else place_of(_spot, _member(_inviter), facade)
 	if guidance != null and guidance.meet_target() != place:
 		guidance.set_meet_target(place)
 	_searching = place == null
 	var player := _player.call() as Node2D
-	if is_destination(_spot, place) and player != null \
+	if inside or is_destination(_spot, place) and player != null \
 			and player.global_position.distance_to(place.global_position) <= MeetRules.ARRIVED_DISTANCE:
 		_arrive(place)
 		return false

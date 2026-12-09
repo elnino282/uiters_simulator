@@ -12,6 +12,9 @@ const SOON := "Sắp có"
 const ENDED := "Trận đã kết thúc"
 const ENDED_NOTE := "lúc bạn mất kết nối"
 const TO_COURT := "Về sân"
+## Rời trận says what it costs in an online match (basketball, badminton, pool: leaving is a loss at once).
+const LEAVE := "Rời trận"
+const LEAVE_ONLINE := "Rời trận (xử thua)"
 
 
 func _ready() -> void:
@@ -27,18 +30,20 @@ func set_touch_enabled(on: bool) -> void:
 		TouchUi.apply_min_height(target, on)
 
 
-## Shows the pause; `online` adds "Trận online vẫn đang chạy". `focus` puts the keyboard on Tiếp tục (off in previews).
+## Shows the pause; `online` adds "Trận online vẫn đang chạy" and names the loss on Rời trận. `focus` puts the keyboard on Tiếp tục (off in previews).
 func open(online: bool, focus: bool = true) -> void:
 	(%OnlineNote as Label).visible = online
+	(%Leave as Button).text = LEAVE_ONLINE if online else LEAVE
 	show()
 	if focus:
 		(%Resume as Button).grab_focus()
 
 
 ## The card of an online match that is gone (it ended while the player was disconnected): only Về sân (leave_requested).
-func open_ended() -> void:
+## `note` says how it ended once the server told (badminton); without it the card only says when.
+func open_ended(note: String = ENDED_NOTE) -> void:
 	(get_node("Center/Card/Rows/Title") as Label).text = ENDED
-	(%OnlineNote as Label).text = ENDED_NOTE
+	(%OnlineNote as Label).text = note
 	(%OnlineNote as Label).show()
 	for button: Button in [%Resume, %HowTo, %Settings]:
 		button.hide()
