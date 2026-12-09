@@ -16,7 +16,8 @@ code trong `game/art_source/`.
   online: Kiểu đấu → phòng chờ của bàn đó → trận → kết quả.
 - **Luyện tập:** thẻ Luyện tập ở Kiểu đấu vào thẳng bàn, một mình: đủ 15 bi, không lượt, không lỗi, không nhóm, không
   thắng thua. Bi cái rơi lỗ thì được đặt lại ở bất kỳ đâu; hết bi thì bàn tự xếp lại; nút **Xếp lại bàn** xếp lại khi
-  bi đã dừng (cú đầu là cú phá, bi cái sau vạch đầu bàn). Khay trên cùng hiện cả 15 bi, bi đã vào lỗ mờ đi. Thoát bằng
+  bi đã dừng (cú đầu là cú phá, bi cái sau vạch đầu bàn); lúc bi đang lăn nút tắt và dòng thông báo ghi "Chờ bi dừng để
+  xếp lại". Khay trên cùng hiện cả 15 bi, bi đã vào lỗ mờ đi. Thoát bằng
   Dừng → Rời bàn. Không có màn kết quả, không gửi gì lên server, không sao, không ĐRL.
 - **Scene chơi thử:** `game/scenes/minigames/pool/prototype.tscn`, mở trong Godot rồi bấm F6: chọn mức máy hoặc
   Luyện tập một mình, có dòng đo thời gian mỗi tick. Khi export, feature tag `pool_playtest` đổi scene chính sang scene này (chưa có
@@ -157,7 +158,7 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
 - Bố cục màn trận (640×360): dải trên cao 24 px chỉ có đầu, tên, khay bi và đồng hồ; bàn vẽ ở tỉ lệ 1,1 chiếm phần
   giữa (vật lý vẫn tính theo đơn vị bàn cũ); thanh lực sát mép trái, bảng xoáy và các nút cảm ứng sát mép phải; hàng
   dưới có nút Xếp lại bàn (chỉ khi luyện tập), dòng thông báo và nút Dừng. Dòng thông báo chỉ hiện khi có việc: lỗi,
-  chia nhóm, bi cái trong tay, đối thủ đang ngắm, mất kết nối; không còn chú giải điều khiển.
+  chia nhóm, bi cái trong tay, đối thủ đang ngắm, mất kết nối, chờ bi dừng (luyện tập); không còn chú giải điều khiển.
 - Bi 12 px không đủ chỗ cho số: phân biệt bằng màu và dải sọc. Khay bi ở HUD cho thấy bi của mỗi nhóm (bi đã vào lỗ
   mờ đi), cũng không có số.
 - Phản hồi: bi trượt mượt giữa các tick, bóng đổ dưới bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo lực rồi
