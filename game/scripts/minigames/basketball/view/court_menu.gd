@@ -29,10 +29,12 @@ func _ready() -> void:
 	show_elo(-1)
 
 
-## Adapts the top-left Back button for touch screens (Figma A32 style) while keeping desktop Esc keycap.
+## Adapts the top-left Back button and card buttons (>= 44 px tall) for touch screens (Figma A32 style) while keeping desktop Esc keycap.
 func set_touch_enabled(on: bool) -> void:
 	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
 			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+	for path: String in ["%PlayShootout", "%PlayPractice", "%PlayVersus"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 
 
 ## Keyboard focus on Arcade (the wiring calls it when the menu opens in the game).

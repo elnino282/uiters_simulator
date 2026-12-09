@@ -258,6 +258,11 @@ func _test_turn_buttons_and_pause() -> void:
 	check_eq(screen.page, PoolScreen.Page.PAUSED, "The II button pauses")
 	check(not hud.visible, "The touch buttons hide under the pause")
 	check(not Input.is_action_pressed(&"pl_nudge_left") and not Input.is_action_pressed(&"pause"), "Nothing stays held")
+	var pause_menu := screen.get("_pause_menu") as VersusPause
+	for path: String in ["%Resume", "%HowTo", "%Leave"]:
+		var button := pause_menu.get_node(path) as Button
+		check(button.size.y >= 44.0 and pause_menu.get_global_rect().encloses(button.get_global_rect()),
+				"Pool pause %s is at least 44 px tall and on screen" % path)
 	await _touch(left.get_global_rect().get_center(), false, 5)
 	await _touch((hud.get_node("%PauseBtn") as Control).get_global_rect().get_center(), false, 6)
 	(screen.get("_pause_menu") as Control).emit_signal(&"resume_requested")
@@ -296,4 +301,73 @@ func _test_safe_area() -> void:
 	hud.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	check_eq([hud.offset_left, hud.offset_top, hud.offset_right, hud.offset_bottom], [0.0, 0.0, 0.0, 0.0], "No inset puts it back")
 	hud.queue_free()
+	await ticks(1)
+	var s := (load(MATCH_SCENE) as PackedScene).instantiate() as PoolScreen
+	s.settings_path = TEST_SETTINGS
+	root.add_child(s)
+	s.begin(&"easy", 5)
+	s.set_touch_enabled(true)
+	await ticks(2)
+	s.apply_safe_area(insets)
+	s.apply_safe_area(insets)
+	var spin_first := s.spin_picker.position
+	s.apply_safe_area(insets)
+	check_eq(s.spin_picker.position, spin_first, "PoolScreen safe area does not accumulate on repeated calls")
+	var safe_rect := Rect2(18.0, 6.0, 640.0 - 18.0 - 12.0, 360.0 - 6.0 - 4.0)
+	for control: Control in [s.power_bar, s.spin_picker, s.hud.get_node("%FaceLeft") as Control,
+			s.hud.get_node("%FaceRight") as Control, s.hud.get_node("%Status") as Control,
+			s.get_node("%TouchHud").get_node("%TurnLeftBtn") as Control,
+			s.get_node("%TouchHud").get_node("%PauseBtn") as Control]:
+		check(safe_rect.encloses(control.get_global_rect()),
+				"PoolScreen %s stays inside safe-area (%s)" % [control.name, control.get_global_rect()])
+	s.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	check_eq(s.power_bar.offset_left, 2.0, "PoolScreen zero safe-area restores PowerBar left offset")
+	await _test_practice_and_mode_menu_touch(safe_rect)
+	var leaves := record(s.leave_requested)
+	s.show_gone()
+	var back_ev := InputEventAction.new()
+	back_ev.action = &"pause"
+	back_ev.pressed = true
+	Input.parse_input_event(back_ev)
+	await ticks(1)
+	check_eq(leaves.size(), 1, "PoolScreen pause/Back leaves when online match is gone")
+	s.queue_free()
+	await ticks(1)
+
+
+func _test_practice_and_mode_menu_touch(safe_rect: Rect2) -> void:
+	var menu := (load("res://scenes/minigames/pool/pool_mode_menu.tscn") as PackedScene).instantiate() as PoolModeMenu
+	root.add_child(menu)
+	menu.set_touch_enabled(true)
+	await ticks(1)
+	var practice_btn := menu.get_node("%Practice") as Control
+	check(practice_btn.size.y >= 44.0, "PoolModeMenu Practice button is at least 44 px tall on touch")
+	menu.set_touch_enabled(false)
+	await ticks(1)
+	check(practice_btn.size.y < 44.0, "PoolModeMenu Practice button restores compact desktop height")
+	menu.queue_free()
+	await ticks(1)
+
+	var p := (load(MATCH_SCENE) as PackedScene).instantiate() as PoolScreen
+	p.settings_path = TEST_SETTINGS
+	root.add_child(p)
+	p.begin_practice(0)
+	p.set_touch_enabled(true)
+	p.apply_safe_area({"left": 18.0, "top": 6.0, "right": 12.0, "bottom": 4.0})
+	await ticks(1)
+	var rerack := p.get_node("%Rerack") as Control
+	check(rerack.visible, "PoolScreen Rerack stays visible in practice mode")
+	check(rerack.size.y >= 44.0, "PoolScreen Rerack is at least 44 px tall on touch")
+	check(safe_rect.encloses(rerack.get_global_rect()),
+			"PoolScreen Rerack stays inside safe-area (%s)" % rerack.get_global_rect())
+	check(not rerack.get_global_rect().intersects(p.power_bar.get_global_rect()),
+			"PoolScreen Rerack stays clear of PowerBar on touch")
+	check(not rerack.get_global_rect().intersects((p.hud.get_node("%Status") as Control).get_global_rect()),
+			"PoolScreen Rerack stays clear of Status on touch")
+	p.set_touch_enabled(false)
+	p.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	await ticks(1)
+	check_eq(rerack.size.y, 26.0, "PoolScreen Rerack restores 26 px desktop height")
+	check_eq(rerack.offset_top, 330.0, "PoolScreen Rerack restores desktop top offset")
+	p.queue_free()
 	await ticks(1)

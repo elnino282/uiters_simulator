@@ -497,7 +497,10 @@ func _refresh_touch_hud() -> void:
 		return
 	var touch := TouchSettings.is_enabled(settings)
 	var kind := run.kind if run != null else PianoRun.Kind.FULL
-	_touch_hud.set_active(touch and chart != null and not finished and not is_paused() and kind != PianoRun.Kind.DEMO)
+	_touch_hud.set_active(touch and chart != null and not finished and not is_paused())
+	_touch_hud.set_pad_visible(kind != PianoRun.Kind.DEMO)
+	if _pause != null and _pause.has_method(&"set_touch_enabled"):
+		_pause.set_touch_enabled(touch)
 	if _calibration != null and _calibration.has_method(&"set_touch_enabled"):
 		_calibration.set_touch_enabled(touch)
 	_lanes.show_letters = not touch

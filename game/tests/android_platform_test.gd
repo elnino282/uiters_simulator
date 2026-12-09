@@ -15,6 +15,7 @@ func run_tests() -> void:
 	await _test_login_screen_android()
 	await _test_android_google_sign_in()
 	await _test_shell_back_navigation()
+	await _test_shell_touch_focus_reset()
 	TouchSettings.reset_session_touch()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -48,6 +49,7 @@ func _tap_gui(pos: Vector2) -> void:
 
 func _test_mobile_platform_and_safe_area() -> void:
 	check(not MobilePlatform.is_android(), "Desktop/headless host is not reported as Android")
+	check_eq(MobilePlatform.virtual_keyboard_height_px(), 0, "A headless display reports no virtual keyboard height")
 	var insets := MobilePlatform.safe_area_insets(Vector2(640, 360), Vector2i(1280, 720))
 	check_eq(insets, {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}, "Headless safe area insets stay zero")
 
@@ -310,6 +312,15 @@ func _test_shell_back_navigation() -> void:
 	await ticks(2)
 	check(not game.wardrobe_screen.visible and game.gameplay.modes.is_exploring(), "Second Back closes WardrobeScreen back to EXPLORE")
 
+	# Opening via toggle_bag (I) must fire once via MenuWiring onto Wardrobe tab without duplicate handling.
+	await tap_action(&"toggle_bag")
+	await ticks(1)
+	check(game.wardrobe_screen.visible and game.wardrobe_screen.page == WardrobeScreen.Page.WARDROBE,
+			"toggle_bag opens WardrobeScreen on WARDROBE tab via MenuWiring")
+	await tap_action(&"toggle_bag")
+	await ticks(1)
+	check(not game.wardrobe_screen.visible and game.gameplay.modes.is_exploring(), "Second toggle_bag closes WardrobeScreen")
+
 	game.menu.open(GameMenu.Tab.SETTINGS)
 	await ticks(1)
 	check(game.game_menu.visible, "GameMenu opens on Settings tab")
@@ -425,10 +436,94 @@ func _test_shell_back_navigation() -> void:
 	game.call(&"_refresh_bottom_hud")  # re-applies the real (headless: zero) insets
 	await ticks(1)
 	check_eq(quest.size.x, chip_w, "The bottom HUD refresh keeps the folded chip's own width")
+	# Toast, InviteCard, and ClapCard also respect safe-area insets without accumulating or overlapping.
+	game.apply_safe_area(notch)
+	game.apply_safe_area(notch)
+	game.toast.show_message(Toast.MAP_LOCKED)
+	await ticks(2)
+	check_eq(game.invite_card.offset_right, -22.0, "InviteCard shifts left by safe-area right without accumulating")
+	check_eq(game.invite_card.offset_top, 82.0, "InviteCard shifts down by safe-area top")
+	check_eq(game.clap_card.offset_top, 14.0, "ClapCard shifts down by safe-area top")
+	check(not game.toast.get_global_rect().intersects(game.clock_panel.get_global_rect()), "Toast stays clear of ClockPanel under safe-area")
+	game.clock_panel.show_place("Tòa A tầng 2")
+	await ticks(1)
+	check(not game.toast.get_global_rect().intersects(game.clock_panel.get_global_rect()), "Toast stays clear when ClockPanel shows indoor floor line")
+	game.toast.hide()
+	game.hud.on_invites_waiting(2)
+	game.gameplay.modes.request(ModeController.Mode.MINIGAME)
+	game.call(&"_refresh_bottom_hud")
+	game.apply_safe_area(notch)
+	game.apply_safe_area(notch)
+	await ticks(1)
+	check(game.invite_badge.visible and game.invite_badge.offset_right == -22.0 and game.invite_badge.offset_bottom == -38.0,
+			"InviteBadge shifts inward by right/bottom safe-area without accumulating while busy")
+	game.gameplay.modes.release(ModeController.Mode.MINIGAME)
+	game.hud.on_invites_waiting(0)
 	game.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	await ticks(1)
-	check_eq([game.room_panel.offset_left, game.room_panel.offset_top, game.clock_panel.offset_right, game.clock_panel.offset_top],
-			[8.0, 8.0, -8.0, 8.0], "GameShell restores original chip offsets when safe area clears")
+	check_eq([game.room_panel.offset_left, game.room_panel.offset_top, game.clock_panel.offset_right, game.clock_panel.offset_top,
+			game.invite_card.offset_right, game.invite_card.offset_top, game.clap_card.offset_top,
+			game.invite_badge.offset_right, game.invite_badge.offset_bottom],
+			[8.0, 8.0, -8.0, 8.0, -8.0, 76.0, 8.0, -8.0, -34.0], "GameShell restores original chip/card/badge offsets when safe area clears")
 
 	game.queue_free()
 	await ticks(1)
+
+	# 12. Android Back configuration disables SceneTree auto-quit on Back so hardware Back never force-exits mid-game.
+	var tree := root.get_tree()
+	var prev_auto_quit: bool = tree.auto_accept_quit
+	var prev_back_quit: bool = tree.quit_on_go_back
+	MobilePlatform.configure_back_handling(tree, true)
+	check(not tree.auto_accept_quit and not tree.quit_on_go_back,
+			"MobilePlatform.configure_back_handling disables auto_accept_quit and quit_on_go_back on Android")
+	tree.auto_accept_quit = prev_auto_quit
+	tree.quit_on_go_back = prev_back_quit
+
+	# 13. Android OS WM_GO_BACK_REQUEST debounce absorbs duplicate same-press dispatches while allowing real second presses.
+	MobilePlatform.reset_back_debounce()
+	check(MobilePlatform.claim_go_back_request(1000, MobilePlatform.OS_BACK_DEBOUNCE_MS, true),
+			"First Android Back request at t=1000 is claimed")
+	check(not MobilePlatform.claim_go_back_request(1005, MobilePlatform.OS_BACK_DEBOUNCE_MS, true),
+			"Duplicate Android Back request 5ms later is coalesced")
+	check(not MobilePlatform.claim_go_back_request(1150, MobilePlatform.OS_BACK_DEBOUNCE_MS, true),
+			"Duplicate Android Back request inside 200ms window is coalesced")
+	check(MobilePlatform.claim_go_back_request(1250, MobilePlatform.OS_BACK_DEBOUNCE_MS, true),
+			"Subsequent Android Back request after 200ms window is claimed")
+	MobilePlatform.reset_back_debounce()
+
+
+func _test_shell_touch_focus_reset() -> void:
+	TouchSettings.set_mode(LocalSettings.new(TEST_SETTINGS), TouchSettings.Mode.ON)
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.handle_navigation = false
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+
+	var facade := game.level_host.facade()
+	var interact_btn := game.touch_hud.get_node("%InteractBtn") as TouchActionButton
+	check(facade != null and not interact_btn.accent, "InteractBtn starts unaccented without focus")
+
+	var toa_b_f1 := game.level_host.load_level(load("res://scenes/levels/toa_b/toa_b_f1.tscn") as PackedScene)
+	await ticks(4)
+	var stage_exit: Interactable = null
+	for exit_door: LevelExit in toa_b_f1.exits:
+		if exit_door.name == &"ExitStageCourt":
+			stage_exit = exit_door
+			break
+	check(stage_exit != null, "Toa B F1 has ExitStageCourt interact_alt exit")
+	if stage_exit != null:
+		toa_b_f1.player.global_position = stage_exit.global_position
+		await ticks(6)
+		check(interact_btn.accent, "InteractBtn highlights when focusing ExitStageCourt before level change")
+		check_eq(interact_btn.label_text, "O", "InteractBtn shows O for ExitStageCourt interact_alt")
+
+	var toa_a := game.level_host.load_level(load("res://scenes/levels/toa_a/toa_a_f1.tscn") as PackedScene)
+	await ticks(4)
+	check(toa_a != null and toa_a.level_id == &"level_toa_a", "Loading Toa A switches level to level_toa_a")
+	check(not interact_btn.accent, "InteractBtn clears focus highlight after level transition when unfocused")
+	check_eq(interact_btn.label_text, "E", "InteractBtn resets label back to E after level transition")
+
+	game.queue_free()
+	await ticks(2)

@@ -60,20 +60,18 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if _compose_bar != null:
 		_compose_bar.enabled = on
-	var card_bottom := 225.0 if on else 215.0
+	var card_bottom := 248.0 if on else 215.0
 	for card_name: String in ["CardPublic", "CardCode", "CardCreate"]:
 		var card := get_node_or_null(card_name) as Control
 		if card != null:
 			card.offset_bottom = card_bottom
 	var name_panel := get_node_or_null("NamePanel") as Control
 	if name_panel != null:
-		name_panel.offset_top = 241.0 if on else 239.0
-		name_panel.offset_bottom = 297.0 if on else 291.0
-	TouchUi.apply_min_height(_join_public, on, 36.0)
-	TouchUi.apply_min_height(_join_code, on, 36.0)
-	TouchUi.apply_min_height(_create, on, 36.0)
-	TouchUi.apply_min_height(_private, on, 28.0)
-	TouchUi.apply_min_height(_listed, on, 28.0)
+		name_panel.offset_top = 256.0 if on else 239.0
+		name_panel.offset_bottom = 320.0 if on else 291.0
+	for target: Control in [_join_public, _join_code, _create, _private, _listed, _back, _logout, _name,
+			_code_input.get_parent() as Control]:
+		TouchUi.apply_min_height(target, on)
 
 
 ## `from_room`: the player is still in a room and may go back to it (Quay lại).
@@ -84,7 +82,11 @@ func open(display_name: String, from_room: bool = false) -> void:
 	_status.text = ""
 	_set_busy(false)
 	show()
-	(_join_public if RoomRules.is_valid_name(display_name) else _name).grab_focus()
+	if _touch_enabled:
+		if RoomRules.is_valid_name(display_name):
+			_join_public.grab_focus()
+	else:
+		(_join_public if RoomRules.is_valid_name(display_name) else _name).grab_focus()
 
 
 ## Gives keyboard focus back before hiding: a name or code field that kept focus would keep the OS text input on, and
@@ -138,7 +140,8 @@ func _checked_name() -> String:
 	var name := RoomRules.clean_name(_name.text)
 	if not RoomRules.is_valid_name(name):
 		show_refusal(RoomRules.Refusal.BAD_NAME)
-		_name.grab_focus()
+		if not _touch_enabled:
+			_name.grab_focus()
 		return ""
 	return name
 
@@ -156,7 +159,8 @@ func _on_join_code() -> void:
 		return
 	if not RoomRules.is_private_code(code()):
 		show_refusal(RoomRules.Refusal.BAD_CODE)
-		_code_input.grab_focus()
+		if not _touch_enabled:
+			_code_input.grab_focus()
 		return
 	_set_busy(true)
 	join_requested.emit(name, code())

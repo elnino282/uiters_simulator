@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/chat_panel.gd" id="1_chat"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
+[ext_resource type="Script" path="res://scripts/ui/touch/touch_hit_button.gd" id="3_touch_hit"]
 
 [sub_resource type="StyleBoxEmpty" id="hint_empty"]
 
@@ -161,9 +162,16 @@ theme_type_variation = &"OnlineMeta"
 text = "Chọn bạn để nhắn riêng"
 autowrap_mode = 3
 
-[node name="FinderList" type="VBoxContainer" parent="Rows/Finder"]
+[node name="FinderScroll" type="ScrollContainer" parent="Rows/Finder"]
 unique_name_in_owner = true
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="FinderList" type="VBoxContainer" parent="Rows/Finder/FinderScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"UiVStackTight"
 
 [node name="InputRow" type="HBoxContainer" parent="Rows"]
@@ -182,6 +190,7 @@ text = "Phòng:"
 flat = true
 clip_text = true
 text_overrun_behavior = 3
+script = ExtResource("3_touch_hit")
 
 [node name="Input" type="LineEdit" parent="Rows/InputRow"]
 unique_name_in_owner = true
@@ -211,6 +220,7 @@ accessibility_name = "Nói nhanh"
 toggle_mode = true
 theme_type_variation = &"OnlineToggle"
 text = "👋"
+script = ExtResource("3_touch_hit")
 
 [node name="Counter" type="Label" parent="Rows/InputRow"]
 unique_name_in_owner = true

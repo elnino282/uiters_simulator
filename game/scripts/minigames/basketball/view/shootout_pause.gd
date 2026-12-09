@@ -26,11 +26,16 @@ func _ready() -> void:
 	hide()
 
 
-## Hides the PC "Esc Tiếp tục" row on touch screens (Figma A30).
+## Hides the PC "Esc Tiếp tục" row and sizes buttons >= 44 px on touch screens (Figma A30).
 func set_touch_enabled(on: bool) -> void:
 	var esc_row := get_node_or_null("Card/Rows/EscRow") as Control
 	if esc_row != null:
 		esc_row.visible = not on
+	for path: String in ["%Resume", "%Replay", "%Leave"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
+	var card := get_node_or_null("Card") as Control
+	if card != null:
+		card.reset_size()
 
 
 ## Shows the pause for Arcade or Luyện tập; `focus` puts the keyboard on Tiếp tục (off in previews).

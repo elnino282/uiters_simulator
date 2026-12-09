@@ -74,6 +74,28 @@ func _test_widgets() -> void:
 	stick.queue_free()
 	await ticks(1)
 
+	var host := Control.new()
+	host.size = Vector2(640, 360)
+	root.add_child(host)
+	var field := LineEdit.new()
+	host.add_child(field)
+	var bar := TouchComposeBar.new()
+	bar.enabled = true
+	host.add_child(bar)
+	bar.bind_field(field)
+	await ticks(1)
+	bar.open_for(field)
+	await ticks(1)
+	check(bar.visible, "TouchComposeBar opens without auto-dismissing before keyboard appears")
+	bar.keyboard_height_override_px = 320
+	await ticks(1)
+	check(bar.visible, "TouchComposeBar remains visible while virtual keyboard is open")
+	bar.keyboard_height_override_px = 0
+	await ticks(TouchComposeBar.VK_CLOSE_FRAMES + 1)
+	check(not bar.visible, "TouchComposeBar auto-dismisses when virtual keyboard closes (e.g. Android IME Back)")
+	host.queue_free()
+	await ticks(1)
+
 
 func _test_shell_integration() -> void:
 	var local := LocalSettings.new(TEST_SETTINGS)

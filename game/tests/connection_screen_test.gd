@@ -167,10 +167,10 @@ func _test_resume() -> void:
 	server.stop()
 	server.free()
 	check(await _wait(func() -> bool: return screen.visible and game.connection.is_resuming()), "The server goes away for good")
-	var waited := 0
-	while game.connection.is_resuming() and waited < 6000:
-		await ticks(10)
-		waited += 10
+	# Wait on real wall clock (and tick frames) so Windows loopback TCP refusals finish all RETRY_DELAYS.
+	var deadline := Time.get_ticks_msec() + 20000
+	while game.connection.is_resuming() and Time.get_ticks_msec() < deadline:
+		await ticks(1)
 	check(not game.connection.is_resuming() and screen.visible and screen.title_text() == NetClient.FAILED_TEXT, "After the last attempt the screen says the server cannot be reached")
 	check(not (screen.get_node("%Retry") as Button).disabled, "and Thử lại is the player's again")
 	(screen.get_node("%Offline") as Button).pressed.emit()
@@ -312,5 +312,18 @@ func _test_offline() -> void:
 	check(text_width(RoomPanel.OFFLINE_NOTE) <= 170.0, "The note fits the panel")
 	check(game.quest_hud.visible and game.quest_hud.get_global_rect().position.y >= panel.get_global_rect().end.y, "The quest chip sits under it")
 	check(not game.chat_panel.visible, "No chat without a room")
+	# Entering an interior offline must keep NetClient offline instead of auto-reconnecting and popping ConnectionScreen.
+	var campus := game.level_host.facade()
+	for door in campus.exits:
+		if door.name == "ToaADoor":
+			door.interact(campus.player)
+			break
+	await ticks(4)
+	check(game.level_host.facade() != null and game.level_host.facade().level_id == &"level_toa_a",
+			"Entering Tòa A loads level_toa_a in offline mode")
+	check(game.net.offline and not game.net.is_online() and not screen.visible,
+			"Entering an interior while offline does not auto-reconnect or reopen ConnectionScreen")
+	check(game.gameplay.modes.is_exploring() and game.gameplay.player.controls_enabled,
+			"Controls remain active inside Tòa A offline")
 	game.queue_free()
 	await ticks(2)

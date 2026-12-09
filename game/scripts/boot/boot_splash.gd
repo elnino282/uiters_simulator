@@ -99,6 +99,7 @@ func _ready() -> void:
 	# The window and the browser tab carry the game's name; `application/config/name` stays as it is, because the
 	# user-data folder is named after it.
 	get_window().title = WINDOW_TITLE
+	MobilePlatform.configure_back_handling(get_tree())
 	PixelScale.apply(get_window())
 	SettingsPage.apply_saved(LocalSettings.new(settings_path))
 	_prompt.text = config.press_text
@@ -153,10 +154,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and state != State.TITLE:
+		if not MobilePlatform.claim_go_back_request():
+			return
 		if state == State.INTRO:
 			skip()
-		elif state != State.TITLE:
+		else:
 			get_tree().quit()
 
 

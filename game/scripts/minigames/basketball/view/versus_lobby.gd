@@ -52,6 +52,7 @@ var my_peer: int = 0
 var friend_peers: Array[int] = []
 var state: Dictionary = {}
 var _invited: Dictionary[int, bool] = {}
+var _touch_enabled: bool = false
 
 
 func _ready() -> void:
@@ -63,10 +64,15 @@ func _ready() -> void:
 	(%ConfirmNo as Button).pressed.connect(decline_npc)
 
 
-## Adapts top-left Back button for touch screens ("‹ Rời phòng chờ", 44 px tall, Figma A34).
+## Adapts top-left Back button and lobby action buttons (>= 44 px tall, Figma A34) for touch screens.
 func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
 	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
 			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+	for path: String in ["%Switch", "%Ready", "%Start", "%ConfirmYes", "%ConfirmNo"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
+	if not state.is_empty() and is_node_ready():
+		show_state(state)
 
 
 func focus_default() -> void:
@@ -224,6 +230,8 @@ func _person_row(peer_id: int, display_name: String) -> Control:
 		button.theme_type_variation = &"OnlinePrimary"
 		button.size_flags_vertical = SIZE_SHRINK_CENTER
 		button.focus_mode = FOCUS_NONE
+		if _touch_enabled:
+			button.custom_minimum_size = Vector2(44.0, 44.0)
 		button.pressed.connect(func() -> void:
 			_invited[peer_id] = true
 			invite_requested.emit(peer_id)

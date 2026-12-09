@@ -113,6 +113,9 @@ func _test_below() -> void:
 	panel.show()
 	await ticks(1)
 	check_eq(toast.get_global_rect().position.y, 62.0, "and under it again when it returns")
+	panel.size = Vector2(144, 74)
+	await ticks(1)
+	check_eq(toast.get_global_rect().position.y, 84.0, "and shifts when the panel grows (ClockPanel indoor/status line)")
 	toast.free()
 	panel.free()
 

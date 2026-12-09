@@ -78,6 +78,7 @@ layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Bài sẽ đếm 3 nhịp trước khi chạy tiếp."
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="EscRow" type="HBoxContainer" parent="Card/Rows"]
 layout_mode = 2

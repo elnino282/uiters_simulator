@@ -32,15 +32,25 @@ var _queue: PackedStringArray = PackedStringArray()
 var _left: float = 0.0
 ## The authored top edge, used while `below` is hidden.
 var _top: float = 0.0
+var _base_top: float = 0.0
 
 @onready var _label: Label = %Message
 
 
 func _ready() -> void:
 	hide()
-	_top = offset_top
+	_base_top = offset_top
+	_top = _base_top
 	if below != null:
 		below.visibility_changed.connect(_place)
+		below.resized.connect(_place)
+
+
+## Shifts the top-right anchor away from display cutouts without drifting across resizes.
+func apply_safe_area(insets: Dictionary) -> void:
+	_top = _base_top + float(insets.get("top", 0.0))
+	MobilePlatform.apply_anchored_safe_area(self, insets, -1, 0)
+	_place()
 
 
 ## Queues `text`; it shows at once when nothing else is showing.

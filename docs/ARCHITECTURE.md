@@ -58,7 +58,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
-  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
+  `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteBadge`, `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
@@ -67,11 +67,12 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `MinigamesWiring` (which makes the six minigame wirings, section 6),
 `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
-`DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring` and `OnlineScreensWiring` (`scripts/main/` and
-`scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room screens (auth_info, a refused login, a
-stopped resume, join and create with the display name it keeps), Đăng xuất and Đổi phòng; the shell keeps the
-account's look and the character creator. `ChatWiring` sends
-the chat box and emote bar through the `NetClient`, puts each message in the log and a bubble over its sender, and
+`DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
+`ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
+screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất and
+Đổi phòng; `WardrobeWiring` runs the account's look, character creator, wardrobe saves and milestone rewards; and
+`ShellHudWiring` runs HUD panel visibility, touch UI syncing and display-cutout safe-area layout. `ChatWiring` sends
+the chat box (with its Nói nhanh drawer) through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
 level's `LevelDefinition.display_name`, and applies the chat settings (`SettingsPage.CHAT_*` in `LocalSettings`:
 text size, bubbles, join lines; `EXPRESSIONS_*`: `shows_expressions(peer)` decides whether a clap and the offer to clap show). The shell clears the room's conversation only when the player joins a different room.
@@ -624,22 +625,33 @@ gate names beside their dots, kept inside the panel and clear of the player's pi
 **Touch (PD-068).** `TouchSettings` (Auto / On / Off in `LocalSettings`; Auto turns on for mobile Web or native, or
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
 finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions; `TouchUi`
-adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchComposeBar` keeps text entry
+adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchHitButton` expands
+`_has_point()` hit testing to at least 44×44 px on touch while keeping compact visual pills/buttons inside tight
+cards and drawers (`ChatPanel` `%Quick` and `%Prefix`, `MiniCard` actions/safety/reasons/meet spots,
+`SettingsPage` actions, `WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
+`ChatPanel` fits two rows of 44×44 emoji buttons into the safe area, reducing the column count as needed.
+`MobilePlatform.virtual_keyboard_height_px()` uses the visual viewport on Web and the display server on native builds.
+`TouchComposeBar` keeps text entry
 above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
-closes on the touch only); `MobilePlatform` (static, no autoload) handles Android system Back
+closes on the touch only; `LoginScreen`, `FriendsPage`, `CharacterScreen`, and `RoomScreen` skip programmatic `LineEdit.grab_focus()` when touch is enabled so the virtual keyboard waits for an explicit tap); `MobilePlatform` (static, no autoload) configures `auto_accept_quit = false` and `quit_on_go_back = false` on Android (`configure_back_handling()`), debounces duplicate `WM_GO_BACK_REQUEST` notifications (`claim_go_back_request()`, 200 ms on Android), handles Android system Back
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
 `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
 display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
-`CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`, and minigame HUDs including
-`PianoTouchHud`'s pause button without shifting its centered note pad; an anchored chip moves by the inset and keeps
-its current size, so the folded quest chip and the clock's status line keep their own width). `InteractionPrompt` keeps its 19 px visual
-bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile. On Android `LoginScreen` shows
+`CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`/`Toast`/`InviteCard`/`ClapCard` (`Toast` also tracks
+`ClockPanel.resized`), `InviteBadge`, `MiniCard`, 4-edge safe-area + portrait width clamping + `%FinderScroll` keyboard-height clamping + virtual keyboard + viewport resize layout on `ChatPanel`, minigame HUDs, `PoolHud`/`PoolScreen` (including non-cumulative safe-area + 44 px `%Rerack` on touch and `gone`-state Back like `BadmintonVersusScreen`), `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
+button active during `DEMO` while hiding `%Pad`, without shifting the centered note pad; an anchored chip moves by the inset and keeps
+its current size, so the folded quest chip and the clock's status line keep their own width), and `ClassroomScreen`
+(keeping lobby, Round 1 `"Chạm đáp án bên dưới"` prompt, question tiles, Giơ tay/Đúng/Sai, roll call, reveal/board, podium, result, `board.resized`-aware `Xem lại` button below `_result_board`, review, teacher bar, 82×44 `TouchLeaveBtn` and question top-bar ellipsis cleanly inside the safe rect). `InteractionPrompt` keeps its 19 px visual
+bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `InviteCard`, `FriendsPage`, `GameMenu` tabs, `PianoMailbox`,
+`CourtMenu`, `VersusModeMenu`/`BadmintonModeMenu`/`FootballModeMenu`/`PoolModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutPause` (44 px buttons), `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / `touch_instruction` / touch button caps / `_touch_hint` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
+guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
-while `transition_locked`), `VersusTouchHud`, `FootballTouchHud`, `BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
-handles direct `InputEventScreenTouch`/`Drag` and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
-(and the Luyện tập `ArcadeHint` to 44 px high) on touch, and `ClassroomScreen` adapts too. `GameShell._sync_touch_ui` switches the shell's views. `web/shell.html`
+while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
+`BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
+handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
+(and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts layout and safe area too. `ShellHudWiring` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
 asks a phone held upright to rotate.
 
 Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_test`, `toast_test`, `pixel_scale_test`,

@@ -78,12 +78,12 @@ func open(dev_login: bool, client_id: String, saved_name: String = "", web: bool
 	else:
 		_set_status("")
 	show()
-	if dev_login:
+	if dev_login and not _touch_enabled:
 		_dev_name.grab_focus()
 	_place_google_button.call_deferred()
 
 
-## Adapts the Google sign-in button slot, offline fallback, and dev name compose bar for touch screens.
+## Adapts the Google sign-in button slot, offline fallback, dev login row, and dev name compose bar for touch screens.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if _compose_bar != null:
@@ -91,6 +91,10 @@ func set_touch_enabled(on: bool) -> void:
 	if _google != null:
 		TouchUi.apply_min_height(_google, _touch_enabled)
 		_place_google_button.call_deferred()
+	if _dev_name != null:
+		TouchUi.apply_min_height(_dev_name, _touch_enabled)
+	if _dev_button != null:
+		TouchUi.apply_min_height(_dev_button, _touch_enabled)
 	if _offline != null:
 		TouchUi.apply_min_height(_offline, _touch_enabled)
 

@@ -77,7 +77,7 @@ func _input(event: InputEvent) -> void:
 				touch_cancelled.emit()
 			_set_pressed(false)
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton:
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed and _finger == -1 and _contains_global(mb.position):

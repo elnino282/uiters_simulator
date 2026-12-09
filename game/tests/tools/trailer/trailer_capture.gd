@@ -166,7 +166,8 @@ func _shot_piano() -> void:
 	screen.use_audio_clock = false
 	screen.now_usec = func() -> int: return frame[0] * 1_000_000 / 60
 	screen.show_player(_look(), "Bạn")
-	var run := PianoRun.full(PianoChart.load_song(&"song_khat_vong"), StringName(_arg("--level", "hard")))
+	# capture.sh names the song (--song): a file under tests/ may not name one that the song tool can remove.
+	var run := PianoRun.full(PianoChart.load_song(StringName(_arg("--song", ""))), StringName(_arg("--level", "hard")))
 	screen.start(run, 0)
 	var lanes := screen.get_node("%Lanes") as PianoLanes
 	var next := 0

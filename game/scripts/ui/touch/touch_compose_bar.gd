@@ -8,12 +8,15 @@ signal opened(target: LineEdit)
 signal closed(target: LineEdit)
 
 const SCRIM_COLOR := Color(0.133333, 0.12549, 0.203922, 0.45)
+const VK_CLOSE_FRAMES := 2
 
 var enabled: bool = false:
 	set(value):
 		enabled = value
 		if not enabled and visible:
 			dismiss(false)
+## Test override (-1 uses DisplayServer.virtual_keyboard_get_height()).
+var keyboard_height_override_px: int = -1
 
 var default_top: float = 8.0
 
@@ -26,6 +29,8 @@ var _active: LineEdit = null
 var _active_submit: Callable
 var _active_bar_top: float = 8.0
 var _syncing: bool = false
+var _vk_was_open: bool = false
+var _vk_closed_frames: int = 0
 
 
 func _ready() -> void:
@@ -56,14 +61,14 @@ func _ready() -> void:
 
 	_input = LineEdit.new()
 	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_input.custom_minimum_size = Vector2(0, 32)
+	_input.custom_minimum_size.y = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT
 	_input.text_changed.connect(_on_compose_text_changed)
 	_input.text_submitted.connect(_on_compose_submitted)
 	row.add_child(_input)
 
 	_action = Button.new()
 	_action.theme_type_variation = &"OnlinePrimary"
-	_action.custom_minimum_size = Vector2(76, 32)
+	_action.custom_minimum_size = Vector2(76, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	_action.focus_mode = Control.FOCUS_NONE
 	_action.text = "Xong"
 	_action.pressed.connect(_on_action_pressed)
@@ -102,7 +107,12 @@ func open_for(target: LineEdit) -> void:
 	_input.max_length = target.max_length
 	_syncing = false
 	_action.text = str(opts.get("action_text", "Xong"))
-	_place_bar()
+	_vk_was_open = false
+	_vk_closed_frames = 0
+	var vk_px := _keyboard_height_px()
+	if vk_px > 0:
+		_vk_was_open = true
+	_place_bar(vk_px)
 	show()
 	_input.grab_focus()
 	_input.caret_column = _input.text.length()
@@ -113,6 +123,8 @@ func dismiss(release_target_focus: bool = true) -> void:
 	var prev := _active
 	_active = null
 	_active_submit = Callable()
+	_vk_was_open = false
+	_vk_closed_frames = 0
 	hide()
 	if _input != null and _input.has_focus():
 		_input.release_focus()
@@ -123,23 +135,43 @@ func dismiss(release_target_focus: bool = true) -> void:
 
 
 func _process(_delta: float) -> void:
-	if visible:
-		_place_bar()
+	if not visible:
+		return
+	var vk_px := _keyboard_height_px()
+	if vk_px > 0:
+		_vk_was_open = true
+		_vk_closed_frames = 0
+		_place_bar(vk_px)
+	elif _vk_was_open:
+		_vk_closed_frames += 1
+		if _vk_closed_frames >= VK_CLOSE_FRAMES:
+			dismiss(true)
+			return
+		_place_bar(0)
+	else:
+		_place_bar(0)
 
 
-func _place_bar() -> void:
+func _keyboard_height_px() -> int:
+	if keyboard_height_override_px >= 0:
+		return keyboard_height_override_px
+	return MobilePlatform.virtual_keyboard_height_px()
+
+
+func _place_bar(vk_px: int = -1) -> void:
 	if _panel == null:
 		return
 	var top := _active_bar_top
-	var vk_px := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
-	if vk_px > 0:
+	var height := ceilf(_panel.get_combined_minimum_size().y)
+	var kb_px := vk_px if vk_px >= 0 else _keyboard_height_px()
+	if kb_px > 0:
 		var win_size := get_viewport().get_visible_rect().size
 		var screen_h := float(DisplayServer.window_get_size().y)
 		if screen_h > 0.0:
-			var vk_game_top := win_size.y - (float(vk_px) * win_size.y / screen_h)
-			top = minf(top, maxf(8.0, vk_game_top - 54.0))
+			var vk_game_top := win_size.y - (float(kb_px) * win_size.y / screen_h)
+			top = minf(top, maxf(default_top, vk_game_top - height - default_top))
 	_panel.offset_top = roundf(top)
-	_panel.offset_bottom = roundf(top + 46.0)
+	_panel.offset_bottom = _panel.offset_top + height
 
 
 func _on_target_gui_input(event: InputEvent, target: LineEdit) -> void:

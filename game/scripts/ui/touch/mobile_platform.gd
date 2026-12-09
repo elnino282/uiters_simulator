@@ -4,8 +4,28 @@ extends RefCounted
 ## Back dispatch via InputMap (`pause`), active TouchComposeBar dismissal, and display cutout safe-area insets.
 
 
+const OS_BACK_DEBOUNCE_MS := 200
+static var _last_go_back_msec: int = -1
+
+
 static func is_android() -> bool:
 	return OS.has_feature("android")
+
+
+## Coalesces duplicate OS NOTIFICATION_WM_GO_BACK_REQUEST dispatches (same press / key down+up) on Android.
+static func claim_go_back_request(now_msec: int = -1, window_msec: int = OS_BACK_DEBOUNCE_MS, android: bool = is_android()) -> bool:
+	if not android:
+		return true
+	var tick := Time.get_ticks_msec() if now_msec < 0 else now_msec
+	if _last_go_back_msec >= 0 and tick >= _last_go_back_msec and (tick - _last_go_back_msec) < window_msec:
+		return false
+	_last_go_back_msec = tick
+	return true
+
+
+## Clears the Back debounce state (for deterministic unit tests).
+static func reset_back_debounce() -> void:
+	_last_go_back_msec = -1
 
 
 ## Dismisses any open TouchComposeBar among `containers` and returns true if one was closed.
@@ -20,10 +40,36 @@ static func dismiss_open_compose_bar(containers: Array[Node]) -> bool:
 	return false
 
 
+## Disables Godot's default quit-on-Back and auto-accept-quit on Android so scene Back handlers run cleanly.
+static func configure_back_handling(tree: SceneTree, android: bool = is_android()) -> void:
+	if tree == null or not android:
+		return
+	tree.set_auto_accept_quit(false)
+	tree.set_quit_on_go_back(false)
+
+
 ## Sends a synthetic `pause` InputMap action press/release for Android system Back button/gesture.
 static func trigger_back() -> void:
 	TouchInput.set_action(&"pause", true)
 	TouchInput.set_action(&"pause", false)
+
+
+## Godot Web supports keyboard input but its display server does not report keyboard height.
+static func virtual_keyboard_height_px() -> int:
+	if OS.has_feature("web"):
+		var height: Variant = JavaScriptBridge.eval("""
+			(() => {
+				const viewport = window.visualViewport;
+				const field = document.activeElement;
+				if (!viewport || viewport.scale !== 1 || !field || !field.matches('input, textarea')) return 0;
+				const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+				return Math.round(Math.max(0, covered) * window.devicePixelRatio);
+			})()
+		""", true)
+		return int(height) if height != null else 0
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		return DisplayServer.virtual_keyboard_get_height()
+	return 0
 
 
 ## Converts `DisplayServer.get_display_safe_area()` insets into 640x360 game viewport margins.

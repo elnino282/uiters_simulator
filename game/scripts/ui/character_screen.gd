@@ -78,7 +78,7 @@ func set_touch_enabled(on: bool) -> void:
 	if _compose_bar != null:
 		_compose_bar.enabled = on
 	var arrow_size := Vector2(32, 32) if on else Vector2(22, 22)
-	var rotate_size := Vector2(32, 32) if on else Vector2(22, 22)
+	var rotate_size := Vector2(44, 44) if on else Vector2(22, 22)
 	var swatch_size := Vector2(28, 28) if on else Vector2(18, 18)
 	var value_size := Vector2(88, 24) if on else Vector2(98, 22)
 	for btn: Button in [%RotateLeft, %RotateRight]:
@@ -104,11 +104,10 @@ func set_touch_enabled(on: bool) -> void:
 			for child in row.get_children():
 				if child is Button:
 					(child as Button).custom_minimum_size = swatch_size
-	# 28 on touch: Xem trước's column has no more room (its panel ends at the safe margin).
-	for btn: Button in [%SchoolMode, %SportMode]:
-		btn.custom_minimum_size.y = 28.0 if on else 22.0
-	TouchUi.apply_min_height(%Random, on, 38.0)
-	TouchUi.apply_min_height(_continue, on, 40.0)
+	var preview_box := (%PreviewStage as Control).get_parent() as Control
+	preview_box.custom_minimum_size.y = 136.0 if on else 160.0
+	for target: Control in [%SchoolMode, %SportMode, %Random, _name, _continue]:
+		TouchUi.apply_min_height(target, on)
 
 
 ## Shows the creator with the account's name and major and a starting look (lenient JSON; empty gives defaults).
@@ -121,7 +120,11 @@ func open(display_name: String, major_id: StringName = &"", avatar_json: String 
 	_continue.disabled = false
 	_refresh()
 	show()
-	(_continue if RoomRules.is_valid_name(display_name) else _name).grab_focus()
+	if _touch_enabled:
+		if RoomRules.is_valid_name(display_name):
+			_continue.grab_focus()
+	else:
+		(_continue if RoomRules.is_valid_name(display_name) else _name).grab_focus()
 
 
 ## Gives the keyboard back before hiding (an open text field keeps the OS input method on).

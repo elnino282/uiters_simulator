@@ -48,9 +48,15 @@ const SMALL_BALL := Vector2(16, 16)
 var _board: Dictionary = {}
 ## Why this round was not saved; "" when it was. The leaderboard that follows keeps it on the status line.
 var _refused: String = ""
+var _touch_enabled: bool = false
+var _spot_row_top: float = 312.0
+var _spot_row_bottom: float = 345.0
 
 
 func _ready() -> void:
+	var spot_row := %SpotRow as Control
+	_spot_row_top = spot_row.offset_top
+	_spot_row_bottom = spot_row.offset_bottom
 	(%Replay as Button).pressed.connect(replay_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
 	(%PracticeSpot as Button).pressed.connect(practice_requested.emit)
@@ -69,6 +75,17 @@ func _ready() -> void:
 ## Keyboard focus on Chơi lại (the wiring calls it when the result opens in the game).
 func focus_default() -> void:
 	(%Replay as Button).grab_focus()
+
+
+## Enlarges Replay, Leave, and Tập góc này to >= 44 px tall on touch while keeping SpotRow clear of Card inside 360 px.
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	for path: String in ["%Replay", "%Leave", "%PracticeSpot"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
+	var spot_row := get_node_or_null("%SpotRow") as Control
+	if spot_row != null:
+		spot_row.offset_top = 310.0 if on else _spot_row_top
+		spot_row.offset_bottom = 354.0 if on else _spot_row_bottom
 
 
 ## Shows a ShootoutRules.summary(); `new_record` when the round beat the best (offline: the session's), and
@@ -217,3 +234,9 @@ func _row(rank: int, display_name: String, score: int, mine: bool) -> Control:
 	chip.mouse_filter = MOUSE_FILTER_IGNORE
 	chip.add_child(line)
 	return chip
+
+
+func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		leave_requested.emit()

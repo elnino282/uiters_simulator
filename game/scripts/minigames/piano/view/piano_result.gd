@@ -46,6 +46,11 @@ func _ready() -> void:
 	box.move_child(%Letter, -1)
 
 
+func set_touch_enabled(on: bool) -> void:
+	for target: Control in [%Replay, %Practise, %Songs, %Leave]:
+		TouchUi.apply_min_height(target, on)
+
+
 ## The player's portrait (LookPortrait, as they look on campus) before the letter.
 func show_player(look: AvatarLook) -> void:
 	(%Portrait as LookPortrait).show_look(look)
@@ -110,3 +115,9 @@ func show_board(board: Dictionary) -> void:
 
 func board() -> PianoBoard:
 	return _board
+
+
+func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		songs_requested.emit()

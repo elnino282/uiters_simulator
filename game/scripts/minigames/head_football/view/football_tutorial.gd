@@ -31,6 +31,7 @@ const LEARN := "Học chơi"
 ## The touch buttons of the keys (FootballTouchHud).
 const TOUCH_KEYS := {"A": "←", "D": "→", "W": "Nhảy", "J": "Sút", "I": "Siêu"}
 const DEMO_LABEL := "XEM MẪU · Enter bỏ qua"
+const DEMO_LABEL_TOUCH := "XEM MẪU"
 const PLAY_LABEL := "ĐẾN LƯỢT BẠN"
 const STEP_FORMAT := "Chương %d · Bài %d/%d"
 const PROGRESS_FORMAT := "%s: %d/%d"
@@ -187,6 +188,7 @@ func next_lesson() -> void:
 		return
 	phase = Phase.DONE
 	screen.paused = true
+	screen._refresh_touch_hud()
 	var last := chapter + 1 >= course.chapter_count()
 	if first_shot:
 		(%DoneTitle as Label).text = EXTRA_DONE if last else FIRST_SHOT_DONE
@@ -208,6 +210,7 @@ func pause() -> void:
 		return
 	screen.paused = true
 	screen.pitch.set_paused(true)
+	screen._refresh_touch_hud()
 	(%PauseMenu as Control).show()
 	(%Resume as Button).grab_focus()
 
@@ -216,6 +219,7 @@ func resume() -> void:
 	(%PauseMenu as Control).hide()
 	screen.paused = false
 	screen.pitch.set_paused(false)
+	screen._refresh_touch_hud()
 
 
 func is_paused() -> bool:
@@ -252,9 +256,10 @@ func _input(event: InputEvent) -> void:
 ## Stages the drill again and hands the player's athlete to the demo or to the keys.
 func _stage() -> void:
 	var drill := rules.stage()
+	screen.touch_allowed = phase == Phase.PLAY
 	screen.start_lesson(drill, null)
 	screen.demo = rules.demo_keys if phase == Phase.DEMO or autoplay else Callable()
-	screen.touch_allowed = phase == Phase.PLAY
+	screen._refresh_touch_hud()
 	_wait = -1
 	_demo_ticks = 0
 	_show_shot("")
@@ -346,13 +351,15 @@ func _refresh_panel() -> void:
 		(%Step as Label).text = STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
 	(%Title as Label).text = current.title
 	var demo := phase == Phase.DEMO
-	(%Phase as Label).text = DEMO_LABEL if demo else PLAY_LABEL
+	(%Phase as Label).text = (DEMO_LABEL_TOUCH if touch else DEMO_LABEL) if demo else PLAY_LABEL
 	(%Phase as Label).add_theme_color_override(&"font_color", DEMO_COLOUR if demo else PLAY_COLOUR)
-	(%SkipDemo as Button).visible = demo
+	var skip_btn := %SkipDemo as Button
+	skip_btn.visible = demo
+	TouchUi.apply_min_height(skip_btn, touch)
 	(%Instruction as Label).text = current.touch_instruction if touch and not current.touch_instruction.is_empty() else current.instruction
 	(%Progress as Label).text = PROGRESS_FORMAT % [current.goal_label, rules.count if not demo else 0, maxi(current.goal_count, 1)]
 	(%Hint as Label).visible = not demo and rules.hint_shown() and not current.hint.is_empty()
-	(%Hint as Label).text = HINT_FORMAT % current.hint
+	(%Hint as Label).text = HINT_FORMAT % (_touch_hint(current.hint) if touch else current.hint)
 	var caps := (%Keys as HBoxContainer).get_children()
 	for i in caps.size():
 		var key := current.keys[i]
@@ -433,3 +440,7 @@ func _draw_feedback() -> void:
 ## What the feedback says now (tests read it).
 func feedback() -> String:
 	return _flash if _flash_ticks > 0 else ""
+
+
+static func _touch_hint(text: String) -> String:
+	return text.replace("Bấm I ", "Bấm nút Siêu ").replace("bấm J ", "chạm Sút ")

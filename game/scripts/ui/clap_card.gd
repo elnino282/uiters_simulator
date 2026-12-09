@@ -40,6 +40,7 @@ func dismiss() -> void:
 
 func set_touch_enabled(on: bool) -> void:
 	(%ClapKey as Control).visible = not on
+	TouchUi.apply_min_height(%Clap as Button, on)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -64,6 +64,16 @@ func _press_at(pos: Vector2, index: int = 0) -> void:
 	await ticks(1)
 
 
+func _hit_rect(control: Control) -> Rect2:
+	if control is TouchHitButton:
+		return (control as TouchHitButton).global_touch_hit_rect()
+	return control.get_global_rect()
+
+
+func _has_min_hit(control: Control, min_size: Vector2 = Vector2(44.0, 44.0)) -> bool:
+	return _hit_rect(control).size.x >= min_size.x - 0.1 and _hit_rect(control).size.y >= min_size.y - 0.1
+
+
 ## A finger's tap as a phone sends it: the engine adds the emulated click before each touch event.
 func _finger_tap(pos: Vector2) -> void:
 	for pressed: bool in [true, false]:
@@ -92,10 +102,17 @@ func _test_title_login_connection() -> void:
 	await ticks(2)
 	check((login.get_node("%Google") as Control).size.y >= 44.0, "A04: Google login button >= 44 px tall on touch")
 	var dev_name := login.get_node("%DevName") as LineEdit
+	check(dev_name.size.y >= 44.0 and (login.get_node("%DevLogin") as Control).size.y >= 44.0,
+			"A04: DevName and DevLogin >= 44 px tall on touch")
+	check(not dev_name.has_focus(), "A04: LoginScreen skips auto-focusing DevName on touch so IME waits for tap")
 	await _tap_gui(dev_name.get_global_rect().get_center())
 	var login_bar := login.get_node("TouchComposeBar") as TouchComposeBar
 	check(login_bar.visible and login_bar.is_open_for(dev_name), "A04: Tapping DevName opens top TouchComposeBar")
 	login_bar.dismiss(false)
+	login.set_touch_enabled(false)
+	login.open(true, "", "Lan", false)
+	await ticks(1)
+	check(dev_name.has_focus(), "Desktop LoginScreen keeps DevName focus on open")
 	login.get_parent().free()
 
 	var conn := await _mount_control("res://scenes/ui/connection_screen.tscn") as ConnectionScreen
@@ -119,10 +136,22 @@ func _test_character_and_room_compose_bars() -> void:
 	check_eq((char_scr.get_node("%HairStylePrev") as Control).size, Vector2(32, 32), "A06: Hair arrow is 32x32 on touch")
 	var first_swatch := (char_scr.get_node("%HairColourSwatches") as Node).get_child(0) as Control
 	check_eq(first_swatch.size, Vector2(28, 28), "A06: Hair swatch is 28x28 on touch")
+	for path: String in ["%RotateLeft", "%RotateRight", "%SchoolMode", "%SportMode", "%Random", "%NameInput", "%Continue"]:
+		var target := char_scr.get_node(path) as Control
+		check(_has_min_hit(target), "A06: %s has a 44x44 touch target" % path)
+		check(char_scr.get_global_rect().encloses(target.get_global_rect()), "A06: %s stays on screen" % path)
+	var preview := char_scr.get_node("PreviewPanel") as Control
+	var random := char_scr.get_node("%Random") as Control
+	check(preview.get_global_rect().encloses(random.get_global_rect()), "A06: Ngẫu nhiên stays inside the preview panel")
+	var customize := char_scr.get_node("CustomPanel") as Control
+	for panel: Control in [preview, customize, char_scr.get_node("CardPanel") as Control]:
+		check(Rect2(0, 0, 640, 352).encloses(panel.get_global_rect()), "A06: %s keeps the 8 px bottom margin" % panel.name)
+	check(not preview.get_global_rect().intersects(customize.get_global_rect()), "A06: Preview controls do not widen over the customization panel")
 	var name_input := char_scr.get_node("%NameInput") as LineEdit
 	await _tap_gui(name_input.get_global_rect().get_center())
 	var char_bar := char_scr.get_node("TouchComposeBar") as TouchComposeBar
 	check(char_bar.visible and char_bar.is_open_for(name_input), "A06: Tapping NameInput opens top TouchComposeBar")
+	check(_has_min_hit(char_bar._input) and _has_min_hit(char_bar._action), "Compose field and action have 44x44 touch targets")
 	char_bar._input.text = "Minh Khôi"
 	char_bar._input.text_changed.emit("Minh Khôi")
 	check_eq((char_scr.get_node("%CardName") as Label).text, "Minh Khôi", "A06: Compose bar updates CardName live")
@@ -136,8 +165,18 @@ func _test_character_and_room_compose_bars() -> void:
 
 	var room := await _mount_control("res://scenes/ui/room_screen.tscn") as RoomScreen
 	room.set_touch_enabled(true)
-	room.open("Lan")
+	room.open("Lan", true)
 	await ticks(2)
+	for path: String in ["%JoinPublic", "%JoinCode", "%Create", "%Private", "%Listed", "%Back", "%Logout", "%NameInput", "%CodeInput"]:
+		var target := room.get_node(path) as Control
+		check(target.visible and _has_min_hit(target), "A07: %s has a visible 44x44 touch target" % path)
+		check(room.get_global_rect().encloses(target.get_global_rect()), "A07: %s stays on screen" % path)
+	for card_buttons: Array in [["CardPublic", "%JoinPublic"], ["CardCode", "%JoinCode"], ["CardCreate", "%Create", "%Listed"]]:
+		var card := room.get_node(card_buttons[0]) as Control
+		for path: String in card_buttons.slice(1):
+			var target := room.get_node(path) as Control
+			check(card.get_global_rect().encloses(target.get_global_rect()), "A07: %s stays inside %s" % [path, card.name])
+	var old_code_row := room.get_node("%CodeInput").get_parent() as Control
 	var joins := record(room.join_requested)
 	var code_input := room.get_node("%CodeInput") as LineEdit
 	await _tap_gui(code_input.get_global_rect().get_center())
@@ -150,6 +189,9 @@ func _test_character_and_room_compose_bars() -> void:
 	room_bar._action.pressed.emit()
 	await ticks(1)
 	check_eq(joins, [["Lan", "K7F2QA"]], "A07: Vào button submits the entered room code")
+	room.set_touch_enabled(false)
+	await ticks(2)
+	check_eq(old_code_row.custom_minimum_size.y, 28.0, "A07: Room code row restores desktop height")
 	room.get_parent().free()
 
 
@@ -272,13 +314,16 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	var line := DialogueLine.new()
 	line.speaker = "An"
 	line.text = "Chọn?"
-	var c1 := DialogueChoice.new()
-	c1.text = "Đồng ý"
-	line.choices.append(c1)
+	for label: String in ["Đồng ý", "Hỏi thêm", "Quay lại"]:
+		var choice := DialogueChoice.new()
+		choice.text = label
+		line.choices.append(choice)
 	data.lines.append(line)
 	runner.start(data, &"npc_test")
 	await ticks(2)
-	check_eq(dbox.choice_buttons()[0].size.y, 40.0, "A10: Dialogue choice buttons are 40 px tall on touch")
+	for button: Button in dbox.choice_buttons():
+		check(_has_min_hit(button), "A10: Dialogue choice buttons have 44x44 touch targets")
+		check(Rect2(0, 0, 640, 360).encloses(button.get_global_rect()), "A10: Three choices fit above the dialogue")
 	dbox.get_parent().free()
 
 	var sign := await _mount_control("res://scenes/ui/sign_view.tscn") as SignView
@@ -302,16 +347,132 @@ func _test_chat_and_menus() -> void:
 	check_eq((chat.get_node("%Input") as LineEdit).placeholder_text, ChatPanel.TOUCH_PLACEHOLDER, "A08: Touch chat placeholder says a line is written here")
 	chat.open()
 	await ticks(2)
-	check((chat.get_node("%Send") as Button).visible, "A12: Send button shows when typing on touch")
+	var send_btn := chat.get_node("%Send") as Button
+	check(send_btn.visible and send_btn.size.y >= 44.0 and send_btn.size.x >= 44.0, "A12: Send button >= 44x44 when typing on touch")
 	check(chat.get_global_rect().position.y <= 80.0 and chat.get_global_rect().end.y <= 180.0, "A12: Chat moves above mobile keyboard")
+	var emoji_btn := chat.get_node("%Emoji") as Button
+	var quick_btn := chat.get_node("%Quick") as Button
+	var prefix_btn := chat.get_node("%Prefix") as Button
+	check(emoji_btn.size.x >= 44.0 and emoji_btn.size.y >= 44.0, "Chat Emoji toggle >= 44x44 on touch")
+	check(quick_btn.size.x >= 44.0 and quick_btn.size.y >= ChatPanel.TOUCH_TARGET and _has_min_hit(quick_btn),
+			"Chat Quick toggle keeps compact bar height and >= 44x44 touch hit rect")
+	check(prefix_btn.size.y >= ChatPanel.TOUCH_TARGET and _has_min_hit(prefix_btn),
+			"Chat Prefix target button is finger-height and >= 44x44 touch hit rect")
 	var sent := record(chat.message_submitted)
 	(chat.get_node("%Input") as LineEdit).text = "Xin chào"
-	(chat.get_node("%Send") as Button).pressed.emit()
-	check_eq(sent, [["Xin chào"]], "A12: Gửi button submits chat message")
+	await _finger_tap(send_btn.get_global_rect().end - Vector2(3.0, 3.0))
+	check_eq(sent, [["Xin chào"]], "A12: Tapping bottom-right edge of 44px Send submits chat message")
+	chat._toggle_drawer(ChatPanel.Drawer.EMOJI)
+	await ticks(2)
+	var emoji_input := chat.get_node("%Input") as LineEdit
+	check(not emoji_input.has_focus(), "Opening the emoji drawer gives the virtual keyboard back")
+	var emoji_rects: Array[Rect2] = []
+	for slot: Button in chat._emoji_drawer.get_children():
+		if not slot.visible:
+			continue
+		var hit := _hit_rect(slot)
+		check(_has_min_hit(slot), "Emoji %s has a 44x44 touch target" % slot.text)
+		for prior: Rect2 in emoji_rects:
+			if hit.intersects(prior):
+				check(false, "Emoji %s does not overlap another touch target" % slot.text)
+				break
+		emoji_rects.append(hit)
+		emoji_input.clear()
+		await _finger_tap(Vector2(hit.end.x - 2.0, hit.get_center().y))
+		check_eq(emoji_input.text, slot.text, "Touch at the right edge inserts only %s" % slot.text)
+	check_eq(emoji_rects.size(), 16, "Landscape chat shows two rows of eight emoji")
+	check(not emoji_input.has_focus() and chat._emoji_drawer.visible, "Picking an emoji leaves the picker open and keyboard closed")
+	emoji_input.grab_focus()
+	await ticks(2)
+	check(not chat._emoji_drawer.visible and chat._log.visible, "Tapping the input again closes the emoji drawer")
+	emoji_input.clear()
+	chat._toggle_drawer(ChatPanel.Drawer.QUICK)
+	await ticks(2)
+	check(not emoji_input.has_focus(), "Opening quick phrases gives the virtual keyboard back")
+	var q0 := chat._quick_row.get_child(0) as Button
+	check(q0.size.y >= 44.0, "Chat QuickRow action buttons >= 44 px tall on touch")
+	await _finger_tap(q0.get_global_rect().get_center())
+	check_eq(sent.size(), 2, "Tapping QuickRow button sends quick phrase immediately")
+	chat._toggle_drawer(ChatPanel.Drawer.NONE)
+	var outbox := ChatOutbox.new()
+	chat.bind_outbox(outbox)
+	var fid := outbox.add(ChatOutbox.ROOM, "", "Thử lỗi")
+	outbox.fail(fid, "Mất mạng")
+	await ticks(1)
+	var retry_btn := chat.get_node("%Retry") as Button
+	var drop_btn := chat.get_node("%Drop") as Button
+	check(retry_btn.size.y >= 44.0 and drop_btn.size.y >= 44.0 and drop_btn.size.x >= 44.0,
+			"Chat Retry/Drop action buttons >= 44 px on touch")
+	var retries := record(chat.retry_requested)
+	await _finger_tap(retry_btn.get_global_rect().get_center())
+	check_eq(retries, [[fid]], "Tapping Gửi lại triggers retry_requested")
+	chat._toggle_drawer(ChatPanel.Drawer.NONE)
+	var notch4 := {"left": 36.0, "top": 24.0, "right": 28.0, "bottom": 20.0}
+	chat.apply_safe_area(notch4)
+	chat.apply_safe_area(notch4)
+	await ticks(2)
+	var open_safe := Rect2(36.0, 24.0, 640.0 - 36.0 - 28.0, 360.0 - 24.0 - 20.0)
+	check(open_safe.encloses(chat.get_global_rect()), "Open ChatPanel stays inside all 4 safe-area edges (%s)" % chat.get_global_rect())
+	chat.keyboard_height_override_px = 210
+	await ticks(2)
+	check(chat.get_global_rect().end.y <= 360.0 - 20.0, "Open ChatPanel shrinks log above virtual keyboard + bottom inset")
+	chat.set_friends({1: true, 2: true, 3: true, 4: true, 5: true}, {1: "An", 2: "Bình", 3: "Chi", 4: "Dũng", 5: "Hà"})
+	await _finger_tap(_hit_rect(prefix_btn).get_center())
+	await ticks(2)
+	var finder_scroll := chat.get_node_or_null("%FinderScroll") as ScrollContainer
+	check(finder_scroll != null and finder_scroll.visible, "Tapping Prefix opens friend Finder inside FinderScroll")
+	check(chat.get_global_rect().end.y <= 360.0 - 20.0,
+			"Open ChatPanel Finder clamps FinderScroll above virtual keyboard + bottom inset (%s)" % chat.get_global_rect())
+	await _finger_tap(_hit_rect(prefix_btn).get_center())
+	await ticks(1)
+	chat.keyboard_height_override_px = -1
+	var host_cell := chat.get_parent() as Control
+	var orig_scale := root.content_scale_size
+	root.content_scale_size = Vector2i(320, 480)
+	host_cell.size = Vector2(320, 480)
+	chat.get_viewport().size_changed.emit()
+	await ticks(2)
+	check(chat.get_global_rect().end.x <= 320.0 - 28.0 and chat.get_global_rect().position.x >= 36.0 + ChatPanel.TOUCH_LEFT,
+			"ChatPanel adapts width across portrait/resize rotation inside left/right safe-area")
+	chat._toggle_drawer(ChatPanel.Drawer.EMOJI)
+	await ticks(2)
+	check(chat.get_global_rect().end.x <= 320.0 - 28.0 and chat._emoji_drawer.columns < 8,
+			"Emoji drawer uses fewer columns when the safe width cannot fit eight")
+	chat._toggle_drawer(ChatPanel.Drawer.EMOJI)
+	root.content_scale_size = orig_scale
+	host_cell.size = Vector2(640, 360)
+	chat.get_viewport().size_changed.emit()
+	await ticks(2)
 	chat.close()
 	await ticks(1)
-	check(not (chat.get_node("%Send") as Button).visible and chat.get_global_rect().end.y > 300.0, "A12: Closing returns chat to bottom")
+	check(not (chat.get_node("%Send") as Button).visible and chat.get_global_rect().end.y > 280.0 and chat.get_global_rect().end.y <= 340.0,
+			"A12: Closing returns chat to bottom inside bottom safe-area")
+	check(chat.get_global_rect().position.x >= 36.0 + ChatPanel.LEFT, "Folded ChatPanel respects left safe-area")
+	chat.add_whisper(77, "Lan", "Tin nhắn chờ", false)
+	await ticks(1)
+	var priv_btn := chat.get_node("%PrivateUnread") as Button
+	check(priv_btn.visible and priv_btn.size.y >= 44.0 and priv_btn.size.x >= 44.0, "Folded PrivateUnread button >= 44x44 on touch")
+	chat.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	chat.set_touch_enabled(false)
+	await ticks(1)
+	check_eq(chat.offset_left, ChatPanel.LEFT, "ChatPanel restores desktop left offset when touch & safe-area clear")
 	chat.get_parent().free()
+
+	var inv := await _mount_control("res://scenes/ui/invite_card.tscn") as InviteCard
+	inv.set_touch_enabled(true)
+	inv.show_invite(9, "An mời bạn tới Cổng A")
+	await ticks(1)
+	var inv_acc := inv.get_node("%Accept") as Button
+	var inv_dec := inv.get_node("%Decline") as Button
+	check(inv_acc.size.y >= 44.0 and inv_dec.size.y >= 44.0, "InviteCard Đồng ý / Bỏ qua >= 44 px tall on touch")
+	var inv_ans := record(inv.answered)
+	await _finger_tap(inv_acc.get_global_rect().end - Vector2(4.0, 3.0))
+	check_eq(inv_ans, [[9, true]], "Tapping bottom edge of InviteCard Đồng ý triggers accept")
+	inv.set_touch_enabled(false)
+	inv.show_invite(10, "An mời lại")
+	await ticks(1)
+	check_eq(inv_acc.size.y, 33.0, "InviteCard restores 33 px button height on desktop")
+	inv.get_parent().free()
 
 	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
 	menu.set_touch_enabled(true)
@@ -321,15 +482,59 @@ func _test_chat_and_menus() -> void:
 	var mclose := menu.get_node("%Close") as Button
 	check_eq(mclose.text, "Đóng", "A13: GameMenu Close says Đóng")
 	check(mclose.size.x >= 44.0 and mclose.size.y >= 44.0, "A13: GameMenu Close is >= 44x44 px")
-	check((menu.get_node("%Tabs") as Control).size.y >= 40.0, "A13: GameMenu tabs enlarged for touch")
+	check((menu.get_node("%Tabs") as Control).size.y >= 44.0, "A13: GameMenu tabs enlarged to >= 44 px for touch")
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	check(not (settings.get_node("Columns/Right/Key0") as Control).visible, "A17: Settings hides PC key rows on touch")
-	check((settings.get_node("Columns/Right/TouchGuide") as Control).visible, "A17: Settings shows TouchGuide on touch")
+	var touch_guide := settings.get_node("Columns/Right/TouchGuide") as Control
+	check(touch_guide.visible, "A17: Settings shows TouchGuide on touch")
+	check(not touch_guide.get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text.contains("[E]")),
+			"A17: Settings TouchGuide omits [E] PC keycap")
+	for sbtn_path: String in ["%Defaults", "%Privacy", "%Calibrate", "%SwitchRoom", "%Logout"]:
+		var sbtn := settings.get_node(sbtn_path) as Control
+		check(_has_min_hit(sbtn), "SettingsPage %s has >= 44x44 touch hit target" % sbtn_path)
+	check(settings.get_global_rect().encloses((settings.get_node("Columns") as Control).get_global_rect()),
+			"SettingsPage Columns stay enclosed inside 300 px panel on touch")
+	await _finger_tap(_hit_rect(settings.get_node("%Privacy") as Control).get_center())
+	await ticks(1)
+	check((settings.get_node("%PrivacyInfo") as Control).visible, "Real tap on Quyền riêng tư opens PrivacyInfo")
+	settings.open(LocalSettings.new(TEST_SETTINGS), "Lan", true)
+	settings.show_privacy(true)
+	await ticks(1)
+	for pbtn_path: String in ["%PrivacyBack", "%PrivacyPage", "%DeleteAccount"]:
+		var pbtn := settings.get_node(pbtn_path) as Control
+		check(pbtn.size.y >= 44.0, "SettingsPage %s >= 44 px tall on touch" % pbtn_path)
+	settings.show_privacy(false)
 	menu.open(GameMenu.Tab.FRIENDS)
 	await ticks(1)
 	var friends := menu.page(GameMenu.Tab.FRIENDS) as FriendsPage
-	check((friends.get_node("%SendRequest") as Control).size.y >= 33.0, "A15: Friends SendRequest >= 33 px tall on touch")
+	check(not (friends.get_node("%FriendName") as LineEdit).has_focus(),
+			"A15: Switching to Friends tab skips auto-focusing FriendName on touch")
+	check((friends.get_node("%SendRequest") as Control).size.y >= 44.0, "A15: Friends SendRequest >= 44 px tall on touch")
 	check(friends.get_node_or_null("TouchComposeBar") != null, "A15: FriendsPage mounts TouchComposeBar")
+	friends.set_touch_enabled(false)
+	friends.focus_default()
+	await ticks(1)
+	check((friends.get_node("%FriendName") as LineEdit).has_focus(),
+			"Desktop FriendsPage keeps FriendName focus_default()")
+	(friends.get_node("%FriendName") as LineEdit).release_focus()
+	friends.show_invites([{"id": 5, "text": "Huy mời gặp ở Sân bóng rổ", "status": ""}])
+	friends.show_list({"friends": [{"id": 11, "name": "Minh Anh", "online": true, "room": "Phòng UIT", "here": true, "peer": 501}],
+			"incoming": [{"id": 21, "name": "Bảo Ngọc"}], "outgoing": [{"id": 31, "name": "Thu Hà"}]}, true)
+	await ticks(1)
+	friends.set_touch_enabled(true)
+	await ticks(1)
+	var inv_buttons := friends.get_node("%Invites").find_children("*", "Button", true, false)
+	check(inv_buttons.size() == 2 and (inv_buttons[0] as Button).size.y >= 44.0 and (inv_buttons[1] as Button).size.y >= 44.0,
+			"FriendsPage rebuilds pending invite Đồng ý / Bỏ qua >= 44 px when set_touch_enabled toggles")
+	var inv_hits := record(friends.invite_answered)
+	await _finger_tap((inv_buttons[0] as Button).get_global_rect().end - Vector2(4.0, 3.0))
+	check_eq(inv_hits, [[5, true]], "Tapping bottom edge of FriendsPage invite Đồng ý triggers invite_answered")
+	var head0 := friends.get_node("%FriendList").get_child(0).get_child(0).get_child(0) as Button
+	check(head0.size.y >= 44.0, "FriendsPage friend head row >= 44 px tall on touch")
+	head0.pressed.emit()
+	await ticks(1)
+	for fbtn: Button in friends.get_node("%FriendList").get_child(0).find_children("*", "Button", true, false):
+		check(fbtn.size.y >= 44.0, "FriendsPage expanded row button '%s' >= 44 px tall" % fbtn.text)
 	menu.get_parent().free()
 
 	var wardrobe := await _mount_control("res://scenes/ui/wardrobe_screen.tscn") as WardrobeScreen
@@ -337,9 +542,47 @@ func _test_chat_and_menus() -> void:
 	wardrobe.open(AvatarLook.new(), "Lan", &"major_se", false, [])
 	await ticks(2)
 	check(not (wardrobe.get_node("CloseHint") as Control).visible, "A13: Wardrobe hides Esc CloseHint on touch")
+	check((wardrobe.get_node("%Tabs") as Control).size.y >= 44.0, "A13: Wardrobe tabs enlarged to >= 44 px on touch")
 	var wclose := wardrobe.get_node("%Close") as Button
 	check(wclose.size.x >= 44.0 and wclose.size.y >= 44.0, "A13: Wardrobe Close is >= 44x44 px")
+	var change_title := wardrobe.find_child("ChangeTitle", true, false) as TouchHitButton
+	check(change_title != null and _has_min_hit(change_title), "Wardrobe ChangeTitle has >= 44x44 touch hit rect")
+	await _finger_tap(change_title.global_touch_hit_rect().position + Vector2(2.0, 2.0))
+	await ticks(1)
+	check_eq(wardrobe.page, WardrobeScreen.Page.WARDROBE, "Tapping expanded ChangeTitle hit margin switches to WardrobePage")
+	check(_has_min_hit(wardrobe.find_child("RotateLeft", true, false) as Control), "Wardrobe RotateLeft >= 44x44 hit rect")
+	check(_has_min_hit(wardrobe.find_child("Wear", true, false) as Control), "Wardrobe Wear button >= 44x44")
 	wardrobe.get_parent().free()
+
+	var mcard := await _mount_control("res://scenes/ui/mini_card.tscn") as MiniCard
+	mcard.set_touch_enabled(true)
+	var mnotch := {"left": 24.0, "top": 12.0, "right": 20.0, "bottom": 16.0}
+	mcard.apply_safe_area(mnotch)
+	mcard.show_profile({"peer": 8, "name": "Huy", "major": "major_se", "cohort": 2024, "badge": 1, "drl": 50,
+			"friend": "friend", "hidden": false, "common": ["Cùng ngành"]}, Vector2(620, 350))
+	await ticks(2)
+	check(Rect2(32.0, 20.0, 624.0 - 44.0, 344.0 - 28.0).encloses(mcard.get_global_rect()),
+			"MiniCard fits inside notch-inset safe rect (%s)" % mcard.get_global_rect())
+	for cname: String in ["Whisper", "Meet", "Hide", "Block", "Report"]:
+		var mcbtn := mcard.find_child(cname, true, false) as Control
+		check(mcbtn != null and _has_min_hit(mcbtn), "MiniCard %s has >= 44x44 touch hit target" % cname)
+	var hidden_sigs := record(mcard.hide_toggled)
+	var hide_btn := mcard.find_child("Hide", true, false) as TouchHitButton
+	await _finger_tap(Vector2(hide_btn.global_touch_hit_rect().get_center().x, hide_btn.global_touch_hit_rect().position.y + 2.0))
+	check_eq(hidden_sigs, [[8, true]], "Tapping expanded top edge of MiniCard Hide triggers hide_toggled")
+	mcard.get_parent().free()
+
+	var clap := await _mount_control("res://scenes/ui/clap_card.tscn") as ClapCard
+	clap.offer("Minh Khoa", 1)
+	clap.set_touch_enabled(true)
+	await ticks(1)
+	check(not (clap.get_node("%ClapKey") as Control).visible, "ClapCard hides V keycap on touch")
+	check((clap.get_node("%Clap") as Control).size.y >= 44.0, "ClapCard button >= 44 px tall on touch")
+	clap.set_touch_enabled(false)
+	await ticks(1)
+	check((clap.get_node("%ClapKey") as Control).visible and (clap.get_node("%Clap") as Control).size.y == 33.0,
+			"ClapCard restores V keycap and 33 px button on desktop")
+	clap.get_parent().free()
 
 
 func _test_shootout_and_versus_menus() -> void:
@@ -356,6 +599,14 @@ func _test_shootout_and_versus_menus() -> void:
 	pause_btn.pressed.emit()
 	await ticks(1)
 	check(shootout.paused and not (shootout.get_node("Pause/Card/Rows/EscRow") as Control).visible, "A30: ShootoutPause hides EscRow")
+	var spause := shootout.get_node("Pause") as ShootoutPause
+	for pbtn_path: String in ["%Resume", "%Replay", "%Leave"]:
+		check((spause.get_node(pbtn_path) as Control).size.y >= 44.0, "A30: ShootoutPause %s >= 44 px tall on touch" % pbtn_path)
+	spause.set_touch_enabled(false)
+	await ticks(1)
+	check_eq((spause.get_node("%Resume") as Control).size.y, 33.0, "ShootoutPause restores 33 px button height on PC")
+	spause.set_touch_enabled(true)
+	await ticks(1)
 	pause_btn.pressed.emit()
 	await ticks(1)
 	check(not shootout.paused, "A30: Tapping II again resumes Shootout")
@@ -413,6 +664,26 @@ func _test_shootout_and_versus_menus() -> void:
 	await ticks(1)
 	check_eq(shootout.rules.attempts, 1, "Touch release throws shot in Shootout")
 
+	# Focus loss mid-aim pauses and releases _aim_finger so subsequent touch aiming never gets stuck.
+	shootout.start(10, false)
+	await ticks(2)
+	root.push_input(down0, true)
+	await ticks(1)
+	check(shootout.aiming, "Touch starts Shootout aim before focus loss")
+	shootout.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await ticks(1)
+	check(shootout.paused and not shootout.aiming and shootout._aim_finger == -1,
+			"Shootout focus loss pauses and clears touch aim state")
+	shootout.resume()
+	await ticks(1)
+	var down_after := InputEventScreenTouch.new()
+	down_after.index = 2
+	down_after.pressed = true
+	down_after.position = aim_start
+	root.push_input(down_after, true)
+	await ticks(1)
+	check(shootout.aiming, "Touch aiming works cleanly after focus-loss resume")
+
 	# A touch the system takes away (a phone call, an edge gesture) throws nothing; another finger's keeps the aim.
 	shootout.start(10, false)
 	await ticks(2)
@@ -449,6 +720,57 @@ func _test_shootout_and_versus_menus() -> void:
 	check_eq(shootout.rules.attempts, 1, "and the next swipe throws")
 
 	shootout.queue_free()
+	await ticks(1)
+
+	var sresult := await _mount_control("res://scenes/minigames/basketball/shootout_result.tscn") as ShootoutResult
+	sresult.set_touch_enabled(true)
+	sresult.show_weak_spot("Góc phải 3 điểm", 1, 4)
+	await ticks(1)
+	for btn_path: String in ["%Replay", "%Leave", "%PracticeSpot"]:
+		check((sresult.get_node(btn_path) as Button).size.y >= 44.0, "ShootoutResult %s >= 44 px tall on touch" % btn_path)
+	var spot_row := sresult.get_node("%SpotRow") as Control
+	var s_card := sresult.get_node("Card") as Control
+	check(spot_row.get_global_rect().position.y >= s_card.get_global_rect().end.y and spot_row.get_global_rect().end.y <= 360.0,
+			"ShootoutResult 44px SpotRow stays below Card and inside 360 px (%s)" % spot_row.get_global_rect())
+	var prac_hits := record(sresult.practice_requested)
+	var prac_btn := sresult.get_node("%PracticeSpot") as Button
+	await _finger_tap(prac_btn.get_global_rect().end - Vector2(4.0, 3.0))
+	check_eq(prac_hits.size(), 1, "Tapping bottom edge of Tập góc này emits practice_requested")
+	sresult.set_touch_enabled(false)
+	await ticks(1)
+	check_eq(prac_btn.size.y, 33.0, "ShootoutResult restores 33 px Tập góc này when touch is OFF")
+	var sleaves := record(sresult.leave_requested)
+	await tap_action(&"pause")
+	check_eq(sleaves.size(), 1, "ShootoutResult handles Back (&\"pause\") by emitting leave_requested")
+	sresult.get_parent().free()
+
+	# End-to-end BasketballWiring flow: Shootout weak spot -> Tập góc này -> ShootoutScreen practice at weak spot.
+	var bmodes := ModeController.new()
+	var bhost := Control.new()
+	bhost.size = Vector2(640, 360)
+	root.add_child(bhost)
+	var bwiring := BasketballWiring.new(bmodes, bhost)
+	bwiring.settings = local
+	bwiring.open(&"court_main")
+	bwiring._start_shootout(false)
+	var active_shoot := bwiring.screen as ShootoutScreen
+	var weak_spot_name := active_shoot.params.spot_name(2)
+	active_shoot.rules.spot_tries[2] = 4
+	active_shoot.rules.spot_makes[2] = 0
+	active_shoot.rules.attempts = 4
+	bwiring._show_result(active_shoot.rules.summary())
+	await ticks(2)
+	var wired_result := bwiring.screen as ShootoutResult
+	var wprac_btn := wired_result.get_node("%PracticeSpot") as Button
+	check(wprac_btn.size.y >= 44.0 and wired_result.get_node("%SpotLabel").text.contains(weak_spot_name),
+			"BasketballWiring enables 44px touch buttons on ShootoutResult with weak spot")
+	await _finger_tap(wprac_btn.get_global_rect().end - Vector2(4.0, 3.0))
+	await ticks(2)
+	var prac_screen := bwiring.screen as ShootoutScreen
+	check(prac_screen != null and prac_screen.practice and prac_screen.rules.spot_index == 2,
+			"Tapping Tập góc này opens ShootoutScreen in practice at the weak spot")
+	bwiring.close()
+	bhost.queue_free()
 	await ticks(1)
 
 	var mode_menu := await _mount_control("res://scenes/minigames/basketball/versus_mode_menu.tscn") as VersusModeMenu
@@ -499,6 +821,8 @@ func _test_piano_touch_conversion() -> void:
 	check(not (pmenu.get_node("Card/Rows/Hints") as Control).visible, "A23: PianoMenu hides Enter/Esc hints on touch")
 	var tclose := pmenu.get_node("%TouchClose") as Button
 	check(tclose.visible and tclose.size.x >= 44.0 and tclose.size.y >= 44.0, "A23: PianoMenu shows >= 44x44 TouchClose")
+	for path: String in ["%Search", "%Easy", "%Normal", "%Hard", "%Jam", "%Play", "%Duet"]:
+		check(_has_min_hit(pmenu.get_node(path) as Control), "A23: Piano %s has a 44x44 touch target" % path)
 	check(not (pmenu.get_node("%Back") as Control).visible and not (pmenu.get_node("%EscKey") as Control).visible, "A23: Đóng takes the place of Esc and Rời đàn")
 	var top: Array = range(1, 6).map(func(rank: int) -> Dictionary: return {"rank": rank, "name": "Nguyễn Văn An", "score": 9000 - rank})
 	pmenu.online = true
@@ -506,7 +830,8 @@ func _test_piano_touch_conversion() -> void:
 			"rival": {"name": "Bảo Ngọc", "score": 20}, "best": 10})
 	await ticks(2)
 	check_eq(pmenu.board().row_count(), 5, "A23: The song list's leaderboard has five lines, the player's own too")
-	check((pmenu.get_node("Detail") as Control).get_global_rect().end.y <= 354.0, "A23: A full leaderboard stays on the screen")
+	var detail := pmenu.get_node("Detail") as Control
+	check(detail.get_global_rect().end.y <= 354.0, "A23: A full leaderboard stays on the screen (%s)" % detail.get_global_rect())
 	var played := record(pmenu.play_requested)
 	var row0 := (pmenu.get_node("%Songs") as Node).get_child(0) as Button
 	var row1 := (pmenu.get_node("%Songs") as Node).get_child(1) as Button
@@ -521,7 +846,7 @@ func _test_piano_touch_conversion() -> void:
 	await _tap_gui(row0.get_global_rect().get_center())
 	await _tap_gui(row0.get_global_rect().get_center())
 	check_eq(played.size(), 1, "A23: Double-tapping a song row starts play")
-	check_eq(row0.size.y, PianoMenu.TOUCH_ROW_HEIGHT, "A23: Song rows are 40 px tall")
+	check_eq(row0.size.y, PianoMenu.TOUCH_ROW_HEIGHT, "A23: Song rows are 44 px tall")
 	var find := pmenu.get_node("%Search") as LineEdit
 	await _tap_gui(find.get_global_rect().get_center())
 	var bar := pmenu.get_node("TouchComposeBar") as TouchComposeBar
@@ -531,6 +856,25 @@ func _test_piano_touch_conversion() -> void:
 	check_eq(pmenu.shown_songs(), [PianoChart.SONG_IDS[1]] as Array[StringName], "A23: and finds songs while typing")
 	bar._input.text_submitted.emit("canon")
 	check(not bar.visible and pmenu.shown_songs().size() == 1, "A23: Tìm closes it and keeps what it found")
+	# Touch (which Godot also pairs with an emulated mouse click over the now-visible backdrop) keeps the compose bar open.
+	for down: bool in [true, false]:
+		var search_touch := InputEventScreenTouch.new()
+		search_touch.index = 0
+		search_touch.pressed = down
+		search_touch.position = root.get_final_transform() * find.get_global_rect().get_center()
+		Input.parse_input_event(search_touch)
+		Input.flush_buffered_events()
+		await ticks(1)
+	var emu_backdrop := InputEventMouseButton.new()
+	emu_backdrop.button_index = MOUSE_BUTTON_LEFT
+	emu_backdrop.pressed = true
+	emu_backdrop.device = InputEvent.DEVICE_ID_EMULATION
+	emu_backdrop.position = find.get_global_rect().get_center()
+	emu_backdrop.global_position = emu_backdrop.position
+	root.push_input(emu_backdrop, true)
+	await ticks(1)
+	check(bar.is_open_for(find), "A23: TouchComposeBar stays open past DEVICE_ID_EMULATION backdrop click")
+	bar.dismiss(true)
 	pmenu.get_parent().free()
 
 	var local := LocalSettings.new(TEST_SETTINGS)
@@ -566,7 +910,8 @@ func _test_classroom_touch_conversion() -> void:
 	scr.show_state({"phase": "lobby", "subject": "Tin học đại cương", "subject_name": "Tin học đại cương", "real": 1, "bots": 5, "min_class": 12, "ends_in_ms": 5000, "capacity": 36}, true, false)
 	await ticks(1)
 	var leave_btn := scr._layer.get_node_or_null("TouchLeaveBtn") as Button
-	check(leave_btn != null and leave_btn.text == "Rời lớp", "A39: Touch mode shows tappable Rời lớp button")
+	check(leave_btn != null and leave_btn.text == "Rời lớp" and leave_btn.size.y >= 44.0,
+			"A39: Touch mode shows >= 44 px tall Rời lớp button")
 	if leave_btn != null:
 		leave_btn.pressed.emit()
 	check_eq(leaves.size(), 1, "A39: TouchLeaveBtn emits leave_requested")
@@ -576,6 +921,14 @@ func _test_classroom_touch_conversion() -> void:
 	await ticks(1)
 	check_eq(scr._tiles[0].size, Vector2(290, 42), "A27: Answer tile is 290x42 on touch")
 	check(not scr._tiles[0].get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text == "1"), "A27: Answer tile hides 1–4 keycap label")
+	check(scr._layer.find_children("*", "Label", true, false).any(func(n: Node) -> bool: return (n as Label).text == "Chạm đáp án bên dưới"),
+			"Classroom round 1 choice prompt drops phím/chuột on touch")
+	scr.touch_override = 0
+	scr.show_choices({"number": 1, "choices": ["1", "2", "3", "4"], "answer_ms": 5000})
+	await ticks(1)
+	check(scr._layer.find_children("*", "Label", true, false).any(func(n: Node) -> bool: return (n as Label).text == "Chọn đáp án: phím 1–4 hoặc bấm chuột"),
+			"Classroom round 1 choice prompt restores PC text when touch is OFF")
+	scr.touch_override = 1
 
 	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
 	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
@@ -590,6 +943,62 @@ func _test_classroom_touch_conversion() -> void:
 	scr.show_roll_call({"number": 2, "names": ["Lan"], "me": true, "ms": 3000})
 	await ticks(1)
 	check(scr._present_button != null and scr._present_button.text == "Có!" and scr._present_button.size.y >= 40.0, "Roll call uses Có! >= 40 px without Space hint")
+
+	var notch := {"left": 30.0, "top": 10.0, "right": 20.0, "bottom": 10.0}
+	var safe_rect := Rect2(30.0, 10.0, 590.0, 340.0)
+	scr.show_state({"phase": "lobby", "subject": "net", "subject_name": "Mạng máy tính", "real": 1, "bots": 5, "min_class": 12, "ends_in_ms": 5000, "capacity": 36}, true, false)
+	scr.apply_safe_area(notch)
+	scr.apply_safe_area(notch)
+	await ticks(1)
+	var grades_frame := scr._grade_rows.get_parent() as Control
+	var lobby_leave := scr._layer.get_node("TouchLeaveBtn") as Control
+	check(safe_rect.encloses(grades_frame.get_global_rect()), "Classroom lobby grade book stays inside safe area (%s)" % grades_frame.get_global_rect())
+	check(safe_rect.encloses(lobby_leave.get_global_rect()), "Classroom lobby TouchLeaveBtn stays inside safe area (%s)" % lobby_leave.get_global_rect())
+
+	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
+	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
+	scr.show_teacher("Thầy Biến", "Câu này dễ lắm!")
+	await ticks(1)
+	var hand_rect := scr._hand_button.get_global_rect()
+	var teacher_rect := scr._teacher_bar.get_global_rect()
+	var leave_rect := (scr._layer.get_node("TouchLeaveBtn") as Control).get_global_rect()
+	check(safe_rect.encloses(hand_rect), "Classroom hand button moves clear of right/bottom cutout (%s)" % hand_rect)
+	check(safe_rect.encloses(teacher_rect), "Classroom teacher bar stays clear of left/right/bottom cutouts (%s)" % teacher_rect)
+	check(not leave_rect.intersects(teacher_rect), "Classroom TouchLeaveBtn and teacher bar stay separated (%s vs %s)" % [leave_rect, teacher_rect])
+	check(scr._tiles.all(func(t: Button) -> bool: return safe_rect.encloses(t.get_global_rect()) and not t.get_global_rect().intersects(hand_rect)),
+			"Classroom tiles stay inside safe area and clear of hand button")
+
+	scr.show_result({"total": 10, "correct": 7, "passed": true, "rank": 1, "score": 5000, "top": [], "next_ms": 10000,
+			"missed": [{"number": 1, "text": "1+1?", "picked": 0, "answer": 1, "choices": ["1", "2", "3", "4"]}]})
+	scr.show_grades({"week": {"top": [
+		{"rank": 1, "name": "Lan", "score": 5000, "mine": true},
+		{"rank": 2, "name": "Minh", "score": 4500},
+		{"rank": 3, "name": "Huy", "score": 4000},
+		{"rank": 4, "name": "Vy", "score": 3500},
+		{"rank": 5, "name": "An", "score": 3000},
+	], "own": {"rank": 1, "score": 5000}}, "all": {}})
+	await ticks(2)
+	var review_btn := scr._layer.find_children("*", "Button", true, false).filter(func(b: Node) -> bool:
+		return (b as Button).text.begins_with("Xem lại"))[0] as Button
+	check(safe_rect.encloses(scr._result_board.get_global_rect()), "Classroom result board stays inside safe area (%s)" % scr._result_board.get_global_rect())
+	check(safe_rect.encloses(review_btn.get_global_rect()), "Classroom review button stays inside safe area (%s)" % review_btn.get_global_rect())
+	check(not review_btn.get_global_rect().intersects(scr._result_board.get_global_rect()),
+			"Classroom review button clears result board footer (%s vs %s)" % [review_btn.get_global_rect(), scr._result_board.get_global_rect()])
+
+	# Top bar with long subject name + status chip stays within frame width inside notched safe area.
+	scr.show_question({"number": 10, "total": 10, "round": 2, "subject_name": "Kiến trúc máy tính và hệ điều hành", "text": "Câu hỏi kiểm tra tràn viền?"})
+	scr.show_choices({"number": 10, "choices": ["A", "B", "C", "D"], "hand_ms": 5000})
+	scr._show_status(ClassroomScreen.TIME_UP, ClassroomScreen.INK, ClassroomScreen.HIGHLIGHT)
+	await ticks(1)
+	var q_frame := scr._status_label.get_parent().get_parent().get_parent().get_parent() as Control
+	check(q_frame.get_global_rect().encloses(scr._status_label.get_global_rect()) and q_frame.size.x <= 590.0,
+			"Classroom long subject + status chip stay enclosed inside notched question frame (%s)" % q_frame.get_global_rect())
+
+	scr.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
+	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
+	await ticks(1)
+	check_eq(scr._hand_button.position, Vector2(560, 284), "Classroom restores base hand button position when safe area clears")
 
 	scr.queue_free()
 	await ticks(1)

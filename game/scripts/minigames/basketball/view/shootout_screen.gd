@@ -147,8 +147,11 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
-	if what in LEFT_NOTICES and rules != null:
-		pause()
+	if what in LEFT_NOTICES:
+		if aiming:
+			_cancel_aim()
+		if rules != null and rules.running:
+			pause()
 
 
 ## The player's chip on the HUD (ShootoutHud.show_player).
