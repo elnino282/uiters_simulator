@@ -1,0 +1,86 @@
+# CI on CircleCI's free plan (docs/TESTING_STRATEGY.md). No secrets and no contexts: it runs pull request code and deploys nothing.
+# The project's trigger: "PR opened or pushed to, default branch and tag pushes" (a job without a tag filter ignores tags).
+version: 2.1
+
+commands:
+  prepare:
+    description: The files to test; ends the job, green, when they need no check or the same files already passed it.
+    parameters:
+      check:
+        type: string
+    steps:
+      - checkout:
+          method: full
+      - run:
+          name: Merge with main, see what changed
+          command: bash tools/circleci_prepare.sh << parameters.check >> /tmp/ci
+      - restore_cache:
+          name: Did these files already pass?
+          key: passed-v1-<< parameters.check >>-{{ checksum "/tmp/ci/tree" }}
+      - run:
+          name: Stop here if there is nothing to check
+          command: |
+            if [ -e /tmp/ci/skip ] || [ -e /tmp/ci/passed ]; then circleci-agent step halt; fi
+  remember:
+    description: These files passed (a merge with the same files is not tested again).
+    parameters:
+      check:
+        type: string
+    steps:
+      - run: mkdir -p /tmp/ci && touch /tmp/ci/passed
+      - save_cache:
+          key: passed-v1-<< parameters.check >>-{{ checksum "/tmp/ci/tree" }}
+          paths: [/tmp/ci/passed]
+
+jobs:
+  assets:
+    docker:
+      - image: cimg/python:3.11.18
+    resource_class: small
+    environment:
+      GIT_LFS_SKIP_SMUDGE: "1"
+    steps:
+      - prepare:
+          check: assets
+      - run: python -m pip install -r tools/requirements-dev.txt
+      - run: bash tools/run_python_checks.sh
+      - remember:
+          check: assets
+
+  headless:
+    docker:
+      - image: cimg/python:3.11.18
+    resource_class: medium
+    environment:
+      GIT_LFS_SKIP_SMUDGE: "1"
+      # The same release and checksum as .github/workflows/validate.yml.
+      GODOT_RELEASE: 4.7.2-stable
+      GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
+      GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+    steps:
+      - prepare:
+          check: headless
+      - restore_cache:
+          key: godot-v1-4.7.2-stable-linux-x86_64
+      - run:
+          name: Pinned Godot editor
+          command: |
+            if [ ! -f "$HOME/godot/$GODOT_BIN" ]; then
+              curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/$GODOT_BIN.zip"
+              echo "$GODOT_SHA512  /tmp/godot.zip" | sha512sum -c -
+              python3 -m zipfile -e /tmp/godot.zip "$HOME/godot"
+            fi
+            chmod +x "$HOME/godot/$GODOT_BIN"
+      - save_cache:
+          key: godot-v1-4.7.2-stable-linux-x86_64
+          paths: [~/godot]
+      - run:
+          name: Godot checks
+          no_output_timeout: 15m
+          command: python3 tools/run_godot_suites.py --godot "$HOME/godot/$GODOT_BIN" --jobs 2 --timeout 600
+      - remember:
+          check: headless
+
+workflows:
+  ci:
+    jobs: [assets, headless]
