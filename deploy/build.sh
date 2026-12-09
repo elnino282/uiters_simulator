@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds one release into a folder: the "Web Hosted" export (precompressed) and the "Linux Server" export.
 #   deploy/build.sh <stage_dir> <version>
-# deploy/deploy.sh calls it on the Mac before uploading; .github/workflows/build.yml calls it on every push to main and
+# deploy/deploy.sh calls it on the Mac before uploading; .github/workflows/build.yml calls it for every v* tag and
 # keeps the folder as a CI artifact. Env: GODOT (the Godot 4.7.2 editor with its 4.7.2 export templates installed).
 # Writes <stage>/web (index.html/.wasm/.pck/.js, their .gz and, with brotli installed, .br; opening/logo.png;
 # privacy.html; VERSION), <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.

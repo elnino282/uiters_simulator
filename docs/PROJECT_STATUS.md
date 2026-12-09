@@ -158,8 +158,8 @@ nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ c�
 trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Chưa thử trên điện thoại thật.
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
-`validate.yml` chia 3 shard (job `headless` là check bắt buộc), gồm cả check bản xuất Web; `assets.yml` chạy các check
-Python. `build.yml` dựng bản phát hành ở mỗi lần push lên `main` (giữ artifact 14 ngày, không deploy).
+`validate.yml` chạy hai suite một lúc trong một job (`headless`, check bắt buộc), gồm cả check bản xuất Web; `assets.yml` chạy các check
+Python. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy). Merge trùng nội dung PR đã đạt thì không chạy lại.
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` dựng trên máy Mac, tải lên, kích hoạt và tự rollback
@@ -206,7 +206,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 `game/tests/suites.txt` có 149 check Godot. Lần chạy đủ gần nhất ở máy là trước khi có bida (macOS, Godot 4.7.2, gồm
 check bản xuất Web): đạt. Mười suite bida cùng các suite mạng, shell và minigame mà bida đụng tới đã chạy riêng và đạt;
-cả danh sách chạy trên CI của mỗi PR, trong 3 shard. Các check Python đạt. Chạy ở máy:
+cả danh sách chạy trên CI của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
 ## Lỗi đã biết

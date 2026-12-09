@@ -42,15 +42,17 @@ checks there.
 - **Required checks** (ruleset `protect-main`): `assets` (`assets.yml`, the Python checks) and `headless`
   (`validate.yml`). Both workflows run on pull requests and on pushes to `main` only (no second run per push to a PR
   branch); a newer push to a pull request cancels the older run.
-- **Godot checks** (`validate.yml`): `tools/run_godot_suites.py` runs `game/tests/suites.txt` in three parallel
-  shards (`godot (1/3)` … `(3/3)`), balanced by each check's measured seconds; every shard imports first. Every check
-  runs even after one fails, and each failure is an annotation on the pull request. The `headless` job passes when
-  all shards pass. A pull request that changes only documentation (`docs/`, `*.md`) skips the shards and `headless`
-  still passes (no Godot check reads those files). `assets.yml` runs on every pull request, documentation included.
+- **Godot checks** (`validate.yml`): `tools/run_godot_suites.py --jobs 2` runs `game/tests/suites.txt` in one job,
+  because GitHub bills each job by the started minute. The import, the builder checks and the export run alone; then two
+  suites at a time, the longest first, each worker with its own `user://`. A suite must not need the machine to itself.
+  Every check runs even after one fails, and each failure is an annotation on the pull request.
+- **Skipped repeats** (`tools/ci_scope.py`, decided on merge commits only; any doubt runs the check): `headless` passes
+  at once when only documentation (`docs/`, `*.md`) changed, as no Godot check reads those files; on `main`, both
+  checks do when the merge has exactly the files of a pull request commit that passed them.
 - **`--only` filters by substring** of each check's label and arguments and always keeps the import. A filter that
   matches nothing runs only the import and passes, so check the selection with `--only <text> --list` first.
-- **Release build** (`build.yml`): every push to `main` (or a manual run) builds the release with `deploy/build.sh`
-  (the 4.7.2 Web and Linux templates, cached) and keeps it as the artifact `uiters-<version>` for 14 days. It
+- **Release build** (`build.yml`): every `v*` tag (or a manual run) builds the release with `deploy/build.sh`
+  (the 4.7.2 Web and Linux templates, cached) and keeps it as the artifact `uiters-<version>` for 3 days. It
   deploys nothing ([DEPLOYMENT.md](DEPLOYMENT.md)).
 - The Godot editor and the export templates are cached by version (`actions/cache`).
 
@@ -101,7 +103,7 @@ runs green in CI.
 | 7 | ~~Save/load serialization~~ | Dropped: there is no local save. Server data is covered by the account and score suites. | — | — |
 | 8 | Data integrity | Unique stable IDs. Every quest target refers to an existing NPC or location. No dangling `.tres` references. | GDScript test over `res://data/{npcs,quests,dialogue}` | With data |
 | 9 | Regression | All existing suites stay green, and generated scenes stay fresh | Existing CI. | Every change |
-| 10 | **Web export** | The build exports and boots in desktop and mobile browsers. JSON data loads. No console errors. Vietnamese glyphs render. | CI: `export_overrides_check.gd` on the exported pack; `build.yml` builds the Web and server release on `main`. By hand: the deployed site. | Every change (CI), each release (by hand) |
+| 10 | **Web export** | The build exports and boots in desktop and mobile browsers. JSON data loads. No console errors. Vietnamese glyphs render. | CI: `export_overrides_check.gd` on the exported pack; `build.yml` builds the Web and server release for `v*` tags. By hand: the deployed site. | Every change (CI), each release (by hand) |
 | 11 | Manual playtest | Feel, readability, input | [PLAYTEST.md](PLAYTEST.md) and the playtest section of each feature doc | Each feature |
 
 ## Conventions for new GDScript tests
@@ -113,6 +115,6 @@ runs green in CI.
   non-zero on failure.
 - Tests build their own fixtures (as `player_day2_test.gd` does) unless they
   test the real main scene on purpose.
-- Every new suite is added to `game/tests/suites.txt` in the same PR (CI runs that list in three shards).
+- Every new suite is added to `game/tests/suites.txt` in the same PR (CI runs that list).
 - Report the exact command and its summary line in the PR. Name every suite
   that was not run.
