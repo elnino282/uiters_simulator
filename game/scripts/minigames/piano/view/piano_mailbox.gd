@@ -56,16 +56,24 @@ func focus_default() -> void:
 	((_rows.get_child(0) if _rows.get_child_count() > 0 else %Back) as Control).grab_focus()
 
 
-## `rows`: [id, text, highlighted]. The focused row keeps the focus when the list comes again.
+## `rows`: [id, text, highlighted]. The focused row (by its id) keeps the focus when the list comes again.
 func _fill(rows: Array[Array], empty: String) -> void:
-	var focused := -1
+	# The focus stays on the row of the same id, wherever it is now; when that row is gone it goes to Quay lại, never
+	# to another row (Enter would choose somebody else).
+	var focused := 0
+	var had_focus := false
 	for child in _rows.get_children():
 		if (child as Control).has_focus():
-			focused = child.get_index()
+			focused = int(child.get_meta(&"row_id", 0))
+			had_focus = true
 		_rows.remove_child(child)
 		child.queue_free()
+	var keep: Button = null
 	for row in rows:
 		var button := Button.new()
+		button.set_meta(&"row_id", int(row[0]))
+		if had_focus and int(row[0]) == focused:
+			keep = button
 		button.text = row[1]
 		button.clip_text = true
 		button.custom_minimum_size = Vector2(0, ROW_HEIGHT)
@@ -74,8 +82,9 @@ func _fill(rows: Array[Array], empty: String) -> void:
 		_rows.add_child(button)
 	(%Empty as Label).text = empty
 	(%Empty as Label).visible = rows.is_empty()
-	if focused >= 0 and _rows.get_child_count() > 0:
-		(_rows.get_child(mini(focused, _rows.get_child_count() - 1)) as Control).grab_focus()
+	if had_focus:
+		var target: Control = keep if keep != null else (%Back as Control)
+		target.grab_focus()
 
 
 func _input(event: InputEvent) -> void:
