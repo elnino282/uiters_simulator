@@ -1,4 +1,4 @@
-"""tools/ci_scope.py and tools/circleci_prepare.sh (which checks CI may skip) and the --jobs option of tools/run_godot_suites.py."""
+"""tools/ci_scope.py and tools/circleci_prepare.sh (which checks CI may skip), tools/ci_local.sh, and the --jobs option of tools/run_godot_suites.py."""
 from __future__ import annotations
 
 import contextlib
@@ -220,6 +220,120 @@ class JobsTest(unittest.TestCase):
     def test_a_failed_suite_does_not_stop_the_others(self) -> None:
         for jobs in (1, 2):
             self.assertEqual(len(self.run_steps(jobs, "long")[1]), len(self.STEPS))
+
+
+class LocalTest(ScopeRepo):
+    """tools/ci_local.sh in a clone, with checks, Godot and gh that only write down that they ran."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.base = Path.cwd()
+        stubs = self.base / ".git/stubs"
+        stubs.mkdir()
+        for name, text in {"godot": "echo 4.7.2.stable", "python": "exit 0", "gh": f'echo "$*" >> "{self.base}/.git/gh.log"'}.items():
+            (stubs / name).write_text(f"#!/bin/sh\n{text}\n", encoding="utf-8")
+            (stubs / name).chmod(0o755)
+        patch = mock.patch.dict(os.environ, {"PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}", "GODOT": str(stubs / "godot")})
+        patch.start()
+        self.addCleanup(patch.stop)
+        Path("tools").mkdir()
+        for name in ("ci_scope.py", "ci_local.sh", "circleci_prepare.sh"):
+            shutil.copy(ROOT / "tools" / name, f"tools/{name}")
+        Path("tools/run_python_checks.sh").write_text("test ! -e game/bad.gd\n", encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "tools")
+        self.git("checkout", "-qb", "pr")
+
+    def local(self, *args: str, email: str = "t@example.org", unpushed: bool = False) -> tuple[int, list[str]]:
+        """The exit code and the statuses sent, as "check state"."""
+        subprocess.run(["git", "clone", "-q", "-b", "pr", ".", ".git/clone"], check=True, capture_output=True)
+        self.git("-C", ".git/clone", "config", "user.email", email)
+        if unpushed:
+            self.git("-C", ".git/clone", "commit", "-q", "--allow-empty", "-m", "x")
+        done = subprocess.run(["bash", "tools/ci_local.sh", *args], cwd=".git/clone", capture_output=True, encoding="utf-8")
+        self.log = done.stdout + done.stderr
+        trees = subprocess.run(["git", "-C", ".git/clone", "worktree", "list"], check=True, capture_output=True, encoding="utf-8")
+        self.assertEqual(len(trees.stdout.splitlines()), 1, "the temporary worktree is gone")
+        sent = Path(".git/gh.log")
+        lines = sent.read_text(encoding="utf-8").splitlines() if sent.exists() else []
+        return done.returncode, [" ".join(w.split("=")[1] for w in l.split() if w.startswith(("context=", "state="))) for l in lines]
+
+    PENDING = ["mac/assets pending", "mac/headless pending"]
+
+    def test_both_pass(self) -> None:
+        self.commit("game/c.gd")
+        self.assertEqual(self.local(), (0, self.PENDING + ["mac/assets success", "mac/headless success"]))
+
+    def test_one_fails_and_the_other_still_runs(self) -> None:
+        self.commit("game/bad.gd")
+        self.assertEqual(self.local(), (1, self.PENDING + ["mac/assets failure", "mac/headless success"]))
+
+    def test_a_conflict_fails_both(self) -> None:
+        self.commit("game/a.gd")
+        self.git("checkout", "-q", "main")
+        Path("game/a.gd").write_text("another\n", encoding="utf-8")
+        self.git("commit", "-qam", "x")
+        self.git("checkout", "-q", "pr")
+        self.assertEqual(self.local(), (1, self.PENDING + ["mac/assets failure", "mac/headless failure"]))
+
+    def test_other_peoples_commits_need_trust(self) -> None:
+        self.commit("game/c.gd")
+        self.assertEqual(self.local(email="me@example.org"), (2, []))
+        self.assertIn("--trust", self.log)
+
+    def test_trust(self) -> None:
+        self.commit("game/c.gd")
+        self.assertEqual(self.local("--trust", "--no-status", email="me@example.org"), (0, []))
+
+    def test_an_unpushed_commit_has_no_status(self) -> None:
+        self.commit("game/c.gd")
+        self.assertEqual(self.local(unpushed=True), (2, []))
+        self.assertIn("not pushed", self.log)
+
+
+class AtomsTest(unittest.TestCase):
+    """The names and the report that .circleci/test-suites.yml relies on."""
+
+    def test_every_check_has_its_own_name(self) -> None:
+        steps = suites.read_steps()[1:]
+        atoms = [s.atom for s in steps]
+        self.assertEqual(len(set(atoms)), len(atoms))
+        for atom in atoms:
+            self.assertNotRegex(atom, r"\s")
+            if atom.endswith(".gd"):
+                self.assertTrue((ROOT / atom).is_file(), atom)
+
+    def run_main(self, *args: str) -> tuple[int, str]:
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["run_godot_suites.py", *args]), contextlib.redirect_stdout(out):
+            return suites.main(), out.getvalue()
+
+    def test_discover_prints_names_only(self) -> None:
+        code, out = self.run_main("--atoms")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.split(), [s.atom for s in suites.read_steps()[1:]])
+
+    def test_run_some_and_report(self) -> None:
+        wanted = ["game/tests/net_test.gd", "game/tests/chat_test.gd"]
+
+        def run_step(_godot: str, step: suites.Step, _timeout: float, _env: dict | None = None) -> suites.Result:
+            ok = step.atom != wanted[1]
+            return suites.Result(step, ok, 1.5, "" if ok else "exit 1", "" if ok else "\x1b[31mred <&> đỏ")
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(suites, "run_step", run_step):
+            path = Path(tmp) / "new" / "out.xml"
+            code, _out = self.run_main("--junit", str(path), "--run-atoms", *wanted)
+            cases = suites.ET.parse(path).getroot().findall("testcase")
+        self.assertEqual(code, 1)
+        self.assertEqual({c.get("file") for c in cases}, set(wanted), "and not the import")
+        failures = {c.get("file"): c.find("failure") for c in cases}
+        self.assertIsNone(failures[wanted[0]])
+        self.assertEqual(failures[wanted[1]].get("message"), "exit 1")
+        self.assertEqual(failures[wanted[1]].text, "[31mred <&> đỏ")
+
+    def test_an_unknown_name_is_refused(self) -> None:
+        with self.assertRaises(SystemExit):
+            self.run_main("--run-atoms", "game/tests/nothing.gd")
 
 
 if __name__ == "__main__":

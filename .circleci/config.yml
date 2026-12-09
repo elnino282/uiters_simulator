@@ -77,7 +77,14 @@ jobs:
       - run:
           name: Godot checks
           no_output_timeout: 15m
-          command: python3 tools/run_godot_suites.py --godot "$HOME/godot/$GODOT_BIN" --jobs 2 --timeout 600
+          command: GODOT="$HOME/godot/$GODOT_BIN" circleci testsuite run "godot"
+      - run:
+          name: Were all checks run? (a rerun of failed tests runs only some, maybe on a newer main)
+          command: |
+            all="$(python3 tools/run_godot_suites.py --atoms | wc -l)"
+            ran="$(cat test-reports/*.xml | grep -o '<testcase' | wc -l)"
+            echo "$ran of $all"
+            if [ "$ran" != "$all" ]; then circleci-agent step halt; fi
       - remember:
           check: headless
 

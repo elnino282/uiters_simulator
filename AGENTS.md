@@ -114,6 +114,8 @@ the `_console.exe` variant, so headless output is captured); never download anot
   and the builder freshness checks. It fails a check on a non-zero exit, a `SCRIPT ERROR` or a suite without its
   summary line. `--only <text>` keeps the import plus the checks whose label or arguments contain the text; `--list`
   prints the selection without running it.
+- **Everything, as CI does** (only when the user asks): `tools/ci_local.sh` tests the pushed commit merged with `main` and
+  posts the results to GitHub; `--no-status` posts nothing.
 
 Run only the checks of what the change adds or alters. CI runs everything on the pull request before it can merge:
 - **Markdown only:** check the content against the code, that relative links resolve, and `git diff --check`. CI
