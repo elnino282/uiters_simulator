@@ -618,6 +618,38 @@ func _test_finder() -> void:
 	check(not panel.is_finding() and panel.is_open() and input.text == "đang viết dở", "Esc leaves the search first, not the box")
 	await _press(&"pause")
 	check(not panel.is_open(), "and then closes the box")
+	# The mark stays on the friend when the list is sorted again, and never moves to another friend by itself.
+	var all_online := {5: true, 6: false, 7: true, 8: true}
+	var all_names := {5: "Minh Anh", 6: "Lan", 7: "Đức", 8: "Lan"}
+	panel.open()
+	await ticks(2)
+	await _press(&"ui_focus_next")
+	input.text = ""
+	input.text_changed.emit(input.text)
+	await _press(&"ui_down")
+	check_eq(rows.call(), ["Đức", "> Lan", "Minh Anh", "Lan · ngoại tuyến"], "Down marks the online Lan")
+	panel.set_friends({5: true, 6: false, 7: false, 8: true}, all_names)
+	check_eq(rows.call(), ["> Lan", "Minh Anh", "Đức · ngoại tuyến", "Lan · ngoại tuyến"], "A friend going offline sorts the list again: the mark follows Lan")
+	input.text_submitted.emit(input.text)
+	check_eq(panel.whisper_target(), 8, "Enter opens the friend marked, not the one now on that row")
+	panel.select(ChatPanel.ROOM)
+	panel.set_friends(all_online, all_names)
+	await _press(&"ui_focus_next")
+	input.text = ""
+	input.text_changed.emit(input.text)
+	await _press(&"ui_down")
+	panel.set_friends({5: true, 6: false, 7: true}, {5: "Minh Anh", 6: "Lan", 7: "Đức"})
+	check_eq(rows.call(), ["Đức", "Minh Anh", "Lan · ngoại tuyến"], "The marked friend leaving the list leaves no mark")
+	input.text_submitted.emit(input.text)
+	check(panel.is_finding() and panel.whisper_target() == ChatPanel.ROOM, "Enter then opens nobody")
+	await _press(&"ui_focus_next")
+	check(panel.is_finding() and panel.whisper_target() == ChatPanel.ROOM, "nor does Tab")
+	await _press(&"ui_down")
+	check_eq(rows.call(), ["> Đức", "Minh Anh", "Lan · ngoại tuyến"], "Down chooses again, from the top")
+	panel.set_friends(all_online, all_names)
+	await _press(&"pause")
+	await _press(&"pause")
+	check(not panel.is_open(), "Esc twice closes the search and the box")
 	# Touch: the Riêng button and a tap on a name.
 	panel.set_touch_enabled(true)
 	panel.open()
