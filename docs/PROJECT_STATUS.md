@@ -133,7 +133,7 @@ khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và c
 lực, bảng xoáy, chuột, bàn phím và cảm ứng, 9 âm thanh tổng hợp. Đấu máy khi online lưu `pool_npc`. Online: server chạy
 trận, 30 giây mỗi cú, rớt mạng thì ghế được giữ 45 giây và vào lại nhận nguyên bàn, Rời trận là thua, đấu lại đổi người
 phá, trận lưu là `pool` (không Elo) và cộng ĐRL; cần `NetProtocol.VERSION` 18 nên server và bản Web phải deploy cùng
-lúc. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web và chơi thử trên điện thoại,
+lúc. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web trên điện thoại (máy bàn đã đạt ngưỡng) và chơi thử trên điện thoại,
 thử thách ngày, Elo, lời mời, xem trận. Chưa ai chơi bằng tay, kể cả trận online. Chi tiết: [POOL.md](POOL.md).
 
 **Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 30 bài có quyền rõ ràng, ghi trong `MUSIC_CREDITS.md` (thêm hoặc gỡ bằng `tools/piano_song.py`; bài chưa xác minh quyền bị chặn ở CI và khi build; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
@@ -198,7 +198,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); art đã duyệt |
 | TB | Sân khấu mini và nội thất Tòa B (PD-091): tầng G, tầng 1 chưa mở | Đã dựng, art đã duyệt; tầng 1 chờ dữ liệu khảo sát |
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; bida xem dòng PL; bi lắc, bóng bàn chưa làm; tầng 3 chờ dữ liệu |
-| PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Code xong: đấu máy, online 1v1 có giữ chỗ và đấu lại, âm thanh; chưa deploy; còn khung Figma, art chính thức, đo bản Web, chơi thử bằng tay |
+| PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Code xong: đấu máy, online 1v1 có giữ chỗ và đấu lại, âm thanh; chưa deploy; bản Web máy bàn đạt ngưỡng; còn khung Figma, art chính thức, đo trên điện thoại, chơi thử bằng tay |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area đa HUD, `BadmintonTouchHud`, fallback ngoại tuyến, preset Android) và đăng nhập Google trên Android đã có, còn chờ khóa phát hành và thử máy thật |
