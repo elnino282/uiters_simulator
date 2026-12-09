@@ -80,6 +80,11 @@ func _test_versus_touch_hud() -> void:
 	screen.pause()
 	await ticks(1)
 	check(not touch_hud.visible, "VersusTouchHud hides when match is paused")
+	var pause_menu := screen._pause as VersusPause
+	for path: String in ["%Resume", "%HowTo", "%Settings", "%Leave"]:
+		var btn := pause_menu.get_node(path) as Button
+		check(btn.size.y >= 44.0 and pause_menu.get_global_rect().encloses(btn.get_global_rect()),
+				"Basketball pause %s is at least 44 px tall and on screen" % path)
 	screen.resume()
 	await ticks(1)
 	check(touch_hud.visible, "VersusTouchHud returns on resume")
