@@ -6,7 +6,8 @@
 script = ExtResource("1_areas")
 areas = Dictionary[StringName, Rect2]({
 &"loc_basketball_court_1": Rect2(390, -1975, 176, 179),
-&"loc_basketball_court_2": Rect2(236, -2122, 176, 179)
+&"loc_basketball_court_2": Rect2(236, -2122, 176, 179),
+&"loc_basketball_court_3": Rect2(-1866, -2142, 253, 247)
 })
 margin = 64.0
-metadata/note = "Bounding boxes of ground v02 polygons court_or_plaza_f087a84d and court_or_plaza_ea31bca0 (CAMPUS_REFERENCE.md); placement unverified. The signs stand up to 19 px outside their boxes and [E] reaches 32 px around a sign, so the margin covers both (CourtSigns.all_at_court)."
+metadata/note = "Bounding boxes of ground v02 polygons court_or_plaza_f087a84d, court_or_plaza_ea31bca0 and court_or_plaza_96fd0bea (CAMPUS_REFERENCE.md); placement unverified. The signs stand up to 19 px outside their boxes and [E] reaches 32 px around a sign, so the margin covers both (CourtSigns.all_at_court)."

@@ -21,6 +21,7 @@ const SAFE := Rect2(8, 8, 624, 344)
 const COURTS := {
 	&"loc_basketball_court_1": Rect2(390, -1975, 176, 179),
 	&"loc_basketball_court_2": Rect2(236, -2122, 176, 179),
+	&"loc_basketball_court_3": Rect2(-1866, -2142, 253, 247),
 }
 const MENU_TEXT := {
 	"BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Sân bóng rổ", "ShootoutCard/Rows/Title": "Ném bóng",
@@ -121,7 +122,7 @@ func _check_screen(screen: Control, copy: Dictionary, label: String) -> void:
 func _test_entries() -> void:
 	var facade := game.level_host.facade()
 	var courts := facade.minigame_entries.filter(func(entry: MinigameEntry) -> bool: return entry.game_id == &"basketball")
-	check_eq(courts.size(), 2, "The campus has two basketball entries")
+	check_eq(courts.size(), 3, "The campus has three basketball entries")
 	var places := load("res://data/minigames/basketball/courts.tres") as CourtAreas
 	for entry: MinigameEntry in courts:
 		check(COURTS.has(entry.court_id), "%s opens basketball at a court" % entry.name)

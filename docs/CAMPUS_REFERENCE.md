@@ -214,6 +214,14 @@ overlay (PD-031) from these two records of `game/data/campus/ground_v02_surfaces
 | `court_or_plaza_f087a84d` | (478, -1886) | x 390…566, y -1975…-1796 | (-3.8, 6.2) | `loc_basketball_court_1` |
 | `court_or_plaza_ea31bca0` | (324, -2032) | x 236…412, y -2122…-1943 | (-3.0, 6.2) | `loc_basketball_court_2` |
 
+Third basketball court (2026-12-09): **"sân đối diện cầu lông là sân bóng rổ – chủ dự án xác nhận 09/12/2026"**. The
+owner named the long court surface across the paved path from the badminton courts, by Nhà ăn, on a screenshot of the
+campus scene. It is ground v02 polygon `court_or_plaza_96fd0bea` (centre (-1739, -2018), bounding box x -1866…-1613,
+y -2142…-1895, about 266 × 87 px along a line turned 0.762 rad); the model draws a centre circle and a notch at each end
+in it. No other source shows its use, so `loc_basketball_court_3` has `placement_verified = false`. Its lines and hoop
+stands (`BasketballCourtMarkings3`, `basketball_court_markings_large.tscn`) and the entry at a sign on the paving by the
+court's south corner (-1648, -1868) are game choices.
+
 Badminton courts (2026-11-27): **"2 bãi sân cầu lông – chủ dự án xác nhận 27/11/2026"**. The owner pointed at two of
 the court surfaces by Nhà phục vụ sinh viên on a screenshot of the campus scene ("hai sân bên trái màu xanh"). The
 panoramas 26–29 show blue badminton surfaces on concrete somewhere in this group (`docs/campus/APPEARANCE_EVIDENCE.md`),
@@ -267,7 +275,8 @@ How they were matched to Tòa C:
   "court rectangle with markings in the model". The model's three `court_marking` records (`court_marking_3ca4a2c7`,
   `_91f0c819`, `_944c36d8`) fall inside `f087a84d`.
 - These are the only two court surfaces near Tòa C. The other `court` records (`1355dcb5`, `1736d837`, `22ede3f7`,
-  `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên. The former court
+  `5c441083`, `84e3f98d`, `4a61f474`, `96fd0bea`) lie at layout x 1.8…4.3, by Nhà phục vụ sinh viên; `96fd0bea` is the
+  third basketball court (above). The former court
   record `2f155981`, by the west lane, is parking since 2026-12-05 (below).
 - Court 1 is `f087a84d` because it is on the side of Tòa C's west end (layout x -3.8) and nearer gate A. The owner said
   the courts need no order (2026-12-02), so this numbering is only the IDs' and stays.
@@ -284,6 +293,9 @@ choice.** In particular: the parking follows the owner's walk video (below); the
 on the open lawns were laid out by a jittered grid (`game/art_source/uit_landscape_v01/scatter_lawn_trees.py`); the
 direction signs carry no text; the ATM kiosk at Gate A, the Sân cờ letters and sculpture, the court fences and the
 stone tables at Tòa C seen in the panoramas are not drawn. Two Gate A dressing trees were moved off the road.
+Since 2026-12-09 (owner) no two trees on the campus stand closer than 24 px and none stands on a road or its kerb
+(`landscape_test.gd`): the model trees and hand-placed trees that broke this were hidden or removed, and three tree
+rows were shortened where they ran into another row.
 
 The apron, the curved planters, the parked motorbikes and the trees, lamps, bench, bin and notice board around Tòa B are
 game choices. Their species, count and positions are not surveyed.
@@ -454,8 +466,9 @@ Tòa E draft (`building_e_v01`, 2026-11-08, not in any scene yet) is a 12-storey
   could not be checked closely. Nothing was traced, and a web search found nothing specific on Tòa E.
 - In the game (v02, 2026-11-08, PD-025): `World/ToaE` in `main.tscn` replaces the draft. Location `loc_toa_e_door` (the
   stair foot) has `placement_verified = false`. The roof letters are drawn upright on stepped baselines along the canopy
-  edges so they read at 1x; the real letters stand straight along the edge. The campus's generated trees around E were
-  kept, and the new props were placed in the gaps between them, so their positions are game choices.
+  edges so they read at 1x; the real letters stand straight along the edge. The new props were placed in the gaps between
+  the campus's generated trees around E, so their positions are game choices. The ten generated trees stacked on the
+  paving in front of E and the doubled ones beside it are hidden since 2026-12-09 (owner).
 
 Sân cờ in front of Tòa E, owner's photos (2026-11-24; copies in `game/art_source/ui_title_flag_yard_v01/reference/`,
 rights: the owner says the photos are free to use):
@@ -520,10 +533,12 @@ the north-east side (crown 29.7 px). The real door is at the walkway's inner end
 large drum; the entrance point `loc_nha_an_door` is at the walkway's outer end by the steps, where the 360 view 'Trước
 nhà phục vụ sinh viên' stands (owner, 2026-11-09). The walkway's form (round red arches, white sheets), the louvre fins,
 the blinds, the railing, the steps, the turf-block slope and the lily bed follow that 360 view; the roof colour is the
-model's. Unverified: the pine (position estimated from the photo, drawn with the generic tall tree), the two coloured
-patches south-west of the small drum (model materials of unknown purpose, drawn as planting beds), the canteen staff
+model's. Unverified: the pine (position estimated from the photo, drawn with the generic tall tree), the canteen staff
 spot (a game choice) and the easel's exact place. `loc_nha_an_door` has `placement_verified = false`. Quest step 4
-("visited căng tin") and the canteen NPC do not exist yet (MVP step 2).
+("visited căng tin") and the canteen NPC do not exist yet (MVP step 2). The two coloured patches south-west of the small
+drum (model materials of unknown purpose; ground v02 marking `court_marking_164e8dea` and the paver strips
+`pavement_490396e8` round it) read as a second court beside the
+basketball court and are not drawn since 2026-12-09 (owner): lawn shows there.
 
 Canteen, formerly Café Vối (`cafe_voi_v01` draft, then v02 in the game, 2026-11-09, PD-030), building_03,
 measured from the model: a tall one-storey hall 232 × 64 px with a blue gable roof (eaves 46 px, ridge 66.5 px above its
