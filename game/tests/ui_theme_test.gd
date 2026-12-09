@@ -201,7 +201,7 @@ func _test_gate_dialogue(box: DialogueBox) -> void:
 	var state := GameState.new()
 	var runner := DialogueRunner.new(state)
 	box.bind(runner)
-	await _play_gate_lines(box, runner, "gate_no_card", 3)
+	await _play_gate_lines(box, runner, "gate_no_card", 2)
 	state.has_admission_letter = false
 	await _play_gate_lines(box, runner, "gate_refused", 2)
 

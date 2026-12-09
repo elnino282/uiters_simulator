@@ -422,7 +422,7 @@ func _play_gate(id: String, count: int) -> void:
 func _test_gate() -> void:
 	var state := GameState.new()
 	_open_box(state)
-	await _play_gate("gate_no_card", 3)
+	await _play_gate("gate_no_card", 2)
 	state.has_admission_letter = false
 	await _play_gate("gate_refused", 2)
 	await _close_box()
