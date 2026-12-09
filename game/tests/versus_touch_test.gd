@@ -161,6 +161,11 @@ func _test_quick_and_menus_touch() -> void:
 	var skip_btn := tut.get_node("%SkipDemo") as Button
 	check_eq((tut.get_node("%Phase") as Label).text, VersusTutorial.DEMO_LABEL_TOUCH,
 			"Versus Quick hides Enter hint in DEMO on touch")
+	check_eq((tut.get_node("%Instruction") as Label).text, "Giữ Ném để ném, thả ra khi vạch chạy vào ô xanh",
+			"Versus Quick shows touch Ném instruction instead of J key")
+	var key_caps := (tut.get_node("%Keys") as HBoxContainer).get_children()
+	check_eq(key_caps.size(), 1, "Quick lesson 1 has 1 control cap")
+	check_eq((key_caps[0] as KeyCap).text, "Ném", "Quick lesson 1 KeyCap shows Ném instead of J on touch")
 	check(skip_btn.size.y >= 44.0, "VersusTutorial SkipDemo >= 44 px tall on touch (%s)" % skip_btn.size)
 	for down: bool in [true, false]:
 		var tap := InputEventScreenTouch.new()
@@ -176,6 +181,11 @@ func _test_quick_and_menus_touch() -> void:
 		check((tut.get_node(ppath) as Button).size.y >= 44.0, "VersusTutorial pause %s >= 44 px tall on touch" % ppath)
 	tut.resume()
 	tut.next_lesson()
+	await ticks(1)
+	check_eq((tut.get_node("%Instruction") as Label).text, "Giữ Thủ để đứng chắn: đối thủ lướt vào sẽ ngã và mất bóng",
+			"Versus Quick lesson 2 shows touch Thủ instruction instead of S key")
+	check_eq(((tut.get_node("%Keys") as HBoxContainer).get_child(0) as KeyCap).text, "Thủ",
+			"Versus Quick lesson 2 KeyCap shows Thủ instead of S on touch")
 	tut.next_lesson()
 	await ticks(2)
 	check(tut.phase == VersusTutorial.Phase.DONE and (tut.get_node("%DoneTitle") as Label).text == VersusTutorial.QUICK_DONE,

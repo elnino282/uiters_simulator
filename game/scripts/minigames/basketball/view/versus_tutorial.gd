@@ -45,6 +45,7 @@ const FEEDBACK_GAP := 6.0
 ## A key cap not pressed now is drawn faded.
 const KEY_DIM := Color(1, 1, 1, 0.5)
 const KEY_BITS := {"W": Intent.JUMP, "J": Intent.THROW, "S": Intent.DOWN, "Shift": Intent.DASH, "I": Intent.SUPER}
+const TOUCH_KEYS := {"A": "←", "D": "→", "W": "Nhảy", "S": "Thủ", "Shift": "Lướt", "I": "Siêu"}
 const GOOD := Color("a4bb72")
 const BAD := Color("e5ac69")
 const DEMO_COLOUR := Color("e5ac69")
@@ -347,20 +348,27 @@ func _build_keys() -> void:
 
 func _refresh_panel() -> void:
 	var current := lesson()
+	var touch := _is_touch()
 	(%Step as Label).text = QUICK_STEP_FORMAT % [index + 1, lessons.size()] if quick else STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
 	(%Title as Label).text = current.title
 	var demo := phase == Phase.DEMO
-	var demo_text := DEMO_LABEL_TOUCH if _is_touch() else DEMO_LABEL
+	var demo_text := DEMO_LABEL_TOUCH if touch else DEMO_LABEL
 	(%Phase as Label).text = demo_text if demo else PLAY_LABEL
 	(%Phase as Label).add_theme_color_override(&"font_color", DEMO_COLOUR if demo else PLAY_COLOUR)
 	(%SkipDemo as Button).visible = demo
-	(%Instruction as Label).text = current.instruction
+	(%Instruction as Label).text = current.touch_instruction if touch and not current.touch_instruction.is_empty() else current.instruction
 	(%Progress as Label).text = PROGRESS_FORMAT % [current.goal_label, rules.count if not demo else 0, current.goal_count]
 	(%Hint as Label).visible = not demo and rules.hint_shown() and not current.hint.is_empty()
-	(%Hint as Label).text = HINT_FORMAT % current.hint
+	(%Hint as Label).text = HINT_FORMAT % (_touch_hint(current.hint, current) if touch else current.hint)
 	var held: Intent = screen.last_intents[0] if not screen.last_intents.is_empty() else Intent.new()
-	for cap: Node in (%Keys as HBoxContainer).get_children():
-		(cap as Control).modulate = Color.WHITE if key_pressed((cap as KeyCap).text, held) else KEY_DIM
+	var caps := (%Keys as HBoxContainer).get_children()
+	for i in caps.size():
+		var key := current.keys[i]
+		var cap := caps[i] as KeyCap
+		var shown := _touch_key(key, current) if touch else key
+		if cap.text != shown:
+			cap.text = shown
+		cap.modulate = Color.WHITE if key_pressed(key, held) else KEY_DIM
 
 
 ## Whether the key cap `key` is pressed in `held`.
@@ -401,3 +409,21 @@ func _draw_feedback() -> void:
 ## What the feedback says now (tests read it).
 func feedback() -> String:
 	return _flash if _flash_ticks > 0 else ""
+
+
+static func _touch_key(key: String, current: TutorialLesson) -> String:
+	if key == "J":
+		return "Cướp" if current.goal in [&"steal", &"air_steal"] else "Ném"
+	return str(TOUCH_KEYS.get(key, key))
+
+
+static func _touch_hint(text: String, current: TutorialLesson) -> String:
+	var j_name := "Cướp" if current.goal in [&"steal", &"air_steal"] else "Ném"
+	return text \
+			.replace("thả J ", "thả nút %s " % j_name) \
+			.replace("Thả J ", "Thả nút %s " % j_name) \
+			.replace("giữ J ", "giữ nút %s " % j_name) \
+			.replace("bấm J", "chạm %s" % j_name) \
+			.replace("Bấm I ", "Chạm Siêu ") \
+			.replace("Giữ S ", "Giữ nút Thủ ") \
+			.replace("giữ S,", "giữ Thủ,")
