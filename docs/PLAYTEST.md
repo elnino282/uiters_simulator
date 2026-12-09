@@ -216,8 +216,11 @@ dừng thì 15 bi về tam giác; bấm khi bi đang lăn thì không có gì x�
   nhau hay lọt ra ngoài băng, màn rung nhẹ, nghe tiếng gậy, tiếng bi và tiếng băng.
 - Nghe (đeo tai nghe): cú phá mạnh có tiếng nổ của chùm bi rồi nhiều tiếng bi nối nhau, không phải một tiếng tách;
   đánh nhẹ thì tiếng nhỏ và trầm hơn đánh mạnh; cùng một kiểu va chạm nghe không y hệt nhau; bi chạm ở đầu trái bàn
-  nghe lệch trái, đầu phải lệch phải; bi đang lăn có tiếng rì nhỏ, tắt khi bi dừng; bi rơi lỗ luôn nghe rõ kể cả giữa
-  cú phá; có tiếng phòng rất nhỏ, tắt khi tạm dừng. Kéo thanh Hiệu ứng trong Cài đặt thì mọi tiếng trên đổi theo.
+  nghe lệch trái, đầu phải lệch phải; bi đang lăn có tiếng rì trầm, nhỏ, đều (không nấc, không rè), tắt khi bi dừng;
+  bi rơi lỗ luôn nghe rõ kể cả giữa cú phá; khi bi đứng yên bàn im hẳn, không ù, không xì; cú phá hết lực không vỡ
+  tiếng, không lụp bụp; bi chạm bi và bi chạm băng ở lực vừa trở lên lần nào cũng kêu, cùng lực thì to gần như nhau.
+  Kéo thanh Hiệu ứng trong Cài đặt thì mọi tiếng trên đổi theo. Nghe trên bản Web (Chrome máy tính), không chỉ trong
+  Godot: hai bên phát âm theo hai cách khác nhau.
 - Xoáy: kéo chấm đỏ trên bi trắng ở góc phải. Đánh dưới tâm vào một bi thẳng hàng: bi cái lùi lại; trên tâm: đi tiếp;
   giữa: dừng. Xoáy ngang: bi cái bật khỏi băng lệch về phía xoáy.
 - Đường ngắm: vòng bi ma ở chỗ chạm, vạch hướng bi mục tiêu và vạch hướng bi cái; ngắm vào bi của đối thủ (sau khi đã

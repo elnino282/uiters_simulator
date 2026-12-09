@@ -12,6 +12,6 @@ Fifteen recordings of a pool table, the sources of the hit sounds of UIT 8-Ball 
 | Not taken | The pack's crowd, jazz music, coin and menu sounds: the game does not use them, and where the crowd and the music come from is not stated. |
 
 `tools/audio/make_pl_sfx.py` turns these into the game's sounds under `game/assets/audio/pool/` (mono, 16 bit, trimmed,
-levelled; the roll loop and the break are built from them). Do not edit the outputs by hand; change the tool and run it.
+levelled to equal loudness per kind of hit; the roll and the break are built from them). Do not edit the outputs by hand; change the tool and run it.
 The owner approved the download in chat on 2026-12-09. Nobody has listened to the result yet: the choice of which
 recording plays for which hit was made from measurements (length, level, brightness), not by ear.

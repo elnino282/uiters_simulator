@@ -2,9 +2,11 @@ extends SceneTreeTest
 ## godot --headless --path game --script res://tests/pool_audio_test.gd
 ## The sound of the pool table (PoolAudio, PoolSounds; PD-102): the sound list is whole, a harder hit is louder and
 ## brighter, variants do not repeat, a hit sounds on its side of the table, a tick starts only its hardest hits,
-## balls touching every tick are not a buzz, the break's own sound plays once, a busy pool keeps the ball dropping,
-## the roll follows the balls' speed, and the same break sounds the same whether the screen or a snapshot client
-## steps it.
+## balls touching every tick are not a buzz, the break's own sound plays once, a busy pool cuts no sound in its
+## middle, the roll follows the balls' speed at one pitch and starts once a shot, nothing sounds while the balls are
+## at rest, every file starts and ends at zero and the recordings of one hit are equally loud, the sounds of a full
+## break never add up past full scale, every clear hit of a game is heard, and the same break sounds the same
+## whether the screen or a snapshot client steps it.
 
 const TABLE: PoolTable = preload("res://data/minigames/pool/table.tres")
 const PARAMS: PoolParams = preload("res://data/minigames/pool/match.tres")
@@ -19,6 +21,9 @@ func run_tests() -> void:
 	_test_break_once()
 	_test_busy_pool()
 	_test_roll_and_pause()
+	_test_files()
+	_test_break_mix()
+	_test_every_hit_heard()
 	_test_same_for_any_stepper()
 	check(true, "Ran to the end")
 
@@ -50,8 +55,13 @@ func _test_list() -> void:
 			check(variant is AudioStreamWAV, "Every variant of %s is a sound" % cue)
 	for cue: StringName in [&"cue", &"ball_hard", &"ball", &"ball_soft", &"cushion"]:
 		check((SOUNDS.cues[cue] as Array).size() >= 3, "%s has at least three variants (%d)" % [cue, (SOUNDS.cues[cue] as Array).size()])
-	for loop: AudioStream in [SOUNDS.roll, SOUNDS.room]:
-		check(loop is AudioStreamWAV and (loop as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "The roll and the room loop")
+	for stream in SOUNDS.streams():
+		check(stream is AudioStreamWAV and (stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED, "%s does not loop: the Web build repeats a loop with a gap" % stream.resource_path.get_file())
+	check(SOUNDS.roll.get_length() >= 10.0, "The roll is one long sound instead (%.1f s)" % SOUNDS.roll.get_length())
+	check(not SOUNDS.get_property_list().any(func(property: Dictionary) -> bool: return str(property.name).begins_with("room")), "There is no sound of the room")
+	var listed := SOUNDS.streams()
+	check_eq(listed.size(), 19, "The list hands 19 sounds to the browser before the game")
+	check(listed.has(SOUNDS.roll) and (SOUNDS.cues[&"pocket"] as Array).all(func(one: AudioStream) -> bool: return listed.has(one)), "the roll and the cues among them")
 	for cue: StringName in SOUNDS.kept:
 		check(SOUNDS.cues.has(cue), "A kept cue exists: %s" % cue)
 	var size := 0
@@ -86,6 +96,7 @@ func _test_variants_and_side() -> void:
 	var repeats := 0
 	var pitches := {}
 	for i in 40:
+		audio.advance(0.0)
 		check(audio.play(&"ball", 0.5), "The cue plays (%d)" % i)
 		var entry: Dictionary = audio.log.back()
 		seen[entry.variant] = true
@@ -124,13 +135,14 @@ func _test_tick_rules() -> void:
 	var audio := _audio()
 	var pos := _spread()
 	var top := PARAMS.max_speed
-	# Six ball hits in one tick: only the three hardest start, the hardest first.
+	# Six ball hits in one tick: only the hardest start, the hardest first.
 	var hits := PackedInt32Array()
 	for index in 6:
 		hits.append_array(_hit(PoolSim.HIT_BALL, index, index + 8, 200 + 100 * index))
 	audio.play_hits(hits, pos, TABLE, top, 1, false)
 	check_eq(audio.played.size(), SOUNDS.per_tick.x, "A tick starts only its hardest ball hits")
-	check(float(audio.log[0].db) > float(audio.log[1].db) and float(audio.log[1].db) > float(audio.log[2].db), "the hardest first and loudest")
+	check_eq(SOUNDS.per_tick, Vector3i(2, 1, 1), "A tick starts at most two ball sounds, one cushion and one pocket")
+	check(float(audio.log[0].db) > float(audio.log[1].db), "the hardest first and loudest")
 	check_eq(audio.played[0], &"ball_hard", "A hit at 700 px/s is a hard one")
 	check(float(audio.log[0].pan) < 0.0 and is_equal_approx(float(audio.log[0].pan), audio.pan_at(pos[5].x, TABLE)), "It sounds where its ball is")
 	# The same pair in the next ticks is silent; after the gap it sounds again.
@@ -160,6 +172,10 @@ func _test_break_once() -> void:
 	var top := PARAMS.max_speed
 	audio.play_hits(_hit(PoolSim.HIT_BALL, 0, 1, 1200), pos, TABLE, top, 1, true)
 	check_eq(audio.played, [&"break", &"ball_hard"] as Array[StringName], "The break has its own sound over the hit")
+	var burst := _audio()
+	burst.play_hits(_hit(PoolSim.HIT_BALL, 0, 1, 1200) + _hit(PoolSim.HIT_BALL, 2, 3, 1100) + _hit(PoolSim.HIT_BALL, 4, 5, 1000), pos, TABLE, top, 1, true)
+	check_eq(burst.played, [&"break", &"ball_hard"] as Array[StringName], "and it counts as one of the tick's ball sounds")
+	burst.free()
 	audio.advance(0.0)
 	audio.play_hits(_hit(PoolSim.HIT_BALL, 2, 3, 900), pos, TABLE, top, 1, true)
 	check_eq(audio.played.count(&"break"), 1, "once in the shot")
@@ -175,13 +191,19 @@ func _test_break_once() -> void:
 func _test_busy_pool() -> void:
 	var audio := _audio()
 	for index in SOUNDS.voices:
-		audio.play(&"pocket" if index == 0 else &"ball", 0.9)
+		audio.play(&"pocket" if index == 0 else &"cue", 0.9)
 	check_eq(audio.busy(), SOUNDS.voices, "Every player is sounding")
-	var loud := SOUNDS.level_db(1.0) + float(SOUNDS.cue_db[&"ball"])
-	check(audio.voice_for(loud) > 0, "A louder sound takes a player when all are busy")
-	check(audio.play(&"ball_hard", 1.0) and audio._cue_of[0] == &"pocket", "but not the one with the ball dropping")
-	check_eq(audio.voice_for(-60.0), -1, "A sound quieter than all of them is dropped")
-	check(not audio.play(&"ball_soft", 0.0), "and says so")
+	var loud := SOUNDS.level_db(1.0) + float(SOUNDS.cue_db[&"cue"])
+	check_eq(audio.voice_for(loud), -1, "No sound is cut in its middle, even for a louder one")
+	check(not audio.play(&"ball_hard", 1.0), "which is dropped, and says so")
+	var guard := 0
+	while audio.voice_for(loud) < 0 and guard < 60:
+		audio.advance(0.0)
+		guard += 1
+	var taken := audio.voice_for(loud)
+	check(taken > 0 and audio._until[taken] - audio.ticks <= SOUNDS.steal_ticks and audio._until[taken] > audio.ticks, "A sound about to end gives its player to a louder one")
+	check_eq(audio.voice_for(-60.0), -1, "but not to a quieter one")
+	check(audio._until[0] > audio.ticks and audio._cue_of[0] == &"pocket", "The ball dropping is still sounding")
 	for i in 60:
 		audio.advance(0.0)
 	check_eq(audio.busy(), 0, "The players are free again when their sounds have ended")
@@ -191,27 +213,196 @@ func _test_busy_pool() -> void:
 
 func _test_roll_and_pause() -> void:
 	var audio := _audio()
-	check_eq(audio.roll_db(), SOUNDS.roll_quiet_db, "Nothing rolls at first")
+	check(audio.roll_db() == SOUNDS.roll_quiet_db and not audio.rolling(), "Nothing rolls at first")
 	audio.advance(0.0)
-	check_eq(audio.roll_db(), SOUNDS.roll_quiet_db, "Balls at rest make no roll")
+	audio.advance(SOUNDS.roll_min_speed - 1.0)
+	check(audio.roll_db() == SOUNDS.roll_quiet_db and not audio.rolling(), "Balls at rest, or barely creeping, make no roll")
+	check_eq(audio.busy(), 0, "and nothing else sounds: the table is silent at rest")
 	var levels: Array[float] = []
 	for i in 30:
 		audio.advance(SOUNDS.roll_full_speed)
 		levels.append(audio.roll_db())
 	check(levels[0] > SOUNDS.roll_quiet_db and levels[0] <= SOUNDS.roll_quiet_db + SOUNDS.roll_slew_db + 0.001, "The roll comes up step by step")
 	check_eq(levels.back(), SOUNDS.roll_loud_db, "to its loudest when the balls are fast")
+	check(audio.rolling() and audio.roll_starts == 1, "It started once")
+	check_eq(audio.roll_player_db(), SOUNDS.roll_loud_db, "and its player has arrived at that level")
+	check(SOUNDS.roll_loud_db <= -20.0, "which stays well under the hits (%.0f dB)" % SOUNDS.roll_loud_db)
 	for i in 10:
 		audio.advance(SOUNDS.roll_full_speed * 0.1)
 	var slow := audio.roll_db()
 	check(slow < SOUNDS.roll_loud_db and slow > SOUNDS.roll_quiet_db, "Slow balls roll quietly")
+	# The player is set only in steps, never every tick.
+	for i in 10:
+		audio.advance(SOUNDS.roll_full_speed * 0.1)
+	var sets := 0
+	var before := audio.roll_player_db()
+	for i in 40:
+		audio.advance(SOUNDS.roll_full_speed * (0.1 + 0.002 * (i % 2)))
+		if audio.roll_player_db() != before:
+			sets += 1
+			before = audio.roll_player_db()
+	check(sets <= 2, "A speed that wavers does not move the roll's level every tick (%d changes in 40 ticks)" % sets)
+	check_eq(audio.roll_pitch(), 1.0, "Its pitch never changes")
 	for i in 40:
 		audio.advance(0.0)
-	check_eq(audio.roll_db(), SOUNDS.roll_quiet_db, "and it dies away when they stop")
-	check_eq(audio.ticks, 81, "advance() is the clock")
+	check(audio.roll_db() == SOUNDS.roll_quiet_db and not audio.rolling(), "and it dies away and stops when they stop")
+	check_eq(audio.roll_starts, 1, "One shot, one start")
+	# A shot that outlasts the roll's sound starts it again.
+	for i in int(SOUNDS.roll.get_length() * 60.0) + 5:
+		audio.advance(SOUNDS.roll_full_speed)
+	check(audio.rolling() and audio.roll_starts == 3, "The next shot starts it, and balls still moving when its sound ends start it again")
+	for i in 40:
+		audio.advance(0.0)
+	check_eq(audio.ticks, 132 + int(SOUNDS.roll.get_length() * 60.0) + 45, "advance() is the clock")
 	audio.set_paused(true)
 	check(not audio.play(&"ball", 1.0), "Nothing plays while paused")
 	audio.set_paused(false)
 	check(audio.play(&"ball", 1.0), "and plays again after")
+	audio.free()
+
+
+## The samples of a sound, -1 to 1.
+func _samples(stream: AudioStreamWAV) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var bytes := stream.data
+	out.resize(bytes.size() / 2)
+	for index in out.size():
+		out[index] = bytes.decode_s16(index * 2) / 32768.0
+	return out
+
+
+func _test_files() -> void:
+	var window := int(0.03 * 44100.0)
+	for cue: StringName in SOUNDS.cues:
+		var louds: Array[float] = []
+		for variant: AudioStreamWAV in SOUNDS.cues[cue]:
+			check(variant.format == AudioStreamWAV.FORMAT_16_BITS and not variant.stereo, "%s is stored uncompressed, mono" % variant.resource_path.get_file())
+			var samples := _samples(variant)
+			var sum := 0.0
+			var energy := 0.0
+			var peak := 0.0
+			for index in samples.size():
+				sum += samples[index]
+				peak = maxf(peak, absf(samples[index]))
+				if index < window:
+					energy += samples[index] * samples[index]
+			check(absf(samples[0]) < 0.005 and absf(samples[samples.size() - 1]) < 0.005, "%s starts and ends at zero: no click" % variant.resource_path.get_file())
+			check(absf(sum / samples.size()) < 0.005, "and has no offset")
+			check(peak > 0.3 and peak <= 0.81, "Its peak leaves headroom (%.2f)" % peak)
+			louds.append(10.0 * log(energy / window) / log(10.0))
+		if cue in [&"cue", &"ball_hard", &"ball", &"ball_soft", &"cushion"]:
+			check(louds.max() - louds.min() <= 2.0, "The recordings of %s are equally loud (%.1f dB apart)" % [cue, louds.max() - louds.min()])
+	var roll := _samples(SOUNDS.roll as AudioStreamWAV)
+	check(absf(roll[0]) < 0.005 and absf(roll[roll.size() - 1]) < 0.005, "The roll starts and ends at zero")
+	var roll_peak := 0.0
+	for value in roll:
+		roll_peak = maxf(roll_peak, absf(value))
+	check(roll_peak <= 0.61, "and its peak is the 0.6 the mix below counts with (%.2f)" % roll_peak)
+
+
+## What a break at full power sounds like when everything PoolAudio starts is added up: the highest sample value.
+func _mix_peak(rack_seed: int, aim: Vector2) -> float:
+	var game := PoolMatch.new(TABLE, PARAMS, rack_seed)
+	var audio := _audio(rack_seed)
+	audio.play(&"cue", 1.0)
+	game.shoot(game.turn, PoolShot.make(aim, 1.0))
+	var guard := 0
+	while game.phase == PoolMatch.Phase.MOVING and guard < 240:
+		game.step()
+		audio.advance(0.0)
+		audio.play_hits(game.sim.hits, game.sim.pos, TABLE, PARAMS.max_speed, game.shot_no, game.breaking)
+		guard += 1
+	var rate := 44100.0
+	var mix := PackedFloat32Array()
+	mix.resize(int((guard / 60.0 + 1.0) * rate))
+	for entry: Dictionary in audio.log:
+		var stream := (SOUNDS.cues[entry.cue] as Array)[entry.variant] as AudioStreamWAV
+		var samples := _samples(stream)
+		var gain := db_to_linear(float(entry.db))
+		var step := float(entry.pitch) * stream.mix_rate / rate
+		var start := int(int(entry.tick) / 60.0 * rate)
+		var count := mini(int(samples.size() / step), mix.size() - start)
+		for index in count:
+			mix[start + index] += samples[int(index * step)] * gain
+	audio.free()
+	var peak := 0.0
+	for value in mix:
+		peak = maxf(peak, absf(value))
+	return peak
+
+
+func _test_break_mix() -> void:
+	check_eq(Engine.physics_ticks_per_second, 60, "The mix below counts 60 ticks a second")
+	var roll_peak := 0.6 * db_to_linear(SOUNDS.roll_loud_db)
+	var worst := 0.0
+	for index in 20:
+		worst = maxf(worst, _mix_peak(index + 1, Vector2.RIGHT.rotated(deg_to_rad((index % 5 - 2) * 0.6))))
+	print("Pool sound, 20 breaks mixed: peak %.3f, with the roll %.3f" % [worst, worst + roll_peak])
+	check(worst > 0.2, "A break at full power is loud (peak %.2f)" % worst)
+	check(worst + roll_peak <= 0.95, "but everything it starts, with the roll, never adds up past full scale: no clipping (peak %.2f of 20 breaks)" % (worst + roll_peak))
+
+
+## Thirty shots of a practice table: every tick with a clear hit (ordinary speed or faster) of two balls, or of a
+## ball and a cushion, that did not touch in the last few ticks starts a sound of that kind, and every ball that
+## drops is heard.
+func _test_every_hit_heard() -> void:
+	var game := PoolMatch.new(TABLE, PARAMS, 5, 0, false, true)
+	var audio := _audio(5)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var touched := {}
+	var clear := [0, 0, 0]
+	var heard := [0, 0, 0]
+	var quietest := 0.0
+	var starts := 0
+	for shot in 30:
+		if game.in_hand:
+			game.place_cue(game.turn, Vector2(TABLE.width * 0.25, TABLE.height * 0.5))
+		game.shoot(game.turn, PoolShot.make(Vector2.RIGHT.rotated(rng.randf_range(-PI, PI) if shot > 0 else 0.0), rng.randf_range(0.3, 1.0)))
+		var guard := 0
+		var mark := Vector2i(-1, -1)
+		while game.phase != PoolMatch.Phase.AIM and guard < 3000:
+			game.step()
+			guard += 1
+			# As PoolScreen does: the hits of a tick are played once, not again while the table settles.
+			if Vector2i(game.shot_no, game.shot_ticks) == mark:
+				audio.advance(0.0)
+				continue
+			mark = Vector2i(game.shot_no, game.shot_ticks)
+			var speed_sum := 0.0
+			for ball in PoolSim.BALLS:
+				if game.sim.potted[ball] == 0:
+					speed_sum += game.sim.vel[ball].length()
+			audio.advance(speed_sum if game.phase == PoolMatch.Phase.MOVING else 0.0)
+			var from := audio.log.size()
+			var first_tick := audio.log.size() < PoolAudio.HISTORY
+			audio.play_hits(game.sim.hits, game.sim.pos, TABLE, PARAMS.max_speed, game.shot_no, game.breaking)
+			var hits := game.sim.hits
+			var want := [false, false, false]
+			for at in range(0, hits.size(), PoolSim.HIT_SIZE):
+				var kind := hits[at]
+				var key := kind * 10000 + mini(hits[at + 1], hits[at + 2]) * 100 + maxi(hits[at + 1], hits[at + 2]) if kind == PoolSim.HIT_BALL else kind * 10000 + hits[at + 1] * 100 + hits[at + 2]
+				var fresh := audio.ticks - int(touched.get(key, -1000)) >= SOUNDS.repeat_ticks
+				touched[key] = audio.ticks
+				if kind == PoolSim.HIT_POCKET or (fresh and hits[at + 3] >= SOUNDS.ball_speed):
+					want[kind] = true
+			# The log keeps the last HISTORY plays: what this tick added is its tail.
+			var added: Array = audio.log.slice(from) if first_tick else audio.log.filter(func(entry: Dictionary) -> bool: return int(entry.tick) == audio.ticks)
+			var got := [false, false, false]
+			for entry: Dictionary in added:
+				var cue: StringName = entry.cue
+				got[1 if cue == &"cushion" else (2 if cue == &"pocket" else 0)] = true
+				quietest = minf(quietest, float(entry.db))
+			for kind in 3:
+				clear[kind] += int(want[kind])
+				heard[kind] += int(want[kind] and got[kind])
+		starts = audio.roll_starts
+		check(not audio.rolling() and audio.busy() <= 1, "Shot %d: when the balls have stopped the roll has stopped too" % shot) if shot < 3 else null
+	check(clear[0] >= 40 and clear[1] >= 40 and clear[2] >= 3, "Thirty shots have many clear hits (%d ball, %d cushion, %d pocket)" % clear)
+	check_eq(heard, clear, "and every one of them is heard")
+	check(quietest >= SOUNDS.quiet_db - 13.0, "The quietest sound of the game is not lost (%.1f dB)" % quietest)
+	check(starts >= 25 and starts <= 33, "The roll starts about once a shot and does not flutter on and off (%d starts in 30 shots)" % starts)
+	print("Pool sound, 30 shots: clear hits heard %s of %s, quietest %.1f dB, roll starts %d" % [heard, clear, quietest, starts])
 	audio.free()
 
 

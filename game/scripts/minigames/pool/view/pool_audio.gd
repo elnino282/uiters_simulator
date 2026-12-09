@@ -3,9 +3,13 @@ extends Node2D
 ## The sound of the pool table (PD-102), driven by what the balls did: PoolScreen hands it the hits of a tick
 ## (PoolSim.hits) and it plays the hardest of them, each as loud and as bright as the hit was hard, from one of
 ## several variants, on the side of the table where it happened. A pool of players on the SFX bus: a new sound takes
-## a free player, else the quietest one that may be taken, else it is dropped. Two loops run under it: balls rolling
-## (level and pitch follow their speed) and the room. A view only: it reads the simulation and never changes it, so
-## the game against the computer and the online game sound the same.
+## a free player, else one whose sound is about to end, else it is dropped; no sound is cut in its middle. Under the
+## hits one long sound: balls rolling, its level following their speed. Nothing sounds while the balls are at rest.
+## On the Web the browser plays every sound itself (Sample playback, PD-051): the sounds are handed to it in setup(),
+## since a sound first handed over when it plays comes late or not at all; nothing limits their sum, so the levels
+## of PoolSounds leave room for a break; and a loop is repeated by starting it again when the browser reports its
+## end, with a gap every time round, so nothing here loops. A view only: it reads the simulation and never changes
+## it, so the game against the computer and the online game sound the same.
 
 const SFX_BUS := &"SFX"
 ## How many played cues `played` and `log` keep for tests.
@@ -32,9 +36,17 @@ var _last_variant: Dictionary[StringName, int] = {}
 var _sounded: Dictionary[int, int] = {}
 var _break_heard: int = -1
 var _roll: AudioStreamPlayer
-var _room: AudioStreamPlayer
+## The level the roll is moving through; the player follows it in steps (PoolSounds.roll_step_db).
+var _roll_level: float = 0.0
+## How many times the roll started, for tests.
+var roll_starts: int = 0
+## The tick the roll's sound has ended by.
+var _roll_until: int = 0
 var _rng := RandomNumberGenerator.new()
 var _paused: bool = false
+## Whether the roll was started and not yet stopped. Kept here and not asked of the player, which says it is not
+## playing where there is no sound device.
+var _rolling: bool = false
 
 
 func setup(sound_set: PoolSounds, rng_seed: int) -> void:
@@ -53,7 +65,11 @@ func setup(sound_set: PoolSounds, rng_seed: int) -> void:
 		_db_of.append(-80.0)
 		_until.append(0)
 	_roll = _loop(sounds.roll, sounds.roll_quiet_db)
-	_room = _loop(sounds.room, sounds.room_db)
+	_roll_level = sounds.roll_quiet_db
+	if OS.has_feature("web"):
+		for stream in sounds.streams():
+			if not AudioServer.is_stream_registered_as_sample(stream):
+				AudioServer.register_stream_as_sample(stream)
 
 
 ## Plays cue `cue` for a hit of `power` 0 to 1 at `pan` (-1 left, 1 right). False when nothing played: no such cue,
@@ -110,7 +126,8 @@ func play_hits(hits: PackedInt32Array, pos: PackedVector2Array, table: PoolTable
 					var power := sounds.strength(speed, top_speed)
 					if breaking and _break_heard != shot_no and speed >= sounds.break_speed:
 						_break_heard = shot_no
-						play(&"break", power, pan)
+						if play(&"break", power, pan):
+							started += 1
 					if play(sounds.ball_cue(speed), power, pan):
 						started += 1
 				PoolSim.HIT_CUSHION:
@@ -125,43 +142,54 @@ func play_hits(hits: PackedInt32Array, pos: PackedVector2Array, table: PoolTable
 
 
 ## One tick: the clock of the repeat rule, and the roll moves towards the level of balls moving at `speed_sum`
-## (px/s, all balls together).
+## (px/s, all balls together). The roll starts at its quiet level when the balls move, and stops once it is back
+## there; a shot that outlasts the roll's sound starts it again.
 func advance(speed_sum: float) -> void:
 	ticks += 1
 	if _roll.stream == null:
 		return
+	var moving := speed_sum >= sounds.roll_min_speed
 	var share := clampf(speed_sum / maxf(sounds.roll_full_speed, 1.0), 0.0, 1.0)
-	var target := sounds.roll_quiet_db if share <= 0.0 else lerpf(sounds.roll_quiet_db, sounds.roll_loud_db, sqrt(share))
-	_roll.volume_db = move_toward(_roll.volume_db, target, sounds.roll_slew_db)
-	_roll.pitch_scale = lerpf(0.8, 1.25, share)
-	var audible := _roll.volume_db > sounds.roll_quiet_db + 0.5
-	if audible and not _roll.playing and not _paused:
+	var target := lerpf(sounds.roll_quiet_db, sounds.roll_loud_db, sqrt(share)) if moving else sounds.roll_quiet_db
+	_roll_level = move_toward(_roll_level, target, sounds.roll_slew_db)
+	var quiet := is_equal_approx(_roll_level, sounds.roll_quiet_db)
+	if _rolling and ticks >= _roll_until:
+		_rolling = false
+	if not _rolling and moving and not _paused:
+		_rolling = true
+		roll_starts += 1
+		_roll_until = ticks + int(_roll.stream.get_length() * Engine.physics_ticks_per_second)
+		_roll.volume_db = _roll_level
 		_roll.play()
-	elif not audible and _roll.playing:
+	elif _rolling and quiet and not moving:
+		_rolling = false
 		_roll.stop()
+		_roll.volume_db = sounds.roll_quiet_db
+	elif _rolling and (absf(_roll_level - _roll.volume_db) >= sounds.roll_step_db or (_roll_level == target and absf(target - _roll.volume_db) >= sounds.roll_step_db * 0.25)):
+		_roll.volume_db = _roll_level
 
 
+## The level the roll is at (decibels).
 func roll_db() -> float:
+	return _roll_level
+
+
+## The level the roll's player was last set to.
+func roll_player_db() -> float:
 	return _roll.volume_db
 
 
 func rolling() -> bool:
-	return _roll.playing
+	return _rolling
 
 
-func start_room() -> void:
-	if _room.stream != null and not _room.playing:
-		_room.play()
-
-
-func room_playing() -> bool:
-	return _room.playing
+func roll_pitch() -> float:
+	return _roll.pitch_scale
 
 
 ## Everything falls silent (the screen closes, or the match is paused) or may sound again.
 func set_paused(paused: bool) -> void:
 	_paused = paused
-	_room.stream_paused = paused
 	_roll.stream_paused = paused
 	if paused:
 		for index in _players.size():
@@ -174,8 +202,9 @@ func stop() -> void:
 		_players[index].stop()
 		_until[index] = 0
 	_roll.stop()
+	_rolling = false
+	_roll_level = sounds.roll_quiet_db
 	_roll.volume_db = sounds.roll_quiet_db
-	_room.stop()
 
 
 ## How many cue players are sounding.
@@ -187,13 +216,14 @@ func busy() -> int:
 	return count
 
 
-## A free player, else the quietest one that may be taken and is no louder than `db`; -1 when there is none.
+## A free player, else the quietest one that may be taken: no louder than `db` and with its sound about to end
+## (PoolSounds.steal_ticks); -1 when there is none.
 func voice_for(db: float) -> int:
 	var quietest := -1
 	for index in _players.size():
 		if ticks >= _until[index]:
 			return index
-		if sounds.kept.has(_cue_of[index]) or _db_of[index] > db:
+		if sounds.kept.has(_cue_of[index]) or _db_of[index] > db or _until[index] - ticks > sounds.steal_ticks:
 			continue
 		if quietest < 0 or _db_of[index] < _db_of[quietest]:
 			quietest = index
