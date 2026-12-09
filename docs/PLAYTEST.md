@@ -222,7 +222,7 @@ Luật và điều khiển: [POOL.md](POOL.md). Chưa ai chơi bằng tay; ghi l
 **Online 1v1 (cần server mới, hai cửa sổ).** Làm theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 5c: phòng chờ, cú đánh khớp ở
 hai cửa sổ, đồng hồ 30 giây, đóng một cửa sổ giữa cú đánh rồi mở lại trong 45 giây, Rời trận, Đấu lại đổi người phá.
 
-**Đo bản Web (chưa đo).** Feature tag `pool_playtest` đổi scene chính sang scene chơi thử
+**Đo bản Web (máy bàn đã đạt, điện thoại chưa đo).** Feature tag `pool_playtest` đổi scene chính sang scene chơi thử
 (`scenes/minigames/pool/prototype.tscn`; chưa có preset export riêng): trong Godot mở Project → Export → Web, thêm
 `pool_playtest` vào Custom Features, xuất ra một thư mục riêng (ví dụ `builds/pool/`) rồi bỏ thay đổi của
 `export_presets.cfg`. Mở bản đó trên Chrome máy bàn và trên một điện thoại Android tầm trung, bật "Đo thời gian tick",

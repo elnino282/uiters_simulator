@@ -164,7 +164,8 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
 | Một quyết định của máy Khó, bản native (`pool_ai_test`) | ≤ 400 ms, chia qua nhiều khung hình; test chỉ in thời gian, giới hạn số bước tính |
 | Tick chậm nhất khi phá, bản Web | ≤ 6 ms trên Chrome máy bàn, ≤ 10 ms trên điện thoại Android tầm trung |
 
-Bản Web đo bằng tay trên scene chơi thử ([PLAYTEST.md](PLAYTEST.md)); **chưa đo**. Nếu không đạt thì hạ trần vận tốc
+Bản Web đo bằng tay trên scene chơi thử ([PLAYTEST.md](PLAYTEST.md)): **đạt trên máy bàn** (Chromium trên Mac, năm cú
+phá mạnh; số đo trong mô tả PR); **điện thoại chưa đo**. Nếu không đạt thì hạ trần vận tốc
 hoặc trần bước con trong `match.tres`, không chuyển sang physics body: một phép đo đối chứng trên cùng các cú đánh cho
 thấy `RigidBody2D` cho bi chồng lên nhau và lọt qua băng khi phá, không lặp lại được kết quả trong một tiến trình và
 không có xoáy (số đo nằm trong mô tả PR của bước này).
@@ -182,7 +183,7 @@ Trạng thái chung nằm ở [PROJECT_STATUS.md](PROJECT_STATUS.md), dòng PL.
 | Âm thanh | Xong (tổng hợp bằng script) | Nghe thử |
 | Khung Figma: màn trận, bảng xoáy, thanh lực, HUD | Chưa làm | Duyệt Figma, màu nỉ |
 | Art chính thức của bàn, bi, gậy | Chưa làm (đang vẽ bằng code) | Yêu cầu và duyệt art |
-| Đo bản Web trên máy bàn và điện thoại | Chưa đo | Thử trên điện thoại |
+| Đo bản Web trên máy bàn và điện thoại | Máy bàn đạt; điện thoại chưa đo | Thử trên điện thoại |
 
 ## 11. Kiểm chứng
 
@@ -218,7 +219,7 @@ Các bài báo gốc: Han 2005 (băng), Alciatore TP A-5, A-14 (bi chạm bi), T
 ## 13. Còn mở
 
 - Khung Figma và art chính thức (mục 8): màu nỉ (xanh dương như bàn ở Tòa A hay màu khác) chốt khi duyệt Figma.
-- Đo bản Web (mục 9) và chơi thử trên điện thoại.
+- Đo bản Web trên điện thoại (mục 9) và chơi thử trên điện thoại.
 - Số liệu vật lý và dải cân bằng của máy là số ban đầu: chỉnh theo cảm giác chơi thật.
 - Thử thách ngày cho bida, chỗ hẹn "Rủ gặp" ở bàn bida: chưa quyết.
 - Để sau: Elo, lời mời từ xa, xem trận, gọi lỗ cho bi 8.
