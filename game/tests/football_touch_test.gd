@@ -222,6 +222,11 @@ func _test_focus_loss() -> void:
 	await ticks(1)
 	check(screen.paused and not kick.is_pressed() and not Input.is_action_pressed(&"hf_p1_kick"),
 			"Leaving the tab pauses the match and lets go of the touch buttons")
+	var pause_menu := screen._pause as VersusPause
+	for path: String in ["%Resume", "%HowTo", "%Settings", "%Leave"]:
+		var btn := pause_menu.get_node(path) as Button
+		check(btn.size.y >= 44.0 and pause_menu.get_global_rect().encloses(btn.get_global_rect()),
+				"Football pause %s is at least 44 px tall and on screen" % path)
 	_touch(center, false)
 	screen.resume()
 	await ticks(2)

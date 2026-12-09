@@ -192,6 +192,9 @@ func _test_character_and_room_compose_bars() -> void:
 	room.set_touch_enabled(false)
 	await ticks(2)
 	check_eq(old_code_row.custom_minimum_size.y, 28.0, "A07: Room code row restores desktop height")
+	var top_actions := room.get_node("TopActions") as Control
+	check_eq(top_actions.size.y, 26.0, "A07: TopActions restores desktop height")
+	check_eq(top_actions.get_global_rect().end.x, 612.0, "A07: TopActions preserves right edge on desktop restore")
 	room.get_parent().free()
 
 

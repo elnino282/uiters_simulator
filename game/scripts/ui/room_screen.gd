@@ -74,6 +74,9 @@ func set_touch_enabled(on: bool) -> void:
 	for target: Control in [_join_public, _join_code, _create, _private, _listed, _back, _logout, _name,
 			_code_input.get_parent() as Control]:
 		TouchUi.apply_min_height(target, on)
+	var top_actions := get_node_or_null("TopActions") as Control
+	if top_actions != null:
+		top_actions.offset_bottom = 62.0 if on else 42.0
 
 
 ## `from_room`: the player is still in a room and may go back to it (Quay lại).

@@ -163,6 +163,11 @@ func _test_touch_hud_and_gameplay() -> void:
 	_touch_btn(pause_btn, false, 1)
 	await ticks(1)
 	check(screen.page == BadmintonScreen.Page.PAUSED, "Tapping II PauseBtn pauses match")
+	var pause_menu := screen._pause_menu as VersusPause
+	for path: String in ["%Resume", "%HowTo", "%Settings", "%Leave"]:
+		var btn := pause_menu.get_node(path) as Button
+		check(btn.size.y >= 44.0 and pause_menu.get_global_rect().encloses(btn.get_global_rect()),
+				"Badminton pause %s is at least 44 px tall and on screen" % path)
 	check(not touch_hud.visible and not left_btn.is_pressed() and not Input.is_action_pressed(&"bd_left"),
 			"Pausing hides TouchHud and releases held bd_left so player does not stick on resume")
 

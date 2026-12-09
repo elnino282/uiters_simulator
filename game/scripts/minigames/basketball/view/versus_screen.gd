@@ -399,11 +399,11 @@ func _chip() -> String:
 
 
 func _refresh_touch_hud() -> void:
-	if _touch_hud == null:
-		return
 	var touch := TouchSettings.is_enabled(settings)
 	if _pause is VersusPause:
 		(_pause as VersusPause).set_touch_enabled(touch)
+	if _touch_hud == null:
+		return
 	hud.touch_enabled = touch
 	var active := touch and touch_allowed and sim != null and my_seat >= 0 and not paused and not is_over() and (_how_to == null or not _how_to.visible)
 	_touch_hud.set_active(active)
