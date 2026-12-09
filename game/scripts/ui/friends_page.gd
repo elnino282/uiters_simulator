@@ -20,6 +20,8 @@ signal invite_answered(id: int, accept: bool)
 signal unblocked(account_id: int)
 signal whisper_requested(account_id: int, display_name: String)
 
+## The meta of a row that names its friend's account or its invitation, for keeping the focus.
+const ROW_ID := &"row_id"
 const FRIENDS_FORMAT := "Bạn bè (%d/%d)"
 const INVITES_FORMAT := "Lời mời đang chờ (%d)"
 const INCOMING_FORMAT := "Lời mời (%d/%d)"
@@ -105,9 +107,11 @@ func show_list(data: Dictionary, online: bool) -> void:
 		selected = 0
 	_count.text = FRIENDS_FORMAT % [friends.size(), FriendRules.MAX_FRIENDS]
 	_incoming_count.text = INCOMING_FORMAT % [incoming.size(), FriendRules.MAX_PENDING]
+	var focus := _focus_in(_list)
 	_clear(_list)
 	for row: Dictionary in friends:
 		_list.add_child(_friend_row(row))
+	_restore_focus(_list, focus)
 	_empty.text = EMPTY if online else OFFLINE_NOTE
 	_empty.visible = friends.is_empty()
 	_clear(_incoming)
@@ -135,6 +139,7 @@ func show_list(data: Dictionary, online: bool) -> void:
 
 ## Shows the invitations of MeetWiring.rows(): [{id, text, status}]; one without a status waits for an answer.
 func show_invites(rows: Array[Dictionary]) -> void:
+	var focus := _focus_in(_invites)
 	_clear(_invites)
 	for row in rows:
 		var id := int(row.id)
@@ -150,8 +155,11 @@ func show_invites(rows: Array[Dictionary]) -> void:
 			for entry: Array in [[INVITE_ACCEPT, &"OnlinePrimary", true], [INVITE_DECLINE, &"OnlineButton", false]]:
 				var button := _button(entry[0], entry[1], func() -> void: invite_answered.emit(id, entry[2]))
 				button.size_flags_vertical = SIZE_SHRINK_CENTER
+				button.name = "Accept" if entry[2] else "Decline"
 				line.add_child(button)
+		line.set_meta(ROW_ID, id)
 		_invites.add_child(line)
+	_restore_focus(_invites, focus)
 	_invites_title.text = INVITES_FORMAT % rows.size()
 	_invites_title.visible = not rows.is_empty()
 	_invites.visible = not rows.is_empty()
@@ -183,6 +191,7 @@ func _friend_row(row: Dictionary) -> Control:
 	var id := int(row.id)
 	var open := id == selected
 	var card := PanelContainer.new()
+	card.set_meta(ROW_ID, id)
 	card.add_theme_stylebox_override(&"panel", _box(PANEL if open else ROW, INK if open else ROW_EDGE, 1.0))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", 0)
@@ -272,6 +281,34 @@ func _friend_row(row: Dictionary) -> Control:
 		remove.name = "Remove"
 		buttons.add_child(remove)
 	return card
+
+
+## The focused button of `box`'s rows as [row id, button name], or [] when the focus is elsewhere. The rows are built
+## again whenever the server sends the list: _restore_focus puts the focus back on the same button of the same row.
+func _focus_in(box: Control) -> Array:
+	var owner_now := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	if owner_now == null:
+		return []
+	for row in box.get_children():
+		if row.has_meta(ROW_ID) and row.is_ancestor_of(owner_now):
+			return [int(row.get_meta(ROW_ID)), String(owner_now.name)]
+	return []
+
+
+## Focuses the button `focus` names (from _focus_in) in the rows built since; when the row lost that button (the
+## friend left the room: no Rủ gặp), the row's first button. A row that is gone gets nothing.
+func _restore_focus(box: Control, focus: Array) -> void:
+	if focus.is_empty():
+		return
+	for row in box.get_children():
+		if not row.has_meta(ROW_ID) or int(row.get_meta(ROW_ID)) != int(focus[0]):
+			continue
+		var button := row.find_child(str(focus[1]), true, false) as Button
+		if button == null:
+			button = row.find_children("*", "Button", true, false).front() as Button
+		if button != null:
+			button.grab_focus()
+		return
 
 
 func _focus_head(id: int) -> void:
