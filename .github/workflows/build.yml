@@ -1,10 +1,10 @@
 name: Release build
-# Builds the release that deploy/deploy.sh would ship (deploy/build.sh: "Web Hosted" precompressed, "Linux Server") on
-# every push to main, and keeps it as an artifact for 14 days. It deploys nothing: the VPS is still updated by hand
+# Builds the release that deploy/deploy.sh would ship (deploy/build.sh: "Web Hosted" precompressed, "Linux Server") when a
+# v* tag is pushed, and keeps it as an artifact for 3 days. It deploys nothing: the VPS is still updated by hand
 # with deploy/deploy.sh (docs/DEPLOYMENT.md). Run it by hand from the Actions tab (workflow_dispatch) for any branch.
 on:
   push:
-    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,16 +14,19 @@ concurrency:
 env:
   GODOT_RELEASE: 4.7.2-stable
   GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
+  # From SHA512-SUMS.txt of the same release.
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  TEMPLATES_SHA512: ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079
   TEMPLATES_DIR: ~/.local/share/godot/export_templates/4.7.2.stable
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Pinned Godot editor (cached)
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .godot-bin
           key: godot-${{ env.GODOT_RELEASE }}-linux-x86_64
@@ -31,10 +34,11 @@ jobs:
         if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/$GODOT_BIN.zip"
+          echo "$GODOT_SHA512  godot.zip" | sha512sum -c -
           unzip -q godot.zip -d .godot-bin
       - name: Export templates for Web and Linux (cached)
         id: templates-cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.TEMPLATES_DIR }}
           key: godot-templates-${{ env.GODOT_RELEASE }}-web-nothreads-linux
@@ -42,6 +46,7 @@ jobs:
         if: steps.templates-cache.outputs.cache-hit != 'true'
         run: |
           curl -fL --retry 3 -o templates.tpz "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/Godot_v${GODOT_RELEASE}_export_templates.tpz"
+          echo "$TEMPLATES_SHA512  templates.tpz" | sha512sum -c -
           unzip -q templates.tpz templates/version.txt templates/web_nothreads_release.zip templates/linux_release.x86_64 -d tpz
           dir="${TEMPLATES_DIR/#\~/$HOME}"
           mkdir -p "$dir"
@@ -56,9 +61,9 @@ jobs:
           ver="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)"
           echo "VERSION=$ver" >> "$GITHUB_ENV"
           GODOT="$PWD/.godot-bin/$GODOT_BIN" bash deploy/build.sh "$RUNNER_TEMP/release" "$ver"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: uiters-${{ env.VERSION }}
           path: ${{ runner.temp }}/release
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: error

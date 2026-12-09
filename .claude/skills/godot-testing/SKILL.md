@@ -35,7 +35,7 @@ The change under test, its acceptance criteria, and the path to the Godot 4.7.2 
    `ticks()`, `tap_action()`). Model it on `gameplay_loop_test.gd`. Add a header comment with the exact
    run command. Build your own fixtures. Print a summary line and exit non-zero on failure.
 3. **Add to CI:** add a `suite` line to `game/tests/suites.txt` in the same change (kind, seconds, flags and
-   `--script res://tests/<feature>_test.gd`, label); CI picks it up and balances it into a shard.
+   `--script res://tests/<feature>_test.gd`, label); CI picks it up.
 4. **Run by scope** (`AGENTS.md`, "Testing requirements"):
    1. The Python checks for touched tools or data.
    2. A game change: `python tools/run_godot_suites.py --godot <Godot 4.7.2> --only <text> --list`, confirm it lists

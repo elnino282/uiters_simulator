@@ -117,7 +117,7 @@ the `_console.exe` variant, so headless output is captured); never download anot
 
 Run only the checks of what the change adds or alters. CI runs everything on the pull request before it can merge:
 - **Markdown only:** check the content against the code, that relative links resolve, and `git diff --check`. CI
-  skips the Godot shards for a pull request that changes only `docs/` and `*.md`, but `assets.yml` still runs (it
+  skips the Godot checks for a pull request that changes only `docs/` and `*.md`, but `assets.yml` still runs (it
   validates the manifests under `docs/`): run `python tools/validate_repo.py` when `docs/art/` or `docs/campus/` changes.
 - **A game change:** the import and the suites of the new or changed functions. Run `--only <text> --list` first and
   confirm it lists at least one check besides "Import and parse": a filter that matches nothing runs only the import and
