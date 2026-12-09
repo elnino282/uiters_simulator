@@ -1,0 +1,49 @@
+{
+ "note": "The trailer's timeline (docs/TRAILER.md). Times are seconds; a bar of the song is 1.7778 s (135 BPM). Clips are trailer_out/raw/<shot>.avi from tools/trailer/capture.sh; 'in' is the clip's own time. 'portrait' says what a segment shows at 1080x1920: another capture ('shot'), a part of the capture ('crop') or where the 1080-wide square of a landscape game screen starts ('x').",
+ "fps": 60,
+ "music": {"parts": [[0.056, 12.5], [56.944, 88.2]], "fade_out": 2.2, "db": -3.0},
+ "voice": {"file": "game/assets/audio/boot/voice_slogan.wav", "t": 1.0, "db": 3.0, "duck_db": -6.0, "duck_until": 4.3},
+ "video": [
+  {"kind": "clip", "shot": "splash", "in": 0.6, "until": 3.61, "crop": [480, 180, 960, 540], "portrait": {"crop": [690, 20, 540, 960]}},
+  {"kind": "photo", "file": "game/art_source/ui_title_flag_yard_v01/reference/photo_low_angle.webp", "top": 0.0, "until": 7.17},
+  {"kind": "keyart", "file": "game/assets/ui/title/ui_title_flag_yard_v01.png", "until": 8.94},
+  {"kind": "clip", "shot": "gate", "in": 2.0, "until": 10.72, "portrait": {"shot": "gate_v"}},
+  {"kind": "clip", "shot": "sanco", "in": 1.95, "until": 12.5, "portrait": {"shot": "sanco_v"}},
+  {"kind": "clip", "shot": "piano", "in": 20.0, "until": 14.278, "portrait": {"x": 170}},
+  {"kind": "clip", "shot": "shootout", "in": 8.9, "until": 16.056, "portrait": {"x": 420}},
+  {"kind": "clip", "shot": "bb_versus", "in": 42.9, "until": 17.833, "portrait": {"x": 840}},
+  {"kind": "clip", "shot": "football", "in": 6.3, "until": 19.611, "portrait": {"x": 420}},
+  {"kind": "clip", "shot": "badminton", "in": 17.7, "until": 21.389, "portrait": {"x": 420}},
+  {"kind": "clip", "shot": "pool", "in": 0.9, "until": 23.167, "portrait": {"x": 420}},
+  {"kind": "clip", "shot": "classroom", "in": 5.5, "until": 24.944, "portrait": {"in": 9.0, "x": 0}},
+  {"kind": "clip", "shot": "classroom", "in": 11.4, "until": 26.722, "portrait": {"in": 10.78, "x": 0}},
+  {"kind": "clip", "shot": "sanco", "in": 6.7, "until": 30.278, "portrait": {"shot": "sanco_v"}},
+  {"kind": "clip", "shot": "sanco", "in": 10.9, "until": 32.056, "portrait": {"shot": "sanco_v"}},
+  {"kind": "clip", "shot": "sanco", "in": 15.9, "until": 35.611, "portrait": {"shot": "sanco_v"}},
+  {"kind": "endcard", "until": 43.389}
+ ],
+ "text": [
+  {"t": 3.95, "until": 6.9, "text": "Một nơi rất quen thuộc.", "at": "top"},
+  {"t": 7.45, "until": 8.85, "text": "Một thế giới hoàn toàn mới.", "at": "top"}
+ ],
+ "endcard": {"title": "UITERS", "subtitle": "SIMULATOR", "thanks_label": "Trân trọng cảm ơn các giảng viên", "thanks": ["TS. Nguyễn Trịnh Đông", "ThS. Trần Anh Dũng", "ThS. Nguyễn Tấn Toàn", "TS. Nguyễn Thị Xuân Hương"], "tagline": "Một nơi rất quen thuộc. Một thế giới hoàn toàn mới.", "cta": "Chơi miễn phí trên trình duyệt", "url": "uiters.vinci-048.tech", "disclaimer": "Dự án của sinh viên · Không phải sản phẩm chính thức của Trường Đại học Công nghệ Thông tin"},
+ "sfx": [
+  {"t": 6.9, "file": "trailer_out/sfx/whoosh.wav", "db": -10},
+  {"t": 7.17, "file": "game/assets/audio/ui/confirm.wav", "db": -8},
+  {"t": 10.72, "file": "trailer_out/sfx/riser.wav", "db": -12},
+  {"t": 12.5, "file": "trailer_out/sfx/impact.wav", "db": -6},
+  {"t": 15.33, "file": "game/assets/audio/basketball/swish.wav", "db": -6},
+  {"t": 15.4, "file": "game/assets/audio/basketball/perfect.wav", "db": -9},
+  {"t": 17.11, "file": "game/assets/audio/basketball/dunk.wav", "db": -5},
+  {"t": 17.2, "file": "game/assets/audio/basketball/cheer.wav", "db": -12},
+  {"t": 20.49, "file": "game/assets/audio/badminton/smash.wav", "db": -5},
+  {"t": 21.8, "file": "game/assets/audio/pool/break_1.wav", "db": -5},
+  {"t": 24.02, "file": "game/assets/audio/ui/confirm.wav", "db": -6},
+  {"t": 24.944, "file": "game/assets/audio/basketball/perfect.wav", "db": -9},
+  {"t": 35.3, "file": "trailer_out/sfx/whoosh.wav", "db": -10},
+  {"t": 35.611, "file": "trailer_out/sfx/impact.wav", "db": -7},
+  {"t": 36.36, "file": "game/assets/audio/ui/quest_done.wav", "db": -9},
+  {"t": 36.45, "file": "trailer_out/sfx/whoosh.wav", "db": -14}
+ ],
+ "thumbnail": {"shot": "sanco", "at": 8.6, "title_y": 60, "text": "Một thế giới hoàn toàn mới."}
+}

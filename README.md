@@ -11,12 +11,23 @@
 
 <p align="center">
   <a href="https://uiters.vinci-048.tech"><b>Play now</b></a> ·
+  <a href="https://www.youtube.com/watch?v=KQ3IUXkEhpw">Watch the trailer</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/PROJECT_STATUS.md">Project status</a>
 </p>
 
 <p align="center">
   <img src="docs/media/campus.png" alt="Players chatting in front of the UIT sign" width="800">
+</p>
+
+## Trailer
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=KQ3IUXkEhpw">
+    <img src="docs/media/trailer.png" alt="Watch the UITers Simulator trailer on YouTube" width="640">
+  </a><br>
+  <sub><a href="https://www.youtube.com/watch?v=KQ3IUXkEhpw">Watch the trailer on YouTube</a> (43 seconds). Every shot is
+  the game playing; how it was filmed: <a href="docs/TRAILER.md">docs/TRAILER.md</a>.</sub>
 </p>
 
 ## Features
