@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-DEST = ROOT / 'assets/campus/fence'
+DEST = ROOT / 'game/art_source/uit_fence_review_v1/review'
 DEST.mkdir(parents=True, exist_ok=True)
 qa = {}
 sprites = {}

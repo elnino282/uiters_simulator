@@ -1,4 +1,4 @@
-"""Validate the researched UIT layout (data/campus/uit_layout.json) and build its reference outputs.
+"""Validate the researched UIT layout (docs/campus/uit_layout.json) and build its reference outputs.
 
 Outputs: docs/campus/UIT_LANDMARKS.json and docs/campus/UIT_BLUEPRINT.png. The schematic Godot
 campus that this file used to compile (main_legacy.tscn and its .tres layouts) was removed in the
@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "data/campus/uit_layout.json"
+SOURCE = ROOT / "docs/campus/uit_layout.json"
 
 
 def validate(data: dict) -> None:
@@ -101,7 +101,7 @@ def draw_blueprint(data: dict) -> bytes:
     draw.text((margin, bottom), 'N ~ lower-left (estimated rotation); entrance A at screen bottom, gate B at top.', font=font, fill='#eee5cf')
     draw.text((margin, bottom+25), 'Labels identify real features. Rectangles, widths, fence and doors are game geometry.', font=font, fill='#efbd70')
     draw.text((margin, bottom+50), 'Service/canteen identity correspondence UNKNOWN. Sports and parking extents ESTIMATED.', font=font, fill='#efbd70')
-    draw.text((margin, bottom+75), 'Edit data/campus/uit_layout.json, then run python tools/build_uit_campus.py', font=font, fill='#abc3bc')
+    draw.text((margin, bottom+75), 'Edit docs/campus/uit_layout.json, then run python tools/build_uit_campus.py', font=font, fill='#abc3bc')
     stream = BytesIO()
     image.save(stream, format='PNG')
     return stream.getvalue()

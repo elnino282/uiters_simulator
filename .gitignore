@@ -56,8 +56,6 @@ mono_crash.*.json
 .claude/worktrees/
 
 # Machine-specific art-route diagnostics (keep source art and review evidence)
-/assets/campus/**/doctor.json
-/assets/campus/**/doctor_utf8.json
 /game/art_source/**/doctor.json
 /game/art_source/**/doctor_utf8.json
 
@@ -73,10 +71,10 @@ mono_crash.*.json
 !/ref/README.md
 
 # Phase 2 audit: per-tile captures are reproducible (game/tests/tools/capture_campus_audit.gd)
-/audit/captures/tiles/
-/audit/captures/tiles_collision/
-/audit/after/*/tiles/
-/audit/after/*/tiles_collision/
+/docs/campus/audit/captures/tiles/
+/docs/campus/audit/captures/tiles_collision/
+/docs/campus/audit/after/*/tiles/
+/docs/campus/audit/after/*/tiles_collision/
 
 # Agent Sprite Forge spend ledger and run state (local)
 .forge/

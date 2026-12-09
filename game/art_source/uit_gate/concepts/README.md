@@ -3,12 +3,12 @@
 Follow-up: the user selected A ("A better, continue for me"). A is the approved
 visual direction. Individual prop candidates now live under
 game/art_source/uit_gate/props_v01/ with delivery PNGs under
-assets/campus/uit_gate/sprites/. This supersedes the pending concept-choice
+game/art_source/uit_gate/concept_sprites_v01/. This supersedes the pending concept-choice
 instruction below; each derived sprite remains a separate review candidate.
 
 Two opaque scene concepts generated with Codex built-in image_gen (art_source: host_image). No external paid API was used. Model identifier, seed and cost were not exposed by the tool; estimateUsd is unknown.
 
-Requested delivery: assets/campus/uit_gate/concepts/. Protected source copies: game/art_source/uit_gate/concepts/. Supplied references: game/references/uit_gate/. Photo capture dates, photographer and redistribution rights remain unknown; supplied by the user for this concept task.
+Concepts, prompts and this README: game/art_source/uit_gate/concepts/. Supplied references: game/references/uit_gate/. Photo capture dates, photographer and redistribution rights remain unknown; supplied by the user for this concept task.
 
 Plan: baked_scene_mode, still opaque landscape plate, no gameplay geometry. Requested 32px tile reference, conceptual scale only; actual pixel grid is unverified. Existing Godot 640x360 viewport and 16px runtime grid remain unchanged. No actor, collision, interaction, navigation, animation, anchors or source-to-world conversion is established. Ground origin would be lower-left for future planning only. Draw order: road/ground, glass building backdrop, vegetation, booth and sign, low gates; final production sorting pending approval.
 

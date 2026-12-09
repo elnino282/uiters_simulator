@@ -1,6 +1,6 @@
 """Phase 2 map audit: build the overview and the 4x copies from capture_campus_audit.gd output.
 
-    python tools/audit/stitch_captures.py [audit/captures]
+    python tools/audit/stitch_captures.py [docs/campus/audit/captures]
 
 Reads capture.json (and capture_collision.json when present), pastes the 640x360 tiles at their world
 rectangles, crops to the campus area and writes overview_1x.png, overview_collision_1x.png, half-size
@@ -28,7 +28,7 @@ def stitch(out: Path, meta: dict, tile_dir: str) -> Image.Image:
 
 
 def main() -> None:
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'audit/captures'
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'docs/campus/audit/captures'
     meta = json.loads((out / 'capture.json').read_text(encoding='utf-8'))
     overview = stitch(out, meta, 'tiles')
     overview.save(out / 'overview_1x.png')
