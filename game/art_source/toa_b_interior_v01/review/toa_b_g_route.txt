@@ -1,0 +1,11 @@
+1. v1_t0007s dốc đá giữa hai bồn cây, rãnh thoát nước
+2. v1_t0013s khu để ô tô, cột xanh, vạch vàng
+3. v1_t0019s sảnh thang máy 1, lối vàng
+4. v1_t0028s thang bộ 1, vách cửa sổ đầu đông
+5. v1_t0032s hai thang máy inox, màn hình
+6. v1_t0041s lối vàng theo lõi cong, cửa kính, WC nam
+7. v2_t0009s bàn bảo vệ cạnh cột
+8. v1_t0055s thang bộ 2, chuông báo cháy
+9. v2_t0018s sảnh thang máy 2, biển cấm xe máy
+10. v2_t0021s thùng rác cá heo, WC nữ
+11. v2_t0028s lối ra phía tây

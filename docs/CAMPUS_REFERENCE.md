@@ -19,29 +19,50 @@ Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:
 
 | ID | Position (main-scene px) | Basis |
 |---|---|---|
-| `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. `World/ToaBFrontDoor` (`door_toa_b_front`, key `E`; closed for now, see below) sits at the steps `(-849, -1444)` with spawn `(-849, -1410)` facing south. |
+| `loc_toa_b_door` | (-853, -1435), r 32 | In front of the convex-side door that the owner asked for so players coming from gate A find an entrance. No 360 view covers that side; the real facade has no verified door there. `World/ToaBFrontDoor` (`door_toa_b_front`, key `E`) sits at the steps `(-849, -1444)` with spawn `(-849, -1410)` facing south. |
 | `loc_toa_b_lobby` | (-917, -1723), r 32 | On the plaza side, at the foot of the steps between blocks 3 and 4. The tour view "Sảnh nhà B" shows entrances between blocks there; which gap is the main lobby is unverified. |
-| `World/ToaBBackDoor` (`door_toa_b_west`, key `E`; closed for now), spawn `World/Spawns/toa_b_west_door` | door (-1159, -1824), spawn (-1170, -1824) facing west | West facade sidewalk opposite the asphalt T-junction (`building_06` Apron, owner chat 2026-12-06); bidirectional with Floor G's left doorway (`exit_elevator_3` / `ExitCampusBack`, `PD-091`, game-only). |
+| `World/ToaBBackDoor` (`door_toa_b_west`, key `E`), spawn `World/Spawns/toa_b_west_door` | door (-1159, -1824), spawn (-1170, -1824) facing west | West facade sidewalk opposite the asphalt T-junction (`building_06` Apron, owner chat 2026-12-06); bidirectional with Floor G's west ramp (`exit_elevator_3` / `ExitCampusBack`, `PD-091`, game-only). |
 | `World/Spawns/toa_b_courtyard_door` | spawn (-928, -1886) facing east | Courtyard apron beside the mini stage (`StageCourt`) near the painted gap between blocks 5 and 6; destination of Floor 1's clickable `[O] Ra sân khấu mini` exit (`PD-091`, game-only). |
 
 `loc_toa_b_lobby` stays where it is (owner, 2026-11-10): the concave side faces away from the game camera, so the
 player is hidden behind the building there and only the PD-073 window shows them. No quest uses the point.
 
-Both campus doors of Tòa B are **closed** (owner, 2026-12-08; `LevelExit.closed`): `[E] Vào Tòa B` plays
-`toa_b_closed` and the player stays outside until the interior is updated. The floors below stay in the game.
+Both campus doors of Tòa B are **open** (owner, 2026-12-09, after the floor G redesign). They were shut from
+2026-12-08 with `LevelExit.closed` (`[E] Vào Tòa B` played `toa_b_closed`); the property and the line stay for reuse.
 
-Tòa B interior floors (PD-091, 2026-12-06), **game-only** and unverified: no survey of Floor G or Floor 1 exists, and
-the guard and the CCTV desk are fictional. The owner approved the plan and its reversed order in chat (2026-12-06).
+Tòa B interior floors (PD-091). Floor G follows the owner's two walk videos of the real ground floor (58 s and 38 s,
+2026-12-09; stills in `game/references/uit_toa_b_g_video_v01/`, cited below as v1 and v2 with the second). Not a
+survey: sizes are read by eye at about 17 px to the metre. The guard is fictional. Floor 1 is game-only.
 
-- **Floor G (`toa_b_g.tscn`, `level_toa_b_g`):** one horizontal strip, 1536 × 320 px, the camera follows the player.
-  The campus front door `ToaBFrontDoor` leads to the right doorway (`entrance`, x 1208, opposite elevator 1), the
-  west door `ToaBBackDoor` to the left doorway (`exit_elevator_3`, x 496, opposite elevator 3); these two are the
-  only ways back to the campus (`ExitCampusFront` → `toa_b_door`, `ExitCampusBack` → `toa_b_west_door`). Cars stand
-  lengthwise (north–south) on the lower lane. The north wall, left to right: stair 4 → female WC 2 → elevator 3 → guard
-  `npc_toa_b_guard` at the CCTV desk → stair 3 → elevator 2 → stair 2 → male WC → elevator 1 → stair 1 → female
-  WC 1; a fire alarm cabinet and an extinguisher stand beside each elevator. This order is the one place it is
-  written down; the scene, the tests and the other docs point here.
-- **Floor 1 (`toa_b_f1.tscn`, `level_toa_b_f1`):** not open yet. Every Floor G elevator and stair asks before going
+- **Floor G (`toa_b_g.tscn`, `level_toa_b_g`):** 1536 × 480 px, the camera follows the player and looks north as on
+  every floor. The layout is held once as data in `game/art_source/toa_b_interior_v01/toa_b_g.py`
+  (`review/toa_b_g_placements.json`); the scene, the tests and the other docs point here for the order.
+  - **Seen in the videos:** an open ground-floor car park with no outer walls: square pale turquoise columns inside
+    and deep blue ones on the perimeter (v1 0:13), polished grey concrete with worn yellow bay lines (v1 0:13), and
+    a yellow epoxy walkway that follows the convex side of the building's curved core (v1 0:41). The core wall is
+    pale turquoise with a red sprinkler main and a cable tray high on it. Along it, east to west: the glazed east
+    end with green wheelie bins and stacked cabinets (v1 0:28), stair 1 with black stone treads and a steel rail
+    (v1 0:28), a red fire hose cabinet, lift lobby 1 with a cream wall, a granite band, two steel lifts and a
+    screen (v1 0:32), white-framed green glass doors and louvres (v1 0:37), WC Nam and a water dispenser (v1 0:45),
+    stair 2 with a fire bell on its pier (v1 0:55), lift lobby 2 with no-motorbike signs beside it (v2 0:18), a
+    dolphin bin and WC Nữ (v2 0:21). The guard's wooden desk stands out on the floor by a column with the CCTV
+    monitor (v2 0:09). The way in from the street is a granite ramp with a drain grate between slate-clad planters
+    (v1 0:07).
+  - **Game choices:** the curved core is drawn as five flat faces that step 16 px toward the camera in the middle
+    (collision stays rectangular, PD-091); the walkway's outer edge is one arc. Ten cars of four colours stand nose
+    out in the bays. The open south edge is closed to walking by the planters except for two ramps, because the
+    campus has exactly two Tòa B doors: `ToaBFrontDoor` leads to the east ramp (`entrance`, x 1208, by lift lobby 1,
+    `ExitCampusFront` → `toa_b_door`) and `ToaBBackDoor` to the west ramp (`exit_elevator_3`, x 496, by lift
+    lobby 3, `ExitCampusBack` → `toa_b_west_door`). Where the real ramps and the west door are is unverified.
+  - **Not filmed, kept from the owner's plan of 2026-12-06:** everything west of WC Nữ (stair 3, lift lobby 3 with
+    its fire cabinet, WC Nữ 2, stair 4 and the doors between them), and that there are three lift lobbies, four
+    stairs and three WCs in all (owner, 2026-12-09: keep them so Floor 1 is unchanged).
+  - **Order along the core, west to east:** stair 4 → WC Nữ 2 → lift lobby 3 → fire cabinet 3 → stair 3 → WC Nữ →
+    lift lobby 2 → fire cabinet 2 → stair 2 → water dispenser → WC Nam → glass doors → lift lobby 1 → fire
+    cabinet 1 → stair 1 → the glazed east end. The guard `npc_toa_b_guard` and the desk stand south of the walkway
+    across from WC Nam.
+- **Floor 1 (`toa_b_f1.tscn`, `level_toa_b_f1`):** not open yet, game-only and unverified (1536 × 320 px, the first
+  plan of 2026-12-06; its stair 3 stands at x 696, Floor G's at x 632). Every Floor G lift and stair asks before going
   up (`ConfirmLevelExit`) and lands in an empty hall with a notice; its exits lead back to the same Floor G stair or
   elevator, and its south doorway (`ExitStageCourt`, x 892) leads out to `toa_b_courtyard_door` beside the stage.
   Its rooms wait for survey data.

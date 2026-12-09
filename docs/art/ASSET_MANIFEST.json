@@ -19,11 +19,11 @@
     }
   },
   "counts": {
-    "approved": 173,
+    "approved": 166,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 85
+    "review": 102
   },
   "assets": [
     {
@@ -3818,25 +3818,181 @@
       "manifest": "docs/art/manifests/prop_toa_a_wood_cabinet_v01.json"
     },
     {
-      "id": "prop_toa_b_car_blue_v01",
+      "id": "prop_toa_b_bicycle_v01",
       "category": "prop",
-      "description": "Tòa B Floor G parked blue sedan pixel prop, bottom-centre anchor.",
+      "description": "Tòa B floor G parked bicycle, bottom-centre anchor.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API."
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
       },
       "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_car_blue_v01.png",
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_bicycle_v01.png",
       "expected_size": {
-        "width": 44,
-        "height": 70,
-        "frame_width": 44,
-        "frame_height": 70
+        "width": 32,
+        "height": 22,
+        "frame_width": 32,
+        "frame_height": 22
       },
       "pivot": {
-        "x": 22.0,
-        "y": 70.0,
+        "x": 16.0,
+        "y": 22.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/bicycle.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/bicycle.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_bicycle_v01.json"
+    },
+    {
+      "id": "prop_toa_b_bin_dolphin_v01",
+      "category": "prop",
+      "description": "Tòa B floor G dolphin bin with a steel bin beside it, bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_bin_dolphin_v01.png",
+      "expected_size": {
+        "width": 32,
+        "height": 30,
+        "frame_width": 32,
+        "frame_height": 30
+      },
+      "pivot": {
+        "x": 16.0,
+        "y": 30.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/bin_dolphin.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/bin_dolphin.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_bin_dolphin_v01.json"
+    },
+    {
+      "id": "prop_toa_b_bin_green_v01",
+      "category": "prop",
+      "description": "Tòa B floor G green wheelie bin, bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_bin_green_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 24,
+        "frame_width": 16,
+        "frame_height": 24
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 24.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/bin_green.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/bin_green.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_bin_green_v01.json"
+    },
+    {
+      "id": "prop_toa_b_cabinet_stack_v01",
+      "category": "prop",
+      "description": "Tòa B floor G stacked storage cabinets, bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_cabinet_stack_v01.png",
+      "expected_size": {
+        "width": 42,
+        "height": 38,
+        "frame_width": 42,
+        "frame_height": 38
+      },
+      "pivot": {
+        "x": 21.0,
+        "y": 38.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/cabinet_stack.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/cabinet_stack.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_cabinet_stack_v01.json"
+    },
+    {
+      "id": "prop_toa_b_car_blue_v02",
+      "category": "prop",
+      "description": "Tòa B floor G parked blue car seen from above at the character scale (about 1.8 m by 4.4 m), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_car_blue_v02.png",
+      "expected_size": {
+        "width": 34,
+        "height": 78,
+        "frame_width": 34,
+        "frame_height": 78
+      },
+      "pivot": {
+        "x": 17.0,
+        "y": 78.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
@@ -3848,34 +4004,34 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/car_blue.tscn"
       ],
-      "art_status": "approved",
-      "review_status": "approved",
-      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
-      "rights": "Original game art drawn for this project; no third-party art.",
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/prop_toa_b_car_blue_v01.json"
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_car_blue_v02.json"
     },
     {
-      "id": "prop_toa_b_car_cream_v01",
+      "id": "prop_toa_b_car_cream_v02",
       "category": "prop",
-      "description": "Tòa B Floor G parked cream sedan pixel prop, bottom-centre anchor.",
+      "description": "Tòa B floor G parked cream car seen from above at the character scale (about 1.8 m by 4.4 m), bottom-centre anchor.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API."
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
       },
       "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_car_cream_v01.png",
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_car_cream_v02.png",
       "expected_size": {
-        "width": 44,
-        "height": 70,
-        "frame_width": 44,
-        "frame_height": 70
+        "width": 34,
+        "height": 78,
+        "frame_width": 34,
+        "frame_height": 78
       },
       "pivot": {
-        "x": 22.0,
-        "y": 70.0,
+        "x": 17.0,
+        "y": 78.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
@@ -3887,34 +4043,112 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/car_cream.tscn"
       ],
-      "art_status": "approved",
-      "review_status": "approved",
-      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
-      "rights": "Original game art drawn for this project; no third-party art.",
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/prop_toa_b_car_cream_v01.json"
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_car_cream_v02.json"
     },
     {
-      "id": "prop_toa_b_cctv_desk_v01",
+      "id": "prop_toa_b_car_dark_v01",
       "category": "prop",
-      "description": "Tòa B Floor G security desk with three CCTV monitors, bottom-centre anchor.",
+      "description": "Tòa B floor G parked dark car seen from above at the character scale (about 1.8 m by 4.4 m), bottom-centre anchor.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API."
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
       },
       "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_cctv_desk_v01.png",
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_car_dark_v01.png",
+      "expected_size": {
+        "width": 34,
+        "height": 78,
+        "frame_width": 34,
+        "frame_height": 78
+      },
+      "pivot": {
+        "x": 17.0,
+        "y": 78.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/car_dark.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/car_dark.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_car_dark_v01.json"
+    },
+    {
+      "id": "prop_toa_b_car_red_v01",
+      "category": "prop",
+      "description": "Tòa B floor G parked red car seen from above at the character scale (about 1.8 m by 4.4 m), bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_car_red_v01.png",
+      "expected_size": {
+        "width": 34,
+        "height": 78,
+        "frame_width": 34,
+        "frame_height": 78
+      },
+      "pivot": {
+        "x": 17.0,
+        "y": 78.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/car_red.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/car_red.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_car_red_v01.json"
+    },
+    {
+      "id": "prop_toa_b_cctv_desk_v02",
+      "category": "prop",
+      "description": "Tòa B floor G guard's wooden desk with the CCTV monitor on its stand, bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_cctv_desk_v02.png",
       "expected_size": {
         "width": 52,
-        "height": 34,
+        "height": 44,
         "frame_width": 52,
-        "frame_height": 34
+        "frame_height": 44
       },
       "pivot": {
         "x": 26.0,
-        "y": 34.0,
+        "y": 44.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
@@ -3926,34 +4160,73 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/cctv_desk.tscn"
       ],
-      "art_status": "approved",
-      "review_status": "approved",
-      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
-      "rights": "Original game art drawn for this project; no third-party art.",
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/prop_toa_b_cctv_desk_v01.json"
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_cctv_desk_v02.json"
     },
     {
-      "id": "prop_toa_b_column_v01",
+      "id": "prop_toa_b_column_edge_v01",
       "category": "prop",
-      "description": "Tòa B Floor G square structural pillar prop, bottom-centre anchor.",
+      "description": "Tòa B floor G perimeter column: deep blue square column on the open south edge, bottom-centre anchor.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API."
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
       },
       "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_column_v01.png",
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_column_edge_v01.png",
       "expected_size": {
-        "width": 24,
-        "height": 48,
-        "frame_width": 24,
-        "frame_height": 48
+        "width": 22,
+        "height": 60,
+        "frame_width": 22,
+        "frame_height": 60
       },
       "pivot": {
-        "x": 12.0,
-        "y": 48.0,
+        "x": 11.0,
+        "y": 60.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/column_edge.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/column_edge.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_column_edge_v01.json"
+    },
+    {
+      "id": "prop_toa_b_column_v02",
+      "category": "prop",
+      "description": "Tòa B floor G inner column: pale turquoise square column of the car park, bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_column_v02.png",
+      "expected_size": {
+        "width": 22,
+        "height": 60,
+        "frame_width": 22,
+        "frame_height": 60
+      },
+      "pivot": {
+        "x": 11.0,
+        "y": 60.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
@@ -3965,13 +4238,13 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/column_b.tscn"
       ],
-      "art_status": "approved",
-      "review_status": "approved",
-      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
-      "rights": "Original game art drawn for this project; no third-party art.",
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/prop_toa_b_column_v01.json"
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_column_v02.json"
     },
     {
       "id": "prop_toa_b_elevator_v01",
@@ -4013,25 +4286,25 @@
       "manifest": "docs/art/manifests/prop_toa_b_elevator_v01.json"
     },
     {
-      "id": "prop_toa_b_fire_pccc_v01",
+      "id": "prop_toa_b_fire_pccc_v02",
       "category": "prop",
-      "description": "Tòa B wall PCCC fire alarm box and emergency fire extinguisher prop, bottom-centre anchor.",
+      "description": "Tòa B floor G red fire hose cabinet with two extinguishers at its foot, bottom-centre anchor.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API."
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
       },
       "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_fire_pccc_v01.png",
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_fire_pccc_v02.png",
       "expected_size": {
         "width": 24,
-        "height": 38,
+        "height": 40,
         "frame_width": 24,
-        "frame_height": 38
+        "frame_height": 40
       },
       "pivot": {
         "x": 12.0,
-        "y": 38.0,
+        "y": 40.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
@@ -4043,13 +4316,91 @@
       "godot_scenes": [
         "game/scenes/levels/toa_b/props/fire_pccc_set.tscn"
       ],
-      "art_status": "approved",
-      "review_status": "approved",
-      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
-      "rights": "Original game art drawn for this project; no third-party art.",
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/prop_toa_b_fire_pccc_v01.json"
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_fire_pccc_v02.json"
+    },
+    {
+      "id": "prop_toa_b_no_moto_sign_v01",
+      "category": "prop",
+      "description": "Tòa B floor G no-motorbike sign on its stand, bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_no_moto_sign_v01.png",
+      "expected_size": {
+        "width": 14,
+        "height": 32,
+        "frame_width": 14,
+        "frame_height": 32
+      },
+      "pivot": {
+        "x": 7.0,
+        "y": 32.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/no_moto_sign.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/no_moto_sign.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_no_moto_sign_v01.json"
+    },
+    {
+      "id": "prop_toa_b_planter_v01",
+      "category": "prop",
+      "description": "Tòa B floor G slate-clad planter with a clipped hedge along the open south edge, bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_planter_v01.png",
+      "expected_size": {
+        "width": 96,
+        "height": 38,
+        "frame_width": 96,
+        "frame_height": 38
+      },
+      "pivot": {
+        "x": 48.0,
+        "y": 38.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/planter.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/planter.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_planter_v01.json"
     },
     {
       "id": "prop_toa_b_stair_down_v01",
@@ -4091,43 +4442,82 @@
       "manifest": "docs/art/manifests/prop_toa_b_stair_down_v01.json"
     },
     {
-      "id": "prop_toa_b_stair_gate_v01",
+      "id": "prop_toa_b_umbrella_stand_v01",
       "category": "prop",
-      "description": "Tòa B Floor G ascending stair gate rail with L1 marker plate, bottom-centre anchor.",
+      "description": "Tòa B floor G umbrella stand at the front ramp, bottom-centre anchor.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API."
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
       },
       "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_stair_gate_v01.png",
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_umbrella_stand_v01.png",
       "expected_size": {
-        "width": 48,
-        "height": 20,
-        "frame_width": 48,
-        "frame_height": 20
+        "width": 18,
+        "height": 28,
+        "frame_width": 18,
+        "frame_height": 28
       },
       "pivot": {
-        "x": 24.0,
-        "y": 20.0,
+        "x": 9.0,
+        "y": 28.0,
         "units": "texture px",
         "scene_scale": [
           1.0,
           1.0
         ],
         "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
-        "scene": "game/scenes/levels/toa_b/props/stair_gate_up.tscn"
+        "scene": "game/scenes/levels/toa_b/props/umbrella_stand.tscn"
       },
       "godot_scenes": [
-        "game/scenes/levels/toa_b/props/stair_gate_up.tscn"
+        "game/scenes/levels/toa_b/props/umbrella_stand.tscn"
       ],
-      "art_status": "approved",
-      "review_status": "approved",
-      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
-      "rights": "Original game art drawn for this project; no third-party art.",
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/prop_toa_b_stair_gate_v01.json"
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_umbrella_stand_v01.json"
+    },
+    {
+      "id": "prop_toa_b_water_dispenser_v01",
+      "category": "prop",
+      "description": "Tòa B floor G water dispenser beside WC Nam, bottom-centre anchor.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/interiors/toa_b/prop_toa_b_water_dispenser_v01.png",
+      "expected_size": {
+        "width": 16,
+        "height": 32,
+        "frame_width": 16,
+        "frame_height": 32
+      },
+      "pivot": {
+        "x": 8.0,
+        "y": 32.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/levels/toa_b/props/water_dispenser.tscn"
+      },
+      "godot_scenes": [
+        "game/scenes/levels/toa_b/props/water_dispenser.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/prop_toa_b_water_dispenser_v01.json"
     },
     {
       "id": "prop_toa_c_bench_blue_v01",
@@ -4790,33 +5180,33 @@
       "manifest": "docs/art/manifests/toa_b_f1_ground_v01.json"
     },
     {
-      "id": "toa_b_g_ground_v01",
+      "id": "toa_b_g_ground_v02",
       "category": "architecture",
-      "description": "Tòa B Floor G walkable floor and walls (1536x320, ordered utilities, parking stalls, 2 exits only).",
+      "description": "Tòa B floor G ground (1536x480), the open ground-floor car park: the curved core wall in five flat 3/4 faces (three lift lobbies with two steel lifts each, four stairs with black treads, three WCs, glass doors, louvres, fire bells, the glazed east end), the yellow epoxy walkway along it, polished concrete with worn bay lines and wheel stops, daylight along the open south edge, pavers, lawn and the two granite ramps with drain grates, after the owner's walk videos (game/references/uit_toa_b_g_video_v01/). The walkway and bay lines use the upl_paint_v1 yellows (docs/art/STYLE_GUIDE.md).",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
-        "provenance": "Code-drawn (Python + Pillow, upl_core_v1, binary alpha) by game/art_source/toa_b_interior_v01/make_toa_b_kit.py for PD-091 after the owner's approval of the Tòa B interior plan (chat, 2026-12-06); no image model or paid API."
+        "provenance": "Code-drawn (Python + Pillow, upl_core_v1 and upl_paint_v1, binary alpha) by game/art_source/toa_b_interior_v01/toa_b_g.py (run by make_toa_b_kit.py) for PD-091 after the owner approved the Tòa B floor G redesign plan (chat, 2026-12-09); drawn by looking at the owner's walk videos (stills in game/references/uit_toa_b_g_video_v01/), no image model or paid API."
       },
       "editable_source": null,
-      "exported_png": "game/assets/interiors/toa_b/toa_b_g_ground_v01.png",
+      "exported_png": "game/assets/interiors/toa_b/toa_b_g_ground_v02.png",
       "expected_size": {
         "width": 1536,
-        "height": 320,
+        "height": 480,
         "frame_width": 1536,
-        "frame_height": 320
+        "frame_height": 480
       },
       "pivot": null,
       "godot_scenes": [
         "game/scenes/levels/toa_b/toa_b_g.tscn"
       ],
-      "art_status": "approved",
-      "review_status": "approved",
-      "reviewer": "elnino282 approved the art and its in-game use in chat, 2026-12-06, once release 20261206T101752Z-469b418 was live (Tòa B floor G and floor 1, PD-091); campus details as recorded in docs/CAMPUS_REFERENCE.md, not surveyed.",
-      "rights": "Original game art drawn for this project; no third-party art.",
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "",
+      "rights": "Original game art drawn for this project; no third-party art. The reference stills are the owner's own videos.",
       "campus_verified": false,
-      "pipeline_status": "integrated",
-      "manifest": "docs/art/manifests/toa_b_g_ground_v01.json"
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/toa_b_g_ground_v02.json"
     },
     {
       "id": "toa_c_f1_flags_v01",

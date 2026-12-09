@@ -1,0 +1,707 @@
+{
+ "width": 1536,
+ "height": 480,
+ "walk_box": [
+  16,
+  88,
+  1504,
+  368
+ ],
+ "facets": [
+  [
+   16,
+   288,
+   88
+  ],
+  [
+   288,
+   568,
+   104
+  ],
+  [
+   568,
+   1000,
+   120
+  ],
+  [
+   1000,
+   1296,
+   104
+  ],
+  [
+   1296,
+   1520,
+   88
+  ]
+ ],
+ "walls": {
+  "Core1": [
+   16,
+   0,
+   288,
+   88
+  ],
+  "Core2": [
+   288,
+   0,
+   568,
+   104
+  ],
+  "Core3": [
+   568,
+   0,
+   1000,
+   120
+  ],
+  "Core4": [
+   1000,
+   0,
+   1296,
+   104
+  ],
+  "Core5": [
+   1296,
+   0,
+   1520,
+   88
+  ],
+  "West": [
+   0,
+   0,
+   16,
+   480
+  ],
+  "East": [
+   1520,
+   0,
+   1536,
+   480
+  ],
+  "EdgeWest": [
+   16,
+   424,
+   468,
+   480
+  ],
+  "RampWestEnd": [
+   468,
+   456,
+   524,
+   480
+  ],
+  "EdgeMiddle": [
+   524,
+   424,
+   1180,
+   480
+  ],
+  "RampEastEnd": [
+   1180,
+   456,
+   1236,
+   480
+  ],
+  "EdgeEast": [
+   1236,
+   424,
+   1520,
+   480
+  ]
+ },
+ "spawns": {
+  "entrance": [
+   1208,
+   396,
+   "up"
+  ],
+  "exit_elevator_3": [
+   496,
+   396,
+   "up"
+  ],
+  "stair_4": [
+   192,
+   142,
+   "down"
+  ],
+  "stair_3": [
+   632,
+   174,
+   "down"
+  ],
+  "stair_2": [
+   960,
+   174,
+   "down"
+  ],
+  "stair_1": [
+   1344,
+   142,
+   "down"
+  ],
+  "elevator_3": [
+   496,
+   158,
+   "down"
+  ],
+  "elevator_2": [
+   824,
+   174,
+   "down"
+  ],
+  "elevator_1": [
+   1208,
+   158,
+   "down"
+  ]
+ },
+ "exits": {
+  "ExitCampusBack": [
+   496,
+   440
+  ],
+  "ExitCampusFront": [
+   1208,
+   440
+  ]
+ },
+ "ups": {
+  "Stair4Up": [
+   192,
+   100
+  ],
+  "Stair3Up": [
+   632,
+   132
+  ],
+  "Stair2Up": [
+   960,
+   132
+  ],
+  "Stair1Up": [
+   1344,
+   100
+  ],
+  "Elevator3Up": [
+   496,
+   116
+  ],
+  "Elevator2Up": [
+   824,
+   132
+  ],
+  "Elevator1Up": [
+   1208,
+   116
+  ]
+ },
+ "spots": {
+  "WcFemale2": [
+   320,
+   108
+  ],
+  "WcFemale1": [
+   712,
+   124
+  ],
+  "WcMale": [
+   1064,
+   108
+  ],
+  "CctvMonitor": [
+   1066,
+   220
+  ],
+  "Pccc3": [
+   586,
+   128
+  ],
+  "Pccc2": [
+   890,
+   128
+  ],
+  "Pccc1": [
+   1276,
+   112
+  ]
+ },
+ "npcs": {
+  "GuardCctv": [
+   1020,
+   214
+  ]
+ },
+ "prop_kit": {
+  "column": {
+   "file": "prop_toa_b_column_v02.png",
+   "size": [
+    22,
+    60
+   ],
+   "footprint": [
+    20,
+    10
+   ]
+  },
+  "column_edge": {
+   "file": "prop_toa_b_column_edge_v01.png",
+   "size": [
+    22,
+    60
+   ],
+   "footprint": [
+    20,
+    10
+   ]
+  },
+  "car_cream": {
+   "file": "prop_toa_b_car_cream_v02.png",
+   "size": [
+    34,
+    78
+   ],
+   "footprint": [
+    30,
+    72
+   ]
+  },
+  "car_blue": {
+   "file": "prop_toa_b_car_blue_v02.png",
+   "size": [
+    34,
+    78
+   ],
+   "footprint": [
+    30,
+    72
+   ]
+  },
+  "car_dark": {
+   "file": "prop_toa_b_car_dark_v01.png",
+   "size": [
+    34,
+    78
+   ],
+   "footprint": [
+    30,
+    72
+   ]
+  },
+  "car_red": {
+   "file": "prop_toa_b_car_red_v01.png",
+   "size": [
+    34,
+    78
+   ],
+   "footprint": [
+    30,
+    72
+   ]
+  },
+  "cctv_desk": {
+   "file": "prop_toa_b_cctv_desk_v02.png",
+   "size": [
+    52,
+    44
+   ],
+   "footprint": [
+    46,
+    12
+   ]
+  },
+  "fire_pccc": {
+   "file": "prop_toa_b_fire_pccc_v02.png",
+   "size": [
+    24,
+    40
+   ],
+   "footprint": [
+    18,
+    6
+   ]
+  },
+  "water_dispenser": {
+   "file": "prop_toa_b_water_dispenser_v01.png",
+   "size": [
+    16,
+    32
+   ],
+   "footprint": [
+    12,
+    6
+   ]
+  },
+  "bin_dolphin": {
+   "file": "prop_toa_b_bin_dolphin_v01.png",
+   "size": [
+    32,
+    30
+   ],
+   "footprint": [
+    26,
+    6
+   ]
+  },
+  "bin_green": {
+   "file": "prop_toa_b_bin_green_v01.png",
+   "size": [
+    16,
+    24
+   ],
+   "footprint": [
+    12,
+    6
+   ]
+  },
+  "no_moto_sign": {
+   "file": "prop_toa_b_no_moto_sign_v01.png",
+   "size": [
+    14,
+    32
+   ],
+   "footprint": [
+    8,
+    4
+   ]
+  },
+  "umbrella_stand": {
+   "file": "prop_toa_b_umbrella_stand_v01.png",
+   "size": [
+    18,
+    28
+   ],
+   "footprint": [
+    14,
+    6
+   ]
+  },
+  "bicycle": {
+   "file": "prop_toa_b_bicycle_v01.png",
+   "size": [
+    32,
+    22
+   ],
+   "footprint": [
+    26,
+    4
+   ]
+  },
+  "cabinet_stack": {
+   "file": "prop_toa_b_cabinet_stack_v01.png",
+   "size": [
+    42,
+    38
+   ],
+   "footprint": [
+    36,
+    10
+   ]
+  },
+  "planter": {
+   "file": "prop_toa_b_planter_v01.png",
+   "size": [
+    96,
+    38
+   ],
+   "footprint": null
+  }
+ },
+ "props": {
+  "column": [
+   [
+    96,
+    167
+   ],
+   [
+    248,
+    179
+   ],
+   [
+    400,
+    187
+   ],
+   [
+    552,
+    193
+   ],
+   [
+    704,
+    196
+   ],
+   [
+    856,
+    196
+   ],
+   [
+    1008,
+    192
+   ],
+   [
+    1160,
+    186
+   ],
+   [
+    1312,
+    177
+   ],
+   [
+    1464,
+    165
+   ],
+   [
+    96,
+    292
+   ],
+   [
+    248,
+    292
+   ],
+   [
+    400,
+    292
+   ],
+   [
+    552,
+    292
+   ],
+   [
+    704,
+    292
+   ],
+   [
+    856,
+    292
+   ],
+   [
+    1008,
+    292
+   ],
+   [
+    1160,
+    292
+   ],
+   [
+    1312,
+    292
+   ],
+   [
+    1464,
+    292
+   ]
+  ],
+  "column_edge": [
+   [
+    96,
+    422
+   ],
+   [
+    248,
+    422
+   ],
+   [
+    400,
+    422
+   ],
+   [
+    552,
+    422
+   ],
+   [
+    704,
+    422
+   ],
+   [
+    856,
+    422
+   ],
+   [
+    1008,
+    422
+   ],
+   [
+    1160,
+    422
+   ],
+   [
+    1312,
+    422
+   ],
+   [
+    1464,
+    422
+   ]
+  ],
+  "car_cream": [
+   [
+    128,
+    372
+   ],
+   [
+    672,
+    372
+   ],
+   [
+    1084,
+    372
+   ]
+  ],
+  "car_dark": [
+   [
+    216,
+    372
+   ],
+   [
+    780,
+    372
+   ],
+   [
+    1344,
+    372
+   ]
+  ],
+  "car_red": [
+   [
+    324,
+    372
+   ],
+   [
+    888,
+    372
+   ]
+  ],
+  "car_blue": [
+   [
+    584,
+    372
+   ],
+   [
+    976,
+    372
+   ]
+  ],
+  "cctv_desk": [
+   [
+    1066,
+    216
+   ]
+  ],
+  "fire_pccc": [
+   [
+    586,
+    124
+   ],
+   [
+    890,
+    124
+   ],
+   [
+    1276,
+    108
+   ]
+  ],
+  "water_dispenser": [
+   [
+    1028,
+    108
+   ]
+  ],
+  "bin_dolphin": [
+   [
+    746,
+    126
+   ]
+  ],
+  "bin_green": [
+   [
+    1408,
+    94
+   ],
+   [
+    1500,
+    94
+   ]
+  ],
+  "no_moto_sign": [
+   [
+    908,
+    132
+   ],
+   [
+    920,
+    132
+   ]
+  ],
+  "umbrella_stand": [
+   [
+    1252,
+    414
+   ]
+  ],
+  "bicycle": [
+   [
+    1388,
+    94
+   ]
+  ],
+  "cabinet_stack": [
+   [
+    1440,
+    204
+   ],
+   [
+    1492,
+    212
+   ]
+  ],
+  "planter": [
+   [
+    72,
+    456
+   ],
+   [
+    176,
+    456
+   ],
+   [
+    280,
+    456
+   ],
+   [
+    384,
+    456
+   ],
+   [
+    588,
+    456
+   ],
+   [
+    692,
+    456
+   ],
+   [
+    796,
+    456
+   ],
+   [
+    900,
+    456
+   ],
+   [
+    1004,
+    456
+   ],
+   [
+    1108,
+    456
+   ],
+   [
+    1300,
+    456
+   ],
+   [
+    1404,
+    456
+   ]
+  ]
+ }
+}

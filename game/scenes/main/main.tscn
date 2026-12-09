@@ -64,7 +64,6 @@
 [ext_resource type="Texture2D" path="res://assets/campus/nha_an/uit_canteen_props_v02.png" id="60_nha_an_props"]
 [ext_resource type="Resource" path="res://data/locations/loc_nha_an_door.tres" id="61_loc_nha_an_door"]
 [ext_resource type="Resource" path="res://data/dialogue/nha_an_preparing.tres" id="62_nha_an_preparing"]
-[ext_resource type="Resource" path="res://data/dialogue/toa_b_closed.tres" id="p91_toa_b_closed"]
 [ext_resource type="PackedScene" path="res://scenes/interaction/interactable.tscn" id="63_interactable"]
 [ext_resource type="Texture2D" path="res://assets/campus/buildings/uit_cafe_voi_v02.png" id="64_cafe_voi"]
 [ext_resource type="Texture2D" path="res://assets/campus/cafe_voi/uit_cafe_voi_props_v02.png" id="65_cafe_voi_props"]
@@ -8829,25 +8828,21 @@ metadata/placement = "owner (chat 2026-12-05): the torii at the back of the Tòa
 position = Vector2(-849, -1444)
 subject_id = &"door_toa_b_front"
 prompt = "Vào Tòa B"
-dialogue = ExtResource("p91_toa_b_closed")
-closed = true
 target_level = &"level_toa_b_g"
 target_spawn = &"entrance"
 leads_to = Array[StringName]([&"level_toa_b_f1"])
 transition = true
-metadata/placement = "owner (chat 2026-12-06, PD-091): at the convex double glass entrance of Tòa B (World/ToaB/Steps), leads to Tòa B Floor G + stepped curtain transition. Closed for now (owner, chat 2026-12-08): E plays toa_b_closed; set closed = false to reopen."
+metadata/placement = "owner (chat 2026-12-06, PD-091): at the convex double glass entrance of Tòa B (World/ToaB/Steps), leads to the front ramp of Tòa B Floor G + stepped curtain transition. Open again (owner, chat 2026-12-09, after the floor G redesign); to shut it again set `closed = true` and `dialogue` to data/dialogue/toa_b_closed.tres."
 
 [node name="ToaBBackDoor" parent="World" instance=ExtResource("104_level_exit")]
 position = Vector2(-1159, -1824)
 subject_id = &"door_toa_b_west"
 prompt = "Vào Tòa B"
-dialogue = ExtResource("p91_toa_b_closed")
-closed = true
 target_level = &"level_toa_b_g"
 target_spawn = &"exit_elevator_3"
 leads_to = Array[StringName]([&"level_toa_b_f1"])
 transition = true
-metadata/placement = "owner (chat 2026-12-06, PD-091): west facade gate of Tòa B opposite the asphalt T-junction, leads to Tòa B Floor G at the left doorway (exit_elevator_3) + stepped curtain transition. Closed for now (owner, chat 2026-12-08): E plays toa_b_closed; set closed = false to reopen."
+metadata/placement = "owner (chat 2026-12-06, PD-091): west facade gate of Tòa B opposite the asphalt T-junction, leads to the west ramp of Tòa B Floor G (exit_elevator_3) + stepped curtain transition. Open again (owner, chat 2026-12-09, after the floor G redesign); to shut it again set `closed = true` and `dialogue` to data/dialogue/toa_b_closed.tres."
 
 [node name="BasketballCourts" type="Node2D" parent="World"]
 y_sort_enabled = true

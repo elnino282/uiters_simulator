@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "Trạm trực CCTV"
-text = "Dãy màn hình camera giám sát an ninh toàn bộ tầng G Tòa B."
+text = "Màn hình camera giám sát an ninh tầng G Tòa B, đặt ngay bàn bảo vệ."
 
 [resource]
 script = ExtResource("2_data")

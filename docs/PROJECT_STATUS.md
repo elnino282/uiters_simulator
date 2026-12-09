@@ -82,11 +82,14 @@ ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường,
 
 **Tòa B.** Sân khấu mini trước Tòa B theo mặt bằng mô hình campus: vòng đi bộ, dải bậc cong nối vào chân tòa nhà,
 9 ghế đá ngồi được. Khi đi sau khối Tòa B, game mở ô sáng nhỏ viền dither quanh nhân vật (PD-073). Hai cửa vào tầng G
-(cửa chính mặt đường, cửa phụ vỉa hè phía tây) dùng phím E và đang tạm đóng: bấm E chỉ hiện câu báo đóng cửa, chờ
-chủ dự án cập nhật nội thất. Bên trong vẫn giữ màn chuyển cảnh và hỏi xác nhận khi lên tầng (PD-091). Tầng G có cầu
-thang, thang máy, WC, tủ báo cháy, bảo vệ trực camera và chỗ đậu xe hơi (thứ tự trong
-[CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa B interior floors); tầng 1 tạm chưa mở, chỉ là lối ra sân khấu mini. Art vẽ bằng
-code, chủ dự án đã duyệt; bố trí nội thất là lựa chọn game, chưa đối chiếu tại trường
+(cửa chính mặt đường, cửa phụ vỉa hè phía tây) dùng phím E và đã mở lại. Tầng G dựng lại theo hai video đi bộ của chủ
+dự án (9/12): tầng trệt trống để ô tô, lõi tòa nhà cong vẽ thành 5 mặt phẳng, lối đi sơn vàng chạy dọc lõi, 3 sảnh
+thang máy (mỗi sảnh 2 thang inox), 4 thang bộ bậc đá đen, 3 WC, tủ chữa cháy, bàn bảo vệ có màn hình camera đứng giữa
+sàn, cột xanh ngọc, 10 ô tô đúng tỉ lệ người, mép nam mở có bồn cây và hai dốc đá ra campus. Phần phía tây WC nữ
+video chưa quay, giữ theo phương án đã duyệt 6/12 (chi tiết và thứ tự trong
+[CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa B interior floors). Bên trong vẫn giữ màn chuyển cảnh và hỏi xác
+nhận khi lên tầng (PD-091); tầng 1 tạm chưa mở, chỉ là lối ra sân khấu mini. Art vẽ bằng code; art tầng G mới chờ chủ
+dự án chơi thử và duyệt
 ([cách chơi thử](PLAYTEST.md#chơi-thử-sân-khấu-tòa-b)).
 
 **Nhà xe.** Khu gửi xe máy dựng theo video đi bộ của chủ dự án (3/12): từ ngã ba cạnh Tòa B đi về tây qua trạm 1
@@ -98,7 +101,7 @@ Mái mờ khi người chơi đứng dưới, xe và cột có va chạm, lối 
 Xe, mái và đồ vật theo tỉ lệ nhân vật (người chơi 29 px ≈ 1,7 m): xe dài 32 px, 5 kiểu xe số và tay ga phổ biến theo ảnh
 chủ dự án gửi (không logo), mỗi kiểu 3 màu và 4 góc nhìn; mép mái 48 px, lưới 60 px; khoảng 236 xe. Bàn bảo vệ cao 1 m,
 tủ 1,2 m, quạt đứng 1,25 m, dù 2,4 m, cabin trạm 2 cao 2,35 m, biển cấm đậu tới 2,1 m, máy tính tiền 1,5 m, rào khoảng
-1 m, tường trắng khoảng 6 m (102 px, cao hơn lưới). Xe ở Tòa B vẫn theo tỉ lệ cũ.
+1 m, tường trắng khoảng 6 m (102 px, cao hơn lưới).
 Art vẽ bằng code, chủ dự án đã duyệt; cách xếp xe, số mái và bố cục nhà xe lớn là lựa chọn game
 ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Motorbike parking). Kiểm tra bằng `parking_area_test`.
 
@@ -194,7 +197,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
 | NX | Nhà xe theo video của chủ dự án, điểm khám phá thứ 10 | Đã dựng, art đã duyệt; còn đo FPS ở nhà xe lớn trên điện thoại |
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); art đã duyệt |
-| TB | Sân khấu mini và nội thất Tòa B (PD-091): tầng G, tầng 1 chưa mở | Đã dựng, art đã duyệt; tầng 1 chờ dữ liệu khảo sát |
+| TB | Sân khấu mini và nội thất Tòa B (PD-091): tầng G theo video đi bộ, tầng 1 chưa mở | Đã dựng; art tầng G mới chờ duyệt; tầng 1 chờ dữ liệu khảo sát |
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; bida xem dòng PL; bi lắc, bóng bàn chưa làm; tầng 3 chờ dữ liệu |
 | PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Xong và đã deploy: đấu máy, luyện tập, online 1v1 có giữ chỗ và đấu lại, âm thanh theo va chạm; bản Web máy bàn đạt ngưỡng; còn khung Figma, art chính thức, đo trên điện thoại, chơi thử bằng tay |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
@@ -253,7 +256,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
    Figma và màu nỉ, yêu cầu art chính thức, đo bản Web trên điện thoại.
 2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8, gồm các câu mới về tiến trình: nhịp ĐRL (hiện Năm 2 sớm nhất ngày 3),
    thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
-3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2); Tòa A tầng 3 và Tòa B tầng 1 cần video đi bộ hoặc ảnh khảo sát như Tòa A. Số phòng Tòa C
+3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 và Tòa B tầng G ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2 và Chơi thử nội thất Tòa B); Tòa B tầng G còn thiếu video phần phía tây (từ WC nữ tới thang bộ 4); Tòa A tầng 3 và Tòa B tầng 1 cần video đi bộ hoặc ảnh khảo sát như Tòa A. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
 4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; chơi thử với 3 người mới
    ([PLAYTEST.md](PLAYTEST.md), mục Riêng Lớp học); kiểm 6 câu về UIT (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.

@@ -1,11 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_b_interior_test.gd
-## PD-091: Tòa B interior (Floor G and Floor 1, which is not open yet), the two campus doors closed for now ([E] plays a line), the O-key stage exit, stepped shutter
-## curtain transition, and confirmable elevators/stairs. Validates the reversed left-to-right order along Floor G
-## (docs/CAMPUS_REFERENCE.md, Tòa B interior floors), parked cars, ONLY two campus exits (the front entry at the RIGHT
-## doorway x=1208 opposite Elevator 1, the back entry at the LEFT doorway x=496 opposite Elevator 3), full
-## walkability, Floor 1's aligned return exits and its closed-floor notice, the confirmation prompt, and online
-## shared-level server placement.
+## PD-091: Tòa B interior (Floor G and Floor 1, which is not open yet), the two campus doors (open; a `closed` door
+## plays its line instead), the O-key stage exit, stepped shutter curtain transition, and confirmable elevators/stairs.
+## Floor G is the open ground-floor car park of the owner's walk videos (docs/CAMPUS_REFERENCE.md, Tòa B interior
+## floors): validates the west-to-east order along the curved core, the core's five faces, the guard's desk out on
+## the floor, cars at the character scale, the open south edge with ONLY two ramps to the campus (the front one at
+## x=1208 by lift lobby 1, the west one at x=496 by lift lobby 3), full walkability, Floor 1's aligned return exits
+## and its closed-floor notice, the confirmation prompt, and online shared-level server placement.
 
 const LEVEL_G := &"level_toa_b_g"
 const LEVEL_F1 := &"level_toa_b_f1"
@@ -15,8 +16,13 @@ const GAME_SCENE := "res://scenes/main/game.tscn"
 const WALLS := 2
 const PLAYER_BOX := Vector2(13, 14)
 const REACH := 32.0
-const DRAWN := Rect2(0, 0, 1536, 320)
-const WALK := Rect2(16, 80, 1504, 224)
+const DRAWN_G := Rect2(0, 0, 1536, 480)
+## From the northernmost face of the core down to the end of the ramps.
+const WALK_G := Rect2(16, 88, 1504, 368)
+const DRAWN_F1 := Rect2(0, 0, 1536, 320)
+const WALK_F1 := Rect2(16, 80, 1504, 224)
+## First row south of the slab: only the two ramps cross it.
+const EDGE_Y := 424.0
 const STEP := 8.0
 
 
@@ -38,8 +44,8 @@ func _test_data() -> void:
 
 	var shared: SharedLevels = load("res://data/net/shared_levels.tres")
 	check(shared.is_shared(LEVEL_G) and shared.is_shared(LEVEL_F1), "Both Tòa B floors are shared levels (PD-050)")
-	check_eq(shared.bounds[LEVEL_G], WALK, "Floor G server box matches walkable slab")
-	check_eq(shared.bounds[LEVEL_F1], WALK, "Floor 1 server box matches walkable slab")
+	check_eq(shared.bounds[LEVEL_G], WALK_G, "Floor G server box matches the walkable floor and ramps")
+	check_eq(shared.bounds[LEVEL_F1], WALK_F1, "Floor 1 server box matches walkable slab")
 
 	var floor_g := (load(FLOOR_G) as PackedScene).instantiate()
 	var floor_f1 := (load(FLOOR_F1) as PackedScene).instantiate()
@@ -47,9 +53,9 @@ func _test_data() -> void:
 			"Floor G shared entry is right-door entrance spawn")
 	check_eq(shared.entry(LEVEL_F1), (floor_f1.get_node("Spawns/elevator_1") as Marker2D).position,
 			"Floor 1 shared entry is elevator_1 spawn")
-	for fl: Array in [[floor_g, "Floor G"], [floor_f1, "Floor 1"]]:
+	for fl: Array in [[floor_g, "Floor G", DRAWN_G], [floor_f1, "Floor 1", DRAWN_F1]]:
 		var ground := (fl[0] as Node).get_node("Ground") as Sprite2D
-		check_eq(Rect2(ground.position, ground.texture.get_size()), DRAWN, "%s ground covers 1536x320" % fl[1])
+		check_eq(Rect2(ground.position, ground.texture.get_size()), fl[2], "%s ground covers %s" % [fl[1], fl[2].size])
 	floor_g.free()
 	floor_f1.free()
 
@@ -64,14 +70,14 @@ func _free_box(space: PhysicsDirectSpaceState2D, at: Vector2) -> bool:
 	return space.intersect_shape(query, 1).is_empty()
 
 
-func _walk(space: PhysicsDirectSpaceState2D, start: Vector2) -> Dictionary[Vector2i, bool]:
+func _walk(space: PhysicsDirectSpaceState2D, start: Vector2, walk: Rect2) -> Dictionary[Vector2i, bool]:
 	var seen: Dictionary[Vector2i, bool] = {}
-	var origin := WALK.position
+	var origin := walk.position
 	var first := Vector2i(((start - origin) / STEP).round())
 	var todo: Array[Vector2i] = [first]
 	seen[first] = true
-	var cols := int(WALK.size.x / STEP)
-	var rows := int(WALK.size.y / STEP)
+	var cols := int(walk.size.x / STEP)
+	var rows := int(walk.size.y / STEP)
 	while not todo.is_empty():
 		var cell: Vector2i = todo.pop_back()
 		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
@@ -84,9 +90,9 @@ func _walk(space: PhysicsDirectSpaceState2D, start: Vector2) -> Dictionary[Vecto
 	return seen
 
 
-func _reaches(reached: Dictionary[Vector2i, bool], at: Vector2, within: float) -> bool:
+func _reaches(reached: Dictionary[Vector2i, bool], at: Vector2, within: float, walk: Rect2) -> bool:
 	for cell in reached:
-		if (WALK.position + Vector2(cell) * STEP).distance_to(at) <= within:
+		if (walk.position + Vector2(cell) * STEP).distance_to(at) <= within:
 			return true
 	return false
 
@@ -100,53 +106,87 @@ func _test_floor_g_layout() -> void:
 	check(facade.presence != null and facade.presence.get_parent() == floor_g.get_node("World"),
 			"Floor G LevelPresence lives in Y-sorted World")
 
-	# Strict REVERSED ordered sequence from left -> right:
-	# Stair 4 < WC F2 < Elevator 3 < Guard/CCTV < Stair 3 < Elevator 2 < Stair 2 < WC M < Elevator 1 < Stair 1 < WC F1
+	# West to east along the core, as filmed east of lift lobby 2 and as approved on 2026-12-06 west of it.
 	var ordered := [
-		"Stair4Up", "WcFemale2", "Elevator3Up", "CctvMonitor",
-		"Stair3Up", "Elevator2Up", "Stair2Up", "WcMale",
-		"Elevator1Up", "Stair1Up", "WcFemale1",
+		"Stair4Up", "WcFemale2", "Elevator3Up", "Stair3Up", "WcFemale1",
+		"Elevator2Up", "Stair2Up", "WcMale", "Elevator1Up", "Stair1Up",
 	]
 	for i in ordered.size() - 1:
 		var a := floor_g.get_node(ordered[i]) as Node2D
 		var b := floor_g.get_node(ordered[i + 1]) as Node2D
 		check(a != null and b != null and a.global_position.x < b.global_position.x,
-				"Floor G reversed sequence preserves %s (x=%.0f) < %s (x=%.0f)" % [
+				"Floor G order keeps %s (x=%.0f) west of %s (x=%.0f)" % [
 					ordered[i], a.global_position.x if a != null else -1.0,
 					ordered[i + 1], b.global_position.x if b != null else -1.0])
 
-	# Every elevator (1, 2, 3) has a paired PCCC + emergency extinguisher nearby.
+	# The curved core: five flat faces that tile the north side and come nearest the camera in the middle.
+	var faces: Array[Rect2] = []
+	for i in range(1, 6):
+		var face := floor_g.get_node("Walls/Core%d" % i) as CollisionShape2D
+		var size := (face.shape as RectangleShape2D).size
+		faces.append(Rect2(face.position - size / 2.0, size))
+	check_eq(faces[0].position.x, WALK_G.position.x, "The core starts at the west wall")
+	check_eq(faces[4].end.x, WALK_G.end.x, "The core ends at the east wall")
+	check_eq(faces[0].end.y, WALK_G.position.y, "The walkable box starts at the foot of the outer faces")
+	for i in 4:
+		check_eq(faces[i].end.x, faces[i + 1].position.x, "Core faces %d and %d meet" % [i + 1, i + 2])
+	check(faces[0].end.y < faces[1].end.y and faces[1].end.y < faces[2].end.y
+			and faces[2].end.y > faces[3].end.y and faces[3].end.y > faces[4].end.y,
+			"The core bulges toward the camera in the middle (convex)")
+	for node_name: String in ordered:
+		var node := floor_g.get_node(node_name) as Node2D
+		var foot := 0.0
+		for face in faces:
+			if node.global_position.x >= face.position.x and node.global_position.x < face.end.x:
+				foot = face.end.y
+		check(node.global_position.y > foot and node.global_position.y <= foot + 16.0,
+				"%s stands at the foot of its core face" % node_name)
+
+	# A fire cabinet between each lift lobby (1, 2, 3) and the stair east of it.
 	for i in [1, 2, 3]:
-		var elev := floor_g.get_node("World/Props/ElevatorProp%d" % i) as Node2D
+		var lift := floor_g.get_node("Elevator%dUp" % i) as Node2D
+		var stair := floor_g.get_node("Stair%dUp" % i) as Node2D
 		var pccc_prop := floor_g.get_node("World/Props/FirePccc%d" % i) as Node2D
 		var pccc_act := floor_g.get_node("Pccc%d" % i) as Interactable
-		check(elev != null and pccc_prop != null and pccc_act != null, "Elevator %d has PCCC + extinguisher" % i)
-		if elev != null and pccc_prop != null:
-			check(elev.global_position.distance_to(pccc_prop.global_position) <= 64.0,
-					"PCCC %d stands beside Elevator %d" % [i, i])
+		check(pccc_prop != null and pccc_act != null, "Lift lobby %d has its fire cabinet and a way to look at it" % i)
+		check(pccc_prop.global_position.x > lift.global_position.x and pccc_prop.global_position.x < stair.global_position.x
+				and lift.global_position.distance_to(pccc_prop.global_position) <= 96.0,
+				"Fire cabinet %d stands between lift lobby %d and stair %d" % [i, i, i])
+		check(pccc_act.global_position.distance_to(pccc_prop.global_position) <= 8.0, "Pccc%d is at its cabinet" % i)
 
-	# Security guard beside CCTV desk between Elevator 3 and Stair 3.
+	# The guard sits at a desk out on the floor, south of the walkway, across from WC Nam.
 	var guard := floor_g.get_node("World/NPCs/GuardCctv") as NPC
 	var cctv_prop := floor_g.get_node("World/Props/CctvDesk") as Node2D
+	var cctv_spot := floor_g.get_node("CctvMonitor") as Interactable
+	var wc_male := floor_g.get_node("WcMale") as Node2D
 	check(guard != null and guard.definition != null and guard.definition.npc_id == &"npc_toa_b_guard",
 			"Floor G has security guard NPC at CCTV post")
 	check(cctv_prop != null and guard.global_position.distance_to(cctv_prop.global_position) <= 64.0,
 			"Guard stands by the CCTV monitor desk")
+	check(cctv_spot.global_position.distance_to(cctv_prop.global_position) <= 8.0, "CctvMonitor is at the desk")
+	check(cctv_prop.global_position.y > wc_male.global_position.y + 64.0
+			and absf(cctv_prop.global_position.x - wc_male.global_position.x) <= 64.0,
+			"The desk stands out on the floor across from WC Nam, not against the core")
 
-	# Vertically parked cars present.
-	for car_name: String in ["Car1", "Car2", "Car3"]:
-		var car := floor_g.get_node("World/Props/" + car_name) as StaticBody2D
+	# Parked cars at the character scale (about 17 px to the metre), nose to the drive aisle.
+	var cars: Array[StaticBody2D] = []
+	for prop in floor_g.get_node("World/Props").get_children():
+		if str(prop.name).begins_with("Car"):
+			cars.append(prop as StaticBody2D)
+	check(cars.size() >= 8, "The car park holds parked cars (%d)" % cars.size())
+	for car in cars:
 		var car_sprite := car.get_node("Sprite") as Sprite2D
 		var car_shape := (car.get_node("Footprint") as CollisionShape2D).shape as RectangleShape2D
-		check(car != null and car.collision_layer == WALLS, "Parked car %s present with collision" % car_name)
-		check(car_sprite != null and car_sprite.texture.get_height() > car_sprite.texture.get_width() and car_shape.size.y > car_shape.size.x,
-				"Parked car %s is oriented vertically" % car_name)
+		check(car.collision_layer == WALLS, "Parked car %s present with collision" % car.name)
 		# Top-down art: the car's whole plan is solid, so the player cannot walk through its bonnet.
 		var plan := car_sprite.texture.get_image().get_used_rect()
 		check(car_shape.size.y >= plan.size.y * 0.9 and car_shape.size.x >= plan.size.x * 0.85,
-				"Parked car %s collides over its drawn plan (%s for %s)" % [car_name, car_shape.size, plan.size])
+				"Parked car %s collides over its drawn plan (%s for %s)" % [car.name, car_shape.size, plan.size])
+		check(plan.size.x >= 28 and plan.size.x <= 36 and plan.size.y >= 68 and plan.size.y <= 84,
+				"Parked car %s is a car beside a 29 px student (%s)" % [car.name, plan.size])
+		check(car.global_position.y > cctv_prop.global_position.y, "Parked car %s stands south of the walkway" % car.name)
 
-	# ONLY TWO exits back to campus: ExitCampusFront (RIGHT door at x=1208 opposite Elevator 1) & ExitCampusBack (LEFT door at x=496 opposite Elevator 3).
+	# ONLY TWO exits back to campus: ExitCampusFront (the ramp at x=1208 by lift lobby 1) & ExitCampusBack (the ramp at x=496 by lift lobby 3).
 	var campus_exits := facade.exits.filter(func(d: LevelExit) -> bool: return d.target_level == &"level_campus")
 	check_eq(campus_exits.size(), 2, "Floor G exposes ONLY two exits back to campus")
 	var exit_front := floor_g.get_node("ExitCampusFront") as LevelExit
@@ -170,24 +210,36 @@ func _test_floor_g_layout() -> void:
 	# Spawns clear of walls, props, and door reach; flood fill reaches every feature.
 	var space := floor_g.get_world_2d().direct_space_state
 	for marker: Marker2D in facade.spawns.get_children():
-		check(WALK.has_point(marker.global_position) and _free_box(space, marker.global_position),
+		check(WALK_G.has_point(marker.global_position) and _free_box(space, marker.global_position),
 				"Floor G spawn %s stands on clear walkable floor" % marker.name)
 		for door in facade.exits:
 			check(marker.global_position.distance_to(door.global_position) > REACH,
 					"Spawn %s is out of reach of %s" % [marker.name, door.name])
 
-	var reached := _walk(space, facade.spawn_point(&"entrance").global_position)
+	var reached := _walk(space, facade.spawn_point(&"entrance").global_position, WALK_G)
 	for marker: Marker2D in facade.spawns.get_children():
-		check(_reaches(reached, marker.global_position, STEP * 2.0), "Walk reaches spawn %s" % marker.name)
+		check(_reaches(reached, marker.global_position, STEP * 2.0, WALK_G), "Walk reaches spawn %s" % marker.name)
 	for door in facade.exits:
-		check(_reaches(reached, door.global_position, REACH), "Walk reaches exit %s" % door.name)
-	for node_name: String in ordered:
+		check(_reaches(reached, door.global_position, REACH, WALK_G), "Walk reaches exit %s" % door.name)
+	for node_name: String in ordered + ["CctvMonitor", "Pccc1", "Pccc2", "Pccc3"]:
 		var node := floor_g.get_node(node_name) as Node2D
-		check(_reaches(reached, node.global_position, REACH), "Walk reaches %s" % node_name)
-	check(_reaches(reached, guard.global_position, REACH), "Walk reaches GuardCctv")
+		check(_reaches(reached, node.global_position, REACH, WALK_G), "Walk reaches %s" % node_name)
+	check(_reaches(reached, guard.global_position, REACH, WALK_G), "Walk reaches GuardCctv")
+
+	# The south edge is open to the eye but only the two ramps leave the slab.
+	var crossings: Dictionary[int, bool] = {}
+	for cell in reached:
+		var at := WALK_G.position + Vector2(cell) * STEP
+		if at.y >= EDGE_Y:
+			crossings[int(signf(at.x - 768.0))] = true
+			check(absf(at.x - exit_front.global_position.x) <= 28.0 or absf(at.x - exit_back.global_position.x) <= 28.0,
+					"Past the edge the walk is on a ramp (%s)" % at)
+	check(crossings.size() == 2, "Both ramps can be walked down")
+	check(not _free_box(space, Vector2(800, EDGE_Y + 8.0)) and not _free_box(space, Vector2(100, EDGE_Y + 8.0)),
+			"The planters close the edge between the ramps")
 
 	var cam := facade.camera
-	check(cam != null and Rect2(cam.limit_left, cam.limit_top, cam.limit_right - cam.limit_left, cam.limit_bottom - cam.limit_top) == DRAWN,
+	check(cam != null and Rect2(cam.limit_left, cam.limit_top, cam.limit_right - cam.limit_left, cam.limit_bottom - cam.limit_top) == DRAWN_G,
 			"Floor G camera clamps to drawn floor bounds")
 
 	floor_g.free()
@@ -204,11 +256,11 @@ func _test_floor_1_layout() -> void:
 	check(floor_f1.get_node("SurveyNotice") is Interactable, "Floor 1 shows its closed-floor notice")
 	check_eq(facade.exits.size(), 8, "Floor 1 provides aligned return exits for all 3 elevators + 4 stairs plus direct stage exit")
 	var space := floor_f1.get_world_2d().direct_space_state
-	var reached := _walk(space, facade.spawn_point(&"elevator_3").global_position)
+	var reached := _walk(space, facade.spawn_point(&"elevator_3").global_position, WALK_F1)
 	for marker: Marker2D in facade.spawns.get_children():
-		check(WALK.has_point(marker.global_position) and _free_box(space, marker.global_position),
+		check(WALK_F1.has_point(marker.global_position) and _free_box(space, marker.global_position),
 				"Floor 1 spawn %s is clear" % marker.name)
-		check(_reaches(reached, marker.global_position, STEP * 2.0), "Floor 1 walk reaches spawn %s" % marker.name)
+		check(_reaches(reached, marker.global_position, STEP * 2.0, WALK_F1), "Floor 1 walk reaches spawn %s" % marker.name)
 	var stage_exit := floor_f1.get_node("ExitStageCourt") as LevelExit
 	check(stage_exit != null and stage_exit.target_level == &"level_campus"
 			and stage_exit.target_spawn == &"toa_b_courtyard_door"
@@ -219,7 +271,7 @@ func _test_floor_1_layout() -> void:
 			check(door.target_level == &"level_campus", "ExitStageCourt exits to campus")
 		else:
 			check(door.target_level == LEVEL_G, "%s returns to Floor G" % door.name)
-		check(_reaches(reached, door.global_position, REACH), "Floor 1 walk reaches %s" % door.name)
+		check(_reaches(reached, door.global_position, REACH, WALK_F1), "Floor 1 walk reaches %s" % door.name)
 	floor_f1.free()
 	await ticks(1)
 
@@ -232,32 +284,39 @@ func _test_shell_flow() -> void:
 	var host := game.level_host
 	var campus := host.facade()
 	var campus_node := host.current
-	# 1) The campus doors are closed for now (owner, 2026-12-08): the prompt is [E], E plays the closed line and the
-	#    player stays on the campus. The rest of the flow walks the interior as it will be when the doors reopen.
+	# 1) The front door is open (owner, 2026-12-09): the prompt is [E] and E goes in behind the curtain. A door that
+	#    is `closed` plays its line instead and the player stays on the campus.
 	campus.player.global_position = Vector2(-849, -1434)
 	await ticks(3)
 	var front_door := campus_node.get_node("World/ToaBFrontDoor") as LevelExit
+	var box := game.gameplay.dialogue_box
 	check(campus.detector.focus == front_door, "Front steps focus ToaBFrontDoor")
-	check(front_door.closed and front_door.interact_action == &"interact", "The front door is closed and answers to E")
+	check(not front_door.closed and front_door.interact_action == &"interact", "The front door is open and answers to E")
 	check(game.gameplay.prompt.visible and game.gameplay.prompt.text == "[E] Vào Tòa B",
 			"Prompt displays [E] Vào Tòa B")
+	front_door.dialogue = load("res://data/dialogue/toa_b_closed.tres")
+	front_door.closed = true
 	await tap_action(&"interact")
 	await ticks(3)
-	var box := game.gameplay.dialogue_box
-	check(box.visible and str(box.get_node("%Text").get(&"text")).contains("tạm đóng"), "E at the closed door says that Tòa B is closed")
+	check(box.visible and str(box.get_node("%Text").get(&"text")).contains("tạm đóng"), "E at a closed door says that Tòa B is closed")
 	check(not game.scene_transition.is_playing(), "and starts no transition")
 	await _close_dialogue(game)
 	check_eq(host.facade().level_id, &"level_campus", "The player stays on the campus")
+	front_door.closed = false
+	front_door.dialogue = null
 
-	await _open_door(game, front_door)
+	await _enter(game, "ToaBFrontDoor")
 	var floor_g := host.facade()
-	check_eq(floor_g.level_id, LEVEL_G, "The reopened front door leads into Tòa B Floor G")
+	check_eq(floor_g.level_id, LEVEL_G, "The front door leads into Tòa B Floor G")
 	check_eq(floor_g.player.global_position, floor_g.spawn_point(&"entrance").global_position,
-			"Player spawns at Floor G right doorway (entrance x=1208)")
+			"Player spawns at the front ramp of Floor G (entrance x=1208)")
 
 	# 2) Talk to GuardCctv, then decline/cancel going up to Floor 1 at Elevator 1
-	floor_g.player.global_position = Vector2(580, 134)
+	var guard := floor_g.npcs.get_node("GuardCctv") as Node2D
+	floor_g.player.global_position = guard.global_position + Vector2(0, 20)
 	await ticks(3)
+	check(floor_g.detector.focus != null and (floor_g.detector.focus == guard or guard.is_ancestor_of(floor_g.detector.focus)),
+			"Standing in front of the guard focuses the guard")
 	await tap_action(&"interact")
 	await ticks(2)
 	check(game.gameplay.dialogue_box.visible, "Talking to GuardCctv opens DialogueBox")
@@ -266,7 +325,7 @@ func _test_shell_flow() -> void:
 		await tap_action(&"interact")
 		await ticks(2)
 
-	floor_g.player.global_position = Vector2(1208, 118)
+	floor_g.player.global_position = _below(floor_g, "Elevator1Up")
 	await ticks(3)
 	check(game.gameplay.prompt.visible and (game.gameplay.prompt.get_node("%Glyph") as Label).text == "E",
 			"Inside Floor G prompt switches cleanly back to [E]")
@@ -284,10 +343,10 @@ func _test_shell_flow() -> void:
 	check_eq(host.facade().level_id, LEVEL_G, "Choosing stay keeps player on Floor G")
 
 	# 3) Confirm ascending to Floor 1 at Elevator 2 -> transition -> Floor 1 placeholder -> return -> Left exit -> Back door
-	floor_g.player.global_position = Vector2(824, 118)
+	floor_g.player.global_position = _below(floor_g, "Elevator2Up")
 	await ticks(3)
 	check(floor_g.detector.focus == floor_g.get_parent().get_node("Elevator2Up"),
-			"Focus at (824, 118) is Elevator2Up")
+			"Focus in front of lift lobby 2 is Elevator2Up")
 	await tap_action(&"interact")
 	await ticks(12)
 	await tap_action(&"interact")
@@ -316,8 +375,8 @@ func _test_shell_flow() -> void:
 	check_eq(floor_g.player.global_position, floor_g.spawn_point(&"elevator_3").global_position,
 			"Lands at elevator_3 on Floor G")
 
-	# Exit via Left door (x=496, opposite Elevator 3) -> lands on the west sidewalk by the T-junction (Cổng 2)
-	floor_g.player.global_position = Vector2(496, 286)
+	# Exit down the west ramp (x=496, by lift lobby 3) -> lands on the west sidewalk by the T-junction (Cổng 2)
+	floor_g.player.global_position = _above(floor_g, "ExitCampusBack")
 	await ticks(3)
 	await tap_action(&"interact")
 	await ticks(32)
@@ -330,22 +389,18 @@ func _test_shell_flow() -> void:
 	check(_free_box(c_space, west_spawn.global_position), "West gate spawn stands clear of building wall")
 	var west_door := host.current.get_node("World/ToaBBackDoor") as LevelExit
 	check(campus.detector.focus == west_door, "West gate focuses ToaBBackDoor immediately at exit spot")
-	check(west_door.closed and game.gameplay.prompt.visible and game.gameplay.prompt.text == "[E] Vào Tòa B",
-			"West gate displays [E] Vào Tòa B and is closed too")
-	await tap_action(&"interact")
-	await ticks(3)
-	check(box.visible and host.facade().level_id == &"level_campus", "E at the closed west gate says so and goes nowhere")
-	await _close_dialogue(game)
+	check(not west_door.closed and game.gameplay.prompt.visible and game.gameplay.prompt.text == "[E] Vào Tòa B",
+			"West gate displays [E] Vào Tòa B and is open too")
 
-	# Reopened, Gate 2 leads inside Floor G at the left doorway (exit_elevator_3)
-	await _open_door(game, west_door)
+	# Gate 2 leads inside Floor G at the west ramp (exit_elevator_3)
+	await _enter(game, "ToaBBackDoor")
 	floor_g = host.facade()
 	check_eq(floor_g.level_id, LEVEL_G, "West Gate 2 re-enters Floor G")
 	check_eq(floor_g.player.global_position, floor_g.spawn_point(&"exit_elevator_3").global_position,
-			"Spawns inside left doorway opposite Elevator 3")
+			"Spawns at the west ramp by lift lobby 3")
 
 	# From Floor G, go back up to Floor 1 (Elevator 1) and exit directly to the Campus mini stage by clicking [O]
-	floor_g.player.global_position = Vector2(1208, 118)
+	floor_g.player.global_position = _below(floor_g, "Elevator1Up")
 	await ticks(3)
 	await tap_action(&"interact")
 	await ticks(12)
@@ -376,22 +431,22 @@ func _test_shell_flow() -> void:
 	check_eq(campus.player.global_position, campus.spawn_point(&"toa_b_courtyard_door").global_position,
 			"Floor 1 [O] exit lands directly at mini-stage courtyard spot")
 
-	# Re-enter via Gate 2 -> exit Right door (x=1208) -> campus steps
+	# Re-enter via Gate 2 -> down the front ramp (x=1208) -> campus steps
 	campus.player.global_position = west_spawn.global_position
 	await ticks(3)
-	await _open_door(game, host.current.get_node("World/ToaBBackDoor") as LevelExit)
+	await _enter(game, "ToaBBackDoor")
 	floor_g = host.facade()
 	check_eq(floor_g.level_id, LEVEL_G, "Back on Floor G via Gate 2")
 
-	# Return out Right door (x=1208) -> campus steps; clicking the prompt of the closed door plays its line too
-	floor_g.player.global_position = Vector2(1208, 286)
+	floor_g.player.global_position = _above(floor_g, "ExitCampusFront")
 	await ticks(3)
 	await tap_action(&"interact")
 	await ticks(32)
 	campus = host.facade()
 	check_eq(campus.player.global_position, campus.spawn_point(&"toa_b_door").global_position,
-			"Right door returns to convex front steps")
+			"The front ramp returns to convex front steps")
 
+	# Clicking the prompt of the front door goes in as E does.
 	campus.player.global_position = Vector2(-849, -1434)
 	await ticks(3)
 	var click := InputEventMouseButton.new()
@@ -400,9 +455,9 @@ func _test_shell_flow() -> void:
 	click.position = Vector2(4, 4)
 	game.gameplay.prompt._gui_input(click)
 	await ticks(2)
-	check(box.visible and not game.scene_transition.is_playing(), "Clicking the prompt of the closed door plays its line")
-	await _close_dialogue(game)
-	check_eq(host.facade().level_id, &"level_campus", "and the player stays outside")
+	check(game.scene_transition.is_playing(), "Clicking the prompt of the front door starts the curtain")
+	await ticks(32)
+	check_eq(host.facade().level_id, LEVEL_G, "and leads into Floor G")
 
 	game.queue_free()
 	await ticks(1)
@@ -418,13 +473,23 @@ func _close_dialogue(game: GameShell) -> void:
 		await ticks(2)
 
 
-## Goes through a campus door as it will once it reopens: the door's own request, with its curtain.
-func _open_door(game: GameShell, door: LevelExit) -> void:
-	door.exit_requested.emit(door.target_level, door.target_spawn)
+## Presses E at the campus door in focus and waits for its curtain.
+func _enter(game: GameShell, door_name: String) -> void:
+	await tap_action(&"interact")
 	await ticks(2)
-	check(game.scene_transition.is_playing(), "%s plays the stepped curtain" % door.name)
+	check(game.scene_transition.is_playing(), "%s plays the stepped curtain" % door_name)
 	await ticks(32)
 	check(not game.scene_transition.is_playing(), "and the curtain ends")
+
+
+## Where the player stands to use a lift or stair on the core wall: on the walkway in front of it.
+func _below(level: LevelFacade, node_name: String) -> Vector2:
+	return (level.get_parent().get_node(node_name) as Node2D).global_position + Vector2(0, 20)
+
+
+## Where the player stands to use a ramp's exit: on the ramp, just inside it.
+func _above(level: LevelFacade, node_name: String) -> Vector2:
+	return (level.get_parent().get_node(node_name) as Node2D).global_position + Vector2(0, -10)
 
 
 func _test_server_placement() -> void:
@@ -440,12 +505,12 @@ func _test_server_placement() -> void:
 		return net_a.room != null and server.lobby.room(RoomRules.PUBLIC_CODE).player_node(a_id) != null),
 		"Player joins room")
 	var on_server := server.lobby.room(RoomRules.PUBLIC_CODE).player_node(a_id)
-	var back_entry := Vector2(496, 254)
+	var back_entry := Vector2(496, 396)
 	(a.player as Node2D).position = back_entry
 	net_a.set_level(LEVEL_G)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.level_id == LEVEL_G),
 			"Server tracks player in Floor G")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.net_position.distance_to(back_entry) <= 4.0),
-			"Arriving via courtyard door places member at left entry on server")
+			"Arriving via the west door places member at the west ramp on server")
 	NetTestSupport.cleanup(server, [a])
 	await ticks(2)
