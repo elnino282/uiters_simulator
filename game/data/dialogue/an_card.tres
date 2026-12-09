@@ -28,7 +28,7 @@ text = "Đúng tên, đúng ngành, đúng luôn cái mặt hồi hộp. Giấy 
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("1_line")
 speaker = "An"
-text = "Còn đây là thẻ sinh viên của em, kèm dây đeo luôn. Từ giờ qua cổng chỉ cần quẹt thẻ thôi."
+text = "Còn đây là thẻ sinh viên của em, kèm dây đeo luôn. Từ giờ qua cổng chỉ cần giơ thẻ thôi."
 
 [sub_resource type="Resource" id="Line_3"]
 script = ExtResource("1_line")

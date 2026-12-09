@@ -12,7 +12,7 @@ requires_flags = Array[StringName]([&"has_admission_letter"])
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
 speaker = "Bảo vệ"
-text = "Nhớ đi nhận thẻ sinh viên, lần sau chỉ cần quẹt thẻ. Vào đi em!"
+text = "Nhớ đi nhận thẻ sinh viên, lần sau giơ thẻ cho chú xem là được. Vào đi em!"
 
 [resource]
 script = ExtResource("2_data")
