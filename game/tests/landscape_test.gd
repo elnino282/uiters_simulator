@@ -26,6 +26,8 @@ const BARRIER_POINTS: Array[Vector2] = [
 	Vector2(488, -2206),
 	Vector2(183, -456),
 ]
+## Trunks of two trees stand at least this far apart (a round or tall canopy is 32 px wide), over the whole campus.
+const TREE_GAP := 24.0
 const OPEN_PAVED_POINTS: Array[Vector2] = [
 	Vector2(-1700, -2000),
 	Vector2(-371, -686),
@@ -51,6 +53,7 @@ func run_tests() -> void:
 	_test_clearances()
 	_test_grass_plot_barriers()
 	_test_san_co()
+	_test_trees()
 
 
 func _test_areas() -> void:
@@ -375,3 +378,34 @@ func _test_san_co_front(san_co: Node2D) -> void:
 			even = even and is_equal_approx(xs[i] - xs[i - 1], step)
 		check(even and step > 16.0, "The six planters form an even row (%s)" % [xs])
 		check(is_equal_approx((xs[0] + xs[5]) / 2.0, sculpture.position.x), "The planter row is centred on the letters")
+
+
+## Every tree on the campus (generated World/Trees, hand-placed props and PropRow items) that is drawn.
+func _trees() -> Array[StaticBody2D]:
+	var trees: Array[StaticBody2D] = []
+	for node in main.get_node("World").find_children("*", "StaticBody2D", true, false):
+		var file := node.scene_file_path.get_file()
+		if (file.begins_with("uit_tree_") or file.begins_with("uit_palm")) and (node as StaticBody2D).is_visible_in_tree():
+			trees.append(node as StaticBody2D)
+	return trees
+
+
+func _test_trees() -> void:
+	var trees := _trees()
+	check(trees.size() > 900, "The campus trees are in the scene (%d)" % trees.size())
+	var asphalt: Array[PackedVector2Array] = []
+	for layer in ["Roads", "Kerbs"]:
+		for node in main.get_node("CampusGroundV02/" + layer).get_children():
+			if (node as Polygon2D).visible:
+				asphalt.append((node as Polygon2D).polygon)
+	var close := PackedStringArray()
+	var on_road := PackedStringArray()
+	for i in trees.size():
+		var at := trees[i].global_position
+		if _inside_any(at, asphalt):
+			on_road.append("%s %s" % [main.get_path_to(trees[i]), at])
+		for j in range(i + 1, trees.size()):
+			if at.distance_to(trees[j].global_position) < TREE_GAP:
+				close.append("%s %s | %s %s" % [main.get_path_to(trees[i]), at, main.get_path_to(trees[j]), trees[j].global_position])
+	check(close.is_empty(), "No two trees stand closer than %d px (%d: %s)" % [TREE_GAP, close.size(), "\n".join(close)])
+	check(on_road.is_empty(), "No tree stands on a road or its kerb (%d: %s)" % [on_road.size(), "\n".join(on_road)])

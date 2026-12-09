@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tiles/uit_concrete_flat_v01.png" id="concrete"]
+
+[node name="BasketballCourtMarkingsLarge" type="Node2D"]
+z_index = -48
+texture_filter = 1
+metadata/note = "Display only, above Ground (PD-031): painted lines and the two hoop stands of the long campus basketball court opposite the badminton courts (ground v02 court_or_plaza_96fd0bea, 266 x 87 px; owner, 2026-12-09), drawn in the court's own frame (instance at the court centre, rotation -2.3795788, the same line as 0.762). Same style and node layout as basketball_court_markings.tscn, on a concrete-toned surface that covers the generated court fill and its model markings; size, lines and hoops are a game choice, see docs/CAMPUS_REFERENCE.md."
+
+[node name="Surface" type="Node2D" parent="."]
+
+[node name="Band" type="Polygon2D" parent="Surface"]
+texture_repeat = 2
+texture = ExtResource("concrete")
+polygon = PackedVector2Array(-134, -44, 134, -44, 134, 44, -134, 44)
+
+[node name="Play" type="Polygon2D" parent="Surface"]
+color = Color(0.8, 0.84, 0.8, 1)
+texture_repeat = 2
+texture = ExtResource("concrete")
+polygon = PackedVector2Array(-127, -37, 127, -37, 127, 37, -127, 37)
+
+[node name="Keys" type="Node2D" parent="."]
+
+[node name="Lines" type="Node2D" parent="."]
+
+[node name="Hoops" type="Node2D" parent="."]
+
+[node name="KeyWest" type="Polygon2D" parent="Keys"]
+color = Color(0.66, 0.72, 0.68, 1)
+texture_repeat = 2
+texture = ExtResource("concrete")
+polygon = PackedVector2Array(-125, -11.5, -85, -11.5, -85, 11.5, -125, 11.5)
+
+[node name="KeyEast" type="Polygon2D" parent="Keys"]
+color = Color(0.66, 0.72, 0.68, 1)
+texture_repeat = 2
+texture = ExtResource("concrete")
+polygon = PackedVector2Array(125, -11.5, 85, -11.5, 85, 11.5, 125, 11.5)
+
+[node name="Boundary" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-125, -35, 125, -35, 125, 35, -125, 35)
+closed = true
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Halfway" type="Line2D" parent="Lines"]
+points = PackedVector2Array(0, -35, 0, 35)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="CentreCircle" type="Line2D" parent="Lines"]
+points = PackedVector2Array(12, 0, 11.59, 2.17, 10.39, 4.2, 8.49, 5.94, 6, 7.27, 3.11, 8.11, 0, 8.4, -3.11, 8.11, -6, 7.27, -8.49, 5.94, -10.39, 4.2, -11.59, 2.17, -12, 0, -11.59, -2.17, -10.39, -4.2, -8.49, -5.94, -6, -7.27, -3.11, -8.11, 0, -8.4, 3.11, -8.11, 6, -7.27, 8.49, -5.94, 10.39, -4.2, 11.59, -2.17)
+closed = true
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="KeyWest" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-125, -11.5, -85, -11.5, -85, 11.5, -125, 11.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="FreeThrowWest" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-85, -8.4, -81.89, -8.11, -79, -7.27, -76.51, -5.94, -74.61, -4.2, -73.41, -2.17, -73, 0, -73.41, 2.17, -74.61, 4.2, -76.51, 5.94, -79, 7.27, -81.89, 8.11, -85, 8.4)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashWestN0" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-111, -11.5, -111, -13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashWestS0" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-111, 11.5, -111, 13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashWestN1" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-103, -11.5, -103, -13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashWestS1" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-103, 11.5, -103, 13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashWestN2" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-95, -11.5, -95, -13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashWestS2" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-95, 11.5, -95, 13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="ThreePointWest" type="Line2D" parent="Lines"]
+points = PackedVector2Array(-125, -31, -105, -31, -97.78, -30.4, -90.84, -28.64, -84.44, -25.78, -78.84, -21.92, -74.24, -17.22, -70.82, -11.86, -68.71, -6.05, -68, 0, -68.71, 6.05, -70.82, 11.86, -74.24, 17.22, -78.84, 21.92, -84.44, 25.78, -90.84, 28.64, -97.78, 30.4, -105, 31, -125, 31)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="KeyEast" type="Line2D" parent="Lines"]
+points = PackedVector2Array(125, -11.5, 85, -11.5, 85, 11.5, 125, 11.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="FreeThrowEast" type="Line2D" parent="Lines"]
+points = PackedVector2Array(85, -8.4, 81.89, -8.11, 79, -7.27, 76.51, -5.94, 74.61, -4.2, 73.41, -2.17, 73, 0, 73.41, 2.17, 74.61, 4.2, 76.51, 5.94, 79, 7.27, 81.89, 8.11, 85, 8.4)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashEastN0" type="Line2D" parent="Lines"]
+points = PackedVector2Array(111, -11.5, 111, -13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashEastS0" type="Line2D" parent="Lines"]
+points = PackedVector2Array(111, 11.5, 111, 13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashEastN1" type="Line2D" parent="Lines"]
+points = PackedVector2Array(103, -11.5, 103, -13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashEastS1" type="Line2D" parent="Lines"]
+points = PackedVector2Array(103, 11.5, 103, 13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashEastN2" type="Line2D" parent="Lines"]
+points = PackedVector2Array(95, -11.5, 95, -13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HashEastS2" type="Line2D" parent="Lines"]
+points = PackedVector2Array(95, 11.5, 95, 13.5)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="ThreePointEast" type="Line2D" parent="Lines"]
+points = PackedVector2Array(125, -31, 105, -31, 97.78, -30.4, 90.84, -28.64, 84.44, -25.78, 78.84, -21.92, 74.24, -17.22, 70.82, -11.86, 68.71, -6.05, 68, 0, 68.71, 6.05, 70.82, 11.86, 74.24, 17.22, 78.84, 21.92, 84.44, 25.78, 90.84, 28.64, 97.78, 30.4, 105, 31, 125, 31)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="HoopWest" type="Node2D" parent="Hoops"]
+
+[node name="ShadowBase" type="Polygon2D" parent="Hoops/HoopWest"]
+color = Color(0, 0, 0, 0.3)
+polygon = PackedVector2Array(-129, 0, -133, 0, -133, 6, -129, 6)
+
+[node name="ShadowArm" type="Line2D" parent="Hoops/HoopWest"]
+points = PackedVector2Array(-129, 3, -118, 3)
+width = 1
+default_color = Color(0, 0, 0, 0.3)
+
+[node name="ShadowBoard" type="Line2D" parent="Hoops/HoopWest"]
+points = PackedVector2Array(-118, -0.5, -118, 6.5)
+width = 1
+default_color = Color(0, 0, 0, 0.3)
+
+[node name="Base" type="Line2D" parent="Hoops/HoopWest"]
+points = PackedVector2Array(-129, -3, -133, -3, -133, 3, -129, 3)
+closed = true
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Lattice" type="Line2D" parent="Hoops/HoopWest"]
+points = PackedVector2Array(-129, -3, -133, 3, -133, -3, -129, 3)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Arm" type="Line2D" parent="Hoops/HoopWest"]
+points = PackedVector2Array(-129, 0, -118, 0)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Board" type="Line2D" parent="Hoops/HoopWest"]
+points = PackedVector2Array(-118, -3.5, -118, 3.5)
+width = 2
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Rim" type="Line2D" parent="Hoops/HoopWest"]
+points = PackedVector2Array(-114, 0, -114.59, 1.41, -116, 2, -117.41, 1.41, -118, 0, -117.41, -1.41, -116, -2, -114.59, -1.41)
+closed = true
+width = 1
+default_color = Color(0.85098, 0.4, 0.2, 1)
+
+[node name="HoopEast" type="Node2D" parent="Hoops"]
+
+[node name="ShadowBase" type="Polygon2D" parent="Hoops/HoopEast"]
+color = Color(0, 0, 0, 0.3)
+polygon = PackedVector2Array(129, 0, 133, 0, 133, 6, 129, 6)
+
+[node name="ShadowArm" type="Line2D" parent="Hoops/HoopEast"]
+points = PackedVector2Array(129, 3, 118, 3)
+width = 1
+default_color = Color(0, 0, 0, 0.3)
+
+[node name="ShadowBoard" type="Line2D" parent="Hoops/HoopEast"]
+points = PackedVector2Array(118, -0.5, 118, 6.5)
+width = 1
+default_color = Color(0, 0, 0, 0.3)
+
+[node name="Base" type="Line2D" parent="Hoops/HoopEast"]
+points = PackedVector2Array(129, -3, 133, -3, 133, 3, 129, 3)
+closed = true
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Lattice" type="Line2D" parent="Hoops/HoopEast"]
+points = PackedVector2Array(129, -3, 133, 3, 133, -3, 129, 3)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Arm" type="Line2D" parent="Hoops/HoopEast"]
+points = PackedVector2Array(129, 0, 118, 0)
+width = 1
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Board" type="Line2D" parent="Hoops/HoopEast"]
+points = PackedVector2Array(118, -3.5, 118, 3.5)
+width = 2
+default_color = Color(0.968627, 0.968627, 0.929412, 1)
+
+[node name="Rim" type="Line2D" parent="Hoops/HoopEast"]
+points = PackedVector2Array(118, 0, 117.41, 1.41, 116, 2, 114.59, 1.41, 114, 0, 114.59, -1.41, 116, -2, 117.41, -1.41)
+closed = true
+width = 1
+default_color = Color(0.85098, 0.4, 0.2, 1)

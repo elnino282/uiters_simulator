@@ -88,7 +88,8 @@ python review_canteen_v01.py
 
 ## Cần chủ dự án xem
 - **Hai mảng màu** phía tây nam trụ nhỏ (vật liệu mô hình `B03_Apricot_Glow`, `J05_Violet_Prism`, chưa rõ là gì):
-  tạm vẽ thành luống cây thấp.
+  v01 vẽ thành luống cây thấp. Chủ dự án cho bỏ (09/12/2026) vì trông như một sân thứ hai cạnh sân bóng rổ:
+  `surroundings_canteen_v02.py` (`without_patch`) xóa chúng khỏi apron, `main.tscn` ẩn `court_marking_164e8dea`.
 - **Cây thông** trong ảnh 360 không có trong mô hình. Vị trí (−1196, −2170) ước từ ảnh; dùng tạm `uit_tree_tall`
   (không phải dáng thông).
 - Cây của mô hình ở (−1040, −2172) bị Tòa B che trong góc nhìn game.

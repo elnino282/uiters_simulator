@@ -3,6 +3,9 @@
 - uit_canteen_props_v02.png (+ .atlas.json): the v01 apron decal (region `apron`, z -3 under the building base at -2),
   the walkway roof (region `walkway_roof`, z 1 under a CanopyFade, PD-027), the arch legs, the easel and the two step
   cheeks (Y-sorted props at their ground points, each a StaticBody2D with a small footprint).
+  The apron's coloured patches south-west of the small drum (model marking court_marking_164e8dea, purpose unknown)
+  and the paver strips between them are erased here: they read as a second court beside the basketball court (owner,
+  2026-12-09). surroundings_canteen_v01.py still draws them; it needs the Blender context to run.
 - uit_canteen_surroundings_v02.json: the decal, the roof and its fade area, the props with collision polygons, the
   railing collision runs (thin bands along the drawn railing, so the player cannot walk through it), the reused trees,
   the location anchor loc_nha_an_door and the Interactable door_nha_an.
@@ -11,7 +14,7 @@ Run from this folder after building_canteen_v01.py and surroundings_canteen_v01.
 import json, math
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 import building_canteen_v01 as V1
 from building_kit.upl_pixel import save, from_rgba                     # noqa: E402
@@ -21,10 +24,25 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "export_draft"
 LEG_FOOT = [(-1.5, -2.5), (1.5, -2.5), (1.5, 0.5), (-1.5, 0.5)]
 EASEL_FOOT = [(-4.0, -3.0), (4.0, -3.0), (4.0, 1.0), (-4.0, 1.0)]
+# Ground v02 marking court_marking_164e8dea (game px; hidden in main.tscn) with its north-west end 4 px further out,
+# where the patch outline runs past it. The apron is cleared PATCH_GROW px round it: more would cut the lily bed's edge.
+PATCH = [(-1752.9, -2177.7), (-1701.9, -2231.7), (-1562.0, -2098.0), (-1613.0, -2044.5)]
+PATCH_GROW = 3
 
 
 def load(name):
     return from_rgba(Image.open(OUT / name))
+
+
+def without_patch(apron, origin):
+    """The apron with the pixels in and PATCH_GROW px round PATCH made transparent; `origin` is its top-left (game px)."""
+    mask = Image.new("L", apron.shape[::-1], 0)
+    ring = [(x - origin[0], y - origin[1]) for x, y in PATCH]
+    ImageDraw.Draw(mask).polygon(ring, fill=255)
+    ImageDraw.Draw(mask).line(ring + ring[:1], fill=255, width=2 * PATCH_GROW + 1, joint="curve")
+    out = apron.copy()
+    out[np.asarray(mask) > 0] = 0
+    return out
 
 
 def ipt(p):
@@ -72,7 +90,8 @@ def main():
     s1 = json.loads((OUT / "uit_canteen_surroundings_v01.json").read_text(encoding="utf-8"))
     wk = json.loads((OUT / "uit_canteen_walkway_v01.json").read_text(encoding="utf-8"))
     patlas = load(wk["props_atlas"])
-    regions = {"apron": load(s1["decals"][0]["texture"]), "walkway_roof": load(wk["roof"]["texture"])}
+    apron = without_patch(load(s1["decals"][0]["texture"]), s1["decals"][0]["node_pos_game_px"])
+    regions = {"apron": apron, "walkway_roof": load(wk["roof"]["texture"])}
     for n, r in wk["props"].items():
         if "region" in r:
             x, y, w, h = r["region"]

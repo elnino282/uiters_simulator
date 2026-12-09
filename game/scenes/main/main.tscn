@@ -81,6 +81,8 @@
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_1.tres" id="106_loc_court_1"]
 [ext_resource type="Resource" path="res://data/locations/loc_basketball_court_2.tres" id="107_loc_court_2"]
 [ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings.tscn" id="108_court_markings"]
+[ext_resource type="Resource" path="res://data/locations/loc_basketball_court_3.tres" id="106b_loc_court_3"]
+[ext_resource type="PackedScene" path="res://scenes/world/basketball_court_markings_large.tscn" id="108b_court_markings_large"]
 [ext_resource type="PackedScene" path="res://scenes/world/football_pitch.tscn" id="109_football_pitch"]
 [ext_resource type="PackedScene" path="res://scenes/world/badminton_court_markings.tscn" id="111_badminton_courts"]
 [ext_resource type="PackedScene" path="res://scenes/world/parking_ground.tscn" id="p30_parking_ground"]
@@ -421,6 +423,106 @@ metadata/note = "Model tree under the raised planters between Tòa C and Tòa E:
 visible = false
 process_mode = 4
 metadata/note = "Model tree under the raised planters between Tòa C and Tòa E: its trunk showed below the planter (owner, 2026-12-08). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_565c2fa3" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_366fe5ef" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_c337d7e6" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_4bfaebbd" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_8a7eff3c" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_52940b7e" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_8e3bc2cb" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_01ccc142" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_56b3366e" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_44e52473" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree in front of Tòa E: ten of them stood stacked on the paving between E's flagpole and Sân cờ (owner, 2026-12-09). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_9e1ce2e7" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_939273d0" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_d62d7a8e" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_ae703b9d" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_360e107d" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_7afb74ae" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_ac5e6b25" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_31a1dfa6" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_2a6617dc" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
+
+[node name="Tree_tree_1f5c7c9f" parent="World/Trees"]
+visible = false
+process_mode = 4
+metadata/note = "Model tree that stood on another tree, on the road or on its kerb; removed in the campus tree clean-up (owner, 2026-12-09; landscape_test.gd, TREE_GAP). process_mode disabled removes its body from physics."
 
 [node name="vegetation_09718fd3" parent="Phase02/Vegetation"]
 visible = false
@@ -4005,6 +4107,16 @@ location = ExtResource("107_loc_court_2")
 [node name="Shape" type="CollisionShape2D" parent="World/Locations/BasketballCourt2"]
 shape = SubResource("CircleShape2D_court")
 
+[node name="BasketballCourt3" type="Area2D" parent="World/Locations"]
+position = Vector2(-1739, -2018)
+collision_layer = 0
+monitorable = false
+script = ExtResource("4_trigger")
+location = ExtResource("106b_loc_court_3")
+
+[node name="Shape" type="CollisionShape2D" parent="World/Locations/BasketballCourt3"]
+shape = SubResource("CircleShape2D_court")
+
 [node name="NhaXe" type="Area2D" parent="World/Locations"]
 position = Vector2(-2064, -20)
 collision_layer = 0
@@ -4255,12 +4367,6 @@ from = Vector2(-620, -370)
 to = Vector2(-500, -255)
 step = 60
 
-[node name="DiagonalTreesLeft" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
-scene = ExtResource("30_tree_street")
-from = Vector2(-720, -322)
-to = Vector2(-660, -264)
-step = 60
-
 [node name="BedRightWing" parent="World/ToaAForecourt" instance=ExtResource("27_shrub_bed")]
 position = Vector2(-536, -647)
 
@@ -4270,38 +4376,20 @@ position = Vector2(-996, -450)
 [node name="Lawn00" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
 position = Vector2(-900, -330)
 
-[node name="Lawn01" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
-position = Vector2(-840, -260)
-
 [node name="Lawn02" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
 position = Vector2(-1000, -280)
 
 [node name="Lawn03" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
 position = Vector2(-1100, -340)
 
-[node name="Lawn04" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
-position = Vector2(-1180, -250)
-
-[node name="Lawn05" parent="World/ToaAForecourt" instance=ExtResource("31_tree_flame")]
-position = Vector2(-860, -390)
-
-[node name="Lawn06" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
-position = Vector2(-600, -560)
-
 [node name="Lawn07" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
 position = Vector2(-520, -480)
-
-[node name="Lawn08" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
-position = Vector2(-440, -560)
 
 [node name="Lawn09" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
 position = Vector2(-380, -450)
 
 [node name="Lawn10" parent="World/ToaAForecourt" instance=ExtResource("28_tree_round")]
 position = Vector2(-240, -400)
-
-[node name="Lawn11" parent="World/ToaAForecourt" instance=ExtResource("29_tree_tall")]
-position = Vector2(-420, -330)
 
 [node name="Lawn12" parent="World/ToaAForecourt" instance=ExtResource("31_tree_flame")]
 position = Vector2(-500, -590)
@@ -4416,7 +4504,7 @@ step = 48
 [node name="NorthEastInnerA" parent="World/Boundary/Trees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
 from = Vector2(-593, -2903)
-to = Vector2(-129, -2780)
+to = Vector2(-209, -2801)
 step = 48
 
 [node name="NorthEastOuterA" parent="World/Boundary/Trees" instance=ExtResource("26_prop_row")]
@@ -7709,9 +7797,6 @@ position = Vector2(-1294, -304)
 [node name="Tree093" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(-775, -308)
 
-[node name="Tree094" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
-position = Vector2(141, -329)
-
 [node name="Tree095" parent="World/Landscape/Lawns" instance=ExtResource("28_tree_round")]
 position = Vector2(637, -327)
 
@@ -7738,7 +7823,7 @@ y_sort_enabled = true
 
 [node name="Northwest00" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-2242, -2256)
+from = Vector2(-2178, -2282)
 to = Vector2(-2117, -2306)
 step = 32
 
@@ -8065,7 +8150,7 @@ step = 32
 [node name="EastLawn01" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
 from = Vector2(670, -1591)
-to = Vector2(750, -1431)
+to = Vector2(734, -1463)
 step = 32
 
 [node name="EastLawn02" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
@@ -8650,6 +8735,14 @@ visible = false
 [node name="road_12bdbb69_1" parent="CampusGroundV02/Roads"]
 visible = false
 
+[node name="pavement_490396e8_0" parent="CampusGroundV02/Pavement"]
+visible = false
+metadata/note = "Paver strips framing the model marking court_marking_164e8dea beside Nhà ăn; removed with it (owner, 2026-12-09)."
+
+[node name="court_marking_164e8dea_0" parent="CampusGroundV02/Markings"]
+visible = false
+metadata/note = "Model marking beside Nhà ăn (materials B03_Apricot_Glow / J05_Violet_Prism, purpose unknown) that read as a second court next to the basketball court; removed (owner, 2026-12-09)."
+
 [node name="ToaAForecourtGround" parent="." instance=ExtResource("38_forecourt")]
 
 [node name="SanCoGround" parent="." instance=ExtResource("111_san_co_ground")]
@@ -8666,6 +8759,10 @@ rotation = -0.8087828
 [node name="BasketballCourtMarkings2" parent="." instance=ExtResource("108_court_markings")]
 position = Vector2(324.5578, -2032.3191)
 rotation = -0.8087828
+
+[node name="BasketballCourtMarkings3" parent="." instance=ExtResource("108b_court_markings_large")]
+position = Vector2(-1739.3027, -2018.4514)
+rotation = -2.3795788
 
 [node name="ParkingGround" parent="." instance=ExtResource("p30_parking_ground")]
 
@@ -8772,12 +8869,25 @@ marker_height = 78.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_2"
 
+[node name="Court3" parent="World/BasketballCourts" instance=ExtResource("105_minigame_entry")]
+position = Vector2(-1648, -1868)
+subject_id = &"court_basketball_3"
+prompt = "Chơi bóng rổ"
+marker_height = 78.0
+game_id = &"basketball"
+court_id = &"loc_basketball_court_3"
+metadata/note = "The court opposite the badminton courts (owner, 2026-12-09; ground v02 court_or_plaza_96fd0bea), at its Sign on the paving just south of the court's south corner; provisional. Its lines and hoop stands are BasketballCourtMarkings3 (display only)."
+
 [node name="Sign1" parent="World/BasketballCourts" instance=ExtResource("120_minigame_sign")]
 position = Vector2(371, -1848)
 title = "Sân bóng rổ"
 
 [node name="Sign2" parent="World/BasketballCourts" instance=ExtResource("120_minigame_sign")]
 position = Vector2(227, -1990)
+title = "Sân bóng rổ"
+
+[node name="Sign3" parent="World/BasketballCourts" instance=ExtResource("120_minigame_sign")]
+position = Vector2(-1648, -1868)
 title = "Sân bóng rổ"
 
 [node name="BadmintonCourts" type="Node2D" parent="World"]
@@ -8887,7 +8997,7 @@ readable_signs = [NodePath("../World/GateA/StoneSignReader"), NodePath("../World
 spawns = NodePath("../World/Spawns")
 exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor"), NodePath("../World/ToaBFrontDoor"), NodePath("../World/ToaBBackDoor"), NodePath("../World/ToaABackDoor")]
 camera = NodePath("../Camera2D")
-minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1"), NodePath("../World/BadmintonCourts/Court2")]
+minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/BasketballCourts/Court3"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1"), NodePath("../World/BadmintonCourts/Court2")]
 play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1")]
 decorations = [NodePath("../World/Landscape/SanCo/XmasDecor")]
 metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost loads the campus."

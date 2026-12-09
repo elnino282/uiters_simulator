@@ -9,8 +9,8 @@ const DRAFT := "res://assets/campus/buildings/building_07_draft_v01.png"
 const WORLD_LAYER := 2
 const PLAYER_BOX := Vector2(13, 14)
 const ASPHALT := 0
-const ROWS := {"Benches": 5, "PathTreesLeft": 3, "PathTreesRight": 3, "DiagonalTreesRight": 3, "DiagonalTreesLeft": 2}
-const LAWN_TREES := 14
+const ROWS := {"Benches": 5, "PathTreesLeft": 3, "PathTreesRight": 3, "DiagonalTreesRight": 3}
+const LAWN_TREES := 8
 ## The walk from the road, along the path, past the quest point, to the plaza.
 const WALK: Array[Vector2] = [Vector2(-520, -214), Vector2(-720, -400), Vector2(-720, -640)]
 
@@ -73,7 +73,7 @@ func _test_trees_on_lawn() -> void:
 		if String(child.name).begins_with("Lawn"):
 			trees.append(child as Node2D)
 	check_eq(trees.size(), LAWN_TREES, "All lawn trees are present")
-	for row_name in ["PathTreesLeft", "PathTreesRight", "DiagonalTreesRight", "DiagonalTreesLeft"]:
+	for row_name in ["PathTreesLeft", "PathTreesRight", "DiagonalTreesRight"]:
 		for child in main.get_node("World/ToaAForecourt/" + row_name).get_children():
 			trees.append(child as Node2D)
 	var off_lawn := PackedStringArray()

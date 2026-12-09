@@ -1,16 +1,17 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/sports_ground_test.gd
 ## The display-only sports overlays on the real main scene: the painted lines and hoop stands sit on the two
-## basketball courts behind Tòa C, and the football pitch near them clears the courts, the roads and verges, the campus edge and the
+## basketball courts behind Tòa C and on the long one opposite the badminton courts, and the football pitch near them clears the courts, the roads and verges, the campus edge and the
 ## lawn trees (docs/CAMPUS_REFERENCE.md).
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const OVERLAYS: Array[String] = ["FootballPitchGround", "BasketballCourtMarkings1", "BasketballCourtMarkings2"]
+const OVERLAYS: Array[String] = ["FootballPitchGround", "BasketballCourtMarkings1", "BasketballCourtMarkings2", "BasketballCourtMarkings3"]
 ## Overlay -> [the court's ground v02 centre (CAMPUS_REFERENCE.md; the entry stands at the court's sign since
 ## 2026-12-02), generated court node that gives the court's rotation].
 const COURTS := {
 	"BasketballCourtMarkings1": [Vector2(478, -1886), "Phase02/GroundLayer/court_or_plaza_f087a84d"],
 	"BasketballCourtMarkings2": [Vector2(324, -2032), "Phase02/GroundLayer/court_or_plaza_ea31bca0"],
+	"BasketballCourtMarkings3": [Vector2(-1739, -2018), "Phase02/GroundLayer/court_or_plaza_96fd0bea"],
 }
 const COURT_IDS: Array[String] = ["court_or_plaza_f087a84d", "court_or_plaza_ea31bca0"]
 const EDGE_CLEARANCE := 16.0

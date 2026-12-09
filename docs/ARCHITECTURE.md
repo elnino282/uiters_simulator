@@ -335,7 +335,9 @@ inspection `Camera2D` come from the generated scene. No gameplay HUD lives in th
 
 `World/Landscape/Lawns` also holds `PropRow` tree rows and segmented `StaticBody2D` barriers along the marked
 grass-plot boundaries. Tree roots and barriers avoid paved surfaces and courts, with spacing at row joins; the west
-lawn boundary follows the expanded southwest grass edge. The hand-owned level supplies these, not a generated scene.
+lawn boundary follows the expanded southwest grass edge. Over the whole campus, generated trees included, two trees
+stand at least 24 px apart and none stands on a road or its kerb (`landscape_test.gd`); a generated tree that breaks
+this is hidden by an override in `main.tscn`. The hand-owned level supplies these, not a generated scene.
 `landscape_test` and `campus_boundary_test` check their placement and accessibility.
 
 `World/Landscape/Parking` (y-sorted) is the motorbike parking: `Marks` (z -2 ground decals: lane dashes, arrows, bay
