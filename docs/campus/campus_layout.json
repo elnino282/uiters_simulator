@@ -15,7 +15,7 @@
     "Q9_captures": "panoramas 03 and 21 of cs.uitmap.site supplied (SOURCES S27, S28); further viewpoints from the site (APPEARANCE_EVIDENCE.md)",
     "phase_2": "not authorized yet"
   },
-  "purpose": "Phase 1 evidence-based layout PROPOSAL for review. Supersedes neither game/data/campus_3d/campus_layout.json (3D export, runtime input) nor data/campus/uit_layout.json (legacy schematic). Unknown numerics are null; nothing here is applied to scenes.",
+  "purpose": "Phase 1 evidence-based layout PROPOSAL for review. Supersedes neither game/data/campus_3d/campus_layout.json (3D export, runtime input) nor docs/campus/uit_layout.json (legacy schematic). Unknown numerics are null; nothing here is applied to scenes.",
   "coordinate_system": {
     "canonical": "ground-plane metres, +x right, +y down, SAME orientation as the runtime game frame (gate_demo_conversion.tres: origin gate_a anchor, rotation -136.3398 deg applied to model x/z)",
     "origin": {

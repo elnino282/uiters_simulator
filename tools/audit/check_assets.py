@@ -1,6 +1,6 @@
 """Phase 2 map audit: palette, alpha, size and import checks for every campus runtime image.
 
-    python tools/audit/check_assets.py [--json audit/data/asset_checks.json]
+    python tools/audit/check_assets.py [--json docs/campus/audit/data/asset_checks.json]
 
 For each PNG under game/assets/campus and game/assets/tiles: size, whether every opaque pixel is an
 upl_core_v1 colour, whether alpha is binary (0 or 255), and whether the .import file keeps lossless

@@ -1,6 +1,6 @@
 """Authoring aid for P3c-2: proposes tree positions on the empty lawns (audit F-04).
 
-    python game/art_source/uit_landscape_v01/scatter_lawn_trees.py audit/after/p3b/overview_1x.png
+    python game/art_source/uit_landscape_v01/scatter_lawn_trees.py docs/campus/audit/after/p3b/overview_1x.png
 
 Reads a 1:1 overview capture (origin = demo_area position) and prints one line per tree: species x y.
 A candidate on a jittered 110 px grid is kept when the 56 px square round it is plain lawn in the capture

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="image.png" alt="UIT emblem in pixel art" width="160">
+  <img src="docs/media/uit_emblem.png" alt="UIT emblem in pixel art" width="160">
 </p>
 
 <h1 align="center">UITers Simulator</h1>
@@ -22,8 +22,8 @@
 ## Features
 
 - **Shared campus:** meet up to 20 players per room, chat, add friends and open private rooms.
-- **Minigames:** sports, music and a classroom quiz, with scores kept on the server.
-- **Online matches:** play friends 1v1 in basketball and badminton.
+- **Minigames:** sports, 8-ball pool, music and a classroom quiz, with scores kept on the server.
+- **Online matches:** play friends 1v1 in basketball, badminton and pool.
 - **Your own character:** create a student, collect outfits and progress through the school years.
 - **Desktop and mobile:** keyboard or touch controls, with a Google account to sign in.
 
@@ -31,14 +31,15 @@
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/media/shootout.png" alt="Basketball shootout"><br><sub>Basketball shootout</sub></td>
-    <td align="center" width="33%"><img src="docs/media/basketball_versus.png" alt="Basketball 1v1"><br><sub>Basketball 1v1</sub></td>
-    <td align="center" width="33%"><img src="docs/media/football.png" alt="Head football"><br><sub>Head football</sub></td>
+    <td align="center" width="25%"><img src="docs/media/shootout.png" alt="Basketball shootout"><br><sub>Basketball shootout</sub></td>
+    <td align="center" width="25%"><img src="docs/media/basketball_versus.png" alt="Basketball 1v1"><br><sub>Basketball 1v1</sub></td>
+    <td align="center" width="25%"><img src="docs/media/football.png" alt="Head football"><br><sub>Head football</sub></td>
+    <td align="center" width="25%"><img src="docs/media/badminton.png" alt="Badminton"><br><sub>Badminton</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/media/badminton.png" alt="Badminton"><br><sub>Badminton</sub></td>
-    <td align="center" width="33%"><img src="docs/media/piano.png" alt="Piano"><br><sub>Piano</sub></td>
-    <td align="center" width="33%"><img src="docs/media/classroom.png" alt="Classroom quiz"><br><sub>Classroom quiz</sub></td>
+    <td align="center" width="25%"><img src="docs/media/pool.png" alt="8-ball pool"><br><sub>8-ball pool</sub></td>
+    <td align="center" width="25%"><img src="docs/media/piano.png" alt="Piano"><br><sub>Piano</sub></td>
+    <td align="center" width="25%"><img src="docs/media/classroom.png" alt="Classroom quiz"><br><sub>Classroom quiz</sub></td>
   </tr>
 </table>
 

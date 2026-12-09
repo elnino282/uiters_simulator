@@ -4,18 +4,18 @@ Date 2026-11-10. Branch `audit/campus-phase2` (main at `9afcf24`, with the Cante
 docs). Scene audited: `game/scenes/main/main.tscn`. **No scene, sprite, tileset or gameplay file was
 changed.** This report proposes fixes; none is implemented. Phase 3 needs approval per PR.
 
-Inputs: [LAYOUT_REVIEW](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/campus/LAYOUT_REVIEW.md), [CONFLICTS](../docs/campus/CONFLICTS.md),
-[APPEARANCE_EVIDENCE](../docs/campus/APPEARANCE_EVIDENCE.md), owner decisions of 2026-11-10 (campus as of
+Inputs: [LAYOUT_REVIEW](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/campus/LAYOUT_REVIEW.md), [CONFLICTS](../CONFLICTS.md),
+[APPEARANCE_EVIDENCE](../APPEARANCE_EVIDENCE.md), owner decisions of 2026-11-10 (campus as of
 August 2026; keep 11 px/m; per-building, evidence-gated moves; Tòa E stays; B/E size not for the slice).
 
 ## 1. How the evidence was produced (reproducible)
 
 | Step | Command (repo root; Godot 4.7.2 console binary, **with a window**, not `--headless`) | Output |
 |---|---|---|
-| Capture | `godot --path game --script res://tests/tools/capture_campus_audit.gd -- --out ../audit/captures` | 50 tiles of 640×360 at zoom 1 (5 × 10 grid from the area origin), 12 point-of-interest frames, `capture.json` |
+| Capture | `godot --path game --script res://tests/tools/capture_campus_audit.gd -- --out ../docs/campus/audit/captures` | 50 tiles of 640×360 at zoom 1 (5 × 10 grid from the area origin), 12 point-of-interest frames, `capture.json` |
 | Collision pass | same with `--collisions` | 50 tiles with collision shapes drawn and the generated footprints lifted above the art |
 | Stitch | `python tools/audit/stitch_captures.py` | `overview_1x.png` (3152×3376, 1 px = 1 world px, origin (−2304, −2976)), `overview_collision_1x.png`, half-size preview, 4× nearest copies of every point of interest, commit and hashes in `capture.json` |
-| Asset checks | `python tools/audit/check_assets.py --json audit/data/asset_checks.json` | palette, alpha, size, import flags for 67 runtime images |
+| Asset checks | `python tools/audit/check_assets.py --json docs/campus/audit/data/asset_checks.json` | palette, alpha, size, import flags for 67 runtime images |
 
 The player and HUD are hidden and the scene is paused, so two runs of one commit give identical pixels.
 Per-tile PNGs are Git-ignored (reproducible); overviews, points of interest and metadata are kept.
@@ -122,14 +122,14 @@ CI list, and stop before commit for approval.
 
 | ID | Status |
 |---|---|
-| F-01 | **Fixed in P3a** (2026-11-10): lawn below the ground tiles, edge blocker and tree rows; clear colour no longer visible. See `audit/after/p3a/overview_half.png`. |
+| F-01 | **Fixed in P3a** (2026-11-10): lawn below the ground tiles, edge blocker and tree rows; clear colour no longer visible. See `docs/campus/audit/after/p3a/overview_half.png`. |
 | F-02 | **Fixed in P3b** (2026-11-10): courts, parking pads and plazas are textured surfaces from `ground_v02_surfaces.json`; `Phase02/GroundLayer` is hidden. |
-| F-03 | **Fixed in P3b**: ground v02 polygon overlay (PD-031) with straight diagonal edges, kerbs and paved verges. See `audit/after/p3b/overview_half.png`. |
+| F-03 | **Fixed in P3b**: ground v02 polygon overlay (PD-031) with straight diagonal edges, kerbs and paved verges. See `docs/campus/audit/after/p3b/overview_half.png`. |
 | F-11 | **Partly fixed in P3b**: paver, granite slab, court, parking and grass-block textures exist; granite is used on Sân gạch, pavers elsewhere. |
-| F-04 | **Addressed in P3c** (2026-11-10): about 100 scattered lawn trees and tree rows along the entrance road; positions are game choices. See `audit/after/p3c/overview_half.png`. |
+| F-04 | **Addressed in P3c** (2026-11-10): about 100 scattered lawn trees and tree rows along the entrance road; positions are game choices. See `docs/campus/audit/after/p3c/overview_half.png`. |
 | F-10 | **Partly addressed in P3c**: lettered benches, dolphin bins, planters, flagpoles, palms, hedges, signs and motorbike sheds exist and are placed. Not drawn: Sân cờ letters and sculpture, court fences, ATM kiosk, stone tables. |
-| F-05, F-06 | **Fixed** (2026-11-10, owner authorized): Tòa A is `uit_building_toa_a_v02` and Tòa B is `uit_building_b_v03`, both with the 2026 light-blue walls. See `audit/after/repaint/overview_half.png`. |
-| F-07 | **Fixed** (2026-11-10, owner authorized): `World/GateBArtSet` — a closed steel bar gate between two brick piers, a guard booth, the stone sign and small dressing on the `gate_b` anchor, with a `GateBApron` ground scene. See `audit/after/gate-b/poi/gate_b_1x.png`. |
+| F-05, F-06 | **Fixed** (2026-11-10, owner authorized): Tòa A is `uit_building_toa_a_v02` and Tòa B is `uit_building_b_v03`, both with the 2026 light-blue walls. See `docs/campus/audit/after/repaint/overview_half.png`. |
+| F-07 | **Fixed** (2026-11-10, owner authorized): `World/GateBArtSet` — a closed steel bar gate between two brick piers, a guard booth, the stone sign and small dressing on the `gate_b` anchor, with a `GateBApron` ground scene. See `docs/campus/audit/after/gate-b/poi/gate_b_1x.png`. |
 | F-08, F-09 | **Open**: Tòa C centre block, Tòa D roof and porch. Need owner authorization or confirmation. |
 | F-13 | **Fixed for every image a scene uses** (2026-11-10): the four unused `uit_gate/*` runtime images are removed from `game/assets` (their manifests stay as `concept` records pointing at the identical pixels in `game/art_source`, because the v04 manifests depend on them), and `FenceRow` now draws `uit_fence_{fence,pillar}_v02`, the approved v01 design remapped onto `upl_core_v1`. The two v01 fence files are kept on disk as approved, unreferenced exports, so `check_assets.py` still lists them; `tools/prepare_uit_fence.py` still writes those v01 names. |
 | F-12 | **Accepted by the owner**: `loc_toa_b_lobby` stays; noted in `docs/CAMPUS_REFERENCE.md`. |
