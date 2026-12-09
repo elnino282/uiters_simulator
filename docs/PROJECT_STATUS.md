@@ -130,7 +130,7 @@ khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và c
 
 **Bida.** UIT 8-Ball Pool ở bốn bàn Tòa A tầng 2 (PD-102, PD-103): bấm E ở bàn → Kiểu đấu → đấu máy ba mức hoặc
 **Bạn bè 1v1 online**. Lõi vật lý tự viết (trượt, lăn, xoáy trên, dưới, ngang), luật WPA rút gọn, đường ngắm, thanh
-lực, bảng xoáy, chuột, bàn phím và cảm ứng, 9 âm thanh tổng hợp. Đấu máy khi online lưu `pool_npc`. Online: server chạy
+lực, bảng xoáy, chuột, bàn phím và cảm ứng, âm thanh phát theo va chạm (28 âm tổng hợp). Đấu máy khi online lưu `pool_npc`. Online: server chạy
 trận, 30 giây mỗi cú, rớt mạng thì ghế được giữ 45 giây và vào lại nhận nguyên bàn, Rời trận là thua, đấu lại đổi người
 phá, trận lưu là `pool` (không Elo) và cộng ĐRL; cần `NetProtocol.VERSION` 18 nên server và bản Web phải deploy cùng
 lúc. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web và chơi thử trên điện thoại,
@@ -196,7 +196,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); art đã duyệt |
 | TB | Sân khấu mini và nội thất Tòa B (PD-091): tầng G, tầng 1 chưa mở | Đã dựng, art đã duyệt; tầng 1 chờ dữ liệu khảo sát |
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; bida xem dòng PL; bi lắc, bóng bàn chưa làm; tầng 3 chờ dữ liệu |
-| PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Code xong: đấu máy, online 1v1 có giữ chỗ và đấu lại, âm thanh; chưa deploy; còn khung Figma, art chính thức, đo bản Web, chơi thử bằng tay |
+| PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Code xong: đấu máy, online 1v1 có giữ chỗ và đấu lại, âm thanh theo va chạm; còn khung Figma, art chính thức, đo bản Web, chơi thử bằng tay |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; hạ tầng APK debug (Back, safe area đa HUD, `BadmintonTouchHud`, fallback ngoại tuyến, preset Android) và đăng nhập Google trên Android đã có, còn chờ khóa phát hành và thử máy thật |
@@ -204,9 +204,9 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 149 check Godot. Lần chạy đủ gần nhất ở máy là trước khi có bida (macOS, Godot 4.7.2, gồm
-check bản xuất Web): đạt. Mười suite bida cùng các suite mạng, shell và minigame mà bida đụng tới đã chạy riêng và đạt;
-cả danh sách chạy trên CI của mỗi PR, trong 3 shard. Các check Python đạt. Chạy ở máy:
+`game/tests/suites.txt` có 150 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt. Cả danh sách chạy trên CI
+của mỗi PR, trong 3 shard. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
 ## Lỗi đã biết

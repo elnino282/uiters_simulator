@@ -150,8 +150,17 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
   mờ đi), cũng không có số.
 - Phản hồi: bi trượt mượt giữa các tick, bóng đổ dưới bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo lực rồi
   lao tới, rung nhẹ khi phá mạnh, bi vào lỗ chìm dần, chữ lớn khi phạm lỗi, khi chia nhóm và khi kết thúc.
-- Âm thanh (`pool_sounds.tres`, 9 âm tổng hợp bằng `tools/audio/make_pl_sfx.py`, không dùng mẫu ngoài): gậy chạm bi, bi
-  chạm bi ba mức theo vận tốc, băng, rơi lỗ, lỗi, thắng, thua. Không có nhạc nền và tiếng khán giả.
+- Âm thanh theo va chạm vật lý (`PoolAudio`, danh sách âm `pool_sounds.tres`): mỗi tick màn trận đưa các va chạm của
+  lõi (`PoolSim.hits`) cho `PoolAudio`, nên đấu máy và online nghe như nhau. Va chạm càng mạnh càng to (theo căn bậc
+  hai của lực) và cao hơn một chút; mỗi lần phát lệch cao độ ngẫu nhiên tới 5% và chọn một biến thể khác lần trước; âm
+  nằm lệch trái hoặc phải theo vị trí trên bàn. Một tick chỉ phát 3 tiếng bi, 2 tiếng băng, 2 tiếng lỗ mạnh nhất; hai
+  bi (hoặc bi và băng) vừa kêu thì im 5 tick, chạm dưới 14 px/s không kêu. Cú phá có tiếng riêng, một lần mỗi cú.
+  12 đầu phát dùng chung: hết chỗ thì âm mới lấy đầu phát nhỏ tiếng nhất, không lấy của tiếng rơi lỗ, phá bi, lỗi,
+  thắng, thua; nhỏ hơn tất cả thì bỏ. Hai vòng lặp chạy nền: tiếng bi lăn (to và cao theo tổng vận tốc các bi) và
+  tiếng phòng rất nhỏ. Không có nhạc nền và tiếng khán giả.
+- 28 file âm (0,5 MB, WAV mono 22 kHz) đều tổng hợp bằng `tools/audio/make_pl_sfx.py`, không dùng mẫu ngoài: gậy 3
+  biến thể, phá bi 2, bi chạm bi ba mức mỗi mức 4, băng 3, rơi lỗ 3, lỗi, thắng, thua, bi lăn, tiếng phòng. Thay bằng
+  mẫu thu thật chỉ là đổi `pool_sounds.tres`; mẫu ngoài phải có giấy phép ghi trong manifest trước khi đưa vào.
 - Chưa làm, chờ chủ dự án: khung Figma cho màn trận, bảng xoáy, thanh lực và HUD (kèm chốt màu nỉ, vì
   [art/UI_STYLE.md](art/UI_STYLE.md) không dùng xanh dương cho UI); art chính thức do script trong
   `game/art_source/pool_table_v01/` sinh ra, đăng ký manifest rồi duyệt.
@@ -179,7 +188,7 @@ Trạng thái chung nằm ở [PROJECT_STATUS.md](PROJECT_STATUS.md), dòng PL.
 | Scene chơi thử, màn trận, đường ngắm, thanh lực, xoáy, HUD cảm ứng | Xong, vẽ bằng code | Chơi thử, góp ý cảm giác |
 | Trên campus: bốn bàn Tòa A tầng 2, các màn dùng chung, lưu `pool_npc` | Xong | Deploy |
 | Online 1v1: phòng chờ, trận, giữ chỗ 45 giây, đấu lại, lưu `pool` | Xong, `NetProtocol.VERSION` 18 | Deploy server cùng bản Web |
-| Âm thanh | Xong (tổng hợp bằng script) | Nghe thử |
+| Âm thanh | Xong: phát theo va chạm, âm tổng hợp bằng script | Nghe thử; quyết định có dùng mẫu thu thật không |
 | Khung Figma: màn trận, bảng xoáy, thanh lực, HUD | Chưa làm | Duyệt Figma, màu nỉ |
 | Art chính thức của bàn, bi, gậy | Chưa làm (đang vẽ bằng code) | Yêu cầu và duyệt art |
 | Đo bản Web trên máy bàn và điện thoại | Chưa đo | Thử trên điện thoại |
@@ -193,6 +202,7 @@ Trạng thái chung nằm ở [PROJECT_STATUS.md](PROJECT_STATUS.md), dòng PL.
 | `pool_ai_test` | Tìm ra cú thẳng; bỏ đường bị chắn; không ngắm bi sai luật; bi 8 đánh sau cùng; cùng seed cùng cú; chia nhỏ cho kết quả như chạy liền; số tick mô phỏng mỗi quyết định có trần |
 | `pool_balance_test` | Tỉ lệ ăn bi trên 100 thế bàn mỗi mức trong dải của mục 6; mười trận máy đấu máy đều kết thúc, Khó thắng Dễ ít nhất 8 |
 | `pool_perf_test` | Số bước con và số cặp bi phải xét của một cú phá chuẩn dưới trần cố định; thời gian theo mục 9 |
+| `pool_audio_test` | Danh sách âm đủ và dưới 1 MB; mạnh hơn thì to và cao hơn; biến thể không lặp; âm nằm đúng phía bàn; mỗi tick chỉ các va chạm mạnh nhất; bi tựa nhau không kêu rè; tiếng phá một lần; hết đầu phát vẫn giữ tiếng rơi lỗ; tiếng bi lăn theo vận tốc; cùng một cú phá nghe như nhau khi bàn được khôi phục từ snapshot như lúc online |
 | `pool_prototype_test`, `pool_touch_test` | Scene chơi thử qua đường nhập liệu thật: đặt bi cái, ngắm, đường ngắm, phím, thanh lực, xoáy, lượt của máy, tạm dừng, âm thanh, kết quả, sao; cảm ứng gồm `touchcancel`, vùng an toàn |
 | `pool_campus_test` | Bốn điểm vào ở tầng 2, các màn, trận, kết quả, gửi và nhận điểm `pool_npc`, luật kiểm tra của server |
 | `pool_netcode_test` | Không socket, mạng giả trễ 100 và 200 ms, mất gói 10%: cú đánh được áp đúng một lần; lệnh của người không giữ lượt bị bỏ; client không bao giờ đi trước server, bi không lùi, bàn bằng bàn của server ở cùng tick và lúc bi dừng; đồng hồ; rời trận; giữ chỗ, vào lại giữa cú đánh, hết hạn, cả hai vắng; một ván trọn vẹn |

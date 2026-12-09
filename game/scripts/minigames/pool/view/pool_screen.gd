@@ -94,7 +94,7 @@ var menu_open: bool = false
 var gone: bool = false
 var opponent_left: bool = false
 var stars: int = 0
-var audio: VersusAudio
+var audio: PoolAudio
 ## How long the last tick of the match and its view took (microseconds), for the playtest's readout.
 var tick_usec: int = 0
 ## The stroke on its way through the ball: the shot, its seat and the ticks left.
@@ -147,10 +147,10 @@ func _ready() -> void:
 	power_bar.power_changed.connect(func(_power: float) -> void: _by_keys = false)
 	power_bar.shot_asked.connect(ask_shot)
 	if ResourceLoader.exists(SOUNDS_PATH):
-		audio = VersusAudio.new()
+		audio = PoolAudio.new()
 		audio.name = "Audio"
 		add_child(audio)
-		audio.setup(load(SOUNDS_PATH) as VersusSounds, 1)
+		audio.setup(load(SOUNDS_PATH) as PoolSounds, 1)
 	show_idle()
 
 
@@ -170,6 +170,8 @@ func show_idle() -> void:
 	game = PoolMatch.new()
 	table_view.bind(game)
 	table_view.set_paused(true)
+	if audio != null:
+		audio.stop()
 	hud.hide()
 	power_bar.hide()
 	spin_picker.hide()
@@ -237,6 +239,9 @@ func _start() -> void:
 	_by_keys = false
 	page = Page.LIVE
 	table_view.set_paused(false)
+	if audio != null:
+		audio.set_paused(false)
+		audio.start_room()
 	get_viewport().gui_release_focus()
 	_refresh()
 	_refresh_touch_hud()
@@ -469,7 +474,7 @@ func _on_event(kind: StringName, a: int, b: int) -> void:
 		&"shot":
 			if b >= SHAKE_POWER and game.breaking:
 				table_view.shake(8)
-			_play(&"cue", lerpf(-8.0, 0.0, b / float(PoolShot.POWER_MAX)))
+			_play(&"cue", b / float(PoolShot.POWER_MAX), game.sim.pos[PoolSim.CUE].x)
 		&"foul":
 			_note("%s · %s" % ["Phạm lỗi", FOUL_TEXT.get(b, "")])
 			hud.shout("PHẠM LỖI")
@@ -505,30 +510,28 @@ func _note(text: String) -> void:
 	_notice_left = NOTICE_TICKS
 
 
-func _play(cue: StringName, extra_db: float = 0.0) -> void:
+## Plays a cue: `power` 0 to 1 is how hard it was, `x` where on the table's length (negative: the middle).
+func _play(cue: StringName, power: float = 1.0, x: float = -1.0) -> void:
 	if audio != null:
-		audio.play(cue, extra_db)
+		audio.play(cue, power, 0.0 if x < 0.0 else audio.pan_at(x, game.table))
 
 
-## The sounds of what the balls met in the last tick: the loudest ball on ball, cushion and pocket.
+## The sounds of what the balls met in the last tick, and of the balls rolling (PoolAudio).
 func _play_hits() -> void:
+	if audio == null:
+		return
+	var sim := game.sim
+	var speed_sum := 0.0
+	if game.phase == PoolMatch.Phase.MOVING:
+		for ball in PoolSim.BALLS:
+			if sim.potted[ball] == 0:
+				speed_sum += sim.vel[ball].length()
+	audio.advance(speed_sum)
 	var heard := Vector2i(game.shot_no, game.shot_ticks)
-	if audio == null or heard == _heard:
+	if heard == _heard:
 		return
 	_heard = heard
-	var hits := game.sim.hits
-	var loudest: Array[float] = [0.0, 0.0, 0.0]
-	for at in range(0, hits.size(), PoolSim.HIT_SIZE):
-		var kind := hits[at]
-		loudest[kind] = maxf(loudest[kind], maxf(float(hits[at + 3]), 1.0))
-	var top := game.params.max_speed
-	if loudest[PoolSim.HIT_BALL] > 0.0:
-		var share := clampf(loudest[PoolSim.HIT_BALL] / top, 0.0, 1.0)
-		_play(&"ball_hard" if share > 0.45 else (&"ball" if share > 0.12 else &"ball_soft"), lerpf(-10.0, 0.0, sqrt(share)))
-	if loudest[PoolSim.HIT_CUSHION] > 0.0:
-		_play(&"cushion", lerpf(-14.0, -2.0, sqrt(clampf(loudest[PoolSim.HIT_CUSHION] / top, 0.0, 1.0))))
-	if loudest[PoolSim.HIT_POCKET] > 0.0:
-		_play(&"pocket")
+	audio.play_hits(sim.hits, sim.pos, game.table, game.params.max_speed, game.shot_no, game.breaking)
 
 
 ## What the table, the bar and the HUD show after a tick.
@@ -679,6 +682,8 @@ func _pause() -> void:
 		_pause_menu.call(&"open", true)
 		return
 	page = Page.PAUSED
+	if audio != null:
+		audio.set_paused(true)
 	table_view.set_paused(true)
 	_refresh_touch_hud()
 	_pause_menu.call(&"open", false)
@@ -692,6 +697,8 @@ func _resume() -> void:
 	elif page == Page.PAUSED:
 		page = Page.LIVE
 		table_view.set_paused(false)
+		if audio != null:
+			audio.set_paused(false)
 	get_viewport().gui_release_focus()
 	_refresh_touch_hud()
 
