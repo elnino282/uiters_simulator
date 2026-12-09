@@ -28,6 +28,9 @@ const BARRIER_POINTS: Array[Vector2] = [
 ]
 ## Trunks of two trees stand at least this far apart (a round or tall canopy is 32 px wide), over the whole campus.
 const TREE_GAP := 24.0
+## Grass-plot rows are open lines of trees, not hedges: a canopy is 32 px wide.
+const GRASS_ROW_GAP := 48.0
+const GRASS_ROW_TO_TREE_GAP := 40.0
 const OPEN_PAVED_POINTS: Array[Vector2] = [
 	Vector2(-1700, -2000),
 	Vector2(-371, -686),
@@ -261,10 +264,10 @@ func _test_grass_plot_tree_placement(trees: Node2D) -> void:
 				off_grass.append(str(at))
 				break
 		for j in range(i + 1, points.size()):
-			if point.distance_to(points[j]) < 25.0:
+			if point.distance_to(points[j]) < GRASS_ROW_GAP:
 				too_close.append("%s / %s" % [point, points[j]])
 		for node in landscape.get_node("Lawns").get_children():
-			if String(node.name).begins_with("Tree") and point.distance_to((node as Node2D).global_position) < 34.0:
+			if String(node.name).begins_with("Tree") and point.distance_to((node as Node2D).global_position) < GRASS_ROW_TO_TREE_GAP:
 				too_close.append("%s / %s" % [point, node.name])
 	check(off_grass.is_empty(), "Grass plot tree footprints keep off visible paving and courts (%s)" % [off_grass])
 	check(too_close.is_empty(), "Grass plot trees do not crowd each other or existing trees (%s)" % [too_close])
@@ -392,7 +395,7 @@ func _trees() -> Array[StaticBody2D]:
 
 func _test_trees() -> void:
 	var trees := _trees()
-	check(trees.size() > 900, "The campus trees are in the scene (%d)" % trees.size())
+	check(trees.size() > 800, "The campus trees are in the scene (%d)" % trees.size())
 	var asphalt: Array[PackedVector2Array] = []
 	for layer in ["Roads", "Kerbs"]:
 		for node in main.get_node("CampusGroundV02/" + layer).get_children():

@@ -334,8 +334,10 @@ boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court mar
 inspection `Camera2D` come from the generated scene. No gameplay HUD lives in the level: it is in the shell.
 
 `World/Landscape/Lawns` also holds `PropRow` tree rows and segmented `StaticBody2D` barriers along the marked
-grass-plot boundaries. Tree roots and barriers avoid paved surfaces and courts, with spacing at row joins; the west
-lawn boundary follows the expanded southwest grass edge. Over the whole campus, generated trees included, two trees
+grass-plot boundaries. The rows are open lines, not hedges: trees stand about 64 px apart, at least 48 px from a tree
+of another row and 40 px from a single lawn tree, so a row is drawn shorter than its barrier at a join. Tree roots and
+barriers avoid paved surfaces and courts; the west lawn boundary follows the expanded southwest grass edge. The
+`World/Boundary/Trees` rows stand on the lawn, off the edge road and its verge (`campus_boundary_test.gd`). Over the whole campus, generated trees included, two trees
 stand at least 24 px apart and none stands on a road or its kerb (`landscape_test.gd`); a generated tree that breaks
 this is hidden by an override in `main.tscn`. The hand-owned level supplies these, not a generated scene.
 `landscape_test` and `campus_boundary_test` check their placement and accessibility.
@@ -669,8 +671,12 @@ into `assets/audio/` (CI checks they are current). Per-game sound sets are data 
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,
 `PoolAudio` with a `PoolSounds` list (`pool_sounds.tres`): it plays the hits the simulation reports (`PoolSim.hits`),
 each as loud and bright as it was hard, from one of several variants, on its side of the table (2D players placed on
-the screen), from a pool that counts ticks instead of asking the players, with a roll loop and a room loop
-([POOL.md](POOL.md) §8).
+the screen), from a pool that counts ticks instead of asking the players, with one long, non-looping sound of
+balls rolling under them and silence at rest. It is written for the Web build's Sample playback: the sounds are
+registered as samples when the table opens, their levels leave headroom for a break since nothing limits the sum,
+and nothing loops, because the Web audio driver repeats a looping sample by starting it again on the browser's
+`ended` event, with a gap each time round ([POOL.md](POOL.md) §8). The other games' loops (`VersusAudio` crowd and
+music) still loop that way.
 
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in

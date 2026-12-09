@@ -6,7 +6,8 @@ Run the campus and verify:
 2. Walk around the north, west, south and east grass plots and try to cross between trees at different points, including
    corners. The character should stop at the boundary.
 3. Check each tree's trunk stands on grass, especially beside Tòa A and the eastern pavement. Rows should be straight,
-   follow the grass edges, and not bunch together at corners or with existing trees.
+   follow the grass edges, and not bunch together at corners or with existing trees. Trees in a row stand about two
+   canopy widths apart, with grass visible between them; the row still stops the character everywhere.
    At the southwest corner of the west lawn, check that the row encloses the grass down to the lower verge and runs
    alongside the diagonal road; try walking between trees and along both paved edges.
 4. Check that the rows follow the approved map and that the nearby roads, sidewalks and building forecourts stay open.

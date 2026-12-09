@@ -76,7 +76,7 @@ cầu lông phía tây (mỗi bãi một sân); mỗi sân có biển tên ở m
 giờ Việt Nam, buổi và % khám phá (10 nơi); trong nhà, dưới giờ có thêm dòng tên tòa và tầng (vd. "Tòa C tầng 2", lấy
 từ `display_name` của level) để hẹn bạn đúng tầng. Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
 
-Các bãi cỏ phía bắc, tây, nam và đông có hàng cây và va chạm ngăn người chơi đi vào; mép tây nam đã mở rộng theo
+Các bãi cỏ phía bắc, tây, nam và đông có hàng cây thưa (cách nhau khoảng 64 px) và va chạm ngăn người chơi đi vào; mép tây nam đã mở rộng theo
 ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường, lối đi và sân thể thao. Kiểm tra bằng `landscape_test`,
 `campus_boundary_test`; vẫn cần chơi thử trực quan theo [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md).
 
