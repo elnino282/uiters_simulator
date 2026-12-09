@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build on this Mac (deploy/build.sh) and ship one release to the VPS (G11). One command for every update:
-#   deploy/deploy.sh                 export, compress, upload, activate (auto-rollback on a failed health check)
-#   deploy/deploy.sh --allow-dirty   also from a working tree with uncommitted changes (version gets "-dirty")
+#   deploy/deploy.sh                     export, compress, upload, activate (auto-rollback on a failed health check)
+#   deploy/deploy.sh --skip-ci "<why>"   an emergency: also a commit not in main, not passed, or uncommitted work
+# Without --skip-ci the commit must be in origin/main and have passed CI (deploy/ci_gate.sh). The release's CI file
+# says which it was, and `deploy/ctl.sh status` shows it.
 # Env: GODOT (Godot 4.7.2 editor binary), UITERS_HOST (ssh host, default "vps"). See docs/DEPLOYMENT.md.
 set -euo pipefail
 
@@ -10,8 +12,14 @@ GODOT="${GODOT:-$HOME/Downloads/Godot.app/Contents/MacOS/Godot}"
 HOST="${UITERS_HOST:-vps}"
 REMOTE_DIR="apps/uiters"   # relative to the remote home
 
-allow_dirty=false
-[[ "${1:-}" == "--allow-dirty" ]] && allow_dirty=true
+skip_reason=""
+if [[ "${1:-}" == "--skip-ci" ]]; then
+	skip_reason="${2:-}"
+	[[ -n "$skip_reason" && $# -eq 2 ]] || { echo 'usage: deploy/deploy.sh [--skip-ci "<why>"]' >&2; exit 1; }
+elif [[ $# -gt 0 ]]; then
+	echo 'usage: deploy/deploy.sh [--skip-ci "<why>"]' >&2
+	exit 1
+fi
 
 cd "$ROOT"
 [[ -x "$GODOT" ]] || { echo "Godot not found at $GODOT (set GODOT=...)" >&2; exit 1; }
@@ -20,8 +28,20 @@ godot_version="$("$GODOT" --version)"
 
 suffix=""
 if [[ -n "$(git status --porcelain)" ]]; then
-	$allow_dirty || { echo "Working tree has uncommitted changes (use --allow-dirty)" >&2; exit 1; }
+	[[ -n "$skip_reason" ]] || { echo 'Working tree has uncommitted changes: commit them (or --skip-ci "<why>")' >&2; exit 1; }
 	suffix="-dirty"
+fi
+sha="$(git rev-parse HEAD)"
+if [[ -n "$skip_reason" ]]; then
+	ci="skipped: $skip_reason (${sha:0:7}$suffix)"
+	echo "== CI gate skipped: $skip_reason"
+elif gate="$(bash "$ROOT/deploy/ci_gate.sh" "$sha")"; then
+	ci="passed: $sha"
+	echo "== $gate"
+else
+	echo "Not deploying: $gate" >&2
+	echo 'An emergency only: deploy/deploy.sh --skip-ci "<why>"' >&2
+	exit 1
 fi
 ver="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)$suffix"
 stage="$ROOT/builds/release/$ver"
@@ -30,6 +50,7 @@ echo "== release $ver"
 GODOT="$GODOT" bash "$ROOT/deploy/build.sh" "$stage" "$ver"
 cp deploy/compose.yaml deploy/Caddyfile "$stage/deploy/"
 cp deploy/remote/*.sh "$stage/deploy/remote/"
+echo "$ci" > "$stage/CI"
 
 echo "== upload to $HOST:~/$REMOTE_DIR/releases/$ver"
 # Start from a hard-linked copy of the live release so unchanged files (the 73 MB server binary) are neither
