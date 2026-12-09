@@ -550,6 +550,14 @@ func _test_shootout_and_versus_menus() -> void:
 	pause_btn.pressed.emit()
 	await ticks(1)
 	check(shootout.paused and not (shootout.get_node("Pause/Card/Rows/EscRow") as Control).visible, "A30: ShootoutPause hides EscRow")
+	var spause := shootout.get_node("Pause") as ShootoutPause
+	for pbtn_path: String in ["%Resume", "%Replay", "%Leave"]:
+		check((spause.get_node(pbtn_path) as Control).size.y >= 44.0, "A30: ShootoutPause %s >= 44 px tall on touch" % pbtn_path)
+	spause.set_touch_enabled(false)
+	await ticks(1)
+	check_eq((spause.get_node("%Resume") as Control).size.y, 33.0, "ShootoutPause restores 33 px button height on PC")
+	spause.set_touch_enabled(true)
+	await ticks(1)
 	pause_btn.pressed.emit()
 	await ticks(1)
 	check(not shootout.paused, "A30: Tapping II again resumes Shootout")
