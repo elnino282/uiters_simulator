@@ -67,7 +67,7 @@ const HOW_TO_TEXT := {
 }
 const PAUSE_TEXT := {
 	"Center/Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%HowTo": "Cách chơi", "%Settings": "Cài đặt",
-	"%Leave": "Rời trận", "%OnlineNote": "Trận online vẫn đang chạy",
+	"%Leave": "Rời trận (xử thua)", "%OnlineNote": "Trận online vẫn đang chạy",
 }
 const RESULT_LEFT := "Center/Card/Columns/Left/"
 const RESULT_TEXT := {
@@ -368,6 +368,7 @@ func _test_pause() -> void:
 	pause.open(false)
 	await ticks(2)
 	check(pause.visible and not note.visible, "Tạm dừng offline: no online line")
+	check_eq((pause.get_node("%Leave") as Button).text, "Rời trận", "Tạm dừng offline: Rời trận costs nothing and says nothing")
 	check(_focused() == pause.get_node("%Resume"), "Tạm dừng: focus starts on Tiếp tục")
 	_check_screen(pause, {}, "Tạm dừng offline")
 	var card := (pause.get_node("Center/Card") as Control).get_global_rect()

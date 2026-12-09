@@ -58,16 +58,18 @@ func bind_room(room: NetRoom, code: String) -> void:
 	room.pool.input_received.connect(pool.input)
 
 
-## A member's room is ready on its client: a seat its account dropped out of is given back.
+## A member's room is ready on its client: a seat its account dropped out of is given back (basketball, pool), or the
+## result of the match it lost by dropping out is told (badminton).
 func member_ready(peer_id: int, account_id: int, code: String) -> void:
 	basketball.member_ready(peer_id, account_id, code)
+	badminton.member_ready(peer_id, account_id, code)
 	pool.member_ready(peer_id, account_id, code)
 
 
 ## A member is out of its room. `dropped`: its connection ended (it did not choose to go).
 func peer_left(peer_id: int, dropped: bool) -> void:
 	basketball.peer_left(peer_id)
-	badminton.leave(peer_id)
+	badminton.peer_left(peer_id, dropped)
 	if dropped:
 		pool.peer_left(peer_id)
 	else:
