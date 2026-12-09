@@ -9,6 +9,8 @@ GODOT="${GODOT:-$HOME/Downloads/Godot.app/Contents/MacOS/Godot}"
 SHOT="$1"; SECONDS_="$2"; shift 2
 NAME="${TRAILER_NAME:-$SHOT}"
 SIZE="${TRAILER_SIZE:-1920x1080}"
+# The piano shot's song ("Khát Vọng 20"); a --song among the extra args comes first and wins.
+SONG="${TRAILER_SONG:-song_khat_vong}"
 W="${SIZE%x*}"; H="${SIZE#*x}"
 OVERRIDE="$ROOT/game/override.cfg"
 if [ -e "$OVERRIDE" ]; then echo "game/override.cfg already exists; not touching it" >&2; exit 1; fi
@@ -22,6 +24,6 @@ movie_writer/mjpeg_quality=0.97
 CFG
 mkdir -p "$ROOT/trailer_out/raw"
 "$GODOT" --path "$ROOT/game" --fixed-fps 60 --write-movie "$ROOT/trailer_out/raw/$NAME.avi" \
-	--script res://tests/tools/trailer/trailer_capture.gd -- --shot "$SHOT" --seconds "$SECONDS_" "$@" 2>&1 \
+	--script res://tests/tools/trailer/trailer_capture.gd -- --shot "$SHOT" --seconds "$SECONDS_" "$@" --song "$SONG" 2>&1 \
 	| grep -E "TRAILER|SCRIPT ERROR|ERROR: .*gd|recording movie in|frames at" | tee "$ROOT/trailer_out/raw/$NAME.log" \
 	| grep -v "TRAILER EVENT" || true
