@@ -38,8 +38,7 @@ const LENGTH_FORMAT := "%d:%02d"
 const META_FORMAT := "%s · %d nốt"
 const META_LETTER_FORMAT := " · Hạng %s"
 const ROW_HEIGHT := 32.0
-const TOUCH_ROW_HEIGHT := 40.0
-const TOUCH_BUTTON_HEIGHT := 32.0
+const TOUCH_ROW_HEIGHT := 44.0
 const PAGE := 6
 
 var charts: Array[PianoChart] = []
@@ -191,8 +190,13 @@ func set_touch_enabled(on: bool) -> void:
 	(%Back as Control).visible = not on
 	(%TouchClose as Control).visible = on
 	_compose_bar.enabled = on
-	for button: Control in [%Search, %Easy, %Normal, %Hard, %Jam]:
-		TouchUi.apply_min_height(button, on, TOUCH_BUTTON_HEIGHT)
+	var detail_rows := get_node("Detail/Rows") as VBoxContainer
+	if on:
+		detail_rows.add_theme_constant_override(&"separation", 1)
+	else:
+		detail_rows.remove_theme_constant_override(&"separation")
+	for target: Control in [%Search, %Easy, %Normal, %Hard, %Jam, %Play, %Duet]:
+		TouchUi.apply_min_height(target, on)
 	for row in _rows:
 		row.custom_minimum_size.y = _row_height()
 

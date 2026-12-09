@@ -65,6 +65,11 @@ func _test_piano_touch() -> void:
 	check(not touch_hud.visible, "PianoTouchHud hides on pause")
 	check(not touch_hud.is_lane_held(0) and not touch_hud.is_lane_held(3), "PianoTouchHud releases lanes when paused")
 	check(not (screen.get_node("%Pause/Card/Rows/EscRow") as Control).visible, "PianoPause hides EscRow on touch")
+	var pause := screen.get_node("%Pause") as PianoPause
+	for path: String in ["%Resume", "%Replay", "%Calibrate", "%Leave"]:
+		var button := pause.get_node(path) as Button
+		check(button.size.y >= 44.0 and pause.get_global_rect().encloses(button.get_global_rect()),
+				"Piano pause %s is at least 44 px tall and on screen" % path)
 	TouchSettings.set_mode(local, TouchSettings.Mode.OFF)
 	screen._refresh_touch_hud()
 	check((screen.get_node("%Pause/Card/Rows/EscRow") as Control).visible, "PianoPause restores EscRow on desktop")
@@ -97,6 +102,14 @@ func _test_piano_screens_touch() -> void:
 	# PianoResult handles Back (&"pause") -> songs_requested.
 	var result := (load(RESULT_SCENE) as PackedScene).instantiate() as PianoResult
 	root.add_child(result)
+	result.show_practise(0)
+	result.set_touch_enabled(true)
+	await ticks(2)
+	for path: String in ["%Replay", "%Practise", "%Songs", "%Leave"]:
+		var button := result.get_node(path) as Button
+		check(button.size.x >= 44.0 and button.size.y >= 44.0, "Piano result %s has a 44x44 target" % path)
+		check(result.get_global_rect().encloses(button.get_global_rect()), "Piano result %s stays on screen" % path)
+	result.set_touch_enabled(false)
 	await ticks(1)
 	var back_songs := record(result.songs_requested)
 	await tap_action(&"pause")

@@ -368,6 +368,7 @@ func _show_result(summary: Dictionary) -> void:
 	var worst := (screen as PianoScreen).worst_phrase() if screen is PianoScreen else -1
 	var result := RESULT.instantiate() as PianoResult
 	_swap(result)
+	result.set_touch_enabled(TouchSettings.is_enabled(settings))
 	result.show_summary(chart.title, PianoScreen.DIFFICULTY_NAMES[difficulty], summary, new_record,
 			has_item.call(PianoRules.HEADPHONES_ITEM), is_online())
 	if player_look.is_valid():

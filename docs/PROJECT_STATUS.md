@@ -61,7 +61,10 @@ bỏ tự động `grab_focus()` vào ô nhập lúc mở màn khi bật cảm �
 chơi, cùng preset `"Android"` (`game/export_presets.cfg`, chi tiết trong [DEPLOYMENT.md](DEPLOYMENT.md) mục 8). Kiểm thử tự
 động bằng `android_platform_test`, `touch_ui_conversion_test`, `versus_touch_test`, `pool_touch_test` và `badminton_touch_test` (`suites.txt`) cùng `tests/test_android_export.py`. Đã kiểm thử APK debug (`uiters_debug.apk`) trực tiếp trên điện thoại thật Android 16 (TECNO POVA 7 / TECNO_LJ6, 2460×1080 ngang) cả ngoại tuyến lẫn nối server phát triển `--dev-login` qua `adb reverse`: màn tiêu đề/kết nối/đăng nhập (`TouchComposeBar`), tạo nhân vật (`TouchComposeBar`), chọn phòng, HUD online, khung chat (`EmojiDrawer`, `QuickDrawer`, `%Prefix`, `Finder`, nút Back), `Bạn bè`, `Cài đặt` (`Đổi phòng`, `Đăng xuất`), cầu thang Tòa A tầng 1→2 (`Thang 1` chuyển tầng ngay lập tức), bida Tòa A tầng 2 (`Luyện tập` 44 px, thanh HUD `24 px`, đặt bi, ngắm, bảng xoáy, đánh phá, `Xếp lại bàn` 44 px, nút `Back` -> `Tạm dừng`), bóng đá (`Thử một cú sút`, trận 60 giây, cách chơi), bóng rổ (`Ném bóng` + `ShootoutPause`, `Đối kháng` `Thử 30 giây`, đấu máy 1v1) và sảnh/vòng học `Lớp CLC` Tòa C. Preset
 `"Android Hosted"` (`android/build.sh`) có đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore (PD-100); trên
-máy ảo: app mở được, bảng tài khoản Google hiện ra, hủy được, mở lại tự đăng nhập. Chưa thử trên máy thật: luồng đăng nhập Google thật (OAuth trên bản Hosted), gõ bàn phím Telex tiếng Việt bằng tay vào chat online, Piano trực tiếp trên điện thoại và trận 1v1 online hai máy thật (còn chờ khóa phát hành và OAuth client Android).
+máy ảo: app mở được, bảng tài khoản Google hiện ra, hủy được, mở lại tự đăng nhập. Trên TECNO POVA 7, APK debug đã gửi
+được chữ có dấu bằng Gboard Telex qua server phát triển và chạy bài Ode an die Freude tới bảng kết quả, chạm phím đàn,
+mở Tạm dừng và Hiệu chỉnh độ trễ. Chưa xác nhận đồng bộ tiếng và nốt bằng tai, đăng nhập Google trên bản Hosted
+và trận 1v1 online hai máy thật.
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
@@ -156,7 +159,7 @@ nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ c�
 
 **Cảm ứng.** PD-068: `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`,
 `BadmintonTouchHud`, `PianoTouchHud`, `PoolHud`, `TouchComposeBar` cho ô nhập (kèm bỏ auto-focus khi bật cảm ứng trên `LoginScreen`, `FriendsPage`, `CharacterScreen`, `RoomScreen`), `TouchHitButton` (mở rộng vùng nhận chạm thực tế `>= 44×44` trong khi giữ nút nhỏ gọn ở `ChatPanel`, `MiniCard`, `SettingsPage`, `WardrobeScreen`), `InteractionPrompt` giữ chiều cao 19 px với vùng chạm 44×44, `ChatPanel` chừa 4 cạnh safe-area + bàn phím ảo + co vừa khung màn hình dọc và `%FinderScroll` kẹp chiều cao trên bàn phím, `ShootoutScreen`/`ShootoutHud`/`ShootoutPause`/`ShootoutResult` hỗ trợ chạm trực tiếp & nút góc ném/tạm dừng/Tập góc này 44 px, `BadmintonDrillScreen`, `VersusTutorial` (Thử 30 giây, dùng `touch_instruction`, nhãn nút chạm và mẹo chạm), `ClassroomScreen` (gợi ý chạm hiệp 1 và nút `Xem lại` đặt tách dưới bảng xếp hạng) chuẩn hóa nút 44 px, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
-trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Đã kiểm thử APK debug trực tiếp trên điện thoại thật Android 16 (TECNO_LJ6) qua cả ngoại tuyến và `--dev-login` (onboarding, HUD, chat, bạn bè, cài đặt, bida, bóng đá, bóng rổ và Lớp học); còn thiếu thử bàn phím tiếng Việt gõ tay khi online thật, Piano trên máy và OAuth trên bản Hosted.
+trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Phạm vi đã kiểm thử trên điện thoại thật và các mục còn mở nằm ở phần App Android.
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
 CircleCI chạy hai check bắt buộc: `headless` (hai suite một lúc, gồm cả check bản xuất Web) và `assets` (các check

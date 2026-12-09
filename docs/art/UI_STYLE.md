@@ -697,10 +697,16 @@ Tính theo công thức relative luminance của WCAG 2.x.
   Vùng chạm chính ≥ 44×44 game px (`Close` góc phải đổi sang nút `Đóng`, thanh `BackPanel` đổi `Esc Quay lại` thành
   `‹ Quay lại`, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
   đều ẩn).
+- **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
+  Ba thẻ cao hơn để các nút nằm gọn trong thẻ. Ô tên hiển thị nằm bên dưới ba thẻ.
+- **Tạo nhân vật:** nút xoay, Đi học, Thể thao, Ngẫu nhiên, Tiếp tục và ô nhập tên có vùng chạm tối thiểu 44×44.
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
-  màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè; `ChatPanel` cũng neo ở mép trên
-  (`top = 8`, log 3 dòng) kèm nút `Gửi`; tiền tố nơi gửi cao 33; ngăn emoji (2 hàng ô 33×33) và ngăn Nói nhanh thay chỗ log. Cả hai chừa `DisplayServer.virtual_keyboard_get_height()` khi trình duyệt
-  báo chiều cao.
+  màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè. Ô nhập và nút xác nhận cao ít nhất 44 px.
+  `ChatPanel` cũng neo ở mép trên
+  (`top = 8`, log 3 dòng) kèm nút `Gửi`; tiền tố nơi gửi cao 33. Ngăn emoji và ngăn Nói nhanh thay chỗ log.
+  Ngăn emoji có hai hàng ô chạm 44×44, tối đa tám cột và tự giảm số cột theo chiều rộng vùng an toàn.
+  Mở một trong hai ngăn sẽ cất bàn phím. Chọn emoji giữ ngăn mở để chạm tiếp. Chạm lại ô nhập sẽ đóng ngăn và mở bàn phím.
+  Thanh soạn và khung chat chừa chiều cao bàn phím khi hệ điều hành hoặc vùng hiển thị của trình duyệt báo phần bị che.
 - **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây và nút "N tin riêng"
   cao 44, không còn gì thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải mở kênh phòng; số tin phòng chưa đọc là huy hiệu ở góc trên
   phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
@@ -708,7 +714,10 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
   cảm ứng chỉ hiện sơ đồ mini và chức năng từng nút, không có dòng mẹo (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
   và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano
-  `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; Lớp học dùng nút `Rời lớp` 82×38 ở `(8, 314)`, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
+  `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; màn Chọn bài có dòng bài hát, ô tìm, nút độ khó và nút chơi cao ít nhất 44 px.
+  Các nút ở màn Tạm dừng và Kết quả piano cũng cao ít nhất 44 px.
+  Khung Tạm dừng chung của bida, bóng rổ đối kháng, bóng đá và cầu lông dùng nút cao ít nhất 44 px.
+  Lớp học dùng nút `Rời lớp` 82×44, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
 
 ## 13. Figma
 
@@ -806,7 +815,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A07 Chọn phòng · đang nhập mã | `172:3026` | Thanh soạn ở trên + bàn phím Android |
 | A08 HUD khám phá campus | `175:2779` | Cần gạt; lưới Chat, Bản đồ, Menu, E |
 | A09 HUD gần NPC/đồ vật | `175:2931` | Nút E trạng thái Sáng |
-| A10 Hội thoại + lựa chọn | `175:3083` | Ẩn nút; lựa chọn cao 40 px game |
+| A10 Hội thoại + lựa chọn | `175:3083` | Ẩn nút phím tắt, lựa chọn cao 44 px game |
 | A11 Biển hiệu cận cảnh | `175:3223` | Nút Đóng thay "[E] Đóng" |
 | A12 Chat đang gõ + bàn phím | `175:3361` | Thanh soạn + nút Gửi |
 | A13–A17 Menu (nay 6 tab) | `175:3563`, `175:3670`, `175:3794`, `175:3897`, `175:4078` | Nút Đóng 44 px; A17 có hàng "Cảm ứng: Tự động / Bật / Tắt" |
@@ -815,7 +824,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ nút + bảng ý nghĩa |
 | A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II |
 | A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
-| A23 Piano · Chọn bài | `179:2975` | Frame cũ; game theo mục "Chọn bài piano": bỏ dải phím, nút Đóng, hàng bài 40 px, ô tìm mở thanh soạn |
+| A23 Piano · Chọn bài | `179:2975` | Frame cũ. Màn cảm ứng bỏ dải phím, có nút Đóng, hàng bài 44 px và ô tìm mở thanh soạn |
 | A24 Piano · HUD phím chạm | `179:3108` | Figma vẽ 7 phím; game dùng 4 phím rộng 70 px dưới 4 làn; II |
 | A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
 | A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |

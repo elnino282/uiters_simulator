@@ -22,6 +22,11 @@ func _ready() -> void:
 	hide()
 
 
+func set_touch_enabled(on: bool) -> void:
+	for target: Control in [%Resume, %HowTo, %Settings, %Leave]:
+		TouchUi.apply_min_height(target, on)
+
+
 ## Shows the pause; `online` adds "Trận online vẫn đang chạy". `focus` puts the keyboard on Tiếp tục (off in previews).
 func open(online: bool, focus: bool = true) -> void:
 	(%OnlineNote as Label).visible = online

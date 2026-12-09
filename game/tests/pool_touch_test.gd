@@ -258,6 +258,11 @@ func _test_turn_buttons_and_pause() -> void:
 	check_eq(screen.page, PoolScreen.Page.PAUSED, "The II button pauses")
 	check(not hud.visible, "The touch buttons hide under the pause")
 	check(not Input.is_action_pressed(&"pl_nudge_left") and not Input.is_action_pressed(&"pause"), "Nothing stays held")
+	var pause_menu := screen.get("_pause_menu") as VersusPause
+	for path: String in ["%Resume", "%HowTo", "%Leave"]:
+		var button := pause_menu.get_node(path) as Button
+		check(button.size.y >= 44.0 and pause_menu.get_global_rect().encloses(button.get_global_rect()),
+				"Pool pause %s is at least 44 px tall and on screen" % path)
 	await _touch(left.get_global_rect().get_center(), false, 5)
 	await _touch((hud.get_node("%PauseBtn") as Control).get_global_rect().get_center(), false, 6)
 	(screen.get("_pause_menu") as Control).emit_signal(&"resume_requested")

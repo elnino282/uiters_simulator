@@ -248,9 +248,12 @@ func _test_title_and_music() -> void:
 	title.handle_navigation = false
 	var panel := title.get_node("%Panel") as Control
 	check(panel.position.y >= SCREEN_SIZE.y and shown.is_empty(), "Its buttons wait below while the splash's screen is still closed")
+	title.apply_platform(true)
+	title.set_touch_enabled(true)
 	await _seconds(splash.config.shutter_seconds + 1.0)
 	check_eq(shown.size(), 1, "title_shown says when the picture is clear")
 	check(panel.position.y < SCREEN_SIZE.y, "and then the buttons rise")
+	check_eq(panel.get_rect().end.y, SCREEN_SIZE.y - 8.0, "Web title keeps its bottom margin after buttons grow for touch during the opening")
 	check((title.get_node("%Start") as Button).has_focus(), "Bắt đầu has the focus")
 	await _seconds(splash.config.music_fade_seconds)
 	check(is_equal_approx(splash.music_db(), splash.config.music_db), "The music is at its level on the title")

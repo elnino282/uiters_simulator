@@ -627,8 +627,10 @@ after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` an
 finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions; `TouchUi`
 adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchHitButton` expands
 `_has_point()` hit testing to at least 44×44 px on touch while keeping compact visual pills/buttons inside tight
-cards and drawers (`ChatPanel` `%Quick`, `%Prefix`, and emoji slots, `MiniCard` actions/safety/reasons/meet spots,
+cards and drawers (`ChatPanel` `%Quick` and `%Prefix`, `MiniCard` actions/safety/reasons/meet spots,
 `SettingsPage` actions, `WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
+`ChatPanel` fits two rows of 44×44 emoji buttons into the safe area, reducing the column count as needed.
+`MobilePlatform.virtual_keyboard_height_px()` uses the visual viewport on Web and the display server on native builds.
 `TouchComposeBar` keeps text entry
 above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
 closes on the touch only; `LoginScreen`, `FriendsPage`, `CharacterScreen`, and `RoomScreen` skip programmatic `LineEdit.grab_focus()` when touch is enabled so the virtual keyboard waits for an explicit tap); `MobilePlatform` (static, no autoload) configures `auto_accept_quit = false` and `quit_on_go_back = false` on Android (`configure_back_handling()`), debounces duplicate `WM_GO_BACK_REQUEST` notifications (`claim_go_back_request()`, 200 ms on Android), handles Android system Back

@@ -136,10 +136,22 @@ func _test_character_and_room_compose_bars() -> void:
 	check_eq((char_scr.get_node("%HairStylePrev") as Control).size, Vector2(32, 32), "A06: Hair arrow is 32x32 on touch")
 	var first_swatch := (char_scr.get_node("%HairColourSwatches") as Node).get_child(0) as Control
 	check_eq(first_swatch.size, Vector2(28, 28), "A06: Hair swatch is 28x28 on touch")
+	for path: String in ["%RotateLeft", "%RotateRight", "%SchoolMode", "%SportMode", "%Random", "%NameInput", "%Continue"]:
+		var target := char_scr.get_node(path) as Control
+		check(_has_min_hit(target), "A06: %s has a 44x44 touch target" % path)
+		check(char_scr.get_global_rect().encloses(target.get_global_rect()), "A06: %s stays on screen" % path)
+	var preview := char_scr.get_node("PreviewPanel") as Control
+	var random := char_scr.get_node("%Random") as Control
+	check(preview.get_global_rect().encloses(random.get_global_rect()), "A06: Ngẫu nhiên stays inside the preview panel")
+	var customize := char_scr.get_node("CustomPanel") as Control
+	for panel: Control in [preview, customize, char_scr.get_node("CardPanel") as Control]:
+		check(Rect2(0, 0, 640, 352).encloses(panel.get_global_rect()), "A06: %s keeps the 8 px bottom margin" % panel.name)
+	check(not preview.get_global_rect().intersects(customize.get_global_rect()), "A06: Preview controls do not widen over the customization panel")
 	var name_input := char_scr.get_node("%NameInput") as LineEdit
 	await _tap_gui(name_input.get_global_rect().get_center())
 	var char_bar := char_scr.get_node("TouchComposeBar") as TouchComposeBar
 	check(char_bar.visible and char_bar.is_open_for(name_input), "A06: Tapping NameInput opens top TouchComposeBar")
+	check(_has_min_hit(char_bar._input) and _has_min_hit(char_bar._action), "Compose field and action have 44x44 touch targets")
 	char_bar._input.text = "Minh Khôi"
 	char_bar._input.text_changed.emit("Minh Khôi")
 	check_eq((char_scr.get_node("%CardName") as Label).text, "Minh Khôi", "A06: Compose bar updates CardName live")
@@ -153,8 +165,18 @@ func _test_character_and_room_compose_bars() -> void:
 
 	var room := await _mount_control("res://scenes/ui/room_screen.tscn") as RoomScreen
 	room.set_touch_enabled(true)
-	room.open("Lan")
+	room.open("Lan", true)
 	await ticks(2)
+	for path: String in ["%JoinPublic", "%JoinCode", "%Create", "%Private", "%Listed", "%Back", "%Logout", "%NameInput", "%CodeInput"]:
+		var target := room.get_node(path) as Control
+		check(target.visible and _has_min_hit(target), "A07: %s has a visible 44x44 touch target" % path)
+		check(room.get_global_rect().encloses(target.get_global_rect()), "A07: %s stays on screen" % path)
+	for card_buttons: Array in [["CardPublic", "%JoinPublic"], ["CardCode", "%JoinCode"], ["CardCreate", "%Create", "%Listed"]]:
+		var card := room.get_node(card_buttons[0]) as Control
+		for path: String in card_buttons.slice(1):
+			var target := room.get_node(path) as Control
+			check(card.get_global_rect().encloses(target.get_global_rect()), "A07: %s stays inside %s" % [path, card.name])
+	var old_code_row := room.get_node("%CodeInput").get_parent() as Control
 	var joins := record(room.join_requested)
 	var code_input := room.get_node("%CodeInput") as LineEdit
 	await _tap_gui(code_input.get_global_rect().get_center())
@@ -167,6 +189,9 @@ func _test_character_and_room_compose_bars() -> void:
 	room_bar._action.pressed.emit()
 	await ticks(1)
 	check_eq(joins, [["Lan", "K7F2QA"]], "A07: Vào button submits the entered room code")
+	room.set_touch_enabled(false)
+	await ticks(2)
+	check_eq(old_code_row.custom_minimum_size.y, 28.0, "A07: Room code row restores desktop height")
 	room.get_parent().free()
 
 
@@ -289,13 +314,16 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	var line := DialogueLine.new()
 	line.speaker = "An"
 	line.text = "Chọn?"
-	var c1 := DialogueChoice.new()
-	c1.text = "Đồng ý"
-	line.choices.append(c1)
+	for label: String in ["Đồng ý", "Hỏi thêm", "Quay lại"]:
+		var choice := DialogueChoice.new()
+		choice.text = label
+		line.choices.append(choice)
 	data.lines.append(line)
 	runner.start(data, &"npc_test")
 	await ticks(2)
-	check_eq(dbox.choice_buttons()[0].size.y, 40.0, "A10: Dialogue choice buttons are 40 px tall on touch")
+	for button: Button in dbox.choice_buttons():
+		check(_has_min_hit(button), "A10: Dialogue choice buttons have 44x44 touch targets")
+		check(Rect2(0, 0, 640, 360).encloses(button.get_global_rect()), "A10: Three choices fit above the dialogue")
 	dbox.get_parent().free()
 
 	var sign := await _mount_control("res://scenes/ui/sign_view.tscn") as SignView
@@ -336,15 +364,31 @@ func _test_chat_and_menus() -> void:
 	check_eq(sent, [["Xin chào"]], "A12: Tapping bottom-right edge of 44px Send submits chat message")
 	chat._toggle_drawer(ChatPanel.Drawer.EMOJI)
 	await ticks(2)
-	var first_emoji := chat._emoji_drawer.get_child(0) as Control
-	var emoji_hit := _hit_rect(first_emoji)
-	check(emoji_hit.size.x >= 44.0 and emoji_hit.size.y >= 44.0, "Emoji drawer slot expands real hit rect to >= 44x44 on touch")
-	await _finger_tap(Vector2(emoji_hit.get_center().x, emoji_hit.position.y + 2.0))
-	check((chat.get_node("%Input") as LineEdit).text.contains(first_emoji.get(&"text")),
-			"Real touch at top 44px boundary of compact emoji slot inserts emoji")
-	(chat.get_node("%Input") as LineEdit).clear()
+	var emoji_input := chat.get_node("%Input") as LineEdit
+	check(not emoji_input.has_focus(), "Opening the emoji drawer gives the virtual keyboard back")
+	var emoji_rects: Array[Rect2] = []
+	for slot: Button in chat._emoji_drawer.get_children():
+		if not slot.visible:
+			continue
+		var hit := _hit_rect(slot)
+		check(_has_min_hit(slot), "Emoji %s has a 44x44 touch target" % slot.text)
+		for prior: Rect2 in emoji_rects:
+			if hit.intersects(prior):
+				check(false, "Emoji %s does not overlap another touch target" % slot.text)
+				break
+		emoji_rects.append(hit)
+		emoji_input.clear()
+		await _finger_tap(Vector2(hit.end.x - 2.0, hit.get_center().y))
+		check_eq(emoji_input.text, slot.text, "Touch at the right edge inserts only %s" % slot.text)
+	check_eq(emoji_rects.size(), 16, "Landscape chat shows two rows of eight emoji")
+	check(not emoji_input.has_focus() and chat._emoji_drawer.visible, "Picking an emoji leaves the picker open and keyboard closed")
+	emoji_input.grab_focus()
+	await ticks(2)
+	check(not chat._emoji_drawer.visible and chat._log.visible, "Tapping the input again closes the emoji drawer")
+	emoji_input.clear()
 	chat._toggle_drawer(ChatPanel.Drawer.QUICK)
 	await ticks(2)
+	check(not emoji_input.has_focus(), "Opening quick phrases gives the virtual keyboard back")
 	var q0 := chat._quick_row.get_child(0) as Button
 	check(q0.size.y >= 44.0, "Chat QuickRow action buttons >= 44 px tall on touch")
 	await _finger_tap(q0.get_global_rect().get_center())
@@ -390,6 +434,11 @@ func _test_chat_and_menus() -> void:
 	await ticks(2)
 	check(chat.get_global_rect().end.x <= 320.0 - 28.0 and chat.get_global_rect().position.x >= 36.0 + ChatPanel.TOUCH_LEFT,
 			"ChatPanel adapts width across portrait/resize rotation inside left/right safe-area")
+	chat._toggle_drawer(ChatPanel.Drawer.EMOJI)
+	await ticks(2)
+	check(chat.get_global_rect().end.x <= 320.0 - 28.0 and chat._emoji_drawer.columns < 8,
+			"Emoji drawer uses fewer columns when the safe width cannot fit eight")
+	chat._toggle_drawer(ChatPanel.Drawer.EMOJI)
 	root.content_scale_size = orig_scale
 	host_cell.size = Vector2(640, 360)
 	chat.get_viewport().size_changed.emit()
@@ -772,6 +821,8 @@ func _test_piano_touch_conversion() -> void:
 	check(not (pmenu.get_node("Card/Rows/Hints") as Control).visible, "A23: PianoMenu hides Enter/Esc hints on touch")
 	var tclose := pmenu.get_node("%TouchClose") as Button
 	check(tclose.visible and tclose.size.x >= 44.0 and tclose.size.y >= 44.0, "A23: PianoMenu shows >= 44x44 TouchClose")
+	for path: String in ["%Search", "%Easy", "%Normal", "%Hard", "%Jam", "%Play", "%Duet"]:
+		check(_has_min_hit(pmenu.get_node(path) as Control), "A23: Piano %s has a 44x44 touch target" % path)
 	check(not (pmenu.get_node("%Back") as Control).visible and not (pmenu.get_node("%EscKey") as Control).visible, "A23: Đóng takes the place of Esc and Rời đàn")
 	var top: Array = range(1, 6).map(func(rank: int) -> Dictionary: return {"rank": rank, "name": "Nguyễn Văn An", "score": 9000 - rank})
 	pmenu.online = true
@@ -779,7 +830,8 @@ func _test_piano_touch_conversion() -> void:
 			"rival": {"name": "Bảo Ngọc", "score": 20}, "best": 10})
 	await ticks(2)
 	check_eq(pmenu.board().row_count(), 5, "A23: The song list's leaderboard has five lines, the player's own too")
-	check((pmenu.get_node("Detail") as Control).get_global_rect().end.y <= 354.0, "A23: A full leaderboard stays on the screen")
+	var detail := pmenu.get_node("Detail") as Control
+	check(detail.get_global_rect().end.y <= 354.0, "A23: A full leaderboard stays on the screen (%s)" % detail.get_global_rect())
 	var played := record(pmenu.play_requested)
 	var row0 := (pmenu.get_node("%Songs") as Node).get_child(0) as Button
 	var row1 := (pmenu.get_node("%Songs") as Node).get_child(1) as Button
@@ -794,7 +846,7 @@ func _test_piano_touch_conversion() -> void:
 	await _tap_gui(row0.get_global_rect().get_center())
 	await _tap_gui(row0.get_global_rect().get_center())
 	check_eq(played.size(), 1, "A23: Double-tapping a song row starts play")
-	check_eq(row0.size.y, PianoMenu.TOUCH_ROW_HEIGHT, "A23: Song rows are 40 px tall")
+	check_eq(row0.size.y, PianoMenu.TOUCH_ROW_HEIGHT, "A23: Song rows are 44 px tall")
 	var find := pmenu.get_node("%Search") as LineEdit
 	await _tap_gui(find.get_global_rect().get_center())
 	var bar := pmenu.get_node("TouchComposeBar") as TouchComposeBar

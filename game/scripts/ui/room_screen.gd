@@ -60,20 +60,18 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if _compose_bar != null:
 		_compose_bar.enabled = on
-	var card_bottom := 225.0 if on else 215.0
+	var card_bottom := 248.0 if on else 215.0
 	for card_name: String in ["CardPublic", "CardCode", "CardCreate"]:
 		var card := get_node_or_null(card_name) as Control
 		if card != null:
 			card.offset_bottom = card_bottom
 	var name_panel := get_node_or_null("NamePanel") as Control
 	if name_panel != null:
-		name_panel.offset_top = 241.0 if on else 239.0
-		name_panel.offset_bottom = 297.0 if on else 291.0
-	TouchUi.apply_min_height(_join_public, on, 36.0)
-	TouchUi.apply_min_height(_join_code, on, 36.0)
-	TouchUi.apply_min_height(_create, on, 36.0)
-	TouchUi.apply_min_height(_private, on, 28.0)
-	TouchUi.apply_min_height(_listed, on, 28.0)
+		name_panel.offset_top = 256.0 if on else 239.0
+		name_panel.offset_bottom = 320.0 if on else 291.0
+	for target: Control in [_join_public, _join_code, _create, _private, _listed, _back, _logout, _name,
+			_code_input.get_parent() as Control]:
+		TouchUi.apply_min_height(target, on)
 
 
 ## `from_room`: the player is still in a room and may go back to it (Quay lại).

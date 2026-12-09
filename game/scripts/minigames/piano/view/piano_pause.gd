@@ -31,6 +31,8 @@ func set_touch_enabled(on: bool) -> void:
 	var esc_row := get_node_or_null("Card/Rows/EscRow") as Control
 	if esc_row != null:
 		esc_row.visible = not on
+	for target: Control in [%Resume, %Replay, %Calibrate, %Leave]:
+		TouchUi.apply_min_height(target, on)
 
 
 ## `focus` puts the keyboard on Tiếp tục (off in previews).

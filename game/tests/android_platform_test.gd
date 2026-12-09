@@ -49,6 +49,7 @@ func _tap_gui(pos: Vector2) -> void:
 
 func _test_mobile_platform_and_safe_area() -> void:
 	check(not MobilePlatform.is_android(), "Desktop/headless host is not reported as Android")
+	check_eq(MobilePlatform.virtual_keyboard_height_px(), 0, "A headless display reports no virtual keyboard height")
 	var insets := MobilePlatform.safe_area_insets(Vector2(640, 360), Vector2i(1280, 720))
 	check_eq(insets, {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}, "Headless safe area insets stay zero")
 

@@ -90,8 +90,8 @@ const TOUCH_BUTTON := 44.0
 const TOUCH_TARGET := 33.0
 ## An emoji of the drawer, and how many show on touch (two rows: the phone's keyboard has the rest).
 const EMOJI_SLOT := Vector2(28.0, 22.0)
-const TOUCH_EMOJI_SLOT := Vector2(33.0, 33.0)
-const TOUCH_EMOJI := 16
+const EMOJI_COLUMNS := 8
+const TOUCH_EMOJI_ROWS := 2
 const EMOJI_FONT_SIZE := 16
 const QUICK_FORMAT := "Gửi ngay cho %s"
 ## Finding a friend to write to: the field, the line over the list, a row, and how many rows show.
@@ -189,7 +189,10 @@ func _ready() -> void:
 	# A click on the field opens the chat like the key does, so the shell takes the controls.
 	_field.focus_entered.connect(func() -> void:
 		if not _open:
-			open())
+			open()
+		elif _touch_enabled and _drawer != Drawer.NONE:
+			_drawer = Drawer.NONE
+			_refresh_layout())
 	_hint.pressed.connect(func() -> void:
 		if enabled and visible:
 			open())
@@ -209,8 +212,7 @@ func _ready() -> void:
 	_quick.pressed.connect(_toggle_drawer.bind(Drawer.QUICK))
 	_prefix.pressed.connect(_next_target)
 	for emoji in ChatEmoji.PICKER:
-		var slot := TouchHitButton.new()
-		slot.touch_min_hit = Vector2(TOUCH_BUTTON, TOUCH_BUTTON)
+		var slot := Button.new()
 		slot.theme_type_variation = &"EmoteSlot"
 		slot.text = emoji
 		slot.add_theme_font_size_override(&"font_size", EMOJI_FONT_SIZE)
@@ -270,9 +272,7 @@ func _inset(side: String) -> float:
 func _kb_height_px() -> int:
 	if keyboard_height_override_px >= 0:
 		return keyboard_height_override_px
-	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
-		return DisplayServer.virtual_keyboard_get_height()
-	return 0
+	return MobilePlatform.virtual_keyboard_height_px()
 
 
 ## The messages the server has not confirmed (ChatWiring's).
@@ -387,16 +387,15 @@ func _refresh_finder() -> void:
 
 
 func _process(delta: float) -> void:
-	if is_inside_tree():
+	if _touch_enabled and _open:
 		var view_size := get_viewport().get_visible_rect().size
 		var kb_px := _kb_height_px()
-		if _touch_enabled and _open:
-			if view_size != _last_view_size or kb_px != _last_kb_px:
-				_last_view_size = view_size
-				_last_kb_px = kb_px
-				_refresh_layout()
-			else:
-				_place_above_keyboard()
+		if view_size != _last_view_size or kb_px != _last_kb_px:
+			_last_view_size = view_size
+			_last_kb_px = kb_px
+			_refresh_layout()
+		else:
+			_place_above_keyboard()
 	if _recent_left > 0.0:
 		_recent_left -= delta
 		if _recent_left <= 0.0:
@@ -615,7 +614,8 @@ func _on_text_changed(text: String) -> void:
 
 ## Puts `emoji` where the caret is.
 func insert_emoji(emoji: String) -> void:
-	_focus_field()
+	if not _touch_enabled or _drawer != Drawer.EMOJI:
+		_focus_field()
 	if _field.has_ime_text():
 		_field.apply_ime()
 	if _field.has_selection():
@@ -639,8 +639,12 @@ func _toggle_drawer(which: Drawer) -> void:
 	set_finding(false)
 	_drawer = Drawer.NONE if _drawer == which else which
 	_refresh_layout()
-	if _drawer == Drawer.NONE or _touch_enabled:
+	if _drawer == Drawer.NONE:
 		_focus_field()
+	elif _touch_enabled:
+		if _field.has_ime_text():
+			_field.apply_ime()
+		_field.release_focus()
 
 
 func _refresh_layout() -> void:
@@ -659,7 +663,15 @@ func _refresh_layout() -> void:
 	var view_size := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(640.0, 360.0)
 	var box_left := TOUCH_LEFT + left_in
 	var max_right := view_size.x - right_in - TOUCH_LEFT
-	var box_w := minf(TOUCH_WIDTH, maxf(160.0, max_right - box_left))
+	var max_width := maxf(160.0, max_right - box_left)
+	var box_w := minf(TOUCH_WIDTH, max_width)
+	_emoji_drawer.columns = EMOJI_COLUMNS
+	if _touch_enabled and _drawer == Drawer.EMOJI:
+		var gap := float(_emoji_drawer.get_theme_constant(&"h_separation"))
+		var padding := get_theme_stylebox(&"panel", &"OnlinePanel").get_minimum_size().x
+		var full_width := EMOJI_COLUMNS * (TOUCH_BUTTON + gap) - gap + padding
+		box_w = minf(full_width, max_width)
+		_emoji_drawer.columns = clampi(floori((box_w - padding + gap) / (TOUCH_BUTTON + gap)), 1, EMOJI_COLUMNS)
 	var prefix_cap := minf(PREFIX_MAX, maxf(32.0, box_w - 190.0)) if (_touch_enabled and _open) else PREFIX_MAX
 	_refresh_prefix(prefix_cap)
 	_send.visible = _touch_enabled and _open
@@ -951,10 +963,8 @@ func _refresh_drawer() -> void:
 		button.custom_minimum_size = Vector2(TOUCH_BUTTON, TOUCH_BUTTON) if _touch_enabled else Vector2.ZERO
 		button.disabled = not reachable
 	for slot: Button in _emoji_drawer.get_children():
-		slot.custom_minimum_size = TOUCH_EMOJI_SLOT if _touch_enabled else EMOJI_SLOT
-		if slot is TouchHitButton:
-			(slot as TouchHitButton).touch_hit_enabled = _touch_enabled
-		slot.visible = not _touch_enabled or slot.get_index() < TOUCH_EMOJI
+		slot.custom_minimum_size = Vector2(TOUCH_BUTTON, TOUCH_BUTTON) if _touch_enabled else EMOJI_SLOT
+		slot.visible = not _touch_enabled or slot.get_index() < _emoji_drawer.columns * TOUCH_EMOJI_ROWS
 
 
 func _refresh_failed() -> void:

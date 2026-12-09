@@ -61,14 +61,14 @@ func _ready() -> void:
 
 	_input = LineEdit.new()
 	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_input.custom_minimum_size = Vector2(0, 32)
+	_input.custom_minimum_size.y = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT
 	_input.text_changed.connect(_on_compose_text_changed)
 	_input.text_submitted.connect(_on_compose_submitted)
 	row.add_child(_input)
 
 	_action = Button.new()
 	_action.theme_type_variation = &"OnlinePrimary"
-	_action.custom_minimum_size = Vector2(76, 32)
+	_action.custom_minimum_size = Vector2(76, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	_action.focus_mode = Control.FOCUS_NONE
 	_action.text = "Xong"
 	_action.pressed.connect(_on_action_pressed)
@@ -155,24 +155,23 @@ func _process(_delta: float) -> void:
 func _keyboard_height_px() -> int:
 	if keyboard_height_override_px >= 0:
 		return keyboard_height_override_px
-	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
-		return DisplayServer.virtual_keyboard_get_height()
-	return 0
+	return MobilePlatform.virtual_keyboard_height_px()
 
 
 func _place_bar(vk_px: int = -1) -> void:
 	if _panel == null:
 		return
 	var top := _active_bar_top
+	var height := ceilf(_panel.get_combined_minimum_size().y)
 	var kb_px := vk_px if vk_px >= 0 else _keyboard_height_px()
 	if kb_px > 0:
 		var win_size := get_viewport().get_visible_rect().size
 		var screen_h := float(DisplayServer.window_get_size().y)
 		if screen_h > 0.0:
 			var vk_game_top := win_size.y - (float(kb_px) * win_size.y / screen_h)
-			top = minf(top, maxf(8.0, vk_game_top - 54.0))
+			top = minf(top, maxf(default_top, vk_game_top - height - default_top))
 	_panel.offset_top = roundf(top)
-	_panel.offset_bottom = roundf(top + 46.0)
+	_panel.offset_bottom = _panel.offset_top + height
 
 
 func _on_target_gui_input(event: InputEvent, target: LineEdit) -> void:

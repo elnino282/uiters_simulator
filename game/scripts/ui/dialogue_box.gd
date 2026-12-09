@@ -10,9 +10,9 @@ extends PanelContainer
 ## At most this many lines show at once; a longer line is split into pages (docs/art/UI_STYLE.md).
 const MAX_LINES := 3
 const PORTRAIT_GAP := 4.0
-## Choice buttons: one row of the 16 px body text (G2f); 40 px on touch for comfortable finger tapping (A10).
+## Choice buttons: one row of the 16 px body text (G2f); 44 px on touch (A10).
 const CHOICE_SIZE := Vector2(288, 24)
-const CHOICE_SIZE_TOUCH := Vector2(288, 40)
+const CHOICE_SIZE_TOUCH := Vector2(288, 44)
 ## How Label wraps with AUTOWRAP_WORD_SMART, so pages break exactly where the text does.
 const WRAP_FLAGS := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE \
 		| TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES
@@ -202,7 +202,7 @@ func _open_choices(choices: Array[DialogueChoice]) -> void:
 	_disarm_choices()
 
 
-## Adapts choice button height (40 px on touch vs 24 px desktop, Figma A10).
+## Adapts choice button height (44 px on touch vs 24 px desktop, Figma A10).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	var choice_size := CHOICE_SIZE_TOUCH if on else CHOICE_SIZE

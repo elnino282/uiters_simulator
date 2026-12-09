@@ -86,21 +86,17 @@ static func page_opening_done() -> bool:
 ## The buttons rise from below with a small overshoot. They wait off screen while the page's loading screen is still
 ## on top.
 func _intro() -> void:
-	var panel_y := _panel.position.y
+	var settled_bottom := _panel.offset_bottom
 	_panel.position.y = roundf(size.y + 8.0)
 	var waited := 0.0
 	while not opening_done.call() and waited < OPENING_WAIT:
 		await get_tree().process_frame
 		waited += get_process_delta_time()
-	_slide(_panel, _panel.position.y, panel_y, 0.0)
-
-
-func _slide(control: Control, from_y: float, to_y: float, delay: float) -> void:
-	control.position.y = roundf(from_y)
+	# The touch button can grow while the opening waits. Animate the anchored bottom edge.
 	var tween := create_tween()
-	tween.tween_interval(delay)
-	tween.tween_method(func(y: float) -> void: control.position.y = roundf(y), from_y, to_y, INTRO_SECONDS) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(bottom: float) -> void:
+		_panel.position.y = roundf(size.y + bottom - _panel.size.y)
+	, _panel.offset_bottom, settled_bottom, INTRO_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## The window may be resized at any time and sends nothing when it is (PixelScale).

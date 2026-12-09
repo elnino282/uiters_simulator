@@ -690,6 +690,8 @@ func set_touch_enabled(on: bool) -> void:
 
 
 func _refresh_touch_hud() -> void:
+	if _pause_menu is VersusPause:
+		(_pause_menu as VersusPause).set_touch_enabled(touch_enabled)
 	if _touch_hud != null:
 		_touch_hud.set_active(touch_enabled and page == Page.LIVE and not menu_open and (_how_to == null or not _how_to.visible))
 	var pause_button := get_node_or_null("%Pause") as Control
