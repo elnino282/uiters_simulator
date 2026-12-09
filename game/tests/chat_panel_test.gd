@@ -280,6 +280,33 @@ func _test_composer() -> void:
 	(emojis.get_child(16) as Button).pressed.emit()
 	check_eq(input.text, "a❤️b", "An emoji goes in where the caret is")
 	check(said.is_empty() and emojis.visible, "and nothing is sent")
+	# A click on a slot gives it the focus first: the field keeps its selection, and the emoji takes its place.
+	var heart := emojis.get_child(16) as Button
+	input.text = "Xin chào!"
+	panel._on_text_changed(input.text)
+	input.grab_focus()
+	input.select(8, 9)
+	heart.grab_focus()
+	check(heart.has_focus() and input.get_selected_text() == "!", "The selection stays while an emoji slot has the focus")
+	heart.pressed.emit()
+	check_eq(input.text, "Xin chào❤️", "An emoji takes the place of the selected text")
+	check(not input.has_selection() and input.caret_column == 10, "with the caret after it")
+	var packed := "x".repeat(120)
+	input.text = packed
+	panel._on_text_changed(packed)
+	input.grab_focus()
+	input.select(10, 12)
+	heart.grab_focus()
+	heart.pressed.emit()
+	check_eq(input.text, "x".repeat(10) + "❤️" + "x".repeat(108), "On a full line it fits in the place of two characters")
+	input.grab_focus()
+	input.select(10, 11)
+	heart.grab_focus()
+	heart.pressed.emit()
+	check(input.text == "x".repeat(10) + "❤️" + "x".repeat(108) and input.get_selected_text() == "❤️".left(1), "Too long for the place of one: the line and the selection stay as they were")
+	input.deselect()
+	input.text = "a❤️b"
+	panel._on_text_changed(input.text)
 	quick.pressed.emit()
 	check(lines.visible and not emojis.visible, "Nói nhanh takes the drawer's place")
 	check_eq((panel.get_node("%QuickTitle") as Label).text, "Gửi ngay cho phòng UIT", "and says where it goes")

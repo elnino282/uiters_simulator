@@ -191,6 +191,7 @@ accessibility_name = "Tin nhắn"
 keep_editing_on_text_submit = true
 context_menu_enabled = false
 emoji_menu_enabled = false
+deselect_on_focus_loss_enabled = false
 
 [node name="Emoji" type="Button" parent="Rows/InputRow"]
 unique_name_in_owner = true

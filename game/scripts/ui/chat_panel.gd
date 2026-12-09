@@ -578,16 +578,21 @@ func _on_text_changed(text: String) -> void:
 	_refresh_counter()
 
 
-## Puts `emoji` where the caret is.
+## Puts `emoji` where the caret is, in the place of the selected text if there is any (the field keeps its selection
+## while an emoji slot has the focus). An emoji that would not fit changes nothing.
 func insert_emoji(emoji: String) -> void:
 	_focus_field()
 	if _field.has_ime_text():
 		_field.apply_ime()
-	if _field.has_selection():
-		_field.delete_text(_field.get_selection_from_column(), _field.get_selection_to_column())
+	var from := _field.get_selection_from_column() if _field.has_selection() else 0
+	var to := _field.get_selection_to_column() if _field.has_selection() else 0
+	if _field.text.length() - (to - from) + emoji.length() > ChatRules.MAX_LENGTH:
+		return
+	if to > from:
+		_field.delete_text(from, to)
 		_field.deselect()
-	if _field.text.length() + emoji.length() <= ChatRules.MAX_LENGTH:
-		_field.insert_text_at_caret(emoji)
+		_field.caret_column = from
+	_field.insert_text_at_caret(emoji)
 	_on_text_changed(_field.text)
 
 
