@@ -107,8 +107,8 @@ abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISI
 ## Testing requirements
 Run from the repository root. If `godot` is not on PATH, ask for or locate the Godot 4.7.2 editor binary (on Windows
 the `_console.exe` variant, so headless output is captured); never download another version.
-- **Python** (CI `assets.yml`, the authoritative list): `python tools/validate_repo.py`, the generator `--check`
-  commands listed in `.github/workflows/assets.yml`, and `python -m unittest discover -s tests -v`.
+- **Python** (CI `assets`): `tools/run_python_checks.sh` is the authoritative list: `python tools/validate_repo.py`, the
+  generators' `--check` and `python -m unittest discover -s tests -v`.
 - **Godot** (CI `validate.yml`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
   `game/tests/suites.txt` in order: the import (`--editor --quit`), the smoke run, the Web export check, every suite
   and the builder freshness checks. It fails a check on a non-zero exit, a `SCRIPT ERROR` or a suite without its

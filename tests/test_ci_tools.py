@@ -1,10 +1,11 @@
-"""tools/ci_scope.py (which checks CI may skip) and the --jobs option of tools/run_godot_suites.py."""
+"""tools/ci_scope.py and tools/circleci_prepare.sh (which checks CI may skip) and the --jobs option of tools/run_godot_suites.py."""
 from __future__ import annotations
 
 import contextlib
 import io
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -19,7 +20,9 @@ import ci_scope  # noqa: E402
 import run_godot_suites as suites  # noqa: E402
 
 
-class ScopeTest(unittest.TestCase):
+class ScopeRepo(unittest.TestCase):
+    """A git repository of its own, in which the test runs."""
+
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -54,6 +57,8 @@ class ScopeTest(unittest.TestCase):
             self.commit("game/other.gd")
         self.git("merge", "-q", "--no-ff", "-m", "merge", "pr")
 
+
+class ScopeTest(ScopeRepo):
     def needed(self, check: str, event: str, passed: bool = True) -> bool:
         with mock.patch.object(ci_scope, "passed", return_value=passed):
             return ci_scope.decide(check, event)[0]
@@ -108,6 +113,60 @@ class ScopeTest(unittest.TestCase):
                                    ((("github-actions", "success"), ("github-actions", "failure")), False)):
                 with mock.patch.object(ci_scope, "output", return_value=answer(*runs)):
                     self.assertEqual(ci_scope.passed("headless", "abc"), expected, runs)
+
+
+class CircleCIPrepareTest(ScopeRepo):
+    """tools/circleci_prepare.sh in a clone, as CircleCI checks it out."""
+
+    def prepare(self, branch: str) -> tuple[int, Path]:
+        subprocess.run(["git", "clone", "-q", "-b", branch, ".", "clone"], check=True, capture_output=True)
+        out = Path("out").resolve()
+        done = subprocess.run(["bash", str(ROOT / "tools/circleci_prepare.sh"), "headless", str(out)], cwd="clone",
+                              capture_output=True, encoding="utf-8")
+        self.log = done.stdout + done.stderr
+        return done.returncode, out
+
+    def setUp(self) -> None:
+        super().setUp()
+        Path("tools").mkdir()
+        shutil.copy(ROOT / "tools/ci_scope.py", "tools/ci_scope.py")
+        self.commit("game/b.gd")
+        self.git("checkout", "-qb", "pr")
+
+    def tree(self, ref: str) -> str:
+        return subprocess.run(["git", "rev-parse", f"{ref}^{{tree}}"], check=True, capture_output=True, encoding="utf-8").stdout
+
+    def test_a_pull_request_is_tested_as_merged(self) -> None:
+        self.commit("game/a.gd")
+        self.git("checkout", "-q", "main")
+        self.commit("game/other.gd")
+        code, out = self.prepare("pr")
+        self.assertEqual(code, 0, self.log)
+        self.assertFalse((out / "skip").exists(), self.log)
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "pr")
+        self.assertEqual((out / "tree").read_text(), self.tree("main"), "the files main gets: its run finds the cache")
+
+    def test_documentation_is_skipped(self) -> None:
+        self.commit("docs/a.md")
+        code, out = self.prepare("pr")
+        self.assertEqual(code, 0, self.log)
+        self.assertTrue((out / "skip").exists(), self.log)
+
+    def test_a_conflict_fails(self) -> None:
+        self.commit("game/a.gd")
+        self.git("checkout", "-q", "main")
+        Path("game/a.gd").write_text("other\n", encoding="utf-8")
+        self.git("commit", "-qam", "x")
+        self.assertNotEqual(self.prepare("pr")[0], 0)
+
+    def test_main_is_tested_as_it_is(self) -> None:
+        self.commit("game/a.gd")
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "merge", "pr")
+        code, out = self.prepare("main")
+        self.assertEqual(code, 0, self.log)
+        self.assertFalse((out / "skip").exists(), self.log)
+        self.assertEqual((out / "tree").read_text(), self.tree("main"))
 
 
 class JobsTest(unittest.TestCase):

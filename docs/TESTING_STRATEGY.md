@@ -55,6 +55,9 @@ checks there.
   (the 4.7.2 Web and Linux templates, cached) and keeps it as the artifact `uiters-<version>` for 3 days. It
   deploys nothing ([DEPLOYMENT.md](DEPLOYMENT.md)).
 - The Godot editor and the export templates are cached by version (`actions/cache`).
+- **CircleCI** (`.circleci/config.yml`, free plan): the same two checks with the same scripts, for when GitHub's minutes run
+  out. `tools/circleci_prepare.sh` tests a pull request merged with `main`, and a cache keyed by the hash of all files skips
+  content that already passed. It holds no secrets and deploys nothing. The required checks are still GitHub's.
 
 ## UI gallery
 
