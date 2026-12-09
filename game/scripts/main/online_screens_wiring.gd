@@ -104,9 +104,10 @@ func is_switching_room() -> bool:
 	return _switching_room
 
 
-## Quay lại on the room screen opened by Đổi phòng.
+## Quay lại on the room screen opened by Đổi phòng (the button, or Android's Back). Not while a join is waiting for the
+## server's answer: the player stays on the screen until the new room or the refusal comes.
 func close_room_switch() -> void:
-	if not _switching_room:
+	if not _switching_room or room_screen.is_busy():
 		return
 	_switching_room = false
 	room_screen.close()
