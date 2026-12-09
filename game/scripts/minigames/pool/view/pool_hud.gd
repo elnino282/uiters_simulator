@@ -17,11 +17,16 @@ const ICON := 4.5
 ## Seconds left from which the clock turns red.
 const LOW_SECONDS := 5
 const BANNER_TICKS := 80
+const SAFE_CONTROLS: Array[NodePath] = [
+	^"Strip", ^"%FaceLeft", ^"%NameLeft", ^"%Clock", ^"%NameRight", ^"%FaceRight", ^"%Status"
+]
 
 var game: PoolMatch
 ## The seat shown on the left (the player's own).
 var left_seat: int = 0
 var _banner_left: int = 0
+var _top_in: float = 0.0
+var _base_offsets: Dictionary[String, Array] = {}
 ## Drawn over the strip: the trays and the bar of the player at the table.
 var _trays: Control
 @onready var _names: Array[Label] = [%NameLeft, %NameRight]
@@ -29,11 +34,45 @@ var _trays: Control
 
 
 func _ready() -> void:
+	for path: NodePath in SAFE_CONTROLS:
+		var node := get_node_or_null(path) as Control
+		if node != null:
+			_base_offsets[String(path)] = [node.offset_left, node.offset_top, node.offset_right, node.offset_bottom]
 	_trays = Control.new()
 	_trays.name = "Trays"
 	_trays.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_trays.draw.connect(_draw_trays)
 	add_child(_trays)
+
+
+## Shifts the HUD strip and footer inside cutout insets without moving the center ball trays or viewport width.
+func apply_safe_area(insets: Dictionary) -> void:
+	var left_in := maxf(0.0, float(insets.get("left", 0.0)))
+	var top_in := maxf(0.0, float(insets.get("top", 0.0)))
+	var right_in := maxf(0.0, float(insets.get("right", 0.0)))
+	var bottom_in := maxf(0.0, float(insets.get("bottom", 0.0)))
+	_top_in = top_in
+	_shift_node(^"Strip", 0.0, 0.0, 0.0, top_in)
+	_shift_node(^"%FaceLeft", left_in, top_in, left_in, top_in)
+	_shift_node(^"%NameLeft", left_in, top_in, 0.0, top_in)
+	_shift_node(^"%Clock", 0.0, top_in, 0.0, top_in)
+	_shift_node(^"%NameRight", 0.0, top_in, -right_in, top_in)
+	_shift_node(^"%FaceRight", -right_in, top_in, -right_in, top_in)
+	_shift_node(^"%Status", left_in, -bottom_in, -right_in, -bottom_in)
+	if _trays != null:
+		_trays.queue_redraw()
+
+
+func _shift_node(path: NodePath, dl: float, dt: float, dr: float, db: float) -> void:
+	var node := get_node_or_null(path) as Control
+	var key := String(path)
+	if node == null or not _base_offsets.has(key):
+		return
+	var base: Array = _base_offsets[key]
+	node.offset_left = float(base[0]) + dl
+	node.offset_top = float(base[1]) + dt
+	node.offset_right = float(base[2]) + dr
+	node.offset_bottom = float(base[3]) + db
 
 
 ## `names` by seat; `mine` is the seat on the left.
@@ -109,7 +148,7 @@ func _draw_trays() -> void:
 		return
 	for side in 2:
 		var seat := left_seat if side == 0 else 1 - left_seat
-		var start := TRAY_LEFT if side == 0 else TRAY_RIGHT
+		var start := (TRAY_LEFT if side == 0 else TRAY_RIGHT) + Vector2(0.0, _top_in)
 		var step := TRAY_STEP if side == 0 else -TRAY_STEP
 		var balls := tray_of(seat)
 		if balls.is_empty():
@@ -120,4 +159,4 @@ func _draw_trays() -> void:
 			PoolBallArt.draw_icon(_trays, start + Vector2(step * slot, 0.0), ICON, ball, not game.sim.on_table(ball))
 		if game.turn == seat and game.phase != PoolMatch.Phase.FINISHED:
 			var label := _names[side]
-			_trays.draw_rect(Rect2(label.position.x, 28.0, label.size.x, 2.0), GOLD)
+			_trays.draw_rect(Rect2(label.position.x, 28.0 + _top_in, label.size.x, 2.0), GOLD)

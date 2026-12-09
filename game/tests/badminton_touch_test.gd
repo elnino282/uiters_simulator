@@ -333,4 +333,17 @@ func _test_safe_area_non_cumulative() -> void:
 			"Empty safe area restores zero offsets on BadmintonTouchHud")
 	hud.queue_free()
 	await ticks(1)
+	var bscreen := (load(VERSUS_SCENE) as PackedScene).instantiate() as BadmintonVersusScreen
+	root.add_child(bscreen)
+	bscreen.begin(&"easy", 1)
+	var leaves := record(bscreen.leave_requested)
+	bscreen.show_gone()
+	var back_ev := InputEventAction.new()
+	back_ev.action = &"pause"
+	back_ev.pressed = true
+	Input.parse_input_event(back_ev)
+	await ticks(1)
+	check_eq(leaves.size(), 1, "BadmintonVersusScreen pause/Back leaves when online match is gone")
+	bscreen.queue_free()
+	await ticks(1)
 

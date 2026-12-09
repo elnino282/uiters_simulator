@@ -298,3 +298,33 @@ func _test_safe_area() -> void:
 	check_eq([hud.offset_left, hud.offset_top, hud.offset_right, hud.offset_bottom], [0.0, 0.0, 0.0, 0.0], "No inset puts it back")
 	hud.queue_free()
 	await ticks(1)
+	var s := (load(MATCH_SCENE) as PackedScene).instantiate() as PoolScreen
+	s.settings_path = TEST_SETTINGS
+	root.add_child(s)
+	s.begin(&"easy", 5)
+	s.set_touch_enabled(true)
+	await ticks(2)
+	s.apply_safe_area(insets)
+	s.apply_safe_area(insets)
+	var spin_first := s.spin_picker.position
+	s.apply_safe_area(insets)
+	check_eq(s.spin_picker.position, spin_first, "PoolScreen safe area does not accumulate on repeated calls")
+	var safe_rect := Rect2(18.0, 6.0, 640.0 - 18.0 - 12.0, 360.0 - 6.0 - 4.0)
+	for control: Control in [s.power_bar, s.spin_picker, s.hud.get_node("%FaceLeft") as Control,
+			s.hud.get_node("%FaceRight") as Control, s.hud.get_node("%Status") as Control,
+			s.get_node("%TouchHud").get_node("%TurnLeftBtn") as Control,
+			s.get_node("%TouchHud").get_node("%PauseBtn") as Control]:
+		check(safe_rect.encloses(control.get_global_rect()),
+				"PoolScreen %s stays inside safe-area (%s)" % [control.name, control.get_global_rect()])
+	s.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
+	check_eq(s.power_bar.offset_left, 12.0, "PoolScreen zero safe-area restores PowerBar left offset")
+	var leaves := record(s.leave_requested)
+	s.show_gone()
+	var back_ev := InputEventAction.new()
+	back_ev.action = &"pause"
+	back_ev.pressed = true
+	Input.parse_input_event(back_ev)
+	await ticks(1)
+	check_eq(leaves.size(), 1, "PoolScreen pause/Back leaves when online match is gone")
+	s.queue_free()
+	await ticks(1)

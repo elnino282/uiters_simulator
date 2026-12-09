@@ -311,6 +311,10 @@ func _input(event: InputEvent) -> void:
 		_refresh_touch_hud()
 	if _how_to != null and _how_to.visible:
 		return  # the controls page takes Esc itself
+	if gone and event.is_action_pressed(&"pause"):
+		leave_requested.emit()
+		get_viewport().set_input_as_handled()
+		return
 	if client != null and menu_open and not gone and event.is_action_pressed(&"pause"):
 		# Online the page stays LIVE under the pause: Esc closes it here.
 		_resume()
