@@ -64,9 +64,11 @@ var _objectives := PackedVector2Array()
 ## Where there is something to play, in world space (LevelFacade.play_spots), and what each one is called.
 var _play_spots := PackedVector2Array()
 var _play_spot_names := PackedStringArray()
-## The play spot under the pointer (-1: none), and the building whose tag is ringed ("": none).
+## The play spot under the pointer (-1: none), and the place that is ringed ("": none).
 var _hover_spot: int = -1
 var _highlighted: String = ""
+## Places of the menu's list that have no tag on the map (a court, the bike shed): name → world position (set_places).
+var _places: Dictionary[String, Vector2] = {}
 ## What the last draw showed of the moving parts, so the map redraws only when one of them changes.
 var _drawn_pin := Vector2.INF
 var _drawn_blink: bool = false
@@ -171,14 +173,38 @@ func set_play_spots(world_positions: PackedVector2Array, names: PackedStringArra
 	queue_redraw()
 
 
-## Rings the tag of the building called `label` (a name from the menu's place list); "" or an unknown name rings none.
+## Where the places of the menu's list are, by name (world positions): one that is no building and no gate is marked
+## there when it is highlighted.
+func set_places(places: Dictionary[String, Vector2]) -> void:
+	_places = places
+	queue_redraw()
+
+
+## Rings the place called `label` (a name from the menu's place list): a building's or a gate's tag, else the place's
+## own spot (set_places); "" or an unknown name rings none.
 func set_highlighted_label(label: String) -> void:
 	_highlighted = label
 	queue_redraw()
 
 
+## The place that is ringed now, or "" when the map has nothing of that name.
 func highlighted_label() -> String:
-	return _highlighted if _labels.any(func(l: Array) -> bool: return l[0] == _highlighted) else ""
+	if _labels.any(func(l: Array) -> bool: return l[0] == _highlighted) or _has_gate(_highlighted) \
+			or _places.has(_highlighted):
+		return _highlighted
+	return ""
+
+
+## Where the ring of a highlighted place without a tag is drawn (this control's space), or Vector2.INF.
+func place_marker_position() -> Vector2:
+	if _highlighted.is_empty() or not _places.has(_highlighted) or _has_gate(_highlighted) \
+			or _labels.any(func(l: Array) -> bool: return l[0] == _highlighted):
+		return Vector2.INF
+	return _to_map(_places[_highlighted]).round()
+
+
+func _has_gate(label: String) -> bool:
+	return _gates.any(func(g: Array) -> bool: return gate_label(g[0]) == label)
 
 
 ## Names the play spot near `local` (this control's space), if any; returns its index or -1.
@@ -321,6 +347,8 @@ func _draw() -> void:
 		_draw_objective(objective_marker_position(i))
 	if player != null:
 		_draw_pin(player_marker_position(), ui_font, ui_size)
+	if place_marker_position() != Vector2.INF:
+		_draw_place(place_marker_position(), _highlighted, ui_font, ui_size)
 	if not hovered_spot_name().is_empty():
 		_draw_spot_name(play_spot_marker_position(_hover_spot), hovered_spot_name(), ui_font, ui_size)
 
@@ -380,13 +408,28 @@ func _clear_of(rect: Rect2, taken: Array[Rect2], bounds: Rect2) -> Rect2:
 func _draw_tag(placed: Array, font: Font, font_size: int) -> void:
 	var rect: Rect2 = placed[1]
 	var gate: bool = placed[2]
-	if not gate and placed[0] == _highlighted:
-		draw_rect(rect.grow(2), PIN)
+	var ringed: bool = placed[0] == _highlighted
+	if ringed:
+		draw_rect(rect.grow(2), INK if gate else PIN)
+	# A gate's tag is outlined in the map's ground; ringed, it is filled like a building's.
+	var plain := gate and not ringed
 	draw_rect(rect, PIN if gate else INK)
-	draw_rect(rect.grow(-1), MAP_GROUND if gate else PAPER)
+	draw_rect(rect.grow(-1), MAP_GROUND if plain else (PIN if gate else PAPER))
 	var baseline := rect.position.y + TAG_PAD.y + font.get_ascent(font_size)
 	draw_string(font, Vector2(rect.position.x, baseline), placed[0], HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, font_size,
-			PIN if gate else INK)
+			PIN if plain else INK)
+
+
+## A highlighted place that has no tag: a ring where it is, and its name above, as a building's ringed tag.
+func _draw_place(at: Vector2, text: String, font: Font, font_size: int) -> void:
+	var ring := Rect2(at - Vector2(7, 7), Vector2(14, 14))
+	draw_rect(ring.grow(1), INK, false, 1.0)
+	draw_rect(ring, PIN, false, 2.0)
+	draw_rect(ring.grow(-2), INK, false, 1.0)
+	var size := Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + TAG_PAD.x * 2.0,
+			font.get_height(font_size) + TAG_PAD.y * 2.0)
+	var rect := _clamped(Rect2((at + Vector2(-size.x * 0.5, -size.y - 12.0)).round(), size), tag_area())
+	_draw_tag([text, rect, false], font, font_size)
 
 
 ## The hovered play spot's name: paper text on ink, with the play-spot green border, above the square.

@@ -618,8 +618,8 @@ the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas lay
 the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
 the open tab and a toast says why. `CampusPixelMap` draws its building names as tags and
 gate names beside their dots, kept inside the panel and clear of the player's pin, play spots, and each other
-(`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` outlines the matching tag
-(`place_focused`).
+(`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` (pointed at, or focused from the keyboard) marks that place
+(`place_focused`): a building's or a gate's tag, else the place's location anchor (`MenuWiring.place_positions`).
 
 **Touch (PD-068).** `TouchSettings` (Auto / On / Off in `LocalSettings`; Auto turns on for mobile Web or native, or
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own

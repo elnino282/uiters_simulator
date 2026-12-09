@@ -1,8 +1,9 @@
 class_name MapSide
 extends PanelContainer
 ## The column beside the map in the menu's Bản đồ tab (G10, Figma 60:54, half scale): "Khám phá trường · N%" with
-## its bar and the list of places (visited or not), then the friends who are in the room. Pointing at a place (or
-## tapping it) names it in `place_focused`, so the map can ring that building; leaving it sends "".
+## its bar and the list of places (visited or not), then the friends who are in the room. Pointing at a place, tapping
+## it, or moving the keyboard focus to it (Tab, the arrows; Enter as a click) names it in `place_focused`, so the map
+## can ring that place; leaving it sends "".
 
 signal place_focused(place_name: String)
 
@@ -11,6 +12,8 @@ const FRIENDS_TITLE := "Bạn bè trong phòng"
 const NO_FRIENDS := "Chưa có bạn nào trong phòng"
 const VISITED := "Đã đến"
 const NOT_YET := "—"
+## The fill of the row that has the keyboard focus (UI_STYLE §2: focus, highlight).
+const FOCUS := Color("e5ac69")
 
 @onready var _title: Label = %ExploreTitle
 @onready var _bar: UiProgressBar = %ExploreBar
@@ -32,10 +35,36 @@ func show_explored(places: ExplorationPlaces, visited: Array[StringName]) -> voi
 		row.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 		row.mouse_entered.connect(func() -> void: place_focused.emit(place_name))
 		row.mouse_exited.connect(func() -> void: place_focused.emit(""))
+		row.focus_mode = FOCUS_ALL
+		row.focus_entered.connect(func() -> void:
+			row.queue_redraw()
+			place_focused.emit(place_name))
+		row.focus_exited.connect(func() -> void:
+			row.queue_redraw()
+			place_focused.emit(""))
+		row.draw.connect(func() -> void:
+			if row.has_focus():
+				row.draw_rect(Rect2(Vector2.ZERO, row.size), FOCUS))
 		row.gui_input.connect(func(event: InputEvent) -> void:
 			if (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) \
-					or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed):
+					or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed) \
+					or event.is_action_pressed(&"ui_accept"):
 				place_focused.emit(place_name))
+
+
+## Nothing has the keyboard focus when the map opens: Tab or Down goes to the first place, Shift+Tab or Up to the last.
+## From there the focus moves along the rows by itself.
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or get_viewport().gui_get_focus_owner() != null:
+		return
+	var forward := event.is_action_pressed(&"ui_focus_next", false, true) or event.is_action_pressed(&"ui_down")
+	if not forward and not event.is_action_pressed(&"ui_focus_prev", false, true) and not event.is_action_pressed(&"ui_up"):
+		return
+	var rows := place_rows()
+	if rows.is_empty():
+		return
+	get_viewport().set_input_as_handled()
+	(rows.front() if forward else rows.back() as Control).grab_focus()
 
 
 ## The place rows, in order (tests).

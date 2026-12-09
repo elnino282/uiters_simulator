@@ -207,8 +207,10 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 - Tên tòa là thẻ: nền `#eee5cf`, viền 1 px `#222034`, chữ `#222034`, đệm 4 px ngang và 1 px dọc, đặt giữa tòa.
 - Tên cổng gọn thành "Cổng A", "Cổng B", là thẻ nền `#172b32`, viền và chữ `#e5ac69`, nằm bên phải chấm cổng.
 - Mọi thẻ nằm trong vùng trong của panel, không đè ô "Bạn", điểm chơi hay thẻ khác (`CampusPixelMap.label_rects()`).
-- Rê chuột vào một nơi ở cột bên phải thì thẻ tòa trùng tên có viền `#e5ac69`. Panel hẹp hơn 460 px thì ẩn chữ gợi ý
-  đóng. Không dùng alpha.
+- Rê chuột vào một nơi ở cột bên phải thì thẻ tòa trùng tên có viền `#e5ac69`; thẻ cổng trùng tên đổi sang nền
+  `#e5ac69`, chữ `#222034`; nơi không có thẻ (Sân bóng rổ, Nhà xe) hiện khung vuông 14 px `#e5ac69` tại điểm khám phá
+  và thẻ tên phía trên. Bàn phím làm cùng việc: Tab hoặc ↓ vào dòng đầu, ↑/↓ đi dọc danh sách, dòng đang focus có nền
+  `#e5ac69`. Panel hẹp hơn 460 px thì ẩn chữ gợi ý đóng. Không dùng alpha.
 
 ### Toast (góc trên phải, từ 11/11/2026)
 
