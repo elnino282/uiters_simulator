@@ -302,7 +302,6 @@ func _start() -> void:
 	table_view.set_paused(false)
 	if audio != null:
 		audio.set_paused(false)
-		audio.start_room()
 	get_viewport().gui_release_focus()
 	_refresh()
 	_refresh_touch_hud()

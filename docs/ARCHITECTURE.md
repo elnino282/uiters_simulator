@@ -669,8 +669,12 @@ into `assets/audio/` (CI checks they are current). Per-game sound sets are data 
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,
 `PoolAudio` with a `PoolSounds` list (`pool_sounds.tres`): it plays the hits the simulation reports (`PoolSim.hits`),
 each as loud and bright as it was hard, from one of several variants, on its side of the table (2D players placed on
-the screen), from a pool that counts ticks instead of asking the players, with a roll loop and a room loop
-([POOL.md](POOL.md) §8).
+the screen), from a pool that counts ticks instead of asking the players, with one long, non-looping sound of
+balls rolling under them and silence at rest. It is written for the Web build's Sample playback: the sounds are
+registered as samples when the table opens, their levels leave headroom for a break since nothing limits the sum,
+and nothing loops, because the Web audio driver repeats a looping sample by starting it again on the browser's
+`ended` event, with a gap each time round ([POOL.md](POOL.md) §8). The other games' loops (`VersusAudio` crowd and
+music) still loop that way.
 
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in

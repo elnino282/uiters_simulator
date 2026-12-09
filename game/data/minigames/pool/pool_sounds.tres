@@ -19,8 +19,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/pool/foul.wav" id="s_foul"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/win.wav" id="s_win"]
 [ext_resource type="AudioStream" path="res://assets/audio/pool/lose.wav" id="s_lose"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/roll_loop.wav" id="s_roll_loop"]
-[ext_resource type="AudioStream" path="res://assets/audio/pool/room_loop.wav" id="s_room_loop"]
+[ext_resource type="AudioStream" path="res://assets/audio/pool/roll.wav" id="s_roll"]
 
 [resource]
 script = ExtResource("1_sounds")
@@ -37,18 +36,17 @@ cues = Dictionary[StringName, Array]({
 &"lose": [ExtResource("s_lose")]
 })
 cue_db = Dictionary[StringName, float]({
-&"cue": -2.0,
-&"break": -1.0,
-&"ball_hard": -1.0,
-&"ball": -3.0,
-&"ball_soft": -7.0,
-&"cushion": -3.0,
-&"pocket": -2.0,
+&"cue": -5.0,
+&"break": -8.0,
+&"ball_hard": -6.0,
+&"ball": -7.0,
+&"ball_soft": -8.0,
+&"cushion": -13.0,
+&"pocket": -9.0,
 &"foul": -8.0,
 &"win": -6.0,
 &"lose": -8.0
 })
 kept = Array[StringName]([&"pocket", &"break", &"foul", &"win", &"lose"])
-roll = ExtResource("s_roll_loop")
-room = ExtResource("s_room_loop")
-metadata/note = "PD-102: built by tools/audio/make_pl_sfx.py. The cue, the balls, the cushions, the pocket, the break and the roll come from the CC0 recordings of game/art_source/pool_sfx_papapley_v01 (see its README.md); the room, the foul and the endings are synthesised. A hard, an ordinary and a soft hit share the five ball recordings: the level and the pitch make the difference. No crowd and no music: a pool table is quiet."
+roll = ExtResource("s_roll")
+metadata/note = "PD-102: built by tools/audio/make_pl_sfx.py. The cue, the balls, the cushions, the pocket, the break and the roll come from the CC0 recordings of game/art_source/pool_sfx_papapley_v01 (see its README.md); the foul and the endings are synthesised. The recordings of one kind of hit are levelled to the same loudness; the cushion recordings carry far more energy than the ball clicks, hence their lower level. A hard, an ordinary and a soft hit share the five ball recordings: the level and the pitch make the difference. No crowd, no music and no sound of the room: nothing sounds while the balls are at rest."
