@@ -14,8 +14,12 @@ code trong `game/art_source/`.
 - **Trên campus:** lên Tòa A tầng 2, tới một trong bốn bàn bida ở sảnh trò chơi, bấm E ("Chơi bida"): Kiểu đấu → Độ khó
   → Cách chơi → trận → kết quả (Đấu lại hoặc Rời bàn), như bóng đá và cầu lông. Bạn bè 1v1 mở khi đang ở trong phòng
   online: Kiểu đấu → phòng chờ của bàn đó → trận → kết quả.
-- **Scene chơi thử:** `game/scenes/minigames/pool/prototype.tscn`, mở trong Godot rồi bấm F6: chọn mức máy, chơi với
-  máy, có dòng đo thời gian mỗi tick. Khi export, feature tag `pool_playtest` đổi scene chính sang scene này (chưa có
+- **Luyện tập:** thẻ Luyện tập ở Kiểu đấu vào thẳng bàn, một mình: đủ 15 bi, không lượt, không lỗi, không nhóm, không
+  thắng thua. Bi cái rơi lỗ thì được đặt lại ở bất kỳ đâu; hết bi thì bàn tự xếp lại; nút **Xếp lại bàn** xếp lại khi
+  bi đã dừng (cú đầu là cú phá, bi cái sau vạch đầu bàn). Khay trên cùng hiện cả 15 bi, bi đã vào lỗ mờ đi. Thoát bằng
+  Dừng → Rời bàn. Không có màn kết quả, không gửi gì lên server, không sao, không ĐRL.
+- **Scene chơi thử:** `game/scenes/minigames/pool/prototype.tscn`, mở trong Godot rồi bấm F6: chọn mức máy hoặc
+  Luyện tập một mình, có dòng đo thời gian mỗi tick. Khi export, feature tag `pool_playtest` đổi scene chính sang scene này (chưa có
   preset export riêng); cách đo bản Web: [PLAYTEST.md](PLAYTEST.md), mục Chơi thử bida.
 
 Một ván dài khoảng 3 đến 6 phút.
@@ -26,17 +30,21 @@ Một ván dài khoảng 3 đến 6 phút.
 | Bạn bè 1v1 online tại bàn, server quyết định mọi kết quả | 9 bi, giải đấu, cược |
 | Đường ngắm, kéo lực, xoáy trên, dưới, trái, phải | Nhảy bi, massé, nâng gậy |
 | Giữ chỗ khi rớt mạng, đấu lại | Gọi lỗ, luật ba lỗi liên tiếp |
-| Chuột, bàn phím, cảm ứng (Web di động) | Gậy và bàn sưu tầm, vật phẩm, thử thách ngày |
+| Luyện tập một mình; chỉ chuột và cảm ứng (Web di động) | Gậy và bàn sưu tầm, vật phẩm, thử thách ngày |
 
 ## 2. Điều khiển
 
-| Việc | Chuột | Cảm ứng | Bàn phím (`InputMap` `pl_*`, phím game đã dùng, PD-046) |
-|---|---|---|---|
-| Ngắm | Bấm hoặc kéo trên mặt bàn, gậy xoay quanh bi cái | Kéo một ngón; hai nút mũi tên chỉnh từng chút | A / D (hoặc ← / →); giữ Shift để ngắm tinh |
-| Lực | Kéo thanh lực xuống, thả là đánh; kéo ngắn thì không đánh | Như chuột | W / S chỉnh lực, J hoặc Space để đánh |
-| Xoáy | Kéo chấm đỏ trên bi trắng ở góc phải | Như chuột | K bật bảng xoáy rồi W, A, S, D; K lần nữa để thôi |
-| Đặt bi cái | Kéo bi cái | Kéo bi cái | L bật đặt bi rồi W, A, S, D (Shift: chậm); J hoặc L để xong |
-| Tạm dừng | Esc | Nút II | `pause` |
+| Việc | Chuột | Cảm ứng |
+|---|---|---|
+| Ngắm | Bấm hoặc kéo trên mặt bàn, gậy xoay quanh bi cái; lăn chuột trên bàn để ngắm tinh | Kéo một ngón; hai nút mũi tên chỉnh từng chút |
+| Lực | Kéo thanh lực xuống, thả là đánh; kéo ngắn thì không đánh | Như chuột |
+| Xoáy | Kéo chấm đỏ trên bi trắng ở góc phải | Như chuột |
+| Đặt bi cái | Kéo bi cái | Kéo bi cái |
+| Tạm dừng | Nút Dừng hoặc Esc | Nút II |
+
+Trận bida không chơi bằng bàn phím: không phím nào ngắm, chỉnh lực, xoáy, đặt bi hay đánh; phím duy nhất là Esc
+(`pause`). `InputMap` chỉ còn `pl_nudge_left` và `pl_nudge_right`, không gán phím, do hai nút mũi tên của màn cảm
+ứng giữ. Nút Dừng và Xếp lại bàn không nhận tiêu điểm bàn phím.
 
 Sau mỗi cú đánh, điểm xoáy về giữa. Con trỏ hoặc ngón tay bị lấy mất giữa chừng (`touchcancel`, mất tiêu điểm cửa sổ)
 thì cú kéo bị hủy, không đánh. Vùng chạm tối thiểu 44×44 px game ([art/UI_STYLE.md](art/UI_STYLE.md) mục 12). Ngắm và
@@ -146,6 +154,10 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
 - Bàn nằm ngang giữa màn 640×360, mặt chơi tỉ lệ 2:1, nỉ xanh dương như bàn ở Tòa A tầng 2
   (`prop_toa_a_billiard_table_v01`), bảng màu `upl_core_v1`, viền `#222034`. Bàn, bi, gậy, HUD hiện **vẽ bằng code lúc
   chạy** (`PoolTableView`, `PoolBallArt`, `PoolHud`); chưa có file art nào trong `game/assets/`.
+- Bố cục màn trận (640×360): dải trên cao 24 px chỉ có đầu, tên, khay bi và đồng hồ; bàn vẽ ở tỉ lệ 1,1 chiếm phần
+  giữa (vật lý vẫn tính theo đơn vị bàn cũ); thanh lực sát mép trái, bảng xoáy và các nút cảm ứng sát mép phải; hàng
+  dưới có nút Xếp lại bàn (chỉ khi luyện tập), dòng thông báo và nút Dừng. Dòng thông báo chỉ hiện khi có việc: lỗi,
+  chia nhóm, bi cái trong tay, đối thủ đang ngắm, mất kết nối; không còn chú giải điều khiển.
 - Bi 12 px không đủ chỗ cho số: phân biệt bằng màu và dải sọc. Khay bi ở HUD cho thấy bi của mỗi nhóm (bi đã vào lỗ
   mờ đi), cũng không có số.
 - Phản hồi: bi trượt mượt giữa các tick, bóng đổ dưới bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo lực rồi
@@ -189,6 +201,7 @@ Trạng thái chung nằm ở [PROJECT_STATUS.md](PROJECT_STATUS.md), dòng PL.
 |---|---|---|
 | Lõi vật lý, luật, trận, máy ba mức | Xong, có test | |
 | Scene chơi thử, màn trận, đường ngắm, thanh lực, xoáy, HUD cảm ứng | Xong, vẽ bằng code | Chơi thử, góp ý cảm giác |
+| Luyện tập một mình; chỉ chuột và cảm ứng; màn trận gọn | Xong, có test | Chơi thử, góp ý bố cục |
 | Trên campus: bốn bàn Tòa A tầng 2, các màn dùng chung, lưu `pool_npc` | Xong | Deploy |
 | Online 1v1: phòng chờ, trận, giữ chỗ 45 giây, đấu lại, lưu `pool` | Xong, `NetProtocol.VERSION` 18 | Deploy server cùng bản Web |
 | Âm thanh | Xong: phát theo va chạm, tiếng bàn là bản thu thật (CC0) | Nghe thử và chỉnh độ to, bản thu nào cho va chạm nào |
@@ -201,13 +214,13 @@ Trạng thái chung nằm ở [PROJECT_STATUS.md](PROJECT_STATUS.md), dòng PL.
 | Suite | Kiểm gì |
 |---|---|
 | `pool_physics_test` | Năng lượng không tăng; 1.000 cú phá không xuyên, không chồng bi, không bi nào ra ngoài; mọi bi dừng; cùng cú đánh cho cùng snapshot; bàn khôi phục từ snapshot bước giống hệt bàn gốc; đẩy đi xa hơn dừng, dừng xa hơn kéo; xoáy ngang đổi góc bật đúng chiều; bi qua miệng lỗ thì vào, bi chạm hàm lỗ thì không; đường ngắm |
-| `pool_rules_test` | Bảng tình huống: bàn mở, chia nhóm, chạm sai bi, không chạm băng, bi cái rơi, bi 8 sớm, bi 8 kèm lỗi, bi 8 khi phá, thắng hợp lệ; đặt bi cái; hết giờ; bỏ cuộc; snapshot của trận |
+| `pool_rules_test` | Bảng tình huống: bàn mở, chia nhóm, chạm sai bi, không chạm băng, bi cái rơi, bi 8 sớm, bi 8 kèm lỗi, bi 8 khi phá, thắng hợp lệ; đặt bi cái; hết giờ; bỏ cuộc; snapshot của trận; luyện tập (không đổi lượt, không lỗi, không kết thúc, bi cái rơi thì đặt lại, xếp lại bàn) |
 | `pool_ai_test` | Tìm ra cú thẳng; bỏ đường bị chắn; không ngắm bi sai luật; bi 8 đánh sau cùng; cùng seed cùng cú; chia nhỏ cho kết quả như chạy liền; số tick mô phỏng mỗi quyết định có trần |
 | `pool_balance_test` | Tỉ lệ ăn bi trên 100 thế bàn mỗi mức trong dải của mục 6; mười trận máy đấu máy đều kết thúc, Khó thắng Dễ ít nhất 8 |
 | `pool_perf_test` | Số bước con và số cặp bi phải xét của một cú phá chuẩn dưới trần cố định; thời gian theo mục 9 |
 | `pool_audio_test` | Danh sách âm đủ và dưới 1 MB; mạnh hơn thì to và cao hơn; biến thể không lặp; âm nằm đúng phía bàn; mỗi tick chỉ các va chạm mạnh nhất; bi tựa nhau không kêu rè; tiếng phá một lần; hết đầu phát vẫn giữ tiếng rơi lỗ; tiếng bi lăn theo vận tốc; cùng một cú phá nghe như nhau khi bàn được khôi phục từ snapshot như lúc online |
-| `pool_prototype_test`, `pool_touch_test` | Scene chơi thử qua đường nhập liệu thật: đặt bi cái, ngắm, đường ngắm, phím, thanh lực, xoáy, lượt của máy, tạm dừng, âm thanh, kết quả, sao; cảm ứng gồm `touchcancel`, vùng an toàn |
-| `pool_campus_test` | Bốn điểm vào ở tầng 2, các màn, trận, kết quả, gửi và nhận điểm `pool_npc`, luật kiểm tra của server |
+| `pool_prototype_test`, `pool_touch_test` | Scene chơi thử qua đường nhập liệu thật: đặt bi cái, ngắm, lăn chuột, không phím nào đánh được, đường ngắm, thanh lực, xoáy, lượt của máy, tạm dừng, âm thanh, kết quả, sao, luyện tập và nút Xếp lại bàn; cảm ứng gồm `touchcancel`, vùng an toàn |
+| `pool_campus_test` | Bốn điểm vào ở tầng 2, các màn, luyện tập không báo kết quả, trận, kết quả, gửi và nhận điểm `pool_npc`, luật kiểm tra của server |
 | `pool_netcode_test` | Không socket, mạng giả trễ 100 và 200 ms, mất gói 10%: cú đánh được áp đúng một lần; lệnh của người không giữ lượt bị bỏ; client không bao giờ đi trước server, bi không lùi, bàn bằng bàn của server ở cùng tick và lúc bi dừng; đồng hồ; rời trận; giữ chỗ, vào lại giữa cú đánh, hết hạn, cả hai vắng; một ván trọn vẹn |
 | `pool_online_test` | Server thật: người không đứng ở bàn tầng 2 bị từ chối; phòng chờ, chỉ chủ phòng bắt đầu; trận lưu `pool`, không Elo, có ĐRL; rời trận là thua; rớt mạng rồi quay lại trong hạn, quá hạn, cả hai vắng; đổi người phá khi đấu lại; mở phòng chờ bida thì rời phòng chờ cầu lông; luồng trong shell kể cả mất kết nối |
 

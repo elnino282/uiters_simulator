@@ -85,7 +85,7 @@ text = "Đo thời gian tick"
 [node name="Legend" type="Label" parent="Shade/Center/Panel/Setup"]
 layout_mode = 2
 theme_type_variation = &"UiInkLabel"
-text = "Kéo trên bàn để xoay gậy · kéo thanh lực xuống rồi thả để đánh
+text = "Kéo trên bàn để xoay gậy (lăn chuột: ngắm tinh) · kéo thanh lực xuống rồi thả để đánh
 Bi trắng góc phải: đặt chấm đỏ để đánh xoáy
 Bi trơn 1–7, bi sọc 9–15 · hết nhóm của mình mới được đánh bi 8
 Phạm lỗi: đối thủ được đặt bi cái ở bất kỳ đâu"

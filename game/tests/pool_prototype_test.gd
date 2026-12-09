@@ -1,9 +1,10 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/pool_prototype_test.gd
 ## The pool playtest scene and its match screen (PD-102), through the real input pipeline: the setup card, the cue
-## ball in hand on the break, aiming with the mouse (a tap, a drag) and the keys, the aiming guide, the power bar
+## ball in hand on the break, aiming with the mouse (a tap, a drag, the wheel), no key plays, the aiming guide, the power bar
 ## (a pull plays the shot, a short one and a lost pointer do not), the spin picker, the computer's turn, the pause,
-## the controls page, the sounds of a break, the end of a game, the stars kept on this device and a second game.
+## the controls page, the sounds of a break, the end of a game, the stars kept on this device, a second game, and
+## practice alone (no turn, no end, Xếp lại bàn).
 
 const SCENE := "res://scenes/minigames/pool/prototype.tscn"
 const TEST_SETTINGS := "user://test_pool_prototype_settings.cfg"
@@ -23,12 +24,12 @@ func run_tests() -> void:
 	await _test_setup()
 	await _test_cue_ball_in_hand()
 	await _test_aiming()
-	await _test_keys()
+	await _test_mouse_only()
 	await _test_power_bar()
 	await _test_computer_turn()
 	await _test_pause()
 	await _test_finish_and_replay()
-	_release_keys()
+	await _test_practice()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	check(true, "Ran to the end")
 
@@ -57,16 +58,24 @@ func _mouse_to(point: Vector2) -> void:
 	await ticks(1)
 
 
-func _hold(action: StringName, pressed: bool) -> void:
-	var event := InputEventAction.new()
-	event.action = action
+func _wheel(point: Vector2, up: bool) -> void:
+	# A notch of a wheel is a press and a release.
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+		event.pressed = pressed
+		event.position = _window(point)
+		event.global_position = event.position
+		Input.parse_input_event(event)
+		await ticks(1)
+
+
+func _key(code: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
 	event.pressed = pressed
 	Input.parse_input_event(event)
-
-
-func _release_keys() -> void:
-	for action: StringName in [&"pl_left", &"pl_right", &"pl_up", &"pl_down", &"pl_fine", &"pl_shoot", &"pl_spin", &"pl_place"]:
-		Input.action_release(action)
 
 
 ## Where a point of the table is on the screen.
@@ -90,7 +99,7 @@ func _test_setup() -> void:
 	check((scene.get_node("%Shade") as Control).visible and (scene.get_node("%Setup") as Control).visible, "The setup card shows first")
 	check_eq(screen.page, PoolScreen.Page.IDLE, "No match runs behind the setup card")
 	check(not screen.hud.visible and not screen.power_bar.visible, "The HUD and the power bar wait for a match")
-	check_eq(scene.rival.item_count, 3, "Three rivals to pick from")
+	check_eq(scene.rival.item_count, 4, "Three rivals to pick from, and practice alone")
 	scene.rival.select(1)
 	scene.next_seed = 7
 	(scene.get_node("%Start") as Button).pressed.emit()
@@ -104,7 +113,7 @@ func _test_setup() -> void:
 			"Both heads are on the strip")
 	check(screen.my_turn() and screen.game.breaking and screen.game.in_hand, "The player breaks, with the cue ball in hand")
 	check(screen.hud.tray_of(0).is_empty() and screen.hud.tray_of(1).is_empty(), "No group on an open table")
-	check(screen.table_view.frame_rect().position.y >= 32.0, "The table stands clear of the strip")
+	check(screen.table_view.frame_rect().position.y >= 24.0, "The table stands clear of the strip")
 	check(screen.table_view.frame_rect().end.y <= (screen.get_node("%Status") as Control).position.y + 2.0, "The status line is under the table")
 	check(not screen.table_view.frame_rect().intersects(screen.power_bar.get_global_rect()), "The power bar is beside the table")
 	check(not screen.table_view.frame_rect().intersects(screen.spin_picker.get_global_rect()), "The spin picker is beside the table")
@@ -165,69 +174,30 @@ func _test_aiming() -> void:
 	check_eq(screen.game.aim_angle, PoolShot.TURN / 4, "The match knows where the cue points")
 
 
-func _test_keys() -> void:
+func _test_mouse_only() -> void:
+	# The wheel over the table is the fine aim.
+	var over := _on_screen(Vector2(200.0, 60.0))
 	var before := screen.aim
-	_hold(&"pl_right", true)
-	await ticks(10)
-	_hold(&"pl_right", false)
-	await ticks(1)
-	var coarse := angle_difference(before, screen.aim)
-	check(coarse > 0.2, "Holding right turns the cue")
+	await _wheel(over, true)
+	check(absf(angle_difference(before, screen.aim) - PoolScreen.WHEEL_STEP) < 0.0001, "A notch of the wheel turns the cue a little")
+	await _wheel(over, false)
+	await _wheel(over, false)
+	check(absf(angle_difference(before, screen.aim) + PoolScreen.WHEEL_STEP) < 0.0001, "and the other way down")
+	# No key plays: the keys the game had (A D W S, J, Space, K, L, Shift) and the arrows.
 	before = screen.aim
-	_hold(&"pl_fine", true)
-	_hold(&"pl_left", true)
-	await ticks(10)
-	_hold(&"pl_left", false)
-	_hold(&"pl_fine", false)
-	await ticks(1)
-	var fine := angle_difference(before, screen.aim)
-	check(fine < 0.0 and absf(fine) < coarse * 0.2, "With the fine key the cue turns slowly, the other way with left")
-	var power := screen.key_power
-	_hold(&"pl_up", true)
-	await ticks(10)
-	_hold(&"pl_up", false)
-	await ticks(1)
-	check(screen.key_power > power, "Up raises the keys' power")
-	check(absf(screen.power_bar.shown - screen.key_power) < 0.001, "The bar shows the keys' power")
-	_hold(&"pl_down", true)
-	await ticks(200)
-	_hold(&"pl_down", false)
-	await ticks(1)
-	check_eq(screen.key_power, PoolScreen.KEY_POWER_MIN, "Down lowers it, never to nothing")
-	# The spin keys.
-	await tap_action(&"pl_spin")
-	check_eq(screen.keys, PoolScreen.Keys.SPIN, "The spin key gives the direction keys to the tip")
-	before = screen.aim
-	_hold(&"pl_down", true)
-	_hold(&"pl_right", true)
-	await ticks(12)
-	_hold(&"pl_down", false)
-	_hold(&"pl_right", false)
-	await ticks(1)
-	check(screen.spin_picker.spin.x > 0.1 and screen.spin_picker.spin.y < -0.1, "They move the tip right and down")
-	check_eq(screen.aim, before, "The cue does not turn meanwhile")
-	check(screen.hud.status().contains("xoáy"), "The status line says the keys set the spin")
-	_hold(&"pl_up", true)
-	await ticks(200)
-	_hold(&"pl_up", false)
-	await ticks(1)
-	check(screen.spin_picker.spin.length() <= 1.0001, "The tip stays inside the circle")
-	await tap_action(&"pl_spin")
-	check_eq(screen.keys, PoolScreen.Keys.AIM, "The spin key gives them back")
-	screen.spin_picker.spin = Vector2.ZERO
-	# The cue ball with the keys.
-	await tap_action(&"pl_place")
-	check_eq(screen.keys, PoolScreen.Keys.PLACE, "With the cue ball in hand the place key moves it with the direction keys")
-	check(not screen.table_view.stick_shown, "The cue is put away while the ball is moved")
 	var cue := _cue()
-	_hold(&"pl_up", true)
-	await ticks(10)
-	_hold(&"pl_up", false)
-	await ticks(1)
-	check(_cue().y < cue.y - 5.0 and absf(_cue().x - cue.x) < 0.01, "Up moves the cue ball up the table")
-	await tap_action(&"pl_shoot")
-	check_eq(screen.keys, PoolScreen.Keys.AIM, "The shoot key puts it down")
-	check_eq(screen.game.shot_no, 0, "and plays no shot")
+	var keys: Array[Key] = [KEY_A, KEY_D, KEY_W, KEY_S, KEY_J, KEY_SPACE, KEY_K, KEY_L, KEY_SHIFT, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]
+	for code in keys:
+		_key(code, true)
+		await ticks(4)
+		_key(code, false)
+		await ticks(1)
+	await ticks(PoolScreen.STROKE_TICKS + 2)
+	check_eq(screen.aim, before, "No key turns the cue")
+	check_eq(screen.game.shot_no, 0, "No key plays a shot")
+	check_eq(screen.spin_picker.spin, Vector2.ZERO, "No key moves the tip")
+	check_eq(_cue(), cue, "No key moves the cue ball")
+	check(screen.table_view.stick_shown and screen.my_turn(), "The cue stays on show, the turn is the player's")
 	# The mouse on the picker.
 	var picker := screen.spin_picker.get_global_rect()
 	await _mouse(picker.get_center() + Vector2(0.0, -12.0), true)
@@ -283,12 +253,8 @@ func _test_power_bar() -> void:
 	check(not screen.power_bar.enabled and not screen.spin_picker.enabled, "The bar and the picker rest while the balls run")
 	check(not screen.table_view.stick_shown and not screen.table_view.guide.shown, "The cue and the guide are put away")
 	var aim := screen.aim
-	_hold(&"pl_right", true)
-	await ticks(5)
-	_hold(&"pl_right", false)
-	check_eq(screen.aim, aim, "The keys do nothing while the balls run")
-	await tap_action(&"pl_shoot")
-	check_eq(screen.game.shot_no, 1, "nor does the shoot key")
+	await _wheel(_on_screen(Vector2(200.0, 60.0)), true)
+	check_eq(screen.aim, aim, "The wheel does nothing while the balls run")
 	var moved := false
 	for i in 20:
 		await ticks(1)
@@ -433,3 +399,45 @@ func _test_finish_and_replay() -> void:
 	check_eq(PoolScreen.score_of(played, 0), 3, "Three of one's balls potted score 3")
 	check_eq(PoolScreen.score_of(played, 1), 0, "None potted score 0")
 	check_eq(PoolScreen.score_of(PoolMatch.new(), 0), 0, "An open table scores 0")
+
+
+func _test_practice() -> void:
+	scene.show_setup()
+	await ticks(2)
+	scene.next_seed = 6
+	scene.rival.select(PoolPrototype.LEVELS.size())
+	var finished := record(screen.match_finished)
+	scene.start()
+	await ticks(2)
+	var rerack := screen.get_node("%Rerack") as Button
+	check(screen.is_practice() and screen.game.practice and screen.ai == null, "Luyện tập một mình starts a table with no opponent")
+	check(rerack.visible, "Xếp lại bàn shows")
+	check_eq((screen.get_node("%NameLeft") as Label).text, PoolScreen.PRACTICE_NAME, "The strip says Luyện tập")
+	check(not (screen.get_node("%NameRight") as Control).visible and not (screen.get_node("%FaceRight") as Control).visible, "with no other side")
+	check_eq(screen.hud.tray_of(0).size(), 15, "The tray shows all fifteen balls")
+	check(screen.my_turn() and screen.game.in_hand, "The player breaks, cue ball in hand")
+	screen.aim = (screen.game.table.foot_spot() - _cue()).angle()
+	screen.ask_shot(1.0)
+	await ticks(PoolScreen.STROKE_TICKS + 1)
+	check_eq(screen.game.shot_no, 1, "The break is played")
+	var told := record(screen.game.event)
+	await _mouse(rerack.get_global_rect().get_center(), true)
+	await _mouse(rerack.get_global_rect().get_center(), false)
+	check(screen.game.phase == PoolMatch.Phase.MOVING and told.all(func(event: Array) -> bool: return event[0] != &"rack"),
+			"Xếp lại bàn does nothing while the balls run")
+	await _settle()
+	await ticks(PoolMatch.PARAMS.settle_ticks + 2)
+	check(screen.my_turn() and screen.game.turn == 0 and screen.hud.banner() == "", "After the break it is the player's shot again, with nothing shouted")
+	screen.game.sim.remove(3)
+	await _mouse(rerack.get_global_rect().get_center(), true)
+	await _mouse(rerack.get_global_rect().get_center(), false)
+	await ticks(2)
+	check(screen.game.balls_left() == 15 and screen.game.breaking and screen.game.in_hand, "Xếp lại bàn racks the fifteen again for a break")
+	check(screen.hud.status().contains("xếp lại"), "and the line under the table says so")
+	check(finished.is_empty() and screen.page == PoolScreen.Page.LIVE, "Practice never ends and reports no match")
+	await tap_action(&"pause")
+	check_eq(screen.page, PoolScreen.Page.PAUSED, "Esc pauses it")
+	(screen.get("_pause_menu") as Control).emit_signal(&"leave_requested")
+	await ticks(2)
+	check_eq(screen.page, PoolScreen.Page.IDLE, "Rời bàn goes back to the setup")
+	check(not rerack.visible, "and Xếp lại bàn is put away")

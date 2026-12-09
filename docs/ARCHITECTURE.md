@@ -455,7 +455,7 @@ shell (the `NetClient`, the settings, the player's look and name); the shell rea
 through its fields (`minigames.basketball.versus`, `minigames.piano`). A wiring
 `request()`s `MINIGAME` when it opens (the player stands still and stays visible to the room), shows one screen at a
 time in `MinigameHost`, steps back on Esc and `release()`s the mode when it closes (`closed`). Keys are per-game
-`InputMap` actions (`bb_*`, `hf_*`, `bd_*`, `pn_lane_*`, `cl_*`, `pl_*`; PD-046). First-run questions and finished tutorial
+`InputMap` actions (`bb_*`, `hf_*`, `bd_*`, `pn_lane_*`, `cl_*`; PD-046; pool has no key, only the two touch turns `pl_nudge_*`). First-run questions and finished tutorial
 chapters are kept in `LocalSettings`.
 
 **Shared versus screens.** The basketball versus scenes are the base for the other games: football, badminton and
@@ -515,8 +515,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   together in ball order, `hits` of the last tick for the sounds, `write`/`read`), `PoolAim` (the guide's geometry),
   `PoolTrace` and `PoolRules` (the verdict on a shot from what it did), `PoolMatch` (turns, groups, ball in hand, shot
   clock, forfeit, `event`, `snapshot()`/`restore()`). `PoolAI` lists ghost-ball shots and tries the best on a copy of
-  the table in slices of a frame; three `PoolAIParams` levels. View: `PoolScreen` (the match page: keys, pointer, the
-  computer's turn, the stroke, notices) over `PoolTableView` with `PoolAimGuide` and `PoolBallArt` (all drawn in code),
+  the table in slices of a frame; three `PoolAIParams` levels. View: `PoolScreen` (the match page: mouse and touch only, the
+  computer's turn, the stroke, notices; `begin_practice` runs a `PoolMatch` with `practice` set, one player with no
+  turns, fouls or end, which the wiring opens from `PoolModeMenu`'s Luyện tập card and never reports) over `PoolTableView` with `PoolAimGuide` and `PoolBallArt` (all drawn in code),
   `PoolHud`, `PoolPowerBar`, `PoolSpinPicker`, `PoolTouchHud`, `PoolResult`; `PoolPrototype` is the standalone playtest
   scene with a tick-time readout. `PoolWiring` runs the flow; a match against the computer is reported as `pool_npc`
   (`PoolScoreGame`, whose place check is by level: `pool_places.tres`), stars kept on the device.

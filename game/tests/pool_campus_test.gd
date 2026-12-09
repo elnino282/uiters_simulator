@@ -101,8 +101,6 @@ func _open_table(index: int = 0) -> VersusModeMenu:
 
 
 func _test_flow() -> void:
-	await tap_action(&"pl_shoot")
-	check(gameplay.modes.is_exploring() and not pool.is_open(), "The pool keys do nothing while exploring")
 	var menu := await _open_table()
 	check(menu != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E at a table opens Kiểu đấu in MINIGAME")
 	if menu == null:
@@ -120,6 +118,26 @@ func _test_flow() -> void:
 	check(pool.screen is VersusModeMenu, "Esc on Cách chơi goes back to Kiểu đấu")
 	await tap_action(&"pause")
 	check(not pool.is_open() and gameplay.modes.is_exploring(), "Esc on Kiểu đấu gives the floor back")
+	# Luyện tập: straight to the table, alone, with nothing reported.
+	menu = await _open_table()
+	var practice_card := (menu.get_node("PracticeCard") as Control).get_global_rect()
+	check(Rect2(0, 0, 640, 360).encloses(practice_card) and not practice_card.intersects((menu.get_node("TutorialCard") as Control).get_global_rect()),
+			"Luyện tập has its own card beside Cách chơi")
+	var reported := record(pool.match_finished)
+	await _press(menu.get_node("%Practice"))
+	var alone := pool.screen as PoolScreen
+	check(alone != null and alone.is_practice() and alone.page == Page.LIVE and alone.my_turn(), "Luyện tập opens the table at once, the player alone")
+	if alone != null:
+		check((alone.get_node("%Rerack") as Control).visible, "Xếp lại bàn shows")
+		alone.ask_shot(1.0)
+		for tick in 2400:
+			await ticks(1)
+			if alone.game.shot_no == 1 and alone.game.phase == PoolMatch.Phase.AIM:
+				break
+		check(alone.my_turn() and alone.game.turn == 0, "After the break it is still the player's shot")
+		alone.leave_requested.emit()
+		await ticks(2)
+	check(not pool.is_open() and gameplay.modes.is_exploring() and reported.is_empty(), "Leaving it gives the floor back and reports no match")
 	menu = await _open_table(3)
 	check_eq(pool.court_id, &"loc_pool_toa_a_4", "The fourth table opens too")
 	await _press(menu.get_node("%Npc1v1"))

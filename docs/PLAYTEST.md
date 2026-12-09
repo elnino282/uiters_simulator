@@ -205,10 +205,14 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
 
 Luật và điều khiển: [POOL.md](POOL.md). Chưa ai chơi bằng tay; ghi lại mọi chỗ thấy lạ.
 
+**Luyện tập (không cần server).** Bấm **E** ở bàn → thẻ Luyện tập → Chọn: vào thẳng bàn, một mình. Đánh vài cú: không
+đổi lượt, không báo lỗi; đánh bi cái vào lỗ thì được kéo bi trắng đặt lại ở bất kỳ đâu; bấm **Xếp lại bàn** khi bi đã
+dừng thì 15 bi về tam giác; bấm khi bi đang lăn thì không có gì xảy ra. Dừng → Rời bàn về lại tầng 2, không có màn kết quả.
+
 **Đấu máy (không cần server).** Lên Tòa A tầng 2, tới một bàn bida, bấm **E** → Đấu máy 1v1 → chọn mức → Đã hiểu, vào trận.
 
-- Đặt bi cái sau vạch đầu bàn (kéo bi trắng, hoặc **L** rồi W A S D), ngắm (kéo trên bàn hoặc A / D, giữ Shift để ngắm
-  tinh), kéo thanh lực bên trái xuống rồi thả (hoặc W / S rồi **J**). Cú phá mạnh: bi tản ra, không bi nào chồng lên
+- Chỉ dùng chuột (hoặc ngón tay): đặt bi cái sau vạch đầu bàn (kéo bi trắng), ngắm (bấm hoặc kéo trên bàn, lăn chuột
+  để ngắm tinh), kéo thanh lực bên trái xuống rồi thả. Bấm thử A, D, W, S, J, K, L, Space: không có gì xảy ra. Cú phá mạnh: bi tản ra, không bi nào chồng lên
   nhau hay lọt ra ngoài băng, màn rung nhẹ, nghe tiếng gậy, tiếng bi và tiếng băng.
 - Nghe (đeo tai nghe): cú phá mạnh có tiếng nổ của chùm bi rồi nhiều tiếng bi nối nhau, không phải một tiếng tách;
   đánh nhẹ thì tiếng nhỏ và trầm hơn đánh mạnh; cùng một kiểu va chạm nghe không y hệt nhau; bi chạm ở đầu trái bàn
