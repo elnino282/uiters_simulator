@@ -6,6 +6,8 @@ extends SceneTreeTest
 
 ## A choice button's text room: the button minus the menu cursor and its gap on each side.
 const CHOICE_ROOM := DialogueBox.CHOICE_SIZE.x - 2.0 * (UiMenuButton.CURSOR_GAP + UiMarks.CURSOR_SIZE.x + 2.0)
+## The stair dialogues of a ConfirmLevelExit (PD-091): their first choice changes the floor.
+const LEAVING: Array[String] = ["toa_a_up_f2.tres", "toa_a_down_f1.tres", "toa_b_up_f1.tres"]
 
 
 func run_tests() -> void:
@@ -194,6 +196,13 @@ func _test_choices() -> void:
 	check_eq(data.lines.size(), 2, "The DialogueData is not changed")
 	runner.advance()
 	check(not runner.is_active(), "The conversation ends after the last line")
+	# A choice without a reply: the conversation goes straight on, here to its end (a stair that takes the player up).
+	var ask := _make(1)
+	ask.lines[0].choices = [_choice("Go", PackedStringArray()), _choice("Stay", PackedStringArray(["s1"]))] as Array[DialogueChoice]
+	var asking := DialogueRunner.new()
+	var ended := record(asking.finished)
+	check(asking.start(ask, &"npc_test") and asking.choose(0), "A choice without a reply is taken")
+	check(not asking.is_active() and ended.size() == 1, "and ends the conversation at once when it was the last line")
 
 
 func _test_authored_choices() -> void:
@@ -206,5 +215,7 @@ func _test_authored_choices() -> void:
 			for choice in line.choices:
 				with_choices += 1
 				check(not choice.text.is_empty() and text_width(choice.text, true) <= CHOICE_ROOM, "Choice fits one button: '%s' in %s" % [choice.text, file])
-				check(not choice.reply.is_empty(), "Choice has a reply: '%s' in %s" % [choice.text, file])
+				# The answer that takes the player to another floor says nothing more: the floor changes at once.
+				var leaves := file in LEAVING and choice == line.choices[0]
+				check(choice.reply.is_empty() == leaves, "Choice has a reply, unless it changes the floor: '%s' in %s" % [choice.text, file])
 	check(with_choices >= 5, "The gate and the card desk offer choices (%d)" % with_choices)

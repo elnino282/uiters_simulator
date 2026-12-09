@@ -7,7 +7,6 @@
 [sub_resource type="Resource" id="Choice_0"]
 script = ExtResource("3_choice")
 text = "Lên tầng 1"
-reply = PackedStringArray("Đang lên tầng 1...")
 
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("3_choice")
