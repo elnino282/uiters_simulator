@@ -626,22 +626,22 @@ after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` an
 finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions; `TouchUi`
 adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchHitButton` expands
 `_has_point()` hit testing to at least 44×44 px on touch while keeping compact visual pills/buttons inside tight
-cards and drawers (`ChatPanel` `%Quick` and emoji slots, `MiniCard` actions/safety/reasons/meet spots,
+cards and drawers (`ChatPanel` `%Quick`, `%Prefix`, and emoji slots, `MiniCard` actions/safety/reasons/meet spots,
 `SettingsPage` actions, `WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
 `TouchComposeBar` keeps text entry
 above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
-closes on the touch only); `MobilePlatform` (static, no autoload) configures `auto_accept_quit = false` and `quit_on_go_back = false` on Android (`configure_back_handling()`), debounces duplicate `WM_GO_BACK_REQUEST` notifications (`claim_go_back_request()`, 200 ms on Android), handles Android system Back
+closes on the touch only; `LoginScreen`, `FriendsPage`, `CharacterScreen`, and `RoomScreen` skip programmatic `LineEdit.grab_focus()` when touch is enabled so the virtual keyboard waits for an explicit tap); `MobilePlatform` (static, no autoload) configures `auto_accept_quit = false` and `quit_on_go_back = false` on Android (`configure_back_handling()`), debounces duplicate `WM_GO_BACK_REQUEST` notifications (`claim_go_back_request()`, 200 ms on Android), handles Android system Back
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
 `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
 display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
 `CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`/`Toast`/`InviteCard`/`ClapCard` (`Toast` also tracks
-`ClockPanel.resized`), `InviteBadge`, `MiniCard`, 4-edge safe-area + virtual keyboard + viewport resize layout on `ChatPanel`, minigame HUDs, `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
+`ClockPanel.resized`), `InviteBadge`, `MiniCard`, 4-edge safe-area + portrait width clamping + `%FinderScroll` keyboard-height clamping + virtual keyboard + viewport resize layout on `ChatPanel`, minigame HUDs, `PoolHud`/`PoolScreen` (including `gone`-state Back like `BadmintonVersusScreen`), `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
 button active during `DEMO` while hiding `%Pad`, without shifting the centered note pad; an anchored chip moves by the inset and keeps
 its current size, so the folded quest chip and the clock's status line keep their own width), and `ClassroomScreen`
-(keeping lobby, question tiles, Giơ tay/Đúng/Sai, roll call, reveal/board, podium, result, review, teacher bar, 82×44 `TouchLeaveBtn` and question top-bar ellipsis cleanly inside the safe rect). `InteractionPrompt` keeps its 19 px visual
+(keeping lobby, Round 1 `"Chạm đáp án bên dưới"` prompt, question tiles, Giơ tay/Đúng/Sai, roll call, reveal/board, podium, result, `board.resized`-aware `Xem lại` button below `_result_board`, review, teacher bar, 82×44 `TouchLeaveBtn` and question top-bar ellipsis cleanly inside the safe rect). `InteractionPrompt` keeps its 19 px visual
 bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `InviteCard`, `FriendsPage`, `GameMenu` tabs, `PianoMailbox`,
-`CourtMenu`, `VersusModeMenu`/`BadmintonModeMenu`/`FootballModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
+`CourtMenu`, `VersusModeMenu`/`BadmintonModeMenu`/`FootballModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutPause` (44 px buttons), `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / `touch_instruction` / touch button caps / `_touch_hint` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
 guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released

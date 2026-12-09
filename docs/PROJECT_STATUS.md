@@ -53,14 +53,15 @@ ngoại tuyến). Chi tiết: [NETWORK_DEV.md](NETWORK_DEV.md).
 **App Android.** Đã dựng hạ tầng chạy app Android thuần (`MobilePlatform`, không
 autoload theo PD-009): tắt `auto_accept_quit` / `quit_on_go_back` khi khởi chạy Android và chống trùng lặp `NOTIFICATION_WM_GO_BACK_REQUEST` (`claim_go_back_request`, 200 ms) để nút/cử chỉ Back (`BootSplash` bỏ qua intro, `TitleScreen` thoát app, `GameShell` đóng
 `TouchComposeBar`, đóng `Đổi phòng`, thoát màn onboarding về tiêu đề, ẩn `MiniCard`, giữ hội thoại NPC đang mở, hấp thu Back lúc `SceneTransition` đang chạy, hoặc phát `&"pause"`) không thoát nhầm hay bật lặp `Thẻ SV`,
-chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`, `Toast`, `InviteCard`, `ClapCard`), `InviteBadge`, `MiniCard`, khung chat 4 cạnh kèm bàn phím ảo và xoay/đổi cỡ màn hình (`ChatPanel`), nút đóng `PianoMenu`, `ClassroomScreen` (kể cả nút Giơ tay, `Rời lớp` 82×44, chống tràn tên môn ở thanh trên, các ô đáp án, thanh giảng viên và bảng sảnh/kết quả/xem lại) và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`),
-chuẩn hóa vùng nhận chạm thực tế `>= 44×44` px (`TouchHitButton` và nút action cảm ứng) trên `GameMenu` 6 tab, `WardrobeScreen`, `SettingsPage`, `FriendsPage`, `InviteCard`, `MiniCard`, `BadmintonDrillScreen`, `VersusTutorial` (gồm Thử 30 giây), `ShootoutResult` (`Tập góc này`) và các màn chọn chế độ/độ khó/phòng chờ/kết quả,
+chừa lề safe-area không cộng dồn cho `CampusTouchHud`, cụm thẻ mép trên (`RoomPanel`, `ClockPanel`, `QuestHud`, `Toast`, `InviteCard`, `ClapCard`), `InviteBadge`, `MiniCard`, khung chat 4 cạnh kèm bàn phím ảo, màn hình dọc và xoay/đổi cỡ màn hình (`ChatPanel`, gồm `%Prefix` `TouchHitButton` và `%FinderScroll` kẹp chiều cao trên bàn phím), nút đóng `PianoMenu`, `ClassroomScreen` (kể cả gợi ý chạm hiệp 1, nút Giơ tay, `Rời lớp` 82×44, chống tràn tên môn ở thanh trên, các ô đáp án, thanh giảng viên và bảng sảnh/kết quả/nút `Xem lại` nằm gọn dưới bảng xếp hạng) và các Touch HUD minigame (`ShootoutHud`, `VersusTouchHud`, `FootballTouchHud`, `PianoTouchHud`, `BadmintonTouchHud`, `PoolHud`),
+chuẩn hóa vùng nhận chạm thực tế `>= 44×44` px (`TouchHitButton` và nút action cảm ứng) trên `GameMenu` 6 tab, `WardrobeScreen`, `SettingsPage`, `FriendsPage`, `InviteCard`, `MiniCard`, `LoginScreen`, `BadmintonDrillScreen`, `VersusTutorial` (gồm Thử 30 giây với `touch_instruction`, nhãn nút chạm và mẹo chạm), `ShootoutPause`, `ShootoutResult` (`Tập góc này`) và các màn chọn chế độ/độ khó/phòng chờ/kết quả,
+bỏ tự động `grab_focus()` vào ô nhập lúc mở màn khi bật cảm ứng trên `LoginScreen`, `CharacterScreen`, `RoomScreen` và `FriendsPage` để bàn phím ảo chờ người chơi chạm mở `TouchComposeBar`, xử lý nút Back trạng thái `gone` khi hết trận `PoolScreen` và `BadmintonVersusScreen`,
 ẩn hàng Toàn màn hình trong Cài đặt trên Android, hiện nút
 "Xem thử trường (không lưu)" trên `LoginScreen` khi tắt `--dev-login`, khóa ngang cảm biến và giữ sáng màn hình khi
 chơi, cùng preset `"Android"` (`game/export_presets.cfg`, chi tiết trong [DEPLOYMENT.md](DEPLOYMENT.md) mục 8). Kiểm thử tự
-động bằng `android_platform_test` và `badminton_touch_test` (`suites.txt`) cùng `tests/test_android_export.py`. Đã kiểm thử smoke APK debug (`uiters_debug.apk`) trực tiếp trên điện thoại thật Android 16 (TECNO POVA 7, 2460×1080 ngang): hiển thị màn tiêu đề/kết nối ngoại tuyến, lề khoét màn hình, cần gạt & nút E/Bản đồ/Menu, hội thoại bảo vệ, 6 tab `GameMenu`, `Quyền riêng tư`, hiệu chỉnh độ trễ và nút Back hệ thống (`KEYCODE_BACK`) hoạt động đúng. Preset
+động bằng `android_platform_test`, `touch_ui_conversion_test`, `versus_touch_test`, `pool_touch_test` và `badminton_touch_test` (`suites.txt`) cùng `tests/test_android_export.py`. Đã kiểm thử APK debug (`uiters_debug.apk`) trực tiếp trên điện thoại thật Android 16 (TECNO POVA 7 / TECNO_LJ6, 2400×1080 ngang) cả ngoại tuyến lẫn nối server phát triển `--dev-login` qua `adb reverse`: màn tiêu đề/kết nối/đăng nhập (`TouchComposeBar`), tạo nhân vật (`TouchComposeBar`), chọn phòng, HUD online, khung chat (`EmojiDrawer`, `QuickDrawer`, `%Prefix`, `Finder`, nút Back), `Bạn bè`, `Cài đặt` (`Đổi phòng`, `Đăng xuất`), bida Tòa A tầng 2 (đặt bi, ngắm, bảng xoáy, đánh phá, tạm dừng), bóng đá (`Thử một cú sút`, trận 60 giây, cách chơi), bóng rổ (`Ném bóng` + `ShootoutPause`, `Đối kháng` `Thử 30 giây`, đấu máy 1v1) và sảnh/vòng học `Lớp CLC` Tòa C. Preset
 `"Android Hosted"` (`android/build.sh`) có đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore (PD-100); trên
-máy ảo: app mở được, bảng tài khoản Google hiện ra, hủy được, mở lại tự đăng nhập. Chưa thử trên máy thật: luồng đăng nhập thật/OAuth online, gõ chat tiếng Việt online và chơi các minigame trong nhà/sân (còn chờ khóa phát hành và OAuth client Android).
+máy ảo: app mở được, bảng tài khoản Google hiện ra, hủy được, mở lại tự đăng nhập. Chưa thử trên máy thật: luồng đăng nhập Google thật (OAuth trên bản Hosted), gõ bàn phím Telex tiếng Việt bằng tay vào chat online, Piano trực tiếp trên điện thoại và trận 1v1 online hai máy thật (còn chờ khóa phát hành và OAuth client Android).
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
@@ -130,11 +131,10 @@ khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và c
 
 **Bida.** UIT 8-Ball Pool ở bốn bàn Tòa A tầng 2 (PD-102, PD-103): bấm E ở bàn → Kiểu đấu → đấu máy ba mức hoặc
 **Bạn bè 1v1 online**. Lõi vật lý tự viết (trượt, lăn, xoáy trên, dưới, ngang), luật WPA rút gọn, đường ngắm, thanh
-lực, bảng xoáy, chuột, bàn phím và cảm ứng, 9 âm thanh tổng hợp. Đấu máy khi online lưu `pool_npc`. Online: server chạy
+lực, bảng xoáy, chuột, bàn phím và cảm ứng (có `PoolHud` chừa lề khoét màn hình và nút Back lúc hết trận), 9 âm thanh tổng hợp. Đấu máy khi online lưu `pool_npc`. Online: server chạy
 trận, 30 giây mỗi cú, rớt mạng thì ghế được giữ 45 giây và vào lại nhận nguyên bàn, Rời trận là thua, đấu lại đổi người
 phá, trận lưu là `pool` (không Elo) và cộng ĐRL; cần `NetProtocol.VERSION` 18 nên server và bản Web phải deploy cùng
-lúc. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web trên điện thoại (máy bàn đã đạt ngưỡng) và chơi thử trên điện thoại,
-thử thách ngày, Elo, lời mời, xem trận. Chưa ai chơi bằng tay, kể cả trận online. Chi tiết: [POOL.md](POOL.md).
+lúc. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web trên điện thoại (máy bàn đã đạt ngưỡng). Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`); còn thiếu chơi thử trận 1v1 online hai máy thật. Chi tiết: [POOL.md](POOL.md).
 
 **Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 30 bài có quyền rõ ràng, ghi trong `MUSIC_CREDITS.md` (thêm hoặc gỡ bằng `tools/piano_song.py`; bài chưa xác minh quyền bị chặn ở CI và khi build; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
 xếp hạng theo bài, người đứng gần nghe được tiếng và vỗ tay khi xong bài. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
@@ -154,8 +154,8 @@ nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ c�
 [PROGRESSION.md](PROGRESSION.md).
 
 **Cảm ứng.** PD-068: `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`,
-`BadmintonTouchHud`, `PianoTouchHud`, `TouchComposeBar` cho ô nhập, `TouchHitButton` (mở rộng vùng nhận chạm thực tế `>= 44×44` trong khi giữ nút nhỏ gọn ở `ChatPanel`, `MiniCard`, `SettingsPage`, `WardrobeScreen`), `InteractionPrompt` giữ chiều cao 19 px với vùng chạm 44×44, `ChatPanel` chừa 4 cạnh safe-area + bàn phím ảo, `ShootoutScreen`/`ShootoutHud`/`ShootoutResult` hỗ trợ chạm trực tiếp & nút góc ném/Tập góc này 44 px, `BadmintonDrillScreen` & `VersusTutorial` (Thử 30 giây) chuẩn hóa nút 44 px, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
-trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Đã kiểm thử smoke HUD cảm ứng, menu, hội thoại, cài đặt và nút Back trên điện thoại thật (Android 16); cần thử thêm vào tòa/minigame và gõ chat online trên máy thật.
+`BadmintonTouchHud`, `PianoTouchHud`, `PoolHud`, `TouchComposeBar` cho ô nhập (kèm bỏ auto-focus khi bật cảm ứng trên `LoginScreen`, `FriendsPage`, `CharacterScreen`, `RoomScreen`), `TouchHitButton` (mở rộng vùng nhận chạm thực tế `>= 44×44` trong khi giữ nút nhỏ gọn ở `ChatPanel`, `MiniCard`, `SettingsPage`, `WardrobeScreen`), `InteractionPrompt` giữ chiều cao 19 px với vùng chạm 44×44, `ChatPanel` chừa 4 cạnh safe-area + bàn phím ảo + co vừa khung màn hình dọc và `%FinderScroll` kẹp chiều cao trên bàn phím, `ShootoutScreen`/`ShootoutHud`/`ShootoutPause`/`ShootoutResult` hỗ trợ chạm trực tiếp & nút góc ném/tạm dừng/Tập góc này 44 px, `BadmintonDrillScreen`, `VersusTutorial` (Thử 30 giây, dùng `touch_instruction`, nhãn nút chạm và mẹo chạm), `ClassroomScreen` (gợi ý chạm hiệp 1 và nút `Xem lại` đặt tách dưới bảng xếp hạng) chuẩn hóa nút 44 px, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
+trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Đã kiểm thử APK debug trực tiếp trên điện thoại thật Android 16 (TECNO_LJ6) qua cả ngoại tuyến và `--dev-login` (onboarding, HUD, chat, bạn bè, cài đặt, bida, bóng đá, bóng rổ và Lớp học); còn thiếu thử bàn phím tiếng Việt gõ tay khi online thật, Piano trên máy và OAuth trên bản Hosted.
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
 CircleCI chạy hai check bắt buộc: `headless` (hai suite một lúc, gồm cả check bản xuất Web) và `assets` (các check
@@ -201,13 +201,12 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Code xong: đấu máy, online 1v1 có giữ chỗ và đấu lại, âm thanh; chưa deploy; bản Web máy bàn đạt ngưỡng; còn khung Figma, art chính thức, đo trên điện thoại, chơi thử bằng tay |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
-| G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test smoke HUD/menu/Back trên điện thoại Android 16 thật; đăng nhập Google Android đã thử máy ảo, còn chờ test minigame/chat online trên máy, khóa phát hành và OAuth client Android |
+| G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android đã thử máy ảo, còn chờ OAuth client Android, khóa phát hành và thử bản Hosted trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 151 check Godot (gồm `main` 149 check kèm `touch_ui_conversion_test` và `android_platform_test`). Lần chạy đủ gần nhất trên `main` là trước khi có bida (macOS, Godot 4.7.2, gồm
-check bản xuất Web): đạt. Mười suite bida cùng các suite mạng, shell và minigame mà bida đụng tới đã chạy riêng và đạt;
+`game/tests/suites.txt` có 149 check Godot. Lần chạy đủ gần nhất trên `main` là trước khi có bida (macOS, Godot 4.7.2, gồm check bản xuất Web): đạt; trên Windows đã chạy riêng các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau chỉnh sửa gần nhất. Mười suite bida cùng các suite mạng, shell và minigame mà bida đụng tới đã chạy riêng và đạt;
 cả danh sách chạy trên CI của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
