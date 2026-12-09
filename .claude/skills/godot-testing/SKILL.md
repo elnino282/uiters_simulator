@@ -14,8 +14,8 @@ pipeline change before reporting it as done.
 
 ## Required context
 `AGENTS.md` ("Testing requirements", "Definition of Done"); `docs/TESTING_STRATEGY.md`;
-`game/tests/suites.txt` (the authoritative Godot check list, run by `tools/run_godot_suites.py` and CI
-`validate.yml`) and `assets.yml`; the current
+`game/tests/suites.txt` (the authoritative Godot check list, run by `tools/run_godot_suites.py` and CI's
+`headless`) and `tools/run_python_checks.sh` (CI's `assets`); the current
 baseline in `docs/PROJECT_STATUS.md`; and `game/tests/gameplay_loop_test.gd` as the model suite.
 
 ## Inputs

@@ -158,8 +158,8 @@ nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ c�
 trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Chưa thử trên điện thoại thật.
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
-`validate.yml` chạy hai suite một lúc trong một job (`headless`, check bắt buộc), gồm cả check bản xuất Web; `assets.yml` chạy các check
-Python. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy). Merge trùng nội dung PR đã đạt thì không chạy lại.
+CircleCI chạy hai check bắt buộc: `headless` (hai suite một lúc, gồm cả check bản xuất Web) và `assets` (các check
+Python). `tools/ci_local.sh` chạy cả hai trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy). Merge trùng nội dung PR đã đạt thì không chạy lại.
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` dựng trên máy Mac, tải lên, kích hoạt và tự rollback

@@ -39,7 +39,7 @@ stack "uiters" (deploy/compose.yaml)
 "Linux Server" export and `VERSION`. It first runs `tools/music_rights.py` (Python 3) and stops if a piano song's rights
 are not verified ([PIANO.md](PIANO.md) §3). `deploy.sh` calls it before uploading. The **Release build** workflow
 (`.github/workflows/build.yml`) runs the same script for every `v*` tag (or by hand from the Actions tab) and keeps the result as the artifact
-`uiters-<version>` for 3 days. On a pull request `validate.yml` exports both packs, so an export problem shows up before the merge.
+`uiters-<version>` for 3 days. On a pull request CI (`headless`) exports both packs, so an export problem shows up before the merge.
 Deploying is still `deploy/deploy.sh` from the Mac.
 
 ## 2. One-time setup

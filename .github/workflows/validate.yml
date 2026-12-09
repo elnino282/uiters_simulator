@@ -1,12 +1,7 @@
 name: Godot validation
 # Every Godot check of game/tests/suites.txt, run by tools/run_godot_suites.py, two suites at a time, in one job (GitHub
-# bills each job by the started minute). `headless` is a required status check (ruleset protect-main). It also passes,
-# without running them, when tools/ci_scope.py finds nothing new to check. No paths filter on the workflow itself: a
-# required check that never starts would block the pull request.
+# bills each job by the started minute). By hand only, as a spare: CircleCI runs these checks (docs/TESTING_STRATEGY.md).
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
