@@ -58,9 +58,18 @@ func _test_edge_nodes() -> void:
 	var blocker := main.get_node_or_null("World/Boundary/Blocker") as StaticBody2D
 	check(blocker != null and blocker.collision_layer == WORLD_LAYER and blocker.collision_mask == 0, "The edge blocker is a world-layer body")
 	var trees := 0
+	var on_paving := PackedStringArray()
 	for row in main.get_node("World/Boundary/Trees").get_children():
 		trees += row.get_child_count()
+		for tree in row.get_children():
+			var at := (tree as Node2D).global_position
+			for layer in ["Roads", "Kerbs", "Verges"]:
+				for child in main.get_node("CampusGroundV02/%s" % layer).get_children():
+					var surface := child as Polygon2D
+					if surface != null and surface.is_visible_in_tree() and Geometry2D.is_point_in_polygon(surface.to_local(at), surface.polygon):
+						on_paving.append("%s/%s" % [row.name, tree.name])
 	check(trees > 200, "Tree rows line the map edge (%d trees)" % trees)
+	check(on_paving.is_empty(), "Edge trees stand on the lawn, not on a road or its verge (%s)" % [on_paving])
 
 
 func _occupied(at: Vector2) -> bool:
