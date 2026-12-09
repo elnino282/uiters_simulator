@@ -106,7 +106,7 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 
 **Doors.** `LevelExit` (`scripts/world/level_exit.gd`, extends `Interactable`) names `target_level` and
 `target_spawn` by ID and emits `exit_requested(level_id, spawn_id)`; the shell calls `LevelHost.enter()` deferred
-or through `SceneTransition` (opaque `#222034` stepped pixel shutter curtain in `game.tscn`) when `transition = true` (PD-091). `ConfirmLevelExit` (`scripts/world/confirm_level_exit.gd`) confirms via `DialogueRunner` choices before emitting `exit_requested`.
+or through `SceneTransition` (opaque `#222034` stepped pixel shutter curtain in `game.tscn`) when `transition = true` (PD-091). Stairs and lifts between floors are plain `LevelExit`s with the curtain: E changes the floor at once.
 `Interactable` supports custom `interact_action` (`interact_alt` = O at the Tòa B Floor 1 mini-stage exit, PD-091) and clickable `InteractionPrompt` badges. A `LevelExit` with `closed = true` plays its `dialogue` and leads nowhere (no door uses it now; an open door has no `dialogue`, because the shell plays any `dialogue` an `Interactable` carries).
 `leads_to` lists the levels behind its target (the campus Tòa C and Tòa B doors), and
 `LevelFacade.exit_to()` uses it before falling back to the level's first door, so guidance points through it.

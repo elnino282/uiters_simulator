@@ -49,11 +49,5 @@ func interact(actor: Node2D) -> void:
 	interacted.emit(actor)
 
 
-## The player picked choice `index` of this target's dialogue (DialogueChoice). Does nothing here;
-## ConfirmLevelExit overrides it to confirm the move (PD-091).
-func on_dialogue_choice(_index: int) -> void:
-	pass
-
-
 func finish_interaction() -> void:
 	interaction_finished.emit()

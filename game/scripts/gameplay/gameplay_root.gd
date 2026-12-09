@@ -205,8 +205,6 @@ func _offer_court() -> void:
 func _on_dialogue_choice_made(index: int, _choice: DialogueChoice) -> void:
 	if dialogue.subject_id() == COURT_OFFER:
 		guidance.set_court_first(index == 0)
-	if is_instance_valid(_active_target):
-		_active_target.on_dialogue_choice(index)
 
 
 func set_transition_locked(locked: bool) -> void:

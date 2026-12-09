@@ -62,8 +62,8 @@ survey: sizes are read by eye at about 17 px to the metre. The guard is fictiona
     cabinet 1 → stair 1 → the glazed east end. The guard `npc_toa_b_guard` and the desk stand south of the walkway
     across from WC Nam.
 - **Floor 1 (`toa_b_f1.tscn`, `level_toa_b_f1`):** not open yet, game-only and unverified (1536 × 320 px, the first
-  plan of 2026-12-06; its stair 3 stands at x 696, Floor G's at x 632). Every Floor G lift and stair asks before going
-  up (`ConfirmLevelExit`) and lands in an empty hall with a notice; its exits lead back to the same Floor G stair or
+  plan of 2026-12-06; its stair 3 stands at x 696, Floor G's at x 632). Every Floor G lift and stair goes up on `E`
+  with no question and lands in an empty hall with a notice; its exits lead back to the same Floor G stair or
   elevator, and its south doorway (`ExitStageCourt`, x 892) leads out to `toa_b_courtyard_door` beside the stage.
   Its rooms wait for survey data.
 

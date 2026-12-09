@@ -4,14 +4,12 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="4_exit"]
-[ext_resource type="PackedScene" path="res://scenes/world/confirm_level_exit.tscn" id="5_confirm_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/inspectable_spot.tscn" id="6_inspect"]
 [ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="7_presence"]
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_b/toa_b_g_ground_v02.png" id="8_ground"]
 [ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="9_camera"]
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="10_npc"]
 [ext_resource type="Resource" path="res://data/npcs/npc_toa_b_guard.tres" id="11_guard_def"]
-[ext_resource type="Resource" path="res://data/dialogue/toa_b_up_f1.tres" id="12_up_dialogue"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_b_wc_f.tres" id="13_wc_f"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_b_wc_m.tres" id="14_wc_m"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_b_pccc.tres" id="15_pccc"]
@@ -475,61 +473,61 @@ target_level = &"level_campus"
 target_spawn = &"toa_b_west_door"
 transition = true
 
-[node name="Stair4Up" parent="." instance=ExtResource("5_confirm_exit")]
+[node name="Stair4Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(192, 100)
 subject_id = &"stair_toa_b_4"
 prompt = "Lên tầng 1"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_4"
+transition = true
 
-[node name="Elevator3Up" parent="." instance=ExtResource("5_confirm_exit")]
+[node name="Elevator3Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(496, 116)
 subject_id = &"elevator_toa_b_3"
 prompt = "Lên tầng 1 (Thang máy 3)"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_3"
+transition = true
 
-[node name="Stair3Up" parent="." instance=ExtResource("5_confirm_exit")]
+[node name="Stair3Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(632, 132)
 subject_id = &"stair_toa_b_3"
 prompt = "Lên tầng 1"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_3"
+transition = true
 
-[node name="Elevator2Up" parent="." instance=ExtResource("5_confirm_exit")]
+[node name="Elevator2Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(824, 132)
 subject_id = &"elevator_toa_b_2"
 prompt = "Lên tầng 1 (Thang máy 2)"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_2"
+transition = true
 
-[node name="Stair2Up" parent="." instance=ExtResource("5_confirm_exit")]
+[node name="Stair2Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(960, 132)
 subject_id = &"stair_toa_b_2"
 prompt = "Lên tầng 1"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_2"
+transition = true
 
-[node name="Elevator1Up" parent="." instance=ExtResource("5_confirm_exit")]
+[node name="Elevator1Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1208, 116)
 subject_id = &"elevator_toa_b_1"
 prompt = "Lên tầng 1 (Thang máy 1)"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_1"
+transition = true
 
-[node name="Stair1Up" parent="." instance=ExtResource("5_confirm_exit")]
+[node name="Stair1Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1344, 100)
 subject_id = &"stair_toa_b_1"
 prompt = "Lên tầng 1"
-dialogue = ExtResource("12_up_dialogue")
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_1"
+transition = true
 
 [node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
 script = ExtResource("1_facade")

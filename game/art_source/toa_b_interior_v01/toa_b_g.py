@@ -78,7 +78,7 @@ SPAWNS = {
 	"entrance": (1208, 396, "up"),
 	"exit_elevator_3": (496, 396, "up"),
 }
-UPS: dict[str, tuple[int, int]] = {}      # ConfirmLevelExit name -> position
+UPS: dict[str, tuple[int, int]] = {}      # LevelExit up to floor 1: name -> position
 for _name, _x in STAIRS.items():
 	SPAWNS[_name] = (_x, base_y(_x) + 54, "down")
 	UPS["Stair%sUp" % _name[-1]] = (_x, base_y(_x) + 12)

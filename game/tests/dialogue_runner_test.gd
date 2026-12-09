@@ -6,8 +6,6 @@ extends SceneTreeTest
 
 ## A choice button's text room: the button minus the menu cursor and its gap on each side.
 const CHOICE_ROOM := DialogueBox.CHOICE_SIZE.x - 2.0 * (UiMenuButton.CURSOR_GAP + UiMarks.CURSOR_SIZE.x + 2.0)
-## The stair dialogues of a ConfirmLevelExit (PD-091): their first choice changes the floor.
-const LEAVING: Array[String] = ["toa_a_up_f2.tres", "toa_a_down_f1.tres", "toa_b_up_f1.tres"]
 
 
 func run_tests() -> void:
@@ -215,7 +213,5 @@ func _test_authored_choices() -> void:
 			for choice in line.choices:
 				with_choices += 1
 				check(not choice.text.is_empty() and text_width(choice.text, true) <= CHOICE_ROOM, "Choice fits one button: '%s' in %s" % [choice.text, file])
-				# The answer that takes the player to another floor says nothing more: the floor changes at once.
-				var leaves := file in LEAVING and choice == line.choices[0]
-				check(choice.reply.is_empty() == leaves, "Choice has a reply, unless it changes the floor: '%s' in %s" % [choice.text, file])
+				check(not choice.reply.is_empty(), "Choice has a reply: '%s' in %s" % [choice.text, file])
 	check(with_choices >= 5, "The gate and the card desk offer choices (%d)" % with_choices)

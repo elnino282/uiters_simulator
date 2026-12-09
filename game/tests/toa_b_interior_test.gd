@@ -1,12 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_b_interior_test.gd
 ## PD-091: Tòa B interior (Floor G and Floor 1, which is not open yet), the two campus doors (open; a `closed` door
-## plays its line instead), the O-key stage exit, stepped shutter curtain transition, and confirmable elevators/stairs.
+## plays its line instead), the O-key stage exit, stepped shutter curtain transition, and lifts and stairs that go up on E with no question.
 ## Floor G is the open ground-floor car park of the owner's walk videos (docs/CAMPUS_REFERENCE.md, Tòa B interior
 ## floors): validates the west-to-east order along the curved core, the core's five faces, the guard's desk out on
 ## the floor, cars at the character scale, the open south edge with ONLY two ramps to the campus (the front one at
 ## x=1208 by lift lobby 1, the west one at x=496 by lift lobby 3), full walkability, Floor 1's aligned return exits
-## and its closed-floor notice, the confirmation prompt, and online shared-level server placement.
+## and its closed-floor notice, and online shared-level server placement.
 
 const LEVEL_G := &"level_toa_b_g"
 const LEVEL_F1 := &"level_toa_b_f1"
@@ -191,8 +191,8 @@ func _test_floor_g_layout() -> void:
 	check_eq(campus_exits.size(), 2, "Floor G exposes ONLY two exits back to campus")
 	var exit_front := floor_g.get_node("ExitCampusFront") as LevelExit
 	var exit_back := floor_g.get_node("ExitCampusBack") as LevelExit
-	var elev1 := floor_g.get_node("Elevator1Up") as ConfirmLevelExit
-	var elev3 := floor_g.get_node("Elevator3Up") as ConfirmLevelExit
+	var elev1 := floor_g.get_node("Elevator1Up") as LevelExit
+	var elev3 := floor_g.get_node("Elevator3Up") as LevelExit
 	var entrance_spawn := facade.spawn_point(&"entrance")
 	check_eq(facade.exits[0], exit_front, "exits[0] is the RIGHT entry doorway")
 	check(exit_front.global_position.x > exit_back.global_position.x,
@@ -311,7 +311,7 @@ func _test_shell_flow() -> void:
 	check_eq(floor_g.player.global_position, floor_g.spawn_point(&"entrance").global_position,
 			"Player spawns at the front ramp of Floor G (entrance x=1208)")
 
-	# 2) Talk to GuardCctv, then decline/cancel going up to Floor 1 at Elevator 1
+	# 2) Talk to GuardCctv
 	var guard := floor_g.npcs.get_node("GuardCctv") as Node2D
 	floor_g.player.global_position = guard.global_position + Vector2(0, 20)
 	await ticks(3)
@@ -325,43 +325,20 @@ func _test_shell_flow() -> void:
 		await tap_action(&"interact")
 		await ticks(2)
 
-	floor_g.player.global_position = _below(floor_g, "Elevator1Up")
-	await ticks(3)
-	check(game.gameplay.prompt.visible and (game.gameplay.prompt.get_node("%Glyph") as Label).text == "E",
-			"Inside Floor G prompt switches cleanly back to [E]")
-	await tap_action(&"interact")
-	await ticks(12) # clear dialogue open input lock (0.15 s)
-	await tap_action(&"interact") # finish typing so choices open
-	await ticks(12) # wait for choices arm lock (0.15 s)
-	check(box.is_choosing() and box.choice_buttons().size() == 2, "Elevator 1 offers confirm choices for Floor 1")
-	box.choice_buttons()[1].pressed.emit() # "Ở lại tầng G"
-	while box.visible:
-		await ticks(12)
-		await tap_action(&"interact")
-		await ticks(2)
-	await ticks(10)
-	check_eq(host.facade().level_id, LEVEL_G, "Choosing stay keeps player on Floor G")
-
-	# 3) Confirm ascending to Floor 1 at Elevator 2 -> transition -> Floor 1 placeholder -> return -> Left exit -> Back door
+	# 3) E at lift lobby 2 goes straight up, no question -> Floor 1 placeholder -> return -> west ramp -> back door
 	floor_g.player.global_position = _below(floor_g, "Elevator2Up")
 	await ticks(3)
 	check(floor_g.detector.focus == floor_g.get_parent().get_node("Elevator2Up"),
 			"Focus in front of lift lobby 2 is Elevator2Up")
+	check(game.gameplay.prompt.visible and (game.gameplay.prompt.get_node("%Glyph") as Label).text == "E",
+			"Inside Floor G prompt switches cleanly back to [E]")
 	await tap_action(&"interact")
-	await ticks(12)
-	await tap_action(&"interact")
-	await ticks(12)
-	check(box.is_choosing() and box.choice_buttons().size() == 2,
-			"Elevator 2 offers confirm choices for Floor 1")
-	box.choice_buttons()[0].pressed.emit() # "Lên tầng 1"
-	while box.visible:
-		await ticks(12)
-		await tap_action(&"interact")
-		await ticks(2)
-	check(game.scene_transition.is_playing(), "Confirming up plays SceneTransition curtain")
+	await ticks(2)
+	check(not box.visible, "E at a lift asks nothing")
+	check(game.scene_transition.is_playing(), "Going up plays SceneTransition curtain")
 	await ticks(32)
 	var floor_f1 := host.facade()
-	check_eq(floor_f1.level_id, LEVEL_F1, "Confirmed ascend loads Tòa B Floor 1")
+	check_eq(floor_f1.level_id, LEVEL_F1, "E at lift lobby 2 loads Tòa B Floor 1")
 	check_eq(floor_f1.player.global_position, floor_f1.spawn_point(&"elevator_2").global_position,
 			"Player lands at aligned elevator_2 on Floor 1")
 
@@ -403,15 +380,7 @@ func _test_shell_flow() -> void:
 	floor_g.player.global_position = _below(floor_g, "Elevator1Up")
 	await ticks(3)
 	await tap_action(&"interact")
-	await ticks(12)
-	await tap_action(&"interact")
-	await ticks(12)
-	box.choice_buttons()[0].pressed.emit() # "Lên tầng 1"
-	while box.visible:
-		await ticks(12)
-		await tap_action(&"interact")
-		await ticks(2)
-	await ticks(32)
+	await ticks(34)
 	floor_f1 = host.facade()
 	check_eq(floor_f1.level_id, LEVEL_F1, "Returned up to Floor 1 to test mini-stage exit")
 	floor_f1.player.global_position = Vector2(892, 286)
