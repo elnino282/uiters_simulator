@@ -321,7 +321,8 @@ func _test_chat_and_menus() -> void:
 	check(emoji_btn.size.x >= 44.0 and emoji_btn.size.y >= 44.0, "Chat Emoji toggle >= 44x44 on touch")
 	check(quick_btn.size.x >= 44.0 and quick_btn.size.y >= ChatPanel.TOUCH_TARGET and _has_min_hit(quick_btn),
 			"Chat Quick toggle keeps compact bar height and >= 44x44 touch hit rect")
-	check(prefix_btn.size.y >= ChatPanel.TOUCH_TARGET, "Chat Prefix target button is finger-height on touch")
+	check(prefix_btn.size.y >= ChatPanel.TOUCH_TARGET and _has_min_hit(prefix_btn),
+			"Chat Prefix target button is finger-height and >= 44x44 touch hit rect")
 	var sent := record(chat.message_submitted)
 	(chat.get_node("%Input") as LineEdit).text = "Xin chào"
 	await _finger_tap(send_btn.get_global_rect().end - Vector2(3.0, 3.0))
@@ -364,6 +365,15 @@ func _test_chat_and_menus() -> void:
 	chat.keyboard_height_override_px = 210
 	await ticks(2)
 	check(chat.get_global_rect().end.y <= 360.0 - 20.0, "Open ChatPanel shrinks log above virtual keyboard + bottom inset")
+	chat.set_friends({1: true, 2: true, 3: true, 4: true, 5: true}, {1: "An", 2: "Bình", 3: "Chi", 4: "Dũng", 5: "Hà"})
+	await _finger_tap(_hit_rect(prefix_btn).get_center())
+	await ticks(2)
+	var finder_scroll := chat.get_node_or_null("%FinderScroll") as ScrollContainer
+	check(finder_scroll != null and finder_scroll.visible, "Tapping Prefix opens friend Finder inside FinderScroll")
+	check(chat.get_global_rect().end.y <= 360.0 - 20.0,
+			"Open ChatPanel Finder clamps FinderScroll above virtual keyboard + bottom inset (%s)" % chat.get_global_rect())
+	await _finger_tap(_hit_rect(prefix_btn).get_center())
+	await ticks(1)
 	chat.keyboard_height_override_px = -1
 	var host_cell := chat.get_parent() as Control
 	var orig_scale := root.content_scale_size

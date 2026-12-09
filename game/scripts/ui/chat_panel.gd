@@ -175,6 +175,7 @@ var _typed: String = ""
 @onready var _quick_row: Control = %QuickRow
 @onready var _finder: Control = %Finder
 @onready var _finder_title: Label = %FinderTitle
+@onready var _finder_scroll: ScrollContainer = get_node_or_null("%FinderScroll") as ScrollContainer
 @onready var _finder_list: Control = %FinderList
 @onready var _prefix: Button = %Prefix
 
@@ -380,6 +381,9 @@ func _refresh_finder() -> void:
 		row.set_pressed_no_signal(i == _find_at)
 		row.modulate.a = 1.0 if _friend_online(id) else 0.6
 		row.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
+	if _finder_scroll != null:
+		_finder_scroll.visible = not _found.is_empty()
+		_finder_scroll.custom_minimum_size.y = _finder_list.get_combined_minimum_size().y if _finder_scroll.visible else 0.0
 
 
 func _process(delta: float) -> void:
@@ -483,6 +487,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_find_at = posmod(_find_at + (1 if event.is_action_pressed(&"ui_down", true) else -1), maxi(_found.size(), 1))
 		_refresh_finder()
+		if _finder_scroll != null and _find_at >= 0 and _find_at < _finder_list.get_child_count():
+			_finder_scroll.ensure_control_visible(_finder_list.get_child(_find_at) as Control)
 		return
 	var tapped := event is InputEventScreenTouch and event.is_pressed()
 	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
@@ -725,10 +731,15 @@ func _place_above_keyboard() -> void:
 	var screen_h := float(DisplayServer.window_get_size().y)
 	if vk_px > 0 and screen_h > 0.0:
 		usable_bottom = minf(usable_bottom, view_h - float(vk_px) * view_h / screen_h - 6.0)
-	if not _log.visible:
+	if _log.visible:
+		var rest := maxf(0.0, get_combined_minimum_size().y - _log.custom_minimum_size.y)
+		_log.custom_minimum_size.y = clampf(floorf(usable_bottom - top_offset - rest), TOUCH_LOG_MIN, TOUCH_LOG_HEIGHT)
+	elif _finder.visible and _finder_scroll != null and _finder_scroll.visible:
+		var content_h := _finder_list.get_combined_minimum_size().y
+		var rest := maxf(0.0, get_combined_minimum_size().y - _finder_scroll.custom_minimum_size.y)
+		_finder_scroll.custom_minimum_size.y = clampf(floorf(usable_bottom - top_offset - rest), minf(TOUCH_LOG_MIN, content_h), content_h)
+	else:
 		return
-	var rest := maxf(0.0, get_combined_minimum_size().y - _log.custom_minimum_size.y)
-	_log.custom_minimum_size.y = clampf(floorf(usable_bottom - top_offset - rest), TOUCH_LOG_MIN, TOUCH_LOG_HEIGHT)
 	size.y = get_combined_minimum_size().y
 
 
@@ -913,6 +924,8 @@ func _refresh_prefix(prefix_cap: float = PREFIX_MAX) -> void:
 	_prefix.tooltip_text = FIND_TOOLTIP
 	# A plain word under the keys; a button under a finger, which has no Tab.
 	_prefix.flat = not _touch_enabled
+	if _prefix is TouchHitButton:
+		(_prefix as TouchHitButton).touch_hit_enabled = _touch_enabled
 	var color := get_theme_color(&"whisper_color" if private or _finding else &"name_color", &"ChatLog")
 	for state in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
 		_prefix.add_theme_color_override(state, color)
