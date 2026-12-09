@@ -14,29 +14,41 @@ standalone = true
 [node name="CourtFront" parent="." index="1"]
 visible = false
 
+[node name="Keys" parent="Panel/Rows/Columns/Left/Run/Row"]
+visible = false
+
 [node name="Name" parent="Panel/Rows/Columns/Left/Run/Row"]
-text = "Xoay gậy · chuột: kéo trên bàn"
+text = "Kéo trên bàn: xoay gậy · bấm một điểm: ngắm tới đó"
+
+[node name="Keys" parent="Panel/Rows/Columns/Left/Jump/Row"]
+visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Left/Jump/Row"]
-text = "Lực mạnh hơn (S: nhẹ hơn) · chuột: kéo thanh lực"
+text = "Lăn chuột trên bàn: ngắm tinh"
+
+[node name="Keys" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Left/Shoot/Row"]
-text = "Đánh (hoặc Space)"
+text = "Thanh lực: kéo xuống rồi thả để đánh"
 
-[node name="K" parent="Panel/Rows/Columns/Right/Steal/Row/Keys"]
-text = "K"
+[node name="Keys" parent="Panel/Rows/Columns/Right/Steal/Row"]
+visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Right/Steal/Row"]
-text = "Xoáy: bật rồi W A S D"
+text = "Bi trắng góc phải: kéo chấm đỏ để xoáy"
+
+[node name="Keys" parent="Panel/Rows/Columns/Right/Dash/Row"]
+visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Right/Dash/Row"]
-text = "Giữ để ngắm tinh"
+text = "Bi cái trong tay: kéo bi trắng để đặt"
 
-[node name="I" parent="Panel/Rows/Columns/Right/Super/Row/Keys"]
-text = "L"
+[node name="Keys" parent="Panel/Rows/Columns/Right/Super/Row"]
+visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
-text = "Đặt bi cái: bật rồi W A S D"
+text = "Esc hoặc nút Dừng: tạm dừng"
 
 [node name="Tutorial" parent="Panel/Rows/Actions"]
 visible = false

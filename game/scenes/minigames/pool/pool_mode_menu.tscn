@@ -2,8 +2,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_mode_menu.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_table_view.gd" id="2_table"]
+[ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_mode_menu.gd" id="3_menu"]
 
 [node name="PoolModeMenu" instance=ExtResource("1_base")]
+script = ExtResource("3_menu")
 metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), pool copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -25,11 +27,50 @@ text = "8 bi · 3 độ khó · không tính Elo"
 [node name="Line1" parent="Friend1v1Card/Rows"]
 text = "Online trong phòng · bạn tới cùng bàn · không tính Elo"
 
+[node name="TutorialCard" parent="."]
+offset_left = 325.0
+
 [node name="Title" parent="TutorialCard/Row/Text"]
 text = "Cách chơi"
 
 [node name="Line1" parent="TutorialCard/Row/Text"]
-text = "Ngắm · lực · xoáy · đặt bi cái"
+text = "Ngắm · lực · xoáy"
 
 [node name="Tutorial" parent="TutorialCard/Row"]
+custom_minimum_size = Vector2(64, 33)
 text = "Xem"
+
+[node name="PracticeCard" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 194.0
+offset_right = 315.0
+offset_bottom = 242.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="PracticeCard"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Text" type="VBoxContainer" parent="PracticeCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="PracticeCard/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Luyện tập"
+
+[node name="Line1" type="Label" parent="PracticeCard/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Một mình · đánh tự do"
+
+[node name="Practice" type="Button" parent="PracticeCard/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Chọn"

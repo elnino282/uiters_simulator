@@ -1,10 +1,10 @@
 class_name PoolPrototype
 extends Control
 ## Standalone playtest entry of UIT 8-Ball Pool (PD-102): pick a rival, play a game against the computer on the
-## match screen (PoolScreen), see how it ended, play again. "Đo thời gian tick" shows how long the screen's ticks
+## match screen (PoolScreen), see how it ended, play again; or pick Luyện tập and play alone. "Đo thời gian tick" shows how long the screen's ticks
 ## take (the mean and the worst of the last five seconds), for measuring the Web build by hand (PLAYTEST.md).
 
-const RIVALS := ["Đấu máy · Dễ", "Đấu máy · Vừa", "Đấu máy · Khó"]
+const RIVALS := ["Đấu máy · Dễ", "Đấu máy · Vừa", "Đấu máy · Khó", "Luyện tập một mình"]
 const LEVELS: Array[StringName] = [&"easy", &"normal", &"hard"]
 ## Ticks the readout looks back over.
 const WINDOW := 300
@@ -39,7 +39,10 @@ func show_setup() -> void:
 func start() -> void:
 	%Shade.hide()
 	_samples.clear()
-	screen.begin(LEVELS[rival.selected], next_seed)
+	if rival.selected >= LEVELS.size():
+		screen.begin_practice(next_seed)
+	else:
+		screen.begin(LEVELS[rival.selected], next_seed)
 
 
 func _on_finished(summary: Dictionary) -> void:
