@@ -49,6 +49,13 @@ switch_to() {
 	log "current -> $ver"
 }
 
+# Switch, recreate the stack and check it. Not left to `set -e`: a Compose error must reach the caller's way back too.
+bring_up() {
+	switch_to "$1"
+	compose up -d --force-recreate --remove-orphans || { log "docker compose up failed for $1"; return 1; }
+	check_health "$1"
+}
+
 container_health() {
 	local id
 	id="$(compose ps -q "$1" 2>/dev/null)"

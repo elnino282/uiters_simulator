@@ -16,13 +16,6 @@ if [[ -f "$APP_DIR/data/uiters.db" ]]; then
 	bash "$APP_DIR/releases/$ver/deploy/remote/backup.sh" "pre-$ver"
 fi
 
-# Switch, recreate the stack and check it. Not left to `set -e`: a Compose error must reach the rollback below too.
-bring_up() {
-	switch_to "$1"
-	compose up -d --force-recreate --remove-orphans || { log "docker compose up failed for $1"; return 1; }
-	check_health "$1"
-}
-
 if ! bring_up "$ver"; then
 	compose logs --tail 40 server caddy || true
 	if [[ "$prev" != none && "$prev" != "$ver" && -d "$APP_DIR/releases/$prev" ]]; then

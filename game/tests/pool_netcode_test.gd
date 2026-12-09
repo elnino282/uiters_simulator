@@ -90,7 +90,10 @@ func _link(peer_id: int) -> void:
 
 func _from_server(peer_id: int, kind: StringName, payload: Array) -> void:
 	_link(peer_id)
-	(down[peer_id] if kind == &"snapshot" else down_reliable[peer_id]).send(now, [kind, payload])
+	# The game's link is a WebSocket, which loses nothing: a lost message only tests that the next one makes up for it. The
+	# snapshot of the end has no next one.
+	var may_lose := kind == &"snapshot" and server.phase != PoolServerMatch.Phase.ENDED
+	(down[peer_id] if may_lose else down_reliable[peer_id]).send(now, [kind, payload])
 
 
 func _to_client(peer_id: int, message: Array) -> void:
@@ -448,7 +451,8 @@ func _test_whole_game() -> void:
 			if thinking[peer_id] != key:
 				bot.begin(game)
 				thinking[peer_id] = key
-			if not bot.think(4000):
+			# One piece of work a tick, not so many microseconds: the same game on every machine.
+			if not bot.think(0):
 				continue
 			if bot.moves_cue:
 				client.place(bot.place)

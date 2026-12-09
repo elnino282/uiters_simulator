@@ -121,7 +121,7 @@ game/art_source/piano_midi/*.mid + songs.json
 - **Bài gốc** (`"keep": true` trong `songs.json`): Ode an die Freude, không gỡ được vì test của game chơi bài này; game cũng luôn cần ít nhất 2 bài. Mọi bài khác
   gỡ lúc nào cũng được, nên test không được gọi mã bài nào khác bài gốc (`tests/test_piano_song.py` canh việc này). Điểm của bài đã gỡ vẫn nằm trong
   database nhưng không hiện, và server không nhận lượt mới.
-- `midi_to_beatmap.py` và `make_piano_samples.py` có `--check` (chạy trong `assets.yml`). `--check` của mẫu âm cho phép lệch 1 bậc mỗi mẫu vì `sin/exp` làm tròn khác nhau giữa các máy.
+- `midi_to_beatmap.py` và `make_piano_samples.py` có `--check` (chạy trong check `assets` của CI). `--check` của mẫu âm cho phép lệch 1 bậc mỗi mẫu vì `sin/exp` làm tròn khác nhau giữa các máy.
 
 ## 4. Code
 

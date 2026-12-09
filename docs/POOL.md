@@ -185,7 +185,7 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
 | Tiêu chí | Ngưỡng |
 |---|---|
 | Tick chậm nhất khi phá, bản native (`pool_perf_test`) | ≤ 2 ms; cả cú phá ≤ 120 ms |
-| Một quyết định của máy Khó, bản native (`pool_ai_test`) | ≤ 400 ms, chia qua nhiều khung hình |
+| Một quyết định của máy Khó, bản native (`pool_ai_test`) | ≤ 400 ms, chia qua nhiều khung hình; test chỉ in thời gian, giới hạn số bước tính |
 | Tick chậm nhất khi phá, bản Web | ≤ 6 ms trên Chrome máy bàn, ≤ 10 ms trên điện thoại Android tầm trung |
 
 Bản Web đo bằng tay trên scene chơi thử ([PLAYTEST.md](PLAYTEST.md)); **chưa đo**. Nếu không đạt thì hạ trần vận tốc

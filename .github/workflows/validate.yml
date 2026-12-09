@@ -1,81 +1,49 @@
 name: Godot validation
-# Every Godot check of game/tests/suites.txt, run by tools/run_godot_suites.py in three parallel shards.
-# The `headless` job is the required status check (ruleset protect-main): it passes when every shard passes, or when a
-# pull request changes only documentation (docs/, *.md), which no Godot check reads.
+# Every Godot check of game/tests/suites.txt, run by tools/run_godot_suites.py, two suites at a time, in one job (GitHub
+# bills each job by the started minute). By hand only, as a spare: CircleCI runs these checks (docs/TESTING_STRATEGY.md).
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-  pull-requests: read
+  checks: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # A newer push to a pull request cancels the older run. Every commit of main keeps its own run: a later merge may be
+  # skipped (documentation), so it must not cancel an earlier one.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   GODOT_RELEASE: 4.7.2-stable
   GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
+  # From SHA512-SUMS.txt of the same release.
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
 jobs:
-  changes:
+  headless:
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    outputs:
-      godot: ${{ steps.diff.outputs.godot }}
+    timeout-minutes: 20
     steps:
-      - name: Does the change touch anything but documentation?
-        id: diff
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Is there anything to check? (tools/ci_scope.py)
+        id: scope
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
-            echo "godot=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" -q '.[].filename')"
-          echo "$files"
-          other="$(printf '%s\n' "$files" | grep -vE '^docs/|\.md$' || true)"
-          if [ -n "$other" ]; then echo "godot=true" >> "$GITHUB_OUTPUT"; else echo "godot=false" >> "$GITHUB_OUTPUT"; fi
-  godot:
-    needs: changes
-    if: needs.changes.outputs.godot == 'true'
-    name: godot (${{ matrix.shard }}/3)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-    steps:
-      - uses: actions/checkout@v4
+        run: python3 tools/ci_scope.py headless >> "$GITHUB_OUTPUT"
       - name: Pinned Godot editor (cached)
+        if: steps.scope.outputs.run == 'true'
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .godot-bin
           key: godot-${{ env.GODOT_RELEASE }}-linux-x86_64
       - name: Download pinned Godot editor
-        if: steps.godot-cache.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.run == 'true' && steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/$GODOT_BIN.zip"
+          echo "$GODOT_SHA512  godot.zip" | sha512sum -c -
           unzip -q godot.zip -d .godot-bin
-      - name: Godot checks, shard ${{ matrix.shard }} of 3
+      - name: Godot checks
+        if: steps.scope.outputs.run == 'true'
         run: |
           chmod +x ".godot-bin/$GODOT_BIN"
-          python3 tools/run_godot_suites.py --godot "$PWD/.godot-bin/$GODOT_BIN" --shard ${{ matrix.shard }}/3
-  headless:
-    needs: [changes, godot]
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    steps:
-      - name: Every shard passed (or the change is documentation only)
-        run: |
-          echo "changes: ${{ needs.changes.result }} (godot=${{ needs.changes.outputs.godot }}), shards: ${{ needs.godot.result }}"
-          [ "${{ needs.changes.result }}" = success ] || exit 1
-          case "${{ needs.godot.result }}" in
-            success) ;;
-            skipped) [ "${{ needs.changes.outputs.godot }}" = false ] || exit 1 ;;
-            *) exit 1 ;;
-          esac
+          python3 tools/run_godot_suites.py --godot "$PWD/.godot-bin/$GODOT_BIN" --jobs 2 --timeout 600

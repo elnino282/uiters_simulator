@@ -1,8 +1,8 @@
-# Every Godot check of CI, in order: tools/run_godot_suites.py runs them (CI: one shard each per job; locally: all).
+# Every Godot check of CI, in order: tools/run_godot_suites.py runs them (CI: two suites at a time).
 # kind | seconds | arguments after `godot --headless --path game` | label
-#   import: the project import (runs first in every shard)   check: passes on exit 0 with no SCRIPT ERROR
+#   import: the project import (runs first)   check: passes on exit 0 with no SCRIPT ERROR
 #   suite: a SceneTreeTest, which must also print "<SUITE>: N checks, M failures"   export: the Web export check
-# seconds: the measured run time on CI (balances the shards); a new suite may say 2.
+# seconds: the measured run time on CI (the longest suites start first); a new suite may say 2.
 
 import | 13 | --editor --quit | Import and parse
 check | 3 | --quit-after 60 | Smoke test

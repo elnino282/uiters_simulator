@@ -6,6 +6,7 @@ source "$(dirname "$0")/common.sh"
 
 echo "live:     $(current_release)"
 echo "served:   $(curl -fsS -m 3 "http://127.0.0.1:$HTTP_PORT/VERSION" 2>/dev/null || echo unreachable)"
+echo "ci:       $(cat "$APP_DIR/current/CI" 2>/dev/null || echo "not recorded (an older release)")"
 echo "profiles: $(grep -E '^COMPOSE_PROFILES=' "$APP_DIR/.env" 2>/dev/null | cut -d= -f2 || true)"
 echo
 compose ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'

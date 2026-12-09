@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Switch back to an earlier release (code only; the database is kept, see restore.sh).
+# Switch back to an earlier release (code only; the database is kept, see restore.sh). If that release does not start
+# or fails its health check, the one that was live comes back.
 # Usage: rollback.sh [version]   (default: the release before the current one)
 set -euo pipefail
 # shellcheck source=deploy/remote/common.sh
@@ -14,8 +15,12 @@ fi
 [[ -n "$target" ]] || die "no release before $cur"
 [[ "$target" != "$cur" ]] || die "$target is already live"
 
-switch_to "$target"
-compose up -d --force-recreate --remove-orphans
-check_health "$target" || die "$target is not healthy after rollback"
+if ! bring_up "$target"; then
+	compose logs --tail 40 server caddy || true
+	log "going back to $cur"
+	bring_up "$cur" || log "$cur is not healthy either"
+	purge_cdn
+	die "$target did not start or failed its health check"
+fi
 purge_cdn
 log "switched: $cur -> $target"
