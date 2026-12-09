@@ -42,8 +42,8 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	TouchUi.apply_close_button(get_node_or_null("CloseHint") as Control, get_node_or_null("%Close") as Button, on)
 	if _tabs != null:
-		_tabs.custom_minimum_size.y = 40.0 if on else 0.0
-		_tabs.offset_top = 12.0 if on else 23.0
+		_tabs.custom_minimum_size.y = 44.0 if on else 0.0
+		_tabs.offset_top = 8.0 if on else 23.0
 		_tabs.offset_bottom = 52.0
 	if _pages[Tab.SETTINGS].has_method(&"set_touch_enabled"):
 		_pages[Tab.SETTINGS].call(&"set_touch_enabled", on)

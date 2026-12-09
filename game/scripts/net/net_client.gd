@@ -86,6 +86,8 @@ const OUTDATED_TEXT := "Game vừa có bản mới"
 @export var server_url: String = ""
 
 var api: SceneMultiplayer
+## True after the player chose offline exploration; cleared only by an explicit connect_to().
+var offline: bool = false
 ## True after a connection the server answered with another protocol version (PD-082); a new connect_to() clears it.
 var outdated: bool = false
 ## The lobby's friends channel (G10).
@@ -128,7 +130,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		_web_hide = JavaScriptBridge.create_callback(func(_args: Array) -> void: drop())
 		JavaScriptBridge.get_interface("window").addEventListener("pagehide", _web_hide)
-	if not server_url.is_empty() and lobby != null:
+	if not offline and not server_url.is_empty() and lobby != null:
 		connect_to(server_url)
 
 
@@ -141,11 +143,12 @@ func bind_level(level: LevelFacade) -> void:
 		lobby = level.net_lobby
 	if level.presence != null:
 		level.presence.bind(self, level.level_id)
-	if not server_url.is_empty() and lobby != null and api == null:
+	if not offline and not server_url.is_empty() and lobby != null and api == null:
 		connect_to(server_url)
 
 
 func connect_to(url: String) -> Error:
+	offline = false
 	disconnect_from_server()
 	var peer := WebSocketMultiplayerPeer.new()
 	var error := peer.create_client(url)
@@ -246,6 +249,13 @@ func resume_room() -> bool:
 func forget_session() -> void:
 	_last_login = []
 	_last_room = []
+
+
+## Switches to deliberate offline exploration so level transitions do not auto-reconnect to `server_url`.
+func go_offline() -> void:
+	offline = true
+	forget_session()
+	disconnect_from_server()
 
 
 ## Saves the character creator's result to the account (G4).

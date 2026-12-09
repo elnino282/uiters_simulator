@@ -57,6 +57,8 @@ func _open(title: String) -> void:
 
 
 func _on_lost() -> void:
+	if net.offline:
+		return
 	_open(NetClient.LOST_TEXT)
 	if net.can_resume():
 		_resuming = true
@@ -67,6 +69,8 @@ func _on_lost() -> void:
 
 ## An old build (PD-082) is told to load the page again; anything else may try again.
 func _on_failed() -> void:
+	if net.offline:
+		return
 	if _resuming and not net.outdated and _attempt < RETRY_DELAYS.size():
 		_connect_again()
 		return
@@ -167,7 +171,7 @@ func give_up() -> void:
 
 func _on_offline() -> void:
 	_resuming = false
-	net.forget_session()
+	net.go_offline()
 	screen.close()
 	if _holds_menu:
 		_holds_menu = false

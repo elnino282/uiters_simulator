@@ -45,15 +45,19 @@ var _card: StudentCard
 var _badge: TextureRect
 var _line: Label
 var _title: Label
-var _add: Button
+var _add: TouchHitButton
 var _state: Label
-var _whisper: Button
+var _whisper: TouchHitButton
+var _meet: TouchHitButton
 var _close_hint: Label
 var _safety: HBoxContainer
 var _safety_note: Label
 var _reasons: HBoxContainer
-var _hide: Button
-var _block: Button
+var _hide: TouchHitButton
+var _block: TouchHitButton
+var _small_buttons: Array[TouchHitButton] = []
+var _touch_enabled: bool = false
+var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var _hidden: bool = false
 ## The places in rows of MEET_COLUMNS, so the card keeps its width.
 var _meet_row: GridContainer
@@ -97,7 +101,7 @@ func _ready() -> void:
 	actions.name = "Actions"
 	actions.add_theme_constant_override(&"separation", 8)
 	rows.add_child(actions)
-	_add = Button.new()
+	_add = TouchHitButton.new()
 	_add.name = "AddFriend"
 	_add.text = ADD
 	_add.theme_type_variation = &"OnlinePrimary"
@@ -105,7 +109,7 @@ func _ready() -> void:
 		friend_requested.emit(str(profile.get("name", "")))
 		_show_friend("pending"))
 	actions.add_child(_add)
-	_whisper = Button.new()
+	_whisper = TouchHitButton.new()
 	_whisper.name = "Whisper"
 	_whisper.text = WHISPER
 	_whisper.theme_type_variation = &"OnlinePrimary"
@@ -114,13 +118,13 @@ func _ready() -> void:
 		hide()
 		whisper_requested.emit(peer(), str(profile.get("name", ""))))
 	actions.add_child(_whisper)
-	var meet := Button.new()
-	meet.name = "Meet"
-	meet.text = MEET
-	meet.theme_type_variation = &"OnlinePrimary"
-	meet.focus_mode = Control.FOCUS_NONE
-	meet.pressed.connect(open_meet)
-	actions.add_child(meet)
+	_meet = TouchHitButton.new()
+	_meet.name = "Meet"
+	_meet.text = MEET
+	_meet.theme_type_variation = &"OnlinePrimary"
+	_meet.focus_mode = Control.FOCUS_NONE
+	_meet.pressed.connect(open_meet)
+	actions.add_child(_meet)
 	_state = _label(10)
 	actions.add_child(_state)
 	_close_hint = Label.new()
@@ -198,11 +202,48 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 	_show_friend(str(data.get("friend", "none")))
 	show()
 	reset_size()
+	var safe := _effective_safe_rect()
 	# Beside the player: to its right if there is room, else to its left; always inside the safe margin.
 	var at := near + Vector2(GAP, -size.y / 2.0)
-	if at.x + size.x > SAFE.end.x:
+	if at.x + size.x > safe.end.x:
 		at.x = near.x - GAP - size.x
-	position = Vector2(clampf(at.x, SAFE.position.x, SAFE.end.x - size.x), clampf(at.y, SAFE.position.y, SAFE.end.y - size.y)).round()
+	position = Vector2(clampf(at.x, safe.position.x, maxf(safe.position.x, safe.end.x - size.x)),
+			clampf(at.y, safe.position.y, maxf(safe.position.y, safe.end.y - size.y))).round()
+
+
+## Enables >= 44 px touch hit targets on MiniCard actions while keeping visual height inside SAFE & notched viewports.
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	for btn: TouchHitButton in [_add, _whisper, _meet]:
+		if btn != null:
+			btn.touch_hit_enabled = on
+			btn.custom_minimum_size = Vector2(44.0, 0.0) if on else Vector2.ZERO
+	if _safety != null:
+		_safety.add_theme_constant_override(&"separation", 6 if on else 4)
+	if _reasons != null:
+		_reasons.add_theme_constant_override(&"separation", 6 if on else 4)
+	for sb: TouchHitButton in _small_buttons:
+		if is_instance_valid(sb):
+			sb.touch_hit_enabled = on
+			sb.custom_minimum_size = Vector2(44.0, 0.0) if on else Vector2.ZERO
+	if visible:
+		_fit_on_screen.call_deferred()
+
+
+## Applies display-cutout safe-area insets non-cumulatively when MiniCard stands over the world.
+func apply_safe_area(insets: Dictionary) -> void:
+	_safe_insets = insets
+	if visible:
+		_fit_on_screen()
+
+
+func _effective_safe_rect() -> Rect2:
+	var left := float(_safe_insets.get("left", 0.0))
+	var top := float(_safe_insets.get("top", 0.0))
+	var right := float(_safe_insets.get("right", 0.0))
+	var bottom := float(_safe_insets.get("bottom", 0.0))
+	return Rect2(SAFE.position.x + left, SAFE.position.y + top,
+			maxf(120.0, SAFE.size.x - left - right), maxf(120.0, SAFE.size.y - top - bottom))
 
 
 func peer() -> int:
@@ -237,6 +278,7 @@ func set_meet_spots(spots: Array) -> void:
 
 func _fill_meet_row() -> void:
 	for child in _meet_row.get_children():
+		_small_buttons.erase(child)
 		_meet_row.remove_child(child)
 		child.queue_free()
 	for entry: Array in _spots:
@@ -254,18 +296,22 @@ func _fill_meet_row() -> void:
 ## Shrinks to what shows and stays inside the safe margin (the rows change height).
 func _fit_on_screen() -> void:
 	reset_size()
-	position = Vector2(clampf(position.x, SAFE.position.x, SAFE.end.x - size.x),
-			clampf(position.y, SAFE.position.y, SAFE.end.y - size.y)).round()
+	var safe := _effective_safe_rect()
+	position = Vector2(clampf(position.x, safe.position.x, maxf(safe.position.x, safe.end.x - size.x)),
+			clampf(position.y, safe.position.y, maxf(safe.position.y, safe.end.y - size.y))).round()
 
 
 ## A button in the safety row (or `parent`), named `node_name`.
-func _small_button(node_name: String, text: String, action: Callable, parent: Control = null) -> Button:
-	var button := Button.new()
+func _small_button(node_name: String, text: String, action: Callable, parent: Control = null) -> TouchHitButton:
+	var button := TouchHitButton.new()
 	button.name = node_name
 	button.text = text
 	button.theme_type_variation = &"OnlineButton"
 	button.focus_mode = Control.FOCUS_NONE
+	button.touch_hit_enabled = _touch_enabled
+	button.custom_minimum_size = Vector2(44.0, 0.0) if _touch_enabled else Vector2.ZERO
 	button.pressed.connect(action)
+	_small_buttons.append(button)
 	(parent if parent != null else _safety).add_child(button)
 	return button
 

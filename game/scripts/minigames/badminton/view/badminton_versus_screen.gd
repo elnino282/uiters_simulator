@@ -237,12 +237,16 @@ func set_touch_enabled(on: bool) -> void:
 
 
 func _refresh_touch_hud() -> void:
+	if _pause_menu is VersusPause:
+		(_pause_menu as VersusPause).set_touch_enabled(touch_enabled)
 	if _touch_hud != null:
 		var active := touch_enabled and page == Page.LIVE and not menu_open and (_how_to == null or not _how_to.visible)
 		_touch_hud.set_active(active)
 	var pause_btn := get_node_or_null("%Pause") as Control
 	if pause_btn != null:
 		pause_btn.visible = not touch_enabled
+	for path: String in ["%Continue", "%Replay", "%SetupButton"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, touch_enabled)
 
 
 func _place_faces() -> void:
@@ -310,6 +314,10 @@ func _input(event: InputEvent) -> void:
 		_refresh_touch_hud()
 	if _how_to != null and _how_to.visible:
 		return  # the controls page takes Esc itself
+	if gone and event.is_action_pressed(&"pause"):
+		leave_requested.emit()
+		get_viewport().set_input_as_handled()
+		return
 	if client != null and menu_open and not gone and event.is_action_pressed(&"pause"):
 		# Online the page stays LIVE under the pause: Esc closes it here.
 		_resume()

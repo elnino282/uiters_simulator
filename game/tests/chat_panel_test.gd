@@ -343,7 +343,7 @@ func _test_composer() -> void:
 	await ticks(2)
 	check(not (panel.get_node("%Log") as Control).visible and panel.get_global_rect().end.y <= 190.0, "On touch the drawer takes the log's place, above the keyboard (%s)" % panel.get_global_rect())
 	var shown := emojis.get_children().filter(func(b: Button) -> bool: return b.visible)
-	check(shown.size() == ChatPanel.TOUCH_EMOJI and shown.all(func(b: Button) -> bool: return b.size.x >= 33.0 and b.size.y >= 33.0), "with finger-sized emoji")
+	check(shown.size() == 16 and shown.all(func(b: Button) -> bool: return b.size.x >= 44.0 and b.size.y >= 44.0), "with two rows of finger-sized emoji")
 	panel.close()
 	check(not emojis.visible, "Closing the box closes the drawer")
 	cell.free()

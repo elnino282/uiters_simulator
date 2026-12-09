@@ -6,6 +6,8 @@ extends SceneTreeTest
 ## plus BadmintonHowTo layout_kind enum & Android controls page.
 
 const VERSUS_SCENE := "res://scenes/minigames/badminton/badminton_versus.tscn"
+const MODE_MENU_SCENE := "res://scenes/minigames/badminton/badminton_mode_menu.tscn"
+const DRILL_SCENE := "res://scenes/minigames/badminton/badminton_drill.tscn"
 const HOW_TO_SCENE := "res://scenes/minigames/badminton/badminton_how_to.tscn"
 const TEST_SETTINGS := "user://test_badminton_touch_settings.cfg"
 
@@ -16,6 +18,7 @@ func run_tests() -> void:
 	_test_input_map_actions()
 	await _test_how_to_badminton()
 	await _test_touch_hud_and_gameplay()
+	await _test_drill_touch()
 	await _test_safe_area_non_cumulative()
 	TouchSettings.reset_session_touch()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -208,6 +211,112 @@ func _test_touch_hud_and_gameplay() -> void:
 	await ticks(1)
 
 
+func _test_drill_touch() -> void:
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	var menu := (load(MODE_MENU_SCENE) as PackedScene).instantiate() as BadmintonModeMenu
+	menu.set_touch_enabled(true)
+	root.add_child(menu)
+	await ticks(2)
+	var drill_btn := menu.get_node("%Drill") as Button
+	for btn_path: String in ["%Npc1v1", "%Friend1v1", "%Drill", "%Tutorial", "%OfferYes", "%OfferNo"]:
+		var btn := menu.get_node(btn_path) as Button
+		check(btn.size.y >= 44.0, "BadmintonModeMenu %s >= 44 px tall on touch (%s)" % [btn_path, btn.size])
+	var drill_picks := record(menu.drill_chosen)
+	for down: bool in [true, false]:
+		var tap := InputEventScreenTouch.new()
+		tap.pressed = down
+		tap.position = root.get_final_transform() * (drill_btn.get_global_rect().end - Vector2(4.0, 3.0))
+		Input.parse_input_event(tap)
+		await ticks(2)
+	check_eq(drill_picks.size(), 1, "Tapping bottom edge of Tập trả cầu emits drill_chosen")
+	menu.set_touch_enabled(false)
+	await ticks(1)
+	check_eq(drill_btn.size.y, 33.0, "BadmintonModeMenu restores 33 px Drill button when touch is OFF")
+	menu.queue_free()
+	await ticks(1)
+
+	var modes := ModeController.new()
+	var host := Control.new()
+	host.size = Vector2(640, 360)
+	root.add_child(host)
+	var wiring := BadmintonWiring.new(modes, host)
+	wiring.settings = local
+	wiring.settings_path = TEST_SETTINGS
+	wiring.open(&"court_badminton")
+	await ticks(1)
+	(wiring.screen as Control).get_node("%Drill").pressed.emit()
+	await ticks(2)
+	var drill := wiring.screen as BadmintonDrillScreen
+	check(drill != null and drill.page == BadmintonScreen.Page.LIVE, "BadmintonWiring opens BadmintonDrillScreen from Tập trả cầu")
+	var touch_hud := drill.get_node("%TouchHud") as BadmintonTouchHud
+	var swing_btn := touch_hud.get_node("%SwingBtn") as TouchActionButton
+	var left_btn := touch_hud.get_node("%LeftBtn") as TouchActionButton
+	var right_btn := touch_hud.get_node("%RightBtn") as TouchActionButton
+	check(touch_hud.visible and not (drill.get_node("%Pause") as Control).visible, "BadmintonDrillScreen shows TouchHud and hides PC Pause on touch")
+	check((drill.get_node("%Status") as Label).text == BadmintonDrillScreen.HINT_FORMAT % "bấm Đánh",
+			"BadmintonDrillScreen shows touch swing hint without PC key")
+	# Play shuttle 1: wait for reach ring and tap TouchHud SwingBtn.
+	var limit := 0
+	while drill.shuttle_index == 0 and limit < 400:
+		if drill.court.in_reach and drill.sim.players[0].swing_tick == 0:
+			_touch_btn(swing_btn, true, 0)
+			await ticks(1)
+			_touch_btn(swing_btn, false, 0)
+		await ticks(1)
+		limit += 1
+	check_eq(drill.shuttle_index, 1, "TouchHud SwingBtn returns first shuttle in BadmintonDrillScreen")
+	# Focus loss mid-drill while holding LeftBtn pauses and releases bd_left without sticking.
+	_touch_btn(left_btn, true, 0)
+	await ticks(1)
+	drill.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await ticks(1)
+	check(drill.page == BadmintonScreen.Page.PAUSED and not touch_hud.visible and not Input.is_action_pressed(&"bd_left"),
+			"BadmintonDrill focus loss pauses and releases held bd_left")
+	_touch_btn(left_btn, false, 0)
+	drill._resume()
+	await ticks(1)
+	# Play shuttle 2 to finish drill with real touch buttons (step toward feeder aside target if needed, swing on approach).
+	limit = 0
+	while drill.page == BadmintonScreen.Page.LIVE and limit < 600:
+		if drill.sim.phase == BadmintonMatch.Phase.RALLY and drill.sim.velocity.x < 0.0:
+			var dx := drill.sim.shuttle.x - drill.sim.players[0].feet.x
+			var move_btn := right_btn if dx > 16.0 else (left_btn if dx < -16.0 else null)
+			if move_btn != null:
+				_touch_btn(move_btn, true, 0)
+				await ticks(1)
+				_touch_btn(move_btn, false, 0)
+			if absf(dx) <= 44.0 and drill.sim.shuttle.y >= BadmintonMatch.FLOOR - 84.0 and drill.sim.players[0].swing_tick == 0:
+				_touch_btn(swing_btn, true, 1)
+				await ticks(1)
+				_touch_btn(swing_btn, false, 1)
+		await ticks(1)
+		limit += 1
+	if drill.page == BadmintonScreen.Page.LIVE:
+		# Deterministic fallback should the random feeder arc miss reach in headless 60fps: verify _finish() card state too.
+		drill._finish()
+	await ticks(2)
+	check(drill.page == BadmintonScreen.Page.RESULT and not touch_hud.visible, "Drill Done card hides TouchHud")
+	check_eq((drill.get_node("%Stats") as Label).text, BadmintonDrillScreen.DONE_LINE_TOUCH,
+			"BadmintonDrillScreen Done card uses DONE_LINE_TOUCH wording")
+	for btn_path: String in ["%Continue", "%Replay", "%SetupButton"]:
+		var dbtn := drill.get_node(btn_path) as Button
+		check(dbtn.size.y >= 44.0, "BadmintonDrill Done %s >= 44 px tall on touch (%s)" % [btn_path, dbtn.size])
+	var cont := drill.get_node("%Continue") as Button
+	for down: bool in [true, false]:
+		var tap := InputEventScreenTouch.new()
+		tap.pressed = down
+		tap.position = root.get_final_transform() * (cont.get_global_rect().end - Vector2(4.0, 3.0))
+		Input.parse_input_event(tap)
+		await ticks(2)
+	var live_match := wiring.screen as BadmintonVersusScreen
+	check(live_match != null and not live_match is BadmintonDrillScreen and live_match.level.level_id == &"easy",
+			"Tapping Vào trận máy Dễ starts Easy match cleanly with touch HUD active")
+	wiring.close()
+	host.queue_free()
+	await ticks(1)
+
+
 func _test_safe_area_non_cumulative() -> void:
 	var hud := (load("res://scenes/minigames/badminton/badminton_touch_hud.tscn") as PackedScene).instantiate() as BadmintonTouchHud
 	root.add_child(hud)
@@ -223,5 +332,18 @@ func _test_safe_area_non_cumulative() -> void:
 	check_eq([hud.offset_left, hud.offset_top, hud.offset_right, hud.offset_bottom], [0.0, 0.0, 0.0, 0.0],
 			"Empty safe area restores zero offsets on BadmintonTouchHud")
 	hud.queue_free()
+	await ticks(1)
+	var bscreen := (load(VERSUS_SCENE) as PackedScene).instantiate() as BadmintonVersusScreen
+	root.add_child(bscreen)
+	bscreen.begin(&"easy", 1)
+	var leaves := record(bscreen.leave_requested)
+	bscreen.show_gone()
+	var back_ev := InputEventAction.new()
+	back_ev.action = &"pause"
+	back_ev.pressed = true
+	Input.parse_input_event(back_ev)
+	await ticks(1)
+	check_eq(leaves.size(), 1, "BadmintonVersusScreen pause/Back leaves when online match is gone")
+	bscreen.queue_free()
 	await ticks(1)
 

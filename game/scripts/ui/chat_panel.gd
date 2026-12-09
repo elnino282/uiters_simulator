@@ -90,8 +90,8 @@ const TOUCH_BUTTON := 44.0
 const TOUCH_TARGET := 33.0
 ## An emoji of the drawer, and how many show on touch (two rows: the phone's keyboard has the rest).
 const EMOJI_SLOT := Vector2(28.0, 22.0)
-const TOUCH_EMOJI_SLOT := Vector2(33.0, 33.0)
-const TOUCH_EMOJI := 16
+const EMOJI_COLUMNS := 8
+const TOUCH_EMOJI_ROWS := 2
 const EMOJI_FONT_SIZE := 16
 const QUICK_FORMAT := "Gửi ngay cho %s"
 ## Finding a friend to write to: the field, the line over the list, a row, and how many rows show.
@@ -142,6 +142,10 @@ var _find_fresh: bool = true
 ## The friend last written to (0: none yet): the search starts on that name.
 var _last_friend: int = 0
 var _touch_enabled: bool = false
+var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
+var keyboard_height_override_px: int = -1
+var _last_kb_px: int = -1
+var _last_view_size: Vector2 = Vector2.ZERO
 var _recent_left: float = 0.0
 var _text_large: bool = false
 var _unread_told: int = 0
@@ -175,6 +179,7 @@ var _typed: String = ""
 @onready var _quick_row: Control = %QuickRow
 @onready var _finder: Control = %Finder
 @onready var _finder_title: Label = %FinderTitle
+@onready var _finder_scroll: ScrollContainer = get_node_or_null("%FinderScroll") as ScrollContainer
 @onready var _finder_list: Control = %FinderList
 @onready var _prefix: Button = %Prefix
 
@@ -188,7 +193,10 @@ func _ready() -> void:
 	# A click on the field opens the chat like the key does, so the shell takes the controls.
 	_field.focus_entered.connect(func() -> void:
 		if not _open:
-			open())
+			open()
+		elif _touch_enabled and _drawer != Drawer.NONE:
+			_drawer = Drawer.NONE
+			_refresh_layout())
 	_hint.pressed.connect(func() -> void:
 		if enabled and visible:
 			open())
@@ -234,14 +242,41 @@ func _ready() -> void:
 	bar.value_changed.connect(func(_value: float) -> void:
 		if _at_bottom():
 			_set_below(0))
+	MobilePlatform.bind_viewport_safe_area(self, _on_viewport_resized)
 	_refresh_layout()
 
 
-## Adapts the Send button, the button sizes and the place on the screen to touch (Figma A08/A12).
+## Adapts the Send button, action hit targets, and safe-area positioning to touch (Figma A08/A12).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if is_node_ready():
 		_refresh_layout()
+
+
+## Applies display-cutout safe-area insets non-cumulatively across all 4 edges (open and folded).
+func apply_safe_area(insets: Dictionary) -> void:
+	_safe_insets = insets
+	if is_node_ready():
+		_refresh_layout()
+
+
+func _on_viewport_resized() -> void:
+	var vp_insets := MobilePlatform.viewport_safe_insets(self)
+	if float(vp_insets.get("left", 0.0)) > 0.0 or float(vp_insets.get("top", 0.0)) > 0.0 \
+			or float(vp_insets.get("right", 0.0)) > 0.0 or float(vp_insets.get("bottom", 0.0)) > 0.0:
+		_safe_insets = vp_insets
+	if is_node_ready():
+		_refresh_layout()
+
+
+func _inset(side: String) -> float:
+	return float(_safe_insets.get(side, 0.0))
+
+
+func _kb_height_px() -> int:
+	if keyboard_height_override_px >= 0:
+		return keyboard_height_override_px
+	return MobilePlatform.virtual_keyboard_height_px()
 
 
 ## The messages the server has not confirmed (ChatWiring's).
@@ -355,11 +390,21 @@ func _refresh_finder() -> void:
 		row.set_pressed_no_signal(i == _find_at)
 		row.modulate.a = 1.0 if _friend_online(id) else 0.6
 		row.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
+	if _finder_scroll != null:
+		_finder_scroll.visible = not _found.is_empty()
+		_finder_scroll.custom_minimum_size.y = _finder_list.get_combined_minimum_size().y if _finder_scroll.visible else 0.0
 
 
 func _process(delta: float) -> void:
 	if _touch_enabled and _open:
-		_place_above_keyboard()
+		var view_size := get_viewport().get_visible_rect().size
+		var kb_px := _kb_height_px()
+		if view_size != _last_view_size or kb_px != _last_kb_px:
+			_last_view_size = view_size
+			_last_kb_px = kb_px
+			_refresh_layout()
+		else:
+			_place_above_keyboard()
 	if _recent_left > 0.0:
 		_recent_left -= delta
 		if _recent_left <= 0.0:
@@ -454,6 +499,8 @@ func _input(event: InputEvent) -> void:
 			_find_id = _found[posmod(from + (1 if down else -1), _found.size())]
 			_find_fresh = false
 		_refresh_finder()
+		if _finder_scroll != null and _find_at >= 0 and _find_at < _finder_list.get_child_count():
+			_finder_scroll.ensure_control_visible(_finder_list.get_child(_find_at) as Control)
 		return
 	var tapped := event is InputEventScreenTouch and event.is_pressed()
 	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
@@ -581,7 +628,8 @@ func _on_text_changed(text: String) -> void:
 ## Puts `emoji` where the caret is, in the place of the selected text if there is any (the field keeps its selection
 ## while an emoji slot has the focus). An emoji that would not fit changes nothing.
 func insert_emoji(emoji: String) -> void:
-	_focus_field()
+	if not _touch_enabled or _drawer != Drawer.EMOJI:
+		_focus_field()
 	if _field.has_ime_text():
 		_field.apply_ime()
 	var from := _field.get_selection_from_column() if _field.has_selection() else 0
@@ -609,8 +657,12 @@ func _toggle_drawer(which: Drawer) -> void:
 	set_finding(false)
 	_drawer = Drawer.NONE if _drawer == which else which
 	_refresh_layout()
-	if _drawer == Drawer.NONE or _touch_enabled:
+	if _drawer == Drawer.NONE:
 		_focus_field()
+	elif _touch_enabled:
+		if _field.has_ime_text():
+			_field.apply_ime()
+		_field.release_focus()
 
 
 func _refresh_layout() -> void:
@@ -623,15 +675,37 @@ func _refresh_layout() -> void:
 		_field.placeholder_text = TOUCH_PLACEHOLDER
 	else:
 		_field.placeholder_text = ROOM_PLACEHOLDER if _current == ROOM else PRIVATE_PLACEHOLDER
-	_refresh_prefix()
+	var left_in := _inset("left")
+	var right_in := _inset("right")
+	var bottom_in := _inset("bottom")
+	var view_size := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(640.0, 360.0)
+	var box_left := TOUCH_LEFT + left_in
+	var max_right := view_size.x - right_in - TOUCH_LEFT
+	var max_width := maxf(160.0, max_right - box_left)
+	var box_w := minf(TOUCH_WIDTH, max_width)
+	_emoji_drawer.columns = EMOJI_COLUMNS
+	if _touch_enabled and _drawer == Drawer.EMOJI:
+		var gap := float(_emoji_drawer.get_theme_constant(&"h_separation"))
+		var padding := get_theme_stylebox(&"panel", &"OnlinePanel").get_minimum_size().x
+		var full_width := EMOJI_COLUMNS * (TOUCH_BUTTON + gap) - gap + padding
+		box_w = minf(full_width, max_width)
+		_emoji_drawer.columns = clampi(floori((box_w - padding + gap) / (TOUCH_BUTTON + gap)), 1, EMOJI_COLUMNS)
+	var prefix_cap := minf(PREFIX_MAX, maxf(32.0, box_w - 190.0)) if (_touch_enabled and _open) else PREFIX_MAX
+	_refresh_prefix(prefix_cap)
 	_send.visible = _touch_enabled and _open
+	_send.custom_minimum_size = Vector2(TOUCH_BUTTON, TOUCH_BUTTON) if _touch_enabled else Vector2(56.0, 32.0)
+	if _touch_enabled:
+		_field.add_theme_constant_override(&"minimum_character_width", 1)
+	elif _field.has_theme_constant_override(&"minimum_character_width"):
+		_field.remove_theme_constant_override(&"minimum_character_width")
 	theme_type_variation = &"HudChip" if folded else &"OnlinePanel"
 	# On touch the Chat button opens the box, so the folded box has no key to show.
 	_hint.visible = folded and not _touch_enabled
 	var private := _talks.private_unread()
 	_private_unread.text = PRIVATE_UNREAD_FORMAT % private
 	_private_unread.visible = folded and private > 0
-	_private_unread.custom_minimum_size.y = TOUCH_BUTTON if _touch_enabled else 0.0
+	_private_unread.custom_minimum_size = Vector2(TOUCH_BUTTON, TOUCH_BUTTON) if _touch_enabled else Vector2.ZERO
+	_new_below.custom_minimum_size.y = TOUCH_BUTTON if _touch_enabled else 0.0
 	_input_row.visible = not folded
 	_refresh_drawer()
 	_refresh_finder()
@@ -639,7 +713,9 @@ func _refresh_layout() -> void:
 	# so that five of them fit on the screen.
 	_log.visible = _recent_left > 0.0 if folded else not (_finding or (_touch_enabled and _drawer != Drawer.NONE))
 	var grow := float(TEXT_LARGE) / TEXT_NORMAL if _text_large else 1.0
-	_log.custom_minimum_size = Vector2(RECENT_WIDTH, roundf(RECENT_HEIGHT * grow)) if folded \
+	var folded_max_w := maxf(120.0, view_size.x - LEFT - left_in - right_in - LEFT)
+	var folded_w := minf(RECENT_WIDTH, folded_max_w) if (_touch_enabled or left_in > 0.0 or right_in > 0.0) else RECENT_WIDTH
+	_log.custom_minimum_size = Vector2(folded_w, roundf(RECENT_HEIGHT * grow)) if folded \
 			else Vector2(0.0, TOUCH_LOG_HEIGHT if _touch_enabled else LOG_HEIGHT)
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE if folded else Control.MOUSE_FILTER_STOP
 	_log.get_v_scroll_bar().modulate.a = 0.0 if folded else 1.0
@@ -654,35 +730,47 @@ func _refresh_layout() -> void:
 		anchor_top = 0.0
 		anchor_bottom = 0.0
 		grow_vertical = Control.GROW_DIRECTION_END
-		offset_left = TOUCH_LEFT
-		offset_right = TOUCH_LEFT + TOUCH_WIDTH
+		custom_minimum_size.x = box_w
+		offset_left = box_left
+		offset_right = box_left + box_w
 		_place_above_keyboard()
 	else:
 		anchor_top = 1.0
 		anchor_bottom = 1.0
 		grow_vertical = Control.GROW_DIRECTION_BEGIN
-		offset_left = LEFT
-		offset_top = -8.0
+		custom_minimum_size.x = 0.0
+		var pad_left := LEFT + left_in
+		var pad_bottom := -8.0 - bottom_in
+		var open_w := minf(OPEN_WIDTH, folded_max_w)
+		offset_left = pad_left
+		offset_top = pad_bottom
 		# Folded, the box is as wide as what it shows.
-		offset_right = LEFT if folded else LEFT + OPEN_WIDTH
-		offset_bottom = -8.0
+		offset_right = pad_left if folded else pad_left + open_w
+		offset_bottom = pad_bottom
 	_refresh_focus()
 
 
-## Hangs the open box from the top edge; a keyboard that still reaches it takes its height from the log.
+## Hangs the open box from the top edge; a keyboard or bottom safe inset that still reaches it takes its height from the log.
 func _place_above_keyboard() -> void:
-	offset_top = TOUCH_TOP
-	offset_bottom = TOUCH_TOP
-	var vk_px := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
+	var top_offset := TOUCH_TOP + _inset("top")
+	offset_top = top_offset
+	offset_bottom = top_offset
+	var view_h := get_viewport().get_visible_rect().size.y if is_inside_tree() else 360.0
+	var usable_bottom := view_h - _inset("bottom") - TOUCH_TOP
+	var vk_px := _kb_height_px()
 	var screen_h := float(DisplayServer.window_get_size().y)
-	if vk_px <= 0 or screen_h <= 0.0:
+	if vk_px > 0 and screen_h > 0.0:
+		usable_bottom = minf(usable_bottom, view_h - float(vk_px) * view_h / screen_h - 6.0)
+	if _log.visible:
+		var rest := maxf(0.0, get_combined_minimum_size().y - _log.custom_minimum_size.y)
+		_log.custom_minimum_size.y = clampf(floorf(usable_bottom - top_offset - rest), TOUCH_LOG_MIN, TOUCH_LOG_HEIGHT)
+	elif _finder.visible and _finder_scroll != null and _finder_scroll.visible:
+		var content_h := _finder_list.get_combined_minimum_size().y
+		var rest := maxf(0.0, get_combined_minimum_size().y - _finder_scroll.custom_minimum_size.y)
+		_finder_scroll.custom_minimum_size.y = clampf(floorf(usable_bottom - top_offset - rest), minf(TOUCH_LOG_MIN, content_h), content_h)
+	else:
 		return
-	var view_h := get_viewport().get_visible_rect().size.y
-	var keyboard_top := view_h - float(vk_px) * view_h / screen_h
-	if not _log.visible:
-		return
-	var rest := get_combined_minimum_size().y - _log.custom_minimum_size.y
-	_log.custom_minimum_size.y = clampf(floorf(keyboard_top - 6.0 - TOUCH_TOP - rest), TOUCH_LOG_MIN, TOUCH_LOG_HEIGHT)
+	size.y = get_combined_minimum_size().y
 
 
 ## A room message; `unread` false for the player's own (it never counts as unread); `place` names where the speaker is
@@ -857,7 +945,7 @@ func _target_phrase(key: int) -> String:
 
 
 ## The prefix before the field: where a line goes, or "Tới" while a friend is asked for. A press does what Tab does.
-func _refresh_prefix() -> void:
+func _refresh_prefix(prefix_cap: float = PREFIX_MAX) -> void:
 	var private := _current != ROOM and not _finding
 	if _finding:
 		_prefix.text = FIND_PREFIX
@@ -866,14 +954,16 @@ func _refresh_prefix() -> void:
 	_prefix.tooltip_text = FIND_TOOLTIP
 	# A plain word under the keys; a button under a finger, which has no Tab.
 	_prefix.flat = not _touch_enabled
+	if _prefix is TouchHitButton:
+		(_prefix as TouchHitButton).touch_hit_enabled = _touch_enabled
 	var color := get_theme_color(&"whisper_color" if private or _finding else &"name_color", &"ChatLog")
 	for state in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
 		_prefix.add_theme_color_override(state, color)
-	# clip_text leaves the word out of the button's own size: as wide as the word, up to PREFIX_MAX.
+	# clip_text leaves the word out of the button's own size: as wide as the word, up to prefix_cap.
 	var font := _prefix.get_theme_font(&"font")
 	var wide := font.get_string_size(_prefix.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _prefix.get_theme_font_size(&"font_size")).x
 	wide += _prefix.get_theme_stylebox(&"normal").get_minimum_size().x
-	_prefix.custom_minimum_size = Vector2(minf(ceilf(wide), PREFIX_MAX), TOUCH_TARGET if _touch_enabled else 0.0)
+	_prefix.custom_minimum_size = Vector2(minf(ceilf(wide), prefix_cap), TOUCH_TARGET if _touch_enabled else 0.0)
 
 
 func _refresh_drawer() -> void:
@@ -883,13 +973,16 @@ func _refresh_drawer() -> void:
 	_quick_drawer.visible = _drawer == Drawer.QUICK
 	_quick_title.text = QUICK_FORMAT % _target_phrase(_current)
 	var reachable := _unreachable(_current).is_empty()
-	for button: Button in [_emoji, _quick] + _quick_row.get_children():
-		button.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
+	_emoji.custom_minimum_size = Vector2(TOUCH_BUTTON, TOUCH_BUTTON) if _touch_enabled else Vector2.ZERO
+	_quick.custom_minimum_size = Vector2(TOUCH_BUTTON, TOUCH_TARGET) if _touch_enabled else Vector2.ZERO
+	if _quick is TouchHitButton:
+		(_quick as TouchHitButton).touch_hit_enabled = _touch_enabled
 	for button: Button in _quick_row.get_children():
+		button.custom_minimum_size = Vector2(TOUCH_BUTTON, TOUCH_BUTTON) if _touch_enabled else Vector2.ZERO
 		button.disabled = not reachable
 	for slot: Button in _emoji_drawer.get_children():
-		slot.custom_minimum_size = TOUCH_EMOJI_SLOT if _touch_enabled else EMOJI_SLOT
-		slot.visible = not _touch_enabled or slot.get_index() < TOUCH_EMOJI
+		slot.custom_minimum_size = Vector2(TOUCH_BUTTON, TOUCH_BUTTON) if _touch_enabled else EMOJI_SLOT
+		slot.visible = not _touch_enabled or slot.get_index() < _emoji_drawer.columns * TOUCH_EMOJI_ROWS
 
 
 func _refresh_failed() -> void:
@@ -901,7 +994,7 @@ func _refresh_failed() -> void:
 	_failed_label.text = FAILED_TEXT if reason.is_empty() else FAILED_REASON_FORMAT % reason
 	_failed_label.tooltip_text = _failed_label.text
 	for button: Button in [_retry, _drop]:
-		button.custom_minimum_size.y = TOUCH_TARGET if _touch_enabled else 0.0
+		button.custom_minimum_size = Vector2(TOUCH_BUTTON, TOUCH_BUTTON) if _touch_enabled else Vector2.ZERO
 
 
 func _first_failed() -> Dictionary:

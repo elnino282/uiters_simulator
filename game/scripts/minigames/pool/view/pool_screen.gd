@@ -116,6 +116,8 @@ var _sent_shot: int = -1
 var _heard := Vector2i(-1, -1)
 var _pause_menu: Control
 var _how_to: Control
+var _base_offsets: Dictionary[String, Array] = {}
+var _safe_insets: Dictionary = {}
 @onready var table_view: PoolTableView = %Table
 @onready var hud: PoolHud = %HUD
 @onready var power_bar: PoolPowerBar = %PowerBar
@@ -125,6 +127,10 @@ var _how_to: Control
 
 
 func _ready() -> void:
+	for control: Control in [power_bar, spin_picker, aim_pad, %Pause as Control,
+			get_node_or_null("%Rerack") as Control]:
+		if control != null:
+			_base_offsets[control.name] = [control.offset_left, control.offset_top, control.offset_right, control.offset_bottom]
 	for scene: Array in [[PAUSE_SCENE, &"_pause_menu"], [HOW_TO_SCENE, &"_how_to"]]:
 		var node := (load(scene[0]) as PackedScene).instantiate() as Control
 		node.hide()
@@ -148,7 +154,42 @@ func _ready() -> void:
 		audio.name = "Audio"
 		add_child(audio)
 		audio.setup(load(SOUNDS_PATH) as PoolSounds, 1)
+	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
+	_apply_viewport_safe_area()
 	show_idle()
+
+
+func apply_safe_area(insets: Dictionary) -> void:
+	_safe_insets = insets.duplicate()
+	var left_in := maxf(0.0, float(insets.get("left", 0.0)))
+	var top_in := maxf(0.0, float(insets.get("top", 0.0)))
+	var right_in := maxf(0.0, float(insets.get("right", 0.0)))
+	var bottom_in := maxf(0.0, float(insets.get("bottom", 0.0)))
+	_shift_control(power_bar, left_in, top_in, left_in, -bottom_in)
+	_shift_control(spin_picker, -right_in, top_in, -right_in, top_in)
+	_shift_control(aim_pad, left_in, top_in, -right_in, -bottom_in)
+	_shift_control(%Pause as Control, -right_in, -bottom_in, -right_in, -bottom_in)
+	var rerack_dt := -16.0 - bottom_in if touch_enabled else -bottom_in
+	var rerack_db := 2.0 - bottom_in if touch_enabled else -bottom_in
+	_shift_control(get_node_or_null("%Rerack") as Control, left_in, rerack_dt, left_in, rerack_db)
+	if hud != null:
+		hud.apply_safe_area(insets)
+	if _touch_hud != null:
+		_touch_hud.apply_safe_area(insets)
+
+
+func _apply_viewport_safe_area() -> void:
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
+
+
+func _shift_control(control: Control, dl: float, dt: float, dr: float, db: float) -> void:
+	if control == null or not _base_offsets.has(control.name):
+		return
+	var base: Array = _base_offsets[control.name]
+	control.offset_left = float(base[0]) + dl
+	control.offset_top = float(base[1]) + dt
+	control.offset_right = float(base[2]) + dr
+	control.offset_bottom = float(base[3]) + db
 
 
 func _notification(what: int) -> void:
@@ -649,9 +690,13 @@ static func _plain(counts: Dictionary) -> Dictionary:
 func set_touch_enabled(on: bool) -> void:
 	touch_enabled = on
 	_refresh_touch_hud()
+	if not _base_offsets.is_empty():
+		apply_safe_area(_safe_insets)
 
 
 func _refresh_touch_hud() -> void:
+	if _pause_menu is VersusPause:
+		(_pause_menu as VersusPause).set_touch_enabled(touch_enabled)
 	if _touch_hud != null:
 		_touch_hud.set_active(touch_enabled and page == Page.LIVE and not menu_open and (_how_to == null or not _how_to.visible))
 	var pause_button := get_node_or_null("%Pause") as Control
@@ -720,7 +765,11 @@ func _input(event: InputEvent) -> void:
 		_refresh_touch_hud()
 	if _how_to != null and _how_to.visible:
 		return  # the controls page takes Esc itself
-	if event.is_action_pressed(&"pause") and not gone:
+	if event.is_action_pressed(&"pause"):
+		if gone:
+			leave_requested.emit()
+			get_viewport().set_input_as_handled()
+			return
 		if page == Page.LIVE and not menu_open:
 			_pause()
 			get_viewport().set_input_as_handled()

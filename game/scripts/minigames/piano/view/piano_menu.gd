@@ -38,12 +38,12 @@ const LENGTH_FORMAT := "%d:%02d"
 const META_FORMAT := "%s · %d nốt"
 const META_LETTER_FORMAT := " · Hạng %s"
 const ROW_HEIGHT := 32.0
-const TOUCH_ROW_HEIGHT := 40.0
-const TOUCH_BUTTON_HEIGHT := 32.0
+const TOUCH_ROW_HEIGHT := 44.0
 const PAGE := 6
 
 var charts: Array[PianoChart] = []
 var online: bool = false
+var settings: LocalSettings
 var library := PianoLibrary.new()
 ## One line for each of `charts`, in its order (the list shows them in the order of `_shown`).
 var _rows: Array[SongRow] = []
@@ -147,10 +147,38 @@ func _ready() -> void:
 	(%Duet as Button).pressed.connect(func() -> void: duet_requested.emit(song_id(), difficulty()))
 	(%Back as Button).pressed.connect(back_requested.emit)
 	(%TouchClose as Button).pressed.connect(back_requested.emit)
+	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
+	_apply_viewport_safe_area()
+
+
+func apply_safe_area(insets: Dictionary) -> void:
+	var left := float(insets.get("left", 0.0))
+	var top := float(insets.get("top", 0.0))
+	var right := float(insets.get("right", 0.0))
+	var bottom := float(insets.get("bottom", 0.0))
+	_inset_rect(get_node_or_null("Heading") as Control, left, top, right, -top)
+	_inset_rect(get_node_or_null("Top") as Control, left, top, right, -top)
+	_inset_rect(get_node_or_null("Card") as Control, left, top, 0.0, bottom)
+	_inset_rect(get_node_or_null("Detail") as Control, 0.0, top, right, bottom)
+
+
+func _apply_viewport_safe_area() -> void:
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
+
+
+static func _inset_rect(control: Control, left: float, top: float, right: float, bottom: float) -> void:
+	if control == null:
+		return
+	var base := MobilePlatform._base_offsets(control)
+	control.offset_left = float(base[0]) + left
+	control.offset_top = float(base[1]) + top
+	control.offset_right = float(base[2]) - right
+	control.offset_bottom = float(base[3]) - bottom
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT,
+			NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_EXIT_TREE] and is_node_ready():
 		_preview.stop()
 
 
@@ -162,8 +190,13 @@ func set_touch_enabled(on: bool) -> void:
 	(%Back as Control).visible = not on
 	(%TouchClose as Control).visible = on
 	_compose_bar.enabled = on
-	for button: Control in [%Search, %Easy, %Normal, %Hard, %Jam]:
-		TouchUi.apply_min_height(button, on, TOUCH_BUTTON_HEIGHT)
+	var detail_rows := get_node("Detail/Rows") as VBoxContainer
+	if on:
+		detail_rows.add_theme_constant_override(&"separation", 1)
+	else:
+		detail_rows.remove_theme_constant_override(&"separation")
+	for target: Control in [%Search, %Easy, %Normal, %Hard, %Jam, %Play, %Duet]:
+		TouchUi.apply_min_height(target, on)
 	for row in _rows:
 		row.custom_minimum_size.y = _row_height()
 
@@ -296,6 +329,10 @@ static func length_text(chart: PianoChart) -> String:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		TouchSettings.note_touch_event(event)
+		if settings != null:
+			set_touch_enabled(TouchSettings.is_enabled(settings))
 	if not is_visible_in_tree() or event.is_echo():
 		return
 	if event.is_action_pressed(&"pause"):

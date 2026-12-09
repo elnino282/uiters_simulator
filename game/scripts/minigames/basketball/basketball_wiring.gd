@@ -164,6 +164,7 @@ func _show_result(summary: Dictionary) -> void:
 	var weak_name := played.params.spot_name(int(weak.spot)) if not weak.is_empty() else ""
 	var result := RESULT.instantiate() as ShootoutResult
 	_swap(result)
+	result.set_touch_enabled(TouchSettings.is_enabled(settings))
 	result.show_summary(summary, new_record, has_item.call(ShootoutRules.HEADBAND_ITEM))
 	result.show_online(is_online())
 	if player_look.is_valid():

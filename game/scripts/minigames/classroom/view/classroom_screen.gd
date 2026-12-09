@@ -160,6 +160,9 @@ var _clip_reveal: Dictionary = {}
 var _grades: Dictionary = {}
 var _grade_rows: VBoxContainer
 var _result_board: PianoBoard
+var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
+var _layouts: Array[Callable] = []
+var _fit_top_cb: Callable = Callable()
 
 
 func _ready() -> void:
@@ -179,7 +182,43 @@ func _ready() -> void:
 	_teacher_bar.add_child(_teacher_label)
 	_teacher_bar.hide()
 	add_child(_teacher_bar)
+	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
+	_apply_viewport_safe_area()
 	show_waiting()
+
+
+## Applies display-cutout safe-area insets non-cumulatively across every classroom phase and button.
+func apply_safe_area(insets: Dictionary) -> void:
+	_safe_insets = insets
+	_layout_teacher_bar()
+	for fn: Callable in _layouts:
+		if fn.is_valid():
+			fn.call()
+
+
+func _apply_viewport_safe_area() -> void:
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
+
+
+func _inset(side: String) -> float:
+	return float(_safe_insets.get(side, 0.0))
+
+
+func _register_layout(fn: Callable) -> void:
+	_layouts.append(fn)
+	fn.call()
+
+
+func _layout_teacher_bar() -> void:
+	if _teacher_bar == null:
+		return
+	var left := _inset("left")
+	var right := _inset("right")
+	var bottom := _inset("bottom")
+	var w := maxf(160.0, 536.0 - left - right)
+	_teacher_bar.position = Vector2(96.0 + left, 337.0 - bottom)
+	_teacher_bar.custom_minimum_size = Vector2(w, 20.0)
+	_teacher_bar.size.x = w
 
 
 func _process(delta: float) -> void:
@@ -293,6 +332,8 @@ func _show_status(text: String, face: Color, ink: Color) -> void:
 	var chip := _status_label.get_parent() as PanelContainer
 	chip.add_theme_stylebox_override(&"panel", _flat(face, INK, 3))
 	chip.show()
+	if _fit_top_cb.is_valid():
+		_fit_top_cb.call()
 
 
 ## An answer that was not picked keeps its letter and text, in the opaque locked colours (no alpha, UI_STYLE §1).
@@ -353,6 +394,9 @@ func sync_clock(new_state: Dictionary) -> void:
 func show_waiting() -> void:
 	_clear()
 	var panel := _panel(Rect2(8, 12, 150, 70))
+	var frame := panel.get_parent() as Control
+	_register_layout(func() -> void:
+		frame.position = Vector2(8.0 + _inset("left"), 12.0 + _inset("top")))
 	panel.add_child(_label("Lớp học", &"OnlineTitle"))
 	panel.add_child(_label("Đang vào chỗ…", &"OnlineMeta"))
 	_leave_hint()
@@ -404,7 +448,8 @@ func show_choices(payload: Dictionary) -> void:
 		_show_question_frame(int(payload.get("hand_ms", 0)), "Biết thì giơ tay để trả lời. Chưa biết thì lát nữa đoán bạn mình Đúng hay Sai.")
 	else:
 		_mode = &"tap"
-		_show_question_frame(int(payload.get("answer_ms", 0)), "Chọn đáp án: phím 1–4 hoặc bấm chuột")
+		_show_question_frame(int(payload.get("answer_ms", 0)),
+				"Chạm đáp án bên dưới" if _touch_enabled() else "Chọn đáp án: phím 1–4 hoặc bấm chuột")
 
 
 ## Round 2: whose hands are up, in order (sent to the whole room).
@@ -468,6 +513,9 @@ func show_roll_call(payload: Dictionary) -> void:
 	if payload.has("done"):
 		return
 	var panel := _panel(Rect2(170, 248, 300, 80))
+	var frame := panel.get_parent() as Control
+	_register_layout(func() -> void:
+		frame.position = Vector2(clampf(170.0, 8.0 + _inset("left"), 632.0 - _inset("right") - 300.0), 248.0 - _inset("bottom")))
 	panel.add_child(_chip("Điểm danh bất chợt!", BRICK, PANEL))
 	var names: Array = payload.get("names", [])
 	var called := _label("Thầy gọi: %s" % ", ".join(PackedStringArray(names)), &"UiInkLabel")
@@ -492,6 +540,12 @@ func show_podium(payload: Dictionary) -> void:
 	_clear()
 	_mode = &"wait"
 	var panel := _panel(Rect2(140, 30, 360, 250))
+	var frame := panel.get_parent() as Control
+	_register_layout(func() -> void:
+		var top_inset := _inset("top")
+		var bottom_inset := _inset("bottom")
+		frame.position = Vector2(clampf(140.0, 8.0 + _inset("left"), 632.0 - _inset("right") - 360.0),
+				clampf(30.0 + top_inset, 8.0 + top_inset, 360.0 - 8.0 - bottom_inset - 250.0)))
 	panel.add_child(_label(PODIUM_TITLE, &"OnlineHeading"))
 	panel.add_child(_label(_subject_name, &"OnlineMeta"))
 	var top: Array = payload.get("top", [])
@@ -587,6 +641,7 @@ func show_reveal(payload: Dictionary) -> void:
 func _show_reveal_round1(payload: Dictionary) -> void:
 	_clear()
 	var panel := _panel(Rect2(13, 6, 330, 236))
+	var frame := panel.get_parent() as Control
 	var chips := HBoxContainer.new()
 	chips.add_child(_chip("Hiệp 1 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	chips.add_child(_chip("Đáp án", GOOD, PANEL))
@@ -597,9 +652,15 @@ func _show_reveal_round1(payload: Dictionary) -> void:
 	var counts: Array = payload.get("counts", [0, 0, 0, 0])
 	var everyone := maxi(counts.reduce(func(a: int, b: int) -> int: return a + b, 0), 1)
 	var right := int(payload.get("answer", -1))
+	var bars: Array[ProgressBar] = []
 	for index in ClassQuestion.CHOICES:
 		var share := float(counts[index]) / everyone
-		panel.add_child(_reveal_row(index, share, index == right))
+		var row := _reveal_row(index, share, index == right)
+		for child in row.get_children():
+			if child is ProgressBar:
+				bars.append(child as ProgressBar)
+		panel.add_child(row)
+	_bind_reveal_layout(frame, bars)
 	panel.add_child(_verdict_line(payload))
 	_add_why(panel, str(payload.get("why", "")))
 	_leave_hint()
@@ -622,6 +683,15 @@ func _show_clip_reveal(payload: Dictionary) -> void:
 	_clear()
 	_clip_ms = Time.get_ticks_msec()
 	var panel := _panel(Rect2(26, 12, 588, 150))
+	var frame := panel.get_parent() as Control
+	_register_layout(func() -> void:
+		var q_left := maxf(26.0, 8.0 + _inset("left"))
+		var q_right := minf(614.0, 632.0 - _inset("right"))
+		var q_w := maxf(240.0, q_right - q_left)
+		frame.position = Vector2(q_left, 12.0 + _inset("top"))
+		frame.custom_minimum_size = Vector2(q_w, 150.0)
+		if frame.size.y > 0.0 and not is_equal_approx(frame.size.x, q_w):
+			frame.reset_size())
 	var chips := HBoxContainer.new()
 	chips.add_child(_chip("Hiệp 1 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	var right := int(payload.get("answer", -1))
@@ -652,6 +722,7 @@ static func reduced_motion(stored: LocalSettings) -> bool:
 func _show_reveal_round2(payload: Dictionary) -> void:
 	_clear()
 	var panel := _panel(Rect2(13, 6, 330, 236))
+	_bind_reveal_layout(panel.get_parent() as Control, [])
 	var chips := HBoxContainer.new()
 	chips.add_child(_chip("Hiệp 2 · Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	chips.add_child(_chip("Đáp án", GOOD, PANEL))
@@ -712,6 +783,14 @@ func show_board(payload: Dictionary) -> void:
 		_show_reveal_round1(_clip_reveal)
 		_clip_reveal = {}
 	var panel := _panel(Rect2(353, 6, 274, 236))
+	var frame := panel.get_parent() as Control
+	_register_layout(func() -> void:
+		var b_right := minf(627.0, 632.0 - _inset("right"))
+		var b_w := maxf(180.0, b_right - 353.0)
+		frame.position = Vector2(353.0, 6.0 + _inset("top"))
+		frame.custom_minimum_size = Vector2(b_w, 236.0)
+		if frame.size.y > 0.0 and not is_equal_approx(frame.size.x, b_w):
+			frame.reset_size())
 	panel.add_child(_label("Bảng tạm · sau câu %d/%d" % [int(payload.get("number", 0)), int(payload.get("total", 0))], &"OnlineTitle"))
 	_board_rows(panel, payload)
 
@@ -749,11 +828,33 @@ func show_result(payload: Dictionary) -> void:
 	_layer.add_child(_result_board)
 	_result_board.show_song(_subject_name, "Lớp học", true)
 	_missed = payload.get("missed", [])
+	var review: Button = null
 	if not _missed.is_empty():
-		var review := _button(review_text(_missed.size()), review_requested.emit)
+		review = _button(review_text(_missed.size()), review_requested.emit)
 		review.position = Vector2(382, 262)
 		review.size = Vector2(250, 0)
 		_layer.add_child(review)
+	var result_frame := panel.get_parent() as Control
+	var board := _result_board
+	var place_result := func() -> void:
+		var y := 14.0 + _inset("top")
+		var r := _inset("right")
+		var l := _inset("left")
+		var b := _inset("bottom")
+		var b_x := 382.0 - r
+		var p_x := clampf(88.0 - r, 8.0 + l, b_x - 286.0 - 8.0)
+		result_frame.position = Vector2(p_x, y)
+		board.position = Vector2(b_x, y)
+		if review != null:
+			var rev_h := maxf(review.size.y, 44.0 if _touch_enabled() else 33.0)
+			var max_rev_y := 352.0 - b - rev_h
+			var rev_y := clampf(board.position.y + board.size.y + 6.0, 262.0, max_rev_y)
+			var rev_w := maxf(180.0, minf(250.0, 632.0 - r - b_x))
+			review.position = Vector2(b_x, rev_y)
+			review.size.x = rev_w
+	_register_layout(place_result)
+	if review != null:
+		board.resized.connect(place_result)
 	var next := HBoxContainer.new()
 	next.add_child(_label("Buổi mới sau", &"OnlineMeta"))
 	_countdown_label = _label("", &"OnlineMeta")
@@ -774,6 +875,16 @@ func show_review() -> void:
 	_mode = &"wait"
 	_teacher_bar.hide()
 	var panel := _panel(Rect2(100, 14, 440, 200))
+	var review_frame := panel.get_parent() as Control
+	_register_layout(func() -> void:
+		var l := _inset("left")
+		var r := _inset("right")
+		var w := minf(440.0, maxf(240.0, 624.0 - l - r))
+		var x := clampf(100.0 + (l - r) * 0.5, 8.0 + l, 632.0 - r - w)
+		review_frame.position = Vector2(x, 14.0 + _inset("top"))
+		review_frame.custom_minimum_size = Vector2(w, 200.0)
+		if review_frame.size.y > 0.0 and not is_equal_approx(review_frame.size.x, w):
+			review_frame.reset_size())
 	panel.add_child(_label(review_text(_missed.size()), &"OnlineTitle"))
 	panel.add_child(_label("Bạn đã rời ghế nên cứ xem thong thả.", &"OnlineMeta"))
 	for missed: Dictionary in _missed:
@@ -796,6 +907,7 @@ func _show_lobby() -> void:
 		_show_watch_bar()
 		return
 	var panel := _panel(Rect2(8, 12, 150, 190))
+	var left_frame := panel.get_parent() as Control
 	panel.add_child(_label("Lớp học", &"OnlineTitle"))
 	panel.add_child(_label("Phòng CLC · Tòa C", &"OnlineMeta"))
 	var day := int(state.get("weekday", -1))
@@ -832,6 +944,11 @@ func _show_lobby() -> void:
 			watch.grab_focus.call_deferred()
 	# Sổ điểm (C7, the right column of screen 25): the player's grade book of today's subject.
 	_grade_rows = _panel(Rect2(456, 12, 176, 110))
+	var grade_frame := _grade_rows.get_parent() as Control
+	_register_layout(func() -> void:
+		var top_inset := _inset("top")
+		left_frame.position = Vector2(8.0 + _inset("left"), 12.0 + top_inset)
+		grade_frame.position = Vector2(456.0 - _inset("right"), 12.0 + top_inset))
 	_fill_grades()
 	_leave_hint()
 
@@ -840,6 +957,8 @@ func _show_lobby() -> void:
 func _show_watch_bar() -> void:
 	var bar := HBoxContainer.new()
 	bar.position = Vector2(8, 8)
+	_register_layout(func() -> void:
+		bar.position = Vector2(8.0 + _inset("left"), 8.0 + _inset("top")))
 	var line := _chip(late_text(state), PANEL, INK)
 	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_child(line)
@@ -906,11 +1025,13 @@ func _fill_grades() -> void:
 func _show_question_frame(duration_ms: int, hint: String, big: bool = false) -> void:
 	_clear()
 	var panel := _panel(Rect2(26, 12, 588, 138))
+	var frame := panel.get_parent() as Control
 	var top := HBoxContainer.new()
 	top.add_child(_chip("Hiệp %d · %s" % [_round, ROUND_NAMES.get(_round, "")], HIGHLIGHT, INK))
 	top.add_child(_chip("Câu %d/%d" % [number, _total], HIGHLIGHT, INK))
 	# The golden question (C6, screen 30) wears its own chip instead of the subject's, in ink with gold letters.
-	top.add_child(_chip(GOLDEN_CHIP, INK, HIGHLIGHT) if _golden else _chip(_subject_name, HIGHLIGHT, INK))
+	var subject_chip := _chip(GOLDEN_CHIP, INK, HIGHLIGHT) if _golden else _chip(_subject_name, HIGHLIGHT, INK)
+	top.add_child(subject_chip)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
@@ -921,7 +1042,8 @@ func _show_question_frame(duration_ms: int, hint: String, big: bool = false) -> 
 	_countdown_label.add_theme_color_override(&"font_color", BRICK)
 	top.add_child(_countdown_label)
 	panel.add_child(top)
-	panel.add_child(_label(_question_text, _question_variation(_question_text) if _clip.is_empty() else &"OnlineTitle", true))
+	var q_label := _label(_question_text, _question_variation(_question_text) if _clip.is_empty() else &"OnlineTitle", true)
+	panel.add_child(q_label)
 	if not _clip.is_empty():
 		panel.add_child(_projector(1))
 	_timer_bar = ProgressBar.new()
@@ -995,9 +1117,92 @@ func _show_question_frame(duration_ms: int, hint: String, big: bool = false) -> 
 	elif _mode == &"answer":
 		_tally_label = _chip_label("Cả lớp đoán: Đúng 0 · Sai 0")
 		chips.add_child(_tally_label.get_parent())
+	var tiles_copy := _tiles.duplicate()
+	var guesses_copy := _guess_buttons.duplicate()
+	var hand_ref := _hand_button
+	_fit_top_cb = func() -> void:
+		_fit_question_top(frame, top, subject_chip)
+	_register_layout(func() -> void:
+		_layout_question_frame(frame, q_label, chips, touch, hand_ref, guesses_copy, tiles_copy, top, subject_chip))
 	if _round == 2:
 		_show_hand_list()
 	_leave_hint()
+
+
+func _fit_question_top(frame: Control, top: HBoxContainer, subject_chip: PanelContainer) -> void:
+	if not is_instance_valid(frame) or not is_instance_valid(top) or not is_instance_valid(subject_chip):
+		return
+	var q_width := frame.custom_minimum_size.x
+	var subject_label := subject_chip.get_child(0) as Label
+	subject_label.clip_text = false
+	subject_label.custom_minimum_size.x = 0.0
+	var top_overflow := top.get_combined_minimum_size().x - (q_width - 20.0)
+	if top_overflow > 0.0:
+		subject_label.clip_text = true
+		subject_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		subject_label.custom_minimum_size.x = maxf(48.0, subject_chip.get_combined_minimum_size().x - top_overflow - 8.0)
+
+
+func _layout_question_frame(frame: Control, q_label: Label, chips: Control, touch: bool,
+		hand: Button, guesses: Array[Button], tiles: Array[Button], top: HBoxContainer, subject_chip: PanelContainer) -> void:
+	var left := _inset("left")
+	var top_inset := _inset("top")
+	var right := _inset("right")
+	var bottom := _inset("bottom")
+	var q_left := maxf(26.0, 8.0 + left)
+	var q_right := minf(614.0, 632.0 - right)
+	var q_width := maxf(240.0, q_right - q_left)
+	frame.position = Vector2(q_left, 12.0 + top_inset)
+	frame.custom_minimum_size = Vector2(q_width, 138.0)
+	_fit_question_top(frame, top, subject_chip)
+	if frame.size.y > 0.0 and not is_equal_approx(frame.size.x, q_width):
+		frame.reset_size()
+	if _clip.is_empty():
+		q_label.theme_type_variation = _question_variation(_question_text, q_width - 22.0)
+
+	var is_guess := _mode == &"guess"
+	var t_left := maxf(30.0, 8.0 + left)
+	var t_right := minf(620.0 if (touch or is_guess) else 610.0, 632.0 - right)
+	var gap := 10.0 if touch else 20.0
+	var tile_w := floorf((t_right - t_left - gap) * 0.5)
+	var tile_h := 42.0 if touch else 40.0
+	var row_step := 46.0 if is_guess else 50.0
+	var tiles_top := 160.0 if is_guess else 194.0
+	if top_inset > 0.0 or bottom > 0.0:
+		var panel_bottom := 12.0 + top_inset + maxf(138.0, frame.size.y) + 8.0
+		var bottom_cap := (258.0 - bottom - 4.0) if is_guess else ((284.0 - bottom - 4.0) if (hand != null and touch) else (314.0 - bottom - 4.0))
+		var max_top := bottom_cap - (tile_h + row_step)
+		tiles_top = clampf(tiles_top + top_inset - bottom, panel_bottom, max_top) if max_top >= panel_bottom else max_top
+	for index in tiles.size():
+		var tile := tiles[index]
+		tile.position = Vector2(t_left + (index % 2) * (tile_w + gap), tiles_top + floorf(index * 0.5) * row_step)
+		tile.size = Vector2(tile_w, tile_h)
+		var opt := tile.get_node_or_null("OptionText") as Label
+		if opt != null:
+			opt.size.x = tile_w - (44.0 if touch else 60.0)
+		var kh := tile.get_node_or_null("KeyHint") as Label
+		if kh != null:
+			kh.position.x = tile_w - 20.0
+
+	chips.position = Vector2((98.0 if touch else 30.0) + left, (318.0 if touch else 316.0) - bottom)
+	if hand != null:
+		hand.position = Vector2((560.0 if touch else 424.0) - right, (284.0 if touch else 298.0) - bottom)
+	for index in guesses.size():
+		guesses[index].position = Vector2(t_left + index * (tile_w + gap), 258.0 - bottom)
+		guesses[index].size = Vector2(tile_w, 46.0)
+
+
+func _bind_reveal_layout(frame: Control, bars: Array[ProgressBar]) -> void:
+	_register_layout(func() -> void:
+		var r_left := maxf(13.0, 8.0 + _inset("left"))
+		var r_w := maxf(200.0, 343.0 - r_left)
+		var bar_w := clampf(110.0 - (330.0 - r_w), 64.0, 110.0)
+		for bar in bars:
+			bar.custom_minimum_size.x = bar_w
+		frame.position = Vector2(r_left, 6.0 + _inset("top"))
+		frame.custom_minimum_size = Vector2(r_w, 236.0)
+		if frame.size.y > 0.0 and not is_equal_approx(frame.size.x, r_w):
+			frame.reset_size())
 
 
 ## Round 2: the hands up, in order, on the chip beside the score; the player's own button says its place.
@@ -1037,6 +1242,7 @@ func _tile(index: int, text: String) -> Button:
 	icon.draw.connect(_draw_shape.bind(icon, index))
 	tile.add_child(icon)
 	var label := _label("%s  %s" % [LETTERS[index], text], &"OnlineTitle")
+	label.name = "OptionText"
 	label.add_theme_color_override(&"font_color", TILE_INK[index])
 	label.position = Vector2(34, 9 if touch else 8)
 	label.size = Vector2(246 if touch else 220, 24)
@@ -1044,6 +1250,7 @@ func _tile(index: int, text: String) -> Button:
 	tile.add_child(label)
 	if not touch:
 		var key := _label(str(index + 1), &"OnlineTitle")
+		key.name = "KeyHint"
 		key.add_theme_color_override(&"font_color", TILE_INK[index])
 		key.position = Vector2(260, 8)
 		tile.add_child(key)
@@ -1125,10 +1332,12 @@ func _leave_hint() -> void:
 		leave_btn.theme_type_variation = &"OnlineButton"
 		leave_btn.text = "Rời lớp"
 		leave_btn.focus_mode = Control.FOCUS_NONE
-		leave_btn.position = Vector2(8, 314)
-		leave_btn.size = Vector2(82, 38)
+		leave_btn.position = Vector2(8, 308)
+		leave_btn.size = Vector2(82, 44)
 		leave_btn.pressed.connect(leave_requested.emit)
 		_layer.add_child(leave_btn)
+		_register_layout(func() -> void:
+			leave_btn.position = Vector2(8.0 + _inset("left"), 308.0 - _inset("bottom")))
 		return
 	var hint := HBoxContainer.new()
 	hint.position = Vector2(8, 336)
@@ -1136,6 +1345,8 @@ func _leave_hint() -> void:
 	var text := _label("Rời lớp", &"MinigameHudLabel")
 	hint.add_child(text)
 	_layer.add_child(hint)
+	_register_layout(func() -> void:
+		hint.position = Vector2(8.0 + _inset("left"), 336.0 - _inset("bottom")))
 
 
 ## A button of the panels; `pressed` may be empty (connected by the caller).
@@ -1156,6 +1367,8 @@ func _touch_enabled() -> bool:
 
 
 func _clear() -> void:
+	_layouts.clear()
+	_fit_top_cb = Callable()
 	for child in _layer.get_children():
 		_layer.remove_child(child)
 		child.queue_free()
@@ -1234,10 +1447,10 @@ func _flat(face: Color, border: Color, margin: int = 0) -> StyleBoxFlat:
 
 
 ## The question uses the medium high-DPI subheading (16 px Bold) when it fits two rows, else OnlineTitle (12 px Bold).
-func _question_variation(text: String) -> StringName:
+func _question_variation(text: String, max_width: float = QUESTION_WIDTH) -> StringName:
 	var sub := get_theme_font(&"font", &"OnlineSubheading")
 	var width := sub.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size(&"font_size", &"OnlineSubheading")).x
-	return &"OnlineSubheading" if width <= QUESTION_WIDTH * 1.9 else &"OnlineTitle"
+	return &"OnlineSubheading" if width <= max_width * 1.9 else &"OnlineTitle"
 
 
 ## "07": the seconds of a question's countdown.

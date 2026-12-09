@@ -34,10 +34,13 @@ func _ready() -> void:
 	set_online_enabled(false)
 
 
-## Adapts Back button and touch-wording copy ("Phím bấm" -> "Nút bấm") on touch screens (Figma A32/A36).
+## Adapts Back button, >= 44 px action buttons, and touch-wording copy ("Phím bấm" -> "Nút bấm") on touch screens (Figma A32/A36).
 func set_touch_enabled(on: bool) -> void:
 	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
 			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
+	for path: String in ["%Npc1v1", "%Friend1v1", "%Tutorial", "%Quick", "%OfferNo", "%OfferYes", "%OfferQuick",
+			"%Drill", "%PlayNow", "%FirstShot"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 	for path: String in ["TutorialCard/Row/Text/Line1", "Offer/Center/Card/Rows/Line"]:
 		var label := get_node_or_null(path) as Label
 		if label == null:
@@ -53,7 +56,7 @@ func _bind_card_tap(card_name: String, button: Button) -> void:
 	if card == null or button == null:
 		return
 	var on_gui := func(event: InputEvent, source: Control) -> void:
-		if button.disabled:
+		if button.disabled or event.device == InputEvent.DEVICE_ID_EMULATION:
 			return
 		var tapped := event is InputEventScreenTouch and event.is_pressed()
 		var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()

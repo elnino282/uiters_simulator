@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="5_key"]
 [ext_resource type="Script" path="res://scripts/ui/ui_progress_bar.gd" id="6_bar"]
 [ext_resource type="Script" path="res://scripts/ui/friends_page.gd" id="7_friends"]
+[ext_resource type="Script" path="res://scripts/ui/touch/touch_hit_button.gd" id="8_touch_hit"]
 
 [node name="GameMenu" type="Control"]
 layout_mode = 3
@@ -598,6 +599,7 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Khôi phục mặc định"
+script = ExtResource("8_touch_hit")
 
 [node name="Privacy" type="Button" parent="Settings/Columns/Left/Buttons"]
 unique_name_in_owner = true
@@ -605,6 +607,7 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Quyền riêng tư"
+script = ExtResource("8_touch_hit")
 
 [node name="Status" type="Label" parent="Settings/Columns/Left/Buttons"]
 unique_name_in_owner = true
@@ -798,6 +801,7 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Hiệu chỉnh"
+script = ExtResource("8_touch_hit")
 
 [node name="MotionRow" type="HBoxContainer" parent="Settings/Columns/Right"]
 layout_mode = 2
@@ -845,6 +849,7 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Đổi phòng"
+script = ExtResource("8_touch_hit")
 
 [node name="Logout" type="Button" parent="Settings/Columns/Right/AccountRow"]
 unique_name_in_owner = true
@@ -852,6 +857,7 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Đăng xuất"
+script = ExtResource("8_touch_hit")
 
 [node name="PrivacyInfo" type="VBoxContainer" parent="Settings"]
 unique_name_in_owner = true

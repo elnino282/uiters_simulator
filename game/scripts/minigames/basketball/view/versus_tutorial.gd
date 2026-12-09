@@ -17,6 +17,7 @@ signal exit_requested
 
 const COURSE: TutorialCourse = preload("res://data/minigames/basketball/tutorial_course.tres")
 const DEMO_LABEL := "XEM MẪU · Enter bỏ qua"
+const DEMO_LABEL_TOUCH := "XEM MẪU"
 const PLAY_LABEL := "ĐẾN LƯỢT BẠN"
 const STEP_FORMAT := "Chương %d · Bài %d/%d"
 const PROGRESS_FORMAT := "%s: %d/%d"
@@ -44,6 +45,7 @@ const FEEDBACK_GAP := 6.0
 ## A key cap not pressed now is drawn faded.
 const KEY_DIM := Color(1, 1, 1, 0.5)
 const KEY_BITS := {"W": Intent.JUMP, "J": Intent.THROW, "S": Intent.DOWN, "Shift": Intent.DASH, "I": Intent.SUPER}
+const TOUCH_KEYS := {"A": "←", "D": "→", "W": "Nhảy", "S": "Thủ", "Shift": "Lướt", "I": "Siêu"}
 const GOOD := Color("a4bb72")
 const BAD := Color("e5ac69")
 const DEMO_COLOUR := Color("e5ac69")
@@ -80,6 +82,7 @@ var _demo_ticks: int = 0
 var _flash: String = ""
 var _flash_good: bool = false
 var _flash_ticks: int = 0
+var _touch_enabled: bool = false
 
 @onready var screen: VersusScreen = %Screen
 
@@ -101,6 +104,26 @@ func _ready() -> void:
 	(%SkipDemo as Button).pressed.connect(skip_demo)
 	(%PauseMenu as Control).hide()
 	(%Done as Control).hide()
+	_apply_touch_buttons()
+
+
+## Adapts tutorial & quick-start action buttons (>= 44 px) and removes keyboard hints on touch screens.
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	if is_node_ready():
+		_apply_touch_buttons()
+		if not lessons.is_empty():
+			_refresh_panel()
+
+
+func _is_touch() -> bool:
+	return _touch_enabled or TouchSettings.is_enabled(screen.settings if screen != null else null)
+
+
+func _apply_touch_buttons() -> void:
+	var on := _is_touch()
+	for path: String in ["%SkipDemo", "%Resume", "%Replay", "%Skip", "%Chapters", "%Leave", "%Next", "%Play", "%DoneChapters"]:
+		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 
 
 ## Opens chapter `chapter_index` at its first lesson.
@@ -127,6 +150,7 @@ func start_quick(rng_seed: int = 1) -> void:
 
 func _begin(course_lessons: Array[TutorialLesson], rng_seed: int) -> void:
 	lessons = course_lessons
+	_apply_touch_buttons()
 	(%Done as Control).hide()
 	(%Panel as Control).show()
 	if screen.sim == null:
@@ -324,19 +348,27 @@ func _build_keys() -> void:
 
 func _refresh_panel() -> void:
 	var current := lesson()
+	var touch := _is_touch()
 	(%Step as Label).text = QUICK_STEP_FORMAT % [index + 1, lessons.size()] if quick else STEP_FORMAT % [chapter + 1, index + 1, lessons.size()]
 	(%Title as Label).text = current.title
 	var demo := phase == Phase.DEMO
-	(%Phase as Label).text = DEMO_LABEL if demo else PLAY_LABEL
+	var demo_text := DEMO_LABEL_TOUCH if touch else DEMO_LABEL
+	(%Phase as Label).text = demo_text if demo else PLAY_LABEL
 	(%Phase as Label).add_theme_color_override(&"font_color", DEMO_COLOUR if demo else PLAY_COLOUR)
 	(%SkipDemo as Button).visible = demo
-	(%Instruction as Label).text = current.instruction
+	(%Instruction as Label).text = current.touch_instruction if touch and not current.touch_instruction.is_empty() else current.instruction
 	(%Progress as Label).text = PROGRESS_FORMAT % [current.goal_label, rules.count if not demo else 0, current.goal_count]
 	(%Hint as Label).visible = not demo and rules.hint_shown() and not current.hint.is_empty()
-	(%Hint as Label).text = HINT_FORMAT % current.hint
+	(%Hint as Label).text = HINT_FORMAT % (_touch_hint(current.hint, current) if touch else current.hint)
 	var held: Intent = screen.last_intents[0] if not screen.last_intents.is_empty() else Intent.new()
-	for cap: Node in (%Keys as HBoxContainer).get_children():
-		(cap as Control).modulate = Color.WHITE if key_pressed((cap as KeyCap).text, held) else KEY_DIM
+	var caps := (%Keys as HBoxContainer).get_children()
+	for i in caps.size():
+		var key := current.keys[i]
+		var cap := caps[i] as KeyCap
+		var shown := _touch_key(key, current) if touch else key
+		if cap.text != shown:
+			cap.text = shown
+		cap.modulate = Color.WHITE if key_pressed(key, held) else KEY_DIM
 
 
 ## Whether the key cap `key` is pressed in `held`.
@@ -377,3 +409,21 @@ func _draw_feedback() -> void:
 ## What the feedback says now (tests read it).
 func feedback() -> String:
 	return _flash if _flash_ticks > 0 else ""
+
+
+static func _touch_key(key: String, current: TutorialLesson) -> String:
+	if key == "J":
+		return "Cướp" if current.goal in [&"steal", &"air_steal"] else "Ném"
+	return str(TOUCH_KEYS.get(key, key))
+
+
+static func _touch_hint(text: String, current: TutorialLesson) -> String:
+	var j_name := "Cướp" if current.goal in [&"steal", &"air_steal"] else "Ném"
+	return text \
+			.replace("thả J ", "thả nút %s " % j_name) \
+			.replace("Thả J ", "Thả nút %s " % j_name) \
+			.replace("giữ J ", "giữ nút %s " % j_name) \
+			.replace("bấm J", "chạm %s" % j_name) \
+			.replace("Bấm I ", "Chạm Siêu ") \
+			.replace("Giữ S ", "Giữ nút Thủ ") \
+			.replace("giữ S,", "giữ Thủ,")
