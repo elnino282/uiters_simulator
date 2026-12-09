@@ -115,6 +115,7 @@ var _heard := Vector2i(-1, -1)
 var _pause_menu: Control
 var _how_to: Control
 var _base_offsets: Dictionary[String, Array] = {}
+var _safe_insets: Dictionary = {}
 @onready var table_view: PoolTableView = %Table
 @onready var hud: PoolHud = %HUD
 @onready var power_bar: PoolPowerBar = %PowerBar
@@ -124,7 +125,8 @@ var _base_offsets: Dictionary[String, Array] = {}
 
 
 func _ready() -> void:
-	for control: Control in [power_bar, spin_picker, aim_pad, %Pause as Control]:
+	for control: Control in [power_bar, spin_picker, aim_pad, %Pause as Control,
+			get_node_or_null("%Rerack") as Control]:
 		if control != null:
 			_base_offsets[control.name] = [control.offset_left, control.offset_top, control.offset_right, control.offset_bottom]
 	for scene: Array in [[PAUSE_SCENE, &"_pause_menu"], [HOW_TO_SCENE, &"_how_to"]]:
@@ -156,6 +158,7 @@ func _ready() -> void:
 
 
 func apply_safe_area(insets: Dictionary) -> void:
+	_safe_insets = insets.duplicate()
 	var left_in := maxf(0.0, float(insets.get("left", 0.0)))
 	var top_in := maxf(0.0, float(insets.get("top", 0.0)))
 	var right_in := maxf(0.0, float(insets.get("right", 0.0)))
@@ -164,6 +167,9 @@ func apply_safe_area(insets: Dictionary) -> void:
 	_shift_control(spin_picker, -right_in, top_in, -right_in, top_in)
 	_shift_control(aim_pad, left_in, top_in, -right_in, -bottom_in)
 	_shift_control(%Pause as Control, -right_in, -bottom_in, -right_in, -bottom_in)
+	var rerack_dt := -16.0 - bottom_in if touch_enabled else -bottom_in
+	var rerack_db := 2.0 - bottom_in if touch_enabled else -bottom_in
+	_shift_control(get_node_or_null("%Rerack") as Control, left_in, rerack_dt, left_in, rerack_db)
 	if hud != null:
 		hud.apply_safe_area(insets)
 	if _touch_hud != null:
@@ -679,6 +685,8 @@ static func _plain(counts: Dictionary) -> Dictionary:
 func set_touch_enabled(on: bool) -> void:
 	touch_enabled = on
 	_refresh_touch_hud()
+	if not _base_offsets.is_empty():
+		apply_safe_area(_safe_insets)
 
 
 func _refresh_touch_hud() -> void:
