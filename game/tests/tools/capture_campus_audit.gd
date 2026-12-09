@@ -1,7 +1,7 @@
 extends SceneTree
 ## Phase 2 map audit: deterministic coverage of the real main scene (needs a real renderer, not --headless):
-##   godot --path game --script res://tests/tools/capture_campus_audit.gd -- --out ../audit/captures
-##   godot --path game --script res://tests/tools/capture_campus_audit.gd -- --out ../audit/captures --collisions
+##   godot --path game --script res://tests/tools/capture_campus_audit.gd -- --out ../docs/campus/audit/captures
+##   godot --path game --script res://tests/tools/capture_campus_audit.gd -- --out ../docs/campus/audit/captures --collisions
 ## Writes game-resolution (640x360, zoom 1) tiles on a fixed grid over the campus area, one frame per point of
 ## interest (every campus location, both gates, the spawn) and capture.json with the world rectangle of each image.
 ## With --collisions the same grid is rendered with collision shapes visible, into tiles_collision/.
@@ -20,7 +20,7 @@ func _initialize() -> void:
 
 func _run(collisions: bool) -> void:
 	var args := OS.get_cmdline_user_args()
-	var out_dir := "../audit/captures"
+	var out_dir := "../docs/campus/audit/captures"
 	var k := args.find("--out")
 	if k >= 0 and k + 1 < args.size():
 		out_dir = args[k + 1]

@@ -2,18 +2,21 @@ class_name PoolHud
 extends Control
 ## The pool match's HUD (PD-102): the strip along the top with each player's head, name and the balls of its group
 ## (the ones already potted faded; the 8 joins once the group is cleared), a bar under the name of the player at the
-## table, the shot clock of an online match, the line under the table that says what to do, and the word shouted
-## over the table at a foul, when the groups are settled and at the end. A view only: PoolScreen tells it what to show.
+## table, the shot clock of an online match, the line under the table for what just happened, and the word shouted
+## over the table at a foul, when the groups are settled and at the end. On a practice table only the left side
+## shows, with all fifteen balls in its tray. A view only: PoolScreen tells it what to show.
 
 const GOLD := Color("ffda82")
 const RING := Color(0.93, 0.9, 0.81, 0.4)
 const CLOCK_LOW := Color("c46c56")
 const CLOCK_CALM := Color("eee5cf")
 ## The first ball of each tray, the step between two balls and their radius.
-const TRAY_LEFT := Vector2(156.0, 16.0)
-const TRAY_RIGHT := Vector2(484.0, 16.0)
+const TRAY_LEFT := Vector2(156.0, 12.0)
+const TRAY_RIGHT := Vector2(484.0, 12.0)
 const TRAY_STEP := 11.0
 const ICON := 4.5
+## Where the bar of the player at the table lies under its name.
+const TURN_BAR_Y := 21.0
 ## Seconds left from which the clock turns red.
 const LOW_SECONDS := 5
 const BANNER_TICKS := 80
@@ -82,6 +85,8 @@ func setup(played: PoolMatch, names: PackedStringArray, mine: int) -> void:
 	for side in 2:
 		var seat := mine if side == 0 else 1 - mine
 		_names[side].text = names[seat] if seat < names.size() else ""
+		_names[side].visible = side == 0 or not game.practice
+		_faces[side].visible = side == 0 or not game.practice
 	(%Banner as Label).hide()
 	_banner_left = 0
 	_trays.queue_redraw()
@@ -133,6 +138,8 @@ func advance() -> void:
 ## The balls of `seat`'s tray: its group's seven, then the 8 once they are gone (none while the table is open).
 func tray_of(seat: int) -> PackedInt32Array:
 	var list := PackedInt32Array()
+	if game != null and game.practice:
+		return PackedInt32Array(range(1, PoolSim.BALLS)) if seat == left_seat else list
 	if game == null or game.groups[seat] == PoolRules.Group.NONE:
 		return list
 	var first := 1 if game.groups[seat] == PoolRules.Group.SOLIDS else 9
@@ -146,7 +153,7 @@ func tray_of(seat: int) -> PackedInt32Array:
 func _draw_trays() -> void:
 	if game == null:
 		return
-	for side in 2:
+	for side in (1 if game.practice else 2):
 		var seat := left_seat if side == 0 else 1 - left_seat
 		var start := (TRAY_LEFT if side == 0 else TRAY_RIGHT) + Vector2(0.0, _top_in)
 		var step := TRAY_STEP if side == 0 else -TRAY_STEP
@@ -157,6 +164,6 @@ func _draw_trays() -> void:
 		for slot in balls.size():
 			var ball := balls[slot]
 			PoolBallArt.draw_icon(_trays, start + Vector2(step * slot, 0.0), ICON, ball, not game.sim.on_table(ball))
-		if game.turn == seat and game.phase != PoolMatch.Phase.FINISHED:
+		if game.turn == seat and game.phase != PoolMatch.Phase.FINISHED and not game.practice:
 			var label := _names[side]
-			_trays.draw_rect(Rect2(label.position.x, 28.0 + _top_in, label.size.x, 2.0), GOLD)
+			_trays.draw_rect(Rect2(label.position.x, TURN_BAR_Y + _top_in, label.size.x, 2.0), GOLD)

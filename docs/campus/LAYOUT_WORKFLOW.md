@@ -2,7 +2,7 @@
 
 `game/scenes/campus/Campus2DPrototype.tscn` is generated from the Phase 01 3D export and can then be edited
 by hand. It is a **separate validation scene** and a build input for `GatePixelArtDemo`/`CampusPixelArt`. It does not use
-`data/campus/uit_layout.json` (the research layout validated by `tools/build_uit_campus.py`); the schematic
+`docs/campus/uit_layout.json` (the research layout validated by `tools/build_uit_campus.py`); the schematic
 `main_legacy.tscn` campus built from that file was removed in the 2026-11-05 cleanup.
 
 ## Open and play

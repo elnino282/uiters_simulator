@@ -46,7 +46,9 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [campus/SOURCES.md](campus/SOURCES.md) | EN | Source register: every campus reference with dates, rights and reliability |
 | [campus/CONFLICTS.md](campus/CONFLICTS.md) | EN | Conflict and decision register (evidence / interpretation / decision) |
 | [campus/APPEARANCE_EVIDENCE.md](campus/APPEARANCE_EVIDENCE.md) | EN | What the 2026 panoramas show per building and area, next to what the game draws |
-| `campus/UIT_BLUEPRINT.png`, `campus/UIT_LANDMARKS.json` | — | Generated from `data/campus/uit_layout.json` by `tools/build_uit_campus.py` |
+| `campus/uit_layout.json` | — | Researched UIT layout (legacy schematic, no runtime use), source of the two generated files below |
+| `campus/UIT_BLUEPRINT.png`, `campus/UIT_LANDMARKS.json` | — | Generated from `campus/uit_layout.json` by `tools/build_uit_campus.py` |
+| [campus/audit/REPORT.md](campus/audit/REPORT.md) | EN | Campus map audit (Phase 2): captures, asset checks and the fixes made after it |
 
 ## Art
 

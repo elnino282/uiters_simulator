@@ -331,7 +331,7 @@ concrete pillars with shallow pyramid caps, pointed metal pickets, two rails
 and a low irregular dark-stone base. Location, date, physical dimensions and
 reference rights have not been independently verified. Fresh pastel-yellow
 paint and pristine white metal are requested artistic renovations, not verified
-current campus conditions. Candidates in `assets/campus/fence/` await approval;
+current campus conditions. Candidates in `game/art_source/uit_fence_review_v1/review/` await approval;
 no placement, campus mapping claim or Godot integration is authorized by them.
 
 ## Phase 01 research — 2026-11-04
@@ -369,7 +369,7 @@ rights unknown). No access control was bypassed, and no third-party image is a r
 
 ### Confidence model
 
-[UIT_LANDMARKS.json](campus/UIT_LANDMARKS.json) (generated from `data/campus/uit_layout.json`) records
+[UIT_LANDMARKS.json](campus/UIT_LANDMARKS.json) (generated from `docs/campus/uit_layout.json`) records
 36 stable IDs with separate identity and geometry confidence: **VERIFIED** (supported identity or
 named relative relationship), **ESTIMATED** (interpreted placement or game proxy), **UNKNOWN** (no
 evidence; every exact footprint). A verified identity never promotes its coordinates.
@@ -579,8 +579,8 @@ photos in spirit only; species, count and positions are a game-art choice.
 
 Two built-in image_gen concepts are registered in `uit_gate_concepts.json`.
 The user selected A and subsequently requested individual props and Godot
-integration. Requested delivery copies are under
-`assets/campus/uit_gate/concepts/`; source copies are under `game/art_source/`.
+integration. The concepts, prompts and review notes are under
+`game/art_source/uit_gate/concepts/`.
 The original concepts retain camera/proportion/grid limitations. Reduced prop
 variants now run in a local prototype at gameplay position (640,800); this is
 not a surveyed entrance or a claim of current contact/address details. No tree

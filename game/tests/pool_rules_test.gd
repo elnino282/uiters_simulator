@@ -29,6 +29,7 @@ func run_tests() -> void:
 	_refused()
 	_snapshot()
 	_events()
+	_practice()
 	check(true, "Ran to the end")
 
 
@@ -418,3 +419,58 @@ func _events() -> void:
 	_play(game)
 	check_eq(seen, [[&"shot", 0, shot.power], [&"pot", 2, 5], [&"groups", 0, Group.SOLIDS], [&"turn", 0, 0]], "A pot on an open table: shot, pot, groups, turn")
 	check_eq(game.settle_left, 0, "The table settled before the turn")
+
+
+## One player alone (PoolMatch.practice): no turn passes, nothing is a foul, nothing ends, the balls are racked again.
+func _practice() -> void:
+	var game := PoolMatch.new(PoolMatch.TABLE, PoolMatch.PARAMS, 4, 0, false, true)
+	var events := record(game.event)
+	check(game.practice and not PoolMatch.new().practice, "A match is a practice only when asked for")
+	check(game.breaking and game.in_hand and game.turn == 0, "A practice table starts like a break")
+	check(game.rerack(9) and game.balls_left() == 15, "Racking the untouched table again keeps fifteen balls")
+	events.clear()
+	# A shot that meets nothing: a foul in a game, nothing here.
+	check(game.shoot(0, PoolShot.make(Vector2.UP, 0.05)), "The player shoots")
+	_play(game)
+	check_eq(game.phase, Phase.AIM, "After a shot that met nothing the table waits for the next one")
+	check_eq(game.turn, 0, "The turn stays with the player")
+	check_eq(game.last_foul, Foul.NONE, "Nothing is a foul")
+	check(not game.in_hand and not game.breaking, "The cue ball lies where it stopped")
+	check(events.all(func(event: Array) -> bool: return event[0] != &"foul" and event[0] != &"win" and event[0] != &"groups"),
+			"No foul, no groups, no end is announced")
+	# The cue ball in a pocket: it comes back in hand, anywhere on the table.
+	var table := game.table
+	game.sim.place(CUE, table.pockets[0] + Vector2(30.0, 30.0))
+	check(game.shoot(0, PoolShot.make((table.pockets[0] - game.sim.pos[CUE]).normalized(), 0.3)), "A shot into the corner")
+	_play(game)
+	check(game.sim.on_table(CUE) and game.in_hand and game.turn == 0, "A pocketed cue ball comes back in the player's hand")
+	check(game.can_place_cue(0, Vector2(table.width * 0.55, table.height * 0.15)), "and may be put down past the head string")
+	# The 8 early ends nothing; any ball may be met first.
+	check(game.may_hit(EIGHT), "The 8 may be met first")
+	game.sim.remove(EIGHT)
+	check_eq(game.phase, Phase.AIM, "The 8 off the table ends nothing")
+	# The last ball down: the fifteen are racked again.
+	for ball in range(1, PoolSim.BALLS):
+		if ball != 1:
+			game.sim.remove(ball)
+	var pocket := table.pockets[0]
+	game.sim.place(1, pocket + Vector2(14.0, 14.0))
+	game.sim.place(CUE, pocket + Vector2(60.0, 60.0))
+	game.in_hand = false
+	events.clear()
+	check(game.shoot(0, PoolShot.make(Vector2(-1.0, -1.0).normalized(), 0.25)), "The last ball is played at its pocket")
+	_play(game)
+	check_eq(game.balls_left(), 15, "With no ball left the fifteen are racked again")
+	check(game.breaking and game.in_hand and game.phase == Phase.AIM, "and the next shot is a break, the cue ball in hand")
+	check(events.any(func(event: Array) -> bool: return event[0] == &"rack"), "The screen is told of the new rack")
+	check(int(game.stats[0][&"potted"]) >= 1 and int(game.stats[0][&"fouls"]) == 0, "Potted balls are counted, fouls never")
+	# Asked for by the player.
+	game.sim.remove(5)
+	check(game.rerack(21) and game.balls_left() == 15, "The player may rack the balls again at rest")
+	game.shoot(0, PoolShot.make(Vector2.RIGHT, 0.6))
+	game.step()
+	check(not game.rerack(22), "but not while the balls run")
+	_play(game)
+	# An ordinary match never racks again.
+	var real := PoolMatch.new(PoolMatch.TABLE, PoolMatch.PARAMS, 4)
+	check(not real.rerack(3), "A real game refuses to rack again")

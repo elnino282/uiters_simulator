@@ -4,8 +4,8 @@ The user selected A and authorized continuation on 2026-11-04. Built-in Codex
 image_gen generated three separate isolated prop sources; no paid external API
 was called. The model name, seed and cost were not exposed.
 
-Delivery PNGs: assets/campus/uit_gate/sprites/. Open
-assets/campus/uit_gate/review_props_v01.html to inspect them at 1x, 2x or 4x
+Delivery PNGs: game/art_source/uit_gate/concept_sprites_v01/. Open
+game/art_source/uit_gate/review_props_v01.html to inspect them at 1x, 2x or 4x
 against light/dark/grass backdrops. No network or install is needed.
 
 Protected originals, prompts and Forge intermediate/QA files are here under

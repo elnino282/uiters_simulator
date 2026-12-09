@@ -76,7 +76,7 @@ Resolution codes: `OPEN` (needs the owner), `PROPOSED` (recommendation ready, ne
 - **User verification required:** No.
 
 ## C-10 — Two coordinate systems and three "layout" files  — `PROPOSED`
-- **Evidence:** `data/campus/uit_layout.json` → `UIT_LANDMARKS.json`/`UIT_BLUEPRINT.png` (legacy schematic, validated in CI, used by nothing at runtime); `game/data/campus_3d/campus_layout.json` (3D export, runtime input); new `docs/campus/campus_layout.json` (Phase 1 review proposal).
+- **Evidence:** `docs/campus/uit_layout.json` → `UIT_LANDMARKS.json`/`UIT_BLUEPRINT.png` (legacy schematic, validated in CI, used by nothing at runtime); `game/data/campus_3d/campus_layout.json` (3D export, runtime input); new `docs/campus/campus_layout.json` (Phase 1 review proposal).
 - **Interpretation:** The legacy artefacts now mainly cost CI time (CRLF failures) and can mislead readers (`AGENTS.md`, `docs/README.md` present them as maintained).
 - **Proposed resolution:** Phase 1 only documents the relationship ([PREFLIGHT](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/campus/PREFLIGHT.md) §4). A later docs PR may retire or clearly label the legacy schematic; out of scope here.
 - **User verification required:** Decide later.

@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'assets/campus/fence'
+SOURCE = ROOT / 'game/art_source/uit_fence_review_v1/review'
 DEST = ROOT / 'game/assets/campus/fence'
 REPORT = ROOT / 'game/art_source/uit_fence_review_v1/integration_qa.json'
 

@@ -43,7 +43,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var k := args.find("--out")
-	var out_dir := args[k + 1] if k >= 0 and k + 1 < args.size() else ProjectSettings.globalize_path("res://../audit/parking")
+	var out_dir := args[k + 1] if k >= 0 and k + 1 < args.size() else ProjectSettings.globalize_path("res://../docs/campus/audit/parking")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var campus := (load(SCENE_PATH) as PackedScene).instantiate() as Node2D
 	var vp := SubViewport.new()

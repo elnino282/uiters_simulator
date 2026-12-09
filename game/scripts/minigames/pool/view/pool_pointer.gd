@@ -10,6 +10,8 @@ signal pointer_pressed(at: Vector2)
 signal pointer_dragged(at: Vector2)
 signal pointer_released(at: Vector2)
 signal pointer_cancelled
+## The mouse wheel turned over the area: `steps` notches, up positive.
+signal wheel_turned(steps: float)
 
 const NONE := -1
 const MOUSE := -2
@@ -68,6 +70,13 @@ func _gui_input(event: InputEvent) -> void:
 			_move(drag.position)
 	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
+		if button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			if button.pressed:
+				# A trackpad reports small shares of a notch; a wheel never counts for more than one.
+				var notches := clampf(button.factor, 0.0, 1.0) if button.factor > 0.0 else 1.0
+				accept_event()
+				wheel_turned.emit(notches if button.button_index == MOUSE_BUTTON_WHEEL_UP else -notches)
+			return
 		if button.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if button.canceled:

@@ -3,8 +3,9 @@ extends RefCounted
 ## The pool flow on the campus (PD-102), a Mediator laid out like the badminton flow (BadmintonWiring). The shell
 ## opens it when the player presses E at a pool table's MinigameEntry (Tòa A floor 2); it holds ModeController's
 ## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Kiểu đấu (Đấu máy 1v1;
-## Bạn bè 1v1; Cách chơi) → độ khó → cách chơi → the match → the result (Đấu lại or Rời bàn). Esc goes one screen
-## back; from Kiểu đấu it leaves. Matches against the computer run on this device and are not rated;
+## Bạn bè 1v1; Luyện tập; Cách chơi) → độ khó → cách chơi → the match → the result (Đấu lại or Rời bàn). Esc goes
+## one screen back; from Kiểu đấu it leaves. Luyện tập goes straight to the table, alone, and reports nothing: no
+## result, no round on the server. Matches against the computer run on this device and are not rated;
 ## `match_finished` reports each one, and online the server keeps its result (bind_net, PoolScoreGame) and the result
 ## page shows its answer. Stars stay on the device (PoolScreen keeps them).
 ## Bạn bè 1v1 (PD-103) is there when the player is online in a room: the card asks the server for this table's lobby
@@ -130,6 +131,10 @@ func _on_mode_chosen(chosen: StringName) -> void:
 		mode = chosen
 		_ask_for_lobby()
 		return
+	if chosen == PoolScreen.PRACTICE_MODE:
+		mode = chosen
+		_start_practice()
+		return
 	if chosen != &"npc_1v1":
 		return
 	mode = chosen
@@ -169,6 +174,15 @@ func _start_match() -> void:
 	game.begin(difficulty, rng_seed)
 	if _net != null:
 		_net.open_round(PoolScoreGame.GAME, court_id, String(difficulty))
+
+
+## Luyện tập: the player alone at the table. Nothing is sent to the server and no result follows.
+func _start_practice() -> void:
+	var game := _open_table()
+	game.leave_requested.connect(close)
+	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
+	next_seed = 0
+	game.begin_practice(rng_seed)
 
 
 func _show_result(summary: Dictionary) -> void:
