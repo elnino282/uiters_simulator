@@ -20,6 +20,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) | EN | Decision log (PD-001…); only `Accepted` entries may be implemented |
 | [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md) | EN | Why the design looks like this: goals, dependency rules, patterns in use and deferred |
 | [TESTING_STRATEGY.md](TESTING_STRATEGY.md) | EN | Test layers, `suites.txt` and the runner, CI, Windows line-ending notes |
+| [TRAILER.md](TRAILER.md) | EN | How the promotional trailer is filmed with the Movie Maker and rendered from `tools/trailer/edl.json` |
 | [NETWORK_DEV.md](NETWORK_DEV.md) | EN | Run the game server and several clients locally; reach a local server from a Web build |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | EN | The VPS: build, deploy, roll back, back up, the public tunnel |
 

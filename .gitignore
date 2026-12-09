@@ -97,3 +97,7 @@ mono_crash.*.json
 # Test reports and local state of CircleCI's testsuite command
 /test-reports/
 /.circleci/*.json
+
+# Trailer footage and renders (docs/TRAILER.md)
+trailer_out/
+game/override.cfg
