@@ -448,7 +448,8 @@ func show_choices(payload: Dictionary) -> void:
 		_show_question_frame(int(payload.get("hand_ms", 0)), "Biết thì giơ tay để trả lời. Chưa biết thì lát nữa đoán bạn mình Đúng hay Sai.")
 	else:
 		_mode = &"tap"
-		_show_question_frame(int(payload.get("answer_ms", 0)), "Chọn đáp án: phím 1–4 hoặc bấm chuột")
+		_show_question_frame(int(payload.get("answer_ms", 0)),
+				"Chạm đáp án bên dưới" if _touch_enabled() else "Chọn đáp án: phím 1–4 hoặc bấm chuột")
 
 
 ## Round 2: whose hands are up, in order (sent to the whole room).
@@ -835,7 +836,7 @@ func show_result(payload: Dictionary) -> void:
 		_layer.add_child(review)
 	var result_frame := panel.get_parent() as Control
 	var board := _result_board
-	_register_layout(func() -> void:
+	var place_result := func() -> void:
 		var y := 14.0 + _inset("top")
 		var r := _inset("right")
 		var l := _inset("left")
@@ -845,10 +846,15 @@ func show_result(payload: Dictionary) -> void:
 		result_frame.position = Vector2(p_x, y)
 		board.position = Vector2(b_x, y)
 		if review != null:
-			var rev_y := minf(262.0, 352.0 - b - maxf(review.size.y, 44.0))
+			var rev_h := maxf(review.size.y, 44.0 if _touch_enabled() else 33.0)
+			var max_rev_y := 352.0 - b - rev_h
+			var rev_y := clampf(board.position.y + board.size.y + 6.0, 262.0, max_rev_y)
 			var rev_w := maxf(180.0, minf(250.0, 632.0 - r - b_x))
 			review.position = Vector2(b_x, rev_y)
-			review.size.x = rev_w)
+			review.size.x = rev_w
+	_register_layout(place_result)
+	if review != null:
+		board.resized.connect(place_result)
 	var next := HBoxContainer.new()
 	next.add_child(_label("Buổi mới sau", &"OnlineMeta"))
 	_countdown_label = _label("", &"OnlineMeta")

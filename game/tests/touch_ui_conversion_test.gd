@@ -869,6 +869,14 @@ func _test_classroom_touch_conversion() -> void:
 	await ticks(1)
 	check_eq(scr._tiles[0].size, Vector2(290, 42), "A27: Answer tile is 290x42 on touch")
 	check(not scr._tiles[0].get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text == "1"), "A27: Answer tile hides 1–4 keycap label")
+	check(scr._layer.find_children("*", "Label", true, false).any(func(n: Node) -> bool: return (n as Label).text == "Chạm đáp án bên dưới"),
+			"Classroom round 1 choice prompt drops phím/chuột on touch")
+	scr.touch_override = 0
+	scr.show_choices({"number": 1, "choices": ["1", "2", "3", "4"], "answer_ms": 5000})
+	await ticks(1)
+	check(scr._layer.find_children("*", "Label", true, false).any(func(n: Node) -> bool: return (n as Label).text == "Chọn đáp án: phím 1–4 hoặc bấm chuột"),
+			"Classroom round 1 choice prompt restores PC text when touch is OFF")
+	scr.touch_override = 1
 
 	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
 	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
@@ -908,9 +916,22 @@ func _test_classroom_touch_conversion() -> void:
 	check(scr._tiles.all(func(t: Button) -> bool: return safe_rect.encloses(t.get_global_rect()) and not t.get_global_rect().intersects(hand_rect)),
 			"Classroom tiles stay inside safe area and clear of hand button")
 
-	scr.show_result({"total": 10, "correct": 7, "passed": true, "rank": 1, "score": 5000, "top": [], "next_ms": 10000})
-	await ticks(1)
+	scr.show_result({"total": 10, "correct": 7, "passed": true, "rank": 1, "score": 5000, "top": [], "next_ms": 10000,
+			"missed": [{"number": 1, "text": "1+1?", "picked": 0, "answer": 1, "choices": ["1", "2", "3", "4"]}]})
+	scr.show_grades({"week": {"top": [
+		{"rank": 1, "name": "Lan", "score": 5000, "mine": true},
+		{"rank": 2, "name": "Minh", "score": 4500},
+		{"rank": 3, "name": "Huy", "score": 4000},
+		{"rank": 4, "name": "Vy", "score": 3500},
+		{"rank": 5, "name": "An", "score": 3000},
+	], "own": {"rank": 1, "score": 5000}}, "all": {}})
+	await ticks(2)
+	var review_btn := scr._layer.find_children("*", "Button", true, false).filter(func(b: Node) -> bool:
+		return (b as Button).text.begins_with("Xem lại"))[0] as Button
 	check(safe_rect.encloses(scr._result_board.get_global_rect()), "Classroom result board stays inside safe area (%s)" % scr._result_board.get_global_rect())
+	check(safe_rect.encloses(review_btn.get_global_rect()), "Classroom review button stays inside safe area (%s)" % review_btn.get_global_rect())
+	check(not review_btn.get_global_rect().intersects(scr._result_board.get_global_rect()),
+			"Classroom review button clears result board footer (%s vs %s)" % [review_btn.get_global_rect(), scr._result_board.get_global_rect()])
 
 	# Top bar with long subject name + status chip stays within frame width inside notched safe area.
 	scr.show_question({"number": 10, "total": 10, "round": 2, "subject_name": "Kiến trúc máy tính và hệ điều hành", "text": "Câu hỏi kiểm tra tràn viền?"})
