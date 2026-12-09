@@ -55,17 +55,21 @@ Deploying is still `deploy/deploy.sh` from the Mac.
 
 | Task | Command |
 |---|---|
-| Update (export, upload, activate, auto-rollback) | `deploy/deploy.sh` (clean tree; `--allow-dirty` to ship uncommitted work, version gets `-dirty`) |
+| Update (export, upload, activate, auto-rollback) | `deploy/deploy.sh` on a commit of `main` that passed CI (an emergency: `--skip-ci "<why>"`) |
 | Status, resources, releases, backups | `deploy/ctl.sh status` |
-| Roll back code to the previous release | `deploy/ctl.sh rollback` (or `deploy/ctl.sh rollback <version>`) |
+| Roll back code to the previous release | `deploy/ctl.sh rollback` (or `deploy/ctl.sh rollback <version>`); a release that fails its health check gives way to the one that was live |
+| Copy the backups to this Mac | `deploy/pull_backups.sh` (`--install`: every day at 12:00 by launchd; `--uninstall`) |
 | Backup the database now | `deploy/ctl.sh backup` |
 | Restore the database | `deploy/ctl.sh restore uiters-<timestamp>-<label>.db.zst` (safety backup first) |
 | Follow logs | `deploy/ctl.sh logs` or `deploy/ctl.sh logs server` |
 | Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` (`unmute`, `unban`) |
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> |
 
-What `deploy.sh` does: checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → precompresses
-`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release → makes a
+What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:
+`assets` and `headless` each a success from CircleCI or from `tools/ci_local.sh`, read with `gh`), and uncommitted work →
+checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → precompresses
+`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
+`skipped: <why>`, shown by `deploy/ctl.sh status`) → makes a
 hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel) → runs
 `remote/activate.sh`: DB backup, switch `current`, `docker compose up -d --force-recreate`, then a health check
 (both containers healthy, `/healthz`, `index.html`, served `VERSION` equals the new version, WebSocket 101 on `/ws`).
@@ -134,8 +138,9 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
   the binary runs the command and quits before it listens. (An exported build ignores `--script`: run that way it
   started a second server that could not listen and never quit.) A ban stops the next login and mutes the player at
   once; there is no kick.
-- Backups live on the same disk. Copy them off the machine from time to time:
-  `rsync -a vps:apps/uiters/backups/ ~/Backups/uiters/`.
+- Backups are made on the VPS's own disk. `deploy/pull_backups.sh --install` copies them to the Mac every day
+  (`~/Backups/uiters`, nothing deleted there; log `pull.log`) and checks the newest with `PRAGMA integrity_check`. It
+  needs the Mac awake once a day with Tailscale up.
 
 ## 8. Android
 

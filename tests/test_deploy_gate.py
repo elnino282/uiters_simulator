@@ -1,0 +1,126 @@
+"""deploy/ci_gate.sh (a commit goes to the players only from main and after CI) and deploy/pull_backups.sh (the backups
+reach the Mac and the newest one is readable), with a stand-in for gh and a local folder for the VPS."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Repo(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.dir = Path(folder.name)
+        env = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "GIT_AUTHOR_NAME": "t",
+               "GIT_AUTHOR_EMAIL": "t@example.org", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.org"}
+        patch = mock.patch.dict(os.environ, env)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def run_script(self, args: list[str], cwd: Path, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["bash", *args], cwd=cwd, env=os.environ | (env or {}), capture_output=True, encoding="utf-8")
+
+
+class GateTest(Repo):
+    """The repository is a clone of `origin`, whose main has one commit; `pr` is a commit that is not merged."""
+
+    def git(self, *args: str, cwd: Path | None = None) -> str:
+        return subprocess.run(["git", *args], cwd=cwd or self.dir / "origin", check=True, capture_output=True,
+                              encoding="utf-8").stdout.strip()
+
+    def setUp(self) -> None:
+        super().setUp()
+        origin = self.dir / "origin"
+        origin.mkdir()
+        self.git("init", "-q", "-b", "main")
+        self.git("commit", "-q", "--allow-empty", "-m", "main")
+        self.main = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "-b", "pr")
+        self.git("commit", "-q", "--allow-empty", "-m", "pr")
+        self.pr = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "main")
+        self.git("clone", "-q", str(origin), str(self.dir / "clone"), cwd=self.dir)
+        self.git("fetch", "-q", "origin", "pr", cwd=self.dir / "clone")
+        bin_dir = self.dir / "bin"
+        bin_dir.mkdir()
+        # gh prints the contexts that are a success, one a line, as `-q` would; GH_FAILS makes it fail.
+        (bin_dir / "gh").write_text('#!/bin/sh\n[ -z "$GH_FAILS" ] || exit 1\nprintf "%b" "$PASSED"\n', encoding="utf-8")
+        (bin_dir / "gh").chmod(0o755)
+        self.path = f"{bin_dir}{os.pathsep}{os.environ['PATH']}"
+
+    def gate(self, sha: str, passed: str = "", gh_fails: bool = False) -> tuple[int, str]:
+        done = self.run_script([str(ROOT / "deploy/ci_gate.sh"), sha], self.dir / "clone",
+                               {"PATH": self.path, "PASSED": passed, "GH_FAILS": "1" if gh_fails else ""})
+        return done.returncode, done.stdout
+
+    def test_main_with_both_checks(self) -> None:
+        for passed in ("ci/circleci: assets\nci/circleci: headless\n", "mac/assets\nci/circleci: headless\n",
+                       "mac/assets\nmac/headless\n"):
+            self.assertEqual(self.gate(self.main, passed)[0], 0, passed)
+
+    def test_a_check_missing(self) -> None:
+        code, out = self.gate(self.main, "ci/circleci: assets\nci/circleci: headless-other\nheadless\n")
+        self.assertEqual(code, 1)
+        self.assertIn(": headless (", out)
+
+    def test_not_in_main(self) -> None:
+        code, out = self.gate(self.pr, "ci/circleci: assets\nci/circleci: headless\n")
+        self.assertEqual(code, 1)
+        self.assertIn("not in origin/main", out)
+
+    def test_no_answer_from_github(self) -> None:
+        code, out = self.gate(self.main, gh_fails=True)
+        self.assertEqual(code, 1)
+        self.assertIn("cannot read", out)
+
+
+@unittest.skipUnless(shutil.which("zstd") and shutil.which("rsync"), "needs zstd and rsync")
+class PullBackupsTest(Repo):
+    def backup(self, name: str, good: bool = True) -> None:
+        db = self.dir / "db"
+        if good:
+            sqlite3.connect(db).execute("create table t (x)").connection.commit()
+        else:
+            db.write_bytes(b"SQLite format 3\0" + b"\xff" * 4000)
+        subprocess.run(["zstd", "-q", "-f", "--rm", str(db), "-o", str(self.source / name)], check=True)
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.source = self.dir / "vps"
+        self.source.mkdir()
+        self.dest = self.dir / "mac"
+
+    def pull(self) -> subprocess.CompletedProcess[str]:
+        return self.run_script([str(ROOT / "deploy/pull_backups.sh")], self.dir,
+                               {"UITERS_BACKUP_SOURCE": f"{self.source}/", "UITERS_BACKUPS": str(self.dest)})
+
+    def test_copies_new_ones_and_keeps_old_ones(self) -> None:
+        self.backup("uiters-20260101T030000Z-daily.db.zst")
+        (self.source / "backup.log").write_text("x", encoding="utf-8")
+        self.assertEqual(self.pull().returncode, 0)
+        (self.source / "uiters-20260101T030000Z-daily.db.zst").unlink()
+        self.backup("uiters-20260102T030000Z-daily.db.zst")
+        done = self.pull()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("ok: uiters-20260102T030000Z-daily.db.zst", done.stdout)
+        self.assertEqual(sorted(p.name for p in self.dest.iterdir()),
+                         ["uiters-20260101T030000Z-daily.db.zst", "uiters-20260102T030000Z-daily.db.zst"])
+
+    def test_a_broken_newest_backup_fails(self) -> None:
+        self.backup("uiters-20260101T030000Z-daily.db.zst")
+        self.backup("uiters-20260102T030000Z-daily.db.zst", good=False)
+        done = self.pull()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("BROKEN: uiters-20260102T030000Z-daily.db.zst", done.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

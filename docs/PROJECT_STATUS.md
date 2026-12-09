@@ -162,8 +162,10 @@ CircleCI chạy hai check bắt buộc: `headless` (hai suite một lúc, gồm 
 Python). `tools/ci_local.sh` chạy cả hai trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy). Merge trùng nội dung PR đã đạt thì không chạy lại.
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
-`uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` dựng trên máy Mac, tải lên, kích hoạt và tự rollback
-khi Docker Compose lỗi hoặc health check hỏng; mỗi deploy cập nhật site public. Bản đang chạy: xem bằng `deploy/ctl.sh status`.
+`uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` chỉ deploy commit đã vào `main` và CI xanh (khẩn cấp: `--skip-ci "<lý do>"`, được ghi lại), dựng trên
+máy Mac, tải lên, kích hoạt và tự rollback khi Docker Compose lỗi hoặc health check hỏng; `deploy/ctl.sh rollback` cũng tự
+quay lại bản đang chạy nếu bản cũ hỏng. Mac chép bản sao lưu từ VPS mỗi ngày (`deploy/pull_backups.sh`). Mỗi deploy cập
+nhật site public. Bản đang chạy: xem bằng `deploy/ctl.sh status`.
 Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Lộ trình

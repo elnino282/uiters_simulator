@@ -1,4 +1,5 @@
-"""deploy/remote/activate.sh with stand-ins for docker, curl and crontab: a release that fails goes back to the previous one.
+"""deploy/remote/activate.sh and rollback.sh with stand-ins for docker, curl and crontab: a release that fails goes back to
+the one that was live.
 
 The VPS scripts need GNU tools (flock, mv -T, find -printf) and bash 4, so this runs on Linux only (CI). On a Mac:
   docker run --rm -v "$PWD":/repo:ro -w /repo python:3.12-slim-bookworm python -B -m unittest tests.test_deploy_activate -v
@@ -58,9 +59,12 @@ class ActivateTests(unittest.TestCase):
             script.chmod(0o755)
 
     def _activate(self, bad_up: str = "", bad_health: str = "") -> subprocess.CompletedProcess[str]:
+        return self._run("activate.sh", NEW, bad_up=bad_up, bad_health=bad_health)
+
+    def _run(self, script: str, *args: str, bad_up: str = "", bad_health: str = "") -> subprocess.CompletedProcess[str]:
         env = os.environ | {"PATH": f"{self.bin}:{os.environ['PATH']}", "UITERS_APP_DIR": str(self.app),
                             "CALLS": str(self.calls), "BAD_UP": bad_up, "BAD_HEALTH": bad_health}
-        return subprocess.run(["bash", str(ROOT / "deploy/remote/activate.sh"), NEW], env=env, text=True,
+        return subprocess.run(["bash", str(ROOT / "deploy/remote" / script), *args], env=env, text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60, check=False)
 
     def _live(self) -> str:
@@ -93,6 +97,30 @@ class ActivateTests(unittest.TestCase):
         self.assertEqual(self._live(), OLD)
         self.assertIn(f"previous release {OLD} is not healthy either", result.stdout)
         self.assertIn(f"release {NEW} did not start", result.stdout)
+
+
+    def _rollback(self, bad_up: str = "", bad_health: str = "") -> subprocess.CompletedProcess[str]:
+        (self.app / "current").unlink()
+        (self.app / "current").symlink_to(f"releases/{NEW}")
+        return self._run("rollback.sh", bad_up=bad_up, bad_health=bad_health)
+
+    def test_a_rollback_goes_to_the_release_before(self) -> None:
+        result = self._rollback()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(self._live(), OLD)
+        self.assertEqual(self._ups(), [f"up {OLD}"])
+
+    def test_a_rollback_that_fails_its_health_check_comes_back(self) -> None:
+        result = self._rollback(bad_health=OLD)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self._live(), NEW, result.stdout)
+        self.assertEqual(self._ups(), [f"up {OLD}", f"up {NEW}"])
+        self.assertIn(f"healthy: {NEW}", result.stdout)
+
+    def test_a_rollback_with_a_compose_error_comes_back(self) -> None:
+        result = self._rollback(bad_up=OLD)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self._live(), NEW, result.stdout)
 
 
 if __name__ == "__main__":
