@@ -145,8 +145,9 @@ khoản Freesound).
 
 - Online 1v1 (thẻ Bạn bè 1v1 đang khoá).
 - Đo bản Web trên điện thoại: FPS, thời gian tick; chưa ai chơi thử bằng tay trên điện thoại.
-- Khung Figma cho menu, HUD và màn kết quả (đang dùng khung của đối kháng bóng rổ với chữ của bóng bàn). HUD là tấm
-  điểm riêng có mặt hai bên (`AthleteHead`), không dựng trên `VersusHudBase`: lớp đó dành cho HUD nhìn ngang có đồng hồ.
+- Khung Figma cho menu, HUD và màn kết quả (đang dùng khung của đối kháng bóng rổ với chữ của bóng bàn). HUD là một tấm
+  điểm nhỏ ở giữa trên: mặt hai bên (`AthleteHead`), tỉ số, và chấm vàng cạnh mặt bên đang giao; không có dòng chữ nào
+  dưới tấm điểm ngoài câu báo điểm hiện một lúc sau mỗi điểm, không dựng trên `VersusHudBase`: lớp đó dành cho HUD nhìn ngang có đồng hồ.
 - Thử thách ngày cho `pingpong_npc`.
 - Deploy: server phải lên cùng lúc với bản Web để nhận `pingpong_npc` (không đổi `NetProtocol.VERSION`, không đổi
   schema).

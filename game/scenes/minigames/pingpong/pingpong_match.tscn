@@ -52,10 +52,10 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -132.0
-offset_top = 6.0
-offset_right = 132.0
-offset_bottom = 40.0
+offset_left = -56.0
+offset_top = 4.0
+offset_right = 56.0
+offset_bottom = 28.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"HudPlate"
@@ -63,7 +63,7 @@ theme_type_variation = &"HudPlate"
 [node name="Row" type="HBoxContainer" parent="HUD/ScorePlate"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 alignment = 1
 
 [node name="FaceMine" type="TextureRect" parent="HUD/ScorePlate/Row"]
@@ -75,13 +75,13 @@ size_flags_vertical = 4
 mouse_filter = 2
 stretch_mode = 2
 
-[node name="Mine" type="Label" parent="HUD/ScorePlate/Row"]
+[node name="ServeMine" type="ColorRect" parent="HUD/ScorePlate/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
+custom_minimum_size = Vector2(4, 4)
 layout_mode = 2
-theme_type_variation = &"OnlineOnDark"
-text = "Bạn"
-horizontal_alignment = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.8980392, 0.6745098, 0.4117647, 1)
 
 [node name="Score" type="Control" parent="HUD/ScorePlate/Row"]
 unique_name_in_owner = true
@@ -90,14 +90,15 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_outline")
 text = "0 : 0"
-font_type = &"MinigameHudBig"
+font_type = &"MinigameHudLabel"
 
-[node name="Theirs" type="Label" parent="HUD/ScorePlate/Row"]
+[node name="ServeTheirs" type="ColorRect" parent="HUD/ScorePlate/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
+custom_minimum_size = Vector2(4, 4)
 layout_mode = 2
-theme_type_variation = &"OnlineOnDark"
-text = "Máy"
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.8980392, 0.6745098, 0.4117647, 1)
 
 [node name="FaceTheirs" type="TextureRect" parent="HUD/ScorePlate/Row"]
 unique_name_in_owner = true
@@ -114,9 +115,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -160.0
-offset_top = 50.0
+offset_top = 34.0
 offset_right = 160.0
-offset_bottom = 100.0
+offset_bottom = 84.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
@@ -134,20 +135,6 @@ font_type = &"MinigamePopupBig"
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.13333334, 0.1254902, 0.20392157, 1)
-horizontal_alignment = 1
-
-[node name="Hint" type="Label" parent="HUD"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -160.0
-offset_top = 44.0
-offset_right = 160.0
-offset_bottom = 62.0
-grow_horizontal = 2
 theme_override_colors/font_color = Color(0.13333334, 0.1254902, 0.20392157, 1)
 horizontal_alignment = 1
 

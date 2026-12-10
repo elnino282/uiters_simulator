@@ -268,7 +268,7 @@ func ball_between(from: Vector3, to: Vector3, share: float) -> Vector3:
 
 func _refresh() -> void:
 	hud.show_score(game.score[my_seat], game.score[1 - my_seat])
-	hud.show_serve(game.server == my_seat, game.phase == PingpongMatch.Phase.SERVE)
+	hud.show_serve(game.server == my_seat)
 	if game.phase == PingpongMatch.Phase.SERVE or game.phase == PingpongMatch.Phase.RALLY:
 		hud.clear_point()
 

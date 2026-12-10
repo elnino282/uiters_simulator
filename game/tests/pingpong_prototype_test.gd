@@ -93,7 +93,9 @@ func _test_paddle_and_serve() -> void:
 	scene.start()
 	await ticks(2)
 	check(screen.page == PingpongScreen.Page.LIVE and screen.hud.visible, "Vào trận starts a match")
-	check_eq(screen.hud.status(), PingpongHud.YOUR_SERVE, "The HUD says how to serve")
+	check(screen.hud.status() == "" and screen.hud.serve_is_mine(), "The HUD has no line of words: a dot marks the player's serve")
+	var plate := (screen.hud.get_node("ScorePlate") as Control).get_global_rect()
+	check(plate.size.x <= 120.0 and plate.size.y <= 32.0, "The score plate is small (%s)" % plate.size)
 	check_eq(screen.game.server, 0, "The player serves first")
 	_mouse(Vector2(200, 300))
 	await ticks(3)
@@ -110,7 +112,7 @@ func _test_paddle_and_serve() -> void:
 	check_eq(screen.game.phase, PingpongMatch.Phase.SERVE, "A paddle that waits does not serve")
 	check(await _serve(), "A swipe through the ball serves it")
 	check(screen.game.sim.velocity.z < -2.0, "Toward the far half (%s)" % screen.game.sim.velocity)
-	check_eq(screen.hud.status(), "", "The serve line goes away")
+	check_eq(screen.hud.status(), "", "Nothing is written under the score in a rally")
 	var returned := false
 	# The ball as drawn is on the path between the places of its last ticks, never ahead of the match.
 	var trail: Array[float] = [screen.game.sim.position.z]

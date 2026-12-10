@@ -1,10 +1,10 @@
 class_name PingpongHud
 extends Control
-## The HUD of the table-tennis match (PD-104): the score at the top centre with the two names, the words of a point
-## under it, and the line that says whose serve it is. Each name has its side's athlete head beside it (AthleteHead). The score lights up when a point is scored. A view only: PingpongScreen tells it what to show.
+## The HUD of the table-tennis match (PD-104): a small plate at the top centre with the score between the two sides'
+## heads and a dot beside the head of the side that serves, and the words of a point under it for a moment.
+## The heads are AthleteHead's. The score lights up when a point is scored. A view only: PingpongScreen tells it what
+## to show.
 
-const YOUR_SERVE := "Quẹt vợt qua bóng để giao bóng"
-const THEIR_SERVE := "%s giao bóng"
 const POINT_MINE := "Bạn ghi điểm!"
 const POINT_THEIRS := "%s ghi điểm"
 const REASONS := {PingpongMatch.DOUBLE_BOUNCE: "Bóng nảy hai lần", PingpongMatch.OWN_HALF: "Bóng không qua lưới",
@@ -21,17 +21,16 @@ var flashing: bool = false
 var _flash: Tween
 
 @onready var _score: OutlineLabel = %Score
-@onready var _mine: Label = %Mine
-@onready var _theirs: Label = %Theirs
+## The other side's name, for the words of a point.
+var _their_name: String = ""
 @onready var _banner: OutlineLabel = %Banner
 @onready var _reason: Label = %Reason
-@onready var _hint: Label = %Hint
+@onready var _serve: Array[ColorRect] = [%ServeMine, %ServeTheirs]
 @onready var _faces: Array[TextureRect] = [%FaceMine, %FaceTheirs]
 
 
-func show_names(mine: String, theirs: String) -> void:
-	_mine.text = mine
-	_theirs.text = theirs
+func show_names(_mine: String, theirs: String) -> void:
+	_their_name = theirs
 
 
 ## The two heads beside the names: the player's, then the other side's (a null keeps the place empty).
@@ -44,14 +43,19 @@ func show_score(mine: int, theirs: int) -> void:
 	_score.text = "%d : %d" % [mine, theirs]
 
 
-## The line under the table: whose serve it is, or nothing in a rally.
-func show_serve(mine: bool, on: bool) -> void:
-	_hint.visible = on
-	_hint.text = YOUR_SERVE if mine else THEIR_SERVE % _theirs.text
+## The dot beside the head of the side that serves.
+func show_serve(mine: bool) -> void:
+	_serve[0].self_modulate.a = 1.0 if mine else 0.0
+	_serve[1].self_modulate.a = 0.0 if mine else 1.0
+
+
+## Whether the dot says the player serves (tests).
+func serve_is_mine() -> bool:
+	return _serve[0].self_modulate.a > 0.5
 
 
 func show_point(mine: bool, reason: StringName) -> void:
-	_banner.text = POINT_MINE if mine else POINT_THEIRS % _theirs.text
+	_banner.text = POINT_MINE if mine else POINT_THEIRS % _their_name
 	_reason.text = REASONS.get(reason, "")
 	_banner.show()
 	_reason.show()
@@ -77,4 +81,4 @@ func clear_point() -> void:
 
 ## The words on show (tests).
 func status() -> String:
-	return _banner.text if _banner.visible else (_hint.text if _hint.visible else "")
+	return _banner.text if _banner.visible else ""
