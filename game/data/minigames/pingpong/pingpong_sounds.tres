@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PoolSounds" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pool/view/pool_sounds.gd" id="1_sounds"]
+[ext_resource type="AudioStream" path="res://assets/audio/pingpong/paddle_1.wav" id="s_paddle_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/pingpong/paddle_2.wav" id="s_paddle_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/pingpong/table_1.wav" id="s_table_1"]
+
+[resource]
+script = ExtResource("1_sounds")
+cues = Dictionary[StringName, Array]({
+&"paddle": [ExtResource("s_paddle_1"), ExtResource("s_paddle_2")],
+&"table": [ExtResource("s_table_1")]
+})
+cue_db = Dictionary[StringName, float]({
+&"paddle": -3.0,
+&"table": -6.0
+})
+voices = 8
+quiet_db = -14.0
+pitch_soft = 0.94
+pitch_hard = 1.08
+pan_width = 0.5
+metadata/note = "PD-104: the table-tennis sounds, played by PoolAudio (the pool's player, with no rolling sound): the paddle on the ball and the ball on the table, and nothing else. Built by tools/audio/make_pp_sfx.py from the CC0 recordings of game/art_source/pingpong_sfx_cc0_v01 (see its README.md). The fields about balls, cushions and the roll are not used here."

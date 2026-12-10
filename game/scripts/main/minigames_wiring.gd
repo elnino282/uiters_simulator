@@ -1,7 +1,7 @@
 class_name MinigamesWiring
 extends RefCounted
 ## The shell's minigames (PD-102): the Mediator of each game (basketball, the piano, head football, badminton, the
-## classroom, pool), made here with what it needs from the shell, so that GameShell asks for a game by the ID its
+## classroom, pool, table tennis), made here with what it needs from the shell, so that GameShell asks for a game by the ID its
 ## MinigameEntry carries and never names the games one by one. The shell still reaches a flow it works with directly
 ## (the versus match for chat and invites, the piano for its audience) through the fields below.
 
@@ -14,6 +14,7 @@ var football: FootballWiring
 var badminton: BadmintonWiring
 var classroom: ClassroomWiring
 var pool: PoolWiring
+var pingpong: PingpongWiring
 
 
 ## `has_item`: (StringName) -> bool; `player`: () -> Player; `player_name`: () -> String.
@@ -52,6 +53,9 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	pool.settings_path = settings_path
 	pool.bind_net(net)
 	pool.notice.connect(notice.emit)
+	pingpong = PingpongWiring.new(modes, host)
+	pingpong.player_look = look
+	pingpong.bind_net(net)
 	apply_settings(LocalSettings.new(settings_path))
 
 
@@ -70,6 +74,8 @@ func open(game_id: StringName, court_id: StringName) -> bool:
 			return classroom.open(court_id)
 		&"pool":
 			return pool.open(court_id)
+		&"pingpong":
+			return pingpong.open(court_id)
 	return false
 
 
@@ -82,6 +88,7 @@ func apply_settings(settings: LocalSettings) -> void:
 	badminton.settings = settings
 	classroom.settings = settings
 	pool.settings = settings
+	pingpong.settings = settings
 
 
 ## The level on show (the classroom finds its room in it).

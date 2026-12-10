@@ -197,12 +197,25 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
 - Thang đỏ lên gác lửng: không leo được, bấm **E** ở chân thang báo gác lửng chưa mở. Đi vào dưới gác lửng: tấm gác mờ đi
   để thấy nhân vật, đi ra thì hiện lại.
 - Đi tiếp sang sảnh học tập phía nam, tới thang 1 (tủ chữa cháy, bấm **E**), rồi vòng lên sảnh học tập phía đông, sảnh
-  cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu bóng bàn (bấm **E** ở bàn), hành lang tây, về sảnh trò
+  cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu bóng bàn (bấm **E** ở bàn: mở minigame bóng bàn, mục Chơi thử bóng bàn), hành lang tây, về sảnh trò
   chơi. Không có chỗ bị kẹt; thang lên tầng 3 cạnh thang 1 và thang 3 báo chưa mở.
 - Xuống bằng thang 3 hoặc thang 1 (bấm E là xuống, không hỏi lại), về đúng chân thang ở tầng 1.
 - Hai người cùng phòng (cần server mới): người ở tầng 1 và người ở tầng 2 không thấy nhau; hai người cùng ở tầng 2 thấy
   nhau.
 - Trên điện thoại: đi vài vòng tầng 2, để ý FPS (thêm một ảnh nền lớn 1600×704).
+
+## Chơi thử bóng bàn
+
+Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → Đấu máy 1v1 → chọn mức → Đã hiểu, vào trận.
+
+- Vợt đi theo chuột (trên điện thoại: nằm phía trên ngón tay), không có nút bấm. Giao bóng bằng cách quẹt vợt qua quả
+  bóng đang chờ.
+- Vung thẳng lên: bóng đi thẳng dọc bàn, kể cả khi vợt ở sát biên. Vung từ phải sang trái: bóng sang trái; từ trái
+  sang phải: sang phải. Vung nhanh thì bóng mạnh và thấp; giữ vợt yên thì chặn bóng.
+- Chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm ở trên có mặt hai bên.
+- Esc hoặc nút Dừng: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
+- Hết trận (11 điểm, hơn 2): màn kết quả có điểm và bốn dòng thống kê. Ngoại tuyến ghi "kết quả không lưu"; online ghi
+  "Máy chủ đã nhận kết quả" sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
 
 ## Chơi thử bida
 

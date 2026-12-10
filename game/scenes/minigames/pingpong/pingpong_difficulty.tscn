@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_difficulty.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_backdrop.gd" id="2_back"]
+
+[node name="PingpongDifficulty" instance=ExtResource("1_base")]
+metadata/figma = "No frame yet: 13 · Đấu NPC: chọn độ khó v2 (109:287), table-tennis copy"
+
+[node name="CourtBack" parent="." index="0"]
+visible = false
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Backdrop" type="Control" parent="." index="2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_back")
+
+[node name="Heading" parent="TitleFrame"]
+text = "Đấu máy 1v1"
+
+[node name="Text" parent="LevelPanel/Rows/Easy/Row"]
+text = "Phản xạ chậm, đánh nhẹ và hay hỏng"
+
+[node name="Text" parent="LevelPanel/Rows/Normal/Row"]
+text = "Đỡ đều tay, biết đánh sang hai bên"
+
+[node name="Text" parent="LevelPanel/Rows/Hard/Row"]
+text = "Phản xạ nhanh, đánh mạnh và đánh góc"
+
+[node name="Rule1" parent="RulesPanel/Rows"]
+text = "· 11 điểm, hơn 2 điểm mới thắng · tối đa 21"
+
+[node name="Rule2" parent="RulesPanel/Rows"]
+text = "· Mỗi bên giao 2 quả rồi đổi"
+
+[node name="Rule3" parent="RulesPanel/Rows"]
+text = "· Quả giao nảy bên mình rồi mới qua lưới"
+
+[node name="Rule4" parent="RulesPanel/Rows"]
+text = "· Chờ bóng nảy bên mình một lần rồi mới đánh"
+
+[node name="Rule5" parent="RulesPanel/Rows"]
+text = "· Bóng phải qua lưới và rơi trong bàn đối thủ"

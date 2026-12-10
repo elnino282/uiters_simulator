@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_mode_menu.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_backdrop.gd" id="2_back"]
+
+[node name="PingpongModeMenu" instance=ExtResource("1_base")]
+metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), table-tennis copy"
+
+[node name="CourtBack" parent="." index="0"]
+visible = false
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Backdrop" type="Control" parent="." index="2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_back")
+
+[node name="Heading" parent="TitleFrame"]
+text = "Bàn bóng bàn"
+
+[node name="Title" parent="Npc1v1Card/Rows/Head"]
+text = "Đấu máy 1v1"
+
+[node name="Line1" parent="Npc1v1Card/Rows"]
+text = "11 điểm · 3 độ khó · không tính Elo"
+
+[node name="Line1" parent="Friend1v1Card/Rows"]
+text = "Đấu với bạn chưa mở ở bóng bàn"
+
+[node name="Title" parent="TutorialCard/Row/Text"]
+text = "Cách chơi"
+
+[node name="Line1" parent="TutorialCard/Row/Text"]
+text = "Vợt theo con trỏ · vung để đánh"
+
+[node name="Tutorial" parent="TutorialCard/Row"]
+text = "Xem"

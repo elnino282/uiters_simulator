@@ -1,0 +1,166 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_stage.gd" id="2_stage"]
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_pointer.gd" id="3_pointer"]
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_hud.gd" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/outline_label.gd" id="5_outline"]
+
+[node name="PingpongMatch" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+
+[node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_stage")
+
+[node name="Pad" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_pointer")
+
+[node name="HUD" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_hud")
+
+[node name="ScorePlate" type="PanelContainer" parent="HUD"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -132.0
+offset_top = 6.0
+offset_right = 132.0
+offset_bottom = 40.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPlate"
+
+[node name="Row" type="HBoxContainer" parent="HUD/ScorePlate"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="FaceMine" type="TextureRect" parent="HUD/ScorePlate/Row"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(18, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+stretch_mode = 2
+
+[node name="Mine" type="Label" parent="HUD/ScorePlate/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineOnDark"
+text = "Bạn"
+horizontal_alignment = 2
+
+[node name="Score" type="Control" parent="HUD/ScorePlate/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_outline")
+text = "0 : 0"
+font_type = &"MinigameHudBig"
+
+[node name="Theirs" type="Label" parent="HUD/ScorePlate/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"OnlineOnDark"
+text = "Máy"
+
+[node name="FaceTheirs" type="TextureRect" parent="HUD/ScorePlate/Row"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(18, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+stretch_mode = 2
+
+[node name="Words" type="VBoxContainer" parent="HUD"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 50.0
+offset_right = 160.0
+offset_bottom = 100.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Banner" type="Control" parent="HUD/Words"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("5_outline")
+font_type = &"MinigamePopupBig"
+
+[node name="Reason" type="Label" parent="HUD/Words"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13333334, 0.1254902, 0.20392157, 1)
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="HUD"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 44.0
+offset_right = 160.0
+offset_bottom = 62.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.13333334, 0.1254902, 0.20392157, 1)
+horizontal_alignment = 1
+
+[node name="Pause" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -60.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 30.0
+grow_horizontal = 0
+focus_mode = 0
+text = "Dừng"

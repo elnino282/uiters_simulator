@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="PingpongViewParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_view_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+metadata/note = "How the table-tennis court is shown (PD-104). Every number is the script's default until the comparison with the reference play (docs/PINGPONG.md) changes it here."

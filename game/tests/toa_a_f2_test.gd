@@ -155,9 +155,10 @@ func _test_layout() -> void:
 				count += 1
 				if it is MinigameEntry:
 					var entry := it as MinigameEntry
-					check(label == "Billiards" and it.subject_id == TABLES[label][0] and entry.game_id == &"pool"
-							and entry.court_id == StringName("loc_pool_toa_a_%d" % count) and facade.minigame_entries.has(entry),
-							"%s opens pool at its table, and the shell is told of it" % it.name)
+					var played: String = {"Billiards": "pool", "Pingpong": "pingpong"}.get(label, "")
+					check(it.subject_id == TABLES[label][0] and entry.game_id == StringName(played)
+							and entry.court_id == StringName("loc_%s_toa_a_%d" % [played, count]) and facade.minigame_entries.has(entry),
+							"%s opens %s at its table, and the shell is told of it" % [it.name, played])
 				else:
 					check(it.subject_id == TABLES[label][0] and it.dialogue != null and it.dialogue.lines[0].text.contains("sắp có"),
 							"%s says its minigame is coming" % it.name)

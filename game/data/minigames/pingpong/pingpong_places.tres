@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PianoPlaces" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/piano/core/piano_places.gd" id="1_places"]
+
+[resource]
+script = ExtResource("1_places")
+levels = Dictionary[StringName, StringName]({
+&"loc_pingpong_toa_a_1": &"level_toa_a_f2",
+&"loc_pingpong_toa_a_2": &"level_toa_a_f2",
+&"loc_pingpong_toa_a_3": &"level_toa_a_f2",
+&"loc_pingpong_toa_a_4": &"level_toa_a_f2"
+})
+areas = Dictionary[StringName, Rect2]({
+&"loc_pingpong_toa_a_1": Rect2(64, 116, 32, 28),
+&"loc_pingpong_toa_a_2": Rect2(160, 116, 32, 28),
+&"loc_pingpong_toa_a_3": Rect2(64, 272, 32, 28),
+&"loc_pingpong_toa_a_4": Rect2(160, 272, 32, 28)
+})
+margin = 16.0
+metadata/note = "The four table-tennis tables of scenes/levels/toa_a/toa_a_f2.tscn (floor pixels), for the server (PD-104): the box in front of each table around its MinigameEntry Pingpong1..4 at (80|176, 132|288). The tables stand 96 px apart, so with the margin of 16 a box never reaches the next table's entry. The script is the piano's level-aware place list (PianoPlaces), which holds nothing of the piano."
