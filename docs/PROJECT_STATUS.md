@@ -137,7 +137,7 @@ phá, trận lưu là `pool` (không Elo) và cộng ĐRL; `NetProtocol.VERSION`
 lúc. Bản Web đạt ngưỡng hiệu năng trên máy bàn. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web trên điện thoại,
 thử thách ngày, Elo, lời mời, xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; còn thiếu chơi thử trận 1v1 online hai máy thật. Chi tiết: [POOL.md](POOL.md).
 
-**Bóng bàn.** Bóng bàn 3D ở bốn bàn Tòa A tầng 2 (PD-104, đang `Proposed`): bấm E ở bàn → Kiểu đấu → đấu máy ba mức →
+**Bóng bàn.** Bóng bàn 3D ở bốn bàn Tòa A tầng 2 (PD-104): bấm E ở bàn → Kiểu đấu → đấu máy ba mức →
 trận → kết quả. Vợt đi theo chuột hoặc ngón tay, lực, hướng và xoáy lấy từ cú vung; sân là scene 3D vẽ ở bội số nguyên
 của lưới 640×360, chỉ có tiếng vợt và tiếng bàn (bản thu CC0). Đấu máy khi online lưu `pingpong_npc` và cộng ĐRL.
 Chưa deploy, chưa có online 1v1, chưa đo trên điện thoại, chưa có khung Figma. Chi tiết: [PINGPONG.md](PINGPONG.md).
