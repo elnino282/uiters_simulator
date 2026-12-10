@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PingpongAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/ai/pingpong_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_name = "Khó"
+reaction_ticks = 7
+move_speed = 4.5
+aim_error = 0.03
+error_per_speed = 0.004
+error_per_spin = 0.005
+error_per_reach = 0.015
+error_per_stroke = 0.002
+swing_max = 5.5
+target_far = 1.2
+target_side = 0.6

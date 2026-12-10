@@ -19,6 +19,7 @@ config/icon="res://assets/ui/icon/app_icon_uit_v02.png"
 run/main_scene.head_football_playtest="res://scenes/minigames/head_football/prototype.tscn"
 run/main_scene.badminton_playtest="res://scenes/minigames/badminton/prototype.tscn"
 run/main_scene.pool_playtest="res://scenes/minigames/pool/prototype.tscn"
+run/main_scene.pingpong_playtest="res://scenes/minigames/pingpong/prototype.tscn"
 run/main_scene.dedicated_server="res://scenes/net/server_main.tscn"
 run/flush_stdout_on_print.dedicated_server=true
 

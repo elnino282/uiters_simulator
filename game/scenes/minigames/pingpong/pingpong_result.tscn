@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_result.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_backdrop.gd" id="2_back"]
+[ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_result.gd" id="3_result"]
+
+[node name="PingpongResult" instance=ExtResource("1_base")]
+script = ExtResource("3_result")
+stat_keys = Array[String](["score", "strokes", "winners", "errors", "best_rally"])
+stat_rows = Array[String](["Points", "Shots", "Threes", "Dunks", "Supers"])
+metadata/figma = "No frame yet: 19 · Kết quả trận + Elo v2 (109:642), table-tennis copy"
+metadata/note = "PD-104: the shared result with the line about its saving (BadmintonResult, which holds nothing of badminton)."
+
+[node name="CourtBack" parent="." index="0"]
+visible = false
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Backdrop" type="Control" parent="." index="2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_back")
+
+[node name="RedChip" parent="Center/Card/Columns/Left/ScoreRow"]
+text = "BẠN"
+
+[node name="GreenChip" parent="Center/Card/Columns/Left/ScoreRow"]
+text = "MÁY"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Points/Cells"]
+text = "Điểm"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Shots/Cells"]
+text = "Số cú đánh"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Threes/Cells"]
+text = "Cú ăn điểm"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Dunks/Cells"]
+text = "Lỗi tự đánh hỏng"
+
+[node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Supers/Cells"]
+text = "Loạt đánh dài nhất"
+
+[node name="Steals" parent="Center/Card/Columns/Left/Table/TableRows"]
+visible = false
+
+[node name="Blocks" parent="Center/Card/Columns/Left/Table/TableRows"]
+visible = false
+
+[node name="Unrated" parent="Center/Card/Columns/Left"]
+text = "Bóng bàn không tính Elo"
+
+[node name="Saving" type="Label" parent="Center/Card/Columns/Left" index="3"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="Leave" parent="Center/Card/Columns/Left/Buttons"]
+text = "Rời bàn"

@@ -28,7 +28,7 @@ import sys
 import time
 from pathlib import Path
 
-NPC_GAMES = {"versus_npc": "Bóng rổ đối kháng", "football_npc": "Bóng đá", "badminton_npc": "Cầu lông", "pool_npc": "Bida"}
+NPC_GAMES = {"versus_npc": "Bóng rổ đối kháng", "football_npc": "Bóng đá", "badminton_npc": "Cầu lông", "pool_npc": "Bida", "pingpong_npc": "Bóng bàn"}
 GAMES = {"basketball_shootout": "Ném bóng", "piano": "Piano", **NPC_GAMES, "classroom": "Lớp học"}
 ONLINE_MATCH = "Bóng rổ online"
 LEVELS = {"easy": "Dễ", "normal": "Vừa", "hard": "Khó"}

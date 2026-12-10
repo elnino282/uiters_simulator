@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_how_to.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_backdrop.gd" id="2_back"]
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_how_to.gd" id="3_page"]
+
+[node name="PingpongHowTo" instance=ExtResource("1_base")]
+script = ExtResource("3_page")
+metadata/figma = "No frame yet: 15 · Hướng dẫn điều khiển v2 (109:522), table-tennis copy"
+
+[node name="CourtBack" parent="." index="0"]
+visible = false
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Backdrop" type="Control" parent="." index="2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_back")
+
+[node name="Keys" parent="Panel/Rows/Columns/Left/Run/Row"]
+visible = false
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Run/Row"]
+text = "Di chuột: vợt đi theo con trỏ, không cần bấm"
+
+[node name="Keys" parent="Panel/Rows/Columns/Left/Jump/Row"]
+visible = false
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Jump/Row"]
+text = "Vung qua bóng về phía lưới: đánh · nhanh là mạnh"
+
+[node name="Keys" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+visible = false
+
+[node name="Name" parent="Panel/Rows/Columns/Left/Shoot/Row"]
+text = "Vung chéo sang trái hay phải: bóng đi bên đó"
+
+[node name="Keys" parent="Panel/Rows/Columns/Right/Steal/Row"]
+visible = false
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Steal/Row"]
+text = "Giữ vợt yên trên đường bóng: chặn bóng"
+
+[node name="Keys" parent="Panel/Rows/Columns/Right/Dash/Row"]
+visible = false
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Dash/Row"]
+text = "Giao bóng: quẹt vợt qua quả bóng đang chờ"
+
+[node name="Keys" parent="Panel/Rows/Columns/Right/Super/Row"]
+visible = false
+
+[node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
+text = "Esc hoặc nút Dừng: tạm dừng"
+
+[node name="Tutorial" parent="Panel/Rows/Actions"]
+visible = false
+
+[node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Kéo ngón tay : Vợt nằm phía trên ngón tay"
+
+[node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Vung về phía lưới : Đánh, nhanh là mạnh"
+
+[node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
+text = "Nút Dừng (góc trên phải) : Tạm dừng"
+
+[node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Vung chéo : Bóng đi sang bên đó"
+
+[node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Giữ vợt yên : Chặn bóng"
+
+[node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Giao bóng : Quẹt vợt qua bóng"

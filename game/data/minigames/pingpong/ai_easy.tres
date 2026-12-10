@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PingpongAIParams" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/ai/pingpong_ai_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+level_name = "Dễ"
+reaction_ticks = 20
+move_speed = 2.4
+aim_error = 0.075
+error_per_speed = 0.012
+error_per_spin = 0.02
+error_per_reach = 0.06
+error_per_stroke = 0.006
+swing_max = 3.0
+target_side = 0.25

@@ -32,6 +32,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md) | VI | UIT Head Football: rules, moves and the A/B/C test scene (PD-066) |
 | [BADMINTON.md](BADMINTON.md) | VI | UIT Badminton: rules, timing, stamina, computer levels, courts |
 | [POOL.md](POOL.md) | VI | UIT 8-Ball Pool: rules, controls, physics, computer levels, online 1v1 with a held seat, what is still open, sources and licences |
+| [PINGPONG.md](PINGPONG.md) | VI | Table tennis (3D court, PD-104): controls, rules, physics, computer levels, what is still to measure and to build, sources and licences |
 | [PIANO.md](PIANO.md) | VI | Piano: songs, beatmaps, difficulties, calibration, scores |
 | [CLASSROOM.md](CLASSROOM.md) | VI | Classroom quiz in the Tòa C CLC room: rounds, scoring, lecturer events, grade book |
 | [PROGRESSION.md](PROGRESSION.md) | VI | G12: ĐRL, school years, student card, wardrobe, seasonal events |
