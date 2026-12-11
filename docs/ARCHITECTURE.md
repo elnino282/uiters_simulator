@@ -191,7 +191,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 
 | Helper | Job |
 |---|---|
-| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check |
+| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check; a saved or joining name may not hold a blocked word or fold to `ChatRules.SYSTEM_NAME` (`RoomRules.is_allowed_name`, SEC-04) |
 | `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks and drops hidden characters), room-only delivery |
 | `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events, saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
@@ -296,7 +296,7 @@ the invite list of the versus lobby.
 (`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
-`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days). On the
+`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"). On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
 hidden peers until the next room; the Bạn bè tab lists the blocked players with Bỏ chặn.
 

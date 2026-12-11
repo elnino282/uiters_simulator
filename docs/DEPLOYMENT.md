@@ -64,7 +64,7 @@ Deploying is still `deploy/deploy.sh` from the Mac.
 | Backup the database now | `deploy/ctl.sh backup` |
 | Restore the database | `deploy/ctl.sh restore uiters-<timestamp>-<label>.db.zst` (safety backup first) |
 | Follow logs | `deploy/ctl.sh logs` or `deploy/ctl.sh logs server` |
-| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` (`unmute`, `unban`) |
+| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` · `mod rename <account>` (`unmute`, `unban`) |
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> |
 
 What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:

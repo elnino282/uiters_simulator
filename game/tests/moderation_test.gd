@@ -102,6 +102,12 @@ func _test_cli() -> void:
 	check(ModerationCli.run(store, PackedStringArray(["unban", str(c)]), now)[0] == 0 and int(store.player(c).banned_until) == 0, "unban lifts it")
 	check(str(ModerationCli.run(store, PackedStringArray(["find", "chi"]), now)[1]).begins_with("%d  Chi" % c), "find gives the account id")
 	check(ModerationCli.run(store, PackedStringArray(["done", "1"]), now)[0] == 0 and store.reports().is_empty(), "done closes a report")
+	var rude := int(store.find_or_create("t:r", "Lan vcl").id)
+	check_eq(ModerationCli.run(store, PackedStringArray(["rename", str(rude)]), now), [0, "Đổi tên tài khoản %d thành Sinh viên %d" % [rude, rude]], "rename gives the default name")
+	check(str(store.player(rude).name) == "Sinh viên %d" % rude and RoomRules.is_valid_name(str(store.player(rude).name))
+			and RoomRules.is_allowed_name(str(store.player(rude).name), ChatRules.load_words()), "which is saved and a name the server accepts")
+	check(ModerationCli.run(store, PackedStringArray(["rename", "999"]), now)[0] == 1 and ModerationCli.run(store, PackedStringArray(["rename"]), now)[0] == 2,
+			"rename of an unknown account is an error, without one it shows the usage")
 	check(ModerationCli.run(store, PackedStringArray(["mute", "999", "1"]), now)[0] == 1, "An unknown account is an error")
 	check(ModerationCli.run(store, PackedStringArray(["mute", str(c)]), now) == [2, ModerationCli.USAGE], "A command without its number shows the usage")
 	check(ModerationCli.run(store, PackedStringArray(), now)[0] == 2, "and so does no command")

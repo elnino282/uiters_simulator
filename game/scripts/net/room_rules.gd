@@ -3,7 +3,8 @@ extends RefCounted
 ## Room rules shared by the server and the room screen (G2b, PD-047): the shared room "UIT", private rooms with a
 ## 6-character code, at most 20 players, and the display name a player types before joining. When "UIT" is full the
 ## shared room continues in "UIT2", "UIT3"… (public_code): a player asks for the shared room and the server picks the
-## first one with a free place. Pure functions.
+## first one with a free place. The server also refuses a name with a blocked word or posing as the chat's system sender
+## (is_allowed_name, SEC-04). Pure functions.
 
 enum Refusal { NONE, BAD_NAME, BAD_CODE, NO_SUCH_ROOM, FULL, NOT_LOGGED_IN }
 
@@ -24,6 +25,8 @@ const REFUSAL_TEXT := {
 	Refusal.FULL: "Phòng đã đủ 20 người",
 	Refusal.NOT_LOGGED_IN: "Cần đăng nhập trước khi vào phòng",
 }
+## What BAD_NAME means for a name of the right form: the server refused it by is_allowed_name (the client has no word list).
+const NOT_ALLOWED_TEXT := "Tên có từ cấm hoặc giả tên Hệ thống"
 
 static var _name_pattern: RegEx
 
@@ -89,6 +92,19 @@ static func is_valid_name(text: String) -> bool:
 	if _name_pattern == null:
 		_name_pattern = RegEx.create_from_string("^[\\p{L}\\p{N} ]+$")
 	return _name_pattern.search(name) != null
+
+
+## Whether `name` has none of the blocked `words` (matched as in chat, ChatRules.filter) and is not the chat's system
+## sender written another way: its fold (ChatRules.fold: no case or diacritics, Cyrillic and Greek look-alikes as Latin),
+## without spaces, differs from that of ChatRules.SYSTEM_NAME ("He thong", "Нệ thống" with a Cyrillic Н).
+static func is_allowed_name(name: String, words: PackedStringArray) -> bool:
+	var key := ChatRules.fold(name).replace(" ", "")
+	return key != ChatRules.fold(ChatRules.SYSTEM_NAME).replace(" ", "") and ChatRules.filter(name, words) == name
+
+
+## The text for a BAD_NAME refusal of `name`: the form rule, or NOT_ALLOWED_TEXT when the form is right.
+static func name_refusal_text(name: String) -> String:
+	return NOT_ALLOWED_TEXT if is_valid_name(name) else refusal_text(Refusal.BAD_NAME)
 
 
 ## Why a join is refused, or NONE.

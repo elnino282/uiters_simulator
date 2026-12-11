@@ -51,6 +51,8 @@ func _test_screen() -> void:
 	join_public.pressed.emit()
 	check_eq(joins, [["Lan", RoomRules.PUBLIC_CODE]], "Vào phòng asks for the shared room")
 	check(join_public.disabled and status.text == RoomScreen.WAITING, "The buttons wait for the answer")
+	screen.show_refusal(RoomRules.Refusal.BAD_NAME)
+	check_eq(status.text, RoomRules.NOT_ALLOWED_TEXT, "The server refusing a well-formed name says it has a blocked word or poses as Hệ thống")
 	screen.show_refusal(RoomRules.Refusal.FULL)
 	check(not join_public.disabled and status.text == RoomRules.refusal_text(RoomRules.Refusal.FULL), "A refusal is shown and the buttons come back")
 	# Đổi phòng: Quay lại waits with the others, so nobody goes back to a room they are about to be moved out of.
