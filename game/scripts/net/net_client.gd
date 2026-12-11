@@ -86,6 +86,14 @@ const OUTDATED_TEXT := "Game vừa có bản mới"
 ## Seconds the WebSocket handshake and the protocol hello (PD-082) may take; longer than Godot's 3 s default, for slow
 ## (mobile) networks. The server keeps its defaults.
 const CONNECT_TIMEOUT := 10.0
+## Room for what the server sends while the game loop stands still (audit NET-01): a hidden Web tab stops the loop, but
+## the browser keeps handing the room's messages to the connection's buffer. Godot's 64 KiB filled in 8-20 s, after
+## which every message, chat and players coming or going included, was dropped. 4 MiB and 65536 messages hold a full
+## room for longer than HIDDEN_DROP_SECONDS.
+const INBOUND_BUFFER_SIZE := 1 << 22
+const MAX_QUEUED_PACKETS := 65536
+## Web: a tab hidden this long closes its connection (NET-01); shown again, ConnectionWiring picks the session up.
+const HIDDEN_DROP_SECONDS := 60.0
 
 @export var player: Node2D
 @export var lobby: NetLobby
@@ -131,12 +139,21 @@ var _since_piano: float = 0.0
 var _level_root: Node2D
 ## Web: hears the page being left (kept, or the browser's side of it is freed).
 var _web_hide: JavaScriptObject
+## Web (NET-01): hears the tab being hidden or shown, and the timer set when it was hidden.
+var _web_visibility: JavaScriptObject
+var _web_hidden_timer: JavaScriptObject
+## The browser's id of that timer, and when the tab was hidden (Time.get_ticks_msec(); -1 while it is shown).
+var _hidden_timer_id: Variant = null
+var _hidden_since_ms: int = -1
 
 
 func _ready() -> void:
 	if OS.has_feature("web"):
 		_web_hide = JavaScriptBridge.create_callback(func(_args: Array) -> void: drop())
 		JavaScriptBridge.get_interface("window").addEventListener("pagehide", _web_hide)
+		_web_visibility = JavaScriptBridge.create_callback(func(_args: Array) -> void: _on_web_visibility())
+		_web_hidden_timer = JavaScriptBridge.create_callback(func(_args: Array) -> void: _on_web_hidden_timer())
+		JavaScriptBridge.get_interface("document").addEventListener("visibilitychange", _web_visibility)
 	if not offline and not server_url.is_empty() and lobby != null:
 		connect_to(server_url)
 
@@ -159,6 +176,8 @@ func connect_to(url: String) -> Error:
 	disconnect_from_server()
 	var peer := WebSocketMultiplayerPeer.new()
 	peer.handshake_timeout = CONNECT_TIMEOUT
+	peer.inbound_buffer_size = INBOUND_BUFFER_SIZE
+	peer.max_queued_packets = MAX_QUEUED_PACKETS
 	var error := peer.create_client(url)
 	if error != OK:
 		connect_failed.emit()
@@ -394,14 +413,45 @@ func disconnect_from_server() -> void:
 	room_code = ""
 
 
-## The player leaves the page (Web): the connection closes now. The browser may keep the page, and a connection with it,
-## for when the player comes back (bfcache), and meanwhile the account would count as in the game. A page that does come
-## back finds its connection lost and picks it up (ConnectionWiring).
+## The player leaves the page, or hid it for HIDDEN_DROP_SECONDS (Web): the connection closes now. The browser may keep
+## the page, and a connection with it, for when the player comes back (bfcache), and meanwhile the account would count
+## as in the game. A page that does come back finds its connection lost and picks it up (ConnectionWiring).
 func drop() -> void:
 	var peer := api.multiplayer_peer as WebSocketMultiplayerPeer if api != null else null
 	var socket := peer.get_peer(MultiplayerPeer.TARGET_PEER_SERVER) if peer != null else null
 	if socket != null:
 		socket.close()
+
+
+## True when a tab hidden for `seconds` should have closed its connection (NET-01).
+static func hidden_too_long(seconds: float) -> bool:
+	return seconds >= HIDDEN_DROP_SECONDS
+
+
+## Web (NET-01): the tab was hidden or shown. A hidden tab stops the game loop (requestAnimationFrame), so the drop is
+## timed by the browser: JavaScriptBridge callbacks, the timer's included, run on the page's thread straight from the
+## browser's event, loop or not, and drop() closes the WebSocket there and then. A page the browser froze instead (a
+## phone) runs no timer: shown again, it drops if it was hidden too long.
+func _on_web_visibility() -> void:
+	var window := JavaScriptBridge.get_interface("window")
+	var now := Time.get_ticks_msec()
+	if JavaScriptBridge.get_interface("document").hidden:
+		if _hidden_since_ms < 0:
+			_hidden_since_ms = now
+			_hidden_timer_id = window.setTimeout(_web_hidden_timer, HIDDEN_DROP_SECONDS * 1000.0)
+		return
+	if _hidden_since_ms < 0:
+		return
+	window.clearTimeout(_hidden_timer_id)
+	if hidden_too_long((now - _hidden_since_ms) / 1000.0):
+		drop()
+	_hidden_since_ms = -1
+
+
+## Web (NET-01): HIDDEN_DROP_SECONDS after the tab was hidden; shown again first, the timer was cleared.
+func _on_web_hidden_timer() -> void:
+	if _hidden_since_ms >= 0:
+		drop()
 
 
 func _exit_tree() -> void:
