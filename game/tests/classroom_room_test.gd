@@ -14,8 +14,10 @@ const GAME_SCENE := "res://scenes/main/game.tscn"
 const ROOM := Rect2(-128, -176, 256, 352)
 const VIEW := Rect2(-320, -180, 640, 360)
 const WALLS := 2
-## The player's collision box (scenes/player/player.tscn) and the sum of the interaction reaches (player 18, door 14).
+## A box around the player's collision box (scenes/player/player.tscn), for free floor, and the sum of the interaction
+## reaches (player 18, door 14).
 const PLAYER_BOX := Vector2(13, 14)
+const PLAYER := "res://scenes/player/player.tscn"
 const REACH := 32.0
 
 
@@ -42,8 +44,12 @@ func _test_data() -> void:
 func _free_box(space: PhysicsDirectSpaceState2D, at: Vector2) -> bool:
 	var box := RectangleShape2D.new()
 	box.size = PLAYER_BOX
+	return _free_shape(space, box, at)
+
+
+func _free_shape(space: PhysicsDirectSpaceState2D, shape: Shape2D, at: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = box
+	query.shape = shape
 	query.transform = Transform2D(0.0, at)
 	query.collision_mask = WALLS
 	return space.intersect_shape(query, 1).is_empty()
@@ -92,9 +98,15 @@ func _test_room_layout() -> void:
 ## The chairs are sprites (prop_class_chair_{back,front}_v01): students' seen from behind, the lecturer's from the
 ## front, each standing on its ground line (a desk's front + 14, the lecturer's at y -132).
 ## Chairs are walk-through, and a Y-sorted player is drawn in front of a node whose origin is above its own. The
-## player sorts by the centre of its box, so a chair must sort above every place a player can stand at it: no free
-## player position lies above a chair's origin within a seat's depth, while the seat itself is free to stand on.
+## player sorts by its origin, which its collision box (GF-08: a strip at the feet, 1 px above the origin to 7 below)
+## keeps off the desks and walls, so a chair must sort above every place a player can stand at it: no free position
+## of the real box lies above a chair's origin within a seat's depth, while the seat itself is free to stand on.
 func _check_chairs_sort_behind_players(interior: Node, space: PhysicsDirectSpaceState2D) -> void:
+	var player := (load(PLAYER) as PackedScene).instantiate()
+	var foot := player.get_node("CollisionShape2D") as CollisionShape2D
+	var foot_shape := foot.shape
+	var foot_offset := foot.position
+	player.free()
 	var chairs: Array[Node2D] = [interior.get_node("World/Teacher/Chair") as Node2D]
 	var grounds: Array[float] = [-132.0]
 	for desk: Node2D in interior.get_node("World/Desks").get_children():
@@ -116,8 +128,8 @@ func _check_chairs_sort_behind_players(interior: Node, space: PhysicsDirectSpace
 		var at := chair.global_position
 		var above_free := false
 		for dy in range(1, int(PLAYER_BOX.y) + 1):
-			above_free = above_free or _free_box(space, at - Vector2(0, dy))
-		if above_free or not _free_box(space, Vector2(at.x, grounds[i] - 2.0)):
+			above_free = above_free or _free_shape(space, foot_shape, at - Vector2(0, dy) + foot_offset)
+		if above_free or not _free_shape(space, foot_shape, Vector2(at.x, grounds[i] - 2.0) + foot_offset):
 			drawn_over += 1
 	check_eq(chairs.size(), 37, "36 student chairs and the lecturer's")
 	check_eq(wrong_art, 0, "Students' chairs are drawn from behind and the lecturer's from the front, 16x20, on their ground lines")

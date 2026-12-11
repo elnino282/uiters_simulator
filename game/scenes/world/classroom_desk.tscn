@@ -3,11 +3,11 @@
 [ext_resource type="Texture2D" path="res://assets/interiors/toa_c/prop_class_chair_back_v01.png" id="1_chair"]
 
 [sub_resource type="RectangleShape2D" id="Footprint_table"]
-size = Vector2(62, 6)
+size = Vector2(62, 9)
 
 [node name="ClassroomDesk" type="Node2D"]
 y_sort_enabled = true
-metadata/note = "Greybox two-seat desk of the CLC classroom in Tòa C (C1, PD-067; CLASSROOM.md §3): blue top with a yellow edge and two chairs in front of it, drawn from behind (prop_class_chair_back_v01, approved 2026-11-23): padded navy chairs with black armrests and chrome cantilever frames. The origin is the ground line of the table front; seats are 32 px wide (x -16 and +16). Table colours from upl_core_v1 (UIT brand blue, warm accent); the table has no art yet. Only the table blocks the player (layer 2); chairs are walk-through. A chair's origin is the top of its seat (y 3), not its ground line (y 14, the bottom of the sprite): the player sorts by the centre of its box, 7 px above its feet, and can stand no closer than 7 px to the table front, so it is always drawn in front of a chair it stands on or behind, like the piano bench in Tòa A."
+metadata/note = "Greybox two-seat desk of the CLC classroom in Tòa C (C1, PD-067; CLASSROOM.md §3): blue top with a yellow edge and two chairs in front of it, drawn from behind (prop_class_chair_back_v01, approved 2026-11-23): padded navy chairs with black armrests and chrome cantilever frames. The origin is the ground line of the table front; seats are 32 px wide (x -16 and +16). Table colours from upl_core_v1 (UIT brand blue, warm accent); the table has no art yet. Only the table blocks the player (layer 2); chairs are walk-through. A chair's origin is the top of its seat (y 3), not its ground line (y 14, the bottom of the sprite): the player sorts by its origin, 7 px above its feet, and its box reaches 1 px above the origin (GF-08). The table's footprint reaches 3 px in front of the table (y -6 to 3), down to the chairs' origin, so a standing player's origin stays at least 4 px in front of the table and it is always drawn in front of a chair it stands on or behind, like the piano bench in Tòa A. A seated body (2 px in front of the table, ClassroomPlaces) sorts between the table and its chair."
 
 [node name="Table" type="StaticBody2D" parent="."]
 collision_layer = 2
@@ -29,7 +29,7 @@ mouse_filter = 2
 color = Color(0.898039, 0.67451, 0.411765, 1)
 
 [node name="Footprint" type="CollisionShape2D" parent="Table"]
-position = Vector2(0, -3)
+position = Vector2(0, -1.5)
 shape = SubResource("Footprint_table")
 
 [node name="ChairLeft" type="Node2D" parent="."]
