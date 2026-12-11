@@ -297,7 +297,6 @@ horizontal_alignment = 1
 [node name="Line" type="Label" parent="Offer/Center/Card/Rows"]
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
 text = "Học chơi khoảng 5 phút: máy làm mẫu từng động tác, bạn làm theo. Học lại lúc nào cũng được."
 horizontal_alignment = 1
 autowrap_mode = 3

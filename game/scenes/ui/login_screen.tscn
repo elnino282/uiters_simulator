@@ -84,7 +84,6 @@ size_flags_horizontal = 4
 
 [node name="Intro" type="Label" parent="Panel/Rows/Body/Rows"]
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
 text = "Đăng nhập để nhận thẻ sinh viên của bạn."
 horizontal_alignment = 1
 autowrap_mode = 3

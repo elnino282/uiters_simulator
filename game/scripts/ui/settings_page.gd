@@ -180,7 +180,6 @@ func _build_touch_guide() -> void:
 	]:
 		var lbl := Label.new()
 		lbl.text = line_text
-		lbl.theme_type_variation = &"OnlineMeta"
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_touch_guide.add_child(lbl)
 	right.add_child(_touch_guide)

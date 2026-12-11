@@ -1275,8 +1275,11 @@ func _reveal_row(index: int, share: float, right: bool) -> Control:
 	var row := HBoxContainer.new()
 	row.add_child(_chip(LETTERS[index], TILE_FACE[index], TILE_INK[index]))
 	var text := _label(str(_choices[index]) if index < _choices.size() else "", &"UiInkLabel")
+	text.name = "Choice"
+	# The answer takes the room the bar leaves; one too long for it ends in "…" instead of being cut mid-letter (UI-07).
 	text.custom_minimum_size = Vector2(110, 0)
-	text.clip_text = true
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(text)
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
@@ -1307,7 +1310,7 @@ func _board_rows(panel: VBoxContainer, payload: Dictionary, note: bool = true) -
 	if int(payload.get("rank", 1)) > 1:
 		panel.add_child(_chip("Cách hạng %d: %d điểm" % [int(payload.get("rank", 1)) - 1, gap], PANEL, BRICK))
 	if note:
-		panel.add_child(_label("Tên \"Bot\" = NPC bạn học: được xếp hạng nhưng không nhận thưởng.", &"OnlineMeta", true))
+		panel.add_child(_label("Tên \"Bot\" = NPC bạn học: được xếp hạng nhưng không nhận thưởng.", &"", true))
 
 
 func _board_row(rank: int, display_name: String, score: int, me: bool) -> Control:
