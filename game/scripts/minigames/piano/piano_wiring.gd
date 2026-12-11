@@ -3,8 +3,9 @@ extends RefCounted
 ## The piano minigame flow (G7, PD-051), created by the shell like BasketballWiring. E at the piano in Tòa A opens the
 ## song list (Figma 97:118) while the player explores; a play (16:29) ends on the result (59:49), which offers Chơi
 ## lại, Chọn bài khác or Rời đàn. The flow holds the MINIGAME mode from the list to the exit, so the player stays at
-## the piano. The screens live in the shell's MinigameHost; this object only switches them. The latency offset from
-## the calibration screen is kept on this device (LocalSettings).
+## the piano. The screens live in the shell's MinigameHost; this object only switches them. The song list is built once
+## and kept, out of the tree, from one visit to the next (building its rows again made a long frame, PERF-03). The
+## latency offset from the calibration screen is kept on this device (LocalSettings).
 ## Đàn tự do (PianoJam) is free play from the song list; Tập câu (the phrase missed most, from the result:
 ## Nghe mẫu, then the player) are practice PianoRuns ending on PianoPracticeEnd. None of them opens anything on the server, relays or saves (only a FULL run is a play).
 ## Song tấu (PD-095, PianoDuetWiring): from the list to PianoDuetLobby, then a DUET run whose notes go to the partner and
@@ -42,6 +43,8 @@ var modes: ModeController
 var host: Control
 ## The open screen, or null.
 var screen: Control = null
+## The song list, kept while another screen shows or the piano is closed; null before the first visit.
+var _menu: PianoMenu
 var place_id: StringName = &""
 var settings := LocalSettings.new()
 ## Whether the player owns an item (the shell's inventory).
@@ -151,17 +154,23 @@ func chart_of(song_id: StringName) -> PianoChart:
 
 
 func _show_menu() -> void:
-	var menu := MENU.instantiate() as PianoMenu
-	menu.settings = settings
+	var built := _menu != null
+	if not built:
+		_menu = MENU.instantiate() as PianoMenu
+		_menu.selection_changed.connect(_request_board_soon)
+		_menu.play_requested.connect(_start)
+		_menu.jam_requested.connect(_start_jam)
+		_menu.duet_requested.connect(_ask_duet)
+		_menu.back_requested.connect(close)
+	var menu := _menu
+	menu.settings = settings  # the shell may have read them again
 	_swap(menu)
 	menu.set_touch_enabled(TouchSettings.is_enabled(settings))
-	menu.selection_changed.connect(_request_board_soon)
-	menu.play_requested.connect(_start)
-	menu.jam_requested.connect(_start_jam)
-	menu.duet_requested.connect(_ask_duet)
-	menu.back_requested.connect(close)
 	_load_favourites()
-	menu.setup(_charts, is_online(), library)
+	if built:
+		menu.show_again(is_online())
+	else:
+		menu.setup(_charts, is_online(), library)
 	menu.show_duet_offer(duet != null and duet.has_offer())
 	menu.show_mail(mail.unheard() if mail != null else 0)
 	if mail != null:
@@ -468,12 +477,18 @@ func _note_letter(letter: String) -> void:
 		_best_letter = letter
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_menu) and not _menu.is_inside_tree():
+		_menu.free()
+
+
 func _swap(next: Control) -> void:
 	if duet != null and duet.active and not (next is PianoDuetLobby or next is PianoScreen):
 		duet.leave()
 	if screen != null:
 		host.remove_child(screen)
-		screen.queue_free()
+		if screen != _menu:
+			screen.queue_free()
 	screen = next
 	if next != null:
 		host.add_child(next)

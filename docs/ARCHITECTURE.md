@@ -206,6 +206,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
 | `ServerMatchHub` | holds the three match registries above for `NetServer`: their one `physics_frame` tick, the signals of each new room's `Match`, `Badminton` and `Pool` nodes, `member_ready` and `peer_left`, and the rule that opening a lobby of one game leaves the others' |
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
+| `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
@@ -337,7 +338,9 @@ member seated. `ChatWiring` doubles the bubble time between seated players withi
 
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
-its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
+its `ScoreGame` (`scripts/net/score_games/`) finds plausible (`is_possible`, then `fits_play` with the round's measured
+length and the piano notes the client sent while it was open, `ServerScores.notes_heard`; the score is still the
+client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
 difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
@@ -461,7 +464,7 @@ of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; do
 `WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
 catalog's key ramps. A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
-The local `Player` (`scenes/player/player.tscn`) has a 12x6 collision strip at the feet (+1 to +7 below the origin, GF-08), moves at 120 px/s and carries
+The local `Player` (`scenes/player/player.tscn`) has a 13x14 collision shape, moves at 120 px/s and carries
 `Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, up to two chat bubbles with a tail;
 `BubbleArranger` may lift or fold them), a pixel-snapped camera and the interaction areas. Every client starts on the
 level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, 0.5 s after joining: slot = members
@@ -642,9 +645,11 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Melodies between friends (PD-096): `PianoJam` records and plays one (`PianoLetter`'s numbers), `PianoMailbox` lists them,
   `PianoMailWiring` talks to `ServerPianoMail` over `NetFriends`; kept in `piano_letters`.
   The song list (`PianoMenu`) shows what `PianoLibrary` (no nodes: search, favourites, order) finds; `PianoWiring` keeps
-  that library between visits, saves the favourites in `LocalSettings` and asks for a board only once a song stays
-  chosen 0.2 s. The board's `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays
-  10 s of a song locally, from its start or the chart's `preview_ms`.
+  that library and the built `PianoMenu` itself between visits (PERF-03), saves the favourites in `LocalSettings` and asks
+  for a board only once a song stays chosen 0.2 s. `PianoVoices` share the samples for the session: each is loaded (on
+  the Web registered) once, and the song list's voices load the rest one a frame while it is open. The board's
+  `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays 10 s of a song locally, from
+  its start or the chart's `preview_ms`.
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over

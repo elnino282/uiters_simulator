@@ -199,23 +199,66 @@ func record_result(shot: Grade) -> Dictionary:
 	return result
 
 
-## Whether an Arcade summary (from a client) could come from a real round (G6b, checked by the server): makes within
-## attempts within MAX_ATTEMPTS, clean and Hoàn hảo makes, the streak and the bonus within the makes, and the points
-## between all twos and all Hoàn hảo threes in one streak. It cannot prove the round was played, only that it fits.
-static func is_possible(summary: Dictionary, shootout_params: ShootoutParams) -> bool:
+## The shortest time between two throws of an Arcade round (seconds; audit 2026-12-11, SEC-02). Every throw peaks
+## arc_height above the higher of the hands and the rim (ShotSolver.aim), whatever its power; the ball is back in hand
+## next_ball_delay after the throw is decided, and no throw is decided before the ball falls back to the rim (a make
+## crosses the rim's plane; a miss falls on to the floor). Taken from where the ball first touches the rim, so a bounce
+## on it cannot beat it; the camera's glide to the next spot after a make is left out.
+static func min_throw_gap(shootout_params: ShootoutParams) -> float:
+	var p := shootout_params
+	var apex := maxf(p.release_z, p.rim_z) + p.arc_height
+	var rise := sqrt(2.0 * (apex - p.release_z) / p.gravity)
+	var fall := sqrt(2.0 * maxf(apex - p.rim_z - p.ball_radius, 0.0) / p.gravity)
+	return rise + fall + p.next_ball_delay
+
+
+## The most throws an Arcade round can hold when its clock ran `seconds` (at most the round's duration): one when the
+## clock starts, then one every min_throw_gap(), never more than MAX_ATTEMPTS.
+static func max_attempts(shootout_params: ShootoutParams, seconds: float) -> int:
+	var clock := clampf(seconds, 0.0, shootout_params.duration)
+	return mini(floori(clock / min_throw_gap(shootout_params)) + 1, MAX_ATTEMPTS)
+
+
+## The points of the first `makes` makes before their grade and streak bonuses: Arcade moves to the next spot after
+## every make, so the n-th make is thrown from spot n (in the order of `spots`), a two or a three.
+static func base_points(makes: int, shootout_params: ShootoutParams) -> int:
+	var sum := 0
+	for index in makes:
+		sum += 3 if shootout_params.is_three(index) else 2
+	return sum
+
+
+## Whether an Arcade summary (from a client) could come from a real round (G6b, checked by the server) whose clock ran
+## `seconds` (the server's measure; the round's duration by default): makes within attempts within max_attempts(),
+## clean and Hoàn hảo makes within the makes, the best streak within the makes and its runs parted by misses, the
+## streak bonus between the best run's and that of runs of the best length only, and the points exactly what the
+## spots, the grades and the streak bonus add up to (SEC-02). It cannot prove the round was played, only that it fits.
+static func is_possible(summary: Dictionary, shootout_params: ShootoutParams, seconds: float = INF) -> bool:
 	for key: String in ["makes", "attempts", "points", "best_streak", "bonus_points", "clean_makes", "perfect_makes"]:
 		if not summary.has(key) or typeof(summary[key]) not in [TYPE_INT, TYPE_FLOAT] or float(summary[key]) != floorf(float(summary[key])):
 			return false
 	var makes := int(summary.makes)
 	var attempts := int(summary.attempts)
 	var streak := int(summary.best_streak)
-	var most := makes * (3 + shootout_params.perfect_bonus) + makes * (makes - 1) / 2
-	return str(summary.get("mode", "")) == "arcade" and makes >= 0 and makes <= attempts and attempts <= MAX_ATTEMPTS \
-			and int(summary.perfect_makes) >= 0 and int(summary.perfect_makes) <= int(summary.clean_makes) \
-			and int(summary.clean_makes) <= makes and streak >= mini(makes, 1) and streak <= makes \
-			and int(summary.bonus_points) >= 0 and int(summary.bonus_points) <= makes * (makes - 1) / 2 \
-			and int(summary.points) >= makes * 2 and int(summary.points) <= most \
-			and absf(float(summary.get("accuracy", 0.0)) - (float(makes) / attempts if attempts > 0 else 0.0)) < 0.01
+	var clean := int(summary.clean_makes)
+	var perfect := int(summary.perfect_makes)
+	var bonus := int(summary.bonus_points)
+	if str(summary.get("mode", "")) != "arcade" or makes < 0 or makes > attempts \
+			or attempts > max_attempts(shootout_params, seconds) or perfect < 0 or perfect > clean or clean > makes \
+			or streak < mini(makes, 1) or streak > makes \
+			or absf(float(summary.get("accuracy", 0.0)) - (float(makes) / attempts if attempts > 0 else 0.0)) >= 0.01:
+		return false
+	if makes > 0:
+		# Runs of at most `streak` makes, a miss between two runs: at least ceil(makes / streak) runs.
+		var runs := ceili(float(makes) / streak)
+		var rest := makes % streak
+		if attempts < makes + runs - 1 or bonus < streak * (streak - 1) / 2 \
+				or bonus > (makes / streak) * streak * (streak - 1) / 2 + rest * (rest - 1) / 2:
+			return false
+	elif bonus != 0:
+		return false
+	var grades := shootout_params.swish_bonus * (clean - perfect) + shootout_params.perfect_bonus * perfect
+	return int(summary.points) == base_points(makes, shootout_params) + grades + bonus
 
 
 ## The landing ring shows while aiming: always in Luyện tập, and for the warm-up throws of an Arcade round.
