@@ -13,6 +13,7 @@ extends Control
 
 signal start_requested
 signal quit_requested
+signal community_requested
 
 ## The persistent shell (PD-018); it loads the campus level itself.
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -47,6 +48,11 @@ var _touch_enabled: bool = false
 @onready var _shutter_bottom: ColorRect = %ShutterBottom
 @onready var _start: UiMenuButton = %Start
 @onready var _quit: UiMenuButton = %Quit
+## The community's Discord server (PD-105): the row's third button, the word with the official mark (Discord's brand
+## page: the symbol alone only where the brand is already clear). It opens the invite and links no account.
+@onready var _discord: UiMenuButton = %Discord
+## Opens a URL outside the game (a new tab on the Web); tests replace it.
+var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 @onready var _hint: Label = %Hint
 
 
@@ -56,7 +62,8 @@ func _ready() -> void:
 	PixelScale.apply(get_window())
 	_start.pressed.connect(_on_start_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
-	for button: UiMenuButton in [_start, _quit]:
+	_discord.pressed.connect(_on_discord_pressed)
+	for button: UiMenuButton in [_start, _quit, _discord]:
 		button.focus_entered.connect(_show_lock_reason.bind(button))
 	if auto_focus:
 		_start.grab_focus()
@@ -75,7 +82,7 @@ func _input(event: InputEvent) -> void:
 ## the buttons sit in one row on the plaza, which has no room for wider ones.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
-	for button: UiMenuButton in [_start, _quit]:
+	for button: UiMenuButton in [_start, _quit, _discord]:
 		TouchUi.apply_min_height(button, on)
 
 
@@ -150,6 +157,13 @@ func _close_shutter() -> void:
 		_shutter_top.offset_bottom = stepped
 		_shutter_bottom.offset_top = -stepped, 0.0, half, SHUTTER_SECONDS)
 	await tween.finished
+
+
+func _on_discord_pressed() -> void:
+	community_requested.emit()
+	var invite := NetConfig.discord_invite_url()
+	if handle_navigation and not invite.is_empty():
+		open_url.call(invite)
 
 
 func _on_quit_pressed() -> void:

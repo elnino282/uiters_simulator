@@ -378,6 +378,7 @@ func _start_discord() -> void:
 	lobby.discord_link_requested.connect(discord.request_link)
 	lobby.discord_cancel_requested.connect(discord.cancel)
 	lobby.discord_unlink_requested.connect(discord.unlink)
+	lobby.discord_visibility_requested.connect(discord.set_visible)
 	if not get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.connect(discord.tick)
 	if http_port > 0:
@@ -692,10 +693,16 @@ func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var friend := "none"
 	if not friendship.is_empty():
 		friend = "friend" if int(friendship.status) == AccountStore.FRIEND_ACCEPTED else "pending"
-	lobby.send_profile(peer_id, JSON.stringify({"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
+	var profile := {"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
 			"major": str(row.get("major", "")), "cohort": state.cohort, "badge": state.badge,
 			"title": daily.title_of(other_peer), "drl": state.drl, "avatar_json": str(row.get("avatar_json", "")),
-			"friend": friend, "common": Array(common)}))
+			"friend": friend, "common": Array(common)}
+	# A linked Discord account, only to friends and only when its owner shows it (PD-105).
+	if friend == "friend" and discord != null:
+		var shown := discord.shown_to_friends(other)
+		if not shown.is_empty():
+			profile["discord"] = shown
+	lobby.send_profile(peer_id, JSON.stringify(profile))
 
 
 ## The intake year of a student card that counts as shared with another's: none for a made-up student number (PD-100).

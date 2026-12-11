@@ -53,6 +53,8 @@ func run_tests() -> void:
 	_test_store()
 	_test_migration()
 	_test_state_machine()
+	_test_profile_row()
+	await _test_ui()
 	await _start()
 	await _test_link()
 	await _test_bad_states()
@@ -62,6 +64,7 @@ func run_tests() -> void:
 	await _test_one_discord_two_players()
 	await _test_not_logged_in()
 	await _test_privacy()
+	await _test_visibility()
 	await _test_discord_errors()
 	await _test_exchange_cap()
 	await _test_http_door()
@@ -777,3 +780,176 @@ func _query_of(url: String) -> Dictionary:
 		if eq > 0:
 			out[pair.substr(0, eq).uri_decode()] = pair.substr(eq + 1).replace("+", " ").uri_decode()
 	return out
+
+
+# --- PR 2: who sees the link, and the community buttons ---
+
+func _test_profile_row() -> void:
+	var link := DiscordLinkState.new()
+	check(not link.profile_view().shown, "Thẻ SV has no Discord row offline")
+	check_eq(link.press_visibility(), null, "and Bật sends nothing")
+	link.on_status(_status(false))
+	var view := link.profile_view()
+	check(view.shown and not view.linked and not view.enabled, "Not linked: the row offers Liên kết, no Bật/Tắt")
+	link.on_status(_status(true, "", 0, "an"))
+	view = link.profile_view()
+	check(view.linked and view.username == "an" and not view.visible and view.enabled, "Linked: @an, Tắt by default, ready")
+	check_eq(link.hint, DiscordLinkState.LINKED_HINT, "and Cài đặt says it is hidden")
+	check_eq(link.press_visibility(), true, "Bật asks to show")
+	check_eq(link.press_visibility(), null, "a second press waits for the answer")
+	check(not link.profile_view().enabled, "with Bật/Tắt off meanwhile")
+	var shown := _status(true, DiscordRules.EVENT_VISIBILITY, 0, "an")
+	shown.visible = true
+	check_eq(link.on_status(shown), "", "The answer makes no notice")
+	view = link.profile_view()
+	check(view.visible and view.enabled, "The row shows Bật, ready again")
+	check_eq(link.hint, DiscordLinkState.SHOWN_HINT, "and Cài đặt says friends see it")
+	link.on_status({"enabled": false})
+	check(not link.profile_view().shown, "With linking off the row is gone")
+
+
+func _test_ui() -> void:
+	# The mini card: the friendship is a tag on the identity line; a friend who shows the link has a Discord strip.
+	var card := (load("res://scenes/ui/mini_card.tscn") as PackedScene).instantiate() as MiniCard
+	root.add_child(card)
+	await ticks(1)
+	var line := card.find_child("Discord", true, false) as Control
+	card.show_profile({"peer": 5, "name": "An", "friend": "none"}, Vector2(100, 100))
+	check(not (card.find_child("FriendTag", true, false) as Control).visible, "A stranger's card has no friendship tag")
+	check((card.find_child("CloseHint", true, false) as Control).visible, "and says how to close it")
+	card.show_profile({"peer": 5, "name": "An", "friend": "friend"}, Vector2(100, 100))
+	var tag := card.find_child("FriendTag", true, false) as Control
+	check(tag.visible and tag.get_parent().name == "Info", "A friend's card tags Đã là bạn on the identity line")
+	check(not line.visible, "A card without a Discord name has no Discord line")
+	card.show_profile({"peer": 5, "name": "An", "friend": "friend", "discord": "@an.uit"}, Vector2(100, 100))
+	await ticks(1)
+	check(line.visible and (card.find_child("DiscordName", true, false) as Label).text == "@an.uit", "A friend's card shows @name")
+	var whisper := (card.find_child("Whisper", true, false) as Control).get_rect()
+	var meet := (card.find_child("Meet", true, false) as Control).get_rect()
+	check(absf(whisper.size.x - meet.size.x) <= 1.0, "Nhắn riêng and Rủ gặp share the row in equal columns")
+	var safety := (card.find_child("Safety", true, false) as Control).get_children().map(func(b: Node) -> float: return (b as Control).size.x)
+	check(safety.max() - safety.min() <= 1.0, "so do Ẩn tin, Chặn and Báo cáo")
+	var copied := record(card.discord_copied)
+	(card.find_child("DiscordCopy", true, false) as Button).pressed.emit()
+	check_eq(copied, [["@an.uit"]], "Chép copies the name and says so")
+	check(card.get_rect().end.y <= MiniCard.SAFE.end.y + 0.5 and card.size.y <= MiniCard.SAFE.size.y, "and the card still fits the screen")
+	card.free()
+	# Thẻ SV: Bạn bè thấy Bật/Tắt as in Cài đặt, or Liên kết; wired to the server and to Cài đặt › Liên kết.
+	var menu := (load("res://scenes/ui/game_menu.tscn") as PackedScene).instantiate() as GameMenu
+	root.add_child(menu)
+	var wardrobe := (load("res://scenes/ui/wardrobe_screen.tscn") as PackedScene).instantiate() as WardrobeScreen
+	wardrobe.settings_path = "user://discord_link_test_wardrobe.cfg"
+	root.add_child(wardrobe)
+	await ticks(1)
+	check(menu.get_node_or_null("%Community") == null and wardrobe.get_node_or_null("%Community") == null,
+			"No Discord logo in the headers of the Esc menu or Thẻ SV")
+	var row := wardrobe.find_child("DiscordLine", true, false) as Control
+	check(row != null and not row.visible, "Thẻ SV's Discord row waits hidden")
+	var on := wardrobe.find_child("DiscordOn", true, false) as Button
+	var off := wardrobe.find_child("DiscordOff", true, false) as Button
+	var link_button := wardrobe.find_child("DiscordLink", true, false) as Button
+	var pressed := record(wardrobe.discord_visibility_pressed)
+	wardrobe.show_discord({"shown": true, "linked": true, "username": "an", "visible": false, "enabled": true})
+	var pair := wardrobe.find_child("DiscordVisibility", true, false) as Control
+	check(row.visible and pair.visible and not link_button.visible, "Linked: Bật/Tắt, no Liên kết")
+	check_eq((wardrobe.find_child("DiscordText", true, false) as Label).text, "@an", "with @an")
+	check(off.button_pressed and not on.button_pressed, "Tắt is the pressed one while hidden")
+	off.pressed.emit()
+	check(pressed.is_empty(), "Pressing the pressed one sends nothing")
+	on.pressed.emit()
+	check_eq(pressed.size(), 1, "Bật asks the wiring")
+	wardrobe.show_discord({"shown": true, "linked": true, "username": "an", "visible": true, "enabled": false})
+	check(on.button_pressed and on.disabled and off.disabled, "Waiting: both off until the server answers")
+	wardrobe.show_discord({"shown": true, "linked": false, "username": "", "visible": false, "enabled": false})
+	check(link_button.visible and not pair.visible, "Not linked: Liên kết in place of Bật/Tắt")
+	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	var offline_net := NetClient.new()
+	var wiring := DiscordWiring.new(offline_net, settings, null, menu, wardrobe)
+	var tabs := record(wardrobe.tab_requested)
+	link_button.pressed.emit()
+	check(tabs == [[int(GameMenu.Tab.SETTINGS)]] and (settings.find_child("LinkedInfo", true, false) as Control).visible,
+			"Liên kết opens Cài đặt › Liên kết")
+	wiring = null
+	offline_net.free()
+	wardrobe.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://discord_link_test_wardrobe.cfg"))
+	# The title screen: Discord is the row's third button, with the word, and opens the invite.
+	var title := (load("res://scenes/ui/title_screen.tscn") as PackedScene).instantiate() as TitleScreen
+	title.animate = false
+	var opened: Array[String] = []
+	title.open_url = func(url: String) -> void: opened.append(url)
+	root.add_child(title)
+	await ticks(1)
+	var discord := title.get_node("%Discord") as UiMenuButton
+	check(discord.get_parent() == title.get_node("%Start").get_parent() and discord.get_index() == 2 and discord.text == "Discord",
+			"The title's Discord is the third button of the row, labelled")
+	check((title.get_node("%Start") as Control).has_focus(), "Bắt đầu keeps the first focus")
+	var requested := record(title.community_requested)
+	discord.pressed.emit()
+	check(requested.size() == 1 and opened == [NetConfig.discord_invite_url()], "It opens the community invite")
+	var mark := discord.mark_rect()
+	check(discord.mark != null and mark.size == UiMenuButton.MARK_SIZE, "with the official mark at 16 px")
+	check(discord.cursor_origin().x + UiMarks.CURSOR_SIZE.x <= mark.position.x and discord.cursor_origin().x >= 2.0,
+			"The focus cursor sits left of the mark, inside the button frame")
+	title.set_touch_enabled(true)
+	await ticks(1)
+	check_eq(discord.size.y, (title.get_node("%Start") as Control).size.y, "It grows with the row for touch")
+	title.free()
+	# The Bạn bè tab's Mở Discord.
+	var friends := record((menu.page(GameMenu.Tab.FRIENDS) as FriendsPage).community_requested)
+	(menu.get_node("%InviteDiscord") as Button).pressed.emit()
+	check_eq(friends.size(), 1, "Bạn bè's Mở Discord asks for the community")
+	menu.free()
+
+
+func _test_visibility() -> void:
+	var net_a := clients.A.net as NetClient
+	var net_b := clients.B.net as NetClient
+	var peer_a := net_a.api.get_unique_id()
+	var a := _account("A")
+	var b := _account("B")
+	var count: int = clients.A.statuses.size()
+	net_a.request_discord_visibility(true)
+	check(await _wait_event("A", DiscordRules.EVENT_VISIBILITY, count) and bool(_last_status("A").visible), "A shows its link")
+	check_eq(server.accounts.discord_of(a).discord_visible, 1, "and the server saves it")
+	var profiles := record(net_b.profile_received)
+	net_b.request_profile(peer_a)
+	await NetTestSupport.wait_until(self, func() -> bool: return not profiles.is_empty())
+	check(not profiles.is_empty() and not profiles[-1][0].has("discord"), "B, not a friend, still sees no Discord on A's card")
+	server.accounts.add_friend_request(a, b, 1)
+	server.accounts.accept_friend(a, b)
+	net_b.request_profile(peer_a)
+	await NetTestSupport.wait_until(self, func() -> bool: return profiles.size() >= 2)
+	check(profiles.size() >= 2 and profiles[-1][0].get("discord") == "@anh", "B, a friend, sees @anh on A's card")
+	count = clients.A.statuses.size()
+	net_a.request_discord_visibility(false)
+	check(await _wait_event("A", DiscordRules.EVENT_VISIBILITY, count) and not bool(_last_status("A").visible), "A hides it again")
+	net_b.request_profile(peer_a)
+	await NetTestSupport.wait_until(self, func() -> bool: return profiles.size() >= 3)
+	check(profiles.size() >= 3 and not profiles[-1][0].has("discord"), "and its friend B no longer sees it")
+	server.accounts.discord_set_visible(a, true)
+	server.discord.enabled = false
+	check_eq(server.discord.shown_to_friends(a), "", "With linking off nobody sees it, even shown")
+	server.discord.enabled = true
+	check_eq(server.discord.shown_to_friends(a), "@anh", "and it comes back with linking on")
+	server.accounts.discord_set_visible(a, false)
+	# Not linked: nothing to show, and the answer says so.
+	server.accounts.discord_unlink(b)
+	count = clients.B.statuses.size()
+	net_b.request_discord_visibility(true)
+	check(await _wait_event("B", DiscordRules.EVENT_VISIBILITY, count) and not bool(_last_status("B").visible), "B, not linked, cannot show anything")
+	check(not server.accounts.discord_set_visible(b, true), "The store refuses visibility without a link")
+	# Pressed too often: the server answers every press but stops writing.
+	server.discord._visibility_limit = RateLimit.new(0.001, 1.0)
+	count = clients.A.statuses.size()
+	for i in 4:
+		net_a.request_discord_visibility(i != 0)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return clients.A.statuses.size() >= count + 4), "Every press gets an answer")
+	check_eq(server.accounts.discord_of(a).discord_visible, 0, "Past the limit the last presses change nothing")
+	server.discord._visibility_limit = RateLimit.new(100.0, 100.0)
+	server.accounts.remove_friendship(a, b)
+	# A peer not logged in cannot change anything.
+	var stranger := (clients.G.net as NetClient)
+	stranger.lobby.request_discord_visibility(true)
+	await ticks(10)
+	check_eq(server.accounts.discord_of(a).discord_visible, 0, "A peer that is not logged in changes nothing")

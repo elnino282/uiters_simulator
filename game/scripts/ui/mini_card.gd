@@ -17,6 +17,8 @@ signal report_requested(peer_id: int, display_name: String, reason: int)
 ## A friend's card: write to that friend (PD-097).
 signal whisper_requested(peer_id: int, display_name: String)
 signal meet_requested(peer_id: int, display_name: String, spot: String)
+## Chép beside a friend's Discord name: it is on the clipboard (PD-105).
+signal discord_copied(discord_name: String)
 
 const FRIEND := "Đã là bạn"
 const PENDING := "Đã gửi lời mời"
@@ -39,6 +41,8 @@ const GAP := 14.0
 const CARD_SCENE := preload("res://scenes/ui/student_card.tscn")
 const BOLD := preload("res://assets/ui/font/be_vietnam_pro_bold.ttf")
 const MAJORS: MajorList = preload("res://data/avatar/majors.tres")
+const DISCORD_MARK := preload("res://assets/ui/brand/ui_brand_discord_small_v01.png")
+const COPY := "Chép"
 
 var profile: Dictionary = {}
 var _card: StudentCard
@@ -56,6 +60,9 @@ var _reasons: HBoxContainer
 var _hide: TouchHitButton
 var _block: TouchHitButton
 var _small_buttons: Array[TouchHitButton] = []
+## A friend's Discord name, when the friend shows it (the server sends it to friends only).
+var _discord: PanelContainer
+var _discord_name: Label
 var _touch_enabled: bool = false
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var _hidden: bool = false
@@ -65,6 +72,8 @@ var _common: Label
 ## [[spot id, label]] the Rủ gặp row offers.
 var _spots: Array = [[MeetRules.HERE, MeetRules.label(MeetRules.HERE)]]
 var _block_armed: bool = false
+## "none" | "pending" | "friend" of the card on show.
+var _friend_state: String = "none"
 
 
 func _ready() -> void:
@@ -92,14 +101,54 @@ func _ready() -> void:
 	info.add_child(_line)
 	_title = _label(11)
 	info.add_child(_title)
+	# The friendship as a tag on the identity line (Đã là bạn, Đã gửi lời mời), not in the row of buttons.
+	var tag := PanelContainer.new()
+	tag.name = "FriendTag"
+	var tag_style := StyleBoxFlat.new()
+	tag_style.bg_color = Color("dfbf8a")
+	tag_style.content_margin_left = 4.0
+	tag_style.content_margin_right = 4.0
+	tag.add_theme_stylebox_override(&"panel", tag_style)
+	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.add_child(tag)
+	_state = _label()
+	tag.add_child(_state)
 	_common = Label.new()
 	_common.name = "Common"
 	_common.theme_type_variation = &"OnlineMeta"
 	_common.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(_common)
+	# A friend's Discord: one strip, the mark and the word-sized @name, then Chép.
+	var strip := PanelContainer.new()
+	strip.name = "Discord"
+	strip.theme_type_variation = &"UiTile"
+	strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	strip.hide()
+	rows.add_child(strip)
+	_discord = strip
+	var discord_row := HBoxContainer.new()
+	discord_row.add_theme_constant_override(&"separation", 4)
+	strip.add_child(discord_row)
+	var logo := TextureRect.new()
+	logo.texture = DISCORD_MARK
+	logo.custom_minimum_size = Vector2(16, 16)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	discord_row.add_child(logo)
+	_discord_name = _label(10)
+	_discord_name.name = "DiscordName"
+	_discord_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	discord_row.add_child(_discord_name)
+	var copy := _small_button("DiscordCopy", COPY, func() -> void:
+		DisplayServer.clipboard_set(_discord_name.text)
+		discord_copied.emit(_discord_name.text), discord_row)
+	copy.tooltip_text = "Chép tên Discord để kết bạn trên Discord"
+	# The buttons share the card's width in equal columns.
 	var actions := HBoxContainer.new()
 	actions.name = "Actions"
-	actions.add_theme_constant_override(&"separation", 8)
+	actions.add_theme_constant_override(&"separation", 4)
 	rows.add_child(actions)
 	_add = TouchHitButton.new()
 	_add.name = "AddFriend"
@@ -125,12 +174,8 @@ func _ready() -> void:
 	_meet.focus_mode = Control.FOCUS_NONE
 	_meet.pressed.connect(open_meet)
 	actions.add_child(_meet)
-	_state = _label()
-	actions.add_child(_state)
-	_close_hint = Label.new()
-	_close_hint.text = CLOSE_HINT
-	_close_hint.theme_type_variation = &"OnlineMeta"
-	actions.add_child(_close_hint)
+	for button: Button in [_add, _whisper, _meet]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_safety = HBoxContainer.new()
 	_safety.name = "Safety"
 	_safety.add_theme_constant_override(&"separation", 4)
@@ -149,12 +194,24 @@ func _ready() -> void:
 	_small_button("Report", REPORT, func() -> void:
 		_safety.hide()
 		_reasons.show())
+	for button: Button in _safety.get_children():
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_safety_note = Label.new()
 	_safety_note.name = "SafetyNote"
 	_safety_note.text = SAFETY_NOTE
 	rows.add_child(_safety_note)
+	_close_hint = Label.new()
+	_close_hint.name = "CloseHint"
+	_close_hint.text = CLOSE_HINT
+	_close_hint.theme_type_variation = &"OnlineMeta"
+	_close_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Not a friend: the card has room for how to close it, under the rest (a friend's card is taller); it goes with the
+	# safety row, as the reasons and the places take that room.
 	# The note goes with the row: the reasons and the places take their place.
-	_safety.visibility_changed.connect(func() -> void: _safety_note.visible = _safety.visible)
+	_safety.visibility_changed.connect(func() -> void:
+		_safety_note.visible = _safety.visible
+		if _close_hint != null:
+			_close_hint.visible = _safety.visible and _friend_state != "friend")
 	_reasons = HBoxContainer.new()
 	_reasons.name = "Reasons"
 	_reasons.add_theme_constant_override(&"separation", 4)
@@ -174,10 +231,12 @@ func _ready() -> void:
 	_meet_row.add_theme_constant_override(&"v_separation", 4)
 	_meet_row.hide()
 	rows.add_child(_meet_row)
+	rows.add_child(_close_hint)
 
 
 ## Shows another player's card beside `near` (its head on the screen): {peer, name, major, cohort, badge,
-## title, drl, avatar_json, friend ("none" | "pending" | "friend"), hidden (its chat is hidden here)}.
+## title, drl, avatar_json, friend ("none" | "pending" | "friend"), hidden (its chat is hidden here), discord (a
+## friend's "@name" when shown, PD-105)}.
 func show_profile(data: Dictionary, near: Vector2) -> void:
 	profile = data
 	_hidden = bool(data.get("hidden", false))
@@ -190,6 +249,8 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 	var common: Array = data.get("common", [])
 	_common.text = " · ".join(PackedStringArray(common))
 	_common.visible = not common.is_empty()
+	_discord_name.text = str(data.get("discord", ""))
+	_discord.visible = not _discord_name.text.is_empty()
 	_card.show_card({"name": str(data.get("name", "")), "major": MAJORS.name_of(StringName(str(data.get("major", "")))),
 			"cohort": int(data.get("cohort", 0))})
 	_card.show_look(AvatarLook.from_json(str(data.get("avatar_json", "")), load("res://data/avatar/avatar_catalog.tres")))
@@ -255,11 +316,11 @@ func card() -> StudentCard:
 
 func _show_friend(state: String) -> void:
 	_add.visible = state == "none"
-	_state.visible = state != "none"
+	(_state.get_parent() as Control).visible = state != "none"
 	_state.text = FRIEND if state == "friend" else PENDING
-	# A friend's row has one button more: the hint gives its place.
 	_whisper.visible = state == "friend"
-	_close_hint.visible = state != "friend"
+	_friend_state = state
+	_close_hint.visible = state != "friend" and _safety.visible
 
 
 ## Rủ gặp: shows the places.

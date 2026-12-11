@@ -424,7 +424,10 @@ It prints `NetServer: discord_link: on, HTTP callback port 9081`. Point a client
 4. Close and reopen the game: the row still shows the link, with no new toast.
 5. **Ngắt kết nối**, then again to confirm: "Chưa kết nối" and a toast.
 6. **Kết nối**, then **Hủy**, then approve on Discord anyway: the tab says the link was cancelled; nothing is linked.
-7. **Tham gia** (Cộng đồng card) opens the community invite; it does not link anything.
+7. **Tham gia** (Cộng đồng card) opens the community invite; it does not link anything. So do the title screen's
+   **Discord** button and Bạn bè's **Mở Discord**.
+8. Two windows that are friends, in one room. Window 1: **Thẻ SV → Discord → Bạn bè thấy → Bật**. Window 2 clicks
+   window 1's player: the card shows `@name` with **Chép**. **Tắt** in window 1, click again: the line is gone. A third window that is not a friend never sees it.
 
 Troubleshooting:
 

@@ -563,6 +563,13 @@ func request_discord_unlink() -> bool:
 	return is_online()
 
 
+## Thẻ SV's Hiện/Ẩn: whether friends see the linked Discord account (PD-105).
+func request_discord_visibility(visible: bool) -> bool:
+	if is_online():
+		lobby.request_discord_visibility(visible)
+	return is_online()
+
+
 func _on_discord_status(status_json: String) -> void:
 	var status: Variant = JSON.parse_string(status_json)
 	if status is Dictionary:

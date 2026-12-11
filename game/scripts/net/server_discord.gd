@@ -46,6 +46,8 @@ var _next_op := 0
 var _request_limit := RateLimit.new(3.0 / 60.0, 3.0)
 var _ip_limit := RateLimit.new(10.0 / 60.0, 10.0)
 var _global_limit := RateLimit.new(1.0, 60.0)
+## Hiện/Ẩn on Thẻ SV: a few presses at once, then one every two seconds.
+var _visibility_limit := RateLimit.new(0.5, 4.0)
 var _last_sweep := 0.0
 var _last_stats := 0.0
 var _stats := {"started": 0, "linked": 0, "failed": {}, "ms": []}
@@ -138,6 +140,28 @@ func unlink(peer_id: int) -> void:
 	accounts.discord_unlink(account)
 	_log(0, "unlinked", 0.0)
 	send_status(peer_id, DiscordRules.EVENT_UNLINKED)
+
+
+## The owner shows or hides the link to friends (Thẻ SV). Refused without a link, without the feature or too often;
+## the answer is always the current status, so the row shows what the server holds.
+func set_visible(peer_id: int, visible: bool) -> void:
+	var account := login.account_of(peer_id)
+	if account == 0:
+		return
+	if enabled and _visibility_limit.allow(account, float(clock.call())):
+		accounts.discord_set_visible(account, visible)
+	send_status(peer_id, DiscordRules.EVENT_VISIBILITY)
+
+
+## What a friend's mini card says about the account's Discord: "@username", or "" when the owner hides it, is not
+## linked, or the feature is off. Only for friends (the caller checks the friendship).
+func shown_to_friends(account: int) -> String:
+	if not enabled or account == 0:
+		return ""
+	var link := accounts.discord_of(account)
+	if link.is_empty() or int(link.discord_visible) != 1:
+		return ""
+	return "@" + str(link.discord_username)
 
 
 ## Logout or account deletion (by account id, as the peer may be gone): nothing started before may write any more.

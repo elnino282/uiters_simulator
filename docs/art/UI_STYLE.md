@@ -344,7 +344,11 @@ lần. Esc mở Thẻ SV, I mở thẳng Tủ đồ; I hoặc Esc đóng màn.
 - **Trái (240):** thẻ sinh viên 240×152, dưới là thẻ Hồ sơ (`UiCard`): trên cùng là **dải Năm học** nền nhấn `#e5ac69`
   viền mực 1 px, gồm huy hiệu năm ở 2× (18×18), chữ "Năm N" Bold 13 và nhãn "Năm học" bên phải; rồi Danh hiệu kèm nút "Đổi"
   (mở Tủ đồ ở mục Danh hiệu); rồi **Huy hiệu** là dãy năm ô 18×18: năm đã đạt hiện huy hiệu, năm hiện tại có khung mực,
-  năm chưa tới hiện ổ khóa (không dùng alpha).
+  năm chưa tới hiện ổ khóa (không dùng alpha); cuối cùng là **Discord** (PD-105, chỉ hiện khi online và máy chủ bật liên
+  kết): đã liên kết thì dấu Discord 16 px, "@tên" Bold 10 và dưới nó "Bạn bè thấy", bên phải là cặp `OnlineToggle`
+  "Bật / Tắt" như trong Cài đặt; chưa liên kết thì "Chưa liên kết" và nút "Liên kết" (mở Cài đặt › Liên kết). Nhãn các
+  hàng cùng một cột 56 px, nút hành động bên phải cùng bề rộng 60 px (Đổi, Liên kết, cặp Bật/Tắt); các hàng cách 4 px.
+  Thẻ sinh viên không có MSSV thì để trống dòng MSSV (không còn dấu "—").
 - **Phải (304):** tổng ĐRL (Bold 20) và "Còn N ĐRL lên Năm X", thanh năm cao 8; thẻ **Hôm nay** (`UiCard`): "50 / 60 ĐRL",
   thanh cao 6, bảy ô điểm danh (ô đã điểm danh nền `#a4bb72`, hôm nay viền mực) và "2/5 ngày · +15 ĐRL"; rồi **Quà theo
   mốc ĐRL**: 9 hàng cao 17, không kẻ sọc. Chỉ mốc kế tiếp có nền `#e5ac69` và chữ "Tiếp theo"; mốc đã qua có ✓, mốc
@@ -559,6 +563,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - Chuyển động chỉ dùng dịch chuyển nguyên pixel, không dùng alpha: panel nút trồi lên trong 0,45 s (nảy nhẹ), bấm
   Bắt đầu thì hai dải `#222034` đóng lại theo bước 20 px trong 0,3 s rồi mới vào game.
   `animate = false` cho màn đứng yên (test, bản xem trước).
+- **Discord (PD-105, 11/12/2026):** nút thứ ba của hàng, cùng cỡ 144×24 và kiểu nút phụ như Thoát, chữ "Discord" với dấu
+  Discord 16 px bên trái (`UiMenuButton.mark`; con trỏ ▸ nằm bên trái dấu). Trên Web hàng là Bắt đầu · Discord.
 - `scenes/ui/title_screen.tscn`: các nút Bắt đầu / Toàn màn
   hình / Thoát (24/11/2026; "Tiếp tục" đã bỏ từ G0b). Thoát ẩn trên Web. "Toàn màn hình" đổi nhãn thành "Thoát toàn
   màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
@@ -627,6 +633,15 @@ Tính theo công thức relative luminance của WCAG 2.x.
 
 **Thanh tiến độ:** viền 1 px `#674c3b`, rãnh `#dfbf8a`, phần đầy `#a4bb72`, hàng pixel dưới của phần đầy
 `#527a49`. Ô/bước đã hoàn thành tô `#527a49`.
+
+### Dấu thương hiệu (Google, Discord; PD-105)
+
+- Chỉ dùng dấu chính thức, không vẽ lại, không đổi màu (`game/art_source/brand_logos_v01/make_brand_tiles.py`). Đây là chỗ
+  duy nhất UI có xanh (Blurple `#5865F2`) và màu Google, theo lựa chọn của chủ dự án.
+- Dấu luôn đi kèm chữ ("Discord", "Google", "UITERS Community"): trang thương hiệu của Discord chỉ cho dùng biểu tượng
+  một mình khi người xem đã nhận ra thương hiệu. Không đặt dấu trơn không chữ trên đầu menu hay ở góc màn hình.
+- Cỡ: ô 20 px trong thẻ Cài đặt › Liên kết (`ui_brand_*_v01`, 80×80); 16 px trên nút và dòng
+  (`ui_brand_discord_small_v01`, 48×48, lọc linear để nét ở 2× và 3×). Không lồng dấu trong một khung nút riêng.
 
 ## 9. Không làm
 

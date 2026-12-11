@@ -336,7 +336,11 @@ Chạy server theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 12 (hoặc trên bản
 - [ ] **Hủy trong game:** Kết nối rồi bấm **Hủy** trong game, sau đó Ủy quyền trên Discord: không liên kết.
 - [ ] **Chặn pop-up:** khi trình duyệt chặn cửa sổ mới, **Mở lại trang Discord** mở được trang.
 - [ ] **Ngắt kết nối:** bấm hai lần: "Chưa kết nối" và một thông báo.
-- [ ] **Tham gia (Cộng đồng):** mở link mời cộng đồng, không đổi trạng thái liên kết.
+- [ ] **Tham gia (Cộng đồng):** mở link mời cộng đồng, không đổi trạng thái liên kết. Nút **Discord** ở hàng nút
+      màn hình chính và nút **Mở Discord** ở tab Bạn bè cũng mở đúng link đó.
+- [ ] **Bạn bè thấy:** Thẻ SV → Discord → Bạn bè thấy → **Bật**; một người bạn bấm vào nhân vật của bạn thấy `@tên` và
+      nút Chép (dán ra được đúng tên); người chưa là bạn không thấy; bấm **Tắt** thì bạn bè cũng không thấy nữa. Chưa
+      liên kết thì dòng Discord có nút **Liên kết**, mở Cài đặt › Liên kết.
 - [ ] **Điện thoại:** các nút bấm dễ bằng ngón tay; quay lại tab game sau khi Ủy quyền thì hàng đã cập nhật.
 
 Ma trận trình duyệt (đánh dấu khi đạt mục Liên kết và Tải lại):
