@@ -17,6 +17,8 @@ signal report_requested(peer_id: int, display_name: String, reason: int)
 ## A friend's card: write to that friend (PD-097).
 signal whisper_requested(peer_id: int, display_name: String)
 signal meet_requested(peer_id: int, display_name: String, spot: String)
+## Chép beside a friend's Discord name: it is on the clipboard (PD-105).
+signal discord_copied(discord_name: String)
 
 const FRIEND := "Đã là bạn"
 const PENDING := "Đã gửi lời mời"
@@ -39,6 +41,8 @@ const GAP := 14.0
 const CARD_SCENE := preload("res://scenes/ui/student_card.tscn")
 const BOLD := preload("res://assets/ui/font/be_vietnam_pro_bold.ttf")
 const MAJORS: MajorList = preload("res://data/avatar/majors.tres")
+const DISCORD_LOGO := preload("res://assets/ui/brand/ui_brand_discord_v01.png")
+const COPY := "Chép"
 
 var profile: Dictionary = {}
 var _card: StudentCard
@@ -56,6 +60,9 @@ var _reasons: HBoxContainer
 var _hide: TouchHitButton
 var _block: TouchHitButton
 var _small_buttons: Array[TouchHitButton] = []
+## A friend's Discord name, when the friend shows it (the server sends it to friends only).
+var _discord: HBoxContainer
+var _discord_name: Label
 var _touch_enabled: bool = false
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var _hidden: bool = false
@@ -97,6 +104,26 @@ func _ready() -> void:
 	_common.theme_type_variation = &"OnlineMeta"
 	_common.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(_common)
+	_discord = HBoxContainer.new()
+	_discord.name = "Discord"
+	_discord.alignment = BoxContainer.ALIGNMENT_CENTER
+	_discord.add_theme_constant_override(&"separation", 4)
+	_discord.hide()
+	rows.add_child(_discord)
+	var logo := TextureRect.new()
+	logo.texture = DISCORD_LOGO
+	logo.custom_minimum_size = Vector2(14, 14)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_discord.add_child(logo)
+	_discord_name = _label(10)
+	_discord_name.name = "DiscordName"
+	_discord.add_child(_discord_name)
+	_small_button("DiscordCopy", COPY, func() -> void:
+		DisplayServer.clipboard_set(_discord_name.text)
+		discord_copied.emit(_discord_name.text), _discord)
 	var actions := HBoxContainer.new()
 	actions.name = "Actions"
 	actions.add_theme_constant_override(&"separation", 8)
@@ -178,7 +205,8 @@ func _ready() -> void:
 
 
 ## Shows another player's card beside `near` (its head on the screen): {peer, name, major, cohort, badge,
-## title, drl, avatar_json, friend ("none" | "pending" | "friend"), hidden (its chat is hidden here)}.
+## title, drl, avatar_json, friend ("none" | "pending" | "friend"), hidden (its chat is hidden here), discord (a
+## friend's "@name" when shown, PD-105)}.
 func show_profile(data: Dictionary, near: Vector2) -> void:
 	profile = data
 	_hidden = bool(data.get("hidden", false))
@@ -191,6 +219,8 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 	var common: Array = data.get("common", [])
 	_common.text = " · ".join(PackedStringArray(common))
 	_common.visible = not common.is_empty()
+	_discord_name.text = str(data.get("discord", ""))
+	_discord.visible = not _discord_name.text.is_empty()
 	_card.show_card({"name": str(data.get("name", "")), "major": MAJORS.name_of(StringName(str(data.get("major", "")))),
 			"cohort": int(data.get("cohort", 0))})
 	_card.show_look(AvatarLook.from_json(str(data.get("avatar_json", "")), load("res://data/avatar/avatar_catalog.tres")))

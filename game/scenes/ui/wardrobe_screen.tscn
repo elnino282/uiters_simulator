@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/wardrobe_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+[ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_discord_v01.png" id="4_discord"]
 
 [node name="WardrobeScreen" type="Control"]
 layout_mode = 3
@@ -71,6 +72,20 @@ offset_right = 620.0
 offset_bottom = 52.0
 focus_mode = 0
 flat = true
+
+[node name="Community" type="Button" parent="."]
+unique_name_in_owner = true
+texture_filter = 2
+layout_mode = 0
+offset_left = 516.0
+offset_top = 26.0
+offset_right = 540.0
+offset_bottom = 50.0
+focus_mode = 0
+tooltip_text = "UITERS Community trên Discord"
+icon = ExtResource("4_discord")
+icon_alignment = 1
+expand_icon = true
 
 [node name="MenuPanel" type="PanelContainer" parent="."]
 layout_mode = 0

@@ -19,6 +19,10 @@ signal look_saved(avatar_json: String)
 signal closed
 ## Another tab of the menu was picked (G10): the shell closes this screen and opens that tab.
 signal tab_requested(tab: int)
+## Thẻ SV's Hiện/Ẩn beside the linked Discord account (PD-105): DiscordWiring asks the server.
+signal discord_visibility_pressed
+## The Discord logo in the header, as in the Esc menu (PD-105).
+signal community_requested
 
 ## The values are the indices of the menu's first two tabs (GameMenu.Tab).
 enum Page { CARD, WARDROBE }
@@ -141,6 +145,7 @@ func _ready() -> void:
 	hide()
 	_tabs.tab_changed.connect(_on_tab_changed)
 	(%Close as Button).pressed.connect(close)
+	(%Community as Button).pressed.connect(community_requested.emit)
 	_build()
 
 
@@ -148,6 +153,7 @@ func _ready() -> void:
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	TouchUi.apply_close_button(get_node_or_null("CloseHint") as Control, get_node_or_null("%Close") as Button, on)
+	TouchUi.place_header_button(get_node_or_null("%Community") as Control, on)
 	if _tabs != null:
 		_tabs.custom_minimum_size.y = 44.0 if on else 0.0
 		_tabs.offset_top = 8.0 if on else 23.0
@@ -160,6 +166,8 @@ func set_touch_enabled(on: bool) -> void:
 			wear.custom_minimum_size = Vector2(52, 44 if on else 24)
 	if _ui.has("change_title"):
 		(_ui.change_title as TouchHitButton).touch_hit_enabled = on
+	if _ui.has("discord_toggle"):
+		(_ui.discord_toggle as TouchHitButton).touch_hit_enabled = on
 	for btn: TouchHitButton in _ui.get("rotate_buttons", []):
 		btn.touch_hit_enabled = on
 		var step: int = -1 if btn.name == "RotateLeft" else 1
@@ -747,7 +755,37 @@ func _build_profile() -> Control:
 		frame.add_child(slot)
 		_ui.badges.append(slot)
 		badge_line.add_child(frame)
+	# The linked Discord account and whether friends see it (PD-105); DiscordWiring fills it, hidden until then.
+	var discord_line := _profile_row(rows, "Discord")
+	discord_line.name = "DiscordLine"
+	discord_line.hide()
+	_ui.discord_line = discord_line
+	_ui.discord = _label("", 10, INK, true)
+	_ui.discord.name = "DiscordText"
+	_ui.discord.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ui.discord.clip_text = true
+	discord_line.add_child(_ui.discord)
+	var toggle := TouchHitButton.new()
+	toggle.name = "DiscordVisibility"
+	toggle.tooltip_text = "Hiện hoặc ẩn tên Discord trên thẻ của bạn với bạn bè"
+	toggle.add_theme_font_size_override(&"font_size", 9)
+	toggle.touch_hit_enabled = _touch_enabled
+	toggle.pressed.connect(discord_visibility_pressed.emit)
+	_ui.discord_toggle = toggle
+	discord_line.add_child(toggle)
 	return profile
+
+
+## Thẻ SV's Discord row: DiscordLinkState.profile_view().
+func show_discord(view: Dictionary) -> void:
+	if not _ui.has("discord_line"):
+		return
+	(_ui.discord_line as Control).visible = bool(view.get("shown", false))
+	(_ui.discord as Label).text = str(view.get("text", ""))
+	var toggle := _ui.discord_toggle as Button
+	toggle.visible = bool(view.get("button_visible", false))
+	toggle.text = str(view.get("button_text", ""))
+	toggle.disabled = not bool(view.get("button_enabled", false))
 
 
 func _profile_row(rows: Container, caption: String) -> HBoxContainer:

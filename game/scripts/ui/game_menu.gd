@@ -18,6 +18,8 @@ signal open_requested
 signal closed
 ## Đóng while the bar is over the map: MenuWiring closes the map.
 signal close_map_requested
+## The Discord logo in the header (PD-105): open the community's server.
+signal community_requested
 
 ## Says whether Esc may open the menu now (the shell: only while exploring).
 var can_open: Callable = func() -> bool: return false
@@ -35,12 +37,14 @@ func _ready() -> void:
 	hide()
 	_tabs.tab_changed.connect(func(tab: int) -> void: tab_requested.emit(tab as Tab))
 	(%Close as Button).pressed.connect(_on_close_pressed)
+	(%Community as Button).pressed.connect(community_requested.emit)
 
 
 ## Adapts menu chrome (44x44 Close button, taller touch tabs) and inner pages for touch screens (A13–A17).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	TouchUi.apply_close_button(get_node_or_null("CloseHint") as Control, get_node_or_null("%Close") as Button, on)
+	TouchUi.place_header_button(get_node_or_null("%Community") as Control, on)
 	if _tabs != null:
 		_tabs.custom_minimum_size.y = 44.0 if on else 0.0
 		_tabs.offset_top = 8.0 if on else 23.0

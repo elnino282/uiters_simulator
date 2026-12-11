@@ -13,6 +13,8 @@ const EVENT_FAILED := "failed"
 const EVENT_CANCELLED := "cancelled"
 ## Discord sent the player back and the server is trading the code.
 const EVENT_PROCESSING := "processing"
+## The owner changed who sees the link (PR 2): no notice, the row follows `visible`.
+const EVENT_VISIBILITY := "visibility"
 
 ## Seconds a link transaction waits for Discord's callback.
 const TRANSACTION_SECONDS := 600

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ui/ui_menu_button.gd" id="2_button"]
 [ext_resource type="Texture2D" path="res://assets/ui/title/ui_title_flag_yard_v01.png" id="3_backdrop"]
 [ext_resource type="Script" path="res://scripts/ui/ui_audio.gd" id="4_audio"]
+[ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_discord_v01.png" id="5_discord"]
 
 [node name="TitleScreen" type="Control"]
 clip_contents = true
@@ -74,6 +75,27 @@ layout_mode = 2
 theme_type_variation = &"UiMetaLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Discord" type="Button" parent="."]
+unique_name_in_owner = true
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -32.0
+offset_top = -32.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+tooltip_text = "UITERS Community trên Discord"
+icon = ExtResource("5_discord")
+icon_alignment = 1
+expand_icon = true
 
 [node name="ShutterTop" type="ColorRect" parent="."]
 unique_name_in_owner = true

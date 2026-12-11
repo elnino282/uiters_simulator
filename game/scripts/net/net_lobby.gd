@@ -35,6 +35,8 @@ signal board_requested(peer_id: int, game: String, court: String, variant: Strin
 signal discord_link_requested(peer_id: int)
 signal discord_cancel_requested(peer_id: int)
 signal discord_unlink_requested(peer_id: int)
+## The owner shows (true) or hides its Discord link from friends (PD-105, PR 2).
+signal discord_visibility_requested(peer_id: int, visible: bool)
 ## Client side.
 signal auth_info_received(dev_login: bool, client_id: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
@@ -143,6 +145,10 @@ func request_discord_unlink() -> void:
 	_discord_unlink.rpc_id(1)
 
 
+func request_discord_visibility(visible: bool) -> void:
+	_discord_visibility.rpc_id(1, visible)
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _discord_link() -> void:
 	if multiplayer.is_server():
@@ -159,6 +165,12 @@ func _discord_cancel() -> void:
 func _discord_unlink() -> void:
 	if multiplayer.is_server():
 		discord_unlink_requested.emit(multiplayer.get_remote_sender_id())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _discord_visibility(visible: bool) -> void:
+	if multiplayer.is_server():
+		discord_visibility_requested.emit(multiplayer.get_remote_sender_id(), visible == true)
 
 
 func request_save_profile(display_name: String, major: String, avatar_json: String) -> void:

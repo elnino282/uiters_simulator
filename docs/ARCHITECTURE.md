@@ -272,6 +272,10 @@ sequenceDiagram
 - **Status.** `_discord_status` (JSON: `enabled`, `linked`, `username`, `display_name`, `visible`, `pending`, `event`,
   `op`, `refusal`) goes to the owner's peer at login and when an operation ends; no other payload carries Discord data.
   `DiscordLinkState` turns it into the row (and one toast for this client's own op only).
+- **Who sees it (PR 2).** Thẻ SV's Hiện/Ẩn sends `_discord_visibility` (`ServerDiscord.set_visible`); a friend's mini
+  card gets `discord: "@username"` (`ServerDiscord.shown_to_friends`) with a Chép button; anyone who is not an accepted
+  friend never gets the key. `DiscordWiring` also opens the community invite from the title screen's corner logo, the
+  logo in the Esc menu's and Thẻ SV's headers (`TouchUi.place_header_button`) and Bạn bè's Mở Discord.
 - **Off.** Without `DISCORD_LINK_ENABLED=1` and a valid configuration (`NetConfig.discord_config`) the status says
   `enabled: false`, the row is greyed and the callback answers 503; nothing else changes.
 - **Logs.** One JSON line per operation (`discord_link`, `result`, `ms`) and a counter line every 10 minutes; never a

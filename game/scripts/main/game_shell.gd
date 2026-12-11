@@ -162,7 +162,8 @@ func _ready() -> void:
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
 		chat.apply_settings(LocalSettings.new(settings_path)))
-	discord = DiscordWiring.new(net, game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage, toast)
+	discord = DiscordWiring.new(net, game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage, toast, game_menu,
+			wardrobe_screen)
 	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, minigames.basketball.versus)
 	menu_pages.friends.whisper_requested.connect(_on_whisper_requested)
 	menu_pages.friends.meet_requested.connect(_on_meet_requested)

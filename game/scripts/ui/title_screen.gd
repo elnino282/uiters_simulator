@@ -13,6 +13,7 @@ extends Control
 
 signal start_requested
 signal quit_requested
+signal community_requested
 
 ## The persistent shell (PD-018); it loads the campus level itself.
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -47,6 +48,11 @@ var _touch_enabled: bool = false
 @onready var _shutter_bottom: ColorRect = %ShutterBottom
 @onready var _start: UiMenuButton = %Start
 @onready var _quit: UiMenuButton = %Quit
+## The community's Discord server (PD-105): a logo in the bottom-right corner, off the row of Bắt đầu and Thoát (the
+## keys move only between those two), that opens the invite. It does not link an account.
+@onready var _discord: Button = %Discord
+## Opens a URL outside the game (a new tab on the Web); tests replace it.
+var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 @onready var _hint: Label = %Hint
 
 
@@ -56,6 +62,7 @@ func _ready() -> void:
 	PixelScale.apply(get_window())
 	_start.pressed.connect(_on_start_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
+	_discord.pressed.connect(_on_discord_pressed)
 	for button: UiMenuButton in [_start, _quit]:
 		button.focus_entered.connect(_show_lock_reason.bind(button))
 	if auto_focus:
@@ -77,6 +84,10 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	for button: UiMenuButton in [_start, _quit]:
 		TouchUi.apply_min_height(button, on)
+	# The Discord logo keeps to the bottom-right corner, off the row, as a square of the touch size.
+	var side := 44.0 if on else 24.0
+	_discord.offset_left = -8.0 - side
+	_discord.offset_top = -8.0 - side
 
 
 static func page_opening_done() -> bool:
@@ -145,6 +156,13 @@ func _close_shutter() -> void:
 		_shutter_top.offset_bottom = stepped
 		_shutter_bottom.offset_top = -stepped, 0.0, half, SHUTTER_SECONDS)
 	await tween.finished
+
+
+func _on_discord_pressed() -> void:
+	community_requested.emit()
+	var invite := NetConfig.discord_invite_url()
+	if handle_navigation and not invite.is_empty():
+		open_url.call(invite)
 
 
 func _on_quit_pressed() -> void:

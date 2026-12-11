@@ -8,10 +8,11 @@ extends RefCounted
 ## 16 changed the badminton scores it takes (11 points, cap 15). And when a client needs a node the older server lacks:
 ## 17 added the room's `Badminton` NetMatch (PD-101); 18 its `Pool` NetMatch (PD-103).
 ## 19 added the Discord link RPCs on NetLobby (PD-105).
+## 20 added `_discord_visibility` (Thẻ SV Hiện/Ẩn, PD-105 PR 2).
 
-const VERSION := 19
+const VERSION := 20
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "dc8990a48b6792f7"
+const RPC_FINGERPRINT := "d4e55ecbe0875ed6"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 
