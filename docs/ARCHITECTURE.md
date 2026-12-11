@@ -234,7 +234,9 @@ Quay lại; a join from there is an ordinary join, and the server leaves the old
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
 `players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
 `web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept. Deletion also
-removes the Discord link and ends any link in progress (PD-105).
+removes the Discord link and ends any link in progress (PD-105). `web/credits.html` (`CreditsPage`, linked from the
+loading screen and Cài đặt → Quyền riêng tư → Ghi công) credits Godot, the fonts, the music and the sounds; both Web
+presets ship the same licence files (`tools/validate_repo.py`).
 
 **Discord account linking (PD-105).** Cài đặt → Liên kết shows Google (the primary account) and Discord. The server
 holds the secret and talks to Discord; the client only opens Discord's page in the browser:
