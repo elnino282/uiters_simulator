@@ -106,6 +106,15 @@ func _test_screen() -> void:
 	await ticks(3)
 	check(slot.get_global_rect().position.y < slot_y and not moves.is_empty(), "A refusal line moves the Google slot up with the card")
 	check(card_panel.item_rect_changed.is_connected(screen._place_google_button), "and Google's button is placed again when the card moves")
+	# WEB-01: a click lands on Google's own button, so a press of the slot comes from a key: it asks the page for Google's
+	# account chooser.
+	var page_sign_in := screen._sign_in
+	var fake := FakeWebSignIn.new()
+	screen._sign_in = fake
+	(screen.get_node("%Google") as Button).pressed.emit()
+	check_eq(fake.prompts, 1, "Web: pressing the Google slot with a key asks Google for its account chooser")
+	screen._sign_in = page_sign_in
+	fake.free()
 	screen.close()
 	check(not screen.visible, "close() hides the screen")
 	cell.free()
@@ -167,3 +176,20 @@ func _test_connected_in_dialogue() -> void:
 	check(modes.is_exploring(), "ends in EXPLORE")
 	game.queue_free()
 	await ticks(2)
+
+
+## The page's Google bridge, as the Web build has it.
+class FakeWebSignIn extends GoogleSignInWeb:
+	var prompts: int = 0
+
+	func is_available() -> bool:
+		return true
+
+	func show_button(_client_id: String, _control: Control) -> void:
+		pass
+
+	func hide_button() -> void:
+		pass
+
+	func prompt() -> void:
+		prompts += 1

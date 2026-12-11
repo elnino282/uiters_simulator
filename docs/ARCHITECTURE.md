@@ -228,7 +228,9 @@ check-in only near Gate A's check),
 `LoginRules`, `FriendRules`, `EloRules`, `DiscordRules`, `RateLimit` (token bucket).
 
 **Login (PD-048, PD-100).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google
-Identity Services bridge in `web/shell.html` for an ID token; on Android `AndroidSignIn` asks the plugin of
+Identity Services bridge in `web/shell.html` for an ID token (Google's button drawn over the login slot; a key press on
+the slot calls `GoogleSignInWeb.prompt()`, Google's account chooser, and the page gives the DOM focus back to the canvas
+when the token arrives or the button goes); on Android `AndroidSignIn` asks the plugin of
 `android/uiters_signin` (Credential Manager), which the export plugin `addons/uiters_signin` adds to Gradle exports.
 `ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email; any Google
 account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
@@ -681,7 +683,8 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
   gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile online); it
-  ignores E and Enter for 0.3 s after a reward shows. `TitleRules.pick` chooses
+  ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
+  presses that button (A11Y-05). `TitleRules.pick` chooses
   the title; it shows on the cards and in the wardrobe preview, not over the head.
 - **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
   (`LoginRules.cohort`). `PlayerPicker` and

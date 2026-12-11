@@ -322,6 +322,14 @@ window.uitersGoogle = (function () {
 			missing();
 		}
 	}
+	// WEB-01: keys reach Godot only while its canvas has the DOM focus. After Google's popup or chooser closes the focus
+	// is left on Google's button (or nowhere), so give it back to the game.
+	function focusGame() {
+		const canvas = document.getElementById('canvas');
+		if (canvas) {
+			canvas.focus();
+		}
+	}
 	return {
 		show(clientId, x, y, w, h, baseW, baseH, callback) {
 			onToken = callback;
@@ -350,7 +358,7 @@ window.uitersGoogle = (function () {
 						client_id: clientId,
 						ux_mode: 'popup',
 						auto_select: false,
-						callback: (response) => { if (onToken) { onToken(response.credential); } },
+						callback: (response) => { focusGame(); if (onToken) { onToken(response.credential); } },
 					});
 					initialisedFor = clientId;
 				}
@@ -388,6 +396,22 @@ window.uitersGoogle = (function () {
 				}
 			});
 		},
+		// WEB-01: the login slot was pressed with a key (a click lands on Google's button, not on the canvas). Ask Google for
+		// its account chooser; when Google skips it (cooldown after a dismissal, blocked), move the DOM focus to Google's
+		// button so Tab and Enter reach it.
+		prompt() {
+			whenReady(() => {
+				if (!initialisedFor) return;
+				google.accounts.id.prompt((moment) => {
+					const notShown = moment && moment.isNotDisplayed && moment.isNotDisplayed();
+					const skipped = moment && moment.isSkippedMoment && moment.isSkippedMoment();
+					if (notShown || skipped) {
+						const frame = document.querySelector('#uiters-google iframe');
+						if (frame) frame.focus();
+					}
+				});
+			}, () => {});
+		},
 		// Logout (PD-088): Google stops choosing this account by itself. Safe before Google's script has loaded.
 		signOut() {
 			if (window.google && google.accounts && google.accounts.id) {
@@ -401,6 +425,12 @@ window.uitersGoogle = (function () {
 			}
 			const box = document.getElementById('uiters-google');
 			if (box) {
+				// Only when the focus is on Google's button or nowhere: a field the game focused (the touch compose bar)
+				// keeps it.
+				const active = document.activeElement;
+				if (!active || active === document.body || box.contains(active)) {
+					focusGame();
+				}
 				box.style.display = 'none';
 				box.innerHTML = '';
 			}

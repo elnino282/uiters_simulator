@@ -136,11 +136,14 @@ func _submit_dev() -> void:
 	dev_login_requested.emit(name)
 
 
-## On the Web Google's button covers this one, so a press only gets here when the page could not draw it.
+## On the Web Google's button covers this one, so a press gets here from the keyboard (WEB-01: Google opens its
+## account chooser) or when the page could not draw it.
 func _on_google_pressed() -> void:
 	if _web or _android_sign_in == null:
 		if not _sign_in.is_available():
 			_set_status(WEB_ONLY)
+		elif not _client_id.is_empty():
+			_sign_in.prompt()
 		return
 	if not _client_id.is_empty():
 		_set_busy(true)
