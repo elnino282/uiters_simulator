@@ -1,7 +1,8 @@
 class_name RateLimit
 extends RefCounted
 ## A token bucket per key (PD-058): each key may act `burst` times at once and then `per_second` times a second.
-## The caller passes the time, so tests need no clock. Used by the piano relay (G7) and by friend requests (G10).
+## The caller passes the time, so tests need no clock. Used by the piano relay (G7), friend requests (G10), chat
+## and leaderboard requests (ServerScores).
 
 var per_second: float
 var burst: float

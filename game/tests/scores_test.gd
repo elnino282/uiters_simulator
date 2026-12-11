@@ -11,6 +11,8 @@ extends SceneTreeTest
 ## leaderboard (both tabs) and the headband, with its notice; it says when the round finished today's Ném bóng challenge,
 ## and the next round shows "Lượt trước" (the previous saved round, from the save answer). An answer (or daily list) that
 ## comes once the next round's result is open changes nothing there.
+## PERF-01 (audit 2026-12-11): the leaderboard of 5,000 rounds gives the rows of the old one-subquery-per-row query,
+## fast; a peer's leaderboard requests are rate limited (RateLimit, fake clock) and its bucket is forgotten when it goes.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V2_DB := "user://test_scores_v2.db"
@@ -43,6 +45,7 @@ class FakeNet extends NetClient:
 func run_tests() -> void:
 	_test_week()
 	_test_store()
+	_test_board_scale()
 	await _test_rival_line()
 	await _test_refused_line()
 	await _test_server()
@@ -177,6 +180,72 @@ func _test_store() -> void:
 	old.close()
 
 
+## PERF-01: the board's rows, as the query before the fix gave them (a MAX subquery per row).
+func _old_board(store: AccountStore, game: String, since: int, limit: int, song_id: String = "") -> Array:
+	return store._select("""SELECT s.player_id AS player_id, p.name AS name, MAX(s.score) AS score, MIN(s.created_at) AS first
+		FROM scores s JOIN players p ON p.id = s.player_id
+		WHERE s.game = ? AND s.song_id = ? AND s.created_at >= ? AND s.score = (SELECT MAX(score) FROM scores
+			WHERE player_id = s.player_id AND game = s.game AND song_id = s.song_id AND created_at >= ?)
+		GROUP BY s.player_id ORDER BY score DESC, first ASC, s.player_id ASC LIMIT ?""", [game, song_id, since, since, limit]).map(
+			func(row: Dictionary) -> Dictionary: return {"player_id": int(row.player_id), "name": str(row.name), "score": int(row.score)})
+
+
+## PERF-01: 5,000 rounds of 250 players in one game over two weeks, with ties: the board matches the old query and a
+## reference built here, an equal best reached earlier ranks first, `since` keeps this week only, and it is fast.
+func _test_board_scale() -> void:
+	var store := AccountStore.new()
+	check(store.open(AccountStore.MEMORY), "A memory database for the board")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var ids: Array[int] = []
+	for index in 250:
+		ids.append(int(store.find_or_create("dev:p%d" % index, "P%d" % index).id))
+	# Reference: player → [best, earliest time of that best] for all time and for this week.
+	var best_all := {}
+	var best_week := {}
+	store._exec("BEGIN")
+	for round_index in 5000:
+		var player: int = ids[rng.randi_range(0, ids.size() - 1)]
+		var score := rng.randi_range(0, 60)
+		var at := MONDAY - WEEK + rng.randi_range(0, 2 * WEEK - 1)
+		store.add_score(player, GAME, score, 0.5, "{}", at)
+		for pair: Array in [[best_all, true], [best_week, at >= MONDAY]]:
+			var table: Dictionary = pair[0]
+			if not pair[1]:
+				continue
+			var held: Array = table.get(player, [-1, 0])
+			if score > held[0] or (score == held[0] and at < held[1]):
+				table[player] = [score, at]
+	store.add_score(ids[0], "other_game", 999, 1.0, "{}", MONDAY)
+	store._exec("COMMIT")
+	var expected := func(table: Dictionary, limit: int) -> Array:
+		var keys := table.keys()
+		keys.sort_custom(func(x: int, y: int) -> bool:
+			if table[x][0] != table[y][0]:
+				return table[x][0] > table[y][0]
+			if table[x][1] != table[y][1]:
+				return table[x][1] < table[y][1]
+			return x < y)
+		return keys.slice(0, limit).map(func(id: int) -> Dictionary: return {"player_id": id, "name": "P%d" % ids.find(id), "score": int(table[id][0])})
+	for limit in [5, 50, 250]:
+		var started := Time.get_ticks_usec()
+		var rows := store.board(GAME, 0, limit)
+		var spent_ms := (Time.get_ticks_usec() - started) / 1000.0
+		check_eq(Array(rows), expected.call(best_all, limit), "All time, top %d: each player's best, the earlier first on a tie" % limit)
+		check_eq(Array(rows), _old_board(store, GAME, 0, limit), "and the same rows as the old query")
+		check(spent_ms < 200.0, "in %.1f ms over 5,000 rounds" % spent_ms)
+	var week := store.board(GAME, MONDAY, 50)
+	check_eq(Array(week), expected.call(best_week, 50), "This week (since): only this week's rounds count")
+	check_eq(Array(week), _old_board(store, GAME, MONDAY, 50), "and the same rows as the old query")
+	var ties := 0
+	for index in range(1, week.size()):
+		if week[index].score == week[index - 1].score:
+			ties += 1
+	check(ties > 0, "The data has equal bests to order (%d)" % ties)
+	check(store.board("other_game", 0, 5).size() == 1 and store.board(GAME, 0, 5, "a_song").is_empty(), "Other games and songs keep boards of their own")
+	store.close()
+
+
 ## A valid Arcade summary with `makes` makes of `attempts` and `points` points.
 func _summary(makes: int, attempts: int, points: int, mode: String = "arcade") -> Dictionary:
 	return {"mode": mode, "makes": makes, "attempts": attempts, "points": points,
@@ -303,6 +372,28 @@ func _test_server() -> void:
 	var b_board: Dictionary = b_boards.back()[0]
 	check(str(b_board.get("rival", {}).get("name", "")) == "Minh Khoa" and int(b_board.rival.score) > int(b_board.best), "The board names A, the friend ahead of B (%s)" % [b_board.get("rival")])
 	check_eq(BoardRival.text(b_board), BoardRival.FORMAT % [int(b_board.rival.score) - int(b_board.best), "Minh Khoa"], "and the line says how many points are left")
+	# PERF-01: BOARD_BURST requests at once, then BOARD_PER_SECOND a second; more are ignored.
+	var t := [1000.0]
+	server.scores.uptime = func() -> float: return t[0]
+	var before := b_boards.size()
+	for repeat in 5:
+		net_b.request_board(GAME, COURT)
+	await ticks(20)
+	check_eq(b_boards.size() - before, int(ServerScores.BOARD_BURST), "Five leaderboard requests at once: the first three are answered")
+	t[0] += 0.5
+	net_b.request_board(GAME, COURT)
+	await ticks(20)
+	check_eq(b_boards.size() - before, int(ServerScores.BOARD_BURST), "half a second later the bucket is still empty")
+	t[0] += 0.5
+	net_b.request_board(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == int(ServerScores.BOARD_BURST) + 1), "one second later one more is answered")
+	var a_boards := boards.size()
+	net_a.request_board(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() == a_boards + 1), "Another peer has a bucket of its own")
+	check(server.scores._board_limit._buckets.has(b_id), "B's bucket is kept while it is connected")
+	net_b.disconnect_from_server()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.room_of(b_id).is_empty()), "B disconnects")
+	check(not server.scores._board_limit._buckets.has(b_id), "and its bucket is forgotten")
 	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)
 

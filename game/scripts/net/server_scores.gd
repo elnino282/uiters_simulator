@@ -33,6 +33,10 @@ const WEEK_SECONDS := 7 * 86400
 const TIME_ZONE := 7 * 3600
 ## An open round older than this is stale (the clock waits for the first throw, and the player may pause).
 const MAX_ROUND_SECONDS := 1800
+## Leaderboard requests a peer may make: BOARD_BURST at once, then BOARD_PER_SECOND a second (PD-058; audit
+## 2026-12-11, PERF-01: _request_board is any_peer and each answer runs several queries). More are ignored.
+const BOARD_PER_SECOND := 1.0
+const BOARD_BURST := 3.0
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -45,8 +49,11 @@ var members: Callable
 var games: Dictionary[String, ScoreGame] = {}
 ## Unix seconds now (tests replace it).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+## Seconds for the leaderboard's rate limit (tests replace it).
+var uptime: Callable = RemotePlayer.now
 ## peer → {game, court, variant, started}.
 var _rounds: Dictionary[int, Dictionary] = {}
+var _board_limit := RateLimit.new(BOARD_PER_SECOND, BOARD_BURST)
 
 
 func _init(score_lobby: NetLobby, store: AccountStore, server_login: ServerLogin, server_progress: ServerProgress,
@@ -176,6 +183,8 @@ func board(peer_id: int, game: String, court_id: String, variant: String = "") -
 	var rules: ScoreGame = games.get(game)
 	if not login.is_logged_in(peer_id) or rules == null or not rules.has_variant(variant):
 		return
+	if not _board_limit.allow(peer_id, float(uptime.call())):
+		return
 	var player_id := login.account_of(peer_id)
 	var week := week_start(int(clock.call()))
 	var names := watching_names(peer_id, game, court_id)
@@ -227,3 +236,4 @@ func watching_names(peer_id: int, game: String, court_id: String) -> Array[Strin
 
 func forget(peer_id: int) -> void:
 	_rounds.erase(peer_id)
+	_board_limit.forget(peer_id)
