@@ -95,8 +95,20 @@ func _ready() -> void:
 	buttons.add_child(_ok)
 
 
+## E is always Nhận. Enter and Space press the focused button (A11Y-05: ← then Enter opens the wardrobe); they are Nhận
+## only when neither button has the focus.
 func _input(event: InputEvent) -> void:
-	if visible and not event.is_echo() and (event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept")):
+	if visible and not event.is_echo() and event.is_action_pressed(&"interact"):
+		get_viewport().set_input_as_handled()
+		_next()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or event.is_echo() or not event.is_action_pressed(&"ui_accept"):
+		return
+	# A focused button sees ui_accept without marking it handled, so it reaches here too.
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused == null or not is_ancestor_of(focused):
 		get_viewport().set_input_as_handled()
 		_next()
 

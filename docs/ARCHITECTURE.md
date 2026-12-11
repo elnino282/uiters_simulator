@@ -209,7 +209,9 @@ campus collision),
 `LoginRules`, `FriendRules`, `EloRules`, `DiscordRules`, `RateLimit` (token bucket).
 
 **Login (PD-048, PD-100).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google
-Identity Services bridge in `web/shell.html` for an ID token; on Android `AndroidSignIn` asks the plugin of
+Identity Services bridge in `web/shell.html` for an ID token (Google's button drawn over the login slot; a key press on
+the slot calls `GoogleSignInWeb.prompt()`, Google's account chooser, and the page gives the DOM focus back to the canvas
+when the token arrives or the button goes); on Android `AndroidSignIn` asks the plugin of
 `android/uiters_signin` (Credential Manager), which the export plugin `addons/uiters_signin` adds to Gradle exports.
 `ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email; any Google
 account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account

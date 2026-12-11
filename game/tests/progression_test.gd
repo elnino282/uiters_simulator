@@ -139,6 +139,18 @@ func _test_reward_ui() -> void:
 	(dialog.find_child("Accept", true, false) as Button).pressed.emit()
 	await ticks(1)
 	check(not dialog.visible and closed.size() == 1, "Nhận on the last closes it")
+	# A11Y-05: E stays Nhận; Enter presses the focused button, so ← then Enter opens the wardrobe.
+	var asked := record(dialog.wardrobe_requested)
+	dialog.add_reward(title, 0, 100)
+	dialog.add_reward(year2, 2, 200)
+	await ticks(2)
+	check(dialog.get_viewport().gui_get_focus_owner() == dialog.find_child("Accept", true, false), "Nhận takes the focus")
+	await tap_action(&"interact")
+	check(dialog.visible and dialog.title_text() == "Lên Năm 2!" and asked.is_empty(), "E is Nhận")
+	await tap_action(&"ui_left")
+	check(dialog.get_viewport().gui_get_focus_owner() == dialog.find_child("OpenWardrobe", true, false), "← moves the focus to Mở Tủ đồ")
+	await tap_action(&"ui_accept")
+	check(not dialog.visible and asked.size() == 1, "Enter on Mở Tủ đồ asks for the wardrobe and closes the box")
 	var party := (load("res://scenes/ui/celebration.tscn") as PackedScene).instantiate() as Celebration
 	cell.add_child(party)
 	await ticks(1)
