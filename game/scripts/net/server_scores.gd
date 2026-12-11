@@ -34,9 +34,12 @@ const TIME_ZONE := 7 * 3600
 ## An open round older than this is stale (the clock waits for the first throw, and the player may pause).
 const MAX_ROUND_SECONDS := 1800
 ## Leaderboard requests a peer may make: BOARD_BURST at once, then BOARD_PER_SECOND a second (PD-058; audit
-## 2026-12-11, PERF-01: _request_board is any_peer and each answer runs several queries). More are ignored.
+## 2026-12-11, PERF-01: _request_board is any_peer and each answer runs several queries). One over the limit is
+## answered with the last board sent for the same game, variant and place, or an empty board, without a query.
 const BOARD_PER_SECOND := 1.0
 const BOARD_BURST := 3.0
+## Boards kept per peer for those answers; the oldest goes first.
+const BOARD_CACHE := 8
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -54,6 +57,8 @@ var uptime: Callable = RemotePlayer.now
 ## peer → {game, court, variant, started}.
 var _rounds: Dictionary[int, Dictionary] = {}
 var _board_limit := RateLimit.new(BOARD_PER_SECOND, BOARD_BURST)
+## peer → {"game|variant|court": the board JSON last sent}.
+var _boards_sent: Dictionary[int, Dictionary] = {}
 
 
 func _init(score_lobby: NetLobby, store: AccountStore, server_login: ServerLogin, server_progress: ServerProgress,
@@ -183,7 +188,10 @@ func board(peer_id: int, game: String, court_id: String, variant: String = "") -
 	var rules: ScoreGame = games.get(game)
 	if not login.is_logged_in(peer_id) or rules == null or not rules.has_variant(variant):
 		return
+	var key := "%s|%s|%s" % [game, variant, court_id]
+	var sent: Dictionary = _boards_sent.get(peer_id, {})
 	if not _board_limit.allow(peer_id, float(uptime.call())):
+		lobby.send_board(peer_id, sent.get(key, JSON.stringify(empty_board(game, variant))))
 		return
 	var player_id := login.account_of(peer_id)
 	var week := week_start(int(clock.call()))
@@ -197,7 +205,20 @@ func board(peer_id: int, game: String, court_id: String, variant: String = "") -
 	var rival := accounts.friend_ahead(player_id, game, int(payload.best), variant)
 	if not rival.is_empty():
 		payload["rival"] = rival
-	lobby.send_board(peer_id, JSON.stringify(payload))
+	var board_json := JSON.stringify(payload)
+	sent.erase(key)
+	if sent.size() >= BOARD_CACHE:
+		sent.erase(sent.keys()[0])
+	sent[key] = board_json
+	_boards_sent[peer_id] = sent
+	lobby.send_board(peer_id, board_json)
+
+
+## A leaderboard with no rows and no best: the answer to a request over the limit when none was sent before.
+static func empty_board(game: String, variant: String) -> Dictionary:
+	var period := {"top": [], "own": {"rank": 0, "score": -1}}
+	return {"game": game, "variant": variant, "week": period, "all": period.duplicate(true), "best": -1,
+			"best_accuracy": -1.0, "watching": 0, "watching_names": []}
 
 
 ## {top: [{rank, name, score, mine}], own: {rank, score}} since `since`.
@@ -237,3 +258,4 @@ func watching_names(peer_id: int, game: String, court_id: String) -> Array[Strin
 func forget(peer_id: int) -> void:
 	_rounds.erase(peer_id)
 	_board_limit.forget(peer_id)
+	_boards_sent.erase(peer_id)

@@ -12,7 +12,8 @@ extends SceneTreeTest
 ## and the next round shows "Lượt trước" (the previous saved round, from the save answer). An answer (or daily list) that
 ## comes once the next round's result is open changes nothing there.
 ## PERF-01 (audit 2026-12-11): the leaderboard of 5,000 rounds gives the rows of the old one-subquery-per-row query,
-## fast; a peer's leaderboard requests are rate limited (RateLimit, fake clock) and its bucket is forgotten when it goes.
+## fast; a peer's leaderboard requests are rate limited (RateLimit, fake clock): one over the limit gets the last board
+## sent for it (or an empty board), and the bucket and those boards are forgotten when the peer goes.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V2_DB := "user://test_scores_v2.db"
@@ -372,28 +373,39 @@ func _test_server() -> void:
 	var b_board: Dictionary = b_boards.back()[0]
 	check(str(b_board.get("rival", {}).get("name", "")) == "Minh Khoa" and int(b_board.rival.score) > int(b_board.best), "The board names A, the friend ahead of B (%s)" % [b_board.get("rival")])
 	check_eq(BoardRival.text(b_board), BoardRival.FORMAT % [int(b_board.rival.score) - int(b_board.best), "Minh Khoa"], "and the line says how many points are left")
-	# PERF-01: BOARD_BURST requests at once, then BOARD_PER_SECOND a second; more are ignored.
+	# PERF-01: BOARD_BURST requests at once, then BOARD_PER_SECOND a second; one over the limit is still answered, with
+	# the last board sent for that game, variant and place (no query), or an empty board when none was sent.
 	var t := [1000.0]
 	server.scores.uptime = func() -> float: return t[0]
 	var before := b_boards.size()
 	for repeat in 5:
 		net_b.request_board(GAME, COURT)
-	await ticks(20)
-	check_eq(b_boards.size() - before, int(ServerScores.BOARD_BURST), "Five leaderboard requests at once: the first three are answered")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == 5), "Five leaderboard requests at once: all five are answered")
+	var last_real: Dictionary = b_boards[before + int(ServerScores.BOARD_BURST) - 1][0]
+	check(b_boards.slice(before + int(ServerScores.BOARD_BURST)).all(func(args: Array) -> bool: return args[0] == last_real),
+			"the two over the limit with the last board sent")
 	t[0] += 0.5
 	net_b.request_board(GAME, COURT)
-	await ticks(20)
-	check_eq(b_boards.size() - before, int(ServerScores.BOARD_BURST), "half a second later the bucket is still empty")
-	t[0] += 0.5
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == 6), "half a second later, still over the limit, one more answer")
+	check_eq(b_boards.back()[0], last_real, "again the last board sent")
+	net_b.request_board(GAME, &"loc_other_court")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == 7), "A board never sent before, over the limit, is answered")
+	var empty: Dictionary = b_boards.back()[0]
+	check(str(empty.game) == GAME and str(empty.variant) == "" and (empty.week.top as Array).is_empty()
+			and (empty.all.top as Array).is_empty() and int(empty.best) == -1, "with an empty board of that game (%s)" % [empty])
+	check_eq(empty, JSON.parse_string(JSON.stringify(ServerScores.empty_board(GAME, ""))), "(ServerScores.empty_board)")
+	t[0] += 1.0
+	server.accounts.add_score(server.login.account_of(b_id), GAME, 99, 1.0, "{}", now[0], "")
 	net_b.request_board(GAME, COURT)
-	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == int(ServerScores.BOARD_BURST) + 1), "one second later one more is answered")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == 8), "one second later one more")
+	check(int(b_boards.back()[0].best) == 99, "is a fresh board, with B's new best")
 	var a_boards := boards.size()
 	net_a.request_board(GAME, COURT)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() == a_boards + 1), "Another peer has a bucket of its own")
 	check(server.scores._board_limit._buckets.has(b_id), "B's bucket is kept while it is connected")
 	net_b.disconnect_from_server()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.room_of(b_id).is_empty()), "B disconnects")
-	check(not server.scores._board_limit._buckets.has(b_id), "and its bucket is forgotten")
+	check(not server.scores._board_limit._buckets.has(b_id) and not server.scores._boards_sent.has(b_id), "and its bucket and boards are forgotten")
 	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)
 
