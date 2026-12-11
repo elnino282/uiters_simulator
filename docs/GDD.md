@@ -48,6 +48,7 @@
 - Code: viết lại nội dung `quest_orientation_day`, dùng lại `QuestTracker`, `GateCheckpoint`, `InventorySystem`, `GuidanceWiring`; NPC An/Huy đổi vai thành cán bộ quầy tòa A. Tiến độ nhiệm vụ lưu theo tài khoản trên server.
 - [MỞ] Pin phòng / quầy cụ thể trong tòa A. Từ PD-092 (6/12) bàn phát thẻ của An và Huy đặt **cạnh quầy lễ tân ở sảnh chính tầng 1** theo lựa chọn của chủ dự án; quầy thật phát thẻ vẫn chưa xác minh ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
 - Đã làm ở G5a (16/11): chuỗi cổng → An (thẻ + dây, lấy giấy báo) → Huy (áo polo mặc ngay, mở khóa mũ tân SV), tiến độ và vật phẩm lưu trên server. G5b (16/11): mũ có art (mũ lưỡi trai xanh UIT), Tủ đồ mở bằng phím I (tab "Thẻ SV & Tủ đồ"): đổi áo (gồm polo UIT), quần, đội hoặc bỏ mũ; tóc và màu da giữ như lúc tạo nhân vật.
+- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện; áo polo và mũ hiện trong hộp **Nhận vật phẩm** có nút **Mặc ngay** (đội mũ luôn).
 - (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
 ### 2b. Laptop + điện thoại chơi chung (hướng đề xuất)
@@ -114,7 +115,7 @@
 ## 5. Avatar & phong cách nhân vật
 - **Tham chiếu phong cách:** Stardew Valley – pixel 2D retro 16-bit, nhân vật cao 32 px, tỷ lệ stylized đầu tương đối lớn (~1/3), top-down 3/4, màu tươi ấm, đổ bóng theo cụm pixel, ít frame. Portrait (nếu có) 64×64. Chỉ học nguyên tắc, không chép tài nguyên của Stardew.
 - **Kích thước:** ô sprite 24×32 (paperdoll v03, PD-078). Thân nhân vật vẫn rộng khoảng 16 px; phần đệm hai bên là
-  chỗ cho tay vung, balo và đồ cầm. Hitbox vật lý giữ 13×14, ô map 16×16.
+  chỗ cho tay vung, balo và đồ cầm. Hitbox vật lý là dải 12×6 ở chân (từ +1 tới +7 dưới gốc), ô map 16×16.
 - **Hướng:** vẽ 4 hướng (xuống, lên, ngang; lật ngang), di chuyển 8 hướng.
 - **Hoạt ảnh:** đứng 2 khung, đi 4 khung, ngồi 1 khung. Sheet v03: 12×4 ô 24×32 (PD-078). Minigame đối kháng dùng athlete nhìn ngang riêng (64×96, mặc look của người chơi).
 - **Paperdoll:** thân → quần → áo → **dây đeo thẻ** → tóc → phụ kiện; đổi màu bằng shader palette swap.

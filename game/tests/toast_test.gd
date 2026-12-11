@@ -13,6 +13,7 @@ func run_tests() -> void:
 	await _test_toast()
 	await _test_below()
 	await _test_repeat_and_wrap()
+	await _test_hold()
 	_test_copy()
 	await _test_map_lock()
 	ui.free()
@@ -90,6 +91,33 @@ func _test_repeat_and_wrap() -> void:
 	toast.free()
 
 
+## ONB-03: while a dialogue holds the toast, notices wait (the one showing with them) and then show one after another,
+## each for its full time.
+func _test_hold() -> void:
+	var toast := (load("res://scenes/ui/toast.tscn") as PackedScene).instantiate() as Toast
+	ui.add_child(toast)
+	toast.seconds = 0.3
+	await ticks(1)
+	toast.show_message(Toast.ITEM_FORMAT % "Thẻ sinh viên")
+	await create_timer(0.1).timeout
+	toast.hold(true)
+	toast.show_message(Toast.ITEM_FORMAT % "Áo đồng phục UIT")
+	check(not toast.visible and toast.pending() == 2, "Held: nothing shows and both notices wait")
+	await create_timer(0.6).timeout
+	check(not toast.visible and toast.pending() == 2, "Held: none of them runs out meanwhile")
+	toast.hold(false)
+	check_eq(toast.current(), Toast.ITEM_FORMAT % "Thẻ sinh viên", "Released: the card shows first")
+	await create_timer(0.25).timeout
+	check_eq(toast.current(), Toast.ITEM_FORMAT % "Thẻ sinh viên", "for its full time")
+	await create_timer(0.1).timeout
+	await ticks(1)
+	check_eq(toast.current(), Toast.ITEM_FORMAT % "Áo đồng phục UIT", "then the polo")
+	await create_timer(0.35).timeout
+	await ticks(1)
+	check(not toast.visible and toast.pending() == 0, "then nothing")
+	toast.free()
+
+
 ## Under a panel in the same corner (the shell's clock): below it while it shows, never behind it.
 func _test_below() -> void:
 	var panel := Panel.new()
@@ -132,6 +160,14 @@ func _test_shell() -> void:
 	check(game.toast.visible and Rect2(0, 0, 640, 360).encloses(rect), "The notice is on screen (%s)" % rect)
 	for block: Control in [game.clock_panel, game.quest_hud, game.key_hints, game.room_panel]:
 		check(not block.visible or not rect.intersects(block.get_global_rect()), "The notice is clear of " + block.name)
+	# A dialogue holds the notices (ONB-03): they show once it closes.
+	check(game.gameplay.modes.request(ModeController.Mode.DIALOGUE), "A dialogue takes the controls")
+	check(not game.toast.visible and game.toast.pending() == 1, "Its notice waits while the dialogue is open")
+	game.toast.show_message(Toast.ITEM_FORMAT % "Mũ tân sinh viên")
+	check(not game.toast.visible, "and so does a new one")
+	game.gameplay.modes.release(ModeController.Mode.DIALOGUE)
+	check_eq(game.toast.current(), Toast.ITEM_FORMAT % "Thẻ sinh viên", "The dialogue closed: the first notice shows")
+	check_eq(game.toast.pending(), 1, "and the cap waits its turn")
 	game.queue_free()
 	await ticks(1)
 

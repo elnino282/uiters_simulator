@@ -240,6 +240,7 @@ prompt = "Xuống tầng 1"
 target_level = &"level_toa_c_f1"
 target_spawn = &"stair_a"
 leads_to = Array[StringName]([&"level_campus", &"level_toa_c_classroom"])
+sound = &""
 metadata/note = "Stair A going down to the T1 lobby (owner: one shaft for all floors). exits[0]: the way out."
 
 [node name="StairAUp" parent="." instance=ExtResource("4_exit")]
@@ -248,6 +249,7 @@ subject_id = &"stair_toa_c_a"
 prompt = "Lên tầng 3"
 target_level = &"level_toa_c_f3"
 target_spawn = &"stair_a"
+sound = &""
 metadata/note = "Stair A going up to T3."
 
 [node name="StairBDown" parent="." instance=ExtResource("4_exit")]
@@ -256,6 +258,7 @@ subject_id = &"stair_toa_c_b"
 prompt = "Xuống tầng 1"
 target_level = &"level_toa_c_f1"
 target_spawn = &"stair_b"
+sound = &""
 metadata/note = "The tower B flight going down to T1 (K5-K8)."
 
 [node name="StairBUp" parent="." instance=ExtResource("4_exit")]
@@ -264,6 +267,7 @@ subject_id = &"stair_toa_c_b"
 prompt = "Lên tầng 3"
 target_level = &"level_toa_c_f3"
 target_spawn = &"stair_b"
+sound = &""
 metadata/note = "The tower B flight going up to T3 (K5-K8)."
 
 [node name="StairCDown" parent="." instance=ExtResource("4_exit")]
@@ -272,6 +276,7 @@ subject_id = &"stair_toa_c_c"
 prompt = "Xuống tầng 1"
 target_level = &"level_toa_c_f1"
 target_spawn = &"stair_c"
+sound = &""
 metadata/note = "The tower C flight going down to T1 (owner, chat 2026-12-05), beside the flight up."
 
 [node name="StairCUp" parent="." instance=ExtResource("4_exit")]
@@ -280,6 +285,7 @@ subject_id = &"stair_toa_c_c"
 prompt = "Lên tầng 3"
 target_level = &"level_toa_c_f3"
 target_spawn = &"stair_c"
+sound = &""
 metadata/note = "The tower C flight going up to T3, along the west wall."
 
 [node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]

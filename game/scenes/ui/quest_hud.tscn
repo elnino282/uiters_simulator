@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/quest_hud.gd" id="1_hud"]
-[ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="2_key"]
 
 [node name="QuestHud" type="PanelContainer"]
 offset_left = 8.0
@@ -62,16 +61,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"UiHStackTight"
 
-[node name="Key" type="Control" parent="Frame/Rows/Chip"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("2_key")
-text = "Tab"
-compact = true
-quiet = true
-
 [node name="Label" type="Label" parent="Frame/Rows/Chip"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
-text = "Nhiệm vụ"
+text = "Nhiệm vụ · Tab"

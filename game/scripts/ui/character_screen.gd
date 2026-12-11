@@ -142,6 +142,11 @@ func show_refusal(text: String) -> void:
 	_set_status(text)
 
 
+## The name as typed, cleaned (RoomRules.clean_name).
+func typed_name() -> String:
+	return RoomRules.clean_name(_name.text)
+
+
 ## Steps `kind` (hair_style, top, bottom) through the choosable options.
 func cycle(kind: StringName, step: int) -> void:
 	var options := catalog.choosable(kind)

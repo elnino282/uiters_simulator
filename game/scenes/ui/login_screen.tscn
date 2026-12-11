@@ -84,7 +84,6 @@ size_flags_horizontal = 4
 
 [node name="Intro" type="Label" parent="Panel/Rows/Body/Rows"]
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
 text = "Đăng nhập để nhận thẻ sinh viên của bạn."
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -115,6 +114,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Tên (dev)"
 max_length = 16
+context_menu_enabled = false
 
 [node name="DevLogin" type="Button" parent="Panel/Rows/Body/Rows/DevRow"]
 unique_name_in_owner = true
