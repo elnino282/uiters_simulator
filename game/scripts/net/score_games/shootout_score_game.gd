@@ -1,7 +1,7 @@
 class_name ShootoutScoreGame
 extends ScoreGame
 ## Ném bóng for ServerScores (G6b): an Arcade round on a campus court, at least the round's length (minus a little),
-## a summary ShootoutRules.is_possible() accepts, and the headband for 20 makes.
+## a summary ShootoutRules.is_possible() accepts for the clock the server measured, and the headband for 20 makes.
 
 ## A round may end this much sooner than its length (network and frame timing).
 const EARLY_SECONDS := 2
@@ -24,6 +24,11 @@ func min_seconds(_variant: String) -> int:
 
 func is_possible(summary: Variant, _variant: String) -> bool:
 	return summary is Dictionary and ShootoutRules.is_possible(summary, params)
+
+
+## The throws fit the clock the server measured (plus EARLY_SECONDS, at most the round's duration).
+func fits_play(summary: Dictionary, _variant: String, played: Dictionary) -> bool:
+	return ShootoutRules.is_possible(summary, params, float(played.get("seconds", 0)) + EARLY_SECONDS)
 
 
 func score(summary: Dictionary) -> int:
