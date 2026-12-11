@@ -189,7 +189,7 @@ offset_bottom = 19.0
 grow_horizontal = 0
 theme_override_colors/font_color = Color(0.643137, 0.733333, 0.447059, 1)
 theme_override_styles/normal = SubResource("online_chip")
-text = "Online · 62 ms"
+text = "Trễ 62 ms"
 
 [node name="Hints" type="PanelContainer" parent="Hud"]
 unique_name_in_owner = true

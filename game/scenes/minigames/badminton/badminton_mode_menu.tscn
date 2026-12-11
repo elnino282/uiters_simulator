@@ -25,7 +25,7 @@ text = "Đấu máy 1v1"
 text = "Chạm 11 điểm · 3 độ khó · không tính Elo"
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
-text = "Online trong phòng · bạn tới cùng sân · không tính Elo"
+text = "Trực tuyến trong phòng · bạn tới cùng sân · không tính Elo"
 
 [node name="Title" parent="TutorialCard/Row/Text"]
 text = "Cách chơi"

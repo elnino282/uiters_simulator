@@ -1,7 +1,7 @@
 # UIT Badminton (PD-074)
 
-Minigame cầu lông 1 đấu 1 với máy, nhìn ngang: một nút đánh và một nút trượt cứu cầu. Trạng thái 2026-11-27: **đã
-có trên campus** (hai bãi sân cầu lông, mục 7c), kết quả trận lưu lên server khi online; vẫn giữ scene chơi thử
+Minigame cầu lông 1 đấu 1 với máy, nhìn ngang: một nút đánh và một nút trượt cứu cầu. **Đã có trên
+campus** (hai bãi sân cầu lông, mục 7c), kết quả trận lưu lên server khi online; vẫn giữ scene chơi thử
 riêng. Có thể lực, cú trượt bằng Shift và luật chống bấm loạn (mục 4b). Art (mục 7b) và tiếng cầu lông ở mức bản
 nháp, chủ dự án chưa duyệt. Chưa có người chơi thử bằng tay các luật mới.
 
@@ -14,8 +14,8 @@ nháp, chủ dự án chưa duyệt. Chưa có người chơi thử bằng tay c
 - Dòng lệnh: `godot --path game res://scenes/minigames/badminton/prototype.tscn`.
 - Khi export: feature tag `badminton_playtest` đổi scene chính sang scene này (chưa có preset export riêng).
   Art đọc hai bảng JSON bằng `FileAccess`, nên preset nào có cầu lông cũng cần `data/minigames/badminton/*.json`
-  trong `include_filter` (như bóng rổ): các preset `Web`, `Web Hosted` và `Linux Server` đã có (2026-11-28, đã export
-  thử `Web Hosted` và thấy hai file trong `index.pck`).
+  trong `include_filter` (như bóng rổ): các preset `Web`, `Web Hosted` và `Linux Server` đã có (bản export `Web Hosted`
+  có hai file trong `index.pck`).
 
 Thẻ mở đầu cho chọn **Tập đánh** (bên kia đứng yên, cầu tự giao sau 3 giây) hoặc **Đấu máy Dễ / Vừa / Khó**, và ba
 công tắc: hiện điểm rơi của cầu, trợ lực cho chạm sớm, giảm chuyển động.
@@ -196,7 +196,7 @@ Ba lối chơi một kiểu của máy Vừa gặp nhau (24 trận mỗi cặp, 
 
 - Hit-stop 2 tick khi smash, 3 tick khi Perfect Smash; rung sân; tia lóe tại điểm chạm (vàng khi Perfect); lưới rung
   khi cầu chạm lưới.
-- Lời hô: PERFECT!, SMASH!, PERFECT SMASH!, BỎ NHỎ!, CỨU CẦU!, CHẠM LƯỚI!, ĂN ĐIỂM!, RA NGOÀI!, MẮC LƯỚI!, CHUI GẦM
+- Lời hô: HOÀN HẢO!, ĐẬP CẦU!, ĐẬP CẦU HOÀN HẢO!, BỎ NHỎ!, CỨU CẦU!, CHẠM LƯỚI!, ĂN ĐIỂM!, RA NGOÀI!, MẮC LƯỚI!, CHUI GẦM
   LƯỚI!, GIAO CẦU NGẮN!; "Sớm" / "Muộn" cho người chơi.
 - Vung hụt thì hô lý do cho người chơi: **HỤT · Sớm** (cầu sắp tới tầm), **HỤT · Muộn** (cầu vừa qua tầm), **HỤT · Ngoài
   tầm** (phải chạy hoặc trượt) hoặc HỤT. Cầu đã chết thì không hô.
@@ -207,13 +207,13 @@ Ba lối chơi một kiểu của máy Vừa gặp nhau (24 trận mỗi cặp, 
 - Vệt cầu khi bay nhanh, bóng cầu trên sàn, dấu điểm rơi, mũi tên khi cầu vượt mép trên màn hình.
 - Khán giả to dần khi rally từ 8 chạm hoặc ở điểm quyết định. Sau điểm kết thúc trận, phần ăn mừng chiếu chậm một nửa; trong lúc còn đánh thì nhịp phím không đổi.
 - Tất cả chỉ ở phần hình: bật "Giảm chuyển động" (trên campus: Cài đặt → Minigame, chung với bóng đá) cho cùng một trận đấu (`badminton_prototype_test` kiểm).
-- Tiếng cầu lông riêng (27/11, `tools/audio/make_bd_sfx.py`, tổng hợp bằng script, không dùng mẫu ngoài): vợt chạm
-  cầu, smash, cú mềm, vung, vung hụt, cầu rơi, chạm lưới, trượt, thở mệt. Khán giả, còi, nhạc vẫn của bóng rổ.
+- Tiếng cầu lông riêng (`tools/audio/make_bd_sfx.py`, tổng hợp bằng script, không dùng mẫu ngoài): vợt chạm
+  cầu, đập cầu (smash), cú mềm, vung, vung hụt, cầu rơi, chạm lưới, trượt, thở mệt. Khán giả, còi, nhạc vẫn của bóng rổ.
 
 Kết quả trận: sao (thắng; thắng cách từ 3 điểm; thắng và có từ 3 Perfect Smash) và rally dài nhất, lưu trên máy
 (`LocalSettings`, mục `badminton`).
 
-## 7b. Art (bản nháp, 26/11)
+## 7b. Art (bản nháp)
 
 Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API trả phí; nguồn ở `game/art_source/bd_side_v01/`
 (`README.md` ở đó ghi cách dựng lại), file chạy ở `game/assets/minigames/badminton/side_v01/`, bảng số liệu ở
@@ -250,7 +250,8 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 - **Mã:** `BadmintonWiring` (điều phối, như `FootballWiring`), `BadmintonVersusScreen` (màn trận, kế thừa màn chơi
   thử), nhánh `&"badminton"` trong `GameShell`.
 - **Lưu kết quả:** khi online, mỗi trận gửi lên server là `badminton_npc` (`BadmintonScoreGame`): người chơi phải
-  đứng trong bãi sân, trận dài ít nhất 15 giây và tỉ số phải là tỉ số mà trận thật có thể kết thúc (7–0 đến 7–5, 8–6, 9–7, 10–8, 10–9).
+  đứng trong bãi sân, trận dài ít nhất 23 giây và tỉ số phải là tỉ số mà trận thật có thể kết thúc theo luật chạm 11, cách 2,
+  trần 15 (11–0 đến 11–9, 12–10, 13–11, 14–12, 15–13, 15–14).
   Không có bảng xếp hạng và không tính Elo. Mỗi trận lưu được cộng ĐRL như minigame khác (+2, +1 khi thắng, chung
   trần 20/ngày, [PROGRESSION.md](PROGRESSION.md) §2.2). Sao và rally dài nhất vẫn lưu trên máy.
   Màn kết quả chỉ nói "Máy chủ đã nhận kết quả" khi server trả lời; quá 6 giây thì "Chưa xác nhận lưu", ngoại tuyến thì
@@ -303,8 +304,7 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
 - Chưa có: thử thách ngày, Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu).
 - Online (mục 7d) mới có lõi bạn bè 1v1: chưa có Elo, lời mời, xem trận, vào lại trận.
-- Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`. Tiếng cầu
-  lông riêng chưa có.
+- Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`.
 
 ## 9. Kiểm chứng
 

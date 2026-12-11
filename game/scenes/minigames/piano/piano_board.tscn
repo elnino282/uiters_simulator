@@ -22,7 +22,7 @@ text = "Bảng xếp hạng"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Fur Elise · Thường"
+text = "Für Elise · Thường"
 clip_text = true
 
 [node name="Source" type="Label" parent="Rows"]

@@ -237,7 +237,6 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
   lại (`readable_sign_test.gd` và `gate_frontage_test.gd` kiểm việc này).
 - Phím debug của campus (`CampusDebugKeys`) vẫn là physical keycode; chuyển sang action InputMap là việc dọn dẹp tùy
   chọn, chỉ làm khi được yêu cầu.
-- Font Uiters Pixel chưa có "ü", nên bài hiện là "Fur Elise".
 - Các frame Figma 56:42, 57:76, 57:115, 57:145, 57:184 không còn khớp với code.
 
 ## Rủi ro

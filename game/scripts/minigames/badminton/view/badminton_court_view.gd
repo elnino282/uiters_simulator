@@ -12,7 +12,7 @@ const GREY := Color("c7c7b3")
 const SOUNDS: VersusSounds = preload("res://data/minigames/badminton/badminton_sounds.tres")
 const Grade = BadmintonMatch.Grade
 const Phase = BadmintonMatch.Phase
-const SHOT_WORDS := {&"smash": "SMASH!", &"jump_smash": "SMASH!", &"save": "CỨU CẦU!", &"drop": "BỎ NHỎ!"}
+const SHOT_WORDS := {&"smash": "ĐẬP CẦU!", &"jump_smash": "ĐẬP CẦU!", &"save": "CỨU CẦU!", &"drop": "BỎ NHỎ!"}
 const POINT_WORDS := {&"in": "ĂN ĐIỂM!", &"out": "RA NGOÀI!", &"net": "MẮC LƯỚI!", &"short": "KHÔNG QUA LƯỚI!",
 		&"under": "CHUI GẦM LƯỚI!", &"fault": "GIAO CẦU NGẮN!"}
 const GRADE_WORDS := {Grade.EARLY: "Sớm", Grade.LATE: "Muộn"}
@@ -363,12 +363,12 @@ func _on_hit(seat: int) -> void:
 	flash_at = sim.hit_at.round()
 	flash_colour = GOLD if perfect else CHALK
 	if smash and perfect:
-		shout("PERFECT SMASH!", sim.hit_at, GOLD)
+		shout("ĐẬP CẦU HOÀN HẢO!", sim.hit_at, GOLD)
 		_hot_trail = 40
 	elif SHOT_WORDS.has(sim.last_shot):
 		shout(SHOT_WORDS[sim.last_shot], sim.hit_at, GOLD if perfect else Color.WHITE)
 	elif perfect:
-		shout("PERFECT!", sim.hit_at, GOLD)
+		shout("HOÀN HẢO!", sim.hit_at, GOLD)
 	elif seat == coached_seat and GRADE_WORDS.has(sim.last_grade):
 		shout(GRADE_WORDS[sim.last_grade], sim.hit_at, GREY)
 	if reduced_motion:
