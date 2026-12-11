@@ -17,6 +17,9 @@ extends RefCounted
 ## comes in late) does not make them jump: `shuttle_offset` and `opponent_offset` keep them where they were drawn and
 ## fade each frame, for the court to add when it draws (NET-05). `sim` itself is never shifted. `delay_ms()` is what
 ## the chip shows, measured as MatchClient does.
+## While the other player's connection is gone (the server's `away`, until `back`) the server holds the match still
+## (NET-04): nothing is played ahead, the court stays as the snapshots have it, and opponent_wait_seconds() counts
+## down the time the server waits for it.
 
 ## The kinds a player causes with its own keys.
 const OWN_KINDS: Array[StringName] = [&"swing", &"whiff", &"slide", &"tired", &"serve", &"hit"]
@@ -74,6 +77,8 @@ var _heard_at: int = 0
 ## What `lag_ticks` holds back: [release frame, Callable].
 var _held: Array = []
 var _releasing: bool = false
+## Frames since the other player's connection was told gone (-1: it is here).
+var _away_frames: int = -1
 
 
 func _init(params: BadmintonParams, seat: int, first_tick: int, first_snapshot: PackedByteArray) -> void:
@@ -128,12 +133,26 @@ func on_event(tick: int, kind: StringName, seat: int, _b: int = 0) -> void:
 		return
 	if seat == my_seat and kind in OWN_KINDS:
 		return  # told at once from the player's own keys
+	if kind == &"away" or kind == &"back":
+		if seat != my_seat:
+			_away_frames = 0 if kind == &"away" else -1
+		return
 	_events.append([tick, kind, seat, _frame])
+
+
+## The other player's connection is gone and the server waits for it: the seconds left (0 once it is up), -1 when it
+## is here.
+func opponent_wait_seconds() -> int:
+	if _away_frames < 0:
+		return -1
+	return ceili(maxi(BadmintonServerMatch.REJOIN_TICKS - _away_frames, 0) / 60.0)
 
 
 ## One tick on the client: sends the player's mask and moves the view on.
 func advance(mask: int) -> void:
 	_frame += 1
+	if _away_frames >= 0:
+		_away_frames += 1
 	_releasing = true
 	while not _held.is_empty() and int(_held[0][0]) <= _frame:
 		(_held.pop_front()[1] as Callable).call()
@@ -214,7 +233,7 @@ static func _faded(offset: Vector2) -> Vector2:
 
 ## One tick ahead of the server: the player's mask, and for the other seat the keys it held.
 func _play(mask: int) -> void:
-	if _work.phase == BadmintonMatch.Phase.FINISHED:
+	if _work.phase == BadmintonMatch.Phase.FINISHED or _away_frames >= 0:
 		return
 	_undo.copy_state_from(_work)
 	var other := _work.players[1 - my_seat].previous

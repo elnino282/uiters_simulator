@@ -6,7 +6,9 @@ extends SceneTreeTest
 ## the turn passes; the podium; each player who finished is saved once (score and ĐRL), whoever watched or left is not;
 ## then a second lesson whose database write fails never says "Đã lưu"; A reads what it missed while a third lesson runs,
 ## comes back late and goes out by Ra sảnh. That lesson opens with the projector question (C8): the room's screen plays it,
-## and the hallway only says that a lesson runs.
+## and the hallway only says that a lesson runs. Then a lost connection in a lesson (MG-classroom-01): the seat, the
+## score and the lesson wait for the account, which sits there again when the game reconnects; a seat whose account does
+## not come back in time is given up.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_classroom_regression_settings.cfg"
@@ -23,8 +25,12 @@ var _session: ClassSession
 
 
 func run_tests() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
-	_server = NetTestSupport.start_server(self)
+	await _test_day()
+	await _test_dropped_seat()
+
+
+## Shorter phases, the golden question and the roll call always on, NPCs that never raise a hand.
+static func _fast() -> ClassParams:
 	var fast := PARAMS.duplicate() as ClassParams
 	fast.lobby_ms = 30000
 	fast.read_ms = 250
@@ -45,6 +51,13 @@ func run_tests() -> void:
 	fast.bot_answer_min_ms = PackedInt32Array([50, 50, 50, 50])
 	fast.bot_answer_max_ms = PackedInt32Array([120, 120, 120, 120])
 	fast.bot_hand_chance = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+	return fast
+
+
+func _test_day() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	_server = NetTestSupport.start_server(self)
+	var fast := _fast()
 	_server.classroom.params = fast
 
 	# A plays in the game shell; B, C and D are clients.
@@ -234,6 +247,68 @@ func run_tests() -> void:
 			"The lesson is over: the sign goes")
 	game.queue_free()
 	NetTestSupport.cleanup(_server, [b, c, d])
+	await ticks(2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+## MG-classroom-01: A (the shell) is the only real player of a lesson. Its connection drops: its seat and score stay
+## and the lesson goes on with the NPCs; once the game has reconnected A sits on the same seat again with the question
+## on. It drops again and its account does not come back in time: the seat is given up and the lesson ends.
+func _test_dropped_seat() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	_server = NetTestSupport.start_server(self)
+	_server.classroom.params = _fast()
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.net.server_url = NetTestSupport.url(_server)
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+	check(await NetTestSupport.login_shell(self, game, "Lan"), "A logs in again")
+	(game.room_screen.get_node("%NameInput") as LineEdit).text = "Lan"
+	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room != null and game.gameplay.modes.is_exploring()), "and joins the public room")
+	var wiring := game.minigames.classroom
+	var facade := game.level_host.enter(PLACES.level_id, &"front_door")
+	await ticks(3)
+	var player := game.gameplay.player
+	player.global_position = PLACES.seats[SEAT_A] + PLACES.stand_offset
+	var a_id := game.net.api.get_unique_id()
+	await NetTestSupport.wait_until(self, func() -> bool: return _node(a_id) != null and _node(a_id).net_position.distance_to(player.global_position) < 2.0)
+	facade.minigame_entries[SEAT_A].interact(player)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.seat == SEAT_A), "A sits")
+	_session = _server.classroom.session(CODE)
+	wiring.screen.start_requested.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.phase != ClassSession.Phase.LOBBY and wiring.screen.number >= 1),
+			"The lesson starts, A and the NPCs")
+	_session._seats[SEAT_A].score = 120
+
+	_server.api.multiplayer_peer.disconnect_peer(a_id)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _server.room_of(a_id).is_empty()), "A's connection drops in the lesson")
+	check(_session.seat_of(a_id) == SEAT_A and _score(a_id) == 120 and _session.phase != ClassSession.Phase.LOBBY,
+			"Its seat and score wait for its account; the lesson goes on with the NPCs")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return game.net.room != null and game.net.api.get_unique_id() != a_id and wiring.seat == SEAT_A and wiring.is_open()),
+			"The game reconnects and A sits on the same seat again")
+	var again := game.net.api.get_unique_id()
+	check(_session.seat_of(again) == SEAT_A and _session.seat_of(a_id) == -1 and _score(again) == 120, "the seat and the score its own on the new connection")
+	check(game.gameplay.player.is_sitting() and not game.gameplay.modes.is_exploring(), "seated, the controls held by the class")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.screen.number == _session._index + 1 and wiring._in_lesson),
+			"with the question on")
+
+	var account := _server.login.account_of(again)
+	_server.api.multiplayer_peer.disconnect_peer(again)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _server.room_of(again).is_empty()), "A's connection drops again")
+	check(_session.seat_of(again) == SEAT_A and _server.classroom._held.has(account), "and its seat is held")
+	_server.classroom._held[account].until = 0
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.seat_of(again) == -1 and not _server.classroom._held.has(account)),
+			"Not back in time: the seat is given up")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _session.phase == ClassSession.Phase.LOBBY), "and the lesson, with no real player left, ends")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room != null and not game.connection.is_resuming()), "(the game is back in the room)")
+	await ticks(30)
+	check(not wiring.is_open() and wiring.seat == -1, "where it is not seated again")
+	game.queue_free()
+	NetTestSupport.cleanup(_server, [])
 	await ticks(2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
