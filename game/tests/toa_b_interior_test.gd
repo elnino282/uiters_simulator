@@ -320,10 +320,7 @@ func _test_shell_flow() -> void:
 	await tap_action(&"interact")
 	await ticks(2)
 	check(game.gameplay.dialogue_box.visible, "Talking to GuardCctv opens DialogueBox")
-	while game.gameplay.dialogue_box.visible:
-		await ticks(12)
-		await tap_action(&"interact")
-		await ticks(2)
+	await _close_dialogue(game)
 
 	# 3) E at lift lobby 2 goes straight up, no question -> Floor 1 placeholder -> return -> west ramp -> back door
 	floor_g.player.global_position = _below(floor_g, "Elevator2Up")
@@ -440,6 +437,8 @@ func _close_dialogue(game: GameShell) -> void:
 		await ticks(12)
 		await tap_action(&"interact")
 		await ticks(2)
+	# E interacts again only GameplayRoot.REOPEN_DELAY after a dialogue closed (GF-09).
+	await create_timer(GameplayRoot.REOPEN_DELAY).timeout
 
 
 ## Presses E at the campus door in focus and waits for its curtain.

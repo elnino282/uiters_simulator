@@ -1,8 +1,9 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/boot_splash_test.gd
 ## Boot splash (PD-071): its config, the look (light screen, unframed logo, blue text), the intro on a desktop build,
-## the Web press gate that continues the page's loading screen, the voice on every start, skipping, the title it
-## hosts and the music it keeps playing over it, coming back in the same run, and the project's main scene.
+## the Web press gate that continues the page's loading screen, the press that goes into the game and the slogan on the
+## first start only (ONB-02), skipping, the title it hosts and the music it keeps playing over it, coming back in the
+## same run, and the project's main scene.
 
 const SPLASH := "res://scenes/boot/splash.tscn"
 const CONFIG := "res://data/boot/boot_splash.tres"
@@ -27,7 +28,8 @@ func run_tests() -> void:
 	await _test_look()
 	await _test_desktop_intro()
 	await _test_web_gate()
-	await _test_voice_every_time()
+	await _test_press_into_the_game()
+	await _test_slogan_once()
 	await _test_skip()
 	await _test_title_and_music()
 	await _test_return_in_the_same_run()
@@ -54,6 +56,7 @@ func _mount(properties: Dictionary = {}, keep: bool = false) -> BootSplash:
 	splash.settings_path = TEST_SETTINGS
 	splash.probe_url = ""
 	splash.preload_scenes = false
+	splash.handle_navigation = false
 	for key: String in properties:
 		splash.set(key, properties[key])
 	cell.add_child(splash)
@@ -168,6 +171,7 @@ func _test_desktop_intro() -> void:
 	check(splash.logo_block == 0 and splash.shown_slogan() == "", "The logo and the slogan are gone")
 	check(splash.music_playing() and is_equal_approx(splash.music_db(), config.music_db), "The music plays on at its level")
 	check(BootSplash.intro_played, "This run remembers that the intro played")
+	check(splash.intro_seen(), "and the device that it was seen (ONB-02)")
 	_unmount(splash)
 
 
@@ -206,29 +210,70 @@ func _test_web_gate() -> void:
 	_unmount(keyed)
 
 
-## The voice plays on every start: there is no shorter intro for a device that has seen it (owner, 2026-11-25).
-func _test_voice_every_time() -> void:
-	for round_index in 2:
-		var splash := await _mount({"is_web": true, "opening_done": func() -> bool: return true}, round_index > 0)
-		BootSplash.intro_played = false
-		await ticks(2)
-		await _click()
-		await _seconds(splash.config.logo_hold_seconds + 0.2)
-		check_eq(splash.voice_plays, 1, "Start %d on the same device plays the voice" % (round_index + 1))
-		_unmount(splash)
-	check(not FileAccess.file_exists(TEST_SETTINGS) or LocalSettings.new(TEST_SETTINGS).value("boot", "intro_seen", null) == null, "No \"seen\" flag is kept on the device")
+## ONB-02: on the Web the press is the start of the game: the first start plays the whole intro, then the shell loads
+## without the title.
+func _test_press_into_the_game() -> void:
+	var splash := await _mount({"is_web": true, "opening_done": func() -> bool: return true})
+	await ticks(2)
+	var games := record(splash.game_requested)
+	await _click()
+	check_eq(splash.state, BootSplash.State.INTRO, "The first press on the device plays the intro")
+	check(splash.intro_seen(), "and the device remembers it")
+	var animation := (splash.get_node("%Anim") as AnimationPlayer).get_animation(&"boot/intro_web")
+	await _seconds(animation.length * 0.5)
+	check(games.is_empty(), "The intro is not cut short")
+	await _seconds(animation.length * 0.5 + 0.3)
+	check(splash.voice_plays == 1 and splash.state == BootSplash.State.GAME, "It ends in the game")
+	check(games.size() == 1 and splash.title == null, "without the title and its Bắt đầu")
+	_unmount(splash)
 
 
-## A click, ui_accept or ui_cancel during the intro goes to the title, and the music still comes in.
+## ONB-02: the slogan plays in full on the device's first start only. Later the one press goes into the game (Web), and
+## a desktop build opens on the title.
+func _test_slogan_once() -> void:
+	var first := await _mount({"is_web": true, "opening_done": func() -> bool: return true})
+	await ticks(2)
+	await _click()
+	await _seconds(first.config.logo_hold_seconds + 0.2)
+	check_eq(first.voice_plays, 1, "The first start plays the voice")
+	_unmount(first)
+	check_eq(LocalSettings.new(TEST_SETTINGS).value(BootSplash.SEEN_SECTION, BootSplash.SEEN_KEY, false), true, "A \"seen\" flag is kept on the device")
+	BootSplash.intro_played = false
+	var later := await _mount({"is_web": true, "opening_done": func() -> bool: return true}, true)
+	await ticks(2)
+	check_eq(later.state, BootSplash.State.PRESS, "A later start still waits for the press, for the sound")
+	var games := record(later.game_requested)
+	var started := record(later.intro_started)
+	await _click()
+	check(later.state == BootSplash.State.GAME and games.size() == 1, "and that one press goes into the game")
+	await _seconds(later.config.logo_hold_seconds + 0.2)
+	check(started.is_empty() and later.voice_plays == 0 and later.shown_slogan() == "", "without the intro, the voice or the slogan")
+	_unmount(later)
+	BootSplash.intro_played = false
+	var desktop := await _mount({}, true)
+	check(desktop.state == BootSplash.State.TITLE and desktop.title != null, "A later desktop start opens on the title")
+	check(desktop.voice_plays == 0, "without the voice")
+	_unmount(desktop)
+
+
+## A click or ui_accept during a desktop intro goes into the game (ONB-02); ui_cancel skips to the title, and the music
+## still comes in.
 func _test_skip() -> void:
-	for way: String in ["click", "ui_accept", "ui_cancel"]:
+	for way: String in ["click", "ui_accept"]:
 		var splash := await _mount()
+		var games := record(splash.game_requested)
 		await _seconds(1.0)
-		check_eq(splash.state, BootSplash.State.INTRO, "Still in the intro after a second (%s)" % way)
 		if way == "click":
 			await _click()
 		else:
 			await tap_action(StringName(way))
+		check(splash.state == BootSplash.State.GAME and games.size() == 1 and splash.title == null, "%s during the intro goes into the game" % way)
+		_unmount(splash)
+	for way: String in ["ui_cancel"]:
+		var splash := await _mount()
+		await _seconds(1.0)
+		check_eq(splash.state, BootSplash.State.INTRO, "Still in the intro after a second (%s)" % way)
+		await tap_action(StringName(way))
 		check_eq(splash.state, BootSplash.State.TITLE, "%s skips to the title" % way)
 		check(splash.title != null and splash.music_playing(), "with the music (%s)" % way)
 		await _seconds(splash.config.shutter_seconds + 0.2)

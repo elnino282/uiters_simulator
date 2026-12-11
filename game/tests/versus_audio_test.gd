@@ -7,6 +7,8 @@ extends SceneTreeTest
 ## in the green says HOÀN HẢO! and makes the meter glow; a dunk holds the drawing; a basket flashes the scorer's number
 ## and one after the clock ran out says SÁT GIỜ!; the crowd gets louder when the match is tense; the pause pauses the
 ## loops; offline, a shot that would tie or win in the last moment is shown slower without changing the match.
+## AUD-04: on the Web setup() hands every cue and both loops to the browser at once; the crowd is two players that
+## cross-fade before the file ends, so a minute of it has no gap.
 
 const SCENE := "res://scenes/minigames/basketball/versus.tscn"
 const PARAMS: MatchParams = preload("res://data/minigames/basketball/match.tres")
@@ -24,6 +26,8 @@ func run_tests() -> void:
 	_test_sound_set()
 	_test_ball_contacts()
 	_test_contact_events_change_nothing()
+	_test_web_samples()
+	await _test_crowd_crossfade()
 	await _test_screen_sounds()
 	await _test_meter_and_dribble()
 	await _test_big_moments()
@@ -102,6 +106,64 @@ func _test_contact_events_change_nothing() -> void:
 		same = same and sims[0].snapshot() == sims[1].snapshot()
 	check(int(heard.get(&"rim", 0)) + int(heard.get(&"board", 0)) > 0 and int(heard.get(&"bounce", 0)) > 0, "Whole AI matches are heard hitting the rim or the board and the floor (%s)" % [heard])
 	check(same, "Listening changes nothing: the same matches byte for byte")
+
+
+func _test_web_samples() -> void:
+	for web: bool in [false, true]:
+		var audio := VersusAudio.new()
+		root.add_child(audio)
+		var handed: Array[AudioStream] = []
+		audio.web = web
+		audio.register_sample = func(stream: AudioStream) -> void: handed.append(stream)
+		audio.setup(SOUNDS, 1)
+		if not web:
+			check(handed.is_empty(), "Off the Web no sound is handed to the browser")
+		else:
+			var missing: Array[StringName] = []
+			for cue: StringName in SOUNDS.cues:
+				if not handed.has(SOUNDS.cues[cue]):
+					missing.append(cue)
+			check(missing.is_empty(), "On the Web setup() hands every cue to the browser (missing %s)" % [missing])
+			check(handed.has(SOUNDS.crowd) and handed.has(SOUNDS.music), "and the crowd and the music")
+			var once := true
+			for stream in handed:
+				once = once and handed.count(stream) == 1
+			check(once, "each sound once (%d sounds)" % handed.size())
+		audio.free()
+
+
+## A minute of crowd at 60 frames a second: the next player starts before the file ends, the two cross-fade at an even
+## level, and the one that ends stops before the end of its file; nothing starts while paused.
+func _test_crowd_crossfade() -> void:
+	var audio := VersusAudio.new()
+	root.add_child(audio)
+	audio.set_process(false)
+	audio.setup(SOUNDS, 1)
+	audio.start_loops()
+	var length := SOUNDS.crowd.get_length()
+	var level := db_to_linear(SOUNDS.crowd_calm_db)
+	var oldest := 0.0
+	var worst := 0.0
+	for frame in 60 * 60:
+		audio._process(DT)
+		audio.advance()
+		oldest = maxf(oldest, audio._crowd_age)
+		if audio._overlapping:
+			var power := pow(db_to_linear(audio._crowd.volume_db), 2.0) + pow(db_to_linear(audio._crowd_next.volume_db), 2.0)
+			worst = maxf(worst, absf(linear_to_db(sqrt(power)) - linear_to_db(level)))
+	var turns := floori(60.0 / (length - VersusAudio.CROWD_MARGIN - VersusAudio.CROWD_FADE))
+	check_eq(audio.crowd_starts, 1 + turns, "In a minute of a %.1f s crowd file a new player takes over %d times" % [length, turns])
+	check(oldest < length - VersusAudio.CROWD_MARGIN + DT, "and the one that ends stops before its file does (at %.2f s)" % oldest)
+	check(worst < 0.1, "The cross-fade keeps the crowd's level (off by %.3f dB at most)" % worst)
+	await ticks(1)
+	check(audio._crowd.playing, "The crowd still sounds after a minute")
+	audio.set_paused(true)
+	var starts := audio.crowd_starts
+	for frame in 60 * 10:
+		audio._process(DT)
+	check_eq(audio.crowd_starts, starts, "While paused no crowd player starts")
+	audio.stop_loops()
+	audio.free()
 
 
 func _test_screen_sounds() -> void:

@@ -2,7 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 ## G1 network spike (PD-047): NetConfig, NetMovementRules, RemotePlayer interpolation, then a real WebSocket server
 ## and two clients in this one process, each on its own MultiplayerAPI branch (SceneTree.set_multiplayer): spawn,
-## position sync, the server's speed limit and a disconnect.
+## position sync, the server's speed limit and a disconnect; the connection timeouts and the positions and levels the
+## server does not take (NET-14, NET-16). Then a deploy's notice (OPS-03, ServerMaintenance).
 
 const SERVER_SCENE := "res://scenes/net/server_main.tscn"
 ## Network waits are in real time: --fixed-fps runs frames faster than the clock.
@@ -13,8 +14,12 @@ func run_tests() -> void:
 	_test_config()
 	_test_rules()
 	await _test_interpolation()
+	_test_smooth_walk()
+	_test_send_rate()
 	await _test_main_wiring()
 	await _test_network()
+	_test_maintenance_rules()
+	await _test_maintenance()
 
 
 func _test_config() -> void:
@@ -35,7 +40,9 @@ func _test_config() -> void:
 	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "https:", "game.example"), "wss://game.example/ws", "same-origin on https is wss")
 	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "http:", "localhost:8060"), "ws://localhost:8060/ws", "same-origin on http keeps the port")
 	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "", ""), NetConfig.DEFAULT_URL, "same-origin without a page falls back")
-	check_eq(NetConfig.pick_url(PackedStringArray(), "wss://q", NetConfig.SAME_ORIGIN), "wss://q", "The page query still beats same-origin")
+	check_eq(NetConfig.pick_url(PackedStringArray(), "ws://127.0.0.1:9081", NetConfig.SAME_ORIGIN), NetConfig.SAME_ORIGIN, "same-origin ignores the page query")
+	check_eq(NetConfig.pick_url(PackedStringArray(), "ws://127.0.0.1:9081", NetConfig.DEFAULT_URL), "ws://127.0.0.1:9081", "Another setting still takes the page query")
+	check_eq(NetConfig.pick_url(PackedStringArray(["--server", "ws://a:1"]), "ws://127.0.0.1:9081", NetConfig.SAME_ORIGIN), "ws://a:1", "--server still beats same-origin")
 	check_eq(str(ProjectSettings.get_setting(NetConfig.SETTING + ".hosted")), NetConfig.SAME_ORIGIN, "The hosted export asks for same-origin")
 	check_eq(NetConfig.setting_url(), "ws://127.0.0.1:9080", "Without the hosted feature the dev URL stays")
 
@@ -48,6 +55,16 @@ func _test_rules() -> void:
 	check(is_equal_approx(cut.x - from.x, 120.0 * 0.05 * 1.5 + 4.0) and is_equal_approx(cut.y, from.y), "A teleport is cut along its direction (%s)" % cut)
 	var idle := NetMovementRules.accept(from, from + Vector2(500, 0), 10.0)
 	check(idle.distance_to(from) <= 120.0 * 0.25 * 1.5 + 4.0 + 0.01, "A long silence does not allow a long jump (%s)" % idle)
+	# NET-16: what the server never takes, and where a campus position and a check-in must be.
+	for bad: Vector2 in [Vector2(NAN, 0), Vector2(0, NAN), Vector2(INF, 0), Vector2(0, -INF)]:
+		check(not NetMovementRules.is_valid(bad), "%s is not a position" % bad)
+	check(NetMovementRules.is_valid(Vector2(1e9, -1e9)), "A huge but finite position is one (it is clamped)")
+	var area := NetMovementRules.CAMPUS_AREA
+	check_eq(NetMovementRules.clamp_to_campus(Vector2(1e9, 1e9)), area.end, "A position far outside is kept in the campus frame")
+	check_eq(NetMovementRules.clamp_to_campus(Vector2(-1e9, 0)), Vector2(area.position.x, 0), "on the side it left by")
+	check_eq(NetMovementRules.clamp_to_campus(NetServer.SPAWN), NetServer.SPAWN, "A campus position is kept as it is")
+	check(NetMovementRules.is_at_gate(NetServer.SPAWN) and NetMovementRules.is_at_gate(NetMovementRules.GATE), "The spawn point is at the gate")
+	check(not NetMovementRules.is_at_gate(NetMovementRules.GATE + Vector2(0, -NetMovementRules.GATE_REACH - 1.0)), "A step past its reach is not")
 
 
 func _test_interpolation() -> void:
@@ -59,12 +76,69 @@ func _test_interpolation() -> void:
 	check_eq(node.sample(0.5), Vector2(0, 0), "Before the first snapshot: the first")
 	check(node.sample(1.025).is_equal_approx(Vector2(5, 0)), "Halfway between two snapshots")
 	check(node.sample(1.075).is_equal_approx(Vector2(10, 10)), "Halfway between the next two")
-	check_eq(node.sample(2.0), Vector2(10, 20), "After the last snapshot: the last")
+	# NET-03: past the last snapshot the player runs on at the last velocity (0, 400 px/s), for at most 0.1 s.
+	check(node.sample(1.12).is_equal_approx(Vector2(10, 28)), "After the last snapshot: run on at the last velocity")
+	check(node.sample(2.0).is_equal_approx(Vector2(10, 60)), "Running on stops after MAX_EXTRAPOLATION")
+	node.push_snapshot(1.15, Vector2(10, 20))
+	check_eq(node.sample(2.0), Vector2(10, 20), "A repeated position: the player stands there, no running on")
 	for i in RemotePlayer.MAX_SNAPSHOTS + 5:
-		node.push_snapshot(2.0 + i, Vector2(i, 0))
+		node.push_snapshot(3.0 + i * 0.1, Vector2(i, 0))
 	check_eq(node.sample(0.0), Vector2(5, 0), "Old snapshots are dropped")
-	check(is_equal_approx(RemotePlayer.INTERP_DELAY, 0.1), "Clients draw about 100 ms behind")
+	check(is_equal_approx(RemotePlayer.INTERP_DELAY, 0.15), "Clients draw 150 ms behind (NET-03)")
 	node.free()
+	# A start after standing: the standing position is put back 50 ms before the new one, not where the stop began.
+	var start := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
+	start.push_snapshot(1.0, Vector2(0, 0))
+	start.push_snapshot(1.05, Vector2(0, 0))
+	start.push_snapshot(2.0, Vector2(10, 0))
+	check_eq(start.sample(1.9), Vector2(0, 0), "Standing until just before the new position")
+	check(start.sample(1.975).is_equal_approx(Vector2(5, 0)), "Then walking to it over one send interval")
+	start.free()
+	var hold := RemotePlayer.WalkHold.new()
+	check_eq(hold.step(Vector2(2, 0), 1.0 / 60.0), Vector2(2, 0), "WalkHold passes a move through")
+	for i in 6:
+		hold.step(Vector2.ZERO, 1.0 / 60.0)
+	check_eq(hold.step(Vector2.ZERO, 1.0 / 60.0), Vector2(2, 0), "A pause shorter than STAND_SECONDS keeps the last step")
+	for i in 6:
+		hold.step(Vector2.ZERO, 1.0 / 60.0)
+	check_eq(hold.step(Vector2.ZERO, 1.0 / 60.0), Vector2.ZERO, "A longer pause stands")
+
+
+## NET-03: the server sends the position every 50 ms while it changes only every 67 ms (a player walking at 120 px/s
+## whose sends drift against the server's): drawn INTERP_DELAY behind at 60 fps, the player never stops for a frame
+## after the first 0.2 s and the Paperdoll keeps walking.
+func _test_smooth_walk() -> void:
+	var node := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
+	root.add_child(node)
+	var change := 0.067
+	var syncs := 0
+	var still := 0
+	var not_walking := 0
+	for frame in 121:
+		var t := frame / 60.0
+		while syncs * 0.05 <= t + 0.000001:
+			var at := syncs * 0.05
+			node.push_snapshot(at, Vector2(120.0 * change * floorf(at / change + 0.000001), 0))
+			syncs += 1
+		var before := node.position
+		node.present(t - RemotePlayer.INTERP_DELAY, 1.0 / 60.0)
+		if t > 0.2:
+			still += 1 if node.position.is_equal_approx(before) else 0
+			not_walking += 0 if node.paperdoll().walking else 1
+	check_eq(still, 0, "No frame stands still while walking (NET-03)")
+	check_eq(not_walking, 0, "The Paperdoll walks on every frame (NET-03)")
+	node.free()
+
+
+## NET-03: the client keeps the time past each send interval, so it sends 20 positions a second.
+func _test_send_rate() -> void:
+	for fps: int in [60, 45]:
+		var net := NetClient.new()
+		var sends := 0
+		for frame in fps:
+			sends += 1 if net._send_due(1.0 / fps) else 0
+		check_eq(sends, int(NetClient.SEND_RATE), "%d positions in one second at %d fps" % [int(NetClient.SEND_RATE), fps])
+		net.free()
 
 
 ## game.tscn: the NetClient in the shell gets the campus player and room from the level facade (PD-018), and stays
@@ -98,6 +172,11 @@ func _test_network() -> void:
 	var url := "ws://127.0.0.1:%d" % port
 	check(a.net.connect_to(url) == OK and b.net.connect_to(url) == OK, "Both clients start connecting")
 	check(await _wait(func() -> bool: return a.net.is_online() and b.net.is_online()), "Both clients connect")
+	# NET-14: a slow network gets 10 s for the WebSocket handshake and the protocol hello; the server keeps Godot's.
+	var a_ws := a.net.api.multiplayer_peer as WebSocketMultiplayerPeer
+	check(a_ws.handshake_timeout >= 10.0 and a.net.api.auth_timeout >= 10.0,
+			"The client waits %.0f s for the handshake and %.0f s for the hello" % [a_ws.handshake_timeout, a.net.api.auth_timeout])
+	check(is_equal_approx(server.api.auth_timeout, SceneMultiplayer.new().auth_timeout), "The server keeps the default hello time")
 	var id_a: int = a.net.api.get_unique_id()
 	var id_b: int = b.net.api.get_unique_id()
 	check(await _wait(func() -> bool: return joined.size() == 2), "The server sees two peers")
@@ -166,7 +245,144 @@ func _test_network() -> void:
 	c.player.position = standing + Vector2(0, 2000)
 	await _wait(func() -> bool: return not c_on_server.net_position.is_equal_approx(standing))
 	check(c_on_server.net_position.distance_to(standing) < 100.0, "Its next teleport is cut like any other")
-	_cleanup(server, [a, b, c])
+
+	# NET-16: reports that are not numbers are ignored, even the first one that places a player, and a first report
+	# far off the map is kept in the campus frame; an unknown level is not taken as sent.
+	var d: Dictionary = _client("ClientD")
+	d.player.position = Vector2(NAN, INF)
+	check(d.net.connect_to(url) == OK and await _wait(func() -> bool: return d.net.is_online()), "A fourth client connects")
+	var id_d: int = d.net.api.get_unique_id()
+	check(await NetTestSupport.login(self, d, "Dung"), "and logs in")
+	d.net.join("Dung", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return server_room.player_node(id_d) != null), "and joins")
+	var d_on_server := server_room.player_node(id_d)
+	await ticks(20)
+	check(d_on_server.net_position == NetServer.SPAWN and server._unplaced.has(id_d),
+			"Reports that are not numbers are ignored: it waits at the spawn point (%s)" % d_on_server.net_position)
+	d.player.position = Vector2(1e9, 1e9)
+	var corner := NetMovementRules.CAMPUS_AREA.end
+	check(await _wait(func() -> bool: return d_on_server.net_position.is_equal_approx(corner)),
+			"A first report of (1e9, 1e9) puts it at the campus corner (%s)" % d_on_server.net_position)
+	d.net.room.send_level(&"level_made_up")
+	check(await _wait(func() -> bool: return d_on_server.level_id == NetClient.PRIVATE_LEVEL), "An unknown level counts as a private interior")
+	d.net.room.send_level(&"")
+	check(await _wait(func() -> bool: return d_on_server.level_id == &"" and d_on_server.net_position.is_equal_approx(corner)),
+			"and coming back puts it where it left the campus")
+	_cleanup(server, [a, b, c, d])
+
+
+## The notice file and the line the players read (OPS-03).
+func _test_maintenance_rules() -> void:
+	check(ServerMaintenance.parse("", 100).is_empty() and ServerMaintenance.parse("{", 100).is_empty()
+			and ServerMaintenance.parse("{\"text\": \"x\"}", 100).is_empty(), "No file, a bad file or no time: no notice")
+	check(ServerMaintenance.parse("{\"at\": 100}", 100).is_empty(), "A notice for before the server started is the last deploy's")
+	check_eq(ServerMaintenance.parse("{\"at\": 160, \"text\": \" Tải lại trang. \"}", 100), {"at": 160, "text": "Tải lại trang."},
+			"A notice: its time and its line")
+	var notice := ServerMaintenance.new("", 100)
+	notice.at = 165
+	check_eq(notice.message(102), "Máy chủ cập nhật sau 60 giây.", "The seconds left, in whole steps of the check")
+	notice.text = "Tải lại trang."
+	check_eq(notice.message(166), "Máy chủ sắp cập nhật. Tải lại trang.", "Past the time: soon, then the notice's line")
+	check(notice.to_tell([1, 2] as Array[int]) == [1, 2] and notice.to_tell([1, 2, 3] as Array[int]) == [3],
+			"Each player is told once")
+
+
+## A real server and two players: the deploy's notice file is read, both are told, a pool match cannot start and a
+## lesson's countdown waits; without the file both start. status.json counts them all.
+func _test_maintenance() -> void:
+	var dir := "user://maintenance_test"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var notice_path := dir.path_join(ServerMaintenance.NOTICE_FILE)
+	DirAccess.remove_absolute(notice_path)
+	var server := (load(SERVER_SCENE) as PackedScene).instantiate() as NetServer
+	server.name = "MaintenanceServer"
+	server.start_on_ready = false
+	server.port = 20000 + randi() % 20000
+	server.dev_login = true
+	server.maintenance_dir = dir
+	root.add_child(server)
+	check_eq(server.start(), OK, "A server with a notice folder starts")
+	check_eq(_status(dir), {"online": 0, "matches": 0, "lessons": 0}, "and writes its status at once")
+	var a: Dictionary = _client("MaintA")
+	var b: Dictionary = _client("MaintB")
+	var url := "ws://127.0.0.1:%d" % server.port
+	check(a.net.connect_to(url) == OK and b.net.connect_to(url) == OK, "Two players connect")
+	check(await _wait(func() -> bool: return a.net.is_online() and b.net.is_online()), "and are online")
+	check(await NetTestSupport.login(self, a, "Lan") and await NetTestSupport.login(self, b, "Minh"), "and log in")
+	var id_a: int = a.net.api.get_unique_id()
+	var id_b: int = b.net.api.get_unique_id()
+	a.net.join("Lan", RoomRules.PUBLIC_CODE)
+	b.net.join("Minh", RoomRules.PUBLIC_CODE)
+	var room := server.lobby.room(RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return room.player_node(id_a) != null and room.player_node(id_b) != null), "and join")
+	# Both sit at pool table 1 and are ready (the server's nodes are put at the table).
+	var pool := server.match_hub.pool
+	for id: int in [id_a, id_b]:
+		var node := room.player_node(id)
+		node.level_id = &"level_toa_a_f2"
+		node.net_position = Vector2(272, 604)
+		pool.open(id, "loc_pool_toa_a_1", "friend_1v1", RoomRules.PUBLIC_CODE)
+		pool.set_ready(id, true)
+	var table := pool.match_of(id_a)
+	check(table != null and table == pool.match_of(id_b), "Two players sit at a pool table")
+	# A sits down in the classroom: its countdown starts.
+	var fake_ms := [0]
+	server.classroom.clock = func() -> int: return fake_ms[0]
+	var node_a := room.player_node(id_a)
+	node_a.level_id = ServerClassroom.PLACES.level_id
+	node_a.net_position = ServerClassroom.PLACES.seats[0]
+	server.classroom.sit(id_a, 0, RoomRules.PUBLIC_CODE)
+	var lesson := server.classroom.session(RoomRules.PUBLIC_CODE)
+	check(lesson != null and lesson.seat_of(id_a) == 0, "A sits in the classroom")
+
+	var news_a := record(a.net.announcement)
+	var news_b := record(b.net.announcement)
+	var at := int(Time.get_unix_time_from_system()) + 65
+	_write(notice_path, JSON.stringify({"at": at, "text": "Trận mới tạm dừng."}))
+	server.check_maintenance()
+	check(server.match_hub.paused and server.classroom.paused, "The notice pauses new matches and lessons")
+	check(await _wait(func() -> bool: return news_a.size() == 1 and news_b.size() == 1), "Both players are told")
+	if news_a.size() == 1:
+		var line := str(news_a[0][0])
+		check(line.begins_with("Máy chủ cập nhật sau 6") and line.ends_with("giây. Trận mới tạm dừng.") and not bool(news_a[0][1]),
+				"over the announcement channel, without confetti (%s)" % line)
+	room.pool.start_requested.emit(id_a)
+	check(table != null and table.phase == PoolServerMatch.Phase.LOBBY, "The host cannot start the match")
+	fake_ms[0] = 600_000
+	server.classroom.tick()
+	check(lesson != null and lesson.phase == ClassSession.Phase.LOBBY, "The lesson's countdown waits")
+	server.check_maintenance()
+	for i in 30:
+		await process_frame
+	check(news_a.size() == 1 and news_b.size() == 1, "A player is told once")
+	check_eq(_status(dir), {"online": 2, "matches": 0, "lessons": 0}, "The status counts the players online")
+
+	# The deploy is called off: the file goes, and the match and the lesson start.
+	DirAccess.remove_absolute(notice_path)
+	server.check_maintenance()
+	check(not server.match_hub.paused and not server.classroom.paused, "Without the notice nothing is paused")
+	room.pool.start_requested.emit(id_a)
+	check(table != null and table.phase == PoolServerMatch.Phase.PLAYING, "The host starts the match")
+	server.classroom.tick()
+	check(lesson != null and lesson.phase != ClassSession.Phase.LOBBY, "The lesson starts")
+	server.check_maintenance()
+	check_eq(_status(dir), {"online": 2, "matches": 1, "lessons": 1}, "The status counts the match and the lesson")
+	_cleanup(server, [a, b])
+	DirAccess.remove_absolute(dir.path_join(ServerMaintenance.STATUS_FILE))
+
+
+## status.json without its time.
+func _status(dir: String) -> Dictionary:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(ServerMaintenance.STATUS_FILE)))
+	if not data is Dictionary or absf(float(data.get("at", 0)) - Time.get_unix_time_from_system()) > 10.0:
+		return {}
+	return {"online": int(data.online), "matches": int(data.matches), "lessons": int(data.lessons)}
+
+
+func _write(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 func _client(branch: String) -> Dictionary:

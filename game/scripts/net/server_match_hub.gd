@@ -8,6 +8,9 @@ extends RefCounted
 var basketball: ServerMatches
 var badminton: ServerBadmintonMatches
 var pool: ServerPoolMatches
+## While a deploy's notice runs (ServerMaintenance, OPS-03) no match starts; lobbies stay open and matches being
+## played go on.
+var paused: bool = false
 
 
 ## `room_of`: peer → room code; `members`: room code → its peers; `name_of`: peer → display name (NetServer).
@@ -31,12 +34,17 @@ func tick() -> void:
 	pool.tick()
 
 
+## How many matches are being played, in all three games.
+func playing() -> int:
+	return basketball.playing() + badminton.playing() + pool.playing()
+
+
 ## The match messages of a new room reach the games.
 func bind_room(room: NetRoom, code: String) -> void:
 	room.match.open_requested.connect(basketball.open.bind(code))
 	room.match.team_requested.connect(basketball.choose_team)
 	room.match.ready_requested.connect(basketball.set_ready)
-	room.match.start_requested.connect(basketball.start)
+	room.match.start_requested.connect(_start.bind(basketball.start))
 	room.match.leave_requested.connect(basketball.leave)
 	room.match.spectate_requested.connect(basketball.spectate.bind(code))
 	room.match.invite_requested.connect(basketball.invite.bind(code))
@@ -48,14 +56,20 @@ func bind_room(room: NetRoom, code: String) -> void:
 		pool.leave(peer_id))
 	room.badminton.open_requested.connect(badminton.open.bind(code))
 	room.badminton.ready_requested.connect(badminton.set_ready)
-	room.badminton.start_requested.connect(badminton.start)
+	room.badminton.start_requested.connect(_start.bind(badminton.start))
 	room.badminton.leave_requested.connect(badminton.leave)
 	room.badminton.input_received.connect(badminton.input)
 	room.pool.open_requested.connect(pool.open.bind(code))
 	room.pool.ready_requested.connect(pool.set_ready)
-	room.pool.start_requested.connect(pool.start)
+	room.pool.start_requested.connect(_start.bind(pool.start))
 	room.pool.leave_requested.connect(pool.leave)
 	room.pool.input_received.connect(pool.input)
+
+
+## A host starts its match, unless a deploy is on its way.
+func _start(peer_id: int, start: Callable) -> void:
+	if not paused:
+		start.call(peer_id)
 
 
 ## A member's room is ready on its client: a seat its account dropped out of is given back (basketball, pool), or the

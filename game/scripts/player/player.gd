@@ -37,6 +37,13 @@ func _notification(what: int) -> void:
         release_move_keys()
 
 
+## Turns to look at `at` without moving (the player faces whom they talk to, GF-06).
+func face_toward(at: Vector2) -> void:
+    var direction := at - global_position
+    if not direction.is_zero_approx():
+        motion_updated.emit(direction, Vector2.ZERO)
+
+
 ## The layered character drawing (G4): apply_look() changes what the player looks like.
 func paperdoll() -> Paperdoll:
     return $Paperdoll as Paperdoll
@@ -52,6 +59,7 @@ func sit_at(at: Vector2, raise: float = 0.0) -> void:
     ($CollisionShape2D as CollisionShape2D).set_deferred(&"disabled", true)
     global_position = at
     paperdoll().position.y = -raise
+    reset_physics_interpolation()
     paperdoll().sitting = true
     paperdoll().set_facing(&"up")
 
@@ -60,6 +68,7 @@ func sit_at(at: Vector2, raise: float = 0.0) -> void:
 func stand_up(at: Vector2) -> void:
     global_position = at
     paperdoll().position.y = 0.0
+    reset_physics_interpolation()
     paperdoll().sitting = false
     ($CollisionShape2D as CollisionShape2D).set_deferred(&"disabled", false)
 

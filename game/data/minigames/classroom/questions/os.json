@@ -103,14 +103,15 @@
   {
    "id": "q_os_009",
    "kind": "text",
-   "text": "Trong Linux, tiến trình đầu tiên được khởi động có PID bằng bao nhiêu?",
+   "text": "Trong Linux, tiến trình người dùng đầu tiên (init/systemd) có PID bằng bao nhiêu?",
    "choices": [
     "0",
     "10",
     "1",
     "100"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": "init (nay thường là systemd) do nhân chạy đầu tiên nên luôn có PID 1."
   },
   {
    "id": "q_os_010",

@@ -16,7 +16,8 @@
 
 Khi online, mỗi trận với máy được lưu lên server là `football_npc` (không tính Elo): +2 ĐRL, +1 khi thắng, chung trần
 minigame 20 ĐRL/ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Bóng đá có 2 thử thách ngày: chơi một trận với máy, ghi 3
-bàn trong một trận.
+bàn trong một trận. Thẻ kết quả nói "Đang lưu…", rồi "Máy chủ đã nhận kết quả" khi server trả lời, hoặc "Chưa xác nhận
+lưu" sau 6 giây không có trả lời; offline thì "Ngoại tuyến · kết quả không lưu".
 
 **Thử một cú sút:** bóng lăn tới chân, hậu vệ đứng sau lưng, không có máy làm mẫu. Cứ bấm J (hoặc nút **Sút**) khi thấy
 mũi tên ngắm là bóng vào; hụt thì bóng trở lại sau khoảng 1/4 giây. Ghi bàn xong có nút **Vào trận 60 giây** (mức Dễ,

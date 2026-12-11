@@ -56,7 +56,9 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `data/quests/quest_orientation_day.tres`.
 - `Net` (`NetClient`), `PlayerPicker` (finds a room member under the pointer) and `BubbleArranger` (each frame,
   lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
-  folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place).
+  folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place;
+  where name tags cover each other it hides all but the player's, friends', speakers' and the six nearest, and the one
+  under the pointer, `ChatWiring` giving it the kept labels).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
   `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteBadge`, `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
@@ -69,8 +71,10 @@ per feature, each connected to the nodes it needs): `MinigamesWiring` (which mak
 `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
 `DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
 `ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
-screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất and
-Đổi phòng; `WardrobeWiring` runs the account's look, character creator, wardrobe saves and milestone rewards; and
+screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất,
+Đổi phòng and Cài đặt over the login and room screens (`MenuWiring.open_over_screens`, alone: no tab bar, no mode, no account buttons). A login, a
+saved session (on `ConnectionScreen`), a join or a new character with no answer within `ANSWER_SECONDS` gets its
+buttons back with a line that says so; `WardrobeWiring` runs the account's look, character creator, wardrobe saves and milestone rewards; and
 `ShellHudWiring` runs HUD panel visibility, touch UI syncing and display-cutout safe-area layout. `ChatWiring` sends
 the chat box (with its Nói nhanh drawer) through the `NetClient`, puts each message in the log and a bubble over its sender, and
 gives the `BubbleArranger` the speakers drawn in the player's level. It names a speaker in another level with the
@@ -107,15 +111,23 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 **Doors.** `LevelExit` (`scripts/world/level_exit.gd`, extends `Interactable`) names `target_level` and
 `target_spawn` by ID and emits `exit_requested(level_id, spawn_id)`; the shell calls `LevelHost.enter()` deferred
 or through `SceneTransition` (opaque `#222034` stepped pixel shutter curtain in `game.tscn`) when `transition = true` (PD-091). Stairs and lifts between floors are plain `LevelExit`s with the curtain: E changes the floor at once.
-`Interactable` supports custom `interact_action` (`interact_alt` = O at the Tòa B Floor 1 mini-stage exit, PD-091) and clickable `InteractionPrompt` badges. A `LevelExit` with `closed = true` plays its `dialogue` and leads nowhere (no door uses it now; an open door has no `dialogue`, because the shell plays any `dialogue` an `Interactable` carries).
+`Interactable` supports custom `interact_action` (`interact_alt` = O at the Tòa B Floor 1 mini-stage exit, PD-091) and clickable `InteractionPrompt` badges; the prompt stands above the player's own name tag rather than on it (`OverheadLabels.tag_rect`). `GameplayRoot` takes no interaction for `REOPEN_DELAY` (0.3 s) after a dialogue closes, so a repeated E does not reopen it. A `LevelExit` with `closed = true` plays its `dialogue` and leads nowhere (no door uses it now; an open door has no `dialogue`, because the shell plays any `dialogue` an `Interactable` carries).
 `leads_to` lists the levels behind its target (the campus Tòa C and Tòa B doors), and
 `LevelFacade.exit_to()` uses it before falling back to the level's first door, so guidance points through it.
-`enter()` places the player on the spawn (optional `facing` metadata), makes the level's camera current and reports
-the facade.
+`enter()` places the player on the spawn (optional `facing` metadata), snaps the level's camera onto the player
+(`snap_to_target()`, so no frame shows the old place), makes it current and reports the facade.
+
+**Physics interpolation (GF-02).** `physics/common/physics_interpolation` is on: bodies and the cameras that follow
+them in `_physics_process` are drawn between their last two ticks, so the view scrolls smoothly above 60 Hz. Code that
+moves a body at once calls `reset_physics_interpolation()` after it (`LevelFacade.place_player`, `Player.sit_at` and
+`stand_up`, `SpawnSpread.step_aside`). Nodes moved in `_process` are `PHYSICS_INTERPOLATION_MODE_OFF`: `RemotePlayer`,
+`PlayerProxy` and the table-tennis SubViewport; Controls (every minigame screen and its children) are OFF by default.
 
 **Level cache (PD-049).** A `keep_loaded` level being left (the campus) stays in the tree, hidden, with processing
 disabled, so its bodies and areas leave physics and its canvas layers hide; its `NetLobby` keeps processing, so the
-room and its RPC paths survive. Other levels are freed when left.
+room and its RPC paths survive. Other levels are freed when left. A full-screen minigame (basketball, head football,
+badminton, pool, table tennis; not the piano or the classroom, which show their room) covers the current level the
+same way while it is open (`LevelHost.cover()`, from `MinigamesWiring` on `ModeController.mode_changed`, PERF-02).
 
 **Shared interiors (PD-050).** `data/net/shared_levels.tres` (`SharedLevels`) lists the interiors whose players see
 each other, with each level's walkable box and entry point. Inside one, the client keeps sending positions in the
@@ -129,15 +141,22 @@ it is (inside the box) and speed-checks the ones after (`NetServer._arriving`).
 server keeps its progress part (`to_progress_json`, PD-048) and there is no local save. `QuestTracker` advances quests
 from gameplay events and applies step rewards (PD-032); `InventorySystem` owns key-item rules (PD-034);
 `DialogueRunner` plays `DialogueData` with flag conditions and choices. `Interactable` areas use their own physics
-layer (PD-015); the player's `InteractionDetector` focuses the nearest and emits `interaction_requested`. NPCs
+layer (PD-015); the player's `InteractionDetector` focuses the nearest, scored by distance minus 8 px times how much
+the paperdoll faces it, and moves the focus only to a target better by 6 px; it emits `interaction_requested` and the
+player turns to face whom they talk to. NPCs
 (`scenes/npc/npc.tscn`, `scripts/npc/npc.gd`) take identity from `NPCDefinition` (`data/npcs/npc_*.tres`), run a small
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
 when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule;
-`GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037), then the tour of `PlaySpots` once
+`GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037); a quest step's door with a
+`LevelExit.guide_route` hands its waypoints to `ObjectivePointer`, which points at the nearest one not passed (MAP-01,
+[campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md#guidance-waypoints)); then the tour of `PlaySpots` once
 the quest is done: the shootout court (`PlaySpots.COURT`, through `LevelFacade.exit_to` from another level) comes first
-while `court_first` holds, then the nearest unseen spot. On `tour_started` `GameplayRoot` plays `court_offer`
-(`data/dialogue/court_offer.tres`, subject `court_offer`) if the player is exploring; its second choice calls
-`GuidanceWiring.set_court_first(false)` for the plain tour. Photo mode, the bag and the album screens
+while `court_first` holds, then the nearest unseen spot. On `offer_due` `GameplayRoot` shows `court_offer`
+(`data/dialogue/court_offer.tres`: its lines as the text, its two choices as the buttons) on `HUD/CourtOfferCard`, an
+`InviteCard` that leaves the player walking and shows only while exploring; its second choice calls
+`GuidanceWiring.set_court_first(false)` for the plain tour. `GuidanceWiring` holds `offer_due` while the player stands
+in `loc_toa_a_piano`, where the first quest ends, until the player leaves it (`CampusLocations.location_exited`) or the
+piano closes (ONB-04). Photo mode, the bag and the album screens
 (`PhotoView`, `BagScreen`, `JournalScreen`, `AlbumWiring`) still exist with their tests but are not wired into the
 shell.
 
@@ -160,8 +179,8 @@ not let in and `ConnectionScreen` tells it to reload.
 (`scripts/net/net_config.gd`) reads the options: `--port`, `--db <path>` (SQLite file, default `user://uiters.db`),
 `--google-client-id`, and the debug-only `--dev-login`, `--dev-mssv=<8 digits>` and `--event-now=<id>`. The client
 takes its server URL from `--server`, then the page query `?server=`, then the project setting
-`uiters/network/server_url` (`same-origin` in the hosted export). The server pings each client every 30 s
-(`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. On the Web a page being left (`pagehide`) closes its
+`uiters/network/server_url` (`same-origin` in the hosted export, which ignores `?server=`). The server pings each
+client every 30 s (`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. On the Web a page being left (`pagehide`) closes its
 connection (`NetClient.drop`): a browser that keeps the page (bfcache) keeps the connection too, and the account would
 stay "in the game". A private room is freed when its last member leaves;
 when that member's connection ended instead, only after `empty_room_grace` (60 s), so that `ConnectionWiring` can
@@ -176,7 +195,9 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
   `Badminton` and `Pool` (a second and a third `NetMatch`, PD-101 and PD-103: the three games never hear each other)
   and `Classroom` (`NetClassroom`). A client holds only the room it joined.
 - `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
-  `level_id`, replicated only to members of its room; clients draw it `INTERP_DELAY` (0.1 s) behind, interpolated.
+  `level_id`, replicated only to members of its room; clients draw it `INTERP_DELAY` (0.15 s) behind, interpolated. A
+  repeated position is not stored; past the newest snapshot it runs on at the last velocity for at most 0.1 s; it
+  stands (walk cycle off) only after 0.15 s without a move (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
 
 The wire nodes hold no rules: server-side signals go to `NetServer` and its helpers, client-side signals are relayed
 by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `progress_received`, …).
@@ -185,8 +206,8 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 
 | Helper | Job |
 |---|---|
-| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check |
-| `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`), room-only delivery |
+| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check; a saved or joining name may not hold a blocked word, fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
+| `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks and drops hidden characters), room-only delivery |
 | `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events, saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
 | `ServerDaily` | the day's challenges and the daily title (PD-070) |
@@ -196,26 +217,31 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
 | `ServerMatchHub` | holds the three match registries above for `NetServer`: their one `physics_frame` tick, the signals of each new room's `Match`, `Badminton` and `Pool` nodes, `member_ready` and `peer_left`, and the rule that opening a lobby of one game leaves the others' |
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
+| `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
+| `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days and the expired sessions (DATA-04) |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
 characters), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
-campus collision),
+campus collision; it drops positions that are not finite, keeps campus positions inside the campus frame and counts a
+check-in only near Gate A's check),
 `LoginRules`, `FriendRules`, `EloRules`, `DiscordRules`, `RateLimit` (token bucket).
 
 **Login (PD-048, PD-100).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google
-Identity Services bridge in `web/shell.html` for an ID token; on Android `AndroidSignIn` asks the plugin of
+Identity Services bridge in `web/shell.html` for an ID token (Google's button drawn over the login slot; a key press on
+the slot calls `GoogleSignInWeb.prompt()`, Google's account chooser, and the page gives the DOM focus back to the canvas
+when the token arrives or the button goes); on Android `AndroidSignIn` asks the plugin of
 `android/uiters_signin` (Credential Manager), which the export plugin `addons/uiters_signin` adds to Gradle exports.
 `ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email; any Google
 account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
 (`GoogleIdToken.is_uit`) has the MSSV of its email (`LoginRules.mssv_from_email`); any other account gets a made-up
 `YY99xxxx` (`LoginRules.guest_mssv`) once. Other players never receive an MSSV. A new account goes through the character
-creator before the room screen.
+creator and then straight into the shared room (`OnlineScreensWiring.enter_first_room`, ONB-02).
 
 **Sessions and logout (PD-088).** After a Google or dev login `ServerLogin` issues a session: 32 random bytes, hex, sent
 to that client only (`NetLobby.send_session`); the server keeps only its SHA-256 in `sessions` (30 days, extended on
@@ -224,7 +250,10 @@ token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google
 automatic reconnect works after the Google token expires. In the shell `SessionWiring` keeps the token in
 `LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build), or on Android in the plugin,
 encrypted under a Keystore key (`SessionVault`); `OnlineScreensWiring` tries it
-on `auth_info`, and `SessionWiring` forgets it when it is refused. Đăng xuất (Cài đặt, room screen) sends `_logout`:
+on `auth_info`, and `SessionWiring` forgets it when it is refused. Next to it `SessionWiring` keeps the last room joined
+(`session/room`, forgotten with the token): a login that is not a new account goes back into it without the room
+screen (`OnlineScreensWiring.enter`, ONB-02); a refused join opens the room screen with the reason, and so does a join
+without the room screen that gets no answer within `ANSWER_SECONDS` (15 s, UI-02). Đăng xuất (Cài đặt, room screen) sends `_logout`:
 the server deletes the session, takes the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
 connection; the client does not treat that as a lost connection, signs Google out
 (`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
@@ -234,7 +263,9 @@ Quay lại; a join from there is an ordinary join, and the server leaves the old
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
 `players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
 `web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept. Deletion also
-removes the Discord link and ends any link in progress (PD-105).
+removes the Discord link and ends any link in progress (PD-105). `web/credits.html` (`CreditsPage`, linked from the
+loading screen and Cài đặt → Quyền riêng tư → Ghi công) credits Godot, the fonts, the music and the sounds; both Web
+presets ship the same licence files (`tools/validate_repo.py`).
 
 **Discord account linking (PD-105).** Cài đặt → Liên kết shows Google (the primary account) and Discord. The server
 holds the secret and talks to Discord; the client only opens Discord's page in the browser:
@@ -292,7 +323,7 @@ the invite list of the versus lobby.
 (`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
-`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days). On the
+`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
 hidden peers until the next room; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
@@ -328,11 +359,16 @@ member seated. `ChatWiring` doubles the bubble time between seated players withi
 
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
-its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
-difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
+its `ScoreGame` (`scripts/net/score_games/`) finds plausible (`is_possible`, then `fits_play` with the round's measured
+length and the piano notes the client sent while it was open, `ServerScores.notes_heard`; the score is still the
+client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
+difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
-player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). Accepted rounds may grant items through
+player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). A peer's
+board requests pass a `RateLimit` bucket (three at once, then one a second); one over the limit runs no query and is
+answered with the last board sent to the peer for that game, variant and place, or an empty board
+(`ServerScores.empty_board`), so a screen waiting for its board (the classroom's Sổ điểm) always gets one. Accepted rounds may grant items through
 `ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`). A round the database cannot write is answered
 as a refused one (`Refusal.NOT_SAVED`): no item, no signal. The save answer also carries the details of the
 player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước"), and
@@ -344,6 +380,9 @@ line (`ShootoutResult.challenge_line`).
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
 expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105). Multi-row writes go through `transaction()`.
+`open()` turns on `PRAGMA secure_delete`, so deleted rows (a deleted account's name and student number) are overwritten in the file.
+A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock another connection holds; a
+round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05).
 
 **Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
@@ -442,10 +481,14 @@ Tests: `campus_pixel_art_test`, `campus_2d_prototype_test`, `gate_pixel_art_demo
 **Paperdoll (PD-078).** `scenes/characters/paperdoll.tscn` (`Paperdoll`, `scripts/avatar/paperdoll.gd`) draws a 24x32
 character from synchronised `Sprite2D` layers: body, bottom, top, lanyard, bag, held, hair, glasses, accessory, with a
 per-direction relative z table (`LAYER_Z`). Sheets (`assets/characters/char_paperdoll_v03/`) are 12 columns x 4 rows
-of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up);
+of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up); the walk plays at
+`WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
 catalog's key ramps. A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
-The local `Player` (`scenes/player/player.tscn`) has a 13x14 collision shape, moves at 120 px/s and carries
+The local `Player` (`scenes/player/player.tscn`) has a 12x8 collision strip at the feet (-1 to +7 below the origin, GF-08). It is Y-sorted by
+its origin, 7 px above the feet: the strip reaches 1 px above the origin, so a player stopped against an object from
+the south keeps its origin below the object's lower edge (its sort line) and is drawn in front of it
+(`tests/foot_box_sort_test.gd`). It moves at 120 px/s and carries
 `Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, up to two chat bubbles with a tail;
 `BubbleArranger` may lift or fold them), a pixel-snapped camera and the interaction areas. Every client starts on the
 level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, 0.5 s after joining: slot = members
@@ -518,10 +561,16 @@ pool inherit `versus_mode_menu.tscn`, `versus_difficulty.tscn`, `versus_how_to.t
 (their own `football_*`/`badminton_*`/`pool_*` scenes add a pitch, court or table view; badminton and pool also inherit
 `versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Kiểu đấu → độ khó → cách chơi → match → result
 (Đấu lại / Rời sân, Rời bàn for pool).
+`VersusPause`'s Cài đặt (`settings_requested`, MENU-02) goes up through the match screen and its wiring (connected in
+`_swap`) to `MinigamesWiring`; the shell's `MenuPages.open_settings_over()` shows the Cài đặt page alone over the match
+(`GameMenu.open_over`: only that tab, drawn above `MinigameHost`, no account buttons). The pause stays open under it,
+so Esc or Đóng goes back to the pause; table tennis shares this pause too.
 
 **Score saving.** Each wiring has `bind_net(net)`. Online, a round is opened on the server when it starts and its
 summary sent when it ends (section 3, Scores); the answer (saved, best, record, items) fills the menus and results.
-Offline nothing is saved and the record is the session's.
+Offline nothing is saved and the record is the session's. `VersusResult` (so every shared result) has the line that says
+what is known of the saving (`show_sent`, `show_saved`): "Đang lưu…" until the server answers, "Chưa xác nhận lưu" after
+`CONFIRM_SECONDS` without one, and a later answer still counts; `ShootoutResult` does the same on its status line.
 
 Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (NPC match rounds).
 
@@ -560,6 +609,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   seat, a snapshot every 3 ticks, a player who leaves forfeits); `net/BadmintonMatchClient` restores each snapshot and
   plays the unanswered masks again, so `BadmintonVersusScreen.start_online()` draws the court at the tick the player's
   keys are for, and it passes events to the court on `sim.event` (the player's own at once, the rest from the server).
+  A snapshot that moves the shuttle or the other player more than 4 px leaves draw-only offsets on the client
+  (`shuttle_offset`, `opponent_offset`, fading 25 % a frame) that `BadmintonCourtView` adds when it draws (NET-05); the
+  client measures the delay as `MatchClient` does and the screen's `%OnlineChip` shows it in `VersusHud`'s words.
   `BadmintonWiring` asks for the lobby over `NetRoom.badminton`, shows `badminton_lobby.tscn` (the shared `VersusLobby`
   with badminton's words), the match and the server's result.
   Tests: `badminton_core_test`, `badminton_ai_test`, `badminton_balance_test`, `badminton_prototype_test`,
@@ -582,6 +634,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   otherwise; a seat held for `hold_ticks` when its connection ends, the shot clock standing while that seat has the
   table); `net/PoolMatchClient` restores each snapshot and steps the shared core between snapshots while the balls
   run, never past the tick that judges the shot, so the balls glide and a verdict only ever comes from the server.
+  Measuring (QA-03): the client compares each snapshot with the tick it ran itself and reports a shot's corrections
+  over 1 px (`shot_measured`, logged in debug builds); `core/PoolSimHash` fingerprints 100 breaks to compare the
+  simulation across machines (`pool_physics_test -- --hash`, `uitersPoolSimHash()` in the Web build's console).
   A returning account gets `started` with `resumed` and the table as it stands, also after a restart of the game.
   Tests: `pool_physics_test`, `pool_perf_test`, `pool_rules_test`, `pool_ai_test`, `pool_balance_test`,
   `pool_prototype_test`, `pool_touch_test`, `pool_campus_test`, `pool_netcode_test`, `pool_online_test`.
@@ -616,9 +671,11 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Melodies between friends (PD-096): `PianoJam` records and plays one (`PianoLetter`'s numbers), `PianoMailbox` lists them,
   `PianoMailWiring` talks to `ServerPianoMail` over `NetFriends`; kept in `piano_letters`.
   The song list (`PianoMenu`) shows what `PianoLibrary` (no nodes: search, favourites, order) finds; `PianoWiring` keeps
-  that library between visits, saves the favourites in `LocalSettings` and asks for a board only once a song stays
-  chosen 0.2 s. The board's `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays
-  10 s of a song locally, from its start or the chart's `preview_ms`.
+  that library and the built `PianoMenu` itself between visits (PERF-03), saves the favourites in `LocalSettings` and asks
+  for a board only once a song stays chosen 0.2 s. `PianoVoices` share the samples for the session: each is loaded (on
+  the Web registered) once, and the song list's voices load the rest one a frame while it is open. The board's
+  `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays 10 s of a song locally, from
+  its start or the chart's `preview_ms`.
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over
@@ -645,14 +702,18 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   `NetClient.report_checkin`). After each award the server sends the state; `DrlWiring` keeps it and shows "+N ĐRL".
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
-  announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items. `TitleRules.pick` chooses
+  announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
+  gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile online); it
+  ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
+  presses that button (A11Y-05). `TitleRules.pick` chooses
   the title; it shows on the cards and in the wardrobe preview, not over the head.
 - **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
   (`LoginRules.cohort`). `PlayerPicker` and
   `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn and the safety row (PD-084).
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
-  the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds, and the daily title, kept once earned, from the ĐRL
+  the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds (a challenge's `min_accuracy` leaves
+  out weaker rounds), and the daily title, kept once earned, from the ĐRL
   ledger's `daily_all` rows (PD-081); `DailyWiring`
   shows them on the quest card.
 - **Seasonal events (PD-077).** `SeasonalEventList` (`data/events/events.tres`) and `SeasonRules`; while an event runs
@@ -669,7 +730,8 @@ Body, UI and title text is Be Vietnam Pro (Medium and Bold TTF, default size 10;
 variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`uiters_pixel_{regular,bold}.fnt`). Fonts live in `assets/ui/font/` with their OFL licences. Visual rules:
 [art/UI_STYLE.md](art/UI_STYLE.md).
 
-**Screen flow.** Boot splash → `TitleScreen` → the shell. In the shell, `ConnectionScreen` (via `ConnectionWiring`, which also picks a lost connection up: connect, log in and join the same room again without the login and room screens),
+**Screen flow.** Boot splash → the shell; `TitleScreen` shows between them only on a desktop build, after Esc or Back
+during the intro, and after Đăng xuất (ONB-02). In the shell, `ConnectionScreen` (via `ConnectionWiring`, which also picks a lost connection up: connect, log in and join the same room again without the login and room screens),
 `LoginScreen`, `CharacterScreen` (new accounts) and `RoomScreen` hold `MENU` in turn until a room is joined; offline
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
 and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. `ClockPanel` shows Vietnam
@@ -677,13 +739,20 @@ time from `WallClock` on one line; the period and the explored share take a seco
 changes, or while the pointer is over it or after a click. Indoors a fixed line under the time names the level (its
 `LevelDefinition.display_name`, e.g. "Tòa C tầng 2"): `GameShell._on_level_loaded` passes it to
 `ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps
-with their words; each is a button that opens the map or the menu.
+with their words; each is a button that opens the map or the menu. Until the player has walked 32 px in the session
+(`ShellHudWiring` sums `Player.motion_updated`) it starts with "WASD / mũi tên: Di chuyển". `Toast` holds its notices
+while a dialogue is open and shows them after it. Connecting while another overlay holds the controls,
+`GameShell` takes `MENU` as soon as they come back (until a room is joined, the connection drops or the game goes offline).
 
 **Esc menu (PD-057).** `GameMenu` has six tabs (`Tab`: `CARD`, `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`).
 The first two are the pages of the `WardrobeScreen` (its `Page` values are the tab indices; Esc opens `CARD`, I opens
 `WARDROBE`) and the third the level's own map (`CampusPixelMap`, with `MapSide`); the others are
 `FriendsPage`, `NotebookPage` and `SettingsPage`. `MenuWiring` opens the right screen per tab and `MenuPages` fills
 the pages (Sổ tay gets the `DrlWiring` state and the `DailyWiring` challenges). The menu holds `MENU`; nothing pauses.
+While the menu (or the wardrobe) is open, keys 1–6 (`menu_tab_1`…`menu_tab_6`, `GameMenu.TAB_ACTIONS`) pick a tab as a
+click on the bar does, except while a text field has the focus; while a page shows alone (`open_over`, Cài đặt over a
+match) or the piano calibration covers Cài đặt they are swallowed and change nothing; closed, the keys are free (the
+classroom's `cl_answer_*` share 1–4). On a computer the bar shows each key before the tab's name (`GameMenu.show_tab_keys`), not on touch.
 Settings are saved on the device only (`LocalSettings`), at each change. Inside a building the map is the campus's:
 the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
 the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
@@ -694,7 +763,9 @@ gate names beside their dots, kept inside the panel and clear of the player's pi
 
 **Touch (PD-068).** `TouchSettings` (Auto / On / Off in `LocalSettings`; Auto turns on for mobile Web or native, or
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
-finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions; `TouchUi`
+finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions (sibling
+`TouchActionButton`s sharing a `slide_group`, the ←/→/Thủ pads of basketball, football and badminton, hand a held finger
+over when it slides from one to another); `TouchUi`
 adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchHitButton` expands
 `_has_point()` hit testing to at least 44×44 px on touch while keeping compact visual pills/buttons inside tight
 cards and drawers (`ChatPanel` `%Quick` and `%Prefix`, `MiniCard` actions/safety/reasons/meet spots,
@@ -703,9 +774,10 @@ cards and drawers (`ChatPanel` `%Quick` and `%Prefix`, `MiniCard` actions/safety
 `MobilePlatform.virtual_keyboard_height_px()` uses the visual viewport on Web and the display server on native builds.
 `TouchComposeBar` keeps text entry
 above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
-closes on the touch only; `LoginScreen`, `FriendsPage`, `CharacterScreen`, and `RoomScreen` skip programmatic `LineEdit.grab_focus()` when touch is enabled so the virtual keyboard waits for an explicit tap); `MobilePlatform` (static, no autoload) configures `auto_accept_quit = false` and `quit_on_go_back = false` on Android (`configure_back_handling()`), debounces duplicate `WM_GO_BACK_REQUEST` notifications (`claim_go_back_request()`, 200 ms on Android), handles Android system Back
+closes on the touch only; a press outside the bar and its field closes it in `_input()` before the GUI routes it, so
+the control under it gets the same tap; `LoginScreen`, `FriendsPage`, `CharacterScreen`, and `RoomScreen` skip programmatic `LineEdit.grab_focus()` when touch is enabled so the virtual keyboard waits for an explicit tap); `MobilePlatform` (static, no autoload) configures `auto_accept_quit = false` and `quit_on_go_back = false` on Android (`configure_back_handling()`), debounces duplicate `WM_GO_BACK_REQUEST` notifications (`claim_go_back_request()`, 200 ms on Android), handles Android system Back
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
-`Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
+Cài đặt over the online screens, `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
 display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
 `CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`/`Toast`/`InviteCard`/`ClapCard` (`Toast` also tracks
@@ -731,7 +803,9 @@ Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_tes
 
 **Buses** (`default_bus_layout.tres`): Master, `Music`, `SFX`, `Piano`; the Cài đặt sliders set them. `UiAudio` (in
 the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door, and watches every button
-under the HUD. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl}_sfx.py` and `make_piano_samples.py` (pool's
+under the HUD; the shell plays a `LevelExit`'s own `sound` when the player goes through it (stairs and lifts have
+none). `ClassroomAudio` (a child of `ClassroomScreen`) plays the lesson's projector, last-seconds ticks and
+right/wrong cues. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl}_sfx.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,
@@ -741,17 +815,21 @@ the screen), from a pool that counts ticks instead of asking the players, with o
 balls rolling under them and silence at rest. It is written for the Web build's Sample playback: the sounds are
 registered as samples when the table opens, their levels leave headroom for a break since nothing limits the sum,
 and nothing loops, because the Web audio driver repeats a looping sample by starting it again on the browser's
-`ended` event, with a gap each time round ([POOL.md](POOL.md) §8). The other games' loops (`VersusAudio` crowd and
-music) still loop that way.
+`ended` event, with a gap each time round ([POOL.md](POOL.md) §8). `VersusAudio` registers its cues and loops as
+samples in `setup()` too; its crowd is two players that cross-fade before the file ends, so it has no gap; its music
+still loops that way.
 
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in
-`web/shell.html` and waits for a press ("Nhấn để bắt đầu") before sound; a press skips the intro. The title is added
+`web/shell.html` and waits for a press ("Nhấn để bắt đầu") before sound. That press is also the title's Bắt đầu
+(ONB-02): the intro then ends in the game (`TitleScreen.enter_game`), and a click during the intro goes there at once.
+The whole slogan plays on a device's first start only (`boot/intro_seen` in `LocalSettings`); later the press goes
+straight into the game, and a desktop build opens on the title. The title is added
 under `TitleHost`, so the splash's music plays on without an autoload. Before the intro it loads the title and
 `game.tscn` with plain `load()` (threaded loading failed to resolve classes), and it opens one short probe connection
 to warm up the server route. Đăng xuất returns to the splash, which then skips the intro (`intro_played`).
 
-**Into the game.** `TitleScreen` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
+**Into the game.** `TitleScreen.enter_game` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
 `GameShell` loads the campus through `LevelHost`.
 
 Tests: `boot_splash_test`, `ui_audio_test`, `versus_audio_test`.

@@ -4,7 +4,8 @@ extends RefCounted
 ## it needs (the quest and its steps, the places visited, the minigames' bests, the saved settings). Cài đặt's
 ## buttons: Hiệu chỉnh opens the piano's calibration over the menu and saves its result on this device; Đăng xuất
 ## leaves the room and goes back to the title screen; Đổi phòng opens the room screen (PD-088). The exploration share
-## also goes to the HUD's clock panel.
+## also goes to the HUD's clock panel. Cài đặt in a match's pause opens the page alone over the match
+## (open_settings_over, MENU-02); closing it gives the keyboard back to the pause.
 
 ## Đăng xuất was pressed (twice).
 signal logout_requested
@@ -34,6 +35,8 @@ var friends: FriendsWiring
 var drl: DrlWiring
 var daily: DailyWiring
 var _calibration: PianoCalibration
+## What had the keyboard when Cài đặt opened over a match (the pause's Cài đặt); it gets it back when the page closes.
+var _back_focus: Control
 
 
 func _init(root: GameplayRoot, game_menu: GameMenu, clock: ClockPanel, basketball_wiring: BasketballWiring,
@@ -49,6 +52,7 @@ func _init(root: GameplayRoot, game_menu: GameMenu, clock: ClockPanel, basketbal
 	page.account_deletion_requested.connect(account_deletion_requested.emit)
 	page.switch_room_requested.connect(switch_room_requested.emit)
 	page.calibrate_requested.connect(_calibrate)
+	menu.closed.connect(_on_menu_closed)
 	basketball.versus.rating_received.connect(func(rating: int) -> void: elo = rating)
 	SettingsPage.apply_saved(LocalSettings.new(settings_path))
 
@@ -81,8 +85,16 @@ func fill(tab: GameMenu.Tab) -> void:
 			basketball.versus.request_rating()
 		GameMenu.Tab.SETTINGS:
 			var page := menu.page(tab) as SettingsPage
-			page.open(LocalSettings.new(settings_path), display_name, in_room)
+			page.open(LocalSettings.new(settings_path), display_name, in_room, menu.is_alone())
 			page.focus_default()
+
+
+## Cài đặt over a minigame (a match's pause, MENU-02): the page alone, drawn above `host`, without the account's
+## buttons. The match goes on under it as its pause says (stopped against the computer, running online).
+func open_settings_over(host: Control) -> void:
+	_back_focus = menu.get_viewport().gui_get_focus_owner()
+	menu.open_over(GameMenu.Tab.SETTINGS, host)
+	fill(GameMenu.Tab.SETTINGS)
 
 
 ## The first quest that is still running, with its steps; once all are done, today's challenges, or else the last
@@ -121,3 +133,9 @@ func _calibrate() -> void:
 			fill(GameMenu.Tab.SETTINGS))
 	_calibration.set_touch_enabled(TouchSettings.is_enabled(LocalSettings.new(settings_path)))
 	_calibration.open(LocalSettings.new(settings_path).piano_offset_ms())
+
+
+func _on_menu_closed() -> void:
+	if _back_focus != null and is_instance_valid(_back_focus) and _back_focus.is_visible_in_tree():
+		_back_focus.grab_focus()
+	_back_focus = null

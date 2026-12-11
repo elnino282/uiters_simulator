@@ -89,7 +89,7 @@ text = "Phòng UIT chung"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "12/20 người đang online"
+text = "12/20 người đang chơi"
 
 [node name="OnlineNames" type="Label" parent="CardPublic/Margin/Stack"]
 unique_name_in_owner = true
@@ -383,6 +383,7 @@ custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 placeholder_text = "2–16 ký tự"
 max_length = 16
+context_menu_enabled = false
 
 [node name="Status" type="Label" parent="NamePanel/Margin/Row"]
 unique_name_in_owner = true
@@ -407,6 +408,13 @@ custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Quay lại"
+
+[node name="Settings" type="Button" parent="TopActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Cài đặt"
 
 [node name="Logout" type="Button" parent="TopActions"]
 unique_name_in_owner = true

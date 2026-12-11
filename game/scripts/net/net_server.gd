@@ -23,9 +23,12 @@ extends Node
 ## Friends (G10, PD-058): ServerFriends is the only writer of friendships; a player's friends who are online get
 ## their lists again when it enters a room or its connection ends.
 ## Moderation (PD-084): ServerModeration saves blocks and reports; a block keeps two players' chat, friend requests
-## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login.
+## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login; a ban
+## also ends an online player's connection within a minute (OPS-02).
 ## Discord linking (PD-105): ServerDiscord links a player's Discord account through DiscordOAuth; Discord's redirect
 ## reaches HttpCallbackServer on `--http-port`, behind Caddy.
+## Deploys (OPS-03): ServerMaintenance reads the deploy's notice beside the database every few seconds; while it is on,
+## every player is told and no match or lesson starts.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -58,6 +61,11 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var client_id: String = ""
 ## The port of HttpCallbackServer (Discord's redirect, PD-105); 0 keeps it closed. Tests set it.
 @export var http_port: int = 0
+## The folder of the deploy's notice and of status.json (ServerMaintenance, OPS-03): the database's folder when the
+## server starts on ready; "" keeps it off (tests set one).
+@export var maintenance_dir: String = ""
+var maintenance: ServerMaintenance
+var _maintenance_timer: Timer
 ## The Discord app (NetConfig.discord_config); tests set it before start().
 var discord_config: Dictionary = {}
 var discord: ServerDiscord
@@ -84,6 +92,8 @@ var friends: ServerFriends
 var meets: ServerMeets
 var moderation: ServerModeration
 var piano_mail: ServerPianoMail
+## Drops old letters and expired sessions every hour (DATA-04).
+var cleanup: ServerCleanup
 var daily: ServerDaily
 var drl: ServerDrl
 ## The line every player reads when someone graduates (G12b).
@@ -126,6 +136,7 @@ func _ready() -> void:
 			return
 		dev_login = NetConfig.dev_login(args)
 		db_path = NetConfig.db_path(args)
+		maintenance_dir = db_path.get_base_dir()
 		client_id = NetConfig.google_client_id(args)
 		event_now = NetConfig.event_now(args)
 		dev_mssv = NetConfig.dev_mssv(args)
@@ -160,6 +171,7 @@ func start() -> Error:
 		add_child(google_keys)
 	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
 	login.dev_mssv = dev_mssv
+	login.blocked_words = chat.words
 	var defs: Array[ItemDefinition] = items if not items.is_empty() else (item_catalog.items if item_catalog != null else ([] as Array[ItemDefinition]))
 	progress = ServerProgress.new(lobby, accounts, login, quests, defs)
 	login.progress = progress
@@ -196,9 +208,9 @@ func start() -> Error:
 		return SeasonRules.multiplier(daily.active_event(int(drl.clock.call())), game)
 	drl.state_sent.connect(_on_drl_sent)
 	lobby.checkin_reported.connect(func(peer_id: int) -> void:
-		# The gate is on the campus: a swipe reported from elsewhere is not counted.
+		# The gate is on the campus: a swipe reported from elsewhere, or far from the gate, is not counted.
 		var node := lobby.room(room_of(peer_id)).player_node(peer_id) if not room_of(peer_id).is_empty() else null
-		if node != null and node.level_id == &"":
+		if node != null and node.level_id == &"" and NetMovementRules.is_at_gate(node.net_position):
 			drl.on_checkin(peer_id))
 	lobby.profile_requested.connect(_on_profile_requested)
 	drl.graduated.connect(_on_graduated)
@@ -212,6 +224,12 @@ func start() -> Error:
 	moderation = ServerModeration.new(lobby.get_node("Friends") as NetFriends, accounts, login, chat, room_of,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	moderation.list_changed = friends.push
+	# OPS-02: a ban written while the player is online ends its connection; it cannot log in again (ServerLogin).
+	moderation.kick = func(peer_id: int) -> void: api.multiplayer_peer.disconnect_peer(peer_id)
+	if not get_tree().physics_frame.is_connected(moderation.tick):
+		get_tree().physics_frame.connect(moderation.tick)
+	friends.banned = moderation.is_banned
+	meets.banned = moderation.is_banned
 	friends.blocked = moderation.accounts_blocked
 	meets.blocked = moderation.accounts_blocked
 	moderation.cut = func(a: int, b: int) -> void:
@@ -223,13 +241,18 @@ func start() -> Error:
 	friends.already_sent = chat.already_sent
 	chat.account_of = login.account_of
 	match_hub.basketball.blocked = moderation.is_blocked
+	match_hub.basketball.banned = moderation.is_banned
 	piano.blocked = moderation.is_blocked
 	piano.muted_until = moderation.muted_until
 	piano_duet.blocked = moderation.is_blocked
 	piano_mail = ServerPianoMail.new(lobby.get_node("Friends") as NetFriends, accounts, login,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	piano_mail.blocked = moderation.accounts_blocked
+	cleanup = ServerCleanup.new(accounts)
+	if not get_tree().physics_frame.is_connected(cleanup.tick):
+		get_tree().physics_frame.connect(cleanup.tick)
 	_start_discord()
+	_start_maintenance()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.account_deletion_requested.connect(_on_account_deletion_requested)
@@ -262,10 +285,16 @@ func stop() -> void:
 		get_tree().physics_frame.disconnect(meets.tick)
 	if classroom != null and get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.disconnect(classroom.tick)
+	if moderation != null and get_tree().physics_frame.is_connected(moderation.tick):
+		get_tree().physics_frame.disconnect(moderation.tick)
+	if cleanup != null and get_tree().physics_frame.is_connected(cleanup.tick):
+		get_tree().physics_frame.disconnect(cleanup.tick)
 	if discord != null and get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.disconnect(discord.tick)
 	if http != null:
 		http.stop()
+	if _maintenance_timer != null:
+		_maintenance_timer.stop()
 	accounts.close()
 
 
@@ -295,6 +324,7 @@ func _open_room(code: String) -> NetRoom:
 		room.bench_submitted.connect(_on_bench_submitted.bind(code))
 		room.piano_session_submitted.connect(piano.session.bind(code))
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
+		room.piano_notes_submitted.connect(scores.notes_heard)
 		room.piano_clap_submitted.connect(piano.clap.bind(code))
 		room.piano_duet_asked.connect(piano_duet.ask.bind(code))
 		match_hub.bind_room(room, code)
@@ -321,6 +351,7 @@ func _on_peer_connected(peer_id: int) -> void:
 func _on_peer_disconnected(peer_id: int) -> void:
 	var account := login.account_of(peer_id)
 	_leave(peer_id, true)
+	_names.erase(peer_id)
 	login.forget(peer_id)
 	friends.presence_changed(account)
 	moderation.forget(account)
@@ -363,6 +394,33 @@ func _start_discord() -> void:
 	print("NetServer: %s, HTTP callback port %s" % [discord.describe(), str(http_port) if http_port > 0 else "closed"])
 
 
+func _start_maintenance() -> void:
+	maintenance = ServerMaintenance.new(maintenance_dir, int(Time.get_unix_time_from_system()))
+	if maintenance_dir.is_empty():
+		return
+	if _maintenance_timer == null:
+		_maintenance_timer = Timer.new()
+		_maintenance_timer.name = "Maintenance"
+		_maintenance_timer.wait_time = ServerMaintenance.CHECK_SECONDS
+		_maintenance_timer.timeout.connect(check_maintenance)
+		add_child(_maintenance_timer)
+	_maintenance_timer.start()
+	check_maintenance()
+
+
+## Every few seconds (OPS-03): while the deploy's notice is on, each logged-in player is told once and no match or
+## lesson starts; then status.json says who is online and what is being played.
+func check_maintenance() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	var on := maintenance.read()
+	match_hub.paused = on
+	classroom.paused = on
+	var peers := login.logged_in_peers()
+	for peer in maintenance.to_tell(peers):
+		lobby.send_announcement(peer, maintenance.message(now), false)
+	maintenance.write_status(now, peers.size(), match_hub.playing(), classroom.lessons())
+
+
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 	await login.login(peer_id, kind, value, func() -> bool: return api != null and api.get_peers().has(peer_id))
 
@@ -403,14 +461,20 @@ func _on_rooms_requested(peer_id: int) -> void:
 	lobby.send_room_info(peer_id, names.size(), names)
 
 
-## The first shared room ("UIT", "UIT2"…) with a place for the peer; "" when all of them are full. The room may not
-## exist yet: the caller opens it.
-func _public_room_for(peer_id: int) -> String:
+## The first shared room ("UIT", "UIT2"…) with a place for the peer and, given its `name`, no other member with that
+## name (RoomRules.is_taken, SEC-04): a second "Huy" goes on to the next shared room. "" when there is none. The room
+## may not exist yet: the caller opens it.
+func _public_room_for(peer_id: int, name: String = "") -> String:
 	for number in range(1, max_public_rooms + 1):
 		var code := RoomRules.public_code(number)
-		if members(code).filter(func(member: int) -> bool: return member != peer_id).size() < max_players:
+		var others := members(code).filter(func(member: int) -> bool: return member != peer_id)
+		if others.size() < max_players and (name.is_empty() or not RoomRules.is_taken(name, _names_of(others))):
 			return code
 	return ""
+
+
+func _names_of(peers: Array) -> PackedStringArray:
+	return PackedStringArray(peers.map(func(member: int) -> String: return _names[member]))
 
 
 func _on_join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool) -> void:
@@ -418,6 +482,9 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		lobby.send_refused(peer_id, RoomRules.Refusal.NOT_LOGGED_IN)
 		return
 	var name := RoomRules.clean_name(display_name)
+	if not RoomRules.is_allowed_name(name, chat.words):
+		lobby.send_refused(peer_id, RoomRules.Refusal.BAD_NAME)
+		return
 	var target := RoomRules.PUBLIC_CODE
 	if create:
 		if not RoomRules.is_valid_name(name):
@@ -435,13 +502,17 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 			lobby.send_refused(peer_id, RoomRules.Refusal.BAD_CODE)
 			return
 	else:
-		# The shared room: "UIT", or the first of its overflow rooms with a free place (opened when needed).
-		var free := _public_room_for(peer_id)
+		# The shared room: "UIT", or the first of its overflow rooms with a free place and the name free (opened when
+		# needed).
+		var free := _public_room_for(peer_id, name)
 		if RoomRules.is_valid_name(name) and not free.is_empty():
 			target = free
 			_open_room(target)
-	var others := members(target).filter(func(member: int) -> bool: return member != peer_id).size()
-	var reason := RoomRules.check_join(name, lobby.room(target) != null, others, max_players)
+	var others := members(target).filter(func(member: int) -> bool: return member != peer_id)
+	var reason := RoomRules.check_join(name, lobby.room(target) != null, others.size(), max_players)
+	# Two members of a room never share a name (SEC-04): a private room, or every shared room, already has it.
+	if reason == RoomRules.Refusal.NONE and RoomRules.is_taken(name, _names_of(others)):
+		reason = RoomRules.Refusal.NAME_TAKEN
 	if reason != RoomRules.Refusal.NONE:
 		lobby.send_refused(peer_id, reason)
 		return
@@ -458,6 +529,10 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	if room_of(peer_id) != code:
 		return
 	var room := lobby.room(code)
+	# `_room_ready` is any_peer: a repeated call must not spawn a second node (its renamed copy would outlive
+	# despawn_player) nor announce the peer and run the arrival hooks again (audit 2026-12-11, NET-02).
+	if room.player_node(peer_id) != null:
+		return
 	var node := room.spawn_player(peer_id, SPAWN, _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
 	_unplaced[peer_id] = true
@@ -550,6 +625,8 @@ func _on_bench_submitted(peer_id: int, on: bool, code: String) -> void:
 ## entry until its first position there says which door it came through (`_arriving`).
 func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> void:
 	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
+	if level_id != &"" and level_id != NetClient.PRIVATE_LEVEL and not shared_levels.is_shared(level_id):
+		level_id = NetClient.PRIVATE_LEVEL  # an unknown level is kept as some private interior, never as sent
 	if node == null or node.level_id == level_id:
 		return
 	piano_duet.peer_left(peer_id)  # while it still counts as in the level it leaves
@@ -652,7 +729,7 @@ func _on_look_changed(peer_id: int, avatar_json: String) -> void:
 
 
 func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
-	if room_of(peer_id) != code:
+	if room_of(peer_id) != code or not NetMovementRules.is_valid(where):
 		return
 	var node := lobby.room(code).player_node(peer_id)
 	if node == null:
@@ -663,5 +740,6 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	var placed := _arriving.erase(peer_id) if node.away else _unplaced.erase(peer_id)
 	var accepted := where if placed \
 			else NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
-	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away else accepted
+	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away \
+			else NetMovementRules.clamp_to_campus(accepted)
 	_last_seen[peer_id] = at

@@ -54,6 +54,12 @@ func match_of(peer_id: int) -> BadmintonServerMatch:
 	return _matches.get(_of_peer.get(peer_id, ""))
 
 
+## How many matches are being played (the deploy's status, OPS-03).
+func playing() -> int:
+	return _matches.values().filter(func(found: BadmintonServerMatch) -> bool:
+		return found.phase == BadmintonServerMatch.Phase.PLAYING).size()
+
+
 func match_at(code: String, court: String) -> BadmintonServerMatch:
 	return _matches.get(_key(code, court))
 

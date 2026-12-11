@@ -14,7 +14,9 @@ extends RefCounted
 ## first round): the Ném bóng result shows "Lượt trước 5/12". The leaderboard is each player's best score this week
 ## (from Monday 00:00, Vietnam time) and of all time, top BOARD_SIZE plus the player's own row, with the room members near the place ("Đang xem").
 ## A round the database could not write is answered like a refused one (NOT_SAVED): no item, no signal.
-## The summary is the client's word: the server can only check that it fits, not that it was played.
+## The summary is the client's word: the server can only check that it fits, not that it was played. It fits a game's
+## limits (ScoreGame.is_possible) and what the server saw of the round (fits_play: its measured length, and for the
+## piano the notes the client sent during it, notes_heard).
 
 ## An accepted round of the peer was saved (the daily challenges count it, PD-070).
 signal round_saved(peer_id: int)
@@ -33,6 +35,15 @@ const WEEK_SECONDS := 7 * 86400
 const TIME_ZONE := 7 * 3600
 ## An open round older than this is stale (the clock waits for the first throw, and the player may pause).
 const MAX_ROUND_SECONDS := 1800
+## Leaderboard requests a peer may make: BOARD_BURST at once, then BOARD_PER_SECOND a second (PD-058; audit
+## 2026-12-11, PERF-01: _request_board is any_peer and each answer runs several queries). One over the limit is
+## answered with the last board sent for the same game, variant and place, or an empty board, without a query.
+const BOARD_PER_SECOND := 1.0
+const BOARD_BURST := 3.0
+## Boards kept per peer for those answers; the oldest goes first.
+const BOARD_CACHE := 8
+## The most notes a round keeps (notes_heard); the longest chart has far fewer.
+const MAX_ROUND_NOTES := 4096
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -45,8 +56,13 @@ var members: Callable
 var games: Dictionary[String, ScoreGame] = {}
 ## Unix seconds now (tests replace it).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+## Seconds for the leaderboard's rate limit (tests replace it).
+var uptime: Callable = RemotePlayer.now
 ## peer → {game, court, variant, started}.
 var _rounds: Dictionary[int, Dictionary] = {}
+var _board_limit := RateLimit.new(BOARD_PER_SECOND, BOARD_BURST)
+## peer → {"game|variant|court": the board JSON last sent}.
+var _boards_sent: Dictionary[int, Dictionary] = {}
 
 
 func _init(score_lobby: NetLobby, store: AccountStore, server_login: ServerLogin, server_progress: ServerProgress,
@@ -164,7 +180,8 @@ func _check(peer_id: int, game: String, summary: Variant) -> Refusal:
 		return Refusal.TOO_EARLY
 	if elapsed > MAX_ROUND_SECONDS:
 		return Refusal.TOO_LATE
-	if not rules.is_possible(summary, variant):
+	if not rules.is_possible(summary, variant) or not rules.fits_play(summary, variant,
+			{"seconds": elapsed, "notes": _rounds[peer_id].get("notes", PackedInt32Array())}):
 		return Refusal.IMPOSSIBLE
 	return Refusal.NONE
 
@@ -175,6 +192,11 @@ func _check(peer_id: int, game: String, summary: Variant) -> Refusal:
 func board(peer_id: int, game: String, court_id: String, variant: String = "") -> void:
 	var rules: ScoreGame = games.get(game)
 	if not login.is_logged_in(peer_id) or rules == null or not rules.has_variant(variant):
+		return
+	var key := "%s|%s|%s" % [game, variant, court_id]
+	var sent: Dictionary = _boards_sent.get(peer_id, {})
+	if not _board_limit.allow(peer_id, float(uptime.call())):
+		lobby.send_board(peer_id, sent.get(key, JSON.stringify(empty_board(game, variant))))
 		return
 	var player_id := login.account_of(peer_id)
 	var week := week_start(int(clock.call()))
@@ -188,7 +210,20 @@ func board(peer_id: int, game: String, court_id: String, variant: String = "") -
 	var rival := accounts.friend_ahead(player_id, game, int(payload.best), variant)
 	if not rival.is_empty():
 		payload["rival"] = rival
-	lobby.send_board(peer_id, JSON.stringify(payload))
+	var board_json := JSON.stringify(payload)
+	sent.erase(key)
+	if sent.size() >= BOARD_CACHE:
+		sent.erase(sent.keys()[0])
+	sent[key] = board_json
+	_boards_sent[peer_id] = sent
+	lobby.send_board(peer_id, board_json)
+
+
+## A leaderboard with no rows and no best: the answer to a request over the limit when none was sent before.
+static func empty_board(game: String, variant: String) -> Dictionary:
+	var period := {"top": [], "own": {"rank": 0, "score": -1}}
+	return {"game": game, "variant": variant, "week": period, "all": period.duplicate(true), "best": -1,
+			"best_accuracy": -1.0, "watching": 0, "watching_names": []}
 
 
 ## {top: [{rank, name, score, mine}], own: {rank, score}} since `since`.
@@ -225,5 +260,19 @@ func watching_names(peer_id: int, game: String, court_id: String) -> Array[Strin
 	return names
 
 
+## The peer's client sent piano notes ([t_ms, midi, …], NetRoom._submit_piano_notes): kept with its open round, at
+## most MAX_ROUND_NOTES, for the game's fits_play() (SEC-02: a play's hits must be notes the client sent).
+func notes_heard(peer_id: int, batch: PackedInt32Array) -> void:
+	if not _rounds.has(peer_id) or batch.size() % 2 != 0:
+		return
+	var heard: PackedInt32Array = _rounds[peer_id].get("notes", PackedInt32Array())
+	if heard.size() + batch.size() > MAX_ROUND_NOTES * 2:
+		return
+	heard.append_array(batch)
+	_rounds[peer_id]["notes"] = heard
+
+
 func forget(peer_id: int) -> void:
 	_rounds.erase(peer_id)
+	_board_limit.forget(peer_id)
+	_boards_sent.erase(peer_id)

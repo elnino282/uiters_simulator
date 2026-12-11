@@ -12,6 +12,7 @@ extends Control
 ##   and the chosen item's details. Pressing an item wears it at once (the doll faces front, hops and sparkles); closing
 ##   the menu saves the look once (`look_saved`). Q / E change the category, the arrows move, Enter wears. Skin stays as
 ##   created.
+## Keys 1–6 pick a tab of the menu's bar as a click does (GameMenu.TAB_ACTIONS, MENU-01).
 ## Only a view: the shell opens it with the player's data and the server's ĐRL state.
 
 signal open_requested
@@ -97,8 +98,8 @@ const NOTE := Color("674c3b")
 ## Thin borders of cards and cells.
 const SOFT := Color("c49a6c")
 const HIGHLIGHT := Color("e5ac69")
-## Đi học / Thể thao on the stage: small, so the athlete's feet stay clear.
-const MODE_FONT := 8
+## Đi học / Thể thao on the stage: small (8 px), so the athlete's feet stay clear.
+const MODE_FONT := &"UiTiny"
 ## The top of Đi học / Thể thao on the stage: above the name tag and its title in both modes.
 const MODES_Y := 4.0
 const KEY := Color("c46c56")
@@ -141,6 +142,8 @@ var _touch_enabled := false
 var _ui: Dictionary = {}
 ## The last DiscordLinkState.profile_view(), so a press knows the state it changes.
 var _discord_view: Dictionary = {}
+## The tabs' titles as the scene has them, without their keys.
+var _titles: PackedStringArray = []
 
 @onready var _tabs: TabBar = %Tabs
 @onready var _body: Control = $MenuPanel
@@ -148,6 +151,8 @@ var _discord_view: Dictionary = {}
 
 func _ready() -> void:
 	hide()
+	_titles = GameMenu.tab_titles(_tabs)
+	GameMenu.show_tab_keys(_tabs, _titles, not _touch_enabled)
 	_tabs.tab_changed.connect(_on_tab_changed)
 	(%Close as Button).pressed.connect(close)
 	_build()
@@ -161,6 +166,7 @@ func set_touch_enabled(on: bool) -> void:
 		_tabs.custom_minimum_size.y = 44.0 if on else 0.0
 		_tabs.offset_top = 8.0 if on else 23.0
 		_tabs.offset_bottom = 52.0
+		GameMenu.show_tab_keys(_tabs, _titles, not on)
 	if _ui.has("hint"):
 		(_ui.hint as Label).text = WEAR_HINT + ("" if on else KEYS_HINT)
 	if _ui.has("detail"):
@@ -184,7 +190,12 @@ func set_touch_enabled(on: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or event.is_echo():
 		return
-	if event.is_action_pressed(&"toggle_bag") or event.is_action_pressed(&"pause"):
+	var tab := GameMenu.tab_key(event, get_viewport())
+	if tab >= 0:
+		get_viewport().set_input_as_handled()
+		if tab != _tabs.current_tab:
+			_on_tab_changed(tab)
+	elif event.is_action_pressed(&"toggle_bag") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		close()
 	elif page == Page.WARDROBE and event.is_action_pressed(&"wardrobe_prev"):
@@ -742,7 +753,7 @@ func _build_profile() -> Control:
 	change.name = "ChangeTitle"
 	change.text = "Đổi"
 	change.tooltip_text = "Chọn danh hiệu trong Tủ đồ"
-	change.add_theme_font_size_override(&"font_size", 9)
+	change.theme_type_variation = &"UiSmall"
 	change.custom_minimum_size.x = ACTION_WIDTH
 	change.touch_hit_enabled = _touch_enabled
 	change.pressed.connect(func() -> void:
@@ -812,7 +823,7 @@ func _build_profile() -> Control:
 	link.name = "DiscordLink"
 	link.text = DiscordLinkState.LINK
 	link.tooltip_text = "Mở Cài đặt › Liên kết"
-	link.add_theme_font_size_override(&"font_size", 9)
+	link.theme_type_variation = &"UiSmall"
 	link.custom_minimum_size.x = ACTION_WIDTH
 	link.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	link.touch_hit_enabled = _touch_enabled
@@ -975,7 +986,7 @@ func _build_stage() -> Control:
 			if on:
 				_set_sport(sport))
 		mode_button.name = "SportMode" if sport else "SchoolMode"
-		mode_button.add_theme_font_size_override(&"font_size", MODE_FONT)
+		mode_button.theme_type_variation = MODE_FONT
 		mode_button.button_pressed = not sport
 		mode_button.button_group = mode_group
 		mode_button.focus_mode = Control.FOCUS_NONE
@@ -1120,10 +1131,20 @@ func _toggle(text: String) -> Button:
 	return button
 
 
+## 8 and 9 px are the theme's UiTiny and UiSmall, 10 px its default. The headline sizes of these pages (12, 13, 20 px)
+## have no variation in the type scale, so they stay overrides.
 func _label(text: String, font_size: int, colour: Color, bold: bool = false) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override(&"font_size", font_size)
+	match font_size:
+		8:
+			label.theme_type_variation = &"UiTiny"
+		9:
+			label.theme_type_variation = &"UiSmall"
+		10:
+			pass
+		_:
+			label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", colour)
 	if bold:
 		label.add_theme_font_override(&"font", BOLD)

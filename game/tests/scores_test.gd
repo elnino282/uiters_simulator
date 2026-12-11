@@ -10,12 +10,17 @@ extends SceneTreeTest
 ## menu shows the record, the week's leader and the watchers; a round sent from the game is saved, the result shows the
 ## leaderboard (both tabs) and the headband, with its notice; it says when the round finished today's Ném bóng challenge,
 ## and the next round shows "Lượt trước" (the previous saved round, from the save answer). An answer (or daily list) that
-## comes once the next round's result is open changes nothing there.
+## comes once the next round's result is open changes nothing there. With no answer at all, "Đang lưu…" becomes
+## "Chưa xác nhận lưu" after a few seconds, and a late answer still counts (UI-06).
+## PERF-01 (audit 2026-12-11): the leaderboard of 5,000 rounds gives the rows of the old one-subquery-per-row query,
+## fast; a peer's leaderboard requests are rate limited (RateLimit, fake clock): one over the limit gets the last board
+## sent for it (or an empty board), and the bucket and those boards are forgotten when the peer goes.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V2_DB := "user://test_scores_v2.db"
 const TEST_SETTINGS := "user://test_scores_settings.cfg"
 const GAME := ShootoutRules.GAME_ID
+const SHOOTOUT: ShootoutParams = preload("res://data/minigames/basketball/shootout.tres")
 const COURT := &"loc_basketball_court_1"
 const COURT_AT := Vector2(478, -1886)
 ## Monday 2026-11-16 00:00 in Vietnam (UTC+7).
@@ -43,8 +48,10 @@ class FakeNet extends NetClient:
 func run_tests() -> void:
 	_test_week()
 	_test_store()
+	_test_board_scale()
 	await _test_rival_line()
 	await _test_refused_line()
+	await _test_unconfirmed()
 	await _test_server()
 	await _test_failed_insert()
 	await _test_shell()
@@ -117,6 +124,25 @@ func _test_refused_line() -> void:
 		await ticks(1)
 
 
+## UI-06: a round the server does not answer stops saying it is being saved.
+func _test_unconfirmed() -> void:
+	var view := (load("res://scenes/minigames/basketball/shootout_result.tscn") as PackedScene).instantiate() as ShootoutResult
+	root.add_child(view)
+	await ticks(2)
+	var status := view.get_node("%Status") as Label
+	view.show_online(true)
+	check_eq(status.text, ShootoutResult.SAVING, "Online the result says Đang lưu…")
+	await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
+	check_eq(status.text, "Chưa xác nhận lưu", "With no answer after %d seconds it says Chưa xác nhận lưu" % VersusResult.CONFIRM_SECONDS)
+	view.show_saved({"saved": true, "items": []})
+	check_eq(status.text, ShootoutResult.LOADING, "A late answer still counts")
+	view.show_online(false)
+	await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
+	check_eq(status.text, ShootoutResult.OFFLINE, "Offline it keeps saying scores are not saved")
+	view.queue_free()
+	await ticks(1)
+
+
 func _test_store() -> void:
 	var store := AccountStore.new()
 	check(store.open(AccountStore.MEMORY) and store.schema_version() == AccountStore.SCHEMA_VERSION, "A new database is at the current schema")
@@ -177,11 +203,98 @@ func _test_store() -> void:
 	old.close()
 
 
-## A valid Arcade summary with `makes` makes of `attempts` and `points` points.
+## PERF-01: the board's rows, as the query before the fix gave them (a MAX subquery per row).
+func _old_board(store: AccountStore, game: String, since: int, limit: int, song_id: String = "") -> Array:
+	return store._select("""SELECT s.player_id AS player_id, p.name AS name, MAX(s.score) AS score, MIN(s.created_at) AS first
+		FROM scores s JOIN players p ON p.id = s.player_id
+		WHERE s.game = ? AND s.song_id = ? AND s.created_at >= ? AND s.score = (SELECT MAX(score) FROM scores
+			WHERE player_id = s.player_id AND game = s.game AND song_id = s.song_id AND created_at >= ?)
+		GROUP BY s.player_id ORDER BY score DESC, first ASC, s.player_id ASC LIMIT ?""", [game, song_id, since, since, limit]).map(
+			func(row: Dictionary) -> Dictionary: return {"player_id": int(row.player_id), "name": str(row.name), "score": int(row.score)})
+
+
+## PERF-01: 5,000 rounds of 250 players in one game over two weeks, with ties: the board matches the old query and a
+## reference built here, an equal best reached earlier ranks first, `since` keeps this week only, and it is fast.
+func _test_board_scale() -> void:
+	var store := AccountStore.new()
+	check(store.open(AccountStore.MEMORY), "A memory database for the board")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var ids: Array[int] = []
+	for index in 250:
+		ids.append(int(store.find_or_create("dev:p%d" % index, "P%d" % index).id))
+	# Reference: player → [best, earliest time of that best] for all time and for this week.
+	var best_all := {}
+	var best_week := {}
+	store._exec("BEGIN")
+	for round_index in 5000:
+		var player: int = ids[rng.randi_range(0, ids.size() - 1)]
+		var score := rng.randi_range(0, 60)
+		var at := MONDAY - WEEK + rng.randi_range(0, 2 * WEEK - 1)
+		store.add_score(player, GAME, score, 0.5, "{}", at)
+		for pair: Array in [[best_all, true], [best_week, at >= MONDAY]]:
+			var table: Dictionary = pair[0]
+			if not pair[1]:
+				continue
+			var held: Array = table.get(player, [-1, 0])
+			if score > held[0] or (score == held[0] and at < held[1]):
+				table[player] = [score, at]
+	store.add_score(ids[0], "other_game", 999, 1.0, "{}", MONDAY)
+	store._exec("COMMIT")
+	var expected := func(table: Dictionary, limit: int) -> Array:
+		var keys := table.keys()
+		keys.sort_custom(func(x: int, y: int) -> bool:
+			if table[x][0] != table[y][0]:
+				return table[x][0] > table[y][0]
+			if table[x][1] != table[y][1]:
+				return table[x][1] < table[y][1]
+			return x < y)
+		return keys.slice(0, limit).map(func(id: int) -> Dictionary: return {"player_id": id, "name": "P%d" % ids.find(id), "score": int(table[id][0])})
+	for limit in [5, 50, 250]:
+		var started := Time.get_ticks_usec()
+		var rows := store.board(GAME, 0, limit)
+		var spent_ms := (Time.get_ticks_usec() - started) / 1000.0
+		check_eq(Array(rows), expected.call(best_all, limit), "All time, top %d: each player's best, the earlier first on a tie" % limit)
+		check_eq(Array(rows), _old_board(store, GAME, 0, limit), "and the same rows as the old query")
+		check(spent_ms < 200.0, "in %.1f ms over 5,000 rounds" % spent_ms)
+	var week := store.board(GAME, MONDAY, 50)
+	check_eq(Array(week), expected.call(best_week, 50), "This week (since): only this week's rounds count")
+	check_eq(Array(week), _old_board(store, GAME, MONDAY, 50), "and the same rows as the old query")
+	var ties := 0
+	for index in range(1, week.size()):
+		if week[index].score == week[index - 1].score:
+			ties += 1
+	check(ties > 0, "The data has equal bests to order (%d)" % ties)
+	check(store.board("other_game", 0, 5).size() == 1 and store.board(GAME, 0, 5, "a_song").is_empty(), "Other games and songs keep boards of their own")
+	store.close()
+
+
+## A real Arcade summary, played through ShootoutRules: `makes` makes spread evenly over `attempts` throws, the first
+## ones Hoàn hảo, then a Bóng sạch, the rest lăn vành, so that it scores `points` (SEC-02: the points must add up).
 func _summary(makes: int, attempts: int, points: int, mode: String = "arcade") -> Dictionary:
-	return {"mode": mode, "makes": makes, "attempts": attempts, "points": points,
-			"accuracy": float(makes) / attempts if attempts > 0 else 0.0, "best_streak": mini(makes, 3),
-			"bonus_points": 0, "clean_makes": 0, "perfect_makes": 0}
+	var summary := _play(makes, attempts, points - int(_play(makes, attempts, 0).points))
+	check_eq(int(summary.points), points, "(test data: %d of %d can score %d)" % [makes, attempts, points])
+	summary.mode = mode
+	return summary
+
+
+func _play(makes: int, attempts: int, extra: int) -> Dictionary:
+	var rules := ShootoutRules.new(SHOOTOUT)
+	rules.start()
+	for index in attempts:
+		rules.record_attempt()
+		if (index + 1) * makes / attempts == index * makes / attempts:
+			rules.record_result(ShootoutRules.Grade.MISS)
+			continue
+		var grade := ShootoutRules.Grade.RIM_IN
+		if extra >= SHOOTOUT.perfect_bonus:
+			grade = ShootoutRules.Grade.PERFECT
+			extra -= SHOOTOUT.perfect_bonus
+		elif extra >= SHOOTOUT.swish_bonus and extra > 0:
+			grade = ShootoutRules.Grade.SWISH
+			extra -= SHOOTOUT.swish_bonus
+		rules.record_result(grade)
+	return rules.summary()
 
 
 ## Puts `peer` at `where` on the server and on its client.
@@ -231,7 +344,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 61
-	net_a.finish_round(GAME, _summary(5, 10, 999))
+	net_a.finish_round(GAME, _summary(5, 10, 12).merged({"points": 999}, true))
 	check(await answered.call(4) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "Impossible numbers are refused")
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
@@ -244,24 +357,24 @@ func _test_server() -> void:
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_a.finish_round(GAME, _summary(12, 20, 30))
+	net_a.finish_round(GAME, _summary(12, 20, 36))
 	check(await answered.call(6), "A valid round is answered")
 	var saved: Dictionary = answers.back()[0]
-	check(saved.saved and int(saved.score) == 30 and int(saved.best) == 30 and saved.new_record and int(saved.rank_week) == 1, "and saved as a new record, first this week (%s)" % saved)
+	check(saved.saved and int(saved.score) == 36 and int(saved.best) == 36 and saved.new_record and int(saved.rank_week) == 1, "and saved as a new record, first this week (%s)" % saved)
 	check_eq(saved.get("previous"), {}, "A first saved round has no round before it (refused ones do not count)")
 	check((saved.items as Array).is_empty(), "12 makes give no headband")
 	net_a.request_board(GAME, COURT)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 1), "The leaderboard comes")
 	var board: Dictionary = boards.back()[0]
 	var top: Array = board.week.top
-	check(top.size() == 1 and top[0].name == "Minh Khoa" and int(top[0].score) == 30 and top[0].mine and int(top[0].rank) == 1, "with A first this week (%s)" % [top])
-	check(int(board.week.own.rank) == 1 and int(board.best) == 30, "A's own row and best")
+	check(top.size() == 1 and top[0].name == "Minh Khoa" and int(top[0].score) == 36 and top[0].mine and int(top[0].rank) == 1, "with A first this week (%s)" % [top])
+	check(int(board.week.own.rank) == 1 and int(board.best) == 36, "A's own row and best")
 	check_eq(int(board.watching), 1, "Đang xem: B stands at the court")
 
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_a.finish_round(GAME, _summary(20, 30, 60))
+	net_a.finish_round(GAME, _summary(20, 30, 90))
 	check(await answered.call(7), "A round of 20 makes is answered")
 	check(answers.back()[0].items == ["item_headband"] and answers.back()[0].new_record, "and gives the headband with the new record")
 	var previous: Dictionary = answers.back()[0].get("previous", {})
@@ -276,15 +389,25 @@ func _test_server() -> void:
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_a.finish_round(GAME, _summary(21, 30, 58))
+	net_a.finish_round(GAME, _summary(21, 30, 70))
 	check(await answered.call(8) and (answers.back()[0].items as Array).is_empty() and not answers.back()[0].new_record, "A second 20-make round gives nothing again and is no record")
+
+	# SEC-02 (audit 2026-12-11): 60 Hoàn hảo of 60 throws, the points they would add up to, are more than a round holds.
+	var all_in := {"mode": "arcade", "makes": 60, "attempts": 60, "best_streak": 60, "bonus_points": 1770, "clean_makes": 60,
+			"perfect_makes": 60, "accuracy": 1.0, "points": ShootoutRules.base_points(60, SHOOTOUT) + 60 * SHOOTOUT.perfect_bonus + 1770}
+	net_a.open_round(GAME, COURT)
+	await ticks(10)
+	now[0] += 62
+	net_a.finish_round(GAME, all_in)
+	check(await answered.call(9) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "60/60 with %d points is refused" % int(all_in.points))
+	check_eq(server.accounts.best_score(a_account, GAME), 90, "and A's record stays")
 
 	var b_answers := record(net_b.round_result)
 	now[0] += WEEK
 	net_b.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_b.finish_round(GAME, _summary(18, 25, 50))
+	net_b.finish_round(GAME, _summary(18, 25, 60))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return b_answers.size() == 1) and b_answers[0][0].saved, "B saves a round next week")
 	net_a.request_board(GAME, COURT)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 2), "A asks again")
@@ -303,6 +426,39 @@ func _test_server() -> void:
 	var b_board: Dictionary = b_boards.back()[0]
 	check(str(b_board.get("rival", {}).get("name", "")) == "Minh Khoa" and int(b_board.rival.score) > int(b_board.best), "The board names A, the friend ahead of B (%s)" % [b_board.get("rival")])
 	check_eq(BoardRival.text(b_board), BoardRival.FORMAT % [int(b_board.rival.score) - int(b_board.best), "Minh Khoa"], "and the line says how many points are left")
+	# PERF-01: BOARD_BURST requests at once, then BOARD_PER_SECOND a second; one over the limit is still answered, with
+	# the last board sent for that game, variant and place (no query), or an empty board when none was sent.
+	var t := [1000.0]
+	server.scores.uptime = func() -> float: return t[0]
+	var before := b_boards.size()
+	for repeat in 5:
+		net_b.request_board(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == 5), "Five leaderboard requests at once: all five are answered")
+	var last_real: Dictionary = b_boards[before + int(ServerScores.BOARD_BURST) - 1][0]
+	check(b_boards.slice(before + int(ServerScores.BOARD_BURST)).all(func(args: Array) -> bool: return args[0] == last_real),
+			"the two over the limit with the last board sent")
+	t[0] += 0.5
+	net_b.request_board(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == 6), "half a second later, still over the limit, one more answer")
+	check_eq(b_boards.back()[0], last_real, "again the last board sent")
+	net_b.request_board(GAME, &"loc_other_court")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == 7), "A board never sent before, over the limit, is answered")
+	var empty: Dictionary = b_boards.back()[0]
+	check(str(empty.game) == GAME and str(empty.variant) == "" and (empty.week.top as Array).is_empty()
+			and (empty.all.top as Array).is_empty() and int(empty.best) == -1, "with an empty board of that game (%s)" % [empty])
+	check_eq(empty, JSON.parse_string(JSON.stringify(ServerScores.empty_board(GAME, ""))), "(ServerScores.empty_board)")
+	t[0] += 1.0
+	server.accounts.add_score(server.login.account_of(b_id), GAME, 99, 1.0, "{}", now[0], "")
+	net_b.request_board(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return b_boards.size() - before == 8), "one second later one more")
+	check(int(b_boards.back()[0].best) == 99, "is a fresh board, with B's new best")
+	var a_boards := boards.size()
+	net_a.request_board(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() == a_boards + 1), "Another peer has a bucket of its own")
+	check(server.scores._board_limit._buckets.has(b_id), "B's bucket is kept while it is connected")
+	net_b.disconnect_from_server()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.room_of(b_id).is_empty()), "B disconnects")
+	check(not server.scores._board_limit._buckets.has(b_id) and not server.scores._boards_sent.has(b_id), "and its bucket and boards are forgotten")
 	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)
 
@@ -392,7 +548,7 @@ func _test_shell() -> void:
 	check(server.scores._rounds.has(peer), "Arcade opens a round on the server")
 	now[0] += 62
 	var toast := game.toast
-	basketball._show_result(_summary(20, 28, 64))
+	basketball._show_result(_summary(20, 28, 70))
 	var result := basketball.screen as ShootoutResult
 	check_eq((result.get_node("%Status") as Label).text, "Đang lưu…", "The result waits for the server")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return (result.get_node("%BoardRows") as Control).get_child_count() > 0), "then shows the leaderboard")
@@ -404,15 +560,15 @@ func _test_shell() -> void:
 	check(challenge.text == "Xong thử thách · 5/5 quả" and challenge.theme_type_variation == &"OnlineGoodTitle", "This round finished today's challenge (%s)" % challenge.text)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.gameplay.inventory.has_item(&"item_headband")), "The headband reaches the inventory")
 	check(toast.current() == "Nhận: Băng đô" or toast._queue.has("Nhận: Băng đô"), "with its notice")
-	check_eq(basketball.best_points, 64, "The record is the server's")
+	check_eq(basketball.best_points, 70, "The record is the server's")
 	(result.get_node("%AllTime") as Button).button_pressed = true
 	check(result.tab() == "all" and (result.get_node("%BoardRows") as Control).get_child_count() == 1, "Mọi lúc shows the all-time board")
 	(result.get_node("%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(basketball.open(COURT), "The menu opens again")
 	menu = basketball.screen as CourtMenu
-	check(await NetTestSupport.wait_until(self, func() -> bool: return (menu.get_node("%TopWeek") as Label).text == "Top tuần: Thanh Tam · 64 điểm"), "with the week's leader")
-	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: 64 điểm", "and the record")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (menu.get_node("%TopWeek") as Label).text == "Top tuần: Thanh Tam · 70 điểm"), "with the week's leader")
+	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: 70 điểm", "and the record")
 	(menu.get_node("%PlayShootout") as Button).pressed.emit()
 	await ticks(10)
 	now[0] += 62

@@ -1,9 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/session_test.gd
 ## PD-088 in the shell against a real dev-login server: the session token saved after a login, a later start that
-## goes straight to the room screen, Đổi phòng (Quay lại, and a join that leaves the old room, which closes at once),
+## goes straight back into the last room (ONB-02), Đổi phòng (Quay lại, and a join that leaves the old room, which closes at once),
 ## Đăng xuất asked twice in Cài đặt and once on the room screen (the session gone on both sides), and a refused saved
 ## token that opens the login screen quietly. On Android the token goes to the sign-in plugin instead (PD-100). Xóa tài khoản (PD-100): asked twice, the account gone, others untouched.
+## UI-02: a saved session waits on the connection screen, and with no answer its buttons come back (Thử lại logs in
+## again); a join with no answer gives the room screen's buttons back. MENU-03: Cài đặt on the room screen opens the
+## settings page over it, and Back closes the page, not the screen.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_session_settings.cfg"
@@ -13,6 +16,7 @@ func run_tests() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	var server := NetTestSupport.start_server(self)
 	await _test_first_login_and_switch(server)
+	await _test_no_answer(server)
 	await _test_saved_session_and_logout(server)
 	await _test_refused_token(server)
 	await _test_account_deletion(server)
@@ -73,6 +77,48 @@ func _test_first_login_and_switch(server: NetServer) -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.login._account_of.is_empty()), "Closing the page leaves the server")
 
 
+## The server's answers are held back by unhooking its handlers.
+func _test_no_answer(server: NetServer) -> void:
+	server.lobby.login_requested.disconnect(server._on_login_requested)
+	var game := _shell(server)
+	game.online.answer_seconds = 0.5
+	game.online.quick_join = false
+	var screen := game.connection_screen
+	var retry := screen.get_node("%Retry") as Button
+	var offline := screen.get_node("%Offline") as Button
+	check(await NetTestSupport.wait_until(self, func() -> bool: return screen.visible), "A saved session waits on the connection screen")
+	check(screen.title_text() == LoginScreen.WAITING and screen.status_text() == ConnectionScreen.WAITING and retry.disabled
+			and not game.login_screen.visible, "which says Đang đăng nhập… while its buttons wait")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+			return screen.status_text() == OnlineScreensWiring.NO_ANSWER and not retry.disabled and not offline.disabled),
+			"With no answer Thử lại and Xem thử trường come back, and the screen says so")
+	server.lobby.login_requested.connect(server._on_login_requested)
+	retry.pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.room_screen.visible and not screen.visible),
+			"Thử lại connects again and logs in with the session")
+	server.lobby.join_requested.disconnect(server._on_join_requested)
+	var join := game.room_screen.get_node("%JoinPublic") as Button
+	join.pressed.emit()
+	check(game.room_screen.is_busy() and join.disabled, "A join waits for the server")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+			return (not game.room_screen.is_busy() and not join.disabled
+					and (game.room_screen.get_node("%Status") as Label).text == OnlineScreensWiring.NO_ANSWER)),
+			"With no answer the buttons come back and the screen says so")
+	server.lobby.join_requested.connect(server._on_join_requested)
+	(game.room_screen.get_node("%Settings") as Button).pressed.emit()
+	await ticks(1)
+	var page := game.game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	check(game.game_menu.visible and page.visible and not (game.game_menu.get_node("%Tabs") as Control).visible
+			and game.room_screen.visible, "Cài đặt on the room screen opens the settings page over it")
+	check(not (page.get_node("%SwitchRoom") as Control).visible, "without Đổi phòng before a room")
+	check(game.handle_back_request() and not game.game_menu.visible and game.room_screen.visible
+			and game.gameplay.modes.current() == ModeController.Mode.MENU, "Back closes the page and leaves the room screen")
+	join.pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE), "and the join goes through")
+	await _close(game)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.login._account_of.is_empty()), "The page leaves the server")
+
+
 ## Xóa tài khoản in Cài đặt's Quyền riêng tư: the account is erased on the server, a friend keeps theirs, and the next login
 ## of the same name starts a new account.
 func _test_account_deletion(server: NetServer) -> void:
@@ -118,16 +164,14 @@ func _test_account_deletion(server: NetServer) -> void:
 
 func _test_saved_session_and_logout(server: NetServer) -> void:
 	var game := _shell(server)
-	var login_seen := [false]
-	var watch := func() -> void: login_seen[0] = login_seen[0] or game.login_screen.visible
+	var screens_seen := [false]
+	var watch := func() -> void: screens_seen[0] = screens_seen[0] or game.login_screen.visible or game.room_screen.visible
 	process_frame.connect(watch)
-	check(await NetTestSupport.wait_until(self, func() -> bool: return game.room_screen.visible), "With a saved session the game goes straight to the room screen")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE), "With a saved session the game goes straight back into the last room (ONB-02)")
 	process_frame.disconnect(watch)
-	check(not login_seen[0], "without showing the login screen")
-	check_eq((game.room_screen.get_node("%NameInput") as LineEdit).text, "Minh Anh", "as the same account")
+	check(not screens_seen[0], "without showing the login screen or the room screen")
+	check_eq(game.online.display_name, "Minh Anh", "as the same account")
 	check_eq(server.accounts.count(), 1, "No new account")
-	game.room_screen.join_requested.emit("Minh Anh", RoomRules.PUBLIC_CODE)
-	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE), "The player joins a room")
 	var settings := game.game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	game.menu_pages.fill(GameMenu.Tab.SETTINGS)
 	var logout := settings.get_node("%Logout") as Button
@@ -142,6 +186,7 @@ func _test_saved_session_and_logout(server: NetServer) -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.accounts.session_count() == 0), "The second press deletes the session on the server")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.net.is_online()), "and the connection closes")
 	check(_saved_token().is_empty(), "The token is gone from this device")
+	check_eq(str(LocalSettings.new(TEST_SETTINGS).value(SessionWiring.SECTION, SessionWiring.ROOM_KEY, "")), "", "and so is the last room")
 	check(not game.connection_screen.visible, "A logout is not a lost connection")
 	await _close(game)
 	# Logged out: the next start asks for a login; then the room screen's own Đăng xuất.

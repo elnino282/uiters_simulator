@@ -55,8 +55,10 @@ echo "$ci" > "$stage/CI"
 echo "== upload to $HOST:~/$REMOTE_DIR/releases/$ver"
 # Start from a hard-linked copy of the live release so unchanged files (the 73 MB server binary) are neither
 # re-sent nor stored twice; rsync replaces changed files with new inodes, so the live release is untouched.
+# The Web files have the version in their names (deploy/version_web.sh): --fuzzy sends only the difference from the
+# live release's copy, which --delete-after keeps until the transfer is over.
 ssh "$HOST" "mkdir -p $REMOTE_DIR/releases && if [ -d $REMOTE_DIR/current/server ]; then cp -al $REMOTE_DIR/current/. $REMOTE_DIR/releases/$ver; fi"
-rsync -a --checksum --delete "$stage/" "$HOST:$REMOTE_DIR/releases/$ver/"
+rsync -a --checksum --fuzzy --delete-after "$stage/" "$HOST:$REMOTE_DIR/releases/$ver/"
 
 echo "== activate"
 ssh "$HOST" "bash $REMOTE_DIR/releases/$ver/deploy/remote/activate.sh $ver"

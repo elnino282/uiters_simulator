@@ -7,11 +7,15 @@ extends SceneTreeTest
 ## the controls and back) without pausing the game. A goal-bound shot plays in slow motion and the goal is shouted.
 ## The final whistle shows the result with the statistics a moment later and reports the match; Đấu lại plays again,
 ## Rời trận gives the campus back. A last-second goal keeps its line before "Hết giờ!"; leaving the window pauses; each
-## match played out is reported once and one left early never; "giảm chuyển động" changes only what is shown.
+## match played out is reported once and one left early never, and its result's line follows the server's answer (UI-06);
+## "giảm chuyển động" changes only what is shown.
 
 class FakeNet extends NetClient:
 	var opened: Array = []
 	var finished: Array = []
+
+	func is_online() -> bool:
+		return true
 
 	func open_round(game_id: String, _court: StringName, variant: String = "") -> void:
 		opened.append([game_id, variant])
@@ -220,6 +224,8 @@ func _test_pause() -> void:
 	var pause := screen.get_node("VersusPause") as Control
 	check(screen.paused and pause.visible and screen.sim.ticks_left == clock and not paused,
 			"Esc opens the shared pause and stops the match, not the game")
+	await PauseSettingsCheck.check_over_match(self, game, pause, "Head football")
+	check(screen.paused and screen.sim.ticks_left == clock, "Head football: the match is still paused after Cài đặt")
 	await _press(pause.get_node("%HowTo"))
 	var page := screen.get_node("FootballHowTo") as Control
 	check(page.visible and not pause.visible and not (page.get_node("%Start") as Button).visible,
@@ -399,6 +405,8 @@ func _test_result() -> void:
 	check(finished[0][0] == &"loc_football_pitch" and summary.winner == 0 and int(summary.score[0]) == 2
 			and summary.difficulty == "normal", "The report names the pitch, the winner and the level (%s)" % summary)
 	check((result.get_node("%Heading") as Label).text == "Thắng!", "A win says Thắng!")
+	check((result.get_node("%Saving") as Label).text == VersusResult.SAVING_LINES[VersusResult.Saving.OFFLINE],
+			"Offline the result says it is not saved")
 	var stats: Dictionary = summary.stats
 	check(stats.keys().size() == FootballVersusScreen.STAT_KEYS.size() and (result.get_node("%PointsValue") as Label).text == "2"
 			and (result.get_node("%ShotsValue") as Label).text == "%d/%d" % [int(stats.on_target), int(stats.shots)]
@@ -472,6 +480,18 @@ func _test_rounds() -> void:
 		var result := football.screen as VersusResult
 		check(result != null and result.get_node("%Rematch") == root.gui_get_focus_owner(), "The result opens on Đấu lại")
 		check_eq(net.finished.size(), game_number + 1, "Match %d is reported once" % (game_number + 1))
+		var line := result.get_node("%Saving") as Label
+		check_eq(line.text, "Đang lưu…", "and its result says Đang lưu… (UI-06)")
+		if game_number == 0:
+			net.round_result.emit({"game": NpcMatchScoreGame.BASKETBALL, "saved": true})
+			check_eq(result.saving, VersusResult.Saving.WAITING, "Another minigame's answer is not this match's")
+			net.round_result.emit({"game": NpcMatchScoreGame.FOOTBALL, "saved": true})
+			check_eq(line.text, "Máy chủ đã nhận kết quả", "The server's answer says it was saved")
+		elif game_number == 1:
+			await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
+			check_eq(line.text, "Chưa xác nhận lưu", "With no answer it says it is not confirmed")
+			net.round_result.emit({"game": NpcMatchScoreGame.FOOTBALL, "saved": true})
+			check_eq(result.saving, VersusResult.Saving.SAVED, "and an answer that comes later still counts")
 		if game_number < 2:
 			await _press(result.get_node("%Rematch"))
 	check_eq(net.opened.size(), 4, "Each match opened one round (one left early, three played)")

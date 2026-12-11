@@ -1,7 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/guidance_test.gd
-## Guidance (PD-037) in isolation: ObjectivePointer ("!" on screen, 8-direction edge arrow off screen), InteractHints
-## (icons near the player, none on the guided target), the bitmaps, and the quest HUD's 4 s peek.
+## Guidance (PD-037) in isolation: ObjectivePointer ("!" on screen, 8-direction edge arrow off screen, a route of
+## waypoints, MAP-01), InteractHints (icons near the player, none on the guided target), the bitmaps, the quest HUD's
+## 4 s peek, the tour of the play spots and An's court offer held back at the piano (ONB-04).
 
 const SCREEN := Vector2(640, 360)
 const SAFE := Rect2(8, 8, 624, 344)
@@ -15,11 +16,13 @@ func run_tests() -> void:
 	root.add_child(ui)
 	await _test_pointer()
 	await _test_arrow_avoids_panels()
+	_test_route()
 	await _test_hints()
 	_test_bitmaps()
 	_test_hud_peek_default()
 	_test_play_spots()
 	_test_court_first()
+	_test_offer_waits_at_piano()
 	ui.free()
 	await _test_returning_player()
 
@@ -76,6 +79,57 @@ func _test_pointer() -> void:
 	idle.refresh()
 	check_eq(idle.shown, ObjectivePointer.Shown.NONE, "No target shows nothing")
 	idle.free()
+
+
+## MAP-01: the straight line from gate A to the Tòa A door ran into a hedge. With a route the arrow points at the
+## nearest waypoint the follower has not passed (even on screen: there is nothing to press E on there); reaching one
+## passes it and every one before it; once all are behind, the target gets its "!" again.
+func _test_route() -> void:
+	var pointer := _pointer_at(Vector2(320, -900))
+	var follower := Node2D.new()
+	follower.position = Vector2(300, 180)
+	root.add_child(follower)
+	var a := Node2D.new()
+	a.position = Vector2(100, 180)
+	var b := Node2D.new()
+	b.position = Vector2(320, -300)
+	var c := Node2D.new()
+	c.position = Vector2(320, -700)
+	for point in [a, b, c]:
+		root.add_child(point)
+	pointer.set_route([a, b, c] as Array[Node2D])
+	pointer.refresh()
+	check(pointer.aim() == pointer.target, "No follower: the route is ignored")
+	pointer.follower = follower
+	pointer.refresh()
+	check(pointer.aim() == a, "The arrow points at the nearest waypoint not passed")
+	check_eq(pointer.shown, ObjectivePointer.Shown.ARROW, "A waypoint on screen gets the arrow, not the !")
+	check_eq(pointer.arrow_direction, Vector2i(-1, 0), "The arrow points towards the waypoint")
+	follower.position = Vector2(130, 180)
+	pointer.refresh()
+	check(pointer.passed == 1 and pointer.aim() == b, "Within reach the waypoint is passed and the next one is aimed at")
+	check_eq(pointer.arrow_direction, Vector2i(0, -1), "The arrow turns to the next waypoint")
+	follower.position = Vector2(300, -400)
+	pointer.refresh()
+	check(pointer.aim() == b, "Nearest of the waypoints left: b, not c")
+	follower.position = Vector2(320, -600)
+	pointer.refresh()
+	check(pointer.passed == 1 and pointer.aim() == c, "Closer to c than to b: the arrow points at c")
+	pointer.set_route([a, b, c] as Array[Node2D])
+	check_eq(pointer.passed, 1, "Setting the same route again keeps what was passed")
+	follower.position = Vector2(320, -680)
+	pointer.refresh()
+	check(pointer.passed == 3 and pointer.aim() == pointer.target, "Reaching c passes b too: the arrow points at the target")
+	pointer.set_route([c] as Array[Node2D])
+	check_eq(pointer.passed, 0, "Another route starts again")
+	pointer.set_route([] as Array[Node2D])
+	pointer.target.position = Vector2(300, 200)
+	follower.position = Vector2(320, 180)
+	pointer.refresh()
+	check_eq(pointer.shown, ObjectivePointer.Shown.MARK, "No route: the target on screen gets its ! as before")
+	for node in [follower, a, b, c]:
+		node.free()
+	_free_pointer(pointer)
 
 
 ## Owner playtest 2026-11-12: after the gate the arrow sat under the quest card. It now slides along its edge out of
@@ -251,6 +305,73 @@ func _test_court_first() -> void:
 	wiring.release()
 	inside.free()
 	campus.free()
+
+
+## ONB-04: the quest completes at the piano; An's offer waits until the player leaves the piano's area or closes the
+## piano, and comes once. Away from the piano it comes at once; one that waited comes on the next level.
+func _test_offer_waits_at_piano() -> void:
+	var tracker := QuestTracker.new(GameState.new())
+	var spots := PlaySpots.new()
+	var locations := PianoLocations.new()
+	locations.at_piano = true
+	root.add_child(locations)
+	var wiring := GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, spots)
+	var offers := record(wiring.offer_due)
+	var tours := record(wiring.tour_started)
+	tracker.quest_completed.emit(QuestDefinition.new())
+	check(tours.size() == 1 and offers.is_empty(), "Completed in the piano's area: the tour starts, the offer waits")
+	locations.location_exited.emit(&"loc_toa_a_lobby")
+	check(offers.is_empty(), "Leaving another place does not bring it")
+	locations.at_piano = false
+	locations.location_exited.emit(GuidanceWiring.OFFER_HOLD)
+	check_eq(offers.size(), 1, "Leaving the piano's area brings it")
+	locations.location_exited.emit(GuidanceWiring.OFFER_HOLD)
+	wiring.piano_closed()
+	check_eq(offers.size(), 1, "once")
+	wiring.release()
+
+	var played := PlaySpots.new()
+	locations.at_piano = true
+	wiring = GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, played)
+	offers = record(wiring.offer_due)
+	tracker.quest_completed.emit(QuestDefinition.new())
+	check(offers.is_empty(), "Still at the piano, the offer waits")
+	wiring.piano_closed()
+	check_eq(offers.size(), 1, "Closing the piano brings it there")
+	wiring.release()
+
+	var away := PlaySpots.new()
+	locations.at_piano = false
+	wiring = GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, away)
+	offers = record(wiring.offer_due)
+	tracker.quest_completed.emit(QuestDefinition.new())
+	check_eq(offers.size(), 1, "Completed away from the piano, it comes at once")
+	wiring.release()
+
+	var moved := PlaySpots.new()
+	locations.at_piano = true
+	wiring = GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, moved)
+	tracker.quest_completed.emit(QuestDefinition.new())
+	wiring.release()
+	locations.location_exited.emit(GuidanceWiring.OFFER_HOLD)
+	check(moved.offer_waiting, "A released wiring no longer listens: the offer still waits")
+	var campus := CampusLocations.new()
+	root.add_child(campus)
+	wiring = GuidanceWiring.new(tracker, campus, null, null, null, null, null, null, null, moved)
+	offers = record(wiring.offer_due)
+	wiring.offer_when_free()
+	check(offers.size() == 1 and not moved.offer_waiting, "The next level's wiring brings the offer that waited")
+	wiring.release()
+	campus.free()
+	locations.free()
+
+
+## CampusLocations whose piano area the test says the player stands in.
+class PianoLocations extends CampusLocations:
+	var at_piano := false
+
+	func is_occupied(location_id: StringName) -> bool:
+		return at_piano and location_id == GuidanceWiring.OFFER_HOLD
 
 
 func _facade(level_id: StringName) -> LevelFacade:

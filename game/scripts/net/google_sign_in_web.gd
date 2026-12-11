@@ -28,6 +28,14 @@ func show_button(client_id: String, control: Control) -> void:
 	bridge.show(client_id, rect.position.x, rect.position.y, rect.size.x, rect.size.y, base.x, base.y, _callback)
 
 
+## WEB-01: the slot was pressed with a key, so the focus is on the canvas, not on Google's button. The page asks Google
+## for its account chooser, or moves the page focus to Google's button when Google does not show it.
+func prompt() -> void:
+	var bridge = _bridge()
+	if bridge != null:
+		bridge.prompt()
+
+
 func hide_button() -> void:
 	var bridge = _bridge()
 	if bridge != null:

@@ -5,7 +5,8 @@ extends Control
 ## time, a hit sounds it in full (a soft one swells, an early one waits for the beat); the notes the
 ## difficulty left out play by themselves. Song time comes from PianoClock (steered by the audio clock), never from
 ## frame deltas; the saved latency offset moves both the judging and the falling notes. What is played is a PianoRun:
-## the whole song (scored), or a practice run on one phrase that counts in with ticks and ends with the phrase:
+## the whole song (scored), which counts 3-2-1 over the COUNT_IN_MS before its first note reaches the keys (MG-piano-03),
+## or a practice run on one phrase that counts in with ticks and ends with the phrase:
 ## Tập câu, or Nghe mẫu (the game presses the keys itself; the player's keys do nothing). Esc opens the piano's own
 ## pause (Tiếp tục counts back in), which also opens the calibration; the play pauses by itself when the window or tab
 ## loses focus or the app goes to the background, and lets go of the held keys, whose release would be lost. The
@@ -41,11 +42,11 @@ const MY_TURN := "Lượt của bạn"
 const THEIR_TURN := "Lượt của %s"
 const AUTO_TURN := "%s đã rời, đàn tự đỡ"
 const OFFSET_FORMAT := "Độ trễ %+d ms"
-const COMBO_FORMAT := "Combo x%d"
+const COMBO_FORMAT := "Chuỗi x%d"
 const ACCURACY_FORMAT := "Chính xác %.1f%%"
 const WATCH_FORMAT := "Đang xem (%d)"
 const WATCH_LINE := "· %s"
-const GRADE_TEXT := {PianoJudge.Grade.PERFECT: "PERFECT", PianoJudge.Grade.GOOD: "GOOD", PianoJudge.Grade.MISS: "MISS"}
+const GRADE_TEXT := {PianoJudge.Grade.PERFECT: "HOÀN HẢO", PianoJudge.Grade.GOOD: "TỐT", PianoJudge.Grade.MISS: "TRƯỢT"}
 ## Shown for a press that found no note.
 const STRAY_TEXT := "TRƯỢT"
 const GRADE_COLOR := {PianoJudge.Grade.PERFECT: Color("e5ac69"), PianoJudge.Grade.GOOD: Color("eee5cf"),
@@ -67,6 +68,8 @@ const SOFT_DB := -16.0
 const EARLY_MS := 40
 ## A note this late (the tab was in the background) is skipped, not sounded.
 const LATE_MS := 500
+## The whole song: at least this long from the start to its first note on the keys, counted 3-2-1.
+const COUNT_IN_MS := 2000
 
 ## The monotonic clock (microseconds); tests give their own.
 var now_usec: Callable = Time.get_ticks_usec
@@ -97,6 +100,8 @@ var _tune_cursor: int = 0
 var _demo_cursor: int = 0
 ## The song time at the start of the silent track (its position 0).
 var _track_origin_ms: int = 0
+## The song time the play started at.
+var _start_ms: int = 0
 ## Song tấu: the partner, whether the game plays its phrases now, its notes waiting to sound (t_ms, midi), the next of
 ## its chart's notes, and the count shown before the player's turn.
 var partner_name: String = ""
@@ -165,10 +170,13 @@ func start(what: PianoRun, offset: int) -> void:
 	_show_offset()
 	_refresh_hud()
 	_load_sounds()
-	_track_origin_ms = mini(-chart.lead_in_ms, run.start_ms())
-	clock.start(now_usec.call(), run.start_ms())
-	_start_track(run.start_ms())
-	session_changed.emit(true, run.start_ms())
+	_start_ms = run.start_ms()
+	if run.kind == PianoRun.Kind.FULL:
+		_start_ms = mini(_start_ms, _first_on_keys() - COUNT_IN_MS)
+	_track_origin_ms = mini(-chart.lead_in_ms, _start_ms)
+	clock.start(now_usec.call(), _start_ms)
+	_start_track(_start_ms)
+	session_changed.emit(true, _start_ms)
 	_refresh_touch_hud()
 
 
@@ -263,6 +271,8 @@ func _process(_delta: float) -> void:
 		else:
 			_counting_in = false
 	else:
+		if run.kind == PianoRun.Kind.FULL:
+			_count_in(at, now)
 		while _backing_cursor < _backing.size() and _due(_backing[_backing_cursor].x) <= at:
 			var note := _backing[_backing_cursor]
 			if not is_duet() or at - _due(note.x) < LATE_MS:
@@ -287,6 +297,18 @@ func _process(_delta: float) -> void:
 			_finish()
 	elif at >= chart.duration_ms + TAIL_MS or (judge.is_done() and _backing_cursor >= _backing.size() and at >= _last_time() + TAIL_MS):
 		_finish()
+
+
+## The whole song: 3, 2, 1 over the COUNT_IN_MS before the first note reaches the keys.
+func _count_in(at: int, now: int) -> void:
+	var left := _first_on_keys() - at
+	if left > 0 and left <= COUNT_IN_MS:
+		_show_popup(str(ceili(float(left) / COUNT_IN_MS * 3.0)), GRADE_COLOR[PianoJudge.Grade.GOOD], now)
+
+
+## The song time the first note reaches the keys (the latency offset moves the falling notes).
+func _first_on_keys() -> int:
+	return (_notes[0].x if not _notes.is_empty() else 0) + offset_ms
 
 
 ## Sounds the player's notes that are due: softly at their time, or in full when already hit, just ahead of it.
@@ -481,9 +503,9 @@ func worst_phrase() -> int:
 ## Loads every sample of the run, so that none is loaded while it plays.
 func _load_sounds() -> void:
 	for note in _notes + run.others:
-		_voices.load_sample(note.z)
+		PianoVoices.load_sample(note.z)
 	for note in _backing:
-		_voices.load_sample(note.y)
+		PianoVoices.load_sample(note.y)
 
 
 ## Starts the silent track (the audio clock) at song time `from`.

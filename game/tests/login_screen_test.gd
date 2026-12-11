@@ -2,7 +2,9 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/login_screen_test.gd
 ## G3 UI (student card, owner 2026-11-28): the login screen's layout and copy, its desktop modes (dev name or "Web only"), the Web
 ## mode without a client ID, refusals, and the shell flow against a real dev-login server: connect → login screen
-## holding the controls → log in → room screen with the account's name.
+## holding the controls → log in → room screen with the account's name. Against a server that does not answer, the
+## login and the new character give their buttons back with a line that says so (UI-02); Cài đặt opens the settings page
+## over the login screen, which is still there once it closes (MENU-03).
 
 const LOGIN_SCREEN := "res://scenes/ui/login_screen.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -20,6 +22,8 @@ const UIT_BLUE := "0954d3"
 func run_tests() -> void:
 	await _test_screen()
 	await _test_shell_flow()
+	await _test_no_answer_and_settings()
+	await _test_connected_in_dialogue()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
@@ -46,7 +50,8 @@ func _test_screen() -> void:
 		check_eq(screen.get_node(path).get("text"), FIGMA_TEXT[path], "Card copy: " + path)
 	check(screen.get_node_or_null("Version") == null, "No version tag on the production screen")
 	check(not (screen.get_node(CARD + "Guest") as Control).visible, "The guest button is hidden")
-	check(not (screen.get_node("Settings") as Control).visible, "Cài đặt is hidden until G10")
+	var settings_button := screen.get_node("Settings") as Button
+	var settings_asked := record(screen.settings_requested)
 	var devs := record(screen.dev_login_requested)
 
 	screen.open(true, "", "Lan", false)
@@ -76,6 +81,10 @@ func _test_screen() -> void:
 		if control.is_visible_in_tree() and (control is Button or (control is Label and (control as Label).autowrap_mode == TextServer.AUTOWRAP_OFF)):
 			check(_fits(control), "Text fits: %s '%s'" % [control.name, control.get("text")])
 	check((screen.get_node(CARD + "Intro") as Label).get_line_count() <= 2, "The intro needs at most two lines")
+	check(settings_button.is_visible_in_tree() and SAFE.encloses(settings_button.get_global_rect())
+			and not settings_button.get_global_rect().intersects(panel), "Cài đặt shows beside the card (MENU-03)")
+	settings_button.pressed.emit()
+	check_eq(settings_asked.size(), 1, "and asks for the settings")
 	dev_name.text = "x"
 	(screen.get_node("%DevLogin") as Button).pressed.emit()
 	check(devs.is_empty() and screen.status_text() == LoginRules.refusal_text(LoginRules.Refusal.BAD_NAME), "A bad name is not sent")
@@ -83,6 +92,10 @@ func _test_screen() -> void:
 	(screen.get_node("%DevLogin") as Button).pressed.emit()
 	check_eq(devs, [["Lan Anh"]], "Vào (dev) sends the cleaned name")
 	check((screen.get_node("%DevLogin") as Button).disabled and screen.status_text() == LoginScreen.WAITING, "and waits for the answer")
+	screen.show_no_answer(OnlineScreensWiring.NO_ANSWER)
+	check(not (screen.get_node("%DevLogin") as Button).disabled and screen.status_text() == OnlineScreensWiring.NO_ANSWER,
+			"No answer in time: the button comes back with a line that says so (UI-02)")
+	(screen.get_node("%DevLogin") as Button).pressed.emit()
 	screen.show_refusal(LoginRules.Refusal.ALREADY_ONLINE)
 	check(not (screen.get_node("%DevLogin") as Button).disabled and screen.status_text() == LoginRules.refusal_text(LoginRules.Refusal.ALREADY_ONLINE), "A refusal is shown and the button comes back")
 
@@ -105,9 +118,91 @@ func _test_screen() -> void:
 	await ticks(3)
 	check(slot.get_global_rect().position.y < slot_y and not moves.is_empty(), "A refusal line moves the Google slot up with the card")
 	check(card_panel.item_rect_changed.is_connected(screen._place_google_button), "and Google's button is placed again when the card moves")
+	# WEB-01: a click lands on Google's own button, so a press of the slot comes from a key: it asks the page for Google's
+	# account chooser.
+	var page_sign_in := screen._sign_in
+	var fake := FakeWebSignIn.new()
+	screen._sign_in = fake
+	(screen.get_node("%Google") as Button).pressed.emit()
+	check_eq(fake.prompts, 1, "Web: pressing the Google slot with a key asks Google for its account chooser")
+	screen._sign_in = page_sign_in
+	fake.free()
 	screen.close()
 	check(not screen.visible, "close() hides the screen")
 	cell.free()
+
+
+## UI-02 and MENU-03 in the shell, against a server whose answers the test holds back.
+func _test_no_answer_and_settings() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	check(OnlineScreensWiring.ANSWER_SECONDS <= 20.0, "A screen waits at most 20 seconds for the server")
+	var server := NetTestSupport.start_server(self)
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.net.server_url = NetTestSupport.url(server)
+	root.add_child(game)
+	game.online.answer_seconds = 0.5
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.login_screen.visible), "The login screen opens")
+	# Cài đặt over the login screen (MENU-03).
+	(game.login_screen.get_node("Settings") as Button).pressed.emit()
+	await ticks(1)
+	var page := game.game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	check(game.game_menu.visible and page.visible and not (game.game_menu.get_node("%Tabs") as Control).visible,
+			"Cài đặt on the login screen opens the settings page alone, without the other tabs")
+	check(game.login_screen.visible and game.gameplay.modes.current() == ModeController.Mode.MENU,
+			"over the login screen, which keeps the controls")
+	check(game.game_menu.is_alone() and not (page.get_node("%Logout") as Control).visible
+			and not (page.get_node("%SwitchRoom") as Control).visible and not (page.get_node("%DeleteAccount") as Control).visible,
+			"Before signing in it offers no Đăng xuất, Đổi phòng or Xóa tài khoản")
+	for keycode: Key in [KEY_1, KEY_4]:
+		for pressed: bool in [true, false]:
+			var key := InputEventKey.new()
+			key.physical_keycode = keycode
+			key.keycode = keycode
+			key.pressed = pressed
+			Input.parse_input_event(key)
+			await ticks(1)
+	check(game.game_menu.visible and page.visible and game.game_menu.current_tab() == GameMenu.Tab.SETTINGS
+			and not game.wardrobe_screen.visible and game.login_screen.visible, "Keys 1 and 4 leave the page as it is")
+	var music := page.get_node("%MusicSlider") as HSlider
+	music.value = 40
+	music.drag_ended.emit(true)
+	check_eq(int(LocalSettings.new(TEST_SETTINGS).value(SettingsPage.SECTION, "music", -1)), 40, "Nhạc can be changed there")
+	(game.game_menu.get_node("%Close") as Button).pressed.emit()
+	await ticks(1)
+	check(not game.game_menu.visible and game.login_screen.visible and game.gameplay.modes.current() == ModeController.Mode.MENU,
+			"Closing it leaves the player on the login screen")
+	# A login the server does not answer (UI-02).
+	server.lobby.login_requested.disconnect(server._on_login_requested)
+	var dev_login := game.login_screen.get_node("%DevLogin") as Button
+	(game.login_screen.get_node("%DevName") as LineEdit).text = "Minh Anh"
+	dev_login.pressed.emit()
+	check(dev_login.disabled and game.login_screen.status_text() == LoginScreen.WAITING, "The login waits for the server")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+			return not dev_login.disabled and game.login_screen.status_text() == OnlineScreensWiring.NO_ANSWER),
+			"With no answer the button comes back and the screen says so")
+	server.lobby.login_requested.connect(server._on_login_requested)
+	# A new character the server does not answer.
+	var saves := server.lobby.profile_save_requested.get_connections()
+	for connection: Dictionary in saves:
+		server.lobby.profile_save_requested.disconnect(connection.callable)
+	dev_login.pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.character_screen.visible), "Vào again logs in: a new account makes its character")
+	var go_on := game.character_screen.get_node("%Continue") as Button
+	go_on.pressed.emit()
+	check(go_on.disabled, "Tiếp tục waits for the server")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+			return not go_on.disabled and (game.character_screen.get_node("%Status") as Label).text == OnlineScreensWiring.NO_ANSWER),
+			"With no answer Tiếp tục comes back and the screen says so")
+	for connection: Dictionary in saves:
+		server.lobby.profile_save_requested.connect(connection.callable)
+	go_on.pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE),
+			"and pressed again it goes into UIT (ONB-02)")
+	game.queue_free()
+	server.stop()
+	server.queue_free()
+	await ticks(2)
 
 
 func _test_shell_flow() -> void:
@@ -137,3 +232,49 @@ func _test_shell_flow() -> void:
 	game.queue_free()
 	server.queue_free()
 	await ticks(2)
+
+
+## ONB-05: connecting while a dialogue holds the controls (a slow network): the login screen takes them as soon as the
+## dialogue closes, so the player does not walk under it.
+func _test_connected_in_dialogue() -> void:
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	root.add_child(game)
+	await ticks(3)
+	var modes := game.gameplay.modes
+	check(modes.request(ModeController.Mode.DIALOGUE), "A dialogue holds the controls")
+	game.net.connected.emit()
+	game.login_screen.open(true, "", "Lan", false)
+	await ticks(1)
+	check_eq(modes.current(), ModeController.Mode.DIALOGUE, "Connecting does not take them from the dialogue")
+	modes.release(ModeController.Mode.DIALOGUE)
+	await ticks(1)
+	check(game.login_screen.visible and not modes.is_exploring(), "The dialogue closed: the login screen holds the controls")
+	check_eq(modes.current(), ModeController.Mode.MENU, "in MENU")
+	check(not game.gameplay.player.controls_enabled, "and the player stands still")
+	# Once in a room nothing waits for the controls any more: a later dialogue gives them back as usual.
+	game._on_room_joined("ABC123")
+	await ticks(1)
+	check(modes.is_exploring(), "Joining a room gives the controls back")
+	check(modes.request(ModeController.Mode.DIALOGUE), "Another dialogue")
+	modes.release(ModeController.Mode.DIALOGUE)
+	check(modes.is_exploring(), "ends in EXPLORE")
+	game.queue_free()
+	await ticks(2)
+
+
+## The page's Google bridge, as the Web build has it.
+class FakeWebSignIn extends GoogleSignInWeb:
+	var prompts: int = 0
+
+	func is_available() -> bool:
+		return true
+
+	func show_button(_client_id: String, _control: Control) -> void:
+		pass
+
+	func hide_button() -> void:
+		pass
+
+	func prompt() -> void:
+		prompts += 1

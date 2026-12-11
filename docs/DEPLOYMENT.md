@@ -12,6 +12,7 @@ MacBook (build)                         VPS computerscience (Ubuntu 24.04, 4 GB,
    "Linux Server" -> server/                data/uiters.db          (SQLite accounts, uid 1000)
   brotli + gzip precompress                 backups/*.db.zst        (daily 03:00 + before every deploy)
   rsync over ssh (host "vps") ───────────►  .env                    (chmod 600: COMPOSE_PROFILES, TUNNEL_TOKEN, DISCORD_*)
+                                            data/status.json, data/maintenance.json  (the deploy's notice, §3)
 
 stack "uiters" (deploy/compose.yaml)
   caddy  127.0.0.1:8080 ─┬─ /        static Web build (br/gzip precompressed, Cache-Control: no-cache + ETag)
@@ -24,7 +25,8 @@ stack "uiters" (deploy/compose.yaml)
 
 - **Client → server address.** The "Web Hosted" preset adds the custom feature `hosted`; `project.godot` sets
   `uiters/network/server_url.hosted="same-origin"`, which `NetConfig` turns into `wss://<page host>/ws` (or `ws://` on an
-  http page). `?server=` in the page URL still wins. The plain "Web" preset is unchanged for local development.
+  http page). `?server=` in the page URL has no effect in this export. The plain "Web" preset is unchanged for local
+  development.
 - **Server main scene.** The "Linux Server" preset exports in dedicated-server mode; `run/main_scene.dedicated_server`
   makes `scenes/net/server_main.tscn` the main scene and `run/flush_stdout_on_print.dedicated_server` keeps
   `docker logs` live. `--dev-login` is ignored in this release build. For a demo day, add `"--class-demo"` to the end of
@@ -63,20 +65,34 @@ Deploying is still `deploy/deploy.sh` from the Mac.
 | Backup the database now | `deploy/ctl.sh backup` |
 | Restore the database | `deploy/ctl.sh restore uiters-<timestamp>-<label>.db.zst` (safety backup first) |
 | Follow logs | `deploy/ctl.sh logs` or `deploy/ctl.sh logs server` |
-| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` (`unmute`, `unban`) |
+| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` · `mod rename <account>` · `mod wipe-scores <account> [game]` (`unmute`, `unban`) |
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> |
 
 What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:
 `assets` and `headless` each a success from CircleCI or from `tools/ci_local.sh`, read with `gh`), and uncommitted work →
-checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → precompresses
-`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
+checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → renames the files the page loads to
+`index.<ver>.wasm/.pck/.js…` and points `index.html` at them (`deploy/version_web.sh`, OPS-01) → precompresses
+`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html` and the credits page `game/web/credits.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
 `skipped: <why>`, shown by `deploy/ctl.sh status`) → makes a
-hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel) → runs
-`remote/activate.sh`: DB backup, switch `current`, `docker compose up -d --force-recreate`, then a health check
+hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel; `--fuzzy` sends a renamed
+Web file as its difference from the live one) → runs `remote/activate.sh`: the players' notice (below), DB backup, switch `current`, `docker compose up -d --force-recreate`, then a health check
 (both containers healthy, `/healthz`, `index.html`, served `VERSION` equals the new version, WebSocket 101 on `/ws`).
 If `docker compose` or the check fails it starts the previous release again and exits non-zero
 (`tests/test_deploy_activate.py`, Linux only). It keeps the newest 5 releases and 20
-database backups. A full run takes about 1.5 minutes; players are disconnected for a few seconds.
+database backups. A full run takes about 1.5 minutes, plus the notice; players are disconnected for a few seconds.
+
+**The players' notice (OPS-03).** The server writes `data/status.json` every 5 seconds (players online, matches and lessons
+under way; `deploy/ctl.sh status` prints it). When it is recent and someone is online, `activate.sh` writes
+`data/maintenance.json` (`{"at": <unix>, "text": …}`) and waits 65 seconds: within 5 seconds every player reads "Máy chủ
+cập nhật sau 60 giây. …" over the announcement channel, and no new match or lesson starts (a lobby stays open; a lesson's
+countdown waits). Then it waits for the matches and lessons under way to end, at most 5 more minutes, so their results are
+saved, and goes on. The file is removed when `activate.sh` ends; a server started after its time ignores it. Without a
+recent status (the server is down, or the live release is older than the notice) or with nobody online there is no wait.
+`rollback.sh` gives no notice.
+
+**After a deploy a reload is enough (OPS-01).** `index.html` is revalidated on every load and names this release's files,
+so a reloaded tab gets the new client whatever the browser or Cloudflare cached, even when the purge failed (logged as a
+`WARNING` with Cloudflare's answer; the deploy still goes on).
 
 A rollback changes code only; the database stays. If a release changed the database in a way the old code cannot
 read, restore the `pre-<version>` backup taken by that deploy.
@@ -98,8 +114,9 @@ the tunnel. The token is only in `~/apps/uiters/.env` on the VPS.
 
 **Edge cache.** Cache rule "uiters: cache Godot web build files at the edge" caches `.wasm/.pck/.js/.png` of
 `uiters.vinci-048.tech` for 30 days at Cloudflare (browsers still revalidate: origin `no-cache` + strong ETag → 304
-from the edge); `index.html` and `/ws` are not cached. Because file names do not change between releases, `activate.sh`
-and `rollback.sh` purge the zone cache after a healthy switch, using `CF_ZONE_ID` and `CF_PURGE_TOKEN` (API token
+from the edge); `index.html` and `/ws` are not cached. The files `index.html` loads carry the release in their names (§3),
+so the purge is no longer needed for players to get a new release; `activate.sh` and `rollback.sh` still purge the zone
+cache after a healthy switch, to drop the old copies, using `CF_ZONE_ID` and `CF_PURGE_TOKEN` (API token
 `uiters-vps-cache-purge`: Zone → Cache Purge on `vinci-048.tech` only) from `.env`. Without them the purge is skipped
 with a log line. Other zone settings: Always Use HTTPS on.
 
@@ -133,15 +150,16 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
 ## 7. Known limits
 
 - A tab left open across a deploy keeps the old client. When the deploy raised `NetProtocol.VERSION` (PD-082) that
-  tab is refused and told to reload; a deploy that changes no RPC leaves the old client running until reloaded.
+  tab is refused and told to reload; a deploy that changes no RPC leaves the old client running until reloaded. One
+  reload gets the new client (§3).
 - The VPS is a laptop on home Wi-Fi: uptime depends on power and Wi-Fi (lid close is ignored, it runs on AC).
 - `deploy/ctl.sh mod` runs the server binary inside the running container as `-- --db /data/uiters.db --mod <command>`:
   the binary runs the command and quits before it listens. (An exported build ignores `--script`: run that way it
   started a second server that could not listen and never quit.) A ban stops the next login and mutes the player at
   once; there is no kick.
 - Backups are made on the VPS's own disk. `deploy/pull_backups.sh --install` copies them to the Mac every day
-  (`~/Backups/uiters`, nothing deleted there; log `pull.log`) and checks the newest with `PRAGMA integrity_check`. It
-  needs the Mac awake once a day with Tailscale up.
+  (`~/Backups/uiters`, log `pull.log`), checks the newest with `PRAGMA integrity_check` and, only if it passes, keeps the
+  newest 20 there, as the privacy page promises. It needs the Mac awake once a day with Tailscale up.
 
 ## 8. Android
 

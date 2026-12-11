@@ -111,7 +111,7 @@ func _ready() -> void:
 	tag.add_theme_stylebox_override(&"panel", tag_style)
 	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	info.add_child(tag)
-	_state = _label(10)
+	_state = _label()
 	tag.add_child(_state)
 	_common = Label.new()
 	_common.name = "Common"
@@ -199,7 +199,6 @@ func _ready() -> void:
 	_safety_note = Label.new()
 	_safety_note.name = "SafetyNote"
 	_safety_note.text = SAFETY_NOTE
-	_safety_note.theme_type_variation = &"OnlineMeta"
 	rows.add_child(_safety_note)
 	_close_hint = Label.new()
 	_close_hint.name = "CloseHint"
@@ -377,9 +376,12 @@ func _small_button(node_name: String, text: String, action: Callable, parent: Co
 	return button
 
 
-func _label(font_size: int) -> Label:
+## Bold ink at the theme's 10 px, or at `font_size`: the name and title line is 11 px, a size between body (10) and
+## UiSection (13) that the type scale has no variation for, so it keeps the override.
+func _label(font_size: int = 0) -> Label:
 	var label := Label.new()
-	label.add_theme_font_size_override(&"font_size", font_size)
+	if font_size > 0:
+		label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_font_override(&"font", BOLD)
 	label.add_theme_color_override(&"font_color", Color("222034"))
 	return label

@@ -88,6 +88,8 @@ var _guest: bool = false
 var _in_lobby: bool = false
 ## Rời trận was chosen while disconnected: the seat is given up once the server gives it back.
 var _leave_on_return: bool = false
+## Matches against the computer sent to the server and not answered yet: only the answer to the last one is shown.
+var _unanswered: int = 0
 
 
 func _init(swap_screen: Callable) -> void:
@@ -99,6 +101,9 @@ func bind_net(net: NetClient) -> void:
 	_net = net
 	net.room_joined.connect(_on_room_joined)
 	net.disconnected.connect(_on_disconnected)
+	if not net.round_result.is_connected(_on_round_result):
+		net.round_result.connect(_on_round_result)
+		net.connected.connect(_forget_unanswered)
 
 
 func is_online() -> bool:
@@ -293,15 +298,34 @@ func _on_chapter_completed(chapter: int) -> void:
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	if _net != null:
+	var online := _net != null and _net.is_online()
+	if online:
+		_unanswered += 1
 		_net.finish_round(NpcMatchScoreGame.BASKETBALL, summary)
 	var looks: Array = (_screen as VersusScreen).team_looks if _screen is VersusScreen else []
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
+	result.call(&"show_sent", online)
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", leave_requested.emit)
 	result.call(&"focus_default")
+
+
+## A new connection: answers to matches sent before it will not come.
+func _forget_unanswered() -> void:
+	_unanswered = 0
+
+
+## The server's answer to a match against the computer (UI-06). Another minigame's, an earlier match's, or one that
+## comes once the result is closed is not shown.
+func _on_round_result(answer: Dictionary) -> void:
+	if str(answer.get("game", "")) != NpcMatchScoreGame.BASKETBALL \
+			or int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
+		return
+	_unanswered = maxi(_unanswered - 1, 0)
+	if _unanswered == 0 and is_instance_valid(_screen) and _screen is VersusResult:
+		(_screen as VersusResult).show_saved(answer)
 
 
 # --- online ---

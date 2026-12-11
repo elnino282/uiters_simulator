@@ -29,6 +29,8 @@ func build(params: PingpongParams, view: PingpongViewParams) -> void:
 	viewport.msaa_3d = Viewport.MSAA_DISABLED
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	# The screen places the ball and paddles itself, between ticks (GF-02): no physics interpolation on top of that.
+	viewport.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(viewport)
 	court = PingpongCourt3D.new()
 	viewport.add_child(court)

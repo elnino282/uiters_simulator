@@ -160,6 +160,29 @@ func _stop(at_login: bool, refusal: RoomRules.Refusal = RoomRules.Refusal.NONE) 
 	resume_stopped.emit(at_login, refusal)
 
 
+## A saved session logs in (PD-088): the screen says so while the server answers (UI-02), and holds the controls so that
+## Xem thử trường gives them back. Not while a lost connection is picked up, which has the screen already.
+func show_waiting(title: String) -> void:
+	if _resuming:
+		return
+	_open(title)
+	screen.set_busy(true)
+
+
+## The saved session got no answer in time: Thử lại connects again, Xem thử trường goes on without a server.
+func show_no_answer(text: String) -> void:
+	if not _resuming and screen.visible:
+		screen.show_no_answer(text)
+
+
+## The saved session was answered: the login or the room screen takes over the controls.
+func close_waiting() -> void:
+	if _resuming or not screen.visible:
+		return
+	_holds_menu = false
+	screen.close()
+
+
 ## The shell found that the session cannot go straight back into its room (an account without a character): its
 ## own screen takes over.
 func give_up() -> void:

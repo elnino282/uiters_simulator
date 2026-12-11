@@ -4,6 +4,8 @@ extends Area2D
 ## Placement is provisional game data unless its CampusLocation says otherwise.
 
 signal entered(location_id: StringName)
+## The player left the area (ONB-04: the court offer waits for the player to leave the piano).
+signal exited(location_id: StringName)
 
 const PLAYER_LAYER: int = 1
 
@@ -16,6 +18,7 @@ func _ready() -> void:
 	monitoring = true
 	monitorable = false
 	body_entered.connect(_on_body_entered)
+	body_exited.connect(func(_body: Node2D) -> void: exited.emit(location_id()))
 
 
 func location_id() -> StringName:

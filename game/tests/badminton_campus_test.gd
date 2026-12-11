@@ -398,6 +398,8 @@ func _test_match() -> void:
 	check(live.page == Page.PAUSED and pause != null and pause.visible, "Esc opens the shared pause")
 	await ticks(10)
 	check_eq(live.sim.ticks, at, "The match waits while paused")
+	await PauseSettingsCheck.check_over_match(self, game, pause, "Badminton")
+	check(live.page == Page.PAUSED and live.sim.ticks == at, "Badminton: the match is still paused after Cài đặt")
 	await _press(pause.get_node("%HowTo"))
 	var controls := live.get_node_or_null("BadmintonHowTo") as Control
 	check(controls != null and controls.visible and not pause.visible, "Cách chơi opens the controls over the match")

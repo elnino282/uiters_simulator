@@ -13,12 +13,18 @@ extends SceneTree
 ##   unmute <account>
 ##   ban <account> <days>    no login until then, and no chat if still online
 ##   unban <account>
+##   rename <account>        replaces an offensive name by the default RENAMED_FORMAT (SEC-04); the player gets it at the
+##                           next login and may pick another one the server accepts
+##   wipe-scores <account> [game]  removes its saved rounds and versus rating in that game (all games without one):
+##                           the leaderboards no longer show it (OPS-02)
 ## run() is pure apart from the store, so tests call it directly.
 
 ## The server binary's flag that runs a command instead of the server.
 const MOD_FLAG := "--mod"
 const USAGE := """Lệnh: reports [--all] | done <báo cáo> | find <tên> | mute <tài khoản> <giờ> | unmute <tài khoản>
-	| ban <tài khoản> <ngày> | unban <tài khoản>"""
+	| ban <tài khoản> <ngày> | unban <tài khoản> | rename <tài khoản> | wipe-scores <tài khoản> [trò chơi]"""
+## The name `rename` gives, with the account id: a valid room name (RoomRules) for ids up to 999999.
+const RENAMED_FORMAT := "Sinh viên %d"
 
 
 func _initialize() -> void:
@@ -61,6 +67,27 @@ static func run(store: AccountStore, args: PackedStringArray, now: int) -> Array
 			var cleared := store.set_chat_muted_until(id, 0) if command == "unmute" else store.set_banned_until(id, 0)
 			return [0, "Đã mở %s cho tài khoản %d" % ["chat" if command == "unmute" else "khóa", id]] if cleared \
 					else [1, "Không có tài khoản %d" % id]
+		"rename":
+			if id == 0:
+				return [2, USAGE]
+			if store.player(id).is_empty():
+				return [1, "Không có tài khoản %d" % id]
+			store.set_name(id, RENAMED_FORMAT % id)
+			return [0, "Đổi tên tài khoản %d thành %s" % [id, RENAMED_FORMAT % id]]
+		"wipe-scores":
+			if id == 0:
+				return [2, USAGE]
+			if store.player(id).is_empty():
+				return [1, "Không có tài khoản %d" % id]
+			var game := args[2] if args.size() > 2 else ""
+			var removed := store.wipe_scores(id, game)
+			if removed.is_empty():
+				return [1, "Không xóa được điểm của tài khoản %d" % id]
+			# Nothing matched (a mistyped game, or the wrong account): say so, not "removed 0".
+			if int(removed.scores) + int(removed.ratings) == 0:
+				return [1, "Không có điểm nào của tài khoản %d (%s) để xóa" % [id, game if not game.is_empty() else "mọi trò chơi"]]
+			return [0, "Đã xóa %d lượt chơi và %d hạng đấu của tài khoản %d (%s)" % [int(removed.scores),
+					int(removed.ratings), id, game if not game.is_empty() else "mọi trò chơi"]]
 	return [2, USAGE]
 
 

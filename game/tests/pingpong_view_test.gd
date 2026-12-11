@@ -112,6 +112,9 @@ func _pixels() -> void:
 			"It is drawn without smoothing")
 	var picture := stage.get_child(1) as TextureRect
 	check_eq(picture.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "And scaled up pixel for pixel")
+	# GF-02: the screen places the 3D nodes between ticks itself; a SubViewport does not inherit the Control's OFF.
+	check(not stage.court.is_physics_interpolated() and not stage.court.camera.is_physics_interpolated(),
+			"The 3D court and its camera are not physics interpolated")
 	# The court: flat colours and pixel textures, no light.
 	var court := stage.court
 	var palette := _palette()
