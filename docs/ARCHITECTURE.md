@@ -681,6 +681,9 @@ The first two are the pages of the `WardrobeScreen` (its `Page` values are the t
 `WARDROBE`) and the third the level's own map (`CampusPixelMap`, with `MapSide`); the others are
 `FriendsPage`, `NotebookPage` and `SettingsPage`. `MenuWiring` opens the right screen per tab and `MenuPages` fills
 the pages (Sổ tay gets the `DrlWiring` state and the `DailyWiring` challenges). The menu holds `MENU`; nothing pauses.
+While the menu (or the wardrobe) is open, keys 1–6 (`menu_tab_1`…`menu_tab_6`, `GameMenu.TAB_ACTIONS`) pick a tab as a
+click on the bar does, except while a text field has the focus; closed, the keys are free (the classroom's `cl_answer_*`
+share 1–4). On a computer the bar shows each key before the tab's name (`GameMenu.show_tab_keys`), not on touch.
 Settings are saved on the device only (`LocalSettings`), at each change. Inside a building the map is the campus's:
 the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
 the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps

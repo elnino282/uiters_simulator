@@ -12,6 +12,7 @@ extends Control
 ##   and the chosen item's details. Pressing an item wears it at once (the doll faces front, hops and sparkles); closing
 ##   the menu saves the look once (`look_saved`). Q / E change the category, the arrows move, Enter wears. Skin stays as
 ##   created.
+## Keys 1–6 pick a tab of the menu's bar as a click does (GameMenu.TAB_ACTIONS, MENU-01).
 ## Only a view: the shell opens it with the player's data and the server's ĐRL state.
 
 signal open_requested
@@ -132,6 +133,8 @@ var _shown: int = -1
 var _seen: Array = []
 var _touch_enabled := false
 var _ui: Dictionary = {}
+## The tabs' titles as the scene has them, without their keys.
+var _titles: PackedStringArray = []
 
 @onready var _tabs: TabBar = %Tabs
 @onready var _body: Control = $MenuPanel
@@ -139,6 +142,8 @@ var _ui: Dictionary = {}
 
 func _ready() -> void:
 	hide()
+	_titles = GameMenu.tab_titles(_tabs)
+	GameMenu.show_tab_keys(_tabs, _titles, not _touch_enabled)
 	_tabs.tab_changed.connect(_on_tab_changed)
 	(%Close as Button).pressed.connect(close)
 	_build()
@@ -152,6 +157,7 @@ func set_touch_enabled(on: bool) -> void:
 		_tabs.custom_minimum_size.y = 44.0 if on else 0.0
 		_tabs.offset_top = 8.0 if on else 23.0
 		_tabs.offset_bottom = 52.0
+		GameMenu.show_tab_keys(_tabs, _titles, not on)
 	if _ui.has("hint"):
 		(_ui.hint as Label).text = WEAR_HINT + ("" if on else KEYS_HINT)
 	if _ui.has("detail"):
@@ -172,7 +178,12 @@ func set_touch_enabled(on: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or event.is_echo():
 		return
-	if event.is_action_pressed(&"toggle_bag") or event.is_action_pressed(&"pause"):
+	var tab := GameMenu.tab_key(event, get_viewport())
+	if tab >= 0:
+		get_viewport().set_input_as_handled()
+		if tab != _tabs.current_tab:
+			_on_tab_changed(tab)
+	elif event.is_action_pressed(&"toggle_bag") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		close()
 	elif page == Page.WARDROBE and event.is_action_pressed(&"wardrobe_prev"):
