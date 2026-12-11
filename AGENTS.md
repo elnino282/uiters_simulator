@@ -153,6 +153,8 @@ ones that did not.
 - Language follows the reader: owner-facing docs (`GDD.md`, `PROJECT_STATUS.md`, feature specs, `PLAYTEST.md`,
   `art/UI_STYLE.md`) are in Vietnamese; engineering docs for agents (this file, `ARCHITECTURE.md`, `PATTERN_DECISIONS.md`, `DESIGN_RATIONALE.md`,
   `TESTING_STRATEGY.md`, `NETWORK_DEV.md`, `DEPLOYMENT.md`, art and campus docs) are in English. Do not mix within a file.
+- Pull request titles and descriptions are in English (owner's request). Player-facing Vietnamese text quoted from
+  the game stays as it is.
 
 ## Agent skills
 Project skills live in `.claude/skills/<name>/SKILL.md`: `godot-architecture`,
