@@ -7,6 +7,9 @@ extends SceneTreeTest
 ## level gets a member up. C7: the result says the lesson was saved and lists the leaderboard; the lobby has Sổ điểm.
 ## Audit MG-classroom-02: in a lesson, Esc and the touch Rời lớp open a card that asks again (Ở lại has the focus); in the
 ## lobby Esc leaves at once.
+## Audit AUD-01: the lesson's sounds. The projector at its start, ting or bụp at each reveal by the player's own answer,
+## the countdown ticking in its last seconds; on a screen of its own, exactly three ticks in the last 3 seconds of a time
+## to answer and of a time to raise a hand, all on the SFX bus.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_classroom_settings.cfg"
@@ -96,6 +99,7 @@ func run_tests() -> void:
 	var leaves := record(wiring.screen.leave_requested)
 	await tap_action(&"pause")
 	check(wiring.screen != null and wiring.screen.is_leave_card_open() and leaves.is_empty(), "Esc during a question asks first: the leave card shows, nothing leaves")
+	check_eq(wiring.screen.audio.played.count(&"projector"), 1, "The projector sounds as the lesson starts")
 	check(_texts(wiring.screen).has(ClassroomScreen.LEAVE_NOTE) and wiring.screen._deadline_usec > 0 and wiring.screen.number == 1,
 			"it says the score will not be saved, and the countdown runs on")
 	await tap_action(&"ui_accept")
@@ -105,12 +109,18 @@ func run_tests() -> void:
 	var session := server.classroom.session(RoomRules.PUBLIC_CODE)
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return session.members().any(func(m: ClassSession.Member) -> bool: return m.peer == a_id and m.choice == 1)), "and the server has A's answer")
+	var first_right := session.current_question().answer == 1
 	await tap_action(&"cl_answer_3")
 	check_eq(wiring.screen.picked, 1, "A second key changes nothing")
+	var audio := wiring.screen.audio
+	check(await NetTestSupport.wait_until(self, func() -> bool: return audio.played.has(&"ting") or audio.played.has(&"bup")), "Question 1 is revealed")
+	check_eq(_reveal_cues(audio)[0], &"ting" if first_right else &"bup", "with ting if A's B was right, else bụp")
+	check(audio.played.has(&"tick"), "and the countdown ticked in its last second first")
 	for number in range(2, 6):
 		check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.screen.number == number and _tiles(wiring.screen) == 4), "Question %d shows its answers" % number)
 		await tap_action(&"cl_answer_1")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring._showing_result), "After question 5 the result shows")
+	check(_reveal_cues(audio).size() == 5 and audio.played.count(&"projector") == 1, "Five reveals, five ting or bụp; the projector once")
 	# C7: the server saved the lesson; the result says so and shows the subject's leaderboard.
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return _texts(wiring.screen).any(func(text: String) -> bool: return text.begins_with("Đã lưu"))), "The result says the lesson was saved")
@@ -148,6 +158,7 @@ func run_tests() -> void:
 	NetTestSupport.cleanup(server, [b])
 	await ticks(2)
 	await _test_leave_card()
+	await _test_sounds()
 
 
 ## The leave card on a screen of its own: Esc twice opens and closes it, the touch Rời lớp opens it, Rời lớp leaves.
@@ -176,6 +187,66 @@ func _test_leave_card() -> void:
 		leave.pressed.emit()
 	check(leaves.size() == 1 and not screen.is_leave_card_open(), "Card: Rời lớp leaves")
 	screen.free()
+
+
+## The sounds on a screen of its own, with the countdown's time left set by hand.
+func _test_sounds() -> void:
+	var screen := (load(SCREEN) as PackedScene).instantiate() as ClassroomScreen
+	root.add_child(screen)
+	await ticks(1)
+	var audio := screen.audio
+	check(audio != null and audio.get_child_count() == ClassroomAudio.VOICES, "Sound: the screen has its players")
+	check(audio.get_children().all(func(p: Node) -> bool: return (p as AudioStreamPlayer).bus == &"SFX"), "Sound: on the SFX bus (the Hiệu ứng slider)")
+	screen.show_question({"number": 1, "total": 10, "round": 1, "text": "1+1?", "read_ms": 3000})
+	check_eq(audio.played, [&"projector"] as Array[StringName], "Sound: question 1 switches the projector on")
+	_run_countdown(screen, 3000)
+	check_eq(audio.played.count(&"tick"), 0, "Sound: reading the question does not tick")
+	screen.show_choices({"number": 1, "choices": ["1", "2", "3", "4"], "answer_ms": 10000})
+	_run_countdown(screen, 10000)
+	check_eq(audio.played.count(&"tick"), 3, "Sound: 10 s to answer tick exactly three times, at 3, 2 and 1 s left")
+	screen.show_reveal({"number": 1, "round": 1, "choice": 1, "correct": true, "answer": 1})
+	check_eq(audio.played[-1], &"ting", "Sound: a right answer is revealed with ting")
+	screen.show_question({"number": 2, "total": 10, "round": 1, "text": "2+2?", "read_ms": 3000})
+	screen.show_choices({"number": 2, "choices": ["1", "2", "3", "4"], "answer_ms": 10000})
+	screen.sync_clock({"ends_in_ms": 2500})
+	_run_countdown(screen, 2500)
+	check_eq(audio.played.count(&"tick"), 6, "Sound: a countdown the server sets to 2.5 s left still ticks three times (the passed 3 s at once)")
+	screen.show_reveal({"number": 2, "round": 1, "choice": 0, "correct": false, "answer": 1})
+	check_eq(audio.played[-1], &"bup", "Sound: a wrong answer with bụp")
+	var before := audio.played.size()
+	screen.show_reveal({"number": 2, "round": 1, "choice": -1, "correct": false, "answer": 1})
+	check_eq(audio.played.size(), before, "Sound: no answer, no sound")
+	screen.show_question({"number": 6, "total": 10, "round": 2, "text": "3+3?", "read_ms": 3000})
+	check_eq(audio.played.count(&"projector"), 1, "Sound: the projector only at the lesson's start")
+	screen.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
+	_run_countdown(screen, 5000)
+	check_eq(audio.played.count(&"tick"), 9, "Sound: 5 s to raise a hand tick three times too")
+	check_eq(ClassroomScreen.reveal_cue({"round": 2, "my_turn": 2, "turns": [{"order": 1, "choice": 0, "correct": false}, {"order": 2, "choice": 1, "correct": true}]}),
+			&"ting", "Sound: round 2, the player's own turn right: ting")
+	check_eq(ClassroomScreen.reveal_cue({"round": 2, "my_turn": 1, "turns": [{"order": 1, "choice": 2, "correct": false}], "my_guesses": []}),
+			&"bup", "Sound: its own turn wrong: bụp")
+	check_eq(ClassroomScreen.reveal_cue({"round": 2, "my_turn": 1, "turns": [{"order": 1, "choice": -1, "correct": false}]}),
+			&"", "Sound: its own turn unanswered: nothing")
+	check_eq(ClassroomScreen.reveal_cue({"round": 2, "my_turn": 0, "turns": [{"order": 1}], "my_guesses": [{"order": 1, "correct": false}]}),
+			&"bup", "Sound: someone else's turn, a wrong guess: bụp")
+	check_eq(ClassroomScreen.reveal_cue({"round": 2, "my_turn": 0, "turns": [], "my_guesses": []}), &"", "Sound: nobody's hand, no guess: nothing")
+	screen.free()
+
+
+## Runs the screen's countdown from `from_ms` left down to 0 in 16 ms frames, as the clock would.
+func _run_countdown(screen: ClassroomScreen, from_ms: int) -> void:
+	var left := from_ms
+	while left >= 0:
+		screen._deadline_usec = Time.get_ticks_usec() + left * 1000
+		screen._process(0.016)
+		left -= 16
+	screen._deadline_usec = Time.get_ticks_usec()
+	screen._process(0.016)
+
+
+## The reveal sounds played so far, oldest first.
+func _reveal_cues(audio: ClassroomAudio) -> Array:
+	return audio.played.filter(func(cue: StringName) -> bool: return cue == &"ting" or cue == &"bup")
 
 
 func _kinds(got: Array) -> Array:

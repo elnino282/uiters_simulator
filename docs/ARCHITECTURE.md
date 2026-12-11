@@ -726,7 +726,8 @@ Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_tes
 
 **Buses** (`default_bus_layout.tres`): Master, `Music`, `SFX`, `Piano`; the Cài đặt sliders set them. `UiAudio` (in
 the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door, and watches every button
-under the HUD. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl}_sfx.py` and `make_piano_samples.py` (pool's
+under the HUD; `ClassroomAudio` (a child of `ClassroomScreen`) plays the lesson's projector, last-seconds ticks and
+right/wrong cues. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl}_sfx.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,
