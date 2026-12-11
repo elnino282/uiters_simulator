@@ -160,8 +160,8 @@ not let in and `ConnectionScreen` tells it to reload.
 (`scripts/net/net_config.gd`) reads the options: `--port`, `--db <path>` (SQLite file, default `user://uiters.db`),
 `--google-client-id`, and the debug-only `--dev-login`, `--dev-mssv=<8 digits>` and `--event-now=<id>`. The client
 takes its server URL from `--server`, then the page query `?server=`, then the project setting
-`uiters/network/server_url` (`same-origin` in the hosted export). The server pings each client every 30 s
-(`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. On the Web a page being left (`pagehide`) closes its
+`uiters/network/server_url` (`same-origin` in the hosted export, which ignores `?server=`). The server pings each
+client every 30 s (`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. On the Web a page being left (`pagehide`) closes its
 connection (`NetClient.drop`): a browser that keeps the page (bfcache) keeps the connection too, and the account would
 stay "in the game". A private room is freed when its last member leaves;
 when that member's connection ended instead, only after `empty_room_grace` (60 s), so that `ConnectionWiring` can

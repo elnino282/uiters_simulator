@@ -24,7 +24,8 @@ stack "uiters" (deploy/compose.yaml)
 
 - **Client → server address.** The "Web Hosted" preset adds the custom feature `hosted`; `project.godot` sets
   `uiters/network/server_url.hosted="same-origin"`, which `NetConfig` turns into `wss://<page host>/ws` (or `ws://` on an
-  http page). `?server=` in the page URL still wins. The plain "Web" preset is unchanged for local development.
+  http page). `?server=` in the page URL has no effect in this export. The plain "Web" preset is unchanged for local
+  development.
 - **Server main scene.** The "Linux Server" preset exports in dedicated-server mode; `run/main_scene.dedicated_server`
   makes `scenes/net/server_main.tscn` the main scene and `run/flush_stdout_on_print.dedicated_server` keeps
   `docker logs` live. `--dev-login` is ignored in this release build. For a demo day, add `"--class-demo"` to the end of
