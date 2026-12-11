@@ -48,6 +48,7 @@
 - Code: viết lại nội dung `quest_orientation_day`, dùng lại `QuestTracker`, `GateCheckpoint`, `InventorySystem`, `GuidanceWiring`; NPC An/Huy đổi vai thành cán bộ quầy tòa A. Tiến độ nhiệm vụ lưu theo tài khoản trên server.
 - [MỞ] Pin phòng / quầy cụ thể trong tòa A. Từ PD-092 (6/12) bàn phát thẻ của An và Huy đặt **cạnh quầy lễ tân ở sảnh chính tầng 1** theo lựa chọn của chủ dự án; quầy thật phát thẻ vẫn chưa xác minh ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
 - Đã làm ở G5a (16/11): chuỗi cổng → An (thẻ + dây, lấy giấy báo) → Huy (áo polo mặc ngay, mở khóa mũ tân SV), tiến độ và vật phẩm lưu trên server. G5b (16/11): mũ có art (mũ lưỡi trai xanh UIT), Tủ đồ mở bằng phím I (tab "Thẻ SV & Tủ đồ"): đổi áo (gồm polo UIT), quần, đội hoặc bỏ mũ; tóc và màu da giữ như lúc tạo nhân vật.
+- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện; áo polo và mũ hiện trong hộp **Nhận vật phẩm** có nút **Mặc ngay** (đội mũ luôn).
 - (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
 ### 2b. Laptop + điện thoại chơi chung (hướng đề xuất)

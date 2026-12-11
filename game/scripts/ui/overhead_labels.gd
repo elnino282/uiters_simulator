@@ -104,6 +104,17 @@ func display_name() -> String:
 	return _tag.text if _tag.visible else ""
 
 
+## The name tag with its badge and title, local to this node (empty without a name): the [E] prompt stays above it.
+func tag_rect() -> Rect2:
+	if not is_node_ready() or not _tag.visible:
+		return Rect2()
+	var rect := _tag.get_rect()
+	for part: Control in [_badge, _title]:
+		if part.visible:
+			rect = rect.merge(part.get_rect())
+	return rect
+
+
 ## Shows `text` in a bubble, `scale` times its usual time; a bubble already showing moves up, the one above it goes.
 func say(text: String, scale: float = 1.0) -> void:
 	if _bubble.visible:

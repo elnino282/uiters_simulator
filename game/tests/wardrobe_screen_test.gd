@@ -255,6 +255,9 @@ func _test_shell_offline() -> void:
 	await ticks(1)
 	check(game.gameplay.player.paperdoll().look.lanyard and game.gameplay.player.paperdoll().look.get_id(&"top") == &"uit_polo", "The card and polo show (G5a)")
 	check_eq(game.gameplay.player.paperdoll().look.get_id(&"accessory"), &"", "The cap is only unlocked")
+	check(game.reward_dialog.visible, "The polo and the cap show in the reward box (ONB-03); Nhận keeps the cap off")
+	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
+	await ticks(1)
 	await tap_action(&"toggle_bag")
 	check(wardrobe.visible and game.gameplay.modes.current() == ModeController.Mode.MENU, "I opens the wardrobe, holding MENU")
 	check(not game.gameplay.player.controls_enabled and not game.key_hints.visible, "The player stands still and the key hints hide")
@@ -298,6 +301,11 @@ func _test_shell_online() -> void:
 			"and the client receives them")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return int(game.drl.state.get("badge", 0)) == 1), "with its ĐRL state")
 	await ticks(10)
+	# The quest's clothes come in the reward box (ONB-03): Nhận closes it.
+	check(game.reward_dialog.visible and (game.reward_dialog.find_child("WearNow", true, false) as Control).visible,
+			"The polo and the cap show in the reward box, with Mặc ngay")
+	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
+	await ticks(2)
 	check(not game.reward_dialog.visible and game.gameplay.modes.is_exploring(), "Năm 1 gear on entering a room comes quietly (no box)")
 	check(game.game_menu.get_node("%Tabs").get_tab_icon(GameMenu.Tab.WARDROBE) != null, "the menu's Tủ đồ tab has a red dot")
 
