@@ -82,7 +82,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
   screen; a refused token is forgotten and the login screen opens without an error line. Desktop builds do not save it
   (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
-  session on the server and on the device. Protocol version 10 (`NetProtocol.VERSION`): server and Web build go out
+  session on the server and on the device. Protocol version: see `NetProtocol.VERSION`; server and Web build go out
   together.
 - **Dev login:** `--dev-login` lets anyone log in with a bare name (account `dev:<name>`). Never use it on a server
   other people can reach; a release export ignores it.
@@ -285,6 +285,18 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
    it stands. After 45 seconds the absent player has lost. With both windows gone until then, the match is dropped and
    not saved. Esc → Rời trận is a loss at once.
 7. A third player at that table who picks Bạn bè 1v1 during the match is told "Bàn đang có trận".
+
+**Does the browser simulate pool as the server does? (QA-03)** Two measures, both read-only:
+- **The hash.** `PoolSimHash` runs 100 breaks from a fixed seed and hashes every table at rest. Print it with
+  `godot --headless --path game --script res://tests/pool_physics_test.gd -- --hash` on macOS, Windows and the Linux
+  server (same commit). In the Web build: open the game in Chrome, wait for the title screen, open DevTools
+  (F12 → Console) and type `uitersPoolSimHash()`; the line `Pool sim hash (100 breaks, seed …, Web): <hex> (… ms)`
+  appears in the console (the page stalls for a few seconds while it runs). Same hex: the same breaks end bit for bit
+  the same. Another hex: the client's balls will be corrected by the server's snapshots.
+- **The corrections.** In a debug build (the editor or a debug export), each online shot logs
+  `Pool online: shot N, C of M snapshots corrected a ball by more than 1 px (largest D px)` when it ends: M snapshots
+  were of a tick this window had already run, C of them moved a ball more than 1 px (or in or out of a pocket). Play
+  a few shots with `-- --net-lag-ms 150` on a window against a Linux server: C stays 0 where the hashes agree.
 
 ## 6. Menu and friends on one machine (G10)
 

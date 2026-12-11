@@ -70,7 +70,7 @@ Deploying is still `deploy/deploy.sh` from the Mac.
 What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:
 `assets` and `headless` each a success from CircleCI or from `tools/ci_local.sh`, read with `gh`), and uncommitted work →
 checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → precompresses
-`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
+`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html` and the credits page `game/web/credits.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
 `skipped: <why>`, shown by `deploy/ctl.sh status`) → makes a
 hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel) → runs
 `remote/activate.sh`: DB backup, switch `current`, `docker compose up -d --force-recreate`, then a health check
@@ -141,8 +141,8 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
   started a second server that could not listen and never quit.) A ban stops the next login and mutes the player at
   once; there is no kick.
 - Backups are made on the VPS's own disk. `deploy/pull_backups.sh --install` copies them to the Mac every day
-  (`~/Backups/uiters`, nothing deleted there; log `pull.log`) and checks the newest with `PRAGMA integrity_check`. It
-  needs the Mac awake once a day with Tailscale up.
+  (`~/Backups/uiters`, log `pull.log`), checks the newest with `PRAGMA integrity_check` and, only if it passes, keeps the
+  newest 20 there, as the privacy page promises. It needs the Mac awake once a day with Tailscale up.
 
 ## 8. Android
 

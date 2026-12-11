@@ -15,10 +15,10 @@ const SAFE := Rect2(8, 8, 624, 344)
 const SOON := "Sắp có"
 const MODE_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Đối kháng",
-	"Npc1v1Card/Rows/Head/Title": "Đấu NPC 1v1", "Npc1v1Card/Rows/Head/Chip/ChipLabel": "Offline",
+	"Npc1v1Card/Rows/Head/Title": "Đấu NPC 1v1", "Npc1v1Card/Rows/Head/Chip/ChipLabel": "Ngoại tuyến",
 	"Npc1v1Card/Rows/Line1": "Luyện với máy · 3 độ khó · không tính Elo", "%Npc1v1": "Chọn",
-	"Friend1v1Card/Rows/Head/Title": "Bạn bè 1v1", "Friend1v1Card/Rows/Head/Chip/ChipLabel": "Online",
-	"Friend1v1Card/Rows/Line1": "Online trong phòng · tính Elo",
+	"Friend1v1Card/Rows/Head/Title": "Bạn bè 1v1", "Friend1v1Card/Rows/Head/Chip/ChipLabel": "Trực tuyến",
+	"Friend1v1Card/Rows/Line1": "Trực tuyến trong phòng · tính Elo",
 	"%Friend1v1": "Chọn", "%Friend1v1Soon/SoonLabel": SOON,
 	"TutorialCard/Row/Text/Title": "Học chơi", "TutorialCard/Row/Text/Line1": "3 chương · 12 bài ngắn · máy làm mẫu, bạn làm theo",
 	"%Tutorial": "Học chơi",

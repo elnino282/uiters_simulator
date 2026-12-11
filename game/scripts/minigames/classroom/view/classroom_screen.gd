@@ -8,8 +8,9 @@ extends Control
 ## lesson's result with what the server saved and the subject's leaderboard (C7;
 ## the lobby has the Sổ điểm column). Built in code from the UI theme's type variations; no blue
 ## (UI v2): the answers are brick red, orange, green and navy, each with a shape. Keys 1–4 (cl_answer_1…4) or a click
-## pick an answer once; Esc (pause) gets up. ClassroomWiring feeds it the server's messages; it shows, never decides:
-## after a press it says Đang gửi, then Đã nhận or Hết giờ as the server heard it ("heard").
+## pick an answer once; Esc (pause) gets up, after a small card that asks again while a lesson runs. ClassroomWiring
+## feeds it the server's messages; it shows, never decides: after a press it says Đang gửi, then Đã nhận or Hết giờ as
+## the server heard it ("heard").
 
 signal answer_chosen(choice: int)
 signal leave_requested
@@ -88,6 +89,11 @@ const BOARD := preload("res://scenes/minigames/piano/piano_board.tscn")
 const GRADES_TITLE := "Sổ điểm"
 const GRADES_LOADING := "Đang tải…"
 const WEEKDAYS := ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
+## The card that asks again before the player leaves a running lesson (its score is saved only at the result).
+const LEAVE_TITLE := "Rời lớp?"
+const LEAVE_NOTE := "Điểm buổi này sẽ không được lưu"
+const STAY := "Ở lại"
+const LEAVE := "Rời lớp"
 
 ## The question on screen (1-based) and whether the player already picked an answer.
 var number: int = 0
@@ -163,6 +169,10 @@ var _result_board: PianoBoard
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var _layouts: Array[Callable] = []
 var _fit_top_cb: Callable = Callable()
+## A lesson runs on screen (from its first question to the result): leaving asks again first.
+var _lesson_running: bool = false
+## The leave card while it is open (null otherwise); it sits above the frames, so the lesson goes on behind it.
+var _leave_card: PanelContainer = null
 
 
 func _ready() -> void:
@@ -243,7 +253,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
-		leave_requested.emit()
+		request_leave()
 		return
 	if event.is_action_pressed(PRESENT_ACTION) and _present_button != null and not _present_button.disabled:
 		get_viewport().set_input_as_handled()
@@ -262,6 +272,61 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				pick(index)
 			return
+
+
+## Esc or Rời lớp: out of a lesson the player leaves at once; in one the leave card opens, or closes if it is open.
+func request_leave() -> void:
+	if not _lesson_running:
+		leave_requested.emit()
+	elif _leave_card != null:
+		_close_leave_card()
+	else:
+		_open_leave_card()
+
+
+func is_leave_card_open() -> bool:
+	return _leave_card != null
+
+
+func _open_leave_card() -> void:
+	_leave_card = PanelContainer.new()
+	_leave_card.name = "LeaveCard"
+	_leave_card.theme_type_variation = &"OnlinePanel"
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override(&"separation", 3)
+	_leave_card.add_child(rows)
+	rows.add_child(_label(LEAVE_TITLE, &"OnlineTitle"))
+	rows.add_child(_label(LEAVE_NOTE, &"OnlineMeta"))
+	var buttons := HBoxContainer.new()
+	var stay := _button(STAY, _close_leave_card)
+	var leave := _button(LEAVE, _confirm_leave, &"OnlineButton")
+	buttons.add_child(stay)
+	buttons.add_child(leave)
+	rows.add_child(buttons)
+	add_child(_leave_card)
+	_leave_card.set_anchors_preset(Control.PRESET_CENTER)
+	_leave_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_leave_card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	stay.grab_focus()
+
+
+func _close_leave_card() -> void:
+	if _leave_card == null:
+		return
+	remove_child(_leave_card)
+	_leave_card.queue_free()
+	_leave_card = null
+
+
+func _confirm_leave() -> void:
+	_close_leave_card()
+	leave_requested.emit()
+
+
+## The lesson on screen ended (a lobby, the result, the review): leaving is free again.
+func _end_lesson() -> void:
+	_lesson_running = false
+	_close_leave_card()
 
 
 ## Taps answer `index` of the question on screen (once).
@@ -392,6 +457,7 @@ func sync_clock(new_state: Dictionary) -> void:
 
 ## Before the server confirmed the seat.
 func show_waiting() -> void:
+	_end_lesson()
 	_clear()
 	var panel := _panel(Rect2(8, 12, 150, 70))
 	var frame := panel.get_parent() as Control
@@ -412,6 +478,7 @@ func show_state(new_state: Dictionary, seated: bool, in_lesson: bool) -> void:
 	if not seated or str(state.get("phase", "lobby")) == "lobby":
 		_watching = false
 	if not in_lesson:
+		_end_lesson()
 		_show_lobby()
 
 
@@ -424,6 +491,7 @@ func show_question(payload: Dictionary) -> void:
 	_clip = payload.get("clip", {})
 	_clip_ms = Time.get_ticks_msec()
 	_clip_reveal = {}
+	_lesson_running = true
 	_choices = []
 	_hand_seats = []
 	_hand_names = []
@@ -806,6 +874,7 @@ func show_grades(board: Dictionary) -> void:
 
 ## The lesson's ranking on the left; what the server saved (C7) under it; the subject's leaderboard on the right.
 func show_result(payload: Dictionary) -> void:
+	_end_lesson()
 	_clear()
 	var panel := _panel(Rect2(88, 14, 286, 250))
 	panel.add_child(_label("Hết giờ học!", &"OnlineTitle"))
@@ -871,6 +940,7 @@ static func review_text(count: int) -> String:
 
 ## The questions the player missed, with their answers, for as long as it likes (it no longer sits in the class).
 func show_review() -> void:
+	_end_lesson()
 	_clear()
 	_mode = &"wait"
 	_teacher_bar.hide()
@@ -1337,7 +1407,7 @@ func _leave_hint() -> void:
 		leave_btn.focus_mode = Control.FOCUS_NONE
 		leave_btn.position = Vector2(8, 308)
 		leave_btn.size = Vector2(82, 44)
-		leave_btn.pressed.connect(leave_requested.emit)
+		leave_btn.pressed.connect(request_leave)
 		_layer.add_child(leave_btn)
 		_register_layout(func() -> void:
 			leave_btn.position = Vector2(8.0 + _inset("left"), 308.0 - _inset("bottom")))

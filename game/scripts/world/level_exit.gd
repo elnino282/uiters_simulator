@@ -15,6 +15,9 @@ signal exit_requested(level_id: StringName, spawn_id: StringName)
 @export var transition: bool = false
 ## True keeps the door shut: E plays `dialogue` (a "closed" line) and the player stays where they are.
 @export var closed: bool = false
+## Hand-placed waypoints that lead a quest's arrow here (ObjectivePointer.route, MAP-01): the Node2D children of this
+## node, in order. None by default; placing them: campus/FULL_CAMPUS_PIXEL.md, "Guidance waypoints".
+@export var guide_route: Node2D
 
 
 func interact(actor: Node2D) -> void:

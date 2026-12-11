@@ -2,19 +2,26 @@ extends SceneTreeTest
 ## godot --headless --path game --script res://tests/scene_load_test.gd
 ## Every .tscn under res://scenes loads and instantiates; the main scene keeps the inherited paths
 ## that gameplay additions depend on (PD-017); project settings the gameplay layer relies on exist.
-## Every text and tooltip a scene sets has its glyphs in the font that draws it (a missing one is a box on Web).
+## Every text and tooltip a scene sets has its glyphs in the font that draws it (a missing one is a box on Web),
+## and none holds an English word a player used to see (L10N-01). No LineEdit opens Godot's English context menu (L10N-02).
 
 const ROOT := "res://scenes"
 const UI_GALLERY := "res://scenes/tests/ui_gallery.tscn"
+## English words that were shown to players and now read in Vietnamese (case matters: "online" inside a Vietnamese
+## sentence is a loanword the game keeps).
+const ENGLISH_WORDS: Array[String] = ["PERFECT", "GOOD", "MISS", "Combo", "Smash", "Online", "Offline"]
 
 ## A script error ends a coroutine silently, so the summary alone cannot prove the section finished.
 var _gallery_done: bool = false
+var _english := RegEx.create_from_string("\\b(%s)\\b" % "|".join(ENGLISH_WORDS))
+var _line_edits: int = 0
 
 
 func run_tests() -> void:
 	var paths := PackedStringArray()
 	_collect(ROOT, paths)
 	check(paths.size() >= 25, "Found the project's scenes (%d)" % paths.size())
+	check(_english.search("Combo x0") != null and _english.search("Chuỗi x0") == null, "The English word check finds a listed word only")
 	for path in paths:
 		var packed := load(path) as PackedScene
 		check(packed != null, "Loads: " + path)
@@ -39,6 +46,8 @@ func run_tests() -> void:
 	for node_path in ["LevelHost", "Gameplay", "Net", "HUD/PauseMenu"]:
 		check(shell.get_node_or_null(node_path) != null, "The shell has " + node_path)
 	shell.free()
+	check(_line_edits >= 6, "Found the scenes' text fields (%d)" % _line_edits)
+	await _test_compose_bar()
 	check(InputMap.has_action(&"interact"), "InputMap has the interact action")
 	check_eq(ProjectSettings.get_setting("layer_names/2d_physics/layer_3", ""), "interaction", "Physics layer 3 is named interaction")
 	await _test_ui_gallery(paths)
@@ -98,8 +107,24 @@ func _check_glyphs(node: Node, path: String) -> void:
 			var missing := _missing_glyphs(pair[1], pair[0])
 			if not missing.is_empty():
 				check(false, "%s: %s draws '%s' without %s" % [path, node.name, pair[0], missing])
+			if _english.search(pair[0]) != null:
+				check(false, "%s: %s shows English '%s'" % [path, node.name, pair[0]])
+		if control is LineEdit:
+			_line_edits += 1
+			if (control as LineEdit).context_menu_enabled:
+				check(false, "%s: %s opens the English context menu" % [path, node.name])
 	for child in node.get_children():
 		_check_glyphs(child, path)
+
+
+## The touch compose bar builds its own field in code, out of reach of the scene walk.
+func _test_compose_bar() -> void:
+	var bar := TouchComposeBar.new()
+	root.add_child(bar)
+	await process_frame
+	var fields := bar.find_children("*", "LineEdit", true, false)
+	check(fields.size() == 1 and not (fields[0] as LineEdit).context_menu_enabled, "The touch compose bar's field has no context menu")
+	bar.free()
 
 
 func _missing_glyphs(font: Font, text: String) -> String:

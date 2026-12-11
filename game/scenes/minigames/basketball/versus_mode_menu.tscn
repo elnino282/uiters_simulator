@@ -134,7 +134,7 @@ theme_override_styles/panel = SubResource("chip_offline")
 [node name="ChipLabel" type="Label" parent="Npc1v1Card/Rows/Head/Chip"]
 layout_mode = 2
 theme_type_variation = &"UiInkLabel"
-text = "Offline"
+text = "Ngoại tuyến"
 
 [node name="Line1" type="Label" parent="Npc1v1Card/Rows"]
 layout_mode = 2
@@ -182,7 +182,7 @@ theme_override_styles/panel = SubResource("chip_online")
 [node name="ChipLabel" type="Label" parent="Friend1v1Card/Rows/Head/Chip"]
 layout_mode = 2
 theme_type_variation = &"MinigameHudLabel"
-text = "Online"
+text = "Trực tuyến"
 
 [node name="Friend1v1Soon" type="PanelContainer" parent="Friend1v1Card/Rows/Head"]
 unique_name_in_owner = true
@@ -197,7 +197,7 @@ text = "Sắp có"
 [node name="Line1" type="Label" parent="Friend1v1Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Online trong phòng · tính Elo"
+text = "Trực tuyến trong phòng · tính Elo"
 
 [node name="Spacer" type="Control" parent="Friend1v1Card/Rows"]
 layout_mode = 2

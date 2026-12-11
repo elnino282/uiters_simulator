@@ -503,9 +503,14 @@ func _test_chat_and_menus() -> void:
 	settings.open(LocalSettings.new(TEST_SETTINGS), "Lan", true)
 	settings.show_privacy(true)
 	await ticks(1)
-	for pbtn_path: String in ["%PrivacyBack", "%PrivacyPage", "%DeleteAccount"]:
+	for pbtn_path: String in ["%PrivacyBack", "%PrivacyPage", "%Credits", "%DeleteAccount"]:
 		var pbtn := settings.get_node(pbtn_path) as Control
 		check(pbtn.size.y >= 44.0, "SettingsPage %s >= 44 px tall on touch" % pbtn_path)
+	var credits := settings.get_node("%Credits") as Button
+	check(credits.is_visible_in_tree() and credits.pressed.is_connected(CreditsPage.open)
+			and CreditsPage.URL.ends_with("/credits.html"), "LEGAL-01: Quyền riêng tư offers Ghi công, which opens credits.html")
+	check((settings.get_node("PrivacyInfo/Buttons") as Control).get_global_rect().end.x <= settings.get_global_rect().end.x + 0.5,
+			"LEGAL-01: the four buttons of Quyền riêng tư fit the page on touch")
 	settings.show_privacy(false)
 	menu.open(GameMenu.Tab.FRIENDS)
 	await ticks(1)
