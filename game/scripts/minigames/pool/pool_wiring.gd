@@ -243,6 +243,21 @@ func _on_room_joined(_code: String) -> void:
 	_match.refused.connect(_on_refused)
 
 
+## The player goes on without a server (ConnectionScreen's Xem thử trường): no seat comes back, so a match on show is
+## over (Về sân only), and a lobby is left for Kiểu đấu with a notice.
+func went_offline() -> void:
+	_match = null
+	_resume.clear()
+	if is_online_match():
+		_client = null
+		(screen as PoolScreen).show_gone()
+	elif _in_lobby:
+		_in_lobby = false
+		notice.emit(LOBBY_GONE)
+		if is_open():
+			_show_modes()
+
+
 ## The connection is gone. The screens stay (the connection screen covers them) until the room is joined again.
 func _on_disconnected() -> void:
 	_match = null

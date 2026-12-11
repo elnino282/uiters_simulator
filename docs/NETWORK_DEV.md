@@ -9,9 +9,11 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 
 - A headless Godot server (`game/scenes/net/server_main.tscn`) accepts WebSocket clients, spawns one figure per
   player at the gate A spawn point, and decides every position: a step longer than walking speed allows is cut. The
-  first position a player reports on the campus is taken as it is, so a player who joins again after a lost connection
-  appears where it stands.
-- A client connects only when the game is started from the title screen (**Bắt đầu**). Running `main.tscn` directly
+  first position a player reports on the campus is taken as it is (inside the campus frame), so a player who joins
+  again after a lost connection appears where it stands. A position that is not a number is ignored, and a level the
+  server does not know counts as a private interior.
+- A client connects only when the game is started from the title screen (**Bắt đầu**); it gives the WebSocket
+  handshake and the protocol hello 10 s each (Godot's default of 3 s stays on the server). Running `main.tscn` directly
   and every test suite stay offline. Without a server the **connection screen** opens ("Không kết nối được máy chủ"):
   **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
   room's place. The same screen opens when an open connection drops. A player who was logged in and in a room is then

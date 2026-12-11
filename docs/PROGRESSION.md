@@ -22,7 +22,7 @@
 | 7 | Mốc thưởng | Theo bảng §2.3, phản ánh đời sinh viên UIT thật |
 | 8 | Hiển thị năm | **Huy hiệu số trước tên** trên đầu nhân vật (số 1–4, tốt nghiệp = mũ cử nhân); di chuột/nhấn vào người khác thì hiện **thẻ SV thu nhỏ** |
 | 9 | Dây thẻ | Màu dây hiện xanh navy, có thể khác theo khoa. **Không dùng màu dây để báo năm** |
-| 10 | Điểm danh | Lần quẹt thẻ ở cổng đầu tiên trong ngày = điểm danh. Đủ 5/7 ngày trong tuần thì thưởng |
+| 10 | Điểm danh | Lần quẹt thẻ ở cổng đầu tiên trong ngày = điểm danh (server chỉ tính khi người chơi đứng gần cổng). Đủ 5/7 ngày trong tuần thì thưởng |
 | 11 | Sự kiện theo mùa | Có; viết bằng dữ liệu; **Giáng sinh làm trước** |
 | 12 | Thẻ SV | **Giống thẻ thật UIT** (mẫu thẻ mới). MSSV **lấy thật từ tên gmail** `@gm.uit.edu.vn`; người ngoài UIT được cấp MSSV ngẫu nhiên; Khoá suy ra từ MSSV (§2.8) |
 | 13 | Menu | **Thẻ SV** và **Tủ đồ** là hai tab riêng của menu (07/12/2026, thay hai tab con) |
