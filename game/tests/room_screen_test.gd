@@ -93,7 +93,7 @@ func _test_screen() -> void:
 	check(not (screen.get_node("%Private") as Button).button_pressed, "The two modes exclude each other")
 
 	screen.set_room_info(12, PackedStringArray(["Minh Anh", "Gia Huy", "Thu Trang", "Lan"]))
-	check_eq((screen.get_node("%OnlineCount") as Label).text, "12/20 người đang online", "Shared room count")
+	check_eq((screen.get_node("%OnlineCount") as Label).text, "12/20 người đang chơi", "Shared room count")
 	check_eq((screen.get_node("%OnlineNames") as Label).text, "Minh Anh, Gia Huy, Thu Trang…", "The first three names")
 	check_eq((screen.get_node("%OnlineBar") as ProgressBar).value, 12.0, "The bar shows the count")
 	screen.set_room_info(0, PackedStringArray())
