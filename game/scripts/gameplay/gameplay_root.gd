@@ -145,6 +145,7 @@ func _on_interaction_requested(target: Interactable) -> void:
 	if not dialogue.start(lines, target.subject_id):
 		return
 	_active_target = target
+	player.face_toward(target.global_position)
 	_sync_dialogue_portrait(dialogue.current_line(), target.subject_id)
 	modes.request(ModeController.Mode.DIALOGUE)
 	target.interact(player)

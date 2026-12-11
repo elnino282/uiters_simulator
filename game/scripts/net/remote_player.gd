@@ -153,7 +153,7 @@ func present(at: float, delta: float) -> void:
 	var before := position
 	position = sample(at)
 	var step := _walk.step(position - before, delta)
-	_sprite.update_motion(step, step)
+	_sprite.update_motion(step, step / maxf(delta, 0.001))
 
 
 ## Server side: replicates this player (spawn and position) to `peer_id`, or stops. Rooms use it to show players only
