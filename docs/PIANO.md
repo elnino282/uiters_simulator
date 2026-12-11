@@ -21,10 +21,11 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   vàng), hai ngón tay phải giữ J K (nốt xanh), không phải dời tay; chữ phím ghi trên nốt và trên phím đàn ngay dưới vạch. Mọi độ khó cùng
   4 phím, chỉ khác số nốt. Trên màn cảm ứng thì chạm vào phím hoặc phần làn ngay trên phím (`PianoTouchHud`, PD-068; bấm được hợp âm nhiều ngón),
   nút Tạm dừng thay dòng gợi ý Esc.
-  Perfect ±45 ms, Good ±100 ms; riêng **Dễ** Perfect ±70 ms, Good ±150 ms và nốt rơi chậm hơn (2 giây). Quá hạn là Miss. Bấm vào làn không có nốt
+  Perfect ±45 ms, Good ±100 ms; riêng **Dễ** Perfect ±70 ms, Good ±150 ms và nốt rơi chậm hơn (2 giây). Quá hạn là Miss. Trên làn hiện "HOÀN HẢO", "TỐT", "TRƯỢT";
+  bảng điểm ghi Hoàn hảo, Tốt, Trượt và "Chuỗi x5" (combo). Bấm vào làn không có nốt
   ("bấm trượt") thì hiện "TRƯỢT", mất combo, bị trừ 20 điểm và tính vào độ chính xác; giữ phím không tính là bấm lại.
 - **Giai điệu không đứt:** tới giờ của một nốt mà chưa ai bấm thì đàn kêu nốt đó thật nhỏ (−16 dB); bấm trúng thì nốt vang to lên, không gõ lại.
-  Bấm sớm thì tiếng chờ tới 40 ms trước nhịp mới kêu (phím, điểm và chữ PERFECT/GOOD vẫn hiện ngay). Bấm hụt vẫn nghe tiếng nhỏ nhưng vẫn là Miss.
+  Bấm sớm thì tiếng chờ tới 40 ms trước nhịp mới kêu (phím, điểm và chữ HOÀN HẢO/TỐT vẫn hiện ngay). Bấm hụt vẫn nghe tiếng nhỏ nhưng vẫn là Miss.
   Chỉ người đàn nghe tiếng nhỏ; người đứng gần và bạn đàn cùng chỉ nghe nốt bấm trúng.
 - Bấm **Chơi** thì đếm **3-2-1** trên làn trong 2 giây trước khi nốt đầu tới vạch (ít nhất 2 giây từ lúc bấm, kể cả khi độ trễ âm).
 - **Esc** mở tạm dừng riêng của đàn (Figma 99:127); Tiếp tục thì bài lùi lại một chút và đếm 3 nhịp. Chuyển tab, chuyển
@@ -80,9 +81,6 @@ hợp âm (Bm – G – D – A) do máy tách từ bản thu; bè tay trái và
 | Dễ (30 nốt) | Giai điệu hai phách một nốt | Bấm đúng nhịp, nhận ra bài |
 | Thường (58) | Mỗi phách một nốt: giai điệu, bass xen vào giữa | Giữ nhịp đều |
 | Khó (118) | Đủ giai điệu, kể cả móc đơn; hợp âm hai, ba phím ở chỗ đổi hợp âm | Chạy nhanh và hợp âm |
-
-Trong game tên bài thứ ba đang hiện là "Fur Elise": font Uiters Pixel **chưa có chữ "ü"**. Thêm glyph phải sinh lại asset font
-có sẵn nên chờ chủ dự án đồng ý.
 
 ## 3. Pipeline (chạy lại ra đúng từng byte)
 

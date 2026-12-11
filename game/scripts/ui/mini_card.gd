@@ -125,7 +125,7 @@ func _ready() -> void:
 	_meet.focus_mode = Control.FOCUS_NONE
 	_meet.pressed.connect(open_meet)
 	actions.add_child(_meet)
-	_state = _label(10)
+	_state = _label()
 	actions.add_child(_state)
 	_close_hint = Label.new()
 	_close_hint.text = CLOSE_HINT
@@ -152,7 +152,6 @@ func _ready() -> void:
 	_safety_note = Label.new()
 	_safety_note.name = "SafetyNote"
 	_safety_note.text = SAFETY_NOTE
-	_safety_note.theme_type_variation = &"OnlineMeta"
 	rows.add_child(_safety_note)
 	# The note goes with the row: the reasons and the places take their place.
 	_safety.visibility_changed.connect(func() -> void: _safety_note.visible = _safety.visible)
@@ -316,9 +315,12 @@ func _small_button(node_name: String, text: String, action: Callable, parent: Co
 	return button
 
 
-func _label(font_size: int) -> Label:
+## Bold ink at the theme's 10 px, or at `font_size`: the name and title line is 11 px, a size between body (10) and
+## UiSection (13) that the type scale has no variation for, so it keeps the override.
+func _label(font_size: int = 0) -> Label:
 	var label := Label.new()
-	label.add_theme_font_size_override(&"font_size", font_size)
+	if font_size > 0:
+		label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_font_override(&"font", BOLD)
 	label.add_theme_color_override(&"font_color", Color("222034"))
 	return label

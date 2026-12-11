@@ -109,6 +109,12 @@ func _test_font_and_scale() -> void:
 		check_eq(theme.get_constant(&"separation", variation), 8, "Loose gap: " + variation)
 	check_eq(theme.get_constant(&"h_separation", &"UiGridTight"), 4, "Grid column gap")
 	check_eq(theme.get_constant(&"v_separation", &"UiGridTight"), 4, "Grid row gap")
+	# UI-03: the two small steps of the type scale, for any control (base Control, so a Button keeps its own look).
+	check_eq(theme.get_font_size(&"font_size", &"UiSmall"), 9, "UiSmall is 9 px")
+	check_eq(theme.get_font_size(&"font_size", &"UiTiny"), 8, "UiTiny is 8 px")
+	check(theme.get_type_variation_base(&"UiSmall") == &"Control" and theme.get_type_variation_base(&"UiTiny") == &"Control",
+			"UiSmall and UiTiny are variations of Control")
+	check_eq(theme.get_font_size(&"font_size", &"EmoteSlot"), 16, "The chat's emoji slots are 16 px")
 
 
 func _test_panels() -> void:

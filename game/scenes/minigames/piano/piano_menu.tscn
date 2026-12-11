@@ -105,6 +105,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Tìm tên bài, tác giả"
 max_length = 40
+context_menu_enabled = false
 
 [node name="Clear" type="Button" parent="Card/Rows/Tools"]
 unique_name_in_owner = true

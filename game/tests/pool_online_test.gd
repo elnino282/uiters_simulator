@@ -11,7 +11,8 @@ extends SceneTreeTest
 ## turns to break. A match that cannot be saved says so. In the shell: Bạn bè 1v1 shows the lobby with pool's words,
 ## the host's Bắt đầu starts the match on screen, the player's shot reaches the server, the pause does not stop it,
 ## the result says it was saved and Đấu lại leads back to the lobby; a connection lost in the lobby leads to Kiểu
-## đấu, one lost in a match brings the match back, and one that outlasts the match brings the card that says so.
+## đấu, one lost in a match brings the match back, and one that outlasts the match brings the card that says so;
+## going on offline (Xem thử trường) instead ends the lobby or the match on screen at once.
 
 const FLOOR := &"level_toa_a_f2"
 const TABLE := &"loc_pool_toa_a_1"
@@ -52,6 +53,7 @@ func run_tests() -> void:
 	await _test_held_seat()
 	await _test_shell()
 	await _test_shell_connection()
+	await _test_shell_offline()
 	await _test_both_away()
 	check(true, "Ran to the end")
 	NetTestSupport.cleanup(server, clients.values())
@@ -542,6 +544,45 @@ func _test_shell_connection() -> void:
 	check(not pool.is_online_match() and (back._pause_menu.get_node("%Leave") as Button).visible and not (back._pause_menu.get_node("%Resume") as Button).visible, "with only the way out")
 	(back._pause_menu.get_node("%Leave") as Button).pressed.emit()
 	check(not pool.is_open() and game.gameplay.modes.is_exploring(), "which leads back to the floor")
+	game.queue_free()
+	await ticks(5)
+
+
+## Xem thử trường after a lost connection (NET-10): no seat comes back, so the lobby leads to Kiểu đấu with a notice and
+## the match to the card that says it is over at once.
+func _test_shell_offline() -> void:
+	var game := await _shell("Bao Chau")
+	var pool := game.minigames.pool
+	var said := record(pool.notice)
+	pool.open(SHELL_TABLE)
+	pool._on_mode_chosen(MODE)
+	check(await _wait(func() -> bool: return pool.screen is VersusLobby), "The player is in a lobby")
+	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
+	check(await _wait(func() -> bool: return game.connection.is_resuming()), "The connection drops")
+	(game.connection_screen.get_node("%Offline") as Button).pressed.emit()
+	check(pool.screen is VersusModeMenu and said.any(func(entry: Array) -> bool: return entry[0] == PoolWiring.LOBBY_GONE),
+			"Xem thử trường: the lobby leads to Kiểu đấu, which says why")
+	check((pool.screen.get_node("%Friend1v1") as Button).disabled, "where Bạn bè 1v1 is closed offline")
+	game.queue_free()
+	await ticks(5)
+	game = await _shell("Bao Tran")
+	pool = game.minigames.pool
+	var screen := await _shell_match(game)
+	var found := _table(SHELL_TABLE)
+	var mine := found.seat_of(game.net.api.get_unique_id())
+	check(screen != null and mine >= 0, "A match starts")
+	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
+	check(await _wait(func() -> bool: return game.connection.is_resuming()), "The connection drops")
+	(game.connection_screen.get_node("%Offline") as Button).pressed.emit()
+	check(pool.screen == screen and screen.gone and not pool.is_online_match(), "Xem thử trường: the match shows that it is over at once")
+	check((screen._pause_menu.get_node("%Leave") as Button).visible and not (screen._pause_menu.get_node("%Resume") as Button).visible, "with only the way out")
+	(screen._pause_menu.get_node("%Leave") as Button).pressed.emit()
+	check(not pool.is_open() and game.gameplay.modes.is_exploring(), "which leads back to the floor")
+	# The server still holds the seat until its hold runs out: the other player then wins.
+	var count := results["A"].size()
+	found.seats[mine].away = found.params.hold_ticks - 5
+	check(await _wait(func() -> bool: return results["A"].size() > count) and int(results["A"].back()[0].winner) == 1 - mine,
+			"The held seat runs out: the other wins")
 	game.queue_free()
 	await ticks(5)
 

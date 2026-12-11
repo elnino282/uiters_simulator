@@ -41,6 +41,7 @@ func run_tests() -> void:
 	await _test_loop()
 	await _test_gate()
 	await _test_modes()
+	await _test_reopen_delay()
 	await _test_inspection_lock()
 	game.queue_free()
 	await ticks(1)
@@ -138,6 +139,12 @@ func _test_placement() -> void:
 func _go_to(target: Node2D, offset: Vector2) -> void:
 	player.global_position = target.global_position + offset
 	await ticks(4)
+	await _after_dialogue()
+
+
+## E interacts again only GameplayRoot.REOPEN_DELAY after a dialogue closed (GF-09).
+func _after_dialogue() -> void:
+	await create_timer(GameplayRoot.REOPEN_DELAY).timeout
 
 
 func _input_unlocked() -> void:
@@ -155,6 +162,7 @@ func _next_line() -> void:
 
 
 func _talk(expected_first_line: String, line_count: int) -> void:
+	await _after_dialogue()
 	await tap_action(&"interact")
 	check(box.visible, "Dialogue box opens")
 	check(box.get_node("%Text").text.contains(expected_first_line), "First line: " + expected_first_line)
@@ -291,6 +299,28 @@ func _wheel_down() -> void:
 	event.global_position = event.position
 	Input.parse_input_event(event)
 	await ticks(1)
+
+
+## GF-09: E pressed again and again (10 a second) as the dialogue closes does not open it again within
+## GameplayRoot.REOPEN_DELAY; after it, E talks again.
+func _test_reopen_delay() -> void:
+	await _go_to(_npc(&"npc_student_binh"), Vector2(0, 24))
+	var starts := record(gameplay.dialogue.started)
+	await tap_action(&"interact")
+	for i in 4:
+		await _next_line()
+	check(not box.visible and starts.size() == 1, "Reopen: Bình's dialogue opened once and closed")
+	# Presses at 0, 0.1 and 0.2 s after the close (6 frames apart at 60 fps), all within 0.25 s.
+	for i in 3:
+		await tap_action(&"interact")
+		check(not box.visible and not gameplay.dialogue.is_active(), "Reopen: E %d within 0.25 s does not open it again" % (i + 1))
+		await ticks(4)
+	check_eq(starts.size(), 1, "Reopen: still one conversation")
+	await _after_dialogue()
+	await tap_action(&"interact")
+	check(box.visible and starts.size() == 2, "Reopen: after %.1f s E talks again" % GameplayRoot.REOPEN_DELAY)
+	for i in 4:
+		await _next_line()
 
 
 ## The inspection zoom and the campus debug keys act only while exploring: the mouse wheel and the keys of a

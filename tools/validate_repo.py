@@ -21,8 +21,11 @@ REQUIRED = (
     "docs/art/asset_manifest.schema.json", "docs/art/manifests/uit_gate.json",
     "game/references/.gdignore", "game/art_source/.gdignore",
     "tools/requirements-dev.txt", "tests/test_validate_repo.py",
-    ".github/workflows/assets.yml",
+    ".github/workflows/assets.yml", "game/export_presets.cfg",
 )
+# Both Web presets ship the same licence texts (audit LEGAL-01): "Web Hosted" once missed Be Vietnam Pro's.
+WEB_PRESETS = ("Web", "Web Hosted")
+LICENSE_FILE = re.compile(r"LICEN[CS]E|OFL|COPYING|NOTICE", re.IGNORECASE)
 DIRECTORIES = ("game/assets", "game/scenes", "game/scripts", "game/data", "game/tests",
                "game/references", "game/art_source", "docs/art/manifests", "tools", "tests")
 
@@ -45,6 +48,34 @@ def checked_path(root: Path, value: str) -> Path:
     if not path.is_file():
         raise ValueError(f"not a file: {value}")
     return path
+
+
+def preset_licenses(presets_text: str) -> dict[str, set[str]]:
+    """The licence files in the include_filter of each export preset, by preset name."""
+    found: dict[str, set[str]] = {}
+    for block in re.split(r"^\[preset\.\d+\]$", presets_text, flags=re.MULTILINE)[1:]:
+        name = re.search(r'^name="(.*)"$', block, re.MULTILINE)
+        include = re.search(r'^include_filter="(.*)"$', block, re.MULTILINE)
+        if name:
+            entries = include.group(1).split(",") if include else []
+            found[name.group(1)] = {entry.strip() for entry in entries if LICENSE_FILE.search(PurePosixPath(entry.strip()).name)}
+    return found
+
+
+def web_license_errors(root: Path) -> list[str]:
+    licenses = preset_licenses((root / "game/export_presets.cfg").read_text(encoding="utf-8"))
+    missing = [name for name in WEB_PRESETS if name not in licenses]
+    if missing:
+        return [f"game/export_presets.cfg: missing export preset {', '.join(missing)}"]
+    first, *others = WEB_PRESETS
+    errors = []
+    for name in others:
+        if licenses[name] != licenses[first]:
+            differ = sorted(licenses[name] ^ licenses[first])
+            errors.append(f"game/export_presets.cfg: licence files differ between {first!r} and {name!r}: {', '.join(differ)}")
+    if not licenses[first]:
+        errors.append(f"game/export_presets.cfg: {first!r} ships no licence file")
+    return errors
 
 
 def check_dimensions(dim: dict) -> None:
@@ -89,6 +120,8 @@ def validate(root: Path) -> list[str]:
     for name in DIRECTORIES:
         if not (root / name).is_dir():
             errors.append(f"missing directory: {name}")
+    if (root / "game/export_presets.cfg").is_file():
+        errors.extend(web_license_errors(root))
     try:
         schema = json.loads((root / "docs/art/asset_manifest.schema.json").read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)

@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/touch_controls_test.gd
 ## PD-068: TouchSettings (Auto / On / Off, first-touch auto-enable), VirtualStick, TouchActionButton,
-## CampusTouchHud visibility/hiding by mode, SettingsPage touch_mode persistence, and touch-friendly Map/SignView.
+## slide groups (a finger sliding ← → on the minigame pads, UI-01), CampusTouchHud visibility/hiding by mode, SettingsPage touch_mode persistence, and touch-friendly Map/SignView.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_touch_controls_settings.cfg"
@@ -12,6 +12,7 @@ func run_tests() -> void:
 	TouchSettings.reset_session_touch()
 	_test_touch_settings()
 	await _test_widgets()
+	await _test_slide_group()
 	await _test_shell_integration()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -95,6 +96,63 @@ func _test_widgets() -> void:
 	check(not bar.visible, "TouchComposeBar auto-dismisses when virtual keyboard closes (e.g. Android IME Back)")
 	host.queue_free()
 	await ticks(1)
+
+
+## UI-01: a finger held on ← that slides onto → without lifting lets the first action go and presses the second;
+## lifting it lets both go. Thủ is in the group on the basketball pad; the action buttons are not.
+func _test_slide_group() -> void:
+	var pads := {
+		"res://scenes/minigames/basketball/versus_touch_hud.tscn": [&"move_left", &"move_right", &"move_down"],
+		"res://scenes/minigames/head_football/football_touch_hud.tscn": [&"hf_p1_left", &"hf_p1_right", &""],
+		"res://scenes/minigames/badminton/badminton_touch_hud.tscn": [&"bd_left", &"bd_right", &""],
+	}
+	for path: String in pads:
+		var actions: Array = pads[path]
+		var hud := (load(path) as PackedScene).instantiate() as Control
+		root.add_child(hud)
+		await ticks(1)
+		var left := hud.get_node("%LeftBtn") as TouchActionButton
+		var right := hud.get_node("%RightBtn") as TouchActionButton
+		var at := func(btn: Control) -> Vector2: return root.get_final_transform() * btn.get_global_rect().get_center()
+		var down := InputEventScreenTouch.new()
+		down.index = 0
+		down.pressed = true
+		down.position = at.call(left)
+		Input.parse_input_event(down)
+		await ticks(1)
+		check(Input.is_action_pressed(actions[0]), "%s: a finger on ← presses %s" % [hud.name, actions[0]])
+		var drag := InputEventScreenDrag.new()
+		drag.index = 0
+		drag.position = at.call(right)
+		Input.parse_input_event(drag)
+		await ticks(1)
+		check(not Input.is_action_pressed(actions[0]) and Input.is_action_pressed(actions[1]),
+				"%s: sliding onto → lets %s go and presses %s in one frame" % [hud.name, actions[0], actions[1]])
+		check(not left.is_pressed() and right.is_pressed(), "%s: → shows pressed, ← does not" % hud.name)
+		if actions[2] != &"":
+			drag.position = at.call(hud.get_node("%DownBtn"))
+			Input.parse_input_event(drag)
+			await ticks(1)
+			check(not Input.is_action_pressed(actions[1]) and Input.is_action_pressed(actions[2]),
+					"%s: sliding on to Thủ presses %s" % [hud.name, actions[2]])
+		drag.position = at.call(hud.get_node("%JumpBtn"))
+		Input.parse_input_event(drag)
+		await ticks(1)
+		var held: StringName = actions[2] if actions[2] != &"" else actions[1]
+		check(Input.is_action_pressed(held) and not (hud.get_node("%JumpBtn") as TouchActionButton).is_pressed(),
+				"%s: off the group the last button stays held; Nhảy is not in the group" % hud.name)
+		var up := InputEventScreenTouch.new()
+		up.index = 0
+		up.pressed = false
+		up.position = drag.position
+		Input.parse_input_event(up)
+		await ticks(1)
+		var any_held := false
+		for action: StringName in actions:
+			any_held = any_held or (action != &"" and Input.is_action_pressed(action))
+		check(not any_held and not left.is_pressed() and not right.is_pressed(), "%s: lifting the finger lets every action go" % hud.name)
+		hud.queue_free()
+		await ticks(1)
 
 
 func _test_shell_integration() -> void:

@@ -192,6 +192,16 @@ func _test_server() -> void:
 	await ticks(20)
 	check_eq(server.accounts.drl_count(account, DrlRules.CHECKIN, day, day + 6), 1, "A swipe reported from inside Tòa A is not counted")
 	server.lobby.room(RoomRules.PUBLIC_CODE).player_node(a_id).level_id = &""
+	# NET-16: like a round at a court, the swipe counts only at the gate.
+	var a_on_server := server.lobby.room(RoomRules.PUBLIC_CODE).player_node(a_id)
+	var player_a := a.player as Node2D
+	player_a.position = NetMovementRules.GATE + Vector2(0, -NetMovementRules.GATE_REACH - 200.0)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not NetMovementRules.is_at_gate(a_on_server.net_position)), "A walks away from the gate")
+	net_a.report_checkin()
+	await ticks(20)
+	check_eq(server.accounts.drl_count(account, DrlRules.CHECKIN, day, day + 6), 1, "A swipe reported far from the gate is not counted")
+	player_a.position = NetServer.SPAWN
+	check(await NetTestSupport.wait_until(self, func() -> bool: return a_on_server.net_position.is_equal_approx(NetServer.SPAWN)), "A walks back to the gate")
 	for i in 3:
 		net_a.report_checkin()
 		check(await NetTestSupport.wait_until(self, func() -> bool:

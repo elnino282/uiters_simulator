@@ -7,6 +7,7 @@ extends RefCounted
 ## in another place than the player is named with it (P1-5). The chat settings (P1-8) set the text size, the bubbles
 ## and whether join and leave lines show. People seated together on benches (P2-3) keep their bubbles twice as long.
 ## A clap (PD-094) shows as hands over the one who claps, unless the settings ask for fewer expressions or only friends'.
+## In a crowd the player's and friends' names always show (BubbleArranger.kept).
 ## Private messages between friends (P1-4) go through the friends channel.
 ## Every message the player sends waits in the ChatOutbox until the server confirms it (PD-097): refused, unanswered or cut
 ## off by a lost connection, it stays on the box to be sent again.
@@ -61,6 +62,7 @@ func _init(net: NetClient, panel: ChatPanel, arranger: BubbleArranger, player: C
 	panel.drop_requested.connect(outbox.drop)
 	if arranger != null:
 		arranger.source = speakers_here
+		arranger.kept = func() -> Array: return _labels_here(true)
 		arranger.listener = func() -> Vector2:
 			var me := player.call() as Player
 			return me.global_position if me != null else Vector2.INF
@@ -226,6 +228,12 @@ func _on_system(text: String) -> void:
 ## The OverheadLabels of everyone drawn in the player's level: the player, and each member here (its proxy inside a
 ## shared interior), the same members a pointer can pick (PlayerCardWiring.members_here).
 func speakers_here() -> Array:
+	return _labels_here(false)
+
+
+## The OverheadLabels drawn in the player's level, the player's own first; with `friends_only`, only the player's and
+## friends' (their names show in a crowd).
+func _labels_here(friends_only: bool) -> Array:
 	var out: Array = []
 	var player := _player.call() as Player
 	if player != null and player.is_visible_in_tree():
@@ -235,7 +243,7 @@ func speakers_here() -> Array:
 	var presence := _presence.call() as LevelPresence
 	for node in _net.room.players.get_children():
 		var member := node as RemotePlayer
-		if member == null or _net.is_me(member.peer_id):
+		if member == null or _net.is_me(member.peer_id) or (friends_only and not _friend_peers.has(member.peer_id)):
 			continue
 		if presence != null:
 			var proxy := presence.proxy_of(member.peer_id)

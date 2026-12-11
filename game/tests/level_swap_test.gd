@@ -5,6 +5,8 @@ extends SceneTreeTest
 ## lobby and is away), the campus cached in the tree but hidden and not processing (its NetLobby still processes),
 ## and M opens the campus map the cached campus lends. Back out: the interior is freed, the campus shows and runs again with the player at
 ## the Tòa A door, and no connection is doubled by binding the campus twice.
+## PERF-02: a full-screen minigame (basketball) hides and stops the level under it, its NetLobby and the NetClient still
+## processing, and closing it shows and runs the level again; the piano leaves the level on show.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const INTERIOR := "res://scenes/levels/toa_a/toa_a_f1.tscn"
@@ -22,6 +24,7 @@ func run_tests() -> void:
 	gameplay = game.gameplay
 	host = game.level_host
 	_test_definitions()
+	await _test_minigame_cover()
 	await _test_round_trip()
 	check(true, "Ran to the end")
 	game.queue_free()
@@ -37,6 +40,30 @@ func _test_definitions() -> void:
 	check(facade.level_id == &"level_toa_a" and facade.net_lobby == null and facade.campus_map == null, "The interior has no lobby and no map")
 	check(facade.spawn_point(&"entrance") != null and facade.exit_to(&"level_campus") != null, "It has an entrance spawn and a way out")
 	interior.free()
+
+
+func _test_minigame_cover() -> void:
+	var campus := host.current
+	var layer := campus.get_node("HUD") as CanvasLayer
+	var lobby := host.facade().net_lobby
+	check(game.minigames.open(&"basketball", &"court_test"), "The basketball court menu opens")
+	await ticks(2)
+	check(game.minigames.covers_screen(), "It covers the whole screen")
+	check(not (campus as CanvasItem).visible and not campus.can_process(), "The campus under it is hidden and not processing")
+	check(not layer.visible, "with its canvas layers hidden")
+	check(lobby.can_process() and game.net.can_process() and game.net.is_processing(), "Its NetLobby and the NetClient still process")
+	check(host.current == campus and host.cached == null, "The campus stays the current level")
+	game.minigames.basketball.close()
+	await ticks(2)
+	check((campus as CanvasItem).visible and campus.can_process() and layer.visible, "Closing it shows and runs the campus again")
+	check(game.gameplay.modes.is_exploring(), "and gives the controls back")
+	if game.minigames.open(&"piano", &"piano_test"):
+		await ticks(2)
+		check(not game.minigames.covers_screen() and (campus as CanvasItem).visible and campus.can_process(), "The piano leaves the campus on show")
+		game.minigames.piano.close()
+		await ticks(2)
+	else:
+		check(false, "The piano opens")
 
 
 func _connections(sig: Signal) -> int:
