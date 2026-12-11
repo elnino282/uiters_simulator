@@ -46,7 +46,8 @@
 
 	handle {
 		root * /srv
-		# index.wasm / index.pck keep their names between releases: revalidate every load (ETag -> 304).
+		# Revalidate every load (ETag -> 304): index.html names this release's files (index.<version>.wasm…,
+		# deploy/version_web.sh), so a reload gets the new client.
 		header Cache-Control "no-cache"
 		header X-Content-Type-Options "nosniff"
 		header Referrer-Policy "strict-origin-when-cross-origin"

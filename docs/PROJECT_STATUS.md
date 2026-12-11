@@ -176,7 +176,8 @@ Python). `tools/ci_local.sh` chạy cả hai trên Mac của owner; `validate.ym
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` chỉ deploy commit đã vào `main` và CI xanh (khẩn cấp: `--skip-ci "<lý do>"`, được ghi lại), dựng trên
 máy Mac, tải lên, kích hoạt và tự rollback khi Docker Compose lỗi hoặc health check hỏng; `deploy/ctl.sh rollback` cũng tự
-quay lại bản đang chạy nếu bản cũ hỏng. Mac chép bản sao lưu từ VPS mỗi ngày (`deploy/pull_backups.sh`). Mỗi deploy cập
+quay lại bản đang chạy nếu bản cũ hỏng. Trước khi đổi bản, người đang chơi được báo trước 60 giây, không mở trận hay tiết học mới
+và trận đang chơi được chờ xong (tối đa 5 phút); tên file Web theo phiên bản nên tải lại trang một lần là có bản mới. Mac chép bản sao lưu từ VPS mỗi ngày (`deploy/pull_backups.sh`). Mỗi deploy cập
 nhật site public. Bản đang chạy: xem bằng `deploy/ctl.sh status`.
 Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
