@@ -110,8 +110,14 @@ or through `SceneTransition` (opaque `#222034` stepped pixel shutter curtain in 
 `Interactable` supports custom `interact_action` (`interact_alt` = O at the Tòa B Floor 1 mini-stage exit, PD-091) and clickable `InteractionPrompt` badges. A `LevelExit` with `closed = true` plays its `dialogue` and leads nowhere (no door uses it now; an open door has no `dialogue`, because the shell plays any `dialogue` an `Interactable` carries).
 `leads_to` lists the levels behind its target (the campus Tòa C and Tòa B doors), and
 `LevelFacade.exit_to()` uses it before falling back to the level's first door, so guidance points through it.
-`enter()` places the player on the spawn (optional `facing` metadata), makes the level's camera current and reports
-the facade.
+`enter()` places the player on the spawn (optional `facing` metadata), snaps the level's camera onto the player
+(`snap_to_target()`, so no frame shows the old place), makes it current and reports the facade.
+
+**Physics interpolation (GF-02).** `physics/common/physics_interpolation` is on: bodies and the cameras that follow
+them in `_physics_process` are drawn between their last two ticks, so the view scrolls smoothly above 60 Hz. Code that
+moves a body at once calls `reset_physics_interpolation()` after it (`LevelFacade.place_player`, `Player.sit_at` and
+`stand_up`, `SpawnSpread.step_aside`). Nodes moved in `_process` are `PHYSICS_INTERPOLATION_MODE_OFF`: `RemotePlayer`,
+`PlayerProxy` and the table-tennis SubViewport; Controls (every minigame screen and its children) are OFF by default.
 
 **Level cache (PD-049).** A `keep_loaded` level being left (the campus) stays in the tree, hidden, with processing
 disabled, so its bodies and areas leave physics and its canvas layers hide; its `NetLobby` keeps processing, so the

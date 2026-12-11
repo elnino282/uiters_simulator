@@ -4,7 +4,8 @@ extends Node
 ## start of the game). enter() moves through a door to a level by ID (LevelDefinition): a `keep_loaded` level being
 ## left (the campus) stays cached in the tree, hidden and not processing, so its collision leaves physics but its
 ## NetLobby, set to process on its own, keeps the room and its RPC paths (PD-049); other levels are freed. Each
-## arrival places the player on the door's spawn, makes the level's camera current and reports the LevelFacade.
+## arrival places the player on the door's spawn, snaps the level's camera onto the player, makes it current and reports
+## the LevelFacade.
 ## The cached level lends its map (away_map): inside a building the campus map still opens, its pin where the
 ## player left the campus (owner, 2026-12-08).
 
@@ -90,6 +91,9 @@ func _arrive() -> LevelFacade:
 		push_error("LevelHost: %s has no LevelFacade child" % current.scene_file_path)
 		return null
 	if level_facade.camera != null:
+		# GF-04: on the player before the first frame, not one physics tick (and one interpolated slide) later.
+		if level_facade.camera.has_method(&"snap_to_target"):
+			level_facade.camera.call(&"snap_to_target")
 		level_facade.camera.make_current()
 	level_loaded.emit(level_facade)
 	return level_facade

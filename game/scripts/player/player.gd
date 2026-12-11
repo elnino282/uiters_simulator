@@ -52,6 +52,7 @@ func sit_at(at: Vector2, raise: float = 0.0) -> void:
     ($CollisionShape2D as CollisionShape2D).set_deferred(&"disabled", true)
     global_position = at
     paperdoll().position.y = -raise
+    reset_physics_interpolation()
     paperdoll().sitting = true
     paperdoll().set_facing(&"up")
 
@@ -60,6 +61,7 @@ func sit_at(at: Vector2, raise: float = 0.0) -> void:
 func stand_up(at: Vector2) -> void:
     global_position = at
     paperdoll().position.y = 0.0
+    reset_physics_interpolation()
     paperdoll().sitting = false
     ($CollisionShape2D as CollisionShape2D).set_deferred(&"disabled", false)
 
