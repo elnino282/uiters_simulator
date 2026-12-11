@@ -811,7 +811,6 @@ func _build_profile() -> Control:
 		toggle.theme_type_variation = &"OnlineToggle"
 		toggle.tooltip_text = "Bạn bè thấy tên Discord của bạn trên thẻ khi bấm vào nhân vật" if on \
 				else "Không ai trong game thấy tên Discord của bạn"
-		toggle.add_theme_font_size_override(&"font_size", 9)
 		toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		toggle.touch_hit_enabled = _touch_enabled
 		toggle.pressed.connect(func() -> void:
