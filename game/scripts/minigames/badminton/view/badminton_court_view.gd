@@ -74,6 +74,10 @@ var practice: bool = false
 ## Whether the ring and the touch's word are on show.
 var in_reach: bool = false
 var touch_cue: bool = false
+## Draw-only shifts of the shuttle and of each seat's athlete from where the match has them (an online match fades a
+## late snapshot's correction with them, NET-05); zero otherwise.
+var shuttle_offset := Vector2.ZERO
+var athlete_offsets: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var shown_shuttle: Vector2
 var ticks: int = 0
 var hold: int = 0
@@ -152,6 +156,8 @@ func bind(model: BadmintonMatch, with_effects: bool, reduced: bool) -> void:
 	sim.event.connect(_on_event)
 	effects = with_effects
 	reduced_motion = reduced
+	shuttle_offset = Vector2.ZERO
+	athlete_offsets = [Vector2.ZERO, Vector2.ZERO]
 	ticks = 0
 	hold = 0
 	shake = 0
@@ -199,10 +205,11 @@ func advance() -> void:
 		shuttle_frame = BadmintonArt.direction(sim.velocity)
 	_hot_trail = maxi(_hot_trail - 1, 0)
 	callout_age = mini(callout_age + 1, CALLOUT_TICKS)
-	_from = _to if _to.distance_to(sim.shuttle) <= SNAP_DISTANCE else sim.shuttle
-	_to = sim.shuttle
+	var shuttle := sim.shuttle + shuttle_offset
+	_from = _to if _to.distance_to(shuttle) <= SNAP_DISTANCE else shuttle
+	_to = shuttle
 	_advanced_on = Engine.get_physics_frames()
-	shown_shuttle = sim.shuttle.round()
+	shown_shuttle = shuttle.round()
 	if effects and not reduced_motion and sim.phase == Phase.RALLY and sim.velocity.length() > TRAIL_SPEED:
 		trail.append(shown_shuttle)
 		if trail.size() > TRAIL:
@@ -222,7 +229,7 @@ func advance() -> void:
 				reaction = &"celebrate" if sim.point_winner == coached_seat and i == coached_seat else &""
 			else:
 				reaction = &"celebrate" if sim.point_winner == i else &"stun"
-		athletes[i].present(sim.players[i], sim.params, reaction, sim.phase == Phase.SERVE and sim.server == i, sim.hit_at)
+		athletes[i].present(sim.players[i], sim.params, reaction, sim.phase == Phase.SERVE and sim.server == i, sim.hit_at, athlete_offsets[i])
 	shuttle_node.queue_redraw()
 	fx_node.queue_redraw()
 	queue_redraw()

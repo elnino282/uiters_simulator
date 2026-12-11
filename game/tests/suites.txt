@@ -58,7 +58,7 @@ suite | 7 | --script res://tests/badminton_balance_test.gd | Badminton balance, 
 suite | 3 | --fixed-fps 60 --script res://tests/badminton_prototype_test.gd | Badminton playtest scene (keys, flow, records, feel; PD-074)
 suite | 3 | --fixed-fps 60 --script res://tests/badminton_campus_test.gd | Badminton on campus (courts, entry, menus, match, result, server score; PD-074)
 suite | 1 | --fixed-fps 60 --script res://tests/badminton_touch_test.gd | Badminton touch controls (HUD, layout, real InputMap driving, anti-stuck release, PC parity; PD-068/PD-074)
-suite | 1 | --script res://tests/badminton_netcode_test.gd | Badminton netcode over a simulated link (snapshot, forfeit, lobby, prediction, whole match; PD-101)
+suite | 1 | --script res://tests/badminton_netcode_test.gd | Badminton netcode over a simulated link (snapshot, forfeit, lobby, prediction, whole match, smoothing and delay; PD-101)
 suite | 3 | --fixed-fps 60 --script res://tests/badminton_online_test.gd | Badminton online with a real server (lobby, match, forfeit, saved result, shell, lost connection; PD-101)
 suite | 13 | --script res://tests/pool_physics_test.gd | Pool physics (table, rack, shot numbers, energy, 1000 breaks, repeatable, snapshot, follow and draw, side spin, pockets, aim; PD-102)
 suite | 1 | --script res://tests/pool_perf_test.gd | Pool performance (work of a break, time of a tick; PD-102)

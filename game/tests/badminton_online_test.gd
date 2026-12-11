@@ -267,6 +267,8 @@ func _test_shell() -> void:
 	var found := server.match_hub.badminton.match_at("UIT", COURT)
 	var tick := screen.sim.ticks
 	check(await _wait(func() -> bool: return screen.sim.ticks > tick + 30) and absi(screen.sim.ticks - found.sim.ticks) < 30, "The view follows the server")
+	var chip := screen.get_node("%OnlineChip") as Label
+	check(chip.visible and chip.text == VersusHud.DELAY_FORMAT % screen.client.delay_ms() and screen.client.delay_ms() >= 0, "The chip under the strip says the delay (%s)" % chip.text)
 	found.sim.countdown_left = 1
 	await _wait(func() -> bool: return screen.sim.phase == Phase.SERVE or screen.sim.phase == Phase.RALLY)
 	found.sim.put_in_play(Vector2(200, 40), Vector2.ZERO, 1)

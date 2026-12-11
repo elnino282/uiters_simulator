@@ -103,8 +103,8 @@ func setup(assets: BadmintonArt, seat: int, look: AvatarLook) -> void:
 
 
 ## Shows `p` this tick. `serving`: it holds the shuttle for a serve. `aim`: where its racket met the shuttle (the
-## racket points there for a moment after contact).
-func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, serving: bool, aim: Vector2) -> void:
+## racket points there for a moment after contact). `offset`: drawn that far from where the match has it.
+func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, serving: bool, aim: Vector2, offset := Vector2.ZERO) -> void:
 	_clock += 1
 	var airborne := p.feet.y < BadmintonMatch.FLOOR
 	_air_ticks = _air_ticks + 1 if airborne else 0
@@ -164,7 +164,7 @@ func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, 
 	racket.region_rect = art.part_region("racket", racket_frame)
 	racket.position = hand - VersusArt.vector(art.part("racket").get("pivot", [0, 0]))
 	from_position = to_position
-	to_position = p.feet
+	to_position = p.feet + offset
 	if not _placed or from_position.distance_to(to_position) > SNAP_DISTANCE:
 		from_position = to_position
 		_placed = true
