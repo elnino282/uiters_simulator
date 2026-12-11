@@ -261,7 +261,7 @@ func _test_rules() -> void:
 ## timing is taken; a full combo with no notes, with notes out of time, on other keys, or one note short is refused.
 func _test_sent_notes() -> void:
 	var game := PianoScoreGame.new()
-	var id := &"song_fur_elise"
+	var id := &"song_ode_to_joy_v2"
 	var chart := PianoChart.load_song(id)
 	for difficulty: StringName in [&"easy", &"hard"]:
 		var key := PianoChart.board_key(id, difficulty)
