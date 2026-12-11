@@ -758,7 +758,8 @@ Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_tes
 
 **Buses** (`default_bus_layout.tres`): Master, `Music`, `SFX`, `Piano`; the Cài đặt sliders set them. `UiAudio` (in
 the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door, and watches every button
-under the HUD; `ClassroomAudio` (a child of `ClassroomScreen`) plays the lesson's projector, last-seconds ticks and
+under the HUD; the shell plays a `LevelExit`'s own `sound` when the player goes through it (stairs and lifts have
+none). `ClassroomAudio` (a child of `ClassroomScreen`) plays the lesson's projector, last-seconds ticks and
 right/wrong cues. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl}_sfx.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
@@ -769,8 +770,9 @@ the screen), from a pool that counts ticks instead of asking the players, with o
 balls rolling under them and silence at rest. It is written for the Web build's Sample playback: the sounds are
 registered as samples when the table opens, their levels leave headroom for a break since nothing limits the sum,
 and nothing loops, because the Web audio driver repeats a looping sample by starting it again on the browser's
-`ended` event, with a gap each time round ([POOL.md](POOL.md) §8). The other games' loops (`VersusAudio` crowd and
-music) still loop that way.
+`ended` event, with a gap each time round ([POOL.md](POOL.md) §8). `VersusAudio` registers its cues and loops as
+samples in `setup()` too; its crowd is two players that cross-fade before the file ends, so it has no gap; its music
+still loops that way.
 
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in
