@@ -177,7 +177,7 @@ không dùng hình, âm thanh, bố cục hay tên của nó.
 | `pingpong_audio_test` | Chỉ có tiếng vợt và tiếng bàn, file bắt đầu và kết thúc ở 0, hai bản thu vợt to bằng nhau, cú mạnh to và cao hơn, lệch đúng bên, một trận chỉ phát hai tiếng đó, im khi tạm dừng |
 | `pingpong_view_test` | Phép chiếu của camera, con trỏ lên mặt phẳng vợt, độ lắc; con trỏ đi thẳng lên thì bóng đi thẳng; lớp 3D theo hệ số phóng nguyên của cửa sổ, không làm mịn, màu trong bảng, vợt nghiêng theo cú vung, vệt bóng, bóng đổ, chớp chạm |
 | `pingpong_prototype_test` | Scene chơi thử qua đầu vào thật: sân 3D, vợt dưới chuột, giao bóng, máy trả bóng, tạm dừng, ngón tay, kết quả, trận thứ hai |
-| `pingpong_campus_test` | Bốn điểm vào ở tầng 2, các màn, trang Cách chơi, trận có mặt hai bên, tạm dừng, kết quả, gửi và nhận điểm `pingpong_npc`, luật kiểm tra của server |
+| `pingpong_campus_test` | Bốn điểm vào ở tầng 2, các màn, trang Cách chơi, trận có mặt hai bên, tạm dừng, kết quả, gửi và nhận điểm `pingpong_npc`, luật kiểm tra của server; với server thật: đứng ngoài bàn bị từ chối, điểm không hợp lệ bị từ chối, trận hợp lệ được lưu và cộng ĐRL |
 
 ## 11. Hình ảnh
 
