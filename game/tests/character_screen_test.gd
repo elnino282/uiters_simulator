@@ -137,6 +137,13 @@ func _test_shell_flow() -> void:
 	check_eq((creator.get_node("%NameInput") as LineEdit).text, "Minh Anh", "with the account's name")
 	creator.pick(&"hair_style", &"ponytail")
 	creator.pick(&"hair_colour", &"hair_dark_brown")
+	# SEC-04: the server refuses a name posing as Hệ thống, and the creator says why (not the form rule).
+	(creator.get_node("%NameInput") as LineEdit).text = "He Thong"
+	(creator.get_node("%Continue") as Button).pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (creator.get_node("%Status") as Label).text == RoomRules.NOT_ALLOWED_TEXT),
+			"A name posing as Hệ thống is refused with its own text")
+	check(creator.visible and not (creator.get_node("%Continue") as Button).disabled, "and the creator stays open")
+	(creator.get_node("%NameInput") as LineEdit).text = "Minh Anh"
 	var rooms_seen := [false]
 	var watch := func() -> void: rooms_seen[0] = rooms_seen[0] or game.room_screen.visible
 	process_frame.connect(watch)

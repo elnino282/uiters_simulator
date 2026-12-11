@@ -1,8 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/guidance_test.gd
-## Guidance (PD-037) in isolation: ObjectivePointer ("!" on screen, 8-direction edge arrow off screen), InteractHints
-## (icons near the player, none on the guided target), the bitmaps, the quest HUD's 4 s peek, the tour of the play spots
-## and An's court offer held back at the piano (ONB-04).
+## Guidance (PD-037) in isolation: ObjectivePointer ("!" on screen, 8-direction edge arrow off screen, a route of
+## waypoints, MAP-01), InteractHints (icons near the player, none on the guided target), the bitmaps, the quest HUD's
+## 4 s peek, the tour of the play spots and An's court offer held back at the piano (ONB-04).
 
 const SCREEN := Vector2(640, 360)
 const SAFE := Rect2(8, 8, 624, 344)
@@ -16,6 +16,7 @@ func run_tests() -> void:
 	root.add_child(ui)
 	await _test_pointer()
 	await _test_arrow_avoids_panels()
+	_test_route()
 	await _test_hints()
 	_test_bitmaps()
 	_test_hud_peek_default()
@@ -78,6 +79,57 @@ func _test_pointer() -> void:
 	idle.refresh()
 	check_eq(idle.shown, ObjectivePointer.Shown.NONE, "No target shows nothing")
 	idle.free()
+
+
+## MAP-01: the straight line from gate A to the Tòa A door ran into a hedge. With a route the arrow points at the
+## nearest waypoint the follower has not passed (even on screen: there is nothing to press E on there); reaching one
+## passes it and every one before it; once all are behind, the target gets its "!" again.
+func _test_route() -> void:
+	var pointer := _pointer_at(Vector2(320, -900))
+	var follower := Node2D.new()
+	follower.position = Vector2(300, 180)
+	root.add_child(follower)
+	var a := Node2D.new()
+	a.position = Vector2(100, 180)
+	var b := Node2D.new()
+	b.position = Vector2(320, -300)
+	var c := Node2D.new()
+	c.position = Vector2(320, -700)
+	for point in [a, b, c]:
+		root.add_child(point)
+	pointer.set_route([a, b, c] as Array[Node2D])
+	pointer.refresh()
+	check(pointer.aim() == pointer.target, "No follower: the route is ignored")
+	pointer.follower = follower
+	pointer.refresh()
+	check(pointer.aim() == a, "The arrow points at the nearest waypoint not passed")
+	check_eq(pointer.shown, ObjectivePointer.Shown.ARROW, "A waypoint on screen gets the arrow, not the !")
+	check_eq(pointer.arrow_direction, Vector2i(-1, 0), "The arrow points towards the waypoint")
+	follower.position = Vector2(130, 180)
+	pointer.refresh()
+	check(pointer.passed == 1 and pointer.aim() == b, "Within reach the waypoint is passed and the next one is aimed at")
+	check_eq(pointer.arrow_direction, Vector2i(0, -1), "The arrow turns to the next waypoint")
+	follower.position = Vector2(300, -400)
+	pointer.refresh()
+	check(pointer.aim() == b, "Nearest of the waypoints left: b, not c")
+	follower.position = Vector2(320, -600)
+	pointer.refresh()
+	check(pointer.passed == 1 and pointer.aim() == c, "Closer to c than to b: the arrow points at c")
+	pointer.set_route([a, b, c] as Array[Node2D])
+	check_eq(pointer.passed, 1, "Setting the same route again keeps what was passed")
+	follower.position = Vector2(320, -680)
+	pointer.refresh()
+	check(pointer.passed == 3 and pointer.aim() == pointer.target, "Reaching c passes b too: the arrow points at the target")
+	pointer.set_route([c] as Array[Node2D])
+	check_eq(pointer.passed, 0, "Another route starts again")
+	pointer.set_route([] as Array[Node2D])
+	pointer.target.position = Vector2(300, 200)
+	follower.position = Vector2(320, 180)
+	pointer.refresh()
+	check_eq(pointer.shown, ObjectivePointer.Shown.MARK, "No route: the target on screen gets its ! as before")
+	for node in [follower, a, b, c]:
+		node.free()
+	_free_pointer(pointer)
 
 
 ## Owner playtest 2026-11-12: after the gate the arrow sat under the quest card. It now slides along its edge out of

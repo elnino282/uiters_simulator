@@ -1,19 +1,34 @@
 # Từ bị lọc trong chat (G2c): mỗi dòng một từ, chữ thường. Server so khớp nguyên từ, không phân biệt hoa thường,
 # và thay bằng ***. Danh sách khởi đầu ngắn; chủ dự án bổ sung.
+# Server bỏ qua ký tự ẩn, dấu chấm chen giữa chữ (v.l), chữ lặp (vlll) và chữ Kirin/Hy Lạp giống chữ Latin. Từ viết
+# không dấu (vl) bắt cả các dạng có dấu của nó; từ có dấu (lồn) chỉ bắt khi đúng dấu, để "lon bia" không bị che.
 đm
 dm
 đcm
+dmm
+đmm
 dcm
+dkm
+đkm
 vcl
 vkl
 vl
+vler
+clm
+clgt
 đéo
+đell
 đếch
 địt
+djt
+đjt
 lồn
+loz
 cặc
 buồi
 đĩ
 fuck
+fck
+fuk
 shit
 bitch

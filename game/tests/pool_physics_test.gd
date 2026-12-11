@@ -3,6 +3,8 @@ extends SceneTreeTest
 ## The pool table's physics (PD-102): the table and the rack, a shot as whole numbers, energy, a thousand breaks
 ## without a ball passing through another or leaving the table, repeatability and the snapshot, follow, stop and
 ## draw, side spin off a cushion, the pockets and their jaws, and the aiming geometry against the simulation.
+## It prints PoolSimHash's fingerprint of a hundred breaks, to compare with the Linux server's and the browser's
+## (QA-03); `-- --hash` runs only that.
 
 const TABLE: PoolTable = preload("res://data/minigames/pool/table.tres")
 const PARAMS: PoolParams = preload("res://data/minigames/pool/match.tres")
@@ -12,6 +14,9 @@ const REST_TICKS := 900
 
 
 func run_tests() -> void:
+	if OS.get_cmdline_user_args().has("--hash"):
+		_sim_hash()
+		return
 	_table()
 	_rack()
 	_shot_numbers()
@@ -27,6 +32,7 @@ func run_tests() -> void:
 	_jaws()
 	_aim()
 	_copy()
+	_sim_hash()
 	check(true, "Ran to the end")
 
 
@@ -473,3 +479,13 @@ func _copy() -> void:
 	for tick in 60:
 		first.step()
 	check(first.to_bytes() == second.to_bytes(), "Both end the same")
+
+
+## The fingerprint of a hundred breaks: printed, and the same when worked out again.
+func _sim_hash() -> void:
+	var line := PoolSimHash.report()
+	print(line)
+	var value := line.get_slice(": ", 1).get_slice(" ", 0)
+	check(value.length() == 64 and value.is_valid_hex_number(), "The hash is SHA-256 in hex (%s)" % value)
+	check_eq(PoolSimHash.compute(3), PoolSimHash.compute(3), "The same breaks give the same hash")
+	check(PoolSimHash.compute(3) != PoolSimHash.compute(4), "Another break changes it")

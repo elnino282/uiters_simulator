@@ -17,6 +17,8 @@ extends RefCounted
 
 signal match_finished(court_id: StringName, summary: Dictionary)
 signal closed
+## Cài đặt in a match screen's pause (VersusPause): the shell opens the page over the match (MENU-02).
+signal settings_requested
 signal notice(text: String)
 
 const SCENE_DIR := "res://scenes/minigames/badminton/"
@@ -245,6 +247,20 @@ func _on_room_joined(_code: String) -> void:
 	_match.refused.connect(_on_refused)
 
 
+## The player goes on without a server (ConnectionScreen's Xem thử trường): a match on show is over (Về sân only),
+## a lobby is left for Kiểu đấu with a notice, as when the room is joined again.
+func went_offline() -> void:
+	_match = null
+	if is_online_match():
+		_client = null
+		(screen as BadmintonVersusScreen).show_gone()
+	elif _in_lobby:
+		_in_lobby = false
+		notice.emit(LOBBY_GONE)
+		if is_open():
+			_show_modes()
+
+
 ## The connection is gone. The screens stay (the connection screen covers them) until the room is joined again.
 func _on_disconnected() -> void:
 	_match = null
@@ -379,3 +395,5 @@ func _swap(next: Control) -> void:
 	screen = next
 	if next != null:
 		host.add_child(next)
+		if next.has_signal(&"settings_requested"):
+			next.connect(&"settings_requested", settings_requested.emit)

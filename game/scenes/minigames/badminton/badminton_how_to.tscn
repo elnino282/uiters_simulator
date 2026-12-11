@@ -15,7 +15,7 @@ standalone = true
 visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Left/Jump/Row"]
-text = "Nhảy · Smash trên không"
+text = "Nhảy · Đập cầu trên không"
 
 [node name="Name" parent="Panel/Rows/Columns/Left/Shoot/Row"]
 text = "Đánh · Giao cầu"
@@ -48,7 +48,7 @@ text = "Giữ Phải + Đánh : Bỏ nhỏ sát lưới"
 text = "II (góc trên phải) : Tạm dừng"
 
 [node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
-text = "Đánh : Đánh · Giao cầu · Nhảy : Smash"
+text = "Đánh : Đánh · Giao cầu · Nhảy : Đập cầu"
 
 [node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Trượt : Lao cứu cầu thấp (tốn thể lực)"

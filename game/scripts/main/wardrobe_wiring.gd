@@ -203,20 +203,26 @@ func _on_profile_saved(display_name: String, account_major: String, account_avat
 
 
 func _on_profile_refused(reason: LoginRules.Refusal) -> void:
+	var text := LoginRules.refusal_text(reason)
+	if reason == LoginRules.Refusal.BAD_NAME:
+		# A name of the right form was refused for a blocked word or for posing as Hệ thống (RoomRules.is_allowed_name).
+		# Mặc ngay and the wardrobe send the account's name; the character screen sends the typed one.
+		var sent_name := online.display_name if _wearing or _saving_look or wardrobe.visible else character.typed_name()
+		text = RoomRules.name_refusal_text(sent_name)
 	# The wardrobe saves when it closes (G12d), Mặc ngay at once: a refused look is told in a notice.
 	if _wearing:
 		_wearing = false
-		toast.show_message(LoginRules.refusal_text(reason))
+		toast.show_message(text)
 		return
 	if _saving_look:
 		_saving_look = false
-		wardrobe.show_refusal(LoginRules.refusal_text(reason))
-		toast.show_message(LoginRules.refusal_text(reason))
+		wardrobe.show_refusal(text)
+		toast.show_message(text)
 		return
 	if wardrobe.visible:
-		wardrobe.show_refusal(LoginRules.refusal_text(reason))
+		wardrobe.show_refusal(text)
 	else:
-		character.show_refusal(LoginRules.refusal_text(reason))
+		character.show_refusal(text)
 
 
 ## The server's progress (after login and after each reported event) and the look that goes with it.

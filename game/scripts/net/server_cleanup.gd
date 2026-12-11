@@ -1,0 +1,30 @@
+class_name ServerCleanup
+extends RefCounted
+## Hourly upkeep of the accounts database (DATA-04): drops the melody letters older than PianoLetter.LIFE_SECONDS and
+## the login sessions that have expired, also when nobody sends a letter or logs in. NetServer ticks it on
+## `physics_frame`; the first tick after a start runs it at once.
+
+## Seconds between two runs.
+const INTERVAL_SECONDS := 3600
+
+var accounts: AccountStore
+## Unix seconds (tests replace it).
+var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+## Unix seconds of the last run; 0 before the first.
+var _last_run := 0
+
+
+func _init(store: AccountStore) -> void:
+	accounts = store
+
+
+func tick() -> void:
+	var now := int(clock.call())
+	if now - _last_run >= INTERVAL_SECONDS:
+		run(now)
+
+
+func run(now: int) -> void:
+	_last_run = now
+	accounts.drop_letters_before(now - PianoLetter.LIFE_SECONDS)
+	accounts.drop_expired_sessions(now)

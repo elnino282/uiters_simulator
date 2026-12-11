@@ -333,6 +333,7 @@ prompt = "Xuống tầng 1"
 target_level = &"level_toa_a"
 target_spawn = &"stair_3"
 transition = true
+sound = &""
 metadata/note = "Stair 3 down to floor 1 (v8 0:00, 2:08): the way out (exits[0])."
 
 [node name="Stair1Down" parent="." instance=ExtResource("4_exit")]
@@ -342,6 +343,7 @@ prompt = "Xuống tầng 1"
 target_level = &"level_toa_a"
 target_spawn = &"stair_1"
 transition = true
+sound = &""
 metadata/note = "Stair 1 down to floor 1, beside the fire point (v8 0:29)."
 
 [node name="Stair3Up" parent="." instance=ExtResource("9_inspect")]

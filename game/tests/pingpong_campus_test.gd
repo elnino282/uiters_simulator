@@ -167,6 +167,8 @@ func _test_match() -> void:
 	await tap_action(&"pause")
 	var pause := live.get_node("VersusPause") as Control
 	check(live.page == Page.PAUSED and pause.visible, "Esc pauses the match")
+	await PauseSettingsCheck.check_over_match(self, game, pause, "Table tennis")
+	check_eq(live.page, Page.PAUSED, "Table tennis: the match is still paused after Cài đặt")
 	await _press(pause.get_node("%Resume"))
 	check_eq(live.page, Page.LIVE, "Tiếp tục goes on")
 	live.game.stats[0].strokes = 31

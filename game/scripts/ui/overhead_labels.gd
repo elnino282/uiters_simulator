@@ -6,7 +6,7 @@ extends Node2D
 ## A new message pushes the previous one up, its text in the secondary colour (two at most; no alpha, UI_STYLE.md
 ## section 1); each hides after its time, longer for longer lines.
 ## BubbleArranger may lift the bubbles clear of other characters' (the tail then runs down to the head) or fold them
-## to "…" in a crowd. clap() shows the clapping hands between the name and the bubble for CLAP_SECONDS. Presentation only; it draws above the world (z_index) and takes no input.
+## to "…" in a crowd, and hide the name in a crowd of name tags (set_name_hidden). clap() shows the clapping hands between the name and the bubble for CLAP_SECONDS. Presentation only; it draws above the world (z_index) and takes no input.
 
 const GAP := 2.0
 const BUBBLE_MAX_WIDTH := 160.0
@@ -44,6 +44,8 @@ var _year: int = 0
 var _text: String = ""
 var _lift: float = 0.0
 var _collapsed: bool = false
+## The name, badge and title are hidden in a crowd (BubbleArranger); they keep their place.
+var _name_hidden: bool = false
 ## The stack of bubbles as it stands unlifted, local to this node: what BubbleArranger lays out.
 var _stack_rect: Rect2 = Rect2()
 ## Where the tail meets the head (the bottom of the bubbles when they are not lifted).
@@ -59,7 +61,6 @@ var _tail: Node2D
 
 
 func _ready() -> void:
-	_tag.visible = not _tag.text.is_empty()
 	_bubble.hide()
 	_older.hide()
 	# The tail draws after the bubbles so it covers the bubble's bottom border where they meet.
@@ -73,7 +74,6 @@ func _ready() -> void:
 
 func set_display_name(text: String) -> void:
 	_tag.text = text
-	_tag.visible = not text.is_empty()
 	_layout()
 
 
@@ -101,18 +101,32 @@ func year() -> int:
 
 
 func display_name() -> String:
-	return _tag.text if _tag.visible else ""
+	return _tag.text
 
 
-## The name tag with its badge and title, local to this node (empty without a name): the [E] prompt stays above it.
+## The name tag with its badge and title, local to this node (empty without a name), hidden or not: the [E] prompt
+## stays above it.
 func tag_rect() -> Rect2:
-	if not is_node_ready() or not _tag.visible:
+	if not is_node_ready() or _tag.text.is_empty():
 		return Rect2()
 	var rect := _tag.get_rect()
-	for part: Control in [_badge, _title]:
-		if part.visible:
-			rect = rect.merge(part.get_rect())
+	if _year > 0:
+		rect = rect.merge(_badge.get_rect())
+	if not _title.text.is_empty():
+		rect = rect.merge(_title.get_rect())
 	return rect
+
+
+## Hides the name, its badge and title (BubbleArranger, in a crowd of name tags); the bubbles keep their place.
+func set_name_hidden(on: bool) -> void:
+	if on != _name_hidden:
+		_name_hidden = on
+		_layout()
+
+
+## Whether the name shows over the head (it has one and a crowd does not hide it).
+func name_shown() -> bool:
+	return not _tag.text.is_empty() and not _name_hidden
 
 
 ## Shows `text` in a bubble, `scale` times its usual time; a bubble already showing moves up, the one above it goes.
@@ -225,21 +239,25 @@ func _layout() -> void:
 	if not is_node_ready():
 		return
 	var top := -GAP
-	if _tag.visible:
+	var named := not _tag.text.is_empty()
+	_tag.visible = named and not _name_hidden
+	if named:
 		_tag.reset_size()
 		_tag.size.x = _even(_tag.size.x)
 		_tag.position = Vector2(-_tag.size.x / 2.0, top - _tag.size.y)
 		top = _tag.position.y - GAP
-	_badge.visible = _tag.visible and _year > 0
-	if _badge.visible:
+	var badged := named and _year > 0
+	_badge.visible = badged and not _name_hidden
+	if badged:
 		# The badge and the tag are centred together; the badge sits level with the tag's middle.
 		var badge_w := _badge.texture.get_width()
 		_tag.position.x += floorf((badge_w + BADGE_GAP) / 2.0)
 		_badge.size = Vector2(badge_w, _badge.texture.get_height())
 		_badge.position = Vector2(_tag.position.x - BADGE_GAP - badge_w,
 				_tag.position.y + floorf((_tag.size.y - _badge.size.y) / 2.0))
-	_title.visible = _tag.visible and not _title.text.is_empty()
-	if _title.visible:
+	var titled := named and not _title.text.is_empty()
+	_title.visible = titled and not _name_hidden
+	if titled:
 		_title.reset_size()
 		_title.size.x = _even(_title.size.x)
 		# No gap: the title sits on the name like a ribbon.

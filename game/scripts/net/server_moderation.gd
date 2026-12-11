@@ -6,6 +6,9 @@ extends RefCounted
 ## (ServerMeets) or into a match (ServerMatches), and those waiting end at once (cut). The blocker lifts it from the Bạn bè tab. A report is saved with the latest lines of the room's
 ## chat for the owner, who reads them and mutes or bans with the moderation CLI; the server only reads those mutes
 ## and bans (ServerChat, ServerLogin). Players are told through the friends channel's events.
+## OPS-02: a ban written while the player is online ends its connection at the next check (tick, every
+## ModerationRules.BAN_CHECK_SECONDS), and meanwhile it invites nobody (is_banned). Reports of the same pair within
+## MERGE_SECONDS make one row, and a reporter has at most MAX_OPEN_REPORTS open ones.
 
 var net: NetFriends
 var accounts: AccountStore
@@ -18,12 +21,16 @@ var name_of: Callable
 var list_changed: Callable = func(_account: int) -> void: pass
 ## Called with two peers when one blocks the other: what waits between them ends (NetServer sets it).
 var cut: Callable = func(_a: int, _b: int) -> void: pass
+## Called with a peer whose account is banned: NetServer closes its connection.
+var kick: Callable = func(_peer: int) -> void: pass
 ## Unix seconds, and seconds for the rate (tests replace them).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var uptime: Callable = RemotePlayer.now
 var _reports := RateLimit.new(ModerationRules.REPORT_RATE, ModerationRules.REPORT_BURST)
 ## account → the accounts it has a block with (either way), loaded when first needed.
 var _ties: Dictionary[int, Array] = {}
+## Uptime of the next ban check.
+var _next_ban_check: float = 0.0
 
 
 func _init(net_friends: NetFriends, store: AccountStore, server_login: ServerLogin, server_chat: ServerChat,
@@ -63,6 +70,24 @@ func muted_until(peer_id: int) -> int:
 	return maxi(int(row.get("chat_muted_until", 0)), int(row.get("banned_until", 0)))
 
 
+## Whether the peer's account is banned now (a ban the CLI wrote after its login).
+func is_banned(peer_id: int) -> bool:
+	var account := login.account_of(peer_id)
+	return account != 0 and int(accounts.player(account).get("banned_until", 0)) > int(clock.call())
+
+
+## Every frame (NetServer); every BAN_CHECK_SECONDS it reads the bans of the logged-in players and kicks the banned ones,
+## who then cannot log in again until the ban ends (ServerLogin).
+func tick() -> void:
+	var now := float(uptime.call())
+	if now < _next_ban_check:
+		return
+	_next_ban_check = now + ModerationRules.BAN_CHECK_SECONDS
+	for peer in login.logged_in_peers():
+		if is_banned(peer):
+			kick.call(peer)
+
+
 ## The peer blocks the member `target` of its room.
 func block(peer_id: int, target: int) -> void:
 	var me := login.account_of(peer_id)
@@ -92,7 +117,8 @@ func unblock(peer_id: int, other: int) -> void:
 
 
 ## The peer reports the member `target` of its room for `reason` (ModerationRules.Reason); the room's latest chat
-## lines go with it.
+## lines go with it. An open report of the same pair from the last MERGE_SECONDS takes the new lines instead of a new
+## row (keeping its reason); a reporter with MAX_OPEN_REPORTS open reports is refused until the owner handles some.
 func report(peer_id: int, target: int, reason: int) -> void:
 	var me := login.account_of(peer_id)
 	var other := _member_account(peer_id, target)
@@ -103,7 +129,17 @@ func report(peer_id: int, target: int, reason: int) -> void:
 		net.send_refused(peer_id, FriendRules.Refusal.TOO_FAST)
 		return
 	var code: String = room_of.call(peer_id)
-	accounts.add_report(me, other, reason, code, JSON.stringify(chat.history(code)), int(clock.call()))
+	var now := int(clock.call())
+	var earlier := accounts.open_report(me, other, now - ModerationRules.MERGE_SECONDS)
+	if not earlier.is_empty():
+		var kept: Variant = JSON.parse_string(str(earlier.context_json))
+		accounts.set_report_context(int(earlier.id), JSON.stringify(ModerationRules.merge_context(
+				kept if kept is Array else [], chat.history(code))))
+	elif accounts.open_report_count(me) >= ModerationRules.MAX_OPEN_REPORTS:
+		net.send_refused(peer_id, FriendRules.Refusal.TOO_FAST)
+		return
+	else:
+		accounts.add_report(me, other, reason, code, JSON.stringify(chat.history(code)), now)
 	net.send_event(peer_id, "reported", str(name_of.call(target)))
 
 

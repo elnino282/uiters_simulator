@@ -23,7 +23,8 @@ extends Node
 ## Friends (G10, PD-058): ServerFriends is the only writer of friendships; a player's friends who are online get
 ## their lists again when it enters a room or its connection ends.
 ## Moderation (PD-084): ServerModeration saves blocks and reports; a block keeps two players' chat, friend requests
-## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login.
+## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login; a ban
+## also ends an online player's connection within a minute (OPS-02).
 ## Discord linking (PD-105): ServerDiscord links a player's Discord account through DiscordOAuth; Discord's redirect
 ## reaches HttpCallbackServer on `--http-port`, behind Caddy.
 
@@ -84,6 +85,8 @@ var friends: ServerFriends
 var meets: ServerMeets
 var moderation: ServerModeration
 var piano_mail: ServerPianoMail
+## Drops old letters and expired sessions every hour (DATA-04).
+var cleanup: ServerCleanup
 var daily: ServerDaily
 var drl: ServerDrl
 ## The line every player reads when someone graduates (G12b).
@@ -160,6 +163,7 @@ func start() -> Error:
 		add_child(google_keys)
 	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
 	login.dev_mssv = dev_mssv
+	login.blocked_words = chat.words
 	var defs: Array[ItemDefinition] = items if not items.is_empty() else (item_catalog.items if item_catalog != null else ([] as Array[ItemDefinition]))
 	progress = ServerProgress.new(lobby, accounts, login, quests, defs)
 	login.progress = progress
@@ -196,9 +200,9 @@ func start() -> Error:
 		return SeasonRules.multiplier(daily.active_event(int(drl.clock.call())), game)
 	drl.state_sent.connect(_on_drl_sent)
 	lobby.checkin_reported.connect(func(peer_id: int) -> void:
-		# The gate is on the campus: a swipe reported from elsewhere is not counted.
+		# The gate is on the campus: a swipe reported from elsewhere, or far from the gate, is not counted.
 		var node := lobby.room(room_of(peer_id)).player_node(peer_id) if not room_of(peer_id).is_empty() else null
-		if node != null and node.level_id == &"":
+		if node != null and node.level_id == &"" and NetMovementRules.is_at_gate(node.net_position):
 			drl.on_checkin(peer_id))
 	lobby.profile_requested.connect(_on_profile_requested)
 	drl.graduated.connect(_on_graduated)
@@ -212,6 +216,12 @@ func start() -> Error:
 	moderation = ServerModeration.new(lobby.get_node("Friends") as NetFriends, accounts, login, chat, room_of,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	moderation.list_changed = friends.push
+	# OPS-02: a ban written while the player is online ends its connection; it cannot log in again (ServerLogin).
+	moderation.kick = func(peer_id: int) -> void: api.multiplayer_peer.disconnect_peer(peer_id)
+	if not get_tree().physics_frame.is_connected(moderation.tick):
+		get_tree().physics_frame.connect(moderation.tick)
+	friends.banned = moderation.is_banned
+	meets.banned = moderation.is_banned
 	friends.blocked = moderation.accounts_blocked
 	meets.blocked = moderation.accounts_blocked
 	moderation.cut = func(a: int, b: int) -> void:
@@ -223,12 +233,16 @@ func start() -> Error:
 	friends.already_sent = chat.already_sent
 	chat.account_of = login.account_of
 	match_hub.basketball.blocked = moderation.is_blocked
+	match_hub.basketball.banned = moderation.is_banned
 	piano.blocked = moderation.is_blocked
 	piano.muted_until = moderation.muted_until
 	piano_duet.blocked = moderation.is_blocked
 	piano_mail = ServerPianoMail.new(lobby.get_node("Friends") as NetFriends, accounts, login,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	piano_mail.blocked = moderation.accounts_blocked
+	cleanup = ServerCleanup.new(accounts)
+	if not get_tree().physics_frame.is_connected(cleanup.tick):
+		get_tree().physics_frame.connect(cleanup.tick)
 	_start_discord()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
@@ -262,6 +276,10 @@ func stop() -> void:
 		get_tree().physics_frame.disconnect(meets.tick)
 	if classroom != null and get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.disconnect(classroom.tick)
+	if moderation != null and get_tree().physics_frame.is_connected(moderation.tick):
+		get_tree().physics_frame.disconnect(moderation.tick)
+	if cleanup != null and get_tree().physics_frame.is_connected(cleanup.tick):
+		get_tree().physics_frame.disconnect(cleanup.tick)
 	if discord != null and get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.disconnect(discord.tick)
 	if http != null:
@@ -321,6 +339,7 @@ func _on_peer_connected(peer_id: int) -> void:
 func _on_peer_disconnected(peer_id: int) -> void:
 	var account := login.account_of(peer_id)
 	_leave(peer_id, true)
+	_names.erase(peer_id)
 	login.forget(peer_id)
 	friends.presence_changed(account)
 	moderation.forget(account)
@@ -417,6 +436,9 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		lobby.send_refused(peer_id, RoomRules.Refusal.NOT_LOGGED_IN)
 		return
 	var name := RoomRules.clean_name(display_name)
+	if not RoomRules.is_allowed_name(name, chat.words):
+		lobby.send_refused(peer_id, RoomRules.Refusal.BAD_NAME)
+		return
 	var target := RoomRules.PUBLIC_CODE
 	if create:
 		if not RoomRules.is_valid_name(name):
@@ -439,8 +461,12 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		if RoomRules.is_valid_name(name) and not free.is_empty():
 			target = free
 			_open_room(target)
-	var others := members(target).filter(func(member: int) -> bool: return member != peer_id).size()
-	var reason := RoomRules.check_join(name, lobby.room(target) != null, others, max_players)
+	var others := members(target).filter(func(member: int) -> bool: return member != peer_id)
+	var reason := RoomRules.check_join(name, lobby.room(target) != null, others.size(), max_players)
+	# Two members of a room never share a name (SEC-04); the refusal is BAD_NAME, so the protocol is unchanged.
+	var their_names := PackedStringArray(others.map(func(member: int) -> String: return _names[member]))
+	if reason == RoomRules.Refusal.NONE and RoomRules.is_taken(name, their_names):
+		reason = RoomRules.Refusal.BAD_NAME
 	if reason != RoomRules.Refusal.NONE:
 		lobby.send_refused(peer_id, reason)
 		return
@@ -457,6 +483,10 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	if room_of(peer_id) != code:
 		return
 	var room := lobby.room(code)
+	# `_room_ready` is any_peer: a repeated call must not spawn a second node (its renamed copy would outlive
+	# despawn_player) nor announce the peer and run the arrival hooks again (audit 2026-12-11, NET-02).
+	if room.player_node(peer_id) != null:
+		return
 	var node := room.spawn_player(peer_id, SPAWN, _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
 	_unplaced[peer_id] = true
@@ -549,6 +579,8 @@ func _on_bench_submitted(peer_id: int, on: bool, code: String) -> void:
 ## entry until its first position there says which door it came through (`_arriving`).
 func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> void:
 	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
+	if level_id != &"" and level_id != NetClient.PRIVATE_LEVEL and not shared_levels.is_shared(level_id):
+		level_id = NetClient.PRIVATE_LEVEL  # an unknown level is kept as some private interior, never as sent
 	if node == null or node.level_id == level_id:
 		return
 	piano_duet.peer_left(peer_id)  # while it still counts as in the level it leaves
@@ -645,7 +677,7 @@ func _on_look_changed(peer_id: int, avatar_json: String) -> void:
 
 
 func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
-	if room_of(peer_id) != code:
+	if room_of(peer_id) != code or not NetMovementRules.is_valid(where):
 		return
 	var node := lobby.room(code).player_node(peer_id)
 	if node == null:
@@ -656,5 +688,6 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	var placed := _arriving.erase(peer_id) if node.away else _unplaced.erase(peer_id)
 	var accepted := where if placed \
 			else NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
-	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away else accepted
+	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away \
+			else NetMovementRules.clamp_to_campus(accepted)
 	_last_seen[peer_id] = at
