@@ -2,7 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/net_rooms_test.gd
 ## G2b rooms (PD-047): RoomRules, then a real server and five clients in one process: the shared room "UIT", a
 ## private room created and joined by its code, wrong codes and names, a full room, rooms that do not see each other,
-## member counts, and a private room freed when its last member leaves.
+## member counts, a private room freed when its last member leaves, and a repeated room_ready that spawns nothing
+## (NET-02).
 
 var server: NetServer
 var clients: Array = []
@@ -12,6 +13,7 @@ func run_tests() -> void:
 	_test_rules()
 	await _test_rooms()
 	await _test_overflow()
+	await _test_room_ready_twice()
 
 
 func _test_rules() -> void:
@@ -192,6 +194,58 @@ func _test_overflow() -> void:
 		await _wait(func() -> bool: return server.members("UIT2").size() < before)
 	check(await _wait(func() -> bool: return server.lobby.room("UIT2") == null), "The empty overflow room is closed")
 	check(server.lobby.room("UIT") != null, "UIT stays")
+	NetTestSupport.cleanup(server, clients)
+	await ticks(2)
+
+
+## `_room_ready` is any_peer (audit 2026-12-11, NET-02): a client that sends it again, or a modified one that sends
+## it repeatedly, keeps one node in its room and one "joined" line; once it leaves no node of it is left; a room
+## change still spawns it in the new room.
+func _test_room_ready_twice() -> void:
+	clients.clear()
+	server = NetTestSupport.start_server(self, 3)
+	var nets: Array[NetClient] = []
+	for index in 2:
+		var client: Dictionary = NetTestSupport.make_client(self, "Ready%d" % index)
+		clients.append(client)
+		nets.append(client.net as NetClient)
+		nets[index].connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return nets.all(func(net: NetClient) -> bool: return net.is_online())), "Two clients connect")
+	for index in 2:
+		check(await NetTestSupport.login(self, clients[index], "Khach " + "RS"[index]), "Client %d logs in" % index)
+	nets[1].join("Bình", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[1].room != null and nets[1].room.players.get_child_count() == 1), "B is in UIT")
+	var b_lines := record(nets[1].system_message)
+	var joined := ChatRules.JOINED_FORMAT % "Lan"
+	nets[0].join("Lan", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[0].room != null and nets[0].room.players.get_child_count() == 2), "A joins UIT and sees B")
+	var peer_a := nets[0].api.get_unique_id()
+	var players := server.lobby.room(RoomRules.PUBLIC_CODE).players
+	var nodes_of := func(peer_id: int) -> int:
+		return players.get_children().filter(func(node: Node) -> bool: return (node as RemotePlayer).peer_id == peer_id).size()
+	check(await _wait(func() -> bool: return b_lines.any(func(line: Array) -> bool: return line[0] == joined)), "B is told A joined")
+	var lobby_a := clients[0].lobby as NetLobby
+	for repeat in 3:
+		lobby_a._room_ready.rpc_id(1, RoomRules.PUBLIC_CODE)
+	await ticks(20)
+	check_eq(nodes_of.call(peer_a), 1, "room_ready sent three more times: the server keeps one node of A")
+	check_eq(players.get_child_count(), 2, "and the room has two players")
+	check_eq(b_lines.filter(func(line: Array) -> bool: return line[0] == joined).size(), 1, "B is told only once that A joined")
+	check_eq(nets[0].room.players.get_child_count(), 2, "A's client still sees two players")
+	# A room change: the node leaves UIT and A spawns once in the new room.
+	nets[0].create_room("Lan", false)
+	check(await _wait(func() -> bool: return RoomRules.is_private_code(nets[0].room_code)), "A moves to a private room")
+	var code := nets[0].room_code
+	check(await _wait(func() -> bool: return server.lobby.room(code).player_node(peer_a) != null), "A's room_ready spawns it in the new room")
+	check_eq(nodes_of.call(peer_a), 0, "No node of A is left in UIT")
+	lobby_a._room_ready.rpc_id(1, code)
+	await ticks(20)
+	check_eq(server.lobby.room(code).players.get_child_count(), 1, "A repeated room_ready in the new room spawns nothing")
+	server.empty_room_grace = 0.2
+	nets[0].disconnect_from_server()
+	check(await _wait(func() -> bool: return server.room_of(peer_a).is_empty()), "A disconnects")
+	check(await _wait(func() -> bool: return server.lobby.room(code) == null), "A's private room is freed")
+	check_eq(nodes_of.call(peer_a), 0, "No node of A is left anywhere")
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
 
