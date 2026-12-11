@@ -61,7 +61,7 @@ máy ảo. Chưa xác nhận: đồng bộ tiếng và nốt piano bằng tai, �
 online hai máy thật.
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
-`YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
+`YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`), Ghi công (`credits.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
 với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 9 (`AccountStore.SCHEMA_VERSION`): ngoại
 hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord.
 Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105, đợt 1): server giữ secret, tự nhận callback của Discord

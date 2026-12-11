@@ -70,7 +70,7 @@ Deploying is still `deploy/deploy.sh` from the Mac.
 What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:
 `assets` and `headless` each a success from CircleCI or from `tools/ci_local.sh`, read with `gh`), and uncommitted work →
 checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → precompresses
-`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
+`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html` and the credits page `game/web/credits.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
 `skipped: <why>`, shown by `deploy/ctl.sh status`) → makes a
 hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel) → runs
 `remote/activate.sh`: DB backup, switch `current`, `docker compose up -d --force-recreate`, then a health check
