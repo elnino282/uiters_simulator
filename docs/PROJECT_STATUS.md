@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi; bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 21); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -53,7 +53,7 @@ chờ mỗi chiều, thấy online/offline và phòng, rủ gặp. Cài đặt c
 để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay.
 Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập (bằng phiên, nên vẫn được sau khi token Google hết
 hạn) và tự vào lại phòng (4 lần thử); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
-ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết nối; mở lại tab thì game nối lại như trên. Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
+ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết nối; mở lại tab thì game nối lại như trên. Máy chủ gửi gói giữ kết nối mỗi 5 giây; quá 15 giây không nhận được gói nào thì game coi là mất kết nối và nối lại như trên. Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
 được và có dòng "Máy chủ chưa trả lời. Thử lại?"; lúc đăng nhập bằng phiên đã lưu thì màn kết nối hiện "Đang đăng nhập…".
 Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặt phía trên, không có Đăng xuất, Đổi phòng, Xóa tài khoản;
 đóng là về đúng màn đó). Chi tiết:

@@ -3,8 +3,8 @@ extends SceneTreeTest
 ## G1 network spike (PD-047): NetConfig, NetMovementRules, RemotePlayer interpolation, then a real WebSocket server
 ## and two clients in this one process, each on its own MultiplayerAPI branch (SceneTree.set_multiplayer): spawn,
 ## position sync, the server's speed limit and a disconnect; the connection timeouts and the positions and levels the
-## server does not take (NET-14, NET-16); the buffers and the hidden-tab drop (NET-01). Then a deploy's notice (OPS-03,
-## ServerMaintenance).
+## server does not take (NET-14, NET-16); the buffers and the hidden-tab drop (NET-01); the keepalive and a silent
+## connection closed (NET-13). Then a deploy's notice (OPS-03, ServerMaintenance).
 
 const SERVER_SCENE := "res://scenes/net/server_main.tscn"
 ## Network waits are in real time: --fixed-fps runs frames faster than the clock.
@@ -18,6 +18,7 @@ func run_tests() -> void:
 	_test_smooth_walk()
 	_test_send_rate()
 	await _test_hidden_tab()
+	await _test_keepalive()
 	await _test_main_wiring()
 	await _test_network()
 	_test_maintenance_rules()
@@ -157,6 +158,45 @@ func _test_hidden_tab() -> void:
 	await process_frame
 	check(not NetClient.hidden_too_long(59.0), "A tab hidden 59 s keeps its connection")
 	check(NetClient.hidden_too_long(61.0), "A tab hidden 61 s closes it")
+
+
+## NET-13: the server sends a keepalive to each logged-in player every KEEPALIVE_SECONDS; a client that hears none for
+## more than SILENCE_SECONDS closes its connection, which it hears as lost. Both clocks are fake.
+func _test_keepalive() -> void:
+	check(not NetServer.keepalive_due(4.9) and NetServer.keepalive_due(5.0), "A keepalive is due every 5 s")
+	check(not NetClient.silent_too_long(14.0) and NetClient.silent_too_long(16.0), "14 s of silence is fine, 16 s is not")
+	var server := NetTestSupport.start_server(self)
+	var server_s := [0.0]
+	server.uptime = func() -> float: return server_s[0]
+	var a := _client("KeepA")
+	var b := _client("KeepB")
+	var net_a := a.net as NetClient
+	var client_s := [100.0]
+	net_a.clock = func() -> float: return client_s[0]
+	check(net_a.connect_to(NetTestSupport.url(server)) == OK and (b.net as NetClient).connect_to(NetTestSupport.url(server)) == OK,
+			"Two clients connect")
+	check(await _wait(func() -> bool: return net_a.is_online() and (b.net as NetClient).is_online()), "and are online")
+	check(await NetTestSupport.login(self, a, "Lan"), "One logs in, the other stays on the login screen")
+	var heard_a := record(a.lobby.keepalive_received)
+	var heard_b := record(b.lobby.keepalive_received)
+	var left := record(server.peer_left)
+	var lost := record(net_a.connection_lost)
+	server_s[0] = 5.0
+	check(await _wait(func() -> bool: return heard_a.size() == 1), "5 s on, the logged-in player gets a keepalive")
+	server_s[0] = 9.9
+	await ticks(20)
+	check(heard_a.size() == 1 and heard_b.is_empty(), "none before the next 5 s, and none for a player not logged in")
+	server_s[0] = 10.0
+	check(await _wait(func() -> bool: return heard_a.size() == 2), "the next one at 10 s")
+	client_s[0] = 114.0
+	await ticks(20)
+	check(net_a.is_online() and lost.is_empty(), "14 s without a keepalive: the connection stays")
+	client_s[0] = 116.0
+	check(await _wait(func() -> bool: return lost.size() == 1), "16 s: the client closes it and hears it as lost")
+	check(not net_a.is_online() and await _wait(func() -> bool: return left.size() == 1), "and the server sees it leave")
+	check((b.net as NetClient).is_online(), "The player on the login screen keeps its connection")
+	NetTestSupport.cleanup(server, [a, b])
+	await ticks(2)
 
 
 ## game.tscn: the NetClient in the shell gets the campus player and room from the level facade (PD-018), and stays

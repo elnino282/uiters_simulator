@@ -40,6 +40,9 @@ const SPAWN := Vector2(-4, 70)
 ## Seconds between WebSocket pings to each client (G11): proxies such as Cloudflare close a connection that stays
 ## silent for about 100 s, which happens on the login and room screens and in private interiors.
 const HEARTBEAT_INTERVAL := 30.0
+## Seconds between two keepalives to each logged-in player (NET-13): the browser answers the pings above itself, so a
+## client hears nothing of them; the keepalive tells it the link still works (NetClient.SILENCE_SECONDS).
+const KEEPALIVE_SECONDS := 5.0
 
 @export var lobby: NetLobby
 ## 0 reads the port from the command line (NetConfig).
@@ -125,6 +128,9 @@ var class_demo: bool = false
 var dev_mssv: String = ""
 ## Where each member inside an interior left the campus.
 var _campus_position: Dictionary[int, Vector2] = {}
+## Seconds (tests replace it), and when the last keepalive went out.
+var uptime: Callable = RemotePlayer.now
+var _keepalive_at := -INF
 
 
 func _ready() -> void:
@@ -251,6 +257,8 @@ func start() -> Error:
 	cleanup = ServerCleanup.new(accounts)
 	if not get_tree().physics_frame.is_connected(cleanup.tick):
 		get_tree().physics_frame.connect(cleanup.tick)
+	if not get_tree().physics_frame.is_connected(keepalive_tick):
+		get_tree().physics_frame.connect(keepalive_tick)
 	_start_discord()
 	_start_maintenance()
 	lobby.login_requested.connect(_on_login_requested)
@@ -289,6 +297,8 @@ func stop() -> void:
 		get_tree().physics_frame.disconnect(moderation.tick)
 	if cleanup != null and get_tree().physics_frame.is_connected(cleanup.tick):
 		get_tree().physics_frame.disconnect(cleanup.tick)
+	if get_tree().physics_frame.is_connected(keepalive_tick):
+		get_tree().physics_frame.disconnect(keepalive_tick)
 	if discord != null and get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.disconnect(discord.tick)
 	if http != null:
@@ -300,6 +310,21 @@ func stop() -> void:
 
 func _exit_tree() -> void:
 	stop()
+
+
+## Every KEEPALIVE_SECONDS, on `physics_frame`: a keepalive to each logged-in player (NET-13).
+func keepalive_tick() -> void:
+	var now := float(uptime.call())
+	if not keepalive_due(now - _keepalive_at):
+		return
+	_keepalive_at = now
+	for peer in login.logged_in_peers():
+		lobby.send_keepalive(peer)
+
+
+## True when `seconds` have gone by since the last keepalive.
+static func keepalive_due(seconds: float) -> bool:
+	return seconds >= KEEPALIVE_SECONDS
 
 
 ## The members of room `code`, in join order.

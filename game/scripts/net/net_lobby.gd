@@ -64,6 +64,8 @@ signal discord_link_url_received(url: String, op: int)
 signal discord_status_received(status_json: String)
 ## Client side: a line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
 signal announcement_received(text: String, celebrate: bool)
+## Client side: the server's keepalive (NET-13), sent to a logged-in player every NetServer.KEEPALIVE_SECONDS.
+signal keepalive_received
 
 const ROOM_SCENE := preload("res://scenes/net/net_room.tscn")
 const PREFIX := "room_"
@@ -394,6 +396,15 @@ func send_login_refused(peer_id: int, reason: LoginRules.Refusal) -> void:
 
 func send_session(peer_id: int, token: String) -> void:
 	_session.rpc_id(peer_id, token)
+
+
+func send_keepalive(peer_id: int) -> void:
+	_keepalive.rpc_id(peer_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _keepalive() -> void:
+	keepalive_received.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

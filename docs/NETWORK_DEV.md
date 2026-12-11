@@ -16,7 +16,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   handshake and the protocol hello 10 s each (Godot's default of 3 s stays on the server). Running `main.tscn` directly
   and every test suite stay offline. Without a server the **connection screen** opens ("Không kết nối được máy chủ"):
   **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
-  room's place. The same screen opens when an open connection drops. A player who was logged in and in a room is then
+  room's place. The same screen opens when an open connection drops, or goes silent: the server sends each logged-in
+  player a keepalive every 5 s (`NetServer.KEEPALIVE_SECONDS`, protocol 21), and a client that hears none for 15 s
+  (`NetClient.SILENCE_SECONDS`) while the game loop runs closes the connection (NET-13). A player who was logged in and in a room is then
   put back without asking: the screen says "Đang kết nối lại… (lần n/4)" while the game connects again (after 1, 2, 4
   and 8 seconds), logs in again (with the session token the server issued after a Google login, kept in memory; a dev login keeps its
   name) and joins the same room (a
@@ -439,4 +441,4 @@ Troubleshooting:
 | Nothing opens on Kết nối | The browser blocked the pop-up: press **Mở lại trang Discord** |
 | "Phiên liên kết đã hết hạn hoặc đã được dùng" | More than 10 minutes, a newer request, Hủy, a server restart, or the tab was reloaded |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 19 (PD-082): reload the page |
+| The game asks to reload for a new version | An older Web build against protocol 21 (PD-082): reload the page |

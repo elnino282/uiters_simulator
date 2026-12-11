@@ -94,6 +94,10 @@ const INBOUND_BUFFER_SIZE := 1 << 22
 const MAX_QUEUED_PACKETS := 65536
 ## Web: a tab hidden this long closes its connection (NET-01); shown again, ConnectionWiring picks the session up.
 const HIDDEN_DROP_SECONDS := 60.0
+## A connection that brought no keepalive for this long while the game loop runs is dead (NET-13: a changed network or
+## a stuck Wi-Fi closes nothing, and the browser may notice only minutes later): it is closed, and ConnectionWiring
+## picks the session up. The server sends one every NetServer.KEEPALIVE_SECONDS.
+const SILENCE_SECONDS := 15.0
 
 @export var player: Node2D
 @export var lobby: NetLobby
@@ -145,6 +149,10 @@ var _web_hidden_timer: JavaScriptObject
 ## The browser's id of that timer, and when the tab was hidden (Time.get_ticks_msec(); -1 while it is shown).
 var _hidden_timer_id: Variant = null
 var _hidden_since_ms: int = -1
+## Seconds (tests replace it), and when the last keepalive arrived; -1 before the first one of this connection, so a
+## connection that has not logged in yet (which gets none) is never judged.
+var clock: Callable = RemotePlayer.now
+var _heard_at: float = -1.0
 
 
 func _ready() -> void:
@@ -204,7 +212,7 @@ func connect_to(url: String) -> Error:
 			[lobby.daily_received, _on_daily], [lobby.drl_received, _on_drl],
 			[lobby.announcement_received, announcement.emit], [lobby.profile_received, _on_profile],
 			[lobby.session_received, _on_session], [lobby.discord_link_url_received, discord_link_url.emit],
-			[lobby.discord_status_received, _on_discord_status]]:
+			[lobby.discord_status_received, _on_discord_status], [lobby.keepalive_received, _on_keepalive]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -402,6 +410,7 @@ func create_room(display_name: String, listed: bool) -> void:
 
 
 func disconnect_from_server() -> void:
+	_heard_at = -1.0
 	if api == null:
 		return
 	# The branch keeps this API registered (SceneTree has no unregister); a closed peer makes it inert, and the next
@@ -428,6 +437,11 @@ static func hidden_too_long(seconds: float) -> bool:
 	return seconds >= HIDDEN_DROP_SECONDS
 
 
+## True when a connection that brought nothing for `seconds` is dead (NET-13).
+static func silent_too_long(seconds: float) -> bool:
+	return seconds > SILENCE_SECONDS
+
+
 ## Web (NET-01): the tab was hidden or shown. A hidden tab stops the game loop (requestAnimationFrame), so the drop is
 ## timed by the browser: JavaScriptBridge callbacks, the timer's included, run on the page's thread straight from the
 ## browser's event, loop or not, and drop() closes the WebSocket there and then. A page the browser froze instead (a
@@ -445,6 +459,9 @@ func _on_web_visibility() -> void:
 	window.clearTimeout(_hidden_timer_id)
 	if hidden_too_long((now - _hidden_since_ms) / 1000.0):
 		drop()
+	elif _heard_at >= 0.0:
+		# The loop stood still while the tab was hidden: the silence counts from now (NET-13).
+		_heard_at = float(clock.call())
 	_hidden_since_ms = -1
 
 
@@ -459,6 +476,8 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if _heard_at >= 0.0 and silent_too_long(float(clock.call()) - _heard_at):
+		_on_silent()
 	_since_piano += delta
 	if not _piano_notes.is_empty() and _since_piano >= 1.0 / NetRoom.PIANO_SEND_RATE:
 		_since_piano = 0.0
@@ -484,6 +503,19 @@ func _send_due(delta: float) -> bool:
 ## The player's position in the coordinates of the interior it is in.
 func _level_position() -> Vector2:
 	return _level_root.to_local(player.global_position) if _level_root != null else player.global_position
+
+
+func _on_keepalive() -> void:
+	_heard_at = float(clock.call())
+
+
+## SILENCE_SECONDS without a keepalive (NET-13): drop() says goodbye, but a dead link never answers it, so the
+## connection is closed here as well. The next poll hears it as lost (_on_lost), and ConnectionWiring takes over.
+func _on_silent() -> void:
+	_heard_at = -1.0
+	drop()
+	if api != null and api.multiplayer_peer != null:
+		api.multiplayer_peer.close()
 
 
 func _on_connected() -> void:

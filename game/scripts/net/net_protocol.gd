@@ -9,10 +9,11 @@ extends RefCounted
 ## 17 added the room's `Badminton` NetMatch (PD-101); 18 its `Pool` NetMatch (PD-103).
 ## 19 added the Discord link RPCs on NetLobby (PD-105).
 ## 20 added `_discord_visibility` (Thẻ SV Hiện/Ẩn, PD-105 PR 2).
+## 21 added the server's `_keepalive` on NetLobby (NET-13).
 
-const VERSION := 20
+const VERSION := 21
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "d4e55ecbe0875ed6"
+const RPC_FINGERPRINT := "6949eee24801690b"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 
