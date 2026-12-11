@@ -38,6 +38,16 @@ func _test_rules() -> void:
 	check_eq(RoomRules.check_join("Lan", false, 0), RoomRules.Refusal.NO_SUCH_ROOM, "An unknown room is refused")
 	check_eq(RoomRules.check_join("Lan", true, 20), RoomRules.Refusal.FULL, "The 21st player is refused")
 	check_eq(RoomRules.check_join("Lan", true, 19), RoomRules.Refusal.NONE, "The 20th player gets in")
+	# SEC-04: no blocked word and no "Hệ thống" written another way (folded as the chat filter does).
+	var words := ChatRules.load_words()
+	for posing in ["Hệ thống", "He thong", "hệ  THỐNG", "Hethong", "Нệ thống", "Нe тhong", "Hê thông"]:
+		check(not RoomRules.is_allowed_name(posing, words), "Posing as the system is refused: " + posing)
+	for rude in ["Lan vcl", "Đm Lan", "Lan v.l", "fuсk you", "Lồn"]:
+		check(not RoomRules.is_allowed_name(rude, words), "A blocked word is refused: " + rude)
+	for fine in ["Nguyễn Văn A", "Lan", "Thống Nhất", "Hệ Lan", "Lon Bia", "Đinh Mạnh", "Иван"]:
+		check(RoomRules.is_allowed_name(fine, words), "An ordinary name is allowed: " + fine)
+	check_eq(RoomRules.name_refusal_text("He thong"), RoomRules.NOT_ALLOWED_TEXT, "A well-formed refused name says why")
+	check_eq(RoomRules.name_refusal_text("x"), RoomRules.refusal_text(RoomRules.Refusal.BAD_NAME), "and a badly formed one gives the form")
 	for reason in [RoomRules.Refusal.BAD_NAME, RoomRules.Refusal.BAD_CODE, RoomRules.Refusal.NO_SUCH_ROOM, RoomRules.Refusal.FULL]:
 		check(not RoomRules.refusal_text(reason).is_empty(), "Every refusal has a message")
 	# The shared room and its overflow rooms.
@@ -89,6 +99,11 @@ func _test_rooms() -> void:
 	net_c.join("Chi", " " + code.to_lower().insert(3, " "))
 	check(await _wait(func() -> bool: return net_c.room_code == code), "C joins by the code")
 	check(await _wait(func() -> bool: return net_b.room.players.get_child_count() == 2 and net_c.room.players.get_child_count() == 2), "B and C see each other")
+	# PERF-04: the server's players do not animate; the clients' still do.
+	var b_id := net_b.api.get_unique_id()
+	var b_on_server := server.lobby.room(code).player_node(b_id)
+	check(not b_on_server.paperdoll().can_process() and not b_on_server.overhead().can_process(), "The server's node of B draws nothing")
+	check(net_c.room.player_node(b_id).paperdoll().can_process() and net_c.room.player_node(b_id).overhead().can_process(), "C's node of B animates")
 
 	# Rooms do not see each other.
 	await ticks(10)
@@ -112,6 +127,12 @@ func _test_rooms() -> void:
 	net_d.join("x", code)
 	check(await _wait(func() -> bool: return refusals.size() == 3), "A one-letter name is refused")
 	check_eq(refusals[2][0] if refusals.size() > 2 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	net_d.join("Нệ Thống", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return refusals.size() == 4), "A name posing as Hệ thống (Cyrillic Н) is refused")
+	check_eq(refusals[3][0] if refusals.size() > 3 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	net_d.join("Dũng vcl", code)
+	check(await _wait(func() -> bool: return refusals.size() == 5), "A name with a blocked word is refused")
+	check_eq(refusals[4][0] if refusals.size() > 4 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
 	check(net_d.room == null, "D is in no room after refusals")
 
 	# A full room (max_players = 3 in this test).
@@ -135,6 +156,8 @@ func _test_rooms() -> void:
 	net_a.disconnect_from_server()
 	check(await _wait(func() -> bool: return server.members(RoomRules.PUBLIC_CODE).is_empty()), "A leaves UIT")
 	check(server.lobby.room(RoomRules.PUBLIC_CODE) != null, "UIT stays open when empty")
+	# PERF-05: no name is kept for a connection that ended.
+	check(await _wait(func() -> bool: return server._names.is_empty()), "The server forgets the names of the four who left (%s)" % server._names)
 	NetTestSupport.cleanup(server, clients)
 
 

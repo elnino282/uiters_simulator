@@ -27,6 +27,8 @@ var progress: ServerProgress
 var discord: ServerDiscord
 ## peer → account id, for logged-in peers.
 var _account_of: Dictionary[int, int] = {}
+## The chat's blocked words, which a display name may not contain either (RoomRules.is_allowed_name). Set by NetServer.
+var blocked_words := PackedStringArray()
 ## The student number dev logins get (`--dev-mssv`, G12c).
 var dev_mssv: String = ""
 ## peer → Unix time of the account's login before this one (0: none), for the ĐRL return bonus (G12a).
@@ -180,7 +182,7 @@ func save_profile(peer_id: int, display_name: String, major: String, avatar_json
 	if not is_logged_in(peer_id):
 		return _refuse_profile(peer_id, LoginRules.Refusal.NOT_LOGGED_IN)
 	var name := RoomRules.clean_name(display_name)
-	if not RoomRules.is_valid_name(name):
+	if not RoomRules.is_valid_name(name) or not RoomRules.is_allowed_name(name, blocked_words):
 		return _refuse_profile(peer_id, LoginRules.Refusal.BAD_NAME)
 	if not majors.has_id(StringName(major)):
 		return _refuse_profile(peer_id, LoginRules.Refusal.BAD_MAJOR)

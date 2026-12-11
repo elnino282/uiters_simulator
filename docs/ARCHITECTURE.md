@@ -180,7 +180,9 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
   `Badminton` and `Pool` (a second and a third `NetMatch`, PD-101 and PD-103: the three games never hear each other)
   and `Classroom` (`NetClassroom`). A client holds only the room it joined.
 - `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
-  `level_id`, replicated only to members of its room; clients draw it `INTERP_DELAY` (0.1 s) behind, interpolated.
+  `level_id`, replicated only to members of its room; clients draw it `INTERP_DELAY` (0.15 s) behind, interpolated. A
+  repeated position is not stored; past the newest snapshot it runs on at the last velocity for at most 0.1 s; it
+  stands (walk cycle off) only after 0.15 s without a move (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
 
 The wire nodes hold no rules: server-side signals go to `NetServer` and its helpers, client-side signals are relayed
 by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `progress_received`, …).
@@ -189,7 +191,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 
 | Helper | Job |
 |---|---|
-| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check |
+| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check; a saved or joining name may not hold a blocked word or fold to `ChatRules.SYSTEM_NAME` (`RoomRules.is_allowed_name`, SEC-04) |
 | `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks and drops hidden characters), room-only delivery |
 | `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events, saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
@@ -210,7 +212,8 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
 characters), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
-campus collision),
+campus collision; it drops positions that are not finite, keeps campus positions inside the campus frame and counts a
+check-in only near Gate A's check),
 `LoginRules`, `FriendRules`, `EloRules`, `DiscordRules`, `RateLimit` (token bucket).
 
 **Login (PD-048, PD-100).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google
@@ -294,7 +297,7 @@ the invite list of the versus lobby.
 (`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
-`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days). On the
+`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02). On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
 hidden peers until the next room; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
@@ -742,7 +745,8 @@ Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_tes
 
 **Buses** (`default_bus_layout.tres`): Master, `Music`, `SFX`, `Piano`; the Cài đặt sliders set them. `UiAudio` (in
 the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door, and watches every button
-under the HUD. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl}_sfx.py` and `make_piano_samples.py` (pool's
+under the HUD; `ClassroomAudio` (a child of `ClassroomScreen`) plays the lesson's projector, last-seconds ticks and
+right/wrong cues. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl}_sfx.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,

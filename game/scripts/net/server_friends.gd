@@ -28,6 +28,9 @@ var screen: Callable = func(_peer: int, text: String, _now: float, _id: int) -> 
 var already_sent: Callable = func(_peer: int, _id: int, _now: float) -> String: return ""
 ## Whether two accounts have a block between them, either way (PD-084; NetServer sets it).
 var blocked: Callable = func(_a: int, _b: int) -> bool: return false
+## Whether a peer's account is banned (OPS-02; NetServer sets it): it asks nobody to be friends. Its private messages are
+## refused as muted (ServerChat.screen).
+var banned: Callable = func(_peer: int) -> bool: return false
 ## Unix seconds, and seconds for the limits (tests replace them).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var uptime: Callable = RemotePlayer.now
@@ -77,7 +80,7 @@ func request(peer_id: int, display_name: String) -> void:
 		return
 	var target := _account_named(peer_id, display_name.strip_edges().to_lower())
 	var reason := FriendRules.Refusal.UNKNOWN_PLAYER
-	if target != 0 and bool(blocked.call(me, target)):
+	if target != 0 and (bool(blocked.call(me, target)) or bool(banned.call(peer_id))):
 		reason = FriendRules.Refusal.BLOCKED
 	elif target != 0:
 		var row := accounts.friendship(me, target)

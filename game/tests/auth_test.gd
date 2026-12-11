@@ -247,7 +247,8 @@ func _test_server() -> void:
 	var saved := record(a.profile_saved)
 	var refused := record(a.profile_refused)
 	var good := '{"skin":"skin_tan","hair_style":"bun","hair_colour":"hair_black","top":"hoodie","bottom":"kaki","lanyard":true}'
-	for case: Array in [["x", &"major_se", good, LoginRules.Refusal.BAD_NAME], ["Lan Anh", &"major_none", good, LoginRules.Refusal.BAD_MAJOR],
+	for case: Array in [["x", &"major_se", good, LoginRules.Refusal.BAD_NAME], ["He Thong", &"major_se", good, LoginRules.Refusal.BAD_NAME],
+			["Lan vcl", &"major_se", good, LoginRules.Refusal.BAD_NAME], ["Lan Anh", &"major_none", good, LoginRules.Refusal.BAD_MAJOR],
 			["Lan Anh", &"major_se", good.replace("hoodie", "uit_polo"), LoginRules.Refusal.BAD_LOOK],
 			["Lan Anh", &"major_se", good.replace("bun", "mohawk"), LoginRules.Refusal.BAD_LOOK]]:
 		var before := refused.size()

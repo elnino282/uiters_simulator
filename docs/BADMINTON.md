@@ -283,7 +283,8 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
   màn kết quả. Người mất kết nối khi vào lại phòng thấy thẻ "Trận đã kết thúc" với nút Về sân; vào lại đúng phòng đó
   trong 120 giây thì thẻ ghi kết quả server gửi ("Bạn bị xử thua vì mất kết nối"), không thì ghi "lúc bạn mất kết
   nối". Mất kết nối trong
-  phòng chờ thì về Kiểu đấu kèm thông báo. Không vào lại trận được.
+  phòng chờ thì về Kiểu đấu kèm thông báo. Không vào lại trận được. Chọn Xem thử trường ở màn kết nối thì cũng vậy, ngay
+  lúc đó: trận đang hiện thành thẻ "Trận đã kết thúc" với nút Về sân, phòng chờ về Kiểu đấu kèm thông báo.
 - **Kết quả:** server lưu một trận `badminton` (bảng `matches`, không tính Elo, không có bảng xếp hạng) và gửi kết quả
   cho cả hai; màn kết quả ghi "Máy chủ đã nhận kết quả" hoặc "Máy chủ chưa lưu được trận này". Trận lưu được cộng ĐRL
   như trận bóng rổ online (minigame, chung trần ngày, +20 % khi đấu với bạn bè, [PROGRESSION.md](PROGRESSION.md) §2.2).
