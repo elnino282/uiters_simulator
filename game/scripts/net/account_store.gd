@@ -57,6 +57,8 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		_db = null
 		return false
 	_exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+	# DATA-04: deleted rows (a deleted account, an old letter or session) are overwritten with zeros in the file.
+	_exec("PRAGMA secure_delete = ON")
 	_exec("""CREATE TABLE IF NOT EXISTS players (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		google_sub TEXT NOT NULL UNIQUE,
@@ -710,7 +712,7 @@ func drop_letters_before(at: int) -> void:
 
 ## Remembers a login session (PD-088) by the SHA-256 of its token; also drops every session that has expired by `now`.
 func create_session(player_id: int, token_hash: String, expires_at: int, now: int) -> bool:
-	_exec("DELETE FROM sessions WHERE expires_at <= ?", [now])
+	drop_expired_sessions(now)
 	return _exec("INSERT OR REPLACE INTO sessions (token_hash, player_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
 			[token_hash, player_id, expires_at, now])
 
@@ -719,6 +721,11 @@ func create_session(player_id: int, token_hash: String, expires_at: int, now: in
 func session_player(token_hash: String, now: int) -> int:
 	var rows := _select("SELECT player_id FROM sessions WHERE token_hash = ? AND expires_at > ?", [token_hash, now])
 	return int(rows[0].player_id) if not rows.is_empty() else 0
+
+
+## Drops every session that has expired by `now`.
+func drop_expired_sessions(now: int) -> void:
+	_exec("DELETE FROM sessions WHERE expires_at <= ?", [now])
 
 
 func extend_session(token_hash: String, expires_at: int) -> bool:
