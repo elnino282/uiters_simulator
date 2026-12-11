@@ -26,6 +26,7 @@ const OWNED := "Tai nghe: đã có"
 ## Why the server did not save the play (ServerScores.Refusal), short.
 const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng nhập",
 		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở đàn",
+		ServerScores.Refusal.NO_ROUND: "Không lưu: mất kết nối giữa lượt",
 		ServerScores.Refusal.NOT_SAVED: "Không lưu: máy chủ bị lỗi"}
 const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
 const DONE_TITLE := "Hoàn thành!"

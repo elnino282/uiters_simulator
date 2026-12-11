@@ -368,7 +368,10 @@ length and the piano notes the client sent while it was open, `ServerScores.note
 client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
 difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
-`ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
+`ClassroomScoreGame` (saved by the server itself, week board summed). An open round belongs to the account: when its
+connection ends it waits `RESUME_SECONDS` (60 s) for the same account to log in again (`ServerScores.resume`), and a
+summary sent later finds none (`NO_ROUND`, "mất kết nối giữa lượt"). On the client `MinigamesWiring` pauses the screen
+on show when the connection is lost, as leaving the window does (NET-06). A board also names the friend just ahead of the
 player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). A peer's
 board requests pass a `RateLimit` bucket (three at once, then one a second); one over the limit runs no query and is
 answered with the last board sent to the peer for that game, variant and place, or an empty board

@@ -43,6 +43,7 @@ const YOU := "Bạn"
 ## Why the server did not save the round (ServerScores.Refusal), short.
 const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng nhập",
 		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở sân",
+		ServerScores.Refusal.NO_ROUND: "Không lưu: mất kết nối giữa lượt",
 		ServerScores.Refusal.NOT_SAVED: "Không lưu: máy chủ bị lỗi"}
 const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
 ## The ball beside the portrait.
