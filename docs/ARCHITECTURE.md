@@ -72,7 +72,7 @@ per feature, each connected to the nodes it needs): `MinigamesWiring` (which mak
 `DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
 `ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
 screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất,
-Đổi phòng and Cài đặt over the login and room screens (`MenuWiring.open_over_screens`, no tab bar, no mode). A login, a
+Đổi phòng and Cài đặt over the login and room screens (`MenuWiring.open_over_screens`, alone: no tab bar, no mode, no account buttons). A login, a
 saved session (on `ConnectionScreen`), a join or a new character with no answer within `ANSWER_SECONDS` gets its
 buttons back with a line that says so; `WardrobeWiring` runs the account's look, character creator, wardrobe saves and milestone rewards; and
 `ShellHudWiring` runs HUD panel visibility, touch UI syncing and display-cutout safe-area layout. `ChatWiring` sends

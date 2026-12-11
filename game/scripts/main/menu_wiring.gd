@@ -101,11 +101,12 @@ func open(tab: GameMenu.Tab) -> bool:
 
 
 ## The page of `tab` alone over the online screens (Cài đặt from the login or room screen, MENU-03): those screens
-## keep the controls, so it takes no mode, and the tab bar is hidden. Closing it shows the screen under it again.
+## keep the controls, so it takes no mode, and the tab bar is hidden. The page is alone, so Cài đặt has no account
+## buttons (the room screen has its own Đăng xuất). Closing it shows the screen under it again.
 func open_over_screens(tab: GameMenu.Tab) -> void:
+	menu.open(tab, true)
 	if fill_page.is_valid():
 		fill_page.call(tab)
-	menu.open(tab, true)
 
 
 ## Closes the menu, whichever tab is open.

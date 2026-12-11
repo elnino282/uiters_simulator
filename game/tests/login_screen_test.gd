@@ -142,6 +142,19 @@ func _test_no_answer_and_settings() -> void:
 			"Cài đặt on the login screen opens the settings page alone, without the other tabs")
 	check(game.login_screen.visible and game.gameplay.modes.current() == ModeController.Mode.MENU,
 			"over the login screen, which keeps the controls")
+	check(game.game_menu.is_alone() and not (page.get_node("%Logout") as Control).visible
+			and not (page.get_node("%SwitchRoom") as Control).visible and not (page.get_node("%DeleteAccount") as Control).visible,
+			"Before signing in it offers no Đăng xuất, Đổi phòng or Xóa tài khoản")
+	for keycode: Key in [KEY_1, KEY_4]:
+		for pressed: bool in [true, false]:
+			var key := InputEventKey.new()
+			key.physical_keycode = keycode
+			key.keycode = keycode
+			key.pressed = pressed
+			Input.parse_input_event(key)
+			await ticks(1)
+	check(game.game_menu.visible and page.visible and game.game_menu.current_tab() == GameMenu.Tab.SETTINGS
+			and not game.wardrobe_screen.visible and game.login_screen.visible, "Keys 1 and 4 leave the page as it is")
 	var music := page.get_node("%MusicSlider") as HSlider
 	music.value = 40
 	music.drag_ended.emit(true)

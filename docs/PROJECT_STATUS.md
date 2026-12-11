@@ -53,7 +53,8 @@ Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đ
 hạn) và tự vào lại phòng (4 lần thử); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
 ngoại tuyến). Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
 được và có dòng "Máy chủ chưa trả lời. Thử lại?"; lúc đăng nhập bằng phiên đã lưu thì màn kết nối hiện "Đang đăng nhập…".
-Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặt phía trên, đóng là về đúng màn đó). Chi tiết:
+Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặt phía trên, không có Đăng xuất, Đổi phòng, Xóa tài khoản;
+đóng là về đúng màn đó). Chi tiết:
 [NETWORK_DEV.md](NETWORK_DEV.md).
 
 **App Android.** App Android thuần chạy được (`MobilePlatform`, không autoload theo PD-009): nút và cử chỉ Back đi
