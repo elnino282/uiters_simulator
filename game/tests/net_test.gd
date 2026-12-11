@@ -2,7 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 ## G1 network spike (PD-047): NetConfig, NetMovementRules, RemotePlayer interpolation, then a real WebSocket server
 ## and two clients in this one process, each on its own MultiplayerAPI branch (SceneTree.set_multiplayer): spawn,
-## position sync, the server's speed limit and a disconnect.
+## position sync, the server's speed limit and a disconnect; the connection timeouts and the positions and levels the
+## server does not take (NET-14, NET-16).
 
 const SERVER_SCENE := "res://scenes/net/server_main.tscn"
 ## Network waits are in real time: --fixed-fps runs frames faster than the clock.
@@ -50,6 +51,16 @@ func _test_rules() -> void:
 	check(is_equal_approx(cut.x - from.x, 120.0 * 0.05 * 1.5 + 4.0) and is_equal_approx(cut.y, from.y), "A teleport is cut along its direction (%s)" % cut)
 	var idle := NetMovementRules.accept(from, from + Vector2(500, 0), 10.0)
 	check(idle.distance_to(from) <= 120.0 * 0.25 * 1.5 + 4.0 + 0.01, "A long silence does not allow a long jump (%s)" % idle)
+	# NET-16: what the server never takes, and where a campus position and a check-in must be.
+	for bad: Vector2 in [Vector2(NAN, 0), Vector2(0, NAN), Vector2(INF, 0), Vector2(0, -INF)]:
+		check(not NetMovementRules.is_valid(bad), "%s is not a position" % bad)
+	check(NetMovementRules.is_valid(Vector2(1e9, -1e9)), "A huge but finite position is one (it is clamped)")
+	var area := NetMovementRules.CAMPUS_AREA
+	check_eq(NetMovementRules.clamp_to_campus(Vector2(1e9, 1e9)), area.end, "A position far outside is kept in the campus frame")
+	check_eq(NetMovementRules.clamp_to_campus(Vector2(-1e9, 0)), Vector2(area.position.x, 0), "on the side it left by")
+	check_eq(NetMovementRules.clamp_to_campus(NetServer.SPAWN), NetServer.SPAWN, "A campus position is kept as it is")
+	check(NetMovementRules.is_at_gate(NetServer.SPAWN) and NetMovementRules.is_at_gate(NetMovementRules.GATE), "The spawn point is at the gate")
+	check(not NetMovementRules.is_at_gate(NetMovementRules.GATE + Vector2(0, -NetMovementRules.GATE_REACH - 1.0)), "A step past its reach is not")
 
 
 func _test_interpolation() -> void:
@@ -100,6 +111,11 @@ func _test_network() -> void:
 	var url := "ws://127.0.0.1:%d" % port
 	check(a.net.connect_to(url) == OK and b.net.connect_to(url) == OK, "Both clients start connecting")
 	check(await _wait(func() -> bool: return a.net.is_online() and b.net.is_online()), "Both clients connect")
+	# NET-14: a slow network gets 10 s for the WebSocket handshake and the protocol hello; the server keeps Godot's.
+	var a_ws := a.net.api.multiplayer_peer as WebSocketMultiplayerPeer
+	check(a_ws.handshake_timeout >= 10.0 and a.net.api.auth_timeout >= 10.0,
+			"The client waits %.0f s for the handshake and %.0f s for the hello" % [a_ws.handshake_timeout, a.net.api.auth_timeout])
+	check(is_equal_approx(server.api.auth_timeout, SceneMultiplayer.new().auth_timeout), "The server keeps the default hello time")
 	var id_a: int = a.net.api.get_unique_id()
 	var id_b: int = b.net.api.get_unique_id()
 	check(await _wait(func() -> bool: return joined.size() == 2), "The server sees two peers")
@@ -168,7 +184,30 @@ func _test_network() -> void:
 	c.player.position = standing + Vector2(0, 2000)
 	await _wait(func() -> bool: return not c_on_server.net_position.is_equal_approx(standing))
 	check(c_on_server.net_position.distance_to(standing) < 100.0, "Its next teleport is cut like any other")
-	_cleanup(server, [a, b, c])
+
+	# NET-16: reports that are not numbers are ignored, even the first one that places a player, and a first report
+	# far off the map is kept in the campus frame; an unknown level is not taken as sent.
+	var d: Dictionary = _client("ClientD")
+	d.player.position = Vector2(NAN, INF)
+	check(d.net.connect_to(url) == OK and await _wait(func() -> bool: return d.net.is_online()), "A fourth client connects")
+	var id_d: int = d.net.api.get_unique_id()
+	check(await NetTestSupport.login(self, d, "Dung"), "and logs in")
+	d.net.join("Dung", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return server_room.player_node(id_d) != null), "and joins")
+	var d_on_server := server_room.player_node(id_d)
+	await ticks(20)
+	check(d_on_server.net_position == NetServer.SPAWN and server._unplaced.has(id_d),
+			"Reports that are not numbers are ignored: it waits at the spawn point (%s)" % d_on_server.net_position)
+	d.player.position = Vector2(1e9, 1e9)
+	var corner := NetMovementRules.CAMPUS_AREA.end
+	check(await _wait(func() -> bool: return d_on_server.net_position.is_equal_approx(corner)),
+			"A first report of (1e9, 1e9) puts it at the campus corner (%s)" % d_on_server.net_position)
+	d.net.room.send_level(&"level_made_up")
+	check(await _wait(func() -> bool: return d_on_server.level_id == NetClient.PRIVATE_LEVEL), "An unknown level counts as a private interior")
+	d.net.room.send_level(&"")
+	check(await _wait(func() -> bool: return d_on_server.level_id == &"" and d_on_server.net_position.is_equal_approx(corner)),
+			"and coming back puts it where it left the campus")
+	_cleanup(server, [a, b, c, d])
 
 
 func _client(branch: String) -> Dictionary:

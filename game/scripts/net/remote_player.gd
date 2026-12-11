@@ -88,6 +88,10 @@ var _snapshots: Array = []
 
 func _ready() -> void:
 	position = net_position
+	if _is_server():
+		# Nobody looks at the server's players: their drawing does not animate there.
+		_sprite.process_mode = Node.PROCESS_MODE_DISABLED
+		_overhead.process_mode = Node.PROCESS_MODE_DISABLED
 	_overhead.set_display_name(display_name)
 	_overhead.set_year(year)
 	_apply_look()

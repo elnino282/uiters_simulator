@@ -87,6 +87,11 @@ func _test_rooms() -> void:
 	net_c.join("Chi", " " + code.to_lower().insert(3, " "))
 	check(await _wait(func() -> bool: return net_c.room_code == code), "C joins by the code")
 	check(await _wait(func() -> bool: return net_b.room.players.get_child_count() == 2 and net_c.room.players.get_child_count() == 2), "B and C see each other")
+	# PERF-04: the server's players do not animate; the clients' still do.
+	var b_id := net_b.api.get_unique_id()
+	var b_on_server := server.lobby.room(code).player_node(b_id)
+	check(not b_on_server.paperdoll().can_process() and not b_on_server.overhead().can_process(), "The server's node of B draws nothing")
+	check(net_c.room.player_node(b_id).paperdoll().can_process() and net_c.room.player_node(b_id).overhead().can_process(), "C's node of B animates")
 
 	# Rooms do not see each other.
 	await ticks(10)
@@ -133,6 +138,8 @@ func _test_rooms() -> void:
 	net_a.disconnect_from_server()
 	check(await _wait(func() -> bool: return server.members(RoomRules.PUBLIC_CODE).is_empty()), "A leaves UIT")
 	check(server.lobby.room(RoomRules.PUBLIC_CODE) != null, "UIT stays open when empty")
+	# PERF-05: no name is kept for a connection that ended.
+	check(await _wait(func() -> bool: return server._names.is_empty()), "The server forgets the names of the four who left (%s)" % server._names)
 	NetTestSupport.cleanup(server, clients)
 
 

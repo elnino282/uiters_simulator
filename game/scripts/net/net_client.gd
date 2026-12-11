@@ -83,6 +83,9 @@ const FAILED_TEXT := "Không kết nối được máy chủ"
 const LOST_TEXT := "Mất kết nối máy chủ"
 ## The server speaks another protocol version (PD-082): this page is an old build.
 const OUTDATED_TEXT := "Game vừa có bản mới"
+## Seconds the WebSocket handshake and the protocol hello (PD-082) may take; longer than Godot's 3 s default, for slow
+## (mobile) networks. The server keeps its defaults.
+const CONNECT_TIMEOUT := 10.0
 
 @export var player: Node2D
 @export var lobby: NetLobby
@@ -155,12 +158,14 @@ func connect_to(url: String) -> Error:
 	offline = false
 	disconnect_from_server()
 	var peer := WebSocketMultiplayerPeer.new()
+	peer.handshake_timeout = CONNECT_TIMEOUT
 	var error := peer.create_client(url)
 	if error != OK:
 		connect_failed.emit()
 		return error
 	server_url = url
 	api = SceneMultiplayer.new()
+	api.auth_timeout = CONNECT_TIMEOUT
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
 	outdated = false

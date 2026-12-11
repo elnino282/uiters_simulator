@@ -433,6 +433,8 @@ func _on_left_room() -> void:
 ## Xem thử trường (ConnectionScreen): the room panel says the game is offline and that nothing is saved.
 func _on_offline_started() -> void:
 	minigames.basketball.versus.went_offline()
+	minigames.badminton.went_offline()
+	minigames.pool.went_offline()
 	room_panel.show_offline()
 	_room_shown = true
 	_refresh_bottom_hud()

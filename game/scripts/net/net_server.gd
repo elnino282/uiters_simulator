@@ -196,9 +196,9 @@ func start() -> Error:
 		return SeasonRules.multiplier(daily.active_event(int(drl.clock.call())), game)
 	drl.state_sent.connect(_on_drl_sent)
 	lobby.checkin_reported.connect(func(peer_id: int) -> void:
-		# The gate is on the campus: a swipe reported from elsewhere is not counted.
+		# The gate is on the campus: a swipe reported from elsewhere, or far from the gate, is not counted.
 		var node := lobby.room(room_of(peer_id)).player_node(peer_id) if not room_of(peer_id).is_empty() else null
-		if node != null and node.level_id == &"":
+		if node != null and node.level_id == &"" and NetMovementRules.is_at_gate(node.net_position):
 			drl.on_checkin(peer_id))
 	lobby.profile_requested.connect(_on_profile_requested)
 	drl.graduated.connect(_on_graduated)
@@ -321,6 +321,7 @@ func _on_peer_connected(peer_id: int) -> void:
 func _on_peer_disconnected(peer_id: int) -> void:
 	var account := login.account_of(peer_id)
 	_leave(peer_id, true)
+	_names.erase(peer_id)
 	login.forget(peer_id)
 	friends.presence_changed(account)
 	moderation.forget(account)
@@ -549,6 +550,8 @@ func _on_bench_submitted(peer_id: int, on: bool, code: String) -> void:
 ## entry until its first position there says which door it came through (`_arriving`).
 func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> void:
 	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
+	if level_id != &"" and level_id != NetClient.PRIVATE_LEVEL and not shared_levels.is_shared(level_id):
+		level_id = NetClient.PRIVATE_LEVEL  # an unknown level is kept as some private interior, never as sent
 	if node == null or node.level_id == level_id:
 		return
 	piano_duet.peer_left(peer_id)  # while it still counts as in the level it leaves
@@ -645,7 +648,7 @@ func _on_look_changed(peer_id: int, avatar_json: String) -> void:
 
 
 func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
-	if room_of(peer_id) != code:
+	if room_of(peer_id) != code or not NetMovementRules.is_valid(where):
 		return
 	var node := lobby.room(code).player_node(peer_id)
 	if node == null:
@@ -656,5 +659,6 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	var placed := _arriving.erase(peer_id) if node.away else _unplaced.erase(peer_id)
 	var accepted := where if placed \
 			else NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
-	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away else accepted
+	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away \
+			else NetMovementRules.clamp_to_campus(accepted)
 	_last_seen[peer_id] = at
