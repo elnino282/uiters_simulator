@@ -270,7 +270,6 @@ theme_type_variation = &"OnlinePanel"
 
 [node name="Note" type="Label" parent="NotePanel"]
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
 text = "Mỗi bài: xem máy làm mẫu rồi tự làm theo · Esc: tạm dừng, xem lại hoặc bỏ qua bài"
 horizontal_alignment = 1
 autowrap_mode = 3

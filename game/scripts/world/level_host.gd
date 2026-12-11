@@ -7,6 +7,8 @@ extends Node
 ## arrival places the player on the door's spawn, makes the level's camera current and reports the LevelFacade.
 ## The cached level lends its map (away_map): inside a building the campus map still opens, its pin where the
 ## player left the campus (owner, 2026-12-08).
+## A full-screen minigame covers the current level (cover(), PERF-02): it is hidden and stopped the same way until the
+## game closes.
 
 signal level_loaded(facade: LevelFacade)
 
@@ -21,9 +23,13 @@ var current: Node = null
 var cached: Node = null
 ## The cached level's canvas layers that were visible (a hidden Node2D does not hide them).
 var _hidden_layers: Array[CanvasLayer] = []
+## The current level while a full-screen minigame covers it, and its canvas layers that were visible.
+var _covered: Node = null
+var _covered_layers: Array[CanvasLayer] = []
 
 
 func load_level(scene: PackedScene) -> LevelFacade:
+	cover(false)
 	for level in [current, cached]:
 		if level != null:
 			_free(level)
@@ -39,6 +45,7 @@ func enter(level_id: StringName, spawn_id: StringName) -> LevelFacade:
 	if definition == null:
 		push_error("LevelHost: unknown level '%s'" % level_id)
 		return null
+	cover(false)
 	var target: Node = null
 	if cached != null and _id_of(cached) == level_id:
 		target = cached
@@ -77,6 +84,19 @@ func away_map() -> CampusPixelMap:
 	return cached_facade.campus_map if cached_facade != null else null
 
 
+## A full-screen minigame opened over the current level (true) or closed (false). The level is hidden and stopped as
+## a cached one is, so it is neither drawn nor run under the game (PERF-02); its NetLobby, set to process on its own,
+## and the shell's NetClient keep running.
+func cover(on: bool) -> void:
+	if on and _covered == null and current != null:
+		_covered = current
+		_stop(current, _covered_layers)
+	elif not on and _covered != null:
+		if is_instance_valid(_covered):
+			_resume(_covered, _covered_layers)
+		_covered = null
+
+
 func find_level(level_id: StringName) -> LevelDefinition:
 	for definition in levels:
 		if definition.level_id == level_id:
@@ -107,14 +127,7 @@ func _free(level: Node) -> void:
 
 ## Hides a level and stops it (its bodies and areas leave physics); its canvas layers are hidden too.
 func _park(level: Node) -> void:
-	level.process_mode = Node.PROCESS_MODE_DISABLED
-	if level is CanvasItem:
-		(level as CanvasItem).visible = false
-	_hidden_layers.clear()
-	for layer: CanvasLayer in level.find_children("*", "CanvasLayer", true, false):
-		if layer.visible:
-			layer.visible = false
-			_hidden_layers.append(layer)
+	_stop(level, _hidden_layers)
 	var map := (level.get_node_or_null(FACADE_NAME) as LevelFacade).campus_map if level.has_node(FACADE_NAME) else null
 	if map != null:
 		map.hide()
@@ -128,13 +141,30 @@ func _unpark(level: Node) -> void:
 		map.visibility_changed.disconnect(_show_away_map)
 		map.hide()
 		map.process_mode = Node.PROCESS_MODE_INHERIT
+	_resume(level, _hidden_layers)
+
+
+## Hides a level and its canvas layers (those it hid go in `layers`) and stops it.
+func _stop(level: Node, layers: Array[CanvasLayer]) -> void:
+	level.process_mode = Node.PROCESS_MODE_DISABLED
+	if level is CanvasItem:
+		(level as CanvasItem).visible = false
+	layers.clear()
+	for layer: CanvasLayer in level.find_children("*", "CanvasLayer", true, false):
+		if layer.visible:
+			layer.visible = false
+			layers.append(layer)
+
+
+## Shows and runs again a level _stop() hid, with the canvas layers in `layers`.
+func _resume(level: Node, layers: Array[CanvasLayer]) -> void:
 	level.process_mode = Node.PROCESS_MODE_INHERIT
 	if level is CanvasItem:
 		(level as CanvasItem).visible = true
-	for layer in _hidden_layers:
+	for layer in layers:
 		if is_instance_valid(layer):
 			layer.visible = true
-	_hidden_layers.clear()
+	layers.clear()
 
 
 ## The parked level's map opened or closed: the canvas layer it lives in shows with it.

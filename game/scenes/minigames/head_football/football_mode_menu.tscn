@@ -41,7 +41,7 @@ text = "Chọn độ khó"
 offset_bottom = 206.0
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
-text = "Online trong phòng · sắp có cho bóng đá"
+text = "Trực tuyến trong phòng · sắp có cho bóng đá"
 
 [node name="TutorialCard" parent="."]
 offset_top = 216.0

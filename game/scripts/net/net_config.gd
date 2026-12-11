@@ -2,7 +2,8 @@ class_name NetConfig
 extends RefCounted
 ## Where the game server is (PD-047). The address comes from configuration, never from code: first the command line
 ## (`godot --path game -- --server ws://host:port`), then the page URL of a Web build (`?server=wss://…`), then the
-## project setting below. The server reads its port the same way (`-- --port 9080`).
+## project setting below. The "Web Hosted" export (setting SAME_ORIGIN) ignores `?server=`: it always uses its own page's
+## server. The server reads its port the same way (`-- --port 9080`).
 ## Accounts (G3): the server reads `--db <path>` (SQLite file), `--google-client-id <id>` (else the project setting
 ## below) and `--dev-login`, which lets players log in with a bare name and is ignored in a release build.
 ## Discord linking (PD-105): `--http-port <n>` opens the HTTP callback port (0 or absent: closed); the Discord app comes
@@ -59,12 +60,13 @@ static func server_port() -> int:
 	return pick_port(OS.get_cmdline_user_args())
 
 
-## The first non-empty of: `--server <url>` / `--server=<url>` in `args`, the page query, the project setting.
+## The first non-empty of: `--server <url>` / `--server=<url>` in `args`, the page query, the project setting. The page
+## query is ignored when the setting is SAME_ORIGIN (the "Web Hosted" export).
 static func pick_url(args: PackedStringArray, query: String, setting: String) -> String:
 	var from_args := _arg(args, "--server")
 	if not from_args.is_empty():
 		return from_args
-	if not query.strip_edges().is_empty():
+	if setting != SAME_ORIGIN and not query.strip_edges().is_empty():
 		return query.strip_edges()
 	return setting
 

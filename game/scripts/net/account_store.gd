@@ -40,6 +40,8 @@ const DELETED_NAME := "Đã xóa"
 const MAX_ROWS := 100000
 const DEFAULT_PATH := "user://uiters.db"
 const MEMORY := ":memory:"
+## How long a query waits for a lock another connection holds (the moderation CLI, a backup) before it fails (DATA-05).
+const BUSY_TIMEOUT_MS := 200
 
 ## The godot-sqlite object, untyped so that clients (the Web build has no GDExtension) never need the class.
 var _db: Object = null
@@ -56,7 +58,10 @@ func open(path: String = DEFAULT_PATH) -> bool:
 	if not _db.call(&"open_db"):
 		_db = null
 		return false
+	_exec("PRAGMA busy_timeout = %d" % BUSY_TIMEOUT_MS)
 	_exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+	# DATA-04: deleted rows (a deleted account, an old letter or session) are overwritten with zeros in the file.
+	_exec("PRAGMA secure_delete = ON")
 	_exec("""CREATE TABLE IF NOT EXISTS players (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		google_sub TEXT NOT NULL UNIQUE,
@@ -221,12 +226,13 @@ func find_or_create(sub: String, name: String) -> Dictionary:
 
 ## The character creator's result (G4): display name, major ID and look.
 func set_profile(id: int, name: String, major: String, avatar_json: String) -> void:
-	_exec("UPDATE players SET name = ?, major = ?, avatar_json = ? WHERE id = ?", [name, major, avatar_json, id])
+	_write("set_profile", "UPDATE players SET name = ?, major = ?, avatar_json = ? WHERE id = ?",
+			[name, major, avatar_json, id])
 
 
 ## The account's progress (G5): GameState.to_progress_json, or "" for a new player.
 func set_progress(id: int, progress_json: String) -> void:
-	_exec("UPDATE players SET progress_json = ? WHERE id = ?", [progress_json, id])
+	_write("set_progress", "UPDATE players SET progress_json = ? WHERE id = ?", [progress_json, id])
 
 
 func set_avatar(id: int, avatar_json: String) -> void:
@@ -353,7 +359,7 @@ func drl_days(player_id: int, source: String, first: int, last: int) -> Array[in
 ## names what was played inside the game (a piano song and difficulty, G7); "" for games without songs.
 ## Returns the row's ID (G12a: the ĐRL ledger refers to it), 0 if the write failed.
 func add_score(player_id: int, game: String, score: int, accuracy: float, detail_json: String, at: int, song_id: String = "") -> int:
-	if not _exec("INSERT INTO scores (player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+	if not _write("add_score", "INSERT INTO scores (player_id, game, song_id, score, accuracy, detail_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
 			[player_id, game, song_id, score, accuracy, detail_json, at]):
 		return 0
 	return int(_db.get(&"last_insert_rowid"))
@@ -542,7 +548,8 @@ func friendship(a: int, b: int) -> Dictionary:
 func add_friend_request(from: int, to: int, at: int) -> bool:
 	if from == to or not friendship(from, to).is_empty():
 		return false
-	return _exec("INSERT INTO friendships (user_a, user_b, status, created_at) VALUES (?, ?, ?, ?)", [from, to, FRIEND_PENDING, at])
+	return _write("add_friend_request", "INSERT INTO friendships (user_a, user_b, status, created_at) VALUES (?, ?, ?, ?)",
+			[from, to, FRIEND_PENDING, at])
 
 
 ## `to` accepts the request `from` sent. False if there is no such pending request.
@@ -550,14 +557,16 @@ func accept_friend(from: int, to: int) -> bool:
 	var row := friendship(from, to)
 	if row.is_empty() or int(row.user_a) != from or int(row.status) != FRIEND_PENDING:
 		return false
-	return _exec("UPDATE friendships SET status = ? WHERE user_a = ? AND user_b = ?", [FRIEND_ACCEPTED, from, to])
+	return _write("accept_friend", "UPDATE friendships SET status = ? WHERE user_a = ? AND user_b = ?",
+			[FRIEND_ACCEPTED, from, to])
 
 
 ## Removes what is between `a` and `b`: a declined or cancelled request, or the friendship. False if there was nothing.
 func remove_friendship(a: int, b: int) -> bool:
 	if friendship(a, b).is_empty():
 		return false
-	return _exec("DELETE FROM friendships WHERE (user_a = ? AND user_b = ?) OR (user_a = ? AND user_b = ?)", [a, b, b, a])
+	return _write("remove_friendship", "DELETE FROM friendships WHERE (user_a = ? AND user_b = ?) OR (user_a = ? AND user_b = ?)",
+			[a, b, b, a])
 
 
 ## The friends of `id`: [{player_id, name}], by name.
@@ -632,7 +641,7 @@ func blocked_by(id: int) -> Array[Dictionary]:
 
 ## Saves a report and returns its id (0 if it failed).
 func add_report(reporter: int, target: int, reason: int, room: String, context_json: String, at: int) -> int:
-	if not _exec("INSERT INTO reports (reporter, target, reason, room, context_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+	if not _write("add_report", "INSERT INTO reports (reporter, target, reason, room, context_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
 			[reporter, target, reason, room, context_json, at]):
 		return 0
 	var rows := _select("SELECT last_insert_rowid() AS id")
@@ -649,6 +658,24 @@ func reports(all: bool = false) -> Array:
 		WHERE r.handled = 0 OR ? ORDER BY r.id""", [1 if all else 0])
 
 
+## The latest open report of `reporter` against `target` made at or after Unix time `since`: {id, context_json}, or
+## empty (OPS-02: reports of the same pair close together make one row).
+func open_report(reporter: int, target: int, since: int) -> Dictionary:
+	var rows := _select("""SELECT id, context_json FROM reports WHERE reporter = ? AND target = ? AND handled = 0
+		AND created_at >= ? ORDER BY id DESC LIMIT 1""", [reporter, target, since])
+	return rows[0] if not rows.is_empty() else {}
+
+
+func set_report_context(id: int, context_json: String) -> bool:
+	return _exec("UPDATE reports SET context_json = ? WHERE id = ?", [context_json, id])
+
+
+## How many of the reports `reporter` made are still open.
+func open_report_count(reporter: int) -> int:
+	var rows := _select("SELECT COUNT(*) AS n FROM reports WHERE reporter = ? AND handled = 0", [reporter])
+	return int(rows[0].n) if not rows.is_empty() else 0
+
+
 func set_report_handled(id: int) -> bool:
 	if _select("SELECT 1 AS x FROM reports WHERE id = ?", [id]).is_empty():
 		return false
@@ -663,6 +690,22 @@ func set_chat_muted_until(id: int, until: int) -> bool:
 ## Until when (Unix seconds) the account may not log in; 0 for none.
 func set_banned_until(id: int, until: int) -> bool:
 	return not player(id).is_empty() and _exec("UPDATE players SET banned_until = ? WHERE id = ?", [until, id])
+
+
+## Removes the saved rounds and the versus rating of `id` in `game` (every game for ""), all or nothing (OPS-02): the
+## leaderboards no longer show the account; its match history stays. {scores, ratings}: how many rows went, or empty if
+## the database could not write it.
+func wipe_scores(id: int, game: String = "") -> Dictionary:
+	var removed := {}
+	var ok := transaction(func() -> bool:
+		for table: String in ["scores", "ratings"]:
+			var where := " WHERE player_id = ? AND (game = ? OR ? = '')"
+			var rows := _select("SELECT COUNT(*) AS n FROM " + table + where, [id, game, game])
+			if rows.is_empty() or not _exec("DELETE FROM " + table + where, [id, game, game]):
+				return false
+			removed[table] = int(rows[0].n)
+		return true)
+	return removed if ok else {}
 
 
 ## Accounts whose name contains `part` (case ignored): [{id, name, last_login, chat_muted_until, banned_until}].
@@ -715,7 +758,7 @@ func drop_letters_before(at: int) -> void:
 
 ## Remembers a login session (PD-088) by the SHA-256 of its token; also drops every session that has expired by `now`.
 func create_session(player_id: int, token_hash: String, expires_at: int, now: int) -> bool:
-	_exec("DELETE FROM sessions WHERE expires_at <= ?", [now])
+	drop_expired_sessions(now)
 	return _exec("INSERT OR REPLACE INTO sessions (token_hash, player_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
 			[token_hash, player_id, expires_at, now])
 
@@ -724,6 +767,11 @@ func create_session(player_id: int, token_hash: String, expires_at: int, now: in
 func session_player(token_hash: String, now: int) -> int:
 	var rows := _select("SELECT player_id FROM sessions WHERE token_hash = ? AND expires_at > ?", [token_hash, now])
 	return int(rows[0].player_id) if not rows.is_empty() else 0
+
+
+## Drops every session that has expired by `now`.
+func drop_expired_sessions(now: int) -> void:
+	_exec("DELETE FROM sessions WHERE expires_at <= ?", [now])
 
 
 func extend_session(token_hash: String, expires_at: int) -> bool:
@@ -794,6 +842,15 @@ func transaction(work: Callable) -> bool:
 
 func _exec(sql: String, bindings: Array = []) -> bool:
 	return _db.call(&"query_with_bindings", sql, bindings)
+
+
+## A write the player would miss (a round, the profile, progress, friends, a report): when it fails (a lock held longer
+## than BUSY_TIMEOUT_MS, a full disk), a warning names it in the server log (docker logs).
+func _write(operation: String, sql: String, bindings: Array = []) -> bool:
+	if _exec(sql, bindings):
+		return true
+	push_warning("AccountStore: %s failed: %s" % [operation, _db.get(&"error_message")])
+	return false
 
 
 func _select(sql: String, bindings: Array = []) -> Array:

@@ -145,6 +145,7 @@ func _ready() -> void:
 	gameplay.quest_event.connect(net.report_quest_event)
 	minigames = MinigamesWiring.new(gameplay.modes, minigame_host, net, settings_path, gameplay.inventory.has_item,
 			func() -> Player: return gameplay.player, _player_name)
+	minigames.level_host = level_host
 	minigames.notice.connect(toast.show_message)
 	minigames.basketball.versus.online_changed.connect(_refresh_bottom_hud)
 	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
@@ -156,6 +157,7 @@ func _ready() -> void:
 	menu_pages.logout_requested.connect(online.logout)
 	menu_pages.account_deletion_requested.connect(online.delete_account)
 	menu_pages.switch_room_requested.connect(online.switch_room)
+	minigames.settings_requested.connect(menu_pages.open_settings_over.bind(minigame_host))
 	if key_hints is KeyHints:
 		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))
 		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.CARD))
@@ -223,7 +225,7 @@ func _ready() -> void:
 	if meet != null:
 		meet.waiting_changed.connect(hud.on_invites_waiting)
 	hud.apply_viewport_safe_area()
-	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker, level_host)
+	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker)
 	connection.offline_started.connect(_on_offline_started)
 	level_host.load_level(start_level)
 
@@ -322,6 +324,7 @@ func handle_back_request() -> bool:
 
 
 func _on_login_offline_requested() -> void:
+	_stop_waiting_for_menu()
 	login_screen.close()
 	net.go_offline()
 	gameplay.modes.release(ModeController.Mode.MENU)
@@ -329,11 +332,15 @@ func _on_login_offline_requested() -> void:
 
 
 ## Swapping levels inside the door's own signal would free the interior under it: wait for the end of the frame,
-## or run the stepped curtain transition for doors that ask for one (PD-091).
+## or run the stepped curtain transition for doors that ask for one (PD-091). The door's sound plays at once; a stair
+## or a lift has none (AUD-02).
 func _on_exit_requested(level_id: StringName, spawn_id: StringName) -> void:
 	if scene_transition != null and scene_transition.is_playing():
 		return
-	if _wants_transition(level_id, spawn_id):
+	var door := _exit_door(level_id, spawn_id)
+	if door != null and not door.sound.is_empty():
+		ui_audio.play(door.sound)
+	if door != null and door.transition and scene_transition != null:
 		gameplay.set_transition_locked(true)
 		_refresh_bottom_hud()
 		var started := scene_transition.play(
@@ -349,17 +356,34 @@ func _on_exit_requested(level_id: StringName, spawn_id: StringName) -> void:
 	level_host.enter.call_deferred(level_id, spawn_id)
 
 
-func _wants_transition(level_id: StringName, spawn_id: StringName) -> bool:
-	if scene_transition == null or _facade == null or not is_instance_valid(_facade):
-		return false
+## The current level's exit that leads to `spawn_id` in `level_id` (null when there is none).
+func _exit_door(level_id: StringName, spawn_id: StringName) -> LevelExit:
+	if _facade == null or not is_instance_valid(_facade):
+		return null
 	for door in _facade.exits:
-		if door.target_level == level_id and door.target_spawn == spawn_id and door.transition:
-			return true
-	return false
+		if door.target_level == level_id and door.target_spawn == spawn_id:
+			return door
+	return null
 
 
+## The login screen holds the controls from here on. Another overlay may hold them now (a dialogue, ONB-05): MENU is
+## taken as soon as it gives them back, so the player never walks under the login or room screen.
 func _on_connected() -> void:
-	gameplay.modes.request(ModeController.Mode.MENU)
+	if not gameplay.modes.request(ModeController.Mode.MENU) \
+			and not gameplay.modes.mode_changed.is_connected(_take_menu_when_free):
+		gameplay.modes.mode_changed.connect(_take_menu_when_free)
+
+
+## Connected after the systems' own listeners, so they have seen EXPLORE before MENU is taken.
+func _take_menu_when_free(mode: ModeController.Mode) -> void:
+	if mode == ModeController.Mode.EXPLORE and gameplay.modes.request(ModeController.Mode.MENU):
+		_stop_waiting_for_menu()
+
+
+## A room joined, the connection gone or the game offline: nothing waits for the controls any more.
+func _stop_waiting_for_menu() -> void:
+	if gameplay.modes.mode_changed.is_connected(_take_menu_when_free):
+		gameplay.modes.mode_changed.disconnect(_take_menu_when_free)
 
 
 ## An account without a look goes to the character creator first (G4); otherwise straight to the room screen.
@@ -384,6 +408,7 @@ func _player_name() -> String:
 
 
 func _on_room_joined(code: String) -> void:
+	_stop_waiting_for_menu()
 	room_screen.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
 	room_panel.show_room(code)
@@ -415,6 +440,7 @@ func _on_member_count(count: int) -> void:
 
 
 func _on_left_room() -> void:
+	_stop_waiting_for_menu()
 	login_screen.close()
 	wardrobe.close_screens()
 	room_screen.close()
@@ -432,7 +458,10 @@ func _on_left_room() -> void:
 
 ## Xem thử trường (ConnectionScreen): the room panel says the game is offline and that nothing is saved.
 func _on_offline_started() -> void:
+	_stop_waiting_for_menu()
 	minigames.basketball.versus.went_offline()
+	minigames.badminton.went_offline()
+	minigames.pool.went_offline()
 	room_panel.show_offline()
 	_room_shown = true
 	_refresh_bottom_hud()

@@ -207,6 +207,7 @@ func _text(part: StringName, text: String, at: Vector2, font_size: int, colour: 
 	item.size = Vector2(width, font_size + 4)
 	item.horizontal_alignment = align
 	item.clip_text = false
+	# The printed card's own sizes (5 to 12 px, placed on the card picture), not the UI type scale: they stay overrides.
 	item.add_theme_font_size_override(&"font_size", font_size)
 	item.add_theme_color_override(&"font_color", colour)
 	item.add_theme_constant_override(&"outline_size", 0)

@@ -9,9 +9,11 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 
 - A headless Godot server (`game/scenes/net/server_main.tscn`) accepts WebSocket clients, spawns one figure per
   player at the gate A spawn point, and decides every position: a step longer than walking speed allows is cut. The
-  first position a player reports on the campus is taken as it is, so a player who joins again after a lost connection
-  appears where it stands.
-- A client connects only when the game is started from the title screen (**Bắt đầu**). Running `main.tscn` directly
+  first position a player reports on the campus is taken as it is (inside the campus frame), so a player who joins
+  again after a lost connection appears where it stands. A position that is not a number is ignored, and a level the
+  server does not know counts as a private interior.
+- A client connects only when the game is started from the title screen (**Bắt đầu**); it gives the WebSocket
+  handshake and the protocol hello 10 s each (Godot's default of 3 s stays on the server). Running `main.tscn` directly
   and every test suite stay offline. Without a server the **connection screen** opens ("Không kết nối được máy chủ"):
   **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
   room's place. The same screen opens when an open connection drops. A player who was logged in and in a room is then
@@ -33,7 +35,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   code, or **Tạo mã phòng** for a new private room. At most 20 players per room; when the shared room is full the
   next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. The joined room shows top-left
   ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
-- Other players appear with their own look and move smoothly (about 100 ms behind), with their name on a tag above
+- Other players appear with their own look and move smoothly (about 150 ms behind), with their name on a tag above
   the head; your own figure shows "Bạn".
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
   **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
@@ -82,7 +84,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
   screen; a refused token is forgotten and the login screen opens without an error line. Desktop builds do not save it
   (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
-  session on the server and on the device. Protocol version 10 (`NetProtocol.VERSION`): server and Web build go out
+  session on the server and on the device. Protocol version: see `NetProtocol.VERSION`; server and Web build go out
   together.
 - **Dev login:** `--dev-login` lets anyone log in with a bare name (account `dev:<name>`). Never use it on a server
   other people can reach; a release export ignores it.
@@ -92,7 +94,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 The client picks the first of:
 
 1. the command line: `-- --server ws://HOST:PORT` (desktop);
-2. the page URL of a Web build: `index.html?server=wss://HOST` (Web);
+2. the page URL of a Web build: `index.html?server=wss://HOST` (the "Web" export only: the "Web Hosted" export ignores
+   `?server=` and always uses its own page's `/ws`);
 3. the project setting `uiters/network/server_url`, which is `ws://127.0.0.1:9080` for development.
 
 The server listens on `-- --port N` (default 9080).
@@ -285,6 +288,18 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
    not saved. Esc → Rời trận is a loss at once.
 7. A third player at that table who picks Bạn bè 1v1 during the match is told "Bàn đang có trận".
 
+**Does the browser simulate pool as the server does? (QA-03)** Two measures, both read-only:
+- **The hash.** `PoolSimHash` runs 100 breaks from a fixed seed and hashes every table at rest. Print it with
+  `godot --headless --path game --script res://tests/pool_physics_test.gd -- --hash` on macOS, Windows and the Linux
+  server (same commit). In the Web build: open the game in Chrome, wait for the title screen, open DevTools
+  (F12 → Console) and type `uitersPoolSimHash()`; the line `Pool sim hash (100 breaks, seed …, Web): <hex> (… ms)`
+  appears in the console (the page stalls for a few seconds while it runs). Same hex: the same breaks end bit for bit
+  the same. Another hex: the client's balls will be corrected by the server's snapshots.
+- **The corrections.** In a debug build (the editor or a debug export), each online shot logs
+  `Pool online: shot N, C of M snapshots corrected a ball by more than 1 px (largest D px)` when it ends: M snapshots
+  were of a tick this window had already run, C of them moved a ball more than 1 px (or in or out of a pocket). Play
+  a few shots with `-- --net-lag-ms 150` on a window against a Linux server: C stays 0 where the hashes agree.
+
 ## 6. Menu and friends on one machine (G10)
 
 1. Server and two windows as in section 5 (example names: Minh Khoa and Bao Ngoc), both in the room UIT.
@@ -322,8 +337,11 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
    ```
 
    `reports` shows the report with the room's chat; `find <name>` gives an account id; after `mute`, that player's next
-   message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login. On the VPS the
-   same commands run through `deploy/ctl.sh mod <command>`.
+   message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login, and a player
+   online is disconnected within a minute and lands on the login screen with "Tài khoản đang bị tạm khóa" (until then
+   its friend requests and invitations are refused). `wipe-scores <account> [game]` takes the account off the
+   leaderboards. Reporting the same player again within 10 minutes adds to the open report (one row in `reports`). On
+   the VPS the same commands run through `deploy/ctl.sh mod <command>`.
 
 ## 8. Meeting invitations (PD-085, PD-098)
 

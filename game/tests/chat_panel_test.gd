@@ -480,6 +480,10 @@ func _test_shell_flow() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return player.global_position.distance_to(spawn) >= 24.0),
 			"The second member steps off the spawn (%s → %s)" % [spawn, player.global_position])
 	check(player.global_position == player.global_position.round(), "onto whole pixels")
+	await ticks(2)
+	check((game.key_hints as KeyHints).shows_move_hint(), "A step aside is no walk: the key hints still say how to move (ONB-01)")
+	check(not game.key_hints.get_global_rect().intersects(chat.get_global_rect()),
+			"and they stay clear of the chat box (%s, %s)" % [game.key_hints.get_global_rect(), chat.get_global_rect()])
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.chat.speakers_here().size() == 2), "The bubble arranger sees both students")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return chat.log_text().contains("Lan đã vào phòng")), "The log says the player joined")
 

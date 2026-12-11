@@ -187,7 +187,7 @@ Hai hiệp tăng dần độ "động": ngồi bấm → giơ tay giành quyền
 
 **Một quy tắc đồng hồ** cho trả lời, giơ tay, đoán và điểm danh: server chốt hết giờ trước rồi mới nghe lượt bấm, tính theo lúc server nhận (không bù ping). Bấm xong màn hình báo **Đang gửi**, rồi **Đã nhận** hoặc **Hết giờ** theo câu trả lời của server; đồng hồ trên màn hình về 0 thì khóa nút. Tab bị ẩn rồi mở lại thì lấy lại đồng hồ của server.
 
-Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi đọc "Đang học câu 6/10 · bạn vào buổi sau", chọn **Xem lớp** (thu bảng lại để nhìn phòng) hoặc **Ra sảnh** (đứng dậy, ra cửa lớp).
+Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi đọc "Đang học câu 6/10 · bạn vào buổi sau", chọn **Xem lớp** (thu bảng lại để nhìn phòng) hoặc **Ra sảnh** (đứng dậy, ra cửa lớp). Đang trong buổi (từ câu 1 tới bảng kết quả), Esc hoặc nút **Rời lớp** (cảm ứng) mở thẻ nhỏ "Rời lớp? Điểm buổi này sẽ không được lưu" với **Ở lại** (chọn sẵn) và **Rời lớp**; Esc lần nữa đóng thẻ, buổi vẫn chạy phía sau. Ở sảnh chờ, kết quả và lúc xem lại câu hụt thì Esc rời ngay.
 
 Màn kết quả có nút **Xem lại N câu hụt** (tối đa 2: câu trả lời sai trước, rồi câu bỏ trống). Bấm thì người chơi rời ghế, đọc lại câu hỏi, đáp án của mình, đáp án đúng và vì sao, không giới hạn giờ; buổi sau vẫn mở đúng giờ và không kéo người đang đọc vào.
 
@@ -250,7 +250,7 @@ Cách hiểu khi code (`ClassRules`, C2, chủ dự án duyệt 23/11):
 |---|---|---|
 | Mọt sách | ~75% | Bấm nhanh, hay giơ tay ở hiệp 2 |
 | Ngủ gật | ~40% | Bấm chậm, đôi khi lỡ điểm danh (để thầy có cớ nói đùa) |
-| Hay giơ tay sai (tên trong game: Hăng hái) | ~50% | Giơ tay rất nhanh (từ 0,25 giây) nhưng hay trả lời sai, tạo cơ hội cho người thứ 2 |
+| Hay giơ tay sai (tên trong game: Hăng hái) | ~50% | Giơ tay nhanh nhất (từ 0,8 giây sau khi được giơ tay) nhưng hay trả lời sai, tạo cơ hội cho người thứ 2 |
 | Theo đám đông | ~55% | Trung bình ở mọi mặt (vai "chạy theo thảm đông người" đã bỏ cùng hiệp 3) |
 
 - NPC được xếp hạng bình thường, nên bục có thể có NPC. Nhưng NPC **không nhận phần thưởng, danh hiệu, hay chỗ trên bảng xếp hạng server**. Tỉ lệ đúng tối đa ~75% để người chơi giỏi luôn thắng được NPC.
@@ -273,10 +273,14 @@ Tên trong game: **Thầy Toàn** (hư cấu; ID dữ liệu vẫn là `npc_lect
 - **Màn chiếu là sân khấu:**
   - Vào buổi thì máy chiếu bật, màn chiếu trong phòng sáng lên. Màn chiếu chiếu được clip dựng trong game (mục 9.1).
   - Chữ 16 px trên màn chiếu trong phòng không đọc được, nên câu hỏi hiện trên **khung HUD kiểu "màn chiếu"** ở nửa trên màn hình. Khung theo UI v2: gỗ và sổ tay (GDD dòng 12).
-- **Âm thanh:**
-  - Tiếng máy chiếu bật.
-  - Tích tắc 3 giây cuối.
-  - "Ting" khi đúng, "bụp" khi sai.
+- **Âm thanh** (`ClassroomAudio` trong HUD, bus SFX nên thanh Hiệu ứng chỉnh được độ to):
+  - Tiếng máy chiếu bật khi câu 1 của buổi hiện ra.
+  - Tích tắc ở 3, 2 và 1 giây cuối của thời gian trả lời, giơ tay và đoán (theo đồng hồ đếm ngược, đồng hồ này theo server).
+  - Lúc lật đáp án: "ting" khi câu trả lời của chính người chơi đúng, "bụp" khi sai, im nếu không trả lời. Ở hiệp 2 là câu
+    trả lời trong lượt của mình, không có lượt thì là lần đoán Đúng/Sai cuối cùng.
+  - Bốn file ở `game/assets/audio/classroom/` do `tools/audio/make_cl_sfx.py` tổng hợp bằng script từ sóng sin và nhiễu
+    có seed (không dùng bản thu hay mẫu ngoài, giống bộ âm giao diện và cầu lông). Trên Web, âm được giao cho trình duyệt
+    lúc mở màn (PD-051). Chưa ai nghe thử: âm và mức to chọn theo số đo.
 - **Ánh sáng:** đèn tối đi khi có câu vàng. Ánh sáng cửa sổ theo buổi thật trong ngày (GDD dòng 13).
 - **Người ngoài:** cạnh cửa CLC ở hành lang hiện nhãn **"Lớp đang học"** khi buổi đang chạy. Không hiện câu hỏi hay đáp án, không hiện thông báo, không chặn người đi qua. Người đứng trong lớp thì thấy màn chiếu.
 
@@ -359,6 +363,11 @@ Mỗi môn một nhóm clip, khớp lịch môn ở mục 2:
 - Phân bố điểm cuối buổi: khoảng cách giữa top 3 và trung vị.
 - Tỉ lệ giơ tay ở hiệp 2.
 
+**NPC không giành hết lượt (audit MG-classroom-03).** Không NPC nào giơ tay trước 0,8 giây sau khi được giơ tay (Hăng hái
+0,8–2,2 giây, Mọt sách 1,2–3 giây; `bot_hand_min_ms`, `bot_hand_max_ms`). Mô phỏng 1 người + 11 NPC theo seed cố định,
+tay người chơi tới server 900 ms sau khi được giơ tay: người chơi giơ tay **đầu tiên ở 810/1000 câu** (trước khi chỉnh:
+1/1000) và là một trong hai người được trả lời ở 987/1000 câu. `classroom_session_test` kiểm 200 câu, đòi ít nhất 70%.
+
 ## 11. Ghi chú kỹ thuật
 Thiết kế kỹ thuật ở **PD-067** (chủ dự án duyệt 23/11) và [ARCHITECTURE.md](ARCHITECTURE.md) "Lớp học". Tóm tắt:
 - Đây là trò **nhiều người thi cùng lúc đầu tiên**. Server (`ServerClassroom`, một `ClassSession` cho mỗi phòng mạng) điều khiển câu hỏi, đồng hồ, chấm điểm, thứ tự giơ tay và NPC; số liệu trong `data/minigames/classroom/classroom.tres` (`ClassParams`).
@@ -414,7 +423,7 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 2. Tới gần thầy Toàn bấm E: thầy nói một câu. Trước ghế bấm E "Ngồi vào chỗ": sảnh chờ hiện thứ, môn, số bạn sẵn sàng,
    giây còn lại, số bạn thật và NPC, cột **Sổ điểm**. Ghế có người thì báo "Chỗ này có người ngồi rồi". Esc để đứng dậy.
 3. **Vào học ngay** (hoặc đợi 60 giây): 11 NPC ngồi vào. Hiệp 1: đọc 3 giây, rồi phím 1–4 hoặc chuột; lật đáp án có % mỗi ô,
-   bảng tạm top 5 và khoảng cách tới hạng trên.
+   bảng tạm top 5 và khoảng cách tới hạng trên. Giữa câu bấm Esc: thẻ "Rời lớp?" hiện, đồng hồ vẫn chạy; Enter để ở lại.
 4. Hiệp 2 (câu 6–10): Space giơ tay; tới lượt thì chọn đáp án và thấy tỉ lệ cả lớp đoán; lượt người khác thì đoán 1 · Đúng /
    2 · Sai. Bấm Space sớm lúc đọc thì phải chờ 1 giây mới giơ được.
 5. Câu vàng và điểm danh (mỗi loại khoảng 60% số buổi): chip "Câu vàng ×3 · sai -500"; "Điểm danh bất chợt!" với tên bị gọi,

@@ -75,21 +75,31 @@ func _run() -> void:
     _check(_anim() == previous_animation, "Opposing keys preserve idle facing")
     _release_actions()
 
+    # GF-08: the body is a thin strip at the feet (12x6, +1..+7 below the origin), so it stops against objects by the feet.
+    var foot := player.get_node("CollisionShape2D") as CollisionShape2D
+    var foot_box := (foot.shape as RectangleShape2D).size
+    _check(is_equal_approx(foot.position.y + foot_box.y / 2.0, 7.0), "The collision box's bottom edge is at +7")
+    _check(foot_box.y <= 6.0, "The collision box is at most 6 px tall (%.0f)" % foot_box.y)
     player.position = Vector2(260, 180)
     Input.action_press(&"move_right")
     for step in 30:
         await _tick()
-    _check(player.position.x <= 273.6 and player.position.x >= 273.0, "Original obstacle blocks the original collision shape")
+    _check(player.position.x <= 274.1 and player.position.x >= 273.5, "The obstacle blocks the 12 px wide foot box")
     _check(player.get_slide_collision_count() > 0, "Body reports wall collision")
     _check(_anim() == &"idle_right", "Fully blocked movement idles facing the wall")
     Input.action_press(&"move_down")
     var before_slide := player.position
     for step in 10:
         await _tick()
-    _check(player.position.y > before_slide.y + 10.0 and player.position.x <= 273.6, "Diagonal motion slides along the wall")
+    _check(player.position.y > before_slide.y + 10.0 and player.position.x <= 274.1, "Diagonal motion slides along the wall")
     _check(_anim() == &"walk_right", "Sliding animates with stable diagonal facing")
     _release_actions()
     await _tick()
+
+    # GF-01: a top-down body floats, so a diagonal wall makes it slide instead of stopping it.
+    _check(player.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "Player uses the floating motion mode")
+    for degrees in [46.0, 44.0]:
+        await _check_diagonal_slide(world, degrees)
 
     # Fractional physics coordinates must not leak into camera coordinates.
     player.position = Vector2(101.25, 103.75)
@@ -152,6 +162,37 @@ func _check_rendered_camera() -> void:
         _check(head == first_head, "Rendered player head stays pixel aligned during diagonal travel")
     _check(seen_frames.size() > 1, "Walk animation advances frames while moving")
     _release_actions()
+    await _tick()
+
+
+## A square wall turned by `degrees`; the player stands against its upper-left face and pushes right, then down.
+## Both keys press into that face, so every pixel the body moves is along the wall.
+func _check_diagonal_slide(world: Node2D, degrees: float) -> void:
+    var wall := StaticBody2D.new()
+    wall.collision_layer = 2
+    wall.collision_mask = 0
+    wall.position = Vector2(1000, 1000)
+    wall.rotation_degrees = degrees
+    var collision := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = Vector2(300, 300)
+    collision.shape = shape
+    wall.add_child(collision)
+    world.add_child(wall)
+    var normal := -Vector2.RIGHT.rotated(deg_to_rad(degrees))
+    var tangent := normal.orthogonal()
+    var start := wall.position + normal * (150.0 + 12.0)
+    for action in [&"move_right", &"move_down"]:
+        player.position = start
+        await _tick()
+        Input.action_press(action)
+        for step in 60:
+            await _tick()
+        var along := absf((player.position - start).dot(tangent))
+        _check(along >= 60.0, "Slides along a %s° wall with %s: %.1f px" % [degrees, action, along])
+        _release_actions()
+        await _tick()
+    wall.free()
     await _tick()
 
 

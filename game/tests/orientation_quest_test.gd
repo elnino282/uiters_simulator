@@ -59,6 +59,7 @@ func _input_unlocked() -> void:
 
 ## Plays a whole conversation with E: finishes typing, takes the first choice, and moves on until the box closes.
 func _talk_through() -> void:
+	await _after_dialogue()
 	await tap_action(&"interact")
 	var guard := 0
 	while box.visible and guard < 40:
@@ -72,6 +73,11 @@ func _talk_through() -> void:
 		await ticks(2)
 
 
+## E interacts again only GameplayRoot.REOPEN_DELAY after a dialogue closed (GF-09).
+func _after_dialogue() -> void:
+	await create_timer(GameplayRoot.REOPEN_DELAY).timeout
+
+
 func _stand(at: Vector2) -> void:
 	gameplay.player.global_position = at
 	await ticks(6)
@@ -82,6 +88,7 @@ func _use_door(door: LevelExit) -> void:
 	await _stand(door.global_position + Vector2(0, 14))
 	check(prompt.visible and prompt.text.contains(text), "The prompt offers '%s'" % text)
 	var loads := record(game.level_host.level_loaded)
+	await _after_dialogue()
 	await tap_action(&"interact")
 	await ticks(4)
 	check_eq(loads.size(), 1, "E on '%s' changes the level" % text)
@@ -131,6 +138,22 @@ func _test_chain() -> void:
 	await _talk_through()
 	check(state.items.has(&"item_uit_shirt") and state.items.has(&"item_freshman_cap"), "Huy gives the polo and the cap")
 	check(doll.look.get_id(&"top") == &"uit_polo" and doll.look.lanyard, "The polo is worn at once, over the lanyard's card")
+	# ONB-03: the clothes show in the reward box, whose Mặc ngay puts the cap on too.
+	await ticks(2)
+	var reward := game.reward_dialog
+	check(reward.visible and gameplay.modes.current() == ModeController.Mode.MENU, "The polo and the cap show in the reward box")
+	check(reward.find_child("Item_item_uit_shirt", true, false) != null and reward.find_child("Item_item_freshman_cap", true, false) != null,
+			"with both of them")
+	var wear := reward.find_child("WearNow", true, false) as Button
+	check(wear.visible and wear.text == RewardDialog.WEAR_TEXT, "and Mặc ngay")
+	check_eq((reward.find_child("Line", true, false) as Label).text, RewardDialog.QUEST_LINE_FORMAT % 2, "No milestone line: two new items")
+	var panel := (reward.find_child("Panel", true, false) as Control).get_global_rect()
+	check(Rect2(8, 8, 624, 344).encloses(panel), "The box with three buttons stays in the safe margin (%s)" % panel)
+	check(doll.look.get_id(&"accessory") != &"freshman_cap", "The cap is not on yet")
+	wear.pressed.emit()
+	await ticks(1)
+	check(not reward.visible and gameplay.modes.is_exploring(), "Mặc ngay closes the box")
+	check(doll.look.get_id(&"accessory") == &"freshman_cap" and doll.look.get_id(&"top") == &"uit_polo", "and the player wears the cap with the polo")
 	# The last step walks the player to the first thing to play: the piano in this lobby.
 	var piano := inside.minigame_entries[0]
 	var spot := inside.locations.get_location_anchor(&"loc_toa_a_piano")
@@ -156,8 +179,9 @@ func _test_chain() -> void:
 	# The piano, where the player stands, is seen; the arrow still leads out towards the court.
 	check(gameplay.play_spots.is_seen(piano), "The tour counts the piano as seen")
 	check(gameplay.objective_pointer.target == inside.exits[0], "Inside Tòa A the arrow points at the door out")
+	# The notices held during the dialogues (ONB-03) all show now, one after another.
 	var notices := PackedStringArray()
-	for i in 60:
+	for i in 120:
 		if toast.visible and not notices.has(toast.current()):
 			notices.append(toast.current())
 		await ticks(10)

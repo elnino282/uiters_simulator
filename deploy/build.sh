@@ -4,7 +4,7 @@
 # deploy/deploy.sh calls it on the Mac before uploading; .github/workflows/build.yml calls it for every v* tag and
 # keeps the folder as a CI artifact. Env: GODOT (the Godot 4.7.2 editor with its 4.7.2 export templates installed).
 # Writes <stage>/web (index.html/.wasm/.pck/.js, their .gz and, with brotli installed, .br; opening/logo.png;
-# privacy.html; VERSION), <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
+# privacy.html, credits.html; VERSION), <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
 set -euo pipefail
 
 stage="${1:?usage: deploy/build.sh <stage_dir> <version>}"
@@ -33,6 +33,8 @@ mkdir -p "$stage/web/opening"
 cp game/assets/ui/boot/ui_logo_uit_mark_v02.png "$stage/web/opening/logo.png"
 # The privacy page (PD-100): linked from the loading screen, the login screen and Cài đặt.
 cp game/web/privacy.html "$stage/web/privacy.html"
+# The credits and licences (audit LEGAL-01): linked from the loading screen and Cài đặt → Quyền riêng tư.
+cp game/web/credits.html "$stage/web/credits.html"
 
 echo "== precompress (brotli + gzip)"
 for f in "$stage"/web/*.{wasm,pck,js,html}; do

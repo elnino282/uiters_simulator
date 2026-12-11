@@ -92,7 +92,6 @@ const TOUCH_TARGET := 33.0
 const EMOJI_SLOT := Vector2(28.0, 22.0)
 const EMOJI_COLUMNS := 8
 const TOUCH_EMOJI_ROWS := 2
-const EMOJI_FONT_SIZE := 16
 const QUICK_FORMAT := "Gửi ngay cho %s"
 ## Finding a friend to write to: the field, the line over the list, a row, and how many rows show.
 const FIND_PREFIX := "Tới"
@@ -219,7 +218,6 @@ func _ready() -> void:
 		var slot := Button.new()
 		slot.theme_type_variation = &"EmoteSlot"
 		slot.text = emoji
-		slot.add_theme_font_size_override(&"font_size", EMOJI_FONT_SIZE)
 		slot.pressed.connect(insert_emoji.bind(emoji))
 		_emoji_drawer.add_child(slot)
 	for line in QUICK_LINES:
@@ -444,6 +442,7 @@ func add_whisper(account_id: int, display_name: String, text: String, outgoing: 
 func set_text_large(on: bool) -> void:
 	_text_large = on
 	if is_node_ready():
+		# A player setting picked at run time, not a step of the type scale: the override stays (UI_STYLE §5).
 		_log.add_theme_font_size_override(&"normal_font_size", TEXT_LARGE if on else TEXT_NORMAL)
 		_refresh_layout()
 

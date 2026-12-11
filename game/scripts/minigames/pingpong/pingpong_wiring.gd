@@ -10,6 +10,8 @@ extends RefCounted
 
 signal match_finished(court_id: StringName, summary: Dictionary)
 signal closed
+## Cài đặt in a match screen's pause (VersusPause): the shell opens the page over the match (MENU-02).
+signal settings_requested
 
 const SCENE_DIR := "res://scenes/minigames/pingpong/"
 const MODE_MENU := SCENE_DIR + "pingpong_mode_menu.tscn"
@@ -156,3 +158,5 @@ func _swap(next: Control) -> void:
 	screen = next
 	if next != null:
 		host.add_child(next)
+		if next.has_signal(&"settings_requested"):
+			next.connect(&"settings_requested", settings_requested.emit)
