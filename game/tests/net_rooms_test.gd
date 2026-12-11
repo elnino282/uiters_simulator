@@ -2,7 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/net_rooms_test.gd
 ## G2b rooms (PD-047): RoomRules, then a real server and five clients in one process: the shared room "UIT", a
 ## private room created and joined by its code, wrong codes and names, a full room, rooms that do not see each other,
-## member counts, and a private room freed when its last member leaves.
+## member counts, a private room freed when its last member leaves, and a repeated room_ready that spawns nothing
+## (NET-02).
 
 var server: NetServer
 var clients: Array = []
@@ -12,6 +13,7 @@ func run_tests() -> void:
 	_test_rules()
 	await _test_rooms()
 	await _test_overflow()
+	await _test_room_ready_twice()
 
 
 func _test_rules() -> void:
@@ -36,6 +38,16 @@ func _test_rules() -> void:
 	check_eq(RoomRules.check_join("Lan", false, 0), RoomRules.Refusal.NO_SUCH_ROOM, "An unknown room is refused")
 	check_eq(RoomRules.check_join("Lan", true, 20), RoomRules.Refusal.FULL, "The 21st player is refused")
 	check_eq(RoomRules.check_join("Lan", true, 19), RoomRules.Refusal.NONE, "The 20th player gets in")
+	# SEC-04: no blocked word and no "Hệ thống" written another way (folded as the chat filter does).
+	var words := ChatRules.load_words()
+	for posing in ["Hệ thống", "He thong", "hệ  THỐNG", "Hethong", "Нệ thống", "Нe тhong", "Hê thông"]:
+		check(not RoomRules.is_allowed_name(posing, words), "Posing as the system is refused: " + posing)
+	for rude in ["Lan vcl", "Đm Lan", "Lan v.l", "fuсk you", "Lồn"]:
+		check(not RoomRules.is_allowed_name(rude, words), "A blocked word is refused: " + rude)
+	for fine in ["Nguyễn Văn A", "Lan", "Thống Nhất", "Hệ Lan", "Lon Bia", "Đinh Mạnh", "Иван"]:
+		check(RoomRules.is_allowed_name(fine, words), "An ordinary name is allowed: " + fine)
+	check_eq(RoomRules.name_refusal_text("He thong"), RoomRules.NOT_ALLOWED_TEXT, "A well-formed refused name says why")
+	check_eq(RoomRules.name_refusal_text("x"), RoomRules.refusal_text(RoomRules.Refusal.BAD_NAME), "and a badly formed one gives the form")
 	for reason in [RoomRules.Refusal.BAD_NAME, RoomRules.Refusal.BAD_CODE, RoomRules.Refusal.NO_SUCH_ROOM, RoomRules.Refusal.FULL]:
 		check(not RoomRules.refusal_text(reason).is_empty(), "Every refusal has a message")
 	# The shared room and its overflow rooms.
@@ -87,6 +99,11 @@ func _test_rooms() -> void:
 	net_c.join("Chi", " " + code.to_lower().insert(3, " "))
 	check(await _wait(func() -> bool: return net_c.room_code == code), "C joins by the code")
 	check(await _wait(func() -> bool: return net_b.room.players.get_child_count() == 2 and net_c.room.players.get_child_count() == 2), "B and C see each other")
+	# PERF-04: the server's players do not animate; the clients' still do.
+	var b_id := net_b.api.get_unique_id()
+	var b_on_server := server.lobby.room(code).player_node(b_id)
+	check(not b_on_server.paperdoll().can_process() and not b_on_server.overhead().can_process(), "The server's node of B draws nothing")
+	check(net_c.room.player_node(b_id).paperdoll().can_process() and net_c.room.player_node(b_id).overhead().can_process(), "C's node of B animates")
 
 	# Rooms do not see each other.
 	await ticks(10)
@@ -110,6 +127,12 @@ func _test_rooms() -> void:
 	net_d.join("x", code)
 	check(await _wait(func() -> bool: return refusals.size() == 3), "A one-letter name is refused")
 	check_eq(refusals[2][0] if refusals.size() > 2 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	net_d.join("Нệ Thống", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return refusals.size() == 4), "A name posing as Hệ thống (Cyrillic Н) is refused")
+	check_eq(refusals[3][0] if refusals.size() > 3 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	net_d.join("Dũng vcl", code)
+	check(await _wait(func() -> bool: return refusals.size() == 5), "A name with a blocked word is refused")
+	check_eq(refusals[4][0] if refusals.size() > 4 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
 	check(net_d.room == null, "D is in no room after refusals")
 
 	# A full room (max_players = 3 in this test).
@@ -133,6 +156,8 @@ func _test_rooms() -> void:
 	net_a.disconnect_from_server()
 	check(await _wait(func() -> bool: return server.members(RoomRules.PUBLIC_CODE).is_empty()), "A leaves UIT")
 	check(server.lobby.room(RoomRules.PUBLIC_CODE) != null, "UIT stays open when empty")
+	# PERF-05: no name is kept for a connection that ended.
+	check(await _wait(func() -> bool: return server._names.is_empty()), "The server forgets the names of the four who left (%s)" % server._names)
 	NetTestSupport.cleanup(server, clients)
 
 
@@ -192,6 +217,58 @@ func _test_overflow() -> void:
 		await _wait(func() -> bool: return server.members("UIT2").size() < before)
 	check(await _wait(func() -> bool: return server.lobby.room("UIT2") == null), "The empty overflow room is closed")
 	check(server.lobby.room("UIT") != null, "UIT stays")
+	NetTestSupport.cleanup(server, clients)
+	await ticks(2)
+
+
+## `_room_ready` is any_peer (audit 2026-12-11, NET-02): a client that sends it again, or a modified one that sends
+## it repeatedly, keeps one node in its room and one "joined" line; once it leaves no node of it is left; a room
+## change still spawns it in the new room.
+func _test_room_ready_twice() -> void:
+	clients.clear()
+	server = NetTestSupport.start_server(self, 3)
+	var nets: Array[NetClient] = []
+	for index in 2:
+		var client: Dictionary = NetTestSupport.make_client(self, "Ready%d" % index)
+		clients.append(client)
+		nets.append(client.net as NetClient)
+		nets[index].connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return nets.all(func(net: NetClient) -> bool: return net.is_online())), "Two clients connect")
+	for index in 2:
+		check(await NetTestSupport.login(self, clients[index], "Khach " + "RS"[index]), "Client %d logs in" % index)
+	nets[1].join("Bình", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[1].room != null and nets[1].room.players.get_child_count() == 1), "B is in UIT")
+	var b_lines := record(nets[1].system_message)
+	var joined := ChatRules.JOINED_FORMAT % "Lan"
+	nets[0].join("Lan", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[0].room != null and nets[0].room.players.get_child_count() == 2), "A joins UIT and sees B")
+	var peer_a := nets[0].api.get_unique_id()
+	var players := server.lobby.room(RoomRules.PUBLIC_CODE).players
+	var nodes_of := func(peer_id: int) -> int:
+		return players.get_children().filter(func(node: Node) -> bool: return (node as RemotePlayer).peer_id == peer_id).size()
+	check(await _wait(func() -> bool: return b_lines.any(func(line: Array) -> bool: return line[0] == joined)), "B is told A joined")
+	var lobby_a := clients[0].lobby as NetLobby
+	for repeat in 3:
+		lobby_a._room_ready.rpc_id(1, RoomRules.PUBLIC_CODE)
+	await ticks(20)
+	check_eq(nodes_of.call(peer_a), 1, "room_ready sent three more times: the server keeps one node of A")
+	check_eq(players.get_child_count(), 2, "and the room has two players")
+	check_eq(b_lines.filter(func(line: Array) -> bool: return line[0] == joined).size(), 1, "B is told only once that A joined")
+	check_eq(nets[0].room.players.get_child_count(), 2, "A's client still sees two players")
+	# A room change: the node leaves UIT and A spawns once in the new room.
+	nets[0].create_room("Lan", false)
+	check(await _wait(func() -> bool: return RoomRules.is_private_code(nets[0].room_code)), "A moves to a private room")
+	var code := nets[0].room_code
+	check(await _wait(func() -> bool: return server.lobby.room(code).player_node(peer_a) != null), "A's room_ready spawns it in the new room")
+	check_eq(nodes_of.call(peer_a), 0, "No node of A is left in UIT")
+	lobby_a._room_ready.rpc_id(1, code)
+	await ticks(20)
+	check_eq(server.lobby.room(code).players.get_child_count(), 1, "A repeated room_ready in the new room spawns nothing")
+	server.empty_room_grace = 0.2
+	nets[0].disconnect_from_server()
+	check(await _wait(func() -> bool: return server.room_of(peer_a).is_empty()), "A disconnects")
+	check(await _wait(func() -> bool: return server.lobby.room(code) == null), "A's private room is freed")
+	check_eq(nodes_of.call(peer_a), 0, "No node of A is left anywhere")
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
 

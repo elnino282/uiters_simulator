@@ -145,6 +145,7 @@ func _ready() -> void:
 	gameplay.quest_event.connect(net.report_quest_event)
 	minigames = MinigamesWiring.new(gameplay.modes, minigame_host, net, settings_path, gameplay.inventory.has_item,
 			func() -> Player: return gameplay.player, _player_name)
+	minigames.level_host = level_host
 	minigames.notice.connect(toast.show_message)
 	minigames.basketball.versus.online_changed.connect(_refresh_bottom_hud)
 	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
@@ -453,6 +454,8 @@ func _on_left_room() -> void:
 func _on_offline_started() -> void:
 	_stop_waiting_for_menu()
 	minigames.basketball.versus.went_offline()
+	minigames.badminton.went_offline()
+	minigames.pool.went_offline()
 	room_panel.show_offline()
 	_room_shown = true
 	_refresh_bottom_hud()

@@ -13,6 +13,10 @@ extends RefCounted
 ## No nodes and no sockets: `send_input` carries the masks away, and on_snapshot / on_event bring the server's messages
 ## in, so tests run it over a simulated link. For playtests `lag_ticks` holds every message back that many ticks in each
 ## direction (the development option `--net-lag-ms`).
+## A snapshot that puts the shuttle or the other player somewhere else than it was predicted (the other player's stroke
+## comes in late) does not make them jump: `shuttle_offset` and `opponent_offset` keep them where they were drawn and
+## fade each frame, for the court to add when it draws (NET-05). `sim` itself is never shifted. `delay_ms()` is what
+## the chip shows, measured as MatchClient does.
 
 ## The kinds a player causes with its own keys.
 const OWN_KINDS: Array[StringName] = [&"swing", &"whiff", &"slide", &"tired", &"serve", &"hit"]
@@ -25,6 +29,16 @@ const EVENT_WAIT := 18
 const PREDICT_LIMIT := 30
 ## No snapshot for this many ticks: the connection stalls.
 const STALL_TICKS := 30
+## How much each new answer moves the measured delay.
+const DELAY_SMOOTHING := 0.1
+## A snapshot that moves the shuttle or the other player farther than this (px) is smoothed, and the share of the
+## offset left after each frame.
+const SMOOTH_MIN := 4.0
+const SMOOTH_KEEP := 0.75
+
+## Draw-only shifts: where the shuttle and the other player are drawn, from where `sim` has them.
+var shuttle_offset := Vector2.ZERO
+var opponent_offset := Vector2.ZERO
 
 ## What the screen draws.
 var sim: BadmintonMatch
@@ -45,6 +59,8 @@ var _played: int = 0
 ## Ticks played since the newest snapshot.
 var _ahead: int = 0
 var _seq: int = 0
+## The measured delay in ticks, smoothed (-1: nothing measured yet).
+var _delay: float = -1.0
 ## The match played ahead (nothing listens to it but this), and a copy to step back to.
 var _work: BadmintonMatch
 var _undo: BadmintonMatch
@@ -79,6 +95,11 @@ func server_tick() -> int:
 	return _tick
 
 
+## The time from a mask to its answer, there and back (-1: not known yet).
+func delay_ms() -> int:
+	return roundi(_delay * 1000.0 / 60.0) if _delay >= 0.0 else -1
+
+
 ## Nothing has come from the server for a while.
 func is_stalled() -> bool:
 	return _frame - _heard_at > STALL_TICKS
@@ -94,7 +115,10 @@ func on_snapshot(ack_seq: int, tick: int, bytes: PackedByteArray) -> void:
 	_heard_at = _frame
 	_tick = tick
 	_bytes = bytes
-	_acked = maxi(_acked, ack_seq)
+	if ack_seq > _acked:
+		_acked = ack_seq
+		var ticks := float(maxi(_seq - ack_seq, 0))
+		_delay = ticks if _delay < 0.0 else lerpf(_delay, ticks, DELAY_SMOOTHING)
 	_fresh = true
 
 
@@ -136,7 +160,18 @@ func advance(mask: int) -> void:
 
 ## Brings `sim` to the tick of the newest mask. With `telling`, what that mask does is told on `sim.event`.
 func _show(telling: bool) -> void:
+	shuttle_offset = _faded(shuttle_offset)
+	opponent_offset = _faded(opponent_offset)
+	var corrected := _fresh
+	var was_phase := _work.phase
+	var was_shuttle := Vector2.ZERO
+	var was_opponent := Vector2.ZERO
 	if _fresh:
+		# Where the court would be without this snapshot, to keep what is drawn where it was.
+		_play_pending(false)
+		was_phase = _work.phase
+		was_shuttle = _work.shuttle
+		was_opponent = _work.players[1 - my_seat].feet
 		_fresh = false
 		_work.restore(_bytes)
 		while not _pending.is_empty() and _pending[0].x <= _acked:
@@ -144,15 +179,37 @@ func _show(telling: bool) -> void:
 		_played = 0
 		_ahead = 0
 	_told.clear()
+	_play_pending(telling)
+	if corrected:
+		if was_phase != _work.phase:
+			# A cut (a new point, a serve): nothing to smooth across.
+			shuttle_offset = Vector2.ZERO
+			opponent_offset = Vector2.ZERO
+		else:
+			shuttle_offset += _correction(was_shuttle - _work.shuttle)
+			opponent_offset += _correction(was_opponent - _work.players[1 - my_seat].feet)
+	sim.copy_state_from(_work)
+	for told: Array in _told:
+		sim.event.emit(told[0], told[1])
+
+
+## Plays the masks `_work` has not played yet; with `telling`, what the newest one does is told.
+func _play_pending(telling: bool) -> void:
 	while _played < _pending.size() and _ahead < PREDICT_LIMIT:
 		_telling = telling and _played == _pending.size() - 1
 		_play(_pending[_played].y)
 		_played += 1
 		_ahead += 1
 	_telling = false
-	sim.copy_state_from(_work)
-	for told: Array in _told:
-		sim.event.emit(told[0], told[1])
+
+
+static func _correction(moved: Vector2) -> Vector2:
+	return moved if moved.length() > SMOOTH_MIN else Vector2.ZERO
+
+
+static func _faded(offset: Vector2) -> Vector2:
+	offset *= SMOOTH_KEEP
+	return offset if offset.length() >= 0.5 else Vector2.ZERO
 
 
 ## One tick ahead of the server: the player's mask, and for the other seat the keys it held.

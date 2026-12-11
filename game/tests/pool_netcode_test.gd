@@ -9,10 +9,12 @@ extends SceneTreeTest
 ## server's result, each told the end once. The shot clock's foul reaches both. Leaving forfeits at once. A dropped
 ## player's seat is held: the clock stands while it is its turn, the balls of a shot run on, the account's next
 ## connection gets the table and goes on with its command numbers; not back in time it has lost, and with both away
-## the match is cancelled. A stalled link says so.
+## the match is cancelled. A stalled link says so. Measuring (QA-03): a client compares the snapshots with the ticks it
+## ran itself and finds nothing to correct, and a snapshot with a ball moved counts as a correction.
 
 const Phase = PoolMatch.Phase
 const Kind = PoolWire.Kind
+const NUDGE_PX := 4.0
 
 var params: PoolParams
 var server: PoolServerMatch
@@ -27,6 +29,10 @@ var lobby_states: Dictionary[int, Dictionary] = {}
 var started: Dictionary[int, Dictionary] = {}
 ## peer → [kind, a, b] rows its client told the screen.
 var told: Dictionary[int, Array] = {}
+## peer → [shot_no, corrected, compared, largest] rows its client measured.
+var measured: Dictionary[int, Array] = {}
+## The first snapshot to peer 2 of this server tick or later has a ball moved NUDGE_PX (-1: none).
+var nudge_from: int = -1
 ## Server tick → the server's snapshot at it.
 var history: Dictionary[int, PackedByteArray] = {}
 var delay: int = 6
@@ -52,6 +58,7 @@ func run_tests() -> void:
 	_test_held_seat()
 	_test_hold_runs_out()
 	_test_stall()
+	_test_corrections()
 	_test_whole_game()
 	check(true, "Ran to the end")
 
@@ -69,6 +76,8 @@ func _new_match(link_delay: int = 6, link_jitter: int = 1, link_loss: float = 0.
 	lobby_states.clear()
 	started.clear()
 	told.clear()
+	measured.clear()
+	nudge_from = -1
 	history.clear()
 	_last_ticks.clear()
 	ahead = 0
@@ -108,11 +117,20 @@ func _to_client(peer_id: int, message: Array) -> void:
 			client.send_input = func(_first_seq: int, _view_tick: int, packed: PackedInt32Array) -> void:
 				up[peer_id].send(now, packed)
 			told[peer_id] = record(client.game.event)
+			measured[peer_id] = record(client.shot_measured)
 			clients[peer_id] = client
 			_last_ticks.erase(peer_id)
 		&"snapshot":
+			var bytes: PackedByteArray = payload[2]
+			if peer_id == 2 and nudge_from >= 0 and int(payload[1]) >= nudge_from:
+				nudge_from = -1
+				var doctored := PoolMatch.new()
+				doctored.restore(bytes)
+				var ball := range(1, PoolSim.BALLS).filter(func(index: int) -> bool: return doctored.sim.on_table(index))[0] as int
+				doctored.sim.pos[ball] += Vector2(NUDGE_PX, 0.0)
+				bytes = doctored.snapshot()
 			if clients.has(peer_id):
-				clients[peer_id].on_snapshot(payload[0], payload[1], payload[2])
+				clients[peer_id].on_snapshot(payload[0], payload[1], bytes)
 		&"event":
 			if clients.has(peer_id):
 				clients[peer_id].on_event(payload[0], payload[1], payload[2], payload[3])
@@ -428,6 +446,33 @@ func _test_stall() -> void:
 	check(clients[1].is_stalled(), "No snapshot for %d ticks: the client says the link stalls" % PoolMatchClient.STALL_TICKS)
 	_run(PoolServerMatch.AIMING_EVERY + 6)
 	check(not clients[1].is_stalled(), "A snapshot ends the stall")
+
+
+## Over a 150 ms link the clients run ahead of the snapshots and check each against their own tick: on one machine
+## nothing needs correcting. One snapshot with a ball moved does.
+func _test_corrections() -> void:
+	_start(9, 1, 0.1)
+	clients[1].shoot(_shot(1.0, 1.0))
+	_settle()
+	for peer_id: int in [1, 2]:
+		var rows: Array = measured[peer_id]
+		check(rows.size() == 1 and rows[0][0] == 1 and rows[0][2] > 10, "Peer %d measured the shot against its own ticks (%s)" % [peer_id, rows])
+		check(rows.size() == 1 and rows[0][1] == 0 and clients[peer_id].corrections == 0, "and no snapshot corrected it")
+	var seat := server.game.turn
+	if server.game.in_hand:
+		clients[seat + 1].place(server.game.sim.free_spot(PoolSim.CUE, Vector2(120.0, 116.0)))
+	clients[seat + 1].shoot(_shot(10.0 if seat == 0 else 170.0, 1.0))
+	var waited := 0
+	while server.game.phase != Phase.MOVING and waited < 120:
+		_run(1)
+		waited += 1
+	nudge_from = server.game.ticks + 6
+	_settle()
+	var last: Array = measured[2].back()
+	check(nudge_from < 0 and last[0] == 2 and last[1] >= 1 and last[3] >= NUDGE_PX - 0.01,
+			"A snapshot with a ball moved %.0f px is a correction (%s)" % [NUDGE_PX, last])
+	check(clients[2].corrections == last[1] and clients[1].corrections == 0, "counted on that client only")
+	check(_same_table(clients[2].game, server.game), "which follows the server again")
 
 
 ## Two computer players through a 100 ms link with loss: every shot is the server's, and both end on its result.

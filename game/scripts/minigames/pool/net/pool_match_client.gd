@@ -13,6 +13,11 @@ extends RefCounted
 ## No nodes and no sockets: `send_input` carries the records away, and on_snapshot / on_event bring the server's
 ## messages in, so tests run it over a simulated link. For playtests `lag_ticks` holds every message back that many
 ## ticks in each direction (the development option `--net-lag-ms`).
+## Measuring (audit QA-03): a snapshot of a tick this machine had already run while the balls moved is compared with
+## what it had there; one that puts a ball more than CORRECTION_PX away (or in or out of a pocket) is a correction, a
+## sign that the simulation here and the server's went apart. `shot_measured` tells each shot's count when it ends.
+
+signal shot_measured(shot_no: int, corrected: int, compared: int, largest: float)
 
 ## Commands not answered are sent again this often; the aim at most this often, and again after KEEP while it rests.
 const RESEND_TICKS := 4
@@ -28,6 +33,8 @@ const EVENT_WAIT := 24
 const STALL_TICKS := 45
 ## How fast the other player's cue follows what the server says (a share of the way each tick).
 const AIM_EASE := 0.35
+## A snapshot that moves a ball further than this (px) from where it was here at the same tick corrects the table.
+const CORRECTION_PX := 1.0
 
 ## What the screen draws.
 var game: PoolMatch
@@ -66,6 +73,13 @@ var _heard_at: int = 0
 ## What `lag_ticks` holds back: [release frame, Callable].
 var _held: Array = []
 var _releasing: bool = false
+## Corrections in the whole match; in the shot running: snapshots compared, those that corrected, the largest move.
+var corrections: int = 0
+var _shot_compared: int = 0
+var _shot_corrected: int = 0
+var _shot_largest: float = 0.0
+## Where the balls were here at each tick run past the newest snapshot: tick → [pos, potted].
+var _ran: Dictionary[int, Array] = {}
 
 
 ## `first_seq`: the number the player's commands go on from (the server's `seq`; not 0 for a seat taken back).
@@ -205,6 +219,8 @@ func _take_snapshot() -> void:
 		hits = _work.sim.hits
 	_work.restore(_bytes)
 	_work.sim.hits = hits
+	if moving:
+		_measure()
 	while not _pending.is_empty() and _pending[0][1] <= _acked:
 		_pending.pop_front()
 	for record in _pending:
@@ -220,6 +236,36 @@ func _take_snapshot() -> void:
 	var steps := 0
 	while moving and _work.phase == PoolMatch.Phase.MOVING and _work.ticks <= shown and steps < CATCH_UP_LIMIT and _step():
 		steps += 1
+	if moving and _work.phase != PoolMatch.Phase.MOVING:
+		shot_measured.emit(_work.shot_no, _shot_corrected, _shot_compared, _shot_largest)
+		_shot_compared = 0
+		_shot_corrected = 0
+		_shot_largest = 0.0
+		_ran.clear()
+
+
+## The snapshot just restored against what this machine had at its tick, if it had run that tick.
+func _measure() -> void:
+	var tick := _tick
+	var had: Array = _ran.get(tick, [])
+	for old: int in _ran.keys():
+		if old <= tick:
+			_ran.erase(old)
+	if had.is_empty():
+		return
+	var was: PackedVector2Array = had[0]
+	var was_potted: PackedByteArray = had[1]
+	var largest := 0.0
+	for ball in PoolSim.BALLS:
+		if was_potted[ball] != _work.sim.potted[ball]:
+			largest = INF
+		elif _work.sim.potted[ball] == 0:
+			largest = maxf(largest, was[ball].distance_to(_work.sim.pos[ball]))
+	_shot_compared += 1
+	if largest > CORRECTION_PX:
+		_shot_corrected += 1
+		_shot_largest = maxf(_shot_largest, largest)
+		corrections += 1
 
 
 ## One tick past what the server has told. False (and nothing changes) when that tick would judge the shot.
@@ -230,4 +276,5 @@ func _step() -> bool:
 		_work.copy_state_from(_undo)
 		_work.sim.hits = PackedInt32Array()
 		return false
+	_ran[_work.ticks] = [_work.sim.pos.duplicate(), _work.sim.potted.duplicate()]
 	return true

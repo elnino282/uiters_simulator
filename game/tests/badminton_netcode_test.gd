@@ -7,12 +7,16 @@ extends SceneTreeTest
 ## keeps its keys; with 100 and 200 ms of delay, jitter and 10 % of the unreliable messages lost the player's own
 ## moves answer at once, no mask is applied twice or out of order, and the client lands on the server once the keys
 ## rest. Two computer players drive a whole match through the link: the server decides every point, no client shows
-## a point before the server has it, both end on the server's score and hear every point once. Leaving forfeits at
-## once and the one who stays is told. Too many masks at once are cut down; a stalled link says so.
+## a point before the server has it, both end on the server's score and hear every point once. At 150 and 300 ms the
+## shuttle and the other player do not jump when a late snapshot corrects them, and the chip's delay is the link's
+## (NET-05). Leaving forfeits at once and the one who stays is told. Too many masks at once are cut down; a stalled
+## link says so.
 
 const PARAMS: BadmintonParams = preload("res://data/minigames/badminton/match.tres")
 const Keys = BadmintonPlayer.Action
 const Phase = BadmintonMatch.Phase
+## NET-05: the most a frame's drawing may stray from the flight, apart from a fading offset (px).
+const SMOOTH_STEP := 8.0
 
 var server: BadmintonServerMatch
 var clients: Dictionary[int, BadmintonMatchClient] = {}
@@ -40,6 +44,8 @@ func run_tests() -> void:
 	for case: Array in [[6, "100 ms"], [12, "200 ms"]]:
 		_test_prediction(case[0], case[1])
 	_test_whole_match()
+	for there_and_back: int in [9, 18]:
+		_test_smooth_strokes(there_and_back)
 	_test_leaving_forfeits()
 	_test_input_queue()
 	_test_stall()
@@ -311,6 +317,60 @@ func _test_whole_match() -> void:
 		check(absi(swings - real) <= maxi(real / 10, 2), "Its own swings are told once each (%d told, %d on the server)" % [swings, real])
 		var others := told[peer_id].filter(func(row: Array) -> bool: return row[0] == &"hit" and row[1] == 1 - seat).size()
 		check_eq(others, int(server.sim.stats[1 - seat][&"hits"]), "and every hit of the other player")
+
+
+## NET-05: two computer players over a link of `there_and_back` ticks (150 and 300 ms). Each frame the shuttle and the
+## other player are drawn where the court drawn last frame would be one tick on (its own flight, the player's own
+## stroke) give or take the fading offset: a late snapshot that moves them (the other player's stroke) is spread over
+## the frames after it, a quarter of what is left at a time, and nothing else strays more than SMOOTH_STEP. The chip's
+## delay is about the link's.
+func _test_smooth_strokes(there_and_back: int) -> void:
+	_start(there_and_back - there_and_back / 2, 0, 0.0)
+	for peer_id: int in up:
+		up[peer_id].delay_ticks = there_and_back / 2
+	var me := clients[1]
+	var ai: Dictionary[int, BadmintonAI] = {}
+	for peer_id: int in [1, 2]:
+		ai[peer_id] = BadmintonAI.new(load("res://data/minigames/badminton/ai_normal.tres") as BadmintonAIParams, peer_id - 1, 60 + peer_id)
+	var masks := {}
+	var last := BadmintonMatch.new(PARAMS)
+	last.copy_state_from(me.sim)
+	var offsets: Array[Vector2] = [me.shuttle_offset, me.opponent_offset]
+	var worst := [0.0, 0.0]
+	var moved := [0.0, 0.0]
+	var frames := 0
+	var odd := 0
+	var guard := 0
+	var strokes := int(server.sim.stats[1][&"hits"])
+	while int(server.sim.stats[1][&"hits"]) - strokes < 20 and results.is_empty() and guard < 60 * 300:
+		_run(1, func(peer_id: int) -> int:
+			masks[peer_id] = ai[peer_id].decide(clients[peer_id].sim)
+			return masks[peer_id])
+		guard += 1
+		# The court of the last frame one tick on, as the client plays it ahead: the player's mask, the other's held keys.
+		var ahead := BadmintonMatch.new(PARAMS)
+		ahead.copy_state_from(last)
+		ahead.step(int(masks[1]), last.players[1].previous)
+		var now: Array[Vector2] = [me.shuttle_offset, me.opponent_offset]
+		if me.sim.ticks == last.ticks + 1 and me.sim.phase == Phase.RALLY and last.phase == Phase.RALLY and ahead.phase == Phase.RALLY:
+			frames += 1
+			# Where the snapshot put them, against where they would have been without it.
+			var shift: Array[Vector2] = [me.sim.shuttle - ahead.shuttle, me.sim.players[1].feet - ahead.players[1].feet]
+			for part in 2:
+				var stray := (shift[part] + now[part] - offsets[part]).length()
+				worst[part] = maxf(worst[part], stray)
+				moved[part] = maxf(moved[part], shift[part].length())
+				if stray > SMOOTH_STEP and stray > (1.0 - BadmintonMatchClient.SMOOTH_KEEP) * offsets[part].length() + 0.5:
+					odd += 1
+		offsets = now
+		last.copy_state_from(me.sim)
+	var label := "%d ms" % roundi(there_and_back * 1000.0 / 60.0)
+	check(int(server.sim.stats[1][&"hits"]) - strokes >= 20 and frames >= 300, "%s: the other player struck 20 times in %d rally frames" % [label, frames])
+	check(moved[0] > BadmintonMatchClient.SMOOTH_MIN * 4.0, "%s: late snapshots move the shuttle up to %.0f px and the other player up to %.0f px at once" % [label, moved[0], moved[1]])
+	check(worst[0] <= moved[0] / 2.0 and worst[1] <= moved[1] / 2.0 + 1.0, "%s: drawn, they stray at most %.0f and %.0f px in one frame" % [label, worst[0], worst[1]])
+	check_eq(odd, 0, "%s: frames that stray more than %.0f px, other than a quarter of a fading offset" % [label, SMOOTH_STEP])
+	var measured := me.delay_ms()
+	check(absf(measured - there_and_back * 1000.0 / 60.0) <= there_and_back * 1000.0 / 60.0 * 0.3, "%s: the chip measures %d ms" % [label, measured])
 
 
 func _test_leaving_forfeits() -> void:

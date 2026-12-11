@@ -16,8 +16,7 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 > `MinigamePopupBig` 22 px, `MinigameHudBig` 24 px, cùng biến thể `font_heading` (đệm trên/dưới 2 px để dòng cao chẵn,
 > khung căn giữa không lệch nửa pixel). Chữ nổi trên sân minigame (`OutlineLabel`) có viền mực 2 px mỗi phía; điểm và
 > đồng hồ Ném bóng nằm trên tấm `HudPlate` (nền `#222034`, viền 1 px `#674c3b`). Chỉ `OnlineLogo` còn là Uiters Pixel
-> v2. Các số đo chữ ở mục 5 bên dưới viết cho Uiters Pixel 16 px và chỉ còn đúng cho logo; số đo mới nằm trong
-> `ui_theme.tres` và `ui_theme_test`.
+> v2. Số đo chữ ở mục 4, 5 theo `ui_theme.tres` và `ui_theme_test`.
 > **Ngoại lệ màu trắng (chủ dự án, 25/11/2026):** màn tải Web, màn logo (boot splash) và icon game dùng nền trắng
 > `#ffffff`, ngoài palette `upl_core_v1`; không áp dụng cho các màn khác.
 > **Ngoại lệ logo thương hiệu (chủ dự án, 11/12/2026):** trang Cài đặt › Liên kết dùng logo chính thức có màu của
@@ -112,43 +111,47 @@ Không dùng trong UI: nhóm cool accents (`#35566b`, `#558999`, `#8bbbc1`), nh�
 - Đơn vị **4 px** (ước của ô 16 px). Token khoảng cách: `2, 4, 8, 12, 16`. Kích thước panel là bội 4.
 - Lề an toàn màn hình: **8 px** mọi phía.
 - Padding trong khung: 4 px (chữ cách mép ngoài 8 px). Khoảng giữa hai khối nội dung: 4 px; giữa hai nhóm: 8 px.
-- Khoảng giữa các nút trong danh sách: 4 px. Chiều cao nút: 24 px (1,5 ô), đủ cho chữ 16 px và viền. Hàng tiêu đề
-  (chữ 32 px) cao 40 px.
+- Khoảng giữa các nút trong danh sách: 4 px. Nút `Button` cao tối thiểu 23 px: dòng chữ 16 px cộng lề trên 3, dưới 4
+  của stylebox (`OnlineButton`: lề 4/6). Màn cần nút cao hơn thì đặt `custom_minimum_size`; nút trên màn cảm ứng cao ít
+  nhất 44 px (mục 12). Khung tiêu đề `OnlineTitlePanel` cao 46 px (dòng chữ 32 px, lề 7/7).
 
 ## 5. Thang cỡ chữ
 
-Font: **Uiters Pixel**, font bitmap của dự án (manifest `ui_font_uiters_pixel`): `uiters_pixel_regular.fnt` và
-`uiters_pixel_bold.fnt` (BMFont) với trang glyph PNG. Ô 16 px, đường cơ sở ở 12, chữ hoa cao 8 px; dấu chồng (Ỗ, Ặ)
-nằm trong 4 px phía trên chữ hoa và phần dưới dòng cũng nằm trong ô. Godot nhúng trang glyph vào dữ liệu font
-(nén lossless) và bỏ qua việc import PNG thành texture riêng (`.png.import` là `importer="skip"`); chữ vẽ với filter
-Nearest của project. Font không có font dự phòng và không bật system fallback. Chỉ dùng cỡ 16 hoặc bội nguyên (32). Chủ dự án chọn
-thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compare_vt323_vs_uiters16_2x.png` và
-`font_compare_vt323_vs_uiters32_2x.png` trong `docs/art/ui_font_test/`.
+Font: **Be Vietnam Pro** (Medium cho chữ thân, Bold cho nút và tiêu đề; TTF, OFL, PD-072) trong `ui_theme.tres`. Chữ vẽ
+nét ở độ phân giải cửa sổ nhờ chế độ co giãn `canvas_items`, nên cỡ chữ là px logic của màn 640×360, không cần là bội
+của ô pixel. Font không bật system fallback; font dự phòng duy nhất là emoji `twemoji_upl.ttf` (mục Chat). Biến thể
+`font_body` / `font_bold` đệm trên 2 px, dưới 1 px; `font_heading` đệm 2/2 để dòng cao chẵn. Không đặt font hay cỡ chữ
+riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test` kiểm cỡ và font).
 
-| Bậc | Font | Bước dòng | Dùng cho | Theme |
+| Bậc | Font, cỡ | Cao dòng | Dùng cho | Theme |
 |---|---|---|---|---|
-| Nhãn | Regular 16 | 18 px | buổi, nhãn, phím, "???", chú thích | `UiMetaLabel` (`#987051`) |
-| Thân | Regular 16 | 18 px | dòng thoại, bước quest, tên quest trên HUD | `Label` |
-| Nút, tab | Bold 16 | – | nút menu, tab, nút màn online | `Button`, `TabBar` |
-| Tiêu đề | Bold 32 | hàng 40 px | tiêu đề màn tiêu đề, menu tạm dừng, Sổ tay, Túi đồ, "Chọn phòng" | `UiTitleLabel`, `OnlineHeading` |
+| Nhãn | Medium 10 | 18 px | buổi, nhãn, phím, "???", chú thích | `UiMetaLabel` (`#987051`), `OnlineMeta` |
+| Thân | Medium 10 | 18 px | dòng thoại, bước quest, tên quest trên HUD | `Label` (mặc định) |
+| Nút, tab, chữ đậm | Bold 10 | 16 px | nút, tab, tên trên thẻ | `Button`, `TabBar`, `OnlineTitle`, `UiInkLabel` |
+| Tiêu đề khối | Bold 13 | – | tiêu đề khối trong trang menu | `UiSection` |
+| Tiêu đề phụ | Bold 16 | 21 px | dòng phụ dưới tiêu đề lớn | `OnlineSubheading` |
+| Tiêu đề | Bold 22 | 32 px | tiêu đề màn, menu tạm dừng, Sổ tay, "Chọn phòng" | `UiTitleLabel`, `OnlineHeading` |
+| Chữ trên sân minigame | Bold 14 / 12; Bold 22; Bold 24 | – | lời hô; lời hô lớn; điểm lớn | `MinigamePopup` / `MinigameHudCaption`; `MinigamePopupBig`; `MinigameHudBig` |
+| Logo | Uiters Pixel Bold 48 | – | logo UITERS | `OnlineLogo` |
 
-- Bước dòng 18 px = ô 16 px + `line_spacing` 2. Dấu nằm trong ô nên hai dòng kề không chạm nhau; panel không cần
-  padding trên lớn hơn padding dưới. `Label` không cắt chữ.
-- Uiters Pixel là font **tỉ lệ**: phần lớn chữ rộng 6 px, câu tiếng Việt trung bình khoảng 5,5 px một ký tự; Bold rộng
-  hơn Regular 1 px mỗi chữ. Giới hạn độ dài chữ vì vậy là **bề rộng đo được**, không phải số ký tự: test dùng
-  `SceneTreeTest.text_width()` (bước quest ≤ 304 px, toast ≤ 280 px, lựa chọn thoại ≤ 268 px Bold) hoặc đặt chữ thật
-  vào scene rồi kiểm khung không bị đẩy rộng (album).
+- Cao dòng 18 px của chữ thân = dòng font 16 px (đã gồm đệm) + `line_spacing` 2. `UiHudRows` cách 2 px để giữ bước
+  18 px trên HUD. `Label` không cắt chữ.
+- Be Vietnam Pro là font **tỉ lệ**: câu tiếng Việt cỡ 10 trung bình khoảng 5 px một ký tự, Bold rộng hơn Medium một
+  chút. Giới hạn độ dài chữ vì vậy là **bề rộng đo được**, không phải số ký tự: test dùng `SceneTreeTest.text_width()`
+  (bước quest ≤ 304 px, toast ≤ 280 px, lựa chọn thoại ≤ 268 px Bold) hoặc đặt chữ thật vào scene rồi kiểm khung không
+  bị đẩy rộng (album).
 - Bề rộng chữ có thể lẻ, làm phần tử căn giữa rơi vào nửa pixel. Prompt [E] và khung gợi ý chụp ảnh làm tròn bề rộng
   lên số chẵn; các khung khác căn theo mép.
 - Không chữ nhỏ hơn 5 px (STYLE_GUIDE). Chữ là node `Label`, không nướng vào texture.
-- Uiters Pixel **không có** ▸ ▼ ✓, nên chúng được vẽ, không dùng ký tự và không bật system fallback: ▼ là các
-  `ColorRect` trong `dialogue_box.tscn`; ▸ (4×7 px) và ✓ (12×10 px) vẽ qua `scripts/ui/ui_marks.gd`.
+- Be Vietnam Pro và Uiters Pixel **không có** ▸ ▼ ✓, nên chúng được vẽ, không dùng ký tự và không bật system
+  fallback: ▼ là các `ColorRect` trong `dialogue_box.tscn`; ▸ (4×7 px) và ✓ (12×10 px) vẽ qua `scripts/ui/ui_marks.gd`.
 - Be Vietnam Pro (chữ thân, chữ UI, tooltip) **không có** mũi tên ← → ↑ ↓; trên Web chúng hiện thành ô vuông. Trong
   chữ thì viết bằng lời ("Trái / Phải", "phím trái", "Tới Lan:", "Xem N tin mới"); phím mũi tên trên màn hướng dẫn và
   nút cảm ứng được vẽ bằng pixel (`KeyCap`, `TouchActionButton`). `scene_load_test` kiểm mọi chữ và tooltip đặt trong
   scene có đủ glyph trong font vẽ nó; chữ do script đặt thì test của màn đó kiểm (ví dụ `chat_panel_test`).
-- VT323 (manifest `ui_font_vt323`, OFL 1.1) còn trong repo cùng giấy phép nhưng không scene hay theme nào dùng.
-  `game/tests/tools/capture_ui_font_sizes.gd` và ảnh `vt323_sizes_*.png` chỉ còn để tham khảo.
+- Uiters Pixel (manifest `ui_font_uiters_pixel`, BMFont `uiters_pixel_{regular,bold}.fnt`, filter Nearest) chỉ còn
+  cho logo và vài chữ pixel vẽ bằng code (màn logo, thẻ sinh viên). VT323 (manifest `ui_font_vt323`, OFL 1.1) còn trong
+  repo cùng giấy phép nhưng không scene hay theme nào dùng.
 
 ## 6. Bố cục
 
@@ -219,7 +222,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 
 ### Toast (góc trên phải, từ 11/11/2026)
 
-- Một dòng chữ 16 px trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Khi bảng đồng hồ góc trên phải đang hiện (lúc đi lại), toast nằm ngay dưới nó, cách 4 px (`Toast.below`, y = 62; 24/11/2026), không nằm sau nó. Rộng theo nội
+- Một dòng chữ thân (Medium 10, dòng 16 px) trong khung chuẩn (cao 32 px), mép phải cách màn hình 8 px, mép trên cách 8 px. Khi bảng đồng hồ góc trên phải đang hiện (lúc đi lại), toast nằm ngay dưới nó, cách 4 px (`Toast.below`, y = 62; 24/11/2026), không nằm sau nó. Rộng theo nội
   dung, chữ rộng tối đa 280 px (`Toast.MAX_TEXT_WIDTH`); tin dài hơn xuống dòng trong bề rộng đó. Không đè thẻ nhiệm vụ ở góc trái.
 - Các tin xếp hàng, mỗi tin hiện 2,5 s. Tin trùng với tin đang hiện chỉ làm nó hiện lâu thêm; trùng với tin cuối hàng
   đợi thì bỏ qua. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
@@ -246,7 +249,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 
 ### Prompt [E] (trên đầu đối tượng)
 
-- Phím 14×19 (vừa chữ "E" Uiters 16; thiết kế 11×11 ban đầu không chứa được chữ): viền 1 px `#222034`, mặt
+- Phím 14×19 (vừa chữ "E" Bold 10; thiết kế 11×11 ban đầu không chứa được chữ): viền 1 px `#222034`, mặt
   `#c46c56`, bóng 1 px ở đáy `#914b4b`, ký tự "E" `#222034` (`UiInkLabel`).
 - Cả cụm căn giữa theo trục ngang của đối tượng, đáy cách đỉnh sprite 4 px (`target_height`, mặc định 16 px cho
   sprite 16×24). Kẹp trong lề an toàn 8 px. Nhún 1 px theo nhịp chậm; vị trí luôn nguyên pixel.
@@ -270,7 +273,7 @@ thân chữ 16 px ngày 16/11/2026 (G2f), sau khi xem ảnh so sánh `font_compa
 
 ### Tạo nhân vật (G4, Figma 56:85)
 
-Số đo là một nửa frame Figma. Lớp phủ `#222034` alpha 0.70 như màn Chọn phòng. Tiêu đề "Tạo nhân vật" (Bold 32)
+Số đo là một nửa frame Figma. Lớp phủ `#222034` alpha 0.70 như màn Chọn phòng. Tiêu đề "Tạo nhân vật" (`OnlineHeading`, Bold 22)
 trong khung gỗ `OnlineTitlePanel` ở trên giữa (y 8). Ba bảng `OnlinePanel` từ y 56 tới 352:
 
 - **Xem trước** (x 20, rộng 150): paperdoll phóng ×4 trong ô 106×160 (`AvatarSlot`: nền `#dfbf8a`, viền 1 px
@@ -302,7 +305,7 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
     mặt sân `#365b3d` có mảng nắng `#527a49`; vạch `#eee5cf` 2 px
     (biên cuối sân, vùng cấm có gạch, nửa vòng ném phạt, cung dưới rổ, vạch 3 điểm); trụ thang trắng trên đế khung;
     bảng trắng viền `#3f3f55`, ô ngắm `#222034`, vành `#c46c56`, lưới trắng.
-  - **HUD tối giản**, chữ sáng `#eee5cf` viền mực 1 px (`OutlineLabel`, `MinigameHudBig` Bold 32, `MinigameHudLabel` 16):
+  - **HUD tối giản**, chữ sáng `#eee5cf` viền mực 1 px (`OutlineLabel`, `MinigameHudBig` Bold 24, `MinigameHudLabel` Medium 10):
     điểm và "Kỷ lục N quả" ở (12, 6); chip `ScoreChip` "xN" khi có chuỗi; đồng hồ ở giữa trên (y 6, chỉ Arcade,
     `#e5ac69` nhấp nháy 10 giây cuối); nút tạm dừng 22×22 (`OnlineButton`) ở (606, 8). Luyện tập: "7/12" và "Luyện tập ·
     vào rổ", không có đồng hồ, hai nút mũi tên 28×28 ở hai góc dưới; từ quả vào đầu tiên, nút "Thử Arcade 60 giây"
@@ -441,7 +444,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   chat (trái) và gợi ý phím (phải). Dải icon `ui_emote_icons_v01` hiện không dùng ở đâu.
 - **Vỗ tay** (`ui_clap_v01`, hai khung 16×16 vẽ bằng code, đổi mỗi 0,16 s, 2 giây): hiện giữa tên và bong bóng của người vỗ, cùng
   dáng giơ tay khi người đó đứng yên. Không âm thanh, không điểm.
-- **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 16, cách nhau 6 px. Hiện cả khi offline,
+- **Phím nhanh** (dưới phải): phím M "Bản đồ", phím Esc "Menu", chữ Bold 10 (`OnlineTitle`), cách nhau 6 px. Hiện cả khi offline,
   chữ luôn hiện; trong nhà không có "M Bản đồ". Bấm vào phím hoặc chữ làm như nhấn phím (con trỏ bàn tay, tooltip "Bản
   đồ (M)", "Menu (Esc)").
 - **Phím** (`KeyCap`): kiểu phím [E] của prompt (viền mực, mặt `#c46c56`, bóng 1 px `#914b4b`, chữ mực), cao 19,
@@ -729,13 +732,15 @@ Tính theo công thức relative luminance của WCAG 2.x.
 ## 13. Figma
 
 File Figma `x5P1rmDvcDGn8Jp3A7Yxiz`. Kết nối Figma MCP với Claude Code: `claude mcp add --transport http figma
-https://mcp.figma.com/mcp`, rồi `/mcp` để đăng nhập. Cài font `UitersPixel-*.ttf` lên máy để Figma hiện đúng chữ.
+https://mcp.figma.com/mcp`, rồi `/mcp` để đăng nhập. Cài Be Vietnam Pro (và `UitersPixel-*.ttf` cho logo) lên máy để
+Figma hiện đúng chữ.
 
 ### Quy tắc dựng UI từ Figma
 - Đọc frame bằng `get_design_context` và `get_screenshot` theo node ID ở các bảng bên dưới.
-- Frame Figma 1280×720 tương ứng viewport game 640×360, nên **mọi số đo chia đôi**. Chữ 32 px trong Figma là 16 px trong game.
+- Frame Figma 1280×720 tương ứng viewport game 640×360, nên **mọi số đo chia đôi**. Nhiều frame cũ còn vẽ chữ bằng Uiters
+  Pixel 32 px: không chép font hay cỡ chữ từ Figma, dùng biến thể theme theo bậc chữ ở mục 5.
 - Khung gỗ dùng `NinePatchRect` với `ui_kit_wood_v1.png` (có file `.json` ghi margin), **không** dùng ảnh chụp Figma làm texture.
-- Font Uiters Pixel bản BMFont (`.fnt`), cỡ 16 hoặc bội số, filter nearest.
+- Chữ lấy font và cỡ từ `ui_theme.tres` (Be Vietnam Pro, mục 5); chỉ logo dùng Uiters Pixel bản BMFont (`.fnt`), filter nearest.
 - Màu lấy từ biến Figma "UI gỗ", đưa vào theme. **Không** thêm màu xanh dương.
 - Chữ tiếng Việt chép nguyên văn từ Figma.
 - Màn chưa có trong Figma: vẽ trong Figma trước, chủ dự án duyệt, rồi mới code.

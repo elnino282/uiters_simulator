@@ -4,6 +4,8 @@ extends RefCounted
 ## classroom, pool, table tennis), made here with what it needs from the shell, so that GameShell asks for a game by the ID its
 ## MinigameEntry carries and never names the games one by one. The shell still reaches a flow it works with directly
 ## (the versus match for chat and invites, the piano for its audience) through the fields below.
+## A game that covers the whole screen covers the level too (PERF-02): LevelHost hides and stops it while the game is
+## open. Not the piano, whose room stays on show, nor the classroom, whose HUD sits over the room.
 
 signal items_received(item_ids: Array[StringName])
 signal notice(text: String)
@@ -15,6 +17,8 @@ var badminton: BadmintonWiring
 var classroom: ClassroomWiring
 var pool: PoolWiring
 var pingpong: PingpongWiring
+## The shell's LevelHost (unset: the level is never covered).
+var level_host: LevelHost
 
 
 ## `has_item`: (StringName) -> bool; `player`: () -> Player; `player_name`: () -> String.
@@ -57,6 +61,7 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	pingpong.player_look = look
 	pingpong.bind_net(net)
 	apply_settings(LocalSettings.new(settings_path))
+	modes.mode_changed.connect(_on_mode_changed)
 
 
 ## Opens the game a MinigameEntry asks for at its court or place. False for an unknown game or when it cannot open.
@@ -94,3 +99,26 @@ func apply_settings(settings: LocalSettings) -> void:
 ## The level on show (the classroom finds its room in it).
 func bind_level(facade: LevelFacade) -> void:
 	classroom.bind_level(facade)
+
+
+## Whether a game that covers the whole screen is open.
+func covers_screen() -> bool:
+	for flow: Variant in [basketball, football, badminton, pool, pingpong]:
+		if flow.is_open():
+			return true
+	return false
+
+
+## A game takes the controls before it shows its first screen: the level is covered at the end of the frame.
+func _on_mode_changed(mode: ModeController.Mode) -> void:
+	if level_host == null:
+		return
+	if mode == ModeController.Mode.MINIGAME:
+		_cover_level.call_deferred()
+	else:
+		level_host.cover(false)
+
+
+func _cover_level() -> void:
+	if level_host != null:
+		level_host.cover(covers_screen())

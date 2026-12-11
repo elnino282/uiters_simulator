@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copies the database backups of the VPS to this Mac, so that one disk failing loses no player's data (docs/DEPLOYMENT.md).
-#   deploy/pull_backups.sh              copy the backups this Mac lacks (nothing is deleted here), then check the newest
+#   deploy/pull_backups.sh              copy the backups this Mac lacks, check the newest, then keep only the newest 20
 #   deploy/pull_backups.sh --install    do that every day at 12:00 (launchd; a day the Mac slept runs when it wakes)
 #   deploy/pull_backups.sh --uninstall
 # Env: UITERS_HOST (ssh host, default "vps"), UITERS_BACKUPS (where they go, default ~/Backups/uiters).
@@ -9,6 +9,8 @@ set -euo pipefail
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 source="${UITERS_BACKUP_SOURCE:-${UITERS_HOST:-vps}:apps/uiters/backups/}"
 dest="${UITERS_BACKUPS:-$HOME/Backups/uiters}"
+# The privacy page (game/web/privacy.html) promises "20 bản gần nhất"; the VPS keeps as many (KEEP_BACKUPS).
+keep=20
 label="com.uiters.pull-backups"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 
@@ -55,4 +57,10 @@ if ! /usr/bin/env python3 -I -c 'import sqlite3, sys; sys.exit(sqlite3.connect(s
 	echo "$(date '+%F %T') BROKEN: $(basename "$newest") does not pass PRAGMA integrity_check"
 	exit 1
 fi
-echo "$(date '+%F %T') ok: $(basename "$newest") is readable; $(find "$dest" -maxdepth 1 -name 'uiters-*.db.zst' | wc -l | tr -d ' ') backups in $dest"
+# Only after the newest passed: a broken pull deletes nothing. Names sort by their UTC timestamp, as on the VPS.
+removed=0
+while read -r old; do
+	rm -f -- "$dest/$old"
+	removed=$((removed + 1))
+done < <(find "$dest" -maxdepth 1 -name 'uiters-*.db.zst' -exec basename {} \; | sort -r | tail -n +$((keep + 1)))
+echo "$(date '+%F %T') ok: $(basename "$newest") is readable; removed $removed old, $(find "$dest" -maxdepth 1 -name 'uiters-*.db.zst' | wc -l | tr -d ' ') backups in $dest"
