@@ -5,11 +5,20 @@ extends Control
 ## in the same place, so moving between tabs looks like one menu. This node is the tab bar plus the pages of the
 ## other three tabs, and, while the map is open, the bar over it with the exploration column beside it (Figma
 ## 60:54). It holds no mode itself: MenuWiring opens and closes the right screen for a tab. Esc opens the menu
-## (first tab) while exploring and closes a page. open_over() shows one page alone over a minigame (the Cài đặt of a
-## match's pause, MENU-02): the bar shows only that tab and the menu is drawn above the minigame host until it closes.
+## (first tab) while exploring and closes a page. While the menu is open with its whole bar, keys 1–6 (menu_tab_1…6)
+## pick a tab as a click on the bar does (MENU-01); on a computer the bar shows each tab's key before its name.
+## open_over() shows one page alone over a minigame (the Cài đặt of a match's pause, MENU-02): the bar shows only that
+## tab, keys 1–6 do nothing, and the menu is drawn above the minigame host until it closes.
 
 ## CARD and WARDROBE are WardrobeScreen.Page, in its order.
 enum Tab { CARD, WARDROBE, MAP, FRIENDS, NOTEBOOK, SETTINGS }
+
+## The key of each tab, in Tab order (keys 1–6). Only read while the menu is open: the classroom's cl_answer_1…4 share
+## the keys.
+const TAB_ACTIONS: Array[StringName] = [&"menu_tab_1", &"menu_tab_2", &"menu_tab_3", &"menu_tab_4", &"menu_tab_5",
+		&"menu_tab_6"]
+## A tab's title with its key in front, on a computer.
+const TAB_KEY_FORMAT := "%d %s"
 
 ## A tab was picked on the bar.
 signal tab_requested(tab: Tab)
@@ -29,6 +38,8 @@ var over_map: bool = false
 var _alone: bool = false
 var _home_index: int = -1
 var _touch_enabled: bool = false
+## The tabs' titles as the scene has them, without their keys.
+var _titles: PackedStringArray = []
 
 @onready var _tabs: TabBar = %Tabs
 @onready var _overlay: Control = %Overlay
@@ -38,6 +49,8 @@ var _touch_enabled: bool = false
 
 func _ready() -> void:
 	hide()
+	_titles = tab_titles(_tabs)
+	show_tab_keys(_tabs, _titles, not _touch_enabled)
 	_tabs.tab_changed.connect(func(tab: int) -> void: tab_requested.emit(tab as Tab))
 	(%Close as Button).pressed.connect(_on_close_pressed)
 
@@ -50,10 +63,39 @@ func set_touch_enabled(on: bool) -> void:
 		_tabs.custom_minimum_size.y = 44.0 if on else 0.0
 		_tabs.offset_top = 8.0 if on else 23.0
 		_tabs.offset_bottom = 52.0
+		show_tab_keys(_tabs, _titles, not on)
 	if _pages[Tab.SETTINGS].has_method(&"set_touch_enabled"):
 		_pages[Tab.SETTINGS].call(&"set_touch_enabled", on)
 	if _pages[Tab.FRIENDS].has_method(&"set_touch_enabled"):
 		_pages[Tab.FRIENDS].call(&"set_touch_enabled", on)
+
+
+## The titles of `tabs` as they are now.
+static func tab_titles(tabs: TabBar) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for index in tabs.tab_count:
+		out.append(tabs.get_tab_title(index))
+	return out
+
+
+## Gives the tabs of `tabs` the `titles`, with each tab's key in front when `with_keys` (a computer; not on touch).
+static func show_tab_keys(tabs: TabBar, titles: PackedStringArray, with_keys: bool) -> void:
+	for index in titles.size():
+		tabs.set_tab_title(index, TAB_KEY_FORMAT % [index + 1, titles[index]] if with_keys else titles[index])
+
+
+## The tab whose key `event` presses (menu_tab_1…6), or -1. None while a text field has the focus, so a digit typed
+## there stays in it.
+static func tab_key(event: InputEvent, viewport: Viewport) -> int:
+	if event.is_echo():
+		return -1
+	var focused := viewport.gui_get_focus_owner()
+	if focused is LineEdit or focused is TextEdit:
+		return -1
+	for index in TAB_ACTIONS.size():
+		if event.is_action_pressed(TAB_ACTIONS[index]):
+			return index
+	return -1
 
 
 func _on_close_pressed() -> void:
@@ -151,9 +193,18 @@ func _select(tab: Tab) -> void:
 	_tabs.set_block_signals(false)
 
 
-## Esc closes an open page before anything else sees it (over the map, the map closes itself).
+## Esc closes an open page before anything else sees it (over the map, the map closes itself). Keys 1–6 pick a tab;
+## while a page shows alone they do nothing and go no further.
 func _input(event: InputEvent) -> void:
-	if visible and not over_map and not event.is_echo() and event.is_action_pressed(&"pause"):
+	if not visible:
+		return
+	var tab := tab_key(event, get_viewport())
+	if tab >= 0:
+		get_viewport().set_input_as_handled()
+		if not _alone and tab != current_tab():
+			tab_requested.emit(tab as Tab)
+		return
+	if not over_map and not event.is_echo() and event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		close()
 

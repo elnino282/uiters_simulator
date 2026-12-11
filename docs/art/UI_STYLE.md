@@ -334,8 +334,9 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
 
 Hai tab đầu của menu (GDD #14), là hai trang của cùng một màn (`WardrobeScreen`) nên đổi qua lại không lưu trang phục hai
 lần. Esc mở Thẻ SV, I mở thẳng Tủ đồ; I hoặc Esc đóng màn.
-- **Thanh tab** (x 31, đứng trên mép trên của bảng ở y 52): `MenuTabBar`, 6 tab "Thẻ SV · Tủ đồ · Bản đồ · Bạn bè · Sổ tay ·
-  Cài đặt" (tab chọn `#eee5cf`, tab thường `#dfbf8a`). Góc phải: phím "Esc" và chữ "Đóng".
+- **Thanh tab** (x 31, đứng trên mép trên của bảng ở y 52, rộng tới x 420): `MenuTabBar`, 6 tab "Thẻ SV · Tủ đồ · Bản đồ ·
+  Bạn bè · Sổ tay · Cài đặt" (tab chọn `#eee5cf`, tab thường `#dfbf8a`). Trên máy tính mỗi tab có phím của nó phía trước
+  ("1 Thẻ SV" … "6 Cài đặt"; phím 1–6 đổi tab khi menu mở), trên cảm ứng chỉ có tên. Góc phải: phím "Esc" và chữ "Đóng".
 - **Bảng** `OnlinePanel` từ (25, 52) tới (615, 352); nội dung 560×270.
 
 #### Trang Thẻ SV

@@ -144,6 +144,9 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed(TAP_ACTION):
 		get_viewport().set_input_as_handled()
 		tap(clock.song_ms(now_usec.call()))
+	elif GameMenu.tab_key(event, get_viewport()) >= 0:
+		# Over the menu's Cài đặt: keys 1–6 must not change the tab under the calibration (MENU-01).
+		get_viewport().set_input_as_handled()
 
 
 func _refresh() -> void:
