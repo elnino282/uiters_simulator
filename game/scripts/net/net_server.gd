@@ -23,7 +23,8 @@ extends Node
 ## Friends (G10, PD-058): ServerFriends is the only writer of friendships; a player's friends who are online get
 ## their lists again when it enters a room or its connection ends.
 ## Moderation (PD-084): ServerModeration saves blocks and reports; a block keeps two players' chat, friend requests
-## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login.
+## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login; a ban
+## also ends an online player's connection within a minute (OPS-02).
 ## Discord linking (PD-105): ServerDiscord links a player's Discord account through DiscordOAuth; Discord's redirect
 ## reaches HttpCallbackServer on `--http-port`, behind Caddy.
 
@@ -213,6 +214,12 @@ func start() -> Error:
 	moderation = ServerModeration.new(lobby.get_node("Friends") as NetFriends, accounts, login, chat, room_of,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	moderation.list_changed = friends.push
+	# OPS-02: a ban written while the player is online ends its connection; it cannot log in again (ServerLogin).
+	moderation.kick = func(peer_id: int) -> void: api.multiplayer_peer.disconnect_peer(peer_id)
+	if not get_tree().physics_frame.is_connected(moderation.tick):
+		get_tree().physics_frame.connect(moderation.tick)
+	friends.banned = moderation.is_banned
+	meets.banned = moderation.is_banned
 	friends.blocked = moderation.accounts_blocked
 	meets.blocked = moderation.accounts_blocked
 	moderation.cut = func(a: int, b: int) -> void:
@@ -224,6 +231,7 @@ func start() -> Error:
 	friends.already_sent = chat.already_sent
 	chat.account_of = login.account_of
 	match_hub.basketball.blocked = moderation.is_blocked
+	match_hub.basketball.banned = moderation.is_banned
 	piano.blocked = moderation.is_blocked
 	piano.muted_until = moderation.muted_until
 	piano_duet.blocked = moderation.is_blocked
@@ -263,6 +271,8 @@ func stop() -> void:
 		get_tree().physics_frame.disconnect(meets.tick)
 	if classroom != null and get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.disconnect(classroom.tick)
+	if moderation != null and get_tree().physics_frame.is_connected(moderation.tick):
+		get_tree().physics_frame.disconnect(moderation.tick)
 	if discord != null and get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.disconnect(discord.tick)
 	if http != null:
