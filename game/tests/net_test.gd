@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## G1 network spike (PD-047): NetConfig, NetMovementRules, RemotePlayer interpolation, then a real WebSocket server
 ## and two clients in this one process, each on its own MultiplayerAPI branch (SceneTree.set_multiplayer): spawn,
 ## position sync, the server's speed limit and a disconnect; the connection timeouts and the positions and levels the
-## server does not take (NET-14, NET-16). Then a deploy's notice (OPS-03, ServerMaintenance).
+## server does not take (NET-14, NET-16); the buffers and the hidden-tab drop (NET-01). Then a deploy's notice (OPS-03,
+## ServerMaintenance).
 
 const SERVER_SCENE := "res://scenes/net/server_main.tscn"
 ## Network waits are in real time: --fixed-fps runs frames faster than the clock.
@@ -16,6 +17,7 @@ func run_tests() -> void:
 	await _test_interpolation()
 	_test_smooth_walk()
 	_test_send_rate()
+	await _test_hidden_tab()
 	await _test_main_wiring()
 	await _test_network()
 	_test_maintenance_rules()
@@ -139,6 +141,22 @@ func _test_send_rate() -> void:
 			sends += 1 if net._send_due(1.0 / fps) else 0
 		check_eq(sends, int(NetClient.SEND_RATE), "%d positions in one second at %d fps" % [int(NetClient.SEND_RATE), fps])
 		net.free()
+
+
+## NET-01: a connection's buffers hold what a full room sends while a hidden Web tab stops the loop, and a tab hidden
+## for HIDDEN_DROP_SECONDS closes its connection.
+func _test_hidden_tab() -> void:
+	var client := _client("ClientBuffers")
+	var net := client.net as NetClient
+	check_eq(net.connect_to("ws://127.0.0.1:1"), OK, "A client starts connecting")
+	var ws := net.api.multiplayer_peer as WebSocketMultiplayerPeer
+	check(ws.inbound_buffer_size == 1 << 22 and ws.max_queued_packets == 65536,
+			"The connection buffers %d bytes and %d messages" % [ws.inbound_buffer_size, ws.max_queued_packets])
+	net.disconnect_from_server()
+	(client.holder as Node).free()
+	await process_frame
+	check(not NetClient.hidden_too_long(59.0), "A tab hidden 59 s keeps its connection")
+	check(NetClient.hidden_too_long(61.0), "A tab hidden 61 s closes it")
 
 
 ## game.tscn: the NetClient in the shell gets the campus player and room from the level facade (PD-018), and stays

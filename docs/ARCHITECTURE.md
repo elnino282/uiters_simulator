@@ -182,7 +182,9 @@ takes its server URL from `--server`, then the page query `?server=`, then the p
 `uiters/network/server_url` (`same-origin` in the hosted export, which ignores `?server=`). The server pings each
 client every 30 s (`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. On the Web a page being left (`pagehide`) closes its
 connection (`NetClient.drop`): a browser that keeps the page (bfcache) keeps the connection too, and the account would
-stay "in the game". A private room is freed when its last member leaves;
+stay "in the game". A tab hidden for `HIDDEN_DROP_SECONDS` (60 s) closes it too (`visibilitychange` and a browser
+timer, since a hidden tab stops the game loop; NET-01), and each connection buffers 4 MiB / 65536 messages, so a full
+room's traffic until then is kept. A private room is freed when its last member leaves;
 when that member's connection ended instead, only after `empty_room_grace` (60 s), so that `ConnectionWiring` can
 put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 
