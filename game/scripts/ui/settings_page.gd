@@ -188,14 +188,15 @@ func _build_touch_guide() -> void:
 
 
 ## Reads the saved settings into the controls; `display_name` is the account's name. `online`: in a room, so Đổi
-## phòng shows.
-func open(local: LocalSettings, display_name: String, online: bool = false) -> void:
+## phòng shows. `in_match`: over a match's pause (MENU-02), where Đổi phòng, Đăng xuất and Xóa tài khoản do not show.
+func open(local: LocalSettings, display_name: String, online: bool = false, in_match: bool = false) -> void:
 	settings = local
 	_opened = true
 	_logout_armed = false
 	_logout.text = LOGOUT
-	_switch_room.visible = online
-	_delete.visible = online
+	_logout.visible = not in_match
+	_switch_room.visible = online and not in_match
+	_delete.visible = online and not in_match
 	show_privacy(false)
 	for bus: StringName in _sliders:
 		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUME))

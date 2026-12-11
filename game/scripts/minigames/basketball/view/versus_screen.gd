@@ -29,6 +29,8 @@ extends Control
 ## The match ended: {winner, my_team, score, mode, difficulty, seconds, stats, rated}.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## Cài đặt in the pause: the wiring passes it on and the shell opens the page over the match (MENU-02).
+signal settings_requested
 ## Offline, after every step of the match (the lessons judge it).
 signal stepped
 
@@ -125,6 +127,7 @@ func _ready() -> void:
 		_pause.connect(&"resume_requested", resume)
 		_pause.connect(&"leave_requested", leave_requested.emit)
 		_pause.connect(&"how_to_requested", _open_how_to)
+		_pause.connect(&"settings_requested", settings_requested.emit)
 	if _how_to != null:
 		_how_to.connect(&"back_requested", _close_how_to)
 	for node: Node in [court_back, court_front, shadows, ball_view, fx]:

@@ -531,6 +531,10 @@ pool inherit `versus_mode_menu.tscn`, `versus_difficulty.tscn`, `versus_how_to.t
 (their own `football_*`/`badminton_*`/`pool_*` scenes add a pitch, court or table view; badminton and pool also inherit
 `versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Kiểu đấu → độ khó → cách chơi → match → result
 (Đấu lại / Rời sân, Rời bàn for pool).
+`VersusPause`'s Cài đặt (`settings_requested`, MENU-02) goes up through the match screen and its wiring (connected in
+`_swap`) to `MinigamesWiring`; the shell's `MenuPages.open_settings_over()` shows the Cài đặt page alone over the match
+(`GameMenu.open_over`: only that tab, drawn above `MinigameHost`, no account buttons). The pause stays open under it,
+so Esc or Đóng goes back to the pause; table tennis shares this pause too.
 
 **Score saving.** Each wiring has `bind_net(net)`. Online, a round is opened on the server when it starts and its
 summary sent when it ends (section 3, Scores); the answer (saved, best, record, items) fills the menus and results.
