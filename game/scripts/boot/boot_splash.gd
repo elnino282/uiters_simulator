@@ -8,8 +8,10 @@ extends Control
 ## the same place and lets it resolve from blocks with the download. So here the logo is already whole, and since the
 ## browser plays no sound before a press, "Nhấn để bắt đầu" blinks where the slogan will be. A desktop build has no
 ## loading page: the logo resolves here, and no press is needed.
-## The voice plays on every start (owner, 2026-11-25: a shorter intro for returning players left them without it).
-## A press, ui_accept or ui_cancel during the intro goes straight to the title, with the music.
+## The press is also the title's Bắt đầu (ONB-02, owner 2026-12-11): the intro ends in the game, not on the title. The
+## whole slogan plays on the device's first start only (SEEN_KEY in LocalSettings); later the press goes straight
+## into the game. On a desktop build, which needs no press, a click or ui_accept during the intro goes into the game
+## too, ui_cancel (and Back) skips to the title, an intro nobody pressed in ends on the title, and later starts open on it.
 ## The title screen is not changed: it is loaded here and added under TitleHost, so the music this scene owns plays
 ## on over it without an autoload. Bắt đầu on the title takes the music down; the title then changes the scene and
 ## this one goes with it. Coming back in the same run (Đăng xuất) skips the press and the intro.
@@ -21,8 +23,10 @@ extends Control
 
 signal intro_started(animation: StringName)
 signal title_shown
+## The press went for the game (ONB-02): the shell loads next, without the title.
+signal game_requested
 
-enum State { WAIT_PAGE, PRESS, INTRO, TITLE }
+enum State { WAIT_PAGE, PRESS, INTRO, TITLE, GAME }
 
 const WINDOW_TITLE := "UITERS"
 const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
@@ -37,6 +41,9 @@ const PAGE_DONE_JS := "(window.uitersOpening === undefined || window.uitersOpeni
 const SHUTTER_STEP := 20.0
 ## Seconds the prompt is shown, then hidden, while it waits for the press.
 const PROMPT_BLINK := 0.6
+## Set in LocalSettings once the intro has started on this device: later starts skip the slogan (ONB-02).
+const SEEN_SECTION := "boot"
+const SEEN_KEY := "intro_seen"
 
 ## True once the intro has played in this run of the game: coming back from the game skips it.
 static var intro_played: bool = false
@@ -46,6 +53,8 @@ static var intro_played: bool = false
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
 ## Off: the title is loaded when the intro ends and the shell when the title asks for it (tests).
 @export var preload_scenes: bool = true
+## Off: game_requested is only emitted; the scene stays (tests).
+@export var handle_navigation: bool = true
 
 ## A Web build waits for a press before any sound (tests set it).
 var is_web: bool = OS.has_feature("web")
@@ -79,6 +88,8 @@ var logo_block: int = 0:
 
 var _blink: float = 0.0
 var _title_revealed: bool = false
+## True once the player pressed for the game: the intro then ends in it.
+var _to_game: bool = false
 var _probe: WebSocketPeer
 var _probe_time: float = 0.0
 ## Kept so that the title's own load of the shell at Bắt đầu is a cache hit.
@@ -126,6 +137,8 @@ func _ready() -> void:
 		_finish()
 	elif is_web:
 		logo_block = 1
+	elif intro_seen():
+		_finish()
 	else:
 		begin_intro()
 
@@ -147,8 +160,16 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if state == State.PRESS and _is_press(event):
 		get_viewport().set_input_as_handled()
-		begin_intro()
-	elif state == State.INTRO and (_is_click(event) or event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel")):
+		_to_game = true
+		if intro_seen():
+			_finish()
+		else:
+			begin_intro()
+	elif state == State.INTRO and (_is_click(event) or event.is_action_pressed(&"ui_accept")):
+		get_viewport().set_input_as_handled()
+		_to_game = true
+		skip()
+	elif state == State.INTRO and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		skip()
 
@@ -169,6 +190,7 @@ func begin_intro() -> void:
 		return
 	state = State.INTRO
 	_prompt.hide()
+	LocalSettings.new(settings_path).set_value(SEEN_SECTION, SEEN_KEY, true)
 	var animation := INTRO_WEB if is_web else INTRO
 	_player.play(LIBRARY + &"/" + animation)
 	intro_started.emit(animation)
@@ -181,6 +203,11 @@ func skip() -> void:
 		_player.pause()
 		_voice.stop()
 		_finish()
+
+
+## True once the intro has started on this device (ONB-02).
+func intro_seen() -> bool:
+	return bool(LocalSettings.new(settings_path).value(SEEN_SECTION, SEEN_KEY, false))
 
 
 func music_playing() -> bool:
@@ -272,10 +299,13 @@ func _start_music() -> void:
 
 ## The title goes under the closed light screen, the logo and the slogan leave, and the screen opens on it.
 func _finish() -> void:
-	if state == State.TITLE:
+	if state == State.TITLE or state == State.GAME:
+		return
+	intro_played = true
+	if _to_game:
+		_enter_game()
 		return
 	state = State.TITLE
-	intro_played = true
 	_prompt.hide()
 	logo_block = 0
 	_slogan.visible_characters = 0
@@ -295,6 +325,15 @@ func _finish() -> void:
 	opening.tween_callback(func() -> void:
 		_title_revealed = true
 		title_shown.emit())
+
+
+## The press was for the game (ONB-02): the shell loads under the closed light screen, without the title.
+func _enter_game() -> void:
+	state = State.GAME
+	_prompt.hide()
+	game_requested.emit()
+	if handle_navigation:
+		TitleScreen.enter_game(get_tree())
 
 
 ## Bắt đầu: the music goes down while the title's shutter closes.

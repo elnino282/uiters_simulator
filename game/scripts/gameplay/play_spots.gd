@@ -15,6 +15,8 @@ const COURT_LEVEL := &"level_campus"
 var touring: bool = false
 ## Set with `touring`; the free tour ("Tiếp tục khám phá") clears it.
 var court_first: bool = false
+## Set with `touring` until An's court offer is made; it waits while the player is at the piano (ONB-04).
+var offer_waiting: bool = false
 var _seen: Dictionary[StringName, bool] = {}
 
 

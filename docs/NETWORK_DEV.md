@@ -28,7 +28,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   `Android Hosted` app sign in with any Google account (PD-100). A desktop build cannot show Google's sign-in, so it logs in with a
   name, and only on a server started with `--dev-login`. The server keeps one account per Google account in SQLite
   (`players`); the name typed on the room screen is saved to it. One window per account at a time.
-- **Rooms** (G2b): once logged in, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters,
+- **Rooms** (G2b): once logged in, the **room screen** (Chọn phòng) opens (ONB-02: not for a new account, which goes
+  from the character creator into UIT, nor for a remembered login, which goes back into its last room): type a display name (2–16 characters,
   remembered in `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character
   code, or **Tạo mã phòng** for a new private room. At most 20 players per room; when the shared room is full the
   next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. The joined room shows top-left

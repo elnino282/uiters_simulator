@@ -53,6 +53,15 @@ func show_invite(id: int, text: String) -> void:
 	_show(Mode.INVITE, text, ACCEPT, DECLINE)
 
 
+## Shows a question with its own two answers as invitation 0 (An's court offer, ONB-04); showing it again keeps its
+## time.
+func show_question(text: String, accept: String, decline: String) -> void:
+	if mode == Mode.INVITE and _id == 0 and visible:
+		return
+	_id = 0
+	_show(Mode.INVITE, text, accept, decline)
+
+
 ## Shows where the player is being led, with a line about the way.
 func show_guide(place: String, note: String) -> void:
 	_show(Mode.GUIDE, place + "\n" + note, "", CANCEL_GUIDE)

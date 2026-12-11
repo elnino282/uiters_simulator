@@ -131,9 +131,14 @@ func _on_start_pressed() -> void:
 		_starting = true
 		if animate:
 			await _close_shutter()
-		var game := (load(GAME_SCENE) as PackedScene).instantiate()
-		(game.get_node(NET_PATH) as NetClient).server_url = NetConfig.server_url()
-		get_tree().change_scene_to_node(game)
+		enter_game(get_tree())
+
+
+## Loads the shell, told which server to join: Bắt đầu here, and the press on the boot splash (ONB-02).
+static func enter_game(tree: SceneTree) -> void:
+	var game := (load(GAME_SCENE) as PackedScene).instantiate()
+	(game.get_node(NET_PATH) as NetClient).server_url = NetConfig.server_url()
+	tree.change_scene_to_node(game)
 
 
 ## Two ink bars meet in the middle, in steps, before the game loads.

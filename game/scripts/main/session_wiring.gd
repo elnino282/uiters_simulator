@@ -4,10 +4,13 @@ extends RefCounted
 ## login; the next start logs in with it, without the login screen. The Web build keeps it in LocalSettings (section
 ## "session") and Android under a Keystore key (AndroidSignIn, PD-100). Desktop builds keep it in memory only
 ## (NetClient), since development clients on one machine share `user://`. A saved token the server refuses is forgotten,
-## and the login screen opens as usual.
+## and the login screen opens as usual. Next to the token it keeps the last room joined (ONB-02): a remembered login goes
+## back into it without the room screen. It is forgotten with the token.
 
 const SECTION := "session"
 const KEY := "token"
+## The last room joined (the shared rooms as RoomRules.PUBLIC_CODE), in SECTION.
+const ROOM_KEY := "room"
 ## How long logout waits for the server to close the connection before closing it itself.
 const LOGOUT_WAIT := 2.0
 
@@ -62,6 +65,19 @@ func refused(reason: LoginRules.Refusal) -> void:
 func forget() -> void:
 	if persist and not saved_token().is_empty():
 		_write("")
+	if not last_room().is_empty():
+		settings.set_value(SECTION, ROOM_KEY, "")
+
+
+## The room a remembered login goes back into; "" when there is none or tokens are not kept.
+func last_room() -> String:
+	return str(settings.value(SECTION, ROOM_KEY, "")) if persist else ""
+
+
+## A room was joined: the next remembered login goes back into it (an overflow shared room as the first one).
+func remember_room(code: String) -> void:
+	if persist:
+		settings.set_value(SECTION, ROOM_KEY, RoomRules.PUBLIC_CODE if RoomRules.is_public(code) else code)
 
 
 func _on_session(token: String) -> void:

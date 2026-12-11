@@ -5,12 +5,14 @@ extends Node2D
 ## Children are LocationTrigger nodes (or any Node2D with a `location: CampusLocation`).
 
 signal location_entered(location_id: StringName)
+signal location_exited(location_id: StringName)
 
 
 func _ready() -> void:
 	for child in get_children():
 		if child is LocationTrigger:
 			(child as LocationTrigger).entered.connect(location_entered.emit)
+			(child as LocationTrigger).exited.connect(location_exited.emit)
 
 
 func get_location_anchor(location_id: StringName) -> Node2D:

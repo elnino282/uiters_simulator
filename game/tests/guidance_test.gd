@@ -1,7 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/guidance_test.gd
 ## Guidance (PD-037) in isolation: ObjectivePointer ("!" on screen, 8-direction edge arrow off screen), InteractHints
-## (icons near the player, none on the guided target), the bitmaps, and the quest HUD's 4 s peek.
+## (icons near the player, none on the guided target), the bitmaps, the quest HUD's 4 s peek, the tour of the play spots
+## and An's court offer held back at the piano (ONB-04).
 
 const SCREEN := Vector2(640, 360)
 const SAFE := Rect2(8, 8, 624, 344)
@@ -20,6 +21,7 @@ func run_tests() -> void:
 	_test_hud_peek_default()
 	_test_play_spots()
 	_test_court_first()
+	_test_offer_waits_at_piano()
 	ui.free()
 	await _test_returning_player()
 
@@ -251,6 +253,73 @@ func _test_court_first() -> void:
 	wiring.release()
 	inside.free()
 	campus.free()
+
+
+## ONB-04: the quest completes at the piano; An's offer waits until the player leaves the piano's area or closes the
+## piano, and comes once. Away from the piano it comes at once; one that waited comes on the next level.
+func _test_offer_waits_at_piano() -> void:
+	var tracker := QuestTracker.new(GameState.new())
+	var spots := PlaySpots.new()
+	var locations := PianoLocations.new()
+	locations.at_piano = true
+	root.add_child(locations)
+	var wiring := GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, spots)
+	var offers := record(wiring.offer_due)
+	var tours := record(wiring.tour_started)
+	tracker.quest_completed.emit(QuestDefinition.new())
+	check(tours.size() == 1 and offers.is_empty(), "Completed in the piano's area: the tour starts, the offer waits")
+	locations.location_exited.emit(&"loc_toa_a_lobby")
+	check(offers.is_empty(), "Leaving another place does not bring it")
+	locations.at_piano = false
+	locations.location_exited.emit(GuidanceWiring.OFFER_HOLD)
+	check_eq(offers.size(), 1, "Leaving the piano's area brings it")
+	locations.location_exited.emit(GuidanceWiring.OFFER_HOLD)
+	wiring.piano_closed()
+	check_eq(offers.size(), 1, "once")
+	wiring.release()
+
+	var played := PlaySpots.new()
+	locations.at_piano = true
+	wiring = GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, played)
+	offers = record(wiring.offer_due)
+	tracker.quest_completed.emit(QuestDefinition.new())
+	check(offers.is_empty(), "Still at the piano, the offer waits")
+	wiring.piano_closed()
+	check_eq(offers.size(), 1, "Closing the piano brings it there")
+	wiring.release()
+
+	var away := PlaySpots.new()
+	locations.at_piano = false
+	wiring = GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, away)
+	offers = record(wiring.offer_due)
+	tracker.quest_completed.emit(QuestDefinition.new())
+	check_eq(offers.size(), 1, "Completed away from the piano, it comes at once")
+	wiring.release()
+
+	var moved := PlaySpots.new()
+	locations.at_piano = true
+	wiring = GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, moved)
+	tracker.quest_completed.emit(QuestDefinition.new())
+	wiring.release()
+	locations.location_exited.emit(GuidanceWiring.OFFER_HOLD)
+	check(moved.offer_waiting, "A released wiring no longer listens: the offer still waits")
+	var campus := CampusLocations.new()
+	root.add_child(campus)
+	wiring = GuidanceWiring.new(tracker, campus, null, null, null, null, null, null, null, moved)
+	offers = record(wiring.offer_due)
+	wiring.offer_when_free()
+	check(offers.size() == 1 and not moved.offer_waiting, "The next level's wiring brings the offer that waited")
+	wiring.release()
+	campus.free()
+	locations.free()
+
+
+## CampusLocations whose piano area the test says the player stands in.
+class PianoLocations extends CampusLocations:
+	var at_piano := false
+
+	func is_occupied(location_id: StringName) -> bool:
+		return at_piano and location_id == GuidanceWiring.OFFER_HOLD
 
 
 func _facade(level_id: StringName) -> LevelFacade:
