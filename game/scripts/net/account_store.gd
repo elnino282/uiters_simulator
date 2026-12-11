@@ -21,11 +21,15 @@ extends RefCounted
 ## token the server handed out (never the token itself) and when it stops being accepted.
 ## Schema 8 (PD-096) adds `piano_letters(id, from_account, to_account, notes_json, reply_to, created_at, heard)`: the short
 ## melodies friends send each other, as numbers (PianoLetter), dropped after two weeks.
+## Schema 9 (PD-104) adds `discord_links(player_id, discord_user_id, discord_username, discord_display_name,
+## discord_linked_at, discord_visible)`: the Discord account a player linked (OAuth2 scope identify), one per player and
+## one player per Discord account (UNIQUE). No Discord token is stored; `discord_visible` is 0 (hidden) until the player
+## shows it.
 ## Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 8
+const SCHEMA_VERSION := 9
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
@@ -152,6 +156,15 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		created_at INTEGER NOT NULL,
 		heard INTEGER NOT NULL DEFAULT 0)""")
 	_exec("CREATE INDEX IF NOT EXISTS piano_letters_to ON piano_letters (to_account, created_at)")
+	_exec("""CREATE TABLE IF NOT EXISTS discord_links (
+		player_id INTEGER PRIMARY KEY REFERENCES players(id),
+		discord_user_id TEXT NOT NULL UNIQUE,
+		discord_username TEXT NOT NULL,
+		discord_display_name TEXT NOT NULL DEFAULT '',
+		discord_linked_at INTEGER NOT NULL,
+		discord_visible INTEGER NOT NULL DEFAULT 0)""")
+	# A server older than schema 9 (a rollback) deletes accounts without this table: drop what it left behind.
+	_exec("DELETE FROM discord_links WHERE player_id IN (SELECT id FROM players WHERE google_sub LIKE ?)", [DELETED + "%"])
 	return true
 
 
@@ -159,7 +172,8 @@ func open(path: String = DEFAULT_PATH) -> bool:
 ## Schema 2 → 3 (G6b) only adds the scores table and 3 → 4 (G9) the rating, match and friendship tables (created in
 ## open()). 4 → 5 (G12) adds the players columns mssv, drl_total and last_login; the ledger table is created in open().
 ## 5 → 6 (PD-084) adds the players columns chat_muted_until and banned_until; blocks and reports are created in open().
-## 6 → 7 (PD-088) only adds the sessions table and 7 → 8 (PD-096) the piano_letters table (created in open()).
+## 6 → 7 (PD-088) only adds the sessions table, 7 → 8 (PD-096) the piano_letters table and 8 → 9 (PD-104) the
+## discord_links table (created in open()).
 func _migrate() -> void:
 	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
 	if schema_version() < 2 and not columns.has("progress_json"):
@@ -264,7 +278,8 @@ func delete_account(id: int, now: int) -> bool:
 	return transaction(func() -> bool:
 		for sql: String in ["DELETE FROM sessions WHERE player_id = ?", "DELETE FROM scores WHERE player_id = ?",
 				"DELETE FROM ratings WHERE player_id = ?", "DELETE FROM drl_events WHERE player_id = ?",
-				"DELETE FROM friendships WHERE ? IN (user_a, user_b)", "DELETE FROM piano_letters WHERE ? IN (from_account, to_account)",
+				"DELETE FROM friendships WHERE ? IN (user_a, user_b)", "DELETE FROM discord_links WHERE player_id = ?",
+				"DELETE FROM piano_letters WHERE ? IN (from_account, to_account)",
 				"DELETE FROM blocks WHERE blocker = ?" if held else "DELETE FROM blocks WHERE ? IN (blocker, blocked)"]:
 			if not _exec(sql, [id]):
 				return false
@@ -717,6 +732,48 @@ func delete_session(token_hash: String) -> bool:
 func session_count() -> int:
 	var rows := _select("SELECT COUNT(*) AS n FROM sessions")
 	return int(rows[0].n) if not rows.is_empty() else 0
+
+
+# --- Discord links (PD-104) ---
+
+enum LinkResult { LINKED, TAKEN, FAILED }
+
+## Links Discord account `discord_id` to `player_id`, or refreshes the names of the same link. An UPSERT on player_id,
+## never INSERT OR REPLACE (which would delete the row and could drop another account's link through the UNIQUE
+## index): TAKEN when another player holds `discord_id`. The visibility a player chose is kept on a refresh.
+func discord_link(player_id: int, discord_id: String, username: String, display_name: String, at: int) -> LinkResult:
+	var owner := _select("SELECT player_id FROM discord_links WHERE discord_user_id = ?", [discord_id])
+	if not owner.is_empty() and int(owner[0].player_id) != player_id:
+		return LinkResult.TAKEN
+	var ok := _exec("""INSERT INTO discord_links (player_id, discord_user_id, discord_username, discord_display_name,
+			discord_linked_at) VALUES (?, ?, ?, ?, ?)
+			ON CONFLICT (player_id) DO UPDATE SET
+			discord_visible = CASE WHEN discord_user_id = excluded.discord_user_id THEN discord_visible ELSE 0 END,
+			discord_user_id = excluded.discord_user_id, discord_username = excluded.discord_username,
+			discord_display_name = excluded.discord_display_name, discord_linked_at = excluded.discord_linked_at""",
+			[player_id, discord_id, username, display_name, at])
+	if ok:
+		return LinkResult.LINKED
+	# The UNIQUE index refused: another player linked it between the check and the write.
+	return LinkResult.TAKEN if discord_owner(discord_id) not in [0, player_id] else LinkResult.FAILED
+
+
+## The player's link: {discord_user_id, discord_username, discord_display_name, discord_linked_at, discord_visible},
+## or empty.
+func discord_of(player_id: int) -> Dictionary:
+	var rows := _select("""SELECT discord_user_id, discord_username, discord_display_name, discord_linked_at,
+			discord_visible FROM discord_links WHERE player_id = ?""", [player_id])
+	return rows[0] if not rows.is_empty() else {}
+
+
+## The player holding Discord account `discord_id`, or 0.
+func discord_owner(discord_id: String) -> int:
+	var rows := _select("SELECT player_id FROM discord_links WHERE discord_user_id = ?", [discord_id])
+	return int(rows[0].player_id) if not rows.is_empty() else 0
+
+
+func discord_unlink(player_id: int) -> bool:
+	return _exec("DELETE FROM discord_links WHERE player_id = ?", [player_id])
 
 
 ## Runs `work` (a Callable that returns true to keep its writes) inside one transaction: all of it or none. True only

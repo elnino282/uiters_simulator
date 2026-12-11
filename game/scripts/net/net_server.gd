@@ -24,6 +24,8 @@ extends Node
 ## their lists again when it enters a room or its connection ends.
 ## Moderation (PD-084): ServerModeration saves blocks and reports; a block keeps two players' chat, friend requests
 ## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login.
+## Discord linking (PD-104): ServerDiscord links a player's Discord account through DiscordOAuth; Discord's redirect
+## reaches HttpCallbackServer on `--http-port`, behind Caddy.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -54,6 +56,12 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var db_path: String = AccountStore.MEMORY
 ## The OAuth client ID that Google ID tokens must be issued for.
 @export var client_id: String = ""
+## The port of HttpCallbackServer (Discord's redirect, PD-104); 0 keeps it closed. Tests set it.
+@export var http_port: int = 0
+## The Discord app (NetConfig.discord_config); tests set it before start().
+var discord_config: Dictionary = {}
+var discord: ServerDiscord
+var http: HttpCallbackServer
 ## The quest and item data the server replays progress with (the same as the client's Gameplay).
 @export var quests: Array[QuestDefinition] = []
 @export var item_catalog: ItemCatalog = preload("res://data/items/item_catalog.tres")
@@ -122,6 +130,8 @@ func _ready() -> void:
 		event_now = NetConfig.event_now(args)
 		dev_mssv = NetConfig.dev_mssv(args)
 		class_demo = NetConfig.class_demo(args)
+		http_port = NetConfig.http_port(args)
+		discord_config = NetConfig.discord_config(NetConfig.discord_env())
 		start()
 
 
@@ -219,6 +229,7 @@ func start() -> Error:
 	piano_mail = ServerPianoMail.new(lobby.get_node("Friends") as NetFriends, accounts, login,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	piano_mail.blocked = moderation.accounts_blocked
+	_start_discord()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.account_deletion_requested.connect(_on_account_deletion_requested)
@@ -251,6 +262,10 @@ func stop() -> void:
 		get_tree().physics_frame.disconnect(meets.tick)
 	if classroom != null and get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.disconnect(classroom.tick)
+	if discord != null and get_tree().process_frame.is_connected(discord.tick):
+		get_tree().process_frame.disconnect(discord.tick)
+	if http != null:
+		http.stop()
 	accounts.close()
 
 
@@ -315,6 +330,38 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	peer_left.emit(peer_id)
 
 
+## Discord linking (PD-104): the helper, its OAuth client when the configuration is complete, and the HTTP port.
+func _start_discord() -> void:
+	var oauth: DiscordOAuth = null
+	if bool(discord_config.get("enabled", false)):
+		oauth = DiscordOAuth.new()
+		oauth.name = "DiscordOAuth"
+		oauth.client_id = str(discord_config.client_id)
+		oauth.client_secret = str(discord_config.client_secret)
+		oauth.redirect_uri = str(discord_config.redirect_uri)
+		add_child(oauth)
+	elif not discord_config.has("reason"):
+		discord_config["reason"] = "not configured"
+	discord = ServerDiscord.new(lobby, accounts, login, discord_config, oauth)
+	login.discord = discord
+	lobby.discord_link_requested.connect(discord.request_link)
+	lobby.discord_cancel_requested.connect(discord.cancel)
+	lobby.discord_unlink_requested.connect(discord.unlink)
+	if not get_tree().process_frame.is_connected(discord.tick):
+		get_tree().process_frame.connect(discord.tick)
+	if http_port > 0:
+		http = HttpCallbackServer.new()
+		http.name = "HttpCallback"
+		http.health = discord.health
+		http.error_page = DiscordCallbackPage.for_status
+		http.callback_received.connect(discord.handle_callback)
+		add_child(http)
+		var error := http.listen(http_port)
+		if error != OK:
+			push_error("NetServer: cannot open the HTTP callback port %d (%s)" % [http_port, error_string(error)])
+	print("NetServer: %s, HTTP callback port %s" % [discord.describe(), str(http_port) if http_port > 0 else "closed"])
+
+
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 	await login.login(peer_id, kind, value, func() -> bool: return api != null and api.get_peers().has(peer_id))
 
@@ -322,6 +369,7 @@ func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 ## Logout (PD-088): the session is deleted and the player leaves its room as a leave, not a drop (an emptied private
 ## room closes now); then the connection closes and the usual disconnect clean-up runs.
 func _on_logout_requested(peer_id: int) -> void:
+	discord.end_account(login.account_of(peer_id))
 	login.logout(peer_id)
 	_leave(peer_id)
 	api.multiplayer_peer.disconnect_peer(peer_id)
@@ -334,6 +382,7 @@ func _on_account_deletion_requested(peer_id: int) -> void:
 	if account == 0:
 		return
 	var others := accounts.friends_of(account) + accounts.requests_to(account) + accounts.requests_from(account)
+	discord.end_account(account)
 	_leave(peer_id)
 	login.forget(peer_id)
 	moderation.forget(account)

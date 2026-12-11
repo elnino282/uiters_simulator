@@ -201,11 +201,12 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
+| `ServerDiscord` | Discord account linking (PD-104): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
 characters), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
 campus collision),
-`LoginRules`, `FriendRules`, `EloRules`, `RateLimit` (token bucket).
+`LoginRules`, `FriendRules`, `EloRules`, `DiscordRules`, `RateLimit` (token bucket).
 
 **Login (PD-048, PD-100).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google
 Identity Services bridge in `web/shell.html` for an ID token; on Android `AndroidSignIn` asks the plugin of
@@ -232,7 +233,49 @@ Quay lại; a join from there is an ordinary join, and the server leaves the old
 **Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
 `players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
-`web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept.
+`web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept. Deletion also
+removes the Discord link and ends any link in progress (PD-104).
+
+**Discord account linking (PD-104).** Cài đặt → Liên kết shows Google (the primary account) and Discord. The server
+holds the secret and talks to Discord; the client only opens Discord's page in the browser:
+
+```mermaid
+sequenceDiagram
+    participant C as Client (DiscordWiring)
+    participant S as Game server (ServerDiscord)
+    participant B as Browser tab
+    participant D as Discord
+    participant H as Caddy → HttpCallbackServer :9081
+    C->>S: _discord_link()
+    S->>S: new state + PKCE verifier, generation of the account
+    S->>C: _discord_link_url(url, op)
+    C->>B: OS.shell_open(url)
+    B->>D: authorize (identify, code_challenge S256, prompt=consent)
+    D->>B: redirect to /api/auth/discord/callback?code&state
+    B->>H: GET callback
+    H->>S: callback_received(query, ip, reply)
+    S->>S: remove state; check expiry, generation, session, account
+    S->>C: _discord_status(processing)
+    S->>D: POST /oauth2/token (code, verifier, secret)
+    S->>D: GET /users/@me, then revoke the token
+    S->>S: check again, then UPSERT discord_links
+    S->>C: _discord_status(linked, op)
+    H->>B: branded page: "Đã liên kết @name", back to the game tab
+```
+
+- **Door.** `NetServer` opens `HttpCallbackServer` when `--http-port` is given and wires `callback_received` to
+  `ServerDiscord.handle_callback`; `error_page` renders `DiscordCallbackPage`. Only one GET head is read per connection
+  (8 KB, 5 s), 32 connections at most, an answer within 25 s, then the connection closes.
+- **Transactions.** One per account in memory, keyed by the SHA-256 of `state`, 10 minutes. A request, Hủy, Ngắt kết
+  nối, logout and deletion raise the account's generation; a callback whose generation, session or account no longer
+  matches is refused before and after Discord answers, so a late callback never writes. 4 Discord exchanges run at once.
+- **Status.** `_discord_status` (JSON: `enabled`, `linked`, `username`, `display_name`, `visible`, `pending`, `event`,
+  `op`, `refusal`) goes to the owner's peer at login and when an operation ends; no other payload carries Discord data.
+  `DiscordLinkState` turns it into the row (and one toast for this client's own op only).
+- **Off.** Without `DISCORD_LINK_ENABLED=1` and a valid configuration (`NetConfig.discord_config`) the status says
+  `enabled: false`, the row is greyed and the callback answers 503; nothing else changes.
+- **Logs.** One JSON line per operation (`discord_link`, `result`, `ms`) and a counter line every 10 minutes; never a
+  code, state, verifier, token, secret or Discord ID.
 
 **Friends (PD-058).** `NetFriends` carries list, request, answer and removal RPCs; `ServerFriends` applies
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
@@ -291,10 +334,10 @@ player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng
 line (`ShootoutResult.challenge_line`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **8**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`SCHEMA_VERSION` is **9**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
-expiry), `piano_letters`. Multi-row writes go through `transaction()`.
+expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-104). Multi-row writes go through `transaction()`.
 
 **Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).

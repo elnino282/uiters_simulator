@@ -609,6 +609,15 @@ theme_type_variation = &"OnlineButton"
 text = "Quyền riêng tư"
 script = ExtResource("8_touch_hit")
 
+[node name="Linked" type="Button" parent="Settings/Columns/Left/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+tooltip_text = "Liên kết tài khoản Discord, vào cộng đồng UITERS"
+theme_type_variation = &"OnlineButton"
+text = "Liên kết"
+script = ExtResource("8_touch_hit")
+
 [node name="Status" type="Label" parent="Settings/Columns/Left/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -911,3 +920,109 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Xóa tài khoản"
+
+[node name="LinkedInfo" type="VBoxContainer" parent="Settings"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Settings/LinkedInfo"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Liên kết tài khoản"
+
+[node name="GoogleRow" type="HBoxContainer" parent="Settings/LinkedInfo"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/LinkedInfo/GoogleRow"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Google"
+
+[node name="GoogleState" type="Label" parent="Settings/LinkedInfo/GoogleRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Tài khoản chính · Đã kết nối"
+
+[node name="DiscordRow" type="HBoxContainer" parent="Settings/LinkedInfo"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/LinkedInfo/DiscordRow"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Discord"
+
+[node name="DiscordState" type="Label" parent="Settings/LinkedInfo/DiscordRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineMeta"
+text = "Chưa kết nối"
+clip_text = true
+
+[node name="DiscordCancel" type="Button" parent="Settings/LinkedInfo/DiscordRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Hủy"
+script = ExtResource("8_touch_hit")
+
+[node name="DiscordAction" type="Button" parent="Settings/LinkedInfo/DiscordRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Kết nối"
+script = ExtResource("8_touch_hit")
+
+[node name="DiscordHint" type="Label" parent="Settings/LinkedInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = ""
+autowrap_mode = 3
+
+[node name="CommunityTitle" type="Label" parent="Settings/LinkedInfo"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Cộng đồng"
+
+[node name="CommunityRow" type="HBoxContainer" parent="Settings/LinkedInfo"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/LinkedInfo/CommunityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "UITERS Community trên Discord: tìm bạn và chơi cùng nhau. Vào server không liên kết tài khoản."
+autowrap_mode = 3
+
+[node name="JoinServer" type="Button" parent="Settings/LinkedInfo/CommunityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Vào server"
+script = ExtResource("8_touch_hit")
+
+[node name="Spacer" type="Control" parent="Settings/LinkedInfo"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Settings/LinkedInfo"]
+layout_mode = 2
+
+[node name="LinkedBack" type="Button" parent="Settings/LinkedInfo/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Quay lại"
+script = ExtResource("8_touch_hit")

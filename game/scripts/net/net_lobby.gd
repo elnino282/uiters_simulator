@@ -31,6 +31,10 @@ signal profile_requested(peer_id: int, other_peer: int)
 signal round_open_requested(peer_id: int, game: String, court: String, variant: String)
 signal round_finish_requested(peer_id: int, game: String, summary_json: String)
 signal board_requested(peer_id: int, game: String, court: String, variant: String)
+## Server side: Discord account linking (PD-104). The RPCs carry nothing: the server knows the account by the peer.
+signal discord_link_requested(peer_id: int)
+signal discord_cancel_requested(peer_id: int)
+signal discord_unlink_requested(peer_id: int)
 ## Client side.
 signal auth_info_received(dev_login: bool, client_id: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
@@ -52,6 +56,10 @@ signal daily_received(state_json: String)
 signal drl_received(state_json: String)
 ## Client side: another member's mini card (G12c): {peer, name, major, cohort, badge, title, drl, friend}.
 signal profile_received(profile_json: String)
+## Client side: the page to approve the Discord link on, and the op id of that link (PD-104).
+signal discord_link_url_received(url: String, op: int)
+## Client side: the player's own Discord link (ServerDiscord.status_of as JSON).
+signal discord_status_received(status_json: String)
 ## Client side: a line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
 signal announcement_received(text: String, celebrate: bool)
 
@@ -121,6 +129,36 @@ func request_account_deletion() -> void:
 func _delete_account() -> void:
 	if multiplayer.is_server():
 		account_deletion_requested.emit(multiplayer.get_remote_sender_id())
+
+
+func request_discord_link() -> void:
+	_discord_link.rpc_id(1)
+
+
+func request_discord_cancel() -> void:
+	_discord_cancel.rpc_id(1)
+
+
+func request_discord_unlink() -> void:
+	_discord_unlink.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _discord_link() -> void:
+	if multiplayer.is_server():
+		discord_link_requested.emit(multiplayer.get_remote_sender_id())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _discord_cancel() -> void:
+	if multiplayer.is_server():
+		discord_cancel_requested.emit(multiplayer.get_remote_sender_id())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _discord_unlink() -> void:
+	if multiplayer.is_server():
+		discord_unlink_requested.emit(multiplayer.get_remote_sender_id())
 
 
 func request_save_profile(display_name: String, major: String, avatar_json: String) -> void:
@@ -296,6 +334,26 @@ func send_announcement(peer_id: int, text: String, celebrate: bool) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _announcement(text: String, celebrate: bool) -> void:
 	announcement_received.emit(text, celebrate)
+
+
+## Server side: the authorize URL of the link the peer asked for (PD-104).
+func send_discord_link_url(peer_id: int, url: String, op: int) -> void:
+	_discord_link_url.rpc_id(peer_id, url, op)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _discord_link_url(url: String, op: int) -> void:
+	discord_link_url_received.emit(url, op)
+
+
+## Server side: the peer's own Discord link status.
+func send_discord_status(peer_id: int, status_json: String) -> void:
+	_discord_status.rpc_id(peer_id, status_json)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _discord_status(status_json: String) -> void:
+	discord_status_received.emit(status_json)
 
 
 ## Server side: sends one peer its ĐRL (G12a).

@@ -309,6 +309,30 @@ hiện đúng dấu trong ô, trong khung chat và trong bong bóng. Ghi lại m
 - [ ] **Điện thoại:** khi bàn phím bật, vẫn thấy hàng nơi gửi, ô nhập và nút Gửi.
 - [ ] **Sau khi gõ:** đóng ô chat rồi đi bằng WASD hoặc cần gạt: nhân vật không tự đi, không kẹt hướng.
 
+## Kiểm tra liên kết Discord
+
+Chạy server theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 12 (hoặc trên bản public sau khi bật). Đạt khi mọi ô dưới đây
+đúng như mô tả; ghi lại máy, trình duyệt và tài khoản Discord đã dùng.
+
+- [ ] **Liên kết:** Cài đặt → Liên kết → **Kết nối** → trang Discord hiện đúng tài khoản Discord đang đăng nhập →
+      **Ủy quyền**: tab hiện "Đã liên kết Discord" kèm tên; trong game hàng Discord hiện `@tên`, có đúng một thông báo.
+- [ ] **Tải lại:** đóng và mở lại game: vẫn đã liên kết, không hiện thông báo lần nữa.
+- [ ] **Hủy trên Discord:** bấm Hủy ở trang Discord: tab báo chưa đồng ý, game hiện lý do và nút Thử lại.
+- [ ] **Hủy trong game:** Kết nối rồi bấm **Hủy** trong game, sau đó Ủy quyền trên Discord: không liên kết.
+- [ ] **Chặn pop-up:** khi trình duyệt chặn cửa sổ mới, **Mở lại trang Discord** mở được trang.
+- [ ] **Ngắt kết nối:** bấm hai lần: "Chưa kết nối" và một thông báo.
+- [ ] **Vào server:** mở link mời cộng đồng, không đổi trạng thái liên kết.
+- [ ] **Điện thoại:** các nút bấm dễ bằng ngón tay; quay lại tab game sau khi Ủy quyền thì hàng đã cập nhật.
+
+Ma trận trình duyệt (đánh dấu khi đạt mục Liên kết và Tải lại):
+
+| Trình duyệt | macOS | Windows | Android | iPhone |
+|---|---|---|---|---|
+| Chrome | [ ] | [ ] | [ ] | — |
+| Safari | [ ] | — | — | [ ] |
+| Firefox | [ ] | [ ] | — | — |
+| Edge | — | [ ] | — | — |
+
 ## Demo hai người: hẹn nhau nghe đàn
 
 Một màn demo có điểm đến, dài **60–90 giây**: A nhắn riêng B → rủ tới sảnh Tòa A → B đi theo mũi tên → A đàn một bài → B vỗ

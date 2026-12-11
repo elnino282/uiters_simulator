@@ -68,6 +68,10 @@ signal drl_received(state: Dictionary)
 signal profile_received(profile: Dictionary)
 ## A line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
 signal announcement(text: String, celebrate: bool)
+## The page to approve a Discord link on, and that link's op id (PD-104).
+signal discord_link_url(url: String, op: int)
+## The player's own Discord link (ServerDiscord.status_of): on login and after each change.
+signal discord_status(status: Dictionary)
 
 const SEND_RATE := 20.0
 ## set_away(true) without a level: some private interior.
@@ -175,7 +179,8 @@ func connect_to(url: String) -> Error:
 			[lobby.round_result_received, _on_round_result], [lobby.board_received, _on_board],
 			[lobby.daily_received, _on_daily], [lobby.drl_received, _on_drl],
 			[lobby.announcement_received, announcement.emit], [lobby.profile_received, _on_profile],
-			[lobby.session_received, _on_session]]:
+			[lobby.session_received, _on_session], [lobby.discord_link_url_received, discord_link_url.emit],
+			[lobby.discord_status_received, _on_discord_status]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -521,6 +526,30 @@ func _on_profile(profile_json: String) -> void:
 func report_checkin() -> void:
 	if is_online() and room != null:
 		lobby.report_checkin()
+
+
+## Discord linking (PD-104): asks for the authorize URL, gives up the link that waits, or removes the link.
+func request_discord_link() -> bool:
+	if is_online():
+		lobby.request_discord_link()
+	return is_online()
+
+
+func request_discord_cancel() -> void:
+	if is_online():
+		lobby.request_discord_cancel()
+
+
+func request_discord_unlink() -> bool:
+	if is_online():
+		lobby.request_discord_unlink()
+	return is_online()
+
+
+func _on_discord_status(status_json: String) -> void:
+	var status: Variant = JSON.parse_string(status_json)
+	if status is Dictionary:
+		discord_status.emit(status)
 
 
 ## Asks for another member's mini card (G12c).
