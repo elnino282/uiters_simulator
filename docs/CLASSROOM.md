@@ -187,7 +187,7 @@ Hai hiệp tăng dần độ "động": ngồi bấm → giơ tay giành quyền
 
 **Một quy tắc đồng hồ** cho trả lời, giơ tay, đoán và điểm danh: server chốt hết giờ trước rồi mới nghe lượt bấm, tính theo lúc server nhận (không bù ping). Bấm xong màn hình báo **Đang gửi**, rồi **Đã nhận** hoặc **Hết giờ** theo câu trả lời của server; đồng hồ trên màn hình về 0 thì khóa nút. Tab bị ẩn rồi mở lại thì lấy lại đồng hồ của server.
 
-Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi đọc "Đang học câu 6/10 · bạn vào buổi sau", chọn **Xem lớp** (thu bảng lại để nhìn phòng) hoặc **Ra sảnh** (đứng dậy, ra cửa lớp).
+Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi đọc "Đang học câu 6/10 · bạn vào buổi sau", chọn **Xem lớp** (thu bảng lại để nhìn phòng) hoặc **Ra sảnh** (đứng dậy, ra cửa lớp). Đang trong buổi (từ câu 1 tới bảng kết quả), Esc hoặc nút **Rời lớp** (cảm ứng) mở thẻ nhỏ "Rời lớp? Điểm buổi này sẽ không được lưu" với **Ở lại** (chọn sẵn) và **Rời lớp**; Esc lần nữa đóng thẻ, buổi vẫn chạy phía sau. Ở sảnh chờ, kết quả và lúc xem lại câu hụt thì Esc rời ngay.
 
 Màn kết quả có nút **Xem lại N câu hụt** (tối đa 2: câu trả lời sai trước, rồi câu bỏ trống). Bấm thì người chơi rời ghế, đọc lại câu hỏi, đáp án của mình, đáp án đúng và vì sao, không giới hạn giờ; buổi sau vẫn mở đúng giờ và không kéo người đang đọc vào.
 
@@ -414,7 +414,7 @@ Mỗi bước là một PR nhỏ, có test. Chi tiết đã làm ở các mục 
 2. Tới gần thầy Toàn bấm E: thầy nói một câu. Trước ghế bấm E "Ngồi vào chỗ": sảnh chờ hiện thứ, môn, số bạn sẵn sàng,
    giây còn lại, số bạn thật và NPC, cột **Sổ điểm**. Ghế có người thì báo "Chỗ này có người ngồi rồi". Esc để đứng dậy.
 3. **Vào học ngay** (hoặc đợi 60 giây): 11 NPC ngồi vào. Hiệp 1: đọc 3 giây, rồi phím 1–4 hoặc chuột; lật đáp án có % mỗi ô,
-   bảng tạm top 5 và khoảng cách tới hạng trên.
+   bảng tạm top 5 và khoảng cách tới hạng trên. Giữa câu bấm Esc: thẻ "Rời lớp?" hiện, đồng hồ vẫn chạy; Enter để ở lại.
 4. Hiệp 2 (câu 6–10): Space giơ tay; tới lượt thì chọn đáp án và thấy tỉ lệ cả lớp đoán; lượt người khác thì đoán 1 · Đúng /
    2 · Sai. Bấm Space sớm lúc đọc thì phải chờ 1 giây mới giơ được.
 5. Câu vàng và điểm danh (mỗi loại khoảng 60% số buổi): chip "Câu vàng ×3 · sai -500"; "Điểm danh bất chợt!" với tên bị gọi,

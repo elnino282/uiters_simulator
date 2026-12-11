@@ -54,4 +54,4 @@ display_name = "Đời sống UIT"
 script = ExtResource("2_schedule")
 subjects = Array[ExtResource("1_subject")]([SubResource("Subject_prog"), SubResource("Subject_dsa"), SubResource("Subject_net"), SubResource("Subject_db"), SubResource("Subject_os"), SubResource("Subject_ai"), SubResource("Subject_review"), SubResource("Subject_uit")])
 day_subjects = Array[StringName]([&"review", &"prog", &"dsa", &"net", &"db", &"os", &"ai"])
-metadata/note = "Subject of each weekday, Sunday first (CLASSROOM.md §2, approved by the owner on 2026-11-23). The day turns over at midnight Vietnam time. A lesson is 10 questions of the day's subject and 5 UIT life questions; Sunday reviews all six subjects with 7 UIT life questions."
+metadata/note = "Subject of each weekday, Sunday first (CLASSROOM.md §2, approved by the owner on 2026-11-23). The day turns over at midnight Vietnam time. A lesson is 7 questions of the day's subject and 3 UIT life questions; Sunday reviews all six subjects with 5 UIT life questions."

@@ -25,7 +25,7 @@ text = "Đấu máy 1v1"
 text = "8 bi · 3 độ khó · không tính Elo"
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
-text = "Online trong phòng · bạn tới cùng bàn · không tính Elo"
+text = "Trực tuyến trong phòng · bạn tới cùng bàn · không tính Elo"
 
 [node name="TutorialCard" parent="."]
 offset_left = 325.0

@@ -41,11 +41,11 @@ const MY_TURN := "Lượt của bạn"
 const THEIR_TURN := "Lượt của %s"
 const AUTO_TURN := "%s đã rời, đàn tự đỡ"
 const OFFSET_FORMAT := "Độ trễ %+d ms"
-const COMBO_FORMAT := "Combo x%d"
+const COMBO_FORMAT := "Chuỗi x%d"
 const ACCURACY_FORMAT := "Chính xác %.1f%%"
 const WATCH_FORMAT := "Đang xem (%d)"
 const WATCH_LINE := "· %s"
-const GRADE_TEXT := {PianoJudge.Grade.PERFECT: "PERFECT", PianoJudge.Grade.GOOD: "GOOD", PianoJudge.Grade.MISS: "MISS"}
+const GRADE_TEXT := {PianoJudge.Grade.PERFECT: "HOÀN HẢO", PianoJudge.Grade.GOOD: "TỐT", PianoJudge.Grade.MISS: "TRƯỢT"}
 ## Shown for a press that found no note.
 const STRAY_TEXT := "TRƯỢT"
 const GRADE_COLOR := {PianoJudge.Grade.PERFECT: Color("e5ac69"), PianoJudge.Grade.GOOD: Color("eee5cf"),

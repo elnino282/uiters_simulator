@@ -47,6 +47,8 @@ func overhead() -> OverheadLabels:
 
 
 func _process(delta: float) -> void:
+	if not is_instance_valid(source):
+		return  # the member left while the level was stopped (PERF-02); LevelPresence frees this proxy
 	var before := position
 	position = source.sample(RemotePlayer.now() - RemotePlayer.INTERP_DELAY)
 	var moved := position - before

@@ -1,6 +1,7 @@
 class_name BadmintonScreen
 extends Control
-## Standalone playtest entry of UIT Badminton (PD-074): pick a rival, play to 7, pause, see the result, play again.
+## Standalone playtest entry of UIT Badminton (PD-074): pick a rival, play to 11 (win by 2, cap 15), pause, see the
+## result, play again.
 ## This scene owns input and never pauses the SceneTree. Seat 0 is the player; seat 1 is the computer (BadmintonAI),
 ## or nobody in the practice mode. Stars and the longest rally are kept on this device (LocalSettings).
 
@@ -145,7 +146,7 @@ func _show_break(finished: bool) -> void:
 	%Break.show()
 	%FinalScore.text = "%d  –  %d" % [sim.score[0], sim.score[1]]
 	var mine := sim.stats[0]
-	%Stats.text = "Perfect %d   ·   Smash %d   ·   Cứu cầu %d\nVung hụt %d   ·   Hết hơi %d lần   ·   Rally dài nhất %d" % [
+	%Stats.text = "Hoàn hảo %d   ·   Đập cầu %d   ·   Cứu cầu %d\nVung hụt %d   ·   Hết hơi %d lần   ·   Rally dài nhất %d" % [
 			mine[&"perfects"], mine[&"smashes"], mine[&"saves"], mine[&"whiffs"], mine[&"tired"], sim.longest_rally]
 	%Continue.visible = not finished
 	%Stars.visible = finished and ai != null

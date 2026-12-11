@@ -63,6 +63,7 @@ func _ready() -> void:
 	_field = LineEdit.new()
 	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_field.custom_minimum_size.y = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT
+	_field.context_menu_enabled = false  # its menu is in English
 	_field.text_changed.connect(_on_compose_text_changed)
 	_field.text_submitted.connect(_on_compose_submitted)
 	row.add_child(_field)
