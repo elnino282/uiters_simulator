@@ -3,8 +3,9 @@ extends RefCounted
 ## Room rules shared by the server and the room screen (G2b, PD-047): the shared room "UIT", private rooms with a
 ## 6-character code, at most 20 players, and the display name a player types before joining. When "UIT" is full the
 ## shared room continues in "UIT2", "UIT3"… (public_code): a player asks for the shared room and the server picks the
-## first one with a free place. The server also refuses a name with a blocked word or posing as the chat's system sender
-## (is_allowed_name, SEC-04). Pure functions.
+## first one with a free place. The server also refuses a name with a blocked word, posing as the chat's system sender
+## or mixing Latin letters with look-alike Cyrillic or Greek ones (is_allowed_name, SEC-04), and a name another member of
+## the room already has (is_taken). Pure functions.
 
 enum Refusal { NONE, BAD_NAME, BAD_CODE, NO_SUCH_ROOM, FULL, NOT_LOGGED_IN }
 
@@ -27,6 +28,10 @@ const REFUSAL_TEXT := {
 }
 ## What BAD_NAME means for a name of the right form: the server refused it by is_allowed_name (the client has no word list).
 const NOT_ALLOWED_TEXT := "Tên có từ cấm hoặc giả tên Hệ thống"
+const MIXED_TEXT := "Tên không được trộn chữ Latin với chữ Kirin, Hy Lạp"
+## The server refused the name because someone in the room has it (is_taken); the room screen can tell only for the
+## shared room, whose names it has (name_refusal_text).
+const TAKEN_TEXT := "Tên đã có người dùng trong phòng"
 
 static var _name_pattern: RegEx
 
@@ -94,17 +99,46 @@ static func is_valid_name(text: String) -> bool:
 	return _name_pattern.search(name) != null
 
 
-## Whether `name` has none of the blocked `words` (matched as in chat, ChatRules.filter) and is not the chat's system
-## sender written another way: its fold (ChatRules.fold: no case or diacritics, Cyrillic and Greek look-alikes as Latin),
-## without spaces, differs from that of ChatRules.SYSTEM_NAME ("He thong", "Нệ thống" with a Cyrillic Н).
+## Whether `name` has none of the blocked `words` (matched as in chat, ChatRules.filter), is not the chat's system
+## sender written another way (its fold, ChatRules.fold: no case or diacritics, Cyrillic and Greek look-alikes as Latin,
+## without spaces, differs from that of ChatRules.SYSTEM_NAME: "He thong", "Нệ thống" with a Cyrillic Н) and does not
+## mix scripts (is_mixed_script).
 static func is_allowed_name(name: String, words: PackedStringArray) -> bool:
 	var key := ChatRules.fold(name).replace(" ", "")
-	return key != ChatRules.fold(ChatRules.SYSTEM_NAME).replace(" ", "") and ChatRules.filter(name, words) == name
+	return key != ChatRules.fold(ChatRules.SYSTEM_NAME).replace(" ", "") and ChatRules.filter(name, words) == name \
+			and not is_mixed_script(name)
 
 
-## The text for a BAD_NAME refusal of `name`: the form rule, or NOT_ALLOWED_TEXT when the form is right.
-static func name_refusal_text(name: String) -> String:
-	return NOT_ALLOWED_TEXT if is_valid_name(name) else refusal_text(Refusal.BAD_NAME)
+## Whether `name` has Latin letters (Vietnamese included) and also a Cyrillic or Greek letter drawn like a Latin one
+## (ChatRules.LOOKALIKES): "Ηuy" with a Greek Η. A name written wholly in another script ("Иван", "Ηλίας") is not mixed.
+static func is_mixed_script(name: String) -> bool:
+	var latin := false
+	var lookalike := false
+	for c in name:
+		var code := c.unicode_at(0)
+		latin = latin or (c.to_lower() != c.to_upper() and (code < 0x250 or (code >= 0x1E00 and code <= 0x1EFF)))
+		lookalike = lookalike or ChatRules.LOOKALIKES.has(c)
+	return latin and lookalike
+
+
+## Whether one of `names` (the others in the room) folds to the same key as `name`: no case, look-alike letters as Latin,
+## a letter typed twice in a row once (ChatRules.fold). The Vietnamese marks are kept, so "Hà" and "Hạ" are two names.
+static func is_taken(name: String, names: PackedStringArray) -> bool:
+	var key := ChatRules.fold(name, true)
+	for other in names:
+		if ChatRules.fold(other, true) == key:
+			return true
+	return false
+
+
+## The text for a BAD_NAME refusal of `name`: the form rule, MIXED_TEXT, TAKEN_TEXT when one of `taken` (the names known
+## to be in the room asked for) has it, or else NOT_ALLOWED_TEXT.
+static func name_refusal_text(name: String, taken: PackedStringArray = PackedStringArray()) -> String:
+	if not is_valid_name(name):
+		return refusal_text(Refusal.BAD_NAME)
+	if is_mixed_script(name):
+		return MIXED_TEXT
+	return TAKEN_TEXT if is_taken(name, taken) else NOT_ALLOWED_TEXT
 
 
 ## Why a join is refused, or NONE.

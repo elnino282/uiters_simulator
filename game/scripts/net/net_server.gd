@@ -461,8 +461,12 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		if RoomRules.is_valid_name(name) and not free.is_empty():
 			target = free
 			_open_room(target)
-	var others := members(target).filter(func(member: int) -> bool: return member != peer_id).size()
-	var reason := RoomRules.check_join(name, lobby.room(target) != null, others, max_players)
+	var others := members(target).filter(func(member: int) -> bool: return member != peer_id)
+	var reason := RoomRules.check_join(name, lobby.room(target) != null, others.size(), max_players)
+	# Two members of a room never share a name (SEC-04); the refusal is BAD_NAME, so the protocol is unchanged.
+	var their_names := PackedStringArray(others.map(func(member: int) -> String: return _names[member]))
+	if reason == RoomRules.Refusal.NONE and RoomRules.is_taken(name, their_names):
+		reason = RoomRules.Refusal.BAD_NAME
 	if reason != RoomRules.Refusal.NONE:
 		lobby.send_refused(peer_id, reason)
 		return

@@ -77,6 +77,17 @@ func _test_hidden_tricks(list: PackedStringArray) -> void:
 	check_eq(ChatRules.fold("Нệ  Thống"), "he thong", "Fold: lower case, no diacritics, Cyrillic as Latin, one space")
 	check_eq(ChatRules.fold("F.U.C.K đmmm", true), "fuck đm", "Fold drops dots between letters and stretched letters")
 	check_eq(ChatRules.fold("Lồn", true), "lồn", "Fold can keep the Vietnamese marks")
+	# SEC-03: the abbreviations added to the list are masked, and lines close to them are not.
+	var variants := {
+		"dkm": "***", "Đkm luôn": "*** luôn", "đ.k.m": "***", "djt": "***", "đjt": "***", "vler": "***", "loz": "***",
+		"fck": "***", "FUK": "***", "Đell thèm": "*** thèm", "đeeell": "***",
+	}
+	for raw: String in variants:
+		check_eq(ChatRules.filter(ChatRules.clean(raw), list), variants[raw], "Variant %s is masked" % raw)
+	var near := ["Laptop Dell của mình hết pin", "Bấm phím Del để xóa", "Đi khám bệnh ở trạm y tế",
+			"Lô đề là phạm pháp đó", "Lọ mực này của ai?", "Đêm nay ngủ sớm"]
+	var kept := near.filter(func(line: String) -> bool: return ChatRules.filter(ChatRules.clean(line), list) == line)
+	check_eq(kept.size(), near.size(), "Lines close to the new variants are left as they are")
 
 
 func _test_chat() -> void:
