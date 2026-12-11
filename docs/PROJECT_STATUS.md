@@ -15,7 +15,7 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 hiển thị và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
 thấy nhau đi trên campus với tên trên đầu và chat (T hoặc Enter; 120 ký tự, gửi liền được 3 tin rồi trung bình 1
-tin/giây, lọc từ cơ bản, có bong bóng). Khung chat mở cuộn được 50 tin; khi đóng thì đếm tin chưa đọc (trên cảm ứng số
+tin/giây, lọc từ không lách được bằng ký tự ẩn, dấu tổ hợp, chữ Kirin hay dấu chấm chen giữa, có bong bóng). Khung chat mở cuộn được 50 tin; khi đóng thì đếm tin chưa đọc (trên cảm ứng số
 này nằm ở nút Chat). Người nói ở tòa khác được ghi kèm nơi ("Lan · Tòa A"); kết nối lại vào đúng phòng cũ thì giữ
 lịch sử chat. Cài đặt có cỡ chữ chat (Thường/Lớn) và nút tắt bong bóng hoặc dòng vào/rời phòng.
 Người mới vào phòng đứng lệch ra quanh điểm xuất hiện thay vì chồng lên nhau. Mỗi người có tối đa hai bong bóng (tin
