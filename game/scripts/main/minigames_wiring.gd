@@ -7,6 +7,8 @@ extends RefCounted
 
 signal items_received(item_ids: Array[StringName])
 signal notice(text: String)
+## Cài đặt in a match's pause (basketball, head football, badminton, pool, table tennis): the shell opens the page.
+signal settings_requested
 
 var basketball: BasketballWiring
 var piano: PianoWiring
@@ -56,6 +58,9 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	pingpong = PingpongWiring.new(modes, host)
 	pingpong.player_look = look
 	pingpong.bind_net(net)
+	for request: Signal in [basketball.settings_requested, football.settings_requested, badminton.settings_requested,
+			pool.settings_requested, pingpong.settings_requested]:
+		request.connect(settings_requested.emit)
 	apply_settings(LocalSettings.new(settings_path))
 
 

@@ -14,6 +14,8 @@ extends BadmintonScreen
 ## opponent_stats, rated}. Plain values only: the wiring sends it to the server.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## Cài đặt in the pause: the wiring passes it on and the shell opens the page over the match (MENU-02).
+signal settings_requested
 
 const PAUSE_SCENE := "res://scenes/minigames/basketball/versus_pause.tscn"
 const HOW_TO_SCENE := "res://scenes/minigames/badminton/badminton_how_to.tscn"
@@ -55,6 +57,7 @@ func _ready() -> void:
 	_pause_menu.connect(&"resume_requested", _resume)
 	_pause_menu.connect(&"leave_requested", leave_requested.emit)
 	_pause_menu.connect(&"how_to_requested", _open_how_to)
+	_pause_menu.connect(&"settings_requested", settings_requested.emit)
 	_how_to.call(&"setup", false)
 	for team in 2:
 		var face := TextureRect.new()

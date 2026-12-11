@@ -356,6 +356,7 @@ func _test_pause() -> void:
 	var resumes := record(pause.resume_requested)
 	var how_tos := record(pause.how_to_requested)
 	var leaves := record(pause.leave_requested)
+	var settings_asked := record(pause.settings_requested)
 	var note := pause.get_node("%OnlineNote") as Label
 	pause.open(true, false)
 	await ticks(2)
@@ -375,15 +376,18 @@ func _test_pause() -> void:
 	check(card.size.y < online_card.size.y and is_equal_approx(card.get_center().x, 320.0) and absf(card.get_center().y - 180.0) <= 0.5,
 			"Tạm dừng offline: the card shrinks and stays in the middle (%s)" % card)
 	var settings := pause.get_node("%Settings") as Button
-	check(settings.disabled and settings.tooltip_text == SOON, "Tạm dừng: Cài đặt is locked with the Sắp có tooltip")
+	check(not settings.disabled and settings.tooltip_text.is_empty(), "Tạm dừng: Cài đặt is no longer locked (MENU-02)")
 	await _click(settings)
-	check_eq([resumes.size(), how_tos.size(), leaves.size()], [0, 0, 0], "Tạm dừng: a click on the locked Cài đặt does nothing")
-	(pause.get_node("%Resume") as Button).grab_focus()  # the click on a disabled button took the focus away
+	check_eq([resumes.size(), how_tos.size(), leaves.size(), settings_asked.size()], [0, 0, 0, 1],
+			"Tạm dừng: a click on Cài đặt asks for the settings once, and nothing else")
+	check(pause.visible, "Tạm dừng stays open under the settings")
+	(pause.get_node("%Resume") as Button).grab_focus()
 	await tap_action(&"ui_accept")
 	check_eq(resumes.size(), 1, "Tạm dừng: Enter resumes")
 	await _click(pause.get_node("%HowTo"))
 	await _click(pause.get_node("%Leave"))
-	check_eq([resumes.size(), how_tos.size(), leaves.size()], [1, 1, 1], "Tạm dừng: Cách chơi and Rời trận ask once each, Cài đặt nothing")
+	check_eq([resumes.size(), how_tos.size(), leaves.size(), settings_asked.size()], [1, 1, 1, 1],
+			"Tạm dừng: Cách chơi and Rời trận ask once each")
 	await tap_action(&"pause")
 	check(pause.visible and [resumes.size(), how_tos.size(), leaves.size()] == [1, 1, 1], "Tạm dừng leaves Esc to the match screen")
 	await _close(pause)
