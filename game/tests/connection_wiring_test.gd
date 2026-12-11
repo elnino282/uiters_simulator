@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## Audit NET-08: ConnectionWiring picks a lost connection up for about two minutes (RETRY_DELAYS), counting down to the
 ## next attempt; the browser coming back online tries at once; Thử lại after the last attempt picks the session up
 ## again; a login refused because the server still lists the old connection (ALREADY_ONLINE) is tried again for as long
-## instead of ending at the login screen. A stand-in NetClient counts what it is asked to do.
+## instead of ending at the login screen. A session another login took over (NET-07) is not picked up: the screen says
+## so and only Thử lại connects. A stand-in NetClient counts what it is asked to do.
 
 const SCREEN := "res://scenes/ui/connection_screen.tscn"
 
@@ -32,6 +33,7 @@ func run_tests() -> void:
 	await _test_countdown()
 	await _test_try_now()
 	await _test_previous_session()
+	await _test_taken_over()
 
 
 ## A session that logged in and joined a room, and a fresh wiring for it.
@@ -135,4 +137,34 @@ func _test_previous_session() -> void:
 	_wiring._on_connected()
 	_wiring._on_login_refused(LoginRules.Refusal.BANNED)
 	check(not _wiring.is_resuming() and stopped.size() == 1, "Any other refusal ends at the login screen at once")
+	await _teardown()
+
+
+## NET-07: the connection of a session another window took over closes: nothing connects by itself, neither the
+## schedule nor the browser coming back online; Thử lại picks the session up (and takes it back).
+func _test_taken_over() -> void:
+	await _setup()
+	_wiring.delays = [1.0]
+	_net.taken_over = true
+	_wiring._on_lost()
+	check(not _wiring.is_resuming() and _screen.visible and _screen.title_text() == NetClient.TAKEN_OVER_TEXT,
+			"The screen says the account came in elsewhere (%s)" % _screen.title_text())
+	check(not (_screen.get_node("%Retry") as Button).disabled and _screen.status_text().is_empty(),
+			"and Thử lại is the player's, with no countdown")
+	check_eq((_screen.get_node("%Body") as Label).text, ConnectionScreen.TAKEN_OVER_BODY, "It says Thử lại plays here")
+	_wiring.try_now()
+	await ticks(90)
+	check_eq(_net.connects, 0, "Nothing connects by itself, online again or not")
+	(_screen.get_node("%Retry") as Button).pressed.emit()
+	check(_wiring.is_resuming() and _net.connects == 1, "Thử lại connects and picks the session up")
+	await _teardown()
+
+	await _setup()
+	_wiring._on_lost()
+	_wiring._on_connected()
+	_net.taken_over = true
+	_wiring._on_lost()
+	await ticks(90)
+	check(not _wiring.is_resuming() and _net.connects == 0 and _screen.title_text() == NetClient.TAKEN_OVER_TEXT,
+			"Taken over while picking the session up: it stops there too")
 	await _teardown()

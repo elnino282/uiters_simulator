@@ -5,7 +5,9 @@ extends Node
 ## connects over WebSocketMultiplayerPeer; after `connected` the server sends how to log in (`auth_info`, G3), the
 ## login screen logs in (Google ID token, or a name on a development server), then the room screen asks to join a room
 ## (G2b), and once
-## joined it sends the local player's position SEND_RATE times a second. Other players of the same room appear in the
+## joined it sends the local player's position at most SEND_RATE times a second: only when it moved more than
+## SEND_THRESHOLD, and once every POSITION_KEEPALIVE while it stands (NET-11; the server sends it on only when it
+## changes). Other players of the same room appear in the
 ## room's Players through its spawner. Without a URL (tests, the shell run directly) it does nothing and the game
 ## stays single-player. The title screen sets the URL. Chat (G2c): send_chat() goes to the joined room; the server
 ## sends every accepted message back to the room, so the player's own messages arrive through chat_received too.
@@ -83,6 +85,8 @@ const FAILED_TEXT := "Không kết nối được máy chủ"
 const LOST_TEXT := "Mất kết nối máy chủ"
 ## The server speaks another protocol version (PD-082): this page is an old build.
 const OUTDATED_TEXT := "Game vừa có bản mới"
+## The account logged in somewhere else, which took this session over (NET-07).
+const TAKEN_OVER_TEXT := "Tài khoản vừa vào ở nơi khác"
 ## Seconds the WebSocket handshake and the protocol hello (PD-082) may take; longer than Godot's 3 s default, for slow
 ## (mobile) networks. The server keeps its defaults.
 const CONNECT_TIMEOUT := 10.0
@@ -98,6 +102,10 @@ const HIDDEN_DROP_SECONDS := 60.0
 ## a stuck Wi-Fi closes nothing, and the browser may notice only minutes later): it is closed, and ConnectionWiring
 ## picks the session up. The server sends one every NetServer.KEEPALIVE_SECONDS.
 const SILENCE_SECONDS := 15.0
+## A position goes to the server only when it is this far (px) from the last one sent (NET-11)...
+const SEND_THRESHOLD := 0.5
+## ...or this many seconds after it, so that a player standing still is sent again now and then.
+const POSITION_KEEPALIVE := 1.0
 
 @export var player: Node2D
 @export var lobby: NetLobby
@@ -109,6 +117,9 @@ var api: SceneMultiplayer
 var offline: bool = false
 ## True after a connection the server answered with another protocol version (PD-082); a new connect_to() clears it.
 var outdated: bool = false
+## True after the server said a login somewhere else took this session over (NET-07): the lost connection that follows
+## is not picked up by itself (ConnectionWiring) and no level connects again; a new connect_to() clears it.
+var taken_over: bool = false
 ## The lobby's friends channel (G10).
 var friends: NetFriends:
 	get:
@@ -135,6 +146,9 @@ var _last_room: Array = []
 ## The display name of the last join or create request.
 var _join_name: String = ""
 var _since_send: float = 0.0
+## The last position sent, in the coordinates it was sent in (INF: send the next one), and the seconds since (NET-11).
+var _sent_position: Vector2 = Vector2.INF
+var _since_position: float = 0.0
 var _confirmed: Array[int] = []
 ## Piano notes waiting for the next batch: [t_ms, midi, t_ms, midi, …].
 var _piano_notes: PackedInt32Array = PackedInt32Array()
@@ -175,7 +189,7 @@ func bind_level(level: LevelFacade) -> void:
 		lobby = level.net_lobby
 	if level.presence != null:
 		level.presence.bind(self, level.level_id)
-	if not offline and not server_url.is_empty() and lobby != null and api == null:
+	if not offline and not taken_over and not server_url.is_empty() and lobby != null and api == null:
 		connect_to(server_url)
 
 
@@ -196,6 +210,7 @@ func connect_to(url: String) -> Error:
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
 	outdated = false
+	taken_over = false
 	_accepted = false
 	_logging_out = false
 	api.auth_callback = _on_auth
@@ -212,7 +227,8 @@ func connect_to(url: String) -> Error:
 			[lobby.daily_received, _on_daily], [lobby.drl_received, _on_drl],
 			[lobby.announcement_received, announcement.emit], [lobby.profile_received, _on_profile],
 			[lobby.session_received, _on_session], [lobby.discord_link_url_received, discord_link_url.emit],
-			[lobby.discord_status_received, _on_discord_status], [lobby.keepalive_received, _on_keepalive]]:
+			[lobby.discord_status_received, _on_discord_status], [lobby.keepalive_received, _on_keepalive],
+			[lobby.taken_over_received, _on_taken_over]]:
 		if not (pair[0] as Signal).is_connected(pair[1]):
 			(pair[0] as Signal).connect(pair[1])
 	return OK
@@ -373,6 +389,7 @@ func set_level(level: StringName) -> void:
 		return
 	level_id = level
 	_since_send = 0.0
+	_sent_position = Vector2.INF
 	if room != null and is_online():
 		room.send_level(level)
 	level_changed.emit(level)
@@ -486,8 +503,9 @@ func _process(delta: float) -> void:
 		_piano_notes.clear()
 	if room == null or not is_online() or (away and not shared_levels.is_shared(level_id)):
 		return
-	if _send_due(delta):
-		room.send_position(_level_position() if away else room.to_local(player.global_position))
+	var where := _level_position() if away else room.to_local(player.global_position)
+	if _position_due(delta, where):
+		room.send_position(where)
 
 
 ## Advances the send clock by `delta`: true when a position is due. The time past the interval is kept (at most one
@@ -500,6 +518,20 @@ func _send_due(delta: float) -> bool:
 	return true
 
 
+## Advances the clocks by `delta`: true when `where` is to be sent now (NET-11): at a send time (_send_due), when it
+## is more than SEND_THRESHOLD from the last position sent or POSITION_KEEPALIVE went by since. Then it counts as sent.
+func _position_due(delta: float, where: Vector2) -> bool:
+	_since_position += delta
+	if not _send_due(delta):
+		return false
+	# Written so that a position that is not a number is sent as well (the server ignores it).
+	if where.distance_to(_sent_position) <= SEND_THRESHOLD and _since_position < POSITION_KEEPALIVE:
+		return false
+	_sent_position = where
+	_since_position = 0.0
+	return true
+
+
 ## The player's position in the coordinates of the interior it is in.
 func _level_position() -> Vector2:
 	return _level_root.to_local(player.global_position) if _level_root != null else player.global_position
@@ -509,10 +541,21 @@ func _on_keepalive() -> void:
 	_heard_at = float(clock.call())
 
 
+## A login somewhere else took this session over (NET-07): the connection closes, after this message is handled.
+func _on_taken_over() -> void:
+	taken_over = true
+	_close_now.call_deferred()
+
+
 ## SILENCE_SECONDS without a keepalive (NET-13): drop() says goodbye, but a dead link never answers it, so the
 ## connection is closed here as well. The next poll hears it as lost (_on_lost), and ConnectionWiring takes over.
 func _on_silent() -> void:
 	_heard_at = -1.0
+	_close_now()
+
+
+## Closes the connection at once, whether the server answers the goodbye or not; it is then heard as lost.
+func _close_now() -> void:
 	drop()
 	if api != null and api.multiplayer_peer != null:
 		api.multiplayer_peer.close()
@@ -558,6 +601,7 @@ func _on_room_info(count: int, names: PackedStringArray) -> void:
 func _on_joined(code: String, joined_room: NetRoom) -> void:
 	room = joined_room
 	room_code = code
+	_sent_position = Vector2.INF
 	_last_room = [_join_name, RoomRules.PUBLIC_CODE if RoomRules.is_public(code) else code]
 	if away:
 		room.send_level(level_id)

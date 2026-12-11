@@ -7,7 +7,8 @@ extends RefCounted
 ## while this connects again (RETRY_DELAYS, about two minutes, so that a short outage or a deploy is ridden out; audit
 ## NET-08), logs in with what the session logged in with and joins the same room. When any of that fails the player
 ## gets the ordinary screens: the connection screen, the login screen, the room screen. Thử lại after the last attempt
-## picks the session up again the same way.
+## picks the session up again the same way. A session another login took over (NET-07) is not picked up: the screen
+## says so and waits for Thử lại, so that two tabs of one account never take it from each other by themselves.
 
 ## The player chose to go on without a server: nothing is saved.
 signal offline_started
@@ -65,14 +66,20 @@ func is_resuming() -> bool:
 	return _resuming
 
 
-func _open(title: String) -> void:
+func _open(title: String, body: String = "") -> void:
 	# Another overlay may hold the controls (a minigame, a dialogue): the screen still shows above it.
 	_holds_menu = modes.request(ModeController.Mode.MENU) or _holds_menu
-	screen.open(title, true, net.outdated)
+	screen.open(title, true, net.outdated, body)
 
 
 func _on_lost() -> void:
 	if net.offline:
+		return
+	if net.taken_over:
+		_resuming = false
+		_waiting = false
+		_plan += 1
+		_open(NetClient.TAKEN_OVER_TEXT, ConnectionScreen.TAKEN_OVER_BODY)
 		return
 	_open(NetClient.LOST_TEXT)
 	if net.can_resume():

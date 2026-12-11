@@ -10,7 +10,7 @@ properties/0/spawn = true
 properties/0/replication_mode = 0
 properties/1/path = NodePath(".:net_position")
 properties/1/spawn = true
-properties/1/replication_mode = 1
+properties/1/replication_mode = 2
 properties/2/path = NodePath(".:display_name")
 properties/2/spawn = true
 properties/2/replication_mode = 0
@@ -43,5 +43,6 @@ position = Vector2(0, -24)
 [node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
 root_path = NodePath("..")
 replication_interval = 0.05
+delta_interval = 0.05
 public_visibility = false
 replication_config = SubResource("SceneReplicationConfig_remote")
