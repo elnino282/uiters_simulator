@@ -6,7 +6,7 @@
 #   deploy/ctl.sh restore <file>      database from backups/<file> (safety backup first)
 #   deploy/ctl.sh logs [service]      last 100 lines and follow (server, caddy, cloudflared)
 #   deploy/ctl.sh tunnel              open http://localhost:8060 -> staging (Ctrl-C to close)
-#   deploy/ctl.sh mod <command>       moderation on the live database: reports, done, find, mute, unmute, ban, unban
+#   deploy/ctl.sh mod <command>       moderation on the live database: reports, done, find, mute, unmute, ban, unban, rename
 set -euo pipefail
 HOST="${UITERS_HOST:-vps}"
 R="apps/uiters/current/deploy/remote"

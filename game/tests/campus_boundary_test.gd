@@ -29,6 +29,7 @@ func run_tests() -> void:
 	cols = int(area.size.x / CELL)
 	rows = int(area.size.y / CELL)
 	_test_underlay()
+	_test_server_copies()
 	_test_edge_nodes()
 	_flood(main.get_node("World/Locations/ArrivalGateA").global_position)
 	_test_player_stays_on_ground()
@@ -49,6 +50,13 @@ func _test_underlay() -> void:
 	for corner in [area.position, area.end, Vector2(area.end.x, area.position.y), Vector2(area.position.x, area.end.y)]:
 		covered = covered and Geometry2D.is_point_in_polygon(corner, poly)
 	check(covered, "The lawn covers the whole camera frame")
+
+
+## The server has no level loaded: its copies of the campus frame and of the gate check must match the scene (NET-16).
+func _test_server_copies() -> void:
+	check_eq(NetMovementRules.CAMPUS_AREA, area, "The server keeps positions in the campus frame")
+	var gate := main.get_node("World/GateA/Checkpoint") as Node2D
+	check_eq(NetMovementRules.GATE, gate.global_position, "The server checks check-ins at Gate A's check")
 
 
 func _test_edge_nodes() -> void:

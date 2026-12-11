@@ -1,10 +1,20 @@
 class_name InteractionDetector
 extends Area2D
-## Player component: tracks overlapping Interactables, focuses the nearest one and requests an
+## Player component: tracks overlapping Interactables, focuses the best one and requests an
 ## interaction when the `interact` action is pressed. It decides nothing about what happens next.
+## The best one is the nearest, with a bonus for what the player looks at and a penalty for what is behind them; the
+## focus only moves to a candidate that beats it by SWITCH_MARGIN, so a 1 px step between two targets keeps it (GF-06).
 
 signal focus_changed(target: Interactable)
 signal interaction_requested(target: Interactable)
+
+## Pixels of score per unit of facing.dot(direction to the candidate): one in front gains 8 px, one behind loses 8 px.
+const FACING_WEIGHT := 8.0
+## A new candidate takes the focus only when its score is at least this many pixels better.
+const SWITCH_MARGIN := 6.0
+
+## The drawing whose facing counts; null scores by distance alone.
+@export var paperdoll: Paperdoll
 
 ## False while the player is busy (dialogue, menus): no focus, no requests.
 var enabled: bool = true:
@@ -58,14 +68,26 @@ func _on_area_exited(area: Area2D) -> void:
 func _refresh_focus() -> void:
 	var best: Interactable = null
 	if enabled:
-		var best_distance := INF
+		var best_score := INF
+		var focus_score := INF
 		for candidate in _nearby:
 			if not is_instance_valid(candidate) or not candidate.is_inside_tree():
 				continue
-			var distance := global_position.distance_squared_to(candidate.global_position)
-			if distance < best_distance:
-				best_distance = distance
+			var candidate_score := score(candidate)
+			if candidate == focus:
+				focus_score = candidate_score
+			if candidate_score < best_score:
+				best_score = candidate_score
 				best = candidate
+		if best != null and focus_score < best_score + SWITCH_MARGIN:
+			best = focus
 	if best != focus:
 		focus = best
 		focus_changed.emit(focus)
+
+
+## Lower is better: the distance in pixels, minus FACING_WEIGHT times how much the player faces the candidate.
+func score(candidate: Interactable) -> float:
+	var offset := candidate.global_position - global_position
+	var facing := paperdoll.facing_vector() if paperdoll != null else Vector2.ZERO
+	return offset.length() - FACING_WEIGHT * facing.dot(offset.normalized())

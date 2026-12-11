@@ -75,10 +75,12 @@ extends Resource
 ## Per persona: the answer delay, from the start of the answer time (milliseconds).
 @export var bot_answer_min_ms: PackedInt32Array = PackedInt32Array([1200, 4500, 800, 2500])
 @export var bot_answer_max_ms: PackedInt32Array = PackedInt32Array([4000, 9500, 3000, 7000])
-## Per persona: the chance to raise a hand in round 2, and how fast (milliseconds after the question shows).
+## Per persona: the chance to raise a hand in round 2, and how fast (milliseconds after hands may go up). Audit
+## MG-classroom-03: no NPC before 800 ms, so a player whose hand reaches the server 900 ms after hands may go up is
+## first in at least 70% of questions (CLASSROOM.md §10; classroom_session_test measures it).
 @export var bot_hand_chance: PackedFloat32Array = PackedFloat32Array([0.7, 0.15, 0.9, 0.35])
-@export var bot_hand_min_ms: PackedInt32Array = PackedInt32Array([600, 2500, 250, 1500])
-@export var bot_hand_max_ms: PackedInt32Array = PackedInt32Array([2000, 4800, 900, 4000])
+@export var bot_hand_min_ms: PackedInt32Array = PackedInt32Array([1200, 2500, 800, 1500])
+@export var bot_hand_max_ms: PackedInt32Array = PackedInt32Array([3000, 4800, 2200, 4000])
 ## Every persona: the chance to guess "Right" on someone answering in round 2.
 @export var bot_guess_right: float = 0.6
 ## Every persona: when it guesses, from the start of the turn (milliseconds).

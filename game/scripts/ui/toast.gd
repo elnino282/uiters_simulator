@@ -4,6 +4,7 @@ extends PanelContainer
 ## available, why the map does not open yet. Messages queue and each shows `seconds`; the timer stops while the
 ## tree is paused. No alpha (UI_STYLE §1): a notice simply appears and disappears. The same notice again while it shows
 ## (or as the last one waiting) only keeps it longer; a notice wider than MAX_TEXT_WIDTH wraps onto more rows.
+## While held (a dialogue is open, ONB-03) notices wait, the one on screen with them, and show after it closes.
 
 const ITEM_FORMAT := "Nhận: %s"
 const MAP_UNLOCKED := "Đã có bản đồ: nhấn M"
@@ -33,6 +34,7 @@ var _left: float = 0.0
 ## The authored top edge, used while `below` is hidden.
 var _top: float = 0.0
 var _base_top: float = 0.0
+var _held: bool = false
 
 @onready var _label: Label = %Message
 
@@ -61,7 +63,21 @@ func show_message(text: String) -> void:
 	if not _queue.is_empty() and _queue[-1] == text:
 		return
 	_queue.append(text)
-	if not visible:
+	if not visible and not _held:
+		_next()
+
+
+## Holds the notices while a dialogue is open: the one showing goes back to the front of the queue; all of them
+## show, one after another and each for its full time, once released.
+func hold(on: bool) -> void:
+	if on == _held:
+		return
+	_held = on
+	if on and visible:
+		_queue.insert(0, _label.text)
+		hide()
+		_label.text = ""
+	elif not on and not visible:
 		_next()
 
 

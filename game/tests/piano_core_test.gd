@@ -382,6 +382,11 @@ func _test_library() -> void:
 	check(found.call("", true) == [2] and found.call("canon", true).is_empty(), "Yêu thích lists the favourites, and the search looks only in them")
 	library.set_favourite(&"c", false)
 	check(found.call("", true).is_empty() and changes.size() == 2, "until it is one no more")
+	# L10N-03: the title keeps its ü (the font has it); the song id, and so its scores, did not change.
+	var titles := Array(PianoChart.SONG_IDS).map(func(id: StringName) -> String: return PianoChart.load_song(id).title)
+	check(not titles.has("Fur Elise"), "No song title drops the ü of Für Elise")
+	var elise: Array[PianoChart] = [_song(&"e", "Für Elise", "L. v. Beethoven")]
+	check_eq(Array(library.find(elise, "fur", false)), [0], "Typing 'fur' finds Für Elise")
 	library.note_play("a:easy", "B")
 	library.note_play("a:easy", "C")
 	check_eq(library.letters["a:easy"], "B", "A worse play keeps the best letter")
