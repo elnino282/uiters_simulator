@@ -2,13 +2,18 @@ class_name PianoScoreGame
 extends ScoreGame
 ## The piano for ServerScores (G7, PD-051/056): a play of one song and difficulty (the variant "<song>:<difficulty>")
 ## at the piano inside Tòa A, at least the song's length (minus a little), a summary PianoRules.is_possible() accepts
-## for that chart, and the headphones for a play graded A or better.
+## for that chart whose hits are notes the client sent during the round (fits_play), and the headphones for a play
+## graded A or better.
 
 const EARLY_SECONDS := 2
+## Slack on the note window of fits_play() (milliseconds): frame and rounding.
+const NOTE_SLACK_MS := 20
 
 var params: PianoParams = preload("res://data/minigames/piano/piano.tres")
+## Dễ is judged with wider windows (PianoScreen.EASY_PARAMS).
+var easy_params: PianoParams = preload("res://data/minigames/piano/piano_easy.tres")
 var places: PianoPlaces = preload("res://data/minigames/piano/piano_places.tres")
-## Variant → [note count, duration in seconds].
+## Variant → [note count, duration in seconds, the notes (t_ms, lane, midi), Good window in milliseconds].
 var _songs: Dictionary[String, Array] = {}
 
 
@@ -18,7 +23,9 @@ func _init() -> void:
 		if chart == null:
 			continue
 		for difficulty in PianoChart.DIFFICULTIES:
-			_songs[PianoChart.board_key(id, difficulty)] = [chart.note_count(difficulty), chart.duration_ms / 1000]
+			var good_ms := (easy_params if difficulty == &"easy" else params).good_ms
+			_songs[PianoChart.board_key(id, difficulty)] = [chart.note_count(difficulty), chart.duration_ms / 1000,
+					chart.notes(difficulty), good_ms]
 
 
 func game_id() -> String:
@@ -39,6 +46,15 @@ func min_seconds(variant: String) -> int:
 
 func is_possible(summary: Variant, variant: String) -> bool:
 	return summary is Dictionary and PianoRules.is_possible(summary, int(_songs[variant][0]), params)
+
+
+## Every hit (Perfect or Good) is a note the client sent during the round, on that key and near that note's time
+## (PianoRules.matched_notes; SEC-02). An online ranked play always sends them (PianoWiring: note_played).
+func fits_play(summary: Dictionary, variant: String, played: Dictionary) -> bool:
+	var song: Array = _songs[variant]
+	var window := int(song[3]) + params.max_offset_ms + NOTE_SLACK_MS
+	var sent: PackedInt32Array = played.get("notes", PackedInt32Array())
+	return int(summary.perfect) + int(summary.good) <= PianoRules.matched_notes(sent, song[2], window)
 
 
 func score(summary: Dictionary) -> int:
