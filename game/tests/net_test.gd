@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## G1 network spike (PD-047): NetConfig, NetMovementRules, RemotePlayer interpolation, then a real WebSocket server
 ## and two clients in this one process, each on its own MultiplayerAPI branch (SceneTree.set_multiplayer): spawn,
 ## position sync, the server's speed limit and a disconnect; the connection timeouts and the positions and levels the
-## server does not take (NET-14, NET-16).
+## server does not take (NET-14, NET-16). Then a deploy's notice (OPS-03, ServerMaintenance).
 
 const SERVER_SCENE := "res://scenes/net/server_main.tscn"
 ## Network waits are in real time: --fixed-fps runs frames faster than the clock.
@@ -18,6 +18,8 @@ func run_tests() -> void:
 	_test_send_rate()
 	await _test_main_wiring()
 	await _test_network()
+	_test_maintenance_rules()
+	await _test_maintenance()
 
 
 func _test_config() -> void:
@@ -267,6 +269,120 @@ func _test_network() -> void:
 	check(await _wait(func() -> bool: return d_on_server.level_id == &"" and d_on_server.net_position.is_equal_approx(corner)),
 			"and coming back puts it where it left the campus")
 	_cleanup(server, [a, b, c, d])
+
+
+## The notice file and the line the players read (OPS-03).
+func _test_maintenance_rules() -> void:
+	check(ServerMaintenance.parse("", 100).is_empty() and ServerMaintenance.parse("{", 100).is_empty()
+			and ServerMaintenance.parse("{\"text\": \"x\"}", 100).is_empty(), "No file, a bad file or no time: no notice")
+	check(ServerMaintenance.parse("{\"at\": 100}", 100).is_empty(), "A notice for before the server started is the last deploy's")
+	check_eq(ServerMaintenance.parse("{\"at\": 160, \"text\": \" Tải lại trang. \"}", 100), {"at": 160, "text": "Tải lại trang."},
+			"A notice: its time and its line")
+	var notice := ServerMaintenance.new("", 100)
+	notice.at = 165
+	check_eq(notice.message(102), "Máy chủ cập nhật sau 60 giây.", "The seconds left, in whole steps of the check")
+	notice.text = "Tải lại trang."
+	check_eq(notice.message(166), "Máy chủ sắp cập nhật. Tải lại trang.", "Past the time: soon, then the notice's line")
+	check(notice.to_tell([1, 2] as Array[int]) == [1, 2] and notice.to_tell([1, 2, 3] as Array[int]) == [3],
+			"Each player is told once")
+
+
+## A real server and two players: the deploy's notice file is read, both are told, a pool match cannot start and a
+## lesson's countdown waits; without the file both start. status.json counts them all.
+func _test_maintenance() -> void:
+	var dir := "user://maintenance_test"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var notice_path := dir.path_join(ServerMaintenance.NOTICE_FILE)
+	DirAccess.remove_absolute(notice_path)
+	var server := (load(SERVER_SCENE) as PackedScene).instantiate() as NetServer
+	server.name = "MaintenanceServer"
+	server.start_on_ready = false
+	server.port = 20000 + randi() % 20000
+	server.dev_login = true
+	server.maintenance_dir = dir
+	root.add_child(server)
+	check_eq(server.start(), OK, "A server with a notice folder starts")
+	check_eq(_status(dir), {"online": 0, "matches": 0, "lessons": 0}, "and writes its status at once")
+	var a: Dictionary = _client("MaintA")
+	var b: Dictionary = _client("MaintB")
+	var url := "ws://127.0.0.1:%d" % server.port
+	check(a.net.connect_to(url) == OK and b.net.connect_to(url) == OK, "Two players connect")
+	check(await _wait(func() -> bool: return a.net.is_online() and b.net.is_online()), "and are online")
+	check(await NetTestSupport.login(self, a, "Lan") and await NetTestSupport.login(self, b, "Minh"), "and log in")
+	var id_a: int = a.net.api.get_unique_id()
+	var id_b: int = b.net.api.get_unique_id()
+	a.net.join("Lan", RoomRules.PUBLIC_CODE)
+	b.net.join("Minh", RoomRules.PUBLIC_CODE)
+	var room := server.lobby.room(RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return room.player_node(id_a) != null and room.player_node(id_b) != null), "and join")
+	# Both sit at pool table 1 and are ready (the server's nodes are put at the table).
+	var pool := server.match_hub.pool
+	for id: int in [id_a, id_b]:
+		var node := room.player_node(id)
+		node.level_id = &"level_toa_a_f2"
+		node.net_position = Vector2(272, 604)
+		pool.open(id, "loc_pool_toa_a_1", "friend_1v1", RoomRules.PUBLIC_CODE)
+		pool.set_ready(id, true)
+	var table := pool.match_of(id_a)
+	check(table != null and table == pool.match_of(id_b), "Two players sit at a pool table")
+	# A sits down in the classroom: its countdown starts.
+	var fake_ms := [0]
+	server.classroom.clock = func() -> int: return fake_ms[0]
+	var node_a := room.player_node(id_a)
+	node_a.level_id = ServerClassroom.PLACES.level_id
+	node_a.net_position = ServerClassroom.PLACES.seats[0]
+	server.classroom.sit(id_a, 0, RoomRules.PUBLIC_CODE)
+	var lesson := server.classroom.session(RoomRules.PUBLIC_CODE)
+	check(lesson != null and lesson.seat_of(id_a) == 0, "A sits in the classroom")
+
+	var news_a := record(a.net.announcement)
+	var news_b := record(b.net.announcement)
+	var at := int(Time.get_unix_time_from_system()) + 65
+	_write(notice_path, JSON.stringify({"at": at, "text": "Trận mới tạm dừng."}))
+	server.check_maintenance()
+	check(server.match_hub.paused and server.classroom.paused, "The notice pauses new matches and lessons")
+	check(await _wait(func() -> bool: return news_a.size() == 1 and news_b.size() == 1), "Both players are told")
+	if news_a.size() == 1:
+		var line := str(news_a[0][0])
+		check(line.begins_with("Máy chủ cập nhật sau 6") and line.ends_with("giây. Trận mới tạm dừng.") and not bool(news_a[0][1]),
+				"over the announcement channel, without confetti (%s)" % line)
+	room.pool.start_requested.emit(id_a)
+	check(table != null and table.phase == PoolServerMatch.Phase.LOBBY, "The host cannot start the match")
+	fake_ms[0] = 600_000
+	server.classroom.tick()
+	check(lesson != null and lesson.phase == ClassSession.Phase.LOBBY, "The lesson's countdown waits")
+	server.check_maintenance()
+	for i in 30:
+		await process_frame
+	check(news_a.size() == 1 and news_b.size() == 1, "A player is told once")
+	check_eq(_status(dir), {"online": 2, "matches": 0, "lessons": 0}, "The status counts the players online")
+
+	# The deploy is called off: the file goes, and the match and the lesson start.
+	DirAccess.remove_absolute(notice_path)
+	server.check_maintenance()
+	check(not server.match_hub.paused and not server.classroom.paused, "Without the notice nothing is paused")
+	room.pool.start_requested.emit(id_a)
+	check(table != null and table.phase == PoolServerMatch.Phase.PLAYING, "The host starts the match")
+	server.classroom.tick()
+	check(lesson != null and lesson.phase != ClassSession.Phase.LOBBY, "The lesson starts")
+	server.check_maintenance()
+	check_eq(_status(dir), {"online": 2, "matches": 1, "lessons": 1}, "The status counts the match and the lesson")
+	_cleanup(server, [a, b])
+	DirAccess.remove_absolute(dir.path_join(ServerMaintenance.STATUS_FILE))
+
+
+## status.json without its time.
+func _status(dir: String) -> Dictionary:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(ServerMaintenance.STATUS_FILE)))
+	if not data is Dictionary or absf(float(data.get("at", 0)) - Time.get_unix_time_from_system()) > 10.0:
+		return {}
+	return {"online": int(data.online), "matches": int(data.matches), "lessons": int(data.lessons)}
+
+
+func _write(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 func _client(branch: String) -> Dictionary:

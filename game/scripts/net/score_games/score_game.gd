@@ -30,6 +30,13 @@ func is_possible(_summary: Variant, _variant: String) -> bool:
 	return false
 
 
+## Whether `summary`, which is_possible() took, fits what the server saw of the round (audit 2026-12-11, SEC-02):
+## `played` = {seconds: the round's length as the server measured it, notes: PackedInt32Array [t_ms, midi, …] the
+## client sent while the round was open (the piano's)}.
+func fits_play(_summary: Dictionary, _variant: String, _played: Dictionary) -> bool:
+	return true
+
+
 func score(_summary: Dictionary) -> int:
 	return 0
 

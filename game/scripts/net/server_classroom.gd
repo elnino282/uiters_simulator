@@ -33,6 +33,9 @@ var demo: bool = false
 var _bank: QuestionBank
 ## Room code → its classroom.
 var _sessions: Dictionary[String, ClassSession] = {}
+## While a deploy's notice runs (ServerMaintenance, OPS-03) no lesson starts: a lobby's countdown waits, a lesson under
+## way goes on.
+var paused: bool = false
 
 
 func _init(net_lobby: NetLobby, peer_room: Callable, room_members: Callable, peer_name: Callable) -> void:
@@ -126,9 +129,16 @@ func tick() -> void:
 	var now: int = clock.call()
 	for code: String in _sessions.keys():
 		var classroom := _sessions[code]
-		classroom.tick(now)
+		if not (paused and classroom.phase == ClassSession.Phase.LOBBY):
+			classroom.tick(now)
 		if classroom.members().is_empty() and classroom.phase == ClassSession.Phase.LOBBY and lobby.room(code) == null:
 			_sessions.erase(code)
+
+
+## How many lessons are under way (the deploy's status, OPS-03).
+func lessons() -> int:
+	return _sessions.values().filter(func(classroom: ClassSession) -> bool:
+		return classroom.phase != ClassSession.Phase.LOBBY).size()
 
 
 func _open(code: String) -> ClassSession:
