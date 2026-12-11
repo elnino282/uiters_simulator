@@ -3,9 +3,11 @@ extends SceneTreeTest
 ## G3 accounts (PD-048): Google ID tokens signed with an RSA key made at run time (no key is stored in the repo) and
 ## checked by GoogleIdToken; the JWKS → key conversion; AccountStore on SQLite (memory and a file that survives a
 ## reopen); NetConfig; and a real server: dev login off, joining before login, Google login creating and reloading an
-## account, one peer per account, refused tokens, and the joined name saved to the account. Accounts from outside UIT
+## account, one peer per account (the newest), refused tokens, and the joined name saved to the account. Accounts from outside UIT
 ## (PD-100): a Gmail, another school's Workspace and an 8-digit Gmail log in with a made-up student number they keep.
 ## Sessions (PD-088): the stored hash and its expiry, a session login after a Google one, a refused session, logout.
+## Takeover (NET-07): a login of an account that is online elsewhere takes the session over, the old window is told and
+## closed, and its room is left as a lost connection.
 ## Old data (DATA-04): the server's hourly cleanup with a fake clock drops old letters and expired sessions, and a
 ## deleted account leaves neither its name nor its student number in the database file (secure_delete).
 ## Locks (DATA-05): a write waits for a short transaction of another connection to the same file, and one that waits
@@ -233,12 +235,8 @@ func _test_server() -> void:
 	check_eq(a_in[0] if not a_in.is_empty() else [], ["Nguyễn Văn A", "", true, ""], "A new account named after the Google profile, with no look yet")
 	check_eq(server.accounts.count(), 1, "The server stored one account")
 
-	var b_refused := record(b.login_refused)
 	b.connect_to(NetTestSupport.url(server))
 	check(await _wait(func() -> bool: return b.is_online()), "B connects")
-	b.login_google(token)
-	check(await _wait(func() -> bool: return b_refused.size() == 1), "The same account cannot be in the game twice")
-	check_eq(b_refused[0][0] if not b_refused.is_empty() else -1, LoginRules.Refusal.ALREADY_ONLINE, "with its reason")
 
 	# G4: the character creator's profile.
 	var b_profile := record(b.profile_refused)
@@ -271,14 +269,20 @@ func _test_server() -> void:
 	check(await _wait(func() -> bool: return server_room.player_node(_peer_of(server, clients[0])) != null), "A's node is spawned")
 	var a_node := server_room.player_node(_peer_of(server, clients[0]))
 	check(a_node != null and a_node.avatar_json == stored, "A's spawned node carries the saved look")
-	a.disconnect_from_server()
-	check(await _wait(func() -> bool: return server.members(RoomRules.PUBLIC_CODE).is_empty()), "A leaves")
+	# NET-07: the same account logging in from another window takes the session over.
+	var a_lost := record(a.connection_lost)
 	var c_in := record(c.logged_in)
 	c.connect_to(NetTestSupport.url(server))
 	check(await _wait(func() -> bool: return c.is_online()), "C connects")
 	c.login_google(token)
 	check(await _wait(func() -> bool: return c_in.size() == 1), "The same Google account logs in again from another window")
 	check_eq(c_in[0] if not c_in.is_empty() else [], ["Lan Anh", "major_se", false, stored], "and gets its saved account back, with major and look")
+	check(await _wait(func() -> bool: return a.taken_over and a_lost.size() == 1),
+			"A is told the account came in elsewhere, and its connection closes")
+	check(server.members(RoomRules.PUBLIC_CODE).is_empty() and server.login.peer_of(account_id) == _peer_of(server, clients[2]),
+			"A left its room, and the account is C's")
+	check(server._room_holds.has(account_id), "A left it as a lost connection: the room is held for the account (NET-12)")
+	check(await _wait(func() -> bool: return server._taken_over.is_empty()), "Its connection closed on the server too")
 	check_eq(server.accounts.count(), 1, "No second account is created")
 	# An account made before the name order was fixed still has Google's order, unless the player changed it.
 	server.accounts.find_or_create("google:777", "An Trần Văn")
@@ -429,20 +433,24 @@ func _test_sessions() -> void:
 	a.connect_to(NetTestSupport.url(server))
 	check(await _wait(func() -> bool: return a.is_online()), "A connects again")
 	var a_refused := record(a.login_refused)
-	a.login_session(token)
-	check(await _wait(func() -> bool: return a_refused.size() == 1), "The session cannot be in the game twice")
-	check_eq(a_refused[0][0] if not a_refused.is_empty() else -1, LoginRules.Refusal.ALREADY_ONLINE, "with that reason")
 	var b_lost := record(b.connection_lost)
-	var b_gone := record(b.disconnected)
-	b.logout()
-	check(await _wait(func() -> bool: return b_gone.size() == 1), "Logout: the server closes the connection")
-	check(b_lost.is_empty(), "which is not a lost connection")
-	check_eq(server.accounts.session_count(), 0, "and the session is deleted")
-	check(not b.can_resume(), "Nothing is picked up after a logout")
 	a.login_session(token)
-	check(await _wait(func() -> bool: return a_refused.size() == 2), "A logged-out session no longer logs in")
-	check_eq(a_refused[1][0] if a_refused.size() > 1 else -1, LoginRules.Refusal.SESSION_EXPIRED, "as expired")
-	check(a_in.size() == 1, "A logged in once only")
+	check(await _wait(func() -> bool: return a_in.size() == 2), "The session logs in from a second window (NET-07)")
+	check(await _wait(func() -> bool: return b.taken_over and b_lost.size() == 1), "and the first window's is taken over")
+	check_eq(b._last_login, [NetLobby.LOGIN_SESSION, token], "which keeps what it would log in with, for its Thử lại")
+	var a_lost := record(a.connection_lost)
+	var a_gone := record(a.disconnected)
+	a.logout()
+	check(await _wait(func() -> bool: return a_gone.size() == 1), "Logout: the server closes the connection")
+	check(a_lost.is_empty(), "which is not a lost connection")
+	check_eq(server.accounts.session_count(), 0, "and the session is deleted")
+	check(not a.can_resume(), "Nothing is picked up after a logout")
+	b.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return b.is_online() and not b.taken_over), "B connects again")
+	b.login_session(token)
+	check(await _wait(func() -> bool: return b_refused.size() == 2), "A logged-out session no longer logs in")
+	check_eq(b_refused[1][0] if b_refused.size() > 1 else -1, LoginRules.Refusal.SESSION_EXPIRED, "as expired")
+	check(a_refused.is_empty() and b_in.size() == 1, "Nothing else was refused, and B logged in once only")
 	NetTestSupport.cleanup(server, clients)
 
 

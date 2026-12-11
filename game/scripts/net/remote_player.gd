@@ -1,15 +1,16 @@
 class_name RemotePlayer
 extends Node2D
-## Another player as seen over the network (PD-047). The server spawns one per connected peer under
-## NetRoom/Players (MultiplayerSpawner) and owns `net_position`; a MultiplayerSynchronizer sends it to the clients
-## about 20 times a second. On a client the sprite shows the position as it was INTERP_DELAY ago, interpolated
-## between received snapshots, so movement looks smooth. The local player's own node is hidden: the local Player
-## draws that player. Presentation only; no input, no collision. Since G2c the server also sets `display_name` (sent
-## once with the spawn), shown on a tag above the head, and `say()` shows a chat bubble there. G4 adds `avatar_json`,
-## also sent with the spawn: the node draws that look on its Paperdoll. G5: the look is sent again when it changes
-## (the lanyard and polo from the first quest), and `away` hides the player while it is inside an interior.
-## G7 (PD-050): `level_id` says which level the player is in ("" is the campus); in a shared interior the position
-## is in that level's coordinates and a LevelPresence draws a proxy there. This node itself is only drawn on campus.
+## Another player as seen over the network (PD-047). The server spawns one per connected peer under NetRoom/Players
+## (MultiplayerSpawner) and owns `net_position`; a MultiplayerSynchronizer sends it to the clients when it changes, at
+## most 20 times a second (NET-11: nothing while the player stands). On a client the sprite shows the position as it was
+## INTERP_DELAY ago, interpolated between received snapshots, so movement looks smooth. The local player's own node is
+## hidden: the local Player draws that player. Presentation only; no input, no collision. Since G2c the server also sets
+## `display_name` (sent once with the spawn), shown on a tag above the head, and `say()` shows a chat bubble there. G4
+## adds `avatar_json`, also sent with the spawn: the node draws that look on its Paperdoll. G5: the look is sent again
+## when it changes (the lanyard and polo from the first quest), and `away` hides the player while it is inside an
+## interior. G7 (PD-050): `level_id` says which level the player is in ("" is the campus); in a shared interior the
+## position is in that level's coordinates and a LevelPresence draws a proxy there. This node itself is only drawn on
+## campus.
 
 ## A chat bubble was shown (a proxy in a shared interior repeats it).
 signal said(text: String)
@@ -18,8 +19,6 @@ signal clapped
 ## How far behind the newest snapshot the client draws (seconds): three send intervals, so a late or merged
 ## snapshot still leaves one to interpolate towards (audit NET-03).
 const INTERP_DELAY := 0.15
-## Past the newest snapshot, sample() runs on at the velocity of the last two for at most this long (seconds).
-const MAX_EXTRAPOLATION := 0.1
 ## A player stands (the walk cycle stops) only once its position has not changed for this long (seconds); a new
 ## position after a pause this long counts as a start from standing (push_snapshot).
 const STAND_SECONDS := 0.15
@@ -89,8 +88,6 @@ var hand: int = 0
 
 ## [time_seconds, position] pairs, oldest first (clients only).
 var _snapshots: Array = []
-## A repeat of the newest snapshot came in: the player stands there, so sample() does not run on past it.
-var _repeated: bool = false
 var _walk := WalkHold.new()
 
 @onready var _sprite: Paperdoll = $Paperdoll
@@ -143,7 +140,8 @@ func _apply_look() -> void:
 
 
 func _process(delta: float) -> void:
-	if _is_server() or _snapshots.is_empty():
+	# Also without snapshots: a level change clears them, and a player who stands sends no new one (NET-11).
+	if _is_server():
 		return
 	present(now() - INTERP_DELAY, delta)
 
@@ -162,26 +160,25 @@ func set_visible_to(peer_id: int, on: bool) -> void:
 	($Synchronizer as MultiplayerSynchronizer).set_visibility_for(peer_id, on)
 
 
-## Adds a snapshot received at time `at` (seconds). The server sends the position every interval, also when it has
-## not changed: a repeat is not stored (two equal snapshots would make the player stand between them). A new position
+## Adds a snapshot received at time `at` (seconds). The server sends the position only when it changed (NET-11); a
+## repeat is not stored all the same (two equal snapshots would make the player stand between them). A new position
 ## after a longer pause puts the standing one back RESTART_LEAD earlier, so the player starts walking then and does not
 ## slide over the whole pause.
 func push_snapshot(at: float, where: Vector2) -> void:
 	if not _snapshots.is_empty():
 		var last: Array = _snapshots[-1]
 		if last[1] == where:
-			_repeated = true
 			return
 		if at - float(last[0]) > STAND_SECONDS:
 			_snapshots.append([at - RESTART_LEAD, last[1]])
-	_repeated = false
 	_snapshots.append([at, where])
 	while _snapshots.size() > MAX_SNAPSHOTS:
 		_snapshots.pop_front()
 
 
-## The interpolated position at time `at`: the first snapshot before them all; after them all, the last one moved on
-## at the velocity of the last two for at most MAX_EXTRAPOLATION (not once a repeat said the player stands).
+## The interpolated position at time `at`: the first snapshot before them all, the last one after them all. Nothing
+## runs on past the last one: since only changes are sent (NET-11), no newer snapshot means the player stopped there
+## as often as it means a late one, and running on would carry a player who stopped past where it stands.
 func sample(at: float) -> Vector2:
 	if _snapshots.is_empty():
 		return net_position
@@ -193,15 +190,7 @@ func sample(at: float) -> Vector2:
 			var t0 := float(_snapshots[i - 1][0])
 			var weight := 0.0 if is_equal_approx(t1, t0) else (at - t0) / (t1 - t0)
 			return (_snapshots[i - 1][1] as Vector2).lerp(_snapshots[i][1], weight)
-	var last_at := float(_snapshots[-1][0])
-	var last: Vector2 = _snapshots[-1][1]
-	if _repeated or _snapshots.size() < 2:
-		return last
-	var span := last_at - float(_snapshots[-2][0])
-	if span <= 0.0:
-		return last
-	var velocity := (last - (_snapshots[-2][1] as Vector2)) / span
-	return last + velocity * minf(at - last_at, MAX_EXTRAPOLATION)
+	return _snapshots[-1][1]
 
 
 static func now() -> float:

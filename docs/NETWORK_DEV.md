@@ -28,14 +28,20 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   ended stays open for 60 s, so that member can come back to it. A player inside a building stays on its floor where it
   stood: the client keeps the level, sends it again on joining, and the server takes the first position reported there
   (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
-  screen or the room screen takes over (the room screen says why), except ALREADY_ONLINE: the server may still list the
-  old connection until it notices it is gone, so the screen says "Phiên trước của bạn chưa đóng, đang thử lại…" and the
-  login is tried again every 2 s for as long. After the eighth failed attempt Thử lại is the player's again, and picks
-  the session up the same way (same room, floor and place).
+  screen or the room screen takes over (the room screen says why). After the eighth failed attempt Thử lại is the
+  player's again, and picks the session up the same way (same room, floor and place).
+- **One place per account** (NET-07, protocol 21): a login of an account that is online on another connection takes
+  the session over. The server tells the old client (`NetLobby._taken_over`), cleans it up as a lost connection (the
+  minigame round, the badminton, pool and classroom seats and the shared room are held as after a drop, and the new
+  connection gets them back) and closes it 2 s later (`NetServer.TAKE_OVER_CLOSE_SECONDS`; the client closes it on the
+  notice). The old client shows "Tài khoản vừa vào ở nơi khác" and does not connect again by itself (no retry
+  schedule, no `online` event, no level change): only its Thử lại takes the session back, so two tabs never take it
+  from each other on their own. The client still tries a login again on ALREADY_ONLINE ("Phiên trước của bạn chưa
+  đóng, đang thử lại…"), which this server no longer sends.
 - **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build and the
   `Android Hosted` app sign in with any Google account (PD-100). A desktop build cannot show Google's sign-in, so it logs in with a
   name, and only on a server started with `--dev-login`. The server keeps one account per Google account in SQLite
-  (`players`); the name typed on the room screen is saved to it. One window per account at a time.
+  (`players`); the name typed on the room screen is saved to it. One window per account at a time (the newest one).
 - **Rooms** (G2b): once logged in, the **room screen** (Chọn phòng) opens (ONB-02: not for a new account, which goes
   from the character creator into UIT, nor for a remembered login, which goes back into its last room): type a display name (2–16 characters,
   remembered in `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character

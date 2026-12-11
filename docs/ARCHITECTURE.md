@@ -199,9 +199,11 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
   `Badminton` and `Pool` (a second and a third `NetMatch`, PD-101 and PD-103: the three games never hear each other)
   and `Classroom` (`NetClassroom`). A client holds only the room it joined.
 - `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
-  `level_id`, replicated only to members of its room; clients draw it `INTERP_DELAY` (0.15 s) behind, interpolated. A
-  repeated position is not stored; past the newest snapshot it runs on at the last velocity for at most 0.1 s; it
-  stands (walk cycle off) only after 0.15 s without a move (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
+  `level_id`, replicated only to members of its room and only when they change (`net_position` too, at most every
+  0.05 s: NET-11, protocol 21; the client sends its position only when it moved more than 0.5 px, and once a second
+  while it stands). Clients draw it `INTERP_DELAY` (0.15 s) behind, interpolated; a repeated position is not stored,
+  and past the newest snapshot it stays there (no run-on: a player who stops sends nothing more); it stands (walk
+  cycle off) only after 0.15 s without a move (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
 
 The wire nodes hold no rules: server-side signals go to `NetServer` and its helpers, client-side signals are relayed
 by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `progress_received`, …).
@@ -210,7 +212,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 
 | Helper | Job |
 |---|---|
-| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check; a saved or joining name may not hold a blocked word, fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
+| `ServerLogin` | Google ID token or dev name → account; one peer per account (a new login takes the session over, NET-07: `NetServer._take_over`); profile save with a strict look check; a saved or joining name may not hold a blocked word, fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
 | `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks and drops hidden characters), room-only delivery |
 | `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events, saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |

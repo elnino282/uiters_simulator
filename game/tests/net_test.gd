@@ -4,7 +4,8 @@ extends SceneTreeTest
 ## and two clients in this one process, each on its own MultiplayerAPI branch (SceneTree.set_multiplayer): spawn,
 ## position sync, the server's speed limit and a disconnect; the connection timeouts and the positions and levels the
 ## server does not take (NET-14, NET-16); the buffers and the hidden-tab drop (NET-01); the keepalive and a silent
-## connection closed (NET-13). Then a deploy's notice (OPS-03, ServerMaintenance).
+## connection closed (NET-13); positions sent only on change and drawn without running on (NET-11). Then a deploy's
+## notice (OPS-03, ServerMaintenance).
 
 const SERVER_SCENE := "res://scenes/net/server_main.tscn"
 ## Network waits are in real time: --fixed-fps runs frames faster than the clock.
@@ -17,6 +18,8 @@ func run_tests() -> void:
 	await _test_interpolation()
 	_test_smooth_walk()
 	_test_send_rate()
+	_test_position_sends()
+	_test_sparse_level_change()
 	await _test_hidden_tab()
 	await _test_keepalive()
 	await _test_main_wiring()
@@ -79,11 +82,11 @@ func _test_interpolation() -> void:
 	check_eq(node.sample(0.5), Vector2(0, 0), "Before the first snapshot: the first")
 	check(node.sample(1.025).is_equal_approx(Vector2(5, 0)), "Halfway between two snapshots")
 	check(node.sample(1.075).is_equal_approx(Vector2(10, 10)), "Halfway between the next two")
-	# NET-03: past the last snapshot the player runs on at the last velocity (0, 400 px/s), for at most 0.1 s.
-	check(node.sample(1.12).is_equal_approx(Vector2(10, 28)), "After the last snapshot: run on at the last velocity")
-	check(node.sample(2.0).is_equal_approx(Vector2(10, 60)), "Running on stops after MAX_EXTRAPOLATION")
+	# NET-11: only changes are sent, so no newer snapshot may mean the player stopped: it does not run on past the last.
+	check_eq(node.sample(1.12), Vector2(10, 20), "After the last snapshot: the player stands there")
+	check_eq(node.sample(2.0), Vector2(10, 20), "and stays there")
 	node.push_snapshot(1.15, Vector2(10, 20))
-	check_eq(node.sample(2.0), Vector2(10, 20), "A repeated position: the player stands there, no running on")
+	check_eq(node._snapshots.size(), 3, "A repeated position is not stored")
 	for i in RemotePlayer.MAX_SNAPSHOTS + 5:
 		node.push_snapshot(3.0 + i * 0.1, Vector2(i, 0))
 	check_eq(node.sample(0.0), Vector2(5, 0), "Old snapshots are dropped")
@@ -142,6 +145,49 @@ func _test_send_rate() -> void:
 			sends += 1 if net._send_due(1.0 / fps) else 0
 		check_eq(sends, int(NetClient.SEND_RATE), "%d positions in one second at %d fps" % [int(NetClient.SEND_RATE), fps])
 		net.free()
+
+
+## NET-11: a player standing still sends its position at most twice a second (the first one and the keepalive after
+## POSITION_KEEPALIVE); one walking sends about SEND_RATE a second; a step under SEND_THRESHOLD is not sent.
+func _test_position_sends() -> void:
+	var net := NetClient.new()
+	var sends := 0
+	for frame in 60:
+		sends += 1 if net._position_due(1.0 / 60.0, Vector2(10, 10)) else 0
+	check(sends >= 1 and sends <= 2, "Standing still for 1 s: %d position(s) sent" % sends)
+	sends = 0
+	for frame in 60:
+		sends += 1 if net._position_due(1.0 / 60.0, Vector2(10, 10) + Vector2(2.0 * frame, 0)) else 0
+	check(sends >= 19 and sends <= 21, "Walking for 1 s: %d positions sent" % sends)
+	var at := Vector2(500, 10)
+	net._position_due(1.0, at)
+	sends = 0
+	for frame in 30:
+		sends += 1 if net._position_due(1.0 / 60.0, at + Vector2(0.4, 0)) else 0
+	check_eq(sends, 0, "A step of 0.4 px within half a second is not sent")
+	net.set_level(&"loc_toa_c_floor_2")
+	check(net._position_due(1.0 / 20.0, at), "In another level the next position is sent at once")
+	net.free()
+
+
+## NET-11: a level change clears the snapshots; a player who then stands sends no new one, and is drawn where the server
+## put it in that level, not where it stood in the old one.
+func _test_sparse_level_change() -> void:
+	var node := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
+	root.add_child(node)
+	node.push_snapshot(1.0, Vector2(0, 0))
+	node.push_snapshot(1.05, Vector2(10, 0))
+	node.net_position = Vector2(300, 40)
+	node.level_id = &"loc_toa_c_floor_2"
+	node.position = Vector2(10, 0)
+	node.present(2.0, 1.0 / 60.0)
+	check(node._snapshots.is_empty() and node.position == Vector2(300, 40),
+			"Drawn at the new level's position without a snapshot (%s)" % node.position)
+	var sync := node.get_node("Synchronizer") as MultiplayerSynchronizer
+	check(sync.replication_config.property_get_replication_mode(NodePath(".:net_position"))
+			== SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE and is_equal_approx(sync.delta_interval, 0.05),
+			"The position is replicated on change, at most every 0.05 s")
+	node.free()
 
 
 ## NET-01: a connection's buffers hold what a full room sends while a hidden Web tab stops the loop, and a tab hidden

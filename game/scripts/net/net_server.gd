@@ -10,7 +10,8 @@ extends Node
 ## the campus, which places it. Chat (G2c) goes through ServerChat:
 ## checked, filtered and sent to the sender's room only, with system lines when a player joins or leaves a room.
 ## Accounts (G3): a peer must log in (ServerLogin: Google ID token, or a name with `--dev-login`) before it may join;
-## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account.
+## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account. A login of
+## an account that is online elsewhere takes the session over (NET-07, _take_over).
 ## Progress (G5): ServerProgress keeps each player's first-quest progress and items, replaying the quest events the
 ## clients report; a look it changes (lanyard, polo) is set on the player's node, which sends it to the room. A player
 ## inside an interior is `away`: hidden for the others. Shared interiors (G7, PD-050): in a level listed in
@@ -46,6 +47,8 @@ const KEEPALIVE_SECONDS := 5.0
 ## Seconds an account whose connection ended in a shared room ("UIT2"…) is sent back to that room when it asks for the
 ## shared room, while the room has a place for it (NET-12), so that a short drop does not move it to "UIT".
 const ROOM_HOLD_SECONDS := 30.0
+## Seconds a connection whose session another login took over stays open for the notice to arrive (NET-07, _take_over).
+const TAKE_OVER_CLOSE_SECONDS := 2.0
 
 @export var lobby: NetLobby
 ## 0 reads the port from the command line (NetConfig).
@@ -132,6 +135,8 @@ var class_demo: bool = false
 var dev_mssv: String = ""
 ## Where each member inside an interior left the campus.
 var _campus_position: Dictionary[int, Vector2] = {}
+## Peers whose session a new login took over (NET-07): already cleaned up while their connection closes.
+var _taken_over: Dictionary[int, bool] = {}
 ## Account → {code, until: uptime}: the shared room its connection ended in (ROOM_HOLD_SECONDS).
 var _room_holds: Dictionary[int, Dictionary] = {}
 ## Seconds (tests replace it), and when the last keepalive went out.
@@ -184,6 +189,7 @@ func start() -> Error:
 	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
 	login.dev_mssv = dev_mssv
 	login.blocked_words = chat.words
+	login.take_over = _take_over
 	var defs: Array[ItemDefinition] = items if not items.is_empty() else (item_catalog.items if item_catalog != null else ([] as Array[ItemDefinition]))
 	progress = ServerProgress.new(lobby, accounts, login, quests, defs)
 	login.progress = progress
@@ -381,6 +387,26 @@ func _on_peer_connected(peer_id: int) -> void:
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
+	if not _taken_over.erase(peer_id):
+		_clean_up(peer_id)
+
+
+## The account of `old_peer` logged in again on another connection (NET-07): the old client is told, so that it does not
+## connect again by itself, and cleaned up as a lost connection, so that the new one gets the round, seats and room held
+## for it. The old client closes its connection on the notice; the server closes it TAKE_OVER_CLOSE_SECONDS later (a
+## connection closed at once may lose the notice on its way: a client drops what it has not read when it sees the close).
+func _take_over(old_peer: int) -> void:
+	lobby.send_taken_over(old_peer)
+	_clean_up(old_peer)
+	_taken_over[old_peer] = true
+	var closing := api
+	get_tree().create_timer(TAKE_OVER_CLOSE_SECONDS).timeout.connect(func() -> void:
+		if api == closing and api.get_peers().has(old_peer):
+			api.multiplayer_peer.disconnect_peer(old_peer))
+
+
+## What a peer whose connection ended leaves behind: its room as a drop, its login and what it waited for.
+func _clean_up(peer_id: int) -> void:
 	var account := login.account_of(peer_id)
 	_leave(peer_id, true)
 	_names.erase(peer_id)

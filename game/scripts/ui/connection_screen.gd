@@ -20,6 +20,8 @@ const RETRY := "Thử lại"
 ## For a build older than the server (PD-082).
 const RELOAD := "Tải lại trang"
 const RELOAD_BODY := "Trang đang mở là bản cũ nên không vào được máy chủ. Tải lại trang để chơi tiếp."
+## The account logged in somewhere else (NET-07): nothing connects again until the player says so.
+const TAKEN_OVER_BODY := "Tài khoản của bạn vừa vào game ở tab hoặc máy khác. Bấm Thử lại để chơi tiếp ở đây, nơi kia sẽ thoát."
 
 @onready var _title: Label = %Title
 @onready var _retry: Button = %Retry
@@ -48,10 +50,11 @@ func set_touch_enabled(on: bool) -> void:
 
 
 ## Shows the screen under `title` (what went wrong); `focus` puts the keyboard on Thử lại (off in previews). With
-## `reload` the build is older than the server: the body says so and the button offers to load the page again.
-func open(title: String, focus: bool = true, reload: bool = false) -> void:
+## `reload` the build is older than the server: the body says so and the button offers to load the page again. `body`
+## replaces the usual text.
+func open(title: String, focus: bool = true, reload: bool = false, body: String = "") -> void:
 	_title.text = title
-	(%Body as Label).text = RELOAD_BODY if reload else BODY
+	(%Body as Label).text = RELOAD_BODY if reload else (body if not body.is_empty() else BODY)
 	_retry.text = RELOAD if reload else RETRY
 	set_busy(false)
 	show()

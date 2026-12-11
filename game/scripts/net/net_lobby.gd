@@ -66,6 +66,9 @@ signal discord_status_received(status_json: String)
 signal announcement_received(text: String, celebrate: bool)
 ## Client side: the server's keepalive (NET-13), sent to a logged-in player every NetServer.KEEPALIVE_SECONDS.
 signal keepalive_received
+## Client side: the account logged in on another connection, which took this session over (NET-07); the server closes
+## this connection next.
+signal taken_over_received
 
 const ROOM_SCENE := preload("res://scenes/net/net_room.tscn")
 const PREFIX := "room_"
@@ -405,6 +408,15 @@ func send_keepalive(peer_id: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _keepalive() -> void:
 	keepalive_received.emit()
+
+
+func send_taken_over(peer_id: int) -> void:
+	_taken_over.rpc_id(peer_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _taken_over() -> void:
+	taken_over_received.emit()
 
 
 @rpc("authority", "call_remote", "reliable")
