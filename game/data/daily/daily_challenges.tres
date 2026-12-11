@@ -30,10 +30,11 @@ target = 3
 [sub_resource type="Resource" id="c3"]
 script = ExtResource("2_challenge")
 challenge_id = &"daily_piano_play"
-text = "Piano: đàn trọn một bài"
+text = "Piano: đàn trọn một bài, đạt 50% chính xác"
 game = "piano"
 metric = &"rounds"
 target = 1
+min_accuracy = 50
 
 [sub_resource type="Resource" id="c4"]
 script = ExtResource("2_challenge")

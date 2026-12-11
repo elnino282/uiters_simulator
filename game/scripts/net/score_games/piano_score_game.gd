@@ -2,7 +2,8 @@ class_name PianoScoreGame
 extends ScoreGame
 ## The piano for ServerScores (G7, PD-051/056): a play of one song and difficulty (the variant "<song>:<difficulty>")
 ## at the piano inside Tòa A, at least the song's length (minus a little), a summary PianoRules.is_possible() accepts
-## for that chart, and the headphones for a play graded A or better.
+## for that chart and that counts (PianoRules.counts, its accuracy taken from its own numbers: a song left to run is
+## refused, MG-piano-01), and the headphones for a play graded A or better.
 
 const EARLY_SECONDS := 2
 
@@ -38,7 +39,9 @@ func min_seconds(variant: String) -> int:
 
 
 func is_possible(summary: Variant, variant: String) -> bool:
-	return summary is Dictionary and PianoRules.is_possible(summary, int(_songs[variant][0]), params)
+	var total := int(_songs[variant][0])
+	return summary is Dictionary and PianoRules.is_possible(summary, total, params) and PianoRules.counts(
+			PianoRules.accuracy(int(summary.perfect), int(summary.good), total, int(summary.stray), params), params)
 
 
 func score(summary: Dictionary) -> int:

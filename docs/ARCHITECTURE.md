@@ -324,7 +324,7 @@ member seated. `ChatWiring` doubles the bubble time between seated players withi
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
 its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
-difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
+difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
 player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). Accepted rounds may grant items through
@@ -649,7 +649,8 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn and the safety row (PD-084).
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
-  the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds, and the daily title, kept once earned, from the ĐRL
+  the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds (a challenge's `min_accuracy` leaves
+  out weaker rounds), and the daily title, kept once earned, from the ĐRL
   ledger's `daily_all` rows (PD-081); `DailyWiring`
   shows them on the quest card.
 - **Seasonal events (PD-077).** `SeasonalEventList` (`data/events/events.tres`) and `SeasonRules`; while an event runs

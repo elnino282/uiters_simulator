@@ -96,6 +96,12 @@ func _test_progress() -> void:
 	var done := _challenge(&"daily_k", "keys", &"accuracy", 90)
 	var open := _challenge(&"daily_m", "hoops", &"makes", 8)
 	check(DailyRules.is_done(done, rounds) and not DailyRules.is_done(open, rounds), "Done at the target, not below it")
+	var least := _challenge(&"daily_l", "keys", &"rounds", 1)
+	least.min_accuracy = 50
+	var weak: Array[Dictionary] = [_round("keys", 500, 0.49)]
+	var enough: Array[Dictionary] = [_round("keys", 500, 0.49), _round("keys", 500, 0.5)]
+	check_eq(DailyRules.progress(least, weak), 0, "A round below the challenge's least accuracy counts nothing")
+	check_eq(DailyRules.progress(least, enough), 1, "and one that reaches it counts")
 
 
 func _test_pool() -> void:
@@ -116,6 +122,15 @@ func _test_pool() -> void:
 		var longest := QuestHud.DAILY_ROW % [challenge.text, challenge.target, challenge.target]
 		check(text_width(longest) <= ROW_WIDTH, "%s: its row fits the card (%d px)" % [id, text_width(longest)])
 	check(used.size() >= DailyRules.PER_DAY, "The pool covers at least three games")
+	# MG-piano-01: the piano's "đàn trọn một bài" needs 50 % accuracy.
+	var play: Array = pool.filter(func(challenge: DailyChallenge) -> bool: return challenge.challenge_id == &"daily_piano_play")
+	check_eq(play.size(), 1, "The pool has daily_piano_play")
+	if play.size() == 1:
+		var at_40: Array[Dictionary] = [_round("piano", 2000, 0.4)]
+		var at_50: Array[Dictionary] = [_round("piano", 2500, 0.5)]
+		var at_60: Array[Dictionary] = [_round("piano", 3000, 0.6)]
+		check_eq(DailyRules.progress(play[0], at_40), 0, "A piano play of 40 % does not count for daily_piano_play")
+		check(DailyRules.is_done(play[0], at_50) and DailyRules.is_done(play[0], at_60), "50 % and 60 % finish it")
 
 
 func _match(mine: int, theirs: int, level: String = "normal", team: int = 0) -> Dictionary:
