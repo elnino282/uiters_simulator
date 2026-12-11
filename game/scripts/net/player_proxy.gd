@@ -19,6 +19,7 @@ var source: RemotePlayer
 var _bob: float = 0.0
 var _look_json: String = ""
 var _hand: int = 0
+var _walk := RemotePlayer.WalkHold.new()
 
 @onready var _sprite: Paperdoll = $Paperdoll
 @onready var _overhead: OverheadLabels = $OverheadLabels
@@ -51,12 +52,12 @@ func _process(delta: float) -> void:
 		return  # the member left while the level was stopped (PERF-02); LevelPresence frees this proxy
 	var before := position
 	position = source.sample(RemotePlayer.now() - RemotePlayer.INTERP_DELAY)
-	var moved := position - before
+	var step := _walk.step(position - before, delta)
 	var sits := source.playing_piano or source.seated
 	if sits:
 		_sprite.set_facing(&"up")
 	else:
-		_sprite.update_motion(moved, moved)
+		_sprite.update_motion(step, step)
 	if source.playing_piano:
 		_bob += delta
 		queue_redraw()

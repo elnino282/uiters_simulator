@@ -12,6 +12,8 @@ extends SceneTreeTest
 ## Deadlines: an answer, a hand, a guess and a "Có!" count until the last millisecond and never at or after the mark,
 ## whether or not the server ticked in between, and whoever pressed hears which ("heard"); a guess of turn 1 or a hand of
 ## an earlier question never counts for the next.
+## Audit MG-classroom-03: with eleven NPCs, a player whose hand reaches the server 900 ms after hands may go up is first
+## in at least 70% of 200 round 2 questions on a fixed seed.
 
 const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tres")
 const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
@@ -39,6 +41,7 @@ func run_tests() -> void:
 	_test_round2()
 	_test_round2_leaver()
 	_test_round2_with_bots()
+	_test_player_gets_the_turn()
 	_test_deadlines()
 	_test_late_presses()
 	_test_watchers_do_not_keep_a_lesson()
@@ -450,6 +453,41 @@ func _test_round2_with_bots() -> void:
 			by_table = by_table and reveal.turns[0].correct == false
 	check(by_table and answered_by_bot >= 3, "Each turn scored by the table; an idle player gains nothing (%d NPC turns)" % answered_by_bot)
 	check(int(_last(A, &"result").total) == 10 and int(_last(A, &"result").count) == 12, "The result covers ten questions and twelve classmates")
+
+
+## One player and eleven NPCs, lesson after lesson on a fixed seed: in each round 2 question the player's hand reaches
+## the server 900 ms after hands may go up. It is the first hand (it answers first) in at least 70% of 200 questions.
+func _test_player_gets_the_turn(questions: int = 200, reaction_ms: int = 900) -> void:
+	var session := _new_session(2)
+	var now := 0
+	session.sit(A, "Lan", 3, now)
+	var asked := 0
+	var first := 0
+	var in_two := 0
+	var raised_for := 0
+	var steps := 0
+	while asked < questions and steps < 5000000:
+		steps += 1
+		if session.phase == ClassSession.Phase.LOBBY:
+			session.ready_up(A, now)
+		now += 50
+		session.tick(now)
+		var number := int(session.state()["question"])
+		if session.phase != ClassSession.Phase.HAND or number == raised_for:
+			continue
+		raised_for = number
+		_inbox.clear()
+		now = session._answer_start_ms + reaction_ms
+		session.raise_hand(A, number, now)
+		asked += 1
+		var seats: Array = _last(A, &"hands").get("seats", [])
+		first += 1 if not seats.is_empty() and int(seats[0]) == 3 else 0
+		in_two += 1 if seats.has(3) else 0
+	var share := float(first) / maxf(asked, 1)
+	print("Classroom hands: a hand at %d ms is first in %d/%d round 2 questions, one of the two hands in %d" % [reaction_ms, first, asked, in_two])
+	check(asked == questions and share >= 0.7,
+			"A hand at %d ms is first in %d of %d round 2 questions (%.0f%%, at least 70%%); one of the two hands in %d" % [
+			reaction_ms, first, asked, share * 100.0, in_two])
 
 
 func _heard(peer: int) -> Array:

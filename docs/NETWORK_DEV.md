@@ -9,9 +9,11 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 
 - A headless Godot server (`game/scenes/net/server_main.tscn`) accepts WebSocket clients, spawns one figure per
   player at the gate A spawn point, and decides every position: a step longer than walking speed allows is cut. The
-  first position a player reports on the campus is taken as it is, so a player who joins again after a lost connection
-  appears where it stands.
-- A client connects only when the game is started from the title screen (**Bắt đầu**). Running `main.tscn` directly
+  first position a player reports on the campus is taken as it is (inside the campus frame), so a player who joins
+  again after a lost connection appears where it stands. A position that is not a number is ignored, and a level the
+  server does not know counts as a private interior.
+- A client connects only when the game is started from the title screen (**Bắt đầu**); it gives the WebSocket
+  handshake and the protocol hello 10 s each (Godot's default of 3 s stays on the server). Running `main.tscn` directly
   and every test suite stay offline. Without a server the **connection screen** opens ("Không kết nối được máy chủ"):
   **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
   room's place. The same screen opens when an open connection drops. A player who was logged in and in a room is then
@@ -33,7 +35,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   code, or **Tạo mã phòng** for a new private room. At most 20 players per room; when the shared room is full the
   next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. The joined room shows top-left
   ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
-- Other players appear with their own look and move smoothly (about 100 ms behind), with their name on a tag above
+- Other players appear with their own look and move smoothly (about 150 ms behind), with their name on a tag above
   the head; your own figure shows "Bạn".
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
   **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
@@ -335,8 +337,11 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
    ```
 
    `reports` shows the report with the room's chat; `find <name>` gives an account id; after `mute`, that player's next
-   message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login. On the VPS the
-   same commands run through `deploy/ctl.sh mod <command>`.
+   message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login, and a player
+   online is disconnected within a minute and lands on the login screen with "Tài khoản đang bị tạm khóa" (until then
+   its friend requests and invitations are refused). `wipe-scores <account> [game]` takes the account off the
+   leaderboards. Reporting the same player again within 10 minutes adds to the open report (one row in `reports`). On
+   the VPS the same commands run through `deploy/ctl.sh mod <command>`.
 
 ## 8. Meeting invitations (PD-085, PD-098)
 

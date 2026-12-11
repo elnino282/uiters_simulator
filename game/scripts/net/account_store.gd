@@ -651,6 +651,24 @@ func reports(all: bool = false) -> Array:
 		WHERE r.handled = 0 OR ? ORDER BY r.id""", [1 if all else 0])
 
 
+## The latest open report of `reporter` against `target` made at or after Unix time `since`: {id, context_json}, or
+## empty (OPS-02: reports of the same pair close together make one row).
+func open_report(reporter: int, target: int, since: int) -> Dictionary:
+	var rows := _select("""SELECT id, context_json FROM reports WHERE reporter = ? AND target = ? AND handled = 0
+		AND created_at >= ? ORDER BY id DESC LIMIT 1""", [reporter, target, since])
+	return rows[0] if not rows.is_empty() else {}
+
+
+func set_report_context(id: int, context_json: String) -> bool:
+	return _exec("UPDATE reports SET context_json = ? WHERE id = ?", [context_json, id])
+
+
+## How many of the reports `reporter` made are still open.
+func open_report_count(reporter: int) -> int:
+	var rows := _select("SELECT COUNT(*) AS n FROM reports WHERE reporter = ? AND handled = 0", [reporter])
+	return int(rows[0].n) if not rows.is_empty() else 0
+
+
 func set_report_handled(id: int) -> bool:
 	if _select("SELECT 1 AS x FROM reports WHERE id = ?", [id]).is_empty():
 		return false
@@ -665,6 +683,22 @@ func set_chat_muted_until(id: int, until: int) -> bool:
 ## Until when (Unix seconds) the account may not log in; 0 for none.
 func set_banned_until(id: int, until: int) -> bool:
 	return not player(id).is_empty() and _exec("UPDATE players SET banned_until = ? WHERE id = ?", [until, id])
+
+
+## Removes the saved rounds and the versus rating of `id` in `game` (every game for ""), all or nothing (OPS-02): the
+## leaderboards no longer show the account; its match history stays. {scores, ratings}: how many rows went, or empty if
+## the database could not write it.
+func wipe_scores(id: int, game: String = "") -> Dictionary:
+	var removed := {}
+	var ok := transaction(func() -> bool:
+		for table: String in ["scores", "ratings"]:
+			var where := " WHERE player_id = ? AND (game = ? OR ? = '')"
+			var rows := _select("SELECT COUNT(*) AS n FROM " + table + where, [id, game, game])
+			if rows.is_empty() or not _exec("DELETE FROM " + table + where, [id, game, game]):
+				return false
+			removed[table] = int(rows[0].n)
+		return true)
+	return removed if ok else {}
 
 
 ## Accounts whose name contains `part` (case ignored): [{id, name, last_login, chat_muted_until, banned_until}].
