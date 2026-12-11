@@ -149,6 +149,15 @@ func _test_layout() -> void:
 	for path in ["CardCode/Margin/Stack/CodeHint", "CardCreate/Margin/Stack/CreateHint"]:
 		check((screen.get_node(path) as Label).get_line_count() <= 2, path + " needs at most two lines")
 	check(_fits(screen.get_node("TitleFrame/Heading") as Control), "The heading fits its frame")
+	# Quay lại, Cài đặt (MENU-03) and Đăng xuất: in the corner, clear of the title, their text whole.
+	screen.open("Nguyễn Văn A", true)
+	await ticks(2)
+	var actions := screen.get_node("TopActions") as Control
+	check(SAFE.encloses(actions.get_global_rect()) and not actions.get_global_rect().intersects((screen.get_node("TitleFrame") as Control).get_global_rect()),
+			"The top buttons stay in the corner, clear of the title (%s)" % actions.get_global_rect())
+	for button_name: String in ["Back", "Settings", "Logout"]:
+		var button := screen.get_node("%" + button_name) as Button
+		check(button.is_visible_in_tree() and _fits(button), "Text fits: %s '%s'" % [button_name, button.text])
 	screen.get_parent().free()
 
 

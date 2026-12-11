@@ -33,8 +33,8 @@ signal close_map_requested
 var can_open: Callable = func() -> bool: return false
 ## True while the bar sits over the level's map instead of over one of this node's pages.
 var over_map: bool = false
-## True while open_over() shows one page alone; `_home_index` is where the menu sits among its siblings while it is
-## drawn above a minigame (-1: in its own place).
+## True while open_over() or open(tab, true) shows one page alone; `_home_index` is where the menu sits among its
+## siblings while it is drawn above a minigame (-1: in its own place).
 var _alone: bool = false
 var _home_index: int = -1
 var _touch_enabled: bool = false
@@ -132,10 +132,14 @@ func map_side() -> MapSide:
 	return _map_side as MapSide
 
 
-## Opens the page of `tab` (Bạn bè, Sổ tay or Cài đặt).
-func open(tab: Tab) -> void:
+## Opens the page of `tab` (Bạn bè, Sổ tay or Cài đặt); `alone` shows it alone (is_alone()) and hides the tab bar
+## (Cài đặt over the online screens, MENU-03, where the other tabs have nothing to show).
+func open(tab: Tab, alone: bool = false) -> void:
 	over_map = false
 	_select(tab)
+	_tabs.visible = not alone
+	if alone:
+		_alone = true
 	_overlay.show()
 	_map_side.hide()
 	for key: Tab in _pages:
@@ -155,7 +159,7 @@ func open_over(tab: Tab, above: Control) -> void:
 		get_parent().move_child(self, above.get_index())
 
 
-## True while open_over() shows a page alone (MenuPages keeps the account buttons out of it).
+## True while open_over() or open(tab, true) shows a page alone (MenuPages keeps the account buttons out of it).
 func is_alone() -> bool:
 	return _alone
 
@@ -164,6 +168,7 @@ func is_alone() -> bool:
 func show_over_map() -> void:
 	over_map = true
 	_select(Tab.MAP)
+	_tabs.show()
 	_overlay.hide()
 	for key: Tab in _pages:
 		_pages[key].hide()

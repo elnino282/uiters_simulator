@@ -4,12 +4,14 @@ extends Control
 ## room by its code, a new private room) and the display name. It checks the name and code with RoomRules before
 ## asking, and shows the server's refusals. Emits requests only; GameShell passes them to the NetClient.
 ## Đăng xuất (top right) ends the remembered login (PD-088). Opened from inside a room (Đổi phòng), it also has Quay lại.
+## Cài đặt beside them asks for the settings page over this screen (MENU-03).
 
 signal join_requested(display_name: String, code: String)
 signal create_requested(display_name: String, listed: bool)
 signal logout_requested
 ## Quay lại: back to the room the player is still in.
 signal back_requested
+signal settings_requested
 
 const GREETING := "Xin chào, %s"
 const GREETING_EMPTY := "Xin chào!"
@@ -35,6 +37,7 @@ var _busy: bool = false
 @onready var _status: Label = %Status
 @onready var _back: Button = %Back
 @onready var _logout: Button = %Logout
+@onready var _settings: Button = %Settings
 
 var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
@@ -50,6 +53,7 @@ func _ready() -> void:
 	_create.pressed.connect(_on_create)
 	_back.pressed.connect(back_requested.emit)
 	_logout.pressed.connect(logout_requested.emit)
+	_settings.pressed.connect(settings_requested.emit)
 	_compose_bar = TouchUi.ensure_compose_bar(self)
 	_compose_bar.bind_field(_code_input, {"action_text": "Vào", "bar_top": 8.0, "on_submit": func(_text: String) -> void: _on_join_code()})
 	_compose_bar.bind_field(_name, {"action_text": "Xong", "bar_top": 8.0})
@@ -71,7 +75,7 @@ func set_touch_enabled(on: bool) -> void:
 	if name_panel != null:
 		name_panel.offset_top = 256.0 if on else 239.0
 		name_panel.offset_bottom = 320.0 if on else 291.0
-	for target: Control in [_join_public, _join_code, _create, _private, _listed, _back, _logout, _name,
+	for target: Control in [_join_public, _join_code, _create, _private, _listed, _back, _settings, _logout, _name,
 			_code_input.get_parent() as Control]:
 		TouchUi.apply_min_height(target, on)
 	var top_actions := get_node_or_null("TopActions") as Control
@@ -116,6 +120,12 @@ func set_room_info(count: int, names: PackedStringArray) -> void:
 
 func show_refusal(reason: RoomRules.Refusal) -> void:
 	_status.text = RoomRules.name_refusal_text(_name.text) if reason == RoomRules.Refusal.BAD_NAME else RoomRules.refusal_text(reason)
+	_set_busy(false)
+
+
+## The server did not answer the join in time (UI-02): the buttons, Quay lại too, come back with `text`.
+func show_no_answer(text: String) -> void:
+	_status.text = text
 	_set_busy(false)
 
 

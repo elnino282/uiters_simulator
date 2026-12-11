@@ -172,6 +172,7 @@ func _ready() -> void:
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
 	online.bind_connection(connection)
+	online.bind_character(character_screen)
 	if quest_hud is QuestHud:
 		daily = DailyWiring.new(net, quest_hud as QuestHud, toast)
 		daily.changed.connect(_refresh_bottom_hud)
@@ -297,8 +298,8 @@ func _notification(what: int) -> void:
 		handle_back_request()
 
 
-## Handles Android system Back: closes open TouchComposeBar, closes Đổi phòng, leaves onboarding screens,
-## preserves active NPC dialogue, or emits `pause` for menus, overlays, and minigames.
+## Handles Android system Back: closes open TouchComposeBar, Cài đặt over the online screens, Đổi phòng, leaves
+## onboarding screens, preserves active NPC dialogue, or emits `pause` for menus, overlays, and minigames.
 func handle_back_request() -> bool:
 	if scene_transition != null and scene_transition.is_playing():
 		return true
@@ -307,6 +308,9 @@ func handle_back_request() -> bool:
 	if minigame_host != null:
 		compose_hosts.append_array(minigame_host.get_children())
 	if MobilePlatform.dismiss_open_compose_bar(compose_hosts):
+		return true
+	if online != null and online.is_settings_open():
+		menu.close()
 		return true
 	if online != null and online.is_switching_room():
 		online.close_room_switch()

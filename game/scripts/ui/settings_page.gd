@@ -188,7 +188,8 @@ func _build_touch_guide() -> void:
 
 
 ## Reads the saved settings into the controls; `display_name` is the account's name. `online`: in a room, so Đổi
-## phòng shows. `in_match`: over a match's pause (MENU-02), where Đổi phòng, Đăng xuất and Xóa tài khoản do not show.
+## phòng shows. `in_match`: alone over a match's pause (MENU-02) or over the login and room screens (MENU-03), where Đổi
+## phòng, Đăng xuất and Xóa tài khoản do not show.
 func open(local: LocalSettings, display_name: String, online: bool = false, in_match: bool = false) -> void:
 	settings = local
 	_opened = true

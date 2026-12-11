@@ -381,6 +381,12 @@ layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Đấu NPC không tính Elo"
 
+[node name="Saving" type="Label" parent="Center/Card/Columns/Left"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
 [node name="Spacer" type="Control" parent="Center/Card/Columns/Left"]
 layout_mode = 2
 size_flags_vertical = 3

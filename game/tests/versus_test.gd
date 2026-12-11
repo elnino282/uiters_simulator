@@ -188,6 +188,27 @@ func _test_pause() -> void:
 	check(screen.sim.tick > tick, "and the match runs again")
 
 
+## UI-06: the line under the result says what is known of its saving, from the server's answers (faked here).
+func _test_saving_line(result: VersusResult) -> void:
+	var line := result.get_node("%Saving") as Label
+	check(line.visible and result.saving == VersusResult.Saving.OFFLINE
+			and line.text == VersusResult.SAVING_LINES[VersusResult.Saving.OFFLINE], "Offline the result says it is not saved")
+	result.show_sent(true)
+	check_eq(line.text, "Đang lưu…", "Sent to the server, it says Đang lưu…")
+	game.net.round_result.emit({"game": NpcMatchScoreGame.FOOTBALL, "saved": true})
+	check_eq(result.saving, VersusResult.Saving.WAITING, "Another minigame's answer is not this match's")
+	game.net.round_result.emit({"game": NpcMatchScoreGame.BASKETBALL, "saved": true})
+	check_eq(line.text, "Máy chủ đã nhận kết quả", "The server's answer says it was saved")
+	result.show_sent(true)
+	game.net.round_result.emit({"game": NpcMatchScoreGame.BASKETBALL, "saved": false, "reason": ServerScores.Refusal.NOT_SAVED})
+	check_eq(line.text, ShootoutResult.REFUSED[ServerScores.Refusal.NOT_SAVED], "A refusal says why")
+	result.show_sent(true)
+	await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
+	check_eq(line.text, "Chưa xác nhận lưu", "With no answer after %d seconds it says it is not confirmed" % VersusResult.CONFIRM_SECONDS)
+	game.net.round_result.emit({"game": NpcMatchScoreGame.BASKETBALL, "saved": true})
+	check_eq(result.saving, VersusResult.Saving.SAVED, "and an answer that comes later still counts")
+
+
 func _test_result() -> void:
 	var screen := basketball.screen as VersusScreen
 	if screen == null:
@@ -206,6 +227,7 @@ func _test_result() -> void:
 	check(summary.winner == 0 and summary.my_team == 0 and int(summary.score[0]) == 11 and int(summary.score[1]) < 11
 			and summary.mode == "npc_1v1" and summary.difficulty == "easy", "The summary names the winner, the score and the match (%s)" % summary)
 	check(summary.rated == false and int(summary.stats.makes) >= 1 and int(summary.stats.shots) >= 1, "A match against the computer is not rated; the player's shots are in it")
+	await _test_saving_line(result)
 	await _press(result.get_node("%Rematch"))
 	var again := basketball.screen as VersusScreen
 	check(again != null and again.sim.rules.score[0] == 0 and again.mode == &"npc_1v1" and again.difficulty == &"easy", "Đấu lại starts the same kind of match again")

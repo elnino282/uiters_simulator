@@ -10,7 +10,8 @@ extends SceneTreeTest
 ## menu shows the record, the week's leader and the watchers; a round sent from the game is saved, the result shows the
 ## leaderboard (both tabs) and the headband, with its notice; it says when the round finished today's Ném bóng challenge,
 ## and the next round shows "Lượt trước" (the previous saved round, from the save answer). An answer (or daily list) that
-## comes once the next round's result is open changes nothing there.
+## comes once the next round's result is open changes nothing there. With no answer at all, "Đang lưu…" becomes
+## "Chưa xác nhận lưu" after a few seconds, and a late answer still counts (UI-06).
 ## PERF-01 (audit 2026-12-11): the leaderboard of 5,000 rounds gives the rows of the old one-subquery-per-row query,
 ## fast; a peer's leaderboard requests are rate limited (RateLimit, fake clock): one over the limit gets the last board
 ## sent for it (or an empty board), and the bucket and those boards are forgotten when the peer goes.
@@ -50,6 +51,7 @@ func run_tests() -> void:
 	_test_board_scale()
 	await _test_rival_line()
 	await _test_refused_line()
+	await _test_unconfirmed()
 	await _test_server()
 	await _test_failed_insert()
 	await _test_shell()
@@ -120,6 +122,25 @@ func _test_refused_line() -> void:
 			check_eq((view.get_node("%Unlock") as Label).text, PianoResult.LOCKED, "The headphones did not come")
 		view.queue_free()
 		await ticks(1)
+
+
+## UI-06: a round the server does not answer stops saying it is being saved.
+func _test_unconfirmed() -> void:
+	var view := (load("res://scenes/minigames/basketball/shootout_result.tscn") as PackedScene).instantiate() as ShootoutResult
+	root.add_child(view)
+	await ticks(2)
+	var status := view.get_node("%Status") as Label
+	view.show_online(true)
+	check_eq(status.text, ShootoutResult.SAVING, "Online the result says Đang lưu…")
+	await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
+	check_eq(status.text, "Chưa xác nhận lưu", "With no answer after %d seconds it says Chưa xác nhận lưu" % VersusResult.CONFIRM_SECONDS)
+	view.show_saved({"saved": true, "items": []})
+	check_eq(status.text, ShootoutResult.LOADING, "A late answer still counts")
+	view.show_online(false)
+	await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
+	check_eq(status.text, ShootoutResult.OFFLINE, "Offline it keeps saying scores are not saved")
+	view.queue_free()
+	await ticks(1)
 
 
 func _test_store() -> void:

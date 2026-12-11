@@ -62,10 +62,5 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 
-[node name="Saving" type="Label" parent="Center/Card/Columns/Left" index="4"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-
 [node name="Leave" parent="Center/Card/Columns/Left/Buttons"]
 text = "Rời bàn"

@@ -4,11 +4,13 @@ extends Control
 ## the mascot Đậu Đậu as its photo and the card's fields empty until the player signs in. On the Web build Google's own sign-in button sits over the
 ## "Đăng nhập bằng Google" slot (GoogleSignInWeb); on Android the slot itself opens Google's account sheet
 ## (AndroidSignIn, PD-100). A desktop build cannot show Google's sign-in, so a development server offers a name field. Only a view: it
-## emits what the player chose and shows the server's answer. The guest button and Cài đặt are hidden for now.
+## emits what the player chose and shows the server's answer. Cài đặt (bottom right) asks for the settings page over this
+## screen (MENU-03). The guest button is hidden for now.
 
 signal dev_login_requested(display_name: String)
 signal token_received(token: String)
 signal offline_requested
+signal settings_requested
 
 const WAITING := "Đang đăng nhập…"
 ## The photo of the card before signing in: Đậu Đậu, the UIT panda mascot (owner, 2026-11-28).
@@ -35,6 +37,7 @@ var _compose_bar: TouchComposeBar
 @onready var _status: Label = %Status
 @onready var _offline: Button = %Offline
 @onready var _sign_in: GoogleSignInWeb = %SignIn
+@onready var _settings: Button = $Settings
 
 
 func _ready() -> void:
@@ -44,6 +47,7 @@ func _ready() -> void:
 	_dev_button.pressed.connect(_submit_dev)
 	_dev_name.text_submitted.connect(func(_text: String) -> void: _submit_dev())
 	_offline.pressed.connect(offline_requested.emit)
+	_settings.pressed.connect(_on_settings_pressed)
 	(%Privacy as LinkButton).pressed.connect(PrivacyPage.open)
 	_sign_in.token_received.connect(_on_token)
 	use_android_sign_in(AndroidSignIn.find())
@@ -97,6 +101,10 @@ func set_touch_enabled(on: bool) -> void:
 		TouchUi.apply_min_height(_dev_button, _touch_enabled)
 	if _offline != null:
 		TouchUi.apply_min_height(_offline, _touch_enabled)
+	if _settings != null:
+		TouchUi.apply_min_height(_settings, _touch_enabled)
+		# Taller on touch, it grows upwards and keeps its bottom edge.
+		_settings.offset_top = 301.0 if on else 315.0
 
 
 func close() -> void:
@@ -112,6 +120,18 @@ func close() -> void:
 func show_refusal(reason: LoginRules.Refusal) -> void:
 	_set_busy(false)
 	_set_status(LoginRules.refusal_text(reason))
+	_place_google_button()
+
+
+## The server did not answer the login in time (UI-02): the buttons come back with `text`.
+func show_no_answer(text: String) -> void:
+	_set_busy(false)
+	_set_status(text)
+	_place_google_button()
+
+
+## The settings page over this screen closed: Google's own button (Web) shows again.
+func settings_closed() -> void:
 	_place_google_button()
 
 
@@ -134,6 +154,12 @@ func _submit_dev() -> void:
 		return
 	_set_busy(true)
 	dev_login_requested.emit(name)
+
+
+## Google's own button is a page element over the game (Web): it would cover the settings page.
+func _on_settings_pressed() -> void:
+	_sign_in.hide_button()
+	settings_requested.emit()
 
 
 ## On the Web Google's button covers this one, so a press gets here from the keyboard (WEB-01: Google opens its

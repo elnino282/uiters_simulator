@@ -84,10 +84,14 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **Sessions (PD-088):** after each login the server sends that client a random session token and keeps only its
   SHA-256 in the `sessions` table, valid 30 days and extended at each use. The Web build saves the token in
   `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
-  screen; a refused token is forgotten and the login screen opens without an error line. Desktop builds do not save it
+  screen (the connection screen says "Đang đăng nhập…" meanwhile); a refused token is forgotten and the login screen
+  opens without an error line. Desktop builds do not save it
   (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
   session on the server and on the device. Protocol version: see `NetProtocol.VERSION`; server and Web build go out
   together.
+- **No answer (UI-02):** a login, a saved session, a join or a new character that the server does not answer within 15
+  seconds (`OnlineScreensWiring.ANSWER_SECONDS`) gives the screen's buttons back with "Máy chủ chưa trả lời. Thử lại?"
+  (for a saved session, the connection screen's Thử lại and Xem thử trường); an answer that comes later still counts.
 - **Dev login:** `--dev-login` lets anyone log in with a bare name (account `dev:<name>`). Never use it on a server
   other people can reach; a release export ignores it.
 
