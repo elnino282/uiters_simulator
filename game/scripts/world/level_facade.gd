@@ -48,13 +48,15 @@ func spawn_point(spawn_id: StringName) -> Marker2D:
 	return spawns.get_node_or_null(NodePath(spawn_id)) as Marker2D if spawns != null else null
 
 
-## Puts the player on spawn `spawn_id`, standing still. False if the level has no such spawn.
+## Puts the player on spawn `spawn_id`, standing still and drawn there at once (no interpolated slide, GF-02). False if
+## the level has no such spawn.
 func place_player(spawn_id: StringName) -> bool:
 	var marker := spawn_point(spawn_id)
 	if marker == null:
 		push_error("LevelFacade: %s has no spawn '%s'" % [level_id, spawn_id])
 		return false
 	player.global_position = marker.global_position
+	player.reset_physics_interpolation()
 	player.velocity = Vector2.ZERO
 	var facing: Vector2 = marker.get_meta(&"facing", Vector2.ZERO)
 	if not facing.is_zero_approx():

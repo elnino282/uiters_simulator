@@ -6,7 +6,9 @@ extends SceneTreeTest
 ## Bóng sạch, Đập bảng, lăn vành, chạm vành, trượt), ShootoutRules (2 and 3 points, grade and streak bonuses, the
 ## Arcade clock from the first throw, the spots) and Luyện tập (no clock, the player picks the spot). The friendly
 ## aim: a near-straight swipe snaps straight, a steady release drops the lift jitter, a miss gets a coaching word,
-## and the landing ring shows in Luyện tập and the Arcade warm-up.
+## and the landing ring shows in Luyện tập and the Arcade warm-up. The server's check of a summary (SEC-02): the throws
+## the clock can hold (no throw of any power, angle or spot is decided sooner than min_throw_gap allows), the points
+## the spots, grades and streaks add up to, and the streak's runs.
 
 const PARAMS := preload("res://data/minigames/basketball/shootout.tres")
 const VERSUS_PARAMS := preload("res://data/minigames/basketball/versus_ball.tres")
@@ -24,6 +26,7 @@ func run_tests() -> void:
 	_test_weak_spot()
 	_test_practice()
 	_test_possible()
+	_test_throw_limits()
 
 
 func _fly(from: Vector3, velocity: Vector3) -> BallSim:
@@ -355,11 +358,12 @@ func _test_possible() -> void:
 		rules.record_result(grade)
 	var real := rules.summary()
 	check(ShootoutRules.is_possible(real, PARAMS), "A real round's summary is possible")
-	var most := {"mode": "arcade", "makes": 3, "attempts": 3, "points": 3 * 5 + 3, "accuracy": 1.0, "best_streak": 3,
-			"bonus_points": 3, "clean_makes": 3, "perfect_makes": 3}
-	check(ShootoutRules.is_possible(most, PARAMS), "Three Hoàn hảo threes in a row is the most")
-	for change: Array in [["points", 19, "more points than possible"], ["points", 5, "fewer than all twos"],
-			["makes", 4, "more makes than attempts"], ["attempts", ShootoutRules.MAX_ATTEMPTS + 1, "too many attempts"],
+	var most := _made(3, 3, 3)
+	check_eq(int(most.points), ShootoutRules.base_points(3, PARAMS) + 3 * PARAMS.perfect_bonus + 3, "Three Hoàn hảo in a row from the first three spots")
+	check(ShootoutRules.is_possible(most, PARAMS), "is the most three makes can score")
+	for change: Array in [["points", int(most.points) + 1, "a point more than spots, grades and streak add up to"],
+			["points", int(most.points) - 1, "a point less"], ["points", 5, "fewer than all twos"],
+			["makes", 4, "more makes than attempts"], ["attempts", ShootoutRules.max_attempts(PARAMS, PARAMS.duration) + 1, "too many attempts"],
 			["perfect_makes", 4, "more Hoàn hảo than makes"], ["best_streak", 0, "makes without a streak"],
 			["accuracy", 0.5, "an accuracy that does not match"], ["mode", "practice", "Luyện tập"],
 			["makes", 2.5, "a fraction"], ["points", "18", "text for a number"]]:
@@ -369,3 +373,57 @@ func _test_possible() -> void:
 	var missing := most.duplicate()
 	missing.erase("points")
 	check(not ShootoutRules.is_possible(missing, PARAMS), "Not possible: a missing number")
+	# The streak's runs (SEC-02): 20 makes in runs of at most 5 need three misses between them, and their bonus lies
+	# between one run of 5 and four.
+	var runs := {"mode": "arcade", "makes": 20, "attempts": 23, "best_streak": 5, "bonus_points": 40, "clean_makes": 0,
+			"perfect_makes": 0, "accuracy": 20.0 / 23.0}
+	runs["points"] = ShootoutRules.base_points(20, PARAMS) + 40
+	check(ShootoutRules.is_possible(runs, PARAMS), "20 makes in four runs of 5 with three misses between them")
+	for change: Array in [["attempts", 22, "four runs with two misses"], ["bonus_points", 41, "more bonus than runs of 5 give"],
+			["bonus_points", 9, "less bonus than one run of 5 gives"]]:
+		var odd := runs.duplicate()
+		odd[change[0]] = change[1]
+		odd.accuracy = 20.0 / int(odd.attempts)
+		odd.points = ShootoutRules.base_points(20, PARAMS) + int(odd.bonus_points)
+		check(not ShootoutRules.is_possible(odd, PARAMS), "Not possible: %s" % change[2])
+
+
+## An Arcade summary of `makes` Hoàn hảo in one run from the first spot, then misses, `attempts` throws in all.
+func _made(makes: int, attempts: int, perfect: int) -> Dictionary:
+	var bonus := makes * (makes - 1) / 2
+	return {"mode": "arcade", "makes": makes, "attempts": attempts, "best_streak": makes, "bonus_points": bonus,
+			"clean_makes": perfect, "perfect_makes": perfect, "accuracy": float(makes) / attempts if attempts > 0 else 0.0,
+			"points": ShootoutRules.base_points(makes, PARAMS) + perfect * PARAMS.perfect_bonus + bonus}
+
+
+## SEC-02 (audit 2026-12-11): no throw is decided sooner than the gap allows, whatever its spot, power and angle; a
+## round holds at most one throw at the start of the clock and one per gap; 60/60 with about 2,000 points and 20 makes
+## in less time than they take are refused; the most a full clock holds is taken.
+func _test_throw_limits() -> void:
+	var gap := ShootoutRules.min_throw_gap(PARAMS)
+	var quickest := INF
+	for spot_index in PARAMS.spots.size():
+		var spot := PARAMS.spot_point(spot_index)
+		for step in 47:
+			for side in range(-6, 7):
+				var ball := _fly(spot, ShotSolver.aim(spot, PARAMS.min_power + step * 0.02, side * 0.1, PARAMS))
+				if ball.is_resolved():
+					quickest = minf(quickest, ball.flight_time)
+	check(quickest + PARAMS.next_ball_delay >= gap, "No throw is decided sooner than the gap allows (quickest %.3f s + %.2f s ≥ %.3f s)" % [quickest, PARAMS.next_ball_delay, gap])
+	check(quickest + PARAMS.next_ball_delay - gap < 0.1, "and the gap is close to the quickest throw (%.3f s)" % quickest)
+	var most := ShootoutRules.max_attempts(PARAMS, PARAMS.duration)
+	check_eq(most, floori(PARAMS.duration / gap) + 1, "A %d-second round holds %d throws (one every %.3f s from the first)" % [int(PARAMS.duration), most, gap])
+	check(most < ShootoutRules.MAX_ATTEMPTS, "fewer than the old cap of %d" % ShootoutRules.MAX_ATTEMPTS)
+	check_eq(ShootoutRules.max_attempts(PARAMS, 1000.0), most, "A longer measured round (a pause) holds no more: the clock stops")
+	check(ShootoutRules.is_possible(_made(most, most, most), PARAMS), "%d Hoàn hảo of %d throws is the most a round holds" % [most, most])
+	check(not ShootoutRules.is_possible(_made(most + 1, most + 1, most + 1), PARAMS), "one more throw is refused")
+	var audit := _made(60, 60, 60)
+	check(int(audit.points) > 1900 and not ShootoutRules.is_possible(audit, PARAMS), "60/60 with %d points is refused (audit SEC-02)" % int(audit.points))
+	var twenty := _made(20, 20, 0)
+	var needs := 19 * gap
+	check(ShootoutRules.is_possible(twenty, PARAMS, needs), "20 makes fit %.1f s of clock" % needs)
+	check(not ShootoutRules.is_possible(twenty, PARAMS, needs - 0.5), "but not half a second less")
+	check(not ShootoutRules.is_possible(twenty, PARAMS, 15.0), "20 makes in 15 s are refused")
+	var game := ShootoutScoreGame.new()
+	check(game.fits_play(twenty, "", {"seconds": 58}), "The server takes 20 makes in a round it measured at 58 s")
+	check(not game.fits_play(twenty, "", {"seconds": 20}), "but not in one it measured at 20 s")

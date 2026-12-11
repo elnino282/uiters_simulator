@@ -112,8 +112,14 @@ or through `SceneTransition` (opaque `#222034` stepped pixel shutter curtain in 
 `Interactable` supports custom `interact_action` (`interact_alt` = O at the Tòa B Floor 1 mini-stage exit, PD-091) and clickable `InteractionPrompt` badges; the prompt stands above the player's own name tag rather than on it (`OverheadLabels.tag_rect`). `GameplayRoot` takes no interaction for `REOPEN_DELAY` (0.3 s) after a dialogue closes, so a repeated E does not reopen it. A `LevelExit` with `closed = true` plays its `dialogue` and leads nowhere (no door uses it now; an open door has no `dialogue`, because the shell plays any `dialogue` an `Interactable` carries).
 `leads_to` lists the levels behind its target (the campus Tòa C and Tòa B doors), and
 `LevelFacade.exit_to()` uses it before falling back to the level's first door, so guidance points through it.
-`enter()` places the player on the spawn (optional `facing` metadata), makes the level's camera current and reports
-the facade.
+`enter()` places the player on the spawn (optional `facing` metadata), snaps the level's camera onto the player
+(`snap_to_target()`, so no frame shows the old place), makes it current and reports the facade.
+
+**Physics interpolation (GF-02).** `physics/common/physics_interpolation` is on: bodies and the cameras that follow
+them in `_physics_process` are drawn between their last two ticks, so the view scrolls smoothly above 60 Hz. Code that
+moves a body at once calls `reset_physics_interpolation()` after it (`LevelFacade.place_player`, `Player.sit_at` and
+`stand_up`, `SpawnSpread.step_aside`). Nodes moved in `_process` are `PHYSICS_INTERPOLATION_MODE_OFF`: `RemotePlayer`,
+`PlayerProxy` and the table-tennis SubViewport; Controls (every minigame screen and its children) are OFF by default.
 
 **Level cache (PD-049).** A `keep_loaded` level being left (the campus) stays in the tree, hidden, with processing
 disabled, so its bodies and areas leave physics and its canvas layers hide; its `NetLobby` keeps processing, so the
@@ -195,7 +201,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 
 | Helper | Job |
 |---|---|
-| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check; a saved or joining name may not hold a blocked word, fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` also refuses a joining name that folds like another member's (`RoomRules.is_taken`, as `BAD_NAME`) |
+| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check; a saved or joining name may not hold a blocked word, fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
 | `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks and drops hidden characters), room-only delivery |
 | `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events, saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
@@ -206,6 +212,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
 | `ServerMatchHub` | holds the three match registries above for `NetServer`: their one `physics_frame` tick, the signals of each new room's `Match`, `Badminton` and `Pool` nodes, `member_ready` and `peer_left`, and the rule that opening a lobby of one game leaves the others' |
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
+| `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
@@ -301,7 +308,7 @@ the invite list of the versus lobby.
 (`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
-`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02). On the
+`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
 hidden peers until the next room; the Bạn bè tab lists the blocked players with Bỏ chặn.
 
@@ -337,7 +344,9 @@ member seated. `ChatWiring` doubles the bubble time between seated players withi
 
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
-its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
+its `ScoreGame` (`scripts/net/score_games/`) finds plausible (`is_possible`, then `fits_play` with the round's measured
+length and the piano notes the client sent while it was open, `ServerScores.notes_heard`; the score is still the
+client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
 difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
@@ -642,9 +651,11 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Melodies between friends (PD-096): `PianoJam` records and plays one (`PianoLetter`'s numbers), `PianoMailbox` lists them,
   `PianoMailWiring` talks to `ServerPianoMail` over `NetFriends`; kept in `piano_letters`.
   The song list (`PianoMenu`) shows what `PianoLibrary` (no nodes: search, favourites, order) finds; `PianoWiring` keeps
-  that library between visits, saves the favourites in `LocalSettings` and asks for a board only once a song stays
-  chosen 0.2 s. The board's `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays
-  10 s of a song locally, from its start or the chart's `preview_ms`.
+  that library and the built `PianoMenu` itself between visits (PERF-03), saves the favourites in `LocalSettings` and asks
+  for a board only once a song stays chosen 0.2 s. `PianoVoices` share the samples for the session: each is loaded (on
+  the Web registered) once, and the song list's voices load the rest one a frame while it is open. The board's
+  `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays 10 s of a song locally, from
+  its start or the chart's `preview_ms`.
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over

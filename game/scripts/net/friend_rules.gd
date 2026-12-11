@@ -4,8 +4,11 @@ extends RefCounted
 ## client (which shows the refusal). At most MAX_FRIENDS friends and MAX_PENDING requests waiting in each direction.
 ## Static, no state.
 
+## New values go last so the others keep their numbers. TOO_MANY_REPORTS: the reporter has
+## ModerationRules.MAX_OPEN_REPORTS reports the owner has not handled yet (OPS-02).
 enum Refusal { NONE, NOT_LOGGED_IN, SELF, UNKNOWN_PLAYER, ALREADY_FRIENDS, ALREADY_ASKED, FULL, THEIR_FULL,
-		TOO_MANY_PENDING, THEIR_PENDING_FULL, TOO_FAST, DECLINED_RECENTLY, NO_REQUEST, NOT_HERE, BLOCKED, NOT_SAVED }
+		TOO_MANY_PENDING, THEIR_PENDING_FULL, TOO_FAST, DECLINED_RECENTLY, NO_REQUEST, NOT_HERE, BLOCKED, NOT_SAVED,
+		TOO_MANY_REPORTS }
 
 const MAX_FRIENDS := 50
 const MAX_PENDING := 10
@@ -27,6 +30,7 @@ const TEXT := {
 	Refusal.NOT_HERE: "Bạn ấy không ở cùng phòng với bạn",
 	Refusal.BLOCKED: "Không gửi được tới người này",
 	Refusal.NOT_SAVED: "Máy chủ bị lỗi, bạn thử lại nhé",
+	Refusal.TOO_MANY_REPORTS: "Bạn đang có 10 báo cáo chờ xử lý",
 }
 
 

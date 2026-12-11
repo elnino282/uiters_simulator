@@ -13,6 +13,7 @@ extends SceneTreeTest
 ## (never in Arcade), Chơi Arcade from the pause. The result's online lines ("Lượt trước", today's challenge) and the
 ## challenge line's rules. An aim dropped by changing the spot frees the pointer; leaving the window cancels the aim and
 ## pauses, and a ball in the air is counted once; a ball released before 0:00 counts once and nothing is thrown after.
+## The fastest round the screen allows fits the server's limits (SEC-02).
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_shootout_settings.cfg"
@@ -69,6 +70,7 @@ func run_tests() -> void:
 	await _test_buzzer_beater()
 	await _test_hot_streak()
 	await _test_weak_spot()
+	await _test_fastest_round()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -553,6 +555,45 @@ func _hold_aim(screen: ShootoutScreen) -> Vector2:
 	root.push_input(motion, true)
 	await ticks(1)
 	return motion.position
+
+
+## SEC-02 (audit 2026-12-11): a player faster than any person, who presses, pulls at the rim and lets go in the same
+## frame the moment the ball can be aimed, plays a whole Arcade round; the summary is one the server takes, and it holds
+## no more throws than ShootoutRules.max_attempts().
+func _test_fastest_round() -> void:
+	var screen := await _start("%PlayShootout")
+	var params := screen.params
+	var finishes := record(screen.round_finished)
+	var at := Vector2(500, 200)
+	for frame in 5400:
+		if not finishes.is_empty():
+			break
+		if screen._can_press_aim() and not screen.aiming:
+			var drag := screen.camera.swipe_for_rim(screen.params.spot_point(screen.rules.spot_index))
+			for step in 3:
+				var event: InputEvent
+				if step == 1:
+					var motion := InputEventMouseMotion.new()
+					motion.position = at + drag
+					motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+					event = motion
+				else:
+					var button := InputEventMouseButton.new()
+					button.button_index = MOUSE_BUTTON_LEFT
+					button.pressed = step == 0
+					button.position = at if step == 0 else at + drag
+					event = button
+				root.push_input(event, true)
+		await ticks(1)
+	var summary: Dictionary = finishes[0][0] if not finishes.is_empty() else {}
+	var most := ShootoutRules.max_attempts(params, params.duration)
+	check(not summary.is_empty() and ShootoutRules.is_possible(summary, params, params.duration),
+			"The fastest round is one the server takes: %d/%d, %d points, best streak %d (%s)" % [int(summary.get("makes", 0)),
+			int(summary.get("attempts", 0)), int(summary.get("points", 0)), int(summary.get("best_streak", 0)), summary])
+	check(int(summary.get("attempts", 0)) <= most and int(summary.get("attempts", 0)) >= most - 10,
+			"with no more than the %d throws a round holds, and not far below them (%d)" % [most, int(summary.get("attempts", 0))])
+	basketball.close()
+	await ticks(1)
 
 
 func _start(button: String) -> ShootoutScreen:

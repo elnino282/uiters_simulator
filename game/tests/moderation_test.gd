@@ -123,6 +123,13 @@ func _test_cli() -> void:
 	check_eq(ModerationCli.run(store, PackedStringArray(["wipe-scores", str(c)]), now),
 			[0, "Đã xóa 1 lượt chơi và 1 hạng đấu của tài khoản %d (mọi trò chơi)" % c], "wipe-scores without a game takes every game")
 	check(store.board("piano", 0, 5, "song").is_empty() and store.rating_board("pool", 5).is_empty(), "the rating leaderboard too")
+	# Nothing to remove (a mistyped game, or an account without scores) is an error, not "removed 0" (owner's review).
+	store.add_score(a, "piano", 700, 0.7, "{}", now, "song")
+	check_eq(ModerationCli.run(store, PackedStringArray(["wipe-scores", str(a), "shootuot"]), now),
+			[1, "Không có điểm nào của tài khoản %d (shootuot) để xóa" % a], "wipe-scores with a mistyped game says nothing was found")
+	check_eq(ModerationCli.run(store, PackedStringArray(["wipe-scores", str(c)]), now),
+			[1, "Không có điểm nào của tài khoản %d (mọi trò chơi) để xóa" % c], "and so does an account with no scores left")
+	check(store.board("shootout", 0, 5).size() == 1 and store.board("piano", 0, 5, "song").size() == 1, "and the other player's scores stay")
 	check(ModerationCli.run(store, PackedStringArray(["wipe-scores", "999"]), now)[0] == 1
 			and ModerationCli.run(store, PackedStringArray(["wipe-scores"]), now)[0] == 2, "An unknown account is an error, none shows the usage")
 	check(ModerationCli.run(store, PackedStringArray(["mute", "999", "1"]), now)[0] == 1, "An unknown account is an error")
@@ -300,8 +307,12 @@ func _test_server() -> void:
 	up[0] += 31.0
 	net_a.friends.report(peer_c, ModerationRules.Reason.SPAM)
 	check(await _wait(func() -> bool: return not capped.is_empty()), "A reporter with %d open reports is refused" % ModerationRules.MAX_OPEN_REPORTS)
-	check(capped == [[FriendRules.Refusal.TOO_FAST]] and server.accounts.open_report_count(account_a) == ModerationRules.MAX_OPEN_REPORTS,
+	check(capped == [[FriendRules.Refusal.TOO_MANY_REPORTS]] and server.accounts.open_report_count(account_a) == ModerationRules.MAX_OPEN_REPORTS,
 			"and nothing is saved")
+	# The refusal says why: the open reports, not "send more slowly" (owner's review of #275).
+	var cap_text := FriendRules.refusal_text(capped[0][0] if not capped.is_empty() else FriendRules.Refusal.NONE)
+	check(cap_text.contains("báo cáo") and cap_text.contains(str(ModerationRules.MAX_OPEN_REPORTS)),
+			"The capped reporter is told about the %d open reports (%s)" % [ModerationRules.MAX_OPEN_REPORTS, cap_text])
 	var thanks: int = thanked.call()
 	up[0] += 31.0
 	net_a.friends.report(peer_b, ModerationRules.Reason.HARASSMENT)
