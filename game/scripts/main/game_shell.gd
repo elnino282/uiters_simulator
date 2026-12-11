@@ -322,6 +322,7 @@ func handle_back_request() -> bool:
 
 
 func _on_login_offline_requested() -> void:
+	_stop_waiting_for_menu()
 	login_screen.close()
 	net.go_offline()
 	gameplay.modes.release(ModeController.Mode.MENU)
@@ -358,8 +359,24 @@ func _wants_transition(level_id: StringName, spawn_id: StringName) -> bool:
 	return false
 
 
+## The login screen holds the controls from here on. Another overlay may hold them now (a dialogue, ONB-05): MENU is
+## taken as soon as it gives them back, so the player never walks under the login or room screen.
 func _on_connected() -> void:
-	gameplay.modes.request(ModeController.Mode.MENU)
+	if not gameplay.modes.request(ModeController.Mode.MENU) \
+			and not gameplay.modes.mode_changed.is_connected(_take_menu_when_free):
+		gameplay.modes.mode_changed.connect(_take_menu_when_free)
+
+
+## Connected after the systems' own listeners, so they have seen EXPLORE before MENU is taken.
+func _take_menu_when_free(mode: ModeController.Mode) -> void:
+	if mode == ModeController.Mode.EXPLORE and gameplay.modes.request(ModeController.Mode.MENU):
+		_stop_waiting_for_menu()
+
+
+## A room joined, the connection gone or the game offline: nothing waits for the controls any more.
+func _stop_waiting_for_menu() -> void:
+	if gameplay.modes.mode_changed.is_connected(_take_menu_when_free):
+		gameplay.modes.mode_changed.disconnect(_take_menu_when_free)
 
 
 ## An account without a look goes to the character creator first (G4); otherwise straight to the room screen.
@@ -384,6 +401,7 @@ func _player_name() -> String:
 
 
 func _on_room_joined(code: String) -> void:
+	_stop_waiting_for_menu()
 	room_screen.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
 	room_panel.show_room(code)
@@ -415,6 +433,7 @@ func _on_member_count(count: int) -> void:
 
 
 func _on_left_room() -> void:
+	_stop_waiting_for_menu()
 	login_screen.close()
 	wardrobe.close_screens()
 	room_screen.close()
@@ -432,6 +451,7 @@ func _on_left_room() -> void:
 
 ## Xem thử trường (ConnectionScreen): the room panel says the game is offline and that nothing is saved.
 func _on_offline_started() -> void:
+	_stop_waiting_for_menu()
 	minigames.basketball.versus.went_offline()
 	room_panel.show_offline()
 	_room_shown = true

@@ -12,6 +12,8 @@ signal quest_event(kind: StringName, id: StringName)
 
 ## The subject of the court_offer conversation (no node: its choice goes to the guidance).
 const COURT_OFFER := &"court_offer"
+## No interaction this soon after a dialogue closes (GF-09): the E that closed it, pressed again, does not reopen it.
+const REOPEN_DELAY := 0.3
 
 @export var dialogue_box: DialogueBox
 @export var prompt: InteractionPrompt
@@ -51,6 +53,8 @@ var npcs: Node2D
 var _level: LevelFacade
 var _active_target: Interactable = null
 var _transition_locked: bool = false
+## Runs for REOPEN_DELAY after a dialogue closes (in game time).
+var _reopen_wait: SceneTreeTimer
 ## The connections to the bound level, undone by the next bind_level().
 var _links := LevelLinks.new()
 
@@ -85,6 +89,7 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	overlay_map = campus_map if campus_map != null else away_map
 	npcs = level.npcs
 	_links.link(detector.focus_changed, prompt.show_target)
+	prompt.own_labels = player.overhead() if player != null else null
 	_links.link(detector.interaction_requested, _on_interaction_requested)
 	_links.link(prompt.prompt_clicked, _on_prompt_clicked)
 	_links.link(locations.location_entered, _on_location_entered)
@@ -127,6 +132,8 @@ func _unbind_level() -> void:
 
 
 func _on_interaction_requested(target: Interactable) -> void:
+	if _reopen_wait != null and _reopen_wait.time_left > 0.0:
+		return
 	var lines := quest_tracker.dialogue_for(target.subject_id)
 	if lines == null:
 		lines = target.current_dialogue()
@@ -177,6 +184,8 @@ func _on_dialogue_finished(subject_id: StringName) -> void:
 	if is_instance_valid(_active_target):
 		_active_target.finish_interaction()
 	_active_target = null
+	if is_inside_tree():
+		_reopen_wait = get_tree().create_timer(REOPEN_DELAY)
 	modes.release(ModeController.Mode.DIALOGUE)
 	_record(QuestTracker.TALKED_TO, subject_id)
 
@@ -221,6 +230,8 @@ func is_transition_locked() -> bool:
 func _on_mode_changed(mode: ModeController.Mode) -> void:
 	var exploring := mode == ModeController.Mode.EXPLORE and not _transition_locked
 	quest_hud.set_suppressed(mode != ModeController.Mode.EXPLORE)
+	if toast != null:
+		toast.hold(mode == ModeController.Mode.DIALOGUE)
 	if player == null:
 		return
 	player.set_controls_enabled(exploring)

@@ -26,6 +26,10 @@ var major: String = ""
 var _saving_look := false
 ## Milestone rewards waiting until the player is free to see them (not in a minigame or a menu).
 var _pending_rewards: Array[Dictionary] = []
+## Clothes a quest just gave (the polo and the cap, ONB-03): the reward box with Mặc ngay shows them.
+var _pending_wear: Array[ItemDefinition] = []
+## Mặc ngay sent a look to the server and waits for its answer.
+var _wearing := false
 var _just_graduated := false
 
 
@@ -60,6 +64,7 @@ func _init(client: NetClient, gameplay_root: GameplayRoot, wardrobe_ui: Wardrobe
 			gameplay.modes.release(ModeController.Mode.MENU)
 			if open_wardrobe_tab.is_valid():
 				open_wardrobe_tab.call())
+		reward_dialog.wear_requested.connect(wear)
 
 
 func bind_progression(drl_wiring: DrlWiring, daily_wiring: DailyWiring) -> void:
@@ -104,7 +109,7 @@ func notify_items(ids: Array[StringName]) -> void:
 
 
 func flush_rewards_if_free(free: bool) -> void:
-	if free and not _pending_rewards.is_empty():
+	if free and not (_pending_rewards.is_empty() and _pending_wear.is_empty()):
 		show_rewards.call_deferred()
 
 
@@ -135,12 +140,16 @@ func apply_look() -> void:
 		doll.apply(AvatarLook.from_json(avatar_json, doll.catalog))
 
 
-## Shows the waiting milestone rewards once the player explores (G12b): the box holds the game while it is open.
+## Shows the waiting rewards once the player explores (G12b): the box holds the game while it is open.
 func show_rewards() -> void:
-	if reward_dialog == null or _pending_rewards.is_empty() or reward_dialog.visible or not gameplay.modes.is_exploring():
+	if reward_dialog == null or (_pending_rewards.is_empty() and _pending_wear.is_empty()) or reward_dialog.visible \
+			or not gameplay.modes.is_exploring():
 		return
 	if not gameplay.modes.request(ModeController.Mode.MENU):
 		return
+	if not _pending_wear.is_empty():
+		reward_dialog.add_reward(_pending_wear.duplicate(), 0, 0, true)
+		_pending_wear.clear()
 	for reward in _pending_rewards:
 		var items: Array[ItemDefinition] = []
 		for item_id: String in reward.items:
@@ -153,11 +162,37 @@ func show_rewards() -> void:
 		gameplay.modes.release(ModeController.Mode.MENU)
 
 
+## Mặc ngay in the reward box: the items go on the player (an optional kind like the cap too). Online the server checks
+## and stores the look first, as for the wardrobe.
+func wear(items: Array[ItemDefinition]) -> void:
+	if gameplay.player == null:
+		return
+	var doll := gameplay.player.paperdoll()
+	var look := doll.look.duplicate_look() if avatar_json.is_empty() else AvatarLook.from_json(avatar_json, doll.catalog)
+	for item in items:
+		if item.wearable and not item.avatar_option.is_empty():
+			for kind: StringName in AvatarCatalog.KINDS:
+				if doll.catalog.find(kind, item.avatar_option) != null:
+					look.set_id(kind, item.avatar_option)
+	var new_json := look.to_json()
+	if new_json == avatar_json:
+		return
+	if net.is_online():
+		_wearing = true
+		net.save_profile(online.display_name, StringName(major), new_json)
+		return
+	avatar_json = new_json
+	apply_look()
+
+
 func _on_profile_saved(display_name: String, account_major: String, account_avatar_json: String) -> void:
 	avatar_json = account_avatar_json
 	online.display_name = display_name
 	major = account_major
 	apply_look()
+	if _wearing:
+		_wearing = false
+		return
 	if _saving_look or wardrobe.visible:
 		_saving_look = false
 		wardrobe.close()
@@ -167,7 +202,11 @@ func _on_profile_saved(display_name: String, account_major: String, account_avat
 
 
 func _on_profile_refused(reason: LoginRules.Refusal) -> void:
-	# The wardrobe saves when it closes (G12d): a refused look is told in a notice.
+	# The wardrobe saves when it closes (G12d), Mặc ngay at once: a refused look is told in a notice.
+	if _wearing:
+		_wearing = false
+		toast.show_message(LoginRules.refusal_text(reason))
+		return
 	if _saving_look:
 		_saving_look = false
 		wardrobe.show_refusal(LoginRules.refusal_text(reason))
@@ -189,7 +228,8 @@ func _on_progress_received(progress_json: String, account_avatar_json: String) -
 
 
 ## The card brings the lanyard and clothes are worn at once (GDD §2a). Online the server does the same and its look
-## replaces this one; offline this is the only look.
+## replaces this one; offline this is the only look. Clothes also show in the reward box, with Mặc ngay for the ones
+## (the cap) that are not put on by themselves.
 func _on_item_added(item_id: StringName) -> void:
 	if gameplay.player == null:
 		return
@@ -201,6 +241,9 @@ func _on_item_added(item_id: StringName) -> void:
 	var item := gameplay.inventory.definition(item_id)
 	if item != null and item.icon != null and gameplay.modes.current() != ModeController.Mode.MINIGAME:
 		doll.celebrate_item(item.icon)
+	if item != null and item.wearable and reward_dialog != null:
+		_pending_wear.append(item)
+		show_rewards.call_deferred()
 
 
 func _owned_items() -> Array[ItemDefinition]:

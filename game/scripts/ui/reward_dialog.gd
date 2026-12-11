@@ -5,21 +5,34 @@ extends Control
 ## "Nhận vật phẩm"), the milestone line, up to four items in a row (icon, name, fun line, a red "new" dot), a hint and
 ## two buttons: Mở Tủ đồ and Nhận (E or Enter). Several rewards wait in a queue and show one after another. Only a view:
 ## `opened` / `closed` let the shell hold the game, `wardrobe_requested` opens the wardrobe.
+## Clothes a quest gives (the polo and the cap of the first quest, ONB-03) come without a milestone and with a third
+## button, Mặc ngay (`wear_requested`). E and Enter count only OPEN_GUARD after a reward shows, so the key that closed
+## the dialogue before it does not close the box too (GF-09).
 
 signal opened
 signal closed
 signal wardrobe_requested
+## Mặc ngay: put these items on.
+signal wear_requested(items: Array[ItemDefinition])
 
 const RECEIVED := "Nhận vật phẩm"
 const YEAR_UP := "Lên %s!"
 const LINE_FORMAT := "Mốc %d ĐRL · bạn nhận được %d món mới"
+## A reward without a milestone (a quest's clothes).
+const QUEST_LINE_FORMAT := "Bạn nhận được %d món mới"
+const WEAR_TEXT := "Mặc ngay"
+const OPEN_GUARD := 0.3
 const HINT := "Đồ mới đã vào Tủ đồ · chấm đỏ là món chưa xem"
 const MAX_ITEMS := 4
 const BOLD := preload("res://assets/ui/font/be_vietnam_pro_bold.ttf")
 const MILESTONES: DrlMilestoneList = preload("res://data/progression/drl_milestones.tres")
 
-## Rewards waiting: {items: Array[ItemDefinition], badge: int (0 when no year starts), drl: int}.
+## Rewards waiting: {items: Array[ItemDefinition], badge: int (0 when no year starts), drl: int, wear: bool}.
 var _queue: Array[Dictionary] = []
+## The items of the reward on show (for Mặc ngay).
+var _shown_items: Array[ItemDefinition] = []
+var _guard: SceneTreeTimer
+var _wear: Button
 var _title: Label
 var _badge: TextureRect
 var _line: Label
@@ -87,6 +100,13 @@ func _ready() -> void:
 		_close()
 		wardrobe_requested.emit())
 	buttons.add_child(wardrobe)
+	_wear = Button.new()
+	_wear.name = "WearNow"
+	_wear.text = WEAR_TEXT
+	_wear.pressed.connect(func() -> void:
+		wear_requested.emit(_shown_items.duplicate())
+		_next())
+	buttons.add_child(_wear)
 	_ok = Button.new()
 	_ok.name = "Accept"
 	_ok.text = "Nhận"
@@ -98,14 +118,16 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if visible and not event.is_echo() and (event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept")):
 		get_viewport().set_input_as_handled()
-		_next()
+		if _guard == null or _guard.time_left <= 0.0:
+			_next()
 
 
-## Adds a reward to the queue: the item definitions, the year badge (0 when no year starts) and the milestone's ĐRL.
-func add_reward(items: Array[ItemDefinition], badge: int, drl: int) -> void:
+## Adds a reward to the queue: the item definitions, the year badge (0 when no year starts) and the milestone's ĐRL
+## (0 for a quest's reward); `wear` offers Mặc ngay.
+func add_reward(items: Array[ItemDefinition], badge: int, drl: int, wear: bool = false) -> void:
 	if items.is_empty():
 		return
-	_queue.append({"items": items, "badge": badge, "drl": drl})
+	_queue.append({"items": items, "badge": badge, "drl": drl, "wear": wear})
 	if not visible:
 		_show_next()
 		opened.emit()
@@ -137,13 +159,17 @@ func _show_next() -> void:
 		_badge.texture = OverheadLabels.BADGES[clampi(badge, 1, 5)]
 	_title.text = YEAR_UP % ("Năm %d" % badge if badge <= DrlRules.MAX_YEAR else "Tốt nghiệp") if badge > 0 else RECEIVED
 	var items: Array = reward.items
-	_line.text = LINE_FORMAT % [int(reward.drl), items.size()]
+	_shown_items.assign(items)
+	_line.text = LINE_FORMAT % [int(reward.drl), items.size()] if int(reward.drl) > 0 else QUEST_LINE_FORMAT % items.size()
+	_wear.visible = bool(reward.get("wear", false))
 	for child in _row.get_children():
 		_row.remove_child(child)
 		child.queue_free()
 	for item: ItemDefinition in items.slice(0, MAX_ITEMS):
 		_row.add_child(_tile(item))
 	show()
+	if is_inside_tree():
+		_guard = get_tree().create_timer(OPEN_GUARD)
 	_ok.grab_focus.call_deferred()
 
 

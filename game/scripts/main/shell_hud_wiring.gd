@@ -8,6 +8,8 @@ extends RefCounted
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
 const SELF_NAME := "Bạn"
+## The key hints show how to move until the player has walked this far in the session (ONB-01).
+const MOVE_HINT_DISTANCE := 32.0
 
 var gameplay: GameplayRoot
 var online: OnlineScreensWiring
@@ -36,6 +38,8 @@ var minigames: Array = []
 var settings_path: String
 
 var _quest_top: float = 0.0
+## How far the player has walked this session, until MOVE_HINT_DISTANCE.
+var _walked: float = 0.0
 var _chat_holds_menu: bool = false
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 
@@ -64,6 +68,8 @@ func _init(gameplay_root: GameplayRoot, online_wiring: OnlineScreensWiring, ward
 	settings_path = local_settings_path
 	_quest_top = quest_hud.offset_top
 	MobilePlatform.bind_viewport_safe_area(quest_hud, apply_viewport_safe_area)
+	if key_hints is KeyHints:
+		(key_hints as KeyHints).set_move_hint(true)
 
 
 func bind_systems(drl_wiring: DrlWiring, daily_wiring: DailyWiring,
@@ -95,11 +101,22 @@ func refresh_invite_badge() -> void:
 
 
 func bind_level(facade: LevelFacade) -> void:
+	if facade.player != null and _walked < MOVE_HINT_DISTANCE and not facade.player.motion_updated.is_connected(_on_player_motion):
+		facade.player.motion_updated.connect(_on_player_motion)
 	if touch_hud == null:
 		return
 	if facade.detector != null and not facade.detector.focus_changed.is_connected(on_detector_focus_changed):
 		facade.detector.focus_changed.connect(on_detector_focus_changed)
 	on_detector_focus_changed(facade.detector.focus if facade.detector != null else null)
+
+
+## Counts the distance actually walked (a spawn step aside does not count); far enough, the move hint goes.
+func _on_player_motion(_direction: Vector2, actual_velocity: Vector2) -> void:
+	if _walked >= MOVE_HINT_DISTANCE:
+		return
+	_walked += actual_velocity.length() / float(Engine.physics_ticks_per_second)
+	if _walked >= MOVE_HINT_DISTANCE and key_hints is KeyHints:
+		(key_hints as KeyHints).set_move_hint(false)
 
 
 func on_detector_focus_changed(target: Interactable) -> void:
