@@ -715,6 +715,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Tạo nhân vật:** nút xoay, Đi học, Thể thao, Ngẫu nhiên, Tiếp tục và ô nhập tên có vùng chạm tối thiểu 44×44.
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
   màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè. Ô nhập và nút xác nhận cao ít nhất 44 px.
+  Chạm ra ngoài thanh thì thanh đóng và cú chạm đó tới luôn nút bên dưới (gõ tên xong chạm Vào một lần là vào).
   `ChatPanel` cũng neo ở mép trên
   (`top = 8`, log 3 dòng) kèm nút `Gửi`; tiền tố nơi gửi cao 33. Ngăn emoji và ngăn Nói nhanh thay chỗ log.
   Ngăn emoji có hai hàng ô chạm 44×44, tối đa tám cột và tự giảm số cột theo chiều rộng vùng an toàn.

@@ -2,7 +2,8 @@ class_name TouchComposeBar
 extends Control
 ## Floating top compose bar shown when a LineEdit gains focus on touch/mobile screens (Figma A06, A07, A12, A15).
 ## Keeps typing unobstructed above mobile virtual keyboards, mirrors changes live to the bound LineEdit,
-## provides a confirm/send button, and closes when tapping outside the bar.
+## provides a confirm/send button, and closes when tapping outside the bar; that tap then reaches the control under it
+## (type a name, tap Vào once).
 
 signal opened(target: LineEdit)
 signal closed(target: LineEdit)
@@ -22,7 +23,7 @@ var default_top: float = 8.0
 
 var _scrim: ColorRect
 var _panel: PanelContainer
-var _input: LineEdit
+var _field: LineEdit
 var _action: Button
 var _entries: Array[Dictionary] = []
 var _active: LineEdit = null
@@ -59,13 +60,13 @@ func _ready() -> void:
 	row.theme_type_variation = &"UiHStackTight"
 	_panel.add_child(row)
 
-	_input = LineEdit.new()
-	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_input.custom_minimum_size.y = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT
-	_input.context_menu_enabled = false  # its menu is in English
-	_input.text_changed.connect(_on_compose_text_changed)
-	_input.text_submitted.connect(_on_compose_submitted)
-	row.add_child(_input)
+	_field = LineEdit.new()
+	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field.custom_minimum_size.y = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT
+	_field.context_menu_enabled = false  # its menu is in English
+	_field.text_changed.connect(_on_compose_text_changed)
+	_field.text_submitted.connect(_on_compose_submitted)
+	row.add_child(_field)
 
 	_action = Button.new()
 	_action.theme_type_variation = &"OnlinePrimary"
@@ -103,9 +104,9 @@ func open_for(target: LineEdit) -> void:
 	_active_submit = opts.get("on_submit", Callable())
 	_active_bar_top = float(opts.get("bar_top", default_top))
 	_syncing = true
-	_input.text = target.text
-	_input.placeholder_text = target.placeholder_text
-	_input.max_length = target.max_length
+	_field.text = target.text
+	_field.placeholder_text = target.placeholder_text
+	_field.max_length = target.max_length
 	_syncing = false
 	_action.text = str(opts.get("action_text", "Xong"))
 	_vk_was_open = false
@@ -115,8 +116,8 @@ func open_for(target: LineEdit) -> void:
 		_vk_was_open = true
 	_place_bar(vk_px)
 	show()
-	_input.grab_focus()
-	_input.caret_column = _input.text.length()
+	_field.grab_focus()
+	_field.caret_column = _field.text.length()
 	opened.emit(target)
 
 
@@ -127,8 +128,8 @@ func dismiss(release_target_focus: bool = true) -> void:
 	_vk_was_open = false
 	_vk_closed_frames = 0
 	hide()
-	if _input != null and _input.has_focus():
-		_input.release_focus()
+	if _field != null and _field.has_focus():
+		_field.release_focus()
 	if release_target_focus and prev != null and is_instance_valid(prev) and prev.has_focus():
 		prev.release_focus()
 	if prev != null:
@@ -189,8 +190,8 @@ func _on_target_text_changed(new_text: String, target: LineEdit) -> void:
 	if _syncing or _active != target:
 		return
 	_syncing = true
-	_input.text = new_text
-	_input.caret_column = new_text.length()
+	_field.text = new_text
+	_field.caret_column = new_text.length()
 	_syncing = false
 
 
@@ -208,7 +209,7 @@ func _on_compose_submitted(text: String) -> void:
 
 
 func _on_action_pressed() -> void:
-	_commit(_input.text)
+	_commit(_field.text)
 
 
 func _commit(text: String) -> void:
@@ -224,11 +225,27 @@ func _commit(text: String) -> void:
 		target.text_submitted.emit(text)
 	if bool(opts.get("keep_open_on_submit", false)):
 		_syncing = true
-		_input.text = target.text
-		_input.caret_column = _input.text.length()
+		_field.text = target.text
+		_field.caret_column = _field.text.length()
 		_syncing = false
 	else:
 		dismiss(true)
+
+
+## A press outside the bar closes it before the GUI routes the press, so the control under it gets the press (RESP-02).
+## A tap over the edited field itself is left to the scrim: it only closes the bar, without reopening it.
+func _input(event: InputEvent) -> void:
+	if not visible or not _is_press(event):
+		return
+	var pos: Vector2 = event.get("position")
+	if _hits(_panel, pos) or (_active != null and is_instance_valid(_active) and _hits(_active, pos)):
+		return
+	dismiss(true)
+
+
+func _hits(control: Control, pos: Vector2) -> bool:
+	return control.is_visible_in_tree() \
+			and Rect2(Vector2.ZERO, control.size).has_point(control.get_global_transform_with_canvas().affine_inverse() * pos)
 
 
 func _on_backdrop_input(event: InputEvent) -> void:
