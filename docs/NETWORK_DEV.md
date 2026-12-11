@@ -19,15 +19,18 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   room's place. The same screen opens when an open connection drops, or goes silent: the server sends each logged-in
   player a keepalive every 5 s (`NetServer.KEEPALIVE_SECONDS`, protocol 21), and a client that hears none for 15 s
   (`NetClient.SILENCE_SECONDS`) while the game loop runs closes the connection (NET-13). A player who was logged in and in a room is then
-  put back without asking: the screen says "Đang kết nối lại… (lần n/4)" while the game connects again (after 1, 2, 4
-  and 8 seconds), logs in again (with the session token the server issued after a Google login, kept in memory; a dev login keeps its
+  put back without asking: the screen counts down "Kết nối lại sau n giây… (lần k/8)" while the game connects again
+  (after 1, 2, 4, 8, 15, 30, 30 and 30 seconds, two minutes in all, so that a server restart or a deploy is ridden out;
+  NET-08; on the Web the browser's `online` event tries at once), logs in again (with the session token the server issued after a Google login, kept in memory; a dev login keeps its
   name) and joins the same room (a
   private room by its code, the shared room wherever there is a place). A private room whose last member's connection
   ended stays open for 60 s, so that member can come back to it. A player inside a building stays on its floor where it
   stood: the client keeps the level, sends it again on joining, and the server takes the first position reported there
   (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
-  screen or the room screen takes over (the room screen says why); after the fourth failed attempt Thử lại is the
-  player's again.
+  screen or the room screen takes over (the room screen says why), except ALREADY_ONLINE: the server may still list the
+  old connection until it notices it is gone, so the screen says "Phiên trước của bạn chưa đóng, đang thử lại…" and the
+  login is tried again every 2 s for as long. After the eighth failed attempt Thử lại is the player's again, and picks
+  the session up the same way (same room, floor and place).
 - **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build and the
   `Android Hosted` app sign in with any Google account (PD-100). A desktop build cannot show Google's sign-in, so it logs in with a
   name, and only on a server started with `--dev-login`. The server keeps one account per Google account in SQLite

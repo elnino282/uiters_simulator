@@ -49,11 +49,18 @@ switch_to() {
 	log "current -> $ver"
 }
 
-# Switch, recreate the stack and check it. Not left to `set -e`: a Compose error must reach the caller's way back too.
+# Switch, recreate the server and Caddy and check them. Not left to `set -e`: a Compose error must reach the caller's way
+# back too. cloudflared keeps running (NET-08): recreating it too dropped every player's tunnel connection and added
+# its own reconnect to the outage. The second `up` only starts what is not running (cloudflared on a first deploy, when
+# COMPOSE_PROFILES has "public") or what changed. The outage, from stopping the old server to a healthy new one, is
+# logged.
 bring_up() {
+	local started=$SECONDS
 	switch_to "$1"
-	compose up -d --force-recreate --remove-orphans || { log "docker compose up failed for $1"; return 1; }
-	check_health "$1"
+	compose up -d --force-recreate --no-deps server caddy || { log "docker compose up failed for $1"; return 1; }
+	compose up -d --remove-orphans || { log "docker compose up failed for $1"; return 1; }
+	check_health "$1" || return 1
+	log "outage: $((SECONDS - started))s from stopping the server to $1 healthy"
 }
 
 container_health() {
@@ -97,11 +104,11 @@ status_fresh() {
 # Healthy containers, /healthz, the page, the served VERSION and a WebSocket upgrade on /ws.
 check_health() {
 	local ver="$1" i
-	for i in $(seq 1 30); do
+	for i in $(seq 1 60); do
 		if [[ "$(container_health server)" == healthy && "$(container_health caddy)" == healthy ]]; then
 			break
 		fi
-		sleep 2
+		sleep 1
 	done
 	[[ "$(container_health server)" == healthy ]] || { log "server is $(container_health server)"; return 1; }
 	[[ "$(container_health caddy)" == healthy ]] || { log "caddy is $(container_health caddy)"; return 1; }

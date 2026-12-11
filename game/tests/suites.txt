@@ -33,6 +33,7 @@ suite | 1 | --fixed-fps 60 --script res://tests/auth_test.gd | Accounts (Google 
 suite | 3 | --fixed-fps 60 --script res://tests/login_screen_test.gd | Login screen and logging in from the shell (G3)
 suite | 4 | --fixed-fps 60 --script res://tests/session_test.gd | Remembered login, Đổi phòng and Đăng xuất in the shell (PD-088)
 suite | 8 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Connection screen (server unreachable or lost, retry, picking a lost connection up, also on Tòa C floor 2, a ban ends at the login screen, a minigame round pauses and keeps its open round, NET-06, look around offline)
+suite | 2 | --fixed-fps 60 --script res://tests/connection_wiring_test.gd | Picking a lost connection up for two minutes (countdown, online again, Thử lại, the old session not closed yet; NET-08)
 suite | 2 | --fixed-fps 60 --script res://tests/ui_audio_test.gd | UI sounds (cues, one per frame, watched buttons, shell events, a door thumps but a stair or a lift does not; AUD-02)
 suite | 3 | --fixed-fps 60 --script res://tests/pixel_scale_test.gd | Pixel scale (whole numbers from 2x up, a fraction below)
 suite | 1 | --fixed-fps 60 --script res://tests/avatar_test.gd | Avatars (catalog, look, paperdoll, student NPCs, majors, G4)

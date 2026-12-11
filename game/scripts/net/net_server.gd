@@ -52,7 +52,8 @@ const KEEPALIVE_SECONDS := 5.0
 ## Players per room (tests lower it).
 @export var max_players: int = RoomRules.MAX_PLAYERS
 ## Seconds an emptied private room stays open after its last member's connection ended: the client connects again,
-## logs in again and joins the same code within about 25 s (ConnectionWiring); a friend may come in meanwhile too.
+## logs in again and joins the same code (ConnectionWiring, which tries for about two minutes); a friend may come in
+## meanwhile too.
 @export var empty_room_grace: float = 60.0
 ## How many shared rooms ("UIT", "UIT2"…) may be open at once.
 @export var max_public_rooms: int = RoomRules.MAX_PUBLIC_ROOMS
