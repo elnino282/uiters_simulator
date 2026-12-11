@@ -76,6 +76,12 @@ func set_reconnecting(text: String) -> void:
 	_status.text = text
 
 
+## A login that waited here got no answer in time (UI-02): the buttons come back and the status row says `text`.
+func show_no_answer(text: String) -> void:
+	set_busy(false)
+	_status.text = text
+
+
 func title_text() -> String:
 	return _title.text
 

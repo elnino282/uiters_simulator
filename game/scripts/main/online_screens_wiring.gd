@@ -5,6 +5,16 @@ extends RefCounted
 ## the room screen follows until a room is joined. Đăng xuất (room screen, Cài đặt) ends the session and goes to the
 ## title screen; Đổi phòng (Cài đặt) opens the room screen over the game, with Quay lại. The shell keeps the account's
 ## look and the character creator, and opens the room screen through open_rooms().
+## No screen waits for the server for ever (UI-02): a login, a saved session, a room or a new character that gets no
+## answer within ANSWER_SECONDS gives the buttons back with NO_ANSWER. A saved session waits on the connection screen
+## (Đang đăng nhập…), whose Thử lại then connects again and Xem thử trường goes on without a server. An answer that comes
+## later still counts. Cài đặt on the login and room screens opens the settings page over them (MENU-03).
+
+enum Wait { NONE, LOGIN, SESSION, ROOM, PROFILE }
+
+## How long a screen waits for the server's answer before it gives its buttons back.
+const ANSWER_SECONDS := 15.0
+const NO_ANSWER := "Máy chủ chưa trả lời. Thử lại?"
 
 var net: NetClient
 var session: SessionWiring
@@ -24,6 +34,15 @@ var refresh_hud: Callable
 var logout_scene: String = PauseMenu.TITLE_SCENE
 ## The account's display name: the room screen opens with it and a join or a new room sends it.
 var display_name: String = ""
+## The character creator (set by the shell through bind_character()).
+var character_screen: CharacterScreen
+## ANSWER_SECONDS; tests shorten it.
+var answer_seconds: float = ANSWER_SECONDS
+## What waits for the server's answer now, and the count that tells a stale timer from the current one.
+var _wait := Wait.NONE
+var _wait_id: int = 0
+## True while the connection screen shows for a saved session (until its answer or a lost connection).
+var _session_shown := false
 ## The server's last auth_info, [dev_login, client_id]: the login screen opens with it when a resume stops.
 var _auth_info: Array = []
 ## True while the room screen is open over a room the player is still in (Đổi phòng).
@@ -40,12 +59,30 @@ func _init(client: NetClient, session_wiring: SessionWiring, login: LoginScreen,
 	settings_path = local_settings_path
 	net.auth_info.connect(_on_auth_info)
 	net.login_refused.connect(_on_login_refused)
-	login_screen.dev_login_requested.connect(net.login_dev)
-	login_screen.token_received.connect(net.login_google)
+	login_screen.dev_login_requested.connect(func(name: String) -> void:
+		_begin_wait(Wait.LOGIN)
+		net.login_dev(name))
+	login_screen.token_received.connect(func(token: String) -> void:
+		_begin_wait(Wait.LOGIN)
+		net.login_google(token))
+	login_screen.settings_requested.connect(open_settings)
+	room_screen.settings_requested.connect(open_settings)
 	net.room_info.connect(room_screen.set_room_info)
+	net.join_refused.connect(func(_reason: RoomRules.Refusal) -> void: _answered([Wait.ROOM]))
 	net.join_refused.connect(room_screen.show_refusal)
-	net.room_joined.connect(func(_code: String) -> void: _switching_room = false)
-	net.disconnected.connect(func() -> void: _switching_room = false)
+	net.logged_in.connect(func(_name: String, _major: String, _is_new: bool, _look: String) -> void:
+		_answered([Wait.LOGIN, Wait.SESSION]))
+	net.room_joined.connect(func(_code: String) -> void:
+		_answered([Wait.ROOM])
+		_switching_room = false)
+	net.profile_saved.connect(func(_name: String, _major: String, _look: String) -> void: _answered([Wait.PROFILE]))
+	net.profile_refused.connect(func(_reason: LoginRules.Refusal) -> void: _answered([Wait.PROFILE]))
+	net.disconnected.connect(func() -> void:
+		_switching_room = false
+		# The connection screen, if it shows, is ConnectionWiring's from here on.
+		_session_shown = false
+		_wait = Wait.NONE
+		_wait_id += 1)
 	room_screen.join_requested.connect(_on_join_requested)
 	room_screen.create_requested.connect(_on_create_requested)
 	room_screen.logout_requested.connect(logout)
@@ -55,6 +92,68 @@ func _init(client: NetClient, session_wiring: SessionWiring, login: LoginScreen,
 func bind_connection(wiring: ConnectionWiring) -> void:
 	connection = wiring
 	connection.resume_stopped.connect(_on_resume_stopped)
+
+
+func bind_character(screen: CharacterScreen) -> void:
+	character_screen = screen
+	character_screen.profile_submitted.connect(func(_name: String, _major: StringName, _look: String) -> void:
+		_begin_wait(Wait.PROFILE))
+
+
+## Cài đặt on the login or room screen: the settings page over it, without the menu's other tabs (MENU-03). Closing it
+## leaves the player on the same screen.
+func open_settings() -> void:
+	if menu == null or menu.menu.visible:
+		return
+	menu.open_over_screens(GameMenu.Tab.SETTINGS)
+	if not menu.menu.closed.is_connected(_on_settings_closed):
+		menu.menu.closed.connect(_on_settings_closed, CONNECT_ONE_SHOT)
+
+
+## True while the settings page shows over the login or room screen.
+func is_settings_open() -> bool:
+	return menu != null and menu.menu.visible and (login_screen.visible or room_screen.visible)
+
+
+func _on_settings_closed() -> void:
+	if login_screen.visible:
+		login_screen.settings_closed()
+
+
+func _begin_wait(kind: Wait) -> void:
+	_wait = kind
+	_wait_id += 1
+	var id := _wait_id
+	room_screen.get_tree().create_timer(answer_seconds).timeout.connect(func() -> void:
+		if id == _wait_id:
+			_on_no_answer())
+
+
+## The server answered one of `kinds`: what waited for it stops waiting. The connection screen of a saved session
+## closes even when the answer came after it said there was none.
+func _answered(kinds: Array) -> void:
+	if Wait.SESSION in kinds and _session_shown:
+		_session_shown = false
+		connection.close_waiting()
+	if _wait in kinds:
+		_wait = Wait.NONE
+		_wait_id += 1
+
+
+func _on_no_answer() -> void:
+	var kind := _wait
+	_wait = Wait.NONE
+	match kind:
+		Wait.LOGIN:
+			login_screen.show_no_answer(NO_ANSWER)
+		Wait.SESSION:
+			if connection != null:
+				connection.show_no_answer(NO_ANSWER)
+		Wait.ROOM:
+			room_screen.show_no_answer(NO_ANSWER)
+		Wait.PROFILE:
+			if character_screen != null:
+				character_screen.show_refusal(NO_ANSWER)
 
 
 func open_rooms(name: String) -> void:
@@ -121,12 +220,17 @@ func _on_auth_info(dev_login: bool, client_id: String) -> void:
 	if connection != null and connection.is_resuming() and connection.resume_login():
 		return
 	if session.try_saved():
+		_begin_wait(Wait.SESSION)
+		if connection != null:
+			_session_shown = true
+			connection.show_waiting(LoginScreen.WAITING)
 		return
 	login_screen.open(dev_login, client_id, LocalSettings.new(settings_path).display_name())
 
 
 ## A refused saved session is forgotten and the login screen opens; only a reason worth telling is shown there.
 func _on_login_refused(reason: LoginRules.Refusal) -> void:
+	_answered([Wait.LOGIN, Wait.SESSION])
 	if session.is_trying():
 		session.refused(reason)
 		if _auth_info.size() == 2:
@@ -151,10 +255,12 @@ func _on_resume_stopped(at_login: bool, refusal: RoomRules.Refusal) -> void:
 func _on_join_requested(name: String, code: String) -> void:
 	LocalSettings.new(settings_path).set_display_name(name)
 	display_name = name
+	_begin_wait(Wait.ROOM)
 	net.join(name, code)
 
 
 func _on_create_requested(name: String, listed: bool) -> void:
 	LocalSettings.new(settings_path).set_display_name(name)
 	display_name = name
+	_begin_wait(Wait.ROOM)
 	net.create_room(name, listed)

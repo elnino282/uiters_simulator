@@ -85,10 +85,12 @@ func map_side() -> MapSide:
 	return _map_side as MapSide
 
 
-## Opens the page of `tab` (Bạn bè, Sổ tay or Cài đặt).
-func open(tab: Tab) -> void:
+## Opens the page of `tab` (Bạn bè, Sổ tay or Cài đặt); `alone` hides the tab bar (Cài đặt over the online screens,
+## MENU-03, where the other tabs have nothing to show).
+func open(tab: Tab, alone: bool = false) -> void:
 	over_map = false
 	_select(tab)
+	_tabs.visible = not alone
 	_overlay.show()
 	_map_side.hide()
 	for key: Tab in _pages:
@@ -100,6 +102,7 @@ func open(tab: Tab) -> void:
 func show_over_map() -> void:
 	over_map = true
 	_select(Tab.MAP)
+	_tabs.show()
 	_overlay.hide()
 	for key: Tab in _pages:
 		_pages[key].hide()

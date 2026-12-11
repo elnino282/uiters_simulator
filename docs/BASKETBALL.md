@@ -74,7 +74,8 @@
 - **Điểm trên server** (G6b): online, một lượt Arcade được mở trên server khi đứng ở sân, bản tóm tắt được kiểm rồi lưu
   (`basketball_shootout`). Menu sân hiện kỷ lục, người dẫn đầu tuần và số người "Đang xem"; màn kết quả có BXH
   **Tuần này / Mọi lúc**. 20 quả vào trong một lượt mở khóa **băng đô**. Phản hồi của lượt trước đến muộn không đổi màn
-  kết quả của lượt sau. Offline không lưu gì.
+  kết quả của lượt sau. Offline không lưu gì. Chờ server quá 6 giây thì dòng "Đang lưu…" đổi thành "Chưa xác nhận lưu";
+  trả lời đến muộn vẫn được tính.
 - **Tiến bộ trên màn kết quả** (chỉ online, sau khi server lưu lượt): cạnh "Vào rổ" hiện **"Lượt trước 5/12"** (số quả
   vào / số cú ném của lượt Arcade đã lưu ngay trước đó; lượt đầu tiên không hiện). Nếu hôm nay có thử thách ngày của
   Ném bóng (kể cả thử thách Giáng sinh), dưới thanh Băng đô có một dòng tiến độ sau lượt này, ví dụ **"Thử thách: 4/5
@@ -115,6 +116,9 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
 - **Bóng bật ra:** cú ném đã chạm vành hoặc bảng thì tranh được ngay và không tính là chặn. Chỉ khi bóng đang rơi trong
   lòng vành thì chưa ai được chạm.
 - Trận với NPC không tính Elo. Bạn bè 1v1 tính Elo (mục 4.6). Rời trận tính thua.
+- Online, trận với NPC được lưu là `versus_npc`; thẻ kết quả nói "Đang lưu…", rồi "Máy chủ đã nhận kết quả" khi server
+  trả lời, hoặc "Chưa xác nhận lưu" sau 6 giây không có trả lời (trả lời đến muộn vẫn được tính); offline thì "Ngoại
+  tuyến · kết quả không lưu".
 - Đòn của hai người trong cùng một tick được xét sau khi cả hai đã di chuyển, nên ghế 0 và ghế 1 như nhau.
 
 ### 4.2 Điều khiển

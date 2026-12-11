@@ -100,6 +100,14 @@ func open(tab: GameMenu.Tab) -> bool:
 	return true
 
 
+## The page of `tab` alone over the online screens (Cài đặt from the login or room screen, MENU-03): those screens
+## keep the controls, so it takes no mode, and the tab bar is hidden. Closing it shows the screen under it again.
+func open_over_screens(tab: GameMenu.Tab) -> void:
+	if fill_page.is_valid():
+		fill_page.call(tab)
+	menu.open(tab, true)
+
+
 ## Closes the menu, whichever tab is open.
 func close() -> void:
 	if wardrobe.visible:

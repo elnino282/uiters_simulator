@@ -40,6 +40,8 @@ var player_look: Callable
 var settings: LocalSettings
 var _chapters_done: Array = []
 var _net: NetClient
+## Matches sent to the server and not answered yet: only the answer to the last one is shown (UI-06).
+var _unanswered: int = 0
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -50,6 +52,9 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 ## Online, each match against the computer is reported to the server (ServerScores, NpcMatchScoreGame).
 func bind_net(net: NetClient) -> void:
 	_net = net
+	if not net.round_result.is_connected(_on_round_result):
+		net.round_result.connect(_on_round_result)
+		net.connected.connect(_forget_unanswered)
 
 
 func is_open() -> bool:
@@ -128,15 +133,34 @@ func _start_match() -> void:
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	if _net != null:
+	var online := _net != null and _net.is_online()
+	if online:
+		_unanswered += 1
 		_net.finish_round(NpcMatchScoreGame.FOOTBALL, summary)
 	var looks: Array = (screen as FootballVersusScreen).team_looks if screen is FootballVersusScreen else []
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
+	result.call(&"show_sent", online)
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
 	result.call(&"focus_default")
+
+
+## A new connection: answers to matches sent before it will not come.
+func _forget_unanswered() -> void:
+	_unanswered = 0
+
+
+## The server's answer to a match (UI-06). Another minigame's, an earlier match's, or one that comes once the result is
+## closed is not shown.
+func _on_round_result(answer: Dictionary) -> void:
+	if str(answer.get("game", "")) != NpcMatchScoreGame.FOOTBALL \
+			or int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
+		return
+	_unanswered = maxi(_unanswered - 1, 0)
+	if _unanswered == 0 and is_instance_valid(screen) and screen is VersusResult:
+		(screen as VersusResult).show_saved(answer)
 
 
 ## Học chơi: the chapter screen.

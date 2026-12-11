@@ -408,6 +408,13 @@ layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Quay lại"
 
+[node name="Settings" type="Button" parent="TopActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Cài đặt"
+
 [node name="Logout" type="Button" parent="TopActions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 22)

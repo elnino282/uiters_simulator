@@ -5,6 +5,8 @@ extends Control
 ## the Băng đô (20 makes in one round, or "Đã mở khóa Băng đô!"), Chơi lại and Rời sân. Right, the leaderboard (G6b):
 ## Tuần này / Mọi lúc, the top five with the player's own row lit (and its rank below when outside the five), and a
 ## status line while the server saves and loads, or when the round was not saved. Offline it says scores are not saved.
+## With no answer after VersusResult.CONFIRM_SECONDS "Đang lưu…" becomes "Chưa xác nhận lưu" (UI-06); a later answer
+## still counts.
 ## Online, once saved: "Lượt trước 5/12" beside the makes (the player's round before, from the server's answer), and
 ## one line for today's Ném bóng challenge (PD-070) after this round: "Thử thách: 4/5 quả", or "Xong thử thách" when
 ## this round finished it (show_challenge, from the daily list the server sends after the round).
@@ -33,6 +35,7 @@ const CHALLENGE_DONE_FORMAT := CHALLENGE_DONE + " · %d/%d %s"
 const CHALLENGE_UNITS := {&"makes": "quả", &"best_streak": "quả liên tiếp", &"rounds": "lượt"}
 const SPOT_FORMAT := "%s: vào %d/%d"
 const SAVING := "Đang lưu…"
+const UNCONFIRMED := "Chưa xác nhận lưu"
 const LOADING := "Đang tải…"
 const OFFLINE := "Ngoại tuyến · điểm không lưu"
 const EMPTY := "Chưa có ai trên bảng"
@@ -124,6 +127,14 @@ func show_weak_spot(spot_name: String, makes: int, tries: int) -> void:
 func show_online(online: bool) -> void:
 	(%Status as Label).text = SAVING if online else OFFLINE
 	(%Tabs as Control).visible = online
+	if online and is_inside_tree():
+		get_tree().create_timer(VersusResult.CONFIRM_SECONDS).timeout.connect(give_up_waiting)
+
+
+## No answer yet: the status line stops saying it is saving.
+func give_up_waiting() -> void:
+	if (%Status as Label).text == SAVING:
+		(%Status as Label).text = UNCONFIRMED
 
 
 ## The server's answer for this round (ServerScores.finish_round).
