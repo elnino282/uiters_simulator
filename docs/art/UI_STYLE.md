@@ -334,8 +334,9 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
 
 Hai tab đầu của menu (GDD #14), là hai trang của cùng một màn (`WardrobeScreen`) nên đổi qua lại không lưu trang phục hai
 lần. Esc mở Thẻ SV, I mở thẳng Tủ đồ; I hoặc Esc đóng màn.
-- **Thanh tab** (x 31, đứng trên mép trên của bảng ở y 52): `MenuTabBar`, 6 tab "Thẻ SV · Tủ đồ · Bản đồ · Bạn bè · Sổ tay ·
-  Cài đặt" (tab chọn `#eee5cf`, tab thường `#dfbf8a`). Góc phải: phím "Esc" và chữ "Đóng".
+- **Thanh tab** (x 31, đứng trên mép trên của bảng ở y 52, rộng tới x 420): `MenuTabBar`, 6 tab "Thẻ SV · Tủ đồ · Bản đồ ·
+  Bạn bè · Sổ tay · Cài đặt" (tab chọn `#eee5cf`, tab thường `#dfbf8a`). Trên máy tính mỗi tab có phím của nó phía trước
+  ("1 Thẻ SV" … "6 Cài đặt"; phím 1–6 đổi tab khi menu mở), trên cảm ứng chỉ có tên. Góc phải: phím "Esc" và chữ "Đóng".
 - **Bảng** `OnlinePanel` từ (25, 52) tới (615, 352); nội dung 560×270.
 
 #### Trang Thẻ SV
@@ -580,15 +581,19 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 | Trạng thái | Nền | Chữ | Viền | Khác |
 |---|---|---|---|---|
 | Thường | `#dfbf8a` | `#3f3f55` | ngoài `#222034` 1 px + trong `#674c3b` | – |
-| Focus / hover | `#e5ac69` | `#222034` | như thường | con trỏ ▸ `#222034` bên trái nhãn |
+| Hover | `#e5ac69` | `#222034` | như thường | – |
+| Focus (bàn phím) | như trạng thái đang có | `#222034` | thêm viền trong 1 px `#222034`, cách mép 2 px | nút menu: con trỏ ▸ `#222034` bên trái nhãn |
 | Nhấn | `#c49a6c` | `#222034` | như thường | nhãn dịch xuống 1 px khi giữ |
 | Khóa | `#c7c7b3` | `#696a6a` | `#9b9c91` (không có viền `#222034`) | không nhận bấm |
 
-- Focus không chỉ dựa vào màu: luôn có con trỏ ▸. Bàn phím/tay cầm và chuột dùng chung trạng thái focus.
+- Focus không chỉ dựa vào màu và tách khỏi hover: một viền mực 1 px vẽ chồng lên trạng thái đang có (thường, hover,
+  nhấn, khóa), nên nút đang focus và nút dưới chuột nhìn khác nhau.
 - Nút khóa có thể nhận focus để đọc lý do khóa; khi đó vẫn giữ màu khóa và chỉ thêm ▸.
-- Theme hiện tại: mỗi trạng thái là một `StyleBoxFlat`, nên `Button` thường chỉ có viền 1 px `#222034`. Nút menu
-  dùng `UiMenuButton` (`scripts/ui/ui_menu_button.gd`): vẽ thêm viền trong 1 px `#674c3b` và con trỏ ▸, và giữ
-  màu khóa khi có focus. Style `focus` của theme vẫn đục vì `Button` thường cần nó làm nền focus.
+- Theme hiện tại: mỗi trạng thái là một `StyleBoxFlat`, nên `Button` thường chỉ có viền 1 px `#222034`. Style `focus`
+  của theme là `focus_ring` (không nền, viền 1 px `#222034`, `expand_margin` −2) cho `Button`, `OnlineButton`,
+  `OnlinePrimary`, `LineEdit`, `AvatarSlotButton`, `EmoteSlot`; ô màu `AvatarSwatch` tô kín bên trong nên viền của nó
+  nằm ngoài, cách 1 px (`focus_ring_swatch`). Nút menu dùng `UiMenuButton` (`scripts/ui/ui_menu_button.gd`): bỏ style
+  `focus`, tự tô nền focus, vẽ thêm viền trong 1 px `#674c3b` và con trỏ ▸, và giữ màu khóa khi có focus.
 
 ## 8. Độ tương phản tối thiểu
 

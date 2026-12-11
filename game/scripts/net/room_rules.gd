@@ -3,11 +3,13 @@ extends RefCounted
 ## Room rules shared by the server and the room screen (G2b, PD-047): the shared room "UIT", private rooms with a
 ## 6-character code, at most 20 players, and the display name a player types before joining. When "UIT" is full the
 ## shared room continues in "UIT2", "UIT3"… (public_code): a player asks for the shared room and the server picks the
-## first one with a free place. The server also refuses a name with a blocked word, posing as the chat's system sender
-## or mixing Latin letters with look-alike Cyrillic or Greek ones (is_allowed_name, SEC-04), and a name another member of
-## the room already has (is_taken). Pure functions.
+## first one with a free place where no other member has the player's name (is_taken: a second "Huy" lands in "UIT2").
+## The server also refuses a name with a blocked word, posing as the chat's system sender or mixing Latin letters with
+## look-alike Cyrillic or Greek ones (is_allowed_name, SEC-04), and, as NAME_TAKEN, a name another member of a private
+## room (or of every shared room) already has. Pure functions.
 
-enum Refusal { NONE, BAD_NAME, BAD_CODE, NO_SUCH_ROOM, FULL, NOT_LOGGED_IN }
+## NAME_TAKEN is last so the values before it keep their numbers.
+enum Refusal { NONE, BAD_NAME, BAD_CODE, NO_SUCH_ROOM, FULL, NOT_LOGGED_IN, NAME_TAKEN }
 
 const PUBLIC_CODE := "UIT"
 const CODE_LENGTH := 6
@@ -25,13 +27,11 @@ const REFUSAL_TEXT := {
 	Refusal.NO_SUCH_ROOM: "Không có phòng nào mang mã này",
 	Refusal.FULL: "Phòng đã đủ 20 người",
 	Refusal.NOT_LOGGED_IN: "Cần đăng nhập trước khi vào phòng",
+	Refusal.NAME_TAKEN: "Tên đã có người dùng trong phòng",
 }
 ## What BAD_NAME means for a name of the right form: the server refused it by is_allowed_name (the client has no word list).
 const NOT_ALLOWED_TEXT := "Tên có từ cấm hoặc giả tên Hệ thống"
 const MIXED_TEXT := "Tên không được trộn chữ Latin với chữ Kirin, Hy Lạp"
-## The server refused the name because someone in the room has it (is_taken); the room screen can tell only for the
-## shared room, whose names it has (name_refusal_text).
-const TAKEN_TEXT := "Tên đã có người dùng trong phòng"
 
 static var _name_pattern: RegEx
 
@@ -131,14 +131,12 @@ static func is_taken(name: String, names: PackedStringArray) -> bool:
 	return false
 
 
-## The text for a BAD_NAME refusal of `name`: the form rule, MIXED_TEXT, TAKEN_TEXT when one of `taken` (the names known
-## to be in the room asked for) has it, or else NOT_ALLOWED_TEXT.
-static func name_refusal_text(name: String, taken: PackedStringArray = PackedStringArray()) -> String:
+## The text for a BAD_NAME refusal of `name`: the form rule, MIXED_TEXT, or else NOT_ALLOWED_TEXT. A name someone in
+## the room has is refused as NAME_TAKEN, which has its own text.
+static func name_refusal_text(name: String) -> String:
 	if not is_valid_name(name):
 		return refusal_text(Refusal.BAD_NAME)
-	if is_mixed_script(name):
-		return MIXED_TEXT
-	return TAKEN_TEXT if is_taken(name, taken) else NOT_ALLOWED_TEXT
+	return MIXED_TEXT if is_mixed_script(name) else NOT_ALLOWED_TEXT
 
 
 ## Why a join is refused, or NONE.

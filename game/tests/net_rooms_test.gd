@@ -2,8 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/net_rooms_test.gd
 ## G2b rooms (PD-047): RoomRules, then a real server and five clients in one process: the shared room "UIT", a
 ## private room created and joined by its code, wrong codes and names, a full room, rooms that do not see each other,
-## member counts, a private room freed when its last member leaves, and a repeated room_ready that spawns nothing
-## (NET-02).
+## member counts, a private room freed when its last member leaves, a second player with the same name placed in the
+## next shared room (SEC-04) and a repeated room_ready that spawns nothing (NET-02).
 
 var server: NetServer
 var clients: Array = []
@@ -13,6 +13,7 @@ func run_tests() -> void:
 	_test_rules()
 	await _test_rooms()
 	await _test_overflow()
+	await _test_same_name()
 	await _test_room_ready_twice()
 
 
@@ -59,7 +60,7 @@ func _test_rules() -> void:
 		check(not RoomRules.is_taken(other, room), "A different name is free: " + other)
 	check_eq(RoomRules.name_refusal_text("He thong"), RoomRules.NOT_ALLOWED_TEXT, "A well-formed refused name says why")
 	check_eq(RoomRules.name_refusal_text("\u0397uy"), RoomRules.MIXED_TEXT, "a mixed-script one says it mixes scripts")
-	check_eq(RoomRules.name_refusal_text("lan", room), RoomRules.TAKEN_TEXT, "and one a known member has says it is taken")
+	check_eq(RoomRules.refusal_text(RoomRules.Refusal.NAME_TAKEN), "Tên đã có người dùng trong phòng", "A taken name says it is taken")
 	check_eq(RoomRules.name_refusal_text("x"), RoomRules.refusal_text(RoomRules.Refusal.BAD_NAME), "and a badly formed one gives the form")
 	for reason in [RoomRules.Refusal.BAD_NAME, RoomRules.Refusal.BAD_CODE, RoomRules.Refusal.NO_SUCH_ROOM, RoomRules.Refusal.FULL]:
 		check(not RoomRules.refusal_text(reason).is_empty(), "Every refusal has a message")
@@ -147,16 +148,14 @@ func _test_rooms() -> void:
 	check(await _wait(func() -> bool: return refusals.size() == 5), "A name with a blocked word is refused")
 	check_eq(refusals[4][0] if refusals.size() > 4 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
 	check(net_d.room == null, "D is in no room after refusals")
-	# SEC-04: a name a member of the room has, after folding, is refused (BAD_NAME); a mixed-script name too.
-	net_d.join("LAN", RoomRules.PUBLIC_CODE)
-	check(await _wait(func() -> bool: return refusals.size() == 6), "A's name in capitals is refused in UIT")
-	check_eq(refusals[5][0] if refusals.size() > 5 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	# SEC-04: a name a member of a private room has, after folding, is refused as taken; a mixed-script name as a bad
+	# name. (The shared room places a taken name in the next shared room: _test_same_name.)
 	net_d.join("chi", code)
-	check(await _wait(func() -> bool: return refusals.size() == 7), "C's name is refused in C's private room")
-	check_eq(refusals[6][0] if refusals.size() > 6 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	check(await _wait(func() -> bool: return refusals.size() == 6), "C's name is refused in C's private room")
+	check_eq(refusals[5][0] if refusals.size() > 5 else -1, RoomRules.Refusal.NAME_TAKEN, "with 'name taken', not 'bad name'")
 	net_d.join("\u0397uy", RoomRules.PUBLIC_CODE)
-	check(await _wait(func() -> bool: return refusals.size() == 8), "A mixed-script name (Greek Η) is refused")
-	check_eq(refusals[7][0] if refusals.size() > 7 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	check(await _wait(func() -> bool: return refusals.size() == 7), "A mixed-script name (Greek Η) is refused")
+	check_eq(refusals[6][0] if refusals.size() > 6 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
 	check(net_d.room == null, "D is still in no room")
 
 	# A full room (max_players = 3 in this test).
@@ -241,6 +240,44 @@ func _test_overflow() -> void:
 		await _wait(func() -> bool: return server.members("UIT2").size() < before)
 	check(await _wait(func() -> bool: return server.lobby.room("UIT2") == null), "The empty overflow room is closed")
 	check(server.lobby.room("UIT") != null, "UIT stays")
+	NetTestSupport.cleanup(server, clients)
+	await ticks(2)
+
+
+## SEC-04 with the shared room (owner's review of #276): a second player with a name someone in UIT has is not
+## refused but placed in UIT2, as the overflow places a player when UIT is full; a third goes to UIT3; each room keeps
+## unique names. Only when every shared room has the name is the player refused, as NAME_TAKEN.
+func _test_same_name() -> void:
+	clients.clear()
+	server = NetTestSupport.start_server(self, 3)
+	server.max_public_rooms = 3
+	var nets: Array[NetClient] = []
+	for index in 5:
+		var client: Dictionary = NetTestSupport.make_client(self, "Same%d" % index)
+		clients.append(client)
+		nets.append(client.net as NetClient)
+		nets[index].connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return nets.all(func(net: NetClient) -> bool: return net.is_online())), "Five clients connect")
+	for index in 5:
+		check(await NetTestSupport.login(self, clients[index], "Khach " + "FGHJK"[index]), "Client %d logs in" % index)
+	nets[0].join("Huy", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[0].room_code == "UIT"), "The first Huy joins UIT")
+	var refusals := record(nets[1].join_refused)
+	nets[1].join("HUY", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[1].room_code == "UIT2"), "A second Huy (in capitals) is placed in UIT2, though UIT has places")
+	check(refusals.is_empty(), "and is not refused")
+	nets[2].join("Lan", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[2].room_code == "UIT"), "Another name still fills UIT first")
+	nets[3].join("Huy", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return nets[3].room_code == "UIT3"), "A third Huy goes on to UIT3")
+	check(["UIT", "UIT2", "UIT3"].all(func(code: String) -> bool:
+			return server.members(code).filter(func(peer: int) -> bool: return server._names[peer].to_lower() == "huy").size() == 1),
+			"Each shared room has one Huy")
+	check_eq(server._public_room_for(nets[0].api.get_unique_id(), "Huy"), "UIT", "The first Huy's own name does not count against it")
+	var last := record(nets[4].join_refused)
+	nets[4].join("huy", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return last.size() == 1), "With Huy in every shared room a fourth Huy is refused")
+	check_eq(last[0][0] if not last.is_empty() else -1, RoomRules.Refusal.NAME_TAKEN, "with 'name taken', which says why")
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
 

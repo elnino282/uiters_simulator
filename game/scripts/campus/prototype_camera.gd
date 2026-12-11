@@ -19,6 +19,11 @@ var zoom_locked: bool = false:
 var _fit_mode: bool = false
 
 
+func _init() -> void:
+	# It follows in _physics_process; with physics interpolation (GF-02) Godot would switch it to physics anyway, warning.
+	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+
+
 func _ready() -> void:
 	top_level = true
 	if target_path != NodePath():
@@ -36,6 +41,16 @@ func set_frame(frame: Rect2) -> void:
 func _physics_process(_delta: float) -> void:
 	if target != null and not _fit_mode:
 		global_position = target.global_position.round()
+
+
+## Jumps onto the target now, without the interpolation from where the camera was (GF-04): LevelHost calls it when the
+## player arrives through a door, so no frame shows the old place.
+func snap_to_target() -> void:
+	if target != null and not _fit_mode:
+		global_position = target.global_position.round()
+	reset_physics_interpolation()
+	reset_smoothing()
+	force_update_scroll()
 
 
 func set_zoom_level(z: float) -> void:

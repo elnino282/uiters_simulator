@@ -16,3 +16,5 @@ extends Resource
 @export var target: int = 1
 ## On: the day's rounds add up. Off: the best single round counts. `rounds` always adds up.
 @export var total: bool = false
+## A round below this accuracy (percent, as the `accuracy` metric counts it) does not count; 0 takes every round.
+@export_range(0, 100) var min_accuracy: int = 0

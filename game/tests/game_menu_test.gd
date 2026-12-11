@@ -7,7 +7,8 @@ extends SceneTreeTest
 ## map answers with the notice. Esc does not open the menu during a dialogue or a minigame. Sổ tay shows the quest's
 ## steps, the places and the bests; visiting a place raises the exploration share (HUD, map column, notebook, and
 ## the progress JSON). Cài đặt reads, applies and saves the volumes on this device, restores the defaults, calibrates
-## and logs out. The HUD's clock shows Việt Nam's date, time and period (WallClock).
+## and logs out. The HUD's clock shows Việt Nam's date, time and period (WallClock). Keys 1–6 pick a tab while the menu
+## is open and do nothing while it is closed; the bar shows them on a computer, not on touch (MENU-01).
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_game_menu_settings.cfg"
@@ -34,6 +35,7 @@ func run_tests() -> void:
 	map = game.level_host.facade().campus_map
 	await _test_esc_and_tabs()
 	await _test_map_tab()
+	await _test_tab_keys()
 	await _test_not_in_other_modes()
 	await _test_exploration_and_notebook()
 	await _test_settings()
@@ -56,11 +58,12 @@ func _test_wall_clock() -> void:
 
 
 ## A real key press and release (the map listens to keys, not to bare actions).
-func _tap_key(keycode: Key) -> void:
+func _tap_key(keycode: Key, shift: bool = false) -> void:
 	for pressed in [true, false]:
 		var key := InputEventKey.new()
 		key.physical_keycode = keycode
 		key.keycode = keycode
+		key.shift_pressed = shift
 		key.pressed = pressed
 		Input.parse_input_event(key)
 		await ticks(1)
@@ -93,7 +96,7 @@ func _test_esc_and_tabs() -> void:
 	await ticks(2)
 	check(not wardrobe.visible and menu.visible and menu.current_tab() == GameMenu.Tab.NOTEBOOK and (menu.page(GameMenu.Tab.NOTEBOOK) as Control).visible, "Picking Sổ tay on the bar switches to its page")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MENU, "which holds the controls")
-	check_eq(range(6).map(func(i: int) -> String: return _tabs(menu).get_tab_title(i)), ["Thẻ SV", "Tủ đồ", "Bản đồ", "Bạn bè", "Sổ tay", "Cài đặt"], "The six tabs")
+	check_eq(range(6).map(func(i: int) -> String: return _tabs(menu).get_tab_title(i)), ["1 Thẻ SV", "2 Tủ đồ", "3 Bản đồ", "4 Bạn bè", "5 Sổ tay", "6 Cài đặt"], "The six tabs, each with its key on a computer")
 	check_eq(range(6).map(func(i: int) -> String: return _tabs(wardrobe).get_tab_title(i)), range(6).map(func(i: int) -> String: return _tabs(menu).get_tab_title(i)), "the same on both bars")
 	_tabs(menu).current_tab = GameMenu.Tab.SETTINGS
 	await ticks(2)
@@ -215,6 +218,56 @@ func _check_map_tags(where: String) -> void:
 	check_eq(overlaps, 0, "No two name tags overlap " + where)
 	var pin := map.pin_rect()
 	check(pin.has_area() and not rects.any(func(r: Rect2) -> bool: return r.intersects(pin)), "No name tag is under the Bạn tag " + where)
+
+
+## MENU-01: keys 1–6 move between the tabs as clicks on the bar do, only while the menu is open.
+func _test_tab_keys() -> void:
+	check(gameplay.modes.is_exploring() and not menu.visible and not wardrobe.visible, "(exploring, the menu closed)")
+	await _tap_key(KEY_6)
+	await _tap_key(KEY_2)
+	check(not menu.visible and not wardrobe.visible and gameplay.modes.is_exploring(), "With the menu closed 6 and 2 do nothing")
+	await _tap_key(KEY_ESCAPE)
+	await _tap_key(KEY_2)
+	check(wardrobe.visible and wardrobe.page == WardrobeScreen.Page.WARDROBE and _tabs(wardrobe).current_tab == GameMenu.Tab.WARDROBE, "2 turns the wardrobe to Tủ đồ")
+	await _tap_key(KEY_1)
+	check(wardrobe.visible and wardrobe.page == WardrobeScreen.Page.CARD, "1 back to Thẻ SV")
+	await _tap_key(KEY_5)
+	check(not wardrobe.visible and menu.visible and menu.current_tab() == GameMenu.Tab.NOTEBOOK and (menu.page(GameMenu.Tab.NOTEBOOK) as Control).visible, "5 opens Sổ tay from the wardrobe")
+	await tap_action(&"menu_tab_6")
+	check((menu.page(GameMenu.Tab.SETTINGS) as Control).visible and menu.current_tab() == GameMenu.Tab.SETTINGS, "menu_tab_6 shows Cài đặt")
+	check_eq(gameplay.modes.current(), ModeController.Mode.MENU, "which holds the controls")
+	await _tap_key(KEY_4)
+	check((menu.page(GameMenu.Tab.FRIENDS) as Control).visible and not (menu.page(GameMenu.Tab.SETTINGS) as Control).visible, "4 shows Bạn bè")
+	var friend_name := menu.page(GameMenu.Tab.FRIENDS).find_child("FriendName", true, false) as LineEdit
+	friend_name.grab_focus()
+	await tap_action(&"menu_tab_6")
+	check((menu.page(GameMenu.Tab.FRIENDS) as Control).visible, "A digit typed in the friend's name field stays there")
+	friend_name.release_focus()
+	await _tap_key(KEY_3)
+	check(map.visible and menu.over_map and menu.current_tab() == GameMenu.Tab.MAP and gameplay.modes.current() == ModeController.Mode.MAP, "3 opens the map with the bar over it")
+	await _tap_key(KEY_6)
+	check(not map.visible and (menu.page(GameMenu.Tab.SETTINGS) as Control).visible, "and 6 goes from the map to Cài đặt")
+	await _tap_key(KEY_ESCAPE)
+	check(not menu.visible and gameplay.modes.is_exploring(), "Esc closes it")
+	# Keyboard only, from walking to Đăng xuất: Esc, 6, Shift+Tab (the page's last control), Enter (it asks once more).
+	await _tap_key(KEY_ESCAPE)
+	await _tap_key(KEY_6)
+	await _tap_key(KEY_TAB, true)
+	var logout := menu.page(GameMenu.Tab.SETTINGS).get_node("%Logout") as Button
+	check(logout.has_focus(), "Shift+Tab on Cài đặt reaches Đăng xuất (focus on %s)" % root.gui_get_focus_owner())
+	await _tap_key(KEY_ENTER)
+	check_eq(logout.text, SettingsPage.LOGOUT_CONFIRM, "Enter presses it: four keys from walking")
+	logout.release_focus()
+	await _tap_key(KEY_ESCAPE)
+	check(not menu.visible and gameplay.modes.is_exploring(), "(closed again)")
+	# On touch the bar shows the names only.
+	game.game_menu.set_touch_enabled(true)
+	wardrobe.set_touch_enabled(true)
+	check_eq(GameMenu.tab_titles(_tabs(menu)), PackedStringArray(["Thẻ SV", "Tủ đồ", "Bản đồ", "Bạn bè", "Sổ tay", "Cài đặt"]), "On touch the tabs have no keys")
+	check_eq(GameMenu.tab_titles(_tabs(wardrobe)), GameMenu.tab_titles(_tabs(menu)), "on both bars")
+	game.game_menu.set_touch_enabled(false)
+	wardrobe.set_touch_enabled(false)
+	check_eq(_tabs(wardrobe).get_tab_title(5), "6 Cài đặt", "and they come back off touch")
 
 
 func _test_not_in_other_modes() -> void:
@@ -384,6 +437,10 @@ func _test_settings() -> void:
 		if child is PianoCalibration:
 			calibration = child
 	check(calibration != null and calibration.visible, "Hiệu chỉnh opens the piano's calibration over the menu")
+	await tap_action(&"menu_tab_1")
+	await tap_action(&"menu_tab_4")
+	check(calibration.visible and page.visible and menu.current_tab() == GameMenu.Tab.SETTINGS and not wardrobe.visible,
+			"Keys 1–6 do not leave Cài đặt while the calibration is over it (MENU-01)")
 	calibration.saved.emit(55)
 	await ticks(2)
 	check(not calibration.visible and LocalSettings.new(TEST_SETTINGS).piano_offset_ms() == 55, "Its result is saved on this device")

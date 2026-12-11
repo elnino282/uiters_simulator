@@ -367,11 +367,13 @@ func _show_result(summary: Dictionary) -> void:
 	var chart := chart_of(StringName(str(summary.song)))
 	var difficulty := StringName(str(summary.difficulty))
 	var new_record := false
-	if not is_online():
-		new_record = int(summary.score) > best_scores.get(_key, 0)
-		best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
-	_note_letter(str(summary.letter))
-	library.note_play(_key, str(summary.letter))
+	# A play that does not count (MG-piano-01) keeps no record or letter here either; online the server refuses it.
+	if PianoRules.counts(float(summary.accuracy), PianoScreen.PARAMS):
+		if not is_online():
+			new_record = int(summary.score) > best_scores.get(_key, 0)
+			best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
+		_note_letter(str(summary.letter))
+		library.note_play(_key, str(summary.letter))
 	round_finished.emit(place_id, summary)
 	_claps.clear()
 	var worst := (screen as PianoScreen).worst_phrase() if screen is PianoScreen else -1

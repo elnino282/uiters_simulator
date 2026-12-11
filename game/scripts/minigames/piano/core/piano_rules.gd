@@ -32,6 +32,11 @@ static func letter(value: float, params: PianoParams) -> String:
 	return LETTERS[params.grade_floors.size()]
 
 
+## Whether a play of accuracy `value` counts (is saved and may be a record): at least `min_counted_accuracy`.
+static func counts(value: float, params: PianoParams) -> bool:
+	return value >= params.min_counted_accuracy - 0.00001
+
+
 static func unlocks_headphones(value: float, params: PianoParams) -> bool:
 	return LETTERS.find(letter(value, params)) <= LETTERS.find(HEADPHONES_LETTER)
 

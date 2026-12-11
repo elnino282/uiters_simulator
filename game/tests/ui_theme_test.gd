@@ -40,6 +40,7 @@ func run_tests() -> void:
 	_test_font_and_scale()
 	_test_panels()
 	_test_buttons()
+	_test_focus_rings()
 	_test_tabs()
 	_test_scenes_have_no_overrides()
 	await _test_layout()
@@ -139,7 +140,6 @@ func _test_panels() -> void:
 func _test_buttons() -> void:
 	_check_box(theme.get_stylebox(&"normal", &"Button"), "dfbf8a", "222034", 1, "Button normal")
 	_check_box(theme.get_stylebox(&"hover", &"Button"), "e5ac69", "222034", 1, "Button hover")
-	_check_box(theme.get_stylebox(&"focus", &"Button"), "e5ac69", "222034", 1, "Button focus")
 	_check_box(theme.get_stylebox(&"pressed", &"Button"), "c49a6c", "222034", 1, "Button pressed")
 	_check_box(theme.get_stylebox(&"disabled", &"Button"), "c7c7b3", "9b9c91", 1, "Button locked")
 	check_eq(theme.get_color(&"font_color", &"Button").to_html(false), "3f3f55", "Button text")
@@ -150,6 +150,40 @@ func _test_buttons() -> void:
 	var normal := theme.get_stylebox(&"normal", &"Button")
 	var pressed := theme.get_stylebox(&"pressed", &"Button")
 	check_eq(pressed.content_margin_top - normal.content_margin_top, 1.0, "Pressed label moves down 1 px")
+
+
+## A11Y-01: keyboard focus is a 1 px ink ring drawn over the button's state, never empty and never the hover look, so the
+## focused control stays visible and tells itself apart from the one under the mouse.
+func _test_focus_rings() -> void:
+	var types: Array[StringName] = [&"LineEdit"]
+	for type in theme.get_type_list():
+		var base := StringName(type)
+		while theme.get_type_variation_base(base) != &"":
+			base = theme.get_type_variation_base(base)
+		if base == &"Button":
+			types.append(StringName(type))
+	for required: StringName in [&"Button", &"OnlineButton", &"OnlinePrimary", &"AvatarSlotButton", &"AvatarSwatch", &"EmoteSlot"]:
+		check(types.has(required), "%s is a Button variant of the theme" % required)
+	for type in types:
+		var control: Control = LineEdit.new() if type == &"LineEdit" else Button.new()
+		if type != &"LineEdit" and type != &"Button":
+			control.theme_type_variation = type
+		root.add_child(control)
+		var focus := control.get_theme_stylebox(&"focus")
+		var other := control.get_theme_stylebox(&"normal" if control is LineEdit else &"hover")
+		check(focus != null and not focus is StyleBoxEmpty, "%s has a visible focus style" % type)
+		check(focus != other, "%s focus differs from %s" % [type, "normal" if control is LineEdit else "hover"])
+		var flat := focus as StyleBoxFlat
+		check(flat != null and not flat.draw_center, "%s focus is a ring drawn over the state" % type)
+		if flat != null:
+			check_eq(flat.border_color.to_html(false), "222034", type + " focus ring is ink")
+			for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				check_eq(flat.get_border_width(side), 1, type + " focus ring is 1 px")
+		control.free()
+	# Inside the button's own 1 px outline with a pixel of its state between; the colour swatch fills its inside, so its
+	# ring sits just outside it instead.
+	check_eq((theme.get_stylebox(&"focus", &"Button") as StyleBoxFlat).get_expand_margin(SIDE_TOP), -2.0, "The ring sits 2 px inside the edge")
+	check_eq((theme.get_stylebox(&"focus", &"AvatarSwatch") as StyleBoxFlat).get_expand_margin(SIDE_TOP), 2.0, "The swatch ring sits 2 px outside it")
 
 
 func _test_tabs() -> void:

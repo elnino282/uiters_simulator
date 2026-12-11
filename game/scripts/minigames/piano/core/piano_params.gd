@@ -23,6 +23,8 @@ extends Resource
 @export_group("Grades")
 ## Lowest accuracy (0..1) of each letter, best first: S, A, B, C. Below the last one is D.
 @export var grade_floors: PackedFloat32Array = PackedFloat32Array([0.95, 0.85, 0.7, 0.5])
+## A play below this accuracy (0..1) does not count: not saved, no record, no daily challenge (MG-piano-01).
+@export var min_counted_accuracy: float = 0.3
 
 @export_group("View")
 ## How long a note falls before it reaches the keys (milliseconds).
