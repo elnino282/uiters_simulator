@@ -323,8 +323,11 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
    ```
 
    `reports` shows the report with the room's chat; `find <name>` gives an account id; after `mute`, that player's next
-   message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login. On the VPS the
-   same commands run through `deploy/ctl.sh mod <command>`.
+   message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login, and a player
+   online is disconnected within a minute and lands on the login screen with "Tài khoản đang bị tạm khóa" (until then
+   its friend requests and invitations are refused). `wipe-scores <account> [game]` takes the account off the
+   leaderboards. Reporting the same player again within 10 minutes adds to the open report (one row in `reports`). On
+   the VPS the same commands run through `deploy/ctl.sh mod <command>`.
 
 ## 8. Meeting invitations (PD-085, PD-098)
 

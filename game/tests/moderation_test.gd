@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## Blocking and reporting (PD-084): the store (blocks, reports, mutes, bans, the schema 5 → 6 migration), the
 ## moderation CLI, then a real server and three clients: a block keeps two players' chat and friend requests apart
 ## until it is lifted; a report is saved with the room's chat; a muted player is told until when; a banned account
-## cannot log in. Last the client: the mini card's Ẩn tin, Chặn and Báo cáo, hidden chat, and the Đã chặn list.
+## cannot log in. OPS-02: reports of the same pair merge, open reports are capped, a ban ends an online player's
+## connection at the next check and stops its invitations meanwhile; wipe-scores clears the leaderboards. Last the client: the mini card's Ẩn tin, Chặn and Báo cáo, hidden chat, and the Đã chặn list.
 
 const MIGRATION_DB := "user://test_moderation_v5.db"
 const MINI_CARD := "res://scenes/ui/mini_card.tscn"
@@ -108,9 +109,33 @@ func _test_cli() -> void:
 			and RoomRules.is_allowed_name(str(store.player(rude).name), ChatRules.load_words()), "which is saved and a name the server accepts")
 	check(ModerationCli.run(store, PackedStringArray(["rename", "999"]), now)[0] == 1 and ModerationCli.run(store, PackedStringArray(["rename"]), now)[0] == 2,
 			"rename of an unknown account is an error, without one it shows the usage")
+	# wipe-scores (OPS-02): the account's rounds and versus rating leave the leaderboards; the others' stay.
+	store.add_score(c, "shootout", 12, 1.0, "{}", now)
+	store.add_score(c, "piano", 900, 0.9, "{}", now, "song")
+	store.add_score(a, "shootout", 5, 1.0, "{}", now)
+	store._exec("INSERT INTO ratings (player_id, game, rating, wins, losses, updated_at) VALUES (?, 'pool', 1300, 1, 0, ?)", [c, now])
+	check_eq(store.board("shootout", 0, 5).size(), 2, "Two players are on the shootout leaderboard")
+	check_eq(ModerationCli.run(store, PackedStringArray(["wipe-scores", str(c), "shootout"]), now),
+			[0, "Đã xóa 1 lượt chơi và 0 hạng đấu của tài khoản %d (shootout)" % c], "wipe-scores with a game says what went")
+	var shootout := store.board("shootout", 0, 5)
+	check(shootout.size() == 1 and int(shootout[0].player_id) == a, "Only the other player stays on that leaderboard")
+	check(store.board("piano", 0, 5, "song").size() == 1 and store.rating_board("pool", 5).size() == 1, "and the account's other games stay")
+	check_eq(ModerationCli.run(store, PackedStringArray(["wipe-scores", str(c)]), now),
+			[0, "Đã xóa 1 lượt chơi và 1 hạng đấu của tài khoản %d (mọi trò chơi)" % c], "wipe-scores without a game takes every game")
+	check(store.board("piano", 0, 5, "song").is_empty() and store.rating_board("pool", 5).is_empty(), "the rating leaderboard too")
+	check(ModerationCli.run(store, PackedStringArray(["wipe-scores", "999"]), now)[0] == 1
+			and ModerationCli.run(store, PackedStringArray(["wipe-scores"]), now)[0] == 2, "An unknown account is an error, none shows the usage")
 	check(ModerationCli.run(store, PackedStringArray(["mute", "999", "1"]), now)[0] == 1, "An unknown account is an error")
 	check(ModerationCli.run(store, PackedStringArray(["mute", str(c)]), now) == [2, ModerationCli.USAGE], "A command without its number shows the usage")
 	check(ModerationCli.run(store, PackedStringArray(), now)[0] == 2, "and so does no command")
+	var merged := ModerationRules.merge_context(JSON.parse_string(JSON.stringify([{"at": 5, "name": "Chi", "text": "a"}])),
+			[{"at": 5, "name": "Chi", "text": "a"}, {"at": 6, "name": "Chi", "text": "b"}])
+	check(merged.size() == 2 and str(merged[1].text) == "b", "A merged report keeps each line once, read back or not (%s)" % [merged])
+	var long_lines: Array = []
+	for i in ModerationRules.MERGED_LINES + 5:
+		long_lines.append({"at": i, "name": "Chi", "text": str(i)})
+	var capped_lines := ModerationRules.merge_context([], long_lines)
+	check(capped_lines.size() == ModerationRules.MERGED_LINES and int(capped_lines[0].at) == 5, "and at most MERGED_LINES, the latest")
 	check_eq(ModerationCli._command(PackedStringArray(["--db", "/data/uiters.db", "ban", "4", "1"])), PackedStringArray(["ban", "4", "1"]), "--db and its file are not part of the command")
 	check_eq(ModerationCli._command(PackedStringArray(["--db", "/data/uiters.db", "--mod", "reports"])), PackedStringArray(["reports"]), "nor is --mod")
 	store.close()
@@ -233,6 +258,105 @@ func _test_server() -> void:
 	net_d.login_dev("Dung")
 	check(await _wait(func() -> bool: return not d_refused.is_empty()), "A banned account cannot log in")
 	check_eq(d_refused[0][0] if not d_refused.is_empty() else -1, LoginRules.Refusal.BANNED, "and is told why")
+
+	# OPS-02, on a fake clock: ten reports in a row of the same player make one row; a reporter has at most
+	# MAX_OPEN_REPORTS open reports (one that joins an open row still counts).
+	var up := [10000.0]
+	var unix := [int(Time.get_unix_time_from_system())]
+	server.moderation.uptime = func() -> float: return up[0]
+	server.moderation.clock = func() -> int: return unix[0]
+	var peer_a := net_a.api.get_unique_id()
+	for row: Dictionary in server.accounts.reports():
+		server.accounts.set_report_handled(int(row.id))
+	var thanked := func() -> int: return a_events.filter(func(e: Array) -> bool: return e[0] == "reported").size()
+	var pair_rows := func() -> Array: return server.accounts.reports().filter(func(row: Dictionary) -> bool:
+			return int(row.reporter) == account_a and int(row.target) == b_account)
+	await _later(1.1)
+	net_b.send_chat("câu một")
+	check(await _wait(func() -> bool: return a_chat.any(func(e: Array) -> bool: return e[2] == "câu một")), "B says something")
+	for i in 10:
+		var before_thanks: int = thanked.call()
+		up[0] += 31.0
+		unix[0] += 31
+		net_a.friends.report(peer_b, ModerationRules.Reason.HARASSMENT)
+		check(await _wait(func() -> bool: return thanked.call() == before_thanks + 1), "Report %d of B is taken" % (i + 1))
+		if i == 0:
+			await _later(1.1)
+			net_b.send_chat("câu hai")
+			check(await _wait(func() -> bool: return a_chat.any(func(e: Array) -> bool: return e[2] == "câu hai")), "B says more")
+	var rows: Array = pair_rows.call()
+	check_eq(rows.size(), 1, "Ten reports of B in five minutes make one row")
+	check(not rows.is_empty() and str(rows[0].context_json).contains("câu một") and str(rows[0].context_json).contains("câu hai"),
+			"which keeps the chat of the first report and takes the later lines")
+	var kept_lines: Array = JSON.parse_string(str(rows[0].context_json)) if not rows.is_empty() else []
+	check_eq(kept_lines.filter(func(line: Dictionary) -> bool: return str(line.text) == "câu một").size(), 1, "each line once")
+	up[0] += 31.0
+	unix[0] += ModerationRules.MERGE_SECONDS
+	net_a.friends.report(peer_b, ModerationRules.Reason.HARASSMENT)
+	check(await _wait(func() -> bool: return (pair_rows.call() as Array).size() == 2), "Ten minutes after the first, a report makes a new row")
+	for i in ModerationRules.MAX_OPEN_REPORTS - 2:
+		server.accounts.add_report(account_a, int(banned.id), ModerationRules.Reason.SPAM, "UIT", "[]", unix[0])
+	var capped := record(net_a.friends.refused)
+	up[0] += 31.0
+	net_a.friends.report(peer_c, ModerationRules.Reason.SPAM)
+	check(await _wait(func() -> bool: return not capped.is_empty()), "A reporter with %d open reports is refused" % ModerationRules.MAX_OPEN_REPORTS)
+	check(capped == [[FriendRules.Refusal.TOO_FAST]] and server.accounts.open_report_count(account_a) == ModerationRules.MAX_OPEN_REPORTS,
+			"and nothing is saved")
+	var thanks: int = thanked.call()
+	up[0] += 31.0
+	net_a.friends.report(peer_b, ModerationRules.Reason.HARASSMENT)
+	check(await _wait(func() -> bool: return thanked.call() == thanks + 1), "A report that joins an open row is still taken")
+	check_eq(server.accounts.open_report_count(account_a), ModerationRules.MAX_OPEN_REPORTS, "without a new row")
+
+	# OPS-02: C is banned while online. Until the next check it may still be there, but invites nobody and cannot
+	# whisper; the check ends its connection, and it cannot log in again.
+	up[0] += 100.0
+	await ticks(3)
+	var checked_at: float = up[0]
+	var now := int(Time.get_unix_time_from_system())
+	server.accounts.set_chat_muted_until(c_account, 0)
+	server.accounts.add_friend_request(c_account, account_a, 1)
+	server.accounts.accept_friend(c_account, account_a)
+	server.accounts.set_banned_until(c_account, now + 86400)
+	server.moderation.clock = func() -> int: return now
+	var c_refusals := record(net_c.friends.refused)
+	var c_meets := record(net_c.friends.meet_changed)
+	var c_whispers := record(net_c.friends.whisper_received)
+	var a_meets := record(net_a.friends.meet_changed)
+	var a_whispers := record(net_a.friends.whisper_received)
+	net_c.friends.send_request("Binh")
+	check(await _wait(func() -> bool: return not c_refusals.is_empty()), "A banned player still online cannot ask for a friend")
+	check_eq(c_refusals[0][0] if not c_refusals.is_empty() else -1, FriendRules.Refusal.BLOCKED, "refused like a block")
+	check(server.accounts.friendship(c_account, b_account).is_empty(), "and nothing is saved")
+	net_c.friends.meet(peer_a, MeetRules.HERE)
+	check(await _wait(func() -> bool: return not c_meets.is_empty()), "nor ask to meet")
+	check(not c_meets.is_empty() and int(c_meets[0][0].state) == MeetRules.State.REFUSED and int(c_meets[0][0].reason) == FriendRules.Refusal.BLOCKED,
+			"refused like a block")
+	net_c.friends.whisper(account_a, "chào", 9001)
+	check(await _wait(func() -> bool: return not c_whispers.is_empty()), "nor whisper to a friend")
+	check(not c_whispers.is_empty() and int(c_whispers[0][0]) == NetFriends.WHISPER_REFUSED and str(c_whispers[0][3]).begins_with("Bạn bị tạm khóa chat đến"),
+			"refused as muted until the ban ends")
+	check(server.match_hub.basketball.banned.call(peer_c) and not server.match_hub.basketball.banned.call(peer_a),
+			"and the courts send no match invitation from it")
+	await ticks(10)
+	check(a_meets.is_empty() and a_whispers.is_empty(), "A gets none of it")
+	up[0] = checked_at + ModerationRules.BAN_CHECK_SECONDS - 1.0
+	await ticks(10)
+	check(server.login.is_logged_in(peer_c) and net_c.is_online(), "Before the next check C is still there")
+	up[0] = checked_at + ModerationRules.BAN_CHECK_SECONDS
+	check(await _wait(func() -> bool: return not net_c.is_online() and not server.login.is_logged_in(peer_c)),
+			"The check a minute later ends C's connection")
+	check(server.login.is_logged_in(peer_a) and net_a.is_online(), "and nobody else's")
+	# A fresh client, as the game's own lets go of the old room on a lost connection (ConnectionWiring).
+	var client_e: Dictionary = NetTestSupport.make_client(self, "ClientE")
+	clients.append(client_e)
+	var net_e := client_e.net as NetClient
+	net_e.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return net_e.is_online()), "C connects again")
+	var c_login := record(net_e.login_refused)
+	net_e.login_dev("Chi")
+	check(await _wait(func() -> bool: return not c_login.is_empty()), "but cannot log in")
+	check_eq(c_login[0][0] if not c_login.is_empty() else -1, LoginRules.Refusal.BANNED, "while the ban runs")
 	NetTestSupport.cleanup(server, clients)
 	clients.clear()
 

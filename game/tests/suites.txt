@@ -32,7 +32,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/bubble_layout_test.gd | Chat bub
 suite | 1 | --fixed-fps 60 --script res://tests/auth_test.gd | Accounts (Google ID tokens, SQLite store, login on the server, G3)
 suite | 3 | --fixed-fps 60 --script res://tests/login_screen_test.gd | Login screen and logging in from the shell (G3)
 suite | 4 | --fixed-fps 60 --script res://tests/session_test.gd | Remembered login, Đổi phòng and Đăng xuất in the shell (PD-088)
-suite | 8 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Connection screen (server unreachable or lost, retry, picking a lost connection up, also on Tòa C floor 2, look around offline)
+suite | 8 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Connection screen (server unreachable or lost, retry, picking a lost connection up, also on Tòa C floor 2, a ban ends at the login screen, look around offline)
 suite | 2 | --fixed-fps 60 --script res://tests/ui_audio_test.gd | UI sounds (cues, one per frame, watched buttons, shell events)
 suite | 3 | --fixed-fps 60 --script res://tests/pixel_scale_test.gd | Pixel scale (whole numbers from 2x up, a fraction below)
 suite | 1 | --fixed-fps 60 --script res://tests/avatar_test.gd | Avatars (catalog, look, paperdoll, student NPCs, majors, G4)
@@ -129,7 +129,7 @@ suite | 1 | --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd | To
 suite | 2 | --fixed-fps 60 --script res://tests/android_platform_test.gd | Android native platform adaptation, Back routing, and safe-area helpers
 suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (requests, both directions, limits, spam, presence; G10, PD-058)
 suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)
-suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI, server: block, report, mute, ban; mini card, hidden chat, Đã chặn; PD-084)
+suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI with wipe-scores, server: block, report, merged and capped reports, mute, ban, ban check of online players; mini card, hidden chat, Đã chặn; PD-084)
 suite | 11 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: states to both, several at once, lapse, leaving, refusals, common; inbox, mini card Rủ gặp, invite card, pointer through doors and floors; PD-085, PD-098)
 suite | 2 | --fixed-fps 60 --script res://tests/social_privacy_test.gd | Privacy and blocking with three players, and the two-player demo (private message, Ẩn tin, Chặn, invitation to clap; PD-084, PD-098)
 suite | 4 | --fixed-fps 60 --script res://tests/discord_link_test.gd | Discord account linking (HTTP callback, PKCE, states, races, store, Settings row, load; PD-105)

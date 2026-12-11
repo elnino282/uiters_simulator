@@ -30,6 +30,8 @@ var room_of: Callable
 var name_of: Callable
 ## Whether two accounts have a block between them, either way (PD-084; NetServer sets it).
 var blocked: Callable = func(_a: int, _b: int) -> bool: return false
+## Whether a peer's account is banned (OPS-02; NetServer sets it): it invites nobody.
+var banned: Callable = func(_peer: int) -> bool: return false
 ## Seconds (tests replace it).
 var uptime: Callable = RemotePlayer.now
 ## One invitation every five seconds per account, two at once.
@@ -63,7 +65,7 @@ func ask(peer_id: int, target: int, spot: String) -> void:
 	if me == 0 or other == 0 or target == peer_id or code.is_empty() or room_of.call(target) != code \
 			or not MeetRules.is_spot(spot):
 		reason = FriendRules.Refusal.NOT_HERE
-	elif bool(blocked.call(me, other)):
+	elif bool(blocked.call(me, other)) or bool(banned.call(peer_id)):
 		reason = FriendRules.Refusal.BLOCKED
 	elif waiting >= MeetRules.MAX_WAITING:
 		reason = FriendRules.Refusal.THEIR_PENDING_FULL
