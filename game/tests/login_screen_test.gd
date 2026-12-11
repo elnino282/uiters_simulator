@@ -23,6 +23,7 @@ func run_tests() -> void:
 	await _test_screen()
 	await _test_shell_flow()
 	await _test_no_answer_and_settings()
+	await _test_connected_in_dialogue()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
@@ -207,4 +208,33 @@ func _test_shell_flow() -> void:
 	check(game.gameplay.modes.is_exploring(), "and gives the controls back")
 	game.queue_free()
 	server.queue_free()
+	await ticks(2)
+
+
+## ONB-05: connecting while a dialogue holds the controls (a slow network): the login screen takes them as soon as the
+## dialogue closes, so the player does not walk under it.
+func _test_connected_in_dialogue() -> void:
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	root.add_child(game)
+	await ticks(3)
+	var modes := game.gameplay.modes
+	check(modes.request(ModeController.Mode.DIALOGUE), "A dialogue holds the controls")
+	game.net.connected.emit()
+	game.login_screen.open(true, "", "Lan", false)
+	await ticks(1)
+	check_eq(modes.current(), ModeController.Mode.DIALOGUE, "Connecting does not take them from the dialogue")
+	modes.release(ModeController.Mode.DIALOGUE)
+	await ticks(1)
+	check(game.login_screen.visible and not modes.is_exploring(), "The dialogue closed: the login screen holds the controls")
+	check_eq(modes.current(), ModeController.Mode.MENU, "in MENU")
+	check(not game.gameplay.player.controls_enabled, "and the player stands still")
+	# Once in a room nothing waits for the controls any more: a later dialogue gives them back as usual.
+	game._on_room_joined("ABC123")
+	await ticks(1)
+	check(modes.is_exploring(), "Joining a room gives the controls back")
+	check(modes.request(ModeController.Mode.DIALOGUE), "Another dialogue")
+	modes.release(ModeController.Mode.DIALOGUE)
+	check(modes.is_exploring(), "ends in EXPLORE")
+	game.queue_free()
 	await ticks(2)

@@ -134,6 +134,12 @@ func _test_reward_ui() -> void:
 	check_eq(dialog.title_text(), "Lên Năm 2!", "A new school year: Lên Năm 2!")
 	var row := dialog.find_child("Items", true, false)
 	check(row.get_child_count() == 2 and row.get_node_or_null("Item_item_club_shirt") != null, "with its two shirts")
+	# UI-03, A11Y-03: an item's explanation is 8 px from the theme (UiTiny) in the body colour, readable on paper.
+	var description := (row.get_node("Item_item_club_shirt") as Control).get_child(2) as Label
+	check(description.theme_type_variation == &"UiTiny" and not description.has_theme_font_size_override(&"font_size")
+			and description.get_theme_font_size(&"font_size") == 8, "An item's line is 8 px through UiTiny, not an override")
+	check(ContrastSupport.ratio(description.get_theme_color(&"font_color"), ContrastSupport.PAPER) >= ContrastSupport.MIN_RATIO,
+			"and reads at 4.5:1 or more on paper")
 	var panel := (dialog.find_child("Panel", true, false) as Control).get_global_rect()
 	check(Rect2(8, 8, 624, 344).encloses(panel), "inside the safe margin (%s)" % panel)
 	(dialog.find_child("Accept", true, false) as Button).pressed.emit()
@@ -148,8 +154,24 @@ func _test_reward_ui() -> void:
 	check(party.visible and party.piece_count() == 0, "elsewhere the banner only")
 	party._process(Celebration.SECONDS + 0.1)
 	check(not party.visible, "It goes after a few seconds")
+	# UI-04: the confetti is in warm colours of upl_core_v1; the banner's explanation is in the body colour (A11Y-03).
+	var palette := _palette()
+	for colour: Color in Celebration.COLOURS:
+		check(palette.has(colour.to_html(false)), "Confetti colour %s is in upl_core_v1" % colour.to_html(false))
+	var subtitle := party.find_child("Subtitle", true, false) as Label
+	check(ContrastSupport.ratio(subtitle.get_theme_color(&"font_color"), ContrastSupport.PAPER) >= ContrastSupport.MIN_RATIO,
+			"The banner's line under the title reads at 4.5:1 or more")
 	cell.queue_free()
 	await ticks(1)
+
+
+## The colours of upl_core_v1, as lower-case hex without '#'.
+func _palette() -> Dictionary:
+	var colours := {}
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art_source/palettes/upl_core_v1.json"))
+	for colour: Dictionary in data.colors:
+		colours[(colour.hex as String).trim_prefix("#").to_lower()] = true
+	return colours
 
 
 func _test_server() -> void:

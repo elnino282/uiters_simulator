@@ -316,6 +316,7 @@ prompt = "Lên tầng 2"
 target_level = &"level_toa_c_f2"
 target_spawn = &"stair_a"
 leads_to = Array[StringName]([&"level_toa_c_f3"])
+sound = &""
 metadata/note = "Stair A beside the main entrance (owner, chat 2026-12-05): one shaft for all floors; the door is at the green bar at the foot of the short flight."
 
 [node name="StairB" parent="." instance=ExtResource("4_exit")]
@@ -324,6 +325,7 @@ subject_id = &"stair_toa_c_b"
 prompt = "Lên tầng 2"
 target_level = &"level_toa_c_f2"
 target_spawn = &"stair_b"
+sound = &""
 metadata/note = "The foot of the tower B flight along the east wall (K5-K8), marked by the green bar."
 
 [node name="StairC" parent="." instance=ExtResource("4_exit")]
@@ -332,6 +334,7 @@ subject_id = &"stair_toa_c_c"
 prompt = "Lên tầng 2"
 target_level = &"level_toa_c_f2"
 target_spawn = &"stair_c"
+sound = &""
 metadata/note = "The foot of the tower C flight along the west wall (owner, chat 2026-12-05), marked by the green bar."
 
 [node name="ExitStreetC" parent="." instance=ExtResource("4_exit")]

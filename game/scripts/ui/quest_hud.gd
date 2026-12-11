@@ -5,10 +5,11 @@ extends PanelContainer
 ## Three views (progressive disclosure):
 ## - CARD: "<period> · <quest>" and the current step. It shows by itself when a quest starts, a step changes or a
 ##   quest completes, then folds back after `peek_seconds` (4 s). Tab (`toggle_quest`) pins it open or folds it.
-## - CHIP: a line as thin as the room's, "[Tab] Nhiệm vụ", while a quest is active and the card is folded.
+## - CHIP: a line as thin as the room's, "Nhiệm vụ · Tab" ("· chạm để mở" on touch), while a quest is active and the
+##   card is folded.
 ## - HIDDEN: no active quest and no daily challenges.
 ## Daily challenges (PD-070, show_daily): with no quest left to do, the card lists the day's challenges with their
-## progress and the chip reads "Thử thách 1/3". It opens by itself when they arrive and when one is finished.
+## progress and the chip reads "Hôm nay 1/3 · Tab". It opens by itself when they arrive and when one is finished.
 ## While another overlay holds the controls (dialogue, sign, map, see ModeController) it hides completely.
 ## `text` sets the card rows directly (previews): three lines are period, quest and step; two lines are a header
 ## and the step; one line is a single headline.
@@ -25,7 +26,10 @@ const PROGRESS_FORMAT := "%s (%d/%d)"
 const CARD_WIDTH := 320.0
 const CARD_HEIGHT := 32.0
 const QUEST_CHIP := "Nhiệm vụ"
-const DAILY_CHIP := "Thử thách %d/%d"
+const DAILY_CHIP := "Hôm nay %d/%d"
+## How the folded chip opens, after its text (HUD-01): Tab on a keyboard, a tap on a touch screen.
+const CHIP_KEY_HINT := "%s · Tab"
+const CHIP_TOUCH_HINT := "%s · chạm để mở"
 ## The padding of the rows: the open card, and the folded chip.
 const CARD_ROWS := &"HudCardRows"
 const CHIP_ROWS := &"HudFoldRows"
@@ -86,7 +90,6 @@ var _peek_tween: Tween = null
 @onready var _step: Label = %Step
 @onready var _flash: ColorRect = %Flash
 @onready var _chip: Control = %Chip
-@onready var _chip_key: Control = %Chip.get_node(^"Key")
 @onready var _chip_label: Label = %Chip.get_node(^"Label")
 
 
@@ -99,7 +102,7 @@ func _ready() -> void:
 	_show_lines()
 
 
-## Toggles touch chip button (hiding [Tab] cap and allowing direct tap to pin/fold, Figma A28).
+## Touch mode: the chip says to tap it instead of Tab (a tap pins or folds the card everywhere, Figma A28).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	_show_lines()
@@ -280,14 +283,19 @@ func _stop_peek() -> void:
 		_peek_tween = null
 
 
+## The folded chip: the quest, or the day's challenges done, then how to open it in the current input mode.
+func chip_text() -> String:
+	var what := DAILY_CHIP % [_count_done(_daily), _daily.size()] if _showing_daily else QUEST_CHIP
+	return (CHIP_TOUCH_HINT if _touch_enabled else CHIP_KEY_HINT) % what
+
+
 func _show_lines() -> void:
 	if not is_node_ready():
 		return
 	var chip := view == View.CHIP
 	_chip.visible = chip
-	_chip_key.visible = not _touch_enabled
 	_frame.theme_type_variation = CHIP_ROWS if chip else CARD_ROWS
-	_chip_label.text = DAILY_CHIP % [_count_done(_daily), _daily.size()] if _showing_daily else QUEST_CHIP
+	_chip_label.text = chip_text()
 	var tap_filter := Control.MOUSE_FILTER_STOP if view != View.HIDDEN else Control.MOUSE_FILTER_IGNORE
 	mouse_filter = tap_filter
 	_chip.mouse_filter = tap_filter

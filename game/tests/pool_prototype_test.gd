@@ -326,6 +326,9 @@ func _test_pause() -> void:
 	check((screen.get("_pause_menu") as Control).visible, "The shared pause card opens")
 	await ticks(20)
 	check(screen.game.ticks - before <= 2, "The match stands still under it")
+	var settings_asked := record(screen.settings_requested)
+	((screen.get("_pause_menu") as Control).get_node("%Settings") as Button).pressed.emit()
+	check(settings_asked.size() == 1 and screen.page == PoolScreen.Page.PAUSED, "Cài đặt in the pause is passed on, and the pause stays (MENU-02)")
 	(screen.get("_pause_menu") as Control).emit_signal(&"how_to_requested")
 	await ticks(2)
 	var how_to := screen.get("_how_to") as VersusHowTo

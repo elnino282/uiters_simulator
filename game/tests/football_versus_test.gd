@@ -224,6 +224,8 @@ func _test_pause() -> void:
 	var pause := screen.get_node("VersusPause") as Control
 	check(screen.paused and pause.visible and screen.sim.ticks_left == clock and not paused,
 			"Esc opens the shared pause and stops the match, not the game")
+	await PauseSettingsCheck.check_over_match(self, game, pause, "Head football")
+	check(screen.paused and screen.sim.ticks_left == clock, "Head football: the match is still paused after Cài đặt")
 	await _press(pause.get_node("%HowTo"))
 	var page := screen.get_node("FootballHowTo") as Control
 	check(page.visible and not pause.visible and not (page.get_node("%Start") as Button).visible,

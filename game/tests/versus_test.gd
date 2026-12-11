@@ -175,6 +175,8 @@ func _test_pause() -> void:
 	await ticks(20)
 	_hold(&"move_left", false)
 	check_eq(screen.sim.tick, tick, "The match stands still while paused")
+	await PauseSettingsCheck.check_over_match(self, game, pause, "Basketball")
+	check(screen.paused and screen.sim.tick == tick, "Basketball: the match is still paused after Cài đặt")
 	await _press(pause.get_node("%HowTo"))
 	var how_to := screen.get_node("VersusHowTo") as VersusHowTo
 	check(how_to.visible and not pause.visible and not (how_to.get_node("%Start") as Button).visible, "Cách chơi opens the controls page without a start button")

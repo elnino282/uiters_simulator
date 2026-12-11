@@ -51,6 +51,8 @@ func _test_screen() -> void:
 	join_public.pressed.emit()
 	check_eq(joins, [["Lan", RoomRules.PUBLIC_CODE]], "Vào phòng asks for the shared room")
 	check(join_public.disabled and status.text == RoomScreen.WAITING, "The buttons wait for the answer")
+	screen.show_refusal(RoomRules.Refusal.BAD_NAME)
+	check_eq(status.text, RoomRules.NOT_ALLOWED_TEXT, "The server refusing a well-formed name says it has a blocked word or poses as Hệ thống")
 	screen.show_refusal(RoomRules.Refusal.FULL)
 	check(not join_public.disabled and status.text == RoomRules.refusal_text(RoomRules.Refusal.FULL), "A refusal is shown and the buttons come back")
 	# Đổi phòng: Quay lại waits with the others, so nobody goes back to a room they are about to be moved out of.
@@ -93,9 +95,17 @@ func _test_screen() -> void:
 	check(not (screen.get_node("%Private") as Button).button_pressed, "The two modes exclude each other")
 
 	screen.set_room_info(12, PackedStringArray(["Minh Anh", "Gia Huy", "Thu Trang", "Lan"]))
-	check_eq((screen.get_node("%OnlineCount") as Label).text, "12/20 người đang online", "Shared room count")
+	check_eq((screen.get_node("%OnlineCount") as Label).text, "12/20 người đang chơi", "Shared room count")
 	check_eq((screen.get_node("%OnlineNames") as Label).text, "Minh Anh, Gia Huy, Thu Trang…", "The first three names")
 	check_eq((screen.get_node("%OnlineBar") as ProgressBar).value, 12.0, "The bar shows the count")
+	# SEC-04: the shared room's names are known, so a refused name one of them has is said to be taken; a private
+	# room's are not, so the refusal stays the general one.
+	join_public.pressed.emit()
+	screen.show_refusal(RoomRules.Refusal.BAD_NAME)
+	check_eq(status.text, RoomRules.TAKEN_TEXT, "A name the shared room already has is said to be taken")
+	(screen.get_node("%JoinCode") as Button).pressed.emit()
+	screen.show_refusal(RoomRules.Refusal.BAD_NAME)
+	check_eq(status.text, RoomRules.NOT_ALLOWED_TEXT, "In a private room the client cannot tell, so the general text stays")
 	screen.set_room_info(0, PackedStringArray())
 	check_eq((screen.get_node("%OnlineNames") as Label).text, RoomScreen.NOBODY, "An empty room says so")
 	screen.get_parent().free()

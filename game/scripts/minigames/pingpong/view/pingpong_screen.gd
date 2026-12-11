@@ -13,6 +13,8 @@ extends Control
 ## values only.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## Cài đặt in the pause: the wiring passes it on and the shell opens the page over the match (MENU-02).
+signal settings_requested
 
 enum Page { IDLE, LIVE, PAUSED, RESULT }
 
@@ -91,6 +93,7 @@ func _ready() -> void:
 	_pause_menu.hide()
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.leave_requested.connect(func() -> void: leave_requested.emit())
+	_pause_menu.settings_requested.connect(settings_requested.emit)
 	_pause.pressed.connect(pause)
 	_apply_touch()
 	show_idle()

@@ -8,7 +8,7 @@ extends PanelContainer
 ## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường,
 ## Lớn) for the chat box, and whether chat shows bubbles over heads and the "X đã vào phòng" lines
 ## (`chat_settings_changed`). Quyền riêng tư (PD-100) shows what the game keeps in place of the settings, with the
-## privacy page's link and, in a room, Xóa tài khoản, which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
+## privacy page's link, Ghi công (the credits and licences page, audit LEGAL-01) and, in a room, Xóa tài khoản, which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Thể thao: giảm
 ## chuyển động" (no shake, slow motion, confetti or bouncing words). Liên kết (PD-105) shows, in place of the settings,
 ## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
@@ -123,6 +123,7 @@ func _ready() -> void:
 	(%Privacy as Button).pressed.connect(show_privacy.bind(true))
 	(%PrivacyBack as Button).pressed.connect(show_privacy.bind(false))
 	(%PrivacyPage as Button).pressed.connect(PrivacyPage.open)
+	(%Credits as Button).pressed.connect(CreditsPage.open)
 	_delete.pressed.connect(_on_delete_pressed)
 	(%Linked as Button).pressed.connect(show_linked.bind(true))
 	(%LinkedBack as Button).pressed.connect(show_linked.bind(false))
@@ -146,7 +147,7 @@ func apply_platform(is_android: bool) -> void:
 ## Swaps the PC key legend for the touch controls summary and expands action touch targets when touch is enabled (Figma A17).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
-	for path: String in ["%PrivacyBack", "%PrivacyPage", "%DeleteAccount"]:
+	for path: String in ["%PrivacyBack", "%PrivacyPage", "%Credits", "%DeleteAccount"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	for path: String in ["%Defaults", "%Privacy", "%Linked", "%Calibrate", "%SwitchRoom", "%Logout", "%LinkedBack",
 			"%DiscordAction", "%DiscordCancel", "%JoinServer"]:
@@ -180,7 +181,6 @@ func _build_touch_guide() -> void:
 	]:
 		var lbl := Label.new()
 		lbl.text = line_text
-		lbl.theme_type_variation = &"OnlineMeta"
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_touch_guide.add_child(lbl)
 	right.add_child(_touch_guide)
@@ -188,14 +188,15 @@ func _build_touch_guide() -> void:
 
 
 ## Reads the saved settings into the controls; `display_name` is the account's name. `online`: in a room, so Đổi
-## phòng shows.
-func open(local: LocalSettings, display_name: String, online: bool = false) -> void:
+## phòng shows. `in_match`: over a match's pause (MENU-02), where Đổi phòng, Đăng xuất and Xóa tài khoản do not show.
+func open(local: LocalSettings, display_name: String, online: bool = false, in_match: bool = false) -> void:
 	settings = local
 	_opened = true
 	_logout_armed = false
 	_logout.text = LOGOUT
-	_switch_room.visible = online
-	_delete.visible = online
+	_logout.visible = not in_match
+	_switch_room.visible = online and not in_match
+	_delete.visible = online and not in_match
 	show_privacy(false)
 	for bus: StringName in _sliders:
 		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUME))

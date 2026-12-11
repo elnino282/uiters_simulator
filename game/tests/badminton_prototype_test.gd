@@ -343,7 +343,7 @@ func _flow() -> void:
 	check_eq(screen.sim.winner, 0, "The strong seat won it")
 	check(_label("BreakHeading").text == "Thắng!" and _label("FinalScore").text.begins_with(str(screen.sim.score[0])), "The card tells the result")
 	check(screen.stars >= 1 and screen.stars == BadmintonScreen.stars_for(screen.sim) and _label("Stars").text == "%d/3 sao" % screen.stars, "And the stars")
-	check(_label("Stats").text.contains("Perfect") and _label("Stats").text.contains(str(screen.sim.longest_rally)), "And the match's numbers")
+	check(_label("Stats").text.contains("Hoàn hảo") and _label("Stats").text.contains(str(screen.sim.longest_rally)), "And the match's numbers")
 	check(not _button("Continue").visible and _button("Replay").text == "Đấu lại", "Play again is offered")
 	var settings := LocalSettings.new(SETTINGS)
 	check_eq(int(settings.value(BadmintonScreen.SETTINGS_SECTION, "stars_easy", 0)), screen.stars, "The stars are kept on the device")

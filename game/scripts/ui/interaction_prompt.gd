@@ -38,6 +38,8 @@ const MARKER_GAP := 4.0
 		_refresh_label()
 
 var touch_enabled: bool = false
+## The player's own name tag and title (GameplayRoot): the prompt stands above them, never on them (UI-08).
+var own_labels: OverheadLabels
 var _key_glyph: String = DEFAULT_KEY
 var _action: String = ""
 var _target: Interactable = null
@@ -165,7 +167,21 @@ func _place() -> void:
 		clampf(top.x - size.x / 2.0, SAFE_MARGIN, area.x - SAFE_MARGIN - size.x),
 		clampf(top.y - GAP_ABOVE_TARGET - size.y + _lift, SAFE_MARGIN, area.y - SAFE_MARGIN - size.y)
 	).round()
-	position = _clear_of_panels(place, area)
+	position = _clear_of_panels(_clear_of_own_tag(place), area)
+
+
+## Moves `place` up above the player's own name tag when it would cover it (the bob only lifts it further).
+func _clear_of_own_tag(place: Vector2) -> Vector2:
+	if not is_instance_valid(own_labels) or not own_labels.is_visible_in_tree():
+		return place
+	var tag := own_labels.tag_rect()
+	if not tag.has_area():
+		return place
+	var on_canvas := own_labels.get_global_transform_with_canvas() * tag
+	var rect: Rect2 = get_transform() * get_global_transform_with_canvas().affine_inverse() * on_canvas
+	if Rect2(place, size).intersects(rect):
+		place.y = floorf(rect.position.y) - GAP_ABOVE_TARGET - size.y + mini(_lift, 0)
+	return place
 
 
 ## Moves `place` just past a visible panel it would cover: down from a panel in the top half, up from one below.

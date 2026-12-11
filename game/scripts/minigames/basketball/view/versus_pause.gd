@@ -1,14 +1,15 @@
 class_name VersusPause
 extends Control
-## 18 · Tạm dừng (G8, Figma 64:81, half scale): the pause of a Đối kháng match. Tiếp tục, Cách chơi, Cài đặt (locked,
-## "Sắp có": settings arrive in G10) and Rời trận; an online match keeps running and the card says so. A view only:
-## the match screen opens it and listens to its signals; Esc closes it through the screen.
+## 18 · Tạm dừng (G8, Figma 64:81, half scale): the pause of a Đối kháng match. Tiếp tục, Cách chơi, Cài đặt (the
+## shell opens the Cài đặt page over the match and the pause; MENU-02) and Rời trận; an online match keeps running and
+## the card says so. A view only: the match screen opens it and listens to its signals; Esc closes it through the screen.
 
 signal resume_requested
 signal how_to_requested
+## Cài đặt: the match screen passes it on to its wiring and the shell (MenuPages.open_settings_over).
+signal settings_requested
 signal leave_requested
 
-const SOON := "Sắp có"
 const ENDED := "Trận đã kết thúc"
 const ENDED_NOTE := "lúc bạn mất kết nối"
 const TO_COURT := "Về sân"
@@ -20,8 +21,8 @@ const LEAVE_ONLINE := "Rời trận (xử thua)"
 func _ready() -> void:
 	(%Resume as Button).pressed.connect(resume_requested.emit)
 	(%HowTo as Button).pressed.connect(how_to_requested.emit)
+	(%Settings as Button).pressed.connect(settings_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
-	(%Settings as Button).tooltip_text = SOON
 	hide()
 
 

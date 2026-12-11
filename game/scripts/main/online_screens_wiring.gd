@@ -47,6 +47,9 @@ var _session_shown := false
 var _auth_info: Array = []
 ## True while the room screen is open over a room the player is still in (Đổi phòng).
 var _switching_room := false
+## Why the server refused the login while a lost connection was picked up (a ban that ended the session, OPS-02): the
+## login screen says it when it takes over.
+var _resume_refusal := LoginRules.Refusal.NONE
 
 
 func _init(client: NetClient, session_wiring: SessionWiring, login: LoginScreen, rooms: RoomScreen,
@@ -74,7 +77,8 @@ func _init(client: NetClient, session_wiring: SessionWiring, login: LoginScreen,
 		_answered([Wait.LOGIN, Wait.SESSION]))
 	net.room_joined.connect(func(_code: String) -> void:
 		_answered([Wait.ROOM])
-		_switching_room = false)
+		_switching_room = false
+		_resume_refusal = LoginRules.Refusal.NONE)
 	net.profile_saved.connect(func(_name: String, _major: String, _look: String) -> void: _answered([Wait.PROFILE]))
 	net.profile_refused.connect(func(_reason: LoginRules.Refusal) -> void: _answered([Wait.PROFILE]))
 	net.disconnected.connect(func() -> void:
@@ -238,13 +242,20 @@ func _on_login_refused(reason: LoginRules.Refusal) -> void:
 		if reason != LoginRules.Refusal.SESSION_EXPIRED:
 			login_screen.show_refusal(reason)
 		return
+	if connection != null and connection.is_resuming():
+		_resume_refusal = reason
 	login_screen.show_refusal(reason)
 
 
 ## Picking a lost connection up stopped: the player goes on from the login screen or the room screen.
 func _on_resume_stopped(at_login: bool, refusal: RoomRules.Refusal) -> void:
+	var login_refusal := _resume_refusal
+	_resume_refusal = LoginRules.Refusal.NONE
 	if at_login and _auth_info.size() == 2:
 		login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
+		# Opening clears the line: say why the server refused the login (as for a saved session).
+		if login_refusal not in [LoginRules.Refusal.NONE, LoginRules.Refusal.SESSION_EXPIRED]:
+			login_screen.show_refusal(login_refusal)
 	elif not at_login:
 		open_rooms(display_name)
 		# Opening clears the line: say again why the room was refused.

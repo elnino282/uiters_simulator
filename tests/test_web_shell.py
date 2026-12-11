@@ -1,6 +1,7 @@
-"""Static checks for the Web shell: rotation overlay, virtual keyboard preset, sign-in and the privacy page."""
+"""Static checks for the Web shell: rotation overlay, virtual keyboard preset, sign-in, the privacy and credits pages."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import unittest
 
@@ -23,6 +24,28 @@ class WebShellMobileTests(unittest.TestCase):
         page = (ROOT / "game/web/privacy.html").read_text(encoding="utf-8")
         self.assertIn('id="xoa-tai-khoan"', page)
         self.assertIn("privacy.html", (ROOT / "deploy/build.sh").read_text(encoding="utf-8"))
+
+    def test_credits_page_is_linked_and_shipped(self) -> None:
+        # Audit LEGAL-01: the Web build credits Godot, the fonts and the music it ships.
+        html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
+        self.assertIn('href="credits.html"', html)
+        self.assertIn('cp game/web/credits.html "$stage/web/credits.html"', (ROOT / "deploy/build.sh").read_text(encoding="utf-8"))
+        self.assertIn('"https://uiters.vinci-048.tech/credits.html"',
+                      (ROOT / "game/scripts/ui/credits_page.gd").read_text(encoding="utf-8"))
+        page = (ROOT / "game/web/credits.html").read_text(encoding="utf-8")
+        for name in ("Godot Engine contributors", "Juan Linietsky, Ariel Manzur", "Permission is hereby granted",
+                     "Twemoji", "CC BY 4.0", "VT323", "Be Vietnam Pro", "SIL Open Font License 1.1"):
+            self.assertIn(name, page)
+
+    def test_credits_page_names_songs_not_in_the_public_domain(self) -> None:
+        # A song under CC BY or used with permission needs its credit beside the game, not only in the piano's list.
+        page = (ROOT / "game/web/credits.html").read_text(encoding="utf-8")
+        songs = json.loads((ROOT / "game/art_source/piano_midi/songs.json").read_text(encoding="utf-8"))["songs"]
+        free = {"Public Domain", "CC0 1.0", "Own transcription", "Own work"}
+        for song in songs:
+            if song["license"] not in free:
+                with self.subTest(song=song["title"]):
+                    self.assertIn(song["title"], page)
 
     def test_google_sign_in_takes_any_account(self) -> None:
         html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
