@@ -10,6 +10,7 @@ const CELL_OFFSET := Vector2(-12.0, -24.0)
 const COLUMNS := 12
 const ROWS := 4
 const ROW_OF := {&"down": 0, &"left": 1, &"right": 2, &"up": 3}
+const FACING_VECTOR := {&"down": Vector2.DOWN, &"left": Vector2.LEFT, &"right": Vector2.RIGHT, &"up": Vector2.UP}
 const BLINK_COLUMN := 2
 const WALK_COLUMNS := [3, 4, 5, 6, 7, 8]
 const SIT_COLUMN := 9
@@ -38,6 +39,8 @@ const LAYER_Z := {
 }
 
 @export var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
+## The speed (px/s) at which the walk plays at WALK_FPS; slower movement (a half-pushed joystick) steps slower (GF-07).
+var full_speed: float = 120.0
 
 var facing: StringName = &"down"
 var walking: bool = false
@@ -50,6 +53,8 @@ var raising_hand: bool = false:
 		_update_frame()
 var look: AvatarLook = AvatarLook.new()
 var _time: float = 0.0
+## Share of WALK_FPS the walk plays at, from the last update_motion: clamped to 0.35..1.0.
+var _speed_ratio: float = 1.0
 var _celebrate_left: float = 0.0
 var _clap_left: float = 0.0
 var _overhead_sprite: Sprite2D
@@ -88,6 +93,7 @@ func update_motion(direction: Vector2, actual_velocity: Vector2) -> void:
 		else:
 			facing = &"up" if direction.y < 0.0 else &"down"
 	var now_walking := not direction.is_zero_approx() and actual_velocity.length_squared() > 0.01
+	_speed_ratio = clampf(actual_velocity.length() / full_speed, 0.35, 1.0) if full_speed > 0.0 else 1.0
 	if now_walking and _celebrate_left > 0.0:
 		_clear_celebration()
 	if now_walking != walking:
@@ -100,6 +106,11 @@ func set_facing(direction: StringName) -> void:
 	if ROW_OF.has(direction):
 		facing = direction
 		_update_frame()
+
+
+## The facing as a unit vector (InteractionDetector prefers what the character looks at).
+func facing_vector() -> Vector2:
+	return FACING_VECTOR[facing]
 
 
 ## Momentarily lifts a newly received key item / outfit icon above the head (Stardew-style celebration; never locks movement).
@@ -166,7 +177,7 @@ func layer_texture(layer: StringName) -> Texture2D:
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	_time += (delta * _speed_ratio) if walking else delta
 	_clap_left = maxf(_clap_left - delta, 0.0)
 	if _celebrate_left > 0.0:
 		_celebrate_left = maxf(_celebrate_left - delta, 0.0)

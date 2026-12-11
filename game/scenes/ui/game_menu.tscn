@@ -155,7 +155,6 @@ text = "Bạn bè (0/50)"
 [node name="FriendsEmpty" type="Label" parent="Friends/Columns/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
 text = "Chưa có bạn nào. Gửi lời mời cho người cùng phòng nhé."
 autowrap_mode = 3
 
@@ -911,6 +910,14 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "Xem trang đầy đủ"
+
+[node name="Credits" type="Button" parent="Settings/PrivacyInfo/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+tooltip_text = "Godot, font, nhạc và âm thanh của game"
+theme_type_variation = &"OnlineButton"
+text = "Ghi công"
 
 [node name="Gap" type="Control" parent="Settings/PrivacyInfo/Buttons"]
 layout_mode = 2

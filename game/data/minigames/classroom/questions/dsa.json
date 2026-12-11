@@ -17,7 +17,7 @@
   {
    "id": "q_dsa_002",
    "kind": "text",
-   "text": "Ctrl+Z hoàn tác việc bạn làm gần nhất trước. Cấu trúc dữ liệu nào hợp nhất để lưu các việc đó?",
+   "text": "Ctrl+Z hoàn tác việc bạn làm gần nhất trước. Cấu trúc dữ liệu nào phù hợp nhất để lưu các việc đó?",
    "choices": [
     "Hàng đợi (queue)",
     "Ngăn xếp (stack)",

@@ -4,8 +4,28 @@
 [ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_versus_screen.gd" id="2_screen"]
 [ext_resource type="PackedScene" path="res://scenes/minigames/badminton/badminton_touch_hud.tscn" id="3_touch"]
 
+[sub_resource type="StyleBoxFlat" id="online_chip"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 1.0
+bg_color = Color(0.133333, 0.12549, 0.203922, 1)
+
 [node name="BadmintonVersus" instance=ExtResource("1_base")]
 script = ExtResource("2_screen")
+
+[node name="OnlineChip" type="Label" parent="HUD"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 0
+offset_left = 8.0
+offset_top = 36.0
+offset_right = 8.0
+offset_bottom = 49.0
+theme_override_colors/font_color = Color(0.643137, 0.733333, 0.447059, 1)
+theme_override_styles/normal = SubResource("online_chip")
+text = "Trễ 62 ms"
 
 [node name="TouchHud" parent="." instance=ExtResource("3_touch")]
 unique_name_in_owner = true

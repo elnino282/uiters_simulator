@@ -8773,8 +8773,9 @@ rotation = -0.8087828
 process_mode = 1
 metadata/note = "Other players over the network (PD-047): the client's MultiplayerAPI is rooted here; the joined room is added as room_<CODE> (G2b). Pausable on its own (PD-049): it keeps running while the campus is cached and disabled during an interior."
 
-[node name="ToaADoor" parent="World" instance=ExtResource("104_level_exit")]
+[node name="ToaADoor" parent="World" node_paths=PackedStringArray("guide_route") instance=ExtResource("104_level_exit")]
 position = Vector2(-712, -728)
+guide_route = NodePath("../GuideRoutes/ToaADoor")
 subject_id = &"door_toa_a"
 prompt = "Vào tòa A"
 target_level = &"level_toa_a"
@@ -8922,6 +8923,23 @@ court_id = &"loc_football_pitch"
 [node name="Sign" parent="World/FootballPitch" instance=ExtResource("120_minigame_sign")]
 position = Vector2(30, -2175)
 title = "Sân bóng đá"
+
+[node name="GuideRoutes" type="Node2D" parent="World"]
+metadata/note = "Waypoints that lead the first quest's arrow from gate A to the Tòa A door (LevelExit.guide_route, MAP-01), in order; game-only. How to place them: docs/campus/FULL_CAMPUS_PIXEL.md, Guidance waypoints."
+
+[node name="ToaADoor" type="Node2D" parent="World/GuideRoutes"]
+
+[node name="GateA" type="Marker2D" parent="World/GuideRoutes/ToaADoor"]
+position = Vector2(-60, -110)
+
+[node name="PathStart" type="Marker2D" parent="World/GuideRoutes/ToaADoor"]
+position = Vector2(-460, -150)
+
+[node name="Plaza" type="Marker2D" parent="World/GuideRoutes/ToaADoor"]
+position = Vector2(-722, -412)
+
+[node name="ToaASteps" type="Marker2D" parent="World/GuideRoutes/ToaADoor"]
+position = Vector2(-716, -660)
 
 [node name="Spawns" type="Node2D" parent="World"]
 metadata/note = "Where doors put the player on the campus (LevelFacade.spawns, G5)."

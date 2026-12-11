@@ -3,6 +3,8 @@ extends Control
 ## Guidance to the current quest target (PD-037): a bobbing "!" above the target while it is on screen, and an arrow
 ## at the screen edge pointing at it while it is not. The arrow uses one of 8 fixed directions (no rotated sprites,
 ## STYLE_GUIDE) and every mark sits on whole pixels. Presentation only: GameplayRoot sets `target` and `active`.
+## A `route` of hand-placed waypoints (MAP-01) leads there around what the straight line would run into: the arrow
+## points at the nearest waypoint the follower has not passed, and the target gets its "!" once they are all behind.
 
 enum Shown { NONE, MARK, ARROW }
 
@@ -17,6 +19,8 @@ const ARROW_EXTENT := 11.0
 const AVOID_GAP := 4.0
 const INK := Color("222034")
 const HIGHLIGHT := Color("e5ac69")
+## Within this distance of a waypoint the follower has passed it, and every waypoint before it.
+const WAYPOINT_REACH := 40.0
 
 ## Panels the edge arrow must not hide under (the quest card, the toast). Wired in the scene.
 @export var avoid: Array[Control] = []
@@ -27,6 +31,12 @@ var focus: Interactable = null
 ## Height of the target's top above its origin (Interactable.marker_height for people and things).
 var target_height: float = 20.0
 var active: bool = true
+## Waypoints on the way to `target`, in order (set_route). Ignored without a `follower`.
+var route: Array[Node2D] = []
+## The body that walks the route (the player).
+var follower: Node2D = null
+## How many waypoints of `route` are behind the follower.
+var passed: int = 0
 ## What is drawn this frame, where (whole pixels, this control's space) and, for the arrow, which way.
 var shown: Shown = Shown.NONE
 var mark_position: Vector2 = Vector2.ZERO
@@ -44,16 +54,45 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## Recomputes `shown`, `mark_position` and `arrow_direction` from the target's place on screen.
+## Sets the waypoints on the way to `target`. The same route again keeps what the follower has passed.
+func set_route(points: Array[Node2D]) -> void:
+	if points == route:
+		return
+	route = points
+	passed = 0
+
+
+## Where the guidance points now: the nearest waypoint the follower has not passed, else the target. Reaching a
+## waypoint passes it and every one before it, so a follower who cuts a corner is never sent back.
+func aim() -> Node2D:
+	if not is_instance_valid(follower):
+		return target
+	var at := follower.global_position
+	for i in range(route.size() - 1, passed - 1, -1):
+		if is_instance_valid(route[i]) and route[i].global_position.distance_to(at) <= WAYPOINT_REACH:
+			passed = i + 1
+			break
+	var nearest: Node2D = null
+	for i in range(passed, route.size()):
+		var point := route[i]
+		if is_instance_valid(point) and (nearest == null
+				or point.global_position.distance_squared_to(at) < nearest.global_position.distance_squared_to(at)):
+			nearest = point
+	return nearest if nearest != null else target
+
+
+## Recomputes `shown`, `mark_position` and `arrow_direction` from the place on screen of the target, or of the
+## waypoint on the way to it (always the arrow: there is nothing to press E on there).
 func refresh() -> void:
 	shown = Shown.NONE
 	if not active or not is_instance_valid(target) or not target.is_inside_tree():
 		return
+	var aimed := aim()
 	var to_local := get_global_transform_with_canvas().affine_inverse()
-	var foot: Vector2 = to_local * target.get_global_transform_with_canvas().origin
+	var foot: Vector2 = to_local * aimed.get_global_transform_with_canvas().origin
 	var head := foot - Vector2(0, target_height + GAP_ABOVE_TARGET)
 	var safe := Rect2(Vector2.ONE * SAFE_MARGIN, size - Vector2.ONE * SAFE_MARGIN * 2.0)
-	if safe.grow(-6).has_point(head):
+	if aimed == target and safe.grow(-6).has_point(head):
 		if is_instance_valid(focus) and focus.global_position.distance_to(target.global_position) <= 12.0:
 			return
 		shown = Shown.MARK

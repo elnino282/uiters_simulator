@@ -91,8 +91,8 @@ const NOTE := Color("674c3b")
 ## Thin borders of cards and cells.
 const SOFT := Color("c49a6c")
 const HIGHLIGHT := Color("e5ac69")
-## Đi học / Thể thao on the stage: small, so the athlete's feet stay clear.
-const MODE_FONT := 8
+## Đi học / Thể thao on the stage: small (8 px), so the athlete's feet stay clear.
+const MODE_FONT := &"UiTiny"
 ## The top of Đi học / Thể thao on the stage: above the name tag and its title in both modes.
 const MODES_Y := 4.0
 const KEY := Color("c46c56")
@@ -741,7 +741,7 @@ func _build_profile() -> Control:
 	change.name = "ChangeTitle"
 	change.text = "Đổi"
 	change.tooltip_text = "Chọn danh hiệu trong Tủ đồ"
-	change.add_theme_font_size_override(&"font_size", 9)
+	change.theme_type_variation = &"UiSmall"
 	change.touch_hit_enabled = _touch_enabled
 	change.pressed.connect(func() -> void:
 		category = _category_index(&"title")
@@ -893,7 +893,7 @@ func _build_stage() -> Control:
 			if on:
 				_set_sport(sport))
 		mode_button.name = "SportMode" if sport else "SchoolMode"
-		mode_button.add_theme_font_size_override(&"font_size", MODE_FONT)
+		mode_button.theme_type_variation = MODE_FONT
 		mode_button.button_pressed = not sport
 		mode_button.button_group = mode_group
 		mode_button.focus_mode = Control.FOCUS_NONE
@@ -1038,10 +1038,20 @@ func _toggle(text: String) -> Button:
 	return button
 
 
+## 8 and 9 px are the theme's UiTiny and UiSmall, 10 px its default. The headline sizes of these pages (12, 13, 20 px)
+## have no variation in the type scale, so they stay overrides.
 func _label(text: String, font_size: int, colour: Color, bold: bool = false) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override(&"font_size", font_size)
+	match font_size:
+		8:
+			label.theme_type_variation = &"UiTiny"
+		9:
+			label.theme_type_variation = &"UiSmall"
+		10:
+			pass
+		_:
+			label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", colour)
 	if bold:
 		label.add_theme_font_override(&"font", BOLD)

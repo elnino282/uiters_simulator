@@ -39,8 +39,55 @@ func _test_rules() -> void:
 	var list := ChatRules.load_words()
 	check(not list.is_empty(), "The blocked word list loads (%d words)" % list.size())
 	check(Array(list).all(func(w: String) -> bool: return w == w.to_lower() and not w.begins_with("#")), "Words are lower case, comments skipped")
+	_test_hidden_tricks(list)
 	for reason in [ChatRules.Refusal.TOO_LONG, ChatRules.Refusal.TOO_FAST]:
 		check(not ChatRules.refusal_text(reason).is_empty(), "Refusal %d has a message" % reason)
+
+
+## SEC-03: combining marks, hidden characters, look-alike letters, dots and stretched letters do not get a blocked word
+## past the filter, while ordinary Vietnamese lines and joined emoji stay as they are.
+func _test_hidden_tricks(list: PackedStringArray) -> void:
+	check_eq(ChatRules.clean("lo\u0302\u0300n LO\u0323\u0302"), "lồn LỘ", "Clean composes Vietnamese letters typed as marks")
+	check_eq(ChatRules.clean("a\u200bb\u200dc\u2060d\ufeffe\u202af"), "abcdef", "Clean drops hidden characters")
+	check_eq(ChatRules.clean("\u202ekcuf\u202c ok"), "fuck ok", "Clean writes a right-to-left override out as drawn")
+	for emoji: String in ["👩\u200d🎓", "👨\u200d👩\u200d👧", "❤️\u200d🔥", "🏳️\u200d🌈", "👍🏽"]:
+		check_eq(ChatRules.clean("ok " + emoji), "ok " + emoji, "%s keeps its joiner" % emoji)
+	var tricks := {
+		"lo\u0302\u0300n": "***", "LÔ\u0300N": "***", "đ\u200bm": "***", "\u202ekcuf": "***", "fu\u0441k": "***",
+		"f.u.c.k": "***", "đ.m": "***", "v.l thật": "*** thật", "fuuuck": "***", "đmmm": "***", "ĐMM": "***",
+		"clm": "***", "S.H.I.T!": "***!", "ồ thôi...vl": "ồ thôi...***", "ok đéo": "ok ***", "lồồn": "***",
+		"l\u043e\u0302\u0300n": "***",
+	}
+	for raw: String in tricks:
+		check_eq(ChatRules.filter(ChatRules.clean(raw), list), tricks[raw], "%s is masked" % raw.c_escape())
+	var ordinary := [
+		"Chào các bạn, mình là sinh viên năm nhất", "Đi học buổi sáng mệt quá", "Tối nay đi uống lon bia không?",
+		"Nhớ đeo khẩu trang khi vào lớp nha", "Cái đĩa này của ai vậy?", "Thầy dạy môn IT001 hay lắm",
+		"Điểm giữa kỳ được 8.5, vui ghê", "Mai thi cuối kỳ rồi, ôn bài chưa?", "CLB bóng rổ tập lúc 5 giờ chiều",
+		"Vào uit.edu.vn xem lịch thi nhé", "Đứng ở cổng A chờ mình xíu", "Căn tin hôm nay có cơm gà",
+		"Đội mình thắng rồi 🎉", "Ủa sao đông người vậy trời", "Lát nữa đánh cầu lông không?", "Ê, đợi tao với!",
+		"Đếm thử coi có bao nhiêu người", "Mấy cái cúc áo bị đứt rồi", "Đi đâu đó? Đi chơi hả?",
+		"Cắc cớ gì mà buồn vậy", "Vlog mới của bạn hay đó", "Đêm qua thức khuya làm đồ án",
+		"Tuần sau nộp báo cáo đồ án nha", "Thư viện mở cửa tới 9 giờ tối", "Bạn ơi cho mình mượn cây bút",
+		"Hôm nay trời mưa to quá", "Đăng ký học phần xong chưa?", "Ok, hẹn gặp lại mọi người 👋",
+		"Phòng B1.22 ở tầng mấy vậy?", "Hmm, để mình suy nghĩ đã...",
+	]
+	var untouched := ordinary.filter(func(line: String) -> bool: return ChatRules.filter(ChatRules.clean(line), list) == line)
+	check_eq(untouched.size(), ordinary.size(), "%d ordinary lines are left as they are" % ordinary.size())
+	check_eq(ChatRules.fold("Нệ  Thống"), "he thong", "Fold: lower case, no diacritics, Cyrillic as Latin, one space")
+	check_eq(ChatRules.fold("F.U.C.K đmmm", true), "fuck đm", "Fold drops dots between letters and stretched letters")
+	check_eq(ChatRules.fold("Lồn", true), "lồn", "Fold can keep the Vietnamese marks")
+	# SEC-03: the abbreviations added to the list are masked, and lines close to them are not.
+	var variants := {
+		"dkm": "***", "Đkm luôn": "*** luôn", "đ.k.m": "***", "djt": "***", "đjt": "***", "vler": "***", "loz": "***",
+		"fck": "***", "FUK": "***", "Đell thèm": "*** thèm", "đeeell": "***",
+	}
+	for raw: String in variants:
+		check_eq(ChatRules.filter(ChatRules.clean(raw), list), variants[raw], "Variant %s is masked" % raw)
+	var near := ["Laptop Dell của mình hết pin", "Bấm phím Del để xóa", "Đi khám bệnh ở trạm y tế",
+			"Lô đề là phạm pháp đó", "Lọ mực này của ai?", "Đêm nay ngủ sớm"]
+	var kept := near.filter(func(line: String) -> bool: return ChatRules.filter(ChatRules.clean(line), list) == line)
+	check_eq(kept.size(), near.size(), "Lines close to the new variants are left as they are")
 
 
 func _test_chat() -> void:

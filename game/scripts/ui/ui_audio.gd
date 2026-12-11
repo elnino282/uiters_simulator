@@ -30,8 +30,6 @@ var _next: int = 0
 var _frame: int = -1
 var _rank: int = -1
 var _voice: AudioStreamPlayer
-## The first level loads with the game, not through a door.
-var _entered: bool = false
 
 
 func _ready() -> void:
@@ -45,12 +43,12 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
-## The events of the shell that have a sound: a notice, an item, a finished quest, a door.
-func bind(toast: Toast, inventory: InventorySystem, tracker: QuestTracker, level_host: LevelHost) -> void:
+## The events of the shell that have a sound: a notice, an item, a finished quest. The shell plays a door's own
+## sound (LevelExit.sound) when the player goes through it.
+func bind(toast: Toast, inventory: InventorySystem, tracker: QuestTracker) -> void:
 	toast.message_shown.connect(play.bind(&"notice"))
 	inventory.item_added.connect(func(_id: StringName) -> void: play(&"item"))
 	tracker.quest_completed.connect(func(_quest: QuestDefinition) -> void: play(&"quest_done"))
-	level_host.level_loaded.connect(_on_level_loaded)
 
 
 ## Plays `cue`; false when there is no such cue or a more important one already sounds this frame.
@@ -76,12 +74,6 @@ func play(cue: StringName) -> bool:
 	if played.size() > HISTORY:
 		played.remove_at(0)
 	return true
-
-
-func _on_level_loaded(_facade: LevelFacade) -> void:
-	if _entered:
-		play(&"door")
-	_entered = true
 
 
 func _on_node_added(node: Node) -> void:

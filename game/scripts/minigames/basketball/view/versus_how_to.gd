@@ -65,7 +65,6 @@ func _build_android_diagram() -> void:
 	wrap.add_child(_mini_layout)
 	var note := Label.new()
 	note.text = "Chạm thẳng vào bàn, thanh lực và bi xoáy." if layout_kind == LayoutKind.POOL else "Đa chạm: giữ nhiều nút cùng lúc."
-	note.theme_type_variation = &"OnlineMeta"
 	note.custom_minimum_size = Vector2(170, 0)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	wrap.add_child(note)

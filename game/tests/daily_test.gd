@@ -180,12 +180,17 @@ func _test_card() -> void:
 	hud.show_daily(_rows(0))
 	check(hud.visible and not hud.text.contains("Thử thách"), "While a quest is active the card stays the quest's")
 	await ticks(20)
-	check(hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text == QuestHud.QUEST_CHIP, "and its chip reads Nhiệm vụ")
+	check(hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text == "Nhiệm vụ · Tab", "and its chip reads Nhiệm vụ · Tab")
 	tracker.record_event(QuestTracker.VISITED, &"loc_step")
 	check(hud.text.begins_with("Hoàn thành"), "The finished quest says so first")
 	await ticks(20)
-	check(hud.visible and hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text == QuestHud.DAILY_CHIP % [0, 3],
-			"then the day's challenges take the card, folded to a Thử thách chip")
+	check(hud.visible and hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text == "Hôm nay 0/3 · Tab",
+			"then the day's challenges take the card, folded to a 'Hôm nay 0/3 · Tab' chip")
+	# HUD-01: the chip says how to open it in the current input mode.
+	hud.set_touch_enabled(true)
+	check_eq((hud.get_node("%Chip/Label") as Label).text, "Hôm nay 0/3 · chạm để mở", "On a touch screen it says to tap it")
+	hud.set_touch_enabled(false)
+	check_eq((hud.get_node("%Chip/Label") as Label).text, "Hôm nay 0/3 · Tab", "and Tab again with a keyboard")
 	check(hud.toggle() and hud.view == QuestHud.View.CARD, "Tab opens it")
 	var lines := hud.text.split("\n")
 	check_eq(lines.size(), 5, "The card has its header, its count and three rows")
