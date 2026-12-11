@@ -232,6 +232,18 @@ func setup(songs: Array[PianoChart], is_online: bool, known: PianoLibrary = null
 	_refresh_list()
 
 
+## Shows the list built before again, as a new visit finds it: no search, every song, the letters and favourites known
+## now, and the chosen song's leaderboard asked for again.
+func show_again(is_online: bool) -> void:
+	online = is_online
+	_search.clear()
+	(%FavouritesOnly as Button).set_pressed_no_signal(false)
+	(%Order as Button).text = ORDER_NAMES[library.order]
+	_refresh_hearts()
+	_refresh_list()
+	_selection_changed()
+
+
 func _row_height() -> float:
 	return TOUCH_ROW_HEIGHT if _touch_enabled else ROW_HEIGHT
 

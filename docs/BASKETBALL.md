@@ -72,7 +72,9 @@
   chạm vành hay bảng, lọt trong 35 % bán kính vành quanh tâm) hoặc **Bóng sạch** +1 (không chạm vành hay bảng);
   **Đập bảng** và **Chạm vành** không có thưởng. Chuỗi: từ quả vào thứ 2 liên tiếp cộng thêm (chuỗi − 1). Trượt thì mất chuỗi.
 - **Điểm trên server** (G6b): online, một lượt Arcade được mở trên server khi đứng ở sân, bản tóm tắt được kiểm rồi lưu
-  (`basketball_shootout`). Menu sân hiện kỷ lục, người dẫn đầu tuần và số người "Đang xem"; màn kết quả có BXH
+  (`basketball_shootout`). Server chỉ kiểm giới hạn, điểm vẫn do client báo (`ShootoutRules.is_possible`): mỗi cú ném
+  lên cùng một đỉnh nên hai cú cách nhau ít nhất `min_throw_gap` (1,19 s với `shootout.tres`), một lượt 60 giây có tối
+  đa 51 cú; điểm phải đúng bằng điểm 2/3 của các vị trí theo thứ tự, thưởng Bóng sạch / Hoàn hảo và thưởng chuỗi. Menu sân hiện kỷ lục, người dẫn đầu tuần và số người "Đang xem"; màn kết quả có BXH
   **Tuần này / Mọi lúc**. 20 quả vào trong một lượt mở khóa **băng đô**. Phản hồi của lượt trước đến muộn không đổi màn
   kết quả của lượt sau. Offline không lưu gì. Chờ server quá 6 giây thì dòng "Đang lưu…" đổi thành "Chưa xác nhận lưu";
   trả lời đến muộn vẫn được tính.

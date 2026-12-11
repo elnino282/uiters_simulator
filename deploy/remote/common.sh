@@ -63,20 +63,35 @@ container_health() {
 	docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id"
 }
 
-# Empty Cloudflare's cache after a release switch: index.wasm/index.pck keep their names, so the edge would keep
-# serving the old client. Needs CF_ZONE_ID and CF_PURGE_TOKEN (Zone → Cache Purge) in .env; skipped without them.
+# Empty Cloudflare's cache after a release switch. The client no longer depends on it: the files index.html loads
+# carry the version in their names (deploy/version_web.sh, OPS-01), so a failed purge only leaves old copies until
+# the edge TTL ends. Needs CF_ZONE_ID and CF_PURGE_TOKEN (Zone → Cache Purge) in .env; skipped without them.
 purge_cdn() {
-	local zone token
+	local zone token answer
 	zone="$(grep -E '^CF_ZONE_ID=' "$APP_DIR/.env" 2>/dev/null | cut -d= -f2- || true)"
 	token="$(grep -E '^CF_PURGE_TOKEN=' "$APP_DIR/.env" 2>/dev/null | cut -d= -f2- || true)"
 	[[ -n "$zone" && -n "$token" ]] || { log "CDN purge skipped (no CF_ZONE_ID/CF_PURGE_TOKEN)"; return 0; }
-	if curl -fsS -m 20 -X POST "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" \
+	answer="$(curl -sS -m 20 -X POST "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" \
 		-H "Authorization: Bearer $token" -H "Content-Type: application/json" \
-		--data '{"purge_everything":true}' | grep -q '"success":true'; then
+		--data '{"purge_everything":true}' 2>&1 || true)"
+	if grep -q '"success":true' <<<"$answer"; then
 		log "Cloudflare cache purged"
 	else
-		log "WARNING: Cloudflare cache purge failed; players may get the old client until the edge TTL ends"
+		log "WARNING: Cloudflare cache purge FAILED (check CF_ZONE_ID and CF_PURGE_TOKEN in .env): ${answer:0:300}"
+		log "WARNING: players still get this release (versioned file names); old files stay at the edge until their TTL"
 	fi
+}
+
+# A whole-number field of the server's status.json (ServerMaintenance: at, online, matches, lessons), or nothing.
+status_field() {
+	sed -n "s/.*\"$1\": *\([0-9][0-9]*\).*/\1/p" "$APP_DIR/data/status.json" 2>/dev/null | head -1
+}
+
+# Whether the live server wrote its status in the last 20 seconds (it does every 5; an older release never does).
+status_fresh() {
+	local at
+	at="$(status_field at)"
+	[[ -n "$at" ]] && (($(date +%s) - at <= 20))
 }
 
 # Healthy containers, /healthz, the page, the served VERSION and a WebSocket upgrade on /ws.

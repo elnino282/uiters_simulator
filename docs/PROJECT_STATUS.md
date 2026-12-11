@@ -181,7 +181,8 @@ Python). `tools/ci_local.sh` chạy cả hai trên Mac của owner; `validate.ym
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` chỉ deploy commit đã vào `main` và CI xanh (khẩn cấp: `--skip-ci "<lý do>"`, được ghi lại), dựng trên
 máy Mac, tải lên, kích hoạt và tự rollback khi Docker Compose lỗi hoặc health check hỏng; `deploy/ctl.sh rollback` cũng tự
-quay lại bản đang chạy nếu bản cũ hỏng. Mac chép bản sao lưu từ VPS mỗi ngày (`deploy/pull_backups.sh`). Mỗi deploy cập
+quay lại bản đang chạy nếu bản cũ hỏng. Trước khi đổi bản, người đang chơi được báo trước 60 giây, không mở trận hay tiết học mới
+và trận đang chơi được chờ xong (tối đa 5 phút); tên file Web theo phiên bản nên tải lại trang một lần là có bản mới. Mac chép bản sao lưu từ VPS mỗi ngày (`deploy/pull_backups.sh`). Mỗi deploy cập
 nhật site public. Bản đang chạy: xem bằng `deploy/ctl.sh status`.
 Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -260,7 +261,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 | Kết quả bida giữa trình duyệt (WASM) và server Linux chưa được so; client luôn theo snapshot của server nên lệch chỉ là bi giật nhẹ | Đã có cách đo (hash 100 cú phá, log số lần sửa mỗi cú; [NETWORK_DEV.md](NETWORK_DEV.md) mục 5c): còn lấy hash trên Linux và Web để so |
 | `GameShell` đã tách `OnlineScreensWiring`, `WardrobeWiring`, `ShellHudWiring` và `MinigamesWiring` | Tiếp tục tách phần vòng đời phòng / đổi level nếu shell phình thêm khi bổ sung tính năng |
 | `GameplayRoot` dài 214 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
-| Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu; điểm minigame được server kiểm (PD-047) |
+| Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu. Điểm minigame vẫn do client báo; server chỉ kiểm giới hạn (PD-047): Ném bóng theo số cú ném vừa thời gian lượt và điểm khớp vị trí, loại cú, chuỗi; piano theo các nốt client đã gửi trong lượt so với bài |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |
 | Vị trí đặt trên bản đồ bị hiểu là thông tin thật về campus | Cờ provisional trong dữ liệu và `CAMPUS_REFERENCE.md` |
 
