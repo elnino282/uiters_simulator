@@ -136,7 +136,7 @@ func report(peer_id: int, target: int, reason: int) -> void:
 		accounts.set_report_context(int(earlier.id), JSON.stringify(ModerationRules.merge_context(
 				kept if kept is Array else [], chat.history(code))))
 	elif accounts.open_report_count(me) >= ModerationRules.MAX_OPEN_REPORTS:
-		net.send_refused(peer_id, FriendRules.Refusal.TOO_FAST)
+		net.send_refused(peer_id, FriendRules.Refusal.TOO_MANY_REPORTS)
 		return
 	else:
 		accounts.add_report(me, other, reason, code, JSON.stringify(chat.history(code)), now)

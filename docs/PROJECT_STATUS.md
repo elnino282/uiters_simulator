@@ -12,8 +12,8 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 ## Trạng thái theo mảng
 
 **Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Sau đăng nhập, màn phòng hỏi tên
-hiển thị (server từ chối tên có từ cấm, giả "Hệ thống", trộn chữ Latin với chữ Kirin hay Hy Lạp giống Latin, hoặc trùng tên người cùng phòng) và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
-đầy thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
+hiển thị (server từ chối tên có từ cấm, giả "Hệ thống", trộn chữ Latin với chữ Kirin hay Hy Lạp giống Latin, hoặc trùng tên người trong phòng riêng) và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
+đầy, hoặc đã có người trùng tên, thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
 thấy nhau đi trên campus với tên trên đầu và chat (T hoặc Enter; 120 ký tự, gửi liền được 3 tin rồi trung bình 1
 tin/giây, lọc từ không lách được bằng ký tự ẩn, dấu tổ hợp, chữ Kirin hay dấu chấm chen giữa, có bong bóng). Khung chat mở cuộn được 50 tin; khi đóng thì đếm tin chưa đọc (trên cảm ứng số
 này nằm ở nút Chat). Người nói ở tòa khác được ghi kèm nơi ("Lan · Tòa A"); kết nối lại vào đúng phòng cũ thì giữ

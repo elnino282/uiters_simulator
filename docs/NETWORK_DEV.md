@@ -33,7 +33,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **Rooms** (G2b): once logged in, the **room screen** (Chọn phòng) opens: type a display name (2–16 characters,
   remembered in `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character
   code, or **Tạo mã phòng** for a new private room. At most 20 players per room; when the shared room is full the
-  next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. The joined room shows top-left
+  next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. A player whose name
+  someone in UIT already has (case and look-alike letters ignored) lands in `UIT2` the same way; a private room refuses
+  it with "Tên đã có người dùng trong phòng". The joined room shows top-left
   ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
 - Other players appear with their own look and move smoothly (about 150 ms behind), with their name on a tag above
   the head; your own figure shows "Bạn".
@@ -340,7 +342,8 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
    message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login, and a player
    online is disconnected within a minute and lands on the login screen with "Tài khoản đang bị tạm khóa" (until then
    its friend requests and invitations are refused). `wipe-scores <account> [game]` takes the account off the
-   leaderboards. Reporting the same player again within 10 minutes adds to the open report (one row in `reports`). On
+   leaderboards; with a mistyped game, or an account without scores, it says "Không có điểm nào…" and exits 1. A
+   reporter with 10 open reports is told "Bạn đang có 10 báo cáo chờ xử lý". Reporting the same player again within 10 minutes adds to the open report (one row in `reports`). On
    the VPS the same commands run through `deploy/ctl.sh mod <command>`.
 
 ## 8. Meeting invitations (PD-085, PD-098)

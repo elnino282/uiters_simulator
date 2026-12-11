@@ -460,14 +460,20 @@ func _on_rooms_requested(peer_id: int) -> void:
 	lobby.send_room_info(peer_id, names.size(), names)
 
 
-## The first shared room ("UIT", "UIT2"…) with a place for the peer; "" when all of them are full. The room may not
-## exist yet: the caller opens it.
-func _public_room_for(peer_id: int) -> String:
+## The first shared room ("UIT", "UIT2"…) with a place for the peer and, given its `name`, no other member with that
+## name (RoomRules.is_taken, SEC-04): a second "Huy" goes on to the next shared room. "" when there is none. The room
+## may not exist yet: the caller opens it.
+func _public_room_for(peer_id: int, name: String = "") -> String:
 	for number in range(1, max_public_rooms + 1):
 		var code := RoomRules.public_code(number)
-		if members(code).filter(func(member: int) -> bool: return member != peer_id).size() < max_players:
+		var others := members(code).filter(func(member: int) -> bool: return member != peer_id)
+		if others.size() < max_players and (name.is_empty() or not RoomRules.is_taken(name, _names_of(others))):
 			return code
 	return ""
+
+
+func _names_of(peers: Array) -> PackedStringArray:
+	return PackedStringArray(peers.map(func(member: int) -> String: return _names[member]))
 
 
 func _on_join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool) -> void:
@@ -495,17 +501,17 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 			lobby.send_refused(peer_id, RoomRules.Refusal.BAD_CODE)
 			return
 	else:
-		# The shared room: "UIT", or the first of its overflow rooms with a free place (opened when needed).
-		var free := _public_room_for(peer_id)
+		# The shared room: "UIT", or the first of its overflow rooms with a free place and the name free (opened when
+		# needed).
+		var free := _public_room_for(peer_id, name)
 		if RoomRules.is_valid_name(name) and not free.is_empty():
 			target = free
 			_open_room(target)
 	var others := members(target).filter(func(member: int) -> bool: return member != peer_id)
 	var reason := RoomRules.check_join(name, lobby.room(target) != null, others.size(), max_players)
-	# Two members of a room never share a name (SEC-04); the refusal is BAD_NAME, so the protocol is unchanged.
-	var their_names := PackedStringArray(others.map(func(member: int) -> String: return _names[member]))
-	if reason == RoomRules.Refusal.NONE and RoomRules.is_taken(name, their_names):
-		reason = RoomRules.Refusal.BAD_NAME
+	# Two members of a room never share a name (SEC-04): a private room, or every shared room, already has it.
+	if reason == RoomRules.Refusal.NONE and RoomRules.is_taken(name, _names_of(others)):
+		reason = RoomRules.Refusal.NAME_TAKEN
 	if reason != RoomRules.Refusal.NONE:
 		lobby.send_refused(peer_id, reason)
 		return
