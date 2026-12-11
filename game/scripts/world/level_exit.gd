@@ -17,6 +17,9 @@ signal exit_requested(level_id: StringName, spawn_id: StringName)
 @export var closed: bool = false
 ## The UiAudio cue the shell plays when the player goes through (AUD-02): a door thumps; a stair or a lift sets "".
 @export var sound: StringName = &"door"
+## Hand-placed waypoints that lead a quest's arrow here (ObjectivePointer.route, MAP-01): the Node2D children of this
+## node, in order. None by default; placing them: campus/FULL_CAMPUS_PIXEL.md, "Guidance waypoints".
+@export var guide_route: Node2D
 
 
 func interact(actor: Node2D) -> void:

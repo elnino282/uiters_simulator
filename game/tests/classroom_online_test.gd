@@ -5,6 +5,8 @@ extends SceneTreeTest
 ## next to it (its proxy sits), the lobby fills the class with NPCs drawn on the seats, round 1 plays out with keys
 ## 1–4 on the HUD to the result, and Esc gets up. Seats need the classroom level and a player near them; leaving the
 ## level gets a member up. C7: the result says the lesson was saved and lists the leaderboard; the lobby has Sổ điểm.
+## Audit MG-classroom-02: in a lesson, Esc and the touch Rời lớp open a card that asks again (Ở lại has the focus); in the
+## lobby Esc leaves at once.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_classroom_settings.cfg"
@@ -12,6 +14,7 @@ const LEVEL := &"level_toa_c_classroom"
 const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
 const SEAT_A := 9
 const SEAT_B := 10
+const SCREEN := "res://scenes/minigames/classroom/classroom_screen.tscn"
 
 
 func run_tests() -> void:
@@ -90,6 +93,13 @@ func run_tests() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.screen.number == 1), "The lobby ends and question 1 shows")
 	check_eq(facade.classroom_crowd.bot_count(), 10, "Ten NPCs sit in the room")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.screen.get_tree() != null and _tiles(wiring.screen) == 4), "The four answers come after the reading time")
+	var leaves := record(wiring.screen.leave_requested)
+	await tap_action(&"pause")
+	check(wiring.screen != null and wiring.screen.is_leave_card_open() and leaves.is_empty(), "Esc during a question asks first: the leave card shows, nothing leaves")
+	check(_texts(wiring.screen).has(ClassroomScreen.LEAVE_NOTE) and wiring.screen._deadline_usec > 0 and wiring.screen.number == 1,
+			"it says the score will not be saved, and the countdown runs on")
+	await tap_action(&"ui_accept")
+	check(not wiring.screen.is_leave_card_open() and leaves.is_empty() and wiring.seat == SEAT_A, "Enter (Ở lại) closes it and A stays seated")
 	await tap_action(&"cl_answer_2")
 	check_eq(wiring.screen.picked, 1, "Key 2 picks B")
 	var session := server.classroom.session(RoomRules.PUBLIC_CODE)
@@ -137,6 +147,35 @@ func run_tests() -> void:
 	game.queue_free()
 	NetTestSupport.cleanup(server, [b])
 	await ticks(2)
+	await _test_leave_card()
+
+
+## The leave card on a screen of its own: Esc twice opens and closes it, the touch Rời lớp opens it, Rời lớp leaves.
+func _test_leave_card() -> void:
+	var screen := (load(SCREEN) as PackedScene).instantiate() as ClassroomScreen
+	screen.touch_override = 1
+	root.add_child(screen)
+	await ticks(1)
+	var leaves := record(screen.leave_requested)
+	screen.show_question({"number": 1, "total": 5, "round": 1, "subject_name": "Tin", "text": "1+1?"})
+	await tap_action(&"pause")
+	check(screen.is_leave_card_open() and leaves.is_empty(), "Card: Esc in a question opens it")
+	await tap_action(&"pause")
+	check(not screen.is_leave_card_open() and leaves.is_empty(), "Card: Esc again closes it")
+	var corner := screen._layer.get_node_or_null("TouchLeaveBtn") as Button
+	check(corner != null, "Card: touch shows the Rời lớp button")
+	if corner != null:
+		corner.pressed.emit()
+	check(screen.is_leave_card_open() and leaves.is_empty(), "Card: touching Rời lớp opens it too")
+	var leave: Button = null
+	for node in screen.get_node("LeaveCard").find_children("*", "Button", true, false):
+		if (node as Button).text == ClassroomScreen.LEAVE:
+			leave = node
+	check(leave != null, "Card: it has a Rời lớp button")
+	if leave != null:
+		leave.pressed.emit()
+	check(leaves.size() == 1 and not screen.is_leave_card_open(), "Card: Rời lớp leaves")
+	screen.free()
 
 
 func _kinds(got: Array) -> Array:
