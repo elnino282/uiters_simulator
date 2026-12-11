@@ -8,6 +8,8 @@ extends RefCounted
 ## bound level's door that leads there. With no step left, a quest that completed in this session starts the tour of the
 ## level's play spots (PlaySpots): the same "!" and arrow point at the nearest one the player has not stood at, after
 ## the shootout court (PlaySpots.COURT, or the door towards its level) unless the player picks the free tour.
+## An's offer of the court (offer_due) waits while the player stands at the piano, where the quest ends, until the
+## player walks away or closes the piano (ONB-04): it must not interrupt a first song.
 ## A meeting the player accepted (PD-085) takes the pointer over until it is cleared: set_meet_target.
 ## A quest step's door with a guide route (LevelExit.guide_route) hands its waypoints to the pointer (MAP-01).
 
@@ -15,9 +17,13 @@ extends RefCounted
 signal map_unlocked
 ## A quest completed and there are play spots to show (the map marks them).
 signal tour_started
+## The tour started and the player is free for An's question about the court.
+signal offer_due
 
 ## Locations have no sprite: the "!" floats this high above the ground point (clear of gate leaves and desks).
 const LOCATION_MARK_HEIGHT := 28.0
+## Where the court offer waits for the player to leave: the piano, the first quest's last step.
+const OFFER_HOLD := &"loc_toa_a_piano"
 
 var _tracker: QuestTracker
 var _locations: CampusLocations
@@ -50,6 +56,8 @@ func _init(tracker: QuestTracker, locations: CampusLocations, npcs: Node, pointe
 	_tracker.quest_started.connect(_on_quest_event)
 	_tracker.quest_updated.connect(_on_quest_updated)
 	_tracker.quest_completed.connect(_on_quest_completed)
+	if _locations != null:
+		_locations.location_exited.connect(_on_location_exited)
 	if detector != null and pointer != null:
 		_detector = detector
 		detector.focus_changed.connect(_on_focus_changed)
@@ -60,6 +68,8 @@ func release() -> void:
 	_tracker.quest_started.disconnect(_on_quest_event)
 	_tracker.quest_updated.disconnect(_on_quest_updated)
 	_tracker.quest_completed.disconnect(_on_quest_completed)
+	if is_instance_valid(_locations) and _locations.location_exited.is_connected(_on_location_exited):
+		_locations.location_exited.disconnect(_on_location_exited)
 	if is_instance_valid(_detector) and _detector.focus_changed.is_connected(_on_focus_changed):
 		_detector.focus_changed.disconnect(_on_focus_changed)
 
@@ -76,8 +86,33 @@ func _on_quest_completed(_quest: QuestDefinition) -> void:
 	if _spots != null and not _spots.touring:
 		_spots.touring = true
 		_spots.court_first = true
+		_spots.offer_waiting = true
 		tour_started.emit()
+		offer_when_free()
 	refresh()
+
+
+## Emits offer_due if the offer waits and the player is not at the piano (also on a new level: the offer that waited
+## comes there).
+func offer_when_free() -> void:
+	if not (_locations != null and _locations.is_occupied(OFFER_HOLD)):
+		_offer_now()
+
+
+## The piano closed: the player's turn there is over, so the offer comes even at the piano.
+func piano_closed() -> void:
+	_offer_now()
+
+
+func _on_location_exited(location_id: StringName) -> void:
+	if location_id == OFFER_HOLD:
+		_offer_now()
+
+
+func _offer_now() -> void:
+	if _spots != null and _spots.offer_waiting:
+		_spots.offer_waiting = false
+		offer_due.emit()
 
 
 func _on_focus_changed(target: Interactable) -> void:

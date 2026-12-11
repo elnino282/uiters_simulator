@@ -151,9 +151,12 @@ when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpo
 `LevelExit.guide_route` hands its waypoints to `ObjectivePointer`, which points at the nearest one not passed (MAP-01,
 [campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md#guidance-waypoints)); then the tour of `PlaySpots` once
 the quest is done: the shootout court (`PlaySpots.COURT`, through `LevelFacade.exit_to` from another level) comes first
-while `court_first` holds, then the nearest unseen spot. On `tour_started` `GameplayRoot` plays `court_offer`
-(`data/dialogue/court_offer.tres`, subject `court_offer`) if the player is exploring; its second choice calls
-`GuidanceWiring.set_court_first(false)` for the plain tour. Photo mode, the bag and the album screens
+while `court_first` holds, then the nearest unseen spot. On `offer_due` `GameplayRoot` shows `court_offer`
+(`data/dialogue/court_offer.tres`: its lines as the text, its two choices as the buttons) on `HUD/CourtOfferCard`, an
+`InviteCard` that leaves the player walking and shows only while exploring; its second choice calls
+`GuidanceWiring.set_court_first(false)` for the plain tour. `GuidanceWiring` holds `offer_due` while the player stands
+in `loc_toa_a_piano`, where the first quest ends, until the player leaves it (`CampusLocations.location_exited`) or the
+piano closes (ONB-04). Photo mode, the bag and the album screens
 (`PhotoView`, `BagScreen`, `JournalScreen`, `AlbumWiring`) still exist with their tests but are not wired into the
 shell.
 
@@ -238,7 +241,7 @@ when the token arrives or the button goes); on Android `AndroidSignIn` asks the 
 account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
 (`GoogleIdToken.is_uit`) has the MSSV of its email (`LoginRules.mssv_from_email`); any other account gets a made-up
 `YY99xxxx` (`LoginRules.guest_mssv`) once. Other players never receive an MSSV. A new account goes through the character
-creator before the room screen.
+creator and then straight into the shared room (`OnlineScreensWiring.enter_first_room`, ONB-02).
 
 **Sessions and logout (PD-088).** After a Google or dev login `ServerLogin` issues a session: 32 random bytes, hex, sent
 to that client only (`NetLobby.send_session`); the server keeps only its SHA-256 in `sessions` (30 days, extended on
@@ -247,7 +250,10 @@ token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google
 automatic reconnect works after the Google token expires. In the shell `SessionWiring` keeps the token in
 `LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build), or on Android in the plugin,
 encrypted under a Keystore key (`SessionVault`); `OnlineScreensWiring` tries it
-on `auth_info`, and `SessionWiring` forgets it when it is refused. Đăng xuất (Cài đặt, room screen) sends `_logout`:
+on `auth_info`, and `SessionWiring` forgets it when it is refused. Next to it `SessionWiring` keeps the last room joined
+(`session/room`, forgotten with the token): a login that is not a new account goes back into it without the room
+screen (`OnlineScreensWiring.enter`, ONB-02); a refused join opens the room screen with the reason, and so does a join
+without the room screen that gets no answer within `ANSWER_SECONDS` (15 s, UI-02). Đăng xuất (Cài đặt, room screen) sends `_logout`:
 the server deletes the session, takes the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
 connection; the client does not treat that as a lost connection, signs Google out
 (`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
@@ -719,7 +725,8 @@ Body, UI and title text is Be Vietnam Pro (Medium and Bold TTF, default size 10;
 variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`uiters_pixel_{regular,bold}.fnt`). Fonts live in `assets/ui/font/` with their OFL licences. Visual rules:
 [art/UI_STYLE.md](art/UI_STYLE.md).
 
-**Screen flow.** Boot splash → `TitleScreen` → the shell. In the shell, `ConnectionScreen` (via `ConnectionWiring`, which also picks a lost connection up: connect, log in and join the same room again without the login and room screens),
+**Screen flow.** Boot splash → the shell; `TitleScreen` shows between them only on a desktop build, after Esc or Back
+during the intro, and after Đăng xuất (ONB-02). In the shell, `ConnectionScreen` (via `ConnectionWiring`, which also picks a lost connection up: connect, log in and join the same room again without the login and room screens),
 `LoginScreen`, `CharacterScreen` (new accounts) and `RoomScreen` hold `MENU` in turn until a room is joined; offline
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
 and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. `ClockPanel` shows Vietnam
@@ -809,12 +816,15 @@ still loops that way.
 
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in
-`web/shell.html` and waits for a press ("Nhấn để bắt đầu") before sound; a press skips the intro. The title is added
+`web/shell.html` and waits for a press ("Nhấn để bắt đầu") before sound. That press is also the title's Bắt đầu
+(ONB-02): the intro then ends in the game (`TitleScreen.enter_game`), and a click during the intro goes there at once.
+The whole slogan plays on a device's first start only (`boot/intro_seen` in `LocalSettings`); later the press goes
+straight into the game, and a desktop build opens on the title. The title is added
 under `TitleHost`, so the splash's music plays on without an autoload. Before the intro it loads the title and
 `game.tscn` with plain `load()` (threaded loading failed to resolve classes), and it opens one short probe connection
 to warm up the server route. Đăng xuất returns to the splash, which then skips the intro (`intro_played`).
 
-**Into the game.** `TitleScreen` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
+**Into the game.** `TitleScreen.enter_game` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
 `GameShell` loads the campus through `LevelHost`.
 
 Tests: `boot_splash_test`, `ui_audio_test`, `versus_audio_test`.

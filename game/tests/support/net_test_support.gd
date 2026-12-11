@@ -57,8 +57,10 @@ static func login(tree: SceneTree, client: Dictionary, display_name: String) -> 
 
 
 ## In a game shell connected to a dev-login server: logs in from the login screen and, for a new account, keeps the
-## character creator's defaults (G4); true once the room screen shows.
+## character creator's defaults (G4); true once the room screen shows. It turns the shell's quick join off (ONB-02), so
+## the suites choose their rooms on the room screen.
 static func login_shell(tree: SceneTree, game: GameShell, display_name: String) -> bool:
+	game.online.quick_join = false
 	if not await wait_until(tree, func() -> bool: return game.login_screen.visible):
 		return false
 	(game.login_screen.get_node("%DevName") as LineEdit).text = display_name

@@ -2,7 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/room_screen_test.gd
 ## G2b UI (Figma 15:548, 57:76): the room screen (name and code checks, requests, refusals, layout and text fit), the
 ## HUD room panel, and the shell flow against a real server: connect → room screen holds the controls → join → the
-## room panel shows and the quest card moves below it.
+## room panel shows and the quest card moves below it. ONB-02: a remembered login goes from the start of the shell
+## straight back into its last room, and a refused one or one with no answer (UI-02) opens the room screen with the reason.
 
 const ROOM_SCREEN := "res://scenes/ui/room_screen.tscn"
 const ROOM_PANEL := "res://scenes/ui/room_panel.tscn"
@@ -17,6 +18,7 @@ func run_tests() -> void:
 	await _test_panel()
 	_test_settings()
 	await _test_shell_flow()
+	await _test_remembered_room()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
@@ -238,6 +240,71 @@ func _test_shell_flow() -> void:
 	server.stop()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not panel.visible), "Losing the server hides the panel")
 	check_eq(quest.offset_top, quest_top, "and puts the quest card back")
+	# Losing the server started picking the connection up: stop it, or its retry timers outlive the freed shell.
+	game.connection.give_up()
 	game.queue_free()
 	server.queue_free()
 	await ticks(2)
+
+
+## ONB-02: with a saved session and a character, starting the shell (Bắt đầu) goes back into the last room without the
+## login and room screens; a join that gets no answer in time, or a remembered room that is gone, opens the room screen
+## with the reason.
+func _test_remembered_room() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var server := NetTestSupport.start_server(self)
+	var game := _remembering_shell(server)
+	check(await NetTestSupport.login_shell(self, game, "Lan"), "A first login opens the room screen (the helper turns quick join off)")
+	game.room_screen.join_requested.emit("Lan", RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE), "and the player joins UIT")
+	check_eq(game.session.last_room(), RoomRules.PUBLIC_CODE, "The room is remembered with the session")
+	game.session.remember_room(RoomRules.public_code(2))
+	check_eq(game.session.last_room(), RoomRules.PUBLIC_CODE, "An overflow shared room is remembered as UIT")
+	game.queue_free()
+	await NetTestSupport.wait_until(self, func() -> bool: return server.login._account_of.is_empty())
+	game = _remembering_shell(server)
+	var seen := [false]
+	var watch := func() -> void: seen[0] = seen[0] or game.login_screen.visible or game.room_screen.visible
+	process_frame.connect(watch)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE), "The next start goes back into UIT")
+	process_frame.disconnect(watch)
+	check(not seen[0], "without the login screen or the room screen")
+	check(game.gameplay.modes.is_exploring() and game.gameplay.player.controls_enabled, "and the player walks")
+	check_eq(server.accounts.count(), 1, "as the same account")
+	game.queue_free()
+	await NetTestSupport.wait_until(self, func() -> bool: return server.login._account_of.is_empty())
+	# The server's answer to the join is held back by unhooking its handler.
+	server.lobby.join_requested.disconnect(server._on_join_requested)
+	game = _remembering_shell(server)
+	game.online.answer_seconds = 0.5
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.room_screen.visible), "A remembered room with no answer opens the room screen")
+	var join := game.room_screen.get_node("%JoinPublic") as Button
+	check_eq((game.room_screen.get_node("%Status") as Label).text, OnlineScreensWiring.NO_ANSWER, "which says the server did not answer")
+	check(not game.room_screen.is_busy() and not join.disabled and game.gameplay.modes.current() == ModeController.Mode.MENU,
+			"with its buttons back, holding the controls")
+	server.lobby.join_requested.connect(server._on_join_requested)
+	join.pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE and not game.room_screen.visible),
+			"and trying again joins UIT")
+	game.queue_free()
+	await NetTestSupport.wait_until(self, func() -> bool: return server.login._account_of.is_empty())
+	LocalSettings.new(TEST_SETTINGS).set_value(SessionWiring.SECTION, SessionWiring.ROOM_KEY, "ABCDEF")
+	game = _remembering_shell(server)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.room_screen.visible), "A remembered room that is gone opens the room screen")
+	check_eq((game.room_screen.get_node("%Status") as Label).text, RoomRules.refusal_text(RoomRules.Refusal.NO_SUCH_ROOM), "with the reason")
+	check_eq(game.gameplay.modes.current(), ModeController.Mode.MENU, "holding the controls")
+	game.session.forget()
+	check(game.session.last_room().is_empty() and game.session.saved_token().is_empty(), "Forgetting the session forgets the room")
+	game.queue_free()
+	server.stop()
+	server.queue_free()
+	await ticks(2)
+
+
+func _remembering_shell(server: NetServer) -> GameShell:
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	game.persist_session = true
+	game.net.server_url = NetTestSupport.url(server)
+	root.add_child(game)
+	return game

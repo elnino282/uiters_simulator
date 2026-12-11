@@ -3,8 +3,9 @@ extends SceneTreeTest
 ## G5, GDD §2a: the whole first quest "Trở thành Uiter" offline in the shell, through the interact action. After the
 ## gate check the guidance points at the Tòa A door; E on it goes inside, where the "!" is over An. An takes the
 ## admission letter and gives the student card, and the lanyard shows on the player at once; Huy gives the UIT polo,
-## worn at once, and unlocks the freshman cap; the quest completes at the piano, An asks "Thử 3 cú ném" or "Tiếp tục
-## khám phá", and the first answer leads the arrow out to the shootout court (owner review item 2). E on the way out returns to the campus at the
+## worn at once, and unlocks the freshman cap; the quest completes at the piano, where nothing opens and E plays (ONB-04);
+## once the piano closes An asks "Thử 3 cú ném" or "Tiếp tục khám phá" on a card that leaves the player walking, and the
+## first answer leads the arrow out to the shootout court (owner review item 2). E on the way out returns to the campus at the
 ## door, and the card now opens the gate with no conversation.
 
 const QUEST_ID := &"quest_orientation_day"
@@ -164,17 +165,34 @@ func _test_chain() -> void:
 	await _stand(spot.global_position + Vector2(18, 30))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED),
 			"Reaching the piano completes the quest, a step short of the bench too")
-	# Owner review item 2: An asks where to go next; the arrow already leads to the shootout court.
-	await ticks(2)
-	check(box.visible and gameplay.modes.current() == ModeController.Mode.DIALOGUE, "With the quest done An's question opens")
+	# Owner review item 2: An asks where to go next; the arrow already leads to the shootout court. ONB-04: not at the
+	# piano, where the quest ends: the question waits until the player has had a turn there, and then it is a card.
+	var offer := gameplay.offer_card
+	await _stand(spot.global_position)
 	check(gameplay.play_spots.touring and gameplay.play_spots.court_pending(), "The tour starts with the shootout court first")
 	check(gameplay.objective_pointer.target == inside.exit_to(PlaySpots.COURT_LEVEL), "The arrow points at the door out towards the court")
-	await _talk_through()
-	check(not box.visible and gameplay.modes.is_exploring(), "Picking the first answer closes the dialogue")
-	check(gameplay.play_spots.court_first, "\"Thử 3 cú ném\" keeps the court first")
-	await _stand(spot.global_position)
 	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
+	var nothing_opened := true
+	for i in 30:
+		nothing_opened = nothing_opened and not box.visible and not offer.visible and gameplay.modes.is_exploring()
+		await ticks(10)
+	check(nothing_opened, "Nothing opens at the piano for 5 seconds")
 	check(prompt.visible and prompt.text.contains(piano.prompt), "There the prompt offers the piano")
+	await tap_action(&"interact")
+	await ticks(2)
+	check(game.minigames.piano.is_open() and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E opens the piano at once")
+	game.minigames.piano.close()
+	await ticks(2)
+	check(offer.visible and gameplay.modes.is_exploring() and not box.visible, "Closing the piano brings An's question, on a card")
+	check(offer.text().contains("Ra thử vài cú ném") and (offer.get_node("%Accept") as Button).text == "Thử 3 cú ném"
+			and (offer.get_node("%Decline") as Button).text == "Tiếp tục khám phá", "with An's line and the two answers")
+	check(offer.get_global_rect().size.x <= 250.0 and Rect2(8, 8, 624, 344).encloses(offer.get_global_rect()),
+			"The card stays narrow, inside the safe margin (%s)" % offer.get_global_rect())
+	await tap_action(&"move_left")
+	check(gameplay.player.controls_enabled, "The player keeps walking under it")
+	(offer.get_node("%Accept") as Button).pressed.emit()
+	check(not offer.visible and gameplay.play_spots.court_first, "\"Thử 3 cú ném\" closes the card and keeps the court first")
+	await _stand(spot.global_position)
 	await ticks(2)
 	# The piano, where the player stands, is seen; the arrow still leads out towards the court.
 	check(gameplay.play_spots.is_seen(piano), "The tour counts the piano as seen")
@@ -189,6 +207,7 @@ func _test_chain() -> void:
 			break
 	check(notices.has(Toast.ITEM_FORMAT % "Mũ tân sinh viên"), "A notice names the freshman cap (%s)" % [notices])
 	check(notices.has(Toast.PLAY_SPOTS), "A notice says the map marks the play spots (%s)" % [notices])
+	check(notices.has(gameplay.court_offer.lines[1].choices[0].reply[0]), "and one gives An's answer to Thử 3 cú ném (%s)" % [notices])
 	await _stand(huy.global_position + Vector2(0, 30))
 	await _talk_through()
 	check(state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "Talking to Huy again changes nothing")

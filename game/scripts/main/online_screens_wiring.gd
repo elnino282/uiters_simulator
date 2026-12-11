@@ -4,7 +4,11 @@ extends RefCounted
 ## screen holds the controls (MENU), unless a saved session or a lost connection being picked up logs in by itself;
 ## the room screen follows until a room is joined. Đăng xuất (room screen, Cài đặt) ends the session and goes to the
 ## title screen; Đổi phòng (Cài đặt) opens the room screen over the game, with Quay lại. The shell keeps the account's
-## look and the character creator, and opens the room screen through open_rooms().
+## look and the character creator, and goes on through enter() or enter_first_room().
+## Fewer presses into the game (ONB-02, owner 2026-12-11): a new account goes from the character creator straight into
+## the shared room, and a remembered login straight back into its last room (SessionWiring.last_room); a refused join
+## opens the room screen with the reason, and so does one with no answer within ANSWER_SECONDS, so the player can try
+## again. Any other login opens the room screen.
 ## No screen waits for the server for ever (UI-02): a login, a saved session, a room or a new character that gets no
 ## answer within ANSWER_SECONDS gives the buttons back with NO_ANSWER. A saved session waits on the connection screen
 ## (Đang đăng nhập…), whose Thử lại then connects again and Xem thử trường goes on without a server. An answer that comes
@@ -45,8 +49,12 @@ var _wait_id: int = 0
 var _session_shown := false
 ## The server's last auth_info, [dev_login, client_id]: the login screen opens with it when a resume stops.
 var _auth_info: Array = []
+## Off: every login opens the room screen (tests that choose their rooms).
+var quick_join := true
 ## True while the room screen is open over a room the player is still in (Đổi phòng).
 var _switching_room := false
+## True from a join without the room screen until the server answers it.
+var _quick_joining := false
 ## Why the server refused the login while a lost connection was picked up (a ban that ended the session, OPS-02): the
 ## login screen says it when it takes over.
 var _resume_refusal := LoginRules.Refusal.NONE
@@ -73,16 +81,20 @@ func _init(client: NetClient, session_wiring: SessionWiring, login: LoginScreen,
 	net.room_info.connect(room_screen.set_room_info)
 	net.join_refused.connect(func(_reason: RoomRules.Refusal) -> void: _answered([Wait.ROOM]))
 	net.join_refused.connect(room_screen.show_refusal)
+	net.join_refused.connect(_on_join_refused)
 	net.logged_in.connect(func(_name: String, _major: String, _is_new: bool, _look: String) -> void:
 		_answered([Wait.LOGIN, Wait.SESSION]))
-	net.room_joined.connect(func(_code: String) -> void:
+	net.room_joined.connect(func(code: String) -> void:
 		_answered([Wait.ROOM])
 		_switching_room = false
-		_resume_refusal = LoginRules.Refusal.NONE)
+		_quick_joining = false
+		_resume_refusal = LoginRules.Refusal.NONE
+		session.remember_room(code))
 	net.profile_saved.connect(func(_name: String, _major: String, _look: String) -> void: _answered([Wait.PROFILE]))
 	net.profile_refused.connect(func(_reason: LoginRules.Refusal) -> void: _answered([Wait.PROFILE]))
 	net.disconnected.connect(func() -> void:
 		_switching_room = false
+		_quick_joining = false
 		# The connection screen, if it shows, is ConnectionWiring's from here on.
 		_session_shown = false
 		_wait = Wait.NONE
@@ -154,6 +166,10 @@ func _on_no_answer() -> void:
 			if connection != null:
 				connection.show_no_answer(NO_ANSWER)
 		Wait.ROOM:
+			# A join without the room screen: the room screen opens, so the player is never left without one (ONB-02).
+			if _quick_joining:
+				_quick_joining = false
+				open_rooms(display_name)
 			room_screen.show_no_answer(NO_ANSWER)
 		Wait.PROFILE:
 			if character_screen != null:
@@ -163,6 +179,37 @@ func _on_no_answer() -> void:
 func open_rooms(name: String) -> void:
 	room_screen.open(name)
 	net.request_rooms()
+
+
+## After a login of an account that has its look: back into the remembered login's last room, else the room screen.
+func enter(name: String) -> void:
+	var code := session.last_room() if quick_join else ""
+	if code.is_empty():
+		open_rooms(name)
+	else:
+		_join_now(name, code)
+
+
+## After the character creator of a new account: the shared room, without the room screen.
+func enter_first_room(name: String) -> void:
+	if quick_join:
+		_join_now(name, RoomRules.PUBLIC_CODE)
+	else:
+		open_rooms(name)
+
+
+func _join_now(name: String, code: String) -> void:
+	_quick_joining = true
+	_on_join_requested(name, code)
+
+
+## A join without the room screen was refused (a private room closed meanwhile, a full room): the room screen says why.
+func _on_join_refused(reason: RoomRules.Refusal) -> void:
+	if not _quick_joining:
+		return
+	_quick_joining = false
+	open_rooms(display_name)
+	room_screen.show_refusal(reason)
 
 
 ## Đăng xuất (Cài đặt or the room screen): the session ends on the server and on this device (PD-088), then the title

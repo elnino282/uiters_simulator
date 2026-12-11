@@ -148,6 +148,8 @@ func _ready() -> void:
 	minigames.level_host = level_host
 	minigames.notice.connect(toast.show_message)
 	minigames.basketball.versus.online_changed.connect(_refresh_bottom_hud)
+	# Closing the piano ends the player's turn there: An's court offer may come (ONB-04).
+	minigames.piano.closed.connect(gameplay.piano_closed)
 	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
 		return _in_room and gameplay.modes.is_exploring() and chat.shows_expressions(pianist), chat.show_clap)
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
@@ -390,8 +392,8 @@ func _stop_waiting_for_menu() -> void:
 		gameplay.modes.mode_changed.disconnect(_take_menu_when_free)
 
 
-## An account without a look goes to the character creator first (G4); otherwise straight to the room screen.
-## A new account without a name falls back to the name saved on this machine.
+## An account without a look goes to the character creator first (G4); otherwise into its last room or the room screen
+## (OnlineScreensWiring.enter, ONB-02). A new account without a name falls back to the name saved on this machine.
 func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_json: String) -> void:
 	login_screen.close()
 	var player_display_name := display_name if not display_name.is_empty() else LocalSettings.new(settings_path).display_name()
@@ -402,7 +404,7 @@ func _on_logged_in(display_name: String, major: String, _is_new: bool, avatar_js
 		return
 	if connection != null and connection.is_resuming() and connection.resume_room():
 		return
-	online.open_rooms(player_display_name)
+	online.enter(player_display_name)
 
 
 ## The player's display name for the minigames' player rows ("Bạn" before there is one).

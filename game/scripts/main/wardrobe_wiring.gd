@@ -198,7 +198,8 @@ func _on_profile_saved(display_name: String, account_major: String, account_avat
 		wardrobe.close()
 		return
 	character.close()
-	online.open_rooms(display_name)
+	# A new account goes straight into the shared room (ONB-02).
+	online.enter_first_room(display_name)
 
 
 func _on_profile_refused(reason: LoginRules.Refusal) -> void:

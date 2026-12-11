@@ -197,7 +197,8 @@ func _test_no_answer_and_settings() -> void:
 	for connection: Dictionary in saves:
 		server.lobby.profile_save_requested.connect(connection.callable)
 	go_on.pressed.emit()
-	check(await NetTestSupport.wait_until(self, func() -> bool: return game.room_screen.visible), "and pressed again it goes on to the rooms")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE),
+			"and pressed again it goes into UIT (ONB-02)")
 	game.queue_free()
 	server.stop()
 	server.queue_free()

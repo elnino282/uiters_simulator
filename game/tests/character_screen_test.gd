@@ -2,7 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/character_screen_test.gd
 ## G4 UI (Figma 56:85): the character creator's copy, layout and controls (cyclers that never offer the UIT polo,
 ## colour swatches, random, turning, the student card, the major), and the shell flow against a real dev-login server:
-## a new account creates its character, the server keeps the look, the local player wears it, and another player sees it.
+## a new account creates its character, goes straight into the shared room (ONB-02), the server keeps the look, the
+## local player wears it, and another player sees it.
 
 const SCREEN := "res://scenes/ui/character_screen.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -143,14 +144,19 @@ func _test_shell_flow() -> void:
 			"A name posing as Hệ thống is refused with its own text")
 	check(creator.visible and not (creator.get_node("%Continue") as Button).disabled, "and the creator stays open")
 	(creator.get_node("%NameInput") as LineEdit).text = "Minh Anh"
+	var rooms_seen := [false]
+	var watch := func() -> void: rooms_seen[0] = rooms_seen[0] or game.room_screen.visible
+	process_frame.connect(watch)
 	(creator.get_node("%Continue") as Button).pressed.emit()
-	check(await NetTestSupport.wait_until(self, func() -> bool: return game.room_screen.visible), "Saving opens the room screen")
-	check(not creator.visible, "and closes the creator")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.chat_panel.visible), "Saving goes straight into a room (ONB-02)")
+	process_frame.disconnect(watch)
+	check_eq(game.net.room_code, RoomRules.PUBLIC_CODE, "the shared room UIT")
+	check(not rooms_seen[0], "without the room screen")
+	check(not creator.visible and game.gameplay.modes.is_exploring(), "The creator is closed and the player walks")
 	var player_look := game.gameplay.player.paperdoll().look
 	check(player_look.get_id(&"hair_style") == &"ponytail" and player_look.get_id(&"hair_colour") == &"hair_dark_brown", "The local player wears the new look")
 	check_eq(server.accounts.count(), 1, "The server made one account")
-	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
-	check(await NetTestSupport.wait_until(self, func() -> bool: return game.chat_panel.visible), "The player joins UIT")
+	check(not game.persist_session and game.session.last_room().is_empty(), "A desktop build remembers no room")
 	var other: Dictionary = NetTestSupport.make_client(self, "Other")
 	var other_net := other.net as NetClient
 	other_net.connect_to(NetTestSupport.url(server))
