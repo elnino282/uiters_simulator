@@ -5,7 +5,8 @@ extends SceneTreeTest
 ## sides' heads in the HUD. Esc opens the shared pause. The end shows the shared result with both sides' numbers and
 ## what is known of the saving, and reports the match; Đấu lại plays again, Rời bàn gives the floor back. The
 ## server's rules for a saved round (PingpongScoreGame) take only a score a match can end on, played at a table of
-## that floor.
+## that floor. With a real server and a client: a match at a table of floor 2 is saved as pingpong_npc with its
+## numbers and earns ĐRL; one reported from the campus or with a score no match ends on is refused.
 
 const TEST_SETTINGS := "user://test_pingpong_campus_settings.cfg"
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -52,6 +53,7 @@ func run_tests() -> void:
 	await _test_match()
 	await _test_saving()
 	_test_server_rules()
+	await _test_real_server()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
@@ -255,3 +257,71 @@ func _test_server_rules() -> void:
 	var detail := rules.detail(won)
 	check(detail.against == 6 and detail.won == 1 and detail.seconds == 95 and detail.stats.winners == 7 and detail.opponent_stats.strokes == 36,
 			"with the rival's points, the time and both sides' numbers")
+
+
+## A real server and one client: the round is opened at a table, finished with a summary, saved and paid in ĐRL.
+func _test_real_server() -> void:
+	var server := NetTestSupport.start_server(self)
+	var now := [1794762000 + 3600]
+	var clock := func() -> int: return now[0]
+	server.scores.clock = clock
+	server.daily.clock = clock
+	server.drl.clock = clock
+	var client: Dictionary = NetTestSupport.make_client(self, "A")
+	var net := client.net as NetClient
+	net.connect_to(NetTestSupport.url(server))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net.is_online()), "A client connects to a real server")
+	check(await NetTestSupport.login(self, client, "Minh Khoa"), "and logs in")
+	var answers := record(net.round_result)
+	net.join("Minh Khoa", RoomRules.PUBLIC_CODE)
+	var peer := net.api.get_unique_id()
+	var in_room := func() -> bool:
+		var room := server.lobby.room(RoomRules.PUBLIC_CODE)
+		return room != null and room.player_node(peer) != null
+	check(await NetTestSupport.wait_until(self, in_room), "and is in the room")
+	var account := server.login.account_of(peer)
+	var node := server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer)
+	var court := &"loc_pingpong_toa_a_3"
+	var at := PingpongScoreGame.PLACES.areas[court].get_center()
+	var summary := {"winner": 0, "my_team": 0, "score": [11, 6], "mode": "npc_1v1", "difficulty": "normal", "level_name": "Vừa",
+			"opponent": "Vừa", "seconds": 95, "stats": {"strokes": 40, "winners": 7, "errors": 3, "best_rally": 12},
+			"opponent_stats": {"strokes": 36, "winners": 3, "errors": 4, "best_rally": 12}}
+	# On the campus, at the same point: not at the table.
+	(client.player as Node2D).position = at
+	node.net_position = at
+	node.level_id = &""
+	await ticks(5)
+	net.open_round(PingpongScoreGame.GAME, court, "normal")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 1)
+			and int(answers[0][0].get("reason", -1)) == ServerScores.Refusal.NOT_AT_COURT, "A round opened from the campus is refused")
+	# On floor 2, at the table.
+	node.level_id = FLOOR
+	await ticks(5)
+	net.open_round(PingpongScoreGame.GAME, court, "normal")
+	await ticks(10)
+	now[0] += 95
+	var impossible := summary.duplicate(true)
+	impossible.score = [11, 10]
+	net.finish_round(PingpongScoreGame.GAME, impossible)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 2)
+			and not bool(answers[1][0].get("saved", false)) and int(answers[1][0].get("reason", -1)) == ServerScores.Refusal.IMPOSSIBLE,
+			"A score no match ends on is refused")
+	var before := int(server.drl.state(account, now[0]).drl)
+	net.open_round(PingpongScoreGame.GAME, court, "normal")
+	await ticks(10)
+	now[0] += 95
+	net.finish_round(PingpongScoreGame.GAME, summary)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 3) and bool(answers[2][0].get("saved", false))
+			and str(answers[2][0].get("game", "")) == PingpongScoreGame.GAME and int(answers[2][0].get("score", 0)) == 11,
+			"A match at a table of floor 2 is saved with the player's points (%s)" % [answers[-1]])
+	var day := DailyRules.day_of(now[0])
+	var saved := server.accounts.rounds_between(account, DailyRules.day_start(day), DailyRules.day_start(day + 1))
+	check(saved.size() == 1 and saved[0].game == PingpongScoreGame.GAME and saved[0].song_id == "normal" and int(saved[0].detail.against) == 6
+			and int(saved[0].detail.won) == 1 and int(saved[0].detail.stats.winners) == 7, "The row keeps the level, the rival's points and the numbers")
+	await ticks(10)
+	var after := int(server.drl.state(account, now[0]).drl)
+	check_eq(after - before, DrlRules.capped_minigame(DrlRules.minigame_points(true, false, 1.0), 0), "A saved win earns the minigame ĐRL (%d)" % (after - before))
+	net.disconnect_from_server()
+	await ticks(5)
+	server.queue_free()
+	await ticks(2)

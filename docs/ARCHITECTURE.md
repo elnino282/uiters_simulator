@@ -65,7 +65,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
-per feature, each connected to the nodes it needs): `MinigamesWiring` (which makes the six minigame wirings, section 6),
+per feature, each connected to the nodes it needs): `MinigamesWiring` (which makes the seven minigame wirings, section 6),
 `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
 `DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
 `ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
@@ -324,7 +324,8 @@ member seated. `ChatWiring` doubles the bubble time between seated players withi
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
 its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
-difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`) and
+difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
+(`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
 player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). Accepted rounds may grant items through
 `ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`). A round the database cannot write is answered
@@ -491,13 +492,14 @@ the tutorial rules. Screens are in `scenes/minigames/<game>/`.
 **Entry.** A level lists `MinigameEntry` nodes (`scripts/world/minigame_entry.gd`, extends `Interactable`) with
 `game_id` and `court_id`; E emits `minigame_requested(game_id, court_id)`. `GameShell._on_minigame_requested` passes
 it to `MinigamesWiring.open`, which opens the matching wiring: `basketball`, `football`, `badminton` (campus courts),
-`piano` (Tòa A), `classroom` (Tòa C seats), `pool` (the four tables of Tòa A floor 2).
+`piano` (Tòa A), `classroom` (Tòa C seats), `pool` and `pingpong` (the four pool tables and the four table-tennis
+tables of Tòa A floor 2).
 On the campus each court entry stands at a `MinigameSign` (`scenes/world/minigame_sign.tscn`, display only: the notice
 board with the court's name on a tag, set by its `title`) on the court's edge, where the server's court box plus its
 margin (`CourtAreas`) still takes the player as at the court.
 
 **Wirings.** `BasketballWiring` (with its `VersusWiring`), `FootballWiring`, `BadmintonWiring`, `PianoWiring`,
-`ClassroomWiring` and `PoolWiring` are `RefCounted` mediators made by `MinigamesWiring`
+`ClassroomWiring`, `PoolWiring` and `PingpongWiring` are `RefCounted` mediators made by `MinigamesWiring`
 (`scripts/main/minigames_wiring.gd`, PD-102) with the `ModeController`, the `MinigameHost` and what each needs from the
 shell (the `NetClient`, the settings, the player's look and name); the shell reaches a flow it works with directly
 through its fields (`minigames.basketball.versus`, `minigames.piano`). A wiring
@@ -578,6 +580,22 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   A returning account gets `started` with `resumed` and the table as it stands, also after a restart of the game.
   Tests: `pool_physics_test`, `pool_perf_test`, `pool_rules_test`, `pool_ai_test`, `pool_balance_test`,
   `pool_prototype_test`, `pool_touch_test`, `pool_campus_test`, `pool_netcode_test`, `pool_online_test`.
+- **Table tennis** ([PINGPONG.md](PINGPONG.md), PD-104). At the four table-tennis tables of Tòa A floor 2, against the
+  computer. Core (`scripts/minigames/pingpong/core`, `RefCounted`, 60 Hz with four sub-steps, metres): `PingpongParams`,
+  `PingpongInput` (the paddle's place as one integer a seat a tick), `PingpongPaddle` (its velocity from the last
+  inputs), `PingpongSim` (the ball: gravity, drag, spin, table, net, swept paddle contact; `stroke` turns the swing as
+  its seat sees it into speed, direction and spin; `hits` of the last tick for sounds and sparks), `PingpongRules`,
+  `PingpongMatch` (serve, rally, point, `snapshot()`/`restore()`). `PingpongAI` picks a swing by flying candidates on a
+  copy of the ball; three `PingpongAIParams` levels. View: the court is the game's only 3D scene, `PingpongCourt3D`
+  inside `PingpongStage`'s `SubViewport` (its own `World3D`, unsmoothed, a whole multiple of 640x360 by the window),
+  with `PingpongCamera` a node-free pinhole camera that also maps the pointer to the paddle, so suites run headless;
+  `PingpongScreen` (the match page: the pointer is the paddle, drawn each frame between ticks), `PingpongHud`,
+  `PingpongBackdrop` (the room behind the menus), `PingpongHowTo`; sounds through the pool's `PoolAudio` with
+  `pingpong_sounds.tres`. `PingpongWiring` runs the flow on the shared versus pages; a match is reported as
+  `pingpong_npc` (`PingpongScoreGame`, place check by level: `pingpong_places.tres`). `PingpongPrototype` is the
+  standalone playtest scene.
+  Tests: `pingpong_physics_test`, `pingpong_rules_test`, `pingpong_ai_test`, `pingpong_view_test`,
+  `pingpong_audio_test`, `pingpong_prototype_test`, `pingpong_campus_test`.
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`; `tools/piano_song.py` adds and removes
   songs and keeps the record of where each is from; `tools/music_rights.py` refuses a song whose rights are not verified
