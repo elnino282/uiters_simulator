@@ -32,10 +32,14 @@
 
 ## Features
 
-- **Shared campus:** meet up to 20 players per room, chat, add friends and open private rooms.
-- **Minigames:** sports, 8-ball pool, music and a classroom quiz, with scores kept on the server.
+- **Shared campus:** meet up to 20 players per room (a full shared room opens the next one), chat, message friends
+  privately, invite them to meet up and open private rooms.
+- **Minigames:** basketball, head football, badminton, table tennis, 8-ball pool, piano and a classroom quiz, with scores
+  and daily challenges kept on the server.
 - **Online matches:** play friends 1v1 in basketball, badminton and pool.
-- **Your own character:** create a student, collect outfits and progress through the school years.
+- **Your own character:** create a student, collect outfits and earn ĐRL points through the school years.
+- **Safety:** hide, block or report a player from their card.
+- **Community:** join the Discord server from the title screen, and link your Discord account so friends can find you.
 - **Desktop and mobile:** keyboard or touch controls, with a Google account to sign in.
 
 ## Minigames
@@ -54,6 +58,8 @@
   </tr>
 </table>
 
+Table tennis is played in 3D at the four tables on the second floor of Tòa A.
+
 ## Controls
 
 | Key | Action |
@@ -62,8 +68,9 @@
 | E | Interact |
 | T / Enter | Chat |
 | M | Map |
+| Tab | Show or hide the quest |
 | I | Wardrobe |
-| Esc | Menu |
+| Esc | Menu (1–6 switch its tabs) |
 
 ## Getting started
 
@@ -87,7 +94,7 @@ Python 3.11+ is needed for the tools and tests.
 
 ```sh
 pip install -r tools/requirements-dev.txt
-python -m unittest discover -s tests
+tools/run_python_checks.sh
 python tools/run_godot_suites.py --godot <path to Godot>
 ```
 
