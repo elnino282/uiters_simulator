@@ -141,8 +141,8 @@ func _test_resume() -> void:
 	server.stop()
 	server.free()
 	check(await _wait(func() -> bool: return screen.visible), "A lost connection opens the screen")
-	check(screen.title_text() == NetClient.LOST_TEXT and screen.status_text() == ConnectionScreen.RECONNECTING % [1, ConnectionWiring.RETRY_DELAYS.size()],
-			"It says the game is connecting again (%s)" % screen.status_text())
+	check(screen.title_text() == NetClient.LOST_TEXT and screen.status_text() == ConnectionScreen.RECONNECT_IN % [1, 1, ConnectionWiring.RETRY_DELAYS.size()],
+			"It says when the game connects again (%s)" % screen.status_text())
 	check((screen.get_node("%Retry") as Button).disabled and not (screen.get_node("%Offline") as Button).disabled, "Thử lại waits; Xem thử trường stays open")
 	check(game.connection.is_resuming() and modes.current() == ModeController.Mode.MENU, "The player stands still meanwhile")
 	server = _server(port)
@@ -160,13 +160,14 @@ func _test_resume() -> void:
 	check(await _wait(func() -> bool: return game.login_screen.visible), "A login the server refuses ends at the login screen")
 	check(not screen.visible and not game.connection.is_resuming() and modes.current() == ModeController.Mode.MENU, "which holds the controls; the connection screen is gone")
 
-	# Nobody answers: after the last attempt the screen offers Thử lại again.
+	# Nobody answers: after the last attempt the screen offers Thử lại again (shorter delays than the two minutes).
 	server.stop()
 	server.free()
 	game.queue_free()
 	await ticks(2)
 	server = _server(port)
 	game = await _start("ws://127.0.0.1:%d" % port)
+	game.connection.delays = [0.5, 0.5, 0.5, 0.5]
 	screen = game.connection_screen
 	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "A new session logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
@@ -180,6 +181,17 @@ func _test_resume() -> void:
 		await ticks(1)
 	check(not game.connection.is_resuming() and screen.visible and screen.title_text() == NetClient.FAILED_TEXT, "After the last attempt the screen says the server cannot be reached")
 	check(not (screen.get_node("%Retry") as Button).disabled, "and Thử lại is the player's again")
+	server = _server(port)
+	logins = record(game.login_screen.visibility_changed)
+	rooms = record(game.room_screen.visibility_changed)
+	(screen.get_node("%Retry") as Button).pressed.emit()
+	check(game.connection.is_resuming(), "Thử lại picks the session up (NET-08)")
+	check(await _wait(func() -> bool: return game.room_panel.visible and not screen.visible and not game.connection.is_resuming()),
+			"and the player is in the room again")
+	check(logins.is_empty() and rooms.is_empty(), "without the login screen or the room screen")
+	server.stop()
+	server.free()
+	check(await _wait(func() -> bool: return screen.visible and game.connection.is_resuming()), "Lost once more")
 	(screen.get_node("%Offline") as Button).pressed.emit()
 	await ticks(2)
 	check(not game.net.can_resume() and game.gameplay.modes.is_exploring(), "Xem thử trường forgets the session")

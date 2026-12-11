@@ -4,9 +4,10 @@ extends RefCounted
 ## the ConnectionScreen holds the controls (MENU) until the player connects again (Thử lại) or chooses to walk the
 ## campus without a server (Xem thử trường). Before this the game went on silently after a short notice.
 ## A connection lost by a player who was logged in and in a room is picked up without asking: the screen says so
-## while this connects again (RETRY_DELAYS), logs in with what the session logged in with and joins the same room.
-## When any of that fails the player gets the ordinary screens: the connection screen, the login screen, the room
-## screen.
+## while this connects again (RETRY_DELAYS, about two minutes, so that a short outage or a deploy is ridden out; audit
+## NET-08), logs in with what the session logged in with and joins the same room. When any of that fails the player
+## gets the ordinary screens: the connection screen, the login screen, the room screen. Thử lại after the last attempt
+## picks the session up again the same way.
 
 ## The player chose to go on without a server: nothing is saved.
 signal offline_started
@@ -14,21 +15,31 @@ signal offline_started
 ## screen itself, with `refusal` when the server refused the room.
 signal resume_stopped(at_login: bool, refusal: RoomRules.Refusal)
 
-## Seconds before each attempt to connect again.
-const RETRY_DELAYS: Array[float] = [1.0, 2.0, 4.0, 8.0]
-## The server may still hold the old connection as logged in for a moment: the login is tried again this often.
-const LOGIN_TRIES := 5
+## Seconds before each attempt to connect again: 120 in all (the owner's choice, NET-08). On the Web the browser
+## coming back online tries at once.
+const RETRY_DELAYS: Array[float] = [1.0, 2.0, 4.0, 8.0, 15.0, 30.0, 30.0, 30.0]
+## The server may still list the old connection as logged in until it notices it is gone (a connection the client
+## closed on its side, NET-01 and NET-13): the login is tried again every LOGIN_DELAY, for as long as RETRY_DELAYS.
+const LOGIN_TRIES := 60
 const LOGIN_DELAY := 2.0
 
 var net: NetClient
 var screen: ConnectionScreen
 var modes: ModeController
+## RETRY_DELAYS (tests shorten it).
+var delays: Array[float] = RETRY_DELAYS.duplicate()
 ## True while this screen, not the login or room screen, is what holds MENU.
 var _holds_menu: bool = false
 ## True from a lost connection until the room is joined again or the attempt is given up.
 var _resuming: bool = false
 var _attempt: int = 0
 var _login_tries: int = 0
+## True while the next attempt waits for its delay; try_now() starts it at once.
+var _waiting: bool = false
+## Bumped whenever what is planned changes: a timer set before then does nothing (_later).
+var _plan: int = 0
+## Web: hears the browser come back online (kept, or the browser's side of it is freed).
+var _web_online: JavaScriptObject
 
 
 func _init(client: NetClient, connection_screen: ConnectionScreen, mode_controller: ModeController) -> void:
@@ -43,6 +54,10 @@ func _init(client: NetClient, connection_screen: ConnectionScreen, mode_controll
 	net.room_joined.connect(_on_room_joined)
 	screen.retry_requested.connect(_on_retry)
 	screen.offline_requested.connect(_on_offline)
+	if OS.has_feature("web"):
+		# Deferred: the browser's event may come while the engine is between frames.
+		_web_online = JavaScriptBridge.create_callback(func(_args: Array) -> void: try_now.call_deferred())
+		JavaScriptBridge.get_interface("window").addEventListener("online", _web_online)
 
 
 ## True while a lost connection is being picked up: the shell then skips the login and room screens.
@@ -61,42 +76,77 @@ func _on_lost() -> void:
 		return
 	_open(NetClient.LOST_TEXT)
 	if net.can_resume():
-		_resuming = true
-		_attempt = 0
-		_login_tries = 0
+		_begin_resume()
 		_connect_again()
+
+
+func _begin_resume() -> void:
+	_resuming = true
+	_attempt = 0
+	_login_tries = 0
+	_waiting = false
+	_plan += 1
 
 
 ## An old build (PD-082) is told to load the page again; anything else may try again.
 func _on_failed() -> void:
 	if net.offline:
 		return
-	if _resuming and not net.outdated and _attempt < RETRY_DELAYS.size():
+	if _resuming and not net.outdated and _attempt < delays.size():
 		_connect_again()
 		return
 	_resuming = false
+	_waiting = false
 	_open(NetClient.OUTDATED_TEXT if net.outdated else NetClient.FAILED_TEXT)
 
 
+## Waits the next delay, counting the seconds down on the screen, then connects.
 func _connect_again() -> void:
-	var delay := RETRY_DELAYS[_attempt]
+	var delay := delays[_attempt]
 	_attempt += 1
-	screen.set_reconnecting(ConnectionScreen.RECONNECTING % [_attempt, RETRY_DELAYS.size()])
-	_later(delay, func() -> void: net.connect_to(net.server_url))
+	_plan += 1
+	_waiting = true
+	for second in ceili(delay):
+		var left := ceili(delay) - second
+		var show_left := func() -> void:
+			screen.set_reconnecting(ConnectionScreen.RECONNECT_IN % [left, _attempt, delays.size()])
+		if second == 0:
+			show_left.call()
+		else:
+			_later(second, show_left)
+	_later(delay, _attempt_now)
 
 
-## Calls `action` after `seconds`, unless picking the connection up was given up meanwhile.
+func _attempt_now() -> void:
+	_plan += 1
+	_waiting = false
+	screen.set_reconnecting(ConnectionScreen.RECONNECTING % [_attempt, delays.size()])
+	net.connect_to(net.server_url)
+
+
+## The next attempt starts now instead of after its delay (Web: the browser came back online). Nothing while no
+## attempt waits.
+func try_now() -> void:
+	if _resuming and _waiting:
+		_attempt_now()
+
+
+## Calls `action` after `seconds`, unless picking the connection up was given up or planned anew meanwhile.
 func _later(seconds: float, action: Callable) -> void:
+	var plan := _plan
 	screen.get_tree().create_timer(seconds).timeout.connect(func() -> void:
-		if _resuming:
+		if _resuming and plan == _plan:
 			action.call())
 
 
-## Thử lại connects again; for an old build on the Web it loads the page again, which brings the new build.
+## Thử lại connects again; for an old build on the Web it loads the page again, which brings the new build. A session
+## that can still be picked up is, as after a lost connection: the same room, floor and place.
 func _on_retry() -> void:
 	if net.outdated and OS.has_feature("web"):
 		JavaScriptBridge.eval("window.location.reload()")
 		return
+	if net.can_resume():
+		_begin_resume()
 	net.connect_to(net.server_url)
 
 
@@ -131,6 +181,8 @@ func _on_login_refused(reason: LoginRules.Refusal) -> void:
 		return
 	_login_tries += 1
 	if reason == LoginRules.Refusal.ALREADY_ONLINE and _login_tries < LOGIN_TRIES:
+		_plan += 1
+		screen.set_reconnecting(ConnectionScreen.PREVIOUS_SESSION)
 		_later(LOGIN_DELAY, func() -> void: net.resume_login())
 		return
 	_stop(true)

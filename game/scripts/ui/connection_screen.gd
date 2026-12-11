@@ -9,8 +9,12 @@ signal offline_requested
 
 const BODY := "Tiến độ, điểm và bạn bè cần máy chủ. Bạn có thể thử lại, hoặc xem thử trường mà không lưu gì."
 const WAITING := "Đang kết nối…"
-## While the game connects again by itself after a lost connection (ConnectionWiring).
+## While the game connects again by itself after a lost connection (ConnectionWiring): the seconds until the next
+## attempt, then the attempt itself.
+const RECONNECT_IN := "Kết nối lại sau %d giây… (lần %d/%d)"
 const RECONNECTING := "Đang kết nối lại… (lần %d/%d)"
+## The server still lists the session's old connection (ConnectionWiring tries the login again).
+const PREVIOUS_SESSION := "Phiên trước của bạn chưa đóng, đang thử lại…"
 const REJOINING := "Đang vào lại phòng…"
 const RETRY := "Thử lại"
 ## For a build older than the server (PD-082).
