@@ -306,7 +306,7 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	qhud.show_daily([{"text": "Đi cổng A", "progress": 0, "target": 1, "done": false}])
 	qhud.view = QuestHud.View.CHIP
 	await ticks(1)
-	check(not (qhud.get_node("Frame/Rows/Chip/Key") as Control).visible, "A28: Touch mode hides [Tab] chip key")
+	check_eq((qhud.get_node("%Chip/Label") as Label).text, "Hôm nay 0/1 · chạm để mở", "A28: Touch mode says to tap the chip, not Tab")
 	await _tap_gui((qhud.get_node("%Chip") as Control).get_global_rect().get_center())
 	check_eq(qhud.view, QuestHud.View.CARD, "A28: Tapping Quest chip expands card")
 	await _tap_gui(qhud.get_global_rect().get_center())

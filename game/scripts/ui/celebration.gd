@@ -6,7 +6,8 @@ extends Control
 
 const SECONDS := 4.0
 const PIECES := 60
-const COLOURS: Array[Color] = [Color("c46c56"), Color("e5ac69"), Color("a4bb72"), Color("7fa0e6"), Color("d8343a"), Color("f0c040")]
+## Warm colours of upl_core_v1 only (UI_STYLE §1: no blue in the UI).
+const COLOURS: Array[Color] = [Color("c46c56"), Color("e5ac69"), Color("a4bb72"), Color("914b4b"), Color("dfbf8a"), Color("eee5cf")]
 const TITLE := "TỐT NGHIỆP"
 const SUBTITLE := "Áo cử nhân, mũ cử nhân và bằng tốt nghiệp đã vào Tủ đồ"
 
@@ -58,7 +59,6 @@ func _ready() -> void:
 	var sub := Label.new()
 	sub.name = "Subtitle"
 	sub.text = SUBTITLE
-	sub.theme_type_variation = &"OnlineMeta"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(sub)
 

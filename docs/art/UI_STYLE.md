@@ -143,6 +143,10 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Bề rộng chữ có thể lẻ, làm phần tử căn giữa rơi vào nửa pixel. Prompt [E] và khung gợi ý chụp ảnh làm tròn bề rộng
   lên số chẵn; các khung khác căn theo mép.
 - Không chữ nhỏ hơn 5 px (STYLE_GUIDE). Chữ là node `Label`, không nướng vào texture.
+- Chữ nhỏ dùng biến thể theme, không đặt cỡ trong script: `UiSmall` 9 px và `UiTiny` 8 px (biến thể của `Control`, nên
+  dùng được cho cả `Label` và `Button` mà nút vẫn giữ kiểu của mình); ô emoji của chat lấy 16 px từ `EmoteSlot`.
+  `add_theme_font_size_override` trong `scripts/ui` chỉ còn ở chỗ có ghi chú lý do: cỡ của thẻ sinh viên in, cỡ chữ chat
+  người chơi chọn, và các tiêu đề 11–20 px ngoài thang (Thẻ SV, Tủ đồ, thẻ người chơi). `wardrobe_screen_test` kiểm.
 - Be Vietnam Pro và Uiters Pixel **không có** ▸ ▼ ✓, nên chúng được vẽ, không dùng ký tự và không bật system
   fallback: ▼ là các `ColorRect` trong `dialogue_box.tscn`; ▸ (4×7 px) và ✓ (12×10 px) vẽ qua `scripts/ui/ui_marks.gd`.
 - Be Vietnam Pro (chữ thân, chữ UI, tooltip) **không có** mũi tên ← → ↑ ↓; trên Web chúng hiện thành ô vuông. Trong
@@ -157,7 +161,7 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 
 ```
 0,0 ───────────────────────────────────────────────────────── 640
-│ ┌ HUD quest (8,8) 320×50 ┐  thu gọn: [Tab] Nhiệm vụ         │
+│ ┌ HUD quest (8,8) 320×50 ┐  thu gọn: Nhiệm vụ · Tab         │
 │ │ Sáng · Nhiệm vụ: …     │                                   │
 │ │ Trình giấy báo ở cổng A│            ┌─┐                    │
 │ └────────────────────────┘            │E│  ← prompt          │
@@ -180,7 +184,7 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Mô tả bước rộng tối đa 304 px (một dòng, đo bằng font); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng
   (panel cao thêm 18 px) nhưng không được viết như vậy.
 - **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (4 s) thu về **chip**
-  "[Tab] Nhiệm vụ", mỏng như thẻ phòng (phím nhắc cao 15, lề trong 6/2). Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
+  "Nhiệm vụ · Tab", mỏng như thẻ phòng (lề trong 6/2); trên màn cảm ứng là "Nhiệm vụ · chạm để mở" (HUD-01). Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
   Bấm chuột vào thẻ hoặc chip làm giống Tab (con trỏ bàn tay, tooltip "Bấm hoặc nhấn Tab để mở/gấp").
   Không còn quest đang làm thì ẩn hẳn. Ẩn toàn bộ khi hộp thoại, biển đọc hoặc bản đồ đang mở (PD-033).
 - Hoàn thành quest: thẻ một dòng "Hoàn thành: <tên quest>", cao 32 px, rồi ẩn sau `peek_seconds`.
@@ -201,7 +205,7 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 ### Mất kết nối (24/11/2026, không có frame Figma)
 
 - Lớp phủ như màn tạm dừng 07b; thẻ `OnlinePanel` 300×168 ở giữa: tiêu đề (`OnlineTitle`) "Không kết nối được máy chủ"
-  hoặc "Mất kết nối máy chủ", một đoạn giải thích tối đa 3 dòng (`OnlineMeta`), "Thử lại" (`OnlinePrimary`), "Xem thử
+  hoặc "Mất kết nối máy chủ", một đoạn giải thích tối đa 3 dòng (chữ thân `#3f3f55`), "Thử lại" (`OnlinePrimary`), "Xem thử
   trường (không lưu)" (`OnlineButton`), dòng trạng thái "Đang kết nối…".
 
 ### Bản đồ: điểm chơi (24/11/2026)
@@ -609,7 +613,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 | `#222034` | `#c46c56` | 4.25 | ✓ ký tự trên phím [E] |
 | `#3f3f55` | `#c49a6c` | 3.99 | không dùng: chữ trên nút nhấn là `#222034` |
 | `#527a49` | `#eee5cf` | 3.95 | ✓ biểu tượng ✓; không dùng cho chữ thân |
-| `#987051` | `#eee5cf` | 3.51 | chỉ nhãn phụ ngắn; thông tin quan trọng phải có ở chữ chính |
+| `#987051` | `#eee5cf` | 3.51 | chỉ nhãn phụ ngắn (`OnlineMeta`); đoạn giải thích dùng chữ thân `#3f3f55` (A11Y-03) |
 | `#696a6a` | `#c7c7b3` | 3.16 | ✓ nút khóa |
 | `#eee5cf` | `#c46c56` | 2.98 | **cấm**: không dùng chữ sáng trên phím [E]; `#c46c56` trên giấy cũng 2.98, không dùng cho chữ |
 | `#987051` | `#dfbf8a` | 2.51 | **cấm**: chữ phụ không đặt trên nền phụ / tab chưa chọn |
@@ -630,7 +634,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 
 - **Thẻ thử thách ngày** (PD-070): dùng chính thẻ nhiệm vụ (UI-4), cùng vị trí và bề rộng 320. Hàng 1 (bậc Phụ):
   "<buổi> · Thử thách hôm nay"; hàng 2: "Đã xong x/3"; ba hàng tiếp là ba thử thách, "… (2/5)" khi chưa xong và
-  "… · Xong" khi xong. Mỗi dòng phải vừa một hàng (`daily_test` kiểm bề rộng). Chip khi gập: "[Tab] Thử thách 1/3". Thẻ tự
+  "… · Xong" khi xong. Mỗi dòng phải vừa một hàng (`daily_test` kiểm bề rộng). Chip khi gập: "Hôm nay 1/3 · Tab" (cảm ứng: "Hôm nay 1/3 · chạm để mở"). Thẻ tự
   mở 4 giây khi danh sách tới và khi có thêm một thử thách xong; khi đó các hàng nháy nền `#e5ac69` 0,25 s như lúc đổi
   bước nhiệm vụ.
 - **Bảng tên chỉ có huy hiệu năm và tên.** Danh hiệu không hiện trên đầu nhân vật trong thế giới game; nó hiện ở Thẻ SV,
@@ -654,7 +658,8 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Lớp học, lượt đoán:** bốn đáp án chỉ để đọc: nền `#eee5cf`, chữ `#222034`, hình giữ màu ô, không có số phím; dời lên y 160.
   Hai nút đoán ở (30, 258) và (330, 258), rộng bằng ô đáp án, cao 46: "1 · Đúng" nền `#527a49`, "2 · Sai" nền `#914b4b`, chữ
   `#eee5cf` (cảm ứng bỏ số). Nút không chọn đổi sang màu ô bị khóa.
-- **Lớp học, lật đáp án:** dòng "Vì sao: …" dưới đáp án. Hiệp 2 có chip "Bạn đoán đúng · +100" nền `#e5ac69` hoặc "Bạn đoán sai"
+- **Lớp học, lật đáp án:** đáp án chiếm chỗ thanh % để lại; đáp án dài hơn chỗ đó kết thúc bằng "…" (UI-07). Mỗi đáp án,
+  cả "A  " phía trước, rộng tối đa 220 px Bold 10 để vừa ô đáp án (`classroom_online_test` đo). Dòng "Vì sao: …" dưới đáp án. Hiệp 2 có chip "Bạn đoán đúng · +100" nền `#e5ac69` hoặc "Bạn đoán sai"
   nền `#c7c7b3`, cùng hàng với tỉ lệ cả lớp đoán.
 - **Lớp học, xem lại:** nút "Xem lại N câu hụt" ở (382, 262) dưới bảng xếp hạng của màn kết quả; mở panel 440 px ở (100, 14),
   mỗi câu có câu hỏi, "Bạn chọn: …", chip "Đáp án: …" nền `#e5ac69`, "Vì sao: …"; nút "Xong" cuối panel. Không có đồng hồ.
@@ -845,7 +850,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
 | A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
 | A27 Lớp học · Hiệp 1 | `179:3529` | Chạm ô đáp án; nút Giơ tay (Hiệp 2–3) |
-| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ" chạm được (thay "[Tab] Nhiệm vụ"); toast "Đã có bản đồ: chạm nút Bản đồ" |
+| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ · chạm để mở" chạm được (thay "Nhiệm vụ · Tab"); toast "Đã có bản đồ: chạm nút Bản đồ" |
 | A29 Piano · Kết quả | `186:3395` | Như màn 06 |
 | A30 Bóng rổ · Ném bóng · Tạm dừng | `186:3497` | Bỏ "Esc Tiếp tục"; II trạng thái Nhấn |
 | A31 Bóng rổ · Ném bóng · Kết quả | `186:3768` | Như màn 08 |

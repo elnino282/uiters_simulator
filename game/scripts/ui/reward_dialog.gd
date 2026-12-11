@@ -204,9 +204,9 @@ func _tile(item: ItemDefinition) -> Control:
 	tile.add_child(name_label)
 	var line := Label.new()
 	line.text = item.description
-	line.theme_type_variation = &"OnlineMeta"
+	# Small, in the body colour: an explanation, not a short label (A11Y-03).
+	line.theme_type_variation = &"UiTiny"
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.add_theme_font_size_override(&"font_size", 8)
 	tile.add_child(line)
 	return tile

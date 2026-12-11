@@ -155,7 +155,6 @@ text = "Bạn bè (0/50)"
 [node name="FriendsEmpty" type="Label" parent="Friends/Columns/Left"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
 text = "Chưa có bạn nào. Gửi lời mời cho người cùng phòng nhé."
 autowrap_mode = 3
 

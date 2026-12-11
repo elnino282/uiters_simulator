@@ -18,9 +18,13 @@ const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroo
 const SEAT_A := 9
 const SEAT_B := 10
 const SCREEN := "res://scenes/minigames/classroom/classroom_screen.tscn"
+const SUBJECTS: Array[StringName] = [&"ai", &"db", &"dsa", &"net", &"os", &"prog", &"uit"]
+## The label of a desktop answer tile ("A  " and the answer, Bold 10), ClassroomScreen._tile.
+const TILE_TEXT_WIDTH := 220.0
 
 
 func run_tests() -> void:
+	await _test_long_answers()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	var server := NetTestSupport.start_server(self)
 	var fast := (load("res://data/minigames/classroom/classroom.tres") as ClassParams).duplicate() as ClassParams
@@ -256,6 +260,46 @@ func _kinds(got: Array) -> Array:
 func _last(got: Array, kind: StringName) -> Dictionary:
 	var found := got.filter(func(call: Array) -> bool: return call[0] == kind)
 	return found[-1][1] if not found.is_empty() else {}
+
+
+## UI-07: every answer fits its tile; on the reveal, an answer too long for its row ends in "…" inside the panel.
+func _test_long_answers() -> void:
+	var bank := QuestionBank.load_bank(SUBJECTS)
+	check(bank != null, "The question bank loads")
+	var widest := ""
+	var too_wide: Array[String] = []
+	for subject in SUBJECTS:
+		for question in bank.questions(subject):
+			for choice: String in question.choices:
+				if text_width(choice, true) > text_width(widest, true):
+					widest = choice
+				if text_width("A  " + choice, true) > TILE_TEXT_WIDTH:
+					too_wide.append("%s: %s" % [question.id, choice])
+	check(too_wide.is_empty(), "Every answer fits the %d px of its tile %s" % [TILE_TEXT_WIDTH, too_wide])
+	var os_004: ClassQuestion = null
+	for question in bank.questions(&"os"):
+		if question.id == "q_os_004":
+			os_004 = question
+	for choices: Array in [Array(os_004.choices), [widest, os_004.choices[1], os_004.choices[2], os_004.choices[3]]]:
+		var screen := (load(SCREEN) as PackedScene).instantiate() as ClassroomScreen
+		root.add_child(screen)
+		await ticks(1)
+		screen.show_question({"number": 3, "total": 5, "round": 1, "text": os_004.text, "read_ms": 1000})
+		screen.show_choices({"number": 3, "choices": choices, "answer_ms": 1000})
+		screen.show_reveal({"number": 3, "round": 1, "answer": 0, "counts": [3, 1, 0, 1], "choice": 0, "correct": true, "points": 900, "ms": 1200, "score": 900})
+		await ticks(2)
+		var rows := screen.find_children("Choice", "Label", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+		check_eq(rows.size(), 4, "The reveal has a row for each answer")
+		var panel := screen.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion() \
+				and (n as Control).is_ancestor_of(rows[0])).back() as Control
+		for node in rows:
+			var label := node as Label
+			var fits := text_width(label.text, true) <= label.size.x
+			check(fits or label.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS,
+					"Reveal: '%s' shows whole or ends in an ellipsis (%.0f of %.0f px)" % [label.text, text_width(label.text, true), label.size.x])
+			check(panel.get_global_rect().encloses(label.get_global_rect()), "and stays inside its panel")
+		screen.queue_free()
+		await ticks(1)
 
 
 ## The texts of the labels on the screen now.

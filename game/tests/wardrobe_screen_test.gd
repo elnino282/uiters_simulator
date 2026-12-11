@@ -94,11 +94,27 @@ func _test_card_page() -> void:
 		check_eq((frame.get_theme_stylebox(&"panel") as StyleBoxFlat).border_color == WardrobeScreen.INK, i == 1, "Only the current year is framed in ink (%d)" % (i + 1))
 	_fits_all(screen, "Thẻ SV")
 	ContrastSupport.check_text(self, screen.find_child("CardPage", true, false), "Thẻ SV", [card])
+	_no_scale_overrides(screen.find_child("CardPage", true, false), "Thẻ SV", [card])
+	var change := screen.find_child("ChangeTitle", true, false) as Button
+	check(change.theme_type_variation == &"UiSmall" and change.get_theme_font_size(&"font_size") == 9, "Đổi is 9 px through UiSmall")
+	check(change.get_theme_stylebox(&"normal") == ThemeDB.get_project_theme().get_stylebox(&"normal", &"Button"),
+			"and keeps the theme's button look")
 	(screen.find_child("ChangeTitle", true, false) as Button).pressed.emit()
 	check(screen.page == WardrobeScreen.Page.WARDROBE and WardrobeScreen.CATEGORIES[screen.category][0] == &"title", "Đổi opens the wardrobe on Danh hiệu")
 	check_eq((screen.get_node("%Tabs") as TabBar).current_tab, GameMenu.Tab.WARDROBE, "and the bar follows")
 	cell.queue_free()
 	await ticks(1)
+
+
+## UI-03: 8, 9 and 10 px come from the theme (UiTiny, UiSmall, the default); only headline sizes off the type scale
+## (12, 13, 20 px) stay overrides.
+func _no_scale_overrides(page: Node, what: String, skip: Array = []) -> void:
+	for node in page.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.has_theme_font_size_override(&"font_size") or skip.any(func(s: Node) -> bool: return s.is_ancestor_of(control)):
+			continue
+		var size := control.get_theme_font_size(&"font_size")
+		check(size > 10, "%s: '%s' takes %d px from the theme, not an override" % [what, control.name, size])
 
 
 func _text_in(node: Node) -> String:
@@ -188,6 +204,9 @@ func _test_wardrobe_page() -> void:
 	await ticks(2)
 	_fits_all(screen, "Tủ đồ")
 	ContrastSupport.check_text(self, screen.find_child("WardrobePage", true, false), "Tủ đồ", [stage])
+	_no_scale_overrides(screen.find_child("WardrobePage", true, false), "Tủ đồ")
+	var mode := screen.find_child("SchoolMode", true, false) as Button
+	check(mode.theme_type_variation == WardrobeScreen.MODE_FONT and mode.get_theme_font_size(&"font_size") == 8, "Đi học is 8 px through UiTiny")
 	for node in screen.find_child("WardrobePage", true, false).find_children("*", "Label", true, false):
 		var label := node as Label
 		if label.is_visible_in_tree():
