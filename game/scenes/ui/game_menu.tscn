@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/ui/ui_progress_bar.gd" id="6_bar"]
 [ext_resource type="Script" path="res://scripts/ui/friends_page.gd" id="7_friends"]
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_hit_button.gd" id="8_touch_hit"]
+[ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_google_v01.png" id="9_google"]
+[ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_discord_v01.png" id="10_discord"]
 
 [node name="GameMenu" type="Control"]
 layout_mode = 3
@@ -932,57 +934,117 @@ layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Liên kết tài khoản"
 
-[node name="GoogleRow" type="HBoxContainer" parent="Settings/LinkedInfo"]
+[node name="GoogleCard" type="PanelContainer" parent="Settings/LinkedInfo"]
 layout_mode = 2
-theme_type_variation = &"UiHStackTight"
+theme_type_variation = &"UiCard"
 
-[node name="Label" type="Label" parent="Settings/LinkedInfo/GoogleRow"]
-custom_minimum_size = Vector2(64, 0)
+[node name="Row" type="HBoxContainer" parent="Settings/LinkedInfo/GoogleCard"]
 layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Logo" type="TextureRect" parent="Settings/LinkedInfo/GoogleCard/Row"]
+texture_filter = 2
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("9_google")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Settings/LinkedInfo/GoogleCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Settings/LinkedInfo/GoogleCard/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
 text = "Google"
 
-[node name="GoogleState" type="Label" parent="Settings/LinkedInfo/GoogleRow"]
+[node name="GoogleState" type="Label" parent="Settings/LinkedInfo/GoogleCard/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Tài khoản chính dùng để đăng nhập"
+
+[node name="Badge" type="HBoxContainer" parent="Settings/LinkedInfo/GoogleCard/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Dot" type="ColorRect" parent="Settings/LinkedInfo/GoogleCard/Row/Badge"]
+custom_minimum_size = Vector2(4, 4)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.321569, 0.478431, 0.286275, 1)
+
+[node name="Label" type="Label" parent="Settings/LinkedInfo/GoogleCard/Row/Badge"]
+layout_mode = 2
+theme_type_variation = &"OnlineGood"
+text = "Đã kết nối"
+
+[node name="DiscordCard" type="PanelContainer" parent="Settings/LinkedInfo"]
+layout_mode = 2
+theme_type_variation = &"UiCard"
+
+[node name="Rows" type="VBoxContainer" parent="Settings/LinkedInfo/DiscordCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Row" type="HBoxContainer" parent="Settings/LinkedInfo/DiscordCard/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Logo" type="TextureRect" parent="Settings/LinkedInfo/DiscordCard/Rows/Row"]
+texture_filter = 2
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_discord")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Settings/LinkedInfo/DiscordCard/Rows/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"OnlineMeta"
-text = "Tài khoản chính · Đã kết nối"
+size_flags_vertical = 4
+theme_override_constants/separation = 0
 
-[node name="DiscordRow" type="HBoxContainer" parent="Settings/LinkedInfo"]
+[node name="Name" type="Label" parent="Settings/LinkedInfo/DiscordCard/Rows/Row/Text"]
 layout_mode = 2
-theme_type_variation = &"UiHStackTight"
-
-[node name="Label" type="Label" parent="Settings/LinkedInfo/DiscordRow"]
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
+theme_type_variation = &"OnlineTitle"
 text = "Discord"
 
-[node name="DiscordState" type="Label" parent="Settings/LinkedInfo/DiscordRow"]
+[node name="DiscordState" type="Label" parent="Settings/LinkedInfo/DiscordCard/Rows/Row/Text"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"OnlineMeta"
 text = "Chưa kết nối"
 clip_text = true
+text_overrun_behavior = 3
 
-[node name="DiscordCancel" type="Button" parent="Settings/LinkedInfo/DiscordRow"]
+[node name="DiscordCancel" type="Button" parent="Settings/LinkedInfo/DiscordCard/Rows/Row"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"OnlineButton"
 text = "Hủy"
 script = ExtResource("8_touch_hit")
 
-[node name="DiscordAction" type="Button" parent="Settings/LinkedInfo/DiscordRow"]
+[node name="DiscordAction" type="Button" parent="Settings/LinkedInfo/DiscordCard/Rows/Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
-theme_type_variation = &"OnlineButton"
+size_flags_vertical = 4
+theme_type_variation = &"OnlinePrimary"
 text = "Kết nối"
 script = ExtResource("8_touch_hit")
 
-[node name="DiscordHint" type="Label" parent="Settings/LinkedInfo"]
+[node name="DiscordHint" type="Label" parent="Settings/LinkedInfo/DiscordCard/Rows"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = ""
@@ -993,23 +1055,48 @@ layout_mode = 2
 theme_type_variation = &"OnlineTitle"
 text = "Cộng đồng"
 
-[node name="CommunityRow" type="HBoxContainer" parent="Settings/LinkedInfo"]
+[node name="CommunityCard" type="PanelContainer" parent="Settings/LinkedInfo"]
 layout_mode = 2
-theme_type_variation = &"UiHStackTight"
+theme_type_variation = &"UiCard"
 
-[node name="Label" type="Label" parent="Settings/LinkedInfo/CommunityRow"]
+[node name="Row" type="HBoxContainer" parent="Settings/LinkedInfo/CommunityCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Logo" type="TextureRect" parent="Settings/LinkedInfo/CommunityCard/Row"]
+texture_filter = 2
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_discord")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Settings/LinkedInfo/CommunityCard/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "UITERS Community trên Discord: tìm bạn và chơi cùng nhau. Vào server không liên kết tài khoản."
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Settings/LinkedInfo/CommunityCard/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "UITERS Community"
+
+[node name="Note" type="Label" parent="Settings/LinkedInfo/CommunityCard/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Tìm bạn và chơi cùng nhau trên Discord"
 autowrap_mode = 3
 
-[node name="JoinServer" type="Button" parent="Settings/LinkedInfo/CommunityRow"]
+[node name="JoinServer" type="Button" parent="Settings/LinkedInfo/CommunityCard/Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 size_flags_vertical = 4
+tooltip_text = "Mở server Discord của cộng đồng. Không liên kết tài khoản."
 theme_type_variation = &"OnlineButton"
-text = "Vào server"
+text = "Tham gia"
 script = ExtResource("8_touch_hit")
 
 [node name="Spacer" type="Control" parent="Settings/LinkedInfo"]

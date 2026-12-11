@@ -390,14 +390,15 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9090 --
 
 It prints `NetServer: discord_link: on, HTTP callback port 9081`. Point a client at `ws://127.0.0.1:9090`.
 
-1. Log in, **Esc → Cài đặt → Liên kết**: Google says "Tài khoản chính · Đã kết nối", Discord "Chưa kết nối".
+1. Log in, **Esc → Cài đặt → Liên kết**: the Google card says "Tài khoản chính dùng để đăng nhập" and "● Đã kết nối",
+   the Discord card "Chưa kết nối" with **Kết nối**.
 2. **Kết nối**: the browser opens Discord's page showing which Discord account approves; the row says it is waiting,
    with **Mở lại trang Discord** (a blocked pop-up) and **Hủy**.
 3. **Ủy quyền** on Discord: the tab shows "Đã liên kết Discord" with the name; the game row shows `@name` and one toast.
 4. Close and reopen the game: the row still shows the link, with no new toast.
 5. **Ngắt kết nối**, then again to confirm: "Chưa kết nối" and a toast.
 6. **Kết nối**, then **Hủy**, then approve on Discord anyway: the tab says the link was cancelled; nothing is linked.
-7. **Vào server** opens the community invite; it does not link anything.
+7. **Tham gia** (Cộng đồng card) opens the community invite; it does not link anything.
 
 Troubleshooting:
 

@@ -186,7 +186,7 @@ func view() -> Dictionary:
 		State.REQUESTING:
 			out.cancel_visible = true
 		State.LINKED:
-			out.status = "@" + username + ("" if display_name.is_empty() else " (" + display_name + ")")
+			out.status = "@" + username + ("" if display_name in ["", username] else " (" + display_name + ")")
 			out.action = ACTION_UNLINK
 			out.action_text = UNLINK
 			out.action_enabled = true

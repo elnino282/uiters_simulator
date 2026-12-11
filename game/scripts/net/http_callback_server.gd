@@ -159,7 +159,7 @@ static func response(status: int, body: String, content_type: String = "text/htm
 		"Referrer-Policy: no-referrer",
 		"X-Content-Type-Options: nosniff",
 		"X-Frame-Options: DENY",
-		"Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'",
+		"Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
 		"Connection: close",
 	])
 	var out := ("\r\n".join(head) + "\r\n\r\n").to_utf8_buffer()

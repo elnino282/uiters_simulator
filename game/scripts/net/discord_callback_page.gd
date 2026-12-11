@@ -1,18 +1,26 @@
 class_name DiscordCallbackPage
 extends RefCounted
 ## The page the player's browser shows when Discord sends it back to the server (PD-104): the result of the link in
-## Vietnamese, in the colours of privacy.html (UI_STYLE paper and ink), with the way back to the game. No script; every
-## value from outside is escaped.
+## Vietnamese, in the colours of privacy.html (UI_STYLE paper and ink), with the way back to the game. The Discord
+## symbol (white on Blurple, its brand colours) is inline SVG, so the page loads nothing else and looks the same on a
+## local server and behind Caddy. No script; every value from outside is escaped.
 
 const TITLE_OK := "Đã liên kết Discord"
 const TITLE_FAILED := "Chưa liên kết được Discord"
+const LINKED_TEXT := "Tài khoản UITERS của bạn đã liên kết với tài khoản Discord này."
 const BACK := "Quay lại tab UITERS SIMULATOR để tiếp tục chơi. Bạn có thể đóng tab này."
+const BLURPLE := "#5865f2"
+## The official Discord symbol (discord.com/branding, "Symbol, white"), viewBox 0 0 126.644 96.
+const SYMBOL_PATH := "M81.15,0c-1.2376,2.1973-2.3489,4.4704-3.3591,6.794-9.5975-1.4396-19.3718-1.4396-28.9945,0-.985-2.3236-2.1216-4.5967-3.3591-6.794-9.0166,1.5407-17.8059,4.2431-26.1405,8.0568C2.779,32.5304-1.6914,56.3725.5312,79.8863c9.6732,7.1476,20.5083,12.603,32.0505,16.0884,2.6014-3.4854,4.8998-7.1981,6.8698-11.0623-3.738-1.3891-7.3497-3.1318-10.8098-5.1523.9092-.6567,1.7932-1.3386,2.6519-1.9953,20.281,9.547,43.7696,9.547,64.0758,0,.8587.7072,1.7427,1.3891,2.6519,1.9953-3.4601,2.0457-7.0718,3.7632-10.835,5.1776,1.97,3.8642,4.2683,7.5769,6.8698,11.0623,11.5419-3.4854,22.3769-8.9156,32.0509-16.0631,2.626-27.2771-4.496-50.9172-18.817-71.8548C98.9811,4.2684,90.1918,1.5659,81.1752.0505l-.0252-.0505ZM42.2802,65.4144c-6.2383,0-11.4159-5.6575-11.4159-12.6535s4.9755-12.6788,11.3907-12.6788,11.5169,5.708,11.4159,12.6788c-.101,6.9708-5.026,12.6535-11.3907,12.6535ZM84.3576,65.4144c-6.2637,0-11.3907-5.6575-11.3907-12.6535s4.9755-12.6788,11.3907-12.6788,11.4917,5.708,11.3906,12.6788c-.101,6.9708-5.026,12.6535-11.3906,12.6535Z"
 
 
-## A successful link to `username` (`display_name` may be "").
+## A successful link to `username` (`display_name` may be "", and is left out when it repeats the username): the
+## Discord account on a card under the title.
 static func linked(username: String, display_name: String) -> String:
-	var who := "@" + username + ("" if display_name.is_empty() else " (" + display_name + ")")
-	return render(true, TITLE_OK, "Tài khoản UITERS của bạn đã liên kết với " + who + ".")
+	var card := """<div class="account">%s<div class="who"><strong>@%s</strong>%s</div></div>""" % [
+			_symbol("small"), escape(username),
+			"" if display_name in ["", username] else "<span>" + escape(display_name) + "</span>"]
+	return render(true, TITLE_OK, LINKED_TEXT, card)
 
 
 static func refused(reason: DiscordRules.Refusal) -> String:
@@ -33,7 +41,12 @@ static func for_status(status: int) -> String:
 	return refused(DiscordRules.Refusal.BAD_REQUEST)
 
 
-static func render(ok: bool, title: String, message: String) -> String:
+## `title` and `message` are plain text; `extra` is HTML this class built (its outside values already escaped).
+static func render(ok: bool, title: String, message: String, extra: String = "") -> String:
+	var mark := """<svg class="mark-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="%s"/></svg>""" % (
+			"M3.5 8.5l3 3 6-7" if ok else "M4.5 4.5l7 7M11.5 4.5l-7 7")
+	var body := ("<p class=\"lead\">%s</p>%s" % [escape(message), extra]) if ok \
+			else "<p class=\"reason\">%s</p>" % escape(message)
 	return """<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -42,27 +55,56 @@ static func render(ok: bool, title: String, message: String) -> String:
 <meta name="robots" content="noindex">
 <title>%s · UITERS SIMULATOR</title>
 <style>
-body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #222034;
-	color: #222034; font: 17px/1.6 system-ui, sans-serif; }
-main { max-width: 26rem; margin: 1rem; padding: 1.5rem; background: #eee5cf; border: 3px solid #674c3b;
-	box-shadow: 0 0 0 1px #222034; text-align: center; }
-img { width: 64px; height: 64px; image-rendering: pixelated; }
-h1 { font-size: 1.4rem; line-height: 1.3; margin: .5rem 0; color: %s; }
-p { margin: .5rem 0; }
-.back { color: #3f3f55; }
+:root { --paper: #eee5cf; --ink: #222034; --soft: #3f3f55; --meta: #987051; --wood: #674c3b; --line: #c49a6c;
+	--state: %s; --blurple: %s; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;
+	background: var(--ink); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { width: 100%%; max-width: 24rem; padding: 2rem 1.75rem 1.25rem; background: var(--paper);
+	border: 3px solid var(--wood); border-radius: 6px; box-shadow: 0 0 0 1px var(--ink), 0 12px 32px rgba(0, 0, 0, .35);
+	text-align: center; }
+.badge { position: relative; width: 64px; height: 64px; margin: 0 auto 1rem; }
+.tile { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 14px;
+	background: var(--blurple); }
+.tile svg { width: 40px; fill: #fff; }
+.mark { position: absolute; right: -8px; bottom: -8px; display: flex; align-items: center; justify-content: center;
+	width: 28px; height: 28px; border-radius: 50%%; background: var(--state); border: 3px solid var(--paper); }
+.mark-icon { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round;
+	stroke-linejoin: round; }
+h1 { margin: 0 0 .5rem; font-size: 1.35rem; line-height: 1.3; color: var(--state); }
+p { margin: 0; }
+.lead { color: var(--soft); }
+.reason { padding: .75rem 1rem; background: #f6f0e1; border: 1px solid var(--line); border-radius: 4px;
+	color: var(--soft); }
+.account { display: flex; align-items: center; gap: .75rem; margin: 1rem 0 0; padding: .75rem 1rem; text-align: left;
+	background: #f6f0e1; border: 1px solid var(--line); border-radius: 4px; }
+.account .tile { flex: none; width: 36px; height: 36px; border-radius: 8px; }
+.account .tile svg { width: 22px; }
+.who { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.who strong, .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who span { color: var(--meta); font-size: .9rem; }
+.back { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--soft);
+	font-size: .95rem; }
+footer { margin-top: 1rem; color: var(--meta); font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
 </style>
 </head>
 <body>
 <main>
-<img src="/opening/logo.png" alt="">
-<p class="back"><strong>UITERS SIMULATOR</strong></p>
+<div class="badge">%s<span class="mark">%s</span></div>
 <h1>%s</h1>
-<p>%s</p>
+%s
 <p class="back">%s</p>
+<footer>UITERS SIMULATOR</footer>
 </main>
 </body>
 </html>
-""" % [escape(title), "#527a49" if ok else "#914b4b", escape(title), escape(message), escape(BACK)]
+""" % [escape(title), "#527a49" if ok else "#914b4b", BLURPLE, _symbol(""), mark, escape(title), body, escape(BACK)]
+
+
+## The Discord symbol on its Blurple tile.
+static func _symbol(size_class: String) -> String:
+	return """<span class="tile%s"><svg viewBox="0 0 126.644 96" aria-hidden="true"><path d="%s"/></svg></span>""" % [
+			"" if size_class.is_empty() else " " + size_class, SYMBOL_PATH]
 
 
 static func escape(text: String) -> String:

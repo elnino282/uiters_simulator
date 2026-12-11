@@ -66,7 +66,7 @@ với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), sch
 hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord.
 Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-104, đợt 1): server giữ secret, tự nhận callback của Discord
 ở cổng 9081 sau Caddy, chỉ lưu mã, tên và thời điểm (mặc định ẩn với người khác), Ngắt kết nối hoặc xóa tài khoản là
-xóa; nút Vào server mở link cộng đồng. Tính năng tắt tới khi `.env` trên VPS có cấu hình Discord. Tên Google hiện họ trước. Bản Web nhớ
+xóa; nút Tham gia mở link cộng đồng. Tính năng tắt tới khi `.env` trên VPS có cấu hình Discord. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): bấm Bắt đầu là vào thẳng màn Chọn phòng. Đăng xuất (ở Cài đặt, hỏi lại
 một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,
 máy người chơi không lưu gì.

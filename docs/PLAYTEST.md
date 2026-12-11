@@ -321,7 +321,7 @@ Chạy server theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 12 (hoặc trên bản
 - [ ] **Hủy trong game:** Kết nối rồi bấm **Hủy** trong game, sau đó Ủy quyền trên Discord: không liên kết.
 - [ ] **Chặn pop-up:** khi trình duyệt chặn cửa sổ mới, **Mở lại trang Discord** mở được trang.
 - [ ] **Ngắt kết nối:** bấm hai lần: "Chưa kết nối" và một thông báo.
-- [ ] **Vào server:** mở link mời cộng đồng, không đổi trạng thái liên kết.
+- [ ] **Tham gia (Cộng đồng):** mở link mời cộng đồng, không đổi trạng thái liên kết.
 - [ ] **Điện thoại:** các nút bấm dễ bằng ngón tay; quay lại tab game sau khi Ủy quyền thì hàng đã cập nhật.
 
 Ma trận trình duyệt (đánh dấu khi đạt mục Liên kết và Tải lại):

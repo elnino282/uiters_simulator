@@ -11,8 +11,8 @@ extends PanelContainer
 ## privacy page's link and, in a room, Xóa tài khoản, which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Thể thao: giảm
 ## chuyển động" (no shake, slow motion, confetti or bouncing words). Liên kết (PD-104) shows, in place of the settings,
-## the Google account, the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks once more) and
-## the community server's Vào server, which joins the server and links nothing.
+## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
+## once more), with their brand logos, and the community card's Tham gia, which opens the server and links nothing.
 
 signal calibrate_requested
 signal logout_requested
@@ -24,7 +24,7 @@ signal touch_mode_changed
 signal chat_settings_changed
 ## The Discord row's buttons (DiscordLinkState.ACTION_*): Ngắt kết nối only after its second press.
 signal discord_action_requested(action: String)
-## Vào server: the community invite.
+## Tham gia: the community invite.
 signal community_requested
 
 const SECTION := "settings"
@@ -303,9 +303,14 @@ func show_linked(on: bool) -> void:
 func show_discord(view: Dictionary) -> void:
 	_discord_view = view
 	(%DiscordState as Label).text = str(view.get("status", ""))
-	(%DiscordHint as Label).text = str(view.get("hint", ""))
+	var hint := %DiscordHint as Label
+	hint.text = str(view.get("hint", ""))
+	hint.visible = not hint.text.is_empty()
 	_discord_cancel.visible = bool(view.get("cancel_visible", false))
 	_discord_action.disabled = not bool(view.get("action_enabled", false))
+	# Kết nối and Thử lại stand out; Mở lại trang Discord and Ngắt kết nối do not.
+	_discord_action.theme_type_variation = &"OnlinePrimary" \
+			if str(view.get("action", "")) == DiscordLinkState.ACTION_CONNECT else &"OnlineButton"
 	_disarm_unlink()
 
 

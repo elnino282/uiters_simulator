@@ -20,6 +20,11 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 > `ui_theme.tres` và `ui_theme_test`.
 > **Ngoại lệ màu trắng (chủ dự án, 25/11/2026):** màn tải Web, màn logo (boot splash) và icon game dùng nền trắng
 > `#ffffff`, ngoài palette `upl_core_v1`; không áp dụng cho các màn khác.
+> **Ngoại lệ logo thương hiệu (chủ dự án, 11/12/2026):** trang Cài đặt › Liên kết dùng logo chính thức có màu của
+> Google (`ui_brand_google_v01`) và Discord (`ui_brand_discord_v01`, nền Blurple `#5865F2`), ô 20×20, lọc mịn, giữ
+> nguyên hình và màu. Mỗi dịch vụ một thẻ `UiCard`: logo, tên đậm và trạng thái `OnlineMeta`, nút bên phải; nút
+> Kết nối / Thử lại là `OnlinePrimary`. Trang kết quả liên kết trong trình duyệt dùng biểu tượng Discord trắng trên
+> Blurple. Không dùng màu thương hiệu ở chỗ khác.
 
 > **28/11/2026 (chủ dự án, bản production):**
 > - **Màn logo:** khẩu hiệu viết hoa "CHỌN UIT, CHỌN ĐỂ DẪN ĐẦU" và dòng "NHẤN ĐỂ BẮT ĐẦU" dùng Uiters Pixel Bold

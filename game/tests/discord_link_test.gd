@@ -104,6 +104,12 @@ func _test_page() -> void:
 	check(not page.contains("<script>alert"), "A Discord name cannot inject HTML into the page")
 	check(page.contains("&lt;script&gt;alert(1)&lt;/script&gt;") and page.contains("A &amp; &quot;B&quot;"), "it is escaped")
 	check(not page.to_lower().contains("<script"), "The page has no script at all")
+	check(not page.contains("src=") and not page.contains("url("), "The page loads nothing else: the logo is inline SVG")
+	check(page.contains("<strong>@&lt;script&gt;") and page.contains("<span>A &amp; &quot;B&quot;</span>"),
+			"The linked page shows the @username and the display name on the account card")
+	var failed := DiscordCallbackPage.refused(DiscordRules.Refusal.DENIED)
+	check(failed.contains(DiscordCallbackPage.TITLE_FAILED) and failed.contains(DiscordRules.refusal_text(DiscordRules.Refusal.DENIED))
+			and not failed.contains("class=\"account\""), "A refusal names its reason and shows no account card")
 	for reason: int in DiscordRules.Refusal.values():
 		if reason != DiscordRules.Refusal.NONE:
 			check(not DiscordRules.refusal_text(reason).is_empty(), "refusal %s has a Vietnamese text" % DiscordRules.Refusal.keys()[reason])
@@ -243,6 +249,9 @@ func _test_state_machine() -> void:
 	check_eq(link.on_status(_status(true, "linked", 7, "an")), DiscordLinkState.LINKED_TOAST % "an", "The own link ends with one notice")
 	check_eq(link.state, DiscordLinkState.State.LINKED, "and the row is linked")
 	check_eq(link.view().status, "@an (An)", "showing the Discord account")
+	link.display_name = "an"
+	check_eq(link.view().status, "@an", "without a display name that repeats the username")
+	link.display_name = "An"
 	check_eq(link.on_status(_status(true, "", 0, "an")), "", "A later login says nothing")
 	check_eq(link.press(DiscordLinkState.ACTION_UNLINK), DiscordLinkState.SEND_UNLINK, "Ngắt kết nối asks the server")
 	check_eq(link.on_status(_status(false, "unlinked")), DiscordLinkState.UNLINKED_TOAST, "and the answer is announced")

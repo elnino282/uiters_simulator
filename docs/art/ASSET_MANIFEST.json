@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 166,
+    "approved": 168,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
@@ -5370,6 +5370,64 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/ui_album_places_v01.json"
+    },
+    {
+      "id": "ui_brand_discord_v01",
+      "category": "ui",
+      "description": "Logo tile of the Discord row and the Cộng đồng card in Cài đặt › Liên kết (PD-104): the official white Discord symbol on a Blurple (#5865F2) rounded square, set on the paper colour #eee5cf so the corners are opaque. 80x80, shown at 20x20 logical pixels with linear filtering. Not pixel art: a brand mark, shown as its owner draws it.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/art_source/brand_logos_v01/make_brand_tiles.py on 2026-12-11 from game/references/brand/discord_symbol_white.png (with its SVG), the \"Symbol, white\" download of https://discord.com/branding (2026-12-11). The symbol is scaled to 62% of the tile width and centred on Blurple; it is not redrawn or recoloured. Brand colours are outside upl_core_v1 on the owner's choice (UI_STYLE.md)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/brand/ui_brand_discord_v01.png",
+      "expected_size": {
+        "width": 80,
+        "height": 80,
+        "frame_width": 80,
+        "frame_height": 80
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/game_menu.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, requested 2026-12-11 (official colour logos in Liên kết)",
+      "rights": "The Discord symbol is a trademark of Discord Inc. Used unaltered to name the Discord account link and the community server, as the Discord brand guidelines allow for linking to Discord.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/ui_brand_discord_v01.json"
+    },
+    {
+      "id": "ui_brand_google_v01",
+      "category": "ui",
+      "description": "Logo tile of the Google row in Cài đặt › Liên kết (PD-104): the official \"Sign in with Google\" light square icon button (the G on white with its grey border), set on the paper colour #eee5cf so the corners are opaque. 80x80, shown at 20x20 logical pixels with linear filtering. Not pixel art: a brand mark, shown as its owner draws it.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Built by game/art_source/brand_logos_v01/make_brand_tiles.py on 2026-12-11 from game/references/brand/google_signin_light_square_4x.png, the file \"Android + Web/PNG @4x/Light/Theme=Light, Show text=No, Shape=Square\" of Google's signin-assets.zip (https://developers.google.com/identity/branding-guidelines, downloaded 2026-12-11). Composited on paper and scaled down; the mark is not redrawn or recoloured. Brand colours are outside upl_core_v1 on the owner's choice (UI_STYLE.md)."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/brand/ui_brand_google_v01.png",
+      "expected_size": {
+        "width": 80,
+        "height": 80,
+        "frame_width": 80,
+        "frame_height": 80
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/game_menu.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner, requested 2026-12-11 (official colour logos in Liên kết)",
+      "rights": "The Google G is a trademark of Google LLC. Used unaltered to name the Google sign-in account, as the Sign in with Google branding guidelines allow.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/ui_brand_google_v01.json"
     },
     {
       "id": "ui_card_portrait_frame_v01",
