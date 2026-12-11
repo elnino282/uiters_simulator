@@ -17,5 +17,6 @@ python tools/check_questions.py --check
 python game/art_source/toa_c_interior_v01/make_toa_c_kit.py --check
 python game/art_source/toa_b_interior_v01/make_toa_b_kit.py --check
 python game/art_source/toa_a_interior_v01/make_toa_a_kit.py --check
+python game/art_source/brand_logos_v01/make_brand_tiles.py --check
 python game/art_source/pingpong_room_v01/make_pingpong_room.py --check
 python -m unittest discover -s tests -v

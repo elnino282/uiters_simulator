@@ -5,6 +5,9 @@ extends RefCounted
 ## project setting below. The server reads its port the same way (`-- --port 9080`).
 ## Accounts (G3): the server reads `--db <path>` (SQLite file), `--google-client-id <id>` (else the project setting
 ## below) and `--dev-login`, which lets players log in with a bare name and is ignored in a release build.
+## Discord linking (PD-105): `--http-port <n>` opens the HTTP callback port (0 or absent: closed); the Discord app comes
+## from the environment, never from the command line, where `ps` would show the secret: DISCORD_LINK_ENABLED ("1"
+## turns it on), DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI.
 
 const SETTING := "uiters/network/server_url"
 const DEFAULT_URL := "ws://127.0.0.1:9080"
@@ -15,6 +18,9 @@ const SAME_ORIGIN := "same-origin"
 const SAME_ORIGIN_PATH := "/ws"
 ## The OAuth client ID (Web) that Google ID tokens must be issued for. Public, not a secret.
 const CLIENT_ID_SETTING := "uiters/auth/google_client_id"
+## The permanent invite to the UITERS Community Discord server. Public.
+const DISCORD_INVITE_SETTING := "uiters/community/discord_invite_url"
+const DISCORD_ENV := ["DISCORD_LINK_ENABLED", "DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_REDIRECT_URI"]
 
 
 ## The server URL for this run.
@@ -93,6 +99,47 @@ static func event_now(args: PackedStringArray, is_release: bool = OS.has_feature
 ## `--class-demo`: every lesson of the classroom asks the demo set (data/minigames/classroom/demo_lesson.json).
 static func class_demo(args: PackedStringArray) -> bool:
 	return args.has("--class-demo")
+
+
+## `--http-port <n>`: the port of HttpCallbackServer, 0 (closed) when absent or outside 1…65535.
+static func http_port(args: PackedStringArray) -> int:
+	var value := _arg(args, "--http-port")
+	return int(value) if value.is_valid_int() and int(value) >= 1 and int(value) <= 65535 else 0
+
+
+## The Discord app from the environment.
+static func discord_env() -> Dictionary:
+	var out := {}
+	for key: String in DISCORD_ENV:
+		out[key] = OS.get_environment(key)
+	return out
+
+
+## Checks the Discord configuration (`env` as discord_env() returns it): {enabled, reason, client_id, client_secret,
+## redirect_uri}. `reason` says why linking is off and never contains a value. A plain-http redirect is accepted only
+## for localhost in a debug build.
+static func discord_config(env: Dictionary, is_release: bool = OS.has_feature("template_release")) -> Dictionary:
+	var out := {"enabled": false, "reason": "", "client_id": str(env.get("DISCORD_CLIENT_ID", "")).strip_edges(),
+			"client_secret": str(env.get("DISCORD_CLIENT_SECRET", "")).strip_edges(),
+			"redirect_uri": str(env.get("DISCORD_REDIRECT_URI", "")).strip_edges()}
+	var redirect := str(out.redirect_uri)
+	var local := redirect.begins_with("http://localhost:") or redirect.begins_with("http://127.0.0.1:")
+	if str(env.get("DISCORD_LINK_ENABLED", "")).strip_edges() != "1":
+		out.reason = "DISCORD_LINK_ENABLED is not 1"
+	elif not DiscordRules.is_user_id(str(out.client_id)):
+		out.reason = "DISCORD_CLIENT_ID is missing or not a number"
+	elif str(out.client_secret).is_empty():
+		out.reason = "DISCORD_CLIENT_SECRET is missing"
+	elif not (redirect.begins_with("https://") or (local and not is_release)) or redirect.contains("?") or redirect.contains("#"):
+		out.reason = "DISCORD_REDIRECT_URI must be an https URL without a query (http://localhost only in debug builds)"
+	else:
+		out.enabled = true
+	return out
+
+
+## The invite link of the community server ("" if none).
+static func discord_invite_url() -> String:
+	return str(ProjectSettings.get_setting(DISCORD_INVITE_SETTING, ""))
 
 
 ## `--port <n>` / `--port=<n>` in `args`, else DEFAULT_PORT. A value outside 1…65535 is ignored.

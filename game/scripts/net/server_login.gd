@@ -23,6 +23,8 @@ var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 var majors: MajorList = preload("res://data/avatar/majors.tres")
 ## Set by NetServer once both exist.
 var progress: ServerProgress
+## Set by NetServer: tells a peer that just logged in whether its Discord account is linked (PD-105).
+var discord: ServerDiscord
 ## peer → account id, for logged-in peers.
 var _account_of: Dictionary[int, int] = {}
 ## The student number dev logins get (`--dev-mssv`, G12c).
@@ -156,7 +158,14 @@ func _admit(peer_id: int, account: Dictionary, mssv: String, session_hash: Strin
 	_session_of[peer_id] = session_hash
 	if progress != null:
 		progress.load_player(peer_id)
+	if discord != null:
+		discord.send_status(peer_id)
 	return LoginRules.Refusal.NONE
+
+
+## The SHA-256 of the session token the peer logged in with or was given ("" if none).
+func session_of(peer_id: int) -> String:
+	return _session_of.get(peer_id, "")
 
 
 ## The peer logs out for good: its session token is no longer accepted.

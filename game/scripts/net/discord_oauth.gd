@@ -1,0 +1,165 @@
+class_name DiscordOAuth
+extends Node
+## Discord's side of account linking (PD-105), on the server only: the authorization code flow with the client secret
+## and S256 PKCE, scope `identify` only. Builds the authorize URL, trades a code for a token, reads `/users/@me` and
+## revokes the token at once: nothing of Discord's is kept but the profile. Every call is an HTTPRequest child on its
+## own thread with a timeout and a body limit, freed when it answers, so the game loop never waits for Discord.
+## Codes, verifiers, tokens and the secret are never logged.
+## Tests set `transport_override`: Callable(method: int, url: String, headers: PackedStringArray, body: String) that
+## returns {result, code, body} (HTTPRequest.Result, HTTP status, text), or a Signal that later carries one.
+
+const AUTHORIZE_URL := "https://discord.com/oauth2/authorize"
+const API := "https://discord.com/api/v10"
+const SCOPE := "identify"
+## Seconds per Discord call.
+const CALL_TIMEOUT := 8.0
+## Bytes a Discord answer may have.
+const MAX_BODY := 65536
+## A 429 that asks to wait at most this many seconds is tried once more.
+const MAX_RETRY_WAIT := 2.0
+
+var client_id: String = ""
+var client_secret: String = ""
+var redirect_uri: String = ""
+var transport_override: Callable
+
+
+## A PKCE code verifier: 32 random bytes, base64url (43 characters).
+static func new_verifier() -> String:
+	return base64url(Crypto.new().generate_random_bytes(32))
+
+
+## The S256 challenge of `verifier` (RFC 7636 §4.2).
+static func challenge(verifier: String) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(verifier.to_ascii_buffer())
+	return base64url(ctx.finish())
+
+
+static func base64url(bytes: PackedByteArray) -> String:
+	return Marshalls.raw_to_base64(bytes).replace("+", "-").replace("/", "_").trim_suffix("=").trim_suffix("=")
+
+
+## The page the player approves the link on. `prompt=consent` shows which Discord account is signed in every time.
+func authorize_url(state: String, code_challenge: String) -> String:
+	return AUTHORIZE_URL + "?" + _form({"response_type": "code", "client_id": client_id, "scope": SCOPE,
+			"redirect_uri": redirect_uri, "state": state, "code_challenge": code_challenge,
+			"code_challenge_method": "S256", "prompt": "consent"})
+
+
+## Trades `code` for the player's Discord profile: {refusal: DiscordRules.Refusal, id, username, display_name}.
+func fetch_profile(code: String, verifier: String) -> Dictionary:
+	var token_answer := await _call(HTTPClient.METHOD_POST, API + "/oauth2/token",
+			PackedStringArray(["Content-Type: application/x-www-form-urlencoded"]),
+			_form({"grant_type": "authorization_code", "code": code, "redirect_uri": redirect_uri,
+					"code_verifier": verifier, "client_id": client_id, "client_secret": client_secret}))
+	var refusal := refusal_of(token_answer, true)
+	if refusal != DiscordRules.Refusal.NONE:
+		return {"refusal": refusal}
+	var token: Variant = _json(str(token_answer.body))
+	if not token is Dictionary or not (token as Dictionary).get("access_token") is String \
+			or not str((token as Dictionary).get("scope", "")).split(" ").has(SCOPE):
+		return {"refusal": DiscordRules.Refusal.DISCORD_ERROR}
+	var access := str(token.access_token)
+	var me_answer := await _call(HTTPClient.METHOD_GET, API + "/users/@me",
+			PackedStringArray(["Authorization: Bearer " + access]), "")
+	_revoke(access)
+	refusal = refusal_of(me_answer, false)
+	if refusal != DiscordRules.Refusal.NONE:
+		return {"refusal": refusal}
+	return profile_of(str(me_answer.body))
+
+
+## The profile in a `/users/@me` answer, or DISCORD_ERROR when it is not one.
+static func profile_of(body: String) -> Dictionary:
+	var me: Variant = _json(body)
+	if not me is Dictionary:
+		return {"refusal": DiscordRules.Refusal.DISCORD_ERROR}
+	var id: Variant = (me as Dictionary).get("id")
+	var username := DiscordRules.clean_name((me as Dictionary).get("username"))
+	if not id is String or not DiscordRules.is_user_id(id) or username.is_empty():
+		return {"refusal": DiscordRules.Refusal.DISCORD_ERROR}
+	return {"refusal": DiscordRules.Refusal.NONE, "id": id, "username": username,
+			"display_name": DiscordRules.clean_name((me as Dictionary).get("global_name"))}
+
+
+## What an answer means for the player. A bad or used code at the token endpoint (400) reads as an expired link.
+static func refusal_of(answer: Dictionary, token_call: bool) -> DiscordRules.Refusal:
+	var result := int(answer.get("result", HTTPRequest.RESULT_CANT_CONNECT))
+	var code := int(answer.get("code", 0))
+	if result == HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED:
+		return DiscordRules.Refusal.DISCORD_ERROR
+	if result != HTTPRequest.RESULT_SUCCESS:
+		return DiscordRules.Refusal.DISCORD_UNAVAILABLE
+	if code == 200:
+		return DiscordRules.Refusal.NONE
+	if code == 429:
+		return DiscordRules.Refusal.DISCORD_BUSY
+	if code >= 500:
+		return DiscordRules.Refusal.DISCORD_UNAVAILABLE
+	if token_call and code == 400:
+		return DiscordRules.Refusal.STATE_INVALID
+	if code == 401:
+		push_warning("DiscordOAuth: Discord refused the app's credentials (HTTP 401): check DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET")
+	return DiscordRules.Refusal.DISCORD_ERROR
+
+
+## Seconds a 429 answer asks to wait (its `retry_after`), or -1.
+static func retry_after(answer: Dictionary) -> float:
+	if int(answer.get("code", 0)) != 429:
+		return -1.0
+	var data: Variant = _json(str(answer.get("body", "")))
+	if data is Dictionary and ((data as Dictionary).get("retry_after") is float or (data as Dictionary).get("retry_after") is int):
+		return float(data.retry_after)
+	return -1.0
+
+
+## Ends the token's authorization on Discord's side. Nobody waits for it; a failure only leaves a token that expires.
+func _revoke(access: String) -> void:
+	_call(HTTPClient.METHOD_POST, API + "/oauth2/token/revoke",
+			PackedStringArray(["Content-Type: application/x-www-form-urlencoded"]),
+			_form({"token": access, "token_type_hint": "access_token", "client_id": client_id,
+					"client_secret": client_secret}))
+
+
+## One call, tried a second time after a short 429.
+func _call(method: int, url: String, headers: PackedStringArray, body: String) -> Dictionary:
+	var answer := await _send(method, url, headers, body)
+	var wait := retry_after(answer)
+	if wait >= 0.0 and wait <= MAX_RETRY_WAIT and is_inside_tree():
+		await get_tree().create_timer(wait).timeout
+		answer = await _send(method, url, headers, body)
+	return answer
+
+
+func _send(method: int, url: String, headers: PackedStringArray, body: String) -> Dictionary:
+	if transport_override.is_valid():
+		var out: Variant = transport_override.call(method, url, headers, body)
+		if out is Signal:
+			out = await (out as Signal)
+		return out as Dictionary
+	var http := HTTPRequest.new()
+	http.timeout = CALL_TIMEOUT
+	http.use_threads = true
+	http.body_size_limit = MAX_BODY
+	add_child(http)
+	if http.request(url, headers, method, body) != OK:
+		http.queue_free()
+		return {"result": HTTPRequest.RESULT_CANT_CONNECT, "code": 0, "body": ""}
+	var done: Array = await http.request_completed
+	http.queue_free()
+	return {"result": done[0], "code": done[1], "body": (done[3] as PackedByteArray).get_string_from_utf8()}
+
+
+## Discord's JSON, or null: unlike JSON.parse_string, a bad answer prints nothing.
+static func _json(text: String) -> Variant:
+	var json := JSON.new()
+	return json.data if json.parse(text) == OK else null
+
+
+static func _form(fields: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for key: String in fields:
+		parts.append(key.uri_encode() + "=" + str(fields[key]).uri_encode())
+	return "&".join(parts)

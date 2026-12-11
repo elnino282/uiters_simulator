@@ -11,9 +11,15 @@ services:
     # tini as PID 1 forwards SIGTERM, so a deploy stops the server at once instead of after stop_grace_period.
     init: true
     working_dir: /app
-    command: ["/app/uiters_server.x86_64", "--headless", "--", "--port", "9080", "--db", "/data/uiters.db"]
+    # 9081: the Discord OAuth2 callback (PD-105), reached through Caddy only; no port is published.
+    command: ["/app/uiters_server.x86_64", "--headless", "--", "--port", "9080", "--db", "/data/uiters.db", "--http-port", "9081"]
     environment:
       HOME: /data
+      # Discord account linking (PD-105), from ~/apps/uiters/.env. Empty: linking is off and the game runs as before.
+      DISCORD_LINK_ENABLED: ${DISCORD_LINK_ENABLED:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-}
     volumes:
       - ./current/server:/app:ro
       - ./data:/data

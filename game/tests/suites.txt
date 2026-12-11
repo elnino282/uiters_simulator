@@ -132,6 +132,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends t
 suite | 2 | --fixed-fps 60 --script res://tests/moderation_test.gd | Blocking and reporting (store, migration, CLI, server: block, report, mute, ban; mini card, hidden chat, Đã chặn; PD-084)
 suite | 11 | --fixed-fps 60 --script res://tests/meet_test.gd | Meeting invitations (places, server: states to both, several at once, lapse, leaving, refusals, common; inbox, mini card Rủ gặp, invite card, pointer through doors and floors; PD-085, PD-098)
 suite | 2 | --fixed-fps 60 --script res://tests/social_privacy_test.gd | Privacy and blocking with three players, and the two-player demo (private message, Ẩn tin, Chặn, invitation to clap; PD-084, PD-098)
+suite | 4 | --fixed-fps 60 --script res://tests/discord_link_test.gd | Discord account linking (HTTP callback, PKCE, states, races, store, Settings row, load; PD-105)
 suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends and the chat conversations (any room, own copy, refusals; drafts, unread, outbox, resend; P1-4, PD-097)
 suite | 3 | --fixed-fps 60 --script res://tests/bench_seats_test.gd | Bench seats (two per bench, sit and get up, held seat, campus benches, replicated, off on a level change, longer bubble; P2-3)
 suite | 3 | --fixed-fps 60 --script res://tests/readable_sign_test.gd | Readable sign (main scene)

@@ -374,3 +374,40 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
    No "Mất kết nối" screen shows.
 4. Remembered login needs the Web build (section 3): log in, reload the page, press **Bắt đầu**: the room screen opens
    without the login screen. Press **Đăng xuất** on the room screen, reload, **Bắt đầu**: the login screen opens.
+
+## 12. Discord account linking (PD-105)
+
+Needs the Discord application's redirect `http://localhost:9081/api/auth/discord/callback` in the Developer Portal →
+OAuth2 → Redirects (the owner adds it; a debug build accepts `http://localhost` and `127.0.0.1`, a release build only
+`https://`). Never put the secret in a file of the repository; type it in your own terminal:
+
+```sh
+export DISCORD_LINK_ENABLED=1 DISCORD_CLIENT_ID=1580716894455857164
+export DISCORD_REDIRECT_URI=http://localhost:9081/api/auth/discord/callback
+read -rs DISCORD_CLIENT_SECRET && export DISCORD_CLIENT_SECRET
+godot --headless --path game res://scenes/net/server_main.tscn -- --port 9090 --http-port 9081 --dev-login
+```
+
+It prints `NetServer: discord_link: on, HTTP callback port 9081`. Point a client at `ws://127.0.0.1:9090`.
+
+1. Log in, **Esc → Cài đặt → Liên kết**: the Google card says "Tài khoản chính dùng để đăng nhập" and "● Đã kết nối",
+   the Discord card "Chưa kết nối" with **Kết nối**.
+2. **Kết nối**: the browser opens Discord's page showing which Discord account approves; the row says it is waiting,
+   with **Mở lại trang Discord** (a blocked pop-up) and **Hủy**.
+3. **Ủy quyền** on Discord: the tab shows "Đã liên kết Discord" with the name; the game row shows `@name` and one toast.
+4. Close and reopen the game: the row still shows the link, with no new toast.
+5. **Ngắt kết nối**, then again to confirm: "Chưa kết nối" and a toast.
+6. **Kết nối**, then **Hủy**, then approve on Discord anyway: the tab says the link was cancelled; nothing is linked.
+7. **Tham gia** (Cộng đồng card) opens the community invite; it does not link anything.
+
+Troubleshooting:
+
+| Symptom | Cause and fix |
+|---|---|
+| Discord says "Invalid OAuth2 redirect_uri" | `DISCORD_REDIRECT_URI` differs from the portal's list by a character (scheme, port, trailing slash) |
+| Row greyed, "Tạm tắt trên máy chủ" | Linking is off: the server's start line names the missing setting |
+| "Discord đang giới hạn yêu cầu" | Discord answered 429; wait a minute |
+| Nothing opens on Kết nối | The browser blocked the pop-up: press **Mở lại trang Discord** |
+| "Phiên liên kết đã hết hạn hoặc đã được dùng" | More than 10 minutes, a newer request, Hủy, a server restart, or the tab was reloaded |
+| The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
+| The game asks to reload for a new version | An older Web build against protocol 19 (PD-082): reload the page |

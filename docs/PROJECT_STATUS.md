@@ -62,8 +62,11 @@ online hai máy thật.
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
-với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 8 (`AccountStore.SCHEMA_VERSION`): ngoại
-hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu. Tên Google hiện họ trước. Bản Web nhớ
+với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 9 (`AccountStore.SCHEMA_VERSION`): ngoại
+hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord.
+Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105, đợt 1): server giữ secret, tự nhận callback của Discord
+ở cổng 9081 sau Caddy, chỉ lưu mã, tên và thời điểm (mặc định ẩn với người khác), Ngắt kết nối hoặc xóa tài khoản là
+xóa; nút Tham gia mở link cộng đồng. Tính năng tắt tới khi `.env` trên VPS có cấu hình Discord. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): bấm Bắt đầu là vào thẳng màn Chọn phòng. Đăng xuất (ở Cài đặt, hỏi lại
 một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,
 máy người chơi không lưu gì.
@@ -209,10 +212,11 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android đã thử máy ảo, còn chờ OAuth client Android, khóa phát hành và thử bản Hosted trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
+| DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở menu chính và tạm dừng, bật hiện trong hồ sơ, tên Discord trên thẻ người khác, mời bạn | Đợt 1 đã code, suite `discord_link_test` đạt; chờ thử thật với Discord, cấu hình VPS và deploy; đợt 2 chưa làm |
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 150 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 151 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -272,6 +276,9 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 8. Việc còn lại của G11 và sau đó: Google Console (External, Branding), khóa phát hành và OAuth client Android, thử máy thật ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), chọn người xử lý báo cáo; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
-9. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
+9. Liên kết Discord (PD-105): thêm redirect `http://localhost:9081/api/auth/discord/callback` để thử ở máy, Reset
+   Client Secret rồi tự nhập vào terminal hoặc `.env` trên VPS ([DEPLOYMENT.md](DEPLOYMENT.md) mục 9), duyệt deploy;
+   icon server và app, vai trò Founder, kênh mặc định và kênh mà link mời dẫn vào trên server Discord.
+10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
-10. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.
+11. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.

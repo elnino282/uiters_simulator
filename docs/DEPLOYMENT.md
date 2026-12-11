@@ -11,11 +11,12 @@ MacBook (build)                         VPS computerscience (Ubuntu 24.04, 4 GB,
    "Web Hosted"   -> web/                   current -> releases/<ver>/{web,server,deploy,VERSION}
    "Linux Server" -> server/                data/uiters.db          (SQLite accounts, uid 1000)
   brotli + gzip precompress                 backups/*.db.zst        (daily 03:00 + before every deploy)
-  rsync over ssh (host "vps") ───────────►  .env                    (chmod 600: COMPOSE_PROFILES, TUNNEL_TOKEN)
+  rsync over ssh (host "vps") ───────────►  .env                    (chmod 600: COMPOSE_PROFILES, TUNNEL_TOKEN, DISCORD_*)
 
 stack "uiters" (deploy/compose.yaml)
   caddy  127.0.0.1:8080 ─┬─ /        static Web build (br/gzip precompressed, Cache-Control: no-cache + ETag)
                          ├─ /ws      reverse proxy -> server:9080 (WebSocket)
+                         ├─ /api/auth/discord/callback -> server:9081 (HTTP, Discord linking, PD-105)
                          └─ /healthz
   server  debian:bookworm-slim + exported dedicated server (release template) + godot-sqlite, read-only rootfs
   cloudflared (profile "public", off until go-public) -> http://caddy:80
@@ -187,3 +188,43 @@ sign-in library and exports the preset `Android Hosted` to `builds/android/uiter
 
 Google Play is a separate milestone: an AAB, Play App Signing (its SHA-1 also needs an OAuth client), the store's
 data-safety form, and a Web page where an account can be deleted without the app.
+
+## 9. Discord account linking (PD-105)
+
+The game server answers Discord's redirect itself on port 9081 inside the stack (never published); Caddy routes only
+`/api/auth/discord/callback` there, sets `X-Real-IP` and drops `code` and `state` from its access log. Design and limits:
+[ARCHITECTURE.md](ARCHITECTURE.md) §3 "Discord account linking", PD-105.
+
+**Turn it on.** In `~/apps/uiters/.env` on the VPS (chmod 600, never in git; the names are in `deploy/.env.example`):
+
+```
+DISCORD_LINK_ENABLED=1
+DISCORD_CLIENT_ID=1580716894455857164
+DISCORD_CLIENT_SECRET=<from the Developer Portal, typed on the VPS only>
+DISCORD_REDIRECT_URI=https://uiters.vinci-048.tech/api/auth/discord/callback
+```
+
+Then re-activate the live release (section 5, step 2). `docker logs uiters-server-1 | grep discord_link` shows
+`discord_link: on, HTTP callback port 9081`, or `off (<reason>)` naming what is missing (never a value). The redirect must
+match one listed in the Developer Portal → OAuth2 → Redirects exactly. To turn it off, set `DISCORD_LINK_ENABLED=` and
+re-activate: the Settings row greys out and the game is otherwise unchanged.
+
+**Check before going live.** A release build accepts only an `https://` redirect, so the staging tunnel
+(`deploy/ctl.sh tunnel`, `http://localhost:8060`) cannot finish a link. Check the whole flow locally first
+([NETWORK_DEV.md](NETWORK_DEV.md) §12), deploy with `DISCORD_LINK_ENABLED` empty, check the game as usual, then turn it on.
+
+**Cloudflare.** The cache rule of section 5 matches only `.wasm/.pck/.js/.png`, Cloudflare does not cache a path without
+an extension by default, and every callback answer is `Cache-Control: no-store`, so no extra rule is needed. Cloudflare
+does not keep request logs on this plan.
+
+**Rotate the secret** (it leaked, or someone left the Team): Developer Portal → the application → OAuth2 → Reset Secret;
+put the new value in `.env` on the VPS; re-activate. Links already made stay; links in progress fail with "Phiên liên
+kết đã hết hạn" and the player presses Thử lại.
+
+**Health.** Inside the container: `bash -c 'exec 3<>/dev/tcp/127.0.0.1/9081; printf "GET /internal/health HTTP/1.1\r\n\r\n" >&3; cat <&3'`
+answers `{"http":"ok","discord":"on"}`. Every 10 minutes the server logs a `discord_link_stats` line (started, linked,
+failed by reason, p95 time).
+
+**Rollback.** `deploy/ctl.sh rollback` is safe: an older build ignores the `discord_links` table and the env vars (its
+Settings has no row); `activate.sh` backed the database up before the release. If an older build deletes an account,
+the next newer start removes that account's leftover link.

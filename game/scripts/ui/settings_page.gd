@@ -10,7 +10,9 @@ extends PanelContainer
 ## (`chat_settings_changed`). Quyền riêng tư (PD-100) shows what the game keeps in place of the settings, with the
 ## privacy page's link and, in a room, Xóa tài khoản, which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Thể thao: giảm
-## chuyển động" (no shake, slow motion, confetti or bouncing words).
+## chuyển động" (no shake, slow motion, confetti or bouncing words). Liên kết (PD-105) shows, in place of the settings,
+## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
+## once more), with their brand logos, and the community card's Tham gia, which opens the server and links nothing.
 
 signal calibrate_requested
 signal logout_requested
@@ -20,6 +22,10 @@ signal account_deletion_requested
 signal switch_room_requested
 signal touch_mode_changed
 signal chat_settings_changed
+## The Discord row's buttons (DiscordLinkState.ACTION_*): Ngắt kết nối only after its second press.
+signal discord_action_requested(action: String)
+## Tham gia: the community invite.
+signal community_requested
 
 const SECTION := "settings"
 const BUSES := {&"Music": "music", &"SFX": "sfx", &"Piano": "piano"}
@@ -32,6 +38,7 @@ const LOGOUT := "Đăng xuất"
 const LOGOUT_CONFIRM := "Bấm lần nữa để thoát"
 const DELETE := "Xóa tài khoản"
 const DELETE_CONFIRM := "Bấm lần nữa để xóa hẳn"
+const UNLINK_CONFIRM := "Bấm lần nữa để ngắt"
 ## LocalSettings keys of the chat settings (SECTION), and their defaults: normal text, bubbles and join lines on.
 const CHAT_LARGE := "chat_text_large"
 const CHAT_BUBBLES := "chat_bubbles"
@@ -50,6 +57,9 @@ var _opened: bool = false
 ## Đăng xuất was pressed once and waits for the second press.
 var _logout_armed: bool = false
 var _delete_armed: bool = false
+var _unlink_armed: bool = false
+## The Discord row as DiscordLinkState.view() gave it last.
+var _discord_view: Dictionary = {}
 var _touch_guide: VBoxContainer
 
 @onready var _sliders: Dictionary[StringName, HSlider] = {&"Music": %MusicSlider, &"SFX": %SfxSlider, &"Piano": %PianoSlider}
@@ -72,6 +82,9 @@ var _touch_guide: VBoxContainer
 @onready var _columns: Control = $Columns
 @onready var _privacy: Control = %PrivacyInfo
 @onready var _delete: Button = %DeleteAccount
+@onready var _linked: Control = %LinkedInfo
+@onready var _discord_action: Button = %DiscordAction
+@onready var _discord_cancel: Button = %DiscordCancel
 
 
 func _ready() -> void:
@@ -111,6 +124,11 @@ func _ready() -> void:
 	(%PrivacyBack as Button).pressed.connect(show_privacy.bind(false))
 	(%PrivacyPage as Button).pressed.connect(PrivacyPage.open)
 	_delete.pressed.connect(_on_delete_pressed)
+	(%Linked as Button).pressed.connect(show_linked.bind(true))
+	(%LinkedBack as Button).pressed.connect(show_linked.bind(false))
+	(%JoinServer as Button).pressed.connect(community_requested.emit)
+	_discord_action.pressed.connect(_on_discord_action)
+	_discord_cancel.pressed.connect(func() -> void: discord_action_requested.emit(DiscordLinkState.ACTION_CANCEL))
 	for locked: Button in [%LightOn, %LightOff]:
 		locked.disabled = true
 		locked.tooltip_text = SOON
@@ -130,7 +148,8 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	for path: String in ["%PrivacyBack", "%PrivacyPage", "%DeleteAccount"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
-	for path: String in ["%Defaults", "%Privacy", "%Calibrate", "%SwitchRoom", "%Logout"]:
+	for path: String in ["%Defaults", "%Privacy", "%Linked", "%Calibrate", "%SwitchRoom", "%Logout", "%LinkedBack",
+			"%DiscordAction", "%DiscordCancel", "%JoinServer"]:
 		var btn := get_node_or_null(path)
 		if btn is TouchHitButton:
 			(btn as TouchHitButton).touch_hit_enabled = on
@@ -263,10 +282,50 @@ func _on_logout_pressed() -> void:
 func show_privacy(on: bool) -> void:
 	_delete_armed = false
 	_delete.text = DELETE
+	_linked.visible = false
 	_columns.visible = not on
 	_privacy.visible = on
 	if is_visible_in_tree():
 		(%PrivacyBack if on else %Privacy).grab_focus()
+
+
+## The linked accounts and the community (PD-105), in place of the settings, or the settings again.
+func show_linked(on: bool) -> void:
+	_privacy.visible = false
+	_columns.visible = not on
+	_linked.visible = on
+	_disarm_unlink()
+	if is_visible_in_tree():
+		(_discord_action if on and not _discord_action.disabled else (%LinkedBack if on else %Linked)).grab_focus()
+
+
+## The Discord row (DiscordLinkState.view()).
+func show_discord(view: Dictionary) -> void:
+	_discord_view = view
+	(%DiscordState as Label).text = str(view.get("status", ""))
+	var hint := %DiscordHint as Label
+	hint.text = str(view.get("hint", ""))
+	hint.visible = not hint.text.is_empty()
+	_discord_cancel.visible = bool(view.get("cancel_visible", false))
+	_discord_action.disabled = not bool(view.get("action_enabled", false))
+	# Kết nối and Thử lại stand out; Mở lại trang Discord and Ngắt kết nối do not.
+	_discord_action.theme_type_variation = &"OnlinePrimary" \
+			if str(view.get("action", "")) == DiscordLinkState.ACTION_CONNECT else &"OnlineButton"
+	_disarm_unlink()
+
+
+func _on_discord_action() -> void:
+	var action := str(_discord_view.get("action", ""))
+	if action == DiscordLinkState.ACTION_UNLINK and not _unlink_armed:
+		_unlink_armed = true
+		_discord_action.text = UNLINK_CONFIRM
+		return
+	discord_action_requested.emit(action)
+
+
+func _disarm_unlink() -> void:
+	_unlink_armed = false
+	_discord_action.text = str(_discord_view.get("action_text", DiscordLinkState.CONNECT))
 
 
 func _on_delete_pressed() -> void:
