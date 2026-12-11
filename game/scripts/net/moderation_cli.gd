@@ -13,12 +13,16 @@ extends SceneTree
 ##   unmute <account>
 ##   ban <account> <days>    no login until then, and no chat if still online
 ##   unban <account>
+##   rename <account>        replaces an offensive name by the default RENAMED_FORMAT (SEC-04); the player gets it at the
+##                           next login and may pick another one the server accepts
 ## run() is pure apart from the store, so tests call it directly.
 
 ## The server binary's flag that runs a command instead of the server.
 const MOD_FLAG := "--mod"
 const USAGE := """Lệnh: reports [--all] | done <báo cáo> | find <tên> | mute <tài khoản> <giờ> | unmute <tài khoản>
-	| ban <tài khoản> <ngày> | unban <tài khoản>"""
+	| ban <tài khoản> <ngày> | unban <tài khoản> | rename <tài khoản>"""
+## The name `rename` gives, with the account id: a valid room name (RoomRules) for ids up to 999999.
+const RENAMED_FORMAT := "Sinh viên %d"
 
 
 func _initialize() -> void:
@@ -61,6 +65,13 @@ static func run(store: AccountStore, args: PackedStringArray, now: int) -> Array
 			var cleared := store.set_chat_muted_until(id, 0) if command == "unmute" else store.set_banned_until(id, 0)
 			return [0, "Đã mở %s cho tài khoản %d" % ["chat" if command == "unmute" else "khóa", id]] if cleared \
 					else [1, "Không có tài khoản %d" % id]
+		"rename":
+			if id == 0:
+				return [2, USAGE]
+			if store.player(id).is_empty():
+				return [1, "Không có tài khoản %d" % id]
+			store.set_name(id, RENAMED_FORMAT % id)
+			return [0, "Đổi tên tài khoản %d thành %s" % [id, RENAMED_FORMAT % id]]
 	return [2, USAGE]
 
 

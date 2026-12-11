@@ -160,6 +160,7 @@ func start() -> Error:
 		add_child(google_keys)
 	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
 	login.dev_mssv = dev_mssv
+	login.blocked_words = chat.words
 	var defs: Array[ItemDefinition] = items if not items.is_empty() else (item_catalog.items if item_catalog != null else ([] as Array[ItemDefinition]))
 	progress = ServerProgress.new(lobby, accounts, login, quests, defs)
 	login.progress = progress
@@ -417,6 +418,9 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		lobby.send_refused(peer_id, RoomRules.Refusal.NOT_LOGGED_IN)
 		return
 	var name := RoomRules.clean_name(display_name)
+	if not RoomRules.is_allowed_name(name, chat.words):
+		lobby.send_refused(peer_id, RoomRules.Refusal.BAD_NAME)
+		return
 	var target := RoomRules.PUBLIC_CODE
 	if create:
 		if not RoomRules.is_valid_name(name):

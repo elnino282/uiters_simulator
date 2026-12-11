@@ -115,7 +115,7 @@ func set_room_info(count: int, names: PackedStringArray) -> void:
 
 
 func show_refusal(reason: RoomRules.Refusal) -> void:
-	_status.text = RoomRules.refusal_text(reason)
+	_status.text = RoomRules.name_refusal_text(_name.text) if reason == RoomRules.Refusal.BAD_NAME else RoomRules.refusal_text(reason)
 	_set_busy(false)
 
 
