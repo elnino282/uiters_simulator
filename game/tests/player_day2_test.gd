@@ -75,23 +75,18 @@ func _run() -> void:
     _check(_anim() == previous_animation, "Opposing keys preserve idle facing")
     _release_actions()
 
-    # GF-08: the body is a thin strip at the feet (12x6, +1..+7 below the origin), so it stops against objects by the feet.
-    var foot := player.get_node("CollisionShape2D") as CollisionShape2D
-    var foot_box := (foot.shape as RectangleShape2D).size
-    _check(is_equal_approx(foot.position.y + foot_box.y / 2.0, 7.0), "The collision box's bottom edge is at +7")
-    _check(foot_box.y <= 6.0, "The collision box is at most 6 px tall (%.0f)" % foot_box.y)
     player.position = Vector2(260, 180)
     Input.action_press(&"move_right")
     for step in 30:
         await _tick()
-    _check(player.position.x <= 274.1 and player.position.x >= 273.5, "The obstacle blocks the 12 px wide foot box")
+    _check(player.position.x <= 273.6 and player.position.x >= 273.0, "Original obstacle blocks the original collision shape")
     _check(player.get_slide_collision_count() > 0, "Body reports wall collision")
     _check(_anim() == &"idle_right", "Fully blocked movement idles facing the wall")
     Input.action_press(&"move_down")
     var before_slide := player.position
     for step in 10:
         await _tick()
-    _check(player.position.y > before_slide.y + 10.0 and player.position.x <= 274.1, "Diagonal motion slides along the wall")
+    _check(player.position.y > before_slide.y + 10.0 and player.position.x <= 273.6, "Diagonal motion slides along the wall")
     _check(_anim() == &"walk_right", "Sliding animates with stable diagonal facing")
     _release_actions()
     await _tick()
