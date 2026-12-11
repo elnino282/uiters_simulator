@@ -91,6 +91,11 @@ func _run() -> void:
     _release_actions()
     await _tick()
 
+    # GF-01: a top-down body floats, so a diagonal wall makes it slide instead of stopping it.
+    _check(player.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "Player uses the floating motion mode")
+    for degrees in [46.0, 44.0]:
+        await _check_diagonal_slide(world, degrees)
+
     # Fractional physics coordinates must not leak into camera coordinates.
     player.position = Vector2(101.25, 103.75)
     await _tick()
@@ -152,6 +157,37 @@ func _check_rendered_camera() -> void:
         _check(head == first_head, "Rendered player head stays pixel aligned during diagonal travel")
     _check(seen_frames.size() > 1, "Walk animation advances frames while moving")
     _release_actions()
+    await _tick()
+
+
+## A square wall turned by `degrees`; the player stands against its upper-left face and pushes right, then down.
+## Both keys press into that face, so every pixel the body moves is along the wall.
+func _check_diagonal_slide(world: Node2D, degrees: float) -> void:
+    var wall := StaticBody2D.new()
+    wall.collision_layer = 2
+    wall.collision_mask = 0
+    wall.position = Vector2(1000, 1000)
+    wall.rotation_degrees = degrees
+    var collision := CollisionShape2D.new()
+    var shape := RectangleShape2D.new()
+    shape.size = Vector2(300, 300)
+    collision.shape = shape
+    wall.add_child(collision)
+    world.add_child(wall)
+    var normal := -Vector2.RIGHT.rotated(deg_to_rad(degrees))
+    var tangent := normal.orthogonal()
+    var start := wall.position + normal * (150.0 + 12.0)
+    for action in [&"move_right", &"move_down"]:
+        player.position = start
+        await _tick()
+        Input.action_press(action)
+        for step in 60:
+            await _tick()
+        var along := absf((player.position - start).dot(tangent))
+        _check(along >= 60.0, "Slides along a %s° wall with %s: %.1f px" % [degrees, action, along])
+        _release_actions()
+        await _tick()
+    wall.free()
     await _tick()
 
 

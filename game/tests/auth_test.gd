@@ -8,12 +8,15 @@ extends SceneTreeTest
 ## Sessions (PD-088): the stored hash and its expiry, a session login after a Google one, a refused session, logout.
 ## Old data (DATA-04): the server's hourly cleanup with a fake clock drops old letters and expired sessions, and a
 ## deleted account leaves neither its name nor its student number in the database file (secure_delete).
+## Locks (DATA-05): a write waits for a short transaction of another connection to the same file, and one that waits
+## too long fails with a warning naming it.
 
 const CLIENT_ID := "test-client.apps.googleusercontent.com"
 const KID := "test-kid"
 const TEST_DB := "user://test_accounts.db"
 const WIPE_DB := "user://test_secure_delete.db"
 const DAY := 86400
+const LOCK_DB := "user://test_accounts_lock.db"
 
 var _private: CryptoKey
 var _public: CryptoKey
@@ -24,6 +27,7 @@ func run_tests() -> void:
 	_test_tokens()
 	_test_rules_and_config()
 	_test_store()
+	_test_store_lock()
 	_test_session_store()
 	_test_cleanup()
 	_test_secure_delete()
@@ -143,6 +147,43 @@ func _test_store() -> void:
 	check_eq(reopened.player(id).get("name"), "Thu", "Accounts survive closing and reopening the file (a server restart)")
 	reopened.close()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DB))
+
+
+## Two stores on one file, as the server and the moderation CLI: the first holds a write transaction.
+func _test_store_lock() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOCK_DB))
+	var first := AccountStore.new()
+	var second := AccountStore.new()
+	check(first.open(LOCK_DB) and second.open(LOCK_DB), "Two stores open one database file")
+	var id: int = first.find_or_create("google:lock", "Lan").id
+	# A transaction shorter than the busy timeout, on another thread: the write on this one waits for it.
+	var held := Semaphore.new()
+	var holder := Thread.new()
+	holder.start(func() -> bool:
+		return first.transaction(func() -> bool:
+			held.post()
+			OS.delay_msec(100)  # half the busy timeout
+			return true))
+	held.wait()
+	check(second.add_score(id, "test", 5, 1.0, "{}", 100) > 0, "A round is saved after waiting for a short lock")
+	check(holder.wait_to_finish(), "The other transaction commits")
+	# A lock held past the timeout (this thread holds it, so it cannot end while the write waits): the write fails
+	# after waiting, and the log names it.
+	var warnings := WarningLog.new()
+	OS.add_logger(warnings)
+	var waited := [0]
+	first.transaction(func() -> bool:
+		var start := Time.get_ticks_msec()
+		check_eq(second.add_score(id, "test", 6, 1.0, "{}", 101), 0, "A write fails when the lock outlasts the timeout")
+		waited[0] = Time.get_ticks_msec() - start
+		return false)
+	OS.remove_logger(warnings)
+	check(waited[0] * 4 >= AccountStore.BUSY_TIMEOUT_MS * 3, "It waited for the lock first (%d ms)" % waited[0])
+	check(warnings.lines.any(func(line: String) -> bool: return line.contains("add_score")), "The failed write is logged by name")
+	check_eq(second.best_score(id, "test"), 5, "Only the first round is saved")
+	first.close()
+	second.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOCK_DB))
 
 
 func _test_server() -> void:
@@ -508,3 +549,13 @@ func _read(der: PackedByteArray, at: int) -> Dictionary:
 			length = (length << 8) | der[start + i]
 		start += count
 	return {"start": start, "end": start + length}
+
+
+## Collects the warnings printed while it is added (push_warning goes through the loggers).
+class WarningLog extends Logger:
+	var lines: Array[String] = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor_notify: bool,
+			error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			lines.append(code + " " + rationale)

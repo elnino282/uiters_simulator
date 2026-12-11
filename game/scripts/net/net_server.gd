@@ -464,6 +464,10 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	if room_of(peer_id) != code:
 		return
 	var room := lobby.room(code)
+	# `_room_ready` is any_peer: a repeated call must not spawn a second node (its renamed copy would outlive
+	# despawn_player) nor announce the peer and run the arrival hooks again (audit 2026-12-11, NET-02).
+	if room.player_node(peer_id) != null:
+		return
 	var node := room.spawn_player(peer_id, SPAWN, _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
 	_unplaced[peer_id] = true

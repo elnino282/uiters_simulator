@@ -115,7 +115,9 @@ the facade.
 
 **Level cache (PD-049).** A `keep_loaded` level being left (the campus) stays in the tree, hidden, with processing
 disabled, so its bodies and areas leave physics and its canvas layers hide; its `NetLobby` keeps processing, so the
-room and its RPC paths survive. Other levels are freed when left.
+room and its RPC paths survive. Other levels are freed when left. A full-screen minigame (basketball, head football,
+badminton, pool, table tennis; not the piano or the classroom, which show their room) covers the current level the
+same way while it is open (`LevelHost.cover()`, from `MinigamesWiring` on `ModeController.mode_changed`, PERF-02).
 
 **Shared interiors (PD-050).** `data/net/shared_levels.tres` (`SharedLevels`) lists the interiors whose players see
 each other, with each level's walkable box and entry point. Inside one, the client keeps sending positions in the
@@ -133,7 +135,9 @@ layer (PD-015); the player's `InteractionDetector` focuses the nearest and emits
 (`scenes/npc/npc.tscn`, `scripts/npc/npc.gd`) take identity from `NPCDefinition` (`data/npcs/npc_*.tres`), run a small
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
 when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule;
-`GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037), then the tour of `PlaySpots` once
+`GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037); a quest step's door with a
+`LevelExit.guide_route` hands its waypoints to `ObjectivePointer`, which points at the nearest one not passed (MAP-01,
+[campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md#guidance-waypoints)); then the tour of `PlaySpots` once
 the quest is done: the shootout court (`PlaySpots.COURT`, through `LevelFacade.exit_to` from another level) comes first
 while `court_first` holds, then the nearest unseen spot. On `tour_started` `GameplayRoot` plays `court_offer`
 (`data/dialogue/court_offer.tres`, subject `court_offer`) if the player is exploring; its second choice calls
@@ -186,7 +190,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | Helper | Job |
 |---|---|
 | `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check |
-| `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`), room-only delivery |
+| `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks and drops hidden characters), room-only delivery |
 | `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events, saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
 | `ServerDaily` | the day's challenges and the daily title (PD-070) |
@@ -235,7 +239,9 @@ Quay lại; a join from there is an ordinary join, and the server leaves the old
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
 `players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
 `web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept. Deletion also
-removes the Discord link and ends any link in progress (PD-105).
+removes the Discord link and ends any link in progress (PD-105). `web/credits.html` (`CreditsPage`, linked from the
+loading screen and Cài đặt → Quyền riêng tư → Ghi công) credits Godot, the fonts, the music and the sounds; both Web
+presets ship the same licence files (`tools/validate_repo.py`).
 
 **Discord account linking (PD-105).** Cài đặt → Liên kết shows Google (the primary account) and Discord. The server
 holds the secret and talks to Discord; the client only opens Discord's page in the browser:
@@ -341,6 +347,8 @@ line (`ShootoutResult.challenge_line`).
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
 expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105). Multi-row writes go through `transaction()`.
 `open()` turns on `PRAGMA secure_delete`, so deleted rows (a deleted account's name and student number) are overwritten in the file.
+A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock another connection holds; a
+round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05).
 
 **Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
@@ -557,6 +565,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   seat, a snapshot every 3 ticks, a player who leaves forfeits); `net/BadmintonMatchClient` restores each snapshot and
   plays the unanswered masks again, so `BadmintonVersusScreen.start_online()` draws the court at the tick the player's
   keys are for, and it passes events to the court on `sim.event` (the player's own at once, the rest from the server).
+  A snapshot that moves the shuttle or the other player more than 4 px leaves draw-only offsets on the client
+  (`shuttle_offset`, `opponent_offset`, fading 25 % a frame) that `BadmintonCourtView` adds when it draws (NET-05); the
+  client measures the delay as `MatchClient` does and the screen's `%OnlineChip` shows it in `VersusHud`'s words.
   `BadmintonWiring` asks for the lobby over `NetRoom.badminton`, shows `badminton_lobby.tscn` (the shared `VersusLobby`
   with badminton's words), the match and the server's result.
   Tests: `badminton_core_test`, `badminton_ai_test`, `badminton_balance_test`, `badminton_prototype_test`,
@@ -579,6 +590,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   otherwise; a seat held for `hold_ticks` when its connection ends, the shot clock standing while that seat has the
   table); `net/PoolMatchClient` restores each snapshot and steps the shared core between snapshots while the balls
   run, never past the tick that judges the shot, so the balls glide and a verdict only ever comes from the server.
+  Measuring (QA-03): the client compares each snapshot with the tick it ran itself and reports a shot's corrections
+  over 1 px (`shot_measured`, logged in debug builds); `core/PoolSimHash` fingerprints 100 breaks to compare the
+  simulation across machines (`pool_physics_test -- --hash`, `uitersPoolSimHash()` in the Web build's console).
   A returning account gets `started` with `resumed` and the table as it stands, also after a restart of the game.
   Tests: `pool_physics_test`, `pool_perf_test`, `pool_rules_test`, `pool_ai_test`, `pool_balance_test`,
   `pool_prototype_test`, `pool_touch_test`, `pool_campus_test`, `pool_netcode_test`, `pool_online_test`.

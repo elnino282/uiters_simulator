@@ -13,7 +13,7 @@ signal back_requested
 
 const GREETING := "Xin chào, %s"
 const GREETING_EMPTY := "Xin chào!"
-const ONLINE_FORMAT := "%d/%d người đang online"
+const ONLINE_FORMAT := "%d/%d người đang chơi"
 const NOBODY := "Chưa có ai trong phòng"
 const WAITING := "Đang vào phòng…"
 const NAME_COUNT := 3

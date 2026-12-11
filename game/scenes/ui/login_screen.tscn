@@ -115,6 +115,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Tên (dev)"
 max_length = 16
+context_menu_enabled = false
 
 [node name="DevLogin" type="Button" parent="Panel/Rows/Body/Rows/DevRow"]
 unique_name_in_owner = true
