@@ -286,6 +286,18 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
    not saved. Esc → Rời trận is a loss at once.
 7. A third player at that table who picks Bạn bè 1v1 during the match is told "Bàn đang có trận".
 
+**Does the browser simulate pool as the server does? (QA-03)** Two measures, both read-only:
+- **The hash.** `PoolSimHash` runs 100 breaks from a fixed seed and hashes every table at rest. Print it with
+  `godot --headless --path game --script res://tests/pool_physics_test.gd -- --hash` on macOS, Windows and the Linux
+  server (same commit). In the Web build: open the game in Chrome, wait for the title screen, open DevTools
+  (F12 → Console) and type `uitersPoolSimHash()`; the line `Pool sim hash (100 breaks, seed …, Web): <hex> (… ms)`
+  appears in the console (the page stalls for a few seconds while it runs). Same hex: the same breaks end bit for bit
+  the same. Another hex: the client's balls will be corrected by the server's snapshots.
+- **The corrections.** In a debug build (the editor or a debug export), each online shot logs
+  `Pool online: shot N, C of M snapshots corrected a ball by more than 1 px (largest D px)` when it ends: M snapshots
+  were of a tick this window had already run, C of them moved a ball more than 1 px (or in or out of a pocket). Play
+  a few shots with `-- --net-lag-ms 150` on a window against a Linux server: C stays 0 where the hashes agree.
+
 ## 6. Menu and friends on one machine (G10)
 
 1. Server and two windows as in section 5 (example names: Minh Khoa and Bao Ngoc), both in the room UIT.

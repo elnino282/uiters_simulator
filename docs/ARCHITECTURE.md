@@ -577,6 +577,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   otherwise; a seat held for `hold_ticks` when its connection ends, the shot clock standing while that seat has the
   table); `net/PoolMatchClient` restores each snapshot and steps the shared core between snapshots while the balls
   run, never past the tick that judges the shot, so the balls glide and a verdict only ever comes from the server.
+  Measuring (QA-03): the client compares each snapshot with the tick it ran itself and reports a shot's corrections
+  over 1 px (`shot_measured`, logged in debug builds); `core/PoolSimHash` fingerprints 100 breaks to compare the
+  simulation across machines (`pool_physics_test -- --hash`, `uitersPoolSimHash()` in the Web build's console).
   A returning account gets `started` with `resumed` and the table as it stands, also after a restart of the game.
   Tests: `pool_physics_test`, `pool_perf_test`, `pool_rules_test`, `pool_ai_test`, `pool_balance_test`,
   `pool_prototype_test`, `pool_touch_test`, `pool_campus_test`, `pool_netcode_test`, `pool_online_test`.
