@@ -447,7 +447,10 @@ func check_maintenance() -> void:
 
 
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
-	await login.login(peer_id, kind, value, func() -> bool: return api != null and api.get_peers().has(peer_id))
+	var refusal: LoginRules.Refusal = await login.login(peer_id, kind, value,
+			func() -> bool: return api != null and api.get_peers().has(peer_id))
+	if refusal == LoginRules.Refusal.NONE:
+		scores.resume(peer_id)  # a round left open by a lost connection (NET-06)
 
 
 ## Logout (PD-088): the session is deleted and the player leaves its room as a leave, not a drop (an emptied private

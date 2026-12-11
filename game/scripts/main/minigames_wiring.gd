@@ -6,6 +6,9 @@ extends RefCounted
 ## (the versus match for chat and invites, the piano for its audience) through the fields below.
 ## A game that covers the whole screen covers the level too (PERF-02): LevelHost hides and stops it while the game is
 ## open. Not the piano, whose room stays on show, nor the classroom, whose HUD sits over the room.
+## A lost connection (audit NET-06) pauses the round or match against the clock or the computer on show, as leaving the
+## window does, so that the clock stands and the computer does not score under the connection screen; the server keeps
+## the open round for the account meanwhile (ServerScores.RESUME_SECONDS).
 
 signal items_received(item_ids: Array[StringName])
 signal notice(text: String)
@@ -67,6 +70,7 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 		request.connect(settings_requested.emit)
 	apply_settings(LocalSettings.new(settings_path))
 	modes.mode_changed.connect(_on_mode_changed)
+	net.connection_lost.connect(pause_for_lost_connection)
 
 
 ## Opens the game a MinigameEntry asks for at its court or place. False for an unknown game or when it cannot open.
@@ -112,6 +116,16 @@ func covers_screen() -> bool:
 		if flow.is_open():
 			return true
 	return false
+
+
+## The connection was lost: the screen on show pauses as when the player leaves the window (each screen's LEFT_NOTICES:
+## held keys are let go, a live round or match against the clock or the computer pauses). An online match is the
+## server's and plays on (VersusScreen leaves its own alone).
+func pause_for_lost_connection() -> void:
+	for flow: Variant in [basketball, football, badminton, pool, pingpong]:
+		var screen: Control = flow.screen
+		if screen != null and is_instance_valid(screen) and not (flow in [badminton, pool] and flow.is_online_match()):
+			screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 
 
 ## A game takes the controls before it shows its first screen: the level is covered at the end of the frame.

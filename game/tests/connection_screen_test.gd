@@ -5,6 +5,8 @@ extends SceneTreeTest
 ## reaches the login screen; a lost connection asks again; Xem thử trường lets the player walk, with "Ngoại tuyến" where
 ## the room would show. Leaving the page frees the account at once. A ban that ends the session ends at the login screen,
 ## which says why (OPS-02). A connection lost on Tòa C floor 2 is picked up on that floor, where the player stood.
+## A connection lost mid Ném bóng round pauses the round, and its open round is the new connection's once picked up; a
+## match against the computer pauses too (NET-06).
 
 const SCREEN := "res://scenes/ui/connection_screen.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
@@ -15,6 +17,8 @@ const SAFE := Rect2(8, 8, 624, 344)
 ## The accounts of the servers that take over from each other in _test_resume.
 const RESUME_DB := "user://test_connection_resume.db"
 const FLOOR_2 := &"level_toa_c_f2"
+const COURT := &"loc_basketball_court_1"
+const COURT_AT := Vector2(478, -1886)
 
 
 func run_tests() -> void:
@@ -25,6 +29,7 @@ func run_tests() -> void:
 	await _test_resume_banned()
 	await _test_resume_indoors()
 	await _test_page_left()
+	await _test_lost_mid_round()
 	await _test_offline()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
@@ -249,6 +254,59 @@ func _test_page_left() -> void:
 	check(await _wait(func() -> bool: return left.size() == 1), "Leaving the page closes the connection at once")
 	check(server.members(RoomRules.PUBLIC_CODE).is_empty() and server.login.peer_of(account) == 0, "The account is free for another page")
 	check(await _wait(func() -> bool: return game.room_panel.visible and server.login.peer_of(account) != 0 and not game.connection_screen.visible), "The page that comes back joins again by itself")
+	game.queue_free()
+	server.free()
+	await ticks(2)
+
+
+## NET-06: the connection drops mid Ném bóng round and the server stays up. The round pauses under the connection screen,
+## so its clock stands; picked up again, the round is still on show and the server's open round is the new connection's.
+## A match against the computer pauses as well: the computer cannot score while the player cannot play.
+func _test_lost_mid_round() -> void:
+	var server := NetTestSupport.start_server(self)
+	var game := await _start(NetTestSupport.url(server))
+	var screen := game.connection_screen
+	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
+	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return game.gameplay.modes.is_exploring() and game.room_panel.visible), "and joins the room")
+	var peer := game.net.api.get_unique_id()
+	var account := server.login.account_of(peer)
+	var node := func() -> RemotePlayer: return server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer)
+	check(await _wait(func() -> bool: return node.call() != null), "The server has the player")
+	game.gameplay.player.global_position = COURT_AT
+	(node.call() as RemotePlayer).net_position = COURT_AT
+	await ticks(5)
+	var basketball := game.minigames.basketball
+	check(basketball.open(COURT), "The court menu opens")
+	(basketball.screen.get_node("%PlayShootout") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return server.scores._rounds.has(account)), "Ném bóng opens a round on the server")
+	var shootout := basketball.screen as ShootoutScreen
+	shootout.rules.clock_started = true
+	await ticks(10)
+	check(shootout.rules.time_left < shootout.params.duration and not shootout.paused, "The round's clock runs")
+	game.net.drop()
+	check(await _wait(func() -> bool: return screen.visible), "The connection is lost")
+	check(shootout.paused, "The round pauses under the connection screen")
+	var left := shootout.rules.time_left
+	await ticks(30)
+	check_eq(shootout.rules.time_left, left, "and its clock stands")
+	var back := func() -> bool:
+		return not game.connection.is_resuming() and not screen.visible and server.members(RoomRules.PUBLIC_CODE).size() == 1
+	check(await _wait(back), "The connection is picked up")
+	check(basketball.screen == shootout and shootout.paused, "The round is still on show, paused")
+	check_eq(server.scores.open_place(game.net.api.get_unique_id(), ShootoutRules.GAME_ID, ""), String(COURT),
+			"and open on the server for the new connection")
+	basketball.close()
+	await ticks(2)
+	check(basketball.open(COURT), "The court menu opens again")
+	basketball.versus.mode = &"npc_1v1"
+	basketball.versus._start_match()
+	var versus := basketball.screen as VersusScreen
+	await ticks(10)
+	check(versus != null and not versus.paused, "A match against the computer plays")
+	game.net.drop()
+	check(await _wait(func() -> bool: return screen.visible), "The connection is lost again")
+	check(versus.paused, "The match pauses: the computer does not score meanwhile")
 	game.queue_free()
 	server.free()
 	await ticks(2)

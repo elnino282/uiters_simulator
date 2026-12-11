@@ -17,6 +17,8 @@ extends RefCounted
 ## The summary is the client's word: the server can only check that it fits, not that it was played. It fits a game's
 ## limits (ScoreGame.is_possible) and what the server saw of the round (fits_play: its measured length, and for the
 ## piano the notes the client sent during it, notes_heard).
+## An open round belongs to the account, not the connection (audit NET-06): when the connection ends it waits
+## RESUME_SECONDS for the same account to log in again (resume), and the new connection plays it on and sends its result.
 
 ## An accepted round of the peer was saved (the daily challenges count it, PD-070).
 signal round_saved(peer_id: int)
@@ -44,6 +46,9 @@ const BOARD_BURST := 3.0
 const BOARD_CACHE := 8
 ## The most notes a round keeps (notes_heard); the longest chart has far fewer.
 const MAX_ROUND_NOTES := 4096
+## Seconds an open round outlives the connection it was opened on (NET-06): ConnectionWiring connects and logs in again
+## well within it.
+const RESUME_SECONDS := 60
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -58,7 +63,8 @@ var games: Dictionary[String, ScoreGame] = {}
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## Seconds for the leaderboard's rate limit (tests replace it).
 var uptime: Callable = RemotePlayer.now
-## peer → {game, court, variant, started}.
+## account → {game, court, variant, started, peer, notes}: `peer` is the connection playing it, 0 once that ended (at
+## the Unix time `dropped`).
 var _rounds: Dictionary[int, Dictionary] = {}
 var _board_limit := RateLimit.new(BOARD_PER_SECOND, BOARD_BURST)
 ## peer → {"game|variant|court": the board JSON last sent}.
@@ -103,10 +109,11 @@ func open_round(peer_id: int, game: String, court_id: String, variant: String = 
 	elif node == null or not rules.is_at(node, court_id):
 		refusal = Refusal.NOT_AT_COURT
 	if refusal != Refusal.NONE:
-		_rounds.erase(peer_id)
+		_rounds.erase(login.account_of(peer_id))
 		lobby.send_round_result(peer_id, JSON.stringify({"game": game, "saved": false, "reason": refusal}))
 		return
-	_rounds[peer_id] = {"game": game, "court": court_id, "variant": variant, "started": int(clock.call())}
+	_rounds[login.account_of(peer_id)] = {"game": game, "court": court_id, "variant": variant, "started": int(clock.call()),
+			"peer": peer_id}
 
 
 ## Checks and saves the summary of the peer's open round; answers round_result.
@@ -114,14 +121,14 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 	var json := JSON.new()
 	var summary: Variant = json.data if json.parse(summary_json) == OK else null
 	var refusal := _check(peer_id, game, summary)
+	var player_id := login.account_of(peer_id)
 	if refusal != Refusal.NONE:
-		_rounds.erase(peer_id)
+		_rounds.erase(player_id)
 		lobby.send_round_result(peer_id, JSON.stringify({"game": game, "saved": false, "reason": refusal}))
 		return
-	var variant := str(_rounds[peer_id].variant)
-	_rounds.erase(peer_id)
+	var variant := str(_rounds[player_id].variant)
+	_rounds.erase(player_id)
 	var rules := games[game]
-	var player_id := login.account_of(peer_id)
 	var now := int(clock.call())
 	var score := rules.score(summary)
 	var best_before := accounts.best_score(player_id, game, 0, variant)
@@ -164,24 +171,25 @@ func record_server_round(peer_id: int, game: String, variant: String, score: int
 
 ## The place of the peer's open round of `game` and `variant`, or "" when it has none.
 func open_place(peer_id: int, game: String, variant: String) -> String:
-	var entry: Dictionary = _rounds.get(peer_id, {})
+	var entry := _round_of(peer_id)
 	return str(entry.court) if str(entry.get("game", "")) == game and str(entry.get("variant", "")) == variant else ""
 
 
 func _check(peer_id: int, game: String, summary: Variant) -> Refusal:
 	if not login.is_logged_in(peer_id):
 		return Refusal.NOT_LOGGED_IN
-	if not _rounds.has(peer_id) or str(_rounds[peer_id].game) != game:
+	var entry := _round_of(peer_id)
+	if entry.is_empty() or str(entry.game) != game:
 		return Refusal.NO_ROUND
 	var rules := games[game]
-	var variant := str(_rounds[peer_id].variant)
-	var elapsed := int(clock.call()) - int(_rounds[peer_id].started)
+	var variant := str(entry.variant)
+	var elapsed := int(clock.call()) - int(entry.started)
 	if elapsed < rules.min_seconds(variant):
 		return Refusal.TOO_EARLY
 	if elapsed > MAX_ROUND_SECONDS:
 		return Refusal.TOO_LATE
 	if not rules.is_possible(summary, variant) or not rules.fits_play(summary, variant,
-			{"seconds": elapsed, "notes": _rounds[peer_id].get("notes", PackedInt32Array())}):
+			{"seconds": elapsed, "notes": entry.get("notes", PackedInt32Array())}):
 		return Refusal.IMPOSSIBLE
 	return Refusal.NONE
 
@@ -263,16 +271,46 @@ func watching_names(peer_id: int, game: String, court_id: String) -> Array[Strin
 ## The peer's client sent piano notes ([t_ms, midi, …], NetRoom._submit_piano_notes): kept with its open round, at
 ## most MAX_ROUND_NOTES, for the game's fits_play() (SEC-02: a play's hits must be notes the client sent).
 func notes_heard(peer_id: int, batch: PackedInt32Array) -> void:
-	if not _rounds.has(peer_id) or batch.size() % 2 != 0:
+	var entry := _round_of(peer_id)
+	if entry.is_empty() or batch.size() % 2 != 0:
 		return
-	var heard: PackedInt32Array = _rounds[peer_id].get("notes", PackedInt32Array())
+	var heard: PackedInt32Array = entry.get("notes", PackedInt32Array())
 	if heard.size() + batch.size() > MAX_ROUND_NOTES * 2:
 		return
 	heard.append_array(batch)
-	_rounds[peer_id]["notes"] = heard
+	entry["notes"] = heard
 
 
+## The open round the peer plays, or {} (none, or one whose connection ended and was not resumed by this peer).
+func _round_of(peer_id: int) -> Dictionary:
+	var entry: Dictionary = _rounds.get(login.account_of(peer_id), {})
+	return entry if int(entry.get("peer", 0)) == peer_id else {}
+
+
+## The peer logged in (NET-06): a round its account left open when its connection ended, at most RESUME_SECONDS ago,
+## is this peer's now.
+func resume(peer_id: int) -> void:
+	_forget_dropped()
+	var entry: Dictionary = _rounds.get(login.account_of(peer_id), {})
+	if entry.has("dropped"):
+		entry.erase("dropped")
+		entry["peer"] = peer_id
+
+
+## Forgets the rounds whose connection ended more than RESUME_SECONDS ago.
+func _forget_dropped() -> void:
+	var now := int(clock.call())
+	for account: int in _rounds.keys():
+		if now - int(_rounds[account].get("dropped", now)) > RESUME_SECONDS:
+			_rounds.erase(account)
+
+
+## The peer's connection ended: its open round waits RESUME_SECONDS for the account (resume).
 func forget(peer_id: int) -> void:
-	_rounds.erase(peer_id)
+	_forget_dropped()
+	for entry: Dictionary in _rounds.values():
+		if int(entry.peer) == peer_id:
+			entry["peer"] = 0
+			entry["dropped"] = int(clock.call())
 	_board_limit.forget(peer_id)
 	_boards_sent.erase(peer_id)
