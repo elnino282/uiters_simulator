@@ -46,6 +46,7 @@ offset_bottom = 52.0
 script = ExtResource("2_btn")
 action = &"hf_p1_left"
 label_text = "←"
+slide_group = &"move"
 
 [node name="RightBtn" type="Control" parent="LeftCluster"]
 unique_name_in_owner = true
@@ -57,6 +58,7 @@ offset_bottom = 52.0
 script = ExtResource("2_btn")
 action = &"hf_p1_right"
 label_text = "→"
+slide_group = &"move"
 
 [node name="RightCluster" type="Control" parent="."]
 layout_mode = 1

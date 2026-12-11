@@ -21,10 +21,11 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   vàng), hai ngón tay phải giữ J K (nốt xanh), không phải dời tay; chữ phím ghi trên nốt và trên phím đàn ngay dưới vạch. Mọi độ khó cùng
   4 phím, chỉ khác số nốt. Trên màn cảm ứng thì chạm vào phím hoặc phần làn ngay trên phím (`PianoTouchHud`, PD-068; bấm được hợp âm nhiều ngón),
   nút Tạm dừng thay dòng gợi ý Esc.
-  Perfect ±45 ms, Good ±100 ms; riêng **Dễ** Perfect ±70 ms, Good ±150 ms và nốt rơi chậm hơn (2 giây). Quá hạn là Miss. Bấm vào làn không có nốt
+  Perfect ±45 ms, Good ±100 ms; riêng **Dễ** Perfect ±70 ms, Good ±150 ms và nốt rơi chậm hơn (2 giây). Quá hạn là Miss. Trên làn hiện "HOÀN HẢO", "TỐT", "TRƯỢT";
+  bảng điểm ghi Hoàn hảo, Tốt, Trượt và "Chuỗi x5" (combo). Bấm vào làn không có nốt
   ("bấm trượt") thì hiện "TRƯỢT", mất combo, bị trừ 20 điểm và tính vào độ chính xác; giữ phím không tính là bấm lại.
 - **Giai điệu không đứt:** tới giờ của một nốt mà chưa ai bấm thì đàn kêu nốt đó thật nhỏ (−16 dB); bấm trúng thì nốt vang to lên, không gõ lại.
-  Bấm sớm thì tiếng chờ tới 40 ms trước nhịp mới kêu (phím, điểm và chữ PERFECT/GOOD vẫn hiện ngay). Bấm hụt vẫn nghe tiếng nhỏ nhưng vẫn là Miss.
+  Bấm sớm thì tiếng chờ tới 40 ms trước nhịp mới kêu (phím, điểm và chữ HOÀN HẢO/TỐT vẫn hiện ngay). Bấm hụt vẫn nghe tiếng nhỏ nhưng vẫn là Miss.
   Chỉ người đàn nghe tiếng nhỏ; người đứng gần và bạn đàn cùng chỉ nghe nốt bấm trúng.
 - Bấm **Chơi** thì đếm **3-2-1** trên làn trong 2 giây trước khi nốt đầu tới vạch (ít nhất 2 giây từ lúc bấm, kể cả khi độ trễ âm).
 - **Esc** mở tạm dừng riêng của đàn (Figma 99:127); Tiếp tục thì bài lùi lại một chút và đếm 3 nhịp. Chuyển tab, chuyển
@@ -82,9 +83,6 @@ hợp âm (Bm – G – D – A) do máy tách từ bản thu; bè tay trái và
 | Dễ (30 nốt) | Giai điệu hai phách một nốt | Bấm đúng nhịp, nhận ra bài |
 | Thường (58) | Mỗi phách một nốt: giai điệu, bass xen vào giữa | Giữ nhịp đều |
 | Khó (118) | Đủ giai điệu, kể cả móc đơn; hợp âm hai, ba phím ở chỗ đổi hợp âm | Chạy nhanh và hợp âm |
-
-Trong game tên bài thứ ba đang hiện là "Fur Elise": font Uiters Pixel **chưa có chữ "ü"**. Thêm glyph phải sinh lại asset font
-có sẵn nên chờ chủ dự án đồng ý.
 
 ## 3. Pipeline (chạy lại ra đúng từng byte)
 
@@ -149,8 +147,10 @@ của bài còn thiếu trước khi đồng hồ chạy.
 **Điểm.** Perfect 100, Good 50; cứ 10 combo cộng 10 % (tối đa +100 %). Mỗi lần bấm trượt trừ 20 điểm (không xuống dưới 0). Độ chính xác = (Perfect + Good/2) / (tổng nốt + 0,5 × số lần bấm trượt), nên bấm bừa cả bốn phím cho hạng D và gần 0 điểm. Hạng: S ≥ 95 %, A ≥ 85 %, B ≥ 70 %, C ≥ 50 %.
 
 **Server.** Mở lượt chỉ khi người chơi đứng ở đàn trong `level_toa_a` và bài + độ khó tồn tại. Nhận kết quả chỉ khi lượt mở đủ lâu
-(độ dài bài − 2 giây), các con số khớp nhau (`PianoRules.is_possible`: tổng nốt, combo, điểm trong khoảng cho phép) và độ chính xác
-tính lại từ các con số đó đạt `PianoParams.min_counted_accuracy` (30 %, `PianoRules.counts`; dưới đó trả `IMPOSSIBLE`). Lưu vào
+(độ dài bài − 2 giây), các con số khớp nhau (`PianoRules.is_possible`: tổng nốt, combo, điểm trong khoảng cho phép), độ chính xác
+tính lại từ các con số đó đạt `PianoParams.min_counted_accuracy` (30 %, `PianoRules.counts`; dưới đó trả `IMPOSSIBLE`) và mỗi nốt
+trúng (Perfect hoặc Good) là một nốt client đã gửi trong lượt, đúng phím và gần thời điểm của nốt đó trong bài (cửa sổ Good cộng
+độ trễ lớn nhất, `PianoRules.matched_notes`). Lưu vào
 `scores` với `song_id = "<bài>:<độ khó>"`, nên mỗi bài và độ khó có BXH riêng (tuần này / mọi lúc). Server chỉ kiểm tra được
 con số hợp lý, không chứng minh được người chơi thật sự đàn. Câu trả lời BXH kèm `accuracies` (độ chính xác ở lượt điểm cao nhất của
 mọi bài và độ khó) để màn Chọn bài hiện đủ hạng cùng lúc.

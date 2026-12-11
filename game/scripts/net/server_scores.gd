@@ -14,7 +14,9 @@ extends RefCounted
 ## first round): the Ném bóng result shows "Lượt trước 5/12". The leaderboard is each player's best score this week
 ## (from Monday 00:00, Vietnam time) and of all time, top BOARD_SIZE plus the player's own row, with the room members near the place ("Đang xem").
 ## A round the database could not write is answered like a refused one (NOT_SAVED): no item, no signal.
-## The summary is the client's word: the server can only check that it fits, not that it was played.
+## The summary is the client's word: the server can only check that it fits, not that it was played. It fits a game's
+## limits (ScoreGame.is_possible) and what the server saw of the round (fits_play: its measured length, and for the
+## piano the notes the client sent during it, notes_heard).
 
 ## An accepted round of the peer was saved (the daily challenges count it, PD-070).
 signal round_saved(peer_id: int)
@@ -33,6 +35,8 @@ const WEEK_SECONDS := 7 * 86400
 const TIME_ZONE := 7 * 3600
 ## An open round older than this is stale (the clock waits for the first throw, and the player may pause).
 const MAX_ROUND_SECONDS := 1800
+## The most notes a round keeps (notes_heard); the longest chart has far fewer.
+const MAX_ROUND_NOTES := 4096
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -164,7 +168,8 @@ func _check(peer_id: int, game: String, summary: Variant) -> Refusal:
 		return Refusal.TOO_EARLY
 	if elapsed > MAX_ROUND_SECONDS:
 		return Refusal.TOO_LATE
-	if not rules.is_possible(summary, variant):
+	if not rules.is_possible(summary, variant) or not rules.fits_play(summary, variant,
+			{"seconds": elapsed, "notes": _rounds[peer_id].get("notes", PackedInt32Array())}):
 		return Refusal.IMPOSSIBLE
 	return Refusal.NONE
 
@@ -223,6 +228,18 @@ func watching_names(peer_id: int, game: String, court_id: String) -> Array[Strin
 		if member != peer_id and node != null and rules.is_at(node, court_id):
 			names.append(node.display_name)
 	return names
+
+
+## The peer's client sent piano notes ([t_ms, midi, …], NetRoom._submit_piano_notes): kept with its open round, at
+## most MAX_ROUND_NOTES, for the game's fits_play() (SEC-02: a play's hits must be notes the client sent).
+func notes_heard(peer_id: int, batch: PackedInt32Array) -> void:
+	if not _rounds.has(peer_id) or batch.size() % 2 != 0:
+		return
+	var heard: PackedInt32Array = _rounds[peer_id].get("notes", PackedInt32Array())
+	if heard.size() + batch.size() > MAX_ROUND_NOTES * 2:
+		return
+	heard.append_array(batch)
+	_rounds[peer_id]["notes"] = heard
 
 
 func forget(peer_id: int) -> void:

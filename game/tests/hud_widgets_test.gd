@@ -34,6 +34,7 @@ func run_tests() -> void:
 	await _test_prompt_follows_camera()
 	await _test_prompt_clamps()
 	await _test_prompt_avoids_panels()
+	await _test_prompt_over_own_tag()
 	await _test_prompt_slide()
 	await _test_prompt_bob()
 	await _test_prompt_target_changes()
@@ -145,6 +146,34 @@ func _test_prompt_avoids_panels() -> void:
 	target.free()
 	top.free()
 	bottom.free()
+
+
+## UI-08: the prompt over a target beside the player stands above the player's own name tag, never on it.
+func _test_prompt_over_own_tag() -> void:
+	var prompt := _make_prompt()
+	var labels := (load("res://scenes/ui/overhead_labels.tscn") as PackedScene).instantiate() as OverheadLabels
+	world.add_child(labels)
+	labels.set_display_name("Bạn")
+	prompt.own_labels = labels
+	var target := _make_target(Vector2(320, 200), "Nói chuyện với An")
+	# The player's head top beside An's: the tag would sit where the prompt stands.
+	labels.position = Vector2(330, 196)
+	prompt.show_target(target, false)
+	await ticks(2)
+	var tag := labels.get_global_transform_with_canvas() * labels.tag_rect()
+	var rect := prompt.get_global_rect()
+	check(tag.has_area() and rect.end.y <= tag.position.y, "The prompt's bottom edge is above the tag's top edge (%s, %s)" % [rect, tag])
+	check(_is_whole(prompt.position), "on whole pixels")
+	labels.position = Vector2(330, 260)
+	await ticks(2)
+	check_eq(prompt.get_global_rect().end.y, 200.0 - prompt.target_height - 4.0, "Away from the tag it stands over the target again")
+	labels.set_display_name("")
+	labels.position = Vector2(330, 196)
+	await ticks(2)
+	check_eq(prompt.get_global_rect().end.y, 200.0 - prompt.target_height - 4.0, "Without a name tag (offline) nothing moves")
+	prompt.free()
+	target.free()
+	labels.free()
 
 
 func _test_prompt_position() -> void:
@@ -555,8 +584,18 @@ func _test_main_scene() -> void:
 	var prompt_bottom := checkpoint.global_position.y - (checkpoint.marker_height - InteractionPrompt.MARKER_GAP)
 	check(prompt_bottom <= leaf.global_position.y + leaf.offset.y,
 			"Main: the gate check's prompt stands above the gate leaves (%s <= %s)" % [prompt_bottom, leaf.global_position.y + leaf.offset.y])
-	# The key hints' caps open what their keys open.
+	# ONB-01: the key hints say how to move until the player has walked 32 px (a step aside on joining does not count).
 	var shell := game as GameShell
+	var hints := shell.key_hints as KeyHints
+	check(hints.shows_move_hint(), "Main: the key hints say how to move before the first steps")
+	var hint_rect := hints.get_global_rect()
+	check(SAFE_AREA.encloses(hint_rect), "Main: with the move hint the key hints stay in the safe margin (%s)" % hint_rect)
+	for i in 15:  # 15 frames at 120 px/s: 30 px
+		player.motion_updated.emit(Vector2.RIGHT, Vector2(120, 0))
+	check(hints.shows_move_hint(), "Main: 30 px walked, the hint stays")
+	player.motion_updated.emit(Vector2.RIGHT, Vector2(120, 0))
+	check(not hints.shows_move_hint(), "Main: 32 px walked, the hint goes")
+	# The key hints' caps open what their keys open.
 	(game.get_node("HUD/KeyHints/Row/MenuKey") as Control).gui_input.emit(_left_click())
 	await ticks(2)
 	check(shell.menu.is_open(), "Main: clicking [Esc] opens the menu")
@@ -619,6 +658,13 @@ func _test_key_hints() -> void:
 	for path: String in ["Row/MapLabel", "Row/MenuLabel"]:
 		(hints.get_node(path) as Control).gui_input.emit(_left_click())
 	check_eq(fired, ["map", "menu", "map", "menu"] as Array[String], "Hints: so does a click on the words")
+	# ONB-01: how to move, until the player has walked; the shell turns it on and off.
+	var move := hints.get_node("Row/MoveLabel") as Label
+	check(not hints.shows_move_hint() and not move.visible, "Hints: no move hint by default")
+	hints.set_move_hint(true)
+	check(hints.shows_move_hint() and move.text == KeyHints.MOVE_TEXT and move.text == "WASD / mũi tên: Di chuyển", "Hints: the move hint")
+	hints.set_move_hint(false)
+	check(not move.visible and not (hints.get_node("Row/MoveGap") as Control).visible, "Hints: and off again")
 	hints.free()
 
 

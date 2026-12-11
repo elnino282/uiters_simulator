@@ -140,7 +140,9 @@ Khó 65–85%, và Khó thắng Dễ ít nhất 8 trên 10 ván.
 - **Đồng hồ:** 30 giây mỗi cú; hết giờ là lỗi.
 - **Rớt mạng:** ghế được giữ 45 giây; đồng hồ dừng khi tới lượt người vắng, đối thủ thấy "mất kết nối · chờ nối lại". Bi
   đang lăn vẫn lăn tới khi dừng và cú đánh vẫn được xét. Quay lại kịp (cả khi mở lại game) thì vào thẳng trận với bàn
-  như server đang giữ. Quá hạn là bỏ cuộc. Nếu lúc hết hạn cả hai cùng vắng thì trận bị hủy, không lưu.
+  như server đang giữ. Quá hạn là bỏ cuộc. Nếu lúc hết hạn cả hai cùng vắng thì trận bị hủy, không lưu. Chọn Xem thử
+  trường ở màn kết nối thì không chờ nữa: trận đang hiện thành thẻ trận đã kết thúc với nút Về sân (server vẫn giữ ghế
+  tới hết hạn), phòng chờ về Kiểu đấu kèm thông báo.
 - **Rời trận:** bấm Rời trận là thua ngay.
 - **Đấu lại:** Đấu lại mở phòng chờ mới ở bàn đó, người bấm trước chờ; hai người vừa đấu thì đổi người phá.
 - **Lưu:** trận lưu là `pool` (chế độ `friend_1v1`), không Elo, có cộng ĐRL như các trận online khác. Trận không lưu

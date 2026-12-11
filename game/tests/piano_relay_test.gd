@@ -3,7 +3,9 @@ extends SceneTreeTest
 ## G7, PD-051/056: the piano on the server, with real clients. Scores: a play is opened only at the piano inside Tòa A
 ## and only for a known song and difficulty; a summary too early or with impossible numbers is refused; an accepted
 ## one is saved under its song and difficulty (its own leaderboard, apart from the other songs and from Ném bóng) and
-## a play graded A gives the headphones; the board names who stands near the piano. Relay: the pianist's session and
+## a play graded A gives the headphones; the board names who stands near the piano. A play's hits must be notes the
+## client sent during it, near their time in the chart (SEC-02): a full combo sent with no notes, or with them out of
+## time, is refused. Relay: the pianist's session and
 ## notes reach the members in the same level and nobody else, only while a round is open, in small batches at a
 ## limited rate; a member who walks in gets the running play; leaving ends it. PianoListener plays what arrives in
 ## rhythm and marks the pianist. RateLimit. The audience (PD-094): a saved song lets each listener in the level clap
@@ -45,6 +47,14 @@ func _summary(perfect: int, good: int, miss: int, combo: int, score: int, stray:
 			"accuracy": PianoRules.accuracy(perfect, good, total, stray, PARAMS), "song": "song_ode_to_joy_v2", "difficulty": "easy"}
 
 
+## Sends the first `hits` notes of the song at their time, as a client does for every hit of a play
+## (PianoScreen.note_played → NetClient.send_piano_note), shifted by `shift_ms`.
+func _send_hits(net: NetClient, hits: int, shift_ms: int = 0) -> void:
+	var notes := PianoChart.load_song(&"song_ode_to_joy_v2").notes(&"easy")
+	for index in hits:
+		net.send_piano_note(notes[index].x + shift_ms, notes[index].z)
+
+
 ## Puts a client inside Tòa A at `at` (interior coordinates), as the shell does through the door.
 func _enter(server: NetServer, client: Dictionary, at: Vector2) -> void:
 	var net := client.net as NetClient
@@ -65,6 +75,7 @@ func _finish_song(clients: Array, answers: Array) -> void:
 	net.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
+	_send_hits(net, total)
 	net.finish_round(GAME, _summary(total, 0, 0, total, PianoRules.best_score(total, 0, PARAMS)))
 	await NetTestSupport.wait_until(self, func() -> bool: return answers.size() > count)
 	await ticks(10)
@@ -224,20 +235,40 @@ func _test_server() -> void:
 	now[0] += 40
 	net_a.finish_round(GAME, _summary(notes_total - 1, 0, 0, notes_total - 1, 100))
 	check(await answered.call(7) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "and another song's note count")
+	# SEC-02: all Perfect, sent as soon as the song's length allows, with none of its notes, or with them 3 s late.
+	var song_seconds := server.scores.games[GAME].min_seconds(KEY)
+	net_a.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += song_seconds
+	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
+	check(await answered.call(8) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "A full combo sent after %d s without its notes is refused" % song_seconds)
+	net_a.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += song_seconds
+	_send_hits(net_a, notes_total, 3000)
+	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
+	check(await answered.call(9) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "and so is one whose notes are 3 s off the song")
+	net_a.open_round(GAME, PLACE, KEY)
+	await ticks(10)
+	now[0] += song_seconds
+	_send_hits(net_a, notes_total - 1)
+	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
+	check(await answered.call(10) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "and one with a hit more than the notes sent")
 	# MG-piano-01: a play below 30 % accuracy does not count, however well its numbers fit.
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
 	net_a.finish_round(GAME, _summary(0, 0, notes_total, 0, 0))
-	check(await answered.call(8) and reason.call() == ServerScores.Refusal.IMPOSSIBLE and not answers.back()[0].get("new_record", false),
+	check(await answered.call(11) and reason.call() == ServerScores.Refusal.IMPOSSIBLE and not answers.back()[0].get("new_record", false),
 			"A song left to run without a key is refused: no record")
 	var low := _summary(17, 0, notes_total - 17, 5, 17 * PARAMS.perfect_points)
 	check(float(low.accuracy) > 0.29 and float(low.accuracy) < 0.3, "(the test play is 29 %%: %.4f)" % float(low.accuracy))
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
+	_send_hits(net_a, 17)
 	net_a.finish_round(GAME, low)
-	check(await answered.call(9) and reason.call() == ServerScores.Refusal.IMPOSSIBLE and not answers.back()[0].get("new_record", false),
+	check(await answered.call(12) and reason.call() == ServerScores.Refusal.IMPOSSIBLE and not answers.back()[0].get("new_record", false),
 			"and so is a play of 29 %")
 	var account := server.login.account_of(a_id)
 	check_eq(server.accounts.best_score(account, GAME, 0, KEY), -1, "Nothing was saved")
@@ -247,8 +278,9 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
+	_send_hits(net_a, 18)
 	net_a.finish_round(GAME, floor_play)
-	check(await answered.call(10) and answers.back()[0].saved and answers.back()[0].new_record, "A play of 30 % is saved, as a record")
+	check(await answered.call(13) and answers.back()[0].saved and answers.back()[0].new_record, "A play of 30 % is saved, as a record")
 
 	# A play graded B: saved, no headphones.
 	var perfect := notes_total * 7 / 10
@@ -258,8 +290,9 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
+	_send_hits(net_a, perfect + good)
 	net_a.finish_round(GAME, b_summary)
-	check(await answered.call(11), "A fair play is answered")
+	check(await answered.call(14), "A fair play, with the notes of its hits, is answered")
 	var saved: Dictionary = answers.back()[0]
 	check(saved.saved and str(saved.variant) == KEY and int(saved.score) == int(b_summary.score) and saved.new_record and int(saved.rank_week) == 1, "and saved as a record of its song and difficulty (%s)" % saved)
 	check((saved.items as Array).is_empty(), "A B gives no headphones")
@@ -271,8 +304,9 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
+	_send_hits(net_a, notes_total, 120)
 	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
-	check(await answered.call(12), "A full combo is answered")
+	check(await answered.call(15), "A full combo is answered (its notes 120 ms late: the player's latency offset)")
 	saved = answers.back()[0]
 	check(saved.saved and int(saved.best) == best and saved.new_record, "and is the new record")
 	check_eq(saved.items, [String(PianoRules.HEADPHONES_ITEM)], "A play graded A or better gives the headphones")
@@ -285,8 +319,9 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
+	_send_hits(net_a, notes_total)
 	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
-	check(await answered.call(13) and (answers.back()[0].items as Array).is_empty() and not answers.back()[0].new_record, "The headphones are given once, and an equal score is no record")
+	check(await answered.call(16) and (answers.back()[0].items as Array).is_empty() and not answers.back()[0].new_record, "The headphones are given once, and an equal score is no record")
 
 	# --- the board ---
 	await _enter(server, clients[1], AT_PIANO + Vector2(-24, 14))

@@ -60,7 +60,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 theme_type_variation = &"OnlineButton"
-disabled = true
 text = "Cài đặt"
 
 [node name="Leave" type="Button" parent="Center/Card/Rows"]

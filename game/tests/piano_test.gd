@@ -21,7 +21,7 @@ const JAM_TEXT := {"TitleFrame/Heading": "Đàn tự do", "%Back": "Về chọn 
 const PAUSE_TEXT := {"Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Chơi lại",
 	"%Calibrate": "Hiệu chỉnh độ trễ", "%Leave": "Rời đàn", "Card/Rows/Note": "Bài sẽ đếm 3 nhịp trước khi chạy tiếp."}
 const RESULT_TEXT := {"TitleFrame/Heading": "Hoàn thành!", "Card/Rows/AccuracyRow/Label": "Độ chính xác",
-	"Card/Rows/ComboRow/Label": "Combo dài nhất", "%Replay": "Chơi lại", "%Songs": "Chọn bài khác", "%Leave": "Rời đàn"}
+	"Card/Rows/ComboRow/Label": "Chuỗi dài nhất", "%Replay": "Chơi lại", "%Songs": "Chọn bài khác", "%Leave": "Rời đàn"}
 
 var game: GameShell
 var gameplay: GameplayRoot
@@ -91,7 +91,12 @@ func _test_count_in() -> void:
 	screen.start(PianoRun.full(screen.chart, &"easy"), -80)
 	check_eq(screen.song_ms(), first - 80 - PianoScreen.COUNT_IN_MS, "An offset that draws the notes early starts the song earlier")
 	popup.hide()
-	var late := PianoRun.full(PianoChart.load_song(&"song_nocturne_op9_no2"), &"normal")
+	# A song whose first note comes late: the song marked "keep" (the only one a test may name), its notes moved later.
+	var late := PianoRun.full(PianoChart.load_song(&"song_ode_to_joy_v2"), &"normal")
+	var moved: Array[Vector3i] = []
+	for note: Vector3i in late.notes:
+		moved.append(note + Vector3i(PianoScreen.COUNT_IN_MS + 1000, 0, 0))
+	late.notes = moved
 	screen.start(late, 0)
 	await ticks(1)
 	check(screen.song_ms() == -late.chart.lead_in_ms and not popup.visible, "A song whose first note comes late counts only before it")
@@ -500,7 +505,7 @@ func _test_play() -> void:
 	await _hit(screen, notes[0].y, notes[0].x)
 	check(screen.judge.perfect == 1 and screen.judge.combo == 1, "A key on time is Perfect")
 	check_eq(played, [[notes[0].x, notes[0].z]], "and sounds its note for the people nearby")
-	check(str(screen.get_node("%Popup").get(&"text")) == "PERFECT" and (screen.get_node("%Popup") as Label).visible, "PERFECT shows on the lanes")
+	check(str(screen.get_node("%Popup").get(&"text")) == "HOÀN HẢO" and (screen.get_node("%Popup") as Label).visible, "HOÀN HẢO (Perfect) shows on the lanes")
 	check_eq(str(screen.get_node("%Score").get(&"text")), str(PARAMS.perfect_points), "The score counts")
 	await _hit(screen, notes[1].y, notes[1].x + screen.params.perfect_ms + 10)
 	check(screen.judge.good == 1 and screen.judge.combo == 2, "A late key is Good")
@@ -510,7 +515,7 @@ func _test_play() -> void:
 	_seek(screen, notes[2].x + screen.params.good_ms + 5)
 	await ticks(2)
 	check(screen.judge.miss == 1, "A note left alone is a Miss")
-	check_eq(str(screen.get_node("%Popup").get(&"text")), "MISS", "MISS shows")
+	check_eq(str(screen.get_node("%Popup").get(&"text")), "TRƯỢT", "TRƯỢT (Miss) shows")
 	check_eq(str(screen.get_node("%MissValue").get(&"text")), "1", "and is counted on the HUD")
 	check(str(screen.get_node("%Accuracy").get(&"text")).begins_with("Chính xác 42.9"), "Accuracy counts the judged notes and the stray press (1.5 of 3.5)")
 	check(gameplay.player.global_position == before, "The lane keys do not walk the player")
