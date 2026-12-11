@@ -34,14 +34,14 @@ const REOPEN := "Mở lại trang Discord"
 const UNLINK := "Ngắt kết nối"
 const CANCEL := "Hủy"
 const WAITING_HINT := "Trang Discord mở ở tab mới. Không thấy? Bấm Mở lại trang Discord: trình duyệt có thể đã chặn cửa sổ bật lên."
-const LINKED_HINT := "Tên Discord của bạn đang ẩn với người chơi khác. Bật hiện ở Thẻ SV."
+const LINKED_HINT := "Tên Discord của bạn đang ẩn với người chơi khác. Bật “Bạn bè thấy” ở Thẻ SV."
 const SHOWN_HINT := "Bạn bè thấy tên Discord của bạn trên thẻ khi bấm vào nhân vật."
 ## Thẻ SV's Discord row (PD-105).
-const PROFILE_HIDDEN := "%s · đang ẩn"
-const PROFILE_SHOWN := "%s · bạn bè thấy"
-const PROFILE_UNLINKED := "Chưa liên kết · Cài đặt › Liên kết"
-const SHOW := "Hiện"
-const HIDE := "Ẩn"
+const FRIENDS_SEE := "Bạn bè thấy"
+const ON := "Bật"
+const OFF := "Tắt"
+const NOT_LINKED := "Chưa liên kết"
+const LINK := "Liên kết"
 const EXPIRED_HINT := "Bấm Thử lại để mở trang Discord lần nữa."
 const NO_ANSWER := "Máy chủ chưa trả lời. Kiểm tra kết nối rồi thử lại."
 const LINKED_TOAST := "Đã liên kết Discord @%s"
@@ -200,17 +200,12 @@ func visibility_timed_out() -> bool:
 	return was
 
 
-## What Thẻ SV's Discord row shows: {shown, text, button_visible, button_text, button_enabled}. Hidden offline and when
-## the server has linking off.
+## What Thẻ SV's Discord row shows: {shown, linked, username, visible, enabled}. Hidden offline and when the server has
+## linking off; `enabled` is off while a Bật/Tắt waits for the server.
 func profile_view() -> Dictionary:
-	var out := {"shown": state not in [State.OFFLINE, State.DISABLED], "text": PROFILE_UNLINKED, "button_visible": false,
-			"button_text": SHOW, "button_enabled": false}
-	if state == State.LINKED:
-		out.text = (PROFILE_SHOWN if visible else PROFILE_HIDDEN) % ("@" + username)
-		out.button_visible = true
-		out.button_text = HIDE if visible else SHOW
-		out.button_enabled = not visibility_pending
-	return out
+	var linked := state == State.LINKED
+	return {"shown": state not in [State.OFFLINE, State.DISABLED], "linked": linked, "username": username if linked else "",
+			"visible": linked and visible, "enabled": linked and not visibility_pending}
 
 
 ## What the row shows: {status, action, action_text, action_enabled, cancel_visible, hint}.

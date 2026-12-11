@@ -2,8 +2,9 @@ class_name DiscordWiring
 extends RefCounted
 ## Discord on the client (PD-105), split from the shell: Cài đặt › Liên kết asks the server to link, cancel or unlink
 ## (NetClient), opens the pages in the browser and shows what the server answers (DiscordLinkState). Nothing about the
-## link is kept on the device: every login brings the status again. Tham gia, the Esc menu's Discord logo and the Bạn bè
-## tab's Mở Discord open the community invite. Thẻ SV shows the link and its Hiện/Ẩn (PR 2).
+## link is kept on the device: every login brings the status again. Tham gia and the Bạn bè tab's Mở Discord open the
+## community invite (the title screen's Discord button does it there). Thẻ SV shows the link with its Bạn bè thấy
+## Bật/Tắt, or Liên kết, which opens Cài đặt › Liên kết (PR 2).
 
 ## Seconds a press waits for the server before the row says it got no answer.
 const ANSWER_SECONDS := 15.0
@@ -26,13 +27,12 @@ func _init(net_client: NetClient, settings_page: SettingsPage, hud_toast: Toast,
 	toast = hud_toast
 	wardrobe = wardrobe_screen
 	if menu != null:
-		menu.community_requested.connect(open_community)
 		var friends := menu.page(GameMenu.Tab.FRIENDS) as FriendsPage
 		if friends != null:
 			friends.community_requested.connect(open_community)
 	if wardrobe != null:
 		wardrobe.discord_visibility_pressed.connect(_on_visibility)
-		wardrobe.community_requested.connect(open_community)
+		wardrobe.discord_settings_requested.connect(page.show_linked.bind(true))
 	net.discord_status.connect(_on_status)
 	net.discord_link_url.connect(_on_url)
 	net.disconnected.connect(func() -> void:

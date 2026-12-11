@@ -73,18 +73,6 @@ static func apply_close_button(close_hint: Control, close_btn: Button, touch: bo
 
 
 ## Applies a minimum button height on touch while restoring the desktop minimum size cleanly.
-## A square button left of a menu's Đóng (the Discord logo, PD-105): 24 px beside "Esc Đóng", 44 px beside the touch
-## Close (571..615).
-static func place_header_button(button: Control, touch: bool) -> void:
-	if button == null:
-		return
-	var rect := Rect2(521, 4, 44, 44) if touch else Rect2(516, 26, 24, 24)
-	button.offset_left = rect.position.x
-	button.offset_top = rect.position.y
-	button.offset_right = rect.end.x
-	button.offset_bottom = rect.end.y
-
-
 static func apply_min_height(control: Control, touch: bool, height: float = DEFAULT_TOUCH_MIN_HEIGHT) -> void:
 	if control == null:
 		return

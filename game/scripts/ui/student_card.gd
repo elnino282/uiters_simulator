@@ -23,7 +23,8 @@ const INTERN_TITLE := "THẺ THỰC TẬP SINH"
 const INTERN_COMPANY := "CÔNG TY TNHH UITERS TECH"
 const INTERN_PLACE := "Thực tập · Khu phần mềm Quang Trung"
 const WEBSITE := "http://www.uit.edu.vn"
-const NO_MSSV := "—"
+## No MSSV (another player's card, a card before signing in): the line stays empty, no stray dash under the photo.
+const NO_MSSV := ""
 ## Where the band's lines and the website end.
 const RIGHT_EDGE := 232.0
 ## The MSSV is centred under the photo.
@@ -54,7 +55,7 @@ func _ready() -> void:
 	_build()
 
 
-## Shows a card: {name, major (display name), mssv, cohort, intern}. A missing MSSV shows "—".
+## Shows a card: {name, major (display name), mssv, cohort, intern}. A missing MSSV leaves its line empty.
 func show_card(data: Dictionary) -> void:
 	_intern = bool(data.get("intern", false))
 	_labels[&"name"].text = str(data.get("name", "")).to_upper()

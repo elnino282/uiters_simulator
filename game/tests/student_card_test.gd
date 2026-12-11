@@ -59,7 +59,7 @@ func _test_card() -> void:
 		var label := card.label(part)
 		check(_fits(label) and Rect2(Vector2.ZERO, card.size).encloses(label.get_rect()), "Text fits on the card: %s" % part)
 	card.show_card({"name": "Lan", "major": "", "mssv": "", "cohort": 0})
-	check(card.text_of(&"mssv") == StudentCard.NO_MSSV and card.text_of(&"cohort").is_empty(), "Without an MSSV: —")
+	check(card.text_of(&"mssv") == StudentCard.NO_MSSV and card.text_of(&"cohort").is_empty(), "Without an MSSV: an empty line")
 	card.show_card({"name": "Lan", "intern": true})
 	check(card.is_intern() and card.text_of(&"title") == StudentCard.INTERN_TITLE and card.text_of(&"band_school") == StudentCard.INTERN_COMPANY,
 			"The intern card: same layout, the company and THẺ THỰC TẬP SINH")

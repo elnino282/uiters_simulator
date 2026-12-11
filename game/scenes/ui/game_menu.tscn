@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_hit_button.gd" id="8_touch_hit"]
 [ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_google_v01.png" id="9_google"]
 [ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_discord_v01.png" id="10_discord"]
+[ext_resource type="Texture2D" path="res://assets/ui/brand/ui_brand_discord_small_v01.png" id="11_discord_small"]
 
 [node name="GameMenu" type="Control"]
 layout_mode = 3
@@ -82,20 +83,6 @@ offset_right = 620.0
 offset_bottom = 52.0
 focus_mode = 0
 flat = true
-
-[node name="Community" type="Button" parent="."]
-unique_name_in_owner = true
-texture_filter = 2
-layout_mode = 0
-offset_left = 516.0
-offset_top = 26.0
-offset_right = 540.0
-offset_bottom = 50.0
-focus_mode = 0
-tooltip_text = "UITERS Community trên Discord"
-icon = ExtResource("10_discord")
-icon_alignment = 1
-expand_icon = true
 
 [node name="MapSide" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -273,14 +260,14 @@ text = "Gửi lời mời"
 
 [node name="DiscordRow" type="HBoxContainer" parent="Friends/Columns/Right"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_type_variation = &"UiHStackTight"
 
 [node name="Logo" type="TextureRect" parent="Friends/Columns/Right/DiscordRow"]
 texture_filter = 2
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
-texture = ExtResource("10_discord")
+texture = ExtResource("11_discord_small")
 expand_mode = 1
 stretch_mode = 5
 
@@ -288,7 +275,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"OnlineMeta"
-text = "Bạn ngoài game? Rủ vào UITERS Community."
+text = "Rủ bạn vào UITERS Community"
 autowrap_mode = 3
 
 [node name="InviteDiscord" type="Button" parent="Friends/Columns/Right/DiscordRow"]

@@ -60,9 +60,12 @@ func _test_title_signals() -> void:
 	await tap_action(&"ui_accept")
 	check_eq(start_calls.size(), 1, "ui_accept on Bắt đầu emits start_requested")
 	await tap_action(&"ui_right")
-	await tap_action(&"ui_right")
 	await tap_action(&"ui_accept")
 	check_eq(quit_calls.size(), 1, "ui_accept on Thoát emits quit_requested")
+	var community_calls := record(screen.community_requested)
+	await tap_action(&"ui_right")
+	await tap_action(&"ui_accept")
+	check_eq(community_calls.size(), 1, "ui_accept on Discord emits community_requested (PD-105)")
 	check(ResourceLoader.exists(TitleScreen.GAME_SCENE), "Bắt đầu points at a real scene")
 	check_eq(ProjectSettings.get_setting("application/run/main_scene"), main_scene, "Main scene is unchanged")
 	check_eq(TitleScreen.GAME_SCENE, "res://scenes/main/game.tscn", "Bắt đầu enters the game shell (PD-018)")
@@ -78,15 +81,18 @@ func _test_title_navigation() -> void:
 	var screen := cell.get_child(0) as TitleScreen
 	var start := screen.get_node("%Start") as UiMenuButton
 	var quit_button := screen.get_node("%Quit") as UiMenuButton
+	var discord := screen.get_node("%Discord") as UiMenuButton
 	var hint := screen.get_node("%Hint") as Label
 	check(screen.get_node_or_null("%Continue") == null, "No Tiếp tục: there is no local save")
 	check(screen.get_node_or_null("%Fullscreen") == null, "No Toàn màn hình on the title (owner, 2026-11-28): it is a setting in the Esc menu")
 	await tap_action(&"ui_right")
 	check(quit_button.has_focus(), "ui_right reaches Thoát")
 	await tap_action(&"ui_right")
-	check(quit_button.has_focus(), "ui_right stops at the last button")
-	await tap_action(&"ui_left")
-	await tap_action(&"ui_left")
+	check(discord.has_focus(), "ui_right reaches Discord")
+	await tap_action(&"ui_right")
+	check(discord.has_focus(), "ui_right stops at the last button")
+	for i in 3:
+		await tap_action(&"ui_left")
 	check(start.has_focus(), "ui_left returns to the first button")
 	await tap_action(&"ui_up")
 	check(start.has_focus(), "ui_up stays in the row")
@@ -97,7 +103,6 @@ func _test_title_navigation() -> void:
 	var start_calls := record(screen.start_requested)
 	var quit_calls := record(screen.quit_requested)
 	check(hint.text == "" and not hint.visible, "No lock reason, and no empty row for it, before the locked button has focus")
-	await tap_action(&"ui_right")
 	await tap_action(&"ui_right")
 	check(quit_button.has_focus() and quit_button.shows_focus(), "A focused locked button shows the cursor")
 	check(hint.text == quit_button.lock_reason and hint.visible, "A focused locked button shows why it is locked")
@@ -116,8 +121,9 @@ func _test_title_web() -> void:
 	screen.apply_platform(true)
 	check(not quit_button.visible, "Thoát hides on Web")
 	await tap_action(&"ui_right")
+	check((screen.get_node("%Discord") as Button).has_focus(), "ui_right goes from Bắt đầu to Discord, past the hidden Thoát")
 	await tap_action(&"ui_right")
-	check((screen.get_node("%Start") as Button).has_focus(), "Focus stays on Bắt đầu and never lands on the hidden Thoát")
+	check((screen.get_node("%Discord") as Button).has_focus(), "and stops there")
 	cell.free()
 
 
@@ -131,7 +137,7 @@ func _test_title_layout() -> void:
 	check_eq((screen.get_node("%Hint") as Label).theme_type_variation, &"UiMetaLabel", "Lock reason uses the label tier")
 	# Opening Experience (2026-11-25): the buttons are one row on the plaza, and nothing covers the monument.
 	var row: Array[Rect2] = []
-	for button: Control in [screen.get_node("%Start"), screen.get_node("%Quit")]:
+	for button: Control in [screen.get_node("%Start"), screen.get_node("%Quit"), screen.get_node("%Discord")]:
 		row.append(button.get_global_rect())
 	for i in row.size():
 		check_eq(row[i].size.y, BUTTON_HEIGHT, "Title button %d height" % i)

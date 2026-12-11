@@ -48,9 +48,9 @@ var _touch_enabled: bool = false
 @onready var _shutter_bottom: ColorRect = %ShutterBottom
 @onready var _start: UiMenuButton = %Start
 @onready var _quit: UiMenuButton = %Quit
-## The community's Discord server (PD-105): a logo in the bottom-right corner, off the row of Bắt đầu and Thoát (the
-## keys move only between those two), that opens the invite. It does not link an account.
-@onready var _discord: Button = %Discord
+## The community's Discord server (PD-105): the row's third button, the word with the official mark (Discord's brand
+## page: the symbol alone only where the brand is already clear). It opens the invite and links no account.
+@onready var _discord: UiMenuButton = %Discord
 ## Opens a URL outside the game (a new tab on the Web); tests replace it.
 var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 @onready var _hint: Label = %Hint
@@ -63,7 +63,7 @@ func _ready() -> void:
 	_start.pressed.connect(_on_start_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
 	_discord.pressed.connect(_on_discord_pressed)
-	for button: UiMenuButton in [_start, _quit]:
+	for button: UiMenuButton in [_start, _quit, _discord]:
 		button.focus_entered.connect(_show_lock_reason.bind(button))
 	if auto_focus:
 		_start.grab_focus()
@@ -82,12 +82,8 @@ func _input(event: InputEvent) -> void:
 ## the buttons sit in one row on the plaza, which has no room for wider ones.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
-	for button: UiMenuButton in [_start, _quit]:
+	for button: UiMenuButton in [_start, _quit, _discord]:
 		TouchUi.apply_min_height(button, on)
-	# The Discord logo keeps to the bottom-right corner, off the row, as a square of the touch size.
-	var side := 44.0 if on else 24.0
-	_discord.offset_left = -8.0 - side
-	_discord.offset_top = -8.0 - side
 
 
 static func page_opening_done() -> bool:

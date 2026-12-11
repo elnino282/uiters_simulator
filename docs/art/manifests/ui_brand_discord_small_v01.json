@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_brand_discord_small_v01",
+  "kind": "ui",
+  "status": "approved",
+  "description": "Small Discord mark beside the word \"Discord\" on buttons and rows (PD-105): the title screen's Discord button, Thẻ SV's Discord row, the Bạn bè tab's community row and a friend's mini card. The official white Discord symbol on a Blurple (#5865F2) rounded square with transparent corners, 48x48, shown at 16x16 logical pixels with linear filtering so it stays sharp at the 2x and 3x window scales. Not pixel art: a brand mark, shown as its owner draws it, never without the word Discord. Thẻ SV's row and the mini card load it from their scripts (wardrobe_screen.gd, mini_card.gd).",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 48,
+    "height": 48,
+    "frame_width": 48,
+    "frame_height": 48
+  },
+  "campus_verified": false,
+  "provenance": "Built by game/art_source/brand_logos_v01/make_brand_tiles.py on 2026-12-11 from game/references/brand/discord_symbol_white.png (with its SVG), the \"Symbol, white\" download of https://discord.com/branding (2026-12-11). Same build as ui_brand_discord_v01 at 48x48 with transparent corners. The symbol is scaled to 62% of the tile width and centred on Blurple; it is not redrawn or recoloured. Brand colours are outside upl_core_v1 on the owner's choice (UI_STYLE.md).",
+  "rights": "The Discord symbol is a trademark of Discord Inc. Used unaltered to name the Discord account link and the community server, as the Discord brand guidelines allow for linking to Discord.",
+  "reviewer": "Project owner, requested 2026-12-11 (a labelled Discord button, clean small mark)",
+  "files": [
+    {
+      "path": "game/assets/ui/brand/ui_brand_discord_small_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/ui/title_screen.tscn",
+    "game/scenes/ui/game_menu.tscn",
+    "game/scenes/ui/wardrobe_screen.tscn",
+    "game/scenes/ui/mini_card.tscn"
+  ]
+}
