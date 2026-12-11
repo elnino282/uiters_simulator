@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## PD-092: Tòa A floor 1 (scenes/levels/toa_a/toa_a_f1.tscn), rebuilt after the owner's walk videos
 ## (docs/CAMPUS_REFERENCE.md, Tòa A floor 1). The level data and the server box; spawns on clear floor and out of the
 ## doors' reach; the plaza door first, the back door second, then stairs 3 and 1 up (floor 2: toa_a_f2_test.gd); a walk from the steps reaches every spawn, both doors,
-## An, Huy, the piano and every readable sign, and never enters a closed room block; the order of the east corridor
+## An, Huy, the piano and every readable sign, and never enters a closed room block or goes behind the reception counter; the order of the east corridor
 ## (A.113, A.111, stair 1, A.109) and of the wood box (A118, A116) as filmed; the follow camera's limits; the
 ## exploration place covers the entrance; the round trip campus → plaza door → floor 1 → back door → campus → back
 ## door → floor 1 → plaza door → campus in the shell; the campus back door on reachable ground; and the server placing
@@ -21,6 +21,8 @@ const STEP := 8.0
 ## The closed blocks of rooms (make_toa_a_kit.py BLOCKS): a walk never gets inside them.
 const BLOCKS := {"west block": Rect2(112, 160, 448, 320), "wood box": Rect2(640, 160, 320, 320),
 		"east block": Rect2(960, 160, 512, 320)}
+## Between the west block's south wall (y 480) and the reception counter's footprint (x 400-480, from y 506).
+const BEHIND_COUNTER := Rect2(400, 480, 80, 26)
 const SIGNS: Array[String] = ["Stair2", "Pccc1", "WcBack", "WcLobby", "RoomA113", "RoomA111",
 		"RoomA109", "RoomA118", "RoomA116", "Room123"]
 
@@ -121,6 +123,8 @@ func _test_layout() -> void:
 	for block: String in BLOCKS:
 		var inside := (BLOCKS[block] as Rect2).grow(-8.0)
 		check(not reached.keys().any(func(cell: Vector2) -> bool: return inside.has_point(cell)), "Nobody walks into the %s" % block)
+	# MAP-02: the strip between the west block's wall and the reception counter is closed from both ends.
+	check(not reached.keys().any(func(cell: Vector2) -> bool: return BEHIND_COUNTER.has_point(cell)), "Nobody walks behind the reception counter")
 
 	# The order filmed along the east corridor (v1 0:12-0:31) and the wood box (v1 1:19-1:30).
 	var east := ["RoomA113", "RoomA111", "Stair1", "RoomA109"]

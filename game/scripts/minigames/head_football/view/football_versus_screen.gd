@@ -18,6 +18,8 @@ extends Control
 ## rated}.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## Cài đặt in the pause: the wiring passes it on and the shell opens the page over the match (MENU-02).
+signal settings_requested
 ## After every step of the match (the lessons judge it).
 signal stepped
 
@@ -99,6 +101,7 @@ func _ready() -> void:
 	_pause.connect(&"resume_requested", resume)
 	_pause.connect(&"leave_requested", leave_requested.emit)
 	_pause.connect(&"how_to_requested", _open_how_to)
+	_pause.connect(&"settings_requested", settings_requested.emit)
 	_how_to.connect(&"back_requested", _close_how_to)
 	pitch.draw_words = false
 	pitch.shouted.connect(func(text: String, at: Vector2, colour: Color) -> void:

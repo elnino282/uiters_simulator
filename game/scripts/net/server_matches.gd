@@ -32,6 +32,8 @@ var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()
 var uptime: Callable = RemotePlayer.now
 ## Whether two peers have a block between them (PD-084): no invitation goes across one.
 var blocked: Callable = func(_a: int, _b: int) -> bool: return false
+## Whether a peer's account is banned (OPS-02; NetServer sets it): it invites nobody.
+var banned: Callable = func(_peer: int) -> bool: return false
 ## "<room>|<court>" → its match.
 var _matches: Dictionary[String, ServerMatch] = {}
 var _started_at: Dictionary[String, int] = {}
@@ -149,7 +151,7 @@ func invite(peer_id: int, target: int, code: String) -> void:
 	var found := match_of(peer_id)
 	if found == null or found.phase != ServerMatch.Phase.LOBBY or found.seat_of(peer_id) < 0 or room_of.call(target) != code \
 			or target == peer_id or match_of(target) != null or bool(blocked.call(peer_id, target)) \
-			or not _invites.allow(peer_id, float(uptime.call())):
+			or bool(banned.call(peer_id)) or not _invites.allow(peer_id, float(uptime.call())):
 		return
 	_guests[target] = [_of_peer[peer_id], float(uptime.call()) + GUEST_SECONDS, peer_id]
 	_send(code, target, &"invited", [peer_id, str(name_of.call(peer_id)), found.court, String(found.mode)])

@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/npc_interaction_test.gd
 ## Isolated fixture: NPC enum state machine, Interactable signals, InteractionDetector focus/request
-## through the real `interact` action, and Player.set_controls_enabled.
+## through the real `interact` action, its facing-aware choice and hysteresis (GF-06), and Player.set_controls_enabled.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const NPC_SCENE: PackedScene = preload("res://scenes/npc/npc.tscn")
@@ -27,6 +27,7 @@ func run_tests() -> void:
 	_test_layers()
 	_test_state_machine()
 	await _test_focus_and_request()
+	await _test_facing_and_hysteresis()
 	await _test_controls()
 	world.queue_free()
 	await ticks(1)
@@ -97,6 +98,46 @@ func _test_focus_and_request() -> void:
 	player.global_position = Vector2(600, 300)
 	await ticks(3)
 	check(detector.focus == null, "Focus cleared when walking away")
+
+
+func _interactable(at: Vector2) -> Interactable:
+	var area := Interactable.new()
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 8.0
+	shape.shape = circle
+	area.add_child(shape)
+	area.position = at
+	world.add_child(area)
+	return area
+
+
+## GF-06: two targets 24 px apart. Looking at A while 1 px nearer B keeps A; stepping 1 px back and forth does not
+## flip the prompt; turning to B moves it.
+func _test_facing_and_hysteresis() -> void:
+	var a := _interactable(Vector2(1188, 300))
+	var b := _interactable(Vector2(1212, 300))
+	var doll := player.paperdoll()
+	check(detector.paperdoll == doll, "The detector reads the player's facing")
+	doll.set_facing(&"left")
+	player.global_position = Vector2(1201, 300)
+	await ticks(3)
+	check(detector.focus == a, "1 px nearer B but looking at A: A is focused")
+	doll.set_facing(&"down")
+	var focus := record(detector.focus_changed)
+	for i in 10:
+		player.global_position = Vector2(1199 if i % 2 == 0 else 1201, 300)
+		await ticks(1)
+	check(focus.size() <= 1, "Stepping 1 px back and forth for 10 ticks changes the focus at most once (%d)" % focus.size())
+	doll.set_facing(&"right")
+	await ticks(2)
+	check(detector.focus == b, "Turning to B moves the focus to B")
+	player.face_toward(a.global_position)
+	check_eq(doll.facing, &"left", "face_toward turns the player to look at a target")
+	a.queue_free()
+	b.queue_free()
+	player.global_position = Vector2(600, 300)
+	await ticks(3)
 
 
 func _test_controls() -> void:

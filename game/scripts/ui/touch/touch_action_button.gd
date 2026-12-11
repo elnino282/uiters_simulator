@@ -32,6 +32,10 @@ const BADGE_HEIGHT := 12.0
 	set(value):
 		badge = maxi(value, 0)
 		queue_redraw()
+## Buttons under one parent that share a non-empty group hand a held finger over: sliding from this button onto a
+## sibling of the group lets this action go and presses that one (the arrows of a minigame pad). Off a button the
+## last one stays held.
+@export var slide_group: StringName = &""
 
 var _finger: int = -1
 var _pressed: bool = false
@@ -77,6 +81,16 @@ func _input(event: InputEvent) -> void:
 				touch_cancelled.emit()
 			_set_pressed(false)
 			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		if drag.index == _finger and not _contains_global(drag.position):
+			var next := _slide_target(drag.position)
+			if next != null:
+				_finger = -1
+				_set_pressed(false)
+				next._finger = drag.index
+				next._set_pressed(true)
+				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -88,6 +102,18 @@ func _input(event: InputEvent) -> void:
 				_finger = -1
 				_set_pressed(false)
 				get_viewport().set_input_as_handled()
+
+
+## The free sibling of the same slide group under `pos`, or null.
+func _slide_target(pos: Vector2) -> TouchActionButton:
+	if slide_group == &"" or get_parent() == null:
+		return null
+	for node in get_parent().get_children():
+		var other := node as TouchActionButton
+		if other != null and other != self and other.slide_group == slide_group and other._finger == -1 \
+				and other.is_visible_in_tree() and other._contains_global(pos):
+			return other
+	return null
 
 
 func _contains_global(pos: Vector2) -> bool:

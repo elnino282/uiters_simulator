@@ -235,6 +235,7 @@ prompt = "Xuống tầng 2"
 target_level = &"level_toa_c_f2"
 target_spawn = &"stair_a"
 leads_to = Array[StringName]([&"level_toa_c_f1", &"level_campus", &"level_toa_c_classroom"])
+sound = &""
 metadata/note = "Stair A going down to T2 (owner: one shaft for all floors). exits[0]: the way out."
 
 [node name="StairBDown" parent="." instance=ExtResource("4_exit")]
@@ -243,6 +244,7 @@ subject_id = &"stair_toa_c_b"
 prompt = "Xuống tầng 2"
 target_level = &"level_toa_c_f2"
 target_spawn = &"stair_b"
+sound = &""
 metadata/note = "The tower B flight going down to T2 (K5-K8)."
 
 [node name="StairCDown" parent="." instance=ExtResource("4_exit")]
@@ -251,6 +253,7 @@ subject_id = &"stair_toa_c_c"
 prompt = "Xuống tầng 2"
 target_level = &"level_toa_c_f2"
 target_spawn = &"stair_c"
+sound = &""
 metadata/note = "The tower C flight going down to T2, along the west wall (owner, chat 2026-12-05)."
 
 [node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]

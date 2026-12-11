@@ -20,6 +20,8 @@ extends Control
 ## opponent_stats, rated, ending}. Plain values only: the wiring sends it to the server.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## Cài đặt in the pause: the wiring passes it on and the shell opens the page over the match (MENU-02).
+signal settings_requested
 
 enum Page { IDLE, LIVE, PAUSED, RESULT }
 enum Hold { NONE, AIM, CUE_BALL }
@@ -139,6 +141,7 @@ func _ready() -> void:
 	_pause_menu.connect(&"resume_requested", _resume)
 	_pause_menu.connect(&"leave_requested", leave_requested.emit)
 	_pause_menu.connect(&"how_to_requested", _open_how_to)
+	_pause_menu.connect(&"settings_requested", settings_requested.emit)
 	_how_to.call(&"setup", false)
 	_how_to.connect(&"back_requested", _close_how_to)
 	(%Pause as Button).pressed.connect(_pause)

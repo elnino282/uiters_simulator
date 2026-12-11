@@ -56,7 +56,7 @@ func _arity(sig: Signal) -> int:
 
 
 ## Width of `text` in the project theme's font at the body size; `bold` is the button font. Copy limits are
-## measured widths, not character counts: Uiters Pixel is proportional (G2f).
+## measured widths, not character counts: Be Vietnam Pro is proportional (PD-072).
 func text_width(text: String, bold: bool = false) -> float:
 	var theme := ThemeDB.get_project_theme()
 	var font := theme.get_font(&"font", &"Button") if bold else theme.default_font

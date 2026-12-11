@@ -5,7 +5,8 @@ extends Control
 ## in the same place, so moving between tabs looks like one menu. This node is the tab bar plus the pages of the
 ## other three tabs, and, while the map is open, the bar over it with the exploration column beside it (Figma
 ## 60:54). It holds no mode itself: MenuWiring opens and closes the right screen for a tab. Esc opens the menu
-## (first tab) while exploring and closes a page.
+## (first tab) while exploring and closes a page. open_over() shows one page alone over a minigame (the Cài đặt of a
+## match's pause, MENU-02): the bar shows only that tab and the menu is drawn above the minigame host until it closes.
 
 ## CARD and WARDROBE are WardrobeScreen.Page, in its order.
 enum Tab { CARD, WARDROBE, MAP, FRIENDS, NOTEBOOK, SETTINGS }
@@ -23,6 +24,10 @@ signal close_map_requested
 var can_open: Callable = func() -> bool: return false
 ## True while the bar sits over the level's map instead of over one of this node's pages.
 var over_map: bool = false
+## True while open_over() shows one page alone; `_home_index` is where the menu sits among its siblings while it is
+## drawn above a minigame (-1: in its own place).
+var _alone: bool = false
+var _home_index: int = -1
 var _touch_enabled: bool = false
 
 @onready var _tabs: TabBar = %Tabs
@@ -96,6 +101,23 @@ func open(tab: Tab) -> void:
 	show()
 
 
+## Opens the page of `tab` alone over `above`, a sibling drawn after the menu (the minigame host): the bar shows only
+## that tab, and close() puts the menu and its bar back.
+func open_over(tab: Tab, above: Control) -> void:
+	open(tab)
+	_alone = true
+	for key in _tabs.tab_count:
+		_tabs.set_tab_hidden(key, key != tab)
+	if _home_index < 0 and above.get_parent() == get_parent() and above.get_index() > get_index():
+		_home_index = get_index()
+		get_parent().move_child(self, above.get_index())
+
+
+## True while open_over() shows a page alone (MenuPages keeps the account buttons out of it).
+func is_alone() -> bool:
+	return _alone
+
+
 ## Shows the bar (on Bản đồ) and the exploration column over the level's open map.
 func show_over_map() -> void:
 	over_map = true
@@ -111,6 +133,13 @@ func close() -> void:
 	if not visible:
 		return
 	hide()
+	if _alone:
+		_alone = false
+		for key in _tabs.tab_count:
+			_tabs.set_tab_hidden(key, false)
+	if _home_index >= 0:
+		get_parent().move_child(self, _home_index)
+		_home_index = -1
 	if not over_map:
 		closed.emit()
 	over_map = false

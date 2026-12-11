@@ -46,6 +46,7 @@ offset_bottom = 40.0
 script = ExtResource("2_btn")
 action = &"move_down"
 label_text = "Thủ"
+slide_group = &"move"
 
 [node name="LeftBtn" type="Control" parent="LeftCluster"]
 unique_name_in_owner = true
@@ -57,6 +58,7 @@ offset_bottom = 94.0
 script = ExtResource("2_btn")
 action = &"move_left"
 label_text = "←"
+slide_group = &"move"
 
 [node name="RightBtn" type="Control" parent="LeftCluster"]
 unique_name_in_owner = true
@@ -68,6 +70,7 @@ offset_bottom = 94.0
 script = ExtResource("2_btn")
 action = &"move_right"
 label_text = "→"
+slide_group = &"move"
 
 [node name="RightCluster" type="Control" parent="."]
 layout_mode = 1
