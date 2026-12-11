@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 	if sits:
 		_sprite.set_facing(&"up")
 	else:
-		_sprite.update_motion(moved, moved)
+		_sprite.update_motion(moved, moved / maxf(delta, 0.001))
 	if source.playing_piano:
 		_bob += delta
 		queue_redraw()

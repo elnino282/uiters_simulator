@@ -127,13 +127,13 @@ func _apply_look() -> void:
 	_sprite.apply(AvatarLook.from_json(avatar_json, _sprite.catalog))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _is_server() or _snapshots.is_empty():
 		return
 	var before := position
 	position = sample(now() - INTERP_DELAY)
 	var moved := position - before
-	_sprite.update_motion(moved, moved)
+	_sprite.update_motion(moved, moved / maxf(delta, 0.001))
 
 
 ## Server side: replicates this player (spawn and position) to `peer_id`, or stops. Rooms use it to show players only

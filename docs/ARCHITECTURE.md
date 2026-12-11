@@ -129,7 +129,9 @@ it is (inside the box) and speed-checks the ones after (`NetServer._arriving`).
 server keeps its progress part (`to_progress_json`, PD-048) and there is no local save. `QuestTracker` advances quests
 from gameplay events and applies step rewards (PD-032); `InventorySystem` owns key-item rules (PD-034);
 `DialogueRunner` plays `DialogueData` with flag conditions and choices. `Interactable` areas use their own physics
-layer (PD-015); the player's `InteractionDetector` focuses the nearest and emits `interaction_requested`. NPCs
+layer (PD-015); the player's `InteractionDetector` focuses the nearest, scored by distance minus 8 px times how much
+the paperdoll faces it, and moves the focus only to a target better by 6 px; it emits `interaction_requested` and the
+player turns to face whom they talk to. NPCs
 (`scenes/npc/npc.tscn`, `scripts/npc/npc.gd`) take identity from `NPCDefinition` (`data/npcs/npc_*.tres`), run a small
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
 when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule;
@@ -437,7 +439,8 @@ Tests: `campus_pixel_art_test`, `campus_2d_prototype_test`, `gate_pixel_art_demo
 **Paperdoll (PD-078).** `scenes/characters/paperdoll.tscn` (`Paperdoll`, `scripts/avatar/paperdoll.gd`) draws a 24x32
 character from synchronised `Sprite2D` layers: body, bottom, top, lanyard, bag, held, hair, glasses, accessory, with a
 per-direction relative z table (`LAYER_Z`). Sheets (`assets/characters/char_paperdoll_v03/`) are 12 columns x 4 rows
-of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up);
+of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up); the walk plays at
+`WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
 catalog's key ramps. A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
 The local `Player` (`scenes/player/player.tscn`) has a 13x14 collision shape, moves at 120 px/s and carries

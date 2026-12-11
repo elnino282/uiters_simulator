@@ -200,6 +200,10 @@ func _test_paperdoll() -> void:
 		seen[doll.current_column()] = true
 		await ticks(1)
 	check(seen.size() >= 4, "The 6-frame walk cycles smoothly through its poses (%s)" % [seen.keys()])
+	# GF-07: the walk plays at WALK_FPS at full speed and slower with a half-pushed joystick (never below 35 %).
+	check_eq(await _walk_frame_changes(doll, Vector2(120, 0)), 9, "At full speed the walk changes frame 9 times a second")
+	var slow := await _walk_frame_changes(doll, Vector2(30, 0))
+	check(slow >= 1 and slow <= 4, "At 30 px/s it changes frame at most 4 times a second (%d)" % slow)
 	doll.update_motion(Vector2.ZERO, Vector2.ZERO)
 	check(not doll.walking and doll.current_column() in [0, 1], "Stopping idles, facing kept (%s)" % doll.facing)
 	doll.raising_hand = true
@@ -222,6 +226,20 @@ func _test_paperdoll() -> void:
 	doll.queue_free()
 	other.queue_free()
 	await ticks(1)
+
+
+## Starts a walk at `velocity` and counts the walk-frame changes over one second (60 ticks at --fixed-fps 60).
+func _walk_frame_changes(doll: Paperdoll, velocity: Vector2) -> int:
+	doll.update_motion(Vector2.ZERO, Vector2.ZERO)
+	doll.update_motion(velocity.normalized(), velocity)
+	var changes := 0
+	var column := doll.current_column()
+	for i in 60:
+		await ticks(1)
+		if doll.current_column() != column:
+			changes += 1
+			column = doll.current_column()
+	return changes
 
 
 ## v03d art, checked on the sheets' pixels: no hair, glasses or hat covers a raised arm; facing down, the pixels beside
