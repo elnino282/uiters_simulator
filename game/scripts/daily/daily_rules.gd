@@ -46,12 +46,12 @@ static func pick(pool: Array[DailyChallenge], day: int) -> Array[DailyChallenge]
 	return picked
 
 
-## How far `rounds` take `challenge`, at most its target.
+## How far `rounds` take `challenge`, at most its target. Rounds below its `min_accuracy` count nothing.
 static func progress(challenge: DailyChallenge, rounds: Array[Dictionary]) -> int:
 	var sum := 0
 	var best := 0
 	for round in rounds:
-		if str(round.game) != challenge.game:
+		if str(round.game) != challenge.game or _worth(&"accuracy", round) < challenge.min_accuracy:
 			continue
 		var worth := _worth(challenge.metric, round)
 		sum += worth

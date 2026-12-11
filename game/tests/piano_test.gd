@@ -49,6 +49,7 @@ func run_tests() -> void:
 	await _test_play()
 	await _test_pause()
 	await _test_tune()
+	await _test_not_counted()
 	await _test_whole_song()
 	await _test_calibration()
 	await _test_jam()
@@ -562,6 +563,33 @@ func _test_pause() -> void:
 	(pause.get_node("%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(not piano.is_open() and gameplay.modes.is_exploring(), "Rời đàn in the pause leaves the piano")
+
+
+## MG-piano-01: a song left to run without a key does not count: "Chưa xong, thử lại", no record, no letter.
+func _test_not_counted() -> void:
+	var screen := await _start_play()
+	if screen == null:
+		return
+	var key := PianoChart.board_key(screen.chart.song_id, screen.difficulty)
+	var letters := piano.library.letters.duplicate()
+	var finished := record(piano.round_finished)
+	_seek(screen, screen.chart.duration_ms + PianoScreen.TAIL_MS + 10)
+	await ticks(3)
+	var result := piano.screen as PianoResult
+	check(result != null and finished.size() == 1 and float(finished[0][1].accuracy) == 0.0, "A song left to run ends on the result at 0 %")
+	if result == null:
+		return
+	check_eq(str(result.get_node("TitleFrame/Heading").get(&"text")), PianoResult.NOT_COUNTED_TITLE, "which says Chưa xong, thử lại")
+	check(not (result.get_node("%NewRecord") as Control).visible and not piano.best_scores.has(key), "It is no record")
+	check_eq(piano.library.letters, letters, "and gives the song list no letter")
+	check_eq(str(result.board().get_node("%Status").get(&"text")), PianoResult.NOT_COUNTED_FORMAT % 30, "The leaderboard says why it is not counted")
+	result.show_saved({"game": PianoRules.GAME_ID, "saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
+	check_eq(str(result.board().get_node("%Status").get(&"text")), PianoResult.NOT_COUNTED_FORMAT % 30, "and keeps saying it when the server refuses it")
+	check(not PianoRules.counts(0.2999, PARAMS) and PianoRules.counts(0.3, PARAMS) and PianoRules.counts(float(18) / 60.0, PARAMS),
+			"30 % is the floor")
+	(result.get_node("%Leave") as Button).pressed.emit()
+	await ticks(2)
+	check(not piano.is_open(), "Rời đàn leaves the piano")
 
 
 func _test_whole_song() -> void:
