@@ -90,7 +90,12 @@ func _test_count_in() -> void:
 	screen.start(PianoRun.full(screen.chart, &"easy"), -80)
 	check_eq(screen.song_ms(), first - 80 - PianoScreen.COUNT_IN_MS, "An offset that draws the notes early starts the song earlier")
 	popup.hide()
-	var late := PianoRun.full(PianoChart.load_song(&"song_nocturne_op9_no2"), &"normal")
+	# A song whose first note comes late: the song marked "keep" (the only one a test may name), its notes moved later.
+	var late := PianoRun.full(PianoChart.load_song(&"song_ode_to_joy_v2"), &"normal")
+	var moved: Array[Vector3i] = []
+	for note: Vector3i in late.notes:
+		moved.append(note + Vector3i(PianoScreen.COUNT_IN_MS + 1000, 0, 0))
+	late.notes = moved
 	screen.start(late, 0)
 	await ticks(1)
 	check(screen.song_ms() == -late.chart.lead_in_ms and not popup.visible, "A song whose first note comes late counts only before it")
