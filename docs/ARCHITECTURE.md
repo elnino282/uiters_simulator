@@ -220,7 +220,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
 | `ServerMatchHub` | holds the three match registries above for `NetServer`: their one `physics_frame` tick, the signals of each new room's `Match`, `Badminton` and `Pool` nodes, `member_ready` and `peer_left`, and the rule that opening a lobby of one game leaves the others' |
-| `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
+| `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067); a player of a lesson whose connection ends keeps its seat, score and hand for its account for 30 s (`ClassSession.hold`/`take_back`, MG-classroom-01), given back when its next connection asks for the state in the classroom |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
@@ -231,7 +231,8 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
-characters), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
+characters; `NetServer` sends an account whose connection ended in a shared room back to it for 30 s while it has a
+place, NET-12), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
 campus collision; it drops positions that are not finite, keeps campus positions inside the campus frame and counts a
 check-in only near Gate A's check),
 `LoginRules`, `FriendRules`, `EloRules`, `DiscordRules`, `RateLimit` (token bucket).
@@ -613,8 +614,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   came), stars and the longest rally kept on the device.
   Bạn bè 1v1 online (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
   `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
-  seat, a snapshot every 3 ticks, a player who leaves forfeits); `net/BadmintonMatchClient` restores each snapshot and
-  plays the unanswered masks again, so `BadmintonVersusScreen.start_online()` draws the court at the tick the player's
+  seat, a snapshot every 3 ticks, a player who leaves forfeits; one whose connection ends holds its seat for 30 s while
+  the match stands still, and `ServerBadmintonMatches.member_ready` gives it back, NET-04); `net/BadmintonMatchClient`
+  restores each snapshot and plays the unanswered masks again, so `BadmintonVersusScreen.start_online()` draws the court at the tick the player's
   keys are for, and it passes events to the court on `sim.event` (the player's own at once, the rest from the server).
   A snapshot that moves the shuttle or the other player more than 4 px leaves draw-only offsets on the client
   (`shuttle_offset`, `opponent_offset`, fading 25 % a frame) that `BadmintonCourtView` adds when it draws (NET-05); the

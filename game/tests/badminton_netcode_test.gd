@@ -9,8 +9,10 @@ extends SceneTreeTest
 ## rest. Two computer players drive a whole match through the link: the server decides every point, no client shows
 ## a point before the server has it, both end on the server's score and hear every point once. At 150 and 300 ms the
 ## shuttle and the other player do not jump when a late snapshot corrects them, and the chip's delay is the link's
-## (NET-05). Leaving forfeits at once and the one who stays is told. Too many masks at once are cut down; a stalled
-## link says so.
+## (NET-05). Leaving forfeits at once and the one who stays is told. A dropped connection holds the seat (NET-04): the
+## match stands still with its score, the one who stays sees the wait count down, the account's next connection gets
+## the seat and the court back and play goes on; a hold that runs out is a forfeit, and with both away the match is
+## cancelled. Too many masks at once are cut down; a stalled link says so.
 
 const PARAMS: BadmintonParams = preload("res://data/minigames/badminton/match.tres")
 const Keys = BadmintonPlayer.Action
@@ -47,6 +49,7 @@ func run_tests() -> void:
 	for there_and_back: int in [9, 18]:
 		_test_smooth_strokes(there_and_back)
 	_test_leaving_forfeits()
+	_test_held_seat()
 	_test_input_queue()
 	_test_stall()
 
@@ -391,6 +394,53 @@ func _test_leaving_forfeits() -> void:
 	server.tick()
 	server.leave(1)
 	check(server.sim.ticks == ticks_then and results.size() == 1, "An ended match does nothing more")
+
+
+## NET-04: peer_left in a match holds the seat, rejoin within REJOIN_TICKS gives it back to the account; later it is a
+## forfeit, and both away cancel the match.
+func _test_held_seat() -> void:
+	_start(6, 0, 0.0)
+	var cancelled := record(server.cancelled)
+	_run(PARAMS.countdown_ticks + 90, func(peer_id: int) -> int: return Keys.RIGHT if peer_id == 1 else Keys.LEFT)
+	server.peer_left(2)
+	for links: Dictionary in [clients, up, down, down_reliable]:
+		links.erase(2)
+	var ticks_then := server.sim.ticks
+	var score := [server.sim.score[0], server.sim.score[1]]
+	check(server.phase == BadmintonServerMatch.Phase.PLAYING and server.seat_of(2) == -1 and int(server.slots[1].account_id) == 102,
+			"A dropped connection in a match keeps its seat for the account")
+	_run(120, func(_peer_id: int) -> int: return Keys.RIGHT | Keys.SWING)
+	var me := clients[1]
+	check(server.sim.ticks == ticks_then and [server.sim.score[0], server.sim.score[1]] == score and results.is_empty(),
+			"The match stands still meanwhile: no tick, no point, nobody has lost")
+	check(me.opponent_wait_seconds() >= 27 and me.opponent_wait_seconds() <= 30, "The one who stays sees the wait count down (%d s)" % me.opponent_wait_seconds())
+	check(me.sim.snapshot() == server.sim.snapshot() and not me.is_stalled(), "and the court as the server holds it, the snapshots still coming")
+	check(server.rejoin(3, 102) and server.seat_of(3) == 1 and not server.rejoin(4, 104), "The account's next connection gets its seat back; another account does not")
+	_run(delay + 3)
+	check(started.has(3) and bool(started[3].resumed) and int(started[3].seat) == 1 and int(started[3].tick) == ticks_then,
+			"It is told its seat and the match as it stands")
+	check(clients.has(3) and [clients[3].sim.score[0], clients[3].sim.score[1]] == score, "with the score as it stood")
+	check(me.opponent_wait_seconds() == -1, "The one who stays is told it is back")
+	_run(60, func(peer_id: int) -> int: return Keys.LEFT if peer_id == 3 else 0)
+	check(server.sim.ticks > ticks_then and int(server.seats[1].applied_seq) > 0, "Play goes on, the new connection's keys taken")
+	# It drops again and stays away: the hold runs out.
+	server.peer_left(3)
+	server.seats[1].away = BadmintonServerMatch.REJOIN_TICKS - 5
+	_run(10)
+	check(results.size() == 1 and server.phase == BadmintonServerMatch.Phase.ENDED, "Away for longer than the hold: the match ends")
+	var result: Dictionary = results[0][0] if not results.is_empty() else {}
+	check(int(result.get("winner", -1)) == 0 and bool(result.get("forfeit", false)) and bool(result.players[1].away)
+			and not bool(result.players[0].away), "The one who stayed wins by forfeit; the result says who was away")
+	check(cancelled.is_empty(), "nothing cancelled")
+	# Both away until the hold runs out: nobody wins.
+	_start(6, 0, 0.0)
+	cancelled = record(server.cancelled)
+	_run(30)
+	server.peer_left(1)
+	server.peer_left(2)
+	server.seats[0].away = BadmintonServerMatch.REJOIN_TICKS - 5
+	_run(10)
+	check(cancelled.size() == 1 and results.is_empty() and server.phase == BadmintonServerMatch.Phase.ENDED, "With both away the match is cancelled, unsaved")
 
 
 func _test_input_queue() -> void:

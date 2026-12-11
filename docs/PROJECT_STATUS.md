@@ -53,7 +53,7 @@ chờ mỗi chiều, thấy online/offline và phòng, rủ gặp. Cài đặt c
 để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay.
 Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập (bằng phiên, nên vẫn được sau khi token Google hết
 hạn) và tự vào lại phòng (thử trong khoảng 2 phút, đếm ngược tới lần thử kế; máy chủ còn giữ phiên cũ thì báo "Phiên trước của bạn chưa đóng, đang thử lại…" và thử tiếp; hết lượt thì Thử lại vẫn về đúng chỗ); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
-ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết nối; mở lại tab thì game nối lại như trên. Mất kết nối giữa một lượt minigame thì lượt tạm dừng; nối lại trong 60 giây thì chơi tiếp và điểm vẫn được lưu. Máy chủ gửi gói giữ kết nối mỗi 5 giây; quá 15 giây không nhận được gói nào thì game coi là mất kết nối và nối lại như trên. Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
+ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết nối; mở lại tab thì game nối lại như trên. Mất kết nối giữa một lượt minigame thì lượt tạm dừng; nối lại trong 60 giây thì chơi tiếp và điểm vẫn được lưu. Rớt mạng ngắn giữa trận cầu lông online hay giữa buổi học thì máy chủ giữ ghế 30 giây; người vừa rớt ở phòng chung UIT2… vào lại đúng phòng đó trong 30 giây nếu còn chỗ. Máy chủ gửi gói giữ kết nối mỗi 5 giây; quá 15 giây không nhận được gói nào thì game coi là mất kết nối và nối lại như trên. Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
 được và có dòng "Máy chủ chưa trả lời. Thử lại?"; lúc đăng nhập bằng phiên đã lưu thì màn kết nối hiện "Đang đăng nhập…".
 Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặt phía trên, không có Đăng xuất, Đổi phòng, Xóa tài khoản;
 đóng là về đúng màn đó). Chi tiết:
@@ -140,7 +140,7 @@ Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
-11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Bạn bè 1v1 online** (PD-101): hai người cùng phòng gặp nhau ở phòng chờ của sân, server chạy trận, rời trận hoặc rớt mạng là thua, trận lưu là `badminton` (không Elo) và cộng ĐRL; chưa có Elo, lời mời, xem trận, vào lại trận. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
+11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Bạn bè 1v1 online** (PD-101): hai người cùng phòng gặp nhau ở phòng chờ của sân, server chạy trận, rời trận là thua, rớt mạng thì server giữ ghế 30 giây (trận đứng yên, vào lại thì chơi tiếp, quá hạn thì thua), trận lưu là `badminton` (không Elo) và cộng ĐRL; chưa có Elo, lời mời, xem trận. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
 vẫn còn. Chưa có: Học chơi từng bài, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và chưa ai thử trận online bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
@@ -165,7 +165,7 @@ mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ;
 
 **Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
 (2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Toàn, câu vàng, điểm danh, bục,
-sổ điểm, bảng tuần, danh hiệu Thủ khoa, xem lại câu hụt, âm thanh (máy chiếu, tích tắc 3 giây cuối, ting/bụp; chưa ai nghe thử). 67 câu hỏi, 7 môn, trong đó một câu màn chiếu hai nhịp; hành lang hiện "Lớp đang học"; cờ server `--class-demo` cho mọi buổi dùng bộ 10 câu demo. C5 (hiệp 3) đã bỏ. Chưa làm: phần còn lại của C8 (thêm câu clip, câu bắt chữ), C9 (ngân
+sổ điểm, bảng tuần, giữ ghế 30 giây khi rớt mạng giữa buổi, danh hiệu Thủ khoa, xem lại câu hụt, âm thanh (máy chiếu, tích tắc 3 giây cuối, ting/bụp; chưa ai nghe thử). 67 câu hỏi, 7 môn, trong đó một câu màn chiếu hai nhịp; hành lang hiện "Lớp đang học"; cờ server `--class-demo` cho mọi buổi dùng bộ 10 câu demo. C5 (hiệp 3) đã bỏ. Chưa làm: phần còn lại của C8 (thêm câu clip, câu bắt chữ), C9 (ngân
 hàng câu hỏi đầy đủ). Chi tiết: [CLASSROOM.md](CLASSROOM.md) mục 14.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,

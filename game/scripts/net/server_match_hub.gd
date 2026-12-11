@@ -72,8 +72,8 @@ func _start(peer_id: int, start: Callable) -> void:
 		start.call(peer_id)
 
 
-## A member's room is ready on its client: a seat its account dropped out of is given back (basketball, pool), or the
-## result of the match it lost by dropping out is told (badminton).
+## A member's room is ready on its client: a seat its account dropped out of is given back, or (badminton) the result
+## of the match that ended while it was away is told.
 func member_ready(peer_id: int, account_id: int, code: String) -> void:
 	basketball.member_ready(peer_id, account_id, code)
 	badminton.member_ready(peer_id, account_id, code)

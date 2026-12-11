@@ -13,7 +13,9 @@ extends RefCounted
 ## over the room's `Badminton` NetMatch, the lobby (the shared VersusLobby, badminton's words) shows who is ready, the
 ## server starts the match and runs it (BadmintonMatchClient shows it), and its `ended` brings the result, saved or
 ## not. Đấu lại asks for the lobby again. Leaving any of these screens tells the server; leaving a match loses it. A
-## lost connection ends the lobby or the match: back in the room the player is told and the match screen offers Về sân.
+## lost connection ends the lobby; a match waits (NET-04): the server holds the seat, and when the room is joined again
+## it sends the match as it stands (`started` with `resumed`), also to a player whose game was started anew. With no
+## such answer the match is over: the match screen offers Về sân, and says how it ended once the server tells.
 
 signal match_finished(court_id: StringName, summary: Dictionary)
 signal closed
@@ -32,6 +34,8 @@ const LOBBY := SCENE_DIR + "badminton_lobby.tscn"
 const ONLINE_MODE := &"friend_1v1"
 ## The court stays on show this long after the server's result, for the last point to be seen.
 const RESULT_SECONDS := 1.5
+## Back in the room, the server's match is waited for this long before the match counts as over.
+const RESUME_SECONDS := 3.0
 const LOBBY_GONE := "Mất kết nối nên bạn đã rời phòng chờ"
 const OPPONENT_LEFT := "Đối thủ đã rời trận · bạn thắng"
 ## What the card of a match that ended while the connection was lost says, once the server told the result.
@@ -67,6 +71,8 @@ var _unanswered: int = 0
 var _match: NetMatch
 var _client: BadmintonMatchClient
 var _in_lobby: bool = false
+## A match the server gave back while another screen held the controls: [info, snapshot], shown once they are free.
+var _resume: Array = []
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -81,6 +87,7 @@ func bind_net(net: NetClient) -> void:
 	net.connected.connect(func() -> void: _unanswered = 0)
 	net.room_joined.connect(_on_room_joined)
 	net.disconnected.connect(_on_disconnected)
+	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _try_resume())
 
 
 func is_open() -> bool:
@@ -225,9 +232,13 @@ func _on_round_result(answer: Dictionary) -> void:
 func _on_room_joined(_code: String) -> void:
 	_match = _net.room.badminton
 	if is_online_match():
-		# The connection was lost during a match: the server counted that as leaving, and the match is over.
-		_client = null
-		(screen as BadmintonVersusScreen).show_gone()
+		# The connection was lost during a match. The server holds the seat for a while and sends the match again;
+		# with no such answer the match is over.
+		var waited := _client
+		screen.get_tree().create_timer(RESUME_SECONDS).timeout.connect(func() -> void:
+			if _client == waited and is_online_match():
+				_client = null
+				(screen as BadmintonVersusScreen).show_gone())
 	elif _in_lobby:
 		_in_lobby = false
 		notice.emit(LOBBY_GONE)
@@ -247,10 +258,11 @@ func _on_room_joined(_code: String) -> void:
 	_match.refused.connect(_on_refused)
 
 
-## The player goes on without a server (ConnectionScreen's Xem thử trường): a match on show is over (Về sân only),
-## a lobby is left for Kiểu đấu with a notice, as when the room is joined again.
+## The player goes on without a server (ConnectionScreen's Xem thử trường): no seat comes back, so a match on show is
+## over (Về sân only), and a lobby is left for Kiểu đấu with a notice.
 func went_offline() -> void:
 	_match = null
+	_resume.clear()
 	if is_online_match():
 		_client = null
 		(screen as BadmintonVersusScreen).show_gone()
@@ -264,6 +276,7 @@ func went_offline() -> void:
 ## The connection is gone. The screens stay (the connection screen covers them) until the room is joined again.
 func _on_disconnected() -> void:
 	_match = null
+	_resume.clear()
 	if _client != null:
 		_client.send_input = Callable()
 
@@ -306,11 +319,32 @@ func _on_lobby(state: Dictionary) -> void:
 	lobby.show_state(state)
 
 
-## The server started the match.
+## The server started the match, or gives back the seat of a match the player dropped out of (`resumed`).
 func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
+	if bool(info.get("resumed", false)):
+		_resume = [info, snapshot]
+		_try_resume()
+		return
 	if not _in_lobby or not is_open():
 		_match.leave()
 		return
+	_begin_online(info, snapshot)
+
+
+## Shows the match the server gave back, as soon as this flow is open or may open.
+func _try_resume() -> void:
+	if _resume.is_empty():
+		return
+	if not is_open():
+		if not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
+			return  # a menu holds the controls: mode_changed tries again
+		court_id = StringName(str((_resume[0] as Dictionary).get("court", "")))
+	var kept := _resume
+	_resume = []
+	_begin_online(kept[0], kept[1])
+
+
+func _begin_online(info: Dictionary, snapshot: PackedByteArray) -> void:
 	_in_lobby = false
 	mode = ONLINE_MODE
 	_client = BadmintonMatchClient.new(BadmintonMatch.PARAMS, int(info.seat), int(info.tick), snapshot)
@@ -331,7 +365,8 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 ## was lost in: it goes on the card of the match that is gone, and nowhere else.
 func _on_ended(result: Dictionary) -> void:
 	if bool(result.get("missed", false)):
-		if screen is BadmintonVersusScreen and (screen as BadmintonVersusScreen).gone:
+		if screen is BadmintonVersusScreen and ((screen as BadmintonVersusScreen).gone or is_online_match()):
+			_client = null
 			(screen as BadmintonVersusScreen).show_gone(missed_text(result))
 		return
 	if not is_online_match():

@@ -6,6 +6,8 @@ extends RefCounted
 ## player is seated, so movement, chat and the menu stay off. It also draws the room as the server says: the NPC
 ## classmates (the level's ClassroomCrowd) and the other members seated (RemotePlayer.seated → their proxies sit).
 ## C7: it asks the server for the subject's grade book and leaderboard when the lobby shows and after each result.
+## A lost connection gets the player up here; the server holds a seat in a lesson for its account (MG-classroom-01), and
+## when the room's state, back in the room, shows the player on a seat it did not ask for, it sits there again.
 
 ## The flow closed and gave the controls back.
 signal closed
@@ -43,6 +45,9 @@ var _crowd: ClassroomCrowd
 var _level: LevelFacade
 ## The subject whose grade book and leaderboard were last asked for ("" before the first).
 var _grades_subject: String = ""
+## From joining a room until the player sits or gets up itself: a seat the state shows it on is one the server gave
+## back.
+var _may_resume: bool = false
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -89,6 +94,14 @@ func open(seat_id: StringName) -> bool:
 	if not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	_wanted = index
+	_open_screen()
+	_net.room.classroom.sit(index)
+	return true
+
+
+## The HUD of a seated player (MINIGAME is held already).
+func _open_screen() -> void:
+	_may_resume = false
 	_grades_subject = ""
 	screen = SCREEN.instantiate() as ClassroomScreen
 	screen.settings = settings
@@ -111,12 +124,11 @@ func open(seat_id: StringName) -> bool:
 			_net.room.classroom.request_state())
 	screen.exit_requested.connect(_leave_level)
 	screen.review_requested.connect(_review)
-	_net.room.classroom.sit(index)
-	return true
 
 
 ## Gets up (or gives up waiting for the seat) and gives the controls back.
 func close() -> void:
+	_may_resume = false
 	if not is_open():
 		return
 	if _is_online() and (seat >= 0 or _wanted >= 0):
@@ -156,6 +168,7 @@ func _is_online() -> bool:
 
 
 func _on_room_joined(_code: String) -> void:
+	_may_resume = true
 	if not _net.room.classroom.received.is_connected(_on_received):
 		_net.room.classroom.received.connect(_on_received)
 	if _shows_lesson():
@@ -276,6 +289,9 @@ func _apply_state(state: Dictionary) -> void:
 			var member := node as RemotePlayer
 			if member != null:
 				member.seated = seated_peers.has(member.peer_id)
+	if mine >= 0 and not is_open() and _may_resume and _crowd != null and modes.is_exploring() \
+			and modes.request(ModeController.Mode.MINIGAME):
+		_open_screen()  # the seat held while the connection was lost
 	if not is_open() or _reviewing:
 		return
 	if mine >= 0 and mine != seat:

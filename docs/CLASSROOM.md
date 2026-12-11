@@ -189,6 +189,8 @@ Hai hiệp tăng dần độ "động": ngồi bấm → giơ tay giành quyền
 
 Mỗi câu mất khoảng 17–25 giây, 10 câu mất khoảng 3,5 phút. Cộng sảnh chờ và bục thì buổi học khoảng 4 phút. Không còn người thật nào ngồi thì buổi học dừng ngay; người ngồi vào giữa buổi đọc "Đang học câu 6/10 · bạn vào buổi sau", chọn **Xem lớp** (thu bảng lại để nhìn phòng) hoặc **Ra sảnh** (đứng dậy, ra cửa lớp). Đang trong buổi (từ câu 1 tới bảng kết quả), Esc hoặc nút **Rời lớp** (cảm ứng) mở thẻ nhỏ "Rời lớp? Điểm buổi này sẽ không được lưu" với **Ở lại** (chọn sẵn) và **Rời lớp**; Esc lần nữa đóng thẻ, buổi vẫn chạy phía sau. Ở sảnh chờ, kết quả và lúc xem lại câu hụt thì Esc rời ngay.
 
+**Mất kết nối giữa buổi:** server giữ ghế, điểm và lượt giơ tay của người đó 30 giây theo tài khoản; buổi học chạy tiếp cùng NPC, kể cả khi đó là người thật duy nhất. Game tự nối lại và vào lại lớp trong 30 giây thì người chơi ngồi lại đúng ghế, thấy câu đang hỏi, và hết buổi điểm được lưu như thường. Quá 30 giây thì ghế được trả lại (không còn người thật nào thì buổi dừng); buổi kết thúc lúc người đó chưa vào lại thì điểm buổi đó không được lưu. Mất kết nối ở sảnh chờ, hay khi chỉ đang xem buổi, thì đứng dậy như trước.
+
 Màn kết quả có nút **Xem lại N câu hụt** (tối đa 2: câu trả lời sai trước, rồi câu bỏ trống). Bấm thì người chơi rời ghế, đọc lại câu hỏi, đáp án của mình, đáp án đúng và vì sao, không giới hạn giờ; buổi sau vẫn mở đúng giờ và không kéo người đang đọc vào.
 
 ## 6. Điểm số (duyệt 23/11)
