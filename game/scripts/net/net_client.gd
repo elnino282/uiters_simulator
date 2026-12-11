@@ -290,6 +290,10 @@ func open_round(game: String, court: StringName, variant: String = "") -> void:
 ## Sends the summary of the open round; the server answers round_result.
 func finish_round(game: String, summary: Dictionary) -> void:
 	if is_online():
+		# The server checks a piano play's hits against the notes sent (SEC-02): the last batch goes first.
+		if not _piano_notes.is_empty() and room != null:
+			room.send_piano_notes(_piano_notes)
+			_piano_notes.clear()
 		lobby.finish_round(game, JSON.stringify(summary))
 
 

@@ -338,7 +338,9 @@ member seated. `ChatWiring` doubles the bubble time between seated players withi
 
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
-its `ScoreGame` (`scripts/net/score_games/`) finds plausible: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
+its `ScoreGame` (`scripts/net/score_games/`) finds plausible (`is_possible`, then `fits_play` with the round's measured
+length and the piano notes the client sent while it was open, `ServerScores.notes_heard`; the score is still the
+client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
 difficulty), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the

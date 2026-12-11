@@ -324,6 +324,7 @@ func _open_room(code: String) -> NetRoom:
 		room.bench_submitted.connect(_on_bench_submitted.bind(code))
 		room.piano_session_submitted.connect(piano.session.bind(code))
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
+		room.piano_notes_submitted.connect(scores.notes_heard)
 		room.piano_clap_submitted.connect(piano.clap.bind(code))
 		room.piano_duet_asked.connect(piano_duet.ask.bind(code))
 		match_hub.bind_room(room, code)

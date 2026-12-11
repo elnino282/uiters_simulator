@@ -282,6 +282,9 @@ func _finish_song() -> void:
 	net_a.open_round(GAME, PIANO_PLACE, SONG + ":easy")
 	await ticks(10)
 	now[0] += 40
+	var notes := PianoChart.load_song(StringName(SONG)).notes(&"easy")
+	for note in notes:
+		net_a.send_piano_note(note.x, note.z)
 	net_a.finish_round(GAME, {"total": total, "perfect": total, "good": 0, "miss": 0, "stray": 0, "max_combo": total,
 			"score": PianoRules.best_score(total, 0, PARAMS), "accuracy": PianoRules.accuracy(total, 0, total),
 			"song": SONG, "difficulty": "easy"})
