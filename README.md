@@ -55,6 +55,7 @@
     <td align="center" width="25%"><img src="docs/media/pool.png" alt="8-ball pool"><br><sub>8-ball pool</sub></td>
     <td align="center" width="25%"><img src="docs/media/piano.png" alt="Piano"><br><sub>Piano</sub></td>
     <td align="center" width="25%"><img src="docs/media/classroom.png" alt="Classroom quiz"><br><sub>Classroom quiz</sub></td>
+    <td align="center" width="25%"><img src="docs/media/table_tennis.png" alt="Table tennis"><br><sub>Table tennis</sub></td>
   </tr>
 </table>
 
