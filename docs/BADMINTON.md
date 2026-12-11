@@ -291,8 +291,10 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
 - **Mạng:** client gửi mặt nạ nút mỗi tick (kèm hai mặt nạ trước đó), server áp mỗi tick một mặt nạ và gửi snapshot 20
   lần mỗi giây. Client vẽ cả sân ở đúng tick mà phím của mình sẽ tới server: mỗi snapshot nó dựng lại trận rồi chạy lại
   các mặt nạ chưa được trả lời, coi như đối thủ giữ nguyên phím. Vì lõi tất định nên quả cầu mình vung vợt vào nằm
-  đúng chỗ server sẽ thấy. Phím đối thủ vừa đổi thì snapshot kế tiếp sửa lại (cầu có thể giật nhẹ ngay sau cú đánh của
-  đối thủ khi mạng chậm). Client không bao giờ tự cộng điểm trước server.
+  đúng chỗ server sẽ thấy. Phím đối thủ vừa đổi thì snapshot kế tiếp sửa lại; khi bản sửa dời quả cầu hay đối thủ quá
+  4 px, chỗ vẽ không nhảy theo mà trôi dần về chỗ đúng (mỗi khung bớt 25 % độ lệch), trận trong máy vẫn là trận đã sửa.
+  Chip dưới dải điểm hiện "Trễ N ms" (thời gian khứ hồi của phím) hoặc "Mạng nghẽn". Client không bao giờ tự cộng điểm
+  trước server.
 - **Mã:** `core/` thêm `snapshot()`, `restore()`, `forfeit()`; `net/badminton_server_match.gd` (phòng chờ và trận trên
   server), `net/badminton_match_client.gd`; `scripts/net/server_badminton_matches.gd` (sổ trận theo phòng và sân); node
   `Badminton` trong `net_room.tscn`; `badminton_lobby.tscn` (phòng chờ dùng chung, chữ của cầu lông).
@@ -316,6 +318,6 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
 | `badminton_prototype_test` | Phím (năm action), bảng art khớp với số liệu trận, tư thế và vợt theo từng cú đánh, cú trượt, thanh thể lực, tiếng hụt và mệt, lưới rung, luồng chọn → trận → tạm dừng → kết quả → đấu lại, lưu sao, lời hô và lời nhắc, bấm lại trong một tick, rời cửa sổ, phần hình không đổi trận đấu |
 | `badminton_campus_test` | Hai điểm vào trên campus, luồng menu dùng chung, Tập trả cầu, trận, tạm dừng, kết quả, trạng thái lưu, báo cáo trận, luật lưu điểm của server |
 | `badminton_touch_test` | `BadmintonTouchHud` (←/→/Đánh/Nhảy/Trượt/II), điều khiển `bd_*` thật, chống kẹt nút khi pause/kết thúc/rời app, `BadmintonHowTo` chạm, safe-area và giữ nguyên bản PC |
-| `badminton_netcode_test` | Snapshot khôi phục trận đúng từng bit, bỏ cuộc, phòng chờ, client khớp server từng tick trên mạng sạch, dự đoán với trễ 100/200 ms và mất gói, cả trận do hai máy đấu qua đường truyền giả, rời trận là thua, hàng đợi phím, mạng đứng |
+| `badminton_netcode_test` | Snapshot khôi phục trận đúng từng bit, bỏ cuộc, phòng chờ, client khớp server từng tick trên mạng sạch, dự đoán với trễ 100/200 ms và mất gói, cả trận do hai máy đấu qua đường truyền giả, cầu và đối thủ không nhảy sau cú đánh của đối thủ và chip đo đúng độ trễ ở 150/300 ms, rời trận là thua, hàng đợi phím, mạng đứng |
 | `badminton_online_test` | Server thật: mở phòng chờ ở sân, bắt đầu, phím tới server, lưu trận `badminton`, ĐRL, rời trận và rớt mạng là thua, lưu hỏng; trong shell: thẻ Bạn bè 1v1, phòng chờ, trận, tạm dừng không dừng trận, kết quả, Đấu lại, mất kết nối |
 | `tests/test_side_view_art.py` (Python) | Sprite trên đĩa đúng với script vẽ, bảng sân và bảng khung nhân vật đúng bố cục |
