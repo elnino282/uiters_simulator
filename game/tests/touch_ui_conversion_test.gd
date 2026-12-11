@@ -108,7 +108,13 @@ func _test_title_login_connection() -> void:
 	await _tap_gui(dev_name.get_global_rect().get_center())
 	var login_bar := login.get_node("TouchComposeBar") as TouchComposeBar
 	check(login_bar.visible and login_bar.is_open_for(dev_name), "A04: Tapping DevName opens top TouchComposeBar")
-	login_bar.dismiss(false)
+	login_bar._field.text = "Lan Anh"
+	login_bar._field.text_changed.emit("Lan Anh")
+	var logins := record(login.dev_login_requested)
+	await _finger_tap((login.get_node("%DevLogin") as Control).get_global_rect().get_center())
+	check(not login_bar.visible, "RESP-02: A finger tap on Vào outside the compose bar closes it")
+	check_eq(logins, [["Lan Anh"]], "RESP-02: and the same tap logs in with the typed name")
+	login.show_refusal(LoginRules.Refusal.ALREADY_ONLINE)
 	login.set_touch_enabled(false)
 	login.open(true, "", "Lan", false)
 	await ticks(1)
@@ -151,9 +157,9 @@ func _test_character_and_room_compose_bars() -> void:
 	await _tap_gui(name_input.get_global_rect().get_center())
 	var char_bar := char_scr.get_node("TouchComposeBar") as TouchComposeBar
 	check(char_bar.visible and char_bar.is_open_for(name_input), "A06: Tapping NameInput opens top TouchComposeBar")
-	check(_has_min_hit(char_bar._input) and _has_min_hit(char_bar._action), "Compose field and action have 44x44 touch targets")
-	char_bar._input.text = "Minh Khôi"
-	char_bar._input.text_changed.emit("Minh Khôi")
+	check(_has_min_hit(char_bar._field) and _has_min_hit(char_bar._action), "Compose field and action have 44x44 touch targets")
+	char_bar._field.text = "Minh Khôi"
+	char_bar._field.text_changed.emit("Minh Khôi")
 	check_eq((char_scr.get_node("%CardName") as Label).text, "Minh Khôi", "A06: Compose bar updates CardName live")
 	char_bar._action.pressed.emit()
 	await ticks(1)
@@ -183,8 +189,8 @@ func _test_character_and_room_compose_bars() -> void:
 	var room_bar := room.get_node("TouchComposeBar") as TouchComposeBar
 	check(room_bar.visible and room_bar.is_open_for(code_input), "A07: Tapping CodeInput opens top TouchComposeBar")
 	check(room_bar._panel.offset_top <= 20.0, "A07: Compose bar stays at top above mobile keyboard")
-	room_bar._input.text = "k7f2qa"
-	room_bar._input.text_changed.emit("k7f2qa")
+	room_bar._field.text = "k7f2qa"
+	room_bar._field.text_changed.emit("k7f2qa")
 	check_eq((room.get_node("%Code1") as Label).text, "K", "A07: Code boxes mirror compose bar live")
 	room_bar._action.pressed.emit()
 	await ticks(1)
@@ -218,12 +224,12 @@ func _test_compose_bar_finger_tap() -> void:
 			"One finger tap reaches the field as an emulated click, then the touch")
 	check(bar.is_open_for(name_input), "A finger tap on the field opens the compose bar and it stays open")
 	check_eq(closes.size(), 0, "The second event of the tap does not close the bar")
-	check(bar._input.has_focus(), "The bar's own field has the focus, for the phone's keyboard")
+	check(bar._field.has_focus(), "The bar's own field has the focus, for the phone's keyboard")
 
 	var sent := record(char_scr.profile_submitted)
 	await _finger_tap((char_scr.get_node("%Continue") as Control).get_global_rect().get_center())
 	check(not bar.visible and closes.size() == 1, "A finger tap outside the bar closes it once")
-	check_eq(sent.size(), 0, "That tap does not press the button under the scrim")
+	check_eq(sent.size(), 1, "RESP-02: and that one tap reaches the button under it")
 
 	await _finger_tap(name_at)
 	check(bar.is_open_for(name_input), "Tapping the field again opens the bar again")
@@ -854,10 +860,10 @@ func _test_piano_touch_conversion() -> void:
 	await _tap_gui(find.get_global_rect().get_center())
 	var bar := pmenu.get_node("TouchComposeBar") as TouchComposeBar
 	check(bar.is_open_for(find), "A23: Tapping the search opens the compose bar above the keyboard")
-	bar._input.text = "canon"
-	bar._input.text_changed.emit("canon")
+	bar._field.text = "canon"
+	bar._field.text_changed.emit("canon")
 	check_eq(pmenu.shown_songs(), [PianoChart.SONG_IDS[1]] as Array[StringName], "A23: and finds songs while typing")
-	bar._input.text_submitted.emit("canon")
+	bar._field.text_submitted.emit("canon")
 	check(not bar.visible and pmenu.shown_songs().size() == 1, "A23: Tìm closes it and keeps what it found")
 	# Touch (which Godot also pairs with an emulated mouse click over the now-visible backdrop) keeps the compose bar open.
 	for down: bool in [true, false]:

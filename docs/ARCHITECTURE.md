@@ -689,7 +689,9 @@ gate names beside their dots, kept inside the panel and clear of the player's pi
 
 **Touch (PD-068).** `TouchSettings` (Auto / On / Off in `LocalSettings`; Auto turns on for mobile Web or native, or
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
-finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions; `TouchUi`
+finger and inject `InputEventAction`s through `TouchInput`, so the game reads ordinary `InputMap` actions (sibling
+`TouchActionButton`s sharing a `slide_group`, the ←/→/Thủ pads of basketball, football and badminton, hand a held finger
+over when it slides from one to another); `TouchUi`
 adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchHitButton` expands
 `_has_point()` hit testing to at least 44×44 px on touch while keeping compact visual pills/buttons inside tight
 cards and drawers (`ChatPanel` `%Quick` and `%Prefix`, `MiniCard` actions/safety/reasons/meet spots,
@@ -698,7 +700,8 @@ cards and drawers (`ChatPanel` `%Quick` and `%Prefix`, `MiniCard` actions/safety
 `MobilePlatform.virtual_keyboard_height_px()` uses the visual viewport on Web and the display server on native builds.
 `TouchComposeBar` keeps text entry
 above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
-closes on the touch only; `LoginScreen`, `FriendsPage`, `CharacterScreen`, and `RoomScreen` skip programmatic `LineEdit.grab_focus()` when touch is enabled so the virtual keyboard waits for an explicit tap); `MobilePlatform` (static, no autoload) configures `auto_accept_quit = false` and `quit_on_go_back = false` on Android (`configure_back_handling()`), debounces duplicate `WM_GO_BACK_REQUEST` notifications (`claim_go_back_request()`, 200 ms on Android), handles Android system Back
+closes on the touch only; a press outside the bar and its field closes it in `_input()` before the GUI routes it, so
+the control under it gets the same tap; `LoginScreen`, `FriendsPage`, `CharacterScreen`, and `RoomScreen` skip programmatic `LineEdit.grab_focus()` when touch is enabled so the virtual keyboard waits for an explicit tap); `MobilePlatform` (static, no autoload) configures `auto_accept_quit = false` and `quit_on_go_back = false` on Android (`configure_back_handling()`), debounces duplicate `WM_GO_BACK_REQUEST` notifications (`claim_go_back_request()`, 200 ms on Android), handles Android system Back
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
 `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
