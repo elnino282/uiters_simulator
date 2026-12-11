@@ -67,6 +67,7 @@ var _resume: Array = []
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 	modes = mode_controller
 	host = minigame_host
+	PoolSimHash.offer_to_browser()
 
 
 ## Online, each match against the computer is reported to the server (ServerScores, PoolScoreGame).
@@ -242,6 +243,21 @@ func _on_room_joined(_code: String) -> void:
 	_match.refused.connect(_on_refused)
 
 
+## The player goes on without a server (ConnectionScreen's Xem thử trường): no seat comes back, so a match on show is
+## over (Về sân only), and a lobby is left for Kiểu đấu with a notice.
+func went_offline() -> void:
+	_match = null
+	_resume.clear()
+	if is_online_match():
+		_client = null
+		(screen as PoolScreen).show_gone()
+	elif _in_lobby:
+		_in_lobby = false
+		notice.emit(LOBBY_GONE)
+		if is_open():
+			_show_modes()
+
+
 ## The connection is gone. The screens stay (the connection screen covers them) until the room is joined again.
 func _on_disconnected() -> void:
 	_match = null
@@ -319,6 +335,8 @@ func _begin_online(info: Dictionary, snapshot: PackedByteArray) -> void:
 	_client = PoolMatchClient.new(int(info.seat), int(info.tick), snapshot, int(info.get("seq", 0)))
 	_client.send_input = _match.send_input
 	_client.lag_ticks = VersusWiring.simulated_lag_ticks(OS.get_cmdline_user_args())
+	if OS.is_debug_build():
+		_client.shot_measured.connect(_log_corrections)
 	var game := _open_table()
 	game.leave_requested.connect(close)
 	var names := PackedStringArray()
@@ -328,6 +346,12 @@ func _begin_online(info: Dictionary, snapshot: PackedByteArray) -> void:
 	for seat_look: Variant in info.get("looks", []):
 		looks.append(str(seat_look))
 	game.start_online(_client, names, looks)
+
+
+## Playtests (debug builds): how often each shot's snapshots corrected the balls here (QA-03, docs/NETWORK_DEV.md).
+static func _log_corrections(shot_no: int, corrected: int, compared: int, largest: float) -> void:
+	print("Pool online: shot %d, %d of %d snapshots corrected a ball by more than %.0f px (largest %.2f px)"
+			% [shot_no, corrected, compared, PoolMatchClient.CORRECTION_PX, largest])
 
 
 ## The server's result. The table shows the last ball first.

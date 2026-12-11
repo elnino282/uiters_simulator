@@ -6,10 +6,13 @@ extends SceneTreeTest
 ## account, one peer per account, refused tokens, and the joined name saved to the account. Accounts from outside UIT
 ## (PD-100): a Gmail, another school's Workspace and an 8-digit Gmail log in with a made-up student number they keep.
 ## Sessions (PD-088): the stored hash and its expiry, a session login after a Google one, a refused session, logout.
+## Locks (DATA-05): a write waits for a short transaction of another connection to the same file, and one that waits
+## too long fails with a warning naming it.
 
 const CLIENT_ID := "test-client.apps.googleusercontent.com"
 const KID := "test-kid"
 const TEST_DB := "user://test_accounts.db"
+const LOCK_DB := "user://test_accounts_lock.db"
 
 var _private: CryptoKey
 var _public: CryptoKey
@@ -20,6 +23,7 @@ func run_tests() -> void:
 	_test_tokens()
 	_test_rules_and_config()
 	_test_store()
+	_test_store_lock()
 	_test_session_store()
 	await _test_server()
 	await _test_sessions()
@@ -139,6 +143,43 @@ func _test_store() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DB))
 
 
+## Two stores on one file, as the server and the moderation CLI: the first holds a write transaction.
+func _test_store_lock() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOCK_DB))
+	var first := AccountStore.new()
+	var second := AccountStore.new()
+	check(first.open(LOCK_DB) and second.open(LOCK_DB), "Two stores open one database file")
+	var id: int = first.find_or_create("google:lock", "Lan").id
+	# A transaction shorter than the busy timeout, on another thread: the write on this one waits for it.
+	var held := Semaphore.new()
+	var holder := Thread.new()
+	holder.start(func() -> bool:
+		return first.transaction(func() -> bool:
+			held.post()
+			OS.delay_msec(100)  # half the busy timeout
+			return true))
+	held.wait()
+	check(second.add_score(id, "test", 5, 1.0, "{}", 100) > 0, "A round is saved after waiting for a short lock")
+	check(holder.wait_to_finish(), "The other transaction commits")
+	# A lock held past the timeout (this thread holds it, so it cannot end while the write waits): the write fails
+	# after waiting, and the log names it.
+	var warnings := WarningLog.new()
+	OS.add_logger(warnings)
+	var waited := [0]
+	first.transaction(func() -> bool:
+		var start := Time.get_ticks_msec()
+		check_eq(second.add_score(id, "test", 6, 1.0, "{}", 101), 0, "A write fails when the lock outlasts the timeout")
+		waited[0] = Time.get_ticks_msec() - start
+		return false)
+	OS.remove_logger(warnings)
+	check(waited[0] * 4 >= AccountStore.BUSY_TIMEOUT_MS * 3, "It waited for the lock first (%d ms)" % waited[0])
+	check(warnings.lines.any(func(line: String) -> bool: return line.contains("add_score")), "The failed write is logged by name")
+	check_eq(second.best_score(id, "test"), 5, "Only the first round is saved")
+	first.close()
+	second.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOCK_DB))
+
+
 func _test_server() -> void:
 	var server := (load(NetTestSupport.SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "Server"
@@ -198,7 +239,8 @@ func _test_server() -> void:
 	var saved := record(a.profile_saved)
 	var refused := record(a.profile_refused)
 	var good := '{"skin":"skin_tan","hair_style":"bun","hair_colour":"hair_black","top":"hoodie","bottom":"kaki","lanyard":true}'
-	for case: Array in [["x", &"major_se", good, LoginRules.Refusal.BAD_NAME], ["Lan Anh", &"major_none", good, LoginRules.Refusal.BAD_MAJOR],
+	for case: Array in [["x", &"major_se", good, LoginRules.Refusal.BAD_NAME], ["He Thong", &"major_se", good, LoginRules.Refusal.BAD_NAME],
+			["Lan vcl", &"major_se", good, LoginRules.Refusal.BAD_NAME], ["Lan Anh", &"major_none", good, LoginRules.Refusal.BAD_MAJOR],
 			["Lan Anh", &"major_se", good.replace("hoodie", "uit_polo"), LoginRules.Refusal.BAD_LOOK],
 			["Lan Anh", &"major_se", good.replace("bun", "mohawk"), LoginRules.Refusal.BAD_LOOK]]:
 		var before := refused.size()
@@ -430,3 +472,13 @@ func _read(der: PackedByteArray, at: int) -> Dictionary:
 			length = (length << 8) | der[start + i]
 		start += count
 	return {"start": start, "end": start + length}
+
+
+## Collects the warnings printed while it is added (push_warning goes through the loggers).
+class WarningLog extends Logger:
+	var lines: Array[String] = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor_notify: bool,
+			error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			lines.append(code + " " + rationale)

@@ -145,6 +145,19 @@ class ValidationTests(unittest.TestCase):
         (self.root / "game/art_source/.gdignore").unlink()
         self.assert_error(".gdignore")
 
+    def test_web_presets_ship_the_same_licences(self):
+        presets = self.root / "game/export_presets.cfg"
+        text = presets.read_text(encoding="utf-8")
+        hosted = text.index('name="Web Hosted"')
+        start = text.index("include_filter=", hosted)
+        line = text[start:text.index("\n", start)]
+        self.assertIn("assets/ui/font/BE_VIETNAM_PRO_OFL.txt", line)
+        presets.write_text(text[:start] + line.replace(",assets/ui/font/BE_VIETNAM_PRO_OFL.txt", "")
+                           + text[start + len(line):], encoding="utf-8")
+        self.assert_error("licence files differ between 'Web' and 'Web Hosted': assets/ui/font/BE_VIETNAM_PRO_OFL.txt")
+        presets.write_text(text.replace('name="Web Hosted"', 'name="Web Elsewhere"'), encoding="utf-8")
+        self.assert_error("missing export preset Web Hosted")
+
 
 if __name__ == "__main__":
     unittest.main()

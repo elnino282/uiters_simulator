@@ -13,7 +13,7 @@ signal back_requested
 
 const GREETING := "Xin chào, %s"
 const GREETING_EMPTY := "Xin chào!"
-const ONLINE_FORMAT := "%d/%d người đang online"
+const ONLINE_FORMAT := "%d/%d người đang chơi"
 const NOBODY := "Chưa có ai trong phòng"
 const WAITING := "Đang vào phòng…"
 const NAME_COUNT := 3
@@ -115,7 +115,7 @@ func set_room_info(count: int, names: PackedStringArray) -> void:
 
 
 func show_refusal(reason: RoomRules.Refusal) -> void:
-	_status.text = RoomRules.refusal_text(reason)
+	_status.text = RoomRules.name_refusal_text(_name.text) if reason == RoomRules.Refusal.BAD_NAME else RoomRules.refusal_text(reason)
 	_set_busy(false)
 
 
