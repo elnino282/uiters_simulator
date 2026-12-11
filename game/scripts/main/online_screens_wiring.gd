@@ -7,7 +7,12 @@ extends RefCounted
 ## look and the character creator, and goes on through enter() or enter_first_room().
 ## Fewer presses into the game (ONB-02, owner 2026-12-11): a new account goes from the character creator straight into
 ## the shared room, and a remembered login straight back into its last room (SessionWiring.last_room); a refused join
-## opens the room screen with the reason. Any other login opens the room screen.
+## opens the room screen with the reason, and so does one with no answer within ANSWER_SECONDS (UI-02), so the player
+## can try again. Any other login opens the room screen.
+
+## How long a join without the room screen waits for the server's answer before the room screen opens.
+const ANSWER_SECONDS := 15.0
+const NO_ANSWER := "Máy chủ chưa trả lời. Thử lại?"
 
 var net: NetClient
 var session: SessionWiring
@@ -27,6 +32,8 @@ var refresh_hud: Callable
 var logout_scene: String = PauseMenu.TITLE_SCENE
 ## The account's display name: the room screen opens with it and a join or a new room sends it.
 var display_name: String = ""
+## ANSWER_SECONDS; tests shorten it.
+var answer_seconds: float = ANSWER_SECONDS
 ## The server's last auth_info, [dev_login, client_id]: the login screen opens with it when a resume stops.
 var _auth_info: Array = []
 ## Off: every login opens the room screen (tests that choose their rooms).
@@ -35,6 +42,8 @@ var quick_join := true
 var _switching_room := false
 ## True from a join without the room screen until the server answers it.
 var _quick_joining := false
+## Counts joins without the room screen, so a stale timer does nothing.
+var _quick_join_id: int = 0
 ## Why the server refused the login while a lost connection was picked up (a ban that ended the session, OPS-02): the
 ## login screen says it when it takes over.
 var _resume_refusal := LoginRules.Refusal.NONE
@@ -98,7 +107,20 @@ func enter_first_room(name: String) -> void:
 
 func _join_now(name: String, code: String) -> void:
 	_quick_joining = true
+	_quick_join_id += 1
+	var id := _quick_join_id
+	room_screen.get_tree().create_timer(answer_seconds).timeout.connect(func() -> void:
+		if id == _quick_join_id and _quick_joining:
+			_on_quick_join_no_answer())
 	_on_join_requested(name, code)
+
+
+## A join without the room screen got no answer in time: the room screen opens with the message and its buttons, so
+## the player is never left without one. An answer that comes later still counts (the shell closes the screen).
+func _on_quick_join_no_answer() -> void:
+	_quick_joining = false
+	open_rooms(display_name)
+	room_screen.show_no_answer(NO_ANSWER)
 
 
 ## A join without the room screen was refused (a private room closed meanwhile, a full room): the room screen says why.

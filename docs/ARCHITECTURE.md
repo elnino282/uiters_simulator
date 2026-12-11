@@ -241,7 +241,8 @@ automatic reconnect works after the Google token expires. In the shell `SessionW
 encrypted under a Keystore key (`SessionVault`); `OnlineScreensWiring` tries it
 on `auth_info`, and `SessionWiring` forgets it when it is refused. Next to it `SessionWiring` keeps the last room joined
 (`session/room`, forgotten with the token): a login that is not a new account goes back into it without the room
-screen (`OnlineScreensWiring.enter`, ONB-02); a refused join opens the room screen with the reason. Đăng xuất (Cài đặt, room screen) sends `_logout`:
+screen (`OnlineScreensWiring.enter`, ONB-02); a refused join opens the room screen with the reason, and so does a join
+without the room screen that gets no answer within `ANSWER_SECONDS` (15 s, UI-02). Đăng xuất (Cài đặt, room screen) sends `_logout`:
 the server deletes the session, takes the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
 connection; the client does not treat that as a lost connection, signs Google out
 (`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with

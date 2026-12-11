@@ -124,6 +124,12 @@ func show_refusal(reason: RoomRules.Refusal) -> void:
 	_set_busy(false)
 
 
+## The server did not answer the join in time (UI-02): the buttons, Quay lại too, come back with `text`.
+func show_no_answer(text: String) -> void:
+	_status.text = text
+	_set_busy(false)
+
+
 func code() -> String:
 	return RoomRules.filter_code(_code_input.text)
 
