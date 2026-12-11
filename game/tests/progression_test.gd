@@ -151,6 +151,8 @@ func _test_reward_ui() -> void:
 	dialog.add_reward(year2, 2, 200)
 	await ticks(2)
 	check(dialog.get_viewport().gui_get_focus_owner() == dialog.find_child("Accept", true, false), "Nhận takes the focus")
+	await tap_action(&"ui_accept")
+	check(dialog.visible and dialog.title_text() == RewardDialog.RECEIVED, "Enter on the focused Nhận right after the box shows does nothing (GF-09)")
 	await tap_action(&"interact")
 	check(dialog.visible and dialog.title_text() == RewardDialog.RECEIVED, "E right after the box shows does nothing (GF-09)")
 	await create_timer(RewardDialog.OPEN_GUARD).timeout
@@ -158,6 +160,9 @@ func _test_reward_ui() -> void:
 	check(dialog.visible and dialog.title_text() == "Lên Năm 2!" and asked.is_empty(), "E is Nhận")
 	await tap_action(&"ui_left")
 	check(dialog.get_viewport().gui_get_focus_owner() == dialog.find_child("OpenWardrobe", true, false), "← moves the focus to Mở Tủ đồ")
+	await tap_action(&"ui_accept")
+	check(dialog.visible and asked.is_empty(), "Enter on Mở Tủ đồ right after the next reward shows does nothing (GF-09)")
+	await create_timer(RewardDialog.OPEN_GUARD).timeout
 	await tap_action(&"ui_accept")
 	check(not dialog.visible and asked.size() == 1, "Enter on Mở Tủ đồ asks for the wardrobe and closes the box")
 	var party := (load("res://scenes/ui/celebration.tscn") as PackedScene).instantiate() as Celebration

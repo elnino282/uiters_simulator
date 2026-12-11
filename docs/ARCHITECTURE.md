@@ -672,7 +672,7 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
   gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile online); it
-  ignores E, and Enter while no button has the focus, for 0.3 s after a reward shows; Enter on a focused button
+  ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
   presses that button (A11Y-05). `TitleRules.pick` chooses
   the title; it shows on the cards and in the wardrobe preview, not over the head.
 - **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
