@@ -595,13 +595,13 @@ y_sort_enabled = true
 metadata/note = "Lecturer corner: chair behind a blue desk of the student type, a wooden side table with a blue basket by the window."
 
 [node name="Chair" type="Node2D" parent="World/Teacher"]
-position = Vector2(70, -142)
-metadata/note = "The lecturer's chair seen from the front (prop_class_chair_front_v01, approved 2026-11-23); its ground line is y -132. Origin at the top of the seat, like the student chairs (scenes/world/classroom_desk.tscn), so a player behind the lecturer desk is drawn in front of it."
+position = Vector2(70, -144)
+metadata/note = "The lecturer's chair seen from the front (prop_class_chair_front_v01, approved 2026-11-23); its ground line is y -132. Origin at the foot of the front wall (y -144), above the seat: the player's box reaches 1 px above its origin (GF-08), so a player behind the lecturer desk keeps its origin below -144 and is drawn in front of the chair, like at the student chairs (scenes/world/classroom_desk.tscn)."
 
 [node name="Sprite" type="Sprite2D" parent="World/Teacher/Chair"]
 texture = ExtResource("7_chair_front")
 centered = false
-offset = Vector2(-8, -10)
+offset = Vector2(-8, -8)
 
 [node name="Desk" type="StaticBody2D" parent="World/Teacher"]
 position = Vector2(70, -116)

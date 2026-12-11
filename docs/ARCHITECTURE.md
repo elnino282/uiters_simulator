@@ -458,7 +458,10 @@ of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; do
 `WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
 catalog's key ramps. A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
-The local `Player` (`scenes/player/player.tscn`) has a 12x6 collision strip at the feet (+1 to +7 below the origin, GF-08), moves at 120 px/s and carries
+The local `Player` (`scenes/player/player.tscn`) has a 12x8 collision strip at the feet (-1 to +7 below the origin, GF-08). It is Y-sorted by
+its origin, 7 px above the feet: the strip reaches 1 px above the origin, so a player stopped against an object from
+the south keeps its origin below the object's lower edge (its sort line) and is drawn in front of it
+(`tests/foot_box_sort_test.gd`). It moves at 120 px/s and carries
 `Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, up to two chat bubbles with a tail;
 `BubbleArranger` may lift or fold them), a pixel-snapped camera and the interaction areas. Every client starts on the
 level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, 0.5 s after joining: slot = members

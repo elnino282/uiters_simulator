@@ -75,11 +75,13 @@ func _run() -> void:
     _check(_anim() == previous_animation, "Opposing keys preserve idle facing")
     _release_actions()
 
-    # GF-08: the body is a thin strip at the feet (12x6, +1..+7 below the origin), so it stops against objects by the feet.
+    # GF-08: the body is a strip at the feet (12x8, -1..+7 below the origin), so it stops against objects by the feet;
+    # its top stays above the origin, the Y-sort point, so a body stopped below an object is drawn in front of it.
     var foot := player.get_node("CollisionShape2D") as CollisionShape2D
     var foot_box := (foot.shape as RectangleShape2D).size
     _check(is_equal_approx(foot.position.y + foot_box.y / 2.0, 7.0), "The collision box's bottom edge is at +7")
-    _check(foot_box.y <= 6.0, "The collision box is at most 6 px tall (%.0f)" % foot_box.y)
+    _check(foot_box.y <= 8.0, "The collision box is at most 8 px tall (%.0f)" % foot_box.y)
+    _check(foot.position.y - foot_box.y / 2.0 <= -1.0, "The collision box's top edge is at least 1 px above the origin")
     player.position = Vector2(260, 180)
     Input.action_press(&"move_right")
     for step in 30:
