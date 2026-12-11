@@ -1,16 +1,19 @@
-"""deploy/remote/activate.sh and rollback.sh with stand-ins for docker, curl and crontab: a release that fails goes back to
-the one that was live.
+"""deploy/remote/activate.sh and rollback.sh with stand-ins for docker, curl, crontab and sleep: a release that fails goes
+back to the one that was live; players online are told a minute ahead and matches under way may end (OPS-03); a failed
+Cloudflare purge still goes live. deploy/version_web.sh: the Web files carry the version in their names (OPS-01).
 
-The VPS scripts need GNU tools (flock, mv -T, find -printf) and bash 4, so this runs on Linux only (CI). On a Mac:
+The VPS scripts need GNU tools (flock, mv -T, find -printf) and bash 4, so ActivateTests runs on Linux only (CI). On a Mac:
   docker run --rm -v "$PWD":/repo:ro -w /repo python:3.12-slim-bookworm python -B -m unittest tests.test_deploy_activate -v
 """
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,11 +21,13 @@ OLD = "20260101T000000Z-old"
 NEW = "20260102T000000Z-new"
 
 # BAD_UP: releases whose `docker compose up` fails. BAD_HEALTH: releases whose containers never get healthy.
+# A notice to the players still there when the stack is recreated is kept as "$CALLS.notice".
 DOCKER = """#!/usr/bin/env bash
 live="$(basename "$(readlink "$UITERS_APP_DIR/current")")"
 case "$*" in
 	*" up "*)
 		echo "up $live" >> "$CALLS"
+		cp "$UITERS_APP_DIR/data/maintenance.json" "$CALLS.notice" 2>/dev/null || true
 		[[ " $BAD_UP " != *" $live "* ]] || { echo "compose error" >&2; exit 1; } ;;
 	*" ps "*) echo container ;;
 	inspect*) if [[ " $BAD_HEALTH " == *" $live "* ]]; then echo unhealthy; else echo healthy; fi ;;
@@ -33,12 +38,13 @@ for arg in "$@"; do
 	case "$arg" in
 		*/VERSION) basename "$(readlink "$UITERS_APP_DIR/current")" ;;
 		*/ws) printf 101 ;;
+		*/purge_cache) echo '{"success":false,"errors":[{"code":10000,"message":"Authentication error"}]}' ;;
 		*/) echo '<canvas id="canvas">' ;;
 	esac
 done
 """
 CRONTAB = '#!/usr/bin/env bash\n[[ "$1" != - ]] || cat > /dev/null\n'
-SLEEP = "#!/usr/bin/env bash\n"
+SLEEP = '#!/usr/bin/env bash\necho "$1" >> "$CALLS.sleeps"\n'
 
 
 @unittest.skipUnless(sys.platform.startswith("linux"), "the VPS scripts need GNU tools")
@@ -61,9 +67,10 @@ class ActivateTests(unittest.TestCase):
     def _activate(self, bad_up: str = "", bad_health: str = "") -> subprocess.CompletedProcess[str]:
         return self._run("activate.sh", NEW, bad_up=bad_up, bad_health=bad_health)
 
-    def _run(self, script: str, *args: str, bad_up: str = "", bad_health: str = "") -> subprocess.CompletedProcess[str]:
+    def _run(self, script: str, *args: str, bad_up: str = "", bad_health: str = "",
+             extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
         env = os.environ | {"PATH": f"{self.bin}:{os.environ['PATH']}", "UITERS_APP_DIR": str(self.app),
-                            "CALLS": str(self.calls), "BAD_UP": bad_up, "BAD_HEALTH": bad_health}
+                            "CALLS": str(self.calls), "BAD_UP": bad_up, "BAD_HEALTH": bad_health} | (extra_env or {})
         return subprocess.run(["bash", str(ROOT / "deploy/remote" / script), *args], env=env, text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60, check=False)
 
@@ -73,11 +80,70 @@ class ActivateTests(unittest.TestCase):
     def _ups(self) -> list[str]:
         return self.calls.read_text(encoding="utf-8").split("\n")[:-1]
 
+    def _status(self, online: int, matches: int = 0, lessons: int = 0, age: int = 0) -> None:
+        """data/status.json as the server writes it (ServerMaintenance), `age` seconds old."""
+        (self.app / "data").mkdir(exist_ok=True)
+        (self.app / "data" / "status.json").write_text(json.dumps(
+            {"at": int(time.time()) - age, "lessons": lessons, "matches": matches, "online": online},
+            separators=(",", ":")), encoding="utf-8")
+
+    def _sleeps(self) -> list[str]:
+        path = Path(f"{self.calls}.sleeps")
+        return path.read_text(encoding="utf-8").split() if path.exists() else []
+
+    def _notice_at_up(self) -> dict | None:
+        path = Path(f"{self.calls}.notice")
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
     def test_a_good_release_goes_live(self) -> None:
         result = self._activate()
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(self._live(), NEW)
         self.assertEqual(self._ups(), [f"up {NEW}"])
+        self.assertIn("no recent status from a live server", result.stdout)
+        self.assertEqual(self._sleeps(), [])
+
+    def test_players_online_are_told_a_minute_ahead(self) -> None:
+        self._status(online=2)
+        before = int(time.time())
+        result = self._activate()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(self._live(), NEW)
+        notice = self._notice_at_up()
+        self.assertIsNotNone(notice, "the notice is written before the stack is recreated")
+        # The server reads the file every 5 s, so the wait is 5 s longer than the minute each player is told ahead.
+        self.assertTrue(before + 65 <= notice["at"] <= int(time.time()) + 65, notice)
+        self.assertIn("tải lại trang", notice["text"])
+        self.assertEqual(self._sleeps(), ["65"])
+        self.assertFalse((self.app / "data" / "maintenance.json").exists(), "the notice is removed afterwards")
+
+    def test_matches_under_way_may_end_first(self) -> None:
+        self._status(online=2, matches=1, lessons=1)
+        result = self._run("activate.sh", NEW, extra_env={"UITERS_MATCH_WAIT": "15"})
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(self._sleeps(), ["65", "5", "5", "5"])
+        self.assertIn("waiting for 1 match(es) and 1 lesson(s) to end", result.stdout)
+        self.assertIn("still under way after 15s: going on", result.stdout)
+        self.assertEqual(self._live(), NEW)
+
+    def test_nobody_online_or_an_old_status_means_no_notice(self) -> None:
+        for status in ({"online": 0}, {"online": 3, "age": 600}):
+            with self.subTest(**status):
+                self._status(**status)
+                Path(f"{self.calls}.sleeps").unlink(missing_ok=True)
+                result = self._activate()
+                self.assertEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(self._sleeps(), [])
+                self.assertIsNone(self._notice_at_up())
+
+    def test_a_failed_cache_purge_still_goes_live(self) -> None:
+        (self.app / ".env").write_text("CF_ZONE_ID=zone\nCF_PURGE_TOKEN=wrong\n", encoding="utf-8")
+        result = self._activate()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(self._live(), NEW)
+        self.assertIn("WARNING: Cloudflare cache purge FAILED", result.stdout)
+        self.assertIn("Authentication error", result.stdout)
+        self.assertNotIn("wrong", result.stdout, "the token is never logged")
 
     def test_a_compose_error_rolls_back(self) -> None:
         result = self._activate(bad_up=NEW)
@@ -121,6 +187,61 @@ class ActivateTests(unittest.TestCase):
         result = self._rollback(bad_up=OLD)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self._live(), NEW, result.stdout)
+
+
+# The parts of a "Web Hosted" export that matter here (Godot 4.7.2's page and file names).
+EXPORT_HTML = """<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<img id="status-splash" src="index.png" alt="">
+<script src="index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"executable":"index","fileSizes":{"index.pck":11,"index.wasm":22},"godotPoolSize":4};
+// The engine's loader script (index.js) did not arrive
+</script>
+"""
+EXPORT_FILES = ["index.wasm", "index.pck", "index.js", "index.audio.worklet.js", "index.audio.position.worklet.js",
+                "index.png", "index.icon.png", "index.apple-touch-icon.png"]
+
+
+class VersionWebTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.web = Path(temp.name)
+        (self.web / "index.html").write_text(EXPORT_HTML, encoding="utf-8")
+        for name in EXPORT_FILES:
+            (self.web / name).write_text(name, encoding="utf-8")
+
+    def _run(self, ver: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["bash", str(ROOT / "deploy/version_web.sh"), str(self.web), ver], text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30, check=False)
+
+    def test_the_page_loads_files_named_by_version(self) -> None:
+        ver = "20261211T120000Z-abc1234"
+        result = self._run(ver)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(sorted(p.name for p in self.web.iterdir()),
+                         sorted(["index.html"] + [f"index.{ver}.{name[len('index.'):]}" for name in EXPORT_FILES]))
+        self.assertEqual((self.web / f"index.{ver}.wasm").read_text(encoding="utf-8"), "index.wasm")
+        html = (self.web / "index.html").read_text(encoding="utf-8")
+        self.assertIn(f'"executable":"index.{ver}"', html)
+        self.assertIn(f'"fileSizes":{{"index.{ver}.pck":11,"index.{ver}.wasm":22}}', html)
+        self.assertIn(f'<script src="index.{ver}.js"></script>', html)
+        self.assertIn(f'href="index.{ver}.icon.png"', html)
+        self.assertIn(f'href="index.{ver}.apple-touch-icon.png"', html)
+        self.assertIn(f'src="index.{ver}.png"', html)
+        self.assertIn("loader script (index.js) did not arrive", html, "only quoted file names change")
+
+    def test_an_unsafe_version_or_an_unknown_page_stops_the_build(self) -> None:
+        self.assertNotEqual(self._run("1.0/../x").returncode, 0)
+        self.assertNotEqual(self._run("a b").returncode, 0)
+        (self.web / "index.html").write_text("<html></html>", encoding="utf-8")
+        self.assertNotEqual(self._run("v1").returncode, 0)
+
+    def test_build_versions_the_files_before_compressing_them(self) -> None:
+        build = (ROOT / "deploy/build.sh").read_text(encoding="utf-8")
+        self.assertIn('bash deploy/version_web.sh "$stage/web" "$ver"', build)
+        self.assertLess(build.index("deploy/version_web.sh \"$stage"), build.index("== precompress"))
 
 
 if __name__ == "__main__":

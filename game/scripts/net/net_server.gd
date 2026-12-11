@@ -26,6 +26,8 @@ extends Node
 ## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login.
 ## Discord linking (PD-105): ServerDiscord links a player's Discord account through DiscordOAuth; Discord's redirect
 ## reaches HttpCallbackServer on `--http-port`, behind Caddy.
+## Deploys (OPS-03): ServerMaintenance reads the deploy's notice beside the database every few seconds; while it is on,
+## every player is told and no match or lesson starts.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -58,6 +60,11 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var client_id: String = ""
 ## The port of HttpCallbackServer (Discord's redirect, PD-105); 0 keeps it closed. Tests set it.
 @export var http_port: int = 0
+## The folder of the deploy's notice and of status.json (ServerMaintenance, OPS-03): the database's folder when the
+## server starts on ready; "" keeps it off (tests set one).
+@export var maintenance_dir: String = ""
+var maintenance: ServerMaintenance
+var _maintenance_timer: Timer
 ## The Discord app (NetConfig.discord_config); tests set it before start().
 var discord_config: Dictionary = {}
 var discord: ServerDiscord
@@ -126,6 +133,7 @@ func _ready() -> void:
 			return
 		dev_login = NetConfig.dev_login(args)
 		db_path = NetConfig.db_path(args)
+		maintenance_dir = db_path.get_base_dir()
 		client_id = NetConfig.google_client_id(args)
 		event_now = NetConfig.event_now(args)
 		dev_mssv = NetConfig.dev_mssv(args)
@@ -230,6 +238,7 @@ func start() -> Error:
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	piano_mail.blocked = moderation.accounts_blocked
 	_start_discord()
+	_start_maintenance()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.account_deletion_requested.connect(_on_account_deletion_requested)
@@ -266,6 +275,8 @@ func stop() -> void:
 		get_tree().process_frame.disconnect(discord.tick)
 	if http != null:
 		http.stop()
+	if _maintenance_timer != null:
+		_maintenance_timer.stop()
 	accounts.close()
 
 
@@ -360,6 +371,33 @@ func _start_discord() -> void:
 		if error != OK:
 			push_error("NetServer: cannot open the HTTP callback port %d (%s)" % [http_port, error_string(error)])
 	print("NetServer: %s, HTTP callback port %s" % [discord.describe(), str(http_port) if http_port > 0 else "closed"])
+
+
+func _start_maintenance() -> void:
+	maintenance = ServerMaintenance.new(maintenance_dir, int(Time.get_unix_time_from_system()))
+	if maintenance_dir.is_empty():
+		return
+	if _maintenance_timer == null:
+		_maintenance_timer = Timer.new()
+		_maintenance_timer.name = "Maintenance"
+		_maintenance_timer.wait_time = ServerMaintenance.CHECK_SECONDS
+		_maintenance_timer.timeout.connect(check_maintenance)
+		add_child(_maintenance_timer)
+	_maintenance_timer.start()
+	check_maintenance()
+
+
+## Every few seconds (OPS-03): while the deploy's notice is on, each logged-in player is told once and no match or
+## lesson starts; then status.json says who is online and what is being played.
+func check_maintenance() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	var on := maintenance.read()
+	match_hub.paused = on
+	classroom.paused = on
+	var peers := login.logged_in_peers()
+	for peer in maintenance.to_tell(peers):
+		lobby.send_announcement(peer, maintenance.message(now), false)
+	maintenance.write_status(now, peers.size(), match_hub.playing(), classroom.lessons())
 
 
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:

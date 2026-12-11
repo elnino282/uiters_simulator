@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Operate the live stack from this Mac (G11). See docs/DEPLOYMENT.md.
-#   deploy/ctl.sh status              what is live, health, resources, releases, backups
+#   deploy/ctl.sh status              what is live, players online, matches, health, resources, releases, backups
 #   deploy/ctl.sh rollback [version]  previous release (or the given one); database is kept
 #   deploy/ctl.sh backup              database backup now
 #   deploy/ctl.sh restore <file>      database from backups/<file> (safety backup first)
