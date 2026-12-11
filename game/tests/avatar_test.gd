@@ -20,6 +20,7 @@ func run_tests() -> void:
 	_test_look()
 	await _test_paperdoll()
 	_test_paperdoll_fit()
+	_test_feet_in_collision_box()
 	await _test_npc_and_remote()
 	_test_majors()
 
@@ -287,6 +288,31 @@ func _test_paperdoll_fit() -> void:
 							poking.append("%s/%s cell %d x%d" % [hat_option.id, id, cell, x])
 							break
 	check(poking.is_empty(), "Nothing pokes above a hat that covers the hair (%d, e.g. %s)" % [poking.size(), poking.slice(0, 4)])
+
+
+## GF-08: the player's collision box is a strip at the feet, so the lowest opaque row of every standing body frame
+## (sheet row + `CELL_OFFSET`) lies inside it.
+func _test_feet_in_collision_box() -> void:
+	var player := (load("res://scenes/player/player.tscn") as PackedScene).instantiate()
+	var foot := player.get_node("CollisionShape2D") as CollisionShape2D
+	var half := (foot.shape as RectangleShape2D).size.y / 2.0
+	var top := foot.position.y - half
+	var bottom := foot.position.y + half
+	player.free()
+	var body := catalog.body.get_image()
+	var outside: Array[String] = []
+	for row in Paperdoll.ROWS:
+		for column in [0, 1]:
+			var lowest := -1
+			for y in Paperdoll.CELL_SIZE.y:
+				for x in Paperdoll.CELL_SIZE.x:
+					if body.get_pixel(column * Paperdoll.CELL_SIZE.x + x, row * Paperdoll.CELL_SIZE.y + y).a > 0.5:
+						lowest = y
+						break
+			var feet := lowest + Paperdoll.CELL_OFFSET.y
+			if lowest < 0 or feet < top or feet > bottom:
+				outside.append("row %d col %d: %.0f" % [row, column, feet])
+	check(outside.is_empty(), "The standing body's feet lie in the collision box (%.0f..%.0f) %s" % [top, bottom, outside])
 
 
 func _test_npc_and_remote() -> void:
