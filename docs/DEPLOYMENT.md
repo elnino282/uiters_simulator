@@ -141,8 +141,8 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
   started a second server that could not listen and never quit.) A ban stops the next login and mutes the player at
   once; there is no kick.
 - Backups are made on the VPS's own disk. `deploy/pull_backups.sh --install` copies them to the Mac every day
-  (`~/Backups/uiters`, nothing deleted there; log `pull.log`) and checks the newest with `PRAGMA integrity_check`. It
-  needs the Mac awake once a day with Tailscale up.
+  (`~/Backups/uiters`, log `pull.log`), checks the newest with `PRAGMA integrity_check` and, only if it passes, keeps the
+  newest 20 there, as the privacy page promises. It needs the Mac awake once a day with Tailscale up.
 
 ## 8. Android
 
