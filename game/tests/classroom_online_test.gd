@@ -4,7 +4,8 @@ extends SceneTreeTest
 ## sits the player there (MINIGAME, the HUD's lobby, the body seated), a second member is refused that seat and sits
 ## next to it (its proxy sits), the lobby fills the class with NPCs drawn on the seats, round 1 plays out with keys
 ## 1–4 on the HUD to the result, and Esc gets up. Seats need the classroom level and a player near them; leaving the
-## level gets a member up. C7: the result says the lesson was saved and lists the leaderboard; the lobby has Sổ điểm.
+## level gets a member up. C7: the result says the lesson was saved and lists the leaderboard; the lobby has Sổ điểm,
+## also when it is asked for over the leaderboard's rate limit (PERF-01).
 ## Audit MG-classroom-02: in a lesson, Esc and the touch Rời lớp open a card that asks again (Ở lại has the focus); in the
 ## lobby Esc leaves at once.
 ## Audit AUD-01: the lesson's sounds. The projector at its start, ting or bụp at each reveal by the player's own answer,
@@ -139,6 +140,21 @@ func run_tests() -> void:
 			return text.begins_with("Buổi đạt") or text.begins_with("Đã qua môn"))), "The lobby's Sổ điểm shows the grade book of the subject")
 	check(_texts(wiring.screen).any(func(text: String) -> bool: return text.begins_with("Tuần này:") and text.contains("hạng 1")),
 			"and A's week: first of the subject")
+	# PERF-01: a grade book asked for over the leaderboard's rate limit still shows (the last board sent comes again).
+	var frozen := RemotePlayer.now()
+	server.scores.uptime = func() -> float: return frozen
+	var a_boards := record(game.net.board_received)
+	for repeat in int(ServerScores.BOARD_BURST) + 1:
+		game.net.request_board(ClassRules.GAME_ID, &"", wiring._grades_subject)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return a_boards.size() == int(ServerScores.BOARD_BURST) + 1),
+			"Grade book requests over the rate limit are still answered")
+	wiring.screen.show_grades({})
+	check(_texts(wiring.screen).has(ClassroomScreen.GRADES_LOADING), "Sổ điểm waits for its board")
+	wiring._request_grades(wiring._grades_subject)
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return _texts(wiring.screen).any(func(text: String) -> bool: return text.begins_with("Tuần này:") and text.contains("hạng 1"))),
+			"and asked for again over the limit, it shows the grade book")
+	server.scores.uptime = RemotePlayer.now
 	# Vào học ngay (audit Sprint 3): A's press reaches the server; B has not asked, so the countdown runs on.
 	var start_now: Button = null
 	for node in wiring.screen.find_children("*", "Button", true, false):

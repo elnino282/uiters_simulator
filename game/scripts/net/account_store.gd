@@ -411,12 +411,17 @@ func best_accuracies(player_id: int, game: String) -> Dictionary:
 
 ## The leaderboard of `game` (and `song_id`) since `since`: each player's best score, highest first (then the
 ## earliest to reach it), at most `limit` rows of {player_id, name, score}.
+## Two steps (audit 2026-12-11, PERF-01): each player's best in one pass, then the earliest round that reached it. A
+## subquery per row had no player index to use and took seconds at a few thousand rounds, on the one server thread.
 func board(game: String, since: int, limit: int, song_id: String = "") -> Array[Dictionary]:
-	var rows := _select("""SELECT s.player_id AS player_id, p.name AS name, MAX(s.score) AS score, MIN(s.created_at) AS first
-		FROM scores s JOIN players p ON p.id = s.player_id
-		WHERE s.game = ? AND s.song_id = ? AND s.created_at >= ? AND s.score = (SELECT MAX(score) FROM scores
-			WHERE player_id = s.player_id AND game = s.game AND song_id = s.song_id AND created_at >= ?)
-		GROUP BY s.player_id ORDER BY score DESC, first ASC, s.player_id ASC LIMIT ?""", [game, song_id, since, since, limit])
+	var rows := _select("""WITH best AS (SELECT player_id, MAX(score) AS score FROM scores
+			WHERE game = ? AND song_id = ? AND created_at >= ? GROUP BY player_id)
+		SELECT b.player_id AS player_id, p.name AS name, b.score AS score, MIN(s.created_at) AS first
+		FROM best b JOIN scores s ON s.player_id = b.player_id AND s.game = ? AND s.song_id = ? AND s.created_at >= ?
+			AND s.score = b.score
+		JOIN players p ON p.id = b.player_id
+		GROUP BY b.player_id ORDER BY score DESC, first ASC, b.player_id ASC LIMIT ?""",
+			[game, song_id, since, game, song_id, since, limit])
 	var out: Array[Dictionary] = []
 	for row: Dictionary in rows:
 		out.append({"player_id": int(row.player_id), "name": str(row.name), "score": int(row.score)})

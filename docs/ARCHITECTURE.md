@@ -352,7 +352,10 @@ client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
 difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
-player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). Accepted rounds may grant items through
+player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). A peer's
+board requests pass a `RateLimit` bucket (three at once, then one a second); one over the limit runs no query and is
+answered with the last board sent to the peer for that game, variant and place, or an empty board
+(`ServerScores.empty_board`), so a screen waiting for its board (the classroom's Sổ điểm) always gets one. Accepted rounds may grant items through
 `ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`). A round the database cannot write is answered
 as a refused one (`Refusal.NOT_SAVED`): no item, no signal. The save answer also carries the details of the
 player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước"), and
