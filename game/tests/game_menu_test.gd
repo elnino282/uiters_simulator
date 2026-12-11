@@ -437,6 +437,10 @@ func _test_settings() -> void:
 		if child is PianoCalibration:
 			calibration = child
 	check(calibration != null and calibration.visible, "Hiệu chỉnh opens the piano's calibration over the menu")
+	await tap_action(&"menu_tab_1")
+	await tap_action(&"menu_tab_4")
+	check(calibration.visible and page.visible and menu.current_tab() == GameMenu.Tab.SETTINGS and not wardrobe.visible,
+			"Keys 1–6 do not leave Cài đặt while the calibration is over it (MENU-01)")
 	calibration.saved.emit(55)
 	await ticks(2)
 	check(not calibration.visible and LocalSettings.new(TEST_SETTINGS).piano_offset_ms() == 55, "Its result is saved on this device")

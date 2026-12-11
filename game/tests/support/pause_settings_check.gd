@@ -5,8 +5,8 @@ extends RefCounted
 
 
 ## Presses Cài đặt on `pause`, open over a match in `game`'s minigame host, and checks that the page shows alone above
-## the match without the account's buttons, that Hiệu ứng at 0 mutes the SFX bus at once, and that Esc closes it back
-## to the pause with the keyboard on Cài đặt. `what` names the game in the messages.
+## the match without the account's buttons, that Hiệu ứng at 0 mutes the SFX bus at once, that keys 1–6 change nothing,
+## and that Esc closes it back to the pause with the keyboard on Cài đặt. `what` names the game in the messages.
 static func check_over_match(test: SceneTreeTest, game: GameShell, pause: Control, what: String) -> void:
 	var menu := game.game_menu
 	var home := menu.get_index()
@@ -24,6 +24,10 @@ static func check_over_match(test: SceneTreeTest, game: GameShell, pause: Contro
 	slider.value = 0
 	test.check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX")), "%s: Hiệu ứng at 0 mutes the sounds at once" % what)
 	slider.value = before
+	for action: StringName in [&"menu_tab_1", &"menu_tab_4", &"menu_tab_6"]:
+		await test.tap_action(action)
+	test.check(menu.visible and page.visible and menu.is_alone() and menu.current_tab() == GameMenu.Tab.SETTINGS
+			and pause.visible, "%s: keys 1, 4 and 6 leave the page over the match as it is (MENU-01)" % what)
 	await test.tap_action(&"pause")
 	test.check(not menu.visible and pause.visible and menu.get_index() == home and not menu.is_alone(),
 			"%s: Esc closes the page back to the pause, and the menu to its place" % what)

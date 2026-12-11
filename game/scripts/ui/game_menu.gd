@@ -193,14 +193,15 @@ func _select(tab: Tab) -> void:
 	_tabs.set_block_signals(false)
 
 
-## Esc closes an open page before anything else sees it (over the map, the map closes itself). Keys 1–6 pick a tab.
+## Esc closes an open page before anything else sees it (over the map, the map closes itself). Keys 1–6 pick a tab;
+## while a page shows alone they do nothing and go no further.
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	var tab := tab_key(event, get_viewport())
 	if tab >= 0:
 		get_viewport().set_input_as_handled()
-		if tab != current_tab():
+		if not _alone and tab != current_tab():
 			tab_requested.emit(tab as Tab)
 		return
 	if not over_map and not event.is_echo() and event.is_action_pressed(&"pause"):
