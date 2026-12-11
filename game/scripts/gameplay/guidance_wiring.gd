@@ -9,6 +9,7 @@ extends RefCounted
 ## level's play spots (PlaySpots): the same "!" and arrow point at the nearest one the player has not stood at, after
 ## the shootout court (PlaySpots.COURT, or the door towards its level) unless the player picks the free tour.
 ## A meeting the player accepted (PD-085) takes the pointer over until it is cleared: set_meet_target.
+## A quest step's door with a guide route (LevelExit.guide_route) hands its waypoints to the pointer (MAP-01).
 
 ## The map just became available (the flag was set by a quest reward).
 signal map_unlocked
@@ -149,6 +150,8 @@ func refresh() -> void:
 	var node := target_node()
 	if _pointer != null:
 		_pointer.target = node
+		_pointer.follower = _player
+		_pointer.set_route(_route_to(node))
 		_pointer.target_height = (node as NPC).interactable.marker_height if node is NPC \
 				else (node as Interactable).marker_height if node is Interactable else LOCATION_MARK_HEIGHT
 	if _hints != null:
@@ -174,6 +177,20 @@ func refresh() -> void:
 		_map.set_locked(not _tracker.state.has_flag(&"map_unlocked"))
 		if was_locked and not _map.locked:
 			map_unlocked.emit()
+
+
+## The waypoints on the way to a quest step's door, in order (MAP-01: the straight line from gate A to Tòa A runs into
+## the hedge by the road and leaves new players stuck); none for a meeting, the tour or other targets.
+func _route_to(node: Node2D) -> Array[Node2D]:
+	var points: Array[Node2D] = []
+	if not (node is LevelExit) or meet_target() != null or _tracker.active_objective() == null:
+		return points
+	var route := (node as LevelExit).guide_route
+	if route != null:
+		for child in route.get_children():
+			if child is Node2D:
+				points.append(child)
+	return points
 
 
 ## Anchors of the landmarks a photo step still accepts (CHAPTER_1 step 4: any of five).

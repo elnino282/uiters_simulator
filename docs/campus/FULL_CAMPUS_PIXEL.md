@@ -55,6 +55,25 @@ godot --path game --script res://tests/tools/capture_campus_pixel.gd            
   `data/campus_3d/building_sprites.json`.
 - `World/GateAArtSet` is hand-editable and kept across rebuilds.
 
+## Guidance waypoints
+
+The quest arrow points in one of 8 directions straight at its target, which can lead into a hedge or a corner. A
+door can carry hand-placed waypoints instead (`LevelExit.guide_route`, MAP-01): while a quest step points at the
+door, the arrow points at the nearest waypoint the player has not passed; within 40 px
+(`ObjectivePointer.WAYPOINT_REACH`) a waypoint and every one before it count as passed, and the door gets its "!"
+once all are behind. Meetings and the play-spot tour ignore them. The only route today leads the first quest from
+gate A to the Tòa A door (`World/GuideRoutes/ToaADoor` in `main.tscn`).
+
+To place or move one:
+- Add `Marker2D` children, in walking order, to a `Node2D` under `World/GuideRoutes` in the hand-owned
+  `scenes/main/main.tscn` (never in the generated `CampusPixelArt.tscn`), and set the door's **Guide Route** to that
+  node. Positions are main-scene pixels; record them in [../CAMPUS_REFERENCE.md](../CAMPUS_REFERENCE.md) as game-only.
+- Put each one where the walk from the previous one is a clear straight line in one of the 8 directions (the
+  player holds the keys the arrow shows: a diagonal for a direction 22.5° to 67.5° from the horizontal), at least
+  about 20 px from trees, lamps and hedges.
+- Check with `python tools/run_godot_suites.py --only guide_route`: a bot holds the arrow's keys from three spots at
+  the guard and must reach the "Vào tòa A" prompt within 25 s without standing still for 1 s.
+
 ## Known limits
 
 - **Building art is generic.** There is no real facade detail; floor counts are estimates. Replace the drafts with
