@@ -34,7 +34,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   from the character creator into UIT, nor for a remembered login, which goes back into its last room): type a display name (2–16 characters,
   remembered in `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character
   code, or **Tạo mã phòng** for a new private room. At most 20 players per room; when the shared room is full the
-  next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. The joined room shows top-left
+  next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. A player whose name
+  someone in UIT already has (case and look-alike letters ignored) lands in `UIT2` the same way; a private room refuses
+  it with "Tên đã có người dùng trong phòng". The joined room shows top-left
   ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
 - Other players appear with their own look and move smoothly (about 150 ms behind), with their name on a tag above
   the head; your own figure shows "Bạn".
@@ -83,10 +85,14 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **Sessions (PD-088):** after each login the server sends that client a random session token and keeps only its
   SHA-256 in the `sessions` table, valid 30 days and extended at each use. The Web build saves the token in
   `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
-  screen; a refused token is forgotten and the login screen opens without an error line. Desktop builds do not save it
+  screen (the connection screen says "Đang đăng nhập…" meanwhile); a refused token is forgotten and the login screen
+  opens without an error line. Desktop builds do not save it
   (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
   session on the server and on the device. Protocol version: see `NetProtocol.VERSION`; server and Web build go out
   together.
+- **No answer (UI-02):** a login, a saved session, a join or a new character that the server does not answer within 15
+  seconds (`OnlineScreensWiring.ANSWER_SECONDS`) gives the screen's buttons back with "Máy chủ chưa trả lời. Thử lại?"
+  (for a saved session, the connection screen's Thử lại and Xem thử trường); an answer that comes later still counts.
 - **Dev login:** `--dev-login` lets anyone log in with a bare name (account `dev:<name>`). Never use it on a server
   other people can reach; a release export ignores it.
 
@@ -341,7 +347,8 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
    message is refused with "Bạn bị tạm khóa chat đến …"; `ban <account> <days>` refuses its next login, and a player
    online is disconnected within a minute and lands on the login screen with "Tài khoản đang bị tạm khóa" (until then
    its friend requests and invitations are refused). `wipe-scores <account> [game]` takes the account off the
-   leaderboards. Reporting the same player again within 10 minutes adds to the open report (one row in `reports`). On
+   leaderboards; with a mistyped game, or an account without scores, it says "Không có điểm nào…" and exits 1. A
+   reporter with 10 open reports is told "Bạn đang có 10 báo cáo chờ xử lý". Reporting the same player again within 10 minutes adds to the open report (one row in `reports`). On
    the VPS the same commands run through `deploy/ctl.sh mod <command>`.
 
 ## 8. Meeting invitations (PD-085, PD-098)

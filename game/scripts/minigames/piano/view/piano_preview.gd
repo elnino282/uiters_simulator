@@ -1,7 +1,8 @@
 class_name PianoPreview
 extends Node
 ## Nghe thử on the song list: ten seconds of a song, from its start or its best known passage, both hands, heard by this
-## player only. stop() or the end fades it out.
+## player only. stop() or the end fades it out. While the list is open its PianoVoices loads the piano's samples in the
+## background, for the play chosen next (PERF-03).
 
 ## The preview began or ended.
 signal changed
@@ -22,6 +23,7 @@ var _voices := PianoVoices.new()
 
 
 func _ready() -> void:
+	_voices.warms = true
 	add_child(_voices)
 	set_process(false)
 
@@ -46,7 +48,7 @@ func play(chart: PianoChart) -> void:
 	while _notes[-1].x >= _end_ms:
 		_notes.pop_back()
 	for note in _notes:
-		_voices.load_sample(note.y)
+		PianoVoices.load_sample(note.y)
 	_origin_ms = int(now_msec.call()) - from
 	set_process(true)
 	changed.emit()

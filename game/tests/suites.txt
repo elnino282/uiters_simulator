@@ -22,7 +22,7 @@ suite | 3 | --fixed-fps 60 --script res://tests/toast_test.gd | Toast and map lo
 suite | 1 | --fixed-fps 60 --script res://tests/photo_view_test.gd | Photo mode view (out of the game flow since G0b)
 suite | 1 | --script res://tests/album_test.gd | Album, photo rules and journal (out of the game flow since G0b)
 suite | 1 | --fixed-fps 60 --script res://tests/bag_screen_test.gd | Bag screen (out of the game flow since G0b)
-suite | 2 | --fixed-fps 60 --script res://tests/net_test.gd | Network spike (server and two clients, G1)
+suite | 2 | --fixed-fps 60 --script res://tests/net_test.gd | Network spike (server and two clients, G1; a deploy's notice, OPS-03)
 suite | 1 | --fixed-fps 60 --script res://tests/net_rooms_test.gd | Rooms (UIT, private codes, full, isolation, G2b)
 suite | 2 | --fixed-fps 60 --script res://tests/net_protocol_test.gd | Protocol version (hello, RPC fingerprint, old build refused and told to reload, PD-082)
 suite | 2 | --fixed-fps 60 --script res://tests/room_screen_test.gd | Room screen, room panel and joining from the shell (G2b)
@@ -154,6 +154,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/parking_area_test.gd | Motorbike
 suite | 1 | --fixed-fps 60 --script res://tests/sports_ground_test.gd | Sports ground overlays (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_b_test.gd | Gate B art set (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/player_day2_test.gd | Player regression
+suite | 2 | --fixed-fps 60 --script res://tests/foot_box_sort_test.gd | Player foot box and Y-sort (GF-08: drawn in front of the props, desks and chairs it walks up to)
 suite | 1 | --fixed-fps 60 --script res://tests/fence_row_test.gd | Fence row regression
 suite | 7 | --fixed-fps 60 --script res://tests/campus_2d_prototype_test.gd | Campus 2D prototype (Phase 02)
 check | 1 | --script res://scripts/campus/campus_reimport_cli.gd -- --dry-run | Campus re-import is up to date

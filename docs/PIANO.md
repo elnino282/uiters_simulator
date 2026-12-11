@@ -27,10 +27,13 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
 - **Giai điệu không đứt:** tới giờ của một nốt mà chưa ai bấm thì đàn kêu nốt đó thật nhỏ (−16 dB); bấm trúng thì nốt vang to lên, không gõ lại.
   Bấm sớm thì tiếng chờ tới 40 ms trước nhịp mới kêu (phím, điểm và chữ HOÀN HẢO/TỐT vẫn hiện ngay). Bấm hụt vẫn nghe tiếng nhỏ nhưng vẫn là Miss.
   Chỉ người đàn nghe tiếng nhỏ; người đứng gần và bạn đàn cùng chỉ nghe nốt bấm trúng.
+- Bấm **Chơi** thì đếm **3-2-1** trên làn trong 2 giây trước khi nốt đầu tới vạch (ít nhất 2 giây từ lúc bấm, kể cả khi độ trễ âm).
 - **Esc** mở tạm dừng riêng của đàn (Figma 99:127); Tiếp tục thì bài lùi lại một chút và đếm 3 nhịp. Chuyển tab, chuyển
   cửa sổ hoặc đưa ứng dụng xuống nền thì bài tự tạm dừng và nhả các phím đang giữ.
 - **Hiệu chỉnh độ trễ** (Figma 98:123, mở từ Tạm dừng): gõ J theo 12 tiếng gõ nhịp; kết quả lưu trên máy (`LocalSettings`, khóa `piano/offset_ms`).
 - Hết bài → **Kết quả** (Figma 59:49): hạng chữ S/A/B/C/D, điểm, kỷ lục, BXH của đúng bài và độ khó đó.
+  Lượt dưới **30 % độ chính xác** không tính: màn ghi "Chưa xong, thử lại" thay cho "Hoàn thành!", không "Kỷ lục mới!", không hạng
+  ở màn Chọn bài, BXH báo "Không tính: dưới 30% chính xác"; server cũng từ chối (không lưu, không ĐRL, không thử thách ngày).
   Đạt hạng **A** trở lên khi online thì mở khóa **Tai nghe**.
 - **Tập câu N** ở màn Kết quả (bài có câu nhạc, chỉ hiện khi có Miss): câu hụt nhiều nhất, hòa thì câu sớm hơn. Game đàn
   mẫu câu đó trước (Nghe mẫu), rồi tới lượt người chơi: cùng độ khó, tốc độ gốc, đếm vào 4 phách. Hết câu: "Trúng X/Y ·
@@ -44,7 +47,7 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   bài báo số thư mới, vào đó mở **Hộp thư (N)**, chọn thư để nghe rồi **Đáp**. Chỉ lưu phím và thời điểm (không chữ, không micro); chỉ gửi cho bạn bè, không gửi
   được khi có chặn; mỗi người tối đa 20 thư chưa nghe; thư tự xóa sau 14 ngày. Không có bảng công khai.
 - Online, mỗi lượt lưu được +2 ĐRL, +1 khi đạt kỷ lục cá nhân, chung trần minigame 20 ĐRL/ngày
-  ([PROGRESSION.md](PROGRESSION.md) §2.2). Piano có 2 thử thách ngày: đàn trọn một bài, đạt 70% chính xác ở một bài.
+  ([PROGRESSION.md](PROGRESSION.md) §2.2). Piano có 2 thử thách ngày: đàn trọn một bài đạt từ 50% chính xác (`min_accuracy`), đạt 70% chính xác ở một bài.
 - Người cùng phòng đang ở trong tòa A **nghe** tiếng đàn (nhỏ hơn) và **thấy** người đàn ngồi, có nốt nhạc và chữ **Đang đàn** trên đầu.
 - **Vỗ tay** (PD-094): bài đàn xong và được lưu thì người đứng trong tòa A thấy thẻ "<tên> vừa đàn xong · Vỗ tay" 10 giây, bấm **V**
   hoặc nút; không mở màn piano nào, không phải xếp hàng. Mỗi người vỗ một lần mỗi bài, hiện icon vỗ tay và dáng giơ tay trên người họ (Cài đặt → Biểu cảm tắt được).
@@ -137,13 +140,17 @@ game/art_source/piano_midi/*.mid + songs.json
 im lặng (đồng hồ audio). Kết quả đo trên Web ở PD-051. Mỗi khung hình chỉ kéo 2 % chỗ lệch, vì vị trí phát nhảy không đều và nốt rơi sẽ giật theo; nốt
 vẽ ở vị trí lẻ, không làm tròn về điểm ảnh gốc. Độ trễ hiệu chỉnh dịch cả việc chấm lẫn vị trí nốt rơi.
 
-**Tiếng.** `PianoVoices` cho tối đa 32 nốt kêu cùng lúc; nốt thứ 33 làm nốt gần hết nhất tắt nhanh (40 ms). `PianoScreen` nạp mọi mẫu âm của
-bài trước khi đồng hồ chạy.
+**Tiếng.** `PianoVoices` cho tối đa 32 nốt kêu cùng lúc; nốt thứ 33 làm nốt gần hết nhất tắt nhanh (40 ms). Mẫu âm nạp (trên Web đăng ký) một lần
+mỗi phiên, dùng chung cho mọi `PianoVoices`; khi màn Chọn bài mở thì nạp dần phần còn lại, mỗi khung một mẫu. `PianoScreen` nạp mẫu nào
+của bài còn thiếu trước khi đồng hồ chạy.
 
 **Điểm.** Perfect 100, Good 50; cứ 10 combo cộng 10 % (tối đa +100 %). Mỗi lần bấm trượt trừ 20 điểm (không xuống dưới 0). Độ chính xác = (Perfect + Good/2) / (tổng nốt + 0,5 × số lần bấm trượt), nên bấm bừa cả bốn phím cho hạng D và gần 0 điểm. Hạng: S ≥ 95 %, A ≥ 85 %, B ≥ 70 %, C ≥ 50 %.
 
 **Server.** Mở lượt chỉ khi người chơi đứng ở đàn trong `level_toa_a` và bài + độ khó tồn tại. Nhận kết quả chỉ khi lượt mở đủ lâu
-(độ dài bài − 2 giây) và các con số khớp nhau (`PianoRules.is_possible`: tổng nốt, combo, điểm trong khoảng cho phép). Lưu vào
+(độ dài bài − 2 giây), các con số khớp nhau (`PianoRules.is_possible`: tổng nốt, combo, điểm trong khoảng cho phép), độ chính xác
+tính lại từ các con số đó đạt `PianoParams.min_counted_accuracy` (30 %, `PianoRules.counts`; dưới đó trả `IMPOSSIBLE`) và mỗi nốt
+trúng (Perfect hoặc Good) là một nốt client đã gửi trong lượt, đúng phím và gần thời điểm của nốt đó trong bài (cửa sổ Good cộng
+độ trễ lớn nhất, `PianoRules.matched_notes`). Lưu vào
 `scores` với `song_id = "<bài>:<độ khó>"`, nên mỗi bài và độ khó có BXH riêng (tuần này / mọi lúc). Server chỉ kiểm tra được
 con số hợp lý, không chứng minh được người chơi thật sự đàn. Câu trả lời BXH kèm `accuracies` (độ chính xác ở lượt điểm cao nhất của
 mọi bài và độ khó) để màn Chọn bài hiện đủ hạng cùng lúc.
@@ -157,10 +164,10 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 ## 5. Test
 
 - `piano_core_test`: mọi beatmap (đủ nguồn, quyền), máy đàn cả thư viện ở ba mức (toàn Perfect, server chấp nhận điểm), đoạn nghe thử, câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ (kể cả khi vị trí phát nhảy không đều), tìm không dấu, lọc và xếp bài.
-- `piano_test`: luồng trong shell: E ở đàn, chọn bài (tìm, yêu thích, xếp, nghe thử, nhớ lựa chọn), chơi, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả,
+- `piano_test`: luồng trong shell: E ở đàn, chọn bài (tìm, yêu thích, xếp, nghe thử, nhớ lựa chọn), chơi, đếm 3-2-1 trước nốt đầu, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả, lượt để bài tự chạy không tính,
   giai điệu không đứt (nốt kêu nhỏ, vang to, bấm sớm, bấm hụt), 32 nốt cùng lúc, hiệu chỉnh và lưu, Đàn tự do (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Tập câu (đúng câu hụt nhiều nhất,
-  nghe mẫu rồi tự tập, không lưu điểm).
-- `piano_relay_test`: mở lượt, từ chối, lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
+  nghe mẫu rồi tự tập, không lưu điểm), mẫu âm nạp một lần mỗi phiên và màn Chọn bài chỉ dựng một lần.
+- `piano_relay_test`: mở lượt, từ chối (cả lượt 0 nốt trúng và 29 %; 30 % thì lưu), lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
   người nghe ra khỏi level, rời phòng, vỗ tay (chỉ sau khi xong bài, một lần, đúng level, hết hạn, đàn lại, chặn).
 - `piano_duet_test`: Song tấu với ba client: mở, vào, từ chối, hủy, chia câu, báo lượt, nốt tới bạn đàn và người nghe, tạm dừng,
   rời giữa chừng và rớt mạng.

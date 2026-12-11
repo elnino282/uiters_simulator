@@ -2,7 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --script res://tests/piano_core_test.gd
 ## G7, PD-051: the piano core without nodes. PianoChart reads the beatmaps and refuses bad text; PianoJudge
 ## grades presses by song time (Perfect, Good, Miss by time, nearest note of the lane, stray presses), keeps the
-## combo and the score; PianoRules gives letters, the score bounds and the server's summary check; PianoClock follows
+## combo and the score; PianoRules gives letters, the score bounds and the server's summary check, with the notes a
+## play sent (SEC-02: matched_notes, PianoScoreGame.fits_play); PianoClock follows
 ## the monotonic clock, pauses, and is steered by the audio clock. PianoLibrary finds and orders the songs of the list and
 ## keeps the favourites and the letters.
 
@@ -17,6 +18,7 @@ func run_tests() -> void:
 	_test_easy()
 	_test_combo_and_score()
 	_test_rules()
+	_test_sent_notes()
 	_test_clock()
 	_test_library()
 
@@ -64,8 +66,9 @@ func _test_charts() -> void:
 
 
 ## A player who hits every note on time, through the real judge: every song and difficulty is all Perfect, the server takes
-## the result, and a song that starts its preview later has notes there.
+## the result with the notes the play sent, and a song that starts its preview later has notes there.
 func _test_every_song_can_be_played() -> void:
+	var game := PianoScoreGame.new()
 	for id in PianoChart.SONG_IDS:
 		var chart := PianoChart.load_song(id)
 		for difficulty in PianoChart.DIFFICULTIES:
@@ -79,6 +82,10 @@ func _test_every_song_can_be_played() -> void:
 			check(judge.is_done() and summary.perfect == chart.note_count(difficulty) and summary.miss == 0 and summary.stray == 0,
 					"%s %s: every note can be a Perfect" % [id, difficulty])
 			check(PianoRules.is_possible(summary, chart.note_count(difficulty), params), "%s %s: and the server takes it" % [id, difficulty])
+			var sent := PackedInt32Array()
+			for note in chart.notes(difficulty):
+				sent.append_array([note.x, note.z])
+			check(game.fits_play(summary, PianoChart.board_key(id, difficulty), {"notes": sent}), "%s %s: with the notes it sent" % [id, difficulty])
 		var from := chart.preview_ms
 		check(chart.notes(PianoChart.DIFFICULTIES[-1]).any(func(note: Vector3i) -> bool: return note.x >= from and note.x < from + PianoPreview.LENGTH_MS),
 				"%s: the preview has something to play" % id)
@@ -247,6 +254,63 @@ func _test_rules() -> void:
 	}
 	for label: String in cases:
 		check(not PianoRules.is_possible(cases[label][0], cases[label][1], PARAMS), "Refused: %s" % label)
+
+
+## SEC-02 (audit 2026-12-11): the hits of a summary must be notes the client sent during the play (PianoScreen sends one
+## for every hit, at the song time before the latency offset is taken off). A real play with an offset and uneven
+## timing is taken; a full combo with no notes, with notes out of time, on other keys, or one note short is refused.
+func _test_sent_notes() -> void:
+	var game := PianoScoreGame.new()
+	var id := &"song_ode_to_joy_v2"
+	var chart := PianoChart.load_song(id)
+	for difficulty: StringName in [&"easy", &"hard"]:
+		var key := PianoChart.board_key(id, difficulty)
+		var params := PianoScreen.EASY_PARAMS if difficulty == &"easy" else PARAMS
+		var notes := chart.notes(difficulty)
+		# A good player 250 ms behind the speakers (the offset), up to 90 ms off each note, missing every 15th note.
+		var offset := 250
+		var judge := PianoJudge.new(notes, params)
+		var sent := PackedInt32Array()
+		judge.judged.connect(func(index: int, grade: PianoJudge.Grade) -> void:
+			if grade != PianoJudge.Grade.MISS:
+				sent.append_array([notes[index].x + offset + ((index * 37) % 181 - 90), notes[index].z]))
+		for index in notes.size():
+			if index % 15 == 7:
+				continue
+			var at := notes[index].x + (index * 37) % 181 - 90
+			judge.advance(at)
+			judge.press(notes[index].y, at)
+		judge.advance(chart.duration_ms + params.good_ms + 1)
+		var real := judge.summary()
+		check(real.perfect > 0 and real.good > 0 and real.miss > 0, "%s: the play has Perfects, Goods and misses (%s)" % [key, real])
+		check(game.is_possible(real, key) and game.fits_play(real, key, {"notes": sent}), "%s: the server takes a real play with its notes" % key)
+		var full := {"total": notes.size(), "perfect": notes.size(), "good": 0, "miss": 0, "stray": 0, "max_combo": notes.size(),
+				"score": PianoRules.best_score(notes.size(), 0, PARAMS), "accuracy": 1.0}
+		check(game.is_possible(full, key), "%s: 100%% Perfect fits the numbers" % key)
+		var exact := PackedInt32Array()
+		for note in notes:
+			exact.append_array([note.x, note.z])
+		check(game.fits_play(full, key, {"notes": exact}), "and is taken with every note sent")
+		check(not game.fits_play(full, key, {"notes": PackedInt32Array()}) and not game.fits_play(full, key, {}), "but refused with no notes")
+		check(not game.fits_play(full, key, {"notes": sent}), "or with the notes of a play that missed some")
+		check(not game.fits_play(full, key, {"notes": exact.slice(0, exact.size() - 2)}), "or one note short")
+		var late := exact.duplicate()
+		var other_key := exact.duplicate()
+		for index in range(0, late.size(), 2):
+			late[index] += 2000
+			other_key[index + 1] += 1
+		check(not game.fits_play(full, key, {"notes": late}), "or with every note 2 s late")
+		check(not game.fits_play(full, key, {"notes": other_key}), "or a semitone off")
+		var twice := exact.slice(0, exact.size() / 2)
+		twice.append_array(exact.slice(0, exact.size() / 2))
+		check(not game.fits_play(full, key, {"notes": twice}), "or with the first half sent twice: a chart note counts once")
+	# The window: the Good window and the largest offset.
+	var song: Array[Vector3i] = [Vector3i(1000, 0, 60), Vector3i(1200, 1, 62), Vector3i(1400, 0, 60)]
+	check_eq(PianoRules.matched_notes(PackedInt32Array([1000, 60, 1200, 62, 1400, 60]), song, 100), 3, "Notes on time each take one")
+	check_eq(PianoRules.matched_notes(PackedInt32Array([1450, 60, 1460, 60]), song, 100), 1, "Two presses near one note take only it")
+	check_eq(PianoRules.matched_notes(PackedInt32Array([1350, 60, 1050, 60]), song, 400), 2, "Sent out of order, both still find a note")
+	check_eq(PianoRules.matched_notes(PackedInt32Array([1000, 61, 1601, 60]), song, 100), 0, "Another key or too far finds none")
+	check_eq(PianoRules.matched_notes(PackedInt32Array([1000, 60, 1200]), song, 100), 1, "A note without its key is left out")
 
 
 func _test_clock() -> void:

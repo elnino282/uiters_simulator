@@ -148,7 +148,6 @@ theme_override_colors/font_color = Color(0.0588, 0.1725, 0.5882, 1)
 text = "Quyền riêng tư"
 
 [node name="Settings" type="Button" parent="."]
-visible = false
 layout_mode = 0
 offset_left = 563.0
 offset_top = 315.0

@@ -6,8 +6,8 @@ extends Control
 ## two buttons: Mở Tủ đồ and Nhận (E or Enter). Several rewards wait in a queue and show one after another. Only a view:
 ## `opened` / `closed` let the shell hold the game, `wardrobe_requested` opens the wardrobe.
 ## Clothes a quest gives (the polo and the cap of the first quest, ONB-03) come without a milestone and with a third
-## button, Mặc ngay (`wear_requested`). E and Enter count only OPEN_GUARD after a reward shows, so the key that closed
-## the dialogue before it does not close the box too (GF-09).
+## button, Mặc ngay (`wear_requested`). E and Enter (also on a focused button) count only OPEN_GUARD after a reward
+## shows, so the key that closed the dialogue before it does not close the box too (GF-09).
 
 signal opened
 signal closed
@@ -115,11 +115,32 @@ func _ready() -> void:
 	buttons.add_child(_ok)
 
 
+## E is always Nhận. Enter and Space press the focused button (A11Y-05: ← then Enter opens the wardrobe); they are Nhận
+## only when no button has the focus. Within OPEN_GUARD the focused button does not see Enter either (GF-09).
 func _input(event: InputEvent) -> void:
-	if visible and not event.is_echo() and (event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept")):
+	if not visible or event.is_echo():
+		return
+	if event.is_action_pressed(&"interact"):
 		get_viewport().set_input_as_handled()
-		if _guard == null or _guard.time_left <= 0.0:
+		if not _guarded():
 			_next()
+	elif event.is_action_pressed(&"ui_accept") and _guarded():
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or event.is_echo() or not event.is_action_pressed(&"ui_accept"):
+		return
+	# A focused button sees ui_accept without marking it handled, so it reaches here too.
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused == null or not is_ancestor_of(focused):
+		get_viewport().set_input_as_handled()
+		_next()
+
+
+## True for OPEN_GUARD after a reward shows.
+func _guarded() -> bool:
+	return _guard != null and _guard.time_left > 0.0
 
 
 ## Adds a reward to the queue: the item definitions, the year badge (0 when no year starts) and the milestone's ĐRL

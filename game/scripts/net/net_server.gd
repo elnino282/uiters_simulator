@@ -27,6 +27,8 @@ extends Node
 ## also ends an online player's connection within a minute (OPS-02).
 ## Discord linking (PD-105): ServerDiscord links a player's Discord account through DiscordOAuth; Discord's redirect
 ## reaches HttpCallbackServer on `--http-port`, behind Caddy.
+## Deploys (OPS-03): ServerMaintenance reads the deploy's notice beside the database every few seconds; while it is on,
+## every player is told and no match or lesson starts.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -59,6 +61,11 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var client_id: String = ""
 ## The port of HttpCallbackServer (Discord's redirect, PD-105); 0 keeps it closed. Tests set it.
 @export var http_port: int = 0
+## The folder of the deploy's notice and of status.json (ServerMaintenance, OPS-03): the database's folder when the
+## server starts on ready; "" keeps it off (tests set one).
+@export var maintenance_dir: String = ""
+var maintenance: ServerMaintenance
+var _maintenance_timer: Timer
 ## The Discord app (NetConfig.discord_config); tests set it before start().
 var discord_config: Dictionary = {}
 var discord: ServerDiscord
@@ -129,6 +136,7 @@ func _ready() -> void:
 			return
 		dev_login = NetConfig.dev_login(args)
 		db_path = NetConfig.db_path(args)
+		maintenance_dir = db_path.get_base_dir()
 		client_id = NetConfig.google_client_id(args)
 		event_now = NetConfig.event_now(args)
 		dev_mssv = NetConfig.dev_mssv(args)
@@ -244,6 +252,7 @@ func start() -> Error:
 	if not get_tree().physics_frame.is_connected(cleanup.tick):
 		get_tree().physics_frame.connect(cleanup.tick)
 	_start_discord()
+	_start_maintenance()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
 	lobby.account_deletion_requested.connect(_on_account_deletion_requested)
@@ -284,6 +293,8 @@ func stop() -> void:
 		get_tree().process_frame.disconnect(discord.tick)
 	if http != null:
 		http.stop()
+	if _maintenance_timer != null:
+		_maintenance_timer.stop()
 	accounts.close()
 
 
@@ -313,6 +324,7 @@ func _open_room(code: String) -> NetRoom:
 		room.bench_submitted.connect(_on_bench_submitted.bind(code))
 		room.piano_session_submitted.connect(piano.session.bind(code))
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
+		room.piano_notes_submitted.connect(scores.notes_heard)
 		room.piano_clap_submitted.connect(piano.clap.bind(code))
 		room.piano_duet_asked.connect(piano_duet.ask.bind(code))
 		match_hub.bind_room(room, code)
@@ -381,6 +393,33 @@ func _start_discord() -> void:
 	print("NetServer: %s, HTTP callback port %s" % [discord.describe(), str(http_port) if http_port > 0 else "closed"])
 
 
+func _start_maintenance() -> void:
+	maintenance = ServerMaintenance.new(maintenance_dir, int(Time.get_unix_time_from_system()))
+	if maintenance_dir.is_empty():
+		return
+	if _maintenance_timer == null:
+		_maintenance_timer = Timer.new()
+		_maintenance_timer.name = "Maintenance"
+		_maintenance_timer.wait_time = ServerMaintenance.CHECK_SECONDS
+		_maintenance_timer.timeout.connect(check_maintenance)
+		add_child(_maintenance_timer)
+	_maintenance_timer.start()
+	check_maintenance()
+
+
+## Every few seconds (OPS-03): while the deploy's notice is on, each logged-in player is told once and no match or
+## lesson starts; then status.json says who is online and what is being played.
+func check_maintenance() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	var on := maintenance.read()
+	match_hub.paused = on
+	classroom.paused = on
+	var peers := login.logged_in_peers()
+	for peer in maintenance.to_tell(peers):
+		lobby.send_announcement(peer, maintenance.message(now), false)
+	maintenance.write_status(now, peers.size(), match_hub.playing(), classroom.lessons())
+
+
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 	await login.login(peer_id, kind, value, func() -> bool: return api != null and api.get_peers().has(peer_id))
 
@@ -421,14 +460,20 @@ func _on_rooms_requested(peer_id: int) -> void:
 	lobby.send_room_info(peer_id, names.size(), names)
 
 
-## The first shared room ("UIT", "UIT2"…) with a place for the peer; "" when all of them are full. The room may not
-## exist yet: the caller opens it.
-func _public_room_for(peer_id: int) -> String:
+## The first shared room ("UIT", "UIT2"…) with a place for the peer and, given its `name`, no other member with that
+## name (RoomRules.is_taken, SEC-04): a second "Huy" goes on to the next shared room. "" when there is none. The room
+## may not exist yet: the caller opens it.
+func _public_room_for(peer_id: int, name: String = "") -> String:
 	for number in range(1, max_public_rooms + 1):
 		var code := RoomRules.public_code(number)
-		if members(code).filter(func(member: int) -> bool: return member != peer_id).size() < max_players:
+		var others := members(code).filter(func(member: int) -> bool: return member != peer_id)
+		if others.size() < max_players and (name.is_empty() or not RoomRules.is_taken(name, _names_of(others))):
 			return code
 	return ""
+
+
+func _names_of(peers: Array) -> PackedStringArray:
+	return PackedStringArray(peers.map(func(member: int) -> String: return _names[member]))
 
 
 func _on_join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool) -> void:
@@ -456,17 +501,17 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 			lobby.send_refused(peer_id, RoomRules.Refusal.BAD_CODE)
 			return
 	else:
-		# The shared room: "UIT", or the first of its overflow rooms with a free place (opened when needed).
-		var free := _public_room_for(peer_id)
+		# The shared room: "UIT", or the first of its overflow rooms with a free place and the name free (opened when
+		# needed).
+		var free := _public_room_for(peer_id, name)
 		if RoomRules.is_valid_name(name) and not free.is_empty():
 			target = free
 			_open_room(target)
 	var others := members(target).filter(func(member: int) -> bool: return member != peer_id)
 	var reason := RoomRules.check_join(name, lobby.room(target) != null, others.size(), max_players)
-	# Two members of a room never share a name (SEC-04); the refusal is BAD_NAME, so the protocol is unchanged.
-	var their_names := PackedStringArray(others.map(func(member: int) -> String: return _names[member]))
-	if reason == RoomRules.Refusal.NONE and RoomRules.is_taken(name, their_names):
-		reason = RoomRules.Refusal.BAD_NAME
+	# Two members of a room never share a name (SEC-04): a private room, or every shared room, already has it.
+	if reason == RoomRules.Refusal.NONE and RoomRules.is_taken(name, _names_of(others)):
+		reason = RoomRules.Refusal.NAME_TAKEN
 	if reason != RoomRules.Refusal.NONE:
 		lobby.send_refused(peer_id, reason)
 		return

@@ -75,11 +75,13 @@ func _run() -> void:
     _check(_anim() == previous_animation, "Opposing keys preserve idle facing")
     _release_actions()
 
-    # GF-08: the body is a thin strip at the feet (12x6, +1..+7 below the origin), so it stops against objects by the feet.
+    # GF-08: the body is a strip at the feet (12x8, -1..+7 below the origin), so it stops against objects by the feet;
+    # its top stays above the origin, the Y-sort point, so a body stopped below an object is drawn in front of it.
     var foot := player.get_node("CollisionShape2D") as CollisionShape2D
     var foot_box := (foot.shape as RectangleShape2D).size
     _check(is_equal_approx(foot.position.y + foot_box.y / 2.0, 7.0), "The collision box's bottom edge is at +7")
-    _check(foot_box.y <= 6.0, "The collision box is at most 6 px tall (%.0f)" % foot_box.y)
+    _check(foot_box.y <= 8.0, "The collision box is at most 8 px tall (%.0f)" % foot_box.y)
+    _check(foot.position.y - foot_box.y / 2.0 <= -1.0, "The collision box's top edge is at least 1 px above the origin")
     player.position = Vector2(260, 180)
     Input.action_press(&"move_right")
     for step in 30:
@@ -100,6 +102,8 @@ func _run() -> void:
     _check(player.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "Player uses the floating motion mode")
     for degrees in [46.0, 44.0]:
         await _check_diagonal_slide(world, degrees)
+
+    await _check_interpolation(world)
 
     # Fractional physics coordinates must not leak into camera coordinates.
     player.position = Vector2(101.25, 103.75)
@@ -194,6 +198,37 @@ func _check_diagonal_slide(world: Node2D, degrees: float) -> void:
         await _tick()
     wall.free()
     await _tick()
+
+
+## GF-02 / GF-04: physics interpolation is on; a door puts the camera on the player at once (LevelHost calls
+## snap_to_target right after place_player), and the nodes moved in _process are not interpolated.
+func _check_interpolation(world: Node2D) -> void:
+    _check(ProjectSettings.get_setting("physics/common/physics_interpolation") == true and physics_interpolation, "Physics interpolation is on")
+    _check(player.is_physics_interpolated_and_enabled() and camera.is_physics_interpolated_and_enabled(), "The player and its camera are interpolated")
+    var facade := LevelFacade.new()
+    facade.player = player as Player
+    facade.camera = camera
+    facade.spawns = Node2D.new()
+    var spawn := Marker2D.new()
+    spawn.name = "far"
+    spawn.position = Vector2(2400, 1800)
+    facade.spawns.add_child(spawn)
+    facade.add_child(facade.spawns)
+    world.add_child(facade)
+    _check(facade.place_player(&"far"), "place_player finds the spawn")
+    camera.call(&"snap_to_target")
+    _check(camera.global_position == spawn.global_position, "The camera is on the spawn right after place_player, before a physics tick")
+    _check(camera.get_screen_center_position() == spawn.global_position, "and so is the view")
+    var campus_camera := PrototypeCamera.new()
+    _check(campus_camera.has_method(&"snap_to_target"), "The campus camera can snap too")
+    campus_camera.free()
+    await _tick()
+    _check(camera.global_position == player.global_position.round(), "It keeps following after the tick")
+    facade.free()
+    for path in ["res://scenes/net/remote_player.tscn", "res://scenes/net/player_proxy.tscn"]:
+        var node := (load(path) as PackedScene).instantiate()
+        _check(node.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF, "%s is moved in _process, not interpolated" % node.name)
+        node.free()
 
 
 func _travel(actions: Array[StringName], ticks: int) -> float:

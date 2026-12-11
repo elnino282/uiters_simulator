@@ -7,9 +7,14 @@ extends Control
 ## Right, for a rated match (G9): the Elo change, the player's rank and the top five of the Elo leaderboard with the
 ## player's own row lit (below the five when outside them). A match against the computer is not rated: the right side
 ## is hidden and one line says so. Esc leaves. A view only: VersusWiring listens to its signals.
+## Under it, for a match against the computer, a line says what is known of its saving (UI-06): only the server's answer
+## says it was saved; with none after CONFIRM_SECONDS it says so, and an answer that comes later still counts. Đấu lại
+## never waits for it, and nothing is sent again.
 
 signal rematch_requested
 signal leave_requested
+
+enum Saving { OFFLINE, WAITING, UNCONFIRMED, SAVED, REFUSED }
 
 const WON := "Thắng!"
 const LOST := "Thua!"
@@ -52,6 +57,9 @@ const SCORE_KEY := "score"
 ## the Godot 4.7.2 Web export dropped the football and badminton results' PackedStringArray overrides (a 7-entry list
 ## like the default, or one holding ""), so their tables fell back to basketball's keys and showed zeros.
 const STAT_KEYS: Array[String] = [SCORE_KEY, "makes/shots", "threes", "dunks", "supers", "steals", "blocks"]
+const CONFIRM_SECONDS := 6.0
+const SAVING_LINES := {Saving.OFFLINE: "Ngoại tuyến · kết quả không lưu", Saving.WAITING: "Đang lưu…",
+		Saving.UNCONFIRMED: "Chưa xác nhận lưu", Saving.SAVED: "Máy chủ đã nhận kết quả"}
 
 ## How each `stat_rows` row reads from a stats dictionary: SCORE_KEY is the side's score, "a/b" reads "a/b", any other
 ## key its count. Another minigame's result (head football, PD-066) sets its own keys and row names in its inherited scene.
@@ -59,6 +67,7 @@ const STAT_KEYS: Array[String] = [SCORE_KEY, "makes/shots", "threes", "dunks", "
 ## The table's rows (node prefixes, one per `stat_keys` entry). An inherited scene that adds a row lists it here.
 @export var stat_rows: Array[String] = STAT_ROWS
 
+var saving := Saving.OFFLINE
 var _elo_colour := ELO_UP
 ## The scene's own line for a match that is not rated.
 var _unrated: String = ""
@@ -136,6 +145,32 @@ func show_unsaved() -> void:
 	(%EloColumn as Control).hide()
 	(%Unrated as Label).text = UNSAVED
 	(%Unrated as Label).show()
+
+
+## Whether the match was sent to the server, whose answer is then awaited. Until this is called the line is hidden.
+func show_sent(sent: bool) -> void:
+	_show_saving(Saving.WAITING if sent else Saving.OFFLINE)
+	if sent:
+		get_tree().create_timer(CONFIRM_SECONDS).timeout.connect(give_up_waiting)
+
+
+## The server's answer (ServerScores.finish_round).
+func show_saved(answer: Dictionary) -> void:
+	_show_saving(Saving.SAVED if bool(answer.get("saved", false)) else Saving.REFUSED)
+	if saving == Saving.REFUSED:
+		(%Saving as Label).text = ShootoutResult.REFUSED.get(int(answer.get("reason", -1)), ShootoutResult.REFUSED_OTHER)
+
+
+func give_up_waiting() -> void:
+	if saving == Saving.WAITING:
+		_show_saving(Saving.UNCONFIRMED)
+
+
+func _show_saving(state: Saving) -> void:
+	saving = state
+	var line := %Saving as Label
+	line.text = SAVING_LINES.get(state, "")
+	line.visible = true
 
 
 ## The two sides' looks [red, green] as the match showed them: their heads beside the chips. Until then (or for a

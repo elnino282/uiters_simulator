@@ -34,5 +34,6 @@ static func step_aside(body: CharacterBody2D, spawn: Vector2, slot: int, taken: 
 			return true
 		if not body.test_move(body.global_transform, move):
 			body.global_position = spawn + move
+			body.reset_physics_interpolation()
 			return true
 	return false

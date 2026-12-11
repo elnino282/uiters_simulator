@@ -2843,7 +2843,7 @@
       },
       "pivot": {
         "x": 8.0,
-        "y": 10.0,
+        "y": 8.0,
         "units": "texture px",
         "scene_scale": [
           1.0,

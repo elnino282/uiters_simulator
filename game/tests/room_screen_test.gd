@@ -100,14 +100,13 @@ func _test_screen() -> void:
 	check_eq((screen.get_node("%OnlineCount") as Label).text, "12/20 người đang chơi", "Shared room count")
 	check_eq((screen.get_node("%OnlineNames") as Label).text, "Minh Anh, Gia Huy, Thu Trang…", "The first three names")
 	check_eq((screen.get_node("%OnlineBar") as ProgressBar).value, 12.0, "The bar shows the count")
-	# SEC-04: the shared room's names are known, so a refused name one of them has is said to be taken; a private
-	# room's are not, so the refusal stays the general one.
-	join_public.pressed.emit()
-	screen.show_refusal(RoomRules.Refusal.BAD_NAME)
-	check_eq(status.text, RoomRules.TAKEN_TEXT, "A name the shared room already has is said to be taken")
+	# SEC-04: the server refuses a name someone in the room has as NAME_TAKEN, so the screen says so in any room; a
+	# BAD_NAME for the same well-formed name keeps the blocked-word text (owner's review of #276).
 	(screen.get_node("%JoinCode") as Button).pressed.emit()
+	screen.show_refusal(RoomRules.Refusal.NAME_TAKEN)
+	check_eq(status.text, "Tên đã có người dùng trong phòng", "A taken name is said to be taken, in a private room too")
 	screen.show_refusal(RoomRules.Refusal.BAD_NAME)
-	check_eq(status.text, RoomRules.NOT_ALLOWED_TEXT, "In a private room the client cannot tell, so the general text stays")
+	check_eq(status.text, RoomRules.NOT_ALLOWED_TEXT, "and a refused one is not")
 	screen.set_room_info(0, PackedStringArray())
 	check_eq((screen.get_node("%OnlineNames") as Label).text, RoomScreen.NOBODY, "An empty room says so")
 	screen.get_parent().free()
@@ -152,6 +151,15 @@ func _test_layout() -> void:
 	for path in ["CardCode/Margin/Stack/CodeHint", "CardCreate/Margin/Stack/CreateHint"]:
 		check((screen.get_node(path) as Label).get_line_count() <= 2, path + " needs at most two lines")
 	check(_fits(screen.get_node("TitleFrame/Heading") as Control), "The heading fits its frame")
+	# Quay lại, Cài đặt (MENU-03) and Đăng xuất: in the corner, clear of the title, their text whole.
+	screen.open("Nguyễn Văn A", true)
+	await ticks(2)
+	var actions := screen.get_node("TopActions") as Control
+	check(SAFE.encloses(actions.get_global_rect()) and not actions.get_global_rect().intersects((screen.get_node("TitleFrame") as Control).get_global_rect()),
+			"The top buttons stay in the corner, clear of the title (%s)" % actions.get_global_rect())
+	for button_name: String in ["Back", "Settings", "Logout"]:
+		var button := screen.get_node("%" + button_name) as Button
+		check(button.is_visible_in_tree() and _fits(button), "Text fits: %s '%s'" % [button_name, button.text])
 	screen.get_parent().free()
 
 

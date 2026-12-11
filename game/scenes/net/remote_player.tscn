@@ -31,7 +31,9 @@ properties/7/spawn = true
 properties/7/replication_mode = 2
 
 [node name="RemotePlayer" type="Node2D"]
+physics_interpolation_mode = 2
 script = ExtResource("1_remote")
+metadata/note = "OFF (GF-02): moved in _process between received snapshots, not by physics ticks."
 
 [node name="Paperdoll" parent="." instance=ExtResource("5_paperdoll")]
 

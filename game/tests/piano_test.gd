@@ -49,16 +49,95 @@ func run_tests() -> void:
 	await _test_play()
 	await _test_pause()
 	await _test_tune()
+	await _test_not_counted()
 	await _test_whole_song()
 	await _test_calibration()
 	await _test_jam()
 	await _test_practise()
 	await _test_note_lengths()
 	await _test_many_notes()
+	await _test_count_in()
+	await _test_samples()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+## Chơi: the song counts 3-2-1 and its first note reaches the keys at least two seconds after the start (MG-piano-03).
+func _test_count_in() -> void:
+	piano.close()
+	await ticks(2)
+	var screen := await _start_play()
+	if screen == null:
+		check(false, "A play starts for the count-in")
+		return
+	var popup := screen.get_node("%Popup") as Label
+	var lanes := screen.get_node("%Lanes") as PianoLanes
+	var first := screen.run.notes[0].x
+	var on_keys := first + screen.offset_ms
+	check(on_keys - screen.song_ms() >= PianoScreen.COUNT_IN_MS, "The first note reaches the keys two seconds or more after Chơi")
+	for step: Array in [[2000, "3"], [1300, "2"], [600, "1"]]:
+		_seek(screen, on_keys - int(step[0]))
+		await ticks(1)
+		check(popup.visible and popup.text == step[1], "The count shows %s %d ms before the first note" % [step[1], step[0]])
+	_seek(screen, on_keys - 10)
+	await ticks(1)
+	check(lanes.song_ms < first, "The first note is not on the keys before the count ends")
+	_seek(screen, on_keys)
+	await ticks(1)
+	check(is_equal_approx(lanes.song_ms, first), "and is on them when it ends")
+	popup.hide()
+	screen.start(PianoRun.full(screen.chart, &"easy"), -80)
+	check_eq(screen.song_ms(), first - 80 - PianoScreen.COUNT_IN_MS, "An offset that draws the notes early starts the song earlier")
+	popup.hide()
+	# A song whose first note comes late: the song marked "keep" (the only one a test may name), its notes moved later.
+	var late := PianoRun.full(PianoChart.load_song(&"song_ode_to_joy_v2"), &"normal")
+	var moved: Array[Vector3i] = []
+	for note: Vector3i in late.notes:
+		moved.append(note + Vector3i(PianoScreen.COUNT_IN_MS + 1000, 0, 0))
+	late.notes = moved
+	screen.start(late, 0)
+	await ticks(1)
+	check(screen.song_ms() == -late.chart.lead_in_ms and not popup.visible, "A song whose first note comes late counts only before it")
+	_seek(screen, late.notes[0].x - PianoScreen.COUNT_IN_MS)
+	await ticks(1)
+	check(popup.visible and popup.text == "3", "from two seconds before it")
+	piano.close()
+	await ticks(2)
+
+
+## PERF-03: the samples are loaded (on the Web registered) once a session, in the background while the song list is open,
+## and the song list is built once.
+func _test_samples() -> void:
+	var expected := range(PianoVoices.LOWEST, PianoVoices.HIGHEST + 1).filter(func(midi: int) -> bool:
+		return ResourceLoader.exists(PianoVoices.SAMPLE_PATH % midi)).size()
+	var menu := await _open_menu()
+	if menu == null:
+		check(false, "The song list opens for the samples")
+		return
+	await ticks(expected + 2)
+	check(PianoVoices.is_warm() and PianoVoices.prepared == expected, "The open song list loads every sample, each once (%d)" % expected)
+	var voices := PianoVoices.new()
+	root.add_child(voices)
+	voices.play(60)
+	voices.queue_free()
+	await tap_action(&"ui_accept")
+	await ticks(2)
+	check(piano.screen is PianoScreen and PianoVoices.prepared == expected, "A play and another PianoVoices load none again")
+	piano._show_menu()
+	await ticks(2)
+	check(piano.screen == menu, "Back to the song list shows the list built before")
+	await _type("zz")
+	piano.close()
+	await ticks(2)
+	check(is_instance_valid(menu) and not menu.is_inside_tree(), "Leaving the piano keeps it")
+	var again := await _open_menu()
+	check(again == menu and menu.shown_songs().size() == PianoChart.SONG_IDS.size() and (menu.get_node("%Search") as LineEdit).text.is_empty(),
+			"and the next visit finds it without the search")
+	check_eq(PianoVoices.prepared, expected, "Nothing was loaded again")
+	piano.close()
+	await ticks(2)
 
 
 func _test_note_lengths() -> void:
@@ -132,8 +211,8 @@ func _test_tune() -> void:
 	var silence := func() -> void:
 		for voice in voices._pool:
 			voice.player.stop()
-	check(screen.run.notes.all(func(note: Vector3i) -> bool: return voices._streams.has(note.z))
-			and screen.run.backing.all(func(note: Vector3i) -> bool: return voices._streams.has(note.y)), "Every sound of the song is loaded before it starts")
+	check(screen.run.notes.all(func(note: Vector3i) -> bool: return PianoVoices.has_sample(note.z))
+			and screen.run.backing.all(func(note: Vector3i) -> bool: return PianoVoices.has_sample(note.y)), "Every sound of the song is loaded before it starts")
 	screen._backing = []
 	var notes := screen.run.notes
 	_seek(screen, notes[0].x - 10)
@@ -484,6 +563,33 @@ func _test_pause() -> void:
 	(pause.get_node("%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(not piano.is_open() and gameplay.modes.is_exploring(), "Rời đàn in the pause leaves the piano")
+
+
+## MG-piano-01: a song left to run without a key does not count: "Chưa xong, thử lại", no record, no letter.
+func _test_not_counted() -> void:
+	var screen := await _start_play()
+	if screen == null:
+		return
+	var key := PianoChart.board_key(screen.chart.song_id, screen.difficulty)
+	var letters := piano.library.letters.duplicate()
+	var finished := record(piano.round_finished)
+	_seek(screen, screen.chart.duration_ms + PianoScreen.TAIL_MS + 10)
+	await ticks(3)
+	var result := piano.screen as PianoResult
+	check(result != null and finished.size() == 1 and float(finished[0][1].accuracy) == 0.0, "A song left to run ends on the result at 0 %")
+	if result == null:
+		return
+	check_eq(str(result.get_node("TitleFrame/Heading").get(&"text")), PianoResult.NOT_COUNTED_TITLE, "which says Chưa xong, thử lại")
+	check(not (result.get_node("%NewRecord") as Control).visible and not piano.best_scores.has(key), "It is no record")
+	check_eq(piano.library.letters, letters, "and gives the song list no letter")
+	check_eq(str(result.board().get_node("%Status").get(&"text")), PianoResult.NOT_COUNTED_FORMAT % 30, "The leaderboard says why it is not counted")
+	result.show_saved({"game": PianoRules.GAME_ID, "saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
+	check_eq(str(result.board().get_node("%Status").get(&"text")), PianoResult.NOT_COUNTED_FORMAT % 30, "and keeps saying it when the server refuses it")
+	check(not PianoRules.counts(0.2999, PARAMS) and PianoRules.counts(0.3, PARAMS) and PianoRules.counts(float(18) / 60.0, PARAMS),
+			"30 % is the floor")
+	(result.get_node("%Leave") as Button).pressed.emit()
+	await ticks(2)
+	check(not piano.is_open(), "Rời đàn leaves the piano")
 
 
 func _test_whole_song() -> void:

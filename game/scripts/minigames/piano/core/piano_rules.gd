@@ -32,6 +32,11 @@ static func letter(value: float, params: PianoParams) -> String:
 	return LETTERS[params.grade_floors.size()]
 
 
+## Whether a play of accuracy `value` counts (is saved and may be a record): at least `min_counted_accuracy`.
+static func counts(value: float, params: PianoParams) -> bool:
+	return value >= params.min_counted_accuracy - 0.00001
+
+
 static func unlocks_headphones(value: float, params: PianoParams) -> bool:
 	return LETTERS.find(letter(value, params)) <= LETTERS.find(HEADPHONES_LETTER)
 
@@ -63,6 +68,37 @@ static func is_possible(summary: Dictionary, total: int, params: PianoParams) ->
 			and int(summary.score) <= perfect * hit_points(PianoJudge.Grade.PERFECT, combo, params) \
 					+ good * hit_points(PianoJudge.Grade.GOOD, combo, params) \
 			and absf(float(summary.get("accuracy", -1.0)) - accuracy(perfect, good, total, int(summary.stray), params)) < 0.01
+
+
+## How many of the notes a client sent during a play ([t_ms, midi, …] in song time, as PianoScreen.note_played gives
+## them) can each be one note of `chart` (t_ms, lane, midi): the same key, at most `window_ms` from the note, each chart
+## note taken once (SEC-02: a summary's hits are refused beyond this). The client sends a note when the judge grades it
+## a hit, at the song time before the player's latency offset is taken off, so the window is the Good window plus the
+## largest offset. Earliest free note first: with one window for every note this takes the most.
+static func matched_notes(sent: PackedInt32Array, chart: Array[Vector3i], window_ms: int) -> int:
+	var times := {}
+	for note in chart:
+		var list: PackedInt32Array = times.get(note.z, PackedInt32Array())
+		list.append(note.x)
+		times[note.z] = list
+	var pairs: Array[Vector2i] = []
+	for index in range(0, sent.size() - 1, 2):
+		pairs.append(Vector2i(sent[index], sent[index + 1]))
+	pairs.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x)
+	var next := {}
+	var matched := 0
+	for pair in pairs:
+		if not times.has(pair.y):
+			continue
+		var list: PackedInt32Array = times[pair.y]
+		var at: int = next.get(pair.y, 0)
+		while at < list.size() and list[at] < pair.x - window_ms:
+			at += 1
+		if at < list.size() and list[at] <= pair.x + window_ms:
+			matched += 1
+			at += 1
+		next[pair.y] = at
+	return matched
 
 
 ## The latency offset of a calibration run: the median of how late each tap was against its click (milliseconds),
