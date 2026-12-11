@@ -83,6 +83,9 @@ static func run(store: AccountStore, args: PackedStringArray, now: int) -> Array
 			var removed := store.wipe_scores(id, game)
 			if removed.is_empty():
 				return [1, "Không xóa được điểm của tài khoản %d" % id]
+			# Nothing matched (a mistyped game, or the wrong account): say so, not "removed 0".
+			if int(removed.scores) + int(removed.ratings) == 0:
+				return [1, "Không có điểm nào của tài khoản %d (%s) để xóa" % [id, game if not game.is_empty() else "mọi trò chơi"]]
 			return [0, "Đã xóa %d lượt chơi và %d hạng đấu của tài khoản %d (%s)" % [int(removed.scores),
 					int(removed.ratings), id, game if not game.is_empty() else "mọi trò chơi"]]
 	return [2, USAGE]
