@@ -4,6 +4,9 @@ extends Node
 ## tools/audio/make_piano_samples.py) on the Piano bus, the calibration tick, and the song's track: a silent stream
 ## whose playback position is the audio clock PianoClock is steered by. Up to VOICES notes sound at once; one more fades
 ## the note closest to its end out quickly. No rules here.
+## The samples are shared by every PianoVoices and kept for the session (PERF-03): each is loaded, and on the Web
+## registered as a sample, once. A PianoVoices with `warms` set (the song list's) loads the ones not loaded yet in the
+## background, one a frame, so that a play rarely has one left to load.
 
 const SAMPLE_PATH := "res://assets/audio/piano/piano_%03d.wav"
 const TICK: AudioStream = preload("res://assets/audio/piano/tick.wav")
@@ -21,13 +24,25 @@ const SWOLLEN_S := 0.15
 const SILENT_DB := 60.0
 ## The silent track is low quality on purpose: only its position matters.
 const TRACK_RATE := 8000
+## The pitches a sample may exist for (MIDI numbers).
+const LOWEST := 0
+const HIGHEST := 127
+
+## Pitch → its sample, or null when there is none: shared, kept for the session.
+static var _samples: Dictionary[int, AudioStream] = {}
+## How many samples were loaded (and on the Web registered) this session (tests).
+static var prepared: int = 0
+## The next pitch the background loading looks at.
+static var _warm_next: int = LOWEST
+
+## Loads the samples not loaded yet, one a frame, while in the tree.
+var warms: bool = false
 
 var _pool: Array[Voice] = []
 ## The number of the last note played.
 var _last_note: int = 0
 var _track: AudioStreamPlayer
 var _tick: AudioStreamPlayer
-var _streams: Dictionary[int, AudioStream] = {}
 
 
 ## One player of the pool and the note it sounds.
@@ -55,13 +70,19 @@ func _ready() -> void:
 	_track = _player()
 	_tick = _player()
 	_tick.stream = TICK
+	set_process(warms and not is_warm())
+
+
+func _process(_delta: float) -> void:
+	if not warms or not warm_one():
+		set_process(false)
 
 
 ## Plays the sample of `midi` for `length_ms` or, at 0, until it rings out. Returns the note's number (for swell()), or
 ## -1 when the song set has no such pitch.
 func play(midi: int, volume_db: float = 0.0, length_ms: int = 0) -> int:
 	load_sample(midi)
-	var stream := _streams[midi]
+	var stream := _samples[midi]
 	if stream == null:
 		return -1
 	var voice := _take_voice()
@@ -108,15 +129,38 @@ func swell(note: int, volume_db: float) -> bool:
 	return false
 
 
-## Loads the sample of `midi` ahead of its first play(), which on the Web would otherwise be late.
-func load_sample(midi: int) -> void:
-	if _streams.has(midi):
+## Loads the sample of `midi` ahead of its first play(), which on the Web would otherwise be late. Once a session.
+static func load_sample(midi: int) -> void:
+	if _samples.has(midi):
 		return
 	var path := SAMPLE_PATH % midi
 	var stream := load(path) as AudioStream if ResourceLoader.exists(path) else null
-	_streams[midi] = stream
-	if stream != null and OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(stream):
+	_samples[midi] = stream
+	if stream == null:
+		return
+	prepared += 1
+	if OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(stream):
 		AudioServer.register_stream_as_sample(stream)
+
+
+static func has_sample(midi: int) -> bool:
+	return _samples.get(midi) != null
+
+
+## Whether every sample has been loaded.
+static func is_warm() -> bool:
+	return _warm_next > HIGHEST
+
+
+## Loads the next sample not loaded yet; false when there was none left.
+static func warm_one() -> bool:
+	while _warm_next <= HIGHEST:
+		var midi := _warm_next
+		_warm_next += 1
+		if not _samples.has(midi) and ResourceLoader.exists(SAMPLE_PATH % midi):
+			load_sample(midi)
+			return true
+	return false
 
 
 func play_tick() -> void:
