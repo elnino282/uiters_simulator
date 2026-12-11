@@ -408,10 +408,18 @@ func _process(delta: float) -> void:
 		_piano_notes.clear()
 	if room == null or not is_online() or (away and not shared_levels.is_shared(level_id)):
 		return
-	_since_send += delta
-	if _since_send >= 1.0 / SEND_RATE:
-		_since_send = 0.0
+	if _send_due(delta):
 		room.send_position(_level_position() if away else room.to_local(player.global_position))
+
+
+## Advances the send clock by `delta`: true when a position is due. The time past the interval is kept (at most one
+## interval), so the client sends SEND_RATE times a second whatever the frame time (audit NET-03).
+func _send_due(delta: float) -> bool:
+	_since_send += delta
+	if _since_send < 1.0 / SEND_RATE:
+		return false
+	_since_send = minf(_since_send - 1.0 / SEND_RATE, 1.0 / SEND_RATE)
+	return true
 
 
 ## The player's position in the coordinates of the interior it is in.
