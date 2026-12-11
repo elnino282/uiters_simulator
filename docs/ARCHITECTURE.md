@@ -611,9 +611,11 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Melodies between friends (PD-096): `PianoJam` records and plays one (`PianoLetter`'s numbers), `PianoMailbox` lists them,
   `PianoMailWiring` talks to `ServerPianoMail` over `NetFriends`; kept in `piano_letters`.
   The song list (`PianoMenu`) shows what `PianoLibrary` (no nodes: search, favourites, order) finds; `PianoWiring` keeps
-  that library between visits, saves the favourites in `LocalSettings` and asks for a board only once a song stays
-  chosen 0.2 s. The board's `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays
-  10 s of a song locally, from its start or the chart's `preview_ms`.
+  that library and the built `PianoMenu` itself between visits (PERF-03), saves the favourites in `LocalSettings` and asks
+  for a board only once a song stays chosen 0.2 s. `PianoVoices` share the samples for the session: each is loaded (on
+  the Web registered) once, and the song list's voices load the rest one a frame while it is open. The board's
+  `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays 10 s of a song locally, from
+  its start or the chart's `preview_ms`.
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
   `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over
