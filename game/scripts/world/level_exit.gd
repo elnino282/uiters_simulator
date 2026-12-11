@@ -15,6 +15,8 @@ signal exit_requested(level_id: StringName, spawn_id: StringName)
 @export var transition: bool = false
 ## True keeps the door shut: E plays `dialogue` (a "closed" line) and the player stays where they are.
 @export var closed: bool = false
+## The UiAudio cue the shell plays when the player goes through (AUD-02): a door thumps; a stair or a lift sets "".
+@export var sound: StringName = &"door"
 
 
 func interact(actor: Node2D) -> void:

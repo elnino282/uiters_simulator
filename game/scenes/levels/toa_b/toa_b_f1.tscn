@@ -153,6 +153,7 @@ prompt = "Xuống tầng G"
 target_level = &"level_toa_b_g"
 target_spawn = &"stair_4"
 transition = true
+sound = &""
 
 [node name="Elevator3Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(496, 96)
@@ -161,6 +162,7 @@ prompt = "Xuống tầng G (Thang máy 3)"
 target_level = &"level_toa_b_g"
 target_spawn = &"elevator_3"
 transition = true
+sound = &""
 
 [node name="Stair3Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(696, 92)
@@ -169,6 +171,7 @@ prompt = "Xuống tầng G"
 target_level = &"level_toa_b_g"
 target_spawn = &"stair_3"
 transition = true
+sound = &""
 
 [node name="Elevator2Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(824, 96)
@@ -177,6 +180,7 @@ prompt = "Xuống tầng G (Thang máy 2)"
 target_level = &"level_toa_b_g"
 target_spawn = &"elevator_2"
 transition = true
+sound = &""
 
 [node name="Stair2Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(960, 92)
@@ -185,6 +189,7 @@ prompt = "Xuống tầng G"
 target_level = &"level_toa_b_g"
 target_spawn = &"stair_2"
 transition = true
+sound = &""
 
 [node name="Elevator1Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1208, 96)
@@ -193,6 +198,7 @@ prompt = "Xuống tầng G (Thang máy 1)"
 target_level = &"level_toa_b_g"
 target_spawn = &"elevator_1"
 transition = true
+sound = &""
 
 [node name="Stair1Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1344, 92)
@@ -201,6 +207,7 @@ prompt = "Xuống tầng G"
 target_level = &"level_toa_b_g"
 target_spawn = &"stair_1"
 transition = true
+sound = &""
 
 [node name="ExitStageCourt" parent="." instance=ExtResource("4_exit")]
 position = Vector2(892, 296)

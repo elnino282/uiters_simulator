@@ -397,6 +397,7 @@ marker_height = 40.0
 target_level = &"level_toa_a_f2"
 target_spawn = &"stair_1"
 transition = true
+sound = &""
 metadata/note = "Stair 1 up to floor 2 (PD-093; owner, chat 2026-12-06: stairs 1 and 3 go up, stair 2 stays closed)."
 
 [node name="Stair2" parent="." instance=ExtResource("19_inspect")]
@@ -414,6 +415,7 @@ marker_height = 40.0
 target_level = &"level_toa_a_f2"
 target_spawn = &"stair_3"
 transition = true
+sound = &""
 metadata/note = "Stair 3 up to floor 2 (PD-093)."
 
 [node name="Pccc1" parent="." instance=ExtResource("19_inspect")]

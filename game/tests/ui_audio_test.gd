@@ -2,14 +2,23 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/ui_audio_test.gd
 ## Audit 2026-11-24: UiAudio (the cues and their streams, one cue per frame by importance, the buttons it watches)
 ## and the shell's events that have a sound: a notice, an item, a finished quest, a door but not the first level.
+## AUD-02: the door's own sound plays when the player goes through it; a stair or a lift has none.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
+## The interiors, whose stairs and lifts are silent.
+const LEVELS: Array[String] = [
+	"res://scenes/levels/toa_a/toa_a_f1.tscn", "res://scenes/levels/toa_a/toa_a_f2.tscn",
+	"res://scenes/levels/toa_b/toa_b_g.tscn", "res://scenes/levels/toa_b/toa_b_f1.tscn",
+	"res://scenes/levels/toa_c/toa_c_f1.tscn", "res://scenes/levels/toa_c/toa_c_f2.tscn",
+	"res://scenes/levels/toa_c/toa_c_f3.tscn", "res://scenes/levels/toa_c_classroom.tscn",
+]
 
 
 func run_tests() -> void:
 	await _test_cues()
 	await _test_buttons()
 	await _test_shell()
+	_test_exit_sounds()
 
 
 func _make(parent: Node) -> UiAudio:
@@ -87,9 +96,27 @@ func _test_shell() -> void:
 	game.gameplay.inventory.give(&"item_student_card")
 	check_eq(audio.played.back(), &"item", "An item chimes, over its own notice")
 	await ticks(1)
+	var campus_door := game.level_host.facade().exit_to(&"level_toa_a")
+	campus_door.exit_requested.emit(campus_door.target_level, campus_door.target_spawn)
+	check_eq(audio.played.back(), &"door", "Going through a campus door thumps at once")
+	await ticks(2)
+	check_eq(game.level_host.facade().level_id, &"level_toa_a", "and the player is in Tòa A")
+	await ticks(1)
+	var count := audio.played.size()
+	var stair := game.level_host.facade().exit_to(&"level_toa_a_f2")
+	check(stair != null and stair.subject_id.begins_with("stair_"), "Tòa A has a stair up (%s)" % [stair.subject_id if stair != null else &""])
+	stair.exit_requested.emit(stair.target_level, stair.target_spawn)
+	for i in 600:
+		if game.level_host.facade().level_id == &"level_toa_a_f2" and not game.scene_transition.is_playing():
+			break
+		await ticks(1)
+	check_eq(game.level_host.facade().level_id, &"level_toa_a_f2", "The stair takes the player up")
+	check(not audio.played.slice(count).has(&"door"), "without a door's thump (played %s)" % [audio.played.slice(count)])
+	await ticks(1)
+	count = audio.played.size()
 	game.level_host.enter(&"level_toa_a", &"entrance")
 	await ticks(2)
-	check_eq(audio.played.back(), &"door", "Going through a door thumps")
+	check(not audio.played.slice(count).has(&"door"), "A level loaded without a door is silent")
 	await ticks(1)
 	var tracker := game.gameplay.quest_tracker
 	for id: StringName in [&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff"]:
@@ -99,3 +126,26 @@ func _test_shell() -> void:
 	check_eq(audio.played.back(), &"quest_done", "and its fanfare sounds over the items of the same frame")
 	game.queue_free()
 	await ticks(2)
+
+
+## Every stair and lift of the interiors is silent; every other exit thumps like a door (AUD-02).
+func _test_exit_sounds() -> void:
+	var stairs := 0
+	var doors := 0
+	for path in LEVELS:
+		var level := (load(path) as PackedScene).instantiate()
+		var nodes: Array[Node] = [level]
+		while not nodes.is_empty():
+			var node: Node = nodes.pop_back()
+			nodes.append_array(node.get_children())
+			if not node is LevelExit:
+				continue
+			var door := node as LevelExit
+			var silent := String(door.subject_id).begins_with("stair_") or String(door.subject_id).begins_with("elevator_")
+			check_eq(door.sound, &"" if silent else &"door", "%s %s" % [path.get_file(), door.name])
+			if silent:
+				stairs += 1
+			else:
+				doors += 1
+		level.free()
+	check(stairs >= 30 and doors >= 8, "The stairs and lifts (%d) and the doors (%d) of the interiors were checked" % [stairs, doors])
