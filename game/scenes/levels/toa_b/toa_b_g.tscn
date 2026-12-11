@@ -480,6 +480,7 @@ prompt = "Lên tầng 1"
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_4"
 transition = true
+sound = &""
 
 [node name="Elevator3Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(496, 116)
@@ -488,6 +489,7 @@ prompt = "Lên tầng 1 (Thang máy 3)"
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_3"
 transition = true
+sound = &""
 
 [node name="Stair3Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(632, 132)
@@ -496,6 +498,7 @@ prompt = "Lên tầng 1"
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_3"
 transition = true
+sound = &""
 
 [node name="Elevator2Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(824, 132)
@@ -504,6 +507,7 @@ prompt = "Lên tầng 1 (Thang máy 2)"
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_2"
 transition = true
+sound = &""
 
 [node name="Stair2Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(960, 132)
@@ -512,6 +516,7 @@ prompt = "Lên tầng 1"
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_2"
 transition = true
+sound = &""
 
 [node name="Elevator1Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1208, 116)
@@ -520,6 +525,7 @@ prompt = "Lên tầng 1 (Thang máy 1)"
 target_level = &"level_toa_b_f1"
 target_spawn = &"elevator_1"
 transition = true
+sound = &""
 
 [node name="Stair1Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1344, 100)
@@ -528,6 +534,7 @@ prompt = "Lên tầng 1"
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_1"
 transition = true
+sound = &""
 
 [node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
 script = ExtResource("1_facade")

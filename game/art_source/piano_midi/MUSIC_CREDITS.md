@@ -11,7 +11,7 @@ Game không dùng bản thu nào: tiếng đàn là mẫu tổng hợp của d�
 |---|---|---|
 | Ode an die Freude | L. v. Beethoven | Phạm vi công cộng |
 | Canon in D | J. Pachelbel | CC BY 3.0 |
-| Fur Elise | L. v. Beethoven | Phạm vi công cộng |
+| Für Elise | L. v. Beethoven | Phạm vi công cộng |
 | Khát Vọng 20 | UIT | Được phép dùng |
 | Happy Birthday to You | Mildred & Patty Hill | Dự án tự ký âm từ nhạc thuộc phạm vi công cộng |
 | Jingle Bells | James Pierpont | Dự án tự ký âm từ nhạc thuộc phạm vi công cộng |
@@ -80,7 +80,7 @@ Game không dùng bản thu nào: tiếng đàn là mẫu tổng hợp của d�
 | Ngày kiểm tra quyền | 2026-12-08 |
 | File nốt | `CanonInD.mid` (sha256 `1358ba07…4ac66515`) |
 
-## Fur Elise
+## Für Elise
 
 | | |
 |---|---|

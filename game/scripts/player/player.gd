@@ -37,6 +37,13 @@ func _notification(what: int) -> void:
         release_move_keys()
 
 
+## Turns to look at `at` without moving (the player faces whom they talk to, GF-06).
+func face_toward(at: Vector2) -> void:
+    var direction := at - global_position
+    if not direction.is_zero_approx():
+        motion_updated.emit(direction, Vector2.ZERO)
+
+
 ## The layered character drawing (G4): apply_look() changes what the player looks like.
 func paperdoll() -> Paperdoll:
     return $Paperdoll as Paperdoll

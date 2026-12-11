@@ -23,7 +23,7 @@ text = "Phản ứng chậm, phung phí thể lực"
 text = "Biết bỏ nhỏ, phạt cầu ngắn"
 
 [node name="Text" parent="LevelPanel/Rows/Hard/Row"]
-text = "Smash nhiều, giữ sức, hay cứu cầu"
+text = "Đập cầu nhiều, giữ sức, hay cứu cầu"
 
 [node name="Rule1" parent="RulesPanel/Rows"]
 text = "· Nhìn ngang · 1 đấu 1 · có biên sân"

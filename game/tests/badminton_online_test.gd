@@ -8,7 +8,8 @@ extends SceneTreeTest
 ## be saved says so. In the shell: Bạn bè 1v1 is open, shows the lobby with badminton's words, the host's Bắt đầu
 ## starts the match on screen, the view follows the server, the pause does not stop it, the result says it was saved
 ## and Đấu lại leads back to the lobby; a connection lost in the lobby leads to Kiểu đấu, one lost in a match to the
-## card that says the match is over; someone who joins second plays the right half.
+## card that says the match is over, and the same once the player goes on offline instead (Xem thử trường); someone who
+## joins second plays the right half.
 
 const COURT := &"loc_badminton_court_1"
 const COURT_AT := Vector2(-2081, -1992)
@@ -41,6 +42,7 @@ func run_tests() -> void:
 	await _test_failed_save()
 	await _test_shell()
 	await _test_shell_connection()
+	await _test_shell_offline()
 	await _test_missed_result()
 	await _test_dropping_is_a_loss()
 	NetTestSupport.cleanup(server, clients.values())
@@ -267,6 +269,8 @@ func _test_shell() -> void:
 	var found := server.match_hub.badminton.match_at("UIT", COURT)
 	var tick := screen.sim.ticks
 	check(await _wait(func() -> bool: return screen.sim.ticks > tick + 30) and absi(screen.sim.ticks - found.sim.ticks) < 30, "The view follows the server")
+	var chip := screen.get_node("%OnlineChip") as Label
+	check(chip.visible and chip.text == VersusHud.DELAY_FORMAT % screen.client.delay_ms() and screen.client.delay_ms() >= 0, "The chip under the strip says the delay (%s)" % chip.text)
 	found.sim.countdown_left = 1
 	await _wait(func() -> bool: return screen.sim.phase == Phase.SERVE or screen.sim.phase == Phase.RALLY)
 	found.sim.put_in_play(Vector2(200, 40), Vector2.ZERO, 1)
@@ -379,6 +383,49 @@ func _test_shell_connection() -> void:
 	var note := screen._pause_menu.get_node("%OnlineNote") as Label
 	check(await _wait(func() -> bool: return note.text == BadmintonWiring.MISSED_FORFEIT), "and, once the server told the result, that the match was lost by the lost connection (%s)" % note.text)
 	check(badminton.screen == screen and screen.gone and (screen._pause_menu.get_node("%Leave") as Button).text == VersusPause.TO_COURT, "on the same card")
+	(screen._pause_menu.get_node("%Leave") as Button).pressed.emit()
+	check(not badminton.is_open() and game.gameplay.modes.is_exploring(), "which leads back to the campus")
+	game.queue_free()
+	await ticks(5)
+
+
+## Xem thử trường after a lost connection (NET-10): no room comes back, so the lobby leads to Kiểu đấu with a notice and
+## the match to the card that says it is over.
+func _test_shell_offline() -> void:
+	var game := await _shell("Bao Chau")
+	var badminton := game.minigames.badminton
+	var said := record(badminton.notice)
+	badminton.open(COURT)
+	badminton._on_mode_chosen(MODE)
+	check(await _wait(func() -> bool: return badminton.screen is VersusLobby), "The player is in a lobby")
+	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
+	check(await _wait(func() -> bool: return game.connection.is_resuming()), "The connection drops")
+	(game.connection_screen.get_node("%Offline") as Button).pressed.emit()
+	check(badminton.screen is BadmintonModeMenu and said.any(func(entry: Array) -> bool: return entry[0] == BadmintonWiring.LOBBY_GONE),
+			"Xem thử trường: the lobby leads to Kiểu đấu, which says why")
+	check((badminton.screen.get_node("%Friend1v1") as Button).disabled, "where Bạn bè 1v1 is closed offline")
+	game.queue_free()
+	await ticks(5)
+	game = await _shell("Bao Tran")
+	badminton = game.minigames.badminton
+	badminton.open(COURT)
+	(badminton.screen.get_node("%Friend1v1") as Button).pressed.emit()
+	await _wait(func() -> bool: return badminton.screen is VersusLobby)
+	_bd("A").open(COURT, MODE)
+	var found := server.match_hub.badminton.match_at("UIT", COURT)
+	await _wait(func() -> bool: return found != null and found.people().size() == 2)
+	_bd("A").set_ready(true)
+	(badminton.screen.get_node("%Ready") as Button).button_pressed = true
+	await _wait(func() -> bool: return found.can_start())
+	(badminton.screen.get_node("%Start") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return badminton.screen is BadmintonVersusScreen), "A match starts")
+	var screen := badminton.screen as BadmintonVersusScreen
+	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
+	check(await _wait(func() -> bool: return game.connection.is_resuming()), "The connection drops")
+	(game.connection_screen.get_node("%Offline") as Button).pressed.emit()
+	check(badminton.screen == screen and screen.gone and not badminton.is_online_match(), "Xem thử trường: the match shows that it is over")
+	check((screen._pause_menu.get_node("%Leave") as Button).visible and (screen._pause_menu.get_node("%Leave") as Button).text == VersusPause.TO_COURT
+			and not (screen._pause_menu.get_node("%Resume") as Button).visible, "with only Về sân")
 	(screen._pause_menu.get_node("%Leave") as Button).pressed.emit()
 	check(not badminton.is_open() and game.gameplay.modes.is_exploring(), "which leads back to the campus")
 	game.queue_free()

@@ -8,12 +8,16 @@ extends BadmintonScreen
 ## Bạn bè 1v1 online (PD-101, start_online): the server runs the match and `client` (BadmintonMatchClient) gives this
 ## screen a match to draw, so the player's seat may be the right one. Nothing here can stop an online match: Esc opens
 ## the pause over a court that plays on (the keys rest meanwhile), and the wiring shows the result when the server sends
-## it. When the other player leaves the match ends and the status line says why.
+## it. When the other player leaves the match ends and the status line says why. The court draws the shuttle and the
+## other player with the client's fading offsets (NET-05), and a chip under the strip says the delay ("Trễ 62 ms") or
+## "Mạng nghẽn", in VersusHud's words.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, level_name, opponent, seconds, points, stars, stats,
 ## opponent_stats, rated}. Plain values only: the wiring sends it to the server.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## Cài đặt in the pause: the wiring passes it on and the shell opens the page over the match (MENU-02).
+signal settings_requested
 
 const PAUSE_SCENE := "res://scenes/minigames/basketball/versus_pause.tscn"
 const HOW_TO_SCENE := "res://scenes/minigames/badminton/badminton_how_to.tscn"
@@ -55,6 +59,7 @@ func _ready() -> void:
 	_pause_menu.connect(&"resume_requested", _resume)
 	_pause_menu.connect(&"leave_requested", leave_requested.emit)
 	_pause_menu.connect(&"how_to_requested", _open_how_to)
+	_pause_menu.connect(&"settings_requested", settings_requested.emit)
 	_how_to.call(&"setup", false)
 	for team in 2:
 		var face := TextureRect.new()
@@ -168,6 +173,8 @@ func _physics_process(delta: float) -> void:
 		return
 	client.advance(0 if menu_open else _buttons() | pressed_between_ticks)
 	pressed_between_ticks = 0
+	court.shuttle_offset = client.shuttle_offset
+	court.athlete_offsets[1 - client.my_seat] = client.opponent_offset
 	court.advance()
 	_update_hud()
 
@@ -197,6 +204,19 @@ func _update_online_hud() -> void:
 	%Banner.text = banner
 	%Banner.visible = not banner.is_empty()
 	%Status.text = status
+	var chip := _chip()
+	(%OnlineChip as Label).text = chip
+	(%OnlineChip as Label).visible = not chip.is_empty()
+	(%OnlineChip as Label).self_modulate = VersusHudBase.HIGHLIGHT if chip == VersusHud.STALLED else Color.WHITE
+
+
+## What the connection's chip says: the delay, or that nothing comes through.
+func _chip() -> String:
+	if opponent_left or sim.phase == BadmintonMatch.Phase.FINISHED:
+		return ""
+	if client.is_stalled():
+		return VersusHud.STALLED
+	return VersusHud.DELAY_FORMAT % client.delay_ms() if client.delay_ms() >= 0 else VersusHud.ONLINE
 
 
 ## A short serve is held toward the net: Phải from the left half, Trái from the right one.

@@ -26,6 +26,18 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
+[node name="MoveLabel" type="Label" parent="Row"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "WASD / mũi tên: Di chuyển"
+
+[node name="MoveGap" type="Control" parent="Row"]
+visible = false
+custom_minimum_size = Vector2(4, 0)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="MapKey" type="Control" parent="Row"]
 layout_mode = 2
 size_flags_vertical = 4

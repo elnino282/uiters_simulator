@@ -15,8 +15,16 @@ extends Node2D
 signal said(text: String)
 signal clapped
 
-## How far behind the newest snapshot the client draws (seconds).
-const INTERP_DELAY := 0.1
+## How far behind the newest snapshot the client draws (seconds): three send intervals, so a late or merged
+## snapshot still leaves one to interpolate towards (audit NET-03).
+const INTERP_DELAY := 0.15
+## Past the newest snapshot, sample() runs on at the velocity of the last two for at most this long (seconds).
+const MAX_EXTRAPOLATION := 0.1
+## A player stands (the walk cycle stops) only once its position has not changed for this long (seconds); a new
+## position after a pause this long counts as a start from standing (push_snapshot).
+const STAND_SECONDS := 0.15
+## On such a start the standing position is put back this long before the new one (one send interval, seconds).
+const RESTART_LEAD := 0.05
 ## Snapshots kept for interpolation.
 const MAX_SNAPSHOTS := 16
 
@@ -81,6 +89,9 @@ var hand: int = 0
 
 ## [time_seconds, position] pairs, oldest first (clients only).
 var _snapshots: Array = []
+## A repeat of the newest snapshot came in: the player stands there, so sample() does not run on past it.
+var _repeated: bool = false
+var _walk := WalkHold.new()
 
 @onready var _sprite: Paperdoll = $Paperdoll
 @onready var _overhead: OverheadLabels = $OverheadLabels
@@ -88,6 +99,10 @@ var _snapshots: Array = []
 
 func _ready() -> void:
 	position = net_position
+	if _is_server():
+		# Nobody looks at the server's players: their drawing does not animate there.
+		_sprite.process_mode = Node.PROCESS_MODE_DISABLED
+		_overhead.process_mode = Node.PROCESS_MODE_DISABLED
 	_overhead.set_display_name(display_name)
 	_overhead.set_year(year)
 	_apply_look()
@@ -127,13 +142,18 @@ func _apply_look() -> void:
 	_sprite.apply(AvatarLook.from_json(avatar_json, _sprite.catalog))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _is_server() or _snapshots.is_empty():
 		return
+	present(now() - INTERP_DELAY, delta)
+
+
+## Draws the player where it was at time `at`; `delta` is the frame time.
+func present(at: float, delta: float) -> void:
 	var before := position
-	position = sample(now() - INTERP_DELAY)
-	var moved := position - before
-	_sprite.update_motion(moved, moved)
+	position = sample(at)
+	var step := _walk.step(position - before, delta)
+	_sprite.update_motion(step, step / maxf(delta, 0.001))
 
 
 ## Server side: replicates this player (spawn and position) to `peer_id`, or stops. Rooms use it to show players only
@@ -142,14 +162,26 @@ func set_visible_to(peer_id: int, on: bool) -> void:
 	($Synchronizer as MultiplayerSynchronizer).set_visibility_for(peer_id, on)
 
 
-## Adds a snapshot received at time `at` (seconds).
+## Adds a snapshot received at time `at` (seconds). The server sends the position every interval, also when it has
+## not changed: a repeat is not stored (two equal snapshots would make the player stand between them). A new position
+## after a longer pause puts the standing one back RESTART_LEAD earlier, so the player starts walking then and does not
+## slide over the whole pause.
 func push_snapshot(at: float, where: Vector2) -> void:
+	if not _snapshots.is_empty():
+		var last: Array = _snapshots[-1]
+		if last[1] == where:
+			_repeated = true
+			return
+		if at - float(last[0]) > STAND_SECONDS:
+			_snapshots.append([at - RESTART_LEAD, last[1]])
+	_repeated = false
 	_snapshots.append([at, where])
 	while _snapshots.size() > MAX_SNAPSHOTS:
 		_snapshots.pop_front()
 
 
-## The interpolated position at time `at`: the first snapshot before them all, the last after them all.
+## The interpolated position at time `at`: the first snapshot before them all; after them all, the last one moved on
+## at the velocity of the last two for at most MAX_EXTRAPOLATION (not once a repeat said the player stands).
 func sample(at: float) -> Vector2:
 	if _snapshots.is_empty():
 		return net_position
@@ -161,7 +193,15 @@ func sample(at: float) -> Vector2:
 			var t0 := float(_snapshots[i - 1][0])
 			var weight := 0.0 if is_equal_approx(t1, t0) else (at - t0) / (t1 - t0)
 			return (_snapshots[i - 1][1] as Vector2).lerp(_snapshots[i][1], weight)
-	return _snapshots[-1][1]
+	var last_at := float(_snapshots[-1][0])
+	var last: Vector2 = _snapshots[-1][1]
+	if _repeated or _snapshots.size() < 2:
+		return last
+	var span := last_at - float(_snapshots[-2][0])
+	if span <= 0.0:
+		return last
+	var velocity := (last - (_snapshots[-2][1] as Vector2)) / span
+	return last + velocity * minf(at - last_at, MAX_EXTRAPOLATION)
 
 
 static func now() -> float:
@@ -182,3 +222,19 @@ func _update_visibility() -> void:
 
 func _is_server() -> bool:
 	return is_inside_tree() and multiplayer.has_multiplayer_peer() and multiplayer.is_server()
+
+
+## Keeps the walk cycle going through the short pauses between snapshots (audit NET-03): Paperdoll.update_motion
+## gets the last step again until the position has not changed for STAND_SECONDS. Used by PlayerProxy too.
+class WalkHold extends RefCounted:
+	var _still_for: float = 0.0
+	var _last_step: Vector2 = Vector2.ZERO
+
+	## The step to give Paperdoll.update_motion for a frame of `delta` seconds in which the player moved `moved`.
+	func step(moved: Vector2, delta: float) -> Vector2:
+		if not moved.is_zero_approx():
+			_still_for = 0.0
+			_last_step = moved
+			return moved
+		_still_for += delta
+		return _last_step if _still_for <= STAND_SECONDS else Vector2.ZERO

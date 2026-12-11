@@ -2,7 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/bubble_layout_test.gd
 ## Chat bubbles in a crowd (chat audit A1–A3): BubbleLayout lifts or folds bubbles so none covers another; an
 ## OverheadLabels keeps two bubbles at most, times each by its length, greys the older one's text, draws a tail and folds to
-## "…"; BubbleArranger lays out twenty speakers on one spot; SpawnSpread steps a new member off the spawn.
+## "…"; BubbleArranger lays out twenty speakers on one spot and thins the name tags of a crowd (UI-10); SpawnSpread steps
+## a new member off the spawn.
 
 const OVERHEAD := "res://scenes/ui/overhead_labels.tscn"
 
@@ -12,6 +13,8 @@ func run_tests() -> void:
 	await _test_two_bubbles()
 	await _test_crowd()
 	await _test_priority()
+	_test_shown_names()
+	await _test_name_crowd()
 	await _test_spawn_spread()
 
 
@@ -171,6 +174,90 @@ func _test_priority() -> void:
 	check(hands != null and not alone.has_bubble() and alone.is_processing(), "Without a bubble the hands show alone")
 	alone._process(OverheadLabels.CLAP_SECONDS + 0.1)
 	check(not alone.is_processing(), "and go")
+	holder.free()
+
+
+## The pure choice of name tags: tags apart all show; in a pile the pinned ones and the nearest that cover none.
+func _test_shown_names() -> void:
+	var apart: Array[Rect2] = [Rect2(0, 0, 40, 18), Rect2(100, 0, 40, 18), Rect2(30, 14, 40, 18)]
+	var none: Array[bool] = [false, false, false]
+	var distances_apart: Array[float] = [0.0, 1.0, 2.0]
+	check_eq(BubbleArranger.shown_names(apart, distances_apart, none).count(true), 3, "Tags apart (or touching a little) all show")
+	check(not BubbleArranger.tags_cover(apart[0], apart[2]) and BubbleArranger.tags_cover(Rect2(0, 0, 40, 18), Rect2(10, 5, 40, 18)),
+			"Two tags cover each other past 30% of the smaller one")
+	var pile: Array[Rect2] = []
+	var distances: Array[float] = []
+	var pinned: Array[bool] = []
+	for i in 20:
+		pile.append(Rect2(i % 5 * 3, i % 4 * 2, 40, 18))
+		distances.append(float(i))
+		pinned.append(i == 19)
+	var shown := BubbleArranger.shown_names(pile, distances, pinned)
+	check(shown[19] and shown.count(true) == 1, "A pinned name (a friend, a speaker) shows even furthest off in a pile, over the others")
+	pinned[19] = false
+	shown = BubbleArranger.shown_names(pile, distances, pinned)
+	check(shown[0] and shown.count(true) <= BubbleArranger.MAX_CROWD_NAMES, "Without one the nearest shows, within the limit")
+
+
+## Twenty players in 170×70 px, one a friend and one speaking: the names shown stay under the limit and none covers
+## another past 30% (the 18-bot criterion of UI-10, measured on the tags); the pointer shows a hidden one.
+func _test_name_crowd() -> void:
+	var holder := Node2D.new()
+	root.add_child(holder)
+	var labels: Array = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 17
+	for i in 20:
+		var overhead := (load(OVERHEAD) as PackedScene).instantiate() as OverheadLabels
+		overhead.position = Vector2(200 + rng.randi_range(0, 170), 200 + rng.randi_range(0, 70))
+		holder.add_child(overhead)
+		labels.append(overhead)
+	await ticks(1)
+	for i in labels.size():
+		(labels[i] as OverheadLabels).set_display_name("Nguyễn Văn %d" % i)
+	var me := labels[0] as OverheadLabels
+	var friend := labels[7] as OverheadLabels
+	var speaker := labels[13] as OverheadLabels
+	speaker.say("Chào mọi người")
+	await ticks(1)
+	BubbleArranger.arrange_names(labels, me.global_position, [me, friend])
+	await ticks(1)
+	var shown: Array[Rect2] = []
+	for item in labels:
+		var label := item as OverheadLabels
+		check_eq((label.get_node("Tag") as Label).visible, label.name_shown(), "A hidden name hides its tag")
+		if label.name_shown():
+			shown.append(Rect2((label.get_node("Tag") as Label).global_position, (label.get_node("Tag") as Label).size))
+	check(shown.size() < labels.size(), "A crowd hides some names (%d of %d shown)" % [shown.size(), labels.size()])
+	check(shown.size() <= BubbleArranger.MAX_CROWD_NAMES + 3, "no more than the limit plus the player, a friend and a speaker")
+	var worst := 0.0
+	for i in shown.size():
+		for j in range(i + 1, shown.size()):
+			var smaller := minf(shown[i].get_area(), shown[j].get_area())
+			worst = maxf(worst, shown[i].intersection(shown[j]).get_area() / smaller)
+	check(worst <= 0.3, "No two names shown cover each other past 30%% (worst %.0f%%)" % (worst * 100.0))
+	check(me.name_shown() and friend.name_shown() and speaker.name_shown(), "The player's, a friend's and a speaker's names show")
+	# A hidden one with no other character in front of it where the pointer goes.
+	var hidden: OverheadLabels = null
+	for item in labels:
+		var label := item as OverheadLabels
+		var point := label.global_position + Vector2(0, 16)
+		if not label.name_shown() and not labels.any(func(other: OverheadLabels) -> bool:
+				return other.global_position.y > label.global_position.y and Rect2(other.global_position
+						+ BubbleArranger.REVEAL_BOX.position, BubbleArranger.REVEAL_BOX.size).has_point(point)):
+			hidden = label
+			break
+	BubbleArranger.arrange_names(labels, me.global_position, [me, friend], hidden.global_position + Vector2(0, 16))
+	check(hidden.name_shown(), "The pointer on a character shows its hidden name")
+	var bubble_y := (speaker.get_node("Bubble") as Label).position.y
+	speaker.set_name_hidden(true)
+	check(not speaker.name_shown() and (speaker.get_node("Bubble") as Label).position.y == bubble_y,
+			"A hidden name leaves the bubble where it was")
+	speaker.set_name_hidden(false)
+	for i in labels.size():
+		(labels[i] as OverheadLabels).position = Vector2(40 + i * 90, 400)
+	BubbleArranger.arrange_names(labels, me.global_position, [])
+	check(labels.all(func(label: OverheadLabels) -> bool: return label.name_shown()), "Spread out, every name shows again")
 	holder.free()
 
 

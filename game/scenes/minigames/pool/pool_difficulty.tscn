@@ -29,7 +29,7 @@ text = "Ngắm chuẩn, dùng xoáy, tính bi cái cho cú sau"
 text = "· 8 bi · bạn phá bi · bàn mở sau cú phá"
 
 [node name="Rule2" parent="RulesPanel/Rows"]
-text = "· Bi đầu vào lỗ quyết định trơn hay sọc"
+text = "· Vào bi một nhóm: nhận nhóm đó"
 
 [node name="Rule3" parent="RulesPanel/Rows"]
 text = "· Lỗi: đối thủ đặt bi cái ở đâu cũng được"

@@ -44,7 +44,7 @@ text = "TRẮNG"
 text = "Điểm"
 
 [node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Shots/Cells"]
-text = "Perfect / lần chạm"
+text = "Hoàn hảo / lần chạm"
 
 [node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Threes/Cells"]
 text = "Ăn điểm trực tiếp"
@@ -53,7 +53,7 @@ text = "Ăn điểm trực tiếp"
 text = "Tự đánh hỏng"
 
 [node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Supers/Cells"]
-text = "Smash"
+text = "Đập cầu"
 
 [node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Steals/Cells"]
 text = "Cứu cầu"
