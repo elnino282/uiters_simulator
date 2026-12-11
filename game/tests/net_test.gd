@@ -35,7 +35,9 @@ func _test_config() -> void:
 	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "https:", "game.example"), "wss://game.example/ws", "same-origin on https is wss")
 	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "http:", "localhost:8060"), "ws://localhost:8060/ws", "same-origin on http keeps the port")
 	check_eq(NetConfig.resolve_same_origin(NetConfig.SAME_ORIGIN, "", ""), NetConfig.DEFAULT_URL, "same-origin without a page falls back")
-	check_eq(NetConfig.pick_url(PackedStringArray(), "wss://q", NetConfig.SAME_ORIGIN), "wss://q", "The page query still beats same-origin")
+	check_eq(NetConfig.pick_url(PackedStringArray(), "ws://127.0.0.1:9081", NetConfig.SAME_ORIGIN), NetConfig.SAME_ORIGIN, "same-origin ignores the page query")
+	check_eq(NetConfig.pick_url(PackedStringArray(), "ws://127.0.0.1:9081", NetConfig.DEFAULT_URL), "ws://127.0.0.1:9081", "Another setting still takes the page query")
+	check_eq(NetConfig.pick_url(PackedStringArray(["--server", "ws://a:1"]), "ws://127.0.0.1:9081", NetConfig.SAME_ORIGIN), "ws://a:1", "--server still beats same-origin")
 	check_eq(str(ProjectSettings.get_setting(NetConfig.SETTING + ".hosted")), NetConfig.SAME_ORIGIN, "The hosted export asks for same-origin")
 	check_eq(NetConfig.setting_url(), "ws://127.0.0.1:9080", "Without the hosted feature the dev URL stays")
 

@@ -92,7 +92,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 The client picks the first of:
 
 1. the command line: `-- --server ws://HOST:PORT` (desktop);
-2. the page URL of a Web build: `index.html?server=wss://HOST` (Web);
+2. the page URL of a Web build: `index.html?server=wss://HOST` (the "Web" export only: the "Web Hosted" export ignores
+   `?server=` and always uses its own page's `/ws`);
 3. the project setting `uiters/network/server_url`, which is `ws://127.0.0.1:9080` for development.
 
 The server listens on `-- --port N` (default 9080).
