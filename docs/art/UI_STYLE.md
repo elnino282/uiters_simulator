@@ -459,6 +459,9 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   giữ chỗ trước, rồi tới người vừa nói sau cùng; không bong bóng nào đè nút [E] hay dấu chỉ đường. Bong bóng nào đè lên bong bóng đã đặt thì được nâng lên trên nó, cách 2 px, và đuôi kéo thành vạch 1 px xuống
   đầu người nói. Nâng quá 64 px thì thu thành một bong bóng nhỏ "…" ở chỗ cũ. Tên và bong bóng vẽ trên thế giới
   (`z_index` 100), cỡ chữ mặc định của theme (10) vì camera zoom 1.
+- **Tên trong đám đông** (`BubbleArranger`): bảng tên nào bị bảng tên khác che quá 30% thì chỉ giữ tên của mình, của
+  bạn bè, của người đang nói và 6 người gần nhất (không chồng nhau quá 30%); tên khác ẩn hẳn (không dùng alpha, mục 1),
+  bong bóng giữ nguyên chỗ. Trỏ chuột hoặc chạm lên một nhân vật thì tên người đó hiện lại.
 - **Vào phòng**: mọi người bắt đầu ở cùng điểm xuất hiện; người thứ n bước sang ô n quanh đó (`SpawnSpread`: tại chỗ,
   ±36 ngang, hàng dưới cách 24, rồi ±72), bỏ qua ô bị tường chặn và ô đang có người đứng (đợi 0,5 s sau khi vào
   để biết chỗ của người đã ở đó), để tên và bong bóng không chồng lên nhau.
