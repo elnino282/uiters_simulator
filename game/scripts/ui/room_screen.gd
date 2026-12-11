@@ -19,6 +19,10 @@ const WAITING := "Đang vào phòng…"
 const NAME_COUNT := 3
 
 var _busy: bool = false
+## The shared room's names (set_room_info), and the names known to be in the room last asked for: those of the shared
+## room, none for a private one (the client does not know who is in it). A refused name one of them has is taken.
+var _shared_names := PackedStringArray()
+var _asked_names := PackedStringArray()
 
 @onready var _greeting: Label = %Greeting
 @onready var _count: Label = %OnlineCount
@@ -107,6 +111,7 @@ func close() -> void:
 
 ## The shared room's player count and the first few names (from the server).
 func set_room_info(count: int, names: PackedStringArray) -> void:
+	_shared_names = names
 	_count.text = ONLINE_FORMAT % [count, RoomRules.MAX_PLAYERS]
 	var shown := Array(names).slice(0, NAME_COUNT)
 	_names.text = NOBODY if names.is_empty() else ", ".join(shown) + ("…" if names.size() > NAME_COUNT else "")
@@ -115,7 +120,7 @@ func set_room_info(count: int, names: PackedStringArray) -> void:
 
 
 func show_refusal(reason: RoomRules.Refusal) -> void:
-	_status.text = RoomRules.name_refusal_text(_name.text) if reason == RoomRules.Refusal.BAD_NAME else RoomRules.refusal_text(reason)
+	_status.text = RoomRules.name_refusal_text(_name.text, _asked_names) if reason == RoomRules.Refusal.BAD_NAME else RoomRules.refusal_text(reason)
 	_set_busy(false)
 
 
@@ -154,6 +159,7 @@ func _checked_name() -> String:
 func _on_join_public() -> void:
 	var name := _checked_name()
 	if not name.is_empty():
+		_asked_names = _shared_names
 		_set_busy(true)
 		join_requested.emit(name, RoomRules.PUBLIC_CODE)
 
@@ -167,6 +173,7 @@ func _on_join_code() -> void:
 		if not _touch_enabled:
 			_code_input.grab_focus()
 		return
+	_asked_names = PackedStringArray()
 	_set_busy(true)
 	join_requested.emit(name, code())
 
@@ -174,6 +181,7 @@ func _on_join_code() -> void:
 func _on_create() -> void:
 	var name := _checked_name()
 	if not name.is_empty():
+		_asked_names = PackedStringArray()
 		_set_busy(true)
 		create_requested.emit(name, listed())
 

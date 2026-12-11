@@ -44,7 +44,20 @@ func _test_rules() -> void:
 		check(not RoomRules.is_allowed_name(rude, words), "A blocked word is refused: " + rude)
 	for fine in ["Nguyễn Văn A", "Lan", "Thống Nhất", "Hệ Lan", "Lon Bia", "Đinh Mạnh", "Иван"]:
 		check(RoomRules.is_allowed_name(fine, words), "An ordinary name is allowed: " + fine)
+	# Latin letters mixed with look-alike Cyrillic or Greek ones are refused; a name wholly in another script is not.
+	for mixed in ["\u0397uy", "L\u0430n", "Nguy\u0435n V\u0103n", "Anh \u0418\u0432\u0430\u043d"]:
+		check(RoomRules.is_mixed_script(mixed) and not RoomRules.is_allowed_name(mixed, words), "A mixed-script name is refused: " + mixed.c_escape())
+	for whole in ["Иван", "Ηλίας", "さくら", "Nguyễn Văn A", "Đỗ 2026"]:
+		check(not RoomRules.is_mixed_script(whole) and RoomRules.is_allowed_name(whole, words), "A name in one script is allowed: " + whole)
+	# Two members of a room may not share a name after folding (no case, look-alikes as Latin, stretched letters).
+	var room := PackedStringArray(["Lan", "Gia Huy", "Hà"])
+	for same in ["lan", "LAN", "Laan", "GIA HUY", "Gia  Huy", "L\u0430n"]:
+		check(RoomRules.is_taken(RoomRules.clean_name(same), room), "A name folding to a member's is taken: " + same.c_escape())
+	for other in ["Lam", "Hạ", "Ha", "Huy", "Gia Huy 2"]:
+		check(not RoomRules.is_taken(other, room), "A different name is free: " + other)
 	check_eq(RoomRules.name_refusal_text("He thong"), RoomRules.NOT_ALLOWED_TEXT, "A well-formed refused name says why")
+	check_eq(RoomRules.name_refusal_text("\u0397uy"), RoomRules.MIXED_TEXT, "a mixed-script one says it mixes scripts")
+	check_eq(RoomRules.name_refusal_text("lan", room), RoomRules.TAKEN_TEXT, "and one a known member has says it is taken")
 	check_eq(RoomRules.name_refusal_text("x"), RoomRules.refusal_text(RoomRules.Refusal.BAD_NAME), "and a badly formed one gives the form")
 	for reason in [RoomRules.Refusal.BAD_NAME, RoomRules.Refusal.BAD_CODE, RoomRules.Refusal.NO_SUCH_ROOM, RoomRules.Refusal.FULL]:
 		check(not RoomRules.refusal_text(reason).is_empty(), "Every refusal has a message")
@@ -127,6 +140,17 @@ func _test_rooms() -> void:
 	check(await _wait(func() -> bool: return refusals.size() == 5), "A name with a blocked word is refused")
 	check_eq(refusals[4][0] if refusals.size() > 4 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
 	check(net_d.room == null, "D is in no room after refusals")
+	# SEC-04: a name a member of the room has, after folding, is refused (BAD_NAME); a mixed-script name too.
+	net_d.join("LAN", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return refusals.size() == 6), "A's name in capitals is refused in UIT")
+	check_eq(refusals[5][0] if refusals.size() > 5 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	net_d.join("chi", code)
+	check(await _wait(func() -> bool: return refusals.size() == 7), "C's name is refused in C's private room")
+	check_eq(refusals[6][0] if refusals.size() > 6 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	net_d.join("\u0397uy", RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return refusals.size() == 8), "A mixed-script name (Greek Η) is refused")
+	check_eq(refusals[7][0] if refusals.size() > 7 else -1, RoomRules.Refusal.BAD_NAME, "with 'bad name'")
+	check(net_d.room == null, "D is still in no room")
 
 	# A full room (max_players = 3 in this test).
 	var b_counts := record(net_b.member_count_changed)
