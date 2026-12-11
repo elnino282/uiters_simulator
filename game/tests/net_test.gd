@@ -13,6 +13,8 @@ func run_tests() -> void:
 	_test_config()
 	_test_rules()
 	await _test_interpolation()
+	_test_smooth_walk()
+	_test_send_rate()
 	await _test_main_wiring()
 	await _test_network()
 
@@ -61,12 +63,69 @@ func _test_interpolation() -> void:
 	check_eq(node.sample(0.5), Vector2(0, 0), "Before the first snapshot: the first")
 	check(node.sample(1.025).is_equal_approx(Vector2(5, 0)), "Halfway between two snapshots")
 	check(node.sample(1.075).is_equal_approx(Vector2(10, 10)), "Halfway between the next two")
-	check_eq(node.sample(2.0), Vector2(10, 20), "After the last snapshot: the last")
+	# NET-03: past the last snapshot the player runs on at the last velocity (0, 400 px/s), for at most 0.1 s.
+	check(node.sample(1.12).is_equal_approx(Vector2(10, 28)), "After the last snapshot: run on at the last velocity")
+	check(node.sample(2.0).is_equal_approx(Vector2(10, 60)), "Running on stops after MAX_EXTRAPOLATION")
+	node.push_snapshot(1.15, Vector2(10, 20))
+	check_eq(node.sample(2.0), Vector2(10, 20), "A repeated position: the player stands there, no running on")
 	for i in RemotePlayer.MAX_SNAPSHOTS + 5:
-		node.push_snapshot(2.0 + i, Vector2(i, 0))
+		node.push_snapshot(3.0 + i * 0.1, Vector2(i, 0))
 	check_eq(node.sample(0.0), Vector2(5, 0), "Old snapshots are dropped")
-	check(is_equal_approx(RemotePlayer.INTERP_DELAY, 0.1), "Clients draw about 100 ms behind")
+	check(is_equal_approx(RemotePlayer.INTERP_DELAY, 0.15), "Clients draw 150 ms behind (NET-03)")
 	node.free()
+	# A start after standing: the standing position is put back 50 ms before the new one, not where the stop began.
+	var start := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
+	start.push_snapshot(1.0, Vector2(0, 0))
+	start.push_snapshot(1.05, Vector2(0, 0))
+	start.push_snapshot(2.0, Vector2(10, 0))
+	check_eq(start.sample(1.9), Vector2(0, 0), "Standing until just before the new position")
+	check(start.sample(1.975).is_equal_approx(Vector2(5, 0)), "Then walking to it over one send interval")
+	start.free()
+	var hold := RemotePlayer.WalkHold.new()
+	check_eq(hold.step(Vector2(2, 0), 1.0 / 60.0), Vector2(2, 0), "WalkHold passes a move through")
+	for i in 6:
+		hold.step(Vector2.ZERO, 1.0 / 60.0)
+	check_eq(hold.step(Vector2.ZERO, 1.0 / 60.0), Vector2(2, 0), "A pause shorter than STAND_SECONDS keeps the last step")
+	for i in 6:
+		hold.step(Vector2.ZERO, 1.0 / 60.0)
+	check_eq(hold.step(Vector2.ZERO, 1.0 / 60.0), Vector2.ZERO, "A longer pause stands")
+
+
+## NET-03: the server sends the position every 50 ms while it changes only every 67 ms (a player walking at 120 px/s
+## whose sends drift against the server's): drawn INTERP_DELAY behind at 60 fps, the player never stops for a frame
+## after the first 0.2 s and the Paperdoll keeps walking.
+func _test_smooth_walk() -> void:
+	var node := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
+	root.add_child(node)
+	var change := 0.067
+	var syncs := 0
+	var still := 0
+	var not_walking := 0
+	for frame in 121:
+		var t := frame / 60.0
+		while syncs * 0.05 <= t + 0.000001:
+			var at := syncs * 0.05
+			node.push_snapshot(at, Vector2(120.0 * change * floorf(at / change + 0.000001), 0))
+			syncs += 1
+		var before := node.position
+		node.present(t - RemotePlayer.INTERP_DELAY, 1.0 / 60.0)
+		if t > 0.2:
+			still += 1 if node.position.is_equal_approx(before) else 0
+			not_walking += 0 if node.paperdoll().walking else 1
+	check_eq(still, 0, "No frame stands still while walking (NET-03)")
+	check_eq(not_walking, 0, "The Paperdoll walks on every frame (NET-03)")
+	node.free()
+
+
+## NET-03: the client keeps the time past each send interval, so it sends 20 positions a second.
+func _test_send_rate() -> void:
+	for fps: int in [60, 45]:
+		var net := NetClient.new()
+		var sends := 0
+		for frame in fps:
+			sends += 1 if net._send_due(1.0 / fps) else 0
+		check_eq(sends, int(NetClient.SEND_RATE), "%d positions in one second at %d fps" % [int(NetClient.SEND_RATE), fps])
+		net.free()
 
 
 ## game.tscn: the NetClient in the shell gets the campus player and room from the level facade (PD-018), and stays
