@@ -85,6 +85,8 @@ var friends: ServerFriends
 var meets: ServerMeets
 var moderation: ServerModeration
 var piano_mail: ServerPianoMail
+## Drops old letters and expired sessions every hour (DATA-04).
+var cleanup: ServerCleanup
 var daily: ServerDaily
 var drl: ServerDrl
 ## The line every player reads when someone graduates (G12b).
@@ -238,6 +240,9 @@ func start() -> Error:
 	piano_mail = ServerPianoMail.new(lobby.get_node("Friends") as NetFriends, accounts, login,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	piano_mail.blocked = moderation.accounts_blocked
+	cleanup = ServerCleanup.new(accounts)
+	if not get_tree().physics_frame.is_connected(cleanup.tick):
+		get_tree().physics_frame.connect(cleanup.tick)
 	_start_discord()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
@@ -273,6 +278,8 @@ func stop() -> void:
 		get_tree().physics_frame.disconnect(classroom.tick)
 	if moderation != null and get_tree().physics_frame.is_connected(moderation.tick):
 		get_tree().physics_frame.disconnect(moderation.tick)
+	if cleanup != null and get_tree().physics_frame.is_connected(cleanup.tick):
+		get_tree().physics_frame.disconnect(cleanup.tick)
 	if discord != null and get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.disconnect(discord.tick)
 	if http != null:

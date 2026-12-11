@@ -206,6 +206,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerFriends` | the only writer of friendships (PD-058) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
+| `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days and the expired sessions (DATA-04) |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 
@@ -348,6 +349,7 @@ line (`ShootoutResult.challenge_line`).
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
 expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105). Multi-row writes go through `transaction()`.
+`open()` turns on `PRAGMA secure_delete`, so deleted rows (a deleted account's name and student number) are overwritten in the file.
 A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock another connection holds; a
 round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05).
 

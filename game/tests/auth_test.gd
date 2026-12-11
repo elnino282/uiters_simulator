@@ -6,12 +6,16 @@ extends SceneTreeTest
 ## account, one peer per account, refused tokens, and the joined name saved to the account. Accounts from outside UIT
 ## (PD-100): a Gmail, another school's Workspace and an 8-digit Gmail log in with a made-up student number they keep.
 ## Sessions (PD-088): the stored hash and its expiry, a session login after a Google one, a refused session, logout.
+## Old data (DATA-04): the server's hourly cleanup with a fake clock drops old letters and expired sessions, and a
+## deleted account leaves neither its name nor its student number in the database file (secure_delete).
 ## Locks (DATA-05): a write waits for a short transaction of another connection to the same file, and one that waits
 ## too long fails with a warning naming it.
 
 const CLIENT_ID := "test-client.apps.googleusercontent.com"
 const KID := "test-kid"
 const TEST_DB := "user://test_accounts.db"
+const WIPE_DB := "user://test_secure_delete.db"
+const DAY := 86400
 const LOCK_DB := "user://test_accounts_lock.db"
 
 var _private: CryptoKey
@@ -25,6 +29,8 @@ func run_tests() -> void:
 	_test_store()
 	_test_store_lock()
 	_test_session_store()
+	_test_cleanup()
+	_test_secure_delete()
 	await _test_server()
 	await _test_sessions()
 	await _test_guests()
@@ -193,6 +199,8 @@ func _test_server() -> void:
 	server.add_child(keys)
 	root.add_child(server)
 	server.start()
+	check(server.cleanup != null and server.get_tree().physics_frame.is_connected(server.cleanup.tick),
+			"The server ticks its hourly cleanup")
 	var clients: Array = []
 	for branch in ["A", "B", "C"]:
 		var client: Dictionary = NetTestSupport.make_client(self, "Client" + branch)
@@ -299,6 +307,76 @@ func _test_session_store() -> void:
 	store.delete_session(hash)
 	check_eq(store.session_player(hash, 2000), 0, "A deleted session is gone")
 	store.close()
+
+
+## Fifteen days in which nobody sends a letter or logs in: the hourly cleanup alone drops the letters older than 14 days
+## and the expired sessions, and keeps the rest.
+func _test_cleanup() -> void:
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var a := int(store.find_or_create("google:20", "An").id)
+	var b := int(store.find_or_create("google:21", "Binh").id)
+	var start := 1_800_000_000
+	var unix := [start]
+	var cleanup := ServerCleanup.new(store)
+	cleanup.clock = func() -> int: return unix[0]
+	var old := store.add_letter(a, b, "[0,1]", 0, start)
+	var recent := store.add_letter(a, b, "[0,2]", 0, start + 2 * DAY)
+	store.create_session(a, "short".sha256_text(), start + DAY, start)
+	store.create_session(b, "long".sha256_text(), start + 30 * DAY, start)
+	cleanup.tick()
+	store.create_session(a, "brief".sha256_text(), start + 1, start)
+	check_eq(store.session_count(), 3, "The first tick runs at once and keeps what is still valid")
+	unix[0] = start + ServerCleanup.INTERVAL_SECONDS - 1
+	cleanup.tick()
+	check_eq(store.session_count(), 3, "Less than an hour later it does not run again")
+	unix[0] = start + ServerCleanup.INTERVAL_SECONDS
+	cleanup.tick()
+	check_eq(store.session_count(), 2, "An hour later it drops the session that expired meanwhile")
+	while unix[0] < start + 15 * DAY:
+		unix[0] += 600
+		cleanup.tick()
+	check(store.letter(old).is_empty() and not store.letter(recent).is_empty(),
+			"After 15 days the letter older than 14 days is gone and the newer one stays")
+	check(store.session_count() == 1 and store.session_player("long".sha256_text(), unix[0]) == b,
+			"and only the session that has not expired is left")
+	store.close()
+
+
+## A deleted account's name, Google subject and student number are not left in the database file (PRAGMA secure_delete).
+func _test_secure_delete() -> void:
+	var path := ProjectSettings.globalize_path(WIPE_DB)
+	DirAccess.remove_absolute(path)
+	var store := AccountStore.new()
+	store.open(WIPE_DB)
+	var id := int(store.find_or_create("google:wipe-subject-7731", "Quach Thi Wipe").id)
+	store.set_mssv(id, "23529876")
+	# A look and progress as long as real ones: the row the deletion empties shrinks, which leaves old bytes behind
+	# unless SQLite overwrites them.
+	store.set_profile(id, "Quach Thi Wipe", "major_khmt", JSON.stringify({"look": range(40)}))
+	store.set_progress(id, JSON.stringify({"steps": range(60)}))
+	store.create_session(id, "wipe".sha256_text(), 2000, 1000)
+	store.find_or_create("google:22", "Minh")
+	store.close()
+	var secrets := ["Quach Thi Wipe", "wipe-subject-7731", "23529876"]
+	check(secrets.all(func(text: String) -> bool: return _file_has(path, text)), "Before the deletion the file holds them")
+	store = AccountStore.new()
+	store.open(WIPE_DB)
+	check(store.delete_account(id, 1500), "The account is deleted")
+	store.close()
+	check(not secrets.any(func(text: String) -> bool: return _file_has(path, text)),
+			"After delete_account the file holds neither the name, the subject nor the student number")
+	DirAccess.remove_absolute(path)
+
+
+## Whether the file at `path` contains `text` in UTF-8.
+func _file_has(path: String, text: String) -> bool:
+	var bytes := FileAccess.get_file_as_bytes(path).hex_encode()
+	var needle := text.to_utf8_buffer().hex_encode()
+	var at := bytes.find(needle)
+	while at != -1 and at % 2 != 0:
+		at = bytes.find(needle, at + 1)
+	return at != -1
 
 
 ## A Google login hands out a session token; it logs in without Google (and a lost connection picks up with it), moves
