@@ -1,6 +1,6 @@
 class_name DiscordCallbackPage
 extends RefCounted
-## The page the player's browser shows when Discord sends it back to the server (PD-104): the result of the link in
+## The page the player's browser shows when Discord sends it back to the server (PD-105): the result of the link in
 ## Vietnamese, in the colours of privacy.html (UI_STYLE paper and ink), with the way back to the game. The Discord
 ## symbol (white on Blurple, its brand colours) is inline SVG, so the page loads nothing else and looks the same on a
 ## local server and behind Caddy. No script; every value from outside is escaped.

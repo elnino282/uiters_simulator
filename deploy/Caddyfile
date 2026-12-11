@@ -11,7 +11,7 @@
 :80 {
 	log {
 		output stdout
-		# JSON lines without the Discord callback's one-time code and state (PD-104).
+		# JSON lines without the Discord callback's one-time code and state (PD-105).
 		format filter {
 			wrap json
 			fields {
@@ -32,7 +32,7 @@
 		reverse_proxy server:9080
 	}
 
-	# The game server's HTTP port (PD-104): Discord sends the player back here after "Authorize". Only this path is
+	# The game server's HTTP port (PD-105): Discord sends the player back here after "Authorize". Only this path is
 	# routed; /internal/health stays inside the stack. X-Real-IP is the player's address for the per-IP limit.
 	handle /api/auth/discord/callback {
 		header Cache-Control "no-store"

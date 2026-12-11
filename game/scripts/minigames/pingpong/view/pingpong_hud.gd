@@ -1,0 +1,84 @@
+class_name PingpongHud
+extends Control
+## The HUD of the table-tennis match (PD-104): a small plate at the top centre with the score between the two sides'
+## heads and a dot beside the head of the side that serves, and the words of a point under it for a moment.
+## The heads are AthleteHead's. The score lights up when a point is scored. A view only: PingpongScreen tells it what
+## to show.
+
+const POINT_MINE := "Bạn ghi điểm!"
+const POINT_THEIRS := "%s ghi điểm"
+const REASONS := {PingpongMatch.DOUBLE_BOUNCE: "Bóng nảy hai lần", PingpongMatch.OWN_HALF: "Bóng không qua lưới",
+		PingpongMatch.OUT: "Bóng ra ngoài", PingpongMatch.WINNER: "Không đỡ được", PingpongMatch.VOLLEY: "Đánh khi bóng chưa nảy",
+		PingpongMatch.FORFEIT: "Bỏ cuộc"}
+const WON := "Bạn thắng!"
+const LOST := "Bạn thua"
+## The score lights up for this long (seconds) after a point.
+const FLASH_TIME := 0.5
+const FLASH := Color("e5ac69")
+
+## The score is lit (tests).
+var flashing: bool = false
+var _flash: Tween
+
+@onready var _score: OutlineLabel = %Score
+## The other side's name, for the words of a point.
+var _their_name: String = ""
+@onready var _banner: OutlineLabel = %Banner
+@onready var _reason: Label = %Reason
+@onready var _serve: Array[ColorRect] = [%ServeMine, %ServeTheirs]
+@onready var _faces: Array[TextureRect] = [%FaceMine, %FaceTheirs]
+
+
+func show_names(_mine: String, theirs: String) -> void:
+	_their_name = theirs
+
+
+## The two heads beside the names: the player's, then the other side's (a null keeps the place empty).
+func show_faces(mine: Texture2D, theirs: Texture2D) -> void:
+	_faces[0].texture = mine
+	_faces[1].texture = theirs
+
+
+func show_score(mine: int, theirs: int) -> void:
+	_score.text = "%d : %d" % [mine, theirs]
+
+
+## The dot beside the head of the side that serves.
+func show_serve(mine: bool) -> void:
+	_serve[0].self_modulate.a = 1.0 if mine else 0.0
+	_serve[1].self_modulate.a = 0.0 if mine else 1.0
+
+
+## Whether the dot says the player serves (tests).
+func serve_is_mine() -> bool:
+	return _serve[0].self_modulate.a > 0.5
+
+
+func show_point(mine: bool, reason: StringName) -> void:
+	_banner.text = POINT_MINE if mine else POINT_THEIRS % _their_name
+	_reason.text = REASONS.get(reason, "")
+	_banner.show()
+	_reason.show()
+	flashing = true
+	_score.modulate = FLASH
+	if _flash != null:
+		_flash.kill()
+	_flash = create_tween()
+	_flash.tween_property(_score, ^"modulate", Color.WHITE, FLASH_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_flash.tween_callback(func() -> void: flashing = false)
+
+
+func show_end(won: bool) -> void:
+	_banner.text = WON if won else LOST
+	_reason.text = ""
+	_banner.show()
+
+
+func clear_point() -> void:
+	_banner.hide()
+	_reason.hide()
+
+
+## The words on show (tests).
+func status() -> String:
+	return _banner.text if _banner.visible else ""

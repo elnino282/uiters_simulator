@@ -1,4 +1,4 @@
-"""Builds the two 80x80 logo tiles of Cài đặt › Liên kết (PD-104) from the official brand files in
+"""Builds the two 80x80 logo tiles of Cài đặt › Liên kết (PD-105) from the official brand files in
 game/references/brand/, set on the UI's paper colour so the tiles are fully opaque:
 
 - Google: the "Sign in with Google" light square icon button (@4x), unchanged, scaled to 80x80.

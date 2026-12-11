@@ -1,6 +1,6 @@
 class_name ServerDiscord
 extends RefCounted
-## Discord account linking on the server (PD-104), kept out of NetServer like the other Server* helpers. The only
+## Discord account linking on the server (PD-105), kept out of NetServer like the other Server* helpers. The only
 ## writer of `discord_links`.
 ## A logged-in peer asks to link: the server opens a transaction for its account and login session (a random `state`
 ## kept only as its SHA-256, a PKCE verifier, the account's link generation, an op id, ten minutes) and sends the

@@ -23,7 +23,7 @@ var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 var majors: MajorList = preload("res://data/avatar/majors.tres")
 ## Set by NetServer once both exist.
 var progress: ServerProgress
-## Set by NetServer: tells a peer that just logged in whether its Discord account is linked (PD-104).
+## Set by NetServer: tells a peer that just logged in whether its Discord account is linked (PD-105).
 var discord: ServerDiscord
 ## peer → account id, for logged-in peers.
 var _account_of: Dictionary[int, int] = {}

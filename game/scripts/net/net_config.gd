@@ -5,7 +5,7 @@ extends RefCounted
 ## project setting below. The server reads its port the same way (`-- --port 9080`).
 ## Accounts (G3): the server reads `--db <path>` (SQLite file), `--google-client-id <id>` (else the project setting
 ## below) and `--dev-login`, which lets players log in with a bare name and is ignored in a release build.
-## Discord linking (PD-104): `--http-port <n>` opens the HTTP callback port (0 or absent: closed); the Discord app comes
+## Discord linking (PD-105): `--http-port <n>` opens the HTTP callback port (0 or absent: closed); the Discord app comes
 ## from the environment, never from the command line, where `ps` would show the secret: DISCORD_LINK_ENABLED ("1"
 ## turns it on), DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI.
 

@@ -201,7 +201,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
-| `ServerDiscord` | Discord account linking (PD-104): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
+| `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
 characters), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
@@ -234,9 +234,9 @@ Quay lại; a join from there is an ordinary join, and the server leaves the old
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
 `players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
 `web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept. Deletion also
-removes the Discord link and ends any link in progress (PD-104).
+removes the Discord link and ends any link in progress (PD-105).
 
-**Discord account linking (PD-104).** Cài đặt → Liên kết shows Google (the primary account) and Discord. The server
+**Discord account linking (PD-105).** Cài đặt → Liên kết shows Google (the primary account) and Discord. The server
 holds the secret and talks to Discord; the client only opens Discord's page in the browser:
 
 ```mermaid
@@ -337,7 +337,7 @@ line (`ShootoutResult.challenge_line`).
 `SCHEMA_VERSION` is **9**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
-expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-104). Multi-row writes go through `transaction()`.
+expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105). Multi-row writes go through `transaction()`.
 
 **Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).

@@ -16,7 +16,7 @@ MacBook (build)                         VPS computerscience (Ubuntu 24.04, 4 GB,
 stack "uiters" (deploy/compose.yaml)
   caddy  127.0.0.1:8080 ─┬─ /        static Web build (br/gzip precompressed, Cache-Control: no-cache + ETag)
                          ├─ /ws      reverse proxy -> server:9080 (WebSocket)
-                         ├─ /api/auth/discord/callback -> server:9081 (HTTP, Discord linking, PD-104)
+                         ├─ /api/auth/discord/callback -> server:9081 (HTTP, Discord linking, PD-105)
                          └─ /healthz
   server  debian:bookworm-slim + exported dedicated server (release template) + godot-sqlite, read-only rootfs
   cloudflared (profile "public", off until go-public) -> http://caddy:80
@@ -189,11 +189,11 @@ sign-in library and exports the preset `Android Hosted` to `builds/android/uiter
 Google Play is a separate milestone: an AAB, Play App Signing (its SHA-1 also needs an OAuth client), the store's
 data-safety form, and a Web page where an account can be deleted without the app.
 
-## 9. Discord account linking (PD-104)
+## 9. Discord account linking (PD-105)
 
 The game server answers Discord's redirect itself on port 9081 inside the stack (never published); Caddy routes only
 `/api/auth/discord/callback` there, sets `X-Real-IP` and drops `code` and `state` from its access log. Design and limits:
-[ARCHITECTURE.md](ARCHITECTURE.md) §3 "Discord account linking", PD-104.
+[ARCHITECTURE.md](ARCHITECTURE.md) §3 "Discord account linking", PD-105.
 
 **Turn it on.** In `~/apps/uiters/.env` on the VPS (chmod 600, never in git; the names are in `deploy/.env.example`):
 

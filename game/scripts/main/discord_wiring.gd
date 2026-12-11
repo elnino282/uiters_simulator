@@ -1,6 +1,6 @@
 class_name DiscordWiring
 extends RefCounted
-## Discord on the client (PD-104), split from the shell: Cài đặt › Liên kết asks the server to link, cancel or unlink
+## Discord on the client (PD-105), split from the shell: Cài đặt › Liên kết asks the server to link, cancel or unlink
 ## (NetClient), opens the pages in the browser and shows what the server answers (DiscordLinkState). Nothing about the
 ## link is kept on the device: every login brings the status again. Tham gia opens the community invite.
 

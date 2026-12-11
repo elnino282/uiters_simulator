@@ -10,7 +10,7 @@ extends PanelContainer
 ## (`chat_settings_changed`). Quyền riêng tư (PD-100) shows what the game keeps in place of the settings, with the
 ## privacy page's link and, in a room, Xóa tài khoản, which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Thể thao: giảm
-## chuyển động" (no shake, slow motion, confetti or bouncing words). Liên kết (PD-104) shows, in place of the settings,
+## chuyển động" (no shake, slow motion, confetti or bouncing words). Liên kết (PD-105) shows, in place of the settings,
 ## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
 ## once more), with their brand logos, and the community card's Tham gia, which opens the server and links nothing.
 
@@ -289,7 +289,7 @@ func show_privacy(on: bool) -> void:
 		(%PrivacyBack if on else %Privacy).grab_focus()
 
 
-## The linked accounts and the community (PD-104), in place of the settings, or the settings again.
+## The linked accounts and the community (PD-105), in place of the settings, or the settings again.
 func show_linked(on: bool) -> void:
 	_privacy.visible = false
 	_columns.visible = not on

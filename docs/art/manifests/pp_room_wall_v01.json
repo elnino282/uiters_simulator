@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "pp_room_wall_v01",
+  "kind": "tileset",
+  "status": "review",
+  "description": "One 1.6 m bay of the court's outer wall, floor to ceiling (tiles sideways): the shade under the ceiling, the white wall, a tall louvred window with daylight behind, the skirting. After face_louvre_windows of the Tòa A kit.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 64,
+    "height": 120,
+    "frame_width": 64,
+    "frame_height": 120
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model and no paid API: game/art_source/pingpong_room_v01/make_pingpong_room.py (Python + Pillow) draws it with the palette and drawing helpers of the Tòa A kit (game/art_source/toa_a_interior_v01/make_toa_a_kit.py) after the owner approved the plan for the court's pixel art (chat, 2026-12-11). Every colour is of upl_core_v1 with binary alpha (the kit's validate()); `--check` rebuilds in memory and compares. Review sheet: game/art_source/pingpong_room_v01/review/.",
+  "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+  "reviewer": "Pending: project owner (draft script output, 2026-12-11)",
+  "files": [
+    {
+      "path": "game/assets/minigames/pingpong/pp_room_wall_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 120,
+        "frame_width": 64,
+        "frame_height": 120
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/minigames/pingpong/pingpong_match.tscn"
+  ]
+}

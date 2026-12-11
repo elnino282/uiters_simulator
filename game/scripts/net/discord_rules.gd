@@ -1,6 +1,6 @@
 class_name DiscordRules
 extends RefCounted
-## Discord account linking (PD-104): why a link did not happen and what the player reads, in the game and on the
+## Discord account linking (PD-105): why a link did not happen and what the player reads, in the game and on the
 ## callback page. Shared by the server (ServerDiscord, HttpCallbackServer) and the Settings page.
 
 enum Refusal { NONE, NOT_LOGGED_IN, DISABLED, RATE_LIMITED, BUSY, STATE_INVALID, CANCELLED, DENIED, ALREADY_LINKED,

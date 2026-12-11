@@ -24,7 +24,7 @@ extends Node
 ## their lists again when it enters a room or its connection ends.
 ## Moderation (PD-084): ServerModeration saves blocks and reports; a block keeps two players' chat, friend requests
 ## and invitations apart, and the mutes and bans the moderation CLI writes are read at each message and login.
-## Discord linking (PD-104): ServerDiscord links a player's Discord account through DiscordOAuth; Discord's redirect
+## Discord linking (PD-105): ServerDiscord links a player's Discord account through DiscordOAuth; Discord's redirect
 ## reaches HttpCallbackServer on `--http-port`, behind Caddy.
 
 signal started(port: int)
@@ -56,7 +56,7 @@ const HEARTBEAT_INTERVAL := 30.0
 @export var db_path: String = AccountStore.MEMORY
 ## The OAuth client ID that Google ID tokens must be issued for.
 @export var client_id: String = ""
-## The port of HttpCallbackServer (Discord's redirect, PD-104); 0 keeps it closed. Tests set it.
+## The port of HttpCallbackServer (Discord's redirect, PD-105); 0 keeps it closed. Tests set it.
 @export var http_port: int = 0
 ## The Discord app (NetConfig.discord_config); tests set it before start().
 var discord_config: Dictionary = {}
@@ -330,7 +330,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	peer_left.emit(peer_id)
 
 
-## Discord linking (PD-104): the helper, its OAuth client when the configuration is complete, and the HTTP port.
+## Discord linking (PD-105): the helper, its OAuth client when the configuration is complete, and the HTTP port.
 func _start_discord() -> void:
 	var oauth: DiscordOAuth = null
 	if bool(discord_config.get("enabled", false)):

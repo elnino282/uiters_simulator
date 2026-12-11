@@ -1,6 +1,6 @@
 class_name HttpCallbackServer
 extends Node
-## The game server's only HTTP door (PD-104): Discord's OAuth2 redirect lands here through Caddy
+## The game server's only HTTP door (PD-105): Discord's OAuth2 redirect lands here through Caddy
 ## (`/api/auth/discord/callback`), plus an internal health check that Caddy does not route. A deliberately small
 ## HTTP/1.1 server on TCPServer, polled each frame without blocking: GET only, one request per connection
 ## (`Connection: close`), a request head of at most MAX_HEAD bytes, at most MAX_CONNECTIONS open, separate deadlines to

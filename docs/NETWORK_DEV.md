@@ -375,7 +375,7 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
 4. Remembered login needs the Web build (section 3): log in, reload the page, press **Bắt đầu**: the room screen opens
    without the login screen. Press **Đăng xuất** on the room screen, reload, **Bắt đầu**: the login screen opens.
 
-## 12. Discord account linking (PD-104)
+## 12. Discord account linking (PD-105)
 
 Needs the Discord application's redirect `http://localhost:9081/api/auth/discord/callback` in the Developer Portal →
 OAuth2 → Redirects (the owner adds it; a debug build accepts `http://localhost` and `127.0.0.1`, a release build only

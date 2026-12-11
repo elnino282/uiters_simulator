@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/discord_link_test.gd
-## PD-104: linking a Discord account. Units: the HTTP parser and strict query decoding, the answer headers, the callback
+## PD-105: linking a Discord account. Units: the HTTP parser and strict query decoding, the answer headers, the callback
 ## page's escaping, PKCE (RFC 7636 vector), the authorize URL, Discord's answers, the configuration check, the
 ## `discord_links` table (UPSERT, UNIQUE, deletion, schema 8 → 9, clean-up) and the Settings row's state machine.
 ## A real server with its HTTP port and real clients, Discord faked behind DiscordOAuth.transport_override: a link

@@ -88,7 +88,7 @@ var daily: DailyWiring
 var drl: DrlWiring
 ## The remembered login (PD-088).
 var session: SessionWiring
-## Cài đặt › Liên kết: the Discord link and the community invite (PD-104).
+## Cài đặt › Liên kết: the Discord link and the community invite (PD-105).
 var discord: DiscordWiring
 ## The login and room screens, Đăng xuất and Đổi phòng (PD-088); it holds the account's display name.
 var online: OnlineScreensWiring

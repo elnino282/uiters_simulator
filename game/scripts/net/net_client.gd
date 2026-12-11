@@ -68,7 +68,7 @@ signal drl_received(state: Dictionary)
 signal profile_received(profile: Dictionary)
 ## A line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
 signal announcement(text: String, celebrate: bool)
-## The page to approve a Discord link on, and that link's op id (PD-104).
+## The page to approve a Discord link on, and that link's op id (PD-105).
 signal discord_link_url(url: String, op: int)
 ## The player's own Discord link (ServerDiscord.status_of): on login and after each change.
 signal discord_status(status: Dictionary)
@@ -528,7 +528,7 @@ func report_checkin() -> void:
 		lobby.report_checkin()
 
 
-## Discord linking (PD-104): asks for the authorize URL, gives up the link that waits, or removes the link.
+## Discord linking (PD-105): asks for the authorize URL, gives up the link that waits, or removes the link.
 func request_discord_link() -> bool:
 	if is_online():
 		lobby.request_discord_link()

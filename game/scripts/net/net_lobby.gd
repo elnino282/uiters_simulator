@@ -31,7 +31,7 @@ signal profile_requested(peer_id: int, other_peer: int)
 signal round_open_requested(peer_id: int, game: String, court: String, variant: String)
 signal round_finish_requested(peer_id: int, game: String, summary_json: String)
 signal board_requested(peer_id: int, game: String, court: String, variant: String)
-## Server side: Discord account linking (PD-104). The RPCs carry nothing: the server knows the account by the peer.
+## Server side: Discord account linking (PD-105). The RPCs carry nothing: the server knows the account by the peer.
 signal discord_link_requested(peer_id: int)
 signal discord_cancel_requested(peer_id: int)
 signal discord_unlink_requested(peer_id: int)
@@ -56,7 +56,7 @@ signal daily_received(state_json: String)
 signal drl_received(state_json: String)
 ## Client side: another member's mini card (G12c): {peer, name, major, cohort, badge, title, drl, friend}.
 signal profile_received(profile_json: String)
-## Client side: the page to approve the Discord link on, and the op id of that link (PD-104).
+## Client side: the page to approve the Discord link on, and the op id of that link (PD-105).
 signal discord_link_url_received(url: String, op: int)
 ## Client side: the player's own Discord link (ServerDiscord.status_of as JSON).
 signal discord_status_received(status_json: String)
@@ -336,7 +336,7 @@ func _announcement(text: String, celebrate: bool) -> void:
 	announcement_received.emit(text, celebrate)
 
 
-## Server side: the authorize URL of the link the peer asked for (PD-104).
+## Server side: the authorize URL of the link the peer asked for (PD-105).
 func send_discord_link_url(peer_id: int, url: String, op: int) -> void:
 	_discord_link_url.rpc_id(peer_id, url, op)
 

@@ -58,7 +58,7 @@ func _init(score_lobby: NetLobby, store: AccountStore, server_login: ServerLogin
 	room_of = peer_room
 	members = room_members
 	for game: ScoreGame in [ShootoutScoreGame.new(), PianoScoreGame.new(), NpcMatchScoreGame.basketball(),
-			NpcMatchScoreGame.football(), BadmintonScoreGame.new(), PoolScoreGame.new(), ClassroomScoreGame.new()]:
+			NpcMatchScoreGame.football(), BadmintonScoreGame.new(), PoolScoreGame.new(), PingpongScoreGame.new(), ClassroomScoreGame.new()]:
 		games[game.game_id()] = game
 
 

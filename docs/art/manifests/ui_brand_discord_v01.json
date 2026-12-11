@@ -3,7 +3,7 @@
   "asset_id": "ui_brand_discord_v01",
   "kind": "ui",
   "status": "approved",
-  "description": "Logo tile of the Discord row and the Cộng đồng card in Cài đặt › Liên kết (PD-104): the official white Discord symbol on a Blurple (#5865F2) rounded square, set on the paper colour #eee5cf so the corners are opaque. 80x80, shown at 20x20 logical pixels with linear filtering. Not pixel art: a brand mark, shown as its owner draws it.",
+  "description": "Logo tile of the Discord row and the Cộng đồng card in Cài đặt › Liên kết (PD-105): the official white Discord symbol on a Blurple (#5865F2) rounded square, set on the paper colour #eee5cf so the corners are opaque. 80x80, shown at 20x20 logical pixels with linear filtering. Not pixel art: a brand mark, shown as its owner draws it.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {

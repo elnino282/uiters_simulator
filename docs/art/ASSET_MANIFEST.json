@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 102
+    "review": 110
   },
   "assets": [
     {
@@ -2535,6 +2535,253 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/npc_portraits_v01.json"
+    },
+    {
+      "id": "pp_ball_v01",
+      "category": "prop",
+      "description": "The table-tennis ball's skin, wrapped round a sphere: orange with a pale patch, so that its spin shows.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/pingpong_room_v01/make_pingpong_room.py (Python + Pillow) draws it with the palette and drawing helpers of the Tòa A kit (game/art_source/toa_a_interior_v01/make_toa_a_kit.py) after the owner approved the plan for the court's pixel art (chat, 2026-12-11). Every colour is of upl_core_v1 with binary alpha (the kit's validate()); `--check` rebuilds in memory and compares. Review sheet: game/art_source/pingpong_room_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/pingpong/pp_ball_v01.png",
+      "expected_size": {
+        "width": 8,
+        "height": 4,
+        "frame_width": 8,
+        "frame_height": 4
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/pingpong/pingpong_match.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-12-11)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/pp_ball_v01.json"
+    },
+    {
+      "id": "pp_hit_v01",
+      "category": "effect",
+      "description": "The flash where a paddle, the table or the net meets the table-tennis ball.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/pingpong_room_v01/make_pingpong_room.py (Python + Pillow) draws it with the palette and drawing helpers of the Tòa A kit (game/art_source/toa_a_interior_v01/make_toa_a_kit.py) after the owner approved the plan for the court's pixel art (chat, 2026-12-11). Every colour is of upl_core_v1 with binary alpha (the kit's validate()); `--check` rebuilds in memory and compares. Review sheet: game/art_source/pingpong_room_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/pingpong/pp_hit_v01.png",
+      "expected_size": {
+        "width": 9,
+        "height": 9,
+        "frame_width": 9,
+        "frame_height": 9
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/pingpong/pingpong_match.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-12-11)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/pp_hit_v01.json"
+    },
+    {
+      "id": "pp_net_v01",
+      "category": "terrain",
+      "description": "A tile of the table-tennis net's mesh (tiles in both directions): grey threads on clear, a blue knot where they cross.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/pingpong_room_v01/make_pingpong_room.py (Python + Pillow) draws it with the palette and drawing helpers of the Tòa A kit (game/art_source/toa_a_interior_v01/make_toa_a_kit.py) after the owner approved the plan for the court's pixel art (chat, 2026-12-11). Every colour is of upl_core_v1 with binary alpha (the kit's validate()); `--check` rebuilds in memory and compares. Review sheet: game/art_source/pingpong_room_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/pingpong/pp_net_v01.png",
+      "expected_size": {
+        "width": 8,
+        "height": 8,
+        "frame_width": 8,
+        "frame_height": 8
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/minigames/pingpong/pingpong_match.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-12-11)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/pp_net_v01.json"
+    },
+    {
+      "id": "pp_room_column_v01",
+      "category": "prop",
+      "description": "The front of a square white column of the court, floor to ceiling: lit on the left, shaded on the right, a tan skirting. After build_column_white of the Tòa A kit.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/pingpong_room_v01/make_pingpong_room.py (Python + Pillow) draws it with the palette and drawing helpers of the Tòa A kit (game/art_source/toa_a_interior_v01/make_toa_a_kit.py) after the owner approved the plan for the court's pixel art (chat, 2026-12-11). Every colour is of upl_core_v1 with binary alpha (the kit's validate()); `--check` rebuilds in memory and compares. Review sheet: game/art_source/pingpong_room_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/pingpong/pp_room_column_v01.png",
+      "expected_size": {
+        "width": 20,
+        "height": 120,
+        "frame_width": 20,
+        "frame_height": 120
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/pingpong/pingpong_match.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-12-11)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/pp_room_column_v01.json"
+    },
+    {
+      "id": "pp_room_floor_v01",
+      "category": "terrain",
+      "description": "One cream 60 cm floor tile of the table-tennis court (48 px, tiles in both directions): grout on its left and top edges, a few specks. After the floor 2 tiles of the Tòa A kit.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/pingpong_room_v01/make_pingpong_room.py (Python + Pillow) draws it with the palette and drawing helpers of the Tòa A kit (game/art_source/toa_a_interior_v01/make_toa_a_kit.py) after the owner approved the plan for the court's pixel art (chat, 2026-12-11). Every colour is of upl_core_v1 with binary alpha (the kit's validate()); `--check` rebuilds in memory and compares. Review sheet: game/art_source/pingpong_room_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/pingpong/pp_room_floor_v01.png",
+      "expected_size": {
+        "width": 48,
+        "height": 48,
+        "frame_width": 48,
+        "frame_height": 48
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/minigames/pingpong/pingpong_match.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-12-11)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/pp_room_floor_v01.json"
+    },
+    {
+      "id": "pp_room_sun_v01",
+      "category": "effect",
+      "description": "Daylight through one bay's louvres on the court's floor before the wall (tiles sideways): pale bars, clear between bays.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/pingpong_room_v01/make_pingpong_room.py (Python + Pillow) draws it with the palette and drawing helpers of the Tòa A kit (game/art_source/toa_a_interior_v01/make_toa_a_kit.py) after the owner approved the plan for the court's pixel art (chat, 2026-12-11). Every colour is of upl_core_v1 with binary alpha (the kit's validate()); `--check` rebuilds in memory and compares. Review sheet: game/art_source/pingpong_room_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/pingpong/pp_room_sun_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 32,
+        "frame_width": 64,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/pingpong/pingpong_match.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-12-11)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/pp_room_sun_v01.json"
+    },
+    {
+      "id": "pp_room_wall_v01",
+      "category": "terrain",
+      "description": "One 1.6 m bay of the court's outer wall, floor to ceiling (tiles sideways): the shade under the ceiling, the white wall, a tall louvred window with daylight behind, the skirting. After face_louvre_windows of the Tòa A kit.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/pingpong_room_v01/make_pingpong_room.py (Python + Pillow) draws it with the palette and drawing helpers of the Tòa A kit (game/art_source/toa_a_interior_v01/make_toa_a_kit.py) after the owner approved the plan for the court's pixel art (chat, 2026-12-11). Every colour is of upl_core_v1 with binary alpha (the kit's validate()); `--check` rebuilds in memory and compares. Review sheet: game/art_source/pingpong_room_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/pingpong/pp_room_wall_v01.png",
+      "expected_size": {
+        "width": 64,
+        "height": 120,
+        "frame_width": 64,
+        "frame_height": 120
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0,
+        "units": "tile",
+        "meaning": "16x16 grid cell; TileMapLayer places tiles by cell"
+      },
+      "godot_scenes": [
+        "game/scenes/minigames/pingpong/pingpong_match.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-12-11)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/pp_room_wall_v01.json"
+    },
+    {
+      "id": "pp_table_top_v01",
+      "category": "prop",
+      "description": "The table-tennis table's top seen from above, 80 px to a metre, the net across its middle row: dark blue with white edge lines and the centre line, a sheen along the far edge of each half. After build_pingpong_table of the Tòa A kit.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model and no paid API: game/art_source/pingpong_room_v01/make_pingpong_room.py (Python + Pillow) draws it with the palette and drawing helpers of the Tòa A kit (game/art_source/toa_a_interior_v01/make_toa_a_kit.py) after the owner approved the plan for the court's pixel art (chat, 2026-12-11). Every colour is of upl_core_v1 with binary alpha (the kit's validate()); `--check` rebuilds in memory and compares. Review sheet: game/art_source/pingpong_room_v01/review/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/minigames/pingpong/pp_table_top_v01.png",
+      "expected_size": {
+        "width": 122,
+        "height": 220,
+        "frame_width": 122,
+        "frame_height": 220
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/pingpong/pingpong_match.tscn"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Pending: project owner (draft script output, 2026-12-11)",
+      "rights": "Original game art, drawn for this project by its own script at the owner's request; no third-party art.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/pp_table_top_v01.json"
     },
     {
       "id": "prop_class_chair_back_v01",
@@ -5374,7 +5621,7 @@
     {
       "id": "ui_brand_discord_v01",
       "category": "ui",
-      "description": "Logo tile of the Discord row and the Cộng đồng card in Cài đặt › Liên kết (PD-104): the official white Discord symbol on a Blurple (#5865F2) rounded square, set on the paper colour #eee5cf so the corners are opaque. 80x80, shown at 20x20 logical pixels with linear filtering. Not pixel art: a brand mark, shown as its owner draws it.",
+      "description": "Logo tile of the Discord row and the Cộng đồng card in Cài đặt › Liên kết (PD-105): the official white Discord symbol on a Blurple (#5865F2) rounded square, set on the paper colour #eee5cf so the corners are opaque. 80x80, shown at 20x20 logical pixels with linear filtering. Not pixel art: a brand mark, shown as its owner draws it.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -5403,7 +5650,7 @@
     {
       "id": "ui_brand_google_v01",
       "category": "ui",
-      "description": "Logo tile of the Google row in Cài đặt › Liên kết (PD-104): the official \"Sign in with Google\" light square icon button (the G on white with its grey border), set on the paper colour #eee5cf so the corners are opaque. 80x80, shown at 20x20 logical pixels with linear filtering. Not pixel art: a brand mark, shown as its owner draws it.",
+      "description": "Logo tile of the Google row in Cài đặt › Liên kết (PD-105): the official \"Sign in with Google\" light square icon button (the G on white with its grey border), set on the paper colour #eee5cf so the corners are opaque. 80x80, shown at 20x20 logical pixels with linear filtering. Not pixel art: a brand mark, shown as its owner draws it.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],

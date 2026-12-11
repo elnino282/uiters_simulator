@@ -1,6 +1,6 @@
 class_name DiscordOAuth
 extends Node
-## Discord's side of account linking (PD-104), on the server only: the authorization code flow with the client secret
+## Discord's side of account linking (PD-105), on the server only: the authorization code flow with the client secret
 ## and S256 PKCE, scope `identify` only. Builds the authorize URL, trades a code for a token, reads `/users/@me` and
 ## revokes the token at once: nothing of Discord's is kept but the profile. Every call is an HTTPRequest child on its
 ## own thread with a timeout and a body limit, freed when it answers, so the game loop never waits for Discord.

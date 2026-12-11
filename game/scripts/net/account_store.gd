@@ -21,7 +21,7 @@ extends RefCounted
 ## token the server handed out (never the token itself) and when it stops being accepted.
 ## Schema 8 (PD-096) adds `piano_letters(id, from_account, to_account, notes_json, reply_to, created_at, heard)`: the short
 ## melodies friends send each other, as numbers (PianoLetter), dropped after two weeks.
-## Schema 9 (PD-104) adds `discord_links(player_id, discord_user_id, discord_username, discord_display_name,
+## Schema 9 (PD-105) adds `discord_links(player_id, discord_user_id, discord_username, discord_display_name,
 ## discord_linked_at, discord_visible)`: the Discord account a player linked (OAuth2 scope identify), one per player and
 ## one player per Discord account (UNIQUE). No Discord token is stored; `discord_visible` is 0 (hidden) until the player
 ## shows it.
@@ -172,7 +172,7 @@ func open(path: String = DEFAULT_PATH) -> bool:
 ## Schema 2 → 3 (G6b) only adds the scores table and 3 → 4 (G9) the rating, match and friendship tables (created in
 ## open()). 4 → 5 (G12) adds the players columns mssv, drl_total and last_login; the ledger table is created in open().
 ## 5 → 6 (PD-084) adds the players columns chat_muted_until and banned_until; blocks and reports are created in open().
-## 6 → 7 (PD-088) only adds the sessions table, 7 → 8 (PD-096) the piano_letters table and 8 → 9 (PD-104) the
+## 6 → 7 (PD-088) only adds the sessions table, 7 → 8 (PD-096) the piano_letters table and 8 → 9 (PD-105) the
 ## discord_links table (created in open()).
 func _migrate() -> void:
 	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
@@ -734,7 +734,7 @@ func session_count() -> int:
 	return int(rows[0].n) if not rows.is_empty() else 0
 
 
-# --- Discord links (PD-104) ---
+# --- Discord links (PD-105) ---
 
 enum LinkResult { LINKED, TAKEN, FAILED }
 

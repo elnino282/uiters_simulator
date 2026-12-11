@@ -1,6 +1,6 @@
 class_name DiscordLinkState
 extends RefCounted
-## What the Discord row of Cài đặt › Liên kết shows (PD-104), as a small state machine with no nodes, so tests drive it
+## What the Discord row of Cài đặt › Liên kết shows (PD-105), as a small state machine with no nodes, so tests drive it
 ## directly. The server is the only judge: a press only asks (and disables the button until an answer), and every
 ## status the server sends settles the state. A link the player did not start in this session (another device, a
 ## login) never makes a notice; only the end of this session's own operation (`op`) does.
