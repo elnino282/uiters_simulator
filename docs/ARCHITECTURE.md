@@ -115,7 +115,9 @@ the facade.
 
 **Level cache (PD-049).** A `keep_loaded` level being left (the campus) stays in the tree, hidden, with processing
 disabled, so its bodies and areas leave physics and its canvas layers hide; its `NetLobby` keeps processing, so the
-room and its RPC paths survive. Other levels are freed when left.
+room and its RPC paths survive. Other levels are freed when left. A full-screen minigame (basketball, head football,
+badminton, pool, table tennis; not the piano or the classroom, which show their room) covers the current level the
+same way while it is open (`LevelHost.cover()`, from `MinigamesWiring` on `ModeController.mode_changed`, PERF-02).
 
 **Shared interiors (PD-050).** `data/net/shared_levels.tres` (`SharedLevels`) lists the interiors whose players see
 each other, with each level's walkable box and entry point. Inside one, the client keeps sending positions in the
