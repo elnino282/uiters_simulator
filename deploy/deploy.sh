@@ -32,6 +32,12 @@ if [[ -n "$(git status --porcelain)" ]]; then
 	[[ -n "$skip_reason" ]] || { echo 'Working tree has uncommitted changes: commit them (or --skip-ci "<why>")' >&2; exit 1; }
 	suffix="-dirty"
 fi
+# SEC-L10: git ignores game/override.cfg (.gitignore), so `git status` cannot see it, but Godot applies it over every
+# project setting, in the export too. (The other ignored files under game/ are caches, builds and the Android build.)
+if [[ -e game/override.cfg ]]; then
+	[[ -n "$skip_reason" ]] || { echo 'game/override.cfg exists and the export would apply it: remove it (or --skip-ci "<why>")' >&2; exit 1; }
+	suffix="-dirty"
+fi
 sha="$(git rev-parse HEAD)"
 if [[ -n "$skip_reason" ]]; then
 	ci="skipped: $skip_reason (${sha:0:7}$suffix)"

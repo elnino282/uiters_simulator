@@ -554,6 +554,19 @@ func rating_rank(player_id: int, game: String) -> int:
 	return int(rows[0].n) + 1 if not rows.is_empty() else 0
 
 
+## How many rated matches of `game` that ended at or after Unix time `since` had `player_id` on the other team from at
+## least one of `opponents` (EloRules.repeat_k, SEC-L5).
+func rated_meetings(player_id: int, opponents: Array[int], game: String, since: int) -> int:
+	if opponents.is_empty():
+		return 0
+	var marks := ", ".join(PackedStringArray(opponents.map(func(_id: int) -> String: return "?")))
+	var rows := _select("""SELECT COUNT(DISTINCT m.id) AS n FROM matches m
+		JOIN match_players me ON me.match_id = m.id AND me.player_id = ?
+		JOIN match_players them ON them.match_id = m.id AND them.team != me.team AND them.player_id IN (%s)
+		WHERE m.game = ? AND m.rated = 1 AND m.ended_at >= ?""" % marks, [player_id] + opponents + [game, since])
+	return int(rows[0].n) if not rows.is_empty() else 0
+
+
 ## How many matches are saved (tests).
 func match_count() -> int:
 	var rows := _select("SELECT COUNT(*) AS n FROM matches")
@@ -699,6 +712,11 @@ func set_report_context(id: int, context_json: String) -> bool:
 func open_report_count(reporter: int) -> int:
 	var rows := _select("SELECT COUNT(*) AS n FROM reports WHERE reporter = ? AND handled = 0", [reporter])
 	return int(rows[0].n) if not rows.is_empty() else 0
+
+
+## Deletes the handled reports made before Unix time `before` (SEC-L7: ServerCleanup, HANDLED_REPORT_KEEP_SECONDS).
+func drop_handled_reports_before(before: int) -> bool:
+	return _exec("DELETE FROM reports WHERE handled = 1 AND created_at < ?", [before])
 
 
 func set_report_handled(id: int) -> bool:

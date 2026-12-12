@@ -300,7 +300,9 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   là rời trận: tính thua và trận kết thúc ngay. **Cả hai cùng rớt:** ai quay lại thì chơi tiếp, và thắng khi hết hạn của
   người kia; không ai quay lại, hoặc hết giờ trận khi cả hai đang vắng, thì hủy trận, không tính Elo. Bấm Rời trận lúc
   mất mạng thì vào lại phòng là rời trận. Quay lại quá muộn thì thấy thẻ "Trận đã kết thúc" và nút Về sân.
-- **Elo** (`EloRules`): K = 32, khởi đầu 1200; người rời trận nhận điểm của bên thua. Trận có máy không đổi Elo nhưng vẫn
+- **Elo** (`EloRules`): K = 32, khởi đầu 1200; người rời trận nhận điểm của bên thua. Gặp lại cùng đối thủ trong trận
+  tính Elo trong 24 giờ thì K giảm một nửa cho mỗi trận đã gặp (32, 16, 8, …), để hai tài khoản không đấu đi đấu lại để
+  đẩy Elo. Trận có máy không đổi Elo nhưng vẫn
   lưu lịch sử. Lưu ở `ratings`, `matches`, `match_players` (schema 4) trong một transaction. Màn kết quả hiện Elo
   trước/sau và BXH Elo. Bảng thống kê do server đếm (`MatchStats`), nên hai bên giống nhau kể cả khi có người vừa mất
   mạng giữa trận. Lưu lỗi thì không ai đổi Elo, không có ĐRL, và màn kết quả ghi rõ là chưa lưu.

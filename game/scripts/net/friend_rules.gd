@@ -14,6 +14,9 @@ const MAX_FRIENDS := 50
 const MAX_PENDING := 10
 ## A player whose request was declined may not ask the same player again for this long (seconds).
 const DECLINE_COOLDOWN := 600.0
+## A player who took back its request to a player may not ask that player again for this long (seconds), so asking and
+## taking back over and over does not keep sending the other notices (SEC-L4). It is refused as TOO_FAST.
+const WITHDRAW_COOLDOWN := 120.0
 const TEXT := {
 	Refusal.NOT_LOGGED_IN: "Chưa đăng nhập",
 	Refusal.SELF: "Không thể kết bạn với chính mình",

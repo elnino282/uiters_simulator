@@ -4,10 +4,11 @@ extends RefCounted
 ## room by display name (names are not unique across the server, a room is small); the other accepts or declines;
 ## either may remove the friendship, and the asker may take a request back. FriendRules sets the limits (50 friends,
 ## 10 requests waiting each way); requests are rate-limited per account, and a player whose request was declined has
-## to wait before asking the same player again. Every change sends the fresh list to both players if they are online. The list says where each
+## to wait before asking the same player again, as does one who took its request back (SEC-L4). Every change sends the fresh list to both players if they are online. The list says where each
 ## friend is: offline, or online with its room ("UIT", or a private room without its code). A private message
 ## (P1-4) goes to an online friend in any room, checked like room chat (ServerChat.screen); the sender gets its own
-## copy, and nothing of it is stored. Invitations to meet are ServerMeets'.
+## copy. Nothing of it is written to the database: the latest lines of each pair stay in memory for a while, for a
+## report (whispers_between, ModerationRules.WHISPER_LINES, SEC-L7). Invitations to meet are ServerMeets'.
 
 const WHISPER_OFFLINE := "Bạn ấy không còn trực tuyến"
 const WHISPER_NOT_FRIENDS := "Chỉ nhắn riêng được với bạn bè"
@@ -42,6 +43,10 @@ var uptime: Callable = RemotePlayer.now
 var _limit := RateLimit.new(1.0 / 3.0, 3.0)
 ## "<asker>|<asked>" → when the asked one declined; the asker waits, the one who declined may still ask.
 var _declined: Dictionary[String, float] = {}
+## "<asker>|<asked>" → when the asker took its request back (FriendRules.WITHDRAW_COOLDOWN).
+var _withdrawn: Dictionary[String, float] = {}
+## "<lower account>|<higher account>" → the pair's latest private messages, [{at, name, text}] (SEC-L7).
+var _whispers: Dictionary[String, Array] = {}
 
 
 func _init(net_friends: NetFriends, store: AccountStore, server_login: ServerLogin,
@@ -103,6 +108,8 @@ func request(peer_id: int, display_name: String) -> void:
 				accounts.requests_from(me).size(), accounts.requests_to(target).size())
 		if reason == FriendRules.Refusal.NONE and float(uptime.call()) - _declined.get(_pair(me, target), -INF) < FriendRules.DECLINE_COOLDOWN:
 			reason = FriendRules.Refusal.DECLINED_RECENTLY
+		if reason == FriendRules.Refusal.NONE and float(uptime.call()) - _withdrawn.get(_pair(me, target), -INF) < FriendRules.WITHDRAW_COOLDOWN:
+			reason = FriendRules.Refusal.TOO_FAST
 		if reason == FriendRules.Refusal.NONE and not _limit.allow(me, float(uptime.call())):
 			reason = FriendRules.Refusal.TOO_FAST
 		if reason == FriendRules.Refusal.NONE and not accounts.add_friend_request(me, target, int(clock.call())):
@@ -147,6 +154,12 @@ func remove(peer_id: int, other: int) -> void:
 	if row.is_empty() or (int(row.status) == AccountStore.FRIEND_PENDING and int(row.user_a) != me):
 		net.send_refused(peer_id, FriendRules.Refusal.NO_REQUEST if me != 0 else FriendRules.Refusal.NOT_LOGGED_IN)
 		return
+	if int(row.status) == AccountStore.FRIEND_PENDING:
+		var now := float(uptime.call())
+		for pair: String in _withdrawn.keys():
+			if now - _withdrawn[pair] >= FriendRules.WITHDRAW_COOLDOWN:
+				_withdrawn.erase(pair)
+		_withdrawn[_pair(me, other)] = now
 	accounts.remove_friendship(me, other)
 	_push(me)
 	_push(other)
@@ -180,8 +193,31 @@ func whisper(peer_id: int, other: int, text: String, id: int) -> void:
 	if checked.has("refusal"):
 		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, other, "", str(checked.refusal), id)
 		return
+	_remember_whisper(me, other, str(name_of.call(peer_id)), str(checked.get("said", checked.text)))
 	net.send_whisper(target, NetFriends.WHISPER_IN, me, str(name_of.call(peer_id)), str(checked.text), 0)
 	net.send_whisper(peer_id, NetFriends.WHISPER_OUT, other, str(name_of.call(target)), str(checked.text), id)
+
+
+## The latest private messages between two accounts, either way, oldest first: [{at, name, text}] with `text` as it
+## was said (before the word filter). Empty when they sent none in the last ModerationRules.WHISPER_KEEP_SECONDS.
+func whispers_between(a: int, b: int) -> Array:
+	var lines: Array = _whispers.get(_couple(a, b), [])
+	if lines.is_empty() or int(clock.call()) - int(lines[-1].at) > ModerationRules.WHISPER_KEEP_SECONDS:
+		return []
+	return lines.duplicate(true)
+
+
+func _remember_whisper(from: int, to: int, display_name: String, text: String) -> void:
+	var now := int(clock.call())
+	# Pairs that have been quiet for longer than the keeping time leave, so memory follows the conversations going on.
+	for key: String in _whispers.keys():
+		if now - int(_whispers[key][-1].at) > ModerationRules.WHISPER_KEEP_SECONDS:
+			_whispers.erase(key)
+	var lines: Array = _whispers.get(_couple(from, to), [])
+	lines.append({"at": now, "name": display_name, "text": text})
+	if lines.size() > ModerationRules.WHISPER_LINES:
+		lines.pop_front()
+	_whispers[_couple(from, to)] = lines
 
 
 ## A player came online, changed room or went offline: its friends who are online get their lists again.
@@ -236,3 +272,8 @@ static func _named(rows: Array[Dictionary]) -> Array[Dictionary]:
 
 static func _pair(asker: int, asked: int) -> String:
 	return "%d|%d" % [asker, asked]
+
+
+## The same key for two accounts whichever comes first.
+static func _couple(a: int, b: int) -> String:
+	return _pair(mini(a, b), maxi(a, b))

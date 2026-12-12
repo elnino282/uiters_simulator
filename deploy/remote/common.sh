@@ -1,11 +1,20 @@
 #!/usr/bin/env bash
 # Shared helpers for the scripts that run on the VPS. Sourced, not run.
-# APP_DIR is ~/apps/uiters: current -> releases/<ver>, data/, backups/, .env (chmod 600).
+# APP_DIR is ~/apps/uiters: current -> releases/<ver>, data/ and backups/ (chmod 700), .env (chmod 600).
+
+# SEC-L6: what these scripts write (backups, the copy a restore unpacks, the lock) is readable by this user only.
+umask 077
 
 APP_DIR="${UITERS_APP_DIR:-$HOME/apps/uiters}"
 HTTP_PORT="${UITERS_HTTP_PORT:-8080}"
+# shellcheck disable=SC2034 # read by the scripts that source this file
 KEEP_RELEASES=5
+# shellcheck disable=SC2034
 KEEP_BACKUPS=20
+# The UID the server container runs as (compose.yaml `user`): it must own data/ to write the database there.
+SERVER_UID=1000
+# A release's name as deploy/deploy.sh makes it: <UTC timestamp>-<short commit>[-dirty].
+RELEASE_NAME='^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{4,40}(-dirty)?$'
 
 log() { printf '[uiters %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 die() { log "ERROR: $*"; exit 1; }
@@ -28,6 +37,25 @@ compose() {
 	ensure_env_file
 	docker compose -p uiters --project-directory "$APP_DIR" \
 		-f "$APP_DIR/current/deploy/compose.yaml" --env-file "$APP_DIR/.env" "$@"
+}
+
+# SEC-L9: refuse anything else (a path, "..") before it is used in a path.
+check_release_name() {
+	[[ "$1" =~ $RELEASE_NAME ]] || die "not a release name: $1 (expected <UTC timestamp>-<commit>, as deploy.sh makes it)"
+}
+
+# SEC-L6: data/ (the database, players' data) and backups/ readable by their owner only. data/ is changed only when the
+# server's UID owns it, as on the VPS: otherwise the server could no longer write the database.
+private_dirs() {
+	mkdir -p "$APP_DIR/data" "$APP_DIR/backups"
+	chmod 700 "$APP_DIR/backups"
+	local owner
+	owner="$(stat -c %u "$APP_DIR/data")"
+	if [[ "$owner" == "$SERVER_UID" ]]; then
+		chmod 700 "$APP_DIR/data"
+	else
+		log "WARNING: data/ belongs to UID $owner, not the server's $SERVER_UID: its permissions are left as they are"
+	fi
 }
 
 current_release() {
@@ -78,9 +106,10 @@ purge_cdn() {
 	zone="$(grep -E '^CF_ZONE_ID=' "$APP_DIR/.env" 2>/dev/null | cut -d= -f2- || true)"
 	token="$(grep -E '^CF_PURGE_TOKEN=' "$APP_DIR/.env" 2>/dev/null | cut -d= -f2- || true)"
 	[[ -n "$zone" && -n "$token" ]] || { log "CDN purge skipped (no CF_ZONE_ID/CF_PURGE_TOKEN)"; return 0; }
+	# SEC-L9: the token reaches curl on stdin (-H @-), never in its arguments, which every user of the host can read (ps).
 	answer="$(curl -sS -m 20 -X POST "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" \
-		-H "Authorization: Bearer $token" -H "Content-Type: application/json" \
-		--data '{"purge_everything":true}' 2>&1 || true)"
+		-H @- -H "Content-Type: application/json" \
+		--data '{"purge_everything":true}' 2>&1 <<<"Authorization: Bearer $token" || true)"
 	if grep -q '"success":true' <<<"$answer"; then
 		log "Cloudflare cache purged"
 	else
@@ -103,8 +132,8 @@ status_fresh() {
 
 # Healthy containers, /healthz, the page, the served VERSION and a WebSocket upgrade on /ws.
 check_health() {
-	local ver="$1" i
-	for i in $(seq 1 60); do
+	local ver="$1"
+	for _ in $(seq 1 60); do
 		if [[ "$(container_health server)" == healthy && "$(container_health caddy)" == healthy ]]; then
 			break
 		fi

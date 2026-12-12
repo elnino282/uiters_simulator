@@ -16,10 +16,11 @@ extends RefCounted
 ## and refuses a summary without them (SEC-H2), and a Discord link starts on the server's confirmation page (SEC-M7,
 ## PD-108).
 ## 24 added the nonce to `_auth_info`; the server refuses a Google ID token without this connection's nonce (PD-109).
+## 25 added `_report_whispers` on NetFriends (reporting a friend's private messages, SEC-L7, PD-110).
 
-const VERSION := 24
+const VERSION := 25
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "1f84517304c73ef0"
+const RPC_FINGERPRINT := "fa88e1764017ad29"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

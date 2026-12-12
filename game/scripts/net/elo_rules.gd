@@ -1,11 +1,14 @@
 class_name EloRules
 extends RefCounted
-## Elo for versus matches (G9, PD-055): K = 32 and a start of 1200 (MatchParams), a team's strength is the mean of
+## Elo for versus matches (G9, PD-055): K = 32 (less for repeated opponents, repeat_k) and a start of 1200 (MatchParams), a team's strength is the mean of
 ## its members, and a player who left the match loses whatever the result. Static, no state. Matches with a
 ## computer player on any seat are not rated at all; that is decided before this is asked.
 
 ## The game's ID in the ratings table and on the wire.
 const GAME_ID := "basketball_versus"
+## SEC-L5: rated matches a player played against any of the same opponents within this many seconds before a match
+## halve its K each (repeat_k), so a main and a second account playing each other over and over gain little.
+const REPEAT_SECONDS := 86400
 
 
 ## The share of the points `own` is expected to take from `opponent` (0 to 1).
@@ -38,3 +41,9 @@ static func team_deltas(team_a: Array[int], team_b: Array[int], winner: int, lef
 	for index in team_b.size():
 		out_b.append(delta(mean_b, mean_a, 1.0 if winner == 1 and not left_b[index] else 0.0, k))
 	return [out_a, out_b]
+
+
+## The K of a player who played `earlier` rated matches against any of this match's opponents in the last
+## REPEAT_SECONDS: K for the first, then half each time (32, 16, 8, 4, 2, 1, then 0).
+static func repeat_k(k: int, earlier: int) -> int:
+	return k >> mini(maxi(earlier, 0), 30)

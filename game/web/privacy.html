@@ -62,12 +62,12 @@ a { color: var(--link); }
 					<tr><td>Huy hiệu Discord (mã làm mới đã mã hóa, thời điểm bật, giá trị gửi lần cuối)</td><td>Đến khi tắt huy hiệu, ngắt kết nối hoặc xóa tài khoản</td></tr>
 					<tr><td>Phiên đăng nhập (dạng mã băm)</td><td>30 ngày kể từ lần dùng cuối, tối đa 90 ngày kể từ lần đăng nhập; bấm <strong>Đăng xuất mọi nơi</strong> (Cài đặt → Quyền riêng tư) để xóa mọi phiên</td></tr>
 					<tr><td>Giai điệu gửi cho bạn bè</td><td>14 ngày</td></tr>
-					<tr><td>Báo cáo vi phạm và tối đa 50 dòng chat liên quan</td><td>Giữ lại để xử lý vi phạm</td></tr>
+					<tr><td>Báo cáo vi phạm và các dòng chat liên quan (tối đa 50 dòng chat phòng hoặc 30 tin nhắn riêng gần nhất, nguyên văn trước khi lọc từ cấm)</td><td>Đến khi được xử lý, rồi thêm tối đa 180 ngày kể từ lúc báo cáo</td></tr>
 					<tr><td>Nhật ký máy chủ (IP, trang đã tải)</td><td>Ghi đè khi đầy, tối đa 30 MB</td></tr>
 					<tr><td>Bản sao lưu</td><td>20 bản gần nhất, thường dưới 20 ngày</td></tr>
 				</table>
 			</div>
-			<p>Tin nhắn phòng và tin nhắn riêng không được lưu, trừ phần đính kèm báo cáo vi phạm.</p>
+			<p>Tin nhắn phòng và tin nhắn riêng không được ghi vào cơ sở dữ liệu, trừ phần đính kèm báo cáo vi phạm. Để bạn báo cáo được, máy chủ giữ tạm trong bộ nhớ 50 dòng chat gần nhất của mỗi phòng và 30 tin nhắn riêng gần nhất giữa hai người (tối đa một giờ sau tin cuối); các dòng này mất khi phòng đóng, hết giờ hoặc máy chủ khởi động lại.</p>
 
 			<h2>04. Chia sẻ dữ liệu</h2>
 			<ul>
@@ -88,7 +88,8 @@ a { color: var(--link); }
 			<ul>
 				<li>Bản sao lưu cũ, đến khi bị thay thế.</li>
 				<li>Lịch sử trận đấu của người khác, nơi bạn hiện là “Đã xóa”.</li>
-				<li>Báo cáo vi phạm.</li>
+				<li>Báo cáo vi phạm, theo thời hạn ở mục 03.</li>
+				<li>Mã số tài khoản trong game kèm một mã băm (không đọc ngược được) của mã tài khoản Google, để khi máy chủ phải khôi phục một bản sao lưu cũ, tài khoản đã xóa không quay lại.</li>
 				<li>Mã tài khoản Google của tài khoản đang bị khóa hoặc cấm chat, để lệnh xử lý còn hiệu lực.</li>
 			</ul>
 

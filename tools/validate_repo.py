@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -20,12 +21,17 @@ REQUIRED = (
     "docs/ARCHITECTURE.md", "docs/art/STYLE_GUIDE.md", "docs/art/ASSET_PIPELINE.md",
     "docs/art/asset_manifest.schema.json", "docs/art/manifests/uit_gate.json",
     "game/references/.gdignore", "game/art_source/.gdignore",
-    "tools/requirements-dev.txt", "tests/test_validate_repo.py",
+    "tools/requirements-dev.in", "tools/requirements-dev.txt", "tools/godot_sqlite_bin.sha256",
+    "tests/test_validate_repo.py",
     ".github/workflows/assets.yml", "game/export_presets.cfg",
 )
 # Both Web presets ship the same licence texts (audit LEGAL-01): "Web Hosted" once missed Be Vietnam Pro's.
 WEB_PRESETS = ("Web", "Web Hosted")
 LICENSE_FILE = re.compile(r"LICEN[CS]E|OFL|COPYING|NOTICE", re.IGNORECASE)
+# SEC-L10: the godot-sqlite binaries (no build in the repository) must match their recorded SHA-256.
+SQLITE_BIN = "game/addons/godot-sqlite/bin"
+SQLITE_SUMS = "tools/godot_sqlite_bin.sha256"
+SUM_LINE = re.compile(r"([0-9a-f]{64})  (\S.*)")
 DIRECTORIES = ("game/assets", "game/scenes", "game/scripts", "game/data", "game/tests",
                "game/references", "game/art_source", "docs/art/manifests", "tools", "tests")
 
@@ -78,6 +84,39 @@ def web_license_errors(root: Path) -> list[str]:
     return errors
 
 
+def file_sha256(path: Path) -> str:
+    """SHA-256 of a file as git stores it: a text file (no NUL byte) checked out with CRLF (Windows) counts as LF."""
+    data = path.read_bytes()
+    if b"\0" not in data:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
+def sqlite_binary_errors(root: Path) -> list[str]:
+    """Every file under SQLITE_BIN is listed in SQLITE_SUMS with its SHA-256, and every listed file is there."""
+    try:
+        lines = (root / SQLITE_SUMS).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []  # Reported as a missing REQUIRED file.
+    errors: list[str] = []
+    listed: dict[str, str] = {}
+    for number, line in enumerate(lines, 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        match = SUM_LINE.fullmatch(line)
+        if not match or not match.group(2).startswith(f"{SQLITE_BIN}/"):
+            errors.append(f"{SQLITE_SUMS}:{number}: expected '<sha256>  {SQLITE_BIN}/<file>'")
+            continue
+        listed[match.group(2)] = match.group(1)
+    folder = root / SQLITE_BIN
+    present = {p.relative_to(root).as_posix() for p in folder.rglob("*") if p.is_file() and p.name != ".DS_Store"}
+    errors.extend(f"{name}: not listed in {SQLITE_SUMS}" for name in sorted(present - listed.keys()))
+    errors.extend(f"{name}: listed in {SQLITE_SUMS} but missing" for name in sorted(listed.keys() - present))
+    errors.extend(f"{name}: SHA-256 differs from {SQLITE_SUMS}" for name in sorted(present & listed.keys())
+                  if file_sha256(root / name) != listed[name])
+    return errors
+
+
 def check_dimensions(dim: dict) -> None:
     if dim["width"] % dim["frame_width"] or dim["height"] % dim["frame_height"]:
         raise ValueError("image dimensions must be divisible by frame dimensions")
@@ -122,6 +161,7 @@ def validate(root: Path) -> list[str]:
             errors.append(f"missing directory: {name}")
     if (root / "game/export_presets.cfg").is_file():
         errors.extend(web_license_errors(root))
+    errors.extend(sqlite_binary_errors(root))
     try:
         schema = json.loads((root / "docs/art/asset_manifest.schema.json").read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)

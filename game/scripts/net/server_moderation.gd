@@ -11,6 +11,9 @@ extends RefCounted
 ## MERGE_SECONDS make one row, and a reporter has at most MAX_OPEN_REPORTS open ones.
 ## SEC-M6: blocking and lifting a block count against NetServer's shared limit of database requests (may_query), and
 ## blocking a player blocked already only says so again: nothing is written and no list is sent.
+## SEC-L7: a player may also report the private messages of a friend, or of a player it blocked, from the Bạn bè tab
+## (report_whispers): the report takes the pair's latest private messages that ServerFriends keeps in memory, under the
+## same rate, merging and open-report limits as a room report. Context lines keep what was said, before the word filter.
 
 var net: NetFriends
 var accounts: AccountStore
@@ -25,6 +28,8 @@ var list_changed: Callable = func(_account: int) -> void: pass
 var cut: Callable = func(_a: int, _b: int) -> void: pass
 ## Called with a peer whose account is banned: NetServer closes its connection.
 var kick: Callable = func(_peer: int) -> void: pass
+## The latest private messages between two accounts (ServerFriends.whispers_between; NetServer sets it).
+var whispers_between: Callable = func(_a: int, _b: int) -> Array: return []
 ## Whether the peer may make one more database request now (NetServer's shared limit; NetServer sets it).
 var may_query: Callable = func(_peer: int) -> bool: return true
 ## Unix seconds, and seconds for the rate (tests replace them).
@@ -54,6 +59,9 @@ func _init(net_friends: NetFriends, store: AccountStore, server_login: ServerLog
 		if may_query.call(peer_id):
 			unblock(peer_id, other))
 	net.report_requested.connect(report)
+	net.whisper_report_requested.connect(func(peer_id: int, account_id: int, reason: int) -> void:
+		if may_query.call(peer_id):
+			report_whispers(peer_id, account_id, reason))
 
 
 ## Whether there is a block between the players of two peers, either way.
@@ -136,22 +144,43 @@ func report(peer_id: int, target: int, reason: int) -> void:
 	if me == 0 or other == 0 or not ModerationRules.is_reason(reason):
 		net.send_refused(peer_id, FriendRules.Refusal.NOT_HERE)
 		return
+	var code: String = room_of.call(peer_id)
+	_save_report(peer_id, me, other, reason, code, chat.history(code), str(name_of.call(target)))
+
+
+## The peer reports the private messages of account `other` for `reason` (SEC-L7): a friend, a player with a request
+## between the two, a player the peer blocked, or one it exchanged private messages with in the last
+## ModerationRules.WHISPER_KEEP_SECONDS. The report keeps their latest private messages (room WHISPER_ROOM).
+func report_whispers(peer_id: int, other: int, reason: int) -> void:
+	var me := login.account_of(peer_id)
+	var lines: Array = whispers_between.call(me, other) if me != 0 else []
+	var known := me != 0 and other != me and other > 0 and (not lines.is_empty() \
+			or not accounts.friendship(me, other).is_empty() or accounts.blocks(me, other))
+	var row := accounts.player(other) if known else {}
+	if row.is_empty() or accounts.is_deleted(other) or not ModerationRules.is_reason(reason):
+		net.send_refused(peer_id, FriendRules.Refusal.UNKNOWN_PLAYER if me != 0 else FriendRules.Refusal.NOT_LOGGED_IN)
+		return
+	_save_report(peer_id, me, other, reason, ModerationRules.WHISPER_ROOM, lines, str(row.get("name", "")))
+
+
+## Saves a report of account `other` by `me` with `lines` of context, or joins it to an open one of the same pair from
+## the last MERGE_SECONDS (keeping its reason), within the report rate and MAX_OPEN_REPORTS; tells the peer.
+func _save_report(peer_id: int, me: int, other: int, reason: int, room: String, lines: Array, shown_name: String) -> void:
 	if not _reports.allow(me, float(uptime.call())):
 		net.send_refused(peer_id, FriendRules.Refusal.TOO_FAST)
 		return
-	var code: String = room_of.call(peer_id)
 	var now := int(clock.call())
 	var earlier := accounts.open_report(me, other, now - ModerationRules.MERGE_SECONDS)
 	if not earlier.is_empty():
 		var kept: Variant = JSON.parse_string(str(earlier.context_json))
 		accounts.set_report_context(int(earlier.id), JSON.stringify(ModerationRules.merge_context(
-				kept if kept is Array else [], chat.history(code))))
+				kept if kept is Array else [], lines)))
 	elif accounts.open_report_count(me) >= ModerationRules.MAX_OPEN_REPORTS:
 		net.send_refused(peer_id, FriendRules.Refusal.TOO_MANY_REPORTS)
 		return
 	else:
-		accounts.add_report(me, other, reason, code, JSON.stringify(chat.history(code)), now)
-	net.send_event(peer_id, "reported", str(name_of.call(target)))
+		accounts.add_report(me, other, reason, room, JSON.stringify(lines), now)
+	net.send_event(peer_id, "reported", shown_name)
 
 
 ## A player who left forgets nothing: blocks are saved. Only the cache of a gone account may go.

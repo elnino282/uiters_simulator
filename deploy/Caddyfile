@@ -36,7 +36,18 @@
 	}
 
 	# NetConfig.SAME_ORIGIN_PATH: the "Web Hosted" export connects to wss://<page host>/ws.
+	# SEC-L8: a browser sends the page's origin with the WebSocket upgrade, so a page of another site that opens this
+	# socket is refused. {hostport} is the Host header as sent (the public host; localhost:8060 on the staging tunnel).
+	# Without an Origin (the Android app, the health check in deploy/remote/common.sh) the request passes.
 	handle /ws {
+		@foreign_origin {
+			header Origin *
+			not {
+				header Origin https://{hostport}
+				header Origin http://{hostport}
+			}
+		}
+		respond @foreign_origin 403
 		reverse_proxy server:9080
 	}
 

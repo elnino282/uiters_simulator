@@ -276,9 +276,13 @@ func _on_ended(result: Dictionary, key: String) -> void:
 			(teams[int(entry.team)] as Array[int]).append(before[int(entry.account_id)])
 			(left[int(entry.team)] as Array[bool]).append(bool(entry.left))
 			(ids[int(entry.team)] as Array[int]).append(int(entry.account_id))
-		var deltas := EloRules.team_deltas(teams[0], teams[1], int(result.winner), left[0], left[1], params.elo_k)
+		# SEC-L5: each player's K halves for every rated match it played against one of these opponents in the last day.
+		var since := int(clock.call()) - EloRules.REPEAT_SECONDS
 		for team in 2:
 			for index in (ids[team] as Array).size():
+				var earlier := accounts.rated_meetings(int(ids[team][index]), ids[1 - team], GAME, since)
+				var deltas := EloRules.team_deltas(teams[0], teams[1], int(result.winner), left[0], left[1],
+						EloRules.repeat_k(params.elo_k, earlier))
 				after[int(ids[team][index])] += int(deltas[team][index])
 	var rows: Array[Dictionary] = []
 	for entry: Dictionary in players:

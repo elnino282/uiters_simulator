@@ -1,7 +1,8 @@
 class_name ServerCleanup
 extends RefCounted
-## Hourly upkeep of the accounts database (DATA-04): drops the melody letters older than PianoLetter.LIFE_SECONDS and
-## the login sessions that have expired, also when nobody sends a letter or logs in. NetServer ticks it on
+## Hourly upkeep of the accounts database (DATA-04): drops the melody letters older than PianoLetter.LIFE_SECONDS,
+## the login sessions that have expired and the handled reports older than ModerationRules.HANDLED_REPORT_KEEP_SECONDS
+## (SEC-L7), also when nobody sends a letter, logs in or reports. NetServer ticks it on
 ## `physics_frame`; the first tick after a start runs it at once.
 
 ## Seconds between two runs.
@@ -28,3 +29,4 @@ func run(now: int) -> void:
 	_last_run = now
 	accounts.drop_letters_before(now - PianoLetter.LIFE_SECONDS)
 	accounts.drop_expired_sessions(now)
+	accounts.drop_handled_reports_before(now - ModerationRules.HANDLED_REPORT_KEEP_SECONDS)
