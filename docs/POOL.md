@@ -187,13 +187,13 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
   trên 20 cú phá); (2) âm được nạp cho trình duyệt khi mở bàn, vì âm nạp lúc phát lần đầu sẽ trễ hoặc mất; (3) engine
   lặp một âm bằng cách phát lại khi trình duyệt báo hết, hở vài mili giây mỗi vòng, nên không âm nào của bida lặp;
   (4) mọi file bắt đầu và kết thúc ở 0, không lệch nền, để mỗi lần phát không có tiếng tách; (5) file lưu không nén.
-- 19 file âm (0,5 MB, WAV mono 16 bit) do `tools/audio/make_pl_sfx.py` tạo. Tiếng của bàn là bản thu thật, cắt từ gói
+- 17 file âm (0,5 MB, WAV mono 16 bit) do `tools/audio/make_pl_sfx.py` tạo. Tiếng của bàn là bản thu thật, cắt từ gói
   "Pool And Billiards SFX Pack" của Suraj Kispotta (CC0; nguồn, ngày tải và mã băm ở
   `game/art_source/pool_sfx_papapley_v01/README.md`): gậy 4 biến thể, bi chạm bi 5 bản thu (mức mạnh, vừa, nhẹ dùng
   chung, khác nhau ở độ to và cao độ), băng 3, rơi lỗ 1; tiếng bi lăn lấy từ bản thu bi lăn, chỉ giữ dải 60–900 Hz,
   san đều độ to, lưu ở 11 kHz; tiếng phá bi 2 biến thể ghép từ các bản thu bi chạm bi. Các bản thu của cùng một kiểu
-  va chạm được chỉnh về cùng độ to (năng lượng 30 ms đầu), không phải cùng đỉnh. Tiếng lỗi, thắng, thua vẫn tổng hợp;
-  khi kết trận màn bida giờ phát nhạc thắng và tiếng thua của phản hồi chung thay cho `win` và `lose`.
+  va chạm được chỉnh về cùng độ to (năng lượng 30 ms đầu), không phải cùng đỉnh. Tiếng lỗi vẫn tổng hợp;
+  kết trận dùng nhạc thắng và tiếng thua của phản hồi chung (`make_gf_sfx.py`), bida không còn âm thắng thua riêng.
   Các mức và lựa chọn trên dựa vào số đo, không phải bằng tai: chủ dự án nghe thử theo
   [PLAYTEST.md](PLAYTEST.md).
 - Chưa làm, chờ chủ dự án: khung Figma cho màn trận, bảng xoáy, thanh lực và HUD (kèm chốt màu nỉ, vì

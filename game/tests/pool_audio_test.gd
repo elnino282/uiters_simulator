@@ -48,7 +48,7 @@ func _spread() -> PackedVector2Array:
 
 
 func _test_list() -> void:
-	for cue: StringName in [&"cue", &"break", &"ball_hard", &"ball", &"ball_soft", &"cushion", &"pocket", &"foul", &"win", &"lose"]:
+	for cue: StringName in [&"cue", &"break", &"ball_hard", &"ball", &"ball_soft", &"cushion", &"pocket", &"foul"]:
 		var variants: Array = SOUNDS.cues.get(cue, [])
 		check(not variants.is_empty(), "The list has the cue %s" % cue)
 		for variant: Variant in variants:
@@ -60,7 +60,7 @@ func _test_list() -> void:
 	check(SOUNDS.roll.get_length() >= 10.0, "The roll is one long sound instead (%.1f s)" % SOUNDS.roll.get_length())
 	check(not SOUNDS.get_property_list().any(func(property: Dictionary) -> bool: return str(property.name).begins_with("room")), "There is no sound of the room")
 	var listed := SOUNDS.streams()
-	check_eq(listed.size(), 19, "The list hands 19 sounds to the browser before the game")
+	check_eq(listed.size(), 17, "The list hands 17 sounds to the browser before the game")
 	check(listed.has(SOUNDS.roll) and (SOUNDS.cues[&"pocket"] as Array).all(func(one: AudioStream) -> bool: return listed.has(one)), "the roll and the cues among them")
 	for cue: StringName in SOUNDS.kept:
 		check(SOUNDS.cues.has(cue), "A kept cue exists: %s" % cue)
