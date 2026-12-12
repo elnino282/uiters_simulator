@@ -268,8 +268,9 @@ default, create-only and idempotent; it needs a bot token in `tools/discord/.env
 permissions, flags, manual steps and troubleshooting: [tools/discord/README.md](../tools/discord/README.md).
 
 **Patch notes.** After `activate.sh` succeeds (live, health check passed, no rollback) `deploy/deploy.sh` runs
-`tools/discord/patch_note.mjs` for a CI-passed deploy (not `--skip-ci`). It reads the live release's commit from
-`current/CI` before the upload and lists the pull requests merged since then; `UITERS_PATCH_NOTES=<file>` adds an
-opening paragraph. The webhook URL is `DISCORD_PATCH_WEBHOOK_URL` in `tools/discord/.env` on the Mac; without it the
-step prints a warning. One note per commit SHA (ledger `~/.config/uiters/discord_patch_notes.json`). A failure prints
+`tools/discord/patch_note.mjs` for a CI-passed deploy (not `--skip-ci`). The note says only what is new for players:
+`UITERS_PATCH_NOTES=<file>` holds those Vietnamese bullets, and without it nothing is posted. Pull request titles,
+numbers, the release and the commit are never posted (the tool refuses notes that mention them). The webhook URL is
+`DISCORD_PATCH_WEBHOOK_URL` in `tools/discord/.env` of the deploying checkout (a temporary worktree has none); without
+it the step prints a warning. One note per commit SHA (ledger `~/.config/uiters/discord_patch_notes.json`). A failure prints
 `== patch note not sent (the release is live)` and the deploy still succeeds; `deploy/ctl.sh rollback` sends nothing.
