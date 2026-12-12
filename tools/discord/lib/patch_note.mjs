@@ -1,62 +1,41 @@
-// Patch notes: merged pull requests between two releases → one Đậu Đậu embed. Pure functions plus the ledger that
-// keeps one note per commit SHA.
+// Patch notes: the team's player-facing "what's new" → one Đậu Đậu embed. Pure functions plus the ledger that keeps one
+// note per commit SHA. The note says what is new for players only: no pull request titles or numbers, decision IDs,
+// release names or commit hashes (the owner's rule).
 import { existsSync, readFileSync } from 'node:fs';
 import { writeJson } from './apply.mjs';
 
-export const FIELD = '\x1f';
-export const RECORD = '\x1e';
-export const GIT_FORMAT = '%H%x1f%s%x1f%b%x1e';
 const EMBED_DESCRIPTION = 4096;
 const EMBED_TOTAL = 6000;
+const GREETING = 'Đậu Đậu vừa mang bản mới lên server, vào chơi thử nha! 🌱';
+const CODE_REFERENCES = [
+	[/(^|[^\w&])#\d{2,}\b/, 'a pull request number (#123)'],
+	[/\bPD-\d+\b/, 'a decision ID (PD-123)'],
+	[/\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/, 'a commit hash'],
+];
 
-/**
- * Pull requests from `git log --first-parent --format=GIT_FORMAT`: merge commits ("Merge pull request #N from …",
- * title on the first body line) and squash merges ("Title (#N)"). Other commits are not announced.
- */
-export function parseChanges(log) {
-	const changes = [];
-	for (const record of log.split(RECORD)) {
-		const [sha, subject, body] = record.replace(/^\s+/, '').split(FIELD);
-		if (!sha || !subject) continue;
-		const merge = subject.match(/^Merge pull request #(\d+) from /);
-		if (merge) {
-			const title = (body ?? '').split('\n').map((line) => line.trim()).find(Boolean) ?? subject;
-			changes.push({ number: Number(merge[1]), title, sha });
-			continue;
-		}
-		const squash = subject.match(/^(.*\S)\s+\(#(\d+)\)$/);
-		if (squash) changes.push({ number: Number(squash[2]), title: squash[1], sha });
-	}
-	return changes;
+/** Why the notes cannot be posted (empty, or naming code), or null when they can. */
+export function notesProblem(notes) {
+	const text = (notes ?? '').trim();
+	if (!text) return 'the notes are empty';
+	for (const [pattern, what] of CODE_REFERENCES) if (pattern.test(text)) return `the notes mention ${what}; write for players`;
+	return null;
 }
 
 function dateIn(timeZone, instant) {
 	return new Intl.DateTimeFormat('vi-VN', { timeZone, day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(instant));
 }
 
-/** The webhook payload. Pings nobody: allowed_mentions parse is empty. */
-export function buildPayload({ version, sha, changes, notes, branding, now = Date.now(), timeZone = 'Asia/Ho_Chi_Minh' }) {
-	const intro = (notes ?? '').trim() || 'Đậu Đậu vừa mang bản mới lên server, vào chơi thử nha! 🌱';
-	const head = `${intro}\n\n**Có gì mới**\n`;
-	const lines = changes.map((change) => `• ${change.title} (#${change.number})`);
-	let body = '';
-	let shown = 0;
-	for (const line of lines) {
-		const rest = lines.length - shown - 1;
-		const tail = rest > 0 ? `\n• … và ${rest} thay đổi khác` : '';
-		if ((head + body + line + tail).length > EMBED_DESCRIPTION - 8) break;
-		body += `${line}\n`;
-		shown++;
-	}
-	if (shown < lines.length) body += `• … và ${lines.length - shown} thay đổi khác\n`;
-	if (!lines.length) body = '• Sửa lỗi nhỏ và cải thiện trải nghiệm\n';
+/** The webhook payload: the greeting, then the notes under "Có gì mới". Pings nobody: allowed_mentions parse is empty. */
+export function buildPayload({ notes, branding, now = Date.now(), timeZone = 'Asia/Ho_Chi_Minh' }) {
+	const description = `${GREETING}\n\n**Có gì mới**\n${notes.trim()}`;
+	if (description.length > EMBED_DESCRIPTION) throw new Error(`the notes are too long (${description.length} of ${EMBED_DESCRIPTION} characters)`);
 	const embed = {
 		author: { name: branding.name },
 		title: `Bản cập nhật ${dateIn(timeZone, now)}`,
 		url: branding.site_url,
-		description: (head + body).trimEnd(),
+		description,
 		color: parseInt(branding.color.slice(1), 16),
-		footer: { text: `release ${version} · ${sha.slice(0, 7)}` },
+		footer: { text: branding.footer },
 		timestamp: new Date(now).toISOString(),
 	};
 	const total = embed.author.name.length + embed.title.length + embed.description.length + embed.footer.text.length;
@@ -72,14 +51,6 @@ export function readLedger(path) {
 export function recordSent(path, ledger, sha, entry) {
 	ledger.sent[sha] = entry;
 	writeJson(path, ledger, 0o600);
-}
-
-/** The most recently sent SHA in the ledger, or null. */
-export function lastSent(ledger) {
-	const entries = Object.entries(ledger.sent ?? {});
-	if (!entries.length) return null;
-	entries.sort((a, b) => String(a[1].at).localeCompare(String(b[1].at)));
-	return entries.at(-1)[0];
 }
 
 /**

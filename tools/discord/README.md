@@ -129,9 +129,13 @@ nickname and what would change. Embeds use UIT blue `#0954d3` and the footer "UI
 health check (a failed check or a rollback stops the deploy before this point). It runs only for a CI-passed deploy,
 not for `--skip-ci`. Its failure prints a line and never changes the release.
 
-- Content: the pull requests merged since the previous live release (its commit from `current/CI` on the VPS, else the
-  last one in the ledger, else the last 10), plus an optional opening paragraph: `UITERS_PATCH_NOTES=notes.md
-  deploy/deploy.sh`. Pull request titles stay in English.
+- Content: what is new for players, written by the team in Vietnamese (a few short bullets) in a file passed as
+  `UITERS_PATCH_NOTES=notes.md deploy/deploy.sh` (`--notes` by hand). The note is Đậu Đậu's greeting, **Có gì mới** and
+  those bullets, with the footer "UITERS SIMULATOR · Đậu Đậu". Nothing about code is posted: no pull request titles or
+  numbers, decision IDs, release name or commit, and notes that mention a `#123`, a `PD-123` or a commit hash are
+  refused. Without notes nothing is posted (`SKIP`).
+- The webhook is read from `tools/discord/.env` of the checkout that deploys: a temporary worktree has none, so copy
+  the file there first or post by hand afterwards.
 - No ping: `allowed_mentions` is empty. Moderators can ping @Game Updates by hand.
 - One note per commit: the ledger `~/.config/uiters/discord_patch_notes.json` (chmod 600; `$UITERS_PATCH_LEDGER` to
   move it) records each SHA after Discord accepted the message.
@@ -140,7 +144,7 @@ not for `--skip-ci`. Its failure prints a line and never changes the release.
 By hand:
 
 ```bash
-node tools/discord/patch_note.mjs --version <release> --sha <commit> --prev-sha <commit> --dry-run
+node tools/discord/patch_note.mjs --version <release> --sha <commit> --notes notes.md --dry-run
 ```
 
 ## Huy hiệu Discord (Linked Roles, PD-107)
