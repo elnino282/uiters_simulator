@@ -64,6 +64,9 @@ func _init(net_client: NetClient, friends_page: FriendsPage, menu_pages: MenuPag
 		if _ready_to_send():
 			_channel.unblock(account_id))
 	page.meet_requested.connect(meet_requested.emit)
+	page.report_requested.connect(func(account_id: int, _display_name: String, reason: int) -> void:
+		if _ready_to_send():
+			_channel.report_whispers(account_id, reason))
 
 
 ## The Bạn bè tab opens: show what is known and ask the server for the list again.

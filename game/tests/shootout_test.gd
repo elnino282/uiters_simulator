@@ -13,7 +13,8 @@ extends SceneTreeTest
 ## (never in Arcade), Chơi Arcade from the pause. The result's online lines ("Lượt trước", today's challenge) and the
 ## challenge line's rules. An aim dropped by changing the spot frees the pointer; leaving the window cancels the aim and
 ## pauses, and a ball in the air is counted once; a ball released before 0:00 counts once and nothing is thrown after.
-## The fastest round the screen allows fits the server's limits (SEC-02).
+## The fastest round the screen allows fits the server's limits (SEC-02) and replays on the server to the same summary
+## (SEC-H2).
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_shootout_settings.cfg"
@@ -558,8 +559,8 @@ func _hold_aim(screen: ShootoutScreen) -> Vector2:
 
 
 ## SEC-02 (audit 2026-12-11): a player faster than any person, who presses, pulls at the rim and lets go in the same
-## frame the moment the ball can be aimed, plays a whole Arcade round; the summary is one the server takes, and it holds
-## no more throws than ShootoutRules.max_attempts().
+## frame the moment the ball can be aimed, plays a whole Arcade round; it holds no more throws than
+## ShootoutRules.max_attempts(), and the server's replay of its throws (SEC-H2) gives the screen's own summary.
 func _test_fastest_round() -> void:
 	var screen := await _start("%PlayShootout")
 	var params := screen.params
@@ -587,9 +588,14 @@ func _test_fastest_round() -> void:
 		await ticks(1)
 	var summary: Dictionary = finishes[0][0] if not finishes.is_empty() else {}
 	var most := ShootoutRules.max_attempts(params, params.duration)
-	check(not summary.is_empty() and ShootoutRules.is_possible(summary, params, params.duration),
-			"The fastest round is one the server takes: %d/%d, %d points, best streak %d (%s)" % [int(summary.get("makes", 0)),
-			int(summary.get("attempts", 0)), int(summary.get("points", 0)), int(summary.get("best_streak", 0)), summary])
+	var expected := summary.duplicate()
+	expected.erase("throws")
+	expected["mismatches"] = 0
+	var replayed := ShootoutRules.replay(summary.get("throws", PackedFloat32Array()), params, params.duration)
+	check(not summary.is_empty() and replayed == expected,
+			"The server's replay of the fastest round gives its summary: %d/%d, %d points, best streak %d (%s, replay %s)" % [
+			int(summary.get("makes", 0)), int(summary.get("attempts", 0)), int(summary.get("points", 0)),
+			int(summary.get("best_streak", 0)), expected, replayed])
 	check(int(summary.get("attempts", 0)) <= most and int(summary.get("attempts", 0)) >= most - 10,
 			"with no more than the %d throws a round holds, and not far below them (%d)" % [most, int(summary.get("attempts", 0))])
 	basketball.close()

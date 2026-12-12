@@ -14,7 +14,9 @@ extends Control
 ## what to fix with a low "ồ" from the crowd, and the ring keeps a tick at that throw's power. When the clock runs out the horn sounds and "Hết giờ!" shows for TIME_UP_HOLD_SECONDS
 ## before the result, so the end of the round is seen and heard, not only a screen that changes.
 ## Esc or the pause button opens the minigame's own pause. Rules and flight come from the headless core
-## (ShootoutRules, BallSim, ShotSolver); the signals drive the sounds (VersusAudio with the versus match's set).
+## (ShootoutRules, BallSim, ShotSolver); the signals drive the sounds (VersusAudio with the versus match's set). Every
+## Arcade throw is kept (clock, spot, power, angle: ShootoutRules.throws) and graded at the step that decides it, so the
+## server's replay of the round (ShootoutRules.replay, SEC-H2) ends each throw the same way.
 
 signal shot_released
 signal shot_resolved(grade: ShootoutRules.Grade, result: Dictionary)
@@ -32,8 +34,9 @@ const BUZZER_HOLD_SECONDS := 0.55
 const TIME_UP_HOLD_SECONDS := 0.9
 ## The crowd's "ồ" after a miss, quieter than the net of a make.
 const MISS_DB := -6.0
-## Final tail of the camera glide during which a press snaps to the spot and starts aiming at once.
-const EARLY_AIM_TAIL := 0.06
+## Final tail of the camera glide during which a press snaps to the spot and starts aiming at once (the server's replay
+## of the throws allows for it).
+const EARLY_AIM_TAIL := ShootoutRules.GLIDE_AIM_TAIL
 ## A make plays the ball at SLOW_SCALE speed for SLOW_SECONDS (real time) as it drops through; the clock runs on.
 const SLOW_SECONDS := 0.15
 const SLOW_SCALE := 0.35
@@ -301,7 +304,7 @@ func _process(delta: float) -> void:
 		_hold(_move_from.lerp(_move_to, smoothstep(0.0, 1.0, 1.0 - _move_left / params.camera_move_seconds)))
 	var on_rim := ball.touched_rim
 	var on_board := ball.touched_board
-	ball.advance(ball_delta)
+	ball.advance(ball_delta, not _counted)
 	if ball.touched_board and not on_board:
 		_hoop.board_hit()
 		board_hit.emit()
@@ -477,7 +480,7 @@ func _throw() -> void:
 	_throw_target = ShotSolver.target_of(ball.position, aim.x, aim.y, params)
 	_ball_view.last_power = aim.x
 	ball.launch(ShotSolver.aim(ball.position, aim.x, aim.y, params))
-	rules.record_attempt()
+	rules.record_attempt(aim.x, aim.y)
 	shot_released.emit()
 	_buzz(BUZZ_RELEASE)
 

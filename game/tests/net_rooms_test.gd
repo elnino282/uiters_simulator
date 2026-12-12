@@ -20,14 +20,20 @@ func run_tests() -> void:
 
 
 func _test_rules() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var code := RoomRules.new_code(rng, {})
+	var code := RoomRules.new_code({})
 	check(code.length() == 6 and RoomRules.is_private_code(code), "A new code has 6 allowed characters (%s)" % code)
 	for c in "IO01":
 		check(not RoomRules.CODE_ALPHABET.contains(c), "Codes never use %s" % c)
-	rng.seed = 7
-	check(RoomRules.new_code(rng, {code: true}) != code, "A new code is not one already taken")
+	check(RoomRules.new_code({code: true}) != code, "A new code is not one already taken")
+	var seen := {}
+	var letters := {}
+	for i in 200:
+		var each := RoomRules.new_code({})
+		seen[each] = true
+		for c in each:
+			letters[c] = true
+	check(seen.size() == 200, "200 new codes from the cryptographic source are all different (SEC-L4)")
+	check(letters.size() >= 30, "They use nearly every letter of the alphabet (%d of 32)" % letters.size())
 	check_eq(RoomRules.normalize_code(" k7f 2q-a "), "K7F2QA", "Typed codes are upper-cased, spaces and dashes dropped")
 	check_eq(RoomRules.filter_code("k7f2qa9x"), "K7F2QA", "The code boxes keep 6 allowed characters")
 	check_eq(RoomRules.filter_code("io01"), "", "Confusable characters are not typed")
@@ -37,6 +43,11 @@ func _test_rules() -> void:
 		check(RoomRules.is_valid_name(good), "Valid name: " + good)
 	for bad in ["A", "", "   ", "Tên này dài quá mười sáu", "lan!", "<b>x</b>"]:
 		check(not RoomRules.is_valid_name(bad), "Invalid name: '%s'" % bad)
+	# SEC-M11: the Hangul fillers are letters that draw nothing; a name with one, or with another hidden character, is refused.
+	for hidden in ["\u3164\u3164\u3164", "\u3164 \u3164", "Lan\u3164", "\u115f\u1160", "\uffa0\uffa0", "La\u00adn", "L\u2067an"]:
+		check(not RoomRules.is_valid_name(hidden), "A name with a hidden character is invalid: " + hidden.c_escape())
+	for script in ["김민준", "さくら", "王小明", "สมชาย"]:
+		check(RoomRules.is_valid_name(script), "A name in a script without case is valid: " + script)
 	check_eq(RoomRules.check_join("x", true, 0), RoomRules.Refusal.BAD_NAME, "A bad name is refused first")
 	check_eq(RoomRules.check_join("Lan", false, 0), RoomRules.Refusal.NO_SUCH_ROOM, "An unknown room is refused")
 	check_eq(RoomRules.check_join("Lan", true, 20), RoomRules.Refusal.FULL, "The 21st player is refused")
@@ -60,6 +71,12 @@ func _test_rules() -> void:
 		check(RoomRules.is_taken(RoomRules.clean_name(same), room), "A name folding to a member's is taken: " + same.c_escape())
 	for other in ["Lam", "Hạ", "Ha", "Huy", "Gia Huy 2"]:
 		check(not RoomRules.is_taken(other, room), "A different name is free: " + other)
+	# SEC-M11: names without case are not all one name.
+	var caseless := PackedStringArray(["김민준", "さくら"])
+	for other in ["이서연", "はな", "王小明", "Lan"]:
+		check(not RoomRules.is_taken(other, caseless), "A different name without case is free: " + other)
+	for same in ["김민준", "さくら"]:
+		check(RoomRules.is_taken(same, caseless), "The same name without case is taken: " + same)
 	check_eq(RoomRules.name_refusal_text("He thong"), RoomRules.NOT_ALLOWED_TEXT, "A well-formed refused name says why")
 	check_eq(RoomRules.name_refusal_text("\u0397uy"), RoomRules.MIXED_TEXT, "a mixed-script one says it mixes scripts")
 	check_eq(RoomRules.refusal_text(RoomRules.Refusal.NAME_TAKEN), "Tên đã có người dùng trong phòng", "A taken name says it is taken")

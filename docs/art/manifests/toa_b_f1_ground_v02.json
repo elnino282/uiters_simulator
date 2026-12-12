@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "toa_b_f1_ground_v02",
+  "kind": "building",
+  "status": "review",
+  "description": "Tòa B floor 1. Stage-facing view of the classroom corridor, lift pairs, stairs and plaza.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 1536,
+    "height": 368,
+    "frame_width": 1536,
+    "frame_height": 368
+  },
+  "campus_verified": false,
+  "provenance": "Original upl_core_v1 pixel art drawn by game/art_source/toa_b_interior_v01/toa_b_f1.py via make_toa_b_kit.py. Owner's walk video and courtyard photo used as visual references only (PD-091).",
+  "rights": "Original project art. No reference imagery reproduced.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_b/toa_b_f1_ground_v02.png",
+      "role": "production",
+      "dimensions": {
+        "width": 1536,
+        "height": 368,
+        "frame_width": 1536,
+        "frame_height": 368
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_b/toa_b_f1.tscn"
+  ]
+}

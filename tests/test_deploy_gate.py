@@ -51,28 +51,58 @@ class GateTest(Repo):
         self.git("fetch", "-q", "origin", "pr", cwd=self.dir / "clone")
         bin_dir = self.dir / "bin"
         bin_dir.mkdir()
-        # gh prints the contexts that are a success, one a line, as `-q` would; GH_FAILS makes it fail.
-        (bin_dir / "gh").write_text('#!/bin/sh\n[ -z "$GH_FAILS" ] || exit 1\nprintf "%b" "$PASSED"\n', encoding="utf-8")
+        # gh answers the repository's owner, and a commit's statuses as the gate's `-q` prints them (context, state,
+        # creator, link: one a line, newest first); GH_FAILS makes it fail.
+        (bin_dir / "gh").write_text('#!/bin/sh\n[ -z "$GH_FAILS" ] || exit 1\n'
+                                    'case "$*" in *statuses*) printf "%b" "$ROWS" ;; *) echo owner ;; esac\n',
+                                    encoding="utf-8")
         (bin_dir / "gh").chmod(0o755)
         self.path = f"{bin_dir}{os.pathsep}{os.environ['PATH']}"
 
-    def gate(self, sha: str, passed: str = "", gh_fails: bool = False) -> tuple[int, str]:
+    @staticmethod
+    def row(context: str, state: str = "success", creator: str = "owner", link: str = "") -> str:
+        if not link and context.startswith("ci/circleci: "):
+            link = "https://app.circleci.com/workflow/w/job/j"
+        return f"{context}\t{state}\t{creator}\t{link}\n"
+
+    def gate(self, sha: str, rows: str = "", gh_fails: bool = False) -> tuple[int, str]:
         done = self.run_script([str(ROOT / "deploy/ci_gate.sh"), sha], self.dir / "clone",
-                               {"PATH": self.path, "PASSED": passed, "GH_FAILS": "1" if gh_fails else ""})
+                               {"PATH": self.path, "ROWS": rows, "GH_FAILS": "1" if gh_fails else ""})
         return done.returncode, done.stdout
 
     def test_main_with_both_checks(self) -> None:
-        for passed in ("ci/circleci: assets\nci/circleci: headless\n", "mac/assets\nci/circleci: headless\n",
-                       "mac/assets\nmac/headless\n"):
-            self.assertEqual(self.gate(self.main, passed)[0], 0, passed)
+        for contexts in (("ci/circleci: assets", "ci/circleci: headless"), ("mac/assets", "ci/circleci: headless"),
+                         ("mac/assets", "mac/headless")):
+            self.assertEqual(self.gate(self.main, "".join(map(self.row, contexts)))[0], 0, contexts)
 
     def test_a_check_missing(self) -> None:
-        code, out = self.gate(self.main, "ci/circleci: assets\nci/circleci: headless-other\nheadless\n")
+        rows = "".join(map(self.row, ("ci/circleci: assets", "ci/circleci: headless-other", "headless")))
+        code, out = self.gate(self.main, rows)
         self.assertEqual(code, 1)
         self.assertIn(": headless (", out)
 
+    def test_only_the_owners_statuses_count(self) -> None:
+        code, out = self.gate(self.main, self.row("ci/circleci: assets") + self.row("mac/headless", creator="someone"))
+        self.assertEqual(code, 1)
+        self.assertIn(": headless (", out)
+
+    def test_a_circleci_status_needs_a_circleci_link(self) -> None:
+        rows = self.row("mac/assets") + self.row("ci/circleci: headless", link="https://example.org/job")
+        code, out = self.gate(self.main, rows)
+        self.assertEqual(code, 1)
+        self.assertIn(": headless (", out)
+
+    def test_the_newest_status_of_a_check_decides(self) -> None:
+        older_success = self.row("ci/circleci: assets", "failure") + self.row("ci/circleci: assets")
+        self.assertEqual(self.gate(self.main, older_success + self.row("mac/headless"))[0], 1)
+        newer_success = self.row("ci/circleci: assets") + self.row("ci/circleci: assets", "failure")
+        self.assertEqual(self.gate(self.main, newer_success + self.row("mac/headless"))[0], 0)
+        # Someone else's newer failure does not hide the owner's success.
+        other = self.row("ci/circleci: assets", "failure", creator="someone") + self.row("ci/circleci: assets")
+        self.assertEqual(self.gate(self.main, other + self.row("mac/headless"))[0], 0)
+
     def test_not_in_main(self) -> None:
-        code, out = self.gate(self.pr, "ci/circleci: assets\nci/circleci: headless\n")
+        code, out = self.gate(self.pr, self.row("ci/circleci: assets") + self.row("ci/circleci: headless"))
         self.assertEqual(code, 1)
         self.assertIn("not in origin/main", out)
 

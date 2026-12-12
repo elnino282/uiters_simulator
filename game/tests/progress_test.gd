@@ -4,17 +4,20 @@ extends SceneTreeTest
 ## schema 1 file); GameState progress JSON; ServerProgress replaying reported events (out of order ones change
 ## nothing); the card's lanyard and the polo stored in the look and seen by another player mid-session; `away` hiding
 ## a player inside an interior; the polo allowed in a saved profile only once owned; logging in again gives the same
-## step and items; and the shell sending its quest events and taking the server's progress.
+## step and items; and the shell sending its quest events and taking the server's progress. SEC-M4: a talk or a visit
+## counts only in the target's level and close to it (ServerProgress.SPOTS, kept equal to the level scenes).
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V1_DB := "user://test_progress_v1.db"
 const TEST_SETTINGS := "user://test_progress_settings.cfg"
 const QUEST_ID := &"quest_orientation_day"
+const CAMPUS_LEVEL := "res://data/levels/level_campus.tres"
 
 
 func run_tests() -> void:
 	_test_state_json()
 	_test_store()
+	_test_spots()
 	await _test_server()
 	await _test_shell()
 	for path in [V1_DB, TEST_SETTINGS]:
@@ -67,6 +70,73 @@ func _test_store() -> void:
 	check(not row.is_new and row.name == "Cũ" and row.avatar_json == "{}", "Its account is kept")
 	check_eq(str(old.player(row.id).progress_json), "", "with empty progress")
 	old.close()
+
+
+## SEC-M4: every quest giver and target and every place of the exploration list has a spot, and each spot is where its
+## NPC, gate check or location trigger stands in its level's scene.
+func _test_spots() -> void:
+	var progress := ServerProgress.new(null, null, null, [load("res://data/quests/quest_orientation_day.tres") as QuestDefinition],
+			[] as Array[ItemDefinition])
+	var wanted: Array[StringName] = []
+	for quest in progress.quests:
+		wanted.append(quest.giver_id)
+		for objective in quest.objectives:
+			if objective.kind != QuestObjective.Kind.EQUIP:
+				wanted.append_array(objective.targets())
+	wanted.append_array(progress.places.names.keys())
+	for id in wanted:
+		check(ServerProgress.SPOTS.has(id), "The server knows where %s is" % id)
+	var scenes := {}
+	for id: StringName in ServerProgress.SPOTS:
+		var level: StringName = ServerProgress.SPOTS[id][0]
+		if not scenes.has(level):
+			var path := CAMPUS_LEVEL if level == &"" else "res://data/levels/%s.tres" % level
+			scenes[level] = ((load(path) as LevelDefinition).scene as PackedScene).instantiate()
+		var found := _scene_spot(scenes[level], id)
+		check(found.size() == 1 and (found[0] as Vector2).distance_to(ServerProgress.SPOTS[id][1]) <= 1.0,
+				"%s's spot is where the scene has it (%s)" % [id, found])
+	for scene: Node in scenes.values():
+		scene.free()
+
+
+## The positions in `scene` of the NPC, the interactable subject or the location trigger `id`.
+func _scene_spot(scene: Node, id: StringName) -> Array:
+	var found := []
+	var stack: Array[Node] = [scene]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		stack.append_array(node.get_children())
+		var named := (node is NPC and (node as NPC).interactive and (node as NPC).definition != null and (node as NPC).definition.npc_id == id) \
+				or (node is Interactable and not node.get_parent() is NPC and (node as Interactable).subject_id == id) \
+				or (node is LocationTrigger and (node as LocationTrigger).location_id() == id)
+		if named:
+			var at := Transform2D.IDENTITY
+			var step: Node = node
+			while step != scene:
+				if step is Node2D:
+					at = (step as Node2D).transform * at
+				step = step.get_parent()
+			found.append(at.origin)
+	return found
+
+
+## Puts A's local player and its node on the server at `where` in the level it is in (the server takes a jump in small
+## steps only, NetMovementRules), and waits for the server to keep it.
+func _place(client: Dictionary, server: NetServer, peer: int, where: Vector2) -> bool:
+	(client.player as Node2D).position = where
+	var node := server.lobby.room(server.room_of(peer)).player_node(peer)
+	node.net_position = where
+	return await NetTestSupport.wait_until(self, func() -> bool: return node.net_position.distance_to(where) < 1.0)
+
+
+## A changes level (&"" the campus) standing at `where` there, and the server has it there (in a shared level the first
+## position is taken as it is; back on the campus A stands where it left it).
+func _enter(client: Dictionary, server: NetServer, peer: int, level: StringName, where: Vector2) -> bool:
+	(client.player as Node2D).position = where
+	(client.net as NetClient).set_level(level)
+	return await NetTestSupport.wait_until(self, func() -> bool:
+		var node := server.lobby.room(server.room_of(peer)).player_node(peer)
+		return node.level_id == level and node.net_position.distance_to(where) < 1.0)
 
 
 ## The latest progress a client received, parsed.
@@ -124,8 +194,30 @@ func _test_server() -> void:
 	net_a.save_profile("Minh Khoa", &"major_se", AvatarLook.new().to_json().replace("tee", "uit_polo"))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return refused.size() == 1), "The polo is refused before it is owned")
 
+	# SEC-M4: the card step reported from the campus, or in Tòa A but far from An, gives nothing; visits far from the
+	# place are not saved either.
 	net_a.report_quest_event(QuestTracker.TALKED_TO, &"npc_guide_an")
-	check(await _wait_reply(received, 4), "The card event is answered")
+	check(await _wait_reply(received, 4), "A talk with An reported from the gate is answered")
+	check(not _progress(received).has_student_card and _progress(received).step_of(QUEST_ID) == 1, "and gives no card")
+	net_a.report_quest_event(QuestTracker.VISITED, &"loc_nha_xe")
+	net_a.report_quest_event(QuestTracker.VISITED, &"loc_gate_a_arrival")
+	check(await _wait_reply(received, 6), "Visits reported far from the places are answered")
+	check(_progress(received).visited.is_empty(), "and not saved")
+	check(await _place(a, server, a_id, Vector2(-4, -140)), "A walks to the arrival area")
+	net_a.report_quest_event(QuestTracker.VISITED, &"loc_gate_a_arrival")
+	check(await _wait_reply(received, 7), "A visit at the place is answered")
+	check_eq(_progress(received).visited, [&"loc_gate_a_arrival"] as Array[StringName], "and saved")
+	check(await _enter(a, server, a_id, &"level_toa_a", Vector2(800, 624)), "A goes into Tòa A and stands at its door")
+	net_a.report_quest_event(QuestTracker.TALKED_TO, &"npc_guide_an")
+	check(await _wait_reply(received, 8), "A talk with An reported from the door is answered")
+	check(not _progress(received).has_student_card, "and gives no card")
+	check(await _place(a, server, a_id, Vector2(528, 566)), "A walks to the card desk")
+	latest = received.back()
+	received.clear()
+	received.append(latest)
+
+	net_a.report_quest_event(QuestTracker.TALKED_TO, &"npc_guide_an")
+	check(await _wait_reply(received, 2), "The card event is answered")
 	check(_progress(received).has_student_card and not _progress(received).has_admission_letter, "The server gives the card for the letter")
 	check(AvatarLook.from_json(received.back()[1], server.login.catalog).lanyard, "and sends the look with the lanyard")
 	check(AvatarLook.from_json(str(server.accounts.player(account_id).avatar_json), server.login.catalog).lanyard, "which the database keeps")
@@ -133,17 +225,21 @@ func _test_server() -> void:
 		var node: RemotePlayer = seen_by_b.call()
 		return node != null and node.paperdoll().look.lanyard), "B sees A's lanyard mid-session")
 
+	check(await _enter(a, server, a_id, &"", Vector2(-4, -140)), "A comes back out to the campus")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (seen_by_b.call() as RemotePlayer).visible), "where B sees A")
 	net_a.set_away(true)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return not (seen_by_b.call() as RemotePlayer).visible), "A goes inside: B no longer sees A")
 	net_a.set_away(false)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return (seen_by_b.call() as RemotePlayer).visible), "A comes out: B sees A again")
 
+	check(await _enter(a, server, a_id, &"level_toa_a", Vector2(552, 566)), "A goes back into Tòa A, to Huy at the desk")
 	net_a.report_quest_event(QuestTracker.TALKED_TO, &"npc_desk_staff")
-	check(await _wait_reply(received, 5), "The polo event is answered")
+	check(await _wait_reply(received, 3), "The polo event is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and _progress(received).step_of(QUEST_ID) == 3, "The server moves on to the piano step")
 	check(_progress(received).items.has(&"item_uit_shirt") and _progress(received).items.has(&"item_freshman_cap"), "with the polo and the cap")
+	check(await _place(a, server, a_id, Vector2(664, 530)), "A walks to the piano")
 	net_a.report_quest_event(QuestTracker.VISITED, &"loc_toa_a_piano")
-	check(await _wait_reply(received, 6), "The piano visit is answered")
+	check(await _wait_reply(received, 4), "The piano visit is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "The quest is complete on the server")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var node: RemotePlayer = seen_by_b.call()
@@ -182,6 +278,10 @@ func _test_shell() -> void:
 	check(await NetTestSupport.login_shell(self, game, "Thu Ha"), "The shell logs in")
 	var peer := game.net.api.get_unique_id()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.progress.state_of(peer) != null), "The server holds the player's progress")
+	game.room_screen.join_requested.emit("Thu Ha", RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return server.room_of(peer) == RoomRules.PUBLIC_CODE and server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer) != null),
+			"and joins the shared room at the gate")
 	game.gameplay._on_dialogue_finished(&"npc_gate_guard")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.progress.state_of(peer).step_of(QUEST_ID) == 1), "The shell reports the gate event to the server")
 	game.gameplay._on_location_entered(&"loc_cafe_voi")

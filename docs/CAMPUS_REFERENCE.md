@@ -32,7 +32,7 @@ Both campus doors of Tòa B are **open** (owner, 2026-12-09, after the floor G r
 
 Tòa B interior floors (PD-091). Floor G follows the owner's two walk videos of the real ground floor (58 s and 38 s,
 2026-12-09; stills in `game/references/uit_toa_b_g_video_v01/`, cited below as v1 and v2 with the second). Not a
-survey: sizes are read by eye at about 17 px to the metre. The guard is fictional. Floor 1 is game-only.
+survey: sizes are read by eye at about 17 px to the metre. The guard is fictional.
 
 - **Floor G (`toa_b_g.tscn`, `level_toa_b_g`):** 1536 × 480 px, the camera follows the player and looks north as on
   every floor. The layout is held once as data in `game/art_source/toa_b_interior_v01/toa_b_g.py`
@@ -61,11 +61,21 @@ survey: sizes are read by eye at about 17 px to the metre. The guard is fictiona
     lift lobby 2 → fire cabinet 2 → stair 2 → water dispenser → WC Nam → glass doors → lift lobby 1 → fire
     cabinet 1 → stair 1 → the glazed east end. The guard `npc_toa_b_guard` and the desk stand south of the walkway
     across from WC Nam.
-- **Floor 1 (`toa_b_f1.tscn`, `level_toa_b_f1`):** not open yet, game-only and unverified (1536 × 320 px, the first
-  plan of 2026-12-06; its stair 3 stands at x 696, Floor G's at x 632). Every Floor G lift and stair goes up on `E`
-  with no question and lands in an empty hall with a notice; its exits lead back to the same Floor G stair or
-  elevator, and its south doorway (`ExitStageCourt`, x 892) leads out to `toa_b_courtyard_door` beside the stage.
-  Its rooms wait for survey data.
+- **Floor 1 (`toa_b_f1.tscn`, `level_toa_b_f1`):** 1536 × 368 px. References: the owner's walk
+  `tang 1 toa b.mp4` (105 s), marked start and view from the stage. From the courtyard looking in, the
+  camera faces the full-height classroom doors. After turning around at the first window the filmed route
+  runs right to left, toward the lower-right wing on the campus screenshot. These are screen directions.
+  - **Observed:** 0:00–0:18 window, men's WC, fire cabinet, stair and B1.02. 0:19–0:38 first opening to
+    the plaza, B1.04, women's WC, B1.06, desk, twin lifts and B1.08. 0:39–0:56 stair, B1.10, wooden
+    desk, B1.12, middle opening and B1.14. 0:57–1:17 twin lifts, directory, stair, drinking water and
+    men's WC. 1:18–1:44 study desks, third opening, B1.18, B1.20, twin lifts, B1.22, end window,
+    women's WC and stair. The even room sequence includes B1.16 based on the directory and door at 1:12.
+  - **Game choices:** five stepped wall faces, 128 px between walls, low foreground cutaway,
+    simplified shafts and furniture, classroom interiors suggested through glass. Shaft numbering is
+    inherited from G, mirrored at x = 1536 − x on G, not a claim about campus numbering. Of the three
+    openings only the centre leads outside (`ExitStageCourt` at 808,288). The two ropes, exact door
+    spacing and desk count are game choices. The auxiliary door near 1:08 and room interiors are unverified.
+    Run `capture_toa_b_tour.gd` with `-- --f1` for the nine comparison views.
 
 Around the stage the game also draws, as **game choices** with no survey: the lawn and paving overlays
 `StageCourt/GroundOverlay` (`NorthLawnExt`, `EastLawnExt`, `EseWalkwayPaving`; display only, z -48), the north-west

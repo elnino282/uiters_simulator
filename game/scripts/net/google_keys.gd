@@ -15,6 +15,8 @@ const DEFAULT_MAX_AGE := 3600.0
 var keys: Dictionary = {}
 ## Off in tests: only set_keys() supplies keys.
 var fetch_enabled: bool = true
+## Where the keys are fetched from (tests set an address that cannot be requested).
+var certs_url: String = CERTS_URL
 var _expires_at: float = 0.0
 var _last_fetch: float = -INF
 var _fetching: bool = false
@@ -46,8 +48,9 @@ func keys_for(kid: String) -> Dictionary:
 func _fetch() -> void:
 	_fetching = true
 	_last_fetch = _now()
-	if _http.request(CERTS_URL) != OK:
-		_finish()
+	if _http.request(certs_url) != OK:
+		# Deferred (SEC-L2): emitted now, `refreshed` would go before keys_for awaits it, and the login would wait forever.
+		_finish.call_deferred()
 
 
 func _on_request_completed(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -63,7 +66,7 @@ func _on_request_completed(result: int, code: int, headers: PackedStringArray, b
 			if not fresh.is_empty():
 				set_keys(fresh, max_age(headers))
 	else:
-		push_warning("GoogleKeys: could not fetch %s (result %d, HTTP %d)" % [CERTS_URL, result, code])
+		push_warning("GoogleKeys: could not fetch %s (result %d, HTTP %d)" % [certs_url, result, code])
 	_finish()
 
 

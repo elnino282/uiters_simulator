@@ -16,7 +16,8 @@ extends RefCounted
 ## A round the database could not write is answered like a refused one (NOT_SAVED): no item, no signal.
 ## The summary is the client's word: the server can only check that it fits, not that it was played. It fits a game's
 ## limits (ScoreGame.is_possible) and what the server saw of the round (fits_play: its measured length, and for the
-## piano the notes the client sent during it, notes_heard).
+## piano the notes the client sent during it, in time with the round, notes_heard). A game that can count the round
+## from what the client sent saves its own count instead (ScoreGame.recount: Ném bóng replays every throw, SEC-H2).
 ## An open round belongs to the account, not the connection (audit NET-06): when the connection ends it waits
 ## RESUME_SECONDS for the same account to log in again (resume), and the new connection plays it on and sends its result.
 
@@ -28,6 +29,8 @@ signal round_recorded(peer_id: int, game: String, info: Dictionary)
 
 enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, UNKNOWN_GAME, NO_ROUND, TOO_EARLY, TOO_LATE, IMPOSSIBLE, NOT_SAVED }
 
+## Characters of a round summary the server parses at most (Ném bóng's throws need about 4 KB).
+const SUMMARY_MAX := 16384
 ## Refusals that only answer open_round: the round's result gets an answer of its own.
 const OPENING_REFUSALS: Array[Refusal] = [Refusal.NOT_AT_COURT, Refusal.UNKNOWN_GAME]
 
@@ -119,9 +122,15 @@ func open_round(peer_id: int, game: String, court_id: String, variant: String = 
 ## Checks and saves the summary of the peer's open round; answers round_result.
 func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 	var json := JSON.new()
-	var summary: Variant = json.data if json.parse(summary_json) == OK else null
+	# A longer summary is refused unread: the largest real one, Ném bóng with its throws, is about 4 KB.
+	var summary: Variant = json.data if summary_json.length() <= SUMMARY_MAX and json.parse(summary_json) == OK else null
 	var refusal := _check(peer_id, game, summary)
 	var player_id := login.account_of(peer_id)
+	if refusal == Refusal.NONE:
+		# The game's own count of the round, when it can make one (Ném bóng's replay, SEC-H2): what is saved.
+		summary = games[game].recount(summary, str(_rounds[player_id].variant), _played(_rounds[player_id]))
+		if (summary as Dictionary).is_empty():
+			refusal = Refusal.IMPOSSIBLE
 	if refusal != Refusal.NONE:
 		_rounds.erase(player_id)
 		lobby.send_round_result(peer_id, JSON.stringify({"game": game, "saved": false, "reason": refusal}))
@@ -188,10 +197,14 @@ func _check(peer_id: int, game: String, summary: Variant) -> Refusal:
 		return Refusal.TOO_EARLY
 	if elapsed > MAX_ROUND_SECONDS:
 		return Refusal.TOO_LATE
-	if not rules.is_possible(summary, variant) or not rules.fits_play(summary, variant,
-			{"seconds": elapsed, "notes": entry.get("notes", PackedInt32Array())}):
+	if not rules.is_possible(summary, variant) or not rules.fits_play(summary, variant, _played(entry)):
 		return Refusal.IMPOSSIBLE
 	return Refusal.NONE
+
+
+## What the server saw of the open round `entry` (ScoreGame.fits_play): {seconds, notes}.
+func _played(entry: Dictionary) -> Dictionary:
+	return {"seconds": int(clock.call()) - int(entry.started), "notes": entry.get("notes", PackedInt32Array())}
 
 
 ## Sends the peer the leaderboard of `game` (and `variant`) at `court_id`: this week and all time, its own rows, its
@@ -268,16 +281,19 @@ func watching_names(peer_id: int, game: String, court_id: String) -> Array[Strin
 	return names
 
 
-## The peer's client sent piano notes ([t_ms, midi, …], NetRoom._submit_piano_notes): kept with its open round, at
-## most MAX_ROUND_NOTES, for the game's fits_play() (SEC-02: a play's hits must be notes the client sent).
+## The peer's client sent piano notes ([t_ms, midi, …], NetRoom._submit_piano_notes), through ServerPiano.notes and
+## its limits (SEC-H2): kept with its open round of the piano, at most MAX_ROUND_NOTES, for the game's fits_play()
+## (SEC-02: a play's hits must be notes the client sent). A note whose song time is ahead of the time the round has
+## been open is dropped (PianoScoreGame.notes_on_time): a whole chart cannot be sent at once.
 func notes_heard(peer_id: int, batch: PackedInt32Array) -> void:
 	var entry := _round_of(peer_id)
-	if entry.is_empty() or batch.size() % 2 != 0:
+	if entry.is_empty() or str(entry.game) != PianoRules.GAME_ID or batch.size() % 2 != 0:
 		return
+	var on_time := PianoScoreGame.notes_on_time(batch, int(clock.call()) - int(entry.started))
 	var heard: PackedInt32Array = entry.get("notes", PackedInt32Array())
-	if heard.size() + batch.size() > MAX_ROUND_NOTES * 2:
+	if heard.size() + on_time.size() > MAX_ROUND_NOTES * 2:
 		return
-	heard.append_array(batch)
+	heard.append_array(on_time)
 	entry["notes"] = heard
 
 

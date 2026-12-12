@@ -4,20 +4,28 @@
 	admin off
 	auto_https off
 	servers {
+		# SEC-M9. The origin is reached only through the cloudflared container (a private address), and Cloudflare sets
+		# Cf-Connecting-Ip to the visitor's address, overwriting any value the visitor sent. So {client_ip} (the access
+		# log, X-Real-IP for the Discord callback's per-IP limit) comes from that header alone: X-Forwarded-For, whose
+		# left-most value the visitor controls, is no longer read, and strict mode reads the header right to left. A
+		# request without it (staging over the SSH tunnel, health checks) keeps the peer address.
 		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip
+		trusted_proxies_strict
 	}
 }
 
 :80 {
 	log {
 		output stdout
-		# JSON lines without the Discord callback's one-time code and state (PD-105).
+		# JSON lines without the Discord callback's one-time code and state, nor a link start's one-time id (PD-105).
 		format filter {
 			wrap json
 			fields {
 				request>uri query {
 					delete code
 					delete state
+					delete t
 				}
 			}
 		}
@@ -28,13 +36,27 @@
 	}
 
 	# NetConfig.SAME_ORIGIN_PATH: the "Web Hosted" export connects to wss://<page host>/ws.
+	# SEC-L8: a browser sends the page's origin with the WebSocket upgrade, so a page of another site that opens this
+	# socket is refused. {hostport} is the Host header as sent (the public host; localhost:8060 on the staging tunnel).
+	# Without an Origin (the Android app, the health check in deploy/remote/common.sh) the request passes.
 	handle /ws {
+		@foreign_origin {
+			header Origin *
+			not {
+				header Origin https://{hostport}
+				header Origin http://{hostport}
+			}
+		}
+		respond @foreign_origin 403
 		reverse_proxy server:9080
 	}
 
-	# The game server's HTTP port (PD-105): Discord sends the player back here after "Authorize". Only this path is
-	# routed; /internal/health stays inside the stack. X-Real-IP is the player's address for the per-IP limit.
-	handle /api/auth/discord/callback {
+	# The game server's HTTP port (PD-105): the game opens a link's start here (GET: a page naming the game account;
+	# its Tiếp tục is a POST to the same path that sets the cookie tying the link to this browser and redirects to
+	# Discord, SEC-M7), and Discord sends the player back after "Authorize". Only these two paths are routed;
+	# /internal/health stays inside the stack. X-Real-IP is the player's address for the per-IP limits.
+	@discord_link path /api/auth/discord/start /api/auth/discord/callback
+	handle @discord_link {
 		header Cache-Control "no-store"
 		reverse_proxy server:9081 {
 			header_up X-Real-IP {client_ip}
@@ -51,6 +73,15 @@
 		header Cache-Control "no-cache"
 		header X-Content-Type-Options "nosniff"
 		header Referrer-Policy "strict-origin-when-cross-origin"
+		# SEC-M10. Only frame-ancestors for now: a full CSP needs 'unsafe-eval' (Godot's JavaScriptBridge.eval) and Google
+		# sign-in's hosts, and must be trialled as Report-Only first. HSTS is ignored on plain-HTTP staging.
+		header Content-Security-Policy "frame-ancestors 'none'"
+		header X-Frame-Options "DENY"
+		header Strict-Transport-Security "max-age=31536000"
+		# The game uses none of these; fullscreen, clipboard, vibration and gamepads stay allowed.
+		header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		# Google sign-in runs in popup mode (shell.html: ux_mode 'popup'), which needs same-origin-allow-popups.
+		header Cross-Origin-Opener-Policy "same-origin-allow-popups"
 		file_server {
 			precompressed br gzip
 		}

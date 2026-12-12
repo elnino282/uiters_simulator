@@ -21,6 +21,8 @@ const ELSEWHERE := Vector2(760, 600)  # inside Tòa A, between the steps and the
 const PARAMS: PianoParams = preload("res://data/minigames/piano/piano.tres")
 
 var now := [1_800_000_000]
+## The relay's clock (ServerPiano.clock): the suite runs faster than real time.
+var relay_now := [1000.0]
 
 
 func run_tests() -> void:
@@ -48,11 +50,15 @@ func _summary(perfect: int, good: int, miss: int, combo: int, score: int, stray:
 
 
 ## Sends the first `hits` notes of the song at their time, as a client does for every hit of a play
-## (PianoScreen.note_played → NetClient.send_piano_note), shifted by `shift_ms`.
+## (PianoScreen.note_played → NetClient.send_piano_note), shifted by `shift_ms`: in batches of at most
+## NetRoom.PIANO_BATCH_NOTES, a relay second apart (ServerPiano.notes drops larger or faster ones, SEC-H2).
 func _send_hits(net: NetClient, hits: int, shift_ms: int = 0) -> void:
 	var notes := PianoChart.load_song(&"song_ode_to_joy_v2").notes(&"easy")
 	for index in hits:
 		net.send_piano_note(notes[index].x + shift_ms, notes[index].z)
+		if (index + 1) % NetRoom.PIANO_BATCH_NOTES == 0 or index == hits - 1:
+			relay_now[0] += 1.0
+			await ticks(8)  # NetClient sends what it holds every 1 / PIANO_SEND_RATE s (6 frames at 60 fps)
 
 
 ## Puts a client inside Tòa A at `at` (interior coordinates), as the shell does through the door.
@@ -75,14 +81,14 @@ func _finish_song(clients: Array, answers: Array) -> void:
 	net.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
-	_send_hits(net, total)
+	await _send_hits(net, total)
 	net.finish_round(GAME, _summary(total, 0, 0, total, PianoRules.best_score(total, 0, PARAMS)))
 	await NetTestSupport.wait_until(self, func() -> bool: return answers.size() > count)
 	await ticks(10)
 
 
 ## A at the piano, B inside Tòa A, C on the campus.
-func _test_audience(server: NetServer, clients: Array, relay_now: Array, answers: Array) -> void:
+func _test_audience(server: NetServer, clients: Array, answers: Array) -> void:
 	var net_a := clients[0].net as NetClient
 	var net_b := clients[1].net as NetClient
 	var net_c := clients[2].net as NetClient
@@ -170,7 +176,6 @@ func _test_server() -> void:
 	var server := NetTestSupport.start_server(self)
 	server.scores.clock = func() -> int: return now[0]
 	# The relay's rate limit runs on this clock (the suite runs faster than real time).
-	var relay_now := [1000.0]
 	server.piano.clock = func() -> float: return relay_now[0]
 	var clients: Array = []
 	var nets: Array[NetClient] = []
@@ -245,13 +250,13 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += song_seconds
-	_send_hits(net_a, notes_total, 3000)
+	await _send_hits(net_a, notes_total, 3000)
 	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
 	check(await answered.call(9) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "and so is one whose notes are 3 s off the song")
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += song_seconds
-	_send_hits(net_a, notes_total - 1)
+	await _send_hits(net_a, notes_total - 1)
 	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
 	check(await answered.call(10) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "and one with a hit more than the notes sent")
 	# MG-piano-01: a play below 30 % accuracy does not count, however well its numbers fit.
@@ -266,7 +271,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
-	_send_hits(net_a, 17)
+	await _send_hits(net_a, 17)
 	net_a.finish_round(GAME, low)
 	check(await answered.call(12) and reason.call() == ServerScores.Refusal.IMPOSSIBLE and not answers.back()[0].get("new_record", false),
 			"and so is a play of 29 %")
@@ -278,7 +283,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
-	_send_hits(net_a, 18)
+	await _send_hits(net_a, 18)
 	net_a.finish_round(GAME, floor_play)
 	check(await answered.call(13) and answers.back()[0].saved and answers.back()[0].new_record, "A play of 30 % is saved, as a record")
 
@@ -290,7 +295,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
-	_send_hits(net_a, perfect + good)
+	await _send_hits(net_a, perfect + good)
 	net_a.finish_round(GAME, b_summary)
 	check(await answered.call(14), "A fair play, with the notes of its hits, is answered")
 	var saved: Dictionary = answers.back()[0]
@@ -304,7 +309,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
-	_send_hits(net_a, notes_total, 120)
+	await _send_hits(net_a, notes_total, 120)
 	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
 	check(await answered.call(15), "A full combo is answered (its notes 120 ms late: the player's latency offset)")
 	saved = answers.back()[0]
@@ -319,7 +324,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, PLACE, KEY)
 	await ticks(10)
 	now[0] += 40
-	_send_hits(net_a, notes_total)
+	await _send_hits(net_a, notes_total)
 	net_a.finish_round(GAME, _summary(notes_total, 0, 0, notes_total, best))
 	check(await answered.call(16) and (answers.back()[0].items as Array).is_empty() and not answers.back()[0].new_record, "The headphones are given once, and an equal score is no record")
 
@@ -339,7 +344,7 @@ func _test_server() -> void:
 	check((boards.back()[0].week.top as Array).is_empty() and int(boards.back()[0].best) == -1, "and is empty")
 	check_eq(server.accounts.best_accuracies(server.login.account_of((clients[1].net as NetClient).api.get_unique_id()), GAME), {}, "A player who has not played has none")
 
-	await _test_audience(server, clients, relay_now, answers)
+	await _test_audience(server, clients, answers)
 	sessions_b.clear()
 
 	# --- the relay ---

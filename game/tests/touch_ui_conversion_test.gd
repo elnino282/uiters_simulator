@@ -124,7 +124,7 @@ func _test_title_login_connection() -> void:
 
 	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
 	login.set_touch_enabled(true)
-	login.open(true, "client-id", "", true)
+	login.open(true, "client-id", "", "", true)
 	await ticks(2)
 	check((login.get_node("%Google") as Control).size.y >= 44.0, "A04: Google login button >= 44 px tall on touch")
 	var dev_name := login.get_node("%DevName") as LineEdit
@@ -142,7 +142,7 @@ func _test_title_login_connection() -> void:
 	check_eq(logins, [["Lan Anh"]], "RESP-02: and the same tap logs in with the typed name")
 	login.show_refusal(LoginRules.Refusal.ALREADY_ONLINE)
 	login.set_touch_enabled(false)
-	login.open(true, "", "Lan", false)
+	login.open(true, "", "", "Lan", false)
 	await ticks(1)
 	check(dev_name.has_focus(), "Desktop LoginScreen keeps DevName focus on open")
 	login.get_parent().free()

@@ -4,12 +4,17 @@ extends SceneTreeTest
 ## moderation CLI, then a real server and three clients: a block keeps two players' chat and friend requests apart
 ## until it is lifted; a report is saved with the room's chat; a muted player is told until when; a banned account
 ## cannot log in. OPS-02: reports of the same pair merge, open reports are capped, a ban ends an online player's
-## connection at the next check and stops its invitations meanwhile; wipe-scores clears the leaderboards. Last the client: the mini card's Ẩn tin, Chặn and Báo cáo, hidden chat, and the Đã chặn list.
+## connection at the next check and stops its invitations meanwhile; wipe-scores clears the leaderboards. SEC-L7: a
+## friend's private messages are reported from the Bạn bè tab with their words before the filter, the room's context
+## keeps them too, private messages leave the server's memory after an hour, a stranger cannot be reported that way and
+## handled reports are deleted after 180 days. SEC-L6: deleted accounts are written beside the database and deleted
+## again after a restore. Last the client: the mini card's Ẩn tin, Chặn and Báo cáo, hidden chat, and the Đã chặn list.
 
 const MIGRATION_DB := "user://test_moderation_v5.db"
 const MINI_CARD := "res://scenes/ui/mini_card.tscn"
 const GAME_MENU := "res://scenes/ui/game_menu.tscn"
 const CHAT_PANEL := "res://scenes/ui/chat_panel.tscn"
+const DELETED_FILE := "user://test_moderation_deleted_accounts.txt"
 
 var server: NetServer
 var clients: Array = []
@@ -19,7 +24,10 @@ func run_tests() -> void:
 	_test_store()
 	_test_migration()
 	_test_cli()
+	_test_report_cleanup()
+	_test_deleted_accounts()
 	await _test_server()
+	await _test_whisper_reports()
 	await _test_client()
 
 
@@ -64,6 +72,55 @@ func _test_store() -> void:
 
 
 ## A schema 5 file (before PD-084) opens with the new tables and columns, its accounts kept.
+## SEC-L7: ServerCleanup deletes the handled reports made more than HANDLED_REPORT_KEEP_SECONDS ago; open reports and
+## recent handled ones stay.
+func _test_report_cleanup() -> void:
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var a := int(store.find_or_create("t:a", "An").id)
+	var b := int(store.find_or_create("t:b", "Binh").id)
+	var now := 1_900_000_000
+	var keep := ModerationRules.HANDLED_REPORT_KEEP_SECONDS
+	var old_handled := store.add_report(a, b, ModerationRules.Reason.SPAM, "UIT", "[]", now - keep - 1)
+	var old_open := store.add_report(a, b, ModerationRules.Reason.SPAM, "UIT", "[]", now - keep - 1)
+	var new_handled := store.add_report(a, b, ModerationRules.Reason.SPAM, "UIT", "[]", now - keep + 60)
+	store.set_report_handled(old_handled)
+	store.set_report_handled(new_handled)
+	var cleanup := ServerCleanup.new(store)
+	cleanup.run(now)
+	check_eq(store.reports(true).map(func(row: Dictionary) -> int: return int(row.id)), [old_open, new_handled],
+			"The hourly clean-up deletes a handled report older than 180 days, not an open one or a recent one (SEC-L7)")
+	store.close()
+
+
+## SEC-L6: DeletedAccounts writes each deletion beside the database and, at a start, deletes again an account a restored
+## backup brought back, only if it still has the google_sub it was deleted with.
+func _test_deleted_accounts() -> void:
+	var path := ProjectSettings.globalize_path(DELETED_FILE)
+	DirAccess.remove_absolute(path)
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var a := int(store.find_or_create("t:a", "An").id)
+	var b := int(store.find_or_create("t:b", "Binh").id)
+	var c := int(store.find_or_create("t:c", "Chi").id)
+	check_eq(DeletedAccounts.reapply(path, store, 100), 0, "Without the file nothing is deleted")
+	check(DeletedAccounts.record(path, a, "t:a", 100) and DeletedAccounts.record(path, b, "t:someone-else", 100),
+			"Two deletions are written to the file")
+	check(not FileAccess.get_file_as_string(path).contains("t:a"), "which keeps a hash of the google_sub, not the google_sub")
+	# As after a restore: the accounts are still in the database.
+	check_eq(DeletedAccounts.reapply(path, store, 200), 1, "At a start the restored account is deleted again")
+	check(store.is_deleted(a) and not store.is_deleted(b) and not store.is_deleted(c),
+			"only the one whose google_sub matches: an id handed out again to someone else stays")
+	check_eq(DeletedAccounts.reapply(path, store, 300), 0, "The next start finds nothing to do")
+	store.set_banned_until(c, 10_000)
+	store.delete_account(c, 400)
+	DeletedAccounts.record(path, c, "t:c", 400)
+	check_eq(DeletedAccounts.reapply(path, store, 500), 0, "A banned account deleted with its google_sub kept is not deleted again and again")
+	check(not DeletedAccounts.record("", a, "t:a", 1), "No path, nothing written")
+	store.close()
+	DirAccess.remove_absolute(path)
+
+
 func _test_migration() -> void:
 	var path := ProjectSettings.globalize_path(MIGRATION_DB)
 	DirAccess.remove_absolute(path)
@@ -372,6 +429,72 @@ func _test_server() -> void:
 	clients.clear()
 
 
+## SEC-L7 with a real server: A reports the private messages of its friend B from the Bạn bè tab's channel; the report
+## keeps them as said (before the word filter), under the room WHISPER_ROOM. The room's own context keeps words before
+## the filter too. A stranger with no tie cannot be reported that way. After an hour of silence the private messages
+## leave the server's memory. SEC-L6: deleting an account through the server writes it to the deleted accounts' file.
+func _test_whisper_reports() -> void:
+	server = NetTestSupport.start_server(self)
+	server.deleted_accounts_path = ProjectSettings.globalize_path(DELETED_FILE)
+	DirAccess.remove_absolute(server.deleted_accounts_path)
+	for branch in ["A", "B"]:
+		var client: Dictionary = NetTestSupport.make_client(self, "Client" + branch)
+		clients.append(client)
+		(client.net as NetClient).connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return clients.all(func(c: Dictionary) -> bool: return (c.net as NetClient).is_online())), "Two clients connect")
+	var names := ["An", "Binh"]
+	for i in clients.size():
+		check(await NetTestSupport.login(self, clients[i], names[i]), "%s logs in" % names[i])
+		(clients[i].net as NetClient).join(names[i], RoomRules.PUBLIC_CODE)
+	check(await _wait(func() -> bool: return clients.all(func(c: Dictionary) -> bool: return (c.net as NetClient).room_code == RoomRules.PUBLIC_CODE)), "and joins the shared room")
+	var net_a := clients[0].net as NetClient
+	var net_b := clients[1].net as NetClient
+	var account_a := server.login.account_of(net_a.api.get_unique_id())
+	var account_b := server.login.account_of(net_b.api.get_unique_id())
+	server.accounts.add_friend_request(account_a, account_b, 1)
+	server.accounts.accept_friend(account_a, account_b)
+	var word := server.chat.words[0] if not server.chat.words.is_empty() else ""
+	check(not word.is_empty(), "The server has a blocked word list (%s…)" % word.left(1))
+	var a_whispers := record(net_a.friends.whisper_received)
+	var a_events := record(net_a.friends.event_received)
+	var a_refusals := record(net_a.friends.refused)
+	net_b.friends.whisper(account_a, "đồ %s" % word, 1)
+	check(await _wait(func() -> bool: return not a_whispers.is_empty()), "B whispers to A")
+	check(not a_whispers.is_empty() and not str(a_whispers[0][3]).contains(word), "A reads it with the word hidden")
+	net_a.friends.report_whispers(account_b, ModerationRules.Reason.HARASSMENT)
+	check(await _wait(func() -> bool: return a_events.any(func(e: Array) -> bool: return e == ["reported", "Binh"])),
+			"A reports B's private messages and is thanked")
+	var rows := server.accounts.reports()
+	check(rows.size() == 1 and int(rows[0].target) == account_b and str(rows[0].room) == ModerationRules.WHISPER_ROOM,
+			"The report is saved against B, from private messages")
+	check(not rows.is_empty() and str(rows[0].context_json).contains("đồ %s" % word),
+			"with the message as B said it, so the owner reads the hidden word")
+
+	net_a.send_chat("ê %s" % word)
+	check(await _wait(func() -> bool: return not server.chat.history(RoomRules.PUBLIC_CODE).is_empty()), "A says something in the room")
+	var said: Array = server.chat.history(RoomRules.PUBLIC_CODE)
+	check(not said.is_empty() and str(said[-1].text) == "ê %s" % word, "The room's context for a report keeps it before the filter too")
+
+	var stranger := int(server.accounts.find_or_create("dev:la", "Người lạ").id)
+	net_a.friends.report_whispers(stranger, ModerationRules.Reason.SPAM)
+	check(await _wait(func() -> bool: return not a_refusals.is_empty()), "A player with no tie to A cannot be reported from the tab")
+	check(a_refusals == [[FriendRules.Refusal.UNKNOWN_PLAYER]] and server.accounts.reports(true).size() == 1, "and nothing is saved")
+
+	var unix := [int(Time.get_unix_time_from_system())]
+	server.friends.clock = func() -> int: return unix[0]
+	check(not server.friends.whispers_between(account_b, account_a).is_empty(), "The private messages are in the server's memory")
+	unix[0] += ModerationRules.WHISPER_KEEP_SECONDS + 1
+	check(server.friends.whispers_between(account_a, account_b).is_empty(), "and leave it an hour after the last one")
+
+	net_b.delete_account()
+	check(await _wait(func() -> bool: return server.accounts.is_deleted(account_b)), "B deletes its account")
+	var lines := FileAccess.get_file_as_string(server.deleted_accounts_path).split("\n", false)
+	check(lines.size() == 1 and lines[0].begins_with("%d\t" % account_b), "and the deletion is written beside the database (SEC-L6)")
+	DirAccess.remove_absolute(server.deleted_accounts_path)
+	NetTestSupport.cleanup(server, clients)
+	clients.clear()
+
+
 func _test_client() -> void:
 	var cell := Control.new()
 	cell.size = Vector2(640, 360)
@@ -446,10 +569,27 @@ func _test_client() -> void:
 	await ticks(1)
 	var blocked := page.get_node("%Blocked") as Control
 	check((page.get_node("%BlockedTitle") as Control).visible and blocked.visible and blocked.get_child_count() == 1, "Đã chặn lists the blocked player")
-	var unblock := blocked.get_child(0).get_child(1) as Button
-	check_eq(unblock.text, FriendsPage.UNBLOCK, "with Bỏ chặn")
+	var unblock := blocked.get_child(0).get_child(2) as Button
+	check_eq([(blocked.get_child(0).get_child(1) as Button).text, unblock.text], [FriendsPage.REPORT, FriendsPage.UNBLOCK],
+			"with Báo cáo and Bỏ chặn")
 	unblock.pressed.emit()
 	check_eq(unblocked, [[3]], "which lifts the block")
+	# SEC-L7: Báo cáo shows the reasons in place of the buttons; a reason reports the blocked player's private messages.
+	var page_reports := record(page.report_requested)
+	(blocked.get_child(0).get_child(1) as Button).pressed.emit()
+	await ticks(1)
+	var texts := func() -> Array: return blocked.get_child(0).find_children("*", "Button", true, false).map(
+			func(button: Button) -> String: return button.text)
+	check_eq(texts.call(), ["Quấy rối", "Thô tục", "Spam", FriendsPage.REPORT_CANCEL], "Báo cáo asks why")
+	(blocked.get_child(0).get_child(4) as Button).pressed.emit()
+	await ticks(1)
+	check(page_reports.is_empty() and texts.call() == [FriendsPage.REPORT, FriendsPage.UNBLOCK], "Hủy brings the buttons back")
+	(blocked.get_child(0).get_child(1) as Button).pressed.emit()
+	await ticks(1)
+	(blocked.get_child(0).get_child(3) as Button).pressed.emit()
+	await ticks(1)
+	check_eq(page_reports, [[3, "Binh", ModerationRules.Reason.SPAM]], "A reason reports the player")
+	check_eq(texts.call(), [FriendsPage.REPORT, FriendsPage.UNBLOCK], "and the buttons come back")
 	cell.free()
 
 

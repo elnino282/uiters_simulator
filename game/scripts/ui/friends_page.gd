@@ -3,11 +3,12 @@ extends PanelContainer
 ## The menu's Bạn bè tab (G10, Figma 100:140, half scale). Left: "Bạn bè (n/50)" and the friends, each with a dot and
 ## where it is (its room, Trực tuyến, Ngoại tuyến); picking one opens its buttons, the useful one first (PD-098): Rủ gặp
 ## for a friend in the player's room, Nhắn riêng for one online elsewhere, and for one offline a line saying nothing can
-## be sent; then Xóa bạn. Right: "Lời mời đang chờ (n)", the invitations to meet or play (show_invites; hidden while
+## be sent; then Xóa bạn and Báo cáo. Right: "Lời mời đang chờ (n)", the invitations to meet or play (show_invites; hidden while
 ## there are none), "Lời mời (n/10)" with Chấp nhận and Từ chối, "Đã gửi" with Hủy, and Thêm
 ## bạn: the name of a player in the room and Gửi lời mời; "Đã chặn" lists the players the player blocked, with Bỏ chặn
-## (PD-084; the section hides while nobody is blocked). Xóa bạn asks once more (forgotten when another friend is
-## picked). A view only: it shows the server's list and reports
+## and Báo cáo (PD-084; the section hides while nobody is blocked). Xóa bạn asks once more (forgotten when another friend is
+## picked). Báo cáo (SEC-L7) reports that player's private messages: it shows the three reasons and Hủy in place of the
+## row's buttons, and a reason sends the report. A view only: it shows the server's list and reports
 ## through signals; the server decides everything (PD-058).
 
 signal request_submitted(display_name: String)
@@ -19,6 +20,8 @@ signal meet_requested(peer_id: int, display_name: String)
 signal invite_answered(id: int, accept: bool)
 signal unblocked(account_id: int)
 signal whisper_requested(account_id: int, display_name: String)
+## Báo cáo then a reason: the private messages of a friend or a blocked player (ModerationRules.Reason, SEC-L7).
+signal report_requested(account_id: int, display_name: String, reason: int)
 ## Mở Discord: the community's server, to invite friends from outside the game (PD-105).
 signal community_requested
 
@@ -41,6 +44,8 @@ const CANCEL := "Hủy"
 const UNBLOCK := "Bỏ chặn"
 const WHISPER := "Nhắn riêng"
 const REMOVE_CONFIRM := "Bấm lần nữa để xóa"
+const REPORT := "Báo cáo"
+const REPORT_CANCEL := "Hủy"
 ## Instead of the buttons of a friend who is offline.
 const UNREACHABLE := "Đang ngoại tuyến, chưa gửi được"
 const NOBODY := "—"
@@ -56,6 +61,8 @@ const DOT_OFFLINE := Color("9b9c91")
 var selected: int = 0
 ## The friend whose Xóa bạn was pressed once (0: none).
 var _remove_armed: int = 0
+## The friend or blocked player whose Báo cáo shows its reasons (account id; 0: none).
+var _report_armed: int = 0
 var _data: Dictionary = {}
 var _invite_rows: Array[Dictionary] = []
 var _online: bool = false
@@ -112,6 +119,9 @@ func show_list(data: Dictionary, online: bool) -> void:
 	var incoming: Array = data.get("incoming", [])
 	if not friends.any(func(row: Dictionary) -> bool: return int(row.id) == selected):
 		selected = 0
+	if _report_armed != selected and not (data.get("blocked", []) as Array).any(
+			func(row: Dictionary) -> bool: return int(row.id) == _report_armed):
+		_report_armed = 0
 	_count.text = FRIENDS_FORMAT % [friends.size(), FriendRules.MAX_FRIENDS]
 	_incoming_count.text = INCOMING_FORMAT % [incoming.size(), FriendRules.MAX_PENDING]
 	var focus := _focus_in(_list)
@@ -138,7 +148,10 @@ func show_list(data: Dictionary, online: bool) -> void:
 	_clear(_blocked)
 	for row: Dictionary in data.get("blocked", []):
 		var id := int(row.id)
-		_blocked.add_child(_request_row(str(row.name), [[UNBLOCK, &"OnlineButton", func() -> void: unblocked.emit(id)]]))
+		var blocked_name := str(row.name)
+		_blocked.add_child(_request_row(blocked_name, _report_buttons(id, blocked_name) if _report_armed == id else [
+			[REPORT, &"OnlineButton", func() -> void: _arm_report(id)],
+			[UNBLOCK, &"OnlineButton", func() -> void: unblocked.emit(id)]]))
 	_blocked_title.visible = _blocked.get_child_count() > 0
 	_blocked.visible = _blocked_title.visible
 	_refresh_send()
@@ -260,6 +273,12 @@ func _friend_row(row: Dictionary) -> Control:
 			margin.add_theme_constant_override(side, 5)
 		margin.add_child(buttons)
 		rows.add_child(margin)
+		if _report_armed == id:
+			for entry: Array in _report_buttons(id, str(row.name)):
+				var choice := _button(entry[0], entry[1], entry[2])
+				choice.size_flags_horizontal = SIZE_EXPAND_FILL
+				buttons.add_child(choice)
+			return card
 		var here := _online and bool(row.get("here", false))
 		if here:
 			var meet := _button(MEET, &"OnlinePrimary", func() -> void: meet_requested.emit(int(row.get("peer", 0)), str(row.name)))
@@ -288,7 +307,31 @@ func _friend_row(row: Dictionary) -> Control:
 			removed.emit(id))
 		remove.name = "Remove"
 		buttons.add_child(remove)
+		var report := _button(REPORT, &"OnlineButton", func() -> void: _arm_report(id))
+		report.name = "Report"
+		buttons.add_child(report)
 	return card
+
+
+## Báo cáo pressed: its row shows the reasons instead of its buttons.
+func _arm_report(id: int) -> void:
+	_report_armed = id
+	_remove_armed = 0
+	show_list(_data, _online)
+
+
+## [text, variation, action] of the three reasons and Hủy for the player `id`; a reason sends the report.
+func _report_buttons(id: int, display_name: String) -> Array:
+	var out: Array = []
+	for reason: int in ModerationRules.REASON_TEXT:
+		out.append([ModerationRules.reason_text(reason), &"OnlineButton", func() -> void:
+			_report_armed = 0
+			report_requested.emit(id, display_name, reason)
+			show_list(_data, _online)])
+	out.append([REPORT_CANCEL, &"OnlineButton", func() -> void:
+		_report_armed = 0
+		show_list(_data, _online)])
+	return out
 
 
 ## The focused button of `box`'s rows as [row id, button name], or [] when the focus is elsewhere. The rows are built

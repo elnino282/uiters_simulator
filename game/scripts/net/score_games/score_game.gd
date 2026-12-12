@@ -37,6 +37,13 @@ func fits_play(_summary: Dictionary, _variant: String, _played: Dictionary) -> b
 	return true
 
 
+## The summary the server saves for `summary`, which is_possible() and fits_play() took: the client's own by default. A
+## game that can count the round from what the client sent (Ném bóng replays every throw, SEC-H2) returns its own count;
+## {} refuses the round as impossible.
+func recount(summary: Dictionary, _variant: String, _played: Dictionary) -> Dictionary:
+	return summary
+
+
 func score(_summary: Dictionary) -> int:
 	return 0
 

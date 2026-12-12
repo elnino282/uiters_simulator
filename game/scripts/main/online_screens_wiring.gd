@@ -47,7 +47,7 @@ var _wait := Wait.NONE
 var _wait_id: int = 0
 ## True while the connection screen shows for a saved session (until its answer or a lost connection).
 var _session_shown := false
-## The server's last auth_info, [dev_login, client_id]: the login screen opens with it when a resume stops.
+## The server's last auth_info, [dev_login, client_id, nonce]: the login screen opens with it when a resume stops.
 var _auth_info: Array = []
 ## Off: every login opens the room screen (tests that choose their rooms).
 var quick_join := true
@@ -218,6 +218,11 @@ func logout() -> void:
 	await _leave_for_good(net.logout)
 
 
+## Đăng xuất mọi nơi (Cài đặt, SEC-L2): the server ends every session of the account, then as a logout.
+func logout_everywhere() -> void:
+	await _leave_for_good(net.logout_everywhere)
+
+
 ## Xóa tài khoản (Cài đặt, PD-100): the server erases the account, then as a logout.
 func delete_account() -> void:
 	await _leave_for_good(net.delete_account)
@@ -265,8 +270,8 @@ func close_room_switch() -> void:
 	refresh_hud.call()
 
 
-func _on_auth_info(dev_login: bool, client_id: String) -> void:
-	_auth_info = [dev_login, client_id]
+func _on_auth_info(dev_login: bool, client_id: String, nonce: String) -> void:
+	_auth_info = [dev_login, client_id, nonce]
 	# A lost connection being picked up logs in by itself (ConnectionWiring); so does a saved session (PD-088).
 	if connection != null and connection.is_resuming() and connection.resume_login():
 		return
@@ -276,7 +281,7 @@ func _on_auth_info(dev_login: bool, client_id: String) -> void:
 			_session_shown = true
 			connection.show_waiting(LoginScreen.WAITING)
 		return
-	login_screen.open(dev_login, client_id, LocalSettings.new(settings_path).display_name())
+	login_screen.open(dev_login, client_id, nonce, LocalSettings.new(settings_path).display_name())
 
 
 ## A refused saved session is forgotten and the login screen opens; only a reason worth telling is shown there.
@@ -284,8 +289,8 @@ func _on_login_refused(reason: LoginRules.Refusal) -> void:
 	_answered([Wait.LOGIN, Wait.SESSION])
 	if session.is_trying():
 		session.refused(reason)
-		if _auth_info.size() == 2:
-			login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
+		if _auth_info.size() == 3:
+			login_screen.open(_auth_info[0], _auth_info[1], _auth_info[2], LocalSettings.new(settings_path).display_name())
 		if reason != LoginRules.Refusal.SESSION_EXPIRED:
 			login_screen.show_refusal(reason)
 		return
@@ -298,8 +303,8 @@ func _on_login_refused(reason: LoginRules.Refusal) -> void:
 func _on_resume_stopped(at_login: bool, refusal: RoomRules.Refusal) -> void:
 	var login_refusal := _resume_refusal
 	_resume_refusal = LoginRules.Refusal.NONE
-	if at_login and _auth_info.size() == 2:
-		login_screen.open(_auth_info[0], _auth_info[1], LocalSettings.new(settings_path).display_name())
+	if at_login and _auth_info.size() == 3:
+		login_screen.open(_auth_info[0], _auth_info[1], _auth_info[2], LocalSettings.new(settings_path).display_name())
 		# Opening clears the line: say why the server refused the login (as for a saved session).
 		if login_refusal not in [LoginRules.Refusal.NONE, LoginRules.Refusal.SESSION_EXPIRED]:
 			login_screen.show_refusal(login_refusal)

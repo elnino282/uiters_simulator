@@ -1,0 +1,12 @@
+# SHA-256 of every file under game/addons/godot-sqlite/bin (SEC-L10). tools/validate_repo.py fails when a file differs,
+# is missing or is not listed here. Text files are hashed with LF line ends, as git stores them.
+# Upstream: godot-sqlite v4.9 (MIT), https://github.com/2shady4u/godot-sqlite/releases/tag/v4.9
+#   asset addons.zip, sha256:95e91b72fe32984a84edaf6357a78753661f37a170cb362f5b948e0ede7c2cb0 (GitHub's digest)
+# The repository keeps only the five files the server, the editor and the suites load (gdsqlite.gdextension). These
+# hashes were taken from the files as committed; they were not compared with addons.zip.
+# After updating the addon from a release: shasum -a 256 $(git ls-files game/addons/godot-sqlite/bin), lines below.
+a2fa1dddab744135a3ce0f16da6a84d41ec981ffc85560ecb3abf54d9ad4c393  game/addons/godot-sqlite/bin/libgdsqlite.linux.template_debug.x86_64.so
+6bc7d4f045ba1903c08931a4f8f39be6a5424d37971d3f3a068f618846fc21ec  game/addons/godot-sqlite/bin/libgdsqlite.linux.template_release.x86_64.so
+cc6d7172e5b8113baedc0ff73f7cef5ff691da2d7a93d4f4a62855fd3f259c51  game/addons/godot-sqlite/bin/libgdsqlite.macos.template_debug.framework/Resources/Info.plist
+485d955d7208bc39d168283b68367012dd73006d6c69a6de888e64e3cfcaf75d  game/addons/godot-sqlite/bin/libgdsqlite.macos.template_debug.framework/libgdsqlite.macos.template_debug
+e3ae3b46b59eadcd513f8d7d6e7c0c15e173696e145594094d7f4f3cc96c7fe7  game/addons/godot-sqlite/bin/libgdsqlite.windows.template_debug.x86_64.dll

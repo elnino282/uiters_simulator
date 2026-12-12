@@ -182,7 +182,7 @@ func _test_title_and_settings_platform() -> void:
 
 func _test_login_screen_android() -> void:
 	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
-	login.open(false, "client-id", "", false, true)
+	login.open(false, "client-id", "", "", false, true)
 	await ticks(1)
 	check(not (login.get_node("%Google") as CanvasItem).visible, "Android LoginScreen hides the Google button without the plugin")
 	check(not (login.get_node("%DevRow") as CanvasItem).visible, "Android LoginScreen hides DevRow when server has dev_login=false")
@@ -196,16 +196,16 @@ func _test_login_screen_android() -> void:
 	await ticks(1)
 	check_eq(offline_clicks.size(), 1, "Tapping Offline on Android LoginScreen emits offline_requested")
 
-	login.open(true, "client-id", "Lan", false, true)
+	login.open(true, "client-id", "", "Lan", false, true)
 	check((login.get_node("%DevRow") as CanvasItem).visible, "Android LoginScreen keeps DevRow when server enables dev_login")
 	check(not (login.get_node("%Offline") as CanvasItem).visible, "Android LoginScreen hides Offline when DevRow is available")
 	check_eq((login.get_node("%Status") as Label).text, "", "Android + dev_login leaves status clean for dev login")
 
-	login.open(false, "client-id", "", false, false)
+	login.open(false, "client-id", "", "", false, false)
 	check(not (login.get_node("%Offline") as CanvasItem).visible, "Desktop LoginScreen keeps Offline button hidden")
 	check_eq((login.get_node("%Status") as Label).text, LoginScreen.WEB_ONLY, "Desktop LoginScreen preserves WEB_ONLY message")
 
-	login.open(false, "client-id", "", true, false)
+	login.open(false, "client-id", "", "", true, false)
 	check((login.get_node("%Google") as CanvasItem).visible, "Web LoginScreen shows Google button")
 	check(not (login.get_node("%Offline") as CanvasItem).visible, "Web LoginScreen hides Android offline fallback")
 	login.get_parent().free()
@@ -220,7 +220,7 @@ func _test_android_google_sign_in() -> void:
 	var google := login.get_node("%Google") as Button
 	var tokens := record(login.token_received)
 
-	login.open(false, "client-id", "", false, true)
+	login.open(false, "client-id", "nonce-1", "", false, true)
 	login.set_touch_enabled(true)
 	await ticks(2)
 	check(google.visible, "Android LoginScreen with the plugin shows the Google button")
@@ -230,6 +230,7 @@ func _test_android_google_sign_in() -> void:
 
 	google.pressed.emit()
 	check_eq(plugin.asked, ["client-id"] as Array[String], "The button opens Google's sheet for the server's Web client")
+	check_eq(plugin.nonces, ["nonce-1"] as Array[String], "with the connection's nonce (PD-109)")
 	check(google.disabled and login.status_text() == LoginScreen.WAITING, "and waits")
 	plugin.sign_in_failed.emit("cancelled")
 	await ticks(2)
@@ -251,11 +252,11 @@ func _test_android_google_sign_in() -> void:
 	check(not google.disabled, "A refusal brings it back")
 
 	plugin.asked.clear()
-	login.open(false, "", "", false, true)
+	login.open(false, "", "", "", false, true)
 	check_eq(login.status_text(), LoginScreen.NO_CLIENT_ID, "A server without Google sign-in says so on Android too")
 	google.pressed.emit()
 	check(plugin.asked.is_empty(), "and the button asks for nothing")
-	login.open(false, "client-id", "", false, false)
+	login.open(false, "client-id", "", "", false, false)
 	check(not google.visible, "The plugin changes nothing off Android")
 	login.get_parent().free()
 
@@ -272,7 +273,7 @@ func _test_shell_back_navigation() -> void:
 	check_eq(game.touch_hud.offset_left, 0.0, "GameShell keeps CampusTouchHud offset at zero on headless")
 
 	# 1. Back dismisses an active TouchComposeBar before exiting onboarding screens.
-	game.login_screen.open(true, "client-id", "", false, true)
+	game.login_screen.open(true, "client-id", "", "", false, true)
 	game.gameplay.modes.request(ModeController.Mode.MENU)
 	await ticks(1)
 	var dev_name := game.login_screen.get_node("%DevName") as LineEdit
@@ -292,7 +293,7 @@ func _test_shell_back_navigation() -> void:
 	check_eq(backs.size(), 1, "Back on LoginScreen requests return to TitleScreen")
 
 	# 3. Android offline fallback enters campus exploration cleanly.
-	game.login_screen.open(false, "client-id", "", false, true)
+	game.login_screen.open(false, "client-id", "", "", false, true)
 	await ticks(1)
 	(game.login_screen.get_node("%Offline") as Button).pressed.emit()
 	await ticks(2)

@@ -9,6 +9,7 @@ lock
 
 cur="$(current_release)"
 target="${1:-}"
+[[ -z "$target" ]] || check_release_name "$target"
 if [[ -z "$target" ]]; then
 	target="$(list_releases | awk -v cur="$cur" '$0 == cur { print prev; exit } { prev = $0 }')"
 fi

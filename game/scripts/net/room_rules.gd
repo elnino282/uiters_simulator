@@ -36,12 +36,15 @@ const MIXED_TEXT := "Tên không được trộn chữ Latin với chữ Kirin, 
 static var _name_pattern: RegEx
 
 
-## A new private code that `taken` (codes in use) does not contain.
-static func new_code(rng: RandomNumberGenerator, taken: Dictionary) -> String:
+## A new private code that `taken` (codes in use) does not contain, from cryptographic random bytes (SEC-L4: a
+## RandomNumberGenerator's next codes can be worked out from a few seen ones). 32 letters divide 256, so every letter
+## is equally likely.
+static func new_code(taken: Dictionary) -> String:
+	var crypto := Crypto.new()
 	while true:
 		var code := ""
-		for i in CODE_LENGTH:
-			code += CODE_ALPHABET[rng.randi_range(0, CODE_ALPHABET.length() - 1)]
+		for byte in crypto.generate_random_bytes(CODE_LENGTH):
+			code += CODE_ALPHABET[byte % CODE_ALPHABET.length()]
 		if not taken.has(code):
 			return code
 	return ""
@@ -89,10 +92,11 @@ static func clean_name(text: String) -> String:
 	return " ".join(parts)
 
 
-## 2–16 characters of letters (Vietnamese included), digits and single spaces.
+## 2–16 characters of letters (Vietnamese included), digits and single spaces, none of them one that draws nothing
+## (ChatRules.has_hidden: the Hangul fillers are letters, so "ㅤㅤㅤ" would be an invisible name, SEC-M11).
 static func is_valid_name(text: String) -> bool:
 	var name := clean_name(text)
-	if name.length() < NAME_MIN or name.length() > NAME_MAX:
+	if name.length() < NAME_MIN or name.length() > NAME_MAX or ChatRules.has_hidden(name):
 		return false
 	if _name_pattern == null:
 		_name_pattern = RegEx.create_from_string("^[\\p{L}\\p{N} ]+$")
@@ -122,11 +126,12 @@ static func is_mixed_script(name: String) -> bool:
 
 
 ## Whether one of `names` (the others in the room) folds to the same key as `name`: no case, look-alike letters as Latin,
-## a letter typed twice in a row once (ChatRules.fold). The Vietnamese marks are kept, so "Hà" and "Hạ" are two names.
+## a letter typed twice in a row once (ChatRules.fold). The Vietnamese marks are kept, so "Hà" and "Hạ" are two names,
+## and so are letters without case, so "さくら" and "김민준" are too (SEC-M11).
 static func is_taken(name: String, names: PackedStringArray) -> bool:
-	var key := ChatRules.fold(name, true)
+	var key := ChatRules.fold(name, true, true)
 	for other in names:
-		if ChatRules.fold(other, true) == key:
+		if ChatRules.fold(other, true, true) == key:
 			return true
 	return false
 

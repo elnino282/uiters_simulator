@@ -8,6 +8,9 @@ extends SceneTreeTest
 ## ended while Discord answers; one Discord account for two players, also at the same moment; RPCs from a peer not
 ## logged in; nothing reaches another player; Discord's 429, 5xx, timeout and bad JSON; the exchange cap; the
 ## HTTP door's 404, 405, 431, health and connection cap; logs without secrets; and a load of links at once.
+## SEC-M7: the game gets a start URL whose page names the game account; only its Tiếp tục (a same-origin POST) sets a
+## cookie and redirects to Discord; a callback without that cookie or with another browser's is refused and links
+## nothing; Tiếp tục works once, the page while the id is unused, and the id expires.
 
 const SECRET := "test-secret-value-xyz"
 const CLIENT_ID := "1580716894455857164"
@@ -42,6 +45,11 @@ var short_429 := {}
 var logs: Array[String] = []
 var now := [0.0]
 var ip_count := 0
+## The cookie the test's "browser" got for each state at its start (what a real browser would send back).
+var cookies: Dictionary[String, String] = {}
+## What a browser adds to the confirmation page's own POST.
+const SAME_ORIGIN := "Sec-Fetch-Site: same-origin\r\nOrigin: http://localhost:9081\r\n"
+var last_start_id := ""
 
 
 func run_tests() -> void:
@@ -58,6 +66,7 @@ func run_tests() -> void:
 	await _start()
 	await _test_link()
 	await _test_bad_states()
+	await _test_browser_binding()
 	await _test_cancel_and_supersede()
 	await _test_unlink()
 	await _test_deletion_and_session()
@@ -95,6 +104,27 @@ func _test_parser() -> void:
 	check_eq(HttpCallbackServer.parse_query("code=c&state=s&iss=https%3A%2F%2Fdiscord.com"),
 			{"code": "c", "state": "s", "iss": "https://discord.com"}, "Discord's redirect with iss (RFC 9207) parses")
 	check_eq(HttpCallbackServer.decode("%C3%A1"), "á", "UTF-8 percent-encoding decodes")
+	var start := HttpCallbackServer.parse_request("GET /api/auth/discord/start?t=abc HTTP/1.1\r\nCookie: a=1; uiters_discord=x-y_z\r\nCookie: a=2")
+	check(start.status == 200 and start.path == HttpCallbackServer.START_PATH and start.query == {"t": "abc"}, "A start request parses with its one-time id")
+	check_eq(start.cookies, {"a": "1", "uiters_discord": "x-y_z"}, "and its cookies, the first value of a name winning")
+	check_eq(HttpCallbackServer.parse_request("GET /api/auth/discord/start?state=s HTTP/1.1").status, 400, "A start takes no other parameter")
+	check_eq(HttpCallbackServer.parse_request("GET /api/auth/discord/callback?t=s HTTP/1.1").status, 400, "and a callback no start id")
+	var form_head := "POST /api/auth/discord/start HTTP/1.1\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 5"
+	var post := HttpCallbackServer.parse_request(form_head + "\r\nOrigin: http://a\r\nSec-Fetch-Site: Same-Origin")
+	check(post.status == 200 and post.method == "POST" and post.content_length == 5 and post.origin == "http://a" and post.fetch_site == "same-origin",
+			"Tiếp tục's POST parses with its length, Origin and Sec-Fetch-Site")
+	check_eq(HttpCallbackServer.with_body(post, "t=abc".to_utf8_buffer()).query, {"t": "abc"}, "and its form body gives the id")
+	check_eq(HttpCallbackServer.with_body(post, "x=abc".to_utf8_buffer()).status, 400, "a body without just the id is refused")
+	for bad: String in ["POST /api/auth/discord/start?t=a HTTP/1.1\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 5",
+			"POST /api/auth/discord/start HTTP/1.1\r\nContent-Type: application/x-www-form-urlencoded",
+			"POST /api/auth/discord/start HTTP/1.1\r\nContent-Type: text/plain\r\nContent-Length: 5",
+			form_head + "\r\nTransfer-Encoding: chunked",
+			"POST /api/auth/discord/start HTTP/1.1\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %d" % (HttpCallbackServer.MAX_BODY + 1)]:
+		check_eq(HttpCallbackServer.parse_request(bad).status, 400, "a start POST '...%s' is refused" % bad.c_escape().right(45))
+	var redirect := HttpCallbackServer.response(303, "", "text/html; charset=utf-8",
+			PackedStringArray(["Location: https://discord.com/x", "Set-Cookie: a=b\r\nX-Evil: 1"])).get_string_from_utf8()
+	check(redirect.begins_with("HTTP/1.1 303 See Other") and redirect.contains("\r\nLocation: https://discord.com/x\r\n"), "An answer can carry a Location")
+	check(not redirect.contains("X-Evil"), "but never a header with a line break")
 	var bytes := HttpCallbackServer.response(200, "<p>ok</p>")
 	var text := bytes.get_string_from_utf8()
 	for header: String in ["Cache-Control: no-store", "Referrer-Policy: no-referrer", "Content-Security-Policy: default-src 'none'",
@@ -117,6 +147,15 @@ func _test_page() -> void:
 		if reason != DiscordRules.Refusal.NONE:
 			check(not DiscordRules.refusal_text(reason).is_empty(), "refusal %s has a Vietnamese text" % DiscordRules.Refusal.keys()[reason])
 	check(DiscordCallbackPage.for_status(404).contains("Không tìm thấy"), "404 has its own page")
+	var named := DiscordCallbackPage.linked("anh", "", "<b>Hà</b> & \"Lan\"")
+	check(named.contains(DiscordCallbackPage.LINKED_TO + " <strong class=\"game\">&lt;b&gt;Hà&lt;/b&gt; &amp; &quot;Lan&quot;</strong>"),
+			"The linked page names the game account, escaped")
+	check(not named.contains("<b>Hà"), "so an in-game name cannot inject HTML either")
+	check(DiscordCallbackPage.linked("anh", "").contains(DiscordCallbackPage.LINKED_TEXT), "Without a name the page keeps its general sentence")
+	var confirm := DiscordCallbackPage.confirm("<i>Hà</i> & \"x\"", "id\"><b>", HttpCallbackServer.START_PATH)
+	check(confirm.contains("<strong class=\"game\">&lt;i&gt;Hà&lt;/i&gt; &amp; &quot;x&quot;</strong>")
+			and confirm.contains("value=\"id&quot;&gt;&lt;b&gt;\"") and not confirm.contains("<i>Hà") and not confirm.contains("<b>"),
+			"The start page escapes the in-game name and the id")
 
 
 func _test_pkce_and_url() -> void:
@@ -317,6 +356,8 @@ func _start() -> void:
 	server.discord._request_limit = RateLimit.new(100.0, 100.0)
 	server.discord._ip_limit = RateLimit.new(100.0, 100.0)
 	server.discord._global_limit = RateLimit.new(100.0, 100.0)
+	server.discord._start_ip_limit = RateLimit.new(100.0, 100.0)
+	server.discord._start_global_limit = RateLimit.new(100.0, 100.0)
 	for key: String in ["A", "B", "C", "D", "E", "F", "H"]:
 		check(await _connect(key, "Nguoi " + key), "%s is logged in" % key)
 
@@ -338,16 +379,79 @@ func _account(key: String) -> int:
 	return server.login.account_of(net.api.get_unique_id())
 
 
-## Asks for a link as `key` and returns its URL's query ({} when none came).
+## Asks for a link as `key`, opens its start URL like the player's browser and returns the authorize URL's query
+## ({} when none came) with `op` and the browser's `cookie` (also kept for the callback).
 func _request(key: String) -> Dictionary:
+	var start := await _request_start(key)
+	if start.is_empty():
+		return {}
+	var opened := await _open_start(str(start.url))
+	var query := _query_of(str(opened.location))
+	query["op"] = int(start.op)
+	query["cookie"] = str(opened.cookie)
+	if not str(query.get("state", "")).is_empty():
+		cookies[str(query.state)] = str(opened.cookie)
+	return query
+
+
+## Asks for a link as `key` and returns the URL the game would open: {url, op} ({} when none came).
+func _request_start(key: String) -> Dictionary:
 	var urls: Array = clients[key].urls
 	var before := urls.size()
 	(clients[key].net as NetClient).request_discord_link()
 	if not await NetTestSupport.wait_until(self, func() -> bool: return urls.size() > before):
 		return {}
-	var query := _query_of(str(urls[-1][0]))
-	query["op"] = int(urls[-1][1])
-	return query
+	last_start_id = str(urls[-1][0]).get_slice("?t=", 1)
+	return {"url": str(urls[-1][0]), "op": int(urls[-1][1])}
+
+
+## Opens a start URL (or its path) like a browser, then presses Tiếp tục when the page came: the last answer, with
+## location, set_cookie (the header's value) and cookie (the value it sets).
+func _open_start(url: String) -> Dictionary:
+	var page := await _get_start(url)
+	if page.status != 200:
+		return page
+	return await _post_start(url.get_slice("?t=", 1), SAME_ORIGIN)
+
+
+## GETs a start URL (or its path): the confirmation page, or a refusal.
+func _get_start(url: String) -> Dictionary:
+	ip_count += 1
+	var path := url.substr(maxi(url.find(HttpCallbackServer.START_PATH), 0))
+	return _decorate(await _raw("GET %s HTTP/1.1\r\nHost: localhost\r\nX-Real-IP: 10.2.%d.%d\r\n\r\n" % [
+			path, ip_count / 250, ip_count % 250]))
+
+
+## Tiếp tục: POSTs `start_id` as the page's form does, with `headers` (lines ending in CRLF); `split` sends the body
+## a few frames after the head.
+func _post_start(start_id: String, headers: String, split: bool = false) -> Dictionary:
+	ip_count += 1
+	var body := "t=" + start_id.uri_encode()
+	var head := "POST %s HTTP/1.1\r\nHost: localhost\r\nX-Real-IP: 10.3.%d.%d\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n%s\r\n" % [
+			HttpCallbackServer.START_PATH, ip_count / 250, ip_count % 250, body.length(), headers]
+	if not split:
+		return _decorate(await _raw(head + body))
+	var peer := await _send(head)
+	await ticks(5)
+	peer.put_data(body.to_utf8_buffer())
+	return _decorate(await _read(peer))
+
+
+## Adds the Location, the Set-Cookie value and the cookie it sets to an answer.
+func _decorate(answer: Dictionary) -> Dictionary:
+	answer["location"] = _header(str(answer.headers), "Location")
+	answer["set_cookie"] = _header(str(answer.headers), "Set-Cookie")
+	var pair := str(answer.set_cookie).get_slice(";", 0)
+	answer["cookie"] = pair.trim_prefix(ServerDiscord.COOKIE_NAME + "=") if pair.begins_with(ServerDiscord.COOKIE_NAME + "=") else ""
+	return answer
+
+
+## The value of a header in an answer's head ("" when absent).
+func _header(head: String, name: String) -> String:
+	for line in head.split("\r\n"):
+		if line.to_lower().begins_with(name.to_lower() + ":"):
+			return line.substr(name.length() + 1).strip_edges()
+	return ""
 
 
 func _last_status(key: String) -> Dictionary:
@@ -410,6 +514,96 @@ func _test_bad_states() -> void:
 	query = await _request("B")
 	check_eq((await _callback("code=x&error=y&state=" + str(query.state).uri_encode())).status, 400, "A code and an error at once is a bad request")
 	check_eq((await _callback("code=ok:1:x")).status, 400, "A callback without a state is refused")
+
+
+func _test_browser_binding() -> void:
+	var account := _account("B")
+	var start := await _request_start("B")
+	check(str(start.get("url", "")).begins_with(ServerDiscord.origin_of(REDIRECT) + HttpCallbackServer.START_PATH + "?t="),
+			"The game gets a start URL on the callback's own origin, not Discord's authorize URL")
+	check(str(start.get("url", "")).get_slice("?t=", 1).length() >= 43, "with a long random one-time id")
+	var start_id := str(start.url).get_slice("?t=", 1)
+	var page := await _get_start(str(start.url))
+	check_eq(page.status, 200, "Opening it shows a page")
+	check(page.body.contains(DiscordCallbackPage.LINKED_TO + " <strong class=\"game\">Nguoi B</strong>")
+			and page.body.contains(DiscordCallbackPage.NOT_YOURS), "that names the game account and says to close it if it is not yours")
+	check(page.body.contains("<form method=\"post\" action=\"%s\">" % HttpCallbackServer.START_PATH)
+			and page.body.contains("name=\"t\" value=\"%s\"" % start_id) and page.body.contains(">Tiếp tục</button>"),
+			"with a Tiếp tục button that posts the id back")
+	check(str(page.set_cookie).is_empty() and str(page.location).is_empty(), "No cookie and no redirect before Tiếp tục")
+	check(str(page.headers).contains("Content-Security-Policy: default-src 'none'") and str(page.headers).contains("Referrer-Policy: no-referrer")
+			and page.body.contains("<meta name=\"referrer\" content=\"origin\">") and not page.body.to_lower().contains("<script"),
+			"with the callback page's headers, no script, and Origin kept on its POST")
+	var reopened := await _get_start(str(start.url))
+	check(reopened.status == 200 and reopened.body == page.body, "Opening it again (Mở lại trang Discord, a link preview) still works")
+	for headers: String in ["", "Sec-Fetch-Site: cross-site\r\n", "Origin: https://evil.example\r\n", "Origin: null\r\n",
+			"Sec-Fetch-Site: same-site\r\nOrigin: http://localhost:9081\r\n"]:
+		var foreign := await _post_start(start_id, headers)
+		check(foreign.status == 403 and str(foreign.set_cookie).is_empty() and str(foreign.location).is_empty(),
+				"Tiếp tục posted from another site (%s) is refused" % headers.strip_edges().c_escape())
+	check_eq((await _get_start(str(start.url))).status, 200, "and does not use the id up")
+	# A browser without Sec-Fetch-Site: Origin alone; the body arrives after the head.
+	var opened := await _post_start(start_id, "Origin: http://localhost:9081\r\n", true)
+	check_eq(opened.status, 303, "Tiếp tục redirects")
+	check(str(opened.location).begins_with(DiscordOAuth.AUTHORIZE_URL + "?"), "to Discord's authorize URL")
+	var query := _query_of(str(opened.location))
+	check(str(query.get("state", "")).length() >= 43 and query.get("code_challenge_method") == "S256" and query.get("scope") == "identify",
+			"with the state and PKCE as before")
+	var set_cookie := str(opened.set_cookie)
+	check(set_cookie.begins_with(ServerDiscord.COOKIE_NAME + "=") and str(opened.cookie).length() >= 43, "and sets a random cookie")
+	for attribute: String in ["Path=/api/auth/discord", "HttpOnly", "SameSite=Lax", "Max-Age=%d" % DiscordRules.TRANSACTION_SECONDS]:
+		check(set_cookie.contains(attribute), "with " + attribute)
+	check(not set_cookie.contains("Secure"), "not Secure for an http://localhost callback (a debug server)")
+	server.discord.oauth.redirect_uri = "https://uiters.example/api/auth/discord/callback"
+	check(server.discord.cookie_header("v", 5).ends_with("; Secure"), "but Secure when the callback is https")
+	check_eq(server.discord.start_url("id"), "https://uiters.example/api/auth/discord/start?t=id", "and the start URL follows the callback's host")
+	server.discord.oauth.redirect_uri = REDIRECT
+	# Tiếp tục works once, and an unknown id says nothing more than a used one.
+	var again := await _post_start(start_id, SAME_ORIGIN)
+	check(again.status == 400 and str(again.location).is_empty() and str(again.set_cookie).is_empty(), "Tiếp tục again is refused")
+	var gone := await _get_start(str(start.url))
+	check(gone.status == 400 and gone.body == again.body, "and the page is gone after it")
+	var unknown := await _get_start(HttpCallbackServer.START_PATH + "?t=" + "x".repeat(43))
+	check(unknown.status == 400 and unknown.body == again.body, "An unknown id gets the same page")
+	# Discord's authorize URL taken from that browser and opened in another one (no cookie): nothing is linked.
+	var statuses: Array = clients.B.statuses
+	var count := statuses.size()
+	var bare := await _callback("code=ok:211:b&state=" + str(query.state).uri_encode(), "")
+	check(bare.status == 400 and bare.body.contains(DiscordRules.refusal_text(DiscordRules.Refusal.WRONG_BROWSER).left(30)),
+			"A callback without the start's cookie is refused")
+	check(server.accounts.discord_of(account).is_empty() and server.accounts.discord_owner("211") == 0, "and links nothing")
+	check(await _wait_event("B", "failed", count) and int(_last_status("B").refusal) == DiscordRules.Refusal.WRONG_BROWSER, "B hears why")
+	check(_header(str(bare.headers), "Set-Cookie").is_empty(), "and that browser's cookies are left alone")
+	check_eq((await _callback("code=ok:211:b&state=" + str(query.state).uri_encode())).status, 400, "The state is used up: the cookie cannot bring it back")
+	# Another browser's cookie (another player's start) or a forged one: refused too.
+	var mine := await _request("B")
+	var theirs := await _request("E")
+	var swapped := await _callback("code=ok:212:b&state=" + str(mine.state).uri_encode(), "%s=%s" % [ServerDiscord.COOKIE_NAME, theirs.cookie])
+	check(swapped.status == 400 and server.accounts.discord_owner("212") == 0, "A callback with another browser's cookie is refused and links nothing")
+	(clients.E.net as NetClient).request_discord_cancel()
+	mine = await _request("B")
+	var forged := await _callback("code=ok:212:b&state=" + str(mine.state).uri_encode(), "%s=%sx" % [ServerDiscord.COOKIE_NAME, mine.cookie])
+	check(forged.status == 400 and server.accounts.discord_of(account).is_empty(), "and so is a changed cookie")
+	# The honest flow: the browser that opened the start links, the page names the game account and the cookie goes.
+	var honest := await _request("B")
+	count = statuses.size()
+	var linked := await _callback("code=ok:213:b&state=" + str(honest.state).uri_encode())
+	check_eq(linked.status, 200, "The browser that opened the start links")
+	check(await _wait_event("B", "linked", count) and server.accounts.discord_owner("213") == account, "B is linked")
+	check(linked.body.contains(DiscordCallbackPage.LINKED_TO + " <strong class=\"game\">Nguoi B</strong>"), "The page names the game account linked")
+	check(_header(str(linked.headers), "Set-Cookie").begins_with(ServerDiscord.COOKIE_NAME + "=; Path=/api/auth/discord; Max-Age=0"),
+			"and clears the cookie")
+	server.accounts.discord_unlink(account)
+	# A start URL opened too late is refused, and the game is told so it offers Kết nối again.
+	var late := await _request_start("B")
+	count = statuses.size()
+	now[0] += ServerDiscord.START_SECONDS + 1
+	var expired := await _open_start(str(late.url))
+	check(expired.status == 400 and str(expired.location).is_empty(), "A start URL opened after %d s is refused" % ServerDiscord.START_SECONDS)
+	check(await _wait_event("B", "failed", count) and int(_last_status("B").refusal) == DiscordRules.Refusal.STATE_INVALID,
+			"and B hears the link expired")
+	check(not server.discord._state_of.has(account) and server.discord._by_start.is_empty(), "No transaction or start id is left")
+	now[0] = Time.get_unix_time_from_system()
 
 
 func _test_cancel_and_supersede() -> void:
@@ -590,6 +784,7 @@ func _test_disabled() -> void:
 	check(await _wait_event("A", "failed", count), "With linking off, a request fails at once")
 	check(not bool(_last_status("A").enabled) and int(_last_status("A").refusal) == DiscordRules.Refusal.DISABLED, "and says linking is off")
 	check_eq((await _callback("code=ok:1:x&state=abc")).status, 503, "and the callback page says so too")
+	check_eq((await _open_start(HttpCallbackServer.START_PATH + "?t=abc")).status, 503, "and the start page")
 	server.discord.enabled = true
 
 
@@ -613,12 +808,24 @@ func _test_rate_limits() -> void:
 		codes.append(int((await _callback("state=g%d" % i)).status))
 	check_eq(codes[2], 429, "Past the global limit every callback is 429")
 	server.discord._global_limit = RateLimit.new(100.0, 100.0)
+	server.discord._start_ip_limit = RateLimit.new(10.0 / 60.0, 10.0)
+	codes.clear()
+	for i in 11:
+		codes.append(int((await _raw("GET %s?t=nope%d HTTP/1.1\r\nX-Real-IP: 10.8.8.8\r\n\r\n" % [HttpCallbackServer.START_PATH, i])).status))
+	check(codes.slice(0, 10).all(func(code: int) -> bool: return code == 400) and codes[10] == 429, "The eleventh start from one IP in a minute is 429")
+	server.discord._start_ip_limit = RateLimit.new(100.0, 100.0)
+	server.discord._start_global_limit = RateLimit.new(1.0, 2.0)
+	codes.clear()
+	for i in 3:
+		codes.append(int((await _open_start(HttpCallbackServer.START_PATH + "?t=g%d" % i)).status))
+	check_eq(codes[2], 429, "Past the global limit every start is 429")
+	server.discord._start_global_limit = RateLimit.new(100.0, 100.0)
 
 
 func _test_logs() -> void:
 	check(not logs.is_empty(), "Each operation logs one line")
 	var joined := "\n".join(logs)
-	for secret: String in [SECRET, "ok:111", "slow:", "tok:", "\"111\"", "anh"]:
+	for secret: String in [SECRET, "ok:111", "slow:", "tok:", "\"111\"", "anh", last_start_id]:
 		check(not joined.contains(secret), "The log never holds '%s'" % secret)
 	var sample: Variant = JSON.parse_string(logs[0])
 	check(sample is Dictionary and sample.has("discord_link") and sample.has("result") and sample.has("ms"), "Lines are JSON with op, result and time")
@@ -641,6 +848,7 @@ func _test_load() -> void:
 	discord.log_line = func(_line: String) -> void: pass
 	discord._request_limit = RateLimit.new(1000.0, 1000.0)
 	discord._global_limit = RateLimit.new(1000.0, 1000.0)
+	discord._start_global_limit = RateLimit.new(1000.0, 1000.0)
 	var wall := Time.get_unix_time_from_system()
 	for i in 200:
 		var id := int(store.find_or_create("load:%d" % i, "P%d" % i).id)
@@ -655,9 +863,14 @@ func _test_load() -> void:
 	check(request_ms < 500.0, "in %.1f ms" % request_ms)
 	var answers: Array = []
 	for i in 50:
-		var query := _query_of(str(lobby.urls[i][1]))
-		var reply := func(status: int, _html: String) -> void: answers.append(status)
-		discord.handle_callback({"code": "slow:9%03d:l" % i, "state": query.state}, "10.1.%d.1" % i, reply)
+		var opened: Array = []
+		discord.handle_start({"method": "POST", "query": _query_of(str(lobby.urls[i][1])), "client_ip": "10.1.%d.1" % i,
+				"origin": "", "fetch_site": "same-origin"},
+				func(status: int, _html: String, headers: PackedStringArray) -> void: opened.append_array([status, "\r\n".join(headers)]))
+		var query := _query_of(_header(str(opened[1]), "Location"))
+		var nonce := _header(str(opened[1]), "Set-Cookie").get_slice(";", 0).trim_prefix(ServerDiscord.COOKIE_NAME + "=")
+		var reply := func(status: int, _html: String, _headers: PackedStringArray) -> void: answers.append(status)
+		discord.handle_callback({"code": "slow:9%03d:l" % i, "state": query.state}, "10.1.%d.1" % i, {ServerDiscord.COOKIE_NAME: nonce}, reply)
 	check_eq(discord._exchanges, ServerDiscord.MAX_EXCHANGES, "50 callbacks at once run four exchanges")
 	check_eq(answers.count(503), 50 - ServerDiscord.MAX_EXCHANGES, "and ask the rest to retry")
 	var tick_started := Time.get_ticks_usec()
@@ -728,14 +941,19 @@ func _token_ok(id: String, username: String) -> Dictionary:
 			"body": JSON.stringify({"access_token": "tok:%s:%s" % [id, username], "token_type": "Bearer", "scope": "identify"})}
 
 
-func _callback(query: String) -> Dictionary:
-	return await _read(await _send_callback(query))
+## A callback with `cookie` as its Cookie header: by default the cookie the start gave for the query's state (the same
+## browser), "" for none.
+func _callback(query: String, cookie: Variant = null) -> Dictionary:
+	return await _read(await _send_callback(query, cookie))
 
 
-func _send_callback(query: String) -> StreamPeerTCP:
+func _send_callback(query: String, cookie: Variant = null) -> StreamPeerTCP:
 	ip_count += 1
-	return await _send("GET %s?%s HTTP/1.1\r\nHost: localhost\r\nX-Real-IP: 10.0.%d.%d\r\n\r\n" % [
-			HttpCallbackServer.CALLBACK_PATH, query, ip_count / 250, ip_count % 250])
+	var jar := str(cookie) if cookie != null else ""
+	if cookie == null and cookies.has(str(_query_of("?" + query).get("state", ""))):
+		jar = "%s=%s" % [ServerDiscord.COOKIE_NAME, cookies[str(_query_of("?" + query).state)]]
+	return await _send("GET %s?%s HTTP/1.1\r\nHost: localhost\r\nX-Real-IP: 10.0.%d.%d\r\n%s\r\n" % [
+			HttpCallbackServer.CALLBACK_PATH, query, ip_count / 250, ip_count % 250, "" if jar.is_empty() else "Cookie: %s\r\n" % jar])
 
 
 func _raw(request: String) -> Dictionary:
@@ -752,7 +970,7 @@ func _send(request: String) -> StreamPeerTCP:
 	return peer
 
 
-## Reads the answer until the server closes: {status, body}.
+## Reads the answer until the server closes: {status, body, headers (the head)}.
 func _read(peer: StreamPeerTCP) -> Dictionary:
 	var data := PackedByteArray()
 	await NetTestSupport.wait_until(self, func() -> bool:
@@ -766,7 +984,8 @@ func _read(peer: StreamPeerTCP) -> Dictionary:
 	var text := data.get_string_from_utf8()
 	var head_end := text.find("\r\n\r\n")
 	var first := text.get_slice("\r\n", 0).split(" ")
-	return {"status": int(first[1]) if first.size() > 1 else 0, "body": text.substr(head_end + 4) if head_end >= 0 else ""}
+	return {"status": int(first[1]) if first.size() > 1 else 0, "body": text.substr(head_end + 4) if head_end >= 0 else "",
+			"headers": text.substr(0, head_end) if head_end >= 0 else text}
 
 
 ## The query of a URL (or of "?" + a form body), decoded.

@@ -27,7 +27,7 @@ signal disconnected
 signal connect_failed
 signal connection_lost
 ## Login protocol (G3, relayed from the NetLobby).
-signal auth_info(dev_login: bool, client_id: String)
+signal auth_info(dev_login: bool, client_id: String, nonce: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
 signal profile_saved(display_name: String, major: String, avatar_json: String)
 signal profile_refused(reason: LoginRules.Refusal)
@@ -266,6 +266,14 @@ func logout() -> void:
 	if is_online():
 		_logging_out = true
 		lobby.request_logout()
+	forget_session()
+
+
+## Đăng xuất mọi nơi (SEC-L2): the server ends every session of the account, then as a logout.
+func logout_everywhere() -> void:
+	if is_online():
+		_logging_out = true
+		lobby.request_logout_everywhere()
 	forget_session()
 
 
@@ -652,9 +660,10 @@ func _on_daily(state_json: String) -> void:
 		daily_received.emit(state)
 
 
-## A Google login is picked up later with the session token; a dev login keeps its name, which never expires.
+## A Google login is picked up later with the session token, and a session login with the token that replaced it
+## (SEC-L2); a dev login keeps its name, which never expires.
 func _on_session(token: String) -> void:
-	if _last_login.size() == 2 and str(_last_login[0]) == NetLobby.LOGIN_GOOGLE:
+	if _last_login.size() == 2 and str(_last_login[0]) in [NetLobby.LOGIN_GOOGLE, NetLobby.LOGIN_SESSION]:
 		_last_login = [NetLobby.LOGIN_SESSION, token]
 	session_received.emit(token)
 

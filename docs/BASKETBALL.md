@@ -71,10 +71,17 @@
 - **Tính điểm** (`ShootoutRules`): vào rổ được 2, hoặc 3 khi ở ngoài vạch; cộng thưởng xếp loại **Hoàn hảo** +2 (không
   chạm vành hay bảng, lọt trong 35 % bán kính vành quanh tâm) hoặc **Bóng sạch** +1 (không chạm vành hay bảng);
   **Đập bảng** và **Chạm vành** không có thưởng. Chuỗi: từ quả vào thứ 2 liên tiếp cộng thêm (chuỗi − 1). Trượt thì mất chuỗi.
-- **Điểm trên server** (G6b): online, một lượt Arcade được mở trên server khi đứng ở sân, bản tóm tắt được kiểm rồi lưu
-  (`basketball_shootout`). Server chỉ kiểm giới hạn, điểm vẫn do client báo (`ShootoutRules.is_possible`): mỗi cú ném
-  lên cùng một đỉnh nên hai cú cách nhau ít nhất `min_throw_gap` (1,19 s với `shootout.tres`), một lượt 60 giây có tối
-  đa 51 cú; điểm phải đúng bằng điểm 2/3 của các vị trí theo thứ tự, thưởng Bóng sạch / Hoàn hảo và thưởng chuỗi. Menu sân hiện kỷ lục, người dẫn đầu tuần và số người "Đang xem"; màn kết quả có BXH
+- **Điểm trên server** (G6b): online, một lượt Arcade được mở trên server khi đứng ở sân, kết quả được kiểm rồi lưu
+  (`basketball_shootout`). **Server tự tính điểm** (SEC-H2, `ShootoutRules.replay`): client ghi mỗi cú ném gồm thời điểm
+  trên đồng hồ lượt, vị trí, lực và góc lệch (sau các chỉnh "vuốt dễ"); server ném lại từng cú bằng cùng lõi mô phỏng,
+  tự xếp loại (Hoàn hảo, Bóng sạch, Đập bảng, Chạm vành, trượt), cộng điểm 2/3, thưởng xếp loại và thưởng chuỗi, rồi lưu
+  điểm của mình (kèm băng đô và ĐRL theo điểm đó), không lấy con số client báo. Lượt bị từ chối khi không có cú ném nào,
+  quá 51 cú (hai cú cách nhau ít nhất `min_throw_gap`, 1,19 s với `shootout.tres`), cú ném đến sớm hơn lúc bóng trước
+  rơi xong + 0,2 s chờ bóng mới (+ lúc camera lướt sang vị trí mới), cú ném sau `0:00`, lực/góc/vị trí ngoài giới hạn,
+  hoặc nhảy cóc vị trí. Lõi mô phỏng chạy bước cố định 60 Hz và chấm cú ném đúng ở bước bóng vào/trượt, nên không phụ
+  thuộc tốc độ khung hình. Nếu số của client khác số của server (hiếm: phép tính số thực ở trình duyệt và server lệch
+  bit cuối làm một quả chạm vành đổi kết quả), server vẫn lưu số của mình, màn kết quả hiện điểm đã lưu và server ghi log.
+  Menu sân hiện kỷ lục, người dẫn đầu tuần và số người "Đang xem"; màn kết quả có BXH
   **Tuần này / Mọi lúc**. 20 quả vào trong một lượt mở khóa **băng đô**. Phản hồi của lượt trước đến muộn không đổi màn
   kết quả của lượt sau. Offline không lưu gì. Chờ server quá 6 giây thì dòng "Đang lưu…" đổi thành "Chưa xác nhận lưu";
   trả lời đến muộn vẫn được tính.
@@ -293,7 +300,9 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   là rời trận: tính thua và trận kết thúc ngay. **Cả hai cùng rớt:** ai quay lại thì chơi tiếp, và thắng khi hết hạn của
   người kia; không ai quay lại, hoặc hết giờ trận khi cả hai đang vắng, thì hủy trận, không tính Elo. Bấm Rời trận lúc
   mất mạng thì vào lại phòng là rời trận. Quay lại quá muộn thì thấy thẻ "Trận đã kết thúc" và nút Về sân.
-- **Elo** (`EloRules`): K = 32, khởi đầu 1200; người rời trận nhận điểm của bên thua. Trận có máy không đổi Elo nhưng vẫn
+- **Elo** (`EloRules`): K = 32, khởi đầu 1200; người rời trận nhận điểm của bên thua. Gặp lại cùng đối thủ trong trận
+  tính Elo trong 24 giờ thì K giảm một nửa cho mỗi trận đã gặp (32, 16, 8, …), để hai tài khoản không đấu đi đấu lại để
+  đẩy Elo. Trận có máy không đổi Elo nhưng vẫn
   lưu lịch sử. Lưu ở `ratings`, `matches`, `match_players` (schema 4) trong một transaction. Màn kết quả hiện Elo
   trước/sau và BXH Elo. Bảng thống kê do server đếm (`MatchStats`), nên hai bên giống nhau kể cả khi có người vừa mất
   mạng giữa trận. Lưu lỗi thì không ai đổi Elo, không có ĐRL, và màn kết quả ghi rõ là chưa lưu.

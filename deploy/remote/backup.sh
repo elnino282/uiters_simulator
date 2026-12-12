@@ -7,10 +7,15 @@ set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
 label="${1:-manual}"
+[[ "$label" =~ ^[A-Za-z0-9._-]+$ ]] || die "a label is letters, digits, '.', '_' and '-' only: $label"
 db="$APP_DIR/data/uiters.db"
 [[ -f "$db" ]] || die "no database at $db"
 mkdir -p "$APP_DIR/backups"
+chmod 700 "$APP_DIR/backups"
 out="$APP_DIR/backups/uiters-$(date -u +%Y%m%dT%H%M%SZ)-$label.db"
+# SEC-L6: a failed copy, integrity check or compression leaves neither the raw copy nor a partial archive behind.
+done=""
+trap '[[ -n "$done" ]] || rm -f -- "$out" "$out.zst"' EXIT
 
 python3 -I - "$db" "$out" <<'PY'
 import sqlite3, sys
@@ -23,6 +28,7 @@ sys.exit(0 if ok == "ok" else f"integrity_check: {ok}")
 PY
 zstd -q -19 --rm "$out"
 chmod 600 "$out.zst"
+done=1
 log "backup: $out.zst"
 
 find "$APP_DIR/backups" -maxdepth 1 -name 'uiters-*.db.zst' -printf '%f\n' | sort -r \

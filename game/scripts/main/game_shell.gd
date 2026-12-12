@@ -157,6 +157,7 @@ func _ready() -> void:
 	menu.fill_page = menu_pages.fill
 	online.menu = menu
 	menu_pages.logout_requested.connect(online.logout)
+	menu_pages.logout_everywhere_requested.connect(online.logout_everywhere)
 	menu_pages.account_deletion_requested.connect(online.delete_account)
 	menu_pages.switch_room_requested.connect(online.switch_room)
 	minigames.settings_requested.connect(menu_pages.open_settings_over.bind(minigame_host))

@@ -28,11 +28,13 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 22); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 25); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
-phòng; báo cáo cùng một người trong 10 phút gộp một dòng, mỗi người tối đa 10 báo cáo chưa xử lý). Chủ dự án xem báo cáo và khóa chat, khóa tài khoản (người đang online bị ngắt trong vòng 60 giây) hoặc xóa điểm xếp hạng bằng `deploy/ctl.sh mod`.
+phòng, nguyên văn trước khi lọc từ cấm; báo cáo cùng một người trong 10 phút gộp một dòng, mỗi người tối đa 10 báo cáo chưa xử lý).
+Tab Bạn bè có Báo cáo cho bạn bè và người đã chặn: báo cáo kèm 30 tin nhắn riêng gần nhất giữa hai người (server chỉ giữ
+trong bộ nhớ, một giờ sau tin cuối; PD-110). Báo cáo đã xử lý tự xóa sau 180 ngày. Chủ dự án xem báo cáo và khóa chat, khóa tài khoản (người đang online bị ngắt trong vòng 60 giây) hoặc xóa điểm xếp hạng bằng `deploy/ctl.sh mod`.
 Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ gặp của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
 mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học. Lời rủ chờ 2 phút, giữ trong phiên: người được rủ đang đi lại thì
 thấy thẻ mời 15 giây, sau đó (hoặc khi đang bận) nó nằm ở "Lời mời đang chờ" trong tab Bạn bè, kèm chấm đỏ; nhiều lời rủ
@@ -71,7 +73,7 @@ online hai máy thật.
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`), Ghi công (`credits.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
-với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 10 (`AccountStore.SCHEMA_VERSION`): ngoại
+với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 11 (`AccountStore.SCHEMA_VERSION`): ngoại
 hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord, huy hiệu Discord.
 Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105): server giữ secret, tự nhận callback của Discord
 ở cổng 9081 sau Caddy, chỉ lưu mã, tên và thời điểm, Ngắt kết nối hoặc xóa tài khoản là xóa. Liên kết mặc định ẩn;
@@ -104,9 +106,10 @@ thang máy (mỗi sảnh 2 thang inox), 4 thang bộ bậc đá đen, 3 WC, tủ
 sàn, cột xanh ngọc, 10 ô tô đúng tỉ lệ người, mép nam mở có bồn cây và hai dốc đá ra campus. Phần phía tây WC nữ
 video chưa quay, giữ theo phương án đã duyệt 6/12 (chi tiết và thứ tự trong
 [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa B interior floors). Bên trong vẫn giữ màn chuyển cảnh; thang bộ và
-thang máy đổi tầng ngay khi bấm E, không hỏi lại (PD-091); tầng 1 tạm chưa mở, chỉ là lối ra sân khấu mini. Art vẽ bằng code; art tầng G mới chờ chủ
-dự án chơi thử và duyệt
-([cách chơi thử](PLAYTEST.md#chơi-thử-sân-khấu-tòa-b)).
+thang máy đổi tầng ngay khi bấm E, không hỏi lại (PD-091). Tầng 1 nhìn từ sân khấu vào dãy cửa kính,
+đi từ B1.02 bên phải tới B1.22 bên trái qua bảng sơ đồ và dãy bàn tự học. Chỉ bậc giữa trong ba lối hướng ra sân
+cho phép ra sân khấu mini bằng O. Chưa vào được phòng học. Art hai tầng chờ
+[chơi thử và duyệt](PLAYTEST.md#chơi-thử-nội-thất-tòa-b-tầng-g-và-tầng-1).
 
 **Nhà xe.** Khu gửi xe máy dựng theo video đi bộ của chủ dự án (3/12): từ ngã ba cạnh Tòa B đi về tây qua trạm 1
 (mái tôn vắt qua đường, bàn gác, rào, biển cam "KHU VỰC KHÔNG ĐẬU XE" đọc được bằng E), gờ giảm tốc, cua đổ dốc có
@@ -220,7 +223,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
 | NX | Nhà xe theo video của chủ dự án, điểm khám phá thứ 10 | Đã dựng, art đã duyệt; còn đo FPS ở nhà xe lớn trên điện thoại |
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); art đã duyệt |
-| TB | Sân khấu mini và nội thất Tòa B (PD-091): tầng G theo video đi bộ, tầng 1 chưa mở | Đã dựng; art tầng G mới chờ duyệt; tầng 1 chờ dữ liệu khảo sát |
+| TB | Sân khấu mini và nội thất Tòa B (PD-091) theo video đi bộ | Đã dựng tầng G và tầng 1, art chờ duyệt |
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; bida xem dòng PL, bóng bàn xem [PINGPONG.md](PINGPONG.md); bi lắc chưa làm; tầng 3 chờ dữ liệu |
 | PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Xong và đã deploy: đấu máy, luyện tập, online 1v1 có giữ chỗ và đấu lại, âm thanh theo va chạm; bản Web máy bàn đạt ngưỡng; còn khung Figma, art chính thức, đo trên điện thoại, chơi thử bằng tay |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
@@ -232,7 +235,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 151 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 153 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -263,12 +266,12 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 | Ai cũng tạo được nhiều tài khoản Google nên khóa tài khoản dễ bị lách | Chặn và báo cáo trong game; theo dõi `deploy/ctl.sh mod reports` |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
-| `NetServer` dài 611 dòng (phần quản lý trận đã tách sang `ServerMatchHub`) | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
+| `NetServer` dài khoảng 980 dòng (phần quản lý trận đã tách sang `ServerMatchHub`; giới hạn và vị trí giữ lại khi rớt mạng thêm vào đợt sửa bảo mật) | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
 | Ba registry trận online (`ServerMatches`, `ServerBadmintonMatches`, `ServerPoolMatches`) cùng một khuôn | Gộp lớp cơ sở chung trong một PR riêng (PD-103) |
 | Kết quả bida giữa trình duyệt (WASM) và server Linux chưa được so; client luôn theo snapshot của server nên lệch chỉ là bi giật nhẹ | Đã có cách đo (hash 100 cú phá, log số lần sửa mỗi cú; [NETWORK_DEV.md](NETWORK_DEV.md) mục 5c): còn lấy hash trên Linux và Web để so |
 | `GameShell` đã tách `OnlineScreensWiring`, `WardrobeWiring`, `ShellHudWiring` và `MinigamesWiring` | Tiếp tục tách phần vòng đời phòng / đổi level nếu shell phình thêm khi bổ sung tính năng |
 | `GameplayRoot` dài 214 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
-| Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu. Điểm minigame vẫn do client báo; server chỉ kiểm giới hạn (PD-047): Ném bóng theo số cú ném vừa thời gian lượt và điểm khớp vị trí, loại cú, chuỗi; piano theo các nốt client đã gửi trong lượt so với bài |
+| Server chỉ kiểm sự kiện nhiệm vụ xảy ra gần mục tiêu (`ServerProgress.SPOTS`), không kiểm được cuộc trò chuyện có thật | Chấp nhận cho nhiệm vụ đầu. Điểm minigame vẫn do client báo; server chỉ kiểm giới hạn (PD-047): Ném bóng do server tự tính lại từ từng cú ném (PD-108; bot ngắm chuẩn đúng nhịp vẫn có thể); piano theo các nốt client đã gửi qua relay, đúng nhịp đồng hồ server |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |
 | Vị trí đặt trên bản đồ bị hiểu là thông tin thật về campus | Cờ provisional trong dữ liệu và `CAMPUS_REFERENCE.md` |
 
@@ -280,7 +283,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
    Figma và màu nỉ, yêu cầu art chính thức, đo bản Web trên điện thoại.
 2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8, gồm các câu mới về tiến trình: nhịp ĐRL (hiện Năm 2 sớm nhất ngày 3),
    thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
-3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 và Tòa B tầng G ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2 và Chơi thử nội thất Tòa B); Tòa B tầng G còn thiếu video phần phía tây (từ WC nữ tới thang bộ 4); Tòa A tầng 3 và Tòa B tầng 1 cần video đi bộ hoặc ảnh khảo sát như Tòa A. Số phòng Tòa C
+3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 và Tòa B tầng G, tầng 1 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2 và Chơi thử nội thất Tòa B); Tòa B tầng G còn thiếu video phần phía tây (từ WC nữ tới thang bộ 4); Tòa A tầng 3 cần video đi bộ hoặc ảnh khảo sát. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
 4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; chơi thử với 3 người mới
    ([PLAYTEST.md](PLAYTEST.md), mục Riêng Lớp học); kiểm 6 câu về UIT (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.
@@ -294,9 +297,9 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord" rồi duyệt deploy
    đợt 2. Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 10 vai trò, onboarding 3 câu
    (đủ 7 minigame) đang bật, Rules Screening, quyền cho Founder, Developer, Moderator. Còn lại: duyệt lịch sự kiện mẫu,
-   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord (PD-107):
-   tạo `DISCORD_TOKEN_KEY` trên VPS, chạy `role_metadata.mjs --apply`, đặt Linked Roles Verification URL, tạo vai trò
-   có điều kiện ([DEPLOYMENT.md](DEPLOYMENT.md) mục 9), chơi thử mục "Huy hiệu Discord" trong PLAYTEST.md.
+   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord (PD-107)
+   đã thiết lập xong trên server thật (khóa trên VPS, 5 giá trị và 6 vai trò có điều kiện trên app UITERS SIMULATOR);
+   còn chơi thử mục "Huy hiệu Discord" trong PLAYTEST.md.
 10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
 11. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.

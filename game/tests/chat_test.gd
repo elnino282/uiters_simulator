@@ -40,6 +40,7 @@ func _test_rules() -> void:
 	check(not list.is_empty(), "The blocked word list loads (%d words)" % list.size())
 	check(Array(list).all(func(w: String) -> bool: return w == w.to_lower() and not w.begins_with("#")), "Words are lower case, comments skipped")
 	_test_hidden_tricks(list)
+	_test_unicode_gaps(list)
 	for reason in [ChatRules.Refusal.TOO_LONG, ChatRules.Refusal.TOO_FAST]:
 		check(not ChatRules.refusal_text(reason).is_empty(), "Refusal %d has a message" % reason)
 
@@ -88,6 +89,28 @@ func _test_hidden_tricks(list: PackedStringArray) -> void:
 			"Lô đề là phạm pháp đó", "Lọ mực này của ai?", "Đêm nay ngủ sớm"]
 	var kept := near.filter(func(line: String) -> bool: return ChatRules.filter(ChatRules.clean(line), list) == line)
 	check_eq(kept.size(), near.size(), "Lines close to the new variants are left as they are")
+
+
+## SEC-M11: a line separator cannot draw a second, fake line; isolates, the soft hyphen, the C1 controls, the Hangul
+## fillers, the variation selectors and the tag characters draw nothing and are dropped; marks pile up only twice.
+func _test_unicode_gaps(list: PackedStringArray) -> void:
+	for brk: String in ["\u2028", "\u2029", "\u0085", "\n", "\r"]:
+		check_eq(ChatRules.clean("hi" + brk + "Hệ thống: bạn bị cấm"), "hi Hệ thống: bạn bị cấm",
+				"A %s is one space, never a second line" % brk.c_escape())
+	check_eq(ChatRules.clean("a\u00a0\u3000\u202f\u2003b"), "a b", "Spaces of other widths are one space")
+	var hidden := ["\u2066", "\u2067", "\u2068", "\u2069", "\u00ad", "\u0080", "\u009f", "\u034f", "\u061c", "\u115f",
+			"\u1160", "\u180e", "\u3164", "\uffa0", "\ufe00", "\ufe0e", String.chr(0xE0041), String.chr(0xE007F)]
+	for code: String in hidden:
+		check_eq(ChatRules.clean("o" + code + "k"), "ok", "U+%04X is dropped" % code.unicode_at(0))
+		check(ChatRules.has_hidden("o" + code + "k"), "U+%04X counts as hidden" % code.unicode_at(0))
+	check_eq(ChatRules.clean("\u3164\u3164\u3164"), "", "A line of fillers is empty")
+	check_eq(ChatRules.check(ChatRules.clean("\u2067\u00ad\u2069")), ChatRules.Refusal.EMPTY, "and is refused as empty")
+	check_eq(ChatRules.filter(ChatRules.clean("fu\u00adck"), list), "***", "A soft hyphen does not hide a blocked word")
+	check_eq(ChatRules.filter(ChatRules.clean("\u2067kcuf\u2069"), list), "kcuf", "An isolate is only dropped")
+	check_eq(ChatRules.clean("x\u0301\u0302\u0303\u0304\u0305b"), "x\u0301\u0302b", "At most two marks stay on a letter")
+	check_eq(ChatRules.clean("e\u0302\u0301 \u1ec7"), "ế ệ", "A Vietnamese letter typed as two marks is still composed")
+	check_eq(ChatRules.clean("1\ufe0f\u20e3 ❤️ 👩\u200d🎓"), "1\ufe0f\u20e3 ❤️ 👩\u200d🎓", "Keycaps, emoji and joiners stay")
+	check(not ChatRules.has_hidden("Nguyễn Văn A 👋"), "An ordinary line has nothing hidden")
 
 
 func _test_chat() -> void:

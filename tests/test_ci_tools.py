@@ -244,10 +244,21 @@ class LocalTest(ScopeRepo):
         self.git("commit", "-qm", "tools")
         self.git("checkout", "-qb", "pr")
 
-    def local(self, *args: str, email: str = "t@example.org", unpushed: bool = False) -> tuple[int, list[str]]:
-        """The exit code and the statuses sent, as "check state"."""
+    def local(self, *args: str, email: str = "t@example.org", unpushed: bool = False, made_here: bool = True,
+              setup: tuple[str, ...] = ()) -> tuple[int, list[str]]:
+        """The exit code and the statuses sent, as "check state". The branch's commits are made again in the clone, as
+        on the owner's machine, and pushed (`made_here`), or come only from the clone; `setup` is git arguments run in
+        the clone first."""
         subprocess.run(["git", "clone", "-q", "-b", "pr", ".", ".git/clone"], check=True, capture_output=True)
         self.git("-C", ".git/clone", "config", "user.email", email)
+        for line in setup:
+            self.git("-C", ".git/clone", *line.split())
+        if made_here:
+            base = subprocess.run(["git", "-C", ".git/clone", "merge-base", "origin/main", "HEAD"], check=True,
+                                  capture_output=True, encoding="utf-8").stdout.strip()
+            self.git("-C", ".git/clone", "reset", "-q", "--soft", base)
+            self.git("-C", ".git/clone", "commit", "-qm", "made here")
+            self.git("-C", ".git/clone", "push", "-q", "origin", "HEAD:refs/heads/made-here")
         if unpushed:
             self.git("-C", ".git/clone", "commit", "-q", "--allow-empty", "-m", "x")
         done = subprocess.run(["bash", "tools/ci_local.sh", *args], cwd=".git/clone", capture_output=True, encoding="utf-8")
@@ -284,6 +295,41 @@ class LocalTest(ScopeRepo):
     def test_trust(self) -> None:
         self.commit("game/c.gd")
         self.assertEqual(self.local("--trust", "--no-status", email="me@example.org"), (0, []))
+
+    def test_my_address_on_a_commit_from_elsewhere_needs_trust(self) -> None:
+        """Anybody can write the owner's address as a commit's author (SEC-M13)."""
+        self.commit("game/c.gd")
+        self.assertEqual(self.local(made_here=False), (2, []))
+        self.assertIn("--trust", self.log)
+        shutil.rmtree(".git/clone")
+        self.assertEqual(self.local("--trust", made_here=False)[0], 0)
+
+    @unittest.skipUnless(shutil.which("ssh-keygen"), "needs ssh-keygen to sign")
+    def test_a_commit_signed_with_my_address_is_mine(self) -> None:
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", ".git/key"], check=True, capture_output=True)
+        key = Path(".git/key.pub").read_text(encoding="utf-8").split()
+        signers = Path.cwd() / ".git/signers"
+        signers.write_text(f"t@example.org {key[0]} {key[1]}\n", encoding="utf-8")
+        signing = ("config gpg.format ssh", f"config user.signingkey {Path.cwd() / '.git/key'}",
+                   f"config gpg.ssh.allowedSignersFile {signers}")
+        for line in signing:
+            self.git(*line.split())
+        self.commit("game/c.gd")
+        self.git("commit", "-q", "--amend", "--no-edit", "-S")
+        code, sent = self.local(made_here=False, setup=signing[2:])
+        self.assertEqual((code, sent), (0, self.PENDING + ["mac/assets success", "mac/headless success"]), self.log)
+        # The same signature does not make another address's commit mine.
+        shutil.rmtree(".git/clone")
+        self.assertEqual(self.local(email="me@example.org", made_here=False, setup=signing[2:])[0], 2)
+
+    def test_the_tested_tree_runs_without_keys(self) -> None:
+        Path("tools/run_python_checks.sh").write_text(
+            'test -z "${SSH_AUTH_SOCK:-}${GH_TOKEN:-}${GITHUB_TOKEN:-}" && test ! -e "$GH_CONFIG_DIR/hosts.yml"\n',
+            encoding="utf-8")
+        self.commit("game/c.gd")
+        keys = {"SSH_AUTH_SOCK": "/tmp/agent.sock", "GH_TOKEN": "x", "GITHUB_TOKEN": "y"}
+        with mock.patch.dict(os.environ, keys):
+            self.assertEqual(self.local("--no-status"), (0, []), self.log)
 
     def test_an_unpushed_commit_has_no_status(self) -> None:
         self.commit("game/c.gd")

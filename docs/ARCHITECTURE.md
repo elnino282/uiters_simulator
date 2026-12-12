@@ -40,7 +40,10 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `Android` (debug APK, `arm64-v8a`, `INTERNET`, `window/handheld/orientation=4`, `keep_screen_on.mobile`,
   `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override), and `Android Hosted` (Gradle, feature
   `android_hosted`, with the sign-in plugin; `android/build.sh`). Web and Android presets exclude
-  `tests/`, `scenes/tests/` and `addons/godot-sqlite/`. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
+  `tests/`, `scenes/tests/`, `addons/godot-sqlite/`, the classroom question bank (with its answers) and the server-only
+  scripts no client script needs (`server_main.tscn`, `NetServer`, `ModerationCli`, `HttpCallbackServer` and fifteen
+  `server_*.gd`; SEC-M5). `ServerScores`, `ServerMatches`, `AccountStore` and what they load stay, because client
+  scripts read their enums and constants; `tests/test_export_presets.py` checks the list. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
   the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, and Android USB debug APK build are in
   [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -105,7 +108,7 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 | `level_toa_c_f2` | `scenes/levels/toa_c/toa_c_f2.tscn` | Tòa C tầng 2 (PD-090): shared; the gallery around the atrium, both corridors, stairs A, B and C down to T1 and up to T3; entry at stair A |
 | `level_toa_c_f3` | `scenes/levels/toa_c/toa_c_f3.tscn` | Tòa C tầng 3 (PD-090): shared; the loggia and gallery around the atrium, both corridors, stairs A, B and C down to T2; entry at stair A |
 | `level_toa_b_g` | `scenes/levels/toa_b/toa_b_g.tscn` | Tòa B tầng G (PD-091): shared; the open ground-floor car park after the owner's walk videos: the curved core in five flat faces (`Walls/Core1..5`) with lift lobbies, stairs, WCs and fire cabinets, the yellow walkway, columns, parked cars and the guard `npc_toa_b_guard` at a desk on the floor (order and what is filmed: `CAMPUS_REFERENCE.md`, Tòa B interior floors), only two campus exits down the ramps of the open south edge (`ExitCampusFront` east at `ToaBFrontDoor`, `ExitCampusBack` west at `ToaBBackDoor`); camera follows player |
-| `level_toa_b_f1` | `scenes/levels/toa_b/toa_b_f1.tscn` | Tòa B tầng 1 (PD-091): shared; not open yet, an empty floor with a notice and return exits to the same Floor G stair or elevator and direct `[O]` south doorway `ExitStageCourt` out to the Campus mini stage plaza (`toa_b_courtyard_door`) |
+| `level_toa_b_f1` | `scenes/levels/toa_b/toa_b_f1.tscn` | Tòa B tầng 1 (PD-091): shared; courtyard view of a faceted classroom corridor with a directory. The seven shaft IDs mirror G horizontally. The entry is `elevator_1` (328,168). Only the middle steps connect to the stage via `[O]` (`ExitStageCourt` → `toa_b_courtyard_door`) |
 
 `LevelDefinition` resources (`data/levels/*.tres`, `scripts/data/level_definition.gd`) list them on `LevelHost.levels`.
 
@@ -135,8 +138,9 @@ each other, with each level's walkable box and entry point. Inside one, the clie
 level's coordinates and `RemotePlayer.level_id` says where each member is (`""` is the campus). The interior's
 `LevelPresence` (`scripts/net/level_presence.gd`) keeps one `PlayerProxy` (`scenes/net/player_proxy.tscn`) per other
 member in that level; the replicated `RemotePlayer`s stay under the parked campus `NetLobby`. A level can have several
-doors (the Tòa C floors, PD-090): the server starts a member at the entry, takes its first position in the level as
-it is (inside the box) and speed-checks the ones after (`NetServer._arriving`).
+doors (the Tòa C floors, PD-090): the server starts a member at the entry, takes its first position in the level near
+one of `SharedLevels.arrivals_of` (`ARRIVAL_REACH`, inside the box) and checks the ones after against the movement
+budget (`NetServer._arriving`).
 
 **Gameplay layer.** `GameState` (`scripts/state/game_state.gd`) holds all mutable gameplay state as plain data; the
 server keeps its progress part (`to_progress_json`, PD-048) and there is no local save. `QuestTracker` advances quests
@@ -213,9 +217,9 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 
 | Helper | Job |
 |---|---|
-| `ServerLogin` | Google ID token or dev name → account; one peer per account (a new login takes the session over, NET-07: `NetServer._take_over`); profile save with a strict look check; a saved or joining name may not hold a blocked word, fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
-| `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks and drops hidden characters), room-only delivery |
-| `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events, saves progress, grants items |
+| `ServerLogin` | Google ID token or dev name → account; one peer per account (a new login takes the session over, NET-07: `NetServer._take_over`); profile save with a strict look check; a saved or joining name may not hold a blocked word or a hidden character (Hangul fillers included), fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`, which keeps caseless letters apart) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
+| `ServerChat` | `ChatRules` (120 chars, over 480 refused unread; a `RateLimit` bucket per account that survives room changes, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks, keeps at most two combining marks per letter, turns line breaks and wide spaces into one space and drops hidden characters: format, bidi, tag, filler and variation characters), room-only delivery |
+| `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events that happened near their target (`SPOTS`: id → level and position, a const table like `NetMovementRules.GATE`; `room_of` set by `NetServer`), saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
 | `ServerDaily` | the day's challenges and the daily title (PD-070) |
 | `ServerPiano` | relays a pianist's session and notes to the room members in the same level |
@@ -226,36 +230,40 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067); a player of a lesson whose connection ends keeps its seat, score and hand for its account for 30 s (`ClassSession.hold`/`take_back`, MG-classroom-01), given back when its next connection asks for the state in the classroom |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
-| `ServerFriends` | the only writer of friendships (PD-058) |
+| `ServerFriends` | the only writer of friendships (PD-058); a sender that takes its request back waits `FriendRules.WITHDRAW_COOLDOWN` (120 s) before asking the same player again (SEC-L4) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
-| `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days and the expired sessions (DATA-04) |
-| `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
+| `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days, the expired sessions (DATA-04) and the handled reports older than 180 days (SEC-L7) |
+| `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat or a pair's private messages (PD-110); reads the CLI's mutes and bans (PD-084) |
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 | `ServerDiscordRoles` | Huy hiệu Discord (PD-107): the only writer of `discord_role_sync`; seals refresh tokens (`DiscordTokenVault`), pushes role connections, sweeps for changed values |
 
-Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
+Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes drawn from `Crypto` random bytes (SEC-L4), 20 players, names of 2 to 16
 characters; `NetServer` sends an account whose connection ended in a shared room back to it for 30 s while it has a
 place, NET-12), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
 campus collision; it drops positions that are not finite, keeps campus positions inside the campus frame and counts a
 check-in only near Gate A's check),
 `LoginRules`, `FriendRules`, `EloRules`, `DiscordRules`, `RateLimit` (token bucket).
 
-**Login (PD-048, PD-100).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google
+**Login (PD-048, PD-100).** On connect the server sends `auth_info`: dev login on or off, the OAuth client ID and a
+nonce of its own for this connection (`ServerLogin.greet`, PD-109), which the client hands to Google with the sign-in. On the Web, `GoogleSignInWeb` asks the Google
 Identity Services bridge in `web/shell.html` for an ID token (Google's button drawn over the login slot; a key press on
 the slot calls `GoogleSignInWeb.prompt()`, Google's account chooser, and the page gives the DOM focus back to the canvas
 when the token arrives or the button goes); on Android `AndroidSignIn` asks the plugin of
 `android/uiters_signin` (Credential Manager), which the export plugin `addons/uiters_signin` adds to Gradle exports.
-`ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email; any Google
-account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
+`ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email, the connection's
+nonce, used up by a login that succeeds; any Google account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
 (`GoogleIdToken.is_uit`) has the MSSV of its email (`LoginRules.mssv_from_email`); any other account gets a made-up
 `YY99xxxx` (`LoginRules.guest_mssv`) once. Other players never receive an MSSV. A new account goes through the character
 creator and then straight into the shared room (`OnlineScreensWiring.enter_first_room`, ONB-02).
 
 **Sessions and logout (PD-088).** After a Google or dev login `ServerLogin` issues a session: 32 random bytes, hex, sent
-to that client only (`NetLobby.send_session`); the server keeps only its SHA-256 in `sessions` (30 days, extended on
-every session login). A later login of kind `session` (`NetLobby.LOGIN_SESSION`) skips Google; an unknown or expired
-token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google login for the session, so the
+to that client only (`NetLobby.send_session`); the server keeps only its SHA-256 in `sessions`. A later login of kind `session` (`NetLobby.LOGIN_SESSION`) skips
+Google and rotates the token (`AccountStore.rotate_session`, SEC-L2): the client gets a new one through
+`send_session`, the old row gets `replaced_by` and stays usable once within `ServerLogin.GRACE_SECONDS` (120 s, for a
+reconnect while the new token was in flight), and using the new token deletes it. Every token of a chain keeps the
+`created_at` of the Google or dev login that started it and expires 30 days after its last use and at most 90 days
+after that login (`SESSION_MAX_DAYS`). An unknown, used or expired token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google login for the session, so the
 automatic reconnect works after the Google token expires. In the shell `SessionWiring` keeps the token in
 `LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build), or on Android in the plugin,
 encrypted under a Keystore key (`SessionVault`); `OnlineScreensWiring` tries it
@@ -264,13 +272,18 @@ on `auth_info`, and `SessionWiring` forgets it when it is refused. Next to it `S
 screen (`OnlineScreensWiring.enter`, ONB-02); a refused join opens the room screen with the reason, and so does a join
 without the room screen that gets no answer within `ANSWER_SECONDS` (15 s, UI-02). Đăng xuất (Cài đặt, room screen) sends `_logout`:
 the server deletes the session, takes the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
-connection; the client does not treat that as a lost connection, signs Google out
+connection. Đăng xuất mọi nơi (Cài đặt → Quyền riêng tư, two presses) sends `_logout_everywhere`, which deletes every
+session of the account (`ServerLogin.logout_everywhere`) and then logs out the same way. The client does not treat
+either as a lost connection, signs Google out
 (`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
 Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
 
 **Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
 `players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
+`DeletedAccounts` appends the deletion (account id, SHA-256 of the google_sub, time) to `deleted_accounts.txt` beside the
+database; at every start `NetServer` deletes again an account of that file that a restored backup brought back with the
+same google_sub (SEC-L6, PD-110).
 `web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept. Deletion also
 removes the Discord link and ends any link in progress (PD-105). `web/credits.html` (`CreditsPage`, linked from the
 loading screen and Cài đặt → Quyền riêng tư → Ghi công) credits Godot, the fonts, the music and the sounds; both Web
@@ -287,14 +300,18 @@ sequenceDiagram
     participant D as Discord
     participant H as Caddy → HttpCallbackServer :9081
     C->>S: _discord_link()
-    S->>S: new state + PKCE verifier, generation of the account
-    S->>C: _discord_link_url(url, op)
-    C->>B: OS.shell_open(url)
+    S->>S: new state + PKCE verifier, generation of the account, one-time start id
+    S->>C: _discord_link_url(start URL, op)
+    C->>B: OS.shell_open(start URL)
+    B->>H: GET /api/auth/discord/start?t=id
+    H->>B: "Liên kết Discord với tài khoản <name>", Tiếp tục
+    B->>H: POST start (same origin)
+    H->>B: 303 to Discord + cookie uiters_discord
     B->>D: authorize (identify, code_challenge S256, prompt=consent)
     D->>B: redirect to /api/auth/discord/callback?code&state
-    B->>H: GET callback
-    H->>S: callback_received(query, ip, reply)
-    S->>S: remove state; check expiry, generation, session, account
+    B->>H: GET callback (with the cookie)
+    H->>S: callback_received(query, ip, cookies, reply)
+    S->>S: remove state; check expiry, cookie, generation, session, account
     S->>C: _discord_status(processing)
     S->>D: POST /oauth2/token (code, verifier, secret)
     S->>D: GET /users/@me, then revoke the token
@@ -303,9 +320,17 @@ sequenceDiagram
     H->>B: branded page: "Đã liên kết @name", back to the game tab
 ```
 
-- **Door.** `NetServer` opens `HttpCallbackServer` when `--http-port` is given and wires `callback_received` to
-  `ServerDiscord.handle_callback`; `error_page` renders `DiscordCallbackPage`. Only one GET head is read per connection
-  (8 KB, 5 s), 32 connections at most, an answer within 25 s, then the connection closes.
+- **Door.** `NetServer` opens `HttpCallbackServer` when `--http-port` is given and wires `start_received` to
+  `ServerDiscord.handle_start` and `callback_received` to `ServerDiscord.handle_callback`; `error_page` renders
+  `DiscordCallbackPage`. One request per connection (8 KB head, a form body of at most 1 KB on the start POST only,
+  5 s), 32 connections at most, an answer within 25 s, then the connection closes.
+- **Browser binding (SEC-M7).** The game gets a start URL on the redirect URI's origin with a one-time id (120 s). Its
+  GET shows a confirmation page naming the in-game account and uses nothing up; the page's Tiếp tục POST, accepted only
+  from the same origin (`Sec-Fetch-Site`, else `Origin`), uses the id up, sets the `uiters_discord` cookie (32 random
+  bytes; the transaction keeps its SHA-256; `Path=/api/auth/discord`, HttpOnly, SameSite=Lax, Secure when the redirect
+  is https) and answers 303 to Discord. A callback without the matching cookie is refused as `WRONG_BROWSER` and writes
+  nothing. The success page names the in-game account. The start route has its own limits (10 a minute per IP, 60
+  burst on the server).
 - **Transactions.** One per account in memory, keyed by the SHA-256 of `state`, 10 minutes. A request, Hủy, Ngắt kết
   nối, logout and deletion raise the account's generation; a callback whose generation, session or account no longer
   matches is refused before and after Discord answers, so a late callback never writes. 4 Discord exchanges run at once.
@@ -332,7 +357,8 @@ sequenceDiagram
   sealed back (never into a row that was removed meanwhile: it is revoked instead). Tắt (`_discord_roles(false)`), Ngắt
   kết nối and account deletion remove the row first, then push an empty connection and revoke the grant. A refresh
   Discord refuses (the member removed the app) turns the row off and tells the owner. Logs say `discord_roles` and the
-  outcome only. The five metadata records are registered by `tools/discord/role_metadata.mjs`.
+  outcome only. The five metadata records are registered by `tools/discord/role_metadata.mjs` on the
+  `DISCORD_CLIENT_ID` application (not the community bot's).
 
 **Friends (PD-058).** `NetFriends` carries list, request, answer and removal RPCs; `ServerFriends` applies
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
@@ -341,12 +367,14 @@ the invite list of the versus lobby.
 **Moderation (PD-084).** `NetFriends` also carries `_block` and `_report` (a room member, by peer) and `_unblock`
 (by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`,
 `ServerMeets`, `ServerMatches` and `ServerPiano` the check. A block also ends what waits between the two
-(`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
+(`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports, as said (cleaned, before the word filter: SEC-L7). `_report_whispers(account, reason)` (PD-110, protocol 25) reports the private messages of a friend, a player with a request between the two, a blocked player or one whispered with in the last hour: the report takes the pair's latest 30 private messages that `ServerFriends` keeps in memory (`whispers_between`, an hour after the last one) and is saved with the room `ModerationRules.WHISPER_ROOM`, under the same rate, merge and open-report rules. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
 `deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
-hidden peers until the next room; the Bạn bè tab lists the blocked players with Bỏ chặn.
+hidden peers until the next room; the Bạn bè tab lists the blocked players with Báo cáo and Bỏ chặn, and a picked friend's
+buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in the row (`FriendsPage.report_requested` →
+`FriendsWiring` → `NetFriends.report_whispers`).
 
 **Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ gặp sends `NetFriends.meet(peer, spot)` (places in
 `MeetRules`); `ServerMeets` gives every invitation an id and an end (120 s, at most five waiting per player, none
@@ -381,9 +409,14 @@ member seated. `ChatWiring` doubles the bubble time between seated players withi
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
 its `ScoreGame` (`scripts/net/score_games/`) finds plausible (`is_possible`, then `fits_play` with the round's measured
-length and the piano notes the client sent while it was open, `ServerScores.notes_heard`; the score is still the
-client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
-difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
+length and the piano notes the client sent while it was open, which reach `ServerScores.notes_heard` only through
+`ServerPiano.notes` (room, batch size, rate limit) and only when their song time is not ahead of the round's time
+on the server clock, `PianoScoreGame.notes_on_time`, `NOTE_LEAD_MS` 1.5 s plus 1 s), then saves and rewards what
+`ScoreGame.recount` returns (PD-108): the client's summary for most games, and for `ShootoutScoreGame` the server's
+own count, `ShootoutRules.replay` of the summary's `throws` with the shared basketball core; a summary over
+`SUMMARY_MAX` (16 KB) is refused unread. Games: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
+difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`; the winner must match the score, pool exempt, and statistics
+names are 1–24 characters of `[a-z0-9_]`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). An open round belongs to the account: when its
 connection ends it waits `RESUME_SECONDS` (60 s) for the same account to log in again (`ServerScores.resume`), and a
@@ -400,10 +433,10 @@ player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng
 line (`ShootoutResult.challenge_line`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **10**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`SCHEMA_VERSION` is **11**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
-expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105),
+created, expiry, `replaced_by`), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105),
 `discord_role_sync` (Huy hiệu Discord: a sealed refresh token per opted-in player, what was last sent; PD-107). Multi-row writes go through `transaction()`.
 `open()` turns on `PRAGMA secure_delete`, so deleted rows (a deleted account's name and student number) are overwritten in the file.
 A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock another connection holds; a
@@ -416,7 +449,8 @@ behind, holds each event until the tick on show, and resends recent Intents (PD-
 lost the keys (focus, menu, stalled link), which is not a release: a held shot comes down. After a stall `ServerMatch`
 drains its Intent queue without losing a press. A match whose two people are both gone is cancelled and not saved; a
 match the database refused is sent with `saved: false` and no Elo.
-Rated matches change Elo (`EloRules`, game ID `basketball_versus`). In-match chat is the room chat (PD-054).
+Rated matches change Elo (`EloRules`, game ID `basketball_versus`). Against an opponent already met in rated matches of the last 24 h,
+K halves for each such match (`EloRules.repeat_k`, counted by `AccountStore.rated_meetings` before the match is saved; SEC-L5). In-match chat is the room chat (PD-054).
 
 Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
 `login_screen_test`, `connection_screen_test`, `progress_test`, `scores_test`, `friends_test`, `friends_page_test`,
@@ -517,7 +551,7 @@ the south keeps its origin below the object's lower edge (its sort line) and is 
 `Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, up to two chat bubbles with a tail;
 `BubbleArranger` may lift or fold them), a pixel-snapped camera and the interaction areas. Every client starts on the
 level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, 0.5 s after joining: slot = members
-already there, skipping slots another member stands on and those `test_move` finds blocked), and the server takes that first position as it is.
+already there, skipping slots another member stands on and those `test_move` finds blocked), and the server takes that first position within `NetMovementRules.FIRST_REACH` of the spawn.
 
 **Look data.** `AvatarCatalog` (`data/avatar/avatar_catalog.tres`, generated with the sheets by
 `art_source/char_paperdoll_v03/make_paperdoll_v03.py`) lists `AvatarOption`s by kind: `skin`, `hair_style`,
@@ -881,6 +915,8 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
 - Its job `assets`, also required, runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
   --check`, `tools/art/build_asset_index.py --check`, `tools/midi_to_beatmap.py --check`, the `tools/audio/*.py
   --check` generators, `tools/check_questions.py --check` and `python -m unittest discover -s tests` (root `tests/`, including `test_android_export.py` and `test_web_shell.py`).
+  Before them it scans the tree for secrets with a pinned, SHA-256-checked gitleaks (`.gitleaks.toml` allows the two
+  known test keys and the RFC 6455 sample key by value).
   The same job runs the Discord tools' tests, `node --test tools/discord/test/*.test.mjs` (PD-106; no npm package needed).
 - **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) for `v*`
   tags or by hand and keeps it as an artifact; it deploys nothing.

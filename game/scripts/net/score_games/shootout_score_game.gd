@@ -1,13 +1,20 @@
 class_name ShootoutScoreGame
 extends ScoreGame
 ## Ném bóng for ServerScores (G6b): an Arcade round on a campus court, at least the round's length (minus a little),
-## a summary ShootoutRules.is_possible() accepts for the clock the server measured, and the headband for 20 makes.
+## and the headband for 20 makes. The server scores the round itself (audit 2026-12-12, SEC-H2): it replays the
+## throws the client recorded (ShootoutRules.replay) for the clock it measured, and saves that count, not the client's
+## numbers. A record no real round makes is refused; a count that differs from the client's is saved and logged.
 
 ## A round may end this much sooner than its length (network and frame timing).
 const EARLY_SECONDS := 2
+## The summary numbers compared with the replay's for the log.
+const COMPARED: Array[String] = ["makes", "attempts", "points", "best_streak", "bonus_points", "clean_makes",
+		"perfect_makes"]
 
 var params: ShootoutParams = preload("res://data/minigames/basketball/shootout.tres")
 var courts: CourtAreas = preload("res://data/minigames/basketball/courts.tres")
+## Where a replay that differs from the client's summary is reported (tests replace it).
+var log_line: Callable = func(line: String) -> void: print(line)
 
 
 func game_id() -> String:
@@ -22,13 +29,28 @@ func min_seconds(_variant: String) -> int:
 	return int(params.duration) - EARLY_SECONDS
 
 
+## An Arcade summary with its throws: numbers only, at most ShootoutRules.MAX_ATTEMPTS of them.
 func is_possible(summary: Variant, _variant: String) -> bool:
-	return summary is Dictionary and ShootoutRules.is_possible(summary, params)
+	if not summary is Dictionary or str(summary.get("mode", "")) != "arcade" or not summary.get("throws") is Array:
+		return false
+	var throws: Array = summary.throws
+	return throws.size() <= ShootoutRules.MAX_ATTEMPTS * ShootoutRules.THROW_SIZE \
+			and throws.all(func(number: Variant) -> bool: return typeof(number) in [TYPE_INT, TYPE_FLOAT])
 
 
-## The throws fit the clock the server measured (plus EARLY_SECONDS, at most the round's duration).
-func fits_play(summary: Dictionary, _variant: String, played: Dictionary) -> bool:
-	return ShootoutRules.is_possible(summary, params, float(played.get("seconds", 0)) + EARLY_SECONDS)
+## The server's own count of the throws, for the clock it measured (plus EARLY_SECONDS, at most the round's duration);
+## {} when no real round makes them.
+func recount(summary: Dictionary, _variant: String, played: Dictionary) -> Dictionary:
+	var counted := ShootoutRules.replay(PackedFloat32Array(summary.throws), params,
+			float(played.get("seconds", 0)) + EARLY_SECONDS)
+	if counted.is_empty():
+		return counted
+	var differ := COMPARED.filter(func(key: String) -> bool: return float(summary.get(key, -1)) != float(counted[key]))
+	if not differ.is_empty() or int(counted.mismatches) > 0:
+		log_line.call("ShootoutScoreGame: the replay differs from the client's summary in %d numbers (%s) and %d spot moves; saved %d points, the client said %s"
+				% [differ.size(), ", ".join(PackedStringArray(differ)), int(counted.mismatches), int(counted.points),
+				str(summary.get("points", "?"))])
+	return counted
 
 
 func score(summary: Dictionary) -> int:

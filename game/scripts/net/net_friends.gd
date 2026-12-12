@@ -4,7 +4,8 @@ extends Node
 ## same on the server and on every client. Client → server: ask for the list, send a request to a room member by
 ## name, answer a request, remove a friend or a request. Server → client: the whole list (friends with where they are,
 ## requests in both directions), a refusal, and a short event (someone asked, someone accepted). Moderation (PD-084) rides the same channel: block or report a
-## member of the room (by peer), lift a block (by account); the list carries the blocked players and the events confirm.
+## member of the room (by peer), report the private messages of a friend or a blocked player (by account, SEC-L7), lift
+## a block (by account); the list carries the blocked players and the events confirm.
 ## So do the piano's melodies between friends (PD-096): send one, list those received, mark one heard.
 ## Meeting invitations (PD-098) too. No rules here: ServerFriends, ServerMeets, ServerModeration and ServerPianoMail
 ## decide; FriendsWiring, MeetWiring and PianoMailWiring show.
@@ -17,6 +18,8 @@ signal removal_requested(peer_id: int, account_id: int)
 signal block_requested(peer_id: int, target: int)
 signal unblock_requested(peer_id: int, account_id: int)
 signal report_requested(peer_id: int, target: int, reason: int)
+## A report of the private messages with account `account_id` (SEC-L7), from the Bạn bè tab.
+signal whisper_report_requested(peer_id: int, account_id: int, reason: int)
 ## Meeting invitations (PD-085, PD-098): a player asks a room member to come to a place (MeetRules); the member answers
 ## the invitation `id` with a MeetRules.Answer.
 signal meet_requested(peer_id: int, target: int, spot: String)
@@ -79,6 +82,11 @@ func unblock(account_id: int) -> void:
 ## Reports the room member `peer` for `reason` (ModerationRules.Reason).
 func report(peer: int, reason: int) -> void:
 	_report.rpc_id(1, peer, reason)
+
+
+## Reports the private messages of the player `account_id` (a friend, or one the player blocked) for `reason`.
+func report_whispers(account_id: int, reason: int) -> void:
+	_report_whispers.rpc_id(1, account_id, reason)
 
 
 ## Asks the room member `peer` to come to `spot` (MeetRules.SPOTS).
@@ -167,6 +175,12 @@ func _unblock(account_id: int) -> void:
 func _report(peer: int, reason: int) -> void:
 	if multiplayer.is_server():
 		report_requested.emit(multiplayer.get_remote_sender_id(), peer, reason)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _report_whispers(account_id: int, reason: int) -> void:
+	if multiplayer.is_server():
+		whisper_report_requested.emit(multiplayer.get_remote_sender_id(), account_id, reason)
 
 
 @rpc("any_peer", "call_remote", "reliable")

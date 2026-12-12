@@ -6,9 +6,11 @@ extends SceneTreeTest
 ## Bóng sạch, Đập bảng, lăn vành, chạm vành, trượt), ShootoutRules (2 and 3 points, grade and streak bonuses, the
 ## Arcade clock from the first throw, the spots) and Luyện tập (no clock, the player picks the spot). The friendly
 ## aim: a near-straight swipe snaps straight, a steady release drops the lift jitter, a miss gets a coaching word,
-## and the landing ring shows in Luyện tập and the Arcade warm-up. The server's check of a summary (SEC-02): the throws
-## the clock can hold (no throw of any power, angle or spot is decided sooner than min_throw_gap allows), the points
-## the spots, grades and streaks add up to, and the streak's runs.
+## and the landing ring shows in Luyện tập and the Arcade warm-up. The throws the clock can hold (SEC-02: no throw of
+## any power, angle or spot is decided sooner than min_throw_gap allows). The server's replay of an Arcade round's
+## throws (SEC-H2): an honest round replays to its own summary, the same every time and whatever the frame rate; forged
+## numbers are recounted, and a record no round makes (no throws, too many, too close, out of range, a skipped spot,
+## after the end) is refused.
 
 const PARAMS := preload("res://data/minigames/basketball/shootout.tres")
 const VERSUS_PARAMS := preload("res://data/minigames/basketball/versus_ball.tres")
@@ -25,8 +27,9 @@ func run_tests() -> void:
 	_test_buzzer()
 	_test_weak_spot()
 	_test_practice()
-	_test_possible()
 	_test_throw_limits()
+	_test_replay()
+	_test_replay_refusals()
 
 
 func _fly(from: Vector3, velocity: Vector3) -> BallSim:
@@ -277,7 +280,8 @@ func _test_rules() -> void:
 	check_eq(int(rules.record_result(g.BANK).gained), 3, "Top three bank shot scores 3 with no grade bonus")
 	check_eq(rules.spot_index, 4, "and advances after the make")
 	check_eq(rules.summary(), {"mode": "arcade", "makes": 4, "attempts": 5, "points": 15, "accuracy": 0.8, "best_streak": 3,
-			"bonus_points": 3, "clean_makes": 2, "perfect_makes": 1}, "The summary")
+			"bonus_points": 3, "clean_makes": 2, "perfect_makes": 1, "throws": PackedFloat32Array([0, 0, 0, 0, 0, 1, 0, 0,
+			0, 2, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0])}, "The summary, with each throw's clock, spot, power and angle")
 	rules.tick(PARAMS.duration - 1.0)
 	check(rules.running and ends.is_empty(), "The clock runs")
 	rules.tick(2.0)
@@ -349,56 +353,8 @@ func _test_practice() -> void:
 	check_eq(rules.spot_index, 0, "Arcade ignores a chosen spot")
 
 
-func _test_possible() -> void:
-	var rules := ShootoutRules.new(PARAMS)
-	rules.start()
-	for grade: ShootoutRules.Grade in [ShootoutRules.Grade.PERFECT, ShootoutRules.Grade.PERFECT, ShootoutRules.Grade.MISS,
-			ShootoutRules.Grade.SWISH, ShootoutRules.Grade.RIM_IN]:
-		rules.record_attempt()
-		rules.record_result(grade)
-	var real := rules.summary()
-	check(ShootoutRules.is_possible(real, PARAMS), "A real round's summary is possible")
-	var most := _made(3, 3, 3)
-	check_eq(int(most.points), ShootoutRules.base_points(3, PARAMS) + 3 * PARAMS.perfect_bonus + 3, "Three Hoàn hảo in a row from the first three spots")
-	check(ShootoutRules.is_possible(most, PARAMS), "is the most three makes can score")
-	for change: Array in [["points", int(most.points) + 1, "a point more than spots, grades and streak add up to"],
-			["points", int(most.points) - 1, "a point less"], ["points", 5, "fewer than all twos"],
-			["makes", 4, "more makes than attempts"], ["attempts", ShootoutRules.max_attempts(PARAMS, PARAMS.duration) + 1, "too many attempts"],
-			["perfect_makes", 4, "more Hoàn hảo than makes"], ["best_streak", 0, "makes without a streak"],
-			["accuracy", 0.5, "an accuracy that does not match"], ["mode", "practice", "Luyện tập"],
-			["makes", 2.5, "a fraction"], ["points", "18", "text for a number"]]:
-		var odd := most.duplicate()
-		odd[change[0]] = change[1]
-		check(not ShootoutRules.is_possible(odd, PARAMS), "Not possible: %s" % change[2])
-	var missing := most.duplicate()
-	missing.erase("points")
-	check(not ShootoutRules.is_possible(missing, PARAMS), "Not possible: a missing number")
-	# The streak's runs (SEC-02): 20 makes in runs of at most 5 need three misses between them, and their bonus lies
-	# between one run of 5 and four.
-	var runs := {"mode": "arcade", "makes": 20, "attempts": 23, "best_streak": 5, "bonus_points": 40, "clean_makes": 0,
-			"perfect_makes": 0, "accuracy": 20.0 / 23.0}
-	runs["points"] = ShootoutRules.base_points(20, PARAMS) + 40
-	check(ShootoutRules.is_possible(runs, PARAMS), "20 makes in four runs of 5 with three misses between them")
-	for change: Array in [["attempts", 22, "four runs with two misses"], ["bonus_points", 41, "more bonus than runs of 5 give"],
-			["bonus_points", 9, "less bonus than one run of 5 gives"]]:
-		var odd := runs.duplicate()
-		odd[change[0]] = change[1]
-		odd.accuracy = 20.0 / int(odd.attempts)
-		odd.points = ShootoutRules.base_points(20, PARAMS) + int(odd.bonus_points)
-		check(not ShootoutRules.is_possible(odd, PARAMS), "Not possible: %s" % change[2])
-
-
-## An Arcade summary of `makes` Hoàn hảo in one run from the first spot, then misses, `attempts` throws in all.
-func _made(makes: int, attempts: int, perfect: int) -> Dictionary:
-	var bonus := makes * (makes - 1) / 2
-	return {"mode": "arcade", "makes": makes, "attempts": attempts, "best_streak": makes, "bonus_points": bonus,
-			"clean_makes": perfect, "perfect_makes": perfect, "accuracy": float(makes) / attempts if attempts > 0 else 0.0,
-			"points": ShootoutRules.base_points(makes, PARAMS) + perfect * PARAMS.perfect_bonus + bonus}
-
-
 ## SEC-02 (audit 2026-12-11): no throw is decided sooner than the gap allows, whatever its spot, power and angle; a
-## round holds at most one throw at the start of the clock and one per gap; 60/60 with about 2,000 points and 20 makes
-## in less time than they take are refused; the most a full clock holds is taken.
+## round holds at most one throw at the start of the clock and one per gap.
 func _test_throw_limits() -> void:
 	var gap := ShootoutRules.min_throw_gap(PARAMS)
 	var quickest := INF
@@ -415,15 +371,112 @@ func _test_throw_limits() -> void:
 	check_eq(most, floori(PARAMS.duration / gap) + 1, "A %d-second round holds %d throws (one every %.3f s from the first)" % [int(PARAMS.duration), most, gap])
 	check(most < ShootoutRules.MAX_ATTEMPTS, "fewer than the old cap of %d" % ShootoutRules.MAX_ATTEMPTS)
 	check_eq(ShootoutRules.max_attempts(PARAMS, 1000.0), most, "A longer measured round (a pause) holds no more: the clock stops")
-	check(ShootoutRules.is_possible(_made(most, most, most), PARAMS), "%d Hoàn hảo of %d throws is the most a round holds" % [most, most])
-	check(not ShootoutRules.is_possible(_made(most + 1, most + 1, most + 1), PARAMS), "one more throw is refused")
-	var audit := _made(60, 60, 60)
-	check(int(audit.points) > 1900 and not ShootoutRules.is_possible(audit, PARAMS), "60/60 with %d points is refused (audit SEC-02)" % int(audit.points))
-	var twenty := _made(20, 20, 0)
-	var needs := 19 * gap
-	check(ShootoutRules.is_possible(twenty, PARAMS, needs), "20 makes fit %.1f s of clock" % needs)
-	check(not ShootoutRules.is_possible(twenty, PARAMS, needs - 0.5), "but not half a second less")
-	check(not ShootoutRules.is_possible(twenty, PARAMS, 15.0), "20 makes in 15 s are refused")
+
+
+## SEC-H2 (audit 2026-12-12): an honest Arcade round, its throws recorded by ShootoutRules, replays on the server to its
+## own summary, the same every time; each throw ends the same whatever the length of the frames the screen advances it
+## by; numbers the client changed are recounted (the log says so) and the replay is what ShootoutScoreGame saves.
+func _test_replay() -> void:
+	var g := ShootoutRules.Grade
+	var grades: Array = [g.PERFECT, g.PERFECT, g.MISS, g.SWISH, g.RIM_IN, g.MISS, g.MISS, g.PERFECT, g.SWISH, g.RIM_IN]
+	var client := ShootoutThrows.summary_of(PARAMS, grades)
+	var throws: PackedFloat32Array = client.throws
+	check_eq(throws.size(), grades.size() * ShootoutRules.THROW_SIZE, "The round keeps %d numbers per throw" % ShootoutRules.THROW_SIZE)
+	check(throws[0] == 0.0 and throws[1] == 0.0 and throws[5] == 1.0 and throws[9] == 2.0 and throws[13] == 2.0,
+			"The first at 0:00 from the first spot, the next spot after a make, the same after a miss")
+	var expected := client.duplicate()
+	expected.erase("throws")
+	expected["mismatches"] = 0
+	var replayed := ShootoutRules.replay(throws, PARAMS)
+	check_eq(replayed, expected, "The server's replay of an honest round gives its own summary (%d points)" % int(client.points))
+	check_eq(ShootoutRules.replay(throws, PARAMS), replayed, "and the same again: the replay is deterministic")
+	check_eq(ShootoutRules.replay(PackedFloat32Array(JSON.parse_string(JSON.stringify(throws))), PARAMS), replayed,
+			"also after the record went through JSON, as it does on the wire")
+	for index in grades.size():
+		var from := PARAMS.spot_point(int(throws[index * 4 + 1]))
+		var aim := Vector2(throws[index * 4 + 2], throws[index * 4 + 3])
+		var stepped := ShootoutThrows.fly(PARAMS, from, aim)
+		check_eq(ShootoutRules.grade(stepped, PARAMS), grades[index], "Throw %d ends as planned" % index)
+		for frame: float in [1.0 / 30.0, 1.0 / 144.0, 0.05, 0.4]:
+			var ball := BallSim.new(PARAMS)
+			ball.hold(from)
+			ball.advance(0.007)
+			ball.launch(ShotSolver.aim(from, aim.x, aim.y, PARAMS))
+			while not ball.is_resolved():
+				ball.advance(frame, true)
+			check(ball.position == stepped.position and ball.velocity == stepped.velocity and ball.flight_time == stepped.flight_time
+					and ShootoutRules.grade(ball, PARAMS) == grades[index], "and in frames of %.3f s it stops at the same step" % frame)
 	var game := ShootoutScoreGame.new()
-	check(game.fits_play(twenty, "", {"seconds": 58}), "The server takes 20 makes in a round it measured at 58 s")
-	check(not game.fits_play(twenty, "", {"seconds": 20}), "but not in one it measured at 20 s")
+	var logged: Array[String] = []
+	game.log_line = func(line: String) -> void: logged.append(line)
+	var sent: Dictionary = JSON.parse_string(JSON.stringify(client))
+	check(game.is_possible(sent, ""), "The server takes the summary as sent")
+	check_eq(game.recount(sent, "", {"seconds": 60}), replayed, "and saves its replay")
+	check(logged.is_empty(), "with nothing to log when the client counted the same")
+	# The audit's PoC: 51/51 Hoàn hảo, 1503 points.
+	var forged := sent.merged({"makes": 51, "attempts": 51, "points": 1503, "best_streak": 51, "bonus_points": 1275,
+			"clean_makes": 51, "perfect_makes": 51, "accuracy": 1.0}, true)
+	var counted := game.recount(forged, "", {"seconds": 60})
+	check(int(counted.points) == int(client.points) and int(counted.makes) == int(client.makes), "The PoC's 1503 points with the round's throws are recounted to %d" % int(counted.points))
+	check(logged.size() == 1 and logged[0].contains("7 numbers") and logged[0].contains("1503"), "and the difference is logged (%s)" % [logged])
+	check_eq(game.score(counted), int(client.points), "The score saved is the replay's")
+	check((game.rewards(counted) as Array).is_empty(), "and so are the items: no headband for %d makes" % int(counted.makes))
+	var no_throws := forged.duplicate()
+	no_throws.erase("throws")
+	check(not game.is_possible(no_throws, ""), "The PoC without throws is refused")
+	check(not game.is_possible(forged.merged({"throws": ["0", 0, 0.5, 0]}, true), ""), "and so are throws that are not numbers")
+	check(not game.is_possible(forged.merged({"mode": "practice"}, true), ""), "and a Luyện tập round")
+	check(game.recount(sent, "", {"seconds": 10}).is_empty(), "A round the server measured at 10 s cannot hold these throws")
+
+
+## A record of `rows`, each [clock, spot, power, angle].
+func _throws(rows: Array) -> PackedFloat32Array:
+	var throws := PackedFloat32Array()
+	for row: Array in rows:
+		throws.append_array(PackedFloat32Array(row))
+	return throws
+
+
+## SEC-H2: what the replay refuses ({}), and the moves it lets through.
+func _test_replay_refusals() -> void:
+	var g := ShootoutRules.Grade
+	var honest := ShootoutThrows.round_of(PARAMS, [g.PERFECT, g.MISS, g.SWISH, g.MISS])
+	check(not ShootoutRules.replay(honest, PARAMS).is_empty(), "An honest record is taken")
+	var perfect := ShootoutThrows.aim_for(PARAMS, 0, g.PERFECT)
+	var rows: Array = []
+	for index in 51:
+		rows.append([index * 1.0, index % PARAMS.spots.size(), perfect.x, perfect.y])
+	check(ShootoutRules.replay(_throws(rows), PARAMS).is_empty(), "51 Hoàn hảo inputs one second apart are refused: too close")
+	var gap := ShootoutRules.min_throw_gap(PARAMS)
+	rows.clear()
+	for index in ShootoutRules.max_attempts(PARAMS, PARAMS.duration) + 1:
+		rows.append([index * gap, 0, PARAMS.min_power, 0.0])
+	check(ShootoutRules.replay(_throws(rows), PARAMS).is_empty(), "%d throws are more than a round holds" % rows.size())
+	check(ShootoutRules.replay(_throws(rows.slice(0, 20)), PARAMS, 15.0).is_empty(), "and 20 more than 15 s of clock hold")
+	check(ShootoutRules.replay(PackedFloat32Array(), PARAMS).is_empty(), "A round without throws never started its clock")
+	check(ShootoutRules.replay(honest.slice(0, 7), PARAMS).is_empty(), "A record cut inside a throw is refused")
+	var cases := {
+		"a throw too soon after the one before": [8, honest[8] - 0.1],
+		"a first throw after 0:00": [0, 0.5],
+		"a first throw from another spot": [1, 1.0],
+		"a skipped spot": [5, 2.0],
+		"a spot that does not exist": [13, 6.0],
+		"half a spot": [13, 1.5],
+		"a throw after the round's end": [12, PARAMS.duration + 0.5],
+		"too little power": [2, PARAMS.min_power - 0.01],
+		"more than full power": [2, 1.01],
+		"an angle no swipe makes": [3, PI],
+		"a number that is not finite": [6, INF],
+	}
+	for label: String in cases:
+		var broken := honest.duplicate()
+		broken[int(cases[label][0])] = float(cases[label][1])
+		check(ShootoutRules.replay(broken, PARAMS).is_empty(), "Refused: %s" % label)
+	# A make thrown as a miss (the spot stays): a float's last bit may differ between the player's build and the server's.
+	var stayed := _throws([[0.0, 0, perfect.x, perfect.y], [2.0, 0, PARAMS.min_power, 0.0], [4.0, 0, PARAMS.min_power, 0.0]])
+	var once := ShootoutRules.replay(stayed, PARAMS)
+	check(int(once.get("mismatches", -1)) == 1 and int(once.get("makes", -1)) == 1, "One move the replay disagrees with is let through and counted (%s)" % [once])
+	rows.clear()
+	for index in ShootoutRules.MAX_SPOT_MISMATCHES + 2:
+		rows.append([index * 2.0, 0, perfect.x, perfect.y])
+	check(ShootoutRules.replay(_throws(rows), PARAMS).is_empty(), "but staying on a spot after %d makes is refused" % (rows.size() - 1))

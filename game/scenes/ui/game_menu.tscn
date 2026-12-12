@@ -930,6 +930,24 @@ layout_mode = 2
 text = "Xóa tài khoản sẽ xóa hẳn các thứ trên và không lấy lại được. Lần đăng nhập sau bạn bắt đầu lại từ đầu."
 autowrap_mode = 3
 
+[node name="EverywhereRow" type="HBoxContainer" parent="Settings/PrivacyInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EverywhereHint" type="Label" parent="Settings/PrivacyInfo/EverywhereRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Mất máy hay quên đăng xuất? Đăng xuất mọi nơi thoát tài khoản trên mọi máy, cả máy này."
+autowrap_mode = 3
+
+[node name="LogoutEverywhere" type="Button" parent="Settings/PrivacyInfo/EverywhereRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Đăng xuất mọi nơi"
+
 [node name="Spacer" type="Control" parent="Settings/PrivacyInfo"]
 layout_mode = 2
 size_flags_vertical = 3

@@ -6,6 +6,9 @@ extends SceneTreeTest
 ## account, one peer per account (the newest), refused tokens, and the joined name saved to the account. Accounts from outside UIT
 ## (PD-100): a Gmail, another school's Workspace and an 8-digit Gmail log in with a made-up student number they keep.
 ## Sessions (PD-088): the stored hash and its expiry, a session login after a Google one, a refused session, logout.
+## Rotation (SEC-L2): the store's swap, grace, absolute lifetime, delete-all and schema 10 → 11 migration; over real logins
+## (a fake server clock) a new token at each session login, the old one once within its grace and refused after it, the
+## 90-day end of a session used every 29 days, and Đăng xuất mọi nơi ending another window's token.
 ## Takeover (NET-07): a login of an account that is online elsewhere takes the session over, the old window is told and
 ## closed, and its room is left as a lost connection.
 ## Old data (DATA-04): the server's hourly cleanup with a fake clock drops old letters and expired sessions, and a
@@ -15,6 +18,8 @@ extends SceneTreeTest
 
 const CLIENT_ID := "test-client.apps.googleusercontent.com"
 const KID := "test-kid"
+## The nonce of the pure token checks; a server test uses the one the server gave the connection (PD-109).
+const NONCE := "test-nonce"
 const TEST_DB := "user://test_accounts.db"
 const WIPE_DB := "user://test_secure_delete.db"
 const DAY := 86400
@@ -35,6 +40,8 @@ func run_tests() -> void:
 	_test_secure_delete()
 	await _test_server()
 	await _test_sessions()
+	await _test_rotation()
+	await _test_logout_everywhere()
 	await _test_guests()
 
 
@@ -53,6 +60,7 @@ func _claims(overrides: Dictionary = {}) -> Dictionary:
 		"iss": "https://accounts.google.com", "aud": CLIENT_ID, "sub": "1234567890", "hd": GoogleIdToken.DOMAIN,
 		"email": "23520001@gm.uit.edu.vn", "email_verified": true, "name": "Nguyễn Văn A",
 		"iat": int(Time.get_unix_time_from_system()), "exp": int(Time.get_unix_time_from_system()) + 3600,
+		"nonce": NONCE,
 	}
 	claims.merge(overrides, true)
 	return claims
@@ -68,13 +76,21 @@ func _token(claims: Dictionary, header: Dictionary = {"alg": "RS256", "kid": KID
 	return head + "." + body + "." + GoogleIdToken.base64url_encode(signature)
 
 
-func _verify(token: String, client_id: String = CLIENT_ID) -> GoogleIdToken.Reason:
-	return GoogleIdToken.verify(token, {KID: _public}, client_id, Time.get_unix_time_from_system()).reason
+func _verify(token: String, client_id: String = CLIENT_ID, nonce: String = NONCE) -> GoogleIdToken.Reason:
+	return GoogleIdToken.verify(token, {KID: _public}, client_id, Time.get_unix_time_from_system(), nonce).reason
+
+
+## A token of `_claims(overrides)` for the connection of `net`: whatever `overrides` holds, it carries the nonce the
+## server gave that connection (PD-109).
+func _google(server: NetServer, net: NetClient, overrides: Dictionary = {}) -> String:
+	var claims := _claims(overrides)
+	claims.nonce = server.login.nonce_of(net.api.get_unique_id())
+	return _token(claims)
 
 
 func _test_tokens() -> void:
 	var good := _token(_claims())
-	var result := GoogleIdToken.verify(good, {KID: _public}, CLIENT_ID, Time.get_unix_time_from_system())
+	var result := GoogleIdToken.verify(good, {KID: _public}, CLIENT_ID, Time.get_unix_time_from_system(), NONCE)
 	check_eq(result.reason, GoogleIdToken.Reason.NONE, "A signed @gm.uit.edu.vn token is accepted")
 	check_eq(result.claims.get("sub"), "1234567890", "and its claims are read")
 	check_eq(GoogleIdToken.key_id(good), KID, "The kid is read from the header")
@@ -89,6 +105,11 @@ func _test_tokens() -> void:
 	no_hd.erase("hd")
 	check(not GoogleIdToken.is_uit(no_hd), "nor a UIT email without the hosted domain")
 	check_eq(_verify(_token(_claims({"email_verified": false}))), GoogleIdToken.Reason.UNVERIFIED_EMAIL, "An unverified email is refused")
+	var no_nonce := _claims()
+	no_nonce.erase("nonce")
+	check_eq(_verify(_token(no_nonce)), GoogleIdToken.Reason.BAD_NONCE, "A token without a nonce is refused (PD-109)")
+	check_eq(_verify(_token(_claims({"nonce": "other-login"}))), GoogleIdToken.Reason.BAD_NONCE, "and one with another login's nonce")
+	check_eq(_verify(good, CLIENT_ID, ""), GoogleIdToken.Reason.BAD_NONCE, "A check without a nonce to expect refuses every token")
 	var past := int(Time.get_unix_time_from_system()) - 600
 	check_eq(_verify(_token(_claims({"exp": past}))), GoogleIdToken.Reason.EXPIRED, "An expired token is refused")
 	var just_now := int(Time.get_unix_time_from_system()) - 30
@@ -108,6 +129,7 @@ func _test_rules_and_config() -> void:
 	check_eq(LoginRules.from_token(GoogleIdToken.Reason.EXPIRED), LoginRules.Refusal.EXPIRED, "Expired maps to its message")
 	check_eq(LoginRules.from_token(GoogleIdToken.Reason.UNVERIFIED_EMAIL), LoginRules.Refusal.UNVERIFIED_EMAIL, "Unverified email has its message")
 	check_eq(LoginRules.from_token(GoogleIdToken.Reason.BAD_SIGNATURE), LoginRules.Refusal.BAD_TOKEN, "Other token problems read as one message")
+	check_eq(LoginRules.from_token(GoogleIdToken.Reason.BAD_NONCE), LoginRules.Refusal.BAD_TOKEN, "and so does a wrong nonce")
 	for reason: int in LoginRules.REFUSAL_TEXT:
 		check(not LoginRules.refusal_text(reason).is_empty(), "Login refusal %d has a message" % reason)
 	check_eq(LoginRules.default_name("  Nguyễn  Văn A "), "Nguyễn Văn A", "Google's name becomes the default display name")
@@ -124,6 +146,12 @@ func _test_rules_and_config() -> void:
 	check_eq(NetConfig.db_path(PackedStringArray(["--db", "/srv/uiters.db"])), "/srv/uiters.db", "--db picks the database file")
 	check_eq(NetConfig.db_path(PackedStringArray()), AccountStore.DEFAULT_PATH, "Default database file")
 	check_eq(NetConfig.google_client_id(PackedStringArray(["--google-client-id=abc"])), "abc", "--google-client-id overrides the setting")
+	var release_id := str(ProjectSettings.get_setting(NetConfig.CLIENT_ID_SETTING))
+	var dev_id := str(ProjectSettings.get_setting(NetConfig.CLIENT_ID_DEV_SETTING))
+	check(not dev_id.is_empty() and dev_id != release_id, "A separate dev OAuth client is set")
+	check_eq(NetConfig.google_client_id(PackedStringArray(), false), dev_id, "A debug build uses the dev client")
+	check_eq(NetConfig.google_client_id(PackedStringArray(), true), release_id, "A release build uses the release client")
+	check_eq(NetConfig.google_client_id(PackedStringArray(["--google-client-id=abc"]), true), "abc", "--google-client-id wins in a release build too")
 
 
 func _test_store() -> void:
@@ -216,22 +244,28 @@ func _test_server() -> void:
 	var a_join_refused := record(a.join_refused)
 	a.connect_to(NetTestSupport.url(server))
 	check(await _wait(func() -> bool: return a_info.size() == 1), "On connect the server says how to log in")
-	check_eq(a_info[0] if not a_info.is_empty() else [], [false, CLIENT_ID], "No dev login, and the OAuth client ID")
+	var a_nonce := server.login.nonce_of(a.api.get_unique_id())
+	check_eq(a_info[0] if not a_info.is_empty() else [], [false, CLIENT_ID, a_nonce], "No dev login, the OAuth client ID and a nonce")
+	check_eq(a_nonce.length(), 64, "The nonce is 32 random bytes, in hex (PD-109)")
 	a.join("Lan", RoomRules.PUBLIC_CODE)
 	check(await _wait(func() -> bool: return a_join_refused.size() == 1), "Joining before login is refused")
 	check_eq(a_join_refused[0][0] if not a_join_refused.is_empty() else -1, RoomRules.Refusal.NOT_LOGGED_IN, "with 'log in first'")
 	a.login_dev("Lan")
 	check(await _wait(func() -> bool: return a_refused.size() == 1), "Dev login is refused when the server has it off")
 	check_eq(a_refused[0][0] if not a_refused.is_empty() else -1, LoginRules.Refusal.DEV_LOGIN_OFF, "with its reason")
-	a.login_google(_token(_claims({"email_verified": false})))
+	a.login_google(_google(server, a, {"email_verified": false}))
 	check(await _wait(func() -> bool: return a_refused.size() == 2), "A token with an unverified email is refused")
 	check_eq(a_refused[1][0] if a_refused.size() > 1 else -1, LoginRules.Refusal.UNVERIFIED_EMAIL, "with its message")
-	a.login_google(_token(_claims({"exp": int(Time.get_unix_time_from_system()) - 600})))
+	a.login_google(_google(server, a, {"exp": int(Time.get_unix_time_from_system()) - 600}))
 	check(await _wait(func() -> bool: return a_refused.size() == 3), "An expired token is refused")
 	check_eq(a_refused[2][0] if a_refused.size() > 2 else -1, LoginRules.Refusal.EXPIRED, "with the expiry message")
-	var token := _token(_claims())
+	a.login_google(_token(_claims({"nonce": "made-up"})))
+	check(await _wait(func() -> bool: return a_refused.size() == 4), "A token without this connection's nonce is refused")
+	check_eq(a_refused[3][0] if a_refused.size() > 3 else -1, LoginRules.Refusal.BAD_TOKEN, "as a bad token")
+	var token := _google(server, a)
 	a.login_google(token)
 	check(await _wait(func() -> bool: return a_in.size() == 1), "A valid token logs in")
+	check_eq(server.login.nonce_of(a.api.get_unique_id()), "", "and uses the nonce up")
 	check_eq(a_in[0] if not a_in.is_empty() else [], ["Nguyễn Văn A", "", true, ""], "A new account named after the Google profile, with no look yet")
 	check_eq(server.accounts.count(), 1, "The server stored one account")
 
@@ -274,7 +308,11 @@ func _test_server() -> void:
 	var c_in := record(c.logged_in)
 	c.connect_to(NetTestSupport.url(server))
 	check(await _wait(func() -> bool: return c.is_online()), "C connects")
+	var c_refused := record(c.login_refused)
 	c.login_google(token)
+	check(await _wait(func() -> bool: return c_refused.size() == 1), "A's ID token replayed on another connection is refused")
+	check(c_in.is_empty() and server.login.peer_of(account_id) == _peer_of(server, clients[0]), "and A keeps its account")
+	c.login_google(_google(server, c))
 	check(await _wait(func() -> bool: return c_in.size() == 1), "The same Google account logs in again from another window")
 	check_eq(c_in[0] if not c_in.is_empty() else [], ["Lan Anh", "major_se", false, stored], "and gets its saved account back, with major and look")
 	check(await _wait(func() -> bool: return a.taken_over and a_lost.size() == 1),
@@ -287,7 +325,7 @@ func _test_server() -> void:
 	# An account made before the name order was fixed still has Google's order, unless the player changed it.
 	server.accounts.find_or_create("google:777", "An Trần Văn")
 	var b_in := record(b.logged_in)
-	b.login_google(_token(_claims({"sub": "777", "name": "An Trần Văn", "family_name": "Trần Văn", "given_name": "An"})))
+	b.login_google(_google(server, b, {"sub": "777", "name": "An Trần Văn", "family_name": "Trần Văn", "given_name": "An"}))
 	check(await _wait(func() -> bool: return b_in.size() == 1), "An older account logs in")
 	check_eq(b_in[0][0] if not b_in.is_empty() else "", "Trần Văn An", "and its untouched default name is put family name first")
 	check_eq(server.accounts.player(server.login.account_of(_peer_of(server, clients[1]))).get("name"), "Trần Văn An", "and stored that way")
@@ -303,14 +341,78 @@ func _test_session_store() -> void:
 	check_eq(store.session_player(hash, 500), id, "A valid session finds its account")
 	check_eq(store.session_player(hash, 1000), 0, "A session is not accepted once it expired")
 	check_eq(store.session_player("other".sha256_text(), 500), 0, "An unknown token finds nothing")
-	store.extend_session(hash, 5000)
-	check_eq(store.session_player(hash, 2000), id, "Extending moves the expiry on")
 	store.create_session(id, "old".sha256_text(), 150, 100)
 	store.create_session(id, "new".sha256_text(), 9000, 200)
 	check_eq(store.session_count(), 2, "Adding a session drops the expired ones")
 	store.delete_session(hash)
-	check_eq(store.session_player(hash, 2000), 0, "A deleted session is gone")
+	check_eq(store.session_player(hash, 200), 0, "A deleted session is gone")
 	store.close()
+	_test_session_rotation()
+	_test_session_migration()
+
+
+## SEC-L2: a session login swaps the token; the old one stays for one more login within its grace, and the chain keeps
+## the time it started (the absolute lifetime). Đăng xuất mọi nơi ends every session of one account.
+func _test_session_rotation() -> void:
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var id: int = store.find_or_create("google:rot", "Lan").id
+	var other: int = store.find_or_create("google:other", "Minh").id
+	var t0 := "t0".sha256_text()
+	var t1 := "t1".sha256_text()
+	var t2 := "t2".sha256_text()
+	var t3 := "t3".sha256_text()
+	store.create_session(id, t0, 10000, 100)
+	check(store.rotate_session(t0, t1, 20000, 1120, 1000), "A session's token is swapped for a new one")
+	check_eq(store.session_player(t1, 1000), id, "The new token finds the account")
+	check_eq(store.session(t1, 1000).created_at, 100, "and keeps the time the session started")
+	check_eq(store.session(t0, 1000).replaced_by, t1, "The old token names its successor")
+	check_eq(store.session_player(t0, 1119), id, "and stays valid during its grace")
+	check_eq(store.session_player(t0, 1120), 0, "but not after it")
+	check(not store.rotate_session(t0, t2, 20000, 1220, 1120), "An old token past its grace swaps for nothing")
+	check(store.rotate_session(t0, t2, 20000, 1150, 1100), "Within its grace the old token logs in once more")
+	check(store.session_player(t0, 1100) == 0 and store.session_player(t1, 1100) == 0,
+			"which ends it and the successor nobody received")
+	check_eq(store.session_player(t2, 1100), id, "and leaves only the newest token")
+	check(not store.rotate_session(t0, t3, 20000, 1150, 1100), "A second login with the old token is refused")
+	check(store.rotate_session(t2, t3, 20000, 1300, 1200), "The newest token swaps again")
+	check(store.rotate_session(t3, "t4".sha256_text(), 20000, 1400, 1250), "and its successor too, once it is used")
+	check_eq(store.session_player(t2, 1250), 0, "which ends the grace of the token before it")
+	check_eq(store.session(t3, 1250, 0).created_at, 100, "Every token of the chain keeps when it started")
+	check_eq(store.session(t3, 1250, 100), {}, "and none is accepted once the chain is older than its lifetime")
+	store.delete_session("t4".sha256_text())
+	check_eq(store.session_count(), 0, "A logout ends the token and the one still in its grace")
+	store.create_session(id, "a".sha256_text(), 9000, 100)
+	store.create_session(id, "b".sha256_text(), 9000, 100)
+	store.create_session(other, "c".sha256_text(), 9000, 100)
+	check(store.delete_sessions_of(id), "Đăng xuất mọi nơi")
+	check(store.session_player("a".sha256_text(), 200) == 0 and store.session_player("b".sha256_text(), 200) == 0,
+			"ends every session of the account")
+	check_eq(store.session_player("c".sha256_text(), 200), other, "and no other account's")
+	store.close()
+
+
+## A schema-10 file (no sessions.replaced_by) opens at the current schema; its sessions stay valid and rotate.
+func _test_session_migration() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DB))
+	var store := AccountStore.new()
+	store.open(TEST_DB)
+	var id: int = store.find_or_create("google:mig", "Lan").id
+	store._exec("DROP TABLE sessions")
+	store._exec("""CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id),
+			expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)""")
+	store._exec("INSERT INTO sessions VALUES (?, ?, 9000, 100)", ["m".sha256_text(), id])
+	store._exec("UPDATE meta SET value = '10' WHERE key = 'schema_version'")
+	store.close()
+	check(store.open(TEST_DB), "A schema-10 file opens with this build")
+	check_eq(store.schema_version(), AccountStore.SCHEMA_VERSION, "at the current schema (11)")
+	check_eq(store.session_player("m".sha256_text(), 200), id, "Its session still logs in")
+	check(store.rotate_session("m".sha256_text(), "n".sha256_text(), 9500, 1200, 1000), "and rotates")
+	store.close()
+	check(store.open(TEST_DB) and store.schema_version() == AccountStore.SCHEMA_VERSION, "Opening it again changes nothing")
+	check_eq(store.session_player("n".sha256_text(), 1000), id, "and keeps the new token")
+	store.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DB))
 
 
 ## Fifteen days in which nobody sends a letter or logs in: the hourly cleanup alone drops the letters older than 14 days
@@ -405,7 +507,7 @@ func _test_sessions() -> void:
 	var a_in := record(a.logged_in)
 	a.connect_to(NetTestSupport.url(server))
 	check(await _wait(func() -> bool: return a.is_online()), "A connects")
-	a.login_google(_token(_claims({"sub": "s1"})))
+	a.login_google(_google(server, a, {"sub": "s1"}))
 	check(await _wait(func() -> bool: return a_session.size() == 1), "A Google login gets a session token")
 	var token: String = a_session[0][0] if not a_session.is_empty() else ""
 	check_eq(token.length(), 64, "32 random bytes, in hex")
@@ -425,19 +527,22 @@ func _test_sessions() -> void:
 	b.login_session(token)
 	check(await _wait(func() -> bool: return b_in.size() == 1), "The saved session logs in without Google")
 	check_eq(b_in[0][0] if not b_in.is_empty() else "", "Nguyễn Văn A", "into the same account")
-	check(b_session.is_empty(), "and keeps its token: no new one is handed out")
-	var hash := token.sha256_text()
+	check(await _wait(func() -> bool: return b_session.size() == 1), "and gets a new token for it (SEC-L2)")
+	var b_token: String = b_session[0][0] if not b_session.is_empty() else ""
+	check(b_token.length() == 64 and b_token != token, "another one")
+	check_eq(b._last_login, [NetLobby.LOGIN_SESSION, b_token], "which a lost connection would pick up with")
+	var hash := b_token.sha256_text()
 	var rows := server.accounts._select("SELECT expires_at FROM sessions WHERE token_hash = ?", [hash])
 	var expires: int = int(rows[0].expires_at) if not rows.is_empty() else 0
-	check(expires >= int(Time.get_unix_time_from_system()) + (ServerLogin.SESSION_DAYS - 1) * 86400, "The expiry moves 30 days on")
+	check(expires >= int(Time.get_unix_time_from_system()) + (ServerLogin.SESSION_DAYS - 1) * 86400, "It expires 30 days on")
 	a.connect_to(NetTestSupport.url(server))
 	check(await _wait(func() -> bool: return a.is_online()), "A connects again")
 	var a_refused := record(a.login_refused)
 	var b_lost := record(b.connection_lost)
 	a.login_session(token)
-	check(await _wait(func() -> bool: return a_in.size() == 2), "The session logs in from a second window (NET-07)")
+	check(await _wait(func() -> bool: return a_in.size() == 2), "The old token, in its grace, logs in from a second window (NET-07)")
 	check(await _wait(func() -> bool: return b.taken_over and b_lost.size() == 1), "and the first window's is taken over")
-	check_eq(b._last_login, [NetLobby.LOGIN_SESSION, token], "which keeps what it would log in with, for its Thử lại")
+	check_eq(b._last_login, [NetLobby.LOGIN_SESSION, b_token], "which keeps what it would log in with, for its Thử lại")
 	var a_lost := record(a.connection_lost)
 	var a_gone := record(a.disconnected)
 	a.logout()
@@ -452,6 +557,118 @@ func _test_sessions() -> void:
 	check_eq(b_refused[1][0] if b_refused.size() > 1 else -1, LoginRules.Refusal.SESSION_EXPIRED, "as expired")
 	check(a_refused.is_empty() and b_in.size() == 1, "Nothing else was refused, and B logged in once only")
 	NetTestSupport.cleanup(server, clients)
+
+
+## SEC-L2 over real logins, with the server's clock in the test's hands: each session login swaps the token; a
+## reconnect whose new token was lost logs in with the old one once within GRACE_SECONDS; after the grace an old token is
+## refused; and a session ends SESSION_MAX_DAYS after the login it started from, however often it is used.
+func _test_rotation() -> void:
+	var server := NetTestSupport.start_server(self)
+	var now := [int(Time.get_unix_time_from_system())]
+	server.login.clock = func() -> int: return now[0]
+	var start: int = now[0]
+	var client := NetTestSupport.make_client(self, "Rotate")
+	var net := client.net as NetClient
+	var tokens := record(net.session_received)
+	net.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return net.is_online()), "A client connects")
+	check(await NetTestSupport.login(self, client, "Xoay"), "and logs in")
+	check(await _wait(func() -> bool: return tokens.size() == 1), "with a session token")
+	var t0: String = tokens[-1][0] if not tokens.is_empty() else ""
+	check_eq(await _relogin(server, client, t0), LoginRules.Refusal.NONE, "A reload logs in with it")
+	check(await _wait(func() -> bool: return tokens.size() == 2), "and gets a new token")
+	var t1: String = tokens[-1][0] if tokens.size() == 2 else ""
+	check(t1.length() == 64 and t1 != t0, "another one")
+	check_eq(net._last_login, [NetLobby.LOGIN_SESSION, t1], "which a lost connection picks up with")
+	check_eq(server.login.session_of(net.api.get_unique_id()), t1.sha256_text(), "The server holds the new session")
+	# NET-08: the connection was lost before the new token arrived; the reconnect still sends the old one.
+	now[0] += 30
+	check_eq(await _relogin(server, client, t0), LoginRules.Refusal.NONE, "Within its grace the old token logs in once more")
+	check(await _wait(func() -> bool: return tokens.size() == 3), "and gets a new token")
+	var t2: String = tokens[-1][0] if tokens.size() == 3 else ""
+	check_eq(await _relogin(server, client, t0), LoginRules.Refusal.SESSION_EXPIRED, "A second login with the old token is refused")
+	check_eq(await _relogin(server, client, t1), LoginRules.Refusal.SESSION_EXPIRED, "and so is the token nobody received")
+	check_eq(await _relogin(server, client, t2), LoginRules.Refusal.NONE, "The newest token logs in")
+	check(await _wait(func() -> bool: return tokens.size() == 4), "and is swapped too")
+	var t3: String = tokens[-1][0] if tokens.size() == 4 else ""
+	now[0] += ServerLogin.GRACE_SECONDS + 1
+	check_eq(await _relogin(server, client, t2), LoginRules.Refusal.SESSION_EXPIRED, "After its grace an old token is refused")
+	check_eq(await _relogin(server, client, t3), LoginRules.Refusal.NONE, "while the current one logs in")
+	check(await _wait(func() -> bool: return tokens.size() == 5), "and is swapped")
+	check_eq(server.accounts.session_count(), 2, "The server keeps the current session and the one just swapped")
+	# Used every 29 days, the session still ends SESSION_MAX_DAYS after the first login.
+	var token: String = tokens[-1][0]
+	for day in [29, 58, 87]:
+		now[0] = start + day * ServerLogin.DAY
+		var count := tokens.size()
+		check_eq(await _relogin(server, client, token), LoginRules.Refusal.NONE, "Day %d: the session logs in" % day)
+		await _wait(func() -> bool: return tokens.size() > count)
+		token = tokens[-1][0]
+	var rows := server.accounts._select("SELECT expires_at FROM sessions WHERE token_hash = ?", [token.sha256_text()])
+	check_eq(int(rows[0].expires_at) if not rows.is_empty() else 0, start + ServerLogin.SESSION_MAX_DAYS * ServerLogin.DAY,
+			"Its last token expires 90 days after the first login, not 30 days after its use")
+	now[0] = start + (ServerLogin.SESSION_MAX_DAYS + 1) * ServerLogin.DAY
+	check_eq(await _relogin(server, client, token), LoginRules.Refusal.SESSION_EXPIRED, "Day 91: it is refused")
+	NetTestSupport.cleanup(server, [client])
+
+
+## Đăng xuất mọi nơi (SEC-L2): window B is online on the account with its own token; window A logs in on it, which closes
+## B (one connection per account, NET-07). A logs out everywhere: its own connection closes as a logout does, every
+## session of the account is gone, B's token no longer brings it back, and another account's session stays.
+func _test_logout_everywhere() -> void:
+	var server := NetTestSupport.start_server(self)
+	var clients: Array = [NetTestSupport.make_client(self, "EverywhereA"), NetTestSupport.make_client(self, "EverywhereB"),
+			NetTestSupport.make_client(self, "EverywhereC")]
+	var a := clients[0].net as NetClient
+	var b := clients[1].net as NetClient
+	var c := clients[2].net as NetClient
+	var b_tokens := record(b.session_received)
+	for net: NetClient in [a, b, c]:
+		net.connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return a.is_online() and b.is_online() and c.is_online()), "Three windows connect")
+	check(await NetTestSupport.login(self, clients[1], "Moi Noi"), "B logs in")
+	check(await NetTestSupport.login(self, clients[2], "Nguoi Khac"), "C logs in on another account")
+	check(await _wait(func() -> bool: return b_tokens.size() == 1), "B has a session token")
+	var b_lost := record(b.connection_lost)
+	check(await NetTestSupport.login(self, clients[0], "Moi Noi"), "A logs in on B's account")
+	check(await _wait(func() -> bool: return b.taken_over and b_lost.size() == 1), "which closes B's connection")
+	check_eq(server.accounts.session_count(), 3, "Three sessions: B's, A's and C's")
+	var account := server.login.account_of(a.api.get_unique_id())
+	var a_gone := record(a.disconnected)
+	var a_lost := record(a.connection_lost)
+	a.logout_everywhere()
+	check(await _wait(func() -> bool: return a_gone.size() == 1), "Đăng xuất mọi nơi: the server closes A's connection")
+	check(a_lost.is_empty() and not a.can_resume(), "which is not a lost connection, and nothing is picked up")
+	check(await _wait(func() -> bool: return server.login.peer_of(account) == 0), "The account is online nowhere")
+	check_eq(server.accounts._select("SELECT token_hash FROM sessions WHERE player_id = ?", [account]).size(), 0,
+			"and has no session left")
+	check_eq(server.accounts.session_count(), 1, "C's session stays")
+	check(c.is_online() and server.login.is_logged_in(c.api.get_unique_id()), "and C stays online")
+	check_eq(await _relogin(server, clients[1], str(b_tokens[0][0]) if not b_tokens.is_empty() else ""),
+			LoginRules.Refusal.SESSION_EXPIRED, "B's token no longer logs in")
+	NetTestSupport.cleanup(server, clients)
+
+
+## Connects `client` again (a reload, or a lost connection picked up) and logs in with session `token`: NONE once logged
+## in, else the refusal (-1 without an answer).
+func _relogin(server: NetServer, client: Dictionary, token: String) -> int:
+	var net := client.net as NetClient
+	var old_peer: int = net.api.get_unique_id() if net.api != null else 0
+	net.disconnect_from_server()
+	await _wait(func() -> bool: return old_peer == 0 or not server.login.is_logged_in(old_peer))
+	net.connect_to(NetTestSupport.url(server))
+	if not await _wait(func() -> bool: return net.is_online()):
+		return -1
+	var answers := []
+	var on_in := func(_name: String, _major: String, _is_new: bool, _look: String) -> void: answers.append(LoginRules.Refusal.NONE)
+	var on_refused := func(reason: LoginRules.Refusal) -> void: answers.append(reason)
+	net.logged_in.connect(on_in)
+	net.login_refused.connect(on_refused)
+	net.login_session(token)
+	await _wait(func() -> bool: return not answers.is_empty())
+	net.logged_in.disconnect(on_in)
+	net.login_refused.disconnect(on_refused)
+	return answers[0] if not answers.is_empty() else -1
 
 
 ## Accounts from outside UIT (PD-100): any verified Google account logs in; its student number is made up once, never
@@ -497,23 +714,23 @@ func _test_guests() -> void:
 		var claims := _claims({"sub": case[0], "hd": case[1], "email": case[2]})
 		if str(case[1]).is_empty():
 			claims.erase("hd")
-		var first := await _mssv_after_login(server, client, _token(claims))
+		var first := await _mssv_after_login(server, client, claims)
 		if not str(case[3]).is_empty():
 			check_eq(first, case[3], "%s keeps the number in its email" % case[2])
 			continue
 		check(LoginRules.is_guest_mssv(first), "%s gets a made-up student number (%s)" % [case[2], first])
-		check_eq(await _mssv_after_login(server, client, _token(claims)), first, "and the same one at the next login")
+		check_eq(await _mssv_after_login(server, client, claims), first, "and the same one at the next login")
 	check_eq(server.accounts.count(), 4, "Four accounts: the same email name on two services is two players")
 	NetTestSupport.cleanup(server, [client])
 
 
-## The account's student number after logging in with `token`; then the client leaves and connects again.
-func _mssv_after_login(server: NetServer, client: Dictionary, token: String) -> String:
+## The account's student number after logging in with a token of `claims`; then the client leaves and connects again.
+func _mssv_after_login(server: NetServer, client: Dictionary, claims: Dictionary) -> String:
 	var net := client.net as NetClient
 	if not net.is_online():
 		net.connect_to(NetTestSupport.url(server))
 		await _wait(func() -> bool: return net.is_online())
-	net.login_google(token)
+	net.login_google(_google(server, net, claims))
 	await _wait(func() -> bool: return _peer_of(server, client) != 0)
 	var mssv := str(server.accounts.player(server.login.account_of(_peer_of(server, client))).get("mssv", ""))
 	net.disconnect_from_server()

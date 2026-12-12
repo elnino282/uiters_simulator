@@ -17,6 +17,8 @@ extends Node2D
 signal login_requested(peer_id: int, kind: String, value: String)
 ## Server side: the peer logs out for good (PD-088): forget its session and close the connection.
 signal logout_requested(peer_id: int)
+## Server side: Đăng xuất mọi nơi (SEC-L2): every session of the peer's account ends, then as a logout.
+signal logout_everywhere_requested(peer_id: int)
 ## Server side: the peer deletes its account (PD-100).
 signal account_deletion_requested(peer_id: int)
 signal profile_save_requested(peer_id: int, display_name: String, major: String, avatar_json: String)
@@ -40,7 +42,7 @@ signal discord_visibility_requested(peer_id: int, visible: bool)
 ## The owner turns Huy hiệu Discord on (an authorize URL comes back) or off (PD-107).
 signal discord_roles_requested(peer_id: int, on: bool)
 ## Client side.
-signal auth_info_received(dev_login: bool, client_id: String)
+signal auth_info_received(dev_login: bool, client_id: String, nonce: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
 signal profile_saved(display_name: String, major: String, avatar_json: String)
 signal profile_refused(reason: LoginRules.Refusal)
@@ -128,6 +130,16 @@ func request_logout() -> void:
 func _logout() -> void:
 	if multiplayer.is_server():
 		logout_requested.emit(multiplayer.get_remote_sender_id())
+
+
+func request_logout_everywhere() -> void:
+	_logout_everywhere.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _logout_everywhere() -> void:
+	if multiplayer.is_server():
+		logout_everywhere_requested.emit(multiplayer.get_remote_sender_id())
 
 
 func request_account_deletion() -> void:
@@ -302,8 +314,8 @@ func _room_ready(code: String) -> void:
 
 # --- server → client ---
 
-func send_auth_info(peer_id: int, dev_login: bool, client_id: String) -> void:
-	_auth_info.rpc_id(peer_id, dev_login, client_id)
+func send_auth_info(peer_id: int, dev_login: bool, client_id: String, nonce: String) -> void:
+	_auth_info.rpc_id(peer_id, dev_login, client_id, nonce)
 
 
 func send_logged_in(peer_id: int, display_name: String, major: String, is_new: bool, avatar_json: String) -> void:
@@ -437,8 +449,8 @@ func _session(token: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _auth_info(dev_login: bool, client_id: String) -> void:
-	auth_info_received.emit(dev_login, client_id)
+func _auth_info(dev_login: bool, client_id: String, nonce: String) -> void:
+	auth_info_received.emit(dev_login, client_id, nonce)
 
 
 @rpc("authority", "call_remote", "reliable")

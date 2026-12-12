@@ -9,6 +9,9 @@ extends ScoreGame
 const EARLY_SECONDS := 2
 ## Slack on the note window of fits_play() (milliseconds): frame and rounding.
 const NOTE_SLACK_MS := 20
+## How far a note's song time may run ahead of the time the round has been open (milliseconds, notes_on_time): the
+## network's jitter between the round's opening and the note's batch.
+const NOTE_LEAD_MS := 1500
 
 var params: PianoParams = preload("res://data/minigames/piano/piano.tres")
 ## Dễ is judged with wider windows (PianoScreen.EASY_PARAMS).
@@ -58,6 +61,21 @@ func fits_play(summary: Dictionary, variant: String, played: Dictionary) -> bool
 	var window := int(song[3]) + params.max_offset_ms + NOTE_SLACK_MS
 	var sent: PackedInt32Array = played.get("notes", PackedInt32Array())
 	return int(summary.perfect) + int(summary.good) <= PianoRules.matched_notes(sent, song[2], window)
+
+
+## The notes of `batch` ([t_ms, midi, …] in song time) a client can have played when the round has been open
+## `elapsed` whole seconds by the server's clock (SEC-H2): none whose song time is more than NOTE_LEAD_MS past that,
+## plus the second a clock in whole seconds can hide. The song clock starts at the lead-in or count-in, below 0, just
+## after the round opens (PianoWiring opens it, then PianoScreen.start), and stands still while the play is paused, so
+## an honest note is never ahead of the round's time; the lead-in is left as more headroom.
+static func notes_on_time(batch: PackedInt32Array, elapsed: int) -> PackedInt32Array:
+	var latest := (elapsed + 1) * 1000 + NOTE_LEAD_MS
+	var kept := PackedInt32Array()
+	for index in range(0, batch.size() - 1, 2):
+		if batch[index] <= latest:
+			kept.append(batch[index])
+			kept.append(batch[index + 1])
+	return kept
 
 
 func score(summary: Dictionary) -> int:

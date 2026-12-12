@@ -21,6 +21,14 @@ const MERGE_SECONDS := 600
 const MAX_OPEN_REPORTS := 10
 ## A merged report keeps at most this many chat lines (the latest).
 const MERGED_LINES := 2 * CONTEXT_LINES
+## SEC-L7: private messages between two players are kept in the server's memory only, for a report about them: the
+## latest WHISPER_LINES of each pair, for WHISPER_KEEP_SECONDS after the last one. A report of private messages is
+## saved with the room WHISPER_ROOM (not a room code), so the owner can tell it from a room's report.
+const WHISPER_LINES := 30
+const WHISPER_KEEP_SECONDS := 3600
+const WHISPER_ROOM := "nhắn riêng"
+## SEC-L7: a report the owner has handled is deleted this long after it was made (ServerCleanup); open ones stay.
+const HANDLED_REPORT_KEEP_SECONDS := 180 * 86400
 ## Seconds between two reads of the online players' bans: a ban the CLI writes ends a session within this (OPS-02).
 const BAN_CHECK_SECONDS := 60.0
 ## Shown to a player whose chat is muted; %s is the end, "HH:MM dd/MM" in Vietnam time.

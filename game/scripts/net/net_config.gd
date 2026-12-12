@@ -20,6 +20,9 @@ const SAME_ORIGIN := "same-origin"
 const SAME_ORIGIN_PATH := "/ws"
 ## The OAuth client ID (Web) that Google ID tokens must be issued for. Public, not a secret.
 const CLIENT_ID_SETTING := "uiters/auth/google_client_id"
+## The OAuth client that debug builds use instead (origins: localhost only), so the release client allows only the
+## public site.
+const CLIENT_ID_DEV_SETTING := "uiters/auth/google_client_id_dev"
 ## The permanent invite to the UITERS Community Discord server. Public.
 const DISCORD_INVITE_SETTING := "uiters/community/discord_invite_url"
 const DISCORD_ENV := ["DISCORD_LINK_ENABLED", "DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_REDIRECT_URI",
@@ -79,10 +82,13 @@ static func db_path(args: PackedStringArray) -> String:
 	return value if not value.is_empty() else AccountStore.DEFAULT_PATH
 
 
-## `--google-client-id <id>`, else the project setting.
-static func google_client_id(args: PackedStringArray) -> String:
+## `--google-client-id <id>`, else the project setting: the dev client's in a debug build when it is set.
+static func google_client_id(args: PackedStringArray, is_release: bool = OS.has_feature("template_release")) -> String:
 	var value := _arg(args, "--google-client-id")
-	return value if not value.is_empty() else str(ProjectSettings.get_setting(CLIENT_ID_SETTING, ""))
+	if not value.is_empty():
+		return value
+	var dev := str(ProjectSettings.get_setting(CLIENT_ID_DEV_SETTING, ""))
+	return dev if not is_release and not dev.is_empty() else str(ProjectSettings.get_setting(CLIENT_ID_SETTING, ""))
 
 
 ## `--dev-login` on the command line, never in a release export.

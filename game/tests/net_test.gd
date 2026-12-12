@@ -54,12 +54,12 @@ func _test_config() -> void:
 
 
 func _test_rules() -> void:
+	# The distance budget (SEC-M2): more cases in net_anti_cheat_test.gd.
 	var from := Vector2(10, 10)
-	check_eq(NetMovementRules.accept(from, from + Vector2(3, 0), 0.0), from + Vector2(3, 0), "A step within the slack is accepted")
-	check_eq(NetMovementRules.accept(from, from + Vector2(0, 8), 0.05), from + Vector2(0, 8), "A walking step is accepted")
-	var cut := NetMovementRules.accept(from, from + Vector2(500, 0), 0.05)
-	check(is_equal_approx(cut.x - from.x, 120.0 * 0.05 * 1.5 + 4.0) and is_equal_approx(cut.y, from.y), "A teleport is cut along its direction (%s)" % cut)
-	var idle := NetMovementRules.accept(from, from + Vector2(500, 0), 10.0)
+	check_eq(NetMovementRules.reach(from, from + Vector2(0, 8), NetMovementRules.refill(0.0, 0.05)), from + Vector2(0, 8), "A walking step is accepted")
+	var cut := NetMovementRules.reach(from, from + Vector2(500, 0), NetMovementRules.refill(0.0, 0.05))
+	check(is_equal_approx(cut.x - from.x, 120.0 * 0.05 * 1.5) and is_equal_approx(cut.y, from.y), "A teleport is cut along its direction (%s)" % cut)
+	var idle := NetMovementRules.reach(from, from + Vector2(500, 0), NetMovementRules.refill(0.0, 10.0))
 	check(idle.distance_to(from) <= 120.0 * 0.25 * 1.5 + 4.0 + 0.01, "A long silence does not allow a long jump (%s)" % idle)
 	# NET-16: what the server never takes, and where a campus position and a check-in must be.
 	for bad: Vector2 in [Vector2(NAN, 0), Vector2(0, NAN), Vector2(INF, 0), Vector2(0, -INF)]:
@@ -334,9 +334,10 @@ func _test_network() -> void:
 		"A's node is gone on the server and on B")
 	check(b.net.room.player_node(id_b) != null and b.net.is_online(), "B stays connected")
 
-	# A player who joins away from the gate (a lost connection picked up) is placed by its first report, once.
+	# A player who joins a little away from the gate is placed by its first report, once (a report far from the gate
+	# places it at most NetMovementRules.FIRST_REACH away: net_anti_cheat_test.gd).
 	var c: Dictionary = _client("ClientC")
-	var standing := NetServer.SPAWN + Vector2(300, -400)
+	var standing := NetServer.SPAWN + Vector2(90, -120)
 	c.player.position = standing
 	check(c.net.connect_to(url) == OK and await _wait(func() -> bool: return c.net.is_online()), "A third client connects")
 	var id_c: int = c.net.api.get_unique_id()
@@ -351,7 +352,7 @@ func _test_network() -> void:
 	check(c_on_server.net_position.distance_to(standing) < 100.0, "Its next teleport is cut like any other")
 
 	# NET-16: reports that are not numbers are ignored, even the first one that places a player, and a first report
-	# far off the map is kept in the campus frame; an unknown level is not taken as sent.
+	# far off the map is kept near the spawn point (SEC-M2); an unknown level is not taken as sent.
 	var d: Dictionary = _client("ClientD")
 	d.player.position = Vector2(NAN, INF)
 	check(d.net.connect_to(url) == OK and await _wait(func() -> bool: return d.net.is_online()), "A fourth client connects")
@@ -364,13 +365,16 @@ func _test_network() -> void:
 	check(d_on_server.net_position == NetServer.SPAWN and server._unplaced.has(id_d),
 			"Reports that are not numbers are ignored: it waits at the spawn point (%s)" % d_on_server.net_position)
 	d.player.position = Vector2(1e9, 1e9)
-	var corner := NetMovementRules.CAMPUS_AREA.end
+	var corner := NetServer.SPAWN + Vector2(1, 1).normalized() * NetMovementRules.FIRST_REACH
 	check(await _wait(func() -> bool: return d_on_server.net_position.is_equal_approx(corner)),
-			"A first report of (1e9, 1e9) puts it at the campus corner (%s)" % d_on_server.net_position)
+			"A first report of (1e9, 1e9) puts it no further than FIRST_REACH from the spawn point (%s)" % d_on_server.net_position)
+	# Its keepalives still report (1e9, 1e9): the budget lets it walk at most MAX_BUDGET towards it per report.
+	var left_at := d_on_server.net_position
 	d.net.room.send_level(&"level_made_up")
 	check(await _wait(func() -> bool: return d_on_server.level_id == NetClient.PRIVATE_LEVEL), "An unknown level counts as a private interior")
 	d.net.room.send_level(&"")
-	check(await _wait(func() -> bool: return d_on_server.level_id == &"" and d_on_server.net_position.is_equal_approx(corner)),
+	var reach := 2.0 * NetMovementRules.MAX_BUDGET + 1.0
+	check(await _wait(func() -> bool: return d_on_server.level_id == &"" and d_on_server.net_position.distance_to(left_at) <= reach),
 			"and coming back puts it where it left the campus")
 	_cleanup(server, [a, b, c, d])
 

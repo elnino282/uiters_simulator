@@ -2,7 +2,7 @@
   "schema_version": 1,
   "asset_id": "toa_b_f1_ground_v01",
   "kind": "building",
-  "status": "integrated",
+  "status": "approved",
   "description": "Tòa B Floor 1 bare concrete placeholder floor pending survey data (1536x320).",
   "palette": "upl_core_v1",
   "tile_size": 16,
@@ -30,7 +30,5 @@
     }
   ],
   "depends_on": [],
-  "integration": [
-    "game/scenes/levels/toa_b/toa_b_f1.tscn"
-  ]
+  "integration": []
 }

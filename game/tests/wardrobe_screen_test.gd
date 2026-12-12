@@ -305,6 +305,10 @@ func _test_shell_online() -> void:
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.chat_panel.visible), "and joins UIT")
 	var peer := game.net.api.get_unique_id()
+	# The server counts each step only where it happens (SEC-M4): the shell's reports are held back and sent below, its
+	# copy of the player on the server put at each step's place.
+	var held := record(game.gameplay.quest_event)
+	game.gameplay.quest_event.disconnect(game.net.report_quest_event)
 	for npc: StringName in [&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff"]:
 		game.gameplay._on_dialogue_finished(npc)
 	game.gameplay._on_location_entered(&"loc_toa_a_piano")
@@ -313,6 +317,20 @@ func _test_shell_online() -> void:
 	check(offer.visible and game.gameplay.modes.is_exploring(), "The completed quest asks about the court on a card, the player still walking")
 	(offer.get_node("%Accept") as Button).pressed.emit()
 	check(not offer.visible and game.gameplay.modes.is_exploring(), "Answering closes the card")
+	game.gameplay.quest_event.connect(game.net.report_quest_event)
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return server.room_of(peer) != "" and server.lobby.room(server.room_of(peer)).player_node(peer) != null), "The player stands in the room")
+	var placed := server.lobby.room(server.room_of(peer)).player_node(peer)
+	check_eq(held.size(), 4, "The four steps are reported")
+	for step in held.size():
+		var target: StringName = held[step][1]
+		placed.level_id = ServerProgress.SPOTS[target][0]
+		placed.net_position = ServerProgress.SPOTS[target][1]
+		game.net.report_quest_event(held[step][0], target)
+		check(await NetTestSupport.wait_until(self, func() -> bool:
+			return server.progress.state_of(peer).step_of(&"quest_orientation_day") == step + 1), "The server counts " + target)
+	placed.level_id = &""
+	placed.net_position = NetServer.SPAWN
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var state := server.progress.state_of(peer)
 		return state != null and state.items.has(&"item_freshman_cap") and state.items.has(&"item_uit_backpack_red")),

@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
+          persist-credentials: false
       - name: Is there anything to check? (tools/ci_scope.py)
         id: scope
         env:
@@ -32,5 +33,5 @@ jobs:
       - name: Python checks
         if: steps.scope.outputs.run == 'true'
         run: |
-          python -m pip install -r tools/requirements-dev.txt
+          python -m pip install --require-hashes -r tools/requirements-dev.txt
           bash tools/run_python_checks.sh

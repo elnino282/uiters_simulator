@@ -1,17 +1,28 @@
 class_name NetMovementRules
 extends RefCounted
 ## The server's check of a submitted position (PD-047: the server decides). G1 only limits speed: the server has no
-## campus collision. A step longer than the player could walk in the elapsed time is cut down along its direction.
+## campus collision. Each player has a distance budget (SEC-M2): it refills at the walking speed (with TOLERANCE) up to
+## MAX_BUDGET, and every accepted step spends what it moved; a step longer than the budget is cut down along its
+## direction. Sending more positions therefore never moves a player faster. The first position a member reports after
+## joining a room, or after arriving in a shared level, places it, but only near where it can stand then (place()).
 ## A position that is not a finite number is ignored, and a campus position is kept inside the campus map's frame.
 
 ## Player.move_speed (px/s).
 const MAX_SPEED := 120.0
 ## Headroom for jitter between the client's send times and the server's receive times.
 const TOLERANCE := 1.5
-## Always allowed, so tiny steps that arrive in the same frame are not cut.
+## Always allowed on top of MAX_ELAPSED of walking, so tiny steps that arrive in the same frame are not cut.
 const SLACK := 4.0
-## Elapsed time above this counts as this much: a client that went quiet cannot then jump far.
+## The budget saves up at most this much walking time: a client that went quiet cannot then jump far.
 const MAX_ELAPSED := 0.25
+## The most a player can move at once (px).
+const MAX_BUDGET := MAX_SPEED * TOLERANCE * MAX_ELAPSED + SLACK
+## A first campus position is taken as it is this close to where the server holds the player or to the spawn point
+## (a reconnect may take some steps before the room is joined again); further off it is moved this close.
+const FIRST_REACH := 160.0
+## A first position in a shared level is taken as it is this close to one of the level's arrival points (its doors,
+## stairs and lifts, SharedLevels.arrivals_of); further off it is moved this close.
+const ARRIVAL_REACH := 96.0
 ## The campus frame in main-scene pixels: CampusPixelArt.tscn's `demo_area` meta (the camera and map frame; a test
 ## keeps the two equal). The edge blocker keeps the local Player inside it.
 const CAMPUS_AREA := Rect2(-2304, -2976, 3152, 3376)
@@ -21,13 +32,29 @@ const GATE := Vector2(-4, 6)
 const GATE_REACH := 96.0
 
 
-## The position the server accepts when a player at `from` reports `to` after `elapsed` seconds.
-static func accept(from: Vector2, to: Vector2, elapsed: float) -> Vector2:
-	var allowed := MAX_SPEED * clampf(elapsed, 0.0, MAX_ELAPSED) * TOLERANCE + SLACK
+## The distance budget `budget` after `elapsed` more seconds: refilled at the walking speed, at most MAX_BUDGET.
+static func refill(budget: float, elapsed: float) -> float:
+	return minf(budget + MAX_SPEED * TOLERANCE * maxf(elapsed, 0.0), MAX_BUDGET)
+
+
+## `to`, or the point `allowed` px from `from` towards it when it is further.
+static func reach(from: Vector2, to: Vector2, allowed: float) -> Vector2:
 	var step := to - from
 	if step.length() <= allowed:
 		return to
-	return from + step.normalized() * allowed
+	return from + step.normalized() * maxf(allowed, 0.0)
+
+
+## A first reported position `to`: as it is within `radius` of one of `anchors`, else moved to `radius` from the
+## nearest one. No anchors: `to` as it is.
+static func place(to: Vector2, anchors: PackedVector2Array, radius: float) -> Vector2:
+	if anchors.is_empty():
+		return to
+	var nearest := anchors[0]
+	for anchor in anchors:
+		if anchor.distance_squared_to(to) < nearest.distance_squared_to(to):
+			nearest = anchor
+	return reach(nearest, to, radius)
 
 
 ## Whether a submitted position can be used at all (no NaN or infinity).

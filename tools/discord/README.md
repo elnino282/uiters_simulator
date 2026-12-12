@@ -151,8 +151,12 @@ node tools/discord/patch_note.mjs --version <release> --sha <commit> --notes not
 
 Members who turn on **Huy hiệu Discord** in the game (Cài đặt → Liên kết) let the game server write five values to
 their UITERS role connection: `year` (school year 1–4), `graduated`, `drl`, `best_elo` (highest minigame Elo) and
-`first_played` (account creation). `role_metadata.mjs` registers them on the application (`lib/role_metadata.mjs`; the
-keys must match `game/scripts/net/discord_rules.gd`):
+`first_played` (account creation). `role_metadata.mjs` registers them (`lib/role_metadata.mjs`; the keys must match
+`game/scripts/net/discord_rules.gd`) on the application the game server signs players in with: the VPS's
+`DISCORD_CLIENT_ID`, "UITERS SIMULATOR". It is not the community bot Đậu Đậu (`DISCORD_BOT_TOKEN`), which is a separate
+application: metadata on the wrong one makes Discord refuse the badge scope with `invalid_scope` when a player presses
+Bật. The tool reads that application's bot token, `DISCORD_LINK_BOT_TOKEN` in `.env` (Developer Portal → UITERS
+SIMULATOR → Bot → Reset Token; the bot needs no permissions), and prints the application's name before it writes:
 
 ```bash
 node tools/discord/role_metadata.mjs            # dry-run: reads the application's list, writes nothing
@@ -161,9 +165,12 @@ node tools/discord/role_metadata.mjs --apply    # writes the five records (Disco
 
 Then, by hand (Discord has no public API for these):
 
-1. Developer Portal → General Information → **Linked Roles Verification URL**: `https://uiters.vinci-048.tech/`.
-2. Server Settings → Roles → a role → **Links** → add a requirement → the app (the bot shows as Đậu Đậu), then the
-   condition. The roles of group `linked` in `config.json` are set up this way: Uiter đã xác thực (`year` ≥ 1), Uiter
+1. Developer Portal → UITERS SIMULATOR → General Information → **Linked Roles Verification URL**:
+   `https://uiters.vinci-048.tech/`.
+2. Add UITERS SIMULATOR to the server with no permissions
+   (`https://discord.com/oauth2/authorize?client_id=<DISCORD_CLIENT_ID>&scope=bot&permissions=0`): Discord lists only
+   applications in the server as role requirements.
+3. Server Settings → Roles → a role → **Links** → add a requirement → **UITERS SIMULATOR**, then the condition. The roles of group `linked` in `config.json` are set up this way: Uiter đã xác thực (`year` ≥ 1), Uiter
    năm 2+ / 3+ / năm 4 (`year` ≥ 2, 3, 4), Tân cử nhân (`graduated`), Cao thủ (`best_elo` ≥ 1300). Discord assigns
    them itself; nobody can add or remove them by hand.
 

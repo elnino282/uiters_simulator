@@ -72,6 +72,20 @@ static func login_shell(tree: SceneTree, game: GameShell, display_name: String) 
 	return await wait_until(tree, func() -> bool: return game.room_screen.visible)
 
 
+## Puts the server's figure of `peer_id` (in room `code`) at `at` once it is in `level`, as if the player had walked
+## there, for a suite whose client player is set down far from the gate or a level's doors: the server places a first
+## position only near those and walks every later one (SEC-M2). True once the server holds it there.
+static func walk_on_server(tree: SceneTree, server: NetServer, peer_id: int, at: Vector2, level: StringName = &"",
+		code: String = RoomRules.PUBLIC_CODE) -> bool:
+	var node_of := func() -> RemotePlayer:
+		var room := server.lobby.room(code)
+		return room.player_node(peer_id) if room != null else null
+	if not await wait_until(tree, func() -> bool: return node_of.call() != null and (node_of.call() as RemotePlayer).level_id == level):
+		return false
+	(node_of.call() as RemotePlayer).net_position = at
+	return await wait_until(tree, func() -> bool: return (node_of.call() as RemotePlayer).net_position.distance_to(at) < 2.0)
+
+
 ## Waits up to `timeout` real seconds for `condition`.
 static func wait_until(tree: SceneTree, condition: Callable, timeout: float = TIMEOUT) -> bool:
 	var deadline := Time.get_ticks_msec() + int(timeout * 1000.0)
