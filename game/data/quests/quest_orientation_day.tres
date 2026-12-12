@@ -33,7 +33,7 @@ give_items = Array[StringName]([&"item_uit_shirt", &"item_freshman_cap"])
 script = ExtResource("1_objective")
 kind = 1
 target_id = &"loc_toa_a_piano"
-description = "Tới cây đàn ở sảnh tòa A"
+description = "Chơi một bài piano ở sảnh Tòa A"
 level_id = &"level_toa_a"
 
 [resource]

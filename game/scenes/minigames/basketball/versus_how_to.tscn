@@ -106,9 +106,9 @@ theme_type_variation = &"UiVStackTight"
 layout_mode = 2
 text = "Trái / Phải : Chạy · Chạm đúp để lướt"
 
-[node name="Down" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
+[node name="Jump" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
 layout_mode = 2
-text = "Thủ : Giả ném (có bóng) · Chắn (không bóng)"
+text = "Nhảy · Bật lên để ném hoặc chặn bóng"
 
 [node name="Pause" type="Label" parent="Panel/Rows/AndroidColumns/Left"]
 layout_mode = 2
@@ -119,17 +119,21 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"UiVStackTight"
 
-[node name="ThrowJump" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
+[node name="Throw" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
 layout_mode = 2
-text = "Ném : Giữ thả vùng xanh · Nhảy : Bật nhảy / Chặn"
+text = "Ném / Cướp · Có bóng giữ rồi thả trong vùng xanh, không bóng chạm để cướp"
 
-[node name="StealDash" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
+[node name="Stance" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
 layout_mode = 2
-text = "Cướp : Cướp bóng · Lướt : Tăng tốc né"
+text = "Thủ / Giả ném · Giữ để đứng chắn hoặc giả ném khi có bóng"
+
+[node name="Dash" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
+layout_mode = 2
+text = "Lướt · Giữ hướng rồi chạm"
 
 [node name="Super" type="Label" parent="Panel/Rows/AndroidColumns/Right"]
 layout_mode = 2
-text = "Siêu : Kích hoạt Siêu ném khi sáng màu"
+text = "Siêu ném · Chạm khi có bóng và nút sáng"
 
 [node name="TouchSoon" type="Label" parent="Panel/Rows"]
 unique_name_in_owner = true

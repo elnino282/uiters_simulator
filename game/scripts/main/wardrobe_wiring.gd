@@ -234,9 +234,8 @@ func _on_progress_received(progress_json: String, account_avatar_json: String) -
 		apply_look()
 
 
-## The card brings the lanyard and clothes are worn at once (GDD §2a). Online the server does the same and its look
-## replaces this one; offline this is the only look. Clothes also show in the reward box, with Mặc ngay for the ones
-## (the cap) that are not put on by themselves.
+## The card brings the lanyard (GDD §2a). Online the server's look replaces this one. Huy's polo and cap are unlocked
+## for the wardrobe and shown in the reward box, where Mặc ngay equips both.
 func _on_item_added(item_id: StringName) -> void:
 	if gameplay.player == null:
 		return

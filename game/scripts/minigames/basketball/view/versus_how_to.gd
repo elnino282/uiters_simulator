@@ -99,7 +99,8 @@ func _draw_mini_layout() -> void:
 		return
 	# Left directions
 	_mini_box(_mini_layout, Rect2(4, r.size.y - 20, 14, 14), BTN_FACE)
-	_mini_box(_mini_layout, Rect2(20, r.size.y - 20, 14, 14), BTN_FACE)
+	var right_direction_x := 27 if layout_kind == LayoutKind.BASKETBALL else 20
+	_mini_box(_mini_layout, Rect2(right_direction_x, r.size.y - 20, 14, 14), BTN_FACE)
 	match layout_kind:
 		LayoutKind.BADMINTON:
 			# Top-right II pause (leaves top-left level strip clear)
@@ -117,12 +118,11 @@ func _draw_mini_layout() -> void:
 			_mini_layout.draw_string(font, Vector2(6, 30), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 		_:
 			_mini_box(_mini_layout, Rect2(4, 4, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(12, r.size.y - 36, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 20, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 22, r.size.y - 42, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 60, r.size.y - 20, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 40, 14, 14), SUPER_RED)
+			_mini_box(_mini_layout, Rect2(15, r.size.y - 37, 14, 14), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 25, r.size.y - 25, 21, 21), SUPER_RED)
+			_mini_box(_mini_layout, Rect2(r.size.x - 50, r.size.y - 32, 12, 12), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 36, r.size.y - 42, 13, 13), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 17, r.size.y - 45, 13, 13), BTN_FACE)
 			_mini_layout.draw_string(font, Vector2(6, 30), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 
 

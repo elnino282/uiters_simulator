@@ -67,6 +67,7 @@ func _init(gameplay_root: GameplayRoot, online_wiring: OnlineScreensWiring, ward
 	player_picker = hud_nodes["player_picker"] as PlayerPicker
 	settings_path = local_settings_path
 	_quest_top = quest_hud.offset_top
+	quest_hud.resized.connect(_place_student_card_reminder)
 	MobilePlatform.bind_viewport_safe_area(quest_hud, apply_viewport_safe_area)
 	if key_hints is KeyHints:
 		(key_hints as KeyHints).set_move_hint(true)
@@ -175,7 +176,7 @@ func sync_touch_ui(touch: bool, in_room: bool) -> void:
 	if gameplay.overlay_map != null:
 		gameplay.overlay_map.touch_enabled = touch
 	for control: Variant in [
-		gameplay.prompt, gameplay.dialogue_box, gameplay.sign_view, gameplay.offer_card,
+		gameplay.prompt, gameplay.dialogue_box, gameplay.sign_view, gameplay.offer_card, gameplay.student_card_reminder,
 		quest_hud as QuestHud, chat_panel, invite_card, clap_card, mini_card,
 		menu.menu, wardrobe.wardrobe, online.login_screen,
 		connection_screen, wardrobe.character, online.room_screen,
@@ -206,6 +207,7 @@ func apply_safe_area(insets: Dictionary) -> void:
 	MobilePlatform.apply_anchored_safe_area(room_panel, insets, 1, 1)
 	MobilePlatform.apply_anchored_safe_area(clock_panel, insets, -1, 1)
 	MobilePlatform.apply_anchored_safe_area(quest_hud, insets, 1, 0)
+	MobilePlatform.apply_anchored_safe_area(gameplay.student_card_reminder, insets, 1, 0)
 	if toast != null:
 		toast.apply_safe_area(insets)
 	MobilePlatform.apply_anchored_safe_area(invite_card, insets, -1, 1)
@@ -231,3 +233,10 @@ func _move_quest_hud(top: float) -> void:
 func _refresh_quest_hud_position() -> void:
 	var top_inset := float(_safe_insets.get("top", 0.0))
 	_move_quest_hud(room_panel.bottom() + QUEST_GAP if room_panel.visible else _quest_top + top_inset)
+	_place_student_card_reminder()
+
+
+func _place_student_card_reminder() -> void:
+	var reminder := gameplay.student_card_reminder
+	if reminder != null:
+		reminder.position.y = quest_hud.get_rect().end.y + QUEST_GAP

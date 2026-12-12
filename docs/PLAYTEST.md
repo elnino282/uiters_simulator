@@ -181,8 +181,11 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
   xuống lối cạnh tủ thư tới cây đàn ở góc hộp gỗ A118/A116.
 - Đi về phía tây: hành lang tây có phòng 123 và thang 3, sảnh kính màu có bàn dài, góc WC, sảnh chính có quầy lễ tân.
   An và Huy đứng cạnh quầy; làm tiếp nhiệm vụ đầu (thẻ, áo polo, rồi tới cây đàn) nếu tài khoản còn nhiệm vụ.
-- Tài khoản mới, tới cây đàn là xong nhiệm vụ: 5 giây đầu ở cây đàn không có hộp thoại nào, bấm **E** mở piano được
-  ngay. Đóng piano (hoặc đi khỏi cây đàn): An hỏi có ra sân thử ném không, trên một thẻ bên phải, vẫn đi lại được. Chọn **Thử 3 cú ném**: mũi tên chỉ cửa
+- Thử hộp quà của Huy trong ba lượt chơi mới. Chạm **Nhận** để đóng hộp và kiểm tra áo, nón đã có trong Tủ đồ.
+  Chạm **Mở Tủ đồ** để tự chọn từng món. Hai nút này giữ nguyên trang phục khi đóng hộp. Chạm **Mặc ngay** ở lượt
+  còn lại để kiểm tra nhân vật mặc cả áo polo và nón, vẫn đeo thẻ sinh viên.
+- Tài khoản mới, sau khi nhận quà của Huy, theo mũi tên tới cây đàn. Mở rồi đóng danh sách bài để kiểm tra nhiệm vụ
+  vẫn yêu cầu chơi đàn. Chơi hết một bài rồi rời piano. An hỏi có ra sân thử ném không trên một thẻ bên phải, vẫn đi lại được. Chọn **Thử 3 cú ném**: mũi tên chỉ cửa
   bậc đá, ra campus thì chỉ biển sân bóng rổ 1 sau Tòa C (bỏ qua chỗ chơi gần hơn); đứng ở biển sân thì mũi tên chuyển
   sang chỗ chơi gần nhất chưa ghé. Làm lại với tài khoản mới khác và chọn **Tiếp tục khám phá**: mũi tên chỉ ngay chỗ
   chơi gần nhất. Thẻ "Hoàn thành" và thẻ "Thử thách hôm nay" vẫn hiện.
@@ -300,6 +303,16 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
 - [ ] **Tương tác và hội thoại:** tới gần NPC, cửa, biển hiệu thì nút góc phải dưới nổi bật. Chạm nút để mở thoại, vào Tòa A, mở biển
   hiệu. Chạm vào khung thoại để hiện hết chữ, qua trang, qua câu; chạm chọn đáp án được. Đang xem biển hiệu, chạm màn hình
   để đóng.
+- [ ] **Biển sân thể thao:** đi dọc mép sân bóng rổ, bóng đá và cầu lông. Khi còn cách biển vài bước, kiểm tra chỉ có bảng tên
+  sân. Tới chân biển, nút **Chơi…** hiện và mở đúng minigame khi chạm. Dùng lượt chơi đã nhận thẻ sinh viên.
+- [ ] **Đối kháng bóng rổ:** ngón trái giữ hướng, ngón phải giữ và thả **Ném**, rồi thử **Lướt** khi giữ hướng. Thử **Nhảy**
+  bằng mũi tên lên rồi **Ném**. Mất bóng thì nút lớn chuyển thành **Cướp**. Giữ **Giả ném** khi có bóng và **Thủ** khi phòng thủ.
+  Kiểm tra **Siêu** màu xám trước khi đầy và sáng vàng khi đủ năng lượng. Kiểm tra
+  mọi nút đều nằm ngoài vùng tai thỏ ở hai chiều xoay ngang.
+- [ ] **Nhận thẻ trước khi tham quan:** dùng tài khoản mới hoặc chơi offline. Khi bảo vệ mở cổng, đi qua và kiểm tra chấm
+  tương tác ở cổng đã ẩn. Lại gần bảo vệ, chạm **Nói chuyện** để nghe lời chào. Thử vào Tòa B hoặc Tòa C, rồi thử mở
+  minigame. Hộp nhắc hiện dưới nhiệm vụ và vẫn kéo được cần gạt. Chạm **Đóng**, theo mũi tên tới tầng 1 Tòa A. Thử
+  lên tầng 2 trước khi gặp An, rồi nhận thẻ và thử lại. Cửa và minigame phải mở ngay sau khi nhận thẻ.
 - [ ] **Bản đồ và Menu:** nút **Bản đồ** mở bản đồ, chuyển tab và nút đóng hoạt động. **Menu** mở đủ 6 tab (Thẻ SV, Tủ đồ, Bản
   đồ, Bạn bè, Sổ tay, Cài đặt). Trong lúc mở Menu, thoại hoặc bản đồ, cần gạt và nút cảm ứng tự ẩn, không kẹt hướng đi.
 - [ ] **Thẻ bạn bè và Cài đặt:** chạm mép dưới **Nhắn riêng**, rồi mở lại thẻ và thử **Ẩn tin**. Vuốt từ một nút để

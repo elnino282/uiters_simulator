@@ -13,7 +13,7 @@ extends Node
 ## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account. A login of
 ## an account that is online elsewhere takes the session over (NET-07, _take_over).
 ## Progress (G5): ServerProgress keeps each player's first-quest progress and items, replaying the quest events the
-## clients report; a look it changes (lanyard, polo) is set on the player's node, which sends it to the room. A player
+## clients report; a look it changes (such as adding the lanyard) is set on the player's node and sent to the room. A player
 ## inside an interior is `away`: hidden for the others. Shared interiors (G7, PD-050): in a level listed in
 ## SharedLevels the server keeps accepting positions, inside the level's box, and puts the player back where it left
 ## the campus when it comes out.

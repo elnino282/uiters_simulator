@@ -151,7 +151,8 @@ the paperdoll faces it, and moves the focus only to a target better by 6 px; it 
 player turns to face whom they talk to. NPCs
 (`scenes/npc/npc.tscn`, `scripts/npc/npc.gd`) take identity from `NPCDefinition` (`data/npcs/npc_*.tres`), run a small
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
-when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule;
+when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule and
+shows its distance hint while its `GateBarrier` is closed. The open gate offers a greeting through the Nói chuyện prompt.
 `GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037); a quest step's door with a
 `LevelExit.guide_route` hands its waypoints to `ObjectivePointer`, which points at the nearest one not passed (MAP-01,
 [campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md#guidance-waypoints)); then the tour of `PlaySpots` once
@@ -159,9 +160,12 @@ the quest is done: the shootout court (`PlaySpots.COURT`, through `LevelFacade.e
 while `court_first` holds, then the nearest unseen spot. On `offer_due` `GameplayRoot` shows `court_offer`
 (`data/dialogue/court_offer.tres`: its lines as the text, its two choices as the buttons) on `HUD/CourtOfferCard`, an
 `InviteCard` that leaves the player walking and shows only while exploring; its second choice calls
-`GuidanceWiring.set_court_first(false)` for the plain tour. `GuidanceWiring` holds `offer_due` while the player stands
-in `loc_toa_a_piano`, where the first quest ends, until the player leaves it (`CampusLocations.location_exited`) or the
-piano closes (ONB-04). Photo mode, the bag and the album screens
+`GuidanceWiring.set_court_first(false)` for the plain tour. After Huy, `loc_toa_a_piano` anchors the quest pointer.
+The shell records that step's existing progress event on `PianoWiring.round_finished` at `loc_piano_toa_a`. The court
+offer waits for the piano to close (ONB-04). During the first quest's student-card objective, the shell checks `GameplayRoot.allow_student_activity`
+before entering interiors or opening minigames. The objective's floor and exits to campus remain accessible. A refused request
+shows `HUD/StudentCardReminder` under the quest HUD with a single Đóng button. The quest pointer continues to guide the
+player. Photo mode, the bag and the album screens
 (`PhotoView`, `BagScreen`, `JournalScreen`, `AlbumWiring`) still exist with their tests but are not wired into the
 shell.
 
@@ -603,7 +607,8 @@ it to `MinigamesWiring.open`, which opens the matching wiring: `basketball`, `fo
 tables of Tòa A floor 2).
 On the campus each court entry stands at a `MinigameSign` (`scenes/world/minigame_sign.tscn`, display only: the notice
 board with the court's name on a tag, set by its `title`) on the court's edge, where the server's court box plus its
-margin (`CourtAreas`) still takes the player as at the court.
+margin (`CourtAreas`) still takes the player as at the court. The campus court entries set `show_hint = false` and
+use the usual interaction prompt at the sign.
 
 **Wirings.** `BasketballWiring` (with its `VersusWiring`), `FootballWiring`, `BadmintonWiring`, `PianoWiring`,
 `ClassroomWiring`, `PoolWiring` and `PingpongWiring` are `RefCounted` mediators made by `MinigamesWiring`
@@ -765,7 +770,8 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
-  gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile online); it
+  gives. Huy's polo and cap unlock in the wardrobe. Mặc ngay equips both (`WardrobeWiring.wear`, saved through the
+  profile online); Nhận and Mở Tủ đồ preserve the current outfit. The dialog
   ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
   presses that button (A11Y-05). `TitleRules.pick` chooses
   the title; it shows on the cards and in the wardrobe preview, not over the head.

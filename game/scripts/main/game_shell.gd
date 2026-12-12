@@ -10,7 +10,7 @@ extends Node
 ## head; typing holds MENU. The bottom HUD (with the key hints) hides while another overlay holds the controls.
 ## Doors (G5): a level's exits ask LevelHost to enter another level; inside a level without a NetLobby (an interior)
 ## the player is away for the room. Progress (G5, PD-048): quest events go to the server, which answers with the
-## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
+## account's progress and look. The student card's lanyard shows immediately; Huy's clothes unlock in the wardrobe.
 ## Wardrobe (G5b): I opens Tủ đồ while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
 ## Minigames (G6): a level's minigame entries open their game's flow in MinigameHost through MinigamesWiring (the
@@ -148,7 +148,8 @@ func _ready() -> void:
 	minigames.level_host = level_host
 	minigames.notice.connect(toast.show_message)
 	minigames.basketball.versus.online_changed.connect(_refresh_bottom_hud)
-	# Closing the piano ends the player's turn there: An's court offer may come (ONB-04).
+	minigames.piano.round_finished.connect(gameplay.piano_round_finished)
+	# Present An's offer after the completed song's result closes (ONB-04).
 	minigames.piano.closed.connect(gameplay.piano_closed)
 	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
 		return _in_room and gameplay.modes.is_exploring() and chat.shows_expressions(pianist), chat.show_clap)
@@ -195,7 +196,8 @@ func _ready() -> void:
 		meet.close_menu = menu.close
 		meet.bind_page(game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage)
 		meet.versus_requested.connect(func(court: StringName, match_mode: StringName) -> void:
-			minigames.basketball.versus.accept_invite(court, match_mode))
+			if gameplay.allow_student_activity():
+				minigames.basketball.versus.accept_invite(court, match_mode))
 		minigames.basketball.versus.invited.connect(meet.receive_match)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
@@ -287,7 +289,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
-	if gameplay.player == null:
+	if gameplay.player == null or not gameplay.allow_student_activity():
 		return
 	minigames.open(game_id, court_id)
 
@@ -346,6 +348,8 @@ func _on_login_offline_requested() -> void:
 ## or a lift has none (AUD-02).
 func _on_exit_requested(level_id: StringName, spawn_id: StringName) -> void:
 	if scene_transition != null and scene_transition.is_playing():
+		return
+	if not gameplay.allow_student_activity(level_id):
 		return
 	var door := _exit_door(level_id, spawn_id)
 	if door != null and not door.sound.is_empty():

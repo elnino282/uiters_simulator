@@ -14,6 +14,10 @@ signal quest_event(kind: StringName, id: StringName)
 const OFFER_FORMAT := "%s: %s"
 ## No interaction this soon after a dialogue closes (GF-09): the E that closed it, pressed again, does not reopen it.
 const REOPEN_DELAY := 0.3
+const CARD_REQUIRED_TEXT := "Nhận thẻ sinh viên tại quầy lễ tân Tòa A để mở khu này"
+## The piano minigame and the quest anchor have separate IDs in the authored level.
+const ORIENTATION_PIANO_PLACE := &"loc_piano_toa_a"
+const ORIENTATION_PIANO_TARGET := &"loc_toa_a_piano"
 
 @export var dialogue_box: DialogueBox
 @export var prompt: InteractionPrompt
@@ -33,6 +37,7 @@ const REOPEN_DELAY := 0.3
 @export var court_offer: DialogueData = preload("res://data/dialogue/court_offer.tres")
 ## The card that asks it without holding the game (ONB-04), optional: without it the arrow just leads to the court.
 @export var offer_card: InviteCard
+@export var student_card_reminder: InviteCard
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
 
@@ -82,6 +87,8 @@ func _ready() -> void:
 	if offer_card != null:
 		offer_card.answered.connect(_on_offer_answered)
 		offer_card.folded.connect(func(_id: int) -> void: _offer_open = false)
+	if student_card_reminder != null:
+		inventory.item_added.connect(_on_student_card_added)
 
 
 ## Wires a newly loaded level (PD-018), after undoing the previous level's connections and guidance.
@@ -129,9 +136,18 @@ func piano_closed() -> void:
 		guidance.piano_closed()
 
 
+## The first quest uses its existing progress event when a full song ends at Huy's piano.
+func piano_round_finished(place_id: StringName, _summary: Dictionary) -> void:
+	var objective := quest_tracker.active_objective()
+	if place_id == ORIENTATION_PIANO_PLACE and objective != null and objective.target_id == ORIENTATION_PIANO_TARGET:
+		_record(QuestTracker.VISITED, ORIENTATION_PIANO_TARGET)
+
+
 ## Takes the server's progress (G5): items, flags and quest steps, without the reward notices.
 func load_progress(json: String) -> void:
 	state.apply_progress_json(json)
+	if _student_card_objective() == null:
+		_dismiss_student_card_reminder()
 	quest_hud.show_current()
 	if guidance != null:
 		guidance.refresh()
@@ -139,10 +155,36 @@ func load_progress(json: String) -> void:
 
 func _unbind_level() -> void:
 	_links.clear()
+	_dismiss_student_card_reminder()
 	if guidance != null:
 		guidance.release()
 	prompt.show_target(null)
 	_active_target = null
+
+
+## The card step allows its own building floor and the way back outdoors. An empty destination is a minigame.
+func allow_student_activity(destination: StringName = &"") -> bool:
+	var objective := _student_card_objective()
+	if objective == null or destination == objective.level() or destination == &"level_campus":
+		return true
+	if student_card_reminder != null:
+		student_card_reminder.show_arrived(CARD_REQUIRED_TEXT, "")
+	return false
+
+
+func _student_card_objective() -> QuestObjective:
+	var objective := quest_tracker.active_objective()
+	return objective if not state.has_student_card and objective != null and objective.give_items.has(GameState.STUDENT_CARD) else null
+
+
+func _on_student_card_added(id: StringName) -> void:
+	if id == GameState.STUDENT_CARD:
+		_dismiss_student_card_reminder()
+
+
+func _dismiss_student_card_reminder() -> void:
+	if student_card_reminder != null:
+		student_card_reminder.dismiss()
 
 
 func _on_interaction_requested(target: Interactable) -> void:
@@ -207,6 +249,9 @@ func _on_dialogue_finished(subject_id: StringName) -> void:
 
 ## A first visit counts for the exploration share (G10) even when no quest wants it.
 func _on_location_entered(location_id: StringName) -> void:
+	if location_id == ORIENTATION_PIANO_TARGET:
+		state.mark_visited(location_id)
+		return
 	_record(QuestTracker.VISITED, location_id, state.mark_visited(location_id))
 
 
@@ -272,6 +317,8 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 			_show_offer()
 		else:
 			offer_card.dismiss()
+	if not exploring:
+		_dismiss_student_card_reminder()
 	if player == null:
 		return
 	player.set_controls_enabled(exploring)

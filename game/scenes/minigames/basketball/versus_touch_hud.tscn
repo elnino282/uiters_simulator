@@ -2,8 +2,60 @@
 
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_touch_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_action_button.gd" id="2_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/basketball/versus_touch_buttons_v02.png" id="3_atlas"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_left"]
+atlas = ExtResource("3_atlas")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_right"]
+atlas = ExtResource("3_atlas")
+region = Rect2(48, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jump"]
+atlas = ExtResource("3_atlas")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_steal"]
+atlas = ExtResource("3_atlas")
+region = Rect2(144, 0, 74, 74)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dash"]
+atlas = ExtResource("3_atlas")
+region = Rect2(218, 0, 44, 44)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_throw"]
+atlas = ExtResource("3_atlas")
+region = Rect2(262, 0, 74, 74)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stance"]
+atlas = ExtResource("3_atlas")
+region = Rect2(336, 0, 50, 50)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_super"]
+atlas = ExtResource("3_atlas")
+region = Rect2(386, 0, 46, 46)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fake"]
+atlas = ExtResource("3_atlas")
+region = Rect2(432, 0, 50, 50)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_super_unready"]
+atlas = ExtResource("3_atlas")
+region = Rect2(482, 0, 46, 46)
+filter_clip = true
 
 [node name="VersusTouchHud" type="Control"]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,6 +64,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
+fake_texture = SubResource("AtlasTexture_fake")
+steal_texture = SubResource("AtlasTexture_steal")
+super_unready_texture = SubResource("AtlasTexture_super_unready")
 
 [node name="PauseBtn" type="Control" parent="."]
 unique_name_in_owner = true
@@ -29,47 +84,49 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = -102.0
-offset_right = 122.0
+offset_left = 8.0
+offset_top = -114.0
+offset_right = 136.0
 offset_bottom = -8.0
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="DownBtn" type="Control" parent="LeftCluster"]
+[node name="JumpBtn" type="Control" parent="LeftCluster"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 26.0
-offset_top = 0.0
-offset_right = 76.0
-offset_bottom = 40.0
+offset_left = 40.0
+offset_top = 4.0
+offset_right = 88.0
+offset_bottom = 52.0
 script = ExtResource("2_btn")
-action = &"move_down"
-label_text = "Thủ"
-slide_group = &"move"
+action = &"bb_jump"
+label_text = "Nhảy"
+skin_texture = SubResource("AtlasTexture_jump")
 
 [node name="LeftBtn" type="Control" parent="LeftCluster"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 0.0
-offset_top = 46.0
+offset_top = 58.0
 offset_right = 48.0
-offset_bottom = 94.0
+offset_bottom = 106.0
 script = ExtResource("2_btn")
 action = &"move_left"
 label_text = "←"
+skin_texture = SubResource("AtlasTexture_left")
 slide_group = &"move"
 
 [node name="RightBtn" type="Control" parent="LeftCluster"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 54.0
-offset_top = 46.0
-offset_right = 102.0
-offset_bottom = 94.0
+offset_left = 80.0
+offset_top = 58.0
+offset_right = 128.0
+offset_bottom = 106.0
 script = ExtResource("2_btn")
 action = &"move_right"
 label_text = "→"
+skin_texture = SubResource("AtlasTexture_right")
 slide_group = &"move"
 
 [node name="RightCluster" type="Control" parent="."]
@@ -79,67 +136,63 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -168.0
-offset_top = -104.0
-offset_right = -10.0
+offset_left = -164.0
+offset_top = -144.0
+offset_right = -8.0
 offset_bottom = -8.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 
+[node name="DownBtn" type="Control" parent="RightCluster"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 106.0
+offset_top = 3.0
+offset_right = 156.0
+offset_bottom = 53.0
+script = ExtResource("2_btn")
+action = &"move_down"
+label_text = "Thủ"
+skin_texture = SubResource("AtlasTexture_stance")
+skin_caption_size = 11
+
 [node name="SuperBtn" type="Control" parent="RightCluster"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 0.0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 46.0
+offset_left = 56.0
+offset_top = 11.0
+offset_right = 102.0
+offset_bottom = 57.0
 script = ExtResource("2_btn")
 action = &"bb_super"
 label_text = "Siêu"
+skin_texture = SubResource("AtlasTexture_super")
+skin_caption_size = 12
 
 [node name="DashBtn" type="Control" parent="RightCluster"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 52.0
-offset_top = 6.0
-offset_right = 98.0
-offset_bottom = 46.0
+offset_left = 8.0
+offset_top = 44.0
+offset_right = 52.0
+offset_bottom = 88.0
 script = ExtResource("2_btn")
 action = &"bb_dash"
 label_text = "Lướt"
-
-[node name="JumpBtn" type="Control" parent="RightCluster"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 104.0
-offset_top = 0.0
-offset_right = 156.0
-offset_bottom = 44.0
-script = ExtResource("2_btn")
-action = &"bb_jump"
-label_text = "Nhảy"
-
-[node name="StealBtn" type="Control" parent="RightCluster"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 48.0
-offset_top = 52.0
-offset_right = 98.0
-offset_bottom = 94.0
-script = ExtResource("2_btn")
-action = &"bb_steal"
-label_text = "Cướp"
+skin_texture = SubResource("AtlasTexture_dash")
+skin_caption_size = 12
 
 [node name="ThrowBtn" type="Control" parent="RightCluster"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 102.0
-offset_top = 48.0
-offset_right = 158.0
-offset_bottom = 96.0
+offset_left = 82.0
+offset_top = 62.0
+offset_right = 156.0
+offset_bottom = 136.0
 script = ExtResource("2_btn")
 action = &"bb_throw"
 label_text = "Ném"
-accent = true
+skin_texture = SubResource("AtlasTexture_throw")
+skin_caption_size = 16
 

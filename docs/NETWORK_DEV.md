@@ -85,9 +85,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   quest on; the server replays it on its own copy and answers with its progress, so a client that went wrong is put
   right. A talk, visit or photo counts only when the player's server figure is in the target's level and within
   128 px of it (photos 256 px; `ServerProgress.SPOTS`, read off the level scenes and kept equal to them by
-  `progress_test`), SEC-M4. Receiving the student card adds the lanyard and the UIT polo is put on; both are stored in the look and the
-  others see them at once. Logging in again restores the step and the items; the player always starts at the gate
-  spawn.
+  `progress_test`), SEC-M4. Receiving the student card adds the lanyard to the saved look and the room sees it at
+  once. Huy's polo and cap are stored in the inventory and can be equipped through a profile save. Logging in again
+  restores the step and the items; the player always starts at the gate spawn.
 - **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floor 1, the Tòa C
   classroom and floors, the Tòa B floors) are shared: players of the same room inside them see each other, and the server keeps their positions
   inside the level's bounds. Any other interior is private: the player is hidden from the room and sends no position.

@@ -412,6 +412,7 @@ func _refresh_touch_hud() -> void:
 	_touch_hud.set_active(active)
 	if active and my_seat < sim.athletes.size():
 		_touch_hud.set_super_ready(sim.athletes[my_seat].energy >= sim.params.energy_max)
+		_touch_hud.set_ball_possession(sim.holder == my_seat)
 	(%Hints as Control).visible = not is_online() and not touch
 	var pause_hint := hud.get_node_or_null("PauseHint") as Control
 	if pause_hint != null:

@@ -356,7 +356,7 @@ collision_layer = 0
 monitorable = false
 script = ExtResource("8_trigger")
 location = ExtResource("11_loc_piano")
-metadata/note = "In front of the piano bench: the last step of quest_orientation_day is a visit here. 40 px wide so that a player who stops a step short of the bench is counted."
+metadata/note = "In front of the piano bench, the objective marker and server progress anchor for the first quest's last step. A full song completes it."
 
 [node name="Shape" type="CollisionShape2D" parent="Locations/PianoSpot"]
 shape = SubResource("Area_piano")

@@ -267,13 +267,13 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 
 ### Biển minigame (trên sân trường)
 
-- Mỗi sân minigame (2 sân bóng rổ, sân bóng đá, 2 bãi cầu lông) có một biển ở mép sân phía lối đi, để thấy từ xa:
+- Mỗi sân minigame (3 sân bóng rổ, sân bóng đá, 2 bãi cầu lông) có một biển ở mép sân phía lối đi, để thấy từ xa:
   bảng tin của trường (`uit_notice_board_v01`, không vẽ thêm art) và tên sân trên thẻ giấy `UiTagLabel` nổi trên bảng
   (nền `#eee5cf`, viền mực 1 px, chữ font game). Chữ là chữ của game, không nướng vào ảnh.
 - Chân thẻ cao 58 px trên chân biển: người chơi đứng sát biển, kể cả tên và danh hiệu (cao 63 px trên chân), không che
   chữ trên thẻ.
-- Điểm bấm E nằm ngay ở chân biển; prompt là câu hành động: "Chơi bóng rổ", "Chơi bóng đá", "Chơi cầu lông". Phím [E] và
-  icon gợi ý nổi trên thẻ tên (`marker_height` 78), không che chữ.
+- Từ xa chỉ hiện bảng tên sân. Khi tới gần chân biển, hiện lời nhắc "Chơi bóng rổ", "Chơi bóng đá" hoặc "Chơi cầu lông".
+  Lời nhắc [E] nằm trên thẻ tên (`marker_height` 78). Trên điện thoại, chạm nút tương tác để vào chơi.
 
 ### Tạo nhân vật (G4, Figma 56:85)
 
@@ -871,7 +871,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A13–A17 Menu (nay 6 tab) | `175:3563`, `175:3670`, `175:3794`, `175:3897`, `175:4078` | Nút Đóng 44 px; A17 có hàng "Cảm ứng: Tự động / Bật / Tắt" |
 | A18 Bóng rổ · Ném bóng | `178:2902` | Nút II 44 px, gợi ý vuốt |
 | A19 Bóng rổ đối kháng · HUD | `178:3156` | ← ↓ →; Ném (64), Nhảy, Cướp, Lướt, Siêu ném; II |
-| A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ nút + bảng ý nghĩa |
+| A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ theo HUD hiện tại và chức năng từng nút. Bố cục mới ở [BASKETBALL.md](../BASKETBALL.md#42-điều-khiển) |
 | A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II |
 | A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
 | A23 Piano · Chọn bài | `179:2975` | Frame cũ. Màn cảm ứng bỏ dải phím, có nút Đóng, hàng bài 44 px và ô tìm mở thanh soạn |

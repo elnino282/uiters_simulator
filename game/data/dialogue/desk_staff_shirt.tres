@@ -11,12 +11,12 @@ text = "Có thẻ rồi hả? Chào mừng Uiter mới nha!"
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
 speaker = "Huy"
-text = "Áo polo UIT của em nè. Mặc luôn cho đúng chất sinh viên."
+text = "Áo polo UIT của em nè. Em có thể mặc ngay hoặc cất vào Tủ đồ."
 
 [sub_resource type="Resource" id="Line_2"]
 script = ExtResource("1_line")
 speaker = "Huy"
-text = "À, em còn mở khóa được mũ tân sinh viên nữa."
+text = "À, anh gửi em thêm mũ tân sinh viên nữa."
 
 [sub_resource type="Resource" id="Line_3"]
 script = ExtResource("1_line")

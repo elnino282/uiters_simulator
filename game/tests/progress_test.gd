@@ -166,7 +166,9 @@ func _test_server() -> void:
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and _progress(received).step_of(QUEST_ID) == 0, "A new account starts the quest at the gate")
 	var saved := record(net_a.profile_saved)
 	var refused := record(net_a.profile_refused)
-	net_a.save_profile("Minh Khoa", &"major_se", AvatarLook.new().to_json())
+	var initial_look := AvatarLook.new()
+	initial_look.set_id(&"top", &"hoodie")
+	net_a.save_profile("Minh Khoa", &"major_se", initial_look.to_json())
 	check(await NetTestSupport.wait_until(self, func() -> bool: return saved.size() == 1), "A saves a character")
 	check(await NetTestSupport.login(self, b, "Bao Ngoc"), "B logs in")
 	net_a.join("Minh Khoa", RoomRules.PUBLIC_CODE)
@@ -191,7 +193,10 @@ func _test_server() -> void:
 	var stored := GameState.new()
 	stored.apply_progress_json(str(server.accounts.player(account_id).progress_json))
 	check(stored.step_of(QUEST_ID) == 1 and stored.has_flag(&"map_unlocked"), "and saves it in the database")
-	net_a.save_profile("Minh Khoa", &"major_se", AvatarLook.new().to_json().replace("tee", "uit_polo"))
+	var reward_look := initial_look.duplicate_look()
+	reward_look.set_id(&"top", &"uit_polo")
+	reward_look.set_id(&"accessory", &"freshman_cap")
+	net_a.save_profile("Minh Khoa", &"major_se", reward_look.to_json())
 	check(await NetTestSupport.wait_until(self, func() -> bool: return refused.size() == 1), "The polo is refused before it is owned")
 
 	# SEC-M4: the card step reported from the campus, or in Tòa A but far from An, gives nothing; visits far from the
@@ -224,6 +229,7 @@ func _test_server() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var node: RemotePlayer = seen_by_b.call()
 		return node != null and node.paperdoll().look.lanyard), "B sees A's lanyard mid-session")
+	initial_look.lanyard = true
 
 	check(await _enter(a, server, a_id, &"", Vector2(-4, -140)), "A comes back out to the campus")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return (seen_by_b.call() as RemotePlayer).visible), "where B sees A")
@@ -237,16 +243,21 @@ func _test_server() -> void:
 	check(await _wait_reply(received, 3), "The polo event is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and _progress(received).step_of(QUEST_ID) == 3, "The server moves on to the piano step")
 	check(_progress(received).items.has(&"item_uit_shirt") and _progress(received).items.has(&"item_freshman_cap"), "with the polo and the cap")
+	check(AvatarLook.from_json(received.back()[1], server.login.catalog).equals(initial_look), "The progress reply keeps A's outfit")
+	check(AvatarLook.from_json(server.login.avatar_of(a_id), server.login.catalog).equals(initial_look), "The server keeps A's saved outfit")
 	check(await _place(a, server, a_id, Vector2(664, 530)), "A walks to the piano")
 	net_a.report_quest_event(QuestTracker.VISITED, &"loc_toa_a_piano")
 	check(await _wait_reply(received, 4), "The piano visit is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "The quest is complete on the server")
+	var remote: RemotePlayer = seen_by_b.call()
+	check(remote != null and remote.paperdoll().look.equals(initial_look), "B still sees A's original outfit with the lanyard")
+	net_a.save_profile("Minh Khoa", &"major_se", reward_look.to_json())
+	check(await NetTestSupport.wait_until(self, func() -> bool: return saved.size() == 2), "Once owned, both rewards may be worn")
+	reward_look.lanyard = true
+	check(AvatarLook.from_json(saved.back()[2], server.login.catalog).equals(reward_look), "The polo and cap are saved with the lanyard")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var node: RemotePlayer = seen_by_b.call()
-		return node != null and node.paperdoll().look.get_id(&"top") == &"uit_polo"), "B sees A in the polo")
-	net_a.save_profile("Minh Khoa", &"major_se", AvatarLook.new().to_json().replace("tee", "uit_polo"))
-	check(await NetTestSupport.wait_until(self, func() -> bool: return saved.size() == 2), "Once owned, the polo may be saved")
-	check(AvatarLook.from_json(saved.back()[2], server.login.catalog).lanyard, "and the lanyard stays with the card")
+		return node != null and node.paperdoll().look.equals(reward_look)), "B sees both clothes after A chooses to wear them")
 
 	# Leave and come back: same step, same things.
 	net_a.disconnect_from_server()

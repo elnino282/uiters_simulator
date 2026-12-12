@@ -111,7 +111,7 @@ metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Ne
 script = ExtResource("2_level_host")
 levels = Array[ExtResource("28_level_script")]([ExtResource("29_level_campus"), ExtResource("30_level_toa_a"), ExtResource("p93_level_toa_a_f2"), ExtResource("31_level_toa_c_classroom"), ExtResource("p3_level_toa_c_f1"), ExtResource("p4_level_toa_c_f2"), ExtResource("p5_level_toa_c_f3"), ExtResource("p91_level_toa_b_g"), ExtResource("p91_level_toa_b_f1")])
 
-[node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("dialogue_box", "prompt", "quest_hud", "sign_view", "objective_pointer", "interact_hints", "toast", "offer_card")]
+[node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("dialogue_box", "prompt", "quest_hud", "sign_view", "objective_pointer", "interact_hints", "toast", "offer_card", "student_card_reminder")]
 script = ExtResource("4_gameplay")
 dialogue_box = NodePath("../HUD/DialogueBox")
 prompt = NodePath("../HUD/InteractionPrompt")
@@ -121,6 +121,7 @@ objective_pointer = NodePath("../HUD/ObjectivePointer")
 interact_hints = NodePath("../HUD/InteractHints")
 toast = NodePath("../HUD/Toast")
 offer_card = NodePath("../HUD/CourtOfferCard")
+student_card_reminder = NodePath("../HUD/StudentCardReminder")
 quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest")])
 item_catalog = ExtResource("v03_item_catalog")
 
@@ -148,11 +149,22 @@ metadata/note = "UI sounds (audit 2026-11-24): watches the buttons under HUD; th
 [node name="InteractHints" parent="HUD" instance=ExtResource("12_hints")]
 
 [node name="ObjectivePointer" parent="HUD" node_paths=PackedStringArray("avoid") instance=ExtResource("13_pointer")]
-avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel"), NodePath("../ChatPanel"), NodePath("../KeyHints"), NodePath("../ClockPanel")]
+avoid = [NodePath("../QuestHud"), NodePath("../Toast"), NodePath("../RoomPanel"), NodePath("../ChatPanel"), NodePath("../KeyHints"), NodePath("../ClockPanel"), NodePath("../StudentCardReminder")]
 
 [node name="RoomPanel" parent="HUD" instance=ExtResource("20_room_panel")]
 
 [node name="QuestHud" parent="HUD" instance=ExtResource("14_quest_hud")]
+
+[node name="StudentCardReminder" parent="HUD" instance=ExtResource("p2_invite_card")]
+visible = false
+anchors_preset = 0
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 8.0
+offset_top = 76.0
+offset_right = 250.0
+offset_bottom = 76.0
+grow_horizontal = 1
 
 [node name="Celebration" parent="HUD" instance=ExtResource("g12_celebration")]
 metadata/note = "Graduation (G12b, Figma 29): the banner, and confetti in the graduate's room."
@@ -184,7 +196,7 @@ metadata/note = "The mini student card over another player (G12c, Figma 27): Pla
 visible = false
 
 [node name="InteractionPrompt" parent="HUD" node_paths=PackedStringArray("avoid") instance=ExtResource("16_prompt")]
-avoid = [NodePath("../RoomPanel"), NodePath("../QuestHud"), NodePath("../ClockPanel"), NodePath("../ChatPanel"), NodePath("../KeyHints")]
+avoid = [NodePath("../RoomPanel"), NodePath("../QuestHud"), NodePath("../ClockPanel"), NodePath("../ChatPanel"), NodePath("../KeyHints"), NodePath("../StudentCardReminder")]
 grow_horizontal = 2
 grow_vertical = 2
 

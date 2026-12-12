@@ -47,9 +47,11 @@ func to_json() -> String:
 	return JSON.stringify(data)
 
 
-## Receiving item `item_id` (G5, GDD §2a): the student card brings the lanyard, and non-optional clothes (e.g. UIT polo)
-## are put on at once; optional accessories/hats/bags are unlocked for the wardrobe. True if it changed.
+## The UIT polo is unlocked for the wardrobe, like the freshman cap (G5, GDD §2a).
+## The student card adds its lanyard and other non-optional clothes are worn on receipt. True if the look changed.
 func receive_item(item_id: StringName, inventory: InventorySystem, catalog: AvatarCatalog) -> bool:
+	if item_id == &"item_uit_shirt":
+		return false
 	var before := to_json()
 	if item_id == GameState.STUDENT_CARD:
 		lanyard = true

@@ -269,13 +269,16 @@ func _test_shell_offline() -> void:
 	root.add_child(game)
 	await ticks(3)
 	var wardrobe := game.wardrobe_screen
-	for id: StringName in [GameState.STUDENT_CARD, &"item_uit_shirt", &"item_freshman_cap"]:
+	var doll := game.gameplay.player.paperdoll()
+	game.gameplay.inventory.give(GameState.STUDENT_CARD)
+	check(doll.look.lanyard, "The card comes with the lanyard")
+	var before_reward := doll.look.duplicate_look()
+	for id: StringName in [&"item_uit_shirt", &"item_freshman_cap"]:
 		game.gameplay.inventory.give(id)
 	await ticks(1)
-	check(game.gameplay.player.paperdoll().look.lanyard and game.gameplay.player.paperdoll().look.get_id(&"top") == &"uit_polo", "The card and polo show (G5a)")
-	check_eq(game.gameplay.player.paperdoll().look.get_id(&"accessory"), &"", "The cap is only unlocked")
-	check(game.reward_dialog.visible, "The polo and the cap show in the reward box (ONB-03); Nhận keeps the cap off")
+	check(game.reward_dialog.visible, "The polo and the cap show in the reward box (ONB-03)")
 	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
+	check(doll.look.equals(before_reward), "Nhận keeps the current outfit")
 	await ticks(1)
 	await tap_action(&"toggle_bag")
 	check(wardrobe.visible and game.gameplay.modes.current() == ModeController.Mode.MENU, "I opens the wardrobe, holding MENU")
@@ -311,7 +314,7 @@ func _test_shell_online() -> void:
 	game.gameplay.quest_event.disconnect(game.net.report_quest_event)
 	for npc: StringName in [&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff"]:
 		game.gameplay._on_dialogue_finished(npc)
-	game.gameplay._on_location_entered(&"loc_toa_a_piano")
+	game.gameplay.piano_round_finished(GameplayRoot.ORIENTATION_PIANO_PLACE, {})
 	# The quest's end asks where to go next (owner review item 2) on a card (ONB-04): the player answers before the rest.
 	var offer := game.gameplay.offer_card
 	check(offer.visible and game.gameplay.modes.is_exploring(), "The completed quest asks about the court on a card, the player still walking")
@@ -339,13 +342,19 @@ func _test_shell_online() -> void:
 			"and the client receives them")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return int(game.drl.state.get("badge", 0)) == 1), "with its ĐRL state")
 	await ticks(10)
-	# The quest's clothes come in the reward box (ONB-03): Nhận closes it.
+	# The quest's clothes come in the reward box (ONB-03): open the wardrobe from here.
 	check(game.reward_dialog.visible and (game.reward_dialog.find_child("WearNow", true, false) as Control).visible,
 			"The polo and the cap show in the reward box, with Mặc ngay")
-	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
-	await ticks(2)
-	check(not game.reward_dialog.visible and game.gameplay.modes.is_exploring(), "Năm 1 gear on entering a room comes quietly (no box)")
 	check(game.game_menu.get_node("%Tabs").get_tab_icon(GameMenu.Tab.WARDROBE) != null, "the menu's Tủ đồ tab has a red dot")
+	var wardrobe := game.wardrobe_screen
+	var doll := game.gameplay.player.paperdoll()
+	check(doll.look.get_id(&"top") == &"tee" and doll.look.get_id(&"accessory").is_empty(), "The network reward leaves the initial outfit on")
+	var before_reward := doll.look.duplicate_look()
+	(game.reward_dialog.find_child("OpenWardrobe", true, false) as Button).pressed.emit()
+	await ticks(2)
+	check(not game.reward_dialog.visible and wardrobe.visible and wardrobe.page == WardrobeScreen.Page.WARDROBE,
+			"Mở Tủ đồ closes the reward and opens the wardrobe")
+	check(doll.look.equals(before_reward), "Mở Tủ đồ keeps the current outfit")
 
 	var other: Dictionary = NetTestSupport.make_client(self, "Other")
 	var other_net := other.net as NetClient
@@ -358,9 +367,6 @@ func _test_shell_online() -> void:
 	other_net.join("Khach Ba", RoomRules.PUBLIC_CODE)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return other_net.room != null and other_net.room.player_node(peer) != null), "and sees the first player")
 
-	var wardrobe := game.wardrobe_screen
-	await tap_action(&"toggle_bag")
-	check(wardrobe.visible, "I opens the wardrobe")
 	var card := wardrobe.find_child("StudentCard", true, false) as StudentCard
 	check_eq(card.text_of(&"name"), "THANH TAM", "with the account's name on the card")
 	wardrobe.show_category(0)

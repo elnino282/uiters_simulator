@@ -234,6 +234,11 @@ func _test_loop() -> void:
 	check(pointer.target == main.get_node("World/ToaADoor"), "The guidance points at the Tòa A door")
 	check(map.has_objective(), "The map marks the door")
 	check_eq(map.player_marker_position(), map.player_marker_position().round(), "The map pin sits on whole pixels")
+	await _go_to(checkpoint, Vector2(0, 72))
+	var facade := (game as GameShell).level_host.facade()
+	check(facade.hint_sensor.nearby().has(checkpoint) and gameplay.detector.focus != checkpoint,
+			"The player is in hint range but outside interaction range")
+	check(not gameplay.interact_hints.shown_targets().has(checkpoint), "The eye disappears when the guard opens the gate")
 
 	# Bình waits at the Canteen: one-level choice, no state change.
 	await _go_to(binh, Vector2(0, 24))
@@ -254,6 +259,8 @@ func _test_gate() -> void:
 	barrier.close()
 	await ticks(2)
 	check(_barrier_blocks_opening(), "Closed barrier blocks the gate opening")
+	await _go_to(checkpoint, Vector2(0, 72))
+	check(gameplay.interact_hints.shown_targets().has(checkpoint), "The eye shows again at the closed gate")
 	await _go_to(checkpoint, Vector2(0, 14))
 
 	# Student card (given in Tòa A, orientation_quest_test): no dialogue at all, the barrier opens at once.
@@ -262,16 +269,22 @@ func _test_gate() -> void:
 	check(not box.visible and not gameplay.dialogue.is_active(), "Card: no dialogue box")
 	check(dialogue_starts.is_empty(), "Card: no conversation started")
 	check(barrier.is_open(), "Card: barrier opens at once")
+	check(prompt.visible and prompt.text == GateCheckpoint.TALK_PROMPT, "The focused prompt changes to Nói chuyện as soon as the gate opens")
 	check(player.controls_enabled and gameplay.detector.enabled, "Card: player keeps control")
 	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Card: showing the card is not a conversation")
 	await ticks(2)
 	check(not _barrier_blocks_opening(), "Open barrier leaves the opening passable")
+	var card_checks := record(checkpoint.card_shown)
+	var grants := record(checkpoint.passage_granted)
+	await _talk("thong thả khám phá trường", 1)
+	check(card_checks.is_empty() and grants.is_empty(), "Greeting at an open gate does not show the card or grant passage again")
 
 	# No papers: refused, barrier stays closed.
 	barrier.close()
 	state.has_student_card = false
 	state.has_admission_letter = false
 	await ticks(2)
+	check(prompt.visible and prompt.text == "Trình giấy tờ", "Closing the gate restores the paper prompt")
 	await _talk("thẻ sinh viên hoặc giấy báo", 2)
 	await ticks(2)
 	check(not barrier.is_open() and _barrier_blocks_opening(), "No papers: barrier stays closed")
