@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "prop_toa_b_directory_v01",
+  "kind": "prop",
+  "status": "review",
+  "description": "Tòa B floor 1. Wheeled zone B directory. Bottom centre, 58x8 footprint.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 64,
+    "height": 44,
+    "frame_width": 64,
+    "frame_height": 44
+  },
+  "campus_verified": false,
+  "provenance": "Original upl_core_v1 pixel art drawn by game/art_source/toa_b_interior_v01/toa_b_f1.py via make_toa_b_kit.py. Owner's walk video and courtyard photo used as visual references only (PD-091).",
+  "rights": "Original project art. No reference imagery reproduced.",
+  "reviewer": "",
+  "files": [
+    {
+      "path": "game/assets/interiors/toa_b/prop_toa_b_directory_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 64,
+        "height": 44,
+        "frame_width": 64,
+        "frame_height": 44
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/scenes/levels/toa_b/props/f1_directory.tscn"
+  ]
+}

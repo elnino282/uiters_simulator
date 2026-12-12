@@ -1,4 +1,4 @@
-"""Tòa B interior runtime kit (PD-091): Floor G v02, Floor 1 (not open yet) and their Y-sorted props.
+"""Tòa B interior runtime kit (PD-091): Floor G v02, Floor 1 v02 and their Y-sorted props.
 
 Floor G (the open ground floor of the owner's walk videos, 2026-12-09) lives in toa_b_g.py, which this script
 imports, writes, validates and `--check`s with floor 1's files. Code-drawn pixel art (Python + Pillow, no image model
@@ -95,7 +95,7 @@ GLYPHS = {
 	" ": ["000", "000", "000", "000", "000"],
 }
 
-# X centres of the shafts on Floor 1 (left -> right). Floor 1 is not open yet and keeps the first Floor G plan
+# X centres of the shafts on Floor 1 (left -> right). Archived v01 keeps the first Floor G plan
 # (owner, 2026-12-06); Floor G's own layout is in toa_b_g.py.
 FLOOR_1_STATIONS = [
 	("stair_4", 192, "TANG 1"),
@@ -303,7 +303,10 @@ def outputs() -> dict[str, Image.Image]:
 		"prop_toa_b_elevator_v01.png": build_elevator_prop(),
 		"prop_toa_b_stair_down_v01.png": build_stair_gate_prop(False),
 	}
+	import toa_b_f1
+
 	files.update(toa_b_g.outputs())
+	files.update(toa_b_f1.outputs())
 	return files
 
 
@@ -355,9 +358,9 @@ def main(argv: list[str]) -> int:
 		print(f"toa_b kit up to date ({len(files)} files)")
 		return 0
 	os.makedirs(REVIEW_DIR, exist_ok=True)
-	g = files["toa_b_f1_ground_v01.png"]
-	g.save(os.path.join(REVIEW_DIR, "toa_b_f1_ground_v01_1x.png"))
-	g.resize((g.width * 2, g.height * 2), Image.NEAREST).save(os.path.join(REVIEW_DIR, "toa_b_f1_ground_v01_2x.png"))
+	g = files["toa_b_f1_ground_v02.png"]
+	g.save(os.path.join(REVIEW_DIR, "toa_b_f1_ground_v02_1x.png"))
+	g.resize((g.width * 2, g.height * 2), Image.NEAREST).save(os.path.join(REVIEW_DIR, "toa_b_f1_ground_v02_2x.png"))
 	toa_b_g.write_layout_review(REVIEW_DIR)
 	toa_b_g.write_review(files, REVIEW_DIR)
 	print("wrote", len(files), "files to", os.path.relpath(OUT_DIR, REPO))

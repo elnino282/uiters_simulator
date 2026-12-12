@@ -6,32 +6,69 @@
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="4_exit"]
 [ext_resource type="PackedScene" path="res://scenes/world/inspectable_spot.tscn" id="5_inspect"]
 [ext_resource type="Script" path="res://scripts/net/level_presence.gd" id="6_presence"]
-[ext_resource type="Texture2D" path="res://assets/interiors/toa_b/toa_b_f1_ground_v01.png" id="7_ground"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_b/toa_b_f1_ground_v02.png" id="7_ground"]
 [ext_resource type="Script" path="res://scripts/player/pixel_camera.gd" id="8_camera"]
 [ext_resource type="Resource" path="res://data/dialogue/toa_b_f1_notice.tres" id="9_notice"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/elevator_unit.tscn" id="p0_elevator"]
-[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/stair_gate_down.tscn" id="p1_stair_down"]
+[ext_resource type="FontFile" path="res://assets/ui/font/uiters_pixel_regular.fnt" id="10_pixel"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/f1_desk.tscn" id="p_desk"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/f1_study.tscn" id="p_study"]
+[ext_resource type="PackedScene" path="res://scenes/levels/toa_b/props/f1_directory.tscn" id="p_directory"]
 
-[sub_resource type="RectangleShape2D" id="Wall_North"]
-size = Vector2(1536, 80)
+[sub_resource type="LabelSettings" id="Plate"]
+font = ExtResource("10_pixel")
+font_size = 16
+font_color = Color(0.933333, 0.898039, 0.811765, 1)
 
-[sub_resource type="RectangleShape2D" id="Wall_South"]
-size = Vector2(1536, 16)
+[sub_resource type="RectangleShape2D" id="Wall_Left"]
+size = Vector2(16, 368)
 
-[sub_resource type="RectangleShape2D" id="Wall_West"]
-size = Vector2(16, 320)
+[sub_resource type="RectangleShape2D" id="Wall_Right"]
+size = Vector2(16, 368)
 
-[sub_resource type="RectangleShape2D" id="Wall_East"]
-size = Vector2(16, 320)
+[sub_resource type="RectangleShape2D" id="Wall_Rooms1"]
+size = Vector2(256, 112)
+
+[sub_resource type="RectangleShape2D" id="Wall_Core1"]
+size = Vector2(256, 128)
+
+[sub_resource type="RectangleShape2D" id="Wall_Rooms2"]
+size = Vector2(336, 96)
+
+[sub_resource type="RectangleShape2D" id="Wall_Core2"]
+size = Vector2(336, 144)
+
+[sub_resource type="RectangleShape2D" id="Wall_Rooms3"]
+size = Vector2(320, 80)
+
+[sub_resource type="RectangleShape2D" id="Wall_Core3Left"]
+size = Vector2(168, 160)
+
+[sub_resource type="RectangleShape2D" id="Wall_Core3Right"]
+size = Vector2(88, 160)
+
+[sub_resource type="RectangleShape2D" id="Wall_StageEnd"]
+size = Vector2(64, 64)
+
+[sub_resource type="RectangleShape2D" id="Wall_Rooms4"]
+size = Vector2(336, 96)
+
+[sub_resource type="RectangleShape2D" id="Wall_Core4"]
+size = Vector2(336, 144)
+
+[sub_resource type="RectangleShape2D" id="Wall_Rooms5"]
+size = Vector2(256, 112)
+
+[sub_resource type="RectangleShape2D" id="Wall_Core5"]
+size = Vector2(256, 128)
 
 [node name="ToaBF1" type="Node2D"]
-metadata/note = "Tòa B, tầng 1 (PD-091, aligned to reversed Floor G shafts): bare floor pending survey data with downward exits back to Tầng G, survey status notice, and direct [O] ExitStageCourt out to the campus mini stage."
+metadata/note = "Tòa B floor 1 (PD-091). View from the courtyard. The filmed walk runs right to left. See CAMPUS_REFERENCE.md and toa_b_f1.py."
 
 [node name="Backdrop" type="ColorRect" parent="."]
 offset_left = -320.0
 offset_top = -180.0
 offset_right = 1856.0
-offset_bottom = 500.0
+offset_bottom = 548.0
 mouse_filter = 2
 color = Color(0.247059, 0.247059, 0.333333, 1)
 
@@ -43,21 +80,173 @@ centered = false
 collision_layer = 2
 collision_mask = 0
 
-[node name="North" type="CollisionShape2D" parent="Walls"]
+[node name="Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8, 184)
+shape = SubResource("Wall_Left")
+
+[node name="Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1528, 184)
+shape = SubResource("Wall_Right")
+
+[node name="Rooms1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(144, 56)
+shape = SubResource("Wall_Rooms1")
+
+[node name="Core1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(144, 304)
+shape = SubResource("Wall_Core1")
+
+[node name="Rooms2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(440, 48)
+shape = SubResource("Wall_Rooms2")
+
+[node name="Core2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(440, 296)
+shape = SubResource("Wall_Core2")
+
+[node name="Rooms3" type="CollisionShape2D" parent="Walls"]
 position = Vector2(768, 40)
-shape = SubResource("Wall_North")
+shape = SubResource("Wall_Rooms3")
 
-[node name="South" type="CollisionShape2D" parent="Walls"]
-position = Vector2(768, 312)
-shape = SubResource("Wall_South")
+[node name="Core3Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(692, 288)
+shape = SubResource("Wall_Core3Left")
 
-[node name="West" type="CollisionShape2D" parent="Walls"]
-position = Vector2(8, 160)
-shape = SubResource("Wall_West")
+[node name="Core3Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(884, 288)
+shape = SubResource("Wall_Core3Right")
 
-[node name="East" type="CollisionShape2D" parent="Walls"]
-position = Vector2(1528, 160)
-shape = SubResource("Wall_East")
+[node name="StageEnd" type="CollisionShape2D" parent="Walls"]
+position = Vector2(808, 336)
+shape = SubResource("Wall_StageEnd")
+
+[node name="Rooms4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1096, 48)
+shape = SubResource("Wall_Rooms4")
+
+[node name="Core4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1096, 296)
+shape = SubResource("Wall_Core4")
+
+[node name="Rooms5" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1392, 56)
+shape = SubResource("Wall_Rooms5")
+
+[node name="Core5" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1392, 304)
+shape = SubResource("Wall_Core5")
+
+[node name="Rooms" type="Node2D" parent="."]
+
+[node name="B1_22" type="Label" parent="Rooms"]
+offset_left = 126.0
+offset_top = 49.0
+offset_right = 162.0
+offset_bottom = 65.0
+mouse_filter = 2
+text = "B1.22"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_20" type="Label" parent="Rooms"]
+offset_left = 206.0
+offset_top = 49.0
+offset_right = 242.0
+offset_bottom = 65.0
+mouse_filter = 2
+text = "B1.20"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_18" type="Label" parent="Rooms"]
+offset_left = 302.0
+offset_top = 33.0
+offset_right = 338.0
+offset_bottom = 49.0
+mouse_filter = 2
+text = "B1.18"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_16" type="Label" parent="Rooms"]
+offset_left = 494.0
+offset_top = 33.0
+offset_right = 530.0
+offset_bottom = 49.0
+mouse_filter = 2
+text = "B1.16"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_14" type="Label" parent="Rooms"]
+offset_left = 630.0
+offset_top = 17.0
+offset_right = 666.0
+offset_bottom = 33.0
+mouse_filter = 2
+text = "B1.14"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_12" type="Label" parent="Rooms"]
+offset_left = 726.0
+offset_top = 17.0
+offset_right = 762.0
+offset_bottom = 33.0
+mouse_filter = 2
+text = "B1.12"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_10" type="Label" parent="Rooms"]
+offset_left = 854.0
+offset_top = 17.0
+offset_right = 890.0
+offset_bottom = 33.0
+mouse_filter = 2
+text = "B1.10"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_08" type="Label" parent="Rooms"]
+offset_left = 966.0
+offset_top = 33.0
+offset_right = 1002.0
+offset_bottom = 49.0
+mouse_filter = 2
+text = "B1.08"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_06" type="Label" parent="Rooms"]
+offset_left = 1086.0
+offset_top = 33.0
+offset_right = 1122.0
+offset_bottom = 49.0
+mouse_filter = 2
+text = "B1.06"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_04" type="Label" parent="Rooms"]
+offset_left = 1198.0
+offset_top = 33.0
+offset_right = 1234.0
+offset_bottom = 49.0
+mouse_filter = 2
+text = "B1.04"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
+
+[node name="B1_02" type="Label" parent="Rooms"]
+offset_left = 1358.0
+offset_top = 49.0
+offset_right = 1394.0
+offset_bottom = 65.0
+mouse_filter = 2
+text = "B1.02"
+label_settings = SubResource("Plate")
+horizontal_alignment = 1
 
 [node name="World" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -65,33 +254,33 @@ y_sort_enabled = true
 [node name="Props" type="Node2D" parent="World"]
 y_sort_enabled = true
 
-[node name="StairGateDown4" parent="World/Props" instance=ExtResource("p1_stair_down")]
-position = Vector2(192, 84)
+[node name="Study1" parent="World/Props" instance=ExtResource("p_study")]
+position = Vector2(372, 120)
 
-[node name="ElevatorProp3" parent="World/Props" instance=ExtResource("p0_elevator")]
-position = Vector2(496, 86)
+[node name="Study2" parent="World/Props" instance=ExtResource("p_study")]
+position = Vector2(420, 120)
 
-[node name="StairGateDown3" parent="World/Props" instance=ExtResource("p1_stair_down")]
-position = Vector2(696, 84)
+[node name="Study3" parent="World/Props" instance=ExtResource("p_study")]
+position = Vector2(468, 120)
 
-[node name="ElevatorProp2" parent="World/Props" instance=ExtResource("p0_elevator")]
-position = Vector2(824, 86)
+[node name="Directory" parent="World/Props" instance=ExtResource("p_directory")]
+position = Vector2(568, 108)
 
-[node name="StairGateDown2" parent="World/Props" instance=ExtResource("p1_stair_down")]
-position = Vector2(960, 84)
+[node name="Duty" parent="World/Props" instance=ExtResource("p_desk")]
+position = Vector2(804, 106)
 
-[node name="ElevatorProp1" parent="World/Props" instance=ExtResource("p0_elevator")]
-position = Vector2(1208, 86)
+[node name="Desk" parent="World/Props" instance=ExtResource("p_desk")]
+position = Vector2(1048, 122)
 
-[node name="StairGateDown1" parent="World/Props" instance=ExtResource("p1_stair_down")]
-position = Vector2(1344, 84)
+[node name="EndDesk" parent="World/Props" instance=ExtResource("p_study")]
+position = Vector2(1312, 136)
 
 [node name="NPCs" type="Node2D" parent="World"]
 y_sort_enabled = true
 
 [node name="Player" parent="World" instance=ExtResource("2_player")]
-position = Vector2(1208, 138)
-start_facing = Vector2(0, 1)
+position = Vector2(328, 168)
+start_facing = Vector2(0, -1)
 
 [node name="FloorCamera" type="Camera2D" parent="World/Player"]
 process_physics_priority = 100
@@ -100,7 +289,7 @@ script = ExtResource("8_camera")
 limit_left = 0
 limit_top = 0
 limit_right = 1536
-limit_bottom = 320
+limit_bottom = 368
 
 [node name="Presence" type="Node2D" parent="World"]
 y_sort_enabled = true
@@ -112,42 +301,42 @@ script = ExtResource("3_locations")
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="stair_4" type="Marker2D" parent="Spawns"]
-position = Vector2(192, 134)
-metadata/facing = Vector2(0, 1)
+position = Vector2(1344, 184)
+metadata/facing = Vector2(0, -1)
 
 [node name="elevator_3" type="Marker2D" parent="Spawns"]
-position = Vector2(496, 138)
-metadata/facing = Vector2(0, 1)
+position = Vector2(1040, 168)
+metadata/facing = Vector2(0, -1)
 
 [node name="stair_3" type="Marker2D" parent="Spawns"]
-position = Vector2(696, 134)
-metadata/facing = Vector2(0, 1)
+position = Vector2(904, 152)
+metadata/facing = Vector2(0, -1)
 
 [node name="elevator_2" type="Marker2D" parent="Spawns"]
-position = Vector2(824, 138)
-metadata/facing = Vector2(0, 1)
+position = Vector2(712, 152)
+metadata/facing = Vector2(0, -1)
 
 [node name="stair_2" type="Marker2D" parent="Spawns"]
-position = Vector2(960, 134)
-metadata/facing = Vector2(0, 1)
+position = Vector2(576, 168)
+metadata/facing = Vector2(0, -1)
 
 [node name="elevator_1" type="Marker2D" parent="Spawns"]
-position = Vector2(1208, 138)
-metadata/facing = Vector2(0, 1)
+position = Vector2(328, 168)
+metadata/facing = Vector2(0, -1)
 
 [node name="stair_1" type="Marker2D" parent="Spawns"]
-position = Vector2(1344, 134)
-metadata/facing = Vector2(0, 1)
+position = Vector2(192, 184)
+metadata/facing = Vector2(0, -1)
 
-[node name="SurveyNotice" parent="." instance=ExtResource("5_inspect")]
-position = Vector2(1084, 86)
+[node name="FloorDirectory" parent="." instance=ExtResource("5_inspect")]
+position = Vector2(568, 112)
 subject_id = &"notice_toa_b_f1"
-prompt = "Xem thông báo tầng 1"
+prompt = "Xem sơ đồ tầng 1"
 dialogue = ExtResource("9_notice")
-marker_height = 24.0
+marker_height = 46.0
 
 [node name="Stair4Down" parent="." instance=ExtResource("4_exit")]
-position = Vector2(192, 92)
+position = Vector2(1344, 228)
 subject_id = &"stair_toa_b_f1_4_down"
 prompt = "Xuống tầng G"
 target_level = &"level_toa_b_g"
@@ -156,7 +345,7 @@ transition = true
 sound = &""
 
 [node name="Elevator3Down" parent="." instance=ExtResource("4_exit")]
-position = Vector2(496, 96)
+position = Vector2(1040, 212)
 subject_id = &"elevator_toa_b_f1_3_down"
 prompt = "Xuống tầng G (Thang máy 3)"
 target_level = &"level_toa_b_g"
@@ -165,7 +354,7 @@ transition = true
 sound = &""
 
 [node name="Stair3Down" parent="." instance=ExtResource("4_exit")]
-position = Vector2(696, 92)
+position = Vector2(904, 196)
 subject_id = &"stair_toa_b_f1_3_down"
 prompt = "Xuống tầng G"
 target_level = &"level_toa_b_g"
@@ -174,7 +363,7 @@ transition = true
 sound = &""
 
 [node name="Elevator2Down" parent="." instance=ExtResource("4_exit")]
-position = Vector2(824, 96)
+position = Vector2(712, 196)
 subject_id = &"elevator_toa_b_f1_2_down"
 prompt = "Xuống tầng G (Thang máy 2)"
 target_level = &"level_toa_b_g"
@@ -183,7 +372,7 @@ transition = true
 sound = &""
 
 [node name="Stair2Down" parent="." instance=ExtResource("4_exit")]
-position = Vector2(960, 92)
+position = Vector2(576, 212)
 subject_id = &"stair_toa_b_f1_2_down"
 prompt = "Xuống tầng G"
 target_level = &"level_toa_b_g"
@@ -192,7 +381,7 @@ transition = true
 sound = &""
 
 [node name="Elevator1Down" parent="." instance=ExtResource("4_exit")]
-position = Vector2(1208, 96)
+position = Vector2(328, 212)
 subject_id = &"elevator_toa_b_f1_1_down"
 prompt = "Xuống tầng G (Thang máy 1)"
 target_level = &"level_toa_b_g"
@@ -201,7 +390,7 @@ transition = true
 sound = &""
 
 [node name="Stair1Down" parent="." instance=ExtResource("4_exit")]
-position = Vector2(1344, 92)
+position = Vector2(192, 228)
 subject_id = &"stair_toa_b_f1_1_down"
 prompt = "Xuống tầng G"
 target_level = &"level_toa_b_g"
@@ -210,7 +399,7 @@ transition = true
 sound = &""
 
 [node name="ExitStageCourt" parent="." instance=ExtResource("4_exit")]
-position = Vector2(892, 296)
+position = Vector2(808, 288)
 subject_id = &"door_toa_b_f1_stage"
 prompt = "Ra sân khấu mini"
 interact_action = &"interact_alt"
