@@ -1,0 +1,293 @@
+{
+	"_about": "Desired state of the UITERS Discord server for tools/discord/setup.mjs. Keys are stable IDs used for matching and the state file: never rename a key. Pin an existing channel or role with \"id\" to bind it. See tools/discord/README.md.",
+	"branding": {
+		"name": "Đậu Đậu",
+		"color": "#0954d3",
+		"footer": "UITERS SIMULATOR · Đậu Đậu",
+		"site_url": "https://uiters.vinci-048.tech",
+		"avatar_source": "game/assets/ui/login/ui_portrait_dau_dau_v01.png",
+		"avatar_scale": 6,
+		"tone": "Tiếng Việt, thân thiện, vui nhộn, xưng \"mình\" và gọi \"bạn\"; ngắn gọn, có emoji vừa phải."
+	},
+	"roles": [
+		{ "key": "role_founder", "id": "1580713679312265307", "name": "Founder", "group": "management", "color": "#f2a83b", "hoist": true },
+		{ "key": "role_developer", "id": "1580713742822281287", "name": "Developer", "group": "management", "color": "#0954d3", "hoist": true },
+		{ "key": "role_moderator", "id": "1580713795616120923", "name": "Moderator", "group": "management", "color": "#2f9e5b", "hoist": true },
+		{ "key": "role_tester", "id": "1580713820580483123", "name": "Beta Tester", "group": "management", "color": "#9b59d0", "hoist": false },
+
+		{ "key": "role_uit_student", "name": "UIT Student", "group": "community", "color": "#3b7ddd" },
+		{ "key": "role_guest", "name": "Guest", "group": "community", "color": "#9aa5b1" },
+		{ "key": "role_alumni", "name": "Alumni", "group": "community", "color": "#c58b4a" },
+
+		{ "key": "role_linked_verified", "name": "Uiter đã xác thực", "group": "linked", "color": "#5865f2" },
+		{ "key": "role_linked_year2", "name": "Uiter năm 2+", "group": "linked", "color": "#4aa3df" },
+		{ "key": "role_linked_year3", "name": "Uiter năm 3+", "group": "linked", "color": "#2e86c1" },
+		{ "key": "role_linked_year4", "name": "Uiter năm 4", "group": "linked", "color": "#1b4f9c" },
+		{ "key": "role_linked_graduate", "name": "Tân cử nhân", "group": "linked", "color": "#e0b03a" },
+		{ "key": "role_linked_elo", "name": "Cao thủ", "group": "linked", "color": "#d9534f" },
+
+		{ "key": "role_ping_updates", "name": "Game Updates", "group": "notification" },
+		{ "key": "role_ping_tournament", "name": "Tournament Ping", "group": "notification" }
+	],
+	"categories": [
+		{
+			"key": "cat_welcome",
+			"id": "1580712585274069103",
+			"name": "📢 THÔNG TIN",
+			"overwrites": [
+				{ "target": "@everyone", "deny": ["SEND_MESSAGES"] },
+				{ "target": "@bot", "allow": ["VIEW_CHANNEL", "SEND_MESSAGES", "EMBED_LINKS"] }
+			],
+			"channels": [
+				{ "key": "ch_welcome", "id": "1580713303263682601", "name": "welcome", "type": "text", "topic": "Chào mừng bạn đến với cộng đồng UITERS SIMULATOR!", "seed": "msg_welcome" },
+				{ "key": "ch_rules", "id": "1580713322754347018", "name": "rules", "type": "text", "topic": "Nội quy cộng đồng UITERS: đọc trước khi trò chuyện nhé.", "seed": "msg_rules" },
+				{ "key": "ch_announcements", "id": "1580713345768751216", "name": "announcements", "type": "announcement", "topic": "Thông báo chính thức của đội UITERS." },
+				{ "key": "ch_patch_notes", "id": "1580713368883560529", "name": "changelog", "type": "announcement", "topic": "Đậu Đậu báo tin mỗi khi game có bản cập nhật mới." },
+				{ "key": "ch_guide", "name": "how-to-play", "type": "text", "topic": "Cách vào game, đăng nhập và tìm bạn chơi.", "seed": "msg_guide" }
+			]
+		},
+		{
+			"key": "cat_community",
+			"id": "1580712600549859578",
+			"name": "💬 CỘNG ĐỒNG",
+			"channels": [
+				{ "key": "ch_general", "id": "1580713186267500604", "name": "general", "type": "text", "topic": "Tán gẫu mọi chủ đề, giữ lịch sự nha." },
+				{ "key": "ch_intro", "id": "1580713238021017650", "name": "introductions", "type": "text", "topic": "Giới thiệu bản thân: tên, khóa, khoa, minigame yêu thích." },
+				{ "key": "ch_student", "name": "student-life", "type": "text", "topic": "Chuyện học hành, deadline và đời sống sinh viên UIT." },
+				{ "key": "ch_moments", "id": "1580713280706584890", "name": "screenshots", "type": "text", "topic": "Ảnh chụp màn hình và khoảnh khắc vui trong game." }
+			]
+		},
+		{
+			"key": "cat_gameplay",
+			"id": "1580712650222866584",
+			"name": "🎮 GAMEPLAY",
+			"channels": [
+				{ "key": "ch_lfg", "id": "1580713092508164187", "name": "looking-for-game", "type": "text", "topic": "Rủ bạn vào phòng: ghi minigame, giờ chơi và mã phòng." },
+				{ "key": "ch_pool", "name": "pool", "type": "text", "topic": "UIT 8-Ball Pool (bida): khoe cú đánh đẹp, hỏi mẹo." },
+				{ "key": "ch_pingpong", "name": "ping-pong", "type": "text", "topic": "Bóng bàn: hẹn đấu và chia sẻ kinh nghiệm." },
+				{ "key": "ch_badminton", "name": "badminton", "type": "text", "topic": "Cầu lông: hẹn đấu và chia sẻ kinh nghiệm." },
+				{ "key": "ch_basketball", "name": "basketball", "type": "text", "topic": "Bóng rổ: Ném bóng và Đối kháng, khoe kỷ lục và hẹn trận." },
+				{ "key": "ch_football", "name": "football", "type": "text", "topic": "Bóng đá: hẹn đấu và chia sẻ mẹo ghi bàn." },
+				{ "key": "ch_piano", "name": "piano", "type": "text", "topic": "Piano: khoe điểm, gợi ý bài mới, hỏi mẹo chơi." },
+				{ "key": "ch_classroom", "name": "classroom", "type": "text", "topic": "Lớp học: hẹn nhau vào buổi học, bàn câu hỏi và góp ý câu mới." },
+				{ "key": "ch_tournament", "name": "tournaments", "type": "text", "topic": "Lịch, luật và kết quả các giải đấu cộng đồng." }
+			]
+		},
+		{
+			"key": "cat_voice",
+			"id": "1580712681550250084",
+			"name": "🔊 VOICE CHANNELS",
+			"channels": [
+				{ "key": "ch_vc_room_1", "id": "1580712794360385657", "name": "Gaming Room 1", "type": "voice" },
+				{ "key": "ch_vc_room_2", "id": "1580712805584076980", "name": "Gaming Room 2", "type": "voice" },
+				{ "key": "ch_vc_tournament", "name": "Tournament", "type": "voice" }
+			]
+		},
+		{
+			"key": "cat_support",
+			"id": "1580712665880199168",
+			"name": "🛠 HỖ TRỢ",
+			"channels": [
+				{
+					"key": "ch_bug_forum",
+					"name": "bug-reports",
+					"type": "forum",
+					"topic": "Mỗi lỗi một bài: thiết bị, trình duyệt, các bước gặp lỗi và ảnh chụp màn hình.",
+					"tags": ["Bida", "Bóng bàn", "Cầu lông", "Bóng đá", "Piano", "Campus", "UI/UX", "Multiplayer", "Performance", "Khác"],
+					"_note": "The server has a text #bug-reports (1580712923825836114). A text channel cannot become a forum: until an admin deletes it, this entry is a CONFLICT and no forum is created."
+				},
+				{
+					"key": "ch_feedback_forum",
+					"name": "suggestions",
+					"type": "forum",
+					"topic": "Ý tưởng và góp ý cho UITERS: mỗi ý một bài nhé.",
+					"tags": ["Bida", "Bóng bàn", "Cầu lông", "Bóng đá", "Piano", "Campus", "UI/UX", "Multiplayer", "Performance", "Khác"],
+					"_note": "Same as ch_bug_forum, for the text #suggestions (1580712996353740930)."
+				},
+				{
+					"key": "ch_playtest",
+					"name": "playtest",
+					"type": "text",
+					"topic": "Kênh cho Tester: lịch playtest, bản thử và phiếu ghi.",
+					"private": true,
+					"overwrites": [
+						{ "target": "@everyone", "deny": ["VIEW_CHANNEL"] },
+						{ "target": "role_tester", "allow": ["VIEW_CHANNEL"] },
+						{ "target": "role_founder", "allow": ["VIEW_CHANNEL"] },
+						{ "target": "role_developer", "allow": ["VIEW_CHANNEL"] },
+						{ "target": "role_moderator", "allow": ["VIEW_CHANNEL"] },
+						{ "target": "@bot", "allow": ["VIEW_CHANNEL", "SEND_MESSAGES", "EMBED_LINKS"] }
+					]
+				}
+			]
+		},
+		{
+			"key": "cat_admin",
+			"name": "🔒 QUẢN TRỊ",
+			"private": true,
+			"overwrites": [
+				{ "target": "@everyone", "deny": ["VIEW_CHANNEL"] },
+				{ "target": "role_founder", "allow": ["VIEW_CHANNEL"] },
+				{ "target": "role_developer", "allow": ["VIEW_CHANNEL"] },
+				{ "target": "role_moderator", "allow": ["VIEW_CHANNEL"] },
+				{ "target": "@bot", "allow": ["VIEW_CHANNEL", "SEND_MESSAGES", "EMBED_LINKS"] }
+			],
+			"channels": [
+				{ "key": "ch_admin_log", "name": "admin-log", "type": "text", "private": true, "topic": "Cảnh báo AutoMod và nhật ký quản trị. Chỉ ban quản trị." },
+				{ "key": "ch_mod_chat", "name": "mod-chat", "type": "text", "private": true, "topic": "Trao đổi giữa các Moderator." },
+				{ "key": "ch_deploy_log", "name": "deploy-log", "type": "text", "private": true, "topic": "Nhật ký deploy của đội phát triển." }
+			]
+		}
+	],
+	"messages": {
+		"msg_welcome": {
+			"title": "Chào mừng bạn đến với UITERS! 🐼",
+			"description": "Mình là **Đậu Đậu**, linh vật panda của UIT và là người dẫn đường ở đây!\n\nUITERS SIMULATOR là game pixel-art về đời sống sinh viên UIT: dạo campus, gặp bạn bè, chơi bida, bóng bàn, cầu lông, piano và nhiều minigame khác ngay trên trình duyệt.\n\n1. Đọc **#rules** trước nhé.\n2. Xem **#how-to-play** để vào game.\n3. Chào mọi người ở **#introductions**: bạn tên gì, khóa nào, thích minigame nào?\n\nChúc bạn chơi vui! 🌱"
+		},
+		"msg_rules": {
+			"title": "Nội quy cộng đồng UITERS 📜",
+			"description": "1. **Tôn trọng mọi người.** Không xúc phạm, phân biệt, quấy rối hay công kích cá nhân.\n2. **Không spam, không lừa đảo.** Không quảng cáo, không gửi link lạ hay \"Nitro miễn phí\".\n3. **Nội dung lành mạnh.** Không nội dung 18+, bạo lực hay vi phạm pháp luật.\n4. **Giữ thông tin cá nhân.** Không đăng MSSV, số điện thoại, mật khẩu của mình hay của người khác.\n5. **Đúng kênh đúng chuyện.** Báo lỗi ở #bug-reports, góp ý ở #suggestions, rủ chơi ở #looking-for-game.\n6. **Chơi đẹp.** Không gian lận, không lợi dụng lỗi game; thấy lỗi thì báo cho đội phát triển.\n7. **Nghe Moderator.** Có thắc mắc cứ nhắn Moderator, mọi người luôn sẵn lòng giúp.\n\nVi phạm có thể bị nhắc nhở, xóa tin nhắn hoặc hạn chế quyền chat. Cảm ơn bạn đã giữ UITERS thật vui! 🐼"
+		},
+		"msg_guide": {
+			"title": "Bắt đầu chơi UITERS 🎮",
+			"description": "**Vào game**\n1. Mở https://uiters.vinci-048.tech trên máy tính hoặc điện thoại.\n2. Đăng nhập bằng tài khoản Google.\n3. Vào phòng UIT chung, hoặc tạo phòng riêng rồi gửi mã cho bạn bè.\n\n**Tìm bạn chơi:** đăng ở #looking-for-game kèm minigame và giờ chơi.\n**Gặp lỗi:** mở một bài ở #bug-reports, ghi thiết bị, trình duyệt, các bước gặp lỗi và ảnh chụp màn hình.\n**Góp ý:** mỗi ý tưởng một bài ở #suggestions.\n\nĐậu Đậu chờ bạn ở Sân cờ nha! 🌱"
+		}
+	},
+	"onboarding": {
+		"_note": "Written once, only to a server without onboarding. On the UITERS server an admin then added #bug-reports, #suggestions, #help and the voice category to the default channels and turned it on (Server Settings, 2026-12-12).",
+		"mode": 0,
+		"enabled": false,
+		"default_channels": ["ch_welcome", "ch_rules", "ch_announcements", "ch_patch_notes", "ch_guide", "ch_general", "ch_intro", "ch_student", "ch_moments", "ch_lfg"],
+		"prompts": [
+			{
+				"key": "prompt_who",
+				"title": "Bạn là ai?",
+				"type": "multiple_choice",
+				"single_select": true,
+				"required": false,
+				"in_onboarding": true,
+				"options": [
+					{ "key": "opt_uit_student", "title": "Sinh viên UIT", "emoji": "🎒", "roles": ["role_uit_student"] },
+					{ "key": "opt_alumni", "title": "Cựu sinh viên UIT", "emoji": "🏅", "roles": ["role_alumni"] },
+					{ "key": "opt_guest", "title": "Khách ngoài UIT", "description": "Bạn không học ở UIT? Vẫn chơi chung vui nhé!", "emoji": "👋", "roles": ["role_guest"] }
+				]
+			},
+			{
+				"key": "prompt_games",
+				"title": "Bạn thích minigame nào?",
+				"type": "multiple_choice",
+				"single_select": false,
+				"required": false,
+				"in_onboarding": true,
+				"options": [
+					{ "key": "opt_int_pool", "title": "Bida", "emoji": "🎱", "channels": ["ch_pool"] },
+					{ "key": "opt_int_pingpong", "title": "Bóng bàn", "emoji": "🏓", "channels": ["ch_pingpong"] },
+					{ "key": "opt_int_badminton", "title": "Cầu lông", "emoji": "🏸", "channels": ["ch_badminton"] },
+					{ "key": "opt_int_basketball", "title": "Bóng rổ", "emoji": "🏀", "channels": ["ch_basketball"] },
+					{ "key": "opt_int_football", "title": "Bóng đá", "emoji": "⚽", "channels": ["ch_football"] },
+					{ "key": "opt_int_piano", "title": "Piano", "emoji": "🎹", "channels": ["ch_piano"] },
+					{ "key": "opt_int_classroom", "title": "Lớp học", "emoji": "📚", "channels": ["ch_classroom"] }
+				]
+			},
+			{
+				"key": "prompt_pings",
+				"title": "Bạn muốn nhận thông báo nào?",
+				"type": "multiple_choice",
+				"single_select": false,
+				"required": false,
+				"in_onboarding": true,
+				"options": [
+					{ "key": "opt_ping_updates", "title": "Bản cập nhật game", "emoji": "📣", "roles": ["role_ping_updates"], "channels": ["ch_patch_notes"] },
+					{ "key": "opt_ping_tournament", "title": "Giải đấu", "emoji": "🏆", "roles": ["role_ping_tournament"], "channels": ["ch_tournament"] }
+				]
+			}
+		]
+	},
+	"automod": [
+		{
+			"key": "am_spam",
+			"name": "UITERS · Spam",
+			"trigger": "spam",
+			"alert_channel": "ch_admin_log",
+			"block_message": "Đậu Đậu đã chặn tin nhắn này vì trông giống spam. Nếu nhầm, nhắn Moderator nhé!",
+			"_why": "Discord's own spam classifier; no word list, so no Vietnamese false positives from us."
+		},
+		{
+			"key": "am_mentions",
+			"name": "UITERS · Mention spam",
+			"trigger": "mention_spam",
+			"mention_total_limit": 6,
+			"mention_raid_protection": true,
+			"alert_channel": "ch_admin_log",
+			"exempt_roles": ["role_founder", "role_developer", "role_moderator"],
+			"block_message": "Tin nhắn nhắc tên quá nhiều người nên Đậu Đậu tạm chặn. Hỏi Moderator nếu cần thông báo chung nhé!",
+			"_why": "Counts unique user and role mentions; 6 leaves room for tagging a few friends."
+		},
+		{
+			"key": "am_scam",
+			"name": "UITERS · Lừa đảo",
+			"trigger": "keyword",
+			"keywords": [
+				"free nitro", "free discord nitro", "nitro free", "nitro giveaway", "claim your nitro", "claim free nitro",
+				"steam gift giveaway", "free steam gift", "crypto giveaway", "double your crypto", "double your bitcoin",
+				"nitro miễn phí", "nitro mien phi", "tặng nitro", "tang nitro", "nhận nitro", "nhan nitro"
+			],
+			"regex": [
+				"(?i)\\b(?:d[il1|]scord|disc[o0]rd)[-_.]?(?:nitro|gifts?|airdrop|promo|give(?:away)?)\\.[a-z]{2,}",
+				"(?i)\\b(?:dlscord|d1scord|disc0rd|discorcl|dicsord|discrod|dsicord|disocrd|discordd|diiscord)\\.[a-z]{2,}",
+				"(?i)\\b(?:steamcommunlty|steamcomrnunity|stearncommunity|steamcommmunity|steancommunity|streamcommunity|steamcomunity|stemcommunity|steamcommunity-[a-z]+)\\.[a-z]{2,}"
+			],
+			"allow_list": ["discord.com", "discord.gg", "discord.gift", "discordapp.com", "discord.media", "steamcommunity.com", "steampowered.com"],
+			"alert_channel": "ch_admin_log",
+			"exempt_roles": ["role_founder", "role_developer", "role_moderator"],
+			"exempt_channels": ["ch_mod_chat", "ch_admin_log"],
+			"block_message": "Tin nhắn có dấu hiệu lừa đảo (Nitro/quà tặng giả) nên Đậu Đậu đã chặn. Nếu nhầm, nhắn Moderator nhé!",
+			"_why": "Whole phrases only (no wildcard), Vietnamese phrases in both spellings because Discord documents no accent folding; no short Vietnamese words, which could match ordinary chat. Lookalike domains only: the real discord/steam domains are on the allow list."
+		},
+		{
+			"key": "am_presets",
+			"name": "UITERS · Từ ngữ",
+			"trigger": "keyword_preset",
+			"create": false,
+			"presets": ["slurs", "sexual_content"],
+			"alert_channel": "ch_admin_log",
+			"_why": "Discord's preset lists are English; off until the moderators decide, to avoid blocking Vietnamese chat that happens to match."
+		}
+	],
+	"webhook": {
+		"channel": "ch_patch_notes",
+		"name": "Đậu Đậu",
+		"secret_file": "tools/discord/.webhook-patch-notes"
+	},
+	"events": [
+		{
+			"key": "ev_pool_weekly",
+			"name": "Giải bida hằng tuần",
+			"description": "Giải bida UIT 8-Ball mỗi tuần: đăng ký ở #tournaments, gặp nhau ở kênh thoại Tournament. Đậu Đậu cổ vũ hết mình! 🎱",
+			"channel": "ch_vc_tournament",
+			"weekday": "saturday",
+			"time": "20:00",
+			"duration_minutes": 90,
+			"time_zone": "Asia/Ho_Chi_Minh",
+			"repeat": "weekly",
+			"approved": false
+		},
+		{
+			"key": "ev_playtest_night",
+			"name": "Đêm playtest UITERS",
+			"description": "Cùng đội phát triển thử bản mới, báo lỗi và góp ý. Muốn tham gia thì nhắn Moderator để nhận role Beta Tester nha! 🧪",
+			"channel": "ch_vc_room_1",
+			"weekday": "friday",
+			"time": "20:00",
+			"duration_minutes": 120,
+			"time_zone": "Asia/Ho_Chi_Minh",
+			"repeat": "weekly",
+			"approved": false
+		}
+	],
+	"guild_proposals": {
+		"rules_channel": "ch_rules",
+		"public_updates_channel": "ch_mod_chat",
+		"system_channel": "ch_welcome"
+	}
+}

@@ -341,6 +341,10 @@ Chạy server theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 12 (hoặc trên bản
 - [ ] **Bạn bè thấy:** Thẻ SV → Discord → Bạn bè thấy → **Bật**; một người bạn bấm vào nhân vật của bạn thấy `@tên` và
       nút Chép (dán ra được đúng tên); người chưa là bạn không thấy; bấm **Tắt** thì bạn bè cũng không thấy nữa. Chưa
       liên kết thì dòng Discord có nút **Liên kết**, mở Cài đặt › Liên kết.
+- [ ] **Huy hiệu Discord (PD-107):** đã liên kết thì thẻ Discord có hàng **Huy hiệu Discord** với nút **Bật** → trang
+      Discord xin thêm quyền "role connections" → Ủy quyền bằng **đúng** tài khoản đã liên kết: một thông báo "Đã bật huy
+      hiệu Discord"; trên Discord, hồ sơ của bạn có mục UITERS SIMULATOR với năm học. Ủy quyền bằng tài khoản Discord
+      khác: game báo lý do, không bật. **Tắt**: một thông báo, mục UITERS trên Discord mất các giá trị.
 - [ ] **Điện thoại:** các nút bấm dễ bằng ngón tay; quay lại tab game sau khi Ủy quyền thì hàng đã cập nhật.
 
 Ma trận trình duyệt (đánh dấu khi đạt mục Liên kết và Tải lại):

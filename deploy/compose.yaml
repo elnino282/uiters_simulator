@@ -21,6 +21,8 @@ services:
       DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
       DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-}
+      # Huy hiệu Discord (PD-107): seals the stored refresh tokens. Empty: linking works, the badges stay off.
+      DISCORD_TOKEN_KEY: ${DISCORD_TOKEN_KEY:-}
     volumes:
       - ./current/server:/app:ro
       - ./data:/data

@@ -429,6 +429,7 @@ OAuth2 → Redirects (the owner adds it; a debug build accepts `http://localhost
 export DISCORD_LINK_ENABLED=1 DISCORD_CLIENT_ID=1580716894455857164
 export DISCORD_REDIRECT_URI=http://localhost:9081/api/auth/discord/callback
 read -rs DISCORD_CLIENT_SECRET && export DISCORD_CLIENT_SECRET
+export DISCORD_TOKEN_KEY="$(openssl rand -base64 32)"   # Huy hiệu Discord (PD-107); leave unset to test without it
 godot --headless --path game res://scenes/net/server_main.tscn -- --port 9090 --http-port 9081 --dev-login
 ```
 
@@ -446,6 +447,11 @@ It prints `NetServer: discord_link: on, HTTP callback port 9081`. Point a client
    **Discord** button and Bạn bè's **Mở Discord**.
 8. Two windows that are friends, in one room. Window 1: **Thẻ SV → Discord → Bạn bè thấy → Bật**. Window 2 clicks
    window 1's player: the card shows `@name` with **Chép**. **Tắt** in window 1, click again: the line is gone. A third window that is not a friend never sees it.
+9. Huy hiệu Discord (PD-107; the server line says `roles: on`). Linked, the card shows **Huy hiệu Discord** with **Bật**.
+   Bật opens Discord's page asking for "role connections" too; approve with the same Discord account: a toast "Đã bật
+   huy hiệu Discord", and the row says it is on. On the Discord server, the user's profile → the UITERS app shows the
+   values (after `tools/discord/role_metadata.mjs --apply`). Approve with another Discord account instead: the row
+   says so and nothing is stored. **Tắt**: a toast, and the values disappear from Discord.
 
 Troubleshooting:
 
@@ -457,4 +463,5 @@ Troubleshooting:
 | Nothing opens on Kết nối | The browser blocked the pop-up: press **Mở lại trang Discord** |
 | "Phiên liên kết đã hết hạn hoặc đã được dùng" | More than 10 minutes, a newer request, Hủy, a server restart, or the tab was reloaded |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 21 (PD-082): reload the page |
+| The game asks to reload for a new version | An older Web build against protocol 22 (PD-082): reload the page |
+| No Huy hiệu Discord row | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |

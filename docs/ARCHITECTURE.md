@@ -232,6 +232,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days and the expired sessions (DATA-04) |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
+| `ServerDiscordRoles` | Huy hiệu Discord (PD-107): the only writer of `discord_role_sync`; seals refresh tokens (`DiscordTokenVault`), pushes role connections, sweeps for changed values |
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
 characters; `NetServer` sends an account whose connection ended in a shared room back to it for 30 s while it has a
@@ -320,6 +321,18 @@ sequenceDiagram
   `enabled: false`, the row is greyed and the callback answers 503; nothing else changes.
 - **Logs.** One JSON line per operation (`discord_link`, `result`, `ms`) and a counter line every 10 minutes; never a
   code, state, verifier, token, secret or Discord ID.
+- **Huy hiệu Discord (PD-107).** With `DISCORD_TOKEN_KEY` set, the status adds `roles_available` (linked) and `roles`,
+  and the Discord card shows a Huy hiệu Discord row. Bật sends `_discord_roles(true)`: the same transaction with
+  `roles`, an authorize URL with `identify role_connections.write`, and a callback that must bring the linked Discord
+  account (else `WRONG_ACCOUNT`). Its refresh token is not revoked: `ServerDiscordRoles` seals it (`DiscordTokenVault`:
+  AES-256-CBC + HMAC-SHA256 under keys derived from the env key, `key_id` names the key) into `discord_role_sync` and
+  pushes at once. Every 60 s it reads up to 20 rows not looked at for 10 minutes (`checked_at`) and pushes those whose
+  `DiscordRules.role_values` changed (`year`, `graduated`, `drl`, `best_elo`, `first_played`; ĐRL alone at most once a
+  day), 2 at a time: refresh grant, then `PUT /users/@me/applications/{id}/role-connection`, then the rotated token is
+  sealed back (never into a row that was removed meanwhile: it is revoked instead). Tắt (`_discord_roles(false)`), Ngắt
+  kết nối and account deletion remove the row first, then push an empty connection and revoke the grant. A refresh
+  Discord refuses (the member removed the app) turns the row off and tells the owner. Logs say `discord_roles` and the
+  outcome only. The five metadata records are registered by `tools/discord/role_metadata.mjs`.
 
 **Friends (PD-058).** `NetFriends` carries list, request, answer and removal RPCs; `ServerFriends` applies
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
@@ -387,10 +400,11 @@ player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng
 line (`ShootoutResult.challenge_line`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **9**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`SCHEMA_VERSION` is **10**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
-expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105). Multi-row writes go through `transaction()`.
+expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105),
+`discord_role_sync` (Huy hiệu Discord: a sealed refresh token per opted-in player, what was last sent; PD-107). Multi-row writes go through `transaction()`.
 `open()` turns on `PRAGMA secure_delete`, so deleted rows (a deleted account's name and student number) are overwritten in the file.
 A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock another connection holds; a
 round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05).
@@ -863,6 +877,7 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
 - Its job `assets`, also required, runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
   --check`, `tools/art/build_asset_index.py --check`, `tools/midi_to_beatmap.py --check`, the `tools/audio/*.py
   --check` generators, `tools/check_questions.py --check` and `python -m unittest discover -s tests` (root `tests/`, including `test_android_export.py` and `test_web_shell.py`).
+  The same job runs the Discord tools' tests, `node --test tools/discord/test/*.test.mjs` (PD-106; no npm package needed).
 - **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) for `v*`
   tags or by hand and keeps it as an artifact; it deploys nothing.
 

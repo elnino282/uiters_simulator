@@ -25,11 +25,14 @@ extends RefCounted
 ## discord_linked_at, discord_visible)`: the Discord account a player linked (OAuth2 scope identify), one per player and
 ## one player per Discord account (UNIQUE). No Discord token is stored; `discord_visible` is 0 (hidden) until the player
 ## shows it.
+## Schema 10 (PD-107) adds `discord_role_sync(player_id, refresh_sealed, key_id, enabled_at, last_push_at, checked_at,
+## last_values_json, failures)`: the players who turned on Huy hiệu Discord, with their Discord refresh token sealed by
+## DiscordTokenVault (never in clear) and what was last sent to Discord.
 ## Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 9
+const SCHEMA_VERSION := 10
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
@@ -168,8 +171,19 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		discord_display_name TEXT NOT NULL DEFAULT '',
 		discord_linked_at INTEGER NOT NULL,
 		discord_visible INTEGER NOT NULL DEFAULT 0)""")
-	# A server older than schema 9 (a rollback) deletes accounts without this table: drop what it left behind.
+	_exec("""CREATE TABLE IF NOT EXISTS discord_role_sync (
+		player_id INTEGER PRIMARY KEY REFERENCES players(id),
+		refresh_sealed TEXT NOT NULL,
+		key_id TEXT NOT NULL,
+		enabled_at INTEGER NOT NULL,
+		last_push_at INTEGER NOT NULL DEFAULT 0,
+		checked_at INTEGER NOT NULL DEFAULT 0,
+		last_values_json TEXT NOT NULL DEFAULT '',
+		failures INTEGER NOT NULL DEFAULT 0)""")
+	# A server older than schema 9 or 10 (a rollback) deletes accounts and unlinks without these tables: drop what it
+	# left behind.
 	_exec("DELETE FROM discord_links WHERE player_id IN (SELECT id FROM players WHERE google_sub LIKE ?)", [DELETED + "%"])
+	_exec("DELETE FROM discord_role_sync WHERE player_id NOT IN (SELECT player_id FROM discord_links)")
 	return true
 
 
@@ -177,8 +191,8 @@ func open(path: String = DEFAULT_PATH) -> bool:
 ## Schema 2 → 3 (G6b) only adds the scores table and 3 → 4 (G9) the rating, match and friendship tables (created in
 ## open()). 4 → 5 (G12) adds the players columns mssv, drl_total and last_login; the ledger table is created in open().
 ## 5 → 6 (PD-084) adds the players columns chat_muted_until and banned_until; blocks and reports are created in open().
-## 6 → 7 (PD-088) only adds the sessions table, 7 → 8 (PD-096) the piano_letters table and 8 → 9 (PD-105) the
-## discord_links table (created in open()).
+## 6 → 7 (PD-088) only adds the sessions table, 7 → 8 (PD-096) the piano_letters table, 8 → 9 (PD-105) the
+## discord_links table and 9 → 10 (PD-107) the discord_role_sync table (created in open()).
 func _migrate() -> void:
 	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
 	if schema_version() < 2 and not columns.has("progress_json"):
@@ -285,6 +299,7 @@ func delete_account(id: int, now: int) -> bool:
 		for sql: String in ["DELETE FROM sessions WHERE player_id = ?", "DELETE FROM scores WHERE player_id = ?",
 				"DELETE FROM ratings WHERE player_id = ?", "DELETE FROM drl_events WHERE player_id = ?",
 				"DELETE FROM friendships WHERE ? IN (user_a, user_b)", "DELETE FROM discord_links WHERE player_id = ?",
+				"DELETE FROM discord_role_sync WHERE player_id = ?",
 				"DELETE FROM piano_letters WHERE ? IN (from_account, to_account)",
 				"DELETE FROM blocks WHERE blocker = ?" if held else "DELETE FROM blocks WHERE ? IN (blocker, blocked)"]:
 			if not _exec(sql, [id]):
@@ -826,7 +841,9 @@ func discord_owner(discord_id: String) -> int:
 
 
 func discord_unlink(player_id: int) -> bool:
-	return _exec("DELETE FROM discord_links WHERE player_id = ?", [player_id])
+	return transaction(func() -> bool:
+		return _exec("DELETE FROM discord_role_sync WHERE player_id = ?", [player_id]) \
+				and _exec("DELETE FROM discord_links WHERE player_id = ?", [player_id]))
 
 
 ## Whether the player's friends see the linked Discord account on the mini card (PD-105). False without a link.
@@ -864,3 +881,63 @@ func _select(sql: String, bindings: Array = []) -> Array:
 	if not _exec(sql, bindings):
 		return []
 	return (_db.get(&"query_result") as Array).duplicate(true)
+
+
+# --- Huy hiệu Discord (PD-107) ---
+
+## Turns the sync on for a linked player, with its sealed refresh token. Starts with nothing sent, so the first sweep
+## pushes. False without a link.
+func discord_roles_enable(player_id: int, sealed: String, key_id: String, at: int) -> bool:
+	if discord_of(player_id).is_empty():
+		return false
+	return _exec("""INSERT INTO discord_role_sync (player_id, refresh_sealed, key_id, enabled_at) VALUES (?, ?, ?, ?)
+			ON CONFLICT(player_id) DO UPDATE SET refresh_sealed = excluded.refresh_sealed, key_id = excluded.key_id,
+			enabled_at = excluded.enabled_at, last_push_at = 0, checked_at = 0, last_values_json = '', failures = 0""",
+			[player_id, sealed, key_id, at])
+
+
+## {refresh_sealed, key_id, enabled_at, last_push_at, checked_at, last_values_json, failures}, or {} when the sync is
+## off.
+func discord_roles_of(player_id: int) -> Dictionary:
+	var rows := _select("""SELECT refresh_sealed, key_id, enabled_at, last_push_at, checked_at, last_values_json, failures
+			FROM discord_role_sync WHERE player_id = ?""", [player_id])
+	return rows[0] if not rows.is_empty() else {}
+
+
+## Replaces the refresh token Discord rotated. Never creates a row: a sync turned off meanwhile stays off.
+func discord_roles_set_token(player_id: int, sealed: String) -> bool:
+	_exec("UPDATE discord_role_sync SET refresh_sealed = ? WHERE player_id = ?", [sealed, player_id])
+	return not discord_roles_of(player_id).is_empty()
+
+
+## Records a push Discord accepted (`ok`) or one that failed (tried again after the gap).
+func discord_roles_pushed(player_id: int, values_json: String, at: int, ok: bool) -> void:
+	if ok:
+		_exec("""UPDATE discord_role_sync SET last_values_json = ?, last_push_at = ?, checked_at = ?, failures = 0
+				WHERE player_id = ?""", [values_json, at, at, player_id])
+	else:
+		_exec("UPDATE discord_role_sync SET checked_at = ?, failures = failures + 1 WHERE player_id = ?", [at, player_id])
+
+
+## The sweep looked at the player's values at `at` and found nothing to send.
+func discord_roles_checked(player_id: int, at: int) -> void:
+	_exec("UPDATE discord_role_sync SET checked_at = ? WHERE player_id = ?", [at, player_id])
+
+
+func discord_roles_clear(player_id: int) -> bool:
+	return _exec("DELETE FROM discord_role_sync WHERE player_id = ?", [player_id])
+
+
+## Players last looked at at or before `before`, the longest waiting first, at most `limit`.
+func discord_roles_due(before: int, limit: int) -> Array[int]:
+	var out: Array[int] = []
+	for row: Dictionary in _select("""SELECT player_id FROM discord_role_sync WHERE checked_at <= ?
+			ORDER BY checked_at, player_id LIMIT ?""", [before, limit]):
+		out.append(int(row.player_id))
+	return out
+
+
+## The highest versus rating of `player_id` in any game, or 0 before its first rated match.
+func best_rating(player_id: int) -> int:
+	var rows := _select("SELECT MAX(rating) AS best FROM ratings WHERE player_id = ?", [player_id])
+	return int(rows[0].best) if not rows.is_empty() and rows[0].best != null else 0

@@ -227,6 +227,19 @@ Then re-activate the live release (section 5, step 2). `docker logs uiters-serve
 match one listed in the Developer Portal → OAuth2 → Redirects exactly. To turn it off, set `DISCORD_LINK_ENABLED=` and
 re-activate: the Settings row greys out and the game is otherwise unchanged.
 
+**Huy hiệu Discord (PD-107).** Add a key made on the VPS (never copied anywhere else) and re-activate:
+
+```
+DISCORD_TOKEN_KEY=<the output of: openssl rand -base64 32>
+```
+
+The start line then says `roles: on`. Once, from the Mac: `node tools/discord/role_metadata.mjs` (dry-run), then
+`--apply`, which registers the five values on the application. In the Developer Portal → General Information set the
+Linked Roles Verification URL to `https://uiters.vinci-048.tech/` (the player turns the badges on in the game). Then in
+the Discord server, Server Settings → Roles → a role → Links → add the UITERS requirement. Changing or losing the key
+turns every player's badges off (their stored tokens no longer open); they press Bật again. Removing the key keeps
+linking and turns the badges off.
+
 **Check before going live.** A release build accepts only an `https://` redirect, so the staging tunnel
 (`deploy/ctl.sh tunnel`, `http://localhost:8060`) cannot finish a link. Check the whole flow locally first
 ([NETWORK_DEV.md](NETWORK_DEV.md) §12), deploy with `DISCORD_LINK_ENABLED` empty, check the game as usual, then turn it on.
@@ -243,6 +256,20 @@ kết đã hết hạn" and the player presses Thử lại.
 answers `{"http":"ok","discord":"on"}`. Every 10 minutes the server logs a `discord_link_stats` line (started, linked,
 failed by reason, p95 time).
 
-**Rollback.** `deploy/ctl.sh rollback` is safe: an older build ignores the `discord_links` table and the env vars (its
-Settings has no row); `activate.sh` backed the database up before the release. If an older build deletes an account,
-the next newer start removes that account's leftover link.
+**Rollback.** `deploy/ctl.sh rollback` is safe: an older build ignores the `discord_links` and `discord_role_sync`
+tables and the env vars (its Settings has no row); `activate.sh` backed the database up before the release. If an older
+build deletes an account or unlinks, the next newer start removes the leftover link and badge rows. Badges stay on
+Discord as last pushed until the newer build runs again.
+
+## 10. Discord community server and patch notes (PD-106)
+
+The UITERS Discord server is set up with `tools/discord/setup.mjs` from `tools/discord/config.json`: a dry-run by
+default, create-only and idempotent; it needs a bot token in `tools/discord/.env` on the Mac, never on the VPS. Bot
+permissions, flags, manual steps and troubleshooting: [tools/discord/README.md](../tools/discord/README.md).
+
+**Patch notes.** After `activate.sh` succeeds (live, health check passed, no rollback) `deploy/deploy.sh` runs
+`tools/discord/patch_note.mjs` for a CI-passed deploy (not `--skip-ci`). It reads the live release's commit from
+`current/CI` before the upload and lists the pull requests merged since then; `UITERS_PATCH_NOTES=<file>` adds an
+opening paragraph. The webhook URL is `DISCORD_PATCH_WEBHOOK_URL` in `tools/discord/.env` on the Mac; without it the
+step prints a warning. One note per commit SHA (ledger `~/.config/uiters/discord_patch_notes.json`). A failure prints
+`== patch note not sent (the release is live)` and the deploy still succeeds; `deploy/ctl.sh rollback` sends nothing.

@@ -4,7 +4,8 @@ extends RefCounted
 ## (NetClient), opens the pages in the browser and shows what the server answers (DiscordLinkState). Nothing about the
 ## link is kept on the device: every login brings the status again. Tham gia and the Bạn bè tab's Mở Discord open the
 ## community invite (the title screen's Discord button does it there). Thẻ SV shows the link with its Bạn bè thấy
-## Bật/Tắt, or Liên kết, which opens Cài đặt › Liên kết (PR 2).
+## Bật/Tắt, or Liên kết, which opens Cài đặt › Liên kết (PR 2). Huy hiệu Discord's Bật asks for an authorize URL like
+## a link; its Tắt waits for the status (PD-107).
 
 ## Seconds a press waits for the server before the row says it got no answer.
 const ANSWER_SECONDS := 15.0
@@ -85,6 +86,20 @@ func _on_action(action: String) -> void:
 		DiscordLinkState.SEND_UNLINK:
 			if net.request_discord_unlink():
 				_wait_answer()
+			else:
+				link.set_offline()
+		DiscordLinkState.SEND_ROLES_ON:
+			if net.request_discord_roles(true):
+				_wait_answer()
+			else:
+				link.set_offline()
+		DiscordLinkState.SEND_ROLES_OFF:
+			if net.request_discord_roles(false):
+				var tree := Engine.get_main_loop() as SceneTree
+				if tree != null:
+					tree.create_timer(ANSWER_SECONDS).timeout.connect(func() -> void:
+						if link.roles_timed_out():
+							_show())
 			else:
 				link.set_offline()
 	_show()

@@ -11,10 +11,11 @@ extends RefCounted
 ## 20 added `_discord_visibility` (Thẻ SV Hiện/Ẩn, PD-105 PR 2).
 ## 21 added the server's `_keepalive` (NET-13) and `_taken_over` (NET-07) on NetLobby; RemotePlayer.net_position is
 ## replicated on change (NET-11).
+## 22 added `_discord_roles` (Huy hiệu Discord, PD-107).
 
-const VERSION := 21
+const VERSION := 22
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "e88a4642a1835431"
+const RPC_FINGERPRINT := "dd0dc603e6640d99"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

@@ -1078,6 +1078,39 @@ theme_type_variation = &"OnlinePrimary"
 text = "Kết nối"
 script = ExtResource("8_touch_hit")
 
+[node name="DiscordRolesRow" type="HBoxContainer" parent="Settings/LinkedInfo/DiscordCard/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Text" type="VBoxContainer" parent="Settings/LinkedInfo/DiscordCard/Rows/DiscordRolesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Settings/LinkedInfo/DiscordCard/Rows/DiscordRolesRow/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Huy hiệu Discord"
+
+[node name="DiscordRolesState" type="Label" parent="Settings/LinkedInfo/DiscordCard/Rows/DiscordRolesRow/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = ""
+autowrap_mode = 3
+
+[node name="DiscordRoles" type="Button" parent="Settings/LinkedInfo/DiscordCard/Rows/DiscordRolesRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlinePrimary"
+text = "Bật"
+script = ExtResource("8_touch_hit")
+
 [node name="DiscordHint" type="Label" parent="Settings/LinkedInfo/DiscordCard/Rows"]
 unique_name_in_owner = true
 visible = false

@@ -109,6 +109,7 @@ Run from the repository root. If `godot` is not on PATH, ask for or locate the G
 the `_console.exe` variant, so headless output is captured); never download another version.
 - **Python** (CI `assets`): `tools/run_python_checks.sh` is the authoritative list: `python tools/validate_repo.py`, the
   generators' `--check` and `python -m unittest discover -s tests -v`.
+- **Node** (CI `assets`, the Discord tools): `cd tools/discord && npm test` (no `npm ci` needed for the tests).
 - **Godot** (CI `headless`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
   `game/tests/suites.txt` in order: the import (`--editor --quit`), the smoke run, the Web export check, every suite
   and the builder freshness checks. It fails a check on a non-zero exit, a `SCRIPT ERROR` or a suite without its

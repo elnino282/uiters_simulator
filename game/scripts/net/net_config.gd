@@ -8,7 +8,8 @@ extends RefCounted
 ## below) and `--dev-login`, which lets players log in with a bare name and is ignored in a release build.
 ## Discord linking (PD-105): `--http-port <n>` opens the HTTP callback port (0 or absent: closed); the Discord app comes
 ## from the environment, never from the command line, where `ps` would show the secret: DISCORD_LINK_ENABLED ("1"
-## turns it on), DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI.
+## turns it on), DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, and for Huy hiệu Discord (PD-107)
+## DISCORD_TOKEN_KEY (32 random bytes, base64: without it linking works and the badges stay off).
 
 const SETTING := "uiters/network/server_url"
 const DEFAULT_URL := "ws://127.0.0.1:9080"
@@ -21,7 +22,8 @@ const SAME_ORIGIN_PATH := "/ws"
 const CLIENT_ID_SETTING := "uiters/auth/google_client_id"
 ## The permanent invite to the UITERS Community Discord server. Public.
 const DISCORD_INVITE_SETTING := "uiters/community/discord_invite_url"
-const DISCORD_ENV := ["DISCORD_LINK_ENABLED", "DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_REDIRECT_URI"]
+const DISCORD_ENV := ["DISCORD_LINK_ENABLED", "DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_REDIRECT_URI",
+		"DISCORD_TOKEN_KEY"]
 
 
 ## The server URL for this run.
@@ -118,12 +120,13 @@ static func discord_env() -> Dictionary:
 
 
 ## Checks the Discord configuration (`env` as discord_env() returns it): {enabled, reason, client_id, client_secret,
-## redirect_uri}. `reason` says why linking is off and never contains a value. A plain-http redirect is accepted only
+## redirect_uri, token_key} (ServerDiscord checks token_key). `reason` says why linking is off and never contains a value. A plain-http redirect is accepted only
 ## for localhost in a debug build.
 static func discord_config(env: Dictionary, is_release: bool = OS.has_feature("template_release")) -> Dictionary:
 	var out := {"enabled": false, "reason": "", "client_id": str(env.get("DISCORD_CLIENT_ID", "")).strip_edges(),
 			"client_secret": str(env.get("DISCORD_CLIENT_SECRET", "")).strip_edges(),
-			"redirect_uri": str(env.get("DISCORD_REDIRECT_URI", "")).strip_edges()}
+			"redirect_uri": str(env.get("DISCORD_REDIRECT_URI", "")).strip_edges(),
+			"token_key": str(env.get("DISCORD_TOKEN_KEY", "")).strip_edges()}
 	var redirect := str(out.redirect_uri)
 	var local := redirect.begins_with("http://localhost:") or redirect.begins_with("http://127.0.0.1:")
 	if str(env.get("DISCORD_LINK_ENABLED", "")).strip_edges() != "1":

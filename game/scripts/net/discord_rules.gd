@@ -4,7 +4,7 @@ extends RefCounted
 ## callback page. Shared by the server (ServerDiscord, HttpCallbackServer) and the Settings page.
 
 enum Refusal { NONE, NOT_LOGGED_IN, DISABLED, RATE_LIMITED, BUSY, STATE_INVALID, CANCELLED, DENIED, ALREADY_LINKED,
-		DISCORD_BUSY, DISCORD_UNAVAILABLE, DISCORD_ERROR, BAD_REQUEST }
+		DISCORD_BUSY, DISCORD_UNAVAILABLE, DISCORD_ERROR, BAD_REQUEST, NOT_LINKED, WRONG_ACCOUNT, GRANT_REVOKED }
 
 ## What happened, as the status push names it (`event`).
 const EVENT_LINKED := "linked"
@@ -15,6 +15,8 @@ const EVENT_CANCELLED := "cancelled"
 const EVENT_PROCESSING := "processing"
 ## The owner changed who sees the link (PR 2): no notice, the row follows `visible`.
 const EVENT_VISIBILITY := "visibility"
+## Huy hiệu Discord (PD-107) was turned on (this op) or off: the row follows `roles`.
+const EVENT_ROLES := "roles"
 
 ## Seconds a link transaction waits for Discord's callback.
 const TRANSACTION_SECONDS := 600
@@ -32,7 +34,22 @@ const REFUSAL_TEXT := {
 	Refusal.DISCORD_UNAVAILABLE: "Không kết nối được tới Discord. Thử lại sau ít phút.",
 	Refusal.DISCORD_ERROR: "Discord trả về dữ liệu không hợp lệ. Thử lại sau.",
 	Refusal.BAD_REQUEST: "Đường dẫn liên kết không hợp lệ. Quay lại game và bấm Kết nối lần nữa.",
+	Refusal.NOT_LINKED: "Cần liên kết Discord trước khi bật huy hiệu.",
+	Refusal.WRONG_ACCOUNT: "Bạn vừa đồng ý bằng một tài khoản Discord khác tài khoản đã liên kết. Đăng nhập đúng tài khoản rồi thử lại.",
+	Refusal.GRANT_REVOKED: "Discord đã thu hồi quyền huy hiệu của UITERS nên huy hiệu đã tắt. Bật lại nếu muốn.",
 }
+
+## Huy hiệu Discord (PD-107): the five values a player's Discord roles can require, as registered by
+## tools/discord/role_metadata.mjs (keys and types must match it).
+const ROLE_YEAR := "year"
+const ROLE_GRADUATED := "graduated"
+const ROLE_DRL := "drl"
+const ROLE_BEST_ELO := "best_elo"
+const ROLE_FIRST_PLAYED := "first_played"
+const ROLE_PLATFORM := "UITERS SIMULATOR"
+## Seconds between two pushes of one player; a change of ĐRL alone waits a day.
+const ROLE_PUSH_GAP := 600
+const ROLE_DRL_GAP := 86400
 
 
 static func refusal_text(reason: Refusal) -> String:
@@ -50,3 +67,25 @@ static func clean_name(value: Variant) -> String:
 	if not value is String:
 		return ""
 	return (value as String).strip_edges().left(32)
+
+
+## The metadata of a player (Discord takes every value as a string): the school year and graduation follow
+## DrlRules, `first_played` is the account's creation as ISO 8601.
+static func role_values(drl: int, best_elo: int, created_at: int) -> Dictionary:
+	return {ROLE_YEAR: str(DrlRules.year_of(drl)), ROLE_GRADUATED: "1" if DrlRules.graduated(drl) else "0",
+			ROLE_DRL: str(maxi(drl, 0)), ROLE_BEST_ELO: str(maxi(best_elo, 0)),
+			ROLE_FIRST_PLAYED: Time.get_datetime_string_from_unix_time(maxi(created_at, 0)) + "Z"}
+
+
+## Whether `values` should go to Discord now: never sent, a change but ĐRL after ROLE_PUSH_GAP, ĐRL alone after
+## ROLE_DRL_GAP.
+static func role_push_due(last: Dictionary, values: Dictionary, last_push_at: int, now: int) -> bool:
+	if last.is_empty():
+		return true
+	if last == values:
+		return false
+	var since := now - last_push_at
+	for key: String in values:
+		if key != ROLE_DRL and str(last.get(key, "")) != str(values[key]):
+			return since >= ROLE_PUSH_GAP
+	return since >= ROLE_DRL_GAP

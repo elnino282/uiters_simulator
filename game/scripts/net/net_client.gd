@@ -696,6 +696,13 @@ func request_discord_visibility(visible: bool) -> bool:
 	return is_online()
 
 
+## Huy hiệu Discord on (the server answers with an authorize URL) or off (PD-107).
+func request_discord_roles(on: bool) -> bool:
+	if is_online():
+		lobby.request_discord_roles(on)
+	return is_online()
+
+
 func _on_discord_status(status_json: String) -> void:
 	var status: Variant = JSON.parse_string(status_json)
 	if status is Dictionary:
