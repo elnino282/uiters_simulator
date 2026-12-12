@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -13,7 +14,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from validate_repo import DIRECTORIES, LEGACY, REQUIRED, checked_path, validate
+from validate_repo import DIRECTORIES, LEGACY, REQUIRED, SQLITE_BIN, SQLITE_SUMS, checked_path, validate
 
 
 class ValidationTests(unittest.TestCase):
@@ -30,6 +31,15 @@ class ValidationTests(unittest.TestCase):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, destination)
         self.manifest = json.loads((self.root / "docs/art/manifests/uit_gate.json").read_text())
+        # A stand-in for the godot-sqlite binaries (one binary, one text file) and their checksum file.
+        self.sqlite = self.root / SQLITE_BIN
+        (self.sqlite / "lib.framework/Resources").mkdir(parents=True)
+        lib, plist = b"\0lib\r\n", b"<plist>\n</plist>\n"
+        (self.sqlite / "lib.so").write_bytes(lib)
+        (self.sqlite / "lib.framework/Resources/Info.plist").write_bytes(plist)
+        lib_sum, plist_sum = hashlib.sha256(lib).hexdigest(), hashlib.sha256(plist).hexdigest()
+        (self.root / SQLITE_SUMS).write_text(f"# comment\n{lib_sum}  {SQLITE_BIN}/lib.so\n"
+                                             f"{plist_sum}  {SQLITE_BIN}/lib.framework/Resources/Info.plist\n")
 
     def save(self, data=None):
         data = self.manifest if data is None else data
@@ -158,6 +168,25 @@ class ValidationTests(unittest.TestCase):
         presets.write_text(text.replace('name="Web Hosted"', 'name="Web Elsewhere"'), encoding="utf-8")
         self.assert_error("missing export preset Web Hosted")
 
+
+    def test_sqlite_binaries_match_their_checksums(self):
+        (self.sqlite / "lib.so").write_bytes(b"\0changed")
+        self.assert_error(f"{SQLITE_BIN}/lib.so: SHA-256 differs from {SQLITE_SUMS}")
+
+    def test_sqlite_binaries_unlisted_or_missing(self):
+        (self.sqlite / "extra.dll").write_bytes(b"\0")
+        (self.sqlite / "lib.so").unlink()
+        self.assert_error(f"{SQLITE_BIN}/extra.dll: not listed in {SQLITE_SUMS}")
+        self.assert_error(f"{SQLITE_BIN}/lib.so: listed in {SQLITE_SUMS} but missing")
+
+    def test_sqlite_checksums_of_text_files_ignore_crlf_and_bad_lines_fail(self):
+        (self.sqlite / "lib.framework/Resources/Info.plist").write_bytes(b"<plist>\r\n</plist>\r\n")
+        self.assertEqual(validate(self.root), [])
+        sums = self.root / SQLITE_SUMS
+        sums.write_text(sums.read_text() + "not a checksum line\n")
+        self.assert_error(f"{SQLITE_SUMS}:4: expected")
+        (self.root / SQLITE_SUMS).unlink()
+        self.assert_error(f"missing file or wrong case: {SQLITE_SUMS}")
 
 if __name__ == "__main__":
     unittest.main()

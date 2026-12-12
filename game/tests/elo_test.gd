@@ -30,6 +30,12 @@ func _test_rules() -> void:
 	var left: Array = EloRules.team_deltas([1200, 1200], [1200, 1200], 0, [false, true], [false, false], 32)
 	check(left[0] == [16, -16] and left[1] == [-16, -16], "A player who left loses even when its team wins (%s)" % [left])
 	check(is_equal_approx(EloRules.mean([1000, 1400]), 1200.0), "The mean of a team")
+	# SEC-L5: K halves for each rated match against the same opponents in the last day.
+	check_eq([0, 1, 2, 3, 5, 6, 40].map(func(n: int) -> int: return EloRules.repeat_k(32, n)), [32, 16, 8, 4, 1, 0, 0],
+			"Repeated opponents: K is 32, then 16, 8, 4… and 0 from the seventh match of the day")
+	check(EloRules.repeat_k(32, -1) == 32, "No earlier match keeps K")
+	check(EloRules.team_deltas([1200], [1200], 0, [false], [false], EloRules.repeat_k(32, 2))[0] == [4],
+			"The third match of the day between two equal players moves 4 points instead of 16")
 
 
 func _test_store() -> void:
@@ -75,6 +81,15 @@ func _test_store() -> void:
 	players[1].won = true
 	store.record_match(info.merged({"winner": 1, "ended_at": 1500}, true), players)
 	check_eq(store.rating_row(an, GAME, 1200), {"rating": 1201, "wins": 1, "losses": 1}, "A second match adds to the wins and losses")
+	var binh_only: Array[int] = [binh]
+	var chi_only: Array[int] = [chi]
+	var nobody: Array[int] = []
+	check(store.rated_meetings(an, binh_only, GAME, 0) == 2 and store.rated_meetings(binh, [an] as Array[int], GAME, 0) == 2,
+			"Both rated matches of An and Bình count as meetings, from either side (SEC-L5)")
+	check(store.rated_meetings(an, binh_only, GAME, 1300) == 1, "Only those that ended since the time asked")
+	check(store.rated_meetings(an, chi_only, GAME, 0) == 0 and store.rated_meetings(an, nobody, GAME, 0) == 0,
+			"Another opponent, or none, has no meetings")
+	check(store.rated_meetings(an, binh_only, "other_game", 0) == 0, "Nor another game")
 	var unrated: Array[Dictionary] = [{"player_id": chi, "team": 0, "seat": 0, "left": false, "rating_before": 1200, "rating_after": 1200, "won": true}]
 	check(store.record_match(info.merged({"rated": false, "mode": "online_2v2"}, true), unrated) > 0 and store.match_count() == 3, "An unrated match is kept in the history")
 	check(store.rating_rank(chi, GAME) == 0 and store.rating(chi, GAME, 1200) == 1200, "but changes no rating")
@@ -98,4 +113,8 @@ func _test_store() -> void:
 	store._exec("DROP TRIGGER no_drl")
 	check(store.record_match(info, players) > 0 and store.match_count() == 4, "The next match is saved")
 	check(store.add_drl_event(an, "test", "1", 5, 1, 1000) and store.drl_total(an) == 5, "and the next award")
+	var unrated_pair: Array[Dictionary] = [{"player_id": an, "team": 0, "seat": 0, "left": false, "rating_before": 1216, "rating_after": 1216, "won": true},
+		{"player_id": chi, "team": 1, "seat": 1, "left": false, "rating_before": 1200, "rating_after": 1200, "won": false}]
+	store.record_match(info.merged({"rated": false, "mode": "online_2v2"}, true), unrated_pair)
+	check(store.rated_meetings(an, chi_only, GAME, 0) == 0, "An unrated match is not a meeting")
 	store.close()

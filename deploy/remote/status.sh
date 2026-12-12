@@ -17,7 +17,8 @@ fi
 echo
 compose ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
 echo
-docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' $(compose ps -q)
+mapfile -t ids < <(compose ps -q)
+docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' "${ids[@]}"
 echo
 echo "releases:"; list_releases | sed 's/^/  /'
 echo "backups (newest 5):"

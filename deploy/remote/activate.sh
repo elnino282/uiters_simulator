@@ -10,8 +10,9 @@ source "$(dirname "$0")/common.sh"
 lock
 
 ver="${1:?usage: activate.sh <version>}"
+check_release_name "$ver"
 [[ -d "$APP_DIR/releases/$ver" ]] || die "no release $ver"
-mkdir -p "$APP_DIR/data" "$APP_DIR/backups"
+private_dirs
 prev="$(current_release)"
 
 # OPS-03: the live server (ServerMaintenance) reads data/maintenance.json every 5 seconds: it tells every player and
@@ -62,7 +63,7 @@ purge_cdn
 
 # Daily DB backup at 03:00 (user crontab, idempotent).
 cron_line="0 3 * * * bash $APP_DIR/current/deploy/remote/backup.sh daily >> $APP_DIR/backups/backup.log 2>&1"
-if ! crontab -l 2>/dev/null | grep -qF "deploy/remote/backup.sh daily"; then
+if ! grep -qF "deploy/remote/backup.sh daily" <<<"$(crontab -l 2>/dev/null || true)"; then
 	(crontab -l 2>/dev/null || true; echo "$cron_line") | crontab -
 	log "installed daily backup cron"
 fi

@@ -6,6 +6,9 @@ name: uiters
 
 # Every image is pinned by digest (the tag stays for readers); a digest is bumped by hand, on purpose (docs/DEPLOYMENT.md
 # §1). Each container keeps at most 3 × 10 MB of logs (the privacy page promises 30 MB), whatever the daemon's default.
+# SEC-L8: every container runs without root, capabilities or new privileges, on a read-only root filesystem, with a
+# process limit; two networks keep the tunnel away from the game server: frontend (cloudflared, caddy) and backend
+# (caddy, server). Both reach the internet (the server calls Google and Discord).
 x-logging: &logging
   driver: local
   options:
@@ -40,6 +43,7 @@ services:
       - /tmp
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    networks: [backend]
     restart: unless-stopped
     stop_grace_period: 10s
     healthcheck:
@@ -55,22 +59,32 @@ services:
         limits:
           cpus: "1.5"
           memory: 768M
+          # SEC-L8. Godot's worker threads (one per CPU) and its few fixed ones stay far below this.
+          pids: 512
 
   caddy:
     # Static Web build (precompressed) + WebSocket proxy on /ws. Only reachable on the VPS itself;
     # the public path is the cloudflared service below.
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     logging: *logging
+    # Not root. It still listens on :80 (the tunnel's ingress is http://caddy:80): the sysctl lets any user of this
+    # container's network namespace bind a low port, so no capability is needed. With `admin off` and `auto_https off`
+    # nothing it writes (/data, /config: its autosave and instance id) needs to outlive the container.
+    user: "1000:1000"
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
     ports:
       - "127.0.0.1:${UITERS_HTTP_PORT:-8080}:80"
     volumes:
       - ./current/web:/srv:ro
       - ./current/deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+    read_only: true
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700
+      - /config:uid=1000,gid=1000,mode=0700
     cap_drop: [ALL]
-    cap_add: [NET_BIND_SERVICE]
     security_opt: ["no-new-privileges:true"]
+    networks: [frontend, backend]
     depends_on:
       server:
         condition: service_started
@@ -87,6 +101,7 @@ services:
         limits:
           cpus: "0.5"
           memory: 128M
+          pids: 256
 
   cloudflared:
     # Public ingress, off until COMPOSE_PROFILES=public and TUNNEL_TOKEN are set in ~/apps/uiters/.env.
@@ -97,6 +112,11 @@ services:
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    # The image's user is already not root (nonroot, 65532).
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [frontend]
     depends_on:
       caddy:
         condition: service_healthy
@@ -106,7 +126,8 @@ services:
         limits:
           cpus: "0.5"
           memory: 128M
+          pids: 256
 
-volumes:
-  caddy_data:
-  caddy_config:
+networks:
+  frontend:
+  backend:

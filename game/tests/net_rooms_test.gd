@@ -20,14 +20,20 @@ func run_tests() -> void:
 
 
 func _test_rules() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var code := RoomRules.new_code(rng, {})
+	var code := RoomRules.new_code({})
 	check(code.length() == 6 and RoomRules.is_private_code(code), "A new code has 6 allowed characters (%s)" % code)
 	for c in "IO01":
 		check(not RoomRules.CODE_ALPHABET.contains(c), "Codes never use %s" % c)
-	rng.seed = 7
-	check(RoomRules.new_code(rng, {code: true}) != code, "A new code is not one already taken")
+	check(RoomRules.new_code({code: true}) != code, "A new code is not one already taken")
+	var seen := {}
+	var letters := {}
+	for i in 200:
+		var each := RoomRules.new_code({})
+		seen[each] = true
+		for c in each:
+			letters[c] = true
+	check(seen.size() == 200, "200 new codes from the cryptographic source are all different (SEC-L4)")
+	check(letters.size() >= 30, "They use nearly every letter of the alphabet (%d of 32)" % letters.size())
 	check_eq(RoomRules.normalize_code(" k7f 2q-a "), "K7F2QA", "Typed codes are upper-cased, spaces and dashes dropped")
 	check_eq(RoomRules.filter_code("k7f2qa9x"), "K7F2QA", "The code boxes keep 6 allowed characters")
 	check_eq(RoomRules.filter_code("io01"), "", "Confusable characters are not typed")

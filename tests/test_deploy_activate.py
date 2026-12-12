@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -18,8 +19,9 @@ import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-OLD = "20260101T000000Z-old"
-NEW = "20260102T000000Z-new"
+# Named as deploy/deploy.sh names a release (<UTC timestamp>-<short commit>[-dirty]); the scripts refuse other names.
+OLD = "20260101T000000Z-0123abc"
+NEW = "20260102T000000Z-4567def-dirty"
 
 # BAD_UP: releases whose `docker compose up` fails. BAD_HEALTH: releases whose containers never get healthy.
 # Every `up` is kept in "$CALLS.compose"; one that recreates containers adds "up <release>" to "$CALLS".
@@ -37,7 +39,10 @@ case "$*" in
 	inspect*) if [[ " $BAD_HEALTH " == *" $live "* ]]; then echo unhealthy; else echo healthy; fi ;;
 esac
 """
+# Every call's arguments go to "$CALLS.curl"; what a `-H @-` call reads on stdin goes to "$CALLS.curl_stdin".
 CURL = """#!/usr/bin/env bash
+echo "$*" >> "$CALLS.curl"
+[[ " $* " != *" @- "* ]] || cat >> "$CALLS.curl_stdin"
 for arg in "$@"; do
 	case "$arg" in
 		*/VERSION) basename "$(readlink "$UITERS_APP_DIR/current")" ;;
@@ -46,6 +51,10 @@ for arg in "$@"; do
 		*/) echo '<canvas id="canvas">' ;;
 	esac
 done
+"""
+# ZSTD_FAILS: compression fails after writing part of the archive.
+ZSTD = """#!/usr/bin/env bash
+[[ -z "$ZSTD_FAILS" ]] || { echo partial > "${@: -1}.zst"; exit 1; }
 """
 CRONTAB = '#!/usr/bin/env bash\n[[ "$1" != - ]] || cat > /dev/null\n'
 SLEEP = '#!/usr/bin/env bash\necho "$1" >> "$CALLS.sleeps"\n'
@@ -63,7 +72,7 @@ class ActivateTests(unittest.TestCase):
             (self.app / "releases" / release / "deploy").mkdir(parents=True)
         (self.app / "current").symlink_to(f"releases/{OLD}")
         self.bin.mkdir()
-        for name, body in {"docker": DOCKER, "curl": CURL, "crontab": CRONTAB, "sleep": SLEEP}.items():
+        for name, body in {"docker": DOCKER, "curl": CURL, "crontab": CRONTAB, "sleep": SLEEP, "zstd": ZSTD}.items():
             script = self.bin / name
             script.write_text(body, encoding="utf-8")
             script.chmod(0o755)
@@ -148,6 +157,56 @@ class ActivateTests(unittest.TestCase):
         self.assertIn("WARNING: Cloudflare cache purge FAILED", result.stdout)
         self.assertIn("Authentication error", result.stdout)
         self.assertNotIn("wrong", result.stdout, "the token is never logged")
+        self.assertNotIn("wrong", Path(f"{self.calls}.curl").read_text(encoding="utf-8"), "nor in curl's arguments")
+        self.assertEqual(Path(f"{self.calls}.curl_stdin").read_text(encoding="utf-8"), "Authorization: Bearer wrong\n")
+
+    def test_data_and_backups_are_private(self) -> None:
+        (self.app / "data").mkdir()
+        (self.app / "data").chmod(0o755)
+        result = self._activate()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual((self.app / "backups").stat().st_mode & 0o777, 0o700)
+        if os.getuid() == 1000:
+            self.assertEqual((self.app / "data").stat().st_mode & 0o777, 0o700)
+        else:
+            # The server (UID 1000) could not write a data/ it does not own: its permissions stay.
+            self.assertEqual((self.app / "data").stat().st_mode & 0o777, 0o755)
+            self.assertIn("not the server's 1000", result.stdout)
+
+    def test_only_a_release_name_is_accepted(self) -> None:
+        for name in ("../../etc", "20260101T000000Z-0123abc/../x", "old", "-h"):
+            with self.subTest(name=name):
+                result = self._run("rollback.sh", name)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("not a release name", result.stdout)
+                result = self._run("activate.sh", name)
+                self.assertIn("not a release name", result.stdout)
+        self.assertFalse(self.calls.exists(), "nothing was recreated")
+        self.assertEqual(self._live(), OLD)
+
+    def test_a_restore_takes_only_a_backup_in_backups(self) -> None:
+        (self.app / "backups").mkdir()
+        (self.app / "data").mkdir()
+        (self.app / "data" / "uiters-20260101T000000Z-x.db.zst").write_text("x", encoding="utf-8")
+        (self.app / "backups" / "uiters-20260101T000000Z-link.db.zst").symlink_to("../data/uiters.db")
+        for arg, why in (("../data/uiters.db", "not a backup name"),
+                         (str(self.app / "data" / "uiters-20260101T000000Z-x.db.zst"), "is not in"),
+                         ("../data/uiters-20260101T000000Z-x.db.zst", "is not in"),
+                         ("uiters-20260101T000000Z-missing.db.zst", "no backup"),
+                         ("uiters-20260101T000000Z-link.db.zst", "no backup")):
+            with self.subTest(arg=arg):
+                result = self._run("restore.sh", arg)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(why, result.stdout)
+        self.assertFalse(Path(f"{self.calls}.compose").exists())
+
+    def test_a_failed_backup_leaves_no_copy_behind(self) -> None:
+        (self.app / "data").mkdir()
+        sqlite3.connect(self.app / "data" / "uiters.db").execute("create table t (x)").connection.commit()
+        result = self._run("backup.sh", "manual", extra_env={"ZSTD_FAILS": "1"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list((self.app / "backups").iterdir()), [], result.stdout)
+        self.assertNotEqual(self._run("backup.sh", "../x").returncode, 0, "a label is a plain word")
 
     def test_only_the_server_and_caddy_are_recreated(self) -> None:
         result = self._activate()

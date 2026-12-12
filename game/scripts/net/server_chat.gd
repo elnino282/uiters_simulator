@@ -4,7 +4,8 @@ extends RefCounted
 ## fast each player sends (a RateLimit bucket per player), filters blocked words and sends the result to the members
 ## of the sender's room only (the sender included). A refused message gets a system line back to its sender alone.
 ## Moderation (PD-084): a muted player is told until when; two players with a block between them never get each
-## other's messages; each room keeps its latest lines for the reports made in it. A private message to a friend
+## other's messages; each room keeps its latest lines for the reports made in it, as they were said (cleaned but not
+## word-filtered, SEC-L7: the owner has to read the words the filter hid). A private message to a friend
 ## (P1-4, ServerFriends) goes through the same checks (screen), the same rate and the same filter.
 ## Confirmed sending (PD-097): a client numbers its messages. The sender's own copy, or a refusal, carries that number
 ## back; a message sent again with a number the server already took is only confirmed again, never said twice.
@@ -67,7 +68,7 @@ func submit(code: String, members: Array[int], peer_id: int, display_name: Strin
 		room.deliver_refusal(peer_id, id, ChatRules.refusal_text(reason))
 		return reason
 	var shown := ChatRules.filter(cleaned, words)
-	_remember(code, display_name, shown)
+	_remember(code, display_name, cleaned)
 	_remember_sent(peer_id, id, shown, now)
 	for member in members:
 		if member == peer_id or not blocked.call(peer_id, member):
@@ -75,8 +76,9 @@ func submit(code: String, members: Array[int], peer_id: int, display_name: Strin
 	return reason
 
 
-## Checks a private message from `peer_id` like a room message (cleaning, length, mute, rate, filter): {text} to send,
-## or {refusal} to tell the sender ("" for an empty message). What passes counts as sent: the caller delivers it.
+## Checks a private message from `peer_id` like a room message (cleaning, length, mute, rate, filter): {text} to send
+## and {said}, the cleaned text before the word filter (kept for a report, SEC-L7), or {refusal} to tell the sender
+## ("" for an empty message). What passes counts as sent: the caller delivers it.
 func screen(peer_id: int, text: String, now: float, id: int = 0) -> Dictionary:
 	if text.length() > RECEIVED_MAX:
 		return {"refusal": ChatRules.refusal_text(ChatRules.Refusal.TOO_LONG)}
@@ -95,7 +97,7 @@ func screen(peer_id: int, text: String, now: float, id: int = 0) -> Dictionary:
 		return {"refusal": ChatRules.refusal_text(ChatRules.Refusal.TOO_FAST)}
 	var shown := ChatRules.filter(cleaned, words)
 	_remember_sent(peer_id, id, shown, now)
-	return {"text": shown}
+	return {"text": shown, "said": cleaned}
 
 
 ## Whether the peer's account may send a message at `now` (its rate); spends nothing.
@@ -119,7 +121,7 @@ func announce(code: String, members: Array[int], text: String) -> void:
 		room.deliver_system(member, text)
 
 
-## The latest lines said in room `code`, oldest first: [{at, name, text}].
+## The latest lines said in room `code`, oldest first: [{at, name, text}], `text` before the word filter.
 func history(code: String) -> Array:
 	return _history.get(code, []).duplicate(true)
 

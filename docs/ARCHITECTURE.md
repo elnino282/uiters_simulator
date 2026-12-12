@@ -230,15 +230,15 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067); a player of a lesson whose connection ends keeps its seat, score and hand for its account for 30 s (`ClassSession.hold`/`take_back`, MG-classroom-01), given back when its next connection asks for the state in the classroom |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
-| `ServerFriends` | the only writer of friendships (PD-058) |
+| `ServerFriends` | the only writer of friendships (PD-058); a sender that takes its request back waits `FriendRules.WITHDRAW_COOLDOWN` (120 s) before asking the same player again (SEC-L4) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
-| `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days and the expired sessions (DATA-04) |
-| `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat; reads the CLI's mutes and bans (PD-084) |
+| `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days, the expired sessions (DATA-04) and the handled reports older than 180 days (SEC-L7) |
+| `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat or a pair's private messages (PD-110); reads the CLI's mutes and bans (PD-084) |
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 | `ServerDiscordRoles` | Huy hiệu Discord (PD-107): the only writer of `discord_role_sync`; seals refresh tokens (`DiscordTokenVault`), pushes role connections, sweeps for changed values |
 
-Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
+Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes drawn from `Crypto` random bytes (SEC-L4), 20 players, names of 2 to 16
 characters; `NetServer` sends an account whose connection ended in a shared room back to it for 30 s while it has a
 place, NET-12), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
 campus collision; it drops positions that are not finite, keeps campus positions inside the campus frame and counts a
@@ -281,6 +281,9 @@ Quay lại; a join from there is an ordinary join, and the server leaves the old
 **Account deletion (PD-100).** Xóa tài khoản in Cài đặt (asked twice) sends `_delete_account`: `NetServer` takes the
 player out and calls `AccountStore.delete_account`, which erases the account's rows in one transaction and empties its
 `players` row, kept so that other people's matches and the reports still resolve. The client then leaves as on a logout.
+`DeletedAccounts` appends the deletion (account id, SHA-256 of the google_sub, time) to `deleted_accounts.txt` beside the
+database; at every start `NetServer` deletes again an account of that file that a restored backup brought back with the
+same google_sub (SEC-L6, PD-110).
 `web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept. Deletion also
 removes the Discord link and ends any link in progress (PD-105). `web/credits.html` (`CreditsPage`, linked from the
 loading screen and Cài đặt → Quyền riêng tư → Ghi công) credits Godot, the fonts, the music and the sounds; both Web
@@ -364,12 +367,14 @@ the invite list of the versus lobby.
 **Moderation (PD-084).** `NetFriends` also carries `_block` and `_report` (a room member, by peer) and `_unblock`
 (by account); `ServerModeration` saves them, caches each account's block ties and gives `ServerChat`, `ServerFriends`,
 `ServerMeets`, `ServerMatches` and `ServerPiano` the check. A block also ends what waits between the two
-(`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports. The owner works on the live
+(`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports, as said (cleaned, before the word filter: SEC-L7). `_report_whispers(account, reason)` (PD-110, protocol 25) reports the private messages of a friend, a player with a request between the two, a blocked player or one whispered with in the last hour: the report takes the pair's latest 30 private messages that `ServerFriends` keeps in memory (`whispers_between`, an hour after the last one) and is saved with the room `ModerationRules.WHISPER_ROOM`, under the same rate, merge and open-report rules. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
 `deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
-hidden peers until the next room; the Bạn bè tab lists the blocked players with Bỏ chặn.
+hidden peers until the next room; the Bạn bè tab lists the blocked players with Báo cáo and Bỏ chặn, and a picked friend's
+buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in the row (`FriendsPage.report_requested` →
+`FriendsWiring` → `NetFriends.report_whispers`).
 
 **Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ gặp sends `NetFriends.meet(peer, spot)` (places in
 `MeetRules`); `ServerMeets` gives every invitation an id and an end (120 s, at most five waiting per player, none
@@ -444,7 +449,8 @@ behind, holds each event until the tick on show, and resends recent Intents (PD-
 lost the keys (focus, menu, stalled link), which is not a release: a held shot comes down. After a stall `ServerMatch`
 drains its Intent queue without losing a press. A match whose two people are both gone is cancelled and not saved; a
 match the database refused is sent with `saved: false` and no Elo.
-Rated matches change Elo (`EloRules`, game ID `basketball_versus`). In-match chat is the room chat (PD-054).
+Rated matches change Elo (`EloRules`, game ID `basketball_versus`). Against an opponent already met in rated matches of the last 24 h,
+K halves for each such match (`EloRules.repeat_k`, counted by `AccountStore.rated_meetings` before the match is saved; SEC-L5). In-match chat is the room chat (PD-054).
 
 Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
 `login_screen_test`, `connection_screen_test`, `progress_test`, `scores_test`, `friends_test`, `friends_page_test`,

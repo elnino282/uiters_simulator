@@ -98,6 +98,8 @@ const POSITION_HOLD_SECONDS := 180.0
 ## The folder of the deploy's notice and of status.json (ServerMaintenance, OPS-03): the database's folder when the
 ## server starts on ready; "" keeps it off (tests set one).
 @export var maintenance_dir: String = ""
+## The deleted accounts' file (DeletedAccounts, SEC-L6): beside the database file; empty for none (a database in memory).
+@export var deleted_accounts_path: String = ""
 var maintenance: ServerMaintenance
 var _maintenance_timer: Timer
 ## The Discord app (NetConfig.discord_config); tests set it before start().
@@ -112,7 +114,6 @@ var http: HttpCallbackServer
 var api: SceneMultiplayer
 ## The protocol version this server speaks (PD-082; tests set another one to play a newer server).
 var protocol_version: int = NetProtocol.VERSION
-var rng := RandomNumberGenerator.new()
 var chat: ServerChat
 var login: ServerLogin
 var progress: ServerProgress
@@ -192,6 +193,7 @@ func _ready() -> void:
 		dev_login = NetConfig.dev_login(args)
 		db_path = NetConfig.db_path(args)
 		maintenance_dir = db_path.get_base_dir()
+		deleted_accounts_path = db_path.get_base_dir().path_join(DeletedAccounts.FILE_NAME)
 		client_id = NetConfig.google_client_id(args)
 		event_now = NetConfig.event_now(args)
 		dev_mssv = NetConfig.dev_mssv(args)
@@ -222,6 +224,10 @@ func start() -> Error:
 	chat = ServerChat.new(lobby, ChatRules.load_words())
 	if not accounts.is_open() and not accounts.open(db_path):
 		push_error("NetServer: cannot open the accounts database at %s; logins will be refused" % db_path)
+	elif accounts.is_open():
+		var again := DeletedAccounts.reapply(deleted_accounts_path, accounts, int(Time.get_unix_time_from_system()))
+		if again > 0:
+			print("NetServer: deleted again %d account(s) a restored backup brought back (SEC-L6)" % again)
 	if google_keys == null:
 		google_keys = GoogleKeys.new()
 		google_keys.name = "GoogleKeys"
@@ -284,6 +290,7 @@ func start() -> Error:
 	moderation = ServerModeration.new(lobby.get_node("Friends") as NetFriends, accounts, login, chat, room_of,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	moderation.list_changed = friends.push
+	moderation.whispers_between = friends.whispers_between
 	# OPS-02: a ban written while the player is online ends its connection; it cannot log in again (ServerLogin).
 	moderation.kick = func(peer_id: int) -> void: api.multiplayer_peer.disconnect_peer(peer_id)
 	if not get_tree().physics_frame.is_connected(moderation.tick):
@@ -592,12 +599,16 @@ func _on_account_deletion_requested(peer_id: int) -> void:
 	if account == 0:
 		return
 	var others := accounts.friends_of(account) + accounts.requests_to(account) + accounts.requests_from(account)
+	var google_sub := str(accounts.player(account).get("google_sub", ""))
 	discord.delete_account(account)
 	_leave(peer_id)
 	login.forget(peer_id)
 	moderation.forget(account)
-	if not accounts.delete_account(account, int(Time.get_unix_time_from_system())):
+	var now := int(Time.get_unix_time_from_system())
+	if not accounts.delete_account(account, now):
 		push_error("NetServer: account %d was not deleted" % account)
+	elif not deleted_accounts_path.is_empty() and not DeletedAccounts.record(deleted_accounts_path, account, google_sub, now):
+		push_error("NetServer: could not record the deletion of account %d in %s" % [account, deleted_accounts_path])
 	for other in others:
 		friends.push(int(other.player_id))
 	api.multiplayer_peer.disconnect_peer(peer_id)
@@ -671,7 +682,7 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		var taken := {}
 		for child in lobby.get_children():
 			taken[String(child.name).trim_prefix(NetLobby.PREFIX)] = true
-		target = RoomRules.new_code(rng, taken)
+		target = RoomRules.new_code(taken)
 		opening = true
 	elif RoomRules.normalize_code(code) != RoomRules.PUBLIC_CODE:
 		target = RoomRules.normalize_code(code)

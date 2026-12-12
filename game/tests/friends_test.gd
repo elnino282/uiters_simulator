@@ -155,6 +155,15 @@ func _test_take_back_and_accept() -> void:
 	check(await _refused("B", 3), "a request taken back cannot be accepted")
 	check_eq(refusals["B"][-1][0], FriendRules.Refusal.NO_REQUEST, "it is no longer there")
 
+	# SEC-L4: asking again straight after taking a request back is too fast, so asking and taking back cannot keep
+	# sending the other notices; after WITHDRAW_COOLDOWN it goes through.
+	var before := refusals["A"].size()
+	uptime[0] += FriendRules.WITHDRAW_COOLDOWN - 1.0
+	_friends("A").send_request("Bao Ngoc")
+	check(await _refused("A", before + 1), "the asker cannot ask again just after taking its request back")
+	check_eq(refusals["A"][-1][0], FriendRules.Refusal.TOO_FAST, "it is told to slow down")
+	check(server.accounts.friendship(a, b).is_empty(), "nothing was saved")
+	uptime[0] += 2.0
 	seen = [lists["A"].size(), lists["B"].size()]
 	_friends("A").send_request("Bao Ngoc")
 	await _listed("B", seen[1] + 1)
@@ -215,14 +224,18 @@ func _test_decline_and_cooldown() -> void:
 func _test_rate_limit() -> void:
 	var c := _account("C")
 	uptime[0] += 100.0  # a full bucket: three at once
+	# Only the burst limit is under test here: each take-back's own cooldown (WITHDRAW_COOLDOWN, tested above) is
+	# forgotten before the next request.
 	for i in 3:
 		var seen := lists["A"].size()
+		server.friends._withdrawn.clear()
 		_friends("A").send_request("Gia Huy")
 		check(await _listed("A", seen + 1), "request %d of a burst goes through" % (i + 1))
 		_friends("A").remove(c)
 		await _listed("A", seen + 2)
 	var count := refusals["A"].size()
 	var notices := events["C"].size()
+	server.friends._withdrawn.clear()
 	_friends("A").send_request("Gia Huy")
 	check(await _refused("A", count + 1), "the fourth in a row is refused")
 	check_eq(refusals["A"][-1][0], FriendRules.Refusal.TOO_FAST, "as too fast")
@@ -232,6 +245,7 @@ func _test_rate_limit() -> void:
 	# Refused requests cost nothing: only a request that would be saved spends the allowance.
 	uptime[0] += 3.0
 	var seen_c := lists["C"].size()
+	server.friends._withdrawn.clear()
 	_friends("A").send_request("Gia Huy")
 	check(await _listed("C", seen_c + 1), "three seconds later one more goes through")
 	_friends("A").remove(c)

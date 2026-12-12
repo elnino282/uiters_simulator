@@ -36,12 +36,15 @@ const MIXED_TEXT := "Tên không được trộn chữ Latin với chữ Kirin, 
 static var _name_pattern: RegEx
 
 
-## A new private code that `taken` (codes in use) does not contain.
-static func new_code(rng: RandomNumberGenerator, taken: Dictionary) -> String:
+## A new private code that `taken` (codes in use) does not contain, from cryptographic random bytes (SEC-L4: a
+## RandomNumberGenerator's next codes can be worked out from a few seen ones). 32 letters divide 256, so every letter
+## is equally likely.
+static func new_code(taken: Dictionary) -> String:
+	var crypto := Crypto.new()
 	while true:
 		var code := ""
-		for i in CODE_LENGTH:
-			code += CODE_ALPHABET[rng.randi_range(0, CODE_ALPHABET.length() - 1)]
+		for byte in crypto.generate_random_bytes(CODE_LENGTH):
+			code += CODE_ALPHABET[byte % CODE_ALPHABET.length()]
 		if not taken.has(code):
 			return code
 	return ""
