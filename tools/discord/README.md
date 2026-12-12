@@ -70,9 +70,11 @@ cp tools/discord/.env.example tools/discord/.env   # then fill in DISCORD_BOT_TO
 
 - **Bind an existing item** by adding its `"id"` (Developer Mode → right-click → Copy ID). Use this for a `CONFLICT`
   such as a channel that exists in another category.
-- **Academic roles** come from official UIT pages (each has a `source`). `K21 (2026)` is derived, not stated by UIT,
-  and has `"verified": false`: it is not created, and its onboarding option is left out, until you confirm it and set
-  `"verified": true`.
+- **Keep roles few.** A role earns its place only if it changes what someone can do or see, or is pinged. The UITERS
+  server keeps nine in `config.json` plus the bot's own role. Cohort, faculty and interest roles were dropped
+  (2026-12-12, owner); favourite minigames open their channels through onboarding instead of a role.
+- **Unverified facts**: a role with `"verified": false` (and its `source`) is not created, and its onboarding option is
+  left out, until you confirm it and set `"verified": true`.
 - **Events** are samples with `"approved": false`. Review the name, day, time and voice channel, set `"approved": true`,
   then run with `--apply-events`.
 - **AutoMod** keyword lists avoid short Vietnamese words (Discord documents no accent folding, so Vietnamese phrases
@@ -93,8 +95,9 @@ Always read the dry-run first. Flags combine. After an apply, run the dry-run ag
 
 What `--apply` does:
 
-- **Roles**: Management (Founder, Developer, Moderator, Beta Tester), Community, Academic (cohort, faculty), Interests and
-  Notifications, all without permissions, not mentionable.
+- **Roles**: Management (Founder, Developer, Moderator, Beta Tester), Community (UIT Student, Alumni, Guest) and
+  Notifications (Game Updates, Tournament Ping), all created without permissions, not mentionable. An admin gives the
+  management roles their permissions by hand.
 - **Channels**: the categories of `config.json`. On the UITERS server the existing categories, channels and roles are
   pinned by `id` ("📢 THÔNG TIN", #changelog as the patch-notes channel, Beta Tester as the tester role, …), so only
   the missing ones are created, with names in the server's existing English style. The tester forums `bug-reports` and
@@ -105,7 +108,7 @@ What `--apply` does:
   created inside an existing category that @everyone can see. Announcement channels become text channels without
   Community; forums are not created without it.
 - **Messages**: welcome, rules and guide embeds, only in channels this tool created, once each.
-- **Onboarding**: four questions (cohort or guest, faculty, favourite minigames, notifications), all skippable, written
+- **Onboarding**: three questions (who you are, favourite minigames, notifications), all skippable, written
   **switched off**. If the server already has onboarding, nothing is written and `reports/onboarding-proposal.json`
   holds the proposal.
 - **AutoMod**: spam, mention spam (6) and a scam keyword rule, each blocking and alerting #admin-log.
@@ -175,9 +178,12 @@ failure, 429). CI runs them in the `assets` job.
 ## Manual steps (the run lists them as `MANUAL`)
 
 - Enable Community, if it is off (needs Administrator).
-- Rules Screening: Discord has no public API for it. Turn it on in Server Settings and paste the rules of
-  `config.json` `messages.msg_rules`.
+- Rules Screening: Discord has no public API for it. Server Settings → Access → Server Rules: turn it on and add the
+  rules of `config.json` `messages.msg_rules`, one per line. Paste them: a Vietnamese Telex input method rewrites
+  typed ASCII such as "looking" into "lôking".
 - Review onboarding in Server Settings → Onboarding and switch it on.
 - Set the rules channel, community updates channel and system channel (printed as `PROPOSE`).
-- Give the management roles their permissions; keep the bot role above the roles it hands out.
+- Give the management roles their permissions; keep the bot role above the roles it hands out. On the UITERS server:
+  Founder Administrator; Developer Manage Server, Channels, Roles, Webhooks and View Audit Log; Moderator Manage
+  Messages, Manage Threads, Timeout Members and View Audit Log (no kick or ban).
 - Server icon and the Developer Portal app icon, if wanted.

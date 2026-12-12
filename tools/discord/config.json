@@ -15,35 +15,12 @@
 		{ "key": "role_moderator", "id": "1580713795616120923", "name": "Moderator", "group": "management", "color": "#2f9e5b", "hoist": true },
 		{ "key": "role_tester", "id": "1580713820580483123", "name": "Beta Tester", "group": "management", "color": "#9b59d0", "hoist": false },
 
-		{ "key": "role_player", "id": "1580713900490498058", "name": "UITERS Player", "group": "community", "color": "#4fa3e0" },
 		{ "key": "role_uit_student", "name": "UIT Student", "group": "community", "color": "#3b7ddd" },
 		{ "key": "role_guest", "name": "Guest", "group": "community", "color": "#9aa5b1" },
 		{ "key": "role_alumni", "name": "Alumni", "group": "community", "color": "#c58b4a" },
 
-		{ "key": "role_k16", "name": "K16 (2021)", "group": "academic", "verified": true, "source": "https://daa.uit.edu.vn/chuong-trinh-dao-tao-tu-khoa-7-tro-di" },
-		{ "key": "role_k17", "name": "K17 (2022)", "group": "academic", "verified": true, "source": "https://daa.uit.edu.vn/chuong-trinh-dao-tao-tu-khoa-7-tro-di" },
-		{ "key": "role_k18", "name": "K18 (2023)", "group": "academic", "verified": true, "source": "https://daa.uit.edu.vn/chuong-trinh-dao-tao-tu-khoa-7-tro-di" },
-		{ "key": "role_k19", "name": "K19 (2024)", "group": "academic", "verified": true, "source": "https://daa.uit.edu.vn/chuong-trinh-dao-tao-tu-khoa-7-tro-di" },
-		{ "key": "role_k20", "name": "K20 (2025)", "group": "academic", "verified": true, "source": "https://daa.uit.edu.vn/chuong-trinh-dao-tao-tu-khoa-7-tro-di" },
-		{ "key": "role_k21", "name": "K21 (2026)", "group": "academic", "verified": false, "source": "Derived: khóa N = 2005 + N (K15 = 2020 … K20 = 2025 on daa.uit.edu.vn); uit.edu.vn calls this intake \"khóa 2026\". Confirm before applying." },
-		{ "key": "role_k_older", "name": "Khóa trước K16", "group": "academic", "verified": true, "source": "Covers every cohort before K16 (2021)." },
-		{ "key": "role_fac_se", "name": "Khoa Công nghệ Phần mềm", "group": "academic", "verified": true, "source": "https://tuyensinh.uit.edu.vn/nganh-dao-tao/nganh-ky-thuat-phan-mem" },
-		{ "key": "role_fac_is", "name": "Khoa Hệ thống Thông tin", "group": "academic", "verified": true, "source": "https://tuyensinh.uit.edu.vn/nganh-dao-tao/nganh-he-thong-thong-tin" },
-		{ "key": "role_fac_cs", "name": "Khoa Khoa học Máy tính", "group": "academic", "verified": true, "source": "https://tuyensinh.uit.edu.vn/nganh-dao-tao/nganh-khoa-hoc-may-tinh" },
-		{ "key": "role_fac_ise", "name": "Khoa Khoa học và Kỹ thuật Thông tin", "group": "academic", "verified": true, "source": "https://ise.uit.edu.vn/vi/bai-viet/gioi-thieu-chung" },
-		{ "key": "role_fac_ce", "name": "Khoa Kỹ thuật Máy tính", "group": "academic", "verified": true, "source": "https://fce.uit.edu.vn/" },
-		{ "key": "role_fac_nc", "name": "Khoa Mạng máy tính và Truyền thông", "group": "academic", "verified": true, "source": "https://nc.uit.edu.vn/tong-quan-mmttt" },
-
-		{ "key": "role_int_pool", "name": "Bida", "group": "interest" },
-		{ "key": "role_int_pingpong", "name": "Bóng bàn", "group": "interest" },
-		{ "key": "role_int_badminton", "name": "Cầu lông", "group": "interest" },
-		{ "key": "role_int_football", "name": "Bóng đá", "group": "interest" },
-		{ "key": "role_int_piano", "name": "Piano", "group": "interest" },
-		{ "key": "role_int_campus", "name": "Campus Life", "group": "interest" },
-
 		{ "key": "role_ping_updates", "name": "Game Updates", "group": "notification" },
-		{ "key": "role_ping_tournament", "name": "Tournament Ping", "group": "notification" },
-		{ "key": "role_ping_playtest", "name": "Playtest Ping", "group": "notification" }
+		{ "key": "role_ping_tournament", "name": "Tournament Ping", "group": "notification" }
 	],
 	"categories": [
 		{
@@ -166,43 +143,22 @@
 		}
 	},
 	"onboarding": {
+		"_note": "Written once, only to a server without onboarding. On the UITERS server an admin then added #bug-reports, #suggestions, #help and the voice category to the default channels and turned it on (Server Settings, 2026-12-12).",
 		"mode": 0,
 		"enabled": false,
 		"default_channels": ["ch_welcome", "ch_rules", "ch_announcements", "ch_patch_notes", "ch_guide", "ch_general", "ch_intro", "ch_student", "ch_moments", "ch_lfg"],
 		"prompts": [
 			{
-				"key": "prompt_cohort",
-				"title": "Bạn là sinh viên khóa nào?",
-				"type": "dropdown",
+				"key": "prompt_who",
+				"title": "Bạn là ai?",
+				"type": "multiple_choice",
 				"single_select": true,
 				"required": false,
 				"in_onboarding": true,
 				"options": [
-					{ "key": "opt_k21", "title": "K21 (2026)", "emoji": "🌱", "roles": ["role_k21", "role_uit_student"] },
-					{ "key": "opt_k20", "title": "K20 (2025)", "emoji": "🎒", "roles": ["role_k20", "role_uit_student"] },
-					{ "key": "opt_k19", "title": "K19 (2024)", "emoji": "📘", "roles": ["role_k19", "role_uit_student"] },
-					{ "key": "opt_k18", "title": "K18 (2023)", "emoji": "💻", "roles": ["role_k18", "role_uit_student"] },
-					{ "key": "opt_k17", "title": "K17 (2022)", "emoji": "🧠", "roles": ["role_k17", "role_uit_student"] },
-					{ "key": "opt_k16", "title": "K16 (2021)", "emoji": "🎓", "roles": ["role_k16", "role_uit_student"] },
-					{ "key": "opt_k_older", "title": "Khóa trước K16", "emoji": "📚", "roles": ["role_k_older", "role_uit_student"] },
+					{ "key": "opt_uit_student", "title": "Sinh viên UIT", "emoji": "🎒", "roles": ["role_uit_student"] },
 					{ "key": "opt_alumni", "title": "Cựu sinh viên UIT", "emoji": "🏅", "roles": ["role_alumni"] },
 					{ "key": "opt_guest", "title": "Khách ngoài UIT", "description": "Bạn không học ở UIT? Vẫn chơi chung vui nhé!", "emoji": "👋", "roles": ["role_guest"] }
-				]
-			},
-			{
-				"key": "prompt_faculty",
-				"title": "Bạn học khoa nào?",
-				"type": "dropdown",
-				"single_select": true,
-				"required": false,
-				"in_onboarding": true,
-				"options": [
-					{ "key": "opt_fac_se", "title": "Khoa Công nghệ Phần mềm", "description": "Kỹ thuật Phần mềm, Truyền thông Đa phương tiện", "roles": ["role_fac_se"] },
-					{ "key": "opt_fac_is", "title": "Khoa Hệ thống Thông tin", "description": "Hệ thống Thông tin, Thương mại Điện tử", "roles": ["role_fac_is"] },
-					{ "key": "opt_fac_cs", "title": "Khoa Khoa học Máy tính", "description": "Khoa học Máy tính, Trí tuệ Nhân tạo", "roles": ["role_fac_cs"] },
-					{ "key": "opt_fac_ise", "title": "Khoa Khoa học và Kỹ thuật Thông tin", "description": "Công nghệ Thông tin, Khoa học Dữ liệu", "roles": ["role_fac_ise"] },
-					{ "key": "opt_fac_ce", "title": "Khoa Kỹ thuật Máy tính", "description": "Kỹ thuật Máy tính, Thiết kế Vi mạch", "roles": ["role_fac_ce"] },
-					{ "key": "opt_fac_nc", "title": "Khoa Mạng máy tính và Truyền thông", "description": "An toàn Thông tin, Mạng máy tính và Truyền thông Dữ liệu", "roles": ["role_fac_nc"] }
 				]
 			},
 			{
@@ -213,12 +169,9 @@
 				"required": false,
 				"in_onboarding": true,
 				"options": [
-					{ "key": "opt_int_pool", "title": "Bida", "emoji": "🎱", "roles": ["role_int_pool", "role_player"], "channels": ["ch_pool"] },
-					{ "key": "opt_int_pingpong", "title": "Bóng bàn", "emoji": "🏓", "roles": ["role_int_pingpong", "role_player"], "channels": ["ch_pingpong"] },
-					{ "key": "opt_int_badminton", "title": "Cầu lông", "emoji": "🏸", "roles": ["role_int_badminton", "role_player"], "channels": ["ch_badminton"] },
-					{ "key": "opt_int_football", "title": "Bóng đá", "emoji": "⚽", "roles": ["role_int_football", "role_player"] },
-					{ "key": "opt_int_piano", "title": "Piano", "emoji": "🎹", "roles": ["role_int_piano", "role_player"] },
-					{ "key": "opt_int_campus", "title": "Campus Life", "description": "Dạo campus, gặp bạn bè, lên lớp", "emoji": "🏫", "roles": ["role_int_campus", "role_player"] }
+					{ "key": "opt_int_pool", "title": "Bida", "emoji": "🎱", "channels": ["ch_pool"] },
+					{ "key": "opt_int_pingpong", "title": "Bóng bàn", "emoji": "🏓", "channels": ["ch_pingpong"] },
+					{ "key": "opt_int_badminton", "title": "Cầu lông", "emoji": "🏸", "channels": ["ch_badminton"] }
 				]
 			},
 			{
@@ -230,8 +183,7 @@
 				"in_onboarding": true,
 				"options": [
 					{ "key": "opt_ping_updates", "title": "Bản cập nhật game", "emoji": "📣", "roles": ["role_ping_updates"], "channels": ["ch_patch_notes"] },
-					{ "key": "opt_ping_tournament", "title": "Giải đấu", "emoji": "🏆", "roles": ["role_ping_tournament"], "channels": ["ch_tournament"] },
-					{ "key": "opt_ping_playtest", "title": "Lịch playtest", "emoji": "🧪", "roles": ["role_ping_playtest"] }
+					{ "key": "opt_ping_tournament", "title": "Giải đấu", "emoji": "🏆", "roles": ["role_ping_tournament"], "channels": ["ch_tournament"] }
 				]
 			}
 		]
@@ -308,7 +260,7 @@
 		{
 			"key": "ev_playtest_night",
 			"name": "Đêm playtest UITERS",
-			"description": "Cùng đội phát triển thử bản mới, báo lỗi và góp ý. Đăng ký ping Lịch playtest để không lỡ nha! 🧪",
+			"description": "Cùng đội phát triển thử bản mới, báo lỗi và góp ý. Muốn tham gia thì nhắn Moderator để nhận role Beta Tester nha! 🧪",
 			"channel": "ch_vc_room_1",
 			"weekday": "friday",
 			"time": "20:00",

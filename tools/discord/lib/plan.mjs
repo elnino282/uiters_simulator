@@ -351,7 +351,7 @@ export function buildPlan(config, state, saved, options = {}) {
 				body: (ids) => proposal.build(ids, defaults),
 			});
 		}
-		manual.push('Rules Screening (Discord has no public API for it): Server Settings → Safety Setup → DM and Spam Protection / Server Settings → Onboarding → Safety Check: turn on "members must accept rules" and paste the rules from config.json messages.msg_rules.');
+		manual.push('Rules Screening (Discord has no public API for it): Server Settings → Access → Server Rules: turn it on and add the rules from config.json messages.msg_rules, one per line, pasted (not typed through a Vietnamese input method).');
 		manual.push('Onboarding: review the questions in Server Settings → Onboarding, then switch it on (this tool leaves it off).');
 	}
 
