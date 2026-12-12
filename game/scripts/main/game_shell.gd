@@ -68,6 +68,8 @@ const SPREAD_DELAY := 0.5
 @export var scene_transition: SceneTransition
 ## Lays out the chat bubbles of the characters in view (ChatWiring gives it the speakers).
 @export var bubble_arranger: BubbleArranger
+## The campus's music and ambience by zone (unset in tests that build the shell without it).
+@export var campus_audio: CampusAudio
 
 var _in_room: bool = false
 ## True while the room panel has something to say: the joined room, or "Ngoại tuyến".
@@ -231,6 +233,8 @@ func _ready() -> void:
 		meet.waiting_changed.connect(hud.on_invites_waiting)
 	hud.apply_viewport_safe_area()
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker)
+	if campus_audio != null:
+		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open)
 	connection.offline_started.connect(_on_offline_started)
 	level_host.load_level(start_level)
 

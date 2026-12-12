@@ -34,6 +34,8 @@ signal community_requested
 const SECTION := "settings"
 const BUSES := {&"Music": "music", &"SFX": "sfx", &"Piano": "piano"}
 const DEFAULT_VOLUME := 80
+## Each bus's default (percent): the music under the sounds (Nhạc nền 60%, Hiệu ứng and Đàn piano DEFAULT_VOLUME).
+const DEFAULT_VOLUMES: Dictionary[StringName, int] = {&"Music": 60, &"SFX": DEFAULT_VOLUME, &"Piano": DEFAULT_VOLUME}
 const PERCENT_FORMAT := "%d%%"
 const OFFSET_FORMAT := "Độ trễ âm thanh: %+d ms"
 const SOON := "Sắp có"
@@ -212,7 +214,7 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	_delete.visible = online and not in_match
 	show_privacy(false)
 	for bus: StringName in _sliders:
-		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUME))
+		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus]))
 		_percents[bus].text = PERCENT_FORMAT % int(_sliders[bus].value)
 	var fullscreen := bool(settings.value(SECTION, "fullscreen", false))
 	_fullscreen_on.set_pressed_no_signal(fullscreen)
@@ -264,7 +266,7 @@ func save() -> void:
 
 func restore_defaults() -> void:
 	for bus: StringName in _sliders:
-		_sliders[bus].value = DEFAULT_VOLUME
+		_sliders[bus].value = DEFAULT_VOLUMES[bus]
 	# Without signals a button group does not let go of the other button: set each one.
 	for pair: Array in [[_fullscreen_off, true], [_fullscreen_on, false], [_touch_auto, true], [_touch_on, false],
 			[_touch_off, false], [_text_normal, true], [_text_large, false], [_football_full, true], [_football_reduced, false]]:
@@ -374,7 +376,7 @@ func _on_delete_pressed() -> void:
 ## Applies the saved settings when the game starts.
 static func apply_saved(local: LocalSettings) -> void:
 	for bus: StringName in BUSES:
-		apply_volume(bus, int(local.value(SECTION, BUSES[bus], DEFAULT_VOLUME)))
+		apply_volume(bus, int(local.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus])))
 	if bool(local.value(SECTION, "fullscreen", false)):
 		apply_fullscreen(true)
 
