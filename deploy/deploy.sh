@@ -4,7 +4,8 @@
 #   deploy/deploy.sh --skip-ci "<why>"   an emergency: also a commit not in main, not passed, or uncommitted work
 # Without --skip-ci the commit must be in origin/main and have passed CI (deploy/ci_gate.sh). The release's CI file
 # says which it was, and `deploy/ctl.sh status` shows it.
-# Env: GODOT (Godot 4.7.2 editor binary), UITERS_HOST (ssh host, default "vps"). See docs/DEPLOYMENT.md.
+# Env: GODOT (Godot 4.7.2 editor binary), UITERS_HOST (ssh host, default "vps"), UITERS_PATCH_NOTES (optional file:
+# the opening paragraph of the Discord patch note). See docs/DEPLOYMENT.md.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -52,6 +53,9 @@ cp deploy/compose.yaml deploy/Caddyfile "$stage/deploy/"
 cp deploy/remote/*.sh "$stage/deploy/remote/"
 echo "$ci" > "$stage/CI"
 
+# The live release's commit, for the patch note's list of changes (empty when unknown or not a CI-passed release).
+prev_sha="$(ssh "$HOST" "cat $REMOTE_DIR/current/CI 2>/dev/null" 2>/dev/null | sed -n 's/^passed: \([0-9a-f]\{40\}\)$/\1/p' || true)"
+
 echo "== upload to $HOST:~/$REMOTE_DIR/releases/$ver"
 # Start from a hard-linked copy of the live release so unchanged files (the 73 MB server binary) are neither
 # re-sent nor stored twice; rsync replaces changed files with new inodes, so the live release is untouched.
@@ -63,4 +67,18 @@ rsync -a --checksum --fuzzy --delete-after "$stage/" "$HOST:$REMOTE_DIR/releases
 echo "== activate"
 ssh "$HOST" "bash $REMOTE_DIR/releases/$ver/deploy/remote/activate.sh $ver"
 rm -rf "$stage"
+
+# Live and healthy (activate.sh exits non-zero on a failed health check or a rollback, which stops this script above).
+# Đậu Đậu's patch note in Discord, for a CI-passed release only; it can never fail the deploy (tools/discord/README.md).
+if [[ -z "$skip_reason" ]]; then
+	if command -v node >/dev/null 2>&1; then
+		note_args=(--version "$ver" --sha "$sha")
+		[[ -z "$prev_sha" ]] || note_args+=(--prev-sha "$prev_sha")
+		[[ -z "${UITERS_PATCH_NOTES:-}" ]] || note_args+=(--notes "$UITERS_PATCH_NOTES")
+		echo "== patch note"
+		node "$ROOT/tools/discord/patch_note.mjs" "${note_args[@]}" || echo "== patch note not sent (the release is live)" >&2
+	else
+		echo "== patch note skipped: node not found"
+	fi
+fi
 echo "== done: $ver"

@@ -846,6 +846,7 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
 - Its job `assets`, also required, runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
   --check`, `tools/art/build_asset_index.py --check`, `tools/midi_to_beatmap.py --check`, the `tools/audio/*.py
   --check` generators, `tools/check_questions.py --check` and `python -m unittest discover -s tests` (root `tests/`, including `test_android_export.py` and `test_web_shell.py`).
+  The same job runs the Discord tools' tests, `node --test tools/discord/test/*.test.mjs` (PD-106; no npm package needed).
 - **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) for `v*`
   tags or by hand and keeps it as an artifact; it deploys nothing.
 

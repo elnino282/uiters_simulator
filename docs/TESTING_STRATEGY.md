@@ -11,6 +11,7 @@ each run go in the PR. Never report a check as passing unless it was run.
 | Repository/asset validation | Schema, manifests, paths, PNG rules | `tools/validate_repo.py`, `tests/test_validate_repo.py` | CircleCI `assets` |
 | Generated data freshness | Canonical layout and asset index `--check` | `tools/build_uit_campus.py`, `tools/art/build_asset_index.py` | CircleCI `assets` |
 | Python unit tests | Layout, 3D data, phase 03 art | `tests/*.py` (`unittest`) | CircleCI `assets` |
+| Discord tools | `setup.mjs` and `patch_note.mjs` against an in-memory server (`node:test`, no npm package) | `tools/discord/test/*.test.mjs` | CircleCI `assets` |
 | Headless import/parse | `--editor --quit` | AGENTS.md command | CircleCI `headless` |
 | Headless smoke | `--quit-after 60` on `run/main_scene` (the boot splash `scenes/boot/splash.tscn`; `scene_load_test` loads `main.tscn`) | AGENTS.md command | CircleCI `headless` |
 | GDScript regression | Custom `extends SceneTree` scripts. New suites extend `SceneTreeTest` (`game/tests/support/scene_tree_test.gd`). | `game/tests/*.gd`, listed in `game/tests/suites.txt` (`run_godot_suites.py --list` counts them) | All, through `tools/run_godot_suites.py`, plus the builder freshness checks |

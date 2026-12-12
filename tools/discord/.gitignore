@@ -1,0 +1,7 @@
+# Secrets and per-server local files of tools/discord (README.md "Files").
+node_modules/
+.env
+.webhook-patch-notes
+state/
+snapshots/
+reports/

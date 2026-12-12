@@ -246,3 +246,16 @@ failed by reason, p95 time).
 **Rollback.** `deploy/ctl.sh rollback` is safe: an older build ignores the `discord_links` table and the env vars (its
 Settings has no row); `activate.sh` backed the database up before the release. If an older build deletes an account,
 the next newer start removes that account's leftover link.
+
+## 10. Discord community server and patch notes (PD-106)
+
+The UITERS Discord server is set up with `tools/discord/setup.mjs` from `tools/discord/config.json`: a dry-run by
+default, create-only and idempotent; it needs a bot token in `tools/discord/.env` on the Mac, never on the VPS. Bot
+permissions, flags, manual steps and troubleshooting: [tools/discord/README.md](../tools/discord/README.md).
+
+**Patch notes.** After `activate.sh` succeeds (live, health check passed, no rollback) `deploy/deploy.sh` runs
+`tools/discord/patch_note.mjs` for a CI-passed deploy (not `--skip-ci`). It reads the live release's commit from
+`current/CI` before the upload and lists the pull requests merged since then; `UITERS_PATCH_NOTES=<file>` adds an
+opening paragraph. The webhook URL is `DISCORD_PATCH_WEBHOOK_URL` in `tools/discord/.env` on the Mac; without it the
+step prints a warning. One note per commit SHA (ledger `~/.config/uiters/discord_patch_notes.json`). A failure prints
+`== patch note not sent (the release is live)` and the deploy still succeeds; `deploy/ctl.sh rollback` sends nothing.

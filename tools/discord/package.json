@@ -1,0 +1,17 @@
+{
+	"name": "uiters-discord-tools",
+	"private": true,
+	"description": "Sets up the UITERS Discord server (dry-run first, create-only) and posts Đậu Đậu patch notes after a deploy.",
+	"type": "module",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"setup": "node setup.mjs",
+		"patch-note": "node patch_note.mjs",
+		"test": "node --test test/*.test.mjs"
+	},
+	"dependencies": {
+		"@discordjs/rest": "2.6.3"
+	}
+}
