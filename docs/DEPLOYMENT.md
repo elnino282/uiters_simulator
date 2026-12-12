@@ -234,9 +234,11 @@ DISCORD_TOKEN_KEY=<the output of: openssl rand -base64 32>
 ```
 
 The start line then says `roles: on`. Once, from the Mac: `node tools/discord/role_metadata.mjs` (dry-run), then
-`--apply`, which registers the five values on the application. In the Developer Portal → General Information set the
-Linked Roles Verification URL to `https://uiters.vinci-048.tech/` (the player turns the badges on in the game). Then in
-the Discord server, Server Settings → Roles → a role → Links → add the UITERS requirement. Changing or losing the key
+`--apply`, which registers the five values on the application the server signs players in with (`DISCORD_CLIENT_ID`,
+UITERS SIMULATOR; the tool uses its bot token `DISCORD_LINK_BOT_TOKEN`, never Đậu Đậu's). In the Developer Portal →
+that application → General Information set the Linked Roles Verification URL to `https://uiters.vinci-048.tech/` (the
+player turns the badges on in the game). Add the application to the Discord server with no permissions, then Server
+Settings → Roles → a role → Links → add the UITERS SIMULATOR requirement (steps: `tools/discord/README.md`). Changing or losing the key
 turns every player's badges off (their stored tokens no longer open); they press Bật again. Removing the key keeps
 linking and turns the badges off.
 

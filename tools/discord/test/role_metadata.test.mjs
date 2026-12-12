@@ -10,7 +10,7 @@ function fakeClient(live = []) {
 		calls,
 		get: async (route) => {
 			calls.push(['GET', route]);
-			return route === '/applications/@me' ? { id: '1581099766048231516' } : live;
+			return route === '/applications/@me' ? { id: '1580716894455857164', name: 'UITERS SIMULATOR' } : live;
 		},
 		post: async () => assert.fail('no POST expected'),
 		patch: async () => assert.fail('no PATCH expected'),
@@ -41,6 +41,15 @@ test('a dry-run reads and writes nothing', async () => {
 	assert.equal(code, 2);
 	assert.ok(client.calls.every(([method]) => method === 'GET'));
 	assert.equal(lines.filter((line) => line.startsWith('CREATE')).length, 5);
+	assert.ok(lines.includes('INFO     application: UITERS SIMULATOR'), 'names the application it writes to');
+});
+
+test('uses the sign-in application\'s token, never Đậu Đậu\'s DISCORD_BOT_TOKEN', async () => {
+	const lines = [];
+	const code = await run([], { env: { DISCORD_BOT_TOKEN: 'aaa.bbb.ccc' }, write: (line) => lines.push(line) });
+	assert.equal(code, 1);
+	assert.match(lines.join('\n'), /ERROR {4}DISCORD_LINK_BOT_TOKEN is not set/);
+	assert.ok(!lines.join('\n').includes('aaa.bbb.ccc'));
 });
 
 test('--apply writes the list once, and again changes nothing', async () => {
@@ -48,7 +57,7 @@ test('--apply writes the list once, and again changes nothing', async () => {
 	assert.equal(await run(['--apply'], { client, write: () => {} }), 0);
 	const puts = client.calls.filter(([method]) => method === 'PUT');
 	assert.equal(puts.length, 1);
-	assert.equal(puts[0][1], '/applications/1581099766048231516/role-connections/metadata');
+	assert.equal(puts[0][1], '/applications/1580716894455857164/role-connections/metadata');
 	assert.deepEqual(puts[0][2], ROLE_METADATA);
 	const again = fakeClient(ROLE_METADATA);
 	assert.ok(sameMetadata(ROLE_METADATA, ROLE_METADATA));

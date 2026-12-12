@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Registers the Huy hiệu Discord metadata (PD-107) on the UITERS Discord application. Dry-run by default: it reads the
+// Registers the Huy hiệu Discord metadata (PD-107) on the application the game server signs players in with (the
+// VPS's DISCORD_CLIENT_ID, "UITERS SIMULATOR"), not on the community bot Đậu Đậu: Discord refuses the
+// role_connections.write scope (invalid_scope) for an application without metadata. Dry-run by default: it reads the
 // application's current list and prints what it would write. `--apply` writes the list (Discord replaces the whole
-// list in one PUT). Uses the bot token from tools/discord/.env; prints no token.
+// list in one PUT). Uses that application's bot token, DISCORD_LINK_BOT_TOKEN in tools/discord/.env; prints no token.
 //
 //   node tools/discord/role_metadata.mjs            dry-run
 //   node tools/discord/role_metadata.mjs --apply    write the five records
@@ -42,9 +44,9 @@ export async function run(argv, deps = {}) {
 	let client = deps.client;
 	if (!client) {
 		if (!deps.env) loadEnvFile(join(TOOL_DIR, '.env'));
-		const token = ((deps.env ?? process.env).DISCORD_BOT_TOKEN ?? '').trim();
+		const token = ((deps.env ?? process.env).DISCORD_LINK_BOT_TOKEN ?? '').trim();
 		if (token.split('.').length !== 3) {
-			write('ERROR    DISCORD_BOT_TOKEN is not set or does not look like a bot token');
+			write('ERROR    DISCORD_LINK_BOT_TOKEN is not set or does not look like a bot token: it is the bot token of the application the game signs players in with (DISCORD_CLIENT_ID), not Đậu Đậu\'s DISCORD_BOT_TOKEN');
 			return 1;
 		}
 		client = await createRestClient(token);
@@ -52,6 +54,7 @@ export async function run(argv, deps = {}) {
 	const rest = args.apply ? client : readOnly(client);
 	try {
 		const app = await rest.get('/applications/@me');
+		write(`INFO     application: ${app.name}`);
 		const route = `/applications/${app.id}/role-connections/metadata`;
 		const live = await rest.get(route);
 		if (sameMetadata(live, ROLE_METADATA)) {
@@ -64,7 +67,7 @@ export async function run(argv, deps = {}) {
 			return 2;
 		}
 		await rest.put(route, { body: ROLE_METADATA });
-		write('MANUAL   In the Developer Portal → General Information set the Linked Roles Verification URL to the game\'s address, then add each role\'s requirements in Server Settings → Roles → Links (README.md).');
+		write('MANUAL   In the Developer Portal → this application → General Information set the Linked Roles Verification URL to the game\'s address, add the application to the server (no permissions), then add each role\'s requirements in Server Settings → Roles → Links (README.md).');
 		return 0;
 	} catch (error) {
 		write(`ERROR    ${describeError(error)}`);

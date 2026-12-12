@@ -332,7 +332,8 @@ sequenceDiagram
   sealed back (never into a row that was removed meanwhile: it is revoked instead). Tắt (`_discord_roles(false)`), Ngắt
   kết nối and account deletion remove the row first, then push an empty connection and revoke the grant. A refresh
   Discord refuses (the member removed the app) turns the row off and tells the owner. Logs say `discord_roles` and the
-  outcome only. The five metadata records are registered by `tools/discord/role_metadata.mjs`.
+  outcome only. The five metadata records are registered by `tools/discord/role_metadata.mjs` on the
+  `DISCORD_CLIENT_ID` application (not the community bot's).
 
 **Friends (PD-058).** `NetFriends` carries list, request, answer and removal RPCs; `ServerFriends` applies
 `FriendRules` (50 friends, 10 pending requests each way) with rate limits; `FriendsWiring` fills the Bạn bè tab and
