@@ -19,6 +19,13 @@
 		{ "key": "role_guest", "name": "Guest", "group": "community", "color": "#9aa5b1" },
 		{ "key": "role_alumni", "name": "Alumni", "group": "community", "color": "#c58b4a" },
 
+		{ "key": "role_linked_verified", "name": "Uiter đã xác thực", "group": "linked", "color": "#5865f2" },
+		{ "key": "role_linked_year2", "name": "Uiter năm 2+", "group": "linked", "color": "#4aa3df" },
+		{ "key": "role_linked_year3", "name": "Uiter năm 3+", "group": "linked", "color": "#2e86c1" },
+		{ "key": "role_linked_year4", "name": "Uiter năm 4", "group": "linked", "color": "#1b4f9c" },
+		{ "key": "role_linked_graduate", "name": "Tân cử nhân", "group": "linked", "color": "#e0b03a" },
+		{ "key": "role_linked_elo", "name": "Cao thủ", "group": "linked", "color": "#d9534f" },
+
 		{ "key": "role_ping_updates", "name": "Game Updates", "group": "notification" },
 		{ "key": "role_ping_tournament", "name": "Tournament Ping", "group": "notification" }
 	],

@@ -158,9 +158,10 @@ node tools/discord/role_metadata.mjs --apply    # writes the five records (Disco
 Then, by hand (Discord has no public API for these):
 
 1. Developer Portal → General Information → **Linked Roles Verification URL**: `https://uiters.vinci-048.tech/`.
-2. Server Settings → Roles → a role → **Links** → add a requirement → UITERS SIMULATOR, then the condition. Suggested
-   roles: Uiter năm 2+ / 3+ / năm 4 (`year` ≥ 2, 3, 4), Tân cử nhân (`graduated` = true), Cao thủ (`best_elo` ≥ a
-   threshold chosen from live ratings). Create them with `config.json` first if you want them kept in the tool.
+2. Server Settings → Roles → a role → **Links** → add a requirement → the app (the bot shows as Đậu Đậu), then the
+   condition. The roles of group `linked` in `config.json` are set up this way: Uiter đã xác thực (`year` ≥ 1), Uiter
+   năm 2+ / 3+ / năm 4 (`year` ≥ 2, 3, 4), Tân cử nhân (`graduated`), Cao thủ (`best_elo` ≥ 1300). Discord assigns
+   them itself; nobody can add or remove them by hand.
 
 ## Backup and restore
 
