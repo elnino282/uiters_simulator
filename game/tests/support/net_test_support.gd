@@ -13,12 +13,27 @@ static func start_server(tree: SceneTree, max_players: int = RoomRules.MAX_PLAYE
 	var server := (load(SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "Server"
 	server.start_on_ready = false
-	server.port = 20000 + randi() % 20000
 	server.max_players = max_players
 	server.dev_login = true
 	tree.root.add_child(server)
-	server.start()
-	return server
+	# Let the OS pick a free port. Another worker can still bind it between
+	# releasing the probe and starting the WebSocket listener.
+	var probe := TCPServer.new()
+	for attempt in 5:
+		var error := probe.listen(0)
+		if error != OK:
+			push_error("Cannot allocate a test port: %s" % error_string(error))
+			break
+		server.port = probe.get_local_port()
+		probe.stop()
+		error = server.start()
+		if error == OK:
+			return server
+		if error != ERR_ALREADY_IN_USE:
+			break
+	server.free()
+	tree.quit(1)
+	return null
 
 
 static func url(server: NetServer) -> String:
