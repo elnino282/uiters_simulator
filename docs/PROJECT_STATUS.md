@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 21); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 22); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -71,12 +71,14 @@ online hai máy thật.
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`), Ghi công (`credits.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
-với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 9 (`AccountStore.SCHEMA_VERSION`): ngoại
-hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord.
+với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 10 (`AccountStore.SCHEMA_VERSION`): ngoại
+hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord, huy hiệu Discord.
 Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105): server giữ secret, tự nhận callback của Discord
 ở cổng 9081 sau Caddy, chỉ lưu mã, tên và thời điểm, Ngắt kết nối hoặc xóa tài khoản là xóa. Liên kết mặc định ẩn;
 công tắc "Bạn bè thấy" Bật/Tắt ở Thẻ SV cho **bạn bè** thấy `@tên` trên thẻ khi bấm vào nhân vật (có nút Chép),
-người lạ không bao giờ thấy. Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
+người lạ không bao giờ thấy. Huy hiệu Discord (PD-107, giao thức 22): người đã liên kết bấm Bật để Discord nhận năm học,
+tốt nghiệp, ĐRL, Elo cao nhất và ngày bắt đầu chơi (Linked Roles), server giữ refresh token đã mã hóa và cập nhật khi
+giá trị đổi; Tắt, Ngắt kết nối hay xóa tài khoản là xóa và thu hồi. Cần `DISCORD_TOKEN_KEY` trên VPS, chưa bật. Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
 Discord ở tab Bạn bè đều mở link cộng đồng, không liên kết tài khoản. Đã bật trên bản public. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): chạm màn logo là vào thẳng phòng gần nhất (phòng đó đã đóng thì mở màn Chọn phòng kèm lý do). Đăng xuất (ở Cài đặt, hỏi lại
 một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,
@@ -226,6 +228,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android đã thử máy ảo, còn chờ OAuth client Android, khóa phát hành và thử bản Hosted trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
 | DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở màn hình chính, Bạn bè thấy Bật/Tắt ở Thẻ SV, tên Discord trên thẻ của bạn bè, Mở Discord ở tab Bạn bè | Đợt 1 đã deploy và bật; đợt 2 đã code (giao thức 20), chờ chơi thử và deploy |
+| DB | Huy hiệu Discord (PD-107): Linked Roles theo năm học, tốt nghiệp, ĐRL, Elo; bảng `discord_role_sync` (schema 10), giao thức 22, `tools/discord/role_metadata.mjs` | Đã code, suite `discord_roles_test`; chờ khóa trên VPS, đăng ký metadata, chơi thử và deploy |
 
 ## Mốc kiểm thử
 
@@ -291,7 +294,9 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord" rồi duyệt deploy
    đợt 2. Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 10 vai trò, onboarding 3 câu
    (đủ 7 minigame) đang bật, Rules Screening, quyền cho Founder, Developer, Moderator. Còn lại: duyệt lịch sự kiện mẫu,
-   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này.
+   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord (PD-107):
+   tạo `DISCORD_TOKEN_KEY` trên VPS, chạy `role_metadata.mjs --apply`, đặt Linked Roles Verification URL, tạo vai trò
+   có điều kiện ([DEPLOYMENT.md](DEPLOYMENT.md) mục 9), chơi thử mục "Huy hiệu Discord" trong PLAYTEST.md.
 10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
 11. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.

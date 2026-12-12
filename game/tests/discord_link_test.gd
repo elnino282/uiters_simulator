@@ -217,7 +217,7 @@ func _test_migration() -> void:
 	store._exec("UPDATE meta SET value = '8' WHERE key = 'schema_version'")
 	store.close()
 	check(store.open(path), "A schema-8 file opens with this build")
-	check_eq(store.schema_version(), 9, "and is schema 9")
+	check_eq(store.schema_version(), AccountStore.SCHEMA_VERSION, "and is the current schema")
 	check_eq(store.player(a).name, "Cu", "existing players are kept")
 	check_eq(store.discord_link(a, "444", "cu", "", 1), AccountStore.LinkResult.LINKED, "the new table works")
 	# An older server (a rollback) deleted an account without touching discord_links.

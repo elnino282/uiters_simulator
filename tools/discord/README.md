@@ -143,6 +143,25 @@ By hand:
 node tools/discord/patch_note.mjs --version <release> --sha <commit> --prev-sha <commit> --dry-run
 ```
 
+## Huy hiệu Discord (Linked Roles, PD-107)
+
+Members who turn on **Huy hiệu Discord** in the game (Cài đặt → Liên kết) let the game server write five values to
+their UITERS role connection: `year` (school year 1–4), `graduated`, `drl`, `best_elo` (highest minigame Elo) and
+`first_played` (account creation). `role_metadata.mjs` registers them on the application (`lib/role_metadata.mjs`; the
+keys must match `game/scripts/net/discord_rules.gd`):
+
+```bash
+node tools/discord/role_metadata.mjs            # dry-run: reads the application's list, writes nothing
+node tools/discord/role_metadata.mjs --apply    # writes the five records (Discord replaces the whole list)
+```
+
+Then, by hand (Discord has no public API for these):
+
+1. Developer Portal → General Information → **Linked Roles Verification URL**: `https://uiters.vinci-048.tech/`.
+2. Server Settings → Roles → a role → **Links** → add a requirement → UITERS SIMULATOR, then the condition. Suggested
+   roles: Uiter năm 2+ / 3+ / năm 4 (`year` ≥ 2, 3, 4), Tân cử nhân (`graduated` = true), Cao thủ (`best_elo` ≥ a
+   threshold chosen from live ratings). Create them with `config.json` first if you want them kept in the tool.
+
 ## Backup and restore
 
 `snapshots/` holds the server as it was before each write run (channels with permissions, roles, onboarding, AutoMod
@@ -158,8 +177,9 @@ cd tools/discord && npm test
 `test/fake_discord.mjs` is an in-memory server. The suites cover the read-only dry-run, a full apply and a second run
 that writes nothing, matching without the state file, conflicts, forum tags and onboarding left alone, the AutoMod
 slot limit, missing permissions, a server without Community, a failure halfway and the resume, redaction of the token
-and webhook token, the config checks, events and branding gates, the avatar upscale, and the patch note (ledger,
-failure, 429). CI runs them in the `assets` job.
+and webhook token, the config checks, events and branding gates, the avatar upscale, the patch note (ledger,
+failure, 429) and the role-connection metadata (limits, keys matching the game, dry-run, one write). CI runs them in
+the `assets` job.
 
 ## Troubleshooting
 

@@ -37,6 +37,8 @@ signal discord_cancel_requested(peer_id: int)
 signal discord_unlink_requested(peer_id: int)
 ## The owner shows (true) or hides its Discord link from friends (PD-105, PR 2).
 signal discord_visibility_requested(peer_id: int, visible: bool)
+## The owner turns Huy hiệu Discord on (an authorize URL comes back) or off (PD-107).
+signal discord_roles_requested(peer_id: int, on: bool)
 ## Client side.
 signal auth_info_received(dev_login: bool, client_id: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
@@ -154,6 +156,10 @@ func request_discord_visibility(visible: bool) -> void:
 	_discord_visibility.rpc_id(1, visible)
 
 
+func request_discord_roles(on: bool) -> void:
+	_discord_roles.rpc_id(1, on)
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _discord_link() -> void:
 	if multiplayer.is_server():
@@ -176,6 +182,12 @@ func _discord_unlink() -> void:
 func _discord_visibility(visible: bool) -> void:
 	if multiplayer.is_server():
 		discord_visibility_requested.emit(multiplayer.get_remote_sender_id(), visible == true)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _discord_roles(on: bool) -> void:
+	if multiplayer.is_server():
+		discord_roles_requested.emit(multiplayer.get_remote_sender_id(), on == true)
 
 
 func request_save_profile(display_name: String, major: String, avatar_json: String) -> void:

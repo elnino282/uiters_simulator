@@ -10,6 +10,9 @@ extends RefCounted
 ## request, a cancel, an unlink, a logout or an account deletion bumps the generation, so an older callback never
 ## writes. The owner's peer gets `discord_status` on login and after each change; nothing about a player's Discord
 ## goes to any other peer. Transactions live in memory: a restart ends them and their callbacks read as expired.
+## Huy hiệu Discord (PD-107) runs the same transaction with `roles` set: the authorize URL also asks for
+## role_connections.write, the callback must come back with the Discord account already linked, and its refresh token
+## goes to ServerDiscordRoles (`roles`, null when DISCORD_TOKEN_KEY is missing) instead of being revoked.
 
 ## Seconds a link transaction waits for its callback.
 const TRANSACTION_SECONDS := DiscordRules.TRANSACTION_SECONDS
@@ -27,6 +30,8 @@ var login: ServerLogin
 ## Null when linking is off.
 var oauth: DiscordOAuth
 var enabled: bool = false
+## Huy hiệu Discord: null when linking is off or the token key is missing.
+var roles: ServerDiscordRoles
 ## Why linking is off, for the log ("" when on).
 var off_reason: String = ""
 ## Unix seconds; tests replace it.
@@ -60,13 +65,21 @@ func _init(link_lobby: NetLobby, store: AccountStore, server_login: ServerLogin,
 	enabled = bool(config.get("enabled", false)) and discord_oauth != null
 	off_reason = str(config.get("reason", "")) if not enabled else ""
 	oauth = discord_oauth if enabled else null
+	var vault := DiscordTokenVault.from_base64(str(config.get("token_key", ""))) if enabled else null
+	if vault != null:
+		roles = ServerDiscordRoles.new(store, oauth, vault)
+		roles.clock = func() -> float: return clock.call()
+		roles.log_line = func(line: String) -> void: log_line.call(line)
+		roles.turned_off = func(account: int) -> void: _push(account, DiscordRules.EVENT_ROLES, 0)
 	_last_sweep = clock.call()
 	_last_stats = _last_sweep
 
 
 ## The startup line: whether linking is on, never a value of its configuration.
 func describe() -> String:
-	return "discord_link: on" if enabled else "discord_link: off (%s)" % off_reason
+	if not enabled:
+		return "discord_link: off (%s)" % off_reason
+	return "discord_link: on, roles: " + ("on" if roles != null else "off (DISCORD_TOKEN_KEY is missing or not 32 bytes)")
 
 
 func health() -> Dictionary:
@@ -80,7 +93,8 @@ func status_of(account: int, event: String = "", op: int = 0, refusal: DiscordRu
 	var link := accounts.discord_of(account) if account != 0 and accounts.is_open() else {}
 	return {"enabled": enabled, "linked": not link.is_empty(), "username": str(link.get("discord_username", "")),
 			"display_name": str(link.get("discord_display_name", "")), "visible": int(link.get("discord_visible", 0)) == 1,
-			"pending": _state_of.has(account), "event": event, "op": op, "refusal": refusal}
+			"pending": _state_of.has(account), "event": event, "op": op, "refusal": refusal,
+			"roles_available": roles != null and not link.is_empty(), "roles": roles != null and roles.is_on(account)}
 
 
 ## Sends a logged-in peer its status (at login, with no event: nothing for the game to announce).
@@ -92,13 +106,33 @@ func send_status(peer_id: int, event: String = "", op: int = 0, refusal: Discord
 
 ## The account's owner asks to link: answers with the authorize URL, or a status that says why not.
 func request_link(peer_id: int) -> DiscordRules.Refusal:
+	return _request(peer_id, false)
+
+
+## Huy hiệu Discord on (the authorize URL with role_connections.write) or off (at once). Off and refusals answer with a
+## status.
+func request_roles(peer_id: int, on: bool) -> DiscordRules.Refusal:
+	var account := login.account_of(peer_id)
+	if account == 0:
+		return DiscordRules.Refusal.NOT_LOGGED_IN
+	if on:
+		return _request(peer_id, true)
+	if roles != null:
+		roles.disable(account)
+	send_status(peer_id, DiscordRules.EVENT_ROLES)
+	return DiscordRules.Refusal.NONE
+
+
+func _request(peer_id: int, with_roles: bool) -> DiscordRules.Refusal:
 	var account := login.account_of(peer_id)
 	if account == 0:
 		return DiscordRules.Refusal.NOT_LOGGED_IN
 	var now: float = clock.call()
 	var refusal := DiscordRules.Refusal.NONE
-	if not enabled:
+	if not enabled or (with_roles and roles == null):
 		refusal = DiscordRules.Refusal.DISABLED
+	elif with_roles and accounts.discord_of(account).is_empty():
+		refusal = DiscordRules.Refusal.NOT_LINKED
 	elif not _request_limit.allow(account, now):
 		refusal = DiscordRules.Refusal.RATE_LIMITED
 	else:
@@ -115,10 +149,10 @@ func request_link(peer_id: int) -> DiscordRules.Refusal:
 	_next_op += 1
 	var hash := state.sha256_text()
 	_by_state[hash] = {"account": account, "session": login.session_of(peer_id), "generation": _generation.get(account, 0),
-			"verifier": verifier, "op": _next_op, "expires": now + TRANSACTION_SECONDS, "started": now}
+			"verifier": verifier, "op": _next_op, "expires": now + TRANSACTION_SECONDS, "started": now, "roles": with_roles}
 	_state_of[account] = hash
 	_stats.started += 1
-	lobby.send_discord_link_url(peer_id, oauth.authorize_url(state, DiscordOAuth.challenge(verifier)), _next_op)
+	lobby.send_discord_link_url(peer_id, oauth.authorize_url(state, DiscordOAuth.challenge(verifier), with_roles), _next_op)
 	return DiscordRules.Refusal.NONE
 
 
@@ -137,6 +171,8 @@ func unlink(peer_id: int) -> void:
 	if account == 0:
 		return
 	_end(account)
+	if roles != null:
+		roles.disable(account)
 	accounts.discord_unlink(account)
 	_log(0, "unlinked", 0.0)
 	send_status(peer_id, DiscordRules.EVENT_UNLINKED)
@@ -168,6 +204,14 @@ func shown_to_friends(account: int) -> String:
 func end_account(account: int) -> void:
 	if account != 0:
 		_end(account)
+
+
+## The account is being deleted: as end_account, and its Discord values are cleared and its grant revoked (before
+## AccountStore.delete_account removes the rows).
+func delete_account(account: int) -> void:
+	end_account(account)
+	if account != 0 and roles != null:
+		roles.disable(account)
 
 
 # --- the browser side (HttpCallbackServer) ---
@@ -207,12 +251,18 @@ func _callback(query: Dictionary, client_ip: String) -> Dictionary:
 		return _fail(tx, 400, still)
 	_exchanges += 1
 	_push(int(tx.account), DiscordRules.EVENT_PROCESSING, int(tx.op))
-	var profile: Dictionary = await oauth.fetch_profile(str(query.code), str(tx.verifier))
+	var with_roles := bool(tx.get("roles", false))
+	var profile: Dictionary = await oauth.fetch_profile(str(query.code), str(tx.verifier), with_roles)
 	_exchanges -= 1
 	if DiscordRules.Refusal.NONE != profile.refusal:
 		return _fail(tx, 502, profile.refusal)
 	still = _still_valid(tx)
+	if still == DiscordRules.Refusal.NONE and with_roles \
+			and str(accounts.discord_of(int(tx.account)).get("discord_user_id", "")) != str(profile.id):
+		still = DiscordRules.Refusal.WRONG_ACCOUNT
 	if still != DiscordRules.Refusal.NONE:
+		if with_roles:
+			oauth.revoke_refresh(str(profile.refresh_token))
 		return _fail(tx, 409, still)
 	match accounts.discord_link(int(tx.account), str(profile.id), str(profile.username), str(profile.display_name), int(clock.call())):
 		AccountStore.LinkResult.TAKEN:
@@ -220,6 +270,12 @@ func _callback(query: Dictionary, client_ip: String) -> Dictionary:
 		AccountStore.LinkResult.FAILED:
 			return _fail(tx, 500, DiscordRules.Refusal.DISCORD_ERROR)
 	_stats.linked += 1
+	if with_roles:
+		if roles == null or not roles.enable(int(tx.account), str(profile.refresh_token)):
+			return _fail(tx, 500, DiscordRules.Refusal.DISCORD_ERROR)
+		_log(int(tx.op), "roles_on", float(clock.call()) - float(tx.started))
+		_push(int(tx.account), DiscordRules.EVENT_ROLES, int(tx.op))
+		return {"status": 200, "html": DiscordCallbackPage.linked(str(profile.username), str(profile.display_name))}
 	_log(int(tx.op), "linked", float(clock.call()) - float(tx.started))
 	_push(int(tx.account), DiscordRules.EVENT_LINKED, int(tx.op))
 	return {"status": 200, "html": DiscordCallbackPage.linked(str(profile.username), str(profile.display_name))}
@@ -273,6 +329,8 @@ func _op_of(account: int) -> int:
 
 ## Called every frame by NetServer: drops expired transactions and logs the counters now and then.
 func tick() -> void:
+	if roles != null:
+		roles.tick()
 	var now: float = clock.call()
 	if now - _last_sweep >= SWEEP_SECONDS:
 		_sweep(now)

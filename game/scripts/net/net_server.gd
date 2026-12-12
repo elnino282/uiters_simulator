@@ -437,6 +437,7 @@ func _start_discord() -> void:
 	lobby.discord_cancel_requested.connect(discord.cancel)
 	lobby.discord_unlink_requested.connect(discord.unlink)
 	lobby.discord_visibility_requested.connect(discord.set_visible)
+	lobby.discord_roles_requested.connect(discord.request_roles)
 	if not get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.connect(discord.tick)
 	if http_port > 0:
@@ -502,7 +503,7 @@ func _on_account_deletion_requested(peer_id: int) -> void:
 	if account == 0:
 		return
 	var others := accounts.friends_of(account) + accounts.requests_to(account) + accounts.requests_from(account)
-	discord.end_account(account)
+	discord.delete_account(account)
 	_leave(peer_id)
 	login.forget(peer_id)
 	moderation.forget(account)
