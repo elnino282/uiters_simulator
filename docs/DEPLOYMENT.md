@@ -84,7 +84,7 @@ Deploying is still `deploy/deploy.sh` from the Mac.
 | Restore the database | `deploy/ctl.sh restore uiters-<timestamp>-<label>.db.zst` (safety backup first) |
 | Follow logs | `deploy/ctl.sh logs` or `deploy/ctl.sh logs server` |
 | Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` · `mod rename <account>` · `mod wipe-scores <account> [game]` (`unmute`, `unban`) |
-| Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> |
+| Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> (no Google sign-in: the release OAuth client allows only the public site, [NETWORK_DEV.md](NETWORK_DEV.md)) |
 
 What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:
 `assets` and `headless` each a success from CircleCI or from `tools/ci_local.sh`, read with `gh`), and uncommitted work →
@@ -146,7 +146,7 @@ The site is public at `https://uiters.vinci-048.tech`. The steps below rebuild t
    `COMPOSE_PROFILES=public` and `TUNNEL_TOKEN=<token>`. Then
    `ssh vps 'bash apps/uiters/current/deploy/remote/activate.sh $(basename $(readlink apps/uiters/current))'`
    (re-activates the live release with the tunnel service).
-3. Google Cloud Console → the OAuth client in `uiters/auth/google_client_id` → add `https://<sub>.<domain>` to
+3. Google Cloud Console → the release OAuth client in `uiters/auth/google_client_id` ("Uiters Web") → add `https://<sub>.<domain>` to
    *Authorized JavaScript origins*. Audience, Branding and the privacy page: [NETWORK_DEV.md](NETWORK_DEV.md).
 4. Check `https://<sub>.<domain>`: title screen, "Đã kết nối máy chủ", Google sign-in, two tabs in one room.
 
