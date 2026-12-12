@@ -89,7 +89,8 @@ func _test_no_answer(server: NetServer) -> void:
 	var screen := game.connection_screen
 	var retry := screen.get_node("%Retry") as Button
 	var offline := screen.get_node("%Offline") as Button
-	check(await NetTestSupport.wait_until(self, func() -> bool: return screen.visible), "A saved session waits on the connection screen")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return screen.visible and screen.title_text() == LoginScreen.WAITING),
+			"A saved session waits on the connection screen")
 	check(screen.title_text() == LoginScreen.WAITING and screen.status_text() == ConnectionScreen.WAITING and retry.disabled
 			and not game.login_screen.visible, "which says Đang đăng nhập… while its buttons wait")
 	check(await NetTestSupport.wait_until(self, func() -> bool:

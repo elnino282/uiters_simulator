@@ -85,12 +85,19 @@ func _test_view() -> void:
 
 
 func _test_retry_and_lost() -> void:
+	TouchSettings.set_mode(LocalSettings.new(TEST_SETTINGS), TouchSettings.Mode.ON)
 	var game := await _start(DEAD_URL)
 	var screen := game.connection_screen
 	var modes := game.gameplay.modes
-	check(await NetTestSupport.wait_until(self, func() -> bool: return screen.visible, DEAD_TIMEOUT),
+	check(screen.visible and (screen.get_node("Startup") as Label).text == ConnectionScreen.WAITING
+			and (screen.get_node("Startup") as Label).is_visible_in_tree(), "The first frame shows the connection status")
+	check_eq((screen.get_node("Overlay") as ColorRect).color.a, 1.0, "The first frame covers the campus")
+	check(not game.touch_hud.visible and not game.gameplay.player.controls_enabled, "Touch controls stay off before login")
+	var error_card := screen.get_node("Card") as Control
+	check(await NetTestSupport.wait_until(self, error_card.is_visible_in_tree, DEAD_TIMEOUT),
 			"An unreachable server opens the screen")
 	check_eq(screen.title_text(), NetClient.FAILED_TEXT, "It says the server could not be reached")
+	check(not (screen.get_node("Startup") as Label).visible, "The error replaces the startup status")
 	check(modes.current() == ModeController.Mode.MENU and not game.gameplay.player.controls_enabled, "It holds the controls")
 	check(not game.toast.visible, "No short notice stands in for it")
 	var server := NetTestSupport.start_server(self)
@@ -112,6 +119,7 @@ func _test_retry_and_lost() -> void:
 	game.queue_free()
 	server.free()
 	await ticks(2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
 ## A server on `port` that keeps its accounts in a file, so that a second one can take over from it.
@@ -388,7 +396,8 @@ func _test_resume_indoors() -> void:
 func _test_offline() -> void:
 	var game := await _start(DEAD_URL)
 	var screen := game.connection_screen
-	check(await NetTestSupport.wait_until(self, func() -> bool: return screen.visible, DEAD_TIMEOUT),
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (screen.get_node("Card") as Control).is_visible_in_tree(),
+			DEAD_TIMEOUT),
 			"An unreachable server opens the screen")
 	(screen.get_node("%Offline") as Button).pressed.emit()
 	await ticks(2)

@@ -3,7 +3,7 @@ extends Node
 ## Root of scenes/main/game.tscn, the persistent shell (PD-018): it outlives levels and holds GameplayRoot (with the
 ## GameState), the network client and the gameplay HUD. On start it loads the first level under LevelHost; every
 ## loaded level is handed to the systems through its LevelFacade.
-## Online (G2b, G3): once the client connects it holds the controls (MENU): the login screen first (G3), then the
+## Online (G2b, G3): connecting holds the controls (MENU), followed by the login screen (G3) and then the
 ## room screen until a room is joined; the
 ## joined room shows in the top-left panel and the quest card moves below it.
 ## Chat (G2c, Figma 57:76): in a room the chat box shows at the bottom, with "Bạn" above the player's
@@ -232,6 +232,8 @@ func _ready() -> void:
 	hud.apply_viewport_safe_area()
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker)
 	connection.offline_started.connect(_on_offline_started)
+	if not net.server_url.is_empty():
+		connection.show_startup()
 	level_host.load_level(start_level)
 
 

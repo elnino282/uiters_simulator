@@ -29,6 +29,7 @@ var _wiring: ConnectionWiring
 
 
 func run_tests() -> void:
+	await _test_startup()
 	await _test_schedule()
 	await _test_countdown()
 	await _test_leaving_during_countdown()
@@ -54,6 +55,24 @@ func _teardown() -> void:
 	_screen.free()
 	_net.free()
 	await ticks(1)
+
+
+func _test_startup() -> void:
+	await _setup()
+	_wiring.show_startup()
+	_net.connected.emit()
+	check(_screen.visible and (_screen.get_node("Startup") as Label).visible, "The startup cover outlasts the protocol handshake")
+	_net.auth_info.emit(true, "", "")
+	check(not _screen.visible and _wiring.modes.current() == ModeController.Mode.MENU, "Login takes over the startup cover and keeps control")
+	await _teardown()
+
+	await _setup()
+	_wiring.show_startup()
+	_net.connected.emit()
+	_wiring.show_waiting(LoginScreen.WAITING)
+	_net.auth_info.emit(false, "client-id", "nonce")
+	check(_screen.visible and _screen.title_text() == LoginScreen.WAITING, "Saved sign-in replaces startup without exposing the campus")
+	await _teardown()
 
 
 func _test_schedule() -> void:

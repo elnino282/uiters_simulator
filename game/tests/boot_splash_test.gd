@@ -265,12 +265,16 @@ func _test_android_slogan() -> void:
 	var splash := await _mount({"is_android": true, "preload_scenes": true}, true)
 	check(splash.preloaded().is_empty(), "Android does not preload the title or shell before the first frame")
 	check_eq(splash.state, BootSplash.State.INTRO, "Android cold start plays the intro even with a saved seen flag")
+	check_eq(splash.logo_block, 1, "Android starts the intro with the complete logo")
+	var player := splash.get_node("%Anim") as AnimationPlayer
+	check_eq(player.current_animation, &"boot/intro_web", "Android uses the intro without the repeated logo animation")
 	var config := splash.config
-	var voice_at := config.logo_step_seconds * config.logo_blocks.size() + config.logo_hold_seconds
-	await _seconds(voice_at + config.slogan_cues[config.slogan_cues.size() - 1] + 0.1)
+	check_eq(splash.shown_slogan(), "CHỌN UIT,", "The first words are visible from the opening frames on Android")
+	check_eq(splash.voice_plays, 1, "The voice starts with the first words on Android")
+	await _seconds(config.slogan_cues[config.slogan_cues.size() - 1] + 0.1)
 	check_eq(splash.shown_slogan(), SLOGAN, "The Android cold start displays the complete slogan")
 	check_eq(splash.voice_plays, 1, "The Android cold start plays the voice once")
-	var intro := (splash.get_node("%Anim") as AnimationPlayer).get_animation(&"boot/intro")
+	var intro := player.get_animation(&"boot/intro_web")
 	await _seconds(intro.length)
 	check(splash.state == BootSplash.State.TITLE and splash.title != null, "Android loads the title when the intro finishes")
 	_unmount(splash)

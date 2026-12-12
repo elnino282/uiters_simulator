@@ -6,8 +6,8 @@ extends Control
 ## the AnimationPlayer's animations are built from it.
 ## Web: this screen is the continuation of the page's loading screen (web/shell.html), which shows the same logo at
 ## the same place and lets it resolve from blocks with the download. So here the logo is already whole, and since the
-## browser plays no sound before a press, "Nhấn để bắt đầu" blinks where the slogan will be. A desktop build has no
-## loading page: the logo resolves here, and no press is needed.
+## browser plays no sound before a press, "Nhấn để bắt đầu" blinks where the slogan will be. Android also starts
+## with the complete logo after its launch screen. The logo resolves here on desktop.
 ## The press is also the title's Bắt đầu (ONB-02, owner 2026-12-11): the intro ends in the game, not on the title. The
 ## slogan plays on the first start on Web and desktop (SEEN_KEY in LocalSettings). Android plays it once per process.
 ## A later Web press goes straight into the game. On a native build a click or ui_accept during the intro goes into
@@ -29,7 +29,7 @@ enum State { WAIT_PAGE, PRESS, INTRO, TITLE, GAME }
 
 const WINDOW_TITLE := "UITERS"
 const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
-## The whole intro (desktop), and the same without the logo's blocks (Web, where the loading page showed them).
+## Full desktop intro and the voice-led intro after a Web or Android launch screen.
 const INTRO := &"intro"
 const INTRO_WEB := &"intro_web"
 const LIBRARY := &"boot"
@@ -185,7 +185,7 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 
-## Starts the intro with the logo's blocks on a native build and from the voice on the Web.
+## Starts the intro with a full logo when the launch screen showed it already.
 func begin_intro() -> void:
 	if state == State.INTRO or state == State.TITLE:
 		return
@@ -193,7 +193,10 @@ func begin_intro() -> void:
 	_prompt.hide()
 	if not is_android:
 		LocalSettings.new(settings_path).set_value(SEEN_SECTION, SEEN_KEY, true)
-	var animation := INTRO_WEB if is_web else INTRO
+	var show_complete_logo := is_web or is_android
+	if show_complete_logo:
+		logo_block = 1
+	var animation := INTRO_WEB if show_complete_logo else INTRO
 	_player.play(LIBRARY + &"/" + animation)
 	intro_started.emit(animation)
 
@@ -245,12 +248,13 @@ static func _is_press(event: InputEvent) -> bool:
 ## the voice, the slogan's parts, the music and the end.
 func _build_animations() -> void:
 	var library := AnimationLibrary.new()
-	library.add_animation(INTRO, _build(config.logo_blocks))
-	library.add_animation(INTRO_WEB, _build(PackedInt32Array()))
+	library.add_animation(INTRO, _build(config.logo_blocks, config.logo_hold_seconds))
+	var complete_logo_hold := 0.0 if is_android else config.logo_hold_seconds
+	library.add_animation(INTRO_WEB, _build(PackedInt32Array(), complete_logo_hold))
 	_player.add_animation_library(LIBRARY, library)
 
 
-func _build(blocks: PackedInt32Array) -> Animation:
+func _build(blocks: PackedInt32Array, logo_hold_seconds: float) -> Animation:
 	var animation := Animation.new()
 	var here := NodePath(".")
 	var time := 0.0
@@ -261,7 +265,7 @@ func _build(blocks: PackedInt32Array) -> Animation:
 		for block in blocks:
 			animation.track_insert_key(logo_track, time, block)
 			time += config.logo_step_seconds
-	time += config.logo_hold_seconds
+	time += logo_hold_seconds
 	# A track of its own: the slogan's first part has the same time, and a track holds one key per time.
 	var voice_track := animation.add_track(Animation.TYPE_METHOD)
 	animation.track_set_path(voice_track, here)

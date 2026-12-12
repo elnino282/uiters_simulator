@@ -793,7 +793,10 @@ variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`ui
 [art/UI_STYLE.md](art/UI_STYLE.md).
 
 **Screen flow.** Boot splash → the shell; `TitleScreen` shows between them only on a desktop build, after Esc or Back
-during the intro, and after Đăng xuất (ONB-02). In the shell, `ConnectionScreen` (via `ConnectionWiring`, which also picks a lost connection up: connect, log in and join the same room again without the login and room screens),
+during the intro, and after Đăng xuất (ONB-02). At startup with a server URL, `ConnectionWiring` takes `MENU` before
+the first level loads and `ConnectionScreen` covers the campus until the server sends the login options or the
+connection fails. `ConnectionWiring` also reconnects and rejoins the room after a connection drops.
+In the shell, `ConnectionScreen`,
 `LoginScreen`, `CharacterScreen` (new accounts) and `RoomScreen` hold `MENU` in turn until a room is joined; offline
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
 and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. `ClockPanel` shows Vietnam
@@ -890,8 +893,9 @@ still loops that way.
 Web and desktop play the full slogan on the first start (`boot/intro_seen` in `LocalSettings`). Later the Web press
 goes straight into the game and desktop opens on the title. Android plays the full slogan on each cold start.
 The title is added under `TitleHost`, so the splash's music plays on without an autoload. Web and desktop load the
-title and `game.tscn` before the intro. Android shows a static UIT emblem during engine initialization, then draws
-the intro before loading either scene. Android displays “Đang tải game…” before loading the shell. Threaded loading
+title and `game.tscn` before the intro. Android Hosted keeps the white system splash during engine initialization.
+The USB debug preset uses Godot's static UIT emblem on white. The Android intro starts the slogan as soon as it
+shows the complete logo and loads the other scenes on entry. Android displays “Đang tải game…” before loading the shell. Threaded loading
 failed to resolve classes. A short probe connection warms up the server route.
 Đăng xuất returns to the splash, which then skips the intro (`intro_played`).
 

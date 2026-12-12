@@ -45,6 +45,7 @@ class AndroidExportTests(unittest.TestCase):
         self.assertEqual(options.get("permissions/internet"), "true")
         self.assertEqual(options.get("architectures/arm64-v8a"), "true")
         self.assertEqual(options.get("screen/immersive_mode"), "true")
+        self.assertEqual(options.get("screen/background_color"), "Color(1, 1, 1, 1)")
         self.assertEqual(options.get("gradle_build/use_gradle_build"), "false")
         self.assertEqual(options.get("package/unique_name"), '"com.uiters.simulator"')
 
@@ -66,6 +67,9 @@ class AndroidExportTests(unittest.TestCase):
         self.assertEqual(options.get("gradle_build/use_gradle_build"), "true")
         self.assertEqual(options.get("package/unique_name"), '"com.uiters.simulator"')
         self.assertEqual(options.get("permissions/internet"), "true")
+        self.assertEqual(options.get("screen/background_color"), "Color(1, 1, 1, 1)")
+        self.assertEqual(options.get("splash_screen/background_color"), "Color(1, 1, 1, 1)")
+        self.assertEqual(options.get("splash_screen/disable_godot_boot_splash"), "true")
         # The saved session must not leave the phone in a backup.
         self.assertEqual(options.get("user_data_backup/allow"), "false")
         self.assertFalse([key for key in options if key.startswith("keystore/")])
