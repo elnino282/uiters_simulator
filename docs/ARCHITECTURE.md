@@ -13,9 +13,10 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 - **Picture.** 640x360 base viewport and a 16 px grid. `project.godot` sets stretch mode `canvas_items` (scale mode
   `integer`), so dynamic fonts rasterise at the window's own resolution (PD-072). At runtime `PixelScale`
   (`scripts/main/pixel_scale.gd`, static) switches the content-scale stretch every frame: whole-number scaling when the
-  window holds at least twice the base, fractional below (PD-069). `BootSplash`, `TitleScreen` and `GameShell` call
-  `PixelScale.apply()`; `web/shell.html` uses the same rule to place Google's button. Textures default to nearest
-  filtering and 2D transforms snap to pixels.
+  window holds at least twice the base, fractional below; on a phone or tablet (`TouchSettings.is_mobile_platform()`)
+  whole numbers only when floor(fit) / fit >= `TOUCH_MIN_INTEGER_FILL` (0.85) (PD-069). `BootSplash`, `TitleScreen`
+  and `GameShell` call `PixelScale.apply()`; `web/shell.html` uses the same rule (`uitersPixelScale`) to place the
+  loading screen and Google's button. Textures default to nearest filtering and 2D transforms snap to pixels.
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
   on a dedicated server and the standalone playtest scenes `scenes/minigames/{head_football,badminton}/prototype.tscn`.
 - **Folders.** Code, scenes and data follow `game/{scenes,scripts,data}/<domain>/`. Runtime art is in `game/assets/`;
