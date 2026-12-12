@@ -84,6 +84,7 @@ var _touch_guide: VBoxContainer
 @onready var _privacy: Control = %PrivacyInfo
 @onready var _delete: Button = %DeleteAccount
 @onready var _linked: Control = %LinkedInfo
+@onready var _linked_scroll: ScrollContainer = %LinkedScroll
 @onready var _discord_action: Button = %DiscordAction
 @onready var _discord_cancel: Button = %DiscordCancel
 @onready var _discord_roles: Button = %DiscordRoles
@@ -152,11 +153,15 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	for path: String in ["%PrivacyBack", "%PrivacyPage", "%Credits", "%DeleteAccount"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
-	for path: String in ["%Defaults", "%Privacy", "%Linked", "%Calibrate", "%SwitchRoom", "%Logout", "%LinkedBack",
-			"%DiscordAction", "%DiscordCancel", "%DiscordRoles", "%JoinServer"]:
+	for path: String in ["%Defaults", "%Privacy", "%Linked", "%Calibrate", "%SwitchRoom", "%Logout"]:
 		var btn := get_node_or_null(path)
 		if btn is TouchHitButton:
 			(btn as TouchHitButton).touch_hit_enabled = on
+	for path: String in ["%LinkedBack", "%DiscordAction", "%DiscordCancel", "%DiscordRoles", "%JoinServer"]:
+		var button := get_node(path) as Button
+		TouchUi.apply_min_height(button, on)
+		button.custom_minimum_size.x = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT if on else 0.0
+	_linked_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if on else ScrollContainer.SCROLL_MODE_DISABLED
 	var right := get_node_or_null("Columns/Right")
 	if right == null:
 		return
@@ -299,6 +304,8 @@ func show_linked(on: bool) -> void:
 	_privacy.visible = false
 	_columns.visible = not on
 	_linked.visible = on
+	if on:
+		_linked_scroll.scroll_vertical = 0
 	_disarm_unlink()
 	if is_visible_in_tree():
 		(_discord_action if on and not _discord_action.disabled else (%LinkedBack if on else %Linked)).grab_focus()

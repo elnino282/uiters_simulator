@@ -677,7 +677,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   with `PingpongCamera` a node-free pinhole camera that also maps the pointer to the paddle, so suites run headless;
   `PingpongScreen` (the match page: the pointer is the paddle, drawn each frame between ticks), `PingpongHud`,
   `PingpongBackdrop` (the room behind the menus), `PingpongHowTo`; sounds through the pool's `PoolAudio` with
-  `pingpong_sounds.tres`. `PingpongWiring` runs the flow on the shared versus pages; a match is reported as
+  `pingpong_sounds.tres`. The match uses a safe-area-adjusted 44 px pause target on touch, releases the held finger
+  on pause, and opens the controls page from the shared pause. `PingpongWiring` updates the visible page when the
+  shell refreshes touch settings. It runs the flow on the shared versus pages; a match is reported as
   `pingpong_npc` (`PingpongScoreGame`, place check by level: `pingpong_places.tres`). `PingpongPrototype` is the
   standalone playtest scene.
   Tests: `pingpong_physics_test`, `pingpong_rules_test`, `pingpong_ai_test`, `pingpong_view_test`,
@@ -769,6 +771,7 @@ with their words; each is a button that opens the map or the menu. Until the pla
 (`ShellHudWiring` sums `Player.motion_updated`) it starts with "WASD / mũi tên: Di chuyển". `Toast` holds its notices
 while a dialogue is open and shows them after it. Connecting while another overlay holds the controls,
 `GameShell` takes `MENU` as soon as they come back (until a room is joined, the connection drops or the game goes offline).
+When the connection screen leaves the scene tree, its wiring cancels pending retries and detaches the Web online listener.
 
 **Esc menu (PD-057).** `GameMenu` has six tabs (`Tab`: `CARD`, `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`).
 The first two are the pages of the `WardrobeScreen` (its `Page` values are the tab indices; Esc opens `CARD`, I opens

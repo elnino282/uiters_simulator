@@ -175,6 +175,10 @@ func set_touch_enabled(on: bool) -> void:
 			wear.custom_minimum_size = Vector2(52, 44 if on else 24)
 	if _ui.has("change_title"):
 		(_ui.change_title as TouchHitButton).touch_hit_enabled = on
+		(_ui.profile_column as VBoxContainer).add_theme_constant_override(&"separation", 2 if on else 8)
+		(_ui.profile_rows as VBoxContainer).add_theme_constant_override(&"separation", 1 if on else 4)
+		for key: String in ["discord_on", "discord_off"]:
+			(_ui[key] as Button).custom_minimum_size.x = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT if on else 0.0
 	for key: String in ["discord_on", "discord_off", "discord_link"]:
 		if _ui.has(key):
 			(_ui[key] as TouchHitButton).touch_hit_enabled = on
@@ -676,6 +680,7 @@ func _build_card_page() -> Control:
 	page_box.add_theme_constant_override(&"separation", 16)
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override(&"separation", 8)
+	_ui.profile_column = left
 	page_box.add_child(left)
 	var card := CARD_SCENE.instantiate() as StudentCard
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -729,6 +734,7 @@ func _build_profile() -> Control:
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
 	rows.add_theme_constant_override(&"separation", 4)
 	profile.add_child(rows)
+	_ui.profile_rows = rows
 	# The year leads the box on a highlight band: its badge at twice its size, then "Năm N" (owner, 2026-12-08).
 	var band := PanelContainer.new()
 	band.name = "YearBand"

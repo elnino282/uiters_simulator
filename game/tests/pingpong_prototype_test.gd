@@ -170,6 +170,8 @@ func _test_pause() -> void:
 
 
 func _test_finger() -> void:
+	var pause_button := screen.get_node("%Pause") as Button
+	var desktop_rect := pause_button.get_global_rect()
 	screen.touch_enabled = true
 	check_eq(screen.stage.max_scale, screen.camera.view.pixel_scale_touch, "A touch screen caps the 3D layer's scale")
 	_touch(Vector2(400, 300), true)
@@ -197,9 +199,33 @@ func _test_finger() -> void:
 	Input.flush_buffered_events()
 	await ticks(3)
 	check(screen.camera.project(paddle.position).distance_to(lifted + Vector2(20, -20)) < 1.0, "A mouse made up from the touch is left out")
-	var pause := screen.get_node("%Pause") as Button
-	check(pause.get_global_rect().size.y >= 26.0, "The pause button is there to press")
+	var insets := {"left": 0.0, "top": 10.0, "right": 30.0, "bottom": 0.0}
+	screen.apply_safe_area(insets)
+	screen.apply_safe_area(insets)
+	var pause_at := pause_button.get_global_rect()
+	check(pause_at.size.x >= 44.0 and pause_at.size.y >= 44.0, "Dừng has at least a 44 px touch target")
+	check_eq(pause_at.position, desktop_rect.position + Vector2(-30.0, 10.0), "Dừng avoids the cutout without accumulating offsets")
+	await ticks(1)
+	var down := pause_at.end - Vector2(4.0, 4.0)
+	_touch(down, true)
+	_touch(down, false)
+	await ticks(2)
+	check(screen.page == PingpongScreen.Page.PAUSED, "A finger at the lower edge of Dừng opens the shared pause")
+	screen.resume()
+	_touch(Vector2(400, 280), true)
+	await ticks(2)
+	check_eq(screen.pad.finger, 0, "A finger controls the paddle before the app loses focus")
+	screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(screen.page == PingpongScreen.Page.PAUSED and screen.pad.finger == PingpongPointer.NONE,
+			"Losing focus releases the finger before the app suspends")
+	screen.resume()
+	_touch(Vector2(420, 260), true, 1)
+	check_eq(screen.pad.finger, 1, "A new touch controls the paddle on return")
+	_touch(Vector2(420, 260), false, 1)
+	_touch(Vector2(400, 280), false)
 	screen.touch_enabled = false
+	screen.apply_safe_area({})
+	check_eq(pause_button.get_global_rect(), desktop_rect, "Dừng restores its desktop rectangle")
 
 
 func _test_finish_and_replay() -> void:

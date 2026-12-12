@@ -55,6 +55,7 @@ func _init(client: NetClient, connection_screen: ConnectionScreen, mode_controll
 	net.room_joined.connect(_on_room_joined)
 	screen.retry_requested.connect(_on_retry)
 	screen.offline_requested.connect(_on_offline)
+	screen.tree_exiting.connect(_on_screen_exiting)
 	if OS.has_feature("web"):
 		# Deferred: the browser's event may come while the engine is between frames.
 		_web_online = JavaScriptBridge.create_callback(func(_args: Array) -> void: try_now.call_deferred())
@@ -93,6 +94,16 @@ func _begin_resume() -> void:
 	_login_tries = 0
 	_waiting = false
 	_plan += 1
+
+
+## Android Back can leave the shell while a SceneTree timer is still counting down.
+func _on_screen_exiting() -> void:
+	_resuming = false
+	_waiting = false
+	_plan += 1
+	if _web_online != null:
+		JavaScriptBridge.get_interface("window").removeEventListener("online", _web_online)
+		_web_online = null
 
 
 ## An old build (PD-082) is told to load the page again; anything else may try again.

@@ -15,6 +15,7 @@ func run_tests() -> void:
 	await _test_compose_bar_finger_tap()
 	await _test_campus_hud_prompt_quest_dialogue_sign()
 	await _test_chat_and_menus()
+	await _test_discord_touch_actions()
 	await _test_shootout_and_versus_menus()
 	await _test_piano_touch_conversion()
 	await _test_classroom_touch_conversion()
@@ -173,7 +174,7 @@ func _test_character_and_room_compose_bars() -> void:
 	room.set_touch_enabled(true)
 	room.open("Lan", true)
 	await ticks(2)
-	for path: String in ["%JoinPublic", "%JoinCode", "%Create", "%Private", "%Listed", "%Back", "%Logout", "%NameInput", "%CodeInput"]:
+	for path: String in ["%JoinPublic", "%JoinCode", "%Create", "%Private", "%Listed", "%Back", "%Settings", "%Logout", "%NameInput", "%CodeInput"]:
 		var target := room.get_node(path) as Control
 		check(target.visible and _has_min_hit(target), "A07: %s has a visible 44x44 touch target" % path)
 		check(room.get_global_rect().encloses(target.get_global_rect()), "A07: %s stays on screen" % path)
@@ -597,6 +598,80 @@ func _test_chat_and_menus() -> void:
 	check((clap.get_node("%ClapKey") as Control).visible and (clap.get_node("%Clap") as Control).size.y == 33.0,
 			"ClapCard restores V keycap and 33 px button on desktop")
 	clap.get_parent().free()
+
+
+func _test_discord_touch_actions() -> void:
+	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
+	menu.set_touch_enabled(true)
+	menu.open(GameMenu.Tab.SETTINGS)
+	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	settings.show_linked(true)
+	settings.show_discord({"action": DiscordLinkState.ACTION_REOPEN, "action_text": DiscordLinkState.REOPEN,
+		"action_enabled": true, "cancel_visible": true, "roles_shown": true, "roles_enabled": true,
+		"roles_action": DiscordLinkState.ACTION_ROLES_ON, "hint": DiscordLinkState.LINKED_HINT})
+	await ticks(2)
+	var actions := record(settings.discord_action_requested)
+	for path: String in ["%DiscordAction", "%DiscordCancel", "%DiscordRoles", "%JoinServer", "%LinkedBack"]:
+		check(_has_min_hit(settings.get_node(path) as Control), "Cài đặt › Liên kết: %s is a 44 px touch target" % path)
+	await _finger_tap((settings.get_node("%DiscordCancel") as Control).get_global_rect().get_center())
+	await _finger_tap((settings.get_node("%DiscordRoles") as Control).get_global_rect().get_center())
+	check_eq(actions, [[DiscordLinkState.ACTION_CANCEL], [DiscordLinkState.ACTION_ROLES_ON]],
+			"The Cancel and Linked Roles touch targets emit their own actions")
+	check(Rect2(0, 0, 640, 360).encloses(settings.get_global_rect()), "Linked accounts stay within the viewport")
+	var scroll := settings.get_node("%LinkedScroll") as ScrollContainer
+	var back := settings.get_node("%LinkedBack") as Button
+	var back_at := back.get_global_rect()
+	var community := settings.get_node("%JoinServer") as Button
+	check(scroll.get_v_scroll_bar().visible, "Long Linked accounts content can scroll")
+	scroll.ensure_control_visible(community)
+	await ticks(2)
+	check(scroll.get_global_rect().encloses(community.get_global_rect()) and back.get_global_rect() == back_at,
+			"Scrolling reveals the whole community button and keeps Quay lại in place")
+	var community_requests := record(settings.community_requested)
+	await _finger_tap(community.get_global_rect().get_center())
+	check_eq(community_requests.size(), 1, "Tham gia is tappable after scrolling")
+	await _finger_tap(back_at.get_center())
+	check(not (settings.get_node("%LinkedInfo") as Control).visible, "Quay lại leaves Linked accounts")
+	menu.get_parent().free()
+
+	var wardrobe := await _mount_control("res://scenes/ui/wardrobe_screen.tscn") as WardrobeScreen
+	wardrobe.set_touch_enabled(true)
+	wardrobe.open(AvatarLook.new(), "Lan", &"major_se", false, [])
+	var view := {"shown": true, "linked": true, "username": "lan.uit", "visible": false, "enabled": true}
+	wardrobe.show_discord(view)
+	await ticks(2)
+	var on := wardrobe.find_child("DiscordOn", true, false) as TouchHitButton
+	var off := wardrobe.find_child("DiscordOff", true, false) as TouchHitButton
+	check(_has_min_hit(on) and _has_min_hit(off) and not _hit_rect(on).intersects(_hit_rect(off)),
+			"Thẻ SV: Discord switches have separate 44 px targets")
+	check(Rect2(0, 0, 640, 360).encloses((wardrobe.get_node("MenuPanel") as Control).get_global_rect()),
+			"The linked student card fits in the viewport")
+	var visibility := record(wardrobe.discord_visibility_pressed)
+	await _finger_tap(Vector2(_hit_rect(on).end.x - 2.0, _hit_rect(on).get_center().y))
+	view.visible = true
+	wardrobe.show_discord(view)
+	await _finger_tap(_hit_rect(off).position + Vector2(2.0, 10.0))
+	check_eq(visibility.size(), 2, "Thẻ SV: tapping adjacent edges turns visibility on and off")
+	wardrobe.get_parent().free()
+
+	var card := await _mount_control("res://scenes/ui/mini_card.tscn") as MiniCard
+	card.set_touch_enabled(true)
+	card.apply_safe_area({"left": 24.0, "top": 12.0, "right": 20.0, "bottom": 16.0})
+	card.show_profile({"peer": 8, "name": "Huy", "friend": "friend", "common": ["Cùng ngành"],
+			"discord": "@ten.discord.dai.nhat.1234567890"}, Vector2(620, 350))
+	await ticks(2)
+	check(Rect2(32, 20, 580, 316).encloses(card.get_global_rect()), "A friend's card with Discord fits inside the cutout margins")
+	var copy := card.find_child("DiscordCopy", true, false) as TouchHitButton
+	var meet := card.find_child("Meet", true, false) as TouchHitButton
+	check(_has_min_hit(copy) and not _hit_rect(copy).intersects(_hit_rect(meet)), "Chép has a 44 px target apart from Rủ gặp")
+	var copied := record(card.discord_copied)
+	await _finger_tap(_hit_rect(copy).get_center())
+	check_eq(copied, [["@ten.discord.dai.nhat.1234567890"]], "Chép sends the full Discord name on tap")
+	card.set_touch_enabled(false)
+	await ticks(2)
+	check((card.find_child("Discord", true, false) as Control).get_global_rect().position.y >= card.card().get_global_rect().end.y,
+			"Desktop keeps the Discord strip below the student card")
+	card.get_parent().free()
 
 
 func _test_shootout_and_versus_menus() -> void:

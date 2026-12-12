@@ -21,6 +21,7 @@ enum Page { IDLE, LIVE, PAUSED, RESULT }
 const PARAMS: PingpongParams = preload("res://data/minigames/pingpong/match.tres")
 const VIEW: PingpongViewParams = preload("res://data/minigames/pingpong/view.tres")
 const PAUSE_SCENE := "res://scenes/minigames/basketball/versus_pause.tscn"
+const HOW_TO_SCENE := "res://scenes/minigames/pingpong/pingpong_how_to.tscn"
 const SOUNDS_PATH := "res://data/minigames/pingpong/pingpong_sounds.tres"
 ## The match's sounds are the paddle on the ball and the ball on the table, and nothing else.
 const SOUND_CUES: Dictionary[int, StringName] = {PingpongSim.Event.PADDLE: &"paddle", PingpongSim.Event.TABLE: &"table"}
@@ -51,6 +52,8 @@ var audio: PoolAudio
 ## A touch screen (the wiring sets it): the paddle sits above the finger.
 var touch_enabled: bool = false:
 	set(value):
+		if touch_enabled == value:
+			return
 		touch_enabled = value
 		if is_node_ready():
 			_apply_touch()
@@ -75,10 +78,12 @@ var _swing_before: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 ## The next input is fresh whatever the pointer says (the match began or went on after a pause).
 var _fresh_next: bool = true
 var _pause_menu: VersusPause
+var _how_to: PingpongHowTo
 @onready var stage: PingpongStage = %Stage
 @onready var pad: PingpongPointer = %Pad
 @onready var hud: PingpongHud = %HUD
 @onready var _pause: Button = %Pause
+@onready var _desktop_pause_height: float = _pause.size.y
 
 
 func _ready() -> void:
@@ -92,10 +97,13 @@ func _ready() -> void:
 	add_child(_pause_menu)
 	_pause_menu.hide()
 	_pause_menu.resume_requested.connect(resume)
+	_pause_menu.how_to_requested.connect(_open_how_to)
 	_pause_menu.leave_requested.connect(func() -> void: leave_requested.emit())
 	_pause_menu.settings_requested.connect(settings_requested.emit)
 	_pause.pressed.connect(pause)
 	_apply_touch()
+	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
+	_apply_viewport_safe_area()
 	show_idle()
 
 
@@ -124,6 +132,9 @@ func show_idle() -> void:
 	page = Page.IDLE
 	game = PingpongMatch.new(PARAMS)
 	ai = null
+	pad.release_finger()
+	if _how_to != null:
+		_how_to.hide()
 	_pause_menu.hide()
 	_pause.hide()
 	hud.hide()
@@ -162,6 +173,8 @@ func pause() -> void:
 	if page != Page.LIVE:
 		return
 	page = Page.PAUSED
+	pad.release_finger()
+	_pause.hide()
 	audio.set_paused(true)
 	_show_arrow(true)
 	_pause_menu.open(false)
@@ -173,9 +186,26 @@ func resume() -> void:
 	page = Page.LIVE
 	audio.set_paused(false)
 	_pause_menu.close()
+	_pause.show()
 	# The pointer may be anywhere by now: the paddle's jump to it is not a swing.
 	pad.take_fresh()
 	_fresh_next = true
+
+
+func _open_how_to() -> void:
+	if _how_to == null:
+		_how_to = (load(HOW_TO_SCENE) as PackedScene).instantiate() as PingpongHowTo
+		add_child(_how_to)
+		_how_to.setup(false)
+		_how_to.back_requested.connect(_close_how_to)
+	_pause_menu.hide()
+	_how_to.set_touch_enabled(touch_enabled)
+	_how_to.show()
+
+
+func _close_how_to() -> void:
+	_how_to.hide()
+	_pause_menu.open(false)
 
 
 @warning_ignore("integer_division")
@@ -329,4 +359,16 @@ func _show_arrow(on: bool) -> void:
 func _apply_touch() -> void:
 	stage.max_scale = VIEW.pixel_scale_touch if touch_enabled else VIEW.pixel_scale_max
 	pad.touch_lift = VIEW.touch_lift
+	TouchUi.apply_min_height(_pause, touch_enabled)
+	_pause.size.y = maxf(_desktop_pause_height, _pause.get_combined_minimum_size().y)
 	_pause_menu.set_touch_enabled(touch_enabled)
+	if _how_to != null:
+		_how_to.set_touch_enabled(touch_enabled)
+
+
+func _apply_viewport_safe_area() -> void:
+	apply_safe_area(MobilePlatform.viewport_safe_insets(self))
+
+
+func apply_safe_area(insets: Dictionary) -> void:
+	MobilePlatform.apply_anchored_safe_area(_pause, insets, -1, 1)

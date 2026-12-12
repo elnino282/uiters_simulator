@@ -737,9 +737,11 @@ Tính theo công thức relative luminance của WCAG 2.x.
   Vùng chạm chính ≥ 44×44 game px (`Close` góc phải đổi sang nút `Đóng`, thanh `BackPanel` đổi `Esc Quay lại` thành
   `‹ Quay lại`, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
   đều ẩn).
-- **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
+- **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Cài đặt, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
   Ba thẻ cao hơn để các nút nằm gọn trong thẻ. Ô tên hiển thị nằm bên dưới ba thẻ.
 - **Tạo nhân vật:** nút xoay, Đi học, Thể thao, Ngẫu nhiên, Tiếp tục và ô nhập tên có vùng chạm tối thiểu 44×44.
+- **Discord:** Cài đặt › Liên kết dùng các nút ít nhất 44×44 và cuộn nội dung khi cần, giữ Quay lại ở cuối khung.
+  Hai nút Bật/Tắt ở Thẻ SV có vùng chạm riêng. Trên thẻ thu nhỏ của bạn bè, ô Discord và nút Chép nằm cạnh Thẻ SV.
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
   màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè. Ô nhập và nút xác nhận cao ít nhất 44 px.
   Chạm ra ngoài thanh thì thanh đóng và cú chạm đó tới luôn nút bên dưới (gõ tên xong chạm Vào một lần là vào).
@@ -757,7 +759,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
   và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano
   `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; màn Chọn bài có dòng bài hát, ô tìm, nút độ khó và nút chơi cao ít nhất 44 px.
   Các nút ở màn Tạm dừng và Kết quả piano cũng cao ít nhất 44 px.
-  Khung Tạm dừng chung của bida, bóng rổ đối kháng, bóng đá và cầu lông dùng nút cao ít nhất 44 px.
+  Khung Tạm dừng chung của bida, bóng rổ đối kháng, bóng đá, cầu lông và bóng bàn dùng nút cao ít nhất 44 px.
   Lớp học dùng nút `Rời lớp` 82×44, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
 
 ## 13. Figma

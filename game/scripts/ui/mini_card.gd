@@ -63,6 +63,7 @@ var _small_buttons: Array[TouchHitButton] = []
 ## A friend's Discord name, when the friend shows it (the server sends it to friends only).
 var _discord: PanelContainer
 var _discord_name: Label
+var _card_row: HBoxContainer
 var _touch_enabled: bool = false
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var _hidden: bool = false
@@ -83,9 +84,12 @@ func _ready() -> void:
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", 4)
 	add_child(rows)
+	_card_row = HBoxContainer.new()
+	_card_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_card_row.add_theme_constant_override(&"separation", 8)
+	rows.add_child(_card_row)
 	_card = CARD_SCENE.instantiate() as StudentCard
-	_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	rows.add_child(_card)
+	_card_row.add_child(_card)
 	var info := HBoxContainer.new()
 	info.name = "Info"
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -123,6 +127,7 @@ func _ready() -> void:
 	strip.name = "Discord"
 	strip.theme_type_variation = &"UiTile"
 	strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	strip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	strip.hide()
 	rows.add_child(strip)
 	_discord = strip
@@ -274,6 +279,13 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 ## Enables >= 44 px touch hit targets on MiniCard actions while keeping visual height inside SAFE & notched viewports.
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
+	if _discord != null:
+		var rows := _card_row.get_parent()
+		var parent: Node = _card_row if on else rows
+		if _discord.get_parent() != parent:
+			_discord.reparent(parent, false)
+			if not on:
+				rows.move_child(_discord, _common.get_index() + 1)
 	for btn: TouchHitButton in [_add, _whisper, _meet]:
 		if btn != null:
 			btn.touch_hit_enabled = on

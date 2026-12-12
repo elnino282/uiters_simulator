@@ -72,9 +72,9 @@ static func login_shell(tree: SceneTree, game: GameShell, display_name: String) 
 	return await wait_until(tree, func() -> bool: return game.room_screen.visible)
 
 
-## Waits up to TIMEOUT real seconds for `condition`.
-static func wait_until(tree: SceneTree, condition: Callable) -> bool:
-	var deadline := Time.get_ticks_msec() + int(TIMEOUT * 1000.0)
+## Waits up to `timeout` real seconds for `condition`.
+static func wait_until(tree: SceneTree, condition: Callable, timeout: float = TIMEOUT) -> bool:
+	var deadline := Time.get_ticks_msec() + int(timeout * 1000.0)
 	while not condition.call():
 		if Time.get_ticks_msec() > deadline:
 			return false

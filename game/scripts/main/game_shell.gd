@@ -222,7 +222,7 @@ func _ready() -> void:
 	}, settings_path)
 	hud.bind_systems(drl, daily, minigames.basketball, minigames.piano, [
 		minigames.basketball, minigames.basketball.versus, minigames.piano, minigames.football,
-		minigames.badminton, minigames.classroom, minigames.pool,
+		minigames.badminton, minigames.classroom, minigames.pool, minigames.pingpong,
 	], meet)
 	for screen: Control in [game_menu, wardrobe_screen]:
 		screen.visibility_changed.connect(hud.refresh_invite_badge)

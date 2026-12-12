@@ -207,7 +207,8 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
 
 ## Chơi thử bóng bàn
 
-Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → Đấu máy 1v1 → chọn mức → Đã hiểu, vào trận.
+Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** hoặc chạm nút tương tác ở một bàn → Đấu máy 1v1 →
+chọn mức → Đã hiểu, vào trận.
 
 - Vợt đi theo chuột (trên điện thoại: nằm phía trên ngón tay), không có nút bấm. Giao bóng bằng cách quẹt vợt qua quả
   bóng đang chờ.
@@ -216,6 +217,9 @@ Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở 
 - Chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm nhỏ ở trên có mặt hai bên, tỉ số và
   chấm vàng cạnh bên đang giao; không có dòng hướng dẫn nào dưới tấm điểm.
 - Esc hoặc nút Dừng: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
+  - Trên điện thoại, chạm mép dưới nút Dừng ở góc phải, mở Cách chơi rồi quay lại bảng tạm dừng. Mở Cài đặt, đổi
+    chế độ Cảm ứng và đóng trang. Tiếp tục trận, kéo vợt rồi chuyển ứng dụng hoặc tab và quay lại. Chạm Tiếp tục và
+    kéo vợt bằng một lượt chạm mới.
 - Hết trận (11 điểm, hơn 2): màn kết quả có điểm và bốn dòng thống kê. Ngoại tuyến ghi "kết quả không lưu"; online ghi
   "Máy chủ đã nhận kết quả" sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
 
@@ -345,7 +349,9 @@ Chạy server theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 12 (hoặc trên bản
       Discord xin thêm quyền "role connections" → Ủy quyền bằng **đúng** tài khoản đã liên kết: một thông báo "Đã bật huy
       hiệu Discord"; trên Discord, hồ sơ của bạn có mục UITERS SIMULATOR với năm học. Ủy quyền bằng tài khoản Discord
       khác: game báo lý do, không bật. **Tắt**: một thông báo, mục UITERS trên Discord mất các giá trị.
-- [ ] **Điện thoại:** các nút bấm dễ bằng ngón tay; quay lại tab game sau khi Ủy quyền thì hàng đã cập nhật.
+- [ ] **Điện thoại:** vuốt trang Liên kết để tới nút Tham gia nếu nội dung dài, nút Quay lại vẫn ở cuối khung. Thử
+      chạm sát mép hai nút Bật/Tắt trên Thẻ SV và thử Chép trên thẻ bạn bè. Quay lại tab game sau khi Ủy quyền thì
+      hàng đã cập nhật.
 
 Ma trận trình duyệt (đánh dấu khi đạt mục Liên kết và Tải lại):
 
