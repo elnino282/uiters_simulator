@@ -27,7 +27,7 @@ entries = Dictionary[StringName, Vector2]({
 arrivals = Dictionary[StringName, PackedVector2Array]({
 &"level_toa_a": PackedVector2Array(800, 624, 480, 624, 1376, 528, 100, 520),
 &"level_toa_a_f2": PackedVector2Array(140, 528, 1376, 528),
-&"level_toa_b_f1": PackedVector2Array(192, 134, 496, 138, 696, 134, 824, 138, 960, 134, 1208, 138, 1344, 134),
+&"level_toa_b_f1": PackedVector2Array(192, 184, 328, 168, 576, 168, 712, 152, 904, 152, 1040, 168, 1344, 184),
 &"level_toa_b_g": PackedVector2Array(1208, 396, 496, 396, 192, 142, 496, 158, 632, 174, 824, 174, 960, 174, 1208, 158, 1344, 142),
 &"level_toa_c_classroom": PackedVector2Array(-96, -120),
 &"level_toa_c_f1": PackedVector2Array(544, 300, 544, 112, 424, 112, 500, 300, 1598, 300, 34, 300, 96, 300),
