@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="CampusAudioConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_audio_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/data/campus_audio_zone.gd" id="2_zone"]
+
+[sub_resource type="Resource" id="Zone_courtyard"]
+script = ExtResource("2_zone")
+zone_id = &"courtyard"
+display_name = "Cổng A và sân trường"
+
+[sub_resource type="Resource" id="Zone_toa_a"]
+script = ExtResource("2_zone")
+zone_id = &"toa_a"
+display_name = "Sảnh Tòa A (piano)"
+level_ids = Array[StringName]([&"level_toa_a", &"level_toa_a_f2"])
+anchors = Array[StringName]([&"loc_toa_a_front"])
+radius = 96.0
+quiet_for_piano = true
+
+[sub_resource type="Resource" id="Zone_buildings"]
+script = ExtResource("2_zone")
+zone_id = &"buildings"
+display_name = "Tòa B–E"
+level_ids = Array[StringName]([&"level_toa_b_g", &"level_toa_b_f1", &"level_toa_c_f1", &"level_toa_c_f2", &"level_toa_c_f3", &"level_toa_c_classroom"])
+anchors = Array[StringName]([&"loc_toa_b_door", &"loc_toa_b_lobby", &"loc_toa_c_door", &"loc_toa_d_door", &"loc_toa_e_door"])
+radius = 96.0
+
+[sub_resource type="Resource" id="Zone_canteen"]
+script = ExtResource("2_zone")
+zone_id = &"canteen"
+display_name = "Nhà ăn, Canteen, Café Voi"
+anchors = Array[StringName]([&"loc_nha_an_door", &"loc_cafe_voi"])
+radius = 128.0
+
+[sub_resource type="Resource" id="Zone_basketball"]
+script = ExtResource("2_zone")
+zone_id = &"basketball"
+display_name = "Sân bóng rổ"
+anchors = Array[StringName]([&"loc_basketball_court_1", &"loc_basketball_court_2", &"loc_basketball_court_3"])
+radius = 160.0
+
+[sub_resource type="Resource" id="Zone_parking"]
+script = ExtResource("2_zone")
+zone_id = &"parking"
+display_name = "Nhà xe"
+anchors = Array[StringName]([&"loc_nha_xe"])
+radius = 320.0
+
+[resource]
+script = ExtResource("1_config")
+zones = Array[ExtResource("2_zone")]([SubResource("Zone_courtyard"), SubResource("Zone_toa_a"), SubResource("Zone_buildings"), SubResource("Zone_canteen"), SubResource("Zone_basketball"), SubResource("Zone_parking")])
+metadata/note = "Campus sound zones (CampusAudio). Streams stay empty until the owner adds licensed files (game/assets/audio/campus/README.md lists them and their credits). Radii are game data, not survey data. Nhà xe never gets music."

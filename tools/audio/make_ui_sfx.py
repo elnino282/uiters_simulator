@@ -45,8 +45,8 @@ def focus() -> np.ndarray:
 
 
 def confirm() -> np.ndarray:
-    """A button is pressed: two quick rising notes."""
-    return bb.normal(bb.fade(notes((659.3, 987.8), 0.045, 0.12, 0.035), 0.001, 0.03), 0.42)
+    """A button is pressed: two quick rising notes, under 150 ms like every click of the UI."""
+    return bb.normal(bb.fade(notes((659.3, 987.8), 0.045, 0.1, 0.035), 0.001, 0.03), 0.42)
 
 
 def notice() -> np.ndarray:
