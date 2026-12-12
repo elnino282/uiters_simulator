@@ -111,7 +111,7 @@ metadata/note = "Persistent shell (PD-018): Gameplay (GameState and systems), Ne
 script = ExtResource("2_level_host")
 levels = Array[ExtResource("28_level_script")]([ExtResource("29_level_campus"), ExtResource("30_level_toa_a"), ExtResource("p93_level_toa_a_f2"), ExtResource("31_level_toa_c_classroom"), ExtResource("p3_level_toa_c_f1"), ExtResource("p4_level_toa_c_f2"), ExtResource("p5_level_toa_c_f3"), ExtResource("p91_level_toa_b_g"), ExtResource("p91_level_toa_b_f1")])
 
-[node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("dialogue_box", "prompt", "quest_hud", "sign_view", "objective_pointer", "interact_hints", "toast", "offer_card")]
+[node name="Gameplay" type="Node" parent="." node_paths=PackedStringArray("dialogue_box", "prompt", "quest_hud", "sign_view", "objective_pointer", "interact_hints", "toast")]
 script = ExtResource("4_gameplay")
 dialogue_box = NodePath("../HUD/DialogueBox")
 prompt = NodePath("../HUD/InteractionPrompt")
@@ -120,7 +120,6 @@ sign_view = NodePath("../HUD/SignView")
 objective_pointer = NodePath("../HUD/ObjectivePointer")
 interact_hints = NodePath("../HUD/InteractHints")
 toast = NodePath("../HUD/Toast")
-offer_card = NodePath("../HUD/CourtOfferCard")
 quests = Array[ExtResource("5_quest_script")]([ExtResource("6_quest")])
 item_catalog = ExtResource("v03_item_catalog")
 
@@ -166,10 +165,6 @@ visible = false
 [node name="InviteCard" parent="HUD" instance=ExtResource("p2_invite_card")]
 visible = false
 metadata/note = "An invitation with Đồng ý and Bỏ qua, or the meeting the player walks to (PD-083, PD-098)."
-
-[node name="CourtOfferCard" parent="HUD" instance=ExtResource("p2_invite_card")]
-visible = false
-metadata/note = "An's question after the first quest, Thử 3 cú ném or Tiếp tục khám phá, on a card that leaves the player walking (ONB-04). GameplayRoot shows it; same place as the InviteCard."
 
 [node name="ClapCard" parent="HUD" instance=ExtResource("p94_clap_card")]
 visible = false

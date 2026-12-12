@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://gxtqornvsmys" path="res://scripts/data/quest_definition.gd" id="2_quest"]
 [ext_resource type="Resource" path="res://data/dialogue/an_card.tres" id="3_an_card"]
 [ext_resource type="Resource" path="res://data/dialogue/desk_staff_shirt.tres" id="4_huy_shirt"]
+[ext_resource type="Resource" path="res://data/dialogue/first_play_offer.tres" id="5_play_offer"]
 
 [sub_resource type="Resource" id="Objective_gate"]
 script = ExtResource("1_objective")
@@ -26,6 +27,7 @@ script = ExtResource("1_objective")
 target_id = &"npc_desk_staff"
 description = "Nhận áo polo UIT ở quầy"
 dialogue = ExtResource("4_huy_shirt")
+follow_up = ExtResource("5_play_offer")
 level_id = &"level_toa_a"
 give_items = Array[StringName]([&"item_uit_shirt", &"item_freshman_cap"])
 

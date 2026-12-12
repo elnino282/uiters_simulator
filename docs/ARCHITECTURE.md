@@ -155,19 +155,18 @@ when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpo
 `GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037); a quest step's door with a
 `LevelExit.guide_route` hands its waypoints to `ObjectivePointer`, which points at the nearest one not passed (MAP-01,
 [campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md#guidance-waypoints)); then the tour of `PlaySpots` once
-the quest is done: the shootout court (`PlaySpots.COURT`, through `LevelFacade.exit_to` from another level) comes first
-while `court_first` holds, then the nearest unseen spot. On `offer_due` `GameplayRoot` shows `court_offer`
-(`data/dialogue/court_offer.tres`: its lines as the text, its two choices as the buttons) on `HUD/CourtOfferCard`, an
-`InviteCard` that leaves the player walking and shows only while exploring; its second choice calls
-`GuidanceWiring.set_court_first(false)` for the plain tour. `GuidanceWiring` holds `offer_due` while the player stands
-in `loc_toa_a_piano`, where the first quest ends, until the player leaves it (`CampusLocations.location_exited`) or the
-piano closes (ONB-04). Photo mode, the bag and the album screens
+the quest is done: the nearest unseen spot. A quest step with a `QuestObjective.follow_up` (the polo step, after the
+card: `data/dialogue/first_play_offer.tres`) has its target say those lines on its own once the step is done and the
+player explores again, after the reward box for the step's items (`GameplayRoot._say_follow_up`, session only). A
+`DialogueChoice.travel_to` names a `QuickTravel` target (`scripts/world/quick_travel.gd`): when the conversation
+closes `GameplayRoot.travel_requested` asks the shell, whose `GameShell.travel(target, true)` moves the player there
+and opens the minigame of the target's `court` (Chơi bida, Chơi bóng bàn: table 1 on Tòa A floor 2). Photo mode, the bag and the album screens
 (`PhotoView`, `BagScreen`, `JournalScreen`, `AlbumWiring`) still exist with their tests but are not wired into the
 shell.
 
 Tests: `game_shell_test`, `level_swap_test`, `gameplay_loop_test`, `interior_presence_test`, `mode_controller_test`,
 `quest_tracker_test`, `inventory_system_test`, `dialogue_runner_test`, `npc_interaction_test`, `gate_checkpoint_test`,
-`orientation_quest_test`, `guidance_test`, `scene_load_test`; the parked photo, bag and album screens: `photo_view_test`,
+`orientation_quest_test`, `first_play_offer_test`, `guidance_test`, `scene_load_test`; the parked photo, bag and album screens: `photo_view_test`,
 `album_test`, `bag_screen_test`.
 
 ## 3. Networking and server
@@ -820,6 +819,14 @@ the open tab and a toast says why. `CampusPixelMap` draws its building names as 
 gate names beside their dots, kept inside the panel and clear of the player's pin, play spots, and each other
 (`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` (pointed at, or focused from the keyboard) marks that place
 (`place_focused`): a building's or a gate's tag, else the place's location anchor (`MenuWiring.place_positions`).
+Below the places, `MapSide` lists the Đi nhanh rows (`show_travel`, filled by `MenuPages` from `QuickTravel.ORDER`:
+billiards, table tennis, the piano, the classroom); a click, a tap or Enter on one emits `travel_requested` and
+`GameShell.travel()` closes the menu and, a frame later, moves the player to the target's spawn through
+`LevelHost.enter`, as a door does (in the level the player is in, `LevelFacade.place_player`). Every target spawn is
+also an arrival of its shared level (`SharedLevels.arrivals`), so the server takes the first position there as it is,
+and `RemotePlayer.level_id` clears the remote players' interpolation, so nobody is seen sliding. A jump inside the
+level the player is in would be cut to the movement budget on the server (SEC-M2) and seen as a slide, so online
+`QuickTravel.can_go` refuses it and the row says "Đang ở đây"; offline it moves the player.
 
 **Touch (PD-068).** `TouchSettings` (Auto / On / Off in `LocalSettings`; Auto turns on for mobile Web or native, or
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own

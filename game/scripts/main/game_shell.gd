@@ -15,6 +15,7 @@ extends Node
 ## protocol online (with the account's name and major), or applies it at once offline.
 ## Minigames (G6): a level's minigame entries open their game's flow in MinigameHost through MinigamesWiring (the
 ## courts, the piano in Tòa A, the seats of the classroom in Tòa C, the pool tables of Tòa A floor 2).
+## Đi nhanh (QuickTravel): the map's column and the first play offer move the player to a place at once (travel()).
 ## Daily challenges (PD-070): in a room the server sends the day's three challenges; DailyWiring shows them on the
 ## quest card once the quests are done, and the title they earn sits over the player's own name tag.
 ## Sessions (PD-088): a saved session token logs in without the login screen (SessionWiring); the login and room
@@ -148,8 +149,9 @@ func _ready() -> void:
 	minigames.level_host = level_host
 	minigames.notice.connect(toast.show_message)
 	minigames.basketball.versus.online_changed.connect(_refresh_bottom_hud)
-	# Closing the piano ends the player's turn there: An's court offer may come (ONB-04).
-	minigames.piano.closed.connect(gameplay.piano_closed)
+	# The first play offer's choice takes the player to the table and opens its game; the map's rows only move.
+	gameplay.travel_requested.connect(travel.bind(true))
+	game_menu.map_side().travel_requested.connect(travel.bind(false))
 	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
 		return _in_room and gameplay.modes.is_exploring() and chat.shows_expressions(pianist), chat.show_clap)
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
@@ -262,6 +264,7 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 						and (node as RemotePlayer).net_position.distance_to(at) < 4.0)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade, level_host.away_map())
+	menu_pages.level_id = facade.level_id
 	minigames.bind_level(facade)
 	# Indoors the clock names the building and floor (improvement review item 9).
 	var place := level_host.find_level(facade.level_id)
@@ -288,6 +291,39 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 	if gameplay.player == null:
 		return
 	minigames.open(game_id, court_id)
+
+
+## Đi nhanh to QuickTravel target `target`: the menu closes and, a frame later (the dialogue or the row that asked
+## may belong to the level being left), the player stands on the target's spawn, through LevelHost.enter as at a door,
+## so the server places it near that level's arrival points and nobody sees it slide. In the level the player is in it
+## is only moved, which QuickTravel.can_go allows offline only. `open_game` opens the target's minigame there. False
+## when the move cannot be made now.
+func travel(target: StringName, open_game: bool = false) -> bool:
+	var here := _facade.level_id if _facade != null and is_instance_valid(_facade) else &""
+	if gameplay.player == null or gameplay.is_transition_locked() or (scene_transition != null and scene_transition.is_playing()) \
+			or not QuickTravel.can_go(target, here, _in_room):
+		return false
+	menu.close()
+	_travel_now.call_deferred(target, open_game)
+	return true
+
+
+func _travel_now(target: StringName, open_game: bool) -> void:
+	var level := QuickTravel.level_of(target)
+	var spawn := QuickTravel.spawn_of(target)
+	if _facade != null and is_instance_valid(_facade) and _facade.level_id == level:
+		_facade.place_player(spawn)
+		if _facade.camera is Camera2D:
+			(_facade.camera as Camera2D).reset_smoothing()
+	elif level_host.enter(level, spawn) == null:
+		return
+	var court := QuickTravel.court_of(target)
+	if not open_game or court.is_empty():
+		return
+	for entry in _facade.minigame_entries:
+		if entry.court_id == court:
+			minigames.open(entry.game_id, entry.court_id)
+			return
 
 
 func _return_to_title() -> void:

@@ -172,7 +172,7 @@ func sync_touch_ui(touch: bool, in_room: bool) -> void:
 	if gameplay.overlay_map != null:
 		gameplay.overlay_map.touch_enabled = touch
 	for control: Variant in [
-		gameplay.prompt, gameplay.dialogue_box, gameplay.sign_view, gameplay.offer_card,
+		gameplay.prompt, gameplay.dialogue_box, gameplay.sign_view,
 		quest_hud as QuestHud, chat_panel, invite_card, clap_card, mini_card,
 		menu.menu, wardrobe.wardrobe, online.login_screen,
 		connection_screen, wardrobe.character, online.room_screen,
@@ -206,8 +206,6 @@ func apply_safe_area(insets: Dictionary) -> void:
 	if toast != null:
 		toast.apply_safe_area(insets)
 	MobilePlatform.apply_anchored_safe_area(invite_card, insets, -1, 1)
-	if gameplay.offer_card != null:
-		MobilePlatform.apply_anchored_safe_area(gameplay.offer_card, insets, -1, 1)
 	if invite_badge != null:
 		MobilePlatform.apply_anchored_safe_area(invite_badge, insets, -1, -1)
 	MobilePlatform.apply_anchored_safe_area(clap_card, insets, 0, 1)

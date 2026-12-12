@@ -312,11 +312,6 @@ func _test_shell_online() -> void:
 	for npc: StringName in [&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff"]:
 		game.gameplay._on_dialogue_finished(npc)
 	game.gameplay._on_location_entered(&"loc_toa_a_piano")
-	# The quest's end asks where to go next (owner review item 2) on a card (ONB-04): the player answers before the rest.
-	var offer := game.gameplay.offer_card
-	check(offer.visible and game.gameplay.modes.is_exploring(), "The completed quest asks about the court on a card, the player still walking")
-	(offer.get_node("%Accept") as Button).pressed.emit()
-	check(not offer.visible and game.gameplay.modes.is_exploring(), "Answering closes the card")
 	game.gameplay.quest_event.connect(game.net.report_quest_event)
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return server.room_of(peer) != "" and server.lobby.room(server.room_of(peer)).player_node(peer) != null), "The player stands in the room")
@@ -343,6 +338,10 @@ func _test_shell_online() -> void:
 	check(game.reward_dialog.visible and (game.reward_dialog.find_child("WearNow", true, false) as Control).visible,
 			"The polo and the cap show in the reward box, with Mặc ngay")
 	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
+	# Huy's first play offer follows the box; Để sau leaves the player where it stands.
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.gameplay.dialogue.is_active()), "Huy's play offer follows the box")
+	game.gameplay.dialogue.choose(2)
+	game.gameplay.dialogue.advance()
 	await ticks(2)
 	check(not game.reward_dialog.visible and game.gameplay.modes.is_exploring(), "Năm 1 gear on entering a room comes quietly (no box)")
 	check(game.game_menu.get_node("%Tabs").get_tab_icon(GameMenu.Tab.WARDROBE) != null, "the menu's Tủ đồ tab has a red dot")

@@ -381,6 +381,11 @@ position = Vector2(100, 520)
 metadata/facing = Vector2(0, 1)
 metadata/note = "Coming down stair 3 from floor 2 (PD-093): west of the long tables of the colourful-glass lobby."
 
+[node name="piano" type="Marker2D" parent="Spawns"]
+position = Vector2(664, 520)
+metadata/facing = Vector2(0, -1)
+metadata/note = "Đi nhanh (QuickTravel): in front of the piano's MinigameEntry World/Piano."
+
 [node name="ExitDoor" parent="." instance=ExtResource("12_exit")]
 position = Vector2(800, 672)
 subject_id = &"door_toa_a_exit"

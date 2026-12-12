@@ -46,6 +46,7 @@ suite | 3 | --fixed-fps 60 --script res://tests/game_shell_test.gd | Game shell 
 suite | 2 | --fixed-fps 60 --script res://tests/gameplay_loop_test.gd | Gameplay loop (main scene)
 suite | 3 | --fixed-fps 60 --script res://tests/level_swap_test.gd | Level swap (G5)
 suite | 2 | --fixed-fps 60 --script res://tests/orientation_quest_test.gd | First quest (G5)
+suite | 2 | --fixed-fps 60 --script res://tests/first_play_offer_test.gd | First play offer after the card and the polo (billiards, table tennis, later) and Đi nhanh (QuickTravel)
 suite | 2 | --fixed-fps 60 --script res://tests/guide_route_test.gd | First quest arrow route: a bot follows the arrow from the gate A guard to Tòa A (MAP-01)
 suite | 4 | --fixed-fps 60 --script res://tests/progress_test.gd | Server progress (G5; quest events only where they happen, SEC-M4)
 suite | 4 | --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd | Thẻ SV & Tủ đồ (G5b; StudentCard page, slots, grid, save on close, G12c/G12d)
