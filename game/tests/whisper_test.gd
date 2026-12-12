@@ -202,7 +202,10 @@ func _test_panel() -> void:
 	panel.set_touch_enabled(true)
 	panel.add_whisper(12, "Binh", "tới đâu rồi", false)
 	await ticks(1)
-	check(private.visible and private.size.y >= 44.0 and panel.get_global_rect().position.y >= 268.0, "On touch the private count is finger-sized, under the stick (%s)" % panel.get_global_rect())
+	check(private.visible and private.size.y >= 44.0 and private.size.x >= 44.0,
+			"The private count is a finger-sized touch target")
+	check_eq(panel.get_global_rect().end.y, cell.get_global_rect().end.y - 98.0,
+			"Folded private messages leave eight pixels above the 90 px thumbstick area")
 	panel.open()
 	await ticks(2)
 	check(panel.get_global_rect().position.y == ChatPanel.TOUCH_TOP and panel.get_global_rect().end.y <= 172.0, "The open box hangs from the top edge (%s)" % panel.get_global_rect())

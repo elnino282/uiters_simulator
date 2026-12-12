@@ -39,7 +39,7 @@ text = "Tạm dừng"
 visible = false
 
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
-text = "Trái / Phải : Chạy · ↑ (Nhảy) : Đập cầu trên không"
+text = "Trái / Phải : Chạy · Mũi tên lên : Nhảy đập cầu"
 
 [node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Giữ Phải + Đánh : Bỏ nhỏ sát lưới"

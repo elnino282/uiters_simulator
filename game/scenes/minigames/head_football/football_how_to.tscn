@@ -50,7 +50,7 @@ text = "Tạm dừng"
 text = "Trái / Phải : Chạy tiến / lùi"
 
 [node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
-text = "↑ (Nhảy) : Đánh đầu · Nhảy + Sút : Móc bóng"
+text = "Mũi tên lên : Nhảy đánh đầu · Nhảy + Sút : Móc bóng"
 
 [node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
 text = "II (góc trên trái) : Tạm dừng"

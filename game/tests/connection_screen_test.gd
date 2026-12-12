@@ -39,12 +39,17 @@ func _wait(condition: Callable) -> bool:
 	return await NetTestSupport.wait_until(self, condition)
 
 
-func _start(url: String) -> GameShell:
+func _mount_game(url: String) -> GameShell:
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
 	game.net.server_url = url
 	root.add_child(game)
 	current_scene = game
+	return game
+
+
+func _start(url: String) -> GameShell:
+	var game := _mount_game(url)
 	await ticks(3)
 	return game
 
@@ -86,7 +91,8 @@ func _test_view() -> void:
 
 func _test_retry_and_lost() -> void:
 	TouchSettings.set_mode(LocalSettings.new(TEST_SETTINGS), TouchSettings.Mode.ON)
-	var game := await _start(DEAD_URL)
+	# A refused local connection can already be on the error card after one tick.
+	var game := _mount_game(DEAD_URL)
 	var screen := game.connection_screen
 	var modes := game.gameplay.modes
 	check(screen.visible and (screen.get_node("Startup") as Label).text == ConnectionScreen.WAITING

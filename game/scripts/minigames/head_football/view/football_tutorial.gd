@@ -29,7 +29,7 @@ const EXTRA_STEP := "Tập thêm · Bài %d/%d"
 const EXTRA_DONE := "Xong 2 bài tập thêm!"
 const LEARN := "Học chơi"
 ## The touch buttons of the keys (FootballTouchHud).
-const TOUCH_KEYS := {"A": "←", "D": "→", "W": "↑", "J": "Sút", "I": "Siêu sút"}
+const TOUCH_KEYS := {"A": "←", "D": "→", "W": "Nhảy", "J": "Sút", "I": "Siêu sút"}
 const DEMO_LABEL := "XEM MẪU · Enter bỏ qua"
 const DEMO_LABEL_TOUCH := "XEM MẪU"
 const PLAY_LABEL := "ĐẾN LƯỢT BẠN"

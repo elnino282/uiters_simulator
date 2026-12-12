@@ -421,7 +421,11 @@ func _test_shell_back_navigation() -> void:
 	check_eq(game.room_panel.offset_left, 26.0, "RoomPanel shifts right from 8 by safe-area left without accumulating")
 	check_eq(game.room_panel.offset_top, 14.0, "RoomPanel shifts down from 8 by safe-area top")
 	check_eq(game.room_panel.size.x, room_w, "RoomPanel preserves its width when shifted by safe-area")
-	check_eq(game.clock_panel.offset_right, -22.0, "ClockPanel shifts left from -8 by safe-area right")
+	var menu_button := game.touch_hud.get_node("%MenuBtn") as Control
+	var clock_right := -8.0 - menu_button.size.x - 6.0
+	check_eq(game.clock_panel.offset_right, clock_right - 14.0, "ClockPanel clears Menu and the right inset")
+	check_eq(menu_button.get_global_rect().position.x - game.clock_panel.get_global_rect().end.x,
+			6.0, "The clock stays six pixels clear of Menu under the notch")
 	check_eq(game.clock_panel.offset_top, 14.0, "ClockPanel shifts down by safe-area top")
 	check_eq(game.quest_hud.offset_left, 26.0, "QuestHud aligns horizontally with RoomPanel under safe-area")
 	check(game.quest_hud.offset_top >= game.room_panel.bottom(), "QuestHud stays below shifted RoomPanel")
@@ -471,7 +475,7 @@ func _test_shell_back_navigation() -> void:
 	check_eq([game.room_panel.offset_left, game.room_panel.offset_top, game.clock_panel.offset_right, game.clock_panel.offset_top,
 			game.invite_card.offset_right, game.invite_card.offset_top, game.clap_card.offset_top,
 			game.invite_badge.offset_right, game.invite_badge.offset_bottom],
-			[8.0, 8.0, -8.0, 8.0, -8.0, 76.0, 8.0, -8.0, -34.0], "GameShell restores original chip/card/badge offsets when safe area clears")
+			[8.0, 8.0, clock_right, 8.0, -8.0, 76.0, 8.0, -8.0, -34.0], "GameShell restores touch chip/card/badge offsets when safe area clears")
 
 	game.queue_free()
 	await ticks(1)
