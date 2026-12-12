@@ -245,13 +245,14 @@ campus collision; it drops positions that are not finite, keeps campus positions
 check-in only near Gate A's check),
 `LoginRules`, `FriendRules`, `EloRules`, `DiscordRules`, `RateLimit` (token bucket).
 
-**Login (PD-048, PD-100).** On connect the server sends `auth_info`. On the Web, `GoogleSignInWeb` asks the Google
+**Login (PD-048, PD-100).** On connect the server sends `auth_info`: dev login on or off, the OAuth client ID and a
+nonce of its own for this connection (`ServerLogin.greet`, PD-109), which the client hands to Google with the sign-in. On the Web, `GoogleSignInWeb` asks the Google
 Identity Services bridge in `web/shell.html` for an ID token (Google's button drawn over the login slot; a key press on
 the slot calls `GoogleSignInWeb.prompt()`, Google's account chooser, and the page gives the DOM focus back to the canvas
 when the token arrives or the button goes); on Android `AndroidSignIn` asks the plugin of
 `android/uiters_signin` (Credential Manager), which the export plugin `addons/uiters_signin` adds to Gradle exports.
-`ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email; any Google
-account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
+`ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email, the connection's
+nonce, used up by a login that succeeds; any Google account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
 (`GoogleIdToken.is_uit`) has the MSSV of its email (`LoginRules.mssv_from_email`); any other account gets a made-up
 `YY99xxxx` (`LoginRules.guest_mssv`) once. Other players never receive an MSSV. A new account goes through the character
 creator and then straight into the shared room (`OnlineScreensWiring.enter_first_room`, ONB-02).

@@ -15,10 +15,11 @@ extends RefCounted
 ## 23 added `_logout_everywhere` (session rotation, SEC-L2); the server recounts Ném bóng from the summary's `throws`
 ## and refuses a summary without them (SEC-H2), and a Discord link starts on the server's confirmation page (SEC-M7,
 ## PD-108).
+## 24 added the nonce to `_auth_info`; the server refuses a Google ID token without this connection's nonce (PD-109).
 
-const VERSION := 23
+const VERSION := 24
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "ed368034158be866"
+const RPC_FINGERPRINT := "1f84517304c73ef0"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

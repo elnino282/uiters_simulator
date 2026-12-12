@@ -13,6 +13,9 @@ extends RefCounted
 ## whose new token was lost on the way (AccountStore.rotate_session). A token expires SESSION_DAYS after its last use
 ## and every token of a chain SESSION_MAX_DAYS after the Google or dev login it started from. Logout deletes the
 ## session; logout_everywhere every session of the account.
+## Nonce (PD-109): greet() gives each connection a random nonce with auth_info; a Google ID token is accepted only if it
+## carries that nonce, and a Google login that succeeds uses it up. A token copied from another player's login carries
+## that login's nonce, so it does not log in on any other connection.
 ## Abuse (SEC-H1, SEC-L2): a login value or a profile field far longer than any real one is refused before any work on
 ## it; a connection has one login at a time (a second one while the first waits for Google's keys is dropped), and a
 ## login that finished waiting checks again that the peer is not logged in yet.
@@ -61,6 +64,8 @@ var _previous_login: Dictionary[int, int] = {}
 var _session_of: Dictionary[int, String] = {}
 ## Peers whose login is being checked (SEC-L2).
 var _pending: Dictionary[int, bool] = {}
+## peer → the nonce a Google ID token of its next login must carry (PD-109).
+var _nonce_of: Dictionary[int, String] = {}
 ## Unix seconds now; tests replace it to pass the grace and the lifetimes.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
@@ -73,9 +78,15 @@ func _init(login_lobby: NetLobby, store: AccountStore, google_keys: GoogleKeys, 
 	client_id = oauth_client_id
 
 
-## Tells a new peer how it may log in.
+## Tells a new peer how it may log in, with the nonce its Google sign-in must ask for (PD-109).
 func greet(peer_id: int) -> void:
-	lobby.send_auth_info(peer_id, dev_login, client_id)
+	_nonce_of[peer_id] = Crypto.new().generate_random_bytes(32).hex_encode()
+	lobby.send_auth_info(peer_id, dev_login, client_id, _nonce_of[peer_id])
+
+
+## The nonce the peer's Google login must carry ("" once used up, or for a peer that was never greeted).
+func nonce_of(peer_id: int) -> String:
+	return _nonce_of.get(peer_id, "")
 
 
 func is_logged_in(peer_id: int) -> bool:
@@ -136,7 +147,7 @@ func _login(peer_id: int, kind: String, value: String, is_connected: Callable) -
 		sub = "dev:" + name.to_lower()
 	else:
 		var known: Dictionary = await keys.keys_for(GoogleIdToken.key_id(value))
-		var check := GoogleIdToken.verify(value, known, client_id, Time.get_unix_time_from_system())
+		var check := GoogleIdToken.verify(value, known, client_id, Time.get_unix_time_from_system(), nonce_of(peer_id))
 		var reason := LoginRules.from_token(check.reason)
 		if reason != LoginRules.Refusal.NONE:
 			return _refuse(peer_id, reason)
@@ -156,7 +167,10 @@ func _login(peer_id: int, kind: String, value: String, is_connected: Callable) -
 		account.name = name
 	if not claims.is_empty():
 		mssv = _mssv_of(account.id, claims)
-	return _admit(peer_id, account, mssv, "", now)
+	var reason := _admit(peer_id, account, mssv, "", now)
+	if reason == LoginRules.Refusal.NONE and not claims.is_empty():
+		_nonce_of.erase(peer_id)
+	return reason
 
 
 ## The student number of a Google account: the one in a UIT email; a player from outside UIT keeps the number made up at
@@ -272,6 +286,7 @@ func forget(peer_id: int) -> void:
 	_previous_login.erase(peer_id)
 	_session_of.erase(peer_id)
 	_pending.erase(peer_id)
+	_nonce_of.erase(peer_id)
 	if progress != null:
 		progress.forget(peer_id)
 

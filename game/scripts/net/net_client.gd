@@ -27,7 +27,7 @@ signal disconnected
 signal connect_failed
 signal connection_lost
 ## Login protocol (G3, relayed from the NetLobby).
-signal auth_info(dev_login: bool, client_id: String)
+signal auth_info(dev_login: bool, client_id: String, nonce: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
 signal profile_saved(display_name: String, major: String, avatar_json: String)
 signal profile_refused(reason: LoginRules.Refusal)

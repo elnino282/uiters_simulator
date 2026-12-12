@@ -42,7 +42,7 @@ signal discord_visibility_requested(peer_id: int, visible: bool)
 ## The owner turns Huy hiệu Discord on (an authorize URL comes back) or off (PD-107).
 signal discord_roles_requested(peer_id: int, on: bool)
 ## Client side.
-signal auth_info_received(dev_login: bool, client_id: String)
+signal auth_info_received(dev_login: bool, client_id: String, nonce: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
 signal profile_saved(display_name: String, major: String, avatar_json: String)
 signal profile_refused(reason: LoginRules.Refusal)
@@ -314,8 +314,8 @@ func _room_ready(code: String) -> void:
 
 # --- server → client ---
 
-func send_auth_info(peer_id: int, dev_login: bool, client_id: String) -> void:
-	_auth_info.rpc_id(peer_id, dev_login, client_id)
+func send_auth_info(peer_id: int, dev_login: bool, client_id: String, nonce: String) -> void:
+	_auth_info.rpc_id(peer_id, dev_login, client_id, nonce)
 
 
 func send_logged_in(peer_id: int, display_name: String, major: String, is_new: bool, avatar_json: String) -> void:
@@ -449,8 +449,8 @@ func _session(token: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _auth_info(dev_login: bool, client_id: String) -> void:
-	auth_info_received.emit(dev_login, client_id)
+func _auth_info(dev_login: bool, client_id: String, nonce: String) -> void:
+	auth_info_received.emit(dev_login, client_id, nonce)
 
 
 @rpc("authority", "call_remote", "reliable")
