@@ -288,11 +288,10 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 9. Liên kết Discord (PD-105): thêm redirect `http://localhost:9081/api/auth/discord/callback` để thử ở máy, Reset
    Client Secret rồi tự nhập vào terminal hoặc `.env` trên VPS ([DEPLOYMENT.md](DEPLOYMENT.md) mục 9), duyệt deploy.
-   Server Discord: `tools/discord/setup.mjs` tạo kênh, vai trò, onboarding (tắt sẵn), AutoMod, webhook patch note và
-   hồ sơ Đậu Đậu của bot ([tools/discord/README.md](../tools/discord/README.md)). Việc của bạn: tạo bot, điền `.env`,
-   chạy dry-run và đọc báo cáo rồi mới `--apply`; xác nhận vai trò K21 (2026) và duyệt lịch sự kiện mẫu; tự làm các
-   bước MANUAL (bật Community, Rules Screening, bật onboarding, quyền cho vai trò quản trị, icon server và app, kênh
-   mà link mời dẫn vào). Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này.
+   Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 10 vai trò, onboarding 3 câu
+   (đủ 7 minigame) đang bật, Rules Screening, quyền cho Founder, Developer, Moderator. Còn lại: duyệt lịch sự kiện mẫu,
+   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord theo tiến
+   độ trong game (Linked Roles, PD-107 `Proposed`): duyệt thiết kế; khi làm cần thêm `DISCORD_TOKEN_KEY` vào `.env` VPS.
 10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
 11. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.
