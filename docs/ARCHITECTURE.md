@@ -645,7 +645,11 @@ match's step, so an online client keeps sending and receiving), "+N" pop-ups and
 `OutlineLabel.draw_outlined` above the scoring point and below `hud_bottom`, the chime's streak pitch (a semitone a
 success, at most 5, `miss()` resets it), fewer particles as a rally grows, `Celebration.announce()`'s skippable banner
 and the win jingle with the Music bus ducked 6 dB (put back afterwards unless the slider moved). Pool and table tennis
-hold their result while `holds_result()` (banner or jingle); the classroom passes its own ting the chime's pitch.
+hold their result while `holds_result()` (banner or jingle). Skipping stops the jingle and restores Music immediately.
+`GameFeelParams.level_db` stores playback gains in tier order. Pool keeps the visual streak with only the recorded
+drop and defers a foul until the end of the step so a simultaneous result takes priority. Table tennis plays a
+single delayed note for a point. The classroom passes the streak pitch to its own ting. Its answer buttons set
+`custom_press_sound` before entering the HUD so `UiAudio` skips the standard confirmation.
 "Giảm chuyển động (mọi môn)" (`SettingsPage.FOOTBALL_REDUCED`) sets `reduced_motion`: no shake, no hit-stop, half the
 particles. Tests: `game_feel_test`.
 

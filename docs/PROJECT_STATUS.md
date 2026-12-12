@@ -163,8 +163,8 @@ của lưới 640×360, chỉ có tiếng vợt và tiếng bàn (bản thu CC0)
 Chưa deploy, chưa có online 1v1, chưa đo trên điện thoại, chưa có khung Figma. Chi tiết: [PINGPONG.md](PINGPONG.md).
 
 **Phản hồi chung của minigame.** Bida, bóng bàn và Lớp học dùng chung `GameFeel` bốn mức (nhỏ, vừa, lớn, thua): khựng
-hình ngắn (tối đa 9 khung hình, không dừng trận hay kết nối), rung theo trauma, "+N", tia và pháo giấy, tiếng chuông cao
-dần theo chuỗi thành công, băng thắng bấm để bỏ qua kèm nhạc thắng và hạ nhạc nền; "Giảm chuyển động (mọi môn)" tắt rung
+hình ngắn (tối đa 9 khung hình, không dừng trận hay kết nối), rung theo trauma, "+N", tia và pháo giấy, bida chỉ nghe bi rơi khi ghi điểm,
+bóng bàn và Lớp học có nốt cao dần theo chuỗi, băng thắng bấm để bỏ qua kèm nhạc thắng và hạ nhạc nền; "Giảm chuyển động (mọi môn)" tắt rung
 và khựng. Số liệu chỉnh ở `game_feel.tres`; chưa ai chơi thử bằng tay hay đo khung hình trên bản Web.
 
 **Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 30 bài có quyền rõ ràng, ghi trong `MUSIC_CREDITS.md` (thêm hoặc gỡ bằng `tools/piano_song.py`; bài chưa xác minh quyền bị chặn ở CI và khi build; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng

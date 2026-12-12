@@ -130,6 +130,7 @@ var _how_to: Control
 var feel: GameFeel
 ## The player's shot is on the table, and whether it potted one of the player's balls yet.
 var _my_shot: bool = false
+var _pending_foul: bool = false
 var _my_pot: bool = false
 var _base_offsets: Dictionary[String, Array] = {}
 var _safe_insets: Dictionary = {}
@@ -299,6 +300,7 @@ func start_online(match_client: PoolMatchClient, seat_names: PackedStringArray, 
 
 
 func _start() -> void:
+	_pending_foul = false
 	feel.stop()
 	feel.reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
 	_my_shot = false
@@ -395,6 +397,11 @@ func _tick() -> void:
 		client.advance()
 	else:
 		game.step()
+	# A foul and the match result can arrive in the same simulation or network step.
+	if _pending_foul:
+		_pending_foul = false
+		if game.phase != PoolMatch.Phase.FINISHED:
+			_play(&"foul")
 	_play_hits()
 	feel.calm = game.phase == PoolMatch.Phase.AIM
 	_advance_table()
@@ -566,7 +573,7 @@ func _on_event(kind: StringName, a: int, b: int) -> void:
 				feel.miss()
 			_note("%s · %s" % ["Phạm lỗi", FOUL_TEXT.get(b, "")])
 			hud.shout("PHẠM LỖI")
-			_play(&"foul")
+			_pending_foul = true
 		&"groups":
 			var mine := b if a == my_seat else PoolRules.other(b as PoolRules.Group)
 			_note("Bạn đánh %s · %s đánh %s" % [GROUP_TEXT[mine], opponent_name(), GROUP_TEXT[PoolRules.other(mine as PoolRules.Group)]])
@@ -592,6 +599,7 @@ func _on_event(kind: StringName, a: int, b: int) -> void:
 			if a != my_seat:
 				_note("%s đã quay lại" % opponent_name())
 		&"win":
+			_pending_foul = false
 			var middle := _on_screen(Vector2(game.table.width, game.table.height) * 0.5)
 			if a == my_seat:
 				feel.play(GameFeel.Tier.BIG, middle, 0, {"line": WIN_LINE})
@@ -653,7 +661,7 @@ func _feel_hits(sim: PoolSim) -> void:
 	if pots > 0:
 		_my_pot = true
 		var middle := Vector2(game.table.width, game.table.height) * 0.5
-		feel.play(GameFeel.Tier.MEDIUM, _on_screen(pocket), pots, {"direction": pocket - middle})
+		feel.play(GameFeel.Tier.MEDIUM, _on_screen(pocket), pots, {"sound": false, "direction": pocket - middle})
 
 
 ## Whether `ball` going down is a success of `seat`'s: its own shot, not the cue ball, and (in a match) one of its

@@ -1373,6 +1373,7 @@ func _tile(index: int, text: String) -> Button:
 	tile.focus_mode = Control.FOCUS_NONE
 	for style in [&"normal", &"hover", &"pressed", &"disabled"]:
 		tile.add_theme_stylebox_override(style, _flat(TILE_FACE[index], INK))
+	tile.set_meta(&"custom_press_sound", true)  # pick() plays GameFeel for pointer and keyboard alike.
 	tile.pressed.connect(pick.bind(index))
 	var icon := Control.new()
 	icon.position = Vector2(10, 13 if touch else 12)

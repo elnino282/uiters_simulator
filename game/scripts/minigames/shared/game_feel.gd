@@ -132,7 +132,7 @@ func _ready() -> void:
 	_banner = Celebration.new()
 	_banner.name = "Banner"
 	add_child(_banner)
-	_banner.skipped.connect(func() -> void: _jingle_left = 0.0)
+	_banner.skipped.connect(_stop_jingle)
 
 
 func _emitter(ramp: Gradient) -> CPUParticles2D:
@@ -254,9 +254,9 @@ func stop() -> void:
 		node.emitting = false
 	if _banner.visible:
 		_banner.skip()
-	_jingle_left = 0.0
-	_jingle_player.stop()
-	_unduck()
+	for player in _players:
+		player.stop()
+	_stop_jingle()
 	offset = Vector2.ZERO
 	tilt = 0.0
 	_apply_shake()
@@ -420,12 +420,18 @@ func _sound(tier: Tier, pitch: float) -> AudioStream:
 		_next_player = (_next_player + 1) % _players.size()
 	player.stream = stream
 	player.pitch_scale = pitch
-	player.volume_db = params.level_db
+	player.volume_db = params.level_db[tier]
 	player.play()
 	if tier == Tier.BIG:
 		_jingle_left = stream.get_length()
 		_duck()
 	return stream
+
+
+func _stop_jingle() -> void:
+	_jingle_left = 0.0
+	_jingle_player.stop()
+	_unduck()
 
 
 func _duck() -> void:

@@ -17,7 +17,9 @@ const CUES: Dictionary[StringName, AudioStream] = {
 	&"ting": preload("res://assets/audio/classroom/ting.wav"),
 	&"bup": preload("res://assets/audio/classroom/bup.wav"),
 }
-const LEVEL_DB: Dictionary[StringName, float] = {&"projector": -4.0, &"tick": -6.0}
+const LEVEL_DB: Dictionary[StringName, float] = {
+	&"projector": -12.0, &"tick": -10.0, &"ting": -14.0, &"bup": -12.0,
+}
 ## The last this many seconds of a countdown tick, one tick each.
 const TICK_SECONDS := 3
 

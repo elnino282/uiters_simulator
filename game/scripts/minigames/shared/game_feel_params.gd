@@ -44,7 +44,8 @@ extends Resource
 @export var chime: AudioStream
 @export var jingle: AudioStream
 @export var soft: AudioStream
-@export var level_db: float = -3.0
+## Playback gain in dB per tier, before the SFX slider.
+@export var level_db := PackedFloat32Array([-8, -16, -16, -15])
 
 @export_group("Banner")
 @export var banner_seconds: float = 1.8

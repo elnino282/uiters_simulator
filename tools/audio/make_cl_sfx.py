@@ -49,17 +49,20 @@ def tick() -> np.ndarray:
 
 
 def ting() -> np.ndarray:
-    """The player's answer was right: a small, bright two-partial bell."""
-    return bb.normal(bb.fade(bb.bell((1760.0, 2637.0), 0.5, 0.11), 0.001, 0.06), 0.5)
+    """A small bell with a short upper partial, even at the highest streak pitch."""
+    t = bb.times(0.24)
+    body = np.sin(2 * np.pi * 880 * t) * np.exp(-t / 0.053)
+    ring = np.sin(2 * np.pi * 2110 * t) * np.exp(-t / 0.023)
+    return bb.normal(bb.fade(body + 0.18 * ring, 0.002, 0.04), 0.48)
 
 
 def bup() -> np.ndarray:
-    """The player's answer was wrong: a soft, low "bụp" that drops in pitch."""
-    t = bb.times(0.24)
-    rng = np.random.default_rng(47)
-    body = np.sin(bb.sweep(240.0, 85.0, t)) * np.exp(-t / 0.06)
-    puff = bb.smooth(rng.standard_normal(t.size), 12) * np.exp(-t / 0.015) * 0.6
-    return bb.normal(bb.fade(body + puff, 0.002, 0.05), 0.5)
+    """Falling knock with enough midrange for phone speakers."""
+    t = bb.times(0.18)
+    phase = bb.sweep(325, 155, t)
+    body = (np.sin(phase) + 0.32 * np.sin(2 * phase)) * np.exp(-t / 0.04)
+    puff = bb.smooth(np.random.default_rng(47).standard_normal(t.size), 9) * np.exp(-t / 0.012)
+    return bb.normal(bb.fade(body + puff * 0.6, 0.002, 0.03), 0.48)
 
 
 CUES = {

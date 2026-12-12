@@ -156,14 +156,19 @@ def roll(_variant: int) -> np.ndarray:
     return out / float(np.max(np.abs(out))) * 0.6
 
 
+def pocket() -> np.ndarray:
+    """Keep the drop and a softer first rebound, omitting the two later knocks."""
+    drop = cut(recording("ball_dropped_in_hole"), bb.PEAK, most=0.37)
+    drop[int(0.15 * SOURCE_RATE):] *= 0.45
+    return drop
+
+
 def foul(_variant: int) -> np.ndarray:
-    """A foul: two low, flat notes, the second lower."""
-    first = bb.beep(311.1, 0.13)
-    second = bb.beep(233.1, 0.24)
-    out = np.zeros(first.size + int(0.03 * bb.RATE) + second.size)
-    out[: first.size] += first
-    out[-second.size:] += second
-    return bb.normal(bb.fade(out, 0.002, 0.05), 0.5)
+    """A single short muted descending tone."""
+    t = bb.times(0.21)
+    phase = bb.sweep(380, 196, t)
+    note = (np.sin(phase) + 0.22 * np.sin(2 * phase)) * np.exp(-t / 0.055)
+    return bb.normal(bb.fade(note, 0.004, 0.04), 0.45)
 
 
 # File name -> (how its samples are built, its sample rate, whether it loops). The ball recordings are numbered as in
@@ -172,8 +177,11 @@ def sounds() -> dict[str, tuple[np.ndarray, int, bool]]:
     out: dict[str, tuple[np.ndarray, int, bool]] = {}
     for name, source, count in (("cue", "ball_shoot", 4), ("ball", "ball_collide_ball", 5), ("cushion", "ball_collide_wall", 3)):
         for index, samples in enumerate(family([f"{source}_{one}" for one in range(1, count + 1)]), 1):
+            # Match the sustained cushion thud to the much shorter ball clicks.
+            if name == "cushion":
+                samples *= 10 ** (-3 / 20)
             out[f"{name}_{index}.wav"] = (samples, SOURCE_RATE, False)
-    out["pocket_1.wav"] = (sample("ball_dropped_in_hole"), SOURCE_RATE, False)
+    out["pocket_1.wav"] = (pocket(), SOURCE_RATE, False)
     for variant in (1, 2):
         out[f"break_{variant}.wav"] = (break_shot(variant), SOURCE_RATE, False)
     out["roll.wav"] = (roll(1), ROLL_RATE, False)

@@ -93,5 +93,6 @@ func _hook(button: BaseButton) -> void:
 	if button.has_meta(&"ui_audio"):
 		return
 	button.set_meta(&"ui_audio", true)
-	button.pressed.connect(play.bind(&"confirm"))
+	if not button.has_meta(&"custom_press_sound"):
+		button.pressed.connect(play.bind(&"confirm"))
 	button.focus_entered.connect(play.bind(&"focus"))

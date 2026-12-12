@@ -299,6 +299,7 @@ func _test_computer_turn() -> void:
 			break
 		await ticks(1)
 	check_eq(game.last_foul, PoolRules.Foul.NO_HIT, "A shot that meets no ball is a foul")
+	check(screen.audio.played.has(&"foul"), "A non-deciding foul is heard")
 	check(fouled and screen.hud.status().contains("Không chạm bi nào"), "The foul is shouted and the line under the table says which")
 	check_eq(screen.game.turn, 1, "A foul gives the table to the computer")
 	check(screen.game.in_hand, "with the cue ball in hand")

@@ -283,7 +283,7 @@ Tên trong game: **Thầy Toàn** (hư cấu; ID dữ liệu vẫn là `npc_lect
   - Bốn file ở `game/assets/audio/classroom/` do `tools/audio/make_cl_sfx.py` tổng hợp bằng script từ sóng sin và nhiễu
     có seed (không dùng bản thu hay mẫu ngoài, giống bộ âm giao diện và cầu lông). Trên Web, âm được giao cho trình duyệt
     lúc mở màn (PD-051). Chưa ai nghe thử: âm và mức to chọn theo số đo.
-- **Phản hồi chung** (`GameFeel`, giống bida và bóng bàn): chọn đáp án là mức nhỏ (một tiếng gõ, không có tia đè lên
+- **Phản hồi chung** (`GameFeel`, giống bida và bóng bàn): chọn đáp án là mức nhỏ (một tiếng gõ duy nhất dù bấm phím hay chạm, không có tia đè lên
   các ô đáp án); lật đáp án mà mình đúng là mức vừa nhưng không khựng, không rung: "+N" bay lên cạnh dòng kết quả và
   tiếng "ting" cao dần một nửa cung mỗi câu đúng liên tiếp (tối đa 5 nấc, sai thì về lại); vào top 3 ở bục vinh danh là
   mức lớn (pháo giấy, băng "TOP 3!" bấm để bỏ qua, nhạc thắng, nhạc nền nhỏ đi 6 dB).
