@@ -9,6 +9,8 @@ extends RefCounted
 ## OPS-02: a ban written while the player is online ends its connection at the next check (tick, every
 ## ModerationRules.BAN_CHECK_SECONDS), and meanwhile it invites nobody (is_banned). Reports of the same pair within
 ## MERGE_SECONDS make one row, and a reporter has at most MAX_OPEN_REPORTS open ones.
+## SEC-M6: blocking and lifting a block count against NetServer's shared limit of database requests (may_query), and
+## blocking a player blocked already only says so again: nothing is written and no list is sent.
 
 var net: NetFriends
 var accounts: AccountStore
@@ -23,6 +25,8 @@ var list_changed: Callable = func(_account: int) -> void: pass
 var cut: Callable = func(_a: int, _b: int) -> void: pass
 ## Called with a peer whose account is banned: NetServer closes its connection.
 var kick: Callable = func(_peer: int) -> void: pass
+## Whether the peer may make one more database request now (NetServer's shared limit; NetServer sets it).
+var may_query: Callable = func(_peer: int) -> bool: return true
 ## Unix seconds, and seconds for the rate (tests replace them).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var uptime: Callable = RemotePlayer.now
@@ -43,8 +47,12 @@ func _init(net_friends: NetFriends, store: AccountStore, server_login: ServerLog
 	name_of = peer_name
 	chat.blocked = is_blocked
 	chat.muted_until = muted_until
-	net.block_requested.connect(block)
-	net.unblock_requested.connect(unblock)
+	net.block_requested.connect(func(peer_id: int, target: int) -> void:
+		if may_query.call(peer_id):
+			block(peer_id, target))
+	net.unblock_requested.connect(func(peer_id: int, other: int) -> void:
+		if may_query.call(peer_id):
+			unblock(peer_id, other))
 	net.report_requested.connect(report)
 
 
@@ -95,7 +103,10 @@ func block(peer_id: int, target: int) -> void:
 	if me == 0 or other == 0:
 		net.send_refused(peer_id, FriendRules.Refusal.NOT_HERE)
 		return
-	if not accounts.block(me, other, int(clock.call())) and not accounts.blocks(me, other):
+	if accounts.blocks(me, other):
+		net.send_event(peer_id, "blocked", str(name_of.call(target)))  # already blocked: nothing changes
+		return
+	if not accounts.block(me, other, int(clock.call())):
 		net.send_refused(peer_id, FriendRules.Refusal.NOT_SAVED)  # the database could not write it
 		return
 	_ties.erase(me)

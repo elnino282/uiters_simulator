@@ -8,10 +8,14 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 ## What it does
 
 - A headless Godot server (`game/scenes/net/server_main.tscn`) accepts WebSocket clients, spawns one figure per
-  player at the gate A spawn point, and decides every position: a step longer than walking speed allows is cut. The
-  first position a player reports on the campus is taken as it is (inside the campus frame), so a player who joins
-  again after a lost connection appears where it stands. A position that is not a number is ignored, and a level the
-  server does not know counts as a private interior.
+  player at the gate A spawn point, and decides every position. Each player has a distance budget that refills at
+  walking speed with tolerance (180 px/s) and saves up at most 49 px (`NetMovementRules.refill`), so sending more
+  positions never moves it faster; a longer step is cut. The first position a player reports on the campus is taken
+  within 160 px (`FIRST_REACH`) of where the server holds it or of the gate spawn, and moved that close when it is
+  further off. When a connection ends the server holds where the player stood for its account for 180 s
+  (`POSITION_HOLD_SECONDS`, longer than the two minutes of reconnecting), so a player who joins again appears where
+  it stood. A position that is not a number is ignored, and a level the server does not know counts as a private
+  interior.
 - A client connects only when the game is started from the title screen (**Bắt đầu**); it gives the WebSocket
   handshake and the protocol hello 10 s each (Godot's default of 3 s stays on the server). Running `main.tscn` directly
   and every test suite stay offline. Without a server the **connection screen** opens ("Không kết nối được máy chủ"):
@@ -27,7 +31,8 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   wherever there is one). A private room whose last member's connection
   ended stays open for 60 s, so that member can come back to it. A player inside a building stays on its floor where it
   stood: the client keeps the level, sends it again on joining, and the server takes the first position reported there
-  (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
+  within 96 px (`ARRIVAL_REACH`) of one of the level's arrival points (`SharedLevels.arrivals`), its entry or the spot
+  held for the player in that level (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
   screen or the room screen takes over (the room screen says why). After the eighth failed attempt Thử lại is the
   player's again, and picks the session up the same way (same room, floor and place).
 - **One place per account** (NET-07, protocol 21): a login of an account that is online on another connection takes
@@ -57,15 +62,30 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
   **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
   show in the box and in a bubble over the sender for 3–8 s (longer lines longer). The server refuses messages over
-  120 characters and, past three at once, more than one a second on average (the line stays as "Chưa gửi" with the reason, Gửi lại and Bỏ), masks the words in `game/data/chat/blocked_words.txt`, and
+  120 characters and, past three at once, more than one a second on average per account, across room changes and
+  reconnects (the line stays as "Chưa gửi" with the reason, Gửi lại and Bỏ), masks the words in `game/data/chat/blocked_words.txt`, and
   announces "X đã vào phòng" / "X đã rời phòng".
+- **Server limits against abusive clients** (SEC-H1, SEC-M1, SEC-M6, SEC-L1, SEC-L2): text longer than four times
+  its limit is refused before any work (chat and whispers over 480 characters, join and profile names over 64, join
+  codes over 24, a dev login name over 64, other login values over 8192, a look over 4096). `SceneMultiplayer`
+  `server_relay` is off: clients reach only the server. A connection must log in within five minutes
+  (`NetServer.LOGIN_DEADLINE_SECONDS`, checked with each keepalive round; the login screen opens only once connected) and gets room information only after login.
+  Logins per connection: five at once, then one every two seconds, one at a time; after ten refused or held back the
+  connection is closed. Accepted joins per account: ten at once, then one every two seconds (refused ones cost
+  nothing; one over the limit gets no answer). Database requests per account (`NetServer.may_query`: friends list,
+  friend request, letters, letter sent or heard, rating, profile save and mini-card, block, unblock): twenty at once,
+  then two a second; one held back is dropped (a friend request or a letter answers "too fast"). Blocking someone
+  already blocked only repeats the event. Requests past a limit are dropped without a new refusal value, so the
+  protocol is unchanged.
 - **Character** (G4): the first login of an account opens the character creator (hair, colours, skin, top, bottom,
   display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Characters are 24×32
   paperdolls (`char_paperdoll_v03`, PD-078). Every player sees the others' looks.
 - **First quest and progress** (G5a): the server keeps each account's quest step and items (`players.progress_json`;
   an older `uiters.db` is migrated in place when the server opens it). The client sends each quest event that moved its
   quest on; the server replays it on its own copy and answers with its progress, so a client that went wrong is put
-  right. Receiving the student card adds the lanyard and the UIT polo is put on; both are stored in the look and the
+  right. A talk, visit or photo counts only when the player's server figure is in the target's level and within
+  128 px of it (photos 256 px; `ServerProgress.SPOTS`, read off the level scenes and kept equal to them by
+  `progress_test`), SEC-M4. Receiving the student card adds the lanyard and the UIT polo is put on; both are stored in the look and the
   others see them at once. Logging in again restores the step and the items; the player always starts at the gate
   spawn.
 - **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floor 1, the Tòa C
@@ -197,7 +217,7 @@ A quick tunnel is for testing only: its address changes every time and it has no
 ## Automated check
 
 `game/tests/net_test.gd` runs a real WebSocket server and two clients in one process (each client on its own
-`MultiplayerAPI` branch) and checks spawn, position sync, interpolation, the speed limit and a disconnect:
+`MultiplayerAPI` branch) and checks spawn, position sync, interpolation, the movement budget and a disconnect:
 
 ```sh
 godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
@@ -207,7 +227,9 @@ godot --headless --path game --fixed-fps 60 --script res://tests/net_test.gd
 length and rate limits, the word filter, names, join and leave lines); `chat_panel_test.gd` covers the chat box in the
 shell against a real server. `progress_test.gd` covers the first quest's progress (G5a): the schema migration,
 replayed events, the lanyard and polo seen by another client, `away`, and logging in again. `social_privacy_test.gd`
-covers privacy and blocking between three players, and the two-player demo of `PLAYTEST.md`.
+covers privacy and blocking between three players, and the two-player demo of `PLAYTEST.md`. `net_abuse_test.gd`
+covers the limits against abusive clients and `net_anti_cheat_test.gd` the movement budget, first positions, piano
+notes and NPC match checks.
 
 ## 4. Google sign-in on the Web build
 
@@ -223,8 +245,9 @@ covers privacy and blocking between three players, and the two-player demo of `P
 
 - The server checks speed only, not walls: it has no campus collision. In a shared interior it also keeps the
   position inside the level's bounds.
-- The server trusts that a reported quest event happened (it only checks that it moves the quest on): it has no world
-  to check a conversation or a visit against. Minigame round summaries are also the client's word (PD-070).
+- The server checks only that a reported quest event happened near its target (`ServerProgress.SPOTS`), not that the
+  conversation took place. Minigame round summaries are also the client's word within the plausibility checks
+  (PD-070); a perfect Ném bóng summary still passes them.
 - On the campus and in interiors the local player is never corrected by the server; a step the server cuts changes
   only what the others see. Online versus matches are different: the server runs the match and the client predicts
   its own movement and reconciles with the server's snapshots (PD-055, `MatchClient`).

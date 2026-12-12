@@ -20,6 +20,9 @@ const VARIATION := 0xFE0F
 const KEYCAP := 0x20E3
 ## The override that draws what follows right to left (U+202E + "kcuf" reads "fuck"); clean() writes it out in that order.
 const RIGHT_TO_LEFT := 0x202E
+## At most this many combining marks after one character (SEC-M11): a Vietnamese letter typed as marks needs two (o + ̂
+## + ̀), which clean() composes; more only pile marks over the lines around it.
+const MAX_MARKS := 2
 ## Vietnamese vowels: the plain letter and the five tones (grave, acute, hook, tilde, dot below), lower and upper case,
 ## with the plain letter and the mark it carries. clean() composes a letter typed as separate marks; fold() drops them.
 const VOWELS := [
@@ -54,23 +57,36 @@ const REFUSAL_TEXT := {
 ## A letter's code -> Vector3i(plain letter, modifier, tone), and back; built from VOWELS on first use.
 static var _parts := {}
 static var _letters := {}
+## A letter or digit of any script, case or not (_is_word_char with `caseless`).
+static var _caseless_pattern: RegEx
 
 
 ## The message as it will be checked and shown: hidden characters dropped (_shown), Vietnamese letters typed as separate
-## marks composed, control characters dropped, runs of spaces made one, trimmed.
+## marks composed, control characters, line breaks and other spaces made one space (a line separator would draw a second
+## line that looks like a system line, SEC-M11), at most MAX_MARKS combining marks after a character, trimmed.
 static func clean(text: String) -> String:
 	var result := ""
 	var space := false
+	var marks := 0
 	for c in _composed(_shown(text)):
 		var code := c.unicode_at(0)
-		if code < 32 or code == 127 or c == " ":
+		if _is_space(code):
 			space = not result.is_empty()
+			continue
+		marks = marks + 1 if _is_any_mark(code) else 0
+		if marks > MAX_MARKS:
 			continue
 		if space:
 			result += " "
 			space = false
 		result += c
 	return result
+
+
+## Control characters (C0, DEL and the C1 next line), the line and paragraph separators and the spaces of other widths.
+static func _is_space(code: int) -> bool:
+	return code <= 32 or code == 127 or code == 0x85 or code == 0xA0 or code == 0x1680 or (code >= 0x2000 and code <= 0x200A) \
+			or code == 0x2028 or code == 0x2029 or code == 0x202F or code == 0x205F or code == 0x3000
 
 
 ## `text` without the characters that draw nothing (_is_hidden), except a joiner between two emoji (👩‍🎓); what a
@@ -95,11 +111,23 @@ static func _shown(text: String) -> String:
 	return result
 
 
-## The zero-width spaces and marks, the direction embeddings and overrides, the word joiner and invisible operators,
-## and the byte order mark.
+## The characters that draw nothing (SEC-03, SEC-M11): the C1 controls but next line (a space, _is_space), the soft
+## hyphen, the combining grapheme joiner, the Arabic letter mark, the Hangul fillers, the Mongolian vowel separator, the
+## zero-width spaces and marks, the direction embeddings, overrides and isolates, the word joiner and invisible operators,
+## the variation selectors but the emoji one (VARIATION), the byte order mark and the tag characters.
 static func _is_hidden(code: int) -> bool:
-	return (code >= 0x200B and code <= 0x200F) or (code >= 0x202A and code <= 0x202E) \
-			or (code >= 0x2060 and code <= 0x2064) or code == 0xFEFF
+	return (code >= 0x80 and code <= 0x9F and code != 0x85) or code in [0xAD, 0x34F, 0x61C, 0x115F, 0x1160, 0x180E, 0x3164,
+			0xFEFF, 0xFFA0] or (code >= 0x200B and code <= 0x200F) or (code >= 0x202A and code <= 0x202E) \
+			or (code >= 0x2060 and code <= 0x2069) or (code >= 0xFE00 and code <= 0xFE0E) \
+			or (code >= 0xE0000 and code <= 0xE007F)
+
+
+## Whether `text` has a character that draws nothing (_is_hidden): a display name may not (SEC-M11, RoomRules).
+static func has_hidden(text: String) -> bool:
+	for index in text.length():
+		if _is_hidden(text.unicode_at(index)):
+			return true
+	return false
 
 
 static func _is_emoji(code: int) -> bool:
@@ -169,10 +197,12 @@ static func _build_tables() -> void:
 ## The key `text` is compared by, shared by the chat filter and the name check: lower case, without diacritics
 ## (`keep_marks` keeps the Vietnamese ones and đ), Cyrillic and Greek look-alikes as Latin letters, hidden characters,
 ## dots between letters ("f.u.c.k") and a letter typed several times in a row ("đmmm") dropped. Words are joined by one
-## space; other characters are dropped. fold("Нệ  Thống") is "he thong".
-static func fold(text: String, keep_marks: bool = false) -> String:
+## space; other characters are dropped. fold("Нệ  Thống") is "he thong". Letters without case (さくら, 김) count as
+## letters only with `caseless` (the name check, SEC-M11): the chat filter keeps them out of its words, so "fuck한" is
+## still the word "fuck".
+static func fold(text: String, keep_marks: bool = false, caseless: bool = false) -> String:
 	var key := ""
-	for word: Dictionary in _words(text):
+	for word: Dictionary in _words(text, caseless):
 		var part: String = word.kept if keep_marks else word.bare
 		if key.is_empty() or word.dotted:
 			key = _joined_once(key, part)
@@ -184,7 +214,7 @@ static func fold(text: String, keep_marks: bool = false) -> String:
 ## The words of `text` (runs of letters and digits; hidden characters inside one are skipped), each with where it starts
 ## and ends in `text`, its folded letters without marks (bare) and with them (kept), and whether only dots stand between
 ## it and the word before (dotted).
-static func _words(text: String) -> Array[Dictionary]:
+static func _words(text: String, caseless: bool = false) -> Array[Dictionary]:
 	_build_tables()
 	var words: Array[Dictionary] = []
 	var word := {}
@@ -195,7 +225,7 @@ static func _words(text: String) -> Array[Dictionary]:
 		if _is_hidden(c.unicode_at(0)):
 			index += 1
 			continue
-		if not _is_word_char(c):
+		if not _is_word_char(c, caseless):
 			if not word.is_empty():
 				words.append(word)
 				word = {}
@@ -225,6 +255,13 @@ static func _words(text: String) -> Array[Dictionary]:
 
 static func _is_mark(code: int) -> bool:
 	return code >= 0x300 and code <= 0x36F
+
+
+## The blocks of combining marks that go on any letter (MAX_MARKS): the diacritical marks, their extension and
+## supplement, those for symbols (the keycap among them) and the half marks.
+static func _is_any_mark(code: int) -> bool:
+	return _is_mark(code) or (code >= 0x1AB0 and code <= 0x1AFF) or (code >= 0x1DC0 and code <= 0x1DFF) \
+			or (code >= 0x20D0 and code <= 0x20FF) or (code >= 0xFE20 and code <= 0xFE2F)
 
 
 ## `head` + `tail`, the first letter of `tail` dropped if `head` ends with it.
@@ -341,5 +378,11 @@ static func load_words(path: String = BLOCKED_WORDS_PATH) -> PackedStringArray:
 	return words
 
 
-static func _is_word_char(c: String) -> bool:
-	return c.to_lower() != c.to_upper() or c.is_valid_int()
+static func _is_word_char(c: String, caseless: bool = false) -> bool:
+	if c.to_lower() != c.to_upper() or c.is_valid_int():
+		return true
+	if not caseless:
+		return false
+	if _caseless_pattern == null:
+		_caseless_pattern = RegEx.create_from_string("^[\\p{L}\\p{N}]$")
+	return _caseless_pattern.search(c) != null

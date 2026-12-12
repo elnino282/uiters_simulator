@@ -4,10 +4,19 @@
 # Start it through deploy/remote/*.sh.
 name: uiters
 
+# Every image is pinned by digest (the tag stays for readers); a digest is bumped by hand, on purpose (docs/DEPLOYMENT.md
+# §1). Each container keeps at most 3 × 10 MB of logs (the privacy page promises 30 MB), whatever the daemon's default.
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   server:
     # Exported "Linux Server" preset (dedicated server, release template) + godot-sqlite.
     image: debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+    logging: *logging
     user: "1000:1000"
     # tini as PID 1 forwards SIGTERM, so a deploy stops the server at once instead of after stop_grace_period.
     init: true
@@ -50,7 +59,8 @@ services:
   caddy:
     # Static Web build (precompressed) + WebSocket proxy on /ws. Only reachable on the VPS itself;
     # the public path is the cloudflared service below.
-    image: caddy:2.11.9-alpine
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    logging: *logging
     ports:
       - "127.0.0.1:${UITERS_HTTP_PORT:-8080}:80"
     volumes:
@@ -81,7 +91,8 @@ services:
   cloudflared:
     # Public ingress, off until COMPOSE_PROFILES=public and TUNNEL_TOKEN are set in ~/apps/uiters/.env.
     # Tunnel public hostname -> http://caddy:80 (configured in the Cloudflare dashboard).
-    image: cloudflare/cloudflared:2026.11.2
+    image: cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
+    logging: *logging
     profiles: [public]
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:

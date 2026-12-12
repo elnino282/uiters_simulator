@@ -26,6 +26,10 @@ var name_of: Callable
 var screen: Callable = func(_peer: int, text: String, _now: float, _id: int) -> Dictionary: return {"text": text}
 ## What the peer already sent as message `id`, or "" (ServerChat.already_sent; NetServer sets it).
 var already_sent: Callable = func(_peer: int, _id: int, _now: float) -> String: return ""
+## Whether the peer's chat rate allows a message now, spending nothing (ServerChat.can_send; NetServer sets it).
+var can_send: Callable = func(_peer: int, _now: float) -> bool: return true
+## Whether the peer may make one more database request now (NetServer's shared limit, SEC-M6; NetServer sets it).
+var may_query: Callable = func(_peer: int) -> bool: return true
 ## Whether two accounts have a block between them, either way (PD-084; NetServer sets it).
 var blocked: Callable = func(_a: int, _b: int) -> bool: return false
 ## Whether a peer's account is banned (OPS-02; NetServer sets it): it asks nobody to be friends. Its private messages are
@@ -48,7 +52,7 @@ func _init(net_friends: NetFriends, store: AccountStore, server_login: ServerLog
 	room_of = peer_room
 	members = room_members
 	name_of = peer_name
-	net.list_requested.connect(send_list)
+	net.list_requested.connect(_on_list_requested)
 	net.friend_requested.connect(request)
 	net.answered.connect(answer)
 	net.removal_requested.connect(remove)
@@ -72,15 +76,25 @@ func send_list(peer_id: int) -> void:
 			"outgoing": _named(accounts.requests_from(me)), "blocked": _named(accounts.blocked_by(me))})
 
 
-## The peer asks the member of its room called `display_name`.
+## The peer asks for its list (the list pushed after a change does not count against its limit).
+func _on_list_requested(peer_id: int) -> void:
+	if may_query.call(peer_id):
+		send_list(peer_id)
+
+
+## The peer asks the member of its room called `display_name`. Only a request that is saved spends the request rate; any
+## request counts against the shared limit of database requests before the database is read (SEC-M6).
 func request(peer_id: int, display_name: String) -> void:
 	var me := login.account_of(peer_id)
 	if me == 0:
 		net.send_refused(peer_id, FriendRules.Refusal.NOT_LOGGED_IN)
 		return
-	var target := _account_named(peer_id, display_name.strip_edges().to_lower())
+	var target := _account_named(peer_id, display_name.strip_edges().to_lower()) \
+			if display_name.length() <= ServerLogin.NAME_RECEIVED_MAX else 0
 	var reason := FriendRules.Refusal.UNKNOWN_PLAYER
-	if target != 0 and (bool(blocked.call(me, target)) or bool(banned.call(peer_id))):
+	if target != 0 and not may_query.call(peer_id):
+		reason = FriendRules.Refusal.TOO_FAST
+	elif target != 0 and (bool(blocked.call(me, target)) or bool(banned.call(peer_id))):
 		reason = FriendRules.Refusal.BLOCKED
 	elif target != 0:
 		var row := accounts.friendship(me, target)
@@ -140,21 +154,29 @@ func remove(peer_id: int, other: int) -> void:
 
 ## The peer sends `text` to its friend `other` as its message `id`. A message sent again after its answer was lost
 ## (PD-097) is confirmed again, not delivered twice.
+## A text too long, or over the chat rate, is refused before the database is read (SEC-H1, SEC-M6).
 func whisper(peer_id: int, other: int, text: String, id: int) -> void:
 	var me := login.account_of(peer_id)
+	var now := float(uptime.call())
+	if text.length() > ServerChat.RECEIVED_MAX:
+		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, other, "", ChatRules.refusal_text(ChatRules.Refusal.TOO_LONG), id)
+		return
+	if me != 0 and str(already_sent.call(peer_id, id, now)).is_empty() and not can_send.call(peer_id, now):
+		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, other, "", ChatRules.refusal_text(ChatRules.Refusal.TOO_FAST), id)
+		return
 	var row := accounts.friendship(me, other) if me != 0 else {}
 	var target := login.peer_of(other)
 	if row.is_empty() or int(row.status) != AccountStore.FRIEND_ACCEPTED or bool(blocked.call(me, other)):
 		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, other, "", WHISPER_NOT_FRIENDS, id)
 		return
-	var sent: String = already_sent.call(peer_id, id, float(uptime.call()))
+	var sent: String = already_sent.call(peer_id, id, now)
 	if not sent.is_empty():
 		net.send_whisper(peer_id, NetFriends.WHISPER_OUT, other, _name_of_account(other), sent, id)
 		return
 	if target == 0:
 		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, other, "", WHISPER_OFFLINE, id)
 		return
-	var checked: Dictionary = screen.call(peer_id, text, float(uptime.call()), id)
+	var checked: Dictionary = screen.call(peer_id, text, now, id)
 	if checked.has("refusal"):
 		net.send_whisper(peer_id, NetFriends.WHISPER_REFUSED, other, "", str(checked.refusal), id)
 		return

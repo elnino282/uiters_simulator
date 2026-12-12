@@ -40,9 +40,19 @@ jobs:
     resource_class: small
     environment:
       GIT_LFS_SKIP_SMUDGE: "1"
+      # The digest GitHub lists for gitleaks_<version>_linux_x64.tar.gz of that release.
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
       - prepare:
           check: assets
+      - run:
+          name: Secret scan (gitleaks, pinned release; allowlist in .gitleaks.toml)
+          command: |
+            curl -fsSL --retry 3 -o /tmp/gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+            echo "$GITLEAKS_SHA256  /tmp/gitleaks.tar.gz" | sha256sum -c -
+            tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+            /tmp/gitleaks dir --config .gitleaks.toml --no-banner --redact --max-target-megabytes 5 .
       - run: python -m pip install -r tools/requirements-dev.txt
       - run: bash tools/run_python_checks.sh
       - run:
@@ -64,20 +74,25 @@ jobs:
     steps:
       - prepare:
           check: headless
+      # The cache holds the release zip, not the editor: its SHA-512 is checked on every run before it is unpacked, so a
+      # cache entry that changed cannot run in place of the pinned editor.
       - restore_cache:
-          key: godot-v1-4.7.2-stable-linux-x86_64
+          key: godot-zip-v1-4.7.2-stable-linux-x86_64
       - run:
-          name: Pinned Godot editor
+          name: Pinned Godot editor (the zip checked every run)
           command: |
-            if [ ! -f "$HOME/godot/$GODOT_BIN" ]; then
-              curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/$GODOT_BIN.zip"
-              echo "$GODOT_SHA512  /tmp/godot.zip" | sha512sum -c -
-              python3 -m zipfile -e /tmp/godot.zip "$HOME/godot"
+            zip="$HOME/godot-zip/$GODOT_BIN.zip"
+            mkdir -p "$HOME/godot-zip"
+            if ! echo "$GODOT_SHA512  $zip" | sha512sum -c --status - 2>/dev/null; then
+              rm -f "$zip"
+              curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/$GODOT_BIN.zip"
+              echo "$GODOT_SHA512  $zip" | sha512sum -c -
             fi
+            python3 -m zipfile -e "$zip" "$HOME/godot"
             chmod +x "$HOME/godot/$GODOT_BIN"
       - save_cache:
-          key: godot-v1-4.7.2-stable-linux-x86_64
-          paths: [~/godot]
+          key: godot-zip-v1-4.7.2-stable-linux-x86_64
+          paths: [~/godot-zip]
       - run:
           name: Godot checks
           no_output_timeout: 15m

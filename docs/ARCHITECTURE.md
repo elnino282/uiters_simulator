@@ -40,7 +40,10 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `Android` (debug APK, `arm64-v8a`, `INTERNET`, `window/handheld/orientation=4`, `keep_screen_on.mobile`,
   `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override), and `Android Hosted` (Gradle, feature
   `android_hosted`, with the sign-in plugin; `android/build.sh`). Web and Android presets exclude
-  `tests/`, `scenes/tests/` and `addons/godot-sqlite/`. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
+  `tests/`, `scenes/tests/`, `addons/godot-sqlite/`, the classroom question bank (with its answers) and the server-only
+  scripts no client script needs (`server_main.tscn`, `NetServer`, `ModerationCli`, `HttpCallbackServer` and fifteen
+  `server_*.gd`; SEC-M5). `ServerScores`, `ServerMatches`, `AccountStore` and what they load stay, because client
+  scripts read their enums and constants; `tests/test_export_presets.py` checks the list. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
   the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, and Android USB debug APK build are in
   [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -135,8 +138,9 @@ each other, with each level's walkable box and entry point. Inside one, the clie
 level's coordinates and `RemotePlayer.level_id` says where each member is (`""` is the campus). The interior's
 `LevelPresence` (`scripts/net/level_presence.gd`) keeps one `PlayerProxy` (`scenes/net/player_proxy.tscn`) per other
 member in that level; the replicated `RemotePlayer`s stay under the parked campus `NetLobby`. A level can have several
-doors (the Tòa C floors, PD-090): the server starts a member at the entry, takes its first position in the level as
-it is (inside the box) and speed-checks the ones after (`NetServer._arriving`).
+doors (the Tòa C floors, PD-090): the server starts a member at the entry, takes its first position in the level near
+one of `SharedLevels.arrivals_of` (`ARRIVAL_REACH`, inside the box) and checks the ones after against the movement
+budget (`NetServer._arriving`).
 
 **Gameplay layer.** `GameState` (`scripts/state/game_state.gd`) holds all mutable gameplay state as plain data; the
 server keeps its progress part (`to_progress_json`, PD-048) and there is no local save. `QuestTracker` advances quests
@@ -213,9 +217,9 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 
 | Helper | Job |
 |---|---|
-| `ServerLogin` | Google ID token or dev name → account; one peer per account (a new login takes the session over, NET-07: `NetServer._take_over`); profile save with a strict look check; a saved or joining name may not hold a blocked word, fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
-| `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks and drops hidden characters), room-only delivery |
-| `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events, saves progress, grants items |
+| `ServerLogin` | Google ID token or dev name → account; one peer per account (a new login takes the session over, NET-07: `NetServer._take_over`); profile save with a strict look check; a saved or joining name may not hold a blocked word or a hidden character (Hangul fillers included), fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`, which keeps caseless letters apart) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
+| `ServerChat` | `ChatRules` (120 chars, over 480 refused unread; a `RateLimit` bucket per account that survives room changes, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks, keeps at most two combining marks per letter, turns line breaks and wide spaces into one space and drops hidden characters: format, bidi, tag, filler and variation characters), room-only delivery |
+| `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events that happened near their target (`SPOTS`: id → level and position, a const table like `NetMovementRules.GATE`; `room_of` set by `NetServer`), saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
 | `ServerDaily` | the day's challenges and the daily title (PD-070) |
 | `ServerPiano` | relays a pianist's session and notes to the room members in the same level |
@@ -382,9 +386,12 @@ member seated. `ChatWiring` doubles the bubble time between seated players withi
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
 its `ScoreGame` (`scripts/net/score_games/`) finds plausible (`is_possible`, then `fits_play` with the round's measured
-length and the piano notes the client sent while it was open, `ServerScores.notes_heard`; the score is still the
+length and the piano notes the client sent while it was open, which reach `ServerScores.notes_heard` only through
+`ServerPiano.notes` (room, batch size, rate limit) and only when their song time is not ahead of the round's time
+on the server clock, `PianoScoreGame.notes_on_time`, `NOTE_LEAD_MS` 1.5 s plus 1 s; the score is still the
 client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
-difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
+difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`; the winner must match the score, pool exempt, and statistics
+names are 1–24 characters of `[a-z0-9_]`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
 `ClassroomScoreGame` (saved by the server itself, week board summed). An open round belongs to the account: when its
 connection ends it waits `RESUME_SECONDS` (60 s) for the same account to log in again (`ServerScores.resume`), and a
@@ -518,7 +525,7 @@ the south keeps its origin below the object's lower edge (its sort line) and is 
 `Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, up to two chat bubbles with a tail;
 `BubbleArranger` may lift or fold them), a pixel-snapped camera and the interaction areas. Every client starts on the
 level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, 0.5 s after joining: slot = members
-already there, skipping slots another member stands on and those `test_move` finds blocked), and the server takes that first position as it is.
+already there, skipping slots another member stands on and those `test_move` finds blocked), and the server takes that first position within `NetMovementRules.FIRST_REACH` of the spawn.
 
 **Look data.** `AvatarCatalog` (`data/avatar/avatar_catalog.tres`, generated with the sheets by
 `art_source/char_paperdoll_v03/make_paperdoll_v03.py`) lists `AvatarOption`s by kind: `skin`, `hair_style`,
@@ -878,6 +885,8 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
 - Its job `assets`, also required, runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
   --check`, `tools/art/build_asset_index.py --check`, `tools/midi_to_beatmap.py --check`, the `tools/audio/*.py
   --check` generators, `tools/check_questions.py --check` and `python -m unittest discover -s tests` (root `tests/`, including `test_android_export.py` and `test_web_shell.py`).
+  Before them it scans the tree for secrets with a pinned, SHA-256-checked gitleaks (`.gitleaks.toml` allows the two
+  known test keys and the RFC 6455 sample key by value).
   The same job runs the Discord tools' tests, `node --test tools/discord/test/*.test.mjs` (PD-106; no npm package needed).
 - **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) for `v*`
   tags or by hand and keeps it as an artifact; it deploys nothing.

@@ -61,7 +61,10 @@ checks there.
 - **GitHub Actions** (`validate.yml`, `assets.yml`): the same checks, started by hand from the Actions tab only, as a spare.
 - **On the owner's Mac** (`tools/ci_local.sh`, by hand): the same checks on a pushed commit merged with `main`, in a
   temporary worktree, reported as the statuses `mac/assets` and `mac/headless`. The Mac can reach production, so it is
-  never a CI runner, and the script refuses a branch with other people's commits unless told `--trust`. It does not see
+  never a CI runner, and the script refuses a branch with commits it cannot tie to the owner unless told `--trust`: a
+  commit counts as the owner's when it has the owner's address and is either signed by the owner or was made on this
+  machine (a `commit` entry in a local reflog), since an author address alone can be faked. The tested tree's scripts
+  run without the SSH agent, GitHub tokens or the `gh` sign-in. It does not see
   faults that only Linux has.
 
 ## UI gallery

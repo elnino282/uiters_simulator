@@ -3,7 +3,8 @@ extends RefCounted
 ## The piano for the people nearby (G7, PD-051): the server passes a pianist's session (which song, where in it,
 ## playing or stopped) and the notes it sounds to the other room members in the same level, so they hear the play and
 ## see who plays. Only a player with an open piano round of that song, standing at the piano, is relayed
-## (ServerScores), and only a few batches a second (RateLimit). A member who walks in during a play gets the session
+## (ServerScores), and only a few batches a second (RateLimit); the notes reach the pianist's open round only through
+## these limits (notes). A member who walks in during a play gets the session
 ## with the song time it has reached. Nothing is stored.
 ## The audience (PD-094): when the server saves a song a pianist finished, the others in the level are told and each
 ## may clap once in the next PianoRules.CLAP_SECONDS (plus CLAP_GRACE), unless the pianist plays again first. A clap
@@ -63,11 +64,16 @@ func session(peer_id: int, playing: bool, at_ms: int, song_key: String, code: St
 		_sessions.erase(peer_id)
 
 
-## A pianist sounded notes: [t_ms, midi, …]. Dropped unless a session is playing, the batch is small and not too soon.
+## A member sounded notes: [t_ms, midi, …]. Dropped unless it is in that room, the batch is small and not too soon.
+## Its open round of the piano keeps them (ServerScores.notes_heard, the only way there: SEC-H2), also the last batch
+## of a play, which comes after the session ended; only while a session plays are they relayed to the people nearby.
 func notes(peer_id: int, batch: PackedInt32Array, code: String) -> void:
-	var pianist: int = _guests.get(peer_id, peer_id)
-	if not is_playing(pianist) or str(_sessions[pianist].code) != code or batch.is_empty() or batch.size() % 2 != 0 \
+	if room_of.call(peer_id) != code or batch.is_empty() or batch.size() % 2 != 0 \
 			or batch.size() > NetRoom.PIANO_BATCH_NOTES * 2 or not _limit.allow(peer_id, float(clock.call())):
+		return
+	scores.notes_heard(peer_id, batch)
+	var pianist: int = _guests.get(peer_id, peer_id)
+	if not is_playing(pianist) or str(_sessions[pianist].code) != code:
 		return
 	for listener in _listeners(pianist):
 		if listener != peer_id:

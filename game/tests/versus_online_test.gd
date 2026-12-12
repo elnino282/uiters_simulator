@@ -81,13 +81,12 @@ func _connect(key: String, display_name: String) -> bool:
 		refusals[key] = record(net.room.match.refused)
 		invitations[key] = record(net.room.match.invited)
 		ratings[key] = record(net.room.match.rating_received))
-	# The server takes the first position a member reports as it is: the player joins standing at the court.
+	# The player joins standing at the court (on the server as if it had walked there: SEC-M2).
 	(client.player as Node2D).position = COURT_AT
 	net.join(display_name, RoomRules.PUBLIC_CODE)
-	var peer := net.api.get_unique_id()
-	return await NetTestSupport.wait_until(self, func() -> bool:
-		var node := server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer)
-		return net.room != null and node != null and node.net_position.is_equal_approx(COURT_AT))
+	if not await NetTestSupport.walk_on_server(self, server, net.api.get_unique_id(), COURT_AT):
+		return false
+	return await NetTestSupport.wait_until(self, func() -> bool: return net.room != null)
 
 
 func _wait(condition: Callable) -> bool:

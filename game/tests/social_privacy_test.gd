@@ -153,7 +153,7 @@ func _test_hide() -> void:
 	await ticks(20)
 	check(not game.chat_panel.log_text().contains("Binh đã ẩn tin"), "Binh does not")
 	var unread := game.chat_panel.private_unread()
-	server.chat.forget(a_id)  # An has written a lot in a short time
+	server.chat._rate.forget(server.login.account_of(a_id))  # An has written a lot in a short time (the rate is the account's)
 	net_a.friends.whisper(b_account, "còn nhắn riêng được", 11)
 	check(await _wait(func() -> bool: return game.chat_panel.private_unread() == unread + 1), "An can still write to Binh in private")
 	await _enter(an, AWAY)
@@ -190,7 +190,7 @@ func _test_block() -> void:
 	net_a.send_chat("An nói với phòng", 20)
 	game.net.send_chat("Binh nói với phòng", 21)
 	check(await _wait(func() -> bool: return c_chat.size() == 2), "Chi hears An and Binh")
-	server.chat.forget(a_id)
+	server.chat._rate.forget(server.login.account_of(a_id))
 	net_a.friends.whisper(b_account, "sao không trả lời", 22)
 	_ask(MeetRules.PIANO)
 	check(await _wait(func() -> bool: return a_whispers.size() == 1 and not a_meets.is_empty()), "An's private message and invitation are answered")
@@ -271,7 +271,7 @@ func _enter(client: Dictionary, at: Vector2) -> void:
 		net.set_level(LEVEL)
 		await _wait(func() -> bool: return node.level_id == LEVEL)
 	(client.player as Node2D).position = at
-	check(await _wait(func() -> bool: return node.net_position.distance_to(at) < 2.0), "An walks inside Tòa A")
+	check(await NetTestSupport.walk_on_server(self, server, net.api.get_unique_id(), at, LEVEL), "An walks inside Tòa A")  # SEC-M2
 
 
 ## An plays a whole song at the piano.
@@ -283,8 +283,12 @@ func _finish_song() -> void:
 	await ticks(10)
 	now[0] += 40
 	var notes := PianoChart.load_song(StringName(SONG)).notes(&"easy")
-	for note in notes:
-		net_a.send_piano_note(note.x, note.z)
+	# In batches of at most NetRoom.PIANO_BATCH_NOTES, a relay second apart (ServerPiano.notes, SEC-H2).
+	for index in notes.size():
+		net_a.send_piano_note(notes[index].x, notes[index].z)
+		if (index + 1) % NetRoom.PIANO_BATCH_NOTES == 0 or index == notes.size() - 1:
+			piano_now[0] += 1.0
+			await ticks(8)
 	net_a.finish_round(GAME, {"total": total, "perfect": total, "good": 0, "miss": 0, "stray": 0, "max_combo": total,
 			"score": PianoRules.best_score(total, 0, PARAMS), "accuracy": PianoRules.accuracy(total, 0, total),
 			"song": SONG, "difficulty": "easy"})

@@ -16,6 +16,8 @@ const EARLY_SECONDS := 2
 const MAX_SCORE := 200
 ## The most statistics kept from one side.
 const MAX_STATS := 16
+## A statistic's name: a short snake_case word (the games' own are "shots", "best_run", …; SEC-M3).
+const STAT_KEY_LENGTH := 24
 
 var _id: String
 var _places: CourtAreas
@@ -54,7 +56,8 @@ func min_seconds(_variant: String) -> int:
 	return _seconds - EARLY_SECONDS
 
 
-## Two whole scores in range, the player's side, and the level the round was opened for.
+## Two whole scores in range, the player's side, the winner the score names (winner_fits) and the level the round was
+## opened for.
 func is_possible(summary: Variant, variant: String) -> bool:
 	if not summary is Dictionary:
 		return false
@@ -67,7 +70,22 @@ func is_possible(summary: Variant, variant: String) -> bool:
 	var team: Variant = summary.get("my_team")
 	var winner: Variant = summary.get("winner")
 	return (team is float or team is int) and int(team) in [0, 1] and (winner is float or winner is int) \
-			and int(winner) in [-1, 0, 1] and str(summary.get("difficulty", "")) == variant
+			and int(winner) in [-1, 0, 1] and winner_fits(summary) and str(summary.get("difficulty", "")) == variant
+
+
+## Whether the summary's winner is the one its whole, in-range score names (SEC-M3): the side with more points or
+## goals, -1 on a tie. A basketball match against the computer never ends tied (a tie plays overtime, MatchRules) and a
+## head football one may (FootballVersusScreen.summary); neither ends by a forfeit. Pool overrides it: a foul on the 8
+## loses with fewer balls down.
+func winner_fits(summary: Dictionary) -> bool:
+	return int(summary.winner) == winner_of(summary.score)
+
+
+## The side a final score names the winner: the higher one, -1 on a tie.
+static func winner_of(score: Array) -> int:
+	if int(score[0]) == int(score[1]):
+		return -1
+	return 0 if int(score[0]) > int(score[1]) else 1
 
 
 ## The player's own points or goals.
@@ -86,12 +104,25 @@ func detail(summary: Dictionary) -> Dictionary:
 			"opponent_stats": _numbers(summary.get("opponent_stats"))}
 
 
-## The whole-number entries of a statistics dictionary, at most MAX_STATS of them.
+## The whole-number entries of a statistics dictionary, at most MAX_STATS of them, whose names are stat keys
+## (is_stat_key).
 static func _numbers(stats: Variant) -> Dictionary:
 	var kept := {}
 	if stats is Dictionary:
 		for key: Variant in stats:
 			var value: Variant = stats[key]
-			if kept.size() < MAX_STATS and key is String and (value is float or value is int):
+			if kept.size() < MAX_STATS and key is String and is_stat_key(key) and (value is float or value is int):
 				kept[key] = int(value)
 	return kept
+
+
+## Whether `key` can name a statistic: 1 to STAT_KEY_LENGTH characters of a-z, 0-9 and _ (SEC-M3: a client's word is
+## stored in detail_json).
+static func is_stat_key(key: String) -> bool:
+	if key.is_empty() or key.length() > STAT_KEY_LENGTH:
+		return false
+	for index in key.length():
+		var code := key.unicode_at(index)
+		if not ((code >= 97 and code <= 122) or (code >= 48 and code <= 57) or code == 95):
+			return false
+	return true

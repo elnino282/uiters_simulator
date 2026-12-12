@@ -22,6 +22,12 @@ func is_at(node: RemotePlayer, place: String) -> bool:
 	return PLACES.is_at_level(StringName(place), node.level_id, node.net_position)
 
 
+## Any winner the score allows (is_possible): a side that pots the 8 too soon or fouls on it loses, with more balls down
+## or not.
+func winner_fits(_summary: Dictionary) -> bool:
+	return true
+
+
 ## As for any NPC match, and the score is one a game of 8-ball can end on.
 func is_possible(summary: Variant, variant: String) -> bool:
 	if not super(summary, variant):

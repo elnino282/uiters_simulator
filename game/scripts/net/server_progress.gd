@@ -5,7 +5,8 @@ extends RefCounted
 ## A client reports each quest event that moved a quest on in its own tracker; the server replays it here, and only
 ## when the server's copy moves on too does it save the progress and, for items received, the look (the student card
 ## brings the lanyard, the UIT polo is put on: AvatarLook.receive_item). Either way the peer gets the server's progress
-## back, so a client that went wrong is put right.
+## back, so a client that went wrong is put right. A talk, a visit or a photo counts only where it happens (SEC-M4): the
+## peer's node in its room must be in the target's level and close to it (SPOTS), as the gate check-in is.
 
 ## The look of `peer_id` changed (its room shows the new look to the others).
 signal look_changed(peer_id: int, avatar_json: String)
@@ -14,6 +15,31 @@ signal progress_changed(peer_id: int)
 
 const EVENT_KINDS: Array[StringName] = [QuestTracker.TALKED_TO, QuestTracker.VISITED, QuestTracker.PHOTOGRAPHED,
 		QuestTracker.EQUIPPED]
+## Where the targets of the talks and visits that count stand: ID -> [level ID (&"" the campus), position in that
+## level's coordinates, as the server keeps net_position]. Every quest's giver and target and every place of the
+## exploration list (G10), read off the level scenes: the NPC, the gate's GateCheckpoint (whose subject is the guard) or
+## the LocationTrigger. progress_test keeps them equal to the scenes.
+const SPOTS := {
+	&"npc_gate_guard": [&"", Vector2(-4, 6)],
+	&"npc_guide_an": [&"level_toa_a", Vector2(524, 534)],
+	&"npc_desk_staff": [&"level_toa_a", Vector2(548, 534)],
+	&"loc_toa_a_piano": [&"level_toa_a", Vector2(664, 516)],
+	&"loc_toa_a_lobby": [&"level_toa_a", Vector2(800, 616)],
+	&"loc_gate_a_arrival": [&"", Vector2(-4, -150)],
+	&"loc_toa_b_door": [&"", Vector2(-853, -1435)],
+	&"loc_toa_c_door": [&"", Vector2(-207, -1890)],
+	&"loc_toa_d_door": [&"", Vector2(164, -2460)],
+	&"loc_toa_e_door": [&"", Vector2(-75, -1182)],
+	&"loc_nha_an_door": [&"", Vector2(-1119, -2193)],
+	&"loc_cafe_voi": [&"", Vector2(-492, -2278)],
+	&"loc_basketball_court_1": [&"", Vector2(478, -1886)],
+	&"loc_nha_xe": [&"", Vector2(-2064, -20)],
+}
+## How close to a spot a talk or a visit counts: a trigger's radius (at most 40 px) and the few steps the server's
+## position can be behind the player's (NetMovementRules), with room to spare.
+const REACH := 128.0
+## A photo is taken from farther: within a landmark's photo_radius (at most 112 px) of a subject drawn off its anchor.
+const PHOTO_REACH := 256.0
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -23,6 +49,9 @@ var items: Array[ItemDefinition] = []
 var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 ## The places a first visit is saved for (G10).
 var places: ExplorationPlaces = preload("res://data/exploration/places.tres")
+## The room code of a peer ("" outside a room), for its node there (NetServer.room_of). Unset, no talk, visit or photo
+## that SPOTS places counts.
+var room_of: Callable
 ## peer → [GameState, InventorySystem, QuestTracker].
 var _players: Dictionary[int, Array] = {}
 
@@ -84,9 +113,13 @@ func has_card(peer_id: int) -> bool:
 	return state != null and state.has_student_card
 
 
-## Replays a reported quest event on the server's copy; answers with the server's progress.
+## Replays a reported quest event on the server's copy; answers with the server's progress. An event reported away from
+## where it happens (is_there) is only answered.
 func report(peer_id: int, kind: String, id: String) -> void:
 	if not _players.has(peer_id) or not EVENT_KINDS.has(StringName(kind)):
+		return
+	if not is_there(peer_id, StringName(kind), StringName(id)):
+		_send(peer_id)
 		return
 	var inventory: InventorySystem = _players[peer_id][1]
 	var given: Array[StringName] = []
@@ -103,6 +136,37 @@ func report(peer_id: int, kind: String, id: String) -> void:
 	_send(peer_id)
 	if changed:
 		progress_changed.emit(peer_id)
+
+
+## Whether the peer can have had event `kind` `id` where its node stands (SEC-M4). A talk, visit or photo of a target in
+## SPOTS needs the node in the target's level and within REACH of it (PHOTO_REACH for a photo). A target the server
+## cannot place counts only when it would move nothing that is kept: not a place of the exploration list, a quest's giver
+## or target, nor a photo. Equipping is about the inventory and is always there.
+func is_there(peer_id: int, kind: StringName, id: StringName) -> bool:
+	if kind == QuestTracker.EQUIPPED:
+		return true
+	if not SPOTS.has(id):
+		return kind != QuestTracker.PHOTOGRAPHED and not places.has(id) and not _is_quest_target(id)
+	var node := _node_of(peer_id)
+	var spot: Array = SPOTS[id]
+	var reach := PHOTO_REACH if kind == QuestTracker.PHOTOGRAPHED else REACH
+	return node != null and node.level_id == spot[0] and node.net_position.distance_to(spot[1]) <= reach
+
+
+func _node_of(peer_id: int) -> RemotePlayer:
+	var code: String = room_of.call(peer_id) if room_of.is_valid() else ""
+	var room: NetRoom = lobby.room(code) if not code.is_empty() else null
+	return room.player_node(peer_id) if room != null else null
+
+
+func _is_quest_target(id: StringName) -> bool:
+	for quest in quests:
+		if quest.giver_id == id:
+			return true
+		for objective in quest.objectives:
+			if objective.targets().has(id):
+				return true
+	return false
 
 
 ## Gives `item_id` to the peer outside the quests (the headband for 20 makes, G6b): saves and sends the progress.
