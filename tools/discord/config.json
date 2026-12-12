@@ -59,6 +59,10 @@
 				{ "key": "ch_pool", "name": "pool", "type": "text", "topic": "UIT 8-Ball Pool (bida): khoe cú đánh đẹp, hỏi mẹo." },
 				{ "key": "ch_pingpong", "name": "ping-pong", "type": "text", "topic": "Bóng bàn: hẹn đấu và chia sẻ kinh nghiệm." },
 				{ "key": "ch_badminton", "name": "badminton", "type": "text", "topic": "Cầu lông: hẹn đấu và chia sẻ kinh nghiệm." },
+				{ "key": "ch_basketball", "name": "basketball", "type": "text", "topic": "Bóng rổ: Ném bóng và Đối kháng, khoe kỷ lục và hẹn trận." },
+				{ "key": "ch_football", "name": "football", "type": "text", "topic": "Bóng đá: hẹn đấu và chia sẻ mẹo ghi bàn." },
+				{ "key": "ch_piano", "name": "piano", "type": "text", "topic": "Piano: khoe điểm, gợi ý bài mới, hỏi mẹo chơi." },
+				{ "key": "ch_classroom", "name": "classroom", "type": "text", "topic": "Lớp học: hẹn nhau vào buổi học, bàn câu hỏi và góp ý câu mới." },
 				{ "key": "ch_tournament", "name": "tournaments", "type": "text", "topic": "Lịch, luật và kết quả các giải đấu cộng đồng." }
 			]
 		},
@@ -171,7 +175,11 @@
 				"options": [
 					{ "key": "opt_int_pool", "title": "Bida", "emoji": "🎱", "channels": ["ch_pool"] },
 					{ "key": "opt_int_pingpong", "title": "Bóng bàn", "emoji": "🏓", "channels": ["ch_pingpong"] },
-					{ "key": "opt_int_badminton", "title": "Cầu lông", "emoji": "🏸", "channels": ["ch_badminton"] }
+					{ "key": "opt_int_badminton", "title": "Cầu lông", "emoji": "🏸", "channels": ["ch_badminton"] },
+					{ "key": "opt_int_basketball", "title": "Bóng rổ", "emoji": "🏀", "channels": ["ch_basketball"] },
+					{ "key": "opt_int_football", "title": "Bóng đá", "emoji": "⚽", "channels": ["ch_football"] },
+					{ "key": "opt_int_piano", "title": "Piano", "emoji": "🎹", "channels": ["ch_piano"] },
+					{ "key": "opt_int_classroom", "title": "Lớp học", "emoji": "📚", "channels": ["ch_classroom"] }
 				]
 			},
 			{
