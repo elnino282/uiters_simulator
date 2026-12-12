@@ -1,11 +1,8 @@
 # Campus music and ambience
 
-`CampusAudio` plays these by zone from `game/data/audio/campus_audio.tres`. No file is here yet: every entry of the
-resource is empty, and an empty entry is silent. Only files the owner adds with a known licence go here (CC0, or CC BY
-with its credit); a file is listed in the credits table below in the same pull request that adds it, and the
-`campus_audio_test` suite fails for a file of the resource that the table does not name.
+`CampusAudio` plays these by zone from `game/data/audio/campus_audio.tres`. The originals and CC0 source edits are in `game/art_source/campus_audio_v01`. Run `python make.py music amb` there with NumPy, SciPy and FFmpeg (libvorbis). Source files are offline. The recordings illustrate the game and were not made at UIT.
 
-## Files needed
+## Files
 
 | Zone (`zone_id`) | Music (`music`) | Ambience (`ambience`) | Extra |
 |---|---|---|---|
@@ -23,10 +20,9 @@ Each zone may also have an `enter_sound`, played when the player walks into it.
 
 - Ogg Vorbis, 44.1 kHz. Music and ambience loop: tick **Loop** in the import dock. Set the music's **BPM** and **Beat
   Count** / **Bar Beats** there too: two clips with the same BPM change on the next bar, others at once.
-- Loudness target for the mix: about -18 LUFS integrated, true peak under -1 dBTP. Measure each file before adding it,
+- Loudness target for the mix: about -18 LUFS integrated, true peak at most -1.5 dBTP. Measure each file before adding it,
   for example `ffmpeg -i music_courtyard.ogg -af ebur128=peak=true -f null -` (the summary gives `I:` and
-  `True peak:`). The ambience plays 6 dB under the music by itself (`ambience_offset_db`); leave its file at the same
-  loudness.
+  `True peak:`). The ambience plays 10 dB below music (12 indoors and in the canteen). Master both at the same loudness.
 - Then set the file on the zone in `campus_audio.tres` (in the inspector, or `music = ExtResource(...)`).
 
 ## Credits
@@ -35,3 +31,25 @@ Add each file here and to `game/web/credits.html` (section 03 Nhạc or 04 Âm t
 
 | File | Title | Author | Link | Licence |
 |---|---|---|---|---|
+| amb_canteen.ogg | Morning at UIT / amb canteen | UITers | [thadzo](https://freesound.org/people/thadzo/sounds/774539/) | Original project audio with CC0 samples |
+| amb_corridor.ogg | Morning at UIT / amb corridor | UITers | [thadzo](https://freesound.org/people/thadzo/sounds/774539/), [GboxMikeFozzy](https://opengameart.org/content/footsteps-0) | Original project audio with CC0 samples |
+| amb_court.ogg | Morning at UIT / amb court | UITers | [thadzo](https://freesound.org/people/thadzo/sounds/774539/), [Thimras](https://opengameart.org/content/park-ambiences), [qubodup](https://freesound.org/people/qubodup/sounds/182859/), [GboxMikeFozzy](https://opengameart.org/content/footsteps-0) | Original project audio with CC0 samples |
+| amb_courtyard.ogg | Morning at UIT / amb courtyard | UITers | [thadzo](https://freesound.org/people/thadzo/sounds/774539/), [Thimras](https://opengameart.org/content/park-ambiences), [qubodup](https://freesound.org/people/qubodup/sounds/182859/) | Original project audio with CC0 samples |
+| amb_lobby.ogg | Morning at UIT / amb lobby | UITers | [thadzo](https://freesound.org/people/thadzo/sounds/774539/), [GboxMikeFozzy](https://opengameart.org/content/footsteps-0) | Original project audio with CC0 samples |
+| amb_parking.ogg | Morning at UIT / amb parking | UITers | [thadzo](https://freesound.org/people/thadzo/sounds/774539/), [Thimras](https://opengameart.org/content/park-ambiences), [qubodup](https://freesound.org/people/qubodup/sounds/182859/) | Original project audio with CC0 samples |
+| music_buildings.ogg | Morning at UIT / music buildings | UITers | [FreePats](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) | Original project audio with CC0 samples |
+| music_canteen.ogg | Morning at UIT / music canteen | UITers | [FreePats](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) | Original project audio with CC0 samples |
+| music_court.ogg | Morning at UIT / music court | UITers | [FreePats](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) | Original project audio with CC0 samples |
+| music_court_drums.ogg | Morning at UIT / music court drums | UITers | Synthesized | Original project audio |
+| music_courtyard.ogg | Morning at UIT / music courtyard | UITers | [FreePats](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) | Original project audio with CC0 samples |
+| music_toa_a.ogg | Morning at UIT / music toa a | UITers | Synthesized | Original project audio |
+| step_01.ogg | Morning at UIT / step 01 | UITers | [GboxMikeFozzy](https://opengameart.org/content/footsteps-0) | Original project audio with CC0 samples |
+| step_02.ogg | Morning at UIT / step 02 | UITers | [GboxMikeFozzy](https://opengameart.org/content/footsteps-0) | Original project audio with CC0 samples |
+| step_03.ogg | Morning at UIT / step 03 | UITers | [GboxMikeFozzy](https://opengameart.org/content/footsteps-0) | Original project audio with CC0 samples |
+
+FreePats FSBS Clean bridge small (2026-08-07), Thimras Park Ambiences (first 55 s of birds at 22.05 kHz), thadzo Coffee shop ambience, qubodup Motor Bike Courtyard, GboxMikeFozzy Footsteps 01–03. Court also uses the project dribble cue. Only sample sources are CC0.
+
+Run `python review.py` in the same source folder to measure decoded loops and render equal-loudness MP3s
+under `.tmp/listen/`. A requires the local untracked `campus_preview` folder. Keep a local `.gdignore`
+in that folder to exclude the preview from all_resources exports. B and the 90-second illustration
+work without it. The illustration is an offline mix, not a game recording.

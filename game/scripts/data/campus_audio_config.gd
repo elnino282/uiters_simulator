@@ -13,6 +13,7 @@ extends Resource
 @export var edge_margin: float = 24.0
 
 @export_group("Transitions")
+@export var music_dwell_seconds: float = 1.25
 ## Zone to zone: the music and the ambience cross-fade over this (on the next bar when both clips share a tempo).
 @export var crossfade_seconds: float = 2.5
 ## A minigame opens: the campus music drops this much, within minigame_fade_seconds, and comes back as fast.
@@ -29,12 +30,12 @@ extends Resource
 
 @export_group("Ambience")
 ## The ambience sits this far below the music.
-@export var ambience_offset_db: float = -6.0
+@export var ambience_offset_db: float = -10.0
 
 @export_group("Rest")
 ## After this many loops of a clip (a whole number picked between the two), the music rests: ambience only.
 @export var loops_before_rest_min: int = 1
-@export var loops_before_rest_max: int = 2
+@export var loops_before_rest_max: int = 1
 @export var rest_seconds_min: float = 20.0
 @export var rest_seconds_max: float = 40.0
 @export var rest_fade_seconds: float = 3.0
@@ -43,9 +44,9 @@ extends Resource
 ## Variants picked at random, each at a random pitch within ±footstep_pitch_jitter; empty: no footsteps.
 @export var footsteps: Array[AudioStream] = []
 ## One step every this many pixels walked.
-@export var footstep_stride: float = 14.0
+@export var footstep_stride: float = 40.0
 @export var footstep_pitch_jitter: float = 0.04
-@export var footstep_db: float = -10.0
+@export var footstep_db: float = -15.0
 
 
 func zone(zone_id: StringName) -> CampusAudioZone:

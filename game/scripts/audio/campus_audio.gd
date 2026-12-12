@@ -5,7 +5,7 @@ extends Node
 ## does (ModeController), and never changes either.
 ## Music: one AudioStreamInteractive with a clip per zone that has music, so zone to zone is the stream's own
 ## cross-fade (on the next bar when both clips share a tempo). The basketball court's clip is an
-## AudioStreamSynchronized of its music and its drum layer, the layer silent until a match runs there. The ambience
+## AudioStreamSynchronized of its music and its drum layer, the layer silent except during shootout play. The ambience
 ## is two players that cross-fade. Every player uses Stream playback, so the Web build mixes them in the engine (the
 ## browser's Sample playback plays neither stream type and restarts a loop with a gap).
 ## Levels follow levels(): a minigame lowers the music by minigame_duck_db, a dialogue or a jingle by jingle_duck_db,
@@ -13,7 +13,7 @@ extends Node
 ## and only the ambience plays for rest_seconds. On the Web nothing starts before the first press (autoplay rule).
 ## Missing files leave their part silent.
 
-enum Situation { EXPLORE, DIALOGUE, MINIGAME, PIANO }
+enum Situation { EXPLORE, DIALOGUE, MINIGAME, PIANO, SHOOTOUT, SCORED_MATCH }
 
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
@@ -38,6 +38,10 @@ var steps: int = 0
 var enter_sounds: int = 0
 ## () -> bool: whether the player's own piano is open.
 var piano_open: Callable = func() -> bool: return false
+## () -> Situation for games other than piano, supplied by the shell.
+var match_situation: Callable = func() -> Situation: return Situation.MINIGAME
+var _dwell: float = 0.0
+var _previous_step: int = -1
 var _pianists: Dictionary[int, bool] = {}
 ## Whether someone else played the piano at the last set_state.
 var _heard_piano: bool = false
@@ -66,25 +70,34 @@ var _had_zone: bool = false
 var _rng := RandomNumberGenerator.new()
 
 
-## A level that moves linearly in decibels towards its target, reaching it `seconds` after set().
+## A level that reaches its target `seconds` after set().
 class Fader:
 	extends RefCounted
 	var now: float = SILENT_DB
 	var target: float = SILENT_DB
 	var _speed: float = 0.0
+	var _start: float
+	var _progress: float = 1.0
 
 	## A new target only: the fade under way keeps its pace when the target stays.
 	func set_target(db: float, seconds: float) -> void:
 		if is_equal_approx(db, target):
 			return
 		target = db
-		_speed = absf(target - now) / maxf(seconds, 0.001)
+		_start = now
+		_progress = 0.0
+		_speed = 1.0 / maxf(seconds, 0.001)
 
-	## Frame steps do not add up to the fade's length exactly: the last thousandth of a decibel snaps to the target.
-	func step(delta: float) -> void:
-		now = move_toward(now, target, _speed * delta)
-		if absf(now - target) < 0.001:
+	## Ambience pairs interpolate power in opposite directions so their sum stays flat.
+	func step(delta: float, power: bool = false) -> void:
+		_progress = minf(1.0, _progress + _speed * delta)
+		if _progress >= 0.99999:
 			now = target
+		elif power:
+			var energy := lerpf(db_to_linear(2.0 * _start), db_to_linear(2.0 * target), _progress)
+			now = linear_to_db(energy) * 0.5
+		else:
+			now = lerpf(_start, target, _progress)
 
 	func silent() -> bool:
 		return now <= SILENT_DB and target <= SILENT_DB
@@ -105,7 +118,9 @@ func _ready() -> void:
 
 ## The shell's sources: where the player is (LevelHost), what the player does (ModeController), who plays the piano
 ## nearby (NetClient), the jingles (UiAudio) and whether the player's own piano is open.
-func bind(level_host: LevelHost, modes: ModeController, net: NetClient, ui_audio: UiAudio, own_piano: Callable) -> void:
+func bind(level_host: LevelHost, modes: ModeController, net: NetClient, ui_audio: UiAudio, own_piano: Callable, match_state: Callable = Callable()) -> void:
+	if match_state.is_valid():
+		match_situation = match_state
 	_level_host = level_host
 	_modes = modes
 	piano_open = own_piano
@@ -163,17 +178,17 @@ static func levels(cfg: CampusAudioConfig, at: CampusAudioZone, doing: Situation
 	if at == null:
 		return result
 	var duck := 0.0
-	if doing == Situation.MINIGAME or doing == Situation.PIANO:
+	if doing in [Situation.MINIGAME, Situation.PIANO, Situation.SHOOTOUT, Situation.SCORED_MATCH]:
 		duck = cfg.minigame_duck_db
 	if doing == Situation.DIALOGUE or jingle:
 		duck = minf(duck, cfg.jingle_duck_db)
-	var quiet := doing == Situation.PIANO or (piano_nearby and at.quiet_for_piano)
+	var quiet := doing in [Situation.PIANO, Situation.SCORED_MATCH] or (piano_nearby and at.quiet_for_piano)
 	if at.music != null and not rest and not quiet:
 		result.music = maxf(at.music_db + duck, SILENT_DB)
-		if at.layer != null and doing == Situation.MINIGAME:
-			result.layer = result.music
+		if at.layer != null and doing == Situation.SHOOTOUT:
+			result.layer = 0.0  # Relative to the already ducked music player.
 	if at.ambience != null:
-		var ambience_duck := cfg.minigame_duck_db if doing == Situation.MINIGAME or doing == Situation.PIANO else 0.0
+		var ambience_duck := cfg.minigame_duck_db if doing in [Situation.MINIGAME, Situation.PIANO, Situation.SHOOTOUT, Situation.SCORED_MATCH] else 0.0
 		result.ambience = maxf(at.ambience_db + cfg.ambience_offset_db + ambience_duck, SILENT_DB)
 	return result
 
@@ -193,9 +208,13 @@ func set_state(at: CampusAudioZone, doing: Situation) -> void:
 		if _had_zone and at != null and at.enter_sound != null:
 			_play_sfx(at.enter_sound, 0.0, 1.0)
 			enter_sounds += 1
+		_dwell = config.music_dwell_seconds if _had_zone and at != _clip and at != null and at.music != null else 0.0
 		_had_zone = true
-		_change_zone(at)
-		_retarget(config.crossfade_seconds, config.crossfade_seconds)
+		if _dwell == 0.0:
+			_switch_music(at)
+		_change_ambience(at)
+		var fade := config.minigame_fade_seconds if doing == Situation.SCORED_MATCH else config.crossfade_seconds
+		_retarget(fade, config.crossfade_seconds)
 	elif doing != before:
 		var ducked := doing == Situation.DIALOGUE or jingle_left > 0.0
 		if doing == Situation.PIANO or before == Situation.PIANO:
@@ -218,6 +237,12 @@ func _process(delta: float) -> void:
 
 ## One step of time: the jingle, the rest and the faders move, players start and stop with their faders.
 func advance(delta: float) -> void:
+	if _dwell > 0.0:
+		_dwell = maxf(0.0, _dwell - delta)
+		if _dwell < 0.00001:
+			_dwell = 0.0
+			_switch_music(zone)
+			_retarget(config.crossfade_seconds, config.crossfade_seconds)
 	if jingle_left > 0.0:
 		jingle_left = maxf(jingle_left - delta, 0.0)
 		if jingle_left <= 0.0:
@@ -228,15 +253,16 @@ func advance(delta: float) -> void:
 	if _music.silent():
 		if _music_player.playing:
 			_music_player.stop()
+			_clip_seconds = 0.0
 	elif not _music_player.playing and _clip != null and _music_stream != null:
 		_music_stream.initial_clip = _clip_index(_clip)
 		_music_player.play()
 	_music_player.volume_db = _music.now
-	if _syncs.has(_clip):
-		_syncs[_clip].set_sync_stream_volume(1, _layer.now)
+	for entry in _syncs:
+		_syncs[entry].set_sync_stream_volume(1, _layer.now if entry == _clip else SILENT_DB)
 	for index in _ambience.size():
 		var fader := _ambience_faders[index]
-		fader.step(delta)
+		fader.step(delta, true)
 		_ambience[index].volume_db = fader.now
 		if fader.silent() and _ambience[index].playing:
 			_ambience[index].stop()
@@ -252,6 +278,7 @@ func _input(event: InputEvent) -> void:
 func _on_level_loaded(facade: LevelFacade) -> void:
 	_facade = facade
 	_anchors.clear()
+	_walked = 0.0
 	_last_step = Vector2.INF
 	if facade.locations != null:
 		for id in facade.locations.get_location_ids():
@@ -266,10 +293,14 @@ func _read_world() -> void:
 		return
 	var at := _facade.player.global_position
 	set_state(config.zone_for(_facade.level_id, at, _anchors, zone), _situation_now())
-	if _last_step != Vector2.INF and situation == Situation.EXPLORE:
+	if _last_step != Vector2.INF and situation == Situation.EXPLORE and not _facade.player.is_sitting():
 		var moved := at.distance_to(_last_step)
 		if moved < TELEPORT:
 			walk(moved)
+		else:
+			_walked = 0.0
+	else:
+		_walked = 0.0
 	_last_step = at
 
 
@@ -281,10 +312,15 @@ func walk(pixels: float) -> void:
 	_walked = fmod(_walked, config.footstep_stride)
 	if config.footsteps.is_empty():
 		return
-	var stream := config.footsteps[_rng.randi_range(0, config.footsteps.size() - 1)]
+	var count := config.footsteps.size()
+	var index := _rng.randi_range(0, count - 1)
+	if count > 1 and index == _previous_step:
+		index = (index + _rng.randi_range(1, count - 1)) % count
+	_previous_step = index
+	var stream := config.footsteps[index]
 	if stream != null:
 		var jitter := config.footstep_pitch_jitter
-		_play_sfx(stream, config.footstep_db, 1.0 + _rng.randf_range(-jitter, jitter))
+		_play_sfx(stream, config.footstep_db + _rng.randf_range(-1.2, 1.2), 1.0 + _rng.randf_range(-jitter, jitter))
 		steps += 1
 
 
@@ -293,13 +329,13 @@ func _situation_now() -> Situation:
 		ModeController.Mode.DIALOGUE:
 			return Situation.DIALOGUE
 		ModeController.Mode.MINIGAME:
-			return Situation.PIANO if piano_open.call() else Situation.MINIGAME
+			return Situation.PIANO if piano_open.call() else match_situation.call()
 	return Situation.EXPLORE
 
 
-## The music moves to `at`'s clip (when it has one) and the ambience cross-fades to `at`'s loop.
-func _change_zone(at: CampusAudioZone) -> void:
+func _switch_music(at: CampusAudioZone) -> void:
 	if at != null and at.music != null and at != _clip:
+		resting = false
 		_clip = at
 		_clip_seconds = 0.0
 		var playback: AudioStreamPlaybackInteractive = null
@@ -307,21 +343,37 @@ func _change_zone(at: CampusAudioZone) -> void:
 			playback = _music_player.get_stream_playback() as AudioStreamPlaybackInteractive
 		if playback != null:
 			playback.switch_to_clip(_clip_index(at))
+
+
+func _change_ambience(at: CampusAudioZone) -> void:
 	var wanted: AudioStream = at.ambience if at != null else null
-	if _ambience[_ambience_on].stream == wanted and not _ambience_faders[_ambience_on].silent():
+	if wanted == null:
 		return
-	_ambience_on = 1 - _ambience_on
-	if wanted != null:
-		_ambience[_ambience_on].stream = wanted
-		_ambience_faders[_ambience_on].now = SILENT_DB
-		_ambience[_ambience_on].volume_db = SILENT_DB
-		if unlocked:
-			_ambience[_ambience_on].play()
+	for index in 2:
+		if _ambience[index].stream == wanted and _ambience[index].playing:
+			_ambience_on = index
+			return
+	# On a third rapid change replace the quieter voice.
+	_ambience_on = 0 if _ambience_faders[0].now < _ambience_faders[1].now else 1
+	var kept := _ambience_faders[1 - _ambience_on]
+	var replaced := _ambience_faders[_ambience_on]
+	if not replaced.silent() and not kept.silent():
+		kept.now = linear_to_db(db_to_linear(2.0 * kept.now) + db_to_linear(2.0 * replaced.now)) * 0.5
+		kept.target = kept.now
+	_ambience[_ambience_on].stream = wanted
+	_ambience_faders[_ambience_on] = Fader.new()
+	_ambience[_ambience_on].volume_db = SILENT_DB
+	if unlocked:
+		_ambience[_ambience_on].play()
 
 
 ## Sets every fader's target from levels(): `down` seconds for a level that drops, `up` for one that rises.
 func _retarget(down: float, up: float) -> void:
 	var wanted := levels(config, zone, situation, piano_heard(), resting, jingle_left > 0.0)
+	if _dwell > 0.0:
+		wanted.layer = SILENT_DB
+		if _clip == null or _music.silent():
+			wanted.music = SILENT_DB
 	_music.set_target(wanted.music, down if wanted.music < _music.now else up)
 	_layer.set_target(wanted.layer, down if wanted.layer < _layer.now else up)
 	for index in _ambience.size():
@@ -343,8 +395,13 @@ func _count_loops(delta: float) -> void:
 			_loops_wanted = _pick_loops()
 			_retarget(config.rest_fade_seconds, config.rest_fade_seconds)
 		return
-	if _clip == null or _clip != zone or _music.now <= SILENT_DB:
+	if _clip == null or _clip != zone or _music.target <= SILENT_DB or _music.now <= SILENT_DB:
 		return
+	# NEXT_BAR may still be waiting on the outgoing clip.
+	if _music_player.has_stream_playback():
+		var playback := _music_player.get_stream_playback() as AudioStreamPlaybackInteractive
+		if playback != null and playback.get_current_clip_index() != _clip_index(_clip):
+			return
 	_clip_seconds += delta
 	var length := _clip.music.get_length()
 	if length > 0.0 and _clip_seconds >= length * _loops_wanted:

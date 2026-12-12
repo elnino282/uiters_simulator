@@ -124,16 +124,11 @@ tủ 1,2 m, quạt đứng 1,25 m, dù 2,4 m, cabin trạm 2 cao 2,35 m, biển 
 Art vẽ bằng code, chủ dự án đã duyệt; cách xếp xe, số mái và bố cục nhà xe lớn là lựa chọn game
 ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Motorbike parking). Kiểm tra bằng `parking_area_test`.
 
-**Âm thanh campus.** `CampusAudio` (trong shell) phát nhạc nền và tiếng môi trường theo vùng ghi trong
-`data/audio/campus_audio.tres`: Cổng A và sân trường (vùng mặc định), sảnh Tòa A có đàn piano (gồm cả tầng 2), Tòa B–E
-(cả nội thất Tòa B, Tòa C và lớp học), Nhà ăn / Canteen / Café Voi, Sân bóng rổ và Nhà xe (chỉ tiếng môi trường, không
-nhạc). Ngoài trời, vùng là điểm mốc gần nhất trong bán kính của nó (bán kính là số liệu game, chưa đo thật). Đổi vùng
-thì nhạc chuyển chéo 2,5 giây (đúng nhịp ô nhịp kế khi hai bài cùng BPM); vào minigame nhạc campus giảm 12 dB trong
-0,75 giây; hộp thoại và tiếng nhận vật phẩm / xong nhiệm vụ giảm 6 dB rồi trả lại trong 1 giây; khi mình hoặc người
-khác đánh đàn ở Tòa A nhạc tắt dần; ở sân bóng rổ, đang chơi thì có thêm lớp trống. Sau 1–2 vòng bài nhạc nghỉ 20–40 giây
-chỉ còn tiếng môi trường. Trên Web không phát gì trước lần bấm đầu tiên. Mặc định Nhạc nền 60%, Hiệu ứng 80%. **Chưa có
-file nhạc nào**: mọi mục để trống nên campus vẫn im; danh sách file cần, cách chuẩn bị (-18 LUFS, đỉnh dưới -1 dBTP)
-và bảng ghi công ở `game/assets/audio/campus/README.md`. Bước chân cũng chờ file.
+**Âm thanh campus.** Bộ “Morning at UIT” chờ nghe duyệt gồm 5 bản nhạc 96 BPM, một lớp trống cho lượt Ném bóng,
+6 bản môi trường và 3 tiếng bước chân. Sân trường, Tòa A, Tòa B–E, căng tin và sân bóng rổ có nhạc riêng.
+Nhà xe chỉ có tiếng môi trường. Môi trường chuyển ngay, nhạc chờ ở vùng mới 1,25 giây rồi chuyển ở ô nhịp kế
+trong 2,5 giây. Sau một vòng nhạc nghỉ 20–40 giây. Nhạc nhường cho piano và trận có nhạc riêng, giảm khi
+hội thoại, nhận thưởng và chơi minigame. Trên Web lần bấm ở logo mở âm thanh. Cách thử ở [PLAYTEST.md](PLAYTEST.md#nghe-thử-âm-thanh-campus).
 
 **Nhân vật.** Paperdoll `char_paperdoll_v03` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
 nâng vật phẩm; chủ dự án đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
@@ -300,8 +295,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
    ([PLAYTEST.md](PLAYTEST.md), mục Riêng Lớp học); kiểm 6 câu về UIT (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
-   Âm thanh campus: thêm file nhạc, tiếng môi trường và bước chân có giấy phép rõ (CC0 hoặc CC BY) theo
-   `game/assets/audio/campus/README.md`, đo độ to từng file, rồi đi thử Cổng A → Sân bóng rổ → Tòa A.
+   Nghe và duyệt “Morning at UIT” trên tai nghe và loa điện thoại theo PLAYTEST.md.
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
    Nhà xe: đo FPS ở nhà xe lớn trên điện thoại ([LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md), mục Motorbike parking).
 8. Việc còn lại của G11 và sau đó: Google Console (External, Branding), khóa phát hành và OAuth client Android, thử máy thật ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), chọn người xử lý báo cáo; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh

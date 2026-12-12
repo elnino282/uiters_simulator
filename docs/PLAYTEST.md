@@ -417,3 +417,17 @@ Mỗi ô ghi **ai** (A hoặc B), **lúc nào** và **họ đã làm gì**; khô
 - Chỉ sửa chỗ vướng **xuất hiện từ hai lượt trở lên**; chỗ chỉ gặp một lần thì ghi lại, chưa sửa. Góp ý "thích" hay "không
   thích" không tính là chỗ vướng.
 - Gửi phiếu vào mô tả của PR sửa.
+
+
+## Nghe thử âm thanh campus
+
+1. Trên Web, mở game ở tab mới. Trước khi nhấn phải im lặng. Nhấn một lần ở logo, chờ đến campus.
+   Đặt Nhạc nền 60%, Hiệu ứng 80%, Piano 80%. Thử cả tai nghe và loa điện thoại.
+2. Đứng ở Cổng A 2 phút. Sau 10 giây thử ngân lại câu nhạc. Nghe xem khi bài nghỉ có còn tiếng sân trường
+   và khi nhạc trở lại có tiếng bật hay mất tiếng đột ngột không.
+3. Đi tới sân bóng rổ, quay đầu ngay rồi quay lại đứng hẳn trong sân. Nghe bước chân lúc đi, dừng và ngồi.
+   Mở menu sân, chơi Ném bóng, tạm dừng, rồi thử đối kháng. Trống chỉ theo lượt ném, trong trận chỉ nghe một bài.
+4. Vào Tòa A, kiểm tra mỗi cửa chỉ kêu một lần. Chơi đàn, nghe người khác đàn và đợi họ dừng.
+   Qua Tòa B, căng tin rồi nhà xe. Nhà xe chỉ có tiếng môi trường. Thử nhận thưởng và mở hội thoại.
+5. Sau ít nhất 10 phút, ghi thiết bị, nơi nghe lặp hoặc chói, tín hiệu bị lấn và thời điểm cần giảm âm lượng.
+   So sánh hai đoạn A/B ở cùng âm lượng, ghi bản muốn nghe tiếp và lý do trước khi xem tên bản.

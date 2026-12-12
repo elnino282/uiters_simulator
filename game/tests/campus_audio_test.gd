@@ -20,6 +20,7 @@ func run_tests() -> void:
 	_test_lookup()
 	_test_levels()
 	await _test_fades()
+	_test_route()
 	await _test_rest()
 	await _test_clips()
 	await _test_sources()
@@ -109,7 +110,20 @@ func _test_data() -> void:
 				"Every level has a zone: " + level.level_id)
 	var credits := FileAccess.get_file_as_string(CREDITS)
 	check(credits.contains("| File |"), "The campus audio README has its credits table")
+	check_eq(CONFIG.streams().size(), 15, "All campus sounds")
 	for stream in CONFIG.streams():
+		var ogg := stream as AudioStreamOggVorbis
+		check(ogg != null and ogg.resource_path.begins_with("res://assets/audio/campus/"), "Release ogg")
+		var file := stream.resource_path.get_file()
+		check(ogg.loop == (not file.begins_with("step")), "Only footsteps are one shots")
+		if file.begins_with("music"):
+			var beats := 128 if file.contains("courtyard") else 96
+			check(ogg.bpm == 96 and ogg.beat_count == beats and ogg.bar_beats == 4, "Musical grid")
+			check(_near(ogg.get_length(), beats * 0.625), "Exact phrase duration")
+		elif file.begins_with("step"):
+			check(ogg.get_length() < 0.15, "Short shoe contact")
+		else:
+			check(_near(ogg.get_length(), 47.0), "Room loop")
 		check(credits.contains(stream.resource_path.get_file()), "Every file is credited: " + stream.resource_path)
 
 
@@ -158,9 +172,9 @@ func _test_levels() -> void:
 			jingle: bool = false) -> Dictionary:
 		return CampusAudio.levels(config, zone, doing, piano, rest, jingle)
 	var walking: Dictionary = at.call(yard, CampusAudio.Situation.EXPLORE)
-	check(walking.music == 0.0 and walking.ambience == -6.0 and walking.layer == silent, "Walking: the music, the ambience 6 dB under it, no layer")
+	check(walking.music == 0.0 and walking.ambience == -10.0 and walking.layer == silent, "Walking: the music, the ambience 10 dB under it, no layer")
 	var playing: Dictionary = at.call(yard, CampusAudio.Situation.MINIGAME)
-	check(playing.music == -12.0 and playing.ambience == -18.0, "In a minigame the campus drops 12 dB")
+	check(playing.music == -12.0 and playing.ambience == -22.0, "In a minigame the campus drops 12 dB")
 	check_eq((at.call(yard, CampusAudio.Situation.DIALOGUE) as Dictionary).music, -6.0, "A dialogue ducks the music 6 dB")
 	check_eq((at.call(yard, CampusAudio.Situation.EXPLORE, false, false, true) as Dictionary).music, -6.0, "So does a jingle")
 	check_eq((at.call(yard, CampusAudio.Situation.MINIGAME, false, false, true) as Dictionary).music, -12.0, "Ducks do not add up")
@@ -168,12 +182,14 @@ func _test_levels() -> void:
 	check_eq((at.call(config.zone(&"toa_a"), CampusAudio.Situation.EXPLORE, true) as Dictionary).music, silent, "Someone playing the piano in Tòa A silences it")
 	check_eq((at.call(yard, CampusAudio.Situation.EXPLORE, true) as Dictionary).music, 0.0, "but not outside")
 	var rest: Dictionary = at.call(yard, CampusAudio.Situation.EXPLORE, false, true)
-	check(rest.music == silent and rest.ambience == -6.0, "A rest leaves the ambience alone")
+	check(rest.music == silent and rest.ambience == -10.0, "A rest leaves the ambience alone")
 	var parking: Dictionary = at.call(config.zone(&"parking"), CampusAudio.Situation.EXPLORE)
-	check(parking.music == silent and parking.ambience == -6.0, "Nhà xe: ambience only")
+	check(parking.music == silent and parking.ambience == -10.0, "Nhà xe: ambience only")
 	var court := config.zone(&"basketball")
 	check_eq((at.call(court, CampusAudio.Situation.EXPLORE) as Dictionary).layer, silent, "The court's drums wait for a match")
-	check_eq((at.call(court, CampusAudio.Situation.MINIGAME) as Dictionary).layer, -12.0, "and join the music during one")
+	check_eq((at.call(court, CampusAudio.Situation.MINIGAME) as Dictionary).layer, silent, "No drums on menus")
+	check_eq((at.call(court, CampusAudio.Situation.SHOOTOUT) as Dictionary).layer, 0.0, "Drums follow the ducked parent")
+	check_eq((at.call(court, CampusAudio.Situation.SCORED_MATCH) as Dictionary).music, silent, "One score at a time")
 	var nothing: Dictionary = at.call(null, CampusAudio.Situation.EXPLORE)
 	check(nothing.music == silent and nothing.ambience == silent, "No zone: silence")
 
@@ -186,7 +202,7 @@ func _test_fades() -> void:
 	_run(audio, 0.5)
 	check(audio.music_db() > CampusAudio.SILENT_DB and audio.music_db() < 0.0, "The first zone fades in")
 	_run(audio, config.crossfade_seconds)
-	check(_near(audio.music_db(), 0.0) and _near(audio.ambience_db(), -6.0), "and is full after the cross-fade")
+	check(_near(audio.music_db(), 0.0) and _near(audio.ambience_db(), -10.0), "and is full after the cross-fade")
 	audio.set_state(yard, CampusAudio.Situation.MINIGAME)
 	_run(audio, 0.75)
 	check(_near(audio.music_db(), -12.0), "Entering a minigame: -12 dB within 0.75 s (%.1f)" % audio.music_db())
@@ -212,20 +228,28 @@ func _test_fades() -> void:
 	_run(audio, config.piano_fade_seconds)
 	var court := config.zone(&"basketball")
 	audio.set_state(court, CampusAudio.Situation.EXPLORE)
-	check(audio.clip() == court, "Another zone switches the clip")
+	_run(audio, 0.4)
+	check(audio.clip() == yard, "Brief visit keeps the music")
+	audio.set_state(yard, CampusAudio.Situation.EXPLORE)
+	_run(audio, config.crossfade_seconds)
+	check(audio.clip() == yard, "Turning back cancels the change")
+	audio.set_state(court, CampusAudio.Situation.EXPLORE)
 	_run(audio, config.crossfade_seconds / 2.0)
+	check(audio.clip() == court, "A stable zone switches the clip")
 	var faders := audio._ambience_faders
+	for fader in faders:
+		check(_near(fader.now, -13.01), "Each ambience carries half the power at midpoint")
 	check(faders[0].now > CampusAudio.SILENT_DB and faders[1].now > CampusAudio.SILENT_DB, "The two ambiences overlap mid-fade")
 	_run(audio, config.crossfade_seconds / 2.0 + 0.1)
-	check(_near(audio.ambience_db(), -6.0) and faders[1 - audio._ambience_on].now <= CampusAudio.SILENT_DB, "then only the new one plays")
-	audio.set_state(court, CampusAudio.Situation.MINIGAME)
+	check(_near(audio.ambience_db(), -10.0) and faders[1 - audio._ambience_on].now <= CampusAudio.SILENT_DB, "then only the new one plays")
+	audio.set_state(court, CampusAudio.Situation.SHOOTOUT)
 	_run(audio, 0.75)
-	check(_near(audio.layer_db(), -12.0) and _near(audio._syncs[court].get_sync_stream_volume(1), -12.0), "A match on the court brings in the drum layer")
+	check(_near(audio.layer_db(), 0.0) and _near(audio._syncs[court].get_sync_stream_volume(1), 0.0), "A match on the court brings in the drum layer")
 	audio.set_state(court, CampusAudio.Situation.EXPLORE)
 	_run(audio, 0.75)
 	audio.set_state(config.zone(&"parking"), CampusAudio.Situation.EXPLORE)
 	_run(audio, config.crossfade_seconds + 0.1)
-	check(audio.music_db() <= CampusAudio.SILENT_DB and _near(audio.ambience_db(), -6.0), "Nhà xe fades the music out, the ambience stays")
+	check(audio.music_db() <= CampusAudio.SILENT_DB and _near(audio.ambience_db(), -10.0), "Nhà xe fades the music out, the ambience stays")
 	check(not audio._music_player.playing, "and the music player stops")
 	audio.free()
 
@@ -244,7 +268,7 @@ func _test_rest() -> void:
 	_run(audio, 0.2)
 	check(audio.resting, "After the loop it rests")
 	_run(audio, config.rest_fade_seconds)
-	check(audio.music_db() <= CampusAudio.SILENT_DB and _near(audio.ambience_db(), -6.0), "with the ambience alone")
+	check(audio.music_db() <= CampusAudio.SILENT_DB and _near(audio.ambience_db(), -10.0), "with the ambience alone")
 	_run(audio, 20.0 - config.rest_fade_seconds - 0.5)
 	check(audio.resting, "for its 20 s")
 	_run(audio, 1.0)
@@ -323,9 +347,13 @@ func _test_footsteps() -> void:
 	audio.walk(config.footstep_stride - 1.0)
 	check_eq(audio.steps, 0, "No step before a stride")
 	var pitches := {}
+	var previous: AudioStream
 	for index in 20:
 		audio.walk(config.footstep_stride)
 		var sfx := audio._sfx
+		check(sfx.stream != previous, "Alternate foot contacts")
+		previous = sfx.stream
+		check(absf(sfx.volume_db + 15.0) <= 1.21, "Footstep gain stays in range")
 		check(sfx.bus == CampusAudio.SFX_BUS or AudioServer.get_bus_index(CampusAudio.SFX_BUS) < 0, "Steps are on the SFX bus")
 		check(absf(sfx.pitch_scale - 1.0) <= config.footstep_pitch_jitter + 0.0001, "at a pitch within ±4%")
 		pitches[snappedf(sfx.pitch_scale, 0.0001)] = true
@@ -359,9 +387,12 @@ func _test_web_gate() -> void:
 
 
 func _test_missing_files() -> void:
-	var audio := _audio(CONFIG)
-	check(audio._music_stream == null, "Without music files there is no music stream")
+	var empty := CampusAudioConfig.new()
 	for zone in CONFIG.zones:
+		empty.zones.append(_zone(zone.zone_id, false, false))
+	var audio := _audio(empty)
+	check(audio._music_stream == null, "Without music files there is no music stream")
+	for zone in empty.zones:
 		audio.set_state(zone, CampusAudio.Situation.EXPLORE)
 		_run(audio, 0.5)
 		audio.set_state(zone, CampusAudio.Situation.MINIGAME)
@@ -424,3 +455,39 @@ func _test_ui_clicks() -> void:
 	check(pitches.size() > 1, "and varies from click to click")
 	check_eq(heard.size(), 12, "Each cue is announced")
 	ui.get_parent().free()
+
+
+## Ten minutes of simulated walking, revisits, piano, matches and rests with the shipped resources.
+func _test_route() -> void:
+	var audio := _audio(CONFIG)
+	var yard := CONFIG.zone(&"courtyard")
+	var court := CONFIG.zone(&"basketball")
+	audio.set_state(yard, CampusAudio.Situation.EXPLORE)
+	_run(audio, 3.0)
+	audio.set_state(court, CampusAudio.Situation.EXPLORE)
+	_run(audio, 0.6)
+	audio.set_state(CONFIG.zone(&"canteen"), CampusAudio.Situation.EXPLORE)
+	_run(audio, 0.5)
+	check(audio.clip() == yard, "Passing two zones does not change song")
+	for cycle in 3:
+		for zone in CONFIG.zones:
+			audio.set_state(zone, CampusAudio.Situation.EXPLORE)
+			_run(audio, 5.0)
+			check(_near(audio.ambience_db(), -10.0 + zone.ambience_db), "Real ambience settles")
+			if zone.music != null:
+				check(audio.clip() == zone, "Correct track after dwell")
+			if zone == court:
+				audio.set_state(zone, CampusAudio.Situation.SHOOTOUT)
+				_run(audio, 5.0)
+				check(_near(audio.layer_db(), 0.0), "Drums during shootout")
+				audio.set_state(zone, CampusAudio.Situation.SCORED_MATCH)
+				_run(audio, 5.0)
+				check(not audio._music_player.playing, "Match owns music")
+			if zone.quiet_for_piano:
+				audio.set_state(zone, CampusAudio.Situation.PIANO)
+				_run(audio, 5.0)
+				check(not audio._music_player.playing, "Real piano zone quiet")
+			audio.set_state(zone, CampusAudio.Situation.EXPLORE)
+			_run(audio, 100.0 if zone == yard else 11.0)
+	check_eq(audio.enter_sounds, 0, "Doors are owned by the shell")
+	audio.free()

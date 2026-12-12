@@ -234,7 +234,7 @@ func _ready() -> void:
 	hud.apply_viewport_safe_area()
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker)
 	if campus_audio != null:
-		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open)
+		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open, _match_audio)
 	connection.offline_started.connect(_on_offline_started)
 	level_host.load_level(start_level)
 
@@ -523,3 +523,12 @@ func _show_decor() -> void:
 		return
 	for decor in _facade.decorations:
 		decor.show_event(daily.event if daily != null else &"")
+
+
+func _match_audio() -> CampusAudio.Situation:
+	var screen := minigames.basketball.screen
+	if screen is ShootoutScreen and screen.rules != null and screen.rules.running and not screen.paused:
+		return CampusAudio.Situation.SHOOTOUT
+	if screen is VersusScreen or minigames.football.screen is FootballVersusScreen or minigames.badminton.screen is BadmintonVersusScreen:
+		return CampusAudio.Situation.SCORED_MATCH
+	return CampusAudio.Situation.MINIGAME

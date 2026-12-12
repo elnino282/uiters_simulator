@@ -888,14 +888,15 @@ music and ambience by zone from a `CampusAudioConfig` (`data/audio/campus_audio.
 `UiAudio` (jingles), with `PianoWiring.is_open` for the player's own piano. Each frame it reads the zone
 (`CampusAudioConfig.zone_for`: an interior is its zone; on the campus, the nearest `LocationTrigger` anchor within the
 zone's radius, kept for `edge_margin` past it, else the default zone) and the situation from the mode (explore,
-dialogue, minigame, the piano), and moves three linear-in-dB faders to `CampusAudio.levels()`: the music (one
-`AudioStreamInteractive`, a clip per zone with music, a cross-fade transition between every two, `NEXT_BAR` when both
-clips have the same BPM, the fade counted in the source clip's beats or in seconds without a BPM), the court's drum
-layer (the court's clip is an `AudioStreamSynchronized` of its music and layer; the layer's volume follows a match there)
-and the ambience (two players that cross-fade). After 1–2 loops the music rests 20–40 s. Footsteps (variants, random
-pitch) and a zone's `enter_sound` play on SFX. Every player uses Stream playback: the Web build mixes both stream
+dialogue, minigame, the piano), and targets levels through `CampusAudio.levels()`. Two ambience players cross-fade in power immediately.
+The Music bus carries ambience 10 dB below the score (12 indoors and in the canteen). A new song waits for 1.25 s
+of continuous presence, then `AudioStreamInteractive` switches on the next bar for matching tempi (immediate otherwise).
+Music rests 20–40 s after one loop. The shell supplies the match situation through a callable. Scored matches and
+piano silence the campus score. During active shootout play only, the court's `AudioStreamSynchronized` enables
+its second stem at unity relative to the ducked parent. Footsteps use SFX every 40 px with gain and pitch variation
+and no adjacent repeats. The door cue belongs to the level exit. Every player uses Stream playback: the Web build mixes both stream
 types in the engine (checked on a Web export: the cross-fade and a layer's volume change both sound), while Sample
-playback plays neither. On the Web it waits for the first key, click or touch. An empty entry plays nothing; the files
+playback plays neither. On Web, TitleScreen passes the prior press to the shell. Standalone shells wait for a key, click or touch. An empty entry plays nothing; the files
 needed and their credits are in `assets/audio/campus/README.md`.
 
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
