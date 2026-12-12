@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "Tòa B · Tầng 1"
-text = "Tầng 1 Tòa B tạm chưa mở cho khách tham quan. Cửa phía nam dẫn ra sân khấu mini."
+text = "Bên trái là B1.22, bên phải là B1.02. Để ra sân khấu mini, đi xuống dãy bậc ở giữa hành lang."
 
 [resource]
 script = ExtResource("2_data")

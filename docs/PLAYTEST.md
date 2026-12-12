@@ -155,10 +155,17 @@ trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) (mục Tòa B interior floors).
 - Đi thẳng lên qua **khu để ô tô** (nền bê tông xám, vạch vàng, cột xanh ngọc): không đi xuyên được xe, cột, bàn bảo vệ; xe phải vừa tỉ lệ với nhân vật.
 - Lên tới **lối đi sơn vàng** chạy dọc tường xanh nhạt: đi hết từ đầu đông sang đầu tây. Tường phải gãy nhẹ thành 5 mặt, lồi về phía người xem ở giữa, và nhân vật không kẹt ở chỗ gãy. So thứ tự: vách cửa sổ, thang bộ 1, tủ chữa cháy, sảnh thang máy 1 (2 thang inox, màn hình), cửa kính, WC nam, cây nước, thang bộ 2, sảnh thang máy 2, biển cấm xe máy, thùng rác cá heo, WC nữ, rồi phần chưa quay video (thang bộ 3, sảnh thang máy 3, WC nữ 2, thang bộ 4).
 - Nói chuyện với **Bảo vệ Tòa B** ở bàn gỗ cạnh cột (đối diện WC nam) hoặc bấm **E** tại tủ chữa cháy, WC, màn hình camera để xem thoại mô tả.
-- Bấm **E** tại một **thang máy** hoặc **thang bộ**: không có hộp thoại hỏi lại, màn chuyển cảnh chạy ngay sang **Tầng 1** (tầng chưa mở, chỉ có bảng thông báo).
-- Trên **Tầng 1**, đi xuống lối dẫn mép dưới (`SAN KHAU`) rồi bấm **O** hoặc click **`[O] Ra sân khấu mini`**: nhân vật chuyển cảnh thoát thẳng ra khu sân trong cạnh **sân khấu mini**.
+- Bấm **E** tại một **thang máy** hoặc **thang bộ**: không có hộp thoại hỏi lại, màn chuyển cảnh chạy ngay sang **Tầng 1**.
+- Lên bằng thang bộ 4, nhìn lên dãy cửa kính. Đi từ phải sang trái theo video `tang 1 toa b.mp4`, từ B1.02
+  đến B1.22 rồi quay lại. So ba khoảng nắng, biển phòng, bàn trực, bàn tự học, máy nước và cửa sổ hai đầu.
+  Thử ép sát tường và bàn, đi chéo qua chỗ gãy. Không được xuyên vật cản, kẹt hoặc khuất người.
+- Đến bảng cạnh B1.16, bấm **E** xem sơ đồ. Thử lần lượt bốn thang bộ và ba sảnh thang máy. Khi lên,
+  nhân vật đứng quay về cửa lớp, thang bên trái tầng G nằm bên phải tầng 1. Đi xuống bằng đúng thang vừa lên
+  phải về đúng chỗ cũ ở tầng G.
+- Hai dãy bậc có dây chắn không đi qua được. Đi xuống bậc giữa đối diện bàn gỗ, bấm **O** hoặc chạm
+  **[O] Ra sân khấu mini** để ra sân trong cạnh sân khấu.
 - Từ **Tầng G** (quay xuống qua thang/thang máy đối ứng) kiểm tra **2 lối ra**: mép nam chỉ đi qua được ở hai dốc đá, phần còn lại bị bồn cây chặn. Xuống **dốc phía tây** (trước sảnh Thang máy 3) để ra vỉa hè mặt tây Tòa B ngay ngã ba đường nhựa, rồi bấm **E** hoặc click **`[E] Vào Tòa B`** ngay tại đó để vào lại đúng dốc phía tây; xuống **dốc phía đông** để quay lại cửa kính mặt đường.
-- Chơi online 2 người: cả hai cùng vào tầng G, phải thấy nhau đi lại và chat được (máy chủ và client phải cùng bản mới).
+- Chơi online 2 người cùng bản mới. Gặp nhau ở G rồi lên tầng 1 từ hai thang khác nhau. Kiểm tra vị trí và chat, sau đó một người về G phải biến mất khỏi tầng 1.
 
 ## Chơi thử nội thất Tòa A
 

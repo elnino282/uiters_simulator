@@ -1,12 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/toa_b_interior_test.gd
-## PD-091: Tòa B interior (Floor G and Floor 1, which is not open yet), the two campus doors (open; a `closed` door
+## PD-091: Tòa B interior (Floor G and the courtyard-facing Floor 1), the two campus doors (open; a `closed` door
 ## plays its line instead), the O-key stage exit, stepped shutter curtain transition, and lifts and stairs that go up on E with no question.
 ## Floor G is the open ground-floor car park of the owner's walk videos (docs/CAMPUS_REFERENCE.md, Tòa B interior
 ## floors): validates the west-to-east order along the curved core, the core's five faces, the guard's desk out on
 ## the floor, cars at the character scale, the open south edge with ONLY two ramps to the campus (the front one at
 ## x=1208 by lift lobby 1, the west one at x=496 by lift lobby 3), full walkability, Floor 1's aligned return exits
-## and its closed-floor notice, and online shared-level server placement.
+## and its classroom corridor, and online shared-level server placement.
 
 const LEVEL_G := &"level_toa_b_g"
 const LEVEL_F1 := &"level_toa_b_f1"
@@ -19,7 +19,7 @@ const REACH := 32.0
 const DRAWN_G := Rect2(0, 0, 1536, 480)
 ## From the northernmost face of the core down to the end of the ramps.
 const WALK_G := Rect2(16, 88, 1504, 368)
-const DRAWN_F1 := Rect2(0, 0, 1536, 320)
+const DRAWN_F1 := Rect2(0, 0, 1536, 368)
 const WALK_F1 := Rect2(16, 80, 1504, 224)
 ## First row south of the slab: only the two ramps cross it.
 const EDGE_Y := 424.0
@@ -252,12 +252,38 @@ func _test_floor_1_layout() -> void:
 	await ticks(3)
 	var facade := floor_f1.get_node("LevelFacade") as LevelFacade
 	check_eq(facade.level_id, LEVEL_F1, "Floor 1 facade matches level_toa_b_f1")
-	check_eq(facade.npcs.get_child_count(), 0, "Floor 1 has no NPCs yet (not open to visitors)")
-	check(floor_f1.get_node("SurveyNotice") is Interactable, "Floor 1 shows its closed-floor notice")
+	check_eq(facade.npcs.get_child_count(), 0, "Floor 1 has no NPCs")
+	var directory := floor_f1.get_node("FloorDirectory") as Interactable
+	check(directory.dialogue.lines[0].text.contains("B1.22"), "Directory describes the room row")
+	var cam := facade.camera
+	check_eq(Vector2(cam.limit_right, cam.limit_bottom), DRAWN_F1.size, "Camera covers floor 1 art")
+	var rooms := floor_f1.get_node("Rooms")
+	check_eq(rooms.get_child_count(), 11, "Eleven classroom signs")
 	check_eq(facade.exits.size(), 8, "Floor 1 provides aligned return exits for all 3 elevators + 4 stairs plus direct stage exit")
 	var space := floor_f1.get_world_2d().direct_space_state
 	var reached := _walk(space, facade.spawn_point(&"elevator_3").global_position, WALK_F1)
+	check(_reaches(reached, directory.position, REACH, WALK_F1), "Walk reaches directory")
+	var last_x := 0.0
+	for n in range(22, 0, -2):
+		var sign_node := rooms.get_node("B1_%02d" % n) as Label
+		var foot := sign_node.position + Vector2(18, 63)
+		check(sign_node.text == "B1.%02d" % n and foot.x > last_x, "Rooms descend left to right: %d" % n)
+		check(not _free_box(space, foot) and _reaches(reached, foot, REACH, WALK_F1),
+				"Walk reaches the closed classroom threshold %d" % n)
+		last_x = foot.x
+	for body: StaticBody2D in floor_f1.get_node("World/Props").get_children():
+		var shape := body.get_node("Footprint") as CollisionShape2D
+		check(not _free_box(space, shape.global_position), "%s footprint is solid" % body.name)
+	for x in [432, 1184]:
+		check(not _free_box(space, Vector2(x, 232)), "Side steps are closed at %d" % x)
+	for cell in reached:
+		var at := WALK_F1.position + Vector2(cell) * STEP
+		if at.y >= 240:
+			check(absf(at.x - 808) < 32, "Only middle steps lead to plaza")
 	for marker: Marker2D in facade.spawns.get_children():
+		for exit in facade.exits:
+			check(marker.position.distance_to(exit.position) > REACH, "%s spawns out of reach of %s" % [marker.name, exit.name])
+		check_eq(marker.get_meta(&"facing"), Vector2.UP, "Faces the classrooms")
 		check(WALK_F1.has_point(marker.global_position) and _free_box(space, marker.global_position),
 				"Floor 1 spawn %s is clear" % marker.name)
 		check(_reaches(reached, marker.global_position, STEP * 2.0, WALK_F1), "Floor 1 walk reaches spawn %s" % marker.name)
@@ -272,6 +298,15 @@ func _test_floor_1_layout() -> void:
 		else:
 			check(door.target_level == LEVEL_G, "%s returns to Floor G" % door.name)
 		check(_reaches(reached, door.global_position, REACH, WALK_F1), "Floor 1 walk reaches %s" % door.name)
+	# Walk both ways with the real CharacterBody2D, including all four facet seams.
+	facade.player.position = Vector2(1376, 168)
+	for action in [&"move_left", &"move_right"]:
+		Input.action_press(action)
+		await ticks(632)
+		Input.action_release(action)
+		await ticks(1)
+		var x := facade.player.position.x
+		check(x < 150 if action == &"move_left" else x > 1370, "Crosses corridor with %s (x=%s)" % [action, x])
 	floor_f1.free()
 	await ticks(1)
 
@@ -322,7 +357,7 @@ func _test_shell_flow() -> void:
 	check(game.gameplay.dialogue_box.visible, "Talking to GuardCctv opens DialogueBox")
 	await _close_dialogue(game)
 
-	# 3) E at lift lobby 2 goes straight up, no question -> Floor 1 placeholder -> return -> west ramp -> back door
+	# 3) E at lift lobby 2 goes straight up, no question -> Floor 1 corridor -> return -> west ramp -> back door
 	floor_g.player.global_position = _below(floor_g, "Elevator2Up")
 	await ticks(3)
 	check(floor_g.detector.focus == floor_g.get_parent().get_node("Elevator2Up"),
@@ -339,8 +374,8 @@ func _test_shell_flow() -> void:
 	check_eq(floor_f1.player.global_position, floor_f1.spawn_point(&"elevator_2").global_position,
 			"Player lands at aligned elevator_2 on Floor 1")
 
-	# Return down via Elevator 3 (on the left side)
-	floor_f1.player.global_position = Vector2(496, 118)
+	# Return down via Elevator 3 (on the right side)
+	floor_f1.player.global_position = _above(floor_f1, "Elevator3Down")
 	await ticks(3)
 	await tap_action(&"interact")
 	await ticks(32)
@@ -348,6 +383,30 @@ func _test_shell_flow() -> void:
 	check_eq(floor_g.level_id, LEVEL_G, "Floor 1 elevator returns down to Floor G")
 	check_eq(floor_g.player.global_position, floor_g.spawn_point(&"elevator_3").global_position,
 			"Lands at elevator_3 on Floor G")
+
+	# Round trip every shaft, including the lower-numbered stairs at the left of this view.
+	for shaft in ["Stair1", "Stair2", "Stair3", "Stair4", "Elevator1", "Elevator2", "Elevator3"]:
+		var up := floor_g.get_parent().get_node(shaft + "Up") as LevelExit
+		var spawn := up.target_spawn
+		var expected_x := DRAWN_F1.size.x - up.position.x
+		floor_g.player.global_position = _below(floor_g, shaft + "Up")
+		await ticks(3)
+		await tap_action(&"interact")
+		await ticks(32)
+		floor_f1 = host.facade()
+		check_eq(floor_f1.level_id, LEVEL_F1, "%s goes up" % shaft)
+		var down := floor_f1.get_parent().get_node(shaft + "Down") as LevelExit
+		check_eq(down.target_spawn, spawn, "Return matches %s" % spawn)
+		check_eq(down.position.x, expected_x, "%s mirrors G" % shaft)
+		check_eq(floor_f1.player.position, floor_f1.spawn_point(spawn).position, "Lands at %s" % spawn)
+		check_eq(floor_f1.player.position.x, expected_x, "Spawn aligned to %s" % shaft)
+		floor_f1.player.global_position = _above(floor_f1, shaft + "Down")
+		await ticks(3)
+		await tap_action(&"interact")
+		await ticks(32)
+		floor_g = host.facade()
+		check_eq(floor_g.level_id, LEVEL_G, "%s goes down" % shaft)
+		check_eq(floor_g.player.position, floor_g.spawn_point(spawn).position, "Returns to %s" % spawn)
 
 	# Exit down the west ramp (x=496, by lift lobby 3) -> lands on the west sidewalk by the T-junction (Cổng 2)
 	floor_g.player.global_position = _above(floor_g, "ExitCampusBack")
@@ -373,36 +432,45 @@ func _test_shell_flow() -> void:
 	check_eq(floor_g.player.global_position, floor_g.spawn_point(&"exit_elevator_3").global_position,
 			"Spawns at the west ramp by lift lobby 3")
 
-	# From Floor G, go back up to Floor 1 (Elevator 1) and exit directly to the Campus mini stage by clicking [O]
-	floor_g.player.global_position = _below(floor_g, "Elevator1Up")
-	await ticks(3)
-	await tap_action(&"interact")
-	await ticks(34)
-	floor_f1 = host.facade()
-	check_eq(floor_f1.level_id, LEVEL_F1, "Returned up to Floor 1 to test mini-stage exit")
-	floor_f1.player.global_position = Vector2(892, 286)
-	await ticks(3)
-	check(game.gameplay.prompt.visible and game.gameplay.prompt.text == "[O] Ra sân khấu mini",
-			"Floor 1 south exit displays [O] Ra sân khấu mini")
-	var stage_click := InputEventMouseButton.new()
-	stage_click.button_index = MOUSE_BUTTON_LEFT
-	stage_click.pressed = true
-	stage_click.position = Vector2(4, 4)
-	game.gameplay.prompt._gui_input(stage_click)
-	await ticks(2)
-	check(game.scene_transition.is_playing(), "Clicking [O] Ra sân khấu mini starts SceneTransition")
-	await ticks(32)
-	campus = host.facade()
-	check_eq(campus.level_id, &"level_campus", "Floor 1 direct exit returns to campus")
-	check_eq(campus.player.global_position, campus.spawn_point(&"toa_b_courtyard_door").global_position,
-			"Floor 1 [O] exit lands directly at mini-stage courtyard spot")
+	# Exercise the O action and both kinds of prompt input through the shell.
+	for method in ["mouse", "action", "touch"]:
+		floor_g.player.global_position = _below(floor_g, "Elevator1Up")
+		await ticks(3)
+		await tap_action(&"interact")
+		await ticks(34)
+		floor_f1 = host.facade()
+		check_eq(floor_f1.level_id, LEVEL_F1, "Returned up to Floor 1 to test mini-stage exit")
+		floor_f1.player.global_position = _above(floor_f1, "ExitStageCourt")
+		await ticks(3)
+		check(game.gameplay.prompt.visible and game.gameplay.prompt.text == "[O] Ra sân khấu mini",
+				"Floor 1 south exit displays [O] Ra sân khấu mini")
+		if method == "action":
+			await tap_action(&"interact_alt")
+		elif method == "touch":
+			var touch := InputEventScreenTouch.new()
+			touch.pressed = true
+			touch.position = Vector2(4, 4)
+			game.gameplay.prompt._gui_input(touch)
+		else:
+			var stage_click := InputEventMouseButton.new()
+			stage_click.button_index = MOUSE_BUTTON_LEFT
+			stage_click.pressed = true
+			stage_click.position = Vector2(4, 4)
+			game.gameplay.prompt._gui_input(stage_click)
+		await ticks(2)
+		check(game.scene_transition.is_playing(), "Stage exit starts SceneTransition via %s" % method)
+		await ticks(32)
+		campus = host.facade()
+		check_eq(campus.level_id, &"level_campus", "Floor 1 direct exit returns to campus")
+		check_eq(campus.player.global_position, campus.spawn_point(&"toa_b_courtyard_door").global_position,
+				"Floor 1 [O] exit lands directly at mini-stage courtyard spot")
 
-	# Re-enter via Gate 2 -> down the front ramp (x=1208) -> campus steps
-	campus.player.global_position = west_spawn.global_position
-	await ticks(3)
-	await _enter(game, "ToaBBackDoor")
-	floor_g = host.facade()
-	check_eq(floor_g.level_id, LEVEL_G, "Back on Floor G via Gate 2")
+		# Re-enter via Gate 2 -> down the front ramp (x=1208) -> campus steps
+		campus.player.global_position = west_spawn.global_position
+		await ticks(3)
+		await _enter(game, "ToaBBackDoor")
+		floor_g = host.facade()
+		check_eq(floor_g.level_id, LEVEL_G, "Back on Floor G via Gate 2")
 
 	floor_g.player.global_position = _above(floor_g, "ExitCampusFront")
 	await ticks(3)
@@ -480,5 +548,32 @@ func _test_server_placement() -> void:
 			"Server tracks player in Floor G")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.net_position.distance_to(back_entry) <= 4.0),
 			"Arriving via the west door places member at the west ramp on server")
-	NetTestSupport.cleanup(server, [a])
+	var b: Dictionary = NetTestSupport.make_client(self, "B")
+	var net_b := b.net as NetClient
+	net_b.connect_to(NetTestSupport.url(server))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net_b.is_online()), "Second client connects")
+	check(await NetTestSupport.login(self, b, "Bao Ngoc"), "Second client logs in")
+	net_b.join("Bao Ngoc", RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return net_b.room != null), "B joins A's room")
+	var floor_f1 := (load(FLOOR_F1) as PackedScene).instantiate() as Node2D
+	root.add_child(floor_f1)
+	var facade := floor_f1.get_node("LevelFacade") as LevelFacade
+	facade.presence.bind(net_b, LEVEL_F1)
+	(b.player as Node2D).position = facade.spawn_point(&"elevator_1").position
+	net_b.set_level(LEVEL_F1)
+	var other_shaft := facade.spawn_point(&"stair_4").position
+	(a.player as Node2D).position = other_shaft
+	net_a.set_level(LEVEL_F1)
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return on_server.level_id == LEVEL_F1 and on_server.net_position.distance_to(other_shaft) <= 4.0),
+		"Server accepts arrival at stair 4 away from the default lift")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		var proxy := facade.presence.proxy_of(a_id)
+		return proxy != null and proxy.position.distance_to(other_shaft) <= 4.0),
+		"B sees A at stair 4 in the actual Floor 1 scene")
+	net_a.set_level(LEVEL_G)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return facade.presence.proxy_of(a_id) == null),
+			"B no longer sees A after A returns to G")
+	floor_f1.free()
+	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)
