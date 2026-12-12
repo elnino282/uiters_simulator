@@ -350,7 +350,7 @@ window.uitersGoogle = (function () {
 		}
 	}
 	return {
-		show(clientId, x, y, w, h, baseW, baseH, callback) {
+		show(clientId, nonce, x, y, w, h, baseW, baseH, callback) {
 			onToken = callback;
 			const canvas = document.getElementById('canvas');
 			const rect = canvas.getBoundingClientRect();
@@ -372,14 +372,16 @@ window.uitersGoogle = (function () {
 			box.style.justifyContent = 'center';
 			box.style.overflow = 'hidden';
 			whenReady(() => {
-				if (initialisedFor !== clientId) {
+				// The server gives each connection its own nonce (PD-109): Google writes it into the ID token.
+				if (initialisedFor !== clientId + ' ' + nonce) {
 					google.accounts.id.initialize({
 						client_id: clientId,
+						nonce: nonce,
 						ux_mode: 'popup',
 						auto_select: false,
 						callback: (response) => { focusGame(); if (onToken) { onToken(response.credential); } },
 					});
-					initialisedFor = clientId;
+					initialisedFor = clientId + ' ' + nonce;
 				}
 				// A fresh slot each time: a render that finishes late lands in a slot that is no longer on the page,
 				// so two calls in a row cannot leave two buttons.

@@ -120,7 +120,10 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   key ([DEPLOYMENT.md](DEPLOYMENT.md) §8).
 - **How the server checks a token:** it downloads Google's public keys (`https://www.googleapis.com/oauth2/v3/certs`,
   cached for the `max-age` Google sends) and checks the RS256 signature, `iss`, `aud` (the client ID), `exp` (60 s
-  skew) and that Google verified the email. The `hd` claim and the email's domain only decide whether the student number
+  skew), that Google verified the email and that the token carries the `nonce` the server sent this connection with
+  `auth_info` (PD-109: 32 random bytes in hex, one per connection, used up by a Google login that succeeds; the Web page
+  passes it to `google.accounts.id.initialize`, the Android plugin to `GetSignInWithGoogleOption`). A token copied from
+  someone else's login is refused as a bad token on any other connection. The `hd` claim and the email's domain only decide whether the student number
   comes from the email (UIT) or is made up (`YY99xxxx`). The server needs internet access for the keys.
 - **Sessions (PD-088, SEC-L2):** after each login the server sends that client a random session token and keeps only its
   SHA-256 in the `sessions` table. A login with the token swaps it for a new one, which the client saves in its place;

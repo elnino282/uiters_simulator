@@ -14,8 +14,9 @@ func is_available() -> bool:
 	return _bridge() != null
 
 
-## Shows Google's button over `control` (its rect in the game's 640×360 viewport), for OAuth client `client_id`.
-func show_button(client_id: String, control: Control) -> void:
+## Shows Google's button over `control` (its rect in the game's 640×360 viewport), for OAuth client `client_id`; the
+## ID token will carry `nonce` (PD-109).
+func show_button(client_id: String, nonce: String, control: Control) -> void:
 	if not is_available():
 		return
 	if _callback == null:
@@ -25,7 +26,7 @@ func show_button(client_id: String, control: Control) -> void:
 	var rect := control.get_global_rect()
 	var base := control.get_viewport().get_visible_rect().size
 	var bridge = _bridge()  # Untyped: JavaScriptObject methods are called dynamically.
-	bridge.show(client_id, rect.position.x, rect.position.y, rect.size.x, rect.size.y, base.x, base.y, _callback)
+	bridge.show(client_id, nonce, rect.position.x, rect.position.y, rect.size.x, rect.size.y, base.x, base.y, _callback)
 
 
 ## WEB-01: the slot was pressed with a key, so the focus is on the canvas, not on Google's button. The page asks Google

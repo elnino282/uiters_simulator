@@ -23,6 +23,8 @@ const SIGN_IN_FAILED := "Không đăng nhập Google được, bạn thử lại
 const NO_CLIENT_ID := "Máy chủ chưa cấu hình đăng nhập Google"
 
 var _client_id: String = ""
+## The nonce the server gave this connection (PD-109): Google writes it into the ID token.
+var _nonce: String = ""
 var _web: bool = false
 var _android_sign_in: AndroidSignIn
 var _touch_enabled: bool = false
@@ -63,11 +65,13 @@ func _ready() -> void:
 	_compose_bar.closed.connect(func(_target: LineEdit) -> void: _place_google_button.call_deferred())
 
 
-## Shows the screen for a server that allows `dev_login`, with the OAuth `client_id`; `web` is the Web build.
+## Shows the screen for a server that allows `dev_login`, with the OAuth `client_id` and the connection's `nonce`;
+## `web` is the Web build.
 ## On Android without dev login it also offers offline exploration, and says so when the build has no sign-in plugin.
-func open(dev_login: bool, client_id: String, saved_name: String = "", web: bool = OS.has_feature("web"),
+func open(dev_login: bool, client_id: String, nonce: String, saved_name: String = "", web: bool = OS.has_feature("web"),
 		android: bool = MobilePlatform.is_android()) -> void:
 	_client_id = client_id
+	_nonce = nonce
 	_web = web
 	var native := android and _android_sign_in != null
 	_google.visible = web or native
@@ -173,7 +177,7 @@ func _on_google_pressed() -> void:
 		return
 	if not _client_id.is_empty():
 		_set_busy(true)
-		_android_sign_in.sign_in(_client_id)
+		_android_sign_in.sign_in(_client_id, _nonce)
 
 
 func _on_android_failed(kind: String) -> void:
@@ -209,4 +213,4 @@ func _set_busy(busy: bool) -> void:
 
 func _place_google_button() -> void:
 	if visible and _web and not _client_id.is_empty() and not _google.disabled:
-		_sign_in.show_button(_client_id, _google)
+		_sign_in.show_button(_client_id, _nonce, _google)

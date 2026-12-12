@@ -28,9 +28,10 @@ static func find() -> AndroidSignIn:
 	return AndroidSignIn.new(Engine.get_singleton(PLUGIN)) if is_installed() else null
 
 
-## Opens Google's account sheet; token_received or failed follows. `client_id` is the server's OAuth Web client.
-func sign_in(client_id: String) -> void:
-	_plugin.call(&"signIn", client_id)
+## Opens Google's account sheet; token_received or failed follows. `client_id` is the server's OAuth Web client; the ID
+## token will carry `nonce` (PD-109).
+func sign_in(client_id: String, nonce: String) -> void:
+	_plugin.call(&"signIn", client_id, nonce)
 
 
 ## Logout: the next sign-in asks which Google account to use.
