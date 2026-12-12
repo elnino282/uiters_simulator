@@ -8,10 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { run } from '../setup.mjs';
 import { P, invitePermissions } from '../lib/permissions.mjs';
 import { readOnly, DryRunWriteError } from '../lib/discord.mjs';
+import { validateConfig } from '../lib/config.mjs';
 import { BOT, FakeApiError, FakeDiscord, GUILD, TOKEN, WEBHOOK_TOKEN } from './fake_discord.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CONFIG = JSON.parse(readFileSync(join(HERE, '..', 'config.json'), 'utf8'));
+// A fresh-server copy of config.json: the real one pins IDs of the live UITERS server, which the fake does not have.
+const CONFIG = JSON.parse(readFileSync(join(HERE, 'fixtures', 'config.fresh.json'), 'utf8'));
 const AVATAR = join(HERE, '..', '..', '..', CONFIG.branding.avatar_source);
 // Saturday 2026-12-12 00:00 in Asia/Ho_Chi_Minh is 2026-12-11T17:00Z; "now" is a Thursday afternoon there.
 const NOW = Date.parse('2026-12-10T08:00:00Z');
@@ -25,14 +27,12 @@ function sandbox() {
 }
 
 /** Runs setup.mjs with the fake; returns { code, out, lines }. */
-async function setup(fake, argv = [], { root = sandbox(), config = null } = {}) {
+async function setup(fake, argv = [], { root = sandbox(), config = CONFIG } = {}) {
 	const lines = [];
 	const args = [...argv];
-	if (config) {
-		const path = join(root, 'config.json');
-		writeFileSync(path, JSON.stringify(config));
-		args.push('--config', path);
-	}
+	const path = join(root, 'config.json');
+	writeFileSync(path, JSON.stringify(config));
+	args.push('--config', path);
 	const code = await run(args, {
 		client: fake,
 		env: { DISCORD_BOT_TOKEN: TOKEN, DISCORD_GUILD_ID: GUILD },
@@ -276,6 +276,12 @@ describe('secrets', () => {
 });
 
 describe('config safety', () => {
+	it('accepts the live config.json and the fresh-server fixture', () => {
+		const live = JSON.parse(readFileSync(join(HERE, '..', 'config.json'), 'utf8'));
+		assert.deepEqual(validateConfig(live), []);
+		assert.deepEqual(validateConfig(CONFIG), []);
+	});
+
 	it('refuses a role with permissions before any request', async () => {
 		const config = structuredClone(CONFIG);
 		config.roles[4].permissions = String(P.ADMINISTRATOR);

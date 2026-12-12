@@ -10,12 +10,12 @@
 		"tone": "Tiếng Việt, thân thiện, vui nhộn, xưng \"mình\" và gọi \"bạn\"; ngắn gọn, có emoji vừa phải."
 	},
 	"roles": [
-		{ "key": "role_founder", "name": "Founder", "group": "management", "color": "#f2a83b", "hoist": true },
-		{ "key": "role_developer", "name": "Developer", "group": "management", "color": "#0954d3", "hoist": true },
-		{ "key": "role_moderator", "name": "Moderator", "group": "management", "color": "#2f9e5b", "hoist": true },
-		{ "key": "role_tester", "name": "Tester", "group": "management", "color": "#9b59d0", "hoist": false },
+		{ "key": "role_founder", "id": "1580713679312265307", "name": "Founder", "group": "management", "color": "#f2a83b", "hoist": true },
+		{ "key": "role_developer", "id": "1580713742822281287", "name": "Developer", "group": "management", "color": "#0954d3", "hoist": true },
+		{ "key": "role_moderator", "id": "1580713795616120923", "name": "Moderator", "group": "management", "color": "#2f9e5b", "hoist": true },
+		{ "key": "role_tester", "id": "1580713820580483123", "name": "Beta Tester", "group": "management", "color": "#9b59d0", "hoist": false },
 
-		{ "key": "role_player", "name": "UITERS Player", "group": "community", "color": "#4fa3e0" },
+		{ "key": "role_player", "id": "1580713900490498058", "name": "UITERS Player", "group": "community", "color": "#4fa3e0" },
 		{ "key": "role_uit_student", "name": "UIT Student", "group": "community", "color": "#3b7ddd" },
 		{ "key": "role_guest", "name": "Guest", "group": "community", "color": "#9aa5b1" },
 		{ "key": "role_alumni", "name": "Alumni", "group": "community", "color": "#c58b4a" },
@@ -48,60 +48,73 @@
 	"categories": [
 		{
 			"key": "cat_welcome",
-			"name": "Welcome",
+			"id": "1580712585274069103",
+			"name": "📢 THÔNG TIN",
 			"overwrites": [
 				{ "target": "@everyone", "deny": ["SEND_MESSAGES"] },
 				{ "target": "@bot", "allow": ["VIEW_CHANNEL", "SEND_MESSAGES", "EMBED_LINKS"] }
 			],
 			"channels": [
-				{ "key": "ch_welcome", "name": "chào-mừng", "type": "text", "topic": "Chào mừng bạn đến với cộng đồng UITERS SIMULATOR!", "seed": "msg_welcome" },
-				{ "key": "ch_rules", "name": "nội-quy", "type": "text", "topic": "Nội quy cộng đồng UITERS: đọc trước khi trò chuyện nhé.", "seed": "msg_rules" },
-				{ "key": "ch_announcements", "name": "thông-báo", "type": "announcement", "topic": "Thông báo chính thức của đội UITERS." },
-				{ "key": "ch_patch_notes", "name": "patch-notes", "type": "announcement", "topic": "Đậu Đậu báo tin mỗi khi game có bản cập nhật mới." },
-				{ "key": "ch_guide", "name": "hướng-dẫn", "type": "text", "topic": "Cách vào game, đăng nhập và tìm bạn chơi.", "seed": "msg_guide" }
+				{ "key": "ch_welcome", "id": "1580713303263682601", "name": "welcome", "type": "text", "topic": "Chào mừng bạn đến với cộng đồng UITERS SIMULATOR!", "seed": "msg_welcome" },
+				{ "key": "ch_rules", "id": "1580713322754347018", "name": "rules", "type": "text", "topic": "Nội quy cộng đồng UITERS: đọc trước khi trò chuyện nhé.", "seed": "msg_rules" },
+				{ "key": "ch_announcements", "id": "1580713345768751216", "name": "announcements", "type": "announcement", "topic": "Thông báo chính thức của đội UITERS." },
+				{ "key": "ch_patch_notes", "id": "1580713368883560529", "name": "changelog", "type": "announcement", "topic": "Đậu Đậu báo tin mỗi khi game có bản cập nhật mới." },
+				{ "key": "ch_guide", "name": "how-to-play", "type": "text", "topic": "Cách vào game, đăng nhập và tìm bạn chơi.", "seed": "msg_guide" }
 			]
 		},
 		{
 			"key": "cat_community",
-			"name": "Community",
+			"id": "1580712600549859578",
+			"name": "💬 CỘNG ĐỒNG",
 			"channels": [
-				{ "key": "ch_general", "name": "chat-chung", "type": "text", "topic": "Tán gẫu mọi chủ đề, giữ lịch sự nha." },
-				{ "key": "ch_intro", "name": "giới-thiệu", "type": "text", "topic": "Giới thiệu bản thân: tên, khóa, khoa, minigame yêu thích." },
-				{ "key": "ch_student", "name": "góc-sinh-viên", "type": "text", "topic": "Chuyện học hành, deadline và đời sống sinh viên UIT." },
-				{ "key": "ch_moments", "name": "khoảnh-khắc-uiters", "type": "text", "topic": "Ảnh chụp màn hình và khoảnh khắc vui trong game." }
+				{ "key": "ch_general", "id": "1580713186267500604", "name": "general", "type": "text", "topic": "Tán gẫu mọi chủ đề, giữ lịch sự nha." },
+				{ "key": "ch_intro", "id": "1580713238021017650", "name": "introductions", "type": "text", "topic": "Giới thiệu bản thân: tên, khóa, khoa, minigame yêu thích." },
+				{ "key": "ch_student", "name": "student-life", "type": "text", "topic": "Chuyện học hành, deadline và đời sống sinh viên UIT." },
+				{ "key": "ch_moments", "id": "1580713280706584890", "name": "screenshots", "type": "text", "topic": "Ảnh chụp màn hình và khoảnh khắc vui trong game." }
 			]
 		},
 		{
 			"key": "cat_gameplay",
-			"name": "Gameplay",
+			"id": "1580712650222866584",
+			"name": "🎮 GAMEPLAY",
 			"channels": [
-				{ "key": "ch_lfg", "name": "tìm-bạn-chơi", "type": "text", "topic": "Rủ bạn vào phòng: ghi minigame, giờ chơi và mã phòng." },
-				{ "key": "ch_pool", "name": "bida", "type": "text", "topic": "UIT 8-Ball Pool: khoe cú đánh đẹp, hỏi mẹo." },
-				{ "key": "ch_pingpong", "name": "bóng-bàn", "type": "text", "topic": "Bóng bàn: hẹn đấu và chia sẻ kinh nghiệm." },
-				{ "key": "ch_badminton", "name": "cầu-lông", "type": "text", "topic": "Cầu lông: hẹn đấu và chia sẻ kinh nghiệm." },
-				{ "key": "ch_tournament", "name": "giải-đấu", "type": "text", "topic": "Lịch, luật và kết quả các giải đấu cộng đồng." },
-				{ "key": "ch_vc_room_1", "name": "Phòng chơi 1", "type": "voice" },
-				{ "key": "ch_vc_room_2", "name": "Phòng chơi 2", "type": "voice" },
-				{ "key": "ch_vc_tournament", "name": "Giải đấu", "type": "voice" }
+				{ "key": "ch_lfg", "id": "1580713092508164187", "name": "looking-for-game", "type": "text", "topic": "Rủ bạn vào phòng: ghi minigame, giờ chơi và mã phòng." },
+				{ "key": "ch_pool", "name": "pool", "type": "text", "topic": "UIT 8-Ball Pool (bida): khoe cú đánh đẹp, hỏi mẹo." },
+				{ "key": "ch_pingpong", "name": "ping-pong", "type": "text", "topic": "Bóng bàn: hẹn đấu và chia sẻ kinh nghiệm." },
+				{ "key": "ch_badminton", "name": "badminton", "type": "text", "topic": "Cầu lông: hẹn đấu và chia sẻ kinh nghiệm." },
+				{ "key": "ch_tournament", "name": "tournaments", "type": "text", "topic": "Lịch, luật và kết quả các giải đấu cộng đồng." }
+			]
+		},
+		{
+			"key": "cat_voice",
+			"id": "1580712681550250084",
+			"name": "🔊 VOICE CHANNELS",
+			"channels": [
+				{ "key": "ch_vc_room_1", "id": "1580712794360385657", "name": "Gaming Room 1", "type": "voice" },
+				{ "key": "ch_vc_room_2", "id": "1580712805584076980", "name": "Gaming Room 2", "type": "voice" },
+				{ "key": "ch_vc_tournament", "name": "Tournament", "type": "voice" }
 			]
 		},
 		{
 			"key": "cat_support",
-			"name": "Support",
+			"id": "1580712665880199168",
+			"name": "🛠 HỖ TRỢ",
 			"channels": [
 				{
 					"key": "ch_bug_forum",
-					"name": "báo-lỗi",
+					"name": "bug-reports",
 					"type": "forum",
 					"topic": "Mỗi lỗi một bài: thiết bị, trình duyệt, các bước gặp lỗi và ảnh chụp màn hình.",
-					"tags": ["Bida", "Bóng bàn", "Cầu lông", "Bóng đá", "Piano", "Campus", "UI/UX", "Multiplayer", "Performance", "Khác"]
+					"tags": ["Bida", "Bóng bàn", "Cầu lông", "Bóng đá", "Piano", "Campus", "UI/UX", "Multiplayer", "Performance", "Khác"],
+					"_note": "The server has a text #bug-reports (1580712923825836114). A text channel cannot become a forum: until an admin deletes it, this entry is a CONFLICT and no forum is created."
 				},
 				{
 					"key": "ch_feedback_forum",
-					"name": "góp-ý",
+					"name": "suggestions",
 					"type": "forum",
 					"topic": "Ý tưởng và góp ý cho UITERS: mỗi ý một bài nhé.",
-					"tags": ["Bida", "Bóng bàn", "Cầu lông", "Bóng đá", "Piano", "Campus", "UI/UX", "Multiplayer", "Performance", "Khác"]
+					"tags": ["Bida", "Bóng bàn", "Cầu lông", "Bóng đá", "Piano", "Campus", "UI/UX", "Multiplayer", "Performance", "Khác"],
+					"_note": "Same as ch_bug_forum, for the text #suggestions (1580712996353740930)."
 				},
 				{
 					"key": "ch_playtest",
@@ -122,7 +135,7 @@
 		},
 		{
 			"key": "cat_admin",
-			"name": "Administration",
+			"name": "🔒 QUẢN TRỊ",
 			"private": true,
 			"overwrites": [
 				{ "target": "@everyone", "deny": ["VIEW_CHANNEL"] },
@@ -141,15 +154,15 @@
 	"messages": {
 		"msg_welcome": {
 			"title": "Chào mừng bạn đến với UITERS! 🐼",
-			"description": "Mình là **Đậu Đậu**, linh vật panda của UIT và là người dẫn đường ở đây!\n\nUITERS SIMULATOR là game pixel-art về đời sống sinh viên UIT: dạo campus, gặp bạn bè, chơi bida, bóng bàn, cầu lông, piano và nhiều minigame khác ngay trên trình duyệt.\n\n1. Đọc **#nội-quy** trước nhé.\n2. Xem **#hướng-dẫn** để vào game.\n3. Chào mọi người ở **#giới-thiệu**: bạn tên gì, khóa nào, thích minigame nào?\n\nChúc bạn chơi vui! 🌱"
+			"description": "Mình là **Đậu Đậu**, linh vật panda của UIT và là người dẫn đường ở đây!\n\nUITERS SIMULATOR là game pixel-art về đời sống sinh viên UIT: dạo campus, gặp bạn bè, chơi bida, bóng bàn, cầu lông, piano và nhiều minigame khác ngay trên trình duyệt.\n\n1. Đọc **#rules** trước nhé.\n2. Xem **#how-to-play** để vào game.\n3. Chào mọi người ở **#introductions**: bạn tên gì, khóa nào, thích minigame nào?\n\nChúc bạn chơi vui! 🌱"
 		},
 		"msg_rules": {
 			"title": "Nội quy cộng đồng UITERS 📜",
-			"description": "1. **Tôn trọng mọi người.** Không xúc phạm, phân biệt, quấy rối hay công kích cá nhân.\n2. **Không spam, không lừa đảo.** Không quảng cáo, không gửi link lạ hay \"Nitro miễn phí\".\n3. **Nội dung lành mạnh.** Không nội dung 18+, bạo lực hay vi phạm pháp luật.\n4. **Giữ thông tin cá nhân.** Không đăng MSSV, số điện thoại, mật khẩu của mình hay của người khác.\n5. **Đúng kênh đúng chuyện.** Báo lỗi ở #báo-lỗi, góp ý ở #góp-ý, rủ chơi ở #tìm-bạn-chơi.\n6. **Chơi đẹp.** Không gian lận, không lợi dụng lỗi game; thấy lỗi thì báo cho đội phát triển.\n7. **Nghe Moderator.** Có thắc mắc cứ nhắn Moderator, mọi người luôn sẵn lòng giúp.\n\nVi phạm có thể bị nhắc nhở, xóa tin nhắn hoặc hạn chế quyền chat. Cảm ơn bạn đã giữ UITERS thật vui! 🐼"
+			"description": "1. **Tôn trọng mọi người.** Không xúc phạm, phân biệt, quấy rối hay công kích cá nhân.\n2. **Không spam, không lừa đảo.** Không quảng cáo, không gửi link lạ hay \"Nitro miễn phí\".\n3. **Nội dung lành mạnh.** Không nội dung 18+, bạo lực hay vi phạm pháp luật.\n4. **Giữ thông tin cá nhân.** Không đăng MSSV, số điện thoại, mật khẩu của mình hay của người khác.\n5. **Đúng kênh đúng chuyện.** Báo lỗi ở #bug-reports, góp ý ở #suggestions, rủ chơi ở #looking-for-game.\n6. **Chơi đẹp.** Không gian lận, không lợi dụng lỗi game; thấy lỗi thì báo cho đội phát triển.\n7. **Nghe Moderator.** Có thắc mắc cứ nhắn Moderator, mọi người luôn sẵn lòng giúp.\n\nVi phạm có thể bị nhắc nhở, xóa tin nhắn hoặc hạn chế quyền chat. Cảm ơn bạn đã giữ UITERS thật vui! 🐼"
 		},
 		"msg_guide": {
 			"title": "Bắt đầu chơi UITERS 🎮",
-			"description": "**Vào game**\n1. Mở https://uiters.vinci-048.tech trên máy tính hoặc điện thoại.\n2. Đăng nhập bằng tài khoản Google.\n3. Vào phòng UIT chung, hoặc tạo phòng riêng rồi gửi mã cho bạn bè.\n\n**Tìm bạn chơi:** đăng ở #tìm-bạn-chơi kèm minigame và giờ chơi.\n**Gặp lỗi:** mở một bài ở #báo-lỗi, ghi thiết bị, trình duyệt, các bước gặp lỗi và ảnh chụp màn hình.\n**Góp ý:** mỗi ý tưởng một bài ở #góp-ý.\n\nĐậu Đậu chờ bạn ở Sân cờ nha! 🌱"
+			"description": "**Vào game**\n1. Mở https://uiters.vinci-048.tech trên máy tính hoặc điện thoại.\n2. Đăng nhập bằng tài khoản Google.\n3. Vào phòng UIT chung, hoặc tạo phòng riêng rồi gửi mã cho bạn bè.\n\n**Tìm bạn chơi:** đăng ở #looking-for-game kèm minigame và giờ chơi.\n**Gặp lỗi:** mở một bài ở #bug-reports, ghi thiết bị, trình duyệt, các bước gặp lỗi và ảnh chụp màn hình.\n**Góp ý:** mỗi ý tưởng một bài ở #suggestions.\n\nĐậu Đậu chờ bạn ở Sân cờ nha! 🌱"
 		}
 	},
 	"onboarding": {
@@ -283,7 +296,7 @@
 		{
 			"key": "ev_pool_weekly",
 			"name": "Giải bida hằng tuần",
-			"description": "Giải bida UIT 8-Ball mỗi tuần: đăng ký ở #giải-đấu, gặp nhau ở kênh thoại Giải đấu. Đậu Đậu cổ vũ hết mình! 🎱",
+			"description": "Giải bida UIT 8-Ball mỗi tuần: đăng ký ở #tournaments, gặp nhau ở kênh thoại Tournament. Đậu Đậu cổ vũ hết mình! 🎱",
 			"channel": "ch_vc_tournament",
 			"weekday": "saturday",
 			"time": "20:00",

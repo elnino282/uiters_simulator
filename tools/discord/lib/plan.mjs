@@ -58,7 +58,7 @@ export function buildPlan(config, state, saved, options = {}) {
 	};
 	if (!community) {
 		note('WARNING', 'the server is not a Community server: forums, announcement channels and onboarding need it');
-		manual.push('Enable Community: Server Settings → Enable Community (needs Administrator; set verification level Low or higher, scan media from all members, rules channel #nội-quy, community updates #mod-chat). Then run the dry-run again.');
+		manual.push(`Enable Community: Server Settings → Enable Community (needs Administrator; set verification level Low or higher, scan media from all members, rules channel #${configChannelName(config, 'ch_rules')}, community updates #${configChannelName(config, 'ch_mod_chat')}). Then run the dry-run again.`);
 	}
 	for (const [section, why] of Object.entries(state.unavailable ?? {})) note('WARNING', `could not read ${section} (${why}): it is left alone`);
 

@@ -4,7 +4,7 @@ Two command-line tools for the UITERS Discord server, both Node.js:
 
 - `setup.mjs` completes the server from [`config.json`](config.json): categories, channels, forums and tags, roles,
   onboarding, AutoMod, the patch-note webhook, sample scheduled events and the bot's Đậu Đậu server profile.
-- `patch_note.mjs` posts a Đậu Đậu patch note to #patch-notes after `deploy/deploy.sh` has put a release live.
+- `patch_note.mjs` posts a Đậu Đậu patch note to the patch-notes channel (#changelog on the UITERS server) after `deploy/deploy.sh` has put a release live.
 
 Decision and limits: [PD-106](../../docs/PATTERN_DECISIONS.md). Deploy wiring: [DEPLOYMENT.md](../../docs/DEPLOYMENT.md)
 section 10.
@@ -93,9 +93,14 @@ Always read the dry-run first. Flags combine. After an apply, run the dry-run ag
 
 What `--apply` does:
 
-- **Roles**: Management (Founder, Developer, Moderator, Tester), Community, Academic (cohort, faculty), Interests and
+- **Roles**: Management (Founder, Developer, Moderator, Beta Tester), Community, Academic (cohort, faculty), Interests and
   Notifications, all without permissions, not mentionable.
-- **Channels**: the five categories of `config.json`. Welcome is read-only for @everyone; Administration and
+- **Channels**: the categories of `config.json`. On the UITERS server the existing categories, channels and roles are
+  pinned by `id` ("📢 THÔNG TIN", #changelog as the patch-notes channel, Beta Tester as the tester role, …), so only
+  the missing ones are created, with names in the server's existing English style. The tester forums `bug-reports` and
+  `suggestions` stay a CONFLICT while the server has text channels of those names (a text channel cannot become a
+  forum); delete those by hand and run again to get the forums with tags. A new category (Welcome in a fresh
+  server) is read-only for @everyone; "🔒 QUẢN TRỊ" and
   #playtest are private (@everyone cannot view; the management roles and the bot can). A private channel is not
   created inside an existing category that @everyone can see. Announcement channels become text channels without
   Community; forums are not created without it.
@@ -104,7 +109,7 @@ What `--apply` does:
   **switched off**. If the server already has onboarding, nothing is written and `reports/onboarding-proposal.json`
   holds the proposal.
 - **AutoMod**: spam, mention spam (6) and a scam keyword rule, each blocking and alerting #admin-log.
-- **Webhook**: "Đậu Đậu" in #patch-notes, with the avatar. Its URL is written to `tools/discord/.webhook-patch-notes`
+- **Webhook**: "Đậu Đậu" in the patch-notes channel (`ch_patch_notes`), with the avatar. Its URL is written to `tools/discord/.webhook-patch-notes`
   (chmod 600), never printed: move the line into `.env` on the deploy machine, then delete that file.
 
 ## Đậu Đậu branding

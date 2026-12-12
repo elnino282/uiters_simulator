@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Posts one Đậu Đậu patch note to #patch-notes after a production release went live and passed its health check.
+// Posts one Đậu Đậu patch note to the patch-notes channel (ch_patch_notes) after a production release went live and passed its health check.
 // deploy/deploy.sh calls it after activate.sh succeeds; a failure here never touches the live release.
 //
 //   node tools/discord/patch_note.mjs --version <release> --sha <commit> [--prev-sha <commit>] [--notes <file>] [--dry-run]
