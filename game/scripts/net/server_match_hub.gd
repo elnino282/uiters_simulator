@@ -11,6 +11,9 @@ var pool: ServerPoolMatches
 ## While a deploy's notice runs (ServerMaintenance, OPS-03) no match starts; lobbies stay open and matches being
 ## played go on.
 var paused: bool = false
+## Whether the peer may make one more database request now (NetServer's shared limit, SEC-M6): a rating request reads
+## the database. NetServer sets it.
+var may_query: Callable = func(_peer: int) -> bool: return true
 
 
 ## `room_of`: peer → room code; `members`: room code → its peers; `name_of`: peer → display name (NetServer).
@@ -48,7 +51,9 @@ func bind_room(room: NetRoom, code: String) -> void:
 	room.match.leave_requested.connect(basketball.leave)
 	room.match.spectate_requested.connect(basketball.spectate.bind(code))
 	room.match.invite_requested.connect(basketball.invite.bind(code))
-	room.match.rating_requested.connect(basketball.send_rating.bind(code))
+	room.match.rating_requested.connect(func(peer_id: int) -> void:
+		if may_query.call(peer_id):
+			basketball.send_rating(peer_id, code))
 	room.match.input_received.connect(basketball.input)
 	# Opening a lobby of one game leaves the others' (PD-101, PD-103).
 	room.match.open_requested.connect(func(peer_id: int, _court: String, _mode: String) -> void:

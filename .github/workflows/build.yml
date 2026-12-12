@@ -24,26 +24,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Pinned Godot editor (cached)
-        id: godot-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .godot-bin
-          key: godot-${{ env.GODOT_RELEASE }}-linux-x86_64
+          persist-credentials: false
+      # No actions/cache for the editor and the templates: a cache entry written by another workflow run would skip the
+      # SHA-512 check in the job that builds the release. This workflow runs only on tags and by hand, so it downloads and
+      # checks both every time.
       - name: Download pinned Godot editor
-        if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/$GODOT_BIN.zip"
           echo "$GODOT_SHA512  godot.zip" | sha512sum -c -
           unzip -q godot.zip -d .godot-bin
-      - name: Export templates for Web and Linux (cached)
-        id: templates-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ env.TEMPLATES_DIR }}
-          key: godot-templates-${{ env.GODOT_RELEASE }}-web-nothreads-linux
+          rm godot.zip
       - name: Download the export templates (only the two the presets use)
-        if: steps.templates-cache.outputs.cache-hit != 'true'
         run: |
           curl -fL --retry 3 -o templates.tpz "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/Godot_v${GODOT_RELEASE}_export_templates.tpz"
           echo "$TEMPLATES_SHA512  templates.tpz" | sha512sum -c -

@@ -4,6 +4,8 @@ extends RefCounted
 ## (PianoLetter: numbers only) to an accepted friend, online or not; the friend hears it at the piano and may answer. Not
 ## across a block (PD-084), rate-limited per account, at most MAX_UNHEARD waiting per recipient, dropped after two weeks.
 ## An online friend is told at once, and everyone once per connection when they enter their first room.
+## SEC-M6: sending a letter, asking for the letters and marking one heard count against NetServer's shared limit of
+## database requests (may_query) before the database is read; only a letter that is saved spends the letter rate.
 
 var net: NetFriends
 var accounts: AccountStore
@@ -15,6 +17,8 @@ var blocked: Callable = func(_a: int, _b: int) -> bool: return false
 ## Unix seconds, and seconds for the limits (tests replace them).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var uptime: Callable = RemotePlayer.now
+## Whether the peer may make one more database request now (NetServer's shared limit; NetServer sets it).
+var may_query: Callable = func(_peer: int) -> bool: return true
 ## One letter every ten seconds per account, three at once.
 var _limit := RateLimit.new(0.1, 3.0)
 ## Peers already told what waits for them.
@@ -26,15 +30,19 @@ func _init(net_friends: NetFriends, store: AccountStore, server_login: ServerLog
 	accounts = store
 	login = server_login
 	name_of = peer_name
-	net.letters_requested.connect(send_letters)
+	net.letters_requested.connect(func(peer_id: int) -> void:
+		if may_query.call(peer_id):
+			send_letters(peer_id))
 	net.letter_requested.connect(send)
-	net.letter_heard.connect(hear)
+	net.letter_heard.connect(func(peer_id: int, letter_id: int) -> void:
+		if may_query.call(peer_id):
+			hear(peer_id, letter_id))
 
 
 ## The peer sends `notes` to the account `to`, in answer to the letter `reply_to` (0: none).
 func send(peer_id: int, to: int, notes: PackedInt32Array, reply_to: int) -> void:
 	var me := login.account_of(peer_id)
-	var reason := _check(me, to, notes)
+	var reason := _check(peer_id, me, to, notes)
 	if reason == PianoLetter.Refusal.NONE:
 		var answered := accounts.letter(reply_to)
 		if answered.is_empty() or int(answered.to_account) != me or int(answered.from_account) != to:
@@ -84,11 +92,13 @@ func forget(peer_id: int) -> void:
 	_told.erase(peer_id)
 
 
-func _check(me: int, to: int, notes: PackedInt32Array) -> PianoLetter.Refusal:
+func _check(peer_id: int, me: int, to: int, notes: PackedInt32Array) -> PianoLetter.Refusal:
 	if me == 0:
 		return PianoLetter.Refusal.NOT_LOGGED_IN
 	if not PianoLetter.is_valid(notes):
 		return PianoLetter.Refusal.BAD
+	if not may_query.call(peer_id):
+		return PianoLetter.Refusal.TOO_FAST
 	var row := accounts.friendship(me, to)
 	if row.is_empty() or int(row.status) != AccountStore.FRIEND_ACCEPTED or bool(blocked.call(me, to)):
 		return PianoLetter.Refusal.NOT_FRIENDS

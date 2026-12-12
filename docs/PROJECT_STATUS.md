@@ -232,7 +232,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 151 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 153 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -263,12 +263,12 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 | Ai cũng tạo được nhiều tài khoản Google nên khóa tài khoản dễ bị lách | Chặn và báo cáo trong game; theo dõi `deploy/ctl.sh mod reports` |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
-| `NetServer` dài 611 dòng (phần quản lý trận đã tách sang `ServerMatchHub`) | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
+| `NetServer` dài khoảng 980 dòng (phần quản lý trận đã tách sang `ServerMatchHub`; giới hạn và vị trí giữ lại khi rớt mạng thêm vào đợt sửa bảo mật) | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
 | Ba registry trận online (`ServerMatches`, `ServerBadmintonMatches`, `ServerPoolMatches`) cùng một khuôn | Gộp lớp cơ sở chung trong một PR riêng (PD-103) |
 | Kết quả bida giữa trình duyệt (WASM) và server Linux chưa được so; client luôn theo snapshot của server nên lệch chỉ là bi giật nhẹ | Đã có cách đo (hash 100 cú phá, log số lần sửa mỗi cú; [NETWORK_DEV.md](NETWORK_DEV.md) mục 5c): còn lấy hash trên Linux và Web để so |
 | `GameShell` đã tách `OnlineScreensWiring`, `WardrobeWiring`, `ShellHudWiring` và `MinigamesWiring` | Tiếp tục tách phần vòng đời phòng / đổi level nếu shell phình thêm khi bổ sung tính năng |
 | `GameplayRoot` dài 214 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
-| Server tin rằng sự kiện nhiệm vụ được báo là có thật (chỉ kiểm thứ tự) | Chấp nhận cho nhiệm vụ đầu. Điểm minigame vẫn do client báo; server chỉ kiểm giới hạn (PD-047): Ném bóng theo số cú ném vừa thời gian lượt và điểm khớp vị trí, loại cú, chuỗi; piano theo các nốt client đã gửi trong lượt so với bài |
+| Server chỉ kiểm sự kiện nhiệm vụ xảy ra gần mục tiêu (`ServerProgress.SPOTS`), không kiểm được cuộc trò chuyện có thật | Chấp nhận cho nhiệm vụ đầu. Điểm minigame vẫn do client báo; server chỉ kiểm giới hạn (PD-047): Ném bóng theo số cú ném vừa thời gian lượt và điểm khớp vị trí, loại cú, chuỗi (một bản tổng kết “hoàn hảo” vẫn lọt, cần server duyệt lại, SEC-H2); piano theo các nốt client đã gửi qua relay, đúng nhịp đồng hồ server |
 | Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |
 | Vị trí đặt trên bản đồ bị hiểu là thông tin thật về campus | Cờ provisional trong dữ liệu và `CAMPUS_REFERENCE.md` |
 

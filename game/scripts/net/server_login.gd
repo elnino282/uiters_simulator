@@ -9,11 +9,20 @@ extends RefCounted
 ## clothes the player owns, and the lanyard follows the student card.
 ## Sessions (PD-088): a Google or dev login gets a random session token, of which only the SHA-256 is stored; a later
 ## login with that token (LOGIN_SESSION) skips Google and moves the expiry SESSION_DAYS on. Logout deletes it.
+## Abuse (SEC-H1, SEC-L2): a login value or a profile field far longer than any real one is refused before any work on
+## it; a connection has one login at a time (a second one while the first waits for Google's keys is dropped), and a
+## login that finished waiting checks again that the peer is not logged in yet.
 
 ## How long a session token is accepted after its last use.
 const SESSION_DAYS := 30
 ## How many made-up student numbers are tried for a player from outside UIT before giving up (PD-100).
 const GUEST_MSSV_TRIES := 50
+## Longer login values are refused unread (SEC-H1): a Google ID token is under 2 000 characters, a session token 64.
+const VALUE_MAX := 8192
+## Longer names are refused before cleaning (SEC-H1): four times the longest valid name.
+const NAME_RECEIVED_MAX := RoomRules.NAME_MAX * 4
+## Longer looks are refused before parsing (SEC-H1); a real look is a few hundred characters.
+const LOOK_MAX := 4096
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -40,6 +49,8 @@ var dev_mssv: String = ""
 var _previous_login: Dictionary[int, int] = {}
 ## peer → the SHA-256 of the session token it holds (PD-088).
 var _session_of: Dictionary[int, String] = {}
+## Peers whose login is being checked (SEC-L2).
+var _pending: Dictionary[int, bool] = {}
 
 
 func _init(login_lobby: NetLobby, store: AccountStore, google_keys: GoogleKeys, allow_dev: bool, oauth_client_id: String) -> void:
@@ -70,10 +81,20 @@ func peer_of(account_id: int) -> int:
 
 
 ## Checks a login request and answers the peer. `is_connected` tells whether the peer is still there after the
-## (possibly asynchronous) key fetch.
+## (possibly asynchronous) key fetch. A login while the peer's previous one is still being checked is dropped (NONE,
+## nothing sent).
 func login(peer_id: int, kind: String, value: String, is_connected: Callable) -> LoginRules.Refusal:
-	if is_logged_in(peer_id):
+	if is_logged_in(peer_id) or _pending.has(peer_id):
 		return LoginRules.Refusal.NONE
+	if value.length() > (NAME_RECEIVED_MAX if kind == NetLobby.LOGIN_DEV else VALUE_MAX):
+		return _refuse(peer_id, LoginRules.Refusal.BAD_NAME if kind == NetLobby.LOGIN_DEV else LoginRules.Refusal.BAD_TOKEN)
+	_pending[peer_id] = true
+	var reason: LoginRules.Refusal = await _login(peer_id, kind, value, is_connected)
+	_pending.erase(peer_id)
+	return reason
+
+
+func _login(peer_id: int, kind: String, value: String, is_connected: Callable) -> LoginRules.Refusal:
 	var now := int(Time.get_unix_time_from_system())
 	if kind == NetLobby.LOGIN_SESSION:
 		if not accounts.is_open():
@@ -110,7 +131,8 @@ func login(peer_id: int, kind: String, value: String, is_connected: Callable) ->
 		sub = "google:" + str(claims.get("sub", ""))
 		name = LoginRules.name_from_claims(claims)
 		old_default = LoginRules.default_name(str(claims.get("name", "")))
-	if not is_connected.call():
+	# The wait for Google's keys may have let something else log this peer in or out.
+	if not is_connected.call() or is_logged_in(peer_id):
 		return LoginRules.Refusal.NONE
 	if not accounts.is_open():
 		return _refuse(peer_id, LoginRules.Refusal.NO_DATABASE)
@@ -189,6 +211,10 @@ func logout(peer_id: int) -> void:
 func save_profile(peer_id: int, display_name: String, major: String, avatar_json: String) -> LoginRules.Refusal:
 	if not is_logged_in(peer_id):
 		return _refuse_profile(peer_id, LoginRules.Refusal.NOT_LOGGED_IN)
+	if display_name.length() > NAME_RECEIVED_MAX:
+		return _refuse_profile(peer_id, LoginRules.Refusal.BAD_NAME)
+	if avatar_json.length() > LOOK_MAX:
+		return _refuse_profile(peer_id, LoginRules.Refusal.BAD_LOOK)
 	var name := RoomRules.clean_name(display_name)
 	if not RoomRules.is_valid_name(name) or not RoomRules.is_allowed_name(name, blocked_words):
 		return _refuse_profile(peer_id, LoginRules.Refusal.BAD_NAME)
@@ -220,6 +246,7 @@ func forget(peer_id: int) -> void:
 	_account_of.erase(peer_id)
 	_previous_login.erase(peer_id)
 	_session_of.erase(peer_id)
+	_pending.erase(peer_id)
 	if progress != null:
 		progress.forget(peer_id)
 

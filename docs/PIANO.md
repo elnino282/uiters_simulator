@@ -150,7 +150,9 @@ của bài còn thiếu trước khi đồng hồ chạy.
 (độ dài bài − 2 giây), các con số khớp nhau (`PianoRules.is_possible`: tổng nốt, combo, điểm trong khoảng cho phép), độ chính xác
 tính lại từ các con số đó đạt `PianoParams.min_counted_accuracy` (30 %, `PianoRules.counts`; dưới đó trả `IMPOSSIBLE`) và mỗi nốt
 trúng (Perfect hoặc Good) là một nốt client đã gửi trong lượt, đúng phím và gần thời điểm của nốt đó trong bài (cửa sổ Good cộng
-độ trễ lớn nhất, `PianoRules.matched_notes`). Lưu vào
+độ trễ lớn nhất, `PianoRules.matched_notes`). Nốt chỉ được tính khi đi qua `ServerPiano` (đúng phòng, tối đa 16 nốt mỗi lô, giới
+hạn tần suất) và thời điểm của nốt trong bài không đi trước thời gian từ lúc mở lượt theo đồng hồ server quá khoảng 2,5 giây
+(`PianoScoreGame.notes_on_time`); lô cuối gửi sau khi bài kết thúc vẫn được tính. Lưu vào
 `scores` với `song_id = "<bài>:<độ khó>"`, nên mỗi bài và độ khó có BXH riêng (tuần này / mọi lúc). Server chỉ kiểm tra được
 con số hợp lý, không chứng minh được người chơi thật sự đàn. Câu trả lời BXH kèm `accuracies` (độ chính xác ở lượt điểm cao nhất của
 mọi bài và độ khó) để màn Chọn bài hiện đủ hạng cùng lúc.

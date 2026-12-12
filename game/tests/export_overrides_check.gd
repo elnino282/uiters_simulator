@@ -14,6 +14,9 @@ extends SceneTree
 ## Folders the "Web Hosted" preset leaves out (export_presets.cfg exclude_filter) and the import cache.
 const DATA_DIR := "res://data"
 const SKIP_DIRS: PackedStringArray = ["res://.godot", "res://tests", "res://scenes/tests", "res://addons"]
+## Scenes the client presets leave out (export_presets.cfg exclude_filter, SEC-M5): only the server's pack, whose main
+## scene is the first of them, has them.
+const SERVER_ONLY: PackedStringArray = ["res://scenes/net/server_main.tscn"]
 ## Differences the export makes that do not change the game ("scene|node path|property" -> why). Anything else fails.
 const ACCEPTED := {
 	"res://scenes/levels/toa_c_classroom.tscn|./World/Player/Camera2D|enabled":
@@ -76,6 +79,10 @@ func _compare(in_path: String) -> void:
 				if found_value != wanted[key]:
 					differences += 1
 					print("CHANGED  %s  %s: %s -> %s" % [path, key, wanted[key], found_value])
+			continue
+		if path in SERVER_ONLY and not ResourceLoader.exists(path) \
+				and str(ProjectSettings.get_setting("application/run/main_scene")) != SERVER_ONLY[0]:
+			print("SKIPPED  %s  (server only, not in a client pack)" % path)
 			continue
 		var scene := load(path) as PackedScene
 		if scene == null:

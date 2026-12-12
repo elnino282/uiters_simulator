@@ -16,7 +16,7 @@ extends RefCounted
 ## A round the database could not write is answered like a refused one (NOT_SAVED): no item, no signal.
 ## The summary is the client's word: the server can only check that it fits, not that it was played. It fits a game's
 ## limits (ScoreGame.is_possible) and what the server saw of the round (fits_play: its measured length, and for the
-## piano the notes the client sent during it, notes_heard).
+## piano the notes the client sent during it, in time with the round, notes_heard).
 ## An open round belongs to the account, not the connection (audit NET-06): when the connection ends it waits
 ## RESUME_SECONDS for the same account to log in again (resume), and the new connection plays it on and sends its result.
 
@@ -268,16 +268,19 @@ func watching_names(peer_id: int, game: String, court_id: String) -> Array[Strin
 	return names
 
 
-## The peer's client sent piano notes ([t_ms, midi, …], NetRoom._submit_piano_notes): kept with its open round, at
-## most MAX_ROUND_NOTES, for the game's fits_play() (SEC-02: a play's hits must be notes the client sent).
+## The peer's client sent piano notes ([t_ms, midi, …], NetRoom._submit_piano_notes), through ServerPiano.notes and
+## its limits (SEC-H2): kept with its open round of the piano, at most MAX_ROUND_NOTES, for the game's fits_play()
+## (SEC-02: a play's hits must be notes the client sent). A note whose song time is ahead of the time the round has
+## been open is dropped (PianoScoreGame.notes_on_time): a whole chart cannot be sent at once.
 func notes_heard(peer_id: int, batch: PackedInt32Array) -> void:
 	var entry := _round_of(peer_id)
-	if entry.is_empty() or batch.size() % 2 != 0:
+	if entry.is_empty() or str(entry.game) != PianoRules.GAME_ID or batch.size() % 2 != 0:
 		return
+	var on_time := PianoScoreGame.notes_on_time(batch, int(clock.call()) - int(entry.started))
 	var heard: PackedInt32Array = entry.get("notes", PackedInt32Array())
-	if heard.size() + batch.size() > MAX_ROUND_NOTES * 2:
+	if heard.size() + on_time.size() > MAX_ROUND_NOTES * 2:
 		return
-	heard.append_array(batch)
+	heard.append_array(on_time)
 	entry["notes"] = heard
 
 

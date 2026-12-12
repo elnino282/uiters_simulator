@@ -4,7 +4,14 @@
 	admin off
 	auto_https off
 	servers {
+		# SEC-M9. The origin is reached only through the cloudflared container (a private address), and Cloudflare sets
+		# Cf-Connecting-Ip to the visitor's address, overwriting any value the visitor sent. So {client_ip} (the access
+		# log, X-Real-IP for the Discord callback's per-IP limit) comes from that header alone: X-Forwarded-For, whose
+		# left-most value the visitor controls, is no longer read, and strict mode reads the header right to left. A
+		# request without it (staging over the SSH tunnel, health checks) keeps the peer address.
 		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip
+		trusted_proxies_strict
 	}
 }
 
@@ -51,6 +58,15 @@
 		header Cache-Control "no-cache"
 		header X-Content-Type-Options "nosniff"
 		header Referrer-Policy "strict-origin-when-cross-origin"
+		# SEC-M10. Only frame-ancestors for now: a full CSP needs 'unsafe-eval' (Godot's JavaScriptBridge.eval) and Google
+		# sign-in's hosts, and must be trialled as Report-Only first. HSTS is ignored on plain-HTTP staging.
+		header Content-Security-Policy "frame-ancestors 'none'"
+		header X-Frame-Options "DENY"
+		header Strict-Transport-Security "max-age=31536000"
+		# The game uses none of these; fullscreen, clipboard, vibration and gamepads stay allowed.
+		header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		# Google sign-in runs in popup mode (shell.html: ux_mode 'popup'), which needs same-origin-allow-popups.
+		header Cross-Origin-Opener-Policy "same-origin-allow-popups"
 		file_server {
 			precompressed br gzip
 		}

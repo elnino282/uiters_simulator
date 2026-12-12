@@ -133,7 +133,7 @@ func _enter(key: String, level: StringName, at: Vector2) -> bool:
 	if not await _wait(func() -> bool: return node.level_id == level):
 		return false
 	player.position = at
-	return await _wait(func() -> bool: return node.net_position.distance_to(at) < 2.0)
+	return await NetTestSupport.walk_on_server(self, server, _net(key).api.get_unique_id(), at, level)  # SEC-M2
 
 
 ## `first` and `second` in a started match at the table (`first` hosts on seat 0).

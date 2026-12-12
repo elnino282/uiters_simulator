@@ -34,7 +34,24 @@ stack "uiters" (deploy/compose.yaml)
 - **Nothing is published beyond 127.0.0.1:8080.** Cockpit (9090), Portainer (tailnet 443), Tailscale serve, SSH and
   UFW are not touched. Public traffic only arrives through the Cloudflare Tunnel (outbound connection).
 - **Limits:** server 1.5 CPU / 768 MB, caddy 0.5 / 128 MB, cloudflared 0.5 / 128 MB. Measured idle: server ≈ 49 MB,
-  caddy ≈ 10 MB. `restart: unless-stopped`; health checks on both. Logs use the daemon default (`local`, 10 MB × 3).
+  caddy ≈ 10 MB. `restart: unless-stopped`; health checks on both. Logs: `compose.yaml` sets the `local` driver with
+  10 MB × 3 for every container (`x-logging`), whatever the daemon default; the privacy page promises at most 30 MB.
+- **Images are pinned by digest** (`<tag>@sha256:<index digest>`; the tag is for readers). A digest changes only when
+  someone bumps it on purpose: read the new index digest from the registry, edit `compose.yaml`, deploy. Refresh the
+  Debian digest of `server` regularly (at least whenever Debian publishes a new `bookworm-slim`): a trivy scan of the
+  pinned one found 16 HIGH CVEs that have fixes.
+- **Client IP.** Caddy's `{client_ip}` (access log, `X-Real-IP` for the Discord callback) is `Cf-Connecting-Ip`, which
+  Cloudflare overwrites on every request, read only from a private-range peer (the cloudflared container) in strict
+  mode. `X-Forwarded-For`, whose left-most value a visitor can set, is not read. Without the header (staging over the
+  SSH tunnel) it is the peer address.
+- **Response headers of the static site:** `Cache-Control: no-cache`, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: frame-ancestors 'none'`,
+  `X-Frame-Options: DENY`, `Strict-Transport-Security: max-age=31536000` (browsers ignore it on plain-HTTP staging),
+  `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()` (the game uses fullscreen, the clipboard,
+  vibration and gamepads, which stay allowed) and `Cross-Origin-Opener-Policy: same-origin-allow-popups` (Google sign-in
+  runs in popup mode). The CSP is only `frame-ancestors`: a full policy needs `'unsafe-eval'` for Godot's
+  `JavaScriptBridge.eval` and Google sign-in's hosts, and must be trialled as `Content-Security-Policy-Report-Only`
+  first. No COEP: the Web export has threads off. The Discord callback sets its own headers in the game server.
 
 ### Build from CI
 
@@ -42,7 +59,8 @@ stack "uiters" (deploy/compose.yaml)
 "Linux Server" export and `VERSION`. It first runs `tools/music_rights.py` (Python 3) and stops if a piano song's rights
 are not verified ([PIANO.md](PIANO.md) §3). `deploy.sh` calls it before uploading. The **Release build** workflow
 (`.github/workflows/build.yml`) runs the same script for every `v*` tag (or by hand from the Actions tab) and keeps the result as the artifact
-`uiters-<version>` for 3 days. On a pull request CI (`headless`) exports both packs, so an export problem shows up before the merge.
+`uiters-<version>` for 3 days; it downloads the Godot editor and export templates and checks their SHA-512 on every run
+(no `actions/cache`, so no cache entry can stand in for them). On a pull request CI (`headless`) exports both packs, so an export problem shows up before the merge.
 Deploying is still `deploy/deploy.sh` from the Mac.
 
 ## 2. One-time setup
@@ -210,7 +228,7 @@ data-safety form, and a Web page where an account can be deleted without the app
 ## 9. Discord account linking (PD-105)
 
 The game server answers Discord's redirect itself on port 9081 inside the stack (never published); Caddy routes only
-`/api/auth/discord/callback` there, sets `X-Real-IP` and drops `code` and `state` from its access log. Design and limits:
+`/api/auth/discord/callback` there, sets `X-Real-IP` (the visitor's address, §1 "Client IP") and drops `code` and `state` from its access log. Design and limits:
 [ARCHITECTURE.md](ARCHITECTURE.md) §3 "Discord account linking", PD-105.
 
 **Turn it on.** In `~/apps/uiters/.env` on the VPS (chmod 600, never in git; the names are in `deploy/.env.example`):

@@ -1,0 +1,26 @@
+# gitleaks (CI: the assets job in .circleci/config.yml runs `gitleaks dir`). The default rules and allowlist, plus:
+# - the two known false positives, allowed by their exact value (not by path: in `dir` mode a global allowlist path skips
+#   the whole file, so a real secret added there later would go unseen; a value allowlist survives moved lines);
+# - the .git directory, which `dir` mode would otherwise walk.
+title = "UITERS gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Known non-secrets: the Huy hiệu Discord suite's test vault keys and the RFC 6455 sample key"
+# game/tests/discord_roles_test.gd: KEY and OTHER_KEY, 32 bytes of ASCII hex in base64 (test-only). gitleaks decodes
+# base64 and reports the decoded hex, so both forms are listed.
+# deploy/remote/common.sh: the sample Sec-WebSocket-Key of RFC 6455 section 1.3 ("the sample nonce"), used by the
+# deploy health check.
+regexes = [
+	'''MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY''',
+	'''ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA''',
+	'''^0123456789abcdef0123456789abcdef$''',
+	'''^fedcba9876543210fedcba9876543210$''',
+	'''dGhlIHNhbXBsZSBub25jZQ''',
+]
+
+[[allowlists]]
+description = "The git directory (dir mode scans the working tree only)"
+paths = ['''(?:^|/)\.git(?:/|$)''']

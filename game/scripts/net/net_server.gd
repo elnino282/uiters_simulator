@@ -7,7 +7,7 @@ extends Node
 ## only after empty_room_grace, so that ConnectionWiring can put it back in the room). A client joins with a display
 ## name (RoomRules); once its room node exists it gets a RemotePlayer at the campus spawn point, visible only to the
 ## members of that room. The server decides every position (NetMovementRules) after the first one a member reports on
-## the campus, which places it. Chat (G2c) goes through ServerChat:
+## the campus, which places it near where the server held it (SEC-M2). Chat (G2c) goes through ServerChat:
 ## checked, filtered and sent to the sender's room only, with system lines when a player joins or leaves a room.
 ## Accounts (G3): a peer must log in (ServerLogin: Google ID token, or a name with `--dev-login`) before it may join;
 ## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account. A login of
@@ -30,6 +30,9 @@ extends Node
 ## reaches HttpCallbackServer on `--http-port`, behind Caddy.
 ## Deploys (OPS-03): ServerMaintenance reads the deploy's notice beside the database every few seconds; while it is on,
 ## every player is told and no match or lesson starts.
+## Abuse limits (SEC-M1, SEC-M6, SEC-L1): the server relays nothing between clients; a connection must log in within
+## LOGIN_DEADLINE_SECONDS and has a login rate (LOGIN_RATE, closed after MAX_LOGIN_REFUSALS refusals); an account changes
+## room at JOIN_RATE and makes the database requests of may_query at QUERY_RATE. What a limit holds back is dropped.
 
 signal started(port: int)
 signal peer_joined(peer_id: int)
@@ -49,6 +52,27 @@ const KEEPALIVE_SECONDS := 5.0
 const ROOM_HOLD_SECONDS := 30.0
 ## Seconds a connection whose session another login took over stays open for the notice to arrive (NET-07, _take_over).
 const TAKE_OVER_CLOSE_SECONDS := 2.0
+## Seconds a connection may stay without logging in (SEC-L1); checked with each keepalive round. The login screen opens
+## only once connected, so this leaves a player time to read it, open the privacy page or pass Google's checks.
+const LOGIN_DEADLINE_SECONDS := 300.0
+## Logins a connection may try: a burst, then one every two seconds; after MAX_LOGIN_REFUSALS refused ones (or held
+## back by the rate) it is closed (SEC-M6).
+const LOGIN_RATE := 0.5
+const LOGIN_BURST := 5.0
+const MAX_LOGIN_REFUSALS := 10
+## Accepted room joins of an account: ten at once, then one every two seconds (SEC-M6). Refused joins cost nothing;
+## `_room_ready` does its work once per accepted join, so this bounds it too. The burst is generous because a join held
+## back gets no answer: a quick room switch or a few reconnects in a row must never meet it.
+const JOIN_RATE := 0.5
+const JOIN_BURST := 10.0
+## Database requests of an account through may_query (profile card, friends list, friend request, letters, letter
+## sent, letter heard, rating, profile save, block, unblock): twenty at once, then two a second (SEC-M6). Each piano
+## screen asks for the letters and the friends list, and a request held back may get no answer, hence the burst.
+const QUERY_RATE := 2.0
+const QUERY_BURST := 20.0
+## Seconds where a player stood is held after its connection ended (_position_holds): longer than ConnectionWiring
+## tries to pick the session up (RETRY_DELAYS, about two minutes).
+const POSITION_HOLD_SECONDS := 180.0
 
 @export var lobby: NetLobby
 ## 0 reads the port from the command line (NetConfig).
@@ -119,13 +143,20 @@ var _listed: Dictionary[String, bool] = {}
 var _closing: Dictionary[String, SceneTreeTimer] = {}
 ## Server time (seconds) of each member's last accepted position.
 var _last_seen: Dictionary[int, float] = {}
-## Members spawned at SPAWN that have not reported a campus position yet: the first report says where the player
-## stands (a player who joins again after a lost connection is not at the gate).
+## Members spawned that have not reported a campus position yet: the first report says where the player stands (a
+## player who joins again after a lost connection is not at the gate), near where the server holds it or the spawn
+## point (NetMovementRules.place, SEC-M2).
 var _unplaced: Dictionary[int, bool] = {}
-## Members who just entered a shared level (PD-090): the first position they report there is taken as it is, inside
-## the level's box, because a level can have several doors (a floor of Tòa C: the entrance, the classroom door, the
-## stairs) and the client stands at the one it used.
+## Members who just entered a shared level (PD-090): the first position they report there is taken near one of the
+## level's arrival points, inside the level's box, because a level can have several doors (a floor of Tòa C: the
+## entrance, the classroom door, the stairs) and the client stands at the one it used.
 var _arriving: Dictionary[int, bool] = {}
+## Each member's distance budget (NetMovementRules.refill, SEC-M2), in pixels.
+var _move_budget: Dictionary[int, float] = {}
+## Account → {campus, level, at, until: uptime}: where the player stood when its connection ended (`campus`: on the
+## campus; `at` in `level` when it was in a shared level), POSITION_HOLD_SECONDS long, so that the session picked up
+## again (NET-08) or taken over (NET-07) starts there and its first positions are placed near it.
+var _position_holds: Dictionary[int, Dictionary] = {}
 var shared_levels: SharedLevels = preload("res://data/net/shared_levels.tres")
 ## A seasonal event to run whatever the date (`--event-now`, dev builds only, G12e).
 var event_now: StringName = &""
@@ -142,6 +173,13 @@ var _room_holds: Dictionary[int, Dictionary] = {}
 ## Seconds (tests replace it), and when the last keepalive went out.
 var uptime: Callable = RemotePlayer.now
 var _keepalive_at := -INF
+## Peers not logged in yet → uptime when they connected (LOGIN_DEADLINE_SECONDS).
+var _connected_at: Dictionary[int, float] = {}
+## Peer → how many of its logins were refused or held back (MAX_LOGIN_REFUSALS).
+var _login_refusals: Dictionary[int, int] = {}
+var _login_limit := RateLimit.new(LOGIN_RATE, LOGIN_BURST)
+var _join_limit := RateLimit.new(JOIN_RATE, JOIN_BURST)
+var _query_limit := RateLimit.new(QUERY_RATE, QUERY_BURST)
 
 
 func _ready() -> void:
@@ -171,6 +209,8 @@ func start() -> Error:
 		push_error("NetServer: cannot listen on port %d (%s)" % [listen_port, error_string(error)])
 		return error
 	api = SceneMultiplayer.new()
+	# SEC-M1: clients only ever talk to the server; no packet or RPC of one client is forwarded to another.
+	api.server_relay = false
 	get_tree().set_multiplayer(api, lobby.get_path())
 	api.multiplayer_peer = peer
 	# PD-082: both sides say their protocol version before any RPC. A peer with another version (or an old build that
@@ -192,6 +232,7 @@ func start() -> Error:
 	login.take_over = _take_over
 	var defs: Array[ItemDefinition] = items if not items.is_empty() else (item_catalog.items if item_catalog != null else ([] as Array[ItemDefinition]))
 	progress = ServerProgress.new(lobby, accounts, login, quests, defs)
+	progress.room_of = room_of
 	login.progress = progress
 	progress.look_changed.connect(_on_look_changed)
 	lobby.quest_event_reported.connect(progress.report)
@@ -258,6 +299,10 @@ func start() -> Error:
 			meets.revoke_match(pair[0], pair[1])
 	friends.screen = chat.screen
 	friends.already_sent = chat.already_sent
+	friends.can_send = chat.can_send
+	friends.may_query = may_query
+	moderation.may_query = may_query
+	match_hub.may_query = may_query
 	chat.account_of = login.account_of
 	match_hub.basketball.blocked = moderation.is_blocked
 	match_hub.basketball.banned = moderation.is_banned
@@ -267,6 +312,7 @@ func start() -> Error:
 	piano_mail = ServerPianoMail.new(lobby.get_node("Friends") as NetFriends, accounts, login,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	piano_mail.blocked = moderation.accounts_blocked
+	piano_mail.may_query = may_query
 	cleanup = ServerCleanup.new(accounts)
 	if not get_tree().physics_frame.is_connected(cleanup.tick):
 		get_tree().physics_frame.connect(cleanup.tick)
@@ -279,7 +325,7 @@ func start() -> Error:
 	lobby.account_deletion_requested.connect(_on_account_deletion_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
-		if login.save_profile(peer_id, display_name, major, avatar_json) == LoginRules.Refusal.NONE:
+		if may_query(peer_id) and login.save_profile(peer_id, display_name, major, avatar_json) == LoginRules.Refusal.NONE:
 			_on_look_changed(peer_id, login.avatar_of(peer_id)))
 	api.peer_connected.connect(_on_peer_connected)
 	api.peer_disconnected.connect(_on_peer_disconnected)
@@ -325,7 +371,8 @@ func _exit_tree() -> void:
 	stop()
 
 
-## Every KEEPALIVE_SECONDS, on `physics_frame`: a keepalive to each logged-in player (NET-13).
+## Every KEEPALIVE_SECONDS, on `physics_frame`: a keepalive to each logged-in player (NET-13), and the connections
+## that did not log in within LOGIN_DEADLINE_SECONDS are closed (SEC-L1).
 func keepalive_tick() -> void:
 	var now := float(uptime.call())
 	if not keepalive_due(now - _keepalive_at):
@@ -333,6 +380,19 @@ func keepalive_tick() -> void:
 	_keepalive_at = now
 	for peer in login.logged_in_peers():
 		lobby.send_keepalive(peer)
+	for peer: int in _connected_at.keys():
+		if login.is_logged_in(peer):
+			_connected_at.erase(peer)
+		elif now - _connected_at[peer] >= LOGIN_DEADLINE_SECONDS:
+			_connected_at.erase(peer)
+			api.multiplayer_peer.disconnect_peer(peer)
+
+
+## True, and one request counted, if the peer may make one more database request now (QUERY_RATE per account; a peer
+## not logged in counts by its connection).
+func may_query(peer_id: int) -> bool:
+	var account := login.account_of(peer_id)
+	return _query_limit.allow(account if account != 0 else -peer_id, float(uptime.call()))
 
 
 ## True when `seconds` have gone by since the last keepalive.
@@ -362,7 +422,6 @@ func _open_room(code: String) -> NetRoom:
 		room.bench_submitted.connect(_on_bench_submitted.bind(code))
 		room.piano_session_submitted.connect(piano.session.bind(code))
 		room.piano_notes_submitted.connect(piano.notes.bind(code))
-		room.piano_notes_submitted.connect(scores.notes_heard)
 		room.piano_clap_submitted.connect(piano.clap.bind(code))
 		room.piano_duet_asked.connect(piano_duet.ask.bind(code))
 		match_hub.bind_room(room, code)
@@ -382,11 +441,15 @@ func _on_peer_connected(peer_id: int) -> void:
 	var socket := ws.get_peer(peer_id) if ws != null else null
 	if socket != null:
 		socket.heartbeat_interval = HEARTBEAT_INTERVAL
+	_connected_at[peer_id] = float(uptime.call())
 	login.greet(peer_id)
 	peer_joined.emit(peer_id)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
+	_connected_at.erase(peer_id)
+	_login_refusals.erase(peer_id)
+	_login_limit.forget(peer_id)
 	if not _taken_over.erase(peer_id):
 		_clean_up(peer_id)
 
@@ -480,11 +543,27 @@ func check_maintenance() -> void:
 	maintenance.write_status(now, peers.size(), match_hub.playing(), classroom.lessons())
 
 
+## A login held back by the rate counts as refused; a connection with MAX_LOGIN_REFUSALS of them is closed (SEC-M6).
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
+	if not _login_limit.allow(peer_id, float(uptime.call())):
+		_count_login_refusal(peer_id)
+		return
 	var refusal: LoginRules.Refusal = await login.login(peer_id, kind, value,
 			func() -> bool: return api != null and api.get_peers().has(peer_id))
-	if refusal == LoginRules.Refusal.NONE:
+	if refusal != LoginRules.Refusal.NONE:
+		_count_login_refusal(peer_id)
+	elif login.is_logged_in(peer_id):
+		_connected_at.erase(peer_id)
 		scores.resume(peer_id)  # a round left open by a lost connection (NET-06)
+
+
+func _count_login_refusal(peer_id: int) -> void:
+	if api == null or not api.get_peers().has(peer_id):
+		return
+	var count: int = _login_refusals.get(peer_id, 0) + 1
+	_login_refusals[peer_id] = count
+	if count >= MAX_LOGIN_REFUSALS:
+		api.multiplayer_peer.disconnect_peer(peer_id)
 
 
 ## Logout (PD-088): the session is deleted and the player leaves its room as a leave, not a drop (an emptied private
@@ -514,8 +593,11 @@ func _on_account_deletion_requested(peer_id: int) -> void:
 	api.multiplayer_peer.disconnect_peer(peer_id)
 
 
-## Who is in the shared room the peer would join now (the first one with a free place).
+## Who is in the shared room the peer would join now (the first one with a free place). Only for a logged-in peer
+## (SEC-L1): the client asks after its login, and the names are not for anyone who merely connects.
 func _on_rooms_requested(peer_id: int) -> void:
+	if not login.is_logged_in(peer_id):
+		return
 	var names := PackedStringArray()
 	var code := _shared_room_for(peer_id)
 	for member in members(code if not code.is_empty() else RoomRules.PUBLIC_CODE):
@@ -553,15 +635,25 @@ func _names_of(peers: Array) -> PackedStringArray:
 	return PackedStringArray(peers.map(func(member: int) -> String: return _names[member]))
 
 
+## A name or code far longer than a valid one is refused before any work on it (SEC-H1). Only an accepted join spends
+## from the account's JOIN_RATE (SEC-M6); one over it is dropped, and no room is opened for it.
 func _on_join_requested(peer_id: int, display_name: String, code: String, create: bool, listed: bool) -> void:
 	if not login.is_logged_in(peer_id):
 		lobby.send_refused(peer_id, RoomRules.Refusal.NOT_LOGGED_IN)
+		return
+	if display_name.length() > ServerLogin.NAME_RECEIVED_MAX:
+		lobby.send_refused(peer_id, RoomRules.Refusal.BAD_NAME)
+		return
+	if code.length() > RoomRules.CODE_LENGTH * 4:
+		lobby.send_refused(peer_id, RoomRules.Refusal.BAD_CODE)
 		return
 	var name := RoomRules.clean_name(display_name)
 	if not RoomRules.is_allowed_name(name, chat.words):
 		lobby.send_refused(peer_id, RoomRules.Refusal.BAD_NAME)
 		return
 	var target := RoomRules.PUBLIC_CODE
+	# A room the join opens (a new private room, or a shared one not open yet): only once the join is accepted.
+	var opening := false
 	if create:
 		if not RoomRules.is_valid_name(name):
 			lobby.send_refused(peer_id, RoomRules.Refusal.BAD_NAME)
@@ -570,8 +662,7 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		for child in lobby.get_children():
 			taken[String(child.name).trim_prefix(NetLobby.PREFIX)] = true
 		target = RoomRules.new_code(rng, taken)
-		_open_room(target)
-		_listed[target] = listed
+		opening = true
 	elif RoomRules.normalize_code(code) != RoomRules.PUBLIC_CODE:
 		target = RoomRules.normalize_code(code)
 		if RoomRules.is_valid_name(name) and not RoomRules.is_private_code(target):
@@ -583,15 +674,21 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		var free := _shared_room_for(peer_id, name)
 		if RoomRules.is_valid_name(name) and not free.is_empty():
 			target = free
-			_open_room(target)
+			opening = true
 	var others := members(target).filter(func(member: int) -> bool: return member != peer_id)
-	var reason := RoomRules.check_join(name, lobby.room(target) != null, others.size(), max_players)
+	var reason := RoomRules.check_join(name, opening or lobby.room(target) != null, others.size(), max_players)
 	# Two members of a room never share a name (SEC-04): a private room, or every shared room, already has it.
 	if reason == RoomRules.Refusal.NONE and RoomRules.is_taken(name, _names_of(others)):
 		reason = RoomRules.Refusal.NAME_TAKEN
 	if reason != RoomRules.Refusal.NONE:
 		lobby.send_refused(peer_id, reason)
 		return
+	if not _join_limit.allow(login.account_of(peer_id), float(uptime.call())):
+		return
+	if opening:
+		_open_room(target)
+		if create:
+			_listed[target] = listed
 	_leave(peer_id)
 	_closing.erase(target)
 	_room_holds.erase(login.account_of(peer_id))
@@ -610,7 +707,8 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	# despawn_player) nor announce the peer and run the arrival hooks again (audit 2026-12-11, NET-02).
 	if room.player_node(peer_id) != null:
 		return
-	var node := room.spawn_player(peer_id, SPAWN, _names[peer_id], login.avatar_of(peer_id))
+	var held := _held_position(login.account_of(peer_id))
+	var node := room.spawn_player(peer_id, held.get("campus", SPAWN), _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
 	_unplaced[peer_id] = true
 	for member in members(code):
@@ -638,17 +736,19 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	var code := room_of(peer_id)
 	if code.is_empty():
 		return
+	if dropped:
+		_hold_position(peer_id, code)
 	piano_duet.forget(peer_id)
 	_room_of.erase(peer_id)
 	_last_seen.erase(peer_id)
 	_unplaced.erase(peer_id)
 	_arriving.erase(peer_id)
+	_move_budget.erase(peer_id)
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	match_hub.peer_left(peer_id, dropped)
 	meets.left(peer_id)
 	classroom.peer_left(peer_id, dropped)
-	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
 	if not dropped:
 		# The members it leaves must spawn on its client again if it comes back to this room.
@@ -772,6 +872,8 @@ func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var code := room_of(peer_id)
 	if code.is_empty() or room_of(other_peer) != code or not login.is_logged_in(other_peer) or peer_id == other_peer:
 		return
+	if not may_query(peer_id):
+		return
 	var me := login.account_of(peer_id)
 	var other := login.account_of(other_peer)
 	var row := accounts.player(other)
@@ -819,6 +921,8 @@ func _on_look_changed(peer_id: int, avatar_json: String) -> void:
 		node.title = daily.title_of(peer_id)  # the title chosen in the wardrobe (G12b)
 
 
+## A member's position: the first one on the campus (_unplaced) or in a shared level (_arriving) places it near where
+## it can stand (_first_anchors); every later one spends the member's distance budget (SEC-M2).
 func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	if room_of(peer_id) != code or not NetMovementRules.is_valid(where):
 		return
@@ -828,9 +932,54 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	if node.away and not shared_levels.is_shared(node.level_id):
 		return
 	var at := RemotePlayer.now()
+	var budget := NetMovementRules.refill(_move_budget.get(peer_id, NetMovementRules.MAX_BUDGET), at - _last_seen.get(peer_id, at))
+	var accepted: Vector2
 	var placed := _arriving.erase(peer_id) if node.away else _unplaced.erase(peer_id)
-	var accepted := where if placed \
-			else NetMovementRules.accept(node.net_position, where, at - _last_seen.get(peer_id, at))
+	if placed:
+		accepted = NetMovementRules.place(where, _first_anchors(peer_id, node),
+				NetMovementRules.ARRIVAL_REACH if node.away else NetMovementRules.FIRST_REACH)
+		_position_holds.erase(login.account_of(peer_id))
+	else:
+		accepted = NetMovementRules.reach(node.net_position, where, budget)
+		budget -= node.net_position.distance_to(accepted)
+	_move_budget[peer_id] = maxf(budget, 0.0)
 	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away \
 			else NetMovementRules.clamp_to_campus(accepted)
 	_last_seen[peer_id] = at
+
+
+## Where a member's first position may be: where the server holds it (on the campus where it left the campus or stood
+## when its connection ended, in a shared level its entry); on the campus also the spawn point (a new login on another
+## device starts there); in a shared level its arrival points and where it stood in that level when its connection
+## ended.
+func _first_anchors(peer_id: int, node: RemotePlayer) -> PackedVector2Array:
+	if not node.away:
+		return PackedVector2Array([node.net_position, SPAWN])
+	var held := _held_position(login.account_of(peer_id))
+	var anchors := shared_levels.arrivals_of(node.level_id)
+	anchors.append(node.net_position)
+	if held.get("level", &"") == node.level_id:
+		anchors.append(held.at)
+	return anchors
+
+
+## The peer's connection ended in room `code`: where it stood is held for its account (_position_holds).
+func _hold_position(peer_id: int, code: String) -> void:
+	var now := float(uptime.call())
+	for account: int in _position_holds.keys():
+		if now > float(_position_holds[account].until):
+			_position_holds.erase(account)
+	var node := lobby.room(code).player_node(peer_id)
+	var account := login.account_of(peer_id)
+	if node == null or account == 0:
+		return
+	_position_holds[account] = {"campus": _campus_position.get(peer_id, SPAWN) if node.away else node.net_position,
+			"level": node.level_id if shared_levels.is_shared(node.level_id) else &"", "at": node.net_position,
+			"until": now + POSITION_HOLD_SECONDS}
+
+
+## Where the account's player stood when its last connection ended, or {} (none, or longer ago than
+## POSITION_HOLD_SECONDS).
+func _held_position(account: int) -> Dictionary:
+	var held: Dictionary = _position_holds.get(account, {})
+	return held if not held.is_empty() and float(uptime.call()) <= float(held.until) else {}

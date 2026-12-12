@@ -98,10 +98,10 @@ func _connect(key: String, display_name: String) -> bool:
 		net.room.match.ended.connect(func(_r: Dictionary) -> void: basketball_heard[key].append("ended")))
 	(client.player as Node2D).position = COURT_AT
 	net.join(display_name, RoomRules.PUBLIC_CODE)
-	var peer := net.api.get_unique_id()
-	return await NetTestSupport.wait_until(self, func() -> bool:
-		var node := server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer)
-		return net.room != null and node != null and node.net_position.is_equal_approx(COURT_AT))
+	# At the court on the server too, as if the player had walked there (SEC-M2).
+	if not await NetTestSupport.walk_on_server(self, server, net.api.get_unique_id(), COURT_AT):
+		return false
+	return await NetTestSupport.wait_until(self, func() -> bool: return net.room != null)
 
 
 ## `first` and `second` in a started match at the court (`first` hosts on seat 0), past the 3-2-1.
