@@ -197,6 +197,7 @@ func _test_saved_session_and_logout(server: NetServer) -> void:
 	(game.room_screen.get_node("%Logout") as Button).pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.accounts.session_count() == 0), "Đăng xuất on the room screen ends it too")
 	check(_saved_token().is_empty(), "on both sides")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.net.is_online()), "and the connection closes")
 	await _close(game)
 
 
