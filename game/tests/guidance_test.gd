@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/guidance_test.gd
 ## Guidance (PD-037) in isolation: ObjectivePointer ("!" on screen, 8-direction edge arrow off screen, a route of
 ## waypoints, MAP-01), InteractHints (icons near the player, none on the guided target), the bitmaps, the quest HUD's
-## 4 s peek, the tour of the play spots and An's court offer held back at the piano (ONB-04).
+## 4 s peek and the tour of the play spots.
 
 const SCREEN := Vector2(640, 360)
 const SAFE := Rect2(8, 8, 624, 344)
@@ -21,8 +21,7 @@ func run_tests() -> void:
 	_test_bitmaps()
 	_test_hud_peek_default()
 	_test_play_spots()
-	_test_court_first()
-	_test_offer_waits_at_piano()
+	_test_tour_starts()
 	ui.free()
 	await _test_returning_player()
 
@@ -255,123 +254,29 @@ func _test_play_spots() -> void:
 	door.free()
 
 
-## After the first quest the tour leads to the shootout court first (owner review 2026-12-06, item 2): from another
-## level through the door towards the campus, on the campus to the court even past a nearer spot, then the nearest
-## spots once the player stood at it. The free tour ("Tiếp tục khám phá") goes straight to the nearest spots.
-func _test_court_first() -> void:
+## Completing the first quest starts the tour: the arrow points at the nearest spot the player has not stood at (the
+## first play offer, Huy's billiards or table tennis, came before it; no court comes first any more).
+func _test_tour_starts() -> void:
 	var tracker := QuestTracker.new(GameState.new())
 	var spots := PlaySpots.new()
-	var inside := _facade(&"level_toa_a")
-	var piano := MinigameEntry.new()
-	piano.court_id = &"loc_toa_a_piano"
-	var out_door := LevelExit.new()
-	out_door.target_level = PlaySpots.COURT_LEVEL
-	out_door.position = Vector2(500, 0)
-	inside.add_child(piano)
-	inside.add_child(out_door)
-	inside.play_spots = [piano] as Array[Interactable]
-	inside.exits = [out_door] as Array[LevelExit]
-	var wiring := GuidanceWiring.new(tracker, null, null, null, null, null, null, null, inside, spots)
-	var tours := record(wiring.tour_started)
-	check(wiring.target_node() == null, "No arrow before the quest completes")
-	tracker.quest_completed.emit(QuestDefinition.new())
-	check(spots.touring and spots.court_first and spots.court_pending(), "Completing the quest starts the tour with the court first")
-	check_eq(tours.size(), 1, "and announces the tour once")
-	check(wiring.target_node() == out_door, "Inside, the arrow points at the door towards the court, not the nearer piano")
-	wiring.release()
-
-	var campus := _facade(PlaySpots.COURT_LEVEL)
+	var campus := _facade(&"level_campus")
 	var near := MinigameEntry.new()
 	near.court_id = &"loc_football_pitch"
 	near.position = Vector2(10, 0)
 	var court := MinigameEntry.new()
-	court.court_id = PlaySpots.COURT
+	court.court_id = &"loc_basketball_court_1"
 	court.position = Vector2(900, 0)
 	campus.add_child(near)
 	campus.add_child(court)
 	campus.play_spots = [near, court] as Array[Interactable]
-	wiring = GuidanceWiring.new(tracker, null, null, null, null, null, null, null, campus, spots)
-	check(wiring.target_node() == court, "On the campus the arrow points at the shootout court, past a nearer spot")
-	spots.mark_seen(court)
-	check(not spots.court_pending() and wiring.target_node() == near, "Once the player stood at the court the tour goes on to the nearest spot")
-	wiring.release()
-
-	var free_spots := PlaySpots.new()
-	wiring = GuidanceWiring.new(tracker, null, null, null, null, null, null, null, campus, free_spots)
-	tracker.quest_completed.emit(QuestDefinition.new())
-	check(wiring.target_node() == court, "Before the answer the court comes first")
-	wiring.set_court_first(false)
-	check(not free_spots.court_first and wiring.target_node() == near, "The free tour points at the nearest spot")
-	wiring.release()
-	inside.free()
-	campus.free()
-
-
-## ONB-04: the quest completes at the piano; An's offer waits until the player leaves the piano's area or closes the
-## piano, and comes once. Away from the piano it comes at once; one that waited comes on the next level.
-func _test_offer_waits_at_piano() -> void:
-	var tracker := QuestTracker.new(GameState.new())
-	var spots := PlaySpots.new()
-	var locations := PianoLocations.new()
-	locations.at_piano = true
-	root.add_child(locations)
-	var wiring := GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, spots)
-	var offers := record(wiring.offer_due)
+	var wiring := GuidanceWiring.new(tracker, null, null, null, null, null, null, null, campus, spots)
 	var tours := record(wiring.tour_started)
+	check(wiring.target_node() == null, "No arrow before the quest completes")
 	tracker.quest_completed.emit(QuestDefinition.new())
-	check(tours.size() == 1 and offers.is_empty(), "Completed in the piano's area: the tour starts, the offer waits")
-	locations.location_exited.emit(&"loc_toa_a_lobby")
-	check(offers.is_empty(), "Leaving another place does not bring it")
-	locations.at_piano = false
-	locations.location_exited.emit(GuidanceWiring.OFFER_HOLD)
-	check_eq(offers.size(), 1, "Leaving the piano's area brings it")
-	locations.location_exited.emit(GuidanceWiring.OFFER_HOLD)
-	wiring.piano_closed()
-	check_eq(offers.size(), 1, "once")
-	wiring.release()
-
-	var played := PlaySpots.new()
-	locations.at_piano = true
-	wiring = GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, played)
-	offers = record(wiring.offer_due)
-	tracker.quest_completed.emit(QuestDefinition.new())
-	check(offers.is_empty(), "Still at the piano, the offer waits")
-	wiring.piano_closed()
-	check_eq(offers.size(), 1, "Closing the piano brings it there")
-	wiring.release()
-
-	var away := PlaySpots.new()
-	locations.at_piano = false
-	wiring = GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, away)
-	offers = record(wiring.offer_due)
-	tracker.quest_completed.emit(QuestDefinition.new())
-	check_eq(offers.size(), 1, "Completed away from the piano, it comes at once")
-	wiring.release()
-
-	var moved := PlaySpots.new()
-	locations.at_piano = true
-	wiring = GuidanceWiring.new(tracker, locations, null, null, null, null, null, null, null, moved)
-	tracker.quest_completed.emit(QuestDefinition.new())
-	wiring.release()
-	locations.location_exited.emit(GuidanceWiring.OFFER_HOLD)
-	check(moved.offer_waiting, "A released wiring no longer listens: the offer still waits")
-	var campus := CampusLocations.new()
-	root.add_child(campus)
-	wiring = GuidanceWiring.new(tracker, campus, null, null, null, null, null, null, null, moved)
-	offers = record(wiring.offer_due)
-	wiring.offer_when_free()
-	check(offers.size() == 1 and not moved.offer_waiting, "The next level's wiring brings the offer that waited")
+	check(spots.touring and tours.size() == 1, "Completing the quest starts the tour and announces it once")
+	check(wiring.target_node() == near, "The arrow points at the nearest spot, not the basketball court")
 	wiring.release()
 	campus.free()
-	locations.free()
-
-
-## CampusLocations whose piano area the test says the player stands in.
-class PianoLocations extends CampusLocations:
-	var at_piano := false
-
-	func is_occupied(location_id: StringName) -> bool:
-		return at_piano and location_id == GuidanceWiring.OFFER_HOLD
 
 
 func _facade(level_id: StringName) -> LevelFacade:

@@ -13,6 +13,9 @@ const CAMPUS: StringName = &"level_campus"
 @export var description: String
 ## Optional lines the target says while this objective is current (TALK_TO only).
 @export var dialogue: DialogueData
+## Optional lines the target says on its own once this step is done and the player is free again (after the reward
+## box): the first play offer after Huy's polo. Said once, in the session the step was done in; never saved.
+@export var follow_up: DialogueData
 ## The `loc_*` anchor the guidance markers point at (PD-037). Empty: a VISIT points at its target location and a
 ## TALK_TO at the NPC with that id.
 @export var marker_location_id: StringName
