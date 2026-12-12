@@ -42,14 +42,15 @@ func _ready() -> void:
 				AudioServer.register_stream_as_sample(stream)
 
 
-## Plays `cue`; false when there is no such cue.
-func play(cue: StringName) -> bool:
+## Plays `cue` at `pitch` (GameFeel's streak raises a right answer's ting); false when there is no such cue.
+func play(cue: StringName, pitch: float = 1.0) -> bool:
 	if not CUES.has(cue):
 		return false
 	var player := _players[_next]
 	_next = (_next + 1) % _players.size()
 	player.stream = CUES[cue]
 	player.volume_db = LEVEL_DB.get(cue, 0.0)
+	player.pitch_scale = pitch
 	player.play()
 	played.append(cue)
 	if played.size() > HISTORY:

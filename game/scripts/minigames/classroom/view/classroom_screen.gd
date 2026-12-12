@@ -13,6 +13,10 @@ extends Control
 ## AUD-01). Keys 1–4 (cl_answer_1…4) or a click pick an answer once; Esc (pause) gets up, after a small card that
 ## asks again while a lesson runs. ClassroomWiring feeds it the server's messages; it shows, never decides: after a
 ## press it says Đang gửi, then Đã nhận or Hết giờ as the server heard it ("heard").
+## Game feel (GameFeel; the frames' layer is what shakes): picking an answer is SMALL (a tap, no sparks over the
+## answers), the player's right answer at the reveal MEDIUM without hit-stop or shake ("+N" beside the verdict; the
+## ting climbs a semitone a right answer in a row and a wrong one starts it again), finishing in the top three BIG on
+## the podium.
 
 signal answer_chosen(choice: int)
 signal leave_requested
@@ -64,6 +68,10 @@ const TOO_EARLY := "Giơ sớm quá, bấm lại"
 const RESUME_GAP_MS := 1000
 const GOLDEN_CHIP := "Câu vàng ×3 · sai -500"
 const PODIUM_TITLE := "Bục vinh danh"
+const TOP_TITLE := "TOP 3!"
+const TOP_LINE := "Bạn đứng hạng %d của lớp"
+## Where a right answer's "+N" rises from: the right end of the reveal's verdict line (the frame at 13, 6, 330 x 236).
+const POINTS_AT := Vector2(303.0, 212.0)
 ## How long a line of the lecturer stays in the HUD.
 const TEACHER_SECONDS := 4.5
 const RAISE_ACTION := &"cl_raise_hand"
@@ -179,6 +187,9 @@ var _lesson_running: bool = false
 var _leave_card: PanelContainer = null
 ## The sounds of the lesson.
 var audio: ClassroomAudio
+var feel: GameFeel
+## This lesson's top three was cheered already (a podium shown again after a reconnect is not cheered twice).
+var _podium_cheered: bool = false
 
 
 func _ready() -> void:
@@ -188,6 +199,10 @@ func _ready() -> void:
 	_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_layer)
+	feel = GameFeel.new()
+	feel.name = "Feel"
+	add_child(feel)
+	feel.bind(_layer)
 	_teacher_bar = PanelContainer.new()
 	_teacher_bar.add_theme_stylebox_override(&"panel", _flat(PANEL, INK, 3))
 	_teacher_bar.position = Vector2(96, 337)
@@ -210,6 +225,8 @@ func _ready() -> void:
 func apply_safe_area(insets: Dictionary) -> void:
 	_safe_insets = insets
 	_layout_teacher_bar()
+	if feel != null:
+		feel.hud_bottom = _inset("top")
 	for fn: Callable in _layouts:
 		if fn.is_valid():
 			fn.call()
@@ -350,6 +367,9 @@ func pick(index: int) -> void:
 		if i != index:
 			_fade_tile(_tiles[i])
 	_send(&"answer")
+	feel.reduced_motion = reduced_motion(settings)
+	feel.play(GameFeel.Tier.SMALL, feel.get_global_transform().affine_inverse() * _tiles[index].get_global_rect().get_center(),
+			0, {"burst": false})
 	answer_chosen.emit(index)
 
 
@@ -514,6 +534,8 @@ func show_question(payload: Dictionary) -> void:
 		_score = 0
 		_rank_text = ""
 		_streak = 0
+		_podium_cheered = false
+		feel.miss()
 		audio.play(&"projector")
 	_show_question_frame(int(payload.get("read_ms", 0)), "Đọc câu hỏi…" if _round == 1 else "Đọc câu hỏi… Giơ tay sớm sẽ bị khóa 1 giây.")
 
@@ -679,6 +701,11 @@ func show_podium(payload: Dictionary) -> void:
 	panel.add_child(next)
 	_start_countdown(int(payload.get("ms", 0)), func(ms: int) -> String: return "%d giây" % ceili(ms / 1000.0))
 	_leave_hint()
+	var rank := int(payload.get("rank", 0))
+	if rank >= 1 and rank <= 3 and not _podium_cheered:
+		_podium_cheered = true
+		feel.reduced_motion = reduced_motion(settings)
+		feel.play(GameFeel.Tier.BIG, Vector2(320.0, 150.0), 0, {"title": TOP_TITLE, "line": TOP_LINE % rank})
 
 
 ## A podium row's look: a person's avatar_json ("look"; the defaults when an older server sends none), an NPC's from its
@@ -710,7 +737,13 @@ func show_reveal(payload: Dictionary) -> void:
 	_streak = int(payload.get("streak", 0))
 	_mode = &"wait"
 	var cue := reveal_cue(payload)
-	if not cue.is_empty():
+	if cue == &"ting":
+		feel.reduced_motion = reduced_motion(settings)
+		var right := feel.play(GameFeel.Tier.MEDIUM, POINTS_AT + Vector2(_inset("left"), _inset("top")),
+				int(payload.get("points", 0)), {"shake": false, "hit_stop": false, "sound": false})
+		audio.play(cue, float(right.pitch))
+	elif not cue.is_empty():
+		feel.miss()
 		audio.play(cue)
 	if int(payload.get("round", 1)) == 2:
 		_show_reveal_round2(payload)

@@ -3,6 +3,11 @@ extends Control
 ## Graduation (G12b; Figma 29 "Tốt nghiệp" 209:4224, half scale): a banner at the top ("TỐT NGHIỆP", the line, what
 ## went to the wardrobe) for SECONDS, and confetti over the room when it happened there. Confetti is drawn on the CPU,
 ## 2x4 px pieces in the palette falling and turning (like ShotFx's burst); no particle nodes. Presentation only.
+## GameFeel's big tier shows the same banner with its own title and line through announce(): no cap, no confetti of
+## its own, and a tap or a click puts it away early (`skipped`).
+
+## announce()'s banner was put away by a tap or a click before its time.
+signal skipped
 
 const SECONDS := 4.0
 const PIECES := 60
@@ -15,6 +20,10 @@ var _left := 0.0
 var _pieces: Array[Dictionary] = []
 var _banner: PanelContainer
 var _line: Label
+var _title: Label
+var _cap: TextureRect
+## announce()'s banner: a tap or a click puts it away.
+var _skippable: bool = false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -40,6 +49,7 @@ func _ready() -> void:
 	head.add_theme_constant_override(&"separation", 6)
 	rows.add_child(head)
 	var cap := TextureRect.new()
+	_cap = cap
 	cap.texture = OverheadLabels.BADGES[5]
 	cap.custom_minimum_size = Vector2(18, 18)
 	cap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -48,6 +58,7 @@ func _ready() -> void:
 	cap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	head.add_child(cap)
 	var title := Label.new()
+	_title = title
 	title.text = TITLE
 	title.theme_type_variation = &"OnlineHeading"
 	head.add_child(title)
@@ -65,6 +76,10 @@ func _ready() -> void:
 
 ## Shows the banner with `text`; with `confetti`, the pieces fall too (the graduate's own room).
 func celebrate(text: String, confetti: bool, mine: bool = false) -> void:
+	_title.text = TITLE
+	_cap.show()
+	_skippable = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line.text = text
 	(_banner.find_child("Subtitle", true, false) as Label).visible = mine
 	_pieces.clear()
@@ -78,8 +93,39 @@ func celebrate(text: String, confetti: bool, mine: bool = false) -> void:
 	set_process(true)
 
 
+## The banner with `title` and `line` for `seconds` (GameFeel's big tier): no cap, no subtitle, no confetti; a tap or
+## a click puts it away early.
+func announce(title: String, line: String, seconds: float) -> void:
+	_title.text = title
+	_line.text = line
+	_cap.hide()
+	(_banner.find_child("Subtitle", true, false) as Label).hide()
+	_pieces.clear()
+	_left = seconds
+	_skippable = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	show()
+	set_process(true)
+
+
+## Puts the banner away now.
+func skip() -> void:
+	_left = 0.0
+	_process(0.0)
+
+
 func piece_count() -> int:
 	return _pieces.size()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not _skippable:
+		return
+	if (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) or (event is InputEventScreenTouch
+			and (event as InputEventScreenTouch).pressed):
+		accept_event()
+		skip()
+		skipped.emit()
 
 
 func _process(delta: float) -> void:
@@ -91,6 +137,8 @@ func _process(delta: float) -> void:
 	if _left <= 0.0:
 		hide()
 		_pieces.clear()
+		_skippable = false
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		set_process(false)
 
 

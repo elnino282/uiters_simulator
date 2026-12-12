@@ -164,7 +164,14 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
 - Bi 12 px không đủ chỗ cho số: phân biệt bằng màu và dải sọc. Khay bi ở HUD cho thấy bi của mỗi nhóm (bi đã vào lỗ
   mờ đi), cũng không có số.
 - Phản hồi: bi trượt mượt giữa các tick, bóng đổ dưới bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo lực rồi
-  lao tới, rung nhẹ khi phá mạnh, bi vào lỗ chìm dần, chữ lớn khi phạm lỗi, khi chia nhóm và khi kết thúc.
+  lao tới, rung nhẹ khi phá mạnh, bi vào lỗ chìm dần, chữ lớn khi phạm lỗi, khi chia nhóm và khi thua.
+- Phản hồi chung (`GameFeel`, giống bóng bàn và Lớp học): bi cái chạm bi là mức nhỏ (vài tia, không rung); bi của chính
+  mình vào lỗ hợp lệ là mức vừa (bàn khựng 4 khung hình, rung nhẹ, "+1" bay lên phía trên lỗ, tiếng chuông cao dần một
+  nửa cung mỗi cú vào liên tiếp, tối đa 5 nấc; cú không vào bi nào của mình hay phạm lỗi thì về lại); thắng trận là mức
+  lớn (khựng 8 khung hình, pháo giấy, băng "CHIẾN THẮNG!" bấm để bỏ qua, nhạc thắng 2 giây, nhạc nền nhỏ đi 6 dB; màn
+  kết quả chờ băng và nhạc xong); thua là một tiếng nhẹ và câu "Ván sau nhé". Không rung khi đang ngắm; khựng chỉ dừng
+  hình vẽ của bàn, trận (và kết nối online) vẫn chạy. Bật "Giảm chuyển động (mọi môn)" thì không rung, không khựng, tia
+  và pháo giấy còn một nửa.
 - Âm thanh theo va chạm vật lý (`PoolAudio`, danh sách âm `pool_sounds.tres`): mỗi tick màn trận đưa các va chạm của
   lõi (`PoolSim.hits`) cho `PoolAudio`, nên đấu máy và online nghe như nhau. Va chạm càng mạnh càng to (theo căn bậc
   hai của lực, chênh tối đa 14 dB) và cao hơn một chút (3%); mỗi lần phát lệch cao độ ngẫu nhiên tới 3% và chọn một
@@ -185,7 +192,8 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
   `game/art_source/pool_sfx_papapley_v01/README.md`): gậy 4 biến thể, bi chạm bi 5 bản thu (mức mạnh, vừa, nhẹ dùng
   chung, khác nhau ở độ to và cao độ), băng 3, rơi lỗ 1; tiếng bi lăn lấy từ bản thu bi lăn, chỉ giữ dải 60–900 Hz,
   san đều độ to, lưu ở 11 kHz; tiếng phá bi 2 biến thể ghép từ các bản thu bi chạm bi. Các bản thu của cùng một kiểu
-  va chạm được chỉnh về cùng độ to (năng lượng 30 ms đầu), không phải cùng đỉnh. Tiếng lỗi, thắng, thua vẫn tổng hợp.
+  va chạm được chỉnh về cùng độ to (năng lượng 30 ms đầu), không phải cùng đỉnh. Tiếng lỗi, thắng, thua vẫn tổng hợp;
+  khi kết trận màn bida giờ phát nhạc thắng và tiếng thua của phản hồi chung thay cho `win` và `lose`.
   Các mức và lựa chọn trên dựa vào số đo, không phải bằng tai: chủ dự án nghe thử theo
   [PLAYTEST.md](PLAYTEST.md).
 - Chưa làm, chờ chủ dự án: khung Figma cho màn trận, bảng xoáy, thanh lực và HUD (kèm chốt màu nỉ, vì

@@ -131,7 +131,7 @@ thẳng, nhanh); các nhóm còn lại cần khung trình duyệt hiển thị s
 ## 7. Âm thanh
 
 Chỉ giữ phần trọng tâm: **tiếng vợt chạm bóng** (2 bản thu, to bằng nhau) và **tiếng bóng nảy bàn**. Không có tiếng
-lưới, tiếng sàn, tiếng báo điểm, tiếng kết trận hay âm nền. Phát theo va chạm của trận (`PingpongSim.hits`) bằng bộ
+lưới, tiếng sàn hay âm nền; tiếng ghi điểm, thắng và thua là của phản hồi chung (bên dưới). Phát theo va chạm của trận (`PingpongSim.hits`) bằng bộ
 phát của bida (`PoolAudio`) với danh sách `game/data/minigames/pingpong/pingpong_sounds.tres`: va chạm mạnh thì to và
 cao hơn, nghe lệch về bên bàn nơi nó xảy ra; tạm dừng thì im.
 
@@ -140,6 +140,13 @@ ngắn tiếng vang của phòng, bắt đầu và kết thúc ở 0, lưu khôn
 `game/art_source/pingpong_sfx_cc0_v01/README.md`. Chưa ai nghe thử: cách cắt và mức to chọn theo số đo. Hai bản thu
 của OpenGameArt chỉ có 8 kHz nên tiếng bàn hơi đục; bản Freesound là bản nghe thử MP3 của trang (file WAV gốc cần tài
 khoản Freesound).
+
+Phản hồi chung (`GameFeel`, giống bida và Lớp học): vợt chạm bóng là mức nhỏ (vài tia phía trên chỗ chạm, càng về
+cuối loạt đánh dài càng ít tia); mình ghi điểm là mức vừa (sân khựng 4 khung hình, rung nhẹ, "+1", tiếng chuông cao dần
+mỗi điểm liên tiếp, mất điểm thì về lại); thắng trận là mức lớn (khựng 8 khung hình, pháo giấy, băng bấm để bỏ qua,
+nhạc thắng 2 giây, nhạc nền nhỏ đi 6 dB; màn kết quả chờ băng và nhạc xong); thua là tiếng nhẹ và một câu động viên.
+Khựng chỉ dừng hình vẽ của sân, trận vẫn chạy. Bật "Giảm chuyển động (mọi môn)" thì không rung, không khựng, tia còn một
+nửa.
 
 ## 8. Chưa làm
 
