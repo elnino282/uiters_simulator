@@ -4,7 +4,8 @@
 # Start it through deploy/remote/*.sh.
 name: uiters
 
-# Every image is pinned by digest (the tag stays for readers); a digest is bumped by hand, on purpose (docs/DEPLOYMENT.md
+# Every image is pinned by digest (the tag stays for readers); a digest changes only by a merged pull request, which
+# Dependabot opens when an image has a new one (.github/dependabot.yml, docs/DEPLOYMENT.md
 # §1). Each container keeps at most 3 × 10 MB of logs (the privacy page promises 30 MB), whatever the daemon's default.
 # SEC-L8: every container runs without root, capabilities or new privileges, on a read-only root filesystem, with a
 # process limit; two networks keep the tunnel away from the game server: frontend (cloudflared, caddy) and backend

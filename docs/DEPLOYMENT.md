@@ -47,10 +47,12 @@ stack "uiters" (deploy/compose.yaml)
   (`deploy.resources.limits.pids`). Measured idle: server ≈ 49 MB,
   caddy ≈ 10 MB. `restart: unless-stopped`; health checks on both. Logs: `compose.yaml` sets the `local` driver with
   10 MB × 3 for every container (`x-logging`), whatever the daemon default; the privacy page promises at most 30 MB.
-- **Images are pinned by digest** (`<tag>@sha256:<index digest>`; the tag is for readers). A digest changes only when
-  someone bumps it on purpose: read the new index digest from the registry, edit `compose.yaml`, deploy. Refresh the
-  Debian digest of `server` regularly (at least whenever Debian publishes a new `bookworm-slim`): a trivy scan of the
-  pinned one found 16 HIGH CVEs that have fixes.
+- **Images are pinned by digest** (`<tag>@sha256:<index digest>`; the tag is for readers). A digest changes only by a
+  merged pull request: Dependabot (`.github/dependabot.yml`, every Monday) opens one when an image of `compose.yaml` has a
+  new digest or tag, and CI runs on it like on any other. Merging changes nothing live until the next deploy. Debian's
+  `bookworm-slim` image lags its security updates: on 2026-12-12 the newest one (the pinned digest) still had 16 HIGH
+  CVEs with fixed packages in Debian (glibc, util-linux, PAM), so the server image takes them only when Debian
+  publishes a new image.
 - **Client IP.** Caddy's `{client_ip}` (access log, `X-Real-IP` for the Discord callback) is `Cf-Connecting-Ip`, which
   Cloudflare overwrites on every request, read only from a private-range peer (the cloudflared container) in strict
   mode. `X-Forwarded-For`, whose left-most value a visitor can set, is not read. Without the header (staging over the
