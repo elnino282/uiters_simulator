@@ -2,11 +2,12 @@ class_name GoogleIdToken
 extends RefCounted
 ## Checks a Google ID token on the server (G3, PD-048) without calling Google: the JWT must be RS256, signed by one of
 ## Google's public keys (GoogleKeys, by `kid`), issued by Google for this game's OAuth client (`aud`), not expired, and
-## belong to a verified email. Any Google account may play (PD-100); is_uit() tells a UIT one apart. Pure functions; the
-## clock and keys are passed in.
+## belong to a verified email, and carry the `nonce` the server gave this connection (PD-109: a token taken from
+## another login cannot be replayed). Any Google account may play (PD-100); is_uit() tells a UIT one apart. Pure
+## functions; the clock, keys and nonce are passed in.
 
 enum Reason { NONE, MALFORMED, BAD_ALGORITHM, UNKNOWN_KEY, BAD_SIGNATURE, BAD_ISSUER, BAD_AUDIENCE, EXPIRED,
-		UNVERIFIED_EMAIL }
+		UNVERIFIED_EMAIL, BAD_NONCE }
 
 ## The Google Workspace domain of UIT's students.
 const DOMAIN := "gm.uit.edu.vn"
@@ -26,8 +27,9 @@ static func key_id(token: String) -> String:
 	return str(header.get("kid", "")) if header is Dictionary else ""
 
 
-## Checks `token` with `keys` (kid → CryptoKey) for `client_id` at unix time `now`. Returns {reason, claims}.
-static func verify(token: String, keys: Dictionary, client_id: String, now: float) -> Dictionary:
+## Checks `token` with `keys` (kid → CryptoKey) for `client_id` and `nonce` at unix time `now`. Returns {reason, claims}.
+## An empty `nonce` refuses every token.
+static func verify(token: String, keys: Dictionary, client_id: String, now: float, nonce: String) -> Dictionary:
 	var result := {"reason": Reason.MALFORMED, "claims": {}}
 	var parts := token.split(".")
 	if parts.size() != 3:
@@ -56,6 +58,8 @@ static func verify(token: String, keys: Dictionary, client_id: String, now: floa
 		return _fail(result, Reason.EXPIRED)
 	if claims.get("email_verified", false) != true:
 		return _fail(result, Reason.UNVERIFIED_EMAIL)
+	if nonce.is_empty() or str(claims.get("nonce", "")) != nonce:
+		return _fail(result, Reason.BAD_NONCE)
 	return _fail(result, Reason.NONE)
 
 

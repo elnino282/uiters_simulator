@@ -33,14 +33,17 @@ class UitersSignIn(godot: Godot) : GodotPlugin(godot) {
         SignalInfo(FAILED, String::class.java),
     )
 
-    /** Opens Google's account sheet. [webClientId] is the server's OAuth Web client: the ID token is issued for it. */
+    /**
+     * Opens Google's account sheet. [webClientId] is the server's OAuth Web client: the ID token is issued for it and
+     * carries [nonce], the one the server gave this connection (PD-109).
+     */
     @UsedByGodot
-    fun signIn(webClientId: String) {
+    fun signIn(webClientId: String, nonce: String) {
         val host = activity ?: return emitSignal(FAILED, UNAVAILABLE)
         runOnUiThread {
             try {
                 val request = GetCredentialRequest.Builder()
-                    .addCredentialOption(GetSignInWithGoogleOption.Builder(webClientId).build())
+                    .addCredentialOption(GetSignInWithGoogleOption.Builder(webClientId).setNonce(nonce).build())
                     .build()
                 CredentialManager.create(host)
                     .getCredentialAsync(host, request, null, ContextCompat.getMainExecutor(host), SignInCallback())

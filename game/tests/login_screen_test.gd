@@ -54,7 +54,7 @@ func _test_screen() -> void:
 	var settings_asked := record(screen.settings_requested)
 	var devs := record(screen.dev_login_requested)
 
-	screen.open(true, "", "Lan", false)
+	screen.open(true, "", "", "Lan", false)
 	await ticks(2)
 	var dev_name := screen.get_node("%DevName") as LineEdit
 	check(screen.visible and (screen.get_node("%DevRow") as Control).visible, "Desktop + dev server: the name row shows")
@@ -99,13 +99,13 @@ func _test_screen() -> void:
 	screen.show_refusal(LoginRules.Refusal.ALREADY_ONLINE)
 	check(not (screen.get_node("%DevLogin") as Button).disabled and screen.status_text() == LoginRules.refusal_text(LoginRules.Refusal.ALREADY_ONLINE), "A refusal is shown and the button comes back")
 
-	screen.open(false, "", "", false)
+	screen.open(false, "", "", "", false)
 	await ticks(1)
 	check(not (screen.get_node("%DevRow") as Control).visible and screen.status_text() == LoginScreen.WEB_ONLY, "Desktop without dev login says Google is Web only")
-	screen.open(false, "", "", true)
+	screen.open(false, "", "", "", true)
 	await ticks(1)
 	check((screen.get_node("%Google") as Control).visible and screen.status_text() == LoginScreen.NO_CLIENT_ID, "Web without a client ID says so")
-	screen.open(false, "abc.apps.googleusercontent.com", "", true)
+	screen.open(false, "abc.apps.googleusercontent.com", "nonce-1", "", true)
 	await ticks(1)
 	check((screen.get_node("%Google") as Control).visible and screen.status_text().is_empty(), "Web with a client ID shows the Google slot")
 	check(not (screen.get_node("%Status") as Control).visible, "An empty status takes no room")
@@ -125,6 +125,8 @@ func _test_screen() -> void:
 	screen._sign_in = fake
 	(screen.get_node("%Google") as Button).pressed.emit()
 	check_eq(fake.prompts, 1, "Web: pressing the Google slot with a key asks Google for its account chooser")
+	screen._place_google_button()
+	check_eq(fake.shown, [["abc.apps.googleusercontent.com", "nonce-1"]], "Google's button is drawn for the client and the connection's nonce (PD-109)")
 	screen._sign_in = page_sign_in
 	fake.free()
 	screen.close()
@@ -244,7 +246,7 @@ func _test_connected_in_dialogue() -> void:
 	var modes := game.gameplay.modes
 	check(modes.request(ModeController.Mode.DIALOGUE), "A dialogue holds the controls")
 	game.net.connected.emit()
-	game.login_screen.open(true, "", "Lan", false)
+	game.login_screen.open(true, "", "", "Lan", false)
 	await ticks(1)
 	check_eq(modes.current(), ModeController.Mode.DIALOGUE, "Connecting does not take them from the dialogue")
 	modes.release(ModeController.Mode.DIALOGUE)
@@ -270,8 +272,11 @@ class FakeWebSignIn extends GoogleSignInWeb:
 	func is_available() -> bool:
 		return true
 
-	func show_button(_client_id: String, _control: Control) -> void:
-		pass
+	## The [client_id, nonce] of each show_button().
+	var shown: Array = []
+
+	func show_button(client_id: String, nonce: String, _control: Control) -> void:
+		shown.append([client_id, nonce])
 
 	func hide_button() -> void:
 		pass

@@ -44,7 +44,7 @@ func _ready() -> void:
 	private_panel.show_room("K7F2QA", 8)
 	shared_panel.show_room(RoomRules.PUBLIC_CODE, 12)
 	# G3: the login screen as a development server shows it on desktop.
-	login_screen.open(true, "", "Nguyễn Văn A", false)
+	login_screen.open(true, "", "", "Nguyễn Văn A", false)
 	login_screen.get_viewport().gui_release_focus()
 	# G4: the character creator (Figma 56:85), below the online row.
 	character_screen.open("Nguyễn Văn A", &"major_se")
