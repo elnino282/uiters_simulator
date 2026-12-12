@@ -14,6 +14,7 @@ const GONE_FORMAT := "%s không còn trong phòng"
 const REQUEST_SENT := "Đã gửi lời mời kết bạn tới %s"
 const HIDDEN_FORMAT := "Đã ẩn tin nhắn của %s"
 const SHOWN_FORMAT := "Đã hiện lại tin nhắn của %s"
+const DISCORD_COPIED := "Đã chép tên Discord %s"
 
 var _net: NetClient
 var _picker: PlayerPicker
@@ -45,6 +46,7 @@ func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, c
 			if _meet_peer == _picker.current:
 				_card.open_meet()
 			_meet_peer = 0)
+	card.discord_copied.connect(func(discord_name: String) -> void: toast.show_message(DISCORD_COPIED % discord_name))
 	card.friend_requested.connect(func(display_name: String) -> void:
 		if net.friends != null and not display_name.is_empty():
 			net.friends.send_request(display_name)

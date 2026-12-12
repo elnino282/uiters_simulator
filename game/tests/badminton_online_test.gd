@@ -4,12 +4,13 @@ extends SceneTreeTest
 ## badminton court and only for a known kind of match; a second member joins, only the host starts, both get their
 ## seats and a first snapshot, the court is then busy, and nothing of it reaches the room's basketball NetMatch. The
 ## player's masks move it on the server and the snapshots answer them. A finished match is saved as "badminton",
-## unrated, gives ĐRL, and both get the result. Rời trận and a lost connection are a loss at once. A match that cannot
+## unrated, gives ĐRL, and both get the result. Rời trận is a loss at once; a lost connection holds the seat and the
+## account's next connection gets it back (NET-04), and only a hold that runs out loses the match. A match that cannot
 ## be saved says so. In the shell: Bạn bè 1v1 is open, shows the lobby with badminton's words, the host's Bắt đầu
 ## starts the match on screen, the view follows the server, the pause does not stop it, the result says it was saved
-## and Đấu lại leads back to the lobby; a connection lost in the lobby leads to Kiểu đấu, one lost in a match to the
-## card that says the match is over, and the same once the player goes on offline instead (Xem thử trường); someone who
-## joins second plays the right half.
+## and Đấu lại leads back to the lobby; a connection lost in the lobby leads to Kiểu đấu, one lost in a match brings the
+## match back when the room is joined again, or the card that says how it ended once the hold ran out; going on
+## offline instead (Xem thử trường) shows that card at once; someone who joins second plays the right half.
 
 const COURT := &"loc_badminton_court_1"
 const COURT_AT := Vector2(-2081, -1992)
@@ -44,7 +45,7 @@ func run_tests() -> void:
 	await _test_shell_connection()
 	await _test_shell_offline()
 	await _test_missed_result()
-	await _test_dropping_is_a_loss()
+	await _test_dropping_holds_the_seat()
 	NetTestSupport.cleanup(server, clients.values())
 	await ticks(2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -64,6 +65,10 @@ func _peer(key: String) -> int:
 
 func _account(key: String) -> int:
 	return server.login.account_of(_peer(key))
+
+
+func _heard(key: String, kind: StringName, seat: int, since: int = 0) -> bool:
+	return events[key].slice(since).any(func(row: Array) -> bool: return row[1] == kind and row[2] == seat)
 
 
 func _wait(condition: Callable) -> bool:
@@ -374,16 +379,36 @@ func _test_shell_connection() -> void:
 	(badminton.screen.get_node("%Start") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return badminton.screen is BadmintonVersusScreen), "A match starts")
 	var screen := badminton.screen as BadmintonVersusScreen
+	var mine := found.seat_of(peer_of.call())
 	var count := results["A"].size()
+	var heard := events["A"].size()
 	server.api.multiplayer_peer.disconnect_peer(peer_of.call())
-	check(await _wait(func() -> bool: return results["A"].size() > count) and int(results["A"].back()[0].winner) == 1 and results["A"].back()[0].forfeit, "The connection drops: the other wins by forfeit at once")
+	await _wait(func() -> bool: return game.connection.is_resuming())
+	check(found.phase == BadmintonServerMatch.Phase.PLAYING and found.people().size() == 1, "The connection drops: the server holds the seat (NET-04)")
 	check(badminton.screen == screen, "The match stays on screen under the connection screen")
-	check(await _wait(func() -> bool: return screen.gone), "Back in the room a card says the match is over")
-	check(not badminton.is_online_match() and (screen._pause_menu.get_node("%Leave") as Button).visible and not (screen._pause_menu.get_node("%Resume") as Button).visible, "with only Về sân")
-	var note := screen._pause_menu.get_node("%OnlineNote") as Label
+	check(await _wait(func() -> bool: return found.people().size() == 2), "Back in the room the player has the seat again")
+	check(await _wait(func() -> bool: return badminton.screen is BadmintonVersusScreen and badminton.screen != screen), "and the match is on screen as the server has it")
+	var back := badminton.screen as BadmintonVersusScreen
+	check(back.client.my_seat == mine and badminton.is_online_match() and not back.gone and back.page == BadmintonScreen.Page.LIVE,
+			"on the same seat, live")
+	check(_heard("A", &"away", mine, heard) and await _wait(func() -> bool: return _heard("A", &"back", mine, heard)),
+			"The other player was told it was away and is back")
+	check_eq(results["A"].size(), count, "Nobody has lost")
+	await ticks(int(BadmintonWiring.RESUME_SECONDS * 60.0) + 30)
+	check(badminton.screen == back and not back.gone, "It is not taken for a match that ended")
+	# The match ends while the player is away: back in the room a card says how.
+	server.api.multiplayer_peer.disconnect_peer(peer_of.call())
+	await _wait(func() -> bool: return game.connection.is_resuming())
+	found.seats[mine].away = BadmintonServerMatch.REJOIN_TICKS - 5
+	check(await _wait(func() -> bool: return results["A"].size() > count) and int(results["A"].back()[0].winner) == 1 - mine and results["A"].back()[0].forfeit,
+			"Away for longer than the hold: the other wins by forfeit")
+	check(badminton.screen == back, "The match stays on screen under the connection screen")
+	check(await _wait(func() -> bool: return back.gone), "Back in the room a card says the match is over")
+	check(not badminton.is_online_match() and (back._pause_menu.get_node("%Leave") as Button).visible and not (back._pause_menu.get_node("%Resume") as Button).visible, "with only Về sân")
+	var note := back._pause_menu.get_node("%OnlineNote") as Label
 	check(await _wait(func() -> bool: return note.text == BadmintonWiring.MISSED_FORFEIT), "and, once the server told the result, that the match was lost by the lost connection (%s)" % note.text)
-	check(badminton.screen == screen and screen.gone and (screen._pause_menu.get_node("%Leave") as Button).text == VersusPause.TO_COURT, "on the same card")
-	(screen._pause_menu.get_node("%Leave") as Button).pressed.emit()
+	check(badminton.screen == back and back.gone and (back._pause_menu.get_node("%Leave") as Button).text == VersusPause.TO_COURT, "on the same card")
+	(back._pause_menu.get_node("%Leave") as Button).pressed.emit()
 	check(not badminton.is_open() and game.gameplay.modes.is_exploring(), "which leads back to the campus")
 	game.queue_free()
 	await ticks(5)
@@ -447,13 +472,17 @@ func _test_missed_result() -> void:
 	found = await _start("A", "C")
 	count = results["A"].size()
 	matches.peer_left(_peer("C"), true)
-	check(await _wait(func() -> bool: return results["A"].size() > count) and matches._missed.has(account), "A connection that ends keeps the result for that account")
+	await ticks(10)
+	check(found.phase == BadmintonServerMatch.Phase.PLAYING and results["A"].size() == count, "A connection that ends holds the seat: no result yet")
+	found.seats[1].away = BadmintonServerMatch.REJOIN_TICKS - 5
+	check(await _wait(func() -> bool: return results["A"].size() > count) and matches._missed.has(account), "Once the hold runs out the result is kept for that account")
 	var kept: Dictionary = matches._missed[account].result
 	check(bool(kept.missed) and bool(kept.forfeit) and int(kept.winner) == 0 and int(kept.my_team) == 1, "marked as missed, with the loss by forfeit (%s)" % kept)
 	matches.member_ready(_peer("C"), account, "ELSEWHERE")
 	check(not matches._missed.has(account), "Back in another room: it is forgotten, not told")
 	found = await _start("A", "C")
 	matches.peer_left(_peer("C"), true)
+	found.seats[1].away = BadmintonServerMatch.REJOIN_TICKS - 5
 	await _wait(func() -> bool: return matches._missed.has(account))
 	var now := int(matches.clock.call())
 	matches.clock = func() -> int: return now + ServerBadmintonMatches.MISSED_SECONDS + 1
@@ -464,16 +493,33 @@ func _test_missed_result() -> void:
 	matches.clock = func() -> int: return now
 	found = await _start("A", "C")
 	matches.peer_left(_peer("C"), true)
+	found.seats[1].away = BadmintonServerMatch.REJOIN_TICKS - 5
 	await _wait(func() -> bool: return matches._missed.has(account))
 	matches.member_ready(_peer("C"), account, "UIT")
 	check(await _wait(func() -> bool: return results["C"].size() > told) and bool(results["C"].back()[0].get("missed", false)), "In time, in the same room: the result is told once")
 	matches.clock = func() -> int: return int(Time.get_unix_time_from_system())
 
 
-func _test_dropping_is_a_loss() -> void:
+## NET-04 with a real connection: the seat waits for the account, the other player is told, and the account's next
+## connection is put back into the match.
+func _test_dropping_holds_the_seat() -> void:
 	var count := results["A"].size()
 	var found := await _start("A", "C")
+	var account := _account("C")
+	var heard := events["A"].size()
 	server.api.multiplayer_peer.disconnect_peer(_peer("C"))
-	check(await _wait(func() -> bool: return results["A"].size() > count), "A player whose connection ends has lost")
-	check(int(results["A"].back()[0].winner) == 0 and results["A"].back()[0].forfeit and found.phase == BadmintonServerMatch.Phase.ENDED, "by forfeit, at once: nobody takes the seat or comes back to it")
+	check(await _wait(func() -> bool: return found.people().size() == 1), "C's connection ends in a match")
+	check(found.phase == BadmintonServerMatch.Phase.PLAYING and int(found.slots[1].account_id) == account
+			and server.match_hub.badminton.match_at("UIT", COURT) == found, "Its seat waits for the account; the court stays busy")
+	check(await _wait(func() -> bool: return _heard("A", &"away", 1, heard)), "The other player is told who is away")
+	check_eq(results["A"].size(), count, "Nobody has lost")
+	(clients["C"].holder as Node).free()
+	check(await _connect("C", "Gia Huy"), "C logs in again and joins the room")
+	check(await _wait(func() -> bool: return starts["C"].size() == 1), "and is put back into the match")
+	var info: Dictionary = starts["C"][0][0]
+	check(bool(info.resumed) and int(info.seat) == 1 and found.seat_of(_peer("C")) == 1 and found.people().size() == 2, "in its own seat")
+	check(await _wait(func() -> bool: return _heard("A", &"back", 1, heard)), "The other player is told it is back")
+	check(await _wait(func() -> bool: return snapshots["C"].size() > 2), "and the snapshots reach the new connection")
+	_bd("C").leave()
+	check(await _wait(func() -> bool: return results["A"].size() > count) and int(results["A"].back()[0].winner) == 0, "Rời trận after that is a loss as before")
 	check(server.match_hub.badminton.match_at("UIT", COURT) == null, "The court is free")

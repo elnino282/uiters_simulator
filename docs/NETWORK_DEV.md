@@ -16,25 +16,39 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   handshake and the protocol hello 10 s each (Godot's default of 3 s stays on the server). Running `main.tscn` directly
   and every test suite stay offline. Without a server the **connection screen** opens ("Không kết nối được máy chủ"):
   **Thử lại** connects again, **Xem thử trường (không lưu)** lets the player walk the campus with "Ngoại tuyến" in the
-  room's place. The same screen opens when an open connection drops. A player who was logged in and in a room is then
-  put back without asking: the screen says "Đang kết nối lại… (lần n/4)" while the game connects again (after 1, 2, 4
-  and 8 seconds), logs in again (with the session token the server issued after a Google login, kept in memory; a dev login keeps its
+  room's place. The same screen opens when an open connection drops, or goes silent: the server sends each logged-in
+  player a keepalive every 5 s (`NetServer.KEEPALIVE_SECONDS`, protocol 21), and a client that hears none for 15 s
+  (`NetClient.SILENCE_SECONDS`) while the game loop runs closes the connection (NET-13). A player who was logged in and in a room is then
+  put back without asking: the screen counts down "Kết nối lại sau n giây… (lần k/8)" while the game connects again
+  (after 1, 2, 4, 8, 15, 30, 30 and 30 seconds, two minutes in all, so that a server restart or a deploy is ridden out;
+  NET-08; on the Web the browser's `online` event tries at once), logs in again (with the session token the server issued after a Google login, kept in memory; a dev login keeps its
   name) and joins the same room (a
-  private room by its code, the shared room wherever there is a place). A private room whose last member's connection
+  private room by its code; the shared room it was in, `UIT2` included, for 30 s while that has a place, NET-12, then
+  wherever there is one). A private room whose last member's connection
   ended stays open for 60 s, so that member can come back to it. A player inside a building stays on its floor where it
   stood: the client keeps the level, sends it again on joining, and the server takes the first position reported there
   (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
-  screen or the room screen takes over (the room screen says why); after the fourth failed attempt Thử lại is the
-  player's again.
+  screen or the room screen takes over (the room screen says why). After the eighth failed attempt Thử lại is the
+  player's again, and picks the session up the same way (same room, floor and place).
+- **One place per account** (NET-07, protocol 21): a login of an account that is online on another connection takes
+  the session over. The server tells the old client (`NetLobby._taken_over`), cleans it up as a lost connection (the
+  minigame round, the badminton, pool and classroom seats and the shared room are held as after a drop, and the new
+  connection gets them back) and closes it 2 s later (`NetServer.TAKE_OVER_CLOSE_SECONDS`; the client closes it on the
+  notice). The old client shows "Tài khoản vừa vào ở nơi khác" and does not connect again by itself (no retry
+  schedule, no `online` event, no level change): only its Thử lại takes the session back, so two tabs never take it
+  from each other on their own. The client still tries a login again on ALREADY_ONLINE ("Phiên trước của bạn chưa
+  đóng, đang thử lại…"), which this server no longer sends.
 - **Login** (G3): after **Bắt đầu** the login screen opens before the room screen. The Web build and the
   `Android Hosted` app sign in with any Google account (PD-100). A desktop build cannot show Google's sign-in, so it logs in with a
   name, and only on a server started with `--dev-login`. The server keeps one account per Google account in SQLite
-  (`players`); the name typed on the room screen is saved to it. One window per account at a time.
+  (`players`); the name typed on the room screen is saved to it. One window per account at a time (the newest one).
 - **Rooms** (G2b): once logged in, the **room screen** (Chọn phòng) opens (ONB-02: not for a new account, which goes
   from the character creator into UIT, nor for a remembered login, which goes back into its last room): type a display name (2–16 characters,
   remembered in `user://settings.cfg`), then **Vào phòng** (the shared room UIT), **Vào phòng bạn** with a 6-character
   code, or **Tạo mã phòng** for a new private room. At most 20 players per room; when the shared room is full the
-  next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. A player whose name
+  next player lands in "Phòng UIT chung 2" (`UIT2`, then `UIT3`…), which closes when it empties. A player whose
+  connection ended in one of them and who asks for the shared room within 30 s goes back to that one while it has a
+  place (`NetServer.ROOM_HOLD_SECONDS`, NET-12); it holds no place against others. A player whose name
   someone in UIT already has (case and look-alike letters ignored) lands in `UIT2` the same way; a private room refuses
   it with "Tên đã có người dùng trong phòng". The joined room shows top-left
   ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
@@ -262,13 +276,17 @@ covers privacy and blocking between three players, and the two-player demo of `P
    - **Pause:** Esc opens the pause; the other window sees the match run on and the paused player stand still.
 5. End of the match: both windows show the result with "Máy chủ đã nhận kết quả". Đấu lại leads back to the court's
    lobby, where the first to press waits for the other.
-6. Leaving: press Esc → Rời trận (xử thua) in one window, or close it. The other window reads "… đã rời trận · bạn
-   thắng" and then shows the result as a win. Nobody is put back into a match: a window that lost its connection shows
-   "Trận đã kết thúc" with Về sân when it is back in the room. The server keeps that match's result for the account
-   for 120 seconds (`ServerBadmintonMatches.MISSED_SECONDS`) and sends it (`ended`, marked `missed`) when the account
-   is back in the same room: the card then reads "Bạn bị xử thua vì mất kết nối". Without it (too late, another room)
-   the card keeps "lúc bạn mất kết nối".
-7. A third player at that court who picks Bạn bè 1v1 during the match is told "Sân đang có trận".
+6. Leaving: press Esc → Rời trận (xử thua) in one window. The other window reads "… đã rời trận · bạn thắng" and then
+   shows the result as a win.
+7. Dropping out (NET-04): cut one window's connection for 5 s in the middle of a rally (stop the server's port with a
+   firewall rule, or close the window and log in again). The court stands still in both, the other window reads "Đối
+   thủ mất kết nối · chờ N giây" counting down from 30; once the window is back in the room it is put back into the
+   match on its own half, with the same score, and play goes on. Away for more than 30 s
+   (`BadmintonServerMatch.REJOIN_TICKS`) it has lost; the server keeps that match's result for the account for 120
+   seconds (`ServerBadmintonMatches.MISSED_SECONDS`) and sends it (`ended`, marked `missed`) when the account is back
+   in the same room: the card "Trận đã kết thúc" then reads "Bạn bị xử thua vì mất kết nối". Without it (too late,
+   another room) the card keeps "lúc bạn mất kết nối".
+8. A third player at that court who picks Bạn bè 1v1 during the match is told "Sân đang có trận".
 
 ### 5c. Online pool on one machine (PD-103)
 
@@ -424,7 +442,10 @@ It prints `NetServer: discord_link: on, HTTP callback port 9081`. Point a client
 4. Close and reopen the game: the row still shows the link, with no new toast.
 5. **Ngắt kết nối**, then again to confirm: "Chưa kết nối" and a toast.
 6. **Kết nối**, then **Hủy**, then approve on Discord anyway: the tab says the link was cancelled; nothing is linked.
-7. **Tham gia** (Cộng đồng card) opens the community invite; it does not link anything.
+7. **Tham gia** (Cộng đồng card) opens the community invite; it does not link anything. So do the title screen's
+   **Discord** button and Bạn bè's **Mở Discord**.
+8. Two windows that are friends, in one room. Window 1: **Thẻ SV → Discord → Bạn bè thấy → Bật**. Window 2 clicks
+   window 1's player: the card shows `@name` with **Chép**. **Tắt** in window 1, click again: the line is gone. A third window that is not a friend never sees it.
 
 Troubleshooting:
 
@@ -436,4 +457,4 @@ Troubleshooting:
 | Nothing opens on Kết nối | The browser blocked the pop-up: press **Mở lại trang Discord** |
 | "Phiên liên kết đã hết hạn hoặc đã được dùng" | More than 10 minutes, a newer request, Hủy, a server restart, or the tab was reloaded |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 19 (PD-082): reload the page |
+| The game asks to reload for a new version | An older Web build against protocol 21 (PD-082): reload the page |

@@ -10,7 +10,8 @@ extends Node
 ## the campus, which places it. Chat (G2c) goes through ServerChat:
 ## checked, filtered and sent to the sender's room only, with system lines when a player joins or leaves a room.
 ## Accounts (G3): a peer must log in (ServerLogin: Google ID token, or a name with `--dev-login`) before it may join;
-## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account.
+## accounts live in SQLite (AccountStore, `--db`), and the name a player joins with is saved to the account. A login of
+## an account that is online elsewhere takes the session over (NET-07, _take_over).
 ## Progress (G5): ServerProgress keeps each player's first-quest progress and items, replaying the quest events the
 ## clients report; a look it changes (lanyard, polo) is set on the player's node, which sends it to the room. A player
 ## inside an interior is `away`: hidden for the others. Shared interiors (G7, PD-050): in a level listed in
@@ -40,6 +41,14 @@ const SPAWN := Vector2(-4, 70)
 ## Seconds between WebSocket pings to each client (G11): proxies such as Cloudflare close a connection that stays
 ## silent for about 100 s, which happens on the login and room screens and in private interiors.
 const HEARTBEAT_INTERVAL := 30.0
+## Seconds between two keepalives to each logged-in player (NET-13): the browser answers the pings above itself, so a
+## client hears nothing of them; the keepalive tells it the link still works (NetClient.SILENCE_SECONDS).
+const KEEPALIVE_SECONDS := 5.0
+## Seconds an account whose connection ended in a shared room ("UIT2"…) is sent back to that room when it asks for the
+## shared room, while the room has a place for it (NET-12), so that a short drop does not move it to "UIT".
+const ROOM_HOLD_SECONDS := 30.0
+## Seconds a connection whose session another login took over stays open for the notice to arrive (NET-07, _take_over).
+const TAKE_OVER_CLOSE_SECONDS := 2.0
 
 @export var lobby: NetLobby
 ## 0 reads the port from the command line (NetConfig).
@@ -49,7 +58,8 @@ const HEARTBEAT_INTERVAL := 30.0
 ## Players per room (tests lower it).
 @export var max_players: int = RoomRules.MAX_PLAYERS
 ## Seconds an emptied private room stays open after its last member's connection ended: the client connects again,
-## logs in again and joins the same code within about 25 s (ConnectionWiring); a friend may come in meanwhile too.
+## logs in again and joins the same code (ConnectionWiring, which tries for about two minutes); a friend may come in
+## meanwhile too.
 @export var empty_room_grace: float = 60.0
 ## How many shared rooms ("UIT", "UIT2"…) may be open at once.
 @export var max_public_rooms: int = RoomRules.MAX_PUBLIC_ROOMS
@@ -125,6 +135,13 @@ var class_demo: bool = false
 var dev_mssv: String = ""
 ## Where each member inside an interior left the campus.
 var _campus_position: Dictionary[int, Vector2] = {}
+## Peers whose session a new login took over (NET-07): already cleaned up while their connection closes.
+var _taken_over: Dictionary[int, bool] = {}
+## Account → {code, until: uptime}: the shared room its connection ended in (ROOM_HOLD_SECONDS).
+var _room_holds: Dictionary[int, Dictionary] = {}
+## Seconds (tests replace it), and when the last keepalive went out.
+var uptime: Callable = RemotePlayer.now
+var _keepalive_at := -INF
 
 
 func _ready() -> void:
@@ -172,6 +189,7 @@ func start() -> Error:
 	login = ServerLogin.new(lobby, accounts, google_keys, dev_login, client_id)
 	login.dev_mssv = dev_mssv
 	login.blocked_words = chat.words
+	login.take_over = _take_over
 	var defs: Array[ItemDefinition] = items if not items.is_empty() else (item_catalog.items if item_catalog != null else ([] as Array[ItemDefinition]))
 	progress = ServerProgress.new(lobby, accounts, login, quests, defs)
 	login.progress = progress
@@ -193,6 +211,7 @@ func start() -> Error:
 	classroom.scores = scores
 	classroom.demo = class_demo
 	classroom.avatar_of = login.avatar_of
+	classroom.account_of = login.account_of
 	daily.extra_title = classroom.champion_title
 	if not get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.connect(classroom.tick)
@@ -251,6 +270,8 @@ func start() -> Error:
 	cleanup = ServerCleanup.new(accounts)
 	if not get_tree().physics_frame.is_connected(cleanup.tick):
 		get_tree().physics_frame.connect(cleanup.tick)
+	if not get_tree().physics_frame.is_connected(keepalive_tick):
+		get_tree().physics_frame.connect(keepalive_tick)
 	_start_discord()
 	_start_maintenance()
 	lobby.login_requested.connect(_on_login_requested)
@@ -289,6 +310,8 @@ func stop() -> void:
 		get_tree().physics_frame.disconnect(moderation.tick)
 	if cleanup != null and get_tree().physics_frame.is_connected(cleanup.tick):
 		get_tree().physics_frame.disconnect(cleanup.tick)
+	if get_tree().physics_frame.is_connected(keepalive_tick):
+		get_tree().physics_frame.disconnect(keepalive_tick)
 	if discord != null and get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.disconnect(discord.tick)
 	if http != null:
@@ -300,6 +323,21 @@ func stop() -> void:
 
 func _exit_tree() -> void:
 	stop()
+
+
+## Every KEEPALIVE_SECONDS, on `physics_frame`: a keepalive to each logged-in player (NET-13).
+func keepalive_tick() -> void:
+	var now := float(uptime.call())
+	if not keepalive_due(now - _keepalive_at):
+		return
+	_keepalive_at = now
+	for peer in login.logged_in_peers():
+		lobby.send_keepalive(peer)
+
+
+## True when `seconds` have gone by since the last keepalive.
+static func keepalive_due(seconds: float) -> bool:
+	return seconds >= KEEPALIVE_SECONDS
 
 
 ## The members of room `code`, in join order.
@@ -349,6 +387,26 @@ func _on_peer_connected(peer_id: int) -> void:
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
+	if not _taken_over.erase(peer_id):
+		_clean_up(peer_id)
+
+
+## The account of `old_peer` logged in again on another connection (NET-07): the old client is told, so that it does not
+## connect again by itself, and cleaned up as a lost connection, so that the new one gets the round, seats and room held
+## for it. The old client closes its connection on the notice; the server closes it TAKE_OVER_CLOSE_SECONDS later (a
+## connection closed at once may lose the notice on its way: a client drops what it has not read when it sees the close).
+func _take_over(old_peer: int) -> void:
+	lobby.send_taken_over(old_peer)
+	_clean_up(old_peer)
+	_taken_over[old_peer] = true
+	var closing := api
+	get_tree().create_timer(TAKE_OVER_CLOSE_SECONDS).timeout.connect(func() -> void:
+		if api == closing and api.get_peers().has(old_peer):
+			api.multiplayer_peer.disconnect_peer(old_peer))
+
+
+## What a peer whose connection ended leaves behind: its room as a drop, its login and what it waited for.
+func _clean_up(peer_id: int) -> void:
 	var account := login.account_of(peer_id)
 	_leave(peer_id, true)
 	_names.erase(peer_id)
@@ -378,6 +436,7 @@ func _start_discord() -> void:
 	lobby.discord_link_requested.connect(discord.request_link)
 	lobby.discord_cancel_requested.connect(discord.cancel)
 	lobby.discord_unlink_requested.connect(discord.unlink)
+	lobby.discord_visibility_requested.connect(discord.set_visible)
 	if not get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.connect(discord.tick)
 	if http_port > 0:
@@ -421,7 +480,10 @@ func check_maintenance() -> void:
 
 
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
-	await login.login(peer_id, kind, value, func() -> bool: return api != null and api.get_peers().has(peer_id))
+	var refusal: LoginRules.Refusal = await login.login(peer_id, kind, value,
+			func() -> bool: return api != null and api.get_peers().has(peer_id))
+	if refusal == LoginRules.Refusal.NONE:
+		scores.resume(peer_id)  # a round left open by a lost connection (NET-06)
 
 
 ## Logout (PD-088): the session is deleted and the player leaves its room as a leave, not a drop (an emptied private
@@ -454,7 +516,7 @@ func _on_account_deletion_requested(peer_id: int) -> void:
 ## Who is in the shared room the peer would join now (the first one with a free place).
 func _on_rooms_requested(peer_id: int) -> void:
 	var names := PackedStringArray()
-	var code := _public_room_for(peer_id)
+	var code := _shared_room_for(peer_id)
 	for member in members(code if not code.is_empty() else RoomRules.PUBLIC_CODE):
 		names.append(_names[member])
 	lobby.send_room_info(peer_id, names.size(), names)
@@ -466,10 +528,24 @@ func _on_rooms_requested(peer_id: int) -> void:
 func _public_room_for(peer_id: int, name: String = "") -> String:
 	for number in range(1, max_public_rooms + 1):
 		var code := RoomRules.public_code(number)
-		var others := members(code).filter(func(member: int) -> bool: return member != peer_id)
-		if others.size() < max_players and (name.is_empty() or not RoomRules.is_taken(name, _names_of(others))):
+		if _has_place(code, peer_id, name):
 			return code
 	return ""
+
+
+## The shared room the peer joins: the one its account's connection ended in less than ROOM_HOLD_SECONDS ago, while it
+## has a place (NET-12), or else the first with one (_public_room_for).
+func _shared_room_for(peer_id: int, name: String = "") -> String:
+	var held: Dictionary = _room_holds.get(login.account_of(peer_id), {})
+	if not held.is_empty() and float(uptime.call()) <= float(held.until) and _has_place(str(held.code), peer_id, name):
+		return str(held.code)
+	return _public_room_for(peer_id, name)
+
+
+## Room `code` has a place for the peer and, given its `name`, no other member with that name.
+func _has_place(code: String, peer_id: int, name: String) -> bool:
+	var others := members(code).filter(func(member: int) -> bool: return member != peer_id)
+	return others.size() < max_players and (name.is_empty() or not RoomRules.is_taken(name, _names_of(others)))
 
 
 func _names_of(peers: Array) -> PackedStringArray:
@@ -503,7 +579,7 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 	else:
 		# The shared room: "UIT", or the first of its overflow rooms with a free place and the name free (opened when
 		# needed).
-		var free := _public_room_for(peer_id, name)
+		var free := _shared_room_for(peer_id, name)
 		if RoomRules.is_valid_name(name) and not free.is_empty():
 			target = free
 			_open_room(target)
@@ -517,6 +593,7 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		return
 	_leave(peer_id)
 	_closing.erase(target)
+	_room_holds.erase(login.account_of(peer_id))
 	_room_of[peer_id] = target
 	_names[peer_id] = name
 	login.remember_name(peer_id, name)
@@ -569,7 +646,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	piano.forget(peer_id)
 	match_hub.peer_left(peer_id, dropped)
 	meets.left(peer_id)
-	classroom.peer_left(peer_id)
+	classroom.peer_left(peer_id, dropped)
 	chat.forget(peer_id)
 	lobby.room(code).despawn_player(peer_id)
 	if not dropped:
@@ -578,6 +655,8 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 			var other := lobby.room(code).player_node(member)
 			if other != null:
 				other.set_visible_to(peer_id, false)
+	if dropped and RoomRules.is_public(code):
+		_hold_room(peer_id, code)
 	if dropped and RoomRules.is_private_code(code) and members(code).is_empty():
 		var timer := get_tree().create_timer(empty_room_grace)
 		_closing[code] = timer
@@ -587,6 +666,18 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	else:
 		_send_count(code)
 		chat.announce(code, members(code), ChatRules.LEFT_FORMAT % _names[peer_id])
+
+
+## The peer's connection ended in shared room `code`: its account goes back there for ROOM_HOLD_SECONDS (NET-12).
+## Holds that ran out are forgotten.
+func _hold_room(peer_id: int, code: String) -> void:
+	var now := float(uptime.call())
+	for account: int in _room_holds.keys():
+		if now > float(_room_holds[account].until):
+			_room_holds.erase(account)
+	var account := login.account_of(peer_id)
+	if account != 0:
+		_room_holds[account] = {"code": code, "until": now + ROOM_HOLD_SECONDS}
 
 
 ## Nobody came back to the emptied room in time (a later drop starts a timer of its own).
@@ -692,10 +783,16 @@ func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var friend := "none"
 	if not friendship.is_empty():
 		friend = "friend" if int(friendship.status) == AccountStore.FRIEND_ACCEPTED else "pending"
-	lobby.send_profile(peer_id, JSON.stringify({"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
+	var profile := {"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
 			"major": str(row.get("major", "")), "cohort": state.cohort, "badge": state.badge,
 			"title": daily.title_of(other_peer), "drl": state.drl, "avatar_json": str(row.get("avatar_json", "")),
-			"friend": friend, "common": Array(common)}))
+			"friend": friend, "common": Array(common)}
+	# A linked Discord account, only to friends and only when its owner shows it (PD-105).
+	if friend == "friend" and discord != null:
+		var shown := discord.shown_to_friends(other)
+		if not shown.is_empty():
+			profile["discord"] = shown
+	lobby.send_profile(peer_id, JSON.stringify(profile))
 
 
 ## The intake year of a student card that counts as shared with another's: none for a made-up student number (PD-100).

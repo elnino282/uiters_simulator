@@ -2,7 +2,8 @@ class_name ServerLogin
 extends RefCounted
 ## The server's side of login (G3, PD-048), kept out of NetServer: checks a Google ID token (GoogleIdToken with
 ## GoogleKeys) or, on a development server, a bare name; loads or creates the account (AccountStore) and remembers
-## which account each connected peer is. One peer per account at a time. Profiles (G4): a logged-in peer saves its
+## which account each connected peer is. One peer per account at a time: a new login of an account that is online
+## takes the session over (NET-07, take_over). Profiles (G4): a logged-in peer saves its
 ## display name, major and look; the server checks them (RoomRules, MajorList, AvatarLook strict) and stores them.
 ## Progress (G5): after logged_in, ServerProgress loads and sends the account's progress; the look check allows the
 ## clothes the player owns, and the lanyard follows the student card.
@@ -25,6 +26,10 @@ var majors: MajorList = preload("res://data/avatar/majors.tres")
 var progress: ServerProgress
 ## Set by NetServer: tells a peer that just logged in whether its Discord account is linked (PD-105).
 var discord: ServerDiscord
+## Set by NetServer: ends the account's other connection before a new login of it is admitted (NET-07): it is told
+## why, cleaned up as a lost connection (its round, seats and room are held for the new one) and closed. Unset, such a
+## login is refused with ALREADY_ONLINE.
+var take_over: Callable
 ## peer → account id, for logged-in peers.
 var _account_of: Dictionary[int, int] = {}
 ## The chat's blocked words, which a display name may not contain either (RoomRules.is_allowed_name). Set by NetServer.
@@ -139,11 +144,14 @@ func _mssv_of(account_id: int, claims: Dictionary) -> String:
 ## The checks every kind of login shares, then logged_in. `mssv` is "" for a session login (it keeps the stored one);
 ## `session_hash` is the session the peer logged in with, or "" to hand out a new one.
 func _admit(peer_id: int, account: Dictionary, mssv: String, session_hash: String, now: int) -> LoginRules.Refusal:
-	if _account_of.values().has(account.id):
-		return _refuse(peer_id, LoginRules.Refusal.ALREADY_ONLINE)
 	# A ban set with the moderation CLI (PD-084).
 	if int(accounts.player(account.id).get("banned_until", 0)) > now:
 		return _refuse(peer_id, LoginRules.Refusal.BANNED)
+	var old := peer_of(account.id)
+	if old != 0:
+		if not take_over.is_valid():
+			return _refuse(peer_id, LoginRules.Refusal.ALREADY_ONLINE)
+		take_over.call(old)
 	_account_of[peer_id] = account.id
 	_previous_login[peer_id] = accounts.touch_login(account.id, now)
 	if session_hash.is_empty():

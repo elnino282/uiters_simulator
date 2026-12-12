@@ -13,9 +13,10 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 - **Picture.** 640x360 base viewport and a 16 px grid. `project.godot` sets stretch mode `canvas_items` (scale mode
   `integer`), so dynamic fonts rasterise at the window's own resolution (PD-072). At runtime `PixelScale`
   (`scripts/main/pixel_scale.gd`, static) switches the content-scale stretch every frame: whole-number scaling when the
-  window holds at least twice the base, fractional below (PD-069). `BootSplash`, `TitleScreen` and `GameShell` call
-  `PixelScale.apply()`; `web/shell.html` uses the same rule to place Google's button. Textures default to nearest
-  filtering and 2D transforms snap to pixels.
+  window holds at least twice the base, fractional below; on a phone or tablet (`TouchSettings.is_mobile_platform()`)
+  whole numbers only when floor(fit) / fit >= `TOUCH_MIN_INTEGER_FILL` (0.85) (PD-069). `BootSplash`, `TitleScreen`
+  and `GameShell` call `PixelScale.apply()`; `web/shell.html` uses the same rule (`uitersPixelScale`) to place the
+  loading screen and Google's button. Textures default to nearest filtering and 2D transforms snap to pixels.
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
   on a dedicated server and the standalone playtest scenes `scenes/minigames/{head_football,badminton}/prototype.tscn`.
 - **Folders.** Code, scenes and data follow `game/{scenes,scripts,data}/<domain>/`. Runtime art is in `game/assets/`;
@@ -180,9 +181,13 @@ not let in and `ConnectionScreen` tells it to reload.
 `--google-client-id`, and the debug-only `--dev-login`, `--dev-mssv=<8 digits>` and `--event-now=<id>`. The client
 takes its server URL from `--server`, then the page query `?server=`, then the project setting
 `uiters/network/server_url` (`same-origin` in the hosted export, which ignores `?server=`). The server pings each
-client every 30 s (`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. On the Web a page being left (`pagehide`) closes its
+client every 30 s (`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. The browser answers those pings
+itself, so the server also sends each logged-in player a keepalive RPC every 5 s (`NetLobby._keepalive`, NET-13); a
+client that hears none for 15 s while its loop runs closes the connection and `ConnectionWiring` picks it up. On the Web a page being left (`pagehide`) closes its
 connection (`NetClient.drop`): a browser that keeps the page (bfcache) keeps the connection too, and the account would
-stay "in the game". A private room is freed when its last member leaves;
+stay "in the game". A tab hidden for `HIDDEN_DROP_SECONDS` (60 s) closes it too (`visibilitychange` and a browser
+timer, since a hidden tab stops the game loop; NET-01), and each connection buffers 4 MiB / 65536 messages, so a full
+room's traffic until then is kept. A private room is freed when its last member leaves;
 when that member's connection ended instead, only after `empty_room_grace` (60 s), so that `ConnectionWiring` can
 put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 
@@ -195,9 +200,11 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
   `Badminton` and `Pool` (a second and a third `NetMatch`, PD-101 and PD-103: the three games never hear each other)
   and `Classroom` (`NetClassroom`). A client holds only the room it joined.
 - `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
-  `level_id`, replicated only to members of its room; clients draw it `INTERP_DELAY` (0.15 s) behind, interpolated. A
-  repeated position is not stored; past the newest snapshot it runs on at the last velocity for at most 0.1 s; it
-  stands (walk cycle off) only after 0.15 s without a move (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
+  `level_id`, replicated only to members of its room and only when they change (`net_position` too, at most every
+  0.05 s: NET-11, protocol 21; the client sends its position only when it moved more than 0.5 px, and once a second
+  while it stands). Clients draw it `INTERP_DELAY` (0.15 s) behind, interpolated; a repeated position is not stored,
+  and past the newest snapshot it stays there (no run-on: a player who stops sends nothing more); it stands (walk
+  cycle off) only after 0.15 s without a move (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
 
 The wire nodes hold no rules: server-side signals go to `NetServer` and its helpers, client-side signals are relayed
 by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `progress_received`, …).
@@ -206,7 +213,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 
 | Helper | Job |
 |---|---|
-| `ServerLogin` | Google ID token or dev name → account; one peer per account; profile save with a strict look check; a saved or joining name may not hold a blocked word, fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
+| `ServerLogin` | Google ID token or dev name → account; one peer per account (a new login takes the session over, NET-07: `NetServer._take_over`); profile save with a strict look check; a saved or joining name may not hold a blocked word, fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
 | `ServerChat` | `ChatRules` (120 chars; a `RateLimit` bucket per player, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks and drops hidden characters), room-only delivery |
 | `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events, saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
@@ -216,7 +223,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
 | `ServerMatchHub` | holds the three match registries above for `NetServer`: their one `physics_frame` tick, the signals of each new room's `Match`, `Badminton` and `Pool` nodes, `member_ready` and `peer_left`, and the rule that opening a lobby of one game leaves the others' |
-| `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067) |
+| `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067); a player of a lesson whose connection ends keeps its seat, score and hand for its account for 30 s (`ClassSession.hold`/`take_back`, MG-classroom-01), given back when its next connection asks for the state in the classroom |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058) |
@@ -227,7 +234,8 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 
 Pure shared rules: `RoomRules` (shared room `UIT`, which overflows into `UIT2`, `UIT3`… up to 10 when full; private 6-character codes, 20 players, names of 2 to 16
-characters), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
+characters; `NetServer` sends an account whose connection ended in a shared room back to it for 30 s while it has a
+place, NET-12), `NetMovementRules` (speed cap on submitted positions after the first one, which places the player; the server has no
 campus collision; it drops positions that are not finite, keeps campus positions inside the campus frame and counts a
 check-in only near Gate A's check),
 `LoginRules`, `FriendRules`, `EloRules`, `DiscordRules`, `RateLimit` (token bucket).
@@ -303,6 +311,11 @@ sequenceDiagram
 - **Status.** `_discord_status` (JSON: `enabled`, `linked`, `username`, `display_name`, `visible`, `pending`, `event`,
   `op`, `refusal`) goes to the owner's peer at login and when an operation ends; no other payload carries Discord data.
   `DiscordLinkState` turns it into the row (and one toast for this client's own op only).
+- **Who sees it (PR 2).** Thẻ SV's Discord row (`WardrobeScreen.show_discord`, from `DiscordLinkState.profile_view()`)
+  has a Bạn bè thấy Bật/Tắt pair that sends `_discord_visibility` (`ServerDiscord.set_visible`), or Liên kết, which
+  opens Cài đặt › Liên kết. A friend's mini card gets `discord: "@username"` (`ServerDiscord.shown_to_friends`) with a
+  Chép button; anyone who is not an accepted friend never gets the key. `DiscordWiring` also opens the community invite
+  from Bạn bè's Mở Discord; the title screen's Discord button (`UiMenuButton.mark`) opens it itself.
 - **Off.** Without `DISCORD_LINK_ENABLED=1` and a valid configuration (`NetConfig.discord_config`) the status says
   `enabled: false`, the row is greyed and the callback answers 503; nothing else changes.
 - **Logs.** One JSON line per operation (`discord_link`, `result`, `ms`) and a counter line every 10 minutes; never a
@@ -359,7 +372,10 @@ length and the piano notes the client sent while it was open, `ServerScores.note
 client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
 difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
-`ClassroomScoreGame` (saved by the server itself, week board summed). A board also names the friend just ahead of the
+`ClassroomScoreGame` (saved by the server itself, week board summed). An open round belongs to the account: when its
+connection ends it waits `RESUME_SECONDS` (60 s) for the same account to log in again (`ServerScores.resume`), and a
+summary sent later finds none (`NO_ROUND`, "mất kết nối giữa lượt"). On the client `MinigamesWiring` pauses the screen
+on show when the connection is lost, as leaving the window does (NET-06). A board also names the friend just ahead of the
 player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). A peer's
 board requests pass a `RateLimit` bucket (three at once, then one a second); one over the limit runs no query and is
 answered with the last board sent to the peer for that game, variant and place, or an empty board
@@ -601,8 +617,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   came), stars and the longest rally kept on the device.
   Bạn bè 1v1 online (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
   `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
-  seat, a snapshot every 3 ticks, a player who leaves forfeits); `net/BadmintonMatchClient` restores each snapshot and
-  plays the unanswered masks again, so `BadmintonVersusScreen.start_online()` draws the court at the tick the player's
+  seat, a snapshot every 3 ticks, a player who leaves forfeits; one whose connection ends holds its seat for 30 s while
+  the match stands still, and `ServerBadmintonMatches.member_ready` gives it back, NET-04); `net/BadmintonMatchClient`
+  restores each snapshot and plays the unanswered masks again, so `BadmintonVersusScreen.start_online()` draws the court at the tick the player's
   keys are for, and it passes events to the court on `sim.event` (the player's own at once, the rest from the server).
   A snapshot that moves the shuttle or the other player more than 4 px leaves draw-only offsets on the client
   (`shuttle_offset`, `opponent_offset`, fading 25 % a frame) that `BadmintonCourtView` adds when it draws (NET-05); the

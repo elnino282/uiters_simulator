@@ -279,12 +279,15 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
 - **Điều khiển:** phím như đấu máy. Người ở nửa phải quay mặt sang trái: giao ngắn và bỏ nhỏ là giữ **Trái**.
 - **Tạm dừng:** Esc mở thẻ tạm dừng nhưng trận vẫn chạy (thẻ ghi rõ); trong lúc thẻ mở nhân vật đứng yên. Nút rời
   ghi "Rời trận (xử thua)".
-- **Rời trận hoặc mất kết nối là thua ngay**, tỉ số giữ nguyên. Người ở lại thấy "… đã rời trận · bạn thắng" rồi tới
-  màn kết quả. Người mất kết nối khi vào lại phòng thấy thẻ "Trận đã kết thúc" với nút Về sân; vào lại đúng phòng đó
-  trong 120 giây thì thẻ ghi kết quả server gửi ("Bạn bị xử thua vì mất kết nối"), không thì ghi "lúc bạn mất kết
-  nối". Mất kết nối trong
-  phòng chờ thì về Kiểu đấu kèm thông báo. Không vào lại trận được. Chọn Xem thử trường ở màn kết nối thì cũng vậy, ngay
-  lúc đó: trận đang hiện thành thẻ "Trận đã kết thúc" với nút Về sân, phòng chờ về Kiểu đấu kèm thông báo.
+- **Rời trận là thua ngay**, tỉ số giữ nguyên. Người ở lại thấy "… đã rời trận · bạn thắng" rồi tới màn kết quả.
+- **Mất kết nối giữa trận thì server giữ ghế 30 giây** (như bóng rổ và bida): trận đứng yên ở đúng chỗ đó (không giao
+  cầu, không tính điểm), người ở lại thấy "Đối thủ mất kết nối · chờ N giây" đếm ngược. Game tự nối lại và vào lại
+  phòng trong 30 giây thì được trả đúng ghế, trận hiện lại như server đang có và chạy tiếp với tỉ số cũ. Quá 30 giây thì
+  người mất kết nối bị xử thua; cả hai cùng mất kết nối quá 30 giây thì trận bị hủy, không lưu. Người vào lại phòng sau
+  khi trận đã xong thấy thẻ "Trận đã kết thúc" với nút Về sân; vào lại đúng phòng đó trong 120 giây thì thẻ ghi kết
+  quả server gửi ("Bạn bị xử thua vì mất kết nối"), không thì ghi "lúc bạn mất kết nối". Mất kết nối trong phòng chờ
+  thì về Kiểu đấu kèm thông báo. Chọn Xem thử trường ở màn kết nối thì ngay lúc đó trận đang hiện thành thẻ "Trận đã
+  kết thúc" với nút Về sân (server vẫn giữ ghế tới hết 30 giây), phòng chờ về Kiểu đấu kèm thông báo.
 - **Kết quả:** server lưu một trận `badminton` (bảng `matches`, không tính Elo, không có bảng xếp hạng) và gửi kết quả
   cho cả hai; màn kết quả ghi "Máy chủ đã nhận kết quả" hoặc "Máy chủ chưa lưu được trận này". Trận lưu được cộng ĐRL
   như trận bóng rổ online (minigame, chung trần ngày, +20 % khi đấu với bạn bè, [PROGRESSION.md](PROGRESSION.md) §2.2).
@@ -299,14 +302,14 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
 - **Mã:** `core/` thêm `snapshot()`, `restore()`, `forfeit()`; `net/badminton_server_match.gd` (phòng chờ và trận trên
   server), `net/badminton_match_client.gd`; `scripts/net/server_badminton_matches.gd` (sổ trận theo phòng và sân); node
   `Badminton` trong `net_room.tscn`; `badminton_lobby.tscn` (phòng chờ dùng chung, chữ của cầu lông).
-- **Chưa có:** Elo, lời mời từ phòng chờ, xem trận, vào lại trận sau khi rớt mạng, chat trong trận.
+- **Chưa có:** Elo, lời mời từ phòng chờ, xem trận, chat trong trận.
 - **Chưa ai chơi thử bằng tay qua mạng thật.** Các bước thử trên một máy: [NETWORK_DEV.md](NETWORK_DEV.md) §5b.
 
 ## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
 - Chưa có: thử thách ngày, Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu).
-- Online (mục 7d) mới có lõi bạn bè 1v1: chưa có Elo, lời mời, xem trận, vào lại trận.
+- Online (mục 7d) mới có lõi bạn bè 1v1: chưa có Elo, lời mời, xem trận.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`.
 
 ## 9. Kiểm chứng
@@ -319,6 +322,6 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
 | `badminton_prototype_test` | Phím (năm action), bảng art khớp với số liệu trận, tư thế và vợt theo từng cú đánh, cú trượt, thanh thể lực, tiếng hụt và mệt, lưới rung, luồng chọn → trận → tạm dừng → kết quả → đấu lại, lưu sao, lời hô và lời nhắc, bấm lại trong một tick, rời cửa sổ, phần hình không đổi trận đấu |
 | `badminton_campus_test` | Hai điểm vào trên campus, luồng menu dùng chung, Tập trả cầu, trận, tạm dừng, kết quả, trạng thái lưu, báo cáo trận, luật lưu điểm của server |
 | `badminton_touch_test` | `BadmintonTouchHud` (←/→/Đánh/Nhảy/Trượt/II), điều khiển `bd_*` thật, chống kẹt nút khi pause/kết thúc/rời app, `BadmintonHowTo` chạm, safe-area và giữ nguyên bản PC |
-| `badminton_netcode_test` | Snapshot khôi phục trận đúng từng bit, bỏ cuộc, phòng chờ, client khớp server từng tick trên mạng sạch, dự đoán với trễ 100/200 ms và mất gói, cả trận do hai máy đấu qua đường truyền giả, cầu và đối thủ không nhảy sau cú đánh của đối thủ và chip đo đúng độ trễ ở 150/300 ms, rời trận là thua, hàng đợi phím, mạng đứng |
-| `badminton_online_test` | Server thật: mở phòng chờ ở sân, bắt đầu, phím tới server, lưu trận `badminton`, ĐRL, rời trận và rớt mạng là thua, lưu hỏng; trong shell: thẻ Bạn bè 1v1, phòng chờ, trận, tạm dừng không dừng trận, kết quả, Đấu lại, mất kết nối |
+| `badminton_netcode_test` | Snapshot khôi phục trận đúng từng bit, bỏ cuộc, phòng chờ, client khớp server từng tick trên mạng sạch, dự đoán với trễ 100/200 ms và mất gói, cả trận do hai máy đấu qua đường truyền giả, cầu và đối thủ không nhảy sau cú đánh của đối thủ và chip đo đúng độ trễ ở 150/300 ms, rời trận là thua, giữ ghế khi rớt mạng (trận đứng yên, vào lại, hết giờ thì thua, cả hai vắng thì hủy), hàng đợi phím, mạng đứng |
+| `badminton_online_test` | Server thật: mở phòng chờ ở sân, bắt đầu, phím tới server, lưu trận `badminton`, ĐRL, rời trận là thua, rớt mạng giữ ghế và vào lại trận, lưu hỏng; trong shell: thẻ Bạn bè 1v1, phòng chờ, trận, tạm dừng không dừng trận, kết quả, Đấu lại, mất kết nối rồi vào lại trận |
 | `tests/test_side_view_art.py` (Python) | Sprite trên đĩa đúng với script vẽ, bảng sân và bảng khung nhân vật đúng bố cục |

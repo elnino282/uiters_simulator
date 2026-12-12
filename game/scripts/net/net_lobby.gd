@@ -35,6 +35,8 @@ signal board_requested(peer_id: int, game: String, court: String, variant: Strin
 signal discord_link_requested(peer_id: int)
 signal discord_cancel_requested(peer_id: int)
 signal discord_unlink_requested(peer_id: int)
+## The owner shows (true) or hides its Discord link from friends (PD-105, PR 2).
+signal discord_visibility_requested(peer_id: int, visible: bool)
 ## Client side.
 signal auth_info_received(dev_login: bool, client_id: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
@@ -62,6 +64,11 @@ signal discord_link_url_received(url: String, op: int)
 signal discord_status_received(status_json: String)
 ## Client side: a line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
 signal announcement_received(text: String, celebrate: bool)
+## Client side: the server's keepalive (NET-13), sent to a logged-in player every NetServer.KEEPALIVE_SECONDS.
+signal keepalive_received
+## Client side: the account logged in on another connection, which took this session over (NET-07); the server closes
+## this connection next.
+signal taken_over_received
 
 const ROOM_SCENE := preload("res://scenes/net/net_room.tscn")
 const PREFIX := "room_"
@@ -143,6 +150,10 @@ func request_discord_unlink() -> void:
 	_discord_unlink.rpc_id(1)
 
 
+func request_discord_visibility(visible: bool) -> void:
+	_discord_visibility.rpc_id(1, visible)
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _discord_link() -> void:
 	if multiplayer.is_server():
@@ -159,6 +170,12 @@ func _discord_cancel() -> void:
 func _discord_unlink() -> void:
 	if multiplayer.is_server():
 		discord_unlink_requested.emit(multiplayer.get_remote_sender_id())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _discord_visibility(visible: bool) -> void:
+	if multiplayer.is_server():
+		discord_visibility_requested.emit(multiplayer.get_remote_sender_id(), visible == true)
 
 
 func request_save_profile(display_name: String, major: String, avatar_json: String) -> void:
@@ -382,6 +399,24 @@ func send_login_refused(peer_id: int, reason: LoginRules.Refusal) -> void:
 
 func send_session(peer_id: int, token: String) -> void:
 	_session.rpc_id(peer_id, token)
+
+
+func send_keepalive(peer_id: int) -> void:
+	_keepalive.rpc_id(peer_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _keepalive() -> void:
+	keepalive_received.emit()
+
+
+func send_taken_over(peer_id: int) -> void:
+	_taken_over.rpc_id(peer_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _taken_over() -> void:
+	taken_over_received.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

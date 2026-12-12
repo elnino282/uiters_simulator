@@ -829,6 +829,13 @@ func discord_unlink(player_id: int) -> bool:
 	return _exec("DELETE FROM discord_links WHERE player_id = ?", [player_id])
 
 
+## Whether the player's friends see the linked Discord account on the mini card (PD-105). False without a link.
+func discord_set_visible(player_id: int, visible: bool) -> bool:
+	if discord_of(player_id).is_empty():
+		return false
+	return _exec("UPDATE discord_links SET discord_visible = ? WHERE player_id = ?", [1 if visible else 0, player_id])
+
+
 ## Runs `work` (a Callable that returns true to keep its writes) inside one transaction: all of it or none. True only
 ## when the writes were committed; after a COMMIT that failed the transaction is rolled back, so the next one can begin.
 func transaction(work: Callable) -> bool:

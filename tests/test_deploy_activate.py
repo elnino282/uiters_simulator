@@ -1,6 +1,7 @@
 """deploy/remote/activate.sh and rollback.sh with stand-ins for docker, curl, crontab and sleep: a release that fails goes
 back to the one that was live; players online are told a minute ahead and matches under way may end (OPS-03); a failed
-Cloudflare purge still goes live. deploy/version_web.sh: the Web files carry the version in their names (OPS-01).
+Cloudflare purge still goes live; only the server and Caddy are recreated, cloudflared keeps running, and the outage is
+logged (NET-08). deploy/version_web.sh: the Web files carry the version in their names (OPS-01).
 
 The VPS scripts need GNU tools (flock, mv -T, find -printf) and bash 4, so ActivateTests runs on Linux only (CI). On a Mac:
   docker run --rm -v "$PWD":/repo:ro -w /repo python:3.12-slim-bookworm python -B -m unittest tests.test_deploy_activate -v
@@ -21,11 +22,14 @@ OLD = "20260101T000000Z-old"
 NEW = "20260102T000000Z-new"
 
 # BAD_UP: releases whose `docker compose up` fails. BAD_HEALTH: releases whose containers never get healthy.
+# Every `up` is kept in "$CALLS.compose"; one that recreates containers adds "up <release>" to "$CALLS".
 # A notice to the players still there when the stack is recreated is kept as "$CALLS.notice".
 DOCKER = """#!/usr/bin/env bash
 live="$(basename "$(readlink "$UITERS_APP_DIR/current")")"
 case "$*" in
 	*" up "*)
+		echo "$*" >> "$CALLS.compose"
+		[[ "$*" == *--force-recreate* ]] || exit 0
 		echo "up $live" >> "$CALLS"
 		cp "$UITERS_APP_DIR/data/maintenance.json" "$CALLS.notice" 2>/dev/null || true
 		[[ " $BAD_UP " != *" $live "* ]] || { echo "compose error" >&2; exit 1; } ;;
@@ -145,6 +149,17 @@ class ActivateTests(unittest.TestCase):
         self.assertIn("Authentication error", result.stdout)
         self.assertNotIn("wrong", result.stdout, "the token is never logged")
 
+    def test_only_the_server_and_caddy_are_recreated(self) -> None:
+        result = self._activate()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        ups = Path(f"{self.calls}.compose").read_text(encoding="utf-8").splitlines()
+        recreated = [up for up in ups if "--force-recreate" in up]
+        self.assertEqual(len(recreated), 1, ups)
+        self.assertTrue(recreated[0].endswith(" up -d --force-recreate --no-deps server caddy"), recreated)
+        self.assertTrue(any(up.endswith(" up -d --remove-orphans") for up in ups), "what is not running is started")
+        self.assertNotIn("cloudflared", "\n".join(ups), "the tunnel keeps running")
+        self.assertRegex(result.stdout, rf"outage: \d+s from stopping the server to {NEW} healthy")
+
     def test_a_compose_error_rolls_back(self) -> None:
         result = self._activate(bad_up=NEW)
         self.assertNotEqual(result.returncode, 0)
@@ -187,6 +202,14 @@ class ActivateTests(unittest.TestCase):
         result = self._rollback(bad_up=OLD)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self._live(), NEW, result.stdout)
+
+
+class ComposeFileTests(unittest.TestCase):
+    def test_health_is_checked_every_second_while_starting(self) -> None:
+        compose = (ROOT / "deploy/compose.yaml").read_text(encoding="utf-8")
+        for service in ("server", "caddy"):
+            block = compose.split(f"\n  {service}:\n", 1)[1].split("\n\n", 1)[0]
+            self.assertIn("start_interval: 1s", block, service)
 
 
 # The parts of a "Web Hosted" export that matter here (Godot 4.7.2's page and file names).

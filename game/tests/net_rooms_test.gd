@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## G2b rooms (PD-047): RoomRules, then a real server and five clients in one process: the shared room "UIT", a
 ## private room created and joined by its code, wrong codes and names, a full room, rooms that do not see each other,
 ## member counts, a private room freed when its last member leaves, a second player with the same name placed in the
-## next shared room (SEC-04) and a repeated room_ready that spawns nothing (NET-02).
+## next shared room (SEC-04), a repeated room_ready that spawns nothing (NET-02) and a short drop that goes back to the
+## same shared room (NET-12).
 
 var server: NetServer
 var clients: Array = []
@@ -15,6 +16,7 @@ func run_tests() -> void:
 	await _test_overflow()
 	await _test_same_name()
 	await _test_room_ready_twice()
+	await _test_shared_room_hold()
 
 
 func _test_rules() -> void:
@@ -330,6 +332,49 @@ func _test_room_ready_twice() -> void:
 	check(await _wait(func() -> bool: return server.room_of(peer_a).is_empty()), "A disconnects")
 	check(await _wait(func() -> bool: return server.lobby.room(code) == null), "A's private room is freed")
 	check_eq(nodes_of.call(peer_a), 0, "No node of A is left anywhere")
+	NetTestSupport.cleanup(server, clients)
+	await ticks(2)
+
+
+## NET-12: a player whose connection ends in UIT2 and who asks for the shared room within ROOM_HOLD_SECONDS goes back
+## to UIT2, though UIT has a place meanwhile; later it goes where anyone would.
+func _test_shared_room_hold() -> void:
+	clients.clear()
+	server = NetTestSupport.start_server(self, 2)
+	server.max_public_rooms = 2
+	var nets: Array[NetClient] = []
+	for index in 3:
+		var client: Dictionary = NetTestSupport.make_client(self, "Hold%d" % index)
+		clients.append(client)
+		nets.append(client.net as NetClient)
+		nets[index].connect_to(NetTestSupport.url(server))
+	check(await _wait(func() -> bool: return nets.all(func(net: NetClient) -> bool: return net.is_online())), "Three clients connect")
+	for index in 3:
+		check(await NetTestSupport.login(self, clients[index], "Khach " + "LMN"[index]), "Client %d logs in" % index)
+		nets[index].join("Nguoi %d" % index, RoomRules.PUBLIC_CODE)
+		check(await _wait(func() -> bool: return nets[index].room != null), "and joins a shared room")
+	check(nets[2].room_code == "UIT2", "The third lands in UIT2")
+	var account := server.login.account_of(nets[2].api.get_unique_id())
+	nets[0].disconnect_from_server()
+	check(await _wait(func() -> bool: return server.members("UIT").size() == 1), "A place frees in UIT")
+	for attempt in 2:
+		var gone := nets[2].api.get_unique_id()
+		server.api.multiplayer_peer.disconnect_peer(gone)
+		check(await _wait(func() -> bool: return server.room_of(gone).is_empty() and not server.login.is_logged_in(gone)), "The UIT2 player's connection drops")
+		check(server._room_holds.has(account) and str(server._room_holds[account].code) == "UIT2", "its account is held for UIT2")
+		if attempt == 1:
+			server._room_holds[account].until = 0.0
+		var client: Dictionary = NetTestSupport.make_client(self, "Back%d" % attempt)
+		clients.append(client)
+		nets[2] = client.net as NetClient
+		nets[2].connect_to(NetTestSupport.url(server))
+		check(await _wait(func() -> bool: return nets[2].is_online()) and await NetTestSupport.login(self, client, "Khach N"), "It connects and logs in again")
+		nets[2].join("Nguoi 2", RoomRules.PUBLIC_CODE)
+		if attempt == 0:
+			check(await _wait(func() -> bool: return nets[2].room_code == "UIT2"), "Asking for the shared room in time brings it back to UIT2, though UIT has a place")
+			check(not server._room_holds.has(account), "and the hold is used up")
+		else:
+			check(await _wait(func() -> bool: return nets[2].room_code == "UIT"), "Too late it goes to the first shared room with a place, as anyone")
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
 

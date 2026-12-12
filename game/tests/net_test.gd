@@ -3,7 +3,9 @@ extends SceneTreeTest
 ## G1 network spike (PD-047): NetConfig, NetMovementRules, RemotePlayer interpolation, then a real WebSocket server
 ## and two clients in this one process, each on its own MultiplayerAPI branch (SceneTree.set_multiplayer): spawn,
 ## position sync, the server's speed limit and a disconnect; the connection timeouts and the positions and levels the
-## server does not take (NET-14, NET-16). Then a deploy's notice (OPS-03, ServerMaintenance).
+## server does not take (NET-14, NET-16); the buffers and the hidden-tab drop (NET-01); the keepalive and a silent
+## connection closed (NET-13); positions sent only on change and drawn without running on (NET-11). Then a deploy's
+## notice (OPS-03, ServerMaintenance).
 
 const SERVER_SCENE := "res://scenes/net/server_main.tscn"
 ## Network waits are in real time: --fixed-fps runs frames faster than the clock.
@@ -16,6 +18,10 @@ func run_tests() -> void:
 	await _test_interpolation()
 	_test_smooth_walk()
 	_test_send_rate()
+	_test_position_sends()
+	_test_sparse_level_change()
+	await _test_hidden_tab()
+	await _test_keepalive()
 	await _test_main_wiring()
 	await _test_network()
 	_test_maintenance_rules()
@@ -76,11 +82,11 @@ func _test_interpolation() -> void:
 	check_eq(node.sample(0.5), Vector2(0, 0), "Before the first snapshot: the first")
 	check(node.sample(1.025).is_equal_approx(Vector2(5, 0)), "Halfway between two snapshots")
 	check(node.sample(1.075).is_equal_approx(Vector2(10, 10)), "Halfway between the next two")
-	# NET-03: past the last snapshot the player runs on at the last velocity (0, 400 px/s), for at most 0.1 s.
-	check(node.sample(1.12).is_equal_approx(Vector2(10, 28)), "After the last snapshot: run on at the last velocity")
-	check(node.sample(2.0).is_equal_approx(Vector2(10, 60)), "Running on stops after MAX_EXTRAPOLATION")
+	# NET-11: only changes are sent, so no newer snapshot may mean the player stopped: it does not run on past the last.
+	check_eq(node.sample(1.12), Vector2(10, 20), "After the last snapshot: the player stands there")
+	check_eq(node.sample(2.0), Vector2(10, 20), "and stays there")
 	node.push_snapshot(1.15, Vector2(10, 20))
-	check_eq(node.sample(2.0), Vector2(10, 20), "A repeated position: the player stands there, no running on")
+	check_eq(node._snapshots.size(), 3, "A repeated position is not stored")
 	for i in RemotePlayer.MAX_SNAPSHOTS + 5:
 		node.push_snapshot(3.0 + i * 0.1, Vector2(i, 0))
 	check_eq(node.sample(0.0), Vector2(5, 0), "Old snapshots are dropped")
@@ -139,6 +145,104 @@ func _test_send_rate() -> void:
 			sends += 1 if net._send_due(1.0 / fps) else 0
 		check_eq(sends, int(NetClient.SEND_RATE), "%d positions in one second at %d fps" % [int(NetClient.SEND_RATE), fps])
 		net.free()
+
+
+## NET-11: a player standing still sends its position at most twice a second (the first one and the keepalive after
+## POSITION_KEEPALIVE); one walking sends about SEND_RATE a second; a step under SEND_THRESHOLD is not sent.
+func _test_position_sends() -> void:
+	var net := NetClient.new()
+	var sends := 0
+	for frame in 60:
+		sends += 1 if net._position_due(1.0 / 60.0, Vector2(10, 10)) else 0
+	check(sends >= 1 and sends <= 2, "Standing still for 1 s: %d position(s) sent" % sends)
+	sends = 0
+	for frame in 60:
+		sends += 1 if net._position_due(1.0 / 60.0, Vector2(10, 10) + Vector2(2.0 * frame, 0)) else 0
+	check(sends >= 19 and sends <= 21, "Walking for 1 s: %d positions sent" % sends)
+	var at := Vector2(500, 10)
+	net._position_due(1.0, at)
+	sends = 0
+	for frame in 30:
+		sends += 1 if net._position_due(1.0 / 60.0, at + Vector2(0.4, 0)) else 0
+	check_eq(sends, 0, "A step of 0.4 px within half a second is not sent")
+	net.set_level(&"loc_toa_c_floor_2")
+	check(net._position_due(1.0 / 20.0, at), "In another level the next position is sent at once")
+	net.free()
+
+
+## NET-11: a level change clears the snapshots; a player who then stands sends no new one, and is drawn where the server
+## put it in that level, not where it stood in the old one.
+func _test_sparse_level_change() -> void:
+	var node := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
+	root.add_child(node)
+	node.push_snapshot(1.0, Vector2(0, 0))
+	node.push_snapshot(1.05, Vector2(10, 0))
+	node.net_position = Vector2(300, 40)
+	node.level_id = &"loc_toa_c_floor_2"
+	node.position = Vector2(10, 0)
+	node.present(2.0, 1.0 / 60.0)
+	check(node._snapshots.is_empty() and node.position == Vector2(300, 40),
+			"Drawn at the new level's position without a snapshot (%s)" % node.position)
+	var sync := node.get_node("Synchronizer") as MultiplayerSynchronizer
+	check(sync.replication_config.property_get_replication_mode(NodePath(".:net_position"))
+			== SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE and is_equal_approx(sync.delta_interval, 0.05),
+			"The position is replicated on change, at most every 0.05 s")
+	node.free()
+
+
+## NET-01: a connection's buffers hold what a full room sends while a hidden Web tab stops the loop, and a tab hidden
+## for HIDDEN_DROP_SECONDS closes its connection.
+func _test_hidden_tab() -> void:
+	var client := _client("ClientBuffers")
+	var net := client.net as NetClient
+	check_eq(net.connect_to("ws://127.0.0.1:1"), OK, "A client starts connecting")
+	var ws := net.api.multiplayer_peer as WebSocketMultiplayerPeer
+	check(ws.inbound_buffer_size == 1 << 22 and ws.max_queued_packets == 65536,
+			"The connection buffers %d bytes and %d messages" % [ws.inbound_buffer_size, ws.max_queued_packets])
+	net.disconnect_from_server()
+	(client.holder as Node).free()
+	await process_frame
+	check(not NetClient.hidden_too_long(59.0), "A tab hidden 59 s keeps its connection")
+	check(NetClient.hidden_too_long(61.0), "A tab hidden 61 s closes it")
+
+
+## NET-13: the server sends a keepalive to each logged-in player every KEEPALIVE_SECONDS; a client that hears none for
+## more than SILENCE_SECONDS closes its connection, which it hears as lost. Both clocks are fake.
+func _test_keepalive() -> void:
+	check(not NetServer.keepalive_due(4.9) and NetServer.keepalive_due(5.0), "A keepalive is due every 5 s")
+	check(not NetClient.silent_too_long(14.0) and NetClient.silent_too_long(16.0), "14 s of silence is fine, 16 s is not")
+	var server := NetTestSupport.start_server(self)
+	var server_s := [0.0]
+	server.uptime = func() -> float: return server_s[0]
+	var a := _client("KeepA")
+	var b := _client("KeepB")
+	var net_a := a.net as NetClient
+	var client_s := [100.0]
+	net_a.clock = func() -> float: return client_s[0]
+	check(net_a.connect_to(NetTestSupport.url(server)) == OK and (b.net as NetClient).connect_to(NetTestSupport.url(server)) == OK,
+			"Two clients connect")
+	check(await _wait(func() -> bool: return net_a.is_online() and (b.net as NetClient).is_online()), "and are online")
+	check(await NetTestSupport.login(self, a, "Lan"), "One logs in, the other stays on the login screen")
+	var heard_a := record(a.lobby.keepalive_received)
+	var heard_b := record(b.lobby.keepalive_received)
+	var left := record(server.peer_left)
+	var lost := record(net_a.connection_lost)
+	server_s[0] = 5.0
+	check(await _wait(func() -> bool: return heard_a.size() == 1), "5 s on, the logged-in player gets a keepalive")
+	server_s[0] = 9.9
+	await ticks(20)
+	check(heard_a.size() == 1 and heard_b.is_empty(), "none before the next 5 s, and none for a player not logged in")
+	server_s[0] = 10.0
+	check(await _wait(func() -> bool: return heard_a.size() == 2), "the next one at 10 s")
+	client_s[0] = 114.0
+	await ticks(20)
+	check(net_a.is_online() and lost.is_empty(), "14 s without a keepalive: the connection stays")
+	client_s[0] = 116.0
+	check(await _wait(func() -> bool: return lost.size() == 1), "16 s: the client closes it and hears it as lost")
+	check(not net_a.is_online() and await _wait(func() -> bool: return left.size() == 1), "and the server sees it leave")
+	check((b.net as NetClient).is_online(), "The player on the login screen keeps its connection")
+	NetTestSupport.cleanup(server, [a, b])
+	await ticks(2)
 
 
 ## game.tscn: the NetClient in the shell gets the campus player and room from the level facade (PD-018), and stays

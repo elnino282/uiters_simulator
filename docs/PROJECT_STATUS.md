@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi; bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 21); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -52,8 +52,8 @@ Sổ tay hiện năm học, ĐRL (cả ĐRL hôm nay) và, khi xong nhiệm vụ
 chờ mỗi chiều, thấy online/offline và phòng, rủ gặp. Cài đặt có Đổi phòng: mở màn Chọn phòng ngay trong game (Quay lại
 để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay.
 Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập (bằng phiên, nên vẫn được sau khi token Google hết
-hạn) và tự vào lại phòng (4 lần thử); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
-ngoại tuyến). Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
+hạn) và tự vào lại phòng (thử trong khoảng 2 phút, đếm ngược tới lần thử kế; hết lượt thì Thử lại vẫn về đúng chỗ); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
+ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết nối; mở lại tab thì game nối lại như trên. Mất kết nối giữa một lượt minigame thì lượt tạm dừng; nối lại trong 60 giây thì chơi tiếp và điểm vẫn được lưu. Rớt mạng ngắn giữa trận cầu lông online hay giữa buổi học thì máy chủ giữ ghế 30 giây; người vừa rớt ở phòng chung UIT2… vào lại đúng phòng đó trong 30 giây nếu còn chỗ. Máy chủ gửi gói giữ kết nối mỗi 5 giây; quá 15 giây không nhận được gói nào thì game coi là mất kết nối và nối lại như trên. Một tài khoản chỉ ở một nơi: đăng nhập ở tab hay máy khác thì phiên mới thay phiên cũ (trận, ghế, phòng được giữ như khi rớt mạng rồi trả cho phiên mới); nơi cũ hiện "Tài khoản vừa vào ở nơi khác" và không tự nối lại, chỉ Thử lại mới giành lại. Vị trí người chơi chỉ được gửi khi đổi (và một lần mỗi giây khi đứng yên), nên người đứng yên gần như không tốn băng thông. Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
 được và có dòng "Máy chủ chưa trả lời. Thử lại?"; lúc đăng nhập bằng phiên đã lưu thì màn kết nối hiện "Đang đăng nhập…".
 Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặt phía trên, không có Đăng xuất, Đổi phòng, Xóa tài khoản;
 đóng là về đúng màn đó). Chi tiết:
@@ -73,9 +73,11 @@ online hai máy thật.
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`), Ghi công (`credits.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
 với server phát triển. Tài khoản lưu trong SQLite (`godot-sqlite`), schema 9 (`AccountStore.SCHEMA_VERSION`): ngoại
 hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐRL, phiên đăng nhập, thư giai điệu, liên kết Discord.
-Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105, đợt 1): server giữ secret, tự nhận callback của Discord
-ở cổng 9081 sau Caddy, chỉ lưu mã, tên và thời điểm (mặc định ẩn với người khác), Ngắt kết nối hoặc xóa tài khoản là
-xóa; nút Tham gia mở link cộng đồng. Tính năng tắt tới khi `.env` trên VPS có cấu hình Discord. Tên Google hiện họ trước. Bản Web nhớ
+Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105): server giữ secret, tự nhận callback của Discord
+ở cổng 9081 sau Caddy, chỉ lưu mã, tên và thời điểm, Ngắt kết nối hoặc xóa tài khoản là xóa. Liên kết mặc định ẩn;
+công tắc "Bạn bè thấy" Bật/Tắt ở Thẻ SV cho **bạn bè** thấy `@tên` trên thẻ khi bấm vào nhân vật (có nút Chép),
+người lạ không bao giờ thấy. Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
+Discord ở tab Bạn bè đều mở link cộng đồng, không liên kết tài khoản. Đã bật trên bản public. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): chạm màn logo là vào thẳng phòng gần nhất (phòng đó đã đóng thì mở màn Chọn phòng kèm lý do). Đăng xuất (ở Cài đặt, hỏi lại
 một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,
 máy người chơi không lưu gì.
@@ -138,7 +140,7 @@ Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
-11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Bạn bè 1v1 online** (PD-101): hai người cùng phòng gặp nhau ở phòng chờ của sân, server chạy trận, rời trận hoặc rớt mạng là thua, trận lưu là `badminton` (không Elo) và cộng ĐRL; chưa có Elo, lời mời, xem trận, vào lại trận. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
+11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Bạn bè 1v1 online** (PD-101): hai người cùng phòng gặp nhau ở phòng chờ của sân, server chạy trận, rời trận là thua, rớt mạng thì server giữ ghế 30 giây (trận đứng yên, vào lại thì chơi tiếp, quá hạn thì thua), trận lưu là `badminton` (không Elo) và cộng ĐRL; chưa có Elo, lời mời, xem trận. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
 vẫn còn. Chưa có: Học chơi từng bài, art chính thức (art hiện là bản nháp),
 khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và chưa ai thử trận online bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
@@ -163,7 +165,7 @@ mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ;
 
 **Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
 (2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Toàn, câu vàng, điểm danh, bục,
-sổ điểm, bảng tuần, danh hiệu Thủ khoa, xem lại câu hụt, âm thanh (máy chiếu, tích tắc 3 giây cuối, ting/bụp; chưa ai nghe thử). 67 câu hỏi, 7 môn, trong đó một câu màn chiếu hai nhịp; hành lang hiện "Lớp đang học"; cờ server `--class-demo` cho mọi buổi dùng bộ 10 câu demo. C5 (hiệp 3) đã bỏ. Chưa làm: phần còn lại của C8 (thêm câu clip, câu bắt chữ), C9 (ngân
+sổ điểm, bảng tuần, giữ ghế 30 giây khi rớt mạng giữa buổi, danh hiệu Thủ khoa, xem lại câu hụt, âm thanh (máy chiếu, tích tắc 3 giây cuối, ting/bụp; chưa ai nghe thử). 67 câu hỏi, 7 môn, trong đó một câu màn chiếu hai nhịp; hành lang hiện "Lớp đang học"; cờ server `--class-demo` cho mọi buổi dùng bộ 10 câu demo. C5 (hiệp 3) đã bỏ. Chưa làm: phần còn lại của C8 (thêm câu clip, câu bắt chữ), C9 (ngân
 hàng câu hỏi đầy đủ). Chi tiết: [CLASSROOM.md](CLASSROOM.md) mục 14.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
@@ -223,7 +225,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android đã thử máy ảo, còn chờ OAuth client Android, khóa phát hành và thử bản Hosted trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
-| DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở menu chính và tạm dừng, bật hiện trong hồ sơ, tên Discord trên thẻ người khác, mời bạn | Đợt 1 đã code, suite `discord_link_test` đạt; chờ thử thật với Discord, cấu hình VPS và deploy; đợt 2 chưa làm |
+| DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở màn hình chính, Bạn bè thấy Bật/Tắt ở Thẻ SV, tên Discord trên thẻ của bạn bè, Mở Discord ở tab Bạn bè | Đợt 1 đã deploy và bật; đợt 2 đã code (giao thức 20), chờ chơi thử và deploy |
 
 ## Mốc kiểm thử
 
@@ -286,12 +288,10 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 8. Việc còn lại của G11 và sau đó: Google Console (External, Branding), khóa phát hành và OAuth client Android, thử máy thật ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), chọn người xử lý báo cáo; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
-9. Liên kết Discord (PD-105): thêm redirect `http://localhost:9081/api/auth/discord/callback` để thử ở máy, Reset
-   Client Secret rồi tự nhập vào terminal hoặc `.env` trên VPS ([DEPLOYMENT.md](DEPLOYMENT.md) mục 9), duyệt deploy.
-   Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 10 vai trò, onboarding 3 câu
+9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord" rồi duyệt deploy
+   đợt 2. Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 10 vai trò, onboarding 3 câu
    (đủ 7 minigame) đang bật, Rules Screening, quyền cho Founder, Developer, Moderator. Còn lại: duyệt lịch sự kiện mẫu,
-   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord theo tiến
-   độ trong game (Linked Roles, PD-107 `Proposed`): duyệt thiết kế; khi làm cần thêm `DISCORD_TOKEN_KEY` vào `.env` VPS.
+   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này.
 10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
 11. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.

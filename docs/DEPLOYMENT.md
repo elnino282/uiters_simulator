@@ -75,11 +75,11 @@ checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → ren
 `.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html` and the credits page `game/web/credits.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
 `skipped: <why>`, shown by `deploy/ctl.sh status`) → makes a
 hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel; `--fuzzy` sends a renamed
-Web file as its difference from the live one) → runs `remote/activate.sh`: the players' notice (below), DB backup, switch `current`, `docker compose up -d --force-recreate`, then a health check
+Web file as its difference from the live one) → runs `remote/activate.sh`: the players' notice (below), DB backup, switch `current`, `docker compose up -d --force-recreate --no-deps server caddy` (cloudflared keeps running, so the tunnel is not cut; a second `up -d` starts only what is not running), then a health check
 (both containers healthy, `/healthz`, `index.html`, served `VERSION` equals the new version, WebSocket 101 on `/ws`).
 If `docker compose` or the check fails it starts the previous release again and exits non-zero
 (`tests/test_deploy_activate.py`, Linux only). It keeps the newest 5 releases and 20
-database backups. A full run takes about 1.5 minutes, plus the notice; players are disconnected for a few seconds.
+database backups. A full run takes about 1.5 minutes, plus the notice; players are disconnected for a few seconds (the health checks run every second while a container starts; the log line `outage: Ns` gives the time from stopping the server to the new one healthy) and the game reconnects by itself (NET-08).
 
 **The players' notice (OPS-03).** The server writes `data/status.json` every 5 seconds (players online, matches and lessons
 under way; `deploy/ctl.sh status` prints it). When it is recent and someone is online, `activate.sh` writes

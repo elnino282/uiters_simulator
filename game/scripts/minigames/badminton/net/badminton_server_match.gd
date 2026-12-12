@@ -8,12 +8,18 @@ extends RefCounted
 ## Match: each client sends its button masks (BadmintonPlayer.Action) with sequence numbers, the last few every time, so
 ## a lost message loses nothing; the server applies one a tick in order, repeats the last one for a moment when none has
 ## come, and never applies one twice. Every third tick each player gets a snapshot with the last mask applied for it,
-## and every event of the match with its tick. A player who leaves or drops out forfeits at once: no computer takes the
-## seat and nobody comes back to it.
+## and every event of the match with its tick. A player who presses Rời trận forfeits at once; no computer takes a seat.
+## One whose connection ends keeps its seat for REJOIN_TICKS (audit NET-04, as basketball's and pool's): the match
+## stands still where it is (no serve, no point; the other player's keys are taken and dropped, the snapshots go on),
+## the other player is told (`away`, then `back`), and the account's next connection gets the seat back (rejoin) with
+## the court as it is. Not back in time, it has lost; with both away when that time is up nobody has, and the match is
+## cancelled unsaved.
 
 ## The match is over: {mode, court, room, score, winner, ticks, forfeit, longest_rally, players: [{account_id, peer_id,
-## seat, left}], stats: [seat 0's counts, seat 1's]}.
+## seat, left, away}], stats: [seat 0's counts, seat 1's]}. `away`: its connection had ended.
 signal ended(result: Dictionary)
+## Both players were away for too long: nothing is saved.
+signal cancelled
 
 enum Phase { LOBBY, PLAYING, ENDED }
 
@@ -27,6 +33,8 @@ const QUEUE_LIMIT := 6
 const DRAIN_TICKS := 60
 ## A first sequence number this far ahead of the last one is from another match.
 const SEQ_GAP := 600
+## How long a seat whose connection ended waits for its account (30 s, as basketball's ServerMatch.REJOIN_TICKS).
+const REJOIN_TICKS := 1800
 
 var params: BadmintonParams
 var mode: StringName
@@ -36,8 +44,8 @@ var phase: Phase = Phase.LOBBY
 var sim: BadmintonMatch
 ## Seat → {account_id, peer_id, name, look, ready} or null. `look` is the account's avatar_json.
 var slots: Array = [null, null]
-## Seat → {left, queue: masks waiting as Vector2i(seq, mask), last: the mask applied last, idle, queued_seq,
-## applied_seq: the last sequence number applied or skipped, low, spare, dropped}.
+## Seat → {left, away: ticks its player has been gone (-1: here), queue: masks waiting as Vector2i(seq, mask), last: the
+## mask applied last, idle, queued_seq, applied_seq: the last sequence number applied or skipped, low, spare, dropped}.
 var seats: Array[Dictionary] = []
 var send: Callable
 ## Decides who serves first.
@@ -131,11 +139,10 @@ func start(peer_id: int) -> bool:
 	sim.event.connect(_on_event)
 	seats.clear()
 	for seat in slots.size():
-		seats.append({"left": false, "queue": [] as Array[Vector2i], "last": 0, "idle": 0, "queued_seq": 0, "applied_seq": 0,
-				"low": QUEUE_LIMIT, "spare": 0, "dropped": 0})
+		seats.append({"left": false, "away": -1})
+		_reset_keys(seat)
 	for peer in people():
-		send.call(peer, &"started", [{"seat": seat_of(peer), "mode": String(mode), "court": court, "names": names(),
-				"looks": looks(), "tick": sim.ticks}, sim.snapshot()])
+		send.call(peer, &"started", [_info(seat_of(peer), false), sim.snapshot()])
 	return true
 
 
@@ -164,9 +171,34 @@ func input(peer_id: int, first_seq: int, packed: PackedInt32Array) -> void:
 		entry.dropped = int(entry.dropped) + 1
 
 
-## One server tick.
+## One server tick. While a seat is away the match stands still.
 func tick() -> void:
 	if phase != Phase.PLAYING:
+		return
+	var waiting := -1
+	for seat in seats.size():
+		if int(seats[seat].away) < 0:
+			continue
+		seats[seat].away = int(seats[seat].away) + 1
+		if int(seats[seat].away) > REJOIN_TICKS:
+			if int(seats[1 - seat].away) >= 0:
+				phase = Phase.ENDED
+				cancelled.emit()
+				return
+			seats[seat].left = true
+			sim.forfeit(seat)
+			_finish()
+			return
+		waiting = seat
+	if waiting >= 0:
+		# Nothing moves; what the one who stays presses is answered and dropped, so the snapshots keep its view still.
+		for entry: Dictionary in seats:
+			(entry.queue as Array).clear()
+			entry.applied_seq = entry.queued_seq
+			entry.last = 0
+			entry.idle = 0
+		if int(seats[waiting].away) % SNAPSHOT_EVERY == 0:
+			_send_snapshots()
 		return
 	sim.step(_keys_of(0), _keys_of(1))
 	if sim.phase == BadmintonMatch.Phase.FINISHED:
@@ -175,8 +207,8 @@ func tick() -> void:
 		_send_snapshots()
 
 
-## The peer's connection ended, or it pressed Rời trận / Rời phòng chờ: in the lobby its seat is free again, in a
-## match it has lost.
+## The peer pressed Rời trận / Rời phòng chờ, or left its room: in the lobby its seat is free again, in a match it has
+## lost.
 func leave(peer_id: int) -> void:
 	var seat := seat_of(peer_id)
 	if seat < 0:
@@ -191,12 +223,54 @@ func leave(peer_id: int) -> void:
 		_finish()
 
 
+## The peer's connection ended: in the lobby its seat is free again, in a match the seat is held (REJOIN_TICKS).
+func peer_left(peer_id: int) -> void:
+	var seat := seat_of(peer_id)
+	if seat < 0:
+		return
+	if phase != Phase.PLAYING:
+		leave(peer_id)
+		return
+	slots[seat].peer_id = 0
+	seats[seat].away = 0
+	_on_event(&"away", seat)
+
+
+## The account is back on a new connection: it sits where it sat, and gets the court as it is; its masks count from 1
+## again. False when it holds no seat here.
+func rejoin(peer_id: int, account_id: int) -> bool:
+	if phase != Phase.PLAYING:
+		return false
+	for seat in slots.size():
+		# A seat whose old connection the server has not seen end yet is taken over too: the account is the same.
+		if int(slots[seat].account_id) == account_id and int(slots[seat].peer_id) != peer_id:
+			slots[seat].peer_id = peer_id
+			seats[seat].away = -1
+			_reset_keys(seat)
+			send.call(peer_id, &"started", [_info(seat, true), sim.snapshot()])
+			_on_event(&"back", seat)
+			return true
+	return false
+
+
 func names() -> PackedStringArray:
 	return PackedStringArray([str(slots[0].name), str(slots[1].name)])
 
 
 func looks() -> PackedStringArray:
 	return PackedStringArray([str(slots[0].look), str(slots[1].look)])
+
+
+## What a player's screen needs to show the match from `seat`; `resumed`: the seat given back after a lost connection.
+func _info(seat: int, resumed: bool) -> Dictionary:
+	return {"seat": seat, "mode": String(mode), "court": court, "names": names(), "looks": looks(), "tick": sim.ticks,
+			"resumed": resumed}
+
+
+## No masks of the seat waiting or applied: a new match, a new connection, or a match standing still.
+func _reset_keys(seat: int) -> void:
+	seats[seat].merge({"queue": [] as Array[Vector2i], "last": 0, "idle": 0, "queued_seq": 0, "applied_seq": 0,
+			"low": QUEUE_LIMIT, "spare": 0, "dropped": 0}, true)
 
 
 func _keys_of(seat: int) -> int:
@@ -248,7 +322,7 @@ func _finish() -> void:
 	var stats: Array[Dictionary] = []
 	for seat in slots.size():
 		players.append({"account_id": int(slots[seat].account_id), "peer_id": int(slots[seat].peer_id), "seat": seat,
-				"left": bool(seats[seat].left)})
+				"left": bool(seats[seat].left), "away": int(seats[seat].away) >= 0})
 		var counts := {}
 		for key: StringName in sim.stats[seat]:
 			counts[String(key)] = int(sim.stats[seat][key])

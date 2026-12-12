@@ -20,6 +20,10 @@ signal look_saved(avatar_json: String)
 signal closed
 ## Another tab of the menu was picked (G10): the shell closes this screen and opens that tab.
 signal tab_requested(tab: int)
+## Thẻ SV's Bạn bè thấy Bật/Tắt changed (PD-105): DiscordWiring asks the server to flip it.
+signal discord_visibility_pressed
+## Liên kết in Thẻ SV's Discord row: the shell has opened Cài đặt (tab_requested), the wiring shows Liên kết.
+signal discord_settings_requested
 
 ## The values are the indices of the menu's first two tabs (GameMenu.Tab).
 enum Page { CARD, WARDROBE }
@@ -75,6 +79,9 @@ const TAB := Vector2(72, 28)
 ## The worn item's icon in a category tab.
 const TAB_ICON := Rect2(1, 2, 24, 24)
 const LABEL_COLUMN := 56
+## The Hồ sơ rows' right-hand action: Đổi, Liên kết, or the Bật/Tắt pair, one width so the edges line up.
+const ACTION_WIDTH := 60
+const DISCORD_MARK := preload("res://assets/ui/brand/ui_brand_discord_small_v01.png")
 const ROAD_ROW := 17
 ## A school-year badge (9×9) at twice its size, on Thẻ SV.
 const BADGE_SLOT := Vector2(18, 18)
@@ -133,6 +140,8 @@ var _shown: int = -1
 var _seen: Array = []
 var _touch_enabled := false
 var _ui: Dictionary = {}
+## The last DiscordLinkState.profile_view(), so a press knows the state it changes.
+var _discord_view: Dictionary = {}
 ## The tabs' titles as the scene has them, without their keys.
 var _titles: PackedStringArray = []
 
@@ -166,6 +175,9 @@ func set_touch_enabled(on: bool) -> void:
 			wear.custom_minimum_size = Vector2(52, 44 if on else 24)
 	if _ui.has("change_title"):
 		(_ui.change_title as TouchHitButton).touch_hit_enabled = on
+	for key: String in ["discord_on", "discord_off", "discord_link"]:
+		if _ui.has(key):
+			(_ui[key] as TouchHitButton).touch_hit_enabled = on
 	for btn: TouchHitButton in _ui.get("rotate_buttons", []):
 		btn.touch_hit_enabled = on
 		var step: int = -1 if btn.name == "RotateLeft" else 1
@@ -715,7 +727,7 @@ func _build_profile() -> Control:
 	profile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var rows := VBoxContainer.new()
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
-	rows.add_theme_constant_override(&"separation", 6)
+	rows.add_theme_constant_override(&"separation", 4)
 	profile.add_child(rows)
 	# The year leads the box on a highlight band: its badge at twice its size, then "Năm N" (owner, 2026-12-08).
 	var band := PanelContainer.new()
@@ -742,6 +754,7 @@ func _build_profile() -> Control:
 	change.text = "Đổi"
 	change.tooltip_text = "Chọn danh hiệu trong Tủ đồ"
 	change.theme_type_variation = &"UiSmall"
+	change.custom_minimum_size.x = ACTION_WIDTH
 	change.touch_hit_enabled = _touch_enabled
 	change.pressed.connect(func() -> void:
 		category = _category_index(&"title")
@@ -758,7 +771,86 @@ func _build_profile() -> Control:
 		frame.add_child(slot)
 		_ui.badges.append(slot)
 		badge_line.add_child(frame)
+	# The linked Discord account and whether friends see it (PD-105); DiscordWiring fills it, hidden until then.
+	# Linked: the mark and @name over "Bạn bè thấy", with the Bật/Tắt pair of Cài đặt. Not linked: Liên kết.
+	var discord_line := _profile_row(rows, "Discord")
+	discord_line.name = "DiscordLine"
+	discord_line.hide()
+	_ui.discord_line = discord_line
+	var mark := _texture(DISCORD_MARK, Vector2(16, 16))
+	mark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_ui.discord_mark = mark
+	discord_line.add_child(mark)
+	var text := VBoxContainer.new()
+	text.add_theme_constant_override(&"separation", 0)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	discord_line.add_child(text)
+	_ui.discord = _label("", 10, INK, true)
+	_ui.discord.name = "DiscordText"
+	_ui.discord.clip_text = true
+	text.add_child(_ui.discord)
+	_ui.discord_note = _label(DiscordLinkState.FRIENDS_SEE, 9, NOTE)
+	_ui.discord_note.name = "DiscordNote"
+	text.add_child(_ui.discord_note)
+	var pair := HBoxContainer.new()
+	pair.name = "DiscordVisibility"
+	pair.add_theme_constant_override(&"separation", 4)
+	pair.custom_minimum_size.x = ACTION_WIDTH
+	pair.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_ui.discord_pair = pair
+	discord_line.add_child(pair)
+	var group := ButtonGroup.new()
+	for on: bool in [true, false]:
+		var toggle := TouchHitButton.new()
+		toggle.name = "DiscordOn" if on else "DiscordOff"
+		toggle.text = DiscordLinkState.ON if on else DiscordLinkState.OFF
+		toggle.toggle_mode = true
+		toggle.button_group = group
+		toggle.theme_type_variation = &"OnlineToggle"
+		toggle.tooltip_text = "Bạn bè thấy tên Discord của bạn trên thẻ khi bấm vào nhân vật" if on \
+				else "Không ai trong game thấy tên Discord của bạn"
+		toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		toggle.touch_hit_enabled = _touch_enabled
+		toggle.pressed.connect(func() -> void:
+			if bool(_discord_view.get("visible", false)) != on:
+				discord_visibility_pressed.emit())
+		pair.add_child(toggle)
+		_ui["discord_on" if on else "discord_off"] = toggle
+	var link := TouchHitButton.new()
+	link.name = "DiscordLink"
+	link.text = DiscordLinkState.LINK
+	link.tooltip_text = "Mở Cài đặt › Liên kết"
+	link.theme_type_variation = &"UiSmall"
+	link.custom_minimum_size.x = ACTION_WIDTH
+	link.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	link.touch_hit_enabled = _touch_enabled
+	link.pressed.connect(func() -> void:
+		tab_requested.emit(int(GameMenu.Tab.SETTINGS))
+		discord_settings_requested.emit())
+	_ui.discord_link = link
+	discord_line.add_child(link)
 	return profile
+
+
+## Thẻ SV's Discord row: DiscordLinkState.profile_view() {shown, linked, username, visible, enabled}.
+func show_discord(view: Dictionary) -> void:
+	_discord_view = view
+	if not _ui.has("discord_line"):
+		return
+	var linked := bool(view.get("linked", false))
+	(_ui.discord_line as Control).visible = bool(view.get("shown", false))
+	(_ui.discord_mark as Control).visible = linked
+	(_ui.discord as Label).text = ("@" + str(view.get("username", ""))) if linked else DiscordLinkState.NOT_LINKED
+	(_ui.discord_note as Control).visible = linked
+	(_ui.discord_pair as Control).visible = linked
+	(_ui.discord_link as Control).visible = not linked
+	var visible_now := bool(view.get("visible", false))
+	for on: bool in [true, false]:
+		var toggle := _ui["discord_on" if on else "discord_off"] as Button
+		toggle.set_pressed_no_signal(visible_now == on)
+		toggle.disabled = not bool(view.get("enabled", false))
 
 
 func _profile_row(rows: Container, caption: String) -> HBoxContainer:

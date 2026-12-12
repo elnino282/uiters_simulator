@@ -2,7 +2,7 @@
 <html lang="vi">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title>UITERS</title>
 		<style>
 html, body, #canvas {
@@ -186,11 +186,30 @@ body {
 					<rect x="11" y="5" width="4" height="1" fill="#c46c56"/>
 				</svg>
 				<h2>Xoay ngang điện thoại</h2>
-				<p>Game chỉ chơi ngang (640×360). Xoay ngang màn hình để tiếp tục.</p>
+				<p>Xoay ngang điện thoại để chơi.</p>
 			</div>
 		</div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
+// The scale rule of scripts/main/pixel_scale.gd (PD-069) for `fit`, the base viewport's fit in device pixels: whole
+// numbers from 2x up, a fraction below, and on a phone or tablet whole numbers only when they keep
+// TOUCH_MIN_INTEGER_FILL of the fit (RESP-01). "Phone or tablet" is the user-agent test Godot's Web build makes for
+// OS.has_feature("web_android") and ("web_ios"), which TouchSettings.is_mobile_platform() reads, so the page and the
+// game always agree on the scale (a touch-screen laptop keeps the desktop rule in both).
+window.uitersPixelScale = (function () {
+	const MIN_INTEGER_SCALE = 2;
+	const TOUCH_MIN_INTEGER_FILL = 0.85;
+	const ua = navigator.userAgent;
+	const mobile = ua.indexOf('Android') !== -1 || ua.indexOf('iPhone') !== -1 || ua.indexOf('iPad') !== -1 || ua.indexOf('iPod') !== -1;
+	return function (fit) {
+		if (fit < MIN_INTEGER_SCALE) {
+			return fit;
+		}
+		const whole = Math.floor(fit);
+		return mobile && whole / fit < TOUCH_MIN_INTEGER_FILL ? fit : whole;
+	};
+}());
+
 // The loading screen (PD-071). It is the first half of the boot splash (game/scenes/boot/splash.tscn): the same
 // white ground and the same UIT logo at the same place. While the engine downloads, the logo is drawn in blocks that
 // get smaller with the progress (the splash's own block sizes), over a thin progress bar. When the engine has
@@ -198,7 +217,7 @@ body {
 // away and sets window.uitersOpeningDone, which the splash waits for before it asks for the press. Without the logo
 // picture (a build copied without opening/) it is a plain progress screen.
 window.uitersOpening = (function () {
-	// The game's base viewport (project.godot) and the scale rule of scripts/main/pixel_scale.gd.
+	// The game's base viewport (project.godot); the scale rule is uitersPixelScale.
 	const BASE_W = 640;
 	const BASE_H = 360;
 	// Where the splash has the logo, in game pixels (boot_splash_test checks both against the scene and its config).
@@ -221,11 +240,11 @@ window.uitersOpening = (function () {
 	let showBar = true;
 	let finished = false;
 
-	// The rectangle the game fills: whole-number scale from 2x up, a fraction below, centred.
+	// The rectangle the game fills (uitersPixelScale), centred.
 	function place() {
 		const ratio = window.devicePixelRatio || 1;
 		const fit = Math.min(window.innerWidth * ratio / BASE_W, window.innerHeight * ratio / BASE_H);
-		const scale = (fit >= 2 ? Math.floor(fit) : fit) / ratio;
+		const scale = window.uitersPixelScale(fit) / ratio;
 		const width = BASE_W * scale;
 		const height = BASE_H * scale;
 		stage.style.left = Math.floor((window.innerWidth - width) / 2) + 'px';
@@ -308,7 +327,7 @@ window.uitersOpening = (function () {
 }());
 
 // Godot calls show() with the rect of the login screen's "Đăng nhập bằng Google" slot in game coordinates (a baseW×baseH
-// viewport, scaled by whole numbers from 2x up and by a fraction below, centred in the canvas, as PixelScale does); Google's own button is drawn over it. The ID token goes back to Godot through the callback; the server checks it.
+// viewport, scaled by uitersPixelScale and centred in the canvas, as PixelScale does); Google's own button is drawn over it. The ID token goes back to Godot through the callback; the server checks it.
 window.uitersGoogle = (function () {
 	let initialisedFor = '';
 	let onToken = null;
@@ -335,9 +354,9 @@ window.uitersGoogle = (function () {
 			onToken = callback;
 			const canvas = document.getElementById('canvas');
 			const rect = canvas.getBoundingClientRect();
-			// Same rule as PixelScale (scripts/main/pixel_scale.gd): whole numbers from 2x up, a fraction below.
+			// Same rule as PixelScale (scripts/main/pixel_scale.gd).
 			const fit = Math.min(canvas.width / baseW, canvas.height / baseH);
-			const game = fit >= 2 ? Math.floor(fit) : fit;
+			const game = window.uitersPixelScale(fit);
 			const offsetX = Math.floor((canvas.width - baseW * game) / 2);
 			const offsetY = Math.floor((canvas.height - baseH * game) / 2);
 			const css = rect.width / canvas.width;

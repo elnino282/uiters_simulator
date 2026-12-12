@@ -34,7 +34,14 @@ const REOPEN := "Mở lại trang Discord"
 const UNLINK := "Ngắt kết nối"
 const CANCEL := "Hủy"
 const WAITING_HINT := "Trang Discord mở ở tab mới. Không thấy? Bấm Mở lại trang Discord: trình duyệt có thể đã chặn cửa sổ bật lên."
-const LINKED_HINT := "Tên Discord của bạn đang ẩn với người chơi khác."
+const LINKED_HINT := "Tên Discord của bạn đang ẩn với người chơi khác. Bật “Bạn bè thấy” ở Thẻ SV."
+const SHOWN_HINT := "Bạn bè thấy tên Discord của bạn trên thẻ khi bấm vào nhân vật."
+## Thẻ SV's Discord row (PD-105).
+const FRIENDS_SEE := "Bạn bè thấy"
+const ON := "Bật"
+const OFF := "Tắt"
+const NOT_LINKED := "Chưa liên kết"
+const LINK := "Liên kết"
 const EXPIRED_HINT := "Bấm Thử lại để mở trang Discord lần nữa."
 const NO_ANSWER := "Máy chủ chưa trả lời. Kiểm tra kết nối rồi thử lại."
 const LINKED_TOAST := "Đã liên kết Discord @%s"
@@ -45,6 +52,10 @@ var state: State = State.OFFLINE
 var op: int = 0
 var username: String = ""
 var display_name: String = ""
+## Whether friends see the link (the server's discord_visible).
+var visible: bool = false
+## Hiện/Ẩn was pressed and the server has not answered yet.
+var visibility_pending: bool = false
 ## The line under the row: a refusal's text or what to do next.
 var hint: String = ""
 
@@ -117,6 +128,8 @@ func on_status(status: Dictionary) -> String:
 	var linked := bool(status.get("linked", false))
 	username = str(status.get("username", ""))
 	display_name = str(status.get("display_name", ""))
+	visible = bool(status.get("visible", false))
+	visibility_pending = false
 	var event := str(status.get("event", ""))
 	var status_op := int(status.get("op", 0))
 	var mine := op != 0 and status_op == op
@@ -124,7 +137,7 @@ func on_status(status: Dictionary) -> String:
 		DiscordRules.EVENT_LINKED:
 			if linked:
 				state = State.LINKED
-				hint = LINKED_HINT
+				hint = _linked_hint()
 				op = 0 if mine else op
 				return LINKED_TOAST % username if mine else ""
 		DiscordRules.EVENT_PROCESSING:
@@ -156,7 +169,7 @@ func on_status(status: Dictionary) -> String:
 func _settle(linked: bool, pending: bool) -> void:
 	if linked:
 		state = State.LINKED
-		hint = LINKED_HINT
+		hint = _linked_hint()
 	elif state == State.WAITING and pending:
 		return
 	elif state in [State.WAITING, State.PROCESSING]:
@@ -166,6 +179,33 @@ func _settle(linked: bool, pending: bool) -> void:
 	elif state not in [State.REQUESTING, State.FAILED, State.EXPIRED]:
 		state = State.UNLINKED
 		hint = ""
+
+
+func _linked_hint() -> String:
+	return SHOWN_HINT if visible else LINKED_HINT
+
+
+## Thẻ SV's Hiện/Ẩn: the value to send (null when the press does not fit: no link, or an answer is awaited).
+func press_visibility() -> Variant:
+	if state != State.LINKED or visibility_pending:
+		return null
+	visibility_pending = true
+	return not visible
+
+
+## No answer to Hiện/Ẩn in time: the row shows the last value the server sent.
+func visibility_timed_out() -> bool:
+	var was := visibility_pending
+	visibility_pending = false
+	return was
+
+
+## What Thẻ SV's Discord row shows: {shown, linked, username, visible, enabled}. Hidden offline and when the server has
+## linking off; `enabled` is off while a Bật/Tắt waits for the server.
+func profile_view() -> Dictionary:
+	var linked := state == State.LINKED
+	return {"shown": state not in [State.OFFLINE, State.DISABLED], "linked": linked, "username": username if linked else "",
+			"visible": linked and visible, "enabled": linked and not visibility_pending}
 
 
 ## What the row shows: {status, action, action_text, action_enabled, cancel_visible, hint}.

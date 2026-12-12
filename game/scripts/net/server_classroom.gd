@@ -3,7 +3,9 @@ extends RefCounted
 ## The classrooms of the server (PD-067): one ClassSession per network room, made when someone first sits or asks for
 ## the room's state, ticked on physics_frame like ServerMatches. It checks a request before the session sees it: the
 ## peer is a member of that room, is in the classroom level, and stands near the seat it asks for. A member who leaves
-## the room or the classroom level gets up.
+## the room or the classroom level gets up, except a player of a lesson whose connection ends (MG-classroom-01): its
+## seat, score and hand wait HOLD_MS for its account (ClassSession.hold), and the account's next connection gets them
+## back when it asks for the room's state in the classroom; then the seat is given up.
 
 ## A real player's lesson was saved (G12a, the ĐRL ledger): its scores row, its rank among the whole class (NPCs
 ## included) and the peers of the other real players.
@@ -13,6 +15,8 @@ const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tr
 const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
 const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
 const TEACHER: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
+## How long a seat whose connection ended waits for its account (30 s, as the online matches').
+const HOLD_MS := 30000
 
 var lobby: NetLobby
 var room_of: Callable
@@ -20,6 +24,8 @@ var members: Callable
 var name_of: Callable
 ## A peer's avatar_json (NetServer: ServerLogin.avatar_of), so the podium dresses each person in their look; unset: "".
 var avatar_of: Callable = func(_peer_id: int) -> String: return ""
+## A peer's account (NetServer: ServerLogin.account_of); unset: none, so no seat is held.
+var account_of: Callable = func(_peer_id: int) -> int: return 0
 ## The server clock in milliseconds and the Unix time in seconds; tests give their own.
 var clock: Callable = Time.get_ticks_msec
 var now_unix: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -33,6 +39,8 @@ var demo: bool = false
 var _bank: QuestionBank
 ## Room code → its classroom.
 var _sessions: Dictionary[String, ClassSession] = {}
+## Account → {code, peer: its connection that ended, until: server ms}: a seat held for it.
+var _held: Dictionary[int, Dictionary] = {}
 ## While a deploy's notice runs (ServerMaintenance, OPS-03) no lesson starts: a lobby's countdown waits, a lesson under
 ## way goes on.
 var paused: bool = false
@@ -106,11 +114,25 @@ func start_now(peer_id: int, code: String) -> void:
 		classroom.ready_up(peer_id, clock.call())
 
 
-## A member walked into the classroom: tell it who sits where.
+## A member walked into the classroom: tell it who sits where. A seat held for its account is its again.
 func request_state(peer_id: int, code: String) -> void:
 	var classroom := _open(code) if room_of.call(peer_id) == code else null
-	if classroom != null:
+	if classroom != null and not _give_back(peer_id, code):
 		classroom.send_state_to(peer_id)
+
+
+## The seat held for the peer's account in room `code`, when the peer is in the classroom: true when it got it back.
+func _give_back(peer_id: int, code: String) -> bool:
+	var account: int = account_of.call(peer_id)
+	var held: Dictionary = _held.get(account, {})
+	var node := _member_node(peer_id, code)
+	if held.is_empty() or str(held.code) != code or node == null or node.level_id != PLACES.level_id:
+		return false
+	_held.erase(account)
+	if session(code).take_back(int(held.peer), peer_id, clock.call()):
+		return true
+	session(code).stand(int(held.peer), clock.call())  # it sat down somewhere else meanwhile
+	return false
 
 
 ## A member changed level: away from the classroom it gets up.
@@ -119,14 +141,25 @@ func level_changed(peer_id: int, level_id: StringName) -> void:
 		peer_left(peer_id)
 
 
-## A member left its room (or the server): it gets up wherever it sat.
-func peer_left(peer_id: int) -> void:
+## A member left its room (or the server): it gets up wherever it sat. `dropped`: its connection ended, so a seat in a
+## lesson is held for its account.
+func peer_left(peer_id: int, dropped: bool = false) -> void:
+	var account: int = account_of.call(peer_id) if dropped else 0
 	for code in _sessions:
-		_sessions[code].stand(peer_id, clock.call())
+		if account != 0 and _sessions[code].hold(peer_id):
+			_held[account] = {"code": code, "peer": peer_id, "until": int(clock.call()) + HOLD_MS}
+		else:
+			_sessions[code].stand(peer_id, clock.call())
 
 
 func tick() -> void:
 	var now: int = clock.call()
+	for account: int in _held.keys():
+		var held := _held[account]
+		if now >= int(held.until):
+			_held.erase(account)
+			if _sessions.has(str(held.code)):
+				_sessions[str(held.code)].stand(int(held.peer), now)
 	for code: String in _sessions.keys():
 		var classroom := _sessions[code]
 		if not (paused and classroom.phase == ClassSession.Phase.LOBBY):

@@ -17,6 +17,8 @@ extends RefCounted
 ## who answered, raised a hand, guessed or said "Có!" (whether it counts).
 ## One rule for every deadline: the session first settles what its clock has closed (tick), then hears the player. So an
 ## answer, a hand, a guess or a "Có!" counts up to the last millisecond before its time is up and never at or after it.
+## A player of the lesson whose connection ends keeps its seat, score and hand (hold, MG-classroom-01): the lesson goes
+## on, with the NPCs, and take_back gives them to its account's next connection with the question on.
 
 enum Phase { LOBBY, READ, ANSWER, REVEAL, BOARD, RESULT, HAND, TURN, PASS, PODIUM }
 enum Refusal { NONE, BAD_SEAT, TAKEN, ALREADY_SEATED, NOT_THERE }
@@ -265,6 +267,36 @@ func guess(peer: int, number: int, order: int, right: bool, now_ms: int) -> void
 	_send_guesses()
 
 
+## `peer`'s connection ended. In a lesson it plays its seat stays as it is (score, hand, its turn's time runs on), for
+## take_back; true then. False when it sits nowhere or is not in the lesson: the caller gets it up.
+func hold(peer: int) -> bool:
+	return phase != Phase.LOBBY and _student(peer) != null
+
+
+## The seat held for `old_peer` (hold) is `peer`'s now, its account's next connection: the room gets the state, and the
+## player what it needs to go on with the question on. False when `old_peer` holds no seat or `peer` already sits.
+func take_back(old_peer: int, peer: int, now_ms: int) -> bool:
+	tick(now_ms)
+	var seat := seat_of(old_peer)
+	if seat < 0 or seat_of(peer) >= 0:
+		return false
+	var member := _seats[seat]
+	member.peer = peer
+	_send_state()
+	if member.in_lesson and phase in [Phase.READ, Phase.ANSWER, Phase.HAND, Phase.TURN, Phase.PASS]:
+		var left := maxi(_phase_end_ms - now_ms, 0)
+		send.call(peer, &"question", _question_payload(left if phase == Phase.READ else 0))
+		var choices := {"number": _index + 1, "choices": Array(current_question().choices)}
+		if phase == Phase.ANSWER:
+			send.call(peer, &"choices", choices.merged({"answer_ms": left}))
+		elif phase != Phase.READ:
+			send.call(peer, &"choices", choices.merged({"hand_ms": left if phase == Phase.HAND else 0}))
+		if phase == Phase.TURN:
+			send.call(peer, &"turn", {"number": _index + 1, "order": _turn + 1, "name": _answerer.name,
+					"bot": _answerer.bot != null, "me": member == _answerer, "answer_ms": left})
+	return true
+
+
 ## Sends the room's state to `peer` alone (a member who just walked in).
 func send_state_to(peer: int) -> void:
 	send.call(peer, &"state", state())
@@ -505,14 +537,20 @@ func _next_question(now_ms: int) -> void:
 		_say(TeacherLines.GOLDEN)
 	elif not question.clip.is_empty():
 		_say(TeacherLines.CLIP)
-	_to_players(&"question", {
-		"number": _index + 1, "total": _questions.size(), "round": round_number(), "rounds": _params.rounds_played,
-		"golden": is_golden(),
-		"text": question.text, "subject": String(subject), "read_ms": _params.read_ms,
-		"clip": question.clip,
-	})
+	_to_players(&"question", _question_payload(_params.read_ms))
 	# After the question, so a player of the lesson already shows it: whoever watches sees which question is on.
 	_send_state()
+
+
+## The question on, as its players get it, with `read_ms` left to read it.
+func _question_payload(read_ms: int) -> Dictionary:
+	var question := current_question()
+	return {
+		"number": _index + 1, "total": _questions.size(), "round": round_number(), "rounds": _params.rounds_played,
+		"golden": is_golden(),
+		"text": question.text, "subject": String(subject), "read_ms": read_ms,
+		"clip": question.clip,
+	}
 
 
 func _open_answers(now_ms: int) -> void:

@@ -19,6 +19,8 @@ signal meet_requested(peer_id: int, display_name: String)
 signal invite_answered(id: int, accept: bool)
 signal unblocked(account_id: int)
 signal whisper_requested(account_id: int, display_name: String)
+## Mở Discord: the community's server, to invite friends from outside the game (PD-105).
+signal community_requested
 
 ## The meta of a row that names its friend's account or its invitation, for keeping the focus.
 const ROW_ID := &"row_id"
@@ -76,6 +78,7 @@ var _compose_bar: TouchComposeBar
 
 func _ready() -> void:
 	_send.pressed.connect(_submit)
+	(%InviteDiscord as Button).pressed.connect(community_requested.emit)
 	_name.text_submitted.connect(func(_text: String) -> void: _submit())
 	_name.text_changed.connect(func(_text: String) -> void: _refresh_send())
 	_compose_bar = TouchUi.ensure_compose_bar(self)
@@ -89,6 +92,7 @@ func set_touch_enabled(on: bool) -> void:
 	if _compose_bar != null:
 		_compose_bar.enabled = on
 	TouchUi.apply_min_height(_send, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
+	TouchUi.apply_min_height(get_node_or_null("%InviteDiscord") as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	if is_node_ready():
 		show_list(_data, _online)
 		show_invites(_invite_rows)

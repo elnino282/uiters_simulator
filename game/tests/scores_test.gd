@@ -15,6 +15,9 @@ extends SceneTreeTest
 ## PERF-01 (audit 2026-12-11): the leaderboard of 5,000 rounds gives the rows of the old one-subquery-per-row query,
 ## fast; a peer's leaderboard requests are rate limited (RateLimit, fake clock): one over the limit gets the last board
 ## sent for it (or an empty board), and the bucket and those boards are forgotten when the peer goes.
+## NET-06: an open round outlives its connection for ServerScores.RESUME_SECONDS: the same account logged in again on a
+## new connection finishes it and it is saved; later, the summary is refused as NO_ROUND, which the results call a lost
+## connection.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V2_DB := "user://test_scores_v2.db"
@@ -53,6 +56,7 @@ func run_tests() -> void:
 	await _test_refused_line()
 	await _test_unconfirmed()
 	await _test_server()
+	await _test_round_survives_drop()
 	await _test_failed_insert()
 	await _test_shell()
 	await _test_late_answer()
@@ -118,6 +122,10 @@ func _test_refused_line() -> void:
 			await ticks(2)
 			check(status.visible and status.text == "Không lưu: máy chủ bị lỗi", "%s says the round was not saved (%s)" % [view.name, status.text])
 			check((status.get_parent_control().get_global_rect().grow(1.0)).encloses(status.get_global_rect()), "%s keeps it inside its board" % view.name)
+		view.call(&"show_saved", {"saved": false, "reason": ServerScores.Refusal.NO_ROUND})
+		view.call(&"show_board", full)
+		await ticks(2)
+		check_eq(status.text, "Không lưu: mất kết nối giữa lượt", "%s says a round without an open round lost its connection" % view.name)
 		if view is PianoResult:
 			check_eq((view.get_node("%Unlock") as Label).text, PianoResult.LOCKED, "The headphones did not come")
 		view.queue_free()
@@ -463,6 +471,66 @@ func _test_server() -> void:
 	await ticks(2)
 
 
+## NET-06: A opens a round, its connection ends, and the same account logs in again on a new connection: the round is
+## the new connection's and its summary is saved. A round whose account came back after RESUME_SECONDS is gone.
+func _test_round_survives_drop() -> void:
+	var server := NetTestSupport.start_server(self)
+	var now := [MONDAY + 3600]
+	server.scores.clock = func() -> int: return now[0]
+	var a: Dictionary = NetTestSupport.make_client(self, "A")
+	var net_a := a.net as NetClient
+	# Connects, logs in as Minh Khoa, joins the shared room at the court; returns the new peer.
+	var come_in := func() -> int:
+		net_a.connect_to(NetTestSupport.url(server))
+		if not await NetTestSupport.wait_until(self, func() -> bool: return net_a.is_online()):
+			return 0
+		if not await NetTestSupport.login(self, a, "Minh Khoa"):
+			return 0
+		net_a.join("Minh Khoa", RoomRules.PUBLIC_CODE)
+		var peer := net_a.api.get_unique_id()
+		if not await NetTestSupport.wait_until(self, func() -> bool:
+				return server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer) != null):
+			return 0
+		_stand(server, a, peer, COURT_AT)
+		await ticks(5)
+		return peer
+	var drop := func(peer: int) -> bool:
+		net_a.disconnect_from_server()
+		return await NetTestSupport.wait_until(self, func() -> bool: return not server.login.is_logged_in(peer))
+	var answers := record(net_a.round_result)
+	var answered := func(count: int) -> bool:
+		return await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= count)
+
+	var first: int = await come_in.call()
+	check(first != 0, "A is at the court")
+	var account := server.login.account_of(first)
+	net_a.open_round(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.scores._rounds.has(account)), "and opens a round")
+	check(await drop.call(first), "A's connection ends mid-round")
+	check(server.scores._rounds.has(account) and server.scores._round_of(first).is_empty(), "The round waits for the account, no connection's now")
+	now[0] += 30
+	var second: int = await come_in.call()
+	check(second != 0 and second != first and server.login.account_of(second) == account, "The same account logs in again on a new connection")
+	check_eq(server.scores.open_place(second, GAME, ""), String(COURT), "The round is the new connection's")
+	now[0] += 32
+	net_a.finish_round(GAME, _summary(12, 20, 36))
+	check(await answered.call(1) and answers.back()[0].saved and int(answers.back()[0].score) == 36, "and its summary is saved (%s)" % [answers.back()[0] if not answers.is_empty() else {}])
+	check(not server.scores._rounds.has(account), "The round is closed")
+
+	net_a.open_round(GAME, COURT)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.scores._rounds.has(account)), "A opens another round")
+	check(await drop.call(second), "and loses the connection again")
+	now[0] += ServerScores.RESUME_SECONDS + 1
+	var third: int = await come_in.call()
+	check(third != 0, "A comes back after %d s" % (ServerScores.RESUME_SECONDS + 1))
+	check(not server.scores._rounds.has(account), "The round is gone")
+	now[0] += 62
+	net_a.finish_round(GAME, _summary(12, 20, 36))
+	check(await answered.call(2) and int(answers.back()[0].get("reason", -1)) == ServerScores.Refusal.NO_ROUND, "and its summary is refused: no open round")
+	NetTestSupport.cleanup(server, [a])
+	await ticks(2)
+
+
 ## The INSERT fails (a trigger aborts it, as a full or locked disk would): nothing says the round was saved.
 func _test_failed_insert() -> void:
 	var server := NetTestSupport.start_server(self)
@@ -545,7 +613,8 @@ func _test_shell() -> void:
 	check_eq((menu.get_node("%TopWeek") as Label).text, "Top tuần: —", "and no leader yet")
 	(menu.get_node("%PlayShootout") as Button).pressed.emit()
 	await ticks(10)
-	check(server.scores._rounds.has(peer), "Arcade opens a round on the server")
+	var account := server.login.account_of(peer)
+	check(str(server.scores._round_of(peer).get("game", "")) == GAME and server.scores._rounds.has(account), "Arcade opens a round on the server, for the account")
 	now[0] += 62
 	var toast := game.toast
 	basketball._show_result(_summary(20, 28, 70))
@@ -581,13 +650,13 @@ func _test_shell() -> void:
 	await ticks(20)
 	check(not (result.get_node("%ChallengeLabel") as Control).visible, "A challenge done before this round shows no line")
 	basketball.close()
-	server.scores._rounds.erase(peer)
+	server.scores._rounds.erase(account)
 	basketball.open(COURT)
 	(basketball.screen.get_node("%PlayPractice") as Button).pressed.emit()
 	await ticks(10)
 	basketball._start_shootout(true, 5)
 	await ticks(10)
-	check((basketball.screen as ShootoutScreen).practice and not server.scores._rounds.has(peer), "Luyện tập and Tập góc này open no round on the server")
+	check((basketball.screen as ShootoutScreen).practice and not server.scores._rounds.has(account), "Luyện tập and Tập góc này open no round on the server")
 	basketball.close()
 	game.net.disconnect_from_server()
 	game.queue_free()

@@ -8,9 +8,10 @@ extends BadmintonScreen
 ## Bạn bè 1v1 online (PD-101, start_online): the server runs the match and `client` (BadmintonMatchClient) gives this
 ## screen a match to draw, so the player's seat may be the right one. Nothing here can stop an online match: Esc opens
 ## the pause over a court that plays on (the keys rest meanwhile), and the wiring shows the result when the server sends
-## it. When the other player leaves the match ends and the status line says why. The court draws the shuttle and the
-## other player with the client's fading offsets (NET-05), and a chip under the strip says the delay ("Trễ 62 ms") or
-## "Mạng nghẽn", in VersusHud's words.
+## it. When the other player leaves the match ends and the status line says why; while its connection is gone the court
+## stands still and the status line counts down the server's wait (OPPONENT_AWAY, NET-04). The court draws the shuttle
+## and the other player with the client's fading offsets (NET-05), and a chip under the strip says the delay ("Trễ 62
+## ms") or "Mạng nghẽn", in VersusHud's words.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, level_name, opponent, seconds, points, stars, stats,
 ## opponent_stats, rated}. Plain values only: the wiring sends it to the server.
@@ -24,6 +25,8 @@ const HOW_TO_SCENE := "res://scenes/minigames/badminton/badminton_how_to.tscn"
 ## Between a strip head and the score text, and the strip's height (the heads sit in its middle).
 const FACE_GAP := 6.0
 const STRIP_HEIGHT := 32.0
+## The status line while the other player's connection is gone: the seconds the server still waits for it.
+const OPPONENT_AWAY := "Đối thủ mất kết nối · chờ %d giây"
 
 ## The player's look (BadmintonWiring sets it before begin()), or null for the default athlete.
 var my_look: AvatarLook
@@ -199,6 +202,8 @@ func _update_online_hud() -> void:
 				status = "Hết hơi: đừng bấm đánh liên tục, chờ cầu tới rồi mới vung"
 	if opponent_left:
 		status = "%s đã rời trận · bạn thắng" % _name_of(1 - me)
+	elif client.opponent_wait_seconds() >= 0:
+		status = OPPONENT_AWAY % client.opponent_wait_seconds()
 	elif client.is_stalled() and sim.phase != BadmintonMatch.Phase.FINISHED:
 		status = "Đang chờ máy chủ…"
 	%Banner.text = banner
