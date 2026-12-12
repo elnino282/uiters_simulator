@@ -13,7 +13,7 @@ suite | 1 | --script res://tests/ui_theme_test.gd | UI theme (and the tooltip pa
 suite | 1 | --fixed-fps 60 --script res://tests/dialogue_box_test.gd | Dialogue box
 suite | 2 | --fixed-fps 60 --script res://tests/hud_widgets_test.gd | HUD widgets
 suite | 3 | --fixed-fps 60 --script res://tests/ui_screens_test.gd | UI screens
-suite | 2 | --fixed-fps 60 --script res://tests/boot_splash_test.gd | Boot splash (config, full and short intro, Web press gate, press into the game and slogan once ONB-02, skip, hosted title and music, PD-071)
+suite | 2 | --fixed-fps 60 --script res://tests/boot_splash_test.gd | Boot splash (config, Web press gate, per-platform slogan and scene loading, skip, hosted title and music, PD-071)
 suite | 1 | --script res://tests/quest_tracker_test.gd | Quest tracker
 suite | 2 | --script res://tests/inventory_system_test.gd | Inventory and quest rewards
 suite | 1 | --script res://tests/mode_controller_test.gd | Mode controller

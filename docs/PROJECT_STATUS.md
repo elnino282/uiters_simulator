@@ -11,8 +11,8 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 
 ## Trạng thái theo mảng
 
-**Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Chạm ở màn logo là vào game (khẩu
-hiệu chỉ phát trọn lần mở đầu tiên trên máy); tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
+**Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Trên Web, chạm ở màn logo để vào game,
+khẩu hiệu phát trọn ở lần mở đầu tiên. Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
 đăng nhập khác, màn phòng hỏi tên
 hiển thị (server từ chối tên có từ cấm, giả "Hệ thống", trộn chữ Latin với chữ Kirin hay Hy Lạp giống Latin, hoặc trùng tên người trong phòng riêng) và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy, hoặc đã có người trùng tên, thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
@@ -61,7 +61,7 @@ Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặ
 đóng là về đúng màn đó). Chi tiết:
 [NETWORK_DEV.md](NETWORK_DEV.md).
 
-**App Android.** App Android thuần chạy được (`MobilePlatform`, không autoload theo PD-009): nút và cử chỉ Back đi
+**App Android.** Khẩu hiệu phát mỗi khi khởi động app từ đầu. App Android thuần dùng `MobilePlatform` (PD-009). Nút và cử chỉ Back đi
 đúng từng màn mà không thoát nhầm, giao diện chừa lề khoét màn hình và bàn phím ảo, vùng chạm tối thiểu 44×44 trên các
 màn và menu minigame, ô nhập chờ người chơi chạm mới mở bàn phím, khóa ngang và giữ sáng màn hình khi chơi. Preset
 `"Android"` và `"Android Hosted"` (đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore, PD-100)

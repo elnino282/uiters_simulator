@@ -887,11 +887,13 @@ still loops that way.
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in
 `web/shell.html` and waits for a press ("Nhấn để bắt đầu") before sound. That press is also the title's Bắt đầu
 (ONB-02): the intro then ends in the game (`TitleScreen.enter_game`), and a click during the intro goes there at once.
-The whole slogan plays on a device's first start only (`boot/intro_seen` in `LocalSettings`); later the press goes
-straight into the game, and a desktop build opens on the title. The title is added
-under `TitleHost`, so the splash's music plays on without an autoload. Before the intro it loads the title and
-`game.tscn` with plain `load()` (threaded loading failed to resolve classes), and it opens one short probe connection
-to warm up the server route. Đăng xuất returns to the splash, which then skips the intro (`intro_played`).
+Web and desktop play the full slogan on the first start (`boot/intro_seen` in `LocalSettings`). Later the Web press
+goes straight into the game and desktop opens on the title. Android plays the full slogan on each cold start.
+The title is added under `TitleHost`, so the splash's music plays on without an autoload. Web and desktop load the
+title and `game.tscn` before the intro. Android shows a static UIT emblem during engine initialization, then draws
+the intro before loading either scene. Android displays “Đang tải game…” before loading the shell. Threaded loading
+failed to resolve classes. A short probe connection warms up the server route.
+Đăng xuất returns to the splash, which then skips the intro (`intro_played`).
 
 **Into the game.** `TitleScreen.enter_game` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
 `GameShell` loads the campus through `LevelHost`.

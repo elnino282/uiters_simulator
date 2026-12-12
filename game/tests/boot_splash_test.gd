@@ -2,8 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/boot_splash_test.gd
 ## Boot splash (PD-071): its config, the look (light screen, unframed logo, blue text), the intro on a desktop build,
 ## the Web press gate that continues the page's loading screen, the press that goes into the game and the slogan on the
-## first start only (ONB-02), skipping, the title it hosts and the music it keeps playing over it, coming back in the
-## same run, and the project's main scene.
+## first start on Web and desktop (ONB-02) and every cold start on Android, skipping, the hosted title and music,
+## coming back in the same run, and the project's main scene.
 
 const SPLASH := "res://scenes/boot/splash.tscn"
 const CONFIG := "res://data/boot/boot_splash.tres"
@@ -30,6 +30,8 @@ func run_tests() -> void:
 	await _test_web_gate()
 	await _test_press_into_the_game()
 	await _test_slogan_once()
+	await _test_android_slogan()
+	await _test_android_loading_feedback()
 	await _test_skip()
 	await _test_title_and_music()
 	await _test_return_in_the_same_run()
@@ -228,8 +230,8 @@ func _test_press_into_the_game() -> void:
 	_unmount(splash)
 
 
-## ONB-02: the slogan plays in full on the device's first start only. Later the one press goes into the game (Web), and
-## a desktop build opens on the title.
+## ONB-02: Web and desktop play the slogan in full on the first start. Later the Web press goes into the game
+## and a desktop build opens on the title.
 func _test_slogan_once() -> void:
 	var first := await _mount({"is_web": true, "opening_done": func() -> bool: return true})
 	await ticks(2)
@@ -254,6 +256,48 @@ func _test_slogan_once() -> void:
 	check(desktop.state == BootSplash.State.TITLE and desktop.title != null, "A later desktop start opens on the title")
 	check(desktop.voice_plays == 0, "without the voice")
 	_unmount(desktop)
+
+
+func _test_android_slogan() -> void:
+	_forget()
+	# An older Android APK may already have saved this flag.
+	LocalSettings.new(TEST_SETTINGS).set_value(BootSplash.SEEN_SECTION, BootSplash.SEEN_KEY, true)
+	var splash := await _mount({"is_android": true, "preload_scenes": true}, true)
+	check(splash.preloaded().is_empty(), "Android does not preload the title or shell before the first frame")
+	check_eq(splash.state, BootSplash.State.INTRO, "Android cold start plays the intro even with a saved seen flag")
+	var config := splash.config
+	var voice_at := config.logo_step_seconds * config.logo_blocks.size() + config.logo_hold_seconds
+	await _seconds(voice_at + config.slogan_cues[config.slogan_cues.size() - 1] + 0.1)
+	check_eq(splash.shown_slogan(), SLOGAN, "The Android cold start displays the complete slogan")
+	check_eq(splash.voice_plays, 1, "The Android cold start plays the voice once")
+	var intro := (splash.get_node("%Anim") as AnimationPlayer).get_animation(&"boot/intro")
+	await _seconds(intro.length)
+	check(splash.state == BootSplash.State.TITLE and splash.title != null, "Android loads the title when the intro finishes")
+	_unmount(splash)
+
+	var returned := await _mount({"is_android": true}, true)
+	check_eq(returned.state, BootSplash.State.TITLE, "Returning to the Android title in the same run skips the intro")
+	check_eq(returned.voice_plays, 0, "Returning to the Android title does not replay the voice")
+	_unmount(returned)
+
+
+func _test_android_loading_feedback() -> void:
+	var splash := await _mount({"is_android": true, "handle_navigation": true})
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	splash._input(touch)
+	var prompt := splash.get_node("%Prompt") as Label
+	check(splash.state == BootSplash.State.GAME and prompt.visible, "An Android tap to skip shows loading before entering the game")
+	_unmount(splash)
+
+	var titled := await _mount({"is_android": true})
+	titled.skip()
+	var title := titled.title
+	title.is_android = true
+	title.animate = false
+	title._on_start_pressed()
+	check((title.get_node("%Loading") as Label).visible, "Android Bắt đầu shows a loading label before loading the shell")
+	_unmount(titled)
 
 
 ## A click or ui_accept during a desktop intro goes into the game (ONB-02); ui_cancel skips to the title, and the music

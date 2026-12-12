@@ -110,3 +110,19 @@ color = Color(0.133333, 0.12549, 0.203922, 1)
 
 [node name="UiAudio" type="Node" parent="."]
 script = ExtResource("4_audio")
+
+[node name="Loading" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"OnlineOnDark"
+theme_override_font_sizes/font_size = 16
+text = "Đang tải game…"
+horizontal_alignment = 1
+vertical_alignment = 1

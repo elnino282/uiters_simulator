@@ -273,6 +273,10 @@ Scene chơi thử trên máy: mở scene đó trong Godot rồi bấm F6.
 
 ## Kiểm tra trên điện thoại thật
 
+**APK Android:** buộc dừng UITERS rồi mở lại hai lần. Bấm giờ từ lúc mở app đến khi thấy logo và đến khi nút
+**Bắt đầu** hiện. Đợi nghe trọn câu “Chọn UIT, chọn để dẫn đầu”, rồi chạm **Bắt đầu** để kiểm tra vào game.
+Về màn hình chính của điện thoại rồi quay lại UITERS. Khẩu hiệu chỉ phát khi app khởi động từ đầu.
+
 Giao diện cảm ứng (PD-068) đã có test tự động, nhưng các mục dưới đây **chưa ai thử trên điện thoại thật**. Chuyển từ
 [ANDROID_UI_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/ANDROID_UI_PLAYTEST.md)
 (bản đó có thêm cách thử bằng chuột trên PC).
