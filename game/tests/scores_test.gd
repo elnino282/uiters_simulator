@@ -4,11 +4,13 @@ extends SceneTreeTest
 ## (scores, migrated from a schema 2 file): best scores, one leaderboard row per player, ranks, the week filter.
 ## A round the database cannot write is answered as not saved, with no signal, item or ĐRL, and the result screens keep
 ## saying so over their leaderboard.
-## ServerScores with real clients: no round, a round opened away from the court, a summary sent too early, impossible
-## numbers and Luyện tập are refused; an accepted round is saved with its record and rank; the leaderboard (top, own
-## row, "Đang xem"); 20 makes give the headband once, and the headband may then be worn. The shell online: the court
-## menu shows the record, the week's leader and the watchers; a round sent from the game is saved, the result shows the
-## leaderboard (both tabs) and the headband, with its notice; it says when the round finished today's Ném bóng challenge,
+## ServerScores with real clients: no round, a round opened away from the court, a summary sent too early, one without
+## its throws and Luyện tập are refused; an accepted round is saved with its record and rank; the leaderboard (top, own
+## row, "Đang xem"); 20 makes give the headband once, and the headband may then be worn. SEC-H2: the server scores a
+## round by replaying its throws, so the audit's forged numbers (51/51, 1503 points) on a real round's throws are saved
+## as the replay counts them, with nothing the numbers would have earned. The shell online: the court menu shows the
+## record, the week's leader and the watchers; a round played through the screen is sent with its throws and saved as
+## the screen counted it, the result shows the leaderboard (both tabs) and the headband, with its notice; it says when the round finished today's Ném bóng challenge,
 ## and the next round shows "Lượt trước" (the previous saved round, from the save answer). An answer (or daily list) that
 ## comes once the next round's result is open changes nothing there. With no answer at all, "Đang lưu…" becomes
 ## "Chưa xác nhận lưu" after a few seconds, and a late answer still counts (UI-06).
@@ -277,8 +279,9 @@ func _test_board_scale() -> void:
 	store.close()
 
 
-## A real Arcade summary, played through ShootoutRules: `makes` makes spread evenly over `attempts` throws, the first
-## ones Hoàn hảo, then a Bóng sạch, the rest lăn vành, so that it scores `points` (SEC-02: the points must add up).
+## A real Arcade summary as a client sends it, with real throws (ShootoutThrows; SEC-H2: the server replays them):
+## `makes` makes spread evenly over `attempts` throws, the first ones Hoàn hảo, then a Bóng sạch, the rest lăn vành, so
+## that it scores `points`.
 func _summary(makes: int, attempts: int, points: int, mode: String = "arcade") -> Dictionary:
 	var summary := _play(makes, attempts, points - int(_play(makes, attempts, 0).points))
 	check_eq(int(summary.points), points, "(test data: %d of %d can score %d)" % [makes, attempts, points])
@@ -287,12 +290,10 @@ func _summary(makes: int, attempts: int, points: int, mode: String = "arcade") -
 
 
 func _play(makes: int, attempts: int, extra: int) -> Dictionary:
-	var rules := ShootoutRules.new(SHOOTOUT)
-	rules.start()
+	var grades: Array = []
 	for index in attempts:
-		rules.record_attempt()
 		if (index + 1) * makes / attempts == index * makes / attempts:
-			rules.record_result(ShootoutRules.Grade.MISS)
+			grades.append(ShootoutRules.Grade.MISS)
 			continue
 		var grade := ShootoutRules.Grade.RIM_IN
 		if extra >= SHOOTOUT.perfect_bonus:
@@ -301,8 +302,8 @@ func _play(makes: int, attempts: int, extra: int) -> Dictionary:
 		elif extra >= SHOOTOUT.swish_bonus and extra > 0:
 			grade = ShootoutRules.Grade.SWISH
 			extra -= SHOOTOUT.swish_bonus
-		rules.record_result(grade)
-	return rules.summary()
+		grades.append(grade)
+	return ShootoutThrows.summary_of(SHOOTOUT, grades)
 
 
 ## Puts `peer` at `where` on the server and on its client.
@@ -352,8 +353,10 @@ func _test_server() -> void:
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 61
-	net_a.finish_round(GAME, _summary(5, 10, 12).merged({"points": 999}, true))
-	check(await answered.call(4) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "Impossible numbers are refused")
+	var no_throws := _summary(5, 10, 12)
+	no_throws.erase("throws")
+	net_a.finish_round(GAME, no_throws)
+	check(await answered.call(4) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "A summary without its throws is refused")
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 61
@@ -400,15 +403,28 @@ func _test_server() -> void:
 	net_a.finish_round(GAME, _summary(21, 30, 70))
 	check(await answered.call(8) and (answers.back()[0].items as Array).is_empty() and not answers.back()[0].new_record, "A second 20-make round gives nothing again and is no record")
 
-	# SEC-02 (audit 2026-12-11): 60 Hoàn hảo of 60 throws, the points they would add up to, are more than a round holds.
+	# SEC-02 (audit 2026-12-11): 60 Hoàn hảo of 60 throws, with no throws to replay (SEC-H2).
 	var all_in := {"mode": "arcade", "makes": 60, "attempts": 60, "best_streak": 60, "bonus_points": 1770, "clean_makes": 60,
-			"perfect_makes": 60, "accuracy": 1.0, "points": ShootoutRules.base_points(60, SHOOTOUT) + 60 * SHOOTOUT.perfect_bonus + 1770}
+			"perfect_makes": 60, "accuracy": 1.0, "points": 2070}
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
 	net_a.finish_round(GAME, all_in)
 	check(await answered.call(9) and reason.call() == ServerScores.Refusal.IMPOSSIBLE, "60/60 with %d points is refused" % int(all_in.points))
 	check_eq(server.accounts.best_score(a_account, GAME), 90, "and A's record stays")
+	# SEC-H2 (audit 2026-12-12): the PoC's numbers (51/51 Hoàn hảo, 1503 points) on a real round's throws.
+	var forged := _summary(5, 10, 12).merged({"makes": 51, "attempts": 51, "points": 1503, "best_streak": 51,
+			"bonus_points": 1275, "clean_makes": 51, "perfect_makes": 51, "accuracy": 1.0}, true)
+	net_a.open_round(GAME, COURT)
+	await ticks(10)
+	now[0] += 62
+	net_a.finish_round(GAME, forged)
+	check(await answered.call(10), "The PoC's numbers with a real round's throws are answered")
+	var recounted: Dictionary = answers.back()[0]
+	check(recounted.saved and int(recounted.score) == 12 and not recounted.new_record and (recounted.items as Array).is_empty(),
+			"and saved as the server's replay counts them: 12 points, no record, no headband (%s)" % recounted)
+	check(server.accounts.best_score(a_account, GAME) == 90 and int(server.accounts.last_detail(a_account, GAME, "").get("makes", -1)) == 5,
+			"A's record stays and the row keeps the replay's 5 makes")
 
 	var b_answers := record(net_b.round_result)
 	now[0] += WEEK
@@ -617,10 +633,18 @@ func _test_shell() -> void:
 	check(str(server.scores._round_of(peer).get("game", "")) == GAME and server.scores._rounds.has(account), "Arcade opens a round on the server, for the account")
 	now[0] += 62
 	var toast := game.toast
-	basketball._show_result(_summary(20, 28, 70))
+	var answers := record(game.net.round_result)
+	# SEC-H2: a whole round played through the screen; the server replays its throws.
+	var played := await _play_fastest(basketball.screen as ShootoutScreen)
+	var points := int(played.get("points", -1))
+	check(int(played.get("makes", 0)) >= ShootoutRules.HEADBAND_MAKES and (played.get("throws", []) as PackedFloat32Array).size() == int(played.attempts) * ShootoutRules.THROW_SIZE,
+			"A round played through the screen: %d/%d, %d points, every throw recorded" % [int(played.get("makes", 0)), int(played.get("attempts", 0)), points])
 	var result := basketball.screen as ShootoutResult
-	check_eq((result.get_node("%Status") as Label).text, "Đang lưu…", "The result waits for the server")
-	check(await NetTestSupport.wait_until(self, func() -> bool: return (result.get_node("%BoardRows") as Control).get_child_count() > 0), "then shows the leaderboard")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (result.get_node("%BoardRows") as Control).get_child_count() > 0), "The result shows the leaderboard")
+	check(not answers.is_empty() and answers[0][0].saved and int(answers[0][0].score) == points, "The server saved the round as the screen counted it (%s)" % [answers[0][0] if not answers.is_empty() else {}])
+	check(server.accounts.best_score(account, GAME) == points and int(server.accounts.last_detail(account, GAME, "").get("makes", -1)) == int(played.makes),
+			"its replay's points and makes are in the database")
+	check_eq((result.get_node("%PointsLabel") as Label).text, ShootoutResult.POINTS_FORMAT % points, "The result shows the saved points")
 	check(not (result.get_node("%Status") as Control).visible and (result.get_node("%NewRecord") as Control).visible, "with the new record")
 	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Đã mở khóa Băng đô!", "and the headband unlocked")
 	check(not (result.get_node("%PreviousLabel") as Control).visible, "A first round has no Lượt trước")
@@ -629,15 +653,15 @@ func _test_shell() -> void:
 	check(challenge.text == "Xong thử thách · 5/5 quả" and challenge.theme_type_variation == &"OnlineGoodTitle", "This round finished today's challenge (%s)" % challenge.text)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.gameplay.inventory.has_item(&"item_headband")), "The headband reaches the inventory")
 	check(toast.current() == "Nhận: Băng đô" or toast._queue.has("Nhận: Băng đô"), "with its notice")
-	check_eq(basketball.best_points, 70, "The record is the server's")
+	check_eq(basketball.best_points, points, "The record is the server's")
 	(result.get_node("%AllTime") as Button).button_pressed = true
 	check(result.tab() == "all" and (result.get_node("%BoardRows") as Control).get_child_count() == 1, "Mọi lúc shows the all-time board")
 	(result.get_node("%Leave") as Button).pressed.emit()
 	await ticks(2)
 	check(basketball.open(COURT), "The menu opens again")
 	menu = basketball.screen as CourtMenu
-	check(await NetTestSupport.wait_until(self, func() -> bool: return (menu.get_node("%TopWeek") as Label).text == "Top tuần: Thanh Tam · 70 điểm"), "with the week's leader")
-	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: 70 điểm", "and the record")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (menu.get_node("%TopWeek") as Label).text == "Top tuần: Thanh Tam · %d điểm" % points), "with the week's leader")
+	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: %d điểm" % points, "and the record")
 	(menu.get_node("%PlayShootout") as Button).pressed.emit()
 	await ticks(10)
 	now[0] += 62
@@ -645,7 +669,7 @@ func _test_shell() -> void:
 	result = basketball.screen as ShootoutResult
 	var previous := result.get_node("%PreviousLabel") as Label
 	check(await NetTestSupport.wait_until(self, func() -> bool: return previous.visible), "The next round shows the round before")
-	check_eq(previous.text, "Lượt trước 20/28", "with its makes and attempts")
+	check_eq(previous.text, "Lượt trước %d/%d" % [int(played.makes), int(played.attempts)], "with its makes and attempts")
 	check_eq((result.get_node("%MakesValue") as Label).text, "3 / 9 quả", "beside this round's")
 	await ticks(20)
 	check(not (result.get_node("%ChallengeLabel") as Control).visible, "A challenge done before this round shows no line")
@@ -663,6 +687,34 @@ func _test_shell() -> void:
 	server.stop()
 	server.queue_free()
 	await ticks(2)
+
+
+## Plays `screen`'s Arcade round as fast as the screen allows (shootout_test's fastest round): every throw a swipe at the
+## rim the moment the ball can be aimed. Returns the round's summary.
+func _play_fastest(screen: ShootoutScreen) -> Dictionary:
+	var finishes := record(screen.round_finished)
+	var at := Vector2(500, 200)
+	for frame in 5400:
+		if not finishes.is_empty():
+			break
+		if screen._can_press_aim() and not screen.aiming:
+			var drag := screen.camera.swipe_for_rim(screen.params.spot_point(screen.rules.spot_index))
+			for step in 3:
+				var event: InputEvent
+				if step == 1:
+					var motion := InputEventMouseMotion.new()
+					motion.position = at + drag
+					motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+					event = motion
+				else:
+					var button := InputEventMouseButton.new()
+					button.button_index = MOUSE_BUTTON_LEFT
+					button.pressed = step == 0
+					button.position = at if step == 0 else at + drag
+					event = button
+				root.push_input(event, true)
+		await ticks(1)
+	return finishes[0][0] if not finishes.is_empty() else {}
 
 
 ## Round A's answer comes while round B's result is open: B's page follows B's answer only.

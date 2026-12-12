@@ -4,6 +4,8 @@ extends SceneTreeTest
 ## goes straight back into the last room (ONB-02), Đổi phòng (Quay lại, and a join that leaves the old room, which closes at once),
 ## Đăng xuất asked twice in Cài đặt and once on the room screen (the session gone on both sides), and a refused saved
 ## token that opens the login screen quietly. On Android the token goes to the sign-in plugin instead (PD-100). Xóa tài khoản (PD-100): asked twice, the account gone, others untouched.
+## SEC-L2: a remembered login saves the token that replaced the old one; Đăng xuất mọi nơi (Quyền riêng tư), asked twice,
+## ends every session of the account, another device's too, and logs this device out.
 ## UI-02: a saved session waits on the connection screen, and with no answer its buttons come back (Thử lại logs in
 ## again); a join with no answer gives the room screen's buttons back. MENU-03: Cài đặt on the room screen opens the
 ## settings page over it, and Back closes the page, not the screen.
@@ -19,6 +21,7 @@ func run_tests() -> void:
 	await _test_no_answer(server)
 	await _test_saved_session_and_logout(server)
 	await _test_refused_token(server)
+	await _test_logout_everywhere(server)
 	await _test_account_deletion(server)
 	await _test_android_store()
 	server.stop()
@@ -119,6 +122,47 @@ func _test_no_answer(server: NetServer) -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.login._account_of.is_empty()), "The page leaves the server")
 
 
+## Đăng xuất mọi nơi in Cài đặt's Quyền riêng tư (SEC-L2): asked twice, every session of the account ends on the server
+## (another device's too, not another account's); this device forgets its token and closes the connection as a logout.
+func _test_logout_everywhere(server: NetServer) -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var game := _shell(server)
+	check(await NetTestSupport.login_shell(self, game, "Moi Noi"), "A player logs in")
+	game.room_screen.join_requested.emit("Moi Noi", RoomRules.PUBLIC_CODE)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.net.room_code == RoomRules.PUBLIC_CODE), "and joins a room")
+	var account := server.login.account_of(game.net.api.get_unique_id())
+	var now := int(Time.get_unix_time_from_system())
+	var other_device := "other-device".sha256_text()
+	server.accounts.create_session(account, other_device, now + 3600, now)
+	var stranger := int(server.accounts.find_or_create("dev:nguoi la", "Nguoi La").id)
+	var stranger_session := "stranger".sha256_text()
+	server.accounts.create_session(stranger, stranger_session, now + 3600, now)
+	var settings := game.game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	game.menu.open(GameMenu.Tab.SETTINGS)
+	await ticks(2)
+	(settings.get_node("%Privacy") as Button).pressed.emit()
+	await ticks(1)
+	var everywhere := settings.get_node("%LogoutEverywhere") as Button
+	check(everywhere.is_visible_in_tree(), "Quyền riêng tư offers Đăng xuất mọi nơi in a room")
+	everywhere.pressed.emit()
+	check(everywhere.text == SettingsPage.EVERYWHERE_CONFIRM and game.net.is_online()
+			and server.accounts.session_player(other_device, now) == account, "whose first press only asks again")
+	(settings.get_node("%PrivacyBack") as Button).pressed.emit()
+	(settings.get_node("%Privacy") as Button).pressed.emit()
+	check_eq(everywhere.text, SettingsPage.EVERYWHERE, "Leaving the page forgets the first press")
+	everywhere.pressed.emit()
+	everywhere.pressed.emit()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not game.net.is_online()), "The second press closes the connection")
+	check(server.accounts.session_player(other_device, now) == 0
+			and server.accounts._select("SELECT token_hash FROM sessions WHERE player_id = ?", [account]).is_empty(),
+			"and ends every session of the account, another device's too")
+	check_eq(server.accounts.session_player(stranger_session, now), stranger, "Another account's session stays")
+	check(_saved_token().is_empty(), "The token is gone from this device")
+	check(not game.connection_screen.visible, "A logout is not a lost connection")
+	await _close(game)
+	server.accounts.delete_sessions_of(stranger)
+
+
 ## Xóa tài khoản in Cài đặt's Quyền riêng tư: the account is erased on the server, a friend keeps theirs, and the next login
 ## of the same name starts a new account.
 func _test_account_deletion(server: NetServer) -> void:
@@ -163,6 +207,7 @@ func _test_account_deletion(server: NetServer) -> void:
 
 
 func _test_saved_session_and_logout(server: NetServer) -> void:
+	var first_token := _saved_token()
 	var game := _shell(server)
 	var screens_seen := [false]
 	var watch := func() -> void: screens_seen[0] = screens_seen[0] or game.login_screen.visible or game.room_screen.visible
@@ -172,6 +217,8 @@ func _test_saved_session_and_logout(server: NetServer) -> void:
 	check(not screens_seen[0], "without showing the login screen or the room screen")
 	check_eq(game.online.display_name, "Minh Anh", "as the same account")
 	check_eq(server.accounts.count(), 1, "No new account")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return _saved_token() != first_token), "and saves the token that replaced the saved one (SEC-L2)")
+	check_eq(server.login.session_of(game.net.api.get_unique_id()), _saved_token().sha256_text(), "which is the server's current session")
 	var settings := game.game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	game.menu_pages.fill(GameMenu.Tab.SETTINGS)
 	var logout := settings.get_node("%Logout") as Button

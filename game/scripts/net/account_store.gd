@@ -28,11 +28,14 @@ extends RefCounted
 ## Schema 10 (PD-107) adds `discord_role_sync(player_id, refresh_sealed, key_id, enabled_at, last_push_at, checked_at,
 ## last_values_json, failures)`: the players who turned on Huy hiệu Discord, with their Discord refresh token sealed by
 ## DiscordTokenVault (never in clear) and what was last sent to Discord.
+## Schema 11 (SEC-L2) adds `sessions.replaced_by`: a session login swaps its token for a new one (rotate_session); the old
+## row names its successor and stays valid for a short grace, for one more login only. `created_at` is the time of the
+## Google or dev login the chain of tokens started from: every new token keeps it, so the chain has an absolute lifetime.
 ## Only
 ## the server opens it; the database file lives beside the server (default `user://uiters.db`, `-- --db <path>`), and
 ## tests use ":memory:". Swapping the database later means replacing this class only.
 
-const SCHEMA_VERSION := 10
+const SCHEMA_VERSION := 11
 ## friendships.status.
 const FRIEND_PENDING := 0
 const FRIEND_ACCEPTED := 1
@@ -154,7 +157,8 @@ func open(path: String = DEFAULT_PATH) -> bool:
 		token_hash TEXT PRIMARY KEY,
 		player_id INTEGER NOT NULL REFERENCES players(id),
 		expires_at INTEGER NOT NULL,
-		created_at INTEGER NOT NULL)""")
+		created_at INTEGER NOT NULL,
+		replaced_by TEXT NOT NULL DEFAULT '')""")
 	_exec("""CREATE TABLE IF NOT EXISTS piano_letters (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		from_account INTEGER NOT NULL REFERENCES players(id),
@@ -192,7 +196,8 @@ func open(path: String = DEFAULT_PATH) -> bool:
 ## open()). 4 → 5 (G12) adds the players columns mssv, drl_total and last_login; the ledger table is created in open().
 ## 5 → 6 (PD-084) adds the players columns chat_muted_until and banned_until; blocks and reports are created in open().
 ## 6 → 7 (PD-088) only adds the sessions table, 7 → 8 (PD-096) the piano_letters table, 8 → 9 (PD-105) the
-## discord_links table and 9 → 10 (PD-107) the discord_role_sync table (created in open()).
+## discord_links table and 9 → 10 (PD-107) the discord_role_sync table (created in open()). 10 → 11 (SEC-L2) adds the
+## sessions column replaced_by; existing sessions keep their rows (none is replaced yet).
 func _migrate() -> void:
 	var columns := _select("PRAGMA table_info(players)").map(func(row: Dictionary) -> String: return str(row.name))
 	if schema_version() < 2 and not columns.has("progress_json"):
@@ -209,6 +214,11 @@ func _migrate() -> void:
 			_exec("ALTER TABLE players ADD COLUMN chat_muted_until INTEGER NOT NULL DEFAULT 0")
 		if not columns.has("banned_until"):
 			_exec("ALTER TABLE players ADD COLUMN banned_until INTEGER NOT NULL DEFAULT 0")
+	if schema_version() < 11:
+		# A file older than schema 7 has no sessions table yet: open() creates it with the column.
+		var session_columns := _select("PRAGMA table_info(sessions)").map(func(row: Dictionary) -> String: return str(row.name))
+		if not session_columns.is_empty() and not session_columns.has("replaced_by"):
+			_exec("ALTER TABLE sessions ADD COLUMN replaced_by TEXT NOT NULL DEFAULT ''")
 	_exec("UPDATE meta SET value = ? WHERE key = 'schema_version'", [str(SCHEMA_VERSION)])
 
 
@@ -780,8 +790,39 @@ func create_session(player_id: int, token_hash: String, expires_at: int, now: in
 
 ## The account of a session that is still valid at `now`; 0 if there is none.
 func session_player(token_hash: String, now: int) -> int:
-	var rows := _select("SELECT player_id FROM sessions WHERE token_hash = ? AND expires_at > ?", [token_hash, now])
-	return int(rows[0].player_id) if not rows.is_empty() else 0
+	return int(session(token_hash, now).get("player_id", 0))
+
+
+## A session still valid at `now` and created after `created_after` (Unix seconds; the absolute lifetime):
+## {player_id, created_at, replaced_by}, or {} if there is none. `replaced_by` is not "" for a token already swapped for
+## a new one that is still in its grace.
+func session(token_hash: String, now: int, created_after: int = 0) -> Dictionary:
+	var rows := _select("""SELECT player_id, created_at, replaced_by FROM sessions
+			WHERE token_hash = ? AND expires_at > ? AND created_at > ?""", [token_hash, now, created_after])
+	return rows[0] if not rows.is_empty() else {}
+
+
+## Swaps the session `old_hash` for a new token `new_hash` (SEC-L2), in one transaction. The new row keeps the old one's
+## account and created_at and expires at `expires_at`. A current token stays valid until `grace_until` (if sooner), for
+## one more login only: the reconnect whose new token was lost on the way. Its own earlier token, whose grace was left
+## for this one, goes now: the client evidently holds the new token. A token used in its grace is deleted with the
+## successor it was swapped for, which nobody received. False if `old_hash` is not a session (expired included).
+func rotate_session(old_hash: String, new_hash: String, expires_at: int, grace_until: int, now: int) -> bool:
+	var old := session(old_hash, now)
+	if old.is_empty():
+		return false
+	return transaction(func() -> bool:
+		var replaced := str(old.replaced_by)
+		if replaced.is_empty():
+			if not _exec("DELETE FROM sessions WHERE replaced_by = ?", [old_hash]):
+				return false
+			if not _exec("UPDATE sessions SET replaced_by = ?, expires_at = MIN(expires_at, ?) WHERE token_hash = ?",
+					[new_hash, grace_until, old_hash]):
+				return false
+		elif not _exec("DELETE FROM sessions WHERE token_hash IN (?, ?)", [old_hash, replaced]):
+			return false
+		return _exec("INSERT INTO sessions (token_hash, player_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
+				[new_hash, int(old.player_id), expires_at, int(old.created_at)]))
 
 
 ## Drops every session that has expired by `now`.
@@ -789,12 +830,14 @@ func drop_expired_sessions(now: int) -> void:
 	_exec("DELETE FROM sessions WHERE expires_at <= ?", [now])
 
 
-func extend_session(token_hash: String, expires_at: int) -> bool:
-	return _exec("UPDATE sessions SET expires_at = ? WHERE token_hash = ?", [expires_at, token_hash])
-
-
+## Ends a session (logout): its token and the earlier token still in its grace.
 func delete_session(token_hash: String) -> bool:
-	return _exec("DELETE FROM sessions WHERE token_hash = ?", [token_hash])
+	return _exec("DELETE FROM sessions WHERE token_hash = ? OR replaced_by = ?", [token_hash, token_hash])
+
+
+## Ends every session of the account (Đăng xuất mọi nơi): no device logs in with a token of it any more.
+func delete_sessions_of(player_id: int) -> bool:
+	return _exec("DELETE FROM sessions WHERE player_id = ?", [player_id])
 
 
 func session_count() -> int:

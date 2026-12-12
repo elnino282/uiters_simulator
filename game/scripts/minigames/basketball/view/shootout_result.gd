@@ -7,9 +7,10 @@ extends Control
 ## status line while the server saves and loads, or when the round was not saved. Offline it says scores are not saved.
 ## With no answer after VersusResult.CONFIRM_SECONDS "Đang lưu…" becomes "Chưa xác nhận lưu" (UI-06); a later answer
 ## still counts.
-## Online, once saved: "Lượt trước 5/12" beside the makes (the player's round before, from the server's answer), and
-## one line for today's Ném bóng challenge (PD-070) after this round: "Thử thách: 4/5 quả", or "Xong thử thách" when
-## this round finished it (show_challenge, from the daily list the server sends after the round).
+## Online, once saved: the points the server saved (its own count of the throws, SEC-H2), "Lượt trước 5/12" beside the
+## makes (the player's round before, from the server's answer), and one line for today's Ném bóng challenge (PD-070)
+## after this round: "Thử thách: 4/5 quả", or "Xong thử thách" when this round finished it (show_challenge, from the
+## daily list the server sends after the round).
 ## Under the card, when one spot went badly (ShootoutRules.weak_spot()): "Góc phải 3 điểm: vào 1/4" and Tập góc này, which
 ## opens Luyện tập there; Chơi lại stays the main button.
 ## With the player's look (show_player; character sync S7b) their portrait heads the card, the ball shrunk beside it.
@@ -138,13 +139,16 @@ func give_up_waiting() -> void:
 		(%Status as Label).text = UNCONFIRMED
 
 
-## The server's answer for this round (ServerScores.finish_round).
+## The server's answer for this round (ServerScores.finish_round). The points are the ones it saved: its replay of the
+## throws (SEC-H2), which only differs from the round's own count in a rare case.
 func show_saved(answer: Dictionary) -> void:
 	if not bool(answer.get("saved", false)):
 		_refused = REFUSED.get(int(answer.get("reason", -1)), REFUSED_OTHER)
 		(%Status as Label).text = _refused
 		return
 	(%NewRecord as Control).visible = bool(answer.get("new_record", false))
+	if answer.has("score"):
+		(%PointsLabel as Label).text = POINTS_FORMAT % int(answer.score)
 	(%Status as Label).text = LOADING
 	if (answer.get("items", []) as Array).has(String(ShootoutRules.HEADBAND_ITEM)):
 		_show_headband(HEADBAND_MAKES, true)

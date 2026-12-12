@@ -18,13 +18,14 @@
 :80 {
 	log {
 		output stdout
-		# JSON lines without the Discord callback's one-time code and state (PD-105).
+		# JSON lines without the Discord callback's one-time code and state, nor a link start's one-time id (PD-105).
 		format filter {
 			wrap json
 			fields {
 				request>uri query {
 					delete code
 					delete state
+					delete t
 				}
 			}
 		}
@@ -39,9 +40,12 @@
 		reverse_proxy server:9080
 	}
 
-	# The game server's HTTP port (PD-105): Discord sends the player back here after "Authorize". Only this path is
-	# routed; /internal/health stays inside the stack. X-Real-IP is the player's address for the per-IP limit.
-	handle /api/auth/discord/callback {
+	# The game server's HTTP port (PD-105): the game opens a link's start here (GET: a page naming the game account;
+	# its Tiếp tục is a POST to the same path that sets the cookie tying the link to this browser and redirects to
+	# Discord, SEC-M7), and Discord sends the player back after "Authorize". Only these two paths are routed;
+	# /internal/health stays inside the stack. X-Real-IP is the player's address for the per-IP limits.
+	@discord_link path /api/auth/discord/start /api/auth/discord/callback
+	handle @discord_link {
 		header Cache-Control "no-store"
 		reverse_proxy server:9081 {
 			header_up X-Real-IP {client_ip}

@@ -8,7 +8,8 @@ extends PanelContainer
 ## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường,
 ## Lớn) for the chat box, and whether chat shows bubbles over heads and the "X đã vào phòng" lines
 ## (`chat_settings_changed`). Quyền riêng tư (PD-100) shows what the game keeps in place of the settings, with the
-## privacy page's link, Ghi công (the credits and licences page, audit LEGAL-01) and, in a room, Xóa tài khoản, which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
+## privacy page's link, Ghi công (the credits and licences page, audit LEGAL-01) and, in a room, Đăng xuất mọi nơi (the
+## account's sessions end on every device, SEC-L2) and Xóa tài khoản, each of which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Thể thao: giảm
 ## chuyển động" (no shake, slow motion, confetti or bouncing words). Liên kết (PD-105) shows, in place of the settings,
 ## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
@@ -16,6 +17,8 @@ extends PanelContainer
 
 signal calibrate_requested
 signal logout_requested
+## Đăng xuất mọi nơi was pressed twice (SEC-L2).
+signal logout_everywhere_requested
 ## Xóa tài khoản was pressed twice (PD-100).
 signal account_deletion_requested
 ## Đổi phòng: the room screen over the game, to join another room (PD-088).
@@ -37,6 +40,8 @@ const SOON := "Sắp có"
 const SAVED := "Đã lưu"
 const LOGOUT := "Đăng xuất"
 const LOGOUT_CONFIRM := "Bấm lần nữa để thoát"
+const EVERYWHERE := "Đăng xuất mọi nơi"
+const EVERYWHERE_CONFIRM := "Bấm lần nữa để thoát mọi nơi"
 const DELETE := "Xóa tài khoản"
 const DELETE_CONFIRM := "Bấm lần nữa để xóa hẳn"
 const UNLINK_CONFIRM := "Bấm lần nữa để ngắt"
@@ -57,6 +62,7 @@ var _touch_enabled: bool = false
 var _opened: bool = false
 ## Đăng xuất was pressed once and waits for the second press.
 var _logout_armed: bool = false
+var _everywhere_armed: bool = false
 var _delete_armed: bool = false
 var _unlink_armed: bool = false
 ## The Discord row as DiscordLinkState.view() gave it last.
@@ -79,6 +85,7 @@ var _touch_guide: VBoxContainer
 @onready var _football_reduced: Button = %FootballReduced
 @onready var _football_full: Button = %FootballFull
 @onready var _logout: Button = %Logout
+@onready var _everywhere: Button = %LogoutEverywhere
 @onready var _switch_room: Button = %SwitchRoom
 @onready var _columns: Control = $Columns
 @onready var _privacy: Control = %PrivacyInfo
@@ -121,6 +128,7 @@ func _ready() -> void:
 	(%Defaults as Button).pressed.connect(restore_defaults)
 	(%Calibrate as Button).pressed.connect(calibrate_requested.emit)
 	_logout.pressed.connect(_on_logout_pressed)
+	_everywhere.pressed.connect(_on_everywhere_pressed)
 	_switch_room.pressed.connect(switch_room_requested.emit)
 	(%Privacy as Button).pressed.connect(show_privacy.bind(true))
 	(%PrivacyBack as Button).pressed.connect(show_privacy.bind(false))
@@ -150,7 +158,7 @@ func apply_platform(is_android: bool) -> void:
 ## Swaps the PC key legend for the touch controls summary and expands action touch targets when touch is enabled (Figma A17).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
-	for path: String in ["%PrivacyBack", "%PrivacyPage", "%Credits", "%DeleteAccount"]:
+	for path: String in ["%PrivacyBack", "%PrivacyPage", "%Credits", "%DeleteAccount", "%LogoutEverywhere"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	for path: String in ["%Defaults", "%Privacy", "%Linked", "%Calibrate", "%SwitchRoom", "%Logout", "%LinkedBack",
 			"%DiscordAction", "%DiscordCancel", "%DiscordRoles", "%JoinServer"]:
@@ -192,13 +200,14 @@ func _build_touch_guide() -> void:
 
 ## Reads the saved settings into the controls; `display_name` is the account's name. `online`: in a room, so Đổi
 ## phòng shows. `in_match`: alone over a match's pause (MENU-02) or over the login and room screens (MENU-03), where Đổi
-## phòng, Đăng xuất and Xóa tài khoản do not show.
+## phòng, Đăng xuất, Đăng xuất mọi nơi and Xóa tài khoản do not show.
 func open(local: LocalSettings, display_name: String, online: bool = false, in_match: bool = false) -> void:
 	settings = local
 	_opened = true
 	_logout_armed = false
 	_logout.text = LOGOUT
 	_logout.visible = not in_match
+	(%EverywhereRow as Control).visible = online and not in_match
 	_switch_room.visible = online and not in_match
 	_delete.visible = online and not in_match
 	show_privacy(false)
@@ -283,10 +292,23 @@ func _on_logout_pressed() -> void:
 	logout_requested.emit()
 
 
+## As Đăng xuất: the first press only asks again; the second ends every session of the account.
+func _on_everywhere_pressed() -> void:
+	if not _everywhere_armed:
+		_everywhere_armed = true
+		_everywhere.text = EVERYWHERE_CONFIRM
+		return
+	_everywhere_armed = false
+	_everywhere.text = EVERYWHERE
+	logout_everywhere_requested.emit()
+
+
 ## What the game keeps, in place of the settings (PD-100), or the settings again.
 func show_privacy(on: bool) -> void:
 	_delete_armed = false
 	_delete.text = DELETE
+	_everywhere_armed = false
+	_everywhere.text = EVERYWHERE
 	_linked.visible = false
 	_columns.visible = not on
 	_privacy.visible = on

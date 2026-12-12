@@ -52,6 +52,8 @@ var perfect_makes: int = 0
 ## Throws that ended and makes at each spot, where they were thrown from (never sent to the server).
 var spot_tries := PackedInt32Array()
 var spot_makes := PackedInt32Array()
+## An Arcade round's throws, THROW_SIZE numbers each (record_attempt()), sent in the summary for the server's replay().
+var throws := PackedFloat32Array()
 ## The coaching word of the last miss from this spot ("" after a make, a near miss or a new spot).
 var _last_miss: String = ""
 
@@ -98,6 +100,7 @@ func repeat_fix(word: String) -> String:
 
 func reset() -> void:
 	_last_miss = ""
+	throws.clear()
 	spot_tries.resize(params.spots.size())
 	spot_tries.fill(0)
 	spot_makes.resize(params.spots.size())
@@ -144,9 +147,12 @@ func tick(delta: float, ball_in_flight: bool = false) -> void:
 			finished.emit()
 
 
-## A ball left the hands (the first one starts the clock).
-func record_attempt() -> void:
+## A ball left the hands (the first one starts the clock) with `power` and `side_angle` (ShotCamera.swipe_to_aim); an
+## Arcade round keeps it in `throws` for the server's replay().
+func record_attempt(power: float = 0.0, side_angle: float = 0.0) -> void:
 	if running and not buzzer_pending:
+		if not practice and throws.size() < max_attempts(params, params.duration) * THROW_SIZE:
+			throws.append_array(PackedFloat32Array([params.duration - time_left, spot_index, power, side_angle]))
 		attempts += 1
 		clock_started = true
 
@@ -219,46 +225,92 @@ static func max_attempts(shootout_params: ShootoutParams, seconds: float) -> int
 	return mini(floori(clock / min_throw_gap(shootout_params)) + 1, MAX_ATTEMPTS)
 
 
-## The points of the first `makes` makes before their grade and streak bonuses: Arcade moves to the next spot after
-## every make, so the n-th make is thrown from spot n (in the order of `spots`), a two or a three.
-static func base_points(makes: int, shootout_params: ShootoutParams) -> int:
-	var sum := 0
-	for index in makes:
-		sum += 3 if shootout_params.is_three(index) else 2
-	return sum
+## Numbers per throw in an Arcade round's `throws` (summary(), replay()): the round clock when the ball left the hands
+## (seconds from the first throw), the spot it was thrown from, and its power and angle off the hoop
+## (ShotCamera.swipe_to_aim: the input ShotSolver.aim solves, after the friendly-aim adjustments).
+const THROW_SIZE := 4
+## The most throws whose make or miss replay() may see the other way from where the client threw next (see there).
+const MAX_SPOT_MISMATCHES := 2
+## A press may start aiming this long before the camera's glide to the next spot ends (ShootoutScreen).
+const GLIDE_AIM_TAIL := 0.06
+## replay(): a throw may come this much sooner than the one before it allows (a frame of the client's clock and float
+## rounding).
+const GAP_SLACK := 2.0 * BallSim.STEP
+## replay(): how far a single-precision power or angle may lie past its limit.
+const FLOAT_SLACK := 0.000001
 
 
-## Whether an Arcade summary (from a client) could come from a real round (G6b, checked by the server) whose clock ran
-## `seconds` (the server's measure; the round's duration by default): makes within attempts within max_attempts(),
-## clean and Hoàn hảo makes within the makes, the best streak within the makes and its runs parted by misses, the
-## streak bonus between the best run's and that of runs of the best length only, and the points exactly what the
-## spots, the grades and the streak bonus add up to (SEC-02). It cannot prove the round was played, only that it fits.
-static func is_possible(summary: Dictionary, shootout_params: ShootoutParams, seconds: float = INF) -> bool:
-	for key: String in ["makes", "attempts", "points", "best_streak", "bonus_points", "clean_makes", "perfect_makes"]:
-		if not summary.has(key) or typeof(summary[key]) not in [TYPE_INT, TYPE_FLOAT] or float(summary[key]) != floorf(float(summary[key])):
-			return false
-	var makes := int(summary.makes)
-	var attempts := int(summary.attempts)
-	var streak := int(summary.best_streak)
-	var clean := int(summary.clean_makes)
-	var perfect := int(summary.perfect_makes)
-	var bonus := int(summary.bonus_points)
-	if str(summary.get("mode", "")) != "arcade" or makes < 0 or makes > attempts \
-			or attempts > max_attempts(shootout_params, seconds) or perfect < 0 or perfect > clean or clean > makes \
-			or streak < mini(makes, 1) or streak > makes \
-			or absf(float(summary.get("accuracy", 0.0)) - (float(makes) / attempts if attempts > 0 else 0.0)) >= 0.01:
-		return false
-	if makes > 0:
-		# Runs of at most `streak` makes, a miss between two runs: at least ceil(makes / streak) runs.
-		var runs := ceili(float(makes) / streak)
-		var rest := makes % streak
-		if attempts < makes + runs - 1 or bonus < streak * (streak - 1) / 2 \
-				or bonus > (makes / streak) * streak * (streak - 1) / 2 + rest * (rest - 1) / 2:
-			return false
-	elif bonus != 0:
-		return false
-	var grades := shootout_params.swish_bonus * (clean - perfect) + shootout_params.perfect_bonus * perfect
-	return int(summary.points) == base_points(makes, shootout_params) + grades + bonus
+## The score of an Arcade round as the server counts it (audit 2026-12-12, SEC-H2): every throw of `throws` (THROW_SIZE
+## numbers each) flies again in a BallSim from its spot, is graded and scored as record_result() does (2 or 3 by the
+## spot, the grade bonus, the streak bonus). Returns the round's summary() without `throws`, plus `mismatches`; or {}
+## for a record no real round makes:
+## - no throw (the clock starts at the first), more throws than max_attempts() for `seconds` (the clock the server
+##   measured, at most the round's duration), numbers that are not finite, a spot, power or angle out of range;
+## - a first throw that is not at 0:00 from the first spot, a throw after the round's end (one released before 0:00
+##   counts, Sát giờ), or one sooner than the throw before it allows: its flight to the end the replay found, the next
+##   ball's delay and, after a move, the camera's glide (all less GAP_SLACK);
+## - a spot other than the one before it or the next, or more than MAX_SPOT_MISMATCHES moves that disagree with the
+##   replay (Arcade moves on after a make only). Each throw is scored from the spot it was thrown from: if the last bit of
+##   a float differs between the player's build and the server's, a ball on the rim may end the other way, and the gap
+##   after such a throw is only min_throw_gap().
+static func replay(throws: PackedFloat32Array, shootout_params: ShootoutParams, seconds: float = INF) -> Dictionary:
+	var p := shootout_params
+	var count := throws.size() / THROW_SIZE
+	if count == 0 or throws.size() % THROW_SIZE != 0 or count > max_attempts(p, seconds):
+		return {}
+	var rules := ShootoutRules.new(p)
+	rules.start()
+	var ball := BallSim.new(p)
+	var end := minf(p.duration, seconds)
+	var glide := maxf(p.camera_move_seconds - GLIDE_AIM_TAIL, 0.0)
+	var last_at := 0.0
+	var last_spot := 0
+	var last_make := false
+	var last_flight := 0.0
+	var mismatches := 0
+	for index in count:
+		var at := throws[index * THROW_SIZE]
+		var spot_number := throws[index * THROW_SIZE + 1]
+		var power := throws[index * THROW_SIZE + 2]
+		var side := throws[index * THROW_SIZE + 3]
+		if not (is_finite(at) and is_finite(spot_number) and is_finite(power) and is_finite(side)):
+			return {}
+		var spot := int(spot_number)
+		# The power and angle are single floats (ShotCamera.swipe_to_aim's Vector2): the least power may round down.
+		if float(spot) != spot_number or spot < 0 or spot >= p.spots.size() or power < p.min_power - FLOAT_SLACK \
+				or power > 1.0 or absf(side) > PI * p.swipe_side_gain + FLOAT_SLACK or at > end:
+			return {}
+		var moved := spot != last_spot
+		if index == 0:
+			if at != 0.0 or spot != 0:
+				return {}
+		else:
+			if moved and spot != (last_spot + 1) % p.spots.size():
+				return {}
+			var mismatch := last_make != moved
+			if mismatch:
+				mismatches += 1
+			var gap := min_throw_gap(p) if mismatch else last_flight + p.next_ball_delay
+			if at < last_at + gap + (glide if moved else 0.0) - GAP_SLACK:
+				return {}
+		ball.hold(p.spot_point(spot))
+		ball.launch(ShotSolver.aim(ball.position, power, side, p))
+		while not ball.is_resolved():
+			ball.step()
+		var shot := grade(ball, p)
+		rules.spot_index = spot
+		rules.record_attempt(power, side)
+		rules.record_result(shot)
+		last_at = at
+		last_spot = spot
+		last_make = is_make(shot)
+		last_flight = ball.flight_time
+	if mismatches > MAX_SPOT_MISMATCHES:
+		return {}
+	var summary := rules.summary()
+	summary.erase("throws")
+	summary["mismatches"] = mismatches
+	return summary
 
 
 ## The landing ring shows while aiming: always in Luyện tập, and for the warm-up throws of an Arcade round.
@@ -289,8 +341,8 @@ func accuracy() -> float:
 	return float(makes) / attempts if attempts > 0 else 0.0
 
 
-## The round as a dictionary for the result screen (and the server, G6b).
+## The round as a dictionary for the result screen (and the server, G6b, which scores it from `throws`: replay()).
 func summary() -> Dictionary:
 	return {"mode": "practice" if practice else "arcade", "makes": makes, "attempts": attempts, "points": points,
 			"accuracy": accuracy(), "best_streak": best_streak, "bonus_points": bonus_points,
-			"clean_makes": clean_makes, "perfect_makes": perfect_makes}
+			"clean_makes": clean_makes, "perfect_makes": perfect_makes, "throws": throws}

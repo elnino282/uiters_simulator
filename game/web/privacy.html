@@ -41,6 +41,7 @@ a { color: var(--link); }
 				<li><strong>Thời điểm liên kết</strong> và lựa chọn hiện hay ẩn liên kết với người chơi khác (mặc định ẩn).</li>
 			</ul>
 			<p>Khi chỉ liên kết, UITERS không giữ mã truy cập Discord: mã được thu hồi ngay sau khi đọc thông tin. Bấm <strong>Ngắt kết nối</strong> hoặc xóa tài khoản sẽ xóa liên kết. Vào server cộng đồng Discord là việc riêng, không liên kết tài khoản.</p>
+			<p>Khi bạn bấm <strong>Tiếp tục</strong> trên trang xác nhận liên kết, máy chủ của UITERS đặt một cookie tên <code>uiters_discord</code> trong trình duyệt. Cookie chỉ chứa một giá trị ngẫu nhiên để chắc rằng lần đồng ý trên Discord quay về đúng trình duyệt đã bắt đầu liên kết; nó không chứa thông tin cá nhân, chỉ được gửi tới đường dẫn liên kết Discord, không dùng để theo dõi, và bị xóa khi liên kết xong hoặc sau tối đa 10 phút.</p>
 			<p><strong>Huy hiệu Discord (tùy chọn, mặc định tắt).</strong> Khi bạn bấm <strong>Bật</strong>, Discord cho UITERS thêm quyền cập nhật vai trò liên kết (Linked Roles) của bạn. Để huy hiệu theo kịp tiến độ, chúng tôi lưu một mã làm mới (refresh token) của Discord đã được mã hóa, thời điểm bật và các giá trị gửi lần cuối; mã truy cập chỉ dùng cho một lần gửi. UITERS gửi cho Discord:</p>
 			<ul>
 				<li><strong>Tên trong game</strong>, kèm tên nền tảng UITERS SIMULATOR.</li>
@@ -59,7 +60,7 @@ a { color: var(--link); }
 					<tr><td>Tiến trình, điểm số, lịch sử trận đấu, bạn bè và danh sách chặn</td><td>Đến khi xóa tài khoản</td></tr>
 					<tr><td>Liên kết Discord (mã, tên, thời điểm, hiện hay ẩn)</td><td>Đến khi ngắt kết nối hoặc xóa tài khoản</td></tr>
 					<tr><td>Huy hiệu Discord (mã làm mới đã mã hóa, thời điểm bật, giá trị gửi lần cuối)</td><td>Đến khi tắt huy hiệu, ngắt kết nối hoặc xóa tài khoản</td></tr>
-					<tr><td>Phiên đăng nhập (dạng mã băm)</td><td>30 ngày kể từ lần dùng cuối</td></tr>
+					<tr><td>Phiên đăng nhập (dạng mã băm)</td><td>30 ngày kể từ lần dùng cuối, tối đa 90 ngày kể từ lần đăng nhập; bấm <strong>Đăng xuất mọi nơi</strong> (Cài đặt → Quyền riêng tư) để xóa mọi phiên</td></tr>
 					<tr><td>Giai điệu gửi cho bạn bè</td><td>14 ngày</td></tr>
 					<tr><td>Báo cáo vi phạm và tối đa 50 dòng chat liên quan</td><td>Giữ lại để xử lý vi phạm</td></tr>
 					<tr><td>Nhật ký máy chủ (IP, trang đã tải)</td><td>Ghi đè khi đầy, tối đa 30 MB</td></tr>

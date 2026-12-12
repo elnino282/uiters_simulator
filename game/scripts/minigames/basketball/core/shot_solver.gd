@@ -21,9 +21,15 @@ static func power_of(swipe: Vector2, params: ShootoutParams) -> float:
 ## Where on the rim's plane a throw from `from` lands: towards the hoop turned by `side_angle` (radians; positive
 ## turns from the hoop towards +x when facing it from the free-throw line), as far as the power says, with optional
 ## smooth aim assist toward the rim centre when enabled in `params`.
+## The turn uses the double-precision sin and cos rather than Vector2.rotated (single-precision sinf and cosf, whose last
+## bit may differ between the browser's and the Linux server's maths libraries), so the server's replay of a throw
+## (ShootoutRules.replay, SEC-H2) lands where the player's did.
 static func target_of(from: Vector3, power: float, side_angle: float, params: ShootoutParams) -> Vector3:
 	var to_hoop := Vector2(-from.x, -from.y)
-	var direction := (to_hoop.normalized() if not to_hoop.is_zero_approx() else Vector2.UP).rotated(side_angle)
+	var straight := to_hoop.normalized() if not to_hoop.is_zero_approx() else Vector2.UP
+	var c := cos(side_angle)
+	var s := sin(side_angle)
+	var direction := Vector2(straight.x * c - straight.y * s, straight.x * s + straight.y * c)
 	var flat := Vector2(from.x, from.y) + direction * lerpf(params.min_range, params.max_range, clampf(power, 0.0, 1.0))
 	var err := flat.length()
 	if params.aim_assist_radius > 0.0 and params.aim_assist_strength > 0.0 and err > 0.0 and err < params.aim_assist_radius:

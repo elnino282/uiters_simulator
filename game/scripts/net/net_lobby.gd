@@ -17,6 +17,8 @@ extends Node2D
 signal login_requested(peer_id: int, kind: String, value: String)
 ## Server side: the peer logs out for good (PD-088): forget its session and close the connection.
 signal logout_requested(peer_id: int)
+## Server side: Đăng xuất mọi nơi (SEC-L2): every session of the peer's account ends, then as a logout.
+signal logout_everywhere_requested(peer_id: int)
 ## Server side: the peer deletes its account (PD-100).
 signal account_deletion_requested(peer_id: int)
 signal profile_save_requested(peer_id: int, display_name: String, major: String, avatar_json: String)
@@ -128,6 +130,16 @@ func request_logout() -> void:
 func _logout() -> void:
 	if multiplayer.is_server():
 		logout_requested.emit(multiplayer.get_remote_sender_id())
+
+
+func request_logout_everywhere() -> void:
+	_logout_everywhere.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _logout_everywhere() -> void:
+	if multiplayer.is_server():
+		logout_everywhere_requested.emit(multiplayer.get_remote_sender_id())
 
 
 func request_account_deletion() -> void:

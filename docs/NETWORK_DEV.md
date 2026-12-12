@@ -116,13 +116,17 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   cached for the `max-age` Google sends) and checks the RS256 signature, `iss`, `aud` (the client ID), `exp` (60 s
   skew) and that Google verified the email. The `hd` claim and the email's domain only decide whether the student number
   comes from the email (UIT) or is made up (`YY99xxxx`). The server needs internet access for the keys.
-- **Sessions (PD-088):** after each login the server sends that client a random session token and keeps only its
-  SHA-256 in the `sessions` table, valid 30 days and extended at each use. The Web build saves the token in
+- **Sessions (PD-088, SEC-L2):** after each login the server sends that client a random session token and keeps only its
+  SHA-256 in the `sessions` table. A login with the token swaps it for a new one, which the client saves in its place;
+  the old token is still accepted for one more login within 120 s (`ServerLogin.GRACE_SECONDS`, a reconnect whose new
+  token was lost with the connection), then never again. A token expires 30 days after its last use, and every token of
+  a session 90 days after the Google or dev login it started from (`SESSION_MAX_DAYS`). The Web build saves the token in
   `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
   screen (the connection screen says "Đang đăng nhập…" meanwhile); a refused token is forgotten and the login screen
   opens without an error line. Desktop builds do not save it
   (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
-  session on the server and on the device. Protocol version: see `NetProtocol.VERSION`; server and Web build go out
+  session on the server and on the device; **Đăng xuất mọi nơi** (Cài đặt → Quyền riêng tư, asked twice) deletes every
+  session of the account, so no other device logs in with its token, then logs this device out the same way. Protocol version: see `NetProtocol.VERSION`; server and Web build go out
   together.
 - **No answer (UI-02):** a login, a saved session, a join or a new character that the server does not answer within 15
   seconds (`OnlineScreensWiring.ANSWER_SECONDS`) gives the screen's buttons back with "Máy chủ chưa trả lời. Thử lại?"
@@ -460,12 +464,18 @@ It prints `NetServer: discord_link: on, HTTP callback port 9081`. Point a client
 
 1. Log in, **Esc → Cài đặt → Liên kết**: the Google card says "Tài khoản chính dùng để đăng nhập" and "● Đã kết nối",
    the Discord card "Chưa kết nối" with **Kết nối**.
-2. **Kết nối**: the browser opens Discord's page showing which Discord account approves; the row says it is waiting,
-   with **Mở lại trang Discord** (a blocked pop-up) and **Hủy**.
-3. **Ủy quyền** on Discord: the tab shows "Đã liên kết Discord" with the name; the game row shows `@name` and one toast.
+2. **Kết nối**: the browser opens `http://localhost:9081/api/auth/discord/start?t=…`, a page "Liên kết Discord với tài
+   khoản" with your in-game name, a line to close it if that is not your account, and **Tiếp tục**; nothing is sent to
+   Discord yet. The row says it is waiting, with **Mở lại trang Discord** (a blocked pop-up; it reopens that page until
+   Tiếp tục is pressed) and **Hủy**. **Tiếp tục** sets the `uiters_discord` cookie (no `Secure` on an `http://`
+   redirect) and opens Discord's page showing which Discord account approves. Tiếp tục works once, within 2 minutes.
+3. **Ủy quyền** on Discord: the tab shows "Đã liên kết Discord", "Liên kết Discord với tài khoản" and the in-game name,
+   and the Discord name; the game row shows `@name` and one toast.
 4. Close and reopen the game: the row still shows the link, with no new toast.
 5. **Ngắt kết nối**, then again to confirm: "Chưa kết nối" and a toast.
 6. **Kết nối**, then **Hủy**, then approve on Discord anyway: the tab says the link was cancelled; nothing is linked.
+   **Kết nối** again, copy the Discord page's address into another browser (or a private window) and approve there:
+   the tab says the page was not opened from the game in this browser; nothing is linked (SEC-M7).
 7. **Tham gia** (Cộng đồng card) opens the community invite; it does not link anything. So do the title screen's
    **Discord** button and Bạn bè's **Mở Discord**.
 8. Two windows that are friends, in one room. Window 1: **Thẻ SV → Discord → Bạn bè thấy → Bật**. Window 2 clicks
@@ -484,8 +494,10 @@ Troubleshooting:
 | Row greyed, "Tạm tắt trên máy chủ" | Linking is off: the server's start line names the missing setting |
 | "Discord đang giới hạn yêu cầu" | Discord answered 429; wait a minute |
 | Nothing opens on Kết nối | The browser blocked the pop-up: press **Mở lại trang Discord** |
-| "Phiên liên kết đã hết hạn hoặc đã được dùng" | More than 10 minutes, a newer request, Hủy, a server restart, or the tab was reloaded |
+| "Phiên liên kết đã hết hạn hoặc đã được dùng" | More than 10 minutes, a newer request, Hủy, a server restart, the tab was reloaded, or Tiếp tục was pressed twice or more than 2 minutes after Kết nối |
+| **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
+| "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 22 (PD-082): reload the page |
+| The game asks to reload for a new version | An older Web build against protocol 23 (PD-082): reload the page |
 | No Huy hiệu Discord row | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | Bật ends on "Đường dẫn liên kết không hợp lệ" with `error=invalid_scope` in the address | The `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

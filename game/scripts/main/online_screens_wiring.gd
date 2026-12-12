@@ -218,6 +218,11 @@ func logout() -> void:
 	await _leave_for_good(net.logout)
 
 
+## Đăng xuất mọi nơi (Cài đặt, SEC-L2): the server ends every session of the account, then as a logout.
+func logout_everywhere() -> void:
+	await _leave_for_good(net.logout_everywhere)
+
+
 ## Xóa tài khoản (Cài đặt, PD-100): the server erases the account, then as a logout.
 func delete_account() -> void:
 	await _leave_for_good(net.delete_account)
