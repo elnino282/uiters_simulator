@@ -182,7 +182,7 @@ func _test_match() -> void:
 	for ball in range(1, 6):
 		live.game.sim.potted[ball] = 1
 	live.game._finish(0, PoolRules.Ending.EIGHT_EARLY)
-	await ticks(PoolScreen.FINISH_TICKS + 4)
+	await ticks(maxi(PoolScreen.FINISH_TICKS, GameFeel.hold_frames()) + 4)
 	var result := pool.screen as PoolResult
 	check(result != null, "The end of the game shows the result")
 	if result == null:
@@ -211,7 +211,7 @@ func _test_match() -> void:
 	live = pool.screen as PoolScreen
 	check(live != null and live.page == Page.LIVE and live.game.shot_no == 0 and live.level.level_id == &"hard", "Đấu lại starts a new rack at the same level")
 	live.game.forfeit(1)
-	await ticks(PoolScreen.FINISH_TICKS + 4)
+	await ticks(maxi(PoolScreen.FINISH_TICKS, GameFeel.hold_frames()) + 4)
 	result = pool.screen as PoolResult
 	check(result != null and (result.get_node("%Why") as Label).text == "Một bên bỏ cuộc"
 			and (result.get_node(PoolResult.CHIP_PATH % "RedChip") as Label).text == "BÀN MỞ", "A game given up before the groups are settled says so")
@@ -232,7 +232,7 @@ func _test_saving() -> void:
 	pool._start_match()
 	check_eq(net.opened, [[PoolScoreGame.GAME, &"loc_pool_toa_a_2", "easy"]], "A match opens a pool_npc round at its table and level")
 	(pool.screen as PoolScreen).game.forfeit(1)
-	await ticks(PoolScreen.FINISH_TICKS + 4)
+	await ticks(maxi(PoolScreen.FINISH_TICKS, GameFeel.hold_frames()) + 4)
 	var result := pool.screen as PoolResult
 	var line := result.get_node("%Saving") as Label
 	check(net.results_sent == 1 and line.text == "Đang lưu…", "The result is sent once and the page waits for the server")
@@ -244,7 +244,7 @@ func _test_saving() -> void:
 	check_eq(line.text, "Máy chủ đã nhận kết quả", "The server's answer is shown")
 	await _press(result.get_node("%Rematch"))
 	(pool.screen as PoolScreen).game.forfeit(0)
-	await ticks(PoolScreen.FINISH_TICKS + 4)
+	await ticks(maxi(PoolScreen.FINISH_TICKS, GameFeel.hold_frames()) + 4)
 	result = pool.screen as PoolResult
 	check_eq((result.get_node("%Heading") as Label).text, "Thua!", "A game the player gives up is lost")
 	net.round_result.emit({"game": PoolScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})

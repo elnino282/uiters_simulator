@@ -283,6 +283,10 @@ Tên trong game: **Thầy Toàn** (hư cấu; ID dữ liệu vẫn là `npc_lect
   - Bốn file ở `game/assets/audio/classroom/` do `tools/audio/make_cl_sfx.py` tổng hợp bằng script từ sóng sin và nhiễu
     có seed (không dùng bản thu hay mẫu ngoài, giống bộ âm giao diện và cầu lông). Trên Web, âm được giao cho trình duyệt
     lúc mở màn (PD-051). Chưa ai nghe thử: âm và mức to chọn theo số đo.
+- **Phản hồi chung** (`GameFeel`, giống bida và bóng bàn): chọn đáp án là mức nhỏ (một tiếng gõ, không có tia đè lên
+  các ô đáp án); lật đáp án mà mình đúng là mức vừa nhưng không khựng, không rung: "+N" bay lên cạnh dòng kết quả và
+  tiếng "ting" cao dần một nửa cung mỗi câu đúng liên tiếp (tối đa 5 nấc, sai thì về lại); vào top 3 ở bục vinh danh là
+  mức lớn (pháo giấy, băng "TOP 3!" bấm để bỏ qua, nhạc thắng, nhạc nền nhỏ đi 6 dB).
 - **Ánh sáng:** đèn tối đi khi có câu vàng. Ánh sáng cửa sổ theo buổi thật trong ngày (GDD dòng 13).
 - **Người ngoài:** cạnh cửa CLC ở hành lang hiện nhãn **"Lớp đang học"** khi buổi đang chạy. Không hiện câu hỏi hay đáp án, không hiện thông báo, không chặn người đi qua. Người đứng trong lớp thì thấy màn chiếu.
 
@@ -305,7 +309,7 @@ Mục tiêu: màn chiếu không chỉ hiện chữ, mà "chiếu video" để l
 1. **Nhịp 1** (lúc đọc): bảy số lần lượt hiện ra, con trỏ chạy tới số giữa rồi dừng. Thầy hỏi "Lượt sau tìm về bên nào?". Cả lớp chọn 1–4 như câu thường.
 2. **Nhịp 2** (lúc lật đáp án, 3,5 giây): nửa bị loại tối đi, con trỏ chạy tiếp tới khi thấy số cần tìm, kèm lời giải thích.
 
-Câu màn chiếu chỉ ra ở hiệp 1 (rút trúng hiệp 2 thì đổi chỗ với câu cuối hiệp 1) và không bao giờ là câu vàng. Bật "Thể thao: giảm chuyển động" thì mỗi nhịp hiện thẳng hình cuối.
+Câu màn chiếu chỉ ra ở hiệp 1 (rút trúng hiệp 2 thì đổi chỗ với câu cuối hiệp 1) và không bao giờ là câu vàng. Bật "Giảm chuyển động (mọi môn)" thì mỗi nhịp hiện thẳng hình cuối.
 
 ### 9.2 Câu hỏi "xem clip"
 Mới có một câu kiểu Dừng hình (mục 9.1); phần còn lại của mục này là dự kiến. Có 2 kiểu:

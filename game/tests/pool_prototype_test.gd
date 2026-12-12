@@ -367,12 +367,12 @@ func _test_finish_and_replay() -> void:
 	screen.game.stats[0][&"best_run"] = 3
 	screen.game.forfeit(1)
 	await ticks(3)
-	check_eq(screen.hud.banner(), "THẮNG!", "The end is shouted over the table")
-	check(screen.audio.played.has(&"win"), "and heard")
+	check(screen.feel.last.tier == GameFeel.Tier.BIG and screen.feel.last.banner, "The win is the game feel's banner")
+	check_eq(screen.feel.last.sound, GameFeel.PARAMS.jingle, "and its jingle")
 	check(screen.hud.status().contains("bạn thắng"), "The status line says the rival left and the player won")
 	check_eq(finished.size(), 0, "The table stays on show for a moment")
-	await ticks(PoolScreen.FINISH_TICKS + 2)
-	check_eq(finished.size(), 1, "then the match is reported")
+	await ticks(maxi(PoolScreen.FINISH_TICKS, GameFeel.hold_frames()) + 2)
+	check_eq(finished.size(), 1, "then (after the win's jingle) the match is reported")
 	var summary: Dictionary = finished[0][0]
 	for key: String in ["winner", "my_team", "score", "mode", "difficulty", "level_name", "opponent", "seconds", "points", "stars",
 			"stats", "opponent_stats", "rated", "ending"]:

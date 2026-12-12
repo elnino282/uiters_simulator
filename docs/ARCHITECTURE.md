@@ -631,6 +631,24 @@ Offline nothing is saved and the record is the session's. `VersusResult` (so eve
 what is known of the saving (`show_sent`, `show_saved`): "Đang lưu…" until the server answers, "Chưa xác nhận lưu" after
 `CONFIRM_SECONDS` without one, and a later answer still counts; `ShootoutResult` does the same on its status line.
 
+**Shared minigame feedback.** `GameFeel` (`scripts/minigames/shared/game_feel.gd`, a `Control` the screen makes in
+code and places under its HUD) gives pool, table tennis and the classroom one entry point, `play(tier, at, points,
+options)`, with the tiers `SMALL`, `MEDIUM`, `BIG` and `LOSS`; its numbers are a `GameFeelParams` resource
+(`data/minigames/shared/game_feel.tres`). The screen decides what succeeded and passes where (its own coordinates):
+pool's cue-ball contact and the player's own legal pot, a won or lost match; table tennis's paddle hit, the player's
+point, a won or lost match; the classroom's picked answer, right answer (MEDIUM without hit-stop or shake) and a top
+three on the podium. It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
+× trauma² × `FastNoiseLite` noise in whole pixels, leaning toward a given direction; none while `calm`, as pool sets
+while a shot is aimed), a hit-stop capped at `MAX_HIT_STOP_FRAMES` (9) that freezes only visuals (its own reused
+`CPUParticles2D` sparks and confetti and its pop-ups; screens skip their own drawing while `is_frozen()`, never the
+match's step, so an online client keeps sending and receiving), "+N" pop-ups and a loss's kind line drawn by
+`OutlineLabel.draw_outlined` above the scoring point and below `hud_bottom`, the chime's streak pitch (a semitone a
+success, at most 5, `miss()` resets it), fewer particles as a rally grows, `Celebration.announce()`'s skippable banner
+and the win jingle with the Music bus ducked 6 dB (put back afterwards unless the slider moved). Pool and table tennis
+hold their result while `holds_result()` (banner or jingle); the classroom passes its own ting the chime's pitch.
+"Giảm chuyển động (mọi môn)" (`SettingsPage.FOOTBALL_REDUCED`) sets `reduced_motion`: no shake, no hit-stop, half the
+particles. Tests: `game_feel_test`.
+
 Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (NPC match rounds).
 
 ## 7. Minigames
@@ -651,8 +669,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
-  shared mode menu with Đá ngay and Thử một cú sút. "Thể thao: giảm chuyển động"
-  (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball) or a shootout round starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
+  shared mode menu with Đá ngay and Thử một cú sút. "Giảm chuyển động (mọi môn)"
+  (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball, pool, table tennis) or a
+  shootout round starts, and by the classroom. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
   not send `NOTIFICATION_APPLICATION_FOCUS_OUT`.
   Tests: `head_football_test`, `football_ai_test`, `football_balance_test`, `football_versus_test`,
   `football_tutorial_test`, `football_touch_test`.
@@ -865,7 +884,8 @@ Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_tes
 the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door, and watches every button
 under the HUD; the shell plays a `LevelExit`'s own `sound` when the player goes through it (stairs and lifts have
 none). `ClassroomAudio` (a child of `ClassroomScreen`) plays the lesson's projector, last-seconds ticks and
-right/wrong cues. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl}_sfx.py` and `make_piano_samples.py` (pool's
+right/wrong cues. `GameFeel` plays its tap, chime, jingle and soft loss sound (`assets/audio/shared/`) on the SFX bus.
+Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl,gf}_sfx.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,

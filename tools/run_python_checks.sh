@@ -14,6 +14,7 @@ python tools/audio/make_bd_sfx.py --check
 python tools/audio/make_pl_sfx.py --check
 python tools/audio/make_pp_sfx.py --check
 python tools/audio/make_cl_sfx.py --check
+python tools/audio/make_gf_sfx.py --check
 python tools/check_questions.py --check
 python game/art_source/toa_c_interior_v01/make_toa_c_kit.py --check
 python game/art_source/toa_b_interior_v01/make_toa_b_kit.py --check

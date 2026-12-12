@@ -162,6 +162,11 @@ trận → kết quả. Vợt đi theo chuột hoặc ngón tay, lực, hướng
 của lưới 640×360, chỉ có tiếng vợt và tiếng bàn (bản thu CC0). Đấu máy khi online lưu `pingpong_npc` và cộng ĐRL.
 Chưa deploy, chưa có online 1v1, chưa đo trên điện thoại, chưa có khung Figma. Chi tiết: [PINGPONG.md](PINGPONG.md).
 
+**Phản hồi chung của minigame.** Bida, bóng bàn và Lớp học dùng chung `GameFeel` bốn mức (nhỏ, vừa, lớn, thua): khựng
+hình ngắn (tối đa 9 khung hình, không dừng trận hay kết nối), rung theo trauma, "+N", tia và pháo giấy, tiếng chuông cao
+dần theo chuỗi thành công, băng thắng bấm để bỏ qua kèm nhạc thắng và hạ nhạc nền; "Giảm chuyển động (mọi môn)" tắt rung
+và khựng. Số liệu chỉnh ở `game_feel.tres`; chưa ai chơi thử bằng tay hay đo khung hình trên bản Web.
+
 **Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 30 bài có quyền rõ ràng, ghi trong `MUSIC_CREDITS.md` (thêm hoặc gỡ bằng `tools/piano_song.py`; bài chưa xác minh quyền bị chặn ở CI và khi build; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
 xếp hạng theo bài (lượt dưới 30% chính xác không tính), người đứng gần nghe được tiếng và vỗ tay khi xong bài. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
 phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư giai điệu: ghi 8 giây trong Đàn tự do, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 4 phím. Đàn tự do: 5 phím ngũ cung trên vòng đệm, không

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="GameFeelParams" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/shared/game_feel_params.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/shared/tap.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/shared/chime.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/shared/jingle.wav" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/shared/soft.wav" id="5"]
+
+[resource]
+script = ExtResource("1")
+hit_stop_frames = PackedInt32Array(0, 4, 8, 0)
+trauma = PackedFloat32Array(0, 0.3, 0.6, 0)
+particles = PackedInt32Array(3, 10, 32, 0)
+trauma_decay = 1.5
+max_offset = 6.0
+max_rotation_deg = 0.0
+noise_speed = 60.0
+direction_bias = 0.35
+popup_rise = 14.0
+popup_seconds = 0.6
+popup_fade = 0.2
+line_seconds = 1.4
+spawn_lift = 12.0
+pitch_jitter = 0.05
+streak_steps = 5
+duck_db = 6.0
+tap = ExtResource("2")
+chime = ExtResource("3")
+jingle = ExtResource("4")
+soft = ExtResource("5")
+level_db = -3.0
+banner_seconds = 1.8
+loss_lines = PackedStringArray("Ván sau nhé", "Suýt nữa rồi", "Thử lại nhé")
+rally_step = 6
