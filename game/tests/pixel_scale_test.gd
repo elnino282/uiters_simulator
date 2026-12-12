@@ -1,7 +1,8 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/pixel_scale_test.gd
 ## Audit Sprint 2: PixelScale. The game scales by whole numbers whenever the window holds twice the 640x360 base, and
-## by a fraction below that, so a browser on a 768p laptop does not show it at 1x in a quarter of the page.
+## by a fraction below that, so a browser on a 768p laptop does not show it at 1x in a quarter of the page. On a phone or
+## tablet (RESP-01) a whole number is used only when it keeps PixelScale.TOUCH_MIN_INTEGER_FILL of the fit.
 
 const BASE := Vector2i(640, 360)
 
@@ -23,6 +24,15 @@ func _test_rule() -> void:
 	}
 	for size: Vector2i in cases:
 		check_eq(PixelScale.stretch_for(size, BASE), cases[size], "Stretch for a %dx%d window" % [size.x, size.y])
+	# RESP-01: on a phone or tablet a whole number must keep 85 % of the fit; the desktop rule does not change.
+	check_eq(PixelScale.stretch_for(Vector2i(2436, 990), BASE, true), fractional, "A DPR 3 phone with its address bar (fit 2.75) fills the screen by a fraction")
+	check_eq(PixelScale.stretch_for(Vector2i(2436, 1125), BASE, true), integer, "The same phone fullscreen (fit 3.125) keeps 3x")
+	check_eq(PixelScale.stretch_for(Vector2i(1280, 720), BASE, false), integer, "A 2x desktop window keeps whole numbers")
+	check_eq(PixelScale.stretch_for(Vector2i(2560, 1300), BASE, false), integer, "A desktop window at fit 3.61 keeps whole numbers")
+	check_eq(PixelScale.stretch_for(Vector2i(2560, 1300), BASE, true), fractional, "On a touch device fit 3.61 goes fractional")
+	check_eq(PixelScale.stretch_for(Vector2i(1366, 650), BASE, true), fractional, "On a touch device under 2x stays fractional")
+	check_eq(PixelScale.stretch_for(Vector2i(1280, 720), BASE, true), integer, "On a touch device exactly 2x stays 2x")
+	check_eq(PixelScale.stretch_for(Vector2i(1280, 720), BASE), integer, "Called without is_touch it is the desktop rule")
 
 
 func _test_window() -> void:

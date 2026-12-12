@@ -327,13 +327,11 @@ cl_present={
 }
 pl_nudge_left={
 "deadzone": 0.2,
-"events": [
-]
+"events": []
 }
 pl_nudge_right={
 "deadzone": 0.2,
-"events": [
-]
+"events": []
 }
 
 [layer_names]

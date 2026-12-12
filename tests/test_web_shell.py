@@ -18,6 +18,22 @@ class WebShellMobileTests(unittest.TestCase):
         self.assertIn("fitButton", html)
         self.assertIn("box.style.overflow = 'hidden'", html)
 
+    def test_scale_rule_matches_pixel_scale(self) -> None:
+        # RESP-01: the page places the loading screen and Google's button with the game's own scale rule.
+        html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
+        gd = (ROOT / "game/scripts/main/pixel_scale.gd").read_text(encoding="utf-8")
+        self.assertIn("const TOUCH_MIN_INTEGER_FILL := 0.85", gd)
+        self.assertIn("const TOUCH_MIN_INTEGER_FILL = 0.85;", html)
+        self.assertEqual(html.count("window.uitersPixelScale(fit)"), 2)
+        self.assertNotIn("Math.floor(fit) : fit", html)
+
+    def test_page_can_be_zoomed(self) -> None:
+        # A11Y-07: the page allows pinch zoom; the game canvas keeps touch-action: none.
+        html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
+        self.assertIn('content="width=device-width, initial-scale=1.0"', html)
+        self.assertNotIn("user-scalable", html)
+        self.assertNotIn("(640×360)", html)
+
     def test_privacy_page_is_linked_and_shipped(self) -> None:
         html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
         self.assertIn('href="privacy.html"', html)

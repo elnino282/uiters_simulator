@@ -569,7 +569,9 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   hình / Thoát (24/11/2026; "Tiếp tục" đã bỏ từ G0b). Thoát ẩn trên Web. "Toàn màn hình" đổi nhãn thành "Thoát toàn
   màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
 - Phóng hình (PD-069, 24/11/2026): cửa sổ từ 1280×720 trở lên phóng nguyên lần (2×, 3×); nhỏ hơn thì phóng lẻ để lấp
-  chiều cao cửa sổ, pixel khi đó không đều hẳn. Mọi số đo trong tài liệu này vẫn tính trên 640×360.
+  chiều cao cửa sổ, pixel khi đó không đều hẳn. Trên điện thoại và máy tính bảng (sửa 12/12/2026, RESP-01) chỉ phóng
+  nguyên lần khi hệ số nguyên giữ được từ 85 % hệ số vừa khít trở lên, còn lại phóng lẻ, để chữ và nút chạm không bị
+  thu nhỏ khi còn thanh địa chỉ. Mọi số đo trong tài liệu này vẫn tính trên 640×360.
 - Nút "Về màn hình chính" của menu tạm dừng quay về màn này.
 
 ### Menu tạm dừng
