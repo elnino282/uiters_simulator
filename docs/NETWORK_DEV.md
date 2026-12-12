@@ -102,10 +102,16 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   it). The file is `user://uiters.db` beside the server (on macOS `~/Library/Application Support/Godot/app_userdata/
   University Pixel Life/uiters.db`), or `-- --db /path/file.db`. Back it up by copying the file while the server is
   stopped.
-- **OAuth client:** Google Cloud project `uiters`, Google Auth Platform → Clients → "Uiters Web" (Web application).
-  Its client ID is the project setting `uiters/auth/google_client_id`; the server may override it with
-  `-- --google-client-id ID`. The client secret is not used and is stored nowhere. Authorised JavaScript origins:
-  `http://localhost:8060`, `http://localhost` and the hosted build `https://uiters.vinci-048.tech` (G11, [DEPLOYMENT.md](DEPLOYMENT.md)).
+- **OAuth clients:** Google Cloud project `uiters`, Google Auth Platform → Clients, two Web application clients. The
+  server picks one and sends it to the client with `auth_info` (`NetConfig.google_client_id`):
+  - "Uiters Web", the project setting `uiters/auth/google_client_id`, used by a release build. Authorised JavaScript
+    origin: only the hosted build `https://uiters.vinci-048.tech` (G11, [DEPLOYMENT.md](DEPLOYMENT.md)).
+  - "Uiters Dev (localhost)", the project setting `uiters/auth/google_client_id_dev`, used by every debug build (the
+    editor, `godot --headless` from a checkout). Origins: `http://localhost:8060` and `http://localhost`.
+
+  `-- --google-client-id ID` overrides both. The client secrets are not used and are stored nowhere. A page served from
+  `localhost` signs in only against a debug server, so the staging tunnel (`deploy/ctl.sh tunnel`, a release server)
+  cannot finish a Google sign-in; check sign-in on the public site.
 - **Who can sign in:** any Google account. Google Auth Platform → Audience must be **External**; Branding holds the home
   page and `https://uiters.vinci-048.tech/privacy.html`; the scopes stay `openid email profile`, which need no Google
   review. Google's test-user list does not limit an app with only these scopes; confirm with an account that is not on it.

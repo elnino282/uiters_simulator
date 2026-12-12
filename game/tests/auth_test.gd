@@ -124,6 +124,12 @@ func _test_rules_and_config() -> void:
 	check_eq(NetConfig.db_path(PackedStringArray(["--db", "/srv/uiters.db"])), "/srv/uiters.db", "--db picks the database file")
 	check_eq(NetConfig.db_path(PackedStringArray()), AccountStore.DEFAULT_PATH, "Default database file")
 	check_eq(NetConfig.google_client_id(PackedStringArray(["--google-client-id=abc"])), "abc", "--google-client-id overrides the setting")
+	var release_id := str(ProjectSettings.get_setting(NetConfig.CLIENT_ID_SETTING))
+	var dev_id := str(ProjectSettings.get_setting(NetConfig.CLIENT_ID_DEV_SETTING))
+	check(not dev_id.is_empty() and dev_id != release_id, "A separate dev OAuth client is set")
+	check_eq(NetConfig.google_client_id(PackedStringArray(), false), dev_id, "A debug build uses the dev client")
+	check_eq(NetConfig.google_client_id(PackedStringArray(), true), release_id, "A release build uses the release client")
+	check_eq(NetConfig.google_client_id(PackedStringArray(["--google-client-id=abc"]), true), "abc", "--google-client-id wins in a release build too")
 
 
 func _test_store() -> void:
