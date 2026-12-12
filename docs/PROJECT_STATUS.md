@@ -294,9 +294,9 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord" rồi duyệt deploy
    đợt 2. Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 10 vai trò, onboarding 3 câu
    (đủ 7 minigame) đang bật, Rules Screening, quyền cho Founder, Developer, Moderator. Còn lại: duyệt lịch sự kiện mẫu,
-   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord (PD-107):
-   tạo `DISCORD_TOKEN_KEY` trên VPS, chạy `role_metadata.mjs --apply`, đặt Linked Roles Verification URL, tạo vai trò
-   có điều kiện ([DEPLOYMENT.md](DEPLOYMENT.md) mục 9), chơi thử mục "Huy hiệu Discord" trong PLAYTEST.md.
+   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord (PD-107)
+   đã thiết lập xong trên server thật (khóa trên VPS, 5 giá trị và 6 vai trò có điều kiện trên app UITERS SIMULATOR);
+   còn chơi thử mục "Huy hiệu Discord" trong PLAYTEST.md.
 10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
 11. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.

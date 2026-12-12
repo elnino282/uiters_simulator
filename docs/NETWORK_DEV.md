@@ -450,7 +450,7 @@ It prints `NetServer: discord_link: on, HTTP callback port 9081`. Point a client
 9. Huy hiệu Discord (PD-107; the server line says `roles: on`). Linked, the card shows **Huy hiệu Discord** with **Bật**.
    Bật opens Discord's page asking for "role connections" too; approve with the same Discord account: a toast "Đã bật
    huy hiệu Discord", and the row says it is on. On the Discord server, the user's profile → the UITERS app shows the
-   values (after `tools/discord/role_metadata.mjs --apply`). Approve with another Discord account instead: the row
+   values (after `tools/discord/role_metadata.mjs --apply` on the `DISCORD_CLIENT_ID` application). Approve with another Discord account instead: the row
    says so and nothing is stored. **Tắt**: a toast, and the values disappear from Discord.
 
 Troubleshooting:
@@ -465,3 +465,4 @@ Troubleshooting:
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
 | The game asks to reload for a new version | An older Web build against protocol 22 (PD-082): reload the page |
 | No Huy hiệu Discord row | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
+| Bật ends on "Đường dẫn liên kết không hợp lệ" with `error=invalid_scope` in the address | The `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |
