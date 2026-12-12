@@ -22,18 +22,22 @@ func release_all() -> void:
 	_chat_btn.release_all()
 
 
-func set_has_focus(has_focus: bool, action: StringName = &"interact", key_text: String = "E") -> void:
+func set_has_focus(has_focus: bool, action: StringName = &"interact", prompt: String = "") -> void:
 	_interact.accent = has_focus
-	if not has_focus:
-		_interact.action = &"interact"
-		_interact.label_text = "E"
-	else:
-		_interact.action = action if not action.is_empty() else &"interact"
-		_interact.label_text = key_text if not key_text.is_empty() else "E"
+	var next_action := action if has_focus and not action.is_empty() else &"interact"
+	if _interact.action != next_action:
+		_interact.release_all()
+		_interact.action = next_action
+	var verb := prompt.get_slice(" ", 0)
+	_interact.label_text = verb if has_focus and verb in ["Nói", "Vào", "Chơi", "Ngồi", "Đọc", "Ra", "Lên", "Xuống"] else "Tương tác"
 
 
 func apply_safe_area(insets: Dictionary) -> void:
 	MobilePlatform.apply_full_rect_safe_area(self, insets)
+
+
+func set_move_hint(on: bool) -> void:
+	(%MoveHint as Control).visible = on
 
 
 func configure(touch_enabled: bool, exploring: bool, in_room: bool, has_map: bool) -> void:
@@ -44,10 +48,6 @@ func configure(touch_enabled: bool, exploring: bool, in_room: bool, has_map: boo
 		return
 	_map_btn.visible = has_map
 	_chat_btn.visible = in_room
-	# In a room the stick stays above the folded chat box's last lines (two lines over the bottom edge).
-	var bottom := -92.0 if in_room else -14.0
-	_stick.offset_bottom = bottom
-	_stick.offset_top = bottom - _stick.custom_minimum_size.y
 
 
 ## The chat's unread messages on the Chat button (the folded chat box has no key to show them on touch).

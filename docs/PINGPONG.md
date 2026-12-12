@@ -54,8 +54,8 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
   - kéo vợt lùi lúc chạm → xoáy lùi: bóng bay nổi, nảy ngắn và chậm lại;
   - bóng xoáy ngang tới vợt thì bật lệch theo chiều xoáy.
   Quả bóng có một mảng sáng để thấy nó quay.
-- Esc, thao tác Quay lại trên Android hoặc nút Dừng mở bảng tạm dừng. Trên cảm ứng, nút Dừng cao ít nhất 44 px và
-  tránh vùng khuyết ở góc trên phải. Cách chơi trong bảng tạm dừng hiện hướng dẫn theo kiểu điều khiển đang dùng.
+- Esc hoặc nút Dừng mở bảng tạm dừng trên máy tính. Trên điện thoại, chạm II ở góc trên phải hoặc dùng Quay lại
+  trên Android. Nút II cao 50 px và tránh vùng khuyết. Cách chơi trong bảng tạm dừng hiện hướng dẫn theo kiểu điều khiển đang dùng.
   Khi ứng dụng mất tiêu điểm, trận tạm dừng và nhả ngón đang giữ vợt. Mũi tên chuột ẩn khi nó là vợt.
 
 ## 3. Luật

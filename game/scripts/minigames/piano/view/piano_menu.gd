@@ -186,6 +186,7 @@ func _notification(what: int) -> void:
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	(get_node("Card/Rows/Hints") as Control).visible = not on
+	(%TouchHint as Control).visible = on
 	(%EscKey as Control).visible = not on
 	(%Back as Control).visible = not on
 	(%TouchClose as Control).visible = on

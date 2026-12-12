@@ -139,10 +139,10 @@ func _test_account_deletion(server: NetServer) -> void:
 	await ticks(2)
 	(settings.get_node("%Privacy") as Button).pressed.emit()
 	await ticks(1)
-	check((settings.get_node("%PrivacyInfo") as Control).is_visible_in_tree() and not (settings.get_node("Columns") as Control).visible,
+	check((settings.get_node("%PrivacyInfo") as Control).is_visible_in_tree() and not (settings.get_node("%Columns") as Control).visible,
 			"Quyền riêng tư says what the game keeps")
 	(settings.get_node("%PrivacyBack") as Button).pressed.emit()
-	check((settings.get_node("Columns") as Control).visible, "Quay lại shows the settings again")
+	check((settings.get_node("%Columns") as Control).visible, "Quay lại shows the settings again")
 	(settings.get_node("%Privacy") as Button).pressed.emit()
 	var delete := settings.get_node("%DeleteAccount") as Button
 	check(delete.visible, "It offers Xóa tài khoản in a room")

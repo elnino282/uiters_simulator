@@ -359,7 +359,9 @@ func _show_arrow(on: bool) -> void:
 func _apply_touch() -> void:
 	stage.max_scale = VIEW.pixel_scale_touch if touch_enabled else VIEW.pixel_scale_max
 	pad.touch_lift = VIEW.touch_lift
-	TouchUi.apply_min_height(_pause, touch_enabled)
+	_pause.text = "II" if touch_enabled else "Dừng"
+	_pause.tooltip_text = "Tạm dừng" if touch_enabled else ""
+	TouchUi.apply_min_height(_pause, touch_enabled, 50.0)
 	_pause.size.y = maxf(_desktop_pause_height, _pause.get_combined_minimum_size().y)
 	_pause_menu.set_touch_enabled(touch_enabled)
 	if _how_to != null:

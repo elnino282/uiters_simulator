@@ -115,15 +115,18 @@ func _on_player_motion(_direction: Vector2, actual_velocity: Vector2) -> void:
 	if _walked >= MOVE_HINT_DISTANCE:
 		return
 	_walked += actual_velocity.length() / float(Engine.physics_ticks_per_second)
-	if _walked >= MOVE_HINT_DISTANCE and key_hints is KeyHints:
-		(key_hints as KeyHints).set_move_hint(false)
+	if _walked >= MOVE_HINT_DISTANCE:
+		if key_hints is KeyHints:
+			(key_hints as KeyHints).set_move_hint(false)
+		if touch_hud != null:
+			touch_hud.set_move_hint(false)
 
 
 func on_detector_focus_changed(target: Interactable) -> void:
 	if touch_hud == null:
 		return
 	if target != null:
-		touch_hud.set_has_focus(true, target.interact_action, target.display_key())
+		touch_hud.set_has_focus(true, target.interact_action, target.prompt)
 	else:
 		touch_hud.set_has_focus(false)
 

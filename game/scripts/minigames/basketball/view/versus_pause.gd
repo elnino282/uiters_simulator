@@ -28,7 +28,7 @@ func _ready() -> void:
 
 func set_touch_enabled(on: bool) -> void:
 	for target: Control in [%Resume, %HowTo, %Settings, %Leave]:
-		TouchUi.apply_min_height(target, on)
+		TouchUi.apply_min_height(target, on, 50.0)
 
 
 ## Shows the pause; `online` adds "Trận online vẫn đang chạy" and names the loss on Rời trận. `focus` puts the keyboard on Tiếp tục (off in previews).

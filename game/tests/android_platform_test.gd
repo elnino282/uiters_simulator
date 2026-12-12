@@ -174,9 +174,9 @@ func _test_title_and_settings_platform() -> void:
 	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	settings.apply_platform(true)
-	check(not (settings.get_node("Columns/Left/FullscreenRow") as CanvasItem).visible, "Android SettingsPage hides FullscreenRow")
+	check(not (settings.get_node("%Columns/Left/FullscreenRow") as CanvasItem).visible, "Android SettingsPage hides FullscreenRow")
 	settings.apply_platform(false)
-	check((settings.get_node("Columns/Left/FullscreenRow") as CanvasItem).visible, "Desktop SettingsPage keeps FullscreenRow")
+	check((settings.get_node("%Columns/Left/FullscreenRow") as CanvasItem).visible, "Desktop SettingsPage keeps FullscreenRow")
 	menu.get_parent().free()
 
 
@@ -523,13 +523,14 @@ func _test_shell_touch_focus_reset() -> void:
 		toa_b_f1.player.global_position = stage_exit.global_position
 		await ticks(6)
 		check(interact_btn.accent, "InteractBtn highlights when focusing ExitStageCourt before level change")
-		check_eq(interact_btn.label_text, "O", "InteractBtn shows O for ExitStageCourt interact_alt")
+		check(interact_btn.label_text != "O" and interact_btn.action == &"interact_alt",
+				"InteractBtn keeps the alternate exit action with a touch label")
 
 	var toa_a := game.level_host.load_level(load("res://scenes/levels/toa_a/toa_a_f1.tscn") as PackedScene)
 	await ticks(4)
 	check(toa_a != null and toa_a.level_id == &"level_toa_a", "Loading Toa A switches level to level_toa_a")
 	check(not interact_btn.accent, "InteractBtn clears focus highlight after level transition when unfocused")
-	check_eq(interact_btn.label_text, "E", "InteractBtn resets label back to E after level transition")
+	check_eq(interact_btn.label_text, "Tương tác", "InteractBtn restores its touch label after leaving")
 
 	game.queue_free()
 	await ticks(2)

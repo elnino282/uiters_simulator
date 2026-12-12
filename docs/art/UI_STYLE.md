@@ -740,6 +740,8 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Cài đặt, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
   Ba thẻ cao hơn để các nút nằm gọn trong thẻ. Ô tên hiển thị nằm bên dưới ba thẻ.
 - **Tạo nhân vật:** nút xoay, Đi học, Thể thao, Ngẫu nhiên, Tiếp tục và ô nhập tên có vùng chạm tối thiểu 44×44.
+- **Thẻ bạn bè và Cài đặt:** mỗi nút trên thẻ bạn bè có ô riêng ít nhất 44×44. Thẻ cuộn khi nội dung dài hơn vùng an
+  toàn. Trang Cài đặt chính cuộn trong khung, có nút lớn ít nhất 50×50 và thanh âm lượng cao 50 px.
 - **Discord:** Cài đặt › Liên kết dùng các nút ít nhất 44×44 và cuộn nội dung khi cần, giữ Quay lại ở cuối khung.
   Hai nút Bật/Tắt ở Thẻ SV có vùng chạm riêng. Trên thẻ thu nhỏ của bạn bè, ô Discord và nút Chép nằm cạnh Thẻ SV.
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
@@ -750,16 +752,19 @@ Tính theo công thức relative luminance của WCAG 2.x.
   Ngăn emoji có hai hàng ô chạm 44×44, tối đa tám cột và tự giảm số cột theo chiều rộng vùng an toàn.
   Mở một trong hai ngăn sẽ cất bàn phím. Chọn emoji giữ ngăn mở để chạm tiếp. Chạm lại ô nhập sẽ đóng ngăn và mở bàn phím.
   Thanh soạn và khung chat chừa chiều cao bàn phím khi hệ điều hành hoặc vùng hiển thị của trình duyệt báo phần bị che.
-- **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây và nút "N tin riêng"
-  cao 44, không còn gì thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải mở kênh phòng; số tin phòng chưa đọc là huy hiệu ở góc trên
-  phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
-  đó. Không có thanh Nói nhanh trên HUD; bốn câu nằm trong ngăn Nói nhanh của khung chat.
+- **HUD campus:** cần gạt luôn ở góc trái dưới. Chat, Bản đồ và Menu giữ vị trí bên phải, mỗi nút 50×50. Nút Tương tác
+  60×56 ở góc phải dưới, đổi sang động từ ngắn như Nói, Vào, Chơi khi đứng gần đối tượng. Nhắc kéo cần gạt tắt sau khi
+  người chơi đi được 32 px trong phiên.
+- **Chat và emote trên cảm ứng:** 2 dòng chat gần nhất và nút "N tin riêng" cao 44 nằm phía trên cần gạt khi chat đóng.
+  Hai dòng tự ẩn sau 8 giây. Nút `Chat` mở kênh phòng và ghi số tin chưa đọc ở góc trên phải (nền `#c46c56`,
+  viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Bốn câu Nói nhanh nằm trong ngăn Nói nhanh của khung chat.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
   cảm ứng chỉ hiện sơ đồ mini và chức năng từng nút, không có dòng mẹo (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
   và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano
-  `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; màn Chọn bài có dòng bài hát, ô tìm, nút độ khó và nút chơi cao ít nhất 44 px.
-  Các nút ở màn Tạm dừng và Kết quả piano cũng cao ít nhất 44 px.
-  Khung Tạm dừng chung của bida, bóng rổ đối kháng, bóng đá, cầu lông và bóng bàn dùng nút cao ít nhất 44 px.
+  `II` 44×44, bốn làn chạm và ô hiệu chỉnh `CHẠM`. Màn Chọn bài nhắc chạm làn khi nốt tới vạch đỏ. Dòng bài hát,
+  ô tìm, nút độ khó và nút chơi cao ít nhất 44 px. Các nút ở màn Tạm dừng và Kết quả piano cũng cao ít nhất 44 px.
+  Đàn tự do ghi tên nốt trên năm ô chạm và có nút chức năng cao 50 px. Khung Tạm dừng chung của bida, bóng rổ đối
+  kháng, bóng đá, cầu lông và bóng bàn dùng nút cao ít nhất 50 px. Màn chọn chương Học chơi ghi `II` trên cảm ứng.
   Lớp học dùng nút `Rời lớp` 82×44, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
 
 ## 13. Figma

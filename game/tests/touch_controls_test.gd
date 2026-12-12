@@ -165,6 +165,11 @@ func _test_shell_integration() -> void:
 	await ticks(3)
 	check(game.touch_hud.visible, "CampusTouchHud is visible when touch_mode is ON and exploring")
 	check(not game.key_hints.visible, "KeyHints is hidden while CampusTouchHud is active")
+	var move_hint := game.touch_hud.get_node("%MoveHint") as Control
+	check(move_hint.is_visible_in_tree() and move_hint.size.y <= 22.0, "The first touch movement hint fits on one line")
+	for step: int in 34:
+		game.hud._on_player_motion(Vector2.RIGHT, Vector2.RIGHT * Engine.physics_ticks_per_second)
+	check(not move_hint.visible, "The touch movement hint clears once the player has walked")
 	game.gameplay.modes.request(ModeController.Mode.MENU)
 	game._refresh_bottom_hud()
 	await ticks(1)

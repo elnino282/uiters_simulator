@@ -12,6 +12,8 @@ const TITLE_FORMAT := "Chương %d"
 const LESSONS_FORMAT := "%d bài · %s"
 const START := "Bắt đầu"
 const AGAIN := "Học lại"
+const NOTE_PC := "Mỗi bài: xem máy làm mẫu rồi tự làm theo · Esc: tạm dừng, xem lại hoặc bỏ qua bài"
+const NOTE_TOUCH := "Xem mẫu rồi làm theo các nút trên sân. Chạm II để tạm dừng, xem lại hoặc bỏ qua bài."
 
 ## The course on show (head football's inherited menu sets its own, PD-066). Cards past its chapters are hidden.
 @export var course: TutorialCourse = COURSE
@@ -37,6 +39,7 @@ func set_touch_enabled(on: bool) -> void:
 			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
 	for chapter in course.chapter_count():
 		TouchUi.apply_min_height(get_node_or_null("%Start" + str(chapter)) as Control, on)
+	($NotePanel/Note as Label).text = NOTE_TOUCH if on else NOTE_PC
 
 
 ## Marks the chapters in `done` as finished.

@@ -19,13 +19,42 @@
     }
   },
   "counts": {
-    "approved": 169,
+    "approved": 170,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
     "review": 110
   },
   "assets": [
+    {
+      "id": "app_icon_uit_android_v01",
+      "category": "ui",
+      "description": "Android adaptive launcher icon with the UIT emblem centered over a separate white background. Both layers are 432x432.",
+      "source_refs": {
+        "depends_on": [
+          "app_icon_uit_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Built by game/web/opening/make_assets.py --android from the same owner-provided source and emblem crop as app_icon_uit_v02. The emblem is scaled and centered within Android's launcher safe zone."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/icon/app_icon_uit_android_foreground_v01.png",
+      "expected_size": {
+        "width": 432,
+        "height": 432,
+        "frame_width": 432,
+        "frame_height": 432
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner approved the source emblem and white background and requested a smaller, centered Android icon.",
+      "rights": "The emblem belongs to the University of Information Technology. The project owner authorized its use as the game icon.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/app_icon_uit_android_v01.json"
+    },
     {
       "id": "app_icon_uit_v01",
       "category": "ui",

@@ -70,7 +70,7 @@ text = "Kéo ngón tay : Vợt nằm phía trên ngón tay"
 text = "Vung về phía lưới : Đánh, nhanh là mạnh"
 
 [node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
-text = "Nút Dừng (góc trên phải) : Tạm dừng"
+text = "Chạm II ở góc trên phải : Tạm dừng"
 
 [node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Vung chéo : Bóng đi sang bên đó"

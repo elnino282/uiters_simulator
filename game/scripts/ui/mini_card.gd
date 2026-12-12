@@ -64,6 +64,8 @@ var _small_buttons: Array[TouchHitButton] = []
 var _discord: PanelContainer
 var _discord_name: Label
 var _card_row: HBoxContainer
+var _scroll: ScrollContainer
+var _rows: VBoxContainer
 var _touch_enabled: bool = false
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var _hidden: bool = false
@@ -81,9 +83,20 @@ func _ready() -> void:
 	hide()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme_type_variation = &"OnlinePanel"
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.scroll_deadzone = 8
+	add_child(_scroll)
+	_scroll.get_v_scroll_bar().theme_type_variation = &"SongScrollBar"
 	var rows := VBoxContainer.new()
+	_rows = rows
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override(&"separation", 4)
-	add_child(rows)
+	_scroll.add_child(rows)
+	rows.minimum_size_changed.connect(func() -> void:
+		if _touch_enabled and visible:
+			_fit_on_screen.call_deferred())
 	_card_row = HBoxContainer.new()
 	_card_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_card_row.add_theme_constant_override(&"separation", 8)
@@ -266,8 +279,9 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 	_title.text = ("· " + str(data.get("title", ""))) if not str(data.get("title", "")).is_empty() else ""
 	_show_friend(str(data.get("friend", "none")))
 	show()
-	reset_size()
 	var safe := _effective_safe_rect()
+	_resize_card(safe)
+	_scroll.scroll_vertical = 0
 	# Beside the player: to its right if there is room, else to its left; always inside the safe margin.
 	var at := near + Vector2(GAP, -size.y / 2.0)
 	if at.x + size.x > safe.end.x:
@@ -276,9 +290,12 @@ func show_profile(data: Dictionary, near: Vector2) -> void:
 			clampf(at.y, safe.position.y, maxf(safe.position.y, safe.end.y - size.y))).round()
 
 
-## Enables >= 44 px touch hit targets on MiniCard actions while keeping visual height inside SAFE & notched viewports.
+## Gives each button its own touch area. The card scrolls if its rows exceed the safe height.
 func set_touch_enabled(on: bool) -> void:
+	if _touch_enabled == on:
+		return
 	_touch_enabled = on
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if on else ScrollContainer.SCROLL_MODE_DISABLED
 	if _discord != null:
 		var rows := _card_row.get_parent()
 		var parent: Node = _card_row if on else rows
@@ -287,17 +304,16 @@ func set_touch_enabled(on: bool) -> void:
 			if not on:
 				rows.move_child(_discord, _common.get_index() + 1)
 	for btn: TouchHitButton in [_add, _whisper, _meet]:
-		if btn != null:
-			btn.touch_hit_enabled = on
-			btn.custom_minimum_size = Vector2(44.0, 0.0) if on else Vector2.ZERO
+		btn.custom_minimum_size = Vector2(44, 44) if on else Vector2.ZERO
+		btn.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
 	if _safety != null:
 		_safety.add_theme_constant_override(&"separation", 6 if on else 4)
 	if _reasons != null:
 		_reasons.add_theme_constant_override(&"separation", 6 if on else 4)
 	for sb: TouchHitButton in _small_buttons:
 		if is_instance_valid(sb):
-			sb.touch_hit_enabled = on
-			sb.custom_minimum_size = Vector2(44.0, 0.0) if on else Vector2.ZERO
+			sb.custom_minimum_size = Vector2(44, 44) if on else Vector2.ZERO
+			sb.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
 	if visible:
 		_fit_on_screen.call_deferred()
 
@@ -367,10 +383,18 @@ func _fill_meet_row() -> void:
 
 ## Shrinks to what shows and stays inside the safe margin (the rows change height).
 func _fit_on_screen() -> void:
-	reset_size()
 	var safe := _effective_safe_rect()
+	_resize_card(safe)
 	position = Vector2(clampf(position.x, safe.position.x, maxf(safe.position.x, safe.end.x - size.x)),
 			clampf(position.y, safe.position.y, maxf(safe.position.y, safe.end.y - size.y))).round()
+
+
+func _resize_card(safe: Rect2) -> void:
+	var frame_height := get_theme_stylebox(&"panel").get_minimum_size().y
+	var max_height := safe.size.y - frame_height
+	var view_height := minf(_rows.get_combined_minimum_size().y, max_height)
+	_scroll.custom_minimum_size.y = view_height if _touch_enabled else 0.0
+	reset_size()
 
 
 ## A button in the safety row (or `parent`), named `node_name`.
@@ -380,8 +404,8 @@ func _small_button(node_name: String, text: String, action: Callable, parent: Co
 	button.text = text
 	button.theme_type_variation = &"OnlineButton"
 	button.focus_mode = Control.FOCUS_NONE
-	button.touch_hit_enabled = _touch_enabled
-	button.custom_minimum_size = Vector2(44.0, 0.0) if _touch_enabled else Vector2.ZERO
+	button.custom_minimum_size = Vector2(44, 44) if _touch_enabled else Vector2.ZERO
+	button.mouse_filter = Control.MOUSE_FILTER_PASS if _touch_enabled else Control.MOUSE_FILTER_STOP
 	button.pressed.connect(action)
 	_small_buttons.append(button)
 	(parent if parent != null else _safety).add_child(button)

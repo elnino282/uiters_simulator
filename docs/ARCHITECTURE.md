@@ -797,8 +797,9 @@ finger and inject `InputEventAction`s through `TouchInput`, so the game reads or
 over when it slides from one to another); `TouchUi`
 adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchHitButton` expands
 `_has_point()` hit testing to at least 44×44 px on touch while keeping compact visual pills/buttons inside tight
-cards and drawers (`ChatPanel` `%Quick` and `%Prefix`, `MiniCard` actions/safety/reasons/meet spots,
-`SettingsPage` actions, `WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
+cards and drawers (`ChatPanel` `%Quick` and `%Prefix`,
+`WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
+`MiniCard` and `SettingsPage` use full-size buttons in scroll containers in touch mode.
 `ChatPanel` fits two rows of 44×44 emoji buttons into the safe area, reducing the column count as needed.
 `MobilePlatform.virtual_keyboard_height_px()` uses the visual viewport on Web and the display server on native builds.
 `TouchComposeBar` keeps text entry

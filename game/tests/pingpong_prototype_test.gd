@@ -203,7 +203,8 @@ func _test_finger() -> void:
 	screen.apply_safe_area(insets)
 	screen.apply_safe_area(insets)
 	var pause_at := pause_button.get_global_rect()
-	check(pause_at.size.x >= 44.0 and pause_at.size.y >= 44.0, "Dừng has at least a 44 px touch target")
+	check(pause_at.size.x >= 50.0 and pause_at.size.y >= 50.0 and pause_button.text == "II",
+			"Table tennis shows the II pause button with a 50 px touch target")
 	check_eq(pause_at.position, desktop_rect.position + Vector2(-30.0, 10.0), "Dừng avoids the cutout without accumulating offsets")
 	await ticks(1)
 	var down := pause_at.end - Vector2(4.0, 4.0)

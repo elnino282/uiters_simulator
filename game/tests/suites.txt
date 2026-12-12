@@ -127,7 +127,7 @@ suite | 1 | --fixed-fps 60 --script res://tests/character_sync_ui_test.gd | Char
 suite | 1 | --script res://tests/headgear_fit_test.gd | Headgear v02 fits the athlete in every frame of the three games (lenses on the eyes, hats over the hair)
 suite | 3 | --fixed-fps 60 --script res://tests/game_menu_test.gd | Esc menu with six tabs, clock, exploration, settings (G10; replaces the pause flow, PD-057)
 suite | 2 | --fixed-fps 60 --script res://tests/touch_controls_test.gd | Touch controls and campus touch HUD (PD-068)
-suite | 1 | --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd | Touch UI conversion across onboarding, HUD, menus, Discord controls, minigames, and classroom (Figma A00-A42)
+suite | 1 | --fixed-fps 60 --script res://tests/touch_ui_conversion_test.gd | Touch UI conversion across onboarding, fixed campus HUD, scrollable settings and mini card, Discord, minigame guides, and classroom (Figma A00-A42)
 suite | 2 | --fixed-fps 60 --script res://tests/android_platform_test.gd | Android native platform adaptation, Back routing, and safe-area helpers
 suite | 2 | --fixed-fps 60 --script res://tests/friends_test.gd | Friends on the server (requests, both directions, limits, spam, presence; G10, PD-058)
 suite | 2 | --fixed-fps 60 --script res://tests/friends_page_test.gd | Friends tab (page, notices, shell with a real server; G10, Figma 100:140)

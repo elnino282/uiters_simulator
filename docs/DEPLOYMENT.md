@@ -163,6 +163,9 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
 
 ## 8. Android
 
+Both Android presets use a centered UIT emblem over a separate white layer for the adaptive launcher icon.
+Regenerate the layers with `python game/web/opening/make_assets.py --android`.
+
 ### Debug APK (USB testing, without Google sign-in)
 
 - **Export preset (`game/export_presets.cfg`, `[preset.4]` `"Android"`):** `arm64-v8a`, `INTERNET` permission, immersive
