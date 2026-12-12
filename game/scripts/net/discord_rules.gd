@@ -4,7 +4,8 @@ extends RefCounted
 ## callback page. Shared by the server (ServerDiscord, HttpCallbackServer) and the Settings page.
 
 enum Refusal { NONE, NOT_LOGGED_IN, DISABLED, RATE_LIMITED, BUSY, STATE_INVALID, CANCELLED, DENIED, ALREADY_LINKED,
-		DISCORD_BUSY, DISCORD_UNAVAILABLE, DISCORD_ERROR, BAD_REQUEST, NOT_LINKED, WRONG_ACCOUNT, GRANT_REVOKED }
+		DISCORD_BUSY, DISCORD_UNAVAILABLE, DISCORD_ERROR, BAD_REQUEST, NOT_LINKED, WRONG_ACCOUNT, GRANT_REVOKED,
+		WRONG_BROWSER }
 
 ## What happened, as the status push names it (`event`).
 const EVENT_LINKED := "linked"
@@ -37,6 +38,7 @@ const REFUSAL_TEXT := {
 	Refusal.NOT_LINKED: "Cần liên kết Discord trước khi bật huy hiệu.",
 	Refusal.WRONG_ACCOUNT: "Bạn vừa đồng ý bằng một tài khoản Discord khác tài khoản đã liên kết. Đăng nhập đúng tài khoản rồi thử lại.",
 	Refusal.GRANT_REVOKED: "Discord đã thu hồi quyền huy hiệu của UITERS nên huy hiệu đã tắt. Bật lại nếu muốn.",
+	Refusal.WRONG_BROWSER: "Trang Discord này không được mở từ game trên trình duyệt này nên chưa liên kết. Quay lại game, bấm Kết nối và làm tiếp trong cùng trình duyệt.",
 }
 
 ## Huy hiệu Discord (PD-107): the five values a player's Discord roles can require, as registered by

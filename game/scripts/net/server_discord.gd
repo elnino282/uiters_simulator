@@ -3,8 +3,14 @@ extends RefCounted
 ## Discord account linking on the server (PD-105), kept out of NetServer like the other Server* helpers. The only
 ## writer of `discord_links`.
 ## A logged-in peer asks to link: the server opens a transaction for its account and login session (a random `state`
-## kept only as its SHA-256, a PKCE verifier, the account's link generation, an op id, ten minutes) and sends the
-## authorize URL. Discord sends the browser back to HttpCallbackServer; the state is taken out of the table (single
+## kept only as its SHA-256, a PKCE verifier, the account's link generation, an op id, ten minutes) and sends a start
+## URL on this server with a one-time id (SEC-M7). Opening it (HttpCallbackServer, within START_SECONDS) shows a page
+## that names the game account being linked, with Tiếp tục; opening it again works while the id is unused. Tiếp tục
+## (a same-origin POST, so a link preview or a prefetch cannot use the id up) uses the id, sets a random cookie in that
+## browser, keeps only its SHA-256 on the transaction and redirects to Discord's authorize URL (which holds the state,
+## so it waits in memory until then). Discord sends the browser back to
+## HttpCallbackServer; the callback must bring that cookie, so an authorize URL taken from one browser and opened in
+## another links nothing. The state is taken out of the table (single
 ## use), the code is traded for the profile (DiscordOAuth) and the link is written, but only if, after Discord
 ## answered, the generation, the session and the account are still the ones the transaction was opened for: a new
 ## request, a cancel, an unlink, a logout or an account deletion bumps the generation, so an older callback never
@@ -16,6 +22,13 @@ extends RefCounted
 
 ## Seconds a link transaction waits for its callback.
 const TRANSACTION_SECONDS := DiscordRules.TRANSACTION_SECONDS
+## Seconds the start URL of a link can be opened (once).
+const START_SECONDS := 120
+## The path the game opens to start a link (HttpCallbackServer routes it here).
+const START_PATH := "/api/auth/discord/start"
+## The cookie that ties a link to the browser that opened its start, and the path it is sent on (start and callback).
+const COOKIE_NAME := "uiters_discord"
+const COOKIE_PATH := "/api/auth/discord"
 ## Transactions open at once on the whole server.
 const MAX_TRANSACTIONS := 1000
 ## Code exchanges with Discord running at once; a callback beyond it is asked to retry.
@@ -39,8 +52,11 @@ var clock: Callable = func() -> float: return Time.get_unix_time_from_system()
 ## Prints the log lines; tests replace it to read them.
 var log_line: Callable = func(line: String) -> void: print(line)
 
-## state hash → {account, session, generation, verifier, op, expires}.
+## state hash → {account, session, generation, verifier, op, expires, started, roles, start (its id's hash until
+## used), start_expires, authorize (the URL, until the start), cookie (the SHA-256 of the browser's cookie, once set)}.
 var _by_state: Dictionary[String, Dictionary] = {}
+## start id hash → the state hash of its transaction, until the start is opened.
+var _by_start: Dictionary[String, String] = {}
 ## account → the state hash of its open transaction.
 var _state_of: Dictionary[int, String] = {}
 ## account → its link generation (0 until something happened).
@@ -51,6 +67,9 @@ var _next_op := 0
 var _request_limit := RateLimit.new(3.0 / 60.0, 3.0)
 var _ip_limit := RateLimit.new(10.0 / 60.0, 10.0)
 var _global_limit := RateLimit.new(1.0, 60.0)
+## The same limits for opening start URLs.
+var _start_ip_limit := RateLimit.new(10.0 / 60.0, 10.0)
+var _start_global_limit := RateLimit.new(1.0, 60.0)
 ## Hiện/Ẩn on Thẻ SV: a few presses at once, then one every two seconds.
 var _visibility_limit := RateLimit.new(0.5, 4.0)
 var _last_sweep := 0.0
@@ -104,13 +123,13 @@ func send_status(peer_id: int, event: String = "", op: int = 0, refusal: Discord
 		lobby.send_discord_status(peer_id, JSON.stringify(status_of(account, event, op, refusal)))
 
 
-## The account's owner asks to link: answers with the authorize URL, or a status that says why not.
+## The account's owner asks to link: answers with the start URL, or a status that says why not.
 func request_link(peer_id: int) -> DiscordRules.Refusal:
 	return _request(peer_id, false)
 
 
-## Huy hiệu Discord on (the authorize URL with role_connections.write) or off (at once). Off and refusals answer with a
-## status.
+## Huy hiệu Discord on (a start URL to the authorize URL with role_connections.write) or off (at once). Off and
+## refusals answer with a status.
 func request_roles(peer_id: int, on: bool) -> DiscordRules.Refusal:
 	var account := login.account_of(peer_id)
 	if account == 0:
@@ -144,16 +163,36 @@ func _request(peer_id: int, with_roles: bool) -> DiscordRules.Refusal:
 	if refusal != DiscordRules.Refusal.NONE:
 		send_status(peer_id, DiscordRules.EVENT_FAILED, 0, refusal)
 		return refusal
-	var state := DiscordOAuth.base64url(Crypto.new().generate_random_bytes(32))
+	var crypto := Crypto.new()
+	var state := DiscordOAuth.base64url(crypto.generate_random_bytes(32))
+	var start := DiscordOAuth.base64url(crypto.generate_random_bytes(32))
 	var verifier := DiscordOAuth.new_verifier()
 	_next_op += 1
 	var hash := state.sha256_text()
 	_by_state[hash] = {"account": account, "session": login.session_of(peer_id), "generation": _generation.get(account, 0),
-			"verifier": verifier, "op": _next_op, "expires": now + TRANSACTION_SECONDS, "started": now, "roles": with_roles}
+			"verifier": verifier, "op": _next_op, "expires": now + TRANSACTION_SECONDS, "started": now, "roles": with_roles,
+			"start": start.sha256_text(), "start_expires": now + START_SECONDS, "cookie": "",
+			"authorize": oauth.authorize_url(state, DiscordOAuth.challenge(verifier), with_roles)}
+	_by_start[start.sha256_text()] = hash
 	_state_of[account] = hash
 	_stats.started += 1
-	lobby.send_discord_link_url(peer_id, oauth.authorize_url(state, DiscordOAuth.challenge(verifier), with_roles), _next_op)
+	lobby.send_discord_link_url(peer_id, start_url(start), _next_op)
 	return DiscordRules.Refusal.NONE
+
+
+## The absolute URL the game opens to start a link: the start path on the origin of the redirect URI (the callback's
+## host, so the cookie it sets comes back with the callback).
+func start_url(start_id: String) -> String:
+	return origin_of(oauth.redirect_uri) + START_PATH + "?t=" + start_id
+
+
+## `scheme://host[:port]` of an absolute URL.
+static func origin_of(url: String) -> String:
+	var scheme_end := url.find("://")
+	if scheme_end < 0:
+		return ""
+	var path_at := url.find("/", scheme_end + 3)
+	return url if path_at < 0 else url.substr(0, path_at)
 
 
 ## The owner gives up the link it started: its callback will not write.
@@ -216,13 +255,76 @@ func delete_account(account: int) -> void:
 
 # --- the browser side (HttpCallbackServer) ---
 
-## Discord's redirect: `reply.call(status, html)` answers the browser once the outcome is known.
-func handle_callback(query: Dictionary, client_ip: String, reply: Callable) -> void:
-	var outcome := await _callback(query, client_ip)
-	reply.call(int(outcome.status), outcome.html)
+## A link's start (HttpCallbackServer's `request`): `reply.call(status, html, headers)` answers. GET (the URL the game
+## opens) shows the confirmation page; its Tiếp tục POSTs the id back, which sends the browser to Discord with the
+## cookie. An unknown, used or cancelled id gets the same page, so it tells nothing.
+func handle_start(request: Dictionary, reply: Callable) -> void:
+	var outcome := _open_start(request)
+	reply.call(int(outcome.status), str(outcome.html), outcome.get("headers", PackedStringArray()))
 
 
-func _callback(query: Dictionary, client_ip: String) -> Dictionary:
+func _open_start(request: Dictionary) -> Dictionary:
+	if not enabled:
+		return _page(503, DiscordRules.Refusal.DISABLED)
+	var now: float = clock.call()
+	if not _start_global_limit.allow(0, now) or not _start_ip_limit.allow(str(request.get("client_ip", "")), now):
+		return _page(429, DiscordRules.Refusal.RATE_LIMITED)
+	var start_id := str((request.get("query", {}) as Dictionary).get("t", ""))
+	if start_id.is_empty():
+		return _page(400, DiscordRules.Refusal.BAD_REQUEST)
+	var start_hash := start_id.sha256_text()
+	var hash: String = _by_start.get(start_hash, "")
+	if hash.is_empty() or not _by_state.has(hash) or str(_by_state[hash].start) != start_hash:
+		return _page(400, DiscordRules.Refusal.STATE_INVALID)
+	var tx: Dictionary = _by_state[hash]
+	if float(tx.start_expires) <= now or float(tx.expires) <= now:
+		# Without its cookie this link can never finish: end it, so the game offers Kết nối again.
+		_take(hash)
+		return _fail(tx, 400, DiscordRules.Refusal.STATE_INVALID)
+	if str(request.get("method", "")) != "POST":
+		# The page only: the id stays usable (Mở lại trang Discord, a link preview).
+		return {"status": 200, "html": DiscordCallbackPage.confirm(str(accounts.player(int(tx.account)).get("name", "")),
+				start_id, START_PATH)}
+	if not _same_origin(request):
+		# A form on another site posting a forwarded id: refused, and the id stays for its owner.
+		return _page(403, DiscordRules.Refusal.BAD_REQUEST)
+	# Single use from here.
+	_by_start.erase(start_hash)
+	var nonce := DiscordOAuth.base64url(Crypto.new().generate_random_bytes(32))
+	tx.cookie = nonce.sha256_text()
+	tx.start = ""
+	var authorize := str(tx.authorize)
+	tx.erase("authorize")
+	var max_age := maxi(1, ceili(float(tx.expires) - now))
+	return {"status": 303, "html": "", "headers": PackedStringArray(["Location: " + authorize, cookie_header(nonce, max_age)])}
+
+
+## Whether Tiếp tục came from the confirmation page itself: Sec-Fetch-Site says same-origin, or, from a browser that
+## does not send it, Origin is the callback's origin (the page's referrer policy keeps Origin on its POST).
+func _same_origin(request: Dictionary) -> bool:
+	var site := str(request.get("fetch_site", ""))
+	if not site.is_empty():
+		return site == "same-origin"
+	return str(request.get("origin", "")) == origin_of(oauth.redirect_uri)
+
+
+## The Set-Cookie header of the link cookie (an empty value with 0 clears it). HttpOnly and SameSite=Lax (Discord's
+## redirect back is a top-level GET, which Lax lets through); Secure when the callback is https (always in a release
+## build, NetConfig.discord_config), so a local debug server on http://localhost keeps working.
+func cookie_header(value: String, max_age: int) -> String:
+	return "Set-Cookie: %s=%s; Path=%s; Max-Age=%d; HttpOnly; SameSite=Lax%s" % [COOKIE_NAME, value, COOKIE_PATH,
+			max_age, "; Secure" if oauth.redirect_uri.begins_with("https://") else ""]
+
+
+## Discord's redirect: `reply.call(status, html, headers)` answers the browser once the outcome is known; the cookie is
+## cleared once its transaction has been answered.
+func handle_callback(query: Dictionary, client_ip: String, cookies: Dictionary, reply: Callable) -> void:
+	var outcome := await _callback(query, client_ip, cookies)
+	reply.call(int(outcome.status), outcome.html,
+			PackedStringArray([cookie_header("", 0)]) if bool(outcome.get("clear_cookie", false)) else PackedStringArray())
+
+
+func _callback(query: Dictionary, client_ip: String, cookies: Dictionary) -> Dictionary:
 	if not enabled:
 		return _page(503, DiscordRules.Refusal.DISABLED)
 	var now: float = clock.call()
@@ -239,11 +341,21 @@ func _callback(query: Dictionary, client_ip: String) -> Dictionary:
 		# The transaction stays: the same link works once the server has room.
 		return _page(503, DiscordRules.Refusal.BUSY)
 	var tx: Dictionary = _by_state[hash]
-	_by_state.erase(hash)
-	if _state_of.get(tx.account, "") == hash:
-		_state_of.erase(tx.account)
+	_take(hash)
 	if float(tx.expires) <= now:
 		return _fail(tx, 400, DiscordRules.Refusal.STATE_INVALID)
+	# The browser that opened the start brings its cookie; any other browser (a forwarded authorize URL) does not.
+	var nonce := str(cookies.get(COOKIE_NAME, ""))
+	if nonce.is_empty() or str(tx.cookie).is_empty() \
+			or not Crypto.new().constant_time_compare(str(tx.cookie).to_ascii_buffer(), nonce.sha256_text().to_ascii_buffer()):
+		return _fail(tx, 400, DiscordRules.Refusal.WRONG_BROWSER)
+	var outcome := await _finish(tx, query, has_code)
+	outcome["clear_cookie"] = true
+	return outcome
+
+
+## The rest of a callback whose state and cookie matched: Discord's answer, the checks after it and the write.
+func _finish(tx: Dictionary, query: Dictionary, has_code: bool) -> Dictionary:
 	if not has_code:
 		return _fail(tx, 400, DiscordRules.Refusal.DENIED if str(query.error) == "access_denied" else DiscordRules.Refusal.BAD_REQUEST)
 	var still := _still_valid(tx)
@@ -275,10 +387,17 @@ func _callback(query: Dictionary, client_ip: String) -> Dictionary:
 			return _fail(tx, 500, DiscordRules.Refusal.DISCORD_ERROR)
 		_log(int(tx.op), "roles_on", float(clock.call()) - float(tx.started))
 		_push(int(tx.account), DiscordRules.EVENT_ROLES, int(tx.op))
-		return {"status": 200, "html": DiscordCallbackPage.linked(str(profile.username), str(profile.display_name))}
+		return {"status": 200, "html": _linked_page(tx, profile)}
 	_log(int(tx.op), "linked", float(clock.call()) - float(tx.started))
 	_push(int(tx.account), DiscordRules.EVENT_LINKED, int(tx.op))
-	return {"status": 200, "html": DiscordCallbackPage.linked(str(profile.username), str(profile.display_name))}
+	return {"status": 200, "html": _linked_page(tx, profile)}
+
+
+## The success page: the Discord account and the game account it was linked to, so a player who opened someone
+## else's link sees whose account it is.
+func _linked_page(tx: Dictionary, profile: Dictionary) -> String:
+	return DiscordCallbackPage.linked(str(profile.username), str(profile.display_name),
+			str(accounts.player(int(tx.account)).get("name", "")))
 
 
 ## Why a transaction may no longer write: a newer generation (cancel, unlink, a new request, logout, deletion), a
@@ -319,8 +438,18 @@ func _push(account: int, event: String, op: int, refusal: DiscordRules.Refusal =
 func _end(account: int) -> void:
 	_generation[account] = _generation.get(account, 0) + 1
 	if _state_of.has(account):
-		_by_state.erase(_state_of[account])
-		_state_of.erase(account)
+		_take(_state_of[account])
+
+
+## Removes a transaction, its unused start id and its account's pointer to it.
+func _take(hash: String) -> void:
+	var tx: Dictionary = _by_state.get(hash, {})
+	_by_state.erase(hash)
+	if tx.is_empty():
+		return
+	_by_start.erase(str(tx.start))
+	if _state_of.get(tx.account, "") == hash:
+		_state_of.erase(tx.account)
 
 
 func _op_of(account: int) -> int:
@@ -347,9 +476,11 @@ func _sweep(now: float) -> void:
 	for hash: String in _by_state.keys():
 		var tx: Dictionary = _by_state[hash]
 		if float(tx.expires) <= now:
-			_by_state.erase(hash)
-			if _state_of.get(tx.account, "") == hash:
-				_state_of.erase(tx.account)
+			_take(hash)
+		elif not str(tx.start).is_empty() and float(tx.start_expires) <= now:
+			# Tiếp tục not pressed in time: without its cookie the link can never finish, so the game is told at once.
+			_take(hash)
+			_fail(tx, 400, DiscordRules.Refusal.STATE_INVALID)
 
 
 func open_transactions() -> int:

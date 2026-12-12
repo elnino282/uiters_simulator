@@ -58,12 +58,16 @@ func is_resolved() -> bool:
 	return phase == Phase.SCORED or phase == Phase.MISSED
 
 
-## Advances by `delta` seconds in whole fixed steps (the remainder carries over to the next call).
-func advance(delta: float) -> void:
+## Advances by `delta` seconds in whole fixed steps (the remainder carries over to the next call). With
+## `until_resolved` a flying ball stops at the step that resolves it and the rest carries over, so what it touched is
+## read at that step whatever the frame rate (Ném bóng grades it there, as the server's ShootoutRules.replay does).
+func advance(delta: float, until_resolved: bool = false) -> void:
 	_left_over += delta
 	while _left_over >= STEP:
 		_left_over -= STEP
 		step()
+		if until_resolved and is_resolved():
+			return
 
 
 ## One fixed step. A resolved ball keeps falling and bouncing so the view can show it.

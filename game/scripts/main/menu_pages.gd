@@ -9,6 +9,8 @@ extends RefCounted
 
 ## Đăng xuất was pressed (twice).
 signal logout_requested
+## Đăng xuất mọi nơi was pressed (twice).
+signal logout_everywhere_requested
 ## Xóa tài khoản was pressed (twice).
 signal account_deletion_requested
 signal switch_room_requested
@@ -49,6 +51,7 @@ func _init(root: GameplayRoot, game_menu: GameMenu, clock: ClockPanel, basketbal
 	settings_path = local_settings_path
 	var page := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	page.logout_requested.connect(logout_requested.emit)
+	page.logout_everywhere_requested.connect(logout_everywhere_requested.emit)
 	page.account_deletion_requested.connect(account_deletion_requested.emit)
 	page.switch_room_requested.connect(switch_room_requested.emit)
 	page.calibrate_requested.connect(_calibrate)

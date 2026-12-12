@@ -257,9 +257,12 @@ account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to G
 creator and then straight into the shared room (`OnlineScreensWiring.enter_first_room`, ONB-02).
 
 **Sessions and logout (PD-088).** After a Google or dev login `ServerLogin` issues a session: 32 random bytes, hex, sent
-to that client only (`NetLobby.send_session`); the server keeps only its SHA-256 in `sessions` (30 days, extended on
-every session login). A later login of kind `session` (`NetLobby.LOGIN_SESSION`) skips Google; an unknown or expired
-token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google login for the session, so the
+to that client only (`NetLobby.send_session`); the server keeps only its SHA-256 in `sessions`. A later login of kind `session` (`NetLobby.LOGIN_SESSION`) skips
+Google and rotates the token (`AccountStore.rotate_session`, SEC-L2): the client gets a new one through
+`send_session`, the old row gets `replaced_by` and stays usable once within `ServerLogin.GRACE_SECONDS` (120 s, for a
+reconnect while the new token was in flight), and using the new token deletes it. Every token of a chain keeps the
+`created_at` of the Google or dev login that started it and expires 30 days after its last use and at most 90 days
+after that login (`SESSION_MAX_DAYS`). An unknown, used or expired token is refused with `SESSION_EXPIRED`. `NetClient` swaps its remembered Google login for the session, so the
 automatic reconnect works after the Google token expires. In the shell `SessionWiring` keeps the token in
 `LocalSettings` (`session/token`) when `GameShell.persist_session` is on (the Web build), or on Android in the plugin,
 encrypted under a Keystore key (`SessionVault`); `OnlineScreensWiring` tries it
@@ -268,7 +271,9 @@ on `auth_info`, and `SessionWiring` forgets it when it is refused. Next to it `S
 screen (`OnlineScreensWiring.enter`, ONB-02); a refused join opens the room screen with the reason, and so does a join
 without the room screen that gets no answer within `ANSWER_SECONDS` (15 s, UI-02). Đăng xuất (Cài đặt, room screen) sends `_logout`:
 the server deletes the session, takes the player out of its room as a leave (not a drop, so an emptied private room closes at once) and closes the
-connection; the client does not treat that as a lost connection, signs Google out
+connection. Đăng xuất mọi nơi (Cài đặt → Quyền riêng tư, two presses) sends `_logout_everywhere`, which deletes every
+session of the account (`ServerLogin.logout_everywhere`) and then logs out the same way. The client does not treat
+either as a lost connection, signs Google out
 (`GoogleSignInWeb.sign_out`, `AndroidSignIn.sign_out`) and changes to the boot splash (`PauseMenu.TITLE_SCENE`, `scenes/boot/splash.tscn`). Đổi phòng opens the `RoomScreen` over the game with
 Quay lại; a join from there is an ordinary join, and the server leaves the old room first.
 
@@ -291,14 +296,18 @@ sequenceDiagram
     participant D as Discord
     participant H as Caddy → HttpCallbackServer :9081
     C->>S: _discord_link()
-    S->>S: new state + PKCE verifier, generation of the account
-    S->>C: _discord_link_url(url, op)
-    C->>B: OS.shell_open(url)
+    S->>S: new state + PKCE verifier, generation of the account, one-time start id
+    S->>C: _discord_link_url(start URL, op)
+    C->>B: OS.shell_open(start URL)
+    B->>H: GET /api/auth/discord/start?t=id
+    H->>B: "Liên kết Discord với tài khoản <name>", Tiếp tục
+    B->>H: POST start (same origin)
+    H->>B: 303 to Discord + cookie uiters_discord
     B->>D: authorize (identify, code_challenge S256, prompt=consent)
     D->>B: redirect to /api/auth/discord/callback?code&state
-    B->>H: GET callback
-    H->>S: callback_received(query, ip, reply)
-    S->>S: remove state; check expiry, generation, session, account
+    B->>H: GET callback (with the cookie)
+    H->>S: callback_received(query, ip, cookies, reply)
+    S->>S: remove state; check expiry, cookie, generation, session, account
     S->>C: _discord_status(processing)
     S->>D: POST /oauth2/token (code, verifier, secret)
     S->>D: GET /users/@me, then revoke the token
@@ -307,9 +316,17 @@ sequenceDiagram
     H->>B: branded page: "Đã liên kết @name", back to the game tab
 ```
 
-- **Door.** `NetServer` opens `HttpCallbackServer` when `--http-port` is given and wires `callback_received` to
-  `ServerDiscord.handle_callback`; `error_page` renders `DiscordCallbackPage`. Only one GET head is read per connection
-  (8 KB, 5 s), 32 connections at most, an answer within 25 s, then the connection closes.
+- **Door.** `NetServer` opens `HttpCallbackServer` when `--http-port` is given and wires `start_received` to
+  `ServerDiscord.handle_start` and `callback_received` to `ServerDiscord.handle_callback`; `error_page` renders
+  `DiscordCallbackPage`. One request per connection (8 KB head, a form body of at most 1 KB on the start POST only,
+  5 s), 32 connections at most, an answer within 25 s, then the connection closes.
+- **Browser binding (SEC-M7).** The game gets a start URL on the redirect URI's origin with a one-time id (120 s). Its
+  GET shows a confirmation page naming the in-game account and uses nothing up; the page's Tiếp tục POST, accepted only
+  from the same origin (`Sec-Fetch-Site`, else `Origin`), uses the id up, sets the `uiters_discord` cookie (32 random
+  bytes; the transaction keeps its SHA-256; `Path=/api/auth/discord`, HttpOnly, SameSite=Lax, Secure when the redirect
+  is https) and answers 303 to Discord. A callback without the matching cookie is refused as `WRONG_BROWSER` and writes
+  nothing. The success page names the in-game account. The start route has its own limits (10 a minute per IP, 60
+  burst on the server).
 - **Transactions.** One per account in memory, keyed by the SHA-256 of `state`, 10 minutes. A request, Hủy, Ngắt kết
   nối, logout and deletion raise the account's generation; a callback whose generation, session or account no longer
   matches is refused before and after Discord answers, so a late callback never writes. 4 Discord exchanges run at once.
@@ -388,8 +405,10 @@ member seated. `ChatWiring` doubles the bubble time between seated players withi
 its `ScoreGame` (`scripts/net/score_games/`) finds plausible (`is_possible`, then `fits_play` with the round's measured
 length and the piano notes the client sent while it was open, which reach `ServerScores.notes_heard` only through
 `ServerPiano.notes` (room, batch size, rate limit) and only when their song time is not ahead of the round's time
-on the server clock, `PianoScoreGame.notes_on_time`, `NOTE_LEAD_MS` 1.5 s plus 1 s; the score is still the
-client's word): `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
+on the server clock, `PianoScoreGame.notes_on_time`, `NOTE_LEAD_MS` 1.5 s plus 1 s), then saves and rewards what
+`ScoreGame.recount` returns (PD-108): the client's summary for most games, and for `ShootoutScoreGame` the server's
+own count, `ShootoutRules.replay` of the summary's `throws` with the shared basketball core; a summary over
+`SUMMARY_MAX` (16 KB) is refused unread. Games: `ShootoutScoreGame`, `PianoScoreGame` (variant: song and
 difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`; the winner must match the score, pool exempt, and statistics
 names are 1–24 characters of `[a-z0-9_]`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
@@ -408,10 +427,10 @@ player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng
 line (`ShootoutResult.challenge_line`).
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
-`SCHEMA_VERSION` is **10**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
+`SCHEMA_VERSION` is **11**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
 `avatar_json`, `progress_json`, `mssv`, `drl_total`, `last_login`, `chat_muted_until`, `banned_until`), `scores`,
 `ratings`, `matches`, `match_players`, `friendships`, `drl_events`, `blocks`, `reports`, `sessions` (token hash, player,
-expiry), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105),
+created, expiry, `replaced_by`), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105),
 `discord_role_sync` (Huy hiệu Discord: a sealed refresh token per opted-in player, what was last sent; PD-107). Multi-row writes go through `transaction()`.
 `open()` turns on `PRAGMA secure_delete`, so deleted rows (a deleted account's name and student number) are overwritten in the file.
 A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock another connection holds; a

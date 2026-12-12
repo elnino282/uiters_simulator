@@ -322,6 +322,7 @@ func start() -> Error:
 	_start_maintenance()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
+	lobby.logout_everywhere_requested.connect(_on_logout_everywhere_requested)
 	lobby.account_deletion_requested.connect(_on_account_deletion_requested)
 	lobby.profile_save_requested.connect(func(peer_id: int, display_name: String, major: String, avatar_json: String) -> void:
 		# A look saved in a room (the wardrobe, G5b) shows on the player's node at once.
@@ -509,6 +510,7 @@ func _start_discord() -> void:
 		http.health = discord.health
 		http.error_page = DiscordCallbackPage.for_status
 		http.callback_received.connect(discord.handle_callback)
+		http.start_received.connect(discord.handle_start)
 		add_child(http)
 		var error := http.listen(http_port)
 		if error != OK:
@@ -573,6 +575,14 @@ func _on_logout_requested(peer_id: int) -> void:
 	login.logout(peer_id)
 	_leave(peer_id)
 	api.multiplayer_peer.disconnect_peer(peer_id)
+
+
+## Đăng xuất mọi nơi (SEC-L2): every session of the account is deleted, so that no other device logs in with its token
+## (one that is online is this peer: one connection per account, NET-07), then as a logout.
+func _on_logout_everywhere_requested(peer_id: int) -> void:
+	if login.is_logged_in(peer_id):
+		login.logout_everywhere(peer_id)
+		_on_logout_requested(peer_id)
 
 
 ## The peer deletes its account (PD-100). It is logged out first, so that nothing it still sends, and no clean-up after it,

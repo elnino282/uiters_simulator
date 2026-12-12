@@ -12,10 +12,13 @@ extends RefCounted
 ## 21 added the server's `_keepalive` (NET-13) and `_taken_over` (NET-07) on NetLobby; RemotePlayer.net_position is
 ## replicated on change (NET-11).
 ## 22 added `_discord_roles` (Huy hiệu Discord, PD-107).
+## 23 added `_logout_everywhere` (session rotation, SEC-L2); the server recounts Ném bóng from the summary's `throws`
+## and refuses a summary without them (SEC-H2), and a Discord link starts on the server's confirmation page (SEC-M7,
+## PD-108).
 
-const VERSION := 22
+const VERSION := 23
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "dd0dc603e6640d99"
+const RPC_FINGERPRINT := "ed368034158be866"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

@@ -25,6 +25,8 @@ var dead: Dictionary = {}
 var logs: Array[String] = []
 var now := [0.0]
 var ip_count := 0
+## The cookie each state's start set in the test's "browser" (sent back with its callback, SEC-M7).
+var cookies: Dictionary[String, String] = {}
 
 
 func run_tests() -> void:
@@ -135,7 +137,7 @@ func _test_migration() -> void:
 	store._exec("UPDATE meta SET value = '9' WHERE key = 'schema_version'")
 	store.close()
 	check(store.open(path), "A schema-9 file opens with this build")
-	check_eq(store.schema_version(), 10, "and is schema 10")
+	check_eq(store.schema_version(), AccountStore.SCHEMA_VERSION, "and is the current schema")
 	check(not store.discord_of(a).is_empty(), "the link is kept")
 	check(store.discord_roles_enable(a, "s", "k", 1), "the new table works")
 	# An older server (a rollback) unlinked without touching discord_role_sync.
@@ -237,6 +239,8 @@ func _start() -> void:
 	server.discord._request_limit = RateLimit.new(100.0, 100.0)
 	server.discord._ip_limit = RateLimit.new(100.0, 100.0)
 	server.discord._global_limit = RateLimit.new(100.0, 100.0)
+	server.discord._start_ip_limit = RateLimit.new(100.0, 100.0)
+	server.discord._start_global_limit = RateLimit.new(100.0, 100.0)
 	for key: String in ["A", "B", "C", "D", "E"]:
 		check(await _connect(key, "Nguoi " + key), "%s is logged in" % key)
 
@@ -257,7 +261,8 @@ func _account(key: String) -> int:
 	return server.login.account_of((clients[key].net as NetClient).api.get_unique_id())
 
 
-## Asks for a link (or, with `roles`, the badges) as `key` and returns its URL's query ({} when none came).
+## Asks for a link (or, with `roles`, the badges) as `key`, presses Tiếp tục on its start page like the player's
+## browser and returns the authorize URL's query ({} when none came).
 func _request(key: String, roles: bool) -> Dictionary:
 	var urls: Array = clients[key].urls
 	var before := urls.size()
@@ -268,7 +273,19 @@ func _request(key: String, roles: bool) -> Dictionary:
 		net.request_discord_link()
 	if not await NetTestSupport.wait_until(self, func() -> bool: return urls.size() > before):
 		return {}
-	return _query_of(str(urls[-1][0]))
+	var body := "t=" + str(urls[-1][0]).get_slice("?t=", 1)
+	var head := str((await _http("POST %s HTTP/1.1\r\nHost: localhost\r\nX-Real-IP: %s\r\nSec-Fetch-Site: same-origin\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n\r\n%s" % [
+			HttpCallbackServer.START_PATH, _next_ip(), body.length(), body])).head)
+	var location := ""
+	var cookie := ""
+	for line in head.split("\r\n"):
+		if line.begins_with("Location: "):
+			location = line.trim_prefix("Location: ")
+		elif line.begins_with("Set-Cookie: " + ServerDiscord.COOKIE_NAME + "="):
+			cookie = line.trim_prefix("Set-Cookie: ").get_slice(";", 0)
+	var query := _query_of(location)
+	cookies[str(query.get("state", ""))] = cookie
+	return query
 
 
 func _wait_event(key: String, event: String, count_before: int) -> bool:
@@ -471,15 +488,27 @@ func _ok(body: String) -> Dictionary:
 	return {"result": HTTPRequest.RESULT_SUCCESS, "code": 200, "body": body}
 
 
+## A callback from the browser that opened the state's start (with its cookie).
 func _callback(query: String) -> Dictionary:
+	var cookie: String = cookies.get(str(_query_of("?" + query).get("state", "")), "")
+	return await _http("GET %s?%s HTTP/1.1\r\nHost: localhost\r\nX-Real-IP: %s\r\n%s\r\n" % [HttpCallbackServer.CALLBACK_PATH,
+			query, _next_ip(), "" if cookie.is_empty() else "Cookie: %s\r\n" % cookie])
+
+
+## A fresh client address for the per-IP limits.
+func _next_ip() -> String:
 	ip_count += 1
+	return "10.1.%d.%d" % [ip_count / 250, ip_count % 250]
+
+
+## Sends a whole request to the test server: {status, body, head}.
+func _http(request: String) -> Dictionary:
 	var peer := StreamPeerTCP.new()
 	peer.connect_to_host("127.0.0.1", http_port)
 	await NetTestSupport.wait_until(self, func() -> bool:
 		peer.poll()
 		return peer.get_status() != StreamPeerTCP.STATUS_CONNECTING)
-	peer.put_data(("GET %s?%s HTTP/1.1\r\nHost: localhost\r\nX-Real-IP: 10.1.%d.%d\r\n\r\n" % [
-			HttpCallbackServer.CALLBACK_PATH, query, ip_count / 250, ip_count % 250]).to_utf8_buffer())
+	peer.put_data(request.to_utf8_buffer())
 	var data := PackedByteArray()
 	await NetTestSupport.wait_until(self, func() -> bool:
 		peer.poll()
@@ -491,7 +520,8 @@ func _callback(query: String) -> Dictionary:
 		return false)
 	var text := data.get_string_from_utf8()
 	var first := text.get_slice("\r\n", 0).split(" ")
-	return {"status": int(first[1]) if first.size() > 1 else 0, "body": text.substr(text.find("\r\n\r\n") + 4)}
+	return {"status": int(first[1]) if first.size() > 1 else 0, "body": text.substr(text.find("\r\n\r\n") + 4),
+			"head": text.substr(0, text.find("\r\n\r\n"))}
 
 
 ## The query of a URL (or of "?" + a form body), decoded.
