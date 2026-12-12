@@ -1,7 +1,7 @@
 class_name BadmintonTouchHud
 extends Control
 ## Multi-touch controls for side-view 1v1 UIT Badminton (PD-074 / PD-068).
-## Left: Left, Right; Right: Dash (Trượt), Jump (Nhảy), Swing (Đánh, primary); Top-right: Pause (II).
+## Left: Left, Right, Jump; Right: Dash (Trượt) and Swing (Đánh); Top-right: Pause (II).
 ## Always keeps `release_all()` on hide/pause/exit so held actions never stick, and applies viewport safe-area
 ## insets from zero base offsets so repeated resizes never drift.
 

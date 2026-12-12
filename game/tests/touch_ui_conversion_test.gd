@@ -266,22 +266,26 @@ func _test_compose_bar_finger_tap() -> void:
 
 func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	var hud := await _mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
-	hud.configure(true, true, false, true)
+	hud.configure(true, true, false)
 	await ticks(1)
 	var stick_at := (hud.get_node("%Stick") as Control).get_global_rect()
-	var map_at := (hud.get_node("%MapBtn") as Control).get_global_rect()
 	var menu_at := (hud.get_node("%MenuBtn") as Control).get_global_rect()
 	var interact := hud.get_node("%InteractBtn") as TouchActionButton
+	check((hud.get_node("%Stick") as VirtualStick).base_texture != null and (hud.get_node("%Stick") as VirtualStick).knob_texture != null,
+			"The campus stick uses separate base and moving knob artwork")
+	check(menu_at.position.y < interact.get_global_rect().position.y
+			and (hud.get_node("%MenuBtn") as TouchActionButton).skin_texture != null,
+			"The textured Menu sits above the interaction controls")
+	check(interact.skin_texture != null and interact.skin_caption_size > 0, "The hand icon has a live action caption")
 	var interact_at := interact.get_global_rect()
-	hud.configure(true, true, true, true)
+	hud.configure(true, true, true)
 	await ticks(1)
 	check_eq((hud.get_node("%Stick") as Control).get_global_rect(), stick_at, "The joystick stays in place when Chat appears")
-	check_eq((hud.get_node("%MapBtn") as Control).get_global_rect(), map_at, "Bản đồ keeps its position")
 	check_eq((hud.get_node("%MenuBtn") as Control).get_global_rect(), menu_at, "Menu keeps its position")
 	check_eq(interact.get_global_rect(), interact_at, "The interaction button stays under the same thumb")
-	for path: String in ["%ChatBtn", "%MapBtn", "%MenuBtn", "%InteractBtn"]:
+	for path: String in ["%ChatBtn", "%MenuBtn", "%InteractBtn"]:
 		check(_has_min_hit(hud.get_node(path) as Control, Vector2(50, 50)), "A08: %s has a 50 px touch target" % path)
-	check_eq((hud.get_node("%MapBtn") as TouchActionButton).label_text, "Bản đồ", "A08: MapBtn shows Bản đồ")
+	check(hud.get_node_or_null("%MapBtn") == null, "The map has no separate touch HUD button")
 	hud.set_has_focus(true, &"interact_alt", "Ra sân")
 	check_eq(interact.label_text, "Ra", "Touch interaction shows an action word")
 	interact._set_pressed(true)
@@ -357,7 +361,13 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	check_eq(qhud.view, QuestHud.View.CARD, "A28: Tapping Quest chip expands card")
 	await _tap_gui(qhud.get_global_rect().get_center())
 	check_eq(qhud.view, QuestHud.View.CHIP, "A28: Tapping Quest card folds back to chip")
-	check_eq(Toast.MAP_UNLOCKED_TOUCH, "Đã có bản đồ: chạm nút Bản đồ", "A28: Touch map-unlock toast copy")
+	var chip := qhud.get_global_rect()
+	var below_chip := Vector2(chip.get_center().x, chip.end.y + 4.0)
+	await _finger_tap(below_chip)
+	check_eq(qhud.view, QuestHud.View.CARD, "A28: A finger just below the visual chip opens the quest once")
+	await _finger_tap(qhud.get_global_rect().get_center())
+	check_eq(qhud.view, QuestHud.View.CHIP, "A28: A finger folds the card once even with mouse emulation")
+	check_eq(Toast.MAP_UNLOCKED_TOUCH, "Đã có bản đồ trong Menu", "A28: Touch map-unlock toast copy")
 	qhud.get_parent().free()
 
 	var dbox := await _mount_control("res://scenes/ui/dialogue_box.tscn") as DialogueBox

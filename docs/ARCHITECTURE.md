@@ -154,7 +154,9 @@ enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (leg
 when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule and
 shows its distance hint while its `GateBarrier` is closed. The open gate offers a greeting through the Nói chuyện prompt.
 `GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037); a quest step's door with a
-`LevelExit.guide_route` hands its waypoints to `ObjectivePointer`, which points at the nearest one not passed (MAP-01,
+`LevelExit.guide_route` hands its waypoints to `ObjectivePointer`. After the gate, crossing the nearest waypoint
+in the direction of the next leg counts as passing it even on a wide turn. The arrow takes its direction from
+the player's screen position, including when the camera stops at a level boundary (MAP-01,
 [campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md#guidance-waypoints)); then the tour of `PlaySpots` once
 the quest is done: the shootout court (`PlaySpots.COURT`, through `LevelFacade.exit_to` from another level) comes first
 while `court_first` holds, then the nearest unseen spot. On `offer_due` `GameplayRoot` shows `court_offer`
@@ -524,8 +526,11 @@ The nine benches flank the north-east walkway mouth along the circular paving ed
 **Y-sort and occlusion.** `World` is Y-sorted; the player, NPCs, trees, props and building uppers sort against each
 other. Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030). Walk-under
 roofs sit at `z_index = 1` and fade through `CanopyFade` (PD-027). `BuildingOcclusionController`
-(`scripts/world/building_occlusion_controller.gd`) opens a dithered pixel window in building uppers that cover the
-player, and `PlayerSilhouette` draws a rim over occluders (PD-073). Tòa B uses the same local per-player dithered window (`outer_radii`) whenever an opaque upper block covers the player, keeping the surrounding roof opaque instead of opening the whole courtyard. Fences use `fence_row.tscn`, `FenceRun` and their
+(`scripts/world/building_occlusion_controller.gd`) samples foreground pixels over the local player. A building must
+cover the feet as well as the body to fade, so approaching a recessed entrance from the pavement keeps it opaque.
+Notice boards and sports signs use body samples alone because their posts leave gaps. A hit fades the entire
+building (base and upper sprites) or sign to 28% opacity. `PlayerSilhouette` draws a rim above the occluder (PD-073).
+Fences use `fence_row.tscn`, `FenceRun` and their
 segment and pillar scenes under `scenes/world/entrance/`.
 
 **Inspection keys.** The three campus scene scripts share `CampusDebugKeys` (`scripts/campus/campus_debug_keys.gd`,
@@ -543,7 +548,8 @@ Tests: `campus_pixel_art_test`, `campus_2d_prototype_test`, `gate_pixel_art_demo
 
 **Paperdoll (PD-078).** `scenes/characters/paperdoll.tscn` (`Paperdoll`, `scripts/avatar/paperdoll.gd`) draws a 24x32
 character from synchronised `Sprite2D` layers: body, bottom, top, lanyard, bag, held, hair, glasses, accessory, with a
-per-direction relative z table (`LAYER_Z`). Sheets (`assets/characters/char_paperdoll_v03/`) are 12 columns x 4 rows
+per-direction sibling order (`LAYER_ORDER`). The sprite layers share one world depth so the same Y-sort also hides
+clothes and accessories behind signs. Sheets (`assets/characters/char_paperdoll_v03/`) are 12 columns x 4 rows
 of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up); the walk plays at
 `WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
@@ -805,13 +811,15 @@ connection fails. `ConnectionWiring` also reconnects and rejoins the room after 
 In the shell, `ConnectionScreen`,
 `LoginScreen`, `CharacterScreen` (new accounts) and `RoomScreen` hold `MENU` in turn until a room is joined; offline
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
-and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. `ClockPanel` shows Vietnam
+and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. Its compact chip accepts touches
+in a region at least 44 px tall and discards the mouse duplicate of a touch. `ClockPanel` shows Vietnam
 time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either
 changes, or while the pointer is over it or after a click. Indoors a fixed line under the time names the level (its
 `LevelDefinition.display_name`, e.g. "Tòa C tầng 2"): `GameShell._on_level_loaded` passes it to
 `ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps
 with their words; each is a button that opens the map or the menu. Until the player has walked 32 px in the session
-(`ShellHudWiring` sums `Player.motion_updated`) it starts with "WASD / mũi tên: Di chuyển". `Toast` holds its notices
+(`ShellHudWiring` sums `Player.motion_updated`) it starts with "WASD / mũi tên: Di chuyển". On touch, the clock and
+notices leave room for the Menu button at the top right. `Toast` holds its notices
 while a dialogue is open and shows them after it. Connecting while another overlay holds the controls,
 `GameShell` takes `MENU` as soon as they come back (until a room is joined, the connection drops or the game goes offline).
 When the connection screen leaves the scene tree, its wiring cancels pending retries and detaches the Web online listener.
@@ -864,7 +872,9 @@ guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
-`BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
+`BadmintonTouchHud`, `PianoTouchHud`. The football and badminton HUDs reuse the basketball movement and jump arrows
+and draw live captions on their own action button textures. Football selects the grey super texture when the local
+player's super is unavailable. `ShootoutScreen`
 handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
 (and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts layout and safe area too. `ShellHudWiring` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
 asks a phone held upright to rotate.

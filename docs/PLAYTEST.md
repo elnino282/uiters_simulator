@@ -139,7 +139,7 @@ Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 ## Chơi thử sân khấu Tòa B
 
 Vào campus, mở bản đồ bằng **M** để tìm Tòa B. Theo lối lát đá dọc hông đông tòa nhà để vào thẳng vòng đi bộ
-quanh sân khấu. Khi đi vào vùng bị khối Tòa B che, mái nhà chỉ mở một ô sáng viền dither nhỏ quanh nhân vật giống các tòa nhà khác.
+quanh sân khấu. Khi đi vào vùng bị khối Tòa B che, cả khối nhà mờ đi. Đi ra phía trước để kiểm tra nhà rõ lại. Thử tương tự với bảng thông báo và biển sân thể thao.
 
 - Từ lối vào, đi qua hàng ghế tới vòng lát xám quanh sân khấu. Lên xuống sân khấu qua bậc cong phía nam, cạnh đầu hàng cây.
 - Từ vòng đi bộ, thử lên dải bậc cong ở giữa. Nhìn các đường bậc chạy liền từ đầu này sang đầu kia. Từ chiếu nghỉ tầng 1, đi dọc phía tây tới sảnh.
@@ -161,13 +161,16 @@ trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) (mục Tòa B interior floors).
   Thử ép sát tường và bàn, đi chéo qua chỗ gãy. Không được xuyên vật cản, kẹt hoặc khuất người.
 - Đến bảng cạnh B1.16, bấm **E** xem sơ đồ. Thử lần lượt bốn thang bộ và ba sảnh thang máy. Khi lên,
   nhân vật đứng quay về cửa lớp, thang bên trái tầng G nằm bên phải tầng 1. Đi xuống bằng đúng thang vừa lên
-  phải về đúng chỗ cũ ở tầng G.
+  phải về đúng chỗ cũ ở tầng G. Thử lên thang 1 rồi chạm xuống thang 3, kiểm tra số thang khi quay lại gần chân thang ở G.
 - Hai dãy bậc có dây chắn không đi qua được. Đi xuống bậc giữa đối diện bàn gỗ, bấm **O** hoặc chạm
   **[O] Ra sân khấu mini** để ra sân trong cạnh sân khấu.
 - Từ **Tầng G** (quay xuống qua thang/thang máy đối ứng) kiểm tra **2 lối ra**: mép nam chỉ đi qua được ở hai dốc đá, phần còn lại bị bồn cây chặn. Xuống **dốc phía tây** (trước sảnh Thang máy 3) để ra vỉa hè mặt tây Tòa B ngay ngã ba đường nhựa, rồi bấm **E** hoặc click **`[E] Vào Tòa B`** ngay tại đó để vào lại đúng dốc phía tây; xuống **dốc phía đông** để quay lại cửa kính mặt đường.
 - Chơi online 2 người cùng bản mới. Gặp nhau ở G rồi lên tầng 1 từ hai thang khác nhau. Kiểm tra vị trí và chat, sau đó một người về G phải biến mất khỏi tầng 1.
 
 ## Chơi thử nội thất Tòa A
+
+- Sau khi qua bảo vệ, đi lệch sang hai bên quảng trường và bậc thềm. Mũi tên phải dẫn tiếp tới cửa,
+  rồi chuyển sang An khi vào sảnh. Đứng sát cửa từ phía trước, kiểm tra Tòa A vẫn rõ khi chân còn trên sân.
 
 So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ hai video đi bộ của chủ dự án) và bảng trong
 [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1.
@@ -176,7 +179,7 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
   Thanh % khám phá tính "Tòa A" ngay lúc vào.
 - Rẽ phải: hiên có cột xanh, rồi hành lang có phòng **A.113**, **A.111** (cửa xếp gỗ), **thang 1** có tủ chữa cháy,
   rồi **A.109**. Bấm **E** ở biển phòng và tủ chữa cháy để đọc thoại; thang 1 và thang 3 lên thẳng tầng 2, thang 2
-  báo tầng trên chưa mở.
+  chỉ đường tới thang 1 gần A.111 và thang 3 gần phòng 123.
 - Đi lên hành lang khoa học (tường gỗ, poster), sang hành lang sau (chữ UIT, WC, khung lục giác, thang 2), qua sảnh vườn,
   xuống lối cạnh tủ thư tới cây đàn ở góc hộp gỗ A118/A116.
 - Đi về phía tây: hành lang tây có phòng 123 và thang 3, sảnh kính màu có bàn dài, góc WC, sảnh chính có quầy lễ tân.
@@ -201,7 +204,7 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
 
 - Ở tầng 1, tới **thang 3** (hành lang tây) hoặc **thang 1** (hành lang đông), bấm **E**: không có hộp thoại hỏi lại,
   màn chuyển cảnh chạy ngay và nhân vật đứng ở đầu đúng
-  cầu thang đó trên tầng 2. Thang 2 vẫn báo tầng trên chưa mở.
+  cầu thang đó trên tầng 2. Thang 2 vẫn chỉ đường tới thang 1 gần A.111 và thang 3 gần phòng 123.
 - Từ thang 3: nhìn thấy vách kính màu, cửa WC (bấm **E** đọc biển), ban công có lan can đen và chậu cây ở mép dưới.
 - Sảnh trò chơi: 4 bàn bida dọc cửa sổ, 3 bàn bi lắc và xe đạp tập trước tường panel cam xanh. Bấm **E** ở bàn bida:
   mở minigame bida (mục Chơi thử bida); ở bàn bi lắc: báo minigame đang làm. Không đi xuyên bàn.
@@ -300,11 +303,14 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   PC không chạm thì vẫn ẩn.
 - [ ] **Đa chạm:** vừa kéo cần gạt vừa chạm nút tương tác hoặc **Menu**. Khi vào phòng, cần gạt và các nút giữ vị trí,
   tin chat thu gọn nằm trên cần gạt.
+- [ ] **Bố cục đi bộ:** núm cần gạt trượt theo ngón tay, nút bàn tay sáng khi tới điểm tương tác và Menu nằm sát bên
+  phải đồng hồ. Kiểm tra Chat không chạm vào nút bàn tay khi đổi chiều xoay ngang.
 - [ ] **Tương tác và hội thoại:** tới gần NPC, cửa, biển hiệu thì nút góc phải dưới nổi bật. Chạm nút để mở thoại, vào Tòa A, mở biển
   hiệu. Chạm vào khung thoại để hiện hết chữ, qua trang, qua câu; chạm chọn đáp án được. Đang xem biển hiệu, chạm màn hình
   để đóng.
 - [ ] **Biển sân thể thao:** đi dọc mép sân bóng rổ, bóng đá và cầu lông. Khi còn cách biển vài bước, kiểm tra chỉ có bảng tên
   sân. Tới chân biển, nút **Chơi…** hiện và mở đúng minigame khi chạm. Dùng lượt chơi đã nhận thẻ sinh viên.
+  Đi vòng ra sau bảng và kiểm tra bảng che cả nhân vật lẫn quần áo ở phần bị khuất. Đi ra phía trước để kiểm tra lớp vẽ đổi lại.
 - [ ] **Đối kháng bóng rổ:** ngón trái giữ hướng, ngón phải giữ và thả **Ném**, rồi thử **Lướt** khi giữ hướng. Thử **Nhảy**
   bằng mũi tên lên rồi **Ném**. Mất bóng thì nút lớn chuyển thành **Cướp**. Giữ **Giả ném** khi có bóng và **Thủ** khi phòng thủ.
   Kiểm tra **Siêu** màu xám trước khi đầy và sáng vàng khi đủ năng lượng. Kiểm tra
@@ -312,8 +318,9 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
 - [ ] **Nhận thẻ trước khi tham quan:** dùng tài khoản mới hoặc chơi offline. Khi bảo vệ mở cổng, đi qua và kiểm tra chấm
   tương tác ở cổng đã ẩn. Lại gần bảo vệ, chạm **Nói chuyện** để nghe lời chào. Thử vào Tòa B hoặc Tòa C, rồi thử mở
   minigame. Hộp nhắc hiện dưới nhiệm vụ và vẫn kéo được cần gạt. Chạm **Đóng**, theo mũi tên tới tầng 1 Tòa A. Thử
-  lên tầng 2 trước khi gặp An, rồi nhận thẻ và thử lại. Cửa và minigame phải mở ngay sau khi nhận thẻ.
-- [ ] **Bản đồ và Menu:** nút **Bản đồ** mở bản đồ, chuyển tab và nút đóng hoạt động. **Menu** mở đủ 6 tab (Thẻ SV, Tủ đồ, Bản
+  lên tầng 2 trước khi gặp An, rồi nhận thẻ và thử lại. Cửa và minigame phải mở ngay sau khi nhận thẻ. Khi đi vòng
+  hai bên bậc thềm Tòa A, kiểm tra chỉ đường bám theo cửa khi đã tới gần.
+- [ ] **Bản đồ và Menu:** mở bản đồ bằng tab **Bản đồ** trong Menu, rồi thử nút đóng và chuyển tab. **Menu** mở đủ 6 tab (Thẻ SV, Tủ đồ, Bản
   đồ, Bạn bè, Sổ tay, Cài đặt). Trong lúc mở Menu, thoại hoặc bản đồ, cần gạt và nút cảm ứng tự ẩn, không kẹt hướng đi.
 - [ ] **Thẻ bạn bè và Cài đặt:** chạm mép dưới **Nhắn riêng**, rồi mở lại thẻ và thử **Ẩn tin**. Vuốt từ một nút để
   cuộn thẻ. Trong **Cài đặt**, kéo thanh âm lượng và vuốt để tới **Quyền riêng tư**.

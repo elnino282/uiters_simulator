@@ -338,7 +338,7 @@ marker_height = 46.0
 [node name="Stair4Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1344, 228)
 subject_id = &"stair_toa_b_f1_4_down"
-prompt = "Xuống tầng G"
+prompt = "Xuống tầng G · Thang 4"
 target_level = &"level_toa_b_g"
 target_spawn = &"stair_4"
 transition = true
@@ -356,7 +356,7 @@ sound = &""
 [node name="Stair3Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(904, 196)
 subject_id = &"stair_toa_b_f1_3_down"
-prompt = "Xuống tầng G"
+prompt = "Xuống tầng G · Thang 3"
 target_level = &"level_toa_b_g"
 target_spawn = &"stair_3"
 transition = true
@@ -374,7 +374,7 @@ sound = &""
 [node name="Stair2Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(576, 212)
 subject_id = &"stair_toa_b_f1_2_down"
-prompt = "Xuống tầng G"
+prompt = "Xuống tầng G · Thang 2"
 target_level = &"level_toa_b_g"
 target_spawn = &"stair_2"
 transition = true
@@ -392,7 +392,7 @@ sound = &""
 [node name="Stair1Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(192, 228)
 subject_id = &"stair_toa_b_f1_1_down"
-prompt = "Xuống tầng G"
+prompt = "Xuống tầng G · Thang 1"
 target_level = &"level_toa_b_g"
 target_spawn = &"stair_1"
 transition = true

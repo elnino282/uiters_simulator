@@ -360,7 +360,7 @@ func _test_touch_layout() -> void:
 	for node in [chat, hud]:
 		cell.add_child(node)
 	chat.set_touch_enabled(true)
-	hud.configure(true, true, true, true)
+	hud.configure(true, true, true)
 	chat.unread_changed.connect(hud.set_chat_unread)
 	chat.add_message("Minh Anh", "ra sân bóng không?")
 	await ticks(3)

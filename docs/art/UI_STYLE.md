@@ -201,6 +201,8 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Khi thẻ nhiệm vụ đang mở, nó nằm ở (8, 8) và bảng phòng ẩn. Khi thẻ thu về chip, bảng phòng hiện ở (10, 10) và chip
   nằm dưới nó 4 px. Bảng phòng ẩn dưới mọi lớp phủ (menu, bản đồ, minigame, hộp thoại).
 - Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
+- Trên cảm ứng, nút Menu nằm cạnh đồng hồ ở góc trên phải. Dưới màn hình là cần gạt tròn bên trái và nút Tương tác
+  hình bàn tay bên phải, với Chat nằm liền bên trái nút Tương tác khi vào phòng. Mở Bản đồ từ Menu.
 
 ### Mất kết nối (24/11/2026, không có frame Figma)
 
@@ -879,7 +881,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
 | A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
 | A27 Lớp học · Hiệp 1 | `179:3529` | Chạm ô đáp án; nút Giơ tay (Hiệp 2–3) |
-| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ · chạm để mở" chạm được (thay "Nhiệm vụ · Tab"); toast "Đã có bản đồ: chạm nút Bản đồ" |
+| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ · chạm để mở" chạm được (thay "Nhiệm vụ · Tab"); toast "Đã có bản đồ trong Menu" |
 | A29 Piano · Kết quả | `186:3395` | Như màn 06 |
 | A30 Bóng rổ · Ném bóng · Tạm dừng | `186:3497` | Bỏ "Esc Tiếp tục"; II trạng thái Nhấn |
 | A31 Bóng rổ · Ném bóng · Kết quả | `186:3768` | Như màn 08 |

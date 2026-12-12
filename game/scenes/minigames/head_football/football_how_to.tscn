@@ -50,16 +50,16 @@ text = "Tạm dừng"
 text = "Trái / Phải : Chạy tiến / lùi"
 
 [node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
-text = "Nhảy + Sút : Móc bóng trên không"
+text = "↑ (Nhảy) : Đánh đầu · Nhảy + Sút : Móc bóng"
 
 [node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
 text = "II (góc trên trái) : Tạm dừng"
 
 [node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
-text = "Sút : Vô-lê / Hất bổng · Nhảy : Đánh đầu"
+text = "Sút : Vô-lê / Hất bổng"
 
 [node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Đứng yên đón bóng : Đệm ngực, đệm đùi"
 
 [node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
-text = "Siêu : Siêu sút (1 lần mỗi trận)"
+text = "Siêu sút : Dùng 1 lần mỗi trận"

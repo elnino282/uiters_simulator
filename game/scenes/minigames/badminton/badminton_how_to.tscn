@@ -39,7 +39,7 @@ text = "Tạm dừng"
 visible = false
 
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
-text = "Trái / Phải : Chạy tiến / lùi"
+text = "Trái / Phải : Chạy · ↑ (Nhảy) : Đập cầu trên không"
 
 [node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Giữ Phải + Đánh : Bỏ nhỏ sát lưới"
@@ -48,7 +48,7 @@ text = "Giữ Phải + Đánh : Bỏ nhỏ sát lưới"
 text = "II (góc trên phải) : Tạm dừng"
 
 [node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
-text = "Đánh : Đánh · Giao cầu · Nhảy : Đập cầu"
+text = "Đánh : Đánh · Giao cầu"
 
 [node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Trượt : Lao cứu cầu thấp (tốn thể lực)"

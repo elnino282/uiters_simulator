@@ -34,6 +34,10 @@ const BADGE_HEIGHT := 12.0
 		queue_redraw()
 ## Font size for a live caption under the icon. Zero leaves the artwork on its own.
 @export var skin_caption_size: int = 0
+var skin_tint: Color = Color.WHITE:
+	set(value):
+		skin_tint = value
+		queue_redraw()
 ## A count in the top-right corner (the Chat button's unread messages); 0 shows none.
 @export var badge: int = 0:
 	set(value):
@@ -141,7 +145,7 @@ func _draw() -> void:
 	var w := size.x
 	var h := size.y
 	if skin_texture != null:
-		var tint := Color(0.74, 0.74, 0.74) if _pressed else Color.WHITE
+		var tint := skin_tint * Color(0.74, 0.74, 0.74) if _pressed else skin_tint
 		draw_texture_rect(skin_texture, Rect2(Vector2.ZERO, size), false, tint)
 		if skin_caption_size > 0:
 			var caption_font := get_theme_font(&"font", &"UiInkLabel")

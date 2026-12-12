@@ -400,7 +400,7 @@ metadata/note = "The main-lobby front opening (v2 0:10-0:15): out to the campus 
 [node name="Stair1" parent="." instance=ExtResource("12_exit")]
 position = Vector2(1376, 488)
 subject_id = &"stair_toa_a_1"
-prompt = "Lên tầng 2"
+prompt = "Lên tầng 2 · Thang 1"
 marker_height = 40.0
 target_level = &"level_toa_a_f2"
 target_spawn = &"stair_1"
@@ -411,14 +411,14 @@ metadata/note = "Stair 1 up to floor 2 (PD-093; owner, chat 2026-12-06: stairs 1
 [node name="Stair2" parent="." instance=ExtResource("19_inspect")]
 position = Vector2(904, 72)
 subject_id = &"stair_toa_a_2"
-prompt = "Xem cầu thang"
+prompt = "Thang 2 đóng · Lên ở thang 1 hoặc 3"
 dialogue = ExtResource("d0_toa_a_upper_closed")
 marker_height = 40.0
 
 [node name="Stair3" parent="." instance=ExtResource("12_exit")]
 position = Vector2(140, 488)
 subject_id = &"stair_toa_a_3"
-prompt = "Lên tầng 2"
+prompt = "Lên tầng 2 · Thang 3"
 marker_height = 40.0
 target_level = &"level_toa_a_f2"
 target_spawn = &"stair_3"

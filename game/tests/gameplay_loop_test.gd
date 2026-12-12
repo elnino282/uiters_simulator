@@ -269,7 +269,7 @@ func _test_gate() -> void:
 	check(not box.visible and not gameplay.dialogue.is_active(), "Card: no dialogue box")
 	check(dialogue_starts.is_empty(), "Card: no conversation started")
 	check(barrier.is_open(), "Card: barrier opens at once")
-	check(prompt.visible and prompt.text == GateCheckpoint.TALK_PROMPT, "The focused prompt changes to Nói chuyện as soon as the gate opens")
+	check(prompt.visible and prompt.text.ends_with("] " + GateCheckpoint.TALK_PROMPT), "The focused prompt changes to Nói chuyện as soon as the gate opens")
 	check(player.controls_enabled and gameplay.detector.enabled, "Card: player keeps control")
 	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Card: showing the card is not a conversation")
 	await ticks(2)
@@ -284,7 +284,7 @@ func _test_gate() -> void:
 	state.has_student_card = false
 	state.has_admission_letter = false
 	await ticks(2)
-	check(prompt.visible and prompt.text == "Trình giấy tờ", "Closing the gate restores the paper prompt")
+	check(prompt.visible and prompt.text.ends_with("] Trình giấy tờ"), "Closing the gate restores the paper prompt")
 	await _talk("thẻ sinh viên hoặc giấy báo", 2)
 	await ticks(2)
 	check(not barrier.is_open() and _barrier_blocks_opening(), "No papers: barrier stays closed")

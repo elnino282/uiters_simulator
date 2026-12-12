@@ -60,7 +60,8 @@ godot --path game --script res://tests/tools/capture_campus_pixel.gd            
 The quest arrow points in one of 8 directions straight at its target, which can lead into a hedge or a corner. A
 door can carry hand-placed waypoints instead (`LevelExit.guide_route`, MAP-01): while a quest step points at the
 door, the arrow points at the nearest waypoint the player has not passed; within 40 px
-(`ObjectivePointer.WAYPOINT_REACH`) a waypoint and every one before it count as passed, and the door gets its "!"
+(`ObjectivePointer.WAYPOINT_REACH`) a waypoint and every one before it count as passed. After the first waypoint,
+a player who bypasses the nearest waypoint on the side towards the next leg also passes it. The door gets its "!"
 once all are behind. Meetings and the play-spot tour ignore them. The only route today leads the first quest from
 gate A to the Tòa A door (`World/GuideRoutes/ToaADoor` in `main.tscn`).
 

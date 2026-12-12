@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 172,
+    "approved": 174,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
@@ -1836,6 +1836,35 @@
       "campus_verified": false,
       "pipeline_status": "integrated",
       "manifest": "docs/art/manifests/cafe_voi_v02.json"
+    },
+    {
+      "id": "campus_touch_buttons_v01",
+      "category": "ui",
+      "description": "Owner-supplied campus touch controls: menu, joystick base and knob, and interaction button with a pointing hand.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "The owner supplied the WebPs. Layout: game/references/campus_touch_buttons_v01/layout.webp. Sources and export_buttons.py: game/art_source/campus_touch_buttons_v01/. The exporter separates the thumbstick art and removes the interaction icon's speech bubble and baked caption."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/touch/campus_touch_buttons_v01.png",
+      "expected_size": {
+        "width": 222,
+        "height": 76,
+        "frame_width": 222,
+        "frame_height": 76
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/touch/campus_touch_hud.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner supplied the layout and requested integration in chat.",
+      "rights": "Provided and authorized for integration in University Pixel Life by the project owner.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/campus_touch_buttons_v01.json"
     },
     {
       "id": "canteen_v01",
@@ -5542,6 +5571,38 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/shirt_polo_uit_v01.json"
+    },
+    {
+      "id": "sports_touch_buttons_v01",
+      "category": "ui",
+      "description": "Badminton swing and football kick and super kick touch button faces with live HUD captions.",
+      "source_refs": {
+        "depends_on": [
+          "bb_versus_touch_buttons_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Owner-supplied WebPs preserved in game/art_source/sports_touch_buttons_v01/source/. export_buttons.py crops the faces, clears the baked captions, composites the supplied football over the flame and exports a grey variant."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/touch/sports_touch_buttons_v01.png",
+      "expected_size": {
+        "width": 272,
+        "height": 74,
+        "frame_width": 272,
+        "frame_height": 74
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/badminton_touch_hud.tscn",
+        "game/scenes/minigames/head_football/football_touch_hud.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "The project owner requested integration of these designs and clearer ball artwork for the super kick.",
+      "rights": "The project owner provided and authorized these source files for use in University Pixel Life.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/sports_touch_buttons_v01.json"
     },
     {
       "id": "toa_a_f1_ground_v01",

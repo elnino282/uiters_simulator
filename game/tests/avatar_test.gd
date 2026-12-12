@@ -188,12 +188,13 @@ func _test_paperdoll() -> void:
 			"Feet on the origin, 12 x 4 frames of 24x32")
 	check_eq(doll.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "Nearest filtering even inside UI viewports")
 	doll.set_facing(&"up")
-	check((doll.get_node("Bag") as Sprite2D).z_index > (doll.get_node("Hair") as Sprite2D).z_index, "Facing up draws backpack above hair")
+	check(doll.get_node("Bag").get_index() > doll.get_node("Hair").get_index(), "Facing up draws backpack above hair")
 	doll.set_facing(&"left")
-	check((doll.get_node("Held") as Sprite2D).z_index > (doll.get_node("Body") as Sprite2D).z_index,
+	check(doll.get_node("Held").get_index() > doll.get_node("Body").get_index(),
 			"Facing left keeps the held prop in front (the left row mirrors the right one: the prop is in the near hand)")
 	doll.set_facing(&"up")
-	check((doll.get_node("Held") as Sprite2D).z_index < (doll.get_node("Body") as Sprite2D).z_index, "Facing up tucks it behind the body")
+	check(doll.get_node("Held").get_index() < doll.get_node("Body").get_index(), "Facing up tucks it behind the body")
+	check(layers.all(func(s: Sprite2D) -> bool: return s.z_index == 0), "All avatar layers share the same world depth for Y-sort")
 	doll.set_facing(&"left")
 	doll.update_motion(Vector2.LEFT, Vector2.LEFT * 100)
 	check(doll.facing == &"left" and doll.walking, "Walking left")

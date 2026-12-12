@@ -111,6 +111,16 @@ func _test_touch_hud_and_gameplay() -> void:
 			"TouchHud PauseBtn does not overlap top-left %Level label")
 	for btn: TouchActionButton in [left_btn, right_btn, dash_btn, jump_btn, swing_btn]:
 		check(btn.size.x >= 44.0 and btn.size.y >= 44.0, "Touch button %s is >= 44x44 (%s)" % [btn.name, btn.size])
+	var jump_rect := jump_btn.get_global_rect()
+	check(jump_rect.end.y <= left_btn.get_global_rect().position.y
+			and jump_rect.get_center().x < right_btn.get_global_rect().get_center().x,
+			"Badminton jump sits above the left movement controls")
+	check(jump_btn.skin_texture != null and jump_btn.skin_caption_size == 0, "Badminton jump uses the arrow alone")
+	check(dash_btn.skin_texture != null and dash_btn.skin_caption_size > 0 and dash_btn.label_text == "Trượt",
+			"Badminton slide has the dash art with a live Trượt caption")
+	check(swing_btn.skin_texture != null and swing_btn.size.x > dash_btn.size.x
+			and not swing_btn.get_global_rect().intersects(dash_btn.get_global_rect()),
+			"The wider swing button has its own art and a separate touch target")
 
 	# Verify serving with RightBtn + SwingBtn (short serve via multi-touch bd_right + bd_swing).
 	screen.sim.server = 0

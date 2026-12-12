@@ -22,6 +22,7 @@ var enabled: bool = true:
 		enabled = value
 		_refresh_focus()
 var focus: Interactable = null
+var _focus_prompt: String = ""
 var _nearby: Array[Interactable] = []
 
 
@@ -81,8 +82,10 @@ func _refresh_focus() -> void:
 				best = candidate
 		if best != null and focus_score < best_score + SWITCH_MARGIN:
 			best = focus
-	if best != focus:
+	var next_prompt := best.prompt if best != null else ""
+	if best != focus or next_prompt != _focus_prompt:
 		focus = best
+		_focus_prompt = next_prompt
 		focus_changed.emit(focus)
 
 

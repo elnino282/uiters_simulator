@@ -164,6 +164,10 @@ func _test_shell_integration() -> void:
 	await ticks(3)
 	check(game.touch_hud.visible, "CampusTouchHud is visible when touch_mode is ON and exploring")
 	check(not game.key_hints.visible, "KeyHints is hidden while CampusTouchHud is active")
+	game.apply_safe_area({"left": 12.0, "top": 6.0, "right": 24.0, "bottom": 8.0})
+	await ticks(1)
+	var menu_rect := (game.touch_hud.get_node("%MenuBtn") as Control).get_global_rect()
+	check(game.clock_panel.get_global_rect().end.x < menu_rect.position.x, "The clock stays beside Menu inside the safe area")
 	var move_hint := game.touch_hud.get_node("%MoveHint") as Control
 	check(move_hint.is_visible_in_tree() and move_hint.size.y <= 22.0, "The first touch movement hint fits on one line")
 	for step: int in 34:

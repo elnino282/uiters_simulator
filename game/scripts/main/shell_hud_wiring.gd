@@ -166,7 +166,7 @@ func refresh(in_room: bool, room_shown: bool, chat_holds_menu: bool) -> void:
 	key_hints.visible = free and not touch
 	if touch_hud != null:
 		touch_hud.configure(touch, gameplay.modes.is_exploring() and not gameplay.is_transition_locked() and not chat_holds_menu,
-				in_room, gameplay.overlay_map != null)
+				in_room)
 	apply_viewport_safe_area()
 	clock_panel.visible = free
 
@@ -205,11 +205,14 @@ func apply_safe_area(insets: Dictionary) -> void:
 	if touch_hud != null:
 		touch_hud.apply_safe_area(insets)
 	MobilePlatform.apply_anchored_safe_area(room_panel, insets, 1, 1)
-	MobilePlatform.apply_anchored_safe_area(clock_panel, insets, -1, 1)
+	var clock_insets := insets.duplicate()
+	if touch_hud != null:
+		clock_insets["right"] = float(insets.get("right", 0.0)) + touch_hud.menu_gutter()
+	MobilePlatform.apply_anchored_safe_area(clock_panel, clock_insets, -1, 1)
 	MobilePlatform.apply_anchored_safe_area(quest_hud, insets, 1, 0)
 	MobilePlatform.apply_anchored_safe_area(gameplay.student_card_reminder, insets, 1, 0)
 	if toast != null:
-		toast.apply_safe_area(insets)
+		toast.apply_safe_area(clock_insets)
 	MobilePlatform.apply_anchored_safe_area(invite_card, insets, -1, 1)
 	if gameplay.offer_card != null:
 		MobilePlatform.apply_anchored_safe_area(gameplay.offer_card, insets, -1, 1)

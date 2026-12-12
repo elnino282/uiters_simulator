@@ -72,13 +72,24 @@ func aim() -> Node2D:
 		if is_instance_valid(route[i]) and route[i].global_position.distance_to(at) <= WAYPOINT_REACH:
 			passed = i + 1
 			break
-	var nearest: Node2D = null
+	var nearest := -1
 	for i in range(passed, route.size()):
 		var point := route[i]
-		if is_instance_valid(point) and (nearest == null
-				or point.global_position.distance_squared_to(at) < nearest.global_position.distance_squared_to(at)):
-			nearest = point
-	return nearest if nearest != null else target
+		if is_instance_valid(point) and (nearest < 0
+				or point.global_position.distance_squared_to(at) < route[nearest].global_position.distance_squared_to(at)):
+			nearest = i
+	if nearest < 0:
+		return target
+	# A wide turn can miss the reach circle. Once the next leg leads forward
+	# from the nearest waypoint, don't send the player back to that waypoint.
+	var next := route[nearest + 1] if nearest + 1 < route.size() else target
+	if nearest > 0 and is_instance_valid(next):
+		var corner := route[nearest].global_position
+		var offset := at - corner
+		if offset.dot(next.global_position - corner) > 0.0:
+			passed = nearest + 1
+			return next
+	return route[nearest]
 
 
 ## Recomputes `shown`, `mark_position` and `arrow_direction` from the place on screen of the target, or of the
@@ -101,6 +112,8 @@ func refresh() -> void:
 	shown = Shown.ARROW
 	var centre := size / 2.0
 	var away := foot - centre
+	if is_instance_valid(follower) and follower.is_inside_tree():
+		away = foot - to_local * follower.get_global_transform_with_canvas().origin
 	var octant := wrapi(roundi(away.angle() / (PI / 4.0)), 0, 8)
 	var angle := octant * PI / 4.0
 	arrow_direction = Vector2i(roundi(cos(angle)), roundi(sin(angle)))

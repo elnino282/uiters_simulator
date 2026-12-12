@@ -99,7 +99,7 @@ ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường,
 `campus_boundary_test`; vẫn cần chơi thử trực quan theo [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md).
 
 **Tòa B.** Sân khấu mini trước Tòa B theo mặt bằng mô hình campus: vòng đi bộ, dải bậc cong nối vào chân tòa nhà,
-9 ghế đá ngồi được. Khi đi sau khối Tòa B, game mở ô sáng nhỏ viền dither quanh nhân vật (PD-073). Hai cửa vào tầng G
+9 ghế đá ngồi được. Các khối nhà và bảng ngoài sân mờ toàn bộ khi che nhân vật (PD-073). Hai cửa vào tầng G
 (cửa chính mặt đường, cửa phụ vỉa hè phía tây) dùng phím E và đã mở lại. Tầng G dựng lại theo hai video đi bộ của chủ
 dự án (9/12): tầng trệt trống để ô tô, lõi tòa nhà cong vẽ thành 5 mặt phẳng, lối đi sơn vàng chạy dọc lõi, 3 sảnh
 thang máy (mỗi sảnh 2 thang inox), 4 thang bộ bậc đá đen, 3 WC, tủ chữa cháy, bàn bảo vệ có màn hình camera đứng giữa
