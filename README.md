@@ -11,9 +11,8 @@
 
 <p align="center">
   <a href="https://uiters.vinci-048.tech"><b>Play now</b></a> ·
-  <a href="https://www.youtube.com/watch?v=KQ3IUXkEhpw">Watch the trailer</a> ·
-  <a href="docs/README.md">Documentation</a> ·
-  <a href="docs/PROJECT_STATUS.md">Project status</a>
+  <a href="https://youtu.be/p2MLtlFORmw">Watch the trailer</a> ·
+  <a href="docs/README.md">Documentation</a>
 </p>
 
 <p align="center">
@@ -23,24 +22,24 @@
 ## Trailer
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=KQ3IUXkEhpw">
+  <a href="https://youtu.be/p2MLtlFORmw">
     <img src="docs/media/trailer.png" alt="Watch the UITers Simulator trailer on YouTube" width="640">
   </a><br>
-  <sub><a href="https://www.youtube.com/watch?v=KQ3IUXkEhpw">Watch the trailer on YouTube</a> (43 seconds). Every shot is
+  <sub><a href="https://youtu.be/p2MLtlFORmw">Watch the trailer on YouTube</a> (43 seconds). Every shot is
   the game playing; how it was filmed: <a href="docs/TRAILER.md">docs/TRAILER.md</a>.</sub>
 </p>
 
 ## Features
 
-- **Shared campus:** meet up to 20 players per room (a full shared room opens the next one), chat, message friends
-  privately, invite them to meet up and open private rooms.
-- **Minigames:** basketball, head football, badminton, table tennis, 8-ball pool, piano and a classroom quiz, with scores
-  and daily challenges kept on the server.
-- **Online matches:** play friends 1v1 in basketball, badminton and pool.
-- **Your own character:** create a student, collect outfits and earn ĐRL points through the school years.
-- **Safety:** hide, block or report a player from their card.
-- **Community:** join the Discord server from the title screen, and link your Discord account so friends can find you.
-- **Desktop and mobile:** keyboard or touch controls, with a Google account to sign in.
+- **Shared campus:** rooms of up to 20 players; when a shared room is full, the next one opens.
+- **Chat and friends:** room chat, private messages, meet-up invites and private rooms.
+- **Minigames:** basketball, head football, badminton, table tennis, 8-ball pool, piano and the UITERS BILLIONAIRE quiz.
+- **Online 1v1:** challenge friends in basketball, badminton and pool.
+- **Progression:** create a student, collect outfits and earn ĐRL points through the school years. Scores and daily
+  challenges are kept on the server.
+- **Cross-platform:** desktop and mobile browsers, keyboard or touch controls, Google sign-in.
+- **Community and safety:** join the Discord server from the title screen and link your Discord account so friends can
+  find you; hide, block or report a player from their card.
 
 ## Minigames
 
@@ -54,12 +53,10 @@
   <tr>
     <td align="center" width="25%"><img src="docs/media/pool.png" alt="8-ball pool"><br><sub>8-ball pool</sub></td>
     <td align="center" width="25%"><img src="docs/media/piano.png" alt="Piano"><br><sub>Piano</sub></td>
-    <td align="center" width="25%"><img src="docs/media/classroom.png" alt="Classroom quiz"><br><sub>Classroom quiz</sub></td>
+    <td align="center" width="25%"><img src="docs/media/classroom.png" alt="UITERS BILLIONAIRE quiz"><br><sub>UITERS BILLIONAIRE</sub></td>
     <td align="center" width="25%"><img src="docs/media/table_tennis.png" alt="Table tennis"><br><sub>Table tennis</sub></td>
   </tr>
 </table>
-
-Table tennis is played in 3D at the four tables on the second floor of Tòa A.
 
 ## Controls
 

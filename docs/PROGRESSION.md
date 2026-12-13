@@ -55,7 +55,7 @@
 | Bí mật UIT (điểm ẩn) — **chưa có**: luật có nguồn `secret` nhưng chưa có điểm ẩn nào và chưa nối (§7) | +10 mỗi cái | Một lần mỗi cái |
 | Một lượt/trận minigame đã lưu lên server (Ném bóng Arcade, Piano, bóng rổ, bóng đá, cầu lông) | +2; +1 nếu đạt kỷ lục cá nhân hoặc thắng | Trần 20/ngày |
 | Mỗi thử thách ngày | +5; đủ 3 thì thêm +5 | Theo thử thách |
-| Ghế nóng UITERS | Nhận điểm ở bậc 5–9, 10–14 hoặc 15 được lần lượt +3, +5 hoặc +8 ĐRL. Thủ khoa tuần +10 một lần/tuần | 2 lượt có thưởng/ngày |
+| UITERS BILLIONAIRE | Nhận điểm ở bậc 5–9, 10–14 hoặc 15 được lần lượt +3, +5 hoặc +8 ĐRL. Thủ khoa tuần +10 một lần/tuần | 2 lượt có thưởng/ngày |
 | Điểm danh | +3/ngày | Một lần/ngày |
 | Đủ 5/7 ngày điểm danh trong tuần (T2–CN) | +15 | Một lần/tuần |
 | Quay lại sau ≥ 3 ngày vắng | +5 | Một lần mỗi lần quay lại |

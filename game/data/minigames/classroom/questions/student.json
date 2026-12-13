@@ -185,7 +185,7 @@
   {
    "id": "q_student_010",
    "kind": "text",
-   "text": "Trong UITERS, ai dẫn chương trình Ghế nóng?",
+   "text": "Trong UITERS, ai dẫn chương trình UITERS BILLIONAIRE?",
    "choices": [
     "Bạn Huy",
     "Thầy Đông",
@@ -395,7 +395,7 @@
   {
    "id": "q_student_011",
    "kind": "text",
-   "text": "Trong UITERS, phòng CLC tổ chức Ghế nóng nằm ở đâu?",
+   "text": "Trong UITERS, phòng CLC tổ chức UITERS BILLIONAIRE nằm ở đâu?",
    "choices": [
     "Tòa A",
     "Tòa C",
