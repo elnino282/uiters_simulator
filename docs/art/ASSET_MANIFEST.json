@@ -19,13 +19,42 @@
     }
   },
   "counts": {
-    "approved": 169,
+    "approved": 174,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 114
+    "review": 115
   },
   "assets": [
+    {
+      "id": "app_icon_uit_android_v01",
+      "category": "ui",
+      "description": "Android adaptive launcher icon with the UIT emblem centered over a separate white background. Both layers are 432x432.",
+      "source_refs": {
+        "depends_on": [
+          "app_icon_uit_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Built by game/web/opening/make_assets.py --android from the same owner-provided source and emblem crop as app_icon_uit_v02. The emblem is scaled and centered within Android's launcher safe zone."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/icon/app_icon_uit_android_foreground_v01.png",
+      "expected_size": {
+        "width": 432,
+        "height": 432,
+        "frame_width": 432,
+        "frame_height": 432
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner approved the source emblem and white background and requested a smaller, centered Android icon.",
+      "rights": "The emblem belongs to the University of Information Technology. The project owner authorized its use as the game icon.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/app_icon_uit_android_v01.json"
+    },
     {
       "id": "app_icon_uit_v01",
       "category": "ui",
@@ -886,6 +915,64 @@
       "campus_verified": false,
       "pipeline_status": "review",
       "manifest": "docs/art/manifests/bb_versus_shadow_v01.json"
+    },
+    {
+      "id": "bb_versus_touch_buttons_v01",
+      "category": "ui",
+      "description": "Owner-supplied touch buttons for basketball versus: direction arrows, jump, stance, pump fake, dash, steal, throw and super shot. The pause button uses the common UI.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Layout and WebP buttons supplied by the owner. Layout: game/references/basketball/versus_touch_v01/layout.png. Source WebPs and the native PNG export script: game/art_source/bb_versus_touch_buttons_v01/. The first WebP named giả ném depicts Cướp; giả ném real supplies the pump fake. Left, right and jump reuse the supplied up arrow."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/basketball/versus_touch_buttons_v01.png",
+      "expected_size": {
+        "width": 444,
+        "height": 74,
+        "frame_width": 444,
+        "frame_height": 74
+      },
+      "pivot": null,
+      "godot_scenes": [],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner supplied the layout and requested integration in chat.",
+      "rights": "The project owner provided and authorized these files for use in University Pixel Life.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/bb_versus_touch_buttons_v01.json"
+    },
+    {
+      "id": "bb_versus_touch_buttons_v02",
+      "category": "ui",
+      "description": "Basketball touch button sheet with a full-size steal face for the main button, greyscale super face before charge, and art separated from the HUD captions.",
+      "source_refs": {
+        "depends_on": [
+          "bb_versus_touch_buttons_v01"
+        ],
+        "reference_files": [],
+        "provenance": "Reuses the owner-supplied WebPs in game/art_source/bb_versus_touch_buttons_v01/source/. export_buttons_v02.py crops the images at native size, clears the regions occupied by the baked labels and supplies the greyscale super variant. The HUD renders the live captions."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/basketball/versus_touch_buttons_v02.png",
+      "expected_size": {
+        "width": 528,
+        "height": 74,
+        "frame_width": 528,
+        "frame_height": 74
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/basketball/versus_touch_hud.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner requested the icon-only jump button, readable labels and greyscale uncharged super state in chat.",
+      "rights": "The project owner provided and authorized the source files for use in University Pixel Life.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/bb_versus_touch_buttons_v02.json"
     },
     {
       "id": "bd_side_v01_bg_court",
@@ -1751,6 +1838,35 @@
       "manifest": "docs/art/manifests/cafe_voi_v02.json"
     },
     {
+      "id": "campus_touch_buttons_v01",
+      "category": "ui",
+      "description": "Owner-supplied campus touch controls: menu, joystick base and knob, and interaction button with a pointing hand.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "The owner supplied the WebPs. Layout: game/references/campus_touch_buttons_v01/layout.webp. Sources and export_buttons.py: game/art_source/campus_touch_buttons_v01/. The exporter separates the thumbstick art and removes the interaction icon's speech bubble and baked caption."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/touch/campus_touch_buttons_v01.png",
+      "expected_size": {
+        "width": 222,
+        "height": 76,
+        "frame_width": 222,
+        "frame_height": 76
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/ui/touch/campus_touch_hud.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Project owner supplied the layout and requested integration in chat.",
+      "rights": "Provided and authorized for integration in University Pixel Life by the project owner.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/campus_touch_buttons_v01.json"
+    },
+    {
       "id": "canteen_v01",
       "category": "architecture",
       "description": "Nhà ăn draft v01: two storeys (glass bands 14-31 and 49-65 px, white louvre fins at 38-41.5, 73-76.5 and 88-91 px, flat apricot roof at 91 px) on the building_05 footprint with its drums as fitted circles; base (plinth, walls below 12 px, railing) and upper on one 467x573 canvas, pivot (227, 544) = game (-1468, -2092). Covered walkway roof (z 1, fades), arch legs, easel and step cheeks; footprint mask; landmarks (entrance, visited trigger, info board, canteen staff spot, hidden real door); ground decal from the model's ground (ring, pavements, slope, walkway floor).",
@@ -2508,9 +2624,38 @@
       "manifest": "docs/art/manifests/npc_guide_an_v01.json"
     },
     {
+      "id": "npc_lecturer_mc_busts_v01",
+      "category": "ui",
+      "description": "Native 96x96 busts of the lecturer (npc_lecturer_bien, Thầy Đông) as the MC of the classroom hot seat, on a transparent ground: default, thinking, happy and sorry. Drawn after photos the owner supplied (2026-12-13, not kept in the repository), with the subject's consent as the owner reported it.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/npc/portraits/npc_lecturer_bien_mc_default_v01.png",
+      "expected_size": {
+        "width": 96,
+        "height": 96,
+        "frame_width": 96,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/minigames/classroom/teacher_lines.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Waiting for the project owner's review of game/art_source/char_paperdoll_v03/review/lecturer_dong_v02_4x.png.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/npc_lecturer_mc_busts_v01.json"
+    },
+    {
       "id": "npc_portraits_v01",
       "category": "ui",
-      "description": "Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and Lecturer Bien, matching DialogueBox %Portrait (48x48).",
+      "description": "Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and the lecturer (npc_lecturer_bien, Thầy Đông: v02 drawn after the owner's photos, with the subject's consent), matching DialogueBox %Portrait (48x48).",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -5455,6 +5600,38 @@
       "campus_verified": false,
       "pipeline_status": "concept",
       "manifest": "docs/art/manifests/shirt_polo_uit_v01.json"
+    },
+    {
+      "id": "sports_touch_buttons_v01",
+      "category": "ui",
+      "description": "Badminton swing and football kick and super kick touch button faces with live HUD captions.",
+      "source_refs": {
+        "depends_on": [
+          "bb_versus_touch_buttons_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Owner-supplied WebPs preserved in game/art_source/sports_touch_buttons_v01/source/. export_buttons.py crops the faces, clears the baked captions, composites the supplied football over the flame and exports a grey variant."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/touch/sports_touch_buttons_v01.png",
+      "expected_size": {
+        "width": 272,
+        "height": 74,
+        "frame_width": 272,
+        "frame_height": 74
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/scenes/minigames/badminton/badminton_touch_hud.tscn",
+        "game/scenes/minigames/head_football/football_touch_hud.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "The project owner requested integration of these designs and clearer ball artwork for the super kick.",
+      "rights": "The project owner provided and authorized these source files for use in University Pixel Life.",
+      "campus_verified": false,
+      "pipeline_status": "integrated",
+      "manifest": "docs/art/manifests/sports_touch_buttons_v01.json"
     },
     {
       "id": "toa_a_f1_ground_v01",

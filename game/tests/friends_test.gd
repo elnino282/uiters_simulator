@@ -21,7 +21,16 @@ var uptime := [1000.0]
 func run_tests() -> void:
 	_test_rules()
 	_test_store()
+	# Keep another listener open as a parallel CI worker would.
+	var other := TCPServer.new()
+	check_eq(other.listen(0), OK, "A parallel listener starts")
 	server = NetTestSupport.start_server(self)
+	var occupied_port := other.get_local_port()
+	other.stop()
+	if server == null:
+		check(false, "The friends test server starts")
+		return
+	check(server.port > 0 and server.port != occupied_port, "The server uses a separate port")
 	server.friends.uptime = func() -> float: return uptime[0]
 	for person: Array in [["A", "Minh Khoa"], ["B", "Bao Ngoc"], ["C", "Gia Huy"]]:
 		check(await _connect(person[0], person[1]), "%s is in the room" % person[1])

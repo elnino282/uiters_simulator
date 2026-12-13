@@ -200,6 +200,14 @@ theme_type_variation = &"OnlineMeta"
 text = "Gõ chữ để tìm bài"
 horizontal_alignment = 2
 
+[node name="TouchHint" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Chạm làn khi nốt tới vạch đỏ."
+autowrap_mode = 3
+
 [node name="Detail" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 376.0

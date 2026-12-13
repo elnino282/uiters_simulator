@@ -90,16 +90,20 @@ var _touch_guide: VBoxContainer
 @onready var _logout: Button = %Logout
 @onready var _everywhere: Button = %LogoutEverywhere
 @onready var _switch_room: Button = %SwitchRoom
-@onready var _columns: Control = $Columns
+@onready var _columns: Control = %Columns
+@onready var _scroll: ScrollContainer = %SettingsScroll
 @onready var _privacy: Control = %PrivacyInfo
 @onready var _delete: Button = %DeleteAccount
 @onready var _linked: Control = %LinkedInfo
+@onready var _linked_scroll: ScrollContainer = %LinkedScroll
 @onready var _discord_action: Button = %DiscordAction
 @onready var _discord_cancel: Button = %DiscordCancel
 @onready var _discord_roles: Button = %DiscordRoles
 
 
 func _ready() -> void:
+	_scroll.get_v_scroll_bar().theme_type_variation = &"SongScrollBar"
+	_linked_scroll.get_v_scroll_bar().theme_type_variation = &"SongScrollBar"
 	var group := ButtonGroup.new()
 	_fullscreen_on.button_group = group
 	_fullscreen_off.button_group = group
@@ -153,7 +157,7 @@ func _ready() -> void:
 
 ## Hides the Desktop/Web fullscreen toggle row on Android where the app is natively immersive fullscreen.
 func apply_platform(is_android: bool) -> void:
-	var row := get_node_or_null("Columns/Left/FullscreenRow") as Control
+	var row := _columns.get_node_or_null("Left/FullscreenRow") as Control
 	if row != null:
 		row.visible = not is_android
 
@@ -163,12 +167,21 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	for path: String in ["%PrivacyBack", "%PrivacyPage", "%Credits", "%DeleteAccount", "%LogoutEverywhere"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
-	for path: String in ["%Defaults", "%Privacy", "%Linked", "%Calibrate", "%SwitchRoom", "%Logout", "%LinkedBack",
-			"%DiscordAction", "%DiscordCancel", "%DiscordRoles", "%JoinServer"]:
-		var btn := get_node_or_null(path)
-		if btn is TouchHitButton:
-			(btn as TouchHitButton).touch_hit_enabled = on
-	var right := get_node_or_null("Columns/Right")
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if on else ScrollContainer.SCROLL_MODE_DISABLED
+	for slider: HSlider in _sliders.values():
+		TouchUi.apply_min_height(slider, on, 50.0)
+	for button: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off,
+			_text_normal, _text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends,
+			_football_reduced, _football_full, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
+		TouchUi.apply_min_height(button, on, 50.0)
+		button.custom_minimum_size.x = 50.0 if on else 0.0
+		button.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
+	for path: String in ["%LinkedBack", "%DiscordAction", "%DiscordCancel", "%DiscordRoles", "%JoinServer"]:
+		var button := get_node(path) as Button
+		TouchUi.apply_min_height(button, on)
+		button.custom_minimum_size.x = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT if on else 0.0
+	_linked_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if on else ScrollContainer.SCROLL_MODE_DISABLED
+	var right := _columns.get_node("Right")
 	if right == null:
 		return
 	for i in 5:
@@ -180,8 +193,8 @@ func set_touch_enabled(on: bool) -> void:
 
 
 func _build_touch_guide() -> void:
-	var right := get_node_or_null("Columns/Right")
-	var keys_title := get_node_or_null("Columns/Right/KeysTitle")
+	var right := _columns.get_node("Right")
+	var keys_title := right.get_node("KeysTitle")
 	if right == null or keys_title == null:
 		return
 	_touch_guide = VBoxContainer.new()
@@ -190,8 +203,8 @@ func _build_touch_guide() -> void:
 	_touch_guide.add_theme_constant_override(&"separation", 2)
 	for line_text: String in [
 		"Tự động: bật khi chạm hoặc trên điện thoại.",
-		"• Trái: cần gạt di chuyển 8 hướng",
-		"• Phải: Chat, Bản đồ, Menu, Tương tác",
+		"Kéo cần gạt bên trái để đi.",
+		"Tới gần người, cửa hoặc bàn chơi rồi chạm nút góc phải dưới.",
 	]:
 		var lbl := Label.new()
 		lbl.text = line_text
@@ -214,6 +227,7 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	_switch_room.visible = online and not in_match
 	_delete.visible = online and not in_match
 	show_privacy(false)
+	_scroll.scroll_vertical = 0
 	for bus: StringName in _sliders:
 		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus]))
 		_percents[bus].text = PERCENT_FORMAT % int(_sliders[bus].value)
@@ -314,6 +328,7 @@ func show_privacy(on: bool) -> void:
 	_everywhere.text = EVERYWHERE
 	_linked.visible = false
 	_columns.visible = not on
+	_scroll.visible = not on
 	_privacy.visible = on
 	if is_visible_in_tree():
 		(%PrivacyBack if on else %Privacy).grab_focus()
@@ -323,7 +338,10 @@ func show_privacy(on: bool) -> void:
 func show_linked(on: bool) -> void:
 	_privacy.visible = false
 	_columns.visible = not on
+	_scroll.visible = not on
 	_linked.visible = on
+	if on:
+		_linked_scroll.scroll_vertical = 0
 	_disarm_unlink()
 	if is_visible_in_tree():
 		(_discord_action if on and not _discord_action.disabled else (%LinkedBack if on else %Linked)).grab_focus()

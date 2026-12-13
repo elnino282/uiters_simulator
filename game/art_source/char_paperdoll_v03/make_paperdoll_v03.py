@@ -1,7 +1,8 @@
 """Deterministic generator for University Pixel Life Character & Item Overhaul (v03):
   1. char_paperdoll_v03 (288x128 sheets = 12 cols x 4 dirs of 24x32 padded semi-chibi cells)
   2. ui_g12_wardrobe_icons_v02 (dedicated 24x24 3/4 pixel-art item & wardrobe icons — zero cut_icon crops)
-  3. npc_portraits_v01 (9 native 48x48 bust-up dialogue portraits: Gate Guard, Guide An, Lecturer Bien x 3 expressions)
+  3. npc_portraits_v01 (9 native 48x48 bust-up dialogue portraits: Gate Guard, Guide An, the lecturer x 3 expressions)
+     and npc_lecturer_mc_busts_v01 (4 native 96x96 busts of the lecturer, the hot seat's MC)
   4. minigame_headgear_v02 (8 side-view 52x42 overlays drawn on the athlete_v02 head; `--only headgear` writes just these)
 
 Option B (100% Public-Repo-Safe, deterministic Python pixel-cluster art, no image model, no paid API).
@@ -66,6 +67,7 @@ RAMPS = {
 	"gown": [hx("#5d5e74"), hx("#3e3e54"), hx("#2c2b40"), hx("#1c1a2b")],
 	"guard_shirt": [hx("#8bbbc1"), hx("#558999"), hx("#35566b"), hx("#263e4d")],
 	"lecturer_vest": [hx("#5d5e74"), hx("#3e3e54"), hx("#2c2b40"), hx("#1c1a2b")],
+	"lecturer_shirt": [hx("#dbe6f4"), hx("#b9cbe4"), hx("#8ea6c8"), hx("#5f7799")],
 	"bag_navy": [hx("#3d4c9c"), hx("#283884"), hx("#1d2966"), hx("#141c4a")],
 	"bag_red": [hx("#e0525a"), hx("#c0303c"), hx("#8f2232"), hx("#651a2c")],
 	"bag_yellow": [hx("#fbe08a"), hx("#f2b632"), hx("#c48a22"), hx("#8a5e1a")],
@@ -173,6 +175,7 @@ TOP_SPECS = [
 	("grad_gown", RAMPS["gown"], True, "standard"),
 	("guard_uniform", RAMPS["guard_shirt"], False, "broad"),
 	("lecturer_vest", RAMPS["lecturer_vest"], True, "broad"),
+	("lecturer_shirt", RAMPS["lecturer_shirt"], True, "broad"),
 ]
 
 
@@ -521,6 +524,23 @@ def draw_body_and_clothes_frame(direction: str, col: str) -> dict[str, Image.Ima
 					for y in range(ty0, ty0 + 4):
 						tpx[14, y] = cr[1]
 					tpx[14, ty0 + 2] = RAMPS["red"][1]
+			elif tname == "lecturer_shirt":
+				# A light blue button-down: collar points over a V at the neck, a placket and its buttons.
+				if direction == "down":
+					for x in (9, 10, 13, 14):
+						tpx[x, ty0] = tramp[0]
+					tpx[11, ty0] = tramp[3]; tpx[12, ty0] = tramp[3]
+					tpx[10, ty0 + 1] = tramp[0]; tpx[13, ty0 + 1] = tramp[0]
+					for y in range(ty0 + 1, ty1):
+						tpx[12, y] = tramp[2]
+					for y in (ty0 + 2, ty0 + 4, ty0 + 6):
+						if y < ty1:
+							tpx[11, y] = tramp[3]
+				elif direction == "right":
+					tpx[13, ty0] = tramp[0]; tpx[14, ty0] = tramp[0]
+				else:
+					for x in range(10, 14):
+						tpx[x, ty0] = tramp[0]
 
 			# Broad-build NPC tops outline cleanly on outer silhouette too
 			mask_use = body_fill if (build == "standard" and tname not in ("grad_gown", "raincoat")) else None
@@ -538,7 +558,7 @@ def draw_hair_glasses_gear_frame(direction: str, col: str) -> dict[str, Image.Im
 	res: dict[str, Image.Image] = {}
 
 	# 1. Hairstyles (6 player + 1 lecturer silver-streaked)
-	for style in ("short", "side_part", "curly", "ponytail", "long", "bun", "lecturer_silver"):
+	for style in ("short", "side_part", "curly", "ponytail", "long", "bun", "lecturer_silver", "lecturer_short"):
 		front = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
 		back = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
 		fpx = front.load()
@@ -556,6 +576,8 @@ def draw_hair_glasses_gear_frame(direction: str, col: str) -> dict[str, Image.Im
 						continue
 					if style == "bun" and x in (11, 12):
 						continue
+					if style == "lecturer_short" and 9 <= x <= 14:
+						continue  # a high hairline: the fringe stays off the forehead
 					if style == "ponytail" and 9 <= x <= 14:
 						fpx[x, y] = SKIN_KEY[2]
 						continue
@@ -574,7 +596,7 @@ def draw_hair_glasses_gear_frame(direction: str, col: str) -> dict[str, Image.Im
 				for x in range(6, 10 if y < hy0 + 7 else 9):
 					fpx[x, y] = shade4(hk, x, y, 10.5, hy0 + 3.0, 5.5, 5.5)
 		elif direction == "down":
-			for y in range(hy0 + 2, hy0 + 8):
+			for y in range(hy0 + 2, hy0 + (6 if style == "lecturer_short" else 8)):
 				fpx[6, y] = hk[1]; fpx[17, y] = hk[2]
 				if y <= hy0 + 4:
 					fpx[7, y] = hk[1]; fpx[16, y] = hk[2]
@@ -1233,6 +1255,147 @@ def outline_mask_in_card(img: Image.Image, mask: set[tuple[int, int]]):
 				px[nx, ny] = OUTLINE
 
 
+def _lerp_table(table: tuple, v: float) -> float:
+	"""Linear interpolation over ((v, value), …) sorted by v; clamped at both ends."""
+	if v <= table[0][0]:
+		return table[0][1]
+	for (v0, a), (v1, b) in zip(table, table[1:]):
+		if v <= v1:
+			return a + (b - a) * (v - v0) / (v1 - v0)
+	return table[-1][1]
+
+
+LECTURER_EXPRESSIONS = ("default", "thinking", "happy", "sorry")
+
+
+def draw_lecturer_dong(k: int, expr: str, bottom: float = 48.0) -> Image.Image:
+	"""The lecturer's bust on a transparent 48k x 48k canvas, without its outer outline: short black hair with a high
+	hairline, no glasses, a light blue button-down open at the neck (the owner's photos, 2026-12-13; drawn with the
+	subject's consent). Shapes are tested in a 48-unit space at each pixel's centre, so k = 1 is the dialogue
+	portrait and k = 2 the 96 px MC bust of the hot seat. `thinking` rests a hand on the chin, `happy` raises one,
+	`sorry` slants the brows and turns the mouth down."""
+	size = 48 * k
+	img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+	px = img.load()
+	skin, hair, shirt = SKIN_TONES["skin_medium"], HAIR_COLOURS["hair_black"], RAMPS["lecturer_shirt"]
+	wh = hx("#fbfcff")
+	c = 24.0
+	head = ((10.0, 7.5), (13.2, 8.6), (15.0, 9.2), (26.5, 9.2), (29.5, 8.3), (31.2, 6.4), (32.6, 4.4))
+	crown = ((7.4, 4.5), (8.4, 8.0), (10.0, 9.9), (13.0, 10.3), (17.0, 10.0), (20.0, 9.5))
+
+	def hand(u: float, v: float, hu: float, hv: float) -> tuple | None:
+		du, dv = (u - hu) / 3.5, (v - hv) / 3.3
+		if du * du + dv * dv > 1.0:
+			return None
+		return skin[0] if du + dv < -0.5 else (skin[2] if du + dv > 0.75 else skin[1])
+
+	def sleeve(u: float, v: float, u0: float, v0: float, u1: float, v1: float, half: float) -> tuple | None:
+		"""A straight sleeve from (u0, v0) to (u1, v1); its last 1.3 units are the cuff."""
+		lu, lv = u1 - u0, v1 - v0
+		length = (lu * lu + lv * lv) ** 0.5
+		t = ((u - u0) * lu + (v - v0) * lv) / length
+		side = ((u - u0) * lv - (v - v0) * lu) / length
+		if t < 0 or t > length or abs(side) > half:
+			return None
+		if t > length - 1.3:
+			return shirt[0]
+		return shirt[1] if side > -half * 0.3 else shirt[2]
+
+	def colour(u: float, v: float) -> tuple | None:
+		d = u - c
+		ad = abs(d)
+		# Hands and sleeves sit over everything else.
+		if expr == "thinking":
+			got = hand(u, v, 18.2, 33.6) or sleeve(u, v, 11.5, 47.5, 17.0, 36.6, 3.1)
+			if got:
+				return got
+		elif expr == "happy":
+			got = hand(u, v, 40.2, 25.6) or sleeve(u, v, 37.5, 45.0, 40.0, 28.6, 3.0)
+			if got:
+				return got
+		# Hair: the crown, and the short sides down to the ears.
+		hairline = 11.4 - (1.1 if 4.6 <= ad <= 7.6 else 0.0)
+		if 7.4 <= v < 20.0 and ad <= _lerp_table(crown, v) and (v < hairline or ad > 8.5):
+			if v < 19.0 or ad > 8.5:
+				if 8.4 <= v < 9.6 and -6.0 <= d <= 0.5:
+					return hair[0]
+				return hair[1] if d < 4.5 else hair[2]
+		# Face.
+		if 10.0 <= v < 32.6 and ad <= _lerp_table(head, v):
+			rise = {"sorry": (7.4 - ad) * 0.32, "happy": 0.5}.get(expr, 0.0)
+			if expr == "thinking" and d < 0:
+				rise = 1.0
+			if 18.7 - rise <= v < 19.7 - rise and 2.6 <= ad <= 7.4:
+				return hair[1]
+			if expr == "happy":
+				bend = 0.9 * ((ad - 4.8) / 1.6) ** 2
+				if 3.2 <= ad < 6.4 and 21.7 + bend <= v < 22.6 + bend:
+					return OUTLINE
+			else:
+				if 3.6 <= ad < 6.0 and 21.6 <= v < 23.4:
+					local = d + 6.0 if d < 0 else d - 3.6
+					return wh if k > 1 and local < 0.5 and v < 22.1 else OUTLINE
+				if 3.2 <= ad < 6.4 and 20.8 <= v < 21.6:
+					return skin[3]
+			if 0.0 <= d < 1.1 and 24.0 <= v < 27.0:
+				return skin[2]
+			if -1.6 <= d < 1.9 and 27.0 <= v < 27.9:
+				return skin[3] if abs(d - 0.1) > 1.0 else skin[2]
+			if expr == "happy":
+				if 28.5 <= v < 31.2 and ad < 3.9 - (v - 28.5) * 1.05:
+					return OUTLINE if v < 28.5 + 1.0 / k or ad > 3.9 - (v - 28.5) * 1.05 - 1.0 / k else wh
+				if 4.6 <= ad < 5.4 and 27.0 <= v < 29.4:
+					return skin[2]
+			elif expr == "sorry":
+				drop = 0.9 * (ad / 3.0) ** 2
+				if ad < 3.1 and 29.3 + drop <= v < 30.2 + drop:
+					return skin[3]
+			elif expr == "thinking":
+				if -0.6 <= d < 3.6 and 29.4 <= v < 30.3:
+					return skin[3]
+			else:
+				lift = 0.5 if ad >= 2.2 else 0.0
+				if ad < 3.2 and 29.5 - lift <= v < 30.4 - lift:
+					return skin[3]
+			if v >= 30.6 or ad > _lerp_table(head, v) - 1.4 and d > 0:
+				return skin[2]
+			if v < hairline + 1.2:
+				return skin[1]
+			return skin[0] if ((d + 2.6) / 6.2) ** 2 + ((v - 20.5) / 7.5) ** 2 < 1.0 else skin[1]
+		# Ears.
+		if 9.0 < ad <= 11.0 and 20.6 <= v < 26.6:
+			return skin[2] if d > 0 or v > 25.2 else skin[1]
+		if v >= bottom:
+			return None
+		# Neck and the chest inside the open collar.
+		gap = (38.4 - v) * 0.72
+		if 30.0 <= v < 38.4 and ad <= min(4.4, gap + (4.4 if v < 34.6 else 0.0)):
+			return skin[3] if v < 33.4 else skin[2]
+		# Shirt: collar leaves, placket, buttons, then the body.
+		if v >= 34.4 and ad <= min(19.6, 10.6 + (v - 34.4) * 2.2):
+			if gap < ad <= gap + 3.5 and v < 40.2 and ad >= 0.5:
+				return shirt[0] if ad < gap + 2.6 else shirt[2]
+			if ad < 0.55 and v >= 39.4:
+				return shirt[3] if 41.0 <= v < 42.0 or 44.6 <= v < 45.6 else shirt[2]
+			if 11.6 <= ad < 12.4 and v >= 41.0:
+				return shirt[2]
+			return shirt[0] if d < -6.0 else (shirt[1] if d < 7.5 else shirt[2])
+		return None
+
+	for y in range(size):
+		for x in range(size):
+			got = colour((x + 0.5) / k, (y + 0.5) / k)
+			if got:
+				px[x, y] = got
+	return img
+
+
+def build_mc_busts_96() -> dict[str, Image.Image]:
+	"""The lecturer as the hot seat's MC: 96x96 busts on a transparent ground, one for each expression."""
+	return {f"npc_lecturer_bien_mc_{expr}_v01": clean_alpha(add_outer_outline(draw_lecturer_dong(2, expr)))
+			for expr in LECTURER_EXPRESSIONS}
+
+
 def build_portraits_48() -> dict[str, Image.Image]:
 	portraits: dict[str, Image.Image] = {}
 	wh = hx("#fbfcff")
@@ -1394,86 +1557,18 @@ def build_portraits_48() -> dict[str, Image.Image]:
 		px[23, 22] = RAMPS["gold"][1]; px[24, 22] = RAMPS["gold"][0]; px[25, 22] = RAMPS["gold"][1]
 		portraits[f"npc_guide_an_{expr}_v01"] = clean_alpha(img)
 
-	# 3. Lecturer Bien
+	# 3. The lecturer (npc_lecturer_bien, "Thầy Đông"): v02 follows the owner's photos (2026-12-13).
 	for expr in ("default", "happy", "thinking"):
 		img = make_portrait_canvas(hx("#dfbf8a"), hx("#c49a6c"))
-		px = img.load()
-		skin, hair, silver = SKIN_TONES["skin_medium"], HAIR_COLOURS["hair_black"], HAIR_COLOURS["hair_grey"]
-		vest, shirt, tie = RAMPS["lecturer_vest"], RAMPS["cream"], RAMPS["red"]
+		layer = draw_lecturer_dong(1, expr, 46)
 		mask = set()
-
-		def put_b(x: int, y: int, c: tuple):
-			if 2 <= x <= 45 and 2 <= y <= 45:
-				px[x, y] = c; mask.add((x, y))
-
-		for y in range(34, 46):
-			half = min(18, 11 + (y - 34) * 2)
-			for x in range(24 - half, 24 + half + 1):
-				put_b(x, y, vest[0] if x < 20 else (vest[1] if x < 31 else vest[2]))
-		for y in range(34, 46):
-			vw = max(2, 6 - (y - 34) // 2)
-			for x in range(24 - vw, 24 + vw + 1):
-				put_b(x, y, shirt[0] if x < 24 else shirt[1])
-		for y in range(36, 46):
-			put_b(24, y, tie[1] if y < 40 else tie[2]); put_b(25, y, tie[2])
-			if y in (36, 37):
-				put_b(23, y, tie[1])
-		for y in range(30, 36):
-			for x in range(20, 29):
-				put_b(x, y, skin[2] if y < 33 else skin[1])
-		for y in range(13, 33):
-			half = 9 if y < 26 else (8 if y < 29 else (6 if y < 31 else 4))
-			for x in range(24 - half, 24 + half + 1):
-				put_b(x, y, skin[0] if (x < 23 and y < 24) else (skin[1] if x < 29 and y < 30 else skin[2]))
-		for y in range(21, 27):
-			put_b(14, y, skin[1]); put_b(13, y, skin[2]); put_b(34, y, skin[2]); put_b(35, y, skin[3])
-		for y in range(7, 18):
-			half = [6, 9, 10, 11, 11, 11, 11, 10, 10, 10, 9][y - 7]
-			for x in range(24 - half, 24 + half + 1):
-				if y >= 14 and 18 <= x <= 21:
-					continue
-				put_b(x, y, hair[0] if (y < 11 and 18 <= x <= 25) else (hair[1] if x < 28 else hair[2]))
-		for y in range(16, 23):
-			put_b(14, y, silver[0] if y < 19 else silver[1]); put_b(15, y, silver[1] if y < 20 else hair[1])
-			put_b(33, y, silver[1] if y < 20 else hair[2]); put_b(34, y, silver[2])
-		if expr == "thinking":
-			for y in range(36, 46):
-				for x in range(8, 15):
-					put_b(x, y, skin[0] if x < 12 else skin[1])
-			for y in range(31, 36):
-				put_b(11, y, wh); put_b(12, y, shirt[2])
+		lpx, px = layer.load(), img.load()
+		for y in range(2, 46):
+			for x in range(2, 46):
+				if lpx[x, y][3] > 0:
+					px[x, y] = lpx[x, y]; mask.add((x, y))
 		outline_mask_in_card(img, mask)
-		by_l, by_r = (17, 19) if expr == "thinking" else (18, 18)
-		for x in range(17, 22):
-			px[x, by_l] = hair[1]
-		for x in range(27, 32):
-			px[x, by_r] = hair[1]
-		if expr == "happy":
-			for cx in (19, 29):
-				px[cx - 1, 23] = OUTLINE; px[cx, 22] = OUTLINE; px[cx + 1, 22] = OUTLINE; px[cx + 2, 23] = OUTLINE
-			for x in range(21, 28):
-				px[x, 28] = OUTLINE
-			for x in range(22, 27):
-				px[x, 29] = wh
-		else:
-			for cx in (19, 29):
-				for y in range(22, 25):
-					px[cx, y] = OUTLINE; px[cx + 1, y] = OUTLINE
-				px[cx, 22] = wh
-			if expr == "thinking":
-				px[22, 29] = skin[3]; px[23, 29] = OUTLINE; px[24, 29] = OUTLINE; px[25, 28] = OUTLINE; px[26, 28] = OUTLINE
-			else:
-				for x in range(22, 27):
-					px[x, 29] = skin[3]
-		for lx in (16, 27):
-			for x in range(lx, lx + 6):
-				px[x, 20] = OUTLINE; px[x, 25] = OUTLINE
-			for y in range(20, 26):
-				px[lx, y] = OUTLINE; px[lx + 5, y] = OUTLINE
-			px[lx + 1, 21] = hx("#8bbbc1")
-		for x in range(22, 27):
-			px[x, 22] = OUTLINE
-		portraits[f"npc_lecturer_bien_{expr}_v01"] = clean_alpha(img)
+		portraits[f"npc_lecturer_bien_{expr}_v02"] = clean_alpha(img)
 
 	return dict(sorted(portraits.items()))
 
@@ -1649,6 +1744,7 @@ CATALOG_SPEC = {
 		("long", "Dài thẳng", False, "", "icon_hair_long_v02"),
 		("bun", "Búi tóc", False, "", "icon_hair_bun_v02"),
 		("lecturer_silver", "Rẽ ngôi điểm bạc", True, "NPC", ""),
+		("lecturer_short", "Ngắn chân tóc cao", True, "NPC", ""),
 	],
 	"hair_colour": [
 		("hair_black", "Đen"), ("hair_dark_brown", "Nâu đậm"), ("hair_brown", "Nâu"),
@@ -1672,6 +1768,7 @@ CATALOG_SPEC = {
 		("grad_gown", "Áo cử nhân", True, "Tốt nghiệp", "icon_top_grad_gown_v03"),
 		("guard_uniform", "Đồng phục bảo vệ", True, "NPC", ""),
 		("lecturer_vest", "Áo giảng viên", True, "NPC", ""),
+		("lecturer_shirt", "Sơ mi xanh nhạt", True, "NPC", ""),
 	],
 	"bottom": [
 		("jeans", "Jeans", False, "", "icon_bottom_jeans_v02"),
@@ -1920,6 +2017,7 @@ def main() -> int:
 	sheets = build_paperdoll_v03_sheets()
 	icons = build_all_icons_v02(sheets)
 	portraits = build_portraits_48()
+	busts = build_mc_busts_96()
 	mg2_paths = write_headgear_v02(args.check)
 
 	sh_paths, ic_paths, pt_paths = [], [], []
@@ -1938,6 +2036,12 @@ def main() -> int:
 		if not args.check:
 			im.save(fp)
 		pt_paths.append(fp.relative_to(ROOT).as_posix())
+	bust_paths = []
+	for name, im in busts.items():
+		fp = pt_out / f"{name}.png"
+		if not args.check:
+			im.save(fp)
+		bust_paths.append(fp.relative_to(ROOT).as_posix())
 
 	if not args.check:
 		write_avatar_catalog(ROOT / "game/data/avatar/avatar_catalog.tres")
@@ -1953,8 +2057,14 @@ def main() -> int:
 		)
 		write_manifest(
 			mdir, "npc_portraits_v01", "ui",
-			"Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and Lecturer Bien, matching DialogueBox %Portrait (48x48).",
+			"Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and the lecturer (npc_lecturer_bien, Thầy Đông: v02 drawn after the owner's photos, with the subject's consent), matching DialogueBox %Portrait (48x48).",
 			48, 48, 48, 48, False, pt_paths, ["game/scenes/ui/dialogue_box.tscn"],
+		)
+		write_manifest(
+			mdir, "npc_lecturer_mc_busts_v01", "ui",
+			"Native 96x96 busts of the lecturer (npc_lecturer_bien, Thầy Đông) as the MC of the classroom hot seat, on a transparent ground: default, thinking, happy and sorry. Drawn after photos the owner supplied (2026-12-13, not kept in the repository), with the subject's consent as the owner reported it.",
+			96, 96, 96, 96, True, bust_paths, ["game/data/minigames/classroom/teacher_lines.tres"],
+			"Waiting for the project owner's review of game/art_source/char_paperdoll_v03/review/lecturer_dong_v02_4x.png.",
 		)
 
 	print(json.dumps({

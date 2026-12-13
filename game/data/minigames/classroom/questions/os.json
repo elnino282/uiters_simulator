@@ -1,19 +1,36 @@
 {
- "format": 1,
+ "format": 2,
  "subject": "os",
  "questions": [
   {
-   "id": "q_os_001",
+   "id": "q_os_006",
    "kind": "text",
-   "text": "Deadlock chỉ xảy ra khi đồng thời thỏa mấy điều kiện cần (Coffman)?",
+   "text": "Lệnh Linux nào đổi quyền truy cập của tệp?",
    "choices": [
-    "2",
-    "3",
-    "4",
-    "5"
+    "chown",
+    "chdir",
+    "grep",
+    "chmod"
    ],
-   "answer": 2,
-   "note": "Loại trừ tương hỗ, giữ và chờ, không trưng dụng, chờ vòng."
+   "answer": 3,
+   "why": "chmod thay đổi các bit quyền.",
+   "category": "tech",
+   "difficulty": 7
+  },
+  {
+   "id": "q_os_010",
+   "kind": "text",
+   "text": "Chuyển ngữ cảnh (context switch) là gì?",
+   "choices": [
+    "Đổi ngôn ngữ giao diện",
+    "Khởi động lại máy",
+    "Sao chép tệp",
+    "CPU đổi sang tiến trình khác"
+   ],
+   "answer": 3,
+   "why": "Hệ điều hành lưu và khôi phục trạng thái CPU.",
+   "category": "tech",
+   "difficulty": 10
   },
   {
    "id": "q_os_002",
@@ -25,80 +42,10 @@
     "Round Robin",
     "Priority"
    ],
-   "answer": 2
-  },
-  {
-   "id": "q_os_003",
-   "kind": "text",
-   "text": "Trên máy Linux, bạn muốn xem thư mục đồ án có những tệp nào. Gõ lệnh gì?",
-   "choices": [
-    "cd",
-    "ls",
-    "pwd",
-    "mkdir"
-   ],
-   "answer": 1,
-   "why": "ls (list) liệt kê các tệp trong thư mục."
-  },
-  {
-   "id": "q_os_004",
-   "kind": "text",
-   "text": "Tiến trình (process) khác luồng (thread) ở điểm nào?",
-   "choices": [
-    "Tiến trình có không gian địa chỉ riêng",
-    "Luồng có không gian địa chỉ riêng",
-    "Hai khái niệm là một",
-    "Luồng không dùng CPU"
-   ],
-   "answer": 0
-  },
-  {
-   "id": "q_os_005",
-   "kind": "text",
-   "text": "Bộ nhớ ảo cho phép tiến trình làm gì?",
-   "choices": [
-    "Chạy không cần CPU",
-    "Bỏ qua hệ điều hành",
-    "Dùng nhiều bộ nhớ hơn RAM thật",
-    "Tăng tốc ổ cứng"
-   ],
-   "answer": 2
-  },
-  {
-   "id": "q_os_006",
-   "kind": "text",
-   "text": "Lệnh Linux nào đổi quyền truy cập của tệp?",
-   "choices": [
-    "chown",
-    "chdir",
-    "grep",
-    "chmod"
-   ],
-   "answer": 3
-  },
-  {
-   "id": "q_os_007",
-   "kind": "text",
-   "text": "Semaphore dùng để làm gì?",
-   "choices": [
-    "Đồng bộ tài nguyên dùng chung",
-    "Nén tệp",
-    "Chống phân mảnh đĩa",
-    "Mã hóa mật khẩu"
-   ],
-   "answer": 0
-  },
-  {
-   "id": "q_os_008",
-   "kind": "text",
-   "text": "Thuật toán thay trang nào thay trang lâu nhất chưa được dùng?",
-   "choices": [
-    "FIFO",
-    "LRU",
-    "Optimal",
-    "Clock"
-   ],
-   "answer": 1
+   "answer": 2,
+   "why": "Mỗi lượt nhận một lát thời gian.",
+   "category": "tech",
+   "difficulty": 11
   },
   {
    "id": "q_os_009",
@@ -111,19 +58,55 @@
     "100"
    ],
    "answer": 2,
-   "why": "init (nay thường là systemd) do nhân chạy đầu tiên nên luôn có PID 1."
+   "why": "init (nay thường là systemd) do nhân chạy đầu tiên nên luôn có PID 1.",
+   "category": "tech",
+   "difficulty": 12
   },
   {
-   "id": "q_os_010",
+   "id": "q_os_007",
    "kind": "text",
-   "text": "Chuyển ngữ cảnh (context switch) là gì?",
+   "text": "Semaphore dùng để làm gì?",
    "choices": [
-    "Đổi ngôn ngữ giao diện",
-    "Khởi động lại máy",
-    "Sao chép tệp",
-    "CPU đổi sang tiến trình khác"
+    "Đồng bộ tài nguyên dùng chung",
+    "Nén tệp",
+    "Chống phân mảnh đĩa",
+    "Mã hóa mật khẩu"
    ],
-   "answer": 3
+   "answer": 0,
+   "why": "Bộ đếm giới hạn số lượt truy cập đồng thời.",
+   "category": "tech",
+   "difficulty": 13
+  },
+  {
+   "id": "q_os_008",
+   "kind": "text",
+   "text": "Thuật toán thay trang nào thay trang lâu nhất chưa được dùng?",
+   "choices": [
+    "FIFO",
+    "LRU",
+    "Optimal",
+    "Clock"
+   ],
+   "answer": 1,
+   "why": "Least Recently Used xét lần truy cập gần nhất.",
+   "category": "tech",
+   "difficulty": 14
+  },
+  {
+   "id": "q_os_001",
+   "kind": "text",
+   "text": "Deadlock chỉ xảy ra khi đồng thời thỏa mấy điều kiện cần (Coffman)?",
+   "choices": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 2,
+   "note": "Loại trừ tương hỗ, giữ và chờ, không trưng dụng, chờ vòng.",
+   "why": "Bốn điều kiện Coffman phải cùng tồn tại.",
+   "category": "tech",
+   "difficulty": 15
   }
  ]
 }

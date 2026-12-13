@@ -18,6 +18,7 @@ const TEXT_HEIGHT := 40.0
 ## Shows the last picture of a beat at once (the "giảm chuyển động" setting).
 var reduced: bool = false
 var _clip: Dictionary = {}
+var _board: Dictionary = {}
 var _beat: int = 0
 var _started_ms: int = 0
 
@@ -27,6 +28,17 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	set_process(false)
 	hide()
+
+
+## The small in-world screen mirrors the ladder and the four answer lights.
+func show_board(data: Dictionary) -> void:
+	_board = data
+	if data.has("clip"):
+		play(data.clip, int(data.beat))
+	else:
+		stop()
+		visible = data.has("step")
+		queue_redraw()
 
 
 ## Plays beat `beat` (1 or 2) of `clip`, `age_ms` into it; the same beat again goes on from where it is.
@@ -65,6 +77,17 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	if _clip.is_empty() and _board.has("step"):
+		draw_rect(Rect2(Vector2.ZERO, size), SCREEN)
+		for i in 15:
+			var x := floorf(size.x * i / 15)
+			draw_rect(Rect2(x, 2, floorf(size.x / 15) - 1, 4), POINTED if i < _board.step else OUT_FACE)
+		for i in 4:
+			var lit: Color = POINTED if _board.locked == i else OUT_FACE
+			if _board.get("answer", -1) == i:
+				lit = FOUND
+			draw_rect(Rect2(i * size.x / 4 + 1, 8, size.x / 4 - 2, maxf(2, size.y - 10)), lit)
+		return
 	var picture := current_frame()
 	if picture.is_empty():
 		return

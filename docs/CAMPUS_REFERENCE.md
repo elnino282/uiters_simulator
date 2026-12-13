@@ -12,7 +12,9 @@ them is a claim about the real campus:
 | `npc_guide_an` | (40, -168) until 2026-11-11, now (-262, -866) | Was near spawn as the quest giver; now behind the card desk (below) |
 | `npc_student_binh` | (-466, -2262) | Beside `loc_cafe_voi`, in front of the Canteen (VS4, 2026-11-11); game choice, not a campus claim |
 
-All NPCs, names and dialogue are fictional. `placement_verified` stays false for these
+All NPCs, names and dialogue are fictional, except the classroom's lecturer `npc_lecturer_bien` ("Thầy Đông"), who is
+named and drawn after a real lecturer with his consent, as the owner reported on 2026-12-13; his lines are written for
+the game. `placement_verified` stays false for these
 locations, and quest text only names the documented building identity ("Tòa A").
 
 Tòa B placements (2026-11-08, `main.tscn`, PD-024) are game-only as well:

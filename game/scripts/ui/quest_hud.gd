@@ -110,12 +110,20 @@ func set_touch_enabled(on: bool) -> void:
 
 ## A tap, or a click on the desktop too (UX audit 2026-12-02), folds or opens the card.
 func _on_hud_gui_input(event: InputEvent) -> void:
-	if view == View.HIDDEN:
+	if view == View.HIDDEN or event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	var tapped := event is InputEventScreenTouch and event.is_pressed()
 	var clicked := event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
 	if (tapped or clicked) and toggle():
 		accept_event()
+
+
+## The compact chip keeps its visual size and accepts touches below it as well.
+func _has_point(point: Vector2) -> bool:
+	var hit_size := size
+	if _touch_enabled and view == View.CHIP:
+		hit_size.y = maxf(hit_size.y, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
+	return Rect2(Vector2.ZERO, hit_size).has_point(point)
 
 
 func bind(tracker: QuestTracker) -> void:

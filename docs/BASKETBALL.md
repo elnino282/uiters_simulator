@@ -150,8 +150,9 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
   hơn 4 px.
 - **Bộ đệm phím** 6 tick: J, W, I, K, Shift bấm lúc đang bận (tiếp đất, lunge, giả ném, choáng) vẫn được làm khi rảnh.
 
-**Cảm ứng** (`VersusTouchHud`, PD-068, Figma 112:294 / 63:201): bên trái Trái, Phải, Xuống (giả ném / thế thủ); bên
-phải **Ném** (nút lớn), Nhảy, Cướp, Lướt, Siêu; Tạm dừng ở góc trái trên. Nút chỉ hiện khi máy dùng cảm ứng
+**Cảm ứng** (`VersusTouchHud`, PD-068): bên trái mũi tên lên để **Nhảy**, phía trên hai mũi tên di chuyển. Bên phải có
+nút tròn lớn **Ném / Cướp**, đổi theo quyền giữ bóng. **Lướt** nằm chếch bên trái nút lớn. **Siêu** xám khi chưa đầy
+năng lượng và sáng vàng khi đã sẵn sàng. **Thủ** đổi thành **Giả ném** khi cầm bóng. Tạm dừng ở góc trái trên. Nút chỉ hiện khi máy dùng cảm ứng
 (`TouchSettings`), và ẩn khi tạm dừng, hết trận hoặc khi máy đang làm mẫu trong Học chơi. Màn **Cách chơi** (cả trước
 trận lẫn mở từ màn tạm dừng) chỉ hiện điều khiển của máy đang dùng, không có tab: máy tính thấy bảng phím, màn cảm
 ứng thấy sơ đồ nút; trang chỉ nói nút nào làm gì, không có dòng mẹo, và khung giấy cao vừa nội dung. Bóng đá và cầu lông

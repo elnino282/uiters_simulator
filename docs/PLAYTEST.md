@@ -31,7 +31,7 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 | 3 | Bóng rổ đối kháng, đấu máy: mức **Vừa** 3 trận. Thua cả 3 thì thêm **Dễ** 3 trận; thắng cả 3 thì thêm **Khó** 3 trận | Có xem "Học chơi" không; câu than phiền đầu tiên |
 | 4 | Bóng đá, đấu máy: làm như bước 3 (người mới tự chọn Thử một cú sút hay Đá ngay) | Như trên. Mỗi lần hụt, ghi thuộc loại nào: **không kịp chạm bóng** hay **chạm được nhưng không hiểu vì sao bóng bổng** |
 | 5 | Piano: một bài, mức tự chọn | Có nhận ra phím nào ứng với cột nào không |
-| 6 | Lớp học (Tòa C): một buổi, cả nhóm vào cùng lúc | Có hiểu hiệp 2 giơ tay và đoán Đúng/Sai không |
+| 6 | Ghế nóng ở CLC Tòa C, cả nhóm cùng ngồi | Có tự chọn, chốt, xếp hàng và gửi gợi ý được không? |
 | 7 | Hỏi: "Mai bạn có mở lại game không? Vì sao?" và "Thẻ Thử thách hôm nay có làm bạn muốn chơi thêm không?" | Nguyên văn câu trả lời |
 
 Không gợi ý trong lúc người chơi đang chơi. Người chơi bỏ giữa trận thì trận đó không được lưu: ghi tay lại.
@@ -54,32 +54,21 @@ Số đo máy đấu máy **không** dùng để chốt Dễ / Vừa / Khó. Ở
 Chỉ chỉnh cách máy áp sát hoặc cách giao bóng khi từ hai người trở lên cùng vướng một chỗ. Với móc bóng: giữ số mới
 (`bicycle_wall_rebound`) nếu không ai thấy cú móc yếu đi vô lý; ngược lại đặt bằng `rebound` để trở về như cũ.
 
-### Riêng Lớp học: 3 người mới
+### Riêng Lớp học
 
-Mục tiêu: **ít nhất 2 trong 3 người** tự hiểu cả hai việc của hiệp 2, giơ tay và đoán Đúng/Sai, không cần ai chỉ.
+Dùng ba tài khoản mới trong cùng phòng. Cho hai người kết bạn, người còn lại làm khán giả.
+Mở server thử nghiệm với `--class-demo` để đi lại cùng một đề. Khởi động lại không có cờ này khi đo thưởng.
 
-Chuẩn bị: thêm `--class-demo` vào lệnh server ở trên (cả ba buổi hỏi đúng 10 câu như nhau). Mỗi người chơi một buổi riêng,
-cùng **một người quen** ngồi sẵn trong lớp để có lượt của người khác mà đoán. Có người dùng điện thoại thì càng tốt.
-
-1. Đưa người chơi tới trước ghế, chỉ nói: "Bạn vào học một buổi nhé." Không nói gì thêm cho tới màn kết quả.
-2. Câu 6: người quen **không** giơ tay. Câu 7 và 8: người quen giơ tay ngay, câu 7 trả lời sai, câu 8 trả lời đúng. Câu 9 và
-   10: người quen không giơ tay.
-3. Hết buổi, để yên 10 giây xem người chơi có tự bấm **Xem lại** không, rồi hỏi ba câu ở cuối phiếu.
-
-| Quan sát (mỗi người một cột) | Người 1 | Người 2 | Người 3 |
-|---|---|---|---|
-| PC hay điện thoại | | | |
-| Ở sảnh chờ, biết lớp đang chờ gì (tự bấm Vào học ngay hoặc nói ra) | | | |
-| Câu đầu tiên tự giơ tay (6–10, hoặc không) | | | |
-| Câu đầu tiên tự đoán Đúng/Sai (7–8, hoặc không) | | | |
-| Bấm 1 hoặc 2 vì tưởng đang chọn đáp án A, B | | | |
-| Tự bấm Xem lại câu hụt | | | |
-| Hỏi "lúc bạn khác trả lời thì bạn làm gì?" (nguyên văn) | | | |
-| Hỏi "bạn được +100 vì sao?" (nguyên văn) | | | |
-| Hỏi "câu nào khó hiểu hoặc thấy đáp án sai?" (nguyên văn) | | | |
-
-**Đạt** khi một người vừa tự giơ tay vừa tự đoán ít nhất một lần, và trả lời được câu "lúc bạn khác trả lời thì bạn làm gì".
-Dưới 2 người đạt thì sửa dòng vai và nút đoán trước, chưa thêm gì mới.
+- [ ] P0. Vào CLC từ Tòa C, đối thoại với Thầy Đông. Kiểm tra tên NPC, bong bóng, tên MC, biểu cảm và lời chúc mừng.
+- [ ] P1. Ngồi ghế bằng E. Thử tranh ghế, cùng đăng ký, bỏ hàng và bỏ lỡ thời hạn 10 giây. Chỉ một người được chốt.
+- [ ] P2. Chơi 15 câu, đổi lựa chọn trước khi chốt. Thử chạm hai lần, hết giờ, dừng tự nguyện, sai ở câu 5, 6, 10, 11 và 15.
+- [ ] P3. Dùng 50:50 rồi hỏi lớp. Kiểm tra hai ô bị loại, mỗi người một phiếu, tổng 100%, khán giả không thấy gợi ý riêng.
+- [ ] P4. Hỏi bạn, thử trả lời, từ chối, chặn và rời lớp. Thử lại khi không có bạn. Mỗi quyền chỉ dùng một lần.
+- [ ] P5. Vào Xem thử trường khi ngoại tuyến. Chơi với NPC, kiểm tra không có điểm mới khi nối lại. Rà câu trùng, sai và dài.
+- [ ] P6. So HUD ở 1280×720, màn hẹp và điện thoại. Thử bàn phím, chạm, bảng chiếu, tiếng chốt, giảm chuyển động và chiến thắng.
+- [ ] P7. Ngắt mạng giữa lượt rồi vào lại trước và sau 30 giây. Đổi tab. Kiểm tra đồng hồ, quyền điều khiển và không nhận thưởng hai lần.
+- [ ] P8. So kỷ lục tuần, mọi thời gian, điểm môn cũ, thử thách và ĐRL sau ba lượt có thưởng tiềm năng. Bản demo không được ghi điểm.
+- [ ] P9. Thử 20 người trên Web và Desktop, ghi FPS, trễ khi bình chọn, lỗi âm thanh và thời gian chờ. Ghi số người tự chơi được không cần hướng dẫn.
 
 ## Lấy số liệu
 
@@ -91,7 +80,7 @@ Thư mục dữ liệu Godot: macOS `~/Library/Application Support/Godot/app_use
 `%APPDATA%\Godot\app_userdata\`. Thêm `--since 2026-12-01` để chỉ lấy từ một ngày. Lệnh chỉ đọc, chạy được khi server
 đang mở.
 
-Báo cáo còn có bảng Ném bóng, Piano và **Lớp học** (từ C7: số buổi, số người, tỉ lệ đúng trung bình, tỉ lệ buổi đạt theo môn).
+Bảng Lớp học tách riêng từng môn cũ và `hotseat_v1`. Với Ghế nóng, Đúng TB tính trên 15 câu và Đạt mục tiêu tính theo lượt đúng từ 3 câu.
 
 Phần cuối là **Phễu người chơi**, tính từ các bảng server đã có (không ghi thêm gì). Với `--since`, phễu chỉ tính các
 tài khoản tạo từ ngày đó.
@@ -161,13 +150,16 @@ trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) (mục Tòa B interior floors).
   Thử ép sát tường và bàn, đi chéo qua chỗ gãy. Không được xuyên vật cản, kẹt hoặc khuất người.
 - Đến bảng cạnh B1.16, bấm **E** xem sơ đồ. Thử lần lượt bốn thang bộ và ba sảnh thang máy. Khi lên,
   nhân vật đứng quay về cửa lớp, thang bên trái tầng G nằm bên phải tầng 1. Đi xuống bằng đúng thang vừa lên
-  phải về đúng chỗ cũ ở tầng G.
+  phải về đúng chỗ cũ ở tầng G. Thử lên thang 1 rồi chạm xuống thang 3, kiểm tra số thang khi quay lại gần chân thang ở G.
 - Hai dãy bậc có dây chắn không đi qua được. Đi xuống bậc giữa đối diện bàn gỗ, bấm **O** hoặc chạm
   **[O] Ra sân khấu mini** để ra sân trong cạnh sân khấu.
 - Từ **Tầng G** (quay xuống qua thang/thang máy đối ứng) kiểm tra **2 lối ra**: mép nam chỉ đi qua được ở hai dốc đá, phần còn lại bị bồn cây chặn. Xuống **dốc phía tây** (trước sảnh Thang máy 3) để ra vỉa hè mặt tây Tòa B ngay ngã ba đường nhựa, rồi bấm **E** hoặc click **`[E] Vào Tòa B`** ngay tại đó để vào lại đúng dốc phía tây; xuống **dốc phía đông** để quay lại cửa kính mặt đường.
 - Chơi online 2 người cùng bản mới. Gặp nhau ở G rồi lên tầng 1 từ hai thang khác nhau. Kiểm tra vị trí và chat, sau đó một người về G phải biến mất khỏi tầng 1.
 
 ## Chơi thử nội thất Tòa A
+
+- Sau khi qua bảo vệ, đi lệch sang hai bên quảng trường và bậc thềm. Mũi tên phải dẫn tiếp tới cửa,
+  rồi chuyển sang An khi vào sảnh. Đứng sát cửa từ phía trước, kiểm tra Tòa A vẫn rõ khi chân còn trên sân.
 
 So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ hai video đi bộ của chủ dự án) và bảng trong
 [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1.
@@ -176,7 +168,7 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
   Thanh % khám phá tính "Tòa A" ngay lúc vào.
 - Rẽ phải: hiên có cột xanh, rồi hành lang có phòng **A.113**, **A.111** (cửa xếp gỗ), **thang 1** có tủ chữa cháy,
   rồi **A.109**. Bấm **E** ở biển phòng và tủ chữa cháy để đọc thoại; thang 1 và thang 3 lên thẳng tầng 2, thang 2
-  báo tầng trên chưa mở.
+  chỉ đường tới thang 1 gần A.111 và thang 3 gần phòng 123.
 - Đi lên hành lang khoa học (tường gỗ, poster), sang hành lang sau (chữ UIT, WC, khung lục giác, thang 2), qua sảnh vườn,
   xuống lối cạnh tủ thư tới cây đàn ở góc hộp gỗ A118/A116.
 - Đi về phía tây: hành lang tây có phòng 123 và thang 3, sảnh kính màu có bàn dài, góc WC, sảnh chính có quầy lễ tân.
@@ -188,6 +180,9 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
   **Chơi bida**, **Chơi bóng bàn** hoặc **Để sau**. Chọn **Chơi bida**: tới ngay bàn bida số 1 ở tầng 2 và mở menu bida
   (ván đầu bắt đầu trong khoảng 2 phút từ lúc vào game). Làm lại với tài khoản khác và chọn **Chơi bóng bàn**: tới bàn
   bóng bàn số 1, đấu với máy. Chọn **Để sau**: Huy chỉ sang cây đàn, nhiệm vụ đi tiếp như cũ.
+- Tài khoản mới, qua cổng nhưng chưa nhận thẻ: thử vào Tòa B, lên tầng 2 Tòa A, bấm một minigame trên campus và Đi
+  nhanh. Không đi được, thẻ nhắc "Nhận thẻ sinh viên tại quầy lễ tân Tòa A để mở khu này" hiện dưới thẻ nhiệm vụ, vẫn đi
+  lại được, mũi tên vẫn chỉ quầy; **Đóng** tắt thẻ. Nhận thẻ từ An xong thì các chỗ đó mở ngay.
 - **Đi nhanh** (Esc → Bản đồ, cột bên phải): bấm Bida, Bóng bàn, Piano, Lớp học thì tới ngay chỗ đó. Online với
   tài khoản mới, mục Đi nhanh chưa hiện khi mới qua cổng và lúc nhận thẻ; nhận áo polo xong mới hiện. Đi nhanh tới
   Piano khi nhiệm vụ đang ở bước cây đàn: nhiệm vụ xong ngay, không bị quay lại bước cây đàn. Online, đứng ở
@@ -205,7 +200,7 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
 
 - Ở tầng 1, tới **thang 3** (hành lang tây) hoặc **thang 1** (hành lang đông), bấm **E**: không có hộp thoại hỏi lại,
   màn chuyển cảnh chạy ngay và nhân vật đứng ở đầu đúng
-  cầu thang đó trên tầng 2. Thang 2 vẫn báo tầng trên chưa mở.
+  cầu thang đó trên tầng 2. Thang 2 vẫn chỉ đường tới thang 1 gần A.111 và thang 3 gần phòng 123.
 - Từ thang 3: nhìn thấy vách kính màu, cửa WC (bấm **E** đọc biển), ban công có lan can đen và chậu cây ở mép dưới.
 - Sảnh trò chơi: 4 bàn bida dọc cửa sổ, 3 bàn bi lắc và xe đạp tập trước tường panel cam xanh. Bấm **E** ở bàn bida:
   mở minigame bida (mục Chơi thử bida); ở bàn bi lắc: báo minigame đang làm. Không đi xuyên bàn.
@@ -228,7 +223,9 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
   Nếu phạm lỗi làm thua ngay thì chỉ nghe tiếng kết quả.
 - Bóng bàn ở cùng tầng. Nghe rõ vợt và bàn khi đánh nhanh, sau khi ghi điểm mới có một nốt nhỏ.
 - Lớp học CLC ở Tòa C. Thử phím số rồi chạm ô. Mỗi lần chọn chỉ nghe một tiếng gõ. Phân biệt đúng và sai
-  khi không nhìn màn hình, bỏ qua câu thì không có âm đáp án.
+  khi không nhìn màn hình. Nghe nhạc campus tắt khi lên ghế và trở lại ở sảnh chờ, nhạc nền đổi ở câu 6, 11, 15 và
+  cao dần từng câu, tiếng chốt, 50:50, nền chờ khi Hỏi lớp, qua mốc an toàn, kết lượt và vỗ tay; không có hai
+  đoạn nhạc ngắn chồng nhau.
 - Khi thắng, thử bấm bỏ qua. Nhạc thắng phải dừng và nhạc nền trở lại ngay. Thử đổi thanh Nhạc nền khi
   đang thắng, kiểm tra mức vừa chọn được giữ lại. Kéo Hiệu ứng về 0 và kiểm tra các tiếng trên đều tắt.
 - Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực
@@ -236,7 +233,8 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 
 ## Chơi thử bóng bàn
 
-Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → Đấu máy 1v1 → chọn mức → Đã hiểu, vào trận.
+Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** hoặc chạm nút tương tác ở một bàn → Đấu máy 1v1 →
+chọn mức → Đã hiểu, vào trận.
 
 - Vợt đi theo chuột (trên điện thoại: nằm phía trên ngón tay), không có nút bấm. Giao bóng bằng cách quẹt vợt qua quả
   bóng đang chờ.
@@ -245,6 +243,9 @@ Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở 
 - Trong loạt đánh chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm nhỏ ở trên có mặt hai bên, tỉ số và
   chấm vàng cạnh bên đang giao; không có dòng hướng dẫn nào dưới tấm điểm.
 - Esc hoặc nút Dừng: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
+  - Trên điện thoại, chạm mép dưới nút II ở góc phải, mở Cách chơi rồi quay lại bảng tạm dừng. Mở Cài đặt, đổi
+    chế độ Cảm ứng và đóng trang. Tiếp tục trận, kéo vợt rồi chuyển ứng dụng hoặc tab và quay lại. Chạm Tiếp tục và
+    kéo vợt bằng một lượt chạm mới.
 - Hết trận (11 điểm, hơn 2): màn kết quả có điểm và bốn dòng thống kê. Ngoại tuyến ghi "kết quả không lưu"; online ghi
   "Máy chủ đã nhận kết quả" sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
 
@@ -291,6 +292,13 @@ Scene chơi thử trên máy: mở scene đó trong Godot rồi bấm F6.
 
 ## Kiểm tra trên điện thoại thật
 
+**APK Android:** buộc dừng UITERS rồi mở lại hai lần. Kiểm tra nền trắng từ màn khởi động đến đoạn khẩu hiệu.
+Logo nguyên hình, chữ và giọng đọc xuất hiện cùng lúc khi cảnh mở đầu hiện. Bấm giờ từ lúc mở app đến nút **Bắt đầu**. Đợi nghe trọn
+câu “Chọn UIT, chọn để dẫn đầu”, rồi chạm **Bắt đầu** để kiểm tra vào game.
+Về màn hình chính của điện thoại rồi quay lại UITERS. Khẩu hiệu chỉ phát khi app khởi động từ đầu.
+Sau khi bấm **Bắt đầu**, kiểm tra màn **Đang kết nối…** chuyển thẳng sang đăng nhập. Thử lại khi tắt mạng để kiểm tra
+màn báo lỗi và nút **Xem thử trường (không lưu)**. Cần gạt chỉ hiện khi bắt đầu khám phá.
+
 Giao diện cảm ứng (PD-068) đã có test tự động, nhưng các mục dưới đây **chưa ai thử trên điện thoại thật**. Chuyển từ
 [ANDROID_UI_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/ANDROID_UI_PLAYTEST.md)
 (bản đó có thêm cách thử bằng chuột trên PC).
@@ -306,18 +314,37 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
 
 - [ ] **Tự bật trên điện thoại:** để Cảm ứng là `Tự động` (hoặc chạm màn hình lần đầu) thì cần gạt và các nút tự hiện; trên
   PC không chạm thì vẫn ẩn.
-- [ ] **Đa chạm:** vừa giữ kéo cần gạt vừa bấm **E** hoặc **Menu** cùng lúc: không nhảy, không kẹt hướng.
-- [ ] **Tương tác và hội thoại:** tới gần NPC, cửa, biển hiệu thì nút **E** nổi bật, bấm mở được thoại, vào Tòa A, mở biển
+- [ ] **Đa chạm:** vừa kéo cần gạt vừa chạm nút tương tác hoặc **Menu**. Khi vào phòng, cần gạt và các nút giữ vị trí,
+  tin chat thu gọn nằm trên cần gạt.
+- [ ] **Bố cục đi bộ:** núm cần gạt trượt theo ngón tay, nút bàn tay sáng khi tới điểm tương tác và Menu nằm sát bên
+  phải đồng hồ. Kiểm tra Chat không chạm vào nút bàn tay khi đổi chiều xoay ngang.
+- [ ] **Tương tác và hội thoại:** tới gần NPC, cửa, biển hiệu thì nút góc phải dưới nổi bật. Chạm nút để mở thoại, vào Tòa A, mở biển
   hiệu. Chạm vào khung thoại để hiện hết chữ, qua trang, qua câu; chạm chọn đáp án được. Đang xem biển hiệu, chạm màn hình
   để đóng.
-- [ ] **Bản đồ và Menu:** nút **M** mở bản đồ, chuyển tab và nút đóng hoạt động. **Menu** mở đủ 6 tab (Thẻ SV, Tủ đồ, Bản
+- [ ] **Biển sân thể thao:** đi dọc mép sân bóng rổ, bóng đá và cầu lông. Khi còn cách biển vài bước, kiểm tra chỉ có bảng tên
+  sân. Tới chân biển, nút **Chơi…** hiện và mở đúng minigame khi chạm. Dùng lượt chơi đã nhận thẻ sinh viên.
+  Đi vòng ra sau bảng và kiểm tra bảng che cả nhân vật lẫn quần áo ở phần bị khuất. Đi ra phía trước để kiểm tra lớp vẽ đổi lại.
+- [ ] **Đối kháng bóng rổ:** ngón trái giữ hướng, ngón phải giữ và thả **Ném**, rồi thử **Lướt** khi giữ hướng. Thử **Nhảy**
+  bằng mũi tên lên rồi **Ném**. Mất bóng thì nút lớn chuyển thành **Cướp**. Giữ **Giả ném** khi có bóng và **Thủ** khi phòng thủ.
+  Kiểm tra **Siêu** màu xám trước khi đầy và sáng vàng khi đủ năng lượng. Kiểm tra
+  mọi nút đều nằm ngoài vùng tai thỏ ở hai chiều xoay ngang.
+- [ ] **Nhận thẻ trước khi tham quan:** dùng tài khoản mới hoặc chơi offline. Khi bảo vệ mở cổng, đi qua và kiểm tra chấm
+  tương tác ở cổng đã ẩn. Lại gần bảo vệ, chạm **Nói chuyện** để nghe lời chào. Thử vào Tòa B hoặc Tòa C, rồi thử mở
+  minigame. Hộp nhắc hiện dưới nhiệm vụ và vẫn kéo được cần gạt. Chạm **Đóng**, theo mũi tên tới tầng 1 Tòa A. Thử
+  lên tầng 2 trước khi gặp An, rồi nhận thẻ và thử lại. Cửa và minigame phải mở ngay sau khi nhận thẻ. Khi đi vòng
+  hai bên bậc thềm Tòa A, kiểm tra chỉ đường bám theo cửa khi đã tới gần.
+- [ ] **Bản đồ và Menu:** mở bản đồ bằng tab **Bản đồ** trong Menu, rồi thử nút đóng và chuyển tab. **Menu** mở đủ 6 tab (Thẻ SV, Tủ đồ, Bản
   đồ, Bạn bè, Sổ tay, Cài đặt). Trong lúc mở Menu, thoại hoặc bản đồ, cần gạt và nút cảm ứng tự ẩn, không kẹt hướng đi.
+- [ ] **Thẻ bạn bè và Cài đặt:** chạm mép dưới **Nhắn riêng**, rồi mở lại thẻ và thử **Ẩn tin**. Vuốt từ một nút để
+  cuộn thẻ. Trong **Cài đặt**, kéo thanh âm lượng và vuốt để tới **Quyền riêng tư**.
 - [ ] **Bàn phím ảo:** chạm vào ô nhập tên, mã phòng, ô Chat thì bàn phím điện thoại bật lên
   (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).
 - [ ] **Màn hình:** xoay ngang, thanh địa chỉ trình duyệt và hai dải đen trên màn hình dài (20:9) không che hay làm khó bấm
   nút nào.
 - [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 4 làn của Piano
   (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.
+- [ ] **Hướng dẫn:** mở **Học chơi** ở bóng rổ và bóng đá, **Chọn bài** và **Đàn tự do** ở piano. Làm theo chỉ dẫn
+  chạm trên màn hình, rồi mở **Cách chơi** trong bảng tạm dừng của bóng bàn.
 - [ ] **Bóng đá:** lần đầu tới sân, chọn **Thử một cú sút**: thẻ ghi "Sút" (không ghi phím J), sút vào rồi **Vào trận 60
   giây**. Trong trận, giữ → và Nhảy rồi chạm Sút nhiều lần thật nhanh: cú nào cũng ăn. Đang giữ nút thì chuyển sang ứng
   dụng khác: trận tự tạm dừng, quay lại không có nút nào kẹt.
@@ -374,7 +401,9 @@ Chạy server theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 12 (hoặc trên bản
       Discord xin thêm quyền "role connections" → Ủy quyền bằng **đúng** tài khoản đã liên kết: một thông báo "Đã bật huy
       hiệu Discord"; trên Discord, hồ sơ của bạn có mục UITERS SIMULATOR với năm học. Ủy quyền bằng tài khoản Discord
       khác: game báo lý do, không bật. **Tắt**: một thông báo, mục UITERS trên Discord mất các giá trị.
-- [ ] **Điện thoại:** các nút bấm dễ bằng ngón tay; quay lại tab game sau khi Ủy quyền thì hàng đã cập nhật.
+- [ ] **Điện thoại:** vuốt trang Liên kết để tới nút Tham gia nếu nội dung dài, nút Quay lại vẫn ở cuối khung. Thử
+      chạm sát mép hai nút Bật/Tắt trên Thẻ SV và thử Chép trên thẻ bạn bè. Quay lại tab game sau khi Ủy quyền thì
+      hàng đã cập nhật.
 
 Ma trận trình duyệt (đánh dấu khi đạt mục Liên kết và Tải lại):
 

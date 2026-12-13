@@ -162,18 +162,19 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 ## Saves a round the server itself played and scored (the classroom's lesson, PD-067 point 7): no client summary
 ## is involved. Returns what the player is told: {saved, best, new_record, week_total, week_rank, row_id}; `saved` is false
 ## for a peer that is not logged in, a game or variant the server does not know, or a row the database could not write.
-func record_server_round(peer_id: int, game: String, variant: String, score: int, accuracy: float, detail: Dictionary) -> Dictionary:
+func record_server_round(peer_id: int, game: String, variant: String, score: int, accuracy: float, detail: Dictionary, held_account: int = 0) -> Dictionary:
 	var rules: ScoreGame = games.get(game)
-	if not login.is_logged_in(peer_id) or rules == null or not rules.has_variant(variant):
+	var player_id := login.account_of(peer_id) if login.is_logged_in(peer_id) else held_account
+	if player_id <= 0 or rules == null or not rules.has_variant(variant):
 		return {"saved": false}
-	var player_id := login.account_of(peer_id)
 	var now := int(clock.call())
 	var best_before := accounts.best_score(player_id, game, 0, variant)
 	var row_id := accounts.add_score(player_id, game, score, accuracy, JSON.stringify(detail), now, variant)
 	if row_id == 0:
 		return {"saved": false}
 	var week := _rows(player_id, game, week_start(now), variant).own as Dictionary
-	round_saved.emit(peer_id)
+	if login.is_logged_in(peer_id):
+		round_saved.emit(peer_id)
 	return {"saved": true, "best": maxi(best_before, score), "new_record": score > best_before,
 			"week_total": int(week.score), "week_rank": int(week.rank), "row_id": row_id}
 
@@ -248,8 +249,10 @@ static func empty_board(game: String, variant: String) -> Dictionary:
 
 
 ## {top: [{rank, name, score, mine}], own: {rank, score}} since `since`.
-## A game whose week adds up (the classroom) sums the week's rounds; all time (`since` 0) is always the best round.
+## The hot seat uses personal bests for both periods, with its own tie breakers.
 func _rows(player_id: int, game: String, since: int, variant: String) -> Dictionary:
+	if game == ClassRules.GAME_ID and variant == ClassRules.VARIANT:
+		return accounts.hotseat_board(player_id, since, since + WEEK_SECONDS if since else 0, BOARD_SIZE)
 	var adds := since > 0 and games[game].week_adds_up()
 	var top: Array[Dictionary] = []
 	var rows := accounts.sum_board(game, since, since + WEEK_SECONDS, BOARD_SIZE, variant) if adds \

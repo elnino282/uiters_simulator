@@ -169,6 +169,23 @@ func _test_match() -> void:
 	check(live.page == Page.PAUSED and pause.visible, "Esc pauses the match")
 	await PauseSettingsCheck.check_over_match(self, game, pause, "Table tennis")
 	check_eq(live.page, Page.PAUSED, "Table tennis: the match is still paused after Cài đặt")
+	await _press(pause.get_node("%Settings"))
+	var settings := game.game_menu.page(GameMenu.Tab.SETTINGS)
+	(settings.get_node("%TouchOn") as Button).button_pressed = true
+	await ticks(2)
+	check(live.touch_enabled and (pause.get_node("%Resume") as Control).size.y >= 44.0,
+			"Changing Cảm ứng from the settings overlay updates the same paused match")
+	game.handle_back_request()
+	await ticks(2)
+	check(not game.game_menu.visible and pause.visible and live.page == Page.PAUSED, "Android Back returns to the match pause")
+	await _press(pause.get_node("%HowTo"))
+	var how_to := live.get_node_or_null("PingpongHowTo") as PingpongHowTo
+	check(how_to != null and how_to.visible and not pause.visible and (how_to.get_node("%AndroidColumns") as Control).visible
+			and not (how_to.get_node("%Start") as Control).visible, "Cách chơi in the pause opens the touch guide")
+	game.handle_back_request()
+	await ticks(2)
+	check(how_to != null and not how_to.visible and pause.visible and live.page == Page.PAUSED,
+			"Android Back from the touch guide returns to the pause")
 	await _press(pause.get_node("%Resume"))
 	check_eq(live.page, Page.LIVE, "Tiếp tục goes on")
 	live.game.stats[0].strokes = 31

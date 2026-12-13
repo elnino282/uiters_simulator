@@ -85,9 +85,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   quest on; the server replays it on its own copy and answers with its progress, so a client that went wrong is put
   right. A talk, visit or photo counts only when the player's server figure is in the target's level and within
   128 px of it (photos 256 px; `ServerProgress.SPOTS`, read off the level scenes and kept equal to them by
-  `progress_test`), SEC-M4. Receiving the student card adds the lanyard and the UIT polo is put on; both are stored in the look and the
-  others see them at once. Logging in again restores the step and the items; the player always starts at the gate
-  spawn.
+  `progress_test`), SEC-M4. Receiving the student card adds the lanyard to the saved look and the room sees it at
+  once. Huy's polo and cap are stored in the inventory and can be equipped through a profile save. Logging in again
+  restores the step and the items; the player always starts at the gate spawn.
 - **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floor 1, the Tòa C
   classroom and floors, the Tòa B floors) are shared: players of the same room inside them see each other, and the server keeps their positions
   inside the level's bounds. Any other interior is private: the player is hidden from the room and sends no position.
@@ -161,8 +161,8 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 ```
 
 It prints `NetServer: listening on port 9080 (dev login on)`. Drop `--dev-login` to allow Google sign-in only (desktop
-windows then cannot log in). `--class-demo` makes every classroom lesson ask the ten questions of
-`data/minigames/classroom/demo_lesson.json` (also in a release build). Stop it with Ctrl+C.
+windows then cannot log in). `--class-demo` makes every classroom lesson use the 15 fixed questions in
+`data/minigames/classroom/demo_lesson.json` without saving scores or granting rewards. Stop it with Ctrl+C.
 
 ## 2. Run two clients
 
@@ -507,6 +507,6 @@ Troubleshooting:
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 25 (PD-082): reload the page |
+| The game asks to reload for a new version | An older Web build against protocol 26 (PD-082): reload the page |
 | No Huy hiệu Discord row | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | Bật ends on "Đường dẫn liên kết không hợp lệ" with `error=invalid_scope` in the address | The `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

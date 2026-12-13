@@ -15,6 +15,7 @@ func run_tests() -> void:
 	await _test_compose_bar_finger_tap()
 	await _test_campus_hud_prompt_quest_dialogue_sign()
 	await _test_chat_and_menus()
+	await _test_discord_touch_actions()
 	await _test_shootout_and_versus_menus()
 	await _test_piano_touch_conversion()
 	await _test_classroom_touch_conversion()
@@ -82,6 +83,31 @@ func _finger_tap(pos: Vector2) -> void:
 		touch.position = root.get_final_transform() * pos
 		Input.parse_input_event(touch)
 		await ticks(2)
+
+
+func _finger_swipe(from: Vector2, travel: Vector2) -> void:
+	# ScrollContainer checks whether the display supports touch before acting on the emulated drag.
+	var was_emulating := Input.emulate_touch_from_mouse
+	Input.emulate_touch_from_mouse = true
+	var transform := root.get_final_transform()
+	var press := InputEventScreenTouch.new()
+	press.pressed = true
+	press.position = transform * from
+	Input.parse_input_event(press)
+	await ticks(2)
+	var step := travel / 4.0
+	for n: int in range(1, 5):
+		var drag := InputEventScreenDrag.new()
+		drag.position = transform * (from + step * n)
+		drag.relative = transform.basis_xform(step)
+		drag.screen_relative = drag.relative
+		Input.parse_input_event(drag)
+		await ticks(2)
+	var release := InputEventScreenTouch.new()
+	release.position = transform * (from + travel)
+	Input.parse_input_event(release)
+	await ticks(2)
+	Input.emulate_touch_from_mouse = was_emulating
 
 
 func _test_title_login_connection() -> void:
@@ -173,7 +199,7 @@ func _test_character_and_room_compose_bars() -> void:
 	room.set_touch_enabled(true)
 	room.open("Lan", true)
 	await ticks(2)
-	for path: String in ["%JoinPublic", "%JoinCode", "%Create", "%Private", "%Listed", "%Back", "%Logout", "%NameInput", "%CodeInput"]:
+	for path: String in ["%JoinPublic", "%JoinCode", "%Create", "%Private", "%Listed", "%Back", "%Settings", "%Logout", "%NameInput", "%CodeInput"]:
 		var target := room.get_node(path) as Control
 		check(target.visible and _has_min_hit(target), "A07: %s has a visible 44x44 touch target" % path)
 		check(room.get_global_rect().encloses(target.get_global_rect()), "A07: %s stays on screen" % path)
@@ -240,11 +266,35 @@ func _test_compose_bar_finger_tap() -> void:
 
 func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	var hud := await _mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
-	hud.configure(true, true, true, true)
+	hud.configure(true, true, false)
 	await ticks(1)
-	for path: String in ["%ChatBtn", "%MapBtn", "%MenuBtn", "%InteractBtn"]:
-		check_eq((hud.get_node(path) as Control).size, Vector2(44, 44), "A08: %s is 44x44 game px" % path)
-	check_eq((hud.get_node("%MapBtn") as TouchActionButton).label_text, "Bản đồ", "A08: MapBtn shows Bản đồ")
+	var stick_at := (hud.get_node("%Stick") as Control).get_global_rect()
+	var menu_at := (hud.get_node("%MenuBtn") as Control).get_global_rect()
+	var interact := hud.get_node("%InteractBtn") as TouchActionButton
+	check((hud.get_node("%Stick") as VirtualStick).base_texture != null and (hud.get_node("%Stick") as VirtualStick).knob_texture != null,
+			"The campus stick uses separate base and moving knob artwork")
+	check(menu_at.position.y < interact.get_global_rect().position.y
+			and (hud.get_node("%MenuBtn") as TouchActionButton).skin_texture != null,
+			"The textured Menu sits above the interaction controls")
+	check(interact.skin_texture != null and interact.skin_caption_size > 0, "The hand icon has a live action caption")
+	var interact_at := interact.get_global_rect()
+	hud.configure(true, true, true)
+	await ticks(1)
+	check_eq((hud.get_node("%Stick") as Control).get_global_rect(), stick_at, "The joystick stays in place when Chat appears")
+	check_eq((hud.get_node("%MenuBtn") as Control).get_global_rect(), menu_at, "Menu keeps its position")
+	check_eq(interact.get_global_rect(), interact_at, "The interaction button stays under the same thumb")
+	for path: String in ["%ChatBtn", "%MenuBtn", "%InteractBtn"]:
+		check(_has_min_hit(hud.get_node(path) as Control, Vector2(50, 50)), "A08: %s has a 50 px touch target" % path)
+	check(hud.get_node_or_null("%MapBtn") == null, "The map has no separate touch HUD button")
+	hud.set_has_focus(true, &"interact_alt", "Ra sân")
+	check_eq(interact.label_text, "Ra", "Touch interaction shows an action word")
+	interact._set_pressed(true)
+	await ticks(1)
+	check(Input.is_action_pressed(&"interact_alt"), "Touch sends the focused target's action")
+	hud.set_has_focus(false)
+	await ticks(1)
+	check(not Input.is_action_pressed(&"interact_alt") and interact.label_text == "Tương tác",
+			"Changing focus releases the old action and restores the touch label")
 	hud.get_parent().free()
 
 	var prompt := await _mount_control("res://scenes/ui/interaction_prompt.tscn") as InteractionPrompt
@@ -311,7 +361,13 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	check_eq(qhud.view, QuestHud.View.CARD, "A28: Tapping Quest chip expands card")
 	await _tap_gui(qhud.get_global_rect().get_center())
 	check_eq(qhud.view, QuestHud.View.CHIP, "A28: Tapping Quest card folds back to chip")
-	check_eq(Toast.MAP_UNLOCKED_TOUCH, "Đã có bản đồ: chạm nút Bản đồ", "A28: Touch map-unlock toast copy")
+	var chip := qhud.get_global_rect()
+	var below_chip := Vector2(chip.get_center().x, chip.end.y + 4.0)
+	await _finger_tap(below_chip)
+	check_eq(qhud.view, QuestHud.View.CARD, "A28: A finger just below the visual chip opens the quest once")
+	await _finger_tap(qhud.get_global_rect().get_center())
+	check_eq(qhud.view, QuestHud.View.CHIP, "A28: A finger folds the card once even with mouse emulation")
+	check_eq(Toast.MAP_UNLOCKED_TOUCH, "Đã có bản đồ trong Menu", "A28: Touch map-unlock toast copy")
 	qhud.get_parent().free()
 
 	var dbox := await _mount_control("res://scenes/ui/dialogue_box.tscn") as DialogueBox
@@ -454,8 +510,9 @@ func _test_chat_and_menus() -> void:
 	await ticks(2)
 	chat.close()
 	await ticks(1)
-	check(not (chat.get_node("%Send") as Button).visible and chat.get_global_rect().end.y > 280.0 and chat.get_global_rect().end.y <= 340.0,
-			"A12: Closing returns chat to bottom inside bottom safe-area")
+	var folded_bottom := 360.0 - 20.0 - ChatPanel.TOUCH_RECENT_BOTTOM
+	check(not (chat.get_node("%Send") as Button).visible and is_equal_approx(chat.get_global_rect().end.y, folded_bottom),
+			"A12: Closing fits the chat preview above the joystick and bottom safe-area")
 	check(chat.get_global_rect().position.x >= 36.0 + ChatPanel.LEFT, "Folded ChatPanel respects left safe-area")
 	chat.add_whisper(77, "Lan", "Tin nhắn chờ", false)
 	await ticks(1)
@@ -493,17 +550,26 @@ func _test_chat_and_menus() -> void:
 	check(mclose.size.x >= 44.0 and mclose.size.y >= 44.0, "A13: GameMenu Close is >= 44x44 px")
 	check((menu.get_node("%Tabs") as Control).size.y >= 44.0, "A13: GameMenu tabs enlarged to >= 44 px for touch")
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
-	check(not (settings.get_node("Columns/Right/Key0") as Control).visible, "A17: Settings hides PC key rows on touch")
-	var touch_guide := settings.get_node("Columns/Right/TouchGuide") as Control
+	check(not (settings.get_node("%Columns/Right/Key0") as Control).visible, "A17: Settings hides PC key rows on touch")
+	var touch_guide := settings.get_node("%Columns/Right/TouchGuide") as Control
 	check(touch_guide.visible, "A17: Settings shows TouchGuide on touch")
 	check(not touch_guide.get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text.contains("[E]")),
 			"A17: Settings TouchGuide omits [E] PC keycap")
-	for sbtn_path: String in ["%Defaults", "%Privacy", "%Calibrate", "%SwitchRoom", "%Logout"]:
+	for sbtn_path: String in ["%Defaults", "%Privacy", "%Calibrate", "%SwitchRoom", "%Logout", "%TouchOn", "%TouchOff", "%MusicSlider"]:
 		var sbtn := settings.get_node(sbtn_path) as Control
-		check(_has_min_hit(sbtn), "SettingsPage %s has >= 44x44 touch hit target" % sbtn_path)
-	check(settings.get_global_rect().encloses((settings.get_node("Columns") as Control).get_global_rect()),
-			"SettingsPage Columns stay enclosed inside 300 px panel on touch")
-	await _finger_tap(_hit_rect(settings.get_node("%Privacy") as Control).get_center())
+		check(_has_min_hit(sbtn, Vector2(50, 50)), "SettingsPage %s has a 50 px touch target" % sbtn_path)
+	var settings_scroll := settings.get_node("%SettingsScroll") as ScrollContainer
+	check(settings.get_global_rect().encloses(settings_scroll.get_global_rect()) and settings_scroll.get_v_scroll_bar().visible,
+			"Settings scrolls inside the 300 px panel")
+	var swipe_start := (settings.get_node("%TouchOn") as Button).get_global_rect().get_center()
+	await _finger_swipe(swipe_start, Vector2(0.0, -58.0))
+	check(settings_scroll.scroll_vertical > 0, "Swiping from a settings toggle scrolls the page")
+	var privacy := settings.get_node("%Privacy") as Button
+	settings_scroll.ensure_control_visible(privacy)
+	await ticks(2)
+	check(settings_scroll.get_global_rect().encloses(privacy.get_global_rect()),
+			"Scrolling reveals the whole Quyền riêng tư button")
+	await _finger_tap(privacy.get_global_rect().get_center())
 	await ticks(1)
 	check((settings.get_node("%PrivacyInfo") as Control).visible, "Real tap on Quyền riêng tư opens PrivacyInfo")
 	settings.open(LocalSettings.new(TEST_SETTINGS), "Lan", true)
@@ -572,8 +638,9 @@ func _test_chat_and_menus() -> void:
 	mcard.set_touch_enabled(true)
 	var mnotch := {"left": 24.0, "top": 12.0, "right": 20.0, "bottom": 16.0}
 	mcard.apply_safe_area(mnotch)
-	mcard.show_profile({"peer": 8, "name": "Huy", "major": "major_se", "cohort": 2024, "badge": 1, "drl": 50,
-			"friend": "friend", "hidden": false, "common": ["Cùng ngành"]}, Vector2(620, 350))
+	var profile := {"peer": 8, "name": "Huy", "major": "major_se", "cohort": 2024, "badge": 1, "drl": 50,
+			"friend": "friend", "hidden": false, "common": ["Cùng ngành"]}
+	mcard.show_profile(profile, Vector2(620, 350))
 	await ticks(2)
 	check(Rect2(32.0, 20.0, 624.0 - 44.0, 344.0 - 28.0).encloses(mcard.get_global_rect()),
 			"MiniCard fits inside notch-inset safe rect (%s)" % mcard.get_global_rect())
@@ -582,8 +649,22 @@ func _test_chat_and_menus() -> void:
 		check(mcbtn != null and _has_min_hit(mcbtn), "MiniCard %s has >= 44x44 touch hit target" % cname)
 	var hidden_sigs := record(mcard.hide_toggled)
 	var hide_btn := mcard.find_child("Hide", true, false) as TouchHitButton
+	var whisper := mcard.find_child("Whisper", true, false) as TouchHitButton
+	var whisper_sigs := record(mcard.whisper_requested)
+	check(not _hit_rect(whisper).intersects(_hit_rect(hide_btn)), "Nhắn riêng and Ẩn tin have separate touch targets")
+	var whisper_at := whisper.get_global_rect()
+	await _finger_tap(Vector2(whisper_at.get_center().x, whisper_at.end.y - 2.0))
+	check(whisper_sigs == [[8, "Huy"]] and hidden_sigs.is_empty(), "A tap on the lower edge of Nhắn riêng only opens chat")
+	mcard.show_profile(profile, Vector2(620, 350))
+	await ticks(2)
+	var swipe_at := hide_btn.get_global_rect().get_center()
+	await _finger_swipe(swipe_at, Vector2(0.0, -52.0))
+	check(hidden_sigs.is_empty() and mcard._scroll.scroll_vertical > 0,
+			"Swiping from Ẩn tin scrolls without activating it")
+	mcard._scroll.ensure_control_visible(hide_btn)
+	await ticks(2)
 	await _finger_tap(Vector2(hide_btn.global_touch_hit_rect().get_center().x, hide_btn.global_touch_hit_rect().position.y + 2.0))
-	check_eq(hidden_sigs, [[8, true]], "Tapping expanded top edge of MiniCard Hide triggers hide_toggled")
+	check_eq(hidden_sigs, [[8, true]], "Tapping Ẩn tin after scrolling only hides room chat")
 	mcard.get_parent().free()
 
 	var clap := await _mount_control("res://scenes/ui/clap_card.tscn") as ClapCard
@@ -597,6 +678,80 @@ func _test_chat_and_menus() -> void:
 	check((clap.get_node("%ClapKey") as Control).visible and (clap.get_node("%Clap") as Control).size.y == 33.0,
 			"ClapCard restores V keycap and 33 px button on desktop")
 	clap.get_parent().free()
+
+
+func _test_discord_touch_actions() -> void:
+	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
+	menu.set_touch_enabled(true)
+	menu.open(GameMenu.Tab.SETTINGS)
+	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	settings.show_linked(true)
+	settings.show_discord({"action": DiscordLinkState.ACTION_REOPEN, "action_text": DiscordLinkState.REOPEN,
+		"action_enabled": true, "cancel_visible": true, "roles_shown": true, "roles_enabled": true,
+		"roles_action": DiscordLinkState.ACTION_ROLES_ON, "hint": DiscordLinkState.LINKED_HINT})
+	await ticks(2)
+	var actions := record(settings.discord_action_requested)
+	for path: String in ["%DiscordAction", "%DiscordCancel", "%DiscordRoles", "%JoinServer", "%LinkedBack"]:
+		check(_has_min_hit(settings.get_node(path) as Control), "Cài đặt › Liên kết: %s is a 44 px touch target" % path)
+	await _finger_tap((settings.get_node("%DiscordCancel") as Control).get_global_rect().get_center())
+	await _finger_tap((settings.get_node("%DiscordRoles") as Control).get_global_rect().get_center())
+	check_eq(actions, [[DiscordLinkState.ACTION_CANCEL], [DiscordLinkState.ACTION_ROLES_ON]],
+			"The Cancel and Linked Roles touch targets emit their own actions")
+	check(Rect2(0, 0, 640, 360).encloses(settings.get_global_rect()), "Linked accounts stay within the viewport")
+	var scroll := settings.get_node("%LinkedScroll") as ScrollContainer
+	var back := settings.get_node("%LinkedBack") as Button
+	var back_at := back.get_global_rect()
+	var community := settings.get_node("%JoinServer") as Button
+	check(scroll.get_v_scroll_bar().visible, "Long Linked accounts content can scroll")
+	scroll.ensure_control_visible(community)
+	await ticks(2)
+	check(scroll.get_global_rect().encloses(community.get_global_rect()) and back.get_global_rect() == back_at,
+			"Scrolling reveals the whole community button and keeps Quay lại in place")
+	var community_requests := record(settings.community_requested)
+	await _finger_tap(community.get_global_rect().get_center())
+	check_eq(community_requests.size(), 1, "Tham gia is tappable after scrolling")
+	await _finger_tap(back_at.get_center())
+	check(not (settings.get_node("%LinkedInfo") as Control).visible, "Quay lại leaves Linked accounts")
+	menu.get_parent().free()
+
+	var wardrobe := await _mount_control("res://scenes/ui/wardrobe_screen.tscn") as WardrobeScreen
+	wardrobe.set_touch_enabled(true)
+	wardrobe.open(AvatarLook.new(), "Lan", &"major_se", false, [])
+	var view := {"shown": true, "linked": true, "username": "lan.uit", "visible": false, "enabled": true}
+	wardrobe.show_discord(view)
+	await ticks(2)
+	var on := wardrobe.find_child("DiscordOn", true, false) as TouchHitButton
+	var off := wardrobe.find_child("DiscordOff", true, false) as TouchHitButton
+	check(_has_min_hit(on) and _has_min_hit(off) and not _hit_rect(on).intersects(_hit_rect(off)),
+			"Thẻ SV: Discord switches have separate 44 px targets")
+	check(Rect2(0, 0, 640, 360).encloses((wardrobe.get_node("MenuPanel") as Control).get_global_rect()),
+			"The linked student card fits in the viewport")
+	var visibility := record(wardrobe.discord_visibility_pressed)
+	await _finger_tap(Vector2(_hit_rect(on).end.x - 2.0, _hit_rect(on).get_center().y))
+	view.visible = true
+	wardrobe.show_discord(view)
+	await _finger_tap(_hit_rect(off).position + Vector2(2.0, 10.0))
+	check_eq(visibility.size(), 2, "Thẻ SV: tapping adjacent edges turns visibility on and off")
+	wardrobe.get_parent().free()
+
+	var card := await _mount_control("res://scenes/ui/mini_card.tscn") as MiniCard
+	card.set_touch_enabled(true)
+	card.apply_safe_area({"left": 24.0, "top": 12.0, "right": 20.0, "bottom": 16.0})
+	card.show_profile({"peer": 8, "name": "Huy", "friend": "friend", "common": ["Cùng ngành"],
+			"discord": "@ten.discord.dai.nhat.1234567890"}, Vector2(620, 350))
+	await ticks(2)
+	check(Rect2(32, 20, 580, 316).encloses(card.get_global_rect()), "A friend's card with Discord fits inside the cutout margins")
+	var copy := card.find_child("DiscordCopy", true, false) as TouchHitButton
+	var meet := card.find_child("Meet", true, false) as TouchHitButton
+	check(_has_min_hit(copy) and not _hit_rect(copy).intersects(_hit_rect(meet)), "Chép has a 44 px target apart from Rủ gặp")
+	var copied := record(card.discord_copied)
+	await _finger_tap(_hit_rect(copy).get_center())
+	check_eq(copied, [["@ten.discord.dai.nhat.1234567890"]], "Chép sends the full Discord name on tap")
+	card.set_touch_enabled(false)
+	await ticks(2)
+	check((card.find_child("Discord", true, false) as Control).get_global_rect().position.y >= card.card().get_global_rect().end.y,
+			"Desktop keeps the Discord strip below the student card")
+	card.get_parent().free()
 
 
 func _test_shootout_and_versus_menus() -> void:
@@ -818,6 +973,16 @@ func _test_shootout_and_versus_menus() -> void:
 			"VersusHowTo fallback hides Start and shows TouchSoon when android_enabled = false")
 	how_to.get_parent().free()
 
+	for path: String in ["res://scenes/minigames/basketball/versus_tutorial_menu.tscn",
+			"res://scenes/minigames/head_football/football_tutorial_menu.tscn"]:
+		var course := await _mount_control(path) as VersusTutorialMenu
+		var note := course.get_node("NotePanel/Note") as Label
+		course.set_touch_enabled(true)
+		check(note.text.contains("Chạm II") and not note.text.contains("Esc"), "Học chơi names the pause button on touch")
+		course.set_touch_enabled(false)
+		check(note.text.contains("Esc"), "Học chơi restores the keyboard hint")
+		course.get_parent().free()
+
 	var vtouch := await _mount_control("res://scenes/minigames/basketball/versus_touch_hud.tscn") as VersusTouchHud
 	check_eq((vtouch.get_node("%PauseBtn") as Control).size, Vector2(44, 44), "A19: VersusTouchHud PauseBtn is 44x44")
 	vtouch.get_parent().free()
@@ -833,6 +998,8 @@ func _test_piano_touch_conversion() -> void:
 	pmenu.set_touch_enabled(true)
 	await ticks(1)
 	check(not (pmenu.get_node("Card/Rows/Hints") as Control).visible, "A23: PianoMenu hides Enter/Esc hints on touch")
+	var play_hint := pmenu.get_node("%TouchHint") as Label
+	check(play_hint.is_visible_in_tree() and play_hint.text.contains("vạch đỏ"), "Piano explains when to tap a note")
 	var tclose := pmenu.get_node("%TouchClose") as Button
 	check(tclose.visible and tclose.size.x >= 44.0 and tclose.size.y >= 44.0, "A23: PianoMenu shows >= 44x44 TouchClose")
 	for path: String in ["%Search", "%Easy", "%Normal", "%Hard", "%Jam", "%Play", "%Duet"]:
@@ -914,105 +1081,35 @@ func _test_piano_touch_conversion() -> void:
 	check((pcal.get_node("%BigKey") as Control).size.x >= 140.0, "A25: BigKey expands into wide CHẠM button")
 	pcal.get_parent().free()
 
+	var jam := await _mount_control("res://scenes/minigames/piano/piano_jam.tscn") as PianoJam
+	jam.set_touch_enabled(true)
+	await ticks(2)
+	var jam_note := jam.get_node("%Note") as Label
+	check(jam_note.text.contains("Chạm") and not (jam.get_node("%Hints") as Control).visible,
+			"Đàn tự do explains the touch pads")
+	for path: String in ["%Record", "%Listen", "%Send", "%Mail", "%Back"]:
+		var button := jam.get_node(path) as Button
+		check(button.size.y >= 50.0 and jam.get_global_rect().encloses(button.get_global_rect()),
+				"Đàn tự do %s is 50 px high and visible" % path)
+	jam.set_touch_enabled(false)
+	await ticks(2)
+	check_eq(jam_note.text, PianoJam.FREE_NOTE, "Đàn tự do restores the PC copy")
+	jam.get_parent().free()
+
 
 func _test_classroom_touch_conversion() -> void:
-	var scr := (load("res://scenes/minigames/classroom/classroom_screen.tscn") as PackedScene).instantiate() as ClassroomScreen
-	scr.touch_override = 1
+	var scr := ClassroomScreen.new()
 	root.add_child(scr)
-	await ticks(1)
-	var leaves := record(scr.leave_requested)
-	scr.show_state({"phase": "lobby", "subject": "Tin học đại cương", "subject_name": "Tin học đại cương", "real": 1, "bots": 5, "min_class": 12, "ends_in_ms": 5000, "capacity": 36}, true, false)
-	await ticks(1)
-	var leave_btn := scr._layer.get_node_or_null("TouchLeaveBtn") as Button
-	check(leave_btn != null and leave_btn.text == "Rời lớp" and leave_btn.size.y >= 44.0,
-			"A39: Touch mode shows >= 44 px tall Rời lớp button")
-	if leave_btn != null:
-		leave_btn.pressed.emit()
-	check_eq(leaves.size(), 1, "A39: TouchLeaveBtn emits leave_requested")
-
-	scr.show_question({"number": 1, "total": 10, "round": 1, "subject_name": "Tin", "text": "1+1?"})
-	scr.show_choices({"number": 1, "choices": ["1", "2", "3", "4"], "answer_ms": 5000})
-	await ticks(1)
-	check_eq(scr._tiles[0].size, Vector2(290, 42), "A27: Answer tile is 290x42 on touch")
-	check(not scr._tiles[0].get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text == "1"), "A27: Answer tile hides 1–4 keycap label")
-	check(scr._layer.find_children("*", "Label", true, false).any(func(n: Node) -> bool: return (n as Label).text == "Chạm đáp án bên dưới"),
-			"Classroom round 1 choice prompt drops phím/chuột on touch")
-	scr.touch_override = 0
-	scr.show_choices({"number": 1, "choices": ["1", "2", "3", "4"], "answer_ms": 5000})
-	await ticks(1)
-	check(scr._layer.find_children("*", "Label", true, false).any(func(n: Node) -> bool: return (n as Label).text == "Chọn đáp án: phím 1–4 hoặc bấm chuột"),
-			"Classroom round 1 choice prompt restores PC text when touch is OFF")
-	scr.touch_override = 1
-
-	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
-	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
-	await ticks(1)
-	check(scr._hand_button != null and scr._hand_button.size == Vector2(64, 64) and scr._hand_button.text == ClassroomScreen.RAISE_TOUCH, "A27/A40: Hand button is 64x64 Giơ tay")
-
-	scr.show_turn({"number": 6, "me": false, "name": "Huy", "answer_ms": 3000})
-	await ticks(1)
-	check(scr._guess_buttons.size() == 2 and scr._guess_buttons[0].text == "Đúng" and scr._guess_buttons[1].text == "Sai", "A40: Guess buttons drop 1 · / 2 · prefixes")
-	check(scr._guess_buttons[0].size.y >= 42.0, "A40: Guess buttons >= 42 px tall")
-
-	scr.show_roll_call({"number": 2, "names": ["Lan"], "me": true, "ms": 3000})
-	await ticks(1)
-	check(scr._present_button != null and scr._present_button.text == "Có!" and scr._present_button.size.y >= 40.0, "Roll call uses Có! >= 40 px without Space hint")
-
-	var notch := {"left": 30.0, "top": 10.0, "right": 20.0, "bottom": 10.0}
-	var safe_rect := Rect2(30.0, 10.0, 590.0, 340.0)
-	scr.show_state({"phase": "lobby", "subject": "net", "subject_name": "Mạng máy tính", "real": 1, "bots": 5, "min_class": 12, "ends_in_ms": 5000, "capacity": 36}, true, false)
-	scr.apply_safe_area(notch)
-	scr.apply_safe_area(notch)
-	await ticks(1)
-	var grades_frame := scr._grade_rows.get_parent() as Control
-	var lobby_leave := scr._layer.get_node("TouchLeaveBtn") as Control
-	check(safe_rect.encloses(grades_frame.get_global_rect()), "Classroom lobby grade book stays inside safe area (%s)" % grades_frame.get_global_rect())
-	check(safe_rect.encloses(lobby_leave.get_global_rect()), "Classroom lobby TouchLeaveBtn stays inside safe area (%s)" % lobby_leave.get_global_rect())
-
-	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
-	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
-	scr.show_teacher("Thầy Biến", "Câu này dễ lắm!")
-	await ticks(1)
-	var hand_rect := scr._hand_button.get_global_rect()
-	var teacher_rect := scr._teacher_bar.get_global_rect()
-	var leave_rect := (scr._layer.get_node("TouchLeaveBtn") as Control).get_global_rect()
-	check(safe_rect.encloses(hand_rect), "Classroom hand button moves clear of right/bottom cutout (%s)" % hand_rect)
-	check(safe_rect.encloses(teacher_rect), "Classroom teacher bar stays clear of left/right/bottom cutouts (%s)" % teacher_rect)
-	check(not leave_rect.intersects(teacher_rect), "Classroom TouchLeaveBtn and teacher bar stay separated (%s vs %s)" % [leave_rect, teacher_rect])
-	check(scr._tiles.all(func(t: Button) -> bool: return safe_rect.encloses(t.get_global_rect()) and not t.get_global_rect().intersects(hand_rect)),
-			"Classroom tiles stay inside safe area and clear of hand button")
-
-	scr.show_result({"total": 10, "correct": 7, "passed": true, "rank": 1, "score": 5000, "top": [], "next_ms": 10000,
-			"missed": [{"number": 1, "text": "1+1?", "picked": 0, "answer": 1, "choices": ["1", "2", "3", "4"]}]})
-	scr.show_grades({"week": {"top": [
-		{"rank": 1, "name": "Lan", "score": 5000, "mine": true},
-		{"rank": 2, "name": "Minh", "score": 4500},
-		{"rank": 3, "name": "Huy", "score": 4000},
-		{"rank": 4, "name": "Vy", "score": 3500},
-		{"rank": 5, "name": "An", "score": 3000},
-	], "own": {"rank": 1, "score": 5000}}, "all": {}})
-	await ticks(2)
-	var review_btn := scr._layer.find_children("*", "Button", true, false).filter(func(b: Node) -> bool:
-		return (b as Button).text.begins_with("Xem lại"))[0] as Button
-	check(safe_rect.encloses(scr._result_board.get_global_rect()), "Classroom result board stays inside safe area (%s)" % scr._result_board.get_global_rect())
-	check(safe_rect.encloses(review_btn.get_global_rect()), "Classroom review button stays inside safe area (%s)" % review_btn.get_global_rect())
-	check(not review_btn.get_global_rect().intersects(scr._result_board.get_global_rect()),
-			"Classroom review button clears result board footer (%s vs %s)" % [review_btn.get_global_rect(), scr._result_board.get_global_rect()])
-
-	# Top bar with long subject name + status chip stays within frame width inside notched safe area.
-	scr.show_question({"number": 10, "total": 10, "round": 2, "subject_name": "Kiến trúc máy tính và hệ điều hành", "text": "Câu hỏi kiểm tra tràn viền?"})
-	scr.show_choices({"number": 10, "choices": ["A", "B", "C", "D"], "hand_ms": 5000})
-	scr._show_status(ClassroomScreen.TIME_UP, ClassroomScreen.INK, ClassroomScreen.HIGHLIGHT)
-	await ticks(1)
-	var q_frame := scr._status_label.get_parent().get_parent().get_parent().get_parent() as Control
-	check(q_frame.get_global_rect().encloses(scr._status_label.get_global_rect()) and q_frame.size.x <= 590.0,
-			"Classroom long subject + status chip stay enclosed inside notched question frame (%s)" % q_frame.get_global_rect())
-
-	scr.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
-	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
-	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
-	await ticks(1)
-	check_eq(scr._hand_button.position, Vector2(560, 284), "Classroom restores base hand button position when safe area clears")
-
+	await ticks()
+	var data := {"phase":"question", "number":1, "run":1, "ms":10000, "who":"Lan", "line":"Câu 1",
+			"mine":true,"screen":{},"hidden":[],"used":[],"text":"1 + 1 = ?", "choices":["1","2","3","4"]}
+	scr.apply_safe_area({"left":30,"right":30,"top":8,"bottom":8})
+	scr.show_state(data)
+	await ticks()
+	for button: Button in scr._buttons.values():
+		check(_has_min_hit(button), "Touch target " + button.text)
+		check(Rect2(30,8,580,344).encloses(button.get_global_rect()), "Inside safe area")
+	await _finger_tap(scr._tiles[1].get_global_rect().get_center())
+	check_eq(scr.picked, 1, "Select by touch")
 	scr.queue_free()
-	await ticks(1)
+	await ticks()

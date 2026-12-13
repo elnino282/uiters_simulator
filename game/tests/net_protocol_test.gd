@@ -57,7 +57,9 @@ func _test_shell() -> void:
 	game.net.server_url = NetTestSupport.url(server)
 	root.add_child(game)
 	var screen := game.connection_screen
-	check(await NetTestSupport.wait_until(self, func() -> bool: return screen.visible), "An old build gets the connection screen")
+	# The startup cover is visible before the server has replied.
+	var card := screen.get_node("Card") as Control
+	check(await NetTestSupport.wait_until(self, card.is_visible_in_tree), "An old build gets the connection error card")
 	check_eq(screen.title_text(), NetClient.OUTDATED_TEXT, "which says the game has a new build")
 	check_eq((screen.get_node("%Retry") as Button).text, ConnectionScreen.RELOAD, "and offers to load the page again")
 	check_eq((screen.get_node("%Body") as Label).text, ConnectionScreen.RELOAD_BODY, "with the reason")

@@ -476,7 +476,7 @@ transition = true
 [node name="Stair4Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(192, 100)
 subject_id = &"stair_toa_b_4"
-prompt = "Lên tầng 1"
+prompt = "Lên tầng 1 · Thang 4"
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_4"
 transition = true
@@ -494,7 +494,7 @@ sound = &""
 [node name="Stair3Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(632, 132)
 subject_id = &"stair_toa_b_3"
-prompt = "Lên tầng 1"
+prompt = "Lên tầng 1 · Thang 3"
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_3"
 transition = true
@@ -512,7 +512,7 @@ sound = &""
 [node name="Stair2Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(960, 132)
 subject_id = &"stair_toa_b_2"
-prompt = "Lên tầng 1"
+prompt = "Lên tầng 1 · Thang 2"
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_2"
 transition = true
@@ -530,7 +530,7 @@ sound = &""
 [node name="Stair1Up" parent="." instance=ExtResource("4_exit")]
 position = Vector2(1344, 100)
 subject_id = &"stair_toa_b_1"
-prompt = "Lên tầng 1"
+prompt = "Lên tầng 1 · Thang 1"
 target_level = &"level_toa_b_f1"
 target_spawn = &"stair_1"
 transition = true

@@ -8,6 +8,8 @@ const CHOICES := 4
 ## Stable ID, q_<subject>_NNN.
 var id: StringName
 var subject: StringName
+var difficulty: int
+var category: StringName
 var text: String
 ## Four answers; `answer` is the index of the right one.
 var choices: PackedStringArray
@@ -32,6 +34,8 @@ func shuffled(rng: RandomNumberGenerator) -> ClassQuestion:
 	var copy := ClassQuestion.new()
 	copy.id = id
 	copy.subject = subject
+	copy.category = category
+	copy.difficulty = difficulty
 	copy.text = text
 	copy.kind = kind
 	copy.clip = clip

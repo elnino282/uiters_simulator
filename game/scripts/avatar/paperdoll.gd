@@ -1,7 +1,7 @@
 class_name Paperdoll
 extends Node2D
 ## A 24x32 padded semi-chibi character drawn from synchronized layers (G4, G12d, PD-078):
-## body → bottom → top → lanyard → bag → held → hair → glasses → accessory, with direction-aware relative Z-ordering
+## body → bottom → top → lanyard → bag → held → hair → glasses → accessory, with direction-aware sibling ordering
 ## so backpacks sit cleanly over the back/hair when facing up and right-hand props tuck behind the torso when facing left.
 ## Sheet layout: 12 columns (idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead) x 4 rows (down, left, right, up).
 
@@ -25,8 +25,8 @@ const BLINK_DURATION := 0.14
 const HEAD_TOP := 24.0
 const OVERHEAD_ICON_OFFSET := Vector2(0.0, -34.0)
 
-## Relative Z-order per direction [down, left, right, up] so backpacks and held items never clip unnaturally.
-const LAYER_Z := {
+## Local draw order per direction [down, left, right, up]. All these sprites share the character's world depth.
+const LAYER_ORDER := {
 	&"body":      [0, 0, 0, 0],
 	&"bottom":    [1, 1, 1, 1],
 	&"top":       [2, 2, 2, 2],
@@ -58,6 +58,7 @@ var _speed_ratio: float = 1.0
 var _celebrate_left: float = 0.0
 var _clap_left: float = 0.0
 var _overhead_sprite: Sprite2D
+var _ordered_row: int = -1
 ## The sheet frame the layers show now (-1 before the first): _update_frame() sets the layers only when it changes, not
 ## every frame of a character standing still (PERF-06).
 var _shown_frame: int = -1
@@ -234,12 +235,15 @@ func _update_frame() -> void:
 	if not is_node_ready():
 		return
 	var row: int = ROW_OF[facing]
+	if row != _ordered_row:
+		_ordered_row = row
+		var layers := _layers.keys()
+		layers.sort_custom(func(a: StringName, b: StringName) -> bool: return LAYER_ORDER[a][row] < LAYER_ORDER[b][row])
+		for index in layers.size():
+			move_child(_layers[layers[index]], index)
 	var frame := row * COLUMNS + current_column()
 	if frame == _shown_frame:
 		return
 	_shown_frame = frame
-	for layer_name: StringName in _layers:
-		var sprite := _layers[layer_name] as Sprite2D
+	for sprite: Sprite2D in _layers.values():
 		sprite.frame = frame
-		if LAYER_Z.has(layer_name):
-			sprite.z_index = LAYER_Z[layer_name][row]

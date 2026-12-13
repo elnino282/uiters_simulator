@@ -3,7 +3,7 @@ extends Node
 ## Root of scenes/main/game.tscn, the persistent shell (PD-018): it outlives levels and holds GameplayRoot (with the
 ## GameState), the network client and the gameplay HUD. On start it loads the first level under LevelHost; every
 ## loaded level is handed to the systems through its LevelFacade.
-## Online (G2b, G3): once the client connects it holds the controls (MENU): the login screen first (G3), then the
+## Online (G2b, G3): connecting holds the controls (MENU), followed by the login screen (G3) and then the
 ## room screen until a room is joined; the
 ## joined room shows in the top-left panel and the quest card moves below it.
 ## Chat (G2c, Figma 57:76): in a room the chat box shows at the bottom, with "Bạn" above the player's
@@ -202,7 +202,8 @@ func _ready() -> void:
 		meet.close_menu = menu.close
 		meet.bind_page(game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage)
 		meet.versus_requested.connect(func(court: StringName, match_mode: StringName) -> void:
-			minigames.basketball.versus.accept_invite(court, match_mode))
+			if gameplay.allow_student_activity():
+				minigames.basketball.versus.accept_invite(court, match_mode))
 		minigames.basketball.versus.invited.connect(meet.receive_match)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
@@ -230,7 +231,7 @@ func _ready() -> void:
 	}, settings_path)
 	hud.bind_systems(drl, daily, minigames.basketball, minigames.piano, [
 		minigames.basketball, minigames.basketball.versus, minigames.piano, minigames.football,
-		minigames.badminton, minigames.classroom, minigames.pool,
+		minigames.badminton, minigames.classroom, minigames.pool, minigames.pingpong,
 	], meet)
 	for screen: Control in [game_menu, wardrobe_screen]:
 		screen.visibility_changed.connect(hud.refresh_invite_badge)
@@ -241,6 +242,8 @@ func _ready() -> void:
 	if campus_audio != null:
 		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open, _match_audio)
 	connection.offline_started.connect(_on_offline_started)
+	if not net.server_url.is_empty():
+		connection.show_startup()
 	level_host.load_level(start_level)
 
 
@@ -299,7 +302,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
-	if gameplay.player == null:
+	if gameplay.player == null or not gameplay.allow_student_activity():
 		return
 	minigames.open(game_id, court_id)
 
@@ -312,7 +315,8 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 func travel(target: StringName, open_game: bool = false) -> bool:
 	var here := _facade.level_id if _facade != null and is_instance_valid(_facade) else &""
 	if gameplay.player == null or gameplay.is_transition_locked() or (scene_transition != null and scene_transition.is_playing()) \
-			or not QuickTravel.can_go(target, here, _in_room) or not QuickTravel.unlocked(gameplay.quest_tracker, _in_room):
+			or not QuickTravel.can_go(target, here, _in_room) or not QuickTravel.unlocked(gameplay.quest_tracker, _in_room) \
+			or not gameplay.allow_student_activity(QuickTravel.level_of(target)):
 		return false
 	menu.close()
 	_travel_now.call_deferred(target, open_game)
@@ -391,6 +395,8 @@ func _on_login_offline_requested() -> void:
 ## or a lift has none (AUD-02).
 func _on_exit_requested(level_id: StringName, spawn_id: StringName) -> void:
 	if scene_transition != null and scene_transition.is_playing():
+		return
+	if not gameplay.allow_student_activity(level_id):
 		return
 	var door := _exit_door(level_id, spawn_id)
 	if door != null and not door.sound.is_empty():
@@ -573,5 +579,8 @@ func _match_audio() -> CampusAudio.Situation:
 	if screen is ShootoutScreen and screen.rules != null and screen.rules.running and not screen.paused:
 		return CampusAudio.Situation.SHOOTOUT
 	if screen is VersusScreen or minigames.football.screen is FootballVersusScreen or minigames.badminton.screen is BadmintonVersusScreen:
+		return CampusAudio.Situation.SCORED_MATCH
+	# A hot seat turn has its own music (PD-112); in the lobby the campus music plays on, lowered.
+	if minigames.classroom.screen != null and minigames.classroom.screen.music.in_turn():
 		return CampusAudio.Situation.SCORED_MATCH
 	return CampusAudio.Situation.MINIGAME

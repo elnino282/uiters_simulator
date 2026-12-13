@@ -201,6 +201,8 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Khi thẻ nhiệm vụ đang mở, nó nằm ở (8, 8) và bảng phòng ẩn. Khi thẻ thu về chip, bảng phòng hiện ở (10, 10) và chip
   nằm dưới nó 4 px. Bảng phòng ẩn dưới mọi lớp phủ (menu, bản đồ, minigame, hộp thoại).
 - Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
+- Trên cảm ứng, nút Menu nằm cạnh đồng hồ ở góc trên phải. Dưới màn hình là cần gạt tròn bên trái và nút Tương tác
+  hình bàn tay bên phải, với Chat nằm liền bên trái nút Tương tác khi vào phòng. Mở Bản đồ từ Menu.
 
 ### Mất kết nối (24/11/2026, không có frame Figma)
 
@@ -267,13 +269,13 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 
 ### Biển minigame (trên sân trường)
 
-- Mỗi sân minigame (2 sân bóng rổ, sân bóng đá, 2 bãi cầu lông) có một biển ở mép sân phía lối đi, để thấy từ xa:
+- Mỗi sân minigame (3 sân bóng rổ, sân bóng đá, 2 bãi cầu lông) có một biển ở mép sân phía lối đi, để thấy từ xa:
   bảng tin của trường (`uit_notice_board_v01`, không vẽ thêm art) và tên sân trên thẻ giấy `UiTagLabel` nổi trên bảng
   (nền `#eee5cf`, viền mực 1 px, chữ font game). Chữ là chữ của game, không nướng vào ảnh.
 - Chân thẻ cao 58 px trên chân biển: người chơi đứng sát biển, kể cả tên và danh hiệu (cao 63 px trên chân), không che
   chữ trên thẻ.
-- Điểm bấm E nằm ngay ở chân biển; prompt là câu hành động: "Chơi bóng rổ", "Chơi bóng đá", "Chơi cầu lông". Phím [E] và
-  icon gợi ý nổi trên thẻ tên (`marker_height` 78), không che chữ.
+- Từ xa chỉ hiện bảng tên sân. Khi tới gần chân biển, hiện lời nhắc "Chơi bóng rổ", "Chơi bóng đá" hoặc "Chơi cầu lông".
+  Lời nhắc [E] nằm trên thẻ tên (`marker_height` 78). Trên điện thoại, chạm nút tương tác để vào chơi.
 
 ### Tạo nhân vật (G4, Figma 56:85)
 
@@ -666,70 +668,33 @@ Tính theo công thức relative luminance của WCAG 2.x.
 
 ## 11. Lớp học
 
-- **Lớp học, ô đáp án:** ô bị khóa (đã chọn ô khác, hoặc hết giờ) đổi sang màu đặc trong palette: nền `#c7c7b3`,
-  chữ và hình `#696a6a`, viền `#9b9c91`. Không dùng alpha. Ô đã chọn giữ màu của nó.
-- **Lớp học, chip:** "Hiệp 1 · Bấm đáp án" (không ghi "1/3" khi buổi học mới có một hiệp).
-- **Lớp học, câu hỏi:** bậc Tiêu đề (32) khi câu vừa hai dòng trong 566 px, nếu không thì bậc Chữ đậm (16). Không
-  dùng cỡ 24.
-- **Lớp học, sảnh chờ:** một câu thay đồng hồ, "x/y bạn sẵn sàng · tự mở sau n giây" (bậc Chữ đậm), dòng phụ "x bạn thật ·
-  y bạn NPC sẽ vào cho đủ 12", rồi nút "Vào học ngay"; sau khi bấm đổi thành "Đã sẵn sàng" và khóa.
-- **Lớp học, vào muộn:** cùng bảng, câu "Đang học câu x/y · bạn vào buổi sau", nút "Xem lớp" (`OnlinePrimary`) trên "Ra sảnh"
-  (`OnlineButton`). "Xem lớp" thu bảng thành một thanh ở (8, 8): chip câu đó và nút "Ra sảnh".
-- **Lớp học, dòng vai (hiệp 2):** dải nền `#e5ac69` chữ `#222034` (`OnlineSubheading`) cuối khung câu hỏi, chỉ ở lượt trả lời,
-  lượt đoán và lúc chuyển lượt.
-- **Lớp học, lượt đoán:** bốn đáp án chỉ để đọc: nền `#eee5cf`, chữ `#222034`, hình giữ màu ô, không có số phím; dời lên y 160.
-  Hai nút đoán ở (30, 258) và (330, 258), rộng bằng ô đáp án, cao 46: "1 · Đúng" nền `#527a49`, "2 · Sai" nền `#914b4b`, chữ
-  `#eee5cf` (cảm ứng bỏ số). Nút không chọn đổi sang màu ô bị khóa.
-- **Lớp học, lật đáp án:** đáp án chiếm chỗ thanh % để lại; đáp án dài hơn chỗ đó kết thúc bằng "…" (UI-07). Mỗi đáp án,
-  cả "A  " phía trước, rộng tối đa 220 px Bold 10 để vừa ô đáp án (`classroom_online_test` đo). Dòng "Vì sao: …" dưới đáp án. Hiệp 2 có chip "Bạn đoán đúng · +100" nền `#e5ac69` hoặc "Bạn đoán sai"
-  nền `#c7c7b3`, cùng hàng với tỉ lệ cả lớp đoán.
-- **Lớp học, xem lại:** nút "Xem lại N câu hụt" ở (382, 262) dưới bảng xếp hạng của màn kết quả; mở panel 440 px ở (100, 14),
-  mỗi câu có câu hỏi, "Bạn chọn: …", chip "Đáp án: …" nền `#e5ac69`, "Vì sao: …"; nút "Xong" cuối panel. Không có đồng hồ.
+Ghế nóng UITERS giữ khung game 640×360, hiển thị gấp đôi ở 1280×720. Màn phủ kín nền sân khấu `#222034`, dựng trong
+`classroom_screen.gd` từ các biến thể theme (`OnlinePanel`, `OnlineButton`, `OnlinePrimary`, `OnlineToggle` và các bậc
+chữ ở mục 5). Mọi nút cao ít nhất 44 px.
 
-- **Lớp học, câu màn chiếu:** trong khung câu hỏi (câu hỏi ở bậc Chữ đậm), dải 70 px nền `#222034` thay dòng gợi ý: một dòng
-  chữ `#eee5cf`, hàng ô số nền `#eee5cf` chữ `#222034`, con trỏ tam giác `#c46c56` bên dưới. Ô con trỏ đang đứng `#e5ac69`, ô bị
-  loại nền `#3f3f55` chữ `#9b9c91`, ô tìm thấy `#527a49`. Màn chiếu trong phòng dùng cùng màu, không có chữ.
-- **Lớp học, hành lang:** nhãn giấy `UiTagLabel` "Lớp đang học" trên cửa CLC, chỉ hiện khi buổi đang chạy.
+- **Thanh trên** (y 0–46): tên màn, "Tên • Câu 07 / 15", đồng hồ (đỏ gạch `#c46c56` trong 3 giây cuối), nút Rời lớp.
+- **Thầy Đông** (trái, từ y 48): hình bán thân 96×96 trên bảng tên nền `#e5ac69`. Biểu cảm theo pha: đang hỏi là bình
+  thường, đã chốt là suy nghĩ, đúng là vui, sai hoặc hết giờ là tiếc; đổi biểu cảm thì hình nảy nhẹ (tắt khi giảm
+  chuyển động). Lời thầy nằm trong bong bóng giấy cao 36 px ngay dưới, có đuôi chỉ lên thầy.
+- **Bảng chiếu** (`OnlinePanel`, bên phải thầy): câu hỏi Bold 16, câu dài hơn 60 ký tự dùng Bold 13; thanh giờ 3 px ở
+  đáy bảng.
+- **Bốn ô A–D** hai hàng, mỗi ô cao 46. Ô đã chọn nền `#e5ac69`, đáp án đúng `#365b3d`, chọn sai `#914b4b`; đây là chỗ
+  duy nhất nút rời bốn trạng thái của theme. Ô bị 50:50 loại hiện "—" ở trạng thái khóa. Hỏi lớp hiện phần trăm bằng
+  số ở góc phải ô và một vạch 3 px.
+- **Hàng dưới** (cao 46): Dừng (trái, rộng 84), dòng thông tin ở giữa (điểm của câu, gợi ý của bạn, lời giải thích),
+  bên phải là thứ duy nhất cần bấm: Chốt (`OnlinePrimary`, khóa khi chưa chọn), Đăng ký ghế nóng với người xem, hoặc
+  Từ chối với người được hỏi.
+- **Thang điểm** (phải, rộng 116): ba quyền trợ giúp ở trên cùng, mỗi nút cao 44; quyền đã dùng ghi "Hết". Dưới là 15
+  bậc: bậc hiện tại nền `#e5ac69`, mốc 5, 10, 15 chữ `#e5ac69`, bậc đã qua chữ `#9b9c91`.
+- **Màn hẹp** (vùng an toàn rộng dưới 590): thang điểm thu thành nút "Tháp · Câu n / 15" ở thanh trên, ba quyền trợ
+  giúp thành một hàng trên bốn ô, thầy hiện bằng chân dung 48×48 và bong bóng cao 20 px.
+- **Sảnh**: bảng "Hàng chờ" có số thứ tự, nút chính "Vào ghế nóng" (hoặc Đăng ký / Rời hàng chờ), dưới là Bảng xếp
+  hạng và Xem lại. **Kết quả**: điểm Bold 22, lý do, ĐRL và hạng tuần, nhân vật của người chơi đứng trong bảng.
+- Thẻ phủ (xác nhận Dừng hoặc Rời lớp, Bảng xếp hạng "Tuần này" / "Mọi lúc", Xem lại, chọn bạn) là `OnlinePanel` trên
+  nền mờ 86%.
 
-### Sổ điểm, kết quả, Thủ khoa (C7)
-
-- **Sảnh chờ, cột Sổ điểm** (bên phải màn 25): panel `OnlinePanel` tại (456, 12), rộng 176: "Sổ điểm" (bậc Chữ đậm),
-  tên môn (bậc Phụ, cắt khi dài), chip "Buổi đạt x/5" nền `#e5ac69` (đủ 5 thì "Đã qua môn · x buổi đạt" nền `#527a49`,
-  chữ `#eee5cf`), "Cao nhất: …", "Tuần này: … · hạng n", "Thủ khoa: <tên>" khi tuần trước có người đứng đầu.
-- **Màn kết quả** (màn 31): panel xếp hạng buổi học tại (88, 14) rộng 286, bảng xếp hạng môn (`PianoBoard`, hai tab) tại
-  (382, 14). Dưới bảng buổi học: chip "Đã lưu · kỷ lục mới!" nền `#e5ac69`, hoặc "Đã lưu · cao nhất …" nền giấy; dòng
-  "Tuần này: … điểm · hạng n"; dòng "Buổi đạt x/5".
-- **Danh hiệu Thủ khoa:** chữ là "Thủ khoa <tên ngắn của môn>"; hiện ở cùng những chỗ như "Chăm chỉ" (Thẻ SV, thẻ thu nhỏ, Tủ đồ).
-
-### Hiệp 2 (C4)
-
-- **Hiệp 2, khung câu hỏi** (màn 27, 32): cùng khung với hiệp 1; chip đầu ghi "Hiệp 2 · Giơ tay giành quyền". Bốn ô
-  đáp án luôn hiện đủ màu khi đã có đáp án, nhưng chỉ bấm được ở hiệp 1 và ở lượt của chính người chơi.
-- **Nút Giơ tay:** `OnlinePrimary`, (424, 298) 186×36, chữ "Giơ tay · Space"; sau khi giơ: "Đã giơ tay · thứ n" (khóa);
-  khi đã đủ hai người: "Đã có hai bạn giơ tay" (khóa).
-- **Hai nút đoán:** (330, 298) và (472, 298), mỗi nút 138×36: "1 · Đúng" nền `#527a49`, "2 · Sai" nền `#c46c56`, chữ
-  `#eee5cf`. Bấm xong thì cả hai khóa, nút không chọn đổi sang màu khóa đặc.
-- **Hàng chip dưới** (y 316): điểm và hạng; "Giơ tay: 1. …, 2. …" (tên mình ghi "Bạn"); ở lượt của mình thêm "Cả lớp
-  đoán: Đúng x · Sai y".
-- **Lật đáp án hiệp 2:** panel (13, 6) 330×236: chip hiệp và "Đáp án"; câu hỏi; đáp án đúng với chip "Đúng"; mỗi lượt
-  một dòng "Lượt n · <tên>: chọn X, đúng/sai (±điểm)" và một dòng phụ "Cả lớp đoán: …"; cuối cùng "Câu này của bạn" với
-  chip điểm (xanh khi dương, đỏ gạch khi âm) và "Tính vào sổ điểm" khi câu được tính.
-- **Dấu giơ tay trong phòng:** bàn tay 7×14 px cạnh đầu người ngồi, viền `#222034`; nền `#e5ac69` khi đang giơ,
-  `#c46c56` khi đang trả lời.
-
-### Câu vàng, điểm danh, lời thầy, bục (C6)
-
-- **Câu vàng** (màn 30): chip tên môn ở khung câu hỏi được thay bằng chip nền `#222034`, chữ `#e5ac69`: "Câu vàng ×3 ·
-  sai -500". Màn lật đáp án của câu đó có thêm chip này. Không làm tối phòng.
-- **Điểm danh:** panel `OnlinePanel` tại (170, 248) 300×80, dưới hai panel lật đáp án và bảng tạm: chip "Điểm danh bất
-  chợt!" nền `#c46c56`, dòng "Thầy gọi: <tên>, <tên>", rồi nút `OnlinePrimary` "Có! · Space" (bấm xong: "Đã điểm danh",
-  khóa) hoặc dòng phụ "Thầy không gọi tên bạn.". Kết quả báo bằng toast: "Điểm danh: có mặt" / "Điểm danh: vắng, trừ
-  200 điểm".
-- **Thanh lời thầy:** nền giấy viền `#222034` tại (96, 337) 536×20, một dòng "Thầy Toàn: …", cắt khi dài; hiện 4,5 giây,
-  không bị các khung phía trên xóa. Trong phòng, câu đó hiện ở bong bóng chat trên đầu thầy.
-- **Bục** (màn 31): panel (140, 30) 360×250: "Bục vinh danh" (bậc Tiêu đề), tên môn, ba bậc rộng 102: hạng 2 bên trái
-  (cao 56), hạng 1 ở giữa (cao 84, nền `#c46c56`), hạng 3 bên phải (cao 36); bậc của người chơi nền `#e5ac69`; tên và
-  điểm nằm trên mỗi bậc; chip "Hạng của bạn: n/m"; dòng "Kết quả sau n giây".
+Chọn ô rồi chốt riêng để tránh bấm nhầm. Sau khi chốt, khóa thao tác và phát tiếng chốt trước khi hiện đáp án.
+Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp pháo giấy và âm thanh với cài đặt giảm chuyển động.
 
 ## 12. Chế độ cảm ứng (Android / Web di động, Figma A00–A42)
 
@@ -737,9 +702,13 @@ Tính theo công thức relative luminance của WCAG 2.x.
   Vùng chạm chính ≥ 44×44 game px (`Close` góc phải đổi sang nút `Đóng`, thanh `BackPanel` đổi `Esc Quay lại` thành
   `‹ Quay lại`, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
   đều ẩn).
-- **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
+- **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Cài đặt, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
   Ba thẻ cao hơn để các nút nằm gọn trong thẻ. Ô tên hiển thị nằm bên dưới ba thẻ.
 - **Tạo nhân vật:** nút xoay, Đi học, Thể thao, Ngẫu nhiên, Tiếp tục và ô nhập tên có vùng chạm tối thiểu 44×44.
+- **Thẻ bạn bè và Cài đặt:** mỗi nút trên thẻ bạn bè có ô riêng ít nhất 44×44. Thẻ cuộn khi nội dung dài hơn vùng an
+  toàn. Trang Cài đặt chính cuộn trong khung, có nút lớn ít nhất 50×50 và thanh âm lượng cao 50 px.
+- **Discord:** Cài đặt › Liên kết dùng các nút ít nhất 44×44 và cuộn nội dung khi cần, giữ Quay lại ở cuối khung.
+  Hai nút Bật/Tắt ở Thẻ SV có vùng chạm riêng. Trên thẻ thu nhỏ của bạn bè, ô Discord và nút Chép nằm cạnh Thẻ SV.
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
   màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè. Ô nhập và nút xác nhận cao ít nhất 44 px.
   Chạm ra ngoài thanh thì thanh đóng và cú chạm đó tới luôn nút bên dưới (gõ tên xong chạm Vào một lần là vào).
@@ -748,17 +717,20 @@ Tính theo công thức relative luminance của WCAG 2.x.
   Ngăn emoji có hai hàng ô chạm 44×44, tối đa tám cột và tự giảm số cột theo chiều rộng vùng an toàn.
   Mở một trong hai ngăn sẽ cất bàn phím. Chọn emoji giữ ngăn mở để chạm tiếp. Chạm lại ô nhập sẽ đóng ngăn và mở bàn phím.
   Thanh soạn và khung chat chừa chiều cao bàn phím khi hệ điều hành hoặc vùng hiển thị của trình duyệt báo phần bị che.
-- **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây và nút "N tin riêng"
-  cao 44, không còn gì thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải mở kênh phòng; số tin phòng chưa đọc là huy hiệu ở góc trên
-  phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
-  đó. Không có thanh Nói nhanh trên HUD; bốn câu nằm trong ngăn Nói nhanh của khung chat.
+- **HUD campus:** cần gạt luôn ở góc trái dưới. Chat, Bản đồ và Menu giữ vị trí bên phải, mỗi nút 50×50. Nút Tương tác
+  60×56 ở góc phải dưới, đổi sang động từ ngắn như Nói, Vào, Chơi khi đứng gần đối tượng. Nhắc kéo cần gạt tắt sau khi
+  người chơi đi được 32 px trong phiên.
+- **Chat và emote trên cảm ứng:** 2 dòng chat gần nhất và nút "N tin riêng" cao 44 nằm phía trên cần gạt khi chat đóng.
+  Hai dòng tự ẩn sau 8 giây. Nút `Chat` mở kênh phòng và ghi số tin chưa đọc ở góc trên phải (nền `#c46c56`,
+  viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Bốn câu Nói nhanh nằm trong ngăn Nói nhanh của khung chat.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
   cảm ứng chỉ hiện sơ đồ mini và chức năng từng nút, không có dòng mẹo (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
   và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano
-  `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; màn Chọn bài có dòng bài hát, ô tìm, nút độ khó và nút chơi cao ít nhất 44 px.
-  Các nút ở màn Tạm dừng và Kết quả piano cũng cao ít nhất 44 px.
-  Khung Tạm dừng chung của bida, bóng rổ đối kháng, bóng đá và cầu lông dùng nút cao ít nhất 44 px.
-  Lớp học dùng nút `Rời lớp` 82×44, ô đáp án 290×42 không gắn số, nút `Giơ tay` 64×64 góc phải dưới và `Đúng`/`Sai`/`Có!`.
+  `II` 44×44, bốn làn chạm và ô hiệu chỉnh `CHẠM`. Màn Chọn bài nhắc chạm làn khi nốt tới vạch đỏ. Dòng bài hát,
+  ô tìm, nút độ khó và nút chơi cao ít nhất 44 px. Các nút ở màn Tạm dừng và Kết quả piano cũng cao ít nhất 44 px.
+  Đàn tự do ghi tên nốt trên năm ô chạm và có nút chức năng cao 50 px. Khung Tạm dừng chung của bida, bóng rổ đối
+  kháng, bóng đá, cầu lông và bóng bàn dùng nút cao ít nhất 50 px. Màn chọn chương Học chơi ghi `II` trên cảm ứng.
+  Lớp học có nút Rời lớp, bốn ô đáp án, nút Chốt riêng và hàng trợ giúp. Xem mục 11.
 
 ## 13. Figma
 
@@ -864,15 +836,15 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A13–A17 Menu (nay 6 tab) | `175:3563`, `175:3670`, `175:3794`, `175:3897`, `175:4078` | Nút Đóng 44 px; A17 có hàng "Cảm ứng: Tự động / Bật / Tắt" |
 | A18 Bóng rổ · Ném bóng | `178:2902` | Nút II 44 px, gợi ý vuốt |
 | A19 Bóng rổ đối kháng · HUD | `178:3156` | ← ↓ →; Ném (64), Nhảy, Cướp, Lướt, Siêu ném; II |
-| A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ nút + bảng ý nghĩa |
+| A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ theo HUD hiện tại và chức năng từng nút. Bố cục mới ở [BASKETBALL.md](../BASKETBALL.md#42-điều-khiển) |
 | A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II |
 | A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
 | A23 Piano · Chọn bài | `179:2975` | Frame cũ. Màn cảm ứng bỏ dải phím, có nút Đóng, hàng bài 44 px và ô tìm mở thanh soạn |
 | A24 Piano · HUD phím chạm | `179:3108` | Figma vẽ 7 phím; game dùng 4 phím rộng 70 px dưới 4 làn; II |
 | A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
 | A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
-| A27 Lớp học · Hiệp 1 | `179:3529` | Chạm ô đáp án; nút Giơ tay (Hiệp 2–3) |
-| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ · chạm để mở" chạm được (thay "Nhiệm vụ · Tab"); toast "Đã có bản đồ: chạm nút Bản đồ" |
+| A27 Lớp học · Hiệp 1 | `179:3529` | Bản cũ, xem mục 11 |
+| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ · chạm để mở" chạm được (thay "Nhiệm vụ · Tab"); toast "Đã có bản đồ trong Menu" |
 | A29 Piano · Kết quả | `186:3395` | Như màn 06 |
 | A30 Bóng rổ · Ném bóng · Tạm dừng | `186:3497` | Bỏ "Esc Tiếp tục"; II trạng thái Nhấn |
 | A31 Bóng rổ · Ném bóng · Kết quả | `186:3768` | Như màn 08 |
@@ -883,14 +855,13 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A36 Head Football · Chọn chế độ | `190:3524` | Đấu máy 1v1, Online (khóa), Học chơi |
 | A37 Head Football · Đấu máy: độ khó | `190:3557` | 3 mức + luật; "Siêu sút (I)" thành "nút Siêu sút" |
 | A38 Head Football · Kết quả | `190:3588` | Tỉ số + bảng thống kê của football_result (số minh họa) |
-| A39 Lớp học · Sảnh chờ | `190:3631` | Cần gạt; E "Ngồi vào chỗ"; nút Rời lớp |
-| A40 Lớp học · Hiệp 2 | `190:3935` | Ẩn phím 1–4; Đúng/Sai trong bảng Đoán |
-| A41 Lớp học · Hiệp 3 | `190:4256` | Không dùng: hiệp 3 đã bỏ |
-| A42 Lớp học · Bục + kết quả buổi | `190:4352` | Như màn 31 |
+| A39 Lớp học · Sảnh chờ | `190:3631` | Bản cũ, xem mục 11 |
+| A40 Lớp học · Hiệp 2 | `190:3935` | Bản cũ, xem mục 11 |
+| A41 Lớp học · Hiệp 3 | `190:4256` | Bản cũ, xem mục 11 |
+| A42 Lớp học · Bục + kết quả buổi | `190:4352` | Bản cũ, xem mục 11 |
 
 Nền Head Football (A21, A22, A36–A38) ghép từ art có sẵn đúng như `football_pitch_view.gd` vẽ: các lớp
 `bb_side_v02_bg_*`, khung thành `fb_goal_v01`, cầu thủ `athlete_fb_*` (khung kick_drive 0), phóng ×2 không làm mịn.
 Không vẽ art mới.
 
-Còn để sau: Head Football hướng dẫn từng bài (football_tutorial), lớp học các màn phụ (lật đáp án, câu hỏi vàng,
-câu hỏi xem clip, đuổi hình bắt chữ, bảng xếp hạng): bố cục giống A27/A40, không có điều khiển mới.
+Còn để sau phần hướng dẫn từng bài của Head Football (`football_tutorial`).

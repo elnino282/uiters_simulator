@@ -408,6 +408,25 @@ func _test_shell_flow() -> void:
 		check_eq(floor_g.level_id, LEVEL_G, "%s goes down" % shaft)
 		check_eq(floor_g.player.position, floor_g.spawn_point(spawn).position, "Returns to %s" % spawn)
 
+	# Climb a different stair each time and verify the return against the physical stair on G.
+	for number in range(1, 5):
+		floor_g.player.global_position = _below(floor_g, "Stair%dUp" % (number % 4 + 1))
+		await ticks(4)
+		await tap_action(&"interact")
+		await ticks(38)
+		floor_f1 = host.facade()
+		floor_f1.player.global_position = _above(floor_f1, "Stair%dDown" % number)
+		await ticks(4)
+		check(game.gameplay.prompt.text.contains("Thang %d" % number), "Prompt identifies stair %d" % number)
+		var stair_touch := InputEventScreenTouch.new()
+		stair_touch.pressed = true
+		game.gameplay.prompt._gui_input(stair_touch)
+		await ticks(42)
+		floor_g = host.facade()
+		check_eq(floor_g.level_id, LEVEL_G, "Touch returns to G")
+		var landing := floor_g.get_parent().get_node("Stair%dUp" % number) as LevelExit
+		check_eq(floor_g.player.position, landing.position + Vector2(0, 42), "Touch lands at stair %d on G" % number)
+
 	# Exit down the west ramp (x=496, by lift lobby 3) -> lands on the west sidewalk by the T-junction (Cổng 2)
 	floor_g.player.global_position = _above(floor_g, "ExitCampusBack")
 	await ticks(3)

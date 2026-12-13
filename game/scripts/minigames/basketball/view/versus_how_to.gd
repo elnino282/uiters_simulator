@@ -37,6 +37,7 @@ func _ready() -> void:
 	(%Start as Button).pressed.connect(start_requested.emit)
 	(%Tutorial as Button).pressed.connect(tutorial_requested.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
+	(_android_columns.get_node("Right/Stance") as Label).visible = layout_kind == LayoutKind.BASKETBALL
 	_build_android_diagram()
 	_show_scheme(_touch_enabled)
 
@@ -97,32 +98,29 @@ func _draw_mini_layout() -> void:
 		_mini_box(_mini_layout, Rect2(r.size.x - 20, r.size.y - 20, 14, 14), BTN_FACE)
 		_mini_layout.draw_string(font, Vector2(r.size.x - 18, r.size.y - 8), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 		return
-	# Left directions
+	# Jump above the left and right direction buttons.
 	_mini_box(_mini_layout, Rect2(4, r.size.y - 20, 14, 14), BTN_FACE)
-	_mini_box(_mini_layout, Rect2(20, r.size.y - 20, 14, 14), BTN_FACE)
+	_mini_box(_mini_layout, Rect2(27, r.size.y - 20, 14, 14), BTN_FACE)
+	_mini_box(_mini_layout, Rect2(15, r.size.y - 37, 14, 14), BTN_FACE)
 	match layout_kind:
 		LayoutKind.BADMINTON:
 			# Top-right II pause (leaves top-left level strip clear)
 			_mini_box(_mini_layout, Rect2(r.size.x - 18, 4, 14, 14), BTN_FACE)
-			# Bottom-right row: Trượt, Nhảy, Đánh (primary)
-			_mini_box(_mini_layout, Rect2(r.size.x - 58, r.size.y - 20, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 20, 14, 14), BTN_FACE)
+			# Trượt beside the larger Đánh button.
+			_mini_box(_mini_layout, Rect2(r.size.x - 40, r.size.y - 24, 12, 12), BTN_FACE)
 			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), SUPER_RED)
 			_mini_layout.draw_string(font, Vector2(r.size.x - 16, 16), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 		LayoutKind.FOOTBALL:
 			_mini_box(_mini_layout, Rect2(4, 4, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 20, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 40, 14, 14), SUPER_RED)
+			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), SUPER_RED)
+			_mini_box(_mini_layout, Rect2(r.size.x - 46, r.size.y - 36, 18, 18), BTN_FACE)
 			_mini_layout.draw_string(font, Vector2(6, 30), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 		_:
 			_mini_box(_mini_layout, Rect2(4, 4, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(12, r.size.y - 36, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 24, r.size.y - 24, 20, 20), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 20, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 22, r.size.y - 42, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 60, r.size.y - 20, 14, 14), BTN_FACE)
-			_mini_box(_mini_layout, Rect2(r.size.x - 42, r.size.y - 40, 14, 14), SUPER_RED)
+			_mini_box(_mini_layout, Rect2(r.size.x - 25, r.size.y - 25, 21, 21), SUPER_RED)
+			_mini_box(_mini_layout, Rect2(r.size.x - 50, r.size.y - 32, 12, 12), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 36, r.size.y - 42, 13, 13), BTN_FACE)
+			_mini_box(_mini_layout, Rect2(r.size.x - 17, r.size.y - 45, 13, 13), BTN_FACE)
 			_mini_layout.draw_string(font, Vector2(6, 30), "II", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, INK)
 
 

@@ -1,7 +1,9 @@
 class_name FootballTouchHud
 extends Control
 ## Touch controls for 1v1 UIT Head Football (PD-068 Pha 3).
-## Left: Left/Right (`hf_p1_left`, `hf_p1_right`); Right: Kick, Jump, Super (`hf_p1_kick/jump/super`); Top-left: Pause.
+## Left: Left, Right, Jump; Right: Kick, Super; Top-left: Pause.
+
+@export var super_unready_texture: Texture2D
 
 @onready var _left: TouchActionButton = %LeftBtn
 @onready var _right: TouchActionButton = %RightBtn
@@ -9,12 +11,14 @@ extends Control
 @onready var _jump: TouchActionButton = %JumpBtn
 @onready var _super: TouchActionButton = %SuperBtn
 @onready var _pause: TouchActionButton = %PauseBtn
+@onready var _super_ready_texture: Texture2D = _super.skin_texture
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	MobilePlatform.bind_viewport_safe_area(self, _apply_viewport_safe_area)
 	_apply_viewport_safe_area()
+	set_super_ready(false)
 
 
 func apply_safe_area(insets: Dictionary) -> void:
@@ -32,7 +36,9 @@ func release_all() -> void:
 
 
 func set_super_ready(ready: bool) -> void:
-	if _super != null:
+	var texture := _super_ready_texture if ready else super_unready_texture
+	if _super != null and _super.skin_texture != texture:
+		_super.skin_texture = texture
 		_super.accent = ready
 
 

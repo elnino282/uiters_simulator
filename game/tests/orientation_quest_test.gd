@@ -2,7 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/orientation_quest_test.gd
 ## G5, GDD §2a: the whole first quest "Trở thành Uiter" offline in the shell, through the interact action. After the
 ## gate check the guidance points at the Tòa A door; E on it goes inside, where the "!" is over An. An takes the
-## admission letter and gives the student card, and the lanyard shows on the player at once; Huy gives the UIT polo,
+## admission letter and gives the student card, and the lanyard shows on the player at once. Until then other buildings,
+## Tòa A's upper floors and the games stay closed behind a reminder card that leaves the arrow on the card desk; Huy gives the UIT polo,
 ## worn at once, and unlocks the freshman cap; once the reward box closes Huy offers a first game (billiards, table
 ## tennis or later; the two games are first_play_offer_test), and Để sau keeps the quest going; it completes at the
 ## piano, where nothing opens and E plays (ONB-04), and no basketball offer follows. E on the way out returns to the
@@ -98,6 +99,8 @@ func _use_door(door: LevelExit) -> void:
 	await _after_dialogue()
 	await tap_action(&"interact")
 	await ticks(4)
+	if game.scene_transition.is_playing():
+		await game.scene_transition.transition_finished
 	check_eq(loads.size(), 1, "E on '%s' changes the level" % text)
 
 
@@ -106,6 +109,49 @@ func _npc(id: StringName) -> NPC:
 		if npc is NPC and (npc as NPC).npc_id() == id:
 			return npc
 	return null
+
+
+func _test_card_reminder(campus: LevelFacade) -> void:
+	var reminder := gameplay.student_card_reminder
+	var pointer := gameplay.objective_pointer
+	var route := pointer.route.duplicate()
+	var blocked_door := campus.exit_to(&"level_toa_b_g")
+	await _stand(blocked_door.global_position + Vector2(0, 14))
+	check(gameplay.detector.focus == blocked_door, "The player can walk to Tòa B before getting a card")
+	await _after_dialogue()
+	await tap_action(&"interact")
+	check(game.level_host.facade() == campus, "The Tòa B door keeps the player on campus until they get a card")
+	check(reminder.visible and reminder.text() == GameplayRoot.CARD_REQUIRED_TEXT, "The door shows the student-card reminder")
+	check(gameplay.modes.is_exploring() and gameplay.player.controls_enabled, "The reminder leaves movement available")
+	check(pointer.target == campus.exits[0] and pointer.route == route, "The existing arrow still guides the player to Tòa A")
+	(reminder.get_node("%Decline") as Button).pressed.emit()
+	check(not reminder.visible, "Đóng dismisses the reminder")
+
+	var court := campus.minigame_entries[0]
+	court.minigame_requested.emit(court.game_id, court.court_id)
+	check(reminder.visible and gameplay.modes.is_exploring(), "A minigame request shows the reminder instead of opening a menu")
+	check(not game.travel(&"pool"), "Đi nhanh waits for the card too")
+	game.hud.sync_touch_ui(true, false)
+	game.apply_safe_area({"left": 24.0, "top": 12.0})
+	await ticks(2)
+	var close := reminder.get_node("%Decline") as Button
+	check(not (reminder.get_node("%Accept") as Button).visible, "The reminder has no separate directions button")
+	check(close.visible and close.text == InviteCard.CLOSE and close.size.y >= 44.0, "Đóng has a full-height mobile button")
+	check(reminder.get_global_rect().position.y >= hud.get_global_rect().end.y and reminder.position.x >= 32.0,
+			"The reminder fits below the quest and inside the cutout inset")
+	var emulate_mouse := Input.emulate_mouse_from_touch
+	Input.emulate_mouse_from_touch = true
+	for pressed: bool in [true, false]:
+		var tap := InputEventScreenTouch.new()
+		tap.pressed = pressed
+		tap.position = root.get_final_transform() * close.get_global_rect().get_center()
+		Input.parse_input_event(tap)
+		await ticks(2)
+	Input.emulate_mouse_from_touch = emulate_mouse
+	TouchSettings.reset_session_touch()
+	game.hud.sync_touch_ui(false, false)
+	check(not reminder.visible and pointer.target == campus.exits[0] and pointer.route == route,
+			"Tapping Đóng hides the reminder and leaves the quest arrow active")
 
 
 func _test_chain() -> void:
@@ -118,6 +164,7 @@ func _test_chain() -> void:
 	check_eq(state.step_of(QUEST_ID), 1, "After the gate the card step is current")
 	check(gameplay.objective_pointer.target == door, "The guidance points at the Tòa A door")
 	check(hud.text.contains("Vào tòa A nhận thẻ sinh viên"), "HUD: Vào tòa A nhận thẻ sinh viên")
+	await _test_card_reminder(campus)
 
 	await _use_door(door)
 	var inside := game.level_host.facade()
@@ -127,6 +174,10 @@ func _test_chain() -> void:
 	check(an != null and huy != null, "An and Huy stand at the counter")
 	await ticks(2)
 	check(gameplay.objective_pointer.target == an, "The guidance points at An")
+	var stairs := inside.exit_to(&"level_toa_a_f2")
+	stairs.exit_requested.emit(stairs.target_level, stairs.target_spawn)
+	check(gameplay.student_card_reminder.visible and game.level_host.facade() == inside, "The floor above the desk also needs the card")
+	check(gameplay.allow_student_activity(&"level_campus"), "The way back outdoors stays available")
 	var doll := gameplay.player.paperdoll()
 	check(not doll.look.lanyard, "No lanyard before the card")
 
@@ -134,6 +185,7 @@ func _test_chain() -> void:
 	check(prompt.visible and prompt.text.contains("An"), "In front of the counter the prompt names An")
 	await _talk_through()
 	check(state.has_student_card and not state.has_admission_letter, "An takes the letter and gives the card")
+	check(not gameplay.student_card_reminder.visible and gameplay.allow_student_activity(stairs.target_level), "An's card unlocks the other floors immediately")
 	check_eq(state.step_of(QUEST_ID), 2, "The polo step is current")
 	check(doll.look.lanyard and doll.layer_texture(&"lanyard") != null, "The lanyard shows on the player at once")
 	check(toast.current() == Toast.ITEM_FORMAT % "Thẻ sinh viên" or toast.pending() > 0, "A notice names the card")
@@ -224,3 +276,5 @@ func _test_chain() -> void:
 	check_eq(campus.campus_map.play_spot_count(), campus.play_spots.size(), "The map marks every play spot of the campus")
 	await _stand(next.global_position + Vector2(0, 14))
 	check(gameplay.objective_pointer.target != next and gameplay.play_spots.is_seen(next), "Standing at it is enough: the guidance moves on")
+	await _use_door(campus.exit_to(&"level_toa_b_g"))
+	check_eq(game.level_host.facade().level_id, &"level_toa_b_g", "The same Tòa B door opens once the card is owned")

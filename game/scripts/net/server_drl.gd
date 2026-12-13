@@ -193,9 +193,8 @@ func on_match(match_id: int, players: Array, game: String = ServerMatches.GAME) 
 		send(peer_id)
 
 
-## A lesson was saved: +5, +3 in the top 3, +20% with a friend among the classmates; two lessons a day count.
-## `classmates`: the peers of the other real players of the lesson.
-func on_lesson(peer_id: int, row_id: int, rank: int, classmates: Array) -> void:
+## Two qualifying finishes per Vietnam day.
+func on_lesson(peer_id: int, row_id: int, step: int, classmates: Array) -> void:
 	if not login.is_logged_in(peer_id):
 		return
 	var player := login.account_of(peer_id)
@@ -205,7 +204,7 @@ func on_lesson(peer_id: int, row_id: int, rank: int, classmates: Array) -> void:
 		for peer: Variant in classmates:
 			if login.is_logged_in(int(peer)):
 				others.append(login.account_of(int(peer)))
-		add(peer_id, DrlRules.CLASS, "lesson:%d" % row_id, DrlRules.class_points(rank, has_friend(player, others)))
+		add(peer_id, DrlRules.CLASS, "lesson:%d" % row_id, DrlRules.class_points(step, has_friend(player, others)))
 	_award_daily(peer_id)
 	send(peer_id)
 
