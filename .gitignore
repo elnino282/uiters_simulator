@@ -94,8 +94,6 @@ mono_crash.*.json
 /android/uiters_signin/build/
 /android/uiters_signin/.gradle/
 /android/uiters_signin/local.properties
-# Test reports (tools/run_godot_suites.py --junit)
-/test-reports/
 
 # Trailer footage and renders (docs/TRAILER.md)
 trailer_out/
