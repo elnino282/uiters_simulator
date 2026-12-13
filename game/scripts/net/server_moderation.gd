@@ -30,6 +30,8 @@ var cut: Callable = func(_a: int, _b: int) -> void: pass
 var kick: Callable = func(_peer: int) -> void: pass
 ## The latest private messages between two accounts (ServerFriends.whispers_between; NetServer sets it).
 var whispers_between: Callable = func(_a: int, _b: int) -> Array: return []
+## Called with the reason of each report saved as a new row (ServerDiscordFeed.report_added; NetServer sets it).
+var report_saved: Callable = func(_reason: int) -> void: pass
 ## Whether the peer may make one more database request now (NetServer's shared limit; NetServer sets it).
 var may_query: Callable = func(_peer: int) -> bool: return true
 ## Unix seconds, and seconds for the rate (tests replace them).
@@ -179,7 +181,8 @@ func _save_report(peer_id: int, me: int, other: int, reason: int, room: String, 
 		net.send_refused(peer_id, FriendRules.Refusal.TOO_MANY_REPORTS)
 		return
 	else:
-		accounts.add_report(me, other, reason, room, JSON.stringify(lines), now)
+		if accounts.add_report(me, other, reason, room, JSON.stringify(lines), now) > 0:
+			report_saved.call(reason)
 	net.send_event(peer_id, "reported", shown_name)
 
 

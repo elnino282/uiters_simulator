@@ -251,7 +251,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 174 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 175 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -313,6 +313,8 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord" rồi duyệt deploy
    đợt 2. Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 16 vai trò, onboarding 3 câu
    (đủ 7 minigame) đang bật, Rules Screening, quyền cho Founder, Developer, Moderator, forum `bao-loi` và `gop-y`.
+   Server game tự đăng bảng xếp hạng tuần (thứ Hai 08:00) và nhắc khi có báo cáo mới qua hai webhook (PD-116; tắt
+   cho tới khi thêm hai URL vào `.env` trên VPS, [DEPLOYMENT.md](DEPLOYMENT.md) mục 10).
    Patch note nhắc role Game Updates và tự Publish (Đậu Đậu có quyền Manage Messages ở #changelog; cần
    `tools/discord/.env` trên máy deploy). Còn lại, làm tay theo [COMMUNITY.md](COMMUNITY.md) mục 8: xác nhận app
    UITERS SIMULATOR còn trong server, bài mẫu ghim ở `bao-loi`, duyệt lịch sự kiện mẫu, mời 1–2 Moderator. Dùng chân dung

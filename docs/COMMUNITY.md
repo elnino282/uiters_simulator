@@ -37,7 +37,8 @@ công cụ, quyền của bot và cách gửi patch note nằm ở [tools/discor
 
 | Khi nào | Việc | Ai |
 |---|---|---|
-| Mỗi ngày | Trả lời bài mới ở `bao-loi`, `gop-y`, `#help`; xem `deploy/ctl.sh mod reports` | Developer, Moderator |
+| Mỗi ngày | Trả lời bài mới ở `bao-loi`, `gop-y`, `#help`; khi `#admin-log` báo có báo cáo mới thì xem `deploy/ctl.sh mod reports` | Developer, Moderator |
+| Thứ Hai, 08:00 | Server game tự đăng bảng xếp hạng tuần ở `#leaderboard`; nhắc lại ở `#general` nếu có kỷ lục đáng khoe | Tự động, Moderator |
 | Sau mỗi lần deploy | Kiểm tra patch note ở `#changelog` đã được Publish (mục 4) | Người deploy |
 | Thứ Sáu | Đêm playtest: thử bản mới cùng Beta Tester, gom lỗi vào `bao-loi` | Developer |
 | Thứ Bảy | Giải đấu hoặc buổi chơi chung (mục 7) | Moderator |
@@ -106,7 +107,8 @@ thả 👍 thay vì đăng bài mới."
 
 - **Trên Discord:** AutoMod chặn spam, tin nhắc tên hàng loạt, tin lừa đảo và từ thô tục, rồi báo vào `#admin-log`. Moderator xử lý theo thứ
   tự: nhắc nhở, timeout, kick, ban. Mỗi lần timeout trở lên ghi một dòng ở `#mod-chat` (ai, vì sao).
-- **Trong game:** báo cáo của người chơi xem bằng `deploy/ctl.sh mod reports`; các lệnh khóa chat, khóa tài khoản ở
+- **Trong game:** khi có báo cáo mới, `#admin-log` hiện một dòng nhắc (số lượng và lý do, không có tên). Nội dung
+  báo cáo xem bằng `deploy/ctl.sh mod reports`; các lệnh khóa chat, khóa tài khoản ở
   [DEPLOYMENT.md](DEPLOYMENT.md) mục 3. Người bị khóa hỏi ở Discord thì trả lời riêng, không tranh luận ở kênh chung.
 - **Moderator mới:** bật xác thực hai lớp trước khi nhận role; bật "Yêu cầu 2FA cho thao tác kiểm duyệt" trong Cài đặt
   máy chủ → Thiết lập an toàn khi server có Moderator đầu tiên.

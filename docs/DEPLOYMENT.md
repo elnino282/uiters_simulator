@@ -127,7 +127,7 @@ its own process. Deploying is still `deploy/deploy.sh` from the Mac.
 | Backup the database now | `deploy/ctl.sh backup` |
 | Restore the database | `deploy/ctl.sh restore uiters-<timestamp>-<label>.db.zst` (safety backup first); only a plain file directly in `backups/` with that name is accepted, no other path |
 | Follow logs | `deploy/ctl.sh logs` or `deploy/ctl.sh logs server` |
-| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` · `mod rename <account>` · `mod wipe-scores <account> [game]` (`unmute`, `unban`) |
+| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` · `mod rename <account>` · `mod wipe-scores <account> [game]` (`unmute`, `unban`) · `mod discord-feed` (prints the weekly Discord leaderboard, PD-116) |
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> (no Google sign-in: the release OAuth client allows only the public site, [NETWORK_DEV.md](NETWORK_DEV.md)) |
 
 What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:
@@ -334,7 +334,7 @@ tables and the env vars (its Settings has no row); `activate.sh` backed the data
 build deletes an account or unlinks, the next newer start removes the leftover link and badge rows. Badges stay on
 Discord as last pushed until the newer build runs again.
 
-## 10. Discord community server and patch notes (PD-106)
+## 10. Discord community server, patch notes (PD-106) and the server's own posts (PD-116)
 
 The UITERS Discord server is set up with `tools/discord/setup.mjs` from `tools/discord/config.json`: a dry-run by
 default, create-only and idempotent; it needs a bot token in `tools/discord/.env` on the Mac, never on the VPS. Bot
@@ -351,3 +351,19 @@ follow the channel (`config.json` `patch_notes`; publishing uses `DISCORD_BOT_TO
 the bot's Manage Messages permission in that channel; when it cannot publish, the note stays posted and a warning says
 to publish it by hand). One note per commit SHA (ledger `~/.config/uiters/discord_patch_notes.json`). A failure prints
 `== patch note not sent (the release is live)` and the deploy still succeeds; `deploy/ctl.sh rollback` sends nothing.
+
+**The server's own posts (PD-116).** The game server posts the week's leaderboard (from Monday 08:00 Vietnam time)
+and a notice of new in-game reports through two Discord webhooks. Both are optional and off until their URL is in
+`~/apps/uiters/.env` on the VPS:
+
+1. In Discord, make one webhook in `#leaderboard` and one in the private `#admin-log` (channel → Edit Channel →
+   Integrations → Webhooks → New Webhook; give it the Đậu Đậu name and avatar) and copy each URL. A webhook URL is a
+   secret: paste it into the VPS file only.
+2. Add `DISCORD_FEED_WEBHOOK_URL=<leaderboard URL>` and `DISCORD_MOD_WEBHOOK_URL=<admin-log URL>` to
+   `~/apps/uiters/.env`, then activate the release again (`deploy/deploy.sh`, or `deploy/ctl.sh rollback <current
+   release>` to restart with the new environment).
+3. `deploy/ctl.sh logs server` shows `discord_feed: on (leaderboard on, reports on)`. `deploy/ctl.sh mod discord-feed`
+   prints the leaderboard the server would post now, without sending it.
+
+A week in which nobody played posts nothing. The notice of reports says how many and why, never who: read them with
+`deploy/ctl.sh mod reports`.

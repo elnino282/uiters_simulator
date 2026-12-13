@@ -246,6 +246,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
 | `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days, the expired sessions (DATA-04) and the handled reports older than 180 days (SEC-L7) |
+| `ServerDiscordFeed` | a node, ticked on `physics_frame`, looks once a minute (PD-116): posts the week's leaderboard to a Discord webhook from Monday 08:00 Vietnam time (the last week posted is `meta.discord_feed_week`) and a notice of new reports (`ServerModeration.report_saved`, at most one every five minutes) to another; payloads come from `DiscordFeedRules`. Absent without `DISCORD_FEED_WEBHOOK_URL` / `DISCORD_MOD_WEBHOOK_URL` |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat or a pair's private messages (PD-110); reads the CLI's mutes and bans (PD-084) |
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 | `ServerDiscordRoles` | Huy hiệu Discord (PD-107): the only writer of `discord_role_sync`; seals refresh tokens (`DiscordTokenVault`), pushes role connections, sweeps for changed values |

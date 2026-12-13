@@ -106,6 +106,10 @@ var _maintenance_timer: Timer
 ## The Discord app (NetConfig.discord_config); tests set it before start().
 var discord_config: Dictionary = {}
 var discord: ServerDiscord
+## The webhooks of the server's own Discord posts (NetConfig.discord_feed_config); tests set it before start().
+var discord_feed_config: Dictionary = {}
+## Posts the weekly leaderboard and the notice of new reports (PD-116); null when no webhook is configured.
+var discord_feed: ServerDiscordFeed
 var http: HttpCallbackServer
 ## The quest and item data the server replays progress with (the same as the client's Gameplay).
 @export var quests: Array[QuestDefinition] = []
@@ -201,6 +205,7 @@ func _ready() -> void:
 		class_demo = NetConfig.class_demo(args)
 		http_port = NetConfig.http_port(args)
 		discord_config = NetConfig.discord_config(NetConfig.discord_env())
+		discord_feed_config = NetConfig.discord_feed_config(NetConfig.discord_env())
 		start()
 
 
@@ -332,6 +337,7 @@ func start() -> Error:
 	if not get_tree().physics_frame.is_connected(keepalive_tick):
 		get_tree().physics_frame.connect(keepalive_tick)
 	_start_discord()
+	_start_discord_feed()
 	_start_maintenance()
 	lobby.login_requested.connect(_on_login_requested)
 	lobby.logout_requested.connect(_on_logout_requested)
@@ -374,6 +380,11 @@ func stop() -> void:
 		get_tree().physics_frame.disconnect(keepalive_tick)
 	if discord != null and get_tree().process_frame.is_connected(discord.tick):
 		get_tree().process_frame.disconnect(discord.tick)
+	if discord_feed != null:
+		if get_tree().physics_frame.is_connected(discord_feed.tick):
+			get_tree().physics_frame.disconnect(discord_feed.tick)
+		discord_feed.queue_free()
+		discord_feed = null
 	if http != null:
 		http.stop()
 	if _maintenance_timer != null:
@@ -490,6 +501,22 @@ func _clean_up(peer_id: int) -> void:
 	scores.forget(peer_id)
 	drl.forget(peer_id)
 	peer_left.emit(peer_id)
+
+
+## The server's own Discord posts (PD-116): on only with a webhook URL. The log says which parts, never a URL.
+func _start_discord_feed() -> void:
+	var feed := ServerDiscordFeed.new(accounts, discord_feed_config)
+	if not feed.is_on():
+		feed.free()
+		return
+	discord_feed = feed
+	discord_feed.name = "DiscordFeed"
+	add_child(discord_feed)
+	moderation.report_saved = discord_feed.report_added
+	if not get_tree().physics_frame.is_connected(discord_feed.tick):
+		get_tree().physics_frame.connect(discord_feed.tick)
+	print("discord_feed: on (leaderboard %s, reports %s)" % ["on" if not discord_feed.feed_url.is_empty() else "off",
+			"on" if not discord_feed.mod_url.is_empty() else "off"])
 
 
 ## Discord linking (PD-105): the helper, its OAuth client when the configuration is complete, and the HTTP port.

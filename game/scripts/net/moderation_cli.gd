@@ -17,12 +17,14 @@ extends SceneTree
 ##                           next login and may pick another one the server accepts
 ##   wipe-scores <account> [game]  removes its saved rounds and versus rating in that game (all games without one):
 ##                           the leaderboards no longer show it (OPS-02)
+##   discord-feed            prints the weekly leaderboard the server would post to Discord now (PD-116); sends nothing
 ## run() is pure apart from the store, so tests call it directly.
 
 ## The server binary's flag that runs a command instead of the server.
 const MOD_FLAG := "--mod"
 const USAGE := """Lệnh: reports [--all] | done <báo cáo> | find <tên> | mute <tài khoản> <giờ> | unmute <tài khoản>
-	| ban <tài khoản> <ngày> | unban <tài khoản> | rename <tài khoản> | wipe-scores <tài khoản> [trò chơi]"""
+	| ban <tài khoản> <ngày> | unban <tài khoản> | rename <tài khoản> | wipe-scores <tài khoản> [trò chơi]
+	| discord-feed"""
 ## The name `rename` gives, with the account id: a valid room name (RoomRules) for ids up to 999999.
 const RENAMED_FORMAT := "Sinh viên %d"
 
@@ -67,6 +69,10 @@ static func run(store: AccountStore, args: PackedStringArray, now: int) -> Array
 			var cleared := store.set_chat_muted_until(id, 0) if command == "unmute" else store.set_banned_until(id, 0)
 			return [0, "Đã mở %s cho tài khoản %d" % ["chat" if command == "unmute" else "khóa", id]] if cleared \
 					else [1, "Không có tài khoản %d" % id]
+		"discord-feed":
+			var week := ServerScores.week_start(now)
+			return [0, DiscordFeedRules.payload_text(DiscordFeedRules.leaderboard_payload(
+					ServerDiscordFeed.sections(store, week), week))]
 		"rename":
 			if id == 0:
 				return [2, USAGE]
