@@ -24,14 +24,15 @@ OLD = "20260101T000000Z-0123abc"
 NEW = "20260102T000000Z-4567def-dirty"
 
 # BAD_UP: releases whose `docker compose up` fails. BAD_HEALTH: releases whose containers never get healthy.
-# Every `up` is kept in "$CALLS.compose"; one that recreates containers adds "up <release>" to "$CALLS".
+# Every `up` is kept in "$CALLS.compose" as "<live release> <arguments>"; the one that recreates the server adds
+# "up <release>" to "$CALLS".
 # A notice to the players still there when the stack is recreated is kept as "$CALLS.notice".
 DOCKER = """#!/usr/bin/env bash
 live="$(basename "$(readlink "$UITERS_APP_DIR/current")")"
 case "$*" in
 	*" up "*)
-		echo "$*" >> "$CALLS.compose"
-		[[ "$*" == *--force-recreate* ]] || exit 0
+		echo "$live $*" >> "$CALLS.compose"
+		[[ "$*" == *"--force-recreate --no-deps server" ]] || exit 0
 		echo "up $live" >> "$CALLS"
 		cp "$UITERS_APP_DIR/data/maintenance.json" "$CALLS.notice" 2>/dev/null || true
 		[[ " $BAD_UP " != *" $live "* ]] || { echo "compose error" >&2; exit 1; } ;;
@@ -213,11 +214,19 @@ class ActivateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         ups = Path(f"{self.calls}.compose").read_text(encoding="utf-8").splitlines()
         recreated = [up for up in ups if "--force-recreate" in up]
-        self.assertEqual(len(recreated), 1, ups)
-        self.assertTrue(recreated[0].endswith(" up -d --force-recreate --no-deps server caddy"), recreated)
+        self.assertEqual(len(recreated), 2, ups)
+        self.assertTrue(recreated[0].endswith(" up -d --force-recreate --no-deps server"), recreated)
+        self.assertTrue(recreated[1].endswith(" up -d --force-recreate --no-deps caddy"), "the Web build comes second")
         self.assertTrue(any(up.endswith(" up -d --remove-orphans") for up in ups), "what is not running is started")
         self.assertNotIn("cloudflared", "\n".join(ups), "the tunnel keeps running")
         self.assertRegex(result.stdout, rf"outage: \d+s from stopping the server to {NEW} healthy")
+
+    def test_the_web_build_waits_for_a_healthy_server(self) -> None:
+        result = self._activate(bad_health=NEW)
+        self.assertNotEqual(result.returncode, 0)
+        ups = Path(f"{self.calls}.compose").read_text(encoding="utf-8").splitlines()
+        caddy = [up.split(" ", 1)[0] for up in ups if up.endswith(" --force-recreate --no-deps caddy")]
+        self.assertEqual(caddy, [OLD], "Caddy is not recreated for a server that never gets healthy")
 
     def test_a_compose_error_rolls_back(self) -> None:
         result = self._activate(bad_up=NEW)

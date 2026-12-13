@@ -1,4 +1,4 @@
-"""tools/ci_scope.py and tools/circleci_prepare.sh (which checks CI may skip), tools/ci_local.sh, and the --jobs option of tools/run_godot_suites.py."""
+"""tools/ci_scope.py and tools/ci_prepare.sh (which checks CI may skip), tools/ci_local.sh, and the --jobs option of tools/run_godot_suites.py."""
 from __future__ import annotations
 
 import contextlib
@@ -115,13 +115,13 @@ class ScopeTest(ScopeRepo):
                     self.assertEqual(ci_scope.passed("headless", "abc"), expected, runs)
 
 
-class CircleCIPrepareTest(ScopeRepo):
-    """tools/circleci_prepare.sh in a clone, as CircleCI checks it out."""
+class PrepareTest(ScopeRepo):
+    """tools/ci_prepare.sh in a clone, as tools/ci_local.sh checks it out."""
 
     def prepare(self, branch: str) -> tuple[int, Path]:
         subprocess.run(["git", "clone", "-q", "-b", branch, ".", "clone"], check=True, capture_output=True)
         out = Path("out").resolve()
-        done = subprocess.run(["bash", str(ROOT / "tools/circleci_prepare.sh"), "headless", str(out)], cwd="clone",
+        done = subprocess.run(["bash", str(ROOT / "tools/ci_prepare.sh"), "headless", str(out)], cwd="clone",
                               capture_output=True, encoding="utf-8")
         self.log = done.stdout + done.stderr
         return done.returncode, out
@@ -237,7 +237,7 @@ class LocalTest(ScopeRepo):
         patch.start()
         self.addCleanup(patch.stop)
         Path("tools").mkdir()
-        for name in ("ci_scope.py", "ci_local.sh", "circleci_prepare.sh"):
+        for name in ("ci_scope.py", "ci_local.sh", "ci_prepare.sh"):
             shutil.copy(ROOT / "tools" / name, f"tools/{name}")
         Path("tools/run_python_checks.sh").write_text("test ! -e game/bad.gd\n", encoding="utf-8")
         self.git("add", "-A")
@@ -338,7 +338,7 @@ class LocalTest(ScopeRepo):
 
 
 class AtomsTest(unittest.TestCase):
-    """The names and the report that .circleci/test-suites.yml relies on."""
+    """One name per check (--atoms) and a JUnit report of the checks run by name (--run-atoms, --junit)."""
 
     def test_every_check_has_its_own_name(self) -> None:
         steps = suites.read_steps()[1:]

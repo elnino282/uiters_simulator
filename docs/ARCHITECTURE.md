@@ -999,17 +999,16 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
   added here in the same change.
 - **`tools/run_godot_suites.py`** runs them: all in order locally, `--jobs n` suites at a time (CI uses 2), `--shard k/n`, `--only <name>` and `--list`.
   The Godot binary comes from `--godot`, `$GODOT` or `godot` on PATH.
-- **`.circleci/config.yml`**, job `headless`, a required check, runs them all.
-  `tools/ci_scope.py` lets it pass at once when there is nothing new to check (documentation, or a merge already tested).
-- Its job `assets`, also required, runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
+- **`.github/workflows/ci.yml`** runs them on GitHub Actions for every pull request and push to `main`: `lint`
+  (actionlint), then `godot-tests` in 3 shards (`--shard k/3`) and `python-tests`, then `web-export` building the release
+  with `deploy/build.sh`, summed up by `ci`, the required check ([TESTING_STRATEGY.md](TESTING_STRATEGY.md)). On a pull
+  request `tools/ci_scope.py` skips the Godot checks when only documentation changed.
+- Its job `python-tests` runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
   --check`, `tools/art/build_asset_index.py --check`, `tools/midi_to_beatmap.py --check`, the `tools/audio/*.py
   --check` generators, `tools/check_questions.py --check` and `python -m unittest discover -s tests` (root `tests/`, including `test_android_export.py` and `test_web_shell.py`).
   Before them it scans the tree for secrets with a pinned, SHA-256-checked gitleaks (`.gitleaks.toml` allows the two
   known test keys and the RFC 6455 sample key by value).
   The same job runs the Discord tools' tests, `node --test tools/discord/test/*.test.mjs` (PD-106; no npm package needed).
-- **`.github/workflows/ci.yml`** runs the same checks on GitHub Actions for every pull request and push to `main`
-  (jobs `python-tests`, `godot-tests`, then `web-export`, summed up by `ci`), alongside CircleCI until it replaces it
-  ([TESTING_STRATEGY.md](TESTING_STRATEGY.md)).
 - **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) for `v*`
   tags or by hand and keeps it as an artifact; it deploys nothing.
 
