@@ -219,7 +219,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 |---|---|
 | `ServerLogin` | Google ID token or dev name → account; one peer per account (a new login takes the session over, NET-07: `NetServer._take_over`); profile save with a strict look check; a saved or joining name may not hold a blocked word or a hidden character (Hangul fillers included), fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`, which keeps caseless letters apart) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
 | `ServerChat` | `ChatRules` (120 chars, over 480 refused unread; a `RateLimit` bucket per account that survives room changes, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks, keeps at most two combining marks per letter, turns line breaks and wide spaces into one space and drops hidden characters: format, bidi, tag, filler and variation characters), room-only delivery |
-| `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events that happened near their target (`SPOTS`: id → level and position, a const table like `NetMovementRules.GATE`; `room_of` set by `NetServer`), saves progress, grants items |
+| `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events that happened near their target (the client sends one only after its first position in a new level) (`SPOTS`: id → level and position, a const table like `NetMovementRules.GATE`; `room_of` set by `NetServer`), saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
 | `ServerDaily` | the day's challenges and the daily title (PD-070) |
 | `ServerPiano` | relays a pianist's session and notes to the room members in the same level |
@@ -637,7 +637,7 @@ options)`, with the tiers `SMALL`, `MEDIUM`, `BIG` and `LOSS`; its numbers are a
 (`data/minigames/shared/game_feel.tres`). The screen decides what succeeded and passes where (its own coordinates):
 pool's cue-ball contact and the player's own legal pot, a won or lost match; table tennis's paddle hit, the player's
 point, a won or lost match; the classroom's picked answer, right answer (MEDIUM without hit-stop or shake) and a top
-three on the podium. It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
+three on the podium (BIG, also without hit-stop or shake). It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
 × trauma² × `FastNoiseLite` noise in whole pixels, leaning toward a given direction; none while `calm`, as pool sets
 while a shot is aimed), a hit-stop capped at `MAX_HIT_STOP_FRAMES` (9) that freezes only visuals (its own reused
 `CPUParticles2D` sparks and confetti and its pop-ups; screens skip their own drawing while `is_frozen()`, never the
@@ -850,7 +850,11 @@ billiards, table tennis, the piano, the classroom); a click, a tap or Enter on o
 also an arrival of its shared level (`SharedLevels.arrivals`), so the server takes the first position there as it is,
 and `RemotePlayer.level_id` clears the remote players' interpolation, so nobody is seen sliding. A jump inside the
 level the player is in would be cut to the movement budget on the server (SEC-M2) and seen as a slide, so online
-`QuickTravel.can_go` refuses it and the row says "Đang ở đây"; offline it moves the player.
+`QuickTravel.can_go` refuses it and the row says "Đang ở đây"; offline it moves the player. Online the column (title and
+rows) shows only once `QuickTravel.unlocked` reads from `QuestTracker` that the orientation quest is past its step with
+the first play offer (the polo) or done, and `GameShell.travel()` refuses a move before that; offline it always shows.
+A visit reported right after a level change (the piano's trigger the player lands in) waits in `NetClient` for the
+first position sent in the new level, so the server judges it where the player stands, not at the level's entry.
 
 **Touch (PD-068).** `TouchSettings` (Auto / On / Off in `LocalSettings`; Auto turns on for mobile Web or native, or
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
@@ -920,9 +924,9 @@ music and ambience by zone from a `CampusAudioConfig` (`data/audio/campus_audio.
 (`CampusAudioConfig.zone_for`: an interior is its zone; on the campus, the nearest `LocationTrigger` anchor within the
 zone's radius, kept for `edge_margin` past it, else the default zone) and the situation from the mode (explore,
 dialogue, minigame, the piano), and targets levels through `CampusAudio.levels()`. Two ambience players cross-fade in power immediately.
-The Music bus carries ambience 10 dB below the score (12 indoors and in the canteen). A new song waits for 1.25 s
+The Music bus carries ambience 6 dB below the score outdoors (8 indoors and in the canteen). A new song waits for 1.25 s
 of continuous presence, then `AudioStreamInteractive` switches on the next bar for matching tempi (immediate otherwise).
-Music rests 20–40 s after one loop. The shell supplies the match situation through a callable. Scored matches and
+Music rests 20–40 s after one or two loops. The shell supplies the match situation through a callable. Scored matches and
 piano silence the campus score. During active shootout play only, the court's `AudioStreamSynchronized` enables
 its second stem at unity relative to the ducked parent. Footsteps use SFX every 40 px with gain and pitch variation
 and no adjacent repeats. The door cue belongs to the level exit. Every player uses Stream playback: the Web build mixes both stream

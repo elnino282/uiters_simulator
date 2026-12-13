@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1")
 hit_stop_frames = PackedInt32Array(0, 4, 8, 0)
-trauma = PackedFloat32Array(0, 0.3, 0.6, 0)
+trauma = PackedFloat32Array(0, 0.6, 0.95, 0)
 particles = PackedInt32Array(3, 10, 32, 0)
 trauma_decay = 1.5
 max_offset = 6.0

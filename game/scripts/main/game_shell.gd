@@ -301,11 +301,11 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 ## may belong to the level being left), the player stands on the target's spawn, through LevelHost.enter as at a door,
 ## so the server places it near that level's arrival points and nobody sees it slide. In the level the player is in it
 ## is only moved, which QuickTravel.can_go allows offline only. `open_game` opens the target's minigame there. False
-## when the move cannot be made now.
+## when the move cannot be made now (or online before Đi nhanh is unlocked, QuickTravel.unlocked).
 func travel(target: StringName, open_game: bool = false) -> bool:
 	var here := _facade.level_id if _facade != null and is_instance_valid(_facade) else &""
 	if gameplay.player == null or gameplay.is_transition_locked() or (scene_transition != null and scene_transition.is_playing()) \
-			or not QuickTravel.can_go(target, here, _in_room):
+			or not QuickTravel.can_go(target, here, _in_room) or not QuickTravel.unlocked(gameplay.quest_tracker, _in_room):
 		return false
 	menu.close()
 	_travel_now.call_deferred(target, open_game)

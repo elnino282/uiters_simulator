@@ -5,7 +5,8 @@ extends SceneTreeTest
 ## nothing); the card's lanyard and the polo stored in the look and seen by another player mid-session; `away` hiding
 ## a player inside an interior; the polo allowed in a saved profile only once owned; logging in again gives the same
 ## step and items; and the shell sending its quest events and taking the server's progress. SEC-M4: a talk or a visit
-## counts only in the target's level and close to it (ServerProgress.SPOTS, kept equal to the level scenes).
+## counts only in the target's level and close to it (ServerProgress.SPOTS, kept equal to the level scenes); a visit
+## reported right after a level change (Đi nhanh to the piano) waits for the first position there.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V1_DB := "user://test_progress_v1.db"
@@ -237,9 +238,13 @@ func _test_server() -> void:
 	check(await _wait_reply(received, 3), "The polo event is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and _progress(received).step_of(QUEST_ID) == 3, "The server moves on to the piano step")
 	check(_progress(received).items.has(&"item_uit_shirt") and _progress(received).items.has(&"item_freshman_cap"), "with the polo and the cap")
-	check(await _place(a, server, a_id, Vector2(664, 530)), "A walks to the piano")
+	# Đi nhanh to the piano from the campus (QuickTravel): the level change, then the visit of the piano's trigger the
+	# player is placed in, before its first position there; the server must judge the visit where the player stands.
+	check(await _enter(a, server, a_id, &"", Vector2(-4, -140)), "A goes out to the campus")
+	(a.player as Node2D).position = Vector2(664, 520)
+	net_a.set_level(&"level_toa_a")
 	net_a.report_quest_event(QuestTracker.VISITED, &"loc_toa_a_piano")
-	check(await _wait_reply(received, 4), "The piano visit is answered")
+	check(await _wait_reply(received, 4), "Đi nhanh to the piano: the visit is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "The quest is complete on the server")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var node: RemotePlayer = seen_by_b.call()

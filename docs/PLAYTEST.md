@@ -188,7 +188,9 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
   **Chơi bida**, **Chơi bóng bàn** hoặc **Để sau**. Chọn **Chơi bida**: tới ngay bàn bida số 1 ở tầng 2 và mở menu bida
   (ván đầu bắt đầu trong khoảng 2 phút từ lúc vào game). Làm lại với tài khoản khác và chọn **Chơi bóng bàn**: tới bàn
   bóng bàn số 1, đấu với máy. Chọn **Để sau**: Huy chỉ sang cây đàn, nhiệm vụ đi tiếp như cũ.
-- **Đi nhanh** (Esc → Bản đồ, cột bên phải): bấm Bida, Bóng bàn, Piano, Lớp học thì tới ngay chỗ đó. Online, đứng ở
+- **Đi nhanh** (Esc → Bản đồ, cột bên phải): bấm Bida, Bóng bàn, Piano, Lớp học thì tới ngay chỗ đó. Online với
+  tài khoản mới, mục Đi nhanh chưa hiện khi mới qua cổng và lúc nhận thẻ; nhận áo polo xong mới hiện. Đi nhanh tới
+  Piano khi nhiệm vụ đang ở bước cây đàn: nhiệm vụ xong ngay, không bị quay lại bước cây đàn. Online, đứng ở
   tầng 2 thì hàng Bida và Bóng bàn ghi "Đang ở đây" và bấm không đi; người khác cùng phòng thấy mình đổi tầng, không
   thấy trượt dài trên bản đồ.
 - Thử va chạm: không đi xuyên tường, quầy, bàn, cột, đàn; ghế đàn đi qua được. Không có chỗ bị kẹt.

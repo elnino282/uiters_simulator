@@ -22,7 +22,7 @@ Each zone may also have an `enter_sound`, played when the player walks into it.
   Count** / **Bar Beats** there too: two clips with the same BPM change on the next bar, others at once.
 - Loudness target for the mix: about -18 LUFS integrated, true peak at most -1.5 dBTP. Measure each file before adding it,
   for example `ffmpeg -i music_courtyard.ogg -af ebur128=peak=true -f null -` (the summary gives `I:` and
-  `True peak:`). The ambience plays 10 dB below music (12 indoors and in the canteen). Master both at the same loudness.
+  `True peak:`). The ambience plays 6 dB below music outdoors (8 indoors and in the canteen). Master both at the same loudness.
 - Then set the file on the zone in `campus_audio.tres` (in the inspector, or `music = ExtResource(...)`).
 
 ## Credits

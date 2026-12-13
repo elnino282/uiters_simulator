@@ -79,4 +79,6 @@ radius = 320.0
 [resource]
 script = ExtResource("1_config")
 zones = Array[ExtResource("2_zone")]([SubResource("Zone_courtyard"), SubResource("Zone_toa_a"), SubResource("Zone_buildings"), SubResource("Zone_canteen"), SubResource("Zone_basketball"), SubResource("Zone_parking")])
+ambience_offset_db = -6.0
+loops_before_rest_max = 2
 footsteps = Array[AudioStream]([ExtResource("p_step_01"), ExtResource("p_step_02"), ExtResource("p_step_03")])

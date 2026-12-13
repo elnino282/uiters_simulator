@@ -6,8 +6,8 @@ extends Resource
 
 ## Frames the minigame's visuals freeze for (GameFeel caps it at GameFeel.MAX_HIT_STOP_FRAMES whatever this says).
 @export var hit_stop_frames := PackedInt32Array([0, 4, 8, 0])
-## Trauma added (0…1).
-@export var trauma := PackedFloat32Array([0.0, 0.3, 0.6, 0.0])
+## Trauma added (0…1). The shake peaks near max_offset * trauma²: MEDIUM about 2 px, BIG about 5 px.
+@export var trauma := PackedFloat32Array([0.0, 0.6, 0.95, 0.0])
 ## Particles of the burst (BIG: the confetti).
 @export var particles := PackedInt32Array([3, 10, 32, 0])
 

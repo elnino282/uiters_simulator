@@ -45,7 +45,10 @@ func show_explored(places: ExplorationPlaces, visited: Array[StringName]) -> voi
 
 
 ## The Đi nhanh rows: `rows` holds [target ID, name, whether it can be used now] (MenuPages, QuickTravel.can_go).
+## No rows (Đi nhanh not unlocked yet, QuickTravel.unlocked): the column hides its Đi nhanh title too.
 func show_travel(rows: Array) -> void:
+	_travel.visible = not rows.is_empty()
+	(_travel.get_parent().get_node(^"TravelTitle") as Control).visible = _travel.visible
 	_fill(_travel, rows.map(func(row: Array) -> Array: return [row[1], GO if row[2] else HERE, row[2]]))
 	var lines := _travel.get_children()
 	for i in lines.size():

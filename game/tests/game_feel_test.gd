@@ -42,7 +42,11 @@ func _tier_values() -> void:
 	check(stop[BIG] >= 6 and stop[BIG] <= GameFeel.MAX_HIT_STOP_FRAMES, "BIG hit-stops 6 to 9 frames")
 	check_eq(GameFeel.MAX_HIT_STOP_FRAMES, 9, "The hit-stop cap is 9 frames (150 ms)")
 	check(is_zero_approx(PARAMS.trauma[SMALL]) and is_zero_approx(PARAMS.trauma[LOSS]), "SMALL and LOSS never shake")
-	check(is_equal_approx(PARAMS.trauma[MEDIUM], 0.3) and is_equal_approx(PARAMS.trauma[BIG], 0.6), "MEDIUM adds 0.3 trauma, BIG 0.6")
+	check(is_equal_approx(PARAMS.trauma[MEDIUM], 0.6) and is_equal_approx(PARAMS.trauma[BIG], 0.95), "MEDIUM adds 0.6 trauma, BIG 0.95")
+	var medium_px := PARAMS.max_offset * GameFeel.shake_amount(PARAMS.trauma[MEDIUM])
+	var big_px := PARAMS.max_offset * GameFeel.shake_amount(PARAMS.trauma[BIG])
+	check(medium_px >= 2.0 and medium_px <= 3.0, "MEDIUM shakes about 2-3 px at its peak (%.1f)" % medium_px)
+	check(big_px >= 5.0 and big_px <= 6.0, "BIG shakes about 5-6 px at its peak (%.1f)" % big_px)
 	var bits := PARAMS.particles
 	check(bits[SMALL] <= 4 and bits[MEDIUM] >= 8 and bits[MEDIUM] <= 12 and bits[BIG] <= 32 and bits[LOSS] == 0,
 			"Particles: SMALL 0-4, MEDIUM 8-12, BIG at most 32, LOSS none")
@@ -72,7 +76,7 @@ func _tiers() -> void:
 	var medium := feel.play(MEDIUM, Vector2(200, 200), 2)
 	check(is_equal_approx(feel._players[1].volume_db, PARAMS.level_db[MEDIUM]), "Point uses its own gain")
 	check_eq(medium.hit_stop_frames, PARAMS.hit_stop_frames[MEDIUM], "MEDIUM: its hit-stop")
-	check(feel.is_frozen() and is_equal_approx(medium.trauma, 0.3), "MEDIUM: frozen, 0.3 trauma")
+	check(feel.is_frozen() and is_equal_approx(medium.trauma, PARAMS.trauma[MEDIUM]), "MEDIUM: frozen, its trauma")
 	check(medium.popup == "+2" and medium.particles == PARAMS.particles[MEDIUM] and medium.sound == PARAMS.chime, "MEDIUM: '+2', sparks, the chime")
 	check(feel.get_node("Sparks1").speed_scale == 0.0, "The hit-stop freezes the sparks")
 	feel.advance(0.2)
@@ -269,6 +273,16 @@ func _pool() -> void:
 	screen._on_event(&"shot", 0, 300)
 	screen._on_event(&"turn", 0, 0)
 	check_eq(feel.streak, 0, "A shot that pots none of the player's balls starts the streak again")
+	check(not PoolWiring.result_ready(PoolWiring.RESULT_SECONDS - 0.1, false), "Online pool: the result waits for the last ball")
+	check(PoolWiring.result_ready(PoolWiring.RESULT_SECONDS, false), "then shows when nothing is celebrated")
+	check(not PoolWiring.result_ready(PoolWiring.RESULT_SECONDS, true), "but waits while the win's banner or jingle holds it")
+	var waited := PoolWiring.RESULT_SECONDS
+	while not PoolWiring.result_ready(waited, true) and waited < 60.0:
+		waited += PoolWiring.RESULT_POLL_SECONDS
+	check(absf(waited - PoolWiring.RESULT_CAP_SECONDS) < PoolWiring.RESULT_POLL_SECONDS,
+			"A stuck feel never blocks it: shown at the cap (%.1f s)" % waited)
+	check(PoolWiring.RESULT_CAP_SECONDS >= maxf(PARAMS.banner_seconds, PARAMS.jingle.get_length()) + 0.5,
+			"and the cap outlasts the banner and the jingle")
 	screen.queue_free()
 	await ticks(1)
 
@@ -325,6 +339,9 @@ func _classroom() -> void:
 	check(feel.last.tier != BIG, "Fifth place is not celebrated")
 	screen.show_podium({"rank": 2, "count": 12, "top": []})
 	check(feel.last.tier == BIG and feel.last.banner, "A top three is BIG")
+	check(feel.last.hit_stop_frames == 0 and is_zero_approx(feel.last.trauma) and is_zero_approx(feel.trauma)
+			and not feel.is_frozen(), "with no hit-stop and no shake (the podium stays still)")
+	check(feel.last.particles > 0 and feel.last.sound == PARAMS.jingle, "but its confetti, banner and jingle")
 	feel.stop()
 	screen.show_podium({"rank": 2, "count": 12, "top": []})
 	check(not feel.holds_result(), "and only once a lesson")

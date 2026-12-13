@@ -4,7 +4,7 @@ extends SceneTreeTest
 ## comes only after the student card and the polo, once the reward box closes; Chơi bida and Chơi bóng bàn move the
 ## player to that table on Tòa A floor 2 and open its game, Để sau keeps the quest going. Đi nhanh (QuickTravel): every
 ## target is a spawn of its level and an arrival the server accepts there; the map's rows move the player, and online
-## a place in the level the player is in is not offered.
+## a place in the level the player is in is not offered, and before the polo step (QuickTravel.unlocked) nothing is.
 
 const QUEST_ID := &"quest_orientation_day"
 const TEST_SETTINGS := "user://test_first_play_offer_settings.cfg"
@@ -18,6 +18,7 @@ func run_tests() -> void:
 	_test_data()
 	_test_targets()
 	_test_can_go()
+	_test_unlock()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	game = (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
@@ -30,6 +31,7 @@ func run_tests() -> void:
 	await _test_table_tennis()
 	await _test_later()
 	await _test_map_rows()
+	await _test_map_rows_locked()
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -137,6 +139,25 @@ func _test_table_tennis() -> void:
 	await _walks_from_spawn(&"move_down", "pingpong")
 
 
+## Online Đi nhanh opens with the polo step (the first play offer's step), not with the map after the gate; offline it
+## is always open.
+func _test_unlock() -> void:
+	var quest := load("res://data/quests/quest_orientation_day.tres") as QuestDefinition
+	var state := GameState.new()
+	var tracker := QuestTracker.new(state, [quest] as Array[QuestDefinition])
+	check(QuickTravel.unlocked(tracker, false), "Offline Đi nhanh is open from the start")
+	tracker.start_auto_quests()
+	var open: Array[bool] = []
+	for step in quest.objectives.size():
+		state.quest_step[QUEST_ID] = step
+		open.append(QuickTravel.unlocked(tracker, true))
+	check_eq(open, [false, false, false, true] as Array[bool], "Online: closed at the gate, the card and the polo, open after the polo")
+	state.quest_status[QUEST_ID] = GameState.QuestStatus.COMPLETED
+	state.quest_step[QUEST_ID] = quest.objectives.size()
+	check(QuickTravel.unlocked(tracker, true), "and open once the quest is done")
+	check(QuickTravel.unlocked(QuestTracker.new(GameState.new(), [] as Array[QuestDefinition]), true), "A tracker without the quest leaves it open")
+
+
 ## Để sau: Huy answers and nothing moves.
 func _test_later() -> void:
 	var at := gameplay.player.global_position
@@ -184,6 +205,37 @@ func _test_map_rows() -> void:
 	game._in_room = true
 	check(not game.travel(&"piano"), "Online the shell refuses a move inside the level")
 	game._in_room = false
+
+
+## Online, the map's Đi nhanh column (title and rows) is hidden before the polo step and back after it; the shell
+## refuses a move meanwhile.
+func _test_map_rows_locked() -> void:
+	var state := gameplay.state
+	var saved_status: int = state.status_of(QUEST_ID)
+	var saved_step := state.step_of(QUEST_ID)
+	game._in_room = true
+	game.menu_pages.in_room = true
+	state.quest_status[QUEST_ID] = GameState.QuestStatus.ACTIVE
+	state.quest_step[QUEST_ID] = 2
+	check(game.menu.open(GameMenu.Tab.MAP), "The map opens online during the polo step")
+	await ticks(1)
+	var side := game.game_menu.map_side()
+	var title := side.find_child("TravelTitle", true, false) as Control
+	check(side.travel_rows().is_empty() and not title.visible and not side.get_node("%Travel").visible,
+			"Before the polo: no Đi nhanh title and no rows")
+	check(not game.travel(&"pool"), "and the shell refuses a move")
+	game.menu.close()
+	await ticks(1)
+	state.quest_step[QUEST_ID] = 3
+	check(game.menu.open(GameMenu.Tab.MAP), "The map opens again after the polo")
+	await ticks(1)
+	check(side.travel_rows().size() == QuickTravel.ORDER.size() and title.visible, "After the polo: the four rows are back")
+	game.menu.close()
+	await ticks(1)
+	state.quest_status[QUEST_ID] = saved_status
+	state.quest_step[QUEST_ID] = saved_step
+	game._in_room = false
+	game.menu_pages.in_room = false
 
 
 ## The player is not stuck in a wall or a table on a new spawn: holding `action` for a quarter second moves it.

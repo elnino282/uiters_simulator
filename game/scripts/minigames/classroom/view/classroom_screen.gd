@@ -16,7 +16,7 @@ extends Control
 ## Game feel (GameFeel; the frames' layer is what shakes): picking an answer is SMALL (a tap, no sparks over the
 ## answers), the player's right answer at the reveal MEDIUM without hit-stop or shake ("+N" beside the verdict; the
 ## ting climbs a semitone a right answer in a row and a wrong one starts it again), finishing in the top three BIG on
-## the podium.
+## the podium, also without hit-stop or shake (confetti, banner and jingle only).
 
 signal answer_chosen(choice: int)
 signal leave_requested
@@ -705,7 +705,8 @@ func show_podium(payload: Dictionary) -> void:
 	if rank >= 1 and rank <= 3 and not _podium_cheered:
 		_podium_cheered = true
 		feel.reduced_motion = reduced_motion(settings)
-		feel.play(GameFeel.Tier.BIG, Vector2(320.0, 150.0), 0, {"title": TOP_TITLE, "line": TOP_LINE % rank})
+		feel.play(GameFeel.Tier.BIG, Vector2(320.0, 150.0), 0, {"title": TOP_TITLE, "line": TOP_LINE % rank,
+				"shake": false, "hit_stop": false})
 
 
 ## A podium row's look: a person's avatar_json ("look"; the defaults when an older server sends none), an NPC's from its
