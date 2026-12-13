@@ -1,4 +1,4 @@
-# Ghế nóng UITERS
+# UITERS BILLIONAIRE
 
 ## 1. Vào lớp
 

@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1_lines")
 speaker = "Thầy Đông"
-opening = "Chào mừng em đến với Ghế nóng UITERS!"
+opening = "Chào mừng em đến với UITERS BILLIONAIRE!"
 confirm = "Em chắc chắn với lựa chọn này chứ?"
 suspense = "Thầy rất tiếc phải thông báo rằng…"
 right = "…em đã trả lời chính xác!"

@@ -668,7 +668,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 
 ## 11. Lớp học
 
-Ghế nóng UITERS giữ khung game 640×360, hiển thị gấp đôi ở 1280×720. Màn phủ kín nền sân khấu `#222034`, dựng trong
+UITERS BILLIONAIRE giữ khung game 640×360, hiển thị gấp đôi ở 1280×720. Màn phủ kín nền sân khấu `#222034`, dựng trong
 `classroom_screen.gd` từ các biến thể theme (`OnlinePanel`, `OnlineButton`, `OnlinePrimary`, `OnlineToggle` và các bậc
 chữ ở mục 5). Mọi nút cao ít nhất 44 px.
 

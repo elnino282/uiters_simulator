@@ -1,6 +1,6 @@
 class_name MillionaireAudioController
 extends Node
-## The music of Ghế nóng UITERS (PD-112, CLASSROOM.md §9): which bed plays under the turn and which sting marks what
+## The music of UITERS BILLIONAIRE (PD-112, CLASSROOM.md §9): which bed plays under the turn and which sting marks what
 ## just happened, decided from the snapshots ClassroomScreen receives, the same way offline and online. A view only.
 ## - Beds: two players on the Music bus that cross-fade. One looping bed per part of the ladder (questions 1-5, 6-10,
 ##   11-14, 15); from question 6 every question plays its bed a half step higher and faster. A lifeline that waits has

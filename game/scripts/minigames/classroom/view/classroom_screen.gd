@@ -289,7 +289,7 @@ func _header(width: float, playing: bool, wide: bool) -> void:
 	if playing and not wide:
 		_button("Tháp · Câu %d / 15" % number, Rect2(2, 1, 150, 44), _open.bind("ladder"))
 	else:
-		_text("LUYỆN TẬP · Không lưu" if practice else "GHẾ NÓNG UITERS", Rect2(4, 0, 150, 46), &"UiSection", GOLD)
+		_text("LUYỆN TẬP · Không lưu" if practice else "UITERS BILLIONAIRE", Rect2(4, 0, 150, 46), &"UiSection", GOLD)
 	_text("%s  •  Câu %02d / 15" % [state.who, number] if number else "Lớp CLC · Tòa C", Rect2(156, 0, width - 316, 46),
 			&"OnlineTitle", PAPER)
 	if playing or (state.phase == "lobby" and not state.queue.is_empty()):

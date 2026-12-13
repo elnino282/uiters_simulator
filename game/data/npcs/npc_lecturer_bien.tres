@@ -10,7 +10,7 @@
 script = ExtResource("1_npc")
 npc_id = &"npc_lecturer_bien"
 display_name = "Thầy Đông"
-role = "Giảng viên kiêm MC Ghế nóng UITERS tại lớp CLC Tòa C: đứng cạnh bàn giảng viên, nói một câu ngắn theo diễn biến buổi học. Hình vẽ theo thầy Đông, có sự đồng ý của thầy."
+role = "Giảng viên kiêm MC UITERS BILLIONAIRE tại lớp CLC Tòa C: đứng cạnh bàn giảng viên, nói một câu ngắn theo diễn biến buổi học. Hình vẽ theo thầy Đông, có sự đồng ý của thầy."
 dialogue = ExtResource("2_dialogue")
 tint = Color(1, 1, 1, 1)
 avatar_json = "{\"skin\":\"skin_medium\",\"hair_style\":\"lecturer_short\",\"hair_colour\":\"hair_black\",\"top\":\"lecturer_shirt\",\"bottom\":\"slacks_navy\",\"held\":\"lecture_notes\",\"lanyard\":true}"
