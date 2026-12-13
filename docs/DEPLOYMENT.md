@@ -104,7 +104,9 @@ are not verified ([PIANO.md](PIANO.md) §3). `deploy.sh` calls it before uploadi
 (no `actions/cache`, so no cache entry can stand in for them). On a pull request CI (`headless`) exports both packs, so an export problem shows up before the merge.
 CI's `web-export` job (`.github/workflows/ci.yml`) runs `deploy/build.sh` too, after every test passed: on each push to
 `main`, and on a pull request that can change the build. It keeps the release as the artifact `release` (a tar, so the
-server binary stays executable) for 3 days, with its `CI` file `passed: <commit> (GitHub Actions run <id>)`.
+server binary stays executable) for 3 days, with its `CI` file `passed: <commit> (GitHub Actions run <id>)`. A pull
+request's build sets `UITERS_NO_BROTLI=1` (no `.br` files: it is never deployed); `deploy/build.sh` runs brotli on each
+file in its own process.
 
 ### Deploy from GitHub Actions (`deploy.yml`)
 
