@@ -120,6 +120,9 @@ func _ready() -> void:
 	PixelScale.apply(get_window())
 	MobilePlatform.configure_back_handling(get_tree())
 	level_host.level_loaded.connect(_on_level_loaded)
+	# PERF-06: the login screen hides the whole view, so the level under it is neither drawn nor run (a new level too).
+	login_screen.visibility_changed.connect(_cover_under_login)
+	level_host.level_loaded.connect(func(_facade: LevelFacade) -> void: _cover_under_login())
 	net.connected.connect(_on_connected)
 	net.logged_in.connect(_on_logged_in)
 	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session, AndroidSignIn.find())
@@ -239,6 +242,10 @@ func _ready() -> void:
 		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open, _match_audio)
 	connection.offline_started.connect(_on_offline_started)
 	level_host.load_level(start_level)
+
+
+func _cover_under_login() -> void:
+	level_host.cover(login_screen.visible, LevelHost.COVER_LOGIN)
 
 
 ## The window may be resized at any time and sends nothing when it is (PixelScale).

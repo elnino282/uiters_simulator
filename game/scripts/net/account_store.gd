@@ -188,7 +188,21 @@ func open(path: String = DEFAULT_PATH) -> bool:
 	# left behind.
 	_exec("DELETE FROM discord_links WHERE player_id IN (SELECT id FROM players WHERE google_sub LIKE ?)", [DELETED + "%"])
 	_exec("DELETE FROM discord_role_sync WHERE player_id NOT IN (SELECT player_id FROM discord_links)")
+	_create_lookup_indexes()
 	return true
+
+
+## PERF-06: the per-player lookups read one player's rows instead of scanning the table (scores: a player's rounds,
+## best score and last details; sessions: rotation and log out everywhere; friendships: either side of a pair;
+## match_players: the rated meetings). Only indexes: no table or saved value changes, and an older server opens the
+## file as it was.
+func _create_lookup_indexes() -> void:
+	_exec("CREATE INDEX IF NOT EXISTS scores_by_player ON scores (player_id, game, song_id, created_at)")
+	_exec("CREATE INDEX IF NOT EXISTS sessions_by_player ON sessions (player_id)")
+	_exec("CREATE INDEX IF NOT EXISTS sessions_by_replaced ON sessions (replaced_by)")
+	_exec("CREATE INDEX IF NOT EXISTS friendships_by_a ON friendships (user_a, status)")
+	_exec("CREATE INDEX IF NOT EXISTS friendships_by_b ON friendships (user_b, status)")
+	_exec("CREATE INDEX IF NOT EXISTS match_players_by_player ON match_players (player_id, match_id)")
 
 
 ## Schema 1 (G3) → 2 (G5): adds players.progress_json; existing accounts keep their rows and start without progress.

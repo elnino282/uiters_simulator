@@ -34,6 +34,7 @@ func run_tests() -> void:
 	_test_tokens()
 	_test_rules_and_config()
 	_test_store()
+	_test_store_indexes()
 	_test_store_lock()
 	_test_session_store()
 	_test_cleanup()
@@ -177,6 +178,35 @@ func _test_store() -> void:
 	check_eq(reopened.player(id).get("name"), "Thu", "Accounts survive closing and reopening the file (a server restart)")
 	reopened.close()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DB))
+
+
+## PERF-06: the per-player lookups of scores, sessions, friendships and match players search an index; none scans its
+## table (EXPLAIN QUERY PLAN says SCAN for a full pass, SEARCH ... (key=?) for an index lookup on that key).
+func _test_store_indexes() -> void:
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var queries := {
+		"rounds_between": ["""SELECT game FROM scores WHERE player_id = ? AND created_at >= ? AND created_at < ?
+				ORDER BY created_at""", [1, 0, 9], "player_id="],
+		"best_score": ["""SELECT MAX(score) FROM scores WHERE player_id = ? AND game = ? AND song_id = ?
+				AND created_at >= ?""", [1, "g", "", 0], "player_id="],
+		"last_detail": ["""SELECT detail_json FROM scores WHERE player_id = ? AND game = ? AND song_id = ?
+				ORDER BY created_at DESC LIMIT 1""", [1, "g", ""], "player_id="],
+		"delete_sessions_of": ["DELETE FROM sessions WHERE player_id = ?", [1], "player_id="],
+		"rotate_session": ["DELETE FROM sessions WHERE replaced_by = ?", ["h"], "replaced_by="],
+		"delete_session": ["DELETE FROM sessions WHERE token_hash = ? OR replaced_by = ?", ["h", "h"], "replaced_by="],
+		"friendship": ["""SELECT status FROM friendships
+				WHERE (user_a = ? AND user_b = ?) OR (user_a = ? AND user_b = ?)""", [1, 2, 2, 1], "INDEX friendships_by_"],
+		"friends_of": ["SELECT user_a FROM friendships WHERE (user_a = ? OR user_b = ?) AND status = 1", [1, 1], "user_b="],
+		"rated_meetings": ["SELECT COUNT(*) FROM match_players WHERE player_id = ?", [1], "player_id="],
+	}
+	for name: String in queries:
+		var plan := store._select("EXPLAIN QUERY PLAN " + str(queries[name][0]), queries[name][1])
+		var details := " | ".join(PackedStringArray(plan.map(
+				func(row: Dictionary) -> String: return str(row.get("detail", "")))))
+		check(details.contains(str(queries[name][2])) and not details.contains("SCAN"),
+				"%s searches an index by %s (%s)" % [name, queries[name][2], details])
+	store.close()
 
 
 ## Two stores on one file, as the server and the moderation CLI: the first holds a write transaction.
