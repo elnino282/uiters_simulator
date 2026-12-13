@@ -24,12 +24,15 @@ var point_reason: StringName
 var frame := 0
 var fresh: Array[bool] = [true, true]
 var hits := PackedFloat32Array()
+var snapshot_due := false
 
 
 func _init(id: int, first: int) -> void:
 	round_id = id
 	game = PingpongMatch.new(PARAMS, first)
-	game.point_scored.connect(func(_seat: int, reason: StringName) -> void: point_reason = reason)
+	game.point_scored.connect(func(_seat: int, reason: StringName) -> void:
+		point_reason = reason
+		snapshot_due = true)
 
 
 func input(seat: int, seq: int, tick: int, paddle: int) -> void:
@@ -53,6 +56,10 @@ func _next(seat: int) -> int:
 	if queues[seat].is_empty():
 		return last[seat]
 	var sample: Vector2i = queues[seat].pop_front()
+	# After a stall the first sample may only repeat the position already held.
+	# Apply a new move now, but never skip a landing or a distinct swing sample.
+	if not fresh[seat] and sample.y == last[seat] and not queues[seat].is_empty():
+		sample = queues[seat].pop_front()
 	if fresh[seat]:
 		sample.y |= PingpongInput.FRESH
 		fresh[seat] = false
@@ -83,8 +90,8 @@ func step() -> void:
 	if game.is_over() or cancelled:
 		return
 	frame += 1
-	if frame % 3 == 1:
-		hits.clear()
+	hits.clear()
+	snapshot_due = frame % 3 == 0 or away.max() == HOLD or countdown == 1
 	if away.max() > 0:
 		for seat in 2:
 			if away[seat] > 0:
@@ -101,7 +108,10 @@ func step() -> void:
 		return
 	var serving := game.phase == PingpongMatch.Phase.SERVE
 	game.step(_next(0), _next(1))
-	hits.append_array(game.sim.hits)
+	if not game.sim.hits.is_empty():
+		# Do not wait for the next 20 Hz update for an impact or a point.
+		hits.append_array(game.sim.hits)
+		snapshot_due = true
 	if serving:
 		var seat := game.server
 		if game.phase != PingpongMatch.Phase.SERVE:

@@ -372,7 +372,18 @@ first serve reversed. Both campus codes and positions should stay unchanged.
 
 The channel is `NetLobby/Pingpong`. The server keys private codes separately from room codes. Only match participants
 receive snapshots. Inputs carry round, sequence, simulation tick and packed paddle. The server keeps the latest two
-samples per seat, acknowledges the last one applied and sends snapshots at 20 Hz. For local regression run
+samples per seat and acknowledges the last one applied. It sends snapshots at 20 Hz plus immediate updates for
+contacts, points, drops and the end of countdowns. The HUD estimates input acknowledgement delay from sequence
+numbers at 60 Hz. It warns at 150 ms or after more than 12 ticks without a snapshot.
+
+The appended actions `DECLINE`, `CANCEL` and `BUSY` use the existing request RPC. Protocol 28 and its RPC fingerprint
+stay unchanged. Older builds lack the new invitation feedback. Both clients and the server need these changes for
+the full flow. The Web link uses `#pingpong=CODE` on the game page and omits query parameters. Use a hosted build
+with the same backend on both devices. A development-only `?server=` override will not be forwarded. A link grants
+the same access as typing the code. Cancelling an invitation only invalidates its acceptance, so rotate the code
+to invalidate shared links.
+
+For local regression run
 `python3 tools/run_godot_suites.py --godot <editor> --only pingpong_online --only pingpong_netcode --only net_protocol`.
 The socket test uses two clients and a contender. The deterministic network test adds jitter and batches to the
 30, 80, 150 and 250 ms RTT scenarios. Check real browser latency separately.

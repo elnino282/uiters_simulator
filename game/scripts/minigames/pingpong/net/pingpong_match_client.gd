@@ -21,6 +21,7 @@ var other_offset := Vector3.ZERO
 var _pending: Array[Vector2i] = []
 var _confirmed_score: Array[int] = [0, 0]
 var _last_frame := 0
+var _ack := 0
 var _other := 0
 var _first := true
 
@@ -44,8 +45,10 @@ func snapshot(data: Dictionary) -> void:
 	var ack := int(data.ack)
 	while not _pending.is_empty() and _pending.front().x <= ack:
 		_pending.pop_front()
-	if ack > 0:
-		delay_ms = roundi(lerpf(delay_ms, (seq - ack) * 1000.0 / 60.0, 0.2))
+	if ack > _ack:
+		var elapsed := maxi(0, seq - ack) * 1000.0 / 60.0
+		delay_ms = roundi(elapsed if _ack == 0 else lerpf(delay_ms, elapsed, 0.2))
+		_ack = ack
 	var ball := game.sim.position + ball_offset
 	var paddle := game.paddles[1 - seat].position + other_offset
 	var phase := game.phase
@@ -72,6 +75,10 @@ func snapshot(data: Dictionary) -> void:
 
 static func _offset(diff: Vector3) -> Vector3:
 	return diff if diff.length_squared() < 0.04 else Vector3.ZERO
+
+
+func slow_connection() -> bool:
+	return stalled or _last_frame > 12 or delay_ms >= 150
 
 
 func frozen() -> bool:

@@ -270,12 +270,20 @@ chọn mức → Đã hiểu, vào trận.
    Thử thêm một lần nhập từ bàn. Chỉ một khách vào được. A bấm **Mời ra**, kiểm tra mã cũ hết hiệu lực.
 3. Khi hai tài khoản là bạn, A bấm **Mời bạn**. B để thẻ thu lại sau 15 giây rồi mở Bạn bè để đồng ý trong
    2 phút. Thử lại bằng cách bấm thẳng trên thẻ. Kiểm tra mã hết hiệu lực sau 5 phút nếu chưa bắt đầu.
+   - A thử **Hủy mời**. Thẻ và hàng chờ bên B phải biến mất. Mời lại, B bấm **Bỏ qua**, A thấy thông báo
+     từ chối. Cho B chơi bida rồi bấm **Làm mới** trên máy A. B hiện **Đang bận** và không thể bấm mời.
+   - Trên hai thiết bị thật, A chọn **Chia sẻ link → Chép liên kết** rồi gửi cho B. Mở link ở trình duyệt
+     chưa đăng nhập. Đăng nhập và vào phòng campus khác A. Kiểm tra mã điền sẵn và ghế còn trống cho đến khi
+     B bấm **Vào trận**. Thử lại với link cũ sau khi A đổi mã.
 4. Hai bên bấm **Sẵn sàng**, A bấm **Bắt đầu**. Kiểm tra 3 giây đếm ngược, vợt của mình ở gần, quẹt phải
    thì bóng sang phải ở cả hai máy. Đối chiếu tỉ số, lượt giao và mỗi lần nghe tiếng bóng. Mở Esc khi tới lượt
    giao, đồng hồ vẫn chạy. Chờ 15 giây để mất điểm và bỏ tiếp lần giao của mình để thử xử thua.
 5. Cùng bấm **Đấu lại**, kiểm tra đổi người giao. Ngắt kết nối B giữa một loạt rồi nối lại đúng tài khoản
    trước 30 giây. Bóng đứng yên cho tới khi đếm ngược xong. Thử quá hạn và rời chủ động ở trận khác.
    Xem thống kê, xác nhận lưu, ĐRL và vị trí hai bên sau khi rời bàn. Xem [luật](PINGPONG.md).
+6. Lặp lại bằng chuột trên máy tính và cảm ứng trên điện thoại, một máy dùng Wi-Fi và một máy dùng mạng di động.
+   Ghi lại độ trễ hiển thị mỗi bên khi giao, khi đỡ bóng nhanh và lúc đổi mạng. Kiểm tra cảnh báo mạng, bóng
+   có giật sau cú đánh không và âm thanh có lặp khi nối lại không.
 
 ## Chơi thử bida
 

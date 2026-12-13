@@ -285,6 +285,7 @@ func start() -> Error:
 	daily.titles = _titles_of
 	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, room_of, members,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	friends.busy_for_invite = match_hub.pingpong.busy_for_invite
 	meets = ServerMeets.new(lobby.get_node("Friends") as NetFriends, login, room_of,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	if not get_tree().physics_frame.is_connected(meets.tick):

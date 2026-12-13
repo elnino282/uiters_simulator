@@ -768,9 +768,15 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   shell refreshes touch settings. It runs the flow on the shared versus pages; a computer match is reported as
   `pingpong_npc` (`PingpongScoreGame`, place check by level: `pingpong_places.tres`). `PingpongPrototype` is the
   standalone playtest scene.
-  `PingpongLobby` opens from a table, the Friends page or `MeetInbox`. Neither seat changes room or level.
+  `PingpongLobby` opens from a table, the Friends page, `MeetInbox` or a Web link. `GameShell` keeps a validated
+  fragment until the player can explore, then offers a prefilled code for confirmation. Neither seat changes
+  room or level. `PingpongWiring` reports local minigame occupancy. `ServerFriends` includes a busy flag only for
+  unavailable friends in a host's picker. `ServerPingpongMatches` rechecks availability, owns pending invites
+  and sends targeted status and revocation messages on decline, cancellation, expiry or loss of availability.
   `PingpongServerMatch` runs the same simulation at 60 Hz, accepts sequenced packed inputs for the current round
-  and sends a full snapshot with an acknowledgement and accumulated contacts every three ticks. `PingpongMatchClient`
+  and sends a full snapshot with an acknowledgement every three ticks, also on the tick of a contact, a point,
+  a drop or countdown completion. A duplicate held position can yield to a newer move in the same tick.
+  `PingpongMatchClient`
   restores it, replays unacknowledged input and smooths small visual corrections. Only fresh server frames trigger
   point and contact effects. Seat 1 rotates the view by 180 degrees. Rejoining by account restores the held game,
   resets input history and starts another countdown. The server writes one unrated `pingpong` / `friend_1v1` result

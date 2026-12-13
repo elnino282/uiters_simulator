@@ -109,6 +109,9 @@ func online_status(client: PingpongMatchClient, names: Array[String]) -> void:
 				label.text = display + "…"
 			label.position = Vector2(255 - label.get_minimum_size().x if side == 0 else 385, 5)
 	_network.text = "%d ms" % client.delay_ms if client.delay_ms > 0 else "Online"
+	_network.modulate = FLASH if client.slow_connection() else Color.WHITE
+	if client.slow_connection():
+		_network.text = "Mạng yếu" if client.stalled or client.delay_ms < 150 else "! %d ms" % client.delay_ms
 	var text := ""
 	if client.stalled:
 		text = "Đang chờ máy chủ…"

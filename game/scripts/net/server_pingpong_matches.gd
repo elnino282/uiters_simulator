@@ -43,6 +43,8 @@ var _tables: Array[Table] = []
 var _codes: Dictionary[String, Table] = {}
 var _by_peer: Dictionary[int, Table] = {}
 var _round := 0
+var _busy: Dictionary[int, bool] = {}
+var _checked_at := 0
 
 
 func _init(net: NetPingpong, auth: ServerLogin, store: AccountStore, places: ServerScores,
@@ -61,6 +63,16 @@ func match_of(peer: int) -> Table:
 	return _by_peer.get(peer)
 
 
+## The client can opt out while playing locally. An occupied server seat always wins.
+func is_busy(peer: int) -> bool:
+	return _busy.has(peer) or match_of(peer) != null or occupied.call(peer)
+
+
+func busy_for_invite(host: int, peer: int) -> bool:
+	var t := match_of(host)
+	return t != null and t.play == null and t.peers.size() == 1 and (str(room_of.call(peer)).is_empty() or is_busy(peer))
+
+
 func playing() -> int:
 	var count := 0
 	for t in _tables:
@@ -76,6 +88,18 @@ func _notice(peer: int, text: String) -> void:
 func request(peer: int, action: int, value: String, target: int) -> void:
 	var account := login.account_of(peer)
 	if account == 0 or str(room_of.call(peer)).is_empty():
+		return
+	if action == A.BUSY:
+		if target == 0:
+			_busy.erase(peer)
+		elif not _busy.has(peer):
+			_busy[peer] = true
+			_withdraw_incoming(peer, "busy")
+		return
+	if action == A.DECLINE:
+		var table: Table = _codes.get(value)
+		if table != null and table.invitations.get(peer, 0) > int(clock.call()):
+			_end_invite(table, peer, "declined")
 		return
 	if action == A.LEAVE:
 		peer_left(peer, false)
@@ -118,6 +142,9 @@ func request(peer: int, action: int, value: String, target: int) -> void:
 	if action == A.READY:
 		t.ready[seat] = target == 1
 	elif seat != 0:
+		return
+	elif action == A.CANCEL and value == t.code:
+		_end_invite(t, login.peer_of(target), "cancelled")
 		return
 	elif action == A.INVITE and t.peers.size() == 1:
 		_invite(t, target)
@@ -184,6 +211,7 @@ func _sit(t: Table, peer: int) -> void:
 	t.names.append(name_of.call(peer))
 	t.looks.append(login.avatar_of(peer))
 	_by_peer[peer] = t
+	_withdraw_incoming(peer, "busy")
 	_lobby(t)
 
 
@@ -201,10 +229,34 @@ func _invite(t: Table, account: int) -> void:
 			or int(accounts.friendship(t.ids[0], account).get("status", -1)) != AccountStore.FRIEND_ACCEPTED:
 		_notice(host, "Chưa thể gửi lời mời")
 		return
+	if is_busy(peer):
+		_status(t, peer, "busy")
+		return
+	if t.invitations.has(peer):
+		_status(t, peer, "pending")
+		return
 	var now := int(clock.call())
 	t.invitations[peer] = mini(now + 120, t.expires)
 	channel.deliver(peer, &"invite", {"from": host, "name": t.names[0], "code": t.code, "seconds": t.invitations[peer] - now})
-	_notice(host, "Đã mời bạn chơi bóng bàn")
+	_status(t, peer, "pending")
+
+
+func _status(t: Table, peer: int, status: String) -> void:
+	channel.deliver(t.peers[0], &"invite_status", {"code": t.code, "id": login.account_of(peer),
+			"name": name_of.call(peer), "status": status})
+
+
+func _end_invite(t: Table, peer: int, status: String) -> void:
+	if not t.invitations.erase(peer):
+		return
+	_status(t, peer, status)
+	if status != "offline":
+		channel.deliver(peer, &"revoke", {"code": t.code})
+
+
+func _withdraw_incoming(peer: int, status: String) -> void:
+	for t in _tables:
+		_end_invite(t, peer, status)
 
 
 func _revoke(t: Table) -> void:
@@ -217,8 +269,7 @@ func cut(a: int, b: int) -> void:
 	var t := match_of(a)
 	if t == null:
 		return
-	if t.invitations.erase(b):
-		channel.deliver(b, &"revoke", {"code": t.code})
+	_end_invite(t, b, "cancelled")
 	if b in t.peers and (t.play == null or t.ended):
 		_close(t, EXPIRED)
 
@@ -262,25 +313,33 @@ func tick() -> void:
 	if _tables.is_empty():
 		return
 	var now := int(clock.call())
+	var check_invitations := _checked_at != now
+	_checked_at = now
 	for t: Table in _tables.duplicate():
 		if t.play == null or t.ended:
 			if t.expires <= now:
 				_close(t, "Đã hết thời gian đấu lại" if t.ended else EXPIRED)
+			elif check_invitations:
+				for peer: int in t.invitations.keys():
+					if t.invitations[peer] <= now:
+						_end_invite(t, peer, "expired")
+					elif is_busy(peer):
+						_end_invite(t, peer, "busy")
 			continue
 		t.play.step()
 		if t.play.cancelled:
 			_close(t, "")
 		elif t.play.game.is_over():
 			_finish(t)
-		elif t.play.frame % 3 == 0:
+		elif t.play.snapshot_due:
 			for i in 2:
 				if t.peers[i] != 0:
 					channel.deliver(t.peers[i], &"snapshot", t.play.snapshot(i))
 
 
 func peer_left(peer: int, dropped: bool) -> void:
-	for item in _tables:
-		item.invitations.erase(peer)
+	_busy.erase(peer)
+	_withdraw_incoming(peer, "offline")
 	var t := match_of(peer)
 	if t == null:
 		return

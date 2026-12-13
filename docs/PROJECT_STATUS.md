@@ -164,7 +164,8 @@ còn cần nghe thử trên loa và tai nghe. Bản Web đạt ngưỡng hiệu 
 thử thách ngày, Elo, lời mời, xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; còn thiếu chơi thử trận 1v1 online hai máy thật. Chi tiết: [POOL.md](POOL.md).
 
 **Bóng bàn.** Bốn bàn 3D ở Tòa A tầng 2 có đấu máy ba mức và Bạn bè 1v1 (PD-104, PD-114). Chủ trận tạo mã tại bàn,
-khách nhập mã hoặc nhận lời mời từ phòng campus bất kỳ. Máy chủ tính điểm, giữ ghế 30 giây, hỗ trợ đấu lại và lưu
+khách nhập mã, mở liên kết Web hoặc nhận lời mời từ phòng campus bất kỳ. Chủ bàn xem người bận, hủy từng
+lời mời và nhận phản hồi từ chối. Máy chủ tính điểm, giữ ghế 30 giây, hỗ trợ đấu lại và lưu
 `pingpong` / `friend_1v1` có ĐRL, không Elo. Đấu máy vẫn lưu `pingpong_npc`. Chưa phát hành bản giao thức 28.
 Chi tiết ở [PINGPONG.md](PINGPONG.md).
 

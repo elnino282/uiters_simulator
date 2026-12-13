@@ -40,6 +40,7 @@ var _net: NetClient
 var _wire: NetPingpong
 var _client: PingpongMatchClient
 var _joined := false
+var _reported_busy := false
 var _online_result := false
 var _pending_start: Dictionary = {}
 var _from_menu := false
@@ -61,7 +62,9 @@ func bind_net(net: NetClient) -> void:
 	net.connected.connect(func() -> void: _unanswered = 0)
 	net.room_joined.connect(_bind)
 	net.disconnected.connect(_lost)
-	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _resume())
+	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void:
+		_resume()
+		_report_busy.call_deferred())
 
 
 func is_open() -> bool:
@@ -183,6 +186,7 @@ func _swap(next: Control) -> void:
 		host.remove_child(screen)
 		screen.queue_free()
 	screen = next
+	_report_busy.call_deferred()
 	if next != null:
 		host.add_child(next)
 		if next.has_signal(&"settings_requested"):
@@ -197,7 +201,22 @@ func is_online_match() -> bool:
 	return _client != null
 
 
+func decline(code: String) -> void:
+	_request(A.DECLINE, code)
+
+
+func _report_busy() -> void:
+	if not _available():
+		return
+	var busy := modes.current() == ModeController.Mode.MINIGAME and not screen is PingpongLobby
+	if busy != _reported_busy:
+		_reported_busy = busy
+		_request(A.BUSY, "", int(busy))
+
+
 func _bind(_room: String) -> void:
+	_reported_busy = false
+	_report_busy.call_deferred()
 	_wire = _net.lobby.get_node("Pingpong") as NetPingpong
 	if not _wire.received.is_connected(_receive):
 		_wire.received.connect(_receive)
@@ -236,19 +255,24 @@ func _request(action: A, value: String = "", target: int = 0) -> void:
 		_wire.request(action, value, target)
 
 
-func join_from_menu(code: String = "") -> void:
+func join_from_menu(code: String = "", suggested: String = "") -> void:
 	if not _available() or is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
 		notice.emit("Hãy vào phòng online để chơi bóng bàn")
 		return
 	_from_menu = true
 	court_id = &""
-	_entry()
+	_entry(suggested)
 	if not code.is_empty():
 		_request(A.ACCEPT, code)
 
 
-func _entry() -> void:
+func _entry(suggested: String = "") -> void:
 	var page := PingpongLobby.new()
+	page.suggested = suggested
+	if OS.has_feature("web"):
+		page.share_base = str(JavaScriptBridge.eval("location.origin + location.pathname", true))
+	elif _net.server_url.begins_with("wss://") and _net.server_url.ends_with(NetConfig.SAME_ORIGIN_PATH):
+		page.share_base = "https://" + _net.server_url.trim_prefix("wss://").trim_suffix(NetConfig.SAME_ORIGIN_PATH) + "/"
 	page.court = court_id
 	page.set_touch_enabled(TouchSettings.is_enabled(settings))
 	page.requested.connect(_request)
@@ -278,6 +302,9 @@ func _receive(kind: StringName, data: Dictionary) -> void:
 			invitation.emit(data)
 		&"revoke":
 			revoked.emit(data.code)
+		&"invite_status":
+			if screen is PingpongLobby:
+				(screen as PingpongLobby).show_invite_status(data)
 		&"notice":
 			if screen is PingpongLobby:
 				(screen as PingpongLobby).message(data.text)

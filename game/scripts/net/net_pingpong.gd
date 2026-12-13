@@ -5,7 +5,7 @@ signal requested(peer: int, action: int, value: String, target: int)
 signal moved(peer: int, round_id: int, seq: int, tick: int, paddle: int)
 signal received(kind: StringName, data: Dictionary)
 
-enum Action { CREATE, JOIN, INVITE, ROTATE, KICK, READY, START, LEAVE, REMATCH, ACCEPT }
+enum Action { CREATE, JOIN, INVITE, ROTATE, KICK, READY, START, LEAVE, REMATCH, ACCEPT, DECLINE, CANCEL, BUSY }
 
 
 func request(action: Action, value: String = "", target: int = 0) -> void:

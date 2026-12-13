@@ -20,6 +20,11 @@ var now := [1700000000]
 
 
 func run_tests() -> void:
+	var url := PingpongLobby.match_link("https://game.test/game/?private=123#old", "K7F2QA")
+	check_eq(url, "https://game.test/game/#pingpong=K7F2QA", "Link strips other URL parameters")
+	check_eq(PingpongLobby.code_from_fragment("#pingpong=k7f2qa"), "K7F2QA", "Link fragment normalized")
+	for bad: String in ["#pingpong=01IOAB", "#pingpong=AAAAAA&next=bad", "#other=K7F2QA", "K7F2QA"]:
+		check(PingpongLobby.code_from_fragment(bad).is_empty(), "Ignore malformed link " + bad)
 	server = NetTestSupport.start_server(self)
 	matches = server.match_hub.pingpong
 	matches.clock = func() -> int: return now[0]
@@ -30,10 +35,17 @@ func run_tests() -> void:
 	rival = await _connect("Other", "Hải Đăng", false)
 	shell = (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
 	shell.settings_path = SETTINGS
+	shell._match_link = "K7F2QA"
 	shell.net.server_url = NetTestSupport.url(server)
 	root.add_child(shell)
 	check(await NetTestSupport.login_shell(self, shell, "Tuấn Anh"), "Host signs in")
 	(shell.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	flow = shell.minigames.pingpong
+	check(await _wait(func() -> bool: return flow.screen is PingpongLobby), "Share link waits for login")
+	var link := flow.screen as PingpongLobby
+	check_eq(link._field.text, "K7F2QA", "Confirm code from link before joining")
+	check(link.state.is_empty() and shell._match_link.is_empty(), "No automatic seat or repeated link")
+	_press("Quay lại")
 	check(await _wait(func() -> bool: return shell.chat_panel.visible), "Host joins UIT")
 	host_id = shell.net.api.get_unique_id()
 	flow = shell.minigames.pingpong
@@ -102,12 +114,52 @@ func _lobby() -> void:
 	check(await _wait(func() -> bool: return page.state.code != code), "Code rotated")
 	var first := server.login.account_of(host_id)
 	var second := server.login.account_of(guest_id)
+	page.share_base = "https://game.test/"
+	page.show_lobby(page.state)
+	_press("Chia sẻ link")
+	check(page._sharing, "Sharing from the host's lobby")
+	_press("Quay lại")
 	server.accounts.add_friend_request(first, second, now[0])
 	server.accounts.accept_friend(first, second)
+	wire.request(A.BUSY, "", 1)
+	check(await _wait(func() -> bool: return matches.is_busy(guest_id)), "Local minigame reports busy")
 	_press("Mời bạn")
 	check(await _wait(func() -> bool: return page._picking and not page._rows.find_children("*", "ScrollContainer", true, false).is_empty()), "Friends across rooms")
+	var disabled := false
+	for button: Button in page.find_children("*", "Button", true, false):
+		if button.text == "Đang bận   ·   Hải Nam":
+			disabled = button.disabled
+	check(disabled, "Busy friend cannot be invited")
+	flow._request(A.INVITE, "", second)
+	check(await _wait(func() -> bool: return page._status.contains("đang bận")), "Server rechecks busy")
+	check(not received.has(&"invite"), "No invitation while busy")
+	wire.request(A.BUSY, "", 0)
+	check(await _wait(func() -> bool: return not matches.is_busy(guest_id)), "Now free")
+	_press("Làm mới")
+	check(await _wait(func() -> bool: return not page._friends.friends[0].get("busy", false)), "Refreshed presence")
 	_press("Mời   ·   Hải Nam")
-	check(await _wait(func() -> bool: return received.has(&"invite")), "Guest invited privately")
+	check(await _wait(func() -> bool: return received.has(&"invite") and page._pending.has(second)), "Guest invited privately")
+	var old_code: String = received.invite.code
+	_press("Hủy mời   ·   Hải Nam")
+	check(await _wait(func() -> bool: return received.has(&"revoke") and page._pending.is_empty()), "Host cancellation clears both sides")
+	received.clear()
+	wire.request(A.ACCEPT, old_code)
+	check(await _wait(func() -> bool: return received.has(&"notice")), "Cancelled invitation cannot seat guest")
+	matches._invites.forget(first)
+	matches._limit.forget(first)
+	_press("Mời   ·   Hải Nam")
+	check(await _wait(func() -> bool: return received.has(&"invite") and page._pending.has(second)), "Reinvite")
+	wire.request(A.DECLINE, page.state.code)
+	check(await _wait(func() -> bool: return page._pending.is_empty() and page._status.contains("từ chối")), "Decline reaches host")
+	received.clear()
+	_press("Mời   ·   Hải Nam")
+	check(await _wait(func() -> bool: return received.has(&"invite") and page._pending.has(second)), "Another invite")
+	wire.request(A.BUSY, "", 1)
+	check(await _wait(func() -> bool: return received.has(&"revoke") and page._pending.is_empty()), "Starting another game revokes pending invite")
+	wire.request(A.BUSY, "", 0)
+	received.clear()
+	flow._request(A.INVITE, "", second)
+	check(await _wait(func() -> bool: return received.has(&"invite")), "Available again")
 	var inbox := MeetInbox.new()
 	inbox.receive_pingpong(received.invite)
 	check_eq(inbox.next_card().match_code, page.state.code, "Card carries the right code")
@@ -236,6 +288,10 @@ func _guest_ui() -> void:
 		check(false, "Shell invitation received")
 		return
 	check(shell.invite_card.text().contains("bóng bàn"), "Table tennis invite in shared inbox")
+	(shell.invite_card.get_node("%Decline") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return table.invitations.is_empty()), "Decline sent by guest shell")
+	wire.request(A.INVITE, "", server.login.account_of(host_id))
+	check(await _wait(func() -> bool: return shell.invite_card.mode == InviteCard.Mode.INVITE), "New invitation after decline")
 	(shell.invite_card.get_node("%Accept") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return flow.screen is PingpongLobby and not flow.screen.state.is_empty()), "Card opens remote lobby")
 	wire.request(A.READY, "", 1)
@@ -327,8 +383,11 @@ func _expiry_and_block() -> void:
 	var table := matches.match_of(host_id)
 	check_eq(table.invitations.get(peer), now[0] + 120, "Invitation has a two minute limit")
 	now[0] += 121
+	check(await _wait(func() -> bool: return page._status.contains("hết hạn")), "Host learns invite expired")
+	check(table.invitations.is_empty(), "Server removes expired invitations")
+	calls.clear()
 	other.request(A.ACCEPT, page.state.code)
-	check(await _wait(func() -> bool: return calls.size() >= 2), "Expired invitation answered")
+	check(await _wait(func() -> bool: return not calls.is_empty()), "Expired invitation answered")
 	check(matches.match_of(peer) == null, "Expired invite cannot join a valid code")
 	server.moderation.block(peer, host_id)
 	check(not table.invitations.has(peer), "Block by recipient revokes invitation")
