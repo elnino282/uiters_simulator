@@ -291,8 +291,11 @@ func _test_server() -> void:
 
 	net_c.send_chat("mua acc giá rẻ")
 	check(await _wait(func() -> bool: return a_chat.size() == 3), "C says something")
+	var told: Array[int] = []
+	server.moderation.report_saved = func(reason: int) -> void: told.append(reason)
 	net_a.friends.report(peer_c, ModerationRules.Reason.SPAM)
 	check(await _wait(func() -> bool: return a_events.any(func(e: Array) -> bool: return e == ["reported", "Chi"])), "A reports C and is thanked")
+	check_eq(told, [ModerationRules.Reason.SPAM] as Array[int], "The new report is told to the Discord feed (PD-116)")
 	var reports := server.accounts.reports()
 	check(reports.size() == 1 and str(reports[0].target_name) == "Chi" and int(reports[0].reason) == ModerationRules.Reason.SPAM,
 			"The report is saved against C, for spam")
@@ -350,6 +353,7 @@ func _test_server() -> void:
 			check(await _wait(func() -> bool: return a_chat.any(func(e: Array) -> bool: return e[2] == "câu hai")), "B says more")
 	var rows: Array = pair_rows.call()
 	check_eq(rows.size(), 1, "Ten reports of B in five minutes make one row")
+	check_eq(told.size(), 2, "and are told once: a report that joins an open row is not a new one")
 	check(not rows.is_empty() and str(rows[0].context_json).contains("câu một") and str(rows[0].context_json).contains("câu hai"),
 			"which keeps the chat of the first report and takes the later lines")
 	var kept_lines: Array = JSON.parse_string(str(rows[0].context_json)) if not rows.is_empty() else []

@@ -10,6 +10,8 @@ extends RefCounted
 ## from the environment, never from the command line, where `ps` would show the secret: DISCORD_LINK_ENABLED ("1"
 ## turns it on), DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, and for Huy hiệu Discord (PD-107)
 ## DISCORD_TOKEN_KEY (32 random bytes, base64: without it linking works and the badges stay off).
+## The server's own posts (PD-116): DISCORD_FEED_WEBHOOK_URL (weekly leaderboard) and DISCORD_MOD_WEBHOOK_URL (notice
+## of new reports), each optional.
 
 const SETTING := "uiters/network/server_url"
 const DEFAULT_URL := "ws://127.0.0.1:9080"
@@ -26,7 +28,7 @@ const CLIENT_ID_DEV_SETTING := "uiters/auth/google_client_id_dev"
 ## The permanent invite to the UITERS Community Discord server. Public.
 const DISCORD_INVITE_SETTING := "uiters/community/discord_invite_url"
 const DISCORD_ENV := ["DISCORD_LINK_ENABLED", "DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_REDIRECT_URI",
-		"DISCORD_TOKEN_KEY"]
+		"DISCORD_TOKEN_KEY", "DISCORD_FEED_WEBHOOK_URL", "DISCORD_MOD_WEBHOOK_URL"]
 
 
 ## The server URL for this run.
@@ -145,6 +147,16 @@ static func discord_config(env: Dictionary, is_release: bool = OS.has_feature("t
 		out.reason = "DISCORD_REDIRECT_URI must be an https URL without a query (http://localhost only in debug builds)"
 	else:
 		out.enabled = true
+	return out
+
+
+## The webhooks of the server's own posts (`env` as discord_env() returns it): {feed_url, mod_url}, each "" when the
+## value is missing or is not a Discord webhook URL.
+static func discord_feed_config(env: Dictionary) -> Dictionary:
+	var out := {}
+	for pair: Array in [["feed_url", "DISCORD_FEED_WEBHOOK_URL"], ["mod_url", "DISCORD_MOD_WEBHOOK_URL"]]:
+		var url := str(env.get(pair[1], "")).strip_edges()
+		out[pair[0]] = url if DiscordFeedRules.is_webhook_url(url) else ""
 	return out
 
 

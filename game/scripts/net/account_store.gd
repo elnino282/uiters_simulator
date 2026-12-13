@@ -467,6 +467,22 @@ func board(game: String, since: int, limit: int, song_id: String = "") -> Array[
 	return out
 
 
+## board() for the rounds from `since` up to (not including) `until`: a week that has ended (ServerDiscordFeed).
+func board_between(game: String, since: int, until: int, limit: int, song_id: String = "") -> Array[Dictionary]:
+	var rows := _select("""WITH best AS (SELECT player_id, MAX(score) AS score FROM scores
+			WHERE game = ? AND song_id = ? AND created_at >= ? AND created_at < ? GROUP BY player_id)
+		SELECT b.player_id AS player_id, p.name AS name, b.score AS score, MIN(s.created_at) AS first
+		FROM best b JOIN scores s ON s.player_id = b.player_id AND s.game = ? AND s.song_id = ? AND s.created_at >= ?
+			AND s.created_at < ? AND s.score = b.score
+		JOIN players p ON p.id = b.player_id
+		GROUP BY b.player_id ORDER BY score DESC, first ASC, b.player_id ASC LIMIT ?""",
+			[game, song_id, since, until, game, song_id, since, until, limit])
+	var out: Array[Dictionary] = []
+	for row: Dictionary in rows:
+		out.append({"player_id": int(row.player_id), "name": str(row.name), "score": int(row.score)})
+	return out
+
+
 ## One ordering for both the visible rows and the current player's position.
 func hotseat_board(player: int, since: int, until: int, limit: int) -> Dictionary:
 	var rows := _select("""WITH candidates AS (
@@ -954,6 +970,18 @@ func transaction(work: Callable) -> bool:
 	if not ok:
 		_exec("ROLLBACK")
 	return ok
+
+
+## A value the server keeps between runs in `meta` (ServerDiscordFeed's last posted week), "" if none. Not for
+## `schema_version`, which only open() and the migrations write.
+func meta_get(key: String) -> String:
+	var rows := _select("SELECT value FROM meta WHERE key = ?", [key])
+	return str(rows[0].value) if not rows.is_empty() else ""
+
+
+func meta_set(key: String, value: String) -> bool:
+	return key != "schema_version" and _write("meta " + key,
+			"INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [key, value])
 
 
 func _exec(sql: String, bindings: Array = []) -> bool:
