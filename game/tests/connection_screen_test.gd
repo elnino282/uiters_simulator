@@ -82,6 +82,18 @@ func _test_view() -> void:
 	check(retry.disabled and offline.disabled and screen.status_text() == ConnectionScreen.WAITING, "and the buttons wait while it connects")
 	screen.open(NetClient.LOST_TEXT)
 	check(screen.title_text() == NetClient.LOST_TEXT and not retry.disabled and screen.status_text() == "", "Opening again shows the new reason and frees the buttons")
+	# A build older than the server (PD-082): the page is loaded again, an installed app downloads the new build.
+	for app: bool in [false, true]:
+		screen.app_update = app
+		screen.open(NetClient.OUTDATED_TEXT, true, true)
+		await ticks(2)
+		var wanted := ConnectionScreen.UPDATE if app else ConnectionScreen.RELOAD
+		check(retry.text == wanted and text_width(wanted, true) <= retry.size.x - 16.0, "An old build's button fits: " + wanted)
+		check((screen.get_node("%Body") as Label).text == (ConnectionScreen.UPDATE_BODY if app else ConnectionScreen.RELOAD_BODY)
+				and (screen.get_node("%Body") as Label).get_line_count() <= 3, "and its explanation is three rows at most: " + wanted)
+		check(text_width(NetClient.OUTDATED_TEXT, true) <= 272.0, "under a title of one row")
+	screen.app_update = false
+	screen.open(NetClient.LOST_TEXT)
 	offline.pressed.emit()
 	check_eq(offlines.size(), 1, "Xem thử trường asks once")
 	screen.close()

@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://uiters.vinci-048.tech"><b>Play now</b></a> ·
+  <a href="https://github.com/elnino282/uiters_simulator/releases/latest">Android app (APK)</a> ·
   <a href="https://youtu.be/p2MLtlFORmw">Watch the trailer</a> ·
   <a href="docs/README.md">Documentation</a>
 </p>

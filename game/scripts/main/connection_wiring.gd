@@ -23,12 +23,22 @@ const RETRY_DELAYS: Array[float] = [1.0, 2.0, 4.0, 8.0, 15.0, 30.0, 30.0, 30.0]
 ## closed on its side, NET-01 and NET-13): the login is tried again every LOGIN_DELAY, for as long as RETRY_DELAYS.
 const LOGIN_TRIES := 60
 const LOGIN_DELAY := 2.0
+## Where an installed app gets the newest build: android/publish.sh uploads every release's APK under this name.
+const ANDROID_UPDATE_URL := "https://github.com/elnino282/uiters_simulator/releases/latest/download/uiters-simulator.apk"
 
 var net: NetClient
 var screen: ConnectionScreen
 var modes: ModeController
 ## RETRY_DELAYS (tests shorten it).
 var delays: Array[float] = RETRY_DELAYS.duplicate()
+## Set in an installed app (the shell, on Android): the button of a build older than the server (PD-082) opens this
+## download instead of connecting again, which could only fail the same way. The Web build loads its page again.
+var update_url: String = "":
+	set(value):
+		update_url = value
+		screen.app_update = not value.is_empty()
+## Opens `update_url` (tests count the calls instead).
+var open_url: Callable = OS.shell_open
 ## True while this screen, not the login or room screen, is what holds MENU.
 var _holds_menu: bool = false
 var _starting: bool = false
@@ -168,11 +178,16 @@ func _later(seconds: float, action: Callable) -> void:
 			action.call())
 
 
-## Thử lại connects again; for an old build on the Web it loads the page again, which brings the new build. A session
-## that can still be picked up is, as after a lost connection: the same room, floor and place.
+## Thử lại connects again; for an old build on the Web it loads the page again, which brings the new build, and in an
+## installed app it opens the new build's download (`update_url`). A session that can still be picked up is, as after
+## a lost connection: the same room, floor and place.
 func _on_retry() -> void:
 	if net.outdated and OS.has_feature("web"):
 		JavaScriptBridge.eval("window.location.reload()")
+		return
+	if net.outdated and not update_url.is_empty():
+		open_url.call(update_url)
+		screen.set_busy(false)
 		return
 	if net.can_resume():
 		_begin_resume()

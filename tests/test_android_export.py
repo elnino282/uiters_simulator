@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,6 +76,39 @@ class AndroidExportTests(unittest.TestCase):
         # The saved session must not leave the phone in a backup.
         self.assertEqual(options.get("user_data_backup/allow"), "false")
         self.assertFalse([key for key in options if key.startswith("keystore/")])
+
+    def test_presets_name_the_same_app_version(self) -> None:
+        # android/publish.sh tags a release android-v<version/name>; Android installs over an app only a version/code
+        # that is not lower. Both presets build the same package, so they carry the same numbers.
+        text = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+        _, debug = _read_android_preset_sections(text)
+        _, hosted = _read_android_preset_sections(text, 5)
+        self.assertRegex(hosted.get("version/code", ""), r"^[1-9][0-9]*$")
+        self.assertRegex(hosted.get("version/name", ""), r'^"[0-9]+\.[0-9]+\.[0-9]+"$')
+        self.assertEqual(debug.get("version/code"), hosted.get("version/code"))
+        self.assertEqual(debug.get("version/name"), hosted.get("version/name"))
+
+    def test_hosted_apk_compresses_the_engine_library(self) -> None:
+        # The engine library is four fifths of the APK when stored as it is: 87 MB to download instead of about 40.
+        text = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+        _, hosted = _read_android_preset_sections(text, 5)
+        self.assertEqual(hosted.get("gradle_build/compress_native_libraries"), "true")
+
+    def test_release_scripts_agree_with_the_game(self) -> None:
+        for name in ("build.sh", "publish.sh"):
+            script = ROOT / "android" / name
+            self.assertEqual(subprocess.run(["bash", "-n", str(script)], capture_output=True).returncode, 0, name)
+        publish = (ROOT / "android/publish.sh").read_text(encoding="utf-8")
+        asset = re.search(r'^ASSET="([^"]+)"$', publish, re.M)
+        self.assertIsNotNone(asset)
+        # The game's "Tải bản mới" opens the asset the script uploads, in the repository the script publishes to.
+        wiring = (ROOT / "game/scripts/main/connection_wiring.gd").read_text(encoding="utf-8")
+        self.assertIn(
+            f'const ANDROID_UPDATE_URL := "https://github.com/elnino282/uiters_simulator/releases/latest/download/{asset.group(1)}"',
+            wiring,
+        )
+        # Without an output of this build the script publishes nothing.
+        self.assertIn('rm -f "$OUT" "$OUT.build"', (ROOT / "android/build.sh").read_text(encoding="utf-8"))
 
     def test_plugin_library_versions_agree(self) -> None:
         coordinate = re.compile(r"""["']((?:androidx\.credentials|com\.google\.android)[\w.\-]*:[\w\-]+:[\w.\-]+)["']""")
