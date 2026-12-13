@@ -122,7 +122,7 @@ func _ready() -> void:
 	PixelScale.apply(get_window())
 	MobilePlatform.configure_back_handling(get_tree())
 	if OS.has_feature("web"):
-		_match_link = PingpongLobby.code_from_fragment(str(JavaScriptBridge.eval("window.location.hash", true)))
+		_match_link = MatchLobby.code_from_fragment(str(JavaScriptBridge.eval("window.location.hash", true)))
 	level_host.level_loaded.connect(_on_level_loaded)
 	# PERF-06: the login screen hides the whole view, so the level under it is neither drawn nor run (a new level too).
 	login_screen.visibility_changed.connect(_cover_under_login)
@@ -186,7 +186,7 @@ func _ready() -> void:
 	menu_pages.friends.wardrobe = wardrobe_screen
 	menu_pages.friends.page.match_code_requested.connect(func() -> void:
 		menu.close()
-		_join_table_tennis.call_deferred(""))
+		_join_private_match.call_deferred(""))
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
 	online.bind_connection(connection)
@@ -212,10 +212,10 @@ func _ready() -> void:
 			if gameplay.allow_student_activity():
 				minigames.basketball.versus.accept_invite(court, match_mode))
 		minigames.basketball.versus.invited.connect(meet.receive_match)
-		minigames.pingpong.invitation.connect(meet.inbox.receive_pingpong)
-		minigames.pingpong.revoked.connect(meet.inbox.revoke_pingpong)
-		meet.pingpong_requested.connect(_join_table_tennis)
-		meet.pingpong_declined.connect(minigames.pingpong.decline)
+		minigames.lobbies.invitation.connect(meet.inbox.receive_private_match)
+		minigames.lobbies.revoked.connect(meet.inbox.revoke_private_match)
+		meet.private_match_requested.connect(_join_private_match)
+		meet.private_match_declined.connect(minigames.lobbies.decline)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
@@ -273,7 +273,7 @@ func _process(_delta: float) -> void:
 		if not gameplay.allow_student_activity():
 			_waiting_for_card = true
 			return
-		minigames.pingpong.join_from_menu("", _match_link)
+		minigames.lobbies.join_from_menu("", _match_link)
 		_match_link = ""
 		if OS.has_feature("web"):
 			JavaScriptBridge.eval("history.replaceState(history.state, '', location.pathname + location.search)", true)
@@ -609,6 +609,6 @@ func _match_audio() -> CampusAudio.Situation:
 	return CampusAudio.Situation.MINIGAME
 
 
-func _join_table_tennis(code: String) -> void:
+func _join_private_match(code: String) -> void:
 	if gameplay.allow_student_activity():
-		minigames.pingpong.join_from_menu(code)
+		minigames.lobbies.join_from_menu(code)

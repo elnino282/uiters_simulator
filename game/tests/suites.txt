@@ -86,6 +86,7 @@ suite | 3 | --fixed-fps 60 --script res://tests/pingpong_prototype_test.gd | Tab
 suite | 3 | --fixed-fps 60 --script res://tests/pingpong_campus_test.gd | Table tennis on campus (table entries, menus, controls page, match with both heads, pause, result, saving, server score, a real server saves the round and pays ĐRL; PD-104)
 suite | 3 | --script res://tests/pingpong_netcode_test.gd | Table tennis netcode (two predictive clients, delayed bursts, service limits, seat hold, PD-114)
 suite | 10 | --fixed-fps 60 --script res://tests/pingpong_online_test.gd | Table tennis online (cross-room code, friends, races, shell, persistence, reconnect, PD-114)
+suite | 8 | --fixed-fps 60 --script res://tests/match_lobbies_test.gd | Shared 1v1 lobbies (private matches, court locks, rematch, reconnect, ranked play and per-sport Elo, PD-115)
 suite | 2 | --fixed-fps 60 --script res://tests/game_feel_test.gd | Shared game feel (tier values, hit-stop cap, trauma decay and squared curve, lean, less motion, streak pitch reset, rally particles, Music duck, skippable banner, pool, table tennis and classroom event map)
 suite | 1 | --script res://tests/basketball_core_test.gd | Basketball core (G6a; the server's replay of a round's throws, SEC-H2)
 suite | 1 | --script res://tests/shot_camera_test.gd | Ném bóng camera (G6a)

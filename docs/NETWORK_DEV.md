@@ -274,7 +274,7 @@ notes and NPC match checks.
 1. Server: `godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login`
 2. Two client windows: `godot --path game`. Each window logs in with a different name and joins the room UIT.
    To try a slow connection, add `-- --net-lag-ms 200` (100 ms each way) to one or both windows; try 100 to 200.
-3. Both walk to the basketball court behind Tòa C and press E → Chơi Đối kháng → Bạn bè 1v1. The first to join hosts
+3. Both walk to the basketball court behind Tòa C and press E → Chơi Đối kháng → Đấu tại sân. The first to join hosts
    the match.
 4. Both press Sẵn sàng and the host presses Bắt đầu. A match lasts 60 seconds; a tie plays a 15-second overtime,
    repeated until one side leads (`match_seconds`, `overtime_seconds` in `MatchParams`).
@@ -294,13 +294,13 @@ notes and NPC match checks.
 8. Dropping out: close one window during a match; an NPC plays in its place. Reopen it within 30 seconds, log in with
    the same name and join the room UIT: the player is put back into the match. After 30 seconds that player loses and
    the Elo changes. When both windows drop and neither comes back, the match is cancelled with no Elo change.
-9. A third player at the court who picks Bạn bè 1v1 while a match is on gets a notice and watches.
+9. A third player at the court who picks Đấu tại sân while a match is on gets a notice and watches.
 
 ### 5b. Online badminton on one machine (PD-101)
 
 1. Server and two client windows as in steps 1 and 2 above (two different names, both in the room UIT;
    `-- --net-lag-ms 100` or `200` on a window to try a slow connection).
-2. Both walk to the same badminton court area west of Tòa B and press E at its sign → Bạn bè 1v1. The first to come
+2. Both walk to the same badminton court area west of Tòa B and press E at its sign → Giao hữu. The first to come
    plays the left half and hosts; the second joins the same lobby and plays the right half. One player alone cannot
    start: there is no computer seat.
 3. Both press Sẵn sàng and the host presses Bắt đầu. After the 3-2-1 the server's pick serves (the swing key; hold
@@ -322,7 +322,7 @@ notes and NPC match checks.
    seconds (`ServerBadmintonMatches.MISSED_SECONDS`) and sends it (`ended`, marked `missed`) when the account is back
    in the same room: the card "Trận đã kết thúc" then reads "Bạn bị xử thua vì mất kết nối". Without it (too late,
    another room) the card keeps "lúc bạn mất kết nối".
-8. A third player at that court who picks Bạn bè 1v1 during the match is told "Sân đang có trận".
+8. A third player at that court who picks Giao hữu during the match is told "Sân đang có trận".
 
 ### 5c. Online pool on one machine (PD-103)
 
@@ -330,7 +330,7 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
 
 1. Server and two client windows as in steps 1 and 2 of section 5 (two different names, both in the room UIT;
    `-- --net-lag-ms 100` or `200` on a window to try a slow connection).
-2. Both go into Tòa A, up to floor 2, to the same pool table of the game hall, and press E → Bạn bè 1v1. The first to
+2. Both go into Tòa A, up to floor 2, to the same pool table of the game hall, and press E → Giao hữu. The first to
    come hosts; the second joins the same lobby. One player alone cannot start: there is no computer seat.
 3. Both press Sẵn sàng and the host presses Bắt đầu. The host breaks, cue ball in hand behind the head string; each
    shot has 30 seconds.
@@ -347,7 +347,7 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
    within 45 seconds, log in with the same name and join the room UIT: the match is on screen again with the table as
    it stands. After 45 seconds the absent player has lost. With both windows gone until then, the match is dropped and
    not saved. Esc → Rời trận is a loss at once.
-7. A third player at that table who picks Bạn bè 1v1 during the match is told "Bàn đang có trận".
+7. A third player at that table who picks Giao hữu during the match is told "Bàn đang có trận".
 
 **Does the browser simulate pool as the server does? (QA-03)** Two measures, both read-only:
 - **The hash.** `PoolSimHash` runs 100 breaks from a fixed seed and hashes every table at rest. Print it with
@@ -361,32 +361,30 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
   were of a tick this window had already run, C of them moved a ball more than 1 px (or in or out of a pocket). Play
   a few shots with `-- --net-lag-ms 150` on a window against a Linux server: C stays 0 where the hashes agree.
 
-### 5d. Private table tennis across campus rooms (PD-114)
+### 5d. Shared private games and ranked courts (PD-115)
 
-Use protocol 28 on the server and both clients. Older clients should be prompted to reload before any game RPC.
-Start the local server and two clients as in sections 1 and 2. Use different accounts, one on UIT and one in a private
-campus room. The host must be at a table on Tòa A floor 2. Choose **Bạn bè 1v1 → Tạo trận riêng**. On the other
-client use **Bạn bè → Nhập mã trận**, or accept an invitation from a friend. Ready both seats and start as host.
-Check the two views, disconnect and rejoin with the same account within 30 seconds, then play again with the
-first serve reversed. Both campus codes and positions should stay unchanged.
+Use protocol 29 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
+Keep one account in UIT and one in a private campus room. At any of the four sports, open the shared online
+page (Bạn bè 1v1 for table tennis, the bottom button for the other sports), then Tạo trận riêng. On the other
+client use Bạn bè → Nhập mã trận, or accept a friend's invitation. Ready both seats and start as host.
+Verify that room codes and positions stay unchanged. Drop and reconnect as the same account within 45 seconds
+for pool or 30 seconds for the other sports. Finish, then have both players request a rematch within 60 seconds.
 
-The channel is `NetLobby/Pingpong`. The server keys private codes separately from room codes. Only match participants
-receive snapshots. Inputs carry round, sequence, simulation tick and packed paddle. The server keeps the latest two
-samples per seat and acknowledges the last one applied. It sends snapshots at 20 Hz plus immediate updates for
-contacts, points, drops and the end of countdowns. The HUD estimates input acknowledgement delay from sequence
-numbers at 60 Hz. It warns at 150 ms or after more than 12 ticks without a snapshot.
+Web links use `#match=CODE` and omit query parameters. The parser also accepts `#pingpong=CODE`.
+Use a hosted build with the same backend on both devices. A development-only `?server=` override is not
+forwarded. Rotate the code to invalidate shared links. Cancelling an invitation only revokes its acceptance.
 
-The appended actions `DECLINE`, `CANCEL` and `BUSY` use the existing request RPC. Protocol 28 and its RPC fingerprint
-stay unchanged. Older builds lack the new invitation feedback. Both clients and the server need these changes for
-the full flow. The Web link uses `#pingpong=CODE` on the game page and omits query parameters. Use a hosted build
-with the same backend on both devices. A development-only `?server=` override will not be forwarded. A link grants
-the same access as typing the code. Cancelling an invitation only invalidates its acceptance, so rotate the code
-to invalidate shared links.
+For ranked games, both players must select Xếp hạng at the same court in the same campus room. Basketball
+retains its regular Đấu tại sân lobby, including in-room invites and spectators. Check the per-game top five
+and each account's rank. Private codes, links and cross-room invitations always lead to unrated games.
 
-For local regression run
-`python3 tools/run_godot_suites.py --godot <editor> --only pingpong_online --only pingpong_netcode --only net_protocol`.
-The socket test uses two clients and a contender. The deterministic network test adds jitter and batches to the
-30, 80, 150 and 250 ms RTT scenarios. Check real browser latency separately.
+`NetLobby/Matches` handles seating, invitations, votes, boards and table-tennis traffic. Table-tennis inputs
+carry round, sequence, simulation tick and packed paddle. Snapshots go out at 20 Hz and on contacts, points,
+drops and countdown completion. The HUD warns at 150 ms or after 12 ticks without a snapshot. The other
+three sports use their existing NetMatch inputs and snapshots, routed only to their two seats for private games.
+
+Run `python3 tools/run_godot_suites.py --godot <editor> --only match_lobbies --only pingpong_online --only netcode_test --only net_protocol`.
+The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks. Check real browser latency separately.
 
 ## 6. Menu and friends on one machine (G10)
 
@@ -467,7 +465,7 @@ The socket test uses two clients and a contender. The deterministic network test
 
 ## 10. Bench seats (PD-087)
 
-Run both clients and the local server on protocol 28. An older build must prompt for a reload during the handshake.
+Run both clients and the local server on protocol 29. An older build must prompt for a reload during the handshake.
 
 1. In UIT, walk both players to the same end of a bench in front of Tòa A. Press **E** or tap “Ngồi” together.
    Exactly one player sits. The other receives a notice and can sit at the other end. Chat and check both bubbles.
@@ -540,6 +538,6 @@ Troubleshooting:
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 28 (PD-082): reload the page |
+| The game asks to reload for a new version | An older Web build against protocol 29 (PD-082): reload the page |
 | No Huy hiệu Discord row | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | Bật ends on "Đường dẫn liên kết không hợp lệ" with `error=invalid_scope` in the address | The `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

@@ -1,10 +1,11 @@
-class_name ServerPingpongMatches
+class_name ServerMatchLobbies
 extends RefCounted
-## PD-114. The table belongs to the host's room. Only its two peers receive state.
-signal match_saved(match_id: int, players: Array)
+## PD-115. The table belongs to the host's room. Only its two peers receive state.
+signal match_saved(match_id: int, players: Array, reward_game: String)
 
-const A = NetPingpong.Action
-const GAME := "pingpong"
+const A = NetMatchLobby.Action
+const PLACES := {NetMatchLobby.PP: PingpongScoreGame.GAME, NetMatchLobby.POOL: PoolScoreGame.GAME,
+		NetMatchLobby.BADMINTON: BadmintonScoreGame.GAME, NetMatchLobby.BASKETBALL: ShootoutRules.GAME_ID}
 const MODE := "friend_1v1"
 const EXPIRED := "Mã trận không còn hiệu lực"
 const BUSY := "Bạn đang ở một trận khác"
@@ -12,6 +13,12 @@ const WAIT := 300
 const VOTE := 60
 
 class Table:
+	var game: String
+	var ranked := false
+	var local := false
+	var round_id := 0
+	var first := 0
+	var pair: ServerCourtPair
 	var room: String
 	var court: String
 	var code: String
@@ -26,7 +33,7 @@ class Table:
 	var started: int
 	var ended := false
 
-var channel: NetPingpong
+var channel: NetMatchLobby
 var login: ServerLogin
 var accounts: AccountStore
 var scores: ServerScores
@@ -35,6 +42,8 @@ var name_of: Callable
 var blocked: Callable
 var banned: Callable
 var occupied: Callable
+var court_busy: Callable
+var may_query: Callable
 var paused := false
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _limit := RateLimit.new(1.0, 8.0)
@@ -47,7 +56,7 @@ var _busy: Dictionary[int, bool] = {}
 var _checked_at := 0
 
 
-func _init(net: NetPingpong, auth: ServerLogin, store: AccountStore, places: ServerScores,
+func _init(net: NetMatchLobby, auth: ServerLogin, store: AccountStore, places: ServerScores,
 		room: Callable, display_name: Callable) -> void:
 	channel = net
 	login = auth
@@ -70,13 +79,13 @@ func is_busy(peer: int) -> bool:
 
 func busy_for_invite(host: int, peer: int) -> bool:
 	var t := match_of(host)
-	return t != null and t.play == null and t.peers.size() == 1 and (str(room_of.call(peer)).is_empty() or is_busy(peer))
+	return t != null and not t.local and t.round_id == 0 and t.peers.size() == 1 and (str(room_of.call(peer)).is_empty() or is_busy(peer))
 
 
 func playing() -> int:
 	var count := 0
 	for t in _tables:
-		if t.play != null and not t.ended:
+		if t.round_id != 0 and not t.ended:
 			count += 1
 	return count
 
@@ -85,7 +94,7 @@ func _notice(peer: int, text: String) -> void:
 	channel.deliver(peer, &"notice", {"text": text})
 
 
-func request(peer: int, action: int, value: String, target: int) -> void:
+func request(peer: int, action: int, value: String, target: int, game: String) -> void:
 	var account := login.account_of(peer)
 	if account == 0 or str(room_of.call(peer)).is_empty():
 		return
@@ -109,17 +118,23 @@ func request(peer: int, action: int, value: String, target: int) -> void:
 		return
 	var t := match_of(peer)
 	var now := int(clock.call())
-	if t != null and (t.play == null or t.ended) and t.expires <= now:
+	if t != null and (t.round_id == 0 or t.ended) and t.expires <= now:
 		_close(t, EXPIRED)
 		return
-	if paused and action in [A.CREATE, A.JOIN, A.ACCEPT, A.START, A.REMATCH]:
+	if action == A.BOARD:
+		if may_query.call(peer):
+			channel.deliver(peer, &"board", ServerRatings.board(accounts, account, game).merged({"game": game}))
+		else:
+			_notice(peer, "Chờ một chút rồi thử lại")
+		return
+	if paused and action in [A.CREATE, A.LOCAL, A.RANKED, A.JOIN, A.ACCEPT, A.START, A.REMATCH]:
 		_notice(peer, "Máy chủ sắp bảo trì")
 		return
-	if action in [A.CREATE, A.JOIN, A.ACCEPT]:
-		if t != null or occupied.call(peer) or _held(account):
+	if action in [A.CREATE, A.LOCAL, A.RANKED, A.JOIN, A.ACCEPT]:
+		if t != null or occupied.call(peer) or held(account):
 			_notice(peer, BUSY)
-		elif action == A.CREATE:
-			_create(peer, value)
+		elif action in [A.CREATE, A.LOCAL, A.RANKED]:
+			_open(peer, game, value, action)
 		else:
 			_join(peer, value, action == A.ACCEPT)
 		return
@@ -132,16 +147,18 @@ func request(peer: int, action: int, value: String, target: int) -> void:
 		elif action == A.REMATCH:
 			t.ready[seat] = true
 			if t.ready.all(func(on: bool) -> bool: return on):
-				_start(t, 1 - t.play.game.first_server)
+				_start(t, 1 - t.first)
 			else:
 				_notice(peer, "Đã đề nghị đấu lại · Chờ đối thủ")
 				_notice(t.peers[1 - seat], "Đối thủ muốn đấu lại")
 		return
-	if t.play != null:
+	if t.round_id != 0:
 		return
 	if action == A.READY:
 		t.ready[seat] = target == 1
 	elif seat != 0:
+		return
+	elif t.local and action != A.START:
 		return
 	elif action == A.CANCEL and value == t.code:
 		_end_invite(t, login.peer_of(target), "cancelled")
@@ -166,27 +183,59 @@ func request(peer: int, action: int, value: String, target: int) -> void:
 
 
 ## A queued request on a replacement connection can precede its room-ready message.
-func _held(account: int) -> bool:
+func held(account: int) -> bool:
 	for t in _tables:
 		if account in t.ids:
 			return true
 	return false
 
 
-func _create(peer: int, court: String) -> void:
+func at(game: String, room: String, court: String) -> Table:
+	for t in _tables:
+		if t.room == room and t.court == court and t.game == game:
+			return t
+	return null
+
+
+func _near(peer: int, game: String, court: String) -> bool:
 	var node := scores._node(peer)
-	if node == null or not PingpongScoreGame.PLACES.is_at_level(StringName(court), node.level_id, node.net_position):
-		_notice(peer, "Hãy tới bàn bóng bàn ở Tòa A tầng 2")
+	return node != null and scores.games[PLACES[game]].is_at(node, court)
+
+
+func _open(peer: int, game: String, court: String, action: int) -> void:
+	if not _near(peer, game, court):
+		_notice(peer, "Hãy tới đúng sân hoặc bàn để chơi")
 		return
-	for other in _tables:
-		if other.court == court and other.room == room_of.call(peer):
-			_notice(peer, "Bàn đang có người chơi")
-			return
-	var t := Table.new()
-	t.room = room_of.call(peer)
+	# Basketball's existing court flow already runs its ranked games.
+	var ranked := action == A.RANKED
+	var local := action != A.CREATE
+	if ranked and game == NetMatchLobby.BASKETBALL:
+		_notice(peer, "Chọn đấu tại sân bóng rổ để tính Elo")
+		return
+	var room: String = room_of.call(peer)
+	var t := at(game, room, court)
+	var now := int(clock.call())
+	if t != null and (t.ended or t.round_id == 0) and t.expires <= now:
+		_close(t, EXPIRED)
+		t = null
+	if t != null or court_busy.call(game, room, court):
+		if t != null and local and t.local and t.ranked == ranked and t.round_id == 0 and t.peers.size() == 1 \
+				and not blocked.call(peer, t.peers[0]):
+			_sit(t, peer)
+		else:
+			_notice(peer, "Sân hoặc bàn này đang bận")
+		return
+	t = Table.new()
+	t.game = game
+	t.ranked = ranked
+	t.local = local
+	t.room = room
 	t.court = court
 	_tables.append(t)
-	_rotate(t)
+	if local:
+		t.expires = now + WAIT
+	else:
+		_rotate(t)
 	_sit(t, peer)
 
 
@@ -217,7 +266,8 @@ func _sit(t: Table, peer: int) -> void:
 
 func _lobby(t: Table) -> void:
 	for seat in t.peers.size():
-		channel.deliver(t.peers[seat], &"lobby", {"seat": seat, "code": t.code, "court": t.court,
+		channel.deliver(t.peers[seat], &"lobby", {"game": t.game, "local": t.local, "rated": t.ranked,
+				"seat": seat, "code": t.code, "court": t.court,
 				"names": t.names, "ready": t.ready, "seconds": t.expires - int(clock.call())})
 
 
@@ -237,7 +287,7 @@ func _invite(t: Table, account: int) -> void:
 		return
 	var now := int(clock.call())
 	t.invitations[peer] = mini(now + 120, t.expires)
-	channel.deliver(peer, &"invite", {"from": host, "name": t.names[0], "code": t.code, "seconds": t.invitations[peer] - now})
+	channel.deliver(peer, &"invite", {"game": t.game, "from": host, "name": t.names[0], "code": t.code, "seconds": t.invitations[peer] - now})
 	_status(t, peer, "pending")
 
 
@@ -270,7 +320,7 @@ func cut(a: int, b: int) -> void:
 	if t == null:
 		return
 	_end_invite(t, b, "cancelled")
-	if b in t.peers and (t.play == null or t.ended):
+	if b in t.peers and (t.round_id == 0 or t.ended):
 		_close(t, EXPIRED)
 
 
@@ -285,15 +335,27 @@ func _rotate(t: Table) -> void:
 
 
 func _start(t: Table, first: int) -> void:
+	if t.local:
+		for peer in t.peers:
+			if room_of.call(peer) != t.room or not _near(peer, t.game, t.court):
+				_close(t, "Cả hai cần có mặt tại sân hoặc bàn")
+				return
 	_revoke(t)
 	_codes.erase(t.code)
 	t.code = ""
 	_round += 1
-	t.play = PingpongServerMatch.new(_round, first)
+	t.round_id = _round
+	t.first = first
 	t.started = int(clock.call())
 	t.ended = false
 	t.ready = [false, false]
-	_begin(t, false)
+	if t.game == NetMatchLobby.PP:
+		t.play = PingpongServerMatch.new(_round, first)
+		_begin(t, false)
+	else:
+		t.pair = ServerCourtPair.new(scores.lobby, room_of, t.game, t.ranked)
+		t.pair.finished.connect(_court_finished.bind(t.round_id))
+		t.pair.start(t.room, t.court, t.peers, t.ids, t.names, t.looks, t.first, t.round_id)
 
 
 func _begin(t: Table, resumed: bool) -> void:
@@ -316,15 +378,18 @@ func tick() -> void:
 	var check_invitations := _checked_at != now
 	_checked_at = now
 	for t: Table in _tables.duplicate():
-		if t.play == null or t.ended:
+		if t.round_id == 0 or t.ended:
 			if t.expires <= now:
 				_close(t, "Đã hết thời gian đấu lại" if t.ended else EXPIRED)
-			elif check_invitations:
+			elif check_invitations and not t.local:
 				for peer: int in t.invitations.keys():
 					if t.invitations[peer] <= now:
 						_end_invite(t, peer, "expired")
 					elif is_busy(peer):
 						_end_invite(t, peer, "busy")
+			continue
+		if t.pair != null:
+			t.pair.tick()
 			continue
 		t.play.step()
 		if t.play.cancelled:
@@ -343,18 +408,20 @@ func peer_left(peer: int, dropped: bool) -> void:
 	var t := match_of(peer)
 	if t == null:
 		return
-	if t.ended or (t.play == null and peer == t.peers[0]):
+	if t.ended or (t.round_id == 0 and peer == t.peers[0]):
 		_by_peer.erase(peer)
 		t.peers[t.peers.find(peer)] = 0
 		_close(t, "Đối thủ đã rời bàn")
-	elif t.play == null:
+	elif t.round_id == 0:
 		_remove_guest(t, "")
 		_lobby(t)
 	else:
 		var seat := t.peers.find(peer)
 		_by_peer.erase(peer)
 		t.peers[seat] = 0
-		if dropped:
+		if t.pair != null:
+			t.pair.depart(peer, dropped)
+		elif dropped:
 			t.play.drop(seat)
 		else:
 			t.play.forfeit(seat, "Đối thủ đã rời trận")
@@ -364,9 +431,12 @@ func peer_left(peer: int, dropped: bool) -> void:
 func member_ready(peer: int, account: int) -> void:
 	for t in _tables:
 		var seat := t.ids.find(account)
-		if seat >= 0 and t.play != null and not t.ended and t.peers[seat] == 0:
+		if seat >= 0 and t.round_id != 0 and not t.ended and t.peers[seat] == 0:
 			t.peers[seat] = peer
 			_by_peer[peer] = t
+			if t.pair != null:
+				t.pair.rejoin(peer, account)
+				return
 			t.play.resume(seat)
 			_begin(t, true)
 			return
@@ -394,26 +464,67 @@ func _close(t: Table, reason: String) -> void:
 				channel.deliver(peer, &"closed", {"text": reason})
 
 
+func court_input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array, game: String) -> void:
+	var t := match_of(peer)
+	if t != null and t.game == game and t.pair != null and not t.ended:
+		t.pair.input(peer, seq, tick_no, packed)
+
+
+func court_leave(peer: int, game: String) -> void:
+	var t := match_of(peer)
+	if t != null and t.game == game and t.pair != null:
+		peer_left(peer, false)
+
+
+func _court_finished(result: Dictionary, id: int) -> void:
+	for t in _tables:
+		if t.round_id == id and not t.ended:
+			if result.get("cancelled", false):
+				_close(t, "Trận đã hủy")
+			else:
+				_save(t, result)
+			return
+
+
 func _finish(t: Table) -> void:
-	t.ended = true
-	t.expires = int(clock.call()) + VOTE
 	var game := t.play.game
-	var rows: Array[Dictionary] = []
-	var players: Array = []
+	_save(t, {"winner": game.winner, "score": game.score, "stats": game.stats,
+			"reason": t.play.ending, "ticks": game.tick})
+
+
+func _save(t: Table, result: Dictionary) -> void:
+	t.ended = true
+	var now := int(clock.call())
+	t.expires = now + VOTE
+	var players: Array[Dictionary] = []
+	var rewards: Array = []
 	for i in 2:
-		var won := i == game.winner
-		rows.append({"player_id": t.ids[i], "team": i, "seat": i, "left": t.peers[i] == 0,
-				"rating_before": 0, "rating_after": 0, "won": won})
-		players.append({"peer_id": t.peers[i], "account_id": t.ids[i], "won": won})
-	var saved := accounts.record_match({"game": GAME, "mode": MODE, "room": t.room, "court": t.court,
-			"score_a": game.score[0], "score_b": game.score[1], "winner": game.winner, "rated": false,
-			"started_at": t.started, "ended_at": int(clock.call())}, rows)
+		var won := i == int(result.winner)
+		players.append({"account_id": t.ids[i], "team": i, "seat": i, "left": not won and t.peers[i] == 0})
+		rewards.append({"peer_id": t.peers[i], "account_id": t.ids[i], "won": won})
+	var saved := ServerRatings.save(accounts, t.game, {"mode": MODE, "room": t.room, "court": t.court,
+			"score": result.score, "winner": result.winner, "rated": t.ranked, "players": players}, t.started, now)
 	var rematch: bool = not t.peers.has(0) and not blocked.call(t.peers[0], t.peers[1])
+	# Only public result fields cross the wire. Never send the room code or account ids.
+	var common := {"winner": result.winner, "score": result.score, "stats": result.stats, "mode": MODE,
+			"saved": saved.id > 0, "rematch": rematch, "paired": true, "rated": t.ranked, "seconds": result.ticks / 60.0}
+	for field: String in ["reason", "ending", "groups", "longest_rally", "forfeit"]:
+		if result.has(field):
+			common[field] = result[field]
 	for i in 2:
-		if t.peers[i] != 0:
-			channel.deliver(t.peers[i], &"end", {"winner": game.winner, "score": game.score, "stats": game.stats,
-					"saved": saved > 0, "rematch": rematch, "reason": t.play.ending, "seconds": game.tick / 60.0})
-	if saved > 0:
-		match_saved.emit(saved, players)
+		var peer := t.peers[i]
+		if peer == 0:
+			continue
+		var data := common.merged({"my_team": i})
+		if saved.id > 0 and t.ranked:
+			var account := t.ids[i]
+			data.merge({"elo_before": saved.before[account], "elo_after": saved.after[account],
+					"board": ServerRatings.board(accounts, account, t.game).board})
+		if t.pair != null:
+			t.pair.deliver(peer, &"ended", [data])
+		else:
+			channel.deliver(peer, &"end", data)
+	if saved.id > 0:
+		match_saved.emit(saved.id, rewards, t.game if t.game == NetMatchLobby.BASKETBALL else PLACES[t.game])
 	if not rematch:
 		_close(t, "")

@@ -27,7 +27,11 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
   là điểm kết thúc hợp lệ (11 điểm hơn 2, hoặc chạm 21). Trận lưu được thì cộng ĐRL như các minigame khác; không tính
   Elo, không có bảng xếp hạng.
 
-### 1a. Bạn bè 1v1 (PD-114)
+### 1a. Bạn bè 1v1 (PD-114, PD-115)
+
+**Giao hữu tại bàn** và **Xếp hạng** yêu cầu cả hai chọn cùng chế độ, cùng bàn, cùng phòng campus.
+Chỉ Xếp hạng thay đổi Elo bóng bàn. **BXH Elo** hiện 5 người dẫn đầu và hạng của mình.
+Trận riêng dưới đây là giao hữu xuyên phòng.
 
 1. Chủ trận đứng ở bàn, chọn **Bạn bè 1v1 → Tạo trận riêng**. Mỗi bàn trong từng phòng campus có một trận riêng.
    Chọn **Chép mã**, **Chia sẻ link → Chép liên kết** hoặc **Mời bạn**. Link mở bản Web và điền sẵn mã sau khi
@@ -50,7 +54,7 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
    thì thua trận. Mở menu vẫn chạy đồng hồ và trận.
 5. Mất kết nối thì trận đứng yên tối đa 30 giây. Đăng nhập lại đúng tài khoản trong hạn để nhận lại ghế và đếm
    ngược 3 giây trước khi chơi tiếp. Rời trận hoặc hết hạn nối lại thì thua. Nếu cả hai đều vắng khi hết hạn thì hủy.
-6. Máy chủ ghi một kết quả cho cả trận (`pingpong`, `friend_1v1`), cộng ĐRL theo quy tắc chung, không tính Elo.
+6. Máy chủ ghi một kết quả cho cả trận (`pingpong`, `friend_1v1`), cộng ĐRL theo quy tắc chung, chỉ thay đổi Elo nếu đấu xếp hạng.
    Màn kết quả hiện trạng thái lưu, điểm, cú đánh, cú ăn điểm, lỗi và loạt dài nhất. Nếu cả hai còn ở bàn, hai bên
    có 60 giây cùng chọn **Đấu lại** để đổi người giao đầu tiên. Rời bàn trở về vị trí đang đứng trong phòng của mình.
 
@@ -177,7 +181,7 @@ nửa.
 - Đo bản Web trên điện thoại: FPS, thời gian tick; chưa ai chơi thử bằng tay trên điện thoại.
 - Khung Figma cho menu, HUD và màn kết quả. Hiện dùng khung chung của các môn đối kháng và bảng điểm riêng.
 - Thử thách ngày cho `pingpong_npc`.
-- Khi phát hành, cần cập nhật máy chủ và bản Web cùng giao thức 28. Giữ nguyên cấu trúc cơ sở dữ liệu.
+- Khi phát hành, cần cập nhật máy chủ và bản Web cùng giao thức 29. Giữ nguyên cấu trúc cơ sở dữ liệu.
 
 ## 9. Nguồn và giấy phép
 

@@ -207,7 +207,7 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 **Wire nodes.** The same node paths exist on the server and on each client, so RPCs match:
 
 - `NetLobby` (`scenes/net/net_lobby.tscn`): the login, profile, room, progress, score, daily, ĐRL and profile-card
-  RPCs; its children include `Friends` (`NetFriends`) and `Pingpong` (`NetPingpong`, PD-114). On the client it lives in the campus level (`World/NetLobby`).
+  RPCs; its children include `Friends` (`NetFriends`) and `Matches` (`NetMatchLobby`, PD-115). On the client it lives in the campus level (`World/NetLobby`).
 - `NetRoom` (`scenes/net/net_room.tscn`), one child `room_<CODE>` per room: `Players` and its `PlayerSpawner`
   (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`, basketball),
   `Badminton` and `Pool` (a second and a third `NetMatch`, PD-101 and PD-103: the three games never hear each other)
@@ -235,8 +235,10 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame`; an invited member may open its lobby away from the court (PD-083) |
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
-| `ServerPingpongMatches` | Owns private lobbies keyed by a short-lived code independent of campus rooms. Checks the host's court, seats, account, blocks, request limits and pending invitations. Routes only to the two peers through `NetLobby/Pingpong`. |
-| `ServerMatchHub` | Ticks the four match registries on each physics frame and routes room signals, `member_ready` and `peer_left`. Table tennis requires a free seat across games. Basketball, badminton and pool use the room's `Match`, `Badminton` and `Pool` nodes. |
+| `ServerMatchLobbies` | Owns private codes, friend invitations, same-court queues, account holds, table tennis and rematch voting (PD-115). A private game never awards Elo. |
+| `ServerCourtPair` | Runs the existing basketball, pool or badminton simulation for two pre-seated players. Sends game traffic to the matching sport node in each recipient's current room. |
+| `ServerMatchHub` | Ticks the registries, enforces exclusive access to courts and accounts and routes room signals, reconnects and departures. |
+| `ServerRatings` | Computes per-game boards and rating changes, then persists both player rows and the match together through `AccountStore.record_match`. |
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
@@ -467,20 +469,28 @@ Besides the per-game indexes of `scores` (`scores_by_game`, `scores_by_song`), `
 A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock another connection holds; a
 round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05).
 
-**Match servers.** Only the basketball versus runs online. `ServerMatch` (`scripts/minigames/basketball/net/`) runs
+**Online 1v1 (PD-115).** `MatchLobbyWiring` opens `MatchLobby` from a sport, Friends, `MeetInbox` or a Web link.
+`GameShell` holds a validated code through login and onboarding for confirmation. The server checks the host at
+the court and uses one code space across sports. Same-court games have no code and require both players there.
+The server revokes invitations when a friend becomes busy, declines, is blocked or the code changes. Neither
+guest nor host switches campus rooms. The sport's start message takes control from the shared page. A late start after leaving is ignored.
+The two players can vote for a rematch within 60 seconds. See [NETWORK_DEV.md](NETWORK_DEV.md) §5d.
+
+**Basketball.** `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
 `MatchClient` predicts the local athlete (run, jump and shot meter, `MatchSim.predict`), interpolates the rest 100 ms
 behind, holds each event until the tick on show, and resends recent Intents (PD-055). `Intent.CANCEL` says the player
 lost the keys (focus, menu, stalled link), which is not a release: a held shot comes down. After a stall `ServerMatch`
 drains its Intent queue without losing a press. A match whose two people are both gone is cancelled and not saved; a
 match the database refused is sent with `saved: false` and no Elo.
-Rated matches change Elo (`EloRules`, game ID `basketball_versus`). Against an opponent already met in rated matches of the last 24 h,
+Rated matches change Elo independently for `basketball_versus`, `badminton`, `pool` and `pingpong`. The existing
+`friend_1v1` mode stays on disk. The server sets `rated` from the lobby rules. For the same opponents in the same sport over the last 24 h,
 K halves for each such match (`EloRules.repeat_k`, counted by `AccountStore.rated_meetings` before the match is saved; SEC-L5). In-match chat is the room chat (PD-054).
 
 Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_test`, `chat_panel_test`, `bubble_layout_test`, `auth_test`,
 `login_screen_test`, `connection_screen_test`, `progress_test`, `scores_test`, `friends_test`, `friends_page_test`,
 `moderation_test`, `meet_test`, `net_protocol_test`, `whisper_test`, `bench_seats_test`,
-`elo_test`, `versus_netcode_test`, `versus_online_test`, `piano_relay_test`.
+`match_lobbies_test`, `elo_test`, `versus_netcode_test`, `versus_online_test`, `piano_relay_test`.
 
 ## 4. Campus
 
@@ -715,7 +725,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
   Against the computer; results reported as `badminton_npc` (`BadmintonResult` shows the server's answer, or that none
   came), stars and the longest rally kept on the device.
-  Bạn bè 1v1 online (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
+  Friendly court games (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
   `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
   seat, a snapshot every 3 ticks, a player who leaves forfeits; one whose connection ends holds its seat for 30 s while
   the match stands still, and `ServerBadmintonMatches.member_ready` gives it back, NET-04); `net/BadmintonMatchClient`
@@ -740,7 +750,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `PoolHud`, `PoolPowerBar`, `PoolSpinPicker`, `PoolTouchHud`, `PoolResult`; `PoolPrototype` is the standalone playtest
   scene with a tick-time readout. `PoolWiring` runs the flow; a match against the computer is reported as `pool_npc`
   (`PoolScoreGame`, whose place check is by level: `pool_places.tres`), stars kept on the device.
-  Bạn bè 1v1 online (PD-103): the client sends `PoolWire` records (AIM, PLACE, SHOOT with a sequence number and the
+  Friendly court games (PD-103): the client sends `PoolWire` records (AIM, PLACE, SHOOT with a sequence number and the
   shot number) over `NetRoom.pool`; `net/PoolServerMatch` is the lobby and the match on the server (it takes a command
   once, from the seat whose turn it is, for the current shot; a snapshot every 3 ticks while balls move and every 6
   otherwise; a seat held for `hold_ticks` when its connection ends, the shot clock standing while that seat has the
@@ -752,7 +762,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   A returning account gets `started` with `resumed` and the table as it stands, also after a restart of the game.
   Tests: `pool_physics_test`, `pool_perf_test`, `pool_rules_test`, `pool_ai_test`, `pool_balance_test`,
   `pool_prototype_test`, `pool_touch_test`, `pool_campus_test`, `pool_netcode_test`, `pool_online_test`.
-- **Table tennis** ([PINGPONG.md](PINGPONG.md), PD-104, PD-114). Four tables on Tòa A floor 2 support computer and private 1v1 play.
+- **Table tennis** ([PINGPONG.md](PINGPONG.md), PD-104, PD-114). Four tables on Tòa A floor 2 support computer, friendly and ranked 1v1 play.
   Core (`scripts/minigames/pingpong/core`, `RefCounted`, 60 Hz with four sub-steps, metres): `PingpongParams`,
   `PingpongInput` (the paddle's place as one integer a seat a tick), `PingpongPaddle` (its velocity from the last
   inputs), `PingpongSim` (the ball: gravity, drag, spin, table, net, swept paddle contact; `stroke` turns the swing as
@@ -768,18 +778,13 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   shell refreshes touch settings. It runs the flow on the shared versus pages; a computer match is reported as
   `pingpong_npc` (`PingpongScoreGame`, place check by level: `pingpong_places.tres`). `PingpongPrototype` is the
   standalone playtest scene.
-  `PingpongLobby` opens from a table, the Friends page, `MeetInbox` or a Web link. `GameShell` keeps a validated
-  fragment until the player can explore, then offers a prefilled code for confirmation. Neither seat changes
-  room or level. `PingpongWiring` reports local minigame occupancy. `ServerFriends` includes a busy flag only for
-  unavailable friends in a host's picker. `ServerPingpongMatches` rechecks availability, owns pending invites
-  and sends targeted status and revocation messages on decline, cancellation, expiry or loss of availability.
   `PingpongServerMatch` runs the same simulation at 60 Hz, accepts sequenced packed inputs for the current round
   and sends a full snapshot with an acknowledgement every three ticks, also on the tick of a contact, a point,
   a drop or countdown completion. A duplicate held position can yield to a newer move in the same tick.
   `PingpongMatchClient`
   restores it, replays unacknowledged input and smooths small visual corrections. Only fresh server frames trigger
   point and contact effects. Seat 1 rotates the view by 180 degrees. Rejoining by account restores the held game,
-  resets input history and starts another countdown. The server writes one unrated `pingpong` / `friend_1v1` result
+  resets input history and starts another countdown. The server writes one `pingpong` / `friend_1v1` result
   through `AccountStore.record_match` and signals `ServerDrl` on success.
   Tests: `pingpong_physics_test`, `pingpong_rules_test`, `pingpong_ai_test`, `pingpong_view_test`,
   `pingpong_audio_test`, `pingpong_prototype_test`, `pingpong_campus_test`, `pingpong_netcode_test`, `pingpong_online_test`.

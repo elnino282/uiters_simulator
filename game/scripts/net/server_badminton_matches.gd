@@ -59,6 +59,15 @@ func playing() -> int:
 		return found.phase == BadmintonServerMatch.Phase.PLAYING).size()
 
 
+func playing_account(account: int) -> bool:
+	for active: BadmintonServerMatch in _matches.values():
+		if active.phase == BadmintonServerMatch.Phase.PLAYING:
+			for slot: Variant in active.slots:
+				if slot != null and int(slot.account_id) == account:
+					return true
+	return false
+
+
 func match_at(code: String, court: String) -> BadmintonServerMatch:
 	return _matches.get(_key(code, court))
 

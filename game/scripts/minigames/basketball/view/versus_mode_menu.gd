@@ -8,6 +8,7 @@ extends Control
 
 signal mode_chosen(mode: StringName)
 signal back_requested
+signal matches_requested
 signal tutorial_chosen
 ## Thử 30 giây (basketball only, enable_quick).
 signal quick_chosen
@@ -115,6 +116,21 @@ func set_online_enabled(on: bool) -> void:
 		button.disabled = not on
 		button.tooltip_text = "" if on else SOON
 	(%Friend1v1Soon as Control).visible = not on
+
+
+## Keep the original court button. Private and ranked games use the shared lobby.
+func enable_matches(basketball: bool) -> void:
+	var button := Button.new()
+	button.name = "Matches"
+	button.text = "Giao hữu · Mã trận · BXH Elo" if basketball else "Trận riêng · Xếp hạng · BXH Elo"
+	button.theme_type_variation = &"OnlinePrimary"
+	button.position = Vector2(65, 258)
+	button.custom_minimum_size = Vector2(510, 44)
+	button.pressed.connect(matches_requested.emit)
+	add_child(button)
+	move_child(button, (%Offer as Control).get_index())
+	(get_node("Friend1v1Card/Rows/Head/Title") as Label).text = "Đấu tại sân" if basketball else "Giao hữu"
+	(get_node("Friend1v1Card/Rows/Line1") as Label).text = "Hai người thật · Xếp hạng Elo" if basketball else "Cùng phòng · Không tính Elo"
 
 
 func _input(event: InputEvent) -> void:

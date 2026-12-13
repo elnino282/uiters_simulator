@@ -43,6 +43,9 @@ func run_tests() -> void:
 	_test_forfeit()
 	_test_lobby()
 	_test_exact_on_a_clean_link()
+	# One-way delay in 60 Hz ticks for each target round-trip latency.
+	for rtt: int in [30, 80, 150, 250]:
+		_test_prediction(roundi(rtt * 0.03), "%d ms RTT" % rtt)
 	for case: Array in [[6, "100 ms"], [12, "200 ms"]]:
 		_test_prediction(case[0], case[1])
 	_test_whole_match()

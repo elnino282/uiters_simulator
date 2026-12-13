@@ -6,12 +6,11 @@ extends RefCounted
 signal match_finished(court_id: StringName, summary: Dictionary)
 signal closed
 signal notice(text: String)
-signal invitation(data: Dictionary)
-signal revoked(code: String)
+var lobbies: MatchLobbyWiring
 ## Cài đặt in a match screen's pause (VersusPause): the shell opens the page over the match (MENU-02).
 signal settings_requested
 
-const A = NetPingpong.Action
+const A = NetMatchLobby.Action
 const SCENE_DIR := "res://scenes/minigames/pingpong/"
 const MODE_MENU := SCENE_DIR + "pingpong_mode_menu.tscn"
 const DIFFICULTY := SCENE_DIR + "pingpong_difficulty.tscn"
@@ -37,14 +36,10 @@ var settings: LocalSettings:
 		elif screen != null and screen.has_method(&"set_touch_enabled"):
 			screen.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 var _net: NetClient
-var _wire: NetPingpong
+var _wire: NetMatchLobby
 var _client: PingpongMatchClient
-var _joined := false
-var _reported_busy := false
 var _online_result := false
 var _pending_start: Dictionary = {}
-var _from_menu := false
-var _can_rematch := false
 ## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
 ## the last answer awaited is about the result on show.
 var _unanswered: int = 0
@@ -63,8 +58,7 @@ func bind_net(net: NetClient) -> void:
 	net.room_joined.connect(_bind)
 	net.disconnected.connect(_lost)
 	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void:
-		_resume()
-		_report_busy.call_deferred())
+		_resume())
 
 
 func is_open() -> bool:
@@ -75,7 +69,6 @@ func open(court: StringName) -> bool:
 	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	court_id = court
-	_from_menu = false
 	_show_modes()
 	return true
 
@@ -83,9 +76,8 @@ func open(court: StringName) -> bool:
 func close() -> void:
 	if not is_open():
 		return
-	if _joined:
-		_request(A.LEAVE)
-	_joined = false
+	if _client != null and _available():
+		_wire.request(A.LEAVE)
 	_online_result = false
 	_client = null
 	_pending_start.clear()
@@ -97,6 +89,8 @@ func close() -> void:
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU) as VersusModeMenu
 	menu.set_online_enabled(_available())
+	if _available():
+		(menu.get_node("Friend1v1Card/Rows/Line1") as Label).text = "Giao hữu · Trận riêng · Xếp hạng Elo"
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", _read_how_to)
@@ -112,7 +106,8 @@ func _read_how_to() -> void:
 
 func _on_mode_chosen(chosen: StringName) -> void:
 	if chosen == &"friend_1v1" and _available():
-		_entry()
+		close()
+		lobbies.open(NetMatchLobby.PP, court_id)
 		return
 	if chosen != &"npc_1v1":
 		return
@@ -186,7 +181,6 @@ func _swap(next: Control) -> void:
 		host.remove_child(screen)
 		screen.queue_free()
 	screen = next
-	_report_busy.call_deferred()
 	if next != null:
 		host.add_child(next)
 		if next.has_signal(&"settings_requested"):
@@ -201,27 +195,10 @@ func is_online_match() -> bool:
 	return _client != null
 
 
-func decline(code: String) -> void:
-	_request(A.DECLINE, code)
-
-
-func _report_busy() -> void:
-	if not _available():
-		return
-	var busy := modes.current() == ModeController.Mode.MINIGAME and not screen is PingpongLobby
-	if busy != _reported_busy:
-		_reported_busy = busy
-		_request(A.BUSY, "", int(busy))
-
-
 func _bind(_room: String) -> void:
-	_reported_busy = false
-	_report_busy.call_deferred()
-	_wire = _net.lobby.get_node("Pingpong") as NetPingpong
+	_wire = _net.lobby.get_node("Matches") as NetMatchLobby
 	if not _wire.received.is_connected(_receive):
 		_wire.received.connect(_receive)
-	if not _net.friends.friends_received.is_connected(_friends):
-		_net.friends.friends_received.connect(_friends)
 	if screen is VersusModeMenu:
 		(screen as VersusModeMenu).set_online_enabled(true)
 	if _client != null:
@@ -237,102 +214,22 @@ func _lost() -> void:
 	if _client != null:
 		_client.send_input = Callable()
 		_client.stalled = true
-	elif screen is PingpongLobby or _online_result:
+	elif _online_result:
 		went_offline()
 	elif screen is VersusModeMenu:
 		(screen as VersusModeMenu).set_online_enabled(false)
 
 
 func went_offline() -> void:
-	if _client != null or screen is PingpongLobby or _online_result:
-		_joined = false
+	if _client != null or _online_result:
 		close()
 		notice.emit("Trận bóng bàn đã đóng")
 
 
-func _request(action: A, value: String = "", target: int = 0) -> void:
-	if _available():
-		_wire.request(action, value, target)
-
-
-func join_from_menu(code: String = "", suggested: String = "") -> void:
-	if not _available() or is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
-		notice.emit("Hãy vào phòng online để chơi bóng bàn")
-		return
-	_from_menu = true
-	court_id = &""
-	_entry(suggested)
-	if not code.is_empty():
-		_request(A.ACCEPT, code)
-
-
-func _entry(suggested: String = "") -> void:
-	var page := PingpongLobby.new()
-	page.suggested = suggested
-	if OS.has_feature("web"):
-		page.share_base = str(JavaScriptBridge.eval("location.origin + location.pathname", true))
-	elif _net.server_url.begins_with("wss://") and _net.server_url.ends_with(NetConfig.SAME_ORIGIN_PATH):
-		page.share_base = "https://" + _net.server_url.trim_prefix("wss://").trim_suffix(NetConfig.SAME_ORIGIN_PATH) + "/"
-	page.court = court_id
-	page.set_touch_enabled(TouchSettings.is_enabled(settings))
-	page.requested.connect(_request)
-	page.back_requested.connect(_back)
-	page.friends_requested.connect(_net.friends.request_list)
-	_swap(page)
-
-
-func _back() -> void:
-	if _joined:
-		_request(A.LEAVE)
-	_joined = false
-	if _from_menu:
-		close()
-	else:
-		_show_modes()
-
-
-func _friends(data: Dictionary) -> void:
-	if screen is PingpongLobby:
-		(screen as PingpongLobby).show_friends(data)
-
-
 func _receive(kind: StringName, data: Dictionary) -> void:
 	match kind:
-		&"invite":
-			invitation.emit(data)
-		&"revoke":
-			revoked.emit(data.code)
-		&"invite_status":
-			if screen is PingpongLobby:
-				(screen as PingpongLobby).show_invite_status(data)
-		&"notice":
-			if screen is PingpongLobby:
-				(screen as PingpongLobby).message(data.text)
-			elif _online_result and screen is BadmintonResult:
-				(screen.get_node("%Unrated") as Label).text = data.text
-			else:
-				notice.emit(data.text)
-		&"closed":
-			if not _joined:
-				return
-			_joined = false
-			_can_rematch = false
-			if screen is PingpongLobby:
-				_back()
-			elif _online_result and screen is BadmintonResult:
-				(screen.get_node("%Rematch") as Button).disabled = true
-				(screen.get_node("%Unrated") as Label).text = data.text
-			notice.emit(data.text)
-		&"lobby":
-			if not screen is PingpongLobby:
-				_request(A.LEAVE)
-				return
-			_joined = true
-			court_id = data.court
-			(screen as PingpongLobby).show_lobby(data)
 		&"start":
-			if not data.resumed and not _joined:
-				_request(A.LEAVE)
+			if not lobbies.accept_start(data):
 				return
 			_pending_start = data
 			_resume()
@@ -361,7 +258,6 @@ func _resume() -> void:
 		_pending_start = held
 	var info := _pending_start
 	_pending_start = {}
-	_joined = true
 	_online_result = false
 	court_id = info.court
 	_client = PingpongMatchClient.new(info.seat, info.snapshot)
@@ -379,12 +275,10 @@ func _finish_online(data: Dictionary) -> void:
 	var me := _client.seat
 	_client = null
 	_online_result = true
-	_can_rematch = data.rematch
-	_joined = _can_rematch
 	view.finish_online(data.winner)
 	var summary := {"winner": 0 if data.winner == me else 1, "my_team": 0, "mode": "friend_1v1",
 			"score": [data.score[me], data.score[1 - me]], "stats": data.stats[me], "opponent_stats": data.stats[1 - me],
-			"opponent": view.names[1 - me], "seconds": data.seconds, "rated": false}
+			"opponent": view.names[1 - me], "seconds": data.seconds, "rated": data.rated}
 	var looks := [view.team_looks[me], view.team_looks[1 - me]]
 	match_finished.emit(court_id, summary)
 	await host.get_tree().create_timer(0.7).timeout
@@ -397,12 +291,7 @@ func _finish_online(data: Dictionary) -> void:
 	page.show_faces(looks)
 	page.show_match_saved(data.saved)
 	(page.get_node("Center/Card/Columns/Left/ScoreRow/GreenChip") as Label).text = "ĐỐI THỦ"
+	lobbies.result(page, data)
 	if not str(data.reason).is_empty():
-		(page.get_node("%Unrated") as Label).text = data.reason
-	(page.get_node("%Rematch") as Button).disabled = not _can_rematch
-	page.rematch_requested.connect(func() -> void: _request(A.REMATCH))
+		notice.emit(data.reason)
 	page.leave_requested.connect(close)
-	if _can_rematch:
-		page.focus_default()
-	else:
-		(page.get_node("%Leave") as Button).grab_focus()

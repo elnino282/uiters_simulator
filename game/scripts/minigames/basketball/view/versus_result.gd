@@ -133,6 +133,7 @@ func show_result(summary: Dictionary) -> void:
 	(%EloColumn as Control).visible = rated and my_team >= 0
 	(%Unrated as Label).visible = not rated
 	(%Unrated as Label).text = _unrated
+	(%EloBefore as Label).text = ""
 	(%EloChange as Label).text = WAITING
 	(%EloArrow as Control).hide()
 	(%EloAfter as Label).hide()
@@ -189,6 +190,7 @@ func show_elo(before: int, after: int, board: Dictionary) -> void:
 	_elo_colour = ELO_DOWN if after < before else ELO_UP
 	var change := %EloChange as Label
 	var result := %EloAfter as Label
+	(%EloBefore as Label).text = str(before)
 	change.text = ELO_CHANGE_FORMAT % (after - before)
 	result.text = str(after)
 	for label: Label in [change, result]:

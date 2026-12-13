@@ -16,7 +16,6 @@ signal match_saved(match_id: int, players: Array)
 
 const MODES: Array[String] = ["friend_1v1"]
 const GAME := EloRules.GAME_ID
-const BOARD_SIZE := 5
 
 var lobby: NetLobby
 var login: ServerLogin
@@ -68,6 +67,15 @@ func playing() -> int:
 		return found.phase == ServerMatch.Phase.PLAYING).size()
 
 
+func playing_account(account: int) -> bool:
+	for active: ServerMatch in _matches.values():
+		if active.phase == ServerMatch.Phase.PLAYING:
+			for slot: Variant in active.slots:
+				if slot != null and int(slot.account_id) == account:
+					return true
+	return false
+
+
 func match_at(code: String, court: String) -> ServerMatch:
 	return _matches.get(_key(code, court))
 
@@ -88,7 +96,7 @@ func open(peer_id: int, court: String, mode: String, code: String) -> void:
 		refusal = Refusal.BUSY
 	if refusal == Refusal.NONE:
 		leave(peer_id)
-		if existing == null:
+		if existing == null or not _matches.has(key):
 			existing = ServerMatch.new(params, StringName(mode), code, court, _sender(code))
 			existing.rng_seed = int(clock.call()) % 1_000_000 + 1
 			existing.decorate = _decorate.bind(code)
@@ -245,13 +253,7 @@ func _decorate(state: Dictionary, found: ServerMatch, code: String) -> Dictionar
 
 
 func _rating_of(account_id: int) -> Dictionary:
-	var top: Array[Dictionary] = []
-	for row in accounts.rating_board(GAME, BOARD_SIZE):
-		top.append({"rank": top.size() + 1, "name": row.name, "score": row.score, "mine": row.player_id == account_id})
-	var own := accounts.rating_row(account_id, GAME, params.elo_start)
-	var rank := accounts.rating_rank(account_id, GAME)
-	return {"rating": own.rating, "wins": own.wins, "losses": own.losses, "rank": rank,
-			"board": {"top": top, "own": {"rank": rank, "score": own.rating if rank > 0 else -1}}}
+	return ServerRatings.board(accounts, account_id, GAME, params.elo_start)
 
 
 ## Saves the match, changes the ratings of a rated one, and tells everyone.
@@ -264,36 +266,8 @@ func _on_ended(result: Dictionary, key: String) -> void:
 					"mode": result.mode, "rated": false, "my_team": -1}])
 		_drop(key)
 		return
-	var before: Dictionary[int, int] = {}
-	for entry: Dictionary in players:
-		before[int(entry.account_id)] = accounts.rating(int(entry.account_id), GAME, params.elo_start)
-	var after := before.duplicate()
-	if bool(result.rated):
-		var teams: Array = [[] as Array[int], [] as Array[int]]
-		var left: Array = [[] as Array[bool], [] as Array[bool]]
-		var ids: Array = [[] as Array[int], [] as Array[int]]
-		for entry: Dictionary in players:
-			(teams[int(entry.team)] as Array[int]).append(before[int(entry.account_id)])
-			(left[int(entry.team)] as Array[bool]).append(bool(entry.left))
-			(ids[int(entry.team)] as Array[int]).append(int(entry.account_id))
-		# SEC-L5: each player's K halves for every rated match it played against one of these opponents in the last day.
-		var since := int(clock.call()) - EloRules.REPEAT_SECONDS
-		for team in 2:
-			for index in (ids[team] as Array).size():
-				var earlier := accounts.rated_meetings(int(ids[team][index]), ids[1 - team], GAME, since)
-				var deltas := EloRules.team_deltas(teams[0], teams[1], int(result.winner), left[0], left[1],
-						EloRules.repeat_k(params.elo_k, earlier))
-				after[int(ids[team][index])] += int(deltas[team][index])
-	var rows: Array[Dictionary] = []
-	for entry: Dictionary in players:
-		var account := int(entry.account_id)
-		rows.append({"player_id": account, "team": int(entry.team), "seat": int(entry.seat), "left": bool(entry.left),
-				"rating_before": before[account], "rating_after": after[account],
-				"won": int(entry.team) == int(result.winner) and not bool(entry.left)})
-	var now := int(clock.call())
-	var match_id := accounts.record_match({"game": GAME, "mode": result.mode, "room": result.room, "court": result.court,
-			"score_a": int(result.score[0]), "score_b": int(result.score[1]), "winner": int(result.winner),
-			"rated": bool(result.rated), "started_at": _started_at.get(key, now), "ended_at": now}, rows)
+	var saved_match := ServerRatings.save(accounts, GAME, result, _started_at.get(key, int(clock.call())), int(clock.call()), params.elo_start, params.elo_k)
+	var match_id := int(saved_match.id)
 	var common := {"winner": int(result.winner), "score": result.score, "mode": result.mode, "rated": bool(result.rated),
 			"seconds": int(result.ticks) / 60, "saved": match_id > 0, "stats": result.stats}
 	if match_id <= 0:
@@ -304,7 +278,7 @@ func _on_ended(result: Dictionary, key: String) -> void:
 		var account := int(entry.account_id)
 		var own := {"my_team": int(entry.team), "left": bool(entry.left)}
 		if match_id > 0:
-			own.merge({"elo_before": before[account], "elo_after": after[account], "board": _rating_of(account).board})
+			own.merge({"elo_before": saved_match.before[account], "elo_after": saved_match.after[account], "board": _rating_of(account).board})
 		_send(str(result.room), int(entry.peer_id), &"ended", [common.merged(own)])
 	for peer_id in found.spectators:
 		_send(str(result.room), peer_id, &"ended", [common.merged({"my_team": -1})])
