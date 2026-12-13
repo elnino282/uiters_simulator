@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/bench_seats.gd" id="free_seats"]
 [ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
@@ -255,13 +256,13 @@ y_sort_enabled = true
 y_sort_enabled = true
 
 [node name="Study1" parent="World/Props" instance=ExtResource("p_study")]
-position = Vector2(372, 120)
+position = Vector2(364, 120)
 
 [node name="Study2" parent="World/Props" instance=ExtResource("p_study")]
 position = Vector2(420, 120)
 
 [node name="Study3" parent="World/Props" instance=ExtResource("p_study")]
-position = Vector2(468, 120)
+position = Vector2(476, 120)
 
 [node name="Directory" parent="World/Props" instance=ExtResource("p_directory")]
 position = Vector2(568, 108)
@@ -408,9 +409,16 @@ target_level = &"level_campus"
 target_spawn = &"toa_b_courtyard_door"
 transition = true
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+[node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player")]
+script = ExtResource("free_seats")
+level = &"level_toa_b_f1"
+benches = [NodePath("../World/Props/Study1"), NodePath("../World/Props/Study2"), NodePath("../World/Props/Study3"), NodePath("../World/Props/EndDesk")]
+player = NodePath("../World/Player")
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("bench_seats", "player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_b_f1"
+bench_seats = NodePath("../BenchSeats")
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
 hint_sensor = NodePath("../World/Player/InteractionHintSensor")

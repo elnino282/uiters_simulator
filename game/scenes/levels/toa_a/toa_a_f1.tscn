@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/bench_seats.gd" id="free_seats"]
 [ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/world/card_desk.tscn" id="3_desk"]
@@ -185,10 +186,10 @@ position = Vector2(168, 624)
 position = Vector2(288, 624)
 
 [node name="Armchair1" parent="World/Props" instance=ExtResource("p2_armchair")]
-position = Vector2(376, 640)
+position = Vector2(368, 632)
 
 [node name="Armchair2" parent="World/Props" instance=ExtResource("p2_armchair")]
-position = Vector2(400, 640)
+position = Vector2(400, 632)
 
 [node name="ColumnBlue1" parent="World/Props" instance=ExtResource("p3_column_blue")]
 position = Vector2(360, 596)
@@ -248,7 +249,7 @@ position = Vector2(1568, 224)
 position = Vector2(1568, 440)
 
 [node name="BenchStone1" parent="World/Props" instance=ExtResource("p12_bench_stone")]
-position = Vector2(64, 640)
+position = Vector2(64, 628)
 
 [node name="Counter" parent="World" instance=ExtResource("3_desk")]
 position = Vector2(536, 556)
@@ -494,9 +495,16 @@ prompt = "Xem phòng 123"
 dialogue = ExtResource("d8_toa_a_room_123")
 marker_height = 24.0
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations")]
+[node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player")]
+script = ExtResource("free_seats")
+level = &"level_toa_a"
+benches = [NodePath("../World/Props/LongTableSet1"), NodePath("../World/Props/LongTableSet2"), NodePath("../World/Props/LongTableSet3"), NodePath("../World/Props/LongTableSet4"), NodePath("../World/Props/Armchair1"), NodePath("../World/Props/Armchair2"), NodePath("../World/Props/BenchStone1")]
+player = NodePath("../World/Player")
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("bench_seats", "player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_a"
+bench_seats = NodePath("../BenchSeats")
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
 hint_sensor = NodePath("../World/Player/InteractionHintSensor")

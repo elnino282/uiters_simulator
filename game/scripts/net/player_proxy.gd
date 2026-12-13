@@ -52,9 +52,9 @@ func _process(delta: float) -> void:
 	var before := position
 	position = source.sample(RemotePlayer.now() - RemotePlayer.INTERP_DELAY)
 	var step := _walk.step(position - before, delta)
-	var sits := source.playing_piano or source.seated
+	var sits := source.playing_piano or source.seated or source.on_bench
 	if sits:
-		_sprite.set_facing(&"up")
+		_sprite.set_facing(BenchPlaces.facing(source.bench_id) if source.on_bench else &"up")
 	else:
 		_sprite.update_motion(step, step / maxf(delta, 0.001))
 	if source.playing_piano:
@@ -77,7 +77,9 @@ func _title() -> String:
 
 
 func _place_on_seat() -> void:
-	var lift := ClassroomPlaces.SIT_RAISE if source.seated else 0
+	var lift: float = ClassroomPlaces.SIT_RAISE if source.seated else 0.0
+	if source.on_bench:
+		lift = BenchSeats.RAISE
 	_sprite.position.y = -lift
 	_overhead.position.y = OVERHEAD_Y - lift
 
@@ -95,8 +97,8 @@ func _apply_look() -> void:
 	_sprite.apply(AvatarLook.from_json(_look_json, _sprite.catalog))
 
 
-func _on_said(text: String) -> void:
-	_overhead.say(text)
+func _on_said(text: String, scale: float) -> void:
+	_overhead.say(text, scale)
 
 
 func _on_clapped() -> void:

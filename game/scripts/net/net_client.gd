@@ -22,6 +22,8 @@ extends Node
 
 ## A short line for the HUD notice (Toast).
 signal notice(text: String)
+signal bench_answered(request: int, error: String)
+signal bench_reset
 signal connected
 signal disconnected
 ## The server could not be reached (the shell's ConnectionScreen says so), or an open connection dropped.
@@ -125,6 +127,7 @@ var taken_over: bool = false
 var friends: NetFriends:
 	get:
 		return lobby.get_node("Friends") as NetFriends if lobby != null else null
+var _bench_request: int = 0
 ## The joined room (null before joining).
 var room: NetRoom
 var room_code: String = ""
@@ -409,10 +412,17 @@ func set_away(on: bool) -> void:
 	set_level(PRIVATE_LEVEL if on else &"")
 
 
-## Tells the room the player sat on a campus bench or got up (P2-3).
-func set_on_bench(on: bool) -> void:
+func request_seat(id: String) -> int:
+	if room == null or not is_online():
+		return 0
+	_bench_request += 1
+	room.send_bench(id, _bench_request)
+	return _bench_request
+
+
+func release_seat(request: int) -> void:
 	if room != null and is_online():
-		room.send_bench(on)
+		room.send_bench("", request)
 
 
 ## Tells the room which level the player is in ("" is the campus). On campus the others draw the player; in a
@@ -470,6 +480,7 @@ func disconnect_from_server() -> void:
 		api.multiplayer_peer.close()
 	api = null
 	room = null
+	bench_reset.emit()
 	room_code = ""
 	_awaiting_position = false
 	_held_quest_events = []
@@ -639,6 +650,8 @@ func _on_room_info(count: int, names: PackedStringArray) -> void:
 
 
 func _on_joined(code: String, joined_room: NetRoom) -> void:
+	room = null  # The old room may have been despawned already.
+	bench_reset.emit()
 	room = joined_room
 	room_code = code
 	_sent_position = Vector2.INF
@@ -646,6 +659,7 @@ func _on_joined(code: String, joined_room: NetRoom) -> void:
 	if away:
 		room.send_level(level_id)
 	if not room.chat_received.is_connected(_on_room_chat):
+		room.bench_answered.connect(bench_answered.emit)
 		room.chat_received.connect(_on_room_chat)
 		room.chat_refused.connect(_on_room_chat_refused)
 		room.system_received.connect(system_message.emit)

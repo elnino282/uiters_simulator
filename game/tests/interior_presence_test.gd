@@ -86,6 +86,14 @@ func _test_room() -> void:
 	(a.player as Node2D).position = Vector2(target.x, WALK.end.y + 120)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _near(on_server.net_position, Vector2(target.x, WALK.end.y))), "The server keeps A inside the level's box")
 
+	var seat := "level_toa_a/LongTableSet1.0"
+	var point := NetServer.BENCHES.position_of(LEVEL, seat)
+	(a.player as Node2D).position = point
+	check(await NetTestSupport.walk_on_server(self, server, a_id, point, LEVEL), "A walks to a table")
+	net_a.request_seat(seat)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return proxy.paperdoll().sitting and _near(proxy.position, point)), "B sees A sit at the table")
+	check_eq(proxy.paperdoll().facing_vector(), Vector2.UP, "The proxy faces the table")
+	check_eq(proxy.paperdoll().position.y, -BenchSeats.RAISE, "The proxy sits at the same height")
 	net_a.set_level(&"")
 	(a.player as Node2D).position = campus_spot
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.level_id == &""), "A comes out")
@@ -119,7 +127,21 @@ func _test_shell() -> void:
 	await ticks(3)
 	check(game.net.level_id == LEVEL and game.net.away, "Inside Tòa A the client reports that level")
 	check(facade.presence != null and facade.presence.proxy_of(1) == null, "and the interior's presence is bound (offline: nobody)")
+	var seat := facade.bench_seats.seats()[0]
+	facade.player.global_position = seat.global_position + BenchPlaces.STAND_OFFSET
+	await ticks(4)
+	check(facade.detector.focus == seat, "At the desk, the action selects the correct place")
+	await tap_action(&"interact")
+	await ticks(3)
+	check(facade.player.is_sitting() and facade.detector.focus == null, "E sits and hides the prompt")
+	check(facade.place_player(&"entrance") and not facade.player.is_sitting(), "Same-level travel stands first")
+	var released := record(facade.bench_seats.release_requested)
+	facade.bench_seats.request_seat = func(_key: String) -> int: return 19
+	facade.bench_seats.sit(seat)
 	game.level_host.enter(&"level_campus", &"toa_a_door")
+	check_eq(released, [[19]], "Leaving cancels an unanswered request")
+	game.net.bench_answered.emit(19, "")
+	check(not game.gameplay.player.is_sitting(), "Late receipt cannot move the new player")
 	await ticks(3)
 	check_eq(game.net.level_id, &"", "Back on the campus the level is empty again")
 	game.queue_free()

@@ -144,7 +144,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/social_privacy_test.gd | Privacy
 suite | 4 | --fixed-fps 60 --script res://tests/discord_link_test.gd | Discord account linking (HTTP callback, PKCE, states, start URL and browser cookie, races, store, Settings row, load; visibility to friends, community buttons; PD-105, SEC-M7)
 suite | 4 | --fixed-fps 60 --script res://tests/discord_roles_test.gd | Huy hiệu Discord (token vault, role values, sync table, Settings row, turn on/off, sweep, revoked grant, wrong account, unlink, deletion; PD-107)
 suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends and the chat conversations (any room, own copy, refusals; drafts, unread, outbox, resend; P1-4, PD-097)
-suite | 3 | --fixed-fps 60 --script res://tests/bench_seats_test.gd | Bench seats (two per bench, sit and get up, held seat, campus benches, replicated, off on a level change, longer bubble; P2-3)
+suite | 3 | --fixed-fps 60 --script res://tests/bench_seats_test.gd | Bench seats (campus and interior anchors, approach, exits, concurrent claims, room and floor isolation, release, reconnect, chat; PD-087)
 suite | 3 | --fixed-fps 60 --script res://tests/readable_sign_test.gd | Readable sign (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_frontage_test.gd | Gate frontage (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/toa_a_forecourt_test.gd | Toa A forecourt (main scene)

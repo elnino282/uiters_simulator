@@ -202,6 +202,10 @@ func _test_shell_integration() -> void:
 	(game.wardrobe_screen.get_node("%Close") as Button).pressed.emit()
 	await ticks(1)
 	check(not game.wardrobe_screen.visible, "WardrobeScreen Close button closes Wardrobe")
+	await _tap_seat(game, "campus/Benches_Item_003.1")
+	game.level_host.enter(&"level_toa_a", &"entrance")
+	await ticks(4)
+	await _tap_seat(game, "level_toa_a/BenchStone1.0")
 	game.queue_free()
 	await ticks(1)
 
@@ -218,3 +222,21 @@ func _test_shell_integration() -> void:
 	check_eq(cal.errors.size(), 1, "PianoCalibration BigKey accepts tap input")
 	cal.queue_free()
 	await ticks(1)
+
+
+func _tap_seat(game: GameShell, id: String) -> void:
+	var facade := game.level_host.facade()
+	var point := NetServer.BENCHES.position_of(facade.bench_seats.level, id)
+	facade.player.global_position = point + BenchPlaces.stand_offset(id)
+	await ticks(10)
+	var prompt := game.gameplay.prompt
+	check(prompt.is_visible_in_tree() and prompt.text.contains("Ngồi") and prompt.touch_enabled, "Touch prompt at " + id)
+	for down in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = prompt.get_global_rect().get_center()
+		event.pressed = down
+		root.push_input(event, true)
+		await ticks(2)
+	check(facade.bench_seats.is_seated() and facade.player.global_position == point, "Tapping sits at " + id)
+	await ticks(8)
+	check(not prompt.visible, "The prompt clears after sitting")

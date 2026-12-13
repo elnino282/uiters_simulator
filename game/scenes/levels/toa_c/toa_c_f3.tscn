@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/bench_seats.gd" id="free_seats"]
 [ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/world/campus_locations.gd" id="3_locations"]
@@ -144,7 +145,7 @@ position = Vector2(396, 346)
 position = Vector2(692, 346)
 
 [node name="Planter3" parent="World/Props" instance=ExtResource("p2_planter")]
-position = Vector2(946, 146)
+position = Vector2(962, 146)
 
 [node name="Planter4" parent="World/Props" instance=ExtResource("p2_planter")]
 position = Vector2(846, 298)
@@ -159,7 +160,7 @@ position = Vector2(1102, 298)
 position = Vector2(1458, 146)
 
 [node name="Planter8" parent="World/Props" instance=ExtResource("p2_planter")]
-position = Vector2(1358, 298)
+position = Vector2(1390, 298)
 
 [node name="BenchBlue3" parent="World/Props" instance=ExtResource("p0_bench_blue")]
 position = Vector2(896, 146)
@@ -256,9 +257,16 @@ target_spawn = &"stair_c"
 sound = &""
 metadata/note = "The tower C flight going down to T2, along the west wall (owner, chat 2026-12-05)."
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
+[node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player")]
+script = ExtResource("free_seats")
+level = &"level_toa_c_f3"
+benches = [NodePath("../World/Props/StudySet1"), NodePath("../World/Props/StudySet2"), NodePath("../World/Props/StudySet3"), NodePath("../World/Props/StudySet4"), NodePath("../World/Props/BenchBlue3"), NodePath("../World/Props/BenchBlue4"), NodePath("../World/Props/BenchBlue5"), NodePath("../World/Props/BenchBlue6"), NodePath("../World/Props/BenchBlue7")]
+player = NodePath("../World/Player")
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("bench_seats", "player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_c_f3"
+bench_seats = NodePath("../BenchSeats")
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
 hint_sensor = NodePath("../World/Player/InteractionHintSensor")

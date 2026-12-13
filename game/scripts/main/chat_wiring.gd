@@ -217,6 +217,7 @@ func _seated_near(player: Player, other: RemotePlayer) -> bool:
 	var others: Array = [other] if other != null else _net.room.players.get_children()
 	return others.any(func(node: Node) -> bool:
 		return node is RemotePlayer and (node as RemotePlayer).on_bench and not _net.is_me((node as RemotePlayer).peer_id) \
+				and (node as RemotePlayer).level_id == _net.level_id \
 				and (node as RemotePlayer).global_position.distance_to(player.global_position) <= SEATED_RADIUS)
 
 

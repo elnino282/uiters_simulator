@@ -178,7 +178,7 @@ Dùng kết quả chơi thử để điều chỉnh thời lượng và độ kh
 
 ## 11. Dữ liệu và đồng bộ
 
-Theo PD-111, giao thức 26. Máy chủ quản lý lượt, câu, thời hạn, quyền trợ giúp và điểm.
+Cơ chế ở PD-111 được đưa vào từ phiên bản giao thức 26. Máy chủ quản lý lượt, câu, thời hạn, quyền trợ giúp và điểm.
 Lượt mới lưu với trò `classroom`, biến thể `hotseat_v1`. Bản trình diễn `--class-demo` dùng 15 câu cố định và không thưởng.
 
 ## 12. Tham khảo và quyền sử dụng

@@ -414,9 +414,17 @@ gửi". `ServerChat.already_sent` recognises a number sent again and only confir
 fallback of the body fonts in `ui_theme.tres`. `ChatEmoji.PICKER` is the chat box's drawer. `ChatRules.fit` cuts a line
 at 120 code points without splitting an emoji; it is written out because the Web build lacks the TextServer's ICU data.
 
-**Bench seats (PD-087).** The campus's `BenchSeats` (`LevelFacade.bench_seats`) gives each bench two "Ngồi" seats;
-sitting sends `NetClient.set_on_bench` → `NetRoom._submit_bench`, and `RemotePlayer.on_bench` (replicated) draws the
-member seated. `ChatWiring` doubles the bubble time between seated players within 40 px.
+**Free seats (PD-087).** `LevelFacade.bench_seats` exposes each level's `BenchSeats`. The scene lists furniture
+(including the forecourt `PropRow`). `BenchPlaces` derives slot offsets, facing and exit direction. The server uses
+`data/net/bench_places.tres` for the corresponding anchors. Update the resource when moving or renaming furniture.
+`bench_seats_test` compares every slot against the loaded scenes and checks focus and collision at each exit.
+
+Offline seating is immediate. Online, `NetClient.request_seat` sends a level-qualified slot and request number to
+`NetRoom._submit_bench`. The server checks membership, level, distance (32 px), and room occupancy before assigning
+`RemotePlayer.bench_id` and pinning the member at the slot. The matching `_bench_answer` seats the local player or
+displays a refusal. Movement cancels even pending requests. An empty slot releases only the matching request.
+Travel, room changes and disconnects clear the claim before saving the standing position. `PlayerProxy` shows
+the pose indoors. `ChatWiring` doubles bubble duration for seated neighbors within 40 px on the same level.
 
 **Scores (PD-056).** A client opens a round (`NetClient.open_round`) when it starts and sends its summary
 (`finish_round`) when it ends. `ServerScores` accepts it only for an open round at that place, long enough, and that
@@ -784,7 +792,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
 - **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-111). `ClassroomWiring` binds the 36 CLC seats, crowd,
   projector and `ClassroomScreen`. Online, `ServerClassroom` checks location and membership. `NetClassroom`
-  carries actions tagged with run and question numbers (protocol 26). `ClassSession` owns the queue, host,
+  carries actions tagged with run and question numbers (introduced in protocol 26). `ClassSession` owns the queue, host,
   shuffled deck, deadlines, locks and lifelines. It filters snapshots by recipient, checks voting eligibility
   by account and reveals the solution only after locking or timeout. An invited friend must be seated and eligible.
   Offline, the wiring drives the same simulation with the practice bank and no save callback.

@@ -212,7 +212,7 @@ func _test_stage_court() -> void:
 	check_eq(court_seats.size(), 18, "The nine curved-row benches each have two seats")
 	_test_court_benches(court, court_seats)
 	for seat: Interactable in court_seats:
-		var stand_at := seat.global_position + BenchSeats.STAND_OFFSET
+		var stand_at := seat.global_position + BenchPlaces.stand_offset(facade.bench_seats.seat_id(seat))
 		query.transform = Transform2D(0.0, stand_at)
 		query.motion = Vector2.ZERO
 		var hits := space.intersect_shape(query, 1)

@@ -19,9 +19,10 @@ extends RefCounted
 ## 25 added `_report_whispers` on NetFriends (reporting a friend's private messages, SEC-L7, PD-110).
 
 ## 26 replaces the classroom round RPCs with hot-seat actions (PD-111).
-const VERSION := 26
+## 27 identifies free seats and acknowledges claims in the room (PD-087).
+const VERSION := 27
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "86bb02f2e9d219c6"
+const RPC_FINGERPRINT := "1ad4b0f1f5181b5b"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

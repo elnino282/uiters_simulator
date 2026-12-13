@@ -324,7 +324,8 @@ Outdoor landscaping (2026-11-10, P3c, `World/Landscape` in `main.tscn`): the kin
 cs.uitmap.site (`docs/campus/APPEARANCE_EVIDENCE.md`): white lettered concrete benches, dolphin bins, bowl planters,
 flagpoles and palms at Sân cờ, hedges, shade trees, motorbike sheds. **Every position, count and spacing is a game
 choice.** In particular: the parking follows the owner's walk video (below); the trees
-on the open lawns were laid out by a jittered grid (`game/art_source/uit_landscape_v01/scatter_lawn_trees.py`); the
+on the open lawns are hand-placed in staggered clusters in `main.tscn`. The original scatter script does not
+reproduce this arrangement. The forecourt rows frame the approach to Tòa A and leave the benches in view. The
 direction signs carry no text; the ATM kiosk at Gate A, the Sân cờ letters and sculpture, the court fences and the
 stone tables at Tòa C seen in the panoramas are not drawn. Two Gate A dressing trees were moved off the road.
 Since 2026-12-09 (owner) no two trees on the campus stand closer than 24 px and none stands on a road or its kerb

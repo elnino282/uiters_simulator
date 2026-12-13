@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/bench_seats.gd" id="free_seats"]
 [ext_resource type="PackedScene" path="res://scenes/world/level_exit.tscn" id="4_exit"]
 [ext_resource type="Script" path="res://scripts/world/level_facade.gd" id="1_facade"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -177,13 +178,13 @@ position = Vector2(1064, 492)
 position = Vector2(1128, 492)
 
 [node name="StudyDesk4" parent="World/Props" instance=ExtResource("p4_study_desk")]
-position = Vector2(960, 644)
+position = Vector2(960, 628)
 
 [node name="StudyDesk5" parent="World/Props" instance=ExtResource("p4_study_desk")]
-position = Vector2(1056, 644)
+position = Vector2(1056, 628)
 
 [node name="StudyDesk6" parent="World/Props" instance=ExtResource("p4_study_desk")]
-position = Vector2(1152, 644)
+position = Vector2(1152, 628)
 
 [node name="StudyDesk7" parent="World/Props" instance=ExtResource("p4_study_desk")]
 position = Vector2(1544, 220)
@@ -491,9 +492,16 @@ marker_height = 30.0
 game_id = &"pingpong"
 court_id = &"loc_pingpong_toa_a_4"
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries")]
+[node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player")]
+script = ExtResource("free_seats")
+level = &"level_toa_a_f2"
+benches = [NodePath("../World/Props/StudyDesk1"), NodePath("../World/Props/StudyDesk2"), NodePath("../World/Props/StudyDesk3"), NodePath("../World/Props/StudyDesk4"), NodePath("../World/Props/StudyDesk5"), NodePath("../World/Props/StudyDesk6"), NodePath("../World/Props/StudyDesk7"), NodePath("../World/Props/StudyDesk8"), NodePath("../World/Props/StudyDesk9"), NodePath("../World/Props/StudyDesk10"), NodePath("../World/Props/StudyDesk11"), NodePath("../World/Props/ChairRow1"), NodePath("../World/Props/ChairRow2"), NodePath("../World/Props/ChairRow3"), NodePath("../World/Props/ChairRow4"), NodePath("../World/Props/ChairRow5"), NodePath("../World/Props/ChairRow6"), NodePath("../World/Props/ChairRow7"), NodePath("../World/Props/SwivelChair1"), NodePath("../World/Props/SwivelChair2")]
+player = NodePath("../World/Player")
+
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("bench_seats", "player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "minigame_entries")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_a_f2"
+bench_seats = NodePath("../BenchSeats")
 player = NodePath("../World/Player")
 detector = NodePath("../World/Player/InteractionDetector")
 hint_sensor = NodePath("../World/Player/InteractionHintSensor")

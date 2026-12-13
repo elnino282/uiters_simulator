@@ -40,6 +40,9 @@ func load_level(scene: PackedScene) -> LevelFacade:
 	_uncover_all()
 	for level in [current, cached]:
 		if level != null:
+			var previous := level.get_node_or_null(FACADE_NAME) as LevelFacade
+			if previous != null and previous.bench_seats != null:
+				previous.bench_seats.stand()
 			_free(level)
 	cached = null
 	current = scene.instantiate()
@@ -59,6 +62,9 @@ func enter(level_id: StringName, spawn_id: StringName) -> LevelFacade:
 		target = cached
 		cached = null
 	if current != null:
+		var previous := facade()
+		if previous != null and previous.bench_seats != null:
+			previous.bench_seats.stand()
 		var leaving := find_level(_id_of(current))
 		if leaving != null and leaving.keep_loaded:
 			if cached != null:

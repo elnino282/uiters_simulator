@@ -39,6 +39,7 @@ signal peer_joined(peer_id: int)
 signal peer_left(peer_id: int)
 signal room_joined(peer_id: int, code: String)
 
+const BENCHES: BenchPlaces = preload("res://data/net/bench_places.tres")
 ## main.tscn's SpawnPoint: the local Player starts there too.
 const SPAWN := Vector2(-4, 70)
 ## Seconds between WebSocket pings to each client (G11): proxies such as Cloudflare close a connection that stays
@@ -753,6 +754,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	var code := room_of(peer_id)
 	if code.is_empty():
 		return
+	_release_bench(lobby.room(code).player_node(peer_id))
 	if dropped:
 		_hold_position(peer_id, code)
 	piano_duet.forget(peer_id)
@@ -822,11 +824,43 @@ func _on_chat_submitted(peer_id: int, text: String, id: int, code: String) -> vo
 		chat.submit(code, members(code), peer_id, _names[peer_id], text, RemotePlayer.now(), id)
 
 
-## A member sat on a campus bench or got up (P2-3); only on the campus.
-func _on_bench_submitted(peer_id: int, on: bool, code: String) -> void:
-	var node := lobby.room(code).player_node(peer_id) if room_of(peer_id) == code else null
-	if node != null:
-		node.on_bench = on and not node.away
+## The room already owns each member's claim. Inspect and assign it in one
+## synchronous turn so two requests for the last slot cannot both succeed.
+func _on_bench_submitted(peer_id: int, id: String, request: int, code: String) -> void:
+	if room_of(peer_id) != code or request <= 0:
+		return
+	var room := lobby.room(code)
+	var node := room.player_node(peer_id)
+	if node == null:
+		return
+	if id.is_empty():
+		if node.bench_request == request:
+			_release_bench(node)
+		return
+	var at := BENCHES.position_of(node.level_id, id)
+	if not at.is_finite() or node.net_position.distance_to(at) > BenchPlaces.REACH:
+		room.answer_bench(peer_id, request, "Bạn cần đến gần ghế hơn.")
+		return
+	if node.on_bench:
+		room.answer_bench(peer_id, request, "Bạn đang ngồi rồi.")
+		return
+	for member in room.players.get_children():
+		if (member as RemotePlayer).bench_id == id:
+			room.answer_bench(peer_id, request, "Chỗ này đã có người ngồi. Bạn chọn chỗ khác nhé.")
+			return
+	node.bench_request = request
+	node.bench_id = id
+	node.net_position = at
+	room.answer_bench(peer_id, request, "")
+
+
+## Return the player to the aisle before saving their position for a reconnect or a level change.
+func _release_bench(node: RemotePlayer) -> void:
+	if node == null or not node.on_bench:
+		return
+	node.net_position += BenchPlaces.stand_offset(node.bench_id)
+	node.bench_id = ""
+	node.bench_request = 0
 
 
 ## A member changed level. It comes back to the campus where it left it; in a shared level it starts at the level's
@@ -838,9 +872,9 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 	if node == null or node.level_id == level_id:
 		return
 	piano_duet.peer_left(peer_id)  # while it still counts as in the level it leaves
+	_release_bench(node)
 	if not node.away:
 		_campus_position[peer_id] = node.net_position
-	node.on_bench = false
 	node.level_id = level_id
 	_arriving.erase(peer_id)
 	if level_id == &"":
@@ -944,7 +978,7 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	if room_of(peer_id) != code or not NetMovementRules.is_valid(where):
 		return
 	var node := lobby.room(code).player_node(peer_id)
-	if node == null:
+	if node == null or node.on_bench:
 		return
 	if node.away and not shared_levels.is_shared(node.level_id):
 		return

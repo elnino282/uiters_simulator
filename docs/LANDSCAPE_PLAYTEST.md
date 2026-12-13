@@ -13,6 +13,15 @@ Run the campus and verify:
 4. Check that the rows follow the approved map and that the nearby roads, sidewalks and building forecourts stay open.
 5. Visit the campus locations, approach NPCs, and enter each sports court and the football pitch.
 
+## Tòa A and the lawn edges
+
+At 640×360, walk the diagonal from the south road to Tòa A and back with the HUD visible. Check both ends of the
+five benches by the facade and the three lettered benches along the path. Keep the paving, trunks and seat backs
+distinct. Stand beside the sign and approach from each side. Compare with collision debug off and on.
+Check the seasonal trees at Sân cờ, the stage entrance and the sports signs with the walking player in view.
+The minimum distances in `landscape_test` are 24 px campus-wide, 48 px between grass boundary trees and
+40 px for pairs involving the loose lawn trees or the forecourt trees within the grass plot check.
+
 ## Motorbike parking
 
 Walk the route of the owner's video:
