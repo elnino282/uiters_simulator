@@ -262,6 +262,29 @@ chọn mức → Đã hiểu, vào trận.
 - Hết trận (11 điểm, hơn 2): màn kết quả có điểm và bốn dòng thống kê. Ngoại tuyến ghi "kết quả không lưu"; online ghi
   "Máy chủ đã nhận kết quả" sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
 
+### Bóng bàn với bạn bè
+
+1. Đăng nhập hai tài khoản trên hai cửa sổ cùng phiên bản. Thử một lượt cùng phòng, một lượt khác phòng campus.
+   Ghi nhớ vị trí mỗi bên. Tài khoản A bấm **E → Bạn bè 1v1 → Tạo trận riêng → Chép mã** ở bàn.
+2. B chọn **Menu → Bạn bè → Nhập mã trận**. Thử một mã sai, mã cũ sau khi A đổi mã, rồi mã đúng.
+   Thử thêm một lần nhập từ bàn. Chỉ một khách vào được. A bấm **Mời ra**, kiểm tra mã cũ hết hiệu lực.
+3. Khi hai tài khoản là bạn, A bấm **Mời bạn**. B để thẻ thu lại sau 15 giây rồi mở Bạn bè để đồng ý trong
+   2 phút. Thử lại bằng cách bấm thẳng trên thẻ. Kiểm tra mã hết hiệu lực sau 5 phút nếu chưa bắt đầu.
+   - A thử **Hủy mời**. Thẻ và hàng chờ bên B phải biến mất. Mời lại, B bấm **Bỏ qua**, A thấy thông báo
+     từ chối. Cho B chơi bida rồi bấm **Làm mới** trên máy A. B hiện **Đang bận** và không thể bấm mời.
+   - Trên hai thiết bị thật, A chọn **Chia sẻ link → Chép liên kết** rồi gửi cho B. Mở link ở trình duyệt
+     chưa đăng nhập. Đăng nhập và vào phòng campus khác A. Kiểm tra mã điền sẵn và ghế còn trống cho đến khi
+     B bấm **Vào trận**. Thử lại với link cũ sau khi A đổi mã.
+4. Hai bên bấm **Sẵn sàng**, A bấm **Bắt đầu**. Kiểm tra 3 giây đếm ngược, vợt của mình ở gần, quẹt phải
+   thì bóng sang phải ở cả hai máy. Đối chiếu tỉ số, lượt giao và mỗi lần nghe tiếng bóng. Mở Esc khi tới lượt
+   giao, đồng hồ vẫn chạy. Chờ 15 giây để mất điểm và bỏ tiếp lần giao của mình để thử xử thua.
+5. Cùng bấm **Đấu lại**, kiểm tra đổi người giao. Ngắt kết nối B giữa một loạt rồi nối lại đúng tài khoản
+   trước 30 giây. Bóng đứng yên cho tới khi đếm ngược xong. Thử quá hạn và rời chủ động ở trận khác.
+   Xem thống kê, xác nhận lưu, ĐRL và vị trí hai bên sau khi rời bàn. Xem [luật](PINGPONG.md).
+6. Lặp lại bằng chuột trên máy tính và cảm ứng trên điện thoại, một máy dùng Wi-Fi và một máy dùng mạng di động.
+   Ghi lại độ trễ hiển thị mỗi bên khi giao, khi đỡ bóng nhanh và lúc đổi mạng. Kiểm tra cảnh báo mạng, bóng
+   có giật sau cú đánh không và âm thanh có lặp khi nối lại không.
+
 ## Chơi thử bida
 
 Luật và điều khiển: [POOL.md](POOL.md). Chưa ai chơi bằng tay; ghi lại mọi chỗ thấy lạ.
@@ -275,7 +298,10 @@ dừng thì 15 bi về tam giác; lúc bi đang lăn nút tắt và dòng dướ
 - Chỉ dùng chuột (hoặc ngón tay): đặt bi cái sau vạch đầu bàn (kéo bi trắng), ngắm (bấm hoặc kéo trên bàn, lăn chuột
   để ngắm tinh), kéo thanh lực bên trái xuống rồi thả. Bấm thử A, D, W, S, J, K, L, Space: không có gì xảy ra. Cú phá mạnh: bi tản ra, không bi nào chồng lên
   nhau hay lọt ra ngoài băng, màn rung nhẹ, nghe tiếng gậy, tiếng bi và tiếng băng.
-- Nghe (đeo tai nghe): cú phá mạnh có tiếng nổ của chùm bi rồi nhiều tiếng bi nối nhau, không phải một tiếng tách;
+- Trong Chrome máy tính, giữ cố định âm lượng hệ thống rồi so cùng kiểu cú đánh giữa bản cũ và mới với **Hiệu ứng**
+  ở 30%, 80%, 100%. Thử lần lượt loa laptop và tai nghe, cả luyện tập, đấu máy và online. Đánh chạm rất nhẹ, lực vừa,
+  sát băng nhiều lần, rơi lỗ và phá hết lực. Chú ý tiếng bi cái đầu tiên và tiếng rơi lỗ giữa nhiều tiếng chạm.
+- Khi nghe, cú phá mạnh có tiếng nổ của chùm bi rồi nhiều tiếng bi nối nhau, không phải một tiếng tách;
   đánh nhẹ thì tiếng nhỏ và trầm hơn đánh mạnh; cùng một kiểu va chạm nghe không y hệt nhau; bi chạm ở đầu trái bàn
   nghe lệch trái, đầu phải lệch phải; bi đang lăn có tiếng rì trầm, nhỏ, đều (không nấc, không rè), tắt khi bi dừng;
   bi rơi lỗ luôn nghe rõ kể cả giữa cú phá; khi bi đứng yên bàn im hẳn, không ù, không xì; cú phá hết lực không vỡ

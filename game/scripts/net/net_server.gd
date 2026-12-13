@@ -121,7 +121,7 @@ var progress: ServerProgress
 var scores: ServerScores
 var piano: ServerPiano
 var piano_duet: ServerPianoDuet
-## The online matches of basketball, badminton and pool.
+## The online matches of basketball, badminton, pool and table tennis.
 var match_hub: ServerMatchHub
 var classroom: ServerClassroom
 var friends: ServerFriends
@@ -268,6 +268,7 @@ func start() -> Error:
 	match_hub.basketball.match_saved.connect(drl.on_match)
 	match_hub.badminton.match_saved.connect(drl.on_match.bind(BadmintonScoreGame.GAME))
 	match_hub.pool.match_saved.connect(drl.on_match.bind(PoolScoreGame.GAME))
+	match_hub.pingpong.match_saved.connect(drl.on_match.bind(PingpongScoreGame.GAME))
 	classroom.lesson_saved.connect(drl.on_lesson)
 	progress.progress_changed.connect(drl.on_progress)
 	daily.forced_event = event_now
@@ -284,6 +285,7 @@ func start() -> Error:
 	daily.titles = _titles_of
 	friends = ServerFriends.new(lobby.get_node("Friends") as NetFriends, accounts, login, room_of, members,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
+	friends.busy_for_invite = match_hub.pingpong.busy_for_invite
 	meets = ServerMeets.new(lobby.get_node("Friends") as NetFriends, login, room_of,
 			func(peer_id: int) -> String: return _names.get(peer_id, ""))
 	if not get_tree().physics_frame.is_connected(meets.tick):
@@ -303,6 +305,7 @@ func start() -> Error:
 	moderation.cut = func(a: int, b: int) -> void:
 		meets.cut(a, b)
 		for pair: Array in [[a, b], [b, a]]:
+			match_hub.pingpong.cut(pair[0], pair[1])
 			match_hub.basketball.uninvite(pair[0], pair[1])
 			meets.revoke_match(pair[0], pair[1])
 	friends.screen = chat.screen
@@ -312,6 +315,8 @@ func start() -> Error:
 	moderation.may_query = may_query
 	match_hub.may_query = may_query
 	chat.account_of = login.account_of
+	match_hub.pingpong.blocked = moderation.is_blocked
+	match_hub.pingpong.banned = moderation.is_banned
 	match_hub.basketball.blocked = moderation.is_blocked
 	match_hub.basketball.banned = moderation.is_banned
 	piano.blocked = moderation.is_blocked

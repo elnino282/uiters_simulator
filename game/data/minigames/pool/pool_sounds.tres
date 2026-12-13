@@ -24,23 +24,26 @@ script = ExtResource("1_sounds")
 cues = Dictionary[StringName, Array]({
 &"cue": [ExtResource("s_cue_1"), ExtResource("s_cue_2"), ExtResource("s_cue_3"), ExtResource("s_cue_4")],
 &"break": [ExtResource("s_break_1"), ExtResource("s_break_2")],
-&"ball_hard": [ExtResource("s_ball_2"), ExtResource("s_ball_4"), ExtResource("s_ball_3")],
+&"ball_hard": [ExtResource("s_ball_1"), ExtResource("s_ball_4"), ExtResource("s_ball_2")],
 &"ball": [ExtResource("s_ball_1"), ExtResource("s_ball_3"), ExtResource("s_ball_4"), ExtResource("s_ball_5")],
-&"ball_soft": [ExtResource("s_ball_5"), ExtResource("s_ball_1"), ExtResource("s_ball_2")],
+&"ball_soft": [ExtResource("s_ball_5"), ExtResource("s_ball_3"), ExtResource("s_ball_2")],
 &"cushion": [ExtResource("s_cushion_1"), ExtResource("s_cushion_2"), ExtResource("s_cushion_3")],
 &"pocket": [ExtResource("s_pocket_1")],
 &"foul": [ExtResource("s_foul")]
 })
 cue_db = Dictionary[StringName, float]({
-&"cue": -5.0,
-&"break": -10.0,
-&"ball_hard": -6.0,
-&"ball": -7.0,
-&"ball_soft": -8.0,
-&"cushion": -13.0,
-&"pocket": -9.0,
+&"cue": -2.0,
+&"break": -11.0,
+&"ball_hard": -4.4,
+&"ball": -5.0,
+&"ball_soft": -6.0,
+&"cushion": -10.5,
+&"pocket": -7.5,
 &"foul": -16.0
 })
+quiet_db = -9.0
+pitch_jitter = 0.015
+secondary_db = -3.0
 kept = Array[StringName]([&"pocket", &"break", &"foul"])
 roll = ExtResource("s_roll")
-metadata/note = "PD-102: built by tools/audio/make_pl_sfx.py. The cue, the balls, the cushions, the pocket, the break and the roll come from the CC0 recordings of game/art_source/pool_sfx_papapley_v01 (see its README.md); the foul is synthesised; the end of a game sounds through the shared game feel (GameFeel). The recordings of one kind of hit are levelled to the same loudness; the cushion recordings carry far more energy than the ball clicks, hence their lower level. A hard, an ordinary and a soft hit share the five ball recordings: the level and the pitch make the difference. No crowd, no music and no sound of the room: nothing sounds while the balls are at rest."
+metadata/note = "PD-102: built by tools/audio/make_pl_sfx.py. The cue, the balls, the cushions, the pocket, the break and the roll come from the CC0 recordings of game/art_source/pool_sfx_papapley_v01 (see its README.md); the foul is synthesised; the end of a game sounds through the shared game feel (GameFeel). The recordings of one kind of hit are levelled to the same loudness; the cushion recordings carry far more energy than the ball clicks, hence their lower level. A hard, an ordinary and a soft hit share the five ball recordings: the brighter takes favour harder contacts. No crowd, no music and no sound of the room: nothing sounds while the balls are at rest."

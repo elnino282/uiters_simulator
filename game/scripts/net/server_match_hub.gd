@@ -1,16 +1,20 @@
 class_name ServerMatchHub
 extends RefCounted
 ## The server's online matches (PD-103): basketball's (ServerMatches), badminton's (ServerBadmintonMatches) and
-## pool's (ServerPoolMatches), each with its own NetMatch node in a room. NetServer makes one hub, ticks it with the
+## pool's (ServerPoolMatches) use a NetMatch per room. Table tennis uses NetLobby (PD-114). NetServer makes one hub, ticks it with the
 ## physics frame and tells it of rooms and of members coming and going; the hub keeps the games apart: sitting down in
 ## one game's lobby leaves the others'.
 
 var basketball: ServerMatches
 var badminton: ServerBadmintonMatches
 var pool: ServerPoolMatches
+var pingpong: ServerPingpongMatches
 ## While a deploy's notice runs (ServerMaintenance, OPS-03) no match starts; lobbies stay open and matches being
 ## played go on.
-var paused: bool = false
+var paused: bool = false:
+	set(value):
+		paused = value
+		pingpong.paused = value
 ## Whether the peer may make one more database request now (NetServer's shared limit, SEC-M6): a rating request reads
 ## the database. NetServer sets it.
 var may_query: Callable = func(_peer: int) -> bool: return true
@@ -28,6 +32,12 @@ func _init(lobby: NetLobby, login: ServerLogin, accounts: AccountStore, scores: 
 	pool.leave_other = func(peer_id: int) -> void:
 		basketball.leave(peer_id)
 		badminton.leave(peer_id)
+	pingpong = ServerPingpongMatches.new(lobby.get_node("Pingpong") as NetPingpong, login, accounts, scores, room_of, name_of)
+	pingpong.occupied = _occupied
+
+
+func _occupied(peer: int) -> bool:
+	return basketball.match_of(peer) != null or badminton.match_of(peer) != null or pool.match_of(peer) != null
 
 
 ## One server tick.
@@ -35,16 +45,17 @@ func tick() -> void:
 	basketball.tick()
 	badminton.tick()
 	pool.tick()
+	pingpong.tick()
 
 
-## How many matches are being played, in all three games.
+## How many matches are being played, in all games.
 func playing() -> int:
-	return basketball.playing() + badminton.playing() + pool.playing()
+	return basketball.playing() + badminton.playing() + pool.playing() + pingpong.playing()
 
 
 ## The match messages of a new room reach the games.
 func bind_room(room: NetRoom, code: String) -> void:
-	room.match.open_requested.connect(basketball.open.bind(code))
+	room.match.open_requested.connect(_open.bind(code, basketball.open))
 	room.match.team_requested.connect(basketball.choose_team)
 	room.match.ready_requested.connect(basketball.set_ready)
 	room.match.start_requested.connect(_start.bind(basketball.start))
@@ -59,16 +70,21 @@ func bind_room(room: NetRoom, code: String) -> void:
 	room.match.open_requested.connect(func(peer_id: int, _court: String, _mode: String) -> void:
 		badminton.leave(peer_id)
 		pool.leave(peer_id))
-	room.badminton.open_requested.connect(badminton.open.bind(code))
+	room.badminton.open_requested.connect(_open.bind(code, badminton.open))
 	room.badminton.ready_requested.connect(badminton.set_ready)
 	room.badminton.start_requested.connect(_start.bind(badminton.start))
 	room.badminton.leave_requested.connect(badminton.leave)
 	room.badminton.input_received.connect(badminton.input)
-	room.pool.open_requested.connect(pool.open.bind(code))
+	room.pool.open_requested.connect(_open.bind(code, pool.open))
 	room.pool.ready_requested.connect(pool.set_ready)
 	room.pool.start_requested.connect(_start.bind(pool.start))
 	room.pool.leave_requested.connect(pool.leave)
 	room.pool.input_received.connect(pool.input)
+
+
+func _open(peer: int, court: String, mode: String, code: String, open: Callable) -> void:
+	if pingpong.match_of(peer) == null:
+		open.call(peer, court, mode, code)
 
 
 ## A host starts its match, unless a deploy is on its way.
@@ -83,10 +99,12 @@ func member_ready(peer_id: int, account_id: int, code: String) -> void:
 	basketball.member_ready(peer_id, account_id, code)
 	badminton.member_ready(peer_id, account_id, code)
 	pool.member_ready(peer_id, account_id, code)
+	pingpong.member_ready(peer_id, account_id)
 
 
 ## A member is out of its room. `dropped`: its connection ended (it did not choose to go).
 func peer_left(peer_id: int, dropped: bool) -> void:
+	pingpong.peer_left(peer_id, dropped)
 	basketball.peer_left(peer_id)
 	badminton.peer_left(peer_id, dropped)
 	if dropped:

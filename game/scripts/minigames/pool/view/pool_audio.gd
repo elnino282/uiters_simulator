@@ -34,6 +34,7 @@ var _until: PackedInt32Array = PackedInt32Array()
 var _last_variant: Dictionary[StringName, int] = {}
 ## Pair key → the tick it last sounded.
 var _sounded: Dictionary[int, int] = {}
+var _burst_until: int = -1
 var _break_heard: int = -1
 var _roll: AudioStreamPlayer
 ## The level the roll is moving through; the player follows it in steps (PoolSounds.roll_step_db).
@@ -74,11 +75,13 @@ func setup(sound_set: PoolSounds, rng_seed: int) -> void:
 
 ## Plays cue `cue` for a hit of `power` 0 to 1 at `pan` (-1 left, 1 right). False when nothing played: no such cue,
 ## or every player is busy with something louder.
-func play(cue: StringName, power: float = 1.0, pan: float = 0.0) -> bool:
+func play(cue: StringName, power: float = 1.0, pan: float = 0.0, trim_db: float = 0.0) -> bool:
 	var variants: Array = sounds.cues.get(cue, [])
 	if variants.is_empty() or _paused:
 		return false
-	var db := float(sounds.cue_db.get(cue, 0.0)) + sounds.level_db(power)
+	if cue == &"cue":
+		trim_db += _original_range(power) * 0.8
+	var db := float(sounds.cue_db.get(cue, 0.0)) + sounds.level_db(power) + trim_db
 	var voice := voice_for(db)
 	if voice < 0:
 		return false
@@ -126,19 +129,31 @@ func play_hits(hits: PackedInt32Array, pos: PackedVector2Array, table: PoolTable
 					var power := sounds.strength(speed, top_speed)
 					if breaking and _break_heard != shot_no and speed >= sounds.break_speed:
 						_break_heard = shot_no
+						_burst_until = ticks + 8
 						if play(&"break", power, pan):
 							started += 1
-					if play(sounds.ball_cue(speed), power, pan):
+					# The recorded burst already contains secondary hits. Keep the cue ball clear.
+					var secondary := ball != PoolSim.CUE and hits[at + 2] != PoolSim.CUE and (started > 0 or ticks < _burst_until)
+					if play(sounds.ball_cue(speed), power, pan, sounds.secondary_db if secondary else 0.0):
 						started += 1
 				PoolSim.HIT_CUSHION:
 					if speed < sounds.silent_speed or not _fresh(kind, ball, hits[at + 2]):
 						continue
-					if play(&"cushion", sounds.strength(speed, top_speed), pan):
+					var power := sounds.strength(speed, top_speed)
+					# The weakest rail should still be distinct above the roll.
+					var trim := maxf(_original_range(power), -22.0 - float(sounds.cue_db.get(&"cushion", 0.0)) - sounds.level_db(power))
+					if play(&"cushion", power, pan, trim):
 						started += 1
 				PoolSim.HIT_POCKET:
 					# A ball that crawls in still drops with a sound.
-					if play(&"pocket", maxf(sounds.strength(speed, top_speed), 0.35), pan):
+					var power := maxf(sounds.strength(speed, top_speed), 0.35)
+					if play(&"pocket", power, pan, _original_range(power)):
 						started += 1
+
+
+## Blend back some of the original 14 dB range on the cue, rails and pocket.
+func _original_range(power: float) -> float:
+	return (-14.0 - sounds.quiet_db) * (1.0 - sqrt(power))
 
 
 ## One tick: the clock of the repeat rule, and the roll moves towards the level of balls moving at `speed_sum`

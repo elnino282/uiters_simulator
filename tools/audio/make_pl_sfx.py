@@ -93,6 +93,14 @@ def loudness(signal: np.ndarray) -> float:
 def family(names: list[str]) -> list[np.ndarray]:
     """The recordings of one kind of hit, all as loud as the quietest of them is with its peak at PEAK."""
     cuts = [sample(name) for name in names]
+    if not names[0].startswith("ball_collide_wall"):
+        # Leave the first millisecond intact. Bring up the recorded resonance over the
+        # next 6 ms without adding synthetic echoes or raising the original peak.
+        for one in cuts:
+            t = np.arange(one.size) / SOURCE_RATE
+            rise = np.clip((t - 0.0015) / 0.006, 0.0, 1.0)
+            one *= 1.0 + 0.85 * rise * np.exp(-t / 0.045)
+            one *= bb.PEAK / np.max(np.abs(one))
     target = min(loudness(one) for one in cuts)
     return [one * (target / loudness(one)) for one in cuts]
 

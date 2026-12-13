@@ -20,9 +20,10 @@ extends RefCounted
 
 ## 26 replaces the classroom round RPCs with hot-seat actions (PD-111).
 ## 27 identifies free seats and acknowledges claims in the room (PD-087).
-const VERSION := 27
+## 28 adds private table-tennis matches across rooms (PD-114).
+const VERSION := 28
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "1ad4b0f1f5181b5b"
+const RPC_FINGERPRINT := "91cc1d4b795e5402"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

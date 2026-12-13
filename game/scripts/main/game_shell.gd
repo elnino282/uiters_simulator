@@ -114,11 +114,15 @@ var _spawn: Vector2 = Vector2.INF
 var _spread_pending := false
 ## The room the player last joined.
 var _last_room: String = ""
+var _match_link := ""
+var _waiting_for_card := false
 
 
 func _ready() -> void:
 	PixelScale.apply(get_window())
 	MobilePlatform.configure_back_handling(get_tree())
+	if OS.has_feature("web"):
+		_match_link = PingpongLobby.code_from_fragment(str(JavaScriptBridge.eval("window.location.hash", true)))
 	level_host.level_loaded.connect(_on_level_loaded)
 	# PERF-06: the login screen hides the whole view, so the level under it is neither drawn nor run (a new level too).
 	login_screen.visibility_changed.connect(_cover_under_login)
@@ -180,6 +184,9 @@ func _ready() -> void:
 	menu_pages.friends.whisper_requested.connect(_on_whisper_requested)
 	menu_pages.friends.meet_requested.connect(_on_meet_requested)
 	menu_pages.friends.wardrobe = wardrobe_screen
+	menu_pages.friends.page.match_code_requested.connect(func() -> void:
+		menu.close()
+		_join_table_tennis.call_deferred(""))
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
 	online.bind_connection(connection)
@@ -205,6 +212,10 @@ func _ready() -> void:
 			if gameplay.allow_student_activity():
 				minigames.basketball.versus.accept_invite(court, match_mode))
 		minigames.basketball.versus.invited.connect(meet.receive_match)
+		minigames.pingpong.invitation.connect(meet.inbox.receive_pingpong)
+		minigames.pingpong.revoked.connect(meet.inbox.revoke_pingpong)
+		meet.pingpong_requested.connect(_join_table_tennis)
+		meet.pingpong_declined.connect(minigames.pingpong.decline)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
@@ -254,6 +265,18 @@ func _cover_under_login() -> void:
 ## The window may be resized at any time and sends nothing when it is (PixelScale).
 func _process(_delta: float) -> void:
 	PixelScale.apply(get_window())
+	# A link waits through login, character creation and onboarding. Never take a
+	# seat without a click, or interrupt a match being recovered after a drop.
+	if not _match_link.is_empty() and _in_room and gameplay.modes.is_exploring():
+		if _waiting_for_card and not gameplay.state.has_student_card:
+			return
+		if not gameplay.allow_student_activity():
+			_waiting_for_card = true
+			return
+		minigames.pingpong.join_from_menu("", _match_link)
+		_match_link = ""
+		if OS.has_feature("web"):
+			JavaScriptBridge.eval("history.replaceState(history.state, '', location.pathname + location.search)", true)
 
 
 func _on_level_loaded(facade: LevelFacade) -> void:
@@ -522,6 +545,7 @@ func _on_offline_started() -> void:
 	minigames.basketball.versus.went_offline()
 	minigames.badminton.went_offline()
 	minigames.pool.went_offline()
+	minigames.pingpong.went_offline()
 	room_panel.show_offline()
 	_room_shown = true
 	_refresh_bottom_hud()
@@ -583,3 +607,8 @@ func _match_audio() -> CampusAudio.Situation:
 	if minigames.classroom.screen != null and minigames.classroom.screen.music.in_turn():
 		return CampusAudio.Situation.SCORED_MATCH
 	return CampusAudio.Situation.MINIGAME
+
+
+func _join_table_tennis(code: String) -> void:
+	if gameplay.allow_student_activity():
+		minigames.pingpong.join_from_menu(code)

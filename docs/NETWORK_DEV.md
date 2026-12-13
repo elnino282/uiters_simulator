@@ -326,7 +326,7 @@ notes and NPC match checks.
 
 ### 5c. Online pool on one machine (PD-103)
 
-Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third `NetMatch` node, `Pool`).
+The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both builds must use the current version.
 
 1. Server and two client windows as in steps 1 and 2 of section 5 (two different names, both in the room UIT;
    `-- --net-lag-ms 100` or `200` on a window to try a slow connection).
@@ -360,6 +360,33 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
   `Pool online: shot N, C of M snapshots corrected a ball by more than 1 px (largest D px)` when it ends: M snapshots
   were of a tick this window had already run, C of them moved a ball more than 1 px (or in or out of a pocket). Play
   a few shots with `-- --net-lag-ms 150` on a window against a Linux server: C stays 0 where the hashes agree.
+
+### 5d. Private table tennis across campus rooms (PD-114)
+
+Use protocol 28 on the server and both clients. Older clients should be prompted to reload before any game RPC.
+Start the local server and two clients as in sections 1 and 2. Use different accounts, one on UIT and one in a private
+campus room. The host must be at a table on Tòa A floor 2. Choose **Bạn bè 1v1 → Tạo trận riêng**. On the other
+client use **Bạn bè → Nhập mã trận**, or accept an invitation from a friend. Ready both seats and start as host.
+Check the two views, disconnect and rejoin with the same account within 30 seconds, then play again with the
+first serve reversed. Both campus codes and positions should stay unchanged.
+
+The channel is `NetLobby/Pingpong`. The server keys private codes separately from room codes. Only match participants
+receive snapshots. Inputs carry round, sequence, simulation tick and packed paddle. The server keeps the latest two
+samples per seat and acknowledges the last one applied. It sends snapshots at 20 Hz plus immediate updates for
+contacts, points, drops and the end of countdowns. The HUD estimates input acknowledgement delay from sequence
+numbers at 60 Hz. It warns at 150 ms or after more than 12 ticks without a snapshot.
+
+The appended actions `DECLINE`, `CANCEL` and `BUSY` use the existing request RPC. Protocol 28 and its RPC fingerprint
+stay unchanged. Older builds lack the new invitation feedback. Both clients and the server need these changes for
+the full flow. The Web link uses `#pingpong=CODE` on the game page and omits query parameters. Use a hosted build
+with the same backend on both devices. A development-only `?server=` override will not be forwarded. A link grants
+the same access as typing the code. Cancelling an invitation only invalidates its acceptance, so rotate the code
+to invalidate shared links.
+
+For local regression run
+`python3 tools/run_godot_suites.py --godot <editor> --only pingpong_online --only pingpong_netcode --only net_protocol`.
+The socket test uses two clients and a contender. The deterministic network test adds jitter and batches to the
+30, 80, 150 and 250 ms RTT scenarios. Check real browser latency separately.
 
 ## 6. Menu and friends on one machine (G10)
 
@@ -440,7 +467,7 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
 
 ## 10. Bench seats (PD-087)
 
-Run both clients and the local server on protocol 27. An older build must prompt for a reload during the handshake.
+Run both clients and the local server on protocol 28. An older build must prompt for a reload during the handshake.
 
 1. In UIT, walk both players to the same end of a bench in front of Tòa A. Press **E** or tap “Ngồi” together.
    Exactly one player sits. The other receives a notice and can sit at the other end. Chat and check both bubbles.
@@ -513,6 +540,6 @@ Troubleshooting:
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 27 (PD-082): reload the page |
+| The game asks to reload for a new version | An older Web build against protocol 28 (PD-082): reload the page |
 | No Huy hiệu Discord row | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | Bật ends on "Đường dẫn liên kết không hợp lệ" with `error=invalid_scope` in the address | The `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

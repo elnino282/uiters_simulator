@@ -76,6 +76,14 @@ func _test_curves() -> void:
 	check_eq(SOUNDS.strength(SOUNDS.silent_speed, top), 0.0, "The quietest touch that sounds has strength 0")
 	check_eq(SOUNDS.strength(top, top), 1.0, "The fastest hit has strength 1")
 	check_eq(SOUNDS.strength(top * 3.0, top), 1.0, "and nothing is stronger")
+	check_eq(SOUNDS.quiet_db, -9.0, "More audible glancing contacts")
+	check_eq(SOUNDS.pitch_jitter, 0.015, "Restrained pitch variation")
+	for speed: float in [60.0, 350.0, 1100.0]:
+		var strength := SOUNDS.strength(speed, top)
+		var baseline := -8.0 if speed < 170 else (-7.0 if speed < 620 else -6.0)
+		var boost := float(SOUNDS.cue_db[SOUNDS.ball_cue(speed)]) - baseline + SOUNDS.level_db(strength) + 14.0 * (1.0 - sqrt(strength))
+		var target := Vector2(5, 7) if speed < 170 else (Vector2(4, 6) if speed < 620 else Vector2(2, 3))
+		check(boost >= target.x and boost <= target.y, "Ball gain at %d px/s: %.1f dB" % [speed, boost])
 	var last_db := -1000.0
 	var last_pitch := 0.0
 	for step in 11:
@@ -335,11 +343,11 @@ func _test_break_mix() -> void:
 	check_eq(Engine.physics_ticks_per_second, 60, "The mix below counts 60 ticks a second")
 	var roll_peak := 0.6 * db_to_linear(SOUNDS.roll_loud_db)
 	var worst := 0.0
-	for index in 20:
+	for index in 100:
 		worst = maxf(worst, _mix_peak(index + 1, Vector2.RIGHT.rotated(deg_to_rad((index % 5 - 2) * 0.6))))
-	print("Pool sound, 20 breaks mixed: peak %.3f, with the roll %.3f" % [worst, worst + roll_peak])
+	print("Pool sound, 100 breaks mixed: peak %.3f, with the roll %.3f" % [worst, worst + roll_peak])
 	check(worst > 0.2, "A break at full power is loud (peak %.2f)" % worst)
-	check(worst + roll_peak <= 0.95, "but everything it starts, with the roll, never adds up past full scale: no clipping (peak %.2f of 20 breaks)" % (worst + roll_peak))
+	check(worst + roll_peak <= 0.95, "but everything it starts, with the roll, never adds up past full scale: no clipping (peak %.2f of 100 breaks)" % (worst + roll_peak))
 
 
 ## Thirty shots of a practice table: every tick with a clear hit (ordinary speed or faster) of two balls, or of a

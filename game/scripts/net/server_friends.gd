@@ -36,6 +36,8 @@ var blocked: Callable = func(_a: int, _b: int) -> bool: return false
 ## Whether a peer's account is banned (OPS-02; NetServer sets it): it asks nobody to be friends. Its private messages are
 ## refused as muted (ServerChat.screen).
 var banned: Callable = func(_peer: int) -> bool: return false
+## Optional invitation status for the host picking a guest. Regular lists stay unchanged.
+var busy_for_invite: Callable = func(_host: int, _peer: int) -> bool: return false
 ## Unix seconds, and seconds for the limits (tests replace them).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var uptime: Callable = RemotePlayer.now
@@ -73,10 +75,13 @@ func send_list(peer_id: int) -> void:
 	for row in accounts.friends_of(me):
 		var peer := login.peer_of(int(row.player_id))
 		var code: String = room_of.call(peer) if peer != 0 else ""
-		friends.append({"id": int(row.player_id), "name": str(row.name), "online": peer != 0,
+		var friend := {"id": int(row.player_id), "name": str(row.name), "online": peer != 0,
 				"room": "" if code.is_empty() else (PUBLIC_ROOM if RoomRules.is_public(code) else PRIVATE_ROOM),
 				"here": not code.is_empty() and code == room_of.call(peer_id),
-				"peer": peer if not code.is_empty() and code == room_of.call(peer_id) else 0})
+				"peer": peer if not code.is_empty() and code == room_of.call(peer_id) else 0}
+		if peer != 0 and busy_for_invite.call(peer_id, peer):
+			friend["busy"] = true
+		friends.append(friend)
 	net.send_friends(peer_id, {"friends": friends, "incoming": _named(accounts.requests_to(me)),
 			"outgoing": _named(accounts.requests_from(me)), "blocked": _named(accounts.blocked_by(me))})
 
