@@ -1,7 +1,8 @@
 class_name CampusPixelMap
 extends Control
-## Campus map overlay for CampusPixelArt (M toggles, Esc closes). Drawn from the Phase 01 layout data in the same
-## frame as the world (gate_demo_conversion.tres), so it matches the pixel-art campus. UI only: no physics.
+## Campus map overlay for CampusPixelArt (M toggles, Esc closes). Drawn from the Phase 01 layout data (baked into
+## CampusMapShapes) in the same frame as the world (gate_demo_conversion.tres), so it matches the pixel-art campus.
+## UI only: no physics.
 ## Frame, title and legend follow docs/art/UI_STYLE.md; the "you are here" pin and the objective marker are drawn
 ## last so nothing covers them (2026-11-11 feedback). Orientation and scale are unverified: see CAMPUS_REFERENCE.md.
 ## Names (UX audit 2026-12-02): each building's name sits on a paper tag with an ink border, each gate's short name on
@@ -51,13 +52,13 @@ const COLORS := {
 var player: Node2D
 var area := Rect2()
 ## Every lawn, road, pavement and building of the layout as one mesh of coloured triangles in world space: one draw
-## call, built once (audit Sprint 2; 1,413 polygons drawn one by one every frame cost 24 ms a frame).
+## call, built once from CampusMapShapes (audit Sprint 2; 1,413 polygons drawn one by one every frame cost 24 ms a frame).
 var _mesh: ArrayMesh = null
 var _labels: Array = []      # [text, world position]
 var _gates: Array = []       # [name, world position]
 var _scale := 1.0
 var _origin := Vector2.ZERO
-## How many times the layout data was read: once, however often the frame moves (tests).
+## How many times the baked map data was read: once, however often the frame moves (tests).
 var layout_loads: int = 0
 ## Quest targets in world space: one for most steps, several while any of a few landmarks will do.
 var _objectives := PackedVector2Array()
@@ -83,37 +84,26 @@ func configure(world_area: Rect2, actor: Node2D) -> void:
 	queue_redraw()
 
 
-## Reads the Phase 01 layout (a 4.7 MB JSON) and builds the mesh and the names, all in world space.
+## Reads the shapes and names baked from the Phase 01 layout (CampusMapShapes, PERF-06) and builds the mesh, all in
+## world space.
 func _load_layout() -> void:
 	layout_loads += 1
-	var config := load(GateDemoBuilder.CONFIG_PATH) as CampusConversionConfig
-	var result := CampusLayoutImporter.load_dir(config.data_dir)
-	var conv := CampusCoordinateConverter.from_metadata(result.metadata, config)
-	var vertices := PackedVector2Array()
-	var colors := PackedColorArray()
+	var shapes := load(CampusMapShapes.PATH) as CampusMapShapes
 	_labels.clear()
 	_gates.clear()
-	for category in ["lawn", "pavement", "walkway", "court_or_plaza", "road", "building"]:
-		var color: Color = COLORS.get(category, Color.WHITE)
-		for rec in result.records_in([category]):
-			for poly in rec.footprint.polygons:
-				var holes: Array[PackedVector2Array] = []
-				for h in poly.holes:
-					holes.append(conv.ring_to_2d(h))
-				var ring := CampusSceneBuilder.bridge_holes(conv.ring_to_2d(poly.outer), holes)
-				for index in Geometry2D.triangulate_polygon(ring):
-					vertices.append(ring[index])
-					colors.append(color)
-			if category == "building":
-				_labels.append([label_for(String(rec.id), String(rec.name)), conv.position_to_2d(rec.transform.position)])
-	for g in result.records_in(["gate"]):
-		_gates.append([String(g.name), conv.position_to_2d(g.transform.position)])
 	_mesh = ArrayMesh.new()
-	if not vertices.is_empty():
+	if shapes == null:
+		push_error("CampusPixelMap: %s is missing (scripts/campus/campus_map_cli.gd builds it)" % CampusMapShapes.PATH)
+		return
+	for i in mini(shapes.label_texts.size(), shapes.label_positions.size()):
+		_labels.append([shapes.label_texts[i], shapes.label_positions[i]])
+	for i in mini(shapes.gate_names.size(), shapes.gate_positions.size()):
+		_gates.append([shapes.gate_names[i], shapes.gate_positions[i]])
+	if not shapes.vertices.is_empty():
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = vertices
-		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_VERTEX] = shapes.vertices
+		arrays[Mesh.ARRAY_COLOR] = shapes.vertex_colors()
 		_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 

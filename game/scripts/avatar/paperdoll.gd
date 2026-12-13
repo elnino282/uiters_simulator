@@ -59,6 +59,9 @@ var _celebrate_left: float = 0.0
 var _clap_left: float = 0.0
 var _overhead_sprite: Sprite2D
 var _ordered_row: int = -1
+## The sheet frame the layers show now (-1 before the first): _update_frame() sets the layers only when it changes, not
+## every frame of a character standing still (PERF-06).
+var _shown_frame: int = -1
 
 @onready var _material: ShaderMaterial = (material as ShaderMaterial).duplicate() as ShaderMaterial
 @onready var _layers: Dictionary = {
@@ -239,5 +242,8 @@ func _update_frame() -> void:
 		for index in layers.size():
 			move_child(_layers[layers[index]], index)
 	var frame := row * COLUMNS + current_column()
+	if frame == _shown_frame:
+		return
+	_shown_frame = frame
 	for sprite: Sprite2D in _layers.values():
 		sprite.frame = frame

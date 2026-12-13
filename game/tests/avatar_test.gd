@@ -225,6 +225,16 @@ func _test_paperdoll() -> void:
 	check_eq(doll.current_frame() / Paperdoll.COLUMNS, 3, "Facing up uses the back row")
 	doll.sitting = true
 	check_eq(doll.current_column(), Paperdoll.SIT_COLUMN, "Sitting uses the sit column")
+	await ticks(1)
+	var body := doll.get_node("Body") as Sprite2D
+	check_eq(body.frame, doll.current_frame(), "The layers show the sit frame")
+	# Marks the layer with another frame: a doll that set its layers every frame would put the sit frame back.
+	body.frame = 0
+	await ticks(10)
+	check_eq(body.frame, 0, "A character sitting still does not set its layers again every frame (PERF-06)")
+	doll.set_facing(&"down")
+	check_eq(body.frame, doll.current_frame(), "A new facing sets them")
+	check(doll.get_node("Bag").get_index() < doll.get_node("Hair").get_index(), "and the layer order of that row")
 	doll.queue_free()
 	other.queue_free()
 	await ticks(1)

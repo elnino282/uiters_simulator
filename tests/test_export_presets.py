@@ -33,6 +33,22 @@ SERVER_ONLY = (
     "scripts/net/server_piano_mail.gd",
     "scripts/net/server_pool_matches.gd",
 )
+# The Phase 01 layout export (4.7 MB of JSON): read only by the campus builders and editor tools, so the client packs leave
+# it out (PERF-06); the game's map draws the baked CampusMapShapes. These are the files that may read it.
+LAYOUT_JSON = "data/campus_3d/*.json"
+LAYOUT_READERS = {
+    "scripts/campus/CampusLayoutImporter.gd",
+    "scripts/campus/campus_ground_v02_builder.gd",
+    "scripts/campus/campus_ground_v02_cli.gd",
+    "scripts/campus/campus_map_cli.gd",
+    "scripts/campus/campus_pixel_builder.gd",
+    "scripts/campus/campus_pixel_cli.gd",
+    "scripts/campus/campus_placeholder.gd",
+    "scripts/campus/campus_reimport.gd",
+    "scripts/campus/campus_scene_builder.gd",
+    "scripts/campus/gate_demo_builder.gd",
+    "scripts/campus/gate_demo_cli.gd",
+}
 # Not shipped by any preset, or not game files.
 SKIPPED = ("tests", "addons", "art_source", "references", ".godot")
 
@@ -76,6 +92,21 @@ class ExportPresetTests(unittest.TestCase):
             filters = excluded(found[name])
             for entry in (QUESTIONS, *SERVER_ONLY):
                 self.assertIn(entry, filters, f"{name} leaves out {entry}")
+
+    def test_client_presets_leave_out_the_layout_export(self) -> None:
+        for name, preset in presets().items():
+            if name in (SERVER_PRESET, "Head Football Playtest"):
+                continue
+            self.assertIn(LAYOUT_JSON, excluded(preset), f"{name} leaves out {LAYOUT_JSON}")
+            self.assertNotIn(LAYOUT_JSON, preset.get("include_filter", ""), name)
+
+    def test_only_builders_read_the_layout_export(self) -> None:
+        readers = {
+            p.relative_to(GAME).as_posix() for p in game_files()
+            if re.search(r"CampusLayoutImporter|campus_3d/\w+\.json", p.read_text(encoding="utf-8"))
+        }
+        self.assertEqual(readers - LAYOUT_READERS, set(), "a shipped file reads the layout the client packs leave out")
+        self.assertTrue((GAME / "data/campus/campus_map_shapes.tres").is_file(), "the map's baked shapes exist")
 
     def test_the_server_preset_keeps_them(self) -> None:
         filters = excluded(presets()[SERVER_PRESET])
