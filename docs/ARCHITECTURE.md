@@ -39,13 +39,15 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   at `/ws`), `Head Football Playtest` (Web, the playtest scene), `Linux Server` (`dedicated_server=true`), and
   `Android` (debug APK, `arm64-v8a`, `INTERNET`, `window/handheld/orientation=4`, `keep_screen_on.mobile`,
   `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override), and `Android Hosted` (Gradle, feature
-  `android_hosted`, with the sign-in plugin; `android/build.sh`). Web and Android presets exclude
+  `android_hosted`, with the sign-in plugin and the engine library compressed; `android/build.sh` builds it and
+  `android/publish.sh` publishes a release build as a GitHub Release). Both Android presets carry the app's
+  `version/code` and `version/name`. Web and Android presets exclude
   `tests/`, `scenes/tests/`, `addons/godot-sqlite/`, the competitive classroom question bank (with its answers) and the server-only
   scripts no client script needs (`server_main.tscn`, `NetServer`, `ModerationCli`, `HttpCallbackServer` and fifteen
   `server_*.gd`; SEC-M5). `ServerScores`, `ServerMatches`, `AccountStore` and what they load stay, because client
   scripts read their enums and constants; `tests/test_export_presets.py` checks the list. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
-  the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, and Android USB debug APK build are in
-  [DEPLOYMENT.md](DEPLOYMENT.md).
+  the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, the Android USB debug APK build and the
+  release of the APK are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 2. Composition root and levels
 
@@ -185,7 +187,9 @@ Tests: `game_shell_test`, `level_swap_test`, `gameplay_loop_test`, `interior_pre
 the proxy). The server is authoritative for positions, scores, progress and matches. The client keeps the local
 `Player`; other players are replicated `RemotePlayer`s. `NetClient` is a shell node, not an autoload. Before any RPC
 both sides exchange `NetProtocol.VERSION` while the connection authenticates (PD-082); a client of another version is
-not let in and `ConnectionScreen` tells it to reload.
+not let in and `ConnectionScreen` tells it to reload. The Android app cannot load itself again: there the screen says
+to download the new build and its button opens the newest release's APK (`ConnectionWiring.update_url`, which the
+shell sets on Android).
 
 **Dedicated server.** `scenes/net/server_main.tscn` (root `NetServer`, `scripts/net/net_server.gd`) is the
 `dedicated_server` main scene and the `Linux Server` export:

@@ -69,7 +69,10 @@ nằm trong `game/export_presets.cfg`; cách dựng ở [DEPLOYMENT.md](DEPLOYME
 [ARCHITECTURE.md](ARCHITECTURE.md). Đã chơi thử APK debug trên điện thoại Android thật, cả ngoại tuyến lẫn nối server
 phát triển: onboarding, chat, bạn bè, cài đặt, bida, bóng đá, bóng rổ, piano và Lớp học. Bản Hosted debug và release đã
 đăng nhập Google trên máy ảo với server thật (Gmail ngoài UIT: tạo nhân vật, mở lại tự vào, đăng xuất, hủy, đăng nhập lại).
-App không lên Google Play; bản phát hành là APK cài thẳng. Chưa xác nhận: đồng bộ tiếng và nốt piano bằng tai, bản
+App không lên Google Play; bản phát hành là APK cài thẳng, tải ở
+[GitHub Releases](https://github.com/elnino282/uiters_simulator/releases/latest) (cách phát hành: [DEPLOYMENT.md](DEPLOYMENT.md)
+mục 8). Mỗi lần server đổi phiên bản giao thức phải phát hành APK mới; app cũ báo "Game vừa có bản mới" và nút
+**Tải bản mới** mở tệp APK mới nhất. Chưa xác nhận: đồng bộ tiếng và nốt piano bằng tai, bản
 Hosted release và tài khoản UIT trên máy thật, trận 1v1 online hai máy thật.
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên

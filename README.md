@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://uiters.vinci-048.tech"><img src="https://img.shields.io/badge/Play_now-in_your_browser-0954D3?style=for-the-badge" alt="Play now in your browser"></a>
+  <a href="https://github.com/elnino282/uiters_simulator/releases/latest"><img src="https://img.shields.io/badge/Android-Download_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android app (APK)"></a>
   <a href="https://discord.gg/Ub6SKEUkWq"><img src="https://img.shields.io/badge/Discord-Join_us-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord server"></a>
   <a href="https://youtu.be/p2MLtlFORmw"><img src="https://img.shields.io/badge/Trailer-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the trailer on YouTube"></a>
   <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-Read-3F3F55?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read the documentation"></a>

@@ -78,12 +78,11 @@ func set_touch_enabled(on: bool) -> void:
 	if _compose_bar != null:
 		_compose_bar.enabled = on
 	var arrow_size := Vector2(32, 32) if on else Vector2(22, 22)
-	var rotate_size := Vector2(44, 44) if on else Vector2(22, 22)
 	var swatch_size := Vector2(28, 28) if on else Vector2(18, 18)
 	var value_size := Vector2(88, 24) if on else Vector2(98, 22)
-	for btn: Button in [%RotateLeft, %RotateRight]:
-		if btn != null:
-			btn.custom_minimum_size = rotate_size
+	# The turn buttons keep their size in the box's corners, clear of the character; a finger gets 44x44 around each.
+	for btn: TouchHitButton in [%RotateLeft, %RotateRight]:
+		btn.touch_hit_enabled = on
 	for path: String in ["%HairStylePrev", "%HairStyleNext", "%TopPrev", "%TopNext", "%BottomPrev", "%BottomNext"]:
 		var btn := get_node_or_null(path) as Button
 		if btn != null:

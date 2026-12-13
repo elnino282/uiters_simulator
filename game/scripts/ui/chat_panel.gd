@@ -78,7 +78,7 @@ const OPEN_WIDTH := 264.0
 ## On touch the open box hangs from the top edge, so the phone's keyboard never reaches the field.
 const TOUCH_TOP := 8.0
 const TOUCH_LEFT := 10.0
-const TOUCH_WIDTH := 300.0
+const TOUCH_WIDTH := 380.0
 ## Folded messages end above the thumbstick (90 game px from the lower edge).
 const TOUCH_RECENT_BOTTOM := 98.0
 ## The log's height open (six lines; three on touch), at the least on touch over a tall keyboard, and folded (two lines).

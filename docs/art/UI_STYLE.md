@@ -718,7 +718,7 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
   Mở một trong hai ngăn sẽ cất bàn phím. Chọn emoji giữ ngăn mở để chạm tiếp. Chạm lại ô nhập sẽ đóng ngăn và mở bàn phím.
   Thanh soạn và khung chat chừa chiều cao bàn phím khi hệ điều hành hoặc vùng hiển thị của trình duyệt báo phần bị che.
 - **HUD campus:** cần gạt luôn ở góc trái dưới. Chat, Bản đồ và Menu giữ vị trí bên phải, mỗi nút 50×50. Nút Tương tác
-  60×56 ở góc phải dưới, đổi sang động từ ngắn như Nói, Vào, Chơi khi đứng gần đối tượng. Nhắc kéo cần gạt tắt sau khi
+  60×56 ở góc phải dưới, đổi sang động từ ngắn như Nói, Vào, Chơi, Xem khi đứng gần đối tượng. Nhắc kéo cần gạt tắt sau khi
   người chơi đi được 32 px trong phiên.
 - **Chat và emote trên cảm ứng:** 2 dòng chat gần nhất và nút "N tin riêng" cao 44 nằm phía trên cần gạt khi chat đóng.
   Hai dòng tự ẩn sau 8 giây. Nút `Chat` mở kênh phòng và ghi số tin chưa đọc ở góc trên phải (nền `#c46c56`,

@@ -4,7 +4,8 @@ extends SceneTreeTest
 ## next attempt; the browser coming back online tries at once; Thử lại after the last attempt picks the session up
 ## again; a login refused because the server still lists the old connection (ALREADY_ONLINE) is tried again for as long
 ## instead of ending at the login screen. A session another login took over (NET-07) is not picked up: the screen says
-## so and only Thử lại connects. A stand-in NetClient counts what it is asked to do.
+## so and only Thử lại connects. A build older than the server (PD-082) opens the new build's download in an installed
+## app instead of connecting again. A stand-in NetClient counts what it is asked to do.
 
 const SCREEN := "res://scenes/ui/connection_screen.tscn"
 
@@ -36,6 +37,7 @@ func run_tests() -> void:
 	await _test_try_now()
 	await _test_previous_session()
 	await _test_taken_over()
+	await _test_outdated()
 
 
 ## A session that logged in and joined a room, and a fresh wiring for it.
@@ -200,4 +202,41 @@ func _test_taken_over() -> void:
 	await ticks(90)
 	check(not _wiring.is_resuming() and _net.connects == 0 and _screen.title_text() == NetClient.TAKEN_OVER_TEXT,
 			"Taken over while picking the session up: it stops there too")
+	await _teardown()
+
+
+
+## PD-082: a build older than the server. Without a download (a desktop build; the Web build loads its page again,
+## which a headless run cannot do) the button connects again. An installed app (update_url, which the shell sets on
+## Android) is told to download the new build, and its button opens the download instead of connecting.
+func _test_outdated() -> void:
+	await _setup()
+	var retry := _screen.get_node("%Retry") as Button
+	var body := _screen.get_node("%Body") as Label
+	var opened: Array[String] = []
+	_wiring.open_url = func(url: String) -> void: opened.append(url)
+	_net.outdated = true
+	_wiring._on_failed()
+	check(_screen.title_text() == NetClient.OUTDATED_TEXT and retry.text == ConnectionScreen.RELOAD
+			and body.text == ConnectionScreen.RELOAD_BODY, "An old build is told to load the game again (%s)" % retry.text)
+	retry.pressed.emit()
+	check(opened.is_empty() and _net.connects == 1, "and without a download its button connects again")
+
+	_wiring.update_url = ConnectionWiring.ANDROID_UPDATE_URL
+	_wiring._on_failed()
+	check(_screen.title_text() == NetClient.OUTDATED_TEXT and retry.text == ConnectionScreen.UPDATE
+			and body.text == ConnectionScreen.UPDATE_BODY, "An installed app is told to download the new build (%s)" % retry.text)
+	retry.pressed.emit()
+	check(opened.size() == 1 and opened[0] == ConnectionWiring.ANDROID_UPDATE_URL, "Tải bản mới opens the download (%s)" % [opened])
+	check_eq(_net.connects, 1, "without connecting again")
+	check(not retry.disabled and _screen.status_text().is_empty(), "and the button stays the player's")
+	check(ConnectionWiring.ANDROID_UPDATE_URL.begins_with("https://github.com/elnino282/uiters_simulator/releases/latest/download/"),
+			"The download is the newest release's APK")
+
+	_net.outdated = false
+	_wiring._on_failed()
+	check(retry.text == ConnectionScreen.RETRY and body.text == ConnectionScreen.BODY,
+			"A server that cannot be reached still offers Thử lại in the app")
+	retry.pressed.emit()
+	check(opened.size() == 1 and _net.connects == 2, "which connects")
 	await _teardown()

@@ -20,8 +20,14 @@ const RETRY := "Thử lại"
 ## For a build older than the server (PD-082).
 const RELOAD := "Tải lại trang"
 const RELOAD_BODY := "Trang đang mở là bản cũ nên không vào được máy chủ. Tải lại trang để chơi tiếp."
+## The same in an installed app (Android), which cannot load itself again: the button opens the newest APK's download.
+const UPDATE := "Tải bản mới"
+const UPDATE_BODY := "App đang cài là bản cũ nên không vào được máy chủ. Tải bản mới rồi cài đè lên để chơi tiếp."
 ## The account logged in somewhere else (NET-07): nothing connects again until the player says so.
 const TAKEN_OVER_BODY := "Tài khoản của bạn vừa vào game ở tab hoặc máy khác. Bấm Thử lại để chơi tiếp ở đây, nơi kia sẽ thoát."
+
+## True in an installed app (ConnectionWiring.update_url): an old build is told to download the new one (UPDATE).
+var app_update: bool = false
 
 @onready var _title: Label = %Title
 @onready var _retry: Button = %Retry
@@ -62,15 +68,19 @@ func show_startup() -> void:
 
 
 ## Shows the screen under `title` (what went wrong); `focus` puts the keyboard on Thử lại (off in previews). With
-## `reload` the build is older than the server: the body says so and the button offers to load the page again. `body`
-## replaces the usual text.
+## `reload` the build is older than the server: the body says so and the button offers to load the page again, or in
+## an installed app (`app_update`) to download the new one. `body` replaces the usual text.
 func open(title: String, focus: bool = true, reload: bool = false, body: String = "") -> void:
 	_overlay.color.a = _overlay_alpha
 	_startup.hide()
 	_card.show()
 	_title.text = title
-	(%Body as Label).text = RELOAD_BODY if reload else (body if not body.is_empty() else BODY)
-	_retry.text = RELOAD if reload else RETRY
+	if reload:
+		(%Body as Label).text = UPDATE_BODY if app_update else RELOAD_BODY
+		_retry.text = UPDATE if app_update else RELOAD
+	else:
+		(%Body as Label).text = body if not body.is_empty() else BODY
+		_retry.text = RETRY
 	set_busy(false)
 	show()
 	if focus and _retry.is_inside_tree():

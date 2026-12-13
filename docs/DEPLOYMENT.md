@@ -252,9 +252,15 @@ Regenerate the layers with `python game/web/opening/make_assets.py --android`.
 sign-in library and exports the preset `Android Hosted` to `builds/android/uiters_hosted_<type>.apk`. The app plays on
 `wss://uiters.vinci-048.tech/ws`, so the site must run a server with the same `NetProtocol.VERSION`.
 
-- **Once per machine:** JDK 17 (`brew install openjdk@17`; `JAVA_HOME`), the Android SDK (`ANDROID_HOME`), the Godot
-  4.7.2 export templates, and both SDK paths in Godot's Editor Settings → Export → Android. Gradle fetches the SDK
-  packages and libraries it needs. Set `GODOT` when `godot` is not on PATH.
+Before the build, which takes minutes, the script checks Godot's version, the JDK, the Android SDK and, for a release,
+the keystore and its password; after it, it reads the APK's signature, version and SHA-256 back and writes them with
+the commit and the protocol version to `<apk>.build`. The preset compresses the engine library
+(`gradle_build/compress_native_libraries`): the APK is about 40 MB to download instead of 87, and takes about 25 MB
+more on the phone once installed.
+
+- **Once per machine:** JDK 17 (`brew install openjdk@17`; the script finds Homebrew's, or set `JAVA_HOME`), the
+  Android SDK (`ANDROID_HOME`), the Godot 4.7.2 export templates, and both SDK paths in Godot's Editor Settings →
+  Export → Android. Gradle fetches the SDK packages and libraries it needs. Set `GODOT` when `godot` is not on PATH.
 - **Library versions:** `androidx.credentials` 1.6.0 and `googleid` 1.1.1; `googleid` 1.2 needs a newer Kotlin than
   Godot 4.7.2's template. `build.gradle` and `addons/uiters_signin/plugin.gd` must name the same versions.
 - **Signing key (owner only, never in git):** create it once and keep a copy somewhere safe; losing it means no update
@@ -264,7 +270,9 @@ sign-in library and exports the preset `Android Hosted` to `builds/android/uiter
   keytool -genkeypair -v -keystore ~/uiters-release.keystore -alias uiters -keyalg RSA -keysize 4096 -validity 10000
   ```
 
-  A release build reads `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` (the alias) and `_PASSWORD`.
+  A release build reads `GODOT_ANDROID_KEYSTORE_RELEASE_PATH` (default `~/uiters-release.keystore`), `_USER` (the
+  alias, default `uiters`) and `_PASSWORD`; without the last one the script asks for the password, which is neither
+  shown nor kept.
 - **OAuth client (owner only):** Google Auth Platform → Clients → create one of type Android with the package
   `com.uiters.simulator` and the SHA-1 that `keytool -list -v` prints for the key. "Uiters Android (release)" holds the
   SHA-1 of the owner's release key and "Uiters Android (debug)" that of the Godot debug keystore on the owner's Mac; a
@@ -275,7 +283,42 @@ sign-in library and exports the preset `Android Hosted` to `builds/android/uiter
 - **Before handing the app out:** on a real phone, sign in with a UIT and a non-UIT account, cancel once, close and
   reopen the app (no login screen), log out, sign in with another account.
 
-The app is handed out as an APK, not through Google Play. Google Play would be a separate milestone: an AAB, Play App Signing (its SHA-1 also needs an OAuth client), the store's
+### Releasing the APK
+
+The app is handed out as an APK on the repository's GitHub Releases, not through Google Play. The newest one is always
+`https://github.com/elnino282/uiters_simulator/releases/latest/download/uiters-simulator.apk`: an installed app that
+is older than the server says "Game vừa có bản mới" and its button **Tải bản mới** opens that address
+(`ConnectionWiring.ANDROID_UPDATE_URL`).
+
+**When.** After every deploy that changes `NetProtocol.VERSION`: from then on the installed app cannot play until its
+player installs a build of the new version. A deploy that keeps the version needs no release.
+
+1. Raise `version/code` by one and set `version/name` (`x.y.z`) in both Android presets of `game/export_presets.cfg`;
+   merge that into `main`. Android installs an APK over the app only when its `version/code` is not lower.
+2. On `main` at the commit the site runs (or a later one with the same protocol version), with nothing changed
+   locally:
+
+   ```bash
+   android/build.sh release
+   ```
+
+3. Try the APK (`adb install -r builds/android/uiters_hosted_release.apk`, the checklist above), then:
+
+   ```bash
+   android/publish.sh --dry-run
+   android/publish.sh
+   ```
+
+   It creates the tag `android-v<version/name>` and the release with `uiters-simulator.apk` and its `.sha256`. It
+   refuses an APK that is not the release build of the checked-out commit, a commit outside `origin/main`, a signing
+   key other than the owner's (the app could not be installed over the old one and Google would refuse the sign-in),
+   a protocol version the public site does not speak (`--skip-server-check` when the site is being deployed right
+   after), and a version whose tag exists. Tags `android-v*` do not start the Release build workflow, which listens
+   to `v*`.
+
+Every release marked as the latest must carry `uiters-simulator.apk`, or **Tải bản mới** finds nothing.
+
+Google Play would be a separate milestone: an AAB, Play App Signing (its SHA-1 also needs an OAuth client), the store's
 data-safety form, and a Web page where an account can be deleted without the app.
 
 ## 9. Discord account linking (PD-105)

@@ -189,6 +189,8 @@ func _ready() -> void:
 		_join_private_match.call_deferred(""))
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
+	if MobilePlatform.is_android():
+		connection.update_url = ConnectionWiring.ANDROID_UPDATE_URL
 	online.bind_connection(connection)
 	online.bind_character(character_screen)
 	if quest_hud is QuestHud:

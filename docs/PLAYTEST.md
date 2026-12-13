@@ -356,6 +356,8 @@ câu “Chọn UIT, chọn để dẫn đầu”, rồi chạm **Bắt đầu** 
 Về màn hình chính của điện thoại rồi quay lại UITERS. Khẩu hiệu chỉ phát khi app khởi động từ đầu.
 Sau khi bấm **Bắt đầu**, kiểm tra màn **Đang kết nối…** chuyển thẳng sang đăng nhập. Thử lại khi tắt mạng để kiểm tra
 màn báo lỗi và nút **Xem thử trường (không lưu)**. Cần gạt chỉ hiện khi bắt đầu khám phá.
+Với một bản APK cũ hơn server: màn báo **Game vừa có bản mới**, nút **Tải bản mới** mở trình duyệt tải tệp
+`uiters-simulator.apk`; cài đè lên rồi mở lại app thì vào được màn đăng nhập.
 
 Giao diện cảm ứng (PD-068) đã có test tự động, nhưng các mục dưới đây **chưa ai thử trên điện thoại thật**. Chuyển từ
 [ANDROID_UI_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/ANDROID_UI_PLAYTEST.md)
