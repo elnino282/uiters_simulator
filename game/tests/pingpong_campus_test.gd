@@ -149,7 +149,7 @@ func _end(live: PingpongScreen, mine: int, theirs: int) -> void:
 	live.game.score[0] = mine
 	live.game.score[1] = theirs
 	live.game._next_point()
-	await ticks(PingpongScreen.FINISH_TICKS + 4)
+	await ticks(maxi(PingpongScreen.FINISH_TICKS, GameFeel.hold_frames()) + 4)
 
 
 func _test_match() -> void:

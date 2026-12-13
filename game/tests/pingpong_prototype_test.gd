@@ -211,7 +211,7 @@ func _test_finish_and_replay() -> void:
 	ended.score[1] = 0
 	# The next point decides: let the computer lose it by leaving the ball (its paddle cannot be told, so give up).
 	ended.forfeit(1)
-	await ticks(PingpongScreen.FINISH_TICKS + 5)
+	await ticks(maxi(PingpongScreen.FINISH_TICKS, GameFeel.hold_frames()) + 5)
 	check_eq(screen.page, PingpongScreen.Page.RESULT, "A finished match goes to the result")
 	check_eq(summaries.size(), 1, "And is reported once")
 	var summary: Dictionary = summaries[0][0]

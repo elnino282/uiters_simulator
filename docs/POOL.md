@@ -164,28 +164,37 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
 - Bi 12 px không đủ chỗ cho số: phân biệt bằng màu và dải sọc. Khay bi ở HUD cho thấy bi của mỗi nhóm (bi đã vào lỗ
   mờ đi), cũng không có số.
 - Phản hồi: bi trượt mượt giữa các tick, bóng đổ dưới bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo lực rồi
-  lao tới, rung nhẹ khi phá mạnh, bi vào lỗ chìm dần, chữ lớn khi phạm lỗi, khi chia nhóm và khi kết thúc.
+  lao tới, rung nhẹ khi phá mạnh, bi vào lỗ chìm dần, chữ lớn khi phạm lỗi, khi chia nhóm và khi thua.
+- Phản hồi chung (`GameFeel`, giống bóng bàn và Lớp học): bi cái chạm bi là mức nhỏ (vài tia, không rung); bi của chính
+  mình vào lỗ hợp lệ là mức vừa (bàn khựng 4 khung hình, rung nhẹ, "+1" bay lên phía trên lỗ, chỉ nghe tiếng bi rơi,
+  không có chuông thưởng; cú không vào bi nào của mình hay phạm lỗi thì chuỗi về lại từ đầu); thắng trận là mức
+  lớn (khựng 8 khung hình, pháo giấy, băng "CHIẾN THẮNG!" bấm để bỏ qua, nhạc thắng 2 giây, nhạc nền nhỏ đi 6 dB; màn
+  kết quả chờ băng và nhạc xong); thua là một tiếng nhẹ và câu "Ván sau nhé". Không rung khi đang ngắm; khựng chỉ dừng
+  hình vẽ của bàn, trận (và kết nối online) vẫn chạy. Bật "Giảm chuyển động (mọi môn)" thì không rung, không khựng, tia
+  và pháo giấy còn một nửa.
 - Âm thanh theo va chạm vật lý (`PoolAudio`, danh sách âm `pool_sounds.tres`): mỗi tick màn trận đưa các va chạm của
   lõi (`PoolSim.hits`) cho `PoolAudio`, nên đấu máy và online nghe như nhau. Va chạm càng mạnh càng to (theo căn bậc
   hai của lực, chênh tối đa 14 dB) và cao hơn một chút (3%); mỗi lần phát lệch cao độ ngẫu nhiên tới 3% và chọn một
   biến thể khác lần trước; âm nằm lệch trái hoặc phải theo vị trí trên bàn. Một tick chỉ phát 2 tiếng bi, 1 tiếng
   băng, 1 tiếng lỗ mạnh nhất; hai bi (hoặc bi và băng) vừa kêu thì im 5 tick, chạm dưới 14 px/s không kêu. Cú phá có
   tiếng riêng, một lần mỗi cú, tính là một tiếng bi của tick đó. 16 đầu phát dùng chung: hết chỗ thì âm mới chỉ lấy
-  đầu phát có âm sắp hết (còn 2 tick) và không to hơn nó, không lấy của tiếng rơi lỗ, phá bi, lỗi, thắng, thua; không
+  đầu phát có âm sắp hết (còn 2 tick) và không to hơn nó, không lấy của tiếng rơi lỗ, phá bi, lỗi; không
   có thì bỏ, không cắt ngang âm nào. Tiếng bi lăn là một âm dài 12 giây phát một lần mỗi cú, độ to theo tổng vận tốc
   các bi (đổi từng nấc 1 dB), cao độ không đổi, tắt khi bi dừng. Khi bi đứng yên không âm nào phát: không có tiếng
   phòng, nhạc nền hay tiếng khán giả.
 - Ràng buộc của bản Web (Godot phát từng âm bằng trình duyệt, PD-051), `PoolAudio` và `PoolSounds` theo đó: (1) không
-  gì chặn tổng các âm, nên mức từng âm được đặt để cả cú phá hết lực cộng lại vẫn dưới mức tối đa (đo: đỉnh 0,70
-  trên 20 cú phá); (2) âm được nạp cho trình duyệt khi mở bàn, vì âm nạp lúc phát lần đầu sẽ trễ hoặc mất; (3) engine
+  gì chặn tổng các âm, nên mức từng âm được đặt để cả cú phá hết lực cộng lại vẫn dưới mức tối đa;
+  (2) âm được nạp cho trình duyệt khi mở bàn, vì âm nạp lúc phát lần đầu sẽ trễ hoặc mất; (3) engine
   lặp một âm bằng cách phát lại khi trình duyệt báo hết, hở vài mili giây mỗi vòng, nên không âm nào của bida lặp;
   (4) mọi file bắt đầu và kết thúc ở 0, không lệch nền, để mỗi lần phát không có tiếng tách; (5) file lưu không nén.
-- 19 file âm (0,5 MB, WAV mono 16 bit) do `tools/audio/make_pl_sfx.py` tạo. Tiếng của bàn là bản thu thật, cắt từ gói
+- 17 file âm (0,43 MB, WAV mono 16 bit) do `tools/audio/make_pl_sfx.py` tạo. Tiếng của bàn là bản thu thật, cắt từ gói
   "Pool And Billiards SFX Pack" của Suraj Kispotta (CC0; nguồn, ngày tải và mã băm ở
   `game/art_source/pool_sfx_papapley_v01/README.md`): gậy 4 biến thể, bi chạm bi 5 bản thu (mức mạnh, vừa, nhẹ dùng
   chung, khác nhau ở độ to và cao độ), băng 3, rơi lỗ 1; tiếng bi lăn lấy từ bản thu bi lăn, chỉ giữ dải 60–900 Hz,
   san đều độ to, lưu ở 11 kHz; tiếng phá bi 2 biến thể ghép từ các bản thu bi chạm bi. Các bản thu của cùng một kiểu
-  va chạm được chỉnh về cùng độ to (năng lượng 30 ms đầu), không phải cùng đỉnh. Tiếng lỗi, thắng, thua vẫn tổng hợp.
+  va chạm được chỉnh về cùng độ to (năng lượng 30 ms đầu), không phải cùng đỉnh. Tiếng lỗi là một nốt trầm ngắn.
+  Nếu cùng bước xử lý có kết quả trận thì chỉ phát âm kết quả. Nhạc thắng và tiếng thua dùng bộ âm chung
+  (`make_gf_sfx.py`), bida không còn âm thắng thua riêng.
   Các mức và lựa chọn trên dựa vào số đo, không phải bằng tai: chủ dự án nghe thử theo
   [PLAYTEST.md](PLAYTEST.md).
 - Chưa làm, chờ chủ dự án: khung Figma cho màn trận, bảng xoáy, thanh lực và HUD (kèm chốt màu nỉ, vì

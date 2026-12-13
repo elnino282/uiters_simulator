@@ -212,6 +212,21 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
   nhau.
 - Trên điện thoại: đi vài vòng tầng 2, để ý FPS (thêm một ảnh nền lớn 1600×704).
 
+## Nghe thử ba minigame
+
+Thử trên Chrome máy tính với tai nghe và trên loa điện thoại. Đặt Hiệu ứng ở 80%, chơi liên tục 10 phút.
+Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che.
+
+- Bida ở Tòa A tầng 2. So sánh cú nhẹ, cú phá mạnh và bi từ từ rơi vào lỗ. Bi vào chỉ phát tiếng rơi.
+  Nếu phạm lỗi làm thua ngay thì chỉ nghe tiếng kết quả.
+- Bóng bàn ở cùng tầng. Nghe rõ vợt và bàn khi đánh nhanh, sau khi ghi điểm mới có một nốt nhỏ.
+- Lớp học CLC ở Tòa C. Thử phím số rồi chạm ô. Mỗi lần chọn chỉ nghe một tiếng gõ. Phân biệt đúng và sai
+  khi không nhìn màn hình, bỏ qua câu thì không có âm đáp án.
+- Khi thắng, thử bấm bỏ qua. Nhạc thắng phải dừng và nhạc nền trở lại ngay. Thử đổi thanh Nhạc nền khi
+  đang thắng, kiểm tra mức vừa chọn được giữ lại. Kéo Hiệu ứng về 0 và kiểm tra các tiếng trên đều tắt.
+- Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực
+  và khả năng phân biệt sự kiện. Mục tiêu ít nhất hai người chọn bản mới.
+
 ## Chơi thử bóng bàn
 
 Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → Đấu máy 1v1 → chọn mức → Đã hiểu, vào trận.
@@ -220,7 +235,7 @@ Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở 
   bóng đang chờ.
 - Vung thẳng lên: bóng đi thẳng dọc bàn, kể cả khi vợt ở sát biên. Vung từ phải sang trái: bóng sang trái; từ trái
   sang phải: sang phải. Vung nhanh thì bóng mạnh và thấp; giữ vợt yên thì chặn bóng.
-- Chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm nhỏ ở trên có mặt hai bên, tỉ số và
+- Trong loạt đánh chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm nhỏ ở trên có mặt hai bên, tỉ số và
   chấm vàng cạnh bên đang giao; không có dòng hướng dẫn nào dưới tấm điểm.
 - Esc hoặc nút Dừng: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
 - Hết trận (11 điểm, hơn 2): màn kết quả có điểm và bốn dòng thống kê. Ngoại tuyến ghi "kết quả không lưu"; online ghi

@@ -17,7 +17,9 @@ const CUES: Dictionary[StringName, AudioStream] = {
 	&"ting": preload("res://assets/audio/classroom/ting.wav"),
 	&"bup": preload("res://assets/audio/classroom/bup.wav"),
 }
-const LEVEL_DB: Dictionary[StringName, float] = {&"projector": -4.0, &"tick": -6.0}
+const LEVEL_DB: Dictionary[StringName, float] = {
+	&"projector": -12.0, &"tick": -10.0, &"ting": -14.0, &"bup": -12.0,
+}
 ## The last this many seconds of a countdown tick, one tick each.
 const TICK_SECONDS := 3
 
@@ -42,14 +44,15 @@ func _ready() -> void:
 				AudioServer.register_stream_as_sample(stream)
 
 
-## Plays `cue`; false when there is no such cue.
-func play(cue: StringName) -> bool:
+## Plays `cue` at `pitch` (GameFeel's streak raises a right answer's ting); false when there is no such cue.
+func play(cue: StringName, pitch: float = 1.0) -> bool:
 	if not CUES.has(cue):
 		return false
 	var player := _players[_next]
 	_next = (_next + 1) % _players.size()
 	player.stream = CUES[cue]
 	player.volume_db = LEVEL_DB.get(cue, 0.0)
+	player.pitch_scale = pitch
 	player.play()
 	played.append(cue)
 	if played.size() > HISTORY:

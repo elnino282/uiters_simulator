@@ -10,8 +10,8 @@ extends PanelContainer
 ## (`chat_settings_changed`). Quyền riêng tư (PD-100) shows what the game keeps in place of the settings, with the
 ## privacy page's link, Ghi công (the credits and licences page, audit LEGAL-01) and, in a room, Đăng xuất mọi nơi (the
 ## account's sessions end on every device, SEC-L2) and Xóa tài khoản, each of which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
-## bè (only those of friends). Minigame also has "Thể thao: giảm
-## chuyển động" (no shake, slow motion, confetti or bouncing words). Liên kết (PD-105) shows, in place of the settings,
+## bè (only those of friends). Minigame also has "Giảm chuyển động
+## (mọi môn)" for every sport and the classroom (no shake, hit-stop, slow motion or bouncing words; fewer particles). Liên kết (PD-105) shows, in place of the settings,
 ## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
 ## once more), with their brand logos, and the community card's Tham gia, which opens the server and links nothing.
 
@@ -52,8 +52,9 @@ const CHAT_PRESENCE := "chat_presence"
 ## LocalSettings keys (SECTION) of fewer expressions and of friends' only, off by default; ChatWiring reads them.
 const EXPRESSIONS_REDUCED := "expressions_reduced"
 const EXPRESSIONS_FRIENDS := "expressions_friends"
-## LocalSettings key (SECTION) of less motion in head football, badminton and Ném bóng, off by default; FootballVersusScreen,
-## BadmintonVersusScreen and ShootoutScreen read it.
+## LocalSettings key (SECTION) of less motion in every minigame, off by default (the key keeps its first name);
+## FootballVersusScreen, BadmintonVersusScreen, ShootoutScreen, VersusScreen, PoolScreen, PingpongScreen and
+## ClassroomScreen read it.
 const FOOTBALL_REDUCED := "football_reduced_motion"
 
 var settings := LocalSettings.new()

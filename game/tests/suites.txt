@@ -82,6 +82,7 @@ suite | 1 | --script res://tests/pingpong_view_test.gd | Table tennis view (came
 suite | 3 | --fixed-fps 60 --script res://tests/pingpong_audio_test.gd | Table tennis audio (only the paddle and the table, files start and end at zero, paddle recordings equally loud, harder is louder, side, a match sounds its strokes and bounces only, silent while paused; PD-104)
 suite | 3 | --fixed-fps 60 --script res://tests/pingpong_prototype_test.gd | Table tennis playtest scene (3D court, paddle under the mouse, serve by a swipe, computer's return, pause, finger, result, second match; PD-104)
 suite | 3 | --fixed-fps 60 --script res://tests/pingpong_campus_test.gd | Table tennis on campus (table entries, menus, controls page, match with both heads, pause, result, saving, server score, a real server saves the round and pays ĐRL; PD-104)
+suite | 2 | --fixed-fps 60 --script res://tests/game_feel_test.gd | Shared game feel (tier values, hit-stop cap, trauma decay and squared curve, lean, less motion, streak pitch reset, rally particles, Music duck, skippable banner, pool, table tennis and classroom event map)
 suite | 1 | --script res://tests/basketball_core_test.gd | Basketball core (G6a; the server's replay of a round's throws, SEC-H2)
 suite | 1 | --script res://tests/shot_camera_test.gd | Ném bóng camera (G6a)
 suite | 3 | --fixed-fps 60 --script res://tests/shootout_test.gd | Ném bóng (G6a)

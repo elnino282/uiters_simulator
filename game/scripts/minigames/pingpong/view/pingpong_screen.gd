@@ -8,6 +8,10 @@ extends Control
 ## drawn at the pointer's newest place and the ball between its last two ticks. The mouse's arrow is hidden while it
 ## is the paddle. Esc or the Dừng button opens the shared pause (VersusPause); so does a window that loses focus.
 ## A finished match is reported through `match_finished`.
+## Game feel (GameFeel, under the HUD; PingpongStage is what shakes): a paddle meeting the ball is SMALL (fewer sparks
+## as a rally grows), the player's point MEDIUM, a won match BIG (the result waits for its banner and jingle unless the
+## banner is tapped away), a lost one LOSS; a point lost starts the chime's streak again. The hit-stop only stops the
+## court's drawing: the match steps on under it.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, level_name, opponent, seconds, stats, opponent_stats}. Plain
 ## values only.
@@ -34,6 +38,13 @@ const FINISH_TICKS := 100
 const TURN_SHOWN := 0.12
 ## A ball that moved further than this in a tick was put somewhere (a serve), not flown: it is not drawn in between.
 const JUMP := 0.5
+## The bottom of the score plate: pop-ups and confetti stay under it.
+const HUD_PLATE := 30.0
+const WIN_LINE := "Bạn thắng trận bóng bàn"
+
+## This device's settings (the wiring sets them before a start), for less motion; null: full motion.
+var settings: LocalSettings
+var feel: GameFeel
 
 var page := Page.IDLE
 var game: PingpongMatch
@@ -95,6 +106,12 @@ func _ready() -> void:
 	_pause_menu.leave_requested.connect(func() -> void: leave_requested.emit())
 	_pause_menu.settings_requested.connect(settings_requested.emit)
 	_pause.pressed.connect(pause)
+	feel = GameFeel.new()
+	feel.name = "Feel"
+	add_child(feel)
+	move_child(feel, hud.get_index())
+	feel.bind(stage)
+	feel.hud_bottom = HUD_PLATE
 	_apply_touch()
 	show_idle()
 
@@ -129,6 +146,7 @@ func show_idle() -> void:
 	hud.hide()
 	if audio != null:
 		audio.stop()
+	feel.stop()
 	_show_arrow(true)
 	_draw_court(1.0)
 
@@ -139,6 +157,9 @@ func begin(level_id: StringName, match_seed: int = 0) -> void:
 	level = load(LEVEL_PATH % level_id) as PingpongAIParams
 	game = PingpongMatch.new(PARAMS, my_seat)
 	game.point_scored.connect(_on_point)
+	game.finished.connect(_on_finished)
+	feel.stop()
+	feel.reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
 	ai = PingpongAI.new(1 - my_seat, PARAMS, level, match_seed if match_seed != 0 else int(Time.get_ticks_usec()) | 1)
 	page = Page.LIVE
 	audio.set_paused(false)
@@ -192,7 +213,7 @@ func _physics_process(_delta: float) -> void:
 	if game.is_over():
 		game.step(_my_input(), ai.input(game))
 		_finish_ticks += 1
-		if _finish_ticks >= FINISH_TICKS:
+		if _finish_ticks >= FINISH_TICKS and not feel.holds_result():
 			_finish()
 	else:
 		_ball_before = game.sim.position
@@ -215,6 +236,8 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree() or game == null:
 		return
 	_show_arrow(page != Page.LIVE or not pad.is_inside())
+	if page == Page.LIVE and feel.is_frozen():
+		return  # a hit-stop holds the court's drawing; the match steps on
 	if page == Page.LIVE:
 		camera.follow(game.sim.position.x, delta * 60.0)
 	_draw_court(Engine.get_physics_interpolation_fraction() if page == Page.LIVE else 1.0)
@@ -278,6 +301,19 @@ func _refresh() -> void:
 
 func _on_point(seat: int, reason: StringName) -> void:
 	hud.show_point(seat == my_seat, reason)
+	if seat != my_seat:
+		feel.miss()
+	elif reason != PingpongMatch.FORFEIT:
+		feel.play(GameFeel.Tier.MEDIUM, camera.project(game.sim.position), 1,
+				{"direction": Vector2.UP, "rally": game.rules.strokes})
+
+
+func _on_finished(winner: int) -> void:
+	var middle := camera.project(Vector3.ZERO)
+	if winner == my_seat:
+		feel.play(GameFeel.Tier.BIG, middle, 0, {"line": WIN_LINE})
+	else:
+		feel.play(GameFeel.Tier.LOSS, middle)
 
 
 ## Keeps the readout's numbers of the last stroke.
@@ -305,6 +341,9 @@ func _read_play() -> void:
 		var strength: float = hits[at + 4] * (1.0 if kind == PingpongSim.Event.PADDLE else VIEW.sound_bounce)
 		if SOUND_CUES.has(kind) and strength >= VIEW.sound_silent:
 			audio.play(SOUND_CUES[kind], strength / VIEW.sound_full, clampf(hits[at + 1] / PARAMS.half_width(), -1.0, 1.0) * audio.sounds.pan_width)
+		if kind == PingpongSim.Event.PADDLE:
+			feel.play(GameFeel.Tier.SMALL, camera.project(Vector3(hits[at + 1], hits[at + 2], hits[at + 3])), 0,
+					{"sound": false, "rally": game.rules.strokes})
 		if kind == PingpongSim.Event.PADDLE or kind == PingpongSim.Event.TABLE or kind == PingpongSim.Event.NET:
 			stage.court.spark(Vector3(hits[at + 1], hits[at + 2], hits[at + 3]), hits[at + 4] * (1.0 if kind == PingpongSim.Event.PADDLE else 0.3))
 

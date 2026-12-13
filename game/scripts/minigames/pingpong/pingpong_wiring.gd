@@ -106,6 +106,7 @@ func _on_difficulty_chosen(level: StringName) -> void:
 func _start_match() -> void:
 	var game := (load(MATCH) as PackedScene).instantiate() as PingpongScreen
 	game.touch_enabled = TouchSettings.is_enabled(settings)
+	game.settings = settings
 	game.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
 	_swap(game)
 	game.match_finished.connect(_show_result)

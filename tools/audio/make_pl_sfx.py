@@ -9,7 +9,8 @@ Writes one mono 16-bit WAV per sound to game/assets/audio/pool/. Two kinds:
   are levelled to the same loudness (the energy of their first 30 ms), not to the same peak, so that the same hit is
   as loud whichever recording plays. The break is built from the ball recordings; the roll is the long rolling
   recording with its hiss filtered away, levelled and laid end to end into one long sound at 11 kHz.
-- The foul and the two endings are computed here from sines with the helpers of make_bb_sfx.py (22.05 kHz).
+- The foul is computed here from sines with the helpers of make_bb_sfx.py (22.05 kHz). The end of a game sounds
+  through the shared game feel (make_gf_sfx.py).
 
 No sound of the room: a constant sound under everything is heard as a hum.
 
@@ -155,34 +156,19 @@ def roll(_variant: int) -> np.ndarray:
     return out / float(np.max(np.abs(out))) * 0.6
 
 
+def pocket() -> np.ndarray:
+    """Keep the drop and a softer first rebound, omitting the two later knocks."""
+    drop = cut(recording("ball_dropped_in_hole"), bb.PEAK, most=0.37)
+    drop[int(0.15 * SOURCE_RATE):] *= 0.45
+    return drop
+
+
 def foul(_variant: int) -> np.ndarray:
-    """A foul: two low, flat notes, the second lower."""
-    first = bb.beep(311.1, 0.13)
-    second = bb.beep(233.1, 0.24)
-    out = np.zeros(first.size + int(0.03 * bb.RATE) + second.size)
-    out[: first.size] += first
-    out[-second.size:] += second
-    return bb.normal(bb.fade(out, 0.002, 0.05), 0.5)
-
-
-def notes(freqs: tuple[float, ...], step: float, last: float, tau: float) -> np.ndarray:
-    """Bell notes one after the other, `step` seconds apart; the last one rings for `last` seconds."""
-    out = np.zeros(int(round((step * (len(freqs) - 1) + last) * bb.RATE)))
-    for index, freq in enumerate(freqs):
-        note = bb.bell((freq,), last if index == len(freqs) - 1 else step * 2.0, tau)
-        start = int(round(index * step * bb.RATE))
-        out[start: start + note.size] += note[: out.size - start]
-    return out
-
-
-def win(_variant: int) -> np.ndarray:
-    """The 8 ball is down for the player: three rising bell notes."""
-    return bb.normal(bb.fade(notes((784.0, 987.8, 1318.5), 0.11, 0.55, 0.14), 0.001, 0.08), 0.6)
-
-
-def lose(_variant: int) -> np.ndarray:
-    """The game is lost: two falling notes."""
-    return bb.normal(bb.fade(notes((523.3, 392.0), 0.16, 0.5, 0.16), 0.001, 0.08), 0.5)
+    """A single short muted descending tone."""
+    t = bb.times(0.21)
+    phase = bb.sweep(380, 196, t)
+    note = (np.sin(phase) + 0.22 * np.sin(2 * phase)) * np.exp(-t / 0.055)
+    return bb.normal(bb.fade(note, 0.004, 0.04), 0.45)
 
 
 # File name -> (how its samples are built, its sample rate, whether it loops). The ball recordings are numbered as in
@@ -191,13 +177,15 @@ def sounds() -> dict[str, tuple[np.ndarray, int, bool]]:
     out: dict[str, tuple[np.ndarray, int, bool]] = {}
     for name, source, count in (("cue", "ball_shoot", 4), ("ball", "ball_collide_ball", 5), ("cushion", "ball_collide_wall", 3)):
         for index, samples in enumerate(family([f"{source}_{one}" for one in range(1, count + 1)]), 1):
+            # Match the sustained cushion thud to the much shorter ball clicks.
+            if name == "cushion":
+                samples *= 10 ** (-3 / 20)
             out[f"{name}_{index}.wav"] = (samples, SOURCE_RATE, False)
-    out["pocket_1.wav"] = (sample("ball_dropped_in_hole"), SOURCE_RATE, False)
+    out["pocket_1.wav"] = (pocket(), SOURCE_RATE, False)
     for variant in (1, 2):
         out[f"break_{variant}.wav"] = (break_shot(variant), SOURCE_RATE, False)
     out["roll.wav"] = (roll(1), ROLL_RATE, False)
-    for name, build in (("foul", foul), ("win", win), ("lose", lose)):
-        out[f"{name}.wav"] = (build(1), bb.RATE, False)
+    out["foul.wav"] = (foul(1), bb.RATE, False)
     return {name: (bb.to_pcm(samples), rate, looped) for name, (samples, rate, looped) in out.items()}
 
 
