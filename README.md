@@ -10,9 +10,16 @@
 </p>
 
 <p align="center">
-  <a href="https://uiters.vinci-048.tech"><b>Play now</b></a> ·
-  <a href="https://youtu.be/p2MLtlFORmw">Watch the trailer</a> ·
-  <a href="docs/README.md">Documentation</a>
+  <a href="https://uiters.vinci-048.tech"><img src="https://img.shields.io/badge/Play_now-in_your_browser-0954D3?style=for-the-badge" alt="Play now in your browser"></a>
+  <a href="https://discord.gg/Ub6SKEUkWq"><img src="https://img.shields.io/badge/Discord-Join_us-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord server"></a>
+  <a href="https://youtu.be/p2MLtlFORmw"><img src="https://img.shields.io/badge/Trailer-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the trailer on YouTube"></a>
+  <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-Read-3F3F55?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read the documentation"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/elnino282/uiters_simulator/actions/workflows/ci.yml"><img src="https://github.com/elnino282/uiters_simulator/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://godotengine.org/download/archive/4.7.2-stable/"><img src="https://img.shields.io/badge/Godot-4.7.2-478CBF?logo=godotengine&logoColor=white" alt="Made with Godot 4.7.2"></a>
+  <img src="https://img.shields.io/badge/browser-desktop_%C2%B7_mobile-555555" alt="Plays in desktop and mobile browsers">
 </p>
 
 <p align="center">
@@ -38,7 +45,7 @@
 - **Progression:** create a student, collect outfits and earn ĐRL points through the school years. Scores and daily
   challenges are kept on the server.
 - **Cross-platform:** desktop and mobile browsers, keyboard or touch controls, Google sign-in.
-- **Community and safety:** join the Discord server from the title screen and link your Discord account so friends can
+- **Community and safety:** join the [Discord server](https://discord.gg/Ub6SKEUkWq) from the title screen and link your Discord account so friends can
   find you; hide, block or report a player from their card.
 
 ## Minigames
@@ -69,6 +76,16 @@
 | Tab | Show or hide the quest |
 | I | Wardrobe |
 | Esc | Menu (1–6 switch its tabs) |
+
+## Community
+
+Join **UITERS SIMULATOR Community** on Discord: read the patch notes, find players for a match, share screenshots and
+post bug reports or ideas in the forums. Link your Discord account in the game (Esc → Cài đặt › Liên kết) so friends can
+find you.
+
+<p align="center">
+  <a href="https://discord.gg/Ub6SKEUkWq"><img src="https://img.shields.io/badge/Join_the_Discord_server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord server"></a>
+</p>
 
 ## Getting started
 
