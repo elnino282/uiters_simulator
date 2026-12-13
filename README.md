@@ -32,8 +32,7 @@
   <a href="https://youtu.be/p2MLtlFORmw">
     <img src="docs/media/trailer.png" alt="Watch the UITers Simulator trailer on YouTube" width="640">
   </a><br>
-  <sub><a href="https://youtu.be/p2MLtlFORmw">Watch the trailer on YouTube</a> (43 seconds). Every shot is
-  the game playing; how it was filmed: <a href="docs/TRAILER.md">docs/TRAILER.md</a>.</sub>
+  <sub><a href="https://youtu.be/p2MLtlFORmw">Watch the trailer on YouTube</a></sub>
 </p>
 
 ## Features
