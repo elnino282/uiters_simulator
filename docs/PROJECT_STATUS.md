@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 25); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 26); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -133,9 +133,9 @@ hội thoại, nhận thưởng và chơi minigame. Trên Web lần bấm ở lo
 
 **Nhân vật.** Paperdoll `char_paperdoll_v03` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
 nâng vật phẩm; chủ dự án đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
-dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Toàn đã vẽ lại,
+dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Đông đã vẽ lại,
 có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: tạo nhân vật, tủ đồ, phòng chờ, kết quả, HUD cầu
-lông, bục lớp học, Ném bóng, piano) hiện look của người chơi.
+lông, ghế nóng lớp học, Ném bóng, piano) hiện look của người chơi.
 
 **Bóng rổ.** Ném bóng ở 2 sân sau Tòa C: Arcade 60 giây và Luyện tập, góc nhìn thứ nhất, vuốt để ném (vuốt gần thẳng
 tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); online điểm được
@@ -180,10 +180,8 @@ phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư
 tính điểm. Sau lượt thi có Tập câu: nghe
 mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. 26 bài của bộ sưu tập chưa ai nghe bằng tai. Chi tiết: [PIANO.md](PIANO.md).
 
-**Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
-(2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Toàn, câu vàng, điểm danh, bục,
-sổ điểm, bảng tuần, giữ ghế 30 giây khi rớt mạng giữa buổi, danh hiệu Thủ khoa, xem lại câu hụt, âm thanh (máy chiếu, tích tắc 3 giây cuối, ting/bụp; chưa ai nghe thử). 67 câu hỏi, 7 môn, trong đó một câu màn chiếu hai nhịp; hành lang hiện "Lớp đang học"; cờ server `--class-demo` cho mọi buổi dùng bộ 10 câu demo. C5 (hiệp 3) đã bỏ. Chưa làm: phần còn lại của C8 (thêm câu clip, câu bắt chữ), C9 (ngân
-hàng câu hỏi đầy đủ). Chi tiết: [CLASSROOM.md](CLASSROOM.md) mục 14.
+**Lớp học.** [Ghế nóng UITERS](CLASSROOM.md) ở CLC Tòa C với Thầy Đông. Máy chủ điều phối hàng chờ,
+15 câu, bình chọn, gợi ý bạn bè và kỷ lục cá nhân. Luyện tập ngoại tuyến có bộ đề riêng. Điểm môn cũ chỉ đọc.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt
@@ -238,7 +236,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TB | Sân khấu mini và nội thất Tòa B (PD-091) theo video đi bộ | Đã dựng tầng G và tầng 1, art chờ duyệt |
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; bida xem dòng PL, bóng bàn xem [PINGPONG.md](PINGPONG.md); bi lắc chưa làm; tầng 3 chờ dữ liệu |
 | PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Xong và đã deploy: đấu máy, luyện tập, online 1v1 có giữ chỗ và đấu lại, âm thanh theo va chạm; bản Web máy bàn đạt ngưỡng; còn khung Figma, art chính thức, đo trên điện thoại, chơi thử bằng tay |
-| C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
+| P0–P9 | Ghế nóng UITERS (PD-111) | Đã tích hợp. Còn duyệt nội dung, cân bằng và thử nhiều thiết bị với người thật. |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android chạy trên máy ảo, cả bản Hosted release (đã có khóa phát hành và OAuth client Android cho cả khóa debug lẫn khóa phát hành); còn thử bản Hosted release trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
@@ -294,11 +292,10 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
    theo [PLAYTEST.md](PLAYTEST.md), duyệt khung
    Figma và màu nỉ, yêu cầu art chính thức, đo bản Web trên điện thoại.
 2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8, gồm các câu mới về tiến trình: nhịp ĐRL (hiện Năm 2 sớm nhất ngày 3),
-   thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
+   thử thách ngày cho cầu lông và đối kháng online, Bí mật UIT.
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 và Tòa B tầng G, tầng 1 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2 và Chơi thử nội thất Tòa B); Tòa B tầng G còn thiếu video phần phía tây (từ WC nữ tới thang bộ 4); Tòa A tầng 3 cần video đi bộ hoặc ảnh khảo sát. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
-4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; chơi thử với 3 người mới
-   ([PLAYTEST.md](PLAYTEST.md), mục Riêng Lớp học); kiểm 6 câu về UIT (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.
+4. Ghế nóng. Duyệt ngân hàng câu hỏi và chơi thử theo [PLAYTEST.md](PLAYTEST.md).
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
    Nghe và duyệt “Morning at UIT” trên tai nghe và loa điện thoại theo PLAYTEST.md.

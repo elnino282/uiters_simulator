@@ -12,11 +12,11 @@ import check_questions as tool  # noqa: E402
 
 def good_file(subject: str = "net") -> dict:
     return {
-        "format": 1,
+        "format": 2,
         "subject": subject,
         "questions": [
             {"id": f"q_{subject}_001", "kind": "text", "text": "HTTPS mặc định dùng cổng nào?",
-             "choices": ["21", "80", "443", "8080"], "answer": 2},
+             "choices": ["21", "80", "443", "8080"], "answer": 2, "why": "HTTPS.", "difficulty": 3, "category": "tech"},
         ],
     }
 
@@ -32,12 +32,12 @@ class CheckQuestionsTest(unittest.TestCase):
     def test_one_file_per_taught_subject_and_uit(self) -> None:
         subjects = tool.schedule_subjects(tool.SCHEDULE.read_text(encoding="utf-8"))
         self.assertEqual(subjects, ["prog", "dsa", "net", "db", "os", "ai", "uit"])
-        self.assertEqual(sorted(p.stem for p in tool.QUESTION_DIR.glob("*.json")), sorted(subjects))
+        self.assertEqual(sorted(p.stem for p in tool.QUESTION_DIR.glob("*.json")), sorted(subjects + list(tool.CATEGORIES[1:])))
 
     def test_sample_bank_size(self) -> None:
         errors, count = tool.check_all()
         self.assertEqual(errors, [])
-        self.assertEqual(count, 67)
+        self.assertEqual(count, 225)
 
     def test_good_file(self) -> None:
         self.assertEqual(errors_of(good_file()), [])
@@ -45,7 +45,7 @@ class CheckQuestionsTest(unittest.TestCase):
     def test_bad_files(self) -> None:
         cases = {
             "not JSON": None,
-            "format": dict(good_file(), format=2),
+            "format": dict(good_file(), format=1),
             "subject": dict(good_file(), subject="db"),
             "no questions": dict(good_file(), questions=[]),
         }
@@ -87,7 +87,7 @@ class CheckQuestionsTest(unittest.TestCase):
         bank = {qid: {"id": qid, "why": "Vì thế."} for qid in ids}
 
         def errors(questions: list[str], known: dict[str, dict] = bank) -> list[str]:
-            return tool.check_demo(json.dumps({"format": 1, "questions": questions}), known)
+            return tool.check_demo(json.dumps({"format": 2, "questions": questions}), known)
 
         self.assertEqual(errors(ids), [])
         self.assertTrue(tool.check_demo("{", bank), "not JSON")

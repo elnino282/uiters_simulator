@@ -111,13 +111,14 @@ def piano_rows(rounds: list[dict]) -> list[dict]:
 
 
 def classroom_rows(rounds: list[dict]) -> list[dict]:
-    """One row per subject: lessons, players, mean share of right answers, share of lessons that count (passed)."""
+    """Use the participation flag for hot seats and preserve historical subject grades."""
     rows = []
     for subject in sorted({r["variant"] for r in rounds if r["game"] == "classroom"}):
         lessons = [r for r in rounds if r["game"] == "classroom" and r["variant"] == subject]
+        flag = "completed" if subject == "hotseat_v1" else "passed"
         rows.append({"subject": subject, "lessons": len(lessons), "players": len({r["player"] for r in lessons}),
                      "accuracy": statistics.mean(r["accuracy"] for r in lessons),
-                     "passed": sum(1 for r in lessons if int(r["detail"].get("passed", 0)) == 1) / len(lessons),
+                     "passed": sum(1 for r in lessons if int(r["detail"].get(flag, 0)) == 1) / len(lessons),
                      "score": statistics.mean(r["score"] for r in lessons)})
     return rows
 
@@ -283,7 +284,7 @@ def render(rounds: list[dict], min_players: int = 5, funnel_data: dict | None = 
     lines += ["", "## Lớp học", ""]
     classroom = classroom_rows(rounds)
     if classroom:
-        lines += ["| Môn | Buổi | Người chơi | Đúng TB | Buổi đạt | Điểm TB |", "|---|---|---|---|---|---|"]
+        lines += ["| Môn / chế độ | Lượt | Người chơi | Đúng TB | Đạt mục tiêu | Điểm TB |", "|---|---|---|---|---|---|"]
         lines += [f"| {row['subject']} | {row['lessons']} | {row['players']} | {row['accuracy']:.0%} | {row['passed']:.0%} | "
                   f"{row['score']:.0f} |" for row in classroom]
     else:

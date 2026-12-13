@@ -1,19 +1,7 @@
 {
- "format": 1,
+ "format": 2,
  "subject": "db",
  "questions": [
-  {
-   "id": "q_db_001",
-   "kind": "text",
-   "text": "Mệnh đề SQL nào lọc các nhóm sau GROUP BY?",
-   "choices": [
-    "WHERE",
-    "HAVING",
-    "ORDER BY",
-    "LIMIT"
-   ],
-   "answer": 1
-  },
   {
    "id": "q_db_002",
    "kind": "text",
@@ -25,7 +13,39 @@
     "Quê quán"
    ],
    "answer": 0,
-   "why": "Mỗi sinh viên có một MSSV riêng: không trùng và không để trống."
+   "why": "Mỗi sinh viên có một MSSV riêng: không trùng và không để trống.",
+   "category": "tech",
+   "difficulty": 1
+  },
+  {
+   "id": "q_db_006",
+   "kind": "text",
+   "text": "Mệnh đề SQL nào sắp xếp kết quả truy vấn?",
+   "choices": [
+    "GROUP BY",
+    "WHERE",
+    "HAVING",
+    "ORDER BY"
+   ],
+   "answer": 3,
+   "why": "ORDER BY quy định thứ tự trả về.",
+   "category": "tech",
+   "difficulty": 4
+  },
+  {
+   "id": "q_db_010",
+   "kind": "text",
+   "text": "Chỉ mục (index) chủ yếu giúp gì?",
+   "choices": [
+    "Giảm dung lượng bảng",
+    "Tự sửa lỗi dữ liệu",
+    "Bỏ khóa chính",
+    "Tìm kiếm nhanh hơn"
+   ],
+   "answer": 3,
+   "why": "Chỉ mục giúp giảm số dòng phải quét.",
+   "category": "tech",
+   "difficulty": 5
   },
   {
    "id": "q_db_003",
@@ -38,43 +58,10 @@
     "CREATE TABLE"
    ],
    "answer": 1,
-   "note": "TRUNCATE cũng được nhưng không có trong đáp án."
-  },
-  {
-   "id": "q_db_004",
-   "kind": "text",
-   "text": "Chữ A trong ACID của giao tác (transaction) là gì?",
-   "choices": [
-    "Atomicity (tính nguyên tố)",
-    "Availability (tính sẵn sàng)",
-    "Accuracy (tính chính xác)",
-    "Authority (tính thẩm quyền)"
-   ],
-   "answer": 0
-  },
-  {
-   "id": "q_db_005",
-   "kind": "text",
-   "text": "Phép kết nào trả về mọi dòng của bảng bên trái, kể cả khi không khớp?",
-   "choices": [
-    "INNER JOIN",
-    "CROSS JOIN",
-    "LEFT JOIN",
-    "SELF JOIN"
-   ],
-   "answer": 2
-  },
-  {
-   "id": "q_db_006",
-   "kind": "text",
-   "text": "Mệnh đề SQL nào sắp xếp kết quả truy vấn?",
-   "choices": [
-    "GROUP BY",
-    "WHERE",
-    "HAVING",
-    "ORDER BY"
-   ],
-   "answer": 3
+   "note": "TRUNCATE cũng được nhưng không có trong đáp án.",
+   "why": "DELETE tác động lên dòng dữ liệu.",
+   "category": "tech",
+   "difficulty": 7
   },
   {
    "id": "q_db_007",
@@ -86,7 +73,40 @@
     "Tăng tốc sao lưu",
     "Đặt tên cho bảng"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": "Khóa ngoại tham chiếu khóa ở bảng liên quan.",
+   "category": "tech",
+   "difficulty": 8
+  },
+  {
+   "id": "q_db_001",
+   "kind": "text",
+   "text": "Mệnh đề SQL nào lọc các nhóm sau GROUP BY?",
+   "choices": [
+    "WHERE",
+    "HAVING",
+    "ORDER BY",
+    "LIMIT"
+   ],
+   "answer": 1,
+   "why": "WHERE lọc dòng trước khi nhóm.",
+   "category": "tech",
+   "difficulty": 10
+  },
+  {
+   "id": "q_db_005",
+   "kind": "text",
+   "text": "Phép kết nào trả về mọi dòng của bảng bên trái, kể cả khi không khớp?",
+   "choices": [
+    "INNER JOIN",
+    "CROSS JOIN",
+    "LEFT JOIN",
+    "SELF JOIN"
+   ],
+   "answer": 2,
+   "why": "Dòng không khớp nhận NULL bên phải.",
+   "category": "tech",
+   "difficulty": 11
   },
   {
    "id": "q_db_008",
@@ -98,31 +118,25 @@
     "Mọi cột là số",
     "Bảng chỉ có một dòng"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": "Một vị trí chứa một giá trị nguyên tử.",
+   "category": "tech",
+   "difficulty": 12
   },
   {
-   "id": "q_db_009",
+   "id": "q_db_004",
    "kind": "text",
-   "text": "Hàm SQL nào đếm số dòng?",
+   "text": "Chữ A trong ACID của giao tác (transaction) là gì?",
    "choices": [
-    "SUM()",
-    "AVG()",
-    "COUNT()",
-    "MAX()"
+    "Atomicity (tính nguyên tố)",
+    "Availability (tính sẵn sàng)",
+    "Accuracy (tính chính xác)",
+    "Authority (tính thẩm quyền)"
    ],
-   "answer": 2
-  },
-  {
-   "id": "q_db_010",
-   "kind": "text",
-   "text": "Chỉ mục (index) chủ yếu giúp gì?",
-   "choices": [
-    "Giảm dung lượng bảng",
-    "Tự sửa lỗi dữ liệu",
-    "Bỏ khóa chính",
-    "Tìm kiếm nhanh hơn"
-   ],
-   "answer": 3
+   "answer": 0,
+   "why": "Hoặc mọi thao tác thành công, hoặc hoàn tác.",
+   "category": "tech",
+   "difficulty": 14
   }
  ]
 }

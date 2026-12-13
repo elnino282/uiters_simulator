@@ -40,7 +40,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `Android` (debug APK, `arm64-v8a`, `INTERNET`, `window/handheld/orientation=4`, `keep_screen_on.mobile`,
   `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override), and `Android Hosted` (Gradle, feature
   `android_hosted`, with the sign-in plugin; `android/build.sh`). Web and Android presets exclude
-  `tests/`, `scenes/tests/`, `addons/godot-sqlite/`, the classroom question bank (with its answers) and the server-only
+  `tests/`, `scenes/tests/`, `addons/godot-sqlite/`, the competitive classroom question bank (with its answers) and the server-only
   scripts no client script needs (`server_main.tscn`, `NetServer`, `ModerationCli`, `HttpCallbackServer` and fifteen
   `server_*.gd`; SEC-M5). `ServerScores`, `ServerMatches`, `AccountStore` and what they load stay, because client
   scripts read their enums and constants; `tests/test_export_presets.py` checks the list. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
@@ -227,7 +227,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
 | `ServerMatchHub` | holds the three match registries above for `NetServer`: their one `physics_frame` tick, the signals of each new room's `Match`, `Badminton` and `Pool` nodes, `member_ready` and `peer_left`, and the rule that opening a lobby of one game leaves the others' |
-| `ServerClassroom` | one `ClassSession` per room, ticked on `physics_frame` (PD-067); a player of a lesson whose connection ends keeps its seat, score and hand for its account for 30 s (`ClassSession.hold`/`take_back`, MG-classroom-01), given back when its next connection asks for the state in the classroom |
+| `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058); a sender that takes its request back waits `FriendRules.WITHDRAW_COOLDOWN` (120 s) before asking the same player again (SEC-L4) |
@@ -421,7 +421,7 @@ own count, `ShootoutRules.replay` of the summary's `throws` with the shared bask
 difficulty; a play below `PianoParams.min_counted_accuracy` is refused), `NpcMatchScoreGame` (`versus_npc`, `football_npc`; the winner must match the score, pool exempt, and statistics
 names are 1–24 characters of `[a-z0-9_]`), `BadmintonScoreGame` (`badminton_npc`), `PingpongScoreGame`
 (`pingpong_npc`) and
-`ClassroomScoreGame` (saved by the server itself, week board summed). An open round belongs to the account: when its
+`ClassroomScoreGame` (saved by the server itself, weekly personal bests for the hot seat). An open round belongs to the account: when its
 connection ends it waits `RESUME_SECONDS` (60 s) for the same account to log in again (`ServerScores.resume`), and a
 summary sent later finds none (`NO_ROUND`, "mất kết nối giữa lượt"). On the client `MinigamesWiring` pauses the screen
 on show when the connection is lost, as leaving the window does (NET-06). A board also names the friend just ahead of the
@@ -583,7 +583,7 @@ layers of `assets/minigames/shared/outfit_v01/` (`char_athlete_outfit_v01`); a m
 **How looks travel.** The server sets `RemotePlayer.avatar_json` with the spawn and again when the look changes
 (`ServerProgress.look_changed`, or a profile saved from the wardrobe), so remote players and interior proxies draw
 the right paperdoll. Online versus seats carry each person's `avatar_json` as `"look"` in the lobby, start and
-result messages (`ServerMatch`); the classroom podium gets looks through `ServerClassroom` from `ServerLogin`. Each
+result messages (`ServerMatch`); the classroom HUD gets looks through `ServerClassroom` from `ServerLogin`. Each
 minigame wiring gets the local look through a `player_look` Callable. On screen, `VersusArt.look_of(json, "<seat>:<name>")` uses the
 sent JSON and falls back to `VersusArt.look_for(key)`, a look seeded by the key, for the computer or a missing look
 (`"football:<opponent>"`, `"badminton:<rival>"`, `"seat0"`).
@@ -639,8 +639,8 @@ code and places under its HUD) gives pool, table tennis and the classroom one en
 options)`, with the tiers `SMALL`, `MEDIUM`, `BIG` and `LOSS`; its numbers are a `GameFeelParams` resource
 (`data/minigames/shared/game_feel.tres`). The screen decides what succeeded and passes where (its own coordinates):
 pool's cue-ball contact and the player's own legal pot, a won or lost match; table tennis's paddle hit, the player's
-point, a won or lost match; the classroom's picked answer, right answer (MEDIUM without hit-stop or shake) and a top
-three on the podium (BIG, also without hit-stop or shake). It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
+point, a won or lost match; the classroom's picked answer, right answer (MEDIUM without hit-stop or shake) and a
+jackpot celebration. It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
 × trauma² × `FastNoiseLite` noise in whole pixels, leaning toward a given direction; none while `calm`, as pool sets
 while a shot is aimed), a hit-stop capped at `MAX_HIT_STOP_FRAMES` (9) that freezes only visuals (its own reused
 `CPUParticles2D` sparks and confetti and its pop-ups; screens skip their own drawing while `is_frozen()`, never the
@@ -763,18 +763,15 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `accuracies` (`PianoScoreGame.board_extra`) fill every row's letter. `PianoPreview` plays 10 s of a song locally, from
   its start or the chart's `preview_ms`.
   Tests: `piano_core_test`, `piano_test`, `piano_relay_test`, `piano_duet_test`, `piano_mail_test`, `piano_touch_test`.
-- **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-067). In the Tòa C classroom, online only and run by the server:
-  `ServerClassroom` holds a `ClassSession` per room (`ClassRules`, `ClassSchedule`, `QuestionBank` over
-  `data/minigames/classroom/questions/<subject>.json`, `ClassBot`s). `NetClassroom` carries it; `ClassroomWiring`
-  seats the player and drives `ClassroomScreen` and the level's `ClassroomCrowd`. Lessons are saved as scores; the
-  week's summed board names the Thủ khoa. After a press the screen says Đang gửi until the session's `heard`; back from a
-  hidden tab it asks for the state and takes the server's countdown. The room's `state` follows every question, so someone
-  who comes late reads where the lesson is. `--class-demo` (`NetConfig.class_demo`) makes every lesson the fixed set of
-  `data/minigames/classroom/demo_lesson.json` (`ClassSession.fixed_lesson`). A projector question (`kind: clip`) carries a
-  `ProjectorClip`, a pure description of its two beats; `state.screen` says which beat is on and how old it is, and a
-  `ProjectorView` draws it on the room's screen and in the HUD. The T1 hallway's `lesson_sign` follows `state.phase` only.
-  Tests: `classroom_room_test`, `classroom_core_test`, `classroom_session_test`, `classroom_online_test`,
-  `classroom_scores_test`, `classroom_round2_test`, `classroom_events_test`, `classroom_regression_test`.
+- **Classroom** ([CLASSROOM.md](CLASSROOM.md), PD-111). `ClassroomWiring` binds the 36 CLC seats, crowd,
+  projector and `ClassroomScreen`. Online, `ServerClassroom` checks location and membership. `NetClassroom`
+  carries actions tagged with run and question numbers (protocol 26). `ClassSession` owns the queue, host,
+  shuffled deck, deadlines, locks and lifelines. It filters snapshots by recipient, checks voting eligibility
+  by account and reveals the solution only after locking or timeout. An invited friend must be seated and eligible.
+  Offline, the wiring drives the same simulation with the practice bank and no save callback.
+  Client exports exclude the competitive bank and demo list. `--class-demo` fixes the deck and skips persistence.
+  `ClassroomScoreGame` uses `AccountStore.hotseat_board` for weekly and all-time bests under `hotseat_v1`.
+  Old subject data remains readable. Tests cover the room, core, session, online, scores, help, events and regression.
 
 ## 8. Progression
 
@@ -882,7 +879,7 @@ display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, 
 `ClockPanel.resized`), `InviteBadge`, `MiniCard`, 4-edge safe-area + portrait width clamping + `%FinderScroll` keyboard-height clamping + virtual keyboard + viewport resize layout on `ChatPanel`, minigame HUDs, `PoolHud`/`PoolScreen` (including non-cumulative safe-area + 44 px `%Rerack` on touch and `gone`-state Back like `BadmintonVersusScreen`), `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
 button active during `DEMO` while hiding `%Pad`, without shifting the centered note pad; an anchored chip moves by the inset and keeps
 its current size, so the folded quest chip and the clock's status line keep their own width), and `ClassroomScreen`
-(keeping lobby, Round 1 `"Chạm đáp án bên dưới"` prompt, question tiles, Giơ tay/Đúng/Sai, roll call, reveal/board, podium, result, `board.resized`-aware `Xem lại` button below `_result_board`, review, teacher bar, 82×44 `TouchLeaveBtn` and question top-bar ellipsis cleanly inside the safe rect). `InteractionPrompt` keeps its 19 px visual
+(MC, question tiles, controls, ladder and result inside the safe rect). `InteractionPrompt` keeps its 19 px visual
 bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `InviteCard`, `FriendsPage`, `GameMenu` tabs, `PianoMailbox`,
 `CourtMenu`, `VersusModeMenu`/`BadmintonModeMenu`/`FootballModeMenu`/`PoolModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutPause` (44 px buttons), `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / `touch_instruction` / touch button caps / `_touch_hint` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
 guard). On Android `LoginScreen` shows
@@ -905,7 +902,7 @@ the shell's HUD) plays one cue per frame for focus, press, notice, item, quest a
 at a pitch within ±4%), emits `cue_played`, and watches every button
 under the HUD; the shell plays a `LevelExit`'s own `sound` when the player goes through it (stairs and lifts have
 none). `ClassroomAudio` (a child of `ClassroomScreen`) plays the lesson's projector, last-seconds ticks and
-right/wrong cues. `GameFeel` plays its tap, chime, jingle and soft loss sound (`assets/audio/shared/`) on the SFX bus.
+pulse, lock, milestone, applause and right/wrong cues. `GameFeel` plays its tap, chime, jingle and soft loss sound (`assets/audio/shared/`) on the SFX bus.
 Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl,gf}_sfx.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,

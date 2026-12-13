@@ -42,7 +42,7 @@
   - Lớp học: tối đa 2 buổi/ngày được cộng.
   - Thử thách ngày, điểm danh, khám phá, nhiệm vụ đầu, mốc tuần: không tính vào trần (đã tự giới hạn).
   - Không có trần tổng theo ngày: `DrlRules.DAY_TARGET` (60) chỉ là mục tiêu hiện cho người chơi ("32 / 60 ĐRL").
-- **Chơi cùng bạn +20%** (làm tròn lên): lượt minigame/trận online có ít nhất 1 người trong danh sách bạn bè cùng chơi, hoặc cùng buổi Lớp học.
+- **Chơi cùng bạn +20%** (làm tròn lên): lượt minigame/trận online có ít nhất 1 người trong danh sách bạn bè cùng chơi, hoặc có bạn gửi phiếu hay gợi ý cho mình trong lượt Ghế nóng.
 - Chỉ cộng khi **đang online trong một phòng**, giống thử thách ngày.
 - ĐRL tổng = tổng các sự kiện. Năm học = `min(4, 1 + floor(ĐRL / 200))`, tốt nghiệp khi ĐRL ≥ 800.
 
@@ -55,15 +55,15 @@
 | Bí mật UIT (điểm ẩn) — **chưa có**: luật có nguồn `secret` nhưng chưa có điểm ẩn nào và chưa nối (§7) | +10 mỗi cái | Một lần mỗi cái |
 | Một lượt/trận minigame đã lưu lên server (Ném bóng Arcade, Piano, bóng rổ, bóng đá, cầu lông) | +2; +1 nếu đạt kỷ lục cá nhân hoặc thắng | Trần 20/ngày |
 | Mỗi thử thách ngày | +5; đủ 3 thì thêm +5 | Theo thử thách |
-| Một buổi Lớp học trọn vẹn | +5; top 3 buổi +3; "Thủ khoa" tuần +10 một lần/tuần | 2 buổi/ngày |
+| Ghế nóng UITERS | Nhận điểm ở bậc 5–9, 10–14 hoặc 15 được lần lượt +3, +5 hoặc +8 ĐRL. Thủ khoa tuần +10 một lần/tuần | 2 lượt có thưởng/ngày |
 | Điểm danh | +3/ngày | Một lần/ngày |
 | Đủ 5/7 ngày điểm danh trong tuần (T2–CN) | +15 | Một lần/tuần |
 | Quay lại sau ≥ 3 ngày vắng | +5 | Một lần mỗi lần quay lại |
 | Chơi cùng bạn | +20% của sự kiện đó | |
 
 Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
-- **Ngày đầu tối đa 119 ĐRL**: nhiệm vụ 30 + 10 nơi 30 + minigame 20 + 3 thử thách 20 + 2 buổi học top 3 16 + điểm danh 3
-  (123 nếu cả 2 buổi học có bạn cùng học). Thủ khoa và thưởng quay lại không thể có trong ngày đầu.
+- **Ngày đầu tối đa 119 ĐRL**: nhiệm vụ 30 + 10 nơi 30 + minigame 20 + 3 thử thách 20 + 2 lượt thắng Ghế nóng 16 + điểm danh 3
+  (123 nếu cả 2 lượt được bạn trợ giúp). Thủ khoa và thưởng quay lại không thể có trong ngày đầu.
 - **Các ngày sau tối đa khoảng 59 ĐRL** (63 nếu học cùng bạn), cộng +15 khi đủ 5 ngày điểm danh trong tuần.
 - Vì vậy **Năm 2 sớm nhất vào ngày 3** và **tốt nghiệp sau khoảng 12–13 ngày**; người chơi 15–20 phút/ngày sẽ chậm hơn.
 - Các số này là tạm, chốt sau playtest (giống ngưỡng thử thách ngày); có chỉnh để lên Năm 2 nhanh hơn hay không là câu
@@ -88,7 +88,7 @@ Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
 - Năm học **không khóa minigame hay tính năng xã hội nào**, chỉ mở thêm đồ.
 
 ### 2.4 Danh hiệu
-- Danh hiệu là vật phẩm sở hữu: "Qua môn", "Sinh viên 5 tốt", "Đạt chuẩn đầu ra ngoại ngữ" (ĐRL); "Chăm chỉ" (thử thách ngày: xong đủ 3 thử thách của một ngày là giữ luôn); "Thủ khoa <môn>" (Lớp học, theo tuần).
+- Danh hiệu là vật phẩm sở hữu: "Qua môn", "Sinh viên 5 tốt", "Đạt chuẩn đầu ra ngoại ngữ" (ĐRL); "Chăm chỉ" (thử thách ngày: xong đủ 3 thử thách của một ngày là giữ luôn); "Thủ khoa Ghế nóng" (Lớp học, theo tuần).
 - Người chơi **chọn 1 danh hiệu** trong Tủ đồ (slot Danh hiệu) hoặc chọn **"Tự động"** (mặc định).
 - **"Tự động"** = luật hiện tại: Thủ khoa > Chăm chỉ > danh hiệu ĐRL cao nhất (chủ dự án duyệt 28/11).
 - Danh hiệu theo tuần ("Thủ khoa") hết hạn thì tự rơi về lựa chọn kế tiếp.
@@ -206,7 +206,7 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
   đỏ ngực trái. Màu áo Mùa hè xanh, Xuân yêu thương, áo CLB, áo khoa vẫn là phỏng đoán. Chủ dự án thấy art ổn (28/11); nhân vật
   và vật phẩm sẽ được refactor ở một bước sau.
 - **Chơi cùng bạn (+20%)**: chỉ tính khi có người thật khác **cùng chơi**: trận đối kháng online (đối thủ hoặc đồng đội là bạn) và
-  buổi Lớp học có bạn cùng học. Lượt chơi một mình (Ném bóng, Piano, đấu với máy) không có người cùng chơi nên không có thưởng này.
+  lượt Ghế nóng có bạn tham gia trợ giúp. Lượt chơi một mình (Ném bóng, Piano, đấu với máy) không có người cùng chơi nên không có thưởng này.
 - **Bí mật UIT**: game chưa có điểm ẩn nào; nguồn `secret` có trong luật nhưng chưa nối. Tem địa điểm là 10 nơi của
   `data/exploration/places.tres` (lần đầu tới, server đã ghi trong `visited`).
 - **Điểm danh** là lời của client (giống sự kiện "đã tới nơi" của nhiệm vụ): client báo lần quẹt thẻ ở cổng, server ghi

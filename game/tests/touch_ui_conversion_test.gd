@@ -916,103 +916,18 @@ func _test_piano_touch_conversion() -> void:
 
 
 func _test_classroom_touch_conversion() -> void:
-	var scr := (load("res://scenes/minigames/classroom/classroom_screen.tscn") as PackedScene).instantiate() as ClassroomScreen
-	scr.touch_override = 1
+	var scr := ClassroomScreen.new()
 	root.add_child(scr)
-	await ticks(1)
-	var leaves := record(scr.leave_requested)
-	scr.show_state({"phase": "lobby", "subject": "Tin học đại cương", "subject_name": "Tin học đại cương", "real": 1, "bots": 5, "min_class": 12, "ends_in_ms": 5000, "capacity": 36}, true, false)
-	await ticks(1)
-	var leave_btn := scr._layer.get_node_or_null("TouchLeaveBtn") as Button
-	check(leave_btn != null and leave_btn.text == "Rời lớp" and leave_btn.size.y >= 44.0,
-			"A39: Touch mode shows >= 44 px tall Rời lớp button")
-	if leave_btn != null:
-		leave_btn.pressed.emit()
-	check_eq(leaves.size(), 1, "A39: TouchLeaveBtn emits leave_requested")
-
-	scr.show_question({"number": 1, "total": 10, "round": 1, "subject_name": "Tin", "text": "1+1?"})
-	scr.show_choices({"number": 1, "choices": ["1", "2", "3", "4"], "answer_ms": 5000})
-	await ticks(1)
-	check_eq(scr._tiles[0].size, Vector2(290, 42), "A27: Answer tile is 290x42 on touch")
-	check(not scr._tiles[0].get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text == "1"), "A27: Answer tile hides 1–4 keycap label")
-	check(scr._layer.find_children("*", "Label", true, false).any(func(n: Node) -> bool: return (n as Label).text == "Chạm đáp án bên dưới"),
-			"Classroom round 1 choice prompt drops phím/chuột on touch")
-	scr.touch_override = 0
-	scr.show_choices({"number": 1, "choices": ["1", "2", "3", "4"], "answer_ms": 5000})
-	await ticks(1)
-	check(scr._layer.find_children("*", "Label", true, false).any(func(n: Node) -> bool: return (n as Label).text == "Chọn đáp án: phím 1–4 hoặc bấm chuột"),
-			"Classroom round 1 choice prompt restores PC text when touch is OFF")
-	scr.touch_override = 1
-
-	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
-	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
-	await ticks(1)
-	check(scr._hand_button != null and scr._hand_button.size == Vector2(64, 64) and scr._hand_button.text == ClassroomScreen.RAISE_TOUCH, "A27/A40: Hand button is 64x64 Giơ tay")
-
-	scr.show_turn({"number": 6, "me": false, "name": "Huy", "answer_ms": 3000})
-	await ticks(1)
-	check(scr._guess_buttons.size() == 2 and scr._guess_buttons[0].text == "Đúng" and scr._guess_buttons[1].text == "Sai", "A40: Guess buttons drop 1 · / 2 · prefixes")
-	check(scr._guess_buttons[0].size.y >= 42.0, "A40: Guess buttons >= 42 px tall")
-
-	scr.show_roll_call({"number": 2, "names": ["Lan"], "me": true, "ms": 3000})
-	await ticks(1)
-	check(scr._present_button != null and scr._present_button.text == "Có!" and scr._present_button.size.y >= 40.0, "Roll call uses Có! >= 40 px without Space hint")
-
-	var notch := {"left": 30.0, "top": 10.0, "right": 20.0, "bottom": 10.0}
-	var safe_rect := Rect2(30.0, 10.0, 590.0, 340.0)
-	scr.show_state({"phase": "lobby", "subject": "net", "subject_name": "Mạng máy tính", "real": 1, "bots": 5, "min_class": 12, "ends_in_ms": 5000, "capacity": 36}, true, false)
-	scr.apply_safe_area(notch)
-	scr.apply_safe_area(notch)
-	await ticks(1)
-	var grades_frame := scr._grade_rows.get_parent() as Control
-	var lobby_leave := scr._layer.get_node("TouchLeaveBtn") as Control
-	check(safe_rect.encloses(grades_frame.get_global_rect()), "Classroom lobby grade book stays inside safe area (%s)" % grades_frame.get_global_rect())
-	check(safe_rect.encloses(lobby_leave.get_global_rect()), "Classroom lobby TouchLeaveBtn stays inside safe area (%s)" % lobby_leave.get_global_rect())
-
-	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
-	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
-	scr.show_teacher("Thầy Biến", "Câu này dễ lắm!")
-	await ticks(1)
-	var hand_rect := scr._hand_button.get_global_rect()
-	var teacher_rect := scr._teacher_bar.get_global_rect()
-	var leave_rect := (scr._layer.get_node("TouchLeaveBtn") as Control).get_global_rect()
-	check(safe_rect.encloses(hand_rect), "Classroom hand button moves clear of right/bottom cutout (%s)" % hand_rect)
-	check(safe_rect.encloses(teacher_rect), "Classroom teacher bar stays clear of left/right/bottom cutouts (%s)" % teacher_rect)
-	check(not leave_rect.intersects(teacher_rect), "Classroom TouchLeaveBtn and teacher bar stay separated (%s vs %s)" % [leave_rect, teacher_rect])
-	check(scr._tiles.all(func(t: Button) -> bool: return safe_rect.encloses(t.get_global_rect()) and not t.get_global_rect().intersects(hand_rect)),
-			"Classroom tiles stay inside safe area and clear of hand button")
-
-	scr.show_result({"total": 10, "correct": 7, "passed": true, "rank": 1, "score": 5000, "top": [], "next_ms": 10000,
-			"missed": [{"number": 1, "text": "1+1?", "picked": 0, "answer": 1, "choices": ["1", "2", "3", "4"]}]})
-	scr.show_grades({"week": {"top": [
-		{"rank": 1, "name": "Lan", "score": 5000, "mine": true},
-		{"rank": 2, "name": "Minh", "score": 4500},
-		{"rank": 3, "name": "Huy", "score": 4000},
-		{"rank": 4, "name": "Vy", "score": 3500},
-		{"rank": 5, "name": "An", "score": 3000},
-	], "own": {"rank": 1, "score": 5000}}, "all": {}})
-	await ticks(2)
-	var review_btn := scr._layer.find_children("*", "Button", true, false).filter(func(b: Node) -> bool:
-		return (b as Button).text.begins_with("Xem lại"))[0] as Button
-	check(safe_rect.encloses(scr._result_board.get_global_rect()), "Classroom result board stays inside safe area (%s)" % scr._result_board.get_global_rect())
-	check(safe_rect.encloses(review_btn.get_global_rect()), "Classroom review button stays inside safe area (%s)" % review_btn.get_global_rect())
-	check(not review_btn.get_global_rect().intersects(scr._result_board.get_global_rect()),
-			"Classroom review button clears result board footer (%s vs %s)" % [review_btn.get_global_rect(), scr._result_board.get_global_rect()])
-
-	# Top bar with long subject name + status chip stays within frame width inside notched safe area.
-	scr.show_question({"number": 10, "total": 10, "round": 2, "subject_name": "Kiến trúc máy tính và hệ điều hành", "text": "Câu hỏi kiểm tra tràn viền?"})
-	scr.show_choices({"number": 10, "choices": ["A", "B", "C", "D"], "hand_ms": 5000})
-	scr._show_status(ClassroomScreen.TIME_UP, ClassroomScreen.INK, ClassroomScreen.HIGHLIGHT)
-	await ticks(1)
-	var q_frame := scr._status_label.get_parent().get_parent().get_parent().get_parent() as Control
-	check(q_frame.get_global_rect().encloses(scr._status_label.get_global_rect()) and q_frame.size.x <= 590.0,
-			"Classroom long subject + status chip stay enclosed inside notched question frame (%s)" % q_frame.get_global_rect())
-
-	scr.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
-	scr.show_question({"number": 6, "total": 10, "round": 2, "subject_name": "Tin", "text": "2+2?"})
-	scr.show_choices({"number": 6, "choices": ["1", "2", "3", "4"], "hand_ms": 5000})
-	await ticks(1)
-	check_eq(scr._hand_button.position, Vector2(560, 284), "Classroom restores base hand button position when safe area clears")
-
+	await ticks()
+	var data := {"phase":"question", "number":1, "run":1, "ms":10000, "who":"Lan", "line":"Câu 1",
+			"mine":true,"screen":{},"hidden":[],"used":[],"text":"1 + 1 = ?", "choices":["1","2","3","4"]}
+	scr.apply_safe_area({"left":30,"right":30,"top":8,"bottom":8})
+	scr.show_state(data)
+	await ticks()
+	for button: Button in scr._buttons.values():
+		check(_has_min_hit(button), "Touch target " + button.text)
+		check(Rect2(30,8,580,344).encloses(button.get_global_rect()), "Inside safe area")
+	await _finger_tap(scr._tiles[1].get_global_rect().get_center())
+	check_eq(scr.picked, 1, "Select by touch")
 	scr.queue_free()
-	await ticks(1)
+	await ticks()

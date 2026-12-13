@@ -5,7 +5,7 @@ extends SceneTreeTest
 ## ref) and the cached total, sums by day and source, a schema 4 file migrates with its data. With a real server and
 ## two clients: nothing is awarded outside a room; entering one sends the state; a saved match against the computer
 ## gives +2 (+1 for a win) up to the day's cap; the daily challenges, an online match with a friend (+20%), lessons
-## (two a day, top 3, a friend), the first quest and first visits (also from progress saved before G12), last week's
+## (two a day, milestones, a friend), the first quest and first visits (also from progress saved before G12), last week's
 ## Thủ khoa and the return after three days each count once. DrlWiring: the "+N ĐRL" notice.
 
 const TOAST_SCENE := "res://scenes/ui/toast.tscn"
@@ -32,8 +32,8 @@ func _test_rules() -> void:
 	check_eq(DrlRules.boosted(2, false, 1.5), 3, "a seasonal ×1.5, rounded up")
 	check_eq(DrlRules.minigame_points(false, false), 2, "A minigame round gives 2")
 	check_eq(DrlRules.minigame_points(true, false), 3, "a record or a win 3")
-	check_eq(DrlRules.class_points(3, false), 8, "A lesson in the top 3 gives 5 + 3")
-	check_eq(DrlRules.class_points(4, false), 5, "below it 5")
+	check_eq(DrlRules.class_points(15, false), 8, "A jackpot gives 5 + 3")
+	check_eq(DrlRules.class_points(10, false), 5, "below it 5")
 	check_eq(DrlRules.capped_minigame(3, 18), 2, "The minigame cap cuts the last award")
 	check_eq(DrlRules.capped_minigame(3, 20), 0, "and stops at 20")
 	for pair: Array in [[0, 1], [199, 1], [200, 2], [399, 2], [400, 3], [799, 4], [800, 4], [1500, 4]]:
@@ -212,11 +212,11 @@ func _test_server() -> void:
 	server.drl.on_match(12, pair)
 	check_eq(server.accounts.drl_total(account), a_before + 7, "A match counts once")
 	var lessons := server.accounts.drl_total(account)
-	server.drl.on_lesson(a_id, 501, 2, [b_id])
-	check_eq(server.accounts.drl_total(account), lessons + 10, "A lesson in the top 3 with a friend: (5 + 3) × 1.2")
-	server.drl.on_lesson(a_id, 502, 9, [])
+	server.drl.on_lesson(a_id, 501, 15, [b_id])
+	check_eq(server.accounts.drl_total(account), lessons + 10, "A jackpot with a friend: 8 × 1.2 rounded up")
+	server.drl.on_lesson(a_id, 502, 10, [])
 	check_eq(server.accounts.drl_total(account), lessons + 15, "a second lesson alone: 5")
-	server.drl.on_lesson(a_id, 503, 1, [])
+	server.drl.on_lesson(a_id, 503, 15, [])
 	check_eq(server.accounts.drl_total(account), lessons + 15, "a third lesson that day gives nothing")
 
 	# Last week's Thủ khoa: +10 once a week.

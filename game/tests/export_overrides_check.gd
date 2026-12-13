@@ -68,6 +68,13 @@ func _compare(in_path: String) -> void:
 		quit(2)
 		return
 	var differences := 0
+	var server := ResourceLoader.exists(SERVER_ONLY[0])
+	var bank_path := "res://data/minigames/classroom/"
+	for bank_file in ["practice/practice.json", "demo_lesson.json", "questions/net.json", "questions/science.json"]:
+		var expected_here: bool = not server if bank_file.begins_with("practice/") else server
+		if FileAccess.file_exists(bank_path + bank_file) != expected_here:
+			print("Wrong classroom bank contents: ", bank_file)
+			differences += 1
 	var checked := 0
 	for path: String in expected:
 		var wanted: Dictionary = expected[path]

@@ -18,7 +18,6 @@ const PLAYING_TITLE := "Đang đàn"
 var source: RemotePlayer
 var _bob: float = 0.0
 var _look_json: String = ""
-var _hand: int = 0
 var _walk := RemotePlayer.WalkHold.new()
 
 @onready var _sprite: Paperdoll = $Paperdoll
@@ -71,29 +70,19 @@ func _process(delta: float) -> void:
 		_overhead.set_title(_title())
 	if source.year != _overhead.year():
 		_overhead.set_year(source.year)
-	if source.hand != _hand:
-		_hand = source.hand
-		_sprite.raising_hand = _hand > 0
-		_place_on_seat()
-		queue_redraw()
 
 
 func _title() -> String:
 	return PLAYING_TITLE if source.playing_piano else ""
 
 
-## A seated member sits on the chair (lifted SIT_RAISE) and stands up beside it to raise a hand (the raise pose is a
-## standing one); the name tag stays the same distance above the head.
 func _place_on_seat() -> void:
-	var lift := ClassroomPlaces.SIT_RAISE if source.seated and _hand <= 0 else 0
+	var lift := ClassroomPlaces.SIT_RAISE if source.seated else 0
 	_sprite.position.y = -lift
 	_overhead.position.y = OVERHEAD_Y - lift
 
 
-## A small eighth note beside the head while the member plays the piano; a raised hand in the classroom's round 2.
 func _draw() -> void:
-	if source != null and source.hand > 0:
-		ClassroomCrowd.draw_hand(self, ClassroomCrowd.HAND_AT, source.hand == 2)
 	if source == null or not source.playing_piano:
 		return
 	var at := Vector2(8, -30 - (2 if fmod(_bob, BOB_SECONDS * 2.0) < BOB_SECONDS else 0))

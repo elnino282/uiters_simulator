@@ -65,7 +65,36 @@ def bup() -> np.ndarray:
     return bb.normal(bb.fade(body + puff * 0.6, 0.002, 0.03), 0.48)
 
 
+def pulse() -> np.ndarray:
+    """A quiet two-note heartbeat, transposed as the contestant climbs."""
+    t = bb.times(0.56)
+    env = np.exp(-9 * t) + 0.7 * np.exp(-12 * np.maximum(0, t - 0.18)) * (t >= 0.18)
+    return bb.normal(bb.fade(env * (np.sin(2*np.pi*110*t) + 0.6*np.sin(2*np.pi*165*t)), 0.005, 0.08), 0.4)
+
+
+def flourish(notes: tuple[int, ...], seconds: float) -> np.ndarray:
+    t = bb.times(seconds)
+    result = np.zeros_like(t)
+    for i, hz in enumerate(notes):
+        beat = np.maximum(t - i * 0.095, 0)
+        result += np.sin(2*np.pi*hz*beat) * np.exp(-6*beat)
+    return bb.normal(bb.fade(result, 0.004, 0.12), 0.45)
+
+
+def applause() -> np.ndarray:
+    t = bb.times(1.7)
+    rng = np.random.default_rng(111)
+    env = np.zeros_like(t)
+    for start in rng.uniform(0, 1.45, 130):
+        env += np.exp(-90 * np.abs(t - start)) * rng.uniform(0.3, 1)
+    return bb.normal(bb.fade(bb.band(rng.standard_normal(t.size), 28, 5) * env, 0.06, 0.28), 0.42)
+
+
 CUES = {
+    "pulse": pulse,
+    "lock": lambda: flourish((220, 233, 147, 110), 0.9),
+    "safe": lambda: flourish((392, 494, 587, 784), 1.1),
+    "applause": applause,
     "projector": projector,
     "tick": tick,
     "ting": ting,
