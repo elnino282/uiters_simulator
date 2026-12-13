@@ -1,0 +1,62 @@
+name: Pinned Godot editor
+description: >-
+  Puts the pinned Godot 4.7.2 Linux editor in .godot-bin and, with `web-template: 'true'`, the Web release export
+  template where the editor looks for it. Both come from actions/cache when they can, but every file is checked
+  against its pinned hash on every run before it is used, so a cache entry that changed cannot run in place of the
+  pinned release (the same rule as .circleci/config.yml).
+inputs:
+  web-template:
+    description: Also install the Web release template (web_nothreads_release.zip) for an export.
+    default: 'false'
+outputs:
+  godot:
+    description: Absolute path of the editor binary.
+    value: ${{ steps.editor.outputs.godot }}
+runs:
+  using: composite
+  steps:
+    - name: Restore the editor zip
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/godot-cache/editor
+        key: godot-zip-v1-${{ env.GODOT_RELEASE }}-linux-x86_64
+    - name: Pinned Godot editor (the zip checked every run)
+      id: editor
+      shell: bash
+      run: |
+        zip="$HOME/godot-cache/editor/$GODOT_BIN.zip"
+        mkdir -p "$HOME/godot-cache/editor"
+        if ! echo "$GODOT_SHA512  $zip" | sha512sum -c --status - 2>/dev/null; then
+          rm -f "$zip"
+          curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/$GODOT_BIN.zip"
+          echo "$GODOT_SHA512  $zip" | sha512sum -c -
+        fi
+        unzip -q -o "$zip" -d "$GITHUB_WORKSPACE/.godot-bin"
+        chmod +x "$GITHUB_WORKSPACE/.godot-bin/$GODOT_BIN"
+        echo "godot=$GITHUB_WORKSPACE/.godot-bin/$GODOT_BIN" >> "$GITHUB_OUTPUT"
+    - name: Restore the Web template
+      if: inputs.web-template == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/godot-cache/templates
+        key: godot-web-template-v1-${{ env.GODOT_RELEASE }}
+    - name: Pinned Web template (checked every run; on a miss, taken from the checked templates archive)
+      if: inputs.web-template == 'true'
+      shell: bash
+      run: |
+        cache="$HOME/godot-cache/templates"
+        sums="$RUNNER_TEMP/web-template.sha256"
+        printf '%s  %s\n' "$WEB_TEMPLATE_SHA256" "$cache/web_nothreads_release.zip" \
+          "$TEMPLATE_VERSION_SHA256" "$cache/version.txt" > "$sums"
+        if ! sha256sum -c --status "$sums" 2>/dev/null; then
+          rm -rf "$cache" && mkdir -p "$cache"
+          tpz="$RUNNER_TEMP/templates.tpz"
+          curl -fsSL --retry 3 -o "$tpz" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/Godot_v${GODOT_RELEASE}_export_templates.tpz"
+          echo "$TEMPLATES_SHA512  $tpz" | sha512sum -c -
+          unzip -q -j "$tpz" templates/version.txt templates/web_nothreads_release.zip -d "$cache"
+          rm -f "$tpz"
+          sha256sum -c "$sums"
+        fi
+        dir="$HOME/.local/share/godot/export_templates/${GODOT_RELEASE/-/.}"
+        mkdir -p "$dir"
+        cp "$cache/version.txt" "$cache/web_nothreads_release.zip" "$dir/"
