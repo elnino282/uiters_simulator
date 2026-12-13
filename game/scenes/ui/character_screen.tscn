@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/character_screen.gd" id="1_screen"]
 [ext_resource type="PackedScene" path="res://scenes/characters/paperdoll.tscn" id="2_doll"]
 [ext_resource type="Script" path="res://scripts/minigames/shared/athlete_figure.gd" id="3_figure"]
+[ext_resource type="Script" path="res://scripts/ui/touch/touch_hit_button.gd" id="4_touch_hit"]
 
 [node name="CharacterScreen" type="Control"]
 layout_mode = 3
@@ -98,6 +99,7 @@ offset_bottom = -2.0
 grow_vertical = 0
 theme_type_variation = &"OnlineButton"
 text = "<"
+script = ExtResource("4_touch_hit")
 
 [node name="RotateRight" type="Button" parent="PreviewPanel/Rows/PreviewBox/PreviewStage"]
 unique_name_in_owner = true
@@ -116,6 +118,7 @@ grow_horizontal = 0
 grow_vertical = 0
 theme_type_variation = &"OnlineButton"
 text = ">"
+script = ExtResource("4_touch_hit")
 
 [node name="ModeRow" type="HBoxContainer" parent="PreviewPanel/Rows"]
 layout_mode = 2

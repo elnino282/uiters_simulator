@@ -168,6 +168,9 @@ func _test_character_and_room_compose_bars() -> void:
 	check_eq((char_scr.get_node("%HairStylePrev") as Control).size, Vector2(32, 32), "A06: Hair arrow is 32x32 on touch")
 	var first_swatch := (char_scr.get_node("%HairColourSwatches") as Node).get_child(0) as Control
 	check_eq(first_swatch.size, Vector2(28, 28), "A06: Hair swatch is 28x28 on touch")
+	for path: String in ["%RotateLeft", "%RotateRight"]:
+		var turn := (char_scr.get_node(path) as Control).size
+		check(turn.x <= 26.0 and turn.y <= 26.0, "A06: %s stays small in the box's corner, clear of the character (%s)" % [path, turn])
 	for path: String in ["%RotateLeft", "%RotateRight", "%SchoolMode", "%SportMode", "%Random", "%NameInput", "%Continue"]:
 		var target := char_scr.get_node(path) as Control
 		check(_has_min_hit(target), "A06: %s has a 44x44 touch target" % path)
@@ -288,6 +291,9 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	check(hud.get_node_or_null("%MapBtn") == null, "The map has no separate touch HUD button")
 	hud.set_has_focus(true, &"interact_alt", "Ra sân")
 	check_eq(interact.label_text, "Ra", "Touch interaction shows an action word")
+	hud.set_has_focus(true, &"interact", "Xem phòng A118")
+	check_eq(interact.label_text, "Xem", "also for a room that is only looked into")
+	hud.set_has_focus(true, &"interact_alt", "Ra sân")
 	interact._set_pressed(true)
 	await ticks(1)
 	check(Input.is_action_pressed(&"interact_alt"), "Touch sends the focused target's action")

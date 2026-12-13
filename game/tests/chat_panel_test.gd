@@ -129,6 +129,7 @@ func _test_panel() -> void:
 	panel.open()
 	await ticks(1)
 	check(input.is_visible_in_tree() and log.size.y == ChatPanel.TOUCH_LOG_HEIGHT, "Open on touch it keeps three lines above the keyboard")
+	check(input.size.x >= 120.0, "and its field shows a short sentence beside the three buttons (%s px)" % input.size.x)
 	panel.close()
 	panel.set_touch_enabled(false)
 	panel.add_message("Gia Huy", "đợi tui đánh xong bài này")
@@ -461,6 +462,9 @@ func _test_shell_flow() -> void:
 	var chat := game.chat_panel
 	var modes := game.gameplay.modes
 	await ticks(3)
+	var pointer := game.get_node("HUD/ObjectivePointer") as ObjectivePointer
+	for path: String in ["%Stick", "RightButtons", "%MenuBtn"]:
+		check(pointer.avoid.has(game.touch_hud.get_node(path) as Control), "The quest arrow keeps clear of the touch HUD's %s" % path)
 	check(await NetTestSupport.login_shell(self, game, "Lan"), "Logging in opens the room screen (G3)")
 	check(not game.key_hints.visible, "The room screen hides the bottom HUD")
 	# Another student already stands on the spawn: the shell's player steps aside when it joins (chat audit A1).
