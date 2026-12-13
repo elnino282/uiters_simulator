@@ -144,3 +144,5 @@ runs green in CI.
 - Every new suite is added to `game/tests/suites.txt` in the same PR (CI runs that list).
 - Report the exact command and its summary line in the PR. Name every suite
   that was not run.
+
+<!-- temporary: CI paths filter test, never merged -->
