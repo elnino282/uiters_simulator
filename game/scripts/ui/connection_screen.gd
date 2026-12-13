@@ -28,10 +28,14 @@ const TAKEN_OVER_BODY := "Tài khoản của bạn vừa vào game ở tab hoặ
 @onready var _offline: Button = %Offline
 @onready var _status: Label = %Status
 @onready var _card: PanelContainer = $Card
+@onready var _overlay: ColorRect = $Overlay
+@onready var _overlay_alpha: float = _overlay.color.a
+@onready var _startup: Label = $Startup
 
 
 func _ready() -> void:
 	(%Body as Label).text = BODY
+	_startup.text = WAITING
 	_retry.pressed.connect(func() -> void:
 		set_busy(true)
 		retry_requested.emit())
@@ -49,10 +53,21 @@ func set_touch_enabled(on: bool) -> void:
 	TouchUi.apply_min_height(_offline, on)
 
 
+## Covers the campus until the first connection reaches the login screen.
+func show_startup() -> void:
+	_overlay.color.a = 1.0
+	_card.hide()
+	_startup.show()
+	show()
+
+
 ## Shows the screen under `title` (what went wrong); `focus` puts the keyboard on Thử lại (off in previews). With
 ## `reload` the build is older than the server: the body says so and the button offers to load the page again. `body`
 ## replaces the usual text.
 func open(title: String, focus: bool = true, reload: bool = false, body: String = "") -> void:
+	_overlay.color.a = _overlay_alpha
+	_startup.hide()
+	_card.show()
 	_title.text = title
 	(%Body as Label).text = RELOAD_BODY if reload else (body if not body.is_empty() else BODY)
 	_retry.text = RELOAD if reload else RETRY

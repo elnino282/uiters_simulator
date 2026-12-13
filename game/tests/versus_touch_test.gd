@@ -43,6 +43,7 @@ func _test_versus_touch_hud() -> void:
 	check(touch_hud.visible, "VersusTouchHud shows when touch mode is ON")
 	check(not (screen.get_node("%Hints") as Control).visible, "PC hints hide when touch mode is ON")
 	check(not (screen.hud.get_node("PauseHint") as Control).visible, "PC pause hint hides when touch mode is ON")
+	await _test_button_layout(touch_hud)
 
 	# Touching ThrowBtn drives bb_throw into LocalInput.
 	var throw_btn := touch_hud.get_node("%ThrowBtn") as TouchActionButton
@@ -63,12 +64,28 @@ func _test_versus_touch_hud() -> void:
 	await ticks(1)
 	check(not throw_btn.is_pressed(), "ThrowBtn releases on touch up")
 
+	var stance := touch_hud.get_node("%DownBtn") as TouchActionButton
+	var original_holder := screen.sim.holder
+	var stance_rect := stance.get_global_rect()
+	screen.sim.holder = screen.my_seat
+	screen._refresh_touch_hud()
+	check(stance.skin_texture == touch_hud.fake_texture and stance.label_text == "Giả ném", "Thủ shows the Giả ném art and caption while holding the ball")
+	var shot_rect := throw_btn.get_global_rect()
+	check(throw_btn.label_text == "Ném" and throw_btn.skin_texture != touch_hud.steal_texture, "The primary button shows Ném in possession")
+	screen.sim.holder = -1
+	screen._refresh_touch_hud()
+	check(stance.label_text == "Thủ" and stance.get_global_rect() == stance_rect and stance.action == &"move_down",
+			"Thủ returns in the same touch target with the same action when possession ends")
+	check(throw_btn.label_text == "Cướp" and throw_btn.skin_texture == touch_hud.steal_texture and throw_btn.get_global_rect() == shot_rect
+			and throw_btn.action == &"bb_throw", "The same primary button becomes Cướp and keeps the hold/release input")
+	screen.sim.holder = original_holder
+
 	# Super button highlights when energy is full.
 	var super_btn := touch_hud.get_node("%SuperBtn") as TouchActionButton
-	check(not super_btn.accent, "SuperBtn starts unlit")
+	check(not super_btn.accent and super_btn.skin_texture == touch_hud.super_unready_texture, "SuperBtn starts grey")
 	screen.sim.athletes[0].energy = screen.sim.params.energy_max
 	screen._refresh_touch_hud()
-	check(super_btn.accent, "SuperBtn highlights when super energy is full")
+	check(super_btn.accent and super_btn.skin_texture != touch_hud.super_unready_texture, "SuperBtn shows its color when energy is full")
 
 	# Cách chơi from the pause shows the touch controls too (it showed the keys, 2026-12-02).
 	screen._open_how_to()
@@ -93,6 +110,42 @@ func _test_versus_touch_hud() -> void:
 	check(not touch_hud.visible, "VersusTouchHud hides for spectators")
 
 	screen.queue_free()
+	await ticks(1)
+
+
+func _test_button_layout(hud: VersusTouchHud) -> void:
+	var untouched := hud.get_global_rect()
+	hud.apply_safe_area({"left": 24.0, "top": 7.0, "right": 32.0, "bottom": 10.0})
+	await ticks(2)
+	var safe := Rect2(untouched.position + Vector2(24, 7), untouched.size - Vector2(56, 17))
+	var regions: Array[Rect2] = []
+	for path: String in ["%LeftBtn", "%RightBtn", "%JumpBtn", "%DownBtn", "%ThrowBtn", "%DashBtn", "%SuperBtn"]:
+		var button := hud.get_node(path) as TouchActionButton
+		var rect := button.get_global_rect()
+		check(button.skin_texture != null and rect.size == button.skin_texture.get_size(), "%s uses its skin at native size" % path)
+		check(rect.size.x >= 44 and rect.size.y >= 44 and safe.encloses(rect), "%s stays touch-sized inside the safe area" % path)
+		check(not regions.any(func(other: Rect2) -> bool: return rect.intersects(other)), "%s has a separate touch target" % path)
+		regions.append(rect)
+	var jump := hud.get_node("%JumpBtn") as TouchActionButton
+	var stance := hud.get_node("%DownBtn") as TouchActionButton
+	var move := hud.get_node("%LeftBtn") as TouchActionButton
+	var shoot := hud.get_node("%ThrowBtn") as TouchActionButton
+	check(jump.position.y < move.position.y and jump.get_parent() == move.get_parent(), "Nhảy sits above the movement buttons")
+	check(jump.skin_caption_size == 0 and jump.get_child_count() == 0, "Nhảy shows only its arrow")
+	check(hud.get_node_or_null("%StealBtn") == null, "The main button replaces the separate Cướp button")
+	check(stance.position.y < shoot.position.y and stance.get_parent() == shoot.get_parent(), "Thủ sits above Ném on the right")
+	check(shoot.size.x > stance.size.x and shoot.size.y > stance.size.y, "Ném has the largest touch target")
+	for pressed: bool in [true, false]:
+		for finger: int in 2:
+			var touch := InputEventScreenTouch.new()
+			touch.index = finger
+			touch.pressed = pressed
+			var button := move if finger == 0 else stance
+			touch.position = button.get_global_rect().get_center()
+			Input.parse_input_event(touch)
+		await ticks(1)
+		check(move.is_pressed() == pressed and stance.is_pressed() == pressed, "The two clusters accept separate fingers")
+	hud.apply_safe_area({})
 	await ticks(1)
 
 

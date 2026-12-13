@@ -79,6 +79,8 @@ const OPEN_WIDTH := 264.0
 const TOUCH_TOP := 8.0
 const TOUCH_LEFT := 10.0
 const TOUCH_WIDTH := 300.0
+## Folded messages end above the thumbstick (90 game px from the lower edge).
+const TOUCH_RECENT_BOTTOM := 98.0
 ## The log's height open (six lines; three on touch), at the least on touch over a tall keyboard, and folded (two lines).
 const LOG_HEIGHT := 88.0
 const TOUCH_LOG_HEIGHT := 52.0
@@ -739,7 +741,7 @@ func _refresh_layout() -> void:
 		grow_vertical = Control.GROW_DIRECTION_BEGIN
 		custom_minimum_size.x = 0.0
 		var pad_left := LEFT + left_in
-		var pad_bottom := -8.0 - bottom_in
+		var pad_bottom := -(TOUCH_RECENT_BOTTOM if folded and _touch_enabled else 8.0) - bottom_in
 		var open_w := minf(OPEN_WIDTH, folded_max_w)
 		offset_left = pad_left
 		offset_top = pad_bottom

@@ -15,6 +15,7 @@ signal travel_requested(target: StringName)
 
 ## No interaction this soon after a dialogue closes (GF-09): the E that closed it, pressed again, does not reopen it.
 const REOPEN_DELAY := 0.3
+const CARD_REQUIRED_TEXT := "Nhận thẻ sinh viên tại quầy lễ tân Tòa A để mở khu này"
 
 @export var dialogue_box: DialogueBox
 @export var prompt: InteractionPrompt
@@ -29,6 +30,8 @@ const REOPEN_DELAY := 0.3
 @export var quests: Array[QuestDefinition] = []
 ## Shared canonical item catalog (PD-079); falls back to `items` when unset in isolated unit tests.
 @export var item_catalog: ItemCatalog = preload("res://data/items/item_catalog.tres")
+## Says where the student card is when a place stays closed before it (optional).
+@export var student_card_reminder: InviteCard
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
 
@@ -79,6 +82,8 @@ func _ready() -> void:
 	modes.mode_changed.connect(_on_mode_changed)
 	if sign_view != null:
 		LevelLinks.hold_while_open(sign_view.opened, sign_view.closed, ModeController.Mode.MENU, modes)
+	if student_card_reminder != null:
+		inventory.item_added.connect(_on_student_card_added)
 
 
 ## Wires a newly loaded level (PD-018), after undoing the previous level's connections and guidance.
@@ -121,6 +126,8 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 ## Takes the server's progress (G5): items, flags and quest steps, without the reward notices.
 func load_progress(json: String) -> void:
 	state.apply_progress_json(json)
+	if _student_card_objective() == null:
+		_dismiss_student_card_reminder()
 	quest_hud.show_current()
 	if guidance != null:
 		guidance.refresh()
@@ -128,10 +135,36 @@ func load_progress(json: String) -> void:
 
 func _unbind_level() -> void:
 	_links.clear()
+	_dismiss_student_card_reminder()
 	if guidance != null:
 		guidance.release()
 	prompt.show_target(null)
 	_active_target = null
+
+
+## The card step allows its own building floor and the way back outdoors. An empty destination is a minigame.
+func allow_student_activity(destination: StringName = &"") -> bool:
+	var objective := _student_card_objective()
+	if objective == null or destination == objective.level() or destination == &"level_campus":
+		return true
+	if student_card_reminder != null:
+		student_card_reminder.show_arrived(CARD_REQUIRED_TEXT, "")
+	return false
+
+
+func _student_card_objective() -> QuestObjective:
+	var objective := quest_tracker.active_objective()
+	return objective if not state.has_student_card and objective != null and objective.give_items.has(GameState.STUDENT_CARD) else null
+
+
+func _on_student_card_added(id: StringName) -> void:
+	if id == GameState.STUDENT_CARD:
+		_dismiss_student_card_reminder()
+
+
+func _dismiss_student_card_reminder() -> void:
+	if student_card_reminder != null:
+		student_card_reminder.dismiss()
 
 
 func _on_interaction_requested(target: Interactable) -> void:
@@ -251,6 +284,8 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	quest_hud.set_suppressed(mode != ModeController.Mode.EXPLORE)
 	if toast != null:
 		toast.hold(mode == ModeController.Mode.DIALOGUE)
+	if not exploring:
+		_dismiss_student_card_reminder()
 	if exploring and not _follow_up.is_empty():
 		_say_follow_up.call_deferred()
 	if player == null:

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_versus_touch_buttons_v01",
+  "kind": "ui",
+  "status": "approved",
+  "description": "Owner-supplied touch buttons for basketball versus: direction arrows, jump, stance, pump fake, dash, steal, throw and super shot. The pause button uses the common UI.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {"width": 444, "height": 74, "frame_width": 444, "frame_height": 74},
+  "campus_verified": false,
+  "provenance": "Layout and WebP buttons supplied by the owner. Layout: game/references/basketball/versus_touch_v01/layout.png. Source WebPs and the native PNG export script: game/art_source/bb_versus_touch_buttons_v01/. The first WebP named giả ném depicts Cướp; giả ném real supplies the pump fake. Left, right and jump reuse the supplied up arrow.",
+  "rights": "The project owner provided and authorized these files for use in University Pixel Life.",
+  "reviewer": "Project owner supplied the layout and requested integration in chat.",
+  "depends_on": [],
+  "integration": [],
+  "files": [
+    {
+      "path": "game/assets/ui/basketball/versus_touch_buttons_v01.png",
+      "role": "production",
+      "dimensions": {"width": 444, "height": 74, "frame_width": 444, "frame_height": 74},
+      "transparency": true
+    }
+  ]
+}

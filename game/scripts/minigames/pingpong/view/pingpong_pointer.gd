@@ -41,17 +41,23 @@ func take_fresh() -> bool:
 	return was
 
 
+func release_finger() -> void:
+	finger = NONE
+	_fresh = true
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	if event is InputEventScreenTouch:
 		var press := event as InputEventScreenTouch
-		if press.pressed and finger == NONE and not press.canceled:
+		if press.canceled or not press.pressed:
+			if press.index == finger:
+				finger = NONE
+		elif finger == NONE:
 			finger = press.index
 			_fresh = true
 			_place(press.position, true)
-		elif not press.pressed and press.index == finger:
-			finger = NONE
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
 		if drag.index == finger:
@@ -63,8 +69,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
-		finger = NONE
-		_fresh = true
+		release_finger()
 
 
 func _place(point: Vector2, by_finger: bool) -> void:

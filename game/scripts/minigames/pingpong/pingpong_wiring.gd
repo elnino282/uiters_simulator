@@ -30,7 +30,13 @@ var next_seed: int = 0
 ## The player's look now: () -> AvatarLook. The player's head in the HUD wears it.
 var player_look: Callable
 ## This device's settings (the shell gives them), or null.
-var settings: LocalSettings
+var settings: LocalSettings:
+	set(value):
+		settings = value
+		if screen is PingpongScreen:
+			(screen as PingpongScreen).touch_enabled = TouchSettings.is_enabled(settings)
+		elif screen != null and screen.has_method(&"set_touch_enabled"):
+			screen.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 var _net: NetClient
 ## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
 ## the last answer awaited is about the result on show.

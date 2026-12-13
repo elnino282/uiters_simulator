@@ -91,6 +91,10 @@ godot --path game
 
 ## Development
 
+In VS Code, install Godot Tools and set `godotTools.editorPath.godot4` in your **User** settings to the local
+Godot 4.7.2 editor executable. The workspace starts the GDScript language server in the background when the
+extension activates. On Windows, use the standard `.exe` here and the `_console.exe` variant for the test runner.
+
 Python 3.11+ is needed for the tools and tests.
 
 ```sh

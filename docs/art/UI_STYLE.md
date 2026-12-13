@@ -201,6 +201,8 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Khi thẻ nhiệm vụ đang mở, nó nằm ở (8, 8) và bảng phòng ẩn. Khi thẻ thu về chip, bảng phòng hiện ở (10, 10) và chip
   nằm dưới nó 4 px. Bảng phòng ẩn dưới mọi lớp phủ (menu, bản đồ, minigame, hộp thoại).
 - Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
+- Trên cảm ứng, nút Menu nằm cạnh đồng hồ ở góc trên phải. Dưới màn hình là cần gạt tròn bên trái và nút Tương tác
+  hình bàn tay bên phải, với Chat nằm liền bên trái nút Tương tác khi vào phòng. Mở Bản đồ từ Menu.
 
 ### Mất kết nối (24/11/2026, không có frame Figma)
 
@@ -267,13 +269,13 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 
 ### Biển minigame (trên sân trường)
 
-- Mỗi sân minigame (2 sân bóng rổ, sân bóng đá, 2 bãi cầu lông) có một biển ở mép sân phía lối đi, để thấy từ xa:
+- Mỗi sân minigame (3 sân bóng rổ, sân bóng đá, 2 bãi cầu lông) có một biển ở mép sân phía lối đi, để thấy từ xa:
   bảng tin của trường (`uit_notice_board_v01`, không vẽ thêm art) và tên sân trên thẻ giấy `UiTagLabel` nổi trên bảng
   (nền `#eee5cf`, viền mực 1 px, chữ font game). Chữ là chữ của game, không nướng vào ảnh.
 - Chân thẻ cao 58 px trên chân biển: người chơi đứng sát biển, kể cả tên và danh hiệu (cao 63 px trên chân), không che
   chữ trên thẻ.
-- Điểm bấm E nằm ngay ở chân biển; prompt là câu hành động: "Chơi bóng rổ", "Chơi bóng đá", "Chơi cầu lông". Phím [E] và
-  icon gợi ý nổi trên thẻ tên (`marker_height` 78), không che chữ.
+- Từ xa chỉ hiện bảng tên sân. Khi tới gần chân biển, hiện lời nhắc "Chơi bóng rổ", "Chơi bóng đá" hoặc "Chơi cầu lông".
+  Lời nhắc [E] nằm trên thẻ tên (`marker_height` 78). Trên điện thoại, chạm nút tương tác để vào chơi.
 
 ### Tạo nhân vật (G4, Figma 56:85)
 
@@ -700,9 +702,13 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
   Vùng chạm chính ≥ 44×44 game px (`Close` góc phải đổi sang nút `Đóng`, thanh `BackPanel` đổi `Esc Quay lại` thành
   `‹ Quay lại`, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
   đều ẩn).
-- **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
+- **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Cài đặt, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
   Ba thẻ cao hơn để các nút nằm gọn trong thẻ. Ô tên hiển thị nằm bên dưới ba thẻ.
 - **Tạo nhân vật:** nút xoay, Đi học, Thể thao, Ngẫu nhiên, Tiếp tục và ô nhập tên có vùng chạm tối thiểu 44×44.
+- **Thẻ bạn bè và Cài đặt:** mỗi nút trên thẻ bạn bè có ô riêng ít nhất 44×44. Thẻ cuộn khi nội dung dài hơn vùng an
+  toàn. Trang Cài đặt chính cuộn trong khung, có nút lớn ít nhất 50×50 và thanh âm lượng cao 50 px.
+- **Discord:** Cài đặt › Liên kết dùng các nút ít nhất 44×44 và cuộn nội dung khi cần, giữ Quay lại ở cuối khung.
+  Hai nút Bật/Tắt ở Thẻ SV có vùng chạm riêng. Trên thẻ thu nhỏ của bạn bè, ô Discord và nút Chép nằm cạnh Thẻ SV.
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên
   màn (`top = 8`) khi nhập tên nhân vật, mã/tên phòng hoặc tên bạn bè. Ô nhập và nút xác nhận cao ít nhất 44 px.
   Chạm ra ngoài thanh thì thanh đóng và cú chạm đó tới luôn nút bên dưới (gõ tên xong chạm Vào một lần là vào).
@@ -711,16 +717,19 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
   Ngăn emoji có hai hàng ô chạm 44×44, tối đa tám cột và tự giảm số cột theo chiều rộng vùng an toàn.
   Mở một trong hai ngăn sẽ cất bàn phím. Chọn emoji giữ ngăn mở để chạm tiếp. Chạm lại ô nhập sẽ đóng ngăn và mở bàn phím.
   Thanh soạn và khung chat chừa chiều cao bàn phím khi hệ điều hành hoặc vùng hiển thị của trình duyệt báo phần bị che.
-- **Chat và emote trên cảm ứng:** khung chat đóng thì thu gọn, không có phím: chỉ hiện 2 dòng cuối 8 giây và nút "N tin riêng"
-  cao 44, không còn gì thì không vẽ thẻ trống. Nút `Chat` 44×44 của lưới phải mở kênh phòng; số tin phòng chưa đọc là huy hiệu ở góc trên
-  phải nút (nền `#c46c56`, viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Cần gạt ở y 192–268 nên không chạm 2 dòng
-  đó. Không có thanh Nói nhanh trên HUD; bốn câu nằm trong ngăn Nói nhanh của khung chat.
+- **HUD campus:** cần gạt luôn ở góc trái dưới. Chat, Bản đồ và Menu giữ vị trí bên phải, mỗi nút 50×50. Nút Tương tác
+  60×56 ở góc phải dưới, đổi sang động từ ngắn như Nói, Vào, Chơi khi đứng gần đối tượng. Nhắc kéo cần gạt tắt sau khi
+  người chơi đi được 32 px trong phiên.
+- **Chat và emote trên cảm ứng:** 2 dòng chat gần nhất và nút "N tin riêng" cao 44 nằm phía trên cần gạt khi chat đóng.
+  Hai dòng tự ẩn sau 8 giây. Nút `Chat` mở kênh phòng và ghi số tin chưa đọc ở góc trên phải (nền `#c46c56`,
+  viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Bốn câu Nói nhanh nằm trong ngăn Nói nhanh của khung chat.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
   cảm ứng chỉ hiện sơ đồ mini và chức năng từng nút, không có dòng mẹo (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
   và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano
-  `II` 44×44 + dải 7 phím `Đô..Si` và ô hiệu chỉnh `CHẠM`; màn Chọn bài có dòng bài hát, ô tìm, nút độ khó và nút chơi cao ít nhất 44 px.
-  Các nút ở màn Tạm dừng và Kết quả piano cũng cao ít nhất 44 px.
-  Khung Tạm dừng chung của bida, bóng rổ đối kháng, bóng đá và cầu lông dùng nút cao ít nhất 44 px.
+  `II` 44×44, bốn làn chạm và ô hiệu chỉnh `CHẠM`. Màn Chọn bài nhắc chạm làn khi nốt tới vạch đỏ. Dòng bài hát,
+  ô tìm, nút độ khó và nút chơi cao ít nhất 44 px. Các nút ở màn Tạm dừng và Kết quả piano cũng cao ít nhất 44 px.
+  Đàn tự do ghi tên nốt trên năm ô chạm và có nút chức năng cao 50 px. Khung Tạm dừng chung của bida, bóng rổ đối
+  kháng, bóng đá, cầu lông và bóng bàn dùng nút cao ít nhất 50 px. Màn chọn chương Học chơi ghi `II` trên cảm ứng.
   Lớp học có nút Rời lớp, bốn ô đáp án, nút Chốt riêng và hàng trợ giúp. Xem mục 11.
 
 ## 13. Figma
@@ -827,7 +836,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A13–A17 Menu (nay 6 tab) | `175:3563`, `175:3670`, `175:3794`, `175:3897`, `175:4078` | Nút Đóng 44 px; A17 có hàng "Cảm ứng: Tự động / Bật / Tắt" |
 | A18 Bóng rổ · Ném bóng | `178:2902` | Nút II 44 px, gợi ý vuốt |
 | A19 Bóng rổ đối kháng · HUD | `178:3156` | ← ↓ →; Ném (64), Nhảy, Cướp, Lướt, Siêu ném; II |
-| A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ nút + bảng ý nghĩa |
+| A20 Bóng rổ · Cách chơi Android | `178:3292` | Sơ đồ theo HUD hiện tại và chức năng từng nút. Bố cục mới ở [BASKETBALL.md](../BASKETBALL.md#42-điều-khiển) |
 | A21 Head Football · HUD | `178:3450` | ← →; Sút (64), Nhảy, Siêu sút; II |
 | A22 Head Football · Cách chơi Android | `178:3498` | Như A20 |
 | A23 Piano · Chọn bài | `179:2975` | Frame cũ. Màn cảm ứng bỏ dải phím, có nút Đóng, hàng bài 44 px và ô tìm mở thanh soạn |
@@ -835,7 +844,7 @@ flow prototype **"Android – cảm ứng"** bắt đầu ở A01.
 | A25 Piano · Hiệu chỉnh độ trễ | `179:3270` | Vùng chạm gõ nhịp |
 | A26 Minigame · Tạm dừng | `179:3332` | Mẫu chung |
 | A27 Lớp học · Hiệp 1 | `179:3529` | Bản cũ, xem mục 11 |
-| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ · chạm để mở" chạm được (thay "Nhiệm vụ · Tab"); toast "Đã có bản đồ: chạm nút Bản đồ" |
+| A28 HUD có nhiệm vụ + thông báo | `186:3253` | Thẻ QuestHud; chip "Nhiệm vụ · chạm để mở" chạm được (thay "Nhiệm vụ · Tab"); toast "Đã có bản đồ trong Menu" |
 | A29 Piano · Kết quả | `186:3395` | Như màn 06 |
 | A30 Bóng rổ · Ném bóng · Tạm dừng | `186:3497` | Bỏ "Esc Tiếp tục"; II trạng thái Nhấn |
 | A31 Bóng rổ · Ném bóng · Kết quả | `186:3768` | Như màn 08 |

@@ -2,8 +2,8 @@ class_name GateCheckpoint
 extends Interactable
 ## The campus gate check (GDD §2 #5; first designed in MVP_CAMPUS_TOUR.md §5, at commit 50a2307 in docs/archive/): an Interactable that reads the player's papers from
 ## the injected GameState and reports the result as typed signals. It owns the card-check rule
-## (kept out of GameplayRoot and UI, PD-002) but no state of its own and no barrier: the level
-## scene connects `passage_granted` to a GateBarrier.
+## (kept out of GameplayRoot and UI, PD-002). The level scene connects `passage_granted` to the barrier;
+## the checkpoint reads whether it is open to decide whether to show its hint from a distance.
 
 ## A student card was shown; nothing is said (a quick card visual can observe this later).
 signal card_shown
@@ -14,18 +14,44 @@ signal passage_refused
 
 enum Outcome { PASS, GUIDED, REFUSED }
 
+const GREETING := preload("res://data/dialogue/gate_greeting.tres")
+const TALK_PROMPT := "Nói chuyện"
+
 ## Played with the admission letter but no card (`gate_no_card`).
 @export var no_card_dialogue: DialogueData
 ## Played with neither paper (`gate_refused`).
 @export var refused_dialogue: DialogueData
+@export var barrier: GateBarrier
 
 var _state: GameState = null
 var _pending: Outcome = Outcome.REFUSED
 var _in_progress: bool = false
+var _paper_prompt: String
+
+
+func _ready() -> void:
+	super._ready()
+	_paper_prompt = prompt
+	if barrier != null:
+		barrier.opened.connect(_refresh_prompt)
+		barrier.closed.connect(_refresh_prompt)
+		_refresh_prompt()
+
+
+func _refresh_prompt() -> void:
+	prompt = TALK_PROMPT if _gate_is_open() else _paper_prompt
+
+
+func _gate_is_open() -> bool:
+	return barrier != null and barrier.is_open()
 
 
 func configure(game_state: GameState) -> void:
 	_state = game_state
+
+
+func shows_hint() -> bool:
+	return super.shows_hint() and not _gate_is_open()
 
 
 ## The card-check rule for the player's current papers.
@@ -41,6 +67,8 @@ func outcome() -> Outcome:
 
 
 func current_dialogue() -> DialogueData:
+	if _gate_is_open():
+		return GREETING
 	match outcome():
 		Outcome.GUIDED:
 			return no_card_dialogue
@@ -50,6 +78,9 @@ func current_dialogue() -> DialogueData:
 
 
 func interact(actor: Node2D) -> void:
+	if _gate_is_open():
+		super.interact(actor)
+		return
 	_pending = outcome()
 	_in_progress = true
 	super.interact(actor)

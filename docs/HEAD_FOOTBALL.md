@@ -27,6 +27,9 @@ mũi tên ngắm là bóng vào; hụt thì bóng trở lại sau khoảng 1/4 g
 đợi bóng rơi hoặc lùi nửa bước thì vào) và **Cứu bóng sát xà** (như bài cứu thua của Học chơi). Luật như trong trận, máy làm
 mẫu trước; hỏng thì bóng trở lại sau khoảng 1/4 giây. Cũng không có ĐRL.
 
+Trên cảm ứng, nút mũi tên lên để nhảy đặt phía trên hai nút di chuyển bên trái. Cụm phải có **Sút** và **Siêu sút**.
+Nút **Siêu sút** hiện quả bóng có vệt lửa khi dùng được và chuyển xám khi không dùng được.
+
 **Học chơi** (2 chương, 8 bài): Cơ bản (sút căng, hất bổng qua người, đánh đầu, đệm bóng) và Nâng cao (vô-lê, móc bóng, Siêu sút, cứu thua). Mỗi bài cho máy làm mẫu trước (Enter bỏ qua), rồi tới lượt bạn; trượt ba lần thì hiện mẹo. Sút hụt từ hai lần liên tiếp thì nhắc **Đợi bóng rơi** (bóng cao hơn tầm chân) hoặc **Tiến gần bóng** (trừ bài móc bóng). Đến lượt bạn, khi bóng vào tầm sút thì cạnh bóng có chữ báo cú sẽ bay thế nào: **Sút căng**, **Bóng bổng** (góc trên 30°) hoặc **Có thể bật biên** (bóng sẽ đập biên phía trên xà); trận thật không có chữ này. Esc mở pause của bài (Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát). Chương đã xong được nhớ trên máy.
 
 Âm thanh: nhạc nền và tiếng khán giả như bóng rổ, khán giả căng lên ở cuối trận khi tỉ số sát nút.

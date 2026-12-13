@@ -39,16 +39,18 @@
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
 - **Chuỗi:** ngoài cổng, trình **giấy báo nhập học** → vào **tòa A** nhận **thẻ SV kèm dây đeo thẻ** (đeo lên người ngay) → nhận **áo polo UIT** → mở khóa **mũ tân sinh viên** → Huy rủ chơi trò đầu tiên: **"Chơi bida"** hoặc **"Chơi bóng bàn"** đưa người chơi tới ngay bàn ở Tòa A tầng 2 và mở trò đó, **"Để sau"** thì Huy chỉ sang **cây đàn ở sảnh** → tới cây đàn là xong nhiệm vụ → mũi tên dẫn tới chỗ chơi gần nhất chưa ghé, tự do khám phá. Từ lúc vào game tới ván đầu tiên khoảng 2 phút.
+- **Chưa có thẻ SV:** trong bước nhận thẻ, các tòa khác, các tầng trên của Tòa A, minigame và Đi nhanh đều khóa; bấm vào thì hiện thẻ nhắc "Nhận thẻ sinh viên tại quầy lễ tân Tòa A để mở khu này" (một nút Đóng), người chơi vẫn đi lại được và mũi tên vẫn chỉ quầy.
 - **Địa điểm:** nhận thẻ và áo ở **địa điểm thật trong tòa A**. Đàn piano ở ngay trong sảnh tòa A (bên phải) → nhận thẻ xong là gặp minigame đầu tiên, nối tự nhiên sang phần chơi chính.
 - **Dấu hiệu nhận biết:** **dây đeo thẻ** – thẻ SV và dây là một vật phẩm, ai đã nhận thẻ thì **luôn đeo dây** (nhìn thấy trên sprite, không phụ thuộc áo đang mặc) → nhìn là biết ai đã là Uiter / ai còn là người mới vừa qua cổng.
+- Sau khi qua bảo vệ, người chơi có thể đi quanh sân, vào tầng 1 Tòa A và quay ra sân. Cửa vào các khu khác và lối mở minigame hiện lời nhắc nhận thẻ trước. Mũi tên nhiệm vụ dẫn tới quầy của An. Khi An trao thẻ, các khu và minigame mở ngay.
 - **Áo UIT vào Tủ đồ**, người chơi **tự chọn có mặc hay không** (không ép đồng phục → giữ ý nghĩa tùy biến).
 - **Balo UIT: để sau** (cùng Mức 3), không nằm trong chuỗi bản đầu.
 - Thẻ SV: tên + ngành nhập ở màn tạo nhân vật, nhưng **vật phẩm thẻ** chỉ được trao trong nhiệm vụ; từ đó mới dùng thẻ ở cổng.
 - **Nội thất tòa A** (sảnh + chỗ nhận đồ): đồng ý làm, là tòa đầu tiên người chơi bước vào.
 - Code: viết lại nội dung `quest_orientation_day`, dùng lại `QuestTracker`, `GateCheckpoint`, `InventorySystem`, `GuidanceWiring`; NPC An/Huy đổi vai thành cán bộ quầy tòa A. Tiến độ nhiệm vụ lưu theo tài khoản trên server.
 - [MỞ] Pin phòng / quầy cụ thể trong tòa A. Từ PD-092 (6/12) bàn phát thẻ của An và Huy đặt **cạnh quầy lễ tân ở sảnh chính tầng 1** theo lựa chọn của chủ dự án; quầy thật phát thẻ vẫn chưa xác minh ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
-- Đã làm ở G5a (16/11): chuỗi cổng → An (thẻ + dây, lấy giấy báo) → Huy (áo polo mặc ngay, mở khóa mũ tân SV), tiến độ và vật phẩm lưu trên server. G5b (16/11): mũ có art (mũ lưỡi trai xanh UIT), Tủ đồ mở bằng phím I (tab "Thẻ SV & Tủ đồ"): đổi áo (gồm polo UIT), quần, đội hoặc bỏ mũ; tóc và màu da giữ như lúc tạo nhân vật.
-- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện; áo polo và mũ hiện trong hộp **Nhận vật phẩm** có nút **Mặc ngay** (đội mũ luôn).
+- Máy chủ lưu tiến độ và vật phẩm. Tủ đồ mở bằng phím I (tab "Thẻ SV & Tủ đồ") để đổi áo, quần, đội hoặc bỏ mũ. Mũ tân sinh viên là mũ lưỡi trai xanh UIT.
+- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện. Áo polo UIT mặc ngay khi nhận; áo và mũ hiện trong hộp **Nhận vật phẩm** có nút **Mặc ngay** (đội mũ luôn).
 - (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
 ### 2b. Laptop + điện thoại chơi chung (hướng đề xuất)

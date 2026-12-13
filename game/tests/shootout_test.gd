@@ -124,6 +124,8 @@ func _check_screen(screen: Control, copy: Dictionary, label: String) -> void:
 			check(_fits(control), "%s text fits: %s '%s'" % [label, control.name, control.get("text")])
 func _test_entries() -> void:
 	var facade := game.level_host.facade()
+	for entry: MinigameEntry in facade.minigame_entries:
+		check(not entry.show_hint, "%s has no distance hint above its sign" % entry.subject_id)
 	var courts := facade.minigame_entries.filter(func(entry: MinigameEntry) -> bool: return entry.game_id == &"basketball")
 	check_eq(courts.size(), 3, "The campus has three basketball entries")
 	var places := load("res://data/minigames/basketball/courts.tres") as CourtAreas
@@ -158,7 +160,13 @@ func _open_menu() -> CourtMenu:
 
 func _test_menu() -> void:
 	var prompt := game.get_node("HUD/InteractionPrompt") as InteractionPrompt
-	var entry := game.level_host.facade().minigame_entries[0]
+	var campus := game.level_host.facade()
+	var entry := campus.minigame_entries[0]
+	gameplay.player.global_position = entry.global_position + Vector2(0, 60)
+	await ticks(6)
+	check(campus.hint_sensor.nearby().has(entry) and gameplay.detector.focus != entry,
+			"The sign is within hint range before the player can interact")
+	check(not gameplay.interact_hints.shown_targets().has(entry), "The court sign shows no eye icon from a distance")
 	gameplay.player.global_position = entry.global_position + Vector2(0, 12)
 	await ticks(6)
 	check(prompt.visible and prompt.text.contains("Chơi bóng rổ"), "At a court's sign the prompt offers Chơi bóng rổ")

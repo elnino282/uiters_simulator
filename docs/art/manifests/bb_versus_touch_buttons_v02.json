@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "asset_id": "bb_versus_touch_buttons_v02",
+  "kind": "ui",
+  "status": "integrated",
+  "description": "Basketball touch button sheet with a full-size steal face for the main button, greyscale super face before charge, and art separated from the HUD captions.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {"width": 528, "height": 74, "frame_width": 528, "frame_height": 74},
+  "campus_verified": false,
+  "provenance": "Reuses the owner-supplied WebPs in game/art_source/bb_versus_touch_buttons_v01/source/. export_buttons_v02.py crops the images at native size, clears the regions occupied by the baked labels and supplies the greyscale super variant. The HUD renders the live captions.",
+  "rights": "The project owner provided and authorized the source files for use in University Pixel Life.",
+  "reviewer": "Project owner requested the icon-only jump button, readable labels and greyscale uncharged super state in chat.",
+  "depends_on": ["bb_versus_touch_buttons_v01"],
+  "integration": ["game/scenes/minigames/basketball/versus_touch_hud.tscn"],
+  "files": [
+    {
+      "path": "game/assets/ui/basketball/versus_touch_buttons_v02.png",
+      "role": "production",
+      "dimensions": {"width": 528, "height": 74, "frame_width": 528, "frame_height": 74},
+      "transparency": true
+    }
+  ]
+}

@@ -31,6 +31,7 @@ var modes: ModeController
 var delays: Array[float] = RETRY_DELAYS.duplicate()
 ## True while this screen, not the login or room screen, is what holds MENU.
 var _holds_menu: bool = false
+var _starting: bool = false
 ## True from a lost connection until the room is joined again or the attempt is given up.
 var _resuming: bool = false
 var _attempt: int = 0
@@ -50,11 +51,13 @@ func _init(client: NetClient, connection_screen: ConnectionScreen, mode_controll
 	net.connect_failed.connect(_on_failed)
 	net.connection_lost.connect(_on_lost)
 	net.connected.connect(_on_connected)
+	net.auth_info.connect(_on_auth_info)
 	net.login_refused.connect(_on_login_refused)
 	net.join_refused.connect(_on_join_refused)
 	net.room_joined.connect(_on_room_joined)
 	screen.retry_requested.connect(_on_retry)
 	screen.offline_requested.connect(_on_offline)
+	screen.tree_exiting.connect(_on_screen_exiting)
 	if OS.has_feature("web"):
 		# Deferred: the browser's event may come while the engine is between frames.
 		_web_online = JavaScriptBridge.create_callback(func(_args: Array) -> void: try_now.call_deferred())
@@ -66,7 +69,15 @@ func is_resuming() -> bool:
 	return _resuming
 
 
+## Called before the starting level loads, so the first frame already covers the campus.
+func show_startup() -> void:
+	_starting = true
+	_holds_menu = modes.request(ModeController.Mode.MENU)
+	screen.show_startup()
+
+
 func _open(title: String, body: String = "") -> void:
+	_starting = false
 	# Another overlay may hold the controls (a minigame, a dialogue): the screen still shows above it.
 	_holds_menu = modes.request(ModeController.Mode.MENU) or _holds_menu
 	screen.open(title, true, net.outdated, body)
@@ -93,6 +104,17 @@ func _begin_resume() -> void:
 	_login_tries = 0
 	_waiting = false
 	_plan += 1
+
+
+## Android Back can leave the shell while a SceneTree timer is still counting down.
+func _on_screen_exiting() -> void:
+	_starting = false
+	_resuming = false
+	_waiting = false
+	_plan += 1
+	if _web_online != null:
+		JavaScriptBridge.get_interface("window").removeEventListener("online", _web_online)
+		_web_online = null
 
 
 ## An old build (PD-082) is told to load the page again; anything else may try again.
@@ -163,8 +185,23 @@ func _on_connected() -> void:
 	if _resuming:
 		screen.set_reconnecting(ConnectionScreen.REJOINING)
 		return
+	if _starting:
+		# The protocol handshake completed. Keep the cover until the server sends the login options.
+		screen.get_tree().create_timer(NetClient.CONNECT_TIMEOUT).timeout.connect(func() -> void:
+			if _starting:
+				net.disconnect_from_server()
+				_on_failed())
+		return
 	_holds_menu = false
 	screen.close()
+
+
+## OnlineScreensWiring handles the same signal first, opening login or switching to the saved-session screen.
+func _on_auth_info(_dev_login: bool, _client_id: String, _nonce: String) -> void:
+	if _starting:
+		_starting = false
+		_holds_menu = false
+		screen.close()
 
 
 ## The shell's turn at auth_info and logged_in while resuming: log in again, then join the room again. False when

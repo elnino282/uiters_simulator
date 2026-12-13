@@ -11,6 +11,8 @@ const DEADZONE := 0.18
 
 @export var radius: float = 34.0
 @export var knob_radius: float = 14.0
+@export var base_texture: Texture2D
+@export var knob_texture: Texture2D
 
 var _finger: int = -1
 var _vector: Vector2 = Vector2.ZERO
@@ -56,7 +58,7 @@ func _input(event: InputEvent) -> void:
 		if drag.index == _finger:
 			_update_from_global(drag.position)
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton:
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed and _finger == -1 and _contains_global(mb.position):
@@ -109,6 +111,12 @@ func _apply_actions() -> void:
 
 func _draw() -> void:
 	var center := (size * 0.5).round()
+	if base_texture != null and knob_texture != null:
+		draw_texture_rect(base_texture, Rect2(Vector2.ZERO, size), false)
+		var knob_size := knob_texture.get_size()
+		var knob_pos := (center + _vector * (radius - knob_size.x * 0.5) - knob_size * 0.5).round()
+		draw_texture(knob_texture, knob_pos)
+		return
 	draw_circle(center, radius + 1.0, INK)
 	draw_circle(center, radius, WOOD)
 	draw_circle(center, radius - 3.0, Color(FACE.r, FACE.g, FACE.b, 0.72))

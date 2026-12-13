@@ -27,6 +27,17 @@ const BADGE_HEIGHT := 12.0
 	set(value):
 		accent = value
 		queue_redraw()
+## Optional artwork at the button's full size. Text buttons use the shared style below.
+@export var skin_texture: Texture2D:
+	set(value):
+		skin_texture = value
+		queue_redraw()
+## Font size for a live caption under the icon. Zero leaves the artwork on its own.
+@export var skin_caption_size: int = 0
+var skin_tint: Color = Color.WHITE:
+	set(value):
+		skin_tint = value
+		queue_redraw()
 ## A count in the top-right corner (the Chat button's unread messages); 0 shows none.
 @export var badge: int = 0:
 	set(value):
@@ -133,6 +144,16 @@ func _set_pressed(down: bool) -> void:
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
+	if skin_texture != null:
+		var tint := skin_tint * Color(0.74, 0.74, 0.74) if _pressed else skin_tint
+		draw_texture_rect(skin_texture, Rect2(Vector2.ZERO, size), false, tint)
+		if skin_caption_size > 0:
+			var caption_font := get_theme_font(&"font", &"UiInkLabel")
+			var caption_width := caption_font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, skin_caption_size).x
+			var caption_position := Vector2(floorf((w - caption_width) * 0.5), floorf(h * 0.83))
+			draw_string(caption_font, caption_position, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, skin_caption_size, INK)
+		_draw_badge(w)
+		return
 	var bg := ACCENT if accent else (PRESSED if _pressed else FACE)
 	var border := ACCENT_SHADOW if accent and _pressed else WOOD
 	draw_rect(Rect2(0, 0, w, h), INK)

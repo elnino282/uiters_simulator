@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "asset_id": "campus_touch_buttons_v01",
+  "kind": "ui",
+  "status": "integrated",
+  "description": "Owner-supplied campus touch controls: menu, joystick base and knob, and interaction button with a pointing hand.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {"width": 222, "height": 76, "frame_width": 222, "frame_height": 76},
+  "campus_verified": false,
+  "provenance": "The owner supplied the WebPs. Layout: game/references/campus_touch_buttons_v01/layout.webp. Sources and export_buttons.py: game/art_source/campus_touch_buttons_v01/. The exporter separates the thumbstick art and removes the interaction icon's speech bubble and baked caption.",
+  "rights": "Provided and authorized for integration in University Pixel Life by the project owner.",
+  "reviewer": "Project owner supplied the layout and requested integration in chat.",
+  "depends_on": [],
+  "integration": ["game/scenes/ui/touch/campus_touch_hud.tscn"],
+  "files": [{
+    "path": "game/assets/ui/touch/campus_touch_buttons_v01.png",
+    "role": "production",
+    "dimensions": {"width": 222, "height": 76, "frame_width": 222, "frame_height": 76},
+    "transparency": true
+  }]
+}

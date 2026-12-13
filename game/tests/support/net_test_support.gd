@@ -13,12 +13,27 @@ static func start_server(tree: SceneTree, max_players: int = RoomRules.MAX_PLAYE
 	var server := (load(SERVER_SCENE) as PackedScene).instantiate() as NetServer
 	server.name = "Server"
 	server.start_on_ready = false
-	server.port = 20000 + randi() % 20000
 	server.max_players = max_players
 	server.dev_login = true
 	tree.root.add_child(server)
-	server.start()
-	return server
+	# Let the OS pick a free port. Another worker can still bind it between
+	# releasing the probe and starting the WebSocket listener.
+	var probe := TCPServer.new()
+	for attempt in 5:
+		var error := probe.listen(0)
+		if error != OK:
+			push_error("Cannot allocate a test port: %s" % error_string(error))
+			break
+		server.port = probe.get_local_port()
+		probe.stop()
+		error = server.start()
+		if error == OK:
+			return server
+		if error != ERR_ALREADY_IN_USE:
+			break
+	server.free()
+	tree.quit(1)
+	return null
 
 
 static func url(server: NetServer) -> String:
@@ -86,9 +101,9 @@ static func walk_on_server(tree: SceneTree, server: NetServer, peer_id: int, at:
 	return await wait_until(tree, func() -> bool: return (node_of.call() as RemotePlayer).net_position.distance_to(at) < 2.0)
 
 
-## Waits up to TIMEOUT real seconds for `condition`.
-static func wait_until(tree: SceneTree, condition: Callable) -> bool:
-	var deadline := Time.get_ticks_msec() + int(TIMEOUT * 1000.0)
+## Waits up to `timeout` real seconds for `condition`.
+static func wait_until(tree: SceneTree, condition: Callable, timeout: float = TIMEOUT) -> bool:
+	var deadline := Time.get_ticks_msec() + int(timeout * 1000.0)
 	while not condition.call():
 		if Time.get_ticks_msec() > deadline:
 			return false

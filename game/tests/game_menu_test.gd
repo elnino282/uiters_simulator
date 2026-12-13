@@ -400,7 +400,7 @@ func _test_settings() -> void:
 	check(int(slider.value) == SettingsPage.DEFAULT_VOLUME and not AudioServer.is_bus_mute(piano_bus), "Khôi phục mặc định puts the default back")
 	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), SettingsPage.DEFAULT_VOLUME, "and keeps it")
 	check(not bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.FOOTBALL_REDUCED, true)), "and turns less motion off again")
-	var right := page.get_node("Columns/Right") as Control
+	var right := page.get_node("%Columns/Right") as Control
 	check(right.get_combined_minimum_size().y <= right.size.y and page.get_rect().end.y <= 352.0,
 			"The motion row fits in Cài đặt (%s of %s, page end %s)" % [right.get_combined_minimum_size().y, right.size.y, page.get_rect().end.y])
 	slider.value = 40
@@ -413,7 +413,7 @@ func _test_settings() -> void:
 	check((page.get_node("%LightSoon") as Label).is_visible_in_tree() and (page.get_node("%LightSoon") as Label).text == "Sắp có", "and says Sắp có on screen")
 	var keys: Array[String] = []
 	for i in 5:
-		var row := page.get_node("Columns/Right/Key%d" % i)
+		var row := right.get_node("Key%d" % i)
 		var caps: Array[String] = []
 		for cap in row.get_children():
 			if cap.name.begins_with("Cap"):
@@ -421,10 +421,10 @@ func _test_settings() -> void:
 		keys.append("%s %s" % [str((row.get_node("Label") as Label).text), " ".join(caps)])
 	check_eq(keys, ["Di chuyển W A S D", "Tương tác E", "Bản đồ M", "Nhiệm vụ / Tủ đồ Tab I", "Chat T Enter"], "The keys listed are the game's keys")
 	for i in 5:
-		var row := page.get_node("Columns/Right/Key%d" % i) as Control
+		var row := right.get_node("Key%d" % i) as Control
 		check(row.get_combined_minimum_size().x <= row.size.x + 0.5, "Key row %d fits its column" % i)
 	check(not (page.get_node("%TextLarge") as Button).disabled, "Cỡ chữ chat is live (chat audit P1-8)")
-	var left := page.get_node("Columns/Left") as Control
+	var left := page.get_node("%Columns/Left") as Control
 	check(left.get_combined_minimum_size().y <= left.size.y and page.get_node("%ChatPresence").is_visible_in_tree(),
 			"The chat row fits in Cài đặt without pushing the buttons out (%s of %s)" % [left.get_combined_minimum_size().y, left.size.y])
 	AudioServer.set_bus_volume_db(piano_bus, 0.0)

@@ -154,16 +154,23 @@ the paperdoll faces it, and moves the focus only to a target better by 6 px; it 
 player turns to face whom they talk to. NPCs
 (`scenes/npc/npc.tscn`, `scripts/npc/npc.gd`) take identity from `NPCDefinition` (`data/npcs/npc_*.tres`), run a small
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
-when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule;
+when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule and
+shows its distance hint while its `GateBarrier` is closed. The open gate offers a greeting through the Nói chuyện prompt.
 `GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037); a quest step's door with a
-`LevelExit.guide_route` hands its waypoints to `ObjectivePointer`, which points at the nearest one not passed (MAP-01,
+`LevelExit.guide_route` hands its waypoints to `ObjectivePointer`. After the gate, crossing the nearest waypoint
+in the direction of the next leg counts as passing it even on a wide turn. The arrow takes its direction from
+the player's screen position, including when the camera stops at a level boundary (MAP-01,
 [campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md#guidance-waypoints)); then the tour of `PlaySpots` once
 the quest is done: the nearest unseen spot. A quest step with a `QuestObjective.follow_up` (the polo step, after the
 card: `data/dialogue/first_play_offer.tres`) has its target say those lines on its own once the step is done and the
 player explores again, after the reward box for the step's items (`GameplayRoot._say_follow_up`, session only). A
 `DialogueChoice.travel_to` names a `QuickTravel` target (`scripts/world/quick_travel.gd`): when the conversation
 closes `GameplayRoot.travel_requested` asks the shell, whose `GameShell.travel(target, true)` moves the player there
-and opens the minigame of the target's `court` (Chơi bida, Chơi bóng bàn: table 1 on Tòa A floor 2). Photo mode, the bag and the album screens
+and opens the minigame of the target's `court` (Chơi bida, Chơi bóng bàn: table 1 on Tòa A floor 2). During the first
+quest's student-card objective the shell asks `GameplayRoot.allow_student_activity` before entering another level,
+opening a minigame or a `QuickTravel` move; the objective's own level and the campus stay open. A refused request shows
+`HUD/StudentCardReminder` (an `InviteCard` with a single Đóng button) under the quest HUD while the quest pointer keeps
+guiding the player. Photo mode, the bag and the album screens
 (`PhotoView`, `BagScreen`, `JournalScreen`, `AlbumWiring`) still exist with their tests but are not wired into the
 shell.
 
@@ -549,7 +556,8 @@ Tests: `campus_pixel_art_test`, `campus_2d_prototype_test`, `gate_pixel_art_demo
 
 **Paperdoll (PD-078).** `scenes/characters/paperdoll.tscn` (`Paperdoll`, `scripts/avatar/paperdoll.gd`) draws a 24x32
 character from synchronised `Sprite2D` layers: body, bottom, top, lanyard, bag, held, hair, glasses, accessory, with a
-per-direction relative z table (`LAYER_Z`). Sheets (`assets/characters/char_paperdoll_v03/`) are 12 columns x 4 rows
+per-direction sibling order (`LAYER_ORDER`). The sprite layers share one world depth so the same Y-sort also hides
+clothes and accessories behind signs. Sheets (`assets/characters/char_paperdoll_v03/`) are 12 columns x 4 rows
 of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up); the walk plays at
 `WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
@@ -614,7 +622,8 @@ it to `MinigamesWiring.open`, which opens the matching wiring: `basketball`, `fo
 tables of Tòa A floor 2).
 On the campus each court entry stands at a `MinigameSign` (`scenes/world/minigame_sign.tscn`, display only: the notice
 board with the court's name on a tag, set by its `title`) on the court's edge, where the server's court box plus its
-margin (`CourtAreas`) still takes the player as at the court.
+margin (`CourtAreas`) still takes the player as at the court. The campus court entries set `show_hint = false` and
+use the usual interaction prompt at the sign.
 
 **Wirings.** `BasketballWiring` (with its `VersusWiring`), `FootballWiring`, `BadmintonWiring`, `PianoWiring`,
 `ClassroomWiring`, `PoolWiring` and `PingpongWiring` are `RefCounted` mediators made by `MinigamesWiring`
@@ -745,7 +754,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   with `PingpongCamera` a node-free pinhole camera that also maps the pointer to the paddle, so suites run headless;
   `PingpongScreen` (the match page: the pointer is the paddle, drawn each frame between ticks), `PingpongHud`,
   `PingpongBackdrop` (the room behind the menus), `PingpongHowTo`; sounds through the pool's `PoolAudio` with
-  `pingpong_sounds.tres`. `PingpongWiring` runs the flow on the shared versus pages; a match is reported as
+  `pingpong_sounds.tres`. The match uses a safe-area-adjusted 44 px pause target on touch, releases the held finger
+  on pause, and opens the controls page from the shared pause. `PingpongWiring` updates the visible page when the
+  shell refreshes touch settings. It runs the flow on the shared versus pages; a match is reported as
   `pingpong_npc` (`PingpongScoreGame`, place check by level: `pingpong_places.tres`). `PingpongPrototype` is the
   standalone playtest scene.
   Tests: `pingpong_physics_test`, `pingpong_rules_test`, `pingpong_ai_test`, `pingpong_view_test`,
@@ -826,18 +837,24 @@ variation); only the logo (`OnlineLogo`) uses the Uiters Pixel bitmap fonts (`ui
 [art/UI_STYLE.md](art/UI_STYLE.md).
 
 **Screen flow.** Boot splash → the shell; `TitleScreen` shows between them only on a desktop build, after Esc or Back
-during the intro, and after Đăng xuất (ONB-02). In the shell, `ConnectionScreen` (via `ConnectionWiring`, which also picks a lost connection up: connect, log in and join the same room again without the login and room screens),
+during the intro, and after Đăng xuất (ONB-02). At startup with a server URL, `ConnectionWiring` takes `MENU` before
+the first level loads and `ConnectionScreen` covers the campus until the server sends the login options or the
+connection fails. `ConnectionWiring` also reconnects and rejoins the room after a connection drops.
+In the shell, `ConnectionScreen`,
 `LoginScreen`, `CharacterScreen` (new accounts) and `RoomScreen` hold `MENU` in turn until a room is joined; offline
 "Xem thử trường" walks the campus without saving. In a room, `RoomPanel`, `ChatPanel`, `QuestHud`, `ClockPanel`
-and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. `ClockPanel` shows Vietnam
+and `KeyHints` form the HUD. `QuestHud` folds or opens its card on Tab, a tap or a click. Its compact chip accepts touches
+in a region at least 44 px tall and discards the mouse duplicate of a touch. `ClockPanel` shows Vietnam
 time from `WallClock` on one line; the period and the explored share take a second line for a few seconds after either
 changes, or while the pointer is over it or after a click. Indoors a fixed line under the time names the level (its
 `LevelDefinition.display_name`, e.g. "Tòa C tầng 2"): `GameShell._on_level_loaded` passes it to
 `ClockPanel.show_place`, and an empty name (the campus, the level with a `NetLobby`) hides it. `KeyHints` shows the [M] and [Esc] caps
 with their words; each is a button that opens the map or the menu. Until the player has walked 32 px in the session
-(`ShellHudWiring` sums `Player.motion_updated`) it starts with "WASD / mũi tên: Di chuyển". `Toast` holds its notices
+(`ShellHudWiring` sums `Player.motion_updated`) it starts with "WASD / mũi tên: Di chuyển". On touch, the clock and
+notices leave room for the Menu button at the top right. `Toast` holds its notices
 while a dialogue is open and shows them after it. Connecting while another overlay holds the controls,
 `GameShell` takes `MENU` as soon as they come back (until a room is joined, the connection drops or the game goes offline).
+When the connection screen leaves the scene tree, its wiring cancels pending retries and detaches the Web online listener.
 
 **Esc menu (PD-057).** `GameMenu` has six tabs (`Tab`: `CARD`, `WARDROBE`, `MAP`, `FRIENDS`, `NOTEBOOK`, `SETTINGS`).
 The first two are the pages of the `WardrobeScreen` (its `Page` values are the tab indices; Esc opens `CARD`, I opens
@@ -876,8 +893,9 @@ finger and inject `InputEventAction`s through `TouchInput`, so the game reads or
 over when it slides from one to another); `TouchUi`
 adapts desktop views (back and close buttons, 44 px targets) and restores them; `TouchHitButton` expands
 `_has_point()` hit testing to at least 44×44 px on touch while keeping compact visual pills/buttons inside tight
-cards and drawers (`ChatPanel` `%Quick` and `%Prefix`, `MiniCard` actions/safety/reasons/meet spots,
-`SettingsPage` actions, `WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
+cards and drawers (`ChatPanel` `%Quick` and `%Prefix`,
+`WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
+`MiniCard` and `SettingsPage` use full-size buttons in scroll containers in touch mode.
 `ChatPanel` fits two rows of 44×44 emoji buttons into the safe area, reducing the column count as needed.
 `MobilePlatform.virtual_keyboard_height_px()` uses the visual viewport on Web and the display server on native builds.
 `TouchComposeBar` keeps text entry
@@ -899,7 +917,9 @@ guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
-`BadmintonTouchHud`, `PianoTouchHud`; `ShootoutScreen`
+`BadmintonTouchHud`, `PianoTouchHud`. The football and badminton HUDs reuse the basketball movement and jump arrows
+and draw live captions on their own action button textures. Football selects the grey super texture when the local
+player's super is unavailable. `ShootoutScreen`
 handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
 (and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts layout and safe area too. `ShellHudWiring` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
 asks a phone held upright to rotate.
@@ -953,11 +973,14 @@ needed and their credits are in `assets/audio/campus/README.md`.
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in
 `web/shell.html` and waits for a press ("Nhấn để bắt đầu") before sound. That press is also the title's Bắt đầu
 (ONB-02): the intro then ends in the game (`TitleScreen.enter_game`), and a click during the intro goes there at once.
-The whole slogan plays on a device's first start only (`boot/intro_seen` in `LocalSettings`); later the press goes
-straight into the game, and a desktop build opens on the title. The title is added
-under `TitleHost`, so the splash's music plays on without an autoload. Before the intro it loads the title and
-`game.tscn` with plain `load()` (threaded loading failed to resolve classes), and it opens one short probe connection
-to warm up the server route. Đăng xuất returns to the splash, which then skips the intro (`intro_played`).
+Web and desktop play the full slogan on the first start (`boot/intro_seen` in `LocalSettings`). Later the Web press
+goes straight into the game and desktop opens on the title. Android plays the full slogan on each cold start.
+The title is added under `TitleHost`, so the splash's music plays on without an autoload. Web and desktop load the
+title and `game.tscn` before the intro. Android Hosted keeps the white system splash during engine initialization.
+The USB debug preset uses Godot's static UIT emblem on white. The Android intro starts the slogan as soon as it
+shows the complete logo and loads the other scenes on entry. Android displays “Đang tải game…” before loading the shell. Threaded loading
+failed to resolve classes. A short probe connection warms up the server route.
+Đăng xuất returns to the splash, which then skips the intro (`intro_played`).
 
 **Into the game.** `TitleScreen.enter_game` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
 `GameShell` loads the campus through `LevelHost`.

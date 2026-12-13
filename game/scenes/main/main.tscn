@@ -4147,11 +4147,12 @@ metadata/placement = "provisional: gameplay gate check in the gate A opening (Ga
 [node name="Barrier" parent="World/GateA" index="0" unique_id=2139955276 instance=ExtResource("17_gate_barrier")]
 position = Vector2(-4, -10)
 
-[node name="Checkpoint" parent="World/GateA" index="1" unique_id=800192979 instance=ExtResource("16_gate_checkpoint")]
+[node name="Checkpoint" parent="World/GateA" index="1" node_paths=PackedStringArray("barrier") unique_id=800192979 instance=ExtResource("16_gate_checkpoint")]
 position = Vector2(-4, 6)
 no_card_dialogue = ExtResource("18_gate_no_card")
 marker_height = 40.0
 refused_dialogue = ExtResource("19_gate_refused")
+barrier = NodePath("../Barrier")
 
 [node name="StoneSignReader" parent="World/GateA" index="2" unique_id=344467504 instance=ExtResource("21_sign")]
 position = Vector2(176, 8)
@@ -8847,6 +8848,7 @@ metadata/note = "Ném bóng entry points (G6a) at the two courts behind Tòa C, 
 position = Vector2(371, -1848)
 subject_id = &"court_basketball_1"
 prompt = "Chơi bóng rổ"
+show_hint = false
 marker_height = 78.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_1"
@@ -8855,6 +8857,7 @@ court_id = &"loc_basketball_court_1"
 position = Vector2(227, -1990)
 subject_id = &"court_basketball_2"
 prompt = "Chơi bóng rổ"
+show_hint = false
 marker_height = 78.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_2"
@@ -8863,6 +8866,7 @@ court_id = &"loc_basketball_court_2"
 position = Vector2(-1648, -1868)
 subject_id = &"court_basketball_3"
 prompt = "Chơi bóng rổ"
+show_hint = false
 marker_height = 78.0
 game_id = &"basketball"
 court_id = &"loc_basketball_court_3"
@@ -8888,6 +8892,7 @@ metadata/note = "UIT Badminton entry points (PD-074 part b) at the two court are
 position = Vector2(-2006, -1920)
 subject_id = &"court_badminton_1"
 prompt = "Chơi cầu lông"
+show_hint = false
 marker_height = 78.0
 game_id = &"badminton"
 court_id = &"loc_badminton_court_1"
@@ -8896,6 +8901,7 @@ court_id = &"loc_badminton_court_1"
 position = Vector2(-1908, -1884)
 subject_id = &"court_badminton_2"
 prompt = "Chơi cầu lông"
+show_hint = false
 marker_height = 78.0
 game_id = &"badminton"
 court_id = &"loc_badminton_court_2"
@@ -8916,6 +8922,7 @@ metadata/note = "Head football entry point (PD-066) at its Sign, mid way along t
 position = Vector2(30, -2175)
 subject_id = &"pitch_football"
 prompt = "Chơi bóng đá"
+show_hint = false
 marker_height = 78.0
 game_id = &"football"
 court_id = &"loc_football_pitch"
