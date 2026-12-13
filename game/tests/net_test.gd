@@ -457,6 +457,7 @@ func _test_maintenance() -> void:
 	room.pool.start_requested.emit(id_a)
 	check(table != null and table.phase == PoolServerMatch.Phase.LOBBY, "The host cannot start the match")
 	fake_ms[0] = 600_000
+	room.classroom.action_requested.emit(id_a, lesson.run_id, 0, ClassRules.Action.JOIN, -1)
 	server.classroom.tick()
 	check(lesson != null and lesson.phase == ClassSession.Phase.LOBBY, "The lesson's countdown waits")
 	server.check_maintenance()
@@ -471,6 +472,7 @@ func _test_maintenance() -> void:
 	check(not server.match_hub.paused and not server.classroom.paused, "Without the notice nothing is paused")
 	room.pool.start_requested.emit(id_a)
 	check(table != null and table.phase == PoolServerMatch.Phase.PLAYING, "The host starts the match")
+	room.classroom.action_requested.emit(id_a, lesson.run_id, 0, ClassRules.Action.JOIN, -1)
 	server.classroom.tick()
 	check(lesson != null and lesson.phase != ClassSession.Phase.LOBBY, "The lesson starts")
 	server.check_maintenance()

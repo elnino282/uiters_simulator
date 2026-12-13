@@ -580,4 +580,7 @@ func _match_audio() -> CampusAudio.Situation:
 		return CampusAudio.Situation.SHOOTOUT
 	if screen is VersusScreen or minigames.football.screen is FootballVersusScreen or minigames.badminton.screen is BadmintonVersusScreen:
 		return CampusAudio.Situation.SCORED_MATCH
+	# A hot seat turn has its own music (PD-112); in the lobby the campus music plays on, lowered.
+	if minigames.classroom.screen != null and minigames.classroom.screen.music.in_turn():
+		return CampusAudio.Situation.SCORED_MATCH
 	return CampusAudio.Situation.MINIGAME

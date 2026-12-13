@@ -161,8 +161,8 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 ```
 
 It prints `NetServer: listening on port 9080 (dev login on)`. Drop `--dev-login` to allow Google sign-in only (desktop
-windows then cannot log in). `--class-demo` makes every classroom lesson ask the ten questions of
-`data/minigames/classroom/demo_lesson.json` (also in a release build). Stop it with Ctrl+C.
+windows then cannot log in). `--class-demo` makes every classroom lesson use the 15 fixed questions in
+`data/minigames/classroom/demo_lesson.json` without saving scores or granting rewards. Stop it with Ctrl+C.
 
 ## 2. Run two clients
 
@@ -507,6 +507,6 @@ Troubleshooting:
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 25 (PD-082): reload the page |
+| The game asks to reload for a new version | An older Web build against protocol 26 (PD-082): reload the page |
 | No Huy hiệu Discord row | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | Bật ends on "Đường dẫn liên kết không hợp lệ" with `error=invalid_scope` in the address | The `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

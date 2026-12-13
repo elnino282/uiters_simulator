@@ -3,7 +3,7 @@
   "asset_id": "npc_portraits_v01",
   "kind": "ui",
   "status": "review",
-  "description": "Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and Lecturer Bien, matching DialogueBox %Portrait (48x48).",
+  "description": "Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and the lecturer (npc_lecturer_bien, Thầy Đông: v02 drawn after the owner's photos, with the subject's consent), matching DialogueBox %Portrait (48x48).",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -84,7 +84,7 @@
       "transparency": false
     },
     {
-      "path": "game/assets/npc/portraits/npc_lecturer_bien_default_v01.png",
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_default_v02.png",
       "role": "production",
       "dimensions": {
         "width": 48,
@@ -95,7 +95,7 @@
       "transparency": false
     },
     {
-      "path": "game/assets/npc/portraits/npc_lecturer_bien_happy_v01.png",
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_happy_v02.png",
       "role": "production",
       "dimensions": {
         "width": 48,
@@ -106,7 +106,7 @@
       "transparency": false
     },
     {
-      "path": "game/assets/npc/portraits/npc_lecturer_bien_thinking_v01.png",
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_thinking_v02.png",
       "role": "production",
       "dimensions": {
         "width": 48,

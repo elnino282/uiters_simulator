@@ -1,0 +1,681 @@
+{
+ "format": 2,
+ "subject": "world",
+ "questions": [
+  {
+   "id": "q_world_001",
+   "kind": "text",
+   "text": "Trong tiếng Anh, “cat” nghĩa là gì?",
+   "choices": [
+    "sữa",
+    "cây",
+    "mặt trời",
+    "con mèo"
+   ],
+   "answer": 3,
+   "why": "cat có nghĩa là con mèo.",
+   "category": "world",
+   "difficulty": 1
+  },
+  {
+   "id": "q_world_002",
+   "kind": "text",
+   "text": "Trong tiếng Anh, “sun” nghĩa là gì?",
+   "choices": [
+    "sữa",
+    "mặt trời",
+    "con mèo",
+    "cây"
+   ],
+   "answer": 1,
+   "why": "sun có nghĩa là mặt trời.",
+   "category": "world",
+   "difficulty": 1
+  },
+  {
+   "id": "q_world_003",
+   "kind": "text",
+   "text": "Trong tiếng Anh, “milk” nghĩa là gì?",
+   "choices": [
+    "sữa",
+    "con mèo",
+    "cây",
+    "mặt trời"
+   ],
+   "answer": 0,
+   "why": "milk có nghĩa là sữa.",
+   "category": "world",
+   "difficulty": 1
+  },
+  {
+   "id": "q_world_005",
+   "kind": "text",
+   "text": "Môn nào dùng vợt và quả cầu lông?",
+   "choices": [
+    "bóng đá",
+    "bóng rổ",
+    "bida",
+    "cầu lông"
+   ],
+   "answer": 3,
+   "why": "Dụng cụ đặc trưng của cầu lông là vợt và quả cầu lông.",
+   "category": "world",
+   "difficulty": 2
+  },
+  {
+   "id": "q_world_006",
+   "kind": "text",
+   "text": "Môn nào dùng bóng màu và gậy cơ?",
+   "choices": [
+    "bida",
+    "bóng rổ",
+    "bóng đá",
+    "cầu lông"
+   ],
+   "answer": 0,
+   "why": "Dụng cụ đặc trưng của bida là bóng màu và gậy cơ.",
+   "category": "world",
+   "difficulty": 2
+  },
+  {
+   "id": "q_world_007",
+   "kind": "text",
+   "text": "Môn nào dùng găng tay thủ môn trên sân cỏ?",
+   "choices": [
+    "bida",
+    "bóng đá",
+    "cầu lông",
+    "bóng rổ"
+   ],
+   "answer": 1,
+   "why": "Dụng cụ đặc trưng của bóng đá là găng tay thủ môn trên sân cỏ.",
+   "category": "world",
+   "difficulty": 2
+  },
+  {
+   "id": "q_world_009",
+   "kind": "text",
+   "text": "Nhạc cụ nào có sáu dây ở mẫu cổ điển phổ biến?",
+   "choices": [
+    "Guitar",
+    "Trống",
+    "Sáo ngang",
+    "Đại dương cầm"
+   ],
+   "answer": 0,
+   "why": "Guitar tạo âm thanh theo cách này.",
+   "category": "world",
+   "difficulty": 3
+  },
+  {
+   "id": "q_world_010",
+   "kind": "text",
+   "text": "Nhạc cụ nào dùng dùi gõ mặt da?",
+   "choices": [
+    "Sáo ngang",
+    "Trống",
+    "Guitar",
+    "Đại dương cầm"
+   ],
+   "answer": 1,
+   "why": "Trống tạo âm thanh theo cách này.",
+   "category": "world",
+   "difficulty": 3
+  },
+  {
+   "id": "q_world_011",
+   "kind": "text",
+   "text": "Nhạc cụ nào dùng luồng hơi qua lỗ thổi ngang?",
+   "choices": [
+    "Sáo ngang",
+    "Trống",
+    "Đại dương cầm",
+    "Guitar"
+   ],
+   "answer": 0,
+   "why": "Sáo ngang tạo âm thanh theo cách này.",
+   "category": "world",
+   "difficulty": 3
+  },
+  {
+   "id": "q_world_013",
+   "kind": "text",
+   "text": "Thủ đô của Nhật Bản là gì?",
+   "choices": [
+    "Paris",
+    "Tokyo",
+    "Roma",
+    "Bangkok"
+   ],
+   "answer": 1,
+   "why": "Tokyo là thủ đô của Nhật Bản.",
+   "category": "world",
+   "difficulty": 4
+  },
+  {
+   "id": "q_world_014",
+   "kind": "text",
+   "text": "Thủ đô của Pháp là gì?",
+   "choices": [
+    "Tokyo",
+    "Roma",
+    "Bangkok",
+    "Paris"
+   ],
+   "answer": 3,
+   "why": "Paris là thủ đô của Pháp.",
+   "category": "world",
+   "difficulty": 4
+  },
+  {
+   "id": "q_world_015",
+   "kind": "text",
+   "text": "Thủ đô của Ý là gì?",
+   "choices": [
+    "Tokyo",
+    "Roma",
+    "Paris",
+    "Bangkok"
+   ],
+   "answer": 1,
+   "why": "Roma là thủ đô của Ý.",
+   "category": "world",
+   "difficulty": 4
+  },
+  {
+   "id": "q_world_017",
+   "kind": "text",
+   "text": "Từ nào gần nghĩa với “cần cù”?",
+   "choices": [
+    "can đảm",
+    "đơn sơ",
+    "thật thà",
+    "siêng năng"
+   ],
+   "answer": 3,
+   "why": "Hai từ “cần cù” và “siêng năng” có nghĩa tương đồng.",
+   "category": "world",
+   "difficulty": 5
+  },
+  {
+   "id": "q_world_018",
+   "kind": "text",
+   "text": "Từ nào gần nghĩa với “dũng cảm”?",
+   "choices": [
+    "đơn sơ",
+    "siêng năng",
+    "thật thà",
+    "can đảm"
+   ],
+   "answer": 3,
+   "why": "Hai từ “dũng cảm” và “can đảm” có nghĩa tương đồng.",
+   "category": "world",
+   "difficulty": 5
+  },
+  {
+   "id": "q_world_019",
+   "kind": "text",
+   "text": "Từ nào gần nghĩa với “trung thực”?",
+   "choices": [
+    "can đảm",
+    "đơn sơ",
+    "siêng năng",
+    "thật thà"
+   ],
+   "answer": 3,
+   "why": "Hai từ “trung thực” và “thật thà” có nghĩa tương đồng.",
+   "category": "world",
+   "difficulty": 5
+  },
+  {
+   "id": "q_world_021",
+   "kind": "text",
+   "text": "Quá khứ đơn của động từ tiếng Anh “go” là gì?",
+   "choices": [
+    "sang",
+    "wrote",
+    "bought",
+    "went"
+   ],
+   "answer": 3,
+   "why": "Động từ bất quy tắc go chuyển thành went.",
+   "category": "world",
+   "difficulty": 6
+  },
+  {
+   "id": "q_world_022",
+   "kind": "text",
+   "text": "Quá khứ đơn của động từ tiếng Anh “sing” là gì?",
+   "choices": [
+    "went",
+    "sang",
+    "wrote",
+    "bought"
+   ],
+   "answer": 1,
+   "why": "Động từ bất quy tắc sing chuyển thành sang.",
+   "category": "world",
+   "difficulty": 6
+  },
+  {
+   "id": "q_world_023",
+   "kind": "text",
+   "text": "Quá khứ đơn của động từ tiếng Anh “write” là gì?",
+   "choices": [
+    "sang",
+    "bought",
+    "went",
+    "wrote"
+   ],
+   "answer": 3,
+   "why": "Động từ bất quy tắc write chuyển thành wrote.",
+   "category": "world",
+   "difficulty": 6
+  },
+  {
+   "id": "q_world_025",
+   "kind": "text",
+   "text": "Quốc gia nào có đồng tiền tên yen?",
+   "choices": [
+    "Thái Lan",
+    "Vương quốc Anh",
+    "Nhật Bản",
+    "Ấn Độ"
+   ],
+   "answer": 2,
+   "why": "yen là tên tiền tệ của Nhật Bản.",
+   "category": "world",
+   "difficulty": 7
+  },
+  {
+   "id": "q_world_026",
+   "kind": "text",
+   "text": "Quốc gia nào có đồng tiền tên baht?",
+   "choices": [
+    "Thái Lan",
+    "Ấn Độ",
+    "Nhật Bản",
+    "Vương quốc Anh"
+   ],
+   "answer": 0,
+   "why": "baht là tên tiền tệ của Thái Lan.",
+   "category": "world",
+   "difficulty": 7
+  },
+  {
+   "id": "q_world_027",
+   "kind": "text",
+   "text": "Quốc gia nào có đồng tiền tên rupee Ấn Độ?",
+   "choices": [
+    "Thái Lan",
+    "Vương quốc Anh",
+    "Nhật Bản",
+    "Ấn Độ"
+   ],
+   "answer": 3,
+   "why": "rupee Ấn Độ là tên tiền tệ của Ấn Độ.",
+   "category": "world",
+   "difficulty": 7
+  },
+  {
+   "id": "q_world_029",
+   "kind": "text",
+   "text": "Quân cờ vua nào nhảy theo hình chữ L?",
+   "choices": [
+    "xe",
+    "tượng",
+    "mã",
+    "hậu"
+   ],
+   "answer": 2,
+   "why": "Đây là quy tắc di chuyển của mã.",
+   "category": "world",
+   "difficulty": 8
+  },
+  {
+   "id": "q_world_030",
+   "kind": "text",
+   "text": "Quân cờ vua nào chỉ đi chéo nhiều ô?",
+   "choices": [
+    "mã",
+    "hậu",
+    "tượng",
+    "xe"
+   ],
+   "answer": 2,
+   "why": "Đây là quy tắc di chuyển của tượng.",
+   "category": "world",
+   "difficulty": 8
+  },
+  {
+   "id": "q_world_031",
+   "kind": "text",
+   "text": "Quân cờ vua nào chỉ đi ngang hoặc dọc nhiều ô?",
+   "choices": [
+    "mã",
+    "tượng",
+    "xe",
+    "hậu"
+   ],
+   "answer": 2,
+   "why": "Đây là quy tắc di chuyển của xe.",
+   "category": "world",
+   "difficulty": 8
+  },
+  {
+   "id": "q_world_033",
+   "kind": "text",
+   "text": "Tác giả của “Romeo và Juliet” là ai?",
+   "choices": [
+    "Hemingway",
+    "Saint-Exupéry",
+    "Victor Hugo",
+    "Shakespeare"
+   ],
+   "answer": 3,
+   "why": "Shakespeare đã viết “Romeo và Juliet”.",
+   "category": "world",
+   "difficulty": 9
+  },
+  {
+   "id": "q_world_034",
+   "kind": "text",
+   "text": "Tác giả của “Những người khốn khổ” là ai?",
+   "choices": [
+    "Hemingway",
+    "Victor Hugo",
+    "Saint-Exupéry",
+    "Shakespeare"
+   ],
+   "answer": 1,
+   "why": "Victor Hugo đã viết “Những người khốn khổ”.",
+   "category": "world",
+   "difficulty": 9
+  },
+  {
+   "id": "q_world_035",
+   "kind": "text",
+   "text": "Tác giả của “Ông già và biển cả” là ai?",
+   "choices": [
+    "Hemingway",
+    "Victor Hugo",
+    "Shakespeare",
+    "Saint-Exupéry"
+   ],
+   "answer": 0,
+   "why": "Hemingway đã viết “Ông già và biển cả”.",
+   "category": "world",
+   "difficulty": 9
+  },
+  {
+   "id": "q_world_037",
+   "kind": "text",
+   "text": "Họa sĩ nào vẽ “Mona Lisa”?",
+   "choices": [
+    "Vincent van Gogh",
+    "Edvard Munch",
+    "Pablo Picasso",
+    "Leonardo da Vinci"
+   ],
+   "answer": 3,
+   "why": "“Mona Lisa” là tác phẩm của Leonardo da Vinci.",
+   "category": "world",
+   "difficulty": 10
+  },
+  {
+   "id": "q_world_038",
+   "kind": "text",
+   "text": "Họa sĩ nào vẽ “Đêm đầy sao”?",
+   "choices": [
+    "Leonardo da Vinci",
+    "Pablo Picasso",
+    "Edvard Munch",
+    "Vincent van Gogh"
+   ],
+   "answer": 3,
+   "why": "“Đêm đầy sao” là tác phẩm của Vincent van Gogh.",
+   "category": "world",
+   "difficulty": 10
+  },
+  {
+   "id": "q_world_039",
+   "kind": "text",
+   "text": "Họa sĩ nào vẽ “Guernica”?",
+   "choices": [
+    "Pablo Picasso",
+    "Leonardo da Vinci",
+    "Edvard Munch",
+    "Vincent van Gogh"
+   ],
+   "answer": 0,
+   "why": "“Guernica” là tác phẩm của Pablo Picasso.",
+   "category": "world",
+   "difficulty": 10
+  },
+  {
+   "id": "q_world_041",
+   "kind": "text",
+   "text": "Thủ đô của Úc là thành phố nào?",
+   "choices": [
+    "Brasília",
+    "Ottawa",
+    "Canberra",
+    "Wellington"
+   ],
+   "answer": 2,
+   "why": "Canberra là trung tâm chính trị của Úc.",
+   "category": "world",
+   "difficulty": 11
+  },
+  {
+   "id": "q_world_042",
+   "kind": "text",
+   "text": "Thủ đô của Canada là thành phố nào?",
+   "choices": [
+    "Wellington",
+    "Ottawa",
+    "Canberra",
+    "Brasília"
+   ],
+   "answer": 1,
+   "why": "Ottawa là trung tâm chính trị của Canada.",
+   "category": "world",
+   "difficulty": 11
+  },
+  {
+   "id": "q_world_043",
+   "kind": "text",
+   "text": "Thủ đô của Brazil là thành phố nào?",
+   "choices": [
+    "Brasília",
+    "Ottawa",
+    "Canberra",
+    "Wellington"
+   ],
+   "answer": 0,
+   "why": "Brasília là trung tâm chính trị của Brazil.",
+   "category": "world",
+   "difficulty": 11
+  },
+  {
+   "id": "q_world_045",
+   "kind": "text",
+   "text": "Ký hiệu âm nhạc “piano” yêu cầu gì?",
+   "choices": [
+    "to dần",
+    "nhỏ dần",
+    "nhẹ",
+    "mạnh"
+   ],
+   "answer": 2,
+   "why": "Thuật ngữ piano chỉ cách chơi nhẹ.",
+   "category": "world",
+   "difficulty": 12
+  },
+  {
+   "id": "q_world_046",
+   "kind": "text",
+   "text": "Ký hiệu âm nhạc “forte” yêu cầu gì?",
+   "choices": [
+    "mạnh",
+    "nhỏ dần",
+    "to dần",
+    "nhẹ"
+   ],
+   "answer": 0,
+   "why": "Thuật ngữ forte chỉ cách chơi mạnh.",
+   "category": "world",
+   "difficulty": 12
+  },
+  {
+   "id": "q_world_047",
+   "kind": "text",
+   "text": "Ký hiệu âm nhạc “crescendo” yêu cầu gì?",
+   "choices": [
+    "mạnh",
+    "nhẹ",
+    "to dần",
+    "nhỏ dần"
+   ],
+   "answer": 2,
+   "why": "Thuật ngữ crescendo chỉ cách chơi to dần.",
+   "category": "world",
+   "difficulty": 12
+  },
+  {
+   "id": "q_world_049",
+   "kind": "text",
+   "text": "Trong thần thoại Hy Lạp, vị thần nào gắn với biển cả?",
+   "choices": [
+    "Hephaestus",
+    "Zeus",
+    "Poseidon",
+    "Athena"
+   ],
+   "answer": 2,
+   "why": "Trong thần thoại Hy Lạp, Poseidon gắn với biển cả.",
+   "category": "world",
+   "difficulty": 13
+  },
+  {
+   "id": "q_world_050",
+   "kind": "text",
+   "text": "Trong thần thoại Hy Lạp, vị thần nào gắn với lò rèn?",
+   "choices": [
+    "Hephaestus",
+    "Athena",
+    "Poseidon",
+    "Zeus"
+   ],
+   "answer": 0,
+   "why": "Trong thần thoại Hy Lạp, Hephaestus gắn với lò rèn.",
+   "category": "world",
+   "difficulty": 13
+  },
+  {
+   "id": "q_world_051",
+   "kind": "text",
+   "text": "Trong thần thoại Hy Lạp, vị thần nào gắn với trí tuệ?",
+   "choices": [
+    "Athena",
+    "Hephaestus",
+    "Poseidon",
+    "Zeus"
+   ],
+   "answer": 0,
+   "why": "Trong thần thoại Hy Lạp, Athena gắn với trí tuệ.",
+   "category": "world",
+   "difficulty": 13
+  },
+  {
+   "id": "q_world_053",
+   "kind": "text",
+   "text": "Tiểu thuyết “Trăm năm cô đơn” của ai?",
+   "choices": [
+    "Jane Austen",
+    "Tolstoy",
+    "Dostoevsky",
+    "García Márquez"
+   ],
+   "answer": 3,
+   "why": "García Márquez là tác giả “Trăm năm cô đơn”.",
+   "category": "world",
+   "difficulty": 14
+  },
+  {
+   "id": "q_world_054",
+   "kind": "text",
+   "text": "Tiểu thuyết “Tội ác và hình phạt” của ai?",
+   "choices": [
+    "Dostoevsky",
+    "García Márquez",
+    "Tolstoy",
+    "Jane Austen"
+   ],
+   "answer": 0,
+   "why": "Dostoevsky là tác giả “Tội ác và hình phạt”.",
+   "category": "world",
+   "difficulty": 14
+  },
+  {
+   "id": "q_world_055",
+   "kind": "text",
+   "text": "Tiểu thuyết “Chiến tranh và hòa bình” của ai?",
+   "choices": [
+    "Dostoevsky",
+    "Tolstoy",
+    "García Márquez",
+    "Jane Austen"
+   ],
+   "answer": 1,
+   "why": "Tolstoy là tác giả “Chiến tranh và hòa bình”.",
+   "category": "world",
+   "difficulty": 14
+  },
+  {
+   "id": "q_world_057",
+   "kind": "text",
+   "text": "Nhà soạn nhạc nào sáng tác “Bốn mùa”?",
+   "choices": [
+    "Beethoven",
+    "Vivaldi",
+    "Tchaikovsky",
+    "Mozart"
+   ],
+   "answer": 1,
+   "why": "“Bốn mùa” thuộc di sản âm nhạc của Vivaldi.",
+   "category": "world",
+   "difficulty": 15
+  },
+  {
+   "id": "q_world_058",
+   "kind": "text",
+   "text": "Nhà soạn nhạc nào sáng tác “Hồ thiên nga”?",
+   "choices": [
+    "Vivaldi",
+    "Beethoven",
+    "Tchaikovsky",
+    "Mozart"
+   ],
+   "answer": 2,
+   "why": "“Hồ thiên nga” thuộc di sản âm nhạc của Tchaikovsky.",
+   "category": "world",
+   "difficulty": 15
+  },
+  {
+   "id": "q_world_059",
+   "kind": "text",
+   "text": "Nhà soạn nhạc nào sáng tác “Cây sáo thần”?",
+   "choices": [
+    "Mozart",
+    "Tchaikovsky",
+    "Vivaldi",
+    "Beethoven"
+   ],
+   "answer": 0,
+   "why": "“Cây sáo thần” thuộc di sản âm nhạc của Mozart.",
+   "category": "world",
+   "difficulty": 15
+  }
+ ]
+}

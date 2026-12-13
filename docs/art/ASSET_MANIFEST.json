@@ -23,7 +23,7 @@
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 114
+    "review": 115
   },
   "assets": [
     {
@@ -2624,9 +2624,38 @@
       "manifest": "docs/art/manifests/npc_guide_an_v01.json"
     },
     {
+      "id": "npc_lecturer_mc_busts_v01",
+      "category": "ui",
+      "description": "Native 96x96 busts of the lecturer (npc_lecturer_bien, Thầy Đông) as the MC of the classroom hot seat, on a transparent ground: default, thinking, happy and sorry. Drawn after photos the owner supplied (2026-12-13, not kept in the repository), with the subject's consent as the owner reported it.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/npc/portraits/npc_lecturer_bien_mc_default_v01.png",
+      "expected_size": {
+        "width": 96,
+        "height": 96,
+        "frame_width": 96,
+        "frame_height": 96
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/minigames/classroom/teacher_lines.tres"
+      ],
+      "art_status": "review",
+      "review_status": "in_review",
+      "reviewer": "Waiting for the project owner's review of game/art_source/char_paperdoll_v03/review/lecturer_dong_v02_4x.png.",
+      "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+      "campus_verified": false,
+      "pipeline_status": "review",
+      "manifest": "docs/art/manifests/npc_lecturer_mc_busts_v01.json"
+    },
+    {
       "id": "npc_portraits_v01",
       "category": "ui",
-      "description": "Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and Lecturer Bien, matching DialogueBox %Portrait (48x48).",
+      "description": "Native 48x48 bust-up dialogue portraits (3 expressions: default, happy, thinking) for Gate Guard, Guide An, and the lecturer (npc_lecturer_bien, Thầy Đông: v02 drawn after the owner's photos, with the subject's consent), matching DialogueBox %Portrait (48x48).",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],

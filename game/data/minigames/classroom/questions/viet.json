@@ -1,0 +1,681 @@
+{
+ "format": 2,
+ "subject": "viet",
+ "questions": [
+  {
+   "id": "q_viet_001",
+   "kind": "text",
+   "text": "Ngày lễ nào của Việt Nam diễn ra vào 2/9?",
+   "choices": [
+    "Quốc khánh",
+    "Quốc tế Lao động",
+    "Quốc tế Phụ nữ",
+    "Nhà giáo Việt Nam"
+   ],
+   "answer": 0,
+   "why": "Hằng năm, ngày 2/9 là ngày Quốc khánh.",
+   "category": "viet",
+   "difficulty": 1
+  },
+  {
+   "id": "q_viet_002",
+   "kind": "text",
+   "text": "Ngày lễ nào của Việt Nam diễn ra vào 20/11?",
+   "choices": [
+    "Quốc tế Lao động",
+    "Nhà giáo Việt Nam",
+    "Quốc tế Phụ nữ",
+    "Quốc khánh"
+   ],
+   "answer": 1,
+   "why": "Hằng năm, ngày 20/11 là ngày Nhà giáo Việt Nam.",
+   "category": "viet",
+   "difficulty": 1
+  },
+  {
+   "id": "q_viet_003",
+   "kind": "text",
+   "text": "Ngày lễ nào của Việt Nam diễn ra vào 8/3?",
+   "choices": [
+    "Quốc tế Lao động",
+    "Quốc khánh",
+    "Quốc tế Phụ nữ",
+    "Nhà giáo Việt Nam"
+   ],
+   "answer": 2,
+   "why": "Hằng năm, ngày 8/3 là ngày Quốc tế Phụ nữ.",
+   "category": "viet",
+   "difficulty": 1
+  },
+  {
+   "id": "q_viet_005",
+   "kind": "text",
+   "text": "Địa danh nào gắn với Hà Nội?",
+   "choices": [
+    "Cầu Trường Tiền",
+    "Chợ Bến Thành",
+    "Cầu Rồng",
+    "Hồ Gươm"
+   ],
+   "answer": 3,
+   "why": "Hồ Gươm là địa danh nổi tiếng ở Hà Nội.",
+   "category": "viet",
+   "difficulty": 2
+  },
+  {
+   "id": "q_viet_006",
+   "kind": "text",
+   "text": "Địa danh nào gắn với Huế?",
+   "choices": [
+    "Cầu Trường Tiền",
+    "Hồ Gươm",
+    "Chợ Bến Thành",
+    "Cầu Rồng"
+   ],
+   "answer": 0,
+   "why": "Cầu Trường Tiền là địa danh nổi tiếng ở Huế.",
+   "category": "viet",
+   "difficulty": 2
+  },
+  {
+   "id": "q_viet_007",
+   "kind": "text",
+   "text": "Địa danh nào gắn với Đà Nẵng?",
+   "choices": [
+    "Cầu Rồng",
+    "Chợ Bến Thành",
+    "Hồ Gươm",
+    "Cầu Trường Tiền"
+   ],
+   "answer": 0,
+   "why": "Cầu Rồng là địa danh nổi tiếng ở Đà Nẵng.",
+   "category": "viet",
+   "difficulty": 2
+  },
+  {
+   "id": "q_viet_009",
+   "kind": "text",
+   "text": "Món nào mang tên địa phương Huế?",
+   "choices": [
+    "Cốm làng",
+    "Bún bò",
+    "Cao lầu",
+    "Hủ tiếu"
+   ],
+   "answer": 1,
+   "why": "Tên đầy đủ là Bún bò Huế.",
+   "category": "viet",
+   "difficulty": 3
+  },
+  {
+   "id": "q_viet_010",
+   "kind": "text",
+   "text": "Món nào mang tên địa phương Hội An?",
+   "choices": [
+    "Cao lầu",
+    "Hủ tiếu",
+    "Cốm làng",
+    "Bún bò"
+   ],
+   "answer": 0,
+   "why": "Tên đầy đủ là Cao lầu Hội An.",
+   "category": "viet",
+   "difficulty": 3
+  },
+  {
+   "id": "q_viet_011",
+   "kind": "text",
+   "text": "Món nào mang tên địa phương Mỹ Tho?",
+   "choices": [
+    "Cao lầu",
+    "Cốm làng",
+    "Bún bò",
+    "Hủ tiếu"
+   ],
+   "answer": 3,
+   "why": "Tên đầy đủ là Hủ tiếu Mỹ Tho.",
+   "category": "viet",
+   "difficulty": 3
+  },
+  {
+   "id": "q_viet_013",
+   "kind": "text",
+   "text": "Sông nào chảy qua trung tâm Huế?",
+   "choices": [
+    "Hồng",
+    "Sài Gòn",
+    "Hàn",
+    "Hương"
+   ],
+   "answer": 3,
+   "why": "Sông Hương là một biểu tượng của Huế.",
+   "category": "viet",
+   "difficulty": 4
+  },
+  {
+   "id": "q_viet_014",
+   "kind": "text",
+   "text": "Sông nào chảy qua trung tâm Đà Nẵng?",
+   "choices": [
+    "Hồng",
+    "Sài Gòn",
+    "Hàn",
+    "Hương"
+   ],
+   "answer": 2,
+   "why": "Sông Hàn là một biểu tượng của Đà Nẵng.",
+   "category": "viet",
+   "difficulty": 4
+  },
+  {
+   "id": "q_viet_015",
+   "kind": "text",
+   "text": "Sông nào chảy qua trung tâm TP.HCM?",
+   "choices": [
+    "Hương",
+    "Hàn",
+    "Hồng",
+    "Sài Gòn"
+   ],
+   "answer": 3,
+   "why": "Sông Sài Gòn là một biểu tượng của TP.HCM.",
+   "category": "viet",
+   "difficulty": 4
+  },
+  {
+   "id": "q_viet_017",
+   "kind": "text",
+   "text": "Điền từ còn thiếu trong câu “Có công mài sắt, có ngày nên …”.",
+   "choices": [
+    "non",
+    "rách",
+    "kim",
+    "nguồn"
+   ],
+   "answer": 2,
+   "why": "Từ kim hoàn chỉnh câu tục ngữ.",
+   "category": "viet",
+   "difficulty": 5
+  },
+  {
+   "id": "q_viet_018",
+   "kind": "text",
+   "text": "Điền từ còn thiếu trong câu “Uống nước nhớ …”.",
+   "choices": [
+    "rách",
+    "kim",
+    "non",
+    "nguồn"
+   ],
+   "answer": 3,
+   "why": "Từ nguồn hoàn chỉnh câu tục ngữ.",
+   "category": "viet",
+   "difficulty": 5
+  },
+  {
+   "id": "q_viet_019",
+   "kind": "text",
+   "text": "Điền từ còn thiếu trong câu “Lá lành đùm lá …”.",
+   "choices": [
+    "non",
+    "rách",
+    "nguồn",
+    "kim"
+   ],
+   "answer": 1,
+   "why": "Từ rách hoàn chỉnh câu tục ngữ.",
+   "category": "viet",
+   "difficulty": 5
+  },
+  {
+   "id": "q_viet_021",
+   "kind": "text",
+   "text": "Vị vua nào gắn với dời đô ra Thăng Long năm 1010?",
+   "choices": [
+    "Ngô Quyền",
+    "Lý Thái Tổ",
+    "Lê Lợi",
+    "Quang Trung"
+   ],
+   "answer": 1,
+   "why": "Lý Thái Tổ gắn với sự kiện này.",
+   "category": "viet",
+   "difficulty": 6
+  },
+  {
+   "id": "q_viet_022",
+   "kind": "text",
+   "text": "Vị vua nào gắn với chiến thắng Ngọc Hồi năm 1789?",
+   "choices": [
+    "Quang Trung",
+    "Ngô Quyền",
+    "Lê Lợi",
+    "Lý Thái Tổ"
+   ],
+   "answer": 0,
+   "why": "Quang Trung gắn với sự kiện này.",
+   "category": "viet",
+   "difficulty": 6
+  },
+  {
+   "id": "q_viet_023",
+   "kind": "text",
+   "text": "Vị vua nào gắn với khởi nghĩa Lam Sơn?",
+   "choices": [
+    "Ngô Quyền",
+    "Lê Lợi",
+    "Lý Thái Tổ",
+    "Quang Trung"
+   ],
+   "answer": 1,
+   "why": "Lê Lợi gắn với sự kiện này.",
+   "category": "viet",
+   "difficulty": 6
+  },
+  {
+   "id": "q_viet_025",
+   "kind": "text",
+   "text": "Ai viết tác phẩm “Truyện Kiều”?",
+   "choices": [
+    "Nam Cao",
+    "Tô Hoài",
+    "Ngô Tất Tố",
+    "Nguyễn Du"
+   ],
+   "answer": 3,
+   "why": "“Truyện Kiều” là sáng tác của Nguyễn Du.",
+   "category": "viet",
+   "difficulty": 7
+  },
+  {
+   "id": "q_viet_026",
+   "kind": "text",
+   "text": "Ai viết tác phẩm “Lão Hạc”?",
+   "choices": [
+    "Tô Hoài",
+    "Nguyễn Du",
+    "Ngô Tất Tố",
+    "Nam Cao"
+   ],
+   "answer": 3,
+   "why": "“Lão Hạc” là sáng tác của Nam Cao.",
+   "category": "viet",
+   "difficulty": 7
+  },
+  {
+   "id": "q_viet_027",
+   "kind": "text",
+   "text": "Ai viết tác phẩm “Tắt đèn”?",
+   "choices": [
+    "Tô Hoài",
+    "Nam Cao",
+    "Nguyễn Du",
+    "Ngô Tất Tố"
+   ],
+   "answer": 3,
+   "why": "“Tắt đèn” là sáng tác của Ngô Tất Tố.",
+   "category": "viet",
+   "difficulty": 7
+  },
+  {
+   "id": "q_viet_029",
+   "kind": "text",
+   "text": "Sự kiện Chiến thắng Điện Biên Phủ diễn ra năm nào?",
+   "choices": [
+    "1945",
+    "1954",
+    "1930",
+    "1975"
+   ],
+   "answer": 1,
+   "why": "Năm 1954 là mốc của sự kiện này.",
+   "category": "viet",
+   "difficulty": 8
+  },
+  {
+   "id": "q_viet_030",
+   "kind": "text",
+   "text": "Sự kiện Cách mạng tháng Tám ở Việt Nam diễn ra năm nào?",
+   "choices": [
+    "1930",
+    "1945",
+    "1954",
+    "1975"
+   ],
+   "answer": 1,
+   "why": "Năm 1945 là mốc của sự kiện này.",
+   "category": "viet",
+   "difficulty": 8
+  },
+  {
+   "id": "q_viet_031",
+   "kind": "text",
+   "text": "Sự kiện Giải phóng miền Nam diễn ra năm nào?",
+   "choices": [
+    "1930",
+    "1975",
+    "1954",
+    "1945"
+   ],
+   "answer": 1,
+   "why": "Năm 1975 là mốc của sự kiện này.",
+   "category": "viet",
+   "difficulty": 8
+  },
+  {
+   "id": "q_viet_033",
+   "kind": "text",
+   "text": "Ai là tác giả bài thơ “Sóng”?",
+   "choices": [
+    "Quang Dũng",
+    "Chính Hữu",
+    "Tố Hữu",
+    "Xuân Quỳnh"
+   ],
+   "answer": 3,
+   "why": "Xuân Quỳnh sáng tác bài thơ “Sóng”.",
+   "category": "viet",
+   "difficulty": 9
+  },
+  {
+   "id": "q_viet_034",
+   "kind": "text",
+   "text": "Ai là tác giả bài thơ “Tây Tiến”?",
+   "choices": [
+    "Chính Hữu",
+    "Xuân Quỳnh",
+    "Tố Hữu",
+    "Quang Dũng"
+   ],
+   "answer": 3,
+   "why": "Quang Dũng sáng tác bài thơ “Tây Tiến”.",
+   "category": "viet",
+   "difficulty": 9
+  },
+  {
+   "id": "q_viet_035",
+   "kind": "text",
+   "text": "Ai là tác giả bài thơ “Đồng chí”?",
+   "choices": [
+    "Chính Hữu",
+    "Quang Dũng",
+    "Tố Hữu",
+    "Xuân Quỳnh"
+   ],
+   "answer": 0,
+   "why": "Chính Hữu sáng tác bài thơ “Đồng chí”.",
+   "category": "viet",
+   "difficulty": 9
+  },
+  {
+   "id": "q_viet_037",
+   "kind": "text",
+   "text": "Loại hình nghệ thuật nào gắn với vùng Kinh Bắc?",
+   "choices": [
+    "Nhã nhạc",
+    "Cồng chiêng",
+    "Đờn ca tài tử",
+    "Quan họ"
+   ],
+   "answer": 3,
+   "why": "Quan họ phát triển trong không gian văn hóa vùng Kinh Bắc.",
+   "category": "viet",
+   "difficulty": 10
+  },
+  {
+   "id": "q_viet_038",
+   "kind": "text",
+   "text": "Loại hình nghệ thuật nào gắn với cung đình Huế?",
+   "choices": [
+    "Quan họ",
+    "Nhã nhạc",
+    "Cồng chiêng",
+    "Đờn ca tài tử"
+   ],
+   "answer": 1,
+   "why": "Nhã nhạc phát triển trong không gian văn hóa cung đình Huế.",
+   "category": "viet",
+   "difficulty": 10
+  },
+  {
+   "id": "q_viet_039",
+   "kind": "text",
+   "text": "Loại hình nghệ thuật nào gắn với Tây Nguyên?",
+   "choices": [
+    "Đờn ca tài tử",
+    "Cồng chiêng",
+    "Quan họ",
+    "Nhã nhạc"
+   ],
+   "answer": 1,
+   "why": "Cồng chiêng phát triển trong không gian văn hóa Tây Nguyên.",
+   "category": "viet",
+   "difficulty": 10
+  },
+  {
+   "id": "q_viet_041",
+   "kind": "text",
+   "text": "Tên gọi nào gắn với kinh đô nhà Đinh?",
+   "choices": [
+    "Hoa Lư",
+    "Tây Đô",
+    "Cổ Loa",
+    "Phú Xuân"
+   ],
+   "answer": 0,
+   "why": "kinh đô nhà Đinh gắn với tên gọi Hoa Lư.",
+   "category": "viet",
+   "difficulty": 11
+  },
+  {
+   "id": "q_viet_042",
+   "kind": "text",
+   "text": "Tên gọi nào gắn với kinh đô nhà Nguyễn?",
+   "choices": [
+    "Phú Xuân",
+    "Tây Đô",
+    "Hoa Lư",
+    "Cổ Loa"
+   ],
+   "answer": 0,
+   "why": "kinh đô nhà Nguyễn gắn với tên gọi Phú Xuân.",
+   "category": "viet",
+   "difficulty": 11
+  },
+  {
+   "id": "q_viet_043",
+   "kind": "text",
+   "text": "Tên gọi nào gắn với kinh đô thời An Dương Vương?",
+   "choices": [
+    "Hoa Lư",
+    "Phú Xuân",
+    "Cổ Loa",
+    "Tây Đô"
+   ],
+   "answer": 2,
+   "why": "kinh đô thời An Dương Vương gắn với tên gọi Cổ Loa.",
+   "category": "viet",
+   "difficulty": 11
+  },
+  {
+   "id": "q_viet_045",
+   "kind": "text",
+   "text": "Bút danh hoặc tên hiệu của Nguyễn Đình Chiểu là gì?",
+   "choices": [
+    "Tam Nguyên Yên Đổ",
+    "Trạng Trình",
+    "Đồ Chiểu",
+    "Ức Trai"
+   ],
+   "answer": 2,
+   "why": "Nguyễn Đình Chiểu còn được biết đến với tên Đồ Chiểu.",
+   "category": "viet",
+   "difficulty": 12
+  },
+  {
+   "id": "q_viet_046",
+   "kind": "text",
+   "text": "Bút danh hoặc tên hiệu của Nguyễn Khuyến là gì?",
+   "choices": [
+    "Trạng Trình",
+    "Đồ Chiểu",
+    "Tam Nguyên Yên Đổ",
+    "Ức Trai"
+   ],
+   "answer": 2,
+   "why": "Nguyễn Khuyến còn được biết đến với tên Tam Nguyên Yên Đổ.",
+   "category": "viet",
+   "difficulty": 12
+  },
+  {
+   "id": "q_viet_047",
+   "kind": "text",
+   "text": "Bút danh hoặc tên hiệu của Nguyễn Bỉnh Khiêm là gì?",
+   "choices": [
+    "Ức Trai",
+    "Trạng Trình",
+    "Đồ Chiểu",
+    "Tam Nguyên Yên Đổ"
+   ],
+   "answer": 1,
+   "why": "Nguyễn Bỉnh Khiêm còn được biết đến với tên Trạng Trình.",
+   "category": "viet",
+   "difficulty": 12
+  },
+  {
+   "id": "q_viet_049",
+   "kind": "text",
+   "text": "Ai viết “Vợ nhặt”?",
+   "choices": [
+    "Tô Hoài",
+    "Thạch Lam",
+    "Kim Lân",
+    "Nguyễn Minh Châu"
+   ],
+   "answer": 2,
+   "why": "Tác giả của “Vợ nhặt” là Kim Lân.",
+   "category": "viet",
+   "difficulty": 13
+  },
+  {
+   "id": "q_viet_050",
+   "kind": "text",
+   "text": "Ai viết “Vợ chồng A Phủ”?",
+   "choices": [
+    "Nguyễn Minh Châu",
+    "Kim Lân",
+    "Thạch Lam",
+    "Tô Hoài"
+   ],
+   "answer": 3,
+   "why": "Tác giả của “Vợ chồng A Phủ” là Tô Hoài.",
+   "category": "viet",
+   "difficulty": 13
+  },
+  {
+   "id": "q_viet_051",
+   "kind": "text",
+   "text": "Ai viết “Chiếc thuyền ngoài xa”?",
+   "choices": [
+    "Tô Hoài",
+    "Nguyễn Minh Châu",
+    "Thạch Lam",
+    "Kim Lân"
+   ],
+   "answer": 1,
+   "why": "Tác giả của “Chiếc thuyền ngoài xa” là Nguyễn Minh Châu.",
+   "category": "viet",
+   "difficulty": 13
+  },
+  {
+   "id": "q_viet_053",
+   "kind": "text",
+   "text": "Nhà thơ nào viết “Tràng giang”?",
+   "choices": [
+    "Thế Lữ",
+    "Xuân Diệu",
+    "Hàn Mặc Tử",
+    "Huy Cận"
+   ],
+   "answer": 3,
+   "why": "“Tràng giang” là thi phẩm của Huy Cận.",
+   "category": "viet",
+   "difficulty": 14
+  },
+  {
+   "id": "q_viet_054",
+   "kind": "text",
+   "text": "Nhà thơ nào viết “Đây thôn Vĩ Dạ”?",
+   "choices": [
+    "Huy Cận",
+    "Thế Lữ",
+    "Xuân Diệu",
+    "Hàn Mặc Tử"
+   ],
+   "answer": 3,
+   "why": "“Đây thôn Vĩ Dạ” là thi phẩm của Hàn Mặc Tử.",
+   "category": "viet",
+   "difficulty": 14
+  },
+  {
+   "id": "q_viet_055",
+   "kind": "text",
+   "text": "Nhà thơ nào viết “Vội vàng”?",
+   "choices": [
+    "Huy Cận",
+    "Thế Lữ",
+    "Hàn Mặc Tử",
+    "Xuân Diệu"
+   ],
+   "answer": 3,
+   "why": "“Vội vàng” là thi phẩm của Xuân Diệu.",
+   "category": "viet",
+   "difficulty": 14
+  },
+  {
+   "id": "q_viet_057",
+   "kind": "text",
+   "text": "Văn bản “Hịch tướng sĩ” gắn với tác giả nào?",
+   "choices": [
+    "Nguyễn Thiếp",
+    "Lý Công Uẩn",
+    "Trần Quốc Tuấn",
+    "Nguyễn Trãi"
+   ],
+   "answer": 2,
+   "why": "Trần Quốc Tuấn là tác giả của văn bản này.",
+   "category": "viet",
+   "difficulty": 15
+  },
+  {
+   "id": "q_viet_058",
+   "kind": "text",
+   "text": "Văn bản “Bình Ngô đại cáo” gắn với tác giả nào?",
+   "choices": [
+    "Nguyễn Thiếp",
+    "Lý Công Uẩn",
+    "Trần Quốc Tuấn",
+    "Nguyễn Trãi"
+   ],
+   "answer": 3,
+   "why": "Nguyễn Trãi là tác giả của văn bản này.",
+   "category": "viet",
+   "difficulty": 15
+  },
+  {
+   "id": "q_viet_059",
+   "kind": "text",
+   "text": "Văn bản “Chiếu dời đô” gắn với tác giả nào?",
+   "choices": [
+    "Nguyễn Thiếp",
+    "Nguyễn Trãi",
+    "Lý Công Uẩn",
+    "Trần Quốc Tuấn"
+   ],
+   "answer": 2,
+   "why": "Lý Công Uẩn là tác giả của văn bản này.",
+   "category": "viet",
+   "difficulty": 15
+  }
+ ]
+}
