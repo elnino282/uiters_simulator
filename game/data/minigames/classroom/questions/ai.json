@@ -1,55 +1,21 @@
 {
- "format": 1,
+ "format": 2,
  "subject": "ai",
  "questions": [
   {
-   "id": "q_ai_001",
+   "id": "q_ai_008",
    "kind": "text",
-   "text": "Mô hình của nhóm bạn đúng 99% trên dữ liệu luyện, nhưng chỉ 55% trên ảnh mới. Đây là hiện tượng gì?",
+   "text": "Học có giám sát cần dữ liệu như thế nào?",
    "choices": [
-    "Overfitting",
-    "Underfitting",
-    "Regularization",
-    "Normalization"
+    "Không nhãn",
+    "Có nhãn",
+    "Chỉ gồm ảnh",
+    "Chỉ gồm số nguyên"
    ],
-   "answer": 0,
-   "why": "Mô hình học thuộc dữ liệu luyện nên gặp dữ liệu mới thì sai."
-  },
-  {
-   "id": "q_ai_002",
-   "kind": "text",
-   "text": "Thuật toán k-means thuộc nhóm học máy nào?",
-   "choices": [
-    "Học có giám sát",
-    "Học không giám sát",
-    "Học tăng cường",
-    "Học chuyển giao"
-   ],
-   "answer": 1
-  },
-  {
-   "id": "q_ai_003",
-   "kind": "text",
-   "text": "Hàm kích hoạt nào trả về max(0, x)?",
-   "choices": [
-    "Sigmoid",
-    "Tanh",
-    "ReLU",
-    "Softmax"
-   ],
-   "answer": 2
-  },
-  {
-   "id": "q_ai_004",
-   "kind": "text",
-   "text": "Ma trận nhầm lẫn (confusion matrix) dùng để làm gì?",
-   "choices": [
-    "Đánh giá mô hình phân loại",
-    "Lưu trọng số mạng nơ-ron",
-    "Chuẩn hóa dữ liệu",
-    "Giảm số chiều dữ liệu"
-   ],
-   "answer": 0
+   "answer": 1,
+   "why": "Nhãn cho biết đầu ra mong muốn.",
+   "category": "tech",
+   "difficulty": 6
   },
   {
    "id": "q_ai_005",
@@ -61,55 +27,70 @@
     "Hồi quy",
     "Giảm chiều"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": "Hồi quy ước lượng đại lượng liên tục.",
+   "category": "tech",
+   "difficulty": 9
   },
   {
-   "id": "q_ai_006",
+   "id": "q_ai_001",
    "kind": "text",
-   "text": "Thuật toán nào cập nhật trọng số mạng nơ-ron bằng đạo hàm của hàm mất mát?",
+   "text": "Mô hình của nhóm bạn đúng 99% trên dữ liệu luyện, nhưng chỉ 55% trên ảnh mới. Đây là hiện tượng gì?",
    "choices": [
-    "Tìm kiếm nhị phân",
-    "K-means",
-    "Apriori",
-    "Lan truyền ngược"
+    "Overfitting",
+    "Underfitting",
+    "Regularization",
+    "Normalization"
    ],
-   "answer": 3
+   "answer": 0,
+   "why": "Mô hình học thuộc dữ liệu luyện nên gặp dữ liệu mới thì sai.",
+   "category": "tech",
+   "difficulty": 9
   },
   {
-   "id": "q_ai_007",
+   "id": "q_ai_004",
    "kind": "text",
-   "text": "Tập dữ liệu nào dùng để đánh giá mô hình sau khi huấn luyện xong?",
+   "text": "Ma trận nhầm lẫn (confusion matrix) dùng để làm gì?",
    "choices": [
-    "Tập kiểm tra",
-    "Tập huấn luyện",
-    "Tập nhãn",
-    "Tập trọng số"
+    "Đánh giá mô hình phân loại",
+    "Lưu trọng số mạng nơ-ron",
+    "Chuẩn hóa dữ liệu",
+    "Giảm số chiều dữ liệu"
    ],
-   "answer": 0
+   "answer": 0,
+   "why": "Ma trận đối chiếu nhãn thật và nhãn dự đoán.",
+   "category": "tech",
+   "difficulty": 10
   },
   {
-   "id": "q_ai_008",
+   "id": "q_ai_002",
    "kind": "text",
-   "text": "Học có giám sát cần dữ liệu như thế nào?",
+   "text": "Thuật toán k-means thuộc nhóm học máy nào?",
    "choices": [
-    "Không nhãn",
-    "Có nhãn",
-    "Chỉ gồm ảnh",
-    "Chỉ gồm số nguyên"
+    "Học có giám sát",
+    "Học không giám sát",
+    "Học tăng cường",
+    "Học chuyển giao"
    ],
-   "answer": 1
+   "answer": 1,
+   "why": "Phân cụm không cần nhãn cho trước.",
+   "category": "tech",
+   "difficulty": 11
   },
   {
-   "id": "q_ai_009",
+   "id": "q_ai_003",
    "kind": "text",
-   "text": "Thuật toán tìm kiếm A* dùng thêm gì so với Dijkstra?",
+   "text": "Hàm kích hoạt nào trả về max(0, x)?",
    "choices": [
-    "Ngăn xếp",
-    "Số ngẫu nhiên",
-    "Hàm heuristic",
-    "Bảng băm"
+    "Sigmoid",
+    "Tanh",
+    "ReLU",
+    "Softmax"
    ],
-   "answer": 2
+   "answer": 2,
+   "why": "ReLU giữ x dương và chặn phần âm.",
+   "category": "tech",
+   "difficulty": 12
   },
   {
    "id": "q_ai_010",
@@ -121,7 +102,10 @@
     "Nhãn bị xóa",
     "Mô hình khó hội tụ"
    ],
-   "answer": 3
+   "answer": 3,
+   "why": "Bước quá dài có thể vượt qua điểm tối ưu.",
+   "category": "tech",
+   "difficulty": 13
   }
  ]
 }

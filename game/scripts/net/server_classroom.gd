@@ -1,20 +1,11 @@
 class_name ServerClassroom
 extends RefCounted
-## The classrooms of the server (PD-067): one ClassSession per network room, made when someone first sits or asks for
-## the room's state, ticked on physics_frame like ServerMatches. It checks a request before the session sees it: the
-## peer is a member of that room, is in the classroom level, and stands near the seat it asks for. A member who leaves
-## the room or the classroom level gets up, except a player of a lesson whose connection ends (MG-classroom-01): its
-## seat, score and hand wait HOLD_MS for its account (ClassSession.hold), and the account's next connection gets them
-## back when it asks for the room's state in the classroom; then the seat is given up.
-
-## A real player's lesson was saved (G12a, the ĐRL ledger): its scores row, its rank among the whole class (NPCs
-## included) and the peers of the other real players.
-signal lesson_saved(peer_id: int, row_id: int, rank: int, classmates: Array)
+## PD-111. One classroom per room, with seats held by account on a network drop.
+signal lesson_saved(peer_id: int, row_id: int, step: int, classmates: Array)
 
 const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tres")
 const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
 const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
-const TEACHER: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
 ## How long a seat whose connection ended waits for its account (30 s, as the online matches').
 const HOLD_MS := 30000
 
@@ -22,13 +13,12 @@ var lobby: NetLobby
 var room_of: Callable
 var members: Callable
 var name_of: Callable
-## A peer's avatar_json (NetServer: ServerLogin.avatar_of), so the podium dresses each person in their look; unset: "".
+## A peer's avatar_json (NetServer: ServerLogin.avatar_of), so the HUD dresses each person in their look; unset: "".
 var avatar_of: Callable = func(_peer_id: int) -> String: return ""
 ## A peer's account (NetServer: ServerLogin.account_of); unset: none, so no seat is held.
 var account_of: Callable = func(_peer_id: int) -> int: return 0
-## The server clock in milliseconds and the Unix time in seconds; tests give their own.
+## The server clock in milliseconds; tests give their own.
 var clock: Callable = Time.get_ticks_msec
-var now_unix: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## Tests set their own (shorter lobby, no NPC delay…).
 var params: ClassParams = PARAMS
 var rng := RandomNumberGenerator.new()
@@ -44,6 +34,7 @@ var _held: Dictionary[int, Dictionary] = {}
 ## While a deploy's notice runs (ServerMaintenance, OPS-03) no lesson starts: a lobby's countdown waits, a lesson under
 ## way goes on.
 var paused: bool = false
+var _limit := RateLimit.new(6.0, 12.0)
 
 
 func _init(net_lobby: NetLobby, peer_room: Callable, room_members: Callable, peer_name: Callable) -> void:
@@ -63,9 +54,18 @@ func session(code: String) -> ClassSession:
 
 
 func sit(peer_id: int, seat: int, code: String) -> void:
+	if not _allowed(peer_id, code):
+		return
 	var node := _member_node(peer_id, code)
 	var classroom := _open(code)
 	if classroom == null:
+		_send(peer_id, &"refused", {"reason": ClassSession.Refusal.UNAVAILABLE}, code)
+		return
+	# A reconnect can send sit before the state request. Restore at most one seat per account.
+	if _give_back(peer_id, code):
+		return
+	if _held.has(int(account_of.call(peer_id))):
+		_send(peer_id, &"refused", {"reason": ClassSession.Refusal.ALREADY_SEATED}, code)
 		return
 	var reason := ClassSession.Refusal.NOT_THERE
 	if node != null and node.level_id == PLACES.level_id and seat >= 0 and seat < PLACES.seats.size() \
@@ -83,40 +83,32 @@ func stand(peer_id: int, code: String) -> void:
 		classroom.stand(peer_id, clock.call())
 
 
-func answer(peer_id: int, number: int, choice: int, code: String) -> void:
-	var classroom := session(code)
-	if classroom != null and room_of.call(peer_id) == code:
-		classroom.answer(peer_id, number, choice, clock.call())
+func _allowed(peer: int, code: String) -> bool:
+	return room_of.call(peer) == code and _limit.allow(peer, Time.get_ticks_msec() / 1000.0)
 
 
-func present(peer_id: int, code: String) -> void:
-	var classroom := session(code)
-	if classroom != null and room_of.call(peer_id) == code:
-		classroom.present(peer_id, clock.call())
+func act(peer: int, run: int, number: int, action: int, value: int, code: String) -> void:
+	if not _allowed(peer, code):
+		return
+	var node := _member_node(peer, code)
+	var game := session(code)
+	if node != null and node.level_id == PLACES.level_id and game != null:
+		game.paused = paused
+		game.act(peer, run, number, action, value, clock.call())
 
 
-func raise_hand(peer_id: int, number: int, code: String) -> void:
-	var classroom := session(code)
-	if classroom != null and room_of.call(peer_id) == code:
-		classroom.raise_hand(peer_id, number, clock.call())
-
-
-func guess(peer_id: int, number: int, order: int, right: bool, code: String) -> void:
-	var classroom := session(code)
-	if classroom != null and room_of.call(peer_id) == code:
-		classroom.guess(peer_id, number, order, right, clock.call())
-
-
-## Vào học ngay: a seated member asks to start without waiting.
-func start_now(peer_id: int, code: String) -> void:
-	var classroom := session(code)
-	if classroom != null and room_of.call(peer_id) == code:
-		classroom.ready_up(peer_id, clock.call())
+func _friends(a: int, b: int) -> bool:
+	if scores == null:
+		return false
+	var left: int = account_of.call(a)
+	var right: int = account_of.call(b)
+	return left > 0 and right > 0 and left != right and scores.accounts.friendship(left, right).get("status") == 1 \
+			and not scores.accounts.blocks(left, right) and not scores.accounts.blocks(right, left)
 
 
 ## A member walked into the classroom: tell it who sits where. A seat held for its account is its again.
 func request_state(peer_id: int, code: String) -> void:
-	var classroom := _open(code) if room_of.call(peer_id) == code else null
+	var classroom := _open(code) if _allowed(peer_id, code) else null
 	if classroom != null and not _give_back(peer_id, code):
 		classroom.send_state_to(peer_id)
 
@@ -129,7 +121,9 @@ func _give_back(peer_id: int, code: String) -> bool:
 	if held.is_empty() or str(held.code) != code or node == null or node.level_id != PLACES.level_id:
 		return false
 	_held.erase(account)
-	if session(code).take_back(int(held.peer), peer_id, clock.call()):
+	if session(code) == null:
+		return false
+	if int(clock.call()) < int(held.until) and session(code).take_back(int(held.peer), peer_id, clock.call()):
 		return true
 	session(code).stand(int(held.peer), clock.call())  # it sat down somewhere else meanwhile
 	return false
@@ -162,6 +156,7 @@ func tick() -> void:
 				_sessions[str(held.code)].stand(int(held.peer), now)
 	for code: String in _sessions.keys():
 		var classroom := _sessions[code]
+		classroom.paused = paused
 		if not (paused and classroom.phase == ClassSession.Phase.LOBBY):
 			classroom.tick(now)
 		if classroom.members().is_empty() and classroom.phase == ClassSession.Phase.LOBBY and lobby.room(code) == null:
@@ -178,35 +173,50 @@ func _open(code: String) -> ClassSession:
 	if _bank == null or lobby.room(code) == null:
 		return null
 	if not _sessions.has(code):
-		var classroom := ClassSession.new(params, _bank, SCHEDULE, PLACES, _send.bind(code), members.bind(code), rng.randi())
-		classroom.now_unix = now_unix
+		var classroom := ClassSession.new(params, _bank, _send.bind(code), members.bind(code), rng.randi())
 		classroom.avatar_of = avatar_of
 		classroom.on_result = _save_lesson
-		classroom.teacher_lines = TEACHER
+		classroom.friends = _friends
+		classroom.identity = account_of
 		if demo:
 			classroom.fixed_lesson = _bank.demo_lesson()
+			if classroom.fixed_lesson.size() != 15:
+				return null
 		_sessions[code] = classroom
 	return _sessions[code]
 
 
-## A real player finished a lesson (C7): the server saves its score for the subject and tells the player its record,
-## its week and its grade book. NPCs never get here (ClassSession only reports real players).
 func _save_lesson(peer_id: int, row: Dictionary) -> Dictionary:
-	if scores == null:
+	if scores == null or demo:
 		return {"saved": false}
-	var game := scores.games[ClassRules.GAME_ID] as ClassroomScoreGame
-	var total := maxi(int(row.total), 1)
-	var saved := scores.record_server_round(peer_id, ClassRules.GAME_ID, str(row.subject), int(row.score),
-			float(row.correct) / total, {"correct": int(row.correct), "total": int(row.total), "rank": int(row.rank),
-			"count": int(row.count), "passed": int(bool(row.passed))})
-	if bool(saved.saved):
-		lesson_saved.emit(peer_id, int(saved.get("row_id", 0)), int(row.rank), row.get("peers", []))
-		saved["passed_lessons"] = game.passed_lessons(scores.accounts, scores.login.account_of(peer_id), str(row.subject))
-		saved["lessons_to_pass"] = params.lessons_to_pass
+	var account: int = account_of.call(peer_id)
+	if account == 0:
+		for id: int in _held:
+			if _held[id].peer == peer_id:
+				account = id
+				break
+	if account <= 0:
+		return {"saved": false}
+	var step := int(row.step)
+	var details := {"correct": row.correct, "total": 15, "step": step, "helps": row.helps,
+			"completed": int(row.correct >= 3)}
+	var before := scores.accounts.drl_total(account)
+	var saved := scores.record_server_round(peer_id, ClassRules.GAME_ID, ClassRules.VARIANT,
+			int(row.score), float(row.correct) / 15.0, details, account)
+	if saved.saved:
+		if scores.login.is_logged_in(peer_id):
+			lesson_saved.emit(peer_id, saved.row_id, step, row.peers)
+		else:
+			var now := int(scores.clock.call())
+			var day := DailyRules.day_of(now)
+			if step >= 5 and scores.accounts.drl_count(account, DrlRules.CLASS, day, day) < DrlRules.CLASS_PER_DAY:
+				scores.accounts.add_drl_event(account, DrlRules.CLASS, "lesson:%d" % saved.row_id,
+						DrlRules.class_points(step, not row.peers.is_empty()), day, now)
+		saved.drl = scores.accounts.drl_total(account) - before
 	return saved
 
 
-## The title account `player_id` holds at Unix time `now`: "Thủ khoa <môn>" for last week's first place of a subject.
+## The title account `player_id` holds at Unix time `now`: last week's champion.
 func champion_title(player_id: int, now: int) -> String:
 	if scores == null:
 		return ""

@@ -18,9 +18,10 @@ extends RefCounted
 ## 24 added the nonce to `_auth_info`; the server refuses a Google ID token without this connection's nonce (PD-109).
 ## 25 added `_report_whispers` on NetFriends (reporting a friend's private messages, SEC-L7, PD-110).
 
-const VERSION := 25
+## 26 replaces the classroom round RPCs with hot-seat actions (PD-111).
+const VERSION := 26
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "fa88e1764017ad29"
+const RPC_FINGERPRINT := "86bb02f2e9d219c6"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

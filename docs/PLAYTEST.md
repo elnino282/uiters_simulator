@@ -31,7 +31,7 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 | 3 | Bóng rổ đối kháng, đấu máy: mức **Vừa** 3 trận. Thua cả 3 thì thêm **Dễ** 3 trận; thắng cả 3 thì thêm **Khó** 3 trận | Có xem "Học chơi" không; câu than phiền đầu tiên |
 | 4 | Bóng đá, đấu máy: làm như bước 3 (người mới tự chọn Thử một cú sút hay Đá ngay) | Như trên. Mỗi lần hụt, ghi thuộc loại nào: **không kịp chạm bóng** hay **chạm được nhưng không hiểu vì sao bóng bổng** |
 | 5 | Piano: một bài, mức tự chọn | Có nhận ra phím nào ứng với cột nào không |
-| 6 | Lớp học (Tòa C): một buổi, cả nhóm vào cùng lúc | Có hiểu hiệp 2 giơ tay và đoán Đúng/Sai không |
+| 6 | Ghế nóng ở CLC Tòa C, cả nhóm cùng ngồi | Có tự chọn, chốt, xếp hàng và gửi gợi ý được không? |
 | 7 | Hỏi: "Mai bạn có mở lại game không? Vì sao?" và "Thẻ Thử thách hôm nay có làm bạn muốn chơi thêm không?" | Nguyên văn câu trả lời |
 
 Không gợi ý trong lúc người chơi đang chơi. Người chơi bỏ giữa trận thì trận đó không được lưu: ghi tay lại.
@@ -54,32 +54,21 @@ Số đo máy đấu máy **không** dùng để chốt Dễ / Vừa / Khó. Ở
 Chỉ chỉnh cách máy áp sát hoặc cách giao bóng khi từ hai người trở lên cùng vướng một chỗ. Với móc bóng: giữ số mới
 (`bicycle_wall_rebound`) nếu không ai thấy cú móc yếu đi vô lý; ngược lại đặt bằng `rebound` để trở về như cũ.
 
-### Riêng Lớp học: 3 người mới
+### Riêng Lớp học
 
-Mục tiêu: **ít nhất 2 trong 3 người** tự hiểu cả hai việc của hiệp 2, giơ tay và đoán Đúng/Sai, không cần ai chỉ.
+Dùng ba tài khoản mới trong cùng phòng. Cho hai người kết bạn, người còn lại làm khán giả.
+Mở server thử nghiệm với `--class-demo` để đi lại cùng một đề. Khởi động lại không có cờ này khi đo thưởng.
 
-Chuẩn bị: thêm `--class-demo` vào lệnh server ở trên (cả ba buổi hỏi đúng 10 câu như nhau). Mỗi người chơi một buổi riêng,
-cùng **một người quen** ngồi sẵn trong lớp để có lượt của người khác mà đoán. Có người dùng điện thoại thì càng tốt.
-
-1. Đưa người chơi tới trước ghế, chỉ nói: "Bạn vào học một buổi nhé." Không nói gì thêm cho tới màn kết quả.
-2. Câu 6: người quen **không** giơ tay. Câu 7 và 8: người quen giơ tay ngay, câu 7 trả lời sai, câu 8 trả lời đúng. Câu 9 và
-   10: người quen không giơ tay.
-3. Hết buổi, để yên 10 giây xem người chơi có tự bấm **Xem lại** không, rồi hỏi ba câu ở cuối phiếu.
-
-| Quan sát (mỗi người một cột) | Người 1 | Người 2 | Người 3 |
-|---|---|---|---|
-| PC hay điện thoại | | | |
-| Ở sảnh chờ, biết lớp đang chờ gì (tự bấm Vào học ngay hoặc nói ra) | | | |
-| Câu đầu tiên tự giơ tay (6–10, hoặc không) | | | |
-| Câu đầu tiên tự đoán Đúng/Sai (7–8, hoặc không) | | | |
-| Bấm 1 hoặc 2 vì tưởng đang chọn đáp án A, B | | | |
-| Tự bấm Xem lại câu hụt | | | |
-| Hỏi "lúc bạn khác trả lời thì bạn làm gì?" (nguyên văn) | | | |
-| Hỏi "bạn được +100 vì sao?" (nguyên văn) | | | |
-| Hỏi "câu nào khó hiểu hoặc thấy đáp án sai?" (nguyên văn) | | | |
-
-**Đạt** khi một người vừa tự giơ tay vừa tự đoán ít nhất một lần, và trả lời được câu "lúc bạn khác trả lời thì bạn làm gì".
-Dưới 2 người đạt thì sửa dòng vai và nút đoán trước, chưa thêm gì mới.
+- [ ] P0. Vào CLC từ Tòa C, đối thoại với Thầy Đông. Kiểm tra tên NPC, bong bóng, tên MC, biểu cảm và lời chúc mừng.
+- [ ] P1. Ngồi ghế bằng E. Thử tranh ghế, cùng đăng ký, bỏ hàng và bỏ lỡ thời hạn 10 giây. Chỉ một người được chốt.
+- [ ] P2. Chơi 15 câu, đổi lựa chọn trước khi chốt. Thử chạm hai lần, hết giờ, dừng tự nguyện, sai ở câu 5, 6, 10, 11 và 15.
+- [ ] P3. Dùng 50:50 rồi hỏi lớp. Kiểm tra hai ô bị loại, mỗi người một phiếu, tổng 100%, khán giả không thấy gợi ý riêng.
+- [ ] P4. Hỏi bạn, thử trả lời, từ chối, chặn và rời lớp. Thử lại khi không có bạn. Mỗi quyền chỉ dùng một lần.
+- [ ] P5. Vào Xem thử trường khi ngoại tuyến. Chơi với NPC, kiểm tra không có điểm mới khi nối lại. Rà câu trùng, sai và dài.
+- [ ] P6. So HUD ở 1280×720, màn hẹp và điện thoại. Thử bàn phím, chạm, bảng chiếu, tiếng chốt, giảm chuyển động và chiến thắng.
+- [ ] P7. Ngắt mạng giữa lượt rồi vào lại trước và sau 30 giây. Đổi tab. Kiểm tra đồng hồ, quyền điều khiển và không nhận thưởng hai lần.
+- [ ] P8. So kỷ lục tuần, mọi thời gian, điểm môn cũ, thử thách và ĐRL sau ba lượt có thưởng tiềm năng. Bản demo không được ghi điểm.
+- [ ] P9. Thử 20 người trên Web và Desktop, ghi FPS, trễ khi bình chọn, lỗi âm thanh và thời gian chờ. Ghi số người tự chơi được không cần hướng dẫn.
 
 ## Lấy số liệu
 
@@ -91,7 +80,7 @@ Thư mục dữ liệu Godot: macOS `~/Library/Application Support/Godot/app_use
 `%APPDATA%\Godot\app_userdata\`. Thêm `--since 2026-12-01` để chỉ lấy từ một ngày. Lệnh chỉ đọc, chạy được khi server
 đang mở.
 
-Báo cáo còn có bảng Ném bóng, Piano và **Lớp học** (từ C7: số buổi, số người, tỉ lệ đúng trung bình, tỉ lệ buổi đạt theo môn).
+Bảng Lớp học tách riêng từng môn cũ và `hotseat_v1`. Với Ghế nóng, Đúng TB tính trên 15 câu và Đạt mục tiêu tính theo lượt đúng từ 3 câu.
 
 Phần cuối là **Phễu người chơi**, tính từ các bảng server đã có (không ghi thêm gì). Với `--since`, phễu chỉ tính các
 tài khoản tạo từ ngày đó.
@@ -226,7 +215,7 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
   Nếu phạm lỗi làm thua ngay thì chỉ nghe tiếng kết quả.
 - Bóng bàn ở cùng tầng. Nghe rõ vợt và bàn khi đánh nhanh, sau khi ghi điểm mới có một nốt nhỏ.
 - Lớp học CLC ở Tòa C. Thử phím số rồi chạm ô. Mỗi lần chọn chỉ nghe một tiếng gõ. Phân biệt đúng và sai
-  khi không nhìn màn hình, bỏ qua câu thì không có âm đáp án.
+  khi không nhìn màn hình. Nghe nhịp hồi hộp, tiếng chốt, qua mốc an toàn và vỗ tay.
 - Khi thắng, thử bấm bỏ qua. Nhạc thắng phải dừng và nhạc nền trở lại ngay. Thử đổi thanh Nhạc nền khi
   đang thắng, kiểm tra mức vừa chọn được giữ lại. Kéo Hiệu ứng về 0 và kiểm tra các tiếng trên đều tắt.
 - Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực

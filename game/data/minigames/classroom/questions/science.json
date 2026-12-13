@@ -1,0 +1,681 @@
+{
+ "format": 2,
+ "subject": "science",
+ "questions": [
+  {
+   "id": "q_science_001",
+   "kind": "text",
+   "text": "Một tam giác có mấy cạnh?",
+   "choices": [
+    "5",
+    "3",
+    "4",
+    "2"
+   ],
+   "answer": 1,
+   "why": "Tam giác được tạo bởi ba đoạn thẳng nối ba đỉnh.",
+   "category": "science",
+   "difficulty": 1
+  },
+  {
+   "id": "q_science_005",
+   "kind": "text",
+   "text": "Một hình vuông cạnh 3 cm có chu vi bao nhiêu cm?",
+   "choices": [
+    "13",
+    "11",
+    "14",
+    "12"
+   ],
+   "answer": 3,
+   "why": "Chu vi bằng bốn lần độ dài cạnh.",
+   "category": "science",
+   "difficulty": 2
+  },
+  {
+   "id": "q_science_009",
+   "kind": "text",
+   "text": "Số tiếp theo nếu tiếp tục nhân đôi: 3, 6, 12, …?",
+   "choices": [
+    "24",
+    "23",
+    "25",
+    "26"
+   ],
+   "answer": 0,
+   "why": "Nhân số cuối với 2.",
+   "category": "science",
+   "difficulty": 3
+  },
+  {
+   "id": "q_science_013",
+   "kind": "text",
+   "text": "Trong 3 giờ có bao nhiêu phút?",
+   "choices": [
+    "182",
+    "180",
+    "181",
+    "179"
+   ],
+   "answer": 1,
+   "why": "Mỗi giờ gồm 60 phút.",
+   "category": "science",
+   "difficulty": 4
+  },
+  {
+   "id": "q_science_017",
+   "kind": "text",
+   "text": "Vận tốc 30 km/h trong 3 giờ đưa bạn đi bao nhiêu km?",
+   "choices": [
+    "89",
+    "91",
+    "92",
+    "90"
+   ],
+   "answer": 3,
+   "why": "Quãng đường bằng vận tốc nhân thời gian.",
+   "category": "science",
+   "difficulty": 5
+  },
+  {
+   "id": "q_science_021",
+   "kind": "text",
+   "text": "Tam giác có hai góc 50° và 30°. Góc còn lại bao nhiêu độ?",
+   "choices": [
+    "102",
+    "99",
+    "101",
+    "100"
+   ],
+   "answer": 3,
+   "why": "Tổng ba góc trong tam giác bằng 180°.",
+   "category": "science",
+   "difficulty": 6
+  },
+  {
+   "id": "q_science_025",
+   "kind": "text",
+   "text": "25% của 84 bằng bao nhiêu?",
+   "choices": [
+    "20",
+    "23",
+    "21",
+    "22"
+   ],
+   "answer": 2,
+   "why": "25% bằng một phần tư.",
+   "category": "science",
+   "difficulty": 7
+  },
+  {
+   "id": "q_science_029",
+   "kind": "text",
+   "text": "Giải 3x + 5 = 32. Giá trị x là bao nhiêu?",
+   "choices": [
+    "11",
+    "8",
+    "9",
+    "10"
+   ],
+   "answer": 2,
+   "why": "Trừ 5 ở cả hai vế rồi chia 3.",
+   "category": "science",
+   "difficulty": 8
+  },
+  {
+   "id": "q_science_033",
+   "kind": "text",
+   "text": "Hình hộp chữ nhật có ba kích thước 2, 3, 7 cm. Thể tích bao nhiêu cm³?",
+   "choices": [
+    "41",
+    "43",
+    "42",
+    "44"
+   ],
+   "answer": 2,
+   "why": "Thể tích bằng tích ba kích thước.",
+   "category": "science",
+   "difficulty": 9
+  },
+  {
+   "id": "q_science_037",
+   "kind": "text",
+   "text": "Có 5 điểm, không có ba điểm thẳng hàng. Nối từng cặp được bao nhiêu đường thẳng?",
+   "choices": [
+    "11",
+    "9",
+    "10",
+    "12"
+   ],
+   "answer": 2,
+   "why": "Mỗi cặp xác định một đường, thứ tự không quan trọng.",
+   "category": "science",
+   "difficulty": 10
+  },
+  {
+   "id": "q_science_041",
+   "kind": "text",
+   "text": "Đồng xu có hai mặt. Tung 3 lần có bao nhiêu chuỗi kết quả?",
+   "choices": [
+    "9",
+    "10",
+    "8",
+    "7"
+   ],
+   "answer": 2,
+   "why": "Mỗi lần tung nhân đôi số khả năng.",
+   "category": "science",
+   "difficulty": 11
+  },
+  {
+   "id": "q_science_045",
+   "kind": "text",
+   "text": "Với f(x) = x² + 3x, đạo hàm tại x = 2 bằng mấy?",
+   "choices": [
+    "6",
+    "8",
+    "7",
+    "9"
+   ],
+   "answer": 2,
+   "why": "Đạo hàm là 2x cộng hệ số của x.",
+   "category": "science",
+   "difficulty": 12
+  },
+  {
+   "id": "q_science_049",
+   "kind": "text",
+   "text": "Đa giác lồi 8 cạnh có bao nhiêu đường chéo?",
+   "choices": [
+    "20",
+    "19",
+    "21",
+    "22"
+   ],
+   "answer": 0,
+   "why": "Đếm n(n−3) đầu nối rồi chia hai.",
+   "category": "science",
+   "difficulty": 13
+  },
+  {
+   "id": "q_science_053",
+   "kind": "text",
+   "text": "Tổng cấp số nhân 1 + 3 + … + 3^3 bằng bao nhiêu?",
+   "choices": [
+    "41",
+    "39",
+    "42",
+    "40"
+   ],
+   "answer": 3,
+   "why": "Nhân tổng với 3 rồi trừ tổng ban đầu.",
+   "category": "science",
+   "difficulty": 14
+  },
+  {
+   "id": "q_science_057",
+   "kind": "text",
+   "text": "Ma trận có hàng đầu (3, 4), hàng sau (2, 6). Định thức bằng?",
+   "choices": [
+    "11",
+    "10",
+    "12",
+    "9"
+   ],
+   "answer": 1,
+   "why": "Lấy tích đường chéo chính trừ tích đường chéo phụ.",
+   "category": "science",
+   "difficulty": 15
+  },
+  {
+   "id": "q_science_002",
+   "kind": "text",
+   "text": "Hành tinh chúng ta đang sống có tên gì?",
+   "choices": [
+    "Sao Thổ",
+    "Sao Hỏa",
+    "Sao Kim",
+    "Trái Đất"
+   ],
+   "answer": 3,
+   "why": "Trái Đất là hành tinh thứ ba tính từ Mặt Trời.",
+   "category": "science",
+   "difficulty": 1
+  },
+  {
+   "id": "q_science_006",
+   "kind": "text",
+   "text": "Nước tinh khiết đóng băng ở nhiệt độ nào tại áp suất khí quyển tiêu chuẩn?",
+   "choices": [
+    "50 °C",
+    "100 °C",
+    "25 °C",
+    "0 °C"
+   ],
+   "answer": 3,
+   "why": "Mốc 0 °C gần với điểm đông đặc của nước ở áp suất chuẩn.",
+   "category": "science",
+   "difficulty": 2
+  },
+  {
+   "id": "q_science_010",
+   "kind": "text",
+   "text": "Chất nào có công thức H₂O?",
+   "choices": [
+    "Nước",
+    "Khí cacbonic",
+    "Muối ăn",
+    "Oxy"
+   ],
+   "answer": 0,
+   "why": "Mỗi phân tử nước chứa hai nguyên tử hiđrô và một nguyên tử oxy.",
+   "category": "science",
+   "difficulty": 3
+  },
+  {
+   "id": "q_science_014",
+   "kind": "text",
+   "text": "Loại động vật nào sau đây là thú?",
+   "choices": [
+    "Cá chép",
+    "Cá ngừ",
+    "Cá heo",
+    "Cá mập"
+   ],
+   "answer": 2,
+   "why": "Cá heo thở bằng phổi và nuôi con bằng sữa.",
+   "category": "science",
+   "difficulty": 4
+  },
+  {
+   "id": "q_science_018",
+   "kind": "text",
+   "text": "Thực vật hấp thụ khí nào làm nguồn cacbon khi quang hợp?",
+   "choices": [
+    "He",
+    "O₂",
+    "N₂",
+    "CO₂"
+   ],
+   "answer": 3,
+   "why": "Cây dùng năng lượng ánh sáng để tổng hợp chất hữu cơ từ CO₂.",
+   "category": "science",
+   "difficulty": 5
+  },
+  {
+   "id": "q_science_022",
+   "kind": "text",
+   "text": "Ký hiệu hóa học của sắt là gì?",
+   "choices": [
+    "Au",
+    "Fe",
+    "Cu",
+    "Ag"
+   ],
+   "answer": 1,
+   "why": "Fe bắt nguồn từ tên Latin ferrum.",
+   "category": "science",
+   "difficulty": 6
+  },
+  {
+   "id": "q_science_026",
+   "kind": "text",
+   "text": "Chất khí nào chiếm phần lớn không khí khô quanh mặt đất?",
+   "choices": [
+    "CO₂",
+    "Oxy",
+    "Nitơ",
+    "Argon"
+   ],
+   "answer": 2,
+   "why": "Nitơ chiếm khoảng 78% thể tích không khí khô.",
+   "category": "science",
+   "difficulty": 7
+  },
+  {
+   "id": "q_science_030",
+   "kind": "text",
+   "text": "Hạt nào mang điện tích âm trong nguyên tử?",
+   "choices": [
+    "Neutron",
+    "Proton",
+    "Electron",
+    "Photon"
+   ],
+   "answer": 2,
+   "why": "Electron mang điện tích đối dấu với proton.",
+   "category": "science",
+   "difficulty": 8
+  },
+  {
+   "id": "q_science_034",
+   "kind": "text",
+   "text": "Trong tế bào thực vật, bào quan nào thực hiện quang hợp?",
+   "choices": [
+    "Không bào",
+    "Nhân",
+    "Ribosome",
+    "Lục lạp"
+   ],
+   "answer": 3,
+   "why": "Lục lạp chứa các sắc tố hấp thụ ánh sáng.",
+   "category": "science",
+   "difficulty": 9
+  },
+  {
+   "id": "q_science_038",
+   "kind": "text",
+   "text": "Số nguyên tố nào là số chẵn duy nhất?",
+   "choices": [
+    "2",
+    "6",
+    "0",
+    "4"
+   ],
+   "answer": 0,
+   "why": "Mọi số chẵn lớn hơn 2 đều chia hết cho 2.",
+   "category": "science",
+   "difficulty": 10
+  },
+  {
+   "id": "q_science_042",
+   "kind": "text",
+   "text": "Dung dịch có pH bằng 3 có tính gì ở 25 °C?",
+   "choices": [
+    "Trung tính",
+    "Bazơ",
+    "Không xác định",
+    "Axit"
+   ],
+   "answer": 3,
+   "why": "Ở 25 °C, pH nhỏ hơn 7 cho biết môi trường axit.",
+   "category": "science",
+   "difficulty": 11
+  },
+  {
+   "id": "q_science_046",
+   "kind": "text",
+   "text": "Một vật tăng tốc độ gấp ba, khối lượng giữ nguyên. Động năng cổ điển tăng mấy lần?",
+   "choices": [
+    "27",
+    "9",
+    "3",
+    "6"
+   ],
+   "answer": 1,
+   "why": "Động năng bằng một nửa khối lượng nhân bình phương tốc độ.",
+   "category": "science",
+   "difficulty": 12
+  },
+  {
+   "id": "q_science_050",
+   "kind": "text",
+   "text": "Một đồng vị còn 1 phần 8 ban đầu sau 12 giờ. Chu kỳ bán rã là bao lâu?",
+   "choices": [
+    "6 giờ",
+    "8 giờ",
+    "3 giờ",
+    "4 giờ"
+   ],
+   "answer": 3,
+   "why": "Ba lần giảm một nửa mất 12 giờ.",
+   "category": "science",
+   "difficulty": 13
+  },
+  {
+   "id": "q_science_054",
+   "kind": "text",
+   "text": "Phương trình x² − 7x + 10 = 0 có tổng bình phương hai nghiệm bằng bao nhiêu?",
+   "choices": [
+    "19",
+    "29",
+    "39",
+    "49"
+   ],
+   "answer": 1,
+   "why": "Theo Viète, tổng bình phương bằng 7² − 2 × 10.",
+   "category": "science",
+   "difficulty": 14
+  },
+  {
+   "id": "q_science_058",
+   "kind": "text",
+   "text": "Số chữ số 0 tận cùng của 100! là bao nhiêu?",
+   "choices": [
+    "20",
+    "25",
+    "24",
+    "22"
+   ],
+   "answer": 2,
+   "why": "Đếm thừa số 5 được 20 + 4, số thừa số 2 nhiều hơn.",
+   "category": "science",
+   "difficulty": 15
+  },
+  {
+   "id": "q_science_003",
+   "kind": "text",
+   "text": "Bộ phận nào của cây thường hút nước từ đất?",
+   "choices": [
+    "Quả",
+    "Rễ",
+    "Hoa",
+    "Hạt"
+   ],
+   "answer": 1,
+   "why": "Lông hút trên rễ giúp cây hấp thu nước.",
+   "category": "science",
+   "difficulty": 1
+  },
+  {
+   "id": "q_science_007",
+   "kind": "text",
+   "text": "Mặt Trăng là vệ tinh tự nhiên của hành tinh nào?",
+   "choices": [
+    "Sao Kim",
+    "Sao Hải Vương",
+    "Sao Thủy",
+    "Trái Đất"
+   ],
+   "answer": 3,
+   "why": "Mặt Trăng chuyển động quanh Trái Đất.",
+   "category": "science",
+   "difficulty": 2
+  },
+  {
+   "id": "q_science_011",
+   "kind": "text",
+   "text": "Hiện tượng nước lỏng chuyển thành hơi trên bề mặt gọi là gì?",
+   "choices": [
+    "Ngưng tụ",
+    "Nóng chảy",
+    "Bay hơi",
+    "Đông đặc"
+   ],
+   "answer": 2,
+   "why": "Các phân tử nước thoát khỏi mặt thoáng sang thể khí.",
+   "category": "science",
+   "difficulty": 3
+  },
+  {
+   "id": "q_science_015",
+   "kind": "text",
+   "text": "Thiết bị nào đo nhiệt độ?",
+   "choices": [
+    "Vôn kế",
+    "Ampe kế",
+    "Nhiệt kế",
+    "Lực kế"
+   ],
+   "answer": 2,
+   "why": "Nhiệt kế cho biết mức nhiệt theo thang đo.",
+   "category": "science",
+   "difficulty": 4
+  },
+  {
+   "id": "q_science_019",
+   "kind": "text",
+   "text": "Trong chân không, đại lượng nào truyền được từ Mặt Trời đến Trái Đất?",
+   "choices": [
+    "Sóng trên dây",
+    "Sóng trên mặt nước",
+    "Âm thanh",
+    "Ánh sáng"
+   ],
+   "answer": 3,
+   "why": "Ánh sáng là sóng điện từ, truyền được trong chân không.",
+   "category": "science",
+   "difficulty": 5
+  },
+  {
+   "id": "q_science_023",
+   "kind": "text",
+   "text": "Hai cực cùng tên của hai nam châm đặt gần nhau sẽ làm gì?",
+   "choices": [
+    "Hút nhau",
+    "Tan chảy",
+    "Mất khối lượng",
+    "Đẩy nhau"
+   ],
+   "answer": 3,
+   "why": "Các cực cùng tên đẩy nhau, khác tên hút nhau.",
+   "category": "science",
+   "difficulty": 6
+  },
+  {
+   "id": "q_science_027",
+   "kind": "text",
+   "text": "Ánh sáng trắng qua lăng kính tách thành nhiều màu do hiện tượng nào?",
+   "choices": [
+    "Cộng hưởng",
+    "Phản xạ toàn phần",
+    "Phân cực",
+    "Tán sắc"
+   ],
+   "answer": 3,
+   "why": "Chiết suất của lăng kính phụ thuộc bước sóng.",
+   "category": "science",
+   "difficulty": 7
+  },
+  {
+   "id": "q_science_031",
+   "kind": "text",
+   "text": "Đơn vị SI của công suất là gì?",
+   "choices": [
+    "Pascal",
+    "Joule",
+    "Watt",
+    "Newton"
+   ],
+   "answer": 2,
+   "why": "Một watt bằng một joule mỗi giây.",
+   "category": "science",
+   "difficulty": 8
+  },
+  {
+   "id": "q_science_035",
+   "kind": "text",
+   "text": "Sóng âm trong không khí thuộc loại nào?",
+   "choices": [
+    "Sóng ánh sáng",
+    "Sóng điện từ",
+    "Sóng vô tuyến",
+    "Sóng dọc"
+   ],
+   "answer": 3,
+   "why": "Phân tử không khí dao động theo phương truyền âm.",
+   "category": "science",
+   "difficulty": 9
+  },
+  {
+   "id": "q_science_039",
+   "kind": "text",
+   "text": "Đặt 12 V vào điện trở 4 Ω. Dòng điện qua điện trở bằng bao nhiêu?",
+   "choices": [
+    "16 A",
+    "8 A",
+    "3 A",
+    "48 A"
+   ],
+   "answer": 2,
+   "why": "Định luật Ohm cho I = U chia R.",
+   "category": "science",
+   "difficulty": 10
+  },
+  {
+   "id": "q_science_043",
+   "kind": "text",
+   "text": "Phân tử ADN mạch kép có A chiếm 30% số nuclêôtit. G chiếm bao nhiêu?",
+   "choices": [
+    "30%",
+    "10%",
+    "20%",
+    "40%"
+   ],
+   "answer": 2,
+   "why": "A bằng T, phần còn lại chia đều cho G và C.",
+   "category": "science",
+   "difficulty": 11
+  },
+  {
+   "id": "q_science_047",
+   "kind": "text",
+   "text": "Hai điện trở 6 Ω và 3 Ω mắc song song có điện trở tương đương bao nhiêu?",
+   "choices": [
+    "9 Ω",
+    "3 Ω",
+    "18 Ω",
+    "2 Ω"
+   ],
+   "answer": 3,
+   "why": "Nghịch đảo điện trở bằng tổng các nghịch đảo thành phần.",
+   "category": "science",
+   "difficulty": 12
+  },
+  {
+   "id": "q_science_051",
+   "kind": "text",
+   "text": "Số cách sắp xếp các chữ cái trong từ BANANA là bao nhiêu?",
+   "choices": [
+    "360",
+    "120",
+    "720",
+    "60"
+   ],
+   "answer": 3,
+   "why": "Lấy 6! chia cho 3! và 2! do A lặp ba lần, N lặp hai lần.",
+   "category": "science",
+   "difficulty": 13
+  },
+  {
+   "id": "q_science_055",
+   "kind": "text",
+   "text": "Tung hai xúc xắc cân đối độc lập. Có bao nhiêu kết quả có thứ tự cho tổng 8?",
+   "choices": [
+    "8",
+    "7",
+    "5",
+    "6"
+   ],
+   "answer": 2,
+   "why": "Các cặp là (2,6), (3,5), (4,4), (5,3), (6,2).",
+   "category": "science",
+   "difficulty": 14
+  },
+  {
+   "id": "q_science_059",
+   "kind": "text",
+   "text": "Giá trị tích phân từ 0 đến 1 của 3x² + 2x là bao nhiêu?",
+   "choices": [
+    "2",
+    "3",
+    "5",
+    "1"
+   ],
+   "answer": 0,
+   "why": "Nguyên hàm x³ + x² cho hiệu 2 − 0.",
+   "category": "science",
+   "difficulty": 15
+  }
+ ]
+}

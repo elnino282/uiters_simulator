@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_params")
-metadata/note = "Classroom tuning (PD-067); see ClassParams. Score table from CLASSROOM.md §6, approved by the owner on 2026-11-23; NPC classmates from §8.2. Tune after playtests."
+metadata/note = "Hot seat timing (PD-111)."
