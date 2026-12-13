@@ -17,6 +17,9 @@ const PAPER := Color("eee5cf")
 ## The count in the corner: up to this number, then "9+".
 const BADGE_MAX := 9
 const BADGE_HEIGHT := 12.0
+const CAPTION_MIN_SIZE := 8
+## Space kept on each side of a skin caption: the round icons narrow toward the caption row.
+const CAPTION_MARGIN := 6.0
 
 @export var action: StringName = &""
 @export var label_text: String = "E":
@@ -149,9 +152,10 @@ func _draw() -> void:
 		draw_texture_rect(skin_texture, Rect2(Vector2.ZERO, size), false, tint)
 		if skin_caption_size > 0:
 			var caption_font := get_theme_font(&"font", &"UiInkLabel")
-			var caption_width := caption_font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, skin_caption_size).x
+			var caption_size := fitted_caption_size(caption_font, label_text, skin_caption_size, w)
+			var caption_width := caption_font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size).x
 			var caption_position := Vector2(floorf((w - caption_width) * 0.5), floorf(h * 0.83))
-			draw_string(caption_font, caption_position, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, skin_caption_size, INK)
+			draw_string(caption_font, caption_position, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size, INK)
 		_draw_badge(w)
 		return
 	var bg := ACCENT if accent else (PRESSED if _pressed else FACE)
@@ -178,6 +182,14 @@ func _draw() -> void:
 	var x := floorf((w - text_w) * 0.5)
 	var y := floorf((h + 10.0) * 0.5)
 	draw_string(font, Vector2(x, y), label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+
+
+## Largest font size, from preferred down to CAPTION_MIN_SIZE, at which text fits inside width minus CAPTION_MARGIN on each side.
+static func fitted_caption_size(font: Font, text: String, preferred: int, width: float) -> int:
+	var font_size := preferred
+	while font_size > CAPTION_MIN_SIZE and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width - CAPTION_MARGIN * 2.0:
+		font_size -= 1
+	return font_size
 
 
 func _draw_badge(w: float) -> void:
