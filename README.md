@@ -31,15 +31,15 @@
 
 ## Features
 
-- **Shared campus:** meet up to 20 players per room (a full shared room opens the next one), chat, message friends
-  privately, invite them to meet up and open private rooms.
-- **Minigames:** basketball, head football, badminton, table tennis, 8-ball pool, piano and the UITERS BILLIONAIRE
-  quiz, with scores and daily challenges kept on the server.
-- **Online matches:** play friends 1v1 in basketball, badminton and pool.
-- **Your own character:** create a student, collect outfits and earn ĐRL points through the school years.
-- **Safety:** hide, block or report a player from their card.
-- **Community:** join the Discord server from the title screen, and link your Discord account so friends can find you.
-- **Desktop and mobile:** keyboard or touch controls, with a Google account to sign in.
+- **Shared campus:** rooms of up to 20 players; when a shared room is full, the next one opens.
+- **Chat and friends:** room chat, private messages, meet-up invites and private rooms.
+- **Minigames:** basketball, head football, badminton, table tennis, 8-ball pool, piano and the UITERS BILLIONAIRE quiz.
+- **Online 1v1:** challenge friends in basketball, badminton and pool.
+- **Progression:** create a student, collect outfits and earn ĐRL points through the school years. Scores and daily
+  challenges are kept on the server.
+- **Cross-platform:** desktop and mobile browsers, keyboard or touch controls, Google sign-in.
+- **Community and safety:** join the Discord server from the title screen and link your Discord account so friends can
+  find you; hide, block or report a player from their card.
 
 ## Minigames
 
