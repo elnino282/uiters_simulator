@@ -284,7 +284,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 | `GameShell` đã tách `OnlineScreensWiring`, `WardrobeWiring`, `ShellHudWiring` và `MinigamesWiring` | Tiếp tục tách phần vòng đời phòng / đổi level nếu shell phình thêm khi bổ sung tính năng |
 | `GameplayRoot` dài 214 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server chỉ kiểm sự kiện nhiệm vụ xảy ra gần mục tiêu (`ServerProgress.SPOTS`), không kiểm được cuộc trò chuyện có thật | Chấp nhận cho nhiệm vụ đầu. Điểm minigame vẫn do client báo; server chỉ kiểm giới hạn (PD-047): Ném bóng do server tự tính lại từ từng cú ném (PD-108; bot ngắm chuẩn đúng nhịp vẫn có thể); piano theo các nốt client đã gửi qua relay, đúng nhịp đồng hồ server |
-| Hiệu năng Web trên máy yếu (khoảng 12.000 node campus, 4.349 node ẩn) | Đo bản Web trên laptop yếu trước khi tối ưu |
+| Hiệu năng Web trên máy yếu và điện thoại: khởi động chặn luồng chính khoảng 1,2 s trên máy bàn và 4,8 s trên điện thoại giả lập; khoảng 12.000 node campus, 4.349 node ẩn | Đã làm (PERF-06): index SQLite theo người chơi, cache dài cho file phát hành, Paperdoll không ghi lại frame khi đứng yên, bản đồ M dựng sẵn (gói client bỏ JSON 4,7 MB), campus ẩn dưới màn đăng nhập. Các hướng còn lại chờ chủ dự án chọn (mục 12 bên dưới) |
 | Vị trí đặt trên bản đồ bị hiểu là thông tin thật về campus | Cờ provisional trong dữ liệu và `CAMPUS_REFERENCE.md` |
 
 ## Việc chờ chủ dự án
@@ -316,3 +316,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
 11. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.
+12. Hiệu năng (kiểm toán Phase 1), chưa làm: chia nhỏ bước nạp campus lúc khởi động (nên đo trên điện thoại thật
+    trước); SQLite chế độ WAL + `synchronous=NORMAL` (chỉ khi tick server giật lúc ghi; mất tối đa vài giao dịch cuối
+    nếu VPS mất điện; cần kiểm `backup.sh` với file `-wal`); giới hạn độ nét canvas trên điện thoại DPR 3 xuống 2; gộp
+    sheet Paperdoll (khi buổi chơi thử đông người cho thấy FPS tụt).

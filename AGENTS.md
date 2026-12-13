@@ -72,6 +72,7 @@ abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISI
   from the editor:
   - `game/scenes/campus/{CampusPixelArt,GatePixelArtDemo,Campus2DPrototype}.tscn` (their `scripts/campus/*_cli.gd`);
   - `game/scenes/campus/CampusGroundV02.tscn` (`scripts/campus/campus_ground_v02_cli.gd`, PD-031);
+  - `game/data/campus/campus_map_shapes.tres` (`scripts/campus/campus_map_cli.gd`, PERF-06);
   - `docs/campus/UIT_LANDMARKS.json`, `docs/campus/UIT_BLUEPRINT.png` (`python tools/build_uit_campus.py`);
   - `docs/art/ASSET_MANIFEST.json` (`python tools/art/build_asset_index.py`);
   - `game/assets/tiles/uit_campus_tileset_v01.tres`, `game/data/campus_3d/building_sprites.json` and the

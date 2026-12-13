@@ -15,7 +15,7 @@ MacBook (build)                         VPS computerscience (Ubuntu 24.04, 4 GB,
                                             data/status.json, data/maintenance.json  (the deploy's notice, §3)
 
 stack "uiters" (deploy/compose.yaml)
-  caddy  127.0.0.1:8080 ─┬─ /        static Web build (br/gzip precompressed, Cache-Control: no-cache + ETag)
+  caddy  127.0.0.1:8080 ─┬─ /        static Web build (br/gzip precompressed; no-cache + ETag, release files immutable)
                          ├─ /ws      reverse proxy -> server:9080 (WebSocket; a foreign Origin gets 403)
                          ├─ /api/auth/discord/callback -> server:9081 (HTTP, Discord linking, PD-105)
                          └─ /healthz
@@ -57,7 +57,9 @@ stack "uiters" (deploy/compose.yaml)
   Cloudflare overwrites on every request, read only from a private-range peer (the cloudflared container) in strict
   mode. `X-Forwarded-For`, whose left-most value a visitor can set, is not read. Without the header (staging over the
   SSH tunnel) it is the peer address.
-- **Response headers of the static site:** `Cache-Control: no-cache`, `X-Content-Type-Options: nosniff`,
+- **Response headers of the static site:** `Cache-Control: no-cache`, except the release files `index.<version>.wasm`,
+  `.pck` and `.js…` (§3), which never change under their name: `public, max-age=31536000, immutable` (PERF-06, so a
+  reload reads them from the browser's disk cache); `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: frame-ancestors 'none'`,
   `X-Frame-Options: DENY`, `Strict-Transport-Security: max-age=31536000` (browsers ignore it on plain-HTTP staging),
   `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()` (the game uses fullscreen, the clipboard,
@@ -172,8 +174,8 @@ routes `uiters.vinci-048.tech` → `http://caddy:80` (anything else → 404); DN
 the tunnel. The token is only in `~/apps/uiters/.env` on the VPS.
 
 **Edge cache.** Cache rule "uiters: cache Godot web build files at the edge" caches `.wasm/.pck/.js/.png` of
-`uiters.vinci-048.tech` for 30 days at Cloudflare (browsers still revalidate: origin `no-cache` + strong ETag → 304
-from the edge); `index.html` and `/ws` are not cached. The files `index.html` loads carry the release in their names (§3),
+`uiters.vinci-048.tech` for 30 days at Cloudflare (browsers revalidate `index.html` and the unversioned files: origin
+`no-cache` + strong ETag → 304 from the edge; the versioned release files they keep, `immutable`); `index.html` and `/ws` are not cached. The files `index.html` loads carry the release in their names (§3),
 so the purge is no longer needed for players to get a new release; `activate.sh` and `rollback.sh` still purge the zone
 cache after a healthy switch, to drop the old copies, using `CF_ZONE_ID` and `CF_PURGE_TOKEN` (API token
 `uiters-vps-cache-purge`: Zone → Cache Purge on `vinci-048.tech` only) from `.env`. Without them the purge is skipped
