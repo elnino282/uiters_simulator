@@ -133,6 +133,8 @@ disabled, so its bodies and areas leave physics and its canvas layers hide; its 
 room and its RPC paths survive. Other levels are freed when left. A full-screen minigame (basketball, head football,
 badminton, pool, table tennis; not the piano or the classroom, which show their room) covers the current level the
 same way while it is open (`LevelHost.cover()`, from `MinigamesWiring` on `ModeController.mode_changed`, PERF-02).
+The login screen, which hides the whole view, covers it too (`GameShell`, `LevelHost.COVER_LOGIN`, also re-applied
+after a level loads; PERF-06). The level shows again only when nothing covers it; a level change clears every cover.
 
 **Shared interiors (PD-050).** `data/net/shared_levels.tres` (`SharedLevels`) lists the interiors whose players see
 each other, with each level's walkable box and entry point. Inside one, the client keeps sending positions in the
@@ -442,6 +444,10 @@ line (`ShootoutResult.challenge_line`).
 created, expiry, `replaced_by`), `piano_letters`, `discord_links` (one per player, `discord_user_id` UNIQUE, written by UPSERT; PD-105),
 `discord_role_sync` (Huy hiệu Discord: a sealed refresh token per opted-in player, what was last sent; PD-107). Multi-row writes go through `transaction()`.
 `open()` turns on `PRAGMA secure_delete`, so deleted rows (a deleted account's name and student number) are overwritten in the file.
+Besides the per-game indexes of `scores` (`scores_by_game`, `scores_by_song`), `open()` keeps per-player lookup indexes
+(PERF-06): `scores_by_player`, `sessions_by_player`, `sessions_by_replaced`, `friendships_by_a`, `friendships_by_b` and
+`match_players_by_player`, so a player's rounds, sessions, friends and rated meetings are read without scanning a table
+(`auth_test` checks the query plans). Only indexes: the schema version does not change.
 A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock another connection holds; a
 round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05).
 
@@ -470,6 +476,7 @@ Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_t
 | `GatePixelArtDemo.tscn` | `gate_demo_cli.gd` (`GateDemoBuilder`) | Phase 03 gate demo, build input |
 | `CampusPixelArt.tscn` | `campus_pixel_cli.gd` (`CampusPixelBuilder`) | the full pixel-art campus |
 | `CampusGroundV02.tscn` | `campus_ground_v02_cli.gd` | display-only polygon ground overlay (PD-031) |
+| `data/campus/campus_map_shapes.tres` | `campus_map_cli.gd` | the campus map's triangles and names (`CampusMapShapes`, PERF-06) |
 
 Each CLI has a read-only check (`-- --check`, or `-- --dry-run` for the re-import) that CI runs. Inputs are the
 hash-pinned Phase 01 export in `data/campus_3d/` and `gate_demo_conversion.tres`. The tileset, building sprite data and
@@ -547,6 +554,7 @@ of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; do
 `WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
 catalog's key ramps. A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
+The layers' frame and z order are set only when the shown sheet frame changes, not every frame (PERF-06).
 The local `Player` (`scenes/player/player.tscn`) has a 12x8 collision strip at the feet (-1 to +7 below the origin, GF-08). It is Y-sorted by
 its origin, 7 px above the feet: the strip reaches 1 px above the origin, so a player stopped against an object from
 the south keeps its origin below the object's lower edge (its sort line) and is drawn in front of it
@@ -843,7 +851,8 @@ classroom's `cl_answer_*` share 1–4). On a computer the bar shows each key bef
 Settings are saved on the device only (`LocalSettings`), at each change. Inside a building the map is the campus's:
 the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
 the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
-the open tab and a toast says why. `CampusPixelMap` draws its building names as tags and
+the open tab and a toast says why. `CampusPixelMap` draws its shapes from `CampusMapShapes` (baked from the layout
+export, one mesh; the client packs leave the 4.7 MB layout JSON out, PERF-06), its building names as tags and
 gate names beside their dots, kept inside the panel and clear of the player's pin, play spots, and each other
 (`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` (pointed at, or focused from the keyboard) marks that place
 (`place_focused`): a building's or a gate's tag, else the place's location anchor (`MenuWiring.place_positions`).

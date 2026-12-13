@@ -70,7 +70,13 @@
 		root * /srv
 		# Revalidate every load (ETag -> 304): index.html names this release's files (index.<version>.wasm…,
 		# deploy/version_web.sh), so a reload gets the new client.
-		header Cache-Control "no-cache"
+		# PERF-06: those release files never change under their name, so a browser keeps them a year without asking
+		# again (a reload then reads the 15 MB of engine and pack from its disk cache). Everything else, index.html
+		# first, still revalidates.
+		@release_file path_regexp ^/index\.[^/]+\.(wasm|pck|js)$
+		@other_file not path_regexp ^/index\.[^/]+\.(wasm|pck|js)$
+		header @release_file Cache-Control "public, max-age=31536000, immutable"
+		header @other_file Cache-Control "no-cache"
 		header X-Content-Type-Options "nosniff"
 		header Referrer-Policy "strict-origin-when-cross-origin"
 		# SEC-M10. Only frame-ancestors for now: a full CSP needs 'unsafe-eval' (Godot's JavaScriptBridge.eval) and Google

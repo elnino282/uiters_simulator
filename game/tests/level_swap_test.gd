@@ -8,6 +8,8 @@ extends SceneTreeTest
 ## player before any physics tick (in by the back door, out by the front one).
 ## PERF-02: a full-screen minigame (basketball) hides and stops the level under it, its NetLobby and the NetClient still
 ## processing, and closing it shows and runs the level again; the piano leaves the level on show.
+## PERF-06: the login screen covers the level the same way, and with a minigame over it too the level shows again only
+## when neither covers it.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const INTERIOR := "res://scenes/levels/toa_a/toa_a_f1.tscn"
@@ -26,6 +28,7 @@ func run_tests() -> void:
 	host = game.level_host
 	_test_definitions()
 	await _test_minigame_cover()
+	await _test_login_cover()
 	await _test_round_trip()
 	await _test_camera_on_arrival()
 	check(true, "Ran to the end")
@@ -67,6 +70,20 @@ func _test_minigame_cover() -> void:
 	else:
 		check(false, "The piano opens")
 
+
+
+func _test_login_cover() -> void:
+	var campus := host.current as CanvasItem
+	check(not game.login_screen.visible and not host.is_covered(), "Nothing covers the campus at first")
+	game.login_screen.show()
+	await ticks(1)
+	check(host.is_covered() and not campus.visible and not campus.can_process(), "The login screen covers the campus (PERF-06)")
+	host.cover(true)
+	game.login_screen.hide()
+	await ticks(1)
+	check(host.is_covered() and not campus.visible, "A minigame still over it keeps it covered when the login screen closes")
+	host.cover(false)
+	check(not host.is_covered() and campus.visible and campus.can_process(), "and it shows and runs again once neither covers it")
 
 func _connections(sig: Signal) -> int:
 	return sig.get_connections().size()

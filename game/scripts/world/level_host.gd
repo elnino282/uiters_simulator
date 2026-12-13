@@ -9,12 +9,17 @@ extends Node
 ## The cached level lends its map (away_map): inside a building the campus map still opens, its pin where the
 ## player left the campus (owner, 2026-12-08).
 ## A full-screen minigame covers the current level (cover(), PERF-02): it is hidden and stopped the same way until the
-## game closes.
+## game closes. The login screen, which hides the whole view, covers it too (COVER_LOGIN, PERF-06); the level stays
+## covered while anything covers it.
 
 signal level_loaded(facade: LevelFacade)
 
 ## Every level root has its facade as a direct child with this name.
 const FACADE_NAME := ^"LevelFacade"
+
+## What covers the level: a full-screen minigame (the default) or the login screen.
+const COVER_MINIGAME := &"minigame"
+const COVER_LOGIN := &"login"
 
 ## The levels enter() can go to.
 @export var levels: Array[LevelDefinition] = []
@@ -27,10 +32,12 @@ var _hidden_layers: Array[CanvasLayer] = []
 ## The current level while a full-screen minigame covers it, and its canvas layers that were visible.
 var _covered: Node = null
 var _covered_layers: Array[CanvasLayer] = []
+## What covers the level now (COVER_MINIGAME, COVER_LOGIN).
+var _covers: Dictionary[StringName, bool] = {}
 
 
 func load_level(scene: PackedScene) -> LevelFacade:
-	cover(false)
+	_uncover_all()
 	for level in [current, cached]:
 		if level != null:
 			_free(level)
@@ -46,7 +53,7 @@ func enter(level_id: StringName, spawn_id: StringName) -> LevelFacade:
 	if definition == null:
 		push_error("LevelHost: unknown level '%s'" % level_id)
 		return null
-	cover(false)
+	_uncover_all()
 	var target: Node = null
 	if cached != null and _id_of(cached) == level_id:
 		target = cached
@@ -85,17 +92,26 @@ func away_map() -> CampusPixelMap:
 	return cached_facade.campus_map if cached_facade != null else null
 
 
-## A full-screen minigame opened over the current level (true) or closed (false). The level is hidden and stopped as
-## a cached one is, so it is neither drawn nor run under the game (PERF-02); its NetLobby, set to process on its own,
-## and the shell's NetClient keep running.
-func cover(on: bool) -> void:
-	if on and _covered == null and current != null:
+## A full-screen minigame (or what `by` names) opened over the current level (true) or closed (false). While anything
+## covers it, the level is hidden and stopped as a cached one is, so it is neither drawn nor run under the screen
+## (PERF-02); its NetLobby, set to process on its own, and the shell's NetClient keep running.
+func cover(on: bool, by: StringName = COVER_MINIGAME) -> void:
+	if on:
+		_covers[by] = true
+	else:
+		_covers.erase(by)
+	if not _covers.is_empty() and _covered == null and current != null:
 		_covered = current
 		_stop(current, _covered_layers)
-	elif not on and _covered != null:
+	elif _covers.is_empty() and _covered != null:
 		if is_instance_valid(_covered):
 			_resume(_covered, _covered_layers)
 		_covered = null
+
+
+## Whether something covers the current level now.
+func is_covered() -> bool:
+	return _covered != null
 
 
 func find_level(level_id: StringName) -> LevelDefinition:
@@ -122,6 +138,13 @@ func _arrive() -> LevelFacade:
 func _id_of(level: Node) -> StringName:
 	var level_facade := level.get_node_or_null(FACADE_NAME) as LevelFacade
 	return level_facade.level_id if level_facade != null else &""
+
+
+## A level change shows the level again, whatever covered it: the screens that covered it cover the new one only if
+## they say so again.
+func _uncover_all() -> void:
+	_covers.clear()
+	cover(false)
 
 
 func _free(level: Node) -> void:

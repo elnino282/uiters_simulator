@@ -174,3 +174,4 @@ suite | 3 | --fixed-fps 60 --script res://tests/campus_pixel_art_test.gd | Full 
 check | 2 | --script res://scripts/campus/campus_pixel_cli.gd -- --check | Full campus scene is up to date
 suite | 2 | --fixed-fps 60 --script res://tests/campus_ground_v02_test.gd | Ground v02 overlay (main scene)
 check | 1 | --script res://scripts/campus/campus_ground_v02_cli.gd -- --check | Ground v02 overlay is up to date
+check | 1 | --script res://scripts/campus/campus_map_cli.gd -- --check | Campus map shapes are up to date (PERF-06)
