@@ -2,9 +2,7 @@ name: Repository and asset validation
 # The Python checks. By hand only, as a spare: CircleCI runs these checks (docs/TESTING_STRATEGY.md).
 on:
   workflow_dispatch:
-permissions:
-  contents: read
-  checks: read
+permissions: {}
 concurrency:
   # A newer push to a pull request cancels the older run. Every commit of main keeps its own run: a later merge may be
   # skipped (documentation), so it must not cancel an earlier one.
@@ -13,6 +11,9 @@ concurrency:
 jobs:
   assets:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: read
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

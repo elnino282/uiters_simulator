@@ -5,7 +5,8 @@
 # keeps the folder as a CI artifact. Env: GODOT (the Godot 4.7.2 editor with its 4.7.2 export templates installed).
 # Writes <stage>/web (index.html and index.<version>.wasm/.pck/.js…, deploy/version_web.sh; their .gz and, with brotli
 # installed, .br; opening/logo.png; privacy.html, credits.html; VERSION), <stage>/server (uiters_server.x86_64 and
-# .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
+# .pck), <stage>/deploy (compose.yaml, Caddyfile and remote/*.sh, which deploy/ship.sh runs on the VPS) and
+# <stage>/VERSION. See docs/DEPLOYMENT.md.
 set -euo pipefail
 
 stage="${1:?usage: deploy/build.sh <stage_dir> <version>}"
@@ -16,7 +17,7 @@ GODOT="${GODOT:?set GODOT to the Godot 4.7.2 editor}"
 cd "$ROOT"
 # No release with a piano song whose rights are not verified (docs/PIANO.md §3).
 "$(command -v python3 || command -v python)" tools/music_rights.py
-mkdir -p "$stage/web" "$stage/server"
+mkdir -p "$stage/web" "$stage/server" "$stage/deploy/remote"
 # The export cache follows a .tres file, not its script: a fix in a script alone would ship the old copy.
 rm -rf game/.godot/exported
 
@@ -44,6 +45,9 @@ for f in "$stage"/web/*.{wasm,pck,js,html}; do
 	gzip -9 -k -n "$f"
 	if command -v brotli >/dev/null; then brotli -q 11 -k "$f"; fi
 done
+# What the VPS runs to make this release live (deploy/ship.sh).
+cp deploy/compose.yaml deploy/Caddyfile "$stage/deploy/"
+cp deploy/remote/*.sh "$stage/deploy/remote/"
 echo "$ver" > "$stage/web/VERSION"
 echo "$ver" > "$stage/VERSION"
 du -sh "$stage/web" "$stage/server"

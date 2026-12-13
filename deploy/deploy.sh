@@ -11,7 +11,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-$HOME/Downloads/Godot.app/Contents/MacOS/Godot}"
 HOST="${UITERS_HOST:-vps}"
-REMOTE_DIR="apps/uiters"   # relative to the remote home
 
 skip_reason=""
 if [[ "${1:-}" == "--skip-ci" ]]; then
@@ -52,23 +51,12 @@ else
 fi
 ver="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)$suffix"
 stage="$ROOT/builds/release/$ver"
-mkdir -p "$stage/deploy/remote"
 echo "== release $ver"
 GODOT="$GODOT" bash "$ROOT/deploy/build.sh" "$stage" "$ver"
-cp deploy/compose.yaml deploy/Caddyfile "$stage/deploy/"
-cp deploy/remote/*.sh "$stage/deploy/remote/"
 echo "$ci" > "$stage/CI"
 
-echo "== upload to $HOST:~/$REMOTE_DIR/releases/$ver"
-# Start from a hard-linked copy of the live release so unchanged files (the 73 MB server binary) are neither
-# re-sent nor stored twice; rsync replaces changed files with new inodes, so the live release is untouched.
-# The Web files have the version in their names (deploy/version_web.sh): --fuzzy sends only the difference from the
-# live release's copy, which --delete-after keeps until the transfer is over.
-ssh "$HOST" "mkdir -p $REMOTE_DIR/releases && if [ -d $REMOTE_DIR/current/server ]; then cp -al $REMOTE_DIR/current/. $REMOTE_DIR/releases/$ver; fi"
-rsync -a --checksum --fuzzy --delete-after "$stage/" "$HOST:$REMOTE_DIR/releases/$ver/"
-
-echo "== activate"
-ssh "$HOST" "bash $REMOTE_DIR/releases/$ver/deploy/remote/activate.sh $ver"
+# Upload and activate (auto-rollback on a failed health check), shared with .github/workflows/deploy.yml.
+UITERS_HOST="$HOST" bash "$ROOT/deploy/ship.sh" "$stage" "$ver"
 rm -rf "$stage"
 
 # Live and healthy (activate.sh exits non-zero on a failed health check or a rollback, which stops this script above).

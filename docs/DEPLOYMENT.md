@@ -102,7 +102,39 @@ are not verified ([PIANO.md](PIANO.md) §3). `deploy.sh` calls it before uploadi
 (`.github/workflows/build.yml`) runs the same script for every `v*` tag (or by hand from the Actions tab) and keeps the result as the artifact
 `uiters-<version>` for 3 days; it downloads the Godot editor and export templates and checks their SHA-512 on every run
 (no `actions/cache`, so no cache entry can stand in for them). On a pull request CI (`headless`) exports both packs, so an export problem shows up before the merge.
-Deploying is still `deploy/deploy.sh` from the Mac.
+CI's `web-export` job (`.github/workflows/ci.yml`) runs `deploy/build.sh` too, after every test passed: on each push to
+`main`, and on a pull request that can change the build. It keeps the release as the artifact `release` (a tar, so the
+server binary stays executable) for 3 days, with its `CI` file `passed: <commit> (GitHub Actions run <id>)`.
+
+### Deploy from GitHub Actions (`deploy.yml`)
+
+`deploy/deploy.sh` from the Mac works as before. In addition, `.github/workflows/deploy.yml` offers every `main` commit
+whose CI run passed to the GitHub environment `production`, which waits for a reviewer. Once approved it checks that the
+commit is still the tip of `main` (a newer one brings its own deploy) and that the artifact is the build of that commit,
+joins the tailnet, then runs `deploy/ship.sh` (the upload and `remote/activate.sh` of `deploy.sh`, below): player
+notice, DB backup, the server first and Caddy with the new Web build once the server is healthy, the health check, and
+the way back to the live release if it fails. A last check from outside (`/healthz`, the page and the served `VERSION`
+on the public site) runs `remote/rollback.sh` when it fails. It posts no Discord patch note (that needs the bot's token;
+`deploy.sh` still posts one). One deploy or rollback at a time; a run is never cancelled half-way.
+
+**One-time setup (owner).**
+1. Tailscale admin: an ACL tag `tag:ci` (owned by the owner) allowed to reach only the VPS on port 22, and an OAuth
+   client with the `auth_keys` scope for that tag. Runners join as ephemeral `tag:ci` nodes.
+2. VPS: a dedicated ed25519 key for CI in the deploy user's `~/.ssh/authorized_keys`, preferably prefixed with
+   `from="100.64.0.0/10"` (tailnet addresses only). Do not reuse the Mac's key.
+3. GitHub: Settings → Environments → New environment `production`: Required reviewers (the owner; tick "Prevent
+   self-review" only if someone else reviews), Deployment branches and tags → Selected → `main`. Add its environment
+   secrets: `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `VPS_SSH_HOST` (the VPS's tailnet name or 100.x address),
+   `VPS_SSH_USER`, `VPS_SSH_KEY` (the private key of step 2), `VPS_SSH_KNOWN_HOSTS` (`ssh-keyscan <host>` from the Mac,
+   checked against the VPS's own `/etc/ssh/ssh_host_*.pub`). Nothing of these is written in the repository.
+
+**Approve a deploy.** The run of the Deploy workflow shows "Waiting for review" (and GitHub e-mails the reviewers):
+open it → Review deployments → tick `production` → Approve and deploy (or Reject; a deploy that is never approved
+expires after 30 days and changes nothing).
+
+**Roll back by hand.** From the Mac: `deploy/ctl.sh rollback` (or `deploy/ctl.sh rollback <version>`; the five newest
+releases stay on the VPS, `deploy/ctl.sh status` lists them). From GitHub: Actions → Deploy → Run workflow, with
+`rollback_to` empty (the release before the live one) or a release name; it waits for the same approval.
 
 ## 2. One-time setup
 
@@ -133,10 +165,10 @@ the repository's owner count, a `ci/circleci: …` one only with an `https://app
 each context decides), uncommitted work and a `game/override.cfg` →
 checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → renames the files the page loads to
 `index.<ver>.wasm/.pck/.js…` and points `index.html` at them (`deploy/version_web.sh`, OPS-01) → precompresses
-`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html` and the credits page `game/web/credits.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
-`skipped: <why>`, shown by `deploy/ctl.sh status`) → makes a
+`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html` and the credits page `game/web/credits.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release (all of this is `deploy/build.sh`), and writes its `CI` file (`passed: <commit>` or
+`skipped: <why>`, shown by `deploy/ctl.sh status`) → `deploy/ship.sh` (shared with `deploy.yml`) makes a
 hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel; `--fuzzy` sends a renamed
-Web file as its difference from the live one) → runs `remote/activate.sh`: the players' notice (below), DB backup, switch `current`, `docker compose up -d --force-recreate --no-deps server caddy` (cloudflared keeps running, so the tunnel is not cut; a second `up -d` starts only what is not running), then a health check
+Web file as its difference from the live one) → runs `remote/activate.sh`: the players' notice (below), DB backup, switch `current`, `docker compose up -d --force-recreate --no-deps server`, and once the new server is healthy the same for `caddy`, which serves the new Web build (until then the old Caddy keeps serving the old one, so a client never meets an older server; cloudflared keeps running, so the tunnel is not cut; a last `up -d` starts only what is not running), then a health check
 (both containers healthy, `/healthz`, `index.html`, served `VERSION` equals the new version, WebSocket 101 on `/ws`).
 If `docker compose` or the check fails it starts the previous release again and exits non-zero
 (`tests/test_deploy_activate.py`, Linux only). It keeps the newest 5 releases and 20

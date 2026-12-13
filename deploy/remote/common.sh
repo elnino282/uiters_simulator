@@ -77,15 +77,18 @@ switch_to() {
 	log "current -> $ver"
 }
 
-# Switch, recreate the server and Caddy and check them. Not left to `set -e`: a Compose error must reach the caller's way
-# back too. cloudflared keeps running (NET-08): recreating it too dropped every player's tunnel connection and added
-# its own reconnect to the outage. The second `up` only starts what is not running (cloudflared on a first deploy, when
-# COMPOSE_PROFILES has "public") or what changed. The outage, from stopping the old server to a healthy new one, is
-# logged.
+# Switch, recreate the server, then Caddy (which serves the Web files) once the new server is healthy, and check them:
+# the old Caddy keeps serving the old Web build until the server it must match is up. Not left to `set -e`: a Compose
+# error must reach the caller's way back too. cloudflared keeps running (NET-08): recreating it too dropped every
+# player's tunnel connection and added its own reconnect to the outage. The last `up` only starts what is not running
+# (cloudflared on a first deploy, when COMPOSE_PROFILES has "public") or what changed. The outage, from stopping the old
+# server to a healthy new one, is logged.
 bring_up() {
 	local started=$SECONDS
 	switch_to "$1"
-	compose up -d --force-recreate --no-deps server caddy || { log "docker compose up failed for $1"; return 1; }
+	compose up -d --force-recreate --no-deps server || { log "docker compose up failed for $1"; return 1; }
+	wait_healthy server || { log "server is $(container_health server)"; return 1; }
+	compose up -d --force-recreate --no-deps caddy || { log "docker compose up failed for $1"; return 1; }
 	compose up -d --remove-orphans || { log "docker compose up failed for $1"; return 1; }
 	check_health "$1" || return 1
 	log "outage: $((SECONDS - started))s from stopping the server to $1 healthy"
@@ -130,15 +133,24 @@ status_fresh() {
 	[[ -n "$at" ]] && (($(date +%s) - at <= 20))
 }
 
+# Waits up to 60 seconds for these services' containers to be healthy; fails when one is not.
+wait_healthy() {
+	local service ok
+	for _ in $(seq 1 60); do
+		ok=1
+		for service in "$@"; do
+			[[ "$(container_health "$service")" == healthy ]] || { ok=0; break; }
+		done
+		((ok)) && return 0
+		sleep 1
+	done
+	return 1
+}
+
 # Healthy containers, /healthz, the page, the served VERSION and a WebSocket upgrade on /ws.
 check_health() {
 	local ver="$1"
-	for _ in $(seq 1 60); do
-		if [[ "$(container_health server)" == healthy && "$(container_health caddy)" == healthy ]]; then
-			break
-		fi
-		sleep 1
-	done
+	wait_healthy server caddy || true
 	[[ "$(container_health server)" == healthy ]] || { log "server is $(container_health server)"; return 1; }
 	[[ "$(container_health caddy)" == healthy ]] || { log "caddy is $(container_health caddy)"; return 1; }
 	local base="http://127.0.0.1:$HTTP_PORT"
