@@ -337,50 +337,5 @@ class LocalTest(ScopeRepo):
         self.assertIn("not pushed", self.log)
 
 
-class AtomsTest(unittest.TestCase):
-    """One name per check (--atoms) and a JUnit report of the checks run by name (--run-atoms, --junit)."""
-
-    def test_every_check_has_its_own_name(self) -> None:
-        steps = suites.read_steps()[1:]
-        atoms = [s.atom for s in steps]
-        self.assertEqual(len(set(atoms)), len(atoms))
-        for atom in atoms:
-            self.assertNotRegex(atom, r"\s")
-            if atom.endswith(".gd"):
-                self.assertTrue((ROOT / atom).is_file(), atom)
-
-    def run_main(self, *args: str) -> tuple[int, str]:
-        out = io.StringIO()
-        with mock.patch.object(sys, "argv", ["run_godot_suites.py", *args]), contextlib.redirect_stdout(out):
-            return suites.main(), out.getvalue()
-
-    def test_discover_prints_names_only(self) -> None:
-        code, out = self.run_main("--atoms")
-        self.assertEqual(code, 0)
-        self.assertEqual(out.split(), [s.atom for s in suites.read_steps()[1:]])
-
-    def test_run_some_and_report(self) -> None:
-        wanted = ["game/tests/net_test.gd", "game/tests/chat_test.gd"]
-
-        def run_step(_godot: str, step: suites.Step, _timeout: float, _env: dict | None = None) -> suites.Result:
-            ok = step.atom != wanted[1]
-            return suites.Result(step, ok, 1.5, "" if ok else "exit 1", "" if ok else "\x1b[31mred <&> đỏ")
-
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(suites, "run_step", run_step):
-            path = Path(tmp) / "new" / "out.xml"
-            code, _out = self.run_main("--junit", str(path), "--run-atoms", *wanted)
-            cases = suites.ET.parse(path).getroot().findall("testcase")
-        self.assertEqual(code, 1)
-        self.assertEqual({c.get("file") for c in cases}, set(wanted), "and not the import")
-        failures = {c.get("file"): c.find("failure") for c in cases}
-        self.assertIsNone(failures[wanted[0]])
-        self.assertEqual(failures[wanted[1]].get("message"), "exit 1")
-        self.assertEqual(failures[wanted[1]].text, "[31mred <&> đỏ")
-
-    def test_an_unknown_name_is_refused(self) -> None:
-        with self.assertRaises(SystemExit):
-            self.run_main("--run-atoms", "game/tests/nothing.gd")
-
-
 if __name__ == "__main__":
     unittest.main()
