@@ -55,6 +55,8 @@ func place_player(spawn_id: StringName) -> bool:
 	if marker == null:
 		push_error("LevelFacade: %s has no spawn '%s'" % [level_id, spawn_id])
 		return false
+	if bench_seats != null:
+		bench_seats.stand()
 	player.global_position = marker.global_position
 	player.reset_physics_interpolation()
 	player.velocity = Vector2.ZERO

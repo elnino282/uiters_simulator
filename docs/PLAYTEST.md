@@ -125,6 +125,19 @@ Từ audit 24/11, người chơi điều khiển bằng script đơn giản, ch�
 
 Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 
+## Chơi thử lối vào Tòa A và chỗ ngồi
+
+1. Từ đường phía nam, đi theo lối chéo lên Tòa A rồi quay lại. Quan sát ở cả hai chiều xem có tán cây nào che
+   ghế, biển hay nhân vật. Thử hai đầu của năm ghế trước sảnh và ba ghế dọc lối đi.
+2. Nhấn **E** hoặc chạm **Ngồi**. Khi ngồi, lời nhắc biến mất. Dùng phím hoặc cần điều khiển để đứng dậy.
+   Thử ghế bành ở Tòa A tầng 1, bàn tự học tầng 2 và bàn ở Tòa B tầng 1. Ghế đàn vẫn dành cho piano.
+3. Ở Tòa C, thử ghế sát mép sân trong và bàn ở các tầng. Nhân vật phải đứng dậy phía hành lang, đi tiếp được.
+   Vào CLC để kiểm tra ghế lớp vẫn dùng luật của buổi học.
+4. Dùng hai tài khoản cùng phòng chọn một chỗ cùng lúc. Một người ngồi, người kia thấy thông báo và có thể
+   ngồi bên cạnh. Trò chuyện rồi thử Đi nhanh, đổi tầng và kết nối lại. Chỗ cũ phải trống.
+5. Ngồi đúng một vị trí ở hai tầng khác nhau của Tòa C (tầng 2 và 3). Cả hai đều ngồi được. Khi gặp lại trên
+   cùng tầng, kiểm tra tư thế, tên và thời gian hiện bong bóng trò chuyện.
+
 ## Chơi thử sân khấu Tòa B
 
 Vào campus, mở bản đồ bằng **M** để tìm Tòa B. Theo lối lát đá dọc hông đông tòa nhà để vào thẳng vòng đi bộ

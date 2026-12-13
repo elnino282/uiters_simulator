@@ -440,9 +440,15 @@ Server and Web build must both carry `NetProtocol.VERSION` 18 (the room's third 
 
 ## 10. Bench seats (PD-087)
 
-1. Two windows in the room UIT; both walk to a bench (Tòa B, C or E). Window 1 presses **E** on "Ngồi": window 2 sees
-   window 1's player sit. Window 2 sits on the other seat; their bubbles now stay twice as long.
-2. A move key gets up; going into a building gets up too.
+Run both clients and the local server on protocol 27. An older build must prompt for a reload during the handshake.
+
+1. In UIT, walk both players to the same end of a bench in front of Tòa A. Press **E** or tap “Ngồi” together.
+   Exactly one player sits. The other receives a notice and can sit at the other end. Chat and check both bubbles.
+2. Move while waiting for a reply. A late grant must leave the player standing and the slot available.
+3. Try the same study desk on floors 2 and 3 of Tòa C. Both players can sit at the same coordinates independently.
+   Return to the same floor and sit side by side. Both clients should show the same poses and longer bubbles.
+4. Move, travel, switch rooms and disconnect in turn. Another player can take the released place. Rejoining
+   must leave the player standing outside the furniture. Repeat at the same seat in two separate rooms.
 
 ## 11. Remembered login, Đổi phòng and Đăng xuất (PD-088)
 
@@ -507,6 +513,6 @@ Troubleshooting:
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 26 (PD-082): reload the page |
+| The game asks to reload for a new version | An older Web build against protocol 27 (PD-082): reload the page |
 | No Huy hiệu Discord row | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | Bật ends on "Đường dẫn liên kết không hợp lệ" with `error=invalid_scope` in the address | The `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

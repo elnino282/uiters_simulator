@@ -241,6 +241,16 @@ func _test_grass_plot_tree_placement(trees: Node2D) -> void:
 	for row in trees.get_children():
 		for tree in row.get_children():
 			points.append((tree as Node2D).global_position)
+	var rows := points.size()
+	for node in landscape.get_node("Lawns").get_children():
+		if String(node.name).begins_with("Tree"):
+			points.append((node as Node2D).global_position)
+	for node in main.get_node("World/ToaAForecourt").get_children():
+		if String(node.name).begins_with("Lawn"):
+			points.append((node as Node2D).global_position)
+		elif node is PropRow and String(node.name).contains("Trees"):
+			for tree in node.get_children():
+				points.append((tree as Node2D).global_position)
 	var off_grass := PackedStringArray()
 	var too_close := PackedStringArray()
 	var forecourt := main.get_node("ToaAForecourtGround")
@@ -264,11 +274,9 @@ func _test_grass_plot_tree_placement(trees: Node2D) -> void:
 				off_grass.append(str(at))
 				break
 		for j in range(i + 1, points.size()):
-			if point.distance_to(points[j]) < GRASS_ROW_GAP:
+			var minimum := GRASS_ROW_GAP if j < rows else GRASS_ROW_TO_TREE_GAP
+			if point.distance_to(points[j]) < minimum:
 				too_close.append("%s / %s" % [point, points[j]])
-		for node in landscape.get_node("Lawns").get_children():
-			if String(node.name).begins_with("Tree") and point.distance_to((node as Node2D).global_position) < GRASS_ROW_TO_TREE_GAP:
-				too_close.append("%s / %s" % [point, node.name])
 	check(off_grass.is_empty(), "Grass plot tree footprints keep off visible paving and courts (%s)" % [off_grass])
 	check(too_close.is_empty(), "Grass plot trees do not crowd each other or existing trees (%s)" % [too_close])
 

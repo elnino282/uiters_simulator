@@ -11,8 +11,9 @@ signal position_submitted(peer_id: int, where: Vector2)
 signal chat_submitted(peer_id: int, text: String, id: int)
 ## Server side: a member went into another level ("" is the campus; G5, PD-050).
 signal level_submitted(peer_id: int, level_id: StringName)
-## Server side: a member sat on a campus bench or got up (chat audit P2-3).
-signal bench_submitted(peer_id: int, on: bool)
+## An empty seat ID releases the corresponding claim, including an in-flight request.
+signal bench_submitted(peer_id: int, id: String, request: int)
+signal bench_answered(request: int, error: String)
 ## Server side: a member's piano play started or continues (`playing`) at song time `at_ms`, or stopped (G7).
 signal piano_session_submitted(peer_id: int, playing: bool, at_ms: int, song_key: String)
 ## Server side: a member sounded piano notes: [t_ms, midi, t_ms, midi, …].
@@ -67,15 +68,23 @@ func _submit_level(level_id: String) -> void:
 		level_submitted.emit(multiplayer.get_remote_sender_id(), StringName(level_id))
 
 
-## Client side: the local player sat on a bench or got up.
-func send_bench(on: bool) -> void:
-	_submit_bench.rpc_id(1, on)
+func send_bench(id: String, request: int) -> void:
+	_submit_bench.rpc_id(1, id, request)
+
+
+func answer_bench(peer_id: int, request: int, error: String) -> void:
+	_bench_answer.rpc_id(peer_id, request, error)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _submit_bench(on: bool) -> void:
+func _submit_bench(id: String, request: int) -> void:
 	if multiplayer.is_server():
-		bench_submitted.emit(multiplayer.get_remote_sender_id(), on)
+		bench_submitted.emit(multiplayer.get_remote_sender_id(), id, request)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _bench_answer(request: int, error: String) -> void:
+	bench_answered.emit(request, error)
 
 
 ## Server side: the replicated node of `peer_id`, or null.

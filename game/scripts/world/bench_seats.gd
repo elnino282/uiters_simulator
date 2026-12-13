@@ -1,16 +1,12 @@
 class_name BenchSeats
 extends Node
-## Seats on the campus benches (chat audit P2-3): two per bench, each an Interactable "Ngồi" (no hint icon, the [E]
-## prompt shows). Pressing it sits the player on the bench, facing the camera; any move key gets the player up in
-## front of the bench. A seat someone else sits on (`occupied`, set by the shell from the room's members) is left alone.
-## The level's LevelFacade exposes it; the shell sends `seated_changed` to the server so the others see the player sit.
+## Free seating in a level. Offline play is immediate. Online, wait for the
+## matching server receipt and cancel it if the player moves before it arrives.
 
 signal seated_changed(on: bool)
+signal release_requested(request: int)
+signal refused(message: String)
 
-## Seats from a bench's origin (its footprint's centre line), and where the player stands up.
-const SEAT_OFFSETS: Array[Vector2] = [Vector2(-6, -2), Vector2(6, -2)]
-const STAND_OFFSET := Vector2(0, 10)
-## The drawing sits this much above the body (on the bench's seat).
 const RAISE := 4.0
 const PROMPT := "Ngồi"
 const SEAT_ID := &"bench_seat"
@@ -18,24 +14,35 @@ const SEAT_RADIUS := 6.0
 
 @export var benches: Array[Node2D] = []
 @export var player: Player
-## Whether another player sits at a seat's position (Callable(Vector2) -> bool).
-var occupied: Callable = func(_at: Vector2) -> bool: return false
+@export var level: StringName
+@export var bench_row: PropRow
+
+## Returns a positive request number online, zero when playing offline.
+var request_seat: Callable
+var _request: int = 0
+var _pending: Interactable
 var _seated: bool = false
 var _stand: Vector2 = Vector2.ZERO
+var _ids: Dictionary[Interactable, String] = {}
 
 
 func _ready() -> void:
+	if bench_row != null:
+		for item in bench_row.get_children():
+			benches.append(item as Node2D)
 	for bench in benches:
 		if bench == null:
 			continue
-		for offset in SEAT_OFFSETS:
+		var key := BenchPlaces.key(level, bench)
+		for slot in BenchPlaces.slots(key).size():
 			var seat := Interactable.new()
-			seat.name = "Seat%d" % SEAT_OFFSETS.find(offset)
+			seat.name = "Seat%d" % slot
+			_ids[seat] = "%s.%d" % [key, slot]
 			seat.subject_id = SEAT_ID
 			seat.prompt = PROMPT
 			seat.show_hint = false
 			seat.marker_height = 12.0
-			seat.position = offset
+			seat.position = BenchPlaces.offset(key, slot)
 			var shape := CollisionShape2D.new()
 			shape.shape = CircleShape2D.new()
 			(shape.shape as CircleShape2D).radius = SEAT_RADIUS
@@ -48,36 +55,59 @@ func is_seated() -> bool:
 	return _seated
 
 
-## The seats made on the benches (tests, the shell).
 func seats() -> Array[Interactable]:
-	var out: Array[Interactable] = []
-	for bench in benches:
-		if bench != null:
-			for child in bench.get_children():
-				if child is Interactable and (child as Interactable).subject_id == SEAT_ID:
-					out.append(child)
-	return out
+	return _ids.keys()
 
 
-## Sits the player on `seat` (what pressing [E] there does).
+func seat_id(seat: Interactable) -> String:
+	return _ids.get(seat, "")
+
+
 func sit(seat: Interactable) -> bool:
-	if player == null or _seated or player.is_sitting() or bool(occupied.call(seat.global_position)):
+	if not _ids.has(seat) or _pending != null or player == null or _seated or player.is_sitting():
 		return false
-	_stand = seat.global_position + STAND_OFFSET
-	player.sit_at(seat.global_position, RAISE)
-	player.paperdoll().set_facing(&"down")
-	_seated = true
-	seated_changed.emit(true)
+	_pending = seat
+	_request = int(request_seat.call(_ids[seat])) if request_seat.is_valid() else 0
+	if _request == 0:
+		confirm(0, "")
 	return true
 
 
-## Gets the player up in front of the bench.
-func stand() -> void:
-	if not _seated:
+func confirm(request: int, error: String) -> void:
+	if request != _request or _pending == null:
 		return
-	_seated = false
-	player.stand_up(_stand)
-	seated_changed.emit(false)
+	if not error.is_empty():
+		_pending = null
+		_request = 0
+		refused.emit(error)
+		return
+	if request != 0 and (not player.controls_enabled or player.is_sitting() \
+			or player.global_position.distance_to(_pending.global_position) > BenchPlaces.REACH):
+		stand()
+		return
+	var seat := _pending
+	_pending = null
+	var id := _ids[seat]
+	_stand = seat.global_position + BenchPlaces.stand_offset(id)
+	player.sit_at(seat.global_position, RAISE)
+	player.paperdoll().set_facing(BenchPlaces.facing(id))
+	for target in _ids:
+		target.set_deferred(&"monitorable", false)
+	_seated = true
+	seated_changed.emit(true)
+
+
+func stand() -> void:
+	_pending = null
+	if _request != 0:
+		release_requested.emit(_request)
+		_request = 0
+	if _seated:
+		for target in _ids:
+			target.set_deferred(&"monitorable", true)
+		_seated = false
+		player.stand_up(_stand)
+		seated_changed.emit(false)
 
 
 func _on_seat(actor: Node2D, seat: Interactable) -> void:
@@ -86,6 +116,6 @@ func _on_seat(actor: Node2D, seat: Interactable) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _seated and player.controls_enabled \
+	if (_seated or _pending != null) and player.controls_enabled \
 			and not Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down").is_zero_approx():
 		stand()

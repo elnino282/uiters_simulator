@@ -13,7 +13,7 @@ extends Node2D
 ## campus.
 
 ## A chat bubble was shown (a proxy in a shared interior repeats it).
-signal said(text: String)
+signal said(text: String, scale: float)
 signal clapped
 
 ## How far behind the newest snapshot the client draws (seconds): three send intervals, so a late or merged
@@ -67,10 +67,16 @@ const MAX_SNAPSHOTS := 16
 var away: bool:
 	get:
 		return level_id != &""
-## On a campus bench (chat audit P2-3): replicated; the drawing sits facing the camera, raised onto the seat.
-@export var on_bench: bool = false:
+## The seat identifies both the furniture and the slot. Only the server needs
+## the corresponding request number to ignore stale releases.
+var bench_request: int = 0
+var on_bench: bool:
+	get:
+		return not bench_id.is_empty()
+@export var bench_id: String = "":
 	set(value):
-		on_bench = value
+		bench_id = value
+		_snapshots.clear()
 		if is_node_ready():
 			_apply_bench()
 ## Client side only (not replicated): this player is playing the piano now (PianoListener); its proxy sits.
@@ -107,7 +113,7 @@ func _ready() -> void:
 ## Shows a chat bubble above the head, `scale` times as long (people seated together, P2-3).
 func say(text: String, scale: float = 1.0) -> void:
 	_overhead.say(text, scale)
-	said.emit(text)
+	said.emit(text, scale)
 
 
 ## Claps (PD-094): the hands over the head, and one raised.
@@ -147,6 +153,8 @@ func _process(delta: float) -> void:
 func present(at: float, delta: float) -> void:
 	var before := position
 	position = sample(at)
+	if on_bench:
+		return
 	var step := _walk.step(position - before, delta)
 	_sprite.update_motion(step, step / maxf(delta, 0.001))
 

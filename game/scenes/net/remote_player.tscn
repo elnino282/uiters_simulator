@@ -26,7 +26,7 @@ properties/5/replication_mode = 2
 properties/6/path = NodePath(".:year")
 properties/6/spawn = true
 properties/6/replication_mode = 2
-properties/7/path = NodePath(".:on_bench")
+properties/7/path = NodePath(".:bench_id")
 properties/7/spawn = true
 properties/7/replication_mode = 2
 

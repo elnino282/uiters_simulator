@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 26); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 27); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -45,8 +45,8 @@ Nhắn riêng (PD-086, PD-097): bấm Nhắn riêng ở tab Bạn bè hoặc tr�
 thẻ); bạn ở phòng nào cũng nhận được. Mỗi cuộc trò chuyện có tin, số chưa đọc và bản nháp riêng, giữ trong phiên chơi;
 tin phòng và tin riêng nằm chung một log (tin riêng ghi "(Riêng)"), tiền tố đầu dòng nhập ghi rõ đang gửi cho ai. Khung thu gọn không bao giờ hiện nội dung tin riêng. Tin chưa được máy chủ
 xác nhận nằm lại với nút Gửi lại. Tab Bạn bè có chấm đỏ khi có lời mời chờ, và Xóa bạn hỏi lại một lần.
-Ghế đá (PD-087): mỗi ghế đá trên campus có 2 chỗ, bấm E "Ngồi", di chuyển là đứng dậy; người khác thấy mình ngồi, và
-những người ngồi cạnh nhau có bong bóng chat lâu gấp đôi.
+Có 66 chỗ trên 33 ghế ngoài sân và 130 chỗ trong Tòa A, B, C (PD-087). Nhấn E hoặc chạm **Ngồi**, di chuyển để đứng dậy.
+Máy chủ giữ mỗi chỗ cho một người trong cùng phòng và cùng tầng. Người ngồi cạnh nhau thấy bong bóng trò chuyện lâu gấp đôi.
 Esc mở menu 6 tab (Thẻ SV, Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt; I mở thẳng Tủ đồ; khi menu mở, phím 1–6 đổi tab), không dừng game; cài đặt được lưu ngay khi đổi.
 Trong trận đối kháng (bóng rổ, bóng đá, cầu lông, bida, bóng bàn), Cài đặt ở bảng tạm dừng mở trang Cài đặt phủ lên trận
 (không có Đổi phòng, Đăng xuất, Xóa tài khoản; phím 1–6 không đổi tab); Esc hoặc Đóng thì về bảng tạm dừng.
@@ -95,9 +95,8 @@ cầu lông phía tây (mỗi bãi một sân); mỗi sân có biển tên ở m
 giờ Việt Nam, buổi và % khám phá (10 nơi); trong nhà, dưới giờ có thêm dòng tên tòa và tầng (vd. "Tòa C tầng 2", lấy
 từ `display_name` của level) để hẹn bạn đúng tầng. Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
 
-Các bãi cỏ phía bắc, tây, nam và đông có hàng cây thưa (cách nhau khoảng 64 px) và va chạm ngăn người chơi đi vào; mép tây nam đã mở rộng theo
-ranh giới được đánh dấu. Gốc cây và hàng chắn tránh đường, lối đi và sân thể thao. Kiểm tra bằng `landscape_test`,
-`campus_boundary_test`; vẫn cần chơi thử trực quan theo [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md).
+Các bãi cỏ bốn phía có hàng cây viền cách nhau khoảng 64 px và vùng chặn liên tục. Cây bên trong mọc thành cụm so le.
+Hai hàng cây dọc lối vào Tòa A thẳng hàng, chừa khoảng trống quanh ghế. Xem [hướng dẫn chơi thử](LANDSCAPE_PLAYTEST.md).
 
 **Tòa B.** Sân khấu mini trước Tòa B theo mặt bằng mô hình campus: vòng đi bộ, dải bậc cong nối vào chân tòa nhà,
 9 ghế đá ngồi được. Khi đi sau khối Tòa B, game mở ô sáng nhỏ viền dither quanh nhân vật (PD-073). Hai cửa vào tầng G
