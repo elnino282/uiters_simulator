@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" uid="uid://cd5j0daxm0c27" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" uid="uid://dg1i0fs82mii4" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_choice.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="Choice_pool"]
+script = ExtResource("3_choice")
+text = "Chơi bida"
+reply = PackedStringArray("Lên bàn bida tầng 2 làm một ván nè!")
+travel_to = &"pool"
+
+[sub_resource type="Resource" id="Choice_pingpong"]
+script = ExtResource("3_choice")
+text = "Chơi bóng bàn"
+reply = PackedStringArray("Lên bàn bóng bàn tầng 2 đánh thử nè!")
+travel_to = &"pingpong"
+
+[sub_resource type="Resource" id="Choice_later"]
+script = ExtResource("3_choice")
+text = "Để sau"
+reply = PackedStringArray("Ok! Cây đàn ở góc hộp gỗ cạnh quầy, qua đàn thử một bài nha.")
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("1_line")
+speaker = "Huy"
+text = "Làm một ván cho vui không em? Bida với bóng bàn ở ngay tầng 2."
+expression = &"happy"
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_pool"), SubResource("Choice_pingpong"), SubResource("Choice_later")])
+
+[resource]
+script = ExtResource("2_data")
+dialogue_id = &"first_play_offer"
+lines = Array[ExtResource("1_line")]([SubResource("Line_0")])

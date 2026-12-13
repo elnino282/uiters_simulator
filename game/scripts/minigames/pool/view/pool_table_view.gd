@@ -45,7 +45,8 @@ var aim: float = 0.0
 var pull: float = 0.0
 ## A ring around the cue ball: it may be picked up.
 var hand_ring: bool = false
-var reduced_motion: bool = false
+## A hit-stop holds the drawing (GameFeel): the balls stay where the last advance() put them.
+var frozen: bool = false
 var guide: PoolAimGuide
 var _from := PackedVector2Array()
 var _to := PackedVector2Array()
@@ -54,7 +55,6 @@ var _turns: Array[Basis] = []
 ## Balls on their way down a pocket: {ball, from, to, age}.
 var _drops: Array[Dictionary] = []
 var _paused: bool = false
-var _shake: int = 0
 var _home := Vector2.ZERO
 var _points := PackedVector2Array()
 var _colours := PackedColorArray()
@@ -120,20 +120,11 @@ func advance() -> void:
 		_drops[index].age += 1
 		if _drops[index].age >= DROP_TICKS:
 			_drops.remove_at(index)
-	if _shake > 0:
-		_shake -= 1
-		position = _home + (Vector2(_shake % 2 * 2 - 1, (_shake / 2) % 2 * 2 - 1) if _shake > 0 else Vector2.ZERO)
-
-
-## The table shakes for `ticks` (a hard break); nothing with reduced motion.
-func shake(ticks: int) -> void:
-	if not reduced_motion:
-		_shake = ticks
 
 
 ## Where `ball` is drawn now, between its last two ticks.
 func ball_at(ball: int) -> Vector2:
-	if _paused:
+	if _paused or frozen:
 		return _to[ball]
 	return _from[ball].lerp(_to[ball], Engine.get_physics_interpolation_fraction())
 

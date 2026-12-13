@@ -1,9 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/building_occlusion_test.gd
 ## BuildingOcclusionController + PlayerSilhouette (PD-073) on the real main scene:
-## Each building or board fades as a unit only when its art covers the player.
+## all 7 campus buildings get a shared radial-cutout ShaderMaterial on their Upper*/Porch sprites (Base/Apron stay
+## opaque), standing in front or inside concave courtyards never triggers occlusion, walking behind a building fades
+## only that building and reveals PlayerSilhouette, and walking under CanopyFade also syncs PlayerSilhouette.
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const SHADER_PATH := "res://assets/campus/building_occlusion.gdshader"
 const FADE_TICKS := 30
 ## Known coordinates from toa_e_area_test and toa_a_forecourt_test.
 const SPAWN := Vector2(-4, 70)
@@ -34,7 +37,7 @@ func run_tests() -> void:
 		current_scene.queue_free()
 		await ticks(1)
 		return
-	await _test_signs()
+	_test_registration_and_materials()
 	await _test_no_false_positives()
 	await _test_behind_toa_e_and_exit()
 	await _test_other_buildings_behind()
@@ -44,28 +47,35 @@ func run_tests() -> void:
 	await ticks(1)
 
 
-func _test_signs() -> void:
-	check_eq(controller.building_count(), 19, "Seven buildings, six notice boards and six sports signs")
-	check_eq(controller.minigame_signs.size(), 6, "All six sports signs are registered")
-	for sign in controller.minigame_signs:
-		player.global_position = sign.global_position - Vector2(0, 10)
-		controller.refresh_now()
-		check(is_equal_approx(sign.modulate.a, BuildingOcclusionController.OCCLUDED_ALPHA),
-				"The entire sign fades behind %s" % sign.title)
-		player.global_position = sign.global_position + Vector2(0, 8)
-		controller.refresh_now()
-		check(is_equal_approx(sign.modulate.a, 1.0), "The sign is opaque in front")
-	player.global_position = SPAWN
-	await ticks(FADE_TICKS)
+func _test_registration_and_materials() -> void:
+	check_eq(controller.building_count(), 7, "All 7 campus buildings are registered")
+	for building_path in ["World/ToaB", "World/ToaE", "World/ToaC", "World/ToaD", "World/NhaAn", "World/CafeVoi"]:
+		var node := main.get_node(building_path) as Node2D
+		var base := node.get_node("Base") as Sprite2D
+		var apron := node.get_node("Apron") as Sprite2D
+		check(base.material == null, "%s/Base keeps no occlusion shader" % building_path)
+		check(apron.material == null, "%s/Apron keeps no occlusion shader" % building_path)
+		var upper_count := 0
+		for child in node.get_children():
+			if child is Sprite2D and (String(child.name).begins_with("Upper") or String(child.name).begins_with("Porch")):
+				var mat := (child as Sprite2D).material as ShaderMaterial
+				check(mat != null and mat.shader != null and mat.shader.resource_path == SHADER_PATH,
+						"%s/%s uses building_occlusion.gdshader" % [building_path, child.name])
+				upper_count += 1
+		check(upper_count > 0, "%s has Upper sprites" % building_path)
+	var toa_a := main.get_node("World/BuildingArt/building_07") as Sprite2D
+	var toa_a_mat := toa_a.material as ShaderMaterial
+	check(toa_a_mat != null and toa_a_mat.shader != null and toa_a_mat.shader.resource_path == SHADER_PATH,
+			"Tòa A (building_07) uses building_occlusion.gdshader")
+	# Owner, 2026-11-28: a small pixel window with a dithered rim, not a soft blurred hole.
+	var radii: Vector2 = toa_a_mat.get_shader_parameter(&"outer_radii")
+	check(radii.x <= 32.0 and radii.y <= 40.0, "The window is small: it keeps the building readable (%s)" % radii)
+	var code := BuildingOcclusionController.SHADER.code
+	check(code.contains("BAYER") and not code.contains("smoothstep") and not code.contains("mix("), "Its rim is an ordered dither: no pixel is blended or half transparent")
 	check_eq(silhouette.z_index, 50, "PlayerSilhouette draws above buildings (0) and canopies (1) and under OverheadLabels (100)")
 
 
 func _test_no_false_positives() -> void:
-	for offset in [0, 5, 10, 15, 20]:
-		player.global_position = main.get_node("World/ToaADoor").global_position + Vector2(0, offset)
-		controller.refresh_now()
-		check(not controller.building_occluded(_building_index("building_07")),
-				"Tòa A remains opaque on the open front steps at offset %d" % offset)
 	for label_pos in [["spawn", SPAWN], ["Tòa A open forecourt", TOA_A_FORECOURT], ["in front of Tòa E", TOA_E_IN_FRONT]]:
 		player.global_position = label_pos[1]
 		await ticks(FADE_TICKS)
@@ -90,11 +100,6 @@ func _test_behind_toa_e_and_exit() -> void:
 		if i != toa_e_index:
 			check(is_equal_approx(controller.building_fade(i), 0.0),
 					"Unrelated building %s stays opaque while behind Tòa E" % controller.building_name(i))
-	for child in main.get_node("World/ToaE").get_children():
-		if child is Sprite2D and (child.name == &"Base" or String(child.name).begins_with("Upper")):
-			check(is_equal_approx(child.modulate.a, BuildingOcclusionController.OCCLUDED_ALPHA),
-					"The whole building fades including %s" % child.name)
-	check_eq(main.get_node("World/ToaE/Apron").modulate.a, 1.0, "The pavement stays opaque")
 	check(silhouette.visible, "PlayerSilhouette becomes visible behind Tòa E")
 	check(is_equal_approx(silhouette.strength(), 1.0),
 			"PlayerSilhouette reaches full strength (got %.3f)" % silhouette.strength())
@@ -129,7 +134,7 @@ func _test_other_buildings_behind() -> void:
 	await ticks(FADE_TICKS)
 
 
-## The stage court in front of Tòa B stays clear; behind its blocks the whole building fades (PD-073).
+## The stage court in front of Tòa B stays clear; behind its blocks only the player's own window opens (PD-073).
 func _test_toa_b_stage_court() -> void:
 	var toa_b_index := _building_index("ToaB")
 	var court := main.get_node("World/ToaB/StageCourt") as Node2D
@@ -144,10 +149,10 @@ func _test_toa_b_stage_court() -> void:
 		player.global_position = covered_pos
 		await ticks(FADE_TICKS)
 		check(controller.building_occluded(toa_b_index),
-				"Standing behind Tòa B at %s fades the whole building" % covered_pos)
+				"Standing behind Tòa B at %s triggers the small player occlusion window" % covered_pos)
 		check(controller.building_fade(toa_b_index) > 0.9,
-				"Tòa B fades at %s" % covered_pos)
-		check(silhouette.visible, "PlayerSilhouette shows behind the building at %s" % covered_pos)
+				"Tòa B opens the window around the player at %s" % covered_pos)
+		check(silhouette.visible, "PlayerSilhouette shows inside the small occlusion window at %s" % covered_pos)
 		check(controller.building_fade(other) < 0.05, "Other buildings stay opaque at %s" % covered_pos)
 
 	player.global_position = open_court

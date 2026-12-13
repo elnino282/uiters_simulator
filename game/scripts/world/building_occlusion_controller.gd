@@ -1,12 +1,16 @@
 class_name BuildingOcclusionController
 extends Node
-## Fades each campus building or sign as a whole when its foreground art covers the local player (PD-073).
-## Detection still follows Y-sort and samples opaque art, so open courtyards and the front of a building stay clear.
+## Y-sort-aware pixel window controller for campus buildings (PD-073): a small window with a dithered rim opens in
+## the wall around the player by growing; nothing is blurred or half transparent (owner, 2026-11-28).
+## Assigns one shared ShaderMaterial per building to its Upper*/Porch sprites (and single-sprite buildings such as
+## Tòa A's building_07) at runtime without modifying generated CampusPixelArt.tscn or breaking PD-024..030 Y-sorting.
+## A building fades only when an opaque pixel of a sprite with pivot_y > player_feet_y actually covers the player's
+## 16x32 body, preventing false positives in front of buildings or inside concave courtyards (Tòa A, Tòa B, Tòa C).
 
 signal occluded_changed(occluded: bool)
 
+const SHADER: Shader = preload("res://assets/campus/building_occlusion.gdshader")
 const UPPER_PREFIXES: PackedStringArray = ["Upper", "Porch"]
-const OCCLUDED_ALPHA := 0.28
 ## Sample points relative to the player's ground pivot (feet at (0, 0), head top at -24).
 const BODY_SAMPLES: Array[Vector2] = [
 	Vector2(0.0, -2.0),
@@ -21,12 +25,13 @@ const BODY_RECT_SIZE := Vector2(16.0, 26.0)
 @export var player: Node2D
 @export var building_roots: Array[NodePath] = []
 @export var single_sprites: Array[NodePath] = []
-@export var notice_boards: Array[NodePath] = []
-@export var minigame_signs: Array[MinigameSign] = []
 @export var canopies: Array[CanopyFade] = []
 @export var silhouette: PlayerSilhouette
 @export var fade_in_duration: float = 0.16
 @export var fade_out_duration: float = 0.22
+@export var body_center_offset: Vector2 = Vector2(0.0, -14.0)
+@export var outer_radii: Vector2 = Vector2(30.0, 38.0)
+@export_range(0.1, 0.9) var inner_ratio: float = 0.6
 
 var _buildings: Array[Dictionary] = []
 var _image_cache: Dictionary = {}
@@ -74,6 +79,7 @@ func _step(delta: float, snap: bool) -> void:
 	if player == null:
 		return
 	var feet := player.global_position
+	var center := feet + body_center_offset
 	var body_rect := Rect2(feet + BODY_RECT_OFFSET, BODY_RECT_SIZE)
 	var any_building := false
 	for entry in _buildings:
@@ -92,9 +98,11 @@ func _step(delta: float, snap: bool) -> void:
 		var eased := linear * linear * (3.0 - 2.0 * linear)
 		var prev_eased: float = entry["eased"]
 		entry["eased"] = eased
-		if eased != prev_eased:
-			for visual: CanvasItem in entry["visuals"]:
-				visual.modulate.a = lerpf(1.0, OCCLUDED_ALPHA, eased)
+		if eased > 0.001 or prev_eased > 0.001:
+			var mat := entry["material"] as ShaderMaterial
+			mat.set_shader_parameter(&"player_center_world", center)
+			mat.set_shader_parameter(&"player_feet_y", feet.y)
+			mat.set_shader_parameter(&"fade_strength", eased)
 	var now_occluded := any_building or _active_canopies > 0
 	if now_occluded != _occluded:
 		_occluded = now_occluded
@@ -110,26 +118,15 @@ func _setup_buildings() -> void:
 		if root_node == null:
 			continue
 		var sprites: Array[Sprite2D] = []
-		var visuals: Array[CanvasItem] = []
 		for child in root_node.get_children():
 			if child is Sprite2D and _is_upper_sprite(String(child.name)):
 				sprites.append(child as Sprite2D)
-				visuals.append(child as Sprite2D)
-			elif child is Sprite2D and child.name == &"Base":
-				visuals.append(child as Sprite2D)
 		if not sprites.is_empty():
-			_register_building(String(root_node.name), sprites, visuals, true)
+			_register_building(String(root_node.name), sprites)
 	for path in single_sprites:
 		var sprite := get_node_or_null(path) as Sprite2D
 		if sprite != null:
-			_register_building(String(sprite.name), [sprite], [sprite], true)
-	for path in notice_boards:
-		var board := get_node_or_null(path) as Sprite2D
-		if board != null:
-			_register_building(String(board.name), [board], [board])
-	for sign in minigame_signs:
-		if sign != null and sign.board_sprite != null:
-			_register_building(String(sign.name), [sign.board_sprite], [sign])
+			_register_building(String(sprite.name), [sprite])
 
 
 func _setup_canopies() -> void:
@@ -154,11 +151,17 @@ func _on_canopy_faded_changed(faded: bool) -> void:
 			occluded_changed.emit(_occluded)
 
 
-func _register_building(label: String, sprites: Array[Sprite2D], visuals: Array[CanvasItem], building: bool = false) -> void:
+func _register_building(label: String, sprites: Array[Sprite2D]) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	mat.set_shader_parameter(&"fade_strength", 0.0)
+	mat.set_shader_parameter(&"outer_radii", outer_radii)
+	mat.set_shader_parameter(&"inner_ratio", inner_ratio)
 	var items: Array[Dictionary] = []
 	var bounds := Rect2()
 	var has_bounds := false
 	for sprite in sprites:
+		sprite.material = mat
 		var rect := _sprite_world_rect(sprite)
 		if not has_bounds:
 			bounds = rect
@@ -172,8 +175,7 @@ func _register_building(label: String, sprites: Array[Sprite2D], visuals: Array[
 		})
 	_buildings.append({
 		"name": label,
-		"visuals": visuals,
-		"building": building,
+		"material": mat,
 		"bounds": bounds,
 		"items": items,
 		"linear": 0.0,
@@ -197,10 +199,6 @@ func _is_building_covering(entry: Dictionary, feet: Vector2, body_rect: Rect2) -
 		if not rect.intersects(body_rect):
 			continue
 		var image := item["image"] as Image
-		# A recessed facade can extend over the player's head even when their
-		# feet are still on the pavement in front of it. Boards stand on posts.
-		if entry["building"] and not sprite.is_pixel_opaque(sprite.to_local(feet)):
-			continue
 		if image == null:
 			return true
 		if _sprite_has_opaque_sample(sprite, image, feet):

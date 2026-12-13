@@ -7,7 +7,6 @@ extends Node2D
 
 ## The name on the tag ("Sân bóng rổ").
 @export var title: String = ""
-@export var board_sprite: Sprite2D
 
 
 func _ready() -> void:

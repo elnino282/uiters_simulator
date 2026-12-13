@@ -47,10 +47,12 @@ stack "uiters" (deploy/compose.yaml)
   (`deploy.resources.limits.pids`). Measured idle: server ≈ 49 MB,
   caddy ≈ 10 MB. `restart: unless-stopped`; health checks on both. Logs: `compose.yaml` sets the `local` driver with
   10 MB × 3 for every container (`x-logging`), whatever the daemon default; the privacy page promises at most 30 MB.
-- **Images are pinned by digest** (`<tag>@sha256:<index digest>`; the tag is for readers). A digest changes only when
-  someone bumps it on purpose: read the new index digest from the registry, edit `compose.yaml`, deploy. Refresh the
-  Debian digest of `server` regularly (at least whenever Debian publishes a new `bookworm-slim`): a trivy scan of the
-  pinned one found 16 HIGH CVEs that have fixes.
+- **Images are pinned by digest** (`<tag>@sha256:<index digest>`; the tag is for readers). A digest changes only by a
+  merged pull request: Dependabot (`.github/dependabot.yml`, every Monday) opens one when an image of `compose.yaml` has a
+  new digest or tag, and CI runs on it like on any other. Merging changes nothing live until the next deploy. Debian's
+  `bookworm-slim` image lags its security updates: on 2026-12-12 the newest one (the pinned digest) still had 16 HIGH
+  CVEs with fixed packages in Debian (glibc, util-linux, PAM), so the server image takes them only when Debian
+  publishes a new image.
 - **Client IP.** Caddy's `{client_ip}` (access log, `X-Real-IP` for the Discord callback) is `Cf-Connecting-Ip`, which
   Cloudflare overwrites on every request, read only from a private-range peer (the cloudflared container) in strict
   mode. `X-Forwarded-For`, whose left-most value a visitor can set, is not read. Without the header (staging over the
@@ -259,12 +261,16 @@ sign-in library and exports the preset `Android Hosted` to `builds/android/uiter
 
   A release build reads `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` (the alias) and `_PASSWORD`.
 - **OAuth client (owner only):** Google Auth Platform → Clients → create one of type Android with the package
-  `com.uiters.simulator` and the SHA-1 that `keytool -list -v` prints for the key; a second one for the debug key if
-  debug builds must sign in. Without it Google's sheet closes by itself and the game says the sign-in failed.
+  `com.uiters.simulator` and the SHA-1 that `keytool -list -v` prints for the key. "Uiters Android (release)" holds the
+  SHA-1 of the owner's release key and "Uiters Android (debug)" that of the Godot debug keystore on the owner's Mac; a
+  debug keystore on another machine, or a new release key, needs its own client. Without one Google's sheet closes by itself and the game says the
+  sign-in failed. Google may take from minutes to a few hours to apply a new client.
+- **Emulator:** an AVD with a Google Play system image signs in like a phone; add a Google account in the sheet the
+  first time.
 - **Before handing the app out:** on a real phone, sign in with a UIT and a non-UIT account, cancel once, close and
   reopen the app (no login screen), log out, sign in with another account.
 
-Google Play is a separate milestone: an AAB, Play App Signing (its SHA-1 also needs an OAuth client), the store's
+The app is handed out as an APK, not through Google Play. Google Play would be a separate milestone: an AAB, Play App Signing (its SHA-1 also needs an OAuth client), the store's
 data-safety form, and a Web page where an account can be deleted without the app.
 
 ## 9. Discord account linking (PD-105)

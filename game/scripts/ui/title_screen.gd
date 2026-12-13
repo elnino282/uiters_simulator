@@ -150,7 +150,9 @@ func _on_start_pressed() -> void:
 
 ## Loads the shell, told which server to join: Bắt đầu here, and the press on the boot splash (ONB-02).
 static func enter_game(tree: SceneTree) -> void:
-	var game := (load(GAME_SCENE) as PackedScene).instantiate()
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	# Both entry paths already consumed the press before the campus player existed.
+	game.campus_audio.web_gate = false
 	(game.get_node(NET_PATH) as NetClient).server_url = NetConfig.server_url()
 	tree.change_scene_to_node(game)
 

@@ -139,7 +139,7 @@ Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 ## Chơi thử sân khấu Tòa B
 
 Vào campus, mở bản đồ bằng **M** để tìm Tòa B. Theo lối lát đá dọc hông đông tòa nhà để vào thẳng vòng đi bộ
-quanh sân khấu. Khi đi vào vùng bị khối Tòa B che, cả khối nhà mờ đi. Đi ra phía trước để kiểm tra nhà rõ lại. Thử tương tự với bảng thông báo và biển sân thể thao.
+quanh sân khấu. Khi đi vào vùng bị khối Tòa B che, mái nhà chỉ mở một ô sáng viền dither nhỏ quanh nhân vật giống các tòa nhà khác.
 
 - Từ lối vào, đi qua hàng ghế tới vòng lát xám quanh sân khấu. Lên xuống sân khấu qua bậc cong phía nam, cạnh đầu hàng cây.
 - Từ vòng đi bộ, thử lên dải bậc cong ở giữa. Nhìn các đường bậc chạy liền từ đầu này sang đầu kia. Từ chiếu nghỉ tầng 1, đi dọc phía tây tới sảnh.
@@ -184,14 +184,21 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
   xuống lối cạnh tủ thư tới cây đàn ở góc hộp gỗ A118/A116.
 - Đi về phía tây: hành lang tây có phòng 123 và thang 3, sảnh kính màu có bàn dài, góc WC, sảnh chính có quầy lễ tân.
   An và Huy đứng cạnh quầy; làm tiếp nhiệm vụ đầu (thẻ, áo polo, rồi tới cây đàn) nếu tài khoản còn nhiệm vụ.
-- Thử hộp quà của Huy trong ba lượt chơi mới. Chạm **Nhận** để đóng hộp và kiểm tra áo, nón đã có trong Tủ đồ.
-  Chạm **Mở Tủ đồ** để tự chọn từng món. Hai nút này giữ nguyên trang phục khi đóng hộp. Chạm **Mặc ngay** ở lượt
-  còn lại để kiểm tra nhân vật mặc cả áo polo và nón, vẫn đeo thẻ sinh viên.
-- Tài khoản mới, sau khi nhận quà của Huy, theo mũi tên tới cây đàn. Mở rồi đóng danh sách bài để kiểm tra nhiệm vụ
-  vẫn yêu cầu chơi đàn. Chơi hết một bài rồi rời piano. An hỏi có ra sân thử ném không trên một thẻ bên phải, vẫn đi lại được. Chọn **Thử 3 cú ném**: mũi tên chỉ cửa
-  bậc đá, ra campus thì chỉ biển sân bóng rổ 1 sau Tòa C (bỏ qua chỗ chơi gần hơn); đứng ở biển sân thì mũi tên chuyển
-  sang chỗ chơi gần nhất chưa ghé. Làm lại với tài khoản mới khác và chọn **Tiếp tục khám phá**: mũi tên chỉ ngay chỗ
-  chơi gần nhất. Thẻ "Hoàn thành" và thẻ "Thử thách hôm nay" vẫn hiện.
+- Tài khoản mới, tới cây đàn là xong nhiệm vụ: 5 giây đầu ở cây đàn không có hộp thoại nào, bấm **E** mở piano được
+  ngay. Đóng piano: không có lời mời nào hiện thêm; ra campus thì mũi tên chỉ chỗ chơi gần nhất chưa ghé. Thẻ
+  "Hoàn thành" và thẻ "Thử thách hôm nay" vẫn hiện.
+- Tài khoản mới, bấm giờ từ lúc vào game: An và Huy mỗi người nói hai câu; đóng hộp Nhận vật phẩm thì Huy rủ
+  **Chơi bida**, **Chơi bóng bàn** hoặc **Để sau**. Chọn **Chơi bida**: tới ngay bàn bida số 1 ở tầng 2 và mở menu bida
+  (ván đầu bắt đầu trong khoảng 2 phút từ lúc vào game). Làm lại với tài khoản khác và chọn **Chơi bóng bàn**: tới bàn
+  bóng bàn số 1, đấu với máy. Chọn **Để sau**: Huy chỉ sang cây đàn, nhiệm vụ đi tiếp như cũ.
+- Tài khoản mới, qua cổng nhưng chưa nhận thẻ: thử vào Tòa B, lên tầng 2 Tòa A, bấm một minigame trên campus và Đi
+  nhanh. Không đi được, thẻ nhắc "Nhận thẻ sinh viên tại quầy lễ tân Tòa A để mở khu này" hiện dưới thẻ nhiệm vụ, vẫn đi
+  lại được, mũi tên vẫn chỉ quầy; **Đóng** tắt thẻ. Nhận thẻ từ An xong thì các chỗ đó mở ngay.
+- **Đi nhanh** (Esc → Bản đồ, cột bên phải): bấm Bida, Bóng bàn, Piano, Lớp học thì tới ngay chỗ đó. Online với
+  tài khoản mới, mục Đi nhanh chưa hiện khi mới qua cổng và lúc nhận thẻ; nhận áo polo xong mới hiện. Đi nhanh tới
+  Piano khi nhiệm vụ đang ở bước cây đàn: nhiệm vụ xong ngay, không bị quay lại bước cây đàn. Online, đứng ở
+  tầng 2 thì hàng Bida và Bóng bàn ghi "Đang ở đây" và bấm không đi; người khác cùng phòng thấy mình đổi tầng, không
+  thấy trượt dài trên bản đồ.
 - Thử va chạm: không đi xuyên tường, quầy, bàn, cột, đàn; ghế đàn đi qua được. Không có chỗ bị kẹt.
 - Ra bằng **cửa sảnh chính** (mép dưới, dưới quầy lễ tân): ra campus ở sân lát đá phía sau Tòa A. Bấm **Vào tòa A**
   ở đó để vào lại sảnh chính. Ra bằng **bậc đá** để về quảng trường.
@@ -218,6 +225,21 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
   nhau.
 - Trên điện thoại: đi vài vòng tầng 2, để ý FPS (thêm một ảnh nền lớn 1600×704).
 
+## Nghe thử ba minigame
+
+Thử trên Chrome máy tính với tai nghe và trên loa điện thoại. Đặt Hiệu ứng ở 80%, chơi liên tục 10 phút.
+Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che.
+
+- Bida ở Tòa A tầng 2. So sánh cú nhẹ, cú phá mạnh và bi từ từ rơi vào lỗ. Bi vào chỉ phát tiếng rơi.
+  Nếu phạm lỗi làm thua ngay thì chỉ nghe tiếng kết quả.
+- Bóng bàn ở cùng tầng. Nghe rõ vợt và bàn khi đánh nhanh, sau khi ghi điểm mới có một nốt nhỏ.
+- Lớp học CLC ở Tòa C. Thử phím số rồi chạm ô. Mỗi lần chọn chỉ nghe một tiếng gõ. Phân biệt đúng và sai
+  khi không nhìn màn hình, bỏ qua câu thì không có âm đáp án.
+- Khi thắng, thử bấm bỏ qua. Nhạc thắng phải dừng và nhạc nền trở lại ngay. Thử đổi thanh Nhạc nền khi
+  đang thắng, kiểm tra mức vừa chọn được giữ lại. Kéo Hiệu ứng về 0 và kiểm tra các tiếng trên đều tắt.
+- Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực
+  và khả năng phân biệt sự kiện. Mục tiêu ít nhất hai người chọn bản mới.
+
 ## Chơi thử bóng bàn
 
 Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** hoặc chạm nút tương tác ở một bàn → Đấu máy 1v1 →
@@ -227,7 +249,7 @@ chọn mức → Đã hiểu, vào trận.
   bóng đang chờ.
 - Vung thẳng lên: bóng đi thẳng dọc bàn, kể cả khi vợt ở sát biên. Vung từ phải sang trái: bóng sang trái; từ trái
   sang phải: sang phải. Vung nhanh thì bóng mạnh và thấp; giữ vợt yên thì chặn bóng.
-- Chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm nhỏ ở trên có mặt hai bên, tỉ số và
+- Trong loạt đánh chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm nhỏ ở trên có mặt hai bên, tỉ số và
   chấm vàng cạnh bên đang giao; không có dòng hướng dẫn nào dưới tấm điểm.
 - Esc hoặc nút Dừng: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
   - Trên điện thoại, chạm mép dưới nút II ở góc phải, mở Cách chơi rồi quay lại bảng tạm dừng. Mở Cài đặt, đổi
@@ -455,3 +477,17 @@ Mỗi ô ghi **ai** (A hoặc B), **lúc nào** và **họ đã làm gì**; khô
 - Chỉ sửa chỗ vướng **xuất hiện từ hai lượt trở lên**; chỗ chỉ gặp một lần thì ghi lại, chưa sửa. Góp ý "thích" hay "không
   thích" không tính là chỗ vướng.
 - Gửi phiếu vào mô tả của PR sửa.
+
+
+## Nghe thử âm thanh campus
+
+1. Trên Web, mở game ở tab mới. Trước khi nhấn phải im lặng. Nhấn một lần ở logo, chờ đến campus.
+   Đặt Nhạc nền 60%, Hiệu ứng 80%, Piano 80%. Thử cả tai nghe và loa điện thoại.
+2. Đứng ở Cổng A 2 phút. Sau 10 giây thử ngân lại câu nhạc. Nghe xem khi bài nghỉ có còn tiếng sân trường
+   và khi nhạc trở lại có tiếng bật hay mất tiếng đột ngột không.
+3. Đi tới sân bóng rổ, quay đầu ngay rồi quay lại đứng hẳn trong sân. Nghe bước chân lúc đi, dừng và ngồi.
+   Mở menu sân, chơi Ném bóng, tạm dừng, rồi thử đối kháng. Trống chỉ theo lượt ném, trong trận chỉ nghe một bài.
+4. Vào Tòa A, kiểm tra mỗi cửa chỉ kêu một lần. Chơi đàn, nghe người khác đàn và đợi họ dừng.
+   Qua Tòa B, căng tin rồi nhà xe. Nhà xe chỉ có tiếng môi trường. Thử nhận thưởng và mở hội thoại.
+5. Sau ít nhất 10 phút, ghi thiết bị, nơi nghe lặp hoặc chói, tín hiệu bị lấn và thời điểm cần giảm âm lượng.
+   So sánh hai đoạn A/B ở cùng âm lượng, ghi bản muốn nghe tiếp và lý do trước khi xem tên bản.

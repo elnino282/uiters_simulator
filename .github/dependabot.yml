@@ -1,0 +1,15 @@
+# Dependabot version updates (SEC-M14): once a week it opens a pull request when an image of deploy/compose.yaml
+# (Debian for the server, Caddy, cloudflared) has a new digest or tag. The pull request goes through CI like any other;
+# merging it changes nothing live until the next deploy (docs/DEPLOYMENT.md §1).
+version: 2
+updates:
+  - package-ecosystem: "docker-compose"
+    directory: "/deploy"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Asia/Ho_Chi_Minh"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "deploy"

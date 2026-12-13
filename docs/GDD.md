@@ -38,7 +38,8 @@
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
-- **Chuỗi:** ngoài cổng, trình **giấy báo nhập học** → vào **tòa A** nhận **thẻ SV kèm dây đeo thẻ** (đeo lên người ngay) → nhận **áo polo UIT** và **mũ tân sinh viên** → Huy chỉ sang **cây đàn ở sảnh**, mũi tên dẫn tới đàn. Chơi hết một bài piano để hoàn thành nhiệm vụ. Khi thoát khỏi piano, An hỏi trên một thẻ không chặn **"Thử 3 cú ném"** (mũi tên dẫn ra cửa tòa A rồi tới sân bóng rổ 1 sau Tòa C; đứng ở biển sân rồi thì mũi tên chuyển sang chỗ chơi gần nhất) hay **"Tiếp tục khám phá"** (mũi tên dẫn tới chỗ chơi gần nhất chưa ghé) → tự do khám phá. Gói gọn ~3–5 phút.
+- **Chuỗi:** ngoài cổng, trình **giấy báo nhập học** → vào **tòa A** nhận **thẻ SV kèm dây đeo thẻ** (đeo lên người ngay) → nhận **áo polo UIT** → mở khóa **mũ tân sinh viên** → Huy rủ chơi trò đầu tiên: **"Chơi bida"** hoặc **"Chơi bóng bàn"** đưa người chơi tới ngay bàn ở Tòa A tầng 2 và mở trò đó, **"Để sau"** thì Huy chỉ sang **cây đàn ở sảnh** → tới cây đàn là xong nhiệm vụ → mũi tên dẫn tới chỗ chơi gần nhất chưa ghé, tự do khám phá. Từ lúc vào game tới ván đầu tiên khoảng 2 phút.
+- **Chưa có thẻ SV:** trong bước nhận thẻ, các tòa khác, các tầng trên của Tòa A, minigame và Đi nhanh đều khóa; bấm vào thì hiện thẻ nhắc "Nhận thẻ sinh viên tại quầy lễ tân Tòa A để mở khu này" (một nút Đóng), người chơi vẫn đi lại được và mũi tên vẫn chỉ quầy.
 - **Địa điểm:** nhận thẻ và áo ở **địa điểm thật trong tòa A**. Đàn piano ở ngay trong sảnh tòa A (bên phải) → nhận thẻ xong là gặp minigame đầu tiên, nối tự nhiên sang phần chơi chính.
 - **Dấu hiệu nhận biết:** **dây đeo thẻ** – thẻ SV và dây là một vật phẩm, ai đã nhận thẻ thì **luôn đeo dây** (nhìn thấy trên sprite, không phụ thuộc áo đang mặc) → nhìn là biết ai đã là Uiter / ai còn là người mới vừa qua cổng.
 - Sau khi qua bảo vệ, người chơi có thể đi quanh sân, vào tầng 1 Tòa A và quay ra sân. Cửa vào các khu khác và lối mở minigame hiện lời nhắc nhận thẻ trước. Mũi tên nhiệm vụ dẫn tới quầy của An. Khi An trao thẻ, các khu và minigame mở ngay.
@@ -49,7 +50,7 @@
 - Code: viết lại nội dung `quest_orientation_day`, dùng lại `QuestTracker`, `GateCheckpoint`, `InventorySystem`, `GuidanceWiring`; NPC An/Huy đổi vai thành cán bộ quầy tòa A. Tiến độ nhiệm vụ lưu theo tài khoản trên server.
 - [MỞ] Pin phòng / quầy cụ thể trong tòa A. Từ PD-092 (6/12) bàn phát thẻ của An và Huy đặt **cạnh quầy lễ tân ở sảnh chính tầng 1** theo lựa chọn của chủ dự án; quầy thật phát thẻ vẫn chưa xác minh ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
 - Máy chủ lưu tiến độ và vật phẩm. Tủ đồ mở bằng phím I (tab "Thẻ SV & Tủ đồ") để đổi áo, quần, đội hoặc bỏ mũ. Mũ tân sinh viên là mũ lưỡi trai xanh UIT.
-- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện. Áo polo UIT và mũ tân sinh viên vào Tủ đồ khi nhận. Trong hộp **Nhận vật phẩm**, **Nhận** đóng hộp và giữ nguyên trang phục, **Mở Tủ đồ** cho người chơi tự chọn từng món, **Mặc ngay** mặc cả hai.
+- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện. Áo polo UIT mặc ngay khi nhận; áo và mũ hiện trong hộp **Nhận vật phẩm** có nút **Mặc ngay** (đội mũ luôn).
 - (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
 ### 2b. Laptop + điện thoại chơi chung (hướng đề xuất)
@@ -146,7 +147,7 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 7. **Bóng rổ:** nhìn từ sau lưng về phía rổ; bóng trong tay, vòng lực quanh bóng ("Lực 78%"), đường kéo nét đứt tới con trỏ, quỹ đạo dự đoán (nửa đầu); trái = thời gian, vào rổ, liên tiếp, điểm; phải = kỷ lục; dưới = hướng dẫn kéo-thả.
 8. **Kết quả bóng rổ:** "Hết giờ!"; số quả vào/ném, điểm, tỉ lệ, chuỗi dài nhất, thưởng liên tiếp, bóng sạch; tiến độ mở khóa Băng đô; Chơi lại / Rời sân; phải = BXH bóng rổ.
 9. **Bản đồ (M):** tab Bản đồ của menu; bản đồ trường (tòa, cổng, điểm minigame, vị trí mình + bạn bè) – bố cục minh họa, khi làm thật dùng bản đồ UIT; phải = % khám phá tổng và từng khu, bạn bè đang ở đâu, Đặt điểm hẹn.
-10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh, bóng đá, cầu lông, Ném bóng: giảm chuyển động), tài khoản (Đổi phòng, đăng xuất hỏi lại một lần); đổi là lưu ngay, Khôi phục mặc định.
+10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh, giảm chuyển động cho mọi môn), tài khoản (Đổi phòng, đăng xuất hỏi lại một lần); đổi là lưu ngay, Khôi phục mặc định.
 
 ### 6b. Đối kháng bóng rổ (màn 11–19, 15/11)
 Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC hoặc Android, theo máy đang dùng) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md); node ID ở [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.

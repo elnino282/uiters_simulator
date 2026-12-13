@@ -10,11 +10,12 @@ extends Node
 ## head; typing holds MENU. The bottom HUD (with the key hints) hides while another overlay holds the controls.
 ## Doors (G5): a level's exits ask LevelHost to enter another level; inside a level without a NetLobby (an interior)
 ## the player is away for the room. Progress (G5, PD-048): quest events go to the server, which answers with the
-## account's progress and look. The student card's lanyard shows immediately; Huy's clothes unlock in the wardrobe.
+## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
 ## Wardrobe (G5b): I opens Tủ đồ while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
 ## Minigames (G6): a level's minigame entries open their game's flow in MinigameHost through MinigamesWiring (the
 ## courts, the piano in Tòa A, the seats of the classroom in Tòa C, the pool tables of Tòa A floor 2).
+## Đi nhanh (QuickTravel): the map's column and the first play offer move the player to a place at once (travel()).
 ## Daily challenges (PD-070): in a room the server sends the day's three challenges; DailyWiring shows them on the
 ## quest card once the quests are done, and the title they earn sits over the player's own name tag.
 ## Sessions (PD-088): a saved session token logs in without the login screen (SessionWiring); the login and room
@@ -68,6 +69,8 @@ const SPREAD_DELAY := 0.5
 @export var scene_transition: SceneTransition
 ## Lays out the chat bubbles of the characters in view (ChatWiring gives it the speakers).
 @export var bubble_arranger: BubbleArranger
+## The campus's music and ambience by zone (unset in tests that build the shell without it).
+@export var campus_audio: CampusAudio
 
 var _in_room: bool = false
 ## True while the room panel has something to say: the joined room, or "Ngoại tuyến".
@@ -148,9 +151,9 @@ func _ready() -> void:
 	minigames.level_host = level_host
 	minigames.notice.connect(toast.show_message)
 	minigames.basketball.versus.online_changed.connect(_refresh_bottom_hud)
-	minigames.piano.round_finished.connect(gameplay.piano_round_finished)
-	# Present An's offer after the completed song's result closes (ONB-04).
-	minigames.piano.closed.connect(gameplay.piano_closed)
+	# The first play offer's choice takes the player to the table and opens its game; the map's rows only move.
+	gameplay.travel_requested.connect(travel.bind(true))
+	game_menu.map_side().travel_requested.connect(travel.bind(false))
 	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
 		return _in_room and gameplay.modes.is_exploring() and chat.shows_expressions(pianist), chat.show_clap)
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
@@ -233,6 +236,8 @@ func _ready() -> void:
 		meet.waiting_changed.connect(hud.on_invites_waiting)
 	hud.apply_viewport_safe_area()
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker)
+	if campus_audio != null:
+		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open, _match_audio)
 	connection.offline_started.connect(_on_offline_started)
 	if not net.server_url.is_empty():
 		connection.show_startup()
@@ -266,6 +271,7 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 						and (node as RemotePlayer).net_position.distance_to(at) < 4.0)
 	net.set_level(&"" if facade.net_lobby != null else facade.level_id)
 	menu.bind_level(facade, level_host.away_map())
+	menu_pages.level_id = facade.level_id
 	minigames.bind_level(facade)
 	# Indoors the clock names the building and floor (improvement review item 9).
 	var place := level_host.find_level(facade.level_id)
@@ -292,6 +298,40 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 	if gameplay.player == null or not gameplay.allow_student_activity():
 		return
 	minigames.open(game_id, court_id)
+
+
+## Đi nhanh to QuickTravel target `target`: the menu closes and, a frame later (the dialogue or the row that asked
+## may belong to the level being left), the player stands on the target's spawn, through LevelHost.enter as at a door,
+## so the server places it near that level's arrival points and nobody sees it slide. In the level the player is in it
+## is only moved, which QuickTravel.can_go allows offline only. `open_game` opens the target's minigame there. False
+## when the move cannot be made now (or online before Đi nhanh is unlocked, QuickTravel.unlocked).
+func travel(target: StringName, open_game: bool = false) -> bool:
+	var here := _facade.level_id if _facade != null and is_instance_valid(_facade) else &""
+	if gameplay.player == null or gameplay.is_transition_locked() or (scene_transition != null and scene_transition.is_playing()) \
+			or not QuickTravel.can_go(target, here, _in_room) or not QuickTravel.unlocked(gameplay.quest_tracker, _in_room) \
+			or not gameplay.allow_student_activity(QuickTravel.level_of(target)):
+		return false
+	menu.close()
+	_travel_now.call_deferred(target, open_game)
+	return true
+
+
+func _travel_now(target: StringName, open_game: bool) -> void:
+	var level := QuickTravel.level_of(target)
+	var spawn := QuickTravel.spawn_of(target)
+	if _facade != null and is_instance_valid(_facade) and _facade.level_id == level:
+		_facade.place_player(spawn)
+		if _facade.camera is Camera2D:
+			(_facade.camera as Camera2D).reset_smoothing()
+	elif level_host.enter(level, spawn) == null:
+		return
+	var court := QuickTravel.court_of(target)
+	if not open_game or court.is_empty():
+		return
+	for entry in _facade.minigame_entries:
+		if entry.court_id == court:
+			minigames.open(entry.game_id, entry.court_id)
+			return
 
 
 func _return_to_title() -> void:
@@ -525,3 +565,12 @@ func _show_decor() -> void:
 		return
 	for decor in _facade.decorations:
 		decor.show_event(daily.event if daily != null else &"")
+
+
+func _match_audio() -> CampusAudio.Situation:
+	var screen := minigames.basketball.screen
+	if screen is ShootoutScreen and screen.rules != null and screen.rules.running and not screen.paused:
+		return CampusAudio.Situation.SHOOTOUT
+	if screen is VersusScreen or minigames.football.screen is FootballVersusScreen or minigames.badminton.screen is BadmintonVersusScreen:
+		return CampusAudio.Situation.SCORED_MATCH
+	return CampusAudio.Situation.MINIGAME

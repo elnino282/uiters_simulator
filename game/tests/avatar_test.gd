@@ -121,13 +121,10 @@ func _test_look() -> void:
 	var old_look := AvatarLook.from_json(full.replace('"accessory":"",', "").replace('"glasses":"",', ""), catalog, true)
 	check(old_look != null and old_look.get_id(&"accessory") == &"" and old_look.get_id(&"glasses") == &"", "Old G4/G12 JSON without glasses passes cleanly")
 	var given := AvatarLook.new()
-	given.set_id(&"top", &"hoodie")
 	var inventory := InventorySystem.new(GameState.new(), [load("res://data/items/item_student_card.tres"), load("res://data/items/item_uit_shirt.tres"), load("res://data/items/item_freshman_cap.tres")] as Array[ItemDefinition])
 	check(given.receive_item(GameState.STUDENT_CARD, inventory, catalog) and given.lanyard, "receive_item: the card brings the lanyard")
-	var before_reward := given.duplicate_look()
-	check(not given.receive_item(&"item_uit_shirt", inventory, catalog), "Receiving the polo leaves the current outfit on")
-	check(not given.receive_item(&"item_freshman_cap", inventory, catalog), "Receiving the cap leaves the current outfit on")
-	check(given.equals(before_reward), "Huy's items leave the whole look intact")
+	check(given.receive_item(&"item_uit_shirt", inventory, catalog) and given.get_id(&"top") == &"uit_polo", "the shirt puts the UIT polo on")
+	check(not given.receive_item(&"item_freshman_cap", inventory, catalog), "the cap changes nothing until the wardrobe (G5b)")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
 	var all_valid := true

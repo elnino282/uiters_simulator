@@ -1,5 +1,8 @@
 package com.uiters.signin
 
+import android.app.Activity
+import android.app.Application
+import android.os.Bundle
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.credentials.ClearCredentialStateRequest
@@ -41,6 +44,7 @@ class UitersSignIn(godot: Godot) : GodotPlugin(godot) {
     fun signIn(webClientId: String, nonce: String) {
         val host = activity ?: return emitSignal(FAILED, UNAVAILABLE)
         runOnUiThread {
+            watchHost(host)
             try {
                 val request = GetCredentialRequest.Builder()
                     .addCredentialOption(GetSignInWithGoogleOption.Builder(webClientId).setNonce(nonce).build())
@@ -49,6 +53,7 @@ class UitersSignIn(godot: Godot) : GodotPlugin(godot) {
                     .getCredentialAsync(host, request, null, ContextCompat.getMainExecutor(host), SignInCallback())
             } catch (error: RuntimeException) {
                 Log.w(TAG, "Sign-in could not start: ${error.javaClass.simpleName}")
+                stopWatching()
                 emitSignal(FAILED, UNAVAILABLE)
             }
         }
@@ -80,8 +85,40 @@ class UitersSignIn(godot: Godot) : GodotPlugin(godot) {
     @UsedByGodot
     fun loadSession(): String = context?.let { SessionVault(it).load() } ?: ""
 
+    /**
+     * Notes whether the game went fully out of sight during a sign-in. Google's account sheet lies over the game; on a
+     * phone without a Google account it opens Google's own full-screen pages to add one, and the request then ends as
+     * a cancellation even when an account was added.
+     */
+    private var watched: Activity? = null
+    private var leftGame = false
+    private val lifecycle = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityStopped(activity: Activity) {
+            if (activity === watched) leftGame = true
+        }
+        override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+        override fun onActivityStarted(activity: Activity) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    }
+
+    private fun watchHost(host: Activity) {
+        stopWatching()
+        leftGame = false
+        watched = host
+        host.application.registerActivityLifecycleCallbacks(lifecycle)
+    }
+
+    private fun stopWatching() {
+        watched?.application?.unregisterActivityLifecycleCallbacks(lifecycle)
+        watched = null
+    }
+
     private inner class SignInCallback : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
         override fun onResult(result: GetCredentialResponse) {
+            stopWatching()
             val credential = result.credential
             if (credential is CustomCredential &&
                 credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
@@ -97,13 +134,15 @@ class UitersSignIn(godot: Godot) : GodotPlugin(godot) {
         }
 
         override fun onError(e: GetCredentialException) {
+            val away = leftGame
+            stopWatching()
             Log.w(TAG, "Sign-in ended: ${e.type}: ${e.message}")
             // Google reports a wrong package name or signing key (SHA-1) as a cancellation, "Account reauth failed".
             val misconfigured = e.message?.contains("reauth") == true
             emitSignal(
                 FAILED,
                 when {
-                    e is GetCredentialCancellationException && !misconfigured -> "cancelled"
+                    e is GetCredentialCancellationException && !misconfigured -> if (away) "cancelled_away" else "cancelled"
                     e is NoCredentialException -> "no_account"
                     else -> UNAVAILABLE
                 },

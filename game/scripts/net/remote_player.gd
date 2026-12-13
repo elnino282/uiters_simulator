@@ -7,7 +7,7 @@ extends Node2D
 ## hidden: the local Player draws that player. Presentation only; no input, no collision. Since G2c the server also sets
 ## `display_name` (sent once with the spawn), shown on a tag above the head, and `say()` shows a chat bubble there. G4
 ## adds `avatar_json`, also sent with the spawn: the node draws that look on its Paperdoll. G5: the look is sent again
-## when it changes (e.g. on receiving the student card or saving an outfit), and `away` hides the player inside an
+## when it changes (the lanyard and polo from the first quest), and `away` hides the player while it is inside an
 ## interior. G7 (PD-050): `level_id` says which level the player is in ("" is the campus); in a shared interior the
 ## position is in that level's coordinates and a LevelPresence draws a proxy there. This node itself is only drawn on
 ## campus.

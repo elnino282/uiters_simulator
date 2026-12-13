@@ -3,8 +3,8 @@ extends RefCounted
 ## The server's copy of each logged-in player's progress (G5, PD-048: only the server writes). For every peer it keeps
 ## a GameState with its own InventorySystem and QuestTracker, built from the same quest and item data as the client.
 ## A client reports each quest event that moved a quest on in its own tracker; the server replays it here, and only
-## when the server's copy moves on too does it save the progress. The student card adds its lanyard to the look
-## (AvatarLook.receive_item); Huy's clothes are saved in the inventory. Either way the peer gets the server's progress
+## when the server's copy moves on too does it save the progress and, for items received, the look (the student card
+## brings the lanyard, the UIT polo is put on: AvatarLook.receive_item). Either way the peer gets the server's progress
 ## back, so a client that went wrong is put right. A talk, a visit or a photo counts only where it happens (SEC-M4): the
 ## peer's node in its room must be in the target's level and close to it (SPOTS), as the gate check-in is.
 

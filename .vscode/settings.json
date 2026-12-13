@@ -5,6 +5,5 @@
   "files.associations": {
     "*.gd": "gdscript"
   },
-  "godotTools.lsp.serverPort": 6005,
-  "godotTools.lsp.headless": true
+  "godotTools.lsp.serverPort": 6005
 }

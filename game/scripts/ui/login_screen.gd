@@ -19,6 +19,7 @@ const WEB_ONLY := "Đăng nhập Google chỉ có trên bản Web"
 ## An Android build without the sign-in plugin (the "Android" debug preset).
 const ANDROID_NO_PLUGIN := "Bản Android này chưa có đăng nhập Google"
 const NO_ACCOUNT := "Máy chưa có tài khoản Google nào"
+const SIGN_IN_AGAIN := "Vừa thêm tài khoản Google? Bấm đăng nhập lần nữa nhé"
 const SIGN_IN_FAILED := "Không đăng nhập Google được, bạn thử lại nhé"
 const NO_CLIENT_ID := "Máy chủ chưa cấu hình đăng nhập Google"
 
@@ -185,6 +186,8 @@ func _on_android_failed(kind: String) -> void:
 	match kind:
 		"cancelled":
 			_set_status("")
+		"cancelled_away":
+			_set_status(SIGN_IN_AGAIN)
 		"no_account":
 			_set_status(NO_ACCOUNT)
 		_:

@@ -57,6 +57,11 @@ func _test_list_and_files() -> void:
 
 
 func _test_levels() -> void:
+	var table := _energy_db(&"table", 0)
+	for variant in 2:
+		var gap := _energy_db(&"paddle", variant) - table
+		check(gap >= 3.0 and gap <= 5.0, "The paddle leads the table by 3 to 5 dB (%.2f)" % gap)
+
 	var audio := PoolAudio.new()
 	root.add_child(audio)
 	audio.setup(SOUNDS, 1)
@@ -68,6 +73,17 @@ func _test_levels() -> void:
 	check(float(soft.pan) < 0.0 and float(hard.pan) > 0.0, "A hit sounds on its side")
 	check(not audio.play(&"no_such_cue"), "A cue the list lacks plays nothing")
 	audio.queue_free()
+
+
+## Compare the first 80 ms at equal power, including the playback gain.
+func _energy_db(cue: StringName, variant: int) -> float:
+	var stream := SOUNDS.cues[cue][variant] as AudioStreamWAV
+	var samples := _samples(stream)
+	var window := int(stream.mix_rate * 0.08)
+	var energy := 0.0
+	for index in window:
+		energy += samples[index] * samples[index]
+	return 10.0 * log(energy / window) / log(10.0) + SOUNDS.cue_db[cue]
 
 
 func _test_match() -> void:

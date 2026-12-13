@@ -326,6 +326,16 @@ metadata/facing = Vector2(0, 1)
 position = Vector2(1376, 528)
 metadata/facing = Vector2(0, 1)
 
+[node name="pool" type="Marker2D" parent="Spawns"]
+position = Vector2(272, 600)
+metadata/facing = Vector2(0, 1)
+metadata/note = "Đi nhanh (QuickTravel) and the first play offer: in front of pool table 1, at its MinigameEntry Billiards1."
+
+[node name="pingpong" type="Marker2D" parent="Spawns"]
+position = Vector2(80, 140)
+metadata/facing = Vector2(0, -1)
+metadata/note = "Đi nhanh (QuickTravel) and the first play offer: in front of table-tennis table 1, at its MinigameEntry Pingpong1."
+
 [node name="Stair3Down" parent="." instance=ExtResource("4_exit")]
 position = Vector2(140, 488)
 subject_id = &"stair_toa_a_3"

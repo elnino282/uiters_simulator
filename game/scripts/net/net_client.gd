@@ -11,7 +11,8 @@ extends Node
 ## room's Players through its spawner. Without a URL (tests, the shell run directly) it does nothing and the game
 ## stays single-player. The title screen sets the URL. Chat (G2c): send_chat() goes to the joined room; the server
 ## sends every accepted message back to the room, so the player's own messages arrive through chat_received too.
-## Progress (G5): report_quest_event() sends an event that moved a quest on; the server answers progress_received.
+## Progress (G5): report_quest_event() sends an event that moved a quest on (after a level change, only once the first
+## position there has gone out); the server answers progress_received.
 ## Scores (G6b): open_round(), finish_round() and request_board() for minigames; the server answers round_result and
 ## board_received (parsed JSON, ServerScores).
 ## Away (G5): inside an interior (a level without a NetLobby) the client stops sending its position and the others
@@ -149,6 +150,9 @@ var _since_send: float = 0.0
 ## The last position sent, in the coordinates it was sent in (INF: send the next one), and the seconds since (NET-11).
 var _sent_position: Vector2 = Vector2.INF
 var _since_position: float = 0.0
+## A level change since the last position sent: quest events wait in _held_quest_events ([kind, id]) for the next one.
+var _awaiting_position: bool = false
+var _held_quest_events: Array = []
 var _confirmed: Array[int] = []
 ## Piano notes waiting for the next batch: [t_ms, midi, t_ms, midi, …].
 var _piano_notes: PackedInt32Array = PackedInt32Array()
@@ -325,10 +329,31 @@ func save_profile(display_name: String, major: StringName, avatar_json: String) 
 		lobby.request_save_profile(display_name, String(major), avatar_json)
 
 
-## Sends a quest event that moved a quest on (GameplayRoot.quest_event); the server replays it on its copy.
+## Sends a quest event that moved a quest on (GameplayRoot.quest_event); the server replays it on its copy. After a
+## level change, while no position has been sent in the new level, the event waits for it (_flush_quest_events): the
+## server judges an event by where it has the player (ServerProgress.is_there), and before that first position it has
+## the player at the level's entry (Đi nhanh to the piano lands in the piano's trigger, far from the entry).
 func report_quest_event(kind: StringName, id: StringName) -> void:
-	if is_online():
-		lobby.report_quest_event(String(kind), String(id))
+	if not is_online():
+		return
+	if _awaiting_position and _sends_position():
+		_held_quest_events.append([kind, id])
+		return
+	lobby.report_quest_event(String(kind), String(id))
+
+
+## The quest events held for the first position in a new level go out, in order (just after that position).
+func _flush_quest_events() -> void:
+	_awaiting_position = false
+	var held := _held_quest_events
+	_held_quest_events = []
+	for event: Array in held:
+		report_quest_event(event[0], event[1])
+
+
+## Whether this client sends its position where it is: on the campus and in a shared level, not in a private interior.
+func _sends_position() -> bool:
+	return not (away and not shared_levels.is_shared(level_id))
 
 
 ## Opens a minigame round of `game` at `court` (the server notes when and where it starts); `variant` is the piano's
@@ -398,6 +423,7 @@ func set_level(level: StringName) -> void:
 	level_id = level
 	_since_send = 0.0
 	_sent_position = Vector2.INF
+	_awaiting_position = true
 	if room != null and is_online():
 		room.send_level(level)
 	level_changed.emit(level)
@@ -445,6 +471,8 @@ func disconnect_from_server() -> void:
 	api = null
 	room = null
 	room_code = ""
+	_awaiting_position = false
+	_held_quest_events = []
 
 
 ## The player leaves the page, or hid it for HIDDEN_DROP_SECONDS (Web): the connection closes now. The browser may keep
@@ -509,11 +537,15 @@ func _process(delta: float) -> void:
 		if room != null and is_online():
 			room.send_piano_notes(_piano_notes)
 		_piano_notes.clear()
-	if room == null or not is_online() or (away and not shared_levels.is_shared(level_id)):
+	if room == null or not is_online() or not _sends_position():
+		if _awaiting_position:
+			_flush_quest_events()  # no position will come here: nothing to wait for
 		return
 	var where := _level_position() if away else room.to_local(player.global_position)
 	if _position_due(delta, where):
 		room.send_position(where)
+		if _awaiting_position:
+			_flush_quest_events()
 
 
 ## Advances the send clock by `delta`: true when a position is due. The time past the interval is kept (at most one

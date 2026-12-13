@@ -63,6 +63,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place;
   where name tags cover each other it hides all but the player's, friends', speakers' and the six nearest, and the one
   under the pointer, `ChatWiring` giving it the kept labels).
+- `CampusAudio`: the campus's music and ambience by zone (section 10).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
   `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteBadge`, `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
@@ -158,22 +159,22 @@ shows its distance hint while its `GateBarrier` is closed. The open gate offers 
 in the direction of the next leg counts as passing it even on a wide turn. The arrow takes its direction from
 the player's screen position, including when the camera stops at a level boundary (MAP-01,
 [campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md#guidance-waypoints)); then the tour of `PlaySpots` once
-the quest is done: the shootout court (`PlaySpots.COURT`, through `LevelFacade.exit_to` from another level) comes first
-while `court_first` holds, then the nearest unseen spot. On `offer_due` `GameplayRoot` shows `court_offer`
-(`data/dialogue/court_offer.tres`: its lines as the text, its two choices as the buttons) on `HUD/CourtOfferCard`, an
-`InviteCard` that leaves the player walking and shows only while exploring; its second choice calls
-`GuidanceWiring.set_court_first(false)` for the plain tour. After Huy, `loc_toa_a_piano` anchors the quest pointer.
-The shell records that step's existing progress event on `PianoWiring.round_finished` at `loc_piano_toa_a`. The court
-offer waits for the piano to close (ONB-04). During the first quest's student-card objective, the shell checks `GameplayRoot.allow_student_activity`
-before entering interiors or opening minigames. The objective's floor and exits to campus remain accessible. A refused request
-shows `HUD/StudentCardReminder` under the quest HUD with a single Đóng button. The quest pointer continues to guide the
-player. Photo mode, the bag and the album screens
+the quest is done: the nearest unseen spot. A quest step with a `QuestObjective.follow_up` (the polo step, after the
+card: `data/dialogue/first_play_offer.tres`) has its target say those lines on its own once the step is done and the
+player explores again, after the reward box for the step's items (`GameplayRoot._say_follow_up`, session only). A
+`DialogueChoice.travel_to` names a `QuickTravel` target (`scripts/world/quick_travel.gd`): when the conversation
+closes `GameplayRoot.travel_requested` asks the shell, whose `GameShell.travel(target, true)` moves the player there
+and opens the minigame of the target's `court` (Chơi bida, Chơi bóng bàn: table 1 on Tòa A floor 2). During the first
+quest's student-card objective the shell asks `GameplayRoot.allow_student_activity` before entering another level,
+opening a minigame or a `QuickTravel` move; the objective's own level and the campus stay open. A refused request shows
+`HUD/StudentCardReminder` (an `InviteCard` with a single Đóng button) under the quest HUD while the quest pointer keeps
+guiding the player. Photo mode, the bag and the album screens
 (`PhotoView`, `BagScreen`, `JournalScreen`, `AlbumWiring`) still exist with their tests but are not wired into the
 shell.
 
 Tests: `game_shell_test`, `level_swap_test`, `gameplay_loop_test`, `interior_presence_test`, `mode_controller_test`,
 `quest_tracker_test`, `inventory_system_test`, `dialogue_runner_test`, `npc_interaction_test`, `gate_checkpoint_test`,
-`orientation_quest_test`, `guidance_test`, `scene_load_test`; the parked photo, bag and album screens: `photo_view_test`,
+`orientation_quest_test`, `first_play_offer_test`, `guidance_test`, `scene_load_test`; the parked photo, bag and album screens: `photo_view_test`,
 `album_test`, `bag_screen_test`.
 
 ## 3. Networking and server
@@ -225,7 +226,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 |---|---|
 | `ServerLogin` | Google ID token or dev name → account; one peer per account (a new login takes the session over, NET-07: `NetServer._take_over`); profile save with a strict look check; a saved or joining name may not hold a blocked word or a hidden character (Hangul fillers included), fold to `ChatRules.SYSTEM_NAME` or mix Latin letters with look-alike Cyrillic or Greek ones (`RoomRules.is_allowed_name`, SEC-04); `NetServer` places a joining name that folds like a member's (`RoomRules.is_taken`, which keeps caseless letters apart) in the next shared room (`UIT2`…) and refuses it in a private room, or when every shared room has it, as `RoomRules.Refusal.NAME_TAKEN` |
 | `ServerChat` | `ChatRules` (120 chars, over 480 refused unread; a `RateLimit` bucket per account that survives room changes, three at once then one a second; blocked words in `data/chat/blocked_words.txt`, matched on `ChatRules.fold`: no case, diacritics, hidden characters, Cyrillic or Greek look-alikes, dots between letters or stretched letters; `clean` composes Vietnamese marks, keeps at most two combining marks per letter, turns line breaks and wide spaces into one space and drops hidden characters: format, bidi, tag, filler and variation characters), room-only delivery |
-| `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events that happened near their target (`SPOTS`: id → level and position, a const table like `NetMovementRules.GATE`; `room_of` set by `NetServer`), saves progress, grants items |
+| `ServerProgress` | a `GameState` + `QuestTracker` per peer; replays reported quest events that happened near their target (the client sends one only after its first position in a new level) (`SPOTS`: id → level and position, a const table like `NetMovementRules.GATE`; `room_of` set by `NetServer`), saves progress, grants items |
 | `ServerScores` | rounds and leaderboards through a `ScoreGame` per game ID (PD-056) |
 | `ServerDaily` | the day's challenges and the daily title (PD-070) |
 | `ServerPiano` | relays a pianist's session and notes to the room members in the same level |
@@ -257,6 +258,9 @@ Identity Services bridge in `web/shell.html` for an ID token (Google's button dr
 the slot calls `GoogleSignInWeb.prompt()`, Google's account chooser, and the page gives the DOM focus back to the canvas
 when the token arrives or the button goes); on Android `AndroidSignIn` asks the plugin of
 `android/uiters_signin` (Credential Manager), which the export plugin `addons/uiters_signin` adds to Gradle exports.
+A sheet closed by the player leaves the login screen quiet; a sign-in that ends cancelled after the game went out of
+sight (Google's full-screen pages to add an account report a cancellation even when one was added) asks the player to
+press the button again (`"cancelled_away"`).
 `ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email, the connection's
 nonce, used up by a login that succeeds; any Google account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
 (`GoogleIdToken.is_uit`) has the MSSV of its email (`LoginRules.mssv_from_email`); any other account gets a made-up
@@ -526,11 +530,8 @@ The nine benches flank the north-east walkway mouth along the circular paving ed
 **Y-sort and occlusion.** `World` is Y-sorted; the player, NPCs, trees, props and building uppers sort against each
 other. Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030). Walk-under
 roofs sit at `z_index = 1` and fade through `CanopyFade` (PD-027). `BuildingOcclusionController`
-(`scripts/world/building_occlusion_controller.gd`) samples foreground pixels over the local player. A building must
-cover the feet as well as the body to fade, so approaching a recessed entrance from the pavement keeps it opaque.
-Notice boards and sports signs use body samples alone because their posts leave gaps. A hit fades the entire
-building (base and upper sprites) or sign to 28% opacity. `PlayerSilhouette` draws a rim above the occluder (PD-073).
-Fences use `fence_row.tscn`, `FenceRun` and their
+(`scripts/world/building_occlusion_controller.gd`) opens a dithered pixel window in building uppers that cover the
+player, and `PlayerSilhouette` draws a rim over occluders (PD-073). Tòa B uses the same local per-player dithered window (`outer_radii`) whenever an opaque upper block covers the player, keeping the surrounding roof opaque instead of opening the whole courtyard. Fences use `fence_row.tscn`, `FenceRun` and their
 segment and pillar scenes under `scenes/world/entrance/`.
 
 **Inspection keys.** The three campus scene scripts share `CampusDebugKeys` (`scripts/campus/campus_debug_keys.gd`,
@@ -642,6 +643,28 @@ Offline nothing is saved and the record is the session's. `VersusResult` (so eve
 what is known of the saving (`show_sent`, `show_saved`): "Đang lưu…" until the server answers, "Chưa xác nhận lưu" after
 `CONFIRM_SECONDS` without one, and a later answer still counts; `ShootoutResult` does the same on its status line.
 
+**Shared minigame feedback.** `GameFeel` (`scripts/minigames/shared/game_feel.gd`, a `Control` the screen makes in
+code and places under its HUD) gives pool, table tennis and the classroom one entry point, `play(tier, at, points,
+options)`, with the tiers `SMALL`, `MEDIUM`, `BIG` and `LOSS`; its numbers are a `GameFeelParams` resource
+(`data/minigames/shared/game_feel.tres`). The screen decides what succeeded and passes where (its own coordinates):
+pool's cue-ball contact and the player's own legal pot, a won or lost match; table tennis's paddle hit, the player's
+point, a won or lost match; the classroom's picked answer, right answer (MEDIUM without hit-stop or shake) and a top
+three on the podium (BIG, also without hit-stop or shake). It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
+× trauma² × `FastNoiseLite` noise in whole pixels, leaning toward a given direction; none while `calm`, as pool sets
+while a shot is aimed), a hit-stop capped at `MAX_HIT_STOP_FRAMES` (9) that freezes only visuals (its own reused
+`CPUParticles2D` sparks and confetti and its pop-ups; screens skip their own drawing while `is_frozen()`, never the
+match's step, so an online client keeps sending and receiving), "+N" pop-ups and a loss's kind line drawn by
+`OutlineLabel.draw_outlined` above the scoring point and below `hud_bottom`, the chime's streak pitch (a semitone a
+success, at most 5, `miss()` resets it), fewer particles as a rally grows, `Celebration.announce()`'s skippable banner
+and the win jingle with the Music bus ducked 6 dB (put back afterwards unless the slider moved). Pool and table tennis
+hold their result while `holds_result()` (banner or jingle). Skipping stops the jingle and restores Music immediately.
+`GameFeelParams.level_db` stores playback gains in tier order. Pool keeps the visual streak with only the recorded
+drop and defers a foul until the end of the step so a simultaneous result takes priority. Table tennis plays a
+single delayed note for a point. The classroom passes the streak pitch to its own ting. Its answer buttons set
+`custom_press_sound` before entering the HUD so `UiAudio` skips the standard confirmation.
+"Giảm chuyển động (mọi môn)" (`SettingsPage.FOOTBALL_REDUCED`) sets `reduced_motion`: no shake, no hit-stop, half the
+particles. Tests: `game_feel_test`.
+
 Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (NPC match rounds).
 
 ## 7. Minigames
@@ -662,8 +685,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
   (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
-  shared mode menu with Đá ngay and Thử một cú sút. "Thể thao: giảm chuyển động"
-  (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball) or a shootout round starts. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
+  shared mode menu with Đá ngay and Thử một cú sút. "Giảm chuyển động (mọi môn)"
+  (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball, pool, table tennis) or a
+  shootout round starts, and by the classroom. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
   not send `NOTIFICATION_APPLICATION_FOCUS_OUT`.
   Tests: `head_football_test`, `football_ai_test`, `football_balance_test`, `football_versus_test`,
   `football_tutorial_test`, `football_touch_test`.
@@ -776,8 +800,7 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
-  gives. Huy's polo and cap unlock in the wardrobe. Mặc ngay equips both (`WardrobeWiring.wear`, saved through the
-  profile online); Nhận and Mở Tủ đồ preserve the current outfit. The dialog
+  gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile online); it
   ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
   presses that button (A11Y-05). `TitleRules.pick` chooses
   the title; it shows on the cards and in the wardrobe preview, not over the head.
@@ -840,6 +863,18 @@ the open tab and a toast says why. `CampusPixelMap` draws its building names as 
 gate names beside their dots, kept inside the panel and clear of the player's pin, play spots, and each other
 (`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` (pointed at, or focused from the keyboard) marks that place
 (`place_focused`): a building's or a gate's tag, else the place's location anchor (`MenuWiring.place_positions`).
+Below the places, `MapSide` lists the Đi nhanh rows (`show_travel`, filled by `MenuPages` from `QuickTravel.ORDER`:
+billiards, table tennis, the piano, the classroom); a click, a tap or Enter on one emits `travel_requested` and
+`GameShell.travel()` closes the menu and, a frame later, moves the player to the target's spawn through
+`LevelHost.enter`, as a door does (in the level the player is in, `LevelFacade.place_player`). Every target spawn is
+also an arrival of its shared level (`SharedLevels.arrivals`), so the server takes the first position there as it is,
+and `RemotePlayer.level_id` clears the remote players' interpolation, so nobody is seen sliding. A jump inside the
+level the player is in would be cut to the movement budget on the server (SEC-M2) and seen as a slide, so online
+`QuickTravel.can_go` refuses it and the row says "Đang ở đây"; offline it moves the player. Online the column (title and
+rows) shows only once `QuickTravel.unlocked` reads from `QuestTracker` that the orientation quest is past its step with
+the first play offer (the polo) or done, and `GameShell.travel()` refuses a move before that; offline it always shows.
+A visit reported right after a level change (the piano's trigger the player lands in) waits in `NetClient` for the
+first position sent in the new level, so the server judges it where the player stands, not at the level's entry.
 
 **Touch (PD-068).** `TouchSettings` (Auto / On / Off in `LocalSettings`; Auto turns on for mobile Web or native, or
 after the first screen touch). Widgets in `scripts/ui/touch/`: `VirtualStick` and `TouchActionButton` track their own
@@ -884,11 +919,14 @@ Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_tes
 
 ## 10. Audio, boot splash and loading
 
-**Buses** (`default_bus_layout.tres`): Master, `Music`, `SFX`, `Piano`; the Cài đặt sliders set them. `UiAudio` (in
-the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door, and watches every button
+**Buses** (`default_bus_layout.tres`): Master, `Music`, `SFX`, `Piano`; the Cài đặt sliders set them (defaults
+`SettingsPage.DEFAULT_VOLUMES`: Music 60%, SFX and Piano 80%). `UiAudio` (in
+the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door (focus and confirm under 150 ms,
+at a pitch within ±4%), emits `cue_played`, and watches every button
 under the HUD; the shell plays a `LevelExit`'s own `sound` when the player goes through it (stairs and lifts have
 none). `ClassroomAudio` (a child of `ClassroomScreen`) plays the lesson's projector, last-seconds ticks and
-right/wrong cues. Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl}_sfx.py` and `make_piano_samples.py` (pool's
+right/wrong cues. `GameFeel` plays its tap, chime, jingle and soft loss sound (`assets/audio/shared/`) on the SFX bus.
+Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl,gf}_sfx.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,
@@ -901,6 +939,23 @@ and nothing loops, because the Web audio driver repeats a looping sample by star
 `ended` event, with a gap each time round ([POOL.md](POOL.md) §8). `VersusAudio` registers its cues and loops as
 samples in `setup()` too; its crowd is two players that cross-fade before the file ends, so it has no gap; its music
 still loops that way.
+
+**Campus audio.** `CampusAudio` (`scripts/audio/campus_audio.gd`, a child of the shell's `Game`) plays the campus's
+music and ambience by zone from a `CampusAudioConfig` (`data/audio/campus_audio.tres`; `CampusAudioZone` entries in
+`scripts/data/`). `GameShell` binds it to `LevelHost`, `ModeController`, `NetClient` (piano sessions in the level) and
+`UiAudio` (jingles), with `PianoWiring.is_open` for the player's own piano. Each frame it reads the zone
+(`CampusAudioConfig.zone_for`: an interior is its zone; on the campus, the nearest `LocationTrigger` anchor within the
+zone's radius, kept for `edge_margin` past it, else the default zone) and the situation from the mode (explore,
+dialogue, minigame, the piano), and targets levels through `CampusAudio.levels()`. Two ambience players cross-fade in power immediately.
+The Music bus carries ambience 6 dB below the score outdoors (8 indoors and in the canteen). A new song waits for 1.25 s
+of continuous presence, then `AudioStreamInteractive` switches on the next bar for matching tempi (immediate otherwise).
+Music rests 20–40 s after one or two loops. The shell supplies the match situation through a callable. Scored matches and
+piano silence the campus score. During active shootout play only, the court's `AudioStreamSynchronized` enables
+its second stem at unity relative to the ducked parent. Footsteps use SFX every 40 px with gain and pitch variation
+and no adjacent repeats. The door cue belongs to the level exit. Every player uses Stream playback: the Web build mixes both stream
+types in the engine (checked on a Web export: the cross-fade and a layer's volume change both sound), while Sample
+playback plays neither. On Web, TitleScreen passes the prior press to the shell. Standalone shells wait for a key, click or touch. An empty entry plays nothing; the files
+needed and their credits are in `assets/audio/campus/README.md`.
 
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in
@@ -918,7 +973,7 @@ failed to resolve classes. A short probe connection warms up the server route.
 **Into the game.** `TitleScreen.enter_game` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
 `GameShell` loads the campus through `LevelHost`.
 
-Tests: `boot_splash_test`, `ui_audio_test`, `versus_audio_test`.
+Tests: `boot_splash_test`, `ui_audio_test`, `campus_audio_test`, `versus_audio_test`.
 
 ## 11. Testing and CI
 

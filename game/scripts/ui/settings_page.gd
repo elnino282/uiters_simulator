@@ -10,8 +10,8 @@ extends PanelContainer
 ## (`chat_settings_changed`). Quyền riêng tư (PD-100) shows what the game keeps in place of the settings, with the
 ## privacy page's link, Ghi công (the credits and licences page, audit LEGAL-01) and, in a room, Đăng xuất mọi nơi (the
 ## account's sessions end on every device, SEC-L2) and Xóa tài khoản, each of which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
-## bè (only those of friends). Minigame also has "Thể thao: giảm
-## chuyển động" (no shake, slow motion, confetti or bouncing words). Liên kết (PD-105) shows, in place of the settings,
+## bè (only those of friends). Minigame also has "Giảm chuyển động
+## (mọi môn)" for every sport and the classroom (no shake, hit-stop, slow motion or bouncing words; fewer particles). Liên kết (PD-105) shows, in place of the settings,
 ## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
 ## once more), with their brand logos, and the community card's Tham gia, which opens the server and links nothing.
 
@@ -34,6 +34,8 @@ signal community_requested
 const SECTION := "settings"
 const BUSES := {&"Music": "music", &"SFX": "sfx", &"Piano": "piano"}
 const DEFAULT_VOLUME := 80
+## Each bus's default (percent): the music under the sounds (Nhạc nền 60%, Hiệu ứng and Đàn piano DEFAULT_VOLUME).
+const DEFAULT_VOLUMES: Dictionary[StringName, int] = {&"Music": 60, &"SFX": DEFAULT_VOLUME, &"Piano": DEFAULT_VOLUME}
 const PERCENT_FORMAT := "%d%%"
 const OFFSET_FORMAT := "Độ trễ âm thanh: %+d ms"
 const SOON := "Sắp có"
@@ -52,8 +54,9 @@ const CHAT_PRESENCE := "chat_presence"
 ## LocalSettings keys (SECTION) of fewer expressions and of friends' only, off by default; ChatWiring reads them.
 const EXPRESSIONS_REDUCED := "expressions_reduced"
 const EXPRESSIONS_FRIENDS := "expressions_friends"
-## LocalSettings key (SECTION) of less motion in head football, badminton and Ném bóng, off by default; FootballVersusScreen,
-## BadmintonVersusScreen and ShootoutScreen read it.
+## LocalSettings key (SECTION) of less motion in every minigame, off by default (the key keeps its first name);
+## FootballVersusScreen, BadmintonVersusScreen, ShootoutScreen, VersusScreen, PoolScreen, PingpongScreen and
+## ClassroomScreen read it.
 const FOOTBALL_REDUCED := "football_reduced_motion"
 
 var settings := LocalSettings.new()
@@ -226,7 +229,7 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	show_privacy(false)
 	_scroll.scroll_vertical = 0
 	for bus: StringName in _sliders:
-		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUME))
+		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus]))
 		_percents[bus].text = PERCENT_FORMAT % int(_sliders[bus].value)
 	var fullscreen := bool(settings.value(SECTION, "fullscreen", false))
 	_fullscreen_on.set_pressed_no_signal(fullscreen)
@@ -278,7 +281,7 @@ func save() -> void:
 
 func restore_defaults() -> void:
 	for bus: StringName in _sliders:
-		_sliders[bus].value = DEFAULT_VOLUME
+		_sliders[bus].value = DEFAULT_VOLUMES[bus]
 	# Without signals a button group does not let go of the other button: set each one.
 	for pair: Array in [[_fullscreen_off, true], [_fullscreen_on, false], [_touch_auto, true], [_touch_on, false],
 			[_touch_off, false], [_text_normal, true], [_text_large, false], [_football_full, true], [_football_reduced, false]]:
@@ -392,7 +395,7 @@ func _on_delete_pressed() -> void:
 ## Applies the saved settings when the game starts.
 static func apply_saved(local: LocalSettings) -> void:
 	for bus: StringName in BUSES:
-		apply_volume(bus, int(local.value(SECTION, BUSES[bus], DEFAULT_VOLUME)))
+		apply_volume(bus, int(local.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus])))
 	if bool(local.value(SECTION, "fullscreen", false)):
 		apply_fullscreen(true)
 

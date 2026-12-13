@@ -9016,16 +9016,14 @@ play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoo
 decorations = [NodePath("../World/Landscape/SanCo/XmasDecor")]
 metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost loads the campus."
 
-[node name="BuildingOcclusion" type="Node" parent="." node_paths=PackedStringArray("player", "minigame_signs", "canopies", "silhouette")]
+[node name="BuildingOcclusion" type="Node" parent="." node_paths=PackedStringArray("player", "canopies", "silhouette")]
 script = ExtResource("110_occlusion")
 player = NodePath("../World/Player")
 building_roots = Array[NodePath]([NodePath("../World/ToaB"), NodePath("../World/ToaE"), NodePath("../World/ToaC"), NodePath("../World/ToaD"), NodePath("../World/NhaAn"), NodePath("../World/CafeVoi")])
 single_sprites = Array[NodePath]([NodePath("../World/BuildingArt/building_07")])
-notice_boards = Array[NodePath]([NodePath("../World/GateFrontage/Street/NoticeBoard/Sprite2D"), NodePath("../World/ToaB/NoticeBoard0/Sprite2D"), NodePath("../World/ToaE/NoticeBoard0/Sprite2D"), NodePath("../World/ToaC/NoticeBoard0/Sprite2D"), NodePath("../World/ToaD/NoticeBoard0/Sprite2D"), NodePath("../World/CafeVoi/InfoBoard/Sprite2D")])
-minigame_signs = [NodePath("../World/BasketballCourts/Sign1"), NodePath("../World/BasketballCourts/Sign2"), NodePath("../World/BasketballCourts/Sign3"), NodePath("../World/BadmintonCourts/Sign1"), NodePath("../World/BadmintonCourts/Sign2"), NodePath("../World/FootballPitch/Sign")]
 canopies = [NodePath("../World/LinkCE/CanopyFade"), NodePath("../World/NhaAn/CanopyFade"), NodePath("../World/CafeVoi/FadeTarp"), NodePath("../World/CafeVoi/FadeUmbrella0"), NodePath("../World/CafeVoi/FadeUmbrella1"), NodePath("../World/CafeVoi/FadeUmbrella2"), NodePath("../World/Landscape/Parking/Gate1/Shed/CanopyFade"), NodePath("../World/Landscape/Parking/Gate2/Shed/CanopyFade"), NodePath("../World/Landscape/Parking/Lane/L1/CanopyFade"), NodePath("../World/Landscape/Parking/Hall/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof0/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof1/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof2/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof3/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof4/CanopyFade")]
 silhouette = NodePath("../World/Player/PlayerSilhouette")
-metadata/note = "Whole-object fades for campus buildings and signs that occlude the player (PD-073)."
+metadata/note = "Y-sort-aware character cutouts for campus buildings (PD-073)."
 
 [connection signal="passage_granted" from="World/GateA/Checkpoint" to="World/GateA/Barrier" method="open"]
 

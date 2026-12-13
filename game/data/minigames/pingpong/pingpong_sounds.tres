@@ -12,8 +12,8 @@ cues = Dictionary[StringName, Array]({
 &"table": [ExtResource("s_table_1")]
 })
 cue_db = Dictionary[StringName, float]({
-&"paddle": -3.0,
-&"table": -6.0
+&"paddle": -6.0,
+&"table": -12.0
 })
 voices = 8
 quiet_db = -14.0

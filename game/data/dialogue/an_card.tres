@@ -2,40 +2,19 @@
 
 [ext_resource type="Script" uid="uid://cd5j0daxm0c27" path="res://scripts/data/dialogue_line.gd" id="1_line"]
 [ext_resource type="Script" uid="uid://dg1i0fs82mii4" path="res://scripts/data/dialogue_data.gd" id="2_data"]
-[ext_resource type="Script" path="res://scripts/data/dialogue_choice.gd" id="3_choice"]
-
-[sub_resource type="Resource" id="Choice_0"]
-script = ExtResource("3_choice")
-text = "Dạ đây ạ"
-reply = PackedStringArray("Cảm ơn em.")
-
-[sub_resource type="Resource" id="Choice_1"]
-script = ExtResource("3_choice")
-text = "Ủa giấy báo em đâu rồi..."
-reply = PackedStringArray("Trong tay em đó. Ngày đầu ai cũng run hết.")
 
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "An"
-text = "Chào em! Tân sinh viên đúng không? Đưa chị xem giấy báo nhập học nha."
-choices = Array[ExtResource("3_choice")]([SubResource("Choice_0"), SubResource("Choice_1")])
+text = "Chào tân sinh viên! Giấy báo chị giữ làm hồ sơ, còn đây là thẻ sinh viên kèm dây đeo."
+expression = &"happy"
 
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
 speaker = "An"
-text = "Đúng tên, đúng ngành, đúng luôn cái mặt hồi hộp. Giấy báo chị giữ lại làm hồ sơ nha."
-
-[sub_resource type="Resource" id="Line_2"]
-script = ExtResource("1_line")
-speaker = "An"
-text = "Còn đây là thẻ sinh viên của em, kèm dây đeo luôn. Từ giờ qua cổng chỉ cần giơ thẻ thôi."
-
-[sub_resource type="Resource" id="Line_3"]
-script = ExtResource("1_line")
-speaker = "An"
-text = "Áo đồng phục thì em qua chỗ anh Huy bên cạnh nhận nha."
+text = "Qua cổng chỉ cần giơ thẻ. Áo đồng phục thì em nhận ở chỗ anh Huy bên cạnh nha."
 
 [resource]
 script = ExtResource("2_data")
 dialogue_id = &"an_card"
-lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])
+lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1")])

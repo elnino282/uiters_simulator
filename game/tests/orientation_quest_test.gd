@@ -2,12 +2,13 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/orientation_quest_test.gd
 ## G5, GDD §2a: the whole first quest "Trở thành Uiter" offline in the shell, through the interact action. After the
 ## gate check the guidance points at the Tòa A door; E on it goes inside, where the "!" is over An. An takes the
-## admission letter and gives the student card, and the lanyard shows on the player at once. Other buildings and games
-## are locked during this step, and the reminder leaves the quest arrow pointing to the card desk. Huy unlocks the UIT polo
-## and freshman cap. The arrow leads to the piano until a song finishes. Opening and closing the song menu keeps the
-## objective in place. After the song and piano close, An asks "Thử 3 cú ném" or "Tiếp tục khám phá" on a card, and the
-## first answer leads the arrow out to the shootout court (owner review item 2). E on the way out returns to the campus at the
-## door, and the card now opens the gate with no conversation.
+## admission letter and gives the student card, and the lanyard shows on the player at once. Until then other buildings,
+## Tòa A's upper floors and the games stay closed behind a reminder card that leaves the arrow on the card desk; Huy gives the UIT polo,
+## worn at once, and unlocks the freshman cap; once the reward box closes Huy offers a first game (billiards, table
+## tennis or later; the two games are first_play_offer_test), and Để sau keeps the quest going; it completes at the
+## piano, where nothing opens and E plays (ONB-04), and no basketball offer follows. E on the way out returns to the
+## campus at the door, where the tour points at the nearest play spot, and the card now opens the gate with no
+## conversation.
 
 const QUEST_ID := &"quest_orientation_day"
 const TEST_SETTINGS := "user://test_orientation_quest_settings.cfg"
@@ -44,7 +45,7 @@ func _test_data() -> void:
 	var quest := gameplay.quest_tracker.quests()[0]
 	check_eq(quest.objectives.map(func(o: QuestObjective) -> StringName: return o.target_id),
 			[&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff", &"loc_toa_a_piano"], "Gate, An, Huy, the piano")
-	check_eq(quest.objectives[3].kind, QuestObjective.Kind.VISIT, "The finished song uses the existing quest progress event")
+	check_eq(quest.objectives[3].kind, QuestObjective.Kind.VISIT, "The last step is a visit: nothing to play, nothing to fail")
 	check_eq(quest.objectives.map(func(o: QuestObjective) -> StringName: return o.level()),
 			[&"level_campus", &"level_toa_a", &"level_toa_a", &"level_toa_a"], "The card, polo and piano steps are inside Tòa A")
 	check_eq(quest.objectives[1].give_items, [GameState.STUDENT_CARD] as Array[StringName], "An gives the student card")
@@ -63,6 +64,11 @@ func _input_unlocked() -> void:
 func _talk_through() -> void:
 	await _after_dialogue()
 	await tap_action(&"interact")
+	await _read_to_end()
+
+
+## Reads the open conversation to its end with E.
+func _read_to_end() -> void:
 	var guard := 0
 	while box.visible and guard < 40:
 		guard += 1
@@ -124,6 +130,7 @@ func _test_card_reminder(campus: LevelFacade) -> void:
 	var court := campus.minigame_entries[0]
 	court.minigame_requested.emit(court.game_id, court.court_id)
 	check(reminder.visible and gameplay.modes.is_exploring(), "A minigame request shows the reminder instead of opening a menu")
+	check(not game.travel(&"pool"), "Đi nhanh waits for the card too")
 	game.hud.sync_touch_ui(true, false)
 	game.apply_safe_area({"left": 24.0, "top": 12.0})
 	await ticks(2)
@@ -187,10 +194,10 @@ func _test_chain() -> void:
 
 	await _stand(huy.global_position + Vector2(0, 30))
 	check(prompt.visible and prompt.text.contains("Huy"), "The prompt names Huy")
-	var before_reward := doll.look.duplicate_look()
 	await _talk_through()
 	check(state.items.has(&"item_uit_shirt") and state.items.has(&"item_freshman_cap"), "Huy gives the polo and the cap")
-	# ONB-03: the clothes show in the reward box, whose Mặc ngay puts both on.
+	check(doll.look.get_id(&"top") == &"uit_polo" and doll.look.lanyard, "The polo is worn at once, over the lanyard's card")
+	# ONB-03: the clothes show in the reward box, whose Mặc ngay puts the cap on too.
 	await ticks(2)
 	var reward := game.reward_dialog
 	check(reward.visible and gameplay.modes.current() == ModeController.Mode.MENU, "The polo and the cap show in the reward box")
@@ -201,29 +208,37 @@ func _test_chain() -> void:
 	check_eq((reward.find_child("Line", true, false) as Label).text, RewardDialog.QUEST_LINE_FORMAT % 2, "No milestone line: two new items")
 	var panel := (reward.find_child("Panel", true, false) as Control).get_global_rect()
 	check(Rect2(8, 8, 624, 344).encloses(panel), "The box with three buttons stays in the safe margin (%s)" % panel)
-	check(doll.look.equals(before_reward), "The outfit stays the same while the reward box is open")
+	check(doll.look.get_id(&"accessory") != &"freshman_cap", "The cap is not on yet")
 	wear.pressed.emit()
 	await ticks(1)
-	check(not reward.visible and gameplay.modes.is_exploring(), "Mặc ngay closes the box")
+	check(not reward.visible, "Mặc ngay closes the box")
 	check(doll.look.get_id(&"accessory") == &"freshman_cap" and doll.look.get_id(&"top") == &"uit_polo", "and the player wears the cap with the polo")
-	check(doll.look.lanyard, "The lanyard stays on")
+	# Right after the card and the polo Huy offers a first game (owner, 2026-12-12): billiards, table tennis or later.
+	check(await NetTestSupport.wait_until(self, func() -> bool: return box.choice_buttons().size() == 3),
+			"Once the box closes Huy's play offer opens, with three answers")
+	check_eq(gameplay.dialogue.subject_id(), &"npc_desk_staff", "Huy asks")
+	check_eq(box.choice_buttons().map(func(b: Button) -> String: return b.text), ["Chơi bida", "Chơi bóng bàn", "Để sau"],
+			"Chơi bida, Chơi bóng bàn, Để sau")
+	gameplay.dialogue.choose(2)
+	await _read_to_end()
+	check(not box.visible and gameplay.modes.is_exploring(), "Để sau: Huy answers and the player walks on")
+	check_eq(game.level_host.facade(), inside, "still in the lobby")
 	# The last step walks the player to the first thing to play: the piano in this lobby.
 	var piano := inside.minigame_entries[0]
 	var spot := inside.locations.get_location_anchor(&"loc_toa_a_piano")
 	check(state.status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and state.step_of(QUEST_ID) == 3, "After Huy the piano step is current")
 	check(spot != null and gameplay.objective_pointer.target == spot, "The guidance points at the spot in front of the piano")
-	check(gameplay.objective_pointer.shown != ObjectivePointer.Shown.NONE, "A visible marker guides the player after Huy")
-	check(hud.text.contains("Chơi một bài piano ở sảnh Tòa A"), "HUD asks the player to finish a song")
+	check(hud.text.contains("Tới cây đàn ở sảnh tòa A"), "HUD: Tới cây đàn ở sảnh tòa A")
 	check(not gameplay.play_spots.touring, "The tour of the play spots waits for the quest")
-	var reported := record(gameplay.quest_event)
 	await _stand(spot.global_position + Vector2(18, 30))
-	var offer := gameplay.offer_card
+	check(await NetTestSupport.wait_until(self, func() -> bool: return state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED),
+			"Reaching the piano completes the quest, a step short of the bench too")
 	await _stand(spot.global_position)
-	check(state.status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and reported.is_empty(),
-			"Reaching the piano keeps the quest active and sends no completion to the server")
+	check(gameplay.play_spots.touring, "The completed quest starts the tour of the play spots")
+	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
 	var nothing_opened := true
 	for i in 30:
-		nothing_opened = nothing_opened and not box.visible and not offer.visible and gameplay.modes.is_exploring()
+		nothing_opened = nothing_opened and not box.visible and gameplay.modes.is_exploring()
 		await ticks(10)
 	check(nothing_opened, "Nothing opens at the piano for 5 seconds")
 	check(prompt.visible and prompt.text.contains(piano.prompt), "There the prompt offers the piano")
@@ -232,39 +247,10 @@ func _test_chain() -> void:
 	check(game.minigames.piano.is_open() and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E opens the piano at once")
 	game.minigames.piano.close()
 	await ticks(2)
-	check(not offer.visible and state.status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE, "Closing the song list leaves the quest active")
-	check(gameplay.objective_pointer.target == spot and reported.is_empty(), "The piano is still the target")
-	await tap_action(&"interact")
-	await tap_action(&"ui_accept")
-	await ticks(2)
-	var song := game.minigames.piano.screen as PianoScreen
-	check(song != null, "A full piano song starts")
-	if song == null:
-		return
-	song._finish()
-	await ticks(2)
-	check(game.minigames.piano.screen is PianoResult and not offer.visible, "An's question waits while the result is open")
-	check_eq(reported, [[QuestTracker.VISITED, GameplayRoot.ORIENTATION_PIANO_TARGET]], "A completed song sends the existing progress event once")
-	check(state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "A completed song finishes the quest")
-	game.minigames.piano.close()
-	await ticks(2)
-	check(gameplay.play_spots.touring and gameplay.play_spots.court_pending(), "The tour starts with the shootout court first")
-	check(gameplay.objective_pointer.target == inside.exit_to(PlaySpots.COURT_LEVEL), "The arrow now points at the door out towards the court")
-	check(hud.text.begins_with("Hoàn thành"), "HUD shows completion")
-	check(offer.visible and gameplay.modes.is_exploring() and not box.visible, "Closing the finished song brings An's question")
-	check(offer.text().contains("Ra thử vài cú ném") and (offer.get_node("%Accept") as Button).text == "Thử 3 cú ném"
-			and (offer.get_node("%Decline") as Button).text == "Tiếp tục khám phá", "with An's line and the two answers")
-	check(offer.get_global_rect().size.x <= 250.0 and Rect2(8, 8, 624, 344).encloses(offer.get_global_rect()),
-			"The card stays narrow, inside the safe margin (%s)" % offer.get_global_rect())
-	await tap_action(&"move_left")
-	check(gameplay.player.controls_enabled, "The player keeps walking under it")
-	(offer.get_node("%Accept") as Button).pressed.emit()
-	check(not offer.visible and gameplay.play_spots.court_first, "\"Thử 3 cú ném\" closes the card and keeps the court first")
+	check(not box.visible and gameplay.modes.is_exploring(), "Closing the piano opens no basketball offer")
 	await _stand(spot.global_position)
 	await ticks(2)
-	# The piano, where the player stands, is seen; the arrow still leads out towards the court.
 	check(gameplay.play_spots.is_seen(piano), "The tour counts the piano as seen")
-	check(gameplay.objective_pointer.target == inside.exits[0], "Inside Tòa A the arrow points at the door out")
 	# The notices held during the dialogues (ONB-03) all show now, one after another.
 	var notices := PackedStringArray()
 	for i in 120:
@@ -275,7 +261,6 @@ func _test_chain() -> void:
 			break
 	check(notices.has(Toast.ITEM_FORMAT % "Mũ tân sinh viên"), "A notice names the freshman cap (%s)" % [notices])
 	check(notices.has(Toast.PLAY_SPOTS), "A notice says the map marks the play spots (%s)" % [notices])
-	check(notices.has(gameplay.court_offer.lines[1].choices[0].reply[0]), "and one gives An's answer to Thử 3 cú ném (%s)" % [notices])
 	await _stand(huy.global_position + Vector2(0, 30))
 	await _talk_through()
 	check(state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "Talking to Huy again changes nothing")
@@ -287,8 +272,7 @@ func _test_chain() -> void:
 	check(campus.player.paperdoll().look.lanyard and campus.player.paperdoll().look.get_id(&"top") == &"uit_polo", "The campus player wears the lanyard and polo too")
 	check_eq(campus.gate.outcome(), GateCheckpoint.Outcome.PASS, "The card now opens the gate")
 	var next := gameplay.objective_pointer.target as Interactable
-	check(next is MinigameEntry and (next as MinigameEntry).court_id == PlaySpots.COURT and campus.play_spots.has(next),
-			"On the campus the guidance points at the shootout court")
+	check(next != null and campus.play_spots.has(next), "On the campus the guidance points at the nearest play spot")
 	check_eq(campus.campus_map.play_spot_count(), campus.play_spots.size(), "The map marks every play spot of the campus")
 	await _stand(next.global_position + Vector2(0, 14))
 	check(gameplay.objective_pointer.target != next and gameplay.play_spots.is_seen(next), "Standing at it is enough: the guidance moves on")
