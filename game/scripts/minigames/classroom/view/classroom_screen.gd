@@ -33,6 +33,7 @@ var number: int = 0
 var picked: int = -1
 var feel := GameFeel.new()
 var audio := ClassroomAudio.new()
+var music := MillionaireAudioController.new()
 var _body := Control.new()
 var _board: Dictionary = {}
 var _last: Dictionary = {}
@@ -42,7 +43,6 @@ var _clock: Label
 var _tiles: Array[Button] = []
 var _buttons: Dictionary = {}
 var _last_frame: int = 0
-var _pulse: int = 0
 var _bar: ColorRect
 var _duration: int = 1
 var _page: int = 0
@@ -60,6 +60,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_body)
 	add_child(audio)
+	add_child(music)
 	add_child(feel)
 	feel.reduced_motion = reduced_motion(settings)
 	MobilePlatform.bind_viewport_safe_area(self, _safe_area)
@@ -99,9 +100,6 @@ func _process(_delta: float) -> void:
 			_bar.size.x = floorf(_bar.get_parent_control().size.x * clampf(float(ms) / _duration, 0, 1))
 			_bar.color = Color("c46c56") if ms <= 3000 else DIM
 		audio.follow_countdown(ms)
-		if state.phase == "question" and ms > 3000 and now > _pulse:
-			_pulse = now + 1600 - number * 60
-			audio.play(&"pulse", 0.84 + number * 0.025)
 
 
 func show_board(data: Dictionary) -> void:
@@ -115,6 +113,7 @@ func show_state(data: Dictionary) -> void:
 	state = data
 	number = int(data.number)
 	_end = Time.get_ticks_msec() + int(data.ms)
+	music.apply(data)
 	if data.phase == "question":
 		_duration = maxi(1, int(data.get("total_ms", data.ms)))
 	elif changed:
@@ -128,19 +127,13 @@ func show_state(data: Dictionary) -> void:
 			"intro":
 				feel.stop()
 				feel.miss()
-				audio.play(&"projector")
 			"question":
-				_pulse = Time.get_ticks_msec() + 1000
 				audio.start_countdown(int(data.ms))
-			"locked":
-				audio.play(&"lock")
 			"reveal":
 				if data.answer == data.choice:
 					var hit := feel.play(GameFeel.Tier.MEDIUM, Vector2(300, 140), ClassRules.LADDER[number],
 							{"shake": false, "hit_stop": false, "sound": false})
 					audio.play(&"ting", float(hit.pitch))
-					if number in [5, 10]:
-						audio.play(&"safe")
 				else:
 					feel.miss()
 					audio.play(&"bup")

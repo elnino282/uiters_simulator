@@ -217,7 +217,9 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
   Nếu phạm lỗi làm thua ngay thì chỉ nghe tiếng kết quả.
 - Bóng bàn ở cùng tầng. Nghe rõ vợt và bàn khi đánh nhanh, sau khi ghi điểm mới có một nốt nhỏ.
 - Lớp học CLC ở Tòa C. Thử phím số rồi chạm ô. Mỗi lần chọn chỉ nghe một tiếng gõ. Phân biệt đúng và sai
-  khi không nhìn màn hình. Nghe nhịp hồi hộp, tiếng chốt, qua mốc an toàn và vỗ tay.
+  khi không nhìn màn hình. Nghe nhạc campus tắt khi lên ghế và trở lại ở sảnh chờ, nhạc nền đổi ở câu 6, 11, 15 và
+  cao dần từng câu, tiếng chốt, 50:50, nền chờ khi Hỏi lớp, qua mốc an toàn, kết lượt và vỗ tay; không có hai
+  đoạn nhạc ngắn chồng nhau.
 - Khi thắng, thử bấm bỏ qua. Nhạc thắng phải dừng và nhạc nền trở lại ngay. Thử đổi thanh Nhạc nền khi
   đang thắng, kiểm tra mức vừa chọn được giữ lại. Kéo Hiệu ứng về 0 và kiểm tra các tiếng trên đều tắt.
 - Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực

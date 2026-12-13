@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bay5m6p3p4gyb"
-path="res://.godot/imported/pulse.wav-d02edf19872c8fa7b8d05aa20c9622a4.sample"
+uid="uid://ch5ulh7c3lme3"
+path="res://.godot/imported/safe.wav-00b72fb482b06776312f9ec658f5090f.sample"
 
 [deps]
 
-source_file="res://assets/audio/classroom/pulse.wav"
-dest_files=["res://.godot/imported/pulse.wav-d02edf19872c8fa7b8d05aa20c9622a4.sample"]
+source_file="res://assets/audio/classroom/hotseat/safe.wav"
+dest_files=["res://.godot/imported/safe.wav-00b72fb482b06776312f9ec658f5090f.sample"]
 
 [params]
 

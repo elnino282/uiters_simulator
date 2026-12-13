@@ -182,7 +182,8 @@ mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ;
 
 **Lớp học.** [Ghế nóng UITERS](CLASSROOM.md) ở CLC Tòa C với Thầy Đông. Máy chủ điều phối hàng chờ,
 15 câu, bình chọn, gợi ý bạn bè và kỷ lục cá nhân. Luyện tập ngoại tuyến có bộ đề riêng. Thầy Đông vẽ theo ảnh thật
-(thầy đã đồng ý) và làm MC trên màn chơi. Điểm môn cũ còn trong cơ sở dữ liệu nhưng không hiển thị.
+(thầy đã đồng ý) và làm MC trên màn chơi. Điểm môn cũ còn trong cơ sở dữ liệu nhưng không hiển thị. Lượt chơi có
+nhạc riêng tự tổng hợp (bốn nền theo thang điểm, nền trợ giúp và chín đoạn nhạc ngắn, PD-112), chờ nghe duyệt.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt

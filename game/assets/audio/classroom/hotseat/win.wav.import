@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cnw10qxb38e34"
-path="res://.godot/imported/lock.wav-014dc25787ac6125b8f9bbfdebb9c4ca.sample"
+uid="uid://bwhmbkwbnw5rm"
+path="res://.godot/imported/win.wav-d4e095dcf8a3cc9da5e7ea0e2a1a6a34.sample"
 
 [deps]
 
-source_file="res://assets/audio/classroom/lock.wav"
-dest_files=["res://.godot/imported/lock.wav-014dc25787ac6125b8f9bbfdebb9c4ca.sample"]
+source_file="res://assets/audio/classroom/hotseat/win.wav"
+dest_files=["res://.godot/imported/win.wav-d4e095dcf8a3cc9da5e7ea0e2a1a6a34.sample"]
 
 [params]
 

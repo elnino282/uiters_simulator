@@ -148,6 +148,29 @@ Thầy Đông đứng bên trái làm MC, lời thầy hiện trong bong bóng n
 họa phát trực tiếp trên bảng. Bên dưới là bốn đáp án, rồi hàng Dừng và Chốt. Thang điểm ở bên phải, ba quyền trợ giúp
 nằm trên đỉnh thang. Xem [Quy chuẩn giao diện](art/UI_STYLE.md) mục 11.
 
+### 9.2 Âm thanh
+
+Lượt chơi có nhạc riêng; nhạc campus tắt khi có người trên ghế nóng và trở lại ở sảnh chờ hoặc khi rời lớp.
+
+| Lúc | Nghe thấy |
+|---|---|
+| Sảnh chờ | Nhạc campus, nhỏ hơn bình thường |
+| Lên ghế | Tiếng quét xuống, một cú dàn nhạc và mô-típ bốn nốt của game |
+| Câu 1–5 | Nền 1: nhịp tim chậm và đàn dây, không lên cung |
+| Câu 6–10 | Nền 2: thêm trống định âm; mỗi câu cao hơn nửa cung |
+| Câu 11–14 | Nền 3: thêm nét lặp ở quãng cao; mỗi câu cao hơn nửa cung |
+| Câu 15 | Nền 4: nhanh nhất, có kèn trầm chơi mô-típ |
+| Chốt | Một nốt trầm, nhạc nền nhỏ đi 6 dB |
+| Đúng | Hợp âm trưởng và tiếng ting; mốc 5, 10, 15 có thêm hồi trống |
+| Sai, hết giờ | Hợp âm nghịch chìm xuống và tiếng bụp, nhạc nền tắt |
+| 50:50 | Tiếng xẹt và hai nốt |
+| Hỏi lớp, Hỏi bạn | Nền chờ: đồng hồ tích tắc |
+| Ba giây cuối | Tích tắc mỗi giây |
+| Kết lượt | Mô-típ trưởng nếu giữ được điểm, thứ nếu về 0; thắng 1.000.000 có kèn chiến thắng và vỗ tay |
+
+Nhạc nền theo thanh Nhạc, các tiếng còn lại theo thanh Hiệu ứng trong Cài đặt. Vào xem giữa lượt thì chỉ nghe
+nhạc nền từ câu kế tiếp. Tiếng mới luôn ngắt tiếng trước nên không chồng nhau.
+
 ## 10. Cân bằng
 
 Theo dõi tỉ lệ dừng, sai và hết giờ ở từng bậc, độ dễ đọc của đề, thời gian chờ và số bạn thực sự tham gia.
@@ -164,7 +187,11 @@ Tham khảo cách tổ chức trợ giúp của [spatocode/Millionaire](https://
 vai trò quản trị của [thibault-roger/millionaire-game](https://github.com/thibault-roger/millionaire-game)
 (chưa thấy giấy phép tại thư mục gốc) và nhịp đếm giờ, thang thưởng của
 [REDLANTERNDEV/millionaire-quiz](https://github.com/REDLANTERNDEV/millionaire-quiz) (MIT).
-Không nhập mã, bộ đề, nhạc hay hình ảnh từ ba dự án. Âm thanh lớp học tạo bằng `tools/audio/make_cl_sfx.py`.
+Không nhập mã, bộ đề, nhạc hay hình ảnh từ ba dự án. Âm thanh lớp học tạo bằng `tools/audio/make_cl_sfx.py`, nhạc
+bằng `tools/audio/make_cl_music.py`: giai điệu và hòa âm viết riêng cho game. Thư mục `sounds/` của
+[Liozon/WhoWantsToBeAMillionaire-Soundboard](https://github.com/Liozon/WhoWantsToBeAMillionaire-Soundboard) là
+nhạc của chương trình truyền hình (giấy phép MIT của repo chỉ phủ phần mã) nên không dùng; chỉ tham khảo cách
+mỗi lúc phát một tiếng và danh sách các thời điểm có nhạc.
 
 ## 14. Kiểm tra trước phát hành
 

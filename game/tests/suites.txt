@@ -103,6 +103,7 @@ suite | 6 | --fixed-fps 60 --script res://tests/classroom_scores_test.gd | Class
 suite | 17 | --fixed-fps 60 --script res://tests/classroom_help_test.gd | Classroom hot seat (lifelines and private votes, PD-111)
 suite | 1 | --fixed-fps 60 --script res://tests/classroom_events_test.gd | Classroom hot seat (MC and dialogue, PD-111)
 suite | 2 | --fixed-fps 60 --script res://tests/classroom_screen_test.gd | Classroom hot seat (HUD layout, MC expressions, lock after a pick, PD-111)
+suite | 1 | --fixed-fps 60 --script res://tests/classroom_music_test.gd | Classroom hot seat (music beds by ladder part, cross-fade, duck, one sting per event, PD-112)
 suite | 25 | --fixed-fps 60 --script res://tests/classroom_regression_test.gd | Classroom hot seat (practice, reconnect and timeout, PD-111)
 suite | 2 | --fixed-fps 60 --script res://tests/daily_test.gd | Daily challenges (rules, pool, NPC match rounds, card, title, PD-070)
 suite | 1 | --fixed-fps 60 --script res://tests/drl_test.gd | ĐRL ledger (rules, schema 5, sources, caps, friend bonus, G12a, PD-075)

@@ -55,6 +55,7 @@ func run_tests() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.seat == SEAT_A), "E on the seat: the server seats A there")
 	check(player.is_sitting() and player.global_position == PLACES.seats[SEAT_A] and player.paperdoll().facing == &"up", "A sits facing the board")
 	check(game.gameplay.modes.current() == ModeController.Mode.MINIGAME and wiring.screen != null and wiring.screen.visible, "with the controls held and the HUD up")
+	check_eq(game._match_audio(), CampusAudio.Situation.MINIGAME, "In the lobby the campus music plays on, lowered")
 	(b.player as Node2D).position = PLACES.seats[SEAT_A] + PLACES.stand_offset
 	net_b.set_level(LEVEL)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.call(b_id).level_id == LEVEL), "B walks into the classroom too")
@@ -77,6 +78,7 @@ func run_tests() -> void:
 	check(server.accounts.add_friend_request(first, second, 1) and server.accounts.accept_friend(first, second), "Classmates become friends")
 	await tap_action(&"cl_lock")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.screen.number == 1 and wiring.screen.state.phase == "question"), "Starts")
+	check(game._match_audio() == CampusAudio.Situation.SCORED_MATCH and wiring.screen.music.bed == &"bed_1", "The turn's own music replaces the campus music")
 	check_eq(facade.classroom_crowd.bot_count(), 10, "Audience")
 	check_eq(_last(b_got, &"teacher").speaker, "Thầy Đông", "Teacher on the wire")
 	server.classroom.peer_left(b_id, true)
@@ -99,6 +101,7 @@ func run_tests() -> void:
 		await tap_action(StringName("cl_answer_%d" % (session.current_question().answer + 1)))
 		await tap_action(&"cl_lock")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.screen.state.phase == "result"), "Finished")
+	check_eq(wiring.screen.music.played.back(), &"win", "to the fanfare")
 	var result: Dictionary = wiring.screen.state.get("result", {})
 	check(result.get("saved", false) and result.get("score") == 1000000 and result.get("drl") == 10, "Saved winner")
 	await tap_action(&"pause")

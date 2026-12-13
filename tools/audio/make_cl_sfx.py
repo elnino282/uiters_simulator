@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Synthesised sounds for the classroom (PD-067, CLASSROOM.md §9; audit AUD-01, same approach as make_ui_sfx.py).
 
-Writes one mono 16-bit WAV per cue to game/assets/audio/classroom/: the projector switching on when a lesson starts,
-the tick of the last three seconds, "ting" for a right answer and "bụp" for a wrong one. No recording, no third-party
-sample and nothing taken from another game: every sound is computed here from sines and seeded noise with the
-helpers of make_bb_sfx.py, so the files are the project's own work.
+Writes one mono 16-bit WAV per cue to game/assets/audio/classroom/: the tick of the last three seconds, "ting" for a
+right answer, "bụp" for a wrong one and the applause of the top step (the music is make_cl_music.py's). No recording,
+no third-party sample and nothing taken from another game: every sound is computed here from sines and seeded noise
+with the helpers of make_bb_sfx.py, so the files are the project's own work.
 
     python tools/audio/make_cl_sfx.py            # rebuild the sounds
     python tools/audio/make_cl_sfx.py --check    # fail if a sound on disk is stale
@@ -24,18 +24,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_bb_sfx as bb  # noqa: E402
 
 OUT_DIR = bb.ROOT / "game" / "assets" / "audio" / "classroom"
-
-
-def projector() -> np.ndarray:
-    """The projector switches on: a switch's click, then its fan spins up under a low mains hum."""
-    t = bb.times(1.1)
-    rng = np.random.default_rng(41)
-    click = np.sin(2.0 * np.pi * 1400.0 * t) * np.exp(-t / 0.006)
-    spin = 1.0 - np.exp(-t / 0.35)
-    fan = bb.band(rng.standard_normal(t.size), 40, 6) * spin * 0.5
-    whirr = np.sin(bb.sweep(90.0, 240.0, t)) * spin * 0.35
-    hum = (np.sin(2.0 * np.pi * 100.0 * t) + 0.4 * np.sin(2.0 * np.pi * 200.0 * t)) * spin * 0.15
-    return bb.normal(bb.fade(click + fan + whirr + hum, 0.001, 0.35), 0.4)
 
 
 def tick() -> np.ndarray:
@@ -65,22 +53,6 @@ def bup() -> np.ndarray:
     return bb.normal(bb.fade(body + puff * 0.6, 0.002, 0.03), 0.48)
 
 
-def pulse() -> np.ndarray:
-    """A quiet two-note heartbeat, transposed as the contestant climbs."""
-    t = bb.times(0.56)
-    env = np.exp(-9 * t) + 0.7 * np.exp(-12 * np.maximum(0, t - 0.18)) * (t >= 0.18)
-    return bb.normal(bb.fade(env * (np.sin(2*np.pi*110*t) + 0.6*np.sin(2*np.pi*165*t)), 0.005, 0.08), 0.4)
-
-
-def flourish(notes: tuple[int, ...], seconds: float) -> np.ndarray:
-    t = bb.times(seconds)
-    result = np.zeros_like(t)
-    for i, hz in enumerate(notes):
-        beat = np.maximum(t - i * 0.095, 0)
-        result += np.sin(2*np.pi*hz*beat) * np.exp(-6*beat)
-    return bb.normal(bb.fade(result, 0.004, 0.12), 0.45)
-
-
 def applause() -> np.ndarray:
     t = bb.times(1.7)
     rng = np.random.default_rng(111)
@@ -91,11 +63,7 @@ def applause() -> np.ndarray:
 
 
 CUES = {
-    "pulse": pulse,
-    "lock": lambda: flourish((220, 233, 147, 110), 0.9),
-    "safe": lambda: flourish((392, 494, 587, 784), 1.1),
     "applause": applause,
-    "projector": projector,
     "tick": tick,
     "ting": ting,
     "bup": bup,
