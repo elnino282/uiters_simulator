@@ -2,7 +2,8 @@
 # Builds one release into a folder: the "Web Hosted" export (precompressed) and the "Linux Server" export.
 #   deploy/build.sh <stage_dir> <version>
 # deploy/deploy.sh calls it on the Mac before uploading; .github/workflows/build.yml calls it for every v* tag and
-# keeps the folder as a CI artifact. Env: GODOT (the Godot 4.7.2 editor with its 4.7.2 export templates installed).
+# keeps the folder as a CI artifact. Env: GODOT (the Godot 4.7.2 editor with its 4.7.2 export templates installed),
+# UITERS_NO_BROTLI=1 (no .br files).
 # Writes <stage>/web (index.html and index.<version>.wasm/.pck/.js…, deploy/version_web.sh; their .gz and, with brotli
 # installed, .br; opening/logo.png; privacy.html, credits.html; VERSION), <stage>/server (uiters_server.x86_64 and
 # .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
@@ -39,11 +40,18 @@ cp game/web/credits.html "$stage/web/credits.html"
 # OPS-01: the files index.html loads carry the version in their names.
 bash deploy/version_web.sh "$stage/web" "$ver"
 
+# brotli -q 11 is slow (the .wasm alone takes most of a minute), so each file gets its own process. UITERS_NO_BROTLI=1
+# leaves the .br files out (CI's builds, which are never deployed; Caddy then serves the .gz).
 echo "== precompress (brotli + gzip)"
+brotli_pids=()
 for f in "$stage"/web/*.{wasm,pck,js,html}; do
 	gzip -9 -k -n "$f"
-	if command -v brotli >/dev/null; then brotli -q 11 -k "$f"; fi
+	if [[ -z "${UITERS_NO_BROTLI:-}" ]] && command -v brotli >/dev/null; then
+		brotli -q 11 -k "$f" &
+		brotli_pids+=($!)
+	fi
 done
+for pid in ${brotli_pids[@]+"${brotli_pids[@]}"}; do wait "$pid"; done
 echo "$ver" > "$stage/web/VERSION"
 echo "$ver" > "$stage/VERSION"
 du -sh "$stage/web" "$stage/server"

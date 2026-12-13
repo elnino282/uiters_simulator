@@ -197,8 +197,9 @@ trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Phạm vi đã ki�
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
 CircleCI chạy hai check bắt buộc: `headless` (hai suite một lúc, gồm cả check bản xuất Web) và `assets` (các check
-Python). `ci.yml` của GitHub Actions chạy cùng các check đó (job `python-tests`, `godot-tests`, rồi `web-export` giữ bản
-Web 3 ngày; job `ci` tổng hợp) song song với CircleCI cho đến khi thay hẳn. `tools/ci_local.sh` chạy cả hai trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy). Merge trùng nội dung PR đã đạt thì không chạy lại.
+Python). `ci.yml` của GitHub Actions chạy cùng các check đó (job `lint` chạy trước, `python-tests`, `godot-tests` chia 3
+nhóm song song, rồi `web-export` dựng bản phát hành giữ 3 ngày; job `ci` tổng hợp; PR chỉ sửa tài liệu bỏ qua phần Godot)
+song song với CircleCI cho đến khi thay hẳn. `tools/ci_local.sh` chạy cả hai trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy). Merge trùng nội dung PR đã đạt thì không chạy lại.
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` chỉ deploy commit đã vào `main` và CI xanh (khẩn cấp: `--skip-ci "<lý do>"`, được ghi lại), dựng trên

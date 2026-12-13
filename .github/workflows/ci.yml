@@ -1,15 +1,20 @@
 name: CI
-# Every check of .circleci/config.yml on GitHub Actions (docs/TESTING_STRATEGY.md): the Python checks (CircleCI `assets`),
-# the Godot checks of game/tests/suites.txt (CircleCI `headless`, which includes the Web export pack check) and, once
-# both pass, a real "Web Hosted" export kept as an artifact for 3 days. The job `ci` sums them up: it is the one check to
-# require on main. Standard ubuntu-latest runners only (the repository is public, so they are free). No secrets: it runs
-# pull request code and deploys nothing; deploy/deploy.sh still deploys from the owner's Mac (docs/DEPLOYMENT.md).
+# Every check of .circleci/config.yml on GitHub Actions (docs/TESTING_STRATEGY.md), fastest first:
+#   lint          actionlint (and the runner's shellcheck on every `run:`), and what the change touches; fails early
+#   python-tests  CircleCI `assets`: secret scan, Python checks, Discord tools tests
+#   godot-tests   CircleCI `headless`: game/tests/suites.txt in 3 balanced shards (run_godot_suites.py --shard k/3)
+#   web-export    once both pass: the release deploy/build.sh makes (Web Hosted + Linux Server, no brotli), artifact
+#                 `release`, 3 days
+#   ci            sums them up: the one check to require on main
+# On a pull request, a change to documentation only (docs/, *.md) skips godot-tests and web-export, and web-export runs
+# only when the build can change (game/, deploy/build.sh, deploy/version_web.sh, deploy/remote/, this workflow). On
+# main everything runs. It deploys nothing: deploy/deploy.sh does, from the owner's Mac (docs/DEPLOYMENT.md).
+# Standard ubuntu-latest runners only (free for this public repository). No secrets: it runs pull request code.
 on:
   push:
     branches: [main]
   pull_request:
-permissions:
-  contents: read
+permissions: {}
 concurrency:
   # One run per branch (a pull request's ref is refs/pull/<n>/merge, so a fork's `main` never meets ours): a newer
   # push cancels the older run.
@@ -22,14 +27,65 @@ env:
   GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
   GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
   TEMPLATES_SHA512: ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079
-  # Two files of that templates archive, checked on every run before the cached copies are used.
+  # Three files of that templates archive, checked on every run before the cached copies are used.
   WEB_TEMPLATE_SHA256: d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0
+  LINUX_TEMPLATE_SHA256: d9f79ab89b5ae369aeed11c6052d402e8218cd503bf85b4a235f9c30c46a7c63
   TEMPLATE_VERSION_SHA256: 38885c88f75abbc797a1db7559719800279a00cfb9fa8b2e2868a7f6f84bad2e
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      godot: ${{ steps.scope.outputs.godot }}
+      build: ${{ steps.scope.outputs.build }}
+    env:
+      # From actionlint_<version>_checksums.txt of the release.
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: actionlint (pinned release; shellcheck from the runner checks every run script)
+        run: |
+          tgz="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL --retry 3 -o "$tgz" "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "$ACTIONLINT_SHA256  $tgz" | sha256sum -c -
+          tar -xzf "$tgz" -C "$RUNNER_TEMP" actionlint
+          shellcheck --version | head -2
+          "$RUNNER_TEMP/actionlint" -color
+      # A pull request's checkout is GitHub's merge commit: its first parent is the base, so HEAD^1..HEAD is the change.
+      # tools/ci_scope.py decides "documentation only" (the same rule CircleCI uses); any doubt runs everything.
+      - name: What does the change touch?
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            echo "godot=true" >> "$GITHUB_OUTPUT"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "main: everything runs"
+            exit 0
+          fi
+          godot="$(python3 tools/ci_scope.py headless | sed -n 's/^run=//p')"
+          build=true
+          if changed="$(git diff --name-only --no-renames HEAD^1 HEAD)"; then
+            grep -qE '^(game/|deploy/(build|version_web)\.sh$|deploy/remote/|\.github/(workflows/ci\.yml|actions/))' <<< "$changed" || build=false
+          fi
+          [ "$godot" = true ] || build=false
+          echo "godot=$godot" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "godot-tests: $godot, web-export: $build"
+
   python-tests:
-    # CircleCI `assets`: secret scan, Python checks (tools/run_python_checks.sh), Discord tools tests.
+    needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     env:
       # The digest GitHub lists for gitleaks_<version>_linux_x64.tar.gz of that release.
       GITLEAKS_VERSION: 8.30.1
@@ -44,7 +100,7 @@ jobs:
           echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" dir --config .gitleaks.toml --no-banner --redact --max-target-megabytes 5 .
-      # The same Python as CircleCI's cimg/python:3.11.18 image.
+      # The same Python as CircleCI's cimg/python:3.11.18 image; the pip cache is keyed by the requirements file.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11.18'
@@ -66,65 +122,67 @@ jobs:
         run: node --version && node --test tools/discord/test/*.test.mjs
 
   godot-tests:
-    # CircleCI `headless`: every check of game/tests/suites.txt (import, smoke, Web and server export pack check, suites,
-    # builder freshness), two suites at a time.
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    outputs:
-      run: ${{ steps.scope.outputs.run }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      # Passes at once when a pull request changes only documentation (docs/, *.md), as CircleCI does. Without a token
-      # it cannot look up an earlier result, so any other case runs the checks.
-      - name: Is there anything to check? (tools/ci_scope.py)
-        id: scope
-        run: python3 tools/ci_scope.py headless >> "$GITHUB_OUTPUT"
-      - name: Pinned Godot editor
-        if: steps.scope.outputs.run == 'true'
-        id: godot
-        uses: ./.github/actions/setup-godot
-      - name: Godot checks (tools/run_godot_suites.py)
-        if: steps.scope.outputs.run == 'true'
-        env:
-          GODOT: ${{ steps.godot.outputs.godot }}
-        run: python3 tools/run_godot_suites.py --godot "$GODOT" --jobs 2 --timeout 600
-
-  web-export:
-    # Only after both test jobs pass, and not when godot-tests found nothing to check (documentation only).
-    needs: [python-tests, godot-tests]
-    if: needs.godot-tests.outputs.run == 'true'
+    # Every check of game/tests/suites.txt (import, smoke, Web and server export pack check, suites, builder freshness)
+    # in 3 shards balanced by the measured seconds of the list; each shard imports first and runs two suites at a time.
+    needs: lint
+    if: needs.lint.outputs.godot == 'true'
+    name: godot-tests (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Pinned Godot editor and Web template
+      - name: Pinned Godot editor
+        id: godot
+        uses: ./.github/actions/setup-godot
+      - name: Godot checks, shard ${{ matrix.shard }}/3 (tools/run_godot_suites.py)
+        env:
+          GODOT: ${{ steps.godot.outputs.godot }}
+          SHARD: ${{ matrix.shard }}/3
+        run: python3 tools/run_godot_suites.py --godot "$GODOT" --shard "$SHARD" --jobs 2 --timeout 600
+
+  web-export:
+    # Only after every test passed, and on a pull request only when the build can change (see the top).
+    needs: [lint, python-tests, godot-tests]
+    if: needs.lint.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pinned Godot editor and export templates
         id: godot
         uses: ./.github/actions/setup-godot
         with:
-          web-template: 'true'
+          templates: 'true'
       - name: Import the project
         env:
           GODOT: ${{ steps.godot.outputs.godot }}
         run: '"$GODOT" --headless --path game --editor --quit'
-      # The preset deploy/build.sh ships; no versioned names or precompression here (that is the release build).
-      - name: Export "Web Hosted"
+      # Named as deploy/deploy.sh names a release (<UTC timestamp>-<commit>).
+      - name: Build the release (deploy/build.sh)
         env:
           GODOT: ${{ steps.godot.outputs.godot }}
+          # Never deployed from here: no brotli -q 11 (minutes on a runner); Caddy would serve the .gz.
+          UITERS_NO_BROTLI: '1'
         run: |
-          out="$RUNNER_TEMP/web"
-          mkdir -p "$out"
-          "$GODOT" --headless --path game --export-release "Web Hosted" "$out/index.html"
-          for f in index.html index.wasm index.pck index.js; do [[ -s "$out/$f" ]] || { echo "missing $f" >&2; exit 1; }; done
-          du -sh "$out"
+          ver="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short=8 HEAD)"
+          bash deploy/build.sh "$RUNNER_TEMP/release" "$ver"
+          echo "### Release \`$ver\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: web-${{ github.sha }}
-          path: ${{ runner.temp }}/web
+          name: release
+          path: ${{ runner.temp }}/release
           retention-days: 3
           if-no-files-found: error
 
@@ -132,13 +190,16 @@ jobs:
     # The check to require on main: fails unless every job above passed or was skipped on purpose. `always()` so a
     # failed or cancelled job still produces a failing `ci` rather than a skipped one (which would count as passing).
     if: always()
-    needs: [python-tests, godot-tests, web-export]
+    needs: [lint, python-tests, godot-tests, web-export]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions: {}
     steps:
       - name: All jobs passed
         env:
-          RESULTS: python-tests=${{ needs.python-tests.result }} godot-tests=${{ needs.godot-tests.result }} web-export=${{ needs.web-export.result }}
+          RESULTS: >-
+            lint=${{ needs.lint.result }} python-tests=${{ needs.python-tests.result }}
+            godot-tests=${{ needs.godot-tests.result }} web-export=${{ needs.web-export.result }}
         run: |
           echo "$RESULTS"
           for r in $RESULTS; do

@@ -102,7 +102,10 @@ are not verified ([PIANO.md](PIANO.md) §3). `deploy.sh` calls it before uploadi
 (`.github/workflows/build.yml`) runs the same script for every `v*` tag (or by hand from the Actions tab) and keeps the result as the artifact
 `uiters-<version>` for 3 days; it downloads the Godot editor and export templates and checks their SHA-512 on every run
 (no `actions/cache`, so no cache entry can stand in for them). On a pull request CI (`headless`) exports both packs, so an export problem shows up before the merge.
-Deploying is still `deploy/deploy.sh` from the Mac.
+CI's `web-export` job (`.github/workflows/ci.yml`) runs `deploy/build.sh` too, after every test passed: on each push to
+`main`, and on a pull request that can change the build. It keeps the result as the artifact `release` for 3 days,
+without `.br` files (`UITERS_NO_BROTLI=1`: CI's builds are never deployed). `deploy/build.sh` runs brotli on each file in
+its own process. Deploying is still `deploy/deploy.sh` from the Mac.
 
 ## 2. One-time setup
 
@@ -136,7 +139,7 @@ checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → ren
 `.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html` and the credits page `game/web/credits.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
 `skipped: <why>`, shown by `deploy/ctl.sh status`) → makes a
 hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel; `--fuzzy` sends a renamed
-Web file as its difference from the live one) → runs `remote/activate.sh`: the players' notice (below), DB backup, switch `current`, `docker compose up -d --force-recreate --no-deps server caddy` (cloudflared keeps running, so the tunnel is not cut; a second `up -d` starts only what is not running), then a health check
+Web file as its difference from the live one) → runs `remote/activate.sh`: the players' notice (below), DB backup, switch `current`, `docker compose up -d --force-recreate --no-deps server`, and once the new server is healthy the same for `caddy`, which serves the new Web build (until then the old Caddy keeps serving the old one, so a client never meets an older server; cloudflared keeps running, so the tunnel is not cut; a last `up -d` starts only what is not running), then a health check
 (both containers healthy, `/healthz`, `index.html`, served `VERSION` equals the new version, WebSocket 101 on `/ws`).
 If `docker compose` or the check fails it starts the previous release again and exits non-zero
 (`tests/test_deploy_activate.py`, Linux only). It keeps the newest 5 releases and 20
