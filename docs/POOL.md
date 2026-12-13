@@ -4,14 +4,14 @@ Minigame bida 8 bi nhìn từ trên xuống ở bốn bàn bida Tòa A tầng 2:
 trận. Code đã có đủ cho cả hai kiểu đấu (module `game/scripts/minigames/pool/`, PD-102; phần online PD-103). Còn chờ chủ dự án: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản
 Web trên điện thoại (mục 10). Bản phối âm thanh mới ở mục 8 chưa phát hành.
 
-Chủ dự án đã chốt: giữ độ phân giải 640×360 như mọi minigame (khung Figma 1280×720 là bản 2×); online bản đầu là 1v1 tại
-bàn, có giữ chỗ khi rớt mạng và đấu lại, không Elo, không mời từ xa; luật WPA rút gọn; art chính thức do script vẽ bằng
+Chủ dự án đã chốt: giữ độ phân giải 640×360 như mọi minigame (khung Figma 1280×720 là bản 2×); online 1v1 có giữ chỗ khi rớt mạng, đấu lại,
+giao hữu xuyên phòng và xếp hạng tại bàn; luật WPA rút gọn; art chính thức do script vẽ bằng
 code trong `game/art_source/`.
 
 ## 1. Chạy
 
 - **Trên campus:** lên Tòa A tầng 2, tới một trong bốn bàn bida ở sảnh trò chơi, bấm E ("Chơi bida"): Kiểu đấu → Độ khó
-  → Cách chơi → trận → kết quả (Đấu lại hoặc Rời bàn), như bóng đá và cầu lông. Bạn bè 1v1 mở khi đang ở trong phòng
+  → Cách chơi → trận → kết quả (Đấu lại hoặc Rời bàn), như bóng đá và cầu lông. Đấu 1v1 mở khi đang ở trong phòng
   online: Kiểu đấu → phòng chờ của bàn đó → trận → kết quả.
 - **Luyện tập:** thẻ Luyện tập ở Kiểu đấu vào thẳng bàn, một mình: đủ 15 bi, không lượt, không lỗi, không nhóm, không
   thắng thua. Bi cái rơi lỗ thì được đặt lại ở bất kỳ đâu; hết bi thì bàn tự xếp lại; nút **Xếp lại bàn** xếp lại khi
@@ -24,10 +24,10 @@ code trong `game/art_source/`.
 
 Một ván dài khoảng 3 đến 6 phút.
 
-| Có ở bản đầu | Không có ở bản đầu |
+| Đã có | Chưa có |
 |---|---|
-| Đấu máy Dễ, Vừa, Khó | Elo, bảng xếp hạng, mời từ xa, khán giả |
-| Bạn bè 1v1 online tại bàn, server quyết định mọi kết quả | 9 bi, giải đấu, cược |
+| Đấu máy Dễ, Vừa, Khó | Khán giả |
+| Giao hữu, mời xuyên phòng, xếp hạng Elo tại bàn | 9 bi, giải đấu, cược |
 | Đường ngắm, kéo lực, xoáy trên, dưới, trái, phải | Nhảy bi, massé, nâng gậy |
 | Giữ chỗ khi rớt mạng, đấu lại | Gọi lỗ, luật ba lỗi liên tiếp |
 | Luyện tập một mình; chỉ chuột và cảm ứng (Web di động) | Gậy và bàn sưu tầm, vật phẩm, thử thách ngày |
@@ -126,9 +126,13 @@ phỏng chia nhỏ qua nhiều khung hình (bản Web không có luồng) và k�
 người chơi; online không có ghế máy. `pool_balance_test` giữ dải tỉ lệ ăn bi trên 100 thế bàn: Dễ 25–45%, Vừa 45–65%,
 Khó 65–85%, và Khó thắng Dễ ít nhất 8 trên 10 ván.
 
-## 7. Bạn bè 1v1 online (PD-103)
+## 7. Online 1v1 (PD-103, PD-115)
 
-- **Vào trận:** hai người cùng phòng đứng ở cùng một bàn, chọn Bạn bè 1v1; người tới trước làm chủ phòng chờ, cả hai Sẵn
+- **Trận riêng · Xếp hạng · BXH Elo** cho phép tạo mã, chia sẻ liên kết, mời bạn xuyên phòng hoặc xem bảng Elo.
+  Trận riêng luôn là giao hữu. Để tính Elo, hai người cùng chọn **Xếp hạng** ở cùng bàn trong cùng phòng.
+  Trong hai chế độ này cả hai có 60 giây để đồng ý đấu lại.
+
+- **Giao hữu tại bàn:** hai người cùng phòng đứng ở cùng một bàn, chọn Giao hữu; người tới trước làm chủ phòng chờ, cả hai Sẵn
   sàng rồi chủ phòng Bắt đầu (như cầu lông). Người không đứng ở bàn (kể cả đứng đúng chỗ đó ở tầng 1) bị từ chối. Mở
   phòng chờ bida thì rời phòng chờ của trò khác.
 - **Server giữ quyền:** server chạy trận theo thời gian thực và quyết định bi, lượt, nhóm, lỗi, đồng hồ. Client chỉ gửi
@@ -143,8 +147,8 @@ Khó 65–85%, và Khó thắng Dễ ít nhất 8 trên 10 ván.
   trường ở màn kết nối thì không chờ nữa: trận đang hiện thành thẻ trận đã kết thúc với nút Về sân (server vẫn giữ ghế
   tới hết hạn), phòng chờ về Kiểu đấu kèm thông báo.
 - **Rời trận:** bấm Rời trận là thua ngay.
-- **Đấu lại:** Đấu lại mở phòng chờ mới ở bàn đó, người bấm trước chờ; hai người vừa đấu thì đổi người phá.
-- **Lưu:** trận lưu là `pool` (chế độ `friend_1v1`), không Elo, có cộng ĐRL như các trận online khác. Trận không lưu
+- **Đấu lại khi giao hữu tại bàn:** Đấu lại mở phòng chờ mới ở bàn đó, người bấm trước chờ; hai người vừa đấu thì đổi người phá.
+- **Lưu:** trận lưu là `pool` (chế độ `friend_1v1`), chỉ xếp hạng tính Elo, có cộng ĐRL như các trận online khác. Trận không lưu
   được thì trang kết quả nói rõ.
 
 Trận đấu máy khi online lưu là `pool_npc` (`PoolScoreGame`: đúng bàn, đúng tầng, đủ thời gian, điểm hợp lệ).
@@ -271,4 +275,4 @@ Các bài báo gốc: Han 2005 (băng), Alciatore TP A-5, A-14 (bi chạm bi), T
 - Đo bản Web trên điện thoại (mục 9) và chơi thử trên điện thoại.
 - Số liệu vật lý và dải cân bằng của máy là số ban đầu: chỉnh theo cảm giác chơi thật.
 - Thử thách ngày cho bida, chỗ hẹn "Rủ gặp" ở bàn bida: chưa quyết.
-- Để sau: Elo, lời mời từ xa, xem trận, gọi lỗ cho bi 8.
+- Để sau: xem trận, gọi lỗ cho bi 8.

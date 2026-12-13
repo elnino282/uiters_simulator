@@ -34,8 +34,8 @@
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
 | 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042, nay là PD-044…048 |
 | 21 | Lớp học | [UITERS BILLIONAIRE](CLASSROOM.md) ở CLC Tòa C. Thầy Đông dẫn 15 câu, hai mốc an toàn và ba quyền trợ giúp. Cả lớp có thể bình chọn hoặc gợi ý riêng. |
-| 22 | Minigame: bida | **Chốt 9/12, đã có code**: 8 bi nhìn từ trên xuống ở bốn bàn Tòa A tầng 2; đấu máy ba mức, luyện tập một mình và bạn bè 1v1 online tại bàn (giữ chỗ khi rớt mạng, đấu lại, không Elo, không mời từ xa); luật WPA rút gọn (không gọi lỗ, lỗi thì đối thủ đặt bi cái tự do, 30 giây mỗi cú khi online); giữ 640×360; art chính thức vẽ bằng script (chưa làm, bàn và bi đang vẽ bằng code). PD-102, PD-103. Chi tiết ở [POOL.md](POOL.md) |
-| 23 | Bóng bàn | Bốn bàn ở Tòa A tầng 2, đấu máy ba mức hoặc 1v1 bằng mã trận riêng và lời mời xuyên phòng. Điều khiển vợt bằng chuột hoặc ngón tay. Xem [PINGPONG.md](PINGPONG.md) (PD-104, PD-114). |
+| 22 | Minigame: bida | **Chốt 9/12, đã có code**: 8 bi nhìn từ trên xuống ở bốn bàn Tòa A tầng 2; đấu máy ba mức, luyện tập một mình và 1v1 giao hữu hoặc xếp hạng (giữ chỗ khi rớt mạng, đấu lại, mời xuyên phòng khi giao hữu); luật WPA rút gọn (không gọi lỗ, lỗi thì đối thủ đặt bi cái tự do, 30 giây mỗi cú khi online); giữ 640×360; art chính thức vẽ bằng script (chưa làm, bàn và bi đang vẽ bằng code). PD-102, PD-103. Chi tiết ở [POOL.md](POOL.md) |
+| 23 | Bóng bàn | Bốn bàn ở Tòa A tầng 2, đấu máy ba mức hoặc 1v1 tại bàn, xếp hạng và giao hữu xuyên phòng. Điều khiển vợt bằng chuột hoặc ngón tay. Xem [PINGPONG.md](PINGPONG.md) (PD-104, PD-114). |
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
@@ -59,8 +59,15 @@
 - Khác biệt cần xử lý: điều khiển cảm ứng (cần gạt ảo, nút chạm; piano 4 làn chạm), UI chữ/nút to hơn, BXH công bằng giữa bàn phím và cảm ứng (tách bảng hoặc gắn icon 💻/📱), một tài khoản vào 2 máy → máy sau đẩy máy trước ra.
 - Lộ trình: (1) bây giờ làm laptop, lưu mọi thứ theo tài khoản + UI co giãn; (2) điện thoại mở bản web qua trình duyệt; (3) app Android (APK) khi cần; iPhone để cuối.
 
+### Đấu online 1v1 (PD-115)
+
+Bóng bàn, bida, cầu lông và bóng rổ đều có giao hữu và xếp hạng. Tạo trận riêng tại sân hoặc bàn để gửi mã,
+liên kết Web hoặc lời mời cho bạn ở phòng campus khác. Khách vẫn ở phòng của mình. Giao hữu không đổi Elo.
+Để tính Elo, cả hai chọn **Xếp hạng** tại cùng sân hoặc bàn trong cùng phòng. Riêng bóng rổ giữ cách đấu
+tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo riêng, cùng cách tính ở [BASKETBALL.md](BASKETBALL.md) mục 4.6.
+
 ### 2c. Bóng rổ đối kháng (duyệt 15/11; làm lại nhìn ngang 17/11, PD-059)
-- Chế độ: **Đấu NPC 1v1** (Dễ, Vừa, Khó; chạy trên máy) và **Bạn bè 1v1** online trong phòng. Bỏ 2v2 và chuyền.
+- Chế độ: **Đấu NPC 1v1** (Dễ, Vừa, Khó; chạy trên máy) và **Đấu tại sân** hoặc **Giao hữu** khi online. Bỏ 2v2 và chuyền.
 - **Nhìn ngang**, cả sân trong một màn, camera đứng yên, hai rổ ở hai mép.
 - Luật:
   - Trận **60 giây**; hòa thì **hiệp phụ 15 giây**, lặp lại tới khi có người dẫn.
@@ -88,8 +95,8 @@
 - **Thể lực và trượt cứu cầu (27/11):** vung hụt, smash và trượt tốn thể lực; hết hơi thì đánh yếu và không trượt được. Cầu thấp ngoài tầm chỉ cứu được bằng **Shift** (trượt), không còn tự cứu. Bấm đánh liên tục sẽ thua người đánh đúng nhịp.
 - **Khắc chế:** đối thủ đứng sâu thì bỏ nhỏ, lên lưới thì đánh sâu ra sau, cầu cao ngắn thì smash, đỡ smash phải chạm Perfect, đối thủ vừa trượt thì đánh vào khoảng trống.
 - **Trên campus (27/11):** hai bãi sân cầu lông ở phía tây (chủ dự án chỉ vị trí, chưa khảo sát), bấm E để vào: Kiểu đấu → độ khó → Cách chơi → trận → kết quả; người mới có Tập trả cầu (hai quả, không tính điểm). Kết quả lưu lên server khi online (`badminton_npc`), không tính Elo; sao và rally dài nhất lưu trên máy. Art và tiếng cầu lông ở mức bản nháp, chờ duyệt. Chi tiết và số liệu: [BADMINTON.md](BADMINTON.md).
-- **Bạn bè 1v1 online (PD-101):** hai người cùng phòng đứng ở cùng bãi sân, chọn Bạn bè 1v1, gặp nhau ở phòng chờ, cả hai Sẵn sàng rồi chủ trận Bắt đầu. Server chạy trận và quyết định mọi điểm; rời trận hoặc mất kết nối là thua ngay. Trận được lưu, không tính Elo, có cộng ĐRL.
-- **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, HUD cảm ứng, Học chơi từng bài; với online: Elo, lời mời, xem trận, vào lại trận.
+- **Online 1v1 (PD-101, PD-115)** có giao hữu và xếp hạng. Máy chủ giữ ghế 30 giây khi mất mạng. Rời trận là thua. Trận lưu thành công có ĐRL.
+- **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, HUD cảm ứng, Học chơi từng bài; với online còn thiếu xem trận.
 
 ### 2f. ĐRL & năm học (G12, PD-075…077; chi tiết [PROGRESSION.md](PROGRESSION.md))
 - **Điểm rèn luyện (ĐRL)** là tiền tệ duy nhất: chỉ tăng, server tính. Nguồn: nhiệm vụ đầu, tem địa điểm, lượt minigame (trần 20/ngày), thử thách ngày, buổi Lớp học (2 buổi/ngày), điểm danh ở cổng, quay lại sau ≥ 3 ngày; chơi cùng bạn +20%.

@@ -15,6 +15,7 @@ signal notice(text: String)
 ## Cài đặt in a match's pause (basketball, head football, badminton, pool, table tennis): the shell opens the page.
 signal settings_requested
 
+var lobbies: MatchLobbyWiring
 var basketball: BasketballWiring
 var piano: PianoWiring
 var football: FootballWiring
@@ -30,6 +31,9 @@ var level_host: LevelHost
 func _init(modes: ModeController, host: Control, net: NetClient, settings_path: String, has_item: Callable,
 		player: Callable, player_name: Callable) -> void:
 	var look := func() -> AvatarLook: return (player.call() as Player).paperdoll().look
+	lobbies = MatchLobbyWiring.new(net, host, modes)
+	lobbies.notice.connect(notice.emit)
+	lobbies.back_to_court.connect(_back_to_court)
 	basketball = BasketballWiring.new(modes, host)
 	basketball.bind_net(net)
 	basketball.has_item = has_item
@@ -64,6 +68,10 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	pool.notice.connect(notice.emit)
 	pingpong = PingpongWiring.new(modes, host)
 	pingpong.player_look = look
+	pingpong.lobbies = lobbies
+	pool.lobbies = lobbies
+	badminton.lobbies = lobbies
+	basketball.versus.lobbies = lobbies
 	pingpong.bind_net(net)
 	pingpong.notice.connect(notice.emit)
 	for request: Signal in [basketball.settings_requested, football.settings_requested, badminton.settings_requested,
@@ -72,6 +80,14 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	apply_settings(LocalSettings.new(settings_path))
 	modes.mode_changed.connect(_on_mode_changed)
 	net.connection_lost.connect(pause_for_lost_connection)
+
+
+func _back_to_court(game: String, court: StringName) -> void:
+	if game == NetMatchLobby.BASKETBALL:
+		if basketball.open(court):
+			basketball.versus.open(court)
+	else:
+		open(StringName(game), court)
 
 
 ## Opens the game a MinigameEntry asks for at its court or place. False for an unknown game or when it cannot open.
@@ -96,6 +112,7 @@ func open(game_id: StringName, court_id: StringName) -> bool:
 
 ## This device's settings as they are now (the shell reads them again when they may have changed).
 func apply_settings(settings: LocalSettings) -> void:
+	lobbies.settings = settings
 	basketball.settings = settings
 	basketball.versus.settings = settings
 	piano.settings = settings
@@ -113,6 +130,8 @@ func bind_level(facade: LevelFacade) -> void:
 
 ## Whether a game that covers the whole screen is open.
 func covers_screen() -> bool:
+	if lobbies.screen != null:
+		return true
 	for flow: Variant in [basketball, football, badminton, pool, pingpong]:
 		if flow.is_open():
 			return true

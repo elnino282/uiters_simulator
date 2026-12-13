@@ -244,6 +244,25 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 - Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực
   và khả năng phân biệt sự kiện. Mục tiêu ít nhất hai người chọn bản mới.
 
+## Chơi thử giao hữu và xếp hạng của bốn môn
+
+Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 29.
+Thử từng môn với hai người ở khác phòng campus, sau đó quay về cùng phòng.
+
+1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida và cầu lông chọn **Trận riêng · Xếp hạng · BXH Elo**.
+   Bóng rổ chọn **Đối kháng → Giao hữu · Mã trận · BXH Elo**.
+2. Chọn **Tạo trận riêng**. Thử lần lượt nhập mã từ Bạn bè, mở liên kết khi chưa đăng nhập và nhận thẻ mời.
+   Kiểm tra tên môn, tên chủ trận và dòng **Không Elo**. Đổi mã và thử lại mã cũ. Không đổi phòng hoặc vị trí.
+3. Cả hai bấm **Sẵn sàng**, chủ trận bấm **Bắt đầu**. So sánh điểm, lượt chơi và kết quả lưu. Cùng chọn
+   **Đấu lại** trong 60 giây. Kiểm tra đổi người phá bida và đổi người giao bóng bàn. Giao hữu không đổi Elo.
+4. Ngắt mạng ở một máy rồi nối lại đúng tài khoản trong 45 giây với bida, 30 giây với môn khác. Phải nhận lại
+   đúng ghế. Bóng rổ có máy chơi thay, bida cho bi lăn hết cú, bóng bàn và cầu lông dừng chờ.
+5. Vào cùng phòng và cùng sân hoặc bàn. Cả hai chọn **Xếp hạng**, riêng bóng rổ chọn **Đấu tại sân**.
+   Hai tài khoản mới có 1.200 Elo sẽ thành 1.216 và 1.184 sau trận. Kiểm tra hạng ở **BXH Elo** và xác nhận
+   các môn khác giữ nguyên điểm. Đấu lại để kiểm tra mức thay đổi giảm. Thử thêm một trận có người rời sớm.
+6. Trên điện thoại, kiểm tra nhập mã, chép liên kết, cuộn danh sách bạn, nút Quay lại, bảng điểm và vùng khuyết.
+   Ghi rõ môn, thiết bị, mạng và thao tác nếu hai máy thấy kết quả khác nhau hoặc nút bị che.
+
 ## Chơi thử bóng bàn
 
 Lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** hoặc chạm nút tương tác ở một bàn → Đấu máy 1v1 →

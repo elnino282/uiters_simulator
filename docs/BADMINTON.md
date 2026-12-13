@@ -268,11 +268,13 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   (hoặc cả thư mục) trước khi export, nếu không bản build vẫn mang scene cũ.
 - Chưa có: thử thách ngày, mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
 
-## 7d. Bạn bè 1v1 online (PD-101)
+## 7d. Online 1v1 (PD-101, PD-115)
 
-Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy trận và quyết định mọi điểm.
+Server chạy trận và quyết định mọi điểm. Chọn **Trận riêng · Xếp hạng · BXH Elo** để tạo mã giao hữu,
+chia sẻ liên kết, mời bạn xuyên phòng, xem bảng Elo hoặc đấu xếp hạng. Xếp hạng yêu cầu cả hai chọn cùng
+chế độ tại cùng sân trong cùng phòng. Trận riêng và trận xếp hạng cho cả hai 60 giây để chọn Đấu lại.
 
-- **Vào trận:** cả hai đứng ở cùng một bãi sân, bấm E → Kiểu đấu → **Bạn bè 1v1** (thẻ chỉ mở khi đang online trong
+- **Giao hữu tại sân:** cả hai đứng ở cùng một bãi sân, bấm E → Kiểu đấu → **Giao hữu** (thẻ chỉ mở khi đang online trong
   phòng). Người vào trước đứng nửa trái và làm chủ trận; người thứ hai vào cùng phòng chờ, đứng nửa phải. Cả hai bấm
   Sẵn sàng, chủ trận bấm Bắt đầu. Không có ghế máy: một người thì không bắt đầu được. Sân đang có trận thì người thứ
   ba bị từ chối ("Sân đang có trận").
@@ -281,7 +283,7 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
 - **Tạm dừng:** Esc mở thẻ tạm dừng nhưng trận vẫn chạy (thẻ ghi rõ); trong lúc thẻ mở nhân vật đứng yên. Nút rời
   ghi "Rời trận (xử thua)".
 - **Rời trận là thua ngay**, tỉ số giữ nguyên. Người ở lại thấy "… đã rời trận · bạn thắng" rồi tới màn kết quả.
-- **Mất kết nối giữa trận thì server giữ ghế 30 giây** (như bóng rổ và bida): trận đứng yên ở đúng chỗ đó (không giao
+- **Mất kết nối giữa trận thì server giữ ghế 30 giây** (như bóng rổ và bóng bàn): trận đứng yên ở đúng chỗ đó (không giao
   cầu, không tính điểm), người ở lại thấy "Đối thủ mất kết nối · chờ N giây" đếm ngược. Game tự nối lại và vào lại
   phòng trong 30 giây thì được trả đúng ghế, trận hiện lại như server đang có và chạy tiếp với tỉ số cũ. Quá 30 giây thì
   người mất kết nối bị xử thua; cả hai cùng mất kết nối quá 30 giây thì trận bị hủy, không lưu. Người vào lại phòng sau
@@ -289,10 +291,10 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
   quả server gửi ("Bạn bị xử thua vì mất kết nối"), không thì ghi "lúc bạn mất kết nối". Mất kết nối trong phòng chờ
   thì về Kiểu đấu kèm thông báo. Chọn Xem thử trường ở màn kết nối thì ngay lúc đó trận đang hiện thành thẻ "Trận đã
   kết thúc" với nút Về sân (server vẫn giữ ghế tới hết 30 giây), phòng chờ về Kiểu đấu kèm thông báo.
-- **Kết quả:** server lưu một trận `badminton` (bảng `matches`, không tính Elo, không có bảng xếp hạng) và gửi kết quả
+- **Kết quả:** server lưu một trận `badminton` (chỉ tính Elo ở chế độ xếp hạng) và gửi kết quả
   cho cả hai; màn kết quả ghi "Máy chủ đã nhận kết quả" hoặc "Máy chủ chưa lưu được trận này". Trận lưu được cộng ĐRL
   như trận bóng rổ online (minigame, chung trần ngày, +20 % khi đấu với bạn bè, [PROGRESSION.md](PROGRESSION.md) §2.2).
-  Sao và rally dài nhất trên máy không đổi. Đấu lại đưa về phòng chờ của sân, chờ người kia.
+  Sao và rally dài nhất trên máy không đổi. Khi giao hữu tại sân, Đấu lại đưa về phòng chờ của sân, chờ người kia.
 - **Mạng:** client gửi mặt nạ nút mỗi tick (kèm hai mặt nạ trước đó), server áp mỗi tick một mặt nạ và gửi snapshot 20
   lần mỗi giây. Client vẽ cả sân ở đúng tick mà phím của mình sẽ tới server: mỗi snapshot nó dựng lại trận rồi chạy lại
   các mặt nạ chưa được trả lời, coi như đối thủ giữ nguyên phím. Vì lõi tất định nên quả cầu mình vung vợt vào nằm
@@ -303,14 +305,14 @@ Hai người cùng phòng đấu với nhau ở một bãi sân. Server chạy t
 - **Mã:** `core/` thêm `snapshot()`, `restore()`, `forfeit()`; `net/badminton_server_match.gd` (phòng chờ và trận trên
   server), `net/badminton_match_client.gd`; `scripts/net/server_badminton_matches.gd` (sổ trận theo phòng và sân); node
   `Badminton` trong `net_room.tscn`; `badminton_lobby.tscn` (phòng chờ dùng chung, chữ của cầu lông).
-- **Chưa có:** Elo, lời mời từ phòng chờ, xem trận, chat trong trận.
+- **Chưa có:** xem trận, chat trong trận.
 - **Chưa ai chơi thử bằng tay qua mạng thật.** Các bước thử trên một máy: [NETWORK_DEV.md](NETWORK_DEV.md) §5b.
 
 ## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
 - Chưa có: thử thách ngày, Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu).
-- Online (mục 7d) mới có lõi bạn bè 1v1: chưa có Elo, lời mời, xem trận.
+- Online (mục 7d) chưa có chế độ xem trận.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`.
 
 ## 9. Kiểm chứng

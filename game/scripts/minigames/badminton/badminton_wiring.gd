@@ -63,6 +63,7 @@ var player_look: Callable
 var settings: LocalSettings
 ## Where the match screen keeps stars and records (the shell's settings file; tests use their own).
 var settings_path: String = LocalSettings.DEFAULT_PATH
+var lobbies: MatchLobbyWiring
 var _net: NetClient
 ## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
 ## the last answer awaited is about the result on show.
@@ -124,6 +125,11 @@ func close() -> void:
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU)
 	menu.call(&"set_online_enabled", is_online())
+	if is_online() and lobbies != null:
+		(menu as VersusModeMenu).enable_matches(false)
+		(menu as VersusModeMenu).matches_requested.connect(func() -> void:
+			close()
+			lobbies.open(NetMatchLobby.BADMINTON, court_id))
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", _read_how_to)
@@ -321,7 +327,9 @@ func _on_lobby(state: Dictionary) -> void:
 
 ## The server started the match, or gives back the seat of a match the player dropped out of (`resumed`).
 func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
-	if bool(info.get("resumed", false)):
+	if info.get("paired", false) and not lobbies.accept_start(info):
+		return
+	if bool(info.get("resumed", false)) or bool(info.get("paired", false)):
 		_resume = [info, snapshot]
 		_try_resume()
 		return
@@ -364,6 +372,8 @@ func _begin_online(info: Dictionary, snapshot: PackedByteArray) -> void:
 ## The server's result. The court shows the last point first. A result marked "missed" is of the match the connection
 ## was lost in: it goes on the card of the match that is gone, and nowhere else.
 func _on_ended(result: Dictionary) -> void:
+	if result.get("paired", false):
+		lobbies.ended(result)
 	if bool(result.get("missed", false)):
 		if screen is BadmintonVersusScreen and ((screen as BadmintonVersusScreen).gone or is_online_match()):
 			_client = null
@@ -393,7 +403,7 @@ func _show_online_result(result: Dictionary) -> void:
 	var summary := {"winner": int(result.winner), "my_team": me, "score": [int(score[0]), int(score[1])],
 			"mode": String(ONLINE_MODE), "difficulty": "", "level_name": "", "opponent": game.opponent_name(),
 			"seconds": int(result.get("seconds", 0)), "points": int(score[0]) + int(score[1]), "stars": 0,
-			"stats": stats[me], "opponent_stats": stats[1 - me], "rated": false}
+			"stats": stats[me], "opponent_stats": stats[1 - me], "rated": bool(result.rated)}
 	var looks: Array = game.team_looks
 	_client = null
 	if bool(result.get("forfeit", false)) and int(result.winner) == me:
@@ -402,6 +412,11 @@ func _show_online_result(result: Dictionary) -> void:
 	view.show_result(summary)
 	view.show_match_saved(bool(result.get("saved", false)))
 	view.call(&"show_faces", looks)
+	if result.get("paired", false):
+		lobbies.result(view, result)
+		view.leave_requested.connect(close)
+		return
+	(view.get_node("%Unrated") as Label).text = "Giao hữu · Không tính Elo"
 	# Đấu lại is asked for in the lobby: whoever comes first waits there for the other.
 	view.connect(&"rematch_requested", func() -> void:
 		if not _in_lobby:

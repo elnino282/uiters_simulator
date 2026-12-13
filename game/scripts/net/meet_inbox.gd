@@ -73,15 +73,15 @@ func receive(id: int, peer: int, display_name: String, spot: String, left: float
 	_add(invite)
 
 
-func receive_pingpong(data: Dictionary) -> void:
-	revoke_pingpong(data.code)
+func receive_private_match(data: Dictionary) -> void:
+	revoke_private_match(data.code)
 	var invite := _new(_local_id(), data.from, data.name, data.seconds)
-	invite.text = "%s mời bạn chơi bóng bàn" % data.name
+	invite.text = "%s mời bạn chơi %s" % [data.name, str(NetMatchLobby.NAMES[data.game]).to_lower()]
 	invite.match_code = data.code
 	_add(invite)
 
 
-func revoke_pingpong(code: String) -> void:
+func revoke_private_match(code: String) -> void:
 	for invite in waiting():
 		if invite.match_code == code:
 			take(invite.id)
