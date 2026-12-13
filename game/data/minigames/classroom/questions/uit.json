@@ -1,5 +1,5 @@
 {
- "format": 1,
+ "format": 2,
  "subject": "uit",
  "questions": [
   {
@@ -13,48 +13,26 @@
     "ĐH Huế"
    ],
    "answer": 0,
-   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026.",
+   "why": "UIT là một trường thành viên của ĐHQG-HCM.",
+   "category": "student",
+   "difficulty": 1
   },
   {
-   "id": "q_uit_002",
+   "id": "q_uit_006",
    "kind": "text",
-   "text": "UIT được thành lập vào năm nào?",
+   "text": "Tên miền website chính thức của UIT là gì?",
    "choices": [
-    "2000",
-    "2006",
-    "2010",
-    "2016"
-   ],
-   "answer": 1,
-   "why": "UIT được thành lập ngày 8/6/2006.",
-   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
-  },
-  {
-   "id": "q_uit_003",
-   "kind": "text",
-   "text": "Tên tiếng Việt của UIT là gì?",
-   "choices": [
-    "Trường ĐH Công nghệ Thông tin",
-    "Trường ĐH Bách khoa",
-    "Trường ĐH Khoa học Tự nhiên",
-    "Trường ĐH Kinh tế - Luật"
+    "uit.edu.vn",
+    "uit.com",
+    "uit.vn",
+    "uit.org"
    ],
    "answer": 0,
-   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
-  },
-  {
-   "id": "q_uit_004",
-   "kind": "text",
-   "text": "Chữ T trong tên viết tắt UIT là từ nào?",
-   "choices": [
-    "Technology",
-    "Training",
-    "Teaching",
-    "Tourism"
-   ],
-   "answer": 0,
-   "why": "UIT là viết tắt của University of Information Technology.",
-   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026.",
+   "why": "Tên miền giáo dục Việt Nam kết thúc bằng .edu.vn.",
+   "category": "student",
+   "difficulty": 2
   },
   {
    "id": "q_uit_005",
@@ -68,20 +46,57 @@
    ],
    "answer": 0,
    "why": "Địa chỉ trường bắt đầu bằng Khu đô thị ĐHQG-HCM.",
-   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026.",
+   "category": "student",
+   "difficulty": 3
   },
   {
-   "id": "q_uit_006",
+   "id": "q_uit_002",
    "kind": "text",
-   "text": "Tên miền website chính thức của UIT là gì?",
+   "text": "UIT được thành lập vào năm nào?",
    "choices": [
-    "uit.edu.vn",
-    "uit.com",
-    "uit.vn",
-    "uit.org"
+    "2000",
+    "2006",
+    "2010",
+    "2016"
+   ],
+   "answer": 1,
+   "why": "UIT được thành lập ngày 8/6/2006.",
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026.",
+   "category": "student",
+   "difficulty": 6
+  },
+  {
+   "id": "q_uit_003",
+   "kind": "text",
+   "text": "Tên tiếng Việt của UIT là gì?",
+   "choices": [
+    "Trường ĐH Công nghệ Thông tin",
+    "Trường ĐH Bách khoa",
+    "Trường ĐH Khoa học Tự nhiên",
+    "Trường ĐH Kinh tế - Luật"
    ],
    "answer": 0,
-   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026."
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026.",
+   "why": "Tên tiếng Anh là University of Information Technology.",
+   "category": "student",
+   "difficulty": 1
+  },
+  {
+   "id": "q_uit_004",
+   "kind": "text",
+   "text": "Chữ T trong tên viết tắt UIT là từ nào?",
+   "choices": [
+    "Technology",
+    "Training",
+    "Teaching",
+    "Tourism"
+   ],
+   "answer": 0,
+   "why": "UIT là viết tắt của University of Information Technology.",
+   "note": "Đối chiếu trang chính thức của trường (uit.edu.vn) ngày 07/12/2026.",
+   "category": "student",
+   "difficulty": 1
   }
  ]
 }

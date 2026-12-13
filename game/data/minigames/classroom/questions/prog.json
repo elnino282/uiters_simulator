@@ -1,18 +1,81 @@
 {
- "format": 1,
+ "format": 2,
  "subject": "prog",
  "questions": [
   {
-   "id": "q_prog_001",
+   "id": "q_prog_003",
    "kind": "text",
-   "text": "Vòng lặp nào luôn chạy thân vòng lặp ít nhất một lần?",
+   "text": "Bạn lưu điểm 5 môn trong mảng diem[5] của C++. Điểm môn đầu tiên nằm ở đâu?",
    "choices": [
-    "for",
-    "while",
-    "do...while",
-    "Vòng lặp lồng nhau"
+    "diem[0]",
+    "diem[1]",
+    "diem[5]",
+    "diem[-1]"
    ],
-   "answer": 2
+   "answer": 0,
+   "why": "C++ đếm chỉ số từ 0, nên phần tử đầu tiên là diem[0].",
+   "category": "tech",
+   "difficulty": 1
+  },
+  {
+   "id": "q_prog_007",
+   "kind": "text",
+   "text": "Trong C/C++, kiểu dữ liệu nào lưu một ký tự?",
+   "choices": [
+    "char",
+    "int",
+    "float",
+    "bool"
+   ],
+   "answer": 0,
+   "why": "char là kiểu ký tự.",
+   "category": "tech",
+   "difficulty": 2
+  },
+  {
+   "id": "q_prog_009",
+   "kind": "text",
+   "text": "Trong C/C++, 7 % 2 cho kết quả gì?",
+   "choices": [
+    "3",
+    "3.5",
+    "1",
+    "0"
+   ],
+   "answer": 2,
+   "why": "Phép % trả phần dư.",
+   "category": "tech",
+   "difficulty": 2
+  },
+  {
+   "id": "q_prog_005",
+   "kind": "text",
+   "text": "Trong C/C++, toán tử nào so sánh bằng?",
+   "choices": [
+    "=",
+    "!=",
+    "==",
+    ":="
+   ],
+   "answer": 2,
+   "why": "Một dấu bằng là phép gán.",
+   "category": "tech",
+   "difficulty": 2
+  },
+  {
+   "id": "q_prog_010",
+   "kind": "text",
+   "text": "Biến khai báo bên trong một hàm được gọi là biến gì?",
+   "choices": [
+    "Toàn cục",
+    "Tĩnh",
+    "Hằng",
+    "Cục bộ"
+   ],
+   "answer": 3,
+   "why": "Phạm vi của biến nằm trong hàm.",
+   "category": "tech",
+   "difficulty": 3
   },
   {
    "id": "q_prog_002",
@@ -26,44 +89,9 @@
    ],
    "answer": 0,
    "why": "Hai số nguyên chia nhau thì bỏ phần thập phân: 3.5 còn 3.",
-   "note": "Chia nguyên bỏ phần thập phân."
-  },
-  {
-   "id": "q_prog_003",
-   "kind": "text",
-   "text": "Bạn lưu điểm 5 môn trong mảng diem[5] của C++. Điểm môn đầu tiên nằm ở đâu?",
-   "choices": [
-    "diem[0]",
-    "diem[1]",
-    "diem[5]",
-    "diem[-1]"
-   ],
-   "answer": 0,
-   "why": "C++ đếm chỉ số từ 0, nên phần tử đầu tiên là diem[0]."
-  },
-  {
-   "id": "q_prog_004",
-   "kind": "text",
-   "text": "Toán tử nào lấy địa chỉ của một biến trong C/C++?",
-   "choices": [
-    "*",
-    "&",
-    "->",
-    "%"
-   ],
-   "answer": 1
-  },
-  {
-   "id": "q_prog_005",
-   "kind": "text",
-   "text": "Trong C/C++, toán tử nào so sánh bằng?",
-   "choices": [
-    "=",
-    "!=",
-    "==",
-    ":="
-   ],
-   "answer": 2
+   "note": "Chia nguyên bỏ phần thập phân.",
+   "category": "tech",
+   "difficulty": 4
   },
   {
    "id": "q_prog_006",
@@ -75,55 +103,25 @@
     "Hằng số",
     "Đệ quy"
    ],
-   "answer": 3
+   "answer": 3,
+   "why": "Lời gọi lặp lại chính hàm đang chạy.",
+   "category": "tech",
+   "difficulty": 4
   },
   {
-   "id": "q_prog_007",
+   "id": "q_prog_004",
    "kind": "text",
-   "text": "Trong C/C++, kiểu dữ liệu nào lưu một ký tự?",
+   "text": "Toán tử nào lấy địa chỉ của một biến trong C/C++?",
    "choices": [
-    "char",
-    "int",
-    "float",
-    "bool"
+    "*",
+    "&",
+    "->",
+    "%"
    ],
-   "answer": 0
-  },
-  {
-   "id": "q_prog_008",
-   "kind": "text",
-   "text": "Từ khóa nào kết thúc vòng lặp gần nhất rồi chạy tiếp lệnh sau nó?",
-   "choices": [
-    "continue",
-    "break",
-    "goto",
-    "default"
-   ],
-   "answer": 1
-  },
-  {
-   "id": "q_prog_009",
-   "kind": "text",
-   "text": "Trong C/C++, 7 % 2 cho kết quả gì?",
-   "choices": [
-    "3",
-    "3.5",
-    "1",
-    "0"
-   ],
-   "answer": 2
-  },
-  {
-   "id": "q_prog_010",
-   "kind": "text",
-   "text": "Biến khai báo bên trong một hàm được gọi là biến gì?",
-   "choices": [
-    "Toàn cục",
-    "Tĩnh",
-    "Hằng",
-    "Cục bộ"
-   ],
-   "answer": 3
+   "answer": 1,
+   "why": "Toán tử & một ngôi lấy địa chỉ.",
+   "category": "tech",
+   "difficulty": 6
   }
  ]
 }

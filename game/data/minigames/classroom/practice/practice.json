@@ -1,0 +1,1131 @@
+{
+ "format": 2,
+ "subject": "practice",
+ "questions": [
+  {
+   "id": "q_os_003",
+   "kind": "text",
+   "text": "Trên máy Linux, bạn muốn xem thư mục đồ án có những tệp nào. Gõ lệnh gì?",
+   "choices": [
+    "cd",
+    "ls",
+    "pwd",
+    "mkdir"
+   ],
+   "answer": 1,
+   "why": "ls (list) liệt kê các tệp trong thư mục.",
+   "category": "tech",
+   "difficulty": 1
+  },
+  {
+   "id": "q_db_009",
+   "kind": "text",
+   "text": "Hàm SQL nào đếm số dòng?",
+   "choices": [
+    "SUM()",
+    "AVG()",
+    "COUNT()",
+    "MAX()"
+   ],
+   "answer": 2,
+   "why": "COUNT(*) đếm cả dòng có NULL.",
+   "category": "tech",
+   "difficulty": 2
+  },
+  {
+   "id": "q_prog_008",
+   "kind": "text",
+   "text": "Từ khóa nào kết thúc vòng lặp gần nhất rồi chạy tiếp lệnh sau nó?",
+   "choices": [
+    "continue",
+    "break",
+    "goto",
+    "default"
+   ],
+   "answer": 1,
+   "why": "break thoát vòng gần nhất.",
+   "category": "tech",
+   "difficulty": 3
+  },
+  {
+   "id": "q_prog_001",
+   "kind": "text",
+   "text": "Vòng lặp nào luôn chạy thân vòng lặp ít nhất một lần?",
+   "choices": [
+    "for",
+    "while",
+    "do...while",
+    "Vòng lặp lồng nhau"
+   ],
+   "answer": 2,
+   "why": "Điều kiện được kiểm tra sau thân vòng lặp.",
+   "category": "tech",
+   "difficulty": 4
+  },
+  {
+   "id": "q_dsa_005",
+   "kind": "text",
+   "text": "Cấu trúc dữ liệu nào hoạt động theo nguyên tắc FIFO?",
+   "choices": [
+    "Ngăn xếp",
+    "Cây",
+    "Hàng đợi",
+    "Đồ thị"
+   ],
+   "answer": 2,
+   "why": "Vào trước ra trước là quy tắc của hàng đợi.",
+   "category": "tech",
+   "difficulty": 5
+  },
+  {
+   "id": "q_dsa_002",
+   "kind": "text",
+   "text": "Ctrl+Z hoàn tác việc bạn làm gần nhất trước. Cấu trúc dữ liệu nào phù hợp nhất để lưu các việc đó?",
+   "choices": [
+    "Hàng đợi (queue)",
+    "Ngăn xếp (stack)",
+    "Bảng băm",
+    "Cây nhị phân"
+   ],
+   "answer": 1,
+   "why": "Ngăn xếp lấy ra trước thứ vào sau cùng (LIFO), đúng như hoàn tác.",
+   "category": "tech",
+   "difficulty": 6
+  },
+  {
+   "id": "q_ai_007",
+   "kind": "text",
+   "text": "Tập dữ liệu nào dùng để đánh giá mô hình sau khi huấn luyện xong?",
+   "choices": [
+    "Tập kiểm tra",
+    "Tập huấn luyện",
+    "Tập nhãn",
+    "Tập trọng số"
+   ],
+   "answer": 0,
+   "why": "Tập kiểm tra tách khỏi dữ liệu huấn luyện.",
+   "category": "tech",
+   "difficulty": 7
+  },
+  {
+   "id": "q_os_005",
+   "kind": "text",
+   "text": "Bộ nhớ ảo cho phép tiến trình làm gì?",
+   "choices": [
+    "Chạy không cần CPU",
+    "Bỏ qua hệ điều hành",
+    "Dùng nhiều bộ nhớ hơn RAM thật",
+    "Tăng tốc ổ cứng"
+   ],
+   "answer": 2,
+   "why": "Trang ít dùng có thể lưu trên đĩa.",
+   "category": "tech",
+   "difficulty": 8
+  },
+  {
+   "id": "q_net_007",
+   "kind": "text",
+   "text": "Giao thức tầng giao vận nào không thiết lập kết nối?",
+   "choices": [
+    "UDP",
+    "TCP",
+    "HTTP",
+    "TLS"
+   ],
+   "answer": 0,
+   "why": "UDP gửi datagram độc lập.",
+   "category": "tech",
+   "difficulty": 9
+  },
+  {
+   "id": "q_net_004",
+   "kind": "text",
+   "text": "Bắt tay ba bước (three-way handshake) là của giao thức nào?",
+   "choices": [
+    "UDP",
+    "TCP",
+    "ICMP",
+    "IP"
+   ],
+   "answer": 1,
+   "why": "TCP dùng SYN, SYN-ACK rồi ACK.",
+   "category": "tech",
+   "difficulty": 10
+  },
+  {
+   "id": "q_dsa_008",
+   "kind": "text",
+   "text": "Duyệt đồ thị theo chiều rộng (BFS) dùng cấu trúc dữ liệu nào?",
+   "choices": [
+    "Ngăn xếp",
+    "Hàng đợi",
+    "Heap",
+    "Bảng băm"
+   ],
+   "answer": 1,
+   "why": "Hàng đợi giữ đúng thứ tự từng lớp đỉnh.",
+   "category": "tech",
+   "difficulty": 11
+  },
+  {
+   "id": "q_os_004",
+   "kind": "text",
+   "text": "Tiến trình (process) khác luồng (thread) ở điểm nào?",
+   "choices": [
+    "Tiến trình có không gian địa chỉ riêng",
+    "Luồng có không gian địa chỉ riêng",
+    "Hai khái niệm là một",
+    "Luồng không dùng CPU"
+   ],
+   "answer": 0,
+   "why": "Các luồng cùng tiến trình chia sẻ vùng địa chỉ.",
+   "category": "tech",
+   "difficulty": 12
+  },
+  {
+   "id": "q_dsa_004",
+   "kind": "text",
+   "text": "Duyệt cây nhị phân tìm kiếm theo thứ tự nào cho dãy khóa tăng dần?",
+   "choices": [
+    "Tiền thứ tự (NLR)",
+    "Trung thứ tự (LNR)",
+    "Hậu thứ tự (LRN)",
+    "Theo mức (BFS)"
+   ],
+   "answer": 1,
+   "why": "Lần lượt thăm trái, gốc, phải.",
+   "category": "tech",
+   "difficulty": 13
+  },
+  {
+   "id": "q_ai_009",
+   "kind": "text",
+   "text": "Thuật toán tìm kiếm A* dùng thêm gì so với Dijkstra?",
+   "choices": [
+    "Ngăn xếp",
+    "Số ngẫu nhiên",
+    "Hàm heuristic",
+    "Bảng băm"
+   ],
+   "answer": 2,
+   "why": "Ước lượng chi phí còn lại giúp dẫn đường.",
+   "category": "tech",
+   "difficulty": 14
+  },
+  {
+   "id": "q_dsa_010",
+   "kind": "text",
+   "text": "Trường hợp xấu nhất của Quick sort có độ phức tạp bao nhiêu?",
+   "choices": [
+    "O(n)",
+    "O(n log n)",
+    "O(log n)",
+    "O(n^2)"
+   ],
+   "answer": 3,
+   "why": "Chia lệch liên tục tạo tổng 1 + … + (n−1).",
+   "category": "tech",
+   "difficulty": 15
+  },
+  {
+   "id": "q_world_004",
+   "kind": "text",
+   "text": "Trong tiếng Anh, “tree” nghĩa là gì?",
+   "choices": [
+    "con mèo",
+    "mặt trời",
+    "sữa",
+    "cây"
+   ],
+   "answer": 3,
+   "why": "tree có nghĩa là cây.",
+   "category": "world",
+   "difficulty": 1
+  },
+  {
+   "id": "q_world_008",
+   "kind": "text",
+   "text": "Môn nào dùng rổ có vành cao?",
+   "choices": [
+    "bida",
+    "bóng rổ",
+    "cầu lông",
+    "bóng đá"
+   ],
+   "answer": 1,
+   "why": "Dụng cụ đặc trưng của bóng rổ là rổ có vành cao.",
+   "category": "world",
+   "difficulty": 2
+  },
+  {
+   "id": "q_world_012",
+   "kind": "text",
+   "text": "Nhạc cụ nào dùng búa gõ dây qua phím?",
+   "choices": [
+    "Đại dương cầm",
+    "Guitar",
+    "Sáo ngang",
+    "Trống"
+   ],
+   "answer": 0,
+   "why": "Đại dương cầm tạo âm thanh theo cách này.",
+   "category": "world",
+   "difficulty": 3
+  },
+  {
+   "id": "q_world_016",
+   "kind": "text",
+   "text": "Thủ đô của Thái Lan là gì?",
+   "choices": [
+    "Tokyo",
+    "Bangkok",
+    "Roma",
+    "Paris"
+   ],
+   "answer": 1,
+   "why": "Bangkok là thủ đô của Thái Lan.",
+   "category": "world",
+   "difficulty": 4
+  },
+  {
+   "id": "q_world_020",
+   "kind": "text",
+   "text": "Từ nào gần nghĩa với “giản dị”?",
+   "choices": [
+    "can đảm",
+    "thật thà",
+    "đơn sơ",
+    "siêng năng"
+   ],
+   "answer": 2,
+   "why": "Hai từ “giản dị” và “đơn sơ” có nghĩa tương đồng.",
+   "category": "world",
+   "difficulty": 5
+  },
+  {
+   "id": "q_world_024",
+   "kind": "text",
+   "text": "Quá khứ đơn của động từ tiếng Anh “buy” là gì?",
+   "choices": [
+    "wrote",
+    "bought",
+    "sang",
+    "went"
+   ],
+   "answer": 1,
+   "why": "Động từ bất quy tắc buy chuyển thành bought.",
+   "category": "world",
+   "difficulty": 6
+  },
+  {
+   "id": "q_world_028",
+   "kind": "text",
+   "text": "Quốc gia nào có đồng tiền tên bảng Anh?",
+   "choices": [
+    "Ấn Độ",
+    "Vương quốc Anh",
+    "Nhật Bản",
+    "Thái Lan"
+   ],
+   "answer": 1,
+   "why": "bảng Anh là tên tiền tệ của Vương quốc Anh.",
+   "category": "world",
+   "difficulty": 7
+  },
+  {
+   "id": "q_world_032",
+   "kind": "text",
+   "text": "Quân cờ vua nào đi cả thẳng và chéo nhiều ô?",
+   "choices": [
+    "hậu",
+    "tượng",
+    "mã",
+    "xe"
+   ],
+   "answer": 0,
+   "why": "Đây là quy tắc di chuyển của hậu.",
+   "category": "world",
+   "difficulty": 8
+  },
+  {
+   "id": "q_world_036",
+   "kind": "text",
+   "text": "Tác giả của “Hoàng tử bé” là ai?",
+   "choices": [
+    "Saint-Exupéry",
+    "Hemingway",
+    "Shakespeare",
+    "Victor Hugo"
+   ],
+   "answer": 0,
+   "why": "Saint-Exupéry đã viết “Hoàng tử bé”.",
+   "category": "world",
+   "difficulty": 9
+  },
+  {
+   "id": "q_world_040",
+   "kind": "text",
+   "text": "Họa sĩ nào vẽ “Tiếng thét”?",
+   "choices": [
+    "Edvard Munch",
+    "Pablo Picasso",
+    "Leonardo da Vinci",
+    "Vincent van Gogh"
+   ],
+   "answer": 0,
+   "why": "“Tiếng thét” là tác phẩm của Edvard Munch.",
+   "category": "world",
+   "difficulty": 10
+  },
+  {
+   "id": "q_world_044",
+   "kind": "text",
+   "text": "Thủ đô của New Zealand là thành phố nào?",
+   "choices": [
+    "Ottawa",
+    "Brasília",
+    "Wellington",
+    "Canberra"
+   ],
+   "answer": 2,
+   "why": "Wellington là trung tâm chính trị của New Zealand.",
+   "category": "world",
+   "difficulty": 11
+  },
+  {
+   "id": "q_world_048",
+   "kind": "text",
+   "text": "Ký hiệu âm nhạc “diminuendo” yêu cầu gì?",
+   "choices": [
+    "to dần",
+    "nhẹ",
+    "nhỏ dần",
+    "mạnh"
+   ],
+   "answer": 2,
+   "why": "Thuật ngữ diminuendo chỉ cách chơi nhỏ dần.",
+   "category": "world",
+   "difficulty": 12
+  },
+  {
+   "id": "q_world_052",
+   "kind": "text",
+   "text": "Trong thần thoại Hy Lạp, vị thần nào gắn với sấm sét?",
+   "choices": [
+    "Zeus",
+    "Poseidon",
+    "Hephaestus",
+    "Athena"
+   ],
+   "answer": 0,
+   "why": "Trong thần thoại Hy Lạp, Zeus gắn với sấm sét.",
+   "category": "world",
+   "difficulty": 13
+  },
+  {
+   "id": "q_world_056",
+   "kind": "text",
+   "text": "Tiểu thuyết “Kiêu hãnh và định kiến” của ai?",
+   "choices": [
+    "Tolstoy",
+    "Jane Austen",
+    "García Márquez",
+    "Dostoevsky"
+   ],
+   "answer": 1,
+   "why": "Jane Austen là tác giả “Kiêu hãnh và định kiến”.",
+   "category": "world",
+   "difficulty": 14
+  },
+  {
+   "id": "q_world_060",
+   "kind": "text",
+   "text": "Nhà soạn nhạc nào sáng tác “Für Elise”?",
+   "choices": [
+    "Tchaikovsky",
+    "Vivaldi",
+    "Mozart",
+    "Beethoven"
+   ],
+   "answer": 3,
+   "why": "“Für Elise” thuộc di sản âm nhạc của Beethoven.",
+   "category": "world",
+   "difficulty": 15
+  },
+  {
+   "id": "q_viet_004",
+   "kind": "text",
+   "text": "Ngày lễ nào của Việt Nam diễn ra vào 1/5?",
+   "choices": [
+    "Nhà giáo Việt Nam",
+    "Quốc khánh",
+    "Quốc tế Phụ nữ",
+    "Quốc tế Lao động"
+   ],
+   "answer": 3,
+   "why": "Hằng năm, ngày 1/5 là ngày Quốc tế Lao động.",
+   "category": "viet",
+   "difficulty": 1
+  },
+  {
+   "id": "q_viet_008",
+   "kind": "text",
+   "text": "Địa danh nào gắn với TP.HCM?",
+   "choices": [
+    "Chợ Bến Thành",
+    "Cầu Trường Tiền",
+    "Cầu Rồng",
+    "Hồ Gươm"
+   ],
+   "answer": 0,
+   "why": "Chợ Bến Thành là địa danh nổi tiếng ở TP.HCM.",
+   "category": "viet",
+   "difficulty": 2
+  },
+  {
+   "id": "q_viet_012",
+   "kind": "text",
+   "text": "Món nào mang tên địa phương Vòng?",
+   "choices": [
+    "Cốm làng",
+    "Bún bò",
+    "Hủ tiếu",
+    "Cao lầu"
+   ],
+   "answer": 0,
+   "why": "Tên đầy đủ là Cốm làng Vòng.",
+   "category": "viet",
+   "difficulty": 3
+  },
+  {
+   "id": "q_viet_016",
+   "kind": "text",
+   "text": "Sông nào chảy qua trung tâm Hà Nội?",
+   "choices": [
+    "Hồng",
+    "Hương",
+    "Sài Gòn",
+    "Hàn"
+   ],
+   "answer": 0,
+   "why": "Sông Hồng là một biểu tượng của Hà Nội.",
+   "category": "viet",
+   "difficulty": 4
+  },
+  {
+   "id": "q_viet_020",
+   "kind": "text",
+   "text": "Điền từ còn thiếu trong câu “Một cây làm chẳng nên …”.",
+   "choices": [
+    "non",
+    "nguồn",
+    "kim",
+    "rách"
+   ],
+   "answer": 0,
+   "why": "Từ non hoàn chỉnh câu tục ngữ.",
+   "category": "viet",
+   "difficulty": 5
+  },
+  {
+   "id": "q_viet_024",
+   "kind": "text",
+   "text": "Vị vua nào gắn với chiến thắng Bạch Đằng năm 938?",
+   "choices": [
+    "Lý Thái Tổ",
+    "Ngô Quyền",
+    "Lê Lợi",
+    "Quang Trung"
+   ],
+   "answer": 1,
+   "why": "Ngô Quyền gắn với sự kiện này.",
+   "category": "viet",
+   "difficulty": 6
+  },
+  {
+   "id": "q_viet_028",
+   "kind": "text",
+   "text": "Ai viết tác phẩm “Dế Mèn phiêu lưu ký”?",
+   "choices": [
+    "Nguyễn Du",
+    "Nam Cao",
+    "Ngô Tất Tố",
+    "Tô Hoài"
+   ],
+   "answer": 3,
+   "why": "“Dế Mèn phiêu lưu ký” là sáng tác của Tô Hoài.",
+   "category": "viet",
+   "difficulty": 7
+  },
+  {
+   "id": "q_viet_032",
+   "kind": "text",
+   "text": "Sự kiện thành lập Đảng Cộng sản Việt Nam diễn ra năm nào?",
+   "choices": [
+    "1975",
+    "1930",
+    "1954",
+    "1945"
+   ],
+   "answer": 1,
+   "why": "Năm 1930 là mốc của sự kiện này.",
+   "category": "viet",
+   "difficulty": 8
+  },
+  {
+   "id": "q_viet_036",
+   "kind": "text",
+   "text": "Ai là tác giả bài thơ “Việt Bắc”?",
+   "choices": [
+    "Xuân Quỳnh",
+    "Chính Hữu",
+    "Quang Dũng",
+    "Tố Hữu"
+   ],
+   "answer": 3,
+   "why": "Tố Hữu sáng tác bài thơ “Việt Bắc”.",
+   "category": "viet",
+   "difficulty": 9
+  },
+  {
+   "id": "q_viet_040",
+   "kind": "text",
+   "text": "Loại hình nghệ thuật nào gắn với miệt vườn Nam Bộ?",
+   "choices": [
+    "Nhã nhạc",
+    "Đờn ca tài tử",
+    "Cồng chiêng",
+    "Quan họ"
+   ],
+   "answer": 1,
+   "why": "Đờn ca tài tử phát triển trong không gian văn hóa miệt vườn Nam Bộ.",
+   "category": "viet",
+   "difficulty": 10
+  },
+  {
+   "id": "q_viet_044",
+   "kind": "text",
+   "text": "Tên gọi nào gắn với kinh thành do nhà Hồ xây ở Thanh Hóa?",
+   "choices": [
+    "Cổ Loa",
+    "Hoa Lư",
+    "Tây Đô",
+    "Phú Xuân"
+   ],
+   "answer": 2,
+   "why": "kinh thành do nhà Hồ xây ở Thanh Hóa gắn với tên gọi Tây Đô.",
+   "category": "viet",
+   "difficulty": 11
+  },
+  {
+   "id": "q_viet_048",
+   "kind": "text",
+   "text": "Bút danh hoặc tên hiệu của Nguyễn Trãi là gì?",
+   "choices": [
+    "Trạng Trình",
+    "Đồ Chiểu",
+    "Tam Nguyên Yên Đổ",
+    "Ức Trai"
+   ],
+   "answer": 3,
+   "why": "Nguyễn Trãi còn được biết đến với tên Ức Trai.",
+   "category": "viet",
+   "difficulty": 12
+  },
+  {
+   "id": "q_viet_052",
+   "kind": "text",
+   "text": "Ai viết “Hai đứa trẻ”?",
+   "choices": [
+    "Tô Hoài",
+    "Kim Lân",
+    "Thạch Lam",
+    "Nguyễn Minh Châu"
+   ],
+   "answer": 2,
+   "why": "Tác giả của “Hai đứa trẻ” là Thạch Lam.",
+   "category": "viet",
+   "difficulty": 13
+  },
+  {
+   "id": "q_viet_056",
+   "kind": "text",
+   "text": "Nhà thơ nào viết “Nhớ rừng”?",
+   "choices": [
+    "Xuân Diệu",
+    "Hàn Mặc Tử",
+    "Huy Cận",
+    "Thế Lữ"
+   ],
+   "answer": 3,
+   "why": "“Nhớ rừng” là thi phẩm của Thế Lữ.",
+   "category": "viet",
+   "difficulty": 14
+  },
+  {
+   "id": "q_viet_060",
+   "kind": "text",
+   "text": "Văn bản “Bàn luận về phép học” gắn với tác giả nào?",
+   "choices": [
+    "Nguyễn Trãi",
+    "Trần Quốc Tuấn",
+    "Nguyễn Thiếp",
+    "Lý Công Uẩn"
+   ],
+   "answer": 2,
+   "why": "Nguyễn Thiếp là tác giả của văn bản này.",
+   "category": "viet",
+   "difficulty": 15
+  },
+  {
+   "id": "q_science_004",
+   "kind": "text",
+   "text": "Tam giác có bao nhiêu cạnh nếu ghép 6 tam giác rời nhau và đếm tất cả cạnh?",
+   "choices": [
+    "17",
+    "19",
+    "18",
+    "20"
+   ],
+   "answer": 2,
+   "why": "Mỗi tam giác có ba cạnh.",
+   "category": "science",
+   "difficulty": 1
+  },
+  {
+   "id": "q_science_008",
+   "kind": "text",
+   "text": "Một hình vuông cạnh 6 cm có chu vi bao nhiêu cm?",
+   "choices": [
+    "24",
+    "26",
+    "25",
+    "23"
+   ],
+   "answer": 0,
+   "why": "Chu vi bằng bốn lần độ dài cạnh.",
+   "category": "science",
+   "difficulty": 2
+  },
+  {
+   "id": "q_science_012",
+   "kind": "text",
+   "text": "Số tiếp theo nếu tiếp tục nhân đôi: 6, 12, 24, …?",
+   "choices": [
+    "47",
+    "49",
+    "48",
+    "50"
+   ],
+   "answer": 2,
+   "why": "Nhân số cuối với 2.",
+   "category": "science",
+   "difficulty": 3
+  },
+  {
+   "id": "q_science_016",
+   "kind": "text",
+   "text": "Trong 6 giờ có bao nhiêu phút?",
+   "choices": [
+    "362",
+    "361",
+    "360",
+    "359"
+   ],
+   "answer": 2,
+   "why": "Mỗi giờ gồm 60 phút.",
+   "category": "science",
+   "difficulty": 4
+  },
+  {
+   "id": "q_science_020",
+   "kind": "text",
+   "text": "Vận tốc 60 km/h trong 3 giờ đưa bạn đi bao nhiêu km?",
+   "choices": [
+    "179",
+    "180",
+    "181",
+    "182"
+   ],
+   "answer": 1,
+   "why": "Quãng đường bằng vận tốc nhân thời gian.",
+   "category": "science",
+   "difficulty": 5
+  },
+  {
+   "id": "q_science_024",
+   "kind": "text",
+   "text": "Tam giác có hai góc 50° và 60°. Góc còn lại bao nhiêu độ?",
+   "choices": [
+    "69",
+    "71",
+    "70",
+    "72"
+   ],
+   "answer": 2,
+   "why": "Tổng ba góc trong tam giác bằng 180°.",
+   "category": "science",
+   "difficulty": 6
+  },
+  {
+   "id": "q_science_028",
+   "kind": "text",
+   "text": "25% của 168 bằng bao nhiêu?",
+   "choices": [
+    "42",
+    "44",
+    "43",
+    "41"
+   ],
+   "answer": 0,
+   "why": "25% bằng một phần tư.",
+   "category": "science",
+   "difficulty": 7
+  },
+  {
+   "id": "q_science_032",
+   "kind": "text",
+   "text": "Giải 3x + 5 = 59. Giá trị x là bao nhiêu?",
+   "choices": [
+    "18",
+    "20",
+    "19",
+    "17"
+   ],
+   "answer": 0,
+   "why": "Trừ 5 ở cả hai vế rồi chia 3.",
+   "category": "science",
+   "difficulty": 8
+  },
+  {
+   "id": "q_science_036",
+   "kind": "text",
+   "text": "Hình hộp chữ nhật có ba kích thước 2, 6, 7 cm. Thể tích bao nhiêu cm³?",
+   "choices": [
+    "85",
+    "84",
+    "86",
+    "83"
+   ],
+   "answer": 1,
+   "why": "Thể tích bằng tích ba kích thước.",
+   "category": "science",
+   "difficulty": 9
+  },
+  {
+   "id": "q_science_040",
+   "kind": "text",
+   "text": "Có 8 điểm, không có ba điểm thẳng hàng. Nối từng cặp được bao nhiêu đường thẳng?",
+   "choices": [
+    "28",
+    "30",
+    "27",
+    "29"
+   ],
+   "answer": 0,
+   "why": "Mỗi cặp xác định một đường, thứ tự không quan trọng.",
+   "category": "science",
+   "difficulty": 10
+  },
+  {
+   "id": "q_science_044",
+   "kind": "text",
+   "text": "Đồng xu có hai mặt. Tung 6 lần có bao nhiêu chuỗi kết quả?",
+   "choices": [
+    "64",
+    "63",
+    "65",
+    "66"
+   ],
+   "answer": 0,
+   "why": "Mỗi lần tung nhân đôi số khả năng.",
+   "category": "science",
+   "difficulty": 11
+  },
+  {
+   "id": "q_science_048",
+   "kind": "text",
+   "text": "Với f(x) = x² + 6x, đạo hàm tại x = 2 bằng mấy?",
+   "choices": [
+    "10",
+    "11",
+    "12",
+    "9"
+   ],
+   "answer": 0,
+   "why": "Đạo hàm là 2x cộng hệ số của x.",
+   "category": "science",
+   "difficulty": 12
+  },
+  {
+   "id": "q_science_052",
+   "kind": "text",
+   "text": "Đa giác lồi 11 cạnh có bao nhiêu đường chéo?",
+   "choices": [
+    "44",
+    "43",
+    "46",
+    "45"
+   ],
+   "answer": 0,
+   "why": "Đếm n(n−3) đầu nối rồi chia hai.",
+   "category": "science",
+   "difficulty": 13
+  },
+  {
+   "id": "q_science_056",
+   "kind": "text",
+   "text": "Tổng cấp số nhân 1 + 3 + … + 3^6 bằng bao nhiêu?",
+   "choices": [
+    "1093",
+    "1092",
+    "1095",
+    "1094"
+   ],
+   "answer": 0,
+   "why": "Nhân tổng với 3 rồi trừ tổng ban đầu.",
+   "category": "science",
+   "difficulty": 14
+  },
+  {
+   "id": "q_science_060",
+   "kind": "text",
+   "text": "Ma trận có hàng đầu (6, 4), hàng sau (2, 9). Định thức bằng?",
+   "choices": [
+    "48",
+    "47",
+    "46",
+    "45"
+   ],
+   "answer": 2,
+   "why": "Lấy tích đường chéo chính trừ tích đường chéo phụ.",
+   "category": "science",
+   "difficulty": 15
+  },
+  {
+   "id": "q_student_004",
+   "kind": "text",
+   "text": "Nhóm 6 sinh viên, mỗi người mượn 2 sách. Tổng bao nhiêu cuốn?",
+   "choices": [
+    "12",
+    "11",
+    "14",
+    "13"
+   ],
+   "answer": 0,
+   "why": "Nhân số người với 2.",
+   "category": "student",
+   "difficulty": 1
+  },
+  {
+   "id": "q_student_008",
+   "kind": "text",
+   "text": "Lớp bắt đầu lúc 8 giờ, kéo dài 60 phút. Kết thúc lúc mấy phút sau 7 giờ?",
+   "choices": [
+    "120",
+    "119",
+    "122",
+    "121"
+   ],
+   "answer": 0,
+   "why": "Từ 7 giờ tới 8 giờ là 60 phút.",
+   "category": "student",
+   "difficulty": 2
+  },
+  {
+   "id": "q_student_012",
+   "kind": "text",
+   "text": "Mỗi tuần học 6 buổi trong 4 tuần. Tổng số buổi?",
+   "choices": [
+    "23",
+    "24",
+    "26",
+    "25"
+   ],
+   "answer": 1,
+   "why": "Bốn tuần có số buổi bằng nhau.",
+   "category": "student",
+   "difficulty": 3
+  },
+  {
+   "id": "q_student_016",
+   "kind": "text",
+   "text": "In 60 trang hai mặt cần ít nhất bao nhiêu tờ?",
+   "choices": [
+    "30",
+    "29",
+    "31",
+    "32"
+   ],
+   "answer": 0,
+   "why": "Mỗi tờ chứa hai trang.",
+   "category": "student",
+   "difficulty": 4
+  },
+  {
+   "id": "q_student_020",
+   "kind": "text",
+   "text": "Mỗi nhóm 6 bạn, có 43 sinh viên. Cần ít nhất bao nhiêu nhóm nếu mỗi nhóm tối đa 6 bạn?",
+   "choices": [
+    "9",
+    "8",
+    "7",
+    "10"
+   ],
+   "answer": 1,
+   "why": "Bảy nhóm đầy và một nhóm còn lại.",
+   "category": "student",
+   "difficulty": 5
+  },
+  {
+   "id": "q_student_024",
+   "kind": "text",
+   "text": "Có 6 môn 3 tín chỉ và hai môn 2 tín chỉ. Tổng số tín chỉ?",
+   "choices": [
+    "24",
+    "21",
+    "23",
+    "22"
+   ],
+   "answer": 3,
+   "why": "Cộng hai lần 2 vào tổng tín chỉ các môn 3 tín chỉ.",
+   "category": "student",
+   "difficulty": 6
+  },
+  {
+   "id": "q_student_028",
+   "kind": "text",
+   "text": "Bài thi có 60 câu, đúng 80%. Sai bao nhiêu câu nếu làm hết?",
+   "choices": [
+    "12",
+    "13",
+    "14",
+    "11"
+   ],
+   "answer": 0,
+   "why": "Số câu sai chiếm 20%.",
+   "category": "student",
+   "difficulty": 7
+  },
+  {
+   "id": "q_student_032",
+   "kind": "text",
+   "text": "Bạn đọc 10 trang mỗi ngày trong 5 ngày, còn 13 trang. Sách dày bao nhiêu trang?",
+   "choices": [
+    "65",
+    "64",
+    "63",
+    "62"
+   ],
+   "answer": 2,
+   "why": "Cộng phần đã đọc với 13 trang còn lại.",
+   "category": "student",
+   "difficulty": 8
+  },
+  {
+   "id": "q_student_036",
+   "kind": "text",
+   "text": "Điểm hai bài là 6 và 8. Bài thứ ba cần mấy điểm để trung bình là 7?",
+   "choices": [
+    "6",
+    "7",
+    "9",
+    "8"
+   ],
+   "answer": 1,
+   "why": "Ba bài cần tổng 21 điểm.",
+   "category": "student",
+   "difficulty": 9
+  },
+  {
+   "id": "q_student_040",
+   "kind": "text",
+   "text": "Bài tập chiếm 25% được 6 điểm, thi 75% được 10. Điểm tổng?",
+   "choices": [
+    "9",
+    "8",
+    "10",
+    "11"
+   ],
+   "answer": 0,
+   "why": "Tính trung bình có trọng số 1 và 3.",
+   "category": "student",
+   "difficulty": 10
+  },
+  {
+   "id": "q_student_044",
+   "kind": "text",
+   "text": "Nhóm có 7 người. Có bao nhiêu cách chọn trưởng và phó khác nhau?",
+   "choices": [
+    "41",
+    "42",
+    "44",
+    "43"
+   ],
+   "answer": 1,
+   "why": "Chọn trưởng trước, phó từ những người còn lại.",
+   "category": "student",
+   "difficulty": 11
+  },
+  {
+   "id": "q_student_048",
+   "kind": "text",
+   "text": "Thư viện giảm 20% phí in. Đã trả 48 nghìn, giá gốc bao nhiêu nghìn?",
+   "choices": [
+    "61",
+    "60",
+    "62",
+    "59"
+   ],
+   "answer": 1,
+   "why": "Chia số đã trả cho 0,8.",
+   "category": "student",
+   "difficulty": 12
+  },
+  {
+   "id": "q_student_052",
+   "kind": "text",
+   "text": "8 bạn tham gia CLB A, 8 bạn vào B, 3 bạn vào cả hai. Có bao nhiêu bạn thuộc ít nhất một CLB?",
+   "choices": [
+    "13",
+    "14",
+    "15",
+    "12"
+   ],
+   "answer": 0,
+   "why": "Cộng hai nhóm rồi trừ phần giao một lần.",
+   "category": "student",
+   "difficulty": 13
+  },
+  {
+   "id": "q_student_056",
+   "kind": "text",
+   "text": "Xếp 6 sách khác nhau thành một hàng có bao nhiêu cách?",
+   "choices": [
+    "721",
+    "720",
+    "719",
+    "722"
+   ],
+   "answer": 1,
+   "why": "Số hoán vị của n cuốn là n giai thừa.",
+   "category": "student",
+   "difficulty": 14
+  },
+  {
+   "id": "q_student_060",
+   "kind": "text",
+   "text": "Chọn 3 bạn dự hội thảo từ 10 bạn. Có bao nhiêu nhóm?",
+   "choices": [
+    "122",
+    "119",
+    "120",
+    "121"
+   ],
+   "answer": 2,
+   "why": "Tổ hợp chập 3 bằng n(n−1)(n−2)/6.",
+   "category": "student",
+   "difficulty": 15
+  }
+ ]
+}

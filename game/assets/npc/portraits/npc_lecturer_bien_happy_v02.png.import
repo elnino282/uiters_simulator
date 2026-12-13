@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cttjfo3eq33ad"
-path="res://.godot/imported/npc_lecturer_bien_default_v01.png-e4ce50099c721ef0f5b8f1d8e1adf72b.ctex"
+uid="uid://2y4l2w02lnba"
+path="res://.godot/imported/npc_lecturer_bien_happy_v02.png-21524238cc640963bdd828b0db5cbfcc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npc/portraits/npc_lecturer_bien_default_v01.png"
-dest_files=["res://.godot/imported/npc_lecturer_bien_default_v01.png-e4ce50099c721ef0f5b8f1d8e1adf72b.ctex"]
+source_file="res://assets/npc/portraits/npc_lecturer_bien_happy_v02.png"
+dest_files=["res://.godot/imported/npc_lecturer_bien_happy_v02.png-21524238cc640963bdd828b0db5cbfcc.ctex"]
 
 [params]
 

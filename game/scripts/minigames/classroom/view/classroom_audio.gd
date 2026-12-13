@@ -1,8 +1,8 @@
 class_name ClassroomAudio
 extends Node
-## The sounds of the classroom HUD (CLASSROOM.md §9, audit AUD-01): the projector switching on when a lesson starts, a
-## tick at 3, 2 and 1 seconds left of a time to answer or to raise a hand, "ting" when the player's own answer was right
-## and "bụp" when it was wrong. A small pool of players on the SFX bus (the Hiệu ứng slider of Cài đặt), after
+## The small sounds of the classroom HUD (CLASSROOM.md §9, audit AUD-01): a tick at 3, 2 and 1 seconds left of a time
+## to answer, "ting" for a right answer, "bụp" for a wrong one and the applause of the top step (the music and the
+## stings of a turn are MillionaireAudioController's). A small pool of players on the SFX bus (the Hiệu ứng slider of Cài đặt), after
 ## PoolAudio; the streams are synthesised by tools/audio/make_cl_sfx.py. On the Web the browser plays every sound itself
 ## (Sample playback, PD-051): the sounds are handed to it when the screen opens, since a sound first handed over when
 ## it plays comes late. A view only: ClassroomScreen tells it what happened, it never decides anything.
@@ -12,13 +12,13 @@ const VOICES := 3
 ## How many played cues `played` keeps for tests.
 const HISTORY := 64
 const CUES: Dictionary[StringName, AudioStream] = {
-	&"projector": preload("res://assets/audio/classroom/projector.wav"),
+	&"applause": preload("res://assets/audio/classroom/applause.wav"),
 	&"tick": preload("res://assets/audio/classroom/tick.wav"),
 	&"ting": preload("res://assets/audio/classroom/ting.wav"),
 	&"bup": preload("res://assets/audio/classroom/bup.wav"),
 }
 const LEVEL_DB: Dictionary[StringName, float] = {
-	&"projector": -12.0, &"tick": -10.0, &"ting": -14.0, &"bup": -12.0,
+	&"applause": -13.0, &"tick": -10.0, &"ting": -14.0, &"bup": -12.0,
 }
 ## The last this many seconds of a countdown tick, one tick each.
 const TICK_SECONDS := 3

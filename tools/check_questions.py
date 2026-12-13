@@ -1,22 +1,5 @@
 #!/usr/bin/env python3
-"""Check the classroom questions (PD-067, docs/CLASSROOM.md).
-
-Reads every game/data/minigames/classroom/questions/<subject>.json and fails on any break of format 1, the same
-rules as QuestionBank.parse in game/scripts/minigames/classroom/core/question_bank.gd:
-
-  * {"format": 1, "subject": <the file's name>, "questions": [...]} with at least one question;
-  * each question: an "id" q_<subject>_NNN not used before, a "kind" in KINDS, a non-empty "text" of at most
-    MAX_TEXT characters, four different non-empty "choices" of at most MAX_CHOICE characters each, an integer
-    "answer" 0..3, an optional "why" (one line, at most MAX_WHY characters) and an optional string "note";
-  * a "clip" question (the projector) also has a "clip", a binary search as in core/projector_clip.gd, and its right
-    choice is the side that search goes to after its first look;
-  * there is one file for each subject of the weekly schedule (class_schedule.tres) and one for UIT life, and no other;
-  * demo_lesson.json (the server's --class-demo) names DEMO_SIZE different questions of those files, each with a "why",
-    the first one about UIT life, and at most one clip, in the first round.
-
-    python tools/check_questions.py            # check, print a summary
-    python tools/check_questions.py --check    # the same (the CI spelling)
-"""
+"""Check the two hot-seat banks, their difficulty coverage and the demo."""
 from __future__ import annotations
 
 import argparse
@@ -28,35 +11,28 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "game" / "data" / "minigames" / "classroom"
 QUESTION_DIR = DATA_DIR / "questions"
-SCHEDULE = DATA_DIR / "class_schedule.tres"
-FORMAT = 1
+BANK_SCRIPT = ROOT / "game" / "scripts" / "minigames" / "classroom" / "core" / "question_bank.gd"
+FORMAT = 2
+CATEGORIES = ("tech", "student", "science", "viet", "world")
 CHOICES = 4
 MAX_TEXT = 140
 MAX_CHOICE = 48
 MAX_WHY = 80
 DEMO = DATA_DIR / "demo_lesson.json"
-DEMO_SIZE = 10
+DEMO_SIZE = 15
 ROUND_SIZE = 5
 KINDS = ("text", "clip")
 CLIP_NUMBERS = range(5, 10)
 CLIP_LOOKS = range(2, 4)
-REVIEW_SUBJECT = "review"
 UIT_SUBJECT = "uit"
 
 
-def schedule_subjects(text: str) -> list[str]:
-    """The subjects with a questions file: those of the weekly schedule except the review day, then UIT life."""
-    match = re.search(r"^day_subjects = Array\[StringName\]\(\[(.*)\]\)$", text, re.M)
+def bank_subjects(text: str) -> list[str]:
+    """The subjects with a questions file: QuestionBank.SUBJECTS in question_bank.gd."""
+    match = re.search(r"^const SUBJECTS: Array\[StringName\] = \[(.*)\]$", text, re.M)
     if match is None:
-        raise ValueError("class_schedule.tres has no day_subjects")
-    days = re.findall(r'&"([a-z_]+)"', match.group(1))
-    if len(days) != 7:
-        raise ValueError("day_subjects must name 7 days")
-    subjects: list[str] = []
-    for day in days[1:] + days[:1]:  # Monday first, as ClassSchedule.taught_subjects
-        if day != REVIEW_SUBJECT and day not in subjects:
-            subjects.append(day)
-    return subjects + [UIT_SUBJECT]
+        raise ValueError("question_bank.gd has no SUBJECTS")
+    return re.findall(r'&"([a-z_]+)"', match.group(1))
 
 
 def clip_answer(clip: object) -> str | None:
@@ -95,12 +71,18 @@ def check_file(subject: str, text: str) -> list[str]:
     if not isinstance(questions, list) or not questions:
         return errors + [f"{subject}: no questions"]
     pattern = re.compile(rf"^q_{re.escape(subject)}_[0-9]{{3}}$")
+    if subject == "practice":
+        pattern = re.compile(r"^q_[a-z]+_[0-9]{3}$")
     seen: set[str] = set()
     for index, question in enumerate(questions):
         where = f"{subject}[{index}]"
         if not isinstance(question, dict):
             errors.append(f"{where}: not an object")
             continue
+        if type(question.get("difficulty")) is not int or question["difficulty"] not in range(1, 16):
+            errors.append(f"{where}: invalid difficulty")
+        if question.get("category") not in CATEGORIES:
+            errors.append(f"{where}: invalid category")
         qid = question.get("id")
         where = f"{subject}:{qid}"
         if not isinstance(qid, str) or not pattern.match(qid):
@@ -133,7 +115,7 @@ def check_file(subject: str, text: str) -> list[str]:
                       and choices[answer] == side):
                 errors.append(f"{where}: the clip's answer is {side}")
         why = question.get("why", "")
-        if not isinstance(why, str) or len(why.strip()) > MAX_WHY or "\n" in why:
+        if not isinstance(why, str) or not why.strip() or len(why.strip()) > MAX_WHY or "\n" in why:
             errors.append(f"{where}: why must be one line of at most {MAX_WHY} characters")
         if "note" in question and not isinstance(question["note"], str):
             errors.append(f"{where}: note must be text")
@@ -161,10 +143,10 @@ def check_demo(text: str, questions: dict[str, dict]) -> list[str]:
 
 def check_all() -> tuple[list[str], int]:
     """Every error in the question files, and how many questions they hold."""
-    expected = schedule_subjects(SCHEDULE.read_text(encoding="utf-8"))
+    expected = bank_subjects(BANK_SCRIPT.read_text(encoding="utf-8"))
     present = sorted(path.stem for path in QUESTION_DIR.glob("*.json"))
     errors = [f"missing questions file for {s}" for s in expected if s not in present]
-    errors += [f"{s}.json is not a subject of the schedule" for s in present if s not in expected]
+    errors += [f"{s}.json is not a subject of the bank" for s in present if s not in expected]
     count = 0
     by_id: dict[str, dict] = {}
     for subject in present:
@@ -176,6 +158,23 @@ def check_all() -> tuple[list[str], int]:
             count += len(questions)
             by_id.update((question["id"], question) for question in questions)
     errors += check_demo(DEMO.read_text(encoding="utf-8"), by_id)
+    practice = (DATA_DIR / "practice/practice.json").read_text(encoding="utf-8")
+    errors += check_file("practice", practice)
+    if not errors:
+        from collections import Counter
+        seen = set()
+        for rows, copies in [(by_id.values(), 3), (json.loads(practice)["questions"], 1)]:
+            slots = Counter((q["difficulty"], q["category"]) for q in rows)
+            if len(slots) != 75 or set(slots.values()) != {copies}:
+                errors.append("Incomplete difficulty/category grid")
+            for q in rows:
+                text = " ".join(q["text"].casefold().split())
+                if text in seen:
+                    errors.append(f"Repeated prompt {q['id']}")
+                seen.add(text)
+        for level, key in enumerate(json.loads(DEMO.read_text())["questions"], 1):
+            if by_id[key]["difficulty"] != level:
+                errors.append(f"Wrong demo difficulty: {key}")
     return errors, count
 
 
@@ -188,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
         print("error: " + error, file=sys.stderr)
     if errors:
         return 1
-    print(f"Questions valid: {count} in {len(schedule_subjects(SCHEDULE.read_text(encoding='utf-8')))} subjects")
+    print(f"Questions valid: {count} online, 75 practice")
     return 0
 
 

@@ -339,9 +339,7 @@ func _shot_gate() -> void:
 	Input.action_release(&"move_up")
 
 
-## Tòa C classroom: the player sits down, the class fills up with the lesson's NPC classmates, and the lesson runs on
-## the real server clock; only the waiting before the lesson and the reading time are shortened. The player taps the
-## right answer in round 1 and raises a hand in round 2.
+## Tòa C hot seat with the NPC audience and shortened timings.
 func _shot_classroom() -> void:
 	const LEVEL := &"level_toa_c_classroom"
 	const SEAT := 9
@@ -349,8 +347,7 @@ func _shot_classroom() -> void:
 	if not await _open_campus(Vector2(-15, -905)):
 		return
 	var params := (load("res://data/minigames/classroom/classroom.tres") as ClassParams).duplicate() as ClassParams
-	params.lobby_ms = 2500
-	params.read_ms = 1500
+	params.intro_ms = 1500
 	_server.classroom.params = params
 	# The Movie Maker renders faster than the real clock: the lesson is timed by the film's frames instead. (The number
 	# of the countdown on the screen still follows the real clock, so it runs slow on film.)
@@ -395,13 +392,10 @@ func _shot_classroom() -> void:
 				since = 0
 				_mark("question %d" % number)
 			since += 1
-			# A hand goes up half a second into a round 2 question; an answer a second after the tiles can be tapped.
-			if number > params.questions_per_round and since == 120:
-				held = &"cl_raise_hand"
-				_mark("hand")
-			elif number > 0 and screen.picked < 0 and since > 150 and since % 45 == 0 and session._index >= 0:
-				held = StringName("cl_answer_%d" % (session._questions[session._index].answer + 1))
-				_mark("answer")
+			if i == 2:
+				held = &"cl_lock"
+			elif number > 0 and screen.state.phase == "question" and since % 60 == 0:
+				held = &"cl_lock" if screen.picked >= 0 else StringName("cl_answer_%d" % (session.current_question().answer + 1))
 			if held != &"":
 				_send_action(held, true)
 		await process_frame
