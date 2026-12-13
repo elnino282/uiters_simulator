@@ -258,12 +258,16 @@ sign-in library and exports the preset `Android Hosted` to `builds/android/uiter
 
   A release build reads `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` (the alias) and `_PASSWORD`.
 - **OAuth client (owner only):** Google Auth Platform → Clients → create one of type Android with the package
-  `com.uiters.simulator` and the SHA-1 that `keytool -list -v` prints for the key; a second one for the debug key if
-  debug builds must sign in. Without it Google's sheet closes by itself and the game says the sign-in failed.
+  `com.uiters.simulator` and the SHA-1 that `keytool -list -v` prints for the key. "Uiters Android (release)" holds the
+  SHA-1 of the owner's release key and "Uiters Android (debug)" that of the Godot debug keystore on the owner's Mac; a
+  debug keystore on another machine, or a new release key, needs its own client. Without one Google's sheet closes by itself and the game says the
+  sign-in failed. Google may take from minutes to a few hours to apply a new client.
+- **Emulator:** an AVD with a Google Play system image signs in like a phone; add a Google account in the sheet the
+  first time.
 - **Before handing the app out:** on a real phone, sign in with a UIT and a non-UIT account, cancel once, close and
   reopen the app (no login screen), log out, sign in with another account.
 
-Google Play is a separate milestone: an AAB, Play App Signing (its SHA-1 also needs an OAuth client), the store's
+The app is handed out as an APK, not through Google Play. Google Play would be a separate milestone: an AAB, Play App Signing (its SHA-1 also needs an OAuth client), the store's
 data-safety form, and a Web page where an account can be deleted without the app.
 
 ## 9. Discord account linking (PD-105)
