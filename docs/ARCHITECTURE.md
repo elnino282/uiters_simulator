@@ -63,6 +63,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place;
   where name tags cover each other it hides all but the player's, friends', speakers' and the six nearest, and the one
   under the pointer, `ChatWiring` giving it the kept labels).
+- `CampusAudio`: the campus's music and ambience by zone (section 10).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
   `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteBadge`, `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
@@ -884,8 +885,10 @@ Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_tes
 
 ## 10. Audio, boot splash and loading
 
-**Buses** (`default_bus_layout.tres`): Master, `Music`, `SFX`, `Piano`; the Cài đặt sliders set them. `UiAudio` (in
-the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door, and watches every button
+**Buses** (`default_bus_layout.tres`): Master, `Music`, `SFX`, `Piano`; the Cài đặt sliders set them (defaults
+`SettingsPage.DEFAULT_VOLUMES`: Music 60%, SFX and Piano 80%). `UiAudio` (in
+the shell's HUD) plays one cue per frame for focus, press, notice, item, quest and door (focus and confirm under 150 ms,
+at a pitch within ±4%), emits `cue_played`, and watches every button
 under the HUD; the shell plays a `LevelExit`'s own `sound` when the player goes through it (stairs and lifts have
 none). `ClassroomAudio` (a child of `ClassroomScreen`) plays the lesson's projector, last-seconds ticks and
 right/wrong cues. `GameFeel` plays its tap, chime, jingle and soft loss sound (`assets/audio/shared/`) on the SFX bus.
@@ -903,6 +906,23 @@ and nothing loops, because the Web audio driver repeats a looping sample by star
 samples in `setup()` too; its crowd is two players that cross-fade before the file ends, so it has no gap; its music
 still loops that way.
 
+**Campus audio.** `CampusAudio` (`scripts/audio/campus_audio.gd`, a child of the shell's `Game`) plays the campus's
+music and ambience by zone from a `CampusAudioConfig` (`data/audio/campus_audio.tres`; `CampusAudioZone` entries in
+`scripts/data/`). `GameShell` binds it to `LevelHost`, `ModeController`, `NetClient` (piano sessions in the level) and
+`UiAudio` (jingles), with `PianoWiring.is_open` for the player's own piano. Each frame it reads the zone
+(`CampusAudioConfig.zone_for`: an interior is its zone; on the campus, the nearest `LocationTrigger` anchor within the
+zone's radius, kept for `edge_margin` past it, else the default zone) and the situation from the mode (explore,
+dialogue, minigame, the piano), and targets levels through `CampusAudio.levels()`. Two ambience players cross-fade in power immediately.
+The Music bus carries ambience 10 dB below the score (12 indoors and in the canteen). A new song waits for 1.25 s
+of continuous presence, then `AudioStreamInteractive` switches on the next bar for matching tempi (immediate otherwise).
+Music rests 20–40 s after one loop. The shell supplies the match situation through a callable. Scored matches and
+piano silence the campus score. During active shootout play only, the court's `AudioStreamSynchronized` enables
+its second stem at unity relative to the ducked parent. Footsteps use SFX every 40 px with gain and pitch variation
+and no adjacent repeats. The door cue belongs to the level exit. Every player uses Stream playback: the Web build mixes both stream
+types in the engine (checked on a Web export: the cross-fade and a layer's volume change both sound), while Sample
+playback plays neither. On Web, TitleScreen passes the prior press to the shell. Standalone shells wait for a key, click or touch. An empty entry plays nothing; the files
+needed and their credits are in `assets/audio/campus/README.md`.
+
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in
 `web/shell.html` and waits for a press ("Nhấn để bắt đầu") before sound. That press is also the title's Bắt đầu
@@ -916,7 +936,7 @@ to warm up the server route. Đăng xuất returns to the splash, which then ski
 **Into the game.** `TitleScreen.enter_game` instantiates `game.tscn`, gives its `NetClient` the server URL and changes to it;
 `GameShell` loads the campus through `LevelHost`.
 
-Tests: `boot_splash_test`, `ui_audio_test`, `versus_audio_test`.
+Tests: `boot_splash_test`, `ui_audio_test`, `campus_audio_test`, `versus_audio_test`.
 
 ## 11. Testing and CI
 

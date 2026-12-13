@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/clock_panel.tscn" id="35_clock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/connection_screen.tscn" id="36_connection"]
 [ext_resource type="Script" path="res://scripts/ui/ui_audio.gd" id="37_ui_audio"]
+[ext_resource type="Script" path="res://scripts/audio/campus_audio.gd" id="ca_campus_audio"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_panel.tscn" id="20_room_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_screen.tscn" id="21_room_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/chat_panel.tscn" id="22_chat"]
@@ -75,7 +76,7 @@
 [ext_resource type="Script" path="res://scripts/ui/bubble_arranger.gd" id="chat_arranger"]
 [ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="p91_transition"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "bubble_arranger")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "bubble_arranger", "campus_audio")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -102,6 +103,7 @@ ui_audio = NodePath("HUD/UiAudio")
 mini_card = NodePath("HUD/MiniCard")
 player_picker = NodePath("PlayerPicker")
 bubble_arranger = NodePath("BubbleArranger")
+campus_audio = NodePath("CampusAudio")
 reward_dialog = NodePath("HUD/RewardDialog")
 celebration = NodePath("HUD/Celebration")
 scene_transition = NodePath("HUD/SceneTransition")
@@ -137,6 +139,10 @@ script = ExtResource("chat_arranger")
 prompt = NodePath("../HUD/InteractionPrompt")
 pointer = NodePath("../HUD/ObjectivePointer")
 metadata/note = "Keeps the chat bubbles of the characters in view from covering each other; ChatWiring gives it the speakers."
+
+[node name="CampusAudio" type="Node" parent="."]
+script = ExtResource("ca_campus_audio")
+metadata/note = "Campus music, ambience and footsteps by zone (data/audio/campus_audio.tres); the shell binds the level, the mode, the piano and the jingles."
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2

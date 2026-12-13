@@ -5,7 +5,11 @@ extends Node
 ## SFX bus (the Hiệu ứng slider of Cài đặt); the streams are synthesised by tools/audio/make_ui_sfx.py (PD-060).
 ## One cue per frame: when two events land together (an item and its notice, a press and the next button's focus), the
 ## more important one sounds. It watches the buttons under its parent, the shell's HUD, as they enter the tree, so no
-## screen has to wire its own.
+## screen has to wire its own. The cues heard most (focus, confirm) are under 150 ms and play at a pitch a little off
+## each time (PITCH_JITTER), so they do not tire the ear; CampusAudio ducks the music under the jingles (cue_played).
+
+## A cue sounded.
+signal cue_played(cue: StringName)
 
 const SFX_BUS := &"SFX"
 const VOICES := 4
@@ -22,6 +26,8 @@ const CUES: Dictionary[StringName, AudioStream] = {
 ## Least to most important: within one frame a later cue replaces an earlier one.
 const PRIORITY: Array[StringName] = [&"focus", &"confirm", &"notice", &"door", &"item", &"quest_done"]
 const LEVEL_DB: Dictionary[StringName, float] = {&"focus": -8.0, &"confirm": -6.0, &"notice": -6.0, &"door": -4.0}
+## How far off the pitch of a cue heard often may be, either way (a share of the pitch).
+const PITCH_JITTER: Dictionary[StringName, float] = {&"focus": 0.04, &"confirm": 0.04}
 
 ## The cues played so far, newest last (at most HISTORY).
 var played: Array[StringName] = []
@@ -30,6 +36,7 @@ var _next: int = 0
 var _frame: int = -1
 var _rank: int = -1
 var _voice: AudioStreamPlayer
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -69,10 +76,13 @@ func play(cue: StringName) -> bool:
 	_rank = rank
 	_voice.stream = CUES[cue]
 	_voice.volume_db = LEVEL_DB.get(cue, 0.0)
+	var jitter: float = PITCH_JITTER.get(cue, 0.0)
+	_voice.pitch_scale = 1.0 + _rng.randf_range(-jitter, jitter)
 	_voice.play()
 	played.append(cue)
 	if played.size() > HISTORY:
 		played.remove_at(0)
+	cue_played.emit(cue)
 	return true
 
 

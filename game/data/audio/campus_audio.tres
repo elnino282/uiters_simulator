@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="CampusAudioConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campus_audio_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/data/campus_audio_zone.gd" id="2_zone"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/music_courtyard.ogg" id="p_music_courtyard"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/amb_courtyard.ogg" id="p_amb_courtyard"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/music_toa_a.ogg" id="p_music_toa_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/amb_lobby.ogg" id="p_amb_lobby"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/music_buildings.ogg" id="p_music_buildings"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/amb_corridor.ogg" id="p_amb_corridor"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/music_canteen.ogg" id="p_music_canteen"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/amb_canteen.ogg" id="p_amb_canteen"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/music_court.ogg" id="p_music_court"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/music_court_drums.ogg" id="p_music_court_drums"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/amb_court.ogg" id="p_amb_court"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/amb_parking.ogg" id="p_amb_parking"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/step_01.ogg" id="p_step_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/step_02.ogg" id="p_step_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/campus/step_03.ogg" id="p_step_03"]
+
+[sub_resource type="Resource" id="Zone_courtyard"]
+script = ExtResource("2_zone")
+zone_id = &"courtyard"
+music = ExtResource("p_music_courtyard")
+ambience = ExtResource("p_amb_courtyard")
+display_name = "Cổng A và sân trường"
+
+[sub_resource type="Resource" id="Zone_toa_a"]
+script = ExtResource("2_zone")
+zone_id = &"toa_a"
+ambience_db = -2.0
+music = ExtResource("p_music_toa_a")
+ambience = ExtResource("p_amb_lobby")
+display_name = "Sảnh Tòa A (piano)"
+level_ids = Array[StringName]([&"level_toa_a", &"level_toa_a_f2"])
+anchors = Array[StringName]([&"loc_toa_a_front"])
+radius = 96.0
+quiet_for_piano = true
+
+[sub_resource type="Resource" id="Zone_buildings"]
+script = ExtResource("2_zone")
+zone_id = &"buildings"
+ambience_db = -2.0
+music = ExtResource("p_music_buildings")
+ambience = ExtResource("p_amb_corridor")
+display_name = "Tòa B–E"
+level_ids = Array[StringName]([&"level_toa_b_g", &"level_toa_b_f1", &"level_toa_c_f1", &"level_toa_c_f2", &"level_toa_c_f3", &"level_toa_c_classroom"])
+anchors = Array[StringName]([&"loc_toa_b_door", &"loc_toa_b_lobby", &"loc_toa_c_door", &"loc_toa_d_door", &"loc_toa_e_door"])
+radius = 96.0
+
+[sub_resource type="Resource" id="Zone_canteen"]
+script = ExtResource("2_zone")
+zone_id = &"canteen"
+ambience_db = -2.0
+music = ExtResource("p_music_canteen")
+ambience = ExtResource("p_amb_canteen")
+display_name = "Nhà ăn, Canteen, Café Voi"
+anchors = Array[StringName]([&"loc_nha_an_door", &"loc_cafe_voi"])
+radius = 128.0
+
+[sub_resource type="Resource" id="Zone_basketball"]
+script = ExtResource("2_zone")
+zone_id = &"basketball"
+music = ExtResource("p_music_court")
+layer = ExtResource("p_music_court_drums")
+ambience = ExtResource("p_amb_court")
+display_name = "Sân bóng rổ"
+anchors = Array[StringName]([&"loc_basketball_court_1", &"loc_basketball_court_2", &"loc_basketball_court_3"])
+radius = 160.0
+
+[sub_resource type="Resource" id="Zone_parking"]
+script = ExtResource("2_zone")
+zone_id = &"parking"
+ambience = ExtResource("p_amb_parking")
+display_name = "Nhà xe"
+anchors = Array[StringName]([&"loc_nha_xe"])
+radius = 320.0
+
+[resource]
+script = ExtResource("1_config")
+zones = Array[ExtResource("2_zone")]([SubResource("Zone_courtyard"), SubResource("Zone_toa_a"), SubResource("Zone_buildings"), SubResource("Zone_canteen"), SubResource("Zone_basketball"), SubResource("Zone_parking")])
+footsteps = Array[AudioStream]([ExtResource("p_step_01"), ExtResource("p_step_02"), ExtResource("p_step_03")])
