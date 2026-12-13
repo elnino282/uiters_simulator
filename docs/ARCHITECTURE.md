@@ -1007,6 +1007,9 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
   Before them it scans the tree for secrets with a pinned, SHA-256-checked gitleaks (`.gitleaks.toml` allows the two
   known test keys and the RFC 6455 sample key by value).
   The same job runs the Discord tools' tests, `node --test tools/discord/test/*.test.mjs` (PD-106; no npm package needed).
+- **`.github/workflows/ci.yml`** runs the same checks on GitHub Actions for every pull request and push to `main`
+  (jobs `python-tests`, `godot-tests`, then `web-export`, summed up by `ci`), alongside CircleCI until it replaces it
+  ([TESTING_STRATEGY.md](TESTING_STRATEGY.md)).
 - **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) for `v*`
   tags or by hand and keeps it as an artifact; it deploys nothing.
 

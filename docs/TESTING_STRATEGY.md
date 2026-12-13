@@ -58,6 +58,13 @@ checks there.
   content that already passed. `headless` runs through CircleCI's `testsuite` command (`.circleci/test-suites.yml`), so the
   Tests tab lists every check and "rerun failed tests" runs only those. It holds no
   secrets and deploys nothing.
+- **GitHub Actions `ci.yml`** (moving off CircleCI; both run until `ci` is green and required): on every pull request
+  and push to `main`, the same checks in parallel jobs on standard `ubuntu-latest` runners: `python-tests` (CircleCI
+  `assets`), `godot-tests` (CircleCI `headless`, `--jobs 2`; passes at once on documentation only, `tools/ci_scope.py`),
+  then `web-export` (a real "Web Hosted" export, kept as the artifact `web-<sha>` for 3 days) once both pass. The job
+  `ci` fails unless every job passed or was skipped on purpose; it is the check to require. The editor zip and the Web
+  template come from `actions/cache` (`.github/actions/setup-godot`) and are checked against pinned hashes on every run.
+  One run per branch (a newer push cancels the older). No secrets; it deploys nothing.
 - **GitHub Actions** (`validate.yml`, `assets.yml`): the same checks, started by hand from the Actions tab only, as a spare.
 - **On the owner's Mac** (`tools/ci_local.sh`, by hand): the same checks on a pushed commit merged with `main`, in a
   temporary worktree, reported as the statuses `mac/assets` and `mac/headless`. The Mac can reach production, so it is
