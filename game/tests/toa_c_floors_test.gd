@@ -121,12 +121,18 @@ func _test_layout() -> void:
 		check(_reaches(reached, door.global_position, REACH - 4.0), "The walk comes within reach of %s" % door.name)
 	check(not _reaches(reached, Vector2(1000, 216), 24.0), "The courtyard garden is closed")
 	check(not _reaches(reached, Vector2(232, 216), 24.0), "and so is the fish pond yard between the wing corridors (owner)")
-	check(_free_box(space, Vector2(424, 140)) and _reaches(reached, Vector2(424, 140), STEP * 1.5), "A player passes the palm planter at the lobby's north-west corner, by the pond")
+	check(_free_box(space, Vector2(424, 140)) and _reaches(reached, Vector2(424, 140), STEP * 1.5), "A player passes the lobby's north-west corner by the pond")
 	check(_reaches(reached, Vector2(1576, 104), STEP * 1.5) and _reaches(reached, Vector2(40, 328), STEP * 1.5), "Both corridors reach the tower B landing and the far end of the wing")
 	# Tower C (owner): like tower B at the west end, its floor linking both corridors beside the flight.
 	check(_reaches(reached, Vector2(96, 200), STEP * 1.5) and _reaches(reached, Vector2(40, 104), STEP * 1.5), "The tower C floor is open beside its flight and at its landing")
 	check(not _reaches(reached, Vector2(34, 220), 4.0), "and its flight is a wall: the door at its foot takes the player up")
-	# Wider T1 corridors (owner): 64 px each, the planters and benches against the courtyard edge, the lanes clear.
+	# T1 pots hug the classroom walls. Keep both inner edges clear beside the courtyard.
+	for prop in floor.get_node("World/Props").get_children():
+		if String(prop.name).begins_with("Planter") or prop.name == &"TreeDecorOrange1":
+			var base := (prop as Node2D).global_position
+			check(base.y <= WALK.position.y + 6.0 or base.y >= WALK.end.y, "%s stays against the door wall" % prop.name)
+	for lane: Vector2 in [Vector2(402, 136), Vector2(686, 320), Vector2(846, 296), Vector2(1102, 296), Vector2(1390, 296), Vector2(250, 296)]:
+		check(_free_box(space, lane), "Clear former planter spot at %s" % lane)
 	for lane: Vector2 in [Vector2(946, 112), Vector2(1262, 104), Vector2(846, 320), Vector2(250, 320), Vector2(120, 112)]:
 		check(_free_box(space, lane) and _reaches(reached, lane, STEP * 1.5), "A player walks the corridor past the planters and benches at %s" % lane)
 	# Tower B: one terrazzo floor, the flight up along the east wall closed at its foot by the green bar.

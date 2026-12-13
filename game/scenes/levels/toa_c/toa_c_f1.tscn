@@ -152,31 +152,31 @@ position = Vector2(436, 276)
 position = Vector2(652, 276)
 
 [node name="TreeDecorOrange1" parent="World/Props" instance=ExtResource("p10_tree_decor_orange")]
-position = Vector2(686, 324)
+position = Vector2(688, 352)
 
 [node name="PlanterPalm1" parent="World/Props" instance=ExtResource("p7_planter_palm")]
-position = Vector2(402, 140)
+position = Vector2(356, 86)
 
 [node name="BenchWhite2" parent="World/Props" instance=ExtResource("p1_bench_white")]
 position = Vector2(648, 340)
 
 [node name="Planter1" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(962, 146)
+position = Vector2(784, 86)
 
 [node name="Planter2" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(846, 298)
+position = Vector2(840, 352)
 
 [node name="Planter3" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(1202, 146)
+position = Vector2(1040, 86)
 
 [node name="Planter4" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(1102, 298)
+position = Vector2(968, 352)
 
 [node name="Planter5" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(1458, 146)
+position = Vector2(1296, 86)
 
 [node name="Planter6" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(1390, 298)
+position = Vector2(1224, 352)
 
 [node name="BenchBlue1" parent="World/Props" instance=ExtResource("p0_bench_blue")]
 position = Vector2(896, 146)
@@ -194,13 +194,13 @@ position = Vector2(1598, 264)
 position = Vector2(34, 264)
 
 [node name="Planter7" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(152, 146)
+position = Vector2(208, 86)
 
 [node name="BenchBlue4" parent="World/Props" instance=ExtResource("p0_bench_blue")]
 position = Vector2(200, 146)
 
 [node name="Planter8" parent="World/Props" instance=ExtResource("p6_planter")]
-position = Vector2(250, 298)
+position = Vector2(264, 352)
 
 [node name="NPCs" type="Node2D" parent="World"]
 y_sort_enabled = true
