@@ -338,12 +338,16 @@ Discord as last pushed until the newer build runs again.
 
 The UITERS Discord server is set up with `tools/discord/setup.mjs` from `tools/discord/config.json`: a dry-run by
 default, create-only and idempotent; it needs a bot token in `tools/discord/.env` on the Mac, never on the VPS. Bot
-permissions, flags, manual steps and troubleshooting: [tools/discord/README.md](../tools/discord/README.md).
+permissions, flags, manual steps and troubleshooting: [tools/discord/README.md](../tools/discord/README.md). How the
+community is run day to day (owner and moderators): [COMMUNITY.md](COMMUNITY.md).
 
 **Patch notes.** After `activate.sh` succeeds (live, health check passed, no rollback) `deploy/deploy.sh` runs
 `tools/discord/patch_note.mjs` for a CI-passed deploy (not `--skip-ci`). The note says only what is new for players:
 `UITERS_PATCH_NOTES=<file>` holds those Vietnamese bullets, and without it nothing is posted. Pull request titles,
 numbers, the release and the commit are never posted (the tool refuses notes that mention them). The webhook URL is
 `DISCORD_PATCH_WEBHOOK_URL` in `tools/discord/.env` of the deploying checkout (a temporary worktree has none); without
-it the step prints a warning. One note per commit SHA (ledger `~/.config/uiters/discord_patch_notes.json`). A failure prints
+it the step prints a warning. The note mentions the Game Updates role only and is then published to the servers that
+follow the channel (`config.json` `patch_notes`; publishing uses `DISCORD_BOT_TOKEN` from the same `.env` and needs
+the bot's Manage Messages permission in that channel; when it cannot publish, the note stays posted and a warning says
+to publish it by hand). One note per commit SHA (ledger `~/.config/uiters/discord_patch_notes.json`). A failure prints
 `== patch note not sent (the release is live)` and the deploy still succeeds; `deploy/ctl.sh rollback` sends nothing.

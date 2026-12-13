@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { run } from '../patch_note.mjs';
-import { buildPayload, notesProblem, sendWebhook } from '../lib/patch_note.mjs';
+import { buildPayload, configId, notesProblem, sendWebhook } from '../lib/patch_note.mjs';
 
 const SHA = 'a'.repeat(40);
 const URL = 'https://discord.com/api/webhooks/123456789012345678/secretWebhookToken_abcdefghij-0123';
@@ -23,9 +23,22 @@ function response(status, body) {
 	return { ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(body) };
 }
 
-async function note(argv, { fetchImpl, env = { DISCORD_PATCH_WEBHOOK_URL: URL }, ledgerPath } = {}) {
+// A config without the "patch_notes" section: the note pings nobody and is not published (the tests below add it).
+const PLAIN = { branding: BRANDING, webhook: { channel: 'ch_patch_notes' } };
+const ROLE = '111111111111111111';
+const CHANNEL = '222222222222222222';
+const BOT_TOKEN = 'MTAwMDAwMDAwMDAwMDAwMDAy.GfakeT.abcdefghijklmnopqrstuvwxyz0123456789AB';
+const FULL = {
+	branding: BRANDING,
+	roles: [{ key: 'role_ping_updates', id: ROLE, name: 'Game Updates' }],
+	categories: [{ key: 'cat', channels: [{ key: 'ch_patch_notes', id: CHANNEL, name: 'changelog', type: 'announcement' }] }],
+	webhook: { channel: 'ch_patch_notes' },
+	patch_notes: { ping_role: 'role_ping_updates', publish: true },
+};
+
+async function note(argv, { fetchImpl, env = { DISCORD_PATCH_WEBHOOK_URL: URL }, ledgerPath, config = PLAIN } = {}) {
 	const lines = [];
-	const code = await run(argv, { env, write: (line) => lines.push(line), fetch: fetchImpl, now: Date.parse('2026-12-11T10:00:00Z'), ledgerPath });
+	const code = await run(argv, { env, write: (line) => lines.push(line), fetch: fetchImpl, now: Date.parse('2026-12-11T10:00:00Z'), ledgerPath, config, savedIds: {} });
 	return { code, out: lines.join('\n') };
 }
 
@@ -134,5 +147,67 @@ describe('run', () => {
 		const id = await sendWebhook(URL, { content: 'x' }, fetchImpl, async () => {});
 		assert.equal(id, '1');
 		assert.equal(calls, 2);
+	});
+});
+
+describe('ping and publish', () => {
+	const ledger = () => join(mkdtempSync(join(tmpdir(), 'uiters-ledger-')), 'ledger.json');
+	const argv = () => ['--version', 'v1', '--sha', SHA, '--notes', notesFile()];
+	const recorder = (publishStatus = 204) => {
+		const requests = [];
+		const fetchImpl = async (url, init) => {
+			requests.push({ url, init });
+			if (url.includes('/crosspost')) return response(publishStatus, publishStatus < 300 ? {} : { message: 'Missing Permissions', code: 50013 });
+			return response(200, { id: '999' });
+		};
+		return { requests, fetchImpl };
+	};
+
+	it('mentions the one configured role and nobody else', () => {
+		const payload = buildPayload({ notes: NOTES, branding: BRANDING, pingRoleId: ROLE });
+		assert.equal(payload.content, `<@&${ROLE}>`);
+		assert.deepEqual(payload.allowed_mentions, { parse: [], roles: [ROLE] });
+		assert.equal(configId(FULL, 'role_ping_updates'), ROLE);
+		assert.equal(configId({ roles: [{ key: 'role_x', name: 'X' }] }, 'role_x', { role_x: '333333333333333333' }), '333333333333333333');
+		assert.equal(configId(FULL, 'role_missing'), null);
+	});
+
+	it('posts with the ping, then publishes the message with the bot token', async () => {
+		const { requests, fetchImpl } = recorder();
+		const ledgerPath = ledger();
+		const result = await note(argv(), { fetchImpl, ledgerPath, config: FULL, env: { DISCORD_PATCH_WEBHOOK_URL: URL, DISCORD_BOT_TOKEN: BOT_TOKEN } });
+		assert.equal(result.code, 0, result.out);
+		assert.equal(requests.length, 2);
+		assert.deepEqual(JSON.parse(requests[0].init.body).allowed_mentions, { parse: [], roles: [ROLE] });
+		assert.equal(requests[1].url, `https://discord.com/api/v10/channels/${CHANNEL}/messages/999/crosspost`);
+		assert.equal(requests[1].init.method, 'POST');
+		assert.equal(requests[1].init.headers.Authorization, `Bot ${BOT_TOKEN}`);
+		assert.match(result.out, /DONE {5}patch note for v1 posted, role role_ping_updates mentioned/);
+		assert.match(result.out, /DONE {5}patch note published to following servers/);
+		assert.ok(!result.out.includes(BOT_TOKEN) && !result.out.includes('secretWebhookToken'), result.out);
+		assert.equal(JSON.parse(readFileSync(ledgerPath, 'utf8')).sent[SHA].message_id, '999');
+	});
+
+	it('still succeeds when publishing is refused, and says how to finish by hand', async () => {
+		const { requests, fetchImpl } = recorder(403);
+		const ledgerPath = ledger();
+		const result = await note(argv(), { fetchImpl, ledgerPath, config: FULL, env: { DISCORD_PATCH_WEBHOOK_URL: URL, DISCORD_BOT_TOKEN: BOT_TOKEN } });
+		assert.equal(result.code, 0, result.out);
+		assert.equal(requests.length, 2);
+		assert.match(result.out, /WARNING {2}patch note not published to following servers: HTTP 403 code 50013 Missing Permissions \(the bot needs Manage Messages in the channel\)/);
+		assert.ok(existsSync(ledgerPath), 'the note itself was sent and recorded');
+		assert.ok(!result.out.includes(BOT_TOKEN), result.out);
+	});
+
+	it('skips publishing without a bot token and the ping without a role ID', async () => {
+		const { requests, fetchImpl } = recorder();
+		const config = structuredClone(FULL);
+		delete config.roles[0].id;
+		const result = await note(argv(), { fetchImpl, ledgerPath: ledger(), config });
+		assert.equal(result.code, 0, result.out);
+		assert.equal(requests.length, 1, 'only the webhook call');
+		assert.deepEqual(JSON.parse(requests[0].init.body).allowed_mentions, { parse: [] });
+		assert.match(result.out, /WARNING {2}no ping: the ID of role role_ping_updates is not known/);
+		assert.match(result.out, /WARNING {2}patch note not published to following servers: DISCORD_BOT_TOKEN is not set/);
 	});
 });

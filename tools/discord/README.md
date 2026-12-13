@@ -16,6 +16,7 @@ section 10.
 - **Create only.** It creates what is missing and nothing else. It never renames, moves, re-permissions or deletes
   anything (there is no delete call in the code). A change to something that exists, such as missing tags on an
   existing forum, a server setting or an existing AutoMod rule, is printed as `PROPOSE` for an admin to do by hand.
+  The one exception is the bot's own seed messages: `--apply-messages` edits them when config changed (below).
 - **Idempotent.** Each config item has a stable `key`. An item is matched by (1) an `id` pinned in config, (2) the ID
   saved by an earlier apply (`state/<server>.json`), (3) its name (case-insensitive) with the right type and category.
   One fit → `SKIP`; none → `CREATE`; a name with another type, in another category, or on several items → `CONFLICT`,
@@ -27,8 +28,8 @@ section 10.
   webhook tokens are dropped from snapshots. Errors show the HTTP status and Discord's message only.
 - **Snapshot first.** Every write run saves `snapshots/<server>-<time>.json` (chmod 600) before its first change.
 
-Log levels: `CREATE`, `SKIP`, `CONFLICT`, `PROPOSE`, `WARNING`, `ERROR`, `MANUAL` (a step only an admin can do),
-`DONE` (applied), `INFO`. The summary line counts them. Exit code 0: clean; 1: an error; 2: conflicts or proposals
+Log levels: `CREATE`, `UPDATE` (the bot's own message differs from config), `SKIP`, `CONFLICT`, `PROPOSE`, `WARNING`,
+`ERROR`, `MANUAL` (a step only an admin can do), `DONE` (applied), `INFO`. The summary line counts them. Exit code 0: clean; 1: an error; 2: conflicts or proposals
 to review.
 
 ## Install
@@ -56,7 +57,10 @@ limits and retries 5xx). The tests and `patch_note.mjs` need no package.
 
 What each part needs: roles and onboarding Manage Roles; channels Manage Channels; onboarding and AutoMod Manage
 Server; the webhook Manage Webhooks; events Create Events; the nickname Change Nickname. A missing permission is an
-`ERROR` for the items that need it; the rest still run.
+`ERROR` for the items that need it; the rest still run. Two parts read or act in single channels and need a permission
+there, given by hand as a channel permission (they are not in the invite integer): reading its own seed messages
+needs Read Message History (members have it by default), and publishing a patch note needs Manage Messages in the
+patch-notes channel.
 
 ## Configure
 
@@ -75,6 +79,8 @@ cp tools/discord/.env.example tools/discord/.env   # then fill in DISCORD_BOT_TO
   (2026-12-12, owner); favourite minigames open their channels through onboarding instead of a role.
 - **Unverified facts**: a role with `"verified": false` (and its `source`) is not created, and its onboarding option is
   left out, until you confirm it and set `"verified": true`.
+- **Messages** (`messages`): `{#ch_key}` in a description becomes a clickable mention of that channel. Keep a
+  message's `title` stable: with the state file gone, the title is how the tool recognises its own message.
 - **Events** are samples with `"approved": false`. Review the name, day, time and voice channel, set `"approved": true`,
   then run with `--apply-events`.
 - **AutoMod** keyword lists avoid short Vietnamese words (Discord documents no accent folding, so Vietnamese phrases
@@ -86,6 +92,7 @@ cp tools/discord/.env.example tools/discord/.env   # then fill in DISCORD_BOT_TO
 node tools/discord/setup.mjs                     # dry-run: read the server, print the plan, change nothing
 node tools/discord/setup.mjs --snapshot-only     # save a snapshot and stop
 node tools/discord/setup.mjs --apply             # create missing roles, channels, messages, onboarding, AutoMod, webhook
+node tools/discord/setup.mjs --apply-messages    # post or edit the bot's own seed messages in channels that exist
 node tools/discord/setup.mjs --apply-branding    # bot nickname and avatar in this server only
 node tools/discord/setup.mjs --apply-events      # approved scheduled events
 ```
@@ -99,15 +106,18 @@ What `--apply` does:
   Notifications (Game Updates, Tournament Ping), all created without permissions, not mentionable. An admin gives the
   management roles their permissions by hand.
 - **Channels**: the categories of `config.json`. On the UITERS server the existing categories, channels and roles are
-  pinned by `id` ("📢 THÔNG TIN", #changelog as the patch-notes channel, Beta Tester as the tester role, …), so only
-  the missing ones are created, with names in the server's existing English style. The tester forums `bug-reports` and
-  `suggestions` stay a CONFLICT while the server has text channels of those names (a text channel cannot become a
-  forum); delete those by hand and run again to get the forums with tags. A new category (Welcome in a fresh
+  pinned by `id` ("📢 THÔNG TIN", #changelog as the patch-notes channel, Beta Tester as the tester role, …) or matched
+  by name (the forums `bao-loi` and `gop-y`, which an admin made by hand), so only the missing ones are created. A
+  channel that exists with another type is a CONFLICT (a text channel cannot become a forum). A new category (Welcome in a fresh
   server) is read-only for @everyone; "🔒 QUẢN TRỊ" and
   #playtest are private (@everyone cannot view; the management roles and the bot can). A private channel is not
   created inside an existing category that @everyone can see. Announcement channels become text channels without
   Community; forums are not created without it.
-- **Messages**: welcome, rules and guide embeds, only in channels this tool created, once each.
+- **Messages**: welcome, rules and guide embeds, only in channels this tool created, once each. In a channel that
+  already exists nothing is posted or changed without `--apply-messages`: that flag edits the bot's own message (found
+  by the saved ID, else by its embed title among the bot's last 50 messages there) when its text differs from config,
+  and posts one when the bot has none. A message of anyone else is never touched; a channel whose messages the bot
+  cannot read is left alone with a `WARNING`.
 - **Onboarding**: three questions (who you are, favourite minigames, notifications), all skippable, written
   **switched off**. If the server already has onboarding, nothing is written and `reports/onboarding-proposal.json`
   holds the proposal.
@@ -136,7 +146,13 @@ not for `--skip-ci`. Its failure prints a line and never changes the release.
   refused. Without notes nothing is posted (`SKIP`).
 - The webhook is read from `tools/discord/.env` of the checkout that deploys: a temporary worktree has none, so copy
   the file there first or post by hand afterwards.
-- No ping: `allowed_mentions` is empty. Moderators can ping @Game Updates by hand.
+- Ping: `config.json` `patch_notes.ping_role` names the one role the note mentions (Game Updates, which members pick
+  in onboarding); `allowed_mentions` lets through that role only. The role's `id` must be pinned in `config.json` or
+  saved by an apply (`state/`, read when `DISCORD_GUILD_ID` is set); without it the note pings nobody and says so.
+- Publish: with `patch_notes.publish` the note is then sent to the servers that follow the channel. This step uses
+  `DISCORD_BOT_TOKEN` and needs Đậu Đậu to have Manage Messages in that channel (the message is the webhook's).
+  Without the token or the permission the note stays posted, a `WARNING` says to publish it by hand, and the exit
+  code is still 0.
 - One note per commit: the ledger `~/.config/uiters/discord_patch_notes.json` (chmod 600; `$UITERS_PATCH_LEDGER` to
   move it) records each SHA after Discord accepted the message.
 - Not configured (`DISCORD_PATCH_WEBHOOK_URL` empty): a warning, exit 0.
@@ -190,7 +206,8 @@ cd tools/discord && npm test
 that writes nothing, matching without the state file, conflicts, forum tags and onboarding left alone, the AutoMod
 slot limit, missing permissions, a server without Community, a failure halfway and the resume, redaction of the token
 and webhook token, the config checks, events and branding gates, the avatar upscale, the patch note (ledger,
-failure, 429) and the role-connection metadata (limits, keys matching the game, dry-run, one write). CI runs them in
+failure, 429, the ping of one role, publishing and its failures), seed messages in existing channels (edit the
+bot's own, never another author's, nothing on the second run, unreadable channels) and the role-connection metadata (limits, keys matching the game, dry-run, one write). CI runs them in
 the `assets` job.
 
 ## Troubleshooting
@@ -215,6 +232,9 @@ the `assets` job.
   typed ASCII such as "looking" into "lôking".
 - Review onboarding in Server Settings → Onboarding and switch it on.
 - Set the rules channel, community updates channel and system channel (printed as `PROPOSE`).
+- Forums: add the status tags the dry-run proposes (ticked "only moderators can apply"), a default reaction and the
+  post guidelines; the texts are in [docs/COMMUNITY.md](../../docs/COMMUNITY.md).
+- Give Đậu Đậu Manage Messages in the patch-notes channel (channel settings → Permissions), so notes can be published.
 - Give the management roles their permissions; keep the bot role above the roles it hands out. On the UITERS server:
   Founder Administrator; Developer Manage Server, Channels, Roles, Webhooks and View Audit Log; Moderator Manage
   Messages, Manage Threads, Timeout Members and View Audit Log (no kick or ban).

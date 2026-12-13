@@ -91,6 +91,11 @@ describe('apply', () => {
 		assert.equal(fake.webhooks.length, 1);
 		assert.equal(fake.messages.length, 3, 'welcome, rules and guide');
 		assert.ok(fake.messages.every((message) => message.allowed_mentions.parse.length === 0));
+		// {#ch_rules} became a clickable mention of the channel created in this same run.
+		const rules = fake.channels.find((channel) => channel.name === 'nội-quy');
+		const welcome = fake.messages.find((message) => message.embeds[0].title.startsWith('Chào mừng'));
+		assert.ok(welcome.embeds[0].description.includes(`<#${rules.id}>`), welcome.embeds[0].description);
+		assert.ok(fake.messages.every((message) => !message.embeds[0].description.includes('{#')));
 		assert.equal(fake.member.nick, 'Đậu Đậu');
 		assert.equal(fake.events.length, 0, 'events are not approved');
 
@@ -115,7 +120,8 @@ describe('apply', () => {
 		const writes = fake.writes().length;
 		const fresh = await setup(fake, ['--apply']); // new sandbox: no state file
 		assert.equal(fake.writes().length, writes, fresh.out);
-		assert.match(fresh.out, /SKIP {5}message msg_welcome: #chào-mừng was not created by this tool/);
+		// The bot's own message is recognised by its title, so nothing is posted twice.
+		assert.match(fresh.out, /SKIP {5}message "Chào mừng bạn đến với UITERS! 🐼" in #chào-mừng: up to date/);
 	});
 
 	it('stops at the first API error and resumes without duplicates', async () => {
@@ -206,6 +212,69 @@ describe('existing server', () => {
 	});
 });
 
+describe('seed messages in existing channels', () => {
+	const WELCOME = '300000000000000002';
+	const title = CONFIG.messages.msg_welcome.title;
+	const server = (messages, extra = {}) => new FakeDiscord({
+		channels: [
+			{ id: '300000000000000001', type: 4, name: 'Welcome', permission_overwrites: [] },
+			{ id: WELCOME, type: 0, name: 'chào-mừng', parent_id: '300000000000000001', permission_overwrites: [] },
+		],
+		messages,
+		...extra,
+	});
+	const stale = () => [
+		{ id: '400000000000000001', channel_id: WELCOME, author: { id: BOT }, embeds: [{ title, description: 'Bản cũ: xem #rules.' }] },
+		{ id: '400000000000000002', channel_id: WELCOME, author: { id: '900000000000000009' }, embeds: [{ title, description: 'Tin của một thành viên.' }] },
+	];
+	const toWelcome = (fake) => fake.writes().filter((call) => call.route.startsWith(`/channels/${WELCOME}/messages`));
+
+	it('shows the update in a dry-run and leaves it alone with --apply', async () => {
+		const fake = server(stale());
+		const dry = await setup(fake);
+		assert.match(dry.out, /UPDATE {3}message ".*" in #chào-mừng: the bot's own message differs from config \(needs --apply-messages\)/);
+		assert.equal(fake.writes().length, 0);
+		const applied = await setup(fake, ['--apply']);
+		assert.equal(toWelcome(fake).length, 0, applied.out);
+		assert.match(applied.out, /INFO {5}not applied: update message in #chào-mừng \(needs --apply-messages\)/);
+	});
+
+	it('edits only the bot\'s own message, then changes nothing on the next run', async () => {
+		const fake = server(stale());
+		const root = sandbox();
+		const first = await setup(fake, ['--apply', '--apply-messages'], { root });
+		assert.equal(level(first, 'ERROR').length, 0, first.out);
+		const writes = toWelcome(fake);
+		assert.deepEqual(writes.map((call) => `${call.method} ${call.route}`), [`patch /channels/${WELCOME}/messages/400000000000000001`]);
+		assert.deepEqual(writes[0].body.allowed_mentions, { parse: [] });
+		const rules = fake.channels.find((channel) => channel.name === 'nội-quy');
+		assert.ok(fake.messages[0].embeds[0].description.includes(`<#${rules.id}>`));
+		assert.equal(fake.messages[1].embeds[0].description, 'Tin của một thành viên.');
+		assert.equal(fake.messages.filter((message) => message.channel_id === WELCOME).length, 2, 'no second message');
+
+		const total = fake.writes().length;
+		const second = await setup(fake, ['--apply', '--apply-messages'], { root });
+		assert.equal(fake.writes().length, total, second.out);
+		assert.match(second.out, /SKIP {5}message ".*" in #chào-mừng: up to date/);
+	});
+
+	it('posts into a channel it did not create only with --apply-messages', async () => {
+		const fake = server([]);
+		const applied = await setup(fake, ['--apply']);
+		assert.equal(toWelcome(fake).length, 0, applied.out);
+		assert.match(applied.out, /CREATE {3}message ".*" in #chào-mừng: the bot has no message there \(needs --apply-messages\)/);
+		await setup(fake, ['--apply-messages']);
+		assert.deepEqual(toWelcome(fake).map((call) => call.method), ['post']);
+	});
+
+	it('plans nothing for a channel whose messages it cannot read', async () => {
+		const fake = server(stale(), { unreadable: [WELCOME] });
+		const result = await setup(fake, ['--apply', '--apply-messages']);
+		assert.match(result.out, /WARNING {2}could not read messages in #chào-mừng \(HTTP 403 code 50001 Missing Access\): it is left alone/);
+		assert.equal(toWelcome(fake).length, 0, result.out);
+	});
+});
+
 describe('preflight', () => {
 	it('reports a missing permission and creates nothing that needs it', async () => {
 		const fake = new FakeDiscord({ botPermissions: invitePermissions() & ~P.MANAGE_ROLES });
@@ -289,6 +358,19 @@ describe('config safety', () => {
 		const result = await setup(fake, ['--apply'], { config });
 		assert.equal(result.code, 1);
 		assert.match(result.out, /ERROR {4}config: role role_player: this tool creates roles without permissions \(found ADMINISTRATOR\)/);
+		assert.equal(fake.calls.length, 0);
+	});
+
+	it('refuses a message that mentions an unknown channel and a ping role that is not a role', async () => {
+		const config = structuredClone(CONFIG);
+		config.messages.msg_welcome.description += ' {#ch_missing}';
+		config.patch_notes = { ping_role: 'ch_rules', publish: 'yes' };
+		const fake = new FakeDiscord();
+		const result = await setup(fake, [], { config });
+		assert.equal(result.code, 1);
+		assert.match(result.out, /config: message msg_welcome: \{#ch_missing\} is not a channel key/);
+		assert.match(result.out, /config: patch_notes.ping_role: ch_rules is not a role key/);
+		assert.match(result.out, /config: patch_notes.publish must be true or false/);
 		assert.equal(fake.calls.length, 0);
 	});
 

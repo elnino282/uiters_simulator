@@ -11,6 +11,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | VI | State of each area, the roadmap, latest test baseline, known issues, risks, owner items |
 | [GDD.md](GDD.md) | VI | Game design: vision, decisions, first quest, avatars, screen flow, technology |
 | [PLAYTEST.md](PLAYTEST.md) | VI | Playtest session plan, the two-player demo script, and the real-phone checks still open |
+| [COMMUNITY.md](COMMUNITY.md) | VI | Running the Discord community: weekly rhythm, patch notes, bug and idea forums, moderation, events, opening in stages |
 
 ## Engineering
 

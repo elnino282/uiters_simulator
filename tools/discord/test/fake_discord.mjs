@@ -1,4 +1,5 @@
-// An in-memory Discord guild with the REST shape setup.mjs uses (get/post/put/patch). Records every call.
+// An in-memory Discord guild with the REST shape setup.mjs uses (get/post/put/patch). Records every call. A message can
+// be edited by its author only, as on Discord.
 import { invitePermissions, P } from '../lib/permissions.mjs';
 
 export const GUILD = '100000000000000001';
@@ -42,7 +43,8 @@ export class FakeDiscord {
 		this.automod = options.automod ?? [];
 		this.webhooks = options.webhooks ?? [];
 		this.events = options.events ?? [];
-		this.messages = [];
+		this.messages = options.messages ?? []; // [{ id, channel_id, author: { id }, embeds }]
+		this.unreadable = new Set(options.unreadable ?? []); // channel IDs whose messages the bot may not read
 	}
 
 	id() {
@@ -79,6 +81,11 @@ export class FakeDiscord {
 		if (route === `/guilds/${GUILD}/auto-moderation/rules`) return section('automod', this.automod);
 		if (route === `/guilds/${GUILD}/webhooks`) return section('webhooks', this.webhooks);
 		if (route === `/guilds/${GUILD}/scheduled-events`) return section('events', this.events);
+		const match = route.match(/^\/channels\/(\d+)\/messages$/);
+		if (match) {
+			if (this.unreadable.has(match[1])) throw new FakeApiError(403, 50001, 'Missing Access');
+			return structuredClone(this.messages.filter((message) => message.channel_id === match[1]).reverse());
+		}
 		throw new FakeApiError(404, 10003, `unknown route ${route}`);
 	}
 
@@ -98,7 +105,7 @@ export class FakeDiscord {
 		}
 		let match = route.match(/^\/channels\/(\d+)\/messages$/);
 		if (match) {
-			const message = { id: this.id(), channel_id: match[1], ...structuredClone(body) };
+			const message = { id: this.id(), channel_id: match[1], author: { id: BOT }, ...structuredClone(body) };
 			this.messages.push(message);
 			return message;
 		}
@@ -138,6 +145,14 @@ export class FakeDiscord {
 			if ('nick' in body) this.member.nick = body.nick;
 			if (body.avatar) this.member.avatar = 'guildavatarhash';
 			return structuredClone({ ...this.member, user: { id: BOT } });
+		}
+		const match = route.match(/^\/channels\/(\d+)\/messages\/(\d+)$/);
+		if (match) {
+			const message = this.messages.find((candidate) => candidate.channel_id === match[1] && candidate.id === match[2]);
+			if (!message) throw new FakeApiError(404, 10008, 'Unknown Message');
+			if (message.author.id !== BOT) throw new FakeApiError(403, 50005, 'Cannot edit a message authored by another user');
+			Object.assign(message, structuredClone(body));
+			return structuredClone(message);
 		}
 		throw new FakeApiError(404, 10003, `unknown route ${route}`);
 	}

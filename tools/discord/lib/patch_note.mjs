@@ -1,5 +1,6 @@
-// Patch notes: the team's player-facing "what's new" → one Đậu Đậu embed. Pure functions plus the ledger that keeps one
-// note per commit SHA. The note says what is new for players only: no pull request titles or numbers, decision IDs,
+// Patch notes: the team's player-facing "what's new" → one Đậu Đậu embed, which can mention the opt-in notification
+// role and be published to following servers. Pure functions, the two HTTP calls, plus the ledger that keeps one note
+// per commit SHA. The note says what is new for players only: no pull request titles or numbers, decision IDs,
 // release names or commit hashes (the owner's rule).
 import { existsSync, readFileSync } from 'node:fs';
 import { writeJson } from './apply.mjs';
@@ -25,8 +26,11 @@ function dateIn(timeZone, instant) {
 	return new Intl.DateTimeFormat('vi-VN', { timeZone, day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(instant));
 }
 
-/** The webhook payload: the greeting, then the notes under "Có gì mới". Pings nobody: allowed_mentions parse is empty. */
-export function buildPayload({ notes, branding, now = Date.now(), timeZone = 'Asia/Ho_Chi_Minh' }) {
+/**
+ * The webhook payload: the greeting, then the notes under "Có gì mới". With `pingRoleId` the message mentions that one
+ * role (the opt-in notification role) and allowed_mentions lets through that role only; without it nobody is pinged.
+ */
+export function buildPayload({ notes, branding, now = Date.now(), timeZone = 'Asia/Ho_Chi_Minh', pingRoleId = null }) {
 	const description = `${GREETING}\n\n**Có gì mới**\n${notes.trim()}`;
 	if (description.length > EMBED_DESCRIPTION) throw new Error(`the notes are too long (${description.length} of ${EMBED_DESCRIPTION} characters)`);
 	const embed = {
@@ -40,7 +44,38 @@ export function buildPayload({ notes, branding, now = Date.now(), timeZone = 'As
 	};
 	const total = embed.author.name.length + embed.title.length + embed.description.length + embed.footer.text.length;
 	if (total > EMBED_TOTAL) throw new Error(`embed too long (${total} characters)`);
+	if (pingRoleId) return { username: branding.name, content: `<@&${pingRoleId}>`, embeds: [embed], allowed_mentions: { parse: [], roles: [pingRoleId] } };
 	return { username: branding.name, embeds: [embed], allowed_mentions: { parse: [] } };
+}
+
+/** The Discord ID of a config role or channel: its pinned "id", else the one an earlier setup.mjs apply saved. */
+export function configId(config, key, savedIds = {}) {
+	for (const role of config.roles ?? []) if (role.key === key) return role.id ?? savedIds[key] ?? null;
+	for (const category of config.categories ?? []) for (const channel of category.channels ?? []) if (channel.key === key) return channel.id ?? savedIds[key] ?? null;
+	return null;
+}
+
+/**
+ * Publishes a message of an announcement channel to the servers that follow it. The bot needs Manage Messages in that
+ * channel, because the message is the webhook's and not its own. Errors carry the status and Discord's message only.
+ */
+export async function publishMessage(botToken, channelId, messageId, fetchImpl = fetch) {
+	const response = await fetchImpl(`https://discord.com/api/v10/channels/${channelId}/messages/${messageId}/crosspost`, {
+		method: 'POST',
+		headers: { Authorization: `Bot ${botToken}` },
+		signal: AbortSignal.timeout(10_000),
+	});
+	if (response.ok) return;
+	let data = {};
+	try {
+		data = JSON.parse(await response.text());
+	} catch {
+		// Not JSON: the status is enough.
+	}
+	const error = new Error(data.message ?? `HTTP ${response.status}`);
+	error.status = response.status;
+	error.code = data.code;
+	throw error;
 }
 
 export function readLedger(path) {

@@ -1,5 +1,6 @@
 // Checks config.json before any network call. Limits come from the Discord docs (checked 2026-12-11); where Discord
 // documents none (onboarding text lengths) the caps are the conservative ones of the Discord app.
+import { mentionedKeys } from './messages.mjs';
 import { DANGEROUS, P } from './permissions.mjs';
 
 export const TYPES = Object.freeze({ text: 0, voice: 2, category: 4, announcement: 5, forum: 15 });
@@ -113,6 +114,7 @@ export function validateConfig(config) {
 	for (const [key, message] of Object.entries(config.messages ?? {})) {
 		if (!message.title || message.title.length > LIMITS.embedTitle) errors.push(`message ${key}: title must be 1–${LIMITS.embedTitle} characters`);
 		if (!message.description || message.description.length > LIMITS.embedDescription) errors.push(`message ${key}: description must be 1–${LIMITS.embedDescription} characters`);
+		for (const mentioned of mentionedKeys(message.description)) if (keys.get(mentioned) !== 'channel') errors.push(`message ${key}: {#${mentioned}} is not a channel key`);
 	}
 
 	const channelKind = (key) => keys.get(key) === 'channel';
@@ -171,6 +173,13 @@ export function validateConfig(config) {
 		if (!name || name.length > LIMITS.webhookName || /discord|clyde/i.test(name)) errors.push('webhook.name must be 1–80 characters without "discord" or "clyde"');
 		if (!channelKind(channel)) errors.push('webhook.channel must be a channel key');
 		if (!config.webhook.secret_file) errors.push('webhook.secret_file is required');
+	}
+
+	if (config.patch_notes) {
+		const { ping_role: pingRole, publish } = config.patch_notes;
+		if (pingRole !== undefined && keys.get(pingRole) !== 'role') errors.push(`patch_notes.ping_role: ${pingRole} is not a role key`);
+		if (publish !== undefined && typeof publish !== 'boolean') errors.push('patch_notes.publish must be true or false');
+		if (publish && !config.webhook) errors.push('patch_notes.publish needs the webhook section (its channel is the one published)');
 	}
 
 	for (const event of config.events ?? []) {
