@@ -1,4 +1,4 @@
-"""tools/ci_scope.py and tools/circleci_prepare.sh (which checks CI may skip), tools/ci_local.sh, and the --jobs option of tools/run_godot_suites.py."""
+"""tools/ci_scope.py and tools/ci_prepare.sh (which checks CI may skip), tools/ci_local.sh, and the --jobs option of tools/run_godot_suites.py."""
 from __future__ import annotations
 
 import contextlib
@@ -115,13 +115,13 @@ class ScopeTest(ScopeRepo):
                     self.assertEqual(ci_scope.passed("headless", "abc"), expected, runs)
 
 
-class CircleCIPrepareTest(ScopeRepo):
-    """tools/circleci_prepare.sh in a clone, as CircleCI checks it out."""
+class PrepareTest(ScopeRepo):
+    """tools/ci_prepare.sh in a clone, as tools/ci_local.sh checks it out."""
 
     def prepare(self, branch: str) -> tuple[int, Path]:
         subprocess.run(["git", "clone", "-q", "-b", branch, ".", "clone"], check=True, capture_output=True)
         out = Path("out").resolve()
-        done = subprocess.run(["bash", str(ROOT / "tools/circleci_prepare.sh"), "headless", str(out)], cwd="clone",
+        done = subprocess.run(["bash", str(ROOT / "tools/ci_prepare.sh"), "headless", str(out)], cwd="clone",
                               capture_output=True, encoding="utf-8")
         self.log = done.stdout + done.stderr
         return done.returncode, out
@@ -237,7 +237,7 @@ class LocalTest(ScopeRepo):
         patch.start()
         self.addCleanup(patch.stop)
         Path("tools").mkdir()
-        for name in ("ci_scope.py", "ci_local.sh", "circleci_prepare.sh"):
+        for name in ("ci_scope.py", "ci_local.sh", "ci_prepare.sh"):
             shutil.copy(ROOT / "tools" / name, f"tools/{name}")
         Path("tools/run_python_checks.sh").write_text("test ! -e game/bad.gd\n", encoding="utf-8")
         self.git("add", "-A")
@@ -335,51 +335,6 @@ class LocalTest(ScopeRepo):
         self.commit("game/c.gd")
         self.assertEqual(self.local(unpushed=True), (2, []))
         self.assertIn("not pushed", self.log)
-
-
-class AtomsTest(unittest.TestCase):
-    """The names and the report that .circleci/test-suites.yml relies on."""
-
-    def test_every_check_has_its_own_name(self) -> None:
-        steps = suites.read_steps()[1:]
-        atoms = [s.atom for s in steps]
-        self.assertEqual(len(set(atoms)), len(atoms))
-        for atom in atoms:
-            self.assertNotRegex(atom, r"\s")
-            if atom.endswith(".gd"):
-                self.assertTrue((ROOT / atom).is_file(), atom)
-
-    def run_main(self, *args: str) -> tuple[int, str]:
-        out = io.StringIO()
-        with mock.patch.object(sys, "argv", ["run_godot_suites.py", *args]), contextlib.redirect_stdout(out):
-            return suites.main(), out.getvalue()
-
-    def test_discover_prints_names_only(self) -> None:
-        code, out = self.run_main("--atoms")
-        self.assertEqual(code, 0)
-        self.assertEqual(out.split(), [s.atom for s in suites.read_steps()[1:]])
-
-    def test_run_some_and_report(self) -> None:
-        wanted = ["game/tests/net_test.gd", "game/tests/chat_test.gd"]
-
-        def run_step(_godot: str, step: suites.Step, _timeout: float, _env: dict | None = None) -> suites.Result:
-            ok = step.atom != wanted[1]
-            return suites.Result(step, ok, 1.5, "" if ok else "exit 1", "" if ok else "\x1b[31mred <&> đỏ")
-
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(suites, "run_step", run_step):
-            path = Path(tmp) / "new" / "out.xml"
-            code, _out = self.run_main("--junit", str(path), "--run-atoms", *wanted)
-            cases = suites.ET.parse(path).getroot().findall("testcase")
-        self.assertEqual(code, 1)
-        self.assertEqual({c.get("file") for c in cases}, set(wanted), "and not the import")
-        failures = {c.get("file"): c.find("failure") for c in cases}
-        self.assertIsNone(failures[wanted[0]])
-        self.assertEqual(failures[wanted[1]].get("message"), "exit 1")
-        self.assertEqual(failures[wanted[1]].text, "[31mred <&> đỏ")
-
-    def test_an_unknown_name_is_refused(self) -> None:
-        with self.assertRaises(SystemExit):
-            self.run_main("--run-atoms", "game/tests/nothing.gd")
 
 
 if __name__ == "__main__":
