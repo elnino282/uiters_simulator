@@ -164,10 +164,10 @@ jobs:
         uses: ./.github/actions/setup-godot
         with:
           templates: 'true'
-      # The Mac's deploys precompress with brotli too; only the build that may be deployed needs it.
+      # The build that may be deployed (main) gets the .br files too, as the Mac's deploys do; the runner image has brotli.
       - name: brotli (main only)
         if: github.event_name == 'push'
-        run: sudo apt-get install -y --no-install-recommends brotli || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends brotli; }
+        run: command -v brotli || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends brotli; }
       - name: Import the project
         env:
           GODOT: ${{ steps.godot.outputs.godot }}
@@ -176,6 +176,8 @@ jobs:
       - name: Build the release (deploy/build.sh)
         env:
           GODOT: ${{ steps.godot.outputs.godot }}
+          # A pull request's build is never deployed: no brotli -q 11 (minutes on a runner); Caddy would serve the .gz.
+          UITERS_NO_BROTLI: ${{ github.event_name == 'pull_request' && '1' || '' }}
         run: |
           ver="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short=8 HEAD)"
           bash deploy/build.sh "$RUNNER_TEMP/release" "$ver"
