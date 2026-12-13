@@ -104,6 +104,12 @@ func _test_data() -> void:
 	check(CONFIG.zone(CONFIG.default_zone) != null and CONFIG.zone(CONFIG.default_zone).anchors.is_empty(), "The default zone is the open courtyard")
 	check(CONFIG.zone(&"parking").music == null, "Nhà xe has no music")
 	check(CONFIG.zone(&"toa_a").quiet_for_piano, "Tòa A falls quiet for its piano")
+	check(_near(CONFIG.ambience_offset_db + CONFIG.zone(&"courtyard").ambience_db, -6.0)
+			and _near(CONFIG.ambience_offset_db + CONFIG.zone(&"basketball").ambience_db, -6.0), "Outdoors the ambience is 6 dB under the music")
+	for id: StringName in [&"toa_a", &"buildings", &"canteen"]:
+		var under := CONFIG.ambience_offset_db + CONFIG.zone(id).ambience_db
+		check(under <= -6.0 and under >= -9.0, "Indoors a little lower (%s: %.0f dB)" % [id, under])
+	check(CONFIG.loops_before_rest_min == 1 and CONFIG.loops_before_rest_max == 2, "The music rests after one or two loops")
 	for path in DirAccess.get_files_at("res://data/levels"):
 		var level := load("res://data/levels/" + path.trim_suffix(".remap")) as LevelDefinition
 		check(level.level_id == CONFIG.campus_level or CONFIG.zone_for(level.level_id, Vector2.ZERO, {}) != null,
@@ -473,7 +479,7 @@ func _test_route() -> void:
 		for zone in CONFIG.zones:
 			audio.set_state(zone, CampusAudio.Situation.EXPLORE)
 			_run(audio, 5.0)
-			check(_near(audio.ambience_db(), -10.0 + zone.ambience_db), "Real ambience settles")
+			check(_near(audio.ambience_db(), CONFIG.ambience_offset_db + zone.ambience_db), "Real ambience settles")
 			if zone.music != null:
 				check(audio.clip() == zone, "Correct track after dwell")
 			if zone == court:

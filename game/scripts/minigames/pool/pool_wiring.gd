@@ -32,6 +32,10 @@ const LOBBY := SCENE_DIR + "pool_lobby.tscn"
 const ONLINE_MODE := &"friend_1v1"
 ## The table stays on show this long after the server's result, for the last ball to be seen.
 const RESULT_SECONDS := 1.5
+## After RESULT_SECONDS the result also waits for a won match's banner and jingle (GameFeel.holds_result), checked
+## every RESULT_POLL_SECONDS, but never past RESULT_CAP_SECONDS from the server's result: a stuck feel never blocks it.
+const RESULT_POLL_SECONDS := 0.1
+const RESULT_CAP_SECONDS := 4.0
 ## Back in the room, the server's match is waited for this long before the match counts as over.
 const RESUME_SECONDS := 3.0
 const LOBBY_GONE := "Mất kết nối nên bạn đã rời phòng chờ"
@@ -356,14 +360,30 @@ static func _log_corrections(shot_no: int, corrected: int, compared: int, larges
 			% [shot_no, corrected, compared, PoolMatchClient.CORRECTION_PX, largest])
 
 
-## The server's result. The table shows the last ball first.
+## The server's result. The table shows the last ball first, and a won match's celebration (the same rule as the
+## offline result, PoolScreen._physics_process), up to RESULT_CAP_SECONDS.
 func _on_ended(result: Dictionary) -> void:
 	if not is_online_match():
 		return  # already left
-	var finished := _client
-	screen.get_tree().create_timer(RESULT_SECONDS).timeout.connect(func() -> void:
-		if _client == finished and is_online_match():
-			_show_online_result(result))
+	_wait_for_result(_client, result, 0.0)
+
+
+func _wait_for_result(finished: PoolMatchClient, result: Dictionary, waited: float) -> void:
+	var step := RESULT_SECONDS if waited <= 0.0 else RESULT_POLL_SECONDS
+	screen.get_tree().create_timer(step).timeout.connect(func() -> void:
+		if _client != finished or not is_online_match():
+			return
+		var feel := (screen as PoolScreen).feel
+		if result_ready(waited + step, feel != null and feel.holds_result()):
+			_show_online_result(result)
+		else:
+			_wait_for_result(finished, result, waited + step))
+
+
+## Whether the online result shows `elapsed` seconds after the server's: the table has been seen and the celebration
+## is over (`holds`: GameFeel.holds_result()), or the cap has come.
+static func result_ready(elapsed: float, holds: bool) -> bool:
+	return elapsed >= RESULT_SECONDS - 0.001 and (not holds or elapsed >= RESULT_CAP_SECONDS - 0.001)
 
 
 func _show_online_result(result: Dictionary) -> void:

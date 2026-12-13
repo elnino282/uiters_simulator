@@ -12,7 +12,7 @@ extends Control
 ## max_offset * trauma² * smooth noise (FastNoiseLite), leaning toward the hit's direction when one is given.
 ## The hit-stop freezes only visuals: this node's sparks, confetti and pop-ups, and whatever the screen draws while
 ## is_frozen() says so. It never touches Engine.time_scale, the match's step or the network: a screen keeps stepping
-## its match and sending under it. With `reduced_motion` (Cài đặt, "Thể thao: giảm chuyển động") there is no shake
+## its match and sending under it. With `reduced_motion` (Cài đặt, "Giảm chuyển động (mọi môn)") there is no shake
 ## and no hit-stop and the bursts are halved; sounds, pop-ups and the banner stay. With `calm` (a pool shot being
 ## aimed) nothing shakes. Particles are CPUParticles2D nodes made once and reused (Compatibility renderer); nothing
 ## flashes. A view only: the screen tells it what happened and it never decides whether something succeeded.
