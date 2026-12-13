@@ -154,5 +154,6 @@ jobs:
       - name: Roll back (deploy/remote/rollback.sh; comes back to the live release if the target is not healthy)
         env:
           TARGET: ${{ inputs.rollback_to }}
-        # A separate word, checked above; empty means the release before the live one.
-        run: ssh vps bash apps/uiters/current/deploy/remote/rollback.sh "$TARGET"
+        run: |
+          # shellcheck disable=SC2029 # expanded here on purpose: a release name (checked above) or nothing
+          ssh vps "bash apps/uiters/current/deploy/remote/rollback.sh $TARGET"
