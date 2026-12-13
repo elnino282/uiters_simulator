@@ -1010,8 +1010,6 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
 - **`.github/workflows/ci.yml`** runs the same checks on GitHub Actions for every pull request and push to `main`
   (`lint`, then `python-tests` and `godot-tests` in 3 shards, then `web-export` building the release with
   `deploy/build.sh`, summed up by `ci`), alongside CircleCI until it replaces it ([TESTING_STRATEGY.md](TESTING_STRATEGY.md)).
-- **`.github/workflows/deploy.yml`** deploys a `main` release that passed `ci.yml` after a manual approval in the
-  `production` environment, through `deploy/ship.sh` ([DEPLOYMENT.md](DEPLOYMENT.md)).
 - **`.github/workflows/build.yml`** builds the release (`deploy/build.sh`: `Web Hosted` and `Linux Server`) for `v*`
   tags or by hand and keeps it as an artifact; it deploys nothing.
 

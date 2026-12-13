@@ -6,8 +6,7 @@
 # UITERS_NO_BROTLI=1 (no .br files).
 # Writes <stage>/web (index.html and index.<version>.wasm/.pck/.js…, deploy/version_web.sh; their .gz and, with brotli
 # installed, .br; opening/logo.png; privacy.html, credits.html; VERSION), <stage>/server (uiters_server.x86_64 and
-# .pck), <stage>/deploy (compose.yaml, Caddyfile and remote/*.sh, which deploy/ship.sh runs on the VPS) and
-# <stage>/VERSION. See docs/DEPLOYMENT.md.
+# .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
 set -euo pipefail
 
 stage="${1:?usage: deploy/build.sh <stage_dir> <version>}"
@@ -18,7 +17,7 @@ GODOT="${GODOT:?set GODOT to the Godot 4.7.2 editor}"
 cd "$ROOT"
 # No release with a piano song whose rights are not verified (docs/PIANO.md §3).
 "$(command -v python3 || command -v python)" tools/music_rights.py
-mkdir -p "$stage/web" "$stage/server" "$stage/deploy/remote"
+mkdir -p "$stage/web" "$stage/server"
 # The export cache follows a .tres file, not its script: a fix in a script alone would ship the old copy.
 rm -rf game/.godot/exported
 
@@ -42,7 +41,7 @@ cp game/web/credits.html "$stage/web/credits.html"
 bash deploy/version_web.sh "$stage/web" "$ver"
 
 # brotli -q 11 is slow (the .wasm alone takes most of a minute), so each file gets its own process. UITERS_NO_BROTLI=1
-# leaves the .br files out (CI's pull request builds, which are never deployed; Caddy then serves the .gz).
+# leaves the .br files out (CI's builds, which are never deployed; Caddy then serves the .gz).
 echo "== precompress (brotli + gzip)"
 brotli_pids=()
 for f in "$stage"/web/*.{wasm,pck,js,html}; do
@@ -53,9 +52,6 @@ for f in "$stage"/web/*.{wasm,pck,js,html}; do
 	fi
 done
 for pid in ${brotli_pids[@]+"${brotli_pids[@]}"}; do wait "$pid"; done
-# What the VPS runs to make this release live (deploy/ship.sh).
-cp deploy/compose.yaml deploy/Caddyfile "$stage/deploy/"
-cp deploy/remote/*.sh "$stage/deploy/remote/"
 echo "$ver" > "$stage/web/VERSION"
 echo "$ver" > "$stage/VERSION"
 du -sh "$stage/web" "$stage/server"

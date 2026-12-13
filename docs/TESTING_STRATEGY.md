@@ -62,17 +62,15 @@ checks there.
   and push to `main`, on standard `ubuntu-latest` runners. `lint` runs first (actionlint, with the runner's shellcheck
   on every `run:` script) and stops the run early; it also decides what the change touches. Then `python-tests`
   (CircleCI `assets`) and `godot-tests` in 3 matrix shards (`run_godot_suites.py --shard k/3 --jobs 2`, balanced by the
-  seconds of `suites.txt`, which are measured on Actions), then `web-export`: `deploy/build.sh`, kept as the artifact
-  `release` for 3 days. On a pull request a change to documentation only (`docs/`, `*.md`; the rule of `tools/ci_scope.py`) skips
+  seconds of `suites.txt`, which are measured on Actions), then `web-export`: `deploy/build.sh` (no brotli), kept as the
+  artifact `release` for 3 days. On a pull request a change to documentation only (`docs/`, `*.md`; the rule of `tools/ci_scope.py`) skips
   `godot-tests` and `web-export`, and `web-export` runs only when the build can change (`game/`, `deploy/build.sh`,
   `deploy/version_web.sh`, `deploy/remote/`, `ci.yml`, `.github/actions/`); on `main` everything runs. The job `ci` fails
   unless every job passed or was skipped on purpose; it is the check to require. The editor zip and the two release
   templates come from `actions/cache` (`.github/actions/setup-godot`, keyed by the Godot release) and are checked
   against pinned hashes on every run; pip is cached by `setup-python`, keyed by `tools/requirements-dev.txt`. One run
-  per branch (a newer push cancels the older). No secrets. Every third-party action is pinned by commit SHA (Dependabot
+  per branch (a newer push cancels the older). No secrets; it deploys nothing. Every third-party action is pinned by commit SHA (Dependabot
   moves the pins weekly) and every job has its own minimal `permissions`.
-- **GitHub Actions `deploy.yml`**: a green `ci.yml` run on `main` offers its `release` to the `production` environment
-  (manual approval) ([DEPLOYMENT.md](DEPLOYMENT.md)).
 - **GitHub Actions** (`validate.yml`, `assets.yml`): the same checks, started by hand from the Actions tab only, as a spare.
 - **On the owner's Mac** (`tools/ci_local.sh`, by hand): the same checks on a pushed commit merged with `main`, in a
   temporary worktree, reported as the statuses `mac/assets` and `mac/headless`. The Mac can reach production, so it is

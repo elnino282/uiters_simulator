@@ -20,7 +20,6 @@ updates:
     directories:
       - "/"
       - "/.github/actions/setup-godot"
-      - "/.github/actions/vps-ssh"
     schedule:
       interval: "weekly"
       day: "monday"
