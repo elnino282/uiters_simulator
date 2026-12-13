@@ -9,9 +9,10 @@ extends Node
 
 ## A gameplay event changed a quest (started or advanced it); the shell reports it to the server.
 signal quest_event(kind: StringName, id: StringName)
+## A dialogue choice with a QuickTravel target closed its conversation (the first play offer): the shell moves the
+## player there and opens that place's minigame.
+signal travel_requested(target: StringName)
 
-## Who asks on the court offer card.
-const OFFER_FORMAT := "%s: %s"
 ## No interaction this soon after a dialogue closes (GF-09): the E that closed it, pressed again, does not reopen it.
 const REOPEN_DELAY := 0.3
 
@@ -28,11 +29,6 @@ const REOPEN_DELAY := 0.3
 @export var quests: Array[QuestDefinition] = []
 ## Shared canonical item catalog (PD-079); falls back to `items` when unset in isolated unit tests.
 @export var item_catalog: ItemCatalog = preload("res://data/items/item_catalog.tres")
-## Asked when the first quest completes (owner review item 2): the shootout court first or the free tour. Its lines
-## are the card's text, its two choices the card's buttons and their replies a notice.
-@export var court_offer: DialogueData = preload("res://data/dialogue/court_offer.tres")
-## The card that asks it without holding the game (ONB-04), optional: without it the arrow just leads to the court.
-@export var offer_card: InviteCard
 ## Every key item the game knows (PD-034).
 @export var items: Array[ItemDefinition] = []
 
@@ -58,8 +54,10 @@ var _active_target: Interactable = null
 var _transition_locked: bool = false
 ## Runs for REOPEN_DELAY after a dialogue closes (in game time).
 var _reopen_wait: SceneTreeTimer
-## True from the court offer until the player answers it or its time runs out; it shows only while exploring.
-var _offer_open: bool = false
+## A done step's follow_up waiting for the player to be free: [lines, the step's target], or empty.
+var _follow_up: Array = []
+## The QuickTravel target of the choice picked in the running conversation ("" for none).
+var _travel_after: StringName = &""
 ## The connections to the bound level, undone by the next bind_level().
 var _links := LevelLinks.new()
 
@@ -70,18 +68,17 @@ func _ready() -> void:
 	quest_tracker = QuestTracker.new(state, quests, inventory)
 	dialogue.line_started.connect(_on_dialogue_line_started)
 	dialogue.finished.connect(_on_dialogue_finished)
+	dialogue.choice_made.connect(func(_index: int, choice: DialogueChoice) -> void: _travel_after = choice.travel_to)
 	dialogue_box.bind(dialogue)
 	quest_hud.bind(quest_tracker)
 	if toast != null:
 		inventory.item_added.connect(func(id: StringName) -> void:
 			toast.show_message(Toast.ITEM_FORMAT % inventory.definition(id).display_name))
+	quest_tracker.quest_updated.connect(_on_quest_updated)
 	quest_tracker.start_auto_quests()
 	modes.mode_changed.connect(_on_mode_changed)
 	if sign_view != null:
 		LevelLinks.hold_while_open(sign_view.opened, sign_view.closed, ModeController.Mode.MENU, modes)
-	if offer_card != null:
-		offer_card.answered.connect(_on_offer_answered)
-		offer_card.folded.connect(func(_id: int) -> void: _offer_open = false)
 
 
 ## Wires a newly loaded level (PD-018), after undoing the previous level's connections and guidance.
@@ -110,7 +107,6 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 			toast.show_message(Toast.PLAY_SPOTS_TOUCH if touch_enabled else Toast.PLAY_SPOTS))
 		if overlay_map != null:
 			_links.link(overlay_map.open_refused, toast.show_message.bind(Toast.MAP_LOCKED))
-	guidance.offer_due.connect(_offer_court)
 	if gate != null:
 		gate.configure(state)
 	if sign_view != null:
@@ -119,14 +115,7 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	if overlay_map != null:
 		_links.bind_overlay(overlay_map, ModeController.Mode.MAP, modes)
 	guidance.refresh()
-	guidance.offer_when_free()
 	_on_mode_changed(modes.current())
-
-
-## The piano closed (the shell tells): a court offer waiting at the piano comes now (ONB-04).
-func piano_closed() -> void:
-	if guidance != null:
-		guidance.piano_closed()
 
 
 ## Takes the server's progress (G5): items, flags and quest steps, without the reward notices.
@@ -203,6 +192,32 @@ func _on_dialogue_finished(subject_id: StringName) -> void:
 		_reopen_wait = get_tree().create_timer(REOPEN_DELAY)
 	modes.release(ModeController.Mode.DIALOGUE)
 	_record(QuestTracker.TALKED_TO, subject_id)
+	if not _travel_after.is_empty():
+		var target := _travel_after
+		_travel_after = &""
+		travel_requested.emit(target)
+
+
+## A step with a follow_up is done: its target says it once the player is free (the reward box for the step's items,
+## shown a frame later, comes first).
+func _on_quest_updated(quest: QuestDefinition, step: int) -> void:
+	var done: QuestObjective = quest.objectives[step - 1] if step > 0 and step <= quest.objectives.size() else null
+	if done != null and done.follow_up != null:
+		_follow_up = [done.follow_up, done.target_id]
+		_say_follow_up.call_deferred()
+
+
+## Starts the waiting follow_up if the player explores (no level transition); otherwise the next return to EXPLORE does.
+func _say_follow_up() -> void:
+	if _follow_up.is_empty() or not modes.is_exploring() or _transition_locked or dialogue.is_active():
+		return
+	var lines: DialogueData = _follow_up[0]
+	var subject: StringName = _follow_up[1]
+	_follow_up = []
+	if not dialogue.start(lines, subject):
+		return
+	_sync_dialogue_portrait(dialogue.current_line(), subject)
+	modes.request(ModeController.Mode.DIALOGUE)
 
 
 ## A first visit counts for the exploration share (G10) even when no quest wants it.
@@ -218,37 +233,6 @@ func _record(kind: StringName, id: StringName, report: bool = false) -> void:
 func _on_prompt_clicked() -> void:
 	if detector != null:
 		detector.request_interaction()
-
-
-## An asks where to go on a card that leaves the player walking (ONB-04); the arrow already leads to the court, so no
-## answer keeps that. GuidanceWiring holds it back while the player is at the piano.
-func _offer_court() -> void:
-	if offer_card == null or court_offer == null or court_offer.lines.is_empty():
-		return
-	_offer_open = true
-	_show_offer()
-
-
-func _show_offer() -> void:
-	var lines := court_offer.lines
-	var question := lines[lines.size() - 1]
-	if not _offer_open or question.choices.size() < 2 or not modes.is_exploring() or _transition_locked:
-		return
-	var said := PackedStringArray()
-	for line in lines:
-		said.append(line.text)
-	offer_card.show_question(OFFER_FORMAT % [question.speaker, " ".join(said)], question.choices[0].text,
-			question.choices[1].text)
-
-
-## Its first choice is the court, the second the free tour; the choice's reply shows as a notice.
-func _on_offer_answered(_id: int, court: bool) -> void:
-	_offer_open = false
-	guidance.set_court_first(court)
-	var choices := court_offer.lines[court_offer.lines.size() - 1].choices
-	var reply := choices[0 if court else 1].reply
-	if toast != null and not reply.is_empty():
-		toast.show_message(reply[0])
 
 
 func set_transition_locked(locked: bool) -> void:
@@ -267,11 +251,8 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	quest_hud.set_suppressed(mode != ModeController.Mode.EXPLORE)
 	if toast != null:
 		toast.hold(mode == ModeController.Mode.DIALOGUE)
-	if offer_card != null:
-		if exploring:
-			_show_offer()
-		else:
-			offer_card.dismiss()
+	if exploring and not _follow_up.is_empty():
+		_say_follow_up.call_deferred()
 	if player == null:
 		return
 	player.set_controls_enabled(exploring)

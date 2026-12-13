@@ -117,6 +117,16 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = -3
 
+[node name="TravelTitle" type="Label" parent="MapSide/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Đi nhanh"
+
+[node name="Travel" type="VBoxContainer" parent="MapSide/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = -3
+
 [node name="FriendsTitle" type="Label" parent="MapSide/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"

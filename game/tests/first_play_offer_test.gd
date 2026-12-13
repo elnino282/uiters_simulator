@@ -1,0 +1,197 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/first_play_offer_test.gd
+## The first fun moment (owner, 2026-12-12), offline in the shell: Huy's play offer (data/dialogue/first_play_offer.tres)
+## comes only after the student card and the polo, once the reward box closes; Chơi bida and Chơi bóng bàn move the
+## player to that table on Tòa A floor 2 and open its game, Để sau keeps the quest going. Đi nhanh (QuickTravel): every
+## target is a spawn of its level and an arrival the server accepts there; the map's rows move the player, and online
+## a place in the level the player is in is not offered.
+
+const QUEST_ID := &"quest_orientation_day"
+const TEST_SETTINGS := "user://test_first_play_offer_settings.cfg"
+const OFFER := preload("res://data/dialogue/first_play_offer.tres")
+
+var game: GameShell
+var gameplay: GameplayRoot
+
+
+func run_tests() -> void:
+	_test_data()
+	_test_targets()
+	_test_can_go()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	game = (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
+	root.add_child(game)
+	current_scene = game
+	await ticks(3)
+	gameplay = game.gameplay
+	await _test_offer_after_card_and_polo()
+	await _test_billiards()
+	await _test_table_tennis()
+	await _test_later()
+	await _test_map_rows()
+	game.queue_free()
+	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+## The quest keeps its four steps; only the polo step (after the card) has the play offer, whose three choices are
+## the two tables and Để sau.
+func _test_data() -> void:
+	var quest := load("res://data/quests/quest_orientation_day.tres") as QuestDefinition
+	check_eq(quest.objectives.map(func(o: QuestObjective) -> StringName: return o.target_id),
+			[&"npc_gate_guard", &"npc_guide_an", &"npc_desk_staff", &"loc_toa_a_piano"], "Gate, An (card), Huy (polo), the piano")
+	check_eq(quest.objectives.map(func(o: QuestObjective) -> bool: return o.follow_up != null), [false, false, true, false],
+			"Only the polo step, after the card, has a follow-up")
+	check(quest.objectives[2].follow_up == OFFER, "and it is the first play offer")
+	var choices := OFFER.lines[OFFER.lines.size() - 1].choices
+	check_eq(choices.map(func(c: DialogueChoice) -> String: return c.text), ["Chơi bida", "Chơi bóng bàn", "Để sau"], "Three answers")
+	check_eq(choices.map(func(c: DialogueChoice) -> StringName: return c.travel_to), [&"pool", &"pingpong", &""],
+			"The two tables, and Để sau goes nowhere")
+	for line in (load("res://data/dialogue/an_card.tres") as DialogueData).lines + (load("res://data/dialogue/desk_staff_shirt.tres") as DialogueData).lines:
+		check(line.choices.is_empty() and line.text.length() <= 90, "A short pickup-desk line: %s" % line.text)
+	check_eq((load("res://data/dialogue/an_card.tres") as DialogueData).lines.size() + (load("res://data/dialogue/desk_staff_shirt.tres") as DialogueData).lines.size(),
+			4, "Two lines each for An and Huy")
+
+
+## Every target is a spawn of its level and one of the level's arrivals on the server, so the first position there is
+## taken as it is; a target with a court has that MinigameEntry.
+func _test_targets() -> void:
+	var shared := load("res://data/net/shared_levels.tres") as SharedLevels
+	var host := (load("res://scenes/main/game.tscn") as PackedScene).instantiate().get_node("LevelHost") as LevelHost
+	for id in QuickTravel.ORDER:
+		var definition := host.find_level(QuickTravel.level_of(id))
+		check(definition != null, "%s: the shell knows its level" % id)
+		var level := definition.scene.instantiate()
+		var facade := level.get_node("LevelFacade") as LevelFacade
+		var marker := facade.spawn_point(QuickTravel.spawn_of(id))
+		check(marker != null, "%s: its level has the spawn '%s'" % [id, QuickTravel.spawn_of(id)])
+		if marker != null:
+			var at := marker.position + facade.spawns.position
+			check(shared.arrivals_of(QuickTravel.level_of(id)).has(at), "%s: the spawn is an arrival of the shared level" % id)
+			check_eq(NetMovementRules.place(at, shared.arrivals_of(QuickTravel.level_of(id)), NetMovementRules.ARRIVAL_REACH), at,
+					"%s: the server takes the first position there as it is" % id)
+		var court := QuickTravel.court_of(id)
+		if not court.is_empty():
+			check(facade.minigame_entries.any(func(e: MinigameEntry) -> bool: return e.court_id == court), "%s: its level has the entry %s" % [id, court])
+		level.free()
+	host.get_parent().free()
+
+
+func _test_can_go() -> void:
+	check(QuickTravel.can_go(&"pool", &"level_toa_a_f2", false), "Offline a place in the same level can be reached")
+	check(not QuickTravel.can_go(&"pingpong", &"level_toa_a_f2", true), "Online it is not offered (the server would slide it)")
+	check(QuickTravel.can_go(&"pool", &"level_campus", true), "Online another level is offered")
+	check(not QuickTravel.can_go(&"nowhere", &"level_campus", false), "An unknown target is not")
+
+
+## The card step brings no offer; the polo step does, after the reward box, with both items already received.
+func _test_offer_after_card_and_polo() -> void:
+	var state := gameplay.state
+	gameplay._on_dialogue_finished(&"npc_gate_guard")
+	gameplay._on_dialogue_finished(&"npc_guide_an")
+	await ticks(3)
+	check(state.has_student_card and not gameplay.dialogue.is_active(), "After the card nothing is offered yet")
+	gameplay._on_dialogue_finished(&"npc_desk_staff")
+	await ticks(3)
+	check(game.reward_dialog.visible and not gameplay.dialogue.is_active(), "After the polo the reward box comes first")
+	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
+	await ticks(3)
+	check(gameplay.dialogue.is_active() and gameplay.dialogue.current_line() == OFFER.lines[0], "Closing it brings Huy's play offer")
+	check(state.has_student_card and state.items.has(&"item_uit_shirt"), "The card and the polo came before the choice")
+	check_eq(state.step_of(QUEST_ID), 3, "The piano step is current")
+
+
+## Chơi bida: the player stands at pool table 1 on floor 2 and the pool flow opens there; the quest still waits.
+func _test_billiards() -> void:
+	gameplay.dialogue.choose(0)
+	check(gameplay.dialogue.is_active() and not game.minigames.pool.is_open(), "Huy answers first")
+	gameplay.dialogue.advance()
+	await ticks(4)
+	var floor_2 := game.level_host.facade()
+	check_eq(floor_2.level_id, &"level_toa_a_f2", "Chơi bida moves the player to Tòa A floor 2")
+	check_eq(gameplay.player.global_position, floor_2.spawn_point(&"pool").global_position, "in front of pool table 1")
+	check(game.minigames.pool.is_open() and game.minigames.pool.court_id == &"loc_pool_toa_a_1", "and opens its game")
+	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "which holds the controls")
+	check_eq(gameplay.state.step_of(QUEST_ID), 3, "The piano step still waits")
+	game.minigames.pool.close()
+	await ticks(2)
+	check(gameplay.modes.is_exploring(), "Leaving the table gives the controls back")
+	check(gameplay.objective_pointer.target == floor_2.exit_to(&"level_toa_a"), "and the arrow leads down to the piano")
+	await _walks_from_spawn(&"move_up", "pool")
+
+
+## Chơi bóng bàn (offered again here as the follow-up would be): the table-tennis flow opens at table 1.
+func _test_table_tennis() -> void:
+	gameplay._follow_up = [OFFER, &"npc_desk_staff"]
+	gameplay._say_follow_up()
+	check(gameplay.dialogue.is_active(), "The offer opens")
+	gameplay.dialogue.choose(1)
+	gameplay.dialogue.advance()
+	await ticks(4)
+	var floor_2 := game.level_host.facade()
+	check_eq(gameplay.player.global_position, floor_2.spawn_point(&"pingpong").global_position, "Chơi bóng bàn: in front of table-tennis table 1")
+	check(game.minigames.pingpong.is_open() and game.minigames.pingpong.court_id == &"loc_pingpong_toa_a_1", "and its game opens (against the computer)")
+	game.minigames.pingpong.close()
+	await ticks(2)
+	await _walks_from_spawn(&"move_down", "pingpong")
+
+
+## Để sau: Huy answers and nothing moves.
+func _test_later() -> void:
+	var at := gameplay.player.global_position
+	var level := game.level_host.facade()
+	gameplay._follow_up = [OFFER, &"npc_desk_staff"]
+	gameplay._say_follow_up()
+	gameplay.dialogue.choose(2)
+	check(gameplay.dialogue.is_active() and gameplay.dialogue.current_line().text.contains("Cây đàn"), "Để sau: Huy points at the piano")
+	gameplay.dialogue.advance()
+	await ticks(4)
+	check(game.level_host.facade() == level and gameplay.player.global_position == at and gameplay.modes.is_exploring(),
+			"and the player stays where it was")
+
+
+## The map's Đi nhanh rows: four places, each moving the player there; a row that cannot be used asks nothing.
+func _test_map_rows() -> void:
+	check(game.menu.open(GameMenu.Tab.MAP), "The map opens on floor 2 (the campus map)")
+	await ticks(1)
+	var side := game.game_menu.map_side()
+	var rows := side.travel_rows()
+	check_eq(rows.map(func(r: Control) -> String: return (r.get_child(0) as Label).text), ["Bida", "Bóng bàn", "Piano", "Lớp học"],
+			"Đi nhanh lists billiards, table tennis, the piano and the classroom")
+	check(rows.all(func(r: Control) -> bool: return (r.get_child(1) as Label).text == MapSide.GO), "Offline every row can be used")
+	var panel := side.get_global_rect()
+	check(Rect2(0, 0, 640, 360).encloses(panel), "The column stays on screen (%s)" % panel)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	rows[3].gui_input.emit(click)
+	await ticks(4)
+	check(not game.menu.is_open() and gameplay.modes.is_exploring(), "Pressing Lớp học closes the map")
+	var classroom := game.level_host.facade()
+	check_eq(classroom.level_id, &"level_toa_c_classroom", "and moves the player to the classroom")
+	check_eq(gameplay.player.global_position, classroom.spawn_point(&"front_door").global_position, "at its door")
+	check(game.travel(&"piano"), "Đi nhanh to the piano")
+	await ticks(4)
+	check_eq(game.level_host.facade().level_id, &"level_toa_a", "is in Tòa A")
+	check_eq(gameplay.player.global_position, game.level_host.facade().spawn_point(&"piano").global_position, "in front of the piano")
+	await _walks_from_spawn(&"move_down", "piano")
+	var asked := record(side.travel_requested)
+	side.show_travel([[&"piano", "Piano", false]])
+	check_eq((side.travel_rows()[0].get_child(1) as Label).text, MapSide.HERE, "A row for the level the player is in online says so")
+	side.travel_rows()[0].gui_input.emit(click)
+	check(asked.is_empty(), "and pressing it asks nothing")
+	game._in_room = true
+	check(not game.travel(&"piano"), "Online the shell refuses a move inside the level")
+	game._in_room = false
+
+
+## The player is not stuck in a wall or a table on a new spawn: holding `action` for a quarter second moves it.
+func _walks_from_spawn(action: StringName, spawn: String) -> void:
+	var from := gameplay.player.global_position
+	Input.action_press(action)
+	await ticks(15)
+	Input.action_release(action)
+	await ticks(1)
+	check(gameplay.player.global_position.distance_to(from) > 12.0, "The player walks away from the %s spawn (%s)" % [spawn,
+			gameplay.player.global_position - from])

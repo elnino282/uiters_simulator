@@ -182,10 +182,15 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
 - Đi về phía tây: hành lang tây có phòng 123 và thang 3, sảnh kính màu có bàn dài, góc WC, sảnh chính có quầy lễ tân.
   An và Huy đứng cạnh quầy; làm tiếp nhiệm vụ đầu (thẻ, áo polo, rồi tới cây đàn) nếu tài khoản còn nhiệm vụ.
 - Tài khoản mới, tới cây đàn là xong nhiệm vụ: 5 giây đầu ở cây đàn không có hộp thoại nào, bấm **E** mở piano được
-  ngay. Đóng piano (hoặc đi khỏi cây đàn): An hỏi có ra sân thử ném không, trên một thẻ bên phải, vẫn đi lại được. Chọn **Thử 3 cú ném**: mũi tên chỉ cửa
-  bậc đá, ra campus thì chỉ biển sân bóng rổ 1 sau Tòa C (bỏ qua chỗ chơi gần hơn); đứng ở biển sân thì mũi tên chuyển
-  sang chỗ chơi gần nhất chưa ghé. Làm lại với tài khoản mới khác và chọn **Tiếp tục khám phá**: mũi tên chỉ ngay chỗ
-  chơi gần nhất. Thẻ "Hoàn thành" và thẻ "Thử thách hôm nay" vẫn hiện.
+  ngay. Đóng piano: không có lời mời nào hiện thêm; ra campus thì mũi tên chỉ chỗ chơi gần nhất chưa ghé. Thẻ
+  "Hoàn thành" và thẻ "Thử thách hôm nay" vẫn hiện.
+- Tài khoản mới, bấm giờ từ lúc vào game: An và Huy mỗi người nói hai câu; đóng hộp Nhận vật phẩm thì Huy rủ
+  **Chơi bida**, **Chơi bóng bàn** hoặc **Để sau**. Chọn **Chơi bida**: tới ngay bàn bida số 1 ở tầng 2 và mở menu bida
+  (ván đầu bắt đầu trong khoảng 2 phút từ lúc vào game). Làm lại với tài khoản khác và chọn **Chơi bóng bàn**: tới bàn
+  bóng bàn số 1, đấu với máy. Chọn **Để sau**: Huy chỉ sang cây đàn, nhiệm vụ đi tiếp như cũ.
+- **Đi nhanh** (Esc → Bản đồ, cột bên phải): bấm Bida, Bóng bàn, Piano, Lớp học thì tới ngay chỗ đó. Online, đứng ở
+  tầng 2 thì hàng Bida và Bóng bàn ghi "Đang ở đây" và bấm không đi; người khác cùng phòng thấy mình đổi tầng, không
+  thấy trượt dài trên bản đồ.
 - Thử va chạm: không đi xuyên tường, quầy, bàn, cột, đàn; ghế đàn đi qua được. Không có chỗ bị kẹt.
 - Ra bằng **cửa sảnh chính** (mép dưới, dưới quầy lễ tân): ra campus ở sân lát đá phía sau Tòa A. Bấm **Vào tòa A**
   ở đó để vào lại sảnh chính. Ra bằng **bậc đá** để về quảng trường.

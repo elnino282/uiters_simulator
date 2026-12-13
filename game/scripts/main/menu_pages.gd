@@ -32,6 +32,8 @@ var elo: int = -1
 var friends_in_room := PackedStringArray()
 ## True while the player is in a room online (Cài đặt then offers Đổi phòng).
 var in_room: bool = false
+## The level the player is in (the shell sets it): Đi nhanh does not offer a place in it online (QuickTravel.can_go).
+var level_id: StringName = &""
 var friends: FriendsWiring
 ## The room's ĐRL and today's challenges for Sổ tay (the shell sets them; either may be null).
 var drl: DrlWiring
@@ -71,6 +73,8 @@ func fill(tab: GameMenu.Tab) -> void:
 		GameMenu.Tab.MAP:
 			menu.map_side().show_explored(places, gameplay.state.visited)
 			menu.map_side().show_friends(friends_in_room)
+			menu.map_side().show_travel(QuickTravel.ORDER.map(func(id: StringName) -> Array:
+				return [id, QuickTravel.name_of(id), QuickTravel.can_go(id, level_id, in_room)]))
 		GameMenu.Tab.FRIENDS:
 			friends.open()
 		GameMenu.Tab.NOTEBOOK:

@@ -38,7 +38,7 @@
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
-- **Chuỗi:** ngoài cổng, trình **giấy báo nhập học** → vào **tòa A** nhận **thẻ SV kèm dây đeo thẻ** (đeo lên người ngay) → nhận **áo polo UIT** → mở khóa **mũ tân sinh viên** → Huy chỉ sang **cây đàn ở sảnh**, tới đó là xong nhiệm vụ → rời cây đàn hoặc đóng piano thì An hỏi trên một thẻ không chặn **"Thử 3 cú ném"** (mũi tên dẫn ra cửa tòa A rồi tới sân bóng rổ 1 sau Tòa C; đứng ở biển sân rồi thì mũi tên chuyển sang chỗ chơi gần nhất) hay **"Tiếp tục khám phá"** (mũi tên dẫn tới chỗ chơi gần nhất chưa ghé) → tự do khám phá. Gói gọn ~3–5 phút.
+- **Chuỗi:** ngoài cổng, trình **giấy báo nhập học** → vào **tòa A** nhận **thẻ SV kèm dây đeo thẻ** (đeo lên người ngay) → nhận **áo polo UIT** → mở khóa **mũ tân sinh viên** → Huy rủ chơi trò đầu tiên: **"Chơi bida"** hoặc **"Chơi bóng bàn"** đưa người chơi tới ngay bàn ở Tòa A tầng 2 và mở trò đó, **"Để sau"** thì Huy chỉ sang **cây đàn ở sảnh** → tới cây đàn là xong nhiệm vụ → mũi tên dẫn tới chỗ chơi gần nhất chưa ghé, tự do khám phá. Từ lúc vào game tới ván đầu tiên khoảng 2 phút.
 - **Địa điểm:** nhận thẻ và áo ở **địa điểm thật trong tòa A**. Đàn piano ở ngay trong sảnh tòa A (bên phải) → nhận thẻ xong là gặp minigame đầu tiên, nối tự nhiên sang phần chơi chính.
 - **Dấu hiệu nhận biết:** **dây đeo thẻ** – thẻ SV và dây là một vật phẩm, ai đã nhận thẻ thì **luôn đeo dây** (nhìn thấy trên sprite, không phụ thuộc áo đang mặc) → nhìn là biết ai đã là Uiter / ai còn là người mới vừa qua cổng.
 - **Áo UIT vào Tủ đồ**, người chơi **tự chọn có mặc hay không** (không ép đồng phục → giữ ý nghĩa tùy biến).
