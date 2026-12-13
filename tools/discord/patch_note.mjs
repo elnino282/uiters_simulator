@@ -8,6 +8,9 @@
 // note: nothing about code (pull request titles or numbers, decision IDs, the release or the commit) is posted, and
 // notes that mention one are refused. Without notes nothing is posted. One note per commit SHA: the ledger
 // (~/.config/uiters/discord_patch_notes.json, or $UITERS_PATCH_LEDGER) makes a second call for the same SHA a no-op.
+// config.json "patch_notes" adds two optional steps: "ping_role" mentions that one role (members chose it in onboarding)
+// and "publish" sends the note on to the servers that follow the channel, which needs DISCORD_BOT_TOKEN and the bot's
+// Manage Messages permission in that channel. A note that was posted but could not be published is still a success.
 // Needs no npm package (Node's fetch). Exit 0: sent, skipped or not configured; 1: not sent because of an error.
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -16,14 +19,15 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { loadEnvFile, webhookEnv } from './lib/env.mjs';
 import { Logger, describeError } from './lib/log.mjs';
-import { buildPayload, notesProblem, readLedger, recordSent, sendWebhook } from './lib/patch_note.mjs';
+import { readSaved } from './lib/apply.mjs';
+import { buildPayload, configId, notesProblem, publishMessage, readLedger, recordSent, sendWebhook } from './lib/patch_note.mjs';
 import { Redactor } from './lib/redact.mjs';
 
 const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 const SHA = /^[0-9a-f]{40}$/;
 const USAGE = 'usage: node tools/discord/patch_note.mjs --version <release> --sha <40-hex commit> [--notes <file>] [--dry-run]';
 
-/** @param deps for tests: { env, write, fetch, now, ledgerPath } */
+/** @param deps for tests: { env, write, fetch, now, ledgerPath, config, savedIds } */
 export async function run(argv, deps = {}) {
 	const write = deps.write ?? ((line) => process.stdout.write(`${line}\n`));
 	const redactor = new Redactor();
@@ -84,11 +88,16 @@ export async function run(argv, deps = {}) {
 		return 0;
 	}
 
-	const config = JSON.parse(readFileSync(join(TOOL_DIR, 'config.json'), 'utf8'));
+	const config = deps.config ?? JSON.parse(readFileSync(join(TOOL_DIR, 'config.json'), 'utf8'));
 	const now = deps.now ?? Date.now();
+	const options = config.patch_notes ?? {};
+	const guildId = (env.DISCORD_GUILD_ID ?? '').trim();
+	const savedIds = deps.savedIds ?? (guildId ? readSaved(join(TOOL_DIR, 'state', `${guildId}.json`)).ids : {});
+	const pingRoleId = options.ping_role ? configId(config, options.ping_role, savedIds) : null;
+	if (options.ping_role && !pingRoleId) logger.log('WARNING', `no ping: the ID of role ${options.ping_role} is not known (pin its "id" in config.json)`);
 	let payload;
 	try {
-		payload = buildPayload({ notes, branding: config.branding, now });
+		payload = buildPayload({ notes, branding: config.branding, now, pingRoleId });
 	} catch (error) {
 		logger.log('ERROR', `patch note not sent: ${error.message}`);
 		return 1;
@@ -101,11 +110,30 @@ export async function run(argv, deps = {}) {
 	try {
 		const id = await sendWebhook(url, payload, deps.fetch ?? fetch);
 		recordSent(ledgerPath, ledger, args.sha, { version: args.version, message_id: id ?? null, at: new Date(now).toISOString() });
-		logger.log('DONE', `patch note for ${args.version} posted`);
+		logger.log('DONE', `patch note for ${args.version} posted${pingRoleId ? `, role ${options.ping_role} mentioned` : ''}`);
+		if (options.publish) await publish(id);
 		return 0;
 	} catch (error) {
 		logger.log('ERROR', `patch note not sent: ${describeError(error)} (the release itself is live)`);
 		return 1;
+	}
+
+	// The note is already posted and in the ledger: whatever happens here is a warning, never a failure.
+	async function publish(messageId) {
+		const botToken = (env.DISCORD_BOT_TOKEN ?? '').trim();
+		const channelId = configId(config, config.webhook?.channel, savedIds);
+		if (botToken) redactor.add(botToken);
+		if (!botToken || !channelId || !messageId) {
+			const missing = !botToken ? 'DISCORD_BOT_TOKEN is not set' : !channelId ? 'the channel ID is not known (pin its "id" in config.json)' : 'Discord returned no message ID';
+			logger.log('WARNING', `patch note not published to following servers: ${missing}; publish it by hand in Discord`);
+			return;
+		}
+		try {
+			await publishMessage(botToken, channelId, messageId, deps.fetch ?? fetch);
+			logger.log('DONE', 'patch note published to following servers');
+		} catch (error) {
+			logger.log('WARNING', `patch note not published to following servers: ${describeError(error)} (the bot needs Manage Messages in the channel); publish it by hand in Discord`);
+		}
 	}
 }
 

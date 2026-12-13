@@ -26,6 +26,37 @@ export async function fetchState(client, guildId) {
 	return state;
 }
 
+/**
+ * Reads the bot's own recent messages in the channels that config seeds a message into (GET only), so the planner can
+ * tell whether a Đậu Đậu embed is there and still says what config says. A channel is found by its pinned "id", the ID
+ * an earlier apply saved, or its name. Sets state.botMessages: channel ID → [{ id, embeds }], or null when the channel
+ * could not be read (the bot lacks View Channel or Read Message History there).
+ */
+export async function fetchSeedMessages(client, config, state, savedIds = {}) {
+	state.botMessages = {};
+	const fold = (value) => String(value ?? '').normalize('NFC').trim().toLowerCase();
+	for (const category of config.categories ?? []) {
+		for (const entry of category.channels ?? []) {
+			if (!entry.seed) continue;
+			const wanted = entry.id ?? savedIds[entry.key];
+			const channel = wanted
+				? state.channels.find((candidate) => candidate.id === wanted)
+				: state.channels.find((candidate) => candidate.type !== 4 && fold(candidate.name) === fold(entry.name));
+			if (!channel) continue;
+			try {
+				const messages = await client.get(`/channels/${channel.id}/messages`, { query: new URLSearchParams({ limit: '50' }) });
+				state.botMessages[channel.id] = messages
+					.filter((message) => message.author?.id === state.botUser.id)
+					.map((message) => ({ id: message.id, embeds: message.embeds ?? [] }));
+			} catch (error) {
+				state.botMessages[channel.id] = null;
+				state.unavailable[`messages in #${channel.name}`] = describeError(error);
+			}
+		}
+	}
+	return state;
+}
+
 /** The parts of the state worth keeping before a write: no member list, no tokens (the Redactor strips them too). */
 export function snapshotOf(state) {
 	const guild = state.guild;

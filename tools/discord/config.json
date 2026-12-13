@@ -15,19 +15,19 @@
 		{ "key": "role_moderator", "id": "1580713795616120923", "name": "Moderator", "group": "management", "color": "#2f9e5b", "hoist": true },
 		{ "key": "role_tester", "id": "1580713820580483123", "name": "Beta Tester", "group": "management", "color": "#9b59d0", "hoist": false },
 
-		{ "key": "role_uit_student", "name": "UIT Student", "group": "community", "color": "#3b7ddd" },
-		{ "key": "role_guest", "name": "Guest", "group": "community", "color": "#9aa5b1" },
-		{ "key": "role_alumni", "name": "Alumni", "group": "community", "color": "#c58b4a" },
+		{ "key": "role_uit_student", "id": "1581101923799666738", "name": "UIT Student", "group": "community", "color": "#3b7ddd" },
+		{ "key": "role_guest", "id": "1581101926412460053", "name": "Guest", "group": "community", "color": "#9aa5b1" },
+		{ "key": "role_alumni", "id": "1581101929080291399", "name": "Alumni", "group": "community", "color": "#c58b4a" },
 
-		{ "key": "role_linked_verified", "name": "Uiter đã xác thực", "group": "linked", "color": "#5865f2" },
-		{ "key": "role_linked_year2", "name": "Uiter năm 2+", "group": "linked", "color": "#4aa3df" },
-		{ "key": "role_linked_year3", "name": "Uiter năm 3+", "group": "linked", "color": "#2e86c1" },
-		{ "key": "role_linked_year4", "name": "Uiter năm 4", "group": "linked", "color": "#1b4f9c" },
-		{ "key": "role_linked_graduate", "name": "Tân cử nhân", "group": "linked", "color": "#e0b03a" },
-		{ "key": "role_linked_elo", "name": "Cao thủ", "group": "linked", "color": "#d9534f" },
+		{ "key": "role_linked_verified", "id": "1581131846639685664", "name": "SINH VIÊN NĂM 1", "group": "linked", "color": "#5865f2" },
+		{ "key": "role_linked_year2", "id": "1581131848736579687", "name": "SINH VIÊN NĂM 2", "group": "linked", "color": "#4aa3df" },
+		{ "key": "role_linked_year3", "id": "1581131850309701702", "name": "SINH VIÊN NĂM 3", "group": "linked", "color": "#2e86c1" },
+		{ "key": "role_linked_year4", "id": "1581131852008263680", "name": "SINH VIÊN NĂM 4", "group": "linked", "color": "#1b4f9c" },
+		{ "key": "role_linked_graduate", "id": "1581131853585195039", "name": "Tân cử nhân", "group": "linked", "color": "#e0b03a" },
+		{ "key": "role_linked_elo", "id": "1581131855707770981", "name": "Cao thủ", "group": "linked", "color": "#d9534f" },
 
-		{ "key": "role_ping_updates", "name": "Game Updates", "group": "notification" },
-		{ "key": "role_ping_tournament", "name": "Tournament Ping", "group": "notification" }
+		{ "key": "role_ping_updates", "id": "1581101981483794544", "name": "Game Updates", "group": "notification" },
+		{ "key": "role_ping_tournament", "id": "1581101983752921118", "name": "Tournament Ping", "group": "notification" }
 	],
 	"categories": [
 		{
@@ -63,6 +63,8 @@
 			"name": "🎮 GAMEPLAY",
 			"channels": [
 				{ "key": "ch_lfg", "id": "1580713092508164187", "name": "looking-for-game", "type": "text", "topic": "Rủ bạn vào phòng: ghi minigame, giờ chơi và mã phòng." },
+				{ "key": "ch_minigames", "id": "1580713126821761084", "name": "minigames", "type": "text", "topic": "Chuyện chung về các minigame: mẹo, kỷ lục, so tài." },
+				{ "key": "ch_leaderboard", "id": "1580713146904088716", "name": "leaderboard", "type": "text", "topic": "Bảng xếp hạng UITERS do Đậu Đậu cập nhật." },
 				{ "key": "ch_pool", "name": "pool", "type": "text", "topic": "UIT 8-Ball Pool (bida): khoe cú đánh đẹp, hỏi mẹo." },
 				{ "key": "ch_pingpong", "name": "ping-pong", "type": "text", "topic": "Bóng bàn: hẹn đấu và chia sẻ kinh nghiệm." },
 				{ "key": "ch_badminton", "name": "badminton", "type": "text", "topic": "Cầu lông: hẹn đấu và chia sẻ kinh nghiệm." },
@@ -78,6 +80,7 @@
 			"id": "1580712681550250084",
 			"name": "🔊 VOICE CHANNELS",
 			"channels": [
+				{ "key": "ch_vc_lounge", "id": "1580712782221811753", "name": "Campus Lounge", "type": "voice" },
 				{ "key": "ch_vc_room_1", "id": "1580712794360385657", "name": "Gaming Room 1", "type": "voice" },
 				{ "key": "ch_vc_room_2", "id": "1580712805584076980", "name": "Gaming Room 2", "type": "voice" },
 				{ "key": "ch_vc_tournament", "name": "Tournament", "type": "voice" }
@@ -90,20 +93,23 @@
 			"channels": [
 				{
 					"key": "ch_bug_forum",
-					"name": "bug-reports",
+					"id": "1581316146286563540",
+					"name": "bao-loi",
 					"type": "forum",
 					"topic": "Mỗi lỗi một bài: thiết bị, trình duyệt, các bước gặp lỗi và ảnh chụp màn hình.",
-					"tags": ["Bida", "Bóng bàn", "Cầu lông", "Bóng đá", "Piano", "Campus", "UI/UX", "Multiplayer", "Performance", "Khác"],
-					"_note": "The server has a text #bug-reports (1580712923825836114). A text channel cannot become a forum: until an admin deletes it, this entry is a CONFLICT and no forum is created."
+					"tags": ["Bida", "Bóng bàn", "Cầu lông", "Bóng rổ", "Bóng đá", "Piano", "Lớp học", "Campus", "Khác", "Đã ghi nhận", "Đang sửa", "Đã xong", "Trùng"],
+					"_note": "An admin made this forum by hand (it replaced the text #bug-reports). The last four tags are the status of a report: an admin adds them with \"only moderators can apply\"; this tool only proposes the missing ones."
 				},
 				{
 					"key": "ch_feedback_forum",
-					"name": "suggestions",
+					"id": "1581317102613176382",
+					"name": "gop-y",
 					"type": "forum",
 					"topic": "Ý tưởng và góp ý cho UITERS: mỗi ý một bài nhé.",
-					"tags": ["Bida", "Bóng bàn", "Cầu lông", "Bóng đá", "Piano", "Campus", "UI/UX", "Multiplayer", "Performance", "Khác"],
-					"_note": "Same as ch_bug_forum, for the text #suggestions (1580712996353740930)."
+					"tags": ["Gameplay", "Minigame", "Giao diện", "Âm thanh", "Khác", "Đã ghi nhận", "Đang làm", "Đã xong", "Chưa làm"],
+					"_note": "As ch_bug_forum (it replaced the text #suggestions)."
 				},
+				{ "key": "ch_help", "id": "1580713037579427881", "name": "help", "type": "text", "topic": "Hỏi cách chơi, đăng nhập, liên kết Discord: mọi người và đội phát triển cùng trả lời." },
 				{
 					"key": "ch_playtest",
 					"name": "playtest",
@@ -142,19 +148,19 @@
 	"messages": {
 		"msg_welcome": {
 			"title": "Chào mừng bạn đến với UITERS! 🐼",
-			"description": "Mình là **Đậu Đậu**, linh vật panda của UIT và là người dẫn đường ở đây!\n\nUITERS SIMULATOR là game pixel-art về đời sống sinh viên UIT: dạo campus, gặp bạn bè, chơi bida, bóng bàn, cầu lông, piano và nhiều minigame khác ngay trên trình duyệt.\n\n1. Đọc **#rules** trước nhé.\n2. Xem **#how-to-play** để vào game.\n3. Chào mọi người ở **#introductions**: bạn tên gì, khóa nào, thích minigame nào?\n\nChúc bạn chơi vui! 🌱"
+			"description": "Mình là **Đậu Đậu**, linh vật panda của UIT và là người dẫn đường ở đây!\n\nUITERS SIMULATOR là game pixel-art về đời sống sinh viên UIT: dạo campus, gặp bạn bè, chơi bida, bóng bàn, cầu lông, piano và nhiều minigame khác ngay trên trình duyệt.\n\n1. Đọc {#ch_rules} trước nhé.\n2. Xem {#ch_guide} để vào game.\n3. Chào mọi người ở {#ch_intro}: bạn tên gì, khóa nào, thích minigame nào?\n\nChúc bạn chơi vui! 🌱"
 		},
 		"msg_rules": {
 			"title": "Nội quy cộng đồng UITERS 📜",
-			"description": "1. **Tôn trọng mọi người.** Không xúc phạm, phân biệt, quấy rối hay công kích cá nhân.\n2. **Không spam, không lừa đảo.** Không quảng cáo, không gửi link lạ hay \"Nitro miễn phí\".\n3. **Nội dung lành mạnh.** Không nội dung 18+, bạo lực hay vi phạm pháp luật.\n4. **Giữ thông tin cá nhân.** Không đăng MSSV, số điện thoại, mật khẩu của mình hay của người khác.\n5. **Đúng kênh đúng chuyện.** Báo lỗi ở #bug-reports, góp ý ở #suggestions, rủ chơi ở #looking-for-game.\n6. **Chơi đẹp.** Không gian lận, không lợi dụng lỗi game; thấy lỗi thì báo cho đội phát triển.\n7. **Nghe Moderator.** Có thắc mắc cứ nhắn Moderator, mọi người luôn sẵn lòng giúp.\n\nVi phạm có thể bị nhắc nhở, xóa tin nhắn hoặc hạn chế quyền chat. Cảm ơn bạn đã giữ UITERS thật vui! 🐼"
+			"description": "1. **Tôn trọng mọi người.** Không xúc phạm, phân biệt, quấy rối hay công kích cá nhân.\n2. **Không spam, không lừa đảo.** Không quảng cáo, không gửi link lạ hay \"Nitro miễn phí\".\n3. **Nội dung lành mạnh.** Không nội dung 18+, bạo lực hay vi phạm pháp luật.\n4. **Giữ thông tin cá nhân.** Không đăng MSSV, số điện thoại, mật khẩu của mình hay của người khác.\n5. **Đúng kênh đúng chuyện.** Báo lỗi ở {#ch_bug_forum}, góp ý ở {#ch_feedback_forum}, rủ chơi ở {#ch_lfg}.\n6. **Chơi đẹp.** Không gian lận, không lợi dụng lỗi game; thấy lỗi thì báo cho đội phát triển.\n7. **Nghe Moderator.** Có thắc mắc cứ nhắn Moderator, mọi người luôn sẵn lòng giúp.\n\nVi phạm có thể bị nhắc nhở, xóa tin nhắn hoặc hạn chế quyền chat. Cảm ơn bạn đã giữ UITERS thật vui! 🐼"
 		},
 		"msg_guide": {
 			"title": "Bắt đầu chơi UITERS 🎮",
-			"description": "**Vào game**\n1. Mở https://uiters.vinci-048.tech trên máy tính hoặc điện thoại.\n2. Đăng nhập bằng tài khoản Google.\n3. Vào phòng UIT chung, hoặc tạo phòng riêng rồi gửi mã cho bạn bè.\n\n**Tìm bạn chơi:** đăng ở #looking-for-game kèm minigame và giờ chơi.\n**Gặp lỗi:** mở một bài ở #bug-reports, ghi thiết bị, trình duyệt, các bước gặp lỗi và ảnh chụp màn hình.\n**Góp ý:** mỗi ý tưởng một bài ở #suggestions.\n\nĐậu Đậu chờ bạn ở Sân cờ nha! 🌱"
+			"description": "**Vào game**\n1. Mở https://uiters.vinci-048.tech trên máy tính hoặc điện thoại.\n2. Đăng nhập bằng tài khoản Google.\n3. Vào phòng UIT chung, hoặc tạo phòng riêng rồi gửi mã cho bạn bè.\n\n**Tìm bạn chơi:** đăng ở {#ch_lfg} kèm minigame và giờ chơi.\n**Huy hiệu Discord:** trong game mở Cài đặt → Liên kết, kết nối Discord rồi bấm **Bật** ở dòng Huy hiệu Discord để nhận vai trò theo năm học và Elo của bạn.\n**Cần giúp:** hỏi ở {#ch_help}.\n**Gặp lỗi:** mở một bài ở {#ch_bug_forum}, ghi thiết bị, trình duyệt, các bước gặp lỗi và ảnh chụp màn hình.\n**Góp ý:** mỗi ý tưởng một bài ở {#ch_feedback_forum}.\n\nĐậu Đậu chờ bạn ở Sân cờ nha! 🌱"
 		}
 	},
 	"onboarding": {
-		"_note": "Written once, only to a server without onboarding. On the UITERS server an admin then added #bug-reports, #suggestions, #help and the voice category to the default channels and turned it on (Server Settings, 2026-12-12).",
+		"_note": "Written once, only to a server without onboarding. On the UITERS server an admin then added the two forums, #help and the voice category to the default channels and turned it on in Server Settings.",
 		"mode": 0,
 		"enabled": false,
 		"default_channels": ["ch_welcome", "ch_rules", "ch_announcements", "ch_patch_notes", "ch_guide", "ch_general", "ch_intro", "ch_student", "ch_moments", "ch_lfg"],
@@ -259,7 +265,24 @@
 		"name": "Đậu Đậu",
 		"secret_file": "tools/discord/.webhook-patch-notes"
 	},
+	"patch_notes": {
+		"_note": "ping_role: the patch note mentions this one role (members pick it in onboarding); it needs the role's \"id\" pinned above or saved by an apply. publish: the note is also sent to the servers that follow the channel (needs DISCORD_BOT_TOKEN and Manage Messages for the bot in that channel).",
+		"ping_role": "role_ping_updates",
+		"publish": true
+	},
 	"events": [
+		{
+			"key": "ev_launch",
+			"name": "Đêm khai trương UITERS",
+			"description": "Buổi chơi chung đầu tiên của cộng đồng UITERS: vào game cùng đội phát triển, thử các minigame và rủ nhau đấu. Gặp nhau ở kênh thoại Campus Lounge nha! 🐼",
+			"channel": "ch_vc_lounge",
+			"weekday": "saturday",
+			"time": "20:00",
+			"duration_minutes": 120,
+			"time_zone": "Asia/Ho_Chi_Minh",
+			"repeat": "once",
+			"approved": false
+		},
 		{
 			"key": "ev_pool_weekly",
 			"name": "Giải bida hằng tuần",

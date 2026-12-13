@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Completes the UITERS Discord server from config.json. Dry-run by default: it only reads the server and prints what it
 // would do. Writes need a flag, and only create what is missing; nothing existing is renamed, moved, re-permissioned
-// or deleted. See README.md.
+// or deleted. The one edit it makes is to the bot's own seed messages, with --apply-messages. See README.md.
 //
 //   node tools/discord/setup.mjs                    dry-run: read the server, print the plan, change nothing
 //   node tools/discord/setup.mjs --apply            create missing roles, channels, onboarding, AutoMod, webhook
+//   node tools/discord/setup.mjs --apply-messages   post or edit the bot's own seed messages in existing channels
 //   node tools/discord/setup.mjs --apply-branding   set the bot's server nickname and avatar to Đậu Đậu
 //   node tools/discord/setup.mjs --apply-events     create the scheduled events marked "approved": true
 //   node tools/discord/setup.mjs --snapshot-only    save a snapshot of the server and stop
@@ -16,7 +17,7 @@ import { applyActions, readSaved, writeJson } from './lib/apply.mjs';
 import { validateConfig } from './lib/config.mjs';
 import { createRestClient, readOnly } from './lib/discord.mjs';
 import { loadEnvFile, setupEnv } from './lib/env.mjs';
-import { fetchState, snapshotOf } from './lib/fetch_state.mjs';
+import { fetchSeedMessages, fetchState, snapshotOf } from './lib/fetch_state.mjs';
 import { Logger, describeError } from './lib/log.mjs';
 import { invitePermissions } from './lib/permissions.mjs';
 import { buildPlan } from './lib/plan.mjs';
@@ -26,7 +27,7 @@ import { Redactor } from './lib/redact.mjs';
 export const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 export const REPO = resolve(TOOL_DIR, '../..');
 
-const USAGE = `usage: node tools/discord/setup.mjs [--apply] [--apply-branding] [--apply-events] [--snapshot-only] [--config <file>]
+const USAGE = `usage: node tools/discord/setup.mjs [--apply] [--apply-messages] [--apply-branding] [--apply-events] [--snapshot-only] [--config <file>]
 Without a flag nothing on the server changes. Invite permission integer: ${invitePermissions()}`;
 
 /**
@@ -42,6 +43,7 @@ export async function run(argv, deps = {}) {
 			args: argv,
 			options: {
 				apply: { type: 'boolean', default: false },
+				'apply-messages': { type: 'boolean', default: false },
 				'apply-branding': { type: 'boolean', default: false },
 				'apply-events': { type: 'boolean', default: false },
 				'snapshot-only': { type: 'boolean', default: false },
@@ -86,8 +88,8 @@ export async function run(argv, deps = {}) {
 		return logger.summary();
 	}
 
-	const gates = { apply: args.apply, branding: args['apply-branding'], events: args['apply-events'] };
-	const writes = gates.apply || gates.branding || gates.events;
+	const gates = { apply: args.apply, messages: args['apply-messages'], branding: args['apply-branding'], events: args['apply-events'] };
+	const writes = Object.values(gates).some(Boolean);
 	const raw = deps.client ?? (await createRestClient(token));
 	const client = writes && !args['snapshot-only'] ? raw : readOnly(raw);
 	const mode = args['snapshot-only'] ? 'snapshot only' : writes ? `APPLY (${Object.entries(gates).filter(([, on]) => on).map(([gate]) => gate).join(', ')})` : 'dry-run (no change will be made)';
@@ -104,6 +106,7 @@ export async function run(argv, deps = {}) {
 
 	const savePath = join(dirs.state, `${guildId}.json`);
 	const saved = readSaved(savePath);
+	await fetchSeedMessages(client, config, state, saved.ids);
 	let avatarCache = null;
 	const avatar = () => (avatarCache ??= avatarDataUri(readFileSync(join(repo, config.branding.avatar_source)), config.branding.avatar_scale));
 	const plan = buildPlan(config, state, saved, { now: deps.now ?? Date.now(), avatar });
@@ -140,7 +143,7 @@ export async function run(argv, deps = {}) {
 		await applyActions(plan.actions, gates, { client, logger, redactor, saved, savePath, existingIds: plan.existingIds, writeSecret });
 		for (const action of gated) logger.log('INFO', `not applied: ${action.label} (needs --${action.gate === 'apply' ? 'apply' : `apply-${action.gate}`})`);
 	} else if (plan.actions.length && !args['snapshot-only']) {
-		logger.log('INFO', `dry-run: nothing was changed. ${plan.actions.length} creation(s) planned; review them, then run with --apply (and --apply-branding / --apply-events for those parts)`);
+		logger.log('INFO', `dry-run: nothing was changed. ${plan.actions.length} change(s) planned; review them, then run with --apply (and --apply-messages / --apply-branding / --apply-events for those parts)`);
 	}
 	for (const step of plan.manual) logger.log('MANUAL', step);
 	return logger.summary();

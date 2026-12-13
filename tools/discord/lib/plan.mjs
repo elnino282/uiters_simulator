@@ -1,10 +1,12 @@
 // The planner: (config, server state, saved IDs) → findings and the CREATE actions to run, in dependency order.
-// Pure: no network, no files. It never plans a change to something that exists: those become PROPOSE findings.
+// Pure: no network, no files. It never plans a change to something that exists: those become PROPOSE findings. The one
+// exception is the bot's own seed message, which --apply-messages edits when its text differs from config (UPDATE).
 //
 // Matching, for every role, category and channel: (1) an "id" pinned in config, (2) the ID an earlier apply saved,
 // (3) the name (NFC, case-insensitive) with the right type and category. Exactly one fit → SKIP; none → CREATE;
 // anything else (wrong type, other category, several fits) → CONFLICT, and whatever depends on it is not created.
 import { AUTOMOD_CAPS, LIMITS, TYPES, WEEKDAYS } from './config.mjs';
+import { embedOf, mentionedKeys, sameEmbed } from './messages.mjs';
 import { DANGEROUS, NEEDED, P, bitsOf, everyoneCan, guildPermissions, has, highestPosition, namesOf } from './permissions.mjs';
 import { nextWeekly } from './time.mjs';
 
@@ -18,7 +20,7 @@ export const norm = (value) => String(value ?? '').normalize('NFC').trim().toLow
 
 /**
  * @param config   validated config.json
- * @param state    fetchState() result
+ * @param state    fetchState() result; with fetchSeedMessages() it also holds the bot's own messages (botMessages)
  * @param saved    the state file ({ ids, created, seeded, ... })
  * @param options  { now: ms, avatar: () => dataUri }
  * @returns { findings, actions, manual, onboardingProposal, existingIds }
@@ -289,32 +291,68 @@ export function buildPlan(config, state, saved, options = {}) {
 		}
 	}
 
-	// ---- Seed messages (only in channels this tool created) ------------------------------------------------------
-	const color = parseInt(config.branding.color.slice(1), 16);
+	// ---- Seed messages ---------------------------------------------------------------------------------------------
+	// A new channel gets its message with --apply. In a channel that exists, only the bot's own message is ever touched,
+	// and only with --apply-messages: edited when its text differs from config, posted when the bot has none there.
+	const nameOfKey = (key) => configChannelName(config, key);
+	const existingId = (key) => (refs.get(key)?.status === 'existing' ? refs.get(key).id : null);
 	for (const category of config.categories ?? []) {
 		for (const channel of category.channels ?? []) {
 			if (!channel.seed) continue;
 			const ref = refs.get(channel.key);
 			if (!ref || ref.status === 'blocked') continue;
-			if (saved.seeded?.[channel.key]) {
-				note('SKIP', `message ${channel.seed} in #${channel.name}: already posted`);
+			const message = config.messages[channel.seed];
+			const label = `message "${message.title}" in #${channel.name}`;
+			const body = (ids) => ({
+				embeds: [embedOf(message, config.branding, (key) => ids.get(key), nameOfKey)],
+				allowed_mentions: { parse: [] },
+			});
+			const post = (gate) => actions.push({
+				key: channel.key, gate, label: `message in #${channel.name}`, method: 'post', seed: true,
+				route: (ids) => `/channels/${ids.get(channel.key)}/messages`, body,
+			});
+			const mine = ref.status === 'existing' ? state.botMessages?.[ref.id] : undefined;
+			if (mine === null) continue; // unreadable: the WARNING above says why, nothing is planned blind
+			if (mine === undefined) {
+				// A new channel, or a caller that did not read the channel's messages: post once, in channels of this tool only.
+				if (saved.seeded?.[channel.key]) {
+					note('SKIP', `message ${channel.seed} in #${channel.name}: already posted`);
+					continue;
+				}
+				if (ref.status === 'existing' && !createdByTool.has(channel.key)) {
+					note('SKIP', `message ${channel.seed}: #${channel.name} was not created by this tool, nothing is posted there`);
+					continue;
+				}
+				if (lacks('messages', `message in #${channel.name}`)) continue;
+				note('CREATE', label);
+				post('apply');
 				continue;
 			}
-			if (ref.status === 'existing' && !createdByTool.has(channel.key)) {
-				note('SKIP', `message ${channel.seed}: #${channel.name} was not created by this tool, nothing is posted there`);
+			const posted = mine.find((candidate) => candidate.id === saved.seeded?.[channel.key])
+				?? mine.find((candidate) => candidate.embeds[0]?.title === message.title);
+			if (posted) {
+				// A mention of a channel that this run still has to create can only be resolved after it exists.
+				const pending = mentionedKeys(message.description).some((key) => refs.get(key)?.status === 'new');
+				if (!pending && sameEmbed(posted.embeds[0], embedOf(message, config.branding, existingId, nameOfKey))) {
+					note('SKIP', `${label}: up to date (${posted.id})`);
+					continue;
+				}
+				if (lacks('messages', `message in #${channel.name}`)) continue;
+				note('UPDATE', `${label}: the bot's own message differs from config (needs --apply-messages)`);
+				actions.push({
+					key: channel.key, gate: 'messages', label: `update message in #${channel.name}`, method: 'patch', seed: true,
+					route: () => `/channels/${ref.id}/messages/${posted.id}`, body,
+				});
 				continue;
 			}
 			if (lacks('messages', `message in #${channel.name}`)) continue;
-			const message = config.messages[channel.seed];
-			note('CREATE', `message "${message.title}" in #${channel.name}`);
-			actions.push({
-				key: channel.key, gate: 'apply', label: `message in #${channel.name}`, method: 'post', seed: true,
-				route: (ids) => `/channels/${ids.get(channel.key)}/messages`,
-				body: () => ({
-					embeds: [{ title: message.title, description: message.description, color, footer: { text: config.branding.footer } }],
-					allowed_mentions: { parse: [] },
-				}),
-			});
+			if (createdByTool.has(channel.key) && !saved.seeded?.[channel.key]) {
+				note('CREATE', label);
+				post('apply');
+			} else {
+				note('CREATE', `${label}: the bot has no message there (needs --apply-messages)`);
+				post('messages');
+			}
 		}
 	}
 

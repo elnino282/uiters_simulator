@@ -310,9 +310,12 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord" rồi duyệt deploy
-   đợt 2. Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 10 vai trò, onboarding 3 câu
-   (đủ 7 minigame) đang bật, Rules Screening, quyền cho Founder, Developer, Moderator. Còn lại: duyệt lịch sự kiện mẫu,
-   icon server và app. Dùng chân dung Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord (PD-107)
+   đợt 2. Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 16 vai trò, onboarding 3 câu
+   (đủ 7 minigame) đang bật, Rules Screening, quyền cho Founder, Developer, Moderator, forum `bao-loi` và `gop-y`.
+   Patch note nhắc role Game Updates và tự Publish (Đậu Đậu có quyền Manage Messages ở #changelog; cần
+   `tools/discord/.env` trên máy deploy). Còn lại, làm tay theo [COMMUNITY.md](COMMUNITY.md) mục 8: xác nhận app
+   UITERS SIMULATOR còn trong server, bài mẫu ghim ở `bao-loi`, duyệt lịch sự kiện mẫu, mời 1–2 Moderator. Dùng chân dung
+   Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord (PD-107)
    đã thiết lập xong trên server thật (khóa trên VPS, 5 giá trị và 6 vai trò có điều kiện trên app UITERS SIMULATOR);
    còn chơi thử mục "Huy hiệu Discord" trong PLAYTEST.md.
 10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
