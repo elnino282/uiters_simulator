@@ -31,7 +31,8 @@ SERVER_ONLY = (
     "scripts/net/server_piano.gd",
     "scripts/net/server_piano_duet.gd",
     "scripts/net/server_piano_mail.gd",
-    "scripts/net/server_pingpong_matches.gd",
+    "scripts/net/server_match_lobbies.gd",
+    "scripts/net/server_court_pair.gd",
     "scripts/net/server_pool_matches.gd",
 )
 # The Phase 01 layout export (4.7 MB of JSON): read only by the campus builders and editor tools, so the client packs leave

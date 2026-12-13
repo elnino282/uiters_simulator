@@ -1,12 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/pingpong_online_test.gd
 ## PD-114. Real WebSockets and a shell, two campus rooms, one private table.
-const A = NetPingpong.Action
+const A = NetMatchLobby.Action
 const COURT := &"loc_pingpong_toa_a_1"
 const FLOOR := &"level_toa_a_f2"
 const SETTINGS := "user://test_pingpong_online.cfg"
 var server: NetServer
-var matches: ServerPingpongMatches
+var matches: ServerMatchLobbies
 var shell: GameShell
 var flow: PingpongWiring
 var guest: Dictionary
@@ -14,23 +14,23 @@ var rival: Dictionary
 var clients: Array = []
 var host_id: int
 var guest_id: int
-var wire: NetPingpong
+var wire: NetMatchLobby
 var received: Dictionary = {}
 var now := [1700000000]
 
 
 func run_tests() -> void:
-	var url := PingpongLobby.match_link("https://game.test/game/?private=123#old", "K7F2QA")
-	check_eq(url, "https://game.test/game/#pingpong=K7F2QA", "Link strips other URL parameters")
-	check_eq(PingpongLobby.code_from_fragment("#pingpong=k7f2qa"), "K7F2QA", "Link fragment normalized")
+	var url := MatchLobby.match_link("https://game.test/game/?private=123#old", "K7F2QA")
+	check_eq(url, "https://game.test/game/#match=K7F2QA", "Link strips other URL parameters")
+	check_eq(MatchLobby.code_from_fragment("#pingpong=k7f2qa"), "K7F2QA", "Link fragment normalized")
 	for bad: String in ["#pingpong=01IOAB", "#pingpong=AAAAAA&next=bad", "#other=K7F2QA", "K7F2QA"]:
-		check(PingpongLobby.code_from_fragment(bad).is_empty(), "Ignore malformed link " + bad)
+		check(MatchLobby.code_from_fragment(bad).is_empty(), "Ignore malformed link " + bad)
 	server = NetTestSupport.start_server(self)
-	matches = server.match_hub.pingpong
+	matches = server.match_hub.lobbies
 	matches.clock = func() -> int: return now[0]
 	guest = await _connect("Guest", "Hải Nam", true)
 	guest_id = guest.net.api.get_unique_id()
-	wire = guest.lobby.get_node("Pingpong")
+	wire = guest.lobby.get_node("Matches")
 	wire.received.connect(func(kind: StringName, data: Dictionary) -> void: received[kind] = data)
 	rival = await _connect("Other", "Hải Đăng", false)
 	shell = (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
@@ -41,8 +41,8 @@ func run_tests() -> void:
 	check(await NetTestSupport.login_shell(self, shell, "Tuấn Anh"), "Host signs in")
 	(shell.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
 	flow = shell.minigames.pingpong
-	check(await _wait(func() -> bool: return flow.screen is PingpongLobby), "Share link waits for login")
-	var link := flow.screen as PingpongLobby
+	check(await _wait(func() -> bool: return shell.minigames.lobbies.screen is MatchLobby), "Share link waits for login")
+	var link := shell.minigames.lobbies.screen as MatchLobby
 	check_eq(link._field.text, "K7F2QA", "Confirm code from link before joining")
 	check(link.state.is_empty() and shell._match_link.is_empty(), "No automatic seat or repeated link")
 	_press("Quay lại")
@@ -87,18 +87,18 @@ func _wait(condition: Callable) -> bool:
 
 
 func _press(text: String) -> void:
-	for button: Button in flow.screen.find_children("*", "Button", true, false):
+	for button: Button in shell.minigames.lobbies.screen.find_children("*", "Button", true, false):
 		if button.text == text and not button.disabled:
 			button.pressed.emit()
 			return
 	check(false, "Missing button: " + text)
 
 
-func _create() -> PingpongLobby:
+func _create() -> MatchLobby:
 	check(flow.open(COURT), "Open menu")
 	check(not (flow.screen.get_node("%Friend1v1") as Button).disabled, "Online is unlocked")
 	(flow.screen.get_node("%Friend1v1") as Button).pressed.emit()
-	var page := flow.screen as PingpongLobby
+	var page := shell.minigames.lobbies.screen as MatchLobby
 	_press("Tạo trận riêng")
 	check(await _wait(func() -> bool: return not page.state.is_empty()), "Created private lobby")
 	return page
@@ -130,7 +130,7 @@ func _lobby() -> void:
 		if button.text == "Đang bận   ·   Hải Nam":
 			disabled = button.disabled
 	check(disabled, "Busy friend cannot be invited")
-	flow._request(A.INVITE, "", second)
+	shell.minigames.lobbies.request(A.INVITE, "", second)
 	check(await _wait(func() -> bool: return page._status.contains("đang bận")), "Server rechecks busy")
 	check(not received.has(&"invite"), "No invitation while busy")
 	wire.request(A.BUSY, "", 0)
@@ -158,14 +158,14 @@ func _lobby() -> void:
 	check(await _wait(func() -> bool: return received.has(&"revoke") and page._pending.is_empty()), "Starting another game revokes pending invite")
 	wire.request(A.BUSY, "", 0)
 	received.clear()
-	flow._request(A.INVITE, "", second)
+	shell.minigames.lobbies.request(A.INVITE, "", second)
 	check(await _wait(func() -> bool: return received.has(&"invite")), "Available again")
 	var inbox := MeetInbox.new()
-	inbox.receive_pingpong(received.invite)
+	inbox.receive_private_match(received.invite)
 	check_eq(inbox.next_card().match_code, page.state.code, "Card carries the right code")
 	wire.request(A.ACCEPT, received.invite.code)
 	check(await _wait(func() -> bool: return page.state.names.size() == 2 and received.has(&"revoke")), "Accepting joins and revokes")
-	inbox.revoke_pingpong(received.revoke.code)
+	inbox.revoke_private_match(received.revoke.code)
 	check(inbox.is_empty(), "Revoked invite drops")
 	_press("Mời ra")
 	check(await _wait(func() -> bool: return page.state.names.size() == 1 and received.has(&"closed")), "Guest removed")
@@ -173,7 +173,7 @@ func _lobby() -> void:
 	matches._limit.forget(first)
 	matches._limit.forget(second)
 	wire.request(A.JOIN, str(page.state.code).to_lower())
-	var other := rival.lobby.get_node("Pingpong") as NetPingpong
+	var other := rival.lobby.get_node("Matches") as NetMatchLobby
 	other.request(A.JOIN, page.state.code)
 	check(await _wait(func() -> bool: return page.state.names.size() == 2), "Concurrent join")
 	await ticks(8)
@@ -220,13 +220,13 @@ func _match() -> void:
 	check_eq(table.play.game.snapshot(), held, "Frozen on disconnect")
 	guest = await _connect("Return", "Hải Nam", false)
 	guest_id = guest.net.api.get_unique_id()
-	wire = guest.lobby.get_node("Pingpong")
+	wire = guest.lobby.get_node("Matches")
 	check(await _wait(func() -> bool: return table.peers[1] == guest_id), "Seat recovered in another campus room")
 	check(guest_id != old and table.play.countdown > 0, "Reconnect starts another countdown")
 	var previous := guest
 	guest = await _connect("Takeover", "Hải Nam", true)
 	guest_id = guest.net.api.get_unique_id()
-	wire = guest.lobby.get_node("Pingpong")
+	wire = guest.lobby.get_node("Matches")
 	check(await _wait(func() -> bool: return previous.net.taken_over and table.peers[1] == guest_id), "A new login replaces the old seat")
 	check_eq(table.play.game.snapshot(), held, "Session replacement keeps the whole match")
 	var account := server.login.account_of(host_id)
@@ -272,17 +272,17 @@ func _guest_ui() -> void:
 	var join := shell.menu_pages.friends.page.get_node("%JoinMatch") as Button
 	check(not join.disabled, "Join by code is enabled")
 	join.pressed.emit()
-	if not await _wait(func() -> bool: return flow.screen is PingpongLobby):
+	if not await _wait(func() -> bool: return shell.minigames.lobbies.screen is MatchLobby):
 		check(false, "Code entry from the friends page")
 		return
-	var page := flow.screen as PingpongLobby
+	var page := shell.minigames.lobbies.screen as MatchLobby
 	page.set_touch_enabled(true)
 	check(page._compose.enabled and page._field.size.y >= 44, "Touch code entry with compose bar")
 	page._field.text = table.code
 	_press("Vào trận")
 	check(await _wait(func() -> bool: return page.state.get("seat", -1) == 1), "Join from another room")
 	_press("Rời phòng chờ")
-	check(await _wait(func() -> bool: return table.peers.size() == 1 and not flow.is_open()), "Close returns guest to campus")
+	check(await _wait(func() -> bool: return table.peers.size() == 1 and shell.minigames.lobbies.screen == null and not flow.is_open()), "Close returns guest to campus")
 	wire.request(A.INVITE, "", server.login.account_of(host_id))
 	if not await _wait(func() -> bool: return shell.invite_card.mode == InviteCard.Mode.INVITE):
 		check(false, "Shell invitation received")
@@ -293,7 +293,7 @@ func _guest_ui() -> void:
 	wire.request(A.INVITE, "", server.login.account_of(host_id))
 	check(await _wait(func() -> bool: return shell.invite_card.mode == InviteCard.Mode.INVITE), "New invitation after decline")
 	(shell.invite_card.get_node("%Accept") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return flow.screen is PingpongLobby and not flow.screen.state.is_empty()), "Card opens remote lobby")
+	check(await _wait(func() -> bool: return shell.minigames.lobbies.screen is MatchLobby and not shell.minigames.lobbies.screen.state.is_empty()), "Card opens remote lobby")
 	wire.request(A.READY, "", 1)
 	_press("Sẵn sàng")
 	check(await _wait(func() -> bool: return table.ready == [true, true]), "Guest ready through the UI")
@@ -320,7 +320,7 @@ func _same_room() -> void:
 	var at := PingpongScoreGame.PLACES.areas[COURT].get_center()
 	check(await NetTestSupport.walk_on_server(self, server, host_id, at, FLOOR), "Host returned to table")
 	var page := await _create()
-	var other := rival.lobby.get_node("Pingpong") as NetPingpong
+	var other := rival.lobby.get_node("Matches") as NetMatchLobby
 	var inbox: Dictionary = {}
 	var receive := func(kind: StringName, data: Dictionary) -> void: inbox[kind] = data
 	other.received.connect(receive)
@@ -371,14 +371,14 @@ func _expiry_and_block() -> void:
 	check(await NetTestSupport.walk_on_server(self, server, host_id, at, FLOOR), "Still at original table")
 	var page := await _create()
 	var peer: int = rival.net.api.get_unique_id()
-	var other := rival.lobby.get_node("Pingpong") as NetPingpong
+	var other := rival.lobby.get_node("Matches") as NetMatchLobby
 	var calls := record(other.received)
 	var account := server.login.account_of(peer)
 	var owner := server.login.account_of(host_id)
 	server.accounts.add_friend_request(owner, account, now[0])
 	server.accounts.accept_friend(owner, account)
 	matches._invites.forget(owner)
-	flow._request(A.INVITE, "", account)
+	shell.minigames.lobbies.request(A.INVITE, "", account)
 	check(await _wait(func() -> bool: return not calls.is_empty()), "Private invitation delivered")
 	var table := matches.match_of(host_id)
 	check_eq(table.invitations.get(peer), now[0] + 120, "Invitation has a two minute limit")

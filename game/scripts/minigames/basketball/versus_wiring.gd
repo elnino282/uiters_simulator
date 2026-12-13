@@ -76,6 +76,7 @@ var player_look: Callable
 var settings: LocalSettings
 ## The chapters of Học chơi finished, when there are no settings.
 var _chapters_done: Array = []
+var lobbies: MatchLobbyWiring
 var _net: NetClient
 ## The joined room's match RPCs, or null.
 var _match: NetMatch
@@ -191,6 +192,11 @@ func open(court: StringName) -> void:
 	_guest = false
 	var menu := _show(MODE_MENU)
 	menu.call(&"set_online_enabled", is_online())
+	if is_online() and lobbies != null:
+		(menu as VersusModeMenu).enable_matches(true)
+		(menu as VersusModeMenu).matches_requested.connect(func() -> void:
+			leave_requested.emit()
+			lobbies.open(NetMatchLobby.BASKETBALL, court_id))
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", back_requested.emit)
 	menu.connect(&"tutorial_chosen", open_tutorial)
@@ -416,6 +422,8 @@ func _tell(what: StringName, args: Array = []) -> void:
 
 ## The server started the match (or put the player back into it, or lets it watch).
 func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
+	if info.get("paired", false) and not lobbies.accept_start(info):
+		return
 	_in_lobby = false
 	var back := bool(info.get("resumed", false))
 	if _leave_on_return:
@@ -452,6 +460,8 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 
 
 func _on_ended(result: Dictionary) -> void:
+	if result.get("paired", false):
+		lobbies.ended(result)
 	if _client == null:
 		return  # already left
 	if bool(result.get("cancelled", false)):
@@ -486,6 +496,10 @@ func _show_online_result(result: Dictionary) -> void:
 	var view := _show(RESULT)
 	view.call(&"show_result", summary)
 	view.call(&"show_faces", looks)
+	if result.get("paired", false):
+		lobbies.result(view as VersusResult, result)
+		view.connect(&"leave_requested", leave_requested.emit)
+		return
 	if bool(result.rated) and result.has("elo_after"):
 		view.call(&"show_elo", int(result.elo_before), int(result.elo_after), result.get("board", {}))
 	elif bool(result.rated) and not bool(result.get("saved", true)) and int(summary.my_team) >= 0:

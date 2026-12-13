@@ -434,6 +434,11 @@ text = "Elo đối kháng"
 layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
 
+[node name="EloBefore" type="Label" parent="Center/Card/Columns/EloColumn/EloBox/EloRows/EloLine"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineOnDark"
+
 [node name="EloChange" type="Label" parent="Center/Card/Columns/EloColumn/EloBox/EloRows/EloLine"]
 unique_name_in_owner = true
 layout_mode = 2

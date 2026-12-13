@@ -104,7 +104,7 @@
 - **Không làm:** 2v2, chuyền và alley-oop, hai người cùng máy, giải đấu, lưới vật lý.
 
 ## 4. Đối kháng
-Kiểu đấu: **Đấu NPC 1v1** (offline, 3 mức Dễ / Vừa / Khó) và **Bạn bè 1v1** (online, chỉ mở khi đã vào phòng mạng).
+Kiểu đấu: **Đấu NPC 1v1** (offline, 3 mức Dễ / Vừa / Khó) và **Đấu tại sân** hoặc **Giao hữu · Mã trận · BXH Elo** khi online.
 Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách chơi → trận → Kết quả. Có thêm **Học chơi** (mục 4.5).
 
 ### 4.1 Luật trận
@@ -124,7 +124,7 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
 - **Cú cuối:** đồng hồ về 0:00 mà cú ném hoặc cú úp đã bắt đầu thì trận chờ nó xong; bảng tỉ số ghi "Cú cuối".
 - **Bóng bật ra:** cú ném đã chạm vành hoặc bảng thì tranh được ngay và không tính là chặn. Chỉ khi bóng đang rơi trong
   lòng vành thì chưa ai được chạm.
-- Trận với NPC không tính Elo. Bạn bè 1v1 tính Elo (mục 4.6). Rời trận tính thua.
+- Trận với NPC không tính Elo. Đấu tại sân giữa hai người thật tính Elo (mục 4.6). Rời trận tính thua.
 - Online, trận với NPC được lưu là `versus_npc`; thẻ kết quả nói "Đang lưu…", rồi "Máy chủ đã nhận kết quả" khi server
   trả lời, hoặc "Chưa xác nhận lưu" sau 6 giây không có trả lời (trả lời đến muộn vẫn được tính); offline thì "Ngoại
   tuyến · kết quả không lưu".
@@ -276,7 +276,11 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
 - Kỹ thuật: `TutorialLesson`, `TutorialCourse`, `TutorialRules` (chấm, thuần), `TutorBot`; `MatchSim.stage_drill()` chỉ
   dùng offline. `tutorial_test` kiểm rằng phần mẫu của từng bài tự vượt qua bài đó, nên đổi luật mà bài hỏng thì test báo.
 
-### 4.6 Online (Bạn bè 1v1)
+### 4.6 Online 1v1
+
+- **Giao hữu · Mã trận · BXH Elo** mở trang tạo trận riêng, nhập mã, giao hữu tại sân và xem bảng Elo (PD-115).
+  Trận giao hữu cần hai người, không tính Elo, không có khán giả. Chủ trận có thể mời bạn xuyên phòng.
+  Cả hai chọn Đấu lại trong 60 giây để chơi tiếp. **Đấu tại sân** giữ các quy tắc bên dưới.
 - **Server quyết định** (PD-055): `ServerMatches` giữ một `ServerMatch` cho mỗi sân của mỗi phòng mạng, tick 60 Hz từ
   `NetServer`. `ServerMatch` (không node, không socket) có phòng chờ rồi chạy `MatchSim`; snapshot 20 Hz (mỗi 3 tick).
 - **Dây:** `NetMatch` là node con "Match" của mỗi `NetRoom`: RPC phòng chờ, xem, mời, `Intent` (có số thứ tự, gửi kèm 2
