@@ -1,18 +1,36 @@
 {
- "format": 1,
+ "format": 2,
  "subject": "net",
  "questions": [
   {
-   "id": "q_net_001",
+   "id": "q_net_008",
    "kind": "text",
-   "text": "HTTPS mặc định dùng cổng nào?",
+   "text": "Bạn gõ sai đường dẫn nộp bài và trình duyệt báo lỗi 404. Lỗi này nghĩa là gì?",
    "choices": [
-    "21",
-    "80",
-    "443",
-    "8080"
+    "Sai mật khẩu",
+    "Không tìm thấy trang",
+    "Máy bạn mất mạng",
+    "Trang đang chuyển hướng"
    ],
-   "answer": 2
+   "answer": 1,
+   "why": "404 là Not Found: máy chủ vẫn trả lời, nhưng không có trang đó.",
+   "category": "tech",
+   "difficulty": 1
+  },
+  {
+   "id": "q_net_009",
+   "kind": "text",
+   "text": "Thiết bị nào định tuyến gói tin giữa các mạng khác nhau?",
+   "choices": [
+    "Switch",
+    "Hub",
+    "Router",
+    "Repeater"
+   ],
+   "answer": 2,
+   "why": "Router chọn đường chuyển tiếp gói IP.",
+   "category": "tech",
+   "difficulty": 3
   },
   {
    "id": "q_net_002",
@@ -25,92 +43,9 @@
     "FTP"
    ],
    "answer": 1,
-   "why": "DNS giống danh bạ: tra tên miền ra địa chỉ IP."
-  },
-  {
-   "id": "q_net_003",
-   "kind": "text",
-   "text": "Mô hình tham chiếu OSI có bao nhiêu tầng?",
-   "choices": [
-    "4",
-    "5",
-    "7",
-    "9"
-   ],
-   "answer": 2
-  },
-  {
-   "id": "q_net_004",
-   "kind": "text",
-   "text": "Bắt tay ba bước (three-way handshake) là của giao thức nào?",
-   "choices": [
-    "UDP",
-    "TCP",
-    "ICMP",
-    "IP"
-   ],
-   "answer": 1
-  },
-  {
-   "id": "q_net_005",
-   "kind": "text",
-   "text": "Địa chỉ IPv4 dài bao nhiêu bit?",
-   "choices": [
-    "16",
-    "64",
-    "32",
-    "128"
-   ],
-   "answer": 2
-  },
-  {
-   "id": "q_net_006",
-   "kind": "text",
-   "text": "Giao thức nào cấp địa chỉ IP tự động cho máy trong mạng?",
-   "choices": [
-    "FTP",
-    "SMTP",
-    "ARP",
-    "DHCP"
-   ],
-   "answer": 3
-  },
-  {
-   "id": "q_net_007",
-   "kind": "text",
-   "text": "Giao thức tầng giao vận nào không thiết lập kết nối?",
-   "choices": [
-    "UDP",
-    "TCP",
-    "HTTP",
-    "TLS"
-   ],
-   "answer": 0
-  },
-  {
-   "id": "q_net_008",
-   "kind": "text",
-   "text": "Bạn gõ sai đường dẫn nộp bài và trình duyệt báo lỗi 404. Lỗi này nghĩa là gì?",
-   "choices": [
-    "Sai mật khẩu",
-    "Không tìm thấy trang",
-    "Máy bạn mất mạng",
-    "Trang đang chuyển hướng"
-   ],
-   "answer": 1,
-   "why": "404 là Not Found: máy chủ vẫn trả lời, nhưng không có trang đó."
-  },
-  {
-   "id": "q_net_009",
-   "kind": "text",
-   "text": "Thiết bị nào định tuyến gói tin giữa các mạng khác nhau?",
-   "choices": [
-    "Switch",
-    "Hub",
-    "Router",
-    "Repeater"
-   ],
-   "answer": 2
+   "why": "DNS giống danh bạ: tra tên miền ra địa chỉ IP.",
+   "category": "tech",
+   "difficulty": 5
   },
   {
    "id": "q_net_010",
@@ -122,7 +57,70 @@
     "Địa chỉ quảng bá",
     "Chính máy đang dùng"
    ],
-   "answer": 3
+   "answer": 3,
+   "why": "Đây là địa chỉ loopback.",
+   "category": "tech",
+   "difficulty": 5
+  },
+  {
+   "id": "q_net_001",
+   "kind": "text",
+   "text": "HTTPS mặc định dùng cổng nào?",
+   "choices": [
+    "21",
+    "80",
+    "443",
+    "8080"
+   ],
+   "answer": 2,
+   "why": "HTTPS mặc định dùng 443, HTTP dùng 80.",
+   "category": "tech",
+   "difficulty": 6
+  },
+  {
+   "id": "q_net_005",
+   "kind": "text",
+   "text": "Địa chỉ IPv4 dài bao nhiêu bit?",
+   "choices": [
+    "16",
+    "64",
+    "32",
+    "128"
+   ],
+   "answer": 2,
+   "why": "Bốn octet, mỗi octet tám bit.",
+   "category": "tech",
+   "difficulty": 7
+  },
+  {
+   "id": "q_net_003",
+   "kind": "text",
+   "text": "Mô hình tham chiếu OSI có bao nhiêu tầng?",
+   "choices": [
+    "4",
+    "5",
+    "7",
+    "9"
+   ],
+   "answer": 2,
+   "why": "OSI đi từ vật lý đến ứng dụng qua bảy tầng.",
+   "category": "tech",
+   "difficulty": 8
+  },
+  {
+   "id": "q_net_006",
+   "kind": "text",
+   "text": "Giao thức nào cấp địa chỉ IP tự động cho máy trong mạng?",
+   "choices": [
+    "FTP",
+    "SMTP",
+    "ARP",
+    "DHCP"
+   ],
+   "answer": 3,
+   "why": "DHCP cấp cấu hình mạng theo thời hạn.",
+   "category": "tech",
+   "difficulty": 8
   }
  ]
 }

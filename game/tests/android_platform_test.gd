@@ -174,9 +174,9 @@ func _test_title_and_settings_platform() -> void:
 	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	settings.apply_platform(true)
-	check(not (settings.get_node("Columns/Left/FullscreenRow") as CanvasItem).visible, "Android SettingsPage hides FullscreenRow")
+	check(not (settings.get_node("%Columns/Left/FullscreenRow") as CanvasItem).visible, "Android SettingsPage hides FullscreenRow")
 	settings.apply_platform(false)
-	check((settings.get_node("Columns/Left/FullscreenRow") as CanvasItem).visible, "Desktop SettingsPage keeps FullscreenRow")
+	check((settings.get_node("%Columns/Left/FullscreenRow") as CanvasItem).visible, "Desktop SettingsPage keeps FullscreenRow")
 	menu.get_parent().free()
 
 
@@ -425,7 +425,11 @@ func _test_shell_back_navigation() -> void:
 	check_eq(game.room_panel.offset_left, 26.0, "RoomPanel shifts right from 8 by safe-area left without accumulating")
 	check_eq(game.room_panel.offset_top, 14.0, "RoomPanel shifts down from 8 by safe-area top")
 	check_eq(game.room_panel.size.x, room_w, "RoomPanel preserves its width when shifted by safe-area")
-	check_eq(game.clock_panel.offset_right, -22.0, "ClockPanel shifts left from -8 by safe-area right")
+	var menu_button := game.touch_hud.get_node("%MenuBtn") as Control
+	var clock_right := -8.0 - menu_button.size.x - 6.0
+	check_eq(game.clock_panel.offset_right, clock_right - 14.0, "ClockPanel clears Menu and the right inset")
+	check_eq(menu_button.get_global_rect().position.x - game.clock_panel.get_global_rect().end.x,
+			6.0, "The clock stays six pixels clear of Menu under the notch")
 	check_eq(game.clock_panel.offset_top, 14.0, "ClockPanel shifts down by safe-area top")
 	check_eq(game.quest_hud.offset_left, 26.0, "QuestHud aligns horizontally with RoomPanel under safe-area")
 	check(game.quest_hud.offset_top >= game.room_panel.bottom(), "QuestHud stays below shifted RoomPanel")
@@ -475,7 +479,7 @@ func _test_shell_back_navigation() -> void:
 	check_eq([game.room_panel.offset_left, game.room_panel.offset_top, game.clock_panel.offset_right, game.clock_panel.offset_top,
 			game.invite_card.offset_right, game.invite_card.offset_top, game.clap_card.offset_top,
 			game.invite_badge.offset_right, game.invite_badge.offset_bottom],
-			[8.0, 8.0, -8.0, 8.0, -8.0, 76.0, 8.0, -8.0, -34.0], "GameShell restores original chip/card/badge offsets when safe area clears")
+			[8.0, 8.0, clock_right, 8.0, -8.0, 76.0, 8.0, -8.0, -34.0], "GameShell restores touch chip/card/badge offsets when safe area clears")
 
 	game.queue_free()
 	await ticks(1)
@@ -528,13 +532,14 @@ func _test_shell_touch_focus_reset() -> void:
 		toa_b_f1.player.global_position = stage_exit.global_position
 		await ticks(6)
 		check(interact_btn.accent, "InteractBtn highlights when focusing ExitStageCourt before level change")
-		check_eq(interact_btn.label_text, "O", "InteractBtn shows O for ExitStageCourt interact_alt")
+		check(interact_btn.label_text != "O" and interact_btn.action == &"interact_alt",
+				"InteractBtn keeps the alternate exit action with a touch label")
 
 	var toa_a := game.level_host.load_level(load("res://scenes/levels/toa_a/toa_a_f1.tscn") as PackedScene)
 	await ticks(4)
 	check(toa_a != null and toa_a.level_id == &"level_toa_a", "Loading Toa A switches level to level_toa_a")
 	check(not interact_btn.accent, "InteractBtn clears focus highlight after level transition when unfocused")
-	check_eq(interact_btn.label_text, "E", "InteractBtn resets label back to E after level transition")
+	check_eq(interact_btn.label_text, "Tương tác", "InteractBtn restores its touch label after leaving")
 
 	game.queue_free()
 	await ticks(2)

@@ -99,12 +99,12 @@ func _test_widgets() -> void:
 
 
 ## UI-01: a finger held on ← that slides onto → without lifting lets the first action go and presses the second;
-## lifting it lets both go. Thủ is in the group on the basketball pad; the action buttons are not.
+## lifting it lets both go. Action buttons such as Thủ and Nhảy take their own touches.
 func _test_slide_group() -> void:
 	var pads := {
-		"res://scenes/minigames/basketball/versus_touch_hud.tscn": [&"move_left", &"move_right", &"move_down"],
-		"res://scenes/minigames/head_football/football_touch_hud.tscn": [&"hf_p1_left", &"hf_p1_right", &""],
-		"res://scenes/minigames/badminton/badminton_touch_hud.tscn": [&"bd_left", &"bd_right", &""],
+		"res://scenes/minigames/basketball/versus_touch_hud.tscn": [&"move_left", &"move_right"],
+		"res://scenes/minigames/head_football/football_touch_hud.tscn": [&"hf_p1_left", &"hf_p1_right"],
+		"res://scenes/minigames/badminton/badminton_touch_hud.tscn": [&"bd_left", &"bd_right"],
 	}
 	for path: String in pads:
 		var actions: Array = pads[path]
@@ -129,17 +129,16 @@ func _test_slide_group() -> void:
 		check(not Input.is_action_pressed(actions[0]) and Input.is_action_pressed(actions[1]),
 				"%s: sliding onto → lets %s go and presses %s in one frame" % [hud.name, actions[0], actions[1]])
 		check(not left.is_pressed() and right.is_pressed(), "%s: → shows pressed, ← does not" % hud.name)
-		if actions[2] != &"":
+		if hud is VersusTouchHud:
 			drag.position = at.call(hud.get_node("%DownBtn"))
 			Input.parse_input_event(drag)
 			await ticks(1)
-			check(not Input.is_action_pressed(actions[1]) and Input.is_action_pressed(actions[2]),
-					"%s: sliding on to Thủ presses %s" % [hud.name, actions[2]])
+			check(Input.is_action_pressed(actions[1]) and not Input.is_action_pressed(&"move_down"),
+					"VersusTouchHud: dragging from the direction pad onto Thủ keeps the direction held")
 		drag.position = at.call(hud.get_node("%JumpBtn"))
 		Input.parse_input_event(drag)
 		await ticks(1)
-		var held: StringName = actions[2] if actions[2] != &"" else actions[1]
-		check(Input.is_action_pressed(held) and not (hud.get_node("%JumpBtn") as TouchActionButton).is_pressed(),
+		check(Input.is_action_pressed(actions[1]) and not (hud.get_node("%JumpBtn") as TouchActionButton).is_pressed(),
 				"%s: off the group the last button stays held; Nhảy is not in the group" % hud.name)
 		var up := InputEventScreenTouch.new()
 		up.index = 0
@@ -149,7 +148,7 @@ func _test_slide_group() -> void:
 		await ticks(1)
 		var any_held := false
 		for action: StringName in actions:
-			any_held = any_held or (action != &"" and Input.is_action_pressed(action))
+			any_held = any_held or Input.is_action_pressed(action)
 		check(not any_held and not left.is_pressed() and not right.is_pressed(), "%s: lifting the finger lets every action go" % hud.name)
 		hud.queue_free()
 		await ticks(1)
@@ -165,6 +164,15 @@ func _test_shell_integration() -> void:
 	await ticks(3)
 	check(game.touch_hud.visible, "CampusTouchHud is visible when touch_mode is ON and exploring")
 	check(not game.key_hints.visible, "KeyHints is hidden while CampusTouchHud is active")
+	game.apply_safe_area({"left": 12.0, "top": 6.0, "right": 24.0, "bottom": 8.0})
+	await ticks(1)
+	var menu_rect := (game.touch_hud.get_node("%MenuBtn") as Control).get_global_rect()
+	check(game.clock_panel.get_global_rect().end.x < menu_rect.position.x, "The clock stays beside Menu inside the safe area")
+	var move_hint := game.touch_hud.get_node("%MoveHint") as Control
+	check(move_hint.is_visible_in_tree() and move_hint.size.y <= 22.0, "The first touch movement hint fits on one line")
+	for step: int in 34:
+		game.hud._on_player_motion(Vector2.RIGHT, Vector2.RIGHT * Engine.physics_ticks_per_second)
+	check(not move_hint.visible, "The touch movement hint clears once the player has walked")
 	game.gameplay.modes.request(ModeController.Mode.MENU)
 	game._refresh_bottom_hud()
 	await ticks(1)

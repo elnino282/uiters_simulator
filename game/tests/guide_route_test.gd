@@ -34,6 +34,7 @@ func run_tests() -> void:
 	await _test_route_wiring()
 	for stand in STANDS:
 		await _test_bot_follows_arrow(stand)
+	await _test_approach_from_the_side()
 	_release_keys()
 	game.queue_free()
 	await ticks(1)
@@ -106,6 +107,38 @@ func _test_bot_follows_arrow(stand: Vector2) -> void:
 			% [stand, LIMIT_SECONDS, reached_at / float(FPS), player.global_position.round()])
 	check(stuck_at == Vector2.INF, "From %s: never stuck for more than %.0f s (stuck at %s)" % [stand, STUCK_SECONDS, stuck_at])
 	check_eq(pointer.passed, pointer.route.size(), "From %s: every waypoint was passed on the way" % stand)
+
+
+func _test_approach_from_the_side() -> void:
+	var pointer := gameplay.objective_pointer
+	var door := game.level_host.facade().exit_to(&"level_toa_a")
+	for side: float in [-1.0, 1.0]:
+		pointer.set_route([] as Array[Node2D])
+		gameplay.player.global_position = door.global_position + Vector2(90 * side, 270)
+		gameplay.guidance.refresh()
+		check(pointer.aim() == pointer.route.back(), "A wide approach past the plaza points up to the steps")
+		for offset: Vector2 in [Vector2(85, 20), Vector2(54, 50), Vector2(110, 42)]:
+			pointer.set_route([] as Array[Node2D])
+			gameplay.player.global_position = door.global_position + Vector2(side * offset.x, offset.y)
+			gameplay.guidance.refresh()
+			check(pointer.aim() == door, "Past the steps at %s the arrow never points back down" % gameplay.player.global_position)
+		gameplay.player.global_position = door.global_position + Vector2(55.0 * side, 85.0)
+		pointer.set_route([] as Array[Node2D])
+		gameplay.guidance.refresh()
+		check(pointer.aim() == pointer.route.back(), "Below the steps, the far approach still uses the waypoint")
+		gameplay.player.global_position = door.global_position + Vector2(55.0 * side, 16.0)
+		await ticks(3)
+		check(pointer.aim() == door and pointer.passed == pointer.route.size(), "A side approach near the door skips the waypoint behind the player")
+		gameplay.player.global_position += Vector2(0, 30)
+		await ticks(2)
+		check(pointer.aim() == door, "A step back does not turn guidance towards the stairs again")
+		for frame in 180:
+			if gameplay.detector.focus == door:
+				break
+			_hold(_shown_direction(pointer))
+			await ticks(1)
+		_release_keys()
+		check(gameplay.detector.focus == door, "The final guidance reaches the Tòa A entrance prompt from either side")
 
 
 ## The way the guidance shows on screen, in the 8 directions a keyboard can hold: the edge arrow, or from the screen

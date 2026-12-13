@@ -32,6 +32,10 @@ func display_key() -> String:
 	return key_label if not key_label.is_empty() else "E"
 
 
+func shows_hint() -> bool:
+	return show_hint
+
+
 func _ready() -> void:
 	collision_layer = INTERACTION_LAYER
 	collision_mask = 0

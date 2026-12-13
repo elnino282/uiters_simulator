@@ -6,20 +6,19 @@ extends Control
 ## the AnimationPlayer's animations are built from it.
 ## Web: this screen is the continuation of the page's loading screen (web/shell.html), which shows the same logo at
 ## the same place and lets it resolve from blocks with the download. So here the logo is already whole, and since the
-## browser plays no sound before a press, "Nhấn để bắt đầu" blinks where the slogan will be. A desktop build has no
-## loading page: the logo resolves here, and no press is needed.
+## browser plays no sound before a press, "Nhấn để bắt đầu" blinks where the slogan will be. Android also starts
+## with the complete logo after its launch screen. The logo resolves here on desktop.
 ## The press is also the title's Bắt đầu (ONB-02, owner 2026-12-11): the intro ends in the game, not on the title. The
-## whole slogan plays on the device's first start only (SEEN_KEY in LocalSettings); later the press goes straight
-## into the game. On a desktop build, which needs no press, a click or ui_accept during the intro goes into the game
-## too, ui_cancel (and Back) skips to the title, an intro nobody pressed in ends on the title, and later starts open on it.
+## slogan plays on the first start on Web and desktop (SEEN_KEY in LocalSettings). Android plays it once per process.
+## A later Web press goes straight into the game. On a native build a click or ui_accept during the intro goes into
+## the game too, ui_cancel (and Back) skips to the title, and an intro nobody pressed in ends on the title.
+## Later desktop launches open on the title.
 ## The title screen is not changed: it is loaded here and added under TitleHost, so the music this scene owns plays
 ## on over it without an autoload. Bắt đầu on the title takes the music down; the title then changes the scene and
 ## this one goes with it. Coming back in the same run (Đăng xuất) skips the press and the intro.
-## Before it plays, the splash loads the title and the game shell, so that neither Bắt đầu nor the end of the intro
-## stops for a load, and while it plays it opens one short connection to the game server to wake the route up; the
-## real connection is still NetClient's. The loads are plain load() calls in _ready, before the first frame: on the
-## Web the page's loading screen is still up then. ResourceLoader's threaded load was tried and dropped: loading the
-## shell's scripts on a thread failed to resolve their classes ("Could not resolve external class member").
+## Web and desktop load the title and the game shell before the intro. Android loads each scene when entering it
+## so the logo and voice can start while the heavier scenes are still unloaded. The splash also opens a short
+## connection to wake up the server route; NetClient owns the real connection.
 
 signal intro_started(animation: StringName)
 signal title_shown
@@ -30,7 +29,7 @@ enum State { WAIT_PAGE, PRESS, INTRO, TITLE, GAME }
 
 const WINDOW_TITLE := "UITERS"
 const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
-## The whole intro (desktop), and the same without the logo's blocks (Web, where the loading page showed them).
+## Full desktop intro and the voice-led intro after a Web or Android launch screen.
 const INTRO := &"intro"
 const INTRO_WEB := &"intro_web"
 const LIBRARY := &"boot"
@@ -41,7 +40,7 @@ const PAGE_DONE_JS := "(window.uitersOpening === undefined || window.uitersOpeni
 const SHUTTER_STEP := 20.0
 ## Seconds the prompt is shown, then hidden, while it waits for the press.
 const PROMPT_BLINK := 0.6
-## Set in LocalSettings once the intro has started on this device: later starts skip the slogan (ONB-02).
+## Set on Web and desktop once the intro has started on this device (ONB-02).
 const SEEN_SECTION := "boot"
 const SEEN_KEY := "intro_seen"
 
@@ -51,13 +50,15 @@ static var intro_played: bool = false
 @export var config: BootSplashConfig
 ## Where the saved volumes are (tests use their own file).
 @export var settings_path: String = LocalSettings.DEFAULT_PATH
-## Off: the title is loaded when the intro ends and the shell when the title asks for it (tests).
+## Off: the title and shell load on entry as on Android (tests).
 @export var preload_scenes: bool = true
 ## Off: game_requested is only emitted; the scene stays (tests).
 @export var handle_navigation: bool = true
 
 ## A Web build waits for a press before any sound (tests set it).
 var is_web: bool = OS.has_feature("web")
+## Android plays the intro on each fresh launch (tests set it).
+var is_android: bool = MobilePlatform.is_android()
 ## Tells whether the page's loading screen is gone; _ready sets page_opening_done unless a test gave its own.
 var opening_done: Callable
 ## The server to probe; empty probes nothing. Set from NetConfig in _ready unless a test set it first.
@@ -124,7 +125,7 @@ func _ready() -> void:
 	logo_block = 0
 	shutter = 1.0
 	_build_animations()
-	if preload_scenes:
+	if preload_scenes and not is_android:
 		for path: String in [TITLE_SCENE, TitleScreen.GAME_SCENE]:
 			_preloaded[path] = load(path) as PackedScene
 	if not opening_done.is_valid():
@@ -137,7 +138,7 @@ func _ready() -> void:
 		_finish()
 	elif is_web:
 		logo_block = 1
-	elif intro_seen():
+	elif not is_android and intro_seen():
 		_finish()
 	else:
 		begin_intro()
@@ -184,14 +185,18 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 
-## Starts the intro: with the logo's blocks on a desktop build, from the voice on the Web.
+## Starts the intro with a full logo when the launch screen showed it already.
 func begin_intro() -> void:
 	if state == State.INTRO or state == State.TITLE:
 		return
 	state = State.INTRO
 	_prompt.hide()
-	LocalSettings.new(settings_path).set_value(SEEN_SECTION, SEEN_KEY, true)
-	var animation := INTRO_WEB if is_web else INTRO
+	if not is_android:
+		LocalSettings.new(settings_path).set_value(SEEN_SECTION, SEEN_KEY, true)
+	var show_complete_logo := is_web or is_android
+	if show_complete_logo:
+		logo_block = 1
+	var animation := INTRO_WEB if show_complete_logo else INTRO
 	_player.play(LIBRARY + &"/" + animation)
 	intro_started.emit(animation)
 
@@ -243,12 +248,13 @@ static func _is_press(event: InputEvent) -> bool:
 ## the voice, the slogan's parts, the music and the end.
 func _build_animations() -> void:
 	var library := AnimationLibrary.new()
-	library.add_animation(INTRO, _build(config.logo_blocks))
-	library.add_animation(INTRO_WEB, _build(PackedInt32Array()))
+	library.add_animation(INTRO, _build(config.logo_blocks, config.logo_hold_seconds))
+	var complete_logo_hold := 0.0 if is_android else config.logo_hold_seconds
+	library.add_animation(INTRO_WEB, _build(PackedInt32Array(), complete_logo_hold))
 	_player.add_animation_library(LIBRARY, library)
 
 
-func _build(blocks: PackedInt32Array) -> Animation:
+func _build(blocks: PackedInt32Array, logo_hold_seconds: float) -> Animation:
 	var animation := Animation.new()
 	var here := NodePath(".")
 	var time := 0.0
@@ -259,7 +265,7 @@ func _build(blocks: PackedInt32Array) -> Animation:
 		for block in blocks:
 			animation.track_insert_key(logo_track, time, block)
 			time += config.logo_step_seconds
-	time += config.logo_hold_seconds
+	time += logo_hold_seconds
 	# A track of its own: the slogan's first part has the same time, and a track holds one key per time.
 	var voice_track := animation.add_track(Animation.TYPE_METHOD)
 	animation.track_set_path(voice_track, here)
@@ -333,6 +339,14 @@ func _enter_game() -> void:
 	_prompt.hide()
 	game_requested.emit()
 	if handle_navigation:
+		if is_android:
+			shutter = 1.0
+			logo_block = 1
+			_slogan.visible_characters = 0
+			_prompt.text = "Đang tải game…"
+			_prompt.show()
+			await get_tree().process_frame
+			await get_tree().process_frame
 		TitleScreen.enter_game(get_tree())
 
 

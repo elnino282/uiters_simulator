@@ -45,20 +45,32 @@ func _test_versus_touch() -> void:
 
 	# Touching KickBtn sets hf_p1_kick.
 	var kick_btn := touch_hud.get_node("%KickBtn") as TouchActionButton
+	var jump_btn := touch_hud.get_node("%JumpBtn") as TouchActionButton
+	var left_btn := touch_hud.get_node("%LeftBtn") as TouchActionButton
+	var right_btn := touch_hud.get_node("%RightBtn") as TouchActionButton
+	var jump_rect := jump_btn.get_global_rect()
+	check(jump_rect.end.y <= left_btn.get_global_rect().position.y
+			and jump_rect.get_center().x < right_btn.get_global_rect().get_center().x,
+			"Football jump sits above the left movement controls")
+	check(jump_btn.skin_texture != null and jump_btn.skin_caption_size == 0, "Football jump uses the arrow alone")
+	check(kick_btn.skin_texture != null and kick_btn.skin_caption_size > 0, "Football kick uses the supplied art and a live caption")
 	var center := kick_btn.get_global_rect().get_center()
 	var touch_down := InputEventScreenTouch.new()
 	touch_down.index = 0
 	touch_down.pressed = true
 	touch_down.position = center
 	Input.parse_input_event(touch_down)
+	_touch(jump_rect.get_center(), true, 1)
 	await ticks(1)
 	check(kick_btn.is_pressed(), "KickBtn presses on touch")
 	check(Input.is_action_pressed(&"hf_p1_kick"), "KickBtn drives hf_p1_kick")
+	check(Input.is_action_pressed(&"hf_p1_jump"), "A second finger can jump while kicking")
 	var touch_up := InputEventScreenTouch.new()
 	touch_up.index = 0
 	touch_up.pressed = false
 	touch_up.position = center
 	Input.parse_input_event(touch_up)
+	_touch(jump_rect.get_center(), false, 1)
 	await ticks(1)
 	check(not kick_btn.is_pressed(), "KickBtn releases on touch up")
 
@@ -67,9 +79,13 @@ func _test_versus_touch() -> void:
 	screen.sim.players[0].super_available = false
 	screen._refresh_touch_hud()
 	check(not super_btn.accent, "SuperBtn unlit when super not available")
+	check_eq(super_btn.skin_texture, touch_hud.super_unready_texture, "SuperBtn uses grey art when unavailable")
 	screen.sim.players[0].super_available = true
 	screen._refresh_touch_hud()
 	check(super_btn.accent, "SuperBtn lit when super available")
+	check(super_btn.skin_texture != null and super_btn.skin_texture != touch_hud.super_unready_texture,
+			"SuperBtn switches to the colored ball when available")
+	check(not super_btn.get_global_rect().intersects(kick_btn.get_global_rect()), "Kick and super targets do not overlap")
 
 	# Cách chơi from the pause shows the touch controls too (it showed the keys, 2026-12-02).
 	screen._open_how_to()
@@ -158,7 +174,7 @@ func _test_tutorial_touch() -> void:
 	for item: TutorialLesson in FootballTutorial.COURSE.lessons:
 		if item.instruction.contains("bấm ") or item.instruction.contains("(W)"):
 			check(not item.touch_instruction.is_empty(), "Course lesson %s defines touch_instruction" % item.id)
-	check_eq(FootballTutorial._touch_hint("Bấm I khi bóng nằm yên trước chân"), "Bấm nút Siêu khi bóng nằm yên trước chân", "Super hint adapts cleanly on touch")
+	check_eq(FootballTutorial._touch_hint("Bấm I khi bóng nằm yên trước chân"), "Chạm Siêu sút khi bóng nằm yên trước chân", "Super hint matches the button caption")
 	for item: TutorialLesson in FootballTutorial.COURSE.lessons:
 		var touch_hint := FootballTutorial._touch_hint(item.hint)
 		check(not touch_hint.contains("bấm J") and not touch_hint.contains("Bấm I"), "Course lesson %s hint names no key on touch" % item.id)
@@ -197,9 +213,9 @@ func _test_first_shot_touch() -> void:
 	await ticks(1)
 
 
-func _touch(at: Vector2, pressed: bool) -> void:
+func _touch(at: Vector2, pressed: bool, index: int = 0) -> void:
 	var event := InputEventScreenTouch.new()
-	event.index = 0
+	event.index = index
 	event.pressed = pressed
 	event.position = at
 	Input.parse_input_event(event)

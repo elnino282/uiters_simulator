@@ -24,6 +24,7 @@ const ACTIONS: Array[StringName] = [&"pn_lane_1", &"pn_lane_2", &"pn_lane_3", &"
 const KEY_CAPS: PackedStringArray = ["S", "D", "F", "J", "K"]
 const NOTE_NAMES: PackedStringArray = ["Đô", "Rê", "Mi", "Sol", "La"]
 const FREE_NOTE := "Vòng đệm tự chạy. Bấm phím nào cũng hợp, không tính điểm."
+const FREE_NOTE_TOUCH := "Vòng đệm tự chạy. Chạm các ô Đô, Rê, Mi, Sol, La để đàn tự do."
 const RECORDING_FORMAT := "Đang ghi: còn %d giây"
 const PLAYING_NOTE := "Đang phát giai điệu…"
 const EMPTY_NOTE := "Chưa có nốt nào. Bấm Ghi rồi đàn vài nốt."
@@ -118,10 +119,18 @@ func is_running() -> bool:
 	return _clock.running
 
 
-## Hides the key caps and the Esc hint on touch screens.
+## Shows instructions and actions sized for the active controls.
 func set_touch_enabled(on: bool) -> void:
+	if _touch_enabled == on:
+		return
 	_touch_enabled = on
 	(%Hints as Control).visible = not on
+	for button: Button in [%Record, %Listen, %Send, %Mail, %Back]:
+		TouchUi.apply_min_height(button, on, 50.0)
+	if take_state == Take.NONE and not is_letter and take.is_empty():
+		var note := %Note as Label
+		if note.text in [FREE_NOTE, FREE_NOTE_TOUCH]:
+			show_note(FREE_NOTE_TOUCH if on else FREE_NOTE)
 	_pads.queue_redraw()
 
 
@@ -209,7 +218,8 @@ func _refresh() -> void:
 	elif is_letter:
 		show_note(LETTER_NOTE)
 	elif take_state == Take.NONE:
-		show_note(FREE_NOTE if take.is_empty() else TAKE_FORMAT % (take.size() / 2))
+		var free_note := FREE_NOTE_TOUCH if _touch_enabled else FREE_NOTE
+		show_note(free_note if take.is_empty() else TAKE_FORMAT % (take.size() / 2))
 	_pads.queue_redraw()
 
 

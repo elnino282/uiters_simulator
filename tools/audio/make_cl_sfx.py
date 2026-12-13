@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Synthesised sounds for the classroom (PD-067, CLASSROOM.md §9; audit AUD-01, same approach as make_ui_sfx.py).
 
-Writes one mono 16-bit WAV per cue to game/assets/audio/classroom/: the projector switching on when a lesson starts,
-the tick of the last three seconds, "ting" for a right answer and "bụp" for a wrong one. No recording, no third-party
-sample and nothing taken from another game: every sound is computed here from sines and seeded noise with the
-helpers of make_bb_sfx.py, so the files are the project's own work.
+Writes one mono 16-bit WAV per cue to game/assets/audio/classroom/: the tick of the last three seconds, "ting" for a
+right answer, "bụp" for a wrong one and the applause of the top step (the music is make_cl_music.py's). No recording,
+no third-party sample and nothing taken from another game: every sound is computed here from sines and seeded noise
+with the helpers of make_bb_sfx.py, so the files are the project's own work.
 
     python tools/audio/make_cl_sfx.py            # rebuild the sounds
     python tools/audio/make_cl_sfx.py --check    # fail if a sound on disk is stale
@@ -24,18 +24,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_bb_sfx as bb  # noqa: E402
 
 OUT_DIR = bb.ROOT / "game" / "assets" / "audio" / "classroom"
-
-
-def projector() -> np.ndarray:
-    """The projector switches on: a switch's click, then its fan spins up under a low mains hum."""
-    t = bb.times(1.1)
-    rng = np.random.default_rng(41)
-    click = np.sin(2.0 * np.pi * 1400.0 * t) * np.exp(-t / 0.006)
-    spin = 1.0 - np.exp(-t / 0.35)
-    fan = bb.band(rng.standard_normal(t.size), 40, 6) * spin * 0.5
-    whirr = np.sin(bb.sweep(90.0, 240.0, t)) * spin * 0.35
-    hum = (np.sin(2.0 * np.pi * 100.0 * t) + 0.4 * np.sin(2.0 * np.pi * 200.0 * t)) * spin * 0.15
-    return bb.normal(bb.fade(click + fan + whirr + hum, 0.001, 0.35), 0.4)
 
 
 def tick() -> np.ndarray:
@@ -65,8 +53,17 @@ def bup() -> np.ndarray:
     return bb.normal(bb.fade(body + puff * 0.6, 0.002, 0.03), 0.48)
 
 
+def applause() -> np.ndarray:
+    t = bb.times(1.7)
+    rng = np.random.default_rng(111)
+    env = np.zeros_like(t)
+    for start in rng.uniform(0, 1.45, 130):
+        env += np.exp(-90 * np.abs(t - start)) * rng.uniform(0.3, 1)
+    return bb.normal(bb.fade(bb.band(rng.standard_normal(t.size), 28, 5) * env, 0.06, 0.28), 0.42)
+
+
 CUES = {
-    "projector": projector,
+    "applause": applause,
     "tick": tick,
     "ting": ting,
     "bup": bup,

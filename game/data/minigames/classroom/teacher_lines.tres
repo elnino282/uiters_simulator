@@ -1,18 +1,20 @@
 [gd_resource type="Resource" script_class="TeacherLines" format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/classroom/core/teacher_lines.gd" id="1_lines"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_lecturer_bien_mc_default_v01.png" id="b_default"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_lecturer_bien_mc_thinking_v01.png" id="b_thinking"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_lecturer_bien_mc_happy_v01.png" id="b_happy"]
+[ext_resource type="Texture2D" path="res://assets/npc/portraits/npc_lecturer_bien_mc_sorry_v01.png" id="b_sorry"]
 
 [resource]
 script = ExtResource("1_lines")
-speaker = "Thầy Toàn"
-open = PackedStringArray("Cả lớp ổn định, mình bắt đầu nhé.", "Hôm nay kiểm tra nhanh, ai cũng có phần.", "Cất điện thoại đi các em, vào bài thôi.")
-streak = PackedStringArray("%s hôm nay ăn gì mà giỏi vậy?", "%s đúng ba câu liền, cả lớp nhìn mà học.", "Thầy thấy %s có học bài đó nha.")
-all_wrong = PackedStringArray("Cả lớp sai hết. Thầy buồn nhẹ.", "Câu này thầy giảng tuần trước rồi mà.", "Không ai đúng? Về xem lại bài nhé.")
-all_right = PackedStringArray("Cả lớp đúng hết, thầy mát lòng.", "Dễ quá phải không? Câu sau khó hơn.", "Đúng cả lớp. Lớp này được đó.")
-golden = PackedStringArray("Câu vàng đây: đúng nhân ba, sai trừ điểm.", "Chú ý, câu này là câu vàng.", "Câu vàng. Ai chắc hãy trả lời.")
-no_hands = PackedStringArray("Không ai à? Vậy thầy đọc đáp án.", "Im lặng là vàng, nhưng không có điểm.", "Không ai giơ tay, thầy tự trả lời vậy.")
-roll_call = PackedStringArray("Điểm danh bất chợt! Ai có mặt nói Có.", "Thầy điểm danh một chút nhé.")
-roll_call_miss = PackedStringArray("%s vắng à? Trừ điểm chuyên cần.", "%s đâu rồi? Ngủ gật hả em?", "Thầy ghi %s vắng nhé.")
-close = PackedStringArray("Hết giờ. Về nhớ ôn bài nhé.", "Buổi nay tới đây, hẹn cả lớp buổi sau.", "Cả lớp nghỉ, nhớ xem lại câu sai.")
-clip = PackedStringArray("Lượt sau tìm về bên nào?", "Nhìn màn chiếu nhé: lượt sau tìm về bên nào?")
-metadata/note = "Lines of the classroom's made-up lecturer (C6). A draft by Claude for the owner to edit; one %s in streak and roll_call_miss lines is the player's name."
+speaker = "Thầy Đông"
+opening = "Chào mừng em đến với Ghế nóng UITERS!"
+confirm = "Em chắc chắn với lựa chọn này chứ?"
+suspense = "Thầy rất tiếc phải thông báo rằng…"
+right = "…em đã trả lời chính xác!"
+wrong = "Không sao, kiến thức hôm nay là kinh nghiệm cho lần sau."
+safe = "Hai mốc an toàn rồi đấy. Em có muốn đi tiếp không?"
+final_question = "Cả lớp giữ im lặng nhé. Đây là câu hỏi một triệu điểm!"
+victory = "Xin chúc mừng! UITERS đã tìm ra nhà vô địch!"
+busts = Dictionary[StringName, Texture2D]({&"default": ExtResource("b_default"), &"thinking": ExtResource("b_thinking"), &"happy": ExtResource("b_happy"), &"sorry": ExtResource("b_sorry")})

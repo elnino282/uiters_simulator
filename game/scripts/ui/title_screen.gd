@@ -39,6 +39,7 @@ const OPENING_WAIT := 6.0
 
 ## Tells whether the page's loading screen is gone (tests give their own).
 var opening_done: Callable = page_opening_done
+var is_android: bool = MobilePlatform.is_android()
 
 var _starting: bool = false
 var _touch_enabled: bool = false
@@ -54,6 +55,7 @@ var _touch_enabled: bool = false
 ## Opens a URL outside the game (a new tab on the Web); tests replace it.
 var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 @onready var _hint: Label = %Hint
+@onready var _loading: Label = %Loading
 
 
 func _ready() -> void:
@@ -138,6 +140,11 @@ func _on_start_pressed() -> void:
 		_starting = true
 		if animate:
 			await _close_shutter()
+		if is_android:
+			_loading.show()
+			# Let the loading label reach the screen before the synchronous scene load.
+			await get_tree().process_frame
+			await get_tree().process_frame
 		enter_game(get_tree())
 
 

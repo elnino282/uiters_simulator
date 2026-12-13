@@ -13,7 +13,7 @@
 ## 2. Các quyết định (nháp)
 | # | Hạng mục | Quyết định |
 |---|---|---|
-| 1 | Chế độ chơi | **Chỉ online.** Chương 1 chơi một mình, chế độ chương, save cục bộ: **bỏ** (15/11). Nhiệm vụ duy nhất là chuỗi ngắn "Trở thành Uiter" (2a). Ngoại lệ chạy trên máy: Ném bóng và Đấu NPC (điểm vẫn gửi server). Khi không nối được server, màn kết nối có "Xem thử trường" để đi dạo campus ngoại tuyến, không lưu gì |
+| 1 | Chế độ chơi | **Chơi trực tuyến để lưu tiến trình.** Chương 1 chơi một mình, chế độ chương, save cục bộ: **bỏ** (15/11). Nhiệm vụ duy nhất là chuỗi ngắn "Trở thành Uiter" (2a). Ngoại lệ chạy trên máy: Ném bóng và Đấu NPC (điểm vẫn gửi server). Khi không nối được server, màn kết nối có "Xem thử trường" để đi dạo campus và luyện Ghế nóng ngoại tuyến, không lưu gì |
 | 2 | Phòng | Phòng công khai "UIT" + **phòng riêng bằng mã** cho nhóm bạn, tối đa ~20 người/phòng. Phòng UIT đầy thì người kế tiếp tự vào "Phòng UIT chung 2", 3… (tối đa 10 phòng chung; phòng tràn trống thì đóng); mở rộng ~50 sau. Màn chọn phòng có thêm danh sách **phòng bạn bè đang mở** |
 | 3 | Đăng nhập | **Mọi tài khoản Google** (08/12/2026, PD-100; trước đó chỉ `@gm.uit.edu.vn`); server kiểm ID token. Người ngoài UIT được cấp MSSV ngẫu nhiên và chọn ngành như mọi người ([PROGRESSION.md](PROGRESSION.md) §2.8). Tài khoản lưu SQLite trên server, xóa được trong Cài đặt; bản desktop chỉ vào được bằng `--dev-login` khi phát triển |
 | 4 | Chế độ khách | **Hoãn – chưa làm ở bản đầu** (15/11). Ý tưởng giữ lại cho sau: dành cho test / giám khảo, điểm **không** lên BXH, thẻ "Khách tham quan", vẫn làm nhiệm vụ đầu |
@@ -33,22 +33,24 @@
 | 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
 | 19 | Bóng rổ đối kháng | Duyệt 15/11, chi tiết ở [BASKETBALL.md](BASKETBALL.md) (xem 2c) |
 | 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042, nay là PD-044…048 |
-| 21 | Minigame: lớp học | **Nháp 22/11**: thi trả lời câu hỏi kiểu Kahoot cả lớp cùng chơi, ở **phòng học CLC Tòa C**; 2 hiệp (bấm 4 ô màu · giơ tay giành quyền; hiệp 3 chạy thảm bỏ ngày 24/11), buổi tự mở sau 60 giây, NPC lấp cho đủ 12, môn đổi theo thứ, sổ điểm. Bước C8 mới có một câu màn chiếu hai nhịp; dự kiến thêm: màn chiếu chiếu clip dựng trong game (câu xem clip, đuổi hình bắt chữ IT). Chi tiết ở [CLASSROOM.md](CLASSROOM.md) |
+| 21 | Lớp học | [Ghế nóng UITERS](CLASSROOM.md) ở CLC Tòa C. Thầy Đông dẫn 15 câu, hai mốc an toàn và ba quyền trợ giúp. Cả lớp có thể bình chọn hoặc gợi ý riêng. |
 | 22 | Minigame: bida | **Chốt 9/12, đã có code**: 8 bi nhìn từ trên xuống ở bốn bàn Tòa A tầng 2; đấu máy ba mức, luyện tập một mình và bạn bè 1v1 online tại bàn (giữ chỗ khi rớt mạng, đấu lại, không Elo, không mời từ xa); luật WPA rút gọn (không gọi lỗ, lỗi thì đối thủ đặt bi cái tự do, 30 giây mỗi cú khi online); giữ 640×360; art chính thức vẽ bằng script (chưa làm, bàn và bi đang vẽ bằng code). PD-102, PD-103. Chi tiết ở [POOL.md](POOL.md) |
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
 - **Chuỗi:** ngoài cổng, trình **giấy báo nhập học** → vào **tòa A** nhận **thẻ SV kèm dây đeo thẻ** (đeo lên người ngay) → nhận **áo polo UIT** → mở khóa **mũ tân sinh viên** → Huy rủ chơi trò đầu tiên: **"Chơi bida"** hoặc **"Chơi bóng bàn"** đưa người chơi tới ngay bàn ở Tòa A tầng 2 và mở trò đó, **"Để sau"** thì Huy chỉ sang **cây đàn ở sảnh** → tới cây đàn là xong nhiệm vụ → mũi tên dẫn tới chỗ chơi gần nhất chưa ghé, tự do khám phá. Từ lúc vào game tới ván đầu tiên khoảng 2 phút.
+- **Chưa có thẻ SV:** trong bước nhận thẻ, các tòa khác, các tầng trên của Tòa A, minigame và Đi nhanh đều khóa; bấm vào thì hiện thẻ nhắc "Nhận thẻ sinh viên tại quầy lễ tân Tòa A để mở khu này" (một nút Đóng), người chơi vẫn đi lại được và mũi tên vẫn chỉ quầy.
 - **Địa điểm:** nhận thẻ và áo ở **địa điểm thật trong tòa A**. Đàn piano ở ngay trong sảnh tòa A (bên phải) → nhận thẻ xong là gặp minigame đầu tiên, nối tự nhiên sang phần chơi chính.
 - **Dấu hiệu nhận biết:** **dây đeo thẻ** – thẻ SV và dây là một vật phẩm, ai đã nhận thẻ thì **luôn đeo dây** (nhìn thấy trên sprite, không phụ thuộc áo đang mặc) → nhìn là biết ai đã là Uiter / ai còn là người mới vừa qua cổng.
+- Sau khi qua bảo vệ, người chơi có thể đi quanh sân, vào tầng 1 Tòa A và quay ra sân. Cửa vào các khu khác và lối mở minigame hiện lời nhắc nhận thẻ trước. Mũi tên nhiệm vụ dẫn tới quầy của An. Khi An trao thẻ, các khu và minigame mở ngay.
 - **Áo UIT vào Tủ đồ**, người chơi **tự chọn có mặc hay không** (không ép đồng phục → giữ ý nghĩa tùy biến).
 - **Balo UIT: để sau** (cùng Mức 3), không nằm trong chuỗi bản đầu.
 - Thẻ SV: tên + ngành nhập ở màn tạo nhân vật, nhưng **vật phẩm thẻ** chỉ được trao trong nhiệm vụ; từ đó mới dùng thẻ ở cổng.
 - **Nội thất tòa A** (sảnh + chỗ nhận đồ): đồng ý làm, là tòa đầu tiên người chơi bước vào.
 - Code: viết lại nội dung `quest_orientation_day`, dùng lại `QuestTracker`, `GateCheckpoint`, `InventorySystem`, `GuidanceWiring`; NPC An/Huy đổi vai thành cán bộ quầy tòa A. Tiến độ nhiệm vụ lưu theo tài khoản trên server.
 - [MỞ] Pin phòng / quầy cụ thể trong tòa A. Từ PD-092 (6/12) bàn phát thẻ của An và Huy đặt **cạnh quầy lễ tân ở sảnh chính tầng 1** theo lựa chọn của chủ dự án; quầy thật phát thẻ vẫn chưa xác minh ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
-- Đã làm ở G5a (16/11): chuỗi cổng → An (thẻ + dây, lấy giấy báo) → Huy (áo polo mặc ngay, mở khóa mũ tân SV), tiến độ và vật phẩm lưu trên server. G5b (16/11): mũ có art (mũ lưỡi trai xanh UIT), Tủ đồ mở bằng phím I (tab "Thẻ SV & Tủ đồ"): đổi áo (gồm polo UIT), quần, đội hoặc bỏ mũ; tóc và màu da giữ như lúc tạo nhân vật.
-- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện; áo polo và mũ hiện trong hộp **Nhận vật phẩm** có nút **Mặc ngay** (đội mũ luôn).
+- Máy chủ lưu tiến độ và vật phẩm. Tủ đồ mở bằng phím I (tab "Thẻ SV & Tủ đồ") để đổi áo, quần, đội hoặc bỏ mũ. Mũ tân sinh viên là mũ lưỡi trai xanh UIT.
+- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện. Áo polo UIT mặc ngay khi nhận; áo và mũ hiện trong hộp **Nhận vật phẩm** có nút **Mặc ngay** (đội mũ luôn).
 - (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
 ### 2b. Laptop + điện thoại chơi chung (hướng đề xuất)
@@ -74,8 +76,8 @@
 - Ví dụ: "Ném bóng: vào 5 quả trong một lượt", "Piano: đạt 70% chính xác ở một bài", "Bóng đá: ghi 3 bàn trong một trận với máy".
 - **Tiến độ do server tính** từ các lượt chơi đã lưu trong ngày; chỉ tính khi đang online trong một phòng.
 - **Hiển thị:** sau khi xong "Trở thành Uiter", thẻ nhiệm vụ ở góc trên trái thành thẻ "Thử thách hôm nay" (Tab mở/gập), mỗi dòng có tiến độ.
-- **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Đã có thì giữ luôn, không cần làm lại thử thách của các ngày sau (PD-081). Ai đang là "Thủ khoa <môn>" của Lớp học (đứng đầu tổng điểm tuần trước, CLASSROOM.md mục 2) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
-- Lớp học có thử thách riêng từ C7 (24/11): học trọn một buổi; đúng 5 câu trong một buổi.
+- **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Đã có thì giữ luôn, không cần làm lại thử thách của các ngày sau (PD-081). Ai đang là "Thủ khoa Ghế nóng" của Lớp học (đứng đầu bảng kỷ lục tuần trước, CLASSROOM.md mục 2) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
+- Ghế nóng có hai mục tiêu ngày là trả lời đúng ít nhất 3 hoặc 5 câu trong một lượt.
 - **ĐRL:** mỗi thử thách +5, đủ 3 thêm +5; điểm danh tuần và mũ Noel của thử thách Giáng sinh là phần thưởng theo tuần và theo mùa ([PROGRESSION.md](PROGRESSION.md)). Không có chuỗi ngày (cố ý: lỡ ngày không bị phạt). Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 
 ### 2e. Cầu lông (PD-074; trên campus từ 27/11)
@@ -180,7 +182,6 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
 - Ý tưởng minigame tiếp theo và địa điểm của chúng. Đã chốt chỗ: **bida, bi lắc, bóng bàn ở Tòa A tầng 2** (sảnh trò chơi và khu bóng bàn, bàn đã đặt sẵn, PD-093). Bida đã chơi được (dòng 22); bi lắc và bóng bàn chưa có luật chơi.
 - Bida (dòng 22): khung Figma và màu nỉ, art chính thức, thử thách ngày cho bida chưa quyết ([POOL.md](POOL.md) mục 13).
-- Lớp học (dòng 21): duyệt bảng điểm và PD-067 (lịch môn đã duyệt 23/11); thử thách ngày, danh hiệu "Chăm chỉ" (mục 2d, PD-070) và danh hiệu "Thủ khoa <môn>" theo tuần (+10 ĐRL) đã có; bằng khen khi qua môn chưa có ([CLASSROOM.md](CLASSROOM.md) mục 12).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
 - Chụp ảnh / album: có giữ cho tab Sổ tay không (code còn, tắt khỏi luồng).
 - Chế độ khách: hoãn; khi làm lại cần chốt thẻ + dây của khách.
@@ -188,6 +189,5 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 - Đối kháng: giới hạn thời gian dự phòng cho trận online, zoom camera cả sân, hằng số Elo.
 - Nhịp ĐRL: hiện chơi đủ trần thì Năm 2 sớm nhất ngày 3, tốt nghiệp sau khoảng 12–13 ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Có tăng số để lên Năm 2 ngay ngày đầu không, và có đo nhịp này trong buổi playtest không?
 - Thử thách ngày: có thêm thử thách cho cầu lông (`badminton_npc`) và đối kháng bóng rổ online (`basketball_versus`) không? Hiện pool chỉ kéo người chơi đi chơi một mình hoặc đấu máy.
-- Lớp học "qua môn" (5 buổi đạt): cho gì (bằng khen, ĐRL, vật phẩm) và hiện ở đâu? Cần tên khác vì "Qua môn" đã là danh hiệu mốc 100 ĐRL.
 - Bí mật UIT (+10 ĐRL): có làm không; nếu có, đặt điểm ẩn nào.
 - G12 ([PROGRESSION.md](PROGRESSION.md) §6): số liệu ĐRL chốt sau playtest; ngày sự kiện Giáng sinh (mặc định 15–31/12/2026); ảnh thật cho áo khoa và khung chân dung; để sau: Xu, căng tin, lưu bộ đồ phối sẵn, thử thách tuần cả phòng, giờ vàng, rủ bạn, thời tiết.

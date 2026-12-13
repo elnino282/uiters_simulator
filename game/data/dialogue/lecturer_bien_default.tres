@@ -5,8 +5,8 @@
 
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
-speaker = "Thầy Toàn"
-text = "Tìm chỗ ngồi đi em. Đủ người là thầy vào bài ngay."
+speaker = "Thầy Đông"
+text = "Vào đây em, hôm nay thầy không điểm danh, thầy tìm triệu phú!"
 
 [resource]
 script = ExtResource("2_data")

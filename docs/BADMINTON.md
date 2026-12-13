@@ -31,7 +31,8 @@ công tắc: hiện điểm rơi của cầu, trợ lực cho chạm sớm, gi�
 | Tạm dừng | Esc (`pause`) |
 
 Không thêm phím vật lý nào (PD-046): Shift đã là phím lướt của bóng rổ. Trên màn cảm ứng (`BadmintonTouchHud`),
-cụm trái có `←` / `→` (`bd_left`, `bd_right`), cụm phải có `Trượt` (`bd_dash`), `Nhảy` (`bd_jump`) và nút chính `Đánh`
+cụm trái có `←` / `→` (`bd_left`, `bd_right`) và nút mũi tên lên để nhảy (`bd_jump`). Cụm phải có `Trượt`
+(`bd_dash`, dùng hình nút Lướt của bóng rổ) và nút chính `Đánh` có hình vợt và cầu
 (`bd_swing`, giữ `Phải` + `Đánh` để bỏ nhỏ hoặc giao ngắn), cùng nút `II` (`pause`) ở góc trên phải để tránh đè nhãn cấp độ;
 trang Cách chơi tự chuyển sang sơ đồ chạm (`VersusHowTo.LayoutKind.BADMINTON`) và cho phép bấm "Đã hiểu, vào trận".
 

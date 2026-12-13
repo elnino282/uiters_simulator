@@ -79,15 +79,15 @@ target = 3
 [sub_resource type="Resource" id="c9"]
 script = ExtResource("2_challenge")
 challenge_id = &"daily_classroom_play"
-text = "Lớp học: học trọn một buổi"
+text = "Lớp học: hoàn thành lượt ghế nóng đúng ít nhất 3 câu"
 game = "classroom"
-metric = &"rounds"
+metric = &"completed"
 target = 1
 
 [sub_resource type="Resource" id="c10"]
 script = ExtResource("2_challenge")
 challenge_id = &"daily_classroom_right"
-text = "Lớp học: đúng 5 câu trong một buổi"
+text = "Lớp học: đúng 5 câu trong một lượt"
 game = "classroom"
 metric = &"correct"
 target = 5

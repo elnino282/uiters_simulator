@@ -25,9 +25,6 @@ const POINTS: Dictionary[String, int] = {
 }
 ## A minigame round that sets a personal best or wins a match gives this much more.
 const MINIGAME_BONUS := 1
-## A classroom lesson in the top 3 gives this much more.
-const CLASS_TOP_BONUS := 3
-const CLASS_TOP := 3
 ## Day caps: ĐRL from minigames, and lessons that count.
 const MINIGAME_DAY_CAP := 20
 const CLASS_PER_DAY := 2
@@ -58,9 +55,9 @@ static func minigame_points(record_or_win: bool, with_friend: bool, multiplier: 
 	return boosted(POINTS[MINIGAME] + (MINIGAME_BONUS if record_or_win else 0), with_friend, multiplier)
 
 
-## What a lesson gives: its rank among the whole class (NPCs included, 1 is first).
-static func class_points(rank: int, with_friend: bool) -> int:
-	return boosted(POINTS[CLASS] + (CLASS_TOP_BONUS if rank >= 1 and rank <= CLASS_TOP else 0), with_friend)
+static func class_points(step: int, with_friend: bool) -> int:
+	var base := 8 if step == 15 else (5 if step >= 10 else (3 if step >= 5 else 0))
+	return boosted(base, with_friend)
 
 
 ## `points` cut to what is left of the day's minigame cap after `used_today`.

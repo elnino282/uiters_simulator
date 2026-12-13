@@ -435,11 +435,7 @@ func _open_room(code: String) -> NetRoom:
 		match_hub.bind_room(room, code)
 		room.classroom.sit_requested.connect(classroom.sit.bind(code))
 		room.classroom.stand_requested.connect(classroom.stand.bind(code))
-		room.classroom.answer_received.connect(classroom.answer.bind(code))
-		room.classroom.start_requested.connect(classroom.start_now.bind(code))
-		room.classroom.hand_raised.connect(classroom.raise_hand.bind(code))
-		room.classroom.guess_received.connect(classroom.guess.bind(code))
-		room.classroom.present_received.connect(classroom.present.bind(code))
+		room.classroom.action_requested.connect(classroom.act.bind(code))
 		room.classroom.state_requested.connect(classroom.request_state.bind(code))
 	return room
 

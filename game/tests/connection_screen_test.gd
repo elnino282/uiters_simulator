@@ -11,8 +11,9 @@ extends SceneTreeTest
 const SCREEN := "res://scenes/ui/connection_screen.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_connection_settings.cfg"
-## Nothing listens here: the connection is refused at once.
+## Nothing listens here. Windows may wait for the WebSocket handshake timeout.
 const DEAD_URL := "ws://127.0.0.1:9"
+const DEAD_TIMEOUT := NetClient.CONNECT_TIMEOUT + NetTestSupport.TIMEOUT
 const SAFE := Rect2(8, 8, 624, 344)
 ## The accounts of the servers that take over from each other in _test_resume.
 const RESUME_DB := "user://test_connection_resume.db"
@@ -38,12 +39,17 @@ func _wait(condition: Callable) -> bool:
 	return await NetTestSupport.wait_until(self, condition)
 
 
-func _start(url: String) -> GameShell:
+func _mount_game(url: String) -> GameShell:
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
 	game.net.server_url = url
 	root.add_child(game)
 	current_scene = game
+	return game
+
+
+func _start(url: String) -> GameShell:
+	var game := _mount_game(url)
 	await ticks(3)
 	return game
 
@@ -84,11 +90,20 @@ func _test_view() -> void:
 
 
 func _test_retry_and_lost() -> void:
-	var game := await _start(DEAD_URL)
+	TouchSettings.set_mode(LocalSettings.new(TEST_SETTINGS), TouchSettings.Mode.ON)
+	# A refused local connection can already be on the error card after one tick.
+	var game := _mount_game(DEAD_URL)
 	var screen := game.connection_screen
 	var modes := game.gameplay.modes
-	check(await _wait(func() -> bool: return screen.visible), "An unreachable server opens the screen")
+	check(screen.visible and (screen.get_node("Startup") as Label).text == ConnectionScreen.WAITING
+			and (screen.get_node("Startup") as Label).is_visible_in_tree(), "The first frame shows the connection status")
+	check_eq((screen.get_node("Overlay") as ColorRect).color.a, 1.0, "The first frame covers the campus")
+	check(not game.touch_hud.visible and not game.gameplay.player.controls_enabled, "Touch controls stay off before login")
+	var error_card := screen.get_node("Card") as Control
+	check(await NetTestSupport.wait_until(self, error_card.is_visible_in_tree, DEAD_TIMEOUT),
+			"An unreachable server opens the screen")
 	check_eq(screen.title_text(), NetClient.FAILED_TEXT, "It says the server could not be reached")
+	check(not (screen.get_node("Startup") as Label).visible, "The error replaces the startup status")
 	check(modes.current() == ModeController.Mode.MENU and not game.gameplay.player.controls_enabled, "It holds the controls")
 	check(not game.toast.visible, "No short notice stands in for it")
 	var server := NetTestSupport.start_server(self)
@@ -110,6 +125,7 @@ func _test_retry_and_lost() -> void:
 	game.queue_free()
 	server.free()
 	await ticks(2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
 ## A server on `port` that keeps its accounts in a file, so that a second one can take over from it.
@@ -176,7 +192,10 @@ func _test_resume() -> void:
 	server.free()
 	check(await _wait(func() -> bool: return screen.visible and game.connection.is_resuming()), "The server goes away for good")
 	# Wait on real wall clock (and tick frames) so Windows loopback TCP refusals finish all RETRY_DELAYS.
-	var deadline := Time.get_ticks_msec() + 20000
+	var retry_seconds := NetTestSupport.TIMEOUT
+	for delay: float in game.connection.delays:
+		retry_seconds += delay + NetClient.CONNECT_TIMEOUT
+	var deadline := Time.get_ticks_msec() + int(retry_seconds * 1000.0)
 	while game.connection.is_resuming() and Time.get_ticks_msec() < deadline:
 		await ticks(1)
 	check(not game.connection.is_resuming() and screen.visible and screen.title_text() == NetClient.FAILED_TEXT, "After the last attempt the screen says the server cannot be reached")
@@ -383,7 +402,9 @@ func _test_resume_indoors() -> void:
 func _test_offline() -> void:
 	var game := await _start(DEAD_URL)
 	var screen := game.connection_screen
-	check(await _wait(func() -> bool: return screen.visible), "An unreachable server opens the screen")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return (screen.get_node("Card") as Control).is_visible_in_tree(),
+			DEAD_TIMEOUT),
+			"An unreachable server opens the screen")
 	(screen.get_node("%Offline") as Button).pressed.emit()
 	await ticks(2)
 	check(not screen.visible and game.gameplay.modes.is_exploring() and game.gameplay.player.controls_enabled, "Xem thử trường lets the player walk")

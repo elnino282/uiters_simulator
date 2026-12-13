@@ -11,8 +11,8 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 
 ## Trạng thái theo mảng
 
-**Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Chạm ở màn logo là vào game (khẩu
-hiệu chỉ phát trọn lần mở đầu tiên trên máy); tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
+**Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Trên Web, chạm ở màn logo để vào game,
+khẩu hiệu phát trọn ở lần mở đầu tiên. Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
 đăng nhập khác, màn phòng hỏi tên
 hiển thị (server từ chối tên có từ cấm, giả "Hệ thống", trộn chữ Latin với chữ Kirin hay Hy Lạp giống Latin, hoặc trùng tên người trong phòng riêng) và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy, hoặc đã có người trùng tên, thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 25); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 26); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -61,7 +61,7 @@ Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặ
 đóng là về đúng màn đó). Chi tiết:
 [NETWORK_DEV.md](NETWORK_DEV.md).
 
-**App Android.** App Android thuần chạy được (`MobilePlatform`, không autoload theo PD-009): nút và cử chỉ Back đi
+**App Android.** Khẩu hiệu phát mỗi khi khởi động app từ đầu. App Android thuần dùng `MobilePlatform` (PD-009). Nút và cử chỉ Back đi
 đúng từng màn mà không thoát nhầm, giao diện chừa lề khoét màn hình và bàn phím ảo, vùng chạm tối thiểu 44×44 trên các
 màn và menu minigame, ô nhập chờ người chơi chạm mới mở bàn phím, khóa ngang và giữ sáng màn hình khi chơi. Preset
 `"Android"` và `"Android Hosted"` (đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore, PD-100)
@@ -89,7 +89,7 @@ máy người chơi không lưu gì.
 
 **Campus và nội thất.** Campus pixel art ngoài trời (scene sinh bằng builder), shell `game.tscn` nạp level qua
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
-Uiter": cổng A → bảo vệ → sảnh Tòa A (sau bảo vệ, mũi tên dẫn qua các điểm đặt tay: vào cổng, theo đường nội bộ tới chân lối đi chéo, giữa công viên, bậc thềm Tòa A; An đưa thẻ SV, Huy đưa áo polo UIT và mũ, mỗi người hai câu, đồ hiện trong hộp Nhận vật phẩm có nút Mặc ngay; đóng hộp thì Huy rủ "Chơi bida", "Chơi bóng bàn" hoặc "Để sau": chọn trò nào thì người chơi tới ngay bàn số 1 ở Tòa A tầng 2 và mở trò đó, "Để sau" thì Huy chỉ sang cây đàn; tới cây đàn là xong; xong nhiệm vụ thì mũi tên dẫn tới chỗ chơi gần nhất chưa ghé). Bản đồ có mục Đi nhanh (Bida, Bóng bàn, Piano, Lớp học): bấm là tới ngay; online mục này chỉ hiện sau khi nhận áo polo ở quầy (cùng lúc Huy rủ chơi) hoặc khi xong nhiệm vụ, chơi thử offline thì luôn có; online không đi nhanh được trong cùng một tầng (server sẽ thấy như trượt dài), hàng đó ghi "Đang ở đây". Tòa A tầng 1 dựng lại theo video đi bộ của chủ dự án (PD-092): vào bằng bậc đá ở quảng trường là sảnh piano, rẽ phải là hành lang A.113, A.111, thang 1, A.109, hành lang khoa học ốp gỗ có poster, hành lang sau có chữ UIT, sảnh vườn, hộp gỗ A116/A118 có cây đàn ở góc, tủ thư, hành lang xanh, hành lang tây có phòng 123, sảnh kính màu có bàn dài, sảnh chính có quầy lễ tân (An, Huy và bàn phát thẻ đứng cạnh quầy); sảnh chính là cửa sau ra campus phía sau Tòa A. Thang 1 và thang 3 lên tầng 2 (bấm E là đi, không hỏi lại), thang 2 vẽ đóng. Tòa A tầng 2 dựng theo video của chủ dự án (PD-093): lên thang 3 là chiếu nghỉ có ban công, sảnh trò chơi cao hai tầng có 4 bàn bida, 3 bàn bi lắc, xe đạp tập, tường panel cam xanh và thang đỏ lên gác lửng (gác lửng vẽ, mờ đi khi đi bên dưới, chưa lên được); đi dưới gác lửng sang sảnh học tập phía nam và thang 1, vòng qua sảnh học tập phía đông, sảnh cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu 4 bàn bóng bàn và hành lang tây. Bấm E ở bàn bida thì mở minigame bida (mục Bida); ở bàn bi lắc, bóng bàn thì báo minigame đang làm; thang lên tầng 3 đóng. Art tầng 2 đang chờ duyệt (`review`); chỗ khớp và chưa biết ghi ở mục Tòa A floor 2. Dùng chung (PD-050), camera theo người chơi; art vẽ bằng code, chủ dự án đã duyệt; chỗ khớp và chưa biết ghi trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1. Tòa C có ba lối vào (PD-090): cửa chính ở mép dưới sảnh tầng 1, người chơi vào là nhìn lên cổng torii; cổng torii vào từ phía sân bóng đá; cửa phía quán cafe vào tháp thang C. Ra bằng cửa chính, torii hoặc cửa tháp thang C (ra phía quán cafe). Sảnh tầng 1: hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, thang A ngắn có
+Uiter": cổng A → bảo vệ → sảnh Tòa A (sau bảo vệ, mũi tên dẫn qua các điểm đặt tay: vào cổng, theo đường nội bộ tới chân lối đi chéo, giữa công viên, bậc thềm Tòa A; An đưa thẻ SV, Huy đưa áo polo UIT và mũ, mỗi người hai câu, đồ hiện trong hộp Nhận vật phẩm có nút Mặc ngay; đóng hộp thì Huy rủ "Chơi bida", "Chơi bóng bàn" hoặc "Để sau": chọn trò nào thì người chơi tới ngay bàn số 1 ở Tòa A tầng 2 và mở trò đó, "Để sau" thì Huy chỉ sang cây đàn; tới cây đàn là xong; chưa có thẻ SV thì tòa khác, tầng trên Tòa A, minigame và Đi nhanh khóa, có thẻ nhắc chỉ về quầy; xong nhiệm vụ thì mũi tên dẫn tới chỗ chơi gần nhất chưa ghé). Bản đồ có mục Đi nhanh (Bida, Bóng bàn, Piano, Lớp học): bấm là tới ngay; online mục này chỉ hiện sau khi nhận áo polo ở quầy (cùng lúc Huy rủ chơi) hoặc khi xong nhiệm vụ, chơi thử offline thì luôn có; online không đi nhanh được trong cùng một tầng (server sẽ thấy như trượt dài), hàng đó ghi "Đang ở đây". Tòa A tầng 1 dựng lại theo video đi bộ của chủ dự án (PD-092): vào bằng bậc đá ở quảng trường là sảnh piano, rẽ phải là hành lang A.113, A.111, thang 1, A.109, hành lang khoa học ốp gỗ có poster, hành lang sau có chữ UIT, sảnh vườn, hộp gỗ A116/A118 có cây đàn ở góc, tủ thư, hành lang xanh, hành lang tây có phòng 123, sảnh kính màu có bàn dài, sảnh chính có quầy lễ tân (An, Huy và bàn phát thẻ đứng cạnh quầy); sảnh chính là cửa sau ra campus phía sau Tòa A. Thang 1 và thang 3 lên tầng 2 (bấm E là đi, không hỏi lại), thang 2 vẽ đóng. Tòa A tầng 2 dựng theo video của chủ dự án (PD-093): lên thang 3 là chiếu nghỉ có ban công, sảnh trò chơi cao hai tầng có 4 bàn bida, 3 bàn bi lắc, xe đạp tập, tường panel cam xanh và thang đỏ lên gác lửng (gác lửng vẽ, mờ đi khi đi bên dưới, chưa lên được); đi dưới gác lửng sang sảnh học tập phía nam và thang 1, vòng qua sảnh học tập phía đông, sảnh cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu 4 bàn bóng bàn và hành lang tây. Bấm E ở bàn bida thì mở minigame bida (mục Bida); ở bàn bi lắc, bóng bàn thì báo minigame đang làm; thang lên tầng 3 đóng. Art tầng 2 đang chờ duyệt (`review`); chỗ khớp và chưa biết ghi ở mục Tòa A floor 2. Dùng chung (PD-050), camera theo người chơi; art vẽ bằng code, chủ dự án đã duyệt; chỗ khớp và chưa biết ghi trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1. Tòa C có ba lối vào (PD-090): cửa chính ở mép dưới sảnh tầng 1, người chơi vào là nhìn lên cổng torii; cổng torii vào từ phía sân bóng đá; cửa phía quán cafe vào tháp thang C. Ra bằng cửa chính, torii hoặc cửa tháp thang C (ra phía quán cafe). Sảnh tầng 1: hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, thang A ngắn có
 tay vịn ngay bên trái cửa chính, hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, tháp thang B (đầu phải) và tháp thang C (đầu trái) vẽ gọn, có tay vịn và biển tên thang; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh), thang B và thang C (hai đầu hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 sân
 cầu lông phía tây (mỗi bãi một sân); mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
 giờ Việt Nam, buổi và % khám phá (10 nơi); trong nhà, dưới giờ có thêm dòng tên tòa và tầng (vd. "Tòa C tầng 2", lấy
@@ -133,9 +133,9 @@ hội thoại, nhận thưởng và chơi minigame. Trên Web lần bấm ở lo
 
 **Nhân vật.** Paperdoll `char_paperdoll_v03` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
 nâng vật phẩm; chủ dự án đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
-dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Toàn đã vẽ lại,
+dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Đông đã vẽ lại,
 có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: tạo nhân vật, tủ đồ, phòng chờ, kết quả, HUD cầu
-lông, bục lớp học, Ném bóng, piano) hiện look của người chơi.
+lông, ghế nóng lớp học, Ném bóng, piano) hiện look của người chơi.
 
 **Bóng rổ.** Ném bóng ở 2 sân sau Tòa C: Arcade 60 giây và Luyện tập, góc nhìn thứ nhất, vuốt để ném (vuốt gần thẳng
 tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); online điểm được
@@ -180,10 +180,10 @@ phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư
 tính điểm. Sau lượt thi có Tập câu: nghe
 mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. 26 bài của bộ sưu tập chưa ai nghe bằng tai. Chi tiết: [PIANO.md](PIANO.md).
 
-**Lớp học.** Phòng CLC ở Tòa C (PD-067). Đã merge C1–C4, C6, C7: phòng dùng chung 36 ghế, buổi học do server chạy
-(2 hiệp, mỗi hiệp 5 câu; hiệp 2 giơ tay giành quyền), bạn học NPC, Vào học ngay, thầy Toàn, câu vàng, điểm danh, bục,
-sổ điểm, bảng tuần, giữ ghế 30 giây khi rớt mạng giữa buổi, danh hiệu Thủ khoa, xem lại câu hụt, âm thanh (máy chiếu, tích tắc 3 giây cuối, ting/bụp; chưa ai nghe thử). 67 câu hỏi, 7 môn, trong đó một câu màn chiếu hai nhịp; hành lang hiện "Lớp đang học"; cờ server `--class-demo` cho mọi buổi dùng bộ 10 câu demo. C5 (hiệp 3) đã bỏ. Chưa làm: phần còn lại của C8 (thêm câu clip, câu bắt chữ), C9 (ngân
-hàng câu hỏi đầy đủ). Chi tiết: [CLASSROOM.md](CLASSROOM.md) mục 14.
+**Lớp học.** [Ghế nóng UITERS](CLASSROOM.md) ở CLC Tòa C với Thầy Đông. Máy chủ điều phối hàng chờ,
+15 câu, bình chọn, gợi ý bạn bè và kỷ lục cá nhân. Luyện tập ngoại tuyến có bộ đề riêng. Thầy Đông vẽ theo ảnh thật
+(thầy đã đồng ý) và làm MC trên màn chơi. Điểm môn cũ còn trong cơ sở dữ liệu nhưng không hiển thị. Lượt chơi có
+nhạc riêng tự tổng hợp (bốn nền theo thang điểm, nền trợ giúp và chín đoạn nhạc ngắn, PD-112), chờ nghe duyệt.
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt
@@ -192,7 +192,7 @@ nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ c�
 [PROGRESSION.md](PROGRESSION.md).
 
 **Cảm ứng.** PD-068: `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`,
-`BadmintonTouchHud`, `PianoTouchHud`, `PoolHud`, `TouchComposeBar` cho ô nhập (kèm bỏ auto-focus khi bật cảm ứng trên `LoginScreen`, `FriendsPage`, `CharacterScreen`, `RoomScreen`), `TouchHitButton` (mở rộng vùng nhận chạm thực tế `>= 44×44` trong khi giữ nút nhỏ gọn ở `ChatPanel`, `MiniCard`, `SettingsPage`, `WardrobeScreen`), `InteractionPrompt` giữ chiều cao 19 px với vùng chạm 44×44, `ChatPanel` chừa 4 cạnh safe-area + bàn phím ảo + co vừa khung màn hình dọc và `%FinderScroll` kẹp chiều cao trên bàn phím, `ShootoutScreen`/`ShootoutHud`/`ShootoutPause`/`ShootoutResult` hỗ trợ chạm trực tiếp & nút góc ném/tạm dừng/Tập góc này 44 px, `BadmintonDrillScreen`, `VersusTutorial` (Thử 30 giây, dùng `touch_instruction`, nhãn nút chạm và mẹo chạm), `ClassroomScreen` (gợi ý chạm hiệp 1 và nút `Xem lại` đặt tách dưới bảng xếp hạng) chuẩn hóa nút 44 px, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
+`BadmintonTouchHud`, `PianoTouchHud`, `PoolHud`, `TouchComposeBar` cho ô nhập (kèm bỏ auto-focus khi bật cảm ứng trên `LoginScreen`, `FriendsPage`, `CharacterScreen`, `RoomScreen`), `TouchHitButton` (mở rộng vùng nhận chạm thực tế `>= 44×44` trong khi giữ nút nhỏ gọn ở `ChatPanel`, `WardrobeScreen`), `InteractionPrompt` giữ chiều cao 19 px với vùng chạm 44×44, `ChatPanel` chừa 4 cạnh safe-area + bàn phím ảo + co vừa khung màn hình dọc và `%FinderScroll` kẹp chiều cao trên bàn phím, `ShootoutScreen`/`ShootoutHud`/`ShootoutPause`/`ShootoutResult` hỗ trợ chạm trực tiếp & nút góc ném/tạm dừng/Tập góc này 44 px, `BadmintonDrillScreen`, `VersusTutorial` (Thử 30 giây, dùng `touch_instruction`, nhãn nút chạm và mẹo chạm), `ClassroomScreen` (gợi ý chạm hiệp 1 và nút `Xem lại` đặt tách dưới bảng xếp hạng) chuẩn hóa nút 44 px, lớp phủ "Xoay ngang điện thoại" trên Web dọc. Đã chuyển Figma A00–A42,
 trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Phạm vi đã kiểm thử trên điện thoại thật và các mục còn mở nằm ở phần App Android.
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
@@ -239,7 +239,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TB | Sân khấu mini và nội thất Tòa B (PD-091) theo video đi bộ | Đã dựng tầng G và tầng 1, art chờ duyệt |
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; bida xem dòng PL, bóng bàn xem [PINGPONG.md](PINGPONG.md); bi lắc chưa làm; tầng 3 chờ dữ liệu |
 | PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Xong và đã deploy: đấu máy, luyện tập, online 1v1 có giữ chỗ và đấu lại, âm thanh theo va chạm; bản Web máy bàn đạt ngưỡng; còn khung Figma, art chính thức, đo trên điện thoại, chơi thử bằng tay |
-| C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
+| P0–P9 | Ghế nóng UITERS (PD-111) | Đã tích hợp. Còn duyệt nội dung, cân bằng và thử nhiều thiết bị với người thật. |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android chạy trên máy ảo, cả bản Hosted release (đã có khóa phát hành và OAuth client Android cho cả khóa debug lẫn khóa phát hành); còn thử bản Hosted release trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
@@ -295,11 +295,10 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
    theo [PLAYTEST.md](PLAYTEST.md), duyệt khung
    Figma và màu nỉ, yêu cầu art chính thức, đo bản Web trên điện thoại.
 2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8, gồm các câu mới về tiến trình: nhịp ĐRL (hiện Năm 2 sớm nhất ngày 3),
-   thử thách ngày cho cầu lông và đối kháng online, phần thưởng khi qua môn ở Lớp học, Bí mật UIT.
+   thử thách ngày cho cầu lông và đối kháng online, Bí mật UIT.
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 và Tòa B tầng G, tầng 1 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2 và Chơi thử nội thất Tòa B); Tòa B tầng G còn thiếu video phần phía tây (từ WC nữ tới thang bộ 4); Tòa A tầng 3 cần video đi bộ hoặc ảnh khảo sát. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
-4. Lớp học: chơi thử theo [CLASSROOM.md](CLASSROOM.md) mục 14; chơi thử với 3 người mới
-   ([PLAYTEST.md](PLAYTEST.md), mục Riêng Lớp học); kiểm 6 câu về UIT (`data/minigames/classroom/questions/uit.json`); sửa lời thoại nháp của thầy Toàn.
+4. Ghế nóng. Duyệt ngân hàng câu hỏi và chơi thử theo [PLAYTEST.md](PLAYTEST.md).
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
    Nghe và duyệt “Morning at UIT” trên tai nghe và loa điện thoại theo PLAYTEST.md.

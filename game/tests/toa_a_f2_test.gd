@@ -60,7 +60,7 @@ func _test_floor_1_stairs() -> void:
 	var f2 := (load(FLOOR) as PackedScene).instantiate()
 	for pair: Array in [["Stair1", "stair_1", "Stair1Down"], ["Stair3", "stair_3", "Stair3Down"]]:
 		var up := f1.get_node(pair[0]) as LevelExit
-		check(up != null and up.target_level == LEVEL and up.target_spawn == pair[1] and up.prompt == "Lên tầng 2",
+		check(up != null and up.target_level == LEVEL and up.target_spawn == pair[1] and up.prompt == "Lên tầng 2 · Thang " + str(pair[1]).right(1),
 				"Floor 1's %s leads up to floor 2" % pair[0])
 		check(up != null and up.dialogue == null and up.transition, "at once, behind the curtain")
 		var down := f2.get_node(pair[2]) as Node2D
@@ -121,7 +121,7 @@ func _test_layout() -> void:
 	check(facade.exits == [stair_3, stair_1], "exits[0] is stair 3 down, exits[1] stair 1 down")
 	for pair: Array in [[stair_3, &"stair_3"], [stair_1, &"stair_1"]]:
 		var door := pair[0] as LevelExit
-		check(door.target_level == FLOOR_1 and door.target_spawn == pair[1] and door.prompt == "Xuống tầng 1",
+		check(door.target_level == FLOOR_1 and door.target_spawn == pair[1] and door.prompt == "Xuống tầng 1 · Thang " + str(pair[1]).right(1),
 				"%s leads down to floor 1" % door.name)
 		check(door.transition and door.dialogue == null, "%s goes at once, behind the curtain" % door.name)
 	check_eq(facade.exit_to(&"level_campus"), stair_3, "Guidance out points at stair 3")
@@ -230,6 +230,19 @@ func _test_shell() -> void:
 	f1 = host.facade()
 	check_eq(f1.level_id, FLOOR_1, "Stair 3 down returns to floor 1")
 	check_eq(f1.player.global_position, f1.spawn_point(&"stair_3").global_position, "at the foot of stair 3")
+	for step: Array in [["Stair3", LEVEL, &"stair_3"], ["Stair1Down", FLOOR_1, &"stair_1"]]:
+		var stair := host.current.get_node(step[0]) as LevelExit
+		host.facade().player.global_position = stair.global_position + Vector2(0, 14)
+		await ticks(6)
+		check_eq(host.facade().detector.focus, stair, "The stair can be reached from the hall")
+		var touch := InputEventScreenTouch.new()
+		touch.pressed = true
+		game.gameplay.prompt._gui_input(touch)
+		await ticks(42)
+		check_eq(host.facade().level_id, step[1], "Touch reaches the other floor")
+		check_eq(host.facade().player.position, host.facade().spawn_point(step[2]).position,
+				"Touch arrives at %s" % step[2])
+	f1 = host.facade()
 	game.gameplay.player.global_position = (f1.exits[0] as Node2D).global_position + Vector2(0, -14)
 	await ticks(6)
 	await tap_action(&"interact")

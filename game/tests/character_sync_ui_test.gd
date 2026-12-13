@@ -171,41 +171,14 @@ func _test_podium() -> void:
 	root.add_child(screen)
 	await ticks(1)
 	var mine := _dressed()
-	screen.show_podium({"top": [{"name": "Bot Mọt sách", "score": 5200, "bot": true, "me": false, "look": "", "look_seed": 77},
-			{"name": "Lan", "score": 4100, "bot": false, "me": true, "look": mine.to_json(), "look_seed": 0},
-			{"name": "Huy", "score": 3900, "bot": false, "me": false}], "rank": 2, "count": 12, "ms": 6000})
-	await ticks(1)
-	var dolls: Array[Paperdoll] = []
-	for place in 3:
-		dolls.append(screen.find_child("Podium%d" % (place + 1), true, false) as Paperdoll)
-	check(dolls.all(func(d: Paperdoll) -> bool: return d != null), "S6: a paperdoll stands on each step")
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 77
-	check(dolls[0].look.equals(AvatarLook.random(CATALOG, rng)), "S6: an NPC wears the look its seed gives in its seat")
-	check(dolls[1].look.equals(mine), "S6: a person wears the look the server sent")
-	check(dolls[2].look.equals(AvatarLook.new()), "S6: an older server's row without a look gives the defaults")
-	check(dolls[0].raising_hand and not dolls[1].raising_hand and not dolls[2].raising_hand, "S6: first place has a hand up")
-	check(dolls[1].look.get_id(&"accessory") == &"santa_hat" and dolls[1].layer_texture(&"hair") == CATALOG.find(&"hair_style", &"bun").capped,
-			"S6: a covering hat wears the capped hair")
-	var panel := dolls[0].get_parent().get_parent().get_parent() as Control
-	for doll in dolls:
-		var stage := doll.get_parent() as Control
-		var feet := doll.position.y + (Paperdoll.CELL_OFFSET.y + Paperdoll.CELL_SIZE.y) * doll.scale.y
-		var step: ColorRect = null
-		for node in stage.get_children():
-			if node is ColorRect and absf((node as ColorRect).position.x + 51.0 - doll.position.x) < 0.5:
-				step = node
-		check(step != null and is_equal_approx(feet, step.position.y), "S6: %s's feet on its step" % doll.name)
-		var cell := Rect2(doll.global_position + Paperdoll.CELL_OFFSET * doll.scale, Vector2(Paperdoll.CELL_SIZE) * doll.scale)
-		check(panel.get_global_rect().encloses(cell) and doll.scale == Vector2(2, 2), "S6: %s at x2 inside the panel" % doll.name)
-	for node in panel.find_children("*", "Label", true, false):
-		var label := node as Label
-		if label.text in ["Bot Mọt sách", "Bạn", "Huy"]:
-			var doll := dolls[["Bot Mọt sách", "Bạn", "Huy"].find(label.text)]
-			check(label.get_global_rect().end.y <= doll.global_position.y + Paperdoll.CELL_OFFSET.y * doll.scale.y + 1.0, "S6: %s's name above the paperdoll" % label.text)
-	check(SAFE.encloses(panel.get_global_rect()), "S6: the podium panel inside the safe area")
+	screen.show_state({"phase":"result", "number":15, "run":1, "ms":5000, "who":"Lan",
+			"look":mine.to_json(), "mine":true, "hidden":[], "line":"Bravo", "result":{"step":15,"reason":"Bravo"}})
+	await ticks()
+	var doll := screen.find_child("Contestant", true, false) as Paperdoll
+	check(doll != null and doll.look.equals(mine) and doll.raising_hand, "Winner keeps avatar and celebrates")
+	check(doll.layer_texture(&"hair") == CATALOG.find(&"hair_style", &"bun").capped, "Hat covers hair")
 	screen.queue_free()
-	await ticks(1)
+	await ticks()
 
 
 func _test_shootout() -> void:

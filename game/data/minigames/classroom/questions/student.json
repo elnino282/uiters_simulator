@@ -1,0 +1,591 @@
+{
+ "format": 2,
+ "subject": "student",
+ "questions": [
+  {
+   "id": "q_student_013",
+   "kind": "text",
+   "text": "In 30 trang hai mặt cần ít nhất bao nhiêu tờ?",
+   "choices": [
+    "17",
+    "14",
+    "16",
+    "15"
+   ],
+   "answer": 3,
+   "why": "Mỗi tờ chứa hai trang.",
+   "category": "student",
+   "difficulty": 4
+  },
+  {
+   "id": "q_student_017",
+   "kind": "text",
+   "text": "Chữ viết tắt MSSV trong danh sách lớp thường có nghĩa gì?",
+   "choices": [
+    "Mã số sinh viên",
+    "Mẫu sổ sinh viên",
+    "Mã số sự việc",
+    "Môn sinh vật"
+   ],
+   "answer": 0,
+   "why": "Mỗi sinh viên được định danh bằng một mã riêng.",
+   "category": "student",
+   "difficulty": 5
+  },
+  {
+   "id": "q_student_025",
+   "kind": "text",
+   "text": "Bài thi có 30 câu, đúng 80%. Sai bao nhiêu câu nếu làm hết?",
+   "choices": [
+    "7",
+    "6",
+    "8",
+    "5"
+   ],
+   "answer": 1,
+   "why": "Số câu sai chiếm 20%.",
+   "category": "student",
+   "difficulty": 7
+  },
+  {
+   "id": "q_student_029",
+   "kind": "text",
+   "text": "Bạn đọc 7 trang mỗi ngày trong 5 ngày, còn 13 trang. Sách dày bao nhiêu trang?",
+   "choices": [
+    "50",
+    "48",
+    "49",
+    "47"
+   ],
+   "answer": 1,
+   "why": "Cộng phần đã đọc với 13 trang còn lại.",
+   "category": "student",
+   "difficulty": 8
+  },
+  {
+   "id": "q_student_033",
+   "kind": "text",
+   "text": "Điểm hai bài là 3 và 8. Bài thứ ba cần mấy điểm để trung bình là 7?",
+   "choices": [
+    "11",
+    "9",
+    "12",
+    "10"
+   ],
+   "answer": 3,
+   "why": "Ba bài cần tổng 21 điểm.",
+   "category": "student",
+   "difficulty": 9
+  },
+  {
+   "id": "q_student_037",
+   "kind": "text",
+   "text": "Bài tập chiếm 25% được 3 điểm, thi 75% được 7. Điểm tổng?",
+   "choices": [
+    "5",
+    "8",
+    "6",
+    "7"
+   ],
+   "answer": 2,
+   "why": "Tính trung bình có trọng số 1 và 3.",
+   "category": "student",
+   "difficulty": 10
+  },
+  {
+   "id": "q_student_041",
+   "kind": "text",
+   "text": "Nhóm có 4 người. Có bao nhiêu cách chọn trưởng và phó khác nhau?",
+   "choices": [
+    "12",
+    "13",
+    "14",
+    "11"
+   ],
+   "answer": 0,
+   "why": "Chọn trưởng trước, phó từ những người còn lại.",
+   "category": "student",
+   "difficulty": 11
+  },
+  {
+   "id": "q_student_045",
+   "kind": "text",
+   "text": "Thư viện giảm 20% phí in. Đã trả 24 nghìn, giá gốc bao nhiêu nghìn?",
+   "choices": [
+    "31",
+    "29",
+    "32",
+    "30"
+   ],
+   "answer": 3,
+   "why": "Chia số đã trả cho 0,8.",
+   "category": "student",
+   "difficulty": 12
+  },
+  {
+   "id": "q_student_049",
+   "kind": "text",
+   "text": "5 bạn tham gia CLB A, 8 bạn vào B, 3 bạn vào cả hai. Có bao nhiêu bạn thuộc ít nhất một CLB?",
+   "choices": [
+    "10",
+    "11",
+    "12",
+    "9"
+   ],
+   "answer": 0,
+   "why": "Cộng hai nhóm rồi trừ phần giao một lần.",
+   "category": "student",
+   "difficulty": 13
+  },
+  {
+   "id": "q_student_053",
+   "kind": "text",
+   "text": "Xếp 3 sách khác nhau thành một hàng có bao nhiêu cách?",
+   "choices": [
+    "5",
+    "6",
+    "8",
+    "7"
+   ],
+   "answer": 1,
+   "why": "Số hoán vị của n cuốn là n giai thừa.",
+   "category": "student",
+   "difficulty": 14
+  },
+  {
+   "id": "q_student_057",
+   "kind": "text",
+   "text": "Chọn 3 bạn dự hội thảo từ 7 bạn. Có bao nhiêu nhóm?",
+   "choices": [
+    "36",
+    "34",
+    "35",
+    "37"
+   ],
+   "answer": 2,
+   "why": "Tổ hợp chập 3 bằng n(n−1)(n−2)/6.",
+   "category": "student",
+   "difficulty": 15
+  },
+  {
+   "id": "q_student_006",
+   "kind": "text",
+   "text": "Lớp bắt đầu lúc 8 giờ, kéo dài 40 phút. Kết thúc lúc mấy phút sau 7 giờ?",
+   "choices": [
+    "102",
+    "99",
+    "100",
+    "101"
+   ],
+   "answer": 2,
+   "why": "Từ 7 giờ tới 8 giờ là 60 phút.",
+   "category": "student",
+   "difficulty": 2
+  },
+  {
+   "id": "q_student_010",
+   "kind": "text",
+   "text": "Trong UITERS, ai dẫn chương trình Ghế nóng?",
+   "choices": [
+    "Bạn Huy",
+    "Thầy Đông",
+    "Bạn An",
+    "Chú bảo vệ"
+   ],
+   "answer": 1,
+   "why": "Thầy Đông là giảng viên MC của lớp CLC.",
+   "category": "student",
+   "difficulty": 3
+  },
+  {
+   "id": "q_student_014",
+   "kind": "text",
+   "text": "Khi viết thư cho giảng viên, dòng nào giúp nhận biết nội dung trước khi mở?",
+   "choices": [
+    "Tệp đính kèm",
+    "Chữ ký",
+    "Tiêu đề",
+    "Địa chỉ CC"
+   ],
+   "answer": 2,
+   "why": "Tiêu đề nên nêu ngắn gọn vấn đề cần trao đổi.",
+   "category": "student",
+   "difficulty": 4
+  },
+  {
+   "id": "q_student_018",
+   "kind": "text",
+   "text": "Muốn chiếu slide từ laptop, thiết bị nào phóng hình lên màn lớn?",
+   "choices": [
+    "Máy quét",
+    "Máy chấm công",
+    "Máy in",
+    "Máy chiếu"
+   ],
+   "answer": 3,
+   "why": "Máy chiếu đưa hình ảnh lên bề mặt trình chiếu.",
+   "category": "student",
+   "difficulty": 5
+  },
+  {
+   "id": "q_student_022",
+   "kind": "text",
+   "text": "Trong giờ thuyết trình, phần Q&A là phần nào?",
+   "choices": [
+    "Giải lao",
+    "Hỏi và đáp",
+    "Điểm danh",
+    "Chia nhóm"
+   ],
+   "answer": 1,
+   "why": "Q và A lần lượt là Questions và Answers.",
+   "category": "student",
+   "difficulty": 6
+  },
+  {
+   "id": "q_student_026",
+   "kind": "text",
+   "text": "Để giữ nguyên bố cục khi gửi báo cáo, nên xuất định dạng nào trong các lựa chọn?",
+   "choices": [
+    "CSV",
+    "MP3",
+    "TXT",
+    "PDF"
+   ],
+   "answer": 3,
+   "why": "PDF lưu thông tin bố cục, hình ảnh và kiểu chữ.",
+   "category": "student",
+   "difficulty": 7
+  },
+  {
+   "id": "q_student_030",
+   "kind": "text",
+   "text": "Trong một bài nghiên cứu, “abstract” là phần nào?",
+   "choices": [
+    "Tài liệu tham khảo",
+    "Tóm tắt",
+    "Lời cảm ơn",
+    "Phụ lục"
+   ],
+   "answer": 1,
+   "why": "Abstract tóm lược mục tiêu, phương pháp và kết quả chính.",
+   "category": "student",
+   "difficulty": 8
+  },
+  {
+   "id": "q_student_034",
+   "kind": "text",
+   "text": "Trong UITERS, thí sinh sai câu 11 sau khi vượt câu 10 nhận bao nhiêu điểm?",
+   "choices": [
+    "32.000",
+    "0",
+    "64.000",
+    "16.000"
+   ],
+   "answer": 0,
+   "why": "Câu 10 bảo đảm 32.000 điểm cho phần còn lại của lượt.",
+   "category": "student",
+   "difficulty": 9
+  },
+  {
+   "id": "q_student_038",
+   "kind": "text",
+   "text": "Khi làm việc nhóm, “biên bản họp” nên ghi nội dung nào?",
+   "choices": [
+    "Mật khẩu từng thành viên",
+    "Quyết định và người phụ trách",
+    "Màu áo của nhóm",
+    "Danh sách nhạc"
+   ],
+   "answer": 1,
+   "why": "Biên bản giúp nhóm theo dõi quyết định và đầu việc.",
+   "category": "student",
+   "difficulty": 10
+  },
+  {
+   "id": "q_student_042",
+   "kind": "text",
+   "text": "Trong nghiên cứu, biến được chủ động thay đổi để quan sát tác động gọi là gì?",
+   "choices": [
+    "Sai số đo",
+    "Biến độc lập",
+    "Hằng số",
+    "Biến phụ thuộc"
+   ],
+   "answer": 1,
+   "why": "Biến phụ thuộc là kết quả được quan sát khi thay đổi biến độc lập.",
+   "category": "student",
+   "difficulty": 11
+  },
+  {
+   "id": "q_student_046",
+   "kind": "text",
+   "text": "Trong tài liệu học thuật, DOI thường dùng để làm gì?",
+   "choices": [
+    "Đặt cỡ chữ",
+    "Đo dung lượng tệp",
+    "Chấm điểm tự động",
+    "Định danh lâu dài tài liệu"
+   ],
+   "answer": 3,
+   "why": "Digital Object Identifier giúp tham chiếu ổn định đến tài liệu.",
+   "category": "student",
+   "difficulty": 12
+  },
+  {
+   "id": "q_student_050",
+   "kind": "text",
+   "text": "Năm sinh viên bắt tay nhau từng cặp đúng một lần. Có bao nhiêu cái bắt tay?",
+   "choices": [
+    "10",
+    "5",
+    "25",
+    "20"
+   ],
+   "answer": 0,
+   "why": "Có 5 × 4 cách chọn có thứ tự, mỗi cặp được đếm hai lần.",
+   "category": "student",
+   "difficulty": 13
+  },
+  {
+   "id": "q_student_054",
+   "kind": "text",
+   "text": "Ba sinh viên ngồi bàn tròn. Nếu coi các cách xoay là một thì còn bao nhiêu cách ngồi?",
+   "choices": [
+    "9",
+    "3",
+    "2",
+    "6"
+   ],
+   "answer": 2,
+   "why": "Cố định một bạn, hai bạn còn lại có thể đổi chỗ.",
+   "category": "student",
+   "difficulty": 14
+  },
+  {
+   "id": "q_student_058",
+   "kind": "text",
+   "text": "Bốn nhóm trình bày theo thứ tự ngẫu nhiên. Xác suất nhóm A ngay trước B là bao nhiêu?",
+   "choices": [
+    "12,5%",
+    "75%",
+    "50%",
+    "25%"
+   ],
+   "answer": 3,
+   "why": "Gộp AB thành một khối, có 3! cách thuận lợi trên 4! cách.",
+   "category": "student",
+   "difficulty": 15
+  },
+  {
+   "id": "q_student_007",
+   "kind": "text",
+   "text": "Nơi nào thường cho sinh viên mượn giáo trình về đọc?",
+   "choices": [
+    "Căn tin",
+    "Thư viện",
+    "Nhà xe",
+    "Sân bóng"
+   ],
+   "answer": 1,
+   "why": "Quầy lưu hành của thư viện quản lý việc mượn trả sách.",
+   "category": "student",
+   "difficulty": 2
+  },
+  {
+   "id": "q_student_011",
+   "kind": "text",
+   "text": "Trong UITERS, phòng CLC tổ chức Ghế nóng nằm ở đâu?",
+   "choices": [
+    "Tòa A",
+    "Tòa C",
+    "Cổng A",
+    "Tòa B"
+   ],
+   "answer": 1,
+   "why": "Lối vào phòng CLC nằm trong sảnh tầng 1 Tòa C của game.",
+   "category": "student",
+   "difficulty": 3
+  },
+  {
+   "id": "q_student_015",
+   "kind": "text",
+   "text": "Từ tiếng Anh nào chỉ hạn cuối nộp đồ án?",
+   "choices": [
+    "Headline",
+    "Timeline",
+    "Deadline",
+    "Outline"
+   ],
+   "answer": 2,
+   "why": "Deadline là thời điểm muộn nhất được ấn định.",
+   "category": "student",
+   "difficulty": 4
+  },
+  {
+   "id": "q_student_019",
+   "kind": "text",
+   "text": "Đâu là một cách lưu thêm bản dự phòng cho đồ án?",
+   "choices": [
+    "Sao chép sang ổ khác",
+    "Ẩn tệp",
+    "Đổi tên thư mục",
+    "Tạo lối tắt"
+   ],
+   "answer": 0,
+   "why": "Bản sao trên thiết bị khác vẫn còn khi ổ chính hỏng.",
+   "category": "student",
+   "difficulty": 5
+  },
+  {
+   "id": "q_student_023",
+   "kind": "text",
+   "text": "Học phần tiên quyết thường yêu cầu sinh viên làm gì trước khi học môn sau?",
+   "choices": [
+    "Đổi chuyên ngành",
+    "Thay thẻ sinh viên",
+    "Đạt môn trước",
+    "Mua máy mới"
+   ],
+   "answer": 2,
+   "why": "Kiến thức môn sau cần nền tảng từ môn trước.",
+   "category": "student",
+   "difficulty": 6
+  },
+  {
+   "id": "q_student_027",
+   "kind": "text",
+   "text": "Cụm “office hours” trong đề cương thường chỉ thời gian nào?",
+   "choices": [
+    "Giờ nghỉ trưa",
+    "Lịch thi lại",
+    "Giờ giảng viên tiếp sinh viên",
+    "Hạn thi cuối kỳ"
+   ],
+   "answer": 2,
+   "why": "Sinh viên có thể đến trao đổi về môn học trong khung giờ này.",
+   "category": "student",
+   "difficulty": 7
+  },
+  {
+   "id": "q_student_031",
+   "kind": "text",
+   "text": "Khi trích nguyên văn một câu trong bài luận, nên làm gì?",
+   "choices": [
+    "In nghiêng toàn bài",
+    "Xóa tên tác giả",
+    "Đặt trong ngoặc kép và dẫn nguồn",
+    "Đổi màu chữ"
+   ],
+   "answer": 2,
+   "why": "Người đọc cần phân biệt lời trích và tìm lại được bản gốc.",
+   "category": "student",
+   "difficulty": 8
+  },
+  {
+   "id": "q_student_035",
+   "kind": "text",
+   "text": "Một môn 3 tín chỉ đạt 8, môn 1 tín chỉ đạt 6. Trung bình theo tín chỉ là bao nhiêu?",
+   "choices": [
+    "6,5",
+    "8",
+    "7",
+    "7,5"
+   ],
+   "answer": 3,
+   "why": "Lấy (3 × 8 + 1 × 6) chia 4.",
+   "category": "student",
+   "difficulty": 9
+  },
+  {
+   "id": "q_student_039",
+   "kind": "text",
+   "text": "Bài báo được các chuyên gia cùng lĩnh vực đánh giá trước khi đăng gọi là gì?",
+   "choices": [
+    "Phản biện đồng cấp",
+    "Học chuyển đổi",
+    "Tự xuất bản",
+    "Điểm danh chéo"
+   ],
+   "answer": 0,
+   "why": "Peer review là quá trình chuyên gia cùng ngành góp ý, đánh giá.",
+   "category": "student",
+   "difficulty": 10
+  },
+  {
+   "id": "q_student_043",
+   "kind": "text",
+   "text": "Có 4 đề tài và 3 giảng viên. Chọn một cặp đề tài và giảng viên có bao nhiêu cách nếu mọi cặp đều hợp lệ?",
+   "choices": [
+    "7",
+    "24",
+    "9",
+    "12"
+   ],
+   "answer": 3,
+   "why": "Mỗi đề tài có ba lựa chọn giảng viên.",
+   "category": "student",
+   "difficulty": 11
+  },
+  {
+   "id": "q_student_047",
+   "kind": "text",
+   "text": "Một bài kiểm tra có trung vị 7. Điều nào chắc chắn đúng?",
+   "choices": [
+    "Điểm trung bình là 7",
+    "Ít nhất một nửa số điểm từ 7 trở lên",
+    "Không ai đạt 10",
+    "Mọi người đều đạt 7"
+   ],
+   "answer": 1,
+   "why": "Trung vị chia dãy đã sắp thứ tự thành hai nửa.",
+   "category": "student",
+   "difficulty": 12
+  },
+  {
+   "id": "q_student_051",
+   "kind": "text",
+   "text": "Chỉ khảo sát những sinh viên hay tới thư viện để ước tính giờ đọc sách của toàn trường dễ gây ra điều gì?",
+   "choices": [
+    "Sai cú pháp",
+    "Thiên lệch chọn mẫu",
+    "Tràn bộ nhớ",
+    "Mất định dạng"
+   ],
+   "answer": 1,
+   "why": "Nhóm hay đến thư viện có thể không đại diện cho toàn trường.",
+   "category": "student",
+   "difficulty": 13
+  },
+  {
+   "id": "q_student_055",
+   "kind": "text",
+   "text": "Tủ có 4 sách toán và 3 sách tin khác nhau. Chọn 2 cuốn khác môn có bao nhiêu cách?",
+   "choices": [
+    "12",
+    "7",
+    "21",
+    "6"
+   ],
+   "answer": 0,
+   "why": "Chọn một cuốn toán và một cuốn tin theo quy tắc nhân.",
+   "category": "student",
+   "difficulty": 14
+  },
+  {
+   "id": "q_student_059",
+   "kind": "text",
+   "text": "Có 6 bạn gồm Lan và Huy. Chọn 3 bạn sao cho có đúng một trong hai bạn này. Có bao nhiêu cách?",
+   "choices": [
+    "12",
+    "20",
+    "16",
+    "10"
+   ],
+   "answer": 0,
+   "why": "Chọn Lan hoặc Huy rồi chọn 2 trong 4 bạn còn lại.",
+   "category": "student",
+   "difficulty": 15
+  }
+ ]
+}

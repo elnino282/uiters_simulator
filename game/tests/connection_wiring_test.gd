@@ -29,8 +29,10 @@ var _wiring: ConnectionWiring
 
 
 func run_tests() -> void:
+	await _test_startup()
 	await _test_schedule()
 	await _test_countdown()
+	await _test_leaving_during_countdown()
 	await _test_try_now()
 	await _test_previous_session()
 	await _test_taken_over()
@@ -53,6 +55,24 @@ func _teardown() -> void:
 	_screen.free()
 	_net.free()
 	await ticks(1)
+
+
+func _test_startup() -> void:
+	await _setup()
+	_wiring.show_startup()
+	_net.connected.emit()
+	check(_screen.visible and (_screen.get_node("Startup") as Label).visible, "The startup cover outlasts the protocol handshake")
+	_net.auth_info.emit(true, "", "")
+	check(not _screen.visible and _wiring.modes.current() == ModeController.Mode.MENU, "Login takes over the startup cover and keeps control")
+	await _teardown()
+
+	await _setup()
+	_wiring.show_startup()
+	_net.connected.emit()
+	_wiring.show_waiting(LoginScreen.WAITING)
+	_net.auth_info.emit(false, "client-id", "nonce")
+	check(_screen.visible and _screen.title_text() == LoginScreen.WAITING, "Saved sign-in replaces startup without exposing the campus")
+	await _teardown()
 
 
 func _test_schedule() -> void:
@@ -93,6 +113,19 @@ func _test_countdown() -> void:
 	check_eq(_net.connects, 1, "The delay over, it connects")
 	check_eq(_screen.status_text(), ConnectionScreen.RECONNECTING % [1, 1], "and says so")
 	await _teardown()
+
+
+func _test_leaving_during_countdown() -> void:
+	await _setup()
+	_wiring.delays = [0.1]
+	_wiring._on_lost()
+	check(_wiring.is_resuming(), "Automatic retry is waiting before Back leaves the shell")
+	_screen.free()
+	_wiring.try_now()
+	await ticks(10)
+	check(not _wiring.is_resuming() and _net.connects == 0, "Leaving the shell cancels pending reconnect callbacks")
+	_wiring = null
+	_net.free()
 
 
 func _test_try_now() -> void:
