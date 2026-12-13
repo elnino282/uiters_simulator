@@ -4,7 +4,6 @@ extends RefCounted
 signal lesson_saved(peer_id: int, row_id: int, step: int, classmates: Array)
 
 const PARAMS: ClassParams = preload("res://data/minigames/classroom/classroom.tres")
-const SCHEDULE: ClassSchedule = preload("res://data/minigames/classroom/class_schedule.tres")
 const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
 ## How long a seat whose connection ended waits for its account (30 s, as the online matches').
 const HOLD_MS := 30000
@@ -42,7 +41,7 @@ func _init(net_lobby: NetLobby, peer_room: Callable, room_members: Callable, pee
 	room_of = peer_room
 	members = room_members
 	name_of = peer_name
-	_bank = QuestionBank.load_bank(SCHEDULE.bank_subjects())
+	_bank = QuestionBank.load_bank(QuestionBank.SUBJECTS)
 	if _bank == null:
 		push_error("ServerClassroom: the classroom questions do not load; the classroom stays closed")
 	rng.randomize()

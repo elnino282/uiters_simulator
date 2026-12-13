@@ -10,3 +10,5 @@ extends Resource
 @export var safe: String
 @export var final_question: String
 @export var victory: String
+## The MC's 96x96 busts in the hot seat, by expression: default, thinking, happy and sorry.
+@export var busts: Dictionary[StringName, Texture2D] = {}

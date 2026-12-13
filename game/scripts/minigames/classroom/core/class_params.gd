@@ -9,5 +9,3 @@ extends Resource
 @export var help_ms: int = 8000
 @export var result_ms: int = 6500
 @export var offer_ms: int = 10000
-@export var pass_ratio: float = 0.5
-@export var lessons_to_pass: int = 5

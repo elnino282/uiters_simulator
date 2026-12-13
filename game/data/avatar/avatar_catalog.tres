@@ -22,6 +22,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_bun_v02.png" id="ic_icon_hair_bun_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_silver.png" id="sh_hair_lecturer_silver"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_silver_capped.png" id="sh_hair_lecturer_silver_capped"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_short.png" id="sh_hair_lecturer_short"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_short_capped.png" id="sh_hair_lecturer_short_capped"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_square.png" id="sh_glasses_square"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_glasses_square_v02.png" id="ic_icon_glasses_square_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_round.png" id="sh_glasses_round"]
@@ -50,6 +52,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_grad_gown_v03.png" id="ic_icon_top_grad_gown_v03"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_guard_uniform.png" id="sh_top_guard_uniform"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_lecturer_vest.png" id="sh_top_lecturer_vest"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_lecturer_shirt.png" id="sh_top_lecturer_shirt"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_jeans.png" id="sh_bottom_jeans"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_bottom_jeans_v02.png" id="ic_icon_bottom_jeans_v02"]
 [ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_kaki.png" id="sh_bottom_kaki"]
@@ -159,6 +162,15 @@ id = &"lecturer_silver"
 display_name = "Rẽ ngôi điểm bạc"
 texture = ExtResource("sh_hair_lecturer_silver")
 capped = ExtResource("sh_hair_lecturer_silver_capped")
+locked = true
+npc_only = true
+
+[sub_resource type="Resource" id="hair_style_lecturer_short"]
+script = ExtResource("2_option")
+id = &"lecturer_short"
+display_name = "Ngắn chân tóc cao"
+texture = ExtResource("sh_hair_lecturer_short")
+capped = ExtResource("sh_hair_lecturer_short_capped")
 locked = true
 npc_only = true
 
@@ -319,6 +331,14 @@ script = ExtResource("2_option")
 id = &"lecturer_vest"
 display_name = "Áo giảng viên"
 texture = ExtResource("sh_top_lecturer_vest")
+locked = true
+npc_only = true
+
+[sub_resource type="Resource" id="top_lecturer_shirt"]
+script = ExtResource("2_option")
+id = &"lecturer_shirt"
+display_name = "Sơ mi xanh nhạt"
+texture = ExtResource("sh_top_lecturer_shirt")
 locked = true
 npc_only = true
 
@@ -503,10 +523,10 @@ lanyard = ExtResource("sh_lanyard")
 skin_key = PackedColorArray(1, 0.890196, 0.760784, 1, 0.964706, 0.811765, 0.65098, 1, 0.858824, 0.627451, 0.486275, 1, 0.658824, 0.407843, 0.352941, 1)
 hair_key = PackedColorArray(0.764706, 0.521569, 0.345098, 1, 0.607843, 0.392157, 0.25098, 1, 0.466667, 0.27451, 0.192157, 1, 0.333333, 0.184314, 0.152941, 1)
 skin_tones = Array[ExtResource("2_option")]([SubResource("skin_skin_light"), SubResource("skin_skin_medium"), SubResource("skin_skin_tan")])
-hair_styles = Array[ExtResource("2_option")]([SubResource("hair_style_short"), SubResource("hair_style_side_part"), SubResource("hair_style_curly"), SubResource("hair_style_ponytail"), SubResource("hair_style_long"), SubResource("hair_style_bun"), SubResource("hair_style_lecturer_silver")])
+hair_styles = Array[ExtResource("2_option")]([SubResource("hair_style_short"), SubResource("hair_style_side_part"), SubResource("hair_style_curly"), SubResource("hair_style_ponytail"), SubResource("hair_style_long"), SubResource("hair_style_bun"), SubResource("hair_style_lecturer_silver"), SubResource("hair_style_lecturer_short")])
 hair_colours = Array[ExtResource("2_option")]([SubResource("hair_colour_hair_black"), SubResource("hair_colour_hair_dark_brown"), SubResource("hair_colour_hair_brown"), SubResource("hair_colour_hair_blonde"), SubResource("hair_colour_hair_grey"), SubResource("hair_colour_hair_red")])
 glasses = Array[ExtResource("2_option")]([SubResource("glasses_glasses_square"), SubResource("glasses_glasses_round")])
-tops = Array[ExtResource("2_option")]([SubResource("top_tee"), SubResource("top_shirt"), SubResource("top_hoodie"), SubResource("top_uit_polo"), SubResource("top_faculty_shirt"), SubResource("top_club_shirt"), SubResource("top_youth_union"), SubResource("top_raincoat"), SubResource("top_mhx"), SubResource("top_xyt"), SubResource("top_grad_gown"), SubResource("top_guard_uniform"), SubResource("top_lecturer_vest")])
+tops = Array[ExtResource("2_option")]([SubResource("top_tee"), SubResource("top_shirt"), SubResource("top_hoodie"), SubResource("top_uit_polo"), SubResource("top_faculty_shirt"), SubResource("top_club_shirt"), SubResource("top_youth_union"), SubResource("top_raincoat"), SubResource("top_mhx"), SubResource("top_xyt"), SubResource("top_grad_gown"), SubResource("top_guard_uniform"), SubResource("top_lecturer_vest"), SubResource("top_lecturer_shirt")])
 bottoms = Array[ExtResource("2_option")]([SubResource("bottom_jeans"), SubResource("bottom_kaki"), SubResource("bottom_slacks_navy"), SubResource("bottom_skirt_navy")])
 accessories = Array[ExtResource("2_option")]([SubResource("accessory_headphones"), SubResource("accessory_headband"), SubResource("accessory_freshman_cap"), SubResource("accessory_helmet_uit"), SubResource("accessory_grad_cap"), SubResource("accessory_santa_hat"), SubResource("accessory_guard_cap")])
 bags = Array[ExtResource("2_option")]([SubResource("bag_uit_red"), SubResource("bag_uit_yellow")])

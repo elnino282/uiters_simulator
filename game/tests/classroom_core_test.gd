@@ -4,10 +4,9 @@ const CLIP := {"kind": "binary_search", "numbers": [3, 8, 12, 19, 25, 31, 40], "
 
 
 func run_tests() -> void:
-	var schedule: ClassSchedule = load("res://data/minigames/classroom/class_schedule.tres")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 45
-	for bank: QuestionBank in [QuestionBank.load_bank(schedule.bank_subjects()), QuestionBank.load_bank([&"practice"])]:
+	for bank: QuestionBank in [QuestionBank.load_bank(QuestionBank.SUBJECTS), QuestionBank.load_bank([&"practice"])]:
 		check(bank != null, "Full bank")
 		var seen := {}
 		for i in 40:

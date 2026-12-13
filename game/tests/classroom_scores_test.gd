@@ -31,13 +31,11 @@ func _test_store() -> void:
 	check_eq(store.sum_place(an, GAME, MONDAY - WEEK, MONDAY, "net"), {"rank": 0, "score": -1}, "No lesson: no place")
 	check_eq(store.board(GAME, 0, 5, "net").map(func(row: Dictionary) -> String: return "%s %d" % [row.name, row.score]),
 			["Huy 9000", "An 5500", "Lan 3000"], "All time is still each player's best lesson")
-	check_eq(store.passed_count(lan, GAME, "net", 0.5), 1, "The grade book counts lessons at or above the pass share")
-	check_eq(store.passed_count(huy, GAME, "net", 0.5), 2, "over all time")
-	check_eq(store.passed_count(an, GAME, "os", 0.5), 0, "and per subject")
-	store.add_score(lan, GAME, 100, 0.5, "{}", MONDAY + 60, "net")
-	check_eq(store.passed_count(lan, GAME, "net", 0.5), 2, "Exactly the pass share counts")
 	var rules := ClassroomScoreGame.new()
 	check(not rules.is_possible({}, ClassRules.VARIANT), "No client submission")
+	check(rules.has_variant(ClassRules.VARIANT) and not rules.has_variant("net"), "Only the hot seat has a board; the old subjects have none")
+	check(rules.board_extra(store, lan, ClassRules.VARIANT, MONDAY).is_empty(), "and no old grade book comes with it")
+	check_eq(rules.champion_title(store, an, MONDAY + WEEK), "", "An old subject's first place holds no title")
 	for row: Array in [[lan, 3], [huy, 1], [an, 1]]:
 		store.add_score(row[0], GAME, 1000, 0.5, JSON.stringify({"helps": row[1]}), MONDAY + row[0], ClassRules.VARIANT)
 	var hot := store.hotseat_board(lan, MONDAY, MONDAY + WEEK, 5)

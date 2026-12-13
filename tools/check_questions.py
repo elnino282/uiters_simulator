@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "game" / "data" / "minigames" / "classroom"
 QUESTION_DIR = DATA_DIR / "questions"
-SCHEDULE = DATA_DIR / "class_schedule.tres"
+BANK_SCRIPT = ROOT / "game" / "scripts" / "minigames" / "classroom" / "core" / "question_bank.gd"
 FORMAT = 2
 CATEGORIES = ("tech", "student", "science", "viet", "world")
 CHOICES = 4
@@ -24,23 +24,15 @@ ROUND_SIZE = 5
 KINDS = ("text", "clip")
 CLIP_NUMBERS = range(5, 10)
 CLIP_LOOKS = range(2, 4)
-REVIEW_SUBJECT = "review"
 UIT_SUBJECT = "uit"
 
 
-def schedule_subjects(text: str) -> list[str]:
-    """The subjects with a questions file: those of the weekly schedule except the review day, then UIT life."""
-    match = re.search(r"^day_subjects = Array\[StringName\]\(\[(.*)\]\)$", text, re.M)
+def bank_subjects(text: str) -> list[str]:
+    """The subjects with a questions file: QuestionBank.SUBJECTS in question_bank.gd."""
+    match = re.search(r"^const SUBJECTS: Array\[StringName\] = \[(.*)\]$", text, re.M)
     if match is None:
-        raise ValueError("class_schedule.tres has no day_subjects")
-    days = re.findall(r'&"([a-z_]+)"', match.group(1))
-    if len(days) != 7:
-        raise ValueError("day_subjects must name 7 days")
-    subjects: list[str] = []
-    for day in days[1:] + days[:1]:  # Monday first, as ClassSchedule.taught_subjects
-        if day != REVIEW_SUBJECT and day not in subjects:
-            subjects.append(day)
-    return subjects + [UIT_SUBJECT]
+        raise ValueError("question_bank.gd has no SUBJECTS")
+    return re.findall(r'&"([a-z_]+)"', match.group(1))
 
 
 def clip_answer(clip: object) -> str | None:
@@ -151,10 +143,10 @@ def check_demo(text: str, questions: dict[str, dict]) -> list[str]:
 
 def check_all() -> tuple[list[str], int]:
     """Every error in the question files, and how many questions they hold."""
-    expected = schedule_subjects(SCHEDULE.read_text(encoding="utf-8")) + list(CATEGORIES[1:])
+    expected = bank_subjects(BANK_SCRIPT.read_text(encoding="utf-8"))
     present = sorted(path.stem for path in QUESTION_DIR.glob("*.json"))
     errors = [f"missing questions file for {s}" for s in expected if s not in present]
-    errors += [f"{s}.json is not a subject of the schedule" for s in present if s not in expected]
+    errors += [f"{s}.json is not a subject of the bank" for s in present if s not in expected]
     count = 0
     by_id: dict[str, dict] = {}
     for subject in present:

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "asset_id": "npc_lecturer_mc_busts_v01",
+  "kind": "ui",
+  "status": "review",
+  "description": "Native 96x96 busts of the lecturer (npc_lecturer_bien, Thầy Đông) as the MC of the classroom hot seat, on a transparent ground: default, thinking, happy and sorry. Drawn after photos the owner supplied (2026-12-13, not kept in the repository), with the subject's consent as the owner reported it.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 96,
+    "height": 96,
+    "frame_width": 96,
+    "frame_height": 96
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model, no paid API (Option B approved by owner 2026-11-28): deterministic Python pixel-cluster generator game/art_source/char_paperdoll_v03/make_paperdoll_v03.py using upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 with binary alpha (0/255). UIT gear follows the owner's reference images in game/references/uit_gear/.",
+  "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
+  "reviewer": "Waiting for the project owner's review of game/art_source/char_paperdoll_v03/review/lecturer_dong_v02_4x.png.",
+  "files": [
+    {
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_mc_default_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 96,
+        "frame_width": 96,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_mc_happy_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 96,
+        "frame_width": 96,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_mc_sorry_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 96,
+        "frame_width": 96,
+        "frame_height": 96
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/npc/portraits/npc_lecturer_bien_mc_thinking_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 96,
+        "height": 96,
+        "frame_width": 96,
+        "frame_height": 96
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [],
+  "integration": [
+    "game/data/minigames/classroom/teacher_lines.tres"
+  ]
+}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhkdffemleb4h"
-path="res://.godot/imported/npc_lecturer_bien_happy_v01.png-705c75cad583c890a8606322b4ed809b.ctex"
+uid="uid://t6iqqw06l7s0"
+path="res://.godot/imported/npc_lecturer_bien_thinking_v02.png-5349d40d070cad47befe656bf4c1fc42.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npc/portraits/npc_lecturer_bien_happy_v01.png"
-dest_files=["res://.godot/imported/npc_lecturer_bien_happy_v01.png-705c75cad583c890a8606322b4ed809b.ctex"]
+source_file="res://assets/npc/portraits/npc_lecturer_bien_thinking_v02.png"
+dest_files=["res://.godot/imported/npc_lecturer_bien_thinking_v02.png-5349d40d070cad47befe656bf4c1fc42.ctex"]
 
 [params]
 

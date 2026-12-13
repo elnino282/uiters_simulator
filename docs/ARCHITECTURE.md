@@ -770,6 +770,10 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   by account and reveals the solution only after locking or timeout. An invited friend must be seated and eligible.
   Offline, the wiring drives the same simulation with the practice bank and no save callback.
   Client exports exclude the competitive bank and demo list. `--class-demo` fixes the deck and skips persistence.
+  `ClassroomScreen` rebuilds its HUD from each snapshot out of theme variations (UI_STYLE.md §11): the MC's bust
+  (`TeacherLines.busts`, by phase), the board, four answers, one action row and the ladder under the lifelines; under
+  590 px of safe width the ladder folds into a button. The bank's subjects are `QuestionBank.SUBJECTS`.
+  `ClassroomScoreGame` knows only the `hotseat_v1` variant: scores saved under the old subjects stay in the database, unread.
   `ClassroomScoreGame` uses `AccountStore.hotseat_board` for weekly and all-time bests under `hotseat_v1`.
   Old subject data remains readable. Tests cover the room, core, session, online, scores, help, events and regression.
 

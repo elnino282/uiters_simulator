@@ -1,6 +1,9 @@
 class_name ClassroomScreen
 extends Control
-## The local selection is provisional. Only a server snapshot can lock or reveal it.
+## The hot seat's HUD (PD-111, UI_STYLE.md §11), rebuilt from each server snapshot: a header, the MC (Thầy Đông's bust
+## and what he says), the projector board with the question, four answers, one row of actions, and on the right the
+## ladder under the three lifelines. Built from the theme's type variations; only an answer's picked, right and wrong
+## grounds are painted here. The local selection is provisional: only a server snapshot can lock or reveal it.
 signal leave_requested
 signal action(run: int, number: int, command: int, value: int)
 signal resumed
@@ -13,10 +16,16 @@ const DOLL := preload("res://scenes/characters/paperdoll.tscn")
 const INK := Color("222034")
 const PAPER := Color("eee5cf")
 const GOLD := Color("e5ac69")
-const BLUE := Color("35566b")
 const GREEN := Color("365b3d")
 const RED := Color("914b4b")
 const DIM := Color("3f3f55")
+## Narrower than this (a phone's safe area), the ladder folds into a button and the MC shows as the 48 px portrait.
+const WIDE := 590.0
+const LADDER_WIDTH := 116.0
+const HELPS := [A.HALF, A.POLL, A.FRIEND]
+const HELP_NAMES := ["50:50", "Hỏi lớp", "Hỏi bạn"]
+const HELP_KEYS := ["cl_half", "cl_poll", "cl_friend"]
+const HELP_HINTS := ["F", "P", "H"]
 var settings: LocalSettings
 var practice: bool = false
 var state: Dictionary = {}
@@ -37,6 +46,10 @@ var _pulse: int = 0
 var _bar: ColorRect
 var _duration: int = 1
 var _page: int = 0
+## The MC's expression at the last render, so a change bounces the bust once.
+var _face: StringName = &""
+## The clock's colour outside the last 3 seconds: paper on the stage, ink on a card.
+var _clock_ink: Color = PAPER
 
 
 static func reduced_motion(stored: LocalSettings) -> bool:
@@ -81,10 +94,10 @@ func _process(_delta: float) -> void:
 		var time_text := "%02d s" % seconds
 		if _clock.text != time_text:
 			_clock.text = time_text
-			_clock.add_theme_color_override("font_color", GOLD if ms <= 3000 else PAPER)
+			_clock.add_theme_color_override("font_color", Color("c46c56") if ms <= 3000 else _clock_ink)
 		if is_instance_valid(_bar):
 			_bar.size.x = floorf(_bar.get_parent_control().size.x * clampf(float(ms) / _duration, 0, 1))
-			_bar.color = Color("c46c56") if ms <= 3000 else GOLD
+			_bar.color = Color("c46c56") if ms <= 3000 else DIM
 		audio.follow_countdown(ms)
 		if state.phase == "question" and ms > 3000 and now > _pulse:
 			_pulse = now + 1600 - number * 60
@@ -93,7 +106,7 @@ func _process(_delta: float) -> void:
 
 func show_board(data: Dictionary) -> void:
 	_board = data
-	if _menu in ["week", "all", "grades"]:
+	if _menu in ["week", "all"]:
 		_render()
 
 
@@ -108,7 +121,7 @@ func show_state(data: Dictionary) -> void:
 		_duration = maxi(1, int(data.ms))
 	if changed:
 		picked = -1
-		if not (state.phase == "lobby" and _menu in ["week","all","grades","review"]):
+		if not (state.phase == "lobby" and _menu in ["week", "all", "review"]):
 			_menu = ""
 		audio.stop_countdown()
 		match data.phase:
@@ -181,19 +194,32 @@ func _put(control: Control, rect: Rect2) -> void:
 	_body.add_child(control)
 
 
-func _box(rect: Rect2, color: Color) -> void:
+func _fill(rect: Rect2, color: Color) -> ColorRect:
 	var block := ColorRect.new()
 	block.color = color
 	block.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_put(block, rect)
+	return block
 
 
-func _text(line: String, rect: Rect2, size_px: int = 11, color: Color = PAPER) -> Label:
+## A frame of the UI kit (OnlinePanel: wood around paper).
+func _panel(rect: Rect2, variation: StringName = &"OnlinePanel") -> void:
+	var frame := PanelContainer.new()
+	frame.theme_type_variation = variation
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_put(frame, rect)
+
+
+## A line of text in a type variation of the theme (UI_STYLE.md §5); `color` only where the ground is not paper.
+func _text(line: String, rect: Rect2, variation: StringName = &"", color: Variant = null) -> Label:
 	var label := Label.new()
 	label.text = line
-	label.add_theme_font_size_override("font_size", size_px)
-	label.add_theme_color_override("font_color", color)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.theme_type_variation = variation
+	if color != null:
+		label.add_theme_color_override("font_color", color)
+	# A wrapped label hides a line taller than itself, so a one-line slot (a ladder row, a name plate) does not wrap.
+	if rect.size.y >= 20:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.clip_text = true
@@ -202,27 +228,14 @@ func _text(line: String, rect: Rect2, size_px: int = 11, color: Color = PAPER) -
 	return label
 
 
-func _button(title: String, rect: Rect2, callback: Callable, color: Color = BLUE, key: String = "") -> Button:
+func _button(title: String, rect: Rect2, callback: Callable, variation: StringName = &"OnlineButton", key: String = "") -> Button:
 	var button := Button.new()
 	button.text = title
+	button.theme_type_variation = variation
 	button.focus_mode = Control.FOCUS_NONE
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.add_theme_font_size_override("font_size", 11)
-	for mode: String in ["normal", "hover", "pressed", "disabled"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = color.lightened(0.09) if mode == "hover" else color
-		style.border_color = GOLD if mode in ["hover", "pressed"] else INK
-		style.set_border_width_all(2)
-		if mode == "disabled" and color == DIM:
-			style.bg_color = INK
-			style.border_color = DIM
-		style.border_width_bottom = 4 if mode != "pressed" else 1
-		button.add_theme_stylebox_override(mode, style)
-		button.add_theme_color_override("font_" + ("" if mode == "normal" else mode + "_") + "color", INK if color in [PAPER, GOLD] else PAPER)
 	if key.begins_with("cl_answer_"):
 		button.set_meta(&"custom_press_sound", true)
-	if color == DIM:
-		button.add_theme_color_override("font_disabled_color", Color("c7c7b3"))
 	button.pressed.connect(callback)
 	if key != "":
 		_buttons[key] = button
@@ -230,8 +243,27 @@ func _button(title: String, rect: Rect2, callback: Callable, color: Color = BLUE
 	return button
 
 
+## An answer's own ground (picked, right, wrong): the one place a button leaves the theme's four states.
+func _paint(button: Button, ground: Color, ink: Color) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = ground
+	style.border_color = INK
+	style.set_border_width_all(1)
+	style.set_content_margin_all(4)
+	for mode: String in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(mode, style)
+	for mode: String in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+		button.add_theme_color_override(mode, ink)
+
+
+## A key's name after a label, on a keyboard only (UI_STYLE.md §12: touch hides key names).
+func _keyed(label: String, key: String) -> String:
+	return label if TouchSettings.is_enabled(settings) else "%s · %s" % [label, key]
+
+
 func _render() -> void:
 	_clock = null
+	_clock_ink = PAPER
 	_bar = null
 	_tiles.clear()
 	_buttons.clear()
@@ -240,177 +272,271 @@ func _render() -> void:
 		child.queue_free()
 	var w := _body.size.x
 	var h := _body.size.y
+	_fill(Rect2(0, 0, w, h), INK)
 	if state.is_empty():
-		_text("Đang nhận ghế…", Rect2(0, 0, w, h))
+		_text("Đang nhận ghế…", Rect2(0, 0, w, h), &"OnlineSubheading", PAPER)
 		return
 	var playing: bool = state.phase in ["question", "locked", "reveal", "help"]
-	var width := w - 116 if w >= 590 else w
-	_box(Rect2(0, 0, width, 46), INK)
-	if width < w or not playing:
-		_text("GHẾ NÓNG   /   UITERS" if not practice else "LUYỆN TẬP   /   Không lưu", Rect2(4, 0, 177, 46), 13, GOLD)
-	_text("%s   •   %02d / 15" % [state.who, number] if number else "Lớp CLC · Tòa C", Rect2(181, 0, width - 334, 46))
-	_button("Rời lớp", Rect2(width - 80, 1, 78, 44), _open.bind("leave") if state.mine and state.phase != "result" else leave_requested.emit, DIM)
-	if playing or (state.phase == "lobby" and not state.queue.is_empty()):
-		_clock = _text("", Rect2(width - 152, 0, 72, 46), 16)
-	if width < w:
-		_ladder(width, h)
-	var face := &"thinking" if state.phase == "locked" else &"default"
-	if state.phase == "result" or (state.phase == "reveal" and state.answer == state.choice):
-		face = &"happy"
-	_box(Rect2(0, 46, width, 42), PAPER)
-	var portrait := TextureRect.new()
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture = LECTURER.portraits[face]
-	_put(portrait, Rect2(4, 47, 40, 40))
-	var speech: String = MC.confirm if picked >= 0 else str(state.line)
-	if speech == "":
-		speech = "15 câu • Mốc an toàn 5 và 10 • Mỗi trợ giúp dùng một lần."
-	_text("%s: %s" % [MC.speaker, speech], Rect2(46, 46, width - 48, 42), 11, INK)
-	if width == w and playing:
-		_button("Tháp · Câu %d / 15" % number, Rect2(2,1,176,44), _open.bind("ladder"), DIM)
+	var wide := w >= WIDE
+	var width := w - LADDER_WIDTH if wide else w
+	_header(width, playing, wide)
+	if wide:
+		_ladder(Rect2(width, 0, LADDER_WIDTH, h), true)
 	if playing:
-		_question(width, h)
+		_question(width, h, wide)
 	else:
-		_stage(width, h)
+		_stage(width, h, wide)
 	if _menu != "":
 		_overlay(w, h)
 
 
-func _ladder(x: float, h: float) -> void:
-	var row := floorf(h / 15.0)
-	_box(Rect2(x, 0, 116, h), INK)
+func _header(width: float, playing: bool, wide: bool) -> void:
+	var leave: Callable = _open.bind("leave") if state.mine and state.phase != "result" else leave_requested.emit
+	_button("Rời lớp", Rect2(width - 82, 1, 80, 44), leave)
+	if playing and not wide:
+		_button("Tháp · Câu %d / 15" % number, Rect2(2, 1, 150, 44), _open.bind("ladder"))
+	else:
+		_text("LUYỆN TẬP · Không lưu" if practice else "GHẾ NÓNG UITERS", Rect2(4, 0, 150, 46), &"UiSection", GOLD)
+	_text("%s  •  Câu %02d / 15" % [state.who, number] if number else "Lớp CLC · Tòa C", Rect2(156, 0, width - 316, 46),
+			&"OnlineTitle", PAPER)
+	if playing or (state.phase == "lobby" and not state.queue.is_empty()):
+		_clock = _text("", Rect2(width - 158, 0, 72, 46), &"OnlineSubheading", PAPER)
+
+
+## The MC on the left of the stage: the 96 px bust (the 48 px portrait when narrow) over a name plate, and what he
+## says in a paper bubble under the board. Returns the width the MC takes.
+func _mc(top: float, bottom: float, width: float, wide: bool, speech: String) -> float:
+	var face := &"default"
+	if state.phase == "locked":
+		face = &"thinking"
+	elif state.phase == "reveal":
+		face = &"happy" if state.answer == state.choice else &"sorry"
+	elif state.phase == "result":
+		face = &"happy" if int(state.result.step) > 0 else &"sorry"
+	var side := 96.0 if wide else 48.0
+	var bust := TextureRect.new()
+	bust.name = "Mc"
+	bust.texture = MC.busts[face] if wide else LECTURER.portraits[face if LECTURER.portraits.has(face) else &"default"]
+	bust.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bust.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bust.set_meta(&"face", face)
+	var bubble := 36.0 if wide else 20.0
+	var bubble_top := bottom - bubble - 2
+	var plate_top := minf(top + side + 2, bubble_top - 16)
+	_put(bust, Rect2(4, plate_top - 2 - side, side, side))
+	if face != _face and _face != &"" and not feel.reduced_motion:
+		bust.pivot_offset = Vector2(side / 2, side)
+		bust.scale = Vector2(1.06, 1.06)
+		bust.create_tween().tween_property(bust, "scale", Vector2.ONE, 0.18)
+	_face = face
+	_fill(Rect2(4, plate_top, side, 14), GOLD)
+	_text(MC.speaker if wide else "Thầy", Rect2(4, plate_top, side, 14), &"OnlineTitle", INK)
+	# The bubble: paper, with a tail up to the MC.
+	_fill(Rect2(4, bubble_top, width - 8, bubble), INK)
+	_fill(Rect2(5, bubble_top + 1, width - 10, bubble - 2), PAPER)
+	_fill(Rect2(side / 2, bubble_top - 3, 6, 4), INK)
+	_fill(Rect2(side / 2 + 1, bubble_top - 2, 4, 4), PAPER)
+	_text(speech, Rect2(10, bubble_top + 1, width - 20, bubble - 2), &"", INK).name = "Speech"
+	return side + 8
+
+
+## The three lifelines: on top of the ladder when wide, a row over the answers when narrow.
+func _helps(rect: Rect2, across: bool) -> void:
+	var choosing: bool = state.get("mine", false) and state.phase == "question"
+	for i in 3:
+		var used: bool = state.get("used", []).has(HELPS[i])
+		var slot := Rect2(rect.position + Vector2(i * rect.size.x / 3, 0), Vector2(rect.size.x / 3 - 2, rect.size.y)) if across \
+				else Rect2(rect.position + Vector2(0, i * 46), Vector2(rect.size.x, 44))
+		var button := _button(HELP_NAMES[i] + " · Hết" if used else _keyed(HELP_NAMES[i], HELP_HINTS[i]), slot,
+				_command.bind(HELPS[i]), &"OnlineButton", HELP_KEYS[i])
+		button.disabled = used or not choosing
+
+
+## The ladder of 15 steps, the safe ones marked; `helps` puts the lifelines on top of it.
+func _ladder(rect: Rect2, helps: bool) -> void:
+	_fill(rect, INK)
+	_fill(Rect2(rect.position, Vector2(1, rect.size.y)), DIM)
+	var top := rect.position.y + 2
+	if helps:
+		_helps(Rect2(rect.position + Vector2(4, 2), Vector2(rect.size.x - 8, 136)), false)
+		top += 140
+	var row := floorf((rect.end.y - top - 2) / 15.0)
+	var result: bool = state.phase == "result"
 	for i in range(1, 16):
-		var r := Rect2(x + 3, (15 - i) * row, 110, row)
+		var r := Rect2(rect.position.x + 4, top + (15 - i) * row, rect.size.x - 8, row)
 		var safe := i in [5, 10, 15]
-		var active: bool = i == number if state.phase != "result" else i == state.result.step or state.result.step == 15
-		_box(r.grow(-1), GOLD if active else (GREEN if safe else DIM))
-		var ink := INK if active else PAPER
-		_text("%02d" % i, Rect2(r.position, Vector2(28, row)), 10, ink)
-		_text(ClassRules.points(i), Rect2(r.position + Vector2(28, 0), Vector2(77, row)), 12 if safe else 11, ink)
-		if safe or active:
-			_box(Rect2(r.position + Vector2(26, row / 2 - 2), Vector2(4,4)), ink)
+		var active: bool = i == number if not result else i == state.result.step or state.result.step == 15
+		var passed: bool = not result and i < number
+		if active:
+			_fill(r.grow_individual(0, 0, 0, -1), GOLD)
+		var ink := INK if active else (GOLD if safe else (Color("9b9c91") if passed else PAPER))
+		var variation := &"OnlineTitle" if row >= 16 else &"UiSmall"
+		_text("%02d" % i, Rect2(r.position, Vector2(26, row)), variation, ink)
+		_text(ClassRules.points(i), Rect2(r.position + Vector2(26, 0), Vector2(r.size.x - 28, row)), variation, ink)
+		if safe and not active:
+			_fill(Rect2(r.position + Vector2(24, row / 2 - 2), Vector2(3, 3)), GOLD)
 
 
-func _stage(w: float, h: float) -> void:
+func _stage(w: float, h: float, wide: bool) -> void:
 	var mid := w / 2
-	if state.phase == "lobby":
-		_box(Rect2(0, h - 148, w, 148), INK)
-		_text("Hàng chờ   •   " + (", ".join(state.queue) if not state.queue.is_empty() else "Ghế nóng đang trống"), Rect2(6, h - 146, w - 12, 44))
+	var lobby: bool = state.phase == "lobby"
+	var bottom := h - (104.0 if lobby else 54.0)
+	var speech: String = str(state.line)
+	if speech == "":
+		speech = "15 câu • Mốc an toàn ở câu 5 và 10 • Mỗi trợ giúp dùng một lần."
+	var left := _mc(48, bottom, w, wide, speech)
+	var board := Rect2(left, 48, w - left - 4, bottom - (42.0 if wide else 26.0) - 48)
+	_panel(board)
+	var inner := board.grow(-8)
+	if lobby:
+		_text("Hàng chờ", Rect2(inner.position, Vector2(inner.size.x, 16)), &"UiSection")
+		var names: Array = state.queue
+		var lines: Array[String] = []
+		for i in mini(names.size(), 6):
+			lines.append("%d.  %s" % [i + 1, names[i]])
+		if names.size() > 6:
+			lines.append("… và %d bạn nữa" % (names.size() - 6))
+		_text("\n".join(lines) if not lines.is_empty() else "Ghế nóng đang trống.\nEm lên trước nhé!",
+				Rect2(inner.position + Vector2(0, 18), inner.size - Vector2(0, 18)))
 		_queue_button(Rect2(4, h - 100, w - 8, 46))
 		if not practice:
-			_button("BXH tuần", Rect2(4, h - 51, mid - 6, 46), _open.bind("week"))
+			_button("Bảng xếp hạng", Rect2(4, h - 50, mid - 6, 46), _open.bind("week"))
 		if not _last.is_empty():
-			_button("Xem lại", Rect2(mid, h - 51, mid - 4, 46), _open.bind("review"))
+			_button("Xem lại lượt vừa rồi", Rect2(mid + 2, h - 50, mid - 6, 46), _open.bind("review"))
 		return
-	_box(Rect2(0, h - 112, w, 112), INK)
 	var doll := DOLL.instantiate() as Paperdoll
 	doll.name = "Contestant"
 	doll.look = AvatarLook.from_json(state.look, doll.catalog)
 	doll.raising_hand = state.phase == "result" and state.result.step == 15
-	doll.scale = Vector2.ONE * 3
-	doll.position = Vector2(mid, h - 139)
+	doll.scale = Vector2.ONE * (3 if inner.size.y >= 100 else 2)
+	doll.position = Vector2(inner.end.x - 40, inner.end.y - 10)
 	_body.add_child(doll)
-	var title: String = state.who
-	if state.phase == "result":
-		title += "  •  %s  •  %s điểm" % [_last.reason, ClassRules.points(int(_last.step))]
-		if state.mine and not practice:
-			title += "\n" + ("+%d ĐRL  ·  Kỷ lục %d  ·  Hạng tuần %d" % [_last.drl, _last.best, _last.week_rank] if _last.get("saved", false) else "Không lưu điểm")
-		_button("Xem lại", Rect2(4, h - 50, mid - 6, 46), _open.bind("review"))
-		if not practice:
-			_button("Xếp hạng", Rect2(mid, h - 50, mid - 4, 46), _open.bind("week"))
-	_text(title, Rect2(4, h - 112, w - 8, 60), 14, GOLD)
+	var words := Rect2(inner.position, inner.size - Vector2(84, 0))
+	if state.phase != "result":
+		_text("%s\nlên ghế nóng!" % state.who, words, &"OnlineSubheading")
+		return
+	_text(str(state.who), Rect2(words.position, Vector2(words.size.x, 18)), &"UiSection")
+	_text("%s điểm" % ClassRules.points(int(_last.step)), Rect2(words.position + Vector2(0, 18), Vector2(words.size.x, 34)),
+			&"OnlineHeading")
+	var detail: String = str(_last.reason)
+	if state.mine and not practice:
+		detail += "\n" + ("+%d ĐRL  ·  Kỷ lục %d  ·  Hạng tuần %d" % [_last.drl, _last.best, _last.week_rank]
+				if _last.get("saved", false) else "Không lưu điểm")
+	_text(detail, Rect2(words.position + Vector2(0, 54), words.size - Vector2(0, 54)), &"OnlineMeta")
+	_button("Xem lại", Rect2(4, h - 50, mid - 6, 46), _open.bind("review"))
+	if not practice:
+		_button("Xếp hạng", Rect2(mid + 2, h - 50, mid - 6, 46), _open.bind("week"))
 
 
 func _queue_button(rect: Rect2) -> void:
 	if state.phase == "lobby" and (state.queue.is_empty() or state.position == 0):
-		_button("Bắt đầu luyện tập" if practice else "Vào ghế nóng", rect, _act.bind(A.JOIN), GOLD, "cl_lock")
+		_button("Bắt đầu luyện tập" if practice else "Vào ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary", "cl_lock")
 	elif state.position >= 0:
 		_button("Rời hàng chờ  ·  #%d" % (state.position + 1), rect, _act.bind(A.UNQUEUE))
 	else:
-		_button("Đăng ký ghế nóng", rect, _act.bind(A.JOIN), GREEN)
+		_button("Đăng ký ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary")
 
 
-func _question(w: float, h: float) -> void:
+func _question(w: float, h: float, wide: bool) -> void:
 	var reveal: bool = state.phase == "reveal"
 	var choosing: bool = state.mine and state.phase == "question"
+	var answering: bool = choosing or state.get("poll", false) or state.get("hint", false)
 	var clip: Dictionary = state.screen if state.screen.has("clip") else {}
-	var y := h - 146
-	_box(Rect2(0, 88, w, h - 88), INK)
-	_box(Rect2(4, 92, w - 8, y - 95), Color("987051"))
-	_box(Rect2(6, 94, w - 12, y - 99), DIM)
-	_box(Rect2(8, 95, w - 16, 2), Color("674c3b"))
-	for x: float in [9.0, w - 12.0]:
-		for top: float in [98.0, y - 11.0]:
-			_box(Rect2(x, top, 3, 3), GOLD)
-	if state.phase in ["question","help"]:
-		var track := ColorRect.new()
-		track.color = DIM
-		_put(track, Rect2(4, 87, w - 8, 3))
+	var tiles_top := h - 148
+	var stage_bottom := tiles_top - (4.0 if wide else 50.0)
+	var speech: String = MC.confirm if picked >= 0 and choosing else str(state.line)
+	var left := _mc(48, stage_bottom, w, wide, speech)
+	# The projector board: the question, its clip and the time bar.
+	var board := Rect2(left, 48, w - left - 4, stage_bottom - (42.0 if wide else 26.0) - 48)
+	_panel(board)
+	var inner := board.grow(-8)
+	if state.phase in ["question", "help"]:
+		var track := _fill(Rect2(inner.position.x, inner.end.y - 3, inner.size.x, 3), Color("c49a6c"))
 		_bar = ColorRect.new()
 		_bar.size = track.size
 		track.add_child(_bar)
-	var cw := w - 36 if clip.is_empty() else w * 0.51
-	_text(state.text, Rect2(18, 98, cw, y - 123), 12 if str(state.text).length() > 65 else 14)
+		inner.size.y -= 5
+	var text_width := inner.size.x if clip.is_empty() else floorf(inner.size.x * 0.5)
+	var long: bool = str(state.text).length() > 60 or inner.size.y < 60
+	_text(state.text, Rect2(inner.position, Vector2(text_width, inner.size.y)), &"UiSection" if long else &"OnlineSubheading").name = "Question"
 	if not clip.is_empty():
 		var view := ProjectorView.new()
 		view.reduced = feel.reduced_motion
-		_put(view, Rect2(cw + 20, 98, w - cw - 36, y - 125))
+		_put(view, Rect2(inner.position.x + text_width + 4, inner.position.y, inner.size.x - text_width - 4, inner.size.y))
 		view.play(clip.clip, int(clip.beat))
+	if not wide:
+		_helps(Rect2(4, tiles_top - 48, w - 6, 44), true)
+	# The four answers.
+	var votes: Array = state.get("distribution", [])
+	for i in 4:
+		var hidden: bool = state.hidden.has(i)
+		var mark := ""
+		var ground: Variant = null
+		if reveal and state.answer == i:
+			mark = "Đúng · "
+			ground = GREEN
+		elif reveal and state.choice == i:
+			mark = "Sai · "
+			ground = RED
+		elif picked == i or state.get("choice", -1) == i:
+			mark = "Chọn · "
+			ground = GOLD
+		var rect := Rect2(4 + (i % 2) * (w - 4) / 2, tiles_top + (i / 2) * 48, (w - 4) / 2 - 4, 46)
+		var tile := _button("—" if hidden else mark + "ABCD"[i] + ".  " + str(state.choices[i]), rect, _pick.bind(i),
+				&"OnlineButton", "cl_answer_%d" % (i + 1))
+		tile.disabled = hidden or not answering
+		if ground != null:
+			_paint(tile, ground, INK if ground == GOLD else PAPER)
+		elif not hidden:
+			# A watcher reads the answers too: only an answer 50:50 removed looks locked.
+			tile.add_theme_stylebox_override("disabled", tile.get_theme_stylebox("normal"))
+			tile.add_theme_color_override("font_disabled_color", tile.get_theme_color("font_color"))
+		_tiles.append(tile)
+		if votes.size() == 4 and not hidden:
+			var percent := int(votes[i])
+			_fill(Rect2(rect.position + Vector2(3, 40), Vector2(floorf((rect.size.x - 6) * percent / 100.0), 3)), RED if ground == null else PAPER)
+			_text("%d%%" % percent, Rect2(rect.end.x - 40, rect.position.y + 2, 36, 16), &"OnlineTitle", INK if ground != GREEN and ground != RED else PAPER)
+		if ground == GOLD and state.phase == "locked" and not feel.reduced_motion:
+			tile.modulate = Color(1, 0.72, 0.42)
+			tile.create_tween().tween_property(tile, "modulate", Color.WHITE, 0.8)
+	_actions(w, h, choosing, reveal)
+
+
+## The bottom row: what is going on (left), and the one thing to press (right).
+func _actions(w: float, h: float, choosing: bool, reveal: bool) -> void:
+	var y := h - 50
 	var info: String = state.get("advice", "")
 	if reveal:
 		info = state.why
 	elif state.get("hint", false):
-		info = "Bạn được hỏi · Chọn một gợi ý riêng"
+		info = "Bạn được hỏi · Chạm một đáp án để gợi ý riêng"
 	elif state.get("poll", false):
 		info = "Bình chọn · Chạm một đáp án"
 	elif info == "":
-		info = "Đang chờ trợ giúp…" if state.phase == "help" else "Đang chơi · %s điểm" % ClassRules.points(number)
-	_text(info, Rect2(6, y - 28, w - 12, 25), 10, GOLD)
-	for i in 4:
-		var color := BLUE
-		var mark := ""
-		var hidden: bool = state.hidden.has(i)
-		if reveal and state.answer == i:
-			color = GREEN
-			mark = "Đúng · "
-		elif reveal and state.choice == i:
-			color = RED
-			mark = "Sai · "
-		elif picked == i or state.get("choice", -1) == i:
-			color = GOLD
-			mark = "Chọn · "
-		var tile := _button(mark + "ABCD"[i] + "   " + (str(state.choices[i]) if not hidden else "—"),
-				Rect2(2 + (i % 2) * w / 2, y + (i / 2) * 48, w / 2 - 4, 46), _pick.bind(i),
-				DIM if hidden else color, "cl_answer_%d" % (i + 1))
-		tile.disabled = hidden or not (choosing or state.get("poll", false) or state.get("hint", false))
-		_tiles.append(tile)
-		if state.get("distribution", []).size() == 4:
-			var percent := int(state.distribution[i])
-			_box(Rect2(tile.position + Vector2(3, 39), Vector2(floorf((tile.size.x - 6) * percent / 100.0), 3)), GOLD)
-		if color == GOLD and state.phase == "locked" and not feel.reduced_motion:
-			tile.modulate = Color(1, 0.72, 0.42)
-			tile.create_tween().tween_property(tile, "modulate", Color.WHITE, 0.8)
+		info = "Đang chờ trợ giúp…" if state.phase == "help" else "Câu này · %s điểm" % ClassRules.points(number)
+	var right := minf(200, w * 0.38)
+	var left := 4.0
 	if choosing:
-		var commands := [A.HALF, A.POLL, A.FRIEND, A.STOP, A.LOCK]
-		var labels := ["50:50 · F", "Hỏi lớp · P", "Hỏi bạn · H", "Dừng · X", "Chốt · Space"]
-		var keys := ["cl_half", "cl_poll", "cl_friend", "cl_stop", "cl_lock"]
-		for i in 5:
-			var disabled: bool = state.used.has(commands[i]) or (i == 3 and number <= 1) or (i == 4 and picked < 0)
-			var button := _button(labels[i].get_slice(" · ", 0) + " · Hết" if state.used.has(commands[i]) else labels[i],
-					Rect2(2 + i * w / 5, h - 49, w / 5 - 4, 46), _command.bind(commands[i]), DIM if disabled else (GOLD if i == 4 else BLUE), keys[i])
-			button.disabled = disabled
+		var stop := _button(_keyed("Dừng", "X"), Rect2(4, y, 84, 46), _command.bind(A.STOP), &"OnlineButton", "cl_stop")
+		stop.disabled = number <= 1
+		left = 92
+	_text(info, Rect2(left, y, w - right - left - 8, 46), &"OnlineTitle", GOLD).name = "Info"
+	var slot := Rect2(w - right - 4, y, right, 46)
+	if choosing:
+		var lock := _button(_keyed("Chốt", "Space"), slot, _command.bind(A.LOCK), &"OnlinePrimary", "cl_lock")
+		lock.disabled = picked < 0
 	elif state.get("hint", false):
-		_button("Từ chối", Rect2(4, h - 49, w - 8, 46), _act.bind(A.HINT, -1))
+		_button("Từ chối", slot, _act.bind(A.HINT, -1))
 	elif not state.mine:
-		_queue_button(Rect2(4, h - 49, w - 8, 46))
+		_queue_button(slot)
 	else:
 		var status := "Đang chờ cả lớp…"
 		if reveal:
-			status = "Đúng · Mốc an toàn!" if state.answer == state.choice and number in [5,10] else ("Đúng!" if state.answer == state.choice else "Hết giờ" if state.choice < 0 else "Sai")
+			var correct: bool = state.answer == state.choice
+			status = "Đúng · Mốc an toàn!" if correct and number in [5, 10] else ("Đúng!" if correct else ("Hết giờ" if state.choice < 0 else "Sai"))
 		elif state.phase == "locked":
 			status = "Đã khóa"
-		_text(status, Rect2(0, h - 49, w, 46), 12, GOLD)
+		_text(status, slot, &"OnlineSubheading", PAPER)
 
 
 func _pick(index: int) -> void:
@@ -437,36 +563,47 @@ func _command(command: int) -> void:
 			_act(command)
 
 
+## A card over the dimmed stage: the ladder (narrow), the two confirmations, the boards, the review and the friends.
 func _overlay(w: float, h: float) -> void:
 	_buttons.clear()
 	var shield := ColorRect.new()
-	shield.color = INK
+	shield.color = Color(INK, 0.86)
 	_put(shield, Rect2(0, 0, w, h))
-	var mid := w / 2
-	_button("Quay lại", Rect2(w - 104, 3, 100, 44), _open.bind(""))
+	var card := Rect2(maxf(4, w / 2 - 220), 4, minf(w - 8, 440), h - 8)
+	var mid := card.get_center().x
 	if _menu == "ladder":
-		_ladder(mid - 58, h)
-		_clock = _text("", Rect2(6, 5, 86, 40), 14)
-	elif _menu in ["leave", "stop"]:
+		_ladder(Rect2(mid - 70, 50, 140, h - 54), false)
+		_clock = _text("", Rect2(card.position.x, 4, 90, 44), &"OnlineSubheading", PAPER)
+		_button("Quay lại", Rect2(card.end.x - 100, 4, 100, 44), _open.bind(""))
+		return
+	_panel(card)
+	_button("Quay lại", Rect2(card.end.x - 108, 10, 100, 44), _open.bind(""))
+	var inner := Rect2(card.position.x + 12, 58, card.size.x - 24, h - 74)
+	if _menu in ["leave", "stop"]:
 		var stop := _menu == "stop"
-		_clock = _text("", Rect2(4, 4, 90, 40), 14)
-		_text("Dừng và nhận %s điểm?" % ClassRules.points(number - 1) if stop else "Bỏ lượt và rời lớp?", Rect2(8, 70, w - 16, 70), 18)
-		_button("Xác nhận", Rect2(mid - 90, 150, 180, 48), _act.bind(A.STOP) if stop else leave_requested.emit, RED)
-	elif _menu in ["week", "all", "grades"]:
-		for i in 3:
-			_button(["Tuần này", "Mọi lúc", "Sổ cũ"][i], Rect2(i * 115 + 4, 3, 112, 44), _open.bind(["week", "all", "grades"][i]))
+		_clock = _text("", Rect2(card.position.x + 8, 10, 90, 44), &"OnlineSubheading", INK)
+		_clock_ink = INK
+		_text("Dừng và nhận %s điểm?" % ClassRules.points(number - 1) if stop else "Bỏ lượt và rời lớp?",
+				Rect2(inner.position, Vector2(inner.size.x, 70)), &"OnlineSubheading")
+		_button("Xác nhận", Rect2(mid - 90, inner.position.y + 84, 180, 48), _act.bind(A.STOP) if stop else leave_requested.emit,
+				&"OnlinePrimary")
+	elif _menu in ["week", "all"]:
+		for i in 2:
+			var tab := _button(["Tuần này", "Mọi lúc"][i], Rect2(card.position.x + 8 + i * 104, 10, 100, 44), _open.bind(["week", "all"][i]),
+					&"OnlineToggle")
+			tab.toggle_mode = true
+			tab.button_pressed = _menu == ["week", "all"][i]
 		var lines: Array[String] = []
-		if _menu == "grades":
-			lines.assign(_board.get("grades", []))
-		elif _board.has(_menu):
+		if _board.has(_menu):
 			var data: Dictionary = _board[_menu]
 			for row: Dictionary in data.top:
 				lines.append("#%d   %s    %d điểm   ·   %d trợ giúp" % [row.rank, row.name, row.score, row.helps])
 			lines.append("Hạng của bạn   %s" % (str(data.own.rank) if data.own.rank else "—"))
-		_text("\n".join(lines) if lines else "Chưa có dữ liệu", Rect2(10, 50, w - 20, h - 56), 14)
+		_text("\n".join(lines) if lines else "Chưa có dữ liệu", inner, &"OnlineTitle")
 	else:
 		if _menu == "friend":
-			_clock = _text("", Rect2(4, 4, 90, 40), 14)
+			_clock = _text("", Rect2(card.position.x + 8, 10, 90, 44), &"OnlineSubheading", INK)
+			_clock_ink = INK
 		var review := _menu == "review"
 		var items: Array = _last.history if review else state.friends
 		var pages := items.size() if review else ceili(items.size() / 4.0)
@@ -474,13 +611,16 @@ func _overlay(w: float, h: float) -> void:
 			return
 		_page = clampi(_page, 0, pages - 1)
 		if review:
-			_text(items[_page], Rect2(16, 55, w - 32, h - 120), 14)
+			_text(items[_page], Rect2(inner.position, inner.size - Vector2(0, 52)), &"UiSection")
 		else:
 			for i in range(_page * 4, mini(_page * 4 + 4, items.size())):
-				_button(items[i][1], Rect2(30, 51 + 47 * (i % 4), w - 60, 45), _act.bind(A.FRIEND, int(items[i][0])))
-		_button("Trước", Rect2(10, h - 50, 100, 45), _move.bind(-1))
-		_text("%d / %d" % [_page + 1, pages], Rect2(mid - 50, h - 50, 100, 45))
-		_button("Sau", Rect2(w - 110, h - 50, 100, 45), _move.bind(1))
+				_button(items[i][1], Rect2(inner.position.x + 20, inner.position.y + 47 * (i % 4), inner.size.x - 40, 45),
+						_act.bind(A.FRIEND, int(items[i][0])))
+		var prev := _button("Trước", Rect2(inner.position.x, h - 60, 100, 45), _move.bind(-1))
+		prev.disabled = _page == 0
+		_text("%d / %d" % [_page + 1, pages], Rect2(mid - 50, h - 60, 100, 45), &"OnlineTitle")
+		var next := _button("Sau", Rect2(inner.end.x - 100, h - 60, 100, 45), _move.bind(1))
+		next.disabled = _page >= pages - 1
 
 
 func _move(delta: int) -> void:

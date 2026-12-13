@@ -14,7 +14,8 @@ Luyện tập dùng cùng luật với NPC và không lưu điểm, ĐRL hay th�
 
 Bảng xếp hạng tính kỷ lục của từng người. Khi bằng điểm, ưu tiên ít lần trợ giúp hơn, rồi người đạt trước.
 Người dẫn đầu tuần trước với điểm dương nhận danh hiệu **Thủ khoa Ghế nóng**.
-Sổ điểm theo môn trước đây vẫn xem được. Xem [Tiến trình](PROGRESSION.md) để biết cách tính ĐRL.
+Điểm theo môn của các buổi học trước đây vẫn nằm trong cơ sở dữ liệu nhưng game không còn hiển thị.
+Xem [Tiến trình](PROGRESSION.md) để biết cách tính ĐRL.
 
 ## 3. Bố cục phòng CLC Tòa C
 ### 3.1 Những gì thấy trong tour 360
@@ -130,15 +131,22 @@ NPC ngồi vào các ghế còn trống để lớp có ít nhất 12 người. 
 
 ### 8.3 Giảng viên
 
-**Thầy Đông** giữ ID `npc_lecturer_bien`, trang phục và ba biểu cảm. Lời chào nằm trong
-`lecturer_bien_default.tres`. Lời dẫn, câu chốt và lời chúc mừng dùng `teacher_lines.tres`.
+**Thầy Đông** giữ ID `npc_lecturer_bien`. Hình vẽ theo ảnh thầy do chủ dự án gửi, thầy đã đồng ý; ảnh gốc không nằm
+trong repo. Thầy tóc đen ngắn, trán cao, không đeo kính, mặc sơ mi xanh nhạt.
+
+- Trong lớp: nhân vật 24×32 với tóc `lecturer_short` và áo `lecturer_shirt`.
+- Hộp thoại: ba chân dung 48×48 (bình thường, vui, suy nghĩ).
+- Màn Ghế nóng: bốn hình bán thân 96×96 (bình thường, suy nghĩ, vui, tiếc) trong `teacher_lines.tres`.
+
+Lời chào nằm trong `lecturer_bien_default.tres`. Lời dẫn, câu chốt và lời chúc mừng dùng `teacher_lines.tres`.
 
 ## 9. Giao diện
 
 ### 9.1 Bảng chiếu
 
-Theo dõi tiến độ trên bảng chiếu. Câu có minh họa phát trực tiếp trên bảng. HUD hiển thị lời thầy,
-đồng hồ, bốn đáp án, trợ giúp và thang điểm. Xem [Quy chuẩn giao diện](art/UI_STYLE.md) mục 11.
+Thầy Đông đứng bên trái làm MC, lời thầy hiện trong bong bóng ngay dưới. Câu hỏi nằm trên bảng chiếu, câu có minh
+họa phát trực tiếp trên bảng. Bên dưới là bốn đáp án, rồi hàng Dừng và Chốt. Thang điểm ở bên phải, ba quyền trợ giúp
+nằm trên đỉnh thang. Xem [Quy chuẩn giao diện](art/UI_STYLE.md) mục 11.
 
 ## 10. Cân bằng
 

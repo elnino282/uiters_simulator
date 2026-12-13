@@ -14,6 +14,9 @@ const DEMO_PATH := "res://data/minigames/classroom/demo_lesson.json"
 ## A clip question also has "clip" (ProjectorClip), and its right answer is the one the clip gives.
 const CLIP := &"clip"
 const KINDS: Array[StringName] = [&"text", CLIP]
+## The subjects of the competitive bank, each with its file questions/<subject>.json (tools/check_questions.py reads
+## this list).
+const SUBJECTS: Array[StringName] = [&"prog", &"dsa", &"net", &"db", &"os", &"ai", &"uit", &"student", &"science", &"viet", &"world"]
 
 ## Subject → its questions, in file order.
 var _slots: Dictionary = {}

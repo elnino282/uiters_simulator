@@ -30,9 +30,10 @@ class CheckQuestionsTest(unittest.TestCase):
         self.assertEqual(tool.main(["--check"]), 0)
 
     def test_one_file_per_taught_subject_and_uit(self) -> None:
-        subjects = tool.schedule_subjects(tool.SCHEDULE.read_text(encoding="utf-8"))
-        self.assertEqual(subjects, ["prog", "dsa", "net", "db", "os", "ai", "uit"])
-        self.assertEqual(sorted(p.stem for p in tool.QUESTION_DIR.glob("*.json")), sorted(subjects + list(tool.CATEGORIES[1:])))
+        subjects = tool.bank_subjects(tool.BANK_SCRIPT.read_text(encoding="utf-8"))
+        self.assertEqual(subjects[:7], ["prog", "dsa", "net", "db", "os", "ai", "uit"])
+        self.assertEqual(subjects[7:], list(tool.CATEGORIES[1:]))
+        self.assertEqual(sorted(p.stem for p in tool.QUESTION_DIR.glob("*.json")), sorted(subjects))
 
     def test_sample_bank_size(self) -> None:
         errors, count = tool.check_all()

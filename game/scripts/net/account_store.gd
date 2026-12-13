@@ -501,14 +501,6 @@ func sum_place(player_id: int, game: String, since: int, until: int, song_id: St
 	return {"rank": 0, "score": -1}
 
 
-## How many saved rounds of `player_id` in `game` (and `song_id`) reached accuracy `min_accuracy` (the classroom's
-## grade book: lessons that count for the subject).
-func passed_count(player_id: int, game: String, song_id: String, min_accuracy: float) -> int:
-	var rows := _select("SELECT COUNT(*) AS n FROM scores WHERE player_id = ? AND game = ? AND song_id = ? AND accuracy >= ?",
-			[player_id, game, song_id, min_accuracy - 0.000001])
-	return int(rows[0].n) if not rows.is_empty() else 0
-
-
 ## The 1-based rank of `player_id` on that leaderboard (0 if not on it).
 func rank_of(player_id: int, game: String, since: int, song_id: String = "") -> int:
 	var best := best_score(player_id, game, since, song_id)

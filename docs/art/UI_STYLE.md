@@ -666,13 +666,33 @@ Tính theo công thức relative luminance của WCAG 2.x.
 
 ## 11. Lớp học
 
-Ghế nóng UITERS giữ khung game 640×360, hiển thị gấp đôi ở 1280×720. Giữ khoảng nhìn ra lớp và bảng chiếu.
-Tên **Thầy Đông** đi cùng chân dung và lời dẫn. Thang điểm đánh dấu câu hiện tại và mốc 5, 10.
-Trên màn hình hẹp có thể mở thang điểm riêng.
+Ghế nóng UITERS giữ khung game 640×360, hiển thị gấp đôi ở 1280×720. Màn phủ kín nền sân khấu `#222034`, dựng trong
+`classroom_screen.gd` từ các biến thể theme (`OnlinePanel`, `OnlineButton`, `OnlinePrimary`, `OnlineToggle` và các bậc
+chữ ở mục 5). Mọi nút cao ít nhất 44 px.
 
-Bốn ô A–D xếp hai hàng. Chọn ô rồi chốt riêng để tránh bấm nhầm. Sau khi chốt, khóa thao tác
-và phát tiếng chốt trước khi hiện đáp án. Hỏi lớp hiện tỉ lệ từng ô. Hỏi bạn hiện tên và lựa chọn.
-Kết quả dùng nhân vật của người chơi. Khi thắng, phối hợp pháo giấy và âm thanh với cài đặt giảm chuyển động.
+- **Thanh trên** (y 0–46): tên màn, "Tên • Câu 07 / 15", đồng hồ (đỏ gạch `#c46c56` trong 3 giây cuối), nút Rời lớp.
+- **Thầy Đông** (trái, từ y 48): hình bán thân 96×96 trên bảng tên nền `#e5ac69`. Biểu cảm theo pha: đang hỏi là bình
+  thường, đã chốt là suy nghĩ, đúng là vui, sai hoặc hết giờ là tiếc; đổi biểu cảm thì hình nảy nhẹ (tắt khi giảm
+  chuyển động). Lời thầy nằm trong bong bóng giấy cao 36 px ngay dưới, có đuôi chỉ lên thầy.
+- **Bảng chiếu** (`OnlinePanel`, bên phải thầy): câu hỏi Bold 16, câu dài hơn 60 ký tự dùng Bold 13; thanh giờ 3 px ở
+  đáy bảng.
+- **Bốn ô A–D** hai hàng, mỗi ô cao 46. Ô đã chọn nền `#e5ac69`, đáp án đúng `#365b3d`, chọn sai `#914b4b`; đây là chỗ
+  duy nhất nút rời bốn trạng thái của theme. Ô bị 50:50 loại hiện "—" ở trạng thái khóa. Hỏi lớp hiện phần trăm bằng
+  số ở góc phải ô và một vạch 3 px.
+- **Hàng dưới** (cao 46): Dừng (trái, rộng 84), dòng thông tin ở giữa (điểm của câu, gợi ý của bạn, lời giải thích),
+  bên phải là thứ duy nhất cần bấm: Chốt (`OnlinePrimary`, khóa khi chưa chọn), Đăng ký ghế nóng với người xem, hoặc
+  Từ chối với người được hỏi.
+- **Thang điểm** (phải, rộng 116): ba quyền trợ giúp ở trên cùng, mỗi nút cao 44; quyền đã dùng ghi "Hết". Dưới là 15
+  bậc: bậc hiện tại nền `#e5ac69`, mốc 5, 10, 15 chữ `#e5ac69`, bậc đã qua chữ `#9b9c91`.
+- **Màn hẹp** (vùng an toàn rộng dưới 590): thang điểm thu thành nút "Tháp · Câu n / 15" ở thanh trên, ba quyền trợ
+  giúp thành một hàng trên bốn ô, thầy hiện bằng chân dung 48×48 và bong bóng cao 20 px.
+- **Sảnh**: bảng "Hàng chờ" có số thứ tự, nút chính "Vào ghế nóng" (hoặc Đăng ký / Rời hàng chờ), dưới là Bảng xếp
+  hạng và Xem lại. **Kết quả**: điểm Bold 22, lý do, ĐRL và hạng tuần, nhân vật của người chơi đứng trong bảng.
+- Thẻ phủ (xác nhận Dừng hoặc Rời lớp, Bảng xếp hạng "Tuần này" / "Mọi lúc", Xem lại, chọn bạn) là `OnlinePanel` trên
+  nền mờ 86%.
+
+Chọn ô rồi chốt riêng để tránh bấm nhầm. Sau khi chốt, khóa thao tác và phát tiếng chốt trước khi hiện đáp án.
+Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp pháo giấy và âm thanh với cài đặt giảm chuyển động.
 
 ## 12. Chế độ cảm ứng (Android / Web di động, Figma A00–A42)
 

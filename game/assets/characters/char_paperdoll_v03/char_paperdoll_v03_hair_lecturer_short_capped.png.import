@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbtfa1r6lwxv0"
-path="res://.godot/imported/npc_lecturer_bien_thinking_v01.png-7eec007332a12bbe2790ca707bcd4509.ctex"
+uid="uid://22bao4u53my2"
+path="res://.godot/imported/char_paperdoll_v03_hair_lecturer_short_capped.png-5c4d7b34b8c77befdb0339ae4ba31acb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npc/portraits/npc_lecturer_bien_thinking_v01.png"
-dest_files=["res://.godot/imported/npc_lecturer_bien_thinking_v01.png-7eec007332a12bbe2790ca707bcd4509.ctex"]
+source_file="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_short_capped.png"
+dest_files=["res://.godot/imported/char_paperdoll_v03_hair_lecturer_short_capped.png-5c4d7b34b8c77befdb0339ae4ba31acb.ctex"]
 
 [params]
 
