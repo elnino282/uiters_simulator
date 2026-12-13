@@ -148,7 +148,7 @@
 	"messages": {
 		"msg_welcome": {
 			"title": "Chào mừng bạn đến với UITERS! 🐼",
-			"description": "Mình là **Đậu Đậu**, linh vật panda của UIT và là người dẫn đường ở đây!\n\nUITERS SIMULATOR là game pixel-art về đời sống sinh viên UIT: dạo campus, gặp bạn bè, chơi bida, bóng bàn, cầu lông, piano và nhiều minigame khác ngay trên trình duyệt.\n\n1. Đọc {#ch_rules} trước nhé.\n2. Xem {#ch_guide} để vào game.\n3. Chào mọi người ở {#ch_intro}: bạn tên gì, khóa nào, thích minigame nào?\n\nChúc bạn chơi vui! 🌱"
+			"description": "Mình là **Đậu Đậu**, linh vật panda của UIT và là người dẫn đường ở đây!\n\nUITERS SIMULATOR là game pixel-art về đời sống sinh viên UIT: dạo campus, gặp bạn bè, chơi bida, bóng bàn, cầu lông, piano và nhiều minigame khác ngay trên trình duyệt.\n\n1. Đọc {#ch_rules} trước nhé.\n2. Vào chơi tại uiters.vinci-048.tech, xem cách chơi ở {#ch_guide}.\n3. Chào mọi người ở {#ch_intro}: bạn tên gì, khóa nào, thích minigame nào?\n4. Tìm bạn chơi cùng ở {#ch_lfg}.\n\nGame vẫn đang trong quá trình hoàn thiện nên có thể còn lỗi hoặc chỗ chưa mượt, mong bạn thông cảm nha. Gặp lỗi thì đăng ở {#ch_bug_forum}, có ý tưởng hay thì góp ý ở {#ch_feedback_forum}. Mỗi góp ý đều giúp UITERS tốt hơn đó!\n\nChúc bạn chơi vui! 🌱"
 		},
 		"msg_rules": {
 			"title": "Nội quy cộng đồng UITERS 📜",
