@@ -67,9 +67,10 @@ màn và menu minigame, ô nhập chờ người chơi chạm mới mở bàn ph
 `"Android"` và `"Android Hosted"` (đăng nhập Google qua Credential Manager, phiên mã hóa bằng Android Keystore, PD-100)
 nằm trong `game/export_presets.cfg`; cách dựng ở [DEPLOYMENT.md](DEPLOYMENT.md) mục 8, chi tiết kỹ thuật ở
 [ARCHITECTURE.md](ARCHITECTURE.md). Đã chơi thử APK debug trên điện thoại Android thật, cả ngoại tuyến lẫn nối server
-phát triển: onboarding, chat, bạn bè, cài đặt, bida, bóng đá, bóng rổ, piano và Lớp học; đăng nhập Google mới thử trên
-máy ảo. Chưa xác nhận: đồng bộ tiếng và nốt piano bằng tai, đăng nhập Google trên bản Hosted ở máy thật và trận 1v1
-online hai máy thật.
+phát triển: onboarding, chat, bạn bè, cài đặt, bida, bóng đá, bóng rổ, piano và Lớp học. Bản Hosted debug và release đã
+đăng nhập Google trên máy ảo với server thật (Gmail ngoài UIT: tạo nhân vật, mở lại tự vào, đăng xuất, hủy, đăng nhập lại).
+App không lên Google Play; bản phát hành là APK cài thẳng. Chưa xác nhận: đồng bộ tiếng và nốt piano bằng tai, bản
+Hosted release và tài khoản UIT trên máy thật, trận 1v1 online hai máy thật.
 
 **Tài khoản và lưu trữ.** Bản Web nhận mọi tài khoản Google (server kiểm token, PD-100); người ngoài UIT có MSSV ngẫu nhiên
 `YY99xxxx`, và MSSV chỉ chủ thẻ thấy. Cài đặt có Quyền riêng tư (`privacy.html`), Ghi công (`credits.html`) và Xóa tài khoản. Bản desktop dùng `--dev-login`
@@ -239,7 +240,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Xong và đã deploy: đấu máy, luyện tập, online 1v1 có giữ chỗ và đấu lại, âm thanh theo va chạm; bản Web máy bàn đạt ngưỡng; còn khung Figma, art chính thức, đo trên điện thoại, chơi thử bằng tay |
 | C1–C9 | Lớp học ở phòng CLC Tòa C (PD-067) | C1–C4, C6, C7 xong; C5 bỏ; C8 có một câu màn chiếu; C9 chưa làm |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
-| G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android đã thử máy ảo, còn chờ OAuth client Android, khóa phát hành và thử bản Hosted trên máy thật |
+| G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android chạy trên máy ảo, cả bản Hosted release (đã có khóa phát hành và OAuth client Android cho cả khóa debug lẫn khóa phát hành); còn thử bản Hosted release trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
 | DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở màn hình chính, Bạn bè thấy Bật/Tắt ở Thẻ SV, tên Discord trên thẻ của bạn bè, Mở Discord ở tab Bạn bè | Đợt 1 đã deploy và bật; đợt 2 đã code (giao thức 20), chờ chơi thử và deploy |
 | DB | Huy hiệu Discord (PD-107): Linked Roles theo năm học, tốt nghiệp, ĐRL, Elo; bảng `discord_role_sync` (schema 10), giao thức 22, `tools/discord/role_metadata.mjs` | Đã code, suite `discord_roles_test`; chờ khóa trên VPS, đăng ký metadata, chơi thử và deploy |
@@ -303,7 +304,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
    Nghe và duyệt “Morning at UIT” trên tai nghe và loa điện thoại theo PLAYTEST.md.
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
    Nhà xe: đo FPS ở nhà xe lớn trên điện thoại ([LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md), mục Motorbike parking).
-8. Việc còn lại của G11 và sau đó: Google Console (External, Branding), khóa phát hành và OAuth client Android, thử máy thật ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), chọn người xử lý báo cáo; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
+8. Việc còn lại của G11 và sau đó: Google Console (External, Branding), thử bản Android Hosted release trên máy thật ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), chọn người xử lý báo cáo; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
 9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord" rồi duyệt deploy

@@ -251,6 +251,9 @@ Identity Services bridge in `web/shell.html` for an ID token (Google's button dr
 the slot calls `GoogleSignInWeb.prompt()`, Google's account chooser, and the page gives the DOM focus back to the canvas
 when the token arrives or the button goes); on Android `AndroidSignIn` asks the plugin of
 `android/uiters_signin` (Credential Manager), which the export plugin `addons/uiters_signin` adds to Gradle exports.
+A sheet closed by the player leaves the login screen quiet; a sign-in that ends cancelled after the game went out of
+sight (Google's full-screen pages to add an account report a cancellation even when one was added) asks the player to
+press the button again (`"cancelled_away"`).
 `ServerLogin` checks the token with `GoogleIdToken` (RS256 signature, `aud`, expiry, a verified email, the connection's
 nonce, used up by a login that succeeds; any Google account) against `GoogleKeys` (Google's JWKS, cached by `max-age`). No call to Google per login. A UIT account
 (`GoogleIdToken.is_uit`) has the MSSV of its email (`LoginRules.mssv_from_email`); any other account gets a made-up

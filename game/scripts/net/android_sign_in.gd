@@ -5,7 +5,9 @@ extends RefCounted
 ## every other build. Tests pass their own object as the plugin.
 
 signal token_received(token: String)
-## `kind` is one of the plugin's reasons: "cancelled" by the player, "no_account" on the phone, or "unavailable".
+## `kind` is one of the plugin's reasons: "cancelled" by the player, "cancelled_away" when the game was out of sight
+## meanwhile (Google's own pages, such as adding an account, end that way even when an account was added),
+## "no_account" on the phone, or "unavailable".
 signal failed(kind: String)
 
 const PLUGIN := &"UitersSignIn"
