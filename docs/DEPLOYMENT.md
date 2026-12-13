@@ -131,9 +131,9 @@ its own process. Deploying is still `deploy/deploy.sh` from the Mac.
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> (no Google sign-in: the release OAuth client allows only the public site, [NETWORK_DEV.md](NETWORK_DEV.md)) |
 
 What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:
-`assets` and `headless` each a success from CircleCI or from `tools/ci_local.sh`, read with `gh`; only statuses created by
-the repository's owner count, a `ci/circleci: …` one only with an `https://app.circleci.com/` link, and the newest of
-each context decides), uncommitted work and a `game/override.cfg` →
+the newest GitHub Actions `ci` check a success, or both `mac/assets` and `mac/headless` from `tools/ci_local.sh`, read
+with `gh`; only a `ci` check made by the GitHub Actions app counts, only statuses created by the repository's owner
+count, and the newest of each context decides), uncommitted work and a `game/override.cfg` →
 checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → renames the files the page loads to
 `index.<ver>.wasm/.pck/.js…` and points `index.html` at them (`deploy/version_web.sh`, OPS-01) → precompresses
 `.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html` and the credits page `game/web/credits.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or

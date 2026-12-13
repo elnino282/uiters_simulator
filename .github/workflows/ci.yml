@@ -1,8 +1,8 @@
 name: CI
-# Every check of .circleci/config.yml on GitHub Actions (docs/TESTING_STRATEGY.md), fastest first:
+# Every check the repository has, on GitHub Actions (docs/TESTING_STRATEGY.md), fastest first:
 #   lint          actionlint (and the runner's shellcheck on every `run:`), and what the change touches; fails early
-#   python-tests  CircleCI `assets`: secret scan, Python checks, Discord tools tests
-#   godot-tests   CircleCI `headless`: game/tests/suites.txt in 3 balanced shards (run_godot_suites.py --shard k/3)
+#   python-tests  secret scan, Python checks, Discord tools tests
+#   godot-tests   game/tests/suites.txt in 3 balanced shards (run_godot_suites.py --shard k/3)
 #   web-export    once both pass: the release deploy/build.sh makes (Web Hosted + Linux Server, no brotli), artifact
 #                 `release`, 3 days
 #   ci            sums them up: the one check to require on main
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 env:
   GIT_LFS_SKIP_SMUDGE: "1"
-  # The same release and checksums as .circleci/config.yml and build.yml (SHA512-SUMS.txt of the release).
+  # The same release and checksums as build.yml (SHA512-SUMS.txt of the release).
   GODOT_RELEASE: 4.7.2-stable
   GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
   GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
@@ -58,7 +58,7 @@ jobs:
           shellcheck --version | head -2
           "$RUNNER_TEMP/actionlint" -color
       # A pull request's checkout is GitHub's merge commit: its first parent is the base, so HEAD^1..HEAD is the change.
-      # tools/ci_scope.py decides "documentation only" (the same rule CircleCI uses); any doubt runs everything.
+      # tools/ci_scope.py decides "documentation only"; any doubt runs everything.
       - name: What does the change touch?
         id: scope
         env:
@@ -100,7 +100,7 @@ jobs:
           echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" dir --config .gitleaks.toml --no-banner --redact --max-target-megabytes 5 .
-      # The same Python as CircleCI's cimg/python:3.11.18 image; the pip cache is keyed by the requirements file.
+      # Python 3.11.18; the pip cache is keyed by the requirements file.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11.18'

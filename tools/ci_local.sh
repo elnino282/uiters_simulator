@@ -94,8 +94,8 @@ run() { # check command...
 }
 
 # Merges into main; a conflict fails both checks.
-# circleci_prepare.sh runs the tested tree's tools/ci_scope.py.
-if ! (cd "$tmp/tree" && untrusted bash "$here/circleci_prepare.sh" headless "$tmp/scope"); then
+# ci_prepare.sh runs the tested tree's tools/ci_scope.py.
+if ! (cd "$tmp/tree" && untrusted bash "$here/ci_prepare.sh" headless "$tmp/scope"); then
 	for check in assets headless; do tell "$check" failure "Cannot be merged with main"; done
 	waiting=""
 	exit 1

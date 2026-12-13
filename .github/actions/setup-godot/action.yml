@@ -3,7 +3,7 @@ description: >-
   Puts the pinned Godot 4.7.2 Linux editor in .godot-bin and, with `templates: 'true'`, the two release export
   templates deploy/build.sh needs (Web and Linux) where the editor looks for them. Both come from actions/cache, keyed
   by the Godot release, but every file is checked against its pinned hash on every run before it is used, so a cache
-  entry that changed cannot run in place of the pinned release (the same rule as .circleci/config.yml).
+  entry that changed cannot run in place of the pinned release.
 inputs:
   templates:
     description: Also install web_nothreads_release.zip and linux_release.x86_64 for an export.

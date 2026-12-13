@@ -1,4 +1,4 @@
-# gitleaks (CI: the assets job in .circleci/config.yml runs `gitleaks dir`). The default rules and allowlist, plus:
+# gitleaks (CI: the python-tests job of .github/workflows/ci.yml runs `gitleaks dir`). The default rules and allowlist, plus:
 # - the two known false positives, allowed by their exact value (not by path: in `dir` mode a global allowlist path skips
 #   the whole file, so a real secret added there later would go unseen; a value allowlist survives moved lines);
 # - the .git directory, which `dir` mode would otherwise walk.

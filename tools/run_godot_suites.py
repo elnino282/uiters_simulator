@@ -7,7 +7,7 @@ checks and every SceneTreeTest suite. CI runs them all in one job with --jobs 2;
     python tools/run_godot_suites.py --shard 2/3                     the second of three balanced shards
     python tools/run_godot_suites.py --only football --only badminton
     python tools/run_godot_suites.py --list [--shard 1/3]
-    python tools/run_godot_suites.py --atoms                         one name per check, for CircleCI (.circleci/test-suites.yml)
+    python tools/run_godot_suites.py --atoms                         one name per check (for --run-atoms)
     python tools/run_godot_suites.py --junit out.xml --run-atoms game/tests/net_test.gd
 
 The Godot binary comes from --godot, else the GODOT environment variable, else `godot` on PATH (use the 4.7.2 editor;
@@ -58,7 +58,7 @@ class Step:
 
 	@property
 	def atom(self) -> str:
-		"""The check's name for CircleCI, its script's path where it has one: no spaces, unique in the list."""
+		"""The check's name for --run-atoms, its script's path where it has one: no spaces, unique in the list."""
 		if self.kind == "export":
 			return "game/tests/export_overrides_check.gd"
 		script = re.search(r"res://(\S+\.gd)", self.args)

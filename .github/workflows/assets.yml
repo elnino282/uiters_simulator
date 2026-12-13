@@ -1,5 +1,5 @@
 name: Repository and asset validation
-# The Python checks. By hand only, as a spare: CircleCI runs these checks (docs/TESTING_STRATEGY.md).
+# The Python checks. By hand only, as a spare: ci.yml runs these checks (docs/TESTING_STRATEGY.md).
 on:
   workflow_dispatch:
 permissions: {}
