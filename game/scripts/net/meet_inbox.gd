@@ -23,6 +23,7 @@ class Invite:
 	var text: String = ""
 	var court: StringName
 	var mode: StringName
+	var match_code: String = ""
 	## Sent and not yet confirmed by the server; or accepted (a sent one whose player is on the way).
 	var sending: bool = false
 	var accepted: bool = false
@@ -70,6 +71,20 @@ func receive(id: int, peer: int, display_name: String, spot: String, left: float
 	var invite := _new(id, peer, display_name, left)
 	invite.spot = spot
 	_add(invite)
+
+
+func receive_pingpong(data: Dictionary) -> void:
+	revoke_pingpong(data.code)
+	var invite := _new(_local_id(), data.from, data.name, data.seconds)
+	invite.text = "%s mời bạn chơi bóng bàn" % data.name
+	invite.match_code = data.code
+	_add(invite)
+
+
+func revoke_pingpong(code: String) -> void:
+	for invite in waiting():
+		if invite.match_code == code:
+			take(invite.id)
 
 
 ## A basketball invitation; the same one again only waits longer.

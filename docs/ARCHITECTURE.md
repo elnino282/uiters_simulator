@@ -103,7 +103,7 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 |---|---|---|
 | `level_campus` | `scenes/main/main.tscn` | inherits the generated `CampusPixelArt.tscn`; `keep_loaded` |
 | `level_toa_a` | `scenes/levels/toa_a/toa_a_f1.tscn` | Tòa A tầng 1 (PD-092): shared; the whole floor after the owner's walk videos (`CAMPUS_REFERENCE.md`, Tòa A floor 1): the granite steps (`entrance`, `ExitDoor` = `exits[0]`, back to the plaza), the main lobby with the reception, An, Huy and the card desk (`back_door`, `BackDoor` to `ToaABackDoor` behind Tòa A), the piano at the A116/A118 wood box, the corridors and halls, stairs 1 and 3 up to floor 2 (`Stair3`, `Stair1` = `exits[2]`, `exits[3]`, spawns `stair_3`, `stair_1` for the way down), stair 2 closed, readable signs; the camera follows the player |
-| `level_toa_a_f2` | `scenes/levels/toa_a/toa_a_f2.tscn` | Tòa A tầng 2 (PD-093): shared; the floor after the owner's walk video (`CAMPUS_REFERENCE.md`, Tòa A floor 2): stairs 3 and 1 down to floor 1 (`Stair3Down` = `exits[0]`, `Stair1Down`, spawns `stair_3`, `stair_1`), the double-height game hall with the four billiard tables (each a `MinigameEntry` of the pool minigame, PD-102) and the foosball and table-tennis tables (`InspectableSpot`s waiting for their minigames), the mezzanine slab that fades over the player (`CanopyFade`), the study halls, the balcony, closed flights to floor 3; the camera follows the player |
+| `level_toa_a_f2` | `scenes/levels/toa_a/toa_a_f2.tscn` | Tòa A tầng 2 (PD-093): shared; the floor after the owner's walk video (`CAMPUS_REFERENCE.md`, Tòa A floor 2): stairs 3 and 1 down to floor 1 (`Stair3Down` = `exits[0]`, `Stair1Down`, spawns `stair_3`, `stair_1`), the double-height game hall with the four billiard tables (each a `MinigameEntry` of the pool minigame, PD-102) and the table-tennis tables (`MinigameEntry`, PD-104), foosball tables (`InspectableSpot`s), the mezzanine slab that fades over the player (`CanopyFade`), the study halls, the balcony, closed flights to floor 3; the camera follows the player |
 | `level_toa_c_classroom` | `scenes/levels/toa_c_classroom.tscn` | shared interior with 36 seats (the classroom); its doors lead to the T1 lobby |
 | `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the main entrance (`entrance`, `exits[0]`) and the torii (`torii`), both back to the campus, the CLC door, both corridors, stairs A, B and C up to T2, tower C's street door (`street_c`) to the campus; the camera follows the player |
 | `level_toa_c_f2` | `scenes/levels/toa_c/toa_c_f2.tscn` | Tòa C tầng 2 (PD-090): shared; the gallery around the atrium, both corridors, stairs A, B and C down to T1 and up to T3; entry at stair A |
@@ -207,7 +207,7 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 **Wire nodes.** The same node paths exist on the server and on each client, so RPCs match:
 
 - `NetLobby` (`scenes/net/net_lobby.tscn`): the login, profile, room, progress, score, daily, ĐRL and profile-card
-  RPCs; its `Friends` child is `NetFriends`. On the client it lives in the campus level (`World/NetLobby`).
+  RPCs; its children include `Friends` (`NetFriends`) and `Pingpong` (`NetPingpong`, PD-114). On the client it lives in the campus level (`World/NetLobby`).
 - `NetRoom` (`scenes/net/net_room.tscn`), one child `room_<CODE>` per room: `Players` and its `PlayerSpawner`
   (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`, basketball),
   `Badminton` and `Pool` (a second and a third `NetMatch`, PD-101 and PD-103: the three games never hear each other)
@@ -235,7 +235,8 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame`; an invited member may open its lobby away from the court (PD-083) |
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
-| `ServerMatchHub` | holds the three match registries above for `NetServer`: their one `physics_frame` tick, the signals of each new room's `Match`, `Badminton` and `Pool` nodes, `member_ready` and `peer_left`, and the rule that opening a lobby of one game leaves the others' |
+| `ServerPingpongMatches` | Owns private lobbies keyed by a short-lived code independent of campus rooms. Checks the host's court, seats, account, blocks, request limits and pending invitations. Routes only to the two peers through `NetLobby/Pingpong`. |
+| `ServerMatchHub` | Ticks the four match registries on each physics frame and routes room signals, `member_ready` and `peer_left`. Table tennis requires a free seat across games. Basketball, badminton and pool use the room's `Match`, `Badminton` and `Pool` nodes. |
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
@@ -751,8 +752,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   A returning account gets `started` with `resumed` and the table as it stands, also after a restart of the game.
   Tests: `pool_physics_test`, `pool_perf_test`, `pool_rules_test`, `pool_ai_test`, `pool_balance_test`,
   `pool_prototype_test`, `pool_touch_test`, `pool_campus_test`, `pool_netcode_test`, `pool_online_test`.
-- **Table tennis** ([PINGPONG.md](PINGPONG.md), PD-104). At the four table-tennis tables of Tòa A floor 2, against the
-  computer. Core (`scripts/minigames/pingpong/core`, `RefCounted`, 60 Hz with four sub-steps, metres): `PingpongParams`,
+- **Table tennis** ([PINGPONG.md](PINGPONG.md), PD-104, PD-114). Four tables on Tòa A floor 2 support computer and private 1v1 play.
+  Core (`scripts/minigames/pingpong/core`, `RefCounted`, 60 Hz with four sub-steps, metres): `PingpongParams`,
   `PingpongInput` (the paddle's place as one integer a seat a tick), `PingpongPaddle` (its velocity from the last
   inputs), `PingpongSim` (the ball: gravity, drag, spin, table, net, swept paddle contact; `stroke` turns the swing as
   its seat sees it into speed, direction and spin; `hits` of the last tick for sounds and sparks), `PingpongRules`,
@@ -764,11 +765,18 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `PingpongBackdrop` (the room behind the menus), `PingpongHowTo`; sounds through the pool's `PoolAudio` with
   `pingpong_sounds.tres`. The match uses a safe-area-adjusted 44 px pause target on touch, releases the held finger
   on pause, and opens the controls page from the shared pause. `PingpongWiring` updates the visible page when the
-  shell refreshes touch settings. It runs the flow on the shared versus pages; a match is reported as
+  shell refreshes touch settings. It runs the flow on the shared versus pages; a computer match is reported as
   `pingpong_npc` (`PingpongScoreGame`, place check by level: `pingpong_places.tres`). `PingpongPrototype` is the
   standalone playtest scene.
+  `PingpongLobby` opens from a table, the Friends page or `MeetInbox`. Neither seat changes room or level.
+  `PingpongServerMatch` runs the same simulation at 60 Hz, accepts sequenced packed inputs for the current round
+  and sends a full snapshot with an acknowledgement and accumulated contacts every three ticks. `PingpongMatchClient`
+  restores it, replays unacknowledged input and smooths small visual corrections. Only fresh server frames trigger
+  point and contact effects. Seat 1 rotates the view by 180 degrees. Rejoining by account restores the held game,
+  resets input history and starts another countdown. The server writes one unrated `pingpong` / `friend_1v1` result
+  through `AccountStore.record_match` and signals `ServerDrl` on success.
   Tests: `pingpong_physics_test`, `pingpong_rules_test`, `pingpong_ai_test`, `pingpong_view_test`,
-  `pingpong_audio_test`, `pingpong_prototype_test`, `pingpong_campus_test`.
+  `pingpong_audio_test`, `pingpong_prototype_test`, `pingpong_campus_test`, `pingpong_netcode_test`, `pingpong_online_test`.
 - **Piano** ([PIANO.md](PIANO.md), PD-051). In Tòa A. `PianoChart`, `PianoJudge`, `PianoRules`, `PianoClock`; charts
   in `data/minigames/piano/songs/*.json` written by `tools/midi_to_beatmap.py`; `tools/piano_song.py` adds and removes
   songs and keeps the record of where each is from; `tools/music_rights.py` refuses a song whose rights are not verified
@@ -811,7 +819,7 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
 - **ĐRL ledger (PD-075).** `DrlRules` (`scripts/progression/drl_rules.gd`, static) holds the points per source, the
   day caps, the friend bonus and the years (200 ĐRL each, graduation at 800). `ServerDrl` writes one `drl_events` row
   per award, unique per `(player, source, ref)`, only while the player is in a room. Sources arrive as signals:
-  `ServerScores.round_recorded`, the three match registries' `match_saved`, `ServerClassroom.lesson_saved`,
+  `ServerScores.round_recorded`, the four match registries' `match_saved`, `ServerClassroom.lesson_saved`,
   `ServerProgress.progress_changed`, the room entry and the gate check-in (`GateCheckpoint.card_shown` →
   `NetClient.report_checkin`). After each award the server sends the state; `DrlWiring` keeps it and shows "+N ĐRL".
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
@@ -953,7 +961,8 @@ into `assets/audio/` (CI checks they are current). Per-game sound sets are data 
 `PoolAudio` with a `PoolSounds` list (`pool_sounds.tres`): it plays the hits the simulation reports (`PoolSim.hits`),
 each as loud and bright as it was hard, from one of several variants, on its side of the table (2D players placed on
 the screen), from a pool that counts ticks instead of asking the players, with one long, non-looping sound of
-balls rolling under them and silence at rest. It is written for the Web build's Sample playback: the sounds are
+balls rolling under them and silence at rest. Pool selects brighter ball takes for harder hits and trims secondary
+contacts during a break. The cue and ball envelopes are baked into the WAVs. Table tennis uses its own unchanged set. It is written for the Web build's Sample playback: the sounds are
 registered as samples when the table opens, their levels leave headroom for a break since nothing limits the sum,
 and nothing loops, because the Web audio driver repeats a looping sample by starting it again on the browser's
 `ended` event, with a gap each time round ([POOL.md](POOL.md) §8). `VersusAudio` registers its cues and loops as

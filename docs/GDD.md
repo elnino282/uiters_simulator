@@ -35,6 +35,7 @@
 | 20 | Kiến trúc mới | **PD-044, PD-045, PD-046 duyệt** (15/11). PD-047 (mạng) và PD-048 (dữ liệu tài khoản) viết ở bước G0, duyệt 15/11. Số trong handoff là PD-038…042, nay là PD-044…048 |
 | 21 | Lớp học | [UITERS BILLIONAIRE](CLASSROOM.md) ở CLC Tòa C. Thầy Đông dẫn 15 câu, hai mốc an toàn và ba quyền trợ giúp. Cả lớp có thể bình chọn hoặc gợi ý riêng. |
 | 22 | Minigame: bida | **Chốt 9/12, đã có code**: 8 bi nhìn từ trên xuống ở bốn bàn Tòa A tầng 2; đấu máy ba mức, luyện tập một mình và bạn bè 1v1 online tại bàn (giữ chỗ khi rớt mạng, đấu lại, không Elo, không mời từ xa); luật WPA rút gọn (không gọi lỗ, lỗi thì đối thủ đặt bi cái tự do, 30 giây mỗi cú khi online); giữ 640×360; art chính thức vẽ bằng script (chưa làm, bàn và bi đang vẽ bằng code). PD-102, PD-103. Chi tiết ở [POOL.md](POOL.md) |
+| 23 | Bóng bàn | Bốn bàn ở Tòa A tầng 2, đấu máy ba mức hoặc 1v1 bằng mã trận riêng và lời mời xuyên phòng. Điều khiển vợt bằng chuột hoặc ngón tay. Xem [PINGPONG.md](PINGPONG.md) (PD-104, PD-114). |
 
 ### 2a. Nhiệm vụ "Trở thành Uiter" (15/11)
 - **Mục đích:** hướng dẫn ngầm (di chuyển, nhấn E, mở bản đồ, biết các tòa) + **tiến bộ nhìn thấy được** trên nhân vật + giống trải nghiệm tân SV thật.
@@ -180,7 +181,7 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 
 ## 8. Còn mở [MỞ]
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
-- Ý tưởng minigame tiếp theo và địa điểm của chúng. Đã chốt chỗ: **bida, bi lắc, bóng bàn ở Tòa A tầng 2** (sảnh trò chơi và khu bóng bàn, bàn đã đặt sẵn, PD-093). Bida đã chơi được (dòng 22); bi lắc và bóng bàn chưa có luật chơi.
+- Ý tưởng minigame tiếp theo và địa điểm của chúng. Đã chốt chỗ: **bida, bi lắc, bóng bàn ở Tòa A tầng 2** (sảnh trò chơi và khu bóng bàn, bàn đã đặt sẵn, PD-093). Bida và bóng bàn đã chơi được (dòng 22, 23). Bi lắc chưa có luật chơi.
 - Bida (dòng 22): khung Figma và màu nỉ, art chính thức, thử thách ngày cho bida chưa quyết ([POOL.md](POOL.md) mục 13).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
 - Chụp ảnh / album: có giữ cho tab Sổ tay không (code còn, tắt khỏi luồng).

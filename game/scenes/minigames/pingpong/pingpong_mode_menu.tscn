@@ -32,7 +32,7 @@ text = "Đấu máy 1v1"
 text = "11 điểm · 3 độ khó · không tính Elo"
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
-text = "Đấu với bạn chưa mở ở bóng bàn"
+text = "Tạo mã trận · Mời bạn online"
 
 [node name="Title" parent="TutorialCard/Row/Text"]
 text = "Cách chơi"

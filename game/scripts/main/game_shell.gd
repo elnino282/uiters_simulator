@@ -180,6 +180,9 @@ func _ready() -> void:
 	menu_pages.friends.whisper_requested.connect(_on_whisper_requested)
 	menu_pages.friends.meet_requested.connect(_on_meet_requested)
 	menu_pages.friends.wardrobe = wardrobe_screen
+	menu_pages.friends.page.match_code_requested.connect(func() -> void:
+		menu.close()
+		_join_table_tennis.call_deferred(""))
 	gameplay.quest_event.connect(func(_kind: StringName, _id: StringName) -> void: menu_pages.refresh_explored())
 	connection = ConnectionWiring.new(net, connection_screen, gameplay.modes)
 	online.bind_connection(connection)
@@ -205,6 +208,9 @@ func _ready() -> void:
 			if gameplay.allow_student_activity():
 				minigames.basketball.versus.accept_invite(court, match_mode))
 		minigames.basketball.versus.invited.connect(meet.receive_match)
+		minigames.pingpong.invitation.connect(meet.inbox.receive_pingpong)
+		minigames.pingpong.revoked.connect(meet.inbox.revoke_pingpong)
+		meet.pingpong_requested.connect(_join_table_tennis)
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
@@ -522,6 +528,7 @@ func _on_offline_started() -> void:
 	minigames.basketball.versus.went_offline()
 	minigames.badminton.went_offline()
 	minigames.pool.went_offline()
+	minigames.pingpong.went_offline()
 	room_panel.show_offline()
 	_room_shown = true
 	_refresh_bottom_hud()
@@ -583,3 +590,8 @@ func _match_audio() -> CampusAudio.Situation:
 	if minigames.classroom.screen != null and minigames.classroom.screen.music.in_turn():
 		return CampusAudio.Situation.SCORED_MATCH
 	return CampusAudio.Situation.MINIGAME
+
+
+func _join_table_tennis(code: String) -> void:
+	if gameplay.allow_student_activity():
+		minigames.pingpong.join_from_menu(code)

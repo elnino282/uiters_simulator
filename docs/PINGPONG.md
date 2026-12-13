@@ -1,12 +1,7 @@
-# Bóng bàn (PD-104)
+# Bóng bàn (PD-104, PD-114)
 
 Minigame bóng bàn 3D ở bốn bàn bóng bàn Tòa A tầng 2: vợt đi theo chuột hoặc ngón tay, lực và hướng cú đánh lấy từ
-chuyển động của vợt. Bản đầu là đấu máy ba mức; online 1v1 làm sau.
-
-**Trạng thái:** lõi (vật lý có xoáy, luật, trận), sân 3D theo lưới điểm ảnh của game và khu bóng bàn Tòa A, điều
-khiển, phản hồi khi đánh, âm thanh và máy đã có; đã gắn vào campus: bấm E ở một trong bốn bàn Tòa A tầng 2 → Kiểu đấu →
-độ khó → Cách chơi → trận → kết quả, trận đấu máy khi online lưu là `pingpong_npc` và cộng ĐRL. Chưa có: phần còn lại
-của số đo (mục 6), online 1v1, đo trên điện thoại (mục 8). Chưa deploy.
+chuyển động của vợt. Người chơi có thể đấu máy ba mức hoặc đấu 1v1 qua mã trận và lời mời xuyên phòng campus.
 
 Chủ dự án đã chốt: sân là scene 3D thật, vẽ ở bội số nguyên của lưới 640×360, không làm mịn, màu `upl_core_v1` (mục 11; HUD
 và menu theo [UI_STYLE.md](art/UI_STYLE.md)); phòng là khu bốn bàn bóng bàn Tòa A; đấu máy Dễ, Vừa, Khó như các
@@ -26,11 +21,30 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
   Đã hiểu, vào trận. Esc lùi một màn; trong trận Esc hoặc nút Dừng mở bảng tạm dừng (Rời trận thì không tính kết quả).
   Hết trận có màn kết quả (điểm, số cú đánh, cú ăn điểm, lỗi tự đánh hỏng, loạt đánh dài nhất) với Đấu lại và Rời bàn.
   `PingpongWiring` chạy luồng này; các màn là khung dùng chung của các minigame đối kháng với chữ của bóng bàn, nền là
-  phòng bóng bàn 3D. Thẻ Bạn bè 1v1 hiện nhưng khoá (chưa có online).
+  phòng bóng bàn 3D. Khi đã vào phòng online, chọn **Bạn bè 1v1** để tạo hoặc nhập mã trận.
 - **Lưu kết quả:** khi online, mỗi trận đấu máy gửi lên server là `pingpong_npc` (`PingpongScoreGame`): người chơi phải
   đứng ở bàn đó trên tầng 2 (`data/minigames/pingpong/pingpong_places.tres`), trận dài ít nhất 18 giây, và điểm phải
   là điểm kết thúc hợp lệ (11 điểm hơn 2, hoặc chạm 21). Trận lưu được thì cộng ĐRL như các minigame khác; không tính
   Elo, không có bảng xếp hạng.
+
+### 1a. Bạn bè 1v1 (PD-114)
+
+1. Chủ trận đứng ở bàn, chọn **Bạn bè 1v1 → Tạo trận riêng**. Mỗi bàn trong từng phòng campus có một trận riêng.
+   **Chép mã** để tự gửi hoặc **Mời bạn** để chọn một người bạn đang online.
+2. Người đã đăng nhập và ở trong bất kỳ phòng campus nào có thể chọn **Menu → Bạn bè → Nhập mã trận**,
+   nhập mã tại bàn hoặc bấm **Đồng ý** trên thẻ mời. Thẻ hiện 15 giây rồi thu vào Bạn bè. Lời mời có hiệu lực
+   tối đa 2 phút, hết sớm khi mã đổi, phòng đủ người hoặc đóng.
+3. Mã trận gồm 6 ký tự, bỏ I, O, 0, 1, có hiệu lực 5 phút và tách riêng với mã phòng campus. Ai có mã cũng có thể
+   vào ghế trống nếu hai bên không chặn nhau. Chủ trận có thể **Đổi mã** hoặc **Mời ra** (tự đổi mã).
+   Cả hai bấm **Sẵn sàng** rồi chủ bấm **Bắt đầu**. Mã hết hiệu lực ngay lúc đó.
+4. Sau 3 giây đếm ngược, mỗi người nhìn từ phía gần bàn. Bảng điểm hiện hai người, quyền giao, thời gian còn lại
+   và độ trễ ước tính. Mỗi lần giao có 15 giây. Quá giờ mất điểm, hai lần giao liên tiếp của cùng người đó quá giờ
+   thì thua trận. Mở menu vẫn chạy đồng hồ và trận.
+5. Mất kết nối thì trận đứng yên tối đa 30 giây. Đăng nhập lại đúng tài khoản trong hạn để nhận lại ghế và đếm
+   ngược 3 giây trước khi chơi tiếp. Rời trận hoặc hết hạn nối lại thì thua. Nếu cả hai đều vắng khi hết hạn thì hủy.
+6. Máy chủ ghi một kết quả cho cả trận (`pingpong`, `friend_1v1`), cộng ĐRL theo quy tắc chung, không tính Elo.
+   Màn kết quả hiện trạng thái lưu, điểm, cú đánh, cú ăn điểm, lỗi và loạt dài nhất. Nếu cả hai còn ở bàn, hai bên
+   có 60 giây cùng chọn **Đấu lại** để đổi người giao đầu tiên. Rời bàn trở về vị trí đang đứng trong phòng của mình.
 
 ## 2. Điều khiển
 
@@ -56,7 +70,7 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
   Quả bóng có một mảng sáng để thấy nó quay.
 - Esc hoặc nút Dừng mở bảng tạm dừng trên máy tính. Trên điện thoại, chạm II ở góc trên phải hoặc dùng Quay lại
   trên Android. Nút II cao 50 px và tránh vùng khuyết. Cách chơi trong bảng tạm dừng hiện hướng dẫn theo kiểu điều khiển đang dùng.
-  Khi ứng dụng mất tiêu điểm, trận tạm dừng và nhả ngón đang giữ vợt. Mũi tên chuột ẩn khi nó là vợt.
+  Khi ứng dụng mất tiêu điểm, game mở bảng tạm dừng và nhả ngón giữ vợt. Trận online vẫn tiếp tục. Mũi tên chuột ẩn khi nó là vợt.
 
 ## 3. Luật
 
@@ -152,14 +166,10 @@ nửa.
 
 ## 8. Chưa làm
 
-- Online 1v1 (thẻ Bạn bè 1v1 đang khoá).
 - Đo bản Web trên điện thoại: FPS, thời gian tick; chưa ai chơi thử bằng tay trên điện thoại.
-- Khung Figma cho menu, HUD và màn kết quả (đang dùng khung của đối kháng bóng rổ với chữ của bóng bàn). HUD là một tấm
-  điểm nhỏ ở giữa trên: mặt hai bên (`AthleteHead`), tỉ số, và chấm vàng cạnh mặt bên đang giao; không có dòng chữ nào
-  dưới tấm điểm ngoài câu báo điểm hiện một lúc sau mỗi điểm, không dựng trên `VersusHudBase`: lớp đó dành cho HUD nhìn ngang có đồng hồ.
+- Khung Figma cho menu, HUD và màn kết quả. Hiện dùng khung chung của các môn đối kháng và bảng điểm riêng.
 - Thử thách ngày cho `pingpong_npc`.
-- Deploy: server phải lên cùng lúc với bản Web để nhận `pingpong_npc` (không đổi `NetProtocol.VERSION`, không đổi
-  schema).
+- Khi phát hành, cần cập nhật máy chủ và bản Web cùng giao thức 28. Giữ nguyên cấu trúc cơ sở dữ liệu.
 
 ## 9. Nguồn và giấy phép
 
@@ -187,6 +197,8 @@ không dùng hình, âm thanh, bố cục hay tên của nó.
 | `pingpong_view_test` | Phép chiếu của camera, con trỏ lên mặt phẳng vợt, độ lắc; con trỏ đi thẳng lên thì bóng đi thẳng; lớp 3D theo hệ số phóng nguyên của cửa sổ, không làm mịn, màu trong bảng, vợt nghiêng theo cú vung, vệt bóng, bóng đổ, chớp chạm |
 | `pingpong_prototype_test` | Scene chơi thử qua đầu vào thật: sân 3D, vợt dưới chuột, giao bóng, máy trả bóng, tạm dừng, ngón tay, kết quả, trận thứ hai |
 | `pingpong_campus_test` | Bốn điểm vào ở tầng 2, các màn, trang Cách chơi, trận có mặt hai bên, tạm dừng, kết quả, gửi và nhận điểm `pingpong_npc`, luật kiểm tra của server; với server thật: đứng ngoài bàn bị từ chối, điểm không hợp lệ bị từ chối, trận hợp lệ được lưu và cộng ĐRL |
+| `pingpong_netcode_test` | Hai máy dự đoán và đối chiếu với server qua mạng mô phỏng trễ, gói dồn và trùng. Kiểm tra giao bóng, mất mạng, hủy trận và hiệu ứng chỉ phát một lần |
+| `pingpong_online_test` | WebSocket thật, cùng và khác phòng, mã và lời mời, giao diện hai ghế, chặn, đổi phiên, khôi phục trận, lưu điểm, ĐRL và đấu lại |
 
 ## 11. Hình ảnh
 

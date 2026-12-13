@@ -3,7 +3,7 @@ extends Control
 ## The match screen of table tennis (PD-104): the 3D court (PingpongStage), the pointer that is the paddle
 ## (PingpongPointer) and the HUD around one PingpongMatch against the computer. It owns the input, steps the match
 ## 60 times a second and never pauses the SceneTree.
-## The player is seat 0. The paddle is where the pointer is, with no button: PingpongCamera maps the pointer to the
+## Offline the player is seat 0. Online the display is rotated into the local seat. The paddle is where the pointer is, with no button: PingpongCamera maps the pointer to the
 ## paddle's surface, each tick that place goes into the match as the seat's input, and each frame the paddle is
 ## drawn at the pointer's newest place and the ball between its last two ticks. The mouse's arrow is hidden while it
 ## is the paddle. Esc or the Dừng button opens the shared pause (VersusPause); so does a window that loses focus.
@@ -49,6 +49,8 @@ var feel: GameFeel
 
 var page := Page.IDLE
 var game: PingpongMatch
+var client: PingpongMatchClient
+var names: Array[String] = []
 var ai: PingpongAI
 var level: PingpongAIParams
 var difficulty: StringName = &"normal"
@@ -190,6 +192,67 @@ func begin(level_id: StringName, match_seed: int = 0) -> void:
 	_refresh()
 
 
+func begin_online(remote: PingpongMatchClient, info: Dictionary) -> void:
+	client = remote
+	game = remote.game
+	my_seat = remote.seat
+	names.assign(info.names)
+	remote.point.connect(_on_point)
+	remote.confirmed.connect(_online_hits)
+	page = Page.LIVE
+	feel.reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	for i in 2:
+		team_looks[i] = VersusArt.look_of(info.looks[i], names[i])
+	var art := VersusArt.new()
+	hud.show_names(names[my_seat], names[1 - my_seat])
+	hud.show_faces(AthleteHead.small(art, team_looks[my_seat], my_seat), AthleteHead.small(art, team_looks[1 - my_seat], 1 - my_seat))
+	hud.show()
+	_pause.show()
+	_ball_before = game.sim.position
+	_refresh()
+
+
+func finish_online(winner: int) -> void:
+	page = Page.RESULT
+	_pause_menu.close()
+	if _how_to != null:
+		_how_to.hide()
+	_pause.hide()
+	_show_arrow(true)
+	audio.set_paused(false)
+	hud.show_end(winner == my_seat)
+	_on_finished(winner)
+
+
+func _online_hits(hits: PackedFloat32Array) -> void:
+	if page == Page.LIVE:
+		_show_hits(hits)
+
+
+func _online_tick() -> void:
+	_ball_before = game.sim.position + client.ball_offset
+	for i in 2:
+		_swing_before[i] = game.paddles[i].velocity
+	_turned_before = _turned
+	var spin := _local(game.sim.spin)
+	if spin.length_squared() > 1.0:
+		_turned = (Basis(spin.normalized(), spin.length() * PingpongSim.DT * TURN_SHOWN) * _turned).orthonormalized()
+	audio.advance(0.0)
+	_bent = false
+	# Pause covers the court locally. Hold the last position, never swing from menu clicks.
+	var paddle := _my_input() if page == Page.LIVE else PingpongInput.pack(
+			game.paddles[my_seat].position.dot(PingpongParams.right(my_seat)), absf(game.paddles[my_seat].position.z))
+	client.advance(paddle)
+	if page == Page.LIVE:
+		stage.court.push_trail(_local(game.sim.position + client.ball_offset))
+		_refresh()
+		hud.online_status(client, names)
+
+
+func _local(point: Vector3) -> Vector3:
+	return point if my_seat == 0 else Vector3(-point.x, point.y, -point.z)
+
+
 func pause() -> void:
 	if page != Page.LIVE:
 		return
@@ -198,7 +261,7 @@ func pause() -> void:
 	_pause.hide()
 	audio.set_paused(true)
 	_show_arrow(true)
-	_pause_menu.open(false)
+	_pause_menu.open(client != null)
 
 
 func resume() -> void:
@@ -226,7 +289,7 @@ func _open_how_to() -> void:
 
 func _close_how_to() -> void:
 	_how_to.hide()
-	_pause_menu.open(false)
+	_pause_menu.open(client != null)
 
 
 @warning_ignore("integer_division")
@@ -236,6 +299,9 @@ func seconds() -> int:
 
 
 func _physics_process(_delta: float) -> void:
+	if client != null and page in [Page.LIVE, Page.PAUSED]:
+		_online_tick()
+		return
 	if page != Page.LIVE:
 		return
 	var started := Time.get_ticks_usec()
@@ -269,7 +335,7 @@ func _process(delta: float) -> void:
 	if page == Page.LIVE and feel.is_frozen():
 		return  # a hit-stop holds the court's drawing; the match steps on
 	if page == Page.LIVE:
-		camera.follow(game.sim.position.x, delta * 60.0)
+		camera.follow(_local(game.sim.position).x, delta * 60.0)
 	_draw_court(Engine.get_physics_interpolation_fraction() if page == Page.LIVE else 1.0)
 
 
@@ -293,20 +359,23 @@ func _draw_court(share: float) -> void:
 	var court := stage.court
 	court.set_camera(camera.transform())
 	var ball := game.sim.position
+	if client != null:
+		ball += client.ball_offset
 	var live := page == Page.LIVE
 	if live and _ball_before.distance_to(ball) < JUMP:
 		ball = ball_between(_ball_before, ball, share)
 	elif live:
 		court.clear_trail()
-	court.set_ball(ball, _turned_before.slerp(_turned, share) if live else _turned,
+	court.set_ball(_local(ball), _turned_before.slerp(_turned, share) if live else _turned,
 			game.sim.velocity.length() if game.phase == PingpongMatch.Phase.RALLY else 0.0)
 	var place := pointer_place()
 	var mine := game.paddles[my_seat]
-	court.set_paddle(my_seat, PARAMS.seat_point(my_seat, place.x, place.y) if live else mine.position,
-			_swing_before[my_seat].lerp(mine.velocity, share) if live else mine.velocity)
+	court.set_paddle(0, PARAMS.seat_point(0, place.x, place.y) if live else _local(mine.position),
+			_local(_swing_before[my_seat].lerp(mine.velocity, share) if live else mine.velocity))
 	var other := game.paddles[1 - my_seat]
-	court.set_paddle(1 - my_seat, other.previous.lerp(other.position, share) if live else other.position,
-			_swing_before[1 - my_seat].lerp(other.velocity, share) if live else other.velocity)
+	var offset := client.other_offset if client != null else Vector3.ZERO
+	court.set_paddle(1, _local(other.previous.lerp(other.position, share) + offset if live else other.position),
+			_local(_swing_before[1 - my_seat].lerp(other.velocity, share) if live else other.velocity))
 
 
 ## The ball `share` of the way from its place a tick ago to its place now: straight, or through the point where it
@@ -334,7 +403,7 @@ func _on_point(seat: int, reason: StringName) -> void:
 	if seat != my_seat:
 		feel.miss()
 	elif reason != PingpongMatch.FORFEIT:
-		feel.play(GameFeel.Tier.MEDIUM, camera.project(game.sim.position), 1,
+		feel.play(GameFeel.Tier.MEDIUM, camera.project(_local(game.sim.position)), 1,
 				{"direction": Vector2.UP, "rally": game.rules.strokes})
 
 
@@ -361,21 +430,25 @@ func _read_play() -> void:
 	if _stroke_tick >= 0:
 		readout.apex = maxf(readout.apex, game.sim.position.y)
 	# A flash where the ball met a paddle, the table or the net; a sound for the paddle and the table.
-	var hits := game.sim.hits
+	_show_hits(game.sim.hits)
+
+
+func _show_hits(hits: PackedFloat32Array) -> void:
 	_bent = false
 	for at in range(0, hits.size(), PingpongSim.HIT_SIZE):
 		var kind := int(hits[at])
+		var where := _local(Vector3(hits[at + 1], hits[at + 2], hits[at + 3]))
 		if kind == PingpongSim.Event.PADDLE or kind == PingpongSim.Event.TABLE:
 			_bent = true
 			_bend = Vector3(hits[at + 1], PARAMS.ball_radius if kind == PingpongSim.Event.TABLE else hits[at + 2], hits[at + 3])
 		var strength: float = hits[at + 4] * (1.0 if kind == PingpongSim.Event.PADDLE else VIEW.sound_bounce)
 		if SOUND_CUES.has(kind) and strength >= VIEW.sound_silent:
-			audio.play(SOUND_CUES[kind], strength / VIEW.sound_full, clampf(hits[at + 1] / PARAMS.half_width(), -1.0, 1.0) * audio.sounds.pan_width)
+			audio.play(SOUND_CUES[kind], strength / VIEW.sound_full, clampf(where.x / PARAMS.half_width(), -1.0, 1.0) * audio.sounds.pan_width)
 		if kind == PingpongSim.Event.PADDLE:
-			feel.play(GameFeel.Tier.SMALL, camera.project(Vector3(hits[at + 1], hits[at + 2], hits[at + 3])), 0,
+			feel.play(GameFeel.Tier.SMALL, camera.project(where), 0,
 					{"sound": false, "rally": game.rules.strokes})
 		if kind == PingpongSim.Event.PADDLE or kind == PingpongSim.Event.TABLE or kind == PingpongSim.Event.NET:
-			stage.court.spark(Vector3(hits[at + 1], hits[at + 2], hits[at + 3]), hits[at + 4] * (1.0 if kind == PingpongSim.Event.PADDLE else 0.3))
+			stage.court.spark(where, hits[at + 4] * (1.0 if kind == PingpongSim.Event.PADDLE else 0.3))
 
 
 func _finish() -> void:

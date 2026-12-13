@@ -19,6 +19,8 @@ extends Resource
 @export var steal_ticks: int = 2
 
 @export_group("Hits")
+## Trim for secondary collisions within a burst.
+@export var secondary_db: float = 0.0
 ## A hit of strength 0 is this much quieter than one of strength 1 (decibels); between them the loudness follows
 ## the square root of the strength, as the ear does.
 @export var quiet_db: float = -14.0

@@ -12,6 +12,8 @@ extends RefCounted
 
 ## How many invitations wait for an answer.
 signal waiting_changed(count: int)
+## Đồng ý on a table-tennis invitation, including one from a different campus room.
+signal pingpong_requested(code: String)
 ## Đồng ý on a basketball invitation, or Vào trận at the court.
 signal versus_requested(court: StringName, mode: StringName)
 
@@ -221,6 +223,9 @@ func answer(id: int, accept: bool) -> void:
 	var invite := inbox.take(id)
 	if invite == null:
 		_toast.show_message(GONE_TEXT)
+	elif not invite.match_code.is_empty():
+		if accept:
+			pingpong_requested.emit(invite.match_code)
 	elif invite.is_match():
 		if accept:
 			versus_requested.emit(invite.court, invite.mode)

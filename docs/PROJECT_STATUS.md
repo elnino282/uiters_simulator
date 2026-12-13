@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 27); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 28); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -159,14 +159,14 @@ khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và c
 **luyện tập một mình** (không lượt, không lỗi, không lưu gì) hoặc **Bạn bè 1v1 online**. Lõi vật lý tự viết (trượt, lăn, xoáy trên, dưới, ngang), luật WPA rút gọn, đường ngắm, thanh
 lực, bảng xoáy, chỉ chơi bằng chuột hoặc cảm ứng (không phím nào ngoài Esc; có `PoolHud` chừa lề khoét màn hình và nút Back lúc hết trận), âm thanh phát theo va chạm (tiếng bàn là bản thu CC0). Đấu máy khi online lưu `pool_npc`. Online: server chạy
 trận, 30 giây mỗi cú, rớt mạng thì ghế được giữ 45 giây và vào lại nhận nguyên bàn, Rời trận là thua, đấu lại đổi người
-phá, trận lưu là `pool` (không Elo) và cộng ĐRL; `NetProtocol.VERSION` 18, server và bản Web đã deploy cùng
-lúc. Bản Web đạt ngưỡng hiệu năng trên máy bàn. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web trên điện thoại,
+phá, trận lưu là `pool` (không Elo) và cộng ĐRL. Bản phối mới tăng độ rõ của gậy và bi theo lực, giảm tiếng phụ khi phá,
+còn cần nghe thử trên loa và tai nghe. Bản Web đạt ngưỡng hiệu năng trên máy bàn. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web trên điện thoại,
 thử thách ngày, Elo, lời mời, xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; còn thiếu chơi thử trận 1v1 online hai máy thật. Chi tiết: [POOL.md](POOL.md).
 
-**Bóng bàn.** Bóng bàn 3D ở bốn bàn Tòa A tầng 2 (PD-104): bấm E ở bàn → Kiểu đấu → đấu máy ba mức →
-trận → kết quả. Vợt đi theo chuột hoặc ngón tay, lực, hướng và xoáy lấy từ cú vung; sân là scene 3D vẽ ở bội số nguyên
-của lưới 640×360, chỉ có tiếng vợt và tiếng bàn (bản thu CC0). Đấu máy khi online lưu `pingpong_npc` và cộng ĐRL.
-Chưa deploy, chưa có online 1v1, chưa đo trên điện thoại, chưa có khung Figma. Chi tiết: [PINGPONG.md](PINGPONG.md).
+**Bóng bàn.** Bốn bàn 3D ở Tòa A tầng 2 có đấu máy ba mức và Bạn bè 1v1 (PD-104, PD-114). Chủ trận tạo mã tại bàn,
+khách nhập mã hoặc nhận lời mời từ phòng campus bất kỳ. Máy chủ tính điểm, giữ ghế 30 giây, hỗ trợ đấu lại và lưu
+`pingpong` / `friend_1v1` có ĐRL, không Elo. Đấu máy vẫn lưu `pingpong_npc`. Chưa phát hành bản giao thức 28.
+Chi tiết ở [PINGPONG.md](PINGPONG.md).
 
 **Phản hồi chung của minigame.** Bida, bóng bàn và Lớp học dùng chung `GameFeel` bốn mức (nhỏ, vừa, lớn, thua): khựng
 hình ngắn (tối đa 9 khung hình, không dừng trận hay kết nối), rung theo trauma, "+N", tia và pháo giấy, bida chỉ nghe bi rơi khi ghi điểm,
@@ -239,6 +239,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | TB | Sân khấu mini và nội thất Tòa B (PD-091) theo video đi bộ | Đã dựng tầng G và tầng 1, art chờ duyệt |
 | TA | Tòa A tầng 1 theo video (PD-092), cửa sau ra campus; tầng 2 theo video (PD-093), chỗ đặt bida, bi lắc, bóng bàn | Tầng 1 xong, art đã duyệt; tầng 2 đã dựng, art chờ duyệt; bida xem dòng PL, bóng bàn xem [PINGPONG.md](PINGPONG.md); bi lắc chưa làm; tầng 3 chờ dữ liệu |
 | PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Xong và đã deploy: đấu máy, luyện tập, online 1v1 có giữ chỗ và đấu lại, âm thanh theo va chạm; bản Web máy bàn đạt ngưỡng; còn khung Figma, art chính thức, đo trên điện thoại, chơi thử bằng tay |
+| PP | [Bóng bàn](PINGPONG.md) ở Tòa A tầng 2 | Đã có đấu máy và 1v1 xuyên phòng. Còn thử Web hai máy, đo trên điện thoại, duyệt giao diện và phát hành cùng server. |
 | P0–P9 | UITERS BILLIONAIRE (PD-111) | Đã tích hợp. Còn duyệt nội dung, cân bằng và thử nhiều thiết bị với người thật. |
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android chạy trên máy ảo, cả bản Hosted release (đã có khóa phát hành và OAuth client Android cho cả khóa debug lẫn khóa phát hành); còn thử bản Hosted release trên máy thật |
@@ -248,7 +249,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 166 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 173 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).

@@ -24,6 +24,7 @@ signal whisper_requested(account_id: int, display_name: String)
 signal report_requested(account_id: int, display_name: String, reason: int)
 ## Mở Discord: the community's server, to invite friends from outside the game (PD-105).
 signal community_requested
+signal match_code_requested
 
 ## The meta of a row that names its friend's account or its invitation, for keeping the focus.
 const ROW_ID := &"row_id"
@@ -85,6 +86,7 @@ var _compose_bar: TouchComposeBar
 
 func _ready() -> void:
 	_send.pressed.connect(_submit)
+	(%JoinMatch as Button).pressed.connect(match_code_requested.emit)
 	(%InviteDiscord as Button).pressed.connect(community_requested.emit)
 	_name.text_submitted.connect(func(_text: String) -> void: _submit())
 	_name.text_changed.connect(func(_text: String) -> void: _refresh_send())
@@ -98,6 +100,7 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	if _compose_bar != null:
 		_compose_bar.enabled = on
+	TouchUi.apply_min_height(%JoinMatch, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	TouchUi.apply_min_height(_send, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	TouchUi.apply_min_height(get_node_or_null("%InviteDiscord") as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	if is_node_ready():
@@ -115,6 +118,7 @@ func focus_default() -> void:
 func show_list(data: Dictionary, online: bool) -> void:
 	_data = data
 	_online = online
+	(%JoinMatch as Button).disabled = not online
 	var friends: Array = data.get("friends", [])
 	var incoming: Array = data.get("incoming", [])
 	if not friends.any(func(row: Dictionary) -> bool: return int(row.id) == selected):

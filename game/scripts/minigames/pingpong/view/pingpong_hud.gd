@@ -9,7 +9,7 @@ const POINT_MINE := "Bạn ghi điểm!"
 const POINT_THEIRS := "%s ghi điểm"
 const REASONS := {PingpongMatch.DOUBLE_BOUNCE: "Bóng nảy hai lần", PingpongMatch.OWN_HALF: "Bóng không qua lưới",
 		PingpongMatch.OUT: "Bóng ra ngoài", PingpongMatch.WINNER: "Không đỡ được", PingpongMatch.VOLLEY: "Đánh khi bóng chưa nảy",
-		PingpongMatch.FORFEIT: "Bỏ cuộc"}
+		PingpongMatch.TIMEOUT: "Quá giờ giao bóng", PingpongMatch.FORFEIT: "Bỏ cuộc"}
 const WON := "Bạn thắng!"
 const LOST := "Bạn thua"
 ## The score lights up for this long (seconds) after a point.
@@ -19,6 +19,8 @@ const FLASH := Color("e5ac69")
 ## The score is lit (tests).
 var flashing: bool = false
 var _flash: Tween
+var _network: OutlineLabel
+var _clock: OutlineLabel
 
 @onready var _score: OutlineLabel = %Score
 ## The other side's name, for the words of a point.
@@ -69,6 +71,8 @@ func show_point(mine: bool, reason: StringName) -> void:
 
 
 func show_end(won: bool) -> void:
+	if _clock != null:
+		_clock.hide()
 	_banner.text = WON if won else LOST
 	_reason.text = ""
 	_banner.show()
@@ -82,3 +86,36 @@ func clear_point() -> void:
 ## The words on show (tests).
 func status() -> String:
 	return _banner.text if _banner.visible else ""
+
+
+func online_status(client: PingpongMatchClient, names: Array[String]) -> void:
+	var seat := client.seat
+	if _network == null:
+		_network = OutlineLabel.new()
+		_network.position = Vector2(8, 5)
+		add_child(_network)
+		_clock = OutlineLabel.new()
+		_clock.centred = true
+		_clock.size.x = 640
+		_clock.position.y = 32
+		add_child(_clock)
+		for side in 2:
+			var label := OutlineLabel.new()
+			add_child(label)
+			var display: String = names[seat if side == 0 else 1 - seat]
+			label.text = display
+			while label.get_minimum_size().x > 155 and display.length() > 1:
+				display = display.left(-1)
+				label.text = display + "…"
+			label.position = Vector2(255 - label.get_minimum_size().x if side == 0 else 385, 5)
+	_network.text = "%d ms" % client.delay_ms if client.delay_ms > 0 else "Online"
+	var text := ""
+	if client.stalled:
+		text = "Đang chờ máy chủ…"
+	elif client.away > 0:
+		text = "Đối thủ mất kết nối · %d giây" % ceili(client.away / 60.0)
+	elif client.countdown > 0:
+		text = "Bắt đầu sau %d" % ceili(client.countdown / 60.0)
+	elif client.game.phase == PingpongMatch.Phase.SERVE:
+		text = "%s giao bóng · %d giây" % ["Bạn" if client.game.server == seat else "Đối thủ", ceili(client.remaining / 60.0)]
+	_clock.text = text

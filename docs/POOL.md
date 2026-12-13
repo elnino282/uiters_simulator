@@ -1,9 +1,8 @@
 # UIT 8-Ball Pool (PD-102, PD-103)
 
 Minigame bida 8 bi nhìn từ trên xuống ở bốn bàn bida Tòa A tầng 2: đấu máy ba mức và bạn bè 1v1 online do server chạy
-trận. Code đã có đủ cho cả hai kiểu đấu (module `game/scripts/minigames/pool/`, PD-102; phần online PD-103,
-`NetProtocol.VERSION` 18). Còn chờ chủ dự án: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản
-Web trên điện thoại (mục 10). Server và bản Web đã deploy.
+trận. Code đã có đủ cho cả hai kiểu đấu (module `game/scripts/minigames/pool/`, PD-102; phần online PD-103). Còn chờ chủ dự án: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản
+Web trên điện thoại (mục 10). Bản phối âm thanh mới ở mục 8 chưa phát hành.
 
 Chủ dự án đã chốt: giữ độ phân giải 640×360 như mọi minigame (khung Figma 1280×720 là bản 2×); online bản đầu là 1v1 tại
 bàn, có giữ chỗ khi rớt mạng và đấu lại, không Elo, không mời từ xa; luật WPA rút gọn; art chính thức do script vẽ bằng
@@ -150,7 +149,7 @@ Khó 65–85%, và Khó thắng Dễ ít nhất 8 trên 10 ván.
 
 Trận đấu máy khi online lưu là `pool_npc` (`PoolScoreGame`: đúng bàn, đúng tầng, đủ thời gian, điểm hợp lệ).
 
-Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy server cùng lúc với bản Web.
+Bản server và bản Web phải dùng cùng `NetProtocol.VERSION` khi phát hành.
 
 ## 8. Hình, âm thanh, phản hồi
 
@@ -174,10 +173,12 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
   và pháo giấy còn một nửa.
 - Âm thanh theo va chạm vật lý (`PoolAudio`, danh sách âm `pool_sounds.tres`): mỗi tick màn trận đưa các va chạm của
   lõi (`PoolSim.hits`) cho `PoolAudio`, nên đấu máy và online nghe như nhau. Va chạm càng mạnh càng to (theo căn bậc
-  hai của lực, chênh tối đa 14 dB) và cao hơn một chút (3%); mỗi lần phát lệch cao độ ngẫu nhiên tới 3% và chọn một
+  hai của lực, khoảng thay đổi 9 dB cho bi chạm bi) và cao hơn một chút. Mỗi lần phát lệch cao độ ngẫu nhiên tối đa 1,5% và chọn một
   biến thể khác lần trước; âm nằm lệch trái hoặc phải theo vị trí trên bàn. Một tick chỉ phát 2 tiếng bi, 1 tiếng
   băng, 1 tiếng lỗ mạnh nhất; hai bi (hoặc bi và băng) vừa kêu thì im 5 tick, chạm dưới 14 px/s không kêu. Cú phá có
-  tiếng riêng, một lần mỗi cú, tính là một tiếng bi của tick đó. 16 đầu phát dùng chung: hết chỗ thì âm mới chỉ lấy
+  tiếng riêng, một lần mỗi cú, tính là một tiếng bi của tick đó. Giảm 3 dB cho va chạm phụ cùng tick hoặc trong
+  8 tick đầu kể từ tiếng phá, giữ rõ cú chạm bi cái và tiếng rơi lỗ. Tiếng băng thấp nhất ở mức −22 dB trước
+  thanh Hiệu ứng. 16 đầu phát dùng chung: hết chỗ thì âm mới chỉ lấy
   đầu phát có âm sắp hết (còn 2 tick) và không to hơn nó, không lấy của tiếng rơi lỗ, phá bi, lỗi; không
   có thì bỏ, không cắt ngang âm nào. Tiếng bi lăn là một âm dài 12 giây phát một lần mỗi cú, độ to theo tổng vận tốc
   các bi (đổi từng nấc 1 dB), cao độ không đổi, tắt khi bi dừng. Khi bi đứng yên không âm nào phát: không có tiếng
@@ -189,10 +190,10 @@ Bản server và bản client phải cùng `NetProtocol.VERSION` 18: deploy serv
   (4) mọi file bắt đầu và kết thúc ở 0, không lệch nền, để mỗi lần phát không có tiếng tách; (5) file lưu không nén.
 - 17 file âm (0,43 MB, WAV mono 16 bit) do `tools/audio/make_pl_sfx.py` tạo. Tiếng của bàn là bản thu thật, cắt từ gói
   "Pool And Billiards SFX Pack" của Suraj Kispotta (CC0; nguồn, ngày tải và mã băm ở
-  `game/art_source/pool_sfx_papapley_v01/README.md`): gậy 4 biến thể, bi chạm bi 5 bản thu (mức mạnh, vừa, nhẹ dùng
-  chung, khác nhau ở độ to và cao độ), băng 3, rơi lỗ 1; tiếng bi lăn lấy từ bản thu bi lăn, chỉ giữ dải 60–900 Hz,
-  san đều độ to, lưu ở 11 kHz; tiếng phá bi 2 biến thể ghép từ các bản thu bi chạm bi. Các bản thu của cùng một kiểu
-  va chạm được chỉnh về cùng độ to (năng lượng 30 ms đầu), không phải cùng đỉnh. Tiếng lỗi là một nốt trầm ngắn.
+  `game/art_source/pool_sfx_papapley_v01/README.md`): gậy 4 biến thể, bi chạm bi 5 bản thu chia thành ba nhóm chồng lấn
+  theo lực, ưu tiên tiếng sáng cho cú mạnh, băng 3, rơi lỗ 1; tiếng bi lăn lấy từ bản thu bi lăn, chỉ giữ dải 60–900 Hz,
+  san đều độ to, lưu ở 11 kHz; tiếng phá bi 2 biến thể ghép từ các bản thu bi chạm bi. Với tiếng gậy và bi, công cụ giữ
+  đầu va chạm, nâng phần thân và đuôi từ bản thu trước khi cân mức. Các bản thu của cùng một kiểu va chạm được chỉnh về cùng độ to (năng lượng 30 ms đầu), không phải cùng đỉnh. Tiếng lỗi là một nốt trầm ngắn.
   Nếu cùng bước xử lý có kết quả trận thì chỉ phát âm kết quả. Nhạc thắng và tiếng thua dùng bộ âm chung
   (`make_gf_sfx.py`), bida không còn âm thắng thua riêng.
   Các mức và lựa chọn trên dựa vào số đo, không phải bằng tai: chủ dự án nghe thử theo
@@ -225,7 +226,7 @@ Trạng thái chung nằm ở [PROJECT_STATUS.md](PROJECT_STATUS.md), dòng PL.
 | Scene chơi thử, màn trận, đường ngắm, thanh lực, xoáy, HUD cảm ứng | Xong, vẽ bằng code | Chơi thử, góp ý cảm giác |
 | Luyện tập một mình; chỉ chuột và cảm ứng; màn trận gọn | Xong, có test | Chơi thử, góp ý bố cục |
 | Trên campus: bốn bàn Tòa A tầng 2, các màn dùng chung, lưu `pool_npc` | Xong, đã deploy | |
-| Online 1v1: phòng chờ, trận, giữ chỗ 45 giây, đấu lại, lưu `pool` | Xong, `NetProtocol.VERSION` 18, đã deploy | |
+| Online 1v1: phòng chờ, trận, giữ chỗ 45 giây, đấu lại, lưu `pool` | Xong, đã deploy | |
 | Âm thanh | Xong: phát theo va chạm, tiếng bàn là bản thu thật (CC0) | Nghe thử và chỉnh độ to, bản thu nào cho va chạm nào |
 | Khung Figma: màn trận, bảng xoáy, thanh lực, HUD | Chưa làm | Duyệt Figma, màu nỉ |
 | Art chính thức của bàn, bi, gậy | Chưa làm (đang vẽ bằng code) | Yêu cầu và duyệt art |
@@ -240,7 +241,7 @@ Trạng thái chung nằm ở [PROJECT_STATUS.md](PROJECT_STATUS.md), dòng PL.
 | `pool_ai_test` | Tìm ra cú thẳng; bỏ đường bị chắn; không ngắm bi sai luật; bi 8 đánh sau cùng; cùng seed cùng cú; chia nhỏ cho kết quả như chạy liền; số tick mô phỏng mỗi quyết định có trần |
 | `pool_balance_test` | Tỉ lệ ăn bi trên 100 thế bàn mỗi mức trong dải của mục 6; mười trận máy đấu máy đều kết thúc, Khó thắng Dễ ít nhất 8 |
 | `pool_perf_test` | Số bước con và số cặp bi phải xét của một cú phá chuẩn dưới trần cố định; thời gian theo mục 9 |
-| `pool_audio_test` | Danh sách âm đủ và dưới 1 MB; mạnh hơn thì to và cao hơn; biến thể không lặp; âm nằm đúng phía bàn; mỗi tick chỉ các va chạm mạnh nhất; bi tựa nhau không kêu rè; tiếng phá một lần; hết đầu phát vẫn giữ tiếng rơi lỗ và không cắt ngang âm nào; tiếng bi lăn theo vận tốc, một cao độ, bật một lần mỗi cú; bi đứng yên thì im; không âm nào lặp; mọi file bắt đầu và kết thúc ở 0, các bản thu cùng kiểu to bằng nhau; cộng mọi âm của 20 cú phá hết lực không vượt mức tối đa; mọi va chạm rõ trong 30 cú đánh đều có âm; cùng một cú phá nghe như nhau khi bàn được khôi phục từ snapshot như lúc online |
+| `pool_audio_test` | Danh sách âm đủ và dưới 1 MB; mạnh hơn thì to và cao hơn; biến thể không lặp; âm nằm đúng phía bàn; mỗi tick chỉ các va chạm mạnh nhất; bi tựa nhau không kêu rè; tiếng phá một lần; hết đầu phát vẫn giữ tiếng rơi lỗ và không cắt ngang âm nào; tiếng bi lăn theo vận tốc, một cao độ, bật một lần mỗi cú; bi đứng yên thì im; không âm nào lặp; mọi file bắt đầu và kết thúc ở 0, các bản thu cùng kiểu to bằng nhau; cộng mọi âm kể cả bi lăn của 100 cú phá hết lực không vượt 0,95 toàn thang; mọi va chạm rõ trong 30 cú đánh đều có âm; cùng một cú phá nghe như nhau khi bàn được khôi phục từ snapshot như lúc online |
 | `pool_prototype_test`, `pool_touch_test` | Scene chơi thử qua đường nhập liệu thật: đặt bi cái, ngắm, lăn chuột, không phím nào đánh được, đường ngắm, thanh lực, xoáy, lượt của máy, tạm dừng, âm thanh, kết quả, sao, luyện tập và nút Xếp lại bàn; cảm ứng gồm `touchcancel`, vùng an toàn |
 | `pool_campus_test` | Bốn điểm vào ở tầng 2, các màn, luyện tập không báo kết quả, trận, kết quả, gửi và nhận điểm `pool_npc`, luật kiểm tra của server |
 | `pool_netcode_test` | Không socket, mạng giả trễ 100 và 200 ms, mất gói 10%: cú đánh được áp đúng một lần; lệnh của người không giữ lượt bị bỏ; client không bao giờ đi trước server, bi không lùi, bàn bằng bàn của server ở cùng tick và lúc bi dừng; đồng hồ; rời trận; giữ chỗ, vào lại giữa cú đánh, hết hạn, cả hai vắng; một ván trọn vẹn |

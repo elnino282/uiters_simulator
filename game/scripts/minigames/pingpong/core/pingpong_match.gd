@@ -18,6 +18,7 @@ const OWN_HALF := &"own_half"
 const OUT := &"out"
 const WINNER := &"winner"
 const VOLLEY := &"volley"
+const TIMEOUT := &"timeout"
 const FORFEIT := &"forfeit"
 const STAT_KEYS: PackedStringArray = ["strokes", "winners", "errors", "best_rally"]
 
@@ -81,6 +82,12 @@ func serve_spot() -> Vector3:
 	var x := clampf(paddles[server].position.dot(right), -params.serve_reach_x, params.serve_reach_x)
 	var spot := params.seat_point(server, x, params.serve_depth)
 	return Vector3(spot.x, params.serve_height, spot.z)
+
+
+## Only online play has a serve clock.
+func expire_serve() -> void:
+	if phase == Phase.SERVE:
+		_give_point(1 - server, TIMEOUT)
 
 
 ## `seat` gives the match up.

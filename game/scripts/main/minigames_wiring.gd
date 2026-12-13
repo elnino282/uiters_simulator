@@ -65,6 +65,7 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	pingpong = PingpongWiring.new(modes, host)
 	pingpong.player_look = look
 	pingpong.bind_net(net)
+	pingpong.notice.connect(notice.emit)
 	for request: Signal in [basketball.settings_requested, football.settings_requested, badminton.settings_requested,
 			pool.settings_requested, pingpong.settings_requested]:
 		request.connect(settings_requested.emit)
@@ -124,7 +125,7 @@ func covers_screen() -> bool:
 func pause_for_lost_connection() -> void:
 	for flow: Variant in [basketball, football, badminton, pool, pingpong]:
 		var screen: Control = flow.screen
-		if screen != null and is_instance_valid(screen) and not (flow in [badminton, pool] and flow.is_online_match()):
+		if screen != null and is_instance_valid(screen) and not (flow in [badminton, pool, pingpong] and flow.is_online_match()):
 			screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 
 
