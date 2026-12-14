@@ -280,6 +280,14 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 			and (hud.get_node("%MenuBtn") as TouchActionButton).skin_texture != null,
 			"The textured Menu sits above the interaction controls")
 	check(interact.skin_texture != null and interact.skin_caption_size > 0, "The hand icon has a live action caption")
+	var caption_font := interact.get_theme_font(&"font", &"UiInkLabel")
+	for word: String in ["Tương tác", "Xuống", "Chơi"]:
+		var fitted := TouchActionButton.fitted_caption_size(caption_font, word, interact.skin_caption_size, interact.size.x)
+		check(fitted <= interact.skin_caption_size and caption_font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fitted).x
+				<= interact.size.x - TouchActionButton.CAPTION_MARGIN * 2.0,
+				"The caption %s fits inside the round interaction button" % word)
+	check_eq(TouchActionButton.fitted_caption_size(caption_font, "Ra", interact.skin_caption_size, interact.size.x),
+			interact.skin_caption_size, "A short caption keeps its authored size")
 	var interact_at := interact.get_global_rect()
 	hud.configure(true, true, true)
 	await ticks(1)

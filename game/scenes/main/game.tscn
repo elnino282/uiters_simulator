@@ -176,6 +176,8 @@ metadata/note = "Graduation (G12b, Figma 29): the banner, and confetti in the gr
 
 [node name="Toast" parent="HUD" node_paths=PackedStringArray("below") instance=ExtResource("15_toast")]
 below = NodePath("../ClockPanel")
+z_index = 1
+metadata/note = "Drawn above the game menu (z_index 1), so a notice like Qua cổng để có bản đồ stays readable while the menu is open; it ignores taps."
 
 [node name="ChatPanel" parent="HUD" instance=ExtResource("22_chat")]
 visible = false
