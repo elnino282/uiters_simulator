@@ -185,7 +185,7 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
 
 ### Pixel-perfect render settings (verified by `tests/gate_pixel_art_demo_test.gd`)
 
-- Compatibility renderer, 640×360 base viewport, stretch mode `canvas_items` with scale mode `integer` (`game/project.godot`).
+- Compatibility renderer, 640×360 base viewport, stretch mode `canvas_items` with scale mode `fractional` (`game/project.godot`, PD-069).
 - `default_texture_filter = Nearest` and `snap_2d_transforms_to_pixel = true`.
 - PNG import: lossless (`compress/mode=0`), no mipmaps.
 - Whole-pixel node positions; no linear or mipmapped filter overrides on any node.

@@ -38,7 +38,7 @@ suite | 8 | --fixed-fps 60 --script res://tests/connection_screen_test.gd | Conn
 suite | 2 | --fixed-fps 60 --script res://tests/connection_wiring_test.gd | Picking a lost connection up for two minutes (countdown, online again, Thử lại, leaving during a retry, the old session not closed yet; NET-08; taken over elsewhere, NET-07; an old installed app downloads the new build, PD-082)
 suite | 2 | --fixed-fps 60 --script res://tests/ui_audio_test.gd | UI sounds (cues, one per frame, watched buttons, shell events, a door thumps but a stair or a lift does not; AUD-02)
 suite | 104 | --fixed-fps 60 --script res://tests/campus_audio_test.gd | Campus music and ambience (zone lookup and the Cổng A → court → Tòa A walk, Nhà xe without music, minigame, dialogue, jingle and piano levels and their fades, rest, clips and transitions, drum layer, footsteps, Web press gate, missing files, Music and SFX sliders, short varied UI clicks)
-suite | 3 | --fixed-fps 60 --script res://tests/pixel_scale_test.gd | Pixel scale (whole numbers from 2x up, a fraction below)
+suite | 3 | --fixed-fps 60 --script res://tests/pixel_scale_test.gd | Pixel scale (any scale, and a window near 16:9 is covered)
 suite | 1 | --fixed-fps 60 --script res://tests/avatar_test.gd | Avatars (catalog, look, paperdoll layer order and world depth, NPCs, majors, G4)
 suite | 3 | --fixed-fps 60 --script res://tests/character_screen_test.gd | Character creator and its shell flow (G4)
 suite | 1 | --fixed-fps 60 --script res://tests/npc_interaction_test.gd | NPC and interaction

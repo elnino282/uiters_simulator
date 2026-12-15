@@ -21,7 +21,7 @@ func show_button(client_id: String, nonce: String, control: Control) -> void:
 		return
 	if _callback == null:
 		_callback = JavaScriptBridge.create_callback(_on_credential)
-	# The page maps game coordinates to the canvas itself (integer scale, centred: window/stretch/* in project.godot),
+	# The page maps game coordinates to the canvas itself (WindowFit's rule, as window.uitersFit),
 	# since only it knows the canvas size in pixels.
 	var rect := control.get_global_rect()
 	var base := control.get_viewport().get_visible_rect().size

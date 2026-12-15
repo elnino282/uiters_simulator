@@ -119,7 +119,7 @@ var _waiting_for_card := false
 
 
 func _ready() -> void:
-	PixelScale.apply(get_window())
+	WindowFit.apply(get_window())
 	MobilePlatform.configure_back_handling(get_tree())
 	if OS.has_feature("web"):
 		_match_link = MatchLobby.code_from_fragment(str(JavaScriptBridge.eval("window.location.hash", true)))
@@ -264,9 +264,9 @@ func _cover_under_login() -> void:
 	level_host.cover(login_screen.visible, LevelHost.COVER_LOGIN)
 
 
-## The window may be resized at any time and sends nothing when it is (PixelScale).
+## The window may be resized at any time and sends nothing when it is (WindowFit).
 func _process(_delta: float) -> void:
-	PixelScale.apply(get_window())
+	WindowFit.apply(get_window())
 	# A link waits through login, character creation and onboarding. Never take a
 	# seat without a click, or interrupt a match being recovered after a drop.
 	if not _match_link.is_empty() and _in_room and gameplay.modes.is_exploring():

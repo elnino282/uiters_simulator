@@ -10,13 +10,13 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 - **Engine.** Godot 4.7.2 Standard, typed GDScript, Compatibility renderer (`gl_compatibility`, also for mobile). The
   project root is `game/project.godot`. No autoloads. The one addon is the `godot-sqlite` GDExtension, used by the
   server only (PD-048) and excluded from the Web exports.
-- **Picture.** 640x360 base viewport and a 16 px grid. `project.godot` sets stretch mode `canvas_items` (scale mode
-  `integer`), so dynamic fonts rasterise at the window's own resolution (PD-072). At runtime `PixelScale`
-  (`scripts/main/pixel_scale.gd`, static) switches the content-scale stretch every frame: whole-number scaling when the
-  window holds at least twice the base, fractional below; on a phone or tablet (`TouchSettings.is_mobile_platform()`)
-  whole numbers only when floor(fit) / fit >= `TOUCH_MIN_INTEGER_FILL` (0.85) (PD-069). `BootSplash`, `TitleScreen`
-  and `GameShell` call `PixelScale.apply()`; `web/shell.html` uses the same rule (`uitersPixelScale`) to place the
-  loading screen and Google's button. Textures default to nearest filtering and 2D transforms snap to pixels.
+- **Picture.** 640x360 base viewport and a 16 px grid. `project.godot` sets stretch mode `canvas_items`, so dynamic
+  fonts rasterise at the window's own resolution (PD-072), with scale mode `fractional`: the game fills its window at the
+  largest scale that fits, whole or not (PD-069). `WindowFit` (`scripts/main/window_fit.gd`, applied every frame by
+  the splash, the title screen and the shell) sets the aspect: a window within 5 % of 16:9 is covered edge to edge by
+  a slight stretch, one further off keeps 16:9 with bars. `web/shell.html` places the loading screen and Google's
+  button by the same rule (`window.uitersFit`). Textures default
+  to nearest filtering and 2D transforms snap to pixels.
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
   on a dedicated server and the standalone playtest scenes `scenes/minigames/{head_football,badminton}/prototype.tscn`.
 - **Folders.** Code, scenes and data follow `game/{scenes,scripts,data}/<domain>/`. Runtime art is in `game/assets/`;
@@ -305,8 +305,8 @@ player out and calls `AccountStore.delete_account`, which erases the account's r
 database; at every start `NetServer` deletes again an account of that file that a restored backup brought back with the
 same google_sub (SEC-L6, PD-110).
 `web/privacy.html`, linked from the login screen and Cài đặt (`PrivacyPage`), tells players what is kept. Deletion also
-removes the Discord link and ends any link in progress (PD-105). `web/credits.html` (`CreditsPage`, linked from the
-loading screen and Cài đặt → Quyền riêng tư → Ghi công) credits Godot, the fonts, the music and the sounds; both Web
+removes the Discord link and ends any link in progress (PD-105). `web/credits.html` (`CreditsPage`, linked from
+Cài đặt → Quyền riêng tư → Ghi công) credits Godot, the fonts, the music and the sounds; both Web
 presets ship the same licence files (`tools/validate_repo.py`).
 
 **Discord account linking (PD-105).** Cài đặt → Liên kết shows Google (the primary account) and Discord. The server

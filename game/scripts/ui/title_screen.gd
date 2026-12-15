@@ -61,7 +61,7 @@ var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 func _ready() -> void:
 	MobilePlatform.configure_back_handling(get_tree())
 	apply_platform(OS.has_feature("web"))
-	PixelScale.apply(get_window())
+	WindowFit.apply(get_window())
 	_start.pressed.connect(_on_start_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
 	_discord.pressed.connect(_on_discord_pressed)
@@ -108,9 +108,9 @@ func _intro() -> void:
 	, _panel.offset_bottom, settled_bottom, INTRO_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## The window may be resized at any time and sends nothing when it is (PixelScale).
+## The window may be resized at any time and sends nothing when it is (WindowFit).
 func _process(_delta: float) -> void:
-	PixelScale.apply(get_window())
+	WindowFit.apply(get_window())
 
 
 func _notification(what: int) -> void:

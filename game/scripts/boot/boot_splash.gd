@@ -112,7 +112,7 @@ func _ready() -> void:
 	# user-data folder is named after it.
 	get_window().title = WINDOW_TITLE
 	MobilePlatform.configure_back_handling(get_tree())
-	PixelScale.apply(get_window())
+	WindowFit.apply(get_window())
 	SettingsPage.apply_saved(LocalSettings.new(settings_path))
 	_prompt.text = config.press_text
 	_slogan.text = config.slogan()
@@ -145,7 +145,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	PixelScale.apply(get_window())
+	WindowFit.apply(get_window())
 	_poll_probe(delta)
 	match state:
 		State.WAIT_PAGE:

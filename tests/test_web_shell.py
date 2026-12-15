@@ -18,14 +18,19 @@ class WebShellMobileTests(unittest.TestCase):
         self.assertIn("fitButton", html)
         self.assertIn("box.style.overflow = 'hidden'", html)
 
-    def test_scale_rule_matches_pixel_scale(self) -> None:
-        # RESP-01: the page places the loading screen and Google's button with the game's own scale rule.
+    def test_page_and_game_fill_the_window(self) -> None:
+        # PD-069: the game fills the window at the largest scale that fits and covers a window close to 16:9
+        # (WindowFit); the page places the loading screen and Google's button by the same rule (window.uitersFit).
         html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
-        gd = (ROOT / "game/scripts/main/pixel_scale.gd").read_text(encoding="utf-8")
-        self.assertIn("const TOUCH_MIN_INTEGER_FILL := 0.85", gd)
-        self.assertIn("const TOUCH_MIN_INTEGER_FILL = 0.85;", html)
-        self.assertEqual(html.count("window.uitersPixelScale(fit)"), 2)
-        self.assertNotIn("Math.floor(fit) : fit", html)
+        project = (ROOT / "game/project.godot").read_text(encoding="utf-8")
+        self.assertIn('window/stretch/scale_mode="fractional"', project)
+        self.assertNotIn("uitersPixelScale", html)
+        self.assertNotIn("Math.floor(fit)", html)
+        rule = (ROOT / "game/scripts/main/window_fit.gd").read_text(encoding="utf-8")
+        self.assertIn("const STRETCH_TOLERANCE := 0.05", rule)
+        self.assertIn("const STRETCH_TOLERANCE = 0.05;", html)
+        self.assertIn("window.uitersFit(window.innerWidth, window.innerHeight, BASE_W, BASE_H)", html)
+        self.assertIn("window.uitersFit(canvas.width, canvas.height, baseW, baseH)", html)
 
     def test_page_can_be_zoomed(self) -> None:
         # A11Y-07: the page allows pinch zoom; the game canvas keeps touch-action: none.
