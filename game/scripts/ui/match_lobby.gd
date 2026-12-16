@@ -1,6 +1,8 @@
 class_name MatchLobby
 extends Control
-## PD-115. A local entry page or the server's current two seats. No campus room changes.
+## PD-115. A local entry page (make a room, or enter a friend's code) or the server's current two seats. No campus room
+## changes. A host waiting alone has the code, the link and the friends to invite on the same page. In a private game the
+## guest sits down ready, so the host only presses Bắt đầu; at the court (friendly or ranked) both press Sẵn sàng.
 signal requested(action: NetMatchLobby.Action, value: String, target: int)
 signal back_requested
 signal friends_requested
@@ -27,13 +29,14 @@ var _note: Label
 var _field: LineEdit
 var _compose: TouchComposeBar
 var _touch := false
-var _picking := false
 var _expiry: Label
 var _until := 0
 var _pending: Dictionary[int, String] = {}
 var _friends: Dictionary = {}
-var _sharing := false
 var _status := ""
+## The friends to invite, while the host waits alone (else null).
+var _friend_list: VBoxContainer
+var _invite_title: Label
 
 
 static func code_from_fragment(fragment: String) -> String:
@@ -68,7 +71,7 @@ func _ready() -> void:
 	_apply_viewport_safe_area()
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"OnlinePanel"
-	panel.custom_minimum_size.x = 416
+	panel.custom_minimum_size.x = 560
 	_center.add_child(panel)
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 6)
@@ -91,8 +94,8 @@ func set_touch_enabled(on: bool) -> void:
 func _clear() -> void:
 	_expiry = null
 	_board = false
-	_sharing = false
-	_picking = false
+	_friend_list = null
+	_invite_title = null
 	for child in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -101,35 +104,45 @@ func _clear() -> void:
 func _entry() -> void:
 	_clear()
 	if court.is_empty():
-		_label("Vào trận giao hữu 1v1", &"OnlineTitle")
+		_label("Nhập mã trận của bạn bè", &"OnlineTitle")
+		_code_entry(_rows)
 	else:
-		_label("%s  ·  Online 1v1" % NetMatchLobby.NAMES[game], &"OnlineTitle")
-		var choices := _row()
-		_button(choices, "Tạo trận riêng", _open.bind(A.CREATE), true)
-		if game in [NetMatchLobby.PP, NetMatchLobby.BASKETBALL]:
-			var local_text := "Giao hữu tại bàn" if game == NetMatchLobby.PP else "Giao hữu tại sân"
-			_button(choices, local_text, _open.bind(A.LOCAL))
-		if game != NetMatchLobby.BASKETBALL:
-			_button(choices, "Xếp hạng", _open.bind(A.RANKED))
-		_button(choices, "BXH Elo", _ask.bind(A.BOARD))
-	_label("Nhập mã trận do bạn gửi", &"OnlineMeta")
-	var row := _row()
+		_label("%s  ·  Chơi với bạn bè" % NetMatchLobby.NAMES[game], &"OnlineTitle")
+		var columns := _row()
+		var create := _card(columns)
+		_label("Tạo phòng mới", &"OnlineTitle", create)
+		var about := _label("Mời bạn bè hoặc gửi link, bạn ở phòng nào cũng vào được.", &"OnlineMeta", create)
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		about.size_flags_vertical = SIZE_EXPAND_FILL
+		_button(create, "Tạo phòng", _open.bind(A.CREATE), true)
+		var enter := _card(columns)
+		_label("Có mã của bạn bè?", &"OnlineTitle", enter)
+		_code_entry(enter)
+	_footer(_entry_actions if not court.is_empty() else Callable())
+	if suggested.is_empty() and not _touch:
+		_field.grab_focus()
+
+
+## What else the court offers, beside Quay lại.
+func _entry_actions(row: Control) -> void:
+	if game in [NetMatchLobby.PP, NetMatchLobby.BASKETBALL]:
+		_button(row, "Giao hữu tại bàn" if game == NetMatchLobby.PP else "Giao hữu tại sân", _open.bind(A.LOCAL))
+	if game != NetMatchLobby.BASKETBALL:
+		_button(row, "Xếp hạng", _open.bind(A.RANKED))
+	_button(row, "BXH Elo", _ask.bind(A.BOARD))
+
+
+func _code_entry(parent: Control) -> void:
 	_field = LineEdit.new()
 	_field.name = "Code"
 	_field.text = suggested
 	_field.placeholder_text = "Mã 6 ký tự"
 	_field.max_length = 24
 	_field.custom_minimum_size.y = 44
-	_field.size_flags_horizontal = SIZE_EXPAND_FILL
-	row.add_child(_field)
+	parent.add_child(_field)
 	_field.text_submitted.connect(_join)
 	_compose.bind_field(_field, {"action_text": "Vào", "on_submit": _join})
-	_button(row, "Vào trận", func() -> void: _join(_field.text), true)
-	_footer()
-	if not suggested.is_empty():
-		message("Đã điền mã từ liên kết. Bấm Vào trận để xác nhận.")
-	elif not _touch:
-		_field.grab_focus()
+	_button(parent, "Vào phòng", func() -> void: _join(_field.text), court.is_empty())
 
 
 func _open(action: A) -> void:
@@ -167,6 +180,7 @@ func _join(raw: String) -> void:
 
 func show_lobby(data: Dictionary) -> void:
 	_compose.dismiss()
+	var was_waiting := _friend_list != null
 	_clear()
 	if state.get("code", "") != data.code or data.names.size() == 2:
 		_pending.clear()
@@ -175,112 +189,171 @@ func show_lobby(data: Dictionary) -> void:
 	var host := int(data.seat) == 0
 	var full: bool = data.names.size() == 2
 	game = data.game
-	var title := "Xếp hạng · Tính Elo" if data.rated else "Giao hữu · Không Elo"
-	if not data.local:
-		title = "Mã %s · Không Elo" % data.code
-	var heading := _label("%s  ·  %s" % [NetMatchLobby.NAMES[game], title], &"OnlineTitle")
-	heading.add_theme_font_size_override("font_size", 16)
-	_expiry = _label("", &"OnlineMeta")
+	var title := "Phòng riêng · Không Elo"
+	if data.local:
+		title = "Xếp hạng · Tính Elo" if data.rated else "Giao hữu · Không Elo"
+	var head := _row()
+	var heading := _label("%s  ·  %s" % [NetMatchLobby.NAMES[game], title], &"OnlineTitle", head)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	heading.size_flags_horizontal = SIZE_EXPAND_FILL
+	_expiry = _label("", &"OnlineMeta", head)
 	_until = Time.get_ticks_msec() + int(data.seconds) * 1000
 	_process(0.0)
-	var seats := _row()
-	for i in 2:
-		var status := "Sẵn sàng" if data.ready[i] else "Chưa sẵn sàng"
-		var taken := i == 0 or full
-		var seat := VBoxContainer.new()
-		seats.add_child(seat)
-		seat.size_flags_horizontal = SIZE_EXPAND_FILL
-		var who := str(data.names[i]) if taken else "Đang chờ bạn…"
-		var role := "Chủ trận" if i == 0 else "Khách"
-		_label(role + ("  ·  Bạn" if i == data.seat else ""), &"OnlineMeta", seat)
-		var name_label := _label(who, &"OnlineTitle", seat)
-		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		_label(status if taken else "Ghế trống", &"Label", seat)
-	if host and not data.local:
-		var controls := _row()
-		_button(controls, "Chép mã", _copy)
-		if not full and not match_link(share_base, state.code).is_empty():
-			_button(controls, "Chia sẻ link", _share)
-		_button(controls, "Đổi mã", _ask.bind(A.ROTATE))
-		if full:
-			_button(controls, "Mời ra", _ask.bind(A.KICK))
-		else:
-			_button(controls, "Mời bạn", _pick, true)
-	var actions := _row()
-	var ready := bool(data.ready[data.seat])
-	_button(actions, "Hủy sẵn sàng" if ready else "Sẵn sàng", func() -> void: requested.emit(A.READY, "", int(not ready)), not ready)
-	if host:
-		_button(actions, "Bắt đầu", _ask.bind(A.START), true).disabled = not (full and data.ready[0] and data.ready[1])
-	_footer()
-	if full:
-		message("Chủ trận có thể bắt đầu" if data.ready[0] and data.ready[1] else "Cả hai cần sẵn sàng để bắt đầu")
-	elif data.local:
-		message("Chờ đối thủ chọn cùng chế độ tại đây")
-	elif not _status.is_empty():
-		message(_status)
+	var columns := _row()
+	var waiting: bool = host and not full and not data.local
+	if waiting:
+		_share_card(columns)
+		_invite_card(columns)
 	else:
-		message("Gửi mã cho bạn bè hoặc mời trực tiếp")
+		for i in 2:
+			_seat_card(columns, i)
+	_footer(_lobby_action)
+	if waiting:
+		message(_status if not _status.is_empty() else "Mời bạn bè hoặc gửi link, mã cho bạn")
+		if not was_waiting:
+			friends_requested.emit()
+	elif not full:
+		message("Chờ đối thủ chọn cùng chế độ tại đây")
+	elif not data.local:
+		if not data.ready[1]:
+			message("Khách cần thêm chút thời gian" if host else "Bấm Sẵn sàng khi bạn muốn chơi")
+		else:
+			message("Đủ người rồi, bắt đầu thôi!" if host else "Chờ chủ phòng bắt đầu")
+	else:
+		message("Chủ phòng có thể bắt đầu" if data.ready[0] and data.ready[1] else "Cả hai cần sẵn sàng để bắt đầu")
 
 
-func _share() -> void:
+## The buttons beside Rời phòng: the one thing this seat does next.
+func _lobby_action(row: Control) -> void:
+	var host := int(state.seat) == 0
+	var full: bool = state.names.size() == 2
+	var ready := bool(state.ready[state.seat])
+	if state.local or not host:
+		var rest := "Hủy sẵn sàng" if state.local else "Chờ mình chút"
+		_button(row, rest if ready else "Sẵn sàng",
+				func() -> void: requested.emit(A.READY, "", int(not ready)), not ready)
+	if host:
+		var can_start: bool = full and state.ready[1] and (state.ready[0] or not state.local)
+		_button(row, "Bắt đầu" if full else "Đang chờ bạn…", _ask.bind(A.START), true).disabled = not can_start
+
+
+func _seat_card(parent: Control, i: int) -> void:
+	var seat := _card(parent)
+	var taken: bool = i < state.names.size()
+	_label(("Chủ phòng" if i == 0 else "Khách") + ("  ·  Bạn" if i == state.seat else ""), &"OnlineMeta", seat)
+	var who := _label(str(state.names[i]) if taken else "Đang chờ…", &"OnlineTitle", seat)
+	who.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var status := "Ghế trống"
+	if taken:
+		status = "Sẵn sàng" if state.ready[i] or (i == 0 and not state.local) else "Chưa sẵn sàng"
+	_label(status, &"Label", seat)
+	if i == 1 and taken and state.seat == 0 and not state.local:
+		_button(seat, "Mời ra", _ask.bind(A.KICK))
+
+
+func _share_card(parent: Control) -> void:
+	var card := _card(parent)
 	var link := match_link(share_base, state.code)
-	_clear()
-	_sharing = true
-	_label("Chia sẻ trận %s" % str(NetMatchLobby.NAMES[game]).to_lower(), &"OnlineTitle")
-	_label("Ai có link đều có thể vào ghế trống nếu không bị chặn.", &"OnlineMeta")
-	var field := LineEdit.new()
-	field.editable = false
-	field.text = link
-	field.custom_minimum_size.y = 44
-	_rows.add_child(field)
-	_button(_rows, "Chép liên kết", func() -> void:
-		DisplayServer.clipboard_set(link)
-		field.grab_focus()
-		field.select_all()
-		message("Nếu chưa chép được, hãy sao chép dòng đã chọn."), true)
-	_footer()
-	message("Đổi mã sẽ vô hiệu hóa liên kết này.")
+	_label("Mã trận", &"OnlineMeta", card)
+	_label(state.code, &"OnlineHeading", card).name = "RoomCode"
+	if not link.is_empty():
+		# A browser may refuse the clipboard: the link stays here to copy by hand.
+		var field := LineEdit.new()
+		field.name = "Link"
+		field.editable = false
+		field.select_all_on_focus = true
+		field.text = link
+		# The theme's read-only colour is not meant to be read on this panel.
+		field.add_theme_color_override(&"font_uneditable_color", field.get_theme_color(&"font_color", &"LineEdit"))
+		card.add_child(field)
+		_button(card, "Chép link", func() -> void:
+			DisplayServer.clipboard_set(link)
+			field.grab_focus()
+			field.select_all()
+			message("Đã chép link. Nếu chưa dán được, hãy chép dòng đang chọn."), true)
+	var row := HBoxContainer.new()
+	card.add_child(row)
+	_button(row, "Chép mã", _copy, link.is_empty())
+	_button(row, "Đổi mã", _ask.bind(A.ROTATE))
+
+
+func _invite_card(parent: Control) -> void:
+	var card := _card(parent)
+	var head := HBoxContainer.new()
+	card.add_child(head)
+	_invite_title = _label("", &"OnlineTitle", head)
+	_invite_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_invite_title.size_flags_horizontal = SIZE_EXPAND_FILL
+	var refresh := _button(head, "Làm mới", friends_requested.emit)
+	refresh.size_flags_horizontal = SIZE_SHRINK_END
+	refresh.custom_minimum_size.y = _row_height()
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.y = 132
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	card.add_child(scroll)
+	_friend_list = VBoxContainer.new()
+	_friend_list.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(_friend_list)
+	_show_friend_rows()
+
+
+func _row_height() -> float:
+	return TouchUi.DEFAULT_TOUCH_MIN_HEIGHT if _touch else 28.0
 
 
 func _copy() -> void:
 	DisplayServer.clipboard_set(state.code)
-	message("Mã trận  %s" % state.code)
-
-
-func _pick() -> void:
-	_picking = true
-	message("Đang tìm bạn online…")
-	friends_requested.emit()
+	message("Đã chép mã  %s" % state.code)
 
 
 func show_friends(data: Dictionary) -> void:
-	if not _picking:
-		return
 	_friends = data
-	_clear()
-	_picking = true
-	_label("Mời chơi %s · Chờ phản hồi %d" % [str(NetMatchLobby.NAMES[game]).to_lower(), _pending.size()], &"OnlineTitle")
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 148
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_rows.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	for friend: Dictionary in data.get("friends", []):
+	if _friend_list != null:
+		_show_friend_rows()
+
+
+## Redraws only the friends, so the scroll position and the keyboard focus stay where they were.
+func _show_friend_rows() -> void:
+	_invite_title.text = "Mời bạn bè" if _pending.is_empty() else "Mời bạn bè · Đang chờ %d" % _pending.size()
+	var focused := get_viewport().gui_get_focus_owner()
+	var focus_name := focused.name if focused != null and _friend_list.is_ancestor_of(focused) else &""
+	for child in _friend_list.get_children():
+		_friend_list.remove_child(child)
+		child.queue_free()
+	for friend: Dictionary in _friends.get("friends", []):
 		if friend.online:
-			var id := int(friend.id)
-			if _pending.has(id):
-				_button(list, "Hủy mời   ·   %s" % friend.name, _cancel.bind(id))
-			elif friend.get("busy", false):
-				_button(list, "Đang bận   ·   %s" % friend.name, Callable()).disabled = true
-			else:
-				_button(list, "Mời   ·   %s" % friend.name, _invite.bind(id), true)
-	_button(_rows, "Làm mới", friends_requested.emit)
-	_footer()
-	message(_status if not _status.is_empty() else "Chỉ người đang rảnh mới nhận được lời mời")
-	if list.get_child_count() == 0:
-		message("Chưa có bạn online. Bạn có thể chép mã để gửi.")
+			_friend_row(friend)
+	if _friend_list.get_child_count() == 0:
+		var empty := _label("Đang tìm bạn online…" if _friends.is_empty() \
+				else "Chưa có bạn online.\nGửi link hoặc mã nhé.", &"OnlineMeta", _friend_list)
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elif not focus_name.is_empty():
+		var again := _friend_list.find_child(focus_name, true, false) as Button
+		if again != null and not again.disabled:
+			again.grab_focus()
+
+
+func _friend_row(friend: Dictionary) -> void:
+	var id := int(friend.id)
+	var row := HBoxContainer.new()
+	_friend_list.add_child(row)
+	var who := _label(str(friend.name), &"Label", row)
+	who.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	who.size_flags_horizontal = SIZE_EXPAND_FILL
+	who.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var button: Button
+	if _pending.has(id):
+		button = _button(row, "Hủy mời", _cancel.bind(id))
+	elif friend.get("busy", false):
+		button = _button(row, "Đang bận", Callable())
+		button.disabled = true
+	else:
+		button = _button(row, "Mời", _invite.bind(id), true)
+	button.name = "Friend%d" % id
+	button.size_flags_horizontal = SIZE_SHRINK_END
+	button.custom_minimum_size = Vector2(76, _row_height())
 
 
 func show_invite_status(data: Dictionary) -> void:
@@ -291,12 +364,12 @@ func show_invite_status(data: Dictionary) -> void:
 	else:
 		_pending.erase(data.id)
 	_status = "%s · %s" % [data.name, STATUS.get(data.status, "")]
-	if _picking:
+	if data.status == "busy":
 		for friend: Dictionary in _friends.get("friends", []):
-			if friend.id == data.id and data.status == "busy":
+			if int(friend.id) == int(data.id):
 				friend.busy = true
-		show_friends(_friends)
-	elif not _sharing:
+	if _friend_list != null:
+		_show_friend_rows()
 		message(_status)
 
 
@@ -319,20 +392,21 @@ func message(text: String) -> void:
 func _process(_delta: float) -> void:
 	if _expiry != null:
 		var seconds := maxi(0, ceili((_until - Time.get_ticks_msec()) / 1000.0))
-		_expiry.text = "Thời gian chờ %d:%02d" % [floori(seconds / 60.0), seconds % 60]
+		_expiry.text = "Còn %d:%02d" % [floori(seconds / 60.0), seconds % 60]
 
 
-func _footer() -> void:
+## The note line, then the way out and `actions` beside it.
+func _footer(actions: Callable = Callable()) -> void:
 	_note = _label("", &"OnlineMeta")
-	_button(_rows, "Quay lại" if state.is_empty() or _picking or _sharing else "Rời phòng chờ", _back)
+	var row := _row()
+	_button(row, "Quay lại" if state.is_empty() else "Rời phòng", _back)
+	if actions.is_valid():
+		actions.call(row)
 
 
 func _back() -> void:
 	if _board:
 		_entry()
-	elif _picking or _sharing:
-		state.seconds = maxi(0, ceili((_until - Time.get_ticks_msec()) / 1000.0))
-		show_lobby(state)
 	else:
 		back_requested.emit()
 
@@ -356,6 +430,18 @@ func _row() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	_rows.add_child(row)
 	return row
+
+
+func _card(parent: Control) -> VBoxContainer:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"UiCard"
+	card.size_flags_horizontal = SIZE_EXPAND_FILL
+	# Equal columns: a long name or link is cut, it does not push the other side.
+	card.custom_minimum_size.x = 1
+	parent.add_child(card)
+	var rows := VBoxContainer.new()
+	card.add_child(rows)
+	return rows
 
 
 func _button(parent: Control, text: String, action: Callable, primary: bool = false) -> Button:

@@ -128,9 +128,18 @@ func _sport(game: String, court: StringName, at: Vector2, level: StringName, flo
 
 
 func _start(other: Dictionary, flow: Variant) -> void:
-	_wire(other).request(A.READY, "", 1)
-	_press("Sẵn sàng")
-	check(await _wait(func() -> bool: return controller.screen.state.ready == [true, true]), "Two ready")
+	if controller.screen.state.local:
+		check(controller.screen.state.ready == [false, false], "Nobody is ready by coming to the court")
+		controller.request(A.START)
+		_wire(other).request(A.READY, "", 1)
+		check(await _wait(func() -> bool: return controller.screen.state.ready == [false, true]), "Opponent ready")
+		controller.request(A.START)
+		await ticks(6)
+		check(registry.match_of(host).round_id == 0, "A court game needs both ready")
+		_press("Sẵn sàng")
+		check(await _wait(func() -> bool: return controller.screen.state.ready == [true, true]), "Two ready")
+	else:
+		check(controller.screen.state.ready == [false, true], "A private guest is ready on arrival")
 	_press("Bắt đầu")
 	check(await _wait(func() -> bool: return controller.screen == null and flow.screen != null), "Handoff to game")
 
@@ -140,11 +149,11 @@ func _private(game: String, court: StringName, flow: Variant) -> void:
 	if game == NetMatchLobby.BASKETBALL:
 		var messages := record(controller.notice)
 		server.match_hub.paused = true
-		_press("Tạo trận riêng")
+		_press("Tạo phòng")
 		check(await _wait(func() -> bool: return controller.screen._note.text.contains("bảo trì")), "Maintenance explains refusal")
 		check(registry.match_of(host) == null and messages.is_empty(), "No maintenance reservation")
 		server.match_hub.paused = false
-	_press("Tạo trận riêng")
+	_press("Tạo phòng")
 	check(await _wait(func() -> bool: return not controller.screen.state.is_empty()), "Private " + game)
 	var t := registry.match_of(host)
 	var guest_peer: int = guest.net.api.get_unique_id()

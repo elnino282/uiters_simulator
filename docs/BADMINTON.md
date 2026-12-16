@@ -270,11 +270,11 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 
 ## 7d. Online 1v1 (PD-101, PD-115)
 
-Server chạy trận và quyết định mọi điểm. Chọn **Trận riêng · Xếp hạng · BXH Elo** để tạo mã giao hữu,
+Server chạy trận và quyết định mọi điểm. Chọn **Chơi với bạn bè** để tạo phòng giao hữu,
 chia sẻ liên kết, mời bạn xuyên phòng, xem bảng Elo hoặc đấu xếp hạng. Xếp hạng yêu cầu cả hai chọn cùng
 chế độ tại cùng sân trong cùng phòng. Trận riêng và trận xếp hạng cho cả hai 60 giây để chọn Đấu lại.
 
-- **Giao hữu tại sân:** cả hai đứng ở cùng một bãi sân, bấm E → Kiểu đấu → **Giao hữu** (thẻ chỉ mở khi đang online trong
+- **Giao hữu tại sân:** cả hai đứng ở cùng một bãi sân, bấm E → Kiểu đấu → **Đấu tại chỗ** (thẻ chỉ mở khi đang online trong
   phòng). Người vào trước đứng nửa trái và làm chủ trận; người thứ hai vào cùng phòng chờ, đứng nửa phải. Cả hai bấm
   Sẵn sàng, chủ trận bấm Bắt đầu. Không có ghế máy: một người thì không bắt đầu được. Sân đang có trận thì người thứ
   ba bị từ chối ("Sân đang có trận").

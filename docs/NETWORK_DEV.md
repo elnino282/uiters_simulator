@@ -365,14 +365,18 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
 
 Use protocol 29 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
 Keep one account in UIT and one in a private campus room. At any of the four sports, open the shared online
-page (Bạn bè 1v1 for table tennis, the bottom button for the other sports), then Tạo trận riêng. On the other
-client use Bạn bè → Nhập mã trận, or accept a friend's invitation. Ready both seats and start as host.
+page (Bạn bè 1v1 for table tennis, the bottom button for the other sports), then Tạo phòng. On the other
+client use Bạn bè → Nhập mã trận, or accept a friend's invitation. The guest is ready on arrival: start as host.
 Verify that room codes and positions stay unchanged. Drop and reconnect as the same account within 45 seconds
 for pool or 30 seconds for the other sports. Finish, then have both players request a rematch within 60 seconds.
 
-Web links use `#match=CODE` and omit query parameters. The parser also accepts `#pingpong=CODE`.
+Web links use `#match=CODE` and omit query parameters. Once the player is in a room and free to play, the client
+joins at once; a refusal leaves the code page open with the code filled in. The parser also accepts `#pingpong=CODE`.
 Use a hosted build with the same backend on both devices. A development-only `?server=` override is not
 forwarded. Rotate the code to invalidate shared links. Cancelling an invitation only revokes its acceptance.
+
+In a private game the server marks the guest ready on arrival and takes the host's START as its READY. Local and ranked
+games need READY from both. No message changed for this, so it needs no protocol bump.
 
 For ranked games, both players must select Xếp hạng at the same court in the same campus room. Basketball
 retains its regular Đấu tại sân lobby, including in-room invites and spectators. Check the per-game top five

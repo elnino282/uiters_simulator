@@ -249,11 +249,11 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 29.
 Thử từng môn với hai người ở khác phòng campus, sau đó quay về cùng phòng.
 
-1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida và cầu lông chọn **Trận riêng · Xếp hạng · BXH Elo**.
-   Bóng rổ chọn **Đối kháng → Giao hữu · Mã trận · BXH Elo**.
-2. Chọn **Tạo trận riêng**. Thử lần lượt nhập mã từ Bạn bè, mở liên kết khi chưa đăng nhập và nhận thẻ mời.
+1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida và cầu lông chọn **Chơi với bạn bè**.
+   Bóng rổ chọn **Đối kháng → Chơi với bạn bè**.
+2. Chọn **Tạo phòng**. Thử lần lượt nhập mã từ Bạn bè, mở liên kết khi chưa đăng nhập và nhận thẻ mời.
    Kiểm tra tên môn, tên chủ trận và dòng **Không Elo**. Đổi mã và thử lại mã cũ. Không đổi phòng hoặc vị trí.
-3. Cả hai bấm **Sẵn sàng**, chủ trận bấm **Bắt đầu**. So sánh điểm, lượt chơi và kết quả lưu. Cùng chọn
+3. Khách vào là đã sẵn sàng, chủ phòng bấm **Bắt đầu**. Thử **Chờ mình chút** ở máy khách: chủ phòng phải chờ. So sánh điểm, lượt chơi và kết quả lưu. Cùng chọn
    **Đấu lại** trong 60 giây. Kiểm tra đổi người phá bida và đổi người giao bóng bàn. Giao hữu không đổi Elo.
 4. Ngắt mạng ở một máy rồi nối lại đúng tài khoản trong 45 giây với bida, 30 giây với môn khác. Phải nhận lại
    đúng ghế. Bóng rổ có máy chơi thay, bida cho bi lăn hết cú, bóng bàn và cầu lông dừng chờ.
@@ -284,17 +284,17 @@ chọn mức → Đã hiểu, vào trận.
 ### Bóng bàn với bạn bè
 
 1. Đăng nhập hai tài khoản trên hai cửa sổ cùng phiên bản. Thử một lượt cùng phòng, một lượt khác phòng campus.
-   Ghi nhớ vị trí mỗi bên. Tài khoản A bấm **E → Bạn bè 1v1 → Tạo trận riêng → Chép mã** ở bàn.
+   Ghi nhớ vị trí mỗi bên. Tài khoản A bấm **E → Bạn bè 1v1 → Tạo phòng → Chép mã** ở bàn.
 2. B chọn **Menu → Bạn bè → Nhập mã trận**. Thử một mã sai, mã cũ sau khi A đổi mã, rồi mã đúng.
    Thử thêm một lần nhập từ bàn. Chỉ một khách vào được. A bấm **Mời ra**, kiểm tra mã cũ hết hiệu lực.
-3. Khi hai tài khoản là bạn, A bấm **Mời bạn**. B để thẻ thu lại sau 15 giây rồi mở Bạn bè để đồng ý trong
+3. Khi hai tài khoản là bạn, A bấm **Mời** cạnh tên B. B để thẻ thu lại sau 15 giây rồi mở Bạn bè để đồng ý trong
    2 phút. Thử lại bằng cách bấm thẳng trên thẻ. Kiểm tra mã hết hiệu lực sau 5 phút nếu chưa bắt đầu.
    - A thử **Hủy mời**. Thẻ và hàng chờ bên B phải biến mất. Mời lại, B bấm **Bỏ qua**, A thấy thông báo
      từ chối. Cho B chơi bida rồi bấm **Làm mới** trên máy A. B hiện **Đang bận** và không thể bấm mời.
-   - Trên hai thiết bị thật, A chọn **Chia sẻ link → Chép liên kết** rồi gửi cho B. Mở link ở trình duyệt
-     chưa đăng nhập. Đăng nhập và vào phòng campus khác A. Kiểm tra mã điền sẵn và ghế còn trống cho đến khi
-     B bấm **Vào trận**. Thử lại với link cũ sau khi A đổi mã.
-4. Hai bên bấm **Sẵn sàng**, A bấm **Bắt đầu**. Kiểm tra 3 giây đếm ngược, vợt của mình ở gần, quẹt phải
+   - Trên hai thiết bị thật, A bấm **Chép link** rồi gửi cho B. Mở link ở trình duyệt
+     chưa đăng nhập. Đăng nhập và vào phòng campus khác A. B phải vào thẳng ghế
+     trống. Thử lại với link cũ sau khi A đổi mã: B ở màn nhập mã, có lý do và mã đã điền sẵn.
+4. A bấm **Bắt đầu**. Kiểm tra 3 giây đếm ngược, vợt của mình ở gần, quẹt phải
    thì bóng sang phải ở cả hai máy. Đối chiếu tỉ số, lượt giao và mỗi lần nghe tiếng bóng. Mở Esc khi tới lượt
    giao, đồng hồ vẫn chạy. Chờ 15 giây để mất điểm và bỏ tiếp lần giao của mình để thử xử thua.
 5. Cùng bấm **Đấu lại**, kiểm tra đổi người giao. Ngắt kết nối B giữa một loạt rồi nối lại đúng tài khoản

@@ -504,6 +504,10 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   mình gửi có dòng trạng thái ("Đang gửi…", "Đã gửi · chờ trả lời", "Đang tới"). Có lời chờ trả lời thì tab Bạn bè (cả ở màn Tủ
   đồ) và phím [Esc] trên HUD có chấm đỏ, nút Menu cảm ứng có số; đang chơi hay đang nói chuyện thì góc phải dưới, trên dòng
   phím 26 px, có `HudChip` "2 lời mời" không bấm được.
+- **Phòng chờ 1v1** (`MatchLobby`, PD-115; chưa có frame Figma): khung `OnlinePanel` rộng 560, hai cột `UiCard` bằng nhau.
+  Trang đầu: Tạo phòng và nhập mã. Chủ phòng đang đợi: trái là mã (`OnlineHeading`), link, các nút chép; phải là bạn online,
+  mỗi dòng một nút (cao 28 px, cảm ứng 44 px). Đủ người: hai ghế. Hàng cuối luôn là nút rời bên trái, bước kế tiếp
+  (`OnlinePrimary`) bên phải; dòng ngay trên nó nói đang chờ gì.
 - Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.
   Enter gửi và giữ ô mở; Enter khi ô trống hoặc Esc đóng ô (Esc không mở menu tạm dừng).
 

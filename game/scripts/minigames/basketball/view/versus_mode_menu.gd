@@ -122,14 +122,14 @@ func set_online_enabled(on: bool) -> void:
 func enable_matches(basketball: bool) -> void:
 	var button := Button.new()
 	button.name = "Matches"
-	button.text = "Giao hữu · Mã trận · BXH Elo" if basketball else "Trận riêng · Xếp hạng · BXH Elo"
+	button.text = "Chơi với bạn bè · Mã, link, BXH Elo" if basketball else "Chơi với bạn bè · Mã, link, xếp hạng"
 	button.theme_type_variation = &"OnlinePrimary"
 	button.position = Vector2(65, 258)
 	button.custom_minimum_size = Vector2(510, 44)
 	button.pressed.connect(matches_requested.emit)
 	add_child(button)
 	move_child(button, (%Offer as Control).get_index())
-	(get_node("Friend1v1Card/Rows/Head/Title") as Label).text = "Đấu tại sân" if basketball else "Giao hữu"
+	(get_node("Friend1v1Card/Rows/Head/Title") as Label).text = "Đấu tại sân" if basketball else "Đấu tại chỗ"
 	(get_node("Friend1v1Card/Rows/Line1") as Label).text = "Hai người thật · Xếp hạng Elo" if basketball else "Cùng phòng · Không tính Elo"
 
 

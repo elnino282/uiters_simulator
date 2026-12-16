@@ -62,9 +62,16 @@ func decline(code: String) -> void:
 	request(A.DECLINE, code)
 
 
-func join_from_menu(code: String = "", suggested: String = "") -> void:
-	open(NetMatchLobby.PP, &"", suggested)
-	if screen != null and not code.is_empty():
+## The code page; `code` is an accepted invitation's, `link_code` a shared link's. Both take the seat at once; when the
+## server refuses, the page stays with the reason, and a link's code is filled in to try again.
+func join_from_menu(code: String = "", link_code: String = "") -> void:
+	open(NetMatchLobby.PP, &"", link_code)
+	if screen == null or (code.is_empty() and link_code.is_empty()):
+		return
+	screen.message("Đang vào phòng…")
+	if code.is_empty():
+		request(A.JOIN, link_code)
+	else:
 		request(A.ACCEPT, code)
 
 

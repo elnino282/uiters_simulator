@@ -128,11 +128,11 @@ Khó 65–85%, và Khó thắng Dễ ít nhất 8 trên 10 ván.
 
 ## 7. Online 1v1 (PD-103, PD-115)
 
-- **Trận riêng · Xếp hạng · BXH Elo** cho phép tạo mã, chia sẻ liên kết, mời bạn xuyên phòng hoặc xem bảng Elo.
+- **Chơi với bạn bè** cho phép tạo phòng, chia sẻ liên kết, mời bạn xuyên phòng hoặc xem bảng Elo.
   Trận riêng luôn là giao hữu. Để tính Elo, hai người cùng chọn **Xếp hạng** ở cùng bàn trong cùng phòng.
   Trong hai chế độ này cả hai có 60 giây để đồng ý đấu lại.
 
-- **Giao hữu tại bàn:** hai người cùng phòng đứng ở cùng một bàn, chọn Giao hữu; người tới trước làm chủ phòng chờ, cả hai Sẵn
+- **Giao hữu tại bàn:** hai người cùng phòng đứng ở cùng một bàn, chọn Đấu tại chỗ; người tới trước làm chủ phòng chờ, cả hai Sẵn
   sàng rồi chủ phòng Bắt đầu (như cầu lông). Người không đứng ở bàn (kể cả đứng đúng chỗ đó ở tầng 1) bị từ chối. Mở
   phòng chờ bida thì rời phòng chờ của trò khác.
 - **Server giữ quyền:** server chạy trận theo thời gian thực và quyết định bi, lượt, nhóm, lỗi, đồng hồ. Client chỉ gửi
