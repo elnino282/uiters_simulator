@@ -14,6 +14,10 @@ func _initialize() -> void:
 
 
 func _main() -> void:
+	# The headless window is 64x64 and the game fills its window at any scale (PD-069), so the suites run in a window
+	# of the base size: viewport coordinates are then window coordinates, as pointer events built by the suites assume.
+	root.size = Vector2i(int(ProjectSettings.get_setting("display/window/size/viewport_width")),
+			int(ProjectSettings.get_setting("display/window/size/viewport_height")))
 	await run_tests()
 	print("%s: %d checks, %d failures" % [suite_name(), checks, failures])
 	quit(0 if failures == 0 else 1)

@@ -26,7 +26,7 @@ body {
 	outline: none;
 }
 
-/* Uiters (PD-071): the loading screen. The stage is the rectangle the game will fill (same rule as PixelScale), in
+/* Uiters (PD-071): the loading screen. The stage is the rectangle the game will fill (window.uitersFit), in
    white; the view draws the UIT logo where the boot splash will have it, in blocks that get smaller
    as the download goes on, so the splash can take over without a seam. */
 #uiters-opening {
@@ -165,8 +165,7 @@ body {
 					<button id="uiters-opening-reload" type="button">Tải lại</button>
 				</div>
 				<div id="uiters-opening-links">
-					<a href="privacy.html" target="_blank" rel="noopener">Quyền riêng tư</a> ·
-					<a href="credits.html" target="_blank" rel="noopener">Ghi công</a>
+					<a href="privacy.html" target="_blank" rel="noopener">Quyền riêng tư</a>
 				</div>
 			</div>
 		</div>
@@ -191,33 +190,30 @@ body {
 		</div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
-// The scale rule of scripts/main/pixel_scale.gd (PD-069) for `fit`, the base viewport's fit in device pixels: whole
-// numbers from 2x up, a fraction below, and on a phone or tablet whole numbers only when they keep
-// TOUCH_MIN_INTEGER_FILL of the fit (RESP-01). "Phone or tablet" is the user-agent test Godot's Web build makes for
-// OS.has_feature("web_android") and ("web_ios"), which TouchSettings.is_mobile_platform() reads, so the page and the
-// game always agree on the scale (a touch-screen laptop keeps the desktop rule in both).
-window.uitersPixelScale = (function () {
-	const MIN_INTEGER_SCALE = 2;
-	const TOUCH_MIN_INTEGER_FILL = 0.85;
-	const ua = navigator.userAgent;
-	const mobile = ua.indexOf('Android') !== -1 || ua.indexOf('iPhone') !== -1 || ua.indexOf('iPad') !== -1 || ua.indexOf('iPod') !== -1;
-	return function (fit) {
-		if (fit < MIN_INTEGER_SCALE) {
-			return fit;
-		}
-		const whole = Math.floor(fit);
-		return mobile && whole / fit < TOUCH_MIN_INTEGER_FILL ? fit : whole;
-	};
-}());
-
 // The loading screen (PD-071). It is the first half of the boot splash (game/scenes/boot/splash.tscn): the same
 // white ground and the same UIT logo at the same place. While the engine downloads, the logo is drawn in blocks that
 // get smaller with the progress (the splash's own block sizes), over a thin progress bar. When the engine has
 // started, the splash is already drawn on the game canvas underneath with the logo whole, so this screen simply goes
 // away and sets window.uitersOpeningDone, which the splash waits for before it asks for the press. Without the logo
 // picture (a build copied without opening/) it is a plain progress screen.
+// Where a baseW x baseH game is drawn in a width x height area (PD-069; the rule of game/scripts/main/window_fit.gd,
+// which web_shell tests compare): the largest fit, whole or not, centred, and an area within STRETCH_TOLERANCE of the
+// game's proportions is covered edge to edge by stretching the picture that little.
+window.uitersFit = function (width, height, baseW, baseH) {
+	const STRETCH_TOLERANCE = 0.05;
+	const ratio = (width / height) / (baseW / baseH);
+	if (Math.abs(ratio - 1) <= STRETCH_TOLERANCE) {
+		return { scaleX: width / baseW, scaleY: height / baseH, left: 0, top: 0 };
+	}
+	const scale = Math.min(width / baseW, height / baseH);
+	return {
+		scaleX: scale, scaleY: scale,
+		left: Math.floor((width - baseW * scale) / 2), top: Math.floor((height - baseH * scale) / 2),
+	};
+};
+
 window.uitersOpening = (function () {
-	// The game's base viewport (project.godot); the scale rule is uitersPixelScale.
+	// The game's base viewport (project.godot).
 	const BASE_W = 640;
 	const BASE_H = 360;
 	// Where the splash has the logo, in game pixels (boot_splash_test checks both against the scene and its config).
@@ -240,15 +236,14 @@ window.uitersOpening = (function () {
 	let showBar = true;
 	let finished = false;
 
-	// The rectangle the game fills (uitersPixelScale), centred.
+	// The rectangle the game fills, centred.
 	function place() {
 		const ratio = window.devicePixelRatio || 1;
-		const fit = Math.min(window.innerWidth * ratio / BASE_W, window.innerHeight * ratio / BASE_H);
-		const scale = window.uitersPixelScale(fit) / ratio;
-		const width = BASE_W * scale;
-		const height = BASE_H * scale;
-		stage.style.left = Math.floor((window.innerWidth - width) / 2) + 'px';
-		stage.style.top = Math.floor((window.innerHeight - height) / 2) + 'px';
+		const fit = window.uitersFit(window.innerWidth, window.innerHeight, BASE_W, BASE_H);
+		const width = BASE_W * fit.scaleX;
+		const height = BASE_H * fit.scaleY;
+		stage.style.left = fit.left + 'px';
+		stage.style.top = fit.top + 'px';
 		stage.style.width = width + 'px';
 		stage.style.height = height + 'px';
 		view.width = Math.round(width * ratio);
@@ -260,6 +255,7 @@ window.uitersOpening = (function () {
 	function draw() {
 		const context = view.getContext('2d');
 		const unit = view.width / BASE_W;
+		const unitY = view.height / BASE_H;
 		context.fillStyle = PAPER;
 		context.fillRect(0, 0, view.width, view.height);
 		if (logoReady) {
@@ -272,16 +268,16 @@ window.uitersOpening = (function () {
 			context.imageSmoothingEnabled = false;
 			context.save();
 			context.beginPath();
-			context.rect(LOGO.x * unit, LOGO.y * unit, LOGO.size * unit, LOGO.size * unit);
+			context.rect(LOGO.x * unit, LOGO.y * unitY, LOGO.size * unit, LOGO.size * unitY);
 			context.clip();
-			context.drawImage(small, LOGO.x * unit, LOGO.y * unit, small.width * block * unit, small.height * block * unit);
+			context.drawImage(small, LOGO.x * unit, LOGO.y * unitY, small.width * block * unit, small.height * block * unitY);
 			context.restore();
 		}
 		if (showBar) {
 			context.fillStyle = TRACK;
-			context.fillRect(BAR.x * unit, BAR.y * unit, BAR.w * unit, BAR.h * unit);
+			context.fillRect(BAR.x * unit, BAR.y * unitY, BAR.w * unit, BAR.h * unitY);
 			context.fillStyle = BLUE;
-			context.fillRect(BAR.x * unit, BAR.y * unit, Math.round(BAR.w * share) * unit, BAR.h * unit);
+			context.fillRect(BAR.x * unit, BAR.y * unitY, Math.round(BAR.w * share) * unit, BAR.h * unitY);
 		}
 	}
 
@@ -327,7 +323,7 @@ window.uitersOpening = (function () {
 }());
 
 // Godot calls show() with the rect of the login screen's "Đăng nhập bằng Google" slot in game coordinates (a baseW×baseH
-// viewport, scaled by uitersPixelScale and centred in the canvas, as PixelScale does); Google's own button is drawn over it. The ID token goes back to Godot through the callback; the server checks it.
+// viewport, placed in the canvas as the game is: window.uitersFit); Google's own button is drawn over it. The ID token goes back to Godot through the callback; the server checks it.
 window.uitersGoogle = (function () {
 	let initialisedFor = '';
 	let onToken = null;
@@ -354,17 +350,13 @@ window.uitersGoogle = (function () {
 			onToken = callback;
 			const canvas = document.getElementById('canvas');
 			const rect = canvas.getBoundingClientRect();
-			// Same rule as PixelScale (scripts/main/pixel_scale.gd).
-			const fit = Math.min(canvas.width / baseW, canvas.height / baseH);
-			const game = window.uitersPixelScale(fit);
-			const offsetX = Math.floor((canvas.width - baseW * game) / 2);
-			const offsetY = Math.floor((canvas.height - baseH * game) / 2);
+			const fit = window.uitersFit(canvas.width, canvas.height, baseW, baseH);
 			const css = rect.width / canvas.width;
-			const boxW = Math.max(1, Math.round(w * game * css));
-			const boxH = Math.max(1, Math.round(h * game * css));
+			const boxW = Math.max(1, Math.round(w * fit.scaleX * css));
+			const boxH = Math.max(1, Math.round(h * fit.scaleY * css));
 			const box = document.getElementById('uiters-google');
-			box.style.left = Math.round(rect.left + window.scrollX + (offsetX + x * game) * css) + 'px';
-			box.style.top = Math.round(rect.top + window.scrollY + (offsetY + y * game) * css) + 'px';
+			box.style.left = Math.round(rect.left + window.scrollX + (fit.left + x * fit.scaleX) * css) + 'px';
+			box.style.top = Math.round(rect.top + window.scrollY + (fit.top + y * fit.scaleY) * css) + 'px';
 			box.style.width = boxW + 'px';
 			box.style.height = boxH + 'px';
 			box.style.display = 'flex';

@@ -6,6 +6,8 @@ const LEVEL := &"level_toa_c_classroom"
 const PLACES: ClassroomPlaces = preload("res://data/minigames/classroom/classroom_places.tres")
 const SEAT_A := 9
 const SEAT_B := 10
+## A Monday 00:00 Vietnam time (as daily_test).
+const MONDAY := 1794762000
 
 
 func run_tests() -> void:
@@ -17,6 +19,13 @@ func run_tests() -> void:
 	fast.help_ms = 1600
 	fast.reveal_ms = 100
 	server.classroom.params = fast
+	# The lesson's ĐRL is checked below, so the day is one whose daily challenges ask nothing of the classroom: on a
+	# day that picks one of the classroom's, finishing the lesson also pays that challenge.
+	var now := _day_without_class_challenge(server)
+	var clock := func() -> int: return now
+	server.scores.clock = clock
+	server.daily.clock = clock
+	server.drl.clock = clock
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
 	game.net.server_url = NetTestSupport.url(server)
@@ -123,3 +132,16 @@ func _kinds(got: Array) -> Array:
 func _last(got: Array, kind: StringName) -> Dictionary:
 	var found := got.filter(func(call: Array) -> bool: return call[0] == kind)
 	return found[-1][1] if not found.is_empty() else {}
+
+
+## Noon of the first day from MONDAY whose daily challenges have none of the classroom's.
+func _day_without_class_challenge(server: NetServer) -> int:
+	for offset in 60:
+		var now := MONDAY + offset * 86400 + 12 * 3600
+		var asks_class := false
+		for challenge: DailyChallenge in server.daily.picked(DailyRules.day_of(now), server.daily.active_event(now)):
+			asks_class = asks_class or challenge.game == ClassRules.GAME_ID
+		if not asks_class:
+			return now
+	check(false, "A day without a classroom challenge exists")
+	return MONDAY

@@ -1,71 +1,62 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/pixel_scale_test.gd
-## Audit Sprint 2: PixelScale. The game scales by whole numbers whenever the window holds twice the 640x360 base, and
-## by a fraction below that, so a browser on a 768p laptop does not show it at 1x in a quarter of the page. On a phone or
-## tablet (RESP-01) a whole number is used only when it keeps PixelScale.TOUCH_MIN_INTEGER_FILL of the fit.
+## PD-069: the 640x360 game fills its window at the largest scale that fits, whole or not. A window close to 16:9 is
+## covered edge to edge by a slight stretch (WindowFit); one further off keeps the picture's proportions.
 
 const BASE := Vector2i(640, 360)
 
 
 func run_tests() -> void:
+	_test_settings()
 	_test_rule()
-	await _test_window()
+	await _test_scenes()
+
+
+func _test_settings() -> void:
+	check_eq(Vector2i(int(ProjectSettings.get_setting("display/window/size/viewport_width")), int(ProjectSettings.get_setting("display/window/size/viewport_height"))), BASE, "The base is 640x360")
+	check_eq(str(ProjectSettings.get_setting("display/window/stretch/mode")), "canvas_items", "The canvas is drawn at the window's own resolution (PD-072)")
+	check_eq(str(ProjectSettings.get_setting("display/window/stretch/scale_mode")), "fractional", "The game fills the window by any scale, not whole numbers only")
+	check_eq(str(ProjectSettings.get_setting("display/window/stretch/aspect", "keep")), "keep", "The picture starts at 16:9; WindowFit decides from the window")
 
 
 func _test_rule() -> void:
-	check_eq(Vector2i(int(ProjectSettings.get_setting("display/window/size/viewport_width")), int(ProjectSettings.get_setting("display/window/size/viewport_height"))), BASE, "The base is 640x360")
-	var integer := Window.CONTENT_SCALE_STRETCH_INTEGER
-	var fractional := Window.CONTENT_SCALE_STRETCH_FRACTIONAL
-	var cases := {
-		Vector2i(1280, 720): integer, Vector2i(1366, 768): integer, Vector2i(1440, 900): integer,
-		Vector2i(1920, 1080): integer, Vector2i(2732, 1300): integer,
-		Vector2i(1366, 650): fractional, Vector2i(1279, 720): fractional, Vector2i(1280, 719): fractional,
-		Vector2i(1000, 700): fractional, Vector2i(640, 360): fractional,
-	}
-	for size: Vector2i in cases:
-		check_eq(PixelScale.stretch_for(size, BASE), cases[size], "Stretch for a %dx%d window" % [size.x, size.y])
-	# RESP-01: on a phone or tablet a whole number must keep 85 % of the fit; the desktop rule does not change.
-	check_eq(PixelScale.stretch_for(Vector2i(2436, 990), BASE, true), fractional, "A DPR 3 phone with its address bar (fit 2.75) fills the screen by a fraction")
-	check_eq(PixelScale.stretch_for(Vector2i(2436, 1125), BASE, true), integer, "The same phone fullscreen (fit 3.125) keeps 3x")
-	check_eq(PixelScale.stretch_for(Vector2i(1280, 720), BASE, false), integer, "A 2x desktop window keeps whole numbers")
-	check_eq(PixelScale.stretch_for(Vector2i(2560, 1300), BASE, false), integer, "A desktop window at fit 3.61 keeps whole numbers")
-	check_eq(PixelScale.stretch_for(Vector2i(2560, 1300), BASE, true), fractional, "On a touch device fit 3.61 goes fractional")
-	check_eq(PixelScale.stretch_for(Vector2i(1366, 650), BASE, true), fractional, "On a touch device under 2x stays fractional")
-	check_eq(PixelScale.stretch_for(Vector2i(1280, 720), BASE, true), integer, "On a touch device exactly 2x stays 2x")
-	check_eq(PixelScale.stretch_for(Vector2i(1280, 720), BASE), integer, "Called without is_touch it is the desktop rule")
+	var cover := Window.CONTENT_SCALE_ASPECT_IGNORE
+	var keep := Window.CONTENT_SCALE_ASPECT_KEEP
+	check_eq(WindowFit.aspect_for(Vector2i(1280, 720), BASE), cover, "A 16:9 window is covered")
+	check_eq(WindowFit.aspect_for(Vector2i(3024, 1724), BASE), cover, "A browser window a little taller than 16:9 is covered")
+	check_eq(WindowFit.aspect_for(Vector2i(1366, 768), BASE), cover, "A 1366x768 window is covered")
+	check_eq(WindowFit.aspect_for(Vector2i(1340, 720), BASE), cover, "Nearly 5 % wider is still covered")
+	check_eq(WindowFit.aspect_for(Vector2i(1360, 720), BASE), keep, "More than 5 % wider keeps the proportions")
+	check_eq(WindowFit.aspect_for(Vector2i(1440, 900), BASE), keep, "A 16:10 window keeps the proportions")
+	check_eq(WindowFit.aspect_for(Vector2i(1366, 650), BASE), keep, "A wide, short window keeps the proportions")
+	check_eq(WindowFit.aspect_for(Vector2i(2400, 1080), BASE), keep, "A 20:9 phone keeps the proportions")
+	check_eq(WindowFit.aspect_for(Vector2i(0, 0), BASE), keep, "A window with no size is left alone")
+	var page := FileAccess.get_file_as_string("res://web/shell.html")
+	check(page.contains("const STRETCH_TOLERANCE = %s;" % str(WindowFit.STRETCH_TOLERANCE)), "The page uses the same tolerance (window.uitersFit)")
 
 
-func _test_window() -> void:
-	var window := Window.new()
-	window.content_scale_size = BASE
-	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	window.size = Vector2i(1280, 720)
-	root.add_child(window)
-	await ticks(1)
-	PixelScale.apply(window)
-	check_eq(window.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_INTEGER, "A 2x window scales by whole numbers")
-	window.size = Vector2i(1366, 650)
-	PixelScale.apply(window)
-	check_eq(window.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_FRACTIONAL, "Shrunk under 2x it fills the window by a fraction")
-	window.size = Vector2i(1920, 1080)
-	PixelScale.apply(window)
-	check_eq(window.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_INTEGER, "Grown again it is back to whole numbers")
-	window.free()
-	# The title screen and the shell apply the rule every frame: a resized window sends no signal in viewport mode.
+func _test_scenes() -> void:
 	var size := root.size
 	var stretch := root.content_scale_stretch
+	var aspect := root.content_scale_aspect
+	root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 	for scene: String in ["res://scenes/boot/splash.tscn", "res://scenes/ui/title_screen.tscn", "res://scenes/main/game.tscn"]:
 		var node := (load(scene) as PackedScene).instantiate()
 		if node is TitleScreen:
 			(node as TitleScreen).handle_navigation = false
 		root.add_child(node)
-		root.size = Vector2i(1366, 650)
-		await ticks(2)
-		check_eq(root.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_FRACTIONAL, "%s: a window under 2x goes fractional" % scene.get_file())
-		root.size = Vector2i(1366, 768)
-		await ticks(2)
-		check_eq(root.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_INTEGER, "%s: fullscreen on that laptop is 2x again" % scene.get_file())
+		for window_size: Vector2i in [Vector2i(1366, 650), Vector2i(1366, 768), Vector2i(3024, 1724)]:
+			root.size = window_size
+			await ticks(2)
+			check_eq(root.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_FRACTIONAL,
+					"%s: a %dx%d window is filled by a fraction" % [scene.get_file(), window_size.x, window_size.y])
+			check_eq(root.content_scale_aspect, WindowFit.aspect_for(window_size, BASE),
+					"%s: a %dx%d window has WindowFit's aspect" % [scene.get_file(), window_size.x, window_size.y])
+			var covered := root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_IGNORE
+			check_eq(root.get_final_transform().origin == Vector2.ZERO, covered,
+					"%s: a %dx%d window has bars only when it keeps the proportions" % [scene.get_file(), window_size.x, window_size.y])
 		node.queue_free()
 		await ticks(2)
 	root.size = size
 	root.content_scale_stretch = stretch
+	root.content_scale_aspect = aspect
