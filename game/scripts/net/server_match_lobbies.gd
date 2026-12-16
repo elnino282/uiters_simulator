@@ -171,7 +171,8 @@ func request(peer: int, action: int, value: String, target: int, game: String) -
 		_rotate(t)
 	elif action == A.ROTATE:
 		_rotate(t)
-	elif action == A.START and t.peers.size() == 2 and t.ready[0] and t.ready[1]:
+	elif action == A.START and t.peers.size() == 2 and t.ready[1] and (t.ready[0] or not t.local):
+		# In a private game the host's Bắt đầu is also its Sẵn sàng.
 		if blocked.call(peer, t.peers[1]):
 			_close(t, EXPIRED)
 		else:
@@ -260,6 +261,8 @@ func _sit(t: Table, peer: int) -> void:
 	t.names.append(name_of.call(peer))
 	t.looks.append(login.avatar_of(peer))
 	_by_peer[peer] = t
+	if t.peers.size() == 2 and not t.local:
+		t.ready[1] = true  # asked to play by coming in; at the court both say so themselves
 	_withdraw_incoming(peer, "busy")
 	_lobby(t)
 
@@ -331,7 +334,7 @@ func _rotate(t: Table) -> void:
 	_codes[code] = t
 	t.code = code
 	t.expires = int(clock.call()) + WAIT
-	t.ready = [false, false]
+	t.ready = [false, t.peers.size() == 2]
 
 
 func _start(t: Table, first: int) -> void:

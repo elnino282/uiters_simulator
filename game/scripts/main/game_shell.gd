@@ -267,8 +267,8 @@ func _cover_under_login() -> void:
 ## The window may be resized at any time and sends nothing when it is (WindowFit).
 func _process(_delta: float) -> void:
 	WindowFit.apply(get_window())
-	# A link waits through login, character creation and onboarding. Never take a
-	# seat without a click, or interrupt a match being recovered after a drop.
+	# A link waits through login, character creation and onboarding. It then
+	# takes the seat at once, but never interrupts a match being recovered after a drop.
 	if not _match_link.is_empty() and _in_room and gameplay.modes.is_exploring():
 		if _waiting_for_card and not gameplay.state.has_student_card:
 			return

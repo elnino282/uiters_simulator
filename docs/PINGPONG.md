@@ -33,21 +33,23 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
 Chỉ Xếp hạng thay đổi Elo bóng bàn. **BXH Elo** hiện 5 người dẫn đầu và hạng của mình.
 Trận riêng dưới đây là giao hữu xuyên phòng.
 
-1. Chủ trận đứng ở bàn, chọn **Bạn bè 1v1 → Tạo trận riêng**. Mỗi bàn trong từng phòng campus có một trận riêng.
-   Chọn **Chép mã**, **Chia sẻ link → Chép liên kết** hoặc **Mời bạn**. Link mở bản Web và điền sẵn mã sau khi
-   người nhận đăng nhập, vào campus và đủ điều kiện chơi. Người nhận bấm **Vào trận** để xác nhận.
-   Nếu trình duyệt chặn quyền chép, có thể sao chép dòng liên kết bằng tay.
+1. Chủ phòng đứng ở bàn, chọn **Bạn bè 1v1 → Tạo phòng**. Mỗi bàn trong từng phòng campus có một trận riêng.
+   Mã, **Chép link**, **Chép mã** và danh sách bạn online để **Mời** nằm chung một màn. Link mở bản Web và đưa người
+   nhận vào thẳng ghế trống sau khi họ đăng nhập, vào campus và đủ điều kiện chơi. Mã hết hạn hoặc phòng đủ người thì
+   màn nhập mã hiện lý do, mã đã điền sẵn. Nếu trình duyệt chặn quyền chép, có thể sao chép dòng liên kết bằng tay.
 2. Người đã đăng nhập và ở trong bất kỳ phòng campus nào có thể chọn **Menu → Bạn bè → Nhập mã trận**,
    nhập mã tại bàn hoặc bấm **Đồng ý** trên thẻ mời. Thẻ hiện 15 giây rồi thu vào Bạn bè. Lời mời có hiệu lực
    tối đa 2 phút, hết sớm khi mã đổi, phòng đủ người hoặc đóng.
-   - **Mời bạn** hiển thị số lời mời đang chờ. Bấm **Hủy mời** bên cạnh tên để thu hồi thẻ của riêng người đó.
+   - Đầu danh sách bạn hiện số lời mời đang chờ. Bấm **Hủy mời** bên cạnh tên để thu hồi thẻ của riêng người đó.
      Chủ bàn nhận thông báo khi người nhận **Bỏ qua**, bận, rời phòng hoặc khi lời mời hết hạn.
    - Bấm **Làm mới** để cập nhật danh sách. Người đang chơi trò khác hoặc đang có ghế online hiện **Đang bận**.
      Máy chủ kiểm tra lại lúc mời và thu hồi lời mời đang chờ nếu bạn đó vào trò khác.
    - Lời mời không giữ ghế. Hủy lời mời không thu hồi mã đã gửi riêng. Muốn vô hiệu hóa cả link lẫn mã cũ, bấm **Đổi mã**.
 3. Mã trận gồm 6 ký tự, bỏ I, O, 0, 1, có hiệu lực 5 phút và tách riêng với mã phòng campus. Ai có mã cũng có thể
    vào ghế trống nếu hai bên không chặn nhau. Chủ trận có thể **Đổi mã** hoặc **Mời ra** (tự đổi mã).
-   Cả hai bấm **Sẵn sàng** rồi chủ bấm **Bắt đầu**. Mã hết hiệu lực ngay lúc đó.
+   Khách vào là đã sẵn sàng, chủ phòng chỉ bấm **Bắt đầu**. Khách cần thêm thời gian thì bấm **Chờ mình chút**; khi
+   đó chủ phòng chưa bắt đầu được. Mã hết hiệu lực lúc trận bắt đầu. Giao hữu tại bàn và Xếp hạng vẫn cần cả hai bấm
+   **Sẵn sàng**.
 4. Sau 3 giây đếm ngược, mỗi người nhìn từ phía gần bàn. Bảng điểm hiện hai người, quyền giao, thời gian còn lại
    và độ trễ xác nhận thao tác ước tính. Khi trễ từ 150 ms hoặc lâu chưa có cập nhật, chỉ báo mạng đổi màu.
    Mỗi lần giao có 15 giây. Quá giờ mất điểm, hai lần giao liên tiếp của cùng người đó quá giờ

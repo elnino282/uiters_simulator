@@ -104,7 +104,7 @@
 - **Không làm:** 2v2, chuyền và alley-oop, hai người cùng máy, giải đấu, lưới vật lý.
 
 ## 4. Đối kháng
-Kiểu đấu: **Đấu NPC 1v1** (offline, 3 mức Dễ / Vừa / Khó) và **Đấu tại sân** hoặc **Giao hữu · Mã trận · BXH Elo** khi online.
+Kiểu đấu: **Đấu NPC 1v1** (offline, 3 mức Dễ / Vừa / Khó) và **Đấu tại sân** hoặc **Chơi với bạn bè** khi online.
 Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách chơi → trận → Kết quả. Có thêm **Học chơi** (mục 4.5).
 
 ### 4.1 Luật trận
@@ -278,7 +278,7 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
 
 ### 4.6 Online 1v1
 
-- **Giao hữu · Mã trận · BXH Elo** mở trang tạo trận riêng, nhập mã, giao hữu tại sân và xem bảng Elo (PD-115).
+- **Chơi với bạn bè** mở trang tạo phòng riêng, nhập mã, giao hữu tại sân và xem bảng Elo (PD-115).
   Trận giao hữu cần hai người, không tính Elo, không có khán giả. Chủ trận có thể mời bạn xuyên phòng.
   Cả hai chọn Đấu lại trong 60 giây để chơi tiếp. **Đấu tại sân** giữ các quy tắc bên dưới.
 - **Server quyết định** (PD-055): `ServerMatches` giữ một `ServerMatch` cho mỗi sân của mỗi phòng mạng, tick 60 Hz từ
