@@ -31,7 +31,7 @@ def embed_screen(index: Path) -> None:
     if html.count(marker) != 1:
         raise ValueError("Expected one outage placeholder in the Web Hosted shell")
     page = outage_page()
-    # Only the stylesheet and dialogue go into the inert template. Keep the game's head.
+    # Keep the game's head. The dialogue includes the script that checks for recovery.
     screen = page[page.index("<style>"):page.index("</main>") + len("</main>")]
     index.write_text(html.replace(marker, screen), encoding="utf-8")
 

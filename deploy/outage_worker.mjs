@@ -25,8 +25,8 @@ export default {
 			headers: {
 				'Content-Type': 'text/html; charset=utf-8',
 				'Cache-Control': 'no-store',
-				'Retry-After': '30',
-				'Content-Security-Policy': "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+				'Retry-After': '10',
+				'Content-Security-Policy': "default-src 'none'; connect-src 'self'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
 				'X-Content-Type-Options': 'nosniff',
 				'Referrer-Policy': 'no-referrer',
 			},

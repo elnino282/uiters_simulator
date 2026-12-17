@@ -33,9 +33,9 @@ body {
 #outage .dialogue {
 	position: relative;
 	box-sizing: border-box;
-	width: min(100%, 39em);
+	width: min(100%, 30em);
 	display: grid;
-	grid-template-columns: 7em 1fr auto;
+	grid-template-columns: 7em 1fr;
 	align-items: center;
 	gap: 1.4em;
 	padding: 1em 1.5em 1em 1em;
@@ -80,26 +80,6 @@ body {
 	text-wrap: balance;
 }
 
-#outage button {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: .6em;
-	min-height: 48px;
-	padding: .55em 1.4em;
-	background: #dfbf8a;
-	border: 3px solid var(--ink);
-	box-shadow: inset 0 4px var(--paper), inset 0 -5px #c49a6c, 0 4px var(--wood), 0 7px var(--ink);
-	color: var(--ink);
-	font: inherit;
-	font-weight: 700;
-	cursor: pointer;
-}
-
-#outage button:hover { background: var(--gold); }
-#outage button:focus-visible { outline: 3px solid var(--ink); outline-offset: -8px; }
-#outage button:active { transform: translateY(3px); background: #c49a6c; }
-
 #outage .rotate { display: none; }
 
 @media (max-width: 740px) {
@@ -118,15 +98,14 @@ body {
 @media (min-width: 540px) and (max-height: 520px) {
 	#outage { padding: 48px 3vw 20px; font-size: 14px; }
 	#outage .dialogue {
-		grid-template-columns: 6em 1fr auto;
-		width: min(100%, 40em);
+		grid-template-columns: 6em 1fr;
+		width: min(100%, 30em);
 		text-align: left;
 		padding: 1em;
 		gap: 1em;
 	}
 	#outage figure { width: auto; margin: -3em 0 0; }
 	#outage h1 { font-size: 1.35em; }
-	#outage button { padding: .5em 1em; }
 }
 
 /* Match the phone orientation gate in shell.html, even when the VPS is unreachable. */
@@ -157,12 +136,47 @@ body {
 			<h1>Chưa thể vào trường</h1>
 			<p><span id="outage-reason">Máy chủ UITERS đang bảo trì</span><br>Bạn vui lòng thông cảm nhé!</p>
 		</div>
-		<button type="button" onclick="location.reload()">
-			<svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-				<path d="M5 1H11V2H13V4H14V1H16V8H9V6H12V4H10V3H6V4H4V6H3V10H4V12H6V13H10V12H12V10H14V13H12V14H11V15H5V14H3V12H2V10H1V6H2V4H3V2H5Z"/>
-			</svg>
-			Thử lại
-		</button>
 	</div>
+	<script>
+	// Also runs when the hosted shell imports this template after a failed download.
+	const pollDelay = 10000;
+
+	async function gameReady(signal) {
+		const options = { cache: 'no-store', redirect: 'error', signal };
+		// Probe Caddy first so a failed tunnel doesn't send the entire outage page on every poll.
+		const health = await fetch('/healthz', options);
+		if (!health.ok || (await health.text()).trim() !== 'ok') return false;
+
+		// A deployment may have replaced the files that failed. Use the live release name.
+		const page = await fetch(location.href, options);
+		if (!page.ok) return false;
+		const match = (await page.text()).match(/"executable":"(index\.[A-Za-z0-9._-]+)"/);
+		if (!match) return false;
+		const files = await Promise.all(['js', 'wasm', 'pck'].map(ext =>
+			fetch('/' + match[1] + '.' + ext, { ...options, method: 'HEAD' })));
+		return files.every(file => file.ok);
+	}
+
+	async function checkGame() {
+		const controller = new AbortController();
+		const timeout = setTimeout(() => controller.abort(), 12000);
+		try {
+			if (await gameReady(controller.signal)) {
+				location.reload();
+				return;
+			}
+		} catch {
+			// Network errors and timeouts leave the current dialogue in place.
+		} finally {
+			clearTimeout(timeout);
+			controller.abort();
+		}
+		setTimeout(checkGame, pollDelay);
+	}
+
+	if (location.protocol === 'https:' || location.protocol === 'http:') {
+		setTimeout(checkGame, pollDelay);
+	}
+	</script>
 </main>
 </html>

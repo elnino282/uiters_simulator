@@ -312,14 +312,14 @@ window.uitersOpening = (function () {
 				canvas.focus();
 			}
 		},
-		// The game cannot start: says why and offers to load the page again.
+		// Hosted download failures recover automatically. Other failures keep the reload notice.
 		fail(message, screen) {
 			if (screen && screen.firstElementChild) {
 				window.removeEventListener('resize', place);
 				screen.getElementById('outage-reason').textContent = message;
-				document.body.replaceChildren(screen);
+				// Import into this document so the template's recovery script runs only on failure.
+				document.body.replaceChildren(document.importNode(screen, true));
 				document.title = 'Chưa thể vào trường · UITERS';
-				document.querySelector('#outage button').focus();
 				return;
 			}
 			showBar = false;

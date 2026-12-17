@@ -23,6 +23,7 @@ class OutageTests(unittest.TestCase):
         self.assertEqual(page.count("data:image/png;base64,"), 2)
         self.assertNotIn("../assets", page)
         self.assertNotIn("https://", page)
+        self.assertNotIn("<button", page)
         self.assertIn("location.reload()", page)
 
     def test_embed_in_release_before_compression(self):
@@ -36,6 +37,8 @@ class OutageTests(unittest.TestCase):
             html = index.read_text(encoding="utf-8")
             template = html.split('<template id="uiters-outage">')[1].split("</template>")[0]
             self.assertIn('id="outage-reason"', template)
+            self.assertIn("location.reload()", template)
+            self.assertNotIn("#outage button", html)
             self.assertEqual(template.count("data:image/png;base64,"), 2)
             self.assertEqual(html.count("<title>"), 1)
             with self.assertRaises(ValueError):
