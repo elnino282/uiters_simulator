@@ -45,19 +45,27 @@ static func base64url(bytes: PackedByteArray) -> String:
 
 
 ## The page the player approves the link on. `prompt=consent` shows which Discord account is signed in every time.
+## With `roles` pass an empty `code_challenge`: Discord answers role_connections.write with invalid_scope when the
+## request carries PKCE. The secret, the one-time state and the browser's cookie still protect that request.
 func authorize_url(state: String, code_challenge: String, roles: bool = false) -> String:
-	return AUTHORIZE_URL + "?" + _form({"response_type": "code", "client_id": client_id, "scope": ROLES_SCOPE if roles else SCOPE,
-			"redirect_uri": redirect_uri, "state": state, "code_challenge": code_challenge,
-			"code_challenge_method": "S256", "prompt": "consent"})
+	var fields := {"response_type": "code", "client_id": client_id, "scope": ROLES_SCOPE if roles else SCOPE,
+			"redirect_uri": redirect_uri, "state": state, "prompt": "consent"}
+	if not code_challenge.is_empty():
+		fields["code_challenge"] = code_challenge
+		fields["code_challenge_method"] = "S256"
+	return AUTHORIZE_URL + "?" + _form(fields)
 
 
 ## Trades `code` for the player's Discord profile: {refusal: DiscordRules.Refusal, id, username, display_name}, and
-## with `roles` also `refresh_token` (the grant must include role_connections.write).
+## with `roles` also `refresh_token` (the grant must include role_connections.write). `verifier` is empty for a request
+## made without PKCE.
 func fetch_profile(code: String, verifier: String, roles: bool = false) -> Dictionary:
+	var fields := {"grant_type": "authorization_code", "code": code, "redirect_uri": redirect_uri,
+			"client_id": client_id, "client_secret": client_secret}
+	if not verifier.is_empty():
+		fields["code_verifier"] = verifier
 	var token_answer := await _call(HTTPClient.METHOD_POST, API + "/oauth2/token",
-			PackedStringArray(["Content-Type: application/x-www-form-urlencoded"]),
-			_form({"grant_type": "authorization_code", "code": code, "redirect_uri": redirect_uri,
-					"code_verifier": verifier, "client_id": client_id, "client_secret": client_secret}))
+			PackedStringArray(["Content-Type: application/x-www-form-urlencoded"]), _form(fields))
 	var refusal := refusal_of(token_answer, true)
 	if refusal != DiscordRules.Refusal.NONE:
 		return {"refusal": refusal}

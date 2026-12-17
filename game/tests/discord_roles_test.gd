@@ -3,8 +3,8 @@ extends SceneTreeTest
 ## PD-107: Huy hiệu Discord. Units: DiscordTokenVault (round trip, fresh IV, tampering, another key, bad keys), the role
 ## values and when they are due, the `discord_role_sync` table (enable, rotate, due, unlink, deletion, schema 9 → 10,
 ## clean-up), the configuration and the Settings row's state machine. A real server with its HTTP port and real clients,
-## Discord faked behind DiscordOAuth.transport_override: turning the badges on (scope, a sealed and rotated token, the
-## first push), pushes after a year and after ĐRL alone, a grant for another Discord account, a grant without the scope,
+## Discord faked behind DiscordOAuth.transport_override: a link that turns the badges on with one consent (scope without
+## PKCE, a sealed and rotated token, the first push), a link Discord refuses the badges for, Bật/Tắt as older apps send them, pushes after a year and after ĐRL alone, a grant for another Discord account, a grant without the scope,
 ## turning it off, Discord revoking the grant, unlink, account deletion, a server without the key, and logs without a
 ## token or Discord ID.
 
@@ -27,6 +27,9 @@ var now := [0.0]
 var ip_count := 0
 ## The cookie each state's start set in the test's "browser" (sent back with its callback, SEC-M7).
 var cookies: Dictionary[String, String] = {}
+## The last start page shown, and the authorization-code forms Discord's token endpoint got.
+var start_page := ""
+var token_forms: Array[Dictionary] = []
 
 
 func run_tests() -> void:
@@ -39,9 +42,12 @@ func run_tests() -> void:
 	await _start()
 	await _test_turn_on()
 	await _test_sweep()
+	await _test_refused_scope()
+	await _test_taken()
 	await _test_wrong_account()
 	await _test_missing_scope()
 	await _test_turn_off()
+	await _test_turn_on_again()
 	await _test_revoked()
 	await _test_unlink_and_deletion()
 	_test_logs()
@@ -161,54 +167,15 @@ func _test_config() -> void:
 
 func _test_state_machine() -> void:
 	var link := DiscordLinkState.new()
-	link.on_status(_status(true, "", 0, false, false))
-	check(not link.view().roles_shown, "No badges row when the server does not offer them")
-	link.on_status(_status(true, "", 0, true, false))
-	var view := link.view()
-	check(view.roles_shown and view.roles_action == DiscordLinkState.ACTION_ROLES_ON and view.roles_text == DiscordLinkState.ON,
-			"Linked and offered: the row shows Bật")
-	check_eq(link.press(DiscordLinkState.ACTION_ROLES_OFF), "", "Tắt does nothing while off")
-	check_eq(link.press(DiscordLinkState.ACTION_ROLES_ON), DiscordLinkState.SEND_ROLES_ON, "Bật asks the server")
-	check_eq(link.state, DiscordLinkState.State.REQUESTING, "and waits for the URL")
-	check(link.view().roles_shown and link.view().cancel_visible and not link.view().roles_enabled, "with Hủy, and Bật disabled")
-	check_eq(link.press(DiscordLinkState.ACTION_ROLES_ON), "", "A second press sends nothing")
-	check(link.on_url(7) and link.state == DiscordLinkState.State.WAITING, "The URL opens the wait")
-	check_eq(link.view().action, DiscordLinkState.ACTION_REOPEN, "with Mở lại trang Discord")
-	check_eq(link.press(DiscordLinkState.ACTION_CANCEL), DiscordLinkState.SEND_CANCEL, "Hủy gives up")
-	check_eq(link.state, DiscordLinkState.State.LINKED, "and the link stays")
-	link.press(DiscordLinkState.ACTION_ROLES_ON)
-	link.on_url(8)
-	link.on_status(_status(true, DiscordRules.EVENT_PROCESSING, 8, true, false))
-	check_eq(link.state, DiscordLinkState.State.PROCESSING, "Discord sent the player back")
-	link.on_status(_status(true, DiscordRules.EVENT_VISIBILITY, 0, true, false))
-	check_eq(link.state, DiscordLinkState.State.PROCESSING, "another change does not cut the wait")
-	check_eq(link.on_status(_status(true, DiscordRules.EVENT_ROLES, 8, true, true)), DiscordLinkState.ROLES_ON_TOAST, "On: a toast")
-	view = link.view()
-	check(link.state == DiscordLinkState.State.LINKED and view.roles_action == DiscordLinkState.ACTION_ROLES_OFF
-			and view.roles_status == DiscordLinkState.ROLES_ON_TEXT, "and the row shows Tắt")
-	check_eq(link.press(DiscordLinkState.ACTION_ROLES_OFF), DiscordLinkState.SEND_ROLES_OFF, "Tắt asks the server")
-	check(not link.view().roles_enabled, "and waits")
-	check_eq(link.on_status(_status(true, DiscordRules.EVENT_ROLES, 0, true, false)), DiscordLinkState.ROLES_OFF_TOAST, "Off: a toast")
-	link.on_status(_status(true, DiscordRules.EVENT_ROLES, 0, true, true))
-	check(link.roles and link.on_status(_status(true, DiscordRules.EVENT_ROLES, 0, true, false)) == "", "Discord ending it: no toast")
-	check_eq(link.hint, DiscordRules.refusal_text(DiscordRules.Refusal.GRANT_REVOKED), "but the row says why")
-	link.press(DiscordLinkState.ACTION_ROLES_ON)
-	link.on_url(9)
-	var failed := _status(true, DiscordRules.EVENT_FAILED, 9, true, false)
-	failed["refusal"] = DiscordRules.Refusal.WRONG_ACCOUNT
-	link.on_status(failed)
-	check(link.state == DiscordLinkState.State.LINKED and link.hint == DiscordRules.refusal_text(DiscordRules.Refusal.WRONG_ACCOUNT),
-			"Another Discord account: still linked, and told why")
-	link.press(DiscordLinkState.ACTION_ROLES_ON)
-	check(link.timed_out() and link.state == DiscordLinkState.State.LINKED, "No answer: back to linked")
-	link.press(DiscordLinkState.ACTION_ROLES_ON)
-	link.on_url(10)
-	check(link.expire(10) and link.state == DiscordLinkState.State.LINKED, "An expired wait goes back to linked")
 	link.on_status(_status(true, "", 0, true, true))
-	link.press(DiscordLinkState.ACTION_ROLES_OFF)
-	check(link.roles_timed_out() and link.view().roles_enabled, "No answer to Tắt: the button works again")
+	check_eq(link.on_status(_status(true, DiscordRules.EVENT_ROLES, 0, true, false)), "", "Discord ending them: no toast")
+	check(link.state == DiscordLinkState.State.LINKED and link.hint == DiscordRules.refusal_text(DiscordRules.Refusal.GRANT_REVOKED),
+			"but still linked, and the row says why")
 	link.on_status(_status(false, DiscordRules.EVENT_UNLINKED, 0, false, false))
-	check(not link.view().roles_shown, "Unlinked: no badges row")
+	link.press(DiscordLinkState.ACTION_CONNECT)
+	link.on_url(12)
+	check_eq(link.on_status(_status(true, DiscordRules.EVENT_LINKED, 12, true, true)), DiscordLinkState.LINKED_BADGES_TOAST % "an",
+			"A link that brought the badges: one toast for both")
 
 
 func _status(linked: bool, event: String, op: int, available: bool, roles: bool) -> Dictionary:
@@ -268,24 +235,32 @@ func _request(key: String, roles: bool) -> Dictionary:
 	var before := urls.size()
 	var net := clients[key].net as NetClient
 	if roles:
-		net.request_discord_roles(true)
+		net.lobby.request_discord_roles(true)
 	else:
 		net.request_discord_link()
 	if not await NetTestSupport.wait_until(self, func() -> bool: return urls.size() > before):
 		return {}
 	var body := "t=" + str(urls[-1][0]).get_slice("?t=", 1)
+	start_page = str((await _http("GET %s?%s HTTP/1.1\r\nHost: localhost\r\nX-Real-IP: %s\r\n\r\n" % [
+			HttpCallbackServer.START_PATH, body, _next_ip()])).body)
 	var head := str((await _http("POST %s HTTP/1.1\r\nHost: localhost\r\nX-Real-IP: %s\r\nSec-Fetch-Site: same-origin\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n\r\n%s" % [
 			HttpCallbackServer.START_PATH, _next_ip(), body.length(), body])).head)
-	var location := ""
+	var location := _location(head)
 	var cookie := ""
 	for line in head.split("\r\n"):
-		if line.begins_with("Location: "):
-			location = line.trim_prefix("Location: ")
-		elif line.begins_with("Set-Cookie: " + ServerDiscord.COOKIE_NAME + "="):
+		if line.begins_with("Set-Cookie: " + ServerDiscord.COOKIE_NAME + "="):
 			cookie = line.trim_prefix("Set-Cookie: ").get_slice(";", 0)
 	var query := _query_of(location)
 	cookies[str(query.get("state", ""))] = cookie
 	return query
+
+
+## The Location header of an answer's head ("" when absent).
+func _location(head: String) -> String:
+	for line in head.split("\r\n"):
+		if line.begins_with("Location: "):
+			return line.trim_prefix("Location: ")
+	return ""
 
 
 func _wait_event(key: String, event: String, count_before: int) -> bool:
@@ -302,33 +277,26 @@ func _last_status(key: String) -> Dictionary:
 	return statuses[-1][0] if not statuses.is_empty() else {}
 
 
-## Links `key` to Discord `id` and turns the badges on; returns the callback's status.
-func _link_and_turn_on(key: String, id: String, name: String, roles_code: String = "") -> int:
+## Links `key` to Discord `id` with the badges; returns the callback's status.
+func _link(key: String, id: String, name: String) -> int:
 	var query := await _request(key, false)
-	var count: int = (clients[key].statuses as Array).size()
-	await _callback("code=ok:%s:%s&state=%s" % [id, name, str(query.state).uri_encode()])
-	await _wait_event(key, DiscordRules.EVENT_LINKED, count)
-	query = await _request(key, true)
-	var answer := await _callback("code=%s&state=%s" % [roles_code if not roles_code.is_empty() else "roles:%s:%s" % [id, name],
-			str(query.state).uri_encode()])
+	var answer := await _callback("code=roles:%s:%s&state=%s" % [id, name, str(query.state).uri_encode()])
 	return int(answer.status)
 
 
 func _test_turn_on() -> void:
-	var query := await _request("A", false)
-	var count: int = (clients.A.statuses as Array).size()
-	await _callback("code=ok:111:anh&state=" + str(query.state).uri_encode())
-	check(await _wait_event("A", DiscordRules.EVENT_LINKED, count), "A links first")
-	var linked := _last_status("A")
-	check(linked.roles_available and not linked.roles, "and is offered the badges, off")
 	var before := puts.size()
-	query = await _request("A", true)
-	check_eq(query.get("scope"), "identify role_connections.write", "Bật asks Discord for role_connections.write")
-	count = (clients.A.statuses as Array).size()
+	var query := await _request("A", false)
+	check_eq(query.get("scope"), "identify role_connections.write", "Kết nối asks Discord for the link and the badges at once")
+	check(not query.has("code_challenge") and not query.has("code_challenge_method"), "without PKCE, which Discord refuses with that scope")
+	check(start_page.contains(DiscordCallbackPage.BADGES_NOTICE), "and the start page says what Discord will receive")
+	var count: int = (clients.A.statuses as Array).size()
 	var answer := await _callback("code=roles:111:anh&state=" + str(query.state).uri_encode())
-	check_eq(answer.status, 200, "Discord's callback turns them on")
-	check(await _wait_event("A", DiscordRules.EVENT_ROLES, count), "A is told")
-	check(_last_status("A").roles, "they are on")
+	check_eq(answer.status, 200, "Discord's callback links")
+	check(str(answer.body).contains(DiscordCallbackPage.BADGES_ON), "and the page says how to get the roles")
+	check(not token_forms[-1].has("code_verifier"), "The token request carries no verifier")
+	check(await _wait_event("A", DiscordRules.EVENT_LINKED, count), "A is told")
+	check(_last_status("A").linked and _last_status("A").roles, "linked, with the badges on")
 	var row := server.accounts.discord_roles_of(_account("A"))
 	check(not row.is_empty() and not str(row.refresh_sealed).contains("rt-"), "The refresh token is stored sealed, never in clear")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return puts.size() > before), "The values go to Discord at once")
@@ -365,8 +333,55 @@ func _test_sweep() -> void:
 	now[0] = Time.get_unix_time_from_system()
 
 
+func _test_refused_scope() -> void:
+	var query := await _request("B", false)
+	var statuses: Array = clients.B.statuses
+	var count := statuses.size()
+	var answer := await _callback("error=invalid_scope&state=" + str(query.state).uri_encode())
+	check_eq(answer.status, 303, "Discord refuses the badges: the browser goes back to Discord")
+	check(not str(answer.head).contains("Set-Cookie"), "with its cookie kept")
+	var again := _query_of(_location(str(answer.head)))
+	check(again.get("scope") == "identify" and again.get("code_challenge_method") == "S256", "for identify alone, with PKCE")
+	check(str(again.state) != str(query.state), "under a new state")
+	check_eq((await _callback("code=roles:222:binh&state=" + str(query.state).uri_encode())).status, 400, "The first state is used up")
+	check_eq(statuses.size(), count, "B's game keeps waiting")
+	cookies[str(again.state)] = cookies[str(query.state)]
+	answer = await _callback("code=ok:222:binh&state=" + str(again.state).uri_encode())
+	check_eq(answer.status, 200, "and the second answer links")
+	check(not str(answer.body).contains(DiscordCallbackPage.BADGES_ON), "with no word of badges")
+	check(await _wait_event("B", DiscordRules.EVENT_LINKED, count), "B is told")
+	check(_last_status("B").linked and _last_status("B").roles_available and not _last_status("B").roles, "linked, and offered the badges, off")
+	query = await _request("B", true)
+	count = statuses.size()
+	check_eq((await _callback("error=invalid_scope&state=" + str(query.state).uri_encode())).status, 502, "Bật has nothing to fall back to")
+	check(await _wait_event("B", DiscordRules.EVENT_FAILED, count) and _last_status("B").linked
+			and _last_status("B").refusal == DiscordRules.Refusal.DISCORD_ERROR, "B is told, and stays linked")
+	check("\n".join(logs).contains("\"discord_error\":\"invalid_scope\""), "The log names Discord's error")
+	query = await _request("B", true)
+	await _callback("error=%3Cb%3Ebad&state=" + str(query.state).uri_encode())
+	check(not "\n".join(logs).contains("<b>bad"), "but never text a browser made up")
+
+
+func _test_taken() -> void:
+	var revoked := revokes.size()
+	check_eq(await _link("C", "111", "anh"), 409, "A's Discord account cannot link to C")
+	check(server.accounts.discord_of(_account("C")).is_empty() and server.accounts.discord_roles_of(_account("C")).is_empty(), "C gets nothing")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return revokes.slice(revoked).any(func(r: Array) -> bool: return r[0] == "rt-111-1" and r[1] == "refresh_token")), "and that grant is revoked")
+
+
+func _test_turn_on_again() -> void:
+	var query := await _request("A", true)
+	check_eq(query.get("scope"), "identify role_connections.write", "Bật on a linked account asks for the same scopes")
+	check(not query.has("code_challenge"), "without PKCE")
+	var count: int = (clients.A.statuses as Array).size()
+	check_eq((await _callback("code=roles:111:anh&state=" + str(query.state).uri_encode())).status, 200, "and turns the badges on")
+	check(await _wait_event("A", DiscordRules.EVENT_ROLES, count) and _last_status("A").roles, "A is told")
+
+
 func _test_wrong_account() -> void:
-	var status := await _link_and_turn_on("B", "222", "binh", "roles:999:khac")
+	var query := await _request("B", true)
+	var status := int((await _callback("code=roles:999:khac&state=" + str(query.state).uri_encode())).status)
 	check_eq(status, 409, "A grant from another Discord account is refused")
 	await NetTestSupport.wait_until(self, func() -> bool: return _last_status("B").get("event") == DiscordRules.EVENT_FAILED)
 	check(_last_status("B").refusal == DiscordRules.Refusal.WRONG_ACCOUNT and not _last_status("B").roles, "B is told why, badges off")
@@ -387,7 +402,7 @@ func _test_turn_off() -> void:
 	var a := _account("A")
 	var before := puts.size()
 	var count: int = (clients.A.statuses as Array).size()
-	(clients.A.net as NetClient).request_discord_roles(false)
+	(clients.A.net as NetClient).lobby.request_discord_roles(false)
 	check(await _wait_event("A", DiscordRules.EVENT_ROLES, count), "Tắt is answered")
 	check(not _last_status("A").roles, "the badges are off")
 	check(server.accounts.discord_roles_of(a).is_empty(), "and the token is gone")
@@ -400,7 +415,7 @@ func _test_turn_off() -> void:
 
 
 func _test_revoked() -> void:
-	check_eq(await _link_and_turn_on("C", "333", "chi"), 200, "C turns the badges on")
+	check_eq(await _link("C", "333", "chi"), 200, "C links with the badges")
 	var c := _account("C")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return not str(server.accounts.discord_roles_of(c).get("last_values_json", "")).is_empty()), "and its first push lands")
@@ -414,7 +429,7 @@ func _test_revoked() -> void:
 
 
 func _test_unlink_and_deletion() -> void:
-	check_eq(await _link_and_turn_on("D", "444", "duy"), 200, "D turns the badges on")
+	check_eq(await _link("D", "444", "duy"), 200, "D links with the badges")
 	var d := _account("D")
 	var before := puts.size()
 	var count: int = (clients.D.statuses as Array).size()
@@ -425,7 +440,7 @@ func _test_unlink_and_deletion() -> void:
 		return puts.slice(before).any(func(p: Array) -> bool: return (p[1].metadata as Dictionary).is_empty())), "Discord's values are cleared")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return revokes.any(func(r: Array) -> bool: return str(r[0]).begins_with("rt-444"))), "and the grant revoked")
-	check_eq(await _link_and_turn_on("E", "555", "em"), 200, "E turns the badges on")
+	check_eq(await _link("E", "555", "em"), 200, "E links with the badges")
 	var e := _account("E")
 	before = puts.size()
 	(clients.E.net as NetClient).delete_account()
@@ -463,6 +478,7 @@ func _transport(_method: int, url: String, headers: PackedStringArray, body: Str
 				return {"result": HTTPRequest.RESULT_SUCCESS, "code": 400, "body": "{\"error\":\"invalid_grant\"}"}
 			return _ok(JSON.stringify({"access_token": "tok:%s:x" % parts[1], "token_type": "Bearer",
 					"scope": "identify role_connections.write", "refresh_token": "rt-%s-%d" % [parts[1], int(parts[2]) + 1]}))
+		token_forms.append(form)
 		var code := str(form.get("code", "")).split(":")
 		if code.size() != 3:
 			return {"result": HTTPRequest.RESULT_SUCCESS, "code": 400, "body": ""}

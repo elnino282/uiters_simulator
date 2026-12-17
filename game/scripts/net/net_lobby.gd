@@ -168,6 +168,8 @@ func request_discord_visibility(visible: bool) -> void:
 	_discord_visibility.rpc_id(1, visible)
 
 
+## Bật/Tắt of apps from before 2026-12-17; the game no longer sends it (the tests do). Remove it with `_discord_roles`
+## at the next NetProtocol.VERSION.
 func request_discord_roles(on: bool) -> void:
 	_discord_roles.rpc_id(1, on)
 

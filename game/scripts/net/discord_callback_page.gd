@@ -13,6 +13,9 @@ const LINKED_TEXT := "Tài khoản UITERS của bạn đã liên kết với tà
 const LINKED_TO := "Liên kết Discord với tài khoản"
 ## The start page (SEC-M7): whose account is about to be linked, before anything goes to Discord.
 const TITLE_CONFIRM := "Liên kết Discord"
+## What the player agrees to when the link also turns on Huy hiệu Discord (PD-107), before anything goes to Discord.
+const BADGES_NOTICE := "Bạn cũng nhận huy hiệu Discord: Discord sẽ biết tên trong game, năm học, tốt nghiệp, ĐRL, Elo cao nhất và ngày bắt đầu chơi của bạn. Không muốn nữa thì bấm Ngắt kết nối trong Cài đặt."
+const BADGES_ON := "Để nhận vai trò theo tiến độ trong game, mở server UITERS trên Discord, bấm tên server rồi chọn Linked Roles."
 const NOT_YOURS := "Nếu đây không phải tài khoản của bạn, hãy đóng trang này."
 const CONTINUE := "Tiếp tục"
 const BACK := "Quay lại tab UITERS SIMULATOR để tiếp tục chơi. Bạn có thể đóng tab này."
@@ -22,11 +25,14 @@ const SYMBOL_PATH := "M81.15,0c-1.2376,2.1973-2.3489,4.4704-3.3591,6.794-9.5975-
 
 
 ## A successful link to `username` (`display_name` may be "", and is left out when it repeats the username): the
-## game account it was linked to (`game_name`, the in-game name) and the Discord account on a card under the title.
-static func linked(username: String, display_name: String, game_name: String = "") -> String:
+## game account it was linked to (`game_name`, the in-game name) and the Discord account on a card under the title; with
+## `badges`, how to get the roles.
+static func linked(username: String, display_name: String, game_name: String = "", badges: bool = false) -> String:
 	var card := """<div class="account">%s<div class="who"><strong>@%s</strong>%s</div></div>""" % [
 			_symbol("small"), escape(username),
 			"" if display_name in ["", username] else "<span>" + escape(display_name) + "</span>"]
+	if badges:
+		card += """<p class="note">%s</p>""" % escape(BADGES_ON)
 	if game_name.strip_edges().is_empty():
 		return render(true, TITLE_OK, LINKED_TEXT, card)
 	var lead := """<p class="lead">%s <strong class="game">%s</strong></p>""" % [escape(LINKED_TO), escape(game_name)]
@@ -34,10 +40,12 @@ static func linked(username: String, display_name: String, game_name: String = "
 
 
 ## The start page: names the game account (`game_name`) and posts the one-time `start_id` back to `action` with
-## Tiếp tục. The page's referrer policy is `origin`, so the POST keeps its Origin header (ServerDiscord checks it).
-static func confirm(game_name: String, start_id: String, action: String) -> String:
+## Tiếp tục; with `badges` it says what Discord will receive. The page's referrer policy is `origin`, so the POST keeps its Origin header (ServerDiscord checks it).
+static func confirm(game_name: String, start_id: String, action: String, badges: bool = false) -> String:
 	var lead := """<p class="lead">%s <strong class="game">%s</strong></p>""" % [escape(LINKED_TO),
 			escape(game_name if not game_name.strip_edges().is_empty() else "?")]
+	if badges:
+		lead += """<p class="note">%s</p>""" % escape(BADGES_NOTICE)
 	var form := ("""<form method="post" action="%s"><input type="hidden" name="t" value="%s">""" % [escape(action),
 			escape(start_id)]) + """<button class="go" type="submit">%s</button></form>""" % escape(CONTINUE)
 	return render(true, TITLE_CONFIRM, "", lead + form, NOT_YOURS, true)
@@ -99,6 +107,7 @@ p { margin: 0; }
 .lead .game { color: var(--ink); overflow-wrap: anywhere; }
 .reason { padding: .75rem 1rem; background: #f6f0e1; border: 1px solid var(--line); border-radius: 4px;
 	color: var(--soft); }
+.note { margin-top: 1rem; color: var(--soft); font-size: .95rem; }
 .account { display: flex; align-items: center; gap: .75rem; margin: 1rem 0 0; padding: .75rem 1rem; text-align: left;
 	background: #f6f0e1; border: 1px solid var(--line); border-radius: 4px; }
 .account .tile { flex: none; width: 36px; height: 36px; border-radius: 8px; }
