@@ -200,7 +200,7 @@ To go private again: remove `COMPOSE_PROFILES=public` from `.env` and re-activat
 
 ### Game entry during an outage (PD-117)
 
-The hosted release includes the retry dialogue for game download failures. Covering **first visits while the
+The hosted release includes automatic recovery for game download failures. Covering **first visits while the
 VPS or tunnel is down** also requires publishing the separate Worker. The VPS deploy and rollback scripts
 leave Cloudflare Workers untouched.
 
@@ -217,14 +217,16 @@ leave Cloudflare Workers untouched.
 3. Check the two entry URLs while healthy. A GET should load the usual game. To test failures safely, use a
    staging host with the same routes and an origin returning 502. Expect HTTP 503, `Cache-Control: no-store`,
    and the maintenance message. On a phone, portrait should show only the rotate prompt. Turn to landscape
-   to see the dialogue and retry button. Restore the origin and press **Thử lại** on a match link.
-   The reload should keep the fragment. Separately, block the versioned JS, WASM or PCK request in browser
-   developer tools on a staging release and check the download failure message. Unblock it before retrying.
+   to see the dialogue without a button. Restore the origin with a match link open. The page should reload
+   automatically on the next successful check and keep the fragment. Separately, block the versioned JS,
+   WASM or PCK in browser developer tools on a staging release. Keep it blocked through a check, verify the
+   download failure message stays on screen and unblock it. The game should start without a manual reload.
 4. To disable the fallback, remove the two Worker routes in Cloudflare and keep the tunnel. To restore an
    older screen, rebuild and publish the Worker from the previous approved revision.
 
 The Worker waits up to 10 seconds for origin headers. A failed fetch or 5xx response triggers the dialogue,
-except for Cloudflare challenges. A client that cannot reach Cloudflare at all can still see the browser's
+except for Cloudflare challenges. The dialogue checks for recovery every 10 seconds after the previous
+check finishes (12-second timeout). A client that cannot reach Cloudflare at all can still see the browser's
 own error page. A running Web build with only the game server down uses the existing in-game connection screen.
 
 ## 6. Checks done

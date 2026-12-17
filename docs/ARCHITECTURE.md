@@ -1006,7 +1006,10 @@ needed and their credits are in `assets/audio/campus/README.md`.
 `game/web/outage.html`. The Cloudflare Worker can serve it on a failed game page request
 ([DEPLOYMENT.md](DEPLOYMENT.md) §5). The hosted release embeds the same dialogue in an inert HTML template.
 If the loader is missing or the engine fetch or startup rejects, the shell replaces the loading and rotation
-overlays with that template. `Engine.load` exposes the WASM fetch error that Godot 4.7.2's `startGame` alone
+overlays with an imported copy of that template. Only the active outage screen polls Caddy's `/healthz`.
+After an `ok`, it reads the live entry page without caching and checks the current release's JS, WASM and PCK
+with HEAD requests. Success reloads the original URL including any match fragment.
+`Engine.load` exposes the WASM fetch error that Godot 4.7.2's `startGame` alone
 does not propagate. Unsupported browsers keep the feature-specific notice. After startup, `ConnectionWiring`
 owns connection failures (§9).
 
