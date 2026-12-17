@@ -155,7 +155,9 @@ check_health() {
 	[[ "$(container_health caddy)" == healthy ]] || { log "caddy is $(container_health caddy)"; return 1; }
 	local base="http://127.0.0.1:$HTTP_PORT"
 	curl -fsS -m 5 "$base/healthz" >/dev/null || { log "/healthz failed"; return 1; }
-	curl -fsS -m 5 "$base/" | grep -q '<canvas' || { log "index.html not served"; return 1; }
+	# Read the whole page first: in a pipe, grep -q stops at the match and curl then fails (23, pipefail) on a page
+	# larger than the pipe's buffer.
+	grep -q '<canvas' <<<"$(curl -fsS -m 5 "$base/" || true)" || { log "index.html not served"; return 1; }
 	[[ "$(curl -fsS -m 5 "$base/VERSION")" == "$ver" ]] || { log "served VERSION is not $ver"; return 1; }
 	# The upgraded connection stays open, so curl ends on its timeout (exit 28) after printing the status.
 	local ws_code
