@@ -207,7 +207,10 @@ nhóm song song, rồi `web-export` dựng bản phát hành giữ 3 ngày; job 
 `tools/ci_local.sh`). `tools/ci_local.sh` chạy các check đó trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy).
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
-`uiters.vinci-048.tech` qua Cloudflare Tunnel. `deploy/deploy.sh` chỉ deploy commit đã vào `main` và CI xanh (khẩn cấp: `--skip-ci "<lý do>"`, được ghi lại), dựng trên
+`uiters.vinci-048.tech` qua Cloudflare Tunnel. Khi tải game lỗi, màn “Chưa thể vào trường” tự kiểm tra và tải lại
+trang khi bản Web sẵn sàng, giữ nguyên liên kết mời vào trận.
+Để hiện màn này cả khi VPS hoặc tunnel sập, cần bật riêng Cloudflare Worker (PD-117, chưa triển khai trên trang công khai).
+`deploy/deploy.sh` chỉ deploy commit đã vào `main` và CI xanh (khẩn cấp: `--skip-ci "<lý do>"`, được ghi lại), dựng trên
 máy Mac, tải lên, kích hoạt và tự rollback khi Docker Compose lỗi hoặc health check hỏng; `deploy/ctl.sh rollback` cũng tự
 quay lại bản đang chạy nếu bản cũ hỏng. Trước khi đổi bản, người đang chơi được báo trước 60 giây, không mở trận hay tiết học mới
 và trận đang chơi được chờ xong (tối đa 5 phút); tên file Web theo phiên bản nên tải lại trang một lần là có bản mới. Mac chép bản sao lưu từ VPS mỗi ngày (`deploy/pull_backups.sh`). Mỗi deploy cập

@@ -1,0 +1,12 @@
+# Generated locally by python deploy/build_outage.py. Publishing is separate from the VPS release.
+name = "uiters-outage"
+main = "../builds/outage/worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# Only the game entry documents. Keep /ws, Discord callbacks and release files on the tunnel.
+routes = [
+    { pattern = "https://uiters.vinci-048.tech/", zone_name = "vinci-048.tech" },
+    { pattern = "https://uiters.vinci-048.tech/index.html", zone_name = "vinci-048.tech" },
+]

@@ -39,6 +39,8 @@ cp game/web/privacy.html "$stage/web/privacy.html"
 cp game/web/credits.html "$stage/web/credits.html"
 # OPS-01: the files index.html loads carry the version in their names.
 bash deploy/version_web.sh "$stage/web" "$ver"
+# A failed engine download must not require another request to the failed origin.
+"$(command -v python3 || command -v python)" deploy/build_outage.py --embed "$stage/web/index.html"
 
 # brotli -q 11 is slow (the .wasm alone takes most of a minute), so each file gets its own process. UITERS_NO_BROTLI=1
 # leaves the .br files out (CI's builds, which are never deployed; Caddy then serves the .gz).
