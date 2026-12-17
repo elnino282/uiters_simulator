@@ -165,13 +165,12 @@ node tools/discord/patch_note.mjs --version <release> --sha <commit> --notes not
 
 ## Huy hiệu Discord (Linked Roles, PD-107)
 
-Members who turn on **Huy hiệu Discord** in the game (Cài đặt → Liên kết) let the game server write five values to
+Members who link Discord in the game (Cài đặt → Liên kết; **Huy hiệu Discord** comes with the link and ends with **Ngắt kết nối**) let the game server write five values to
 their UITERS role connection: `year` (school year 1–4), `graduated`, `drl`, `best_elo` (highest minigame Elo) and
 `first_played` (account creation). `role_metadata.mjs` registers them (`lib/role_metadata.mjs`; the keys must match
 `game/scripts/net/discord_rules.gd`) on the application the game server signs players in with: the VPS's
 `DISCORD_CLIENT_ID`, "UITERS SIMULATOR". It is not the community bot Đậu Đậu (`DISCORD_BOT_TOKEN`), which is a separate
-application: metadata on the wrong one makes Discord refuse the badge scope with `invalid_scope` when a player presses
-Bật. The tool reads that application's bot token, `DISCORD_LINK_BOT_TOKEN` in `.env` (Developer Portal → UITERS
+application: metadata on the wrong one makes Discord refuse the badge scope with `invalid_scope` when a player links. The tool reads that application's bot token, `DISCORD_LINK_BOT_TOKEN` in `.env` (Developer Portal → UITERS
 SIMULATOR → Bot → Reset Token; the bot needs no permissions), and prints the application's name before it writes:
 
 ```bash

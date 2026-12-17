@@ -4,8 +4,8 @@ extends RefCounted
 ## directly. The server is the only judge: a press only asks (and disables the button until an answer), and every
 ## status the server sends settles the state. A link the player did not start in this session (another device, a
 ## login) never makes a notice; only the end of this session's own operation (`op`) does.
-## Huy hiệu Discord (PD-107) is a second row of the card, shown while linked when the server offers it: Bật runs the
-## same request, wait and process states as a link (then back to LINKED, Hủy included); Tắt only waits for the status.
+## Huy hiệu Discord (PD-107) has no row: the badges come with a link and end with Ngắt kết nối. Only the link's toast and
+## Discord ending them on its own are told.
 
 enum State { OFFLINE, DISABLED, UNLINKED, REQUESTING, WAITING, PROCESSING, LINKED, UNLINKING, FAILED, EXPIRED }
 
@@ -13,15 +13,11 @@ enum State { OFFLINE, DISABLED, UNLINKED, REQUESTING, WAITING, PROCESSING, LINKE
 const SEND_LINK := "link"
 const SEND_CANCEL := "cancel"
 const SEND_UNLINK := "unlink"
-const SEND_ROLES_ON := "roles_on"
-const SEND_ROLES_OFF := "roles_off"
 ## The action button's meaning.
 const ACTION_CONNECT := "connect"
 const ACTION_REOPEN := "reopen"
 const ACTION_UNLINK := "unlink"
 const ACTION_CANCEL := "cancel"
-const ACTION_ROLES_ON := "roles_on"
-const ACTION_ROLES_OFF := "roles_off"
 
 const TEXT := {
 	State.OFFLINE: "Cần vào game trực tuyến để liên kết",
@@ -51,13 +47,8 @@ const LINK := "Liên kết"
 const EXPIRED_HINT := "Bấm Thử lại để mở trang Discord lần nữa."
 const NO_ANSWER := "Máy chủ chưa trả lời. Kiểm tra kết nối rồi thử lại."
 const LINKED_TOAST := "Đã liên kết Discord @%s"
+const LINKED_BADGES_TOAST := "Đã liên kết Discord @%s và bật huy hiệu"
 const UNLINKED_TOAST := "Đã ngắt kết nối Discord"
-## The Huy hiệu Discord row.
-const ROLES_NAME := "Huy hiệu Discord"
-const ROLES_ON_TEXT := "Đang bật: Discord nhận năm học, ĐRL và Elo của bạn"
-const ROLES_OFF_TEXT := "Tắt: bật để nhận vai trò theo tiến độ trong game"
-const ROLES_ON_TOAST := "Đã bật huy hiệu Discord"
-const ROLES_OFF_TOAST := "Đã tắt huy hiệu Discord"
 
 var state: State = State.OFFLINE
 ## The op id of the link this session started (0: none).
@@ -70,20 +61,14 @@ var visible: bool = false
 var visibility_pending: bool = false
 ## The line under the row: a refusal's text or what to do next.
 var hint: String = ""
-## Huy hiệu Discord: whether the server offers it, whether it is on, and a Tắt waiting for its answer.
-var roles_available: bool = false
+## Whether Huy hiệu Discord is on.
 var roles: bool = false
-var roles_pending: bool = false
-## The request, wait and process states belong to turning the badges on, not to a link.
-var roles_flow: bool = false
 
 
 func set_offline() -> void:
 	state = State.OFFLINE
 	op = 0
 	hint = ""
-	roles_flow = false
-	roles_pending = false
 
 
 ## A button was pressed: what to send to the server ("" for nothing). Presses that do not fit the state are ignored,
@@ -97,21 +82,10 @@ func press(action: String) -> String:
 				return SEND_LINK
 		ACTION_CANCEL:
 			if state in [State.REQUESTING, State.WAITING]:
-				state = State.LINKED if roles_flow else State.UNLINKED
-				roles_flow = false
+				state = State.UNLINKED
 				op = 0
-				hint = _linked_hint() if state == State.LINKED else ""
-				return SEND_CANCEL
-		ACTION_ROLES_ON:
-			if state == State.LINKED and roles_available and not roles and not roles_pending:
-				state = State.REQUESTING
-				roles_flow = true
 				hint = ""
-				return SEND_ROLES_ON
-		ACTION_ROLES_OFF:
-			if state == State.LINKED and roles and not roles_pending:
-				roles_pending = true
-				return SEND_ROLES_OFF
+				return SEND_CANCEL
 		ACTION_UNLINK:
 			if state == State.LINKED:
 				state = State.UNLINKING
@@ -135,11 +109,6 @@ func expire(url_op: int) -> bool:
 	if state != State.WAITING or op != url_op:
 		return false
 	op = 0
-	if roles_flow:
-		roles_flow = false
-		state = State.LINKED
-		hint = DiscordRules.refusal_text(DiscordRules.Refusal.STATE_INVALID)
-		return true
 	state = State.EXPIRED
 	hint = EXPIRED_HINT
 	return true
@@ -149,19 +118,9 @@ func expire(url_op: int) -> bool:
 func timed_out() -> bool:
 	if state not in [State.REQUESTING, State.UNLINKING]:
 		return false
-	state = State.LINKED if state == State.UNLINKING or roles_flow else State.FAILED
-	roles_flow = false
+	state = State.LINKED if state == State.UNLINKING else State.FAILED
 	hint = NO_ANSWER
 	return true
-
-
-## No answer to Tắt in time: the row shows the last value the server sent.
-func roles_timed_out() -> bool:
-	var was := roles_pending
-	roles_pending = false
-	if was:
-		hint = NO_ANSWER
-	return was
 
 
 ## A status from the server (ServerDiscord.status_of). Returns the notice to show ("" for none).
@@ -170,21 +129,15 @@ func on_status(status: Dictionary) -> String:
 		state = State.DISABLED
 		op = 0
 		hint = ""
-		roles_flow = false
-		roles_pending = false
-		roles_available = false
 		roles = false
 		return ""
 	var linked := bool(status.get("linked", false))
-	roles_available = bool(status.get("roles_available", false))
 	var roles_were := roles
 	roles = bool(status.get("roles", false))
-	var off_was_mine := roles_pending
 	username = str(status.get("username", ""))
 	display_name = str(status.get("display_name", ""))
 	visible = bool(status.get("visible", false))
 	visibility_pending = false
-	roles_pending = false
 	var event := str(status.get("event", ""))
 	var status_op := int(status.get("op", 0))
 	var mine := op != 0 and status_op == op
@@ -194,7 +147,7 @@ func on_status(status: Dictionary) -> String:
 				state = State.LINKED
 				hint = _linked_hint()
 				op = 0 if mine else op
-				return LINKED_TOAST % username if mine else ""
+				return (LINKED_BADGES_TOAST if roles else LINKED_TOAST) % username if mine else ""
 		DiscordRules.EVENT_PROCESSING:
 			if mine:
 				state = State.PROCESSING
@@ -203,29 +156,18 @@ func on_status(status: Dictionary) -> String:
 		DiscordRules.EVENT_FAILED:
 			if mine or (status_op == 0 and state == State.REQUESTING):
 				op = 0
-				roles_flow = false
-				state = State.LINKED if linked else State.FAILED
 				hint = DiscordRules.refusal_text(int(status.get("refusal", 0)) as DiscordRules.Refusal)
+				state = State.LINKED if linked else State.FAILED
 				return ""
 		DiscordRules.EVENT_ROLES:
-			if mine and roles:
-				op = 0
-				roles_flow = false
-				state = State.LINKED
-				hint = _linked_hint()
-				return ROLES_ON_TOAST
 			if not roles and roles_were:
-				if state == State.LINKED or not linked:
-					_settle(linked, bool(status.get("pending", false)))
-				if off_was_mine:
-					return ROLES_OFF_TOAST
+				_settle(linked, bool(status.get("pending", false)))
 				hint = DiscordRules.refusal_text(DiscordRules.Refusal.GRANT_REVOKED)
 				return ""
 		DiscordRules.EVENT_UNLINKED:
 			var was_mine := state == State.UNLINKING
 			state = State.UNLINKED
 			op = 0
-			roles_flow = false
 			hint = ""
 			return UNLINKED_TOAST if was_mine else ""
 		DiscordRules.EVENT_CANCELLED:
@@ -240,11 +182,8 @@ func on_status(status: Dictionary) -> String:
 func _settle(linked: bool, pending: bool) -> void:
 	if state == State.WAITING and pending:
 		return
-	if state == State.PROCESSING and linked and roles_flow:
-		return
 	if linked:
 		state = State.LINKED
-		roles_flow = false
 		hint = _linked_hint()
 	elif state in [State.WAITING, State.PROCESSING]:
 		state = State.EXPIRED
@@ -282,25 +221,10 @@ func profile_view() -> Dictionary:
 			"visible": linked and visible, "enabled": linked and not visibility_pending}
 
 
-## What the row shows: {status, action, action_text, action_enabled, cancel_visible, hint, roles_shown, roles_status,
-## roles_action, roles_text, roles_enabled}.
+## What the row shows: {status, action, action_text, action_enabled, cancel_visible, hint}.
 func view() -> Dictionary:
 	var out := {"status": TEXT.get(state, ""), "action": ACTION_CONNECT, "action_text": CONNECT, "action_enabled": false,
 			"cancel_visible": false, "hint": hint}
-	var in_flow := roles_flow and state in [State.REQUESTING, State.WAITING, State.PROCESSING]
-	out["roles_shown"] = roles_available and (state == State.LINKED or in_flow)
-	out["roles_status"] = TEXT.get(state, "") if in_flow else (ROLES_ON_TEXT if roles else ROLES_OFF_TEXT)
-	out["roles_action"] = ACTION_ROLES_OFF if roles else ACTION_ROLES_ON
-	out["roles_text"] = OFF if roles else ON
-	out["roles_enabled"] = state == State.LINKED and not roles_pending
-	if in_flow:
-		# The link row stays as it is; the wait belongs to the badges row.
-		out.status = "@" + username
-		out.action = ACTION_REOPEN if state == State.WAITING else ACTION_UNLINK
-		out.action_text = REOPEN if state == State.WAITING else UNLINK
-		out.action_enabled = state == State.WAITING
-		out.cancel_visible = state in [State.REQUESTING, State.WAITING]
-		return out
 	match state:
 		State.UNLINKED:
 			out.action_enabled = true

@@ -37,7 +37,7 @@ const REFUSAL_TEXT := {
 	Refusal.BAD_REQUEST: "Đường dẫn liên kết không hợp lệ. Quay lại game và bấm Kết nối lần nữa.",
 	Refusal.NOT_LINKED: "Cần liên kết Discord trước khi bật huy hiệu.",
 	Refusal.WRONG_ACCOUNT: "Bạn vừa đồng ý bằng một tài khoản Discord khác tài khoản đã liên kết. Đăng nhập đúng tài khoản rồi thử lại.",
-	Refusal.GRANT_REVOKED: "Discord đã thu hồi quyền huy hiệu của UITERS nên huy hiệu đã tắt. Bật lại nếu muốn.",
+	Refusal.GRANT_REVOKED: "Discord đã thu hồi quyền huy hiệu của UITERS nên huy hiệu đã tắt. Ngắt kết nối rồi Kết nối lại nếu muốn nhận lại.",
 	Refusal.WRONG_BROWSER: "Trang Discord này không được mở từ game trên trình duyệt này nên chưa liên kết. Quay lại game, bấm Kết nối và làm tiếp trong cùng trình duyệt.",
 }
 

@@ -82,9 +82,9 @@ hình, tiến độ nhiệm vụ, nơi đã đến, điểm, Elo, bạn bè, ĐR
 Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105): server giữ secret, tự nhận callback của Discord
 ở cổng 9081 sau Caddy, chỉ lưu mã, tên và thời điểm, Ngắt kết nối hoặc xóa tài khoản là xóa. Liên kết mặc định ẩn;
 công tắc "Bạn bè thấy" Bật/Tắt ở Thẻ SV cho **bạn bè** thấy `@tên` trên thẻ khi bấm vào nhân vật (có nút Chép),
-người lạ không bao giờ thấy. Huy hiệu Discord (PD-107, giao thức 22): người đã liên kết bấm Bật để Discord nhận năm học,
+người lạ không bao giờ thấy. Huy hiệu Discord (PD-107, giao thức 22): đi kèm liên kết, một lần đồng ý, không có nút Bật/Tắt (ai liên kết từ trước thì ngắt rồi kết nối lại), để Discord nhận năm học,
 tốt nghiệp, ĐRL, Elo cao nhất và ngày bắt đầu chơi (Linked Roles), server giữ refresh token đã mã hóa và cập nhật khi
-giá trị đổi; Tắt, Ngắt kết nối hay xóa tài khoản là xóa và thu hồi. Cần `DISCORD_TOKEN_KEY` trên VPS, chưa bật. Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
+giá trị đổi; Ngắt kết nối hay xóa tài khoản là xóa và thu hồi. Cần `DISCORD_TOKEN_KEY` trên VPS, chưa bật. Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
 Discord ở tab Bạn bè đều mở link cộng đồng, không liên kết tài khoản. Đã bật trên bản public. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): chạm màn logo là vào thẳng phòng gần nhất (phòng đó đã đóng thì mở màn Chọn phòng kèm lý do). Đăng xuất (ở Cài đặt, hỏi lại
 một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,

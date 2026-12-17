@@ -447,6 +447,7 @@ Chạy server theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 12 (hoặc trên bản
 
 - [ ] **Liên kết:** Cài đặt → Liên kết → **Kết nối** → trang Discord hiện đúng tài khoản Discord đang đăng nhập →
       **Ủy quyền**: tab hiện "Đã liên kết Discord" kèm tên; trong game hàng Discord hiện `@tên`, có đúng một thông báo.
+      Trang **Tiếp tục** ghi rõ Discord sẽ nhận dữ liệu nào; liên kết xong thì có luôn Huy hiệu Discord.
 - [ ] **Tải lại:** đóng và mở lại game: vẫn đã liên kết, không hiện thông báo lần nữa.
 - [ ] **Hủy trên Discord:** bấm Hủy ở trang Discord: tab báo chưa đồng ý, game hiện lý do và nút Thử lại.
 - [ ] **Hủy trong game:** Kết nối rồi bấm **Hủy** trong game, sau đó Ủy quyền trên Discord: không liên kết.
@@ -457,10 +458,9 @@ Chạy server theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 12 (hoặc trên bản
 - [ ] **Bạn bè thấy:** Thẻ SV → Discord → Bạn bè thấy → **Bật**; một người bạn bấm vào nhân vật của bạn thấy `@tên` và
       nút Chép (dán ra được đúng tên); người chưa là bạn không thấy; bấm **Tắt** thì bạn bè cũng không thấy nữa. Chưa
       liên kết thì dòng Discord có nút **Liên kết**, mở Cài đặt › Liên kết.
-- [ ] **Huy hiệu Discord (PD-107):** đã liên kết thì thẻ Discord có hàng **Huy hiệu Discord** với nút **Bật** → trang
-      Discord xin thêm quyền "role connections" → Ủy quyền bằng **đúng** tài khoản đã liên kết: một thông báo "Đã bật huy
-      hiệu Discord"; trên Discord, hồ sơ của bạn có mục UITERS SIMULATOR với năm học. Ủy quyền bằng tài khoản Discord
-      khác: game báo lý do, không bật. **Tắt**: một thông báo, mục UITERS trên Discord mất các giá trị.
+- [ ] **Huy hiệu Discord (PD-107):** màn Liên kết không có hàng riêng cho huy hiệu; trên Discord, hồ sơ
+      của bạn có mục UITERS SIMULATOR với năm học, và bấm tên server → Linked Roles thì nhận được vai trò. **Ngắt kết nối**:
+      mục UITERS trên Discord mất các giá trị. Tài khoản liên kết từ trước: ngắt rồi kết nối lại thì có.
 - [ ] **Điện thoại:** vuốt trang Liên kết để tới nút Tham gia nếu nội dung dài, nút Quay lại vẫn ở cuối khung. Thử
       chạm sát mép hai nút Bật/Tắt trên Thẻ SV và thử Chép trên thẻ bạn bè. Quay lại tab game sau khi Ủy quyền thì
       hàng đã cập nhật.

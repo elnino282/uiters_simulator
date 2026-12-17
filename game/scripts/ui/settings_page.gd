@@ -25,8 +25,7 @@ signal account_deletion_requested
 signal switch_room_requested
 signal touch_mode_changed
 signal chat_settings_changed
-## The Discord card's buttons (DiscordLinkState.ACTION_*, Huy hiệu Discord's Bật/Tắt included): Ngắt kết nối only after
-## its second press.
+## The Discord card's buttons (DiscordLinkState.ACTION_*): Ngắt kết nối only after its second press.
 signal discord_action_requested(action: String)
 ## Tham gia: the community invite.
 signal community_requested
@@ -98,7 +97,6 @@ var _touch_guide: VBoxContainer
 @onready var _linked_scroll: ScrollContainer = %LinkedScroll
 @onready var _discord_action: Button = %DiscordAction
 @onready var _discord_cancel: Button = %DiscordCancel
-@onready var _discord_roles: Button = %DiscordRoles
 
 
 func _ready() -> void:
@@ -147,7 +145,6 @@ func _ready() -> void:
 	(%JoinServer as Button).pressed.connect(community_requested.emit)
 	_discord_action.pressed.connect(_on_discord_action)
 	_discord_cancel.pressed.connect(func() -> void: discord_action_requested.emit(DiscordLinkState.ACTION_CANCEL))
-	_discord_roles.pressed.connect(func() -> void: discord_action_requested.emit(str(_discord_view.get("roles_action", ""))))
 	for locked: Button in [%LightOn, %LightOff]:
 		locked.disabled = true
 		locked.tooltip_text = SOON
@@ -176,7 +173,7 @@ func set_touch_enabled(on: bool) -> void:
 		TouchUi.apply_min_height(button, on, 50.0)
 		button.custom_minimum_size.x = 50.0 if on else 0.0
 		button.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
-	for path: String in ["%LinkedBack", "%DiscordAction", "%DiscordCancel", "%DiscordRoles", "%JoinServer"]:
+	for path: String in ["%LinkedBack", "%DiscordAction", "%DiscordCancel", "%JoinServer"]:
 		var button := get_node(path) as Button
 		TouchUi.apply_min_height(button, on)
 		button.custom_minimum_size.x = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT if on else 0.0
@@ -359,13 +356,6 @@ func show_discord(view: Dictionary) -> void:
 	# Kết nối and Thử lại stand out; Mở lại trang Discord and Ngắt kết nối do not.
 	_discord_action.theme_type_variation = &"OnlinePrimary" \
 			if str(view.get("action", "")) == DiscordLinkState.ACTION_CONNECT else &"OnlineButton"
-	# Huy hiệu Discord (PD-107): shown while linked when the server offers it.
-	(%DiscordRolesRow as Control).visible = bool(view.get("roles_shown", false))
-	(%DiscordRolesState as Label).text = str(view.get("roles_status", ""))
-	_discord_roles.text = str(view.get("roles_text", DiscordLinkState.ON))
-	_discord_roles.disabled = not bool(view.get("roles_enabled", false))
-	_discord_roles.theme_type_variation = &"OnlinePrimary" \
-			if str(view.get("roles_action", "")) == DiscordLinkState.ACTION_ROLES_ON else &"OnlineButton"
 	_disarm_unlink()
 
 

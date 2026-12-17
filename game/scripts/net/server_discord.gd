@@ -16,9 +16,12 @@ extends RefCounted
 ## request, a cancel, an unlink, a logout or an account deletion bumps the generation, so an older callback never
 ## writes. The owner's peer gets `discord_status` on login and after each change; nothing about a player's Discord
 ## goes to any other peer. Transactions live in memory: a restart ends them and their callbacks read as expired.
-## Huy hiệu Discord (PD-107) runs the same transaction with `roles` set: the authorize URL also asks for
-## role_connections.write, the callback must come back with the Discord account already linked, and its refresh token
-## goes to ServerDiscordRoles (`roles`, null when DISCORD_TOKEN_KEY is missing) instead of being revoked.
+## Huy hiệu Discord (PD-107) comes with the link: when ServerDiscordRoles is there (`roles`, null when
+## DISCORD_TOKEN_KEY is missing) the authorize URL also asks for role_connections.write, without PKCE (Discord refuses
+## the two together), and the refresh token goes to it instead of being revoked. If Discord answers invalid_scope, the
+## browser is sent back for `identify` alone. The badges end with the link. Apps from before
+## 2026-12-17 still have Bật/Tắt (`request_roles`): their Bật on a linked account (`badges_only`) runs the same
+## transaction, whose callback must bring the Discord account already linked.
 
 ## Seconds a link transaction waits for its callback.
 const TRANSACTION_SECONDS := DiscordRules.TRANSACTION_SECONDS
@@ -52,8 +55,8 @@ var clock: Callable = func() -> float: return Time.get_unix_time_from_system()
 ## Prints the log lines; tests replace it to read them.
 var log_line: Callable = func(line: String) -> void: print(line)
 
-## state hash → {account, session, generation, verifier, op, expires, started, roles, start (its id's hash until
-## used), start_expires, authorize (the URL, until the start), cookie (the SHA-256 of the browser's cookie, once set)}.
+## state hash → {account, session, generation, verifier, op, expires, started, roles (asks for the badges), badges_only,
+## start (its id's hash until used), start_expires, authorize (the URL, until the start), cookie (the SHA-256 of the browser's cookie, once set)}.
 var _by_state: Dictionary[String, Dictionary] = {}
 ## start id hash → the state hash of its transaction, until the start is opened.
 var _by_start: Dictionary[String, String] = {}
@@ -123,12 +126,13 @@ func send_status(peer_id: int, event: String = "", op: int = 0, refusal: Discord
 		lobby.send_discord_status(peer_id, JSON.stringify(status_of(account, event, op, refusal)))
 
 
-## The account's owner asks to link: answers with the start URL, or a status that says why not.
+## The account's owner asks to link: answers with the start URL, or a status that says why not. With the badges
+## available the link asks for them too, so one consent does both.
 func request_link(peer_id: int) -> DiscordRules.Refusal:
 	return _request(peer_id, false)
 
 
-## Huy hiệu Discord on (a start URL to the authorize URL with role_connections.write) or off (at once). Off and
+## An older app's Bật/Tắt (kept until the next NetProtocol.VERSION): Huy hiệu Discord on (a start URL to the authorize URL with role_connections.write) or off (at once). Off and
 ## refusals answer with a status.
 func request_roles(peer_id: int, on: bool) -> DiscordRules.Refusal:
 	var account := login.account_of(peer_id)
@@ -142,15 +146,16 @@ func request_roles(peer_id: int, on: bool) -> DiscordRules.Refusal:
 	return DiscordRules.Refusal.NONE
 
 
-func _request(peer_id: int, with_roles: bool) -> DiscordRules.Refusal:
+## `badges_only`: an older app's Bật on an account already linked, whose callback must bring that Discord account.
+func _request(peer_id: int, badges_only: bool) -> DiscordRules.Refusal:
 	var account := login.account_of(peer_id)
 	if account == 0:
 		return DiscordRules.Refusal.NOT_LOGGED_IN
 	var now: float = clock.call()
 	var refusal := DiscordRules.Refusal.NONE
-	if not enabled or (with_roles and roles == null):
+	if not enabled or (badges_only and roles == null):
 		refusal = DiscordRules.Refusal.DISABLED
-	elif with_roles and accounts.discord_of(account).is_empty():
+	elif badges_only and accounts.discord_of(account).is_empty():
 		refusal = DiscordRules.Refusal.NOT_LINKED
 	elif not _request_limit.allow(account, now):
 		refusal = DiscordRules.Refusal.RATE_LIMITED
@@ -163,21 +168,28 @@ func _request(peer_id: int, with_roles: bool) -> DiscordRules.Refusal:
 	if refusal != DiscordRules.Refusal.NONE:
 		send_status(peer_id, DiscordRules.EVENT_FAILED, 0, refusal)
 		return refusal
-	var crypto := Crypto.new()
-	var state := DiscordOAuth.base64url(crypto.generate_random_bytes(32))
-	var start := DiscordOAuth.base64url(crypto.generate_random_bytes(32))
-	var verifier := DiscordOAuth.new_verifier()
+	var start := DiscordOAuth.base64url(Crypto.new().generate_random_bytes(32))
 	_next_op += 1
-	var hash := state.sha256_text()
-	_by_state[hash] = {"account": account, "session": login.session_of(peer_id), "generation": _generation.get(account, 0),
-			"verifier": verifier, "op": _next_op, "expires": now + TRANSACTION_SECONDS, "started": now, "roles": with_roles,
-			"start": start.sha256_text(), "start_expires": now + START_SECONDS, "cookie": "",
-			"authorize": oauth.authorize_url(state, DiscordOAuth.challenge(verifier), with_roles)}
-	_by_start[start.sha256_text()] = hash
-	_state_of[account] = hash
+	var tx := {"account": account, "session": login.session_of(peer_id), "generation": _generation.get(account, 0),
+			"op": _next_op, "expires": now + TRANSACTION_SECONDS, "started": now, "roles": roles != null,
+			"badges_only": badges_only, "start": start.sha256_text(), "start_expires": now + START_SECONDS, "cookie": ""}
+	tx["authorize"] = _open_state(tx)
+	_by_start[start.sha256_text()] = _state_of[account]
 	_stats.started += 1
 	lobby.send_discord_link_url(peer_id, start_url(start), _next_op)
 	return DiscordRules.Refusal.NONE
+
+
+## Files `tx` under a new state, with a PKCE verifier unless it asks for the badges (Discord refuses the two together),
+## and returns its authorize URL.
+func _open_state(tx: Dictionary) -> String:
+	var state := DiscordOAuth.base64url(Crypto.new().generate_random_bytes(32))
+	var verifier := "" if bool(tx.roles) else DiscordOAuth.new_verifier()
+	tx["verifier"] = verifier
+	var hash := state.sha256_text()
+	_by_state[hash] = tx
+	_state_of[int(tx.account)] = hash
+	return oauth.authorize_url(state, "" if verifier.is_empty() else DiscordOAuth.challenge(verifier), bool(tx.roles))
 
 
 ## The absolute URL the game opens to start a link: the start path on the origin of the redirect URI (the callback's
@@ -284,7 +296,7 @@ func _open_start(request: Dictionary) -> Dictionary:
 	if str(request.get("method", "")) != "POST":
 		# The page only: the id stays usable (Mở lại trang Discord, a link preview).
 		return {"status": 200, "html": DiscordCallbackPage.confirm(str(accounts.player(int(tx.account)).get("name", "")),
-				start_id, START_PATH)}
+				start_id, START_PATH, bool(tx.roles))}
 	if not _same_origin(request):
 		# A form on another site posting a forwarded id: refused, and the id stays for its owner.
 		return _page(403, DiscordRules.Refusal.BAD_REQUEST)
@@ -317,11 +329,12 @@ func cookie_header(value: String, max_age: int) -> String:
 
 
 ## Discord's redirect: `reply.call(status, html, headers)` answers the browser once the outcome is known; the cookie is
-## cleared once its transaction has been answered.
+## cleared once its transaction has been answered. A link whose badges Discord refused goes back to Discord instead.
 func handle_callback(query: Dictionary, client_ip: String, cookies: Dictionary, reply: Callable) -> void:
 	var outcome := await _callback(query, client_ip, cookies)
 	reply.call(int(outcome.status), outcome.html,
-			PackedStringArray([cookie_header("", 0)]) if bool(outcome.get("clear_cookie", false)) else PackedStringArray())
+			PackedStringArray([cookie_header("", 0)]) if bool(outcome.get("clear_cookie", false))
+			else outcome.get("headers", PackedStringArray()))
 
 
 func _callback(query: Dictionary, client_ip: String, cookies: Dictionary) -> Dictionary:
@@ -350,54 +363,71 @@ func _callback(query: Dictionary, client_ip: String, cookies: Dictionary) -> Dic
 			or not Crypto.new().constant_time_compare(str(tx.cookie).to_ascii_buffer(), nonce.sha256_text().to_ascii_buffer()):
 		return _fail(tx, 400, DiscordRules.Refusal.WRONG_BROWSER)
 	var outcome := await _finish(tx, query, has_code)
-	outcome["clear_cookie"] = true
+	outcome["clear_cookie"] = int(outcome.status) != 303
 	return outcome
 
 
 ## The rest of a callback whose state and cookie matched: Discord's answer, the checks after it and the write.
 func _finish(tx: Dictionary, query: Dictionary, has_code: bool) -> Dictionary:
+	if not has_code and str(query.error) == "access_denied":
+		return _fail(tx, 400, DiscordRules.Refusal.DENIED)
 	if not has_code:
-		return _fail(tx, 400, DiscordRules.Refusal.DENIED if str(query.error) == "access_denied" else DiscordRules.Refusal.BAD_REQUEST)
+		log_line.call(JSON.stringify({"discord_link": int(tx.op), "discord_error": _error_code(str(query.error))}))
 	var still := _still_valid(tx)
 	if still != DiscordRules.Refusal.NONE:
 		return _fail(tx, 400, still)
+	if not has_code:
+		if str(query.error) == "invalid_scope" and bool(tx.roles) and not bool(tx.badges_only):
+			# Discord refuses the badges: link without them, in the same browser (the cookie stays).
+			tx.roles = false
+			return {"status": 303, "html": "", "headers": PackedStringArray(["Location: " + _open_state(tx)])}
+		return _fail(tx, 502, DiscordRules.Refusal.DISCORD_ERROR)
 	_exchanges += 1
 	_push(int(tx.account), DiscordRules.EVENT_PROCESSING, int(tx.op))
-	var with_roles := bool(tx.get("roles", false))
+	var with_roles := bool(tx.roles)
 	var profile: Dictionary = await oauth.fetch_profile(str(query.code), str(tx.verifier), with_roles)
 	_exchanges -= 1
 	if DiscordRules.Refusal.NONE != profile.refusal:
 		return _fail(tx, 502, profile.refusal)
 	still = _still_valid(tx)
-	if still == DiscordRules.Refusal.NONE and with_roles \
+	if still == DiscordRules.Refusal.NONE and bool(tx.badges_only) \
 			and str(accounts.discord_of(int(tx.account)).get("discord_user_id", "")) != str(profile.id):
 		still = DiscordRules.Refusal.WRONG_ACCOUNT
 	if still != DiscordRules.Refusal.NONE:
 		if with_roles:
 			oauth.revoke_refresh(str(profile.refresh_token))
 		return _fail(tx, 409, still)
-	match accounts.discord_link(int(tx.account), str(profile.id), str(profile.username), str(profile.display_name), int(clock.call())):
-		AccountStore.LinkResult.TAKEN:
-			return _fail(tx, 409, DiscordRules.Refusal.ALREADY_LINKED)
-		AccountStore.LinkResult.FAILED:
-			return _fail(tx, 500, DiscordRules.Refusal.DISCORD_ERROR)
+	var result := accounts.discord_link(int(tx.account), str(profile.id), str(profile.username), str(profile.display_name),
+			int(clock.call()))
+	if result != AccountStore.LinkResult.LINKED:
+		if with_roles:
+			oauth.revoke_refresh(str(profile.refresh_token))
+		return _fail(tx, 409, DiscordRules.Refusal.ALREADY_LINKED) if result == AccountStore.LinkResult.TAKEN \
+				else _fail(tx, 500, DiscordRules.Refusal.DISCORD_ERROR)
 	_stats.linked += 1
-	if with_roles:
-		if roles == null or not roles.enable(int(tx.account), str(profile.refresh_token)):
+	# A link stands even when its badges could not be turned on; the status then shows them off.
+	var badges := with_roles and roles.enable(int(tx.account), str(profile.refresh_token))
+	if bool(tx.badges_only):
+		if not badges:
 			return _fail(tx, 500, DiscordRules.Refusal.DISCORD_ERROR)
 		_log(int(tx.op), "roles_on", float(clock.call()) - float(tx.started))
 		_push(int(tx.account), DiscordRules.EVENT_ROLES, int(tx.op))
-		return {"status": 200, "html": _linked_page(tx, profile)}
+		return {"status": 200, "html": _linked_page(tx, profile, true)}
 	_log(int(tx.op), "linked", float(clock.call()) - float(tx.started))
 	_push(int(tx.account), DiscordRules.EVENT_LINKED, int(tx.op))
-	return {"status": 200, "html": _linked_page(tx, profile)}
+	return {"status": 200, "html": _linked_page(tx, profile, badges)}
+
+
+## Discord's OAuth error name for the log: it comes from the browser, so anything but a plain name is dropped.
+static func _error_code(value: String) -> String:
+	return value if value.length() <= 40 and value.is_valid_ascii_identifier() else "other"
 
 
 ## The success page: the Discord account and the game account it was linked to, so a player who opened someone
-## else's link sees whose account it is.
-func _linked_page(tx: Dictionary, profile: Dictionary) -> String:
+## else's link sees whose account it is, and with `badges` how to get the roles.
+func _linked_page(tx: Dictionary, profile: Dictionary, badges: bool) -> String:
 	return DiscordCallbackPage.linked(str(profile.username), str(profile.display_name),
-			str(accounts.player(int(tx.account)).get("name", "")))
+			str(accounts.player(int(tx.account)).get("name", "")), badges)
 
 
 ## Why a transaction may no longer write: a newer generation (cancel, unlink, a new request, logout, deletion), a

@@ -701,16 +701,14 @@ func _test_discord_touch_actions() -> void:
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	settings.show_linked(true)
 	settings.show_discord({"action": DiscordLinkState.ACTION_REOPEN, "action_text": DiscordLinkState.REOPEN,
-		"action_enabled": true, "cancel_visible": true, "roles_shown": true, "roles_enabled": true,
-		"roles_action": DiscordLinkState.ACTION_ROLES_ON, "hint": DiscordLinkState.LINKED_HINT})
+		"action_enabled": true, "cancel_visible": true,
+		"hint": DiscordLinkState.LINKED_HINT})
 	await ticks(2)
 	var actions := record(settings.discord_action_requested)
-	for path: String in ["%DiscordAction", "%DiscordCancel", "%DiscordRoles", "%JoinServer", "%LinkedBack"]:
+	for path: String in ["%DiscordAction", "%DiscordCancel", "%JoinServer", "%LinkedBack"]:
 		check(_has_min_hit(settings.get_node(path) as Control), "Cài đặt › Liên kết: %s is a 44 px touch target" % path)
 	await _finger_tap((settings.get_node("%DiscordCancel") as Control).get_global_rect().get_center())
-	await _finger_tap((settings.get_node("%DiscordRoles") as Control).get_global_rect().get_center())
-	check_eq(actions, [[DiscordLinkState.ACTION_CANCEL], [DiscordLinkState.ACTION_ROLES_ON]],
-			"The Cancel and Linked Roles touch targets emit their own actions")
+	check_eq(actions, [[DiscordLinkState.ACTION_CANCEL]], "The Cancel touch target emits its action")
 	check(Rect2(0, 0, 640, 360).encloses(settings.get_global_rect()), "Linked accounts stay within the viewport")
 	var scroll := settings.get_node("%LinkedScroll") as ScrollContainer
 	var back := settings.get_node("%LinkedBack") as Button

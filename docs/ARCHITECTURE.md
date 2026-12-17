@@ -365,16 +365,21 @@ sequenceDiagram
 - **Off.** Without `DISCORD_LINK_ENABLED=1` and a valid configuration (`NetConfig.discord_config`) the status says
   `enabled: false`, the row is greyed and the callback answers 503; nothing else changes.
 - **Logs.** One JSON line per operation (`discord_link`, `result`, `ms`) and a counter line every 10 minutes; never a
-  code, state, verifier, token, secret or Discord ID.
-- **Huy hiệu Discord (PD-107).** With `DISCORD_TOKEN_KEY` set, the status adds `roles_available` (linked) and `roles`,
-  and the Discord card shows a Huy hiệu Discord row. Bật sends `_discord_roles(true)`: the same transaction with
-  `roles`, an authorize URL with `identify role_connections.write`, and a callback that must bring the linked Discord
-  account (else `WRONG_ACCOUNT`). Its refresh token is not revoked: `ServerDiscordRoles` seals it (`DiscordTokenVault`:
+  code, state, verifier, token, secret or Discord ID. An error Discord sends back is logged by name (`discord_error`).
+- **Huy hiệu Discord (PD-107).** With `DISCORD_TOKEN_KEY` set, the status adds `roles_available` (linked) and `roles`
+  (the card has no row for them; the link's toast names them). A link asks for `identify role_connections.write` at once, so one
+  consent links and turns the badges on; the start page says what Discord will receive. That authorize URL carries no
+  PKCE: Discord answers `invalid_scope` to the badge scope with a `code_challenge`. If it still answers `invalid_scope`,
+  the callback answers 303 to a new authorize URL for `identify` alone (with PKCE, same cookie) and the link goes on
+  without badges. The badges end with Ngắt kết nối, and a player linked before gets
+  them by linking again. `_discord_roles(on)` stays on the wire for apps from before 2026-12-17, whose Bật runs the same
+  transaction with `badges_only` (the callback must bring the linked Discord account, else `WRONG_ACCOUNT`); remove it at
+  the next `NetProtocol.VERSION`. The refresh token is not revoked: `ServerDiscordRoles` seals it (`DiscordTokenVault`:
   AES-256-CBC + HMAC-SHA256 under keys derived from the env key, `key_id` names the key) into `discord_role_sync` and
   pushes at once. Every 60 s it reads up to 20 rows not looked at for 10 minutes (`checked_at`) and pushes those whose
   `DiscordRules.role_values` changed (`year`, `graduated`, `drl`, `best_elo`, `first_played`; ĐRL alone at most once a
   day), 2 at a time: refresh grant, then `PUT /users/@me/applications/{id}/role-connection`, then the rotated token is
-  sealed back (never into a row that was removed meanwhile: it is revoked instead). Tắt (`_discord_roles(false)`), Ngắt
+  sealed back (never into a row that was removed meanwhile: it is revoked instead). An older app's Tắt, Ngắt
   kết nối and account deletion remove the row first, then push an empty connection and revoke the grant. A refresh
   Discord refuses (the member removed the app) turns the row off and tells the owner. Logs say `discord_roles` and the
   outcome only. The five metadata records are registered by `tools/discord/role_metadata.mjs` on the
