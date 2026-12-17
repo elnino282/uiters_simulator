@@ -216,7 +216,8 @@ leave Cloudflare Workers untouched.
    bypass these exact routes, as do `/ws`, Discord callbacks, health checks and game files.
 3. Check the two entry URLs while healthy. A GET should load the usual game. To test failures safely, use a
    staging host with the same routes and an origin returning 502. Expect HTTP 503, `Cache-Control: no-store`,
-   and a usable retry button in both orientations. Restore the origin and press **Thử lại** on a match link.
+   and the maintenance message. On a phone, portrait should show only the rotate prompt. Turn to landscape
+   to see the dialogue and retry button. Restore the origin and press **Thử lại** on a match link.
    The reload should keep the fragment. Separately, block the versioned JS, WASM or PCK request in browser
    developer tools on a staging release and check the download failure message. Unblock it before retrying.
 4. To disable the fallback, remove the two Worker routes in Cloudflare and keep the tunnel. To restore an

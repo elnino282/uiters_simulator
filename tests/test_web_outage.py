@@ -9,6 +9,15 @@ from deploy.build_outage import ROOT, WEB, build_worker, embed_screen, outage_pa
 
 
 class OutageTests(unittest.TestCase):
+    def test_maintenance_copy_and_mobile_rotation(self):
+        page = outage_page()
+        self.assertIn("Máy chủ UITERS đang bảo trì</span><br>Bạn vui lòng thông cảm nhé!", page)
+        shell = (WEB / "shell.html").read_text(encoding="utf-8")
+        portrait_rule = next(line for line in shell.splitlines() if line.startswith("@media (orientation: portrait)"))
+        self.assertIn(portrait_rule, page)
+        self.assertIn("Xoay ngang điện thoại", page)
+        self.assertIn("#outage .dialogue { display: none; }", page.split(portrait_rule)[1])
+
     def test_screen_is_self_contained(self):
         page = outage_page()
         self.assertEqual(page.count("data:image/png;base64,"), 2)

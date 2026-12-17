@@ -100,6 +100,8 @@ body {
 #outage button:focus-visible { outline: 3px solid var(--ink); outline-offset: -8px; }
 #outage button:active { transform: translateY(3px); background: #c49a6c; }
 
+#outage .rotate { display: none; }
+
 @media (max-width: 740px) {
 	#outage .dialogue {
 		grid-template-columns: 1fr;
@@ -126,8 +128,26 @@ body {
 	#outage h1 { font-size: 1.35em; }
 	#outage button { padding: .5em 1em; }
 }
+
+/* Match the phone orientation gate in shell.html, even when the VPS is unreachable. */
+@media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 720px) and (hover: none) {
+	#outage { align-items: center; padding: 20px; background: var(--ink); }
+	#outage .dialogue { display: none; }
+	#outage .rotate {
+		display: block;
+		background: var(--paper);
+		border: 4px solid var(--wood);
+		padding: 20px 24px;
+		text-align: center;
+	}
+	#outage h2 { margin: 0 0 8px; font-size: 20px; }
+}
 </style>
 <main id="outage">
+	<div class="rotate" role="status">
+		<h2>Xoay ngang điện thoại</h2>
+		<p>Xoay ngang điện thoại để chơi.</p>
+	</div>
 	<div class="dialogue">
 		<figure>
 			<img src="../assets/ui/login/ui_portrait_dau_dau_v01.png" width="88" height="88" alt="">
@@ -135,7 +155,7 @@ body {
 		</figure>
 		<div>
 			<h1>Chưa thể vào trường</h1>
-			<p><span id="outage-reason">Máy chủ UITERS chưa phản hồi.</span><br>Bạn thử lại sau một lát nhé!</p>
+			<p><span id="outage-reason">Máy chủ UITERS đang bảo trì</span><br>Bạn vui lòng thông cảm nhé!</p>
 		</div>
 		<button type="button" onclick="location.reload()">
 			<svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
