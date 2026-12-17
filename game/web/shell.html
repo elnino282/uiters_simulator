@@ -313,7 +313,15 @@ window.uitersOpening = (function () {
 			}
 		},
 		// The game cannot start: says why and offers to load the page again.
-		fail(message) {
+		fail(message, screen) {
+			if (screen && screen.firstElementChild) {
+				window.removeEventListener('resize', place);
+				screen.getElementById('outage-reason').textContent = message;
+				document.body.replaceChildren(screen);
+				document.title = 'Chưa thể vào trường · UITERS';
+				document.querySelector('#outage button').focus();
+				return;
+			}
 			showBar = false;
 			draw();
 			text.textContent = message;
@@ -451,24 +459,24 @@ window.uitersGoogle = (function () {
 	};
 })();
 		</script>
+		<template id="uiters-outage"><!-- UITERS_OUTAGE --></template>
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
-const engine = new Engine(GODOT_CONFIG);
 
 (function () {
-	function displayFailureNotice(err) {
+	function showLoadFailure(err) {
 		console.error(err);
-		let text = 'Game không khởi động được.';
-		if (err instanceof Error && err.message) {
-			text += ' (' + err.message + ')';
-		} else if (typeof err === 'string') {
-			text = err;
-		}
-		window.uitersOpening.fail(text);
+		// deploy/build.sh fills this template. Plain Web exports keep the simple reload notice.
+		window.uitersOpening.fail('Không tải được trò chơi.', document.getElementById('uiters-outage').content);
 	}
 
+	if (typeof Engine === 'undefined') {
+		showLoadFailure('Godot loader unavailable');
+		return;
+	}
+	const engine = new Engine(GODOT_CONFIG);
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
@@ -500,17 +508,16 @@ const engine = new Engine(GODOT_CONFIG);
 				console.error('Error while registering service worker:', err);
 			});
 		} else {
-			displayFailureNotice('Trình duyệt này thiếu tính năng cần để chạy game: ' + missing.join(', ')
+			window.uitersOpening.fail('Trình duyệt này thiếu tính năng cần để chạy game: ' + missing.join(', ')
 				+ '. Hãy dùng bản mới của Chrome, Edge hoặc Firefox.');
 		}
 	} else {
-		engine.startGame({
-			'onProgress': function (current, total) {
-				window.uitersOpening.progress(current, total);
-			},
-		}).then(() => {
-			window.uitersOpening.settle();
-		}, displayFailureNotice);
+		// Godot 4.7.2's init() doesn't forward a failed WASM fetch to startGame().
+		// Wait for the headers here. startGame() reuses that same streaming response.
+		const base = GODOT_CONFIG.executable;
+		Engine.load(base, GODOT_CONFIG.fileSizes[base + '.wasm']).then(() => {
+			return engine.startGame({ onProgress: window.uitersOpening.progress });
+		}).then(window.uitersOpening.settle, showLoadFailure);
 	}
 }());
 		</script>
