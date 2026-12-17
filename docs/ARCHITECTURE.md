@@ -1002,6 +1002,14 @@ types in the engine (checked on a Web export: the cross-fade and a layer's volum
 playback plays neither. On Web, TitleScreen passes the prior press to the shell. Standalone shells wait for a key, click or touch. An empty entry plays nothing; the files
 needed and their credits are in `assets/audio/campus/README.md`.
 
+**Before Web startup (PD-117).** `deploy/build_outage.py` inlines the title background and login portrait in
+`game/web/outage.html`. The Cloudflare Worker can serve it on a failed game page request
+([DEPLOYMENT.md](DEPLOYMENT.md) §5). The hosted release embeds the same dialogue in an inert HTML template.
+If the loader is missing or the engine fetch or startup rejects, the shell replaces the loading and rotation
+overlays with that template. `Engine.load` exposes the WASM fetch error that Godot 4.7.2's `startGame` alone
+does not propagate. Unsupported browsers keep the feature-specific notice. After startup, `ConnectionWiring`
+owns connection failures (§9).
+
 **Boot splash (PD-071).** `scenes/boot/splash.tscn` (`BootSplash`) plays the logo, voice and music from
 `BootSplashConfig` (`data/boot/boot_splash.tres`). On the Web it continues the page's loading screen in
 `web/shell.html` and waits for a press ("Nhấn để bắt đầu") before sound. That press is also the title's Bắt đầu

@@ -198,6 +198,34 @@ The site is public at `https://uiters.vinci-048.tech`. The steps below rebuild t
 
 To go private again: remove `COMPOSE_PROFILES=public` from `.env` and re-activate (step 2).
 
+### Game entry during an outage (PD-117)
+
+The hosted release includes the retry dialogue for game download failures. Covering **first visits while the
+VPS or tunnel is down** also requires publishing the separate Worker. The VPS deploy and rollback scripts
+leave Cloudflare Workers untouched.
+
+1. From the repository root, run `python deploy/build_outage.py`. This builds `builds/outage/worker.mjs`
+   with both pictures embedded. It makes no network calls. Preview the layout by opening
+   [outage.html](../game/web/outage.html). Run `python -m unittest discover -s tests -p test_web_outage.py -v`
+   with Node.js 22+ on PATH to exercise the generated module against simulated origins.
+2. After approval for a public release, use an authenticated Wrangler CLI for the zone. Check
+   `wrangler deploy --dry-run --config deploy/wrangler.toml`, then publish with
+   `wrangler deploy --config deploy/wrangler.toml`. Rebuild and republish when the dialogue, images or Worker
+   change. Keep the existing Tunnel DNS record. The two [Worker routes](https://developers.cloudflare.com/workers/configuration/routing/routes/)
+   match HTTPS `/` and `/index.html` on the game host. A `#match=…` fragment stays in the browser. Query strings
+   bypass these exact routes, as do `/ws`, Discord callbacks, health checks and game files.
+3. Check the two entry URLs while healthy. A GET should load the usual game. To test failures safely, use a
+   staging host with the same routes and an origin returning 502. Expect HTTP 503, `Cache-Control: no-store`,
+   and a usable retry button in both orientations. Restore the origin and press **Thử lại** on a match link.
+   The reload should keep the fragment. Separately, block the versioned JS, WASM or PCK request in browser
+   developer tools on a staging release and check the download failure message. Unblock it before retrying.
+4. To disable the fallback, remove the two Worker routes in Cloudflare and keep the tunnel. To restore an
+   older screen, rebuild and publish the Worker from the previous approved revision.
+
+The Worker waits up to 10 seconds for origin headers. A failed fetch or 5xx response triggers the dialogue,
+except for Cloudflare challenges. A client that cannot reach Cloudflare at all can still see the browser's
+own error page. A running Web build with only the game server down uses the existing in-game connection screen.
+
 ## 6. Checks done
 
 - Containers healthy; `index.wasm` served as `application/wasm` with `Content-Encoding: br` (39.5 MB → 6.9 MB;
