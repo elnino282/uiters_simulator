@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chưa thể vào trường · UITERS</title>
+<style>
+body {
+	margin: 0;
+	background: #222034;
+	touch-action: auto;
+	overflow: auto;
+}
+
+#outage {
+	--ink: #222034;
+	--wood: #674c3b;
+	--paper: #eee5cf;
+	--gold: #e5ac69;
+	box-sizing: border-box;
+	min-height: 100vh;
+	min-height: 100dvh;
+	display: grid;
+	justify-items: center;
+	align-items: end;
+	padding: 88px 5vw max(5vh, 24px);
+	background: url("../assets/ui/title/ui_title_flag_yard_v01.png") center bottom / cover;
+	box-shadow: inset 0 0 0 100vmax #22203433;
+	image-rendering: pixelated;
+	color: var(--ink);
+	font: 500 clamp(16px, 1.4vw, 21px)/1.5 "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+#outage .dialogue {
+	position: relative;
+	box-sizing: border-box;
+	width: min(100%, 39em);
+	display: grid;
+	grid-template-columns: 7em 1fr auto;
+	align-items: center;
+	gap: 1.4em;
+	padding: 1em 1.5em 1em 1em;
+	background: var(--paper);
+	border: 5px solid var(--wood);
+	outline: 3px solid var(--ink);
+	box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 6px #dfbf8a,
+		0 6px var(--wood), 0 9px var(--ink);
+}
+
+#outage figure {
+	position: relative;
+	margin: -3em 0 0;
+	text-align: center;
+	border: 3px solid var(--ink);
+	box-shadow: 0 3px var(--wood);
+}
+
+#outage img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+#outage figcaption {
+	border-top: 3px solid var(--ink);
+	background: var(--gold);
+	font-weight: 700;
+	padding: 2px 4px;
+	box-shadow: inset 0 3px #dfbf8a;
+}
+
+#outage h1 {
+	font-size: 1.65em;
+	line-height: 1.25;
+	margin: 0 0 .25em;
+}
+
+#outage p {
+	color: #3f3f55;
+	margin: 0;
+	text-wrap: balance;
+}
+
+#outage button {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: .6em;
+	min-height: 48px;
+	padding: .55em 1.4em;
+	background: #dfbf8a;
+	border: 3px solid var(--ink);
+	box-shadow: inset 0 4px var(--paper), inset 0 -5px #c49a6c, 0 4px var(--wood), 0 7px var(--ink);
+	color: var(--ink);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+#outage button:hover { background: var(--gold); }
+#outage button:focus-visible { outline: 3px solid var(--ink); outline-offset: -8px; }
+#outage button:active { transform: translateY(3px); background: #c49a6c; }
+
+@media (max-width: 740px) {
+	#outage .dialogue {
+		grid-template-columns: 1fr;
+		width: min(100%, 25em);
+		text-align: center;
+		padding: 1.5em;
+		gap: 1.2em;
+	}
+
+	#outage figure { width: 7em; margin: -6em auto 0; }
+	#outage h1 { font-size: clamp(19px, 6vw, 26px); }
+}
+
+@media (min-width: 540px) and (max-height: 520px) {
+	#outage { padding: 48px 3vw 20px; font-size: 14px; }
+	#outage .dialogue {
+		grid-template-columns: 6em 1fr auto;
+		width: min(100%, 40em);
+		text-align: left;
+		padding: 1em;
+		gap: 1em;
+	}
+	#outage figure { width: auto; margin: -3em 0 0; }
+	#outage h1 { font-size: 1.35em; }
+	#outage button { padding: .5em 1em; }
+}
+</style>
+<main id="outage">
+	<div class="dialogue">
+		<figure>
+			<img src="../assets/ui/login/ui_portrait_dau_dau_v01.png" width="88" height="88" alt="">
+			<figcaption>Đậu Đậu</figcaption>
+		</figure>
+		<div>
+			<h1>Chưa thể vào trường</h1>
+			<p>Máy chủ UITERS chưa phản hồi.<br>Bạn thử lại sau một lát nhé!</p>
+		</div>
+		<button type="button" onclick="location.reload()">
+			<svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+				<path d="M5 1H11V2H13V4H14V1H16V8H9V6H12V4H10V3H6V4H4V6H3V10H4V12H6V13H10V12H12V10H14V13H12V14H11V15H5V14H3V12H2V10H1V6H2V4H3V2H5Z"/>
+			</svg>
+			Thử lại
+		</button>
+	</div>
+</main>
+</html>
