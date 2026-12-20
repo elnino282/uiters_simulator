@@ -63,12 +63,12 @@ centered = false
 metadata/note = "Floors, wall faces and tops, ledges, the courtyard and its trees, the stair flights: everything the player never passes in front of (toa_c_f1_ground_v01)."
 
 [node name="StreetBThreshold" type="Sprite2D" parent="Ground"]
-position = Vector2(1576, 352)
+position = Vector2(1576, 339)
 texture = ExtResource("6_ground")
 centered = false
 region_enabled = true
-region_rect = Rect2(72, 352, 48, 16)
-metadata/note = "Use the matching open threshold from tower C over the locked gate in the floor artwork."
+region_rect = Rect2(72, 339, 48, 29)
+metadata/note = "Reuse tower C's exit mat and open threshold over the locked gate in the floor artwork."
 
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 2
