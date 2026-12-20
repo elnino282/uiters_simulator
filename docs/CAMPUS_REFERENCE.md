@@ -595,6 +595,8 @@ brand lettering is left out. `loc_cafe_voi` has `placement_verified = false`.
 - In the game (v02, 2026-11-08, PD-026): `World/ToaC` in `main.tscn` replaces the draft. Location `loc_toa_c_door` (in
   front of the lobby's west opening) has `placement_verified = false`. The notice board, lamps, benches and bins are
   game choices; v02 moved the board, a lamp and the terrace-side benches so they do not block the walkway or the door.
+  The two shrub beds beside Tòa E's spiral stair (`World/ToaC/ShrubBed0` and `ShrubBed1`) are hidden in the game.
+  Their collision shapes remain active.
 - CLC classroom (interior, 2026-11-22, for the classroom minigame in [CLASSROOM.md](CLASSROOM.md) section 3): two
   owner screenshots of the UIT Tour 360 scene "Phòng học CLC nhà C", plus the same scene viewed in every direction in a
   browser on 2026-11-22. It is described in words only; nothing was downloaded, copied or traced. Seen:

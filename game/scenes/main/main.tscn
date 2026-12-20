@@ -1933,9 +1933,11 @@ position = Vector2(-207, -1840)
 position = Vector2(-326, -1976)
 
 [node name="ShrubBed0" parent="World/ToaC" instance=ExtResource("27_shrub_bed")]
+visible = false
 position = Vector2(179, -1491)
 
 [node name="ShrubBed1" parent="World/ToaC" instance=ExtResource("27_shrub_bed")]
+visible = false
 position = Vector2(135, -1532)
 
 [node name="StreetLamp0" parent="World/ToaC" instance=ExtResource("33_lamp")]
