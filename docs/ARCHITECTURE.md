@@ -172,7 +172,10 @@ and opens the minigame of the target's `court` (Chơi bida, Chơi bóng bàn: ta
 quest's student-card objective the shell asks `GameplayRoot.allow_student_activity` before entering another level,
 opening a minigame or a `QuickTravel` move; the objective's own level and the campus stay open. A refused request shows
 `HUD/StudentCardReminder` (an `InviteCard` with a single Đóng button) under the quest HUD while the quest pointer keeps
-guiding the player. Photo mode, the bag and the album screens
+guiding the player. For temporary campus review, `GameShell._on_offline_started()` opens Gate A, unlocks the map
+and marks orientation complete in memory when the desktop editor runs with a window. It grants no items and sends
+no quest events. Exported builds keep the normal gate and card rules.
+Photo mode, the bag and the album screens
 (`PhotoView`, `BagScreen`, `JournalScreen`, `AlbumWiring`) still exist with their tests but are not wired into the
 shell.
 

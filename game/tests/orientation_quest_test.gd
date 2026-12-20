@@ -23,6 +23,7 @@ var toast: Toast
 
 func run_tests() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	await _test_campus_preview()
 	game = (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
 	root.add_child(game)
@@ -39,6 +40,34 @@ func run_tests() -> void:
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _test_campus_preview() -> void:
+	var preview := (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	preview.settings_path = TEST_SETTINGS
+	preview.preview_campus = true
+	root.add_child(preview)
+	await ticks(3)
+	var play := preview.gameplay
+	var campus := preview.level_host.facade()
+	check(not campus.gate.barrier.is_open() and campus.campus_map.locked, "Preview waits for the offline choice")
+	var events := record(play.quest_event)
+	preview.connection_screen.offline_requested.emit()
+	await ticks(2)
+	check(preview.net.offline and campus.gate.barrier.is_open(), "Offline preview opens Gate A")
+	check(not campus.campus_map.locked and play.objective_pointer.target == null, "Preview unlocks the map without a quest arrow")
+	check(not play.state.has_student_card and events.is_empty(), "Preview grants no card and reports no quest progress")
+	for door in campus.exits:
+		check(play.allow_student_activity(door.target_level), "Preview allows %s" % door.name)
+	var entrance := campus.exit_to(&"level_toa_c_f1")
+	entrance.interact(campus.player)
+	await ticks(4)
+	check_eq(preview.level_host.facade().level_id, &"level_toa_c_f1", "The Tòa C door works without a card")
+	check(preview.travel(&"pool"), "Đi nhanh can reach Tòa A floor 2 without a card")
+	await ticks(4)
+	check_eq(preview.level_host.facade().level_id, &"level_toa_a_f2", "Arrived upstairs")
+	preview.queue_free()
+	await ticks(2)
 
 
 func _test_data() -> void:

@@ -100,6 +100,7 @@ từ `display_name` của level) để hẹn bạn đúng tầng. Tòa nhà mở
 
 Các bãi cỏ bốn phía có hàng cây viền cách nhau khoảng 64 px và vùng chặn liên tục. Cây bên trong mọc thành cụm so le.
 Hai hàng cây dọc lối vào Tòa A thẳng hàng, chừa khoảng trống quanh ghế. Xem [hướng dẫn chơi thử](LANDSCAPE_PLAYTEST.md).
+Godot có [chế độ đi tự do tạm thời](PLAYTEST.md#kiểm-tra-nhanh-khuôn-viên-trong-godot) để kiểm tra giao diện ngoại tuyến.
 
 **Tòa B.** Sân khấu mini trước Tòa B theo mặt bằng mô hình campus: vòng đi bộ, dải bậc cong nối vào chân tòa nhà,
 9 ghế đá ngồi được. Khi đi sau khối Tòa B, game mở ô sáng nhỏ viền dither quanh nhân vật (PD-073). Hai cửa vào tầng G

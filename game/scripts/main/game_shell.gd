@@ -116,6 +116,8 @@ var _spread_pending := false
 var _last_room: String = ""
 var _match_link := ""
 var _waiting_for_card := false
+## Temporary campus review. Headless runs keep the normal offline onboarding unless explicitly testing the preview.
+var preview_campus: bool = DisplayServer.get_name() != "headless"
 
 
 func _ready() -> void:
@@ -544,6 +546,15 @@ func _on_left_room() -> void:
 ## Xem thử trường (ConnectionScreen): the room panel says the game is offline and that nothing is saved.
 func _on_offline_started() -> void:
 	_stop_waiting_for_menu()
+	if OS.has_feature("editor") and preview_campus and net.offline and gameplay.gate != null:
+		# Skip the tutorial in this offline session without issuing rewards or sending quest events.
+		var orientation: QuestDefinition = preload("res://data/quests/quest_orientation_day.tres")
+		gameplay.state.quest_status[orientation.quest_id] = GameState.QuestStatus.COMPLETED
+		gameplay.state.quest_step[orientation.quest_id] = orientation.objectives.size()
+		gameplay.state.set_flag(&"map_unlocked")
+		gameplay.quest_hud.show_current()
+		gameplay.guidance.refresh()
+		gameplay.gate.barrier.open()
 	minigames.basketball.versus.went_offline()
 	minigames.badminton.went_offline()
 	minigames.pool.went_offline()
