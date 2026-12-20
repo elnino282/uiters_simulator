@@ -8740,6 +8740,18 @@ metadata/note = "Model marking beside Nhà ăn (materials B03_Apricot_Glow / J05
 [node name="SanCoGround" parent="." instance=ExtResource("111_san_co_ground")]
 position = Vector2(-16, -880)
 
+[node name="ToaCJunctionKerb" type="Polygon2D" parent="."]
+z_index = -48
+texture_filter = 1
+color = Color(0.60784316, 0.6117647, 0.5686275, 1)
+polygon = PackedVector2Array(-303, -2366.5, -269.5, -2402.5, -267.5, -2389.5, -265.5, -2369.5, -284.5, -2349)
+metadata/note = "Display only (PD-031). Join the small paving island to the Tòa C sidewalk beside the football pitch. World coordinates keep the paver joints aligned with Ground v02."
+
+[node name="Paving" type="Polygon2D" parent="ToaCJunctionKerb"]
+texture_repeat = 2
+texture = ExtResource("54_paver_trim")
+polygon = PackedVector2Array(-303, -2364, -271, -2398, -269.5, -2389, -267.5, -2369, -265, -2362, -284.5, -2343)
+
 [node name="FootballPitchGround" parent="." instance=ExtResource("109_football_pitch")]
 position = Vector2(118.2, -2268)
 rotation = 0.7620135
