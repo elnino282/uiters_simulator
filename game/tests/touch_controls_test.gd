@@ -202,6 +202,7 @@ func _test_shell_integration() -> void:
 	(game.wardrobe_screen.get_node("%Close") as Button).pressed.emit()
 	await ticks(1)
 	check(not game.wardrobe_screen.visible, "WardrobeScreen Close button closes Wardrobe")
+	await _test_tower_b_exit(game)
 	await _tap_seat(game, "campus/Benches_Item_003.1")
 	game.level_host.enter(&"level_toa_a", &"entrance")
 	await ticks(4)
@@ -224,10 +225,64 @@ func _test_shell_integration() -> void:
 	await ticks(1)
 
 
+## Enter at the paved side by Tòa E and tap the exit at the camera's lower-right limit.
+func _test_tower_b_exit(game: GameShell) -> void:
+	game.apply_safe_area({})
+	var hud := game.touch_hud
+	var button := hud.get_node("%InteractBtn") as TouchActionButton
+	var chat := hud.get_node("%ChatBtn") as Control
+	var home := button.get_global_rect()
+	var keys_right := game.key_hints.offset_right
+	var campus := game.level_host.facade()
+	campus.player.global_position = Vector2(317, -1454)
+	await ticks(6)
+	var prompt := game.gameplay.prompt
+	check(prompt.is_visible_in_tree() and prompt.text.contains("Vào Tòa C"), "The side door offers entry from the pavement")
+	await tap_action(&"interact")
+	await ticks(6)
+	var floor := game.level_host.facade()
+	check_eq(floor.level_id, &"level_toa_c_f1", "Interact enters Tòa C")
+	if floor.level_id != &"level_toa_c_f1":
+		return
+	check(floor.detector.focus == null, "Arrival triggers neither the stair nor the street door")
+	var shifted := button.get_global_rect()
+	check(shifted.end.x < home.position.x and shifted.size == home.size, "The full-size action button moves before the exit gains focus")
+	check(game.key_hints.offset_right < keys_right, "The desktop key strip also clears the doorway")
+	floor.player.global_position = Vector2(1450, 320)
+	await ticks(5)
+	check_eq(button.get_global_rect(), home, "Leaving the corner restores the buttons")
+	check_eq(game.key_hints.offset_right, keys_right, "The desktop strip returns to the corner")
+	floor.player.global_position = Vector2(1598, 280)
+	await ticks(5)
+	check(button.label_text == "Lên" and button.get_global_rect() == shifted, "The stair keeps its own action")
+	floor.player.global_position = Vector2(1600, 336)
+	await ticks(8)
+	hud.configure(true, true, true)
+	check(floor.detector.focus == floor.corner_exit and button.label_text == "Ra", "The action changes to Ra at the street door")
+	var feet := floor.player.get_global_transform_with_canvas().origin
+	var player_rect := Rect2(feet - Vector2(8, 24), Vector2(16, 32))
+	var hit := prompt.get_global_transform_with_canvas() * prompt.touch_hit_rect()
+	check(prompt.is_visible_in_tree() and prompt.text.contains("Ra ngoài") and not hit.intersects(player_rect), "The exit prompt clears the player")
+	for control: Control in [button, chat]:
+		var rect := control.get_global_rect()
+		check(not rect.intersects(player_rect) and not rect.intersects(hit) and not rect.has_point(floor.corner_exit.get_global_transform_with_canvas().origin), "The exit, prompt and player stay clear of " + control.name)
+	var tap := button.get_global_rect().get_center()
+	for down in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = tap
+		event.pressed = down
+		root.push_input(event, true)
+		await ticks(2)
+	check(game.level_host.facade() == campus and campus.player.global_position == campus.spawn_point(&"toa_c_tower_b_door").global_position, "A tap returns to the matching campus door")
+	check(button.get_global_rect() == home and not button.is_pressed(), "Switching levels restores the button and releases the tap")
+
+
 func _tap_seat(game: GameShell, id: String) -> void:
 	var facade := game.level_host.facade()
 	var point := NetServer.BENCHES.position_of(facade.bench_seats.level, id)
 	facade.player.global_position = point + BenchPlaces.stand_offset(id)
+	# The previous doorway can leave the player facing the adjacent seat.
+	facade.player.face_toward(point)
 	await ticks(10)
 	var prompt := game.gameplay.prompt
 	check(prompt.is_visible_in_tree() and prompt.text.contains("Ngồi") and prompt.touch_enabled, "Touch prompt at " + id)

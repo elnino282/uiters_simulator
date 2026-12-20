@@ -160,7 +160,7 @@ func _place() -> void:
 	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		return
 	var height := maxf(target_height, _target.marker_height - MARKER_GAP)
-	var top_on_canvas: Vector2 = _target.get_global_transform_with_canvas() * Vector2(0, -height)
+	var top_on_canvas: Vector2 = _target.get_global_transform_with_canvas() * (_target.prompt_offset + Vector2(0, -height))
 	var top: Vector2 = get_transform() * get_global_transform_with_canvas().affine_inverse() * top_on_canvas
 	var area := get_parent_area_size()
 	var place := Vector2(

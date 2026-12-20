@@ -10,6 +10,8 @@ const QUEST_GAP := 4.0
 const SELF_NAME := "Bạn"
 ## The key hints show how to move until the player has walked this far in the session (ONB-01).
 const MOVE_HINT_DISTANCE := 32.0
+## Space for the corner exit, its prompt and a player approaching from the corridor.
+const EXIT_CLEARANCE := 144.0
 
 var gameplay: GameplayRoot
 var online: OnlineScreensWiring
@@ -41,6 +43,7 @@ var _quest_top: float = 0.0
 ## How far the player has walked this session, until MOVE_HINT_DISTANCE.
 var _walked: float = 0.0
 var _chat_holds_menu: bool = false
+var _corner_links := LevelLinks.new()
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 
 
@@ -104,11 +107,31 @@ func refresh_invite_badge() -> void:
 func bind_level(facade: LevelFacade) -> void:
 	if facade.player != null and _walked < MOVE_HINT_DISTANCE and not facade.player.motion_updated.is_connected(_on_player_motion):
 		facade.player.motion_updated.connect(_on_player_motion)
+	_corner_links.clear()
+	var corner := facade.corner_exit
+	var sensor := facade.hint_sensor
+	_clear_exit_corner(corner != null and sensor != null and sensor.nearby().has(corner))
+	if corner != null and sensor != null:
+		_corner_links.link(sensor.target_entered, _on_corner_range.bind(corner, true))
+		_corner_links.link(sensor.target_exited, _on_corner_range.bind(corner, false))
 	if touch_hud == null:
 		return
 	if facade.detector != null and not facade.detector.focus_changed.is_connected(on_detector_focus_changed):
 		facade.detector.focus_changed.connect(on_detector_focus_changed)
 	on_detector_focus_changed(facade.detector.focus if facade.detector != null else null)
+
+
+func _on_corner_range(target: Interactable, corner: LevelExit, nearby: bool) -> void:
+	if target == corner:
+		_clear_exit_corner(nearby)
+
+
+## Move the controls at hint range so they stay put while the player chooses an action.
+func _clear_exit_corner(nearby: bool) -> void:
+	var inset := {"right": EXIT_CLEARANCE if nearby else 0.0}
+	MobilePlatform.apply_anchored_safe_area(key_hints, inset, -1, 0)
+	if touch_hud != null:
+		MobilePlatform.apply_anchored_safe_area(touch_hud.right_buttons, inset, -1, 0)
 
 
 ## Counts the distance actually walked (a spawn step aside does not count); far enough, the move hint goes.

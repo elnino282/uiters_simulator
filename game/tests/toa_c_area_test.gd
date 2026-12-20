@@ -200,15 +200,16 @@ func _test_paths_are_clear() -> void:
 	check(player.test_move(Transform2D(0, wing), -FRONT_NORMAL * 24.0), "The north wing wall still blocks entry")
 
 
-## The café door at the east stair tower and the back door behind the lobby (owner, chat 2026-12-05).
+## Both tower doors and the back door behind the lobby.
 func _test_side_doors() -> void:
 	var space := main.get_world_2d().direct_space_state
 	var facade := main.get_node("LevelFacade") as LevelFacade
 	var east_tower := Vector2(-335.6, -2170.0)   # building_c_geometry_v01 stair_towers[2], the café end
 	var cafe := Vector2(-492, -2278)               # CafeVoiDoor, the Canteen's location trigger
 	var back_opening := Vector2(-87.9, -2079.9)    # uit_building_c_landmarks_v01 south_exit
-	var reached := _flood(space, facade.spawn_point(&"toa_c_door").global_position, Rect2(-720, -2520, 1000, 660))
+	var reached := _flood(space, facade.spawn_point(&"toa_c_door").global_position, Rect2(-720, -2520, 1200, 1200))
 	for way: Array in [["ToaCCafeDoor", &"street_c", &"toa_c_cafe_door", east_tower, "the café door at the east tower"],
+			["ToaCTowerBDoor", &"street_b", &"toa_c_tower_b_door", Vector2(317, -1454), "the side entrance by Tòa E"],
 			["ToaCBackDoor", &"torii", &"toa_c_back_door", back_opening, "the back door behind the lobby"]]:
 		var door := main.get_node("World/" + way[0]) as LevelExit
 		check(door != null and facade.exits.has(door), "%s is a campus door" % way[4])

@@ -8818,6 +8818,16 @@ target_spawn = &"torii"
 leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
 metadata/placement = "owner (chat 2026-12-05): the torii at the back of the Tòa C lobby can be entered from the football pitch side; the door stands outside the lobby's south face at the south_exit landmark (uit_building_c_landmarks_v01, hidden from the camera; PD-073 cuts the building open over the player). Leads under the torii on T1. The exact spot is game-only (the nearest walkable point outside the footprint collision)."
 
+[node name="ToaCTowerBDoor" parent="World" instance=ExtResource("104_level_exit")]
+position = Vector2(316, -1453)
+subject_id = &"door_toa_c_tower_b"
+prompt = "Vào Tòa C"
+marker_height = 36.0
+target_level = &"level_toa_c_f1"
+target_spawn = &"street_b"
+leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
+metadata/placement = "Game-only: the paved side of Tòa C near Tòa E, paired with the street door at stair B on floor 1 (owner screenshots)."
+
 [node name="ToaBFrontDoor" parent="World" instance=ExtResource("104_level_exit")]
 position = Vector2(-849, -1444)
 subject_id = &"door_toa_b_front"
@@ -8969,6 +8979,10 @@ metadata/facing = Vector2(-1, 0)
 position = Vector2(-58, -2112)
 metadata/facing = Vector2(0, -1)
 
+[node name="toa_c_tower_b_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(300, -1437)
+metadata/facing = Vector2(-1, 1)
+
 [node name="toa_b_door" type="Marker2D" parent="World/Spawns"]
 position = Vector2(-849, -1410)
 metadata/facing = Vector2(0, 1)
@@ -9007,7 +9021,7 @@ campus_map = NodePath("../HUD/CampusMap")
 net_lobby = NodePath("../World/NetLobby")
 readable_signs = [NodePath("../World/GateA/StoneSignReader"), NodePath("../World/Landscape/Parking/Gate1/Sign/Reader")]
 spawns = NodePath("../World/Spawns")
-exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor"), NodePath("../World/ToaBFrontDoor"), NodePath("../World/ToaBBackDoor"), NodePath("../World/ToaABackDoor")]
+exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor"), NodePath("../World/ToaBFrontDoor"), NodePath("../World/ToaBBackDoor"), NodePath("../World/ToaABackDoor"), NodePath("../World/ToaCTowerBDoor")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/BasketballCourts/Court3"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1"), NodePath("../World/BadmintonCourts/Court2")]
 play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1")]
