@@ -190,10 +190,14 @@ func _test_paths_are_clear() -> void:
 	_walk([door + FRONT_NORMAL * 36.0, door], "lobby entrance")
 	# from the east part of the forecourt, past the front of the stair tower
 	_walk([door + FRONT_NORMAL * 40.0 + LONG_AXIS * 70.0, door + FRONT_NORMAL * 40.0, door], "lobby entrance from the east")
-	# along the walkway from the north wing to the entrance
-	# Known limit (PD-026 keeps the generated collision): the Phase 01 footprint has a thin wall spike where the north
-	# wing meets the lobby (u ~1427, about 60 px out of the face), so the walkway along the wing does not lead straight
-	# to the opening; players come in from the forecourt side, as checked above.
+	# The north wing meets the lobby beside Bin0. Use the player's foot collider in the narrow gap.
+	var player := main.get_node("World/Player") as CharacterBody2D
+	var wing := Vector2(-164, -1830)
+	var corner := Vector2(-207, -1873)
+	check(not player.test_move(Transform2D(0, wing), corner - wing), "Walk past the bin towards the lobby")
+	check(not player.test_move(Transform2D(0, corner), wing - corner), "Walk back along the north wing")
+	_walk([corner, door], "lobby entrance from the north wing")
+	check(player.test_move(Transform2D(0, wing), -FRONT_NORMAL * 24.0), "The north wing wall still blocks entry")
 
 
 ## The café door at the east stair tower and the back door behind the lobby (owner, chat 2026-12-05).
