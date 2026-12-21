@@ -29,6 +29,7 @@ func run_tests() -> void:
 	main = scene as Node2D
 	_test_nodes()
 	_test_props()
+	_test_diagonal_bed()
 	_test_roof_edges()
 	_test_walkable()
 	await _test_fade()
@@ -93,13 +94,33 @@ func _test_props() -> void:
 			check(box.size.x <= 4.0 and box.size.y <= 4.0, "%s has a small footprint at its foot (%s)" % [name, box.size])
 		if name.begins_with("Post"):
 			posts += 1
-		var sprite := body.get_node_or_null("Sprite2D") as Sprite2D
-		if sprite == null:
+		var sprites := body.find_children("*", "Sprite2D", false, false)
+		if sprites.is_empty():
 			hidden += 1
-		else:
+		for sprite: Sprite2D in sprites:
 			check_eq(sprite.texture.resource_path, PROPS_TEX, "%s uses the props atlas" % name)
 	check_eq(posts, 20, "20 canopy posts (2 rows x 10)")
 	check(hidden > 0, "Parts hidden behind Tòa E keep their collision without a sprite")
+
+
+## The diagonal bed beside the two umbrellas must sort locally on both sides of the wall.
+func _test_diagonal_bed() -> void:
+	var bed := _link().get_node("Bed1") as StaticBody2D
+	check(bed.y_sort_enabled and bed.z_index == 0, "The planter sorts with the player along its length")
+	var strips := bed.find_children("*", "Sprite2D", false, false)
+	for strip: Sprite2D in strips:
+		check_eq(strip.position + strip.offset - strip.region_rect.position, Vector2(-374, -141), "The planter keeps its original atlas alignment")
+	var behind := Vector2(-487, -1504)
+	for point: Vector2 in [Vector2(-546, -1540), Vector2(-533, -1522), Vector2(-483, -1474), Vector2(-438, -1431), behind]:
+		var actor := Rect2(point + Vector2(-8, -24), Vector2(16, 32))
+		var overlaps := false
+		for strip: Sprite2D in strips:
+			if not actor.intersects(strip.global_transform * strip.get_rect()):
+				continue
+			overlaps = true
+			var in_front := strip.global_position.y < point.y
+			check(strip.z_index == 0 and in_front == (point != behind), "Correct planter depth for a player at %s beside %s" % [point, strip.name])
+		check(overlaps, "The player overlaps the planter at %s" % point)
 
 
 func _test_roof_edges() -> void:
