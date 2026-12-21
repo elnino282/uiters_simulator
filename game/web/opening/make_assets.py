@@ -5,6 +5,7 @@ The emblem is kept on white for the project icon and centered within the Android
 Run from the repository root:
     .venv/bin/python game/web/opening/make_assets.py
     .venv/bin/python game/web/opening/make_assets.py --android
+    .venv/bin/python game/web/opening/make_assets.py --web
 """
 
 import argparse
@@ -25,6 +26,12 @@ ANDROID_BACKGROUND = ICON.with_name("app_icon_uit_android_background_v01.png")
 ADAPTIVE_SIZE = 432
 # The whole emblem fits inside the 264 px circular safe zone, even at its corners.
 ADAPTIVE_MARK_WIDTH = 204
+WEB_ICON_192 = ICON.with_name("app_icon_uit_web_192_v01.png")
+WEB_ICON_512 = ICON.with_name("app_icon_uit_web_512_v01.png")
+WEB_ICON_MASKABLE = ICON.with_name("app_icon_uit_web_maskable_512_v01.png")
+WEB_SIZE = 512
+# A maskable icon is safe inside a circle 80 % of its side (410 px): at this width the emblem's corners are inside it.
+WEB_MASKABLE_MARK_WIDTH = 300
 # The emblem (orbit and lotus) in the logo file, without the word UIT under it: rows and columns measured on the file.
 EMBLEM_BOX = (61, 44, 657, 525)
 WHITE = (255, 255, 255, 255)
@@ -48,10 +55,9 @@ def emblem() -> Image.Image:
     return Image.fromarray(rgba, "RGBA").crop(EMBLEM_BOX)
 
 
-def app_icon() -> Image.Image:
+def app_icon(size: int = 256, margin: int = 20) -> Image.Image:
     """The game's icon (window, taskbar, browser tab): the school's emblem alone on white, no frame and no word
     (owner, 2026-11-25; v01 was the whole logo on the UI's paper colour with an ink border)."""
-    size, margin = 256, 20
     mark = emblem()
     scale = (size - 2 * margin) / max(mark.size)
     mark = mark.resize((round(mark.size[0] * scale), round(mark.size[1] * scale)), Image.LANCZOS)
@@ -79,12 +85,31 @@ def adaptive_icons() -> tuple[Image.Image, Image.Image]:
     return foreground, background
 
 
+def web_icons() -> list[tuple[Path, Image.Image]]:
+    """The icons web/manifest.webmanifest names (a phone's home screen): the app icon at 192 and 512, and a
+    512 whose emblem stays inside the middle circle a launcher may cut the icon to (a "maskable" icon)."""
+    maskable = Image.new("RGBA", (WEB_SIZE, WEB_SIZE), WHITE)
+    mark = emblem()
+    mark = mark.crop(mark.getchannel("A").getbbox())
+    mark = mark.resize((WEB_MASKABLE_MARK_WIDTH, round(mark.height * WEB_MASKABLE_MARK_WIDTH / mark.width)), Image.LANCZOS)
+    maskable.alpha_composite(mark, ((WEB_SIZE - mark.width) // 2, (WEB_SIZE - mark.height) // 2))
+    return [
+        (WEB_ICON_192, app_icon(192, 15)),
+        (WEB_ICON_512, app_icon(WEB_SIZE, 40)),
+        (WEB_ICON_MASKABLE, maskable.convert("RGB")),
+    ]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--android", action="store_true", help="build the Android launcher layers")
+    parser.add_argument("--web", action="store_true", help="build the icons of the Web app manifest")
     args = parser.parse_args()
     ICON.parent.mkdir(parents=True, exist_ok=True)
-    outputs = zip((ANDROID_FOREGROUND, ANDROID_BACKGROUND), adaptive_icons()) if args.android else [(ICON, app_icon())]
+    if args.web:
+        outputs = web_icons()
+    else:
+        outputs = zip((ANDROID_FOREGROUND, ANDROID_BACKGROUND), adaptive_icons()) if args.android else [(ICON, app_icon())]
     for path, image in outputs:
         image.save(path, optimize=True)
         print(f"wrote {path.relative_to(ROOT)}")

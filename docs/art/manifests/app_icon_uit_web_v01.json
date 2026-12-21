@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "asset_id": "app_icon_uit_web_v01",
+  "kind": "ui",
+  "status": "review",
+  "description": "Home-screen icons of the Web build at 512x512, named by game/web/manifest.webmanifest: the app icon (the UIT emblem on white) and a maskable icon whose emblem stays inside the circle a phone's launcher may cut the icon to. The 192x192 size is app_icon_uit_web_192_v01.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 512,
+    "height": 512,
+    "frame_width": 512,
+    "frame_height": 512
+  },
+  "campus_verified": false,
+  "provenance": "Built by game/web/opening/make_assets.py --web on 2026-12-22 from the same owner-provided source and emblem crop as app_icon_uit_v02, at other sizes. Nothing is redrawn. In the maskable icon the emblem is 300 px wide, so its furthest pixel is 174 px from the centre (the safe circle has a radius of 205 px). Not pixel art: the phone shows an icon at its own size. White is outside upl_core_v1 on the owner's choice for app_icon_uit_v02.",
+  "rights": "The UIT logo belongs to the University of Information Technology; the owner asked for it as the game's icon on 2026-11-25. A student project, not an official product of the university.",
+  "reviewer": "Not reviewed yet. The emblem and the white ground are the ones the project owner approved for app_icon_uit_v02; these sizes wait for the owner's look on a phone's home screen.",
+  "files": [
+    {
+      "path": "game/assets/ui/icon/app_icon_uit_web_512_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 512,
+        "height": 512,
+        "frame_width": 512,
+        "frame_height": 512
+      },
+      "transparency": false
+    },
+    {
+      "path": "game/assets/ui/icon/app_icon_uit_web_maskable_512_v01.png",
+      "role": "production",
+      "dimensions": {
+        "width": 512,
+        "height": 512,
+        "frame_width": 512,
+        "frame_height": 512
+      },
+      "transparency": false
+    }
+  ],
+  "depends_on": ["app_icon_uit_v02"],
+  "integration": []
+}

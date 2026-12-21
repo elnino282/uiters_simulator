@@ -959,7 +959,21 @@ and draw live captions on their own action button textures. Football selects the
 player's super is unavailable. `ShootoutScreen`
 handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44
 (and the Luyện tập `ArcadeHint` to 44 px high) on touch, `PianoResult` and `ShootoutResult` handle `&"pause"` Back, and `ClassroomScreen` adapts layout and safe area too. `ShellHudWiring` switches the shell's views and calls `PianoWiring.sync_touch()`. `web/shell.html`
-asks a phone held upright to rotate.
+asks a phone held upright to rotate; its card has a **Chơi toàn màn hình** button where the browser can go fullscreen (a
+phone with its rotation locked) and a hint about the rotation lock on an iPhone.
+
+**The page on a phone (`web/shell.html`).** The page under the game does not scroll, bounce or pull to refresh, and the
+canvas takes no long-press menu, pinch or double-tap zoom; the page's own layers (Google's button, the rotate card, the
+outage screen) keep the browser's defaults. `window.uitersScreen` owns fullscreen: `enter()`/`exit()` put the **whole
+page** in fullscreen (not the canvas, as the engine's own fullscreen does, which would hide the HTML drawn over it) and
+lock it to landscape while it lasts; `canFullscreen()`, `isFullscreen()`, `isStandalone()` (opened from the home
+screen), `isIOS()` (an iPad too, which calls itself a Mac), `isMobile()` and `onChange(listener)` report the state. On a
+phone the first touch that ends on the running game (the press on the logo) enters fullscreen, because a browser grants
+it only inside the event of a gesture; `localStorage['uiters.fullscreen'] = 'off'` turns that off. Fullscreen taken by
+another window (Google's popup) comes back at the next touch; fullscreen the player left stays off until the page is
+opened again. The same touch asks for a screen wake lock, asked again when the tab comes back. `manifest.webmanifest`
+(name, landscape, fullscreen, three icons) lets a phone add the game to its home screen; there is no service worker,
+so the game still needs the network. `tests/web_screen.mjs` runs this script in a simulated browser.
 
 Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_test`, `toast_test`, `pixel_scale_test`,
 `game_menu_test`, `touch_controls_test`, `touch_ui_conversion_test`, `android_platform_test`.
