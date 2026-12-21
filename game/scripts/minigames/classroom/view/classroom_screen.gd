@@ -50,6 +50,10 @@ var _page: int = 0
 var _face: StringName = &""
 ## The clock's colour outside the last 3 seconds: paper on the stage, ink on a card.
 var _clock_ink: Color = PAPER
+## The answer this watcher voted for in the poll under way (-1: none), so its tile shows it.
+var _vote: int = -1
+## The last 3 seconds of the player's own time to answer: the MC and the lock hurry it.
+var _urgent: bool = false
 
 
 static func reduced_motion(stored: LocalSettings) -> bool:
@@ -100,6 +104,10 @@ func _process(_delta: float) -> void:
 			_bar.size.x = floorf(_bar.get_parent_control().size.x * clampf(float(ms) / _duration, 0, 1))
 			_bar.color = Color("c46c56") if ms <= 3000 else DIM
 		audio.follow_countdown(ms)
+		var urgent: bool = ms > 0 and ms <= 3000 and state.get("mine", false) and state.get("phase") == "question"
+		if urgent != _urgent:
+			_urgent = urgent
+			_render()
 
 
 func show_board(data: Dictionary) -> void:
@@ -109,7 +117,15 @@ func show_board(data: Dictionary) -> void:
 
 
 func show_state(data: Dictionary) -> void:
+	# Online the state comes through JSON, whose numbers are floats, and has() tells 3.0 from 3.
+	data = data.duplicate()
+	for key: String in ["used", "hidden", "distribution"]:
+		if data.has(key):
+			data[key] = (data[key] as Array).map(func(value: Variant) -> int: return int(value))
 	var changed: bool = data.phase != state.get("phase") or data.run != state.get("run") or data.number != number
+	# A lifeline pauses the question and gives it back: the provisional pick stays through it.
+	var same_question: bool = data.run == state.get("run") and data.number == number \
+			and state.get("phase") in ["question", "help"] and data.phase in ["question", "help"]
 	state = data
 	number = int(data.number)
 	_end = Time.get_ticks_msec() + int(data.ms)
@@ -119,11 +135,17 @@ func show_state(data: Dictionary) -> void:
 	elif changed:
 		_duration = maxi(1, int(data.ms))
 	if changed:
-		picked = -1
-		if not (state.phase == "lobby" and _menu in ["week", "all", "review"]):
+		if not same_question:
+			picked = -1
+		_vote = -1
+		_urgent = false
+		if not (state.phase == "lobby" and _menu in ["week", "all", "review", "guide"]):
 			_menu = ""
 		audio.stop_countdown()
 		match data.phase:
+			"help":
+				if data.get("hint", false) or data.get("poll", false):
+					audio.play(&"tick")
 			"intro":
 				feel.stop()
 				feel.miss()
@@ -148,8 +170,11 @@ func show_state(data: Dictionary) -> void:
 
 
 func _act(command: int, value: int = -1) -> void:
+	var card := _menu != ""
 	_menu = ""
 	action.emit(int(state.run), number, command, value)
+	if card:
+		_render()  # the card closes even when the server lets the action drop
 
 
 func _open(menu: String) -> void:
@@ -382,20 +407,29 @@ func _stage(w: float, h: float, wide: bool) -> void:
 	_panel(board)
 	var inner := board.grow(-8)
 	if lobby:
-		_text("Hàng chờ", Rect2(inner.position, Vector2(inner.size.x, 16)), &"UiSection")
 		var names: Array = state.queue
+		var heading := "Hàng chờ"
+		if state.position == 0:
+			heading = "Đến lượt bạn! Bấm Vào ghế nóng"
+		elif not names.is_empty():
+			heading = "Hàng chờ · Đang mời %s" % names[0]
+		_text(heading, Rect2(inner.position, Vector2(inner.size.x, 16)), &"UiSection").name = "QueueTitle"
 		var lines: Array[String] = []
 		for i in mini(names.size(), 6):
-			lines.append("%d.  %s" % [i + 1, names[i]])
+			lines.append("%d.  %s%s" % [i + 1, names[i], "  (bạn)" if i == state.position else ""])
 		if names.size() > 6:
 			lines.append("… và %d bạn nữa" % (names.size() - 6))
 		_text("\n".join(lines) if not lines.is_empty() else "Ghế nóng đang trống.\nEm lên trước nhé!",
 				Rect2(inner.position + Vector2(0, 18), inner.size - Vector2(0, 18)))
 		_queue_button(Rect2(4, h - 100, w - 8, 46))
+		var more: Array = [["Cách chơi", "guide"]]
 		if not practice:
-			_button("Bảng xếp hạng", Rect2(4, h - 50, mid - 6, 46), _open.bind("week"))
+			more.append(["Bảng xếp hạng", "week"])
 		if not _last.is_empty():
-			_button("Xem lại lượt vừa rồi", Rect2(mid + 2, h - 50, mid - 6, 46), _open.bind("review"))
+			more.append(["Xem lại lượt vừa rồi", "review"])
+		var slot := (w - 4) / more.size()
+		for i in more.size():
+			_button(more[i][0], Rect2(4 + i * slot, h - 50, slot - 4, 46), _open.bind(more[i][1]))
 		return
 	var doll := DOLL.instantiate() as Paperdoll
 	doll.name = "Contestant"
@@ -413,9 +447,15 @@ func _stage(w: float, h: float, wide: bool) -> void:
 			&"OnlineHeading")
 	var detail: String = str(_last.reason)
 	if state.mine and not practice:
-		detail += "\n" + ("+%d ĐRL  ·  Kỷ lục %d  ·  Hạng tuần %d" % [_last.drl, _last.best, _last.week_rank]
+		detail += "\n" + ("+%d ĐRL  ·  Kỷ lục %s  ·  Hạng tuần %d" % [_last.drl, ClassRules.dotted(int(_last.best)), _last.week_rank]
 				if _last.get("saved", false) else "Không lưu điểm")
-	_text(detail, Rect2(words.position + Vector2(0, 54), words.size - Vector2(0, 54)), &"OnlineMeta")
+	var detail_top := 54.0
+	if state.mine and _last.get("saved", false) and _last.get("new_record", false):
+		var chip := Rect2(words.position.x + words.size.x / 2 - 55, words.position.y + 54, 110, 16)
+		_fill(chip, GOLD)
+		_text("KỶ LỤC MỚI!", chip, &"OnlineTitle", INK).name = "Record"
+		detail_top = 72.0
+	_text(detail, Rect2(words.position + Vector2(0, detail_top), words.size - Vector2(0, detail_top)), &"OnlineMeta")
 	_button("Xem lại", Rect2(4, h - 50, mid - 6, 46), _open.bind("review"))
 	if not practice:
 		_button("Xếp hạng", Rect2(mid + 2, h - 50, mid - 6, 46), _open.bind("week"))
@@ -438,6 +478,12 @@ func _question(w: float, h: float, wide: bool) -> void:
 	var tiles_top := h - 148
 	var stage_bottom := tiles_top - (4.0 if wide else 50.0)
 	var speech: String = MC.confirm if picked >= 0 and choosing else str(state.line)
+	if choosing and _urgent:
+		speech = "Bấm Chốt đi em!" if picked >= 0 else "Sắp hết giờ, chọn một đáp án nhé!"
+	elif state.get("hint", false):
+		speech = "%s nhờ bạn giúp! Chạm đáp án bạn tin là đúng." % state.who
+	elif state.get("poll", false):
+		speech = "Cả lớp bình chọn giúp %s nhé! Chạm một đáp án." % state.who
 	var left := _mc(48, stage_bottom, w, wide, speech)
 	# The projector board: the question, its clip and the time bar.
 	var board := Rect2(left, 48, w - left - 4, stage_bottom - (42.0 if wide else 26.0) - 48)
@@ -471,8 +517,11 @@ func _question(w: float, h: float, wide: bool) -> void:
 		elif reveal and state.choice == i:
 			mark = "Sai · "
 			ground = RED
-		elif picked == i or state.get("choice", -1) == i:
+		elif (picked == i and state.get("mine", false)) or state.get("choice", -1) == i:
 			mark = "Chọn · "
+			ground = GOLD
+		elif _vote == i and state.phase == "help":
+			mark = "Phiếu · "
 			ground = GOLD
 		var rect := Rect2(4 + (i % 2) * (w - 4) / 2, tiles_top + (i / 2) * 48, (w - 4) / 2 - 4, 46)
 		var tile := _button("—" if hidden else mark + "ABCD"[i] + ".  " + str(state.choices[i]), rect, _pick.bind(i),
@@ -492,6 +541,11 @@ func _question(w: float, h: float, wide: bool) -> void:
 		if ground == GOLD and state.phase == "locked" and not feel.reduced_motion:
 			tile.modulate = Color(1, 0.72, 0.42)
 			tile.create_tween().tween_property(tile, "modulate", Color.WHITE, 0.8)
+		elif not tile.disabled and not choosing and not feel.reduced_motion:
+			# Asked to help: the answers call for a tap.
+			var pulse := tile.create_tween().set_loops(4)
+			pulse.tween_property(tile, "modulate", Color(1, 0.8, 0.5), 0.35)
+			pulse.tween_property(tile, "modulate", Color.WHITE, 0.35)
 	_actions(w, h, choosing, reveal)
 
 
@@ -505,8 +559,18 @@ func _actions(w: float, h: float, choosing: bool, reveal: bool) -> void:
 		info = "Bạn được hỏi · Chạm một đáp án để gợi ý riêng"
 	elif state.get("poll", false):
 		info = "Bình chọn · Chạm một đáp án"
+	elif _vote >= 0 and state.phase == "help":
+		info = "Đã gửi phiếu · Cảm ơn bạn"
+	elif state.phase == "help":
+		info = "Đồng hồ câu hỏi tạm dừng" if state.mine else "Đang chờ trợ giúp…"
+	elif info == "" and choosing:
+		info = "Câu này %s · Sai về %s" % [ClassRules.points(number), ClassRules.points(ClassRules.floor_step(number - 1))]
+		if number > 1:
+			info += " · Dừng giữ %s" % ClassRules.points(number - 1)
 	elif info == "":
-		info = "Đang chờ trợ giúp…" if state.phase == "help" else "Câu này · %s điểm" % ClassRules.points(number)
+		info = "Câu này · %s điểm" % ClassRules.points(number)
+		if not state.mine and state.phase == "question":
+			info = "Đang xem %s · %s" % [state.who, info]
 	var right := minf(200, w * 0.38)
 	var left := 4.0
 	if choosing:
@@ -518,12 +582,18 @@ func _actions(w: float, h: float, choosing: bool, reveal: bool) -> void:
 	if choosing:
 		var lock := _button(_keyed("Chốt", "Space"), slot, _command.bind(A.LOCK), &"OnlinePrimary", "cl_lock")
 		lock.disabled = picked < 0
+		if _urgent and picked >= 0 and not feel.reduced_motion:
+			var blink := lock.create_tween().set_loops()
+			blink.tween_property(lock, "modulate", Color(1, 0.75, 0.45), 0.25)
+			blink.tween_property(lock, "modulate", Color.WHITE, 0.25)
 	elif state.get("hint", false):
 		_button("Từ chối", slot, _act.bind(A.HINT, -1))
 	elif not state.mine:
 		_queue_button(slot)
 	else:
-		var status := "Đang chờ cả lớp…"
+		var status := "Cả lớp đang bình chọn…"
+		if state.phase == "help" and not state.get("used", []).is_empty() and int(state.used.back()) == A.FRIEND:
+			status = "Đang chờ bạn trả lời…"
 		if reveal:
 			var correct: bool = state.answer == state.choice
 			status = "Đúng · Mốc an toàn!" if correct and number in [5, 10] else ("Đúng!" if correct else ("Hết giờ" if state.choice < 0 else "Sai"))
@@ -534,6 +604,8 @@ func _actions(w: float, h: float, choosing: bool, reveal: bool) -> void:
 
 func _pick(index: int) -> void:
 	if state.get("poll", false) or state.get("hint", false):
+		if state.get("poll", false):
+			_vote = index
 		_act(A.VOTE if state.get("poll", false) else A.HINT, index)
 		return
 	picked = index
@@ -544,10 +616,7 @@ func _pick(index: int) -> void:
 func _command(command: int) -> void:
 	match command:
 		A.FRIEND:
-			if state.friends.is_empty():
-				_act(command, 0)
-			else:
-				_open("friend")
+			_open("friend")  # with no friend seated, the card asks before the NPC answers
 		A.STOP:
 			_open("stop")
 		A.LOCK:
@@ -580,26 +649,31 @@ func _overlay(w: float, h: float) -> void:
 				Rect2(inner.position, Vector2(inner.size.x, 70)), &"OnlineSubheading")
 		_button("Xác nhận", Rect2(mid - 90, inner.position.y + 84, 180, 48), _act.bind(A.STOP) if stop else leave_requested.emit,
 				&"OnlinePrimary")
+	elif _menu == "guide":
+		_text("Cách chơi", Rect2(card.position.x + 8, 10, 160, 44), &"OnlineSubheading")
+		_text(_guide(), inner, &"OnlineTitle").name = "Guide"
 	elif _menu in ["week", "all"]:
 		for i in 2:
 			var tab := _button(["Tuần này", "Mọi lúc"][i], Rect2(card.position.x + 8 + i * 104, 10, 100, 44), _open.bind(["week", "all"][i]),
 					&"OnlineToggle")
 			tab.toggle_mode = true
 			tab.button_pressed = _menu == ["week", "all"][i]
-		var lines: Array[String] = []
-		if _board.has(_menu):
-			var data: Dictionary = _board[_menu]
-			for row: Dictionary in data.top:
-				lines.append("#%d   %s    %d điểm   ·   %d trợ giúp" % [row.rank, row.name, row.score, row.helps])
-			lines.append("Hạng của bạn   %s" % (str(data.own.rank) if data.own.rank else "—"))
-		_text("\n".join(lines) if lines else "Chưa có dữ liệu", inner, &"OnlineTitle")
+		if not _board.has(_menu):
+			_text("Chưa có dữ liệu", inner, &"OnlineTitle")
+			return
+		_board_rows(_board[_menu], inner)
 	else:
 		if _menu == "friend":
 			_clock = _text("", Rect2(card.position.x + 8, 10, 90, 44), &"OnlineSubheading", INK)
 			_clock_ink = INK
 		var review := _menu == "review"
-		var items: Array = _last.history if review else state.friends
+		var items: Array = _last.history if review else state.get("friends", [])
 		var pages := items.size() if review else ceili(items.size() / 4.0)
+		if pages == 0 and not review:
+			_text("Không có bạn nào đang ngồi trong lớp.\nNPC sẽ gợi ý thay, và có thể sai.",
+					Rect2(inner.position, Vector2(inner.size.x, 70)), &"OnlineSubheading")
+			_button("Hỏi NPC", Rect2(mid - 90, inner.position.y + 84, 180, 48), _act.bind(A.FRIEND, 0), &"OnlinePrimary")
+			return
 		if pages == 0:
 			return
 		_page = clampi(_page, 0, pages - 1)
@@ -619,3 +693,53 @@ func _overlay(w: float, h: float) -> void:
 func _move(delta: int) -> void:
 	_page += delta
 	_render()
+
+
+## The rules on one card, with the keys on a keyboard only.
+func _guide() -> String:
+	var seconds := ClassParams.new().times_ms
+	var touch := TouchSettings.is_enabled(settings)
+	var named := func(label: String, key: String) -> String: return label if touch else "%s (%s)" % [label, key]
+	return "\n".join([
+		"15 câu, điểm tăng dần tới 1.000.000.",
+		"Câu 1–5: %d giây · Câu 6–10: %d giây · Câu 11–15: %d giây." % [seconds[0] / 1000, seconds[1] / 1000, seconds[2] / 1000],
+		"Chạm một đáp án rồi bấm Chốt." if touch else "Chọn đáp án bằng A–D hoặc 1–4, rồi bấm Chốt (Space).",
+		"Hết giờ mà chưa chốt thì tính là sai.",
+		"Sai thì về mốc an toàn đã vượt: câu 5 hoặc câu 10.",
+		"Từ câu 2 có thể %s để giữ số điểm đang có." % named.call("Dừng", "X"),
+		"",
+		"Ba trợ giúp, mỗi cái dùng một lần:",
+		"%s: loại hai đáp án sai." % named.call("50:50", "F"),
+		"%s: cả lớp bình chọn, bạn thấy tỉ lệ." % named.call("Hỏi lớp", "P"),
+		"%s: một người bạn trong lớp gợi ý riêng." % named.call("Hỏi bạn", "H"),
+		"Vắng người thật thì NPC trả lời thay, và có thể sai.",
+	])
+
+
+## A leaderboard as a table: rank, name, score and lifelines used, the player's own row on gold.
+func _board_rows(data: Dictionary, inner: Rect2) -> void:
+	var columns := [0.0, 44.0, inner.size.x - 190, inner.size.x - 80, inner.size.x]
+	var heads := ["Hạng", "Tên", "Điểm", "Trợ giúp"]
+	for c in 4:
+		var head := _text(heads[c], Rect2(inner.position.x + columns[c], inner.position.y, columns[c + 1] - columns[c], 16), &"OnlineMeta")
+		if c == 1:
+			head.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var y := inner.position.y + 18
+	var own := int(data.own.rank)
+	for row: Dictionary in data.top:
+		if y + 18 > inner.end.y - 40:
+			break
+		if own > 0 and int(row.rank) == own:
+			_fill(Rect2(inner.position.x, y, inner.size.x, 17), GOLD).name = "OwnRow"
+		var cells := ["#%d" % row.rank, str(row.name), ClassRules.dotted(int(row.score)), str(int(row.helps))]
+		for c in 4:
+			var cell := _text(cells[c], Rect2(inner.position.x + columns[c], y, columns[c + 1] - columns[c], 17), &"OnlineTitle")
+			if c == 1:
+				cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		y += 18
+	if data.top.is_empty():
+		_text("Chưa ai lên bảng. Em mở hàng nhé!", Rect2(inner.position.x, y, inner.size.x, 36), &"OnlineTitle")
+	_text("Hạng của bạn: %s" % (str(own) if own else "chưa có"), Rect2(inner.position.x, inner.end.y - 38, inner.size.x, 18), &"OnlineTitle")
+	if _menu == "week":
+		_text("Dẫn đầu tuần sẽ mang danh hiệu Thủ khoa Ghế nóng ở tuần sau.", Rect2(inner.position.x, inner.end.y - 20, inner.size.x, 18),
+				&"OnlineMeta")

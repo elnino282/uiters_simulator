@@ -36,6 +36,9 @@ var _friend: int = 0
 var _remaining: int = 0
 var _advice: String = ""
 var _distribution: Array[int] = []
+## How the poll's advice starts ("3 SV"), and the answer a friend or the NPC named (-1: none): what 50:50 keeps.
+var _poll_label: String = ""
+var _hint: int = -1
 var _helper: int = 0
 var _choice: int = -1
 var _result: Dictionary = {}
@@ -148,8 +151,11 @@ func act(peer: int, run: int, question: int, action: int, value: int, now: int) 
 			_votes[account] = value
 			if friends.call(host, peer):
 				_helper = peer
-			send_state_to(peer)
-			return
+			# Everyone asked has voted: the class does not wait out the rest of the time.
+			if _votes.size() < _eligible.size():
+				send_state_to(peer)
+				return
+			_finish_help(-1)
 		elif action == A.HINT and peer == _friend and (value == -1 or _valid(value)):
 			_finish_help(value if friends.call(host, peer) else -1)
 		else:
@@ -169,8 +175,7 @@ func act(peer: int, run: int, question: int, action: int, value: int, now: int) 
 				wrong.erase(current_question().answer)
 				wrong.remove_at(_rng.randi_range(0, 2))
 				_hidden.assign(wrong)
-				_advice = ""
-				_distribution.clear()
+				_keep_advice()
 			else:
 				_remaining = deadline - now
 				_friend = value if action == A.FRIEND else 0
@@ -205,30 +210,65 @@ func _valid(value: int) -> bool:
 	return value >= 0 and value < 4 and not _hidden.has(value)
 
 
+## 50:50 removed two answers: the advice already given stays, over the answers that are left. A friend's answer that
+## was removed is gone; the class's shares of the removed answers are dealt again between the two left.
+func _keep_advice() -> void:
+	if _hint >= 0:
+		if _hidden.has(_hint):
+			_advice = ""
+			_hint = -1
+		return
+	if _distribution.is_empty():
+		return
+	var left: Array[int] = []
+	for i in 4:
+		if not _hidden.has(i):
+			left.append(i)
+	var total := _distribution[left[0]] + _distribution[left[1]]
+	var first := roundi(100.0 * _distribution[left[0]] / total) if total > 0 else 50
+	_distribution.assign([0, 0, 0, 0])
+	_distribution[left[0]] = first
+	_distribution[left[1]] = 100 - first
+	_advice = _poll_advice()
+
+
+func _poll_advice() -> String:
+	var parts: Array[String] = []
+	for i in 4:
+		if not _hidden.has(i):
+			parts.append("%s %d%%" % ["ABCD"[i], _distribution[i]])
+	return _poll_label + " · " + "   ".join(parts)
+
+
 func _finish_help(hint: int) -> void:
 	_distribution.clear()
+	_hint = -1
 	if _used.back() == A.FRIEND:
+		var asked := _friend != 0
 		if hint >= 0:
 			_helper = _friend
 		else:
 			hint = ClassBot.suggest(current_question(), _hidden, 0, _rng)
 			_friend = 0
+		_hint = hint
 		_advice = "%s chọn %s" % [_seats[_friend][2] if _friend else "NPC", "ABCD"[hint]]
+		if asked and _friend == 0:
+			_advice = "Bạn chưa trả lời · " + _advice
 	else:
 		var votes := _votes.values()
 		if votes.is_empty():
 			for i in maxi(1, _params.min_class - _seats.size()):
 				votes.append(ClassBot.suggest(current_question(), _hidden, i, _rng))
-		var parts: Array[String] = []
 		var cumulative := 0
 		for i in 4:
 			var previous := roundi(100.0 * cumulative / votes.size())
 			cumulative += votes.count(i)
 			_distribution.append(roundi(100.0 * cumulative / votes.size()) - previous)
-			parts.append("%s %d%%" % ["ABCD"[i], _distribution.back()])
-		_advice = "%d %s · " % [votes.size(), "NPC" if _votes.is_empty() else "SV"] + "   ".join(parts)
+		_poll_label = "%d %s" % [votes.size(), "NPC" if _votes.is_empty() else "SV"]
+		_advice = _poll_advice()
 	_friend = 0
-	_enter(Phase.QUESTION, _remaining, "Em chọn đáp án nào?")
+	# A lifeline used in the last moments still leaves the time to act on what it said.
+	_enter(Phase.QUESTION, maxi(_remaining, _params.after_help_ms), "Em chọn đáp án nào?")
 
 
 func _enter(next: Phase, duration: int, line: String) -> void:
@@ -244,6 +284,7 @@ func _ask() -> void:
 	_hidden.clear()
 	_choice = -1
 	_advice = ""
+	_hint = -1
 	_distribution.clear()
 	_enter(Phase.QUESTION, _params.times_ms[(number - 1) / 5], MC.final_question if number == 15 else "Câu %d · Em chọn đáp án nào?" % number)
 
@@ -265,7 +306,9 @@ func tick(now: int) -> void:
 		Phase.QUESTION, Phase.LOCKED:
 			var q := current_question()
 			var correct := q.answer == _choice
-			_history.append("%d. %s\n%s · %s" % [number, q.text, q.choices[q.answer], q.why])
+			var mine := "Hết giờ" if _choice < 0 else "Em chọn: %s · %s" % [q.choices[_choice], "Đúng" if correct else "Sai"]
+			_history.append("%d. %s\n%s\n%s" % [number, q.text, mine,
+					q.why if correct else "Đáp án: %s · %s" % [q.choices[q.answer], q.why]])
 			var line := MC.wrong if not correct else (MC.safe if number == 10 else MC.right)
 			if correct and number == 5:
 				line = "Em đã vượt mốc an toàn đầu tiên!"

@@ -102,6 +102,10 @@ func run_tests() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return _last(b_got, &"state").get("poll", false)), "B can vote")
 	net_b.room.classroom.act(session.run_id, 1, ClassRules.Action.VOTE, session.current_question().answer)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return wiring.screen.state.get("advice", "").begins_with("1 SV")), "A sees one real vote")
+	wiring.screen._act(ClassRules.Action.HALF)
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return wiring.screen._tiles.filter(func(tile: Button) -> bool: return tile.text == "—").size() == 2), "50:50 empties two answers on the client's screen")
+	check(wiring.screen._buttons["cl_half"].disabled and wiring.screen._buttons["cl_half"].text.ends_with("Hết"), "and all three lifelines read as used")
 	for i in 15:
 		if not await NetTestSupport.wait_until(self, func() -> bool:
 			return wiring.screen.number == i + 1 and wiring.screen.state.phase == "question"):

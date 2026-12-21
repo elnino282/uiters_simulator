@@ -12,7 +12,12 @@ static func floor_step(correct: int) -> int:
 
 
 static func points(step: int) -> String:
-	var value := str(LADDER[step])
+	return dotted(LADDER[step])
+
+
+## `amount` with a dot between thousands, as Vietnamese writes numbers.
+static func dotted(amount: int) -> String:
+	var value := str(amount)
 	for i in range(value.length() - 3, 0, -3):
 		value = value.insert(i, ".")
 	return value
