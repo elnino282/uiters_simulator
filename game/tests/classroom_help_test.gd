@@ -41,6 +41,71 @@ func run_tests() -> void:
 	s.act(2, s.run_id, 1, A.VOTE, 0, 12600)
 	s.tick(s.deadline)
 	check(inbox[3].advice.begins_with("NPC"), "Only the NPC replies")
+	_whole_class_votes()
+	_nobody_votes()
+	_friend_does_not_answer()
+
+
+## A session of `peers` (2 is 1's friend) with 1 on the hot seat at question 1, which started at 1800 ms and ends at 11800.
+func _started(peers: Array, rng_seed: int) -> ClassSession:
+	inbox.clear()
+	var s := ClassSession.new(ClassParams.new(), QuestionBank.load_bank([&"practice"]), _receive, func() -> Array: return peers, rng_seed)
+	s.friends = func(_a: int, b: int) -> bool: return b == 2
+	for peer: int in peers:
+		s.sit(peer, str(peer), peer, 0)
+	s.act(1, s.run_id, 0, A.JOIN, 0, 0)
+	s.tick(s.deadline)
+	return s
+
+
+func _sum(values: Array) -> int:
+	var total := 0
+	for value: int in values:
+		total += value
+	return total
+
+
+func _whole_class_votes() -> void:
+	var s := _started([1, 2, 3], 21)
+	var right := s.current_question().answer
+	s.act(1, s.run_id, 1, A.POLL, 0, 2000)
+	s.act(2, s.run_id, 1, A.VOTE, right, 2100)
+	check_eq(inbox[1].phase, "help", "The poll waits while someone has not voted")
+	s.act(3, s.run_id, 1, A.VOTE, (right + 1) % 4, 2200)
+	check(inbox[1].phase == "question" and inbox[1].ms == 9800, "It ends once everyone voted, with the question's time given back")
+	check(inbox[1].advice.begins_with("2 SV") and _sum(inbox[1].distribution) == 100, "Two votes, shares of 100%")
+	s.act(1, s.run_id, 1, A.HALF, 0, 2300)
+	var hidden: Array = inbox[1].hidden
+	var shares: Array = inbox[1].distribution
+	check(shares.size() == 4 and _sum(shares) == 100 and shares[hidden[0]] == 0 and shares[hidden[1]] == 0 and shares[right] >= 50,
+			"50:50 after the poll keeps the shares, over the two answers left %s" % [shares])
+	check(inbox[1].advice.begins_with("2 SV") and not inbox[1].advice.contains("ABCD"[hidden[0]] + " "), "and the advice names only those")
+	s = _started([1, 2], 22)
+	right = s.current_question().answer
+	s.act(1, s.run_id, 1, A.FRIEND, 2, 2000)
+	s.act(2, s.run_id, 1, A.HINT, right, 2100)
+	s.act(1, s.run_id, 1, A.HALF, 0, 2200)
+	check_eq(inbox[1].advice, "2 chọn %s" % "ABCD"[right], "50:50 keeps a friend's answer that is still there")
+
+
+func _nobody_votes() -> void:
+	var s := _started([1], 23)
+	s.act(1, s.run_id, 1, A.POLL, 0, 11500)
+	check_eq(inbox[1].phase, "help", "A poll in the last moments")
+	s.tick(s.deadline)
+	check(inbox[1].advice.begins_with("11 NPC") and _sum(inbox[1].distribution) == 100, "An empty class: the NPCs vote, shares of 100%")
+	check(inbox[1].phase == "question" and inbox[1].ms == ClassParams.new().after_help_ms, "A lifeline leaves at least 5 s to answer")
+
+
+func _friend_does_not_answer() -> void:
+	var s := _started([1, 2], 24)
+	s.act(1, s.run_id, 1, A.FRIEND, 2, 2000)
+	s.act(2, s.run_id, 1, A.HINT, -1, 2100)
+	check(inbox[1].phase == "question" and inbox[1].advice.begins_with("Bạn chưa trả lời · NPC chọn"), "A friend who declines: the NPC answers, and says why")
+	s = _started([1, 2], 25)
+	s.act(1, s.run_id, 1, A.FRIEND, 2, 2000)
+	s.stand(2, 2100)
+	check(inbox[1].phase == "question" and inbox[1].advice.begins_with("Bạn chưa trả lời · NPC chọn"), "A friend who gets up: the same")
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:

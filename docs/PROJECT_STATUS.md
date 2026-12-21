@@ -186,7 +186,8 @@ tính điểm. Sau lượt thi có Tập câu: nghe
 mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. 26 bài của bộ sưu tập chưa ai nghe bằng tai. Chi tiết: [PIANO.md](PIANO.md).
 
 **Lớp học.** [UITERS BILLIONAIRE](CLASSROOM.md) ở CLC Tòa C với Thầy Đông. Máy chủ điều phối hàng chờ,
-15 câu, bình chọn, gợi ý bạn bè và kỷ lục cá nhân. Luyện tập ngoại tuyến có bộ đề riêng. Thầy Đông vẽ theo ảnh thật
+15 câu, bình chọn, gợi ý bạn bè và kỷ lục cá nhân. Luyện tập ngoại tuyến có bộ đề riêng. Sảnh có thẻ Cách chơi,
+kết quả báo kỷ lục mới, Xem lại ghi từng câu đã chọn gì; các màn này chưa ai chơi thử với người thật. Thầy Đông vẽ theo ảnh thật
 (thầy đã đồng ý) và làm MC trên màn chơi. Điểm môn cũ còn trong cơ sở dữ liệu nhưng không hiển thị. Lượt chơi có
 nhạc riêng tự tổng hợp (bốn nền theo thang điểm, nền trợ giúp và chín đoạn nhạc ngắn, PD-112), chờ nghe duyệt.
 

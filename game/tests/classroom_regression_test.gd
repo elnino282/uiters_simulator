@@ -18,6 +18,7 @@ func run_tests() -> void:
 	s.act(2, s.run_id, 1, A.LOCK, s.current_question().answer, end)
 	s.tick(s.deadline)
 	check(last.result.reason == "Hết giờ" and not last.result.has("saved"), "Deadline is exclusive")
+	check(str(last.result.history.back()).contains("\nHết giờ\nĐáp án: "), "The review says the time ran out")
 	s.tick(s.deadline)
 	s.act(2, s.run_id, 0, A.JOIN, -1, s.deadline)
 	s.tick(s.deadline)

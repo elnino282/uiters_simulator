@@ -2,6 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/classroom_screen_test.gd
 ## The hot seat's HUD (UI_STYLE.md §11): where things are at 640x360 and in a phone's safe area, the MC's expression
 ## in each phase, and that the lock waits for a pick.
+const A := ClassRules.Action
 const LINES: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
 const QUESTION := {"phase": "question", "number": 7, "run": 1, "ms": 12000, "total_ms": 15000, "who": "Lan", "line": "Câu 7",
 		"mine": true, "screen": {}, "hidden": [], "used": [], "queue": [], "position": -1, "friends": [], "look": "",
@@ -60,6 +61,9 @@ func run_tests() -> void:
 			"and the lifelines are a row over the answers")
 	var question := screen._body.get_node("Question") as Label
 	check(question.get_line_count() <= question.get_visible_line_count(), "The longest question shows whole (%d lines)" % question.get_line_count())
+	await _explains(screen)
+	await _lifelines(screen)
+	await _cards(screen)
 	screen.queue_free()
 	await ticks(1)
 
@@ -78,3 +82,140 @@ func _inside(screen: ClassroomScreen, area: Rect2, where: String) -> void:
 		if node is Control and not area.grow(0.5).encloses((node as Control).get_global_rect()):
 			out.append("%s %s" % [node.name, (node as Control).get_global_rect()])
 	check(out.is_empty(), "Everything stays inside %s %s" % [where, out])
+
+
+func _texts(screen: ClassroomScreen) -> Array:
+	var out: Array = []
+	for node: Node in screen._body.get_children():
+		if node is Label or node is Button:
+			out.append(str(node.get("text")))
+	return out
+
+
+func _label(screen: ClassroomScreen, node_name: String) -> String:
+	var label := screen._body.get_node_or_null(node_name) as Label
+	return label.text if label != null else "(none)"
+
+
+## What the bottom row and the MC tell the player: the stakes, the last seconds, and the explanation whole.
+func _explains(screen: ClassroomScreen) -> void:
+	var why := "Round Robin chia đều thời gian nên không tiến trình nào phải chờ mãi."
+	check_eq(why.length(), 69, "The longest explanation of the bank")
+	for narrow: bool in [true, false]:
+		screen.apply_safe_area({"left": 30, "right": 30, "top": 8, "bottom": 8} if narrow else {})
+		screen.show_state(QUESTION.merged({"phase": "reveal", "choice": 2, "answer": 1, "why": why, "ms": 3500}, true))
+		await ticks(2)
+		var info := screen._body.get_node("Info") as Label
+		check(info.get_line_count() <= info.get_visible_line_count(), "The explanation shows whole (narrow: %s, %d lines)" % [narrow, info.get_line_count()])
+	screen.show_state(QUESTION)
+	await ticks(2)
+	check_eq(_label(screen, "Info"), "Câu này 4.000 · Sai về 1.000 · Dừng giữ 2.000", "The stakes of question 7")
+	screen.show_state(QUESTION.merged({"mine": false}, true))
+	check(_label(screen, "Info").begins_with("Đang xem Lan"), "A watcher reads who plays")
+	screen.show_state(QUESTION.merged({"ms": 2500}, true))
+	await ticks(2)
+	check_eq(_label(screen, "Speech"), "Sắp hết giờ, chọn một đáp án nhé!", "The last 3 seconds without a pick")
+	screen._tiles[1].pressed.emit()
+	await ticks(1)
+	check_eq(_label(screen, "Speech"), "Bấm Chốt đi em!", "and with a pick not locked yet")
+	check_eq(InputMap.action_get_events(&"cl_answer_3").size(), 2, "An answer has its digit and its letter")
+
+
+func _lifelines(screen: ClassroomScreen) -> void:
+	var help := QUESTION.merged({"phase": "help", "ms": 8000, "used": [A.POLL]}, true)
+	var sent := record(screen.action)
+	screen.show_state(QUESTION)
+	screen._tiles[1].pressed.emit()
+	screen.show_state(help)
+	await ticks(1)
+	check_eq(screen.picked, 1, "The pick stays while the class votes")
+	check_eq(_label(screen, "Info"), "Đồng hồ câu hỏi tạm dừng", "The player reads that its clock waits")
+	check(_texts(screen).has("Cả lớp đang bình chọn…"), "and that the class is voting")
+	screen.show_state(help.merged({"used": [A.POLL, A.FRIEND]}, true))
+	check(_texts(screen).has("Đang chờ bạn trả lời…"), "or that its friend is answering")
+	screen.show_state(QUESTION.merged({"used": [A.POLL, A.FRIEND], "advice": "Huy chọn B"}, true))
+	await ticks(1)
+	check(screen.picked == 1 and not screen._buttons["cl_lock"].disabled, "Back on the question the pick is still there")
+	check_eq(_label(screen, "Info"), "Huy chọn B", "with the advice in the bottom row")
+	# A watcher asked to vote.
+	screen.show_state(help.merged({"mine": false, "poll": true}, true))
+	await ticks(1)
+	check(_label(screen, "Speech").contains("bình chọn giúp Lan") and not screen._tiles[2].disabled, "A watcher is asked to vote")
+	check_eq(screen.audio.played.back(), &"tick", "with a sound")
+	screen._tiles[2].pressed.emit()
+	check_eq(sent.back(), [1, 7, A.VOTE, 2], "A tap votes")
+	screen.show_state(help.merged({"mine": false, "poll": false}, true))
+	await ticks(1)
+	check(screen._tiles[2].text.begins_with("Phiếu · ") and screen._tiles[2].disabled, "The vote shows on its answer")
+	check_eq(_label(screen, "Info"), "Đã gửi phiếu · Cảm ơn bạn", "and is acknowledged")
+	# A friend asked for a hint.
+	screen.show_state(help.merged({"mine": false, "hint": true, "used": [A.FRIEND]}, true))
+	await ticks(1)
+	check(_label(screen, "Speech").begins_with("Lan nhờ bạn giúp!") and _texts(screen).has("Từ chối"), "A friend reads who asks, and may decline")
+	# Hỏi bạn with no friend seated asks before the NPC answers.
+	screen.show_state(QUESTION)
+	await ticks(1)
+	var before := sent.size()
+	await tap_action(&"cl_friend")
+	check(sent.size() == before and screen._menu == "friend" and _texts(screen).has("Hỏi NPC"), "No friend in class: H asks before using the lifeline")
+	_inside(screen, Rect2(0, 0, 640, 360), "the friend card")
+	for node: Node in screen._body.get_children():
+		if node is Button and (node as Button).text == "Hỏi NPC":
+			(node as Button).pressed.emit()
+			break
+	await ticks(1)
+	check_eq(sent.back(), [1, 7, A.FRIEND, 0], "Hỏi NPC uses it")
+	check(screen._menu == "" and not _texts(screen).has("Hỏi NPC"), "and the card closes without waiting for the server")
+	await tap_action(&"cl_half")
+	check_eq(sent.back(), [1, 7, A.HALF, -1], "F asks for 50:50")
+	await tap_action(&"cl_poll")
+	check_eq(sent.back(), [1, 7, A.POLL, -1], "P asks the class")
+	# Online the state comes through JSON: its numbers are floats.
+	var wire: Dictionary = JSON.parse_string(JSON.stringify(QUESTION.merged({"used": [A.HALF], "hidden": [0, 2]}, true)))
+	screen.show_state(wire)
+	await ticks(1)
+	check(screen._buttons["cl_half"].disabled and screen._buttons["cl_half"].text.ends_with("Hết") and not screen._buttons["cl_poll"].disabled,
+			"A state from the wire locks the used lifeline only")
+	check(screen._tiles[0].disabled and screen._tiles[2].text == "—" and not screen._tiles[1].disabled, "and empties the removed answers only")
+
+
+## The lobby and the cards: whose turn it is, how to play, the result and the boards.
+func _cards(screen: ClassroomScreen) -> void:
+	var lobby := QUESTION.merged({"phase": "lobby", "number": 0, "mine": false, "queue": ["Lan", "Huy"], "position": 0, "ms": 9000}, true)
+	screen.show_state(lobby)
+	await ticks(1)
+	check_eq(_label(screen, "QueueTitle"), "Đến lượt bạn! Bấm Vào ghế nóng", "First in the queue reads that it is its turn")
+	screen.show_state(lobby.merged({"position": 1}, true))
+	check_eq(_label(screen, "QueueTitle"), "Hàng chờ · Đang mời Lan", "The others read who is asked")
+	check(_texts(screen).has("Cách chơi"), "The lobby offers the rules")
+	for narrow: bool in [false, true]:
+		screen.apply_safe_area({"left": 30, "right": 30, "top": 8, "bottom": 8} if narrow else {})
+		screen._open("guide")
+		await ticks(2)
+		_inside(screen, Rect2(30, 8, 580, 344) if narrow else Rect2(0, 0, 640, 360), "the rules card")
+		var guide := screen._body.get_node("Guide") as Label
+		check(guide.text.contains("50:50") and guide.get_line_count() <= guide.get_visible_line_count(),
+				"The rules show whole (narrow: %s, %d lines)" % [narrow, guide.get_line_count()])
+	screen.apply_safe_area({})
+	screen.show_board({"week": {"top": [{"rank": 1, "name": "Huy", "score": 32000, "helps": 1}, {"rank": 2, "name": "Lan", "score": 4000, "helps": 0}],
+			"own": {"rank": 2, "score": 4000}}})
+	screen._open("week")
+	await ticks(1)
+	var own := screen._body.get_node_or_null("OwnRow") as Control
+	check(own != null and _texts(screen).has("32.000") and _texts(screen).has("Hạng của bạn: 2"), "The board is a table with the player's rank")
+	var mine := own != null
+	for node: Node in screen._body.get_children():
+		if mine and node is Label and (node as Label).text == "Lan":
+			mine = is_equal_approx((node as Label).position.y, own.position.y)
+	check(mine, "and the player's own row is the marked one")
+	_inside(screen, Rect2(0, 0, 640, 360), "the board")
+	screen._open("")
+	var result := {"step": 7, "correct": 7, "score": 4000, "reason": "Dừng cuộc chơi", "helps": 1, "history": ["1. Câu\nEm chọn: A · Đúng\nVì thế."],
+			"saved": true, "new_record": true, "drl": 3, "best": 4000, "week_rank": 2}
+	screen.show_state(QUESTION.merged({"phase": "result", "number": 8, "result": result, "ms": 6500}, true))
+	await ticks(1)
+	check_eq(_label(screen, "Record"), "KỶ LỤC MỚI!", "A new best is called out")
+	_inside(screen, Rect2(0, 0, 640, 360), "the result")
+	result.new_record = false
+	screen.show_state(QUESTION.merged({"phase": "result", "number": 8, "run": 2, "result": result, "ms": 6500}, true))
+	check_eq(_label(screen, "Record"), "(none)", "and only then")

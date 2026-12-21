@@ -30,6 +30,10 @@ func run_tests() -> void:
 			check_eq(snapshots[2].answer, answer, "Reveal")
 			s.tick(s.deadline)
 		check_eq(s.phase, ClassSession.Phase.RESULT, "Ended")
+		var history: Array = snapshots[1].result.history
+		check_eq(history.size(), mini(fail_at, 15), "One review page for each question answered")
+		check_eq(str(history.back()).contains("· Sai\nĐáp án: "), fail_at <= 15, "The review tells a wrong pick from the answer")
+		check(fail_at == 1 or str(history[0]).contains("\nEm chọn: ") and str(history[0]).contains(" · Đúng\n"), "and a right pick")
 		check_eq(saved.back().step, {1:0,5:0,6:5,10:5,11:10,15:10,16:15}[fail_at], "Safety floor")
 		s.tick(s.deadline)
 		s.act(1, s.run_id, 0, A.JOIN, -1, s.deadline - 1)
