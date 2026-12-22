@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/piano_core_test.gd
 ## G7, PD-051: the piano core without nodes. PianoChart reads the beatmaps and refuses bad text; PianoJudge
-## grades presses by song time (Perfect, Good, Miss by time, nearest note of the lane, stray presses), keeps the
+## grades presses by song time (Perfect, Good, Miss by time, nearest note of the lane, stray presses, too early or too late), keeps the
 ## combo and the score; PianoRules gives letters, the score bounds and the server's summary check, with the notes a
 ## play sent (SEC-02: matched_notes, PianoScoreGame.fits_play); PianoClock follows
 ## the monotonic clock, pauses, and is steered by the audio clock. PianoLibrary finds and orders the songs of the list and
@@ -15,6 +15,7 @@ func run_tests() -> void:
 	_test_bad_charts()
 	_test_every_song_can_be_played()
 	_test_judge()
+	_test_stray_timing()
 	_test_easy()
 	_test_combo_and_score()
 	_test_rules()
@@ -167,6 +168,30 @@ func _test_judge() -> void:
 	late.advance(1000 + PARAMS.good_ms + 5)
 	check(late.miss == 1 and late.grade_of(1) == PianoJudge.Grade.NONE, "Only the notes out of reach are missed")
 	check_eq(late.press(0, 1000 + PARAMS.good_ms + 5), PianoJudge.Grade.GOOD, "The later note can still be hit")
+
+
+## PX-03: a press that hits nothing tells whether it was too early or too late, when that is known.
+func _test_stray_timing() -> void:
+	var good := PARAMS.good_ms
+	var judge := PianoJudge.new(_notes([[1000, 0], [2000, 1], [3000, 2], [3600, 3], [3620, 1]]), PARAMS)
+	judge.press(0, 1000 - good - 20)
+	check(judge.stray_timing == PianoJudge.Timing.EARLY and judge.was_early(0), "A press before the Good window is early")
+	judge.press(0, 1000 - PianoJudge.TIMING_REACH * good - 1)
+	check_eq(judge.stray_timing, PianoJudge.Timing.UNKNOWN, "One with no note near says nothing")
+	judge.press(1, 1000)
+	check_eq(judge.stray_timing, PianoJudge.Timing.UNKNOWN, "nor does the key of another lane")
+	check_eq(judge.press(0, 1000), PianoJudge.Grade.PERFECT, "The note itself can still be hit")
+	judge.press(0, 1000 + good + 20)
+	check_eq(judge.stray_timing, PianoJudge.Timing.UNKNOWN, "and pressed again it is neither early nor late")
+	judge.advance(2000 + good + 1)
+	judge.press(1, 2000 + good + 20)
+	check(judge.stray_timing == PianoJudge.Timing.LATE and not judge.was_early(1), "A press after the Good window is late")
+	judge.advance(2000 + PianoJudge.TIMING_REACH * good + 5)
+	judge.press(1, 2000 + PianoJudge.TIMING_REACH * good + 5)
+	check_eq(judge.stray_timing, PianoJudge.Timing.UNKNOWN, "but not long after it")
+	judge.press(1, 3490)
+	check_eq(judge.stray_timing, PianoJudge.Timing.UNKNOWN, "Next to a nearer note of another lane it may be the wrong key")
+	check(judge.miss == 1 and judge.stray == 7, "None of it changes what is counted")
 
 
 func _test_easy() -> void:

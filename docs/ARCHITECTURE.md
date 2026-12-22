@@ -860,7 +860,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   through `PianoListener`; their proxies sit at the piano. A saved song lets them clap (`PianoAudience`, `ClapCard`, PD-094). `PianoJam` (Đàn tự do) plays `PianoJamLoop` and five keys
   locally; it opens no round and relays nothing. `PianoScreen` plays a `PianoRun`: the whole song (`FULL`, the only
   ranked and relayed kind) or one phrase to practise, which ends on `PianoPracticeEnd` (`DEMO` then `PHRASE` is
-  Tập câu, the phrase missed most in the play just ended).
+  Tập câu, the phrase missed most in the play just ended). The screen holds the final chord; `PianoResult` plays the bow
+  and the count-up when the summary's `ending` says so (PX-41), so the play is saved before them.
   Song tấu (PD-095): `ServerPianoDuet` pairs two members, `PianoDuetWiring` follows it on the client, and each plays its
   part of the song (`PianoRun.Kind.DUET`) by its own clock.
   Melodies between friends (PD-096): `PianoJam` records and plays one (`PianoLetter`'s numbers), `PianoMailbox` lists them,

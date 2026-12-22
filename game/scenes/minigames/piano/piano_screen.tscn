@@ -127,6 +127,7 @@ script = ExtResource("2_lanes")
 
 [node name="Popup" type="Label" parent="LanesPanel/Rows/Lanes"]
 unique_name_in_owner = true
+show_behind_parent = true
 layout_mode = 0
 offset_top = 90.0
 offset_right = 280.0
