@@ -227,14 +227,14 @@ func _test_touch_hud_and_gameplay() -> void:
 func _test_drill_touch() -> void:
 	var local := LocalSettings.new(TEST_SETTINGS)
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
-	var menu := (load(MODE_MENU_SCENE) as PackedScene).instantiate() as BadmintonModeMenu
+	var menu := (load(MODE_MENU_SCENE) as PackedScene).instantiate() as VersusModeMenu
 	menu.set_touch_enabled(true)
 	root.add_child(menu)
 	await ticks(2)
 	var drill_btn := menu.get_node("%Drill") as Button
 	for btn_path: String in ["%Npc1v1", "%Friend1v1", "%Drill", "%Tutorial"]:
 		var btn := menu.get_node(btn_path) as Button
-		check(btn.size.y >= 44.0, "BadmintonModeMenu %s >= 44 px tall on touch (%s)" % [btn_path, btn.size])
+		check(btn.size.y >= 44.0, "VersusModeMenu %s >= 44 px tall on touch (%s)" % [btn_path, btn.size])
 	var drill_picks := record(menu.drill_chosen)
 	for down: bool in [true, false]:
 		var tap := InputEventScreenTouch.new()
@@ -245,7 +245,7 @@ func _test_drill_touch() -> void:
 	check_eq(drill_picks.size(), 1, "Tapping bottom edge of Tập trả cầu emits drill_chosen")
 	menu.set_touch_enabled(false)
 	await ticks(1)
-	check_eq(drill_btn.size.y, 33.0, "BadmintonModeMenu restores 33 px Drill button when touch is OFF")
+	check_eq(drill_btn.size.y, 33.0, "VersusModeMenu restores 33 px Drill button when touch is OFF")
 	menu.queue_free()
 	await ticks(1)
 

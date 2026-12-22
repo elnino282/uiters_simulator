@@ -329,7 +329,10 @@ chọn mức → Đã hiểu, vào trận.
   trận mang về gì (thử thách, ĐRL) sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
 - Màn kết quả đấu máy của năm môn (bóng rổ, bóng đá, cầu lông, bida, bóng bàn): dưới bảng có một câu khen đúng với số
   trong bảng; thua thì thêm một gợi ý. Thắng ở Dễ thì nút giữa là "Lên mức Vừa", thua ở Vừa là "Thử mức Dễ"; bấm một
-  lần là vào trận. Thua ở Dễ thì nút giữa là bài tập của môn đó (bóng bàn chưa có).
+  lần là vào trận. Thua ở Dễ thì nút giữa là bài tập của môn đó.
+- Tập 5 quả (bóng bàn): máy mới thì dòng dưới màn vào trận nhắc tới bài này. Làm theo từng câu bằng chuột rồi bằng ngón tay;
+  quả đánh khác cách được giao lại một lần. Enter bỏ qua. 3 cú mẫu (bida): vào Luyện tập lần đầu là có, cú thứ ba kéo mạnh thì bi
+  cái rơi theo.
 - Ba sao: màn vào trận ghi ba điều kiện của mức đang chọn, sao đã có thì có dấu tick. Thắng thì màn kết quả ghi còn thiếu
   sao nào. Sổ tay ghi số sao từng môn. Đăng nhập cùng tài khoản ở máy khác: số sao giống hệt.
 

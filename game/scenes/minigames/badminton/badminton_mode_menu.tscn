@@ -2,10 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_mode_menu.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_court_view.gd" id="2_court"]
-[ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_mode_menu.gd" id="3_menu"]
 
 [node name="BadmintonModeMenu" instance=ExtResource("1_base")]
-script = ExtResource("3_menu")
 level_lines = Array[String](["Phản ứng chậm, phung phí thể lực", "Biết bỏ nhỏ, phạt cầu ngắn", "Đập cầu nhiều, giữ sức, hay cứu cầu"])
 ai_path = "res://data/minigames/badminton/ai_%s.tres"
 metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), badminton copy"

@@ -9,6 +9,7 @@ const LEVELS: Array[StringName] = [&"easy", &"normal", &"hard"]
 const LEVEL_NAMES := {&"easy": "Dễ", &"normal": "Vừa", &"hard": "Khó"}
 const LEVEL_KEY := "last_level"
 const COACHED_KEY := "coached"
+const DRILLED_KEY := "drilled"
 const MARKS_KEY := "marks_%s"
 const LEVEL_UP := "Lên mức %s"
 const LEVEL_DOWN := "Thử mức %s"
@@ -63,6 +64,16 @@ static func offer_next(result: VersusResult, section: String, summary: Dictionar
 		result.offer(LEVEL_DOWN % LEVEL_NAMES[LEVELS[at - 1]], play.bind(LEVELS[at - 1]))
 	elif drill.is_valid():
 		result.offer(drill_name, drill)
+
+
+## Whether this device has not been through the game's short practice (PX-39): only then does the menu speak of it.
+static func is_new_to_drill(settings: LocalSettings, section: String) -> bool:
+	return settings != null and not bool(settings.value(section, DRILLED_KEY, false))
+
+
+static func keep_drilled(settings: LocalSettings, section: String) -> void:
+	if settings != null:
+		settings.set_value(section, DRILLED_KEY, true)
 
 
 ## Shows `steps` (MatchCoach.begin) over `screen`, under its pause, until each was done once on this device.

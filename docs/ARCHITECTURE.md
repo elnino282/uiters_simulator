@@ -710,6 +710,9 @@ match its `MatchCoach`: one short line at a time, gone when the player did what 
 computer `MatchEntry.offer_next` puts `MatchAdvice`'s line under the table (one praise from a statistic that is not
 zero, one tip unless the match was won; fixed rules per game, PX-03) and a third button (PX-20): the next level after a
 win, an easier one after a loss, the game's practice after a loss at Dễ. Online results have neither.
+**Short practices (PX-39).** `PingpongDrillScreen` (a `PingpongScreen` whose feeder serves through `PingpongMatch.feed`)
+and `PoolLesson` (a node on the practice `PoolScreen` that places the balls and listens to the match's events) show their
+lines with `MatchCoach`; neither opens a round. `MatchEntry.is_new_to_drill` keeps on this device that they were seen.
 **Stars (PX-36).** `StarRules` gives each match three independent stars as bits (the win, a skill, a fine play; five
 games, three levels). Nothing is stored for them on the server: `ServerDaily.stars` reads them from the saved rounds
 (`AccountStore.won_rounds`) and sends them in the daily state; in a room `GameReport` holds those, outside one
@@ -796,7 +799,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `BadmintonTouchHud` on touch screens). `BadmintonFlight` slows the shuttle by quadratic drag. Within a tick
   `BadmintonMatch` settles racket, bodies, net and floor in the order the
   shuttle meets them; `forecast()` is that flight with nobody striking, read by the landing mark and the computer.
-  `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
+  `BadmintonDrillScreen` (Tập trả cầu, offered by its menu) feeds two shuttles and opens no server round.
   Against the computer; results reported as `badminton_npc`, the longest rally kept on the device.
   Friendly court games (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
   `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
@@ -1039,7 +1042,7 @@ button active during `DEMO` while hiding `%Pad`, without shifting the centered n
 its current size, so the folded quest chip and the clock's status line keep their own width), and `ClassroomScreen`
 (MC, question tiles, controls, ladder and result inside the safe rect). `InteractionPrompt` keeps its 19 px visual
 bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `InviteCard`, `FriendsPage`, `GameMenu` tabs, `PianoMailbox`,
-`CourtMenu`, `VersusModeMenu`/`BadmintonModeMenu`/`FootballModeMenu`/`PoolModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutPause` (44 px buttons), `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / `touch_instruction` / touch button caps / `_touch_hint` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
+`CourtMenu`, `VersusModeMenu`/`FootballModeMenu`/`PoolModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutPause` (44 px buttons), `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / `touch_instruction` / touch button caps / `_touch_hint` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
 guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released

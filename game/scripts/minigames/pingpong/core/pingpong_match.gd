@@ -87,6 +87,17 @@ func serve_spot(paddle: Vector3 = paddles[server].position) -> Vector3:
 	return Vector3(spot.x, params.serve_height, spot.z)
 
 
+## Serves the waiting ball as a paddle moving at `swing` would, wherever the server's paddle is (the drill's feeder).
+func feed(swing: Vector3) -> void:
+	if phase != Phase.SERVE:
+		return
+	var out := sim.stroke(server, sim.position, Vector3.ZERO, Vector3.ZERO, swing, true)
+	sim.velocity = sim.snap_speed(out[0])
+	sim.spin = out[1]
+	phase = Phase.RALLY
+	rules.struck(server)
+
+
 ## Only online play has a serve clock.
 func expire_serve() -> void:
 	if phase == Phase.SERVE:

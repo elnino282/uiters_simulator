@@ -38,5 +38,13 @@ text = "Tạo hoặc vào bàn"
 [node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "Vợt theo con trỏ · vung để đánh"
 
+[node name="Drill" type="Button" parent="Cards/TutorialCard/Row" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Tập 5 quả"
+
 [node name="Tutorial" parent="Cards/TutorialCard/Row"]
 text = "Cách chơi"

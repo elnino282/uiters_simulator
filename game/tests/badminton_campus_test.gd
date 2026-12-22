@@ -138,7 +138,7 @@ func _open_court(index: int = 0) -> VersusModeMenu:
 ## Tập trả cầu: from its button in Vào trận, missed shuttles come again, the second one lands aside, and after it the card
 ## leads on. The server hears of none of it and nothing is kept on the device.
 func _test_drill() -> void:
-	var menu := await _open_court() as BadmintonModeMenu
+	var menu := await _open_court() as VersusModeMenu
 	check(menu != null and (menu.get_node("%Drill") as Button).text == "Tập trả cầu", "Vào trận offers Tập trả cầu")
 	if menu == null:
 		return
@@ -203,13 +203,13 @@ func _test_drill() -> void:
 	check(drill.page == Page.LIVE and drill.shuttle_index == 0 and not (drill.get_node("%Shade") as Control).visible, "Tập lại starts over")
 	drill._finish()
 	await tap_action(&"pause")
-	check(badminton.screen is BadmintonModeMenu, "Esc on the card goes back to Kiểu đấu")
+	check(badminton.screen is VersusModeMenu, "Esc on the card goes back to Kiểu đấu")
 	await _press((badminton.screen as Control).get_node("%Drill"))
 	drill = badminton.screen as BadmintonDrillScreen
 	check(drill != null, "Kiểu đấu has Tập trả cầu too")
 	await tap_action(&"pause")
 	await _press(drill.get_node("VersusPause").get_node("%Leave"))
-	check(badminton.screen is BadmintonModeMenu, "The drill can be left at any time")
+	check(badminton.screen is VersusModeMenu, "The drill can be left at any time")
 	await _press((badminton.screen as Control).get_node("%Drill"))
 	drill = badminton.screen as BadmintonDrillScreen
 	drill._finish()

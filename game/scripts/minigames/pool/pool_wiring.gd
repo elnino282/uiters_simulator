@@ -133,6 +133,8 @@ func _show_modes() -> void:
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", _read_how_to)
+	if MatchEntry.is_new_to_drill(settings, PoolScreen.SETTINGS_SECTION):
+		(menu as VersusModeMenu).suggest_drill("Mới chơi? Luyện tập có 3 cú mẫu")
 	menu.call(&"focus_default")
 
 
@@ -200,13 +202,17 @@ func _start_match() -> void:
 		_net.open_round(PoolScoreGame.GAME, court_id, String(difficulty))
 
 
-## Luyện tập: the player alone at the table. Nothing is sent to the server and no result follows.
+## Luyện tập: the player alone at the table, the first time with the three prepared shots (PoolLesson). Nothing is sent to the server and no result follows.
 func _start_practice() -> void:
 	var game := _open_table()
 	game.leave_requested.connect(close)
 	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
 	next_seed = 0
 	game.begin_practice(rng_seed)
+	var lesson := PoolLesson.new(game)
+	lesson.finished.connect(MatchEntry.keep_drilled.bind(settings, PoolScreen.SETTINGS_SECTION))
+	if MatchEntry.is_new_to_drill(settings, PoolScreen.SETTINGS_SECTION):
+		lesson.start()
 
 
 func _show_result(summary: Dictionary) -> void:

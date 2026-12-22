@@ -13,6 +13,8 @@ code trong `game/art_source/`.
 - **Trên campus:** lên Tòa A tầng 2, tới một trong bốn bàn bida ở sảnh trò chơi, bấm E ("Chơi bida"): màn vào trận
   (chọn mức, nhớ mức lần trước) → trận → kết quả (Đấu lại hoặc Rời bàn), như bóng đá và cầu lông. Cách chơi là một nút ở màn đó; ván đầu có câu nhắc ngắn trên bàn. Đấu 1v1 mở khi đang ở trong phòng
   online: màn vào trận → phòng chờ của bàn đó → trận → kết quả.
+- **3 cú mẫu:** lần đầu vào Luyện tập có ba cú xếp sẵn (thẳng, chéo, nhẹ tay), mỗi cú tối đa ba lần, rồi thành bàn tập tự do.
+  Enter hoặc Bỏ qua là vào bàn tự do ngay; sau đó nút **3 cú mẫu** nằm cạnh Xếp lại bàn.
 - **Luyện tập:** nút Luyện tập ở màn vào trận vào thẳng bàn, một mình: đủ 15 bi, không lượt, không lỗi, không nhóm, không
   thắng thua. Bi cái rơi lỗ thì được đặt lại ở bất kỳ đâu; hết bi thì bàn tự xếp lại; nút **Xếp lại bàn** xếp lại khi
   bi đã dừng (cú đầu là cú phá, bi cái sau vạch đầu bàn); lúc bi đang lăn nút tắt và dòng thông báo ghi "Chờ bi dừng để

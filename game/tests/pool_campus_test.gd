@@ -126,6 +126,7 @@ func _test_flow() -> void:
 	var alone := pool.screen as PoolScreen
 	check(alone != null and alone.is_practice() and alone.page == Page.LIVE and alone.my_turn(), "Luyện tập opens the table at once, the player alone")
 	if alone != null:
+		await _test_lesson(alone)
 		check((alone.get_node("%Rerack") as Control).visible, "Xếp lại bàn shows")
 		alone.ask_shot(1.0)
 		for tick in 2400:
@@ -143,6 +144,47 @@ func _test_flow() -> void:
 	pool.next_seed = 21
 	await _press(menu.get_node("%Npc1v1"))
 	check_eq(pool.difficulty, &"hard", "The level picked is played")
+
+
+## Plays the shot on the table at `power`, `off` degrees away from the one that pots.
+func _lesson_shot(table: PoolScreen, power: float, off: float = 0.0) -> void:
+	var game := table.game
+	var shot := PoolLesson.SHOTS[(table.get_node("Lesson") as PoolLesson).index]
+	var ghost := game.sim.pos[PoolLesson.BALL] - game.table.pocket_axes[shot.pocket] * game.table.ball_radius * 2.0
+	table.aim = (ghost - game.sim.pos[PoolSim.CUE]).angle() + deg_to_rad(off)
+	table.ask_shot(power)
+	await ticks(PoolScreen.STROKE_TICKS + 2)
+	var count := 0
+	while not table.my_turn() and count < 1500:
+		await physics_frame
+		count += 1
+
+
+## 3 cú mẫu (PX-39): by itself the first time, then from its button; Enter skips.
+func _test_lesson(table: PoolScreen) -> void:
+	var lesson := table.get_node("Lesson") as PoolLesson
+	var again := table.get_node("%Shots") as Button
+	var rack := table.get_node("%Rerack") as Button
+	check(lesson.is_running() and lesson.index == 0 and rack.text == "Bỏ qua" and not again.visible, "The first Luyện tập starts with the three shots")
+	check_eq(lesson._coach.line(), PoolLesson.SHOTS[0].line, "with a line on what to do")
+	await _lesson_shot(table, 0.4, 20.0)
+	check_eq([lesson.index, lesson.tries], [0, 1], "A miss sets the same shot again")
+	await _lesson_shot(table, 0.4)
+	check_eq([lesson.index, lesson.tries], [1, 0], "The straight one potted: the next")
+	await _lesson_shot(table, 0.4)
+	check_eq(lesson.index, 2, "The cut potted: the last")
+	await _lesson_shot(table, 0.4)
+	check_eq([lesson.index, lesson.tries], [2, 1], "Too hard, the cue ball follows it down: again")
+	await _lesson_shot(table, 0.15)
+	check(not lesson.is_running() and table.game.balls_left() == 15 and table.my_turn(), "The soft one ends it, and the table is racked for free practice")
+	check(again.visible and rack.text == "Xếp lại bàn" and lesson._coach.line() == "", "Its button is there now")
+	await _press(again)
+	check(lesson.is_running() and lesson.index == 0, "It starts them again")
+	for miss in PoolLesson.TRIES:
+		await _lesson_shot(table, 0.4, 20.0)
+	check_eq(lesson.index, 1, "Three misses go on to the next one")
+	await tap_action(&"ui_accept")
+	check(not lesson.is_running() and table.game.balls_left() == 15, "Enter skips the rest")
 
 
 func _test_match() -> void:

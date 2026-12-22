@@ -253,7 +253,7 @@ func _test_shell() -> void:
 	var badminton := game.minigames.badminton
 	var said := record(badminton.notice)
 	check(badminton.open(COURT), "The badminton court opens")
-	var kinds := badminton.screen as BadmintonModeMenu
+	var kinds := badminton.screen as VersusModeMenu
 	check(kinds != null and not (kinds.get_node("%Friend1v1") as Button).disabled, "Online in a room, Bạn bè 1v1 is open")
 	(kinds.get_node("%Friend1v1") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return badminton.screen is VersusLobby), "It shows the lobby")
@@ -305,7 +305,7 @@ func _test_shell() -> void:
 	var again := server.match_hub.badminton.match_at("UIT", COURT)
 	check(again.phase == BadmintonServerMatch.Phase.LOBBY and again.people().size() == 1, "which holds the player once, however often it was pressed")
 	await tap_action(&"pause")
-	check(await _wait(func() -> bool: return badminton.screen is BadmintonModeMenu and server.match_hub.badminton.match_at("UIT", COURT) == null), "Esc leaves the lobby for Kiểu đấu, and the server's lobby is gone")
+	check(await _wait(func() -> bool: return badminton.screen is VersusModeMenu and server.match_hub.badminton.match_at("UIT", COURT) == null), "Esc leaves the lobby for Kiểu đấu, and the server's lobby is gone")
 
 	# Joining second: the right half.
 	_bd("A").open(COURT, MODE)
@@ -361,7 +361,7 @@ func _test_shell_connection() -> void:
 	lobby.ready_toggled.emit(true)
 	lobby.start_requested.emit()
 	check(badminton.screen == lobby, "Cut off, the lobby's buttons do nothing")
-	check(await _wait(func() -> bool: return badminton.screen is BadmintonModeMenu), "Back in the room the lost seat leads to Kiểu đấu")
+	check(await _wait(func() -> bool: return badminton.screen is VersusModeMenu), "Back in the room the lost seat leads to Kiểu đấu")
 	check(said.any(func(entry: Array) -> bool: return entry[0] == BadmintonWiring.LOBBY_GONE), "which says why")
 	check(server.match_hub.badminton.match_at("UIT", COURT) == null, "The server's lobby went with the connection")
 	# In a match.
@@ -430,7 +430,7 @@ func _test_shell_offline() -> void:
 	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
 	check(await _wait(func() -> bool: return game.connection.is_resuming()), "The connection drops")
 	(game.connection_screen.get_node("%Offline") as Button).pressed.emit()
-	check(badminton.screen is BadmintonModeMenu and said.any(func(entry: Array) -> bool: return entry[0] == BadmintonWiring.LOBBY_GONE),
+	check(badminton.screen is VersusModeMenu and said.any(func(entry: Array) -> bool: return entry[0] == BadmintonWiring.LOBBY_GONE),
 			"Xem thử trường: the lobby leads to Kiểu đấu, which says why")
 	check((badminton.screen.get_node("%Friend1v1") as Button).disabled, "where Bạn bè 1v1 is closed offline")
 	game.queue_free()

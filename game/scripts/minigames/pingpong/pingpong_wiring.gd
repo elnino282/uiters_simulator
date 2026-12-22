@@ -15,6 +15,7 @@ const SCENE_DIR := "res://scenes/minigames/pingpong/"
 const MODE_MENU := SCENE_DIR + "pingpong_mode_menu.tscn"
 const HOW_TO := SCENE_DIR + "pingpong_how_to.tscn"
 const MATCH := SCENE_DIR + "pingpong_match.tscn"
+const DRILL := SCENE_DIR + "pingpong_drill.tscn"
 const RESULT := SCENE_DIR + "pingpong_result.tscn"
 const SETTINGS_SECTION := "pingpong"
 
@@ -97,6 +98,9 @@ func _show_modes() -> void:
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", _read_how_to)
+	menu.connect(&"drill_chosen", _start_drill)
+	if MatchEntry.is_new_to_drill(settings, SETTINGS_SECTION):
+		menu.suggest_drill("Mới chơi? Tập 5 quả, chưa tới 40 giây")
 	menu.call(&"focus_default")
 
 
@@ -134,12 +138,27 @@ func play_first(court: StringName) -> bool:
 	return true
 
 
-func _start_match() -> void:
-	var game := (load(MATCH) as PackedScene).instantiate() as PingpongScreen
+## A match or drill screen on show, with this device's settings and the player's look.
+func _open_court(path: String) -> PingpongScreen:
+	var game := (load(path) as PackedScene).instantiate() as PingpongScreen
 	game.touch_enabled = TouchSettings.is_enabled(settings)
 	game.settings = settings
 	game.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
 	_swap(game)
+	return game
+
+
+## Tập 5 quả: nothing is sent to the server and no result follows.
+func _start_drill() -> void:
+	var drill := _open_court(DRILL) as PingpongDrillScreen
+	drill.drilled.connect(MatchEntry.keep_drilled.bind(settings, SETTINGS_SECTION))
+	drill.match_requested.connect(_play.bind(&"easy"))
+	drill.leave_requested.connect(_show_modes)
+	drill.begin_drill()
+
+
+func _start_match() -> void:
+	var game := _open_court(MATCH)
 	game.match_finished.connect(_show_result)
 	game.leave_requested.connect(close)
 	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
@@ -168,7 +187,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.show_faces(looks)
 	result.rematch_requested.connect(_start_match)
 	result.leave_requested.connect(close)
-	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, report, _play)
+	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, report, _play, _start_drill, "Tập 5 quả")
 	result.call(&"focus_default")
 
 

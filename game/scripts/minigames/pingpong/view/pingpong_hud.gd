@@ -68,6 +68,20 @@ func show_point(mine: bool, reason: StringName) -> void:
 	_flash.tween_callback(func() -> void: flashing = false)
 
 
+## A word in the middle, alone (the drill).
+func show_words(words: String) -> void:
+	_banner.text = words
+	_banner.show()
+	_reason.hide()
+
+
+## A line instead of the score, with no heads and no serve dot (the drill).
+func show_count(words: String) -> void:
+	_score.text = words
+	for node: Control in _serve + _faces:
+		node.hide()
+
+
 func hide_clock() -> void:
 	if _clock != null:
 		_clock.hide()

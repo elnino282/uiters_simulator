@@ -25,6 +25,8 @@ extends Control
 ## opponent_stats, rated, ending}. Plain values only: the wiring sends it to the server.
 signal match_finished(summary: Dictionary)
 signal leave_requested
+## 3 cú mẫu at the practice table (PoolLesson).
+signal lesson_requested
 ## Cài đặt in the pause: the wiring passes it on and the shell opens the page over the match (MENU-02).
 signal settings_requested
 
@@ -102,6 +104,8 @@ var my_seat: int = 0
 var names := PackedStringArray([YOU, ""])
 ## Where the player's cue points (radians, 0 along +x).
 var aim: float = 0.0
+## The power of the player's last shot, 0 to 1.
+var last_power: float = 0.0
 ## The pause is open over an online match (which plays on), and the match is gone (it ended while disconnected).
 var menu_open: bool = false
 var gone: bool = false
@@ -155,7 +159,7 @@ var _safe_insets: Dictionary = {}
 
 func _ready() -> void:
 	for control: Control in [power_bar, spin_picker, aim_pad, %Pause as Control,
-			get_node_or_null("%Rerack") as Control]:
+			get_node_or_null("%Rerack") as Control, %Shots as Control]:
 		if control != null:
 			_base_offsets[control.name] = [control.offset_left, control.offset_top, control.offset_right, control.offset_bottom]
 	_table_at = table_view.position
@@ -180,6 +184,9 @@ func _ready() -> void:
 		table_view.hand_blocked = false)
 	aim_pad.wheel_turned.connect(_on_wheel)
 	(%Rerack as Button).pressed.connect(rerack)
+	(%Shots as Button).pressed.connect(func() -> void:
+		get_viewport().gui_release_focus()
+		lesson_requested.emit())
 	power_bar.shot_asked.connect(ask_shot)
 	if ResourceLoader.exists(SOUNDS_PATH):
 		audio = PoolAudio.new()
@@ -209,6 +216,7 @@ func apply_safe_area(insets: Dictionary) -> void:
 	var rerack_dt := -16.0 - bottom_in if touch_enabled else -bottom_in
 	var rerack_db := 2.0 - bottom_in if touch_enabled else -bottom_in
 	_shift_control(get_node_or_null("%Rerack") as Control, left_in, rerack_dt, left_in, rerack_db)
+	_shift_control(%Shots as Control, left_in, rerack_dt, left_in, rerack_db)
 	if hud != null:
 		hud.apply_safe_area(insets)
 	if _touch_hud != null:
@@ -503,6 +511,7 @@ func ask_shot(power: float) -> void:
 	if not my_turn() or not game.can_shoot(my_seat):
 		return
 	var shot := PoolShot.make(Vector2.from_angle(aim), power, spin_picker.spin)
+	last_power = power
 	if client != null:
 		if not client.shoot(shot):
 			return
@@ -789,6 +798,7 @@ func _refresh() -> void:
 	var rerack_button := get_node_or_null("%Rerack") as Button
 	if rerack_button != null:
 		rerack_button.disabled = not my_turn()
+	(%Shots as Button).disabled = not my_turn()
 
 
 func _status_text() -> String:

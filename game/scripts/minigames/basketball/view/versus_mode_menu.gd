@@ -13,6 +13,8 @@ signal matches_requested
 signal tutorial_chosen
 ## Thử 30 giây (basketball only, enable_quick).
 signal quick_chosen
+## The game's short practice (%Drill, only in badminton's and table tennis' menus).
+signal drill_chosen
 
 const SOON := "Sắp có"
 const OFFLINE_LINE := "Vào phòng để chơi với người khác"
@@ -46,6 +48,8 @@ func _ready() -> void:
 	(%Tutorial as Button).pressed.connect(tutorial_chosen.emit)
 	(%Quick as Button).pressed.connect(quick_chosen.emit)
 	(%Matches as Button).pressed.connect(matches_requested.emit)
+	if has_node(^"%Drill"):
+		(%Drill as Button).pressed.connect(drill_chosen.emit)
 	var group := ButtonGroup.new()
 	for id: StringName in LEVEL_BUTTONS:
 		var button := get_node(LEVEL_BUTTONS[id]) as Button
@@ -78,6 +82,11 @@ func show_levels(settings: LocalSettings, section: String, report: GameReport = 
 				else LEVEL_FORMAT % [level_name, StarRules.COUNT_FORMAT % StarRules.count(_marks[id])]
 	(get_node(LEVEL_BUTTONS[MatchEntry.last_level(settings, section)]) as Button).button_pressed = true
 	_show_level()
+
+
+## Speaks of the game's short practice on the last card, for a player who has not been through it (MatchEntry).
+func suggest_drill(line: String) -> void:
+	(get_node("Cards/TutorialCard/Row/Line1") as Label).text = line
 
 
 ## The level picked now: &"easy", &"normal" or &"hard".

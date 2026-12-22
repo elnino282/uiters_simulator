@@ -154,6 +154,7 @@ thật và Đấu lại vào thẳng phòng chờ; Học chơi 3 chương, 12 b�
 Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 
 Kết quả đấu máy của cả năm môn có một câu khen, một gợi ý khi không thắng và nút đổi mức ngay tại chỗ.
+Bóng bàn có Tập 5 quả (dưới 40 giây), bida có 3 cú mẫu trong Luyện tập; đều bỏ qua được bằng Enter.
 Mỗi mức có ba sao (thắng, một điều kiện kỹ năng, một pha đẹp); điều kiện ghi sẵn ở màn vào trận, sao hiện ở đó, ở màn kết quả và trong Sổ tay.
 Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn còn.
 
