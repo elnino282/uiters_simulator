@@ -1704,12 +1704,12 @@ def build_minigame_headgear_v02() -> dict[str, Image.Image]:
 			put(x, y, gold[1] if y < -13 else gold[2])
 	overlays["mg_headgear_grad_cap_v02"] = _hg2_finish(img)
 
-	# Headband: round the head just above the fringe, the knot ends at the back.
+	# Headband: round the head just above the fringe, the knot ends at the back. Red and white like its wardrobe icon.
 	img, _px, put = _hg2_canvas()
-	hb = RAMPS["headband"]
+	hb = RAMPS["red"]
 	for y in range(-14, -9):
 		for x in range(-19, 17):
-			put(x, y, cream[1] if y == -12 else hb[1 if x < 6 else 2])
+			put(x, y, cream[0] if y == -12 else hb[1 if x < 6 else 2])
 	for (x, y) in ((-21, -11), (-22, -10), (-22, -9), (-23, -8), (-20, -10), (-21, -9)):
 		put(x, y, hb[2])
 	overlays["mg_headgear_headband_v02"] = _hg2_finish(img)
@@ -1783,7 +1783,7 @@ def write_headgear_v02(check: bool) -> list[str]:
 			"Side-view 52x42 headgear & glasses overlays v02 for the 64x96 athlete_v02 rig (Basketball Versus, Head Football, Badminton): drawn on the athlete's own head (lenses round the eyes, hats covering every hair style), the `head` anchor at (28,26). Glasses are drawn under the hair, hats over it; hats follow `head_tilt`. Replaces v01 (frames in the outline colour, lenses 2 px high, hats narrower than the hair).",
 			52, 42, 52, 42, True, paths, ["game/scenes/minigames/basketball/versus.tscn",
 				"game/scenes/minigames/head_football/football_versus.tscn", "game/scenes/minigames/badminton/badminton_versus.tscn"],
-			"Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames.",
+			"Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames. The headband was recoloured on 2026-12-22 to match its wardrobe icon and char_paperdoll_v04; that recolour waits for the owner's review in the pull request.",
 			"approved",
 		)
 	return paths
