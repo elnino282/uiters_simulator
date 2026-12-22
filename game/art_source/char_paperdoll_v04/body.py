@@ -26,9 +26,9 @@ HEAD = {
 		".......-xxxxxxxxx.......",
 		".......-xx01xxxxx.......",
 		".......-xx12xxxxx.......",
-		".......--xx1xxxxxx......",
-		"........--xxxxxxx.......",
-		".........-------........",
+		".......--xx1xxxxx.......",
+		"........--xxxxxx........",
+		".........------.........",
 	],
 	"up": [
 		"........xxxxxxxx........",
@@ -44,11 +44,11 @@ HEAD = {
 	],
 }
 HEAD_ROW = 3
-NECK = {"down": (10, 13), "right": (9, 12), "up": (10, 13)}
+NECK = {"down": (10, 13), "right": (10, 12), "up": (10, 13)}
 NECK_ROWS = (13, 15)
 TORSO = {
 	"down": [(7, 16)] + [(8, 15)] * 8,
-	"right": [(9, 14)] + [(8, 16)] * 4 + [(8, 15)] * 4,
+	"right": [(9, 13)] + [(8, 14)] * 4 + [(9, 14)] * 4,
 	"up": [(7, 16)] + [(8, 15)] * 8,
 }
 TORSO_ROW = 14
@@ -66,12 +66,12 @@ FACE = {
 	"happy": {
 		"down": [(8, 10, OUTLINE), (9, 9, OUTLINE), (10, 10, OUTLINE), (13, 10, OUTLINE), (14, 9, OUTLINE), (15, 10, OUTLINE),
 			(11, 12, RAMPS["red"][1]), (12, 12, RAMPS["red"][2])],
-		"right": [(13, 10, OUTLINE), (14, 9, OUTLINE), (15, 10, OUTLINE), (15, 12, RAMPS["red"][1])],
+		"right": [(13, 10, OUTLINE), (14, 9, OUTLINE), (15, 10, OUTLINE), (14, 12, RAMPS["red"][1])],
 	},
 }
 MOUTH = {
 	"down": [(8, 11, CHEEK), (15, 11, CHEEK), (11, 11, LIP), (12, 11, LIP)],
-	"right": [(13, 11, CHEEK), (16, 11, LIP)],
+	"right": [(13, 11, CHEEK), (15, 11, LIP)],
 }
 
 

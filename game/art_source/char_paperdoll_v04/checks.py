@@ -1,20 +1,21 @@
 """Checks of the drawn cells: every combination a player or an NPC can wear, in all 12 columns and 4 facings.
 
 What must hold: an outline closed all round, no skin through clothes, eyes and mouth never covered, a raised arm never
-covered, nothing above a hat that covers the hair, only approved colours, and a walk that never slides forward.
+covered, nothing above a hat that covers the hair, only approved colours, a smooth face and a slim body from the side, and a
+walk that never slides forward.
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from body import FACE, NECK, NECK_ROWS, torso
+from body import FACE, HEAD, HEAD_ROW, NECK, NECK_ROWS, features, torso
 from clothes import BOTTOMS, LANYARDS, TOPS, bare_arm, drape
 from doll import COVERING_HATS, FULL_BODY, Cell
 from forms import CH, CW, OUTLINE, RAMPS, Colour, Pixel, hx, pieces, spans
 from gear import BAGS, HATS, HELD
 from hair import HAIR
-from rig import ARM_TOP, DIRECTIONS, GROUND, WALK
+from rig import ARM_TOP, DIRECTIONS, GROUND, HIP, WALK
 
 PALETTES = Path(__file__).resolve().parents[1] / "palettes"
 SKIN = set(RAMPS["skin"])
@@ -78,7 +79,7 @@ def check_cell(cell: Cell, colours: set[Colour]) -> list[str]:
 			bad.append(f"{at} {'+'.join(names)}: skin shows at {sorted(set(leaks))[:5]}")
 	# 3. Eyes and mouth are never covered; a raised arm only by its own sleeve.
 	face = {(r.x(x), y + r.dy) for x, y, _c in FACE[r.face].get(r.src, [])}
-	face |= {(r.x(x), 11 + r.dy) for x in ({"down": (11, 12), "right": (16,)}.get(r.src, ()))}
+	face |= {(r.x(x), 11 + r.dy) for x in ({"down": (11, 12), "right": (15,)}.get(r.src, ()))}
 	arm = {c for a in r.arms if a.raised for c in a.part if c[1] < ARM_TOP - 2}  # above the shoulder
 	for name, layer in cell.layers.items():
 		if name != "body" and face & set(layer.px):
@@ -112,6 +113,25 @@ def check_walk(cells: list[Cell]) -> list[str]:
 	return bad
 
 
+def check_profile(cells: list[Cell]) -> list[str]:
+	"""Seen from the side: no nose or chin sticks out of the face, eyes and mouth lie on it, and the body is slimmer than the
+	chest seen from the front."""
+	bad = []
+	front = [len(row.rstrip(".")) - 1 for row in HEAD["right"]]
+	if any(b > a for a, b in zip(front[2:], front[3:])):
+		bad.append(f"profile: the face sticks out below the brow, its front edge is {front}")
+	for cell in cells:
+		if cell.rig.src == "right" and set(features(cell.rig)) - set(cell.rig.cells(HEAD["right"], HEAD_ROW)):
+			bad.append(f"profile {cell.rig.facing}/{cell.rig.column}: an eye or the mouth lies outside the face")
+	chest = {x for x, y in torso(cells_of(cells, "down", "idle0").rig) if y > ARM_TOP}
+	for name in TOPS:
+		px = cells_of(cells, "right", "idle0").layers[f"top_{name}"].solid
+		width = max(len([1 for _x, y in px if y == row]) for row in range(ARM_TOP + 1, HIP))
+		if width >= len(chest):
+			bad.append(f"profile top_{name}: {width} px wide from the side, the chest is {len(chest)} px from the front")
+	return bad
+
+
 def cells_of(cells: list[Cell], facing: str, column: str) -> Cell:
 	return next(c for c in cells if c.rig.facing == facing and c.rig.column == column)
 
@@ -130,7 +150,7 @@ def check_light(cells: list[Cell]) -> list[str]:
 
 def run(cells: list[Cell]) -> list[str]:
 	colours = approved_colours()
-	bad = check_walk(cells) + check_light(cells)
+	bad = check_walk(cells) + check_light(cells) + check_profile(cells)
 	for cell in cells:
 		bad += check_cell(cell, colours)
 	return bad

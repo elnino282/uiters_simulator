@@ -30,15 +30,15 @@ CREW = {
 	]),
 	"right": (13, [
 		"........................",
-		".........w12222.........",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwww........",
-		"........wwwwwwww........",
-		"........wwwwwwww........",
-		"........--------........",
+		".........w1222..........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		".........wwwwww.........",
+		".........wwwwww.........",
+		".........wwwwww.........",
+		".........------.........",
 	]),
 	"up": (13, [
 		"........................",
@@ -68,16 +68,16 @@ POLO = {
 		"........11111122........",
 	]),
 	"right": (13, [
-		".........bbbb...........",
-		".........wwbbbb.........",
-		"........wwwwwbbww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwww........",
-		"........wwwwwwww........",
-		"........wwwwwwww........",
-		"........--------........",
+		"..........bbbb..........",
+		".........wwbbb..........",
+		"........wwwwwbb.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		".........wwwwww.........",
+		".........wwwwww.........",
+		".........wwwwww.........",
+		".........------.........",
 	]),
 	"up": (13, [
 		".........bbbbbb.........",
@@ -107,16 +107,16 @@ SHIRT = {
 		"........1111p122........",
 	]),
 	"right": (13, [
-		".........bbbbb..........",
-		".........wwbbbb.........",
-		"........wwwwwwbbw.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwww........",
-		"........wwwwwwww........",
-		"........wwwwwwww........",
-		"........--------........",
+		"..........bbbb..........",
+		".........wwbbb..........",
+		"........wwwwwbb.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		".........wwwwww.........",
+		".........wwwwww.........",
+		".........wwwwww.........",
+		".........------.........",
 	]),
 	"up": (13, [
 		".........bbbbbb.........",
@@ -146,17 +146,17 @@ HOODIE = {
 		"........12121223........",
 	]),
 	"right": (12, [
-		"......www...............",
-		".....wwwwwwww-..........",
-		".....w+wwwwwwwww........",
-		".....-wwwwwwwwcww.......",
-		"......--wwwwwwcww.......",
-		".......wwwwwwwwww.......",
-		".......wwwwwwwwww.......",
-		".......wwwwwwww-w.......",
-		".......wwwwwww-ww.......",
-		".......wwwwwwwwww.......",
-		"........-=-=-=-=........",
+		".......www..............",
+		".......wwwwww-..........",
+		".......w+wwwwww.........",
+		".......--wwwwcw.........",
+		"........-wwwwcw.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		"........wwwwww-.........",
+		"........wwwww-w.........",
+		"........wwwwwww.........",
+		".........-=-=-=.........",
 	]),
 	"up": (12, [
 		"........00001111........",
@@ -187,16 +187,16 @@ RAINCOAT = {
 		".......1000p10112.......",
 	]),
 	"right": (12, [
-		".....wwwww..............",
-		"....wwwwwwwww-..........",
-		"....w+wwwwwwwwww........",
-		"....--wwwwwwwwwww.......",
-		".....===wwwwwwwww.......",
-		".......wwwwwwwwww.......",
-		".......wwwwwwwwww.......",
-		".......wwwwwwwwww.......",
-		".......wwwwwwwwww.......",
-		".......wwwwwwwwww.......",
+		"......wwww..............",
+		"......wwwwwww-..........",
+		"......w+wwwwwww.........",
+		".......--wwwwww.........",
+		"........==wwwww.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
+		"........wwwwwww.........",
 	]),
 	"up": (12, [
 		".......0000011111.......",
@@ -225,15 +225,15 @@ GOWN = {
 		".......1wbb12bbw2.......",
 	]),
 	"right": (13, [
-		".........cccc...........",
+		"..........cccc..........",
 		".........bwwbbc.........",
-		"........bbwwwbbww.......",
-		"........wwwwwwbbw.......",
-		".......wwwwwwwbbw.......",
-		".......wwwwwwwbbw.......",
-		".......wwwwwwwbbw.......",
-		".......wwwwwwwbbw.......",
-		".......wwwwwwwbbw.......",
+		"........bbwwbbw.........",
+		"........wwwwbbw.........",
+		"........wwwwbbw.........",
+		"........wwwwbbw.........",
+		"........wwwwbbw.........",
+		"........wwwwbbw.........",
+		"........wwwwbbw.........",
 	]),
 	"up": (13, [
 		".........bbbbbb.........",
@@ -262,16 +262,16 @@ SUIT = {
 		"........11113122........",
 	]),
 	"right": (13, [
-		".........cccc...........",
-		".........wwllcc.........",
-		"........wwwwllcrw.......",
-		"........wwwwwllrw.......",
-		"........wwwwwwllw.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........wwwwwwwww.......",
-		"........--------........",
+		"..........cccc..........",
+		".........wwllc..........",
+		"........wwwwlcr.........",
+		"........wwwwllr.........",
+		"........wwwwwll.........",
+		"........wwwwwww.........",
+		".........wwwwww.........",
+		".........wwwwww.........",
+		".........wwwwww.........",
+		".........------.........",
 	]),
 	"up": (13, [
 		".........cccccc.........",
@@ -309,7 +309,7 @@ W, GOLD, RED = R["cream"][0], R["gold"], R["red"]
 
 def badge(a: Colour, b: Colour) -> dict[str, list[tuple[int, int, Colour]]]:
 	"""A 2 px badge on the left chest: seen from the front and from the character's left side."""
-	return {"down": [(13, 17, a), (14, 17, b)], "left": [(8, 17, a), (9, 17, b)]}
+	return {"down": [(13, 17, a), (14, 17, b)], "left": [(9, 17, a), (10, 17, b)]}
 
 
 TOPS: dict[str, Top] = {
@@ -317,13 +317,13 @@ TOPS: dict[str, Top] = {
 	"shirt": Top("shirt", SHIRT, "long", PALE, {"b": "polo"}, {"p": R["shirt"][2], "d": R["shirt"][3]}, cuff="polo"),
 	"hoodie": Top("hoodie", HOODIE, "long", fixed={"c": R["cream"][1]}),
 	"uit_polo": Top("polo", POLO, shader=PALE, letters={"b": "uit_blue"}, cuff="uit_blue",
-		marks={"down": [(14, 17, R["uit_blue"][0])], "left": [(8, 17, R["uit_blue"][0])]}),
+		marks={"down": [(14, 17, R["uit_blue"][0])], "left": [(9, 17, R["uit_blue"][0])]}),
 	"faculty_shirt": Top("faculty", POLO, letters={"b": "polo"}, cuff="polo", marks=badge(W, R["uit_blue"][0])),
 	"club_shirt": Top("club", POLO, letters={"b": "club"}, marks=badge(W, GOLD[1])),
 	"youth_union": Top("youth_union", SHIRT, letters={"b": "faculty"},
 		fixed={"p": R["youth_union"][2], "d": R["youth_union"][0]},
 		marks={"down": [(9, 17, R["youth_union"][2]), (10, 17, R["youth_union"][2]), (13, 16, RED[1]), (14, 16, GOLD[1]),
-			(13, 17, R["youth_union"][2]), (14, 17, R["youth_union"][3])], "left": [(8, 16, GOLD[1]), (9, 16, RED[1])]}),
+			(13, 17, R["youth_union"][2]), (14, 17, R["youth_union"][3])], "left": [(9, 16, GOLD[1]), (10, 16, RED[1])]}),
 	"raincoat": Top("raincoat", RAINCOAT, "wide", fixed={"p": R["raincoat"][2], "d": R["raincoat"][3]}, drape="coat"),
 	"mhx": Top("mhx", POLO, letters={"b": "mhx"}, marks=badge(W, GOLD[1])),
 	"xyt": Top("xyt", POLO, letters={"b": "xyt"}, marks=badge(GOLD[1], W)),
@@ -334,9 +334,9 @@ TOPS: dict[str, Top] = {
 			"down": [(x, 14, R["navy"][1]) for x in (7, 8)] + [(x, 14, R["navy"][2]) for x in (15, 16)]
 				+ [(11, y, R["navy"][1]) for y in (15, 16, 17, 18)] + [(13, 17, GOLD[1]), (14, 17, GOLD[2])]
 				+ [(x, 22, R["navy"][2]) for x in range(8, 16)] + [(11, 22, GOLD[1]), (12, 22, GOLD[2])],
-			"right": [(x, 22, R["navy"][2]) for x in range(8, 16)] + [(15, 22, GOLD[2]), (15, 15, R["navy"][1]), (16, 16, R["navy"][1])],
-			"left": [(x, 22, R["navy"][2]) for x in range(8, 16)] + [(8, 22, GOLD[1]), (8, 15, R["navy"][1]), (7, 16, R["navy"][1]),
-				(8, 17, GOLD[1])],
+			"right": [(x, 22, R["navy"][2]) for x in range(9, 15)] + [(14, 22, GOLD[2]), (14, 15, R["navy"][1]), (14, 16, R["navy"][1])],
+			"left": [(x, 22, R["navy"][2]) for x in range(9, 15)] + [(9, 22, GOLD[1]), (9, 15, R["navy"][1]), (9, 16, R["navy"][1]),
+				(10, 17, GOLD[1])],
 			"up": [(x, 14, R["navy"][1]) for x in (7, 8)] + [(x, 14, R["navy"][2]) for x in (15, 16)]
 				+ [(x, 22, R["navy"][2]) for x in range(8, 16)],
 		}),
@@ -344,8 +344,8 @@ TOPS: dict[str, Top] = {
 	"lecturer_shirt": Top("pale_blue", SHIRT, "long", CLOTH, {"b": "pale_blue"}, {"p": R["pale_blue"][2], "d": R["pale_blue"][3]}, broad=True,
 		marks={
 			"down": [(x, 22, R["dark"][2]) for x in range(8, 16)] + [(11, 22, GOLD[2]), (12, 22, GOLD[2])],
-			"right": [(x, 22, R["dark"][2]) for x in range(8, 16)] + [(15, 22, GOLD[2])],
-			"left": [(x, 22, R["dark"][2]) for x in range(8, 16)] + [(8, 22, GOLD[2])],
+			"right": [(x, 22, R["dark"][2]) for x in range(9, 15)] + [(14, 22, GOLD[2])],
+			"left": [(x, 22, R["dark"][2]) for x in range(9, 15)] + [(9, 22, GOLD[2])],
 			"up": [(x, 22, R["dark"][2]) for x in range(8, 16)],
 		}),
 }
@@ -361,14 +361,14 @@ FRONT_DRAPE: dict[str, Rows] = {
 }
 FRONT_SIT_DRAPE: Rows = [(7, 16), (6, 17), (6, 17), (6, 17), (7, 16)]
 SIDE_DRAPE: dict[str, Rows] = {
-	"stand": [(8, 15), (8, 16), (7, 16), (7, 16), (7, 16), (7, 16), (7, 16)],
-	"contact": [(8, 15), (7, 15), (6, 16), (6, 16), (5, 17), (5, 17), (5, 17)],
-	"weight": [(7, 15), (7, 15), (7, 16), (7, 16), (6, 16), (6, 16), (6, 16)],
+	"stand": [(9, 14), (8, 14), (8, 15), (8, 15), (8, 15), (8, 15), (8, 15)],
+	"contact": [(9, 14), (8, 14), (7, 15), (7, 15), (6, 16), (6, 16), (6, 16)],
+	"weight": [(9, 14), (8, 14), (8, 15), (8, 15), (7, 15), (7, 15), (7, 15)],
 }
 SIDE_SIT_DRAPE = {
-	"skirt": [(8, 16), (8, 17), (8, 18), (9, 18), (15, 18)],
-	"coat": [(8, 15), (8, 16), (8, 17), (8, 17)],
-	"gown": [(8, 16), (8, 17), (8, 18), (9, 18), (13, 18), (13, 18)],
+	"skirt": [(9, 15), (9, 17), (9, 18), (9, 18), (15, 18)],
+	"coat": [(9, 14), (8, 15), (8, 16), (8, 16)],
+	"gown": [(9, 15), (8, 17), (8, 18), (9, 18), (13, 18), (13, 18)],
 }
 ## Hem sway in the walk (seen from the front) and how many columns apart the folds are.
 SWAY = [-1, 0, 1, 1, 0, -1]
@@ -503,7 +503,7 @@ def bottom_layer(r: Rig, name: str, body: Layer) -> Layer:
 	ramp = BOTTOMS[name]
 	if name.startswith("skirt"):
 		paint(layer, drape(r, "skirt"), {"x": ramp}, CLOTH, "cyl")
-		waist = {(r.x(x), HIP - 1 + r.dy): "x" for x in range(8, 16)}
+		waist = {(r.x(x), HIP - 1 + r.dy): "x" for x in (range(9, 15) if r.src == "right" else range(8, 16))}
 		paint(layer, waist, {"x": ramp}, CLOTH, "cyl", darker=1)
 	else:
 		for leg in r.legs:
@@ -548,11 +548,11 @@ def lanyard_layer(r: Rig, name: str) -> Layer:
 			for y in (19, 20):
 				layer.put(card + i, y + dy, R["polo"][i])
 	elif r.src == "right":
-		for i, (x, y) in enumerate(((13, 14), (14, 15), (15, 16), (16, 17))):
+		for i, (x, y) in enumerate(((12, 14), (13, 15), (14, 16), (14, 17))):
 			layer.put(r.x(x), y + dy, ramp[1 if i < 2 else 2])
-		layer.put(r.x(15), 18 + dy, ramp[0])
+		layer.put(r.x(14), 18 + dy, ramp[0])
 		for y in (19, 20):
-			layer.put(r.x(15), y + dy, R["polo"][0])
+			layer.put(r.x(14), y + dy, R["polo"][0])
 	else:
 		for x in range(9, 15):
 			layer.put(x, 14 + dy, ramp[1 if x < 12 else 2])

@@ -75,6 +75,9 @@ compares.
 - **Figure:** about 2.5 heads tall. The face is 10 px wide, the soles stand on row 30, hair and hats reach row 1; their
   outlines take rows 31 and 0.
 - **Face:** eyes 1×2 px, cheeks and mouth on one row. No hair, hat, frame or raised arm covers the eyes or the mouth.
+- **Side view:** the face ends in one straight line from the brow to the mouth and the chin goes in; no nose sticks out.
+  The body stands under the middle of the head and is slimmer than from the front: a 7 px chest and a 6 px waist against
+  8 px plus the arms. The near arm is 3 px wide and lies inside the torso when it hangs.
 - **Light:** from the upper left in all four directions. The tones follow the form (the head is a ball, the torso and the
   limbs are cylinders) and folds are placed by hand; no diagonal bands. The left row is the right row's shape lit again,
   never a mirrored picture.
