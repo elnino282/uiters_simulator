@@ -199,7 +199,9 @@ func _ready() -> void:
 		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.CARD))
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).touch_mode_changed.connect(_refresh_bottom_hud)
 	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).chat_settings_changed.connect(func() -> void:
-		chat.apply_settings(LocalSettings.new(settings_path)))
+		chat.apply_settings(LocalSettings.new(settings_path))
+		_fit_text())
+	_fit_text()
 	discord = DiscordWiring.new(net, game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage, toast, game_menu,
 			wardrobe_screen)
 	menu_pages.friends = FriendsWiring.new(net, game_menu.page(GameMenu.Tab.FRIENDS) as FriendsPage, menu_pages, toast, minigames.basketball.versus)
@@ -690,6 +692,14 @@ func _match_audio() -> CampusAudio.Situation:
 	if minigames.classroom.screen != null and minigames.classroom.screen.music.in_turn():
 		return CampusAudio.Situation.SCORED_MATCH
 	return CampusAudio.Situation.MINIGAME
+
+
+## Cài đặt › Cỡ chữ for the texts that are on the screen all the time; the result cards ask by themselves (UiTextSize).
+func _fit_text() -> void:
+	if quest_hud is QuestHud:
+		(quest_hud as QuestHud).fit_text()
+	if gameplay.dialogue_box != null:
+		gameplay.dialogue_box.fit_text()
 
 
 func _join_private_match(code: String) -> void:

@@ -75,7 +75,7 @@ func _test_two_bubbles() -> void:
 	check_eq(overhead.older_text(), "Đấu không?", "the previous one moves up")
 	check(older.visible and older.position.y + older.size.y == bubble.position.y - OverheadLabels.GAP,
 			"above the new one, 2 px apart")
-	check(older.get_theme_color(&"font_color").is_equal_approx(Color("987051")) and older.modulate == Color.WHITE,
+	check(older.get_theme_color(&"font_color").is_equal_approx(Color("674c3b")) and older.modulate == Color.WHITE,
 			"its text in the secondary colour, without alpha (UI_STYLE.md section 1)")
 	overhead.say("Chờ chút")
 	await ticks(1)

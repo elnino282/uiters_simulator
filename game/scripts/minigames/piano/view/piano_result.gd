@@ -48,6 +48,8 @@ var _skip: bool = false
 
 
 func _ready() -> void:
+	var card := $Card as Control
+	UiTextSize.fit_card(self, card, card.offset_bottom - card.offset_top)
 	(%Replay as Button).pressed.connect(replay_requested.emit)
 	(%Practise as Button).pressed.connect(func() -> void: practise_requested.emit(_practise_phrase))
 	(%Songs as Button).pressed.connect(songs_requested.emit)

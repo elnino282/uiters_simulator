@@ -25,6 +25,8 @@ const HEADER_FORMAT := "%s · %s"
 ## Appended to a step that needs several landmarks (CHAPTER_1 step 4).
 const PROGRESS_FORMAT := "%s (%d/%d)"
 const CARD_WIDTH := 320.0
+## With Cài đặt › Cỡ chữ at Lớn, for the same step on one line.
+const CARD_WIDTH_LARGE := 384.0
 const CARD_HEIGHT := 32.0
 ## The widest quest step on the chip: with its key hint the chip stays clear of the clock on the right.
 const CHIP_TEXT_WIDTH := 190.0
@@ -104,6 +106,12 @@ func _ready() -> void:
 	_chip.gui_input.connect(_on_hud_gui_input)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	tooltip_text = CLICK_TOOLTIP
+	_show_lines()
+
+
+## The text at the size chosen in Cài đặt (UiTextSize), now and after it changes.
+func fit_text() -> void:
+	UiTextSize.fit(self)
 	_show_lines()
 
 
@@ -349,8 +357,8 @@ func _show_lines() -> void:
 	_title.text = _lines[1] if count >= 3 else (_lines[0] if count == 1 else "")
 	_step.visible = not chip and count >= 2
 	_step.text = "\n".join(_lines.slice(2 if count >= 3 else 1)) if count >= 2 else ""
-	# The card keeps its 320 px width (and grows downward with its rows); the chip shrinks to its content.
-	offset_right = offset_left + (0.0 if chip else CARD_WIDTH)
+	# The card keeps its width (and grows downward with its rows); the chip shrinks to its content.
+	offset_right = offset_left + (0.0 if chip else CARD_WIDTH_LARGE if UiTextSize.large else CARD_WIDTH)
 	offset_bottom = offset_top + (0.0 if chip else CARD_HEIGHT)
 	# Previews set `text` and call show() themselves; only a tracker-driven HUD manages its own visibility.
 	if _tracker != null:

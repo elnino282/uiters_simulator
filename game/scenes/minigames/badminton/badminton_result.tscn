@@ -16,7 +16,7 @@ content_margin_left = 5.0
 content_margin_top = 0.0
 content_margin_right = 5.0
 content_margin_bottom = 0.0
-bg_color = Color(0.333333, 0.537255, 0.6, 1)
+bg_color = Color(0.207843, 0.337255, 0.419608, 1)
 anti_aliasing = false
 
 [node name="BadmintonResult" instance=ExtResource("1_base")]

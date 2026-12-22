@@ -38,6 +38,8 @@ const TRACK := Color("674c3b")
 const METER_TRACK := Color("dfbf8a")
 const GREEN := Color("527a49")
 const TEAM_COLOURS: Array[Color] = [Color("c46c56"), Color("527a49")]
+## The teams' names stand on these: paper text at 4.5:1 or better (PX-13).
+const CHIP_COLOURS: Array[Color] = [Color("914b4b"), Color("365b3d")]
 ## The Siêu ném panels: the fill's size, the panel's height (bottom-aligned with the scoreboard), its padding, the
 ## label's baseline and the bar's top inside it.
 const BAR_SIZE := Vector2(96, 6)
@@ -74,8 +76,8 @@ func setup(versus_art: VersusArt, versus_feel: VersusFeel, match_params: MatchPa
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_bind_faces([get_node("%RedFace") as Control, get_node("%GreenFace") as Control], looks)
-	_style_chip(%RedChipBox, TEAM_COLOURS[0])
-	_style_chip(%GreenChipBox, TEAM_COLOURS[1])
+	_style_chip(%RedChipBox, CHIP_COLOURS[0])
+	_style_chip(%GreenChipBox, CHIP_COLOURS[1])
 
 
 ## Shows the match now. `my_seat` is the player's seat (-1: watching); `meter_head` is the top middle of the player's

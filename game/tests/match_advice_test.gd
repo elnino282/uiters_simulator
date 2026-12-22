@@ -130,7 +130,9 @@ func _test_buttons(game: String) -> void:
 
 ## The longest line, all three buttons and the reward strip, with the pointer and with fingers.
 func _test_fits(game: String) -> void:
-	for touch: bool in [false, true]:
+	for at: Array in [[false, false], [true, false], [false, true], [true, true]]:
+		var touch: bool = at[0]
+		UiTextSize.large = at[1]
 		var result := _open(game)
 		result.set_touch_enabled(touch)
 		var summary := _summary(false, {}, "hard")
@@ -144,7 +146,7 @@ func _test_fits(game: String) -> void:
 		result.offer("Thử một cú sút", func() -> void: pass)
 		await ticks(3)
 		var card := (result.get_node("Center/Card") as Control).get_global_rect()
-		check(Rect2(0, 0, 640, 360).encloses(card), "%s touch=%s: the card fits (%s)" % [game, touch, card])
+		check(Rect2(0, 0, 640, 360).encloses(card), "%s touch=%s large=%s: the card fits (%s)" % [game, touch, at[1], card])
 		for path: String in ["%Advice", "%Rematch", "%Level", "%Leave"]:
 			check(card.encloses((result.get_node(path) as Control).get_global_rect()), "%s: %s is inside it" % [game, path])
 		result.queue_free()
@@ -160,3 +162,5 @@ func _test_fits(game: String) -> void:
 		check((menu.get_node("%Stars") as Control).visible, "%s: it says what the stars ask" % game)
 		menu.queue_free()
 		await ticks(1)
+	UiTextSize.large = false
+

@@ -32,6 +32,8 @@ const EMPTY := "Chưa có ai trên bảng"
 const YOU := "Bạn"
 ## The ball beside the portrait.
 const SMALL_BALL := Vector2(16, 16)
+## Where Tập góc này starts on touch: the card ends above it.
+const SPOT_ROW_TOP_TOUCH := 310.0
 
 var _board: Dictionary = {}
 var _touch_enabled: bool = false
@@ -40,6 +42,8 @@ var _spot_row_bottom: float = 345.0
 
 
 func _ready() -> void:
+	var card := $Card as Control
+	UiTextSize.fit_card(self, card, SPOT_ROW_TOP_TOUCH - card.offset_top)
 	var spot_row := %SpotRow as Control
 	_spot_row_top = spot_row.offset_top
 	_spot_row_bottom = spot_row.offset_bottom
@@ -71,7 +75,7 @@ func set_touch_enabled(on: bool) -> void:
 	(%Rewards as RewardStrip).set_touch_enabled(on)
 	var spot_row := get_node_or_null("%SpotRow") as Control
 	if spot_row != null:
-		spot_row.offset_top = 310.0 if on else _spot_row_top
+		spot_row.offset_top = SPOT_ROW_TOP_TOUCH if on else _spot_row_top
 		spot_row.offset_bottom = 354.0 if on else _spot_row_bottom
 
 

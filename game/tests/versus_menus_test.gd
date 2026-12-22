@@ -351,7 +351,7 @@ func _test_result() -> void:
 	var heading := result.get_node("%Heading") as Label
 	var elo := result.get_node("%EloColumn") as Control
 	var unrated := result.get_node("%Unrated") as Label
-	for chip: Array in [["ScoreRow/RedChip", "c46c56"], ["ScoreRow/GreenChip", "527a49"]]:
+	for chip: Array in [["ScoreRow/RedChip", "914b4b"], ["ScoreRow/GreenChip", "365b3d"]]:
 		var box := (result.get_node(RESULT_LEFT + chip[0]) as Label).get_theme_stylebox(&"normal") as StyleBoxFlat
 		check_eq(box.bg_color.to_html(false), chip[1], "Kết quả: team colour of %s" % chip[0])
 
@@ -359,7 +359,7 @@ func _test_result() -> void:
 	await ticks(2)
 	_check_screen(result, RESULT_TEXT, "Kết quả thắng")
 	check_eq(heading.text, "Thắng!", "Kết quả: the winner reads Thắng!")
-	check_eq(heading.get_theme_color(&"font_color").to_html(false), "527a49", "Kết quả: Thắng! is green")
+	check_eq(heading.get_theme_color(&"font_color").to_html(false), "365b3d", "Kết quả: Thắng! is green")
 	check_eq(_text(result, "%Score"), "11 – 8", "Kết quả: the score, red first")
 	check_eq(STAT_VALUES.map(func(path: String) -> String: return _text(result, path)),
 			["11", "5/8", "1", "2", "1", "3", "4"], "Kết quả: the player's column of statistics, Úp rổ and Siêu ném in it")

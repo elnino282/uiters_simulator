@@ -76,8 +76,8 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 | Viền trong (gỗ), 3 px | `#674c3b` | – |
 | Viền ngoài / mực, 1 px | `#222034` | – |
 | Chữ chính, tiêu đề quest | `#3f3f55` | `#eee5cf`, `#dfbf8a` |
-| Chữ phụ của HUD quest, Thẻ SV, Tủ đồ, Sổ tay | `#674c3b` (`UiNote`) | **chỉ** `#eee5cf` |
-| Chữ phụ ở các màn khác (nhãn, "???") | `#987051` | **chỉ** `#eee5cf` |
+| Chữ phụ ở mọi màn (chú thích, nhãn, "???") | `#674c3b` (`UiNote`, `OnlineMeta`, `UiMetaLabel`) | **chỉ** `#eee5cf`; trên `#dfbf8a` dùng chữ thân |
+| Chữ tốt / chữ mất, trượt | `#365b3d` (`OnlineGood`) / `#914b4b` (`OnlineAccent`) | **chỉ** `#eee5cf` |
 | Viền mảnh của thẻ, ô | `#c49a6c`, 1 px | `#eee5cf`, `#dfbf8a` |
 | Ô tên người nói, focus nút, highlight | `#e5ac69` | chữ trên nó `#222034` |
 | Phím [E], ▼ | `#c46c56`, bóng `#914b4b` | ký tự trên phím `#222034` |
@@ -87,8 +87,8 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 | Hoàn thành / thanh tiến độ | `#527a49`, `#a4bb72` | `#eee5cf`, `#dfbf8a` |
 | Nền menu tạm dừng | lớp phủ `#222034`, alpha 0.70 (179/255) | trên màn chơi |
 
-Không dùng trong UI: nhóm cool accents (`#35566b`, `#558999`, `#8bbbc1`), nhóm skin ramp, `#365b3d`,
-`#71936b`. Chúng vẫn dùng bình thường cho art trong thế giới.
+Không dùng trong UI: nhóm cool accents (`#35566b`, `#558999`, `#8bbbc1`; riêng `#35566b` là ô tên đội Trắng), nhóm skin
+ramp, `#71936b`. Chúng vẫn dùng bình thường cho art trong thế giới.
 
 ## 3. Khung panel
 
@@ -134,7 +134,7 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 
 | Bậc | Font, cỡ | Cao dòng | Dùng cho | Theme |
 |---|---|---|---|---|
-| Nhãn | Medium 10 | 18 px | buổi, nhãn, phím, "???", chú thích | `UiMetaLabel` (`#987051`), `OnlineMeta` |
+| Nhãn | Medium 10 | 18 px | buổi, nhãn, phím, "???", chú thích | `UiMetaLabel`, `OnlineMeta` (`#674c3b`) |
 | Thân | Medium 10 | 18 px | dòng thoại, bước quest, tên quest trên HUD | `Label` (mặc định) |
 | Nút, tab, chữ đậm | Bold 10 | 16 px | nút, tab, tên trên thẻ | `Button`, `TabBar`, `OnlineTitle`, `UiInkLabel` |
 | Tiêu đề khối | Bold 13 | – | tiêu đề khối trong trang menu | `UiSection` |
@@ -149,10 +149,13 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
   chút. Giới hạn độ dài chữ vì vậy là **bề rộng đo được**, không phải số ký tự: test dùng `SceneTreeTest.text_width()`
   (bước quest ≤ 304 px, toast ≤ 280 px, lựa chọn thoại ≤ 268 px Bold) hoặc đặt chữ thật vào scene rồi kiểm khung không
   bị đẩy rộng (album).
+- **Cỡ chữ Lớn** (Cài đặt › Cỡ chữ, `UiTextSize`, `ui_theme_large.tres`): chữ thân 12 px ở thẻ nhiệm vụ (rộng 384 thay vì
+  320), hộp thoại (nút chọn rộng 344 thay vì 288) và thẻ kết quả. Thẻ kết quả cao quá màn hình thì bảng thống kê về cỡ
+  thường trước, vẫn quá thì cả thẻ.
 - Bề rộng chữ có thể lẻ, làm phần tử căn giữa rơi vào nửa pixel. Prompt [E] và khung gợi ý chụp ảnh làm tròn bề rộng
   lên số chẵn; các khung khác căn theo mép.
-- Không chữ nhỏ hơn 5 px (STYLE_GUIDE). Chữ là node `Label`, không nướng vào texture.
-- Chữ nhỏ dùng biến thể theme, không đặt cỡ trong script: `UiSmall` 9 px và `UiTiny` 8 px (biến thể của `Control`, nên
+- Không chữ nào nhỏ hơn 9 px, trừ thẻ sinh viên in. Chữ là node `Label`, không nướng vào texture.
+- Chữ nhỏ dùng biến thể theme, không đặt cỡ trong script: `UiSmall` 9 px, cỡ nhỏ nhất (biến thể của `Control`, nên
   dùng được cho cả `Label` và `Button` mà nút vẫn giữ kiểu của mình); ô emoji của chat lấy 16 px từ `EmoteSlot`.
   `add_theme_font_size_override` trong `scripts/ui` chỉ còn ở chỗ có ghi chú lý do: cỡ của thẻ sinh viên in, cỡ chữ chat
   người chơi chọn, và các tiêu đề 11–20 px ngoài thang (Thẻ SV, Tủ đồ, thẻ người chơi). `wardrobe_screen_test` kiểm.
@@ -436,7 +439,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 10 px như Figma. Cả ba ẩn khi hộp thoại, bản đồ, biển đọc hay màn Chọn phòng giữ điều khiển.
 
 - **Khung chat** (dưới trái, x 8, rộng 264): 6 dòng tin (`RichTextLabel` biến thể `ChatLog`, cao 88, bước dòng 18,
-  xuống dòng khi dài), tên người gửi màu `#987051`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#527a49`. Dưới là ô
+  xuống dòng khi dài), tên người gửi màu `#674c3b`, nội dung `#3f3f55`, dòng "Hệ thống: …" màu `#365b3d`. Dưới là ô
   nhập (`LineEdit`, khung `kit_slot`), tối đa 120 ký tự. Giữ 80 tin gần nhất;
   khi mở, con lăn cuộn log, thanh cuộn là vạch `#987051` rộng 2 px. Đang cuộn lên mà có tin mới thì nút "Xem N tin mới"
   (`OnlineButton`) hiện dưới log; bấm vào thì về tin cuối. Người nói ở nơi khác người chơi (tòa khác, lớp học)
@@ -444,7 +447,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   Tin là chữ thường, không phải BBCode. Kết nối lại vào đúng phòng cũ thì giữ nguyên các tin; vào phòng khác thì log
   trống. Bấm tên người nói thì mở thẻ của người đó.
 - **Nơi gửi** (PD-097; chủ dự án, 08/12: không có hàng nút): đầu dòng nhập là **tiền tố** nêu nơi gửi, "Phòng UIT:"
-  (`#987051`) hoặc "Tới Lan:" (`#914b4b`), tối đa 80 px, tên dài cắt bằng "…". Tab, hoặc bấm/chạm vào tiền tố, đổi nơi
+  (`#674c3b`) hoặc "Tới Lan:" (`#914b4b`), tối đa 80 px, tên dài cắt bằng "…". Tab, hoặc bấm/chạm vào tiền tố, đổi nơi
   gửi; bản nháp ở lại với nơi vừa rời. Tiền tố là chữ phẳng trên máy tính và là nút `OnlineToggle` cao 33 trên cảm ứng
   (ở đó không có phím Tab). Chữ gợi ý trong ô nhập nói Tab làm gì: "Tab: nhắn riêng" ở phòng, "Tab: về phòng" ở cuộc
   riêng; trên cảm ứng chỉ là "Nhắn…". Enter luôn mở khung ở phòng.
@@ -454,11 +457,11 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   gửi hoặc chưa gửi nằm cuối log, tin riêng ghi kèm "(Riêng) Tới <tên>". Khung thu gọn chỉ hiện tin phòng. Bạn ngoại
   tuyến thì dòng `OnlineMeta` trên ô nhập ghi "Lan đang ngoại tuyến, chưa gửi được". Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
   (2.98:1, mục 8).
-- **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ chat" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
+- **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
   theo), hàng "Chat hiện" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
   phòng"); mặc định Thường, cả hai bật. Hàng "Biểu cảm", tách khỏi bong bóng: "Giảm" (không hiện vỗ tay và thẻ mời vỗ tay) và
   "Chỉ từ bạn bè"; mặc định cả hai tắt. Đổi là lưu và áp dụng ngay.
-- **Trạng thái gửi** (PD-097): tin chưa được máy chủ xác nhận nằm cuối log: "Đang gửi: …" (`#987051`) hoặc "Chưa gửi: …"
+- **Trạng thái gửi** (PD-097): tin chưa được máy chủ xác nhận nằm cuối log: "Đang gửi: …" (`#674c3b`) hoặc "Chưa gửi: …"
   (`#914b4b`). Có tin chưa gửi thì trên ô nhập là hàng "Chưa gửi · <lý do>" với "Gửi lại" (`OnlinePrimary`) và "Bỏ".
 - **Bàn phím**: khi khung mở, phím mũi tên và Shift+Tab đi vòng qua ô nhập và các nút của khung; khi đóng, không nút nào
   nhận focus, để Enter và Space giữ việc của chúng ngoài thế giới.
@@ -502,7 +505,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - **Bong bóng chat** (`ChatBubble`): nền `#eee5cf`, viền 1 px `#222034`, lề 6/3, chữ `#3f3f55`; rộng theo chữ, tối
   đa 160 px rồi xuống dòng, tối đa 2 dòng; đáy cách nhãn tên 2 px. Một đuôi 3×2 px cùng màu lấp khe 2 px đó, chỉ xuống
   người nói. Thời gian hiện 2,5 s + 0,06 s mỗi ký tự, trong khoảng 3–8 s, rồi tắt hẳn (không mờ dần, mục 1). Tin mới
-  đẩy tin trước lên trên (cách 2 px, chữ đổi sang màu phụ `#987051`, không dùng alpha); tối đa hai bong bóng mỗi người,
+  đẩy tin trước lên trên (cách 2 px, chữ đổi sang màu phụ `#674c3b`, không dùng alpha); tối đa hai bong bóng mỗi người,
   tin mới hết giờ thì cả hai tắt.
 - **Bong bóng trong đám đông** (`BubbleArranger`, `BubbleLayout`): người đứng trong 112 px quanh người chơi được
   giữ chỗ trước, rồi tới người vừa nói sau cùng; không bong bóng nào đè nút [E] hay dấu chỉ đường. Bong bóng nào đè lên bong bóng đã đặt thì được nâng lên trên nó, cách 2 px, và đuôi kéo thành vạch 1 px xuống
@@ -576,7 +579,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - Theme hiện tại: `TabBar` đặt ngay trên panel chuẩn và đứng sau panel trong cây node. Tab không có viền dưới
   (đứng trên đường `#222034` của panel); tab đang chọn có `expand_margin_bottom` 4 px để phủ khung và nối liền
   panel. Viền tab là 1 px `#222034`, chưa có viền gỗ.
-- Mục chưa khám phá hiện "???" bằng `#987051`, chỉ trên nền `#eee5cf`.
+- Mục chưa khám phá hiện "???" bằng `#674c3b`, chỉ trên nền `#eee5cf`.
 - Mục đã xong: ✓ `#527a49`.
 - Đã triển khai khung `scenes/ui/journal_screen.tscn`: 2 tab, ô mục (`journal_slot.tscn`), thanh % theo mục 8, nút
   Đóng. Phím mở: J (`toggle_journal`); Esc hoặc J đóng.
@@ -584,7 +587,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   - 6 ô theo lưới 3 cột × 2 hàng. Ô nhận focus (phím mũi tên, rê chuột, click); ô đang focus có nền `#e5ac69`, chữ
     `#222034`.
   - **Thẻ album** dưới lưới cho ô đang focus: ảnh 160×96 trên nền `#dfbf8a`, rồi 3 dòng: tên, một dòng ngoại hình, một dòng
-    "(Hư cấu) …". Hai dòng sau dùng chữ phụ `#987051`. `album_test` đặt chữ thật vào Sổ tay và kiểm mỗi dòng nằm trong
+    "(Hư cấu) …". Hai dòng sau dùng chữ phụ `#674c3b`. `album_test` đặt chữ thật vào Sổ tay và kiểm mỗi dòng nằm trong
     khung mà không đẩy khung rộng ra.
   - Ô chưa chụp: tên "???", thẻ không có ảnh và ghi "Chưa chụp".
 
@@ -594,7 +597,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - Bên trái: mỗi món là một `UiMenuButton` 240×24, chữ căn giữa (con trỏ ▸ nằm bên trái chữ).
 - Bên phải:
   - tên món (chữ thân);
-  - mô tả (chữ phụ `#987051`, tối đa 3 dòng);
+  - mô tả (chữ phụ `#674c3b`, tối đa 3 dòng);
   - nút "Mặc" 160×24 cho món mặc được, hoặc nút khoá "Đang mặc" khi đã mặc.
 - Chưa có icon món đồ.
 
@@ -660,8 +663,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 
 Tính theo công thức relative luminance của WCAG 2.x.
 
-- Chữ thân và tên quest: **≥ 4.5:1**.
-- Nhãn phụ, chữ bậc Tiêu đề, biểu tượng (✓, ▼, ký tự phím): **≥ 3:1**.
+- Mọi chữ, cả nhãn phụ: **≥ 4.5:1**.
+- Biểu tượng (✓, ▼, ký tự phím): **≥ 3:1**.
 - Nút khóa được miễn theo WCAG nhưng dự án vẫn yêu cầu ≥ 3:1.
 
 | Chữ / biểu tượng | Nền | Tỉ lệ | Kết luận |
@@ -675,16 +678,17 @@ Tính theo công thức relative luminance của WCAG 2.x.
 | `#3f3f55` | `#dfbf8a` | 5.82 | ✓ mọi cỡ (nút thường, tab) |
 | `#674c3b` | `#eee5cf` | 6.26 | ✓ chữ phụ (`UiNote`) |
 | `#674c3b` | `#dfbf8a` | 4.47 | chỉ viền/hoa văn, không dùng cho chữ thân |
-| `#914b4b` | `#eee5cf` | 5.06 | ✓ chữ tin nhắn riêng |
+| `#365b3d` | `#eee5cf` | 6.15 | ✓ chữ tốt, dòng Hệ thống; ngược lại là ô tên đội |
+| `#914b4b` | `#eee5cf` | 5.06 | ✓ chữ tin nhắn riêng, chữ mất/trượt; ngược lại là ô tên đội |
 | `#222034` | `#c46c56` | 4.25 | ✓ ký tự trên phím [E] |
 | `#3f3f55` | `#c49a6c` | 3.99 | không dùng: chữ trên nút nhấn là `#222034` |
 | `#527a49` | `#eee5cf` | 3.95 | ✓ biểu tượng ✓; không dùng cho chữ thân |
-| `#987051` | `#eee5cf` | 3.51 | chỉ nhãn phụ ngắn (`OnlineMeta`); đoạn giải thích dùng chữ thân `#3f3f55` (A11Y-03) |
+| `#987051` | `#eee5cf` | 3.51 | **cấm** cho chữ; chỉ viền, hoa văn |
 | `#696a6a` | `#c7c7b3` | 3.16 | ✓ nút khóa |
 | `#eee5cf` | `#c46c56` | 2.98 | **cấm**: không dùng chữ sáng trên phím [E]; `#c46c56` trên giấy cũng 2.98, không dùng cho chữ |
 | `#987051` | `#dfbf8a` | 2.51 | **cấm**: chữ phụ không đặt trên nền phụ / tab chưa chọn |
 
-`wardrobe_screen_test` và `game_menu_test` đo mọi chữ của Thẻ SV, Tủ đồ và Sổ tay (≥ 4.5:1, `ContrastSupport`).
+`ui_theme_test` đo chữ của mọi scene trong `scenes/ui` và `scenes/minigames`; `wardrobe_screen_test` và `game_menu_test` đo mọi chữ của Thẻ SV, Tủ đồ và Sổ tay (≥ 4.5:1, `ContrastSupport`).
 
 **Thanh tiến độ:** viền 1 px `#674c3b`, rãnh `#dfbf8a`, phần đầy `#a4bb72`, hàng pixel dưới của phần đầy
 `#527a49`. Ô/bước đã hoàn thành tô `#527a49`.
@@ -817,7 +821,7 @@ Bố cục hai cột do chủ dự án duyệt từ bản phác, chưa vẽ lạ
 - Thanh trên: Esc + Rời đàn bên trái, tên màn ở giữa, Đàn tự do bên phải.
 - Thư viện `Card` (8, 48)–(368, 352): ô tìm, Yêu thích, Xếp; danh sách cuộn; dải phím. Bài đang chọn `Detail` (376, 48)–(632, 352): tên bài
   và nút tim, Nghe thử, độ khó, Chơi (nút chính duy nhất) và Chơi cùng bạn, `PianoBoard` chế độ gọn (`compact`: không khung, 5 dòng).
-- Hàng bài cao 32 px (cảm ứng 40), tên đậm ở trên, tác giả `#987051` ở dưới; hàng đang chọn nền `#e5ac69` thì mọi chữ là `#222034`.
+- Hàng bài cao 32 px (cảm ứng 40), tên đậm ở trên, tác giả `#674c3b` ở dưới; hàng đang chọn nền `#e5ac69` thì mọi chữ là `#222034`.
 - Biến thể theme chỉ màn này dùng: `SongRow` (hàng), `SongInk` (chữ trên hàng), `SongScrollBar`. Hình tim: `UiMarks.draw_heart`.
 
 ### Node ID các màn PC

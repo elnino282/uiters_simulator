@@ -28,12 +28,14 @@ const SHOTS_FORMAT := "%d/%d"
 const ELO_CHANGE_FORMAT := "%+d"
 const RANK_FORMAT := "Hạng %d"
 const WAITING := "…"
+## The tallest card with its frame on the screen.
+const CARD_ROOM := 352.0
 const MORE := "···"
 const YOU := "Bạn"
 const OPPONENT := "Đối thủ"
 ## The statistics: the row's node prefix and how its value reads from a stats dictionary.
 const STAT_ROWS: Array[String] = ["Points", "Shots", "Threes", "Dunks", "Supers", "Steals", "Blocks"]
-const GOOD := Color("527a49")
+const GOOD := Color("365b3d")
 ## Elo gained and lost, on the ink box.
 const ELO_UP := Color("a4bb72")
 const ELO_DOWN := Color("c46c56")
@@ -70,6 +72,7 @@ var _row_padding := StyleBoxEmpty.new()
 
 
 func _ready() -> void:
+	UiTextSize.fit_card(self, $Center/Card as Control, CARD_ROOM, $Center/Card/Columns/Left/Table as Control)
 	_unrated = (%Unrated as Label).text
 	(%RedFace as Control).hide()
 	(%GreenFace as Control).hide()

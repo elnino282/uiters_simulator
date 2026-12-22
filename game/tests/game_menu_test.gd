@@ -433,7 +433,7 @@ func _test_settings() -> void:
 	for i in 5:
 		var row := right.get_node("Key%d" % i) as Control
 		check(row.get_combined_minimum_size().x <= row.size.x + 0.5, "Key row %d fits its column" % i)
-	check(not (page.get_node("%TextLarge") as Button).disabled, "Cỡ chữ chat is live (chat audit P1-8)")
+	check(not (page.get_node("%TextLarge") as Button).disabled, "Cỡ chữ is live (chat audit P1-8)")
 	var left := page.get_node("%Columns/Left") as Control
 	check(left.get_combined_minimum_size().y <= left.size.y and page.get_node("%ChatPresence").is_visible_in_tree(),
 			"The chat row fits in Cài đặt without pushing the buttons out (%s of %s)" % [left.get_combined_minimum_size().y, left.size.y])

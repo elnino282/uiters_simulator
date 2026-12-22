@@ -5,7 +5,7 @@ extends PanelContainer
 ## khoản: the player's name, Đổi phòng (online only) and Đăng xuất, which asks once more (PD-088). Every change is
 ## kept on this device at once (LocalSettings; PD-048: settings are the only thing the client saves) and applied at
 ## once; a volume slider is kept when it is let go and when the page closes. Khôi phục mặc định puts the defaults back
-## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường,
+## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ (chat, and with UiTextSize the quest card, dialogue and results) (Thường,
 ## Lớn) for the chat box, and whether chat shows bubbles over heads and the "X đã vào phòng" lines
 ## (`chat_settings_changed`). Quyền riêng tư (PD-100) shows what the game keeps in place of the settings, with the
 ## privacy page's link, Ghi công (the credits and licences page, audit LEGAL-01) and, in a room, Đăng xuất mọi nơi (the
@@ -298,6 +298,7 @@ func save() -> void:
 		touch_mode = TouchSettings.Mode.OFF
 	TouchSettings.set_mode(settings, touch_mode)
 	settings.set_value(SECTION, CHAT_LARGE, _text_large.button_pressed)
+	UiTextSize.large = _text_large.button_pressed
 	settings.set_value(SECTION, CHAT_BUBBLES, _chat_bubbles.button_pressed)
 	settings.set_value(SECTION, CHAT_PRESENCE, _chat_presence.button_pressed)
 	settings.set_value(SECTION, EXPRESSIONS_REDUCED, _expressions_reduced.button_pressed)
@@ -424,6 +425,7 @@ static func vibrates(local: LocalSettings) -> bool:
 
 ## Applies the saved settings when the game starts.
 static func apply_saved(local: LocalSettings) -> void:
+	UiTextSize.large = bool(local.value(SECTION, CHAT_LARGE, false))
 	for bus: StringName in BUSES:
 		apply_volume(bus, int(local.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus])))
 	# A browser grants fullscreen only inside a gesture: at the start the page asks by itself (web/shell.html).

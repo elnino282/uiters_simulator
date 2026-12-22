@@ -10,7 +10,7 @@ content_margin_left = 5.0
 content_margin_top = 0.0
 content_margin_right = 5.0
 content_margin_bottom = 0.0
-bg_color = Color(0.768627, 0.423529, 0.337255, 1)
+bg_color = Color(0.568627, 0.294118, 0.294118, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="team_green"]
@@ -18,7 +18,7 @@ content_margin_left = 5.0
 content_margin_top = 0.0
 content_margin_right = 5.0
 content_margin_bottom = 0.0
-bg_color = Color(0.321569, 0.478431, 0.286275, 1)
+bg_color = Color(0.211765, 0.356863, 0.239216, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="table_box"]

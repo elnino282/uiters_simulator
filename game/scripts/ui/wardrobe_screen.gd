@@ -99,8 +99,8 @@ const NOTE := Color("674c3b")
 ## Thin borders of cards and cells.
 const SOFT := Color("c49a6c")
 const HIGHLIGHT := Color("e5ac69")
-## Đi học / Thể thao on the stage: small (8 px), so the athlete's feet stay clear.
-const MODE_FONT := &"UiTiny"
+## Đi học / Thể thao on the stage: small (9 px), so the athlete's feet stay clear.
+const MODE_FONT := &"UiSmall"
 ## The top of Đi học / Thể thao on the stage: above the name tag and its title in both modes.
 const MODES_Y := 4.0
 const KEY := Color("c46c56")
@@ -570,14 +570,14 @@ func _build_grid() -> void:
 				frame.size = rect.size + Vector2(2, 2)
 				cell.add_child(frame)
 			else:
-				var label := _label(str(entry.name), 8, INK if bool(entry.owned) else LOCKED_EDGE)
+				var label := _label(str(entry.name), 9, INK if bool(entry.owned) else LOCKED_EDGE)
 				label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 				label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 				label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				cell.add_child(label)
 		if bool(entry.limited):
-			var tag := _label(LIMITED, 8, PANEL, true)
+			var tag := _label(LIMITED, 9, PANEL, true)
 			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			tag.add_theme_stylebox_override(&"normal", _box(KEY, Color.TRANSPARENT, 0))
 			cell.add_child(tag)
@@ -988,7 +988,7 @@ func _build_wear_page() -> Control:
 	_ui.count = _label("", 10, INK, true)
 	_ui.count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(_ui.count)
-	_ui.hint = _label(WEAR_HINT + ("" if _touch_enabled else KEYS_HINT), 8, NOTE)
+	_ui.hint = _label(WEAR_HINT + ("" if _touch_enabled else KEYS_HINT), 9, NOTE)
 	_ui.hint.name = "Hint"
 	info.add_child(_ui.hint)
 	var scroll := ScrollContainer.new()
@@ -1170,14 +1170,12 @@ func _toggle(text: String) -> Button:
 	return button
 
 
-## 8 and 9 px are the theme's UiTiny and UiSmall, 10 px its default. The headline sizes of these pages (12, 13, 20 px)
+## 9 px, the smallest text, is the theme's UiSmall, 10 px its default. The headline sizes of these pages (12, 13, 20 px)
 ## have no variation in the type scale, so they stay overrides.
 func _label(text: String, font_size: int, colour: Color, bold: bool = false) -> Label:
 	var label := Label.new()
 	label.text = text
 	match font_size:
-		8:
-			label.theme_type_variation = &"UiTiny"
 		9:
 			label.theme_type_variation = &"UiSmall"
 		10:

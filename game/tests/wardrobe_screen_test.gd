@@ -138,7 +138,7 @@ func _test_drl_table(screen: WardrobeScreen) -> void:
 	check(card_page.visible and not table.visible, "and Thẻ SV opens on the card")
 
 
-## UI-03: 8, 9 and 10 px come from the theme (UiTiny, UiSmall, the default); only headline sizes off the type scale
+## UI-03: 9 and 10 px come from the theme (UiSmall, the default); only headline sizes off the type scale
 ## (12, 13, 20 px) stay overrides.
 func _no_scale_overrides(page: Node, what: String, skip: Array = []) -> void:
 	for node in page.find_children("*", "Control", true, false):
@@ -247,11 +247,11 @@ func _test_wardrobe_page() -> void:
 	ContrastSupport.check_text(self, screen.find_child("WardrobePage", true, false), "Tủ đồ", [stage])
 	_no_scale_overrides(screen.find_child("WardrobePage", true, false), "Tủ đồ")
 	var mode := screen.find_child("SchoolMode", true, false) as Button
-	check(mode.theme_type_variation == WardrobeScreen.MODE_FONT and mode.get_theme_font_size(&"font_size") == 8, "Đi học is 8 px through UiTiny")
+	check(mode.theme_type_variation == WardrobeScreen.MODE_FONT and mode.get_theme_font_size(&"font_size") == 9, "Đi học is 9 px through UiSmall")
 	for node in screen.find_child("WardrobePage", true, false).find_children("*", "Label", true, false):
 		var label := node as Label
 		if label.is_visible_in_tree():
-			check(label.get_theme_font_size(&"font_size") >= 8, "Tủ đồ: '%s' is at least 8 px" % label.text)
+			check(label.get_theme_font_size(&"font_size") >= 9, "Tủ đồ: '%s' is at least 9 px" % label.text)
 	Input.action_press(&"wardrobe_prev")
 	var event := InputEventAction.new()
 	event.action = &"wardrobe_prev"
