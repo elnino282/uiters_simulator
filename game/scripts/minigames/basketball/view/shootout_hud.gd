@@ -3,7 +3,8 @@ extends Control
 ## The minimal HUD of Ném bóng (G6): the score top left with the record under it and a combo chip while a streak
 ## runs; the clock top centre (Arcade only; red and blinking in the last 10 seconds); the pause button top right.
 ## Luyện tập shows makes over attempts instead of the score, no clock, and two arrows at the bottom corners that
-## change the spot. The score (with its caption) and the clock sit on solid ink plates (theme HudPlate) in outlined
+## change the spot. Cú ném hôm nay shows makes over throws too, today's twist under them, and the ball's number in the
+## clock's place. The score (with its caption) and the clock sit on solid ink plates (theme HudPlate) in outlined
 ## Be Vietnam Pro Bold (OutlineLabel), so they read over the busy trees and building. The score plate hops 2 px when a
 ## make's "+N" lands on it (flash_points). Under the score, a small chip with the player's athlete head and name
 ## (show_player; character sync S7a), drawn here, not a panel. In Luyện tập, from the first make on, the button
@@ -20,6 +21,7 @@ const RECORD_FORMAT := "Kỷ lục %d điểm"
 const NO_RECORD := "Kỷ lục —"
 const PRACTICE_CAPTION := "Luyện tập · vào rổ"
 const MAKES_FORMAT := "%d/%d"
+const BALL_FORMAT := "Quả %d/%d"
 const COMBO_FORMAT := "x%d"
 const LAST_SECONDS := 10
 const INK := Color("222034")
@@ -40,6 +42,7 @@ const ARCADE_TIP := "Chơi một lượt Arcade 60 giây"
 const ARCADE_TIP_KEYS := ARCADE_TIP + " (phím ↑ rồi Enter)"
 
 var practice: bool = false
+var daily: bool = false
 var _flash_left: float = 0.0
 ## Points of a make still flying to the score: the score shows them when they land (flash_points).
 var _pending: int = 0
@@ -171,26 +174,31 @@ func set_pause_highlighted(on: bool) -> void:
 		pause.queue_redraw()
 
 
-## Arcade with the best score so far (`best_points` below 0: none yet), or Luyện tập.
-func setup(practice_mode: bool, best_points: int) -> void:
+## Arcade with the best score so far (`best_points` below 0: none yet), Luyện tập, or the day's set with its `twist`.
+func setup(practice_mode: bool, best_points: int, twist: String = "") -> void:
 	practice = practice_mode
+	daily = not twist.is_empty()
 	_pending = 0
 	(%ClockPlate as Control).visible = not practice
 	(%PrevSpot as Control).visible = practice
 	(%NextSpot as Control).visible = practice
 	(%ArcadeHint as Control).visible = false
 	(%Caption as OutlineLabel).text = PRACTICE_CAPTION if practice else (RECORD_FORMAT % best_points if best_points >= 0 else NO_RECORD)
+	if daily:
+		(%Caption as OutlineLabel).text = twist
 
 
 func show_state(rules: ShootoutRules) -> void:
-	(%Score as OutlineLabel).text = MAKES_FORMAT % [rules.makes, rules.attempts] if practice else str(rules.points - _pending)
+	(%Score as OutlineLabel).text = MAKES_FORMAT % [rules.makes, rules.attempts] if practice or daily else str(rules.points - _pending)
 	(%Combo as Control).visible = rules.streak >= 2
 	if practice and rules.makes > 0:
 		(%ArcadeHint as Control).visible = true
 	(%ComboLabel as Label).text = COMBO_FORMAT % rules.streak
 	var seconds := int(ceilf(rules.time_left))
 	(%Clock as OutlineLabel).text = "%d:%02d" % [seconds / 60, seconds % 60]
-	_warn = not practice and rules.clock_started and rules.running and seconds <= LAST_SECONDS
+	if daily:
+		(%Clock as OutlineLabel).text = BALL_FORMAT % [mini(rules.shots.size() + 1, rules.params.spots.size()), rules.params.spots.size()]
+	_warn = not practice and not daily and rules.clock_started and rules.running and seconds <= LAST_SECONDS
 
 
 ## A make's `points` are flying to the score: it shows them when they land.

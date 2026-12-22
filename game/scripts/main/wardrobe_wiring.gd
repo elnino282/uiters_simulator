@@ -26,7 +26,7 @@ var major: String = ""
 var _saving_look := false
 ## Milestone rewards waiting until the player is free to see them (not in a minigame or a menu).
 var _pending_rewards: Array[Dictionary] = []
-## Clothes a quest just gave (the polo and the cap, ONB-03): the reward box with Mặc ngay shows them.
+## What a quest just gave (the student card, the polo and the cap, ONB-03): the reward box with Mặc ngay shows them.
 var _pending_wear: Array[ItemDefinition] = []
 ## Mặc ngay sent a look to the server and waits for its answer.
 var _wearing := false
@@ -124,6 +124,14 @@ func open() -> void:
 	wardrobe.open(gameplay.player.paperdoll().look, name, StringName(major), gameplay.state.has_student_card, _owned_items())
 	if refresh_hud.is_valid():
 		refresh_hud.call()
+
+
+## What the player's student card says (StudentCard.show_card): the MSSV and the cohort come from the server, so offline
+## they are empty.
+func card_data() -> Dictionary:
+	var state: Dictionary = drl.state if drl != null else {}
+	return {"name": online.display_name if not online.display_name.is_empty() else LocalSettings.new(settings_path).display_name(),
+			"major": wardrobe.majors.name_of(StringName(major)), "mssv": str(state.get("mssv", "")), "cohort": int(state.get("cohort", 0))}
 
 
 ## The wardrobe's data that changes while it is closed: the ĐRL, the title, the items owned (the red dots, G12d).
@@ -235,7 +243,7 @@ func _on_progress_received(progress_json: String, account_avatar_json: String) -
 
 
 ## The card brings the lanyard and clothes are worn at once (GDD §2a). Online the server does the same and its look
-## replaces this one; offline this is the only look. Clothes also show in the reward box, with Mặc ngay for the ones
+## replaces this one; offline this is the only look. The card and clothes also show in the reward box, with Mặc ngay for the ones
 ## (the cap) that are not put on by themselves.
 func _on_item_added(item_id: StringName) -> void:
 	if gameplay.player == null:
@@ -248,7 +256,7 @@ func _on_item_added(item_id: StringName) -> void:
 	var item := gameplay.inventory.definition(item_id)
 	if item != null and item.icon != null and gameplay.modes.current() != ModeController.Mode.MINIGAME:
 		doll.celebrate_item(item.icon)
-	if item != null and item.wearable and reward_dialog != null:
+	if item != null and (item.wearable or item_id == GameState.STUDENT_CARD) and reward_dialog != null:
 		_pending_wear.append(item)
 		show_rewards.call_deferred()
 

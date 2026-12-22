@@ -9,6 +9,8 @@ extends RefCounted
 ## ends; the server's answer (saved, best, record, items) and the leaderboard (this week, all time, "Đang xem") fill
 ## the menu and the result. Offline nothing is saved and the record is the session's best. The daily list the server
 ## sends after a saved round (PD-070) gives the result its line for today's Ném bóng challenge.
+## Cú ném hôm nay (PX-37, DailyShot): the day's ten throws, played on this device alone: the best try of today's and
+## yesterday's set stays in the settings, nothing goes to the server.
 ## Đối kháng (G8): the court menu hands over to VersusWiring, which shows its screens in the same host while this
 ## object keeps holding the mode; Quay lại there comes back to the court menu, Rời sân closes everything.
 
@@ -25,9 +27,12 @@ signal settings_requested
 
 const MENU := preload("res://scenes/minigames/basketball/court_menu.tscn")
 const SHOOTOUT := preload("res://scenes/minigames/basketball/shootout.tscn")
+const DAILY_RESULT := preload("res://scenes/minigames/basketball/daily_shot_result.tscn")
 const RESULT := preload("res://scenes/minigames/basketball/shootout_result.tscn")
-const DAILY_POOL := preload("res://data/daily/daily_challenges.tres")
-const EVENTS := preload("res://data/events/events.tres")
+
+## Where the best tries of Cú ném hôm nay are kept: {day: makes}, of today and yesterday.
+const DAILY_SECTION := "daily_shot"
+const DAILY_KEY := "best"
 
 var modes: ModeController
 var host: Control
@@ -44,15 +49,10 @@ var versus: VersusWiring
 var player_look: Callable
 var player_name: Callable = func() -> String: return "Bạn"
 var _net: NetClient
-## The Ném bóng daily challenges, pool and seasonal events: challenge ID → DailyChallenge.
-var _challenges: Dictionary = shootout_challenges()
-## Today's challenges as the server last sent them ({id, progress, target, done}).
-var _daily: Array = []
-## The list before the round whose result waits for the next list; null when none waits.
-var _daily_before: Variant = null
-## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
-## the last answer awaited (and the daily list after it) is about the result on show.
-var _unanswered: int = 0
+## The day now (tests replace it).
+var today: Callable = func() -> int: return DailyRules.day_of(int(Time.get_unix_time_from_system()))
+## What the round just played brought, for its result.
+var report := GameReport.new(ShootoutRules.GAME_ID)
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -71,24 +71,10 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 ## Sends Arcade rounds to the server through `net` and fills records and leaderboards from it (G6b).
 func bind_net(net: NetClient) -> void:
 	_net = net
+	report.bind_net(net)
 	net.round_result.connect(_on_round_result)
 	net.board_received.connect(_on_board)
-	net.daily_received.connect(_on_daily)
-	net.connected.connect(func() -> void: _unanswered = 0)
 	versus.bind_net(net)
-
-
-## The daily challenges of Ném bóng (the pool's and the seasonal events'), by ID.
-static func shootout_challenges() -> Dictionary:
-	var out := {}
-	var all: Array[DailyChallenge] = DAILY_POOL.challenges.duplicate()
-	for event: SeasonalEvent in EVENTS.events:
-		if event.challenge != null:
-			all.append(event.challenge)
-	for challenge in all:
-		if challenge.game == ShootoutRules.GAME_ID:
-			out[String(challenge.challenge_id)] = challenge
-	return out
 
 
 func is_online() -> bool:
@@ -105,6 +91,15 @@ func open(court: StringName) -> bool:
 		return false
 	court_id = court
 	_show_menu()
+	return true
+
+
+## Huy's play offer: straight into a Ném bóng round at `court`, with nothing to choose (PX-09).
+func play_first(court: StringName) -> bool:
+	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
+		return false
+	court_id = court
+	_start_shootout()
 	return true
 
 
@@ -134,6 +129,10 @@ func _show_menu() -> void:
 	menu.show_online(is_online())
 	menu.focus_default()
 	menu.shootout_chosen.connect(_start_shootout)
+	menu.show_daily(_daily_best(today.call()))
+	menu.daily_chosen.connect(func() -> void: _start_daily(today.call()))
+	menu.show_level(MatchEntry.last_level(settings, VersusWiring.SETTINGS_SECTION))
+	menu.versus_now_chosen.connect(func() -> void: versus.play_now(court_id))
 	menu.versus_chosen.connect(func() -> void: versus.open(court_id))
 	menu.back_requested.connect(close)
 	_request_board()
@@ -151,8 +150,57 @@ func _start_shootout(practice: bool = false, spot: int = 0) -> void:
 	game.start(best_points, practice, spot)
 	if player_look.is_valid():
 		game.show_player(player_look.call(), str(player_name.call()))
+	report.begin()
 	if not practice and is_online():
 		_net.open_round(ShootoutRules.GAME_ID, court_id)
+
+
+## The set of day `day`, which stays that day's past midnight.
+func _start_daily(day: int) -> void:
+	var game := SHOOTOUT.instantiate() as ShootoutScreen
+	game.settings = settings
+	game.params = DailyShot.params_for(game.params, day)
+	_swap(game)
+	game.round_finished.connect(_show_daily_result.bind(day))
+	game.replay_requested.connect(_start_daily.bind(day))
+	game.leave_requested.connect(close)
+	game.start_daily(_daily_best(day), DailyShot.twist_name(day))
+	if player_look.is_valid():
+		game.show_player(player_look.call(), str(player_name.call()))
+
+
+func _show_daily_result(_summary: Dictionary, day: int) -> void:
+	var shots: Array[bool] = (screen as ShootoutScreen).rules.shots.duplicate()
+	var best := maxi(_daily_best(day), DailyShot.makes_of(shots))
+	_keep_daily_best(day, best)
+	var is_today: bool = day == int(today.call())
+	var result := DAILY_RESULT.instantiate() as DailyShotResult
+	_swap(result)
+	result.set_touch_enabled(TouchSettings.is_enabled(settings))
+	result.show_result(day, is_today, shots, best)
+	result.focus_default()
+	result.replay_requested.connect(_start_daily.bind(day))
+	result.other_day_requested.connect(func() -> void: _start_daily(int(today.call()) - (1 if is_today else 0)))
+	result.leave_requested.connect(close)
+	result.copy_requested.connect(func() -> void:
+		WebShare.copy(DailyShot.share_text(day, shots, WebShare.page(_net.server_url if _net != null else "")))
+		result.show_copied())
+
+
+## The most makes of day `day`'s set on this device (below 0: not played).
+func _daily_best(day: int) -> int:
+	var kept: Variant = settings.value(DAILY_SECTION, DAILY_KEY, {}) if settings != null else {}
+	return int(kept.get(day, -1)) if kept is Dictionary else -1
+
+
+func _keep_daily_best(day: int, best: int) -> void:
+	if settings == null:
+		return
+	var kept := {day: best}
+	for other: int in [int(today.call()), int(today.call()) - 1]:
+		if other != day and _daily_best(other) >= 0:
+			kept[other] = _daily_best(other)
+	settings.set_value(DAILY_SECTION, DAILY_KEY, kept)
 
 
 func _show_result(summary: Dictionary) -> void:
@@ -161,6 +209,7 @@ func _show_result(summary: Dictionary) -> void:
 		new_record = int(summary.makes) > 0 and int(summary.points) > best_points
 		best_points = maxi(best_points, int(summary.points))
 	round_finished.emit(court_id, summary)
+	report.send(summary)
 	var played := screen as ShootoutScreen
 	var weak: Dictionary = played.rules.weak_spot() if played != null else {}
 	var weak_name := played.params.spot_name(int(weak.spot)) if not weak.is_empty() else ""
@@ -169,6 +218,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.set_touch_enabled(TouchSettings.is_enabled(settings))
 	result.show_summary(summary, new_record, has_item.call(ShootoutRules.HEADBAND_ITEM))
 	result.show_online(is_online())
+	result.follow(report)
 	if player_look.is_valid():
 		result.show_player(player_look.call())
 	result.focus_default()
@@ -177,10 +227,6 @@ func _show_result(summary: Dictionary) -> void:
 	if not weak.is_empty():
 		result.show_weak_spot(weak_name, int(weak.makes), int(weak.tries))
 		result.practice_requested.connect(_start_shootout.bind(true, int(weak.spot)))
-	if is_online():
-		_daily_before = _daily.duplicate(true)
-		_unanswered += 1
-		_net.finish_round(ShootoutRules.GAME_ID, summary)
 
 
 func _request_board() -> void:
@@ -191,17 +237,12 @@ func _request_board() -> void:
 func _on_round_result(answer: Dictionary) -> void:
 	if str(answer.get("game", ShootoutRules.GAME_ID)) != ShootoutRules.GAME_ID:
 		return  # another minigame's round (the piano, G7)
-	if int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
-		return
-	_unanswered = maxi(_unanswered - 1, 0)
 	if bool(answer.get("saved", false)):
 		best_points = maxi(best_points, int(answer.get("best", -1)))
-	elif _unanswered == 0:
-		_daily_before = null  # no daily list follows a refused round
 	var items: Array[StringName] = []
 	for item_id: Variant in answer.get("items", []):
 		items.append(StringName(str(item_id)))
-	if _unanswered == 0 and screen is ShootoutResult:
+	if is_same(answer, report.answer) and screen is ShootoutResult:  # an earlier round's is not shown
 		(screen as ShootoutResult).show_saved(answer)
 		_request_board()
 	if not items.is_empty():
@@ -217,18 +258,6 @@ func _on_board(board: Dictionary) -> void:
 		(screen as CourtMenu).show_board(board)
 	elif screen is ShootoutResult:
 		(screen as ShootoutResult).show_board(board)
-
-
-func _on_daily(state: Dictionary) -> void:
-	var list: Variant = state.get("challenges", [])
-	_daily = list if list is Array else []
-	if _unanswered > 0:
-		# An earlier round's: the one on show starts from here.
-		_daily_before = _daily.duplicate(true)
-		return
-	if _daily_before is Array and screen is ShootoutResult:
-		(screen as ShootoutResult).show_challenge(_daily_before, _daily, _challenges)
-	_daily_before = null
 
 
 func _swap(next: Control) -> void:

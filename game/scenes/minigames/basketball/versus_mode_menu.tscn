@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_mode_menu.gd" id="1_view"]
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_court.gd" id="2_court"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+[ext_resource type="Script" path="res://scripts/ui/ui_check_mark.gd" id="star_mark"]
 
 [sub_resource type="StyleBoxFlat" id="chip_offline"]
 content_margin_left = 5.0
@@ -17,16 +18,12 @@ border_width_bottom = 1
 border_color = Color(0.133333, 0.12549, 0.203922, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="chip_online"]
-content_margin_left = 5.0
-content_margin_top = 1.0
-content_margin_right = 5.0
-content_margin_bottom = 1.0
-bg_color = Color(0.321569, 0.478431, 0.286275, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
+[sub_resource type="StyleBoxFlat" id="level_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 border_color = Color(0.133333, 0.12549, 0.203922, 1)
 anti_aliasing = false
 
@@ -38,6 +35,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_view")
+level_lines = Array[String](["NPC phản ứng chậm, ít cướp bóng", "Phản ứng nhanh hơn, biết chặn khi bạn ném", "Phản ứng nhanh, hay giả ném và lướt qua người"])
 metadata/figma = "x5P1rmDvcDGn8Jp3A7Yxiz 109:152 (12 · Chọn kiểu đấu v2), half scale"
 
 [node name="CourtBack" type="Node2D" parent="."]
@@ -105,227 +103,206 @@ theme_type_variation = &"OnlineHeading"
 text = "Đối kháng"
 horizontal_alignment = 1
 
-[node name="Npc1v1Card" type="PanelContainer" parent="."]
+[node name="Cards" type="VBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 65.0
-offset_top = 60.0
-offset_right = 315.0
-offset_bottom = 184.0
+offset_top = 56.0
+offset_right = 575.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Npc1v1Card" type="PanelContainer" parent="Cards"]
+layout_mode = 2
 theme_type_variation = &"OnlinePanel"
 
-[node name="Rows" type="VBoxContainer" parent="Npc1v1Card"]
+[node name="Rows" type="VBoxContainer" parent="Cards/Npc1v1Card"]
 layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
-[node name="Head" type="HBoxContainer" parent="Npc1v1Card/Rows"]
+[node name="Head" type="HBoxContainer" parent="Cards/Npc1v1Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"UiHStackLoose"
 
-[node name="Title" type="Label" parent="Npc1v1Card/Rows/Head"]
+[node name="Title" type="Label" parent="Cards/Npc1v1Card/Rows/Head"]
 layout_mode = 2
 theme_type_variation = &"OnlineTitle"
-text = "Đấu NPC 1v1"
+text = "Đấu với máy"
 
-[node name="Chip" type="PanelContainer" parent="Npc1v1Card/Rows/Head"]
+[node name="Chip" type="PanelContainer" parent="Cards/Npc1v1Card/Rows/Head"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("chip_offline")
 
-[node name="ChipLabel" type="Label" parent="Npc1v1Card/Rows/Head/Chip"]
+[node name="ChipLabel" type="Label" parent="Cards/Npc1v1Card/Rows/Head/Chip"]
 layout_mode = 2
 theme_type_variation = &"UiInkLabel"
-text = "Ngoại tuyến"
+text = "60 giây"
 
-[node name="Line1" type="Label" parent="Npc1v1Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "Luyện với máy · 3 độ khó · không tính Elo"
-
-[node name="Spacer" type="Control" parent="Npc1v1Card/Rows"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="Npc1v1" type="Button" parent="Npc1v1Card/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_type_variation = &"OnlineButton"
-text = "Chọn"
-
-[node name="Friend1v1Card" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 325.0
-offset_top = 60.0
-offset_right = 575.0
-offset_bottom = 184.0
-theme_type_variation = &"OnlinePanel"
-
-[node name="Rows" type="VBoxContainer" parent="Friend1v1Card"]
-layout_mode = 2
-theme_type_variation = &"UiVStackTight"
-
-[node name="Head" type="HBoxContainer" parent="Friend1v1Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="Title" type="Label" parent="Friend1v1Card/Rows/Head"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Bạn bè 1v1"
-
-[node name="Chip" type="PanelContainer" parent="Friend1v1Card/Rows/Head"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/panel = SubResource("chip_online")
-
-[node name="ChipLabel" type="Label" parent="Friend1v1Card/Rows/Head/Chip"]
-layout_mode = 2
-theme_type_variation = &"MinigameHudLabel"
-text = "Trực tuyến"
-
-[node name="Friend1v1Soon" type="PanelContainer" parent="Friend1v1Card/Rows/Head"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"ScoreChip"
-
-[node name="SoonLabel" type="Label" parent="Friend1v1Card/Rows/Head/Friend1v1Soon"]
-layout_mode = 2
-text = "Sắp có"
-
-[node name="Line1" type="Label" parent="Friend1v1Card/Rows"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "Trực tuyến trong phòng · tính Elo"
-
-[node name="Spacer" type="Control" parent="Friend1v1Card/Rows"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="Friend1v1" type="Button" parent="Friend1v1Card/Rows"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_type_variation = &"OnlinePrimary"
-text = "Chọn"
-
-[node name="TutorialCard" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 65.0
-offset_top = 194.0
-offset_right = 575.0
-offset_bottom = 242.0
-theme_type_variation = &"OnlinePanel"
-
-[node name="Row" type="HBoxContainer" parent="TutorialCard"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="Text" type="VBoxContainer" parent="TutorialCard/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"UiVStackTight"
-
-[node name="Title" type="Label" parent="TutorialCard/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Học chơi"
-
-[node name="Line1" type="Label" parent="TutorialCard/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "3 chương · 12 bài ngắn · máy làm mẫu, bạn làm theo"
-
-[node name="Quick" type="Button" parent="TutorialCard/Row"]
+[node name="Stars" type="HBoxContainer" parent="Cards/Npc1v1Card/Rows/Head"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(110, 33)
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"UiHStackTight"
+
+[node name="Star1" type="Control" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"OnlinePrimary"
-text = "Thử 30 giây"
-
-[node name="Tutorial" type="Button" parent="TutorialCard/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 33)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"OnlineButton"
-text = "Học chơi"
-
-[node name="Offer" type="Control" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Overlay" type="ColorRect" parent="Offer"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0.133333, 0.12549, 0.203922, 0.55)
-
-[node name="Center" type="CenterContainer" parent="Offer"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
 mouse_filter = 2
+script = ExtResource("star_mark")
+boxed = true
 
-[node name="Card" type="PanelContainer" parent="Offer/Center"]
-custom_minimum_size = Vector2(300, 0)
+[node name="Ask1" type="Label" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"OnlinePanel"
+theme_type_variation = &"OnlineMeta"
 
-[node name="Rows" type="VBoxContainer" parent="Offer/Center/Card"]
+[node name="Star2" type="Control" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
-theme_type_variation = &"UiVStackLoose"
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("star_mark")
+boxed = true
 
-[node name="Title" type="Label" parent="Offer/Center/Card/Rows"]
+[node name="Ask2" type="Label" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Lần đầu chơi Đối kháng?"
-horizontal_alignment = 1
+theme_type_variation = &"OnlineMeta"
 
-[node name="Line" type="Label" parent="Offer/Center/Card/Rows"]
-custom_minimum_size = Vector2(280, 0)
+[node name="Star3" type="Control" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
-text = "Học chơi khoảng 5 phút: máy làm mẫu từng động tác, bạn làm theo. Học lại lúc nào cũng được."
-horizontal_alignment = 1
-autowrap_mode = 3
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("star_mark")
+boxed = true
 
-[node name="Buttons" type="HBoxContainer" parent="Offer/Center/Card/Rows"]
+[node name="Ask3" type="Label" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="Levels" type="HBoxContainer" parent="Cards/Npc1v1Card/Rows"]
 layout_mode = 2
 theme_type_variation = &"UiHStackTight"
 
-[node name="OfferNo" type="Button" parent="Offer/Center/Card/Rows/Buttons"]
+[node name="Easy" type="Button" parent="Cards/Npc1v1Card/Rows/Levels"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"OnlineButton"
-text = "Để sau"
+theme_type_variation = &"AvatarSlotButton"
+theme_override_styles/focus = SubResource("level_focus")
+toggle_mode = true
+button_pressed = true
+text = "Dễ"
 
-[node name="OfferYes" type="Button" parent="Offer/Center/Card/Rows/Buttons"]
+[node name="Normal" type="Button" parent="Cards/Npc1v1Card/Rows/Levels"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"AvatarSlotButton"
+theme_override_styles/focus = SubResource("level_focus")
+toggle_mode = true
+text = "Vừa"
+
+[node name="Hard" type="Button" parent="Cards/Npc1v1Card/Rows/Levels"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AvatarSlotButton"
+theme_override_styles/focus = SubResource("level_focus")
+toggle_mode = true
+text = "Khó"
+
+[node name="Line1" type="Label" parent="Cards/Npc1v1Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "NPC phản ứng chậm, ít cướp bóng"
+
+[node name="Npc1v1" type="Button" parent="Cards/Npc1v1Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
-text = "Học chơi"
+text = "Chơi ngay · máy Dễ"
 
-[node name="OfferQuick" type="Button" parent="Offer/Center/Card/Rows/Buttons"]
+[node name="Friend1v1Card" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="Cards/Friend1v1Card"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Text" type="VBoxContainer" parent="Cards/Friend1v1Card/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackTight"
+
+[node name="Title" type="Label" parent="Cards/Friend1v1Card/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Chơi với người"
+
+[node name="Line1" type="Label" parent="Cards/Friend1v1Card/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Vào phòng để chơi với người khác"
+
+[node name="Friend1v1" type="Button" parent="Cards/Friend1v1Card/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Đấu tại chỗ"
+
+[node name="Matches" type="Button" parent="Cards/Friend1v1Card/Row"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 33)
+custom_minimum_size = Vector2(130, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Mã, link, xếp hạng"
+
+[node name="TutorialCard" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Row" type="HBoxContainer" parent="Cards/TutorialCard"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Line1" type="Label" parent="Cards/TutorialCard/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"OnlinePrimary"
+theme_type_variation = &"OnlineMeta"
+text = "3 chương · 12 bài ngắn"
+
+[node name="Quick" type="Button" parent="Cards/TutorialCard/Row"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(110, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
 text = "Thử 30 giây"
+
+[node name="Tutorial" type="Button" parent="Cards/TutorialCard/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 33)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OnlineButton"
+text = "Học chơi"

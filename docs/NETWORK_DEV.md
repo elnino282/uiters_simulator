@@ -29,7 +29,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   name) and joins the same room (a
   private room by its code; the shared room it was in, `UIT2` included, for 30 s while that has a place, NET-12, then
   wherever there is one). A private room whose last member's connection
-  ended stays open for 60 s, so that member can come back to it. A player inside a building stays on its floor where it
+  ended stays open for ten minutes (`NetServer.empty_room_grace`, PX-26), so that member, or a friend with its link, can come to it. A player inside a building stays on its floor where it
   stood: the client keeps the level, sends it again on joining, and the server takes the first position reported there
   within 96 px (`ARRIVAL_REACH`) of one of the level's arrival points (`SharedLevels.arrivals`), its entry or the spot
   held for the player in that level (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
@@ -56,7 +56,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   place (`NetServer.ROOM_HOLD_SECONDS`, NET-12); it holds no place against others. A player whose name
   someone in UIT already has (case and look-alike letters ignored) lands in `UIT2` the same way; a private room refuses
   it with "Tên đã có người dùng trong phòng". The joined room shows top-left
-  ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
+  ("Phòng K7F2QA · 8/20", **Chép link**; a build with no Web page to link to has **Sao chép mã**); players in other rooms are not shown.
 - Other players appear with their own look and move smoothly (about 150 ms behind), with their name on a tag above
   the head; your own figure shows "Bạn".
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
@@ -179,7 +179,7 @@ godot --path game
 
 Each window shows "Đã kết nối máy chủ" and the login screen: type a name in "Tên (dev)" and press **Vào (dev)** (each
 window its own name), then the room screen opens. To share a private room: in window 1 type a name and
-press **Tạo mã phòng**; the code shows top-left (**Sao chép mã** copies it). In window 2 type another name, enter the
+press **Tạo mã phòng**; the code shows top-left (**Sao chép mã** copies it; the hosted Web build has **Chép link**, a `#room=CODE` link). In window 2 type another name, enter the
 code and press **Vào phòng bạn**. Each window then shows the other player's figure at the gate. Walk in one window and watch the
 figure move in the other. Press **T** in one window, type a message and press **Enter**: both windows show it in the
 chat box and in a bubble over the sender. A third window in the shared room UIT sees neither the figures nor the chat.
@@ -316,7 +316,7 @@ notes and NPC match checks.
      about the same time to answer. The delay comes from the `view_tick` of the clients' input message.
    - **Points:** both windows show the same score; a point never shows in one window and is then taken back.
    - **Pause:** Esc opens the pause; the other window sees the match run on and the paused player stand still.
-5. End of the match: both windows show the result with "Máy chủ đã nhận kết quả". Đấu lại leads back to the court's
+5. End of the match: both windows show the result with what it brought (ĐRL, a challenge). Đấu lại leads back to the court's
    lobby, where the first to press waits for the other.
 6. Leaving: press Esc → Rời trận (xử thua) in one window. The other window reads "… đã rời trận · bạn thắng" and then
    shows the result as a win.
@@ -347,7 +347,7 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
    - **Aim:** the other window sees the shooter's cue turn.
    - **Clock:** letting it run out is a foul and gives the other player the cue ball in hand; three in a row forfeit.
    - **Pause:** Esc opens the pause; the match runs on.
-5. End of the game: both windows show the result with "Máy chủ đã nhận kết quả" and how the game ended. Đấu lại leads
+5. End of the game: both windows show the result with what it brought and how the game ended. Đấu lại leads
    back to the table's lobby, where the first to press waits; in the next game the other player breaks.
 6. Dropping out: close one window while the balls run. The other window reads "… mất kết nối · giữ chỗ thêm N giây" and counts down, the balls
    run to rest and the shot is judged; the shot clock stands while it is the absent player's turn. Reopen the window
@@ -377,8 +377,17 @@ client use Bạn bè → Nhập mã trận, or accept a friend's invitation. The
 Verify that room codes and positions stay unchanged. Drop and reconnect as the same account within 45 seconds
 for pool or 30 seconds for the other sports. Finish, then have both players request a rematch within 60 seconds.
 
-Web links use `#match=CODE` and omit query parameters. Once the player is in a room and free to play, the client
-joins at once; a refusal leaves the code page open with the code filled in. The parser also accepts `#pingpong=CODE`.
+A table waits ten minutes for its guest (`ServerMatchLobbies.HOLD`), and so does its code. A player who hides the tab or
+loses the connection keeps the seat meanwhile: the other page says "Đang chờ … quay lại. Phòng vẫn giữ chỗ." and offers
+**Chơi với máy trong lúc chờ**, a game that ends (no result, no loss) when the other one is back. A host nobody has come to
+yet has the same button (PX-28). The match starts only with both there. On the
+Web a tab hidden while such a table waits stays connected up to ten minutes (`NetClient.HIDDEN_HOLD_SECONDS`, polled every
+5 s) and its title calls: "● Gia Bình đang chờ bạn · UITERS". To check: create a table, switch to another tab for over a
+minute, let the guest open the link, and come back.
+
+Web links use `#match=CODE` and omit query parameters. A page opened with one skips the room screen: it enters the
+shared room and the client takes the seat as soon as the player is free; a refusal leaves the code page open with the
+code filled in, and a table that is gone shows "Phòng … của … đã đóng". `#room=CODE` opens the game in that private room. The parser also accepts `#pingpong=CODE`.
 Use a hosted build with the same backend on both devices. A development-only `?server=` override is not
 forwarded. Rotate the code to invalidate shared links. Cancelling an invitation only revokes its acceptance.
 
@@ -408,7 +417,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
    "Bạn bè (1/50)" with a green dot and "Phòng UIT".
 5. Duplicates: send a request again to someone who is already a friend, or send one back while a request is pending:
    a refusal notice and no new line.
-6. Pick a friend in the list: **Rủ gặp** comes first for one in the same room (section 8), **Nhắn riêng** for one in
+6. Pick a friend in the list: **Rủ chơi** comes first for one in the same room (section 8), **Nhắn riêng** for one in
    another room; one offline has only a line saying nothing can be sent. **Xóa bạn** asks twice.
 7. Close window 2: in window 1 the friend turns to a grey dot "Ngoại tuyến". Reopen it, log in with the same name and
    create a private room: it shows "Phòng riêng" (no code).
@@ -419,13 +428,13 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 
 ## 7. Blocking, reporting and the moderation CLI (PD-084)
 
-1. Two windows in the room UIT as in section 6. Window 1: click window 2's player, press **Ẩn tin**: window 2's
+1. Two windows in the room UIT as in section 6. Window 1: click window 2's player, press **···**, then **Ẩn tin**: window 2's
    messages no longer show in window 1 (log and bubble); **Hiện tin** brings them back.
-2. Window 1: **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
+2. Window 1: **···**, **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
    cannot send window 1 a friend request ("Không gửi được tới người này"). Window 1's Bạn bè tab lists window 2 under
    "Đã chặn"; **Bỏ chặn** lifts it. With an invitation from window 2 on the card (or the arrow already leading to
    window 2) at that moment, the card and the arrow go at once (PD-099).
-3. Window 2 says something, then window 1 reports it (**Báo cáo**, a reason): "Đã gửi báo cáo…".
+3. Window 2 says something, then window 1 reports it (**···**, **Báo cáo**, a reason): "Đã gửi báo cáo…".
 4. With the server's database (the server may keep running):
 
    ```sh
@@ -444,7 +453,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 ## 8. Meeting invitations (PD-085, PD-098)
 
 1. Two windows in the room UIT. Window 1: click window 2's player; the card says "Cùng ngành" when both chose the same
-   major. Press **Rủ gặp**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
+   major. Press **Rủ chơi**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
 2. Window 2 gets the card "… rủ bạn / Đấu bóng rổ · Sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads
    "… đang tới"; window 2's quest arrow points at the court, and the card says where it leads, with **Hủy chỉ đường**
    (window 1 then reads "… không tới nữa"). On arrival the card offers **Vào trận**. **Bỏ qua** gives "… chưa rảnh".

@@ -1,6 +1,7 @@
 class_name InteractionPrompt
 extends Control
-## Floats the [E] (or custom key) badge and action label above the focused Interactable and follows the camera.
+## Floats the [E] (or custom key) badge and action label above the focused Interactable and follows the camera; for someone
+## to talk to it stands under the feet of both characters instead, so it covers neither face (PX-08).
 ## Shows only what show_target() is told (InteractionDetector focus); null hides it. Clicks/taps emit prompt_clicked.
 
 signal prompt_clicked
@@ -25,6 +26,8 @@ const TOUCH_HIT_MIN := Vector2(44.0, 44.0)
 ## HUD panels the prompt must not sit on (the room, the quest card, the clock, the chat). Wired in the scene.
 @export var avoid: Array[Control] = []
 const MARKER_GAP := 4.0
+## A character's feet below its origin (the paperdoll's cell and the 16x24 sprite both end there).
+const FEET := 8.0
 ## "[<key>] <action>"; the prefix is optional when writing. Lets previews show a sample without a target.
 @export var text: String:
 	get:
@@ -40,6 +43,8 @@ const MARKER_GAP := 4.0
 var touch_enabled: bool = false
 ## The player's own name tag and title (GameplayRoot): the prompt stands above them, never on them (UI-08).
 var own_labels: OverheadLabels
+## The player (GameplayRoot), for the prompt under the feet; unset, only the target counts.
+var player: Node2D
 var _key_glyph: String = DEFAULT_KEY
 var _action: String = ""
 var _target: Interactable = null
@@ -159,6 +164,9 @@ func _set_lift(pixels: float) -> void:
 func _place() -> void:
 	if not is_instance_valid(_target) or not _target.is_inside_tree():
 		return
+	if _target.hint == Interactable.Hint.TALK:
+		_place_under_feet()
+		return
 	var height := maxf(target_height, _target.marker_height - MARKER_GAP)
 	var top_on_canvas: Vector2 = _target.get_global_transform_with_canvas() * Vector2(0, -height)
 	var top: Vector2 = get_transform() * get_global_transform_with_canvas().affine_inverse() * top_on_canvas
@@ -168,6 +176,19 @@ func _place() -> void:
 		clampf(top.y - GAP_ABOVE_TARGET - size.y + _lift, SAFE_MARGIN, area.y - SAFE_MARGIN - size.y)
 	).round()
 	position = _clear_of_panels(_clear_of_own_tag(place), area)
+
+
+## Centers the prompt under the lower of the two characters' feet, on whole pixels, inside the safe margin.
+func _place_under_feet() -> void:
+	var to_parent := get_transform() * get_global_transform_with_canvas().affine_inverse()
+	var feet: Vector2 = to_parent * (_target.get_global_transform_with_canvas() * Vector2(0, FEET))
+	if is_instance_valid(player) and player.is_inside_tree():
+		feet.y = maxf(feet.y, (to_parent * (player.get_global_transform_with_canvas() * Vector2(0, FEET))).y)
+	var area := get_parent_area_size()
+	position = _clear_of_panels(Vector2(
+		clampf(feet.x - size.x / 2.0, SAFE_MARGIN, area.x - SAFE_MARGIN - size.x),
+		clampf(feet.y + GAP_ABOVE_TARGET - _lift, SAFE_MARGIN, area.y - SAFE_MARGIN - size.y)
+	).round(), area)
 
 
 ## Moves `place` up above the player's own name tag when it would cover it (the bob only lifts it further).

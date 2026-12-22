@@ -4,14 +4,14 @@ extends SceneTreeTest
 ## when it is 8 digits; the Khoá is 2000 + its first two digits, else the account's year. NetConfig --dev-mssv.
 ## StudentCard: the real card's parts, the name in capitals, "—" without an MSSV, the intern card, text that fits.
 ## With a real server and two clients: a dev login stores the MSSV, the ĐRL state carries it; the gate check-in counts
-## once a day (+3) and the fifth day of a week gives +15 once; only on the campus; another member's mini card comes
+## once a day (+3) and the fifth stamp of a card gives +15, whatever weeks they fall in (PX-25); only on the campus; another member's mini card comes
 ## with its data and the friend state, never for someone outside the room. PlayerPicker: the member under a point.
 ## MiniCard: its data, "Kết bạn" or the friend state, inside the screen.
 
 const CARD := "res://scenes/ui/student_card.tscn"
 const MINI := "res://scenes/ui/mini_card.tscn"
-## Monday 2026-11-16 00:00 in Vietnam (UTC+7).
-const MONDAY := 1794762000
+## Monday 2027-01-04 00:00 in Vietnam (UTC+7), after the check-in cards began (DrlRules.CARDS_SINCE).
+const MONDAY := 1798995600
 const SAFE := Rect2(8, 8, 624, 344)
 
 
@@ -100,8 +100,58 @@ func _test_mini_card() -> void:
 	mini.show_profile({"peer": 5, "name": "Lan Anh", "badge": 5, "drl": 800, "friend": "friend"}, Vector2(100, 100))
 	check(not add.visible and mini.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text == MiniCard.FRIEND),
 			"Friends: Đã là bạn")
+	await _test_mini_greeting(mini)
 	cell.queue_free()
 	await ticks(1)
+
+
+## Chào on the card and what the two share (PX-14, PX-27); Esc closes the card and nothing else.
+func _test_mini_greeting(mini: MiniCard) -> void:
+	var greet := mini.find_child("Greet", true, false) as Button
+	var common := mini.find_child("Common", true, false) as Label
+	var profile := {"peer": 5, "name": "Lan Anh", "badge": 2, "friend": "none", "common": ["Cùng ngành", "Cùng khóa"],
+			"greeting": ChatRules.Greeting.OPEN}
+	mini.show_profile(profile, Vector2(100, 100))
+	await ticks(1)
+	var row := (mini.find_child("Actions", true, false) as Control).get_children().filter(func(b: Node) -> bool: return (b as Control).visible)
+	check_eq(row.map(func(b: Node) -> String: return (b as Button).text), [MiniCard.GREET, MiniCard.MEET, MiniCard.ADD, MiniCard.MORE], "The main row: Chào, Rủ chơi, Kết bạn, ···")
+	check(common.is_visible_in_tree() and common.text == "Cùng ngành · Cùng khóa" and common.get_global_rect().end.y <= (mini.find_child("Info", true, false) as Control).get_global_rect().position.y
+			and common.get_global_rect().position.y >= mini.card().get_global_rect().end.y, "What the two share stands right under the student card")
+	var greets := record(mini.greet_requested)
+	greet.pressed.emit()
+	check_eq(greets, [[5]], "Chào asks to greet that player")
+	mini.show_greeting(ChatRules.Greeting.SAID)
+	check(greet.disabled and greet.text == MiniCard.GREETED, "Once said it reads Đã chào")
+	mini.show_greeting(ChatRules.Greeting.HEARD)
+	check(not greet.disabled and greet.text == MiniCard.GREET_BACK, "To someone who greeted first it is Chào lại")
+	mini.show_greeting(ChatRules.Greeting.MET)
+	check(greet.disabled and common.text == "Cùng ngành · Cùng khóa · " + MiniCard.MET, "When both have greeted the card says so (%s)" % common.text)
+	profile.erase("greeting")
+	mini.show_profile(profile, Vector2(100, 100))
+	check(not greet.visible, "Without the server's word (a block, an old server) there is no Chào")
+	profile["greeting"] = ChatRules.Greeting.OPEN
+	profile["hidden"] = true
+	mini.show_profile(profile, Vector2(100, 100))
+	check(not greet.visible, "nor to someone whose chat is hidden")
+	(mini.find_child("Hide", true, false) as Button).pressed.emit()
+	check(greet.visible, "until it is shown again")
+	var past := EscProbe.new()
+	root.add_child(past)
+	var closed := record(mini.dismissed)
+	await tap_action(&"pause")
+	check(not mini.visible and closed.size() == 1 and past.seen == 0, "Esc closes the card and goes no further")
+	await tap_action(&"pause")
+	check(closed.size() == 1 and past.seen == 1, "With the card closed Esc is the menu's again")
+	past.queue_free()
+
+
+## Counts the Esc presses nothing else took, as the game menu would.
+class EscProbe extends Node:
+	var seen: int = 0
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed(&"pause"):
+			seen += 1
 
 
 func _test_picker() -> void:
@@ -217,7 +267,7 @@ func _test_server() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return profiles.size() >= 3) and str(profiles[2][0].friend) == "pending",
 			"a sent request shows as pending")
 
-	# The gate check-in: once a day, the fifth day of the week +15, only on the campus.
+	# The gate check-in: once a day, the fifth stamp +15, only on the campus.
 	var day := DailyRules.day_of(now[0])
 	net_a.report_checkin()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.accounts.drl_count(account, DrlRules.CHECKIN, day, day) == 1),
@@ -247,15 +297,43 @@ func _test_server() -> void:
 		check(await NetTestSupport.wait_until(self, func() -> bool:
 			return server.accounts.drl_count(account, DrlRules.CHECKIN, day, day + 6) == i + 2), "Day %d checks in" % (i + 2))
 		now[0] += DailyRules.DAY
-	check_eq(server.accounts.drl_count(account, DrlRules.CHECKIN_WEEK, day, day + 6), 0, "Four days: no week bonus yet")
+	var cards := func() -> int: return server.accounts.drl_count(account, DrlRules.CHECKIN_CARD, 0, day + 60)
+	check_eq(cards.call(), 0, "Four stamps: no card bonus yet")
+	# PX-25: the stamps wait for the player, past Sunday and for as long as it takes.
+	for away: int in [1, 3, 20]:
+		now[0] += away * DailyRules.DAY
+		check_eq(server.drl.card_stamps(account, DailyRules.day_of(now[0])), 4, "%d more days away: the four stamps are still there" % away)
 	net_a.report_checkin()
-	check(await NetTestSupport.wait_until(self, func() -> bool:
-		return server.accounts.drl_count(account, DrlRules.CHECKIN_WEEK, day, day + 6) == 1), "The fifth day gives the week's +15")
-	check(await NetTestSupport.wait_until(self, func() -> bool: return (states.back()[0].week_checkins as Array).size() == 5),
-			"and the state shows five days of the week")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return cards.call() == 1), "The fifth stamp, weeks later, gives the card's +15")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return int(states.back()[0].card_stamps) == 5),
+			"and the state shows the full card")
+	check(int(states.back()[0].gained) == 3 + 15 and states.back()[0].reasons == [DrlRules.CHECKIN, DrlRules.CHECKIN_CARD],
+			"with both sources in what was gained")
 	now[0] += DailyRules.DAY
 	net_a.report_checkin()
-	await ticks(20)
-	check_eq(server.accounts.drl_count(account, DrlRules.CHECKIN_WEEK, day, day + 6), 1, "The week's bonus is given once")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return int(states.back()[0].card_stamps) == 1), "The next check-in starts a new card")
+	check_eq(cards.call(), 1, "A card pays once")
+	_test_card_change(server, server.login.account_of(b_id))
 	NetTestSupport.cleanup(server, [a, b])
 	await ticks(2)
+
+
+## PX-25: the cards took over from the weekly bonus in the week of DrlRules.CARDS_SINCE. What the ledger holds from the old
+## rule: that week's check-ins are stamps, a bonus already paid covers five of them, older weeks are not paid again.
+func _test_card_change(server: NetServer, player: int) -> void:
+	var since := SeasonRules.day_number(DrlRules.CARDS_SINCE)
+	check_eq(posmod(since + 3, 7), 0, "The cards begin on a Monday")
+	var check_in := func(day: int) -> void:
+		server.accounts.add_drl_event(player, DrlRules.CHECKIN, str(day), DrlRules.POINTS[DrlRules.CHECKIN], day, DailyRules.day_start(day))
+	for day in range(since - 7, since - 3):
+		check_in.call(day)
+	check_eq(server.drl.card_stamps(player, since), 0, "Four check-ins of the week before give no stamp")
+	for i in 4:
+		check_in.call(since + i)
+		check_eq(server.drl.card_stamps(player, since + i), i + 1, "Check-in %d of that week is a stamp" % (i + 1))
+	check_eq(server.drl.card_stamps(player, since + 7), 4, "kept in the next week")
+	check_in.call(since + 4)
+	server.accounts.add_drl_event(player, DrlRules.CHECKIN_CARD, str(DailyRules.day_start(since)), 15, since + 4, DailyRules.day_start(since + 4))
+	check_eq(server.drl.card_stamps(player, since + 4), 5, "The old weekly bonus counts as a full card that day")
+	check_in.call(since + 5)
+	check_eq(server.drl.card_stamps(player, since + 5), 1, "and the sixth check-in of the week starts a new one")

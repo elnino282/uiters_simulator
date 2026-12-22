@@ -2,18 +2,22 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/game_shell_test.gd
 ## PD-018: the persistent shell game.tscn holds Gameplay, Net and the gameplay HUD; LevelHost loads the campus level
 ## and every system binds to the level through its LevelFacade. Reloading the level keeps the GameState, puts the
-## player back on the spawn point, and rebinds without keeping connections to the freed level.
+## player back on the spawn point, and rebinds without keeping connections to the freed level. The NPCs' memory hears
+## from the server and the minigames (PX-32).
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const CAMPUS := "res://scenes/main/main.tscn"
 const SPAWN := Vector2(-4, 70)
+const TEST_SETTINGS := "user://test_game_shell_settings.cfg"
 
 var game: GameShell
 var gameplay: GameplayRoot
 
 
 func run_tests() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	game = (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.settings_path = TEST_SETTINGS
 	root.add_child(game)
 	current_scene = game
 	await ticks(3)
@@ -21,9 +25,11 @@ func run_tests() -> void:
 	_test_structure()
 	_test_binding()
 	await _test_reload()
+	_test_npc_memory()
 	check(true, "Ran to the end")
 	game.queue_free()
 	await ticks(1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
 func _test_structure() -> void:
@@ -86,3 +92,30 @@ func _test_reload() -> void:
 	await ticks(6)
 	check(state.count_of(QuestTracker.VISITED, &"loc_cafe_voi") > before, "The new level's locations are recorded")
 	check(game.net.player == facade.player and game.net.lobby == facade.net_lobby, "Net follows the new level")
+
+
+func _test_npc_memory() -> void:
+	const BINH := &"npc_student_binh"
+	var memory := gameplay.dialogue.memory
+	var facts := memory.facts_for(BINH)
+	check(facts.badge == 0 and facts.event_id.is_empty() and facts.match_result.is_empty(), "NPCs: nothing known before the server says it")
+	check_eq(facts.period, WallClock.period_of(int(WallClock.vn_now(int(game.clock_panel.clock.call())).hour)), "NPCs: the HUD clock's period")
+	game.net.logged_in.emit("Lan", "", false, "")
+	game.net.drl_received.emit({"drl": 410, "badge": 3, "mssv": "26990001"})
+	game.net.daily_received.emit({"event": "xmas_2026", "challenges": []})
+	var games := {&"basketball": game.minigames.basketball, &"football": game.minigames.football, &"badminton": game.minigames.badminton,
+			&"pool": game.minigames.pool, &"pingpong": game.minigames.pingpong}
+	for id: StringName in games:
+		games[id].match_finished.emit(&"court", {"winner": 0, "my_team": 0, "score": [5, 1], "mode": "npc_1v1", "opponent": "Lan Chi"})
+		check_eq(memory.facts_for(BINH).words.get("game", ""), NpcMemory.GAME_NAMES[id], "NPCs: a finished match of " + id)
+	facts = memory.facts_for(BINH)
+	check(facts.badge == 3 and facts.event_id == &"xmas_2026" and facts.match_result == DialogueFacts.WON, "NPCs: the year, the event and the win")
+	game.drl.clear()
+	game.daily.clear()
+	facts = memory.facts_for(BINH)
+	check(facts.badge == 0 and facts.event_id.is_empty() and facts.match_result == DialogueFacts.WON,
+			"NPCs: out of the room the year and the event are not known; the match on this device still is")
+	game.net.logged_in.emit("Minh", "", false, "")
+	check(memory.facts_for(BINH).match_result.is_empty(), "NPCs: another login starts without the first one's match")
+	game.net.drl_received.emit({"drl": 410, "badge": 3, "mssv": "26990001"})
+	check_eq(memory.facts_for(BINH).match_result, DialogueFacts.WON, "NPCs: the first account finds its own again")

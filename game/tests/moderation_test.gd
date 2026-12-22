@@ -515,9 +515,15 @@ func _test_client() -> void:
 	var block_button := card.find_child("Block", true, false) as Button
 	var report_button := card.find_child("Report", true, false) as Button
 	var reasons := card.find_child("Reasons", true, false) as Control
-	check(hide_button.visible and block_button.visible and report_button.visible and not reasons.visible, "The card offers Ẩn tin, Chặn and Báo cáo")
-	check(MiniCard.SAFE.encloses(card.get_global_rect()), "and stays on screen (%s)" % card.get_global_rect())
+	var more := card.find_child("More", true, false) as Button
 	var note := card.find_child("SafetyNote", true, false) as Label
+	check(more.is_visible_in_tree() and not hide_button.is_visible_in_tree() and not block_button.is_visible_in_tree()
+			and not report_button.is_visible_in_tree() and not note.is_visible_in_tree(), "Ẩn tin, Chặn and Báo cáo wait behind ··· (PX-14)")
+	more.pressed.emit()
+	await ticks(1)
+	check(hide_button.is_visible_in_tree() and block_button.is_visible_in_tree() and report_button.is_visible_in_tree() and not reasons.visible,
+			"One press on ··· shows all three, the second press is on one of them")
+	check(MiniCard.SAFE.encloses(card.get_global_rect()), "and the card stays on screen (%s)" % card.get_global_rect())
 	check(note.is_visible_in_tree() and note.text == MiniCard.SAFETY_NOTE, "Two lines say how far Ẩn tin and Chặn reach")
 	hide_button.pressed.emit()
 	check(hides == [[7, true]] and hide_button.text == MiniCard.UNHIDE, "Ẩn tin hides the player's chat and turns into Hiện tin")
@@ -529,6 +535,7 @@ func _test_client() -> void:
 	check(blocks == [[7, "Chi"]] and not card.visible, "then blocks and closes the card")
 	card.show_profile({"peer": 7, "name": "Chi", "friend": "none", "hidden": true}, Vector2(200, 180))
 	await ticks(1)
+	check(not block_button.is_visible_in_tree(), "Opened again, the card starts with the row behind ···")
 	check(hide_button.text == MiniCard.UNHIDE and block_button.text == MiniCard.BLOCK, "A card opened again knows the chat is hidden, and asks again before a block")
 	# A friend's card writes to that friend (PD-097); anyone else's does not.
 	var whisper_button := card.find_child("Whisper", true, false) as Button
@@ -541,9 +548,13 @@ func _test_client() -> void:
 	check(whispers == [[7, "Chi"]] and not card.visible, "which asks to write to that friend and closes the card")
 	card.show_profile({"peer": 7, "name": "Chi", "friend": "none", "hidden": true}, Vector2(200, 180))
 	await ticks(1)
+	more.pressed.emit()
 	report_button.pressed.emit()
 	check(reasons.visible and not (card.find_child("Safety", true, false) as Control).visible, "Báo cáo shows the reasons")
 	check(not note.visible, "in place of the row and its lines")
+	(card.find_child("Cancel", true, false) as Button).pressed.emit()
+	check(block_button.is_visible_in_tree() and not reasons.visible, "Hủy goes back to the row")
+	report_button.pressed.emit()
 	(card.find_child("Reason%d" % ModerationRules.Reason.SPAM, true, false) as Button).pressed.emit()
 	check(reports == [[7, "Chi", ModerationRules.Reason.SPAM]] and not card.visible, "A reason reports and closes the card")
 

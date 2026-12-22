@@ -282,7 +282,6 @@ func _build_accessories() -> void:
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var hint := Label.new()
 		hint.text = option.unlock_hint
-		hint.theme_type_variation = &"OnlineMeta"
 		row.add_child(title)
 		row.add_child(hint)
 		slot.add_child(row)

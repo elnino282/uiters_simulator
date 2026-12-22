@@ -331,7 +331,7 @@ func _test_journal_slots() -> void:
 		check_eq(label.theme_type_variation, &"UiMetaLabel", "??? uses the label tier")
 		check(not (slot.get_node("%Check") as UiCheckMark).checked, "Undiscovered slot has no check")
 	var meta_color := screen.get_theme_color(&"font_color", &"UiMetaLabel")
-	check_eq(meta_color.to_html(false), "987051", "??? is #987051")
+	check_eq(meta_color.to_html(false), "674c3b", "??? is #674c3b")
 	var paper := (screen.get_node("Panel/Frame") as Control).get_theme_stylebox(&"panel", &"UiFrame") as StyleBoxFlat
 	check_eq(paper.bg_color.to_html(false), "eee5cf", "??? sits on the paper colour")
 	screen.set_entry(0, 1, "Mục đã xong", true)

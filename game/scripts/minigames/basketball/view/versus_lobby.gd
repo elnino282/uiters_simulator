@@ -17,7 +17,8 @@ signal back_requested
 
 const TITLES := {&"friend_1v1": "Bạn bè 1v1 · Phòng chờ"}
 const TEAM_NAMES: PackedStringArray = ["Đội Đỏ", "Đội Xanh lá"]
-const TEAM_COLOURS: Array[Color] = [Color("c46c56"), Color("527a49")]
+## Under the teams' names and "Sẵn sàng": paper text reads on them at 4.5:1 or better (PX-13).
+const TEAM_COLOURS: Array[Color] = [Color("914b4b"), Color("365b3d")]
 const YOU := "Bạn"
 const HOST_FORMAT := "%s (chủ trận)"
 const ELO_FORMAT := "Elo %d"
@@ -36,6 +37,7 @@ const INK := Color("222034")
 const PANEL := Color("eee5cf")
 const ROW := Color("dfbf8a")
 const ROW_EDGE := Color("987051")
+const NOTE := Color("674c3b")
 ## Between a seat's face and its name.
 const FACE_GAP := 6
 
@@ -185,7 +187,7 @@ func _seat_row(seat: Dictionary, host: int) -> Control:
 	meta.add_child(note)
 	if free:
 		name_label.text = EMPTY
-		name_label.add_theme_color_override(&"font_color", ROW_EDGE)
+		name_label.add_theme_color_override(&"font_color", NOTE)
 		note.text = empty_note
 		return panel
 	var shown := YOU if int(seat.peer_id) == my_peer else str(seat.name)

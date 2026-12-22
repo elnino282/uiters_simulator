@@ -36,6 +36,8 @@ LIST = ROOT / "game/tests/suites.txt"
 KINDS = ("import", "check", "suite", "export")
 ## The export presets a release ships (deploy/build.sh).
 EXPORT_PRESETS = ("Web Hosted", "Linux Server")
+# What "Web Hosted" fetches later (PD-121): checked together with it.
+WEB_PACK_PRESET = "Web Campus Audio"
 ## A suite's last line: "<SUITE>: N checks, M failures" (SceneTreeTest; older suites name themselves with spaces, and
 ## player_day2_test prints "DAY2 PASS: N checks").
 SUMMARY = re.compile(r"^(.+?): (\d+) checks(?:, (\d+) failures)?$", re.M)
@@ -121,7 +123,12 @@ def export_check(godot: str, timeout: float) -> tuple[int, str]:
 		for preset in EXPORT_PRESETS:
 			pack = str(Path(tmp) / (preset.replace(" ", "_") + ".pck"))
 			commands.append(godot_command(godot, "--export-pack") + [preset, pack])
-			commands.append([godot, "--headless", "--main-pack", pack, "--script", check, "--", "--compare", values])
+			compare = [godot, "--headless", "--main-pack", pack, "--script", check, "--", "--compare", values]
+			if preset == "Web Hosted":
+				later = str(Path(tmp) / "later.pck")
+				commands.append(godot_command(godot, "--export-pack") + [WEB_PACK_PRESET, later])
+				compare += ["--later", later, "res://data/audio/campus_audio.tres"]
+			commands.append(compare)
 		for command in commands:
 			code, out = run(command, timeout)
 			logs.append(out)

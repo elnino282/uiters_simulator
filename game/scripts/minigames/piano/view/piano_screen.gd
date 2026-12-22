@@ -5,8 +5,9 @@ extends Control
 ## time, a hit sounds it in full (a soft one swells, an early one waits for the beat); the notes the
 ## difficulty left out play by themselves. Song time comes from PianoClock (steered by the audio clock), never from
 ## frame deltas; the saved latency offset moves both the judging and the falling notes. What is played is a PianoRun:
-## the whole song (scored), which counts 3-2-1 over the COUNT_IN_MS before its first note reaches the keys (MG-piano-03),
-## or a practice run on one phrase that counts in with ticks and ends with the phrase:
+## the whole song (scored), which counts 3-2-1 over COUNT_IN_MS before its first note starts to fall (MG-piano-03,
+## PX-41) and holds its final chord for TAIL_MS (any key, click or tap skips that and the rest of the ending, which the
+## result plays), or a practice run on one phrase that counts in with ticks and ends with the phrase:
 ## Tập câu, or Nghe mẫu (the game presses the keys itself; the player's keys do nothing). Esc opens the piano's own
 ## pause (Tiếp tục counts back in), which also opens the calibration; the play pauses by itself when the window or tab
 ## loses focus or the app goes to the background, and lets go of the held keys, whose release would be lost. The
@@ -15,7 +16,8 @@ extends Control
 ## is and the beats before the player's are counted. A duet never stops: Esc and a lost focus leave the song running. The
 ## screen owns the judge and reports through signals; PianoWiring listens.
 
-## The song ended: PianoJudge.summary() plus song, difficulty and letter.
+## The song ended: PianoJudge.summary() plus song, difficulty, letter and ending (whether PianoResult plays the rest of
+## it: not when the player skipped it or wants less motion).
 signal round_finished(summary: Dictionary)
 ## A practice run ended: PianoJudge.summary() plus kind (PianoRun.Kind) and phrase. Nothing is scored.
 signal practice_finished(result: Dictionary)
@@ -46,15 +48,20 @@ const COMBO_FORMAT := "Chuỗi x%d"
 const ACCURACY_FORMAT := "Chính xác %.1f%%"
 const WATCH_FORMAT := "Đang xem (%d)"
 const WATCH_LINE := "· %s"
-const GRADE_TEXT := {PianoJudge.Grade.PERFECT: "HOÀN HẢO", PianoJudge.Grade.GOOD: "TỐT", PianoJudge.Grade.MISS: "TRƯỢT"}
-## Shown for a press that found no note.
-const STRAY_TEXT := "TRƯỢT"
-const GRADE_COLOR := {PianoJudge.Grade.PERFECT: Color("e5ac69"), PianoJudge.Grade.GOOD: Color("eee5cf"),
-		PianoJudge.Grade.MISS: Color("c46c56")}
+const GRADE_TEXT := {PianoJudge.Grade.PERFECT: "HOÀN HẢO", PianoJudge.Grade.GOOD: "TỐT"}
+const GRADE_COLOR := {PianoJudge.Grade.PERFECT: Color("e5ac69"), PianoJudge.Grade.GOOD: Color("eee5cf")}
+## A missed note, or a press that found none: what to change when that is known, small and in no alarming colour (PX-03).
+const MISS_TEXT := {PianoJudge.Timing.UNKNOWN: "Trượt", PianoJudge.Timing.EARLY: "Sớm", PianoJudge.Timing.LATE: "Muộn"}
+const MISS_COLOR := Color("dfbf8a")
+const POPUP_BIG := &"MinigamePopupBig"
+const POPUP_SMALL := &"MinigamePopup"
 ## How long a grade stays on the lanes (milliseconds of real time).
 const POPUP_MS := 450
-## Song time after the last note before the result shows.
+## How long the final chord of the whole song is held, and how long it then fades before the result (song time).
 const TAIL_MS := 1200
+const RELEASE_MS := 250
+## A press this soon after the last note is still playing along, not a wish to skip the ending.
+const SKIP_AFTER_MS := 300
 ## Song time after a practised phrase before its end shows.
 const PRACTICE_TAIL_MS := 600
 ## D F J K, lane by lane: two fingers of each hand.
@@ -68,7 +75,7 @@ const SOFT_DB := -16.0
 const EARLY_MS := 40
 ## A note this late (the tab was in the background) is skipped, not sounded.
 const LATE_MS := 500
-## The whole song: at least this long from the start to its first note on the keys, counted 3-2-1.
+## The whole song: at least this long from the start to its first note in sight, counted 3-2-1.
 const COUNT_IN_MS := 2000
 
 ## The monotonic clock (microseconds); tests give their own.
@@ -102,6 +109,10 @@ var _demo_cursor: int = 0
 var _track_origin_ms: int = 0
 ## The song time the play started at.
 var _start_ms: int = 0
+## The song time of the last sound, and whether the final chord fades, and whether the ending was skipped.
+var _last_ms: int = 0
+var _released: bool = false
+var _skipped: bool = false
 ## Song tấu: the partner, whether the game plays its phrases now, its notes waiting to sound (t_ms, midi), the next of
 ## its chart's notes, and the count shown before the player's turn.
 var partner_name: String = ""
@@ -147,11 +158,15 @@ func start(what: PianoRun, offset: int) -> void:
 	_demo_cursor = 0
 	_ticked = -1
 	finished = false
+	_released = false
+	_skipped = false
 	_counting_in = false
 	params = EASY_PARAMS if difficulty == &"easy" else PARAMS
 	judge = PianoJudge.new(_notes, params)
 	judge.judged.connect(_on_judged)
+	_last_ms = maxi(_notes[-1].x if not _notes.is_empty() else 0, _backing[-1].x if not _backing.is_empty() else 0)
 	_lanes.reset(_notes, judge, params.fall_ms)
+	_lanes.reduced_motion = _is_reduced()
 	(%SongTitle as Label).text = chart.title
 	var meta := META_FORMAT % [DIFFICULTY_NAMES[difficulty], chart.duration_ms / 60000, chart.duration_ms / 1000 % 60]
 	match run.kind:
@@ -172,7 +187,7 @@ func start(what: PianoRun, offset: int) -> void:
 	_load_sounds()
 	_start_ms = run.start_ms()
 	if run.kind == PianoRun.Kind.FULL:
-		_start_ms = mini(_start_ms, _first_on_keys() - COUNT_IN_MS)
+		_start_ms = mini(_start_ms, _count_end() - COUNT_IN_MS)
 	_track_origin_ms = mini(-chart.lead_in_ms, _start_ms)
 	clock.start(now_usec.call(), _start_ms)
 	_start_track(_start_ms)
@@ -276,7 +291,7 @@ func _process(_delta: float) -> void:
 		while _backing_cursor < _backing.size() and _due(_backing[_backing_cursor].x) <= at:
 			var note := _backing[_backing_cursor]
 			if not is_duet() or at - _due(note.x) < LATE_MS:
-				_voices.play(note.y, BACKING_DB + linear_to_db(clampf(note.z / 96.0, 0.3, 1.0)), chart.length_ms(note.x, note.y))
+				_voices.play(note.y, BACKING_DB + linear_to_db(clampf(note.z / 96.0, 0.3, 1.0)), _length_ms(note.x, note.y))
 			_backing_cursor += 1
 		if is_duet():
 			_play_partner(at)
@@ -295,20 +310,29 @@ func _process(_delta: float) -> void:
 	if run.is_practice():
 		if at >= run.to_ms + PRACTICE_TAIL_MS and judge.is_done():
 			_finish()
-	elif at >= chart.duration_ms + TAIL_MS or (judge.is_done() and _backing_cursor >= _backing.size() and at >= _last_time() + TAIL_MS):
-		_finish()
+	elif _is_ending(at):
+		if _skipped or at >= _last_ms + TAIL_MS + RELEASE_MS:
+			_finish()
+		elif at >= _last_ms + TAIL_MS and not _released:
+			_released = true
+			_voices.silence(RELEASE_MS / 1000.0)
 
 
-## The whole song: 3, 2, 1 over the COUNT_IN_MS before the first note reaches the keys.
+## The whole song is played: only its final chord still sounds.
+func _is_ending(at: int) -> bool:
+	return run.kind == PianoRun.Kind.FULL and at >= _last_ms and judge.is_done() and _backing_cursor >= _backing.size()
+
+
+## The whole song: 3, 2, 1 over the COUNT_IN_MS before the first note comes into sight.
 func _count_in(at: int, now: int) -> void:
-	var left := _first_on_keys() - at
+	var left := _count_end() - at
 	if left > 0 and left <= COUNT_IN_MS:
 		_show_popup(str(ceili(float(left) / COUNT_IN_MS * 3.0)), GRADE_COLOR[PianoJudge.Grade.GOOD], now)
 
 
-## The song time the first note reaches the keys (the latency offset moves the falling notes).
-func _first_on_keys() -> int:
-	return (_notes[0].x if not _notes.is_empty() else 0) + offset_ms
+## The song time the count ends and the first note starts to fall (the latency offset moves the falling notes).
+func _count_end() -> int:
+	return (_notes[0].x if not _notes.is_empty() else 0) + offset_ms - _lanes.lead_ms()
 
 
 ## Sounds the player's notes that are due: softly at their time, or in full when already hit, just ahead of it.
@@ -327,7 +351,13 @@ func _play_tune(at: int) -> void:
 
 func _sound(index: int, volume_db: float) -> void:
 	var note := _notes[index]
-	_sounded[index] = _voices.play(note.z, volume_db, chart.length_ms(note.x, note.z))
+	_sounded[index] = _voices.play(note.z, volume_db, _length_ms(note.x, note.z))
+
+
+## How long a note of the player's or the game's own sounds: as the song says, but the final chord of the whole song
+## rings until the ending lets it go.
+func _length_ms(at_ms: int, midi: int) -> int:
+	return 0 if run.kind == PianoRun.Kind.FULL and at_ms >= _last_ms else chart.length_ms(at_ms, midi)
 
 
 ## Song tấu: when a note of song time `at_ms` sounds: the partner's phrases wait for the network.
@@ -385,6 +415,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if _calibration.visible:
 		return  # the calibration takes its own keys
+	if not finished and not is_paused() and is_press(event) and _is_ending(song_ms()):
+		# The song ends in _process: what else this press sends (a tap is also a click) must not reach the result.
+		get_viewport().set_input_as_handled()
+		_skipped = _skipped or song_ms() >= _last_ms + SKIP_AFTER_MS
+		return
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		if _pause.visible:
@@ -405,16 +440,23 @@ func _input(event: InputEvent) -> void:
 			var early := run.is_practice() and song_ms() - offset_ms < run.from_ms - params.good_ms
 			# In a Song tấu the keys rest during the partner's phrases.
 			early = early or (is_duet() and not run.is_mine(song_ms() - offset_ms, params.good_ms))
+			# Nothing falls yet while 3-2-1 is counted: trying the keys costs nothing.
+			early = early or (run.kind == PianoRun.Kind.FULL and song_ms() < _count_end())
 			if event.is_pressed() and not event.is_echo() and not _counting_in and not early:
 				if judge.press(lane, song_ms() - offset_ms) == PianoJudge.Grade.NONE:
-					_show_popup(STRAY_TEXT, GRADE_COLOR[PianoJudge.Grade.MISS], now_usec.call())
+					_show_miss(judge.stray_timing)
 					_refresh_hud()
 			return
 
 
-func _last_time() -> int:
-	var last := _notes[-1].x if not _notes.is_empty() else 0
-	return maxi(last, _backing[-1].x if not _backing.is_empty() else 0)
+## Whether `event` is a key, a button, a click or a tap going down (not the wheel): any of them skips the ending.
+static func is_press(event: InputEvent) -> bool:
+	return event.is_pressed() and not event.is_echo() \
+			and not (event is InputEventMouseButton and (event as InputEventMouseButton).button_index > MOUSE_BUTTON_MIDDLE)
+
+
+func _is_reduced() -> bool:
+	return settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
 
 
 func _on_judged(index: int, grade: PianoJudge.Grade) -> void:
@@ -425,22 +467,31 @@ func _on_judged(index: int, grade: PianoJudge.Grade) -> void:
 				_sound(index, 0.0)
 		elif song_ms() >= note.x - EARLY_MS:
 			_sound(index, 0.0)  # an earlier hit waits for _play_tune
-		_lanes.flash(note.y)
+		_lanes.flash(note.y, grade == PianoJudge.Grade.PERFECT and run.kind != PianoRun.Kind.DEMO)
 		note_played.emit(song_ms(), note.z)
 	if run.kind != PianoRun.Kind.DEMO:
-		_show_popup(GRADE_TEXT[grade], GRADE_COLOR[grade], now_usec.call())
+		if grade == PianoJudge.Grade.MISS:
+			_show_miss(PianoJudge.Timing.EARLY if judge.was_early(index) else PianoJudge.Timing.UNKNOWN)
+		else:
+			_show_popup(GRADE_TEXT[grade], GRADE_COLOR[grade], now_usec.call())
 	_refresh_hud()
 
 
-func _show_popup(text: String, colour: Color, now: int) -> void:
+func _show_miss(timing: PianoJudge.Timing) -> void:
+	_show_popup(MISS_TEXT[timing], MISS_COLOR, now_usec.call(), POPUP_SMALL)
+
+
+func _show_popup(text: String, colour: Color, now: int, variation: StringName = POPUP_BIG) -> void:
 	var popup := %Popup as Label
 	popup.text = text
+	popup.theme_type_variation = variation
 	popup.add_theme_color_override(&"font_color", colour)
 	popup.show()
 	_popup_until = now / 1000 + POPUP_MS
 
 
 func _refresh_hud() -> void:
+	_lanes.combo = judge.combo if run.kind != PianoRun.Kind.DEMO else 0
 	(%Score as Label).text = _spaced(judge.score)
 	(%Combo as Label).text = COMBO_FORMAT % judge.combo
 	var judged := judge.perfect + judge.good + judge.miss
@@ -476,6 +527,7 @@ func _finish() -> void:
 	summary["song"] = String(chart.song_id)
 	summary["difficulty"] = String(difficulty)
 	summary["letter"] = PianoRules.letter(judge.accuracy(), params)
+	summary["ending"] = not _skipped and not _is_reduced()
 	round_finished.emit(summary)
 
 

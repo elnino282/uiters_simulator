@@ -6,6 +6,8 @@ extends Resource
 
 @export_group("Ball and gravity")
 @export var gravity: float = 640.0
+## Sideways push on a flying ball, along x (0: still air; only a windy Cú ném hôm nay has any, DailyShot).
+@export var wind: float = 0.0
 @export var ball_radius: float = 6.0
 ## Height of the ball in the player's hands at release.
 @export var release_z: float = 26.0

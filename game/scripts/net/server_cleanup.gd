@@ -2,13 +2,14 @@ class_name ServerCleanup
 extends RefCounted
 ## Hourly upkeep of the accounts database (DATA-04): drops the melody letters older than PianoLetter.LIFE_SECONDS,
 ## the login sessions that have expired and the handled reports older than ModerationRules.HANDLED_REPORT_KEEP_SECONDS
-## (SEC-L7), also when nobody sends a letter, logs in or reports. NetServer ticks it on
+## (SEC-L7), also when nobody sends a letter, logs in or reports; and the old measurements (ServerMeasure, PX-49). NetServer ticks it on
 ## `physics_frame`; the first tick after a start runs it at once.
 
 ## Seconds between two runs.
 const INTERVAL_SECONDS := 3600
 
 var accounts: AccountStore
+var measure: ServerMeasure
 ## Unix seconds (tests replace it).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## Unix seconds of the last run; 0 before the first.
@@ -30,3 +31,5 @@ func run(now: int) -> void:
 	accounts.drop_letters_before(now - PianoLetter.LIFE_SECONDS)
 	accounts.drop_expired_sessions(now)
 	accounts.drop_handled_reports_before(now - ModerationRules.HANDLED_REPORT_KEEP_SECONDS)
+	if measure != null:
+		measure.prune(now)

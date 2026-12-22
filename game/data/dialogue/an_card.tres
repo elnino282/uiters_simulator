@@ -12,7 +12,7 @@ expression = &"happy"
 [sub_resource type="Resource" id="Line_1"]
 script = ExtResource("1_line")
 speaker = "An"
-text = "Qua cổng chỉ cần giơ thẻ. Áo đồng phục thì em nhận ở chỗ anh Huy bên cạnh nha."
+text = "Qua cổng chỉ cần giơ thẻ nha em. Huy ơi, áo của bạn này!"
 
 [resource]
 script = ExtResource("2_data")

@@ -17,12 +17,12 @@
 | 2 | Tiền tệ | **Chỉ ĐRL**. Xu, căng tin, đồ ăn uống: **để sau** |
 | 3 | Bản chất ĐRL | Chỉ tăng, không bao giờ giảm. Server tính và cộng, client chỉ hiển thị |
 | 4 | Năm học | **Mỗi năm 200 ĐRL**: Năm 2 = 200, Năm 3 = 400, Năm 4 = 600, Tốt nghiệp = 800 |
-| 5 | Nhịp | Chơi đủ trần mỗi ngày: Năm 2 sớm nhất ngày 3, tốt nghiệp sau khoảng 12–13 ngày (§2.2). Mục tiêu hiển thị 60 ĐRL/ngày |
+| 5 | Nhịp | Chơi đủ trần mỗi ngày: Năm 2 sớm nhất ngày 3, tốt nghiệp sau khoảng 12–13 ngày (§2.2). Mục tiêu hiển thị 40 ĐRL/ngày, phần vượt vẫn tính |
 | 6 | Phần thưởng | **Chỉ trang trí** (cosmetic), không tăng sức mạnh. BXH và Elo không bị ảnh hưởng |
 | 7 | Mốc thưởng | Theo bảng §2.3, phản ánh đời sinh viên UIT thật |
 | 8 | Hiển thị năm | **Huy hiệu số trước tên** trên đầu nhân vật (số 1–4, tốt nghiệp = mũ cử nhân); di chuột/nhấn vào người khác thì hiện **thẻ SV thu nhỏ** |
 | 9 | Dây thẻ | Màu dây hiện xanh navy, có thể khác theo khoa. **Không dùng màu dây để báo năm** |
-| 10 | Điểm danh | Lần quẹt thẻ ở cổng đầu tiên trong ngày = điểm danh (server chỉ tính khi người chơi đứng gần cổng). Đủ 5/7 ngày trong tuần thì thưởng |
+| 10 | Điểm danh | Lần quẹt thẻ ở cổng đầu tiên trong ngày = điểm danh (server chỉ tính khi người chơi đứng gần cổng). Đủ 5 dấu thì thưởng, không gắn với tuần (§2.6) |
 | 11 | Sự kiện theo mùa | Có; viết bằng dữ liệu; **Giáng sinh làm trước** |
 | 12 | Thẻ SV | **Giống thẻ thật UIT** (mẫu thẻ mới). MSSV **lấy thật từ tên gmail** `@gm.uit.edu.vn`; người ngoài UIT được cấp MSSV ngẫu nhiên; Khoá suy ra từ MSSV (§2.8) |
 | 13 | Menu | **Thẻ SV** và **Tủ đồ** là hai tab riêng của menu (07/12/2026, thay hai tab con) |
@@ -40,10 +40,15 @@
 - **Trần theo ngày** (giờ VN, đổi lúc 00:00):
   - Minigame: tối đa 20 ĐRL/ngày.
   - Lớp học: tối đa 2 buổi/ngày được cộng.
-  - Thử thách ngày, điểm danh, khám phá, nhiệm vụ đầu, mốc tuần: không tính vào trần (đã tự giới hạn).
-  - Không có trần tổng theo ngày: `DrlRules.DAY_TARGET` (60) chỉ là mục tiêu hiện cho người chơi ("32 / 60 ĐRL").
+  - Thử thách ngày, điểm danh, khám phá, nhiệm vụ đầu, thẻ điểm danh: không tính vào trần (đã tự giới hạn).
+  - Không có trần tổng theo ngày: `DrlRules.DAY_TARGET` (40) chỉ là mục tiêu hiện cho người chơi ("32 / 40 ĐRL"), không lớn hơn mức tối đa
+    của ngày thường (`DrlRules.ordinary_day_max()`, `drl_test` kiểm).
 - **Chơi cùng bạn +20%** (làm tròn lên): lượt minigame/trận online có ít nhất 1 người trong danh sách bạn bè cùng chơi, hoặc có bạn gửi phiếu hay gợi ý cho mình trong lượt Ghế nóng.
 - Chỉ cộng khi **đang online trong một phòng**, giống thử thách ngày.
+- **Thông báo luôn có lý do:** "+3 ĐRL · điểm danh"; nhiều nguồn cùng lúc thì liệt kê ("+18 ĐRL · điểm danh, đủ 5 dấu"). Server gửi mã
+  nguồn (`reasons`), tên hiển thị là `DrlRules.NAMES`. Lần đầu tài khoản có ĐRL thì viết đủ "điểm rèn luyện (ĐRL)".
+- **Bảng "Cách nhận điểm rèn luyện"** (`DrlTable`): bấm ô "Hôm nay" ở tab Thẻ SV để xem mỗi việc được bao nhiêu và hôm nay còn bao nhiêu.
+  Mọi con số đọc từ `DrlRules`.
 - ĐRL tổng = tổng các sự kiện. Năm học = `min(4, 1 + floor(ĐRL / 200))`, tốt nghiệp khi ĐRL ≥ 800.
 
 ### 2.2 Nguồn ĐRL
@@ -57,14 +62,17 @@
 | Mỗi thử thách ngày | +5; đủ 3 thì thêm +5 | Theo thử thách |
 | UITERS BILLIONAIRE | Nhận điểm ở bậc 5–9, 10–14 hoặc 15 được lần lượt +3, +5 hoặc +8 ĐRL. Thủ khoa tuần +10 một lần/tuần | 2 lượt có thưởng/ngày |
 | Điểm danh | +3/ngày | Một lần/ngày |
-| Đủ 5/7 ngày điểm danh trong tuần (T2–CN) | +15 | Một lần/tuần |
+| Đủ 5 dấu điểm danh (§2.6) | +15 | Một lần mỗi thẻ 5 dấu |
 | Quay lại sau ≥ 3 ngày vắng | +5 | Một lần mỗi lần quay lại |
 | Chơi cùng bạn | +20% của sự kiện đó | |
 
 Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
 - **Ngày đầu tối đa 119 ĐRL**: nhiệm vụ 30 + 10 nơi 30 + minigame 20 + 3 thử thách 20 + 2 lượt thắng Ghế nóng 16 + điểm danh 3
   (123 nếu cả 2 lượt được bạn trợ giúp). Thủ khoa và thưởng quay lại không thể có trong ngày đầu.
-- **Các ngày sau tối đa khoảng 59 ĐRL** (63 nếu học cùng bạn), cộng +15 khi đủ 5 ngày điểm danh trong tuần.
+- **Các ngày sau tối đa khoảng 59 ĐRL** (63 nếu học cùng bạn), cộng +15 vào ngày đủ 5 dấu điểm danh.
+  59 = điểm danh 3 + 3 thử thách 20 + minigame 20 + 2 lượt Ghế nóng 16; không chơi Ghế nóng thì tối đa 43.
+- **Mục tiêu 40** vừa với một buổi chơi: điểm danh 3 + 3 thử thách 20 + ít nhất ba lượt minigame để xong chúng 6–9 là 29–32,
+  thêm 3–6 lượt minigame (hoặc một lượt Ghế nóng +8 và tối đa hai lượt minigame) thì đủ. Số phút thật chưa đo, chờ playtest.
 - Vì vậy **Năm 2 sớm nhất vào ngày 3** và **tốt nghiệp sau khoảng 12–13 ngày**; người chơi 15–20 phút/ngày sẽ chậm hơn.
 - Các số này là tạm, chốt sau playtest (giống ngưỡng thử thách ngày); có chỉnh để lên Năm 2 nhanh hơn hay không là câu
   hỏi mở ([GDD.md](GDD.md) §8).
@@ -99,15 +107,25 @@ Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
   - Phân biệt bằng **số/hình**, không chỉ bằng màu.
 - Di chuột (PC) hoặc nhấn (cảm ứng) vào người chơi khác → **thẻ SV thu nhỏ**: chân dung, tên, ngành, năm, danh hiệu, ĐRL. Có nút "Kết bạn" nếu chưa là bạn. Figma 27 (`208:4223`).
 
-### 2.6 Điểm danh tuần
-- Ghi bằng sự kiện ĐRL `checkin:<ngày>` khi quẹt thẻ ở `GateCheckpoint` lần đầu trong ngày (đang online trong phòng).
-- Hiển thị ở tab Thẻ SV, ô "Hôm nay": 7 ô T2–CN, ô hôm nay viền đậm, "4/5 → +15".
+### 2.6 Điểm danh
+- Ghi bằng sự kiện ĐRL `checkin:<ngày>` khi quẹt thẻ ở `GateCheckpoint` lần đầu trong ngày (đang online trong phòng). Có thẻ thì
+  tới gần cổng là tự quẹt, cổng mở, bảo vệ chào tên; không phải bấm E (PX-46).
+- **Thẻ 5 dấu, không gắn với tuần:** mỗi ngày điểm danh thêm một dấu; đủ 5 dấu thì +15 (`checkin_week:card:<số thứ tự>`; mã nguồn giữ
+  tên cũ) và lần điểm danh sau bắt đầu thẻ mới. Dấu không hết hạn, nghỉ bao lâu cũng còn.
+- Số dấu suy ra từ sổ `drl_events`, không có cột riêng: số lần điểm danh từ `DrlRules.CARDS_SINCE` trừ 5 × số thẻ đã đủ.
+  `CARDS_SINCE` là thứ Hai của tuần đổi luật (21/12/2026): dấu của tuần đó được giữ, thưởng tuần đã nhận tính là một thẻ đủ, các
+  tuần trước không trả lại lần nữa.
+- Lần đầu vào phòng trong ngày, người đã có thẻ thấy một thẻ nhỏ 6 giây: trò chơi lần trước, số thử thách hôm nay, sự kiện đang
+  có; **Chơi tiếp** đưa về trò đó. Thẻ không nói đã vắng bao lâu và bỏ qua thì không mất gì.
+- Hiển thị ở tab Thẻ SV, ô "Hôm nay": 5 ô dấu, ô đã có thì ✓, "4/5 dấu · +15 ĐRL". Ngày vừa đủ thẻ vẫn hiện 5/5.
 - Lỡ ngày không bị phạt, không có chuỗi liên tục.
 
 ### 2.7 Sự kiện theo mùa
-- File dữ liệu `data/events/events.tres` (`SeasonalEvent`): `event_id`, tên, ngày đầu/cuối (giờ VN), thử thách sự kiện, vật phẩm giới hạn, hệ số ĐRL và các minigame được nhân. Trang trí (cây thông, đèn) là node đặt sẵn trong scene campus và nội thất Tòa A, chỉ hiện trong thời gian sự kiện; dữ liệu sự kiện không chứa trang trí.
+- File dữ liệu `data/events/events.tres` (`SeasonalEvent`): `event_id`, tên, ngày đầu/cuối (giờ VN), có lặp lại mỗi năm không (`yearly`), thử thách sự kiện, vật phẩm giới hạn, hệ số ĐRL và các minigame được nhân. Trang trí (cây thông, đèn) là node đặt sẵn trong scene campus và nội thất Tòa A, chỉ hiện trong thời gian sự kiện; dữ liệu sự kiện không chứa trang trí.
 - Trong thời gian sự kiện: 1 thử thách sự kiện **thay** 1 trong 3 thử thách ngày; món giới hạn nhận được thì **giữ vĩnh viễn**.
-- **Giáng sinh** (`xmas_2026`, 15/12–31/12/2026 trong `events.tres`): thử thách "vào 10 quả trong một lượt Ném bóng", mũ Noel; cây thông + đèn ở Sân cờ và sảnh tòa A; ×1,5 ĐRL chỉ cho Ném bóng và vẫn nằm trong trần minigame 20/ngày.
+- **Ai lỡ thì năm sau có lại:** sự kiện `yearly` tự chạy lại đúng ngày đó mỗi năm; chi tiết món giới hạn trong Tủ đồ ghi "Quay lại mỗi
+  tháng 12" (tháng lấy từ ngày đầu của sự kiện). Không đếm ngược.
+- **Giáng sinh** (`xmas_2026`, 15/12–31/12 mỗi năm, từ 2026, trong `events.tres`): thử thách "vào 10 quả trong một lượt Ném bóng", mũ Noel; cây thông + đèn ở Sân cờ và sảnh tòa A; ×1,5 ĐRL chỉ cho Ném bóng và vẫn nằm trong trần minigame 20/ngày.
 - Lịch gợi ý sau: mùa thi cuối kỳ (danh hiệu "Sống sót mùa thi"), Tết (áo dài, bao lì xì), 26/3 (huy hiệu Đoàn), sinh nhật UIT (bánh kem, cần kiểm ngày), ngày hội tân SV.
 
 ### 2.8 Thẻ SV (giống thẻ thật)
@@ -169,9 +187,22 @@ Hai cột (số đo: [art/UI_STYLE.md](art/UI_STYLE.md), "Trang Tủ đồ"):
 - Vật phẩm sở hữu và đang mặc: tiếp tục trong `progress_json` / `avatar_json` (cơ chế G5); server **tự trao** vật phẩm khi ĐRL vượt mốc (kiểm khi đăng nhập và sau mỗi lần cộng).
 - Danh hiệu đang chọn: trong `avatar_json` (`title: "auto" | id`).
 - Bảng mốc: file dữ liệu `data/progression/drl_milestones.tres` (ĐRL → danh sách item/danh hiệu), để chỉnh không cần sửa code.
-- Server gửi cho client: `{drl, year, next_milestone, today_drl, today_cap, week_checkins}`; client hiện toast "+N ĐRL" và hộp nhận vật phẩm khi qua mốc.
+- Server gửi cho client: `{drl, year, next_milestone, today_drl, today_cap, gained, reasons, card_stamps, awards, …}` (đủ khóa: `ServerDrl.state`); client hiện toast "+N ĐRL · lý do" và hộp nhận vật phẩm khi qua mốc.
 
 ---
+
+### 2.11 Sao đấu với máy
+
+Mỗi môn đối kháng, mỗi mức có ba sao, mỗi sao lấy riêng và giữ mãi (`StarRules`). Tổng 5 × 3 × 3 = 45 sao. Sao không đổi ra ĐRL
+hay đồ. Trong phòng, server tính sao từ các trận đã lưu; ngoài phòng là sao của máy này.
+
+| Môn | Sao 1 | Sao 2 | Sao 3 |
+|---|---|---|---|
+| Bóng rổ | Thắng | Thắng, ném vào từ 50% | Thắng, có một cú chặn |
+| Bóng đá | Thắng | Thắng hơn 2 bàn trở lên | Thắng, có một cú vô-lê hoặc móc bóng |
+| Cầu lông | Thắng | Thắng hơn 3 điểm trở lên | Thắng, có 3 cú đập Hoàn hảo |
+| Bida | Thắng | Thắng, không phạm lỗi | Thắng, ăn liền 3 bi |
+| Bóng bàn | Thắng | Thắng hơn 4 điểm trở lên | Thắng, có một loạt 6 chạm |
 
 ## 3. Art
 Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và các script trong `game/art_source/`), kèm icon 24×24 cho lưới Tủ đồ; trạng thái trong manifest và ghi chú màu ở §7. Paperdoll sau đó lên v03 (PR #105, PD-078…080).
@@ -190,7 +221,7 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
 
 ## 6. Còn mở [MỞ]
 1. **Luật danh hiệu "Tự động"**: Thủ khoa > Chăm chỉ > danh hiệu ĐRL cao nhất, người chơi có thể chọn cố định một danh hiệu — **chủ dự án duyệt 28/11**.
-2. **Ngày sự kiện Giáng sinh**: dữ liệu đang đặt 15–31/12/2026; chủ dự án xác nhận.
+2. **Ngày sự kiện Giáng sinh**: dữ liệu đang đặt 15–31/12, lặp lại mỗi năm từ 2026; chủ dự án xác nhận.
 3. **Số liệu ĐRL** (§2.2): chốt sau playtest; nhịp hiện tại là Năm 2 sớm nhất ngày 3.
 4. **Đồ Năm 1** (áo khoa, balo UIT, mũ bảo hiểm, khung chân dung): **chủ dự án cung cấp ảnh thật** để vẽ theo (28/11). Balo UIT (navy, viền đỏ hoặc vàng) và mũ bảo hiểm UIT: đã có ảnh quảng bá của UIT (28/11, `game/references/uit_gear/`), art vẽ bằng code chờ duyệt. Áo khoa và khung chân dung: vẽ theo mẫu chung, chờ ảnh.
 5. **Thẻ thực tập**: tên công ty **giả lập** (chốt 28/11).
@@ -229,11 +260,11 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
 ### 7.1 Chơi thử bằng tay (G12)
 1. Server: `godot --headless --path game res://scenes/net/server_main.tscn -- --port 9090 --dev-login --dev-mssv 26520001 --db /tmp/g12.db`
    (thêm `--event-now=xmas_2026` để thử Giáng sinh). Hai client: `godot --path game -- --server ws://127.0.0.1:9090`, đăng nhập dev.
-2. Vào phòng: toast "Nhận N món mới · xem trong Tủ đồ" và chấm đỏ trên tab menu (đồ Năm 1); toast "+N ĐRL" nếu có tiến độ cũ. Esc → Thẻ SV: thẻ có tên in hoa, MSSV 26520001,
-   Khoá 2026; ĐRL, 9 mốc, ô Hôm nay.
-3. Chơi một trận bóng rổ với máy: "+2 ĐRL" (thắng hoặc kỷ lục: +3). Chơi tiếp tới khi hết cộng (20/ngày).
-4. Ra cổng, quẹt thẻ (E ở bốt gác khi đã có thẻ): "+3 ĐRL", ô điểm danh hôm nay sáng.
+2. Vào phòng: toast "Nhận N món mới · xem trong Tủ đồ" và chấm đỏ trên tab menu (đồ Năm 1); toast "+N điểm rèn luyện (ĐRL) · …" nếu có tiến độ cũ. Esc → Thẻ SV: thẻ có tên in hoa, MSSV 26520001,
+   Khoá 2026; ĐRL, 9 mốc, ô Hôm nay. Bấm ô Hôm nay: bảng cách nhận ĐRL, "Quay lại" về thẻ.
+3. Chơi một trận bóng rổ với máy: "+2 ĐRL · minigame" (thắng hoặc kỷ lục: +3). Chơi tiếp tới khi hết cộng (20/ngày).
+4. Ra cổng, tới gần bốt gác khi đã có thẻ (tự quẹt): "+3 ĐRL · điểm danh", thêm một dấu ✓ trên thẻ điểm danh.
 5. Tủ đồ: mặc balo UIT, mũ bảo hiểm, đổi thẻ; đóng menu: client kia thấy đồ mới. Di chuột vào người chơi kia: thẻ thu nhỏ, Kết bạn.
-6. Với `--event-now=xmas_2026`: cây thông ở Sân cờ và sảnh tòa A, thử thách thứ 3 là thử thách Giáng sinh, xong thì có mũ Noel.
+6. Với `--event-now=xmas_2026`: cây thông ở Sân cờ và sảnh tòa A, thử thách thứ 3 là thử thách Giáng sinh, xong thì có mũ Noel. Chi tiết mũ Noel trong Tủ đồ ghi "Quay lại mỗi tháng 12".
 - **Logo trên thẻ SV** dùng `ui_logo_uit_mark_v02` đã có trong repo.
 - **Game đang chạy thật** trên VPS. Deploy một bản có đổi schema (như migration 4 → 5 của G12) phải sao lưu DB trên VPS trước (xem [DEPLOYMENT.md](DEPLOYMENT.md)).

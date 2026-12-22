@@ -9,9 +9,8 @@ extends Control
 ## is the paddle. Esc or the Dừng button opens the shared pause (VersusPause); so does a window that loses focus.
 ## A finished match is reported through `match_finished`.
 ## Game feel (GameFeel, under the HUD; PingpongStage is what shakes): a paddle meeting the ball is SMALL (fewer sparks
-## as a rally grows), the player's point MEDIUM, a won match BIG (the result waits for its banner and jingle unless the
-## banner is tapped away), a lost one LOSS; a point lost starts the chime's streak again. The hit-stop only stops the
-## court's drawing: the match steps on under it.
+## as a rally grows), the player's point MEDIUM, a finished match the shared end (GameFeel.finish), then the result; a
+## point lost starts the chime's streak again. The hit-stop only stops the court's drawing: the match steps on under it.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, level_name, opponent, seconds, stats, opponent_stats}. Plain
 ## values only.
@@ -33,8 +32,8 @@ const LEVEL_PATH := "res://data/minigames/pingpong/ai_%s.tres"
 const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED,
 		NOTIFICATION_WM_WINDOW_FOCUS_OUT]
 const YOU := "Bạn"
-## Ticks the court stays on show after the last point before the result.
-const FINISH_TICKS := 100
+## Ticks the court stays on show after the last point before the result: the end's sequence (GameFeel.hold_frames()).
+const FINISH_TICKS := 84
 ## How much of the ball's real turning the drawn ball shows: at its real rate a spinning ball only flickers.
 const TURN_SHOWN := 0.12
 ## How far a paddle reaches for the ball it strikes as drawn (its seat covers the ball as it sees it, so from the
@@ -43,7 +42,6 @@ const REACH := 0.35
 const REACH_LEFT := 0.82
 ## The bottom of the score plate: pop-ups and confetti stay under it.
 const HUD_PLATE := 30.0
-const WIN_LINE := "Bạn thắng trận bóng bàn"
 
 ## This device's settings (the wiring sets them before a start), for less motion; null: full motion.
 var settings: LocalSettings
@@ -175,7 +173,7 @@ func begin(level_id: StringName, match_seed: int = 0) -> void:
 	game.point_scored.connect(_on_point)
 	game.finished.connect(_on_finished)
 	feel.stop()
-	feel.reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	feel.follow(settings)
 	ai = PingpongAI.new(1 - my_seat, PARAMS, level, match_seed if match_seed != 0 else int(Time.get_ticks_usec()) | 1)
 	page = Page.LIVE
 	audio.set_paused(false)
@@ -203,7 +201,7 @@ func begin_online(remote: PingpongMatchClient, info: Dictionary) -> void:
 	remote.point.connect(_on_point)
 	remote.met.connect(_online_hits)
 	page = Page.LIVE
-	feel.reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	feel.follow(settings)
 	for i in 2:
 		team_looks[i] = VersusArt.look_of(info.looks[i], names[i])
 	var art := VersusArt.new()
@@ -222,7 +220,7 @@ func finish_online(winner: int) -> void:
 	_pause.hide()
 	_show_arrow(true)
 	audio.set_paused(false)
-	hud.show_end(winner == my_seat)
+	hud.hide_clock()
 	_on_finished(winner)
 
 
@@ -259,7 +257,7 @@ func _local(point: Vector3) -> Vector3:
 
 
 func pause() -> void:
-	if page != Page.LIVE:
+	if page != Page.LIVE or feel.holds_result():
 		return
 	page = Page.PAUSED
 	pad.release_finger()
@@ -285,7 +283,6 @@ func _open_how_to() -> void:
 	if _how_to == null:
 		_how_to = (load(HOW_TO_SCENE) as PackedScene).instantiate() as PingpongHowTo
 		add_child(_how_to)
-		_how_to.setup(false)
 		_how_to.back_requested.connect(_close_how_to)
 	_pause_menu.hide()
 	_how_to.set_touch_enabled(touch_enabled)
@@ -318,7 +315,7 @@ func _physics_process(_delta: float) -> void:
 	if game.is_over():
 		game.step(_my_input(), ai.input(game))
 		_finish_ticks += 1
-		if _finish_ticks >= FINISH_TICKS and not feel.holds_result():
+		if _finish_ticks >= FINISH_TICKS or not feel.holds_result():
 			_finish()
 	else:
 		var mine := _my_input()
@@ -405,11 +402,10 @@ func _on_point(seat: int, reason: StringName) -> void:
 
 
 func _on_finished(winner: int) -> void:
-	var middle := camera.project(Vector3.ZERO)
-	if winner == my_seat:
-		feel.play(GameFeel.Tier.BIG, middle, 0, {"line": WIN_LINE})
-	else:
-		feel.play(GameFeel.Tier.LOSS, middle)
+	hud.clear_point()
+	var close := GameFeel.close_rally(game.score[winner], game.score[1 - winner], PARAMS.points_to_win)
+	feel.finish(GameFeel.Outcome.WIN if winner == my_seat else GameFeel.Outcome.LOSS,
+			{"line": GameFeel.CLOSE_LINE if close else ""})
 
 
 ## Keeps the readout's numbers of the last stroke.
@@ -451,7 +447,6 @@ func _finish() -> void:
 	page = Page.RESULT
 	_show_arrow(true)
 	_pause.hide()
-	hud.show_end(game.winner == my_seat)
 	match_finished.emit({"winner": game.winner, "my_team": my_seat, "score": [game.score[0], game.score[1]], "mode": "npc_1v1",
 			"difficulty": String(difficulty), "level_name": level.level_name, "opponent": level.level_name, "seconds": seconds(),
 			"stats": game.stats[my_seat].duplicate(), "opponent_stats": game.stats[1 - my_seat].duplicate()})

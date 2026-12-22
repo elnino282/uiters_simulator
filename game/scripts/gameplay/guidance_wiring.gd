@@ -130,7 +130,8 @@ func meet_target() -> Node2D:
 	return _meet if is_instance_valid(_meet) else null
 
 
-func refresh() -> void:
+## `announce` false: what the server's progress already had is no news (PX-46), so map_unlocked stays quiet.
+func refresh(announce: bool = true) -> void:
 	var node := target_node()
 	if _pointer != null:
 		_pointer.target = node
@@ -159,7 +160,7 @@ func refresh() -> void:
 		_map.set_play_spots(spots, names)
 		var was_locked := _map.locked
 		_map.set_locked(not _tracker.state.has_flag(&"map_unlocked"))
-		if was_locked and not _map.locked:
+		if announce and was_locked and not _map.locked:
 			map_unlocked.emit()
 
 

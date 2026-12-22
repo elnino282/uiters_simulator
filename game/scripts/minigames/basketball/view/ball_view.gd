@@ -137,7 +137,7 @@ func _draw_aim(at: Vector2, radius: float) -> void:
 		var dots := ShotSolver.predict(ball.position, velocity,
 				ShotSolver.flight_time(ball.position, velocity, params) * preview_fraction, params, 3)
 		if show_target:
-			_draw_landing(ShotSolver.target_of(ball.position, aim.x, aim.y, params, clock), in_sweet)
+			_draw_landing(ShotSolver.landing_of(ball.position, aim.x, aim.y, params, clock), in_sweet)
 		var dot_core := (TRAIL_HOT if hot else RING_FULL) if in_sweet else LINE
 		for i in dots.size():
 			if not camera.is_visible(dots[i]):

@@ -18,6 +18,8 @@ script = ExtResource("1_objective")
 target_id = &"npc_guide_an"
 description = "Vào tòa A nhận thẻ sinh viên"
 dialogue = ExtResource("3_an_card")
+desk_mates = Array[StringName]([&"npc_desk_staff"])
+leads_on = true
 level_id = &"level_toa_a"
 take_items = Array[StringName]([&"item_admission_letter"])
 give_items = Array[StringName]([&"item_student_card"])
@@ -27,6 +29,7 @@ script = ExtResource("1_objective")
 target_id = &"npc_desk_staff"
 description = "Nhận áo polo UIT ở quầy"
 dialogue = ExtResource("4_huy_shirt")
+desk_mates = Array[StringName]([&"npc_guide_an"])
 follow_up = ExtResource("5_play_offer")
 level_id = &"level_toa_a"
 give_items = Array[StringName]([&"item_uit_shirt", &"item_freshman_cap"])
@@ -35,7 +38,8 @@ give_items = Array[StringName]([&"item_uit_shirt", &"item_freshman_cap"])
 script = ExtResource("1_objective")
 kind = 1
 target_id = &"loc_toa_a_piano"
-description = "Tới cây đàn ở sảnh tòa A"
+description = "Chơi một ván hoặc ghé cây đàn"
+any_game = true
 level_id = &"level_toa_a"
 
 [resource]

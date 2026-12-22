@@ -82,6 +82,8 @@ func step() -> void:
 		return
 	var before := position
 	velocity.z -= params.gravity * STEP
+	if params.wind != 0.0 and phase == Phase.FLYING:
+		velocity.x += params.wind * STEP
 	position += velocity * STEP
 	if phase == Phase.FLYING:
 		flight_time += STEP

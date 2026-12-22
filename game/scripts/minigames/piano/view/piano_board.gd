@@ -6,7 +6,6 @@ extends PanelContainer
 ## its song panel: no frame, the tabs beside the heading, the song's name left out and where it is from at the bottom.
 
 const LOADING := "Đang tải…"
-const SAVING := "Đang lưu…"
 const OFFLINE := "Ngoại tuyến · điểm không lưu"
 const EMPTY := "Chưa có ai trên bảng"
 const EMPTY_COMPACT := "Chưa có ai. Chơi để đứng đầu bảng!"
@@ -20,8 +19,6 @@ const SOURCE_FORMAT := "Nguồn: %s"
 @export var compact: bool = false
 
 var _board: Dictionary = {}
-## Why the play was not saved (show_refused); the leaderboard that follows keeps it on the status line.
-var _refused: String = ""
 
 
 func _ready() -> void:
@@ -53,12 +50,6 @@ func show_status(text: String) -> void:
 	(%Status as Label).visible = not text.is_empty()
 
 
-## Says why the play was not saved, and keeps saying it over the leaderboard.
-func show_refused(text: String) -> void:
-	_refused = text
-	show_status(text)
-
-
 ## The server's leaderboard (ServerScores.board).
 func show_board(board: Dictionary) -> void:
 	_board = board
@@ -86,7 +77,7 @@ func _show_rows() -> void:
 	var own: Dictionary = period.get("own", {})
 	var outside := int(own.get("rank", 0)) > top.size() and int(own.get("score", -1)) >= 0
 	var status := (EMPTY_COMPACT if compact else EMPTY) if top.is_empty() else BoardRival.text(_board)
-	show_status(status if _refused.is_empty() else _refused)
+	show_status(status)
 	for entry: Dictionary in top.slice(0, COMPACT_LINES - 1 if compact and outside else top.size()):
 		rows.add_child(_row(int(entry.rank), str(entry.name), int(entry.score), bool(entry.get("mine", false))))
 	if outside:
@@ -96,7 +87,6 @@ func _show_rows() -> void:
 func _make_compact() -> void:
 	add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
 	(%Subtitle as Control).hide()
-	(%Footer as Control).hide()
 	var rows := %Title.get_parent() as Control
 	var head := HBoxContainer.new()
 	head.mouse_filter = MOUSE_FILTER_IGNORE

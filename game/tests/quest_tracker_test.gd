@@ -6,6 +6,7 @@ extends SceneTreeTest
 
 func run_tests() -> void:
 	_test_flow()
+	_test_any_game()
 	_test_dialogue_overrides()
 	_test_authored_quests()
 
@@ -74,6 +75,33 @@ func _test_flow() -> void:
 	tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
 	check_eq(completed.size() + started.size(), 2, "Completed quests do not restart or re-complete")
 	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_giver"), 4, "GameState counts every event")
+
+
+## PX-09: a step that accepts any game ends with a game played, or when the server's progress is past it.
+func _test_any_game() -> void:
+	var quest := _quest()
+	quest.objectives[0].any_game = true
+	quest.auto_start = true
+	var state := GameState.new()
+	var tracker := QuestTracker.new(state, [quest] as Array[QuestDefinition])
+	tracker.start_auto_quests()
+	check(tracker.record_event(QuestTracker.PLAYED, &"") and state.step_of(quest.quest_id) == 1, "A game played ends the step that accepts any")
+	check(not tracker.record_event(QuestTracker.PLAYED, &"") and state.step_of(quest.quest_id) == 1, "and no other step")
+	var saved := GameState.new()
+	saved.quest_status[quest.quest_id] = GameState.QuestStatus.ACTIVE
+	saved.quest_step[quest.quest_id] = 2
+	tracker.follow_played(saved)
+	check_eq(state.step_of(quest.quest_id), 1, "The server being past a talk ends nothing here")
+	state.quest_step[quest.quest_id] = 0
+	saved.quest_step[quest.quest_id] = 0
+	tracker.follow_played(saved)
+	check_eq(state.step_of(quest.quest_id), 0, "The server at the same step ends nothing")
+	var updated := record(tracker.quest_updated)
+	saved.quest_step[quest.quest_id] = 1
+	tracker.follow_played(saved)
+	check(state.step_of(quest.quest_id) == 1 and updated.size() == 1, "The server past it ends it here, with the signal")
+	state.quest_step[quest.quest_id] = 0
+	check(tracker.record_event(QuestTracker.VISITED, &"loc_place") and state.step_of(quest.quest_id) == 1, "Its own target still counts")
 
 
 func _test_dialogue_overrides() -> void:

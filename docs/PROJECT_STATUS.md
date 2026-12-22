@@ -12,14 +12,14 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 ## Trạng thái theo mảng
 
 **Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Trên Web, chạm ở màn logo để vào game,
-khẩu hiệu phát trọn ở lần mở đầu tiên. Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
+khẩu hiệu phát trọn ở lần mở đầu tiên. Màn đăng nhập nói rõ game là gì và tài khoản Google nào cũng chơi được. Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
 đăng nhập khác, màn phòng hỏi tên
 hiển thị (server từ chối tên có từ cấm, giả "Hệ thống", trộn chữ Latin với chữ Kirin hay Hy Lạp giống Latin, hoặc trùng tên người trong phòng riêng) và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy, hoặc đã có người trùng tên, thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
 thấy nhau đi trên campus với tên trên đầu và chat (T hoặc Enter; 120 ký tự, gửi liền được 3 tin rồi trung bình 1
 tin/giây, lọc từ không lách được bằng ký tự ẩn, dấu tổ hợp, chữ Kirin hay dấu chấm chen giữa, có bong bóng). Khung chat mở cuộn được 50 tin; khi đóng thì đếm tin chưa đọc (trên cảm ứng số
 này nằm ở nút Chat). Người nói ở tòa khác được ghi kèm nơi ("Lan · Tòa A"); kết nối lại vào đúng phòng cũ thì giữ
-lịch sử chat. Cài đặt có cỡ chữ chat (Thường/Lớn) và nút tắt bong bóng hoặc dòng vào/rời phòng.
+lịch sử chat. Cài đặt có cỡ chữ (Thường/Lớn, cho chat, thẻ nhiệm vụ, hội thoại và kết quả) và nút tắt bong bóng hoặc dòng vào/rời phòng.
 Người mới vào phòng đứng lệch ra quanh điểm xuất hiện thay vì chồng lên nhau. Mỗi người có tối đa hai bong bóng (tin
 cũ chữ nhạt màu, đẩy lên trên), thời gian hiện theo độ dài tin; bong bóng của những người đứng gần được nâng lên để không đè
 nhau (người ở gần và tin mới được giữ chỗ trước, không đè nút [E] và dấu chỉ đường), quá chật thì thu thành "…".
@@ -35,7 +35,7 @@ chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; serv
 phòng, nguyên văn trước khi lọc từ cấm; báo cáo cùng một người trong 10 phút gộp một dòng, mỗi người tối đa 10 báo cáo chưa xử lý).
 Tab Bạn bè có Báo cáo cho bạn bè và người đã chặn: báo cáo kèm 30 tin nhắn riêng gần nhất giữa hai người (server chỉ giữ
 trong bộ nhớ, một giờ sau tin cuối; PD-110). Báo cáo đã xử lý tự xóa sau 180 ngày. Chủ dự án xem báo cáo và khóa chat, khóa tài khoản (người đang online bị ngắt trong vòng 60 giây) hoặc xóa điểm xếp hạng bằng `deploy/ctl.sh mod`.
-Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ gặp của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
+Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ chơi của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
 mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học. Lời rủ chờ 2 phút, giữ trong phiên: người được rủ đang đi lại thì
 thấy thẻ mời 15 giây, sau đó (hoặc khi đang bận) nó nằm ở "Lời mời đang chờ" trong tab Bạn bè, kèm chấm đỏ; nhiều lời rủ
 không đè nhau. Cả hai phía thấy kết quả: đã gửi, đang tới, chưa rảnh, hết hạn, rời phòng. Đồng ý thì mũi tên dẫn tới chỗ
@@ -50,12 +50,12 @@ Máy chủ giữ mỗi chỗ cho một người trong cùng phòng và cùng t�
 Esc mở menu 6 tab (Thẻ SV, Tủ đồ, Bản đồ, Bạn bè, Sổ tay, Cài đặt; I mở thẳng Tủ đồ; khi menu mở, phím 1–6 đổi tab), không dừng game; cài đặt được lưu ngay khi đổi.
 Trong trận đối kháng (bóng rổ, bóng đá, cầu lông, bida, bóng bàn), Cài đặt ở bảng tạm dừng mở trang Cài đặt phủ lên trận
 (không có Đổi phòng, Đăng xuất, Xóa tài khoản; phím 1–6 không đổi tab); Esc hoặc Đóng thì về bảng tạm dừng.
-Sổ tay hiện năm học, ĐRL (cả ĐRL hôm nay) và, khi xong nhiệm vụ, thử thách hôm nay. Bạn bè: tối đa 50, 10 lời mời
+Sổ tay hiện năm học, ĐRL (cả ĐRL hôm nay) và, khi xong nhiệm vụ, thử thách hôm nay (8 trò thay phiên, mỗi dòng có **Tới đó**). Bạn bè: tối đa 50, 10 lời mời
 chờ mỗi chiều, thấy online/offline và phòng, rủ gặp. Cài đặt có Đổi phòng: mở màn Chọn phòng ngay trong game (Quay lại
 để ở lại phòng cũ); vào phòng khác thì rời phòng cũ, phòng riêng không còn ai thì đóng ngay.
 Mất kết nối khi đang ở trong phòng thì game tự nối lại, tự đăng nhập (bằng phiên, nên vẫn được sau khi token Google hết
 hạn) và tự vào lại phòng (thử trong khoảng 2 phút, đếm ngược tới lần thử kế; hết lượt thì Thử lại vẫn về đúng chỗ); đang ở trong tòa thì vẫn ở đúng tầng, đúng chỗ đang đứng; không được thì mở màn kết nối (Thử lại, hoặc Xem thử trường
-ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết nối; mở lại tab thì game nối lại như trên. Mất kết nối giữa một lượt minigame thì lượt tạm dừng; nối lại trong 60 giây thì chơi tiếp và điểm vẫn được lưu. Rớt mạng ngắn giữa trận cầu lông online hay giữa buổi học thì máy chủ giữ ghế 30 giây; người vừa rớt ở phòng chung UIT2… vào lại đúng phòng đó trong 30 giây nếu còn chỗ. Máy chủ gửi gói giữ kết nối mỗi 5 giây; quá 15 giây không nhận được gói nào thì game coi là mất kết nối và nối lại như trên. Một tài khoản chỉ ở một nơi: đăng nhập ở tab hay máy khác thì phiên mới thay phiên cũ (trận, ghế, phòng được giữ như khi rớt mạng rồi trả cho phiên mới); nơi cũ hiện "Tài khoản vừa vào ở nơi khác" và không tự nối lại, chỉ Thử lại mới giành lại. Vị trí người chơi chỉ được gửi khi đổi (và một lần mỗi giây khi đứng yên), nên người đứng yên gần như không tốn băng thông. Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
+ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết nối (đang chờ bạn ở phòng 1v1 thì giữ tới 10 phút, tên tab báo khi bạn vào); mở lại tab thì game nối lại như trên. Mất kết nối giữa một lượt minigame thì lượt tạm dừng; nối lại trong 60 giây thì chơi tiếp và điểm vẫn được lưu. Rớt mạng ngắn giữa trận cầu lông online hay giữa buổi học thì máy chủ giữ ghế 30 giây; người vừa rớt ở phòng chung UIT2… vào lại đúng phòng đó trong 30 giây nếu còn chỗ. Máy chủ gửi gói giữ kết nối mỗi 5 giây; quá 15 giây không nhận được gói nào thì game coi là mất kết nối và nối lại như trên. Một tài khoản chỉ ở một nơi: đăng nhập ở tab hay máy khác thì phiên mới thay phiên cũ (trận, ghế, phòng được giữ như khi rớt mạng rồi trả cho phiên mới); nơi cũ hiện "Tài khoản vừa vào ở nơi khác" và không tự nối lại, chỉ Thử lại mới giành lại. Vị trí người chơi chỉ được gửi khi đổi (và một lần mỗi giây khi đứng yên), nên người đứng yên gần như không tốn băng thông. Màn đăng nhập, tạo nhân vật và chọn phòng không chờ mãi: máy chủ không trả lời sau 15 giây thì nút bấm lại
 được và có dòng "Máy chủ chưa trả lời. Thử lại?"; lúc đăng nhập bằng phiên đã lưu thì màn kết nối hiện "Đang đăng nhập…".
 Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặt phía trên, không có Đăng xuất, Đổi phòng, Xóa tài khoản;
 đóng là về đúng màn đó). Chi tiết:
@@ -89,10 +89,11 @@ Discord ở tab Bạn bè đều mở link cộng đồng, không liên kết t�
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): chạm màn logo là vào thẳng phòng gần nhất (phòng đó đã đóng thì mở màn Chọn phòng kèm lý do). Đăng xuất (ở Cài đặt, hỏi lại
 một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,
 máy người chơi không lưu gì.
+Người có thẻ sinh viên tới gần cổng là tự quẹt thẻ, bảo vệ chào tên; mỗi ngày một lần có thẻ "Chơi tiếp" dẫn về trò chơi lần trước.
 
 **Campus và nội thất.** Campus pixel art ngoài trời (scene sinh bằng builder), shell `game.tscn` nạp level qua
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
-Uiter": cổng A → bảo vệ → sảnh Tòa A (sau bảo vệ, mũi tên dẫn qua các điểm đặt tay: vào cổng, theo đường nội bộ tới chân lối đi chéo, giữa công viên, bậc thềm Tòa A; An đưa thẻ SV, Huy đưa áo polo UIT và mũ, mỗi người hai câu, đồ hiện trong hộp Nhận vật phẩm có nút Mặc ngay; đóng hộp thì Huy rủ "Chơi bida", "Chơi bóng bàn" hoặc "Để sau": chọn trò nào thì người chơi tới ngay bàn số 1 ở Tòa A tầng 2 và mở trò đó, "Để sau" thì Huy chỉ sang cây đàn; tới cây đàn là xong; chưa có thẻ SV thì tòa khác, tầng trên Tòa A, minigame và Đi nhanh khóa, có thẻ nhắc chỉ về quầy; xong nhiệm vụ thì mũi tên dẫn tới chỗ chơi gần nhất chưa ghé). Bản đồ có mục Đi nhanh (Bida, Bóng bàn, Piano, Lớp học): bấm là tới ngay; online mục này chỉ hiện sau khi nhận áo polo ở quầy (cùng lúc Huy rủ chơi) hoặc khi xong nhiệm vụ, chơi thử offline thì luôn có; online không đi nhanh được trong cùng một tầng (server sẽ thấy như trượt dài), hàng đó ghi "Đang ở đây". Tòa A tầng 1 dựng lại theo video đi bộ của chủ dự án (PD-092): vào bằng bậc đá ở quảng trường là sảnh piano, rẽ phải là hành lang A.113, A.111, thang 1, A.109, hành lang khoa học ốp gỗ có poster, hành lang sau có chữ UIT, sảnh vườn, hộp gỗ A116/A118 có cây đàn ở góc, tủ thư, hành lang xanh, hành lang tây có phòng 123, sảnh kính màu có bàn dài, sảnh chính có quầy lễ tân (An, Huy và bàn phát thẻ đứng cạnh quầy); sảnh chính là cửa sau ra campus phía sau Tòa A. Thang 1 và thang 3 lên tầng 2 (bấm E là đi, không hỏi lại), thang 2 vẽ đóng. Tòa A tầng 2 dựng theo video của chủ dự án (PD-093): lên thang 3 là chiếu nghỉ có ban công, sảnh trò chơi cao hai tầng có 4 bàn bida, 3 bàn bi lắc, xe đạp tập, tường panel cam xanh và thang đỏ lên gác lửng (gác lửng vẽ, mờ đi khi đi bên dưới, chưa lên được); đi dưới gác lửng sang sảnh học tập phía nam và thang 1, vòng qua sảnh học tập phía đông, sảnh cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu 4 bàn bóng bàn và hành lang tây. Bấm E ở bàn bida thì mở minigame bida (mục Bida); ở bàn bóng bàn thì mở bóng bàn, ở bàn bi lắc thì báo minigame đang làm; thang lên tầng 3 đóng. Art tầng 2 đang chờ duyệt (`review`); chỗ khớp và chưa biết ghi ở mục Tòa A floor 2. Dùng chung (PD-050), camera theo người chơi; art vẽ bằng code, chủ dự án đã duyệt; chỗ khớp và chưa biết ghi trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1. Tòa C có ba lối vào (PD-090): cửa chính ở mép dưới sảnh tầng 1, người chơi vào là nhìn lên cổng torii; cổng torii vào từ phía sân bóng đá; cửa phía quán cafe vào tháp thang C. Ra bằng cửa chính, torii hoặc cửa tháp thang C (ra phía quán cafe). Sảnh tầng 1: hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, thang A ngắn có
+Uiter": cổng A → bảo vệ → sảnh Tòa A (sau bảo vệ, mũi tên dẫn qua các điểm đặt tay: vào cổng, theo đường nội bộ tới chân lối đi chéo, giữa công viên, bậc thềm Tòa A; An đưa thẻ SV, Huy đưa áo polo UIT và mũ, mỗi người hai câu, đồ hiện trong hộp Nhận vật phẩm có nút Mặc ngay; đóng hộp thì Huy rủ "Chơi bida", "Chơi bóng bàn", "Ném bóng" hoặc "Để sau": chọn trò nào thì người chơi tới ngay chỗ đó và mở trò đó, "Để sau" thì Huy chỉ sang cây đàn; chơi xong một ván bất kỳ hoặc tới cây đàn là xong, có băng "TRỞ THÀNH UITER" với thẻ sinh viên lật ra và một dòng báo cả phòng; chưa có thẻ SV thì tòa khác, tầng trên Tòa A, minigame và Đi nhanh khóa, có thẻ nhắc chỉ về quầy; xong nhiệm vụ thì mũi tên dẫn tới chỗ chơi gần nhất chưa ghé). Bản đồ có mục Đi nhanh tới cả bảy chỗ chơi (ba sân ngoài trời mở sau khi đi bộ tới một lần): bấm là tới ngay; online mục này chỉ hiện sau khi nhận áo polo ở quầy (cùng lúc Huy rủ chơi) hoặc khi xong nhiệm vụ, chơi thử offline thì luôn có; online không đi nhanh được trong cùng một tầng nhà (server sẽ thấy như trượt dài), hàng đó ghi "Đang ở đây". Tòa A tầng 1 dựng lại theo video đi bộ của chủ dự án (PD-092): vào bằng bậc đá ở quảng trường là sảnh piano, rẽ phải là hành lang A.113, A.111, thang 1, A.109, hành lang khoa học ốp gỗ có poster, hành lang sau có chữ UIT, sảnh vườn, hộp gỗ A116/A118 có cây đàn ở góc, tủ thư, hành lang xanh, hành lang tây có phòng 123, sảnh kính màu có bàn dài, sảnh chính có quầy lễ tân (An, Huy và bàn phát thẻ đứng cạnh quầy); sảnh chính là cửa sau ra campus phía sau Tòa A. Thang 1 và thang 3 lên tầng 2 (bấm E là đi, không hỏi lại), thang 2 vẽ đóng. Tòa A tầng 2 dựng theo video của chủ dự án (PD-093): lên thang 3 là chiếu nghỉ có ban công, sảnh trò chơi cao hai tầng có 4 bàn bida, 3 bàn bi lắc, xe đạp tập, tường panel cam xanh và thang đỏ lên gác lửng (gác lửng vẽ, mờ đi khi đi bên dưới, chưa lên được); đi dưới gác lửng sang sảnh học tập phía nam và thang 1, vòng qua sảnh học tập phía đông, sảnh cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu 4 bàn bóng bàn và hành lang tây. Bấm E ở bàn bida thì mở minigame bida (mục Bida); ở bàn bóng bàn thì mở bóng bàn, ở bàn bi lắc thì báo minigame đang làm; thang lên tầng 3 đóng. Art tầng 2 đang chờ duyệt (`review`); chỗ khớp và chưa biết ghi ở mục Tòa A floor 2. Dùng chung (PD-050), camera theo người chơi; art vẽ bằng code, chủ dự án đã duyệt; chỗ khớp và chưa biết ghi trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1. Tòa C có ba lối vào (PD-090): cửa chính ở mép dưới sảnh tầng 1, người chơi vào là nhìn lên cổng torii; cổng torii vào từ phía sân bóng đá; cửa phía quán cafe vào tháp thang C. Ra bằng cửa chính, torii hoặc cửa tháp thang C (ra phía quán cafe). Sảnh tầng 1: hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, thang A ngắn có
 tay vịn ngay bên trái cửa chính, hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, tháp thang B (đầu phải) và tháp thang C (đầu trái) vẽ gọn, có tay vịn và biển tên thang; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh), thang B và thang C (hai đầu hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C và sân thứ ba đối diện sân cầu lông, sân bóng đá giữa Tòa C và Tòa D, 2 sân
 cầu lông phía tây (mỗi bãi một sân); mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
 giờ Việt Nam, buổi và % khám phá (10 nơi); trong nhà, dưới giờ có thêm dòng tên tòa và tầng (vd. "Tòa C tầng 2", lấy
@@ -100,6 +101,10 @@ từ `display_name` của level) để hẹn bạn đúng tầng. Tòa nhà mở
 
 Các bãi cỏ bốn phía có hàng cây viền cách nhau khoảng 64 px và vùng chặn liên tục. Cây bên trong mọc thành cụm so le.
 Hai hàng cây dọc lối vào Tòa A thẳng hàng, chừa khoảng trống quanh ghế. Xem [hướng dẫn chơi thử](LANDSCAPE_PLAYTEST.md).
+
+Lần đầu qua cổng A có cảnh ngắn khoảng 6 giây: cổng mở, máy quay lướt lên Sân cờ, tên trường và nhạc vào cùng lúc, bấm là bỏ qua; các lần
+sau cổng chỉ mở nhanh. Bình, bảo vệ Tòa B và Thầy Đông nói một câu ngắn mỗi lần, chọn theo điều kiện có thật và không lặp sớm; trí nhớ
+nằm trên máy, theo tài khoản ([GDD.md](GDD.md) 2g).
 
 **Tòa B.** Sân khấu mini trước Tòa B theo mặt bằng mô hình campus: vòng đi bộ, dải bậc cong nối vào chân tòa nhà,
 9 ghế đá ngồi được. Khi đi sau khối Tòa B, game mở ô sáng nhỏ viền dither quanh nhân vật (PD-073). Hai cửa vào tầng G
@@ -139,19 +144,23 @@ dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ
 có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: tạo nhân vật, tủ đồ, phòng chờ, kết quả, HUD cầu
 lông, ghế nóng lớp học, Ném bóng, piano) hiện look của người chơi.
 
-**Bóng rổ.** Ném bóng ở 3 sân (2 sân sau Tòa C, 1 sân đối diện sân cầu lông): Arcade 60 giây và Luyện tập, góc nhìn thứ nhất, vuốt để ném (vuốt gần thẳng
-tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); từ giây 20 rổ trượt
+**Bóng rổ.** Ném bóng ở 3 sân (2 sân sau Tòa C, 1 sân đối diện sân cầu lông): Arcade 60 giây, Cú ném hôm nay (đề 10 quả chung cho mọi người, chỉ lưu trên máy) và Luyện tập, góc nhìn thứ nhất, vuốt để ném (vuốt gần thẳng
+tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); trong Arcade từ giây 20 rổ trượt
 ngang và mỗi quả vào thêm 1 điểm, báo xanh chỉ ở 3 cú khởi động và Luyện tập; online điểm được
 server kiểm và lưu, có kỷ lục và bảng xếp hạng (Tuần này / Mọi lúc), băng đô khi ghi 20 quả; màn kết quả so với
 lượt trước ("Lượt trước 5/12"), hiện tiến độ thử thách ngày của Ném bóng và góc cần tập (**Tập góc này**). Đối kháng nhìn ngang 1v1
-(PD-059, PD-061…065): đấu máy 3 mức (lưu `versus_npc`; thẻ kết quả nói "Đang lưu…", "Máy chủ đã nhận kết quả" hoặc
-"Chưa xác nhận lưu", như bóng đá, cầu lông, bida và bóng bàn) và đấu online do server chạy, có Elo, người xem, chip độ trễ
+(PD-059, PD-061…065): đấu máy 3 mức (lưu `versus_npc`) và đấu online do server chạy, có Elo, người xem, chip độ trễ
 thật và Đấu lại vào thẳng phòng chờ; Học chơi 3 chương, 12 bài, và Thử 30 giây cho người mới. Âm thanh (S1) xong; S2–S4
 (kiểu cầu thủ, Đang nóng, vật phẩm, cân bằng) chưa làm.
 Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 
+Kết quả đấu máy của cả năm môn có một câu khen, một gợi ý khi không thắng và nút đổi mức ngay tại chỗ.
+Bóng bàn có Tập 5 quả (dưới 40 giây), bida có 3 cú mẫu trong Luyện tập; đều bỏ qua được bằng Enter.
+Mỗi mức có ba sao (thắng, một điều kiện kỹ năng, một pha đẹp); điều kiện ghi sẵn ở màn vào trận, sao hiện ở đó, ở màn kết quả và trong Sổ tay.
+Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn còn.
+
 **Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
-đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Đá ngay (vào thẳng mức Dễ), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
+đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
 Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Chưa có đấu online giữa người với người
 (thẻ **Bạn bè 1v1** ghi "Sắp có"); độ khó Vừa và Khó chưa đo lại bằng người thật.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
@@ -167,23 +176,45 @@ lực, bảng xoáy, chỉ chơi bằng chuột hoặc cảm ứng (không phím
 trận, 30 giây mỗi cú, mạng khựng thì bi vẫn lăn đều (client tự chạy trọn cú từ ảnh chụp đầu tiên, server vẫn là bên xét), rớt mạng thì ghế được giữ 45 giây (tổng 90 giây mỗi trận) và vào lại nhận nguyên bàn, Rời trận là thua, đấu lại đổi người
 phá, trận lưu là `pool` và cộng ĐRL. Bản phối mới tăng độ rõ của gậy và bi theo lực, giảm tiếng phụ khi phá,
 còn cần nghe thử trên loa và tai nghe. Bản Web đạt ngưỡng hiệu năng trên máy bàn. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web trên điện thoại,
-thử thách ngày, xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; trận 1v1 online đã chạy trọn ván bằng hai cửa sổ thật trên một máy (trễ 200 ms, tắt hẳn một cửa sổ rồi vào lại); còn thiếu chơi thử online trên hai máy thật. Chi tiết: [POOL.md](POOL.md).
+xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; trận 1v1 online đã chạy trọn ván bằng hai cửa sổ thật trên một máy (trễ 200 ms, tắt hẳn một cửa sổ rồi vào lại); còn thiếu chơi thử online trên hai máy thật. Chi tiết: [POOL.md](POOL.md).
 
 **Bóng bàn.** Bốn bàn 3D ở Tòa A tầng 2 có đấu máy ba mức (`pingpong_npc`) và online 1v1 (`pingpong`).
 Máy chủ tính điểm, giữ ghế 30 giây mỗi lần rớt mạng (tối đa 60 giây cả trận) và đổi người giao khi đấu lại. Chi tiết ở [PINGPONG.md](PINGPONG.md).
 
 **Đấu online 1v1 (PD-115).** Cả bốn môn có mã trận riêng, liên kết Web, mời bạn xuyên phòng, đấu lại và bảng Elo
 riêng. Trận riêng là giao hữu: mã, link và bạn bè để mời nằm chung một màn, link đưa thẳng vào ghế, khách vào là sẵn
-sàng và chủ phòng chỉ bấm Bắt đầu. Xếp hạng yêu cầu cùng sân hoặc bàn trong cùng phòng, bóng rổ giữ cách tính Elo và
+sàng và chủ phòng chỉ bấm Bắt đầu. Phòng và ghế giữ 10 phút kể cả khi một người sang tab khác hay rớt mạng; người kia chơi với máy
+trong lúc chờ. Phòng campus riêng cũng có link `#room=` và giữ 10 phút khi trống vì rớt mạng. Xếp hạng yêu cầu cùng sân hoặc bàn trong cùng phòng, bóng rổ giữ cách tính Elo và
 mời tại sân. Còn [chơi thử](PLAYTEST.md) trên hai thiết bị thật.
 
-**Phản hồi chung của minigame.** Bida, bóng bàn và Lớp học dùng chung `GameFeel` bốn mức (nhỏ, vừa, lớn, thua): khựng
+**Bảng tin.** Năm bảng tin trong trường đọc được: dẫn đầu tuần của Ném bóng và Ghế nóng, hạng của bạn, Cú ném hôm nay, sự kiện đang diễn ra
+(tên người dẫn đầu là tên trên bảng xếp hạng). Trong lúc chờ đối thủ ở phòng 1v1 thì chơi với máy được, có người vào thì trận máy dừng, không tính thua.
+
+**Gợi ý đúng lúc.** Xem thẻ người đứng cạnh, Đi nhanh khi đi bộ lâu, chat khi có người vào phòng: mỗi câu hiện một lần trên một máy,
+cách nhau ít nhất 60 giây, đã tự làm rồi thì không hiện; tắt ở Cài đặt › Gợi ý.
+
+**Làm quen.** Đứng gần người khác thì có gợi ý [E] "Chào <tên>", mỗi cặp một lần mỗi ngày, server nhớ trong bộ nhớ. Thẻ
+thu nhỏ có Chào, Rủ chơi, Kết bạn; Ẩn tin, Chặn, Báo cáo nằm sau "···". Sáu người đứng sát nhau vẫn đọc đủ tên. Chưa thử với
+người thật và điện thoại (PLAYTEST "Hai người: chào nhau và thẻ người chơi").
+
+**Vào trận và kết quả.** Năm môn đấu máy dùng chung một màn vào trận: mức chơi lần trước chọn sẵn, một lần bấm là vào; trận đầu có từng
+câu nhắc ngắn thay cho trang hướng dẫn. Mọi màn kết quả có chung một dải nói ván đó mang về gì (kỷ lục, thử thách, ĐRL và mốc
+gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server chỉ lưu một lần. Chưa ai chơi thử bằng tay với người mới.
+
+**Đo ẩn danh (PD-122).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS), không
+tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; `tools/playtest_report.py` đọc và chỉ in tỉ lệ từ 20
+người. Luôn bật, không có nút trong game; trang Quyền riêng tư trên web ghi rõ. Đang chạy trên server thật.
+
+**Phản hồi chung của minigame.** Bảy màn minigame kết thúc trận cùng một kiểu trong 1,7 giây (khựng hình, chữ, nhạc, màn kết quả trượt lên), bấm
+là bỏ qua, thắng thua sát nút có thêm "Sát nút!". Điện thoại rung khi hết trận, tắt được trong Cài đặt. Bóng đá có tiếng sút, nảy, xà và lưới
+riêng, chờ chủ dự án nghe. Bida, bóng bàn và Lớp học dùng chung `GameFeel` bốn mức (nhỏ, vừa, lớn, thua): khựng
 hình ngắn (tối đa 9 khung hình, không dừng trận hay kết nối), rung theo trauma, "+N", tia và pháo giấy, bida chỉ nghe bi rơi khi ghi điểm,
 bóng bàn và Lớp học có nốt cao dần theo chuỗi, băng thắng bấm để bỏ qua kèm nhạc thắng và hạ nhạc nền; "Giảm chuyển động (mọi môn)" tắt rung
 và khựng. Số liệu chỉnh ở `game_feel.tres`; chưa ai chơi thử bằng tay hay đo khung hình trên bản Web.
 
 **Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 30 bài có quyền rõ ràng, ghi trong `MUSIC_CREDITS.md` (thêm hoặc gỡ bằng `tools/piano_song.py`; bài chưa xác minh quyền bị chặn ở CI và khi build; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
-xếp hạng theo bài (lượt dưới 30% chính xác không tính), người đứng gần nghe được tiếng và vỗ tay khi xong bài. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
+xếp hạng theo bài (lượt dưới 30% chính xác không tính), người đứng gần nghe được tiếng và vỗ tay khi xong bài. Bấm trúng thì phím lún và có hạt màu,
+hụt thì báo "Sớm" hoặc "Muộn"; hết bài nhân vật đứng dậy cúi chào rồi điểm mới đếm lên, bấm là bỏ qua. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
 phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư giai điệu: ghi 8 giây trong Đàn tự do, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 4 phím. Đàn tự do: 5 phím ngũ cung trên vòng đệm, không
 tính điểm. Sau lượt thi có Tập câu: nghe
 mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. 26 bài của bộ sưu tập chưa ai nghe bằng tai. Chi tiết: [PIANO.md](PIANO.md).
@@ -196,8 +227,9 @@ nhạc riêng tự tổng hợp (bốn nền theo thang điểm, nền trợ gi�
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt
-nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ có sân khấu nhân vật và mười mục có tên
-(Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc). Sự kiện Giáng sinh 15–31/12/2026 (`--event-now` để thử). Chi tiết:
+nghiệp. Thẻ SV dùng chung (MSSV, Khoá), thẻ điểm danh 5 dấu không hết hạn. Mỗi lần nhận ĐRL đều nói từ đâu, ô
+"Hôm nay" mở bảng mọi cách nhận, mục tiêu ngày là 40.  Tủ đồ có sân khấu nhân vật và mười mục có tên
+(Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc). Sự kiện Giáng sinh 15–31/12, lặp lại mỗi năm (`--event-now` để thử). Chi tiết:
 [PROGRESSION.md](PROGRESSION.md).
 
 **Cảm ứng.** PD-068: `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`,
@@ -210,6 +242,10 @@ CI chạy trên GitHub Actions (`ci.yml`, đã thay CircleCI): job `lint` chạy
 nhóm song song, rồi `web-export` dựng bản phát hành giữ 3 ngày; job `ci` tổng hợp và là check bắt buộc để merge vào
 `main`; PR chỉ sửa tài liệu bỏ qua phần Godot. `deploy/deploy.sh` chỉ deploy commit có check `ci` xanh (hoặc đã qua
 `tools/ci_local.sh`). `tools/ci_local.sh` chạy các check đó trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy).
+
+**Tải bản Web.** Lần tải đầu là 15,5 MB (brotli), có ngưỡng chặn trong `deploy/web_size.py`; trang tải hiện đúng phần trăm và số MB.
+Nhạc, âm nền và tiếng bước chân trong trường (7,4 MB) tải sau, lúc game đã mở, nên vài giây đầu có thể im tiếng (PD-121). Mục tiêu
+12 MB chưa đạt: còn nhạc màn mở đầu và âm thanh minigame có thể tách tiếp.
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. Khi tải game lỗi, màn “Chưa thể vào trường” tự kiểm tra và tải lại
@@ -263,7 +299,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 178 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 185 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -311,7 +347,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
    theo [PLAYTEST.md](PLAYTEST.md), duyệt khung
    Figma và màu nỉ, yêu cầu art chính thức, đo bản Web trên điện thoại.
 2. Các câu hỏi [MỞ] trong [GDD.md](GDD.md) §8, gồm các câu mới về tiến trình: nhịp ĐRL (hiện Năm 2 sớm nhất ngày 3),
-   thử thách ngày cho cầu lông và đối kháng online, Bí mật UIT.
+   thử thách ngày loại "đi" và "cùng nhau", đối kháng online, Bí mật UIT.
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 và Tòa B tầng G, tầng 1 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2 và Chơi thử nội thất Tòa B); Tòa B tầng G còn thiếu video phần phía tây (từ WC nữ tới thang bộ 4); Tòa A tầng 3 cần video đi bộ hoặc ảnh khảo sát. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
 4. Ghế nóng. Duyệt ngân hàng câu hỏi và chơi thử theo [PLAYTEST.md](PLAYTEST.md).

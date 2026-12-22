@@ -31,7 +31,7 @@ const MENU_TEXT := {
 	"ShootoutCard/Rows/Line1": "Kéo lên phía rổ · thả để ném", "ShootoutCard/Rows/Line2": "Từ giây 20 rổ di động · thêm +1",
 	"%PlayShootout": "Arcade · 60 giây", "%PlayPractice": "Luyện tập", "VersusCard/Rows/Title": "Đối kháng",
 	"VersusCard/Rows/Line1": "1v1 · nhìn ngang · 2 rổ", "VersusCard/Rows/Line2": "60 giây · 2/3 điểm · Siêu ném",
-	"VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chơi Đối kháng",
+	"VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chọn mức, chơi với người",
 }
 const HUD_TEXT := {"%Score": "0", "%Caption": "Kỷ lục —", "%Clock": "1:00"}
 const PAUSE_TEXT := {"Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Chơi lại", "%Leave": "Rời sân",
@@ -43,7 +43,6 @@ const RESULT_TEXT := {
 	"Card/Rows/BonusRow/Label": "Thưởng liên tiếp", "Card/Rows/CleanRow/Label": "Bóng sạch",
 	"Card/Rows/PerfectRow/Label": "Hoàn hảo", "%Replay": "Chơi lại", "%Leave": "Rời sân",
 	"BoardPanel/Rows/Title": "Bảng xếp hạng · Ném bóng", "%ThisWeek": "Tuần này", "%AllTime": "Mọi lúc",
-	"BoardPanel/Rows/Footer": "Chỉ tính tài khoản UIT",
 }
 const BIG := [&"OnlineHeading", &"MinigameHudBig", &"MinigamePopupBig"]
 const BOLD := [&"OnlineTitle", &"OnlineOnDark", &"OnlineGoodTitle", &"MinigamePopup"]
@@ -63,10 +62,10 @@ func run_tests() -> void:
 	gameplay = game.gameplay
 	basketball = game.minigames.basketball
 	_test_entries()
-	_test_challenge_line()
 	await _test_menu()
 	await _test_round()
 	await _test_practice()
+	await _test_daily()
 	await _test_cancelled_aim()
 	await _test_left_window()
 	await _test_early_press()
@@ -80,22 +79,6 @@ func run_tests() -> void:
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
-
-
-## Today's Ném bóng challenge on the result (PD-070): the line after a round, from the lists before and after it.
-func _test_challenge_line() -> void:
-	var challenges := BasketballWiring.shootout_challenges()
-	check(challenges.has("daily_shootout_makes") and challenges.has("daily_xmas_shootout") and not challenges.has("daily_piano_play"), "The Ném bóng challenges come from the pool and the events (%s)" % [challenges.keys()])
-	var makes := func(progress: int) -> Dictionary:
-		return {"id": "daily_shootout_makes", "text": "", "progress": progress, "target": 5, "done": progress >= 5}
-	var piano := {"id": "daily_piano_play", "progress": 0, "target": 1, "done": false}
-	var streak := {"id": "daily_shootout_streak", "progress": 2, "target": 3, "done": false}
-	check_eq(ShootoutResult.challenge_line([makes.call(2), piano], [makes.call(4), piano], challenges), "Thử thách: 4/5 quả", "An open challenge shows its progress after the round")
-	check_eq(ShootoutResult.challenge_line([makes.call(2)], [makes.call(5)], challenges), "Xong thử thách · 5/5 quả", "One this round finished says so")
-	check_eq(ShootoutResult.challenge_line([makes.call(5)], [makes.call(5)], challenges), "", "One done before shows nothing")
-	check_eq(ShootoutResult.challenge_line([piano], [piano], challenges), "", "No Ném bóng challenge today: nothing")
-	check_eq(ShootoutResult.challenge_line([streak, makes.call(3)], [streak, makes.call(5)], challenges), "Xong thử thách · 5/5 quả", "A finished one comes before an open one")
-	check_eq(ShootoutResult.challenge_line([], [streak], challenges), "Thử thách: 2/3 quả liên tiếp", "The streak's unit")
 
 
 func _fits(control: Control) -> bool:
@@ -186,7 +169,7 @@ func _test_menu() -> void:
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "and the mode stays")
 	_check_screen(menu, MENU_TEXT, "Menu")
 	check(SAFE.encloses((menu.get_node("BackPanel") as Control).get_global_rect()), "Esc Quay lại stays in the safe margin")
-	check(not (menu.get_node("%PlayVersus") as Button).disabled and (menu.get_node("%VersusChip") as Label).text == "Elo: —", "Đối kháng is open since G8; its chip has no Elo offline")
+	check(not (menu.get_node("%PlayVersus") as Button).disabled and (menu.get_node("%VersusChip") as Label).text == "Điểm xếp hạng (Elo): —", "Đối kháng is open since G8; its chip has no Elo offline")
 	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: —", "No record yet")
 	check((menu.get_node("%TopWeek") as Label).text == "Ngoại tuyến · điểm không lưu" and not (menu.get_node("%Watching") as Control).visible, "Offline the menu says scores are not saved")
 	var closes := record(basketball.closed)
@@ -388,8 +371,8 @@ func _test_round() -> void:
 	var points := screen.rules.points
 	screen.rules.time_left = 0.2
 	check(await _wait_for(func() -> bool: return not screen.rules.running), "The clock runs out with the ball in hand")
-	check(basketball.screen == screen and screen.audio.played.back() == &"buzzer" and fx.texts().has(ShotFx.TIME_UP_WORD),
-			"The horn sounds and Hết giờ! shows before the result (%s, %s)" % [screen.audio.played, fx.texts()])
+	check(basketball.screen == screen and screen.audio.played.back() == &"buzzer" and screen.feel.end_word() == ShootoutScreen.TIME_UP_WORD,
+			"The horn sounds and HẾT GIỜ! lands before the result (%s, %s)" % [screen.audio.played, screen.feel.end_word()])
 	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "At zero the result shows")
 	var result := basketball.screen as ShootoutResult
 	check((result.get_node("%Portrait") as LookPortrait).visible and (result.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(gameplay_look()), "The result shows the player's portrait (character sync S7b)")
@@ -399,8 +382,10 @@ func _test_round() -> void:
 	check((result.get_node("%NewRecord") as Control).visible, "The first round with a make is a new record")
 	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Mở khóa Băng đô · %d/20 quả" % makes, "Băng đô progress")
 	check_eq((result.get_node("%HeadbandBar") as ProgressBar).value, float(makes), "and its bar")
-	check((result.get_node("%Status") as Label).text == "Ngoại tuyến · điểm không lưu" and not (result.get_node("%Tabs") as Control).visible, "Offline the leaderboard says scores are not saved")
-	check(not (result.get_node("%PreviousLabel") as Control).visible and not (result.get_node("%ChallengeLabel") as Control).visible, "Offline: no Lượt trước and no challenge line")
+	var strip := result.get_node("%Rewards") as RewardStrip
+	check(strip.text() == "Ngoại tuyến · kết quả không lưu" and not (result.get_node("%Status") as Control).visible
+			and not (result.get_node("%Tabs") as Control).visible, "Offline the round is not saved and there is no leaderboard")
+	check(not (result.get_node("%PreviousLabel") as Control).visible, "Offline: no Lượt trước")
 	var card := (result.get_node("Card") as Control).get_global_rect()
 	var board := (result.get_node("BoardPanel") as Control).get_global_rect()
 	check(not (result.get_node("%SpotRow") as Control).visible, "A round with no weak spot offers no practice")
@@ -409,12 +394,14 @@ func _test_round() -> void:
 	check(result.get_node("%Replay") == result.get_viewport().gui_get_focus_owner(), "Chơi lại has the keyboard (Enter/Space)")
 	# The longest online lines (as a saved round would show them) still fit the card at 640x360.
 	result.show_saved({"saved": true, "previous": {"makes": 88, "attempts": 88}})
-	var streak := {"id": "daily_shootout_streak", "progress": 3, "target": 3, "done": true}
-	result.show_challenge([], [streak], BasketballWiring.shootout_challenges())
+	basketball.report.answer = {"saved": true}
+	basketball.report.saving = GameReport.Saving.SAVED
+	basketball.report._on_daily({"challenges": [{"id": "daily_shootout_streak", "progress": 2, "target": 3, "done": false}]})
+	basketball.report._on_drl({"drl": 495, "gained": 3, "next_milestone": 500, "next_label": "Danh hiệu “Sinh viên 5 tốt”"})
 	(result.get_node("%MakesValue") as Label).text = "88 / 88 quả"
 	await ticks(2)
 	check_eq((result.get_node("%PreviousLabel") as Label).text, "Lượt trước 88/88", "Online the makes row shows the round before")
-	check_eq((result.get_node("%ChallengeLabel") as Label).text, "Xong thử thách · 3/3 quả liên tiếp", "and the challenge line")
+	check_eq(strip.text(), "Thử thách: 2/3 quả liên tiếp\n+3 ĐRL · còn 5 nữa: “Sinh viên 5 tốt”", "and the strip what the round brought")
 	_check_screen(result, {}, "Result online")
 	card = (result.get_node("Card") as Control).get_global_rect()
 	check(card.end.y <= board.end.y + 0.5, "The card does not grow past the leaderboard (%s)" % card)
@@ -668,15 +655,15 @@ func _test_slow_frames() -> void:
 	for frames: int in [8, 12, 15, 25]:
 		var screen := await _start("%PlayShootout")
 		screen.set_process(false)
-		var finishes := record(screen.round_finished)
 		for frame in 90 * frames:
-			if not finishes.is_empty():
+			if not screen.rules.running:
 				break
 			if screen._can_press_aim() and not screen.aiming:
 				screen._begin_aim(Vector2(500, 200))
 				screen._end_aim(Vector2(500, 200) + screen.camera.swipe_for_rim(screen.ball.position, screen.hoop_x()))
 			screen._process(1.0 / frames)
-		var summary: Dictionary = finishes[0][0] if not finishes.is_empty() else {}
+		check(not screen.rules.running, "The round ends")
+		var summary := screen.rules.summary()
 		var replayed := ShootoutRules.replay(summary.get("throws", PackedFloat32Array()), screen.params, screen.params.duration)
 		check(int(summary.get("points", -1)) == int(replayed.get("points", -2)) and int(replayed.get("mismatches", -1)) == 0,
 				"%d frames a second: %d throws, %d points, the server counts %d" % [frames, int(summary.get("attempts", 0)),
@@ -693,6 +680,58 @@ func _start(button: String) -> ShootoutScreen:
 
 
 ## Changing the spot in the middle of a swipe drops the aim and frees the pointer.
+## Cú ném hôm nay (PX-37): ten throws, its result, the best kept, a text to pass on, yesterday's set.
+func _test_daily() -> void:
+	var day := [20445]  # Toàn ném xa: no wind, so a swipe at the rim goes in
+	basketball.today = func() -> int: return day[0]
+	var menu := await _open_menu()
+	var play := menu.get_node("%PlayDaily") as Button
+	check_eq(play.text, "Cú ném hôm nay", "The court menu offers Cú ném hôm nay")
+	play.pressed.emit()
+	await ticks(2)
+	var screen := basketball.screen as ShootoutScreen
+	var hud := screen.get_node("%Hud") as ShootoutHud
+	_check_screen(hud, {"%Score": "0/0", "%Caption": "Toàn ném xa", "%Clock": "Quả 1/10"}, "Daily HUD")
+	var rounds := record(basketball.round_finished)
+	for index in DailyShot.SHOTS:
+		check(await _ready_for_ball(screen) and _at_spot(screen, index), "Daily throw %d from its spot" % (index + 1))
+		if index == 1:
+			await _drag(screen, Vector2(0, -30))
+			await _wait_for(func() -> bool: return screen.rules.shots.size() == 2)
+		else:
+			await _shoot_at_rim(screen)
+	check(await _wait_for(func() -> bool: return basketball.screen is DailyShotResult), "The tenth throw ends the set")
+	var result := basketball.screen as DailyShotResult
+	_check_screen(result, {"%DayLabel": "Đề ngày 23/12 · Toàn ném xa", "%Makes": "9/10 vào rổ", "%Best": "Tốt nhất của bạn với đề này: 9/10", "%OtherDay": "Đề hôm qua"}, "Daily result")
+	check(rounds.is_empty() and basketball.best_points >= 0, "It is no Arcade round")
+	(result.get_node("%Copy") as Button).pressed.emit()
+	await ticks(1)
+	_check_screen(result, {"%Note": DailyShotResult.COPIED}, "Daily result, copied")
+	result.set_touch_enabled(true)
+	await ticks(1)
+	_check_screen(result, {}, "Daily result, touch")
+	(result.get_node("%OtherDay") as Button).pressed.emit()
+	await ticks(2)
+	screen = basketball.screen as ShootoutScreen
+	check(screen != null and screen.rules.daily and screen.params.spots == DailyShot.params_for(screen.params, 20444).spots, "Yesterday's set can still be played")
+	screen.pause()
+	(screen.get_node("%Pause/%Leave") as Button).pressed.emit()
+	await ticks(2)
+	menu = await _open_menu()
+	check_eq((menu.get_node("%PlayDaily") as Button).text, "Cú ném hôm nay 9/10", "The menu shows the best try")
+	_check_screen(menu, {}, "Menu with a daily best")
+	menu.set_touch_enabled(true)
+	await ticks(1)
+	_check_screen(menu, {}, "Menu, touch")
+	check(menu.get_node("ShootoutCard").size.y <= 244.0, "and the card keeps its size (%s)" % menu.get_node("ShootoutCard").size)
+	basketball.close()
+	day[0] = 20446
+	menu = await _open_menu()
+	check_eq((menu.get_node("%PlayDaily") as Button).text, "Cú ném hôm nay", "A new day starts without one")
+	basketball.close()
+	await ticks(1)
+
+
 func _test_cancelled_aim() -> void:
 	var screen := await _start("%PlayPractice")
 	var finishes := record(screen.round_finished)
@@ -837,6 +876,7 @@ func _test_weak_spot() -> void:
 	var row := (result.get_node("%SpotRow") as Control).get_global_rect()
 	check(SAFE.encloses(row) and row.position.y >= (result.get_node("Card") as Control).get_global_rect().end.y, "under the card, inside the safe margin (%s)" % row)
 	check((result.get_node("%Replay") as Button).has_focus(), "Chơi lại keeps the keyboard")
+	check(await _wait_for(func() -> bool: return not result.has_node("ResultSlide"), 40), "The result has slid into its place")
 	await _tap_key(KEY_DOWN)
 	check((result.get_node("%PracticeSpot") as Button).has_focus(), "↓ goes to Tập góc này")
 	await _tap_key(KEY_ENTER)

@@ -11,10 +11,12 @@ extends Node
 ## Levels follow levels(): a minigame lowers the music by minigame_duck_db, a dialogue or a jingle by jingle_duck_db,
 ## the piano (one's own, or someone playing nearby in a quiet zone) silences it; after a loop or two the music rests
 ## and only the ambience plays for rest_seconds. On the Web nothing starts before the first press (autoplay rule).
-## Missing files leave their part silent.
+## Missing files leave their part silent. The hosted Web page leaves all of them out of its first download (PD-121):
+## is_complete() is false then, and everything is silent until the shell's WebPack arrives and use_config() is called.
 
 enum Situation { EXPLORE, DIALOGUE, MINIGAME, PIANO, SHOOTOUT, SCORED_MATCH }
 
+const CONFIG := "res://data/audio/campus_audio.tres"
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
 ## A fader at this level is silent and its player stops.
@@ -22,7 +24,8 @@ const SILENT_DB := -60.0
 ## A jump longer than this between two frames is a teleport (a door, a spawn), not a walk.
 const TELEPORT := 64.0
 
-@export var config: CampusAudioConfig = preload("res://data/audio/campus_audio.tres")
+## Set before the node enters the tree (tests), else CONFIG when the game has it; use_config() changes it later.
+@export var config: CampusAudioConfig
 
 ## Whether sound waits for the first press (the Web build; tests clear it).
 var web_gate: bool = OS.has_feature("web")
@@ -64,6 +67,8 @@ var _clip: CampusAudioZone
 var _clip_seconds: float = 0.0
 var _loops_wanted: int = 1
 var _rest_left: float = 0.0
+## True while hold_music() keeps the music out.
+var _music_held: bool = false
 var _last_step: Vector2 = Vector2.INF
 var _walked: float = 0.0
 var _had_zone: bool = false
@@ -105,6 +110,8 @@ class Fader:
 
 func _ready() -> void:
 	unlocked = not web_gate
+	if config == null:
+		config = load(CONFIG) as CampusAudioConfig if is_complete() else CampusAudioConfig.new()
 	_rng.randomize()
 	_music_player = _player(MUSIC_BUS)
 	_music_stream = _build_music()
@@ -114,6 +121,24 @@ func _ready() -> void:
 		_ambience_faders.append(Fader.new())
 	_sfx = _player(SFX_BUS)
 	_loops_wanted = _pick_loops()
+
+
+## Whether the game has its campus sounds already.
+static func is_complete() -> bool:
+	return ResourceLoader.exists(CONFIG)
+
+
+## Plays by `value` from now on, as if the player had just arrived where they stand.
+func use_config(value: CampusAudioConfig) -> void:
+	config = value
+	_music_player.stop()
+	_syncs.clear()
+	_music_stream = _build_music()
+	_music_player.stream = _music_stream
+	_loops_wanted = _pick_loops()
+	zone = null
+	_clip = null
+	_had_zone = false
 
 
 ## The shell's sources: where the player is (LevelHost), what the player does (ModeController), who plays the piano
@@ -146,6 +171,17 @@ func duck_for(seconds: float) -> void:
 	jingle_left = maxf(jingle_left, seconds)
 	if not was_ducked:
 		_retarget(config.duck_seconds, config.restore_seconds)
+
+
+## Keeps the music out while `on`, the ambience alone playing; let in again it starts from its beginning, a rest under
+## way or not (the first pass through gate A, PX-44).
+func hold_music(on: bool) -> void:
+	if on == _music_held:
+		return
+	_music_held = on
+	if not on:
+		resting = false
+	_retarget(config.duck_seconds, config.duck_seconds)
 
 
 ## Whether someone else plays the piano in the player's level.
@@ -374,6 +410,8 @@ func _retarget(down: float, up: float) -> void:
 		wanted.layer = SILENT_DB
 		if _clip == null or _music.silent():
 			wanted.music = SILENT_DB
+	if _music_held:
+		wanted.music = SILENT_DB
 	_music.set_target(wanted.music, down if wanted.music < _music.now else up)
 	_layer.set_target(wanted.layer, down if wanted.layer < _layer.now else up)
 	for index in _ambience.size():

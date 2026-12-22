@@ -6,7 +6,8 @@ extends SceneTreeTest
 ## two clients: nothing is awarded outside a room; entering one sends the state; a saved match against the computer
 ## gives +2 (+1 for a win) up to the day's cap; the daily challenges, an online match with a friend (+20%), lessons
 ## (two a day, milestones, a friend), the first quest and first visits (also from progress saved before G12), last week's
-## Thủ khoa and the return after three days each count once. DrlWiring: the "+N ĐRL" notice.
+## Thủ khoa and the return after three days each count once. DrlWiring: the "+N ĐRL · điểm danh" notice. The day's goal
+## is within an ordinary day, and every source has the name its notice shows (PX-22).
 
 const TOAST_SCENE := "res://scenes/ui/toast.tscn"
 const V4_DB := "user://test_drl_v4.db"
@@ -34,6 +35,15 @@ func _test_rules() -> void:
 	check_eq(DrlRules.minigame_points(true, false), 3, "a record or a win 3")
 	check_eq(DrlRules.class_points(15, false), 8, "A jackpot gives 5 + 3")
 	check_eq(DrlRules.class_points(10, false), 5, "below it 5")
+	check(DrlRules.class_points(14, false) == 5 and DrlRules.class_points(5, false) == 3 and DrlRules.class_points(4, false) == 0,
+			"3 from step 5, nothing before it")
+	# PX-22: the goal is within reach of a day without the one-time sources, even one without a lesson.
+	check_eq(DrlRules.ordinary_day_max(), 59, "An ordinary day alone gives at most 59: 3 + 3 × 5 + 5 + 20 + 2 × 8")
+	check(DrlRules.DAY_TARGET <= DrlRules.ordinary_day_max() - DrlRules.CLASS_PER_DAY * DrlRules.class_points(15, false),
+			"The day's goal is not above it, nor above a day without lessons")
+	for source: String in DrlRules.POINTS:
+		check(not DrlRules.reason_text([source]).is_empty(), "The source %s has a name for its notice" % source)
+	check_eq(DrlRules.reason_text([DrlRules.CHECKIN, DrlRules.CHECKIN_CARD]), "điểm danh, đủ 5 dấu", "Several sources are listed")
 	check_eq(DrlRules.capped_minigame(3, 18), 2, "The minigame cap cuts the last award")
 	check_eq(DrlRules.capped_minigame(3, 20), 0, "and stops at 20")
 	for pair: Array in [[0, 1], [199, 1], [200, 2], [399, 2], [400, 3], [799, 4], [800, 4], [1500, 4]]:
@@ -106,14 +116,22 @@ func _test_wiring() -> void:
 	net.drl_received.emit({"drl": 120, "badge": 1, "gained": 0})
 	check(wiring.drl() == 120 and wiring.badge() == 1 and changes.size() == 1, "The state from the server is kept")
 	check(toast.current().is_empty(), "nothing gained, no notice")
-	net.drl_received.emit({"drl": 123, "badge": 1, "gained": 3})
-	check_eq(toast.current(), "+3 ĐRL", "What was gained shows in a notice")
+	net.drl_received.emit({"drl": 123, "badge": 1, "gained": 3, "reasons": ["checkin"]})
+	check_eq(toast.current(), "+3 ĐRL · điểm danh", "What was gained shows in a notice with its source")
+	toast._process(10.0)
+	net.drl_received.emit({"drl": 30, "badge": 1, "gained": 30, "reasons": ["quest"]})
+	check_eq(toast.current(), "+30 điểm rèn luyện (ĐRL) · nhiệm vụ đầu tiên", "An account's first ĐRL is written out")
+	toast._process(10.0)
+	wiring.told_elsewhere = func() -> bool: return true
+	net.drl_received.emit({"drl": 126, "badge": 1, "gained": 3, "reasons": ["minigame"]})
+	check(wiring.drl() == 126 and toast.current().is_empty(), "but not when a minigame's result says it (PX-21)")
+	wiring.told_elsewhere = Callable()
 	var rewards := record(wiring.reward_received)
 	net.drl_received.emit({"drl": 0, "badge": 1, "gained": 0, "items": ["item_uit_helmet", "item_uit_backpack_red"], "first": true})
 	check(rewards.is_empty(), "Items on entering a room come without the reward box (G12b)")
 	toast._process(10.0)
 	await ticks(1)
-	net.drl_received.emit({"drl": 205, "badge": 2, "gained": 5, "items": ["item_club_shirt"], "year_up": true, "first": false})
+	net.drl_received.emit({"drl": 205, "badge": 2, "gained": 5, "reasons": ["daily"], "items": ["item_club_shirt"], "year_up": true, "first": false})
 	check(rewards.size() == 1 and int(rewards[0][0].badge) == 2 and int(rewards[0][0].milestone) == 200, "a milestone reached in play opens it, with the new year")
 	wiring.clear()
 	check(wiring.drl() == 0 and wiring.badge() == 0, "Leaving the room clears it")
@@ -160,6 +178,9 @@ func _test_server() -> void:
 	var entry: Dictionary = states[0][0]
 	check_eq(int(entry.drl), 30 + 3 * places.size() + 5, "the first quest, each place seen and the return, from saved progress")
 	check_eq(int(entry.gained), int(entry.drl), "all of it just gained")
+	check_eq(entry.reasons, [DrlRules.QUEST, DrlRules.EXPLORE, DrlRules.RETURN], "with each source once")
+	check(int(entry.awards.quest) == 1 and int(entry.awards.explore) == places.size() and int(entry.awards.checkin) == 0,
+			"and how many awards of each limited source it has")
 	check(int(entry.year) == 1 and int(entry.today_cap) == DrlRules.DAY_TARGET, "Year 1, and the day's target")
 	server.drl.on_room_ready(a_id)
 	check_eq(server.accounts.drl_total(account), int(entry.drl), "Entering again awards none of it twice")
@@ -175,6 +196,8 @@ func _test_server() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return states.size() > sent) and minigames.call() == 2,
 			"A lost match gives +2, and the state is sent")
 	check(int(states.back()[0].gained) >= 2 and int(states.back()[0].minigame_today) == 2, "with what was gained")
+	check(states.back()[0].reasons.has(DrlRules.MINIGAME) and not states.back()[0].reasons.has(DrlRules.QUEST),
+			"and from where, without the sources told before")
 	await _play(server, net_a, now, _match(30, 9))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return minigames.call() == 5), "a won match +3")
 	server.accounts.add_drl_event(account, DrlRules.MINIGAME, "filler", 14, day, now[0])

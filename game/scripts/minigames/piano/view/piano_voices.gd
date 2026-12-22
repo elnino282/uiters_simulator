@@ -101,15 +101,15 @@ func play(midi: int, volume_db: float = 0.0, length_ms: int = 0) -> int:
 	return voice.note
 
 
-## Every note fades out at once.
-func silence() -> void:
+## Every note fades out at once, over `seconds`.
+func silence(seconds: float = CUT_S) -> void:
 	for voice in _pool:
 		if voice.is_idle() or voice.cut:
 			continue
 		voice.cut = true
 		if voice.fade != null:
 			voice.fade.kill()
-		_release(voice, create_tween(), voice.player.volume_db, 0.0, CUT_S)
+		_release(voice, create_tween(), voice.player.volume_db, 0.0, seconds)
 
 
 ## Brings the note `note` (from play()) to `volume_db` without striking it again; false when it no longer sounds.

@@ -30,8 +30,6 @@ const POINTS_COLOUR := Color("a4bb72")
 const STREAK_COLOUR := Color("e5ac69")
 const HOT_COLOUR := Color("c46c56")
 const BUZZER_WORD := "Sát giờ!"
-## The round's clock ran out with the ball in hand.
-const TIME_UP_WORD := "Hết giờ!"
 const HOT_WORD := "Nóng tay!"
 ## The moving hoop's stages start (hoop_moves()).
 const MOVING_WORD := "Rổ di động! +%d"
@@ -103,11 +101,6 @@ func play(grade: ShootoutRules.Grade, result: Dictionary, at: Vector2, show_poin
 		_burst(at, 6)
 		_shake_amp = 1
 		_shake_left = SHAKE_SECONDS * 0.65
-
-
-## "Hết giờ!" big under the hoop's screen point `at`: the Arcade clock ran out.
-func time_up(at: Vector2) -> void:
-	_pop(TIME_UP_WORD, HOT_COLOUR, Vector2(at.x, at.y + 30.0), true)
 
 
 ## The hoop starts to move (`stage` 1) or moves faster: big words centred at `at`, gone when the player aims.

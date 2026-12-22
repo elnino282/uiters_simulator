@@ -70,9 +70,10 @@ func _ready() -> void:
 	inventory = InventorySystem.new(state, defs)
 	quest_tracker = QuestTracker.new(state, quests, inventory)
 	dialogue.line_started.connect(_on_dialogue_line_started)
+	# The box first: a conversation that goes on with the next speaker (leads_on) opens it again.
+	dialogue_box.bind(dialogue)
 	dialogue.finished.connect(_on_dialogue_finished)
 	dialogue.choice_made.connect(func(_index: int, choice: DialogueChoice) -> void: _travel_after = choice.travel_to)
-	dialogue_box.bind(dialogue)
 	quest_hud.bind(quest_tracker)
 	if toast != null:
 		inventory.item_added.connect(func(id: StringName) -> void:
@@ -98,7 +99,14 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	overlay_map = campus_map if campus_map != null else away_map
 	npcs = level.npcs
 	_links.link(detector.focus_changed, prompt.show_target)
+	_links.link(detector.focus_changed, func(target: Interactable) -> void:
+		_sync_own_tag()
+		if target != null and target == gate:
+			gate.swipe()
+		elif target is MinigameEntry and QuickTravel.opens_with((target as MinigameEntry).court_id):
+			_on_location_entered((target as MinigameEntry).court_id))  # its Đi nhanh opens (PX-17)
 	prompt.own_labels = player.overhead() if player != null else null
+	prompt.player = player
 	_links.link(detector.interaction_requested, _on_interaction_requested)
 	_links.link(prompt.prompt_clicked, _on_prompt_clicked)
 	_links.link(locations.location_entered, _on_location_entered)
@@ -125,12 +133,15 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 
 ## Takes the server's progress (G5): items, flags and quest steps, without the reward notices.
 func load_progress(json: String) -> void:
+	var saved := GameState.new()
+	if saved.apply_progress_json(json):
+		quest_tracker.follow_played(saved)
 	state.apply_progress_json(json)
 	if _student_card_objective() == null:
 		_dismiss_student_card_reminder()
 	quest_hud.show_current()
 	if guidance != null:
-		guidance.refresh()
+		guidance.refresh(false)
 
 
 func _unbind_level() -> void:
@@ -170,21 +181,39 @@ func _dismiss_student_card_reminder() -> void:
 func _on_interaction_requested(target: Interactable) -> void:
 	if _reopen_wait != null and _reopen_wait.time_left > 0.0:
 		return
-	var lines := quest_tracker.dialogue_for(target.subject_id)
+	var subject := quest_tracker.speaker_for(target.subject_id)
+	var lines := quest_tracker.dialogue_for(subject)
 	if lines == null:
+		subject = target.subject_id
 		lines = target.current_dialogue()
 	if lines == null:
 		# Nothing to say (e.g. a student card at the gate): an instant interaction.
 		target.interact(player)
 		target.finish_interaction()
 		return
-	if not dialogue.start(lines, target.subject_id):
+	if subject != target.subject_id:
+		var speaker := _npc_of(subject)
+		target = speaker.interactable if speaker != null else target
+	_talk(lines, subject, target)
+
+
+## Starts `subject`'s `lines`; `target` (may be null) turns to the player and the player to it.
+func _talk(lines: DialogueData, subject: StringName, target: Interactable) -> void:
+	if not dialogue.start(lines, subject):
 		return
 	_active_target = target
-	player.face_toward(target.global_position)
-	_sync_dialogue_portrait(dialogue.current_line(), target.subject_id)
+	_sync_dialogue_portrait(dialogue.current_line(), subject)
 	modes.request(ModeController.Mode.DIALOGUE)
-	target.interact(player)
+	if target != null:
+		player.face_toward(target.global_position)
+		target.interact(player)
+
+
+## Next to someone to talk to, and while talking, the player's own name tag goes: it would cover their face (PX-08).
+func _sync_own_tag() -> void:
+	if player != null:
+		var near := detector.focus != null and detector.focus.hint == Interactable.Hint.TALK
+		player.overhead().set_quiet(near or modes.current() == ModeController.Mode.DIALOGUE)
 
 
 func _on_dialogue_line_started(line: DialogueLine, _index: int, _count: int) -> void:
@@ -208,10 +237,15 @@ func _npc_definition_of(subject_id: StringName) -> NPCDefinition:
 		var active_npc := _active_target.get_parent() as NPC
 		if active_npc.definition != null and active_npc.definition.npc_id == subject_id:
 			return active_npc.definition
+	var npc := _npc_of(subject_id)
+	return npc.definition if npc != null else null
+
+
+func _npc_of(subject_id: StringName) -> NPC:
 	if npcs != null:
 		for child in npcs.get_children():
-			if child is NPC and (child as NPC).definition != null and (child as NPC).definition.npc_id == subject_id:
-				return (child as NPC).definition
+			if child is NPC and (child as NPC).npc_id() == subject_id:
+				return child as NPC
 	return null
 
 
@@ -232,9 +266,12 @@ func _on_dialogue_finished(subject_id: StringName) -> void:
 
 
 ## A step with a follow_up is done: its target says it once the player is free (the reward box for the step's items,
-## shown a frame later, comes first).
+## shown a frame later, comes first). A step that leads_on: the next step's target speaks at once.
 func _on_quest_updated(quest: QuestDefinition, step: int) -> void:
 	var done: QuestObjective = quest.objectives[step - 1] if step > 0 and step <= quest.objectives.size() else null
+	if done != null and done.leads_on and quest.objectives[step].dialogue != null and modes.is_exploring():
+		var npc := _npc_of(quest.objectives[step].target_id)
+		_talk(quest.objectives[step].dialogue, quest.objectives[step].target_id, npc.interactable if npc != null else null)
 	if done != null and done.follow_up != null:
 		_follow_up = [done.follow_up, done.target_id]
 		_say_follow_up.call_deferred()
@@ -261,6 +298,11 @@ func _on_location_entered(location_id: StringName) -> void:
 func _record(kind: StringName, id: StringName, report: bool = false) -> void:
 	if quest_tracker.record_event(kind, id) or report:
 		quest_event.emit(kind, id)
+
+
+## A game was played to its end with no server to count it (MinigamesWiring.played_offline).
+func count_game() -> void:
+	_record(QuestTracker.PLAYED, &"")
 
 
 func _on_prompt_clicked() -> void:
@@ -295,6 +337,7 @@ func _on_mode_changed(mode: ModeController.Mode) -> void:
 	player.set_controls_enabled(exploring)
 	detector.enabled = exploring
 	guidance.set_active(exploring)
+	_sync_own_tag()
 	_level.set_inspection_enabled(CampusDebugKeys.inspection_allowed(exploring))
 	if overlay_map != null:
 		var map_active := exploring or mode == ModeController.Mode.MAP

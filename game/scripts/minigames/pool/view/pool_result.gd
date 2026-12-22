@@ -1,8 +1,7 @@
 class_name PoolResult
-extends BadmintonResult
-## The result of a pool match (PD-102): the shared result with the line that says what is known of its saving (and
-## badminton's line for an online match, which this extends for that alone), each side's chip naming its group, and a
-## line for how the game ended. The player stands on the left, as at the table (a pool seat has no colour of its own to
+extends VersusResult
+## The result of a pool match (PD-102): the shared result with each side's chip naming its group, and a line for how the
+## game ended. The player stands on the left, as at the table (a pool seat has no colour of its own to
 ## stand by). A view only: PoolWiring listens to its signals.
 
 const CHIPS := {PoolRules.Group.NONE: "BÀN MỞ", PoolRules.Group.SOLIDS: "BI TRƠN", PoolRules.Group.STRIPES: "BI SỌC"}

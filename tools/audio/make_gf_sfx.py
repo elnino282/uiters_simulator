@@ -3,9 +3,9 @@
 
 Writes one mono 16-bit WAV per cue to game/assets/audio/shared/: "tap" for a small tier (an answer picked), "chime"
 for a medium tier (a table-tennis point; GameFeel raises its pitch with a streak), "jingle" for a big tier
-(a match won, a top three: 2 s) and "soft" for a loss. No recording, no third-party sample and nothing taken from
-another game: every sound is computed here from sines and seeded noise with the helpers of make_bb_sfx.py, so the files are the
-project's own work.
+(a match won: 1.1 s, so it ends before the result takes the screen) and "soft" for a loss. No recording, no third-party
+sample and nothing taken from another game: every sound is computed here from sines and seeded noise with the helpers of
+make_bb_sfx.py, so the files are the project's own work.
 
     python tools/audio/make_gf_sfx.py            # rebuild the sounds
     python tools/audio/make_gf_sfx.py --check    # fail if a sound on disk is stale
@@ -48,15 +48,15 @@ def chime() -> np.ndarray:
 
 
 def jingle() -> np.ndarray:
-    """Four strokes, the last sustained over a quiet open fifth. Keep the two-second result hold."""
-    out = np.zeros(2 * bb.RATE)
-    for at, freq, gain in [(0, 392, 0.85), (0.17, 523.25, 1), (0.30, 659.25, 0.78), (0.56, 784, 0.9)]:
+    """Four strokes, the last sustained over a quiet open fifth. Must end within the match end's sequence."""
+    out = np.zeros(round(1.1 * bb.RATE))
+    for at, freq, gain in [(0, 392, 0.85), (0.11, 523.25, 1), (0.20, 659.25, 0.78), (0.36, 784, 0.9)]:
         start = round(at * bb.RATE)
         note = mallet(freq, 0.62, 0.135)
         out[start:start + note.size] += gain * note
-    start = round(0.56 * bb.RATE)
+    start = round(0.36 * bb.RATE)
     for freq in (261.63, 392):
-        out[start:] += 0.36 * mallet(freq, 1.44, 0.39)
+        out[start:] += 0.36 * mallet(freq, 0.74, 0.26)
     return bb.normal(bb.fade(out, 0.001, 0.22), 0.55)
 
 

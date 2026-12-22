@@ -60,9 +60,6 @@ visible = false
 [node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
 text = "Esc hoặc nút Dừng: tạm dừng"
 
-[node name="Tutorial" parent="Panel/Rows/Actions"]
-visible = false
-
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Kéo ngón tay : Vợt nằm phía trên ngón tay"
 
@@ -83,3 +80,6 @@ text = "Giữ vợt yên : Chặn bóng"
 
 [node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Giao bóng : Quẹt vợt qua bóng"
+
+[node name="Rules" parent="Panel/Rows"]
+text = "11 điểm, hơn 2 điểm mới thắng, tối đa 21 · Mỗi bên giao 2 quả rồi đổi · Quả giao nảy bên mình rồi mới qua lưới"

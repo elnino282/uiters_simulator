@@ -24,6 +24,9 @@ const INTERP_DELAY := 0.15
 const STAND_SECONDS := 0.15
 ## On such a start the standing position is put back this long before the new one (one send interval, seconds).
 const RESTART_LEAD := 0.05
+## Farther than a player walks between two snapshots, even over a slow link: Đi nhanh on the campus (PX-17). The player
+## stands there at once instead of sliding across the map.
+const JUMP_DISTANCE := 256.0
 ## Snapshots kept for interpolation.
 const MAX_SNAPSHOTS := 16
 
@@ -170,6 +173,8 @@ func set_visible_to(peer_id: int, on: bool) -> void:
 ## after a longer pause puts the standing one back RESTART_LEAD earlier, so the player starts walking then and does not
 ## slide over the whole pause.
 func push_snapshot(at: float, where: Vector2) -> void:
+	if not _snapshots.is_empty() and (_snapshots[-1][1] as Vector2).distance_to(where) > JUMP_DISTANCE:
+		_snapshots.clear()
 	if not _snapshots.is_empty():
 		var last: Array = _snapshots[-1]
 		if last[1] == where:

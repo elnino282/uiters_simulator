@@ -409,7 +409,7 @@ func _test_shell() -> void:
 	var said := record(pool.notice)
 	check(pool.open(SHELL_TABLE), "The pool table opens")
 	var kinds := pool.screen as VersusModeMenu
-	check(kinds != null and not (kinds.get_node("%Friend1v1") as Button).disabled and not (kinds.get_node("%Friend1v1Soon") as Control).visible, "Online in a room, Bạn bè 1v1 is open")
+	check(kinds != null and not (kinds.get_node("%Friend1v1") as Button).disabled, "Online in a room, Bạn bè 1v1 is open")
 	(kinds.get_node("%Friend1v1") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return pool.screen is VersusLobby), "It shows the lobby")
 	var lobby := pool.screen as VersusLobby
@@ -463,7 +463,7 @@ func _test_shell() -> void:
 	_decide(found)
 	check(await _wait(func() -> bool: return pool.screen is PoolResult), "The server's result shows")
 	var result := pool.screen as PoolResult
-	check(not pool.is_online_match() and result.saving == BadmintonResult.Saving.SAVED, "saved by the server")
+	check(not pool.is_online_match() and pool.report.saving == GameReport.Saving.SAVED, "saved by the server")
 	check_eq([str(result.get_node("%Heading").get(&"text")), str(result.get_node("%Score").get(&"text")), str(result.get_node("%Opponent").get(&"text"))],
 			[VersusResult.WON, VersusResult.SCORE_FORMAT % [8, 0], "Minh Khoa"], "a win, 8-0, against A")
 	check_eq(str(result.get_node("%Why").get(&"text")), PoolResult.WHY[PoolRules.Ending.EIGHT], "with how the game ended")

@@ -239,7 +239,7 @@ func _tile(item: ItemDefinition) -> Control:
 	var line := Label.new()
 	line.text = item.description
 	# Small, in the body colour: an explanation, not a short label (A11Y-03).
-	line.theme_type_variation = &"UiTiny"
+	line.theme_type_variation = &"UiSmall"
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tile.add_child(line)

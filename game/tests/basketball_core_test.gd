@@ -14,6 +14,8 @@ extends SceneTreeTest
 ## bonus point, and the replay of throws at it. The solid backboard (no ball passes through it), the net that keeps a
 ## scored ball, a full pull that never scores and spam that earns little.
 
+## The first spots of 22 December 2025: the day alone decides them.
+const PINNED_SPOTS: Array = [Vector2(-4, 159), Vector2(77, 150), Vector2(-1, 170)]
 const PARAMS := preload("res://data/minigames/basketball/shootout.tres")
 const VERSUS_PARAMS := preload("res://data/minigames/basketball/versus_ball.tres")
 
@@ -29,6 +31,8 @@ func run_tests() -> void:
 	_test_buzzer()
 	_test_weak_spot()
 	_test_practice()
+	_test_daily_set()
+	_test_daily_rules()
 	_test_throw_limits()
 	_test_board_and_net()
 	_test_moving_hoop()
@@ -360,6 +364,89 @@ func _test_practice() -> void:
 
 ## SEC-02 (audit 2026-12-11): no throw is decided sooner than the gap allows, whatever its spot, power and angle; a
 ## round holds at most one throw at the start of the clock and one per gap.
+## The swipe that makes the throw from `spot`, as a player finds it: the rim's power (a little more or less) and an
+## angle off the hoop. Vector2.ZERO when none does.
+func _scoring_swipe(spot: Vector3, params: ShootoutParams) -> Vector2:
+	var camera := ShotCamera.new(params)
+	camera.look_from(spot)
+	var straight := camera.swipe_for_rim(spot)
+	for step in 41:
+		var degrees := ceilf(step / 2.0) * (1.0 if step % 2 == 1 else -1.0) * 2.0
+		for share: float in [1.0, 0.95, 1.05]:
+			var swipe := straight.rotated(deg_to_rad(degrees)) * share
+			var aim := camera.swipe_to_aim(spot, swipe)
+			var ball := BallSim.new(params)
+			ball.hold(spot)
+			ball.launch(ShotSolver.aim(spot, aim.x, aim.y, params))
+			while not ball.is_resolved():
+				ball.step()
+			if ball.phase == BallSim.Phase.SCORED and ShotSolver.is_in_sweet_spot(spot, aim.x, aim.y, params):
+				return swipe
+	return Vector2.ZERO
+
+
+func _test_daily_set() -> void:
+	var base := load("res://data/minigames/basketball/shootout.tres") as ShootoutParams
+	var before := base.spots.duplicate()
+	var impossible := []
+	var outside := []
+	var seen := {}
+	for day in range(20444, 20444 + 120):
+		var set_now := DailyShot.params_for(base, day)
+		seen[set_now.spots] = true
+		for index in set_now.spots.size():
+			var spot := set_now.spots[index]
+			if absf(spot.x) > 100.0 or spot.y < 140.0 or spot.y > 190.0:
+				outside.append([day, spot])
+			if _scoring_swipe(set_now.spot_point(index), set_now) == Vector2.ZERO:
+				impossible.append([day, index, spot, set_now.wind])
+	check(impossible.is_empty(), "Every throw of 120 days can go in (%s)" % [impossible])
+	check(outside.is_empty(), "and every spot is on the court in front of the hoop (%s)" % [outside])
+	check_eq(seen.size(), 120, "No two days have the same set")
+	check(base.spots == before and base.wind == 0.0, "The shared tuning stays as it is")
+	var a := DailyShot.params_for(base, 20444)
+	check(a.spots.size() == DailyShot.SHOTS and a.spots == DailyShot.params_for(base, 20444).spots, "The same day gives the same ten spots")
+	check_eq(Array(a.spots.slice(0, 3)), PINNED_SPOTS, "on every machine (a change here changes everyone's set)")
+	check_eq(DailyShot.date_text(20444), "22/12", "The day's date")
+	var twists := {}
+	for day in range(20444, 20448):
+		twists[DailyShot.twist_of(day)] = DailyShot.params_for(base, day)
+	check(twists.size() == 4 and twists[DailyShot.Twist.WIND_LEFT].wind < 0.0 and twists[DailyShot.Twist.WIND_RIGHT].wind > 0.0,
+			"The four twists take turns; two of them have wind")
+	check(Array(twists[DailyShot.Twist.FAR].spots).all(func(spot: Vector2) -> bool: return spot.length() >= base.three_point_radius), "Toàn ném xa is all threes")
+	var sides: Array = Array(twists[DailyShot.Twist.SIDES].spots).map(func(spot: Vector2) -> float: return signf(spot.x))
+	check(range(1, 10).all(func(i: int) -> bool: return sides[i] == -sides[i - 1]), "Hai bên cánh goes from side to side")
+	var windy: ShootoutParams = twists[DailyShot.Twist.WIND_RIGHT]
+	var from := windy.spot_point(0)
+	var ideal := ShotSolver.power_for_rim(from, windy)
+	var fallen := ShotSolver.landing_of(from, ideal, 0.0, windy)
+	var ball := BallSim.new(windy)
+	ball.hold(from)
+	ball.launch(ShotSolver.aim(from, ideal, 0.0, windy))
+	while ball.velocity.z > 0.0 or ball.position.z > windy.rim_z + 12.0:
+		ball.step()
+	check(fallen.x > 10.0 and absf(ball.position.x - fallen.x) < 4.0, "The landing ring shows where the wind takes the ball (%s, %s)" % [fallen, ball.position])
+	check(not ShotSolver.is_in_sweet_spot(from, ideal, 0.0, windy), "so a straight throw is not Đủ lực in the wind")
+	var thrown: Array[bool] = [true, false, true]
+	check_eq(DailyShot.share_text(20444, thrown, "https://example.test/"), "UITERS SIMULATOR 22/12 · Cú ném hôm nay 2/3\n🏀⬜🏀\nhttps://example.test/", "The text to pass on")
+	check(not DailyShot.share_text(20444, thrown, "").ends_with("\n"), "without a page it has no link")
+
+
+func _test_daily_rules() -> void:
+	var rules := ShootoutRules.new(DailyShot.params_for(PARAMS, 20444))
+	var ends := record(rules.finished)
+	rules.start(false, true)
+	for index in DailyShot.SHOTS:
+		check_eq(rules.spot_index, index, "Throw %d from its own spot, after a miss too" % (index + 1))
+		check_eq(rules.is_last_ball(), index == DailyShot.SHOTS - 1, "The last ball is known")
+		rules.record_attempt(0.5, 0.0)
+		rules.tick(30.0, true)
+		check(rules.running, "No clock runs")
+		rules.record_result(ShootoutRules.Grade.SWISH if index % 3 != 0 else ShootoutRules.Grade.MISS)
+	check(ends.size() == 1 and not rules.running and rules.makes == 6 and rules.shots.count(true) == 6, "Ten throws end the set")
+	check(rules.throws.is_empty(), "Nothing is kept for the server")
+
+
 func _test_throw_limits() -> void:
 	var gap := ShootoutRules.min_throw_gap(PARAMS)
 	var quickest := INF

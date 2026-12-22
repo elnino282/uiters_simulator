@@ -437,7 +437,6 @@ func _test_pause() -> void:
 	var how_to := screen.get("_how_to") as VersusHowTo
 	check(how_to.visible, "Cách chơi opens from the pause")
 	check_eq(how_to.layout_kind, VersusHowTo.LayoutKind.POOL, "It is the pool page")
-	check(not (how_to.get_node("%Start") as Control).visible, "It starts nothing in the middle of a match")
 	await tap_action(&"pause")
 	check(not how_to.visible and (screen.get("_pause_menu") as Control).visible, "Esc goes back to the pause")
 	await tap_action(&"pause")
@@ -470,12 +469,12 @@ func _test_finish_and_replay() -> void:
 	screen.game.stats[0][&"best_run"] = 3
 	screen.game.forfeit(1)
 	await ticks(3)
-	check(screen.feel.last.tier == GameFeel.Tier.BIG and screen.feel.last.banner, "The win is the game feel's banner")
-	check_eq(screen.feel.last.sound, GameFeel.PARAMS.jingle, "and its jingle")
+	check(screen.feel.end_word() == GameFeel.WIN_WORD and screen.feel.end_line().is_empty(),
+			"The win is the shared end, and one the rival gave up is not a close one")
 	check(screen.hud.status().contains("bạn thắng"), "The status line says the rival left and the player won")
 	check_eq(finished.size(), 0, "The table stays on show for a moment")
 	await ticks(maxi(PoolScreen.FINISH_TICKS, GameFeel.hold_frames()) + 2)
-	check_eq(finished.size(), 1, "then (after the win's jingle) the match is reported")
+	check_eq(finished.size(), 1, "then (after the shared end) the match is reported")
 	var summary: Dictionary = finished[0][0]
 	for key: String in ["winner", "my_team", "score", "mode", "difficulty", "level_name", "opponent", "seconds", "points", "stars",
 			"stats", "opponent_stats", "rated", "ending"]:

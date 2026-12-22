@@ -3,6 +3,7 @@ extends SceneTreeTest
 ## G2c chat (PD-047): ChatRules, then a real server and three clients in one process: messages reach the sender's room
 ## only (the sender included), too long and too fast messages are refused with a line to the sender, blocked words are
 ## masked, a message sent again under its number is confirmed again but said once (PD-097), system lines announce joins and leaves, and names reach the other players' nodes.
+## A line that greets a member is told to that member once a day, under the same limits (PX-27).
 
 var server: NetServer
 var clients: Array = []
@@ -11,6 +12,7 @@ var clients: Array = []
 func run_tests() -> void:
 	_test_rules()
 	await _test_chat()
+	await _test_greetings()
 
 
 func _test_rules() -> void:
@@ -193,6 +195,79 @@ func _test_chat() -> void:
 
 	net_a.disconnect_from_server()
 	check(await _wait(func() -> bool: return b_system.any(func(e: Array) -> bool: return e[0] == ChatRules.LEFT_FORMAT % "An")), "B reads 'An đã rời phòng'")
+	NetTestSupport.cleanup(server, clients)
+
+
+## PX-27: "Chào <tên>!" is a room line like any other; the server tells the member greeted, once a day for the pair.
+func _test_greetings() -> void:
+	server = NetTestSupport.start_server(self)
+	clients.clear()
+	var now := [DailyRules.day_start(20000) + 3600]
+	server.chat.clock = func() -> int: return now[0]
+	for display_name: String in ["Mai", "Nam"]:
+		var client: Dictionary = NetTestSupport.make_client(self, "Greet" + display_name)
+		clients.append(client)
+		var net := client.net as NetClient
+		net.connect_to(NetTestSupport.url(server))
+		await _wait(func() -> bool: return net.is_online())
+		check(await NetTestSupport.login(self, client, display_name), "%s logs in" % display_name)
+		net.join(display_name, RoomRules.PUBLIC_CODE)
+		check(await _wait(func() -> bool: return net.room != null), "and is in UIT")
+	var net_a := clients[0].net as NetClient
+	var net_b := clients[1].net as NetClient
+	var a_id := net_a.api.get_unique_id()
+	var b_id := net_b.api.get_unique_id()
+	var chat := server.chat
+	var states := func() -> Array: return [chat.greeting(a_id, b_id), chat.greeting(b_id, a_id)]
+	var allow := func() -> void: chat._rate.forget(server.login.account_of(a_id))
+	var b_events := record(net_b.friends.event_received)
+	var a_events := record(net_a.friends.event_received)
+	var b_chat := record(net_b.chat_received)
+	check_eq(states.call(), [ChatRules.Greeting.OPEN, ChatRules.Greeting.OPEN], "Neither has greeted today")
+	net_a.send_chat("Chào Nam nhé")
+	net_a.send_chat(ChatRules.greeting_to("Ai đó"))
+	check(await _wait(func() -> bool: return b_chat.size() == 2), "Lines that only look like a greeting are read")
+	check(b_events.is_empty() and states.call() == [ChatRules.Greeting.OPEN, ChatRules.Greeting.OPEN], "and greet nobody")
+	# Muted, and too fast: refused like any line, so nothing is told or remembered.
+	allow.call()
+	chat.muted_until = func(peer: int) -> int: return now[0] + 60 if peer == a_id else 0
+	var a_refused := record(net_a.chat_refused)
+	net_a.send_chat(ChatRules.greeting_to("Nam"), 1)
+	check(await _wait(func() -> bool: return a_refused.size() == 1), "A muted player's greeting is refused")
+	chat.muted_until = func(_peer: int) -> int: return 0
+	for i in int(ChatRules.BURST):
+		net_a.send_chat("câu %d" % i)
+	net_a.send_chat(ChatRules.greeting_to("Nam"), 2)
+	check(await _wait(func() -> bool: return a_refused.size() == 2 and a_refused[1][1] == ChatRules.refusal_text(ChatRules.Refusal.TOO_FAST)), "and one past the chat's limit too")
+	check(b_events.is_empty() and states.call() == [ChatRules.Greeting.OPEN, ChatRules.Greeting.OPEN], "Neither is told to Nam")
+	# A block either way.
+	allow.call()
+	var unblocked := chat.blocked
+	chat.blocked = func(_a: int, _b: int) -> bool: return true
+	net_a.send_chat(ChatRules.greeting_to("Nam"), 3)
+	await ticks(20)
+	check(b_events.is_empty() and states.call() == [ChatRules.Greeting.CLOSED, ChatRules.Greeting.CLOSED], "Across a block no greeting is offered, told")
+	chat.blocked = unblocked
+	check_eq(states.call(), [ChatRules.Greeting.OPEN, ChatRules.Greeting.OPEN], "or remembered")
+	# The greeting, again, and back.
+	allow.call()
+	net_a.send_chat(ChatRules.greeting_to("Nam"), 4)
+	check(await _wait(func() -> bool: return b_events == [["greeted", "Mai"]]), "Nam is told that Mai greets (%s)" % [b_events])
+	check_eq(b_chat.back(), [a_id, "Mai", "Chào Nam!"], "and reads the line")
+	check_eq(states.call(), [ChatRules.Greeting.SAID, ChatRules.Greeting.HEARD], "Each side knows where it stands")
+	var b_profiles := record(net_b.profile_received)
+	net_b.request_profile(a_id)
+	check(await _wait(func() -> bool: return b_profiles.size() == 1), "Nam opens Mai's card")
+	check_eq(int(b_profiles[0][0].get("greeting", -1)), ChatRules.Greeting.HEARD, "which says that Mai greeted")
+	allow.call()
+	net_a.send_chat(ChatRules.greeting_to("Nam"), 5)
+	check(await _wait(func() -> bool: return b_chat.filter(func(e: Array) -> bool: return e[2] == "Chào Nam!").size() == 2), "Typed again the same day, it is only a line")
+	net_b.send_chat(ChatRules.greeting_to("Mai"), 6)
+	check(await _wait(func() -> bool: return a_events == [["greeted", "Nam"]]), "Greeted back, Mai is told")
+	check(b_events.size() == 1, "Nam was told once")
+	check_eq(states.call(), [ChatRules.Greeting.MET, ChatRules.Greeting.MET], "Both have greeted")
+	now[0] = DailyRules.day_start(20001)
+	check_eq(states.call(), [ChatRules.Greeting.OPEN, ChatRules.Greeting.OPEN], "At midnight (Vietnam) a new day begins")
 	NetTestSupport.cleanup(server, clients)
 
 

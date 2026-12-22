@@ -5,7 +5,8 @@ signal requested(peer: int, action: int, value: String, target: int, game: Strin
 signal moved(peer: int, round_id: int, seq: int, tick: int, paddle: int)
 signal received(kind: StringName, data: Dictionary)
 
-enum Action { CREATE, JOIN, INVITE, ROTATE, KICK, READY, START, LEAVE, REMATCH, ACCEPT, DECLINE, CANCEL, BUSY, RANKED, LOCAL, BOARD }
+## AWAY (target 1 or 0): the player's tab is hidden, or shown again, while it has a seat at a waiting table (PX-26).
+enum Action { CREATE, JOIN, INVITE, ROTATE, KICK, READY, START, LEAVE, REMATCH, ACCEPT, DECLINE, CANCEL, BUSY, RANKED, LOCAL, BOARD, AWAY }
 
 const PP := "pingpong"
 const POOL := "pool"
@@ -23,6 +24,8 @@ func move(round_id: int, seq: int, tick: int, paddle: int) -> void:
 
 
 func deliver(peer: int, kind: StringName, data: Dictionary) -> void:
+	if peer == 0:
+		return  # a seat held for a player whose connection dropped
 	# A socket can already be closing one physics frame before peer_disconnected.
 	var transport := multiplayer.multiplayer_peer as WebSocketMultiplayerPeer
 	if transport != null:

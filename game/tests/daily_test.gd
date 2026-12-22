@@ -75,6 +75,16 @@ func _test_pick() -> void:
 		changes += int(picked != DailyRules.pick(pool, day + offset + 1))
 	check(changes >= 20, "The list changes from day to day (%d of 30)" % changes)
 	check_eq(seen.size(), pool.size(), "Over a month every challenge of the pool comes up")
+	var all_games := {}
+	for challenge in pool:
+		all_games[challenge.game] = true
+	check_eq(all_games.size(), 8, "The pool covers all eight games (PX-16)")
+	for start in 14:
+		var in_five := {}
+		for offset in 5:
+			for challenge in DailyRules.pick(pool, day + start + offset):
+				in_five[challenge.game] = true
+		check_eq(in_five.size(), 8, "Any five days in a row have every game (from day %d)" % start)
 	var small: Array[DailyChallenge] = [_challenge(&"daily_a", "one", &"rounds", 1), _challenge(&"daily_b", "one", &"score", 5)]
 	check_eq(DailyRules.pick(small, day).size(), 2, "A pool smaller than a day gives what it has, once each")
 	var empty: Array[DailyChallenge] = []
@@ -108,7 +118,7 @@ func _test_pool() -> void:
 	var pool: Array[DailyChallenge] = (load(POOL) as DailyChallengeList).challenges
 	var games := {}
 	for game: ScoreGame in [ShootoutScoreGame.new(), PianoScoreGame.new(), NpcMatchScoreGame.basketball(), NpcMatchScoreGame.football(),
-			ClassroomScoreGame.new()]:
+			ClassroomScoreGame.new(), PoolScoreGame.new(), PingpongScoreGame.new(), BadmintonScoreGame.new()]:
 		games[game.game_id()] = true
 	var ids := {}
 	var used := {}
@@ -118,6 +128,7 @@ func _test_pool() -> void:
 		ids[id] = true
 		used[challenge.game] = true
 		check(games.has(challenge.game), "%s: a game the server saves rounds for" % id)
+		check(QuickTravel.has(ReturnWiring.target_of(challenge.game)), "%s: Tới đó leads to its game" % id)
 		check(challenge.target >= 1 and not challenge.text.is_empty(), "%s: a text and a target" % id)
 		var longest := QuestHud.DAILY_ROW % [challenge.text, challenge.target, challenge.target]
 		check(text_width(longest) <= ROW_WIDTH, "%s: its row fits the card (%d px)" % [id, text_width(longest)])
@@ -195,7 +206,7 @@ func _test_card() -> void:
 	hud.show_daily(_rows(0))
 	check(hud.visible and not hud.text.contains("Thử thách"), "While a quest is active the card stays the quest's")
 	await ticks(20)
-	check(hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text == "Nhiệm vụ · Tab", "and its chip reads Nhiệm vụ · Tab")
+	check(hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text.ends_with(" · Tab") and not (hud.get_node("%Chip/Label") as Label).text.begins_with("Hôm nay"), "and its chip reads the quest's step")
 	tracker.record_event(QuestTracker.VISITED, &"loc_step")
 	check(hud.text.begins_with("Hoàn thành"), "The finished quest says so first")
 	await ticks(20)
@@ -300,6 +311,20 @@ func _test_server() -> void:
 	check(int(list.day) == DailyRules.day_of(now[0]), "for the server's day")
 	var account := server.login.account_of(a_id)
 	var day := DailyRules.day_of(now[0])
+	check_eq(list.stars, {}, "and no star yet")
+
+	# The stars come from the saved matches (PX-36), each on its own, and only from the account's own wins.
+	var games := {NpcMatchScoreGame.BASKETBALL: {"score": 9, "against": 7, "stats": {"shots": 9, "makes": 5}},
+			PoolScoreGame.GAME: {"score": 8, "against": 3, "stats": {"fouls": 2, "best_run": 4}}}
+	for game: String in games:
+		var row: Dictionary = games[game]
+		server.accounts.add_score(account, game, row.score, 1.0, JSON.stringify({"against": row.against, "stats": row.stats}), now[0] - 90000, "easy")
+	check_eq(server.daily.stars(account), {"versus_npc": {"easy": 3}, "pool_npc": {"easy": 5}}, "Two wins on an earlier day hold two stars each")
+	server.accounts.add_score(account, NpcMatchScoreGame.BASKETBALL, 5, 0.0, JSON.stringify({"against": 7, "stats": {"blocks": 3}}), now[0] - 90000, "easy")
+	server.accounts.add_score(account, NpcMatchScoreGame.BASKETBALL, 8, 1.0, "", now[0] - 90000, "hard")
+	check_eq(server.daily.stars(account).versus_npc, {"easy": 3, "hard": 1}, "A loss adds none, a win without details its first")
+	check_eq(ServerDaily.new(server.lobby, server.accounts, server.login).stars(account), server.daily.stars(account), "A server started again reads the same")
+	check_eq(server.daily.stars(server.login.account_of(net_b.api.get_unique_id())), {}, "Another account has its own")
 
 	# A match against the computer is saved and the list comes again.
 	_stand(server, a, a_id, COURT_AT)

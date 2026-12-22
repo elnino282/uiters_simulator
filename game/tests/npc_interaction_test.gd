@@ -28,6 +28,7 @@ func run_tests() -> void:
 	_test_state_machine()
 	await _test_focus_and_request()
 	await _test_facing_and_hysteresis()
+	await _test_greeting_comes_last()
 	await _test_controls()
 	world.queue_free()
 	await ticks(1)
@@ -138,6 +139,46 @@ func _test_facing_and_hysteresis() -> void:
 	b.queue_free()
 	player.global_position = Vector2(600, 300)
 	await ticks(3)
+
+
+## PX-27: the offer to greet someone shows only with nothing else in reach; an NPC, a door or a table takes the prompt at once.
+func _test_greeting_comes_last() -> void:
+	var someone := {"peer": 7, "at": Vector2(610, 300), "top": 20.0, "prompt": "Chào An"}
+	var offered: Array[Dictionary] = [{}]
+	var offer := GreetOffer.new()
+	offer.choose = func() -> Dictionary: return offered[0]
+	offer.detector = detector
+	player.add_child(offer)
+	var greeted := record(offer.interacted)
+	var requests := record(detector.interaction_requested)
+	await ticks(2)
+	check(detector.focus == null, "Nobody to greet: no prompt")
+	offered[0] = someone
+	await ticks(2)
+	check(detector.focus == offer and offer.prompt == "Chào An" and offer.global_position == Vector2(610, 300), "With nothing else in reach the prompt offers to greet")
+	await tap_action(&"interact")
+	check(requests.size() == 1 and requests[0][0] == offer, "and E asks for it")
+	offer.interact(player)
+	check_eq(greeted.size(), 1, "The offer reports the press")
+	# Right on the player, nearer than anything else could be, it still gives way.
+	someone.at = player.global_position
+	player.global_position = npc_a.global_position + Vector2(0, 26)
+	someone.at = player.global_position
+	await ticks(3)
+	check(detector.focus == npc_a.interactable, "An NPC in reach goes first")
+	player.global_position = Vector2(600, 300)
+	await ticks(3)
+	check(detector.focus == offer, "Away from it the greeting is back")
+	var table := _interactable(Vector2(600, 310))
+	await ticks(3)
+	check(detector.focus == table, "A table or a door that comes in reach takes the prompt")
+	table.queue_free()
+	await ticks(3)
+	offered[0] = {}
+	await ticks(2)
+	check(detector.focus == null and detector.fallback == null, "Nobody left to greet: the prompt goes")
+	offer.queue_free()
+	await ticks(1)
 
 
 func _test_controls() -> void:

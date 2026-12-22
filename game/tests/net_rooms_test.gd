@@ -247,6 +247,15 @@ func _test_overflow() -> void:
 	check(not (panel.get_node("%CopyCode") as Control).visible, "and offers no code to copy")
 	panel.show_room("UIT", 2)
 	check_eq((panel.get_node("%RoomTitle") as Label).text, RoomPanel.PUBLIC_TITLE, "UIT keeps its plain title")
+	# PX-26: a private room offers its link where the game has a page, else its code.
+	panel.show_room("K7F2QA")
+	var copy := panel.get_node("%CopyCode") as Button
+	check(copy.visible and copy.text == RoomPanel.COPY_CODE and panel.link().is_empty(), "Without a page the code is copied")
+	panel.share_base = WebShare.page("wss://game.example/ws")
+	panel.show_room("K7F2QA")
+	check_eq([copy.text, panel.link()], [RoomPanel.COPY_LINK, "https://game.example/#room=K7F2QA"], "A private room has a link")
+	check_eq(WebShare.code_from("#room=k7f2qa", WebShare.ROOM), "K7F2QA", "which names the room")
+	check(WebShare.code_from("#match=K7F2QA", WebShare.ROOM).is_empty() and WebShare.code_from("#room=UIT", WebShare.ROOM).is_empty(), "Nothing else does")
 	panel.queue_free()
 	# A place frees in UIT: the next player goes there; an empty overflow room is closed.
 	nets[0].disconnect_from_server()
