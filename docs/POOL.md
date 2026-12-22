@@ -55,7 +55,8 @@ lực tách nhau vì kéo một lần cho cả hai thiếu chính xác trên đi
 1. Xếp 15 bi tam giác, bi 8 ở giữa, hai góc đáy khác nhóm; các vị trí còn lại theo hạt giống của trận (server cấp khi
    online). Đấu máy: người chơi phá. Online: chủ phòng chờ phá; hai người vừa đấu xong mà đấu lại ở bàn đó thì đổi
    người phá.
-2. Phá: bi cái đặt sau vạch đầu bàn. Bi 8 rơi khi phá thì đặt lại ở điểm chân bàn, không thua. Bi cái rơi khi phá là lỗi.
+2. Phá: bi cái đặt sau vạch đầu bàn. Bi 8 rơi khi phá thì đặt lại ở điểm chân bàn, không thua. Bi cái rơi khi phá là
+   lỗi; phá quá nhẹ (không bi nào vào lỗ, không bi nào chạm băng) cũng là lỗi như mọi cú khác (điểm 4).
 3. Bàn mở sau cú phá. Nhóm (trơn 1–7, sọc 9–15) thuộc về người đầu tiên đưa hợp lệ bi của đúng một nhóm vào lỗ sau cú phá.
 4. Lỗi: bi cái rơi lỗ; không chạm bi nào; chạm trước bi không thuộc nhóm mình (bi 8 chỉ hợp lệ khi nhóm mình đã hết);
    sau chạm không có bi nào vào lỗ và không bi nào chạm băng; hết 30 giây (chỉ online).
@@ -138,12 +139,21 @@ Khó 65–85%, và Khó thắng Dễ ít nhất 8 trên 10 ván.
 - **Server giữ quyền:** server chạy trận theo thời gian thực và quyết định bi, lượt, nhóm, lỗi, đồng hồ. Client chỉ gửi
   hướng ngắm, cú đánh và chỗ đặt bi cái; server chỉ nhận của đúng người đang giữ lượt, đúng cú đang chờ, và mỗi lệnh
   đúng một lần dù gói bị gửi lại.
-- **Màn hình:** client nhận ảnh chụp bàn (mỗi 3 tick khi bi lăn, mỗi 6 tick khi ngắm) và tự chạy lõi vật lý giữa hai ảnh
-  chụp, nên bi lăn mượt; kết quả một cú chỉ hiện khi server đã xét. Gậy của đối thủ xoay theo hướng ngắm server chuyển.
+- **Màn hình:** server gửi ảnh chụp bàn ngay lúc cú đánh được áp, rồi mỗi 3 tick khi bi lăn, mỗi 6 tick khi ngắm. Kết
+  cục một cú đã định ngay khi gậy chạm bi, nên client chạy trọn cú bằng lõi vật lý từ ảnh chụp đầu tiên: mạng khựng thì
+  bi vẫn lăn đều, chậm hơn server thì chạy nhanh thêm một chút (tối đa 4 tick mỗi khung hình) thay vì nhảy cóc; chỉ khi
+  chậm quá 2,5 giây (ví dụ tab bị ẩn) mới lấy thẳng bàn mới nhất. Mỗi ảnh chụp được so với bàn ở đúng tick đó; khác thì
+  lấy theo ảnh mới nhất rồi chạy tiếp tới đúng tick đang hiện, bi không lùi. Kết quả một cú (lỗi, nhóm,
+  lượt, thắng thua) chỉ hiện khi server đã xét. Gậy của đối thủ xoay theo hướng ngắm server chuyển.
+- **Cú đánh của mình:** gửi đi ngay khi thả tay; gậy lao tới trong khoảng thời gian server vẫn mất để trả lời gần đây
+  (5 đến 24 tick) và tựa ở bi tới khi bi chạy, nên trễ mạng không thành một khoảng đứng hình.
 - **Đồng hồ:** 30 giây mỗi cú; hết giờ là lỗi.
-- **Rớt mạng:** ghế được giữ 45 giây; đồng hồ dừng khi tới lượt người vắng, đối thủ thấy "mất kết nối · chờ nối lại". Bi
+- **Rớt mạng:** ghế được giữ 45 giây mỗi lần, tổng các lần vắng của một người trong một trận tối đa 90 giây
+  (`hold_ticks`, `hold_total_ticks`), để không ai kéo dài trận bằng cách rớt mạng liên tục; đồng hồ dừng khi tới lượt
+  người vắng, đối thủ thấy "mất kết nối · giữ chỗ thêm N giây" đếm lùi. Bi
   đang lăn vẫn lăn tới khi dừng và cú đánh vẫn được xét. Quay lại kịp (cả khi mở lại game) thì vào thẳng trận với bàn
-  như server đang giữ. Quá hạn là bỏ cuộc. Nếu lúc hết hạn cả hai cùng vắng thì trận bị hủy, không lưu. Chọn Xem thử
+  như server đang giữ. Quá hạn là bỏ cuộc. Nếu lúc đó đối thủ cũng đang vắng thì chờ nốt hạn của đối thủ: đối thủ về kịp là
+  thắng, cả hai cùng hết hạn thì trận bị hủy, không lưu. Người vào lại cũng được báo nếu đối thủ đang vắng. Chọn Xem thử
   trường ở màn kết nối thì không chờ nữa: trận đang hiện thành thẻ trận đã kết thúc với nút Về sân (server vẫn giữ ghế
   tới hết hạn), phòng chờ về Kiểu đấu kèm thông báo.
 - **Rời trận:** bấm Rời trận là thua ngay.
@@ -159,15 +169,23 @@ Bản server và bản Web phải dùng cùng `NetProtocol.VERSION` khi phát h�
 
 - Bàn nằm ngang giữa màn 640×360, mặt chơi tỉ lệ 2:1, nỉ xanh dương như bàn ở Tòa A tầng 2
   (`prop_toa_a_billiard_table_v01`), bảng màu `upl_core_v1`, viền `#222034`. Bàn, bi, gậy, HUD hiện **vẽ bằng code lúc
-  chạy** (`PoolTableView`, `PoolBallArt`, `PoolHud`); chưa có file art nào trong `game/assets/`.
+  chạy** (`PoolTableView`, `PoolBallArt`, `PoolFx`, `PoolHud`); chưa có file art nào trong `game/assets/`.
 - Bố cục màn trận (640×360): dải trên cao 24 px chỉ có đầu, tên, khay bi và đồng hồ; bàn vẽ ở tỉ lệ 1,1 chiếm phần
   giữa (vật lý vẫn tính theo đơn vị bàn cũ); thanh lực sát mép trái, bảng xoáy và các nút cảm ứng sát mép phải; hàng
   dưới có nút Xếp lại bàn (chỉ khi luyện tập), dòng thông báo và nút Dừng. Dòng thông báo chỉ hiện khi có việc: lỗi,
   chia nhóm, bi cái trong tay, đối thủ đang ngắm, mất kết nối, chờ bi dừng (luyện tập); không còn chú giải điều khiển.
 - Bi 12 px không đủ chỗ cho số: phân biệt bằng màu và dải sọc. Khay bi ở HUD cho thấy bi của mỗi nhóm (bi đã vào lỗ
   mờ đi), cũng không có số.
-- Phản hồi: bi trượt mượt giữa các tick, bóng đổ dưới bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo lực rồi
-  lao tới, rung nhẹ khi phá mạnh, bi vào lỗ chìm dần, chữ lớn khi phạm lỗi, khi chia nhóm và khi thua.
+- Có lề an toàn (tai thỏ, thanh hệ thống) thì các nút dời vào trong và bàn thu nhỏ vừa phần còn lại, không bị dải trên
+  hay thanh lực che; không có lề thì bàn đúng chỗ và cỡ cũ.
+- Phản hồi: bi trượt mượt giữa các tick, bóng đổ và ánh đèn trên bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo
+  lực, lao tới, đi tiếp qua chỗ bi rồi rút ra (cả cú của máy và của đối thủ online), rung nhẹ khi phá mạnh, bi vào lỗ
+  chìm dần, chữ lớn khi phạm lỗi, khi chia nhóm và khi thua. Thanh lực đổi màu và ghi phần trăm khi kéo; đồng hồ có vạch
+  cạn dần; tới lượt mình thì tên sáng lên, dòng dưới bàn ghi "Tới lượt bạn" và các bi được đánh có viền vàng tắt dần.
+  Bi cái trong tay kéo đè lên bi khác thì nằm sát cạnh bi đó; chỗ không đặt được thì vòng quanh bi cái đổi đỏ.
+- Hiệu ứng trên bàn (`PoolFx`, vẽ bằng code, dưới các bi, lấy từ va chạm của lõi nên hai người chơi thấy như nhau): vệt
+  sau bi chạy nhanh, bụi lơ ở đầu gậy, vòng lan ở chỗ hai bi chạm mạnh, bụi ở băng, quầng sáng quanh lỗ vừa nhận bi; tối
+  đa 28 dấu cùng lúc, tự tắt trong chưa tới nửa giây. Bật "Giảm chuyển động (mọi môn)" thì chỉ còn quầng sáng ở lỗ.
 - Phản hồi chung (`GameFeel`, giống bóng bàn và Lớp học): bi cái chạm bi là mức nhỏ (vài tia, không rung); bi của chính
   mình vào lỗ hợp lệ là mức vừa (bàn khựng 4 khung hình, rung nhẹ, "+1" bay lên phía trên lỗ, chỉ nghe tiếng bi rơi,
   không có chuông thưởng; cú không vào bi nào của mình hay phạm lỗi thì chuỗi về lại từ đầu); thắng trận là mức
@@ -241,15 +259,15 @@ Trạng thái chung nằm ở [PROJECT_STATUS.md](PROJECT_STATUS.md), dòng PL.
 | Suite | Kiểm gì |
 |---|---|
 | `pool_physics_test` | Năng lượng không tăng; 1.000 cú phá không xuyên, không chồng bi, không bi nào ra ngoài; mọi bi dừng; cùng cú đánh cho cùng snapshot; bàn khôi phục từ snapshot bước giống hệt bàn gốc; đẩy đi xa hơn dừng, dừng xa hơn kéo; xoáy ngang đổi góc bật đúng chiều; bi qua miệng lỗ thì vào, bi chạm hàm lỗ thì không; đường ngắm |
-| `pool_rules_test` | Bảng tình huống: bàn mở, chia nhóm, chạm sai bi, không chạm băng, bi cái rơi, bi 8 sớm, bi 8 kèm lỗi, bi 8 khi phá, thắng hợp lệ; đặt bi cái; hết giờ; bỏ cuộc; snapshot của trận; luyện tập (không đổi lượt, không lỗi, không kết thúc, bi cái rơi thì đặt lại, xếp lại bàn) |
+| `pool_rules_test` | Bảng tình huống: bàn mở, chia nhóm, chạm sai bi, không chạm băng (cả cú phá), bi cái rơi, bi 8 sớm, bi 8 kèm lỗi, bi 8 khi phá, thắng hợp lệ; đặt bi cái; hết giờ; bỏ cuộc; snapshot của trận; luyện tập (không đổi lượt, không lỗi, không kết thúc, bi cái rơi thì đặt lại, xếp lại bàn) |
 | `pool_ai_test` | Tìm ra cú thẳng; bỏ đường bị chắn; không ngắm bi sai luật; bi 8 đánh sau cùng; cùng seed cùng cú; chia nhỏ cho kết quả như chạy liền; số tick mô phỏng mỗi quyết định có trần |
 | `pool_balance_test` | Tỉ lệ ăn bi trên 100 thế bàn mỗi mức trong dải của mục 6; mười trận máy đấu máy đều kết thúc, Khó thắng Dễ ít nhất 8 |
 | `pool_perf_test` | Số bước con và số cặp bi phải xét của một cú phá chuẩn dưới trần cố định; thời gian theo mục 9 |
 | `pool_audio_test` | Danh sách âm đủ và dưới 1 MB; mạnh hơn thì to và cao hơn; biến thể không lặp; âm nằm đúng phía bàn; mỗi tick chỉ các va chạm mạnh nhất; bi tựa nhau không kêu rè; tiếng phá một lần; hết đầu phát vẫn giữ tiếng rơi lỗ và không cắt ngang âm nào; tiếng bi lăn theo vận tốc, một cao độ, bật một lần mỗi cú; bi đứng yên thì im; không âm nào lặp; mọi file bắt đầu và kết thúc ở 0, các bản thu cùng kiểu to bằng nhau; cộng mọi âm kể cả bi lăn của 100 cú phá hết lực không vượt 0,95 toàn thang; mọi va chạm rõ trong 30 cú đánh đều có âm; cùng một cú phá nghe như nhau khi bàn được khôi phục từ snapshot như lúc online |
-| `pool_prototype_test`, `pool_touch_test` | Scene chơi thử qua đường nhập liệu thật: đặt bi cái, ngắm, lăn chuột, không phím nào đánh được, đường ngắm, thanh lực, xoáy, lượt của máy, tạm dừng, âm thanh, kết quả, sao, luyện tập và nút Xếp lại bàn; cảm ứng gồm `touchcancel`, vùng an toàn |
+| `pool_prototype_test`, `pool_touch_test` | Scene chơi thử qua đường nhập liệu thật: đặt bi cái, ngắm, lăn chuột, không phím nào đánh được, đường ngắm, thanh lực, xoáy, gậy đi tiếp qua bi, hiệu ứng trên bàn và bản giảm chuyển động, viền các bi được đánh, lượt của máy, tạm dừng, âm thanh, kết quả, sao, luyện tập và nút Xếp lại bàn; cảm ứng gồm `touchcancel`, vùng an toàn (cả bàn, không chỉ các nút) |
 | `pool_campus_test` | Bốn điểm vào ở tầng 2, các màn, luyện tập không báo kết quả, trận, kết quả, gửi và nhận điểm `pool_npc`, luật kiểm tra của server |
-| `pool_netcode_test` | Không socket, mạng giả trễ 100 và 200 ms, mất gói 10%: cú đánh được áp đúng một lần; lệnh của người không giữ lượt bị bỏ; client không bao giờ đi trước server, bi không lùi, bàn bằng bàn của server ở cùng tick và lúc bi dừng; đồng hồ; rời trận; giữ chỗ, vào lại giữa cú đánh, hết hạn, cả hai vắng; một ván trọn vẹn |
-| `pool_online_test` | Server thật: người không đứng ở bàn tầng 2 bị từ chối; phòng chờ, chỉ chủ phòng bắt đầu; trận lưu `pool`, không Elo, có ĐRL; rời trận là thua; rớt mạng rồi quay lại trong hạn, quá hạn, cả hai vắng; đổi người phá khi đấu lại; mở phòng chờ bida thì rời phòng chờ cầu lông; luồng trong shell kể cả mất kết nối |
+| `pool_netcode_test` | Không socket, mạng giả trễ 100 và 200 ms, mất gói 10%: cú đánh được áp đúng một lần; lệnh của người không giữ lượt bị bỏ; client không bao giờ xét cú trước server, bi không lùi, không đứng hình khi mạng khựng, cả khi client tính lệch server một chút; bi rơi ở tick cuối vẫn nghe và thấy; bàn bằng bàn của server ở cùng tick và lúc bi dừng; đồng hồ; rời trận; giữ chỗ, tổng thời gian vắng, vào lại giữa cú đánh, hết hạn, cả hai vắng; một ván trọn vẹn |
+| `pool_online_test` | Server thật: người không đứng ở bàn tầng 2 bị từ chối; phòng chờ, chỉ chủ phòng bắt đầu; trận lưu `pool`, không Elo, có ĐRL; rời trận là thua; rớt mạng rồi quay lại trong hạn (đối thủ thấy đếm lùi), quá hạn, cả hai vắng; đổi người phá khi đấu lại; mở phòng chờ bida thì rời phòng chờ cầu lông; luồng trong shell kể cả mất kết nối |
 
 Hiệu năng bản Web đo bằng tay trên scene chơi thử (hiện tick chậm nhất và trung bình).
 

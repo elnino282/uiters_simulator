@@ -338,6 +338,8 @@ dừng thì 15 bi về tam giác; lúc bi đang lăn nút tắt và dòng dướ
 - Luật: bi đầu tiên vào lỗ sau cú phá quyết định trơn hay sọc (chữ lớn trên bàn); đánh trượt hết mọi bi là lỗi và máy
   được đặt bi cái; đưa bi 8 vào lỗ khi nhóm chưa hết là thua; hết nhóm rồi đưa bi 8 vào là thắng.
 - Máy: Dễ hay đánh lệch; Khó ít khi trượt cú thẳng và dùng xoáy. Máy "nghĩ" một hai giây rồi mới đánh, màn không khựng.
+- Hình: gậy đi tiếp qua chỗ bi rồi rút ra, bi nhanh có vệt mờ phía sau, bi vào lỗ có quầng sáng; bật "Giảm chuyển động
+  (mọi môn)" thì chỉ còn quầng sáng. Phá thật nhẹ để không bi nào chạm băng: phải là lỗi.
 - Kết quả: điểm là số bi của mỗi bên, có dòng lý do kết thúc; Đấu lại xếp bàn mới; Rời bàn về lại tầng 2.
 
 **Online 1v1 (cần server mới, hai cửa sổ).** Làm theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 5c: phòng chờ, cú đánh khớp ở

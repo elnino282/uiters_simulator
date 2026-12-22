@@ -347,10 +347,10 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
    - **Pause:** Esc opens the pause; the match runs on.
 5. End of the game: both windows show the result with "Máy chủ đã nhận kết quả" and how the game ended. Đấu lại leads
    back to the table's lobby, where the first to press waits; in the next game the other player breaks.
-6. Dropping out: close one window while the balls run. The other window reads "… mất kết nối · chờ nối lại", the balls
+6. Dropping out: close one window while the balls run. The other window reads "… mất kết nối · giữ chỗ thêm N giây" and counts down, the balls
    run to rest and the shot is judged; the shot clock stands while it is the absent player's turn. Reopen the window
    within 45 seconds, log in with the same name and join the room UIT: the match is on screen again with the table as
-   it stands. After 45 seconds the absent player has lost. With both windows gone until then, the match is dropped and
+   it stands. After 45 seconds (90 over all absences in one match) the absent player has lost. With both windows gone until then, the match is dropped and
    not saved. Esc → Rời trận is a loss at once.
 7. A third player at that table who picks Giao hữu during the match is told "Bàn đang có trận".
 

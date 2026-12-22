@@ -26,6 +26,7 @@ func run_tests() -> void:
 	await _test_aiming()
 	await _test_mouse_only()
 	await _test_power_bar()
+	await _test_effects()
 	await _test_computer_turn()
 	await _test_pause()
 	await _test_finish_and_replay()
@@ -252,21 +253,122 @@ func _test_power_bar() -> void:
 	check_eq(screen.spin_picker.spin, Vector2.ZERO, "The picker goes back to the middle for the next shot")
 	check(not screen.power_bar.enabled and not screen.spin_picker.enabled, "The bar and the picker rest while the balls run")
 	check(not screen.table_view.stick_shown and not screen.table_view.guide.shown, "The cue and the guide are put away")
+	check(screen.table_view.is_following(), "while the stroke goes on through the ball")
 	var aim := screen.aim
 	await _wheel(_on_screen(Vector2(200.0, 60.0)), true)
 	check_eq(screen.aim, aim, "The wheel does nothing while the balls run")
 	var moved := false
+	var most := 0
 	for i in 20:
 		await ticks(1)
 		if screen.table_view.ball_at(1) != table.rack_places()[0]:
 			moved = true
+		most = maxi(most, screen.table_view.fx.count())
 	check(moved, "The balls on the table move with the match")
+	check(not screen.table_view.is_following(), "The stroke has ended")
+	check(most > 3 and most <= PoolFx.MOST + PoolSim.BALLS, "The break stirs up streaks, rings and chalk, and never more than their most (%d)" % most)
 	await _settle()
 	check(screen.game.sim.is_at_rest(), "The break comes to rest")
+	await ticks(PoolFx.LIFE.max() + PoolFx.TRAIL)
+	check_eq(screen.table_view.fx.count(), 0, "and nothing it stirred up is left on the table")
 	var heard := screen.audio.played
 	check(heard.has(&"cue") and heard.has(&"ball_hard") and heard.has(&"cushion"), "The stroke, the rack breaking and the cushions were heard")
 	check(heard.find(&"cue") < heard.find(&"ball_hard"), "the stroke first")
 	check(screen.tick_usec > 0, "The screen times its ticks for the playtest's readout")
+
+
+## The parts of the table's drawing that a match cannot be waited for: less motion, a hit-stop on a pot, the marks of
+## the balls to play, and the cue ball put down over another ball.
+func _test_effects() -> void:
+	var view := screen.table_view
+	var sim := PoolSim.new(screen.game.table, PoolMatch.PARAMS)
+	var hits := PackedInt32Array([PoolSim.HIT_BALL, 0, 1, 900, PoolSim.HIT_CUSHION, 1, 0, 900, PoolSim.HIT_POCKET, 1, 2, 300])
+	view.fx.clear()
+	view.fx.meet(hits, sim.pos, sim.table, 1000.0)
+	check_eq(view.fx.count(), 3, "A hard meeting, a hard cushion and a pocket each show")
+	view.fx.clear()
+	view.fx.reduced = true
+	view.fx.strike(Vector2(100.0, 100.0), Vector2.RIGHT, 1.0)
+	view.fx.meet(hits, sim.pos, sim.table, 1000.0)
+	check_eq(view.fx.count(), 1, "With less motion only the pocket's glow does")
+	view.fx.reduced = false
+	view.fx.clear()
+	# A knuckle of a pocket is a cushion hit without a rail of its own.
+	view.fx.meet(PackedInt32Array([PoolSim.HIT_CUSHION, 1, sim.table.seg_n.size(), 900]), sim.pos, sim.table, 1000.0)
+	check_eq(view.fx.count(), 0, "A knuckle raises no dust")
+	var there := sim.pos.duplicate()
+	there[PoolSim.CUE] += Vector2(PoolFx.FAST * 2.0, 0.0)
+	view.fx.advance(sim.pos, there, sim.potted, 0)
+	check_eq(view.fx.count(), 0, "A cue ball carried by hand leaves no streak")
+	view.fx.advance(sim.pos, there, sim.potted, 3)
+	check_eq(view.fx.count(), 0, "nor does a slow ball when several ticks go by in one frame")
+	view.fx.advance(sim.pos, there, sim.potted, 1)
+	check_eq(view.fx.count(), 1, "A fast one does")
+	view.fx.clear()
+
+	var game := PoolMatch.new()
+	view.bind(game)
+	game.sim.remove(3)
+	check(view.shows(3), "A potted ball stays drawn until the table's drawing moves on (a hit-stop holds it)")
+	view.advance()
+	check(not view.shows(3), "then it goes down")
+	game.groups = PackedInt32Array([PoolRules.Group.SOLIDS, PoolRules.Group.STRIPES])
+	game.breaking = false
+	view.mark(game.targets())
+	check_eq(view.marked(), PackedInt32Array([1, 2, 4, 5, 6, 7]), "The balls to play are the group's still on the table")
+	for i in PoolTableView.MARK_TICKS:
+		view.advance()
+	check(view.marked().is_empty(), "The marks go out by themselves")
+	view.bind(screen.game)
+
+	# Online a shot's last pot and the turn it keeps can come in one step, the turn first.
+	screen.feel.streak = 2
+	screen._my_shot = true
+	screen._my_pot = false
+	screen._on_event(&"turn", screen.my_seat, 0)
+	check_eq(screen.feel.streak, 2, "A turn that is kept is no miss")
+	screen._my_shot = true
+	screen._on_event(&"turn", 1 - screen.my_seat, 0)
+	check_eq(screen.feel.streak, 0, "One that passes is")
+	# In the tick that ends the rival's shot the turn is the player's already: what drops in it is not the player's pot.
+	var ended := PoolMatch.new()
+	var held := screen.game
+	screen.game = ended
+	ended.groups = PackedInt32Array([PoolRules.Group.SOLIDS, PoolRules.Group.STRIPES])
+	ended.turn = screen.my_seat
+	ended.sim.hits = PackedInt32Array([PoolSim.HIT_POCKET, 1, 2, 300])
+	ended.last_shooter = 1 - screen.my_seat
+	screen._feel_hits(ended.sim)
+	check_eq(screen.feel.streak, 0, "The rival's shot that sinks the player's ball last is not the player's pot")
+	ended.last_shooter = screen.my_seat
+	screen._feel_hits(ended.sim)
+	check_eq(screen.feel.streak, 1, "the player's own is")
+	screen.game = held
+	screen._my_pot = false
+	view.fx.clear()
+
+	# Over another ball the cue ball in hand lies beside it.
+	var played := screen.game
+	played.turn = 0
+	played.phase = PoolMatch.Phase.AIM
+	played.breaking = false
+	played.in_hand = true
+	for ball in range(2, PoolSim.BALLS):
+		if played.sim.on_table(ball):
+			played.sim.remove(ball)
+	played.sim.potted[1] = 0
+	played.sim.place(1, Vector2(200.0, 100.0))
+	played.sim.potted[PoolSim.CUE] = 0
+	played.sim.place(PoolSim.CUE, Vector2(100.0, 100.0))
+	await ticks(2)
+	await _mouse(_on_screen(_cue()), true)
+	await _mouse_to(_on_screen(Vector2(195.0, 100.0)))
+	var gap := _cue().distance_to(played.sim.pos[1])
+	check(gap >= played.table.ball_radius * 2.0 and gap < played.table.ball_radius * 2.0 + 0.2 and _cue().x < 200.0,
+			"Dragged over a ball the cue ball touches its near side (%.2f)" % gap)
+	check(not view.hand_blocked, "which is a place it may lie in")
+	await _mouse(_on_screen(Vector2(195.0, 100.0)), false)
+	played.in_hand = false
 
 
 func _test_computer_turn() -> void:

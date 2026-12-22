@@ -9,8 +9,9 @@ extends SceneTreeTest
 ## server's result, each told the end once. The shot clock's foul reaches both. Leaving forfeits at once. A dropped
 ## player's seat is held: the clock stands while it is its turn, the balls of a shot run on, the account's next
 ## connection gets the table and goes on with its command numbers; not back in time it has lost, and with both away
-## the match is cancelled. A stalled link says so. Measuring (QA-03): a client compares the snapshots with the ticks it
-## ran itself and finds nothing to correct, and a snapshot with a ball moved counts as a correction.
+## the match is cancelled. The absences of one seat together have a limit. A stalled link says so, and a shot runs on
+## through a stall without a ball standing still or jumping. Measuring (QA-03): a client compares the snapshots with the
+## ticks it ran itself and finds nothing to correct, and a snapshot with a ball moved counts as a correction.
 
 const Phase = PoolMatch.Phase
 const Kind = PoolWire.Kind
@@ -33,7 +34,7 @@ var told: Dictionary[int, Array] = {}
 var measured: Dictionary[int, Array] = {}
 ## The first snapshot to peer 2 of this server tick or later has a ball moved NUDGE_PX (-1: none).
 var nudge_from: int = -1
-## Server tick → the server's snapshot at it.
+## Server tick and shot number (_moment) → the server's snapshot at it.
 var history: Dictionary[int, PackedByteArray] = {}
 var delay: int = 6
 var jitter: int = 1
@@ -60,7 +61,13 @@ func run_tests() -> void:
 	_test_leaving()
 	_test_held_seat()
 	_test_hold_runs_out()
+	_test_hold_budget()
 	_test_stall()
+	_test_shot_through_a_stall()
+	_test_difference_after_a_stall()
+	for jam: int in [0, 90, 400]:
+		_test_pot_on_the_last_tick(jam)
+	_test_shot_after_a_lost_one()
 	_test_corrections()
 	_test_whole_game()
 	check(true, "Ran to the end")
@@ -150,15 +157,23 @@ func _run(ticks: int, script: Callable = Callable()) -> void:
 		for peer_id: int in up:
 			for packed: PackedInt32Array in up[peer_id].deliver(now):
 				server.input(peer_id, packed)
+		# A shot struck now is sent before its first tick: that table is one of the server's too.
+		if server.game != null and not history.has(_moment(server.game)):
+			history[_moment(server.game)] = server.game.snapshot()
 		server.tick()
 		if server.game != null:
-			history[server.game.ticks] = server.game.snapshot()
+			history[_moment(server.game)] = server.game.snapshot()
 		for peer_id: int in down:
 			for message: Array in down_reliable[peer_id].deliver(now):
 				_to_client(peer_id, message)
 			for message: Array in down[peer_id].deliver(now):
 				_to_client(peer_id, message)
 		_watch()
+
+
+## The same tick is of two tables when a shot was struck in it.
+func _moment(game: PoolMatch) -> int:
+	return game.ticks * 1000 + game.shot_no
 
 
 ## After every tick: no client is ahead of the server, its balls never go back, and with nothing of its own waiting
@@ -174,8 +189,8 @@ func _watch() -> void:
 		if client.game.phase == Phase.MOVING and shown < int(_last_ticks.get(peer_id, 0)):
 			went_back += 1
 		_last_ticks[peer_id] = shown
-		if client.pending_count() == 0 and history.has(shown):
-			_scratch.restore(history[shown])
+		if client.pending_count() == 0 and history.has(_moment(client.game)):
+			_scratch.restore(history[_moment(client.game)])
 			if not _same_table(client.game, _scratch):
 				different += 1
 
@@ -385,7 +400,7 @@ func _test_held_seat() -> void:
 	check(server.phase == PoolServerMatch.Phase.PLAYING and server.people().size() == 1 and server.people()[0] == 2, "A dropped player's seat is held; the match goes on")
 	_settle()
 	check(server.game.phase == Phase.AIM and server.game.shot_no == 1, "The balls ran on and the shot was judged")
-	check(told[2].has([&"away", 0, 0]), "The other player is told who is away")
+	check(told[2].has([&"away", 0, ceili(params.hold_ticks / 60.0)]), "The other player is told who is away and for how long the seat is held")
 	var holder := server.game.turn
 	if holder != 0:
 		# Give the turn to the one who is away: its clock must stand.
@@ -431,14 +446,53 @@ func _test_hold_runs_out() -> void:
 	_run(60)
 	server.peer_left(2)
 	_run(70)
-	check(cancels.size() == 1 and results.is_empty() and server.phase == PoolServerMatch.Phase.ENDED, "With both away when the time is up the match is cancelled: nobody won")
+	check(cancels.is_empty() and results.is_empty() and server.phase == PoolServerMatch.Phase.PLAYING,
+			"One's time is up while the other is away: the other still has the rest of its own")
+	_run(60)
+	check(cancels.size() == 1 and results.is_empty() and server.phase == PoolServerMatch.Phase.ENDED, "With both times used up the match is cancelled: nobody won")
+	_start(3, 0, 0.0, quick)
+	server.peer_left(2)
+	_run(60)
+	server.peer_left(1)
+	_run(70)
+	check(server.rejoin(5, 101) and server.seat_of(5) == 0, "The one whose connection failed last comes back")
+	_run(1)
+	check(results.size() == 1 and results[0][0].winner == 0 and cancels.is_empty(), "and has won: leaving while it was gone voided nothing")
 	_start(3, 0, 0.0, quick)
 	server.peer_left(1)
 	server.peer_left(2)
 	_run(60)
 	check(server.rejoin(5, 102), "With both away one may still come back in time")
-	_run(70)
+	_run(8)
+	check(told[5].has([&"away", 0, 1]), "It is told that the other is away, and for how long yet (%s)" % [told[5]])
+	_run(62)
 	check(results.size() == 1 and results[0][0].winner == 1 and cancels.is_empty(), "and then wins when the other's time is up")
+
+
+## Dropping out again and again: every absence stops the clock, but all of them together only for so long.
+func _test_hold_budget() -> void:
+	var quick := params.duplicate() as PoolParams
+	quick.hold_ticks = 120
+	quick.hold_total_ticks = 200
+	_start(2, 0, 0.0, quick)
+	var clock := server.game.clock_left
+	server.peer_left(1)
+	_run(110)
+	check(server.rejoin(5, 101) and server.game.clock_left == clock, "The first absence stops the clock and ends in time")
+	_run(4)
+	server.peer_left(5)
+	_run(4)
+	check(told[2].has([&"away", 0, 2]), "The second is held only for what is left (%s)" % [told[2].filter(func(row: Array) -> bool: return row[0] == &"away")])
+	_run(70)
+	check(results.is_empty() and server.phase == PoolServerMatch.Phase.PLAYING, "and is still held within it")
+	_run(20)
+	check(results.size() == 1 and results[0][0].winner == 1 and results[0][0].forfeit, "Past the total the seat is lost, before its %d ticks are up" % quick.hold_ticks)
+	_start(2, 0, 0.0, quick)
+	server.peer_left(1)
+	_run(100)
+	server.rejoin(5, 101)
+	var gone := int(server.seats[0].gone)
+	check(gone == 100 and server.rejoin(6, 101) and int(server.seats[0].gone) == gone, "Taking the seat over from a live connection costs nothing (%d)" % gone)
 
 
 func _test_stall() -> void:
@@ -451,16 +505,167 @@ func _test_stall() -> void:
 	check(not clients[1].is_stalled(), "A snapshot ends the stall")
 
 
+## The connection says nothing for a second in the middle of a break, then everything at once: the balls on the client
+## run every tick of it, none stands still or jumps, and the end is the server's. A stall over the start of a shot shows
+## the shot from its first tick, a little faster until it has caught up.
+func _test_shot_through_a_stall() -> void:
+	for case: Array in [["in the middle of a shot", 20], ["over its first tick", 0]]:
+		_start(3, 0, 0.0)
+		clients[1].shoot(_shot(1.0, 1.0))
+		var client := clients[2]
+		var waited := 0
+		while server.game.phase != Phase.MOVING and waited < 60:
+			_run(1)
+			waited += 1
+		_run(int(case[1]))
+		var jam := now + 60
+		var still := 0
+		var most := 0
+		var first := -1
+		for step in 420:
+			# The jam: what is on its way to peer 2 arrives when it is over.
+			if now < jam:
+				for link: LinkSim in [down[2], down_reliable[2]]:
+					link.delay_ticks = jam - now + 3
+			else:
+				down[2].delay_ticks = 3
+				down_reliable[2].delay_ticks = 3
+			var before := client.game.ticks
+			var ran := client.game.phase == Phase.MOVING
+			_run(1)
+			if client.game.phase != Phase.MOVING:
+				continue
+			if first < 0:
+				first = client.game.shot_ticks
+			if ran:
+				most = maxi(most, client.game.ticks - before)
+				still += int(client.game.ticks == before and server.game.phase == Phase.MOVING)
+		_settle()
+		check(first >= 0 and first <= int(case[1]) + 1, "A stall %s: the shot is seen from tick %d" % [case[0], first])
+		check(still == 0, "No ball stands still while the server's run (%d ticks did)" % still)
+		check(most >= 1 and most <= 4, "At most %d ticks go by in one frame: nothing jumps" % most)
+		check(_same_table(client.game, server.game) and client.corrections == 0, "and the table ends as the server's, with nothing corrected")
+		check_eq(told[2].filter(func(row: Array) -> bool: return row[0] == &"pot").size(),
+				told[1].filter(func(row: Array) -> bool: return row[0] == &"pot").size(), "Both heard the same balls drop")
+		check_eq([ahead, went_back, different], [0, 0, 0], "Never ahead, never back, never another table")
+
+
+## A client whose numbers come out a little differently from the server's (another platform), its snapshots a second
+## late: all in one burst after a stall, or each on its own. The table takes the server's numbers and still never goes
+## back.
+func _test_difference_after_a_stall() -> void:
+	for burst: bool in [true, false]:
+		_start(3, 0, 0.0)
+		var client := clients[2]
+		var off := params.duplicate() as PoolParams
+		off.slide_friction *= 1.001
+		off.roll_friction *= 1.001
+		client._work.params = off
+		client._work.sim.params = off
+		clients[1].shoot(_shot(1.0, 1.0))
+		var waited := 0
+		while server.game.phase != Phase.MOVING and waited < 60:
+			_run(1)
+			waited += 1
+		_run(15)
+		var jam := now + 60
+		for step in 200:
+			for link: LinkSim in [down[2], down_reliable[2]]:
+				link.delay_ticks = (jam - now + 3 if now < jam else 3) if burst else 60
+			_run(1)
+		check(client._shot_compared > 20, "%s: snapshots were compared (%d)" % ["A burst" if burst else "One by one", client._shot_compared])
+		check_eq([ahead, went_back], [0, 0], "never ahead and never back")
+		_settle()
+		_run(80)
+		check(_same_table(client.game, server.game), "and the table ends as the server's")
+
+
+## The last thing that happens in a shot is a ball dropping: the tick that judges the shot is the server's to show, but
+## the drop is heard and seen all the same.
+## `jam`: ticks the connection says nothing from just after the stroke.
+func _test_pot_on_the_last_tick(jam: int) -> void:
+	var last := 0
+	var heard: Dictionary[int, int] = {1: 0, 2: 0}
+	var drops := 0
+	for power: float in [0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26]:
+		_start(2, 0, 0.0)
+		var game := server.game
+		for ball in range(1, PoolSim.BALLS):
+			if ball not in [1, 8, 9]:
+				game.sim.remove(ball)
+		var middle := game.table.width * 0.5
+		for row: Array in [[8, Vector2(40.0, 40.0)], [9, Vector2(420.0, 40.0)], [1, Vector2(middle, 180.0)], [PoolSim.CUE, Vector2(middle, 140.0)]]:
+			check(game.sim.place(row[0], row[1]), "Ball %d can be placed" % row[0])
+		game.breaking = false
+		game.in_hand = false
+		game.groups = PackedInt32Array([PoolRules.Group.SOLIDS, PoolRules.Group.STRIPES])
+		_run(PoolServerMatch.AIMING_EVERY + 4)
+		clients[1].shoot(PoolShot.make(Vector2.DOWN, power, Vector2(0.0, -0.3)))
+		var was := game.phase
+		var struck := -1
+		for step in 900:
+			if struck < 0 and clients[1].game.phase == Phase.MOVING and clients[2].game.phase == Phase.MOVING:
+				struck = now
+			for link: LinkSim in [down[1], down_reliable[1], down[2], down_reliable[2]]:
+				link.delay_ticks = struck + jam - now if struck >= 0 and now < struck + jam - 2 else 2
+			_run(1)
+			if was == Phase.MOVING and game.phase != Phase.MOVING:
+				last += int(_drops_in(game.sim.hits) > 0)
+			if game.phase == Phase.MOVING or was == Phase.MOVING:
+				drops += _drops_in(game.sim.hits)
+			was = game.phase
+			for peer_id: int in heard:
+				heard[peer_id] += _drops_in(clients[peer_id].game.sim.hits)
+			if game.shot_no == 1 and game.phase == Phase.AIM and clients[1].game.phase == Phase.AIM and clients[2].game.phase == Phase.AIM and clients[1].game.shot_no == 1:
+				break
+	check(last > 0, "In %d of 8 soft shots the drop is the shot's last tick" % last)
+	check(drops > 0 and heard[1] == drops and heard[2] == drops, "Both clients show every drop once, the connection still for %d ticks (%d; %s)" % [jam, drops, heard])
+
+
+func _drops_in(hits: PackedInt32Array) -> int:
+	var found := 0
+	for at in range(0, hits.size(), PoolSim.HIT_SIZE):
+		found += int(hits[at] == PoolSim.HIT_POCKET)
+	return found
+
+
+## A shot lost on a jammed way up: the clock ends the turn, and the player's next turn takes a shot again.
+func _test_shot_after_a_lost_one() -> void:
+	var quick := params.duplicate() as PoolParams
+	quick.shot_clock_ticks = 100
+	_start(2, 0, 0.0, quick)
+	var client := clients[1]
+	up[1].delay_ticks = 5000
+	check(client.shoot(_shot(0.0, 0.5)) and not client.shoot(_shot(0.0, 0.5)), "A shot is sent once")
+	var waited := 0
+	while not clients[2].game.can_shoot(1) and waited < 300:
+		_run(1)
+		waited += 1
+	check(server.game.shot_no == 0 and server.game.turn == 1, "It never came: the clock gave the turn away")
+	clients[2].place(server.game.sim.free_spot(PoolSim.CUE, Vector2(100.0, 116.0)))
+	check(clients[2].shoot(_shot(180.0, 0.1)), "The other plays")
+	waited = 0
+	while not (client.game.shot_no == 1 and client.game.can_shoot(0)) and waited < 900:
+		_run(1)
+		waited += 1
+	up[1].delay_ticks = 2
+	check(client.shoot(_shot(0.0, 0.5)), "Back at the table the player can shoot")
+	_run(12)
+	check(server.game.shot_no == 2 and server.game.last_shooter == 0, "and the server plays it")
+
+
 ## Over a 150 ms link the clients run ahead of the snapshots and check each against their own tick: on one machine
 ## nothing needs correcting. One snapshot with a ball moved does.
 func _test_corrections() -> void:
 	_start(9, 1, 0.1)
+	check_eq(clients[1].answer_ticks(), 0, "Before the first command nobody knows how long an answer takes")
 	clients[1].shoot(_shot(1.0, 1.0))
 	_settle()
 	for peer_id: int in [1, 2]:
 		var rows: Array = measured[peer_id]
 		check(rows.size() == 1 and rows[0][0] == 1 and rows[0][2] > 10, "Peer %d measured the shot against its own ticks (%s)" % [peer_id, rows])
 		check(rows.size() == 1 and rows[0][1] == 0 and clients[peer_id].corrections == 0, "and no snapshot corrected it")
+	check(clients[1].answer_ticks() >= 16 and clients[1].answer_ticks() <= 30, "The shot's answer was timed (%d ticks there and back)" % clients[1].answer_ticks())
 	var seat := server.game.turn
 	if server.game.in_hand:
 		clients[seat + 1].place(server.game.sim.free_spot(PoolSim.CUE, Vector2(120.0, 116.0)))
