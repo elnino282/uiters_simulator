@@ -319,6 +319,8 @@ func _ready() -> void:
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker)
 	if campus_audio != null:
 		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open, _match_audio)
+		if not CampusAudio.is_complete():
+			_fetch_campus_audio()
 	if gate_opening != null:
 		gate_opening.bind(gameplay, level_host, campus_audio, settings_path)
 	connection.offline_started.connect(_on_offline_started)
@@ -690,6 +692,13 @@ func _show_decor() -> void:
 		return
 	for decor in _facade.decorations:
 		decor.show_event(daily.event if daily != null else &"")
+
+
+## The hosted Web page starts without the campus's music, ambience and footsteps (PD-121).
+func _fetch_campus_audio() -> void:
+	var pack := WebPack.new(WebPack.url_of("campus_audio"), "/tmp/campus_audio.pck")
+	pack.added.connect(func() -> void: campus_audio.use_config(load(CampusAudio.CONFIG) as CampusAudioConfig))
+	add_child(pack)
 
 
 func _match_audio() -> CampusAudio.Situation:

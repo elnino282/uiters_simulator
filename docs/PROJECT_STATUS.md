@@ -202,7 +202,7 @@ gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server ch�
 
 **Đo ẩn danh (PD-122).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS), không
 tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; `tools/playtest_report.py` đọc và chỉ in tỉ lệ từ 20
-người. Luôn bật, không có nút trong game; trang Quyền riêng tư trên web ghi rõ. Chưa chạy trên server thật.
+người. Luôn bật, không có nút trong game; trang Quyền riêng tư trên web ghi rõ. Đang chạy trên server thật.
 
 **Phản hồi chung của minigame.** Bảy màn minigame kết thúc trận cùng một kiểu trong 1,7 giây (khựng hình, chữ, nhạc, màn kết quả trượt lên), bấm
 là bỏ qua, thắng thua sát nút có thêm "Sát nút!". Điện thoại rung khi hết trận, tắt được trong Cài đặt. Bóng đá có tiếng sút, nảy, xà và lưới
@@ -242,8 +242,9 @@ nhóm song song, rồi `web-export` dựng bản phát hành giữ 3 ngày; job 
 `main`; PR chỉ sửa tài liệu bỏ qua phần Godot. `deploy/deploy.sh` chỉ deploy commit có check `ci` xanh (hoặc đã qua
 `tools/ci_local.sh`). `tools/ci_local.sh` chạy các check đó trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy).
 
-**Tải bản Web.** Lần tải đầu là 22,0 MB (brotli), có ngưỡng chặn trong `deploy/web_size.py`; trang tải hiện đúng phần trăm và số MB.
-Mục tiêu 12 MB chưa đạt; việc chia gói (PD-121) đã được duyệt, làm sau lần phát hành tới.
+**Tải bản Web.** Lần tải đầu là 15,5 MB (brotli), có ngưỡng chặn trong `deploy/web_size.py`; trang tải hiện đúng phần trăm và số MB.
+Nhạc, âm nền và tiếng bước chân trong trường (7,4 MB) tải sau, lúc game đã mở, nên vài giây đầu có thể im tiếng (PD-121). Mục tiêu
+12 MB chưa đạt: còn nhạc màn mở đầu và âm thanh minigame có thể tách tiếp.
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. Khi tải game lỗi, màn “Chưa thể vào trường” tự kiểm tra và tải lại
