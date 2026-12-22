@@ -48,7 +48,7 @@ size_flags_horizontal = 3
 theme_type_variation = &"UiSection"
 
 [node name="SoonLabel" parent="Friend1v1Card/Rows/Head/Friend1v1Soon"]
-text = "Cần vào phòng"
+text = "Trực tuyến"
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
 size_flags_vertical = 3
