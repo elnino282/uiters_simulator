@@ -4,9 +4,12 @@ extends Control
 ## difficulty, the score, "Kỷ lục mới!", accuracy, the longest combo, Perfect / Good / Miss, the headphones line
 ## (unlocked by a play graded A), and Chơi lại, Tập câu N (the phrase missed most, when there is one), Chọn bài khác, Rời đàn. Right, the leaderboard of this song and
 ## difficulty with a status line while the server saves and loads, or when the play was not saved. A play below
-## PianoParams.min_counted_accuracy does not count (MG-piano-01): "Chưa xong, thử lại" instead of "Hoàn thành!", no
+## PianoParams.min_counted_accuracy does not count (MG-piano-01): NOT_COUNTED_TITLE instead of "Hoàn thành!", no
 ## "Kỷ lục mới!", and the status says why. With the player's look (show_player; character sync S8b) their portrait
 ## stands before the letter.
+## A play whose summary asks for its ending (PianoScreen; PX-41) first shows the player on a stage over all this: they
+## stand up from the piano, turn round and bow (BOW), while the server already saves the play and lets the people nearby
+## clap; then the score, the accuracy and with it the letter count up. A key, a click or a tap goes to the end of it.
 
 signal replay_requested
 ## Tập câu: practise phrase `index`, the one missed most.
@@ -30,16 +33,26 @@ const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng
 		ServerScores.Refusal.NOT_SAVED: "Không lưu: máy chủ bị lỗi"}
 const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
 const DONE_TITLE := "Hoàn thành!"
-const NOT_COUNTED_TITLE := "Chưa xong, thử lại"
+const NOT_COUNTED_TITLE := "Thêm một lượt nữa nhé!"
 ## Why a play that does not count is not saved (the server refuses it too); the percent is the floor.
 const NOT_COUNTED_FORMAT := "Không tính: dưới %d%% chính xác"
 const BOX := Color("e5ac69")
 const INK := Color("222034")
+## The bow, step by step: seconds from its start, facing, seated. The paperdoll has no bow: seated and seen from the
+## front, it bends its knees and lowers its head, the nearest it has.
+const BOW: Array[Array] = [[0.0, &"up", true], [0.3, &"up", false], [0.6, &"down", false], [0.9, &"down", true], [1.5, &"down", false]]
+const BOW_SECONDS := 1.8
+const COUNT_SECONDS := 0.8
 
 var _practise_phrase: int = -1
 var _counted: bool = true
+var _summary: Dictionary = {}
+## Seconds into the ending (BOW_SECONDS, then COUNT_SECONDS); negative when there is none or it is over.
+var _ending: float = -1.0
+var _skip: bool = false
 
 @onready var _board: PianoBoard = %Board
+@onready var _stage: Control = %Stage
 
 
 func _ready() -> void:
@@ -52,6 +65,7 @@ func _ready() -> void:
 		box.draw_rect(Rect2(Vector2.ZERO, box.size), INK)
 		box.draw_rect(Rect2(Vector2(2, 2), box.size - Vector2(4, 4)), BOX))
 	box.move_child(%Letter, -1)
+	set_process(_ending >= 0.0)
 
 
 func set_touch_enabled(on: bool) -> void:
@@ -59,10 +73,15 @@ func set_touch_enabled(on: bool) -> void:
 		TouchUi.apply_min_height(target, on)
 
 
-## The player's portrait (LookPortrait, as they look on campus) before the letter.
+## The player's portrait (LookPortrait, as they look on campus) before the letter; the one who bows in the ending.
 func show_player(look: AvatarLook) -> void:
 	(%Portrait as LookPortrait).show_look(look)
 	(%Portrait as Control).show()
+	if _ending >= 0.0:
+		(%StagePlayer as LookPortrait).show_look(look)
+		_stage.move_to_front()
+		_ending = 0.0
+		_show_ending()
 
 
 ## Offers to practise phrase `index` (-1: nothing to practise).
@@ -89,12 +108,15 @@ func focus_default() -> void:
 ## `has_headphones` when the player owns the headphones already.
 func show_summary(title: String, difficulty_name: String, summary: Dictionary, new_record: bool, has_headphones: bool, online: bool) -> void:
 	_counted = PianoRules.counts(float(summary.accuracy), PianoScreen.PARAMS)
+	_summary = summary
+	_skip = false
+	# Without a player to show (show_player comes after this) only the count is left of the ending.
+	_ending = BOW_SECONDS if bool(summary.get("ending", false)) else -1.0
+	set_process(_ending >= 0.0)
+	_show_ending()
 	($TitleFrame/Heading as Label).text = DONE_TITLE if _counted else NOT_COUNTED_TITLE
-	(%Letter as Label).text = str(summary.letter)
 	(%SongLabel as Label).text = SONG_FORMAT % [title, difficulty_name]
-	(%ScoreLabel as Label).text = PianoScreen._spaced(int(summary.score))
 	(%NewRecord as Control).visible = new_record and _counted
-	(%AccuracyValue as Label).text = PERCENT_FORMAT % (float(summary.accuracy) * 100.0)
 	(%ComboValue as Label).text = str(int(summary.max_combo))
 	(%PerfectValue as Label).text = str(int(summary.perfect))
 	(%GoodValue as Label).text = str(int(summary.good))
@@ -130,7 +152,48 @@ func board() -> PianoBoard:
 	return _board
 
 
+## Whether the player bows now, over the result.
+func is_bowing() -> bool:
+	return _ending >= 0.0 and _ending < BOW_SECONDS
+
+
+func is_ending() -> bool:
+	return _ending >= 0.0
+
+
+func _process(delta: float) -> void:
+	_ending += delta
+	if _skip or _ending >= BOW_SECONDS + COUNT_SECONDS:
+		_ending = -1.0
+		set_process(false)
+	_show_ending()
+
+
+## The stage and the numbers as they are `_ending` seconds into the ending; the whole result once it is over.
+func _show_ending() -> void:
+	_stage.visible = is_bowing()
+	if is_bowing():
+		var pose: Array = BOW[0]
+		for step in BOW:
+			pose = step if _ending >= float(step[0]) else pose
+		var doll := (%StagePlayer as LookPortrait).paperdoll()
+		doll.sitting = pose[2]
+		doll.set_facing(pose[1])
+	var share := clampf((_ending - BOW_SECONDS) / COUNT_SECONDS, 0.0, 1.0) if is_ending() else 1.0
+	var accuracy := float(_summary.accuracy) * share
+	(%Letter as Label).text = PianoRules.letter(accuracy, PianoScreen.PARAMS) if is_ending() else str(_summary.letter)
+	(%ScoreLabel as Label).text = PianoScreen._spaced(int(int(_summary.score) * share))
+	(%AccuracyValue as Label).text = PERCENT_FORMAT % (accuracy * 100.0)
+
+
 func _input(event: InputEvent) -> void:
+	if is_ending() and is_visible_in_tree():
+		_skip = _skip or PianoScreen.is_press(event)
+		if is_bowing():
+			# All of it: the buttons under the stage must not take the press that skips it. _process ends the ending, so
+			# that a tap and the click made of it both stop here.
+			get_viewport().set_input_as_handled()
+			return
 	if is_visible_in_tree() and not event.is_echo() and event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		songs_requested.emit()

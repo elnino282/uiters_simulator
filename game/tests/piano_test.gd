@@ -6,7 +6,7 @@ extends SceneTreeTest
 ## Perfect and sounds, a late one Good, a note left alone a Miss, the HUD counts; the piano's own pause (99:127) stops
 ## the song without pausing the game and counts back in; a whole song ends on the result (59:49) with the letter and
 ## the session's record; Chơi lại, Chọn bài khác and Rời đàn. The calibration (98:123) measures twelve taps and saves
-## the offset on this device.
+## the offset on this device. PX-41: what a Perfect and a combo show, the ending (chord, bow, count) and skipping it, less motion.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_piano_settings.cfg"
@@ -57,6 +57,9 @@ func run_tests() -> void:
 	await _test_note_lengths()
 	await _test_many_notes()
 	await _test_count_in()
+	await _test_feedback()
+	await _test_skip_ending()
+	await _test_reduced_motion()
 	await _test_samples()
 	check(true, "Ran to the end")
 	game.queue_free()
@@ -64,7 +67,7 @@ func run_tests() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
-## Chơi: the song counts 3-2-1 and its first note reaches the keys at least two seconds after the start (MG-piano-03).
+## Chơi: the song counts 3-2-1 for two seconds, and only then its first note starts to fall (MG-piano-03, PX-41).
 func _test_count_in() -> void:
 	piano.close()
 	await ticks(2)
@@ -76,20 +79,24 @@ func _test_count_in() -> void:
 	var lanes := screen.get_node("%Lanes") as PianoLanes
 	var first := screen.run.notes[0].x
 	var on_keys := first + screen.offset_ms
-	check(on_keys - screen.song_ms() >= PianoScreen.COUNT_IN_MS, "The first note reaches the keys two seconds or more after Chơi")
-	for step: Array in [[2000, "3"], [1300, "2"], [600, "1"]]:
-		_seek(screen, on_keys - int(step[0]))
+	var falls := on_keys - lanes.lead_ms()
+	var in_sight := func() -> bool: return lanes.note_position(0, first).y > -PianoLanes.NOTE_SIZE.y
+	check(falls - screen.song_ms() >= PianoScreen.COUNT_IN_MS, "The first note starts to fall two seconds or more after Chơi")
+	for step: Array in [[2000, "3"], [1300, "2"], [600, "1"], [10, "1"]]:
+		_seek(screen, falls - int(step[0]))
 		await ticks(1)
-		check(popup.visible and popup.text == step[1], "The count shows %s %d ms before the first note" % [step[1], step[0]])
-	_seek(screen, on_keys - 10)
+		check(popup.visible and popup.text == step[1] and not in_sight.call(), "The count shows %s %d ms before the first note falls, with none in sight" % [step[1], step[0]])
+	await _hit(screen, 0, falls - 5)
+	check(screen.judge.stray == 0 and screen.judge.miss == 0, "Trying a key during the count costs nothing")
+	_seek(screen, falls + 20)
 	await ticks(1)
-	check(lanes.song_ms < first, "The first note is not on the keys before the count ends")
+	check(in_sight.call() and lanes.song_ms < first, "The first note falls when the count has ended")
 	_seek(screen, on_keys)
 	await ticks(1)
-	check(is_equal_approx(lanes.song_ms, first), "and is on them when it ends")
+	check(is_equal_approx(lanes.song_ms, first), "and reaches the keys at its time")
 	popup.hide()
 	screen.start(PianoRun.full(screen.chart, &"easy"), -80)
-	check_eq(screen.song_ms(), first - 80 - PianoScreen.COUNT_IN_MS, "An offset that draws the notes early starts the song earlier")
+	check_eq(screen.song_ms(), first - 80 - lanes.lead_ms() - PianoScreen.COUNT_IN_MS, "An offset that draws the notes early starts the song earlier")
 	popup.hide()
 	# A song whose first note comes late: the song marked "keep" (the only one a test may name), its notes moved later.
 	var late := PianoRun.full(PianoChart.load_song(&"song_ode_to_joy_v2"), &"normal")
@@ -100,9 +107,139 @@ func _test_count_in() -> void:
 	screen.start(late, 0)
 	await ticks(1)
 	check(screen.song_ms() == -late.chart.lead_in_ms and not popup.visible, "A song whose first note comes late counts only before it")
-	_seek(screen, late.notes[0].x - PianoScreen.COUNT_IN_MS)
+	_seek(screen, late.notes[0].x - lanes.lead_ms() - PianoScreen.COUNT_IN_MS)
 	await ticks(1)
-	check(popup.visible and popup.text == "3", "from two seconds before it")
+	check(popup.visible and popup.text == "3", "from two seconds before it falls")
+	piano.close()
+	await ticks(2)
+
+
+## PX-41, PX-03: a Perfect sinks its key and throws light pieces; a miss says early or late; none of it covers a note.
+func _test_feedback() -> void:
+	var screen := await _start_play()
+	if screen == null:
+		check(false, "A play starts for its feedback")
+		return
+	var notes := screen.run.notes
+	var lanes := screen.get_node("%Lanes") as PianoLanes
+	var popup := screen.get_node("%Popup") as Label
+	var good := screen.params.good_ms
+	var at := screen.offset_ms
+	await _hit(screen, notes[0].y, notes[0].x + at)
+	_seek(screen, notes[0].x + at + 60)
+	await ticks(1)
+	var pieces := lanes.pieces(notes[0].y)
+	var lane := Rect2(notes[0].y * PianoLanes.LANE_STEP, 0, PianoLanes.LANE_STEP, PianoLanes.LINE_Y + PianoLanes.PIECE_SIZE.y)
+	check(lanes.is_sunk(notes[0].y) and pieces.size() == 4, "A Perfect sinks its key and throws four light pieces")
+	check(Array(pieces).all(func(piece: Vector2) -> bool: return lane.encloses(Rect2(piece, PianoLanes.PIECE_SIZE))), "inside its own lane")
+	check(popup.text == "HOÀN HẢO" and popup.theme_type_variation == PianoScreen.POPUP_BIG, "with HOÀN HẢO as before")
+	_seek(screen, notes[0].x + at + PianoLanes.PERFECT_MS + 20)
+	await ticks(1)
+	check(lanes.pieces(notes[0].y).is_empty() and not lanes.is_sunk(notes[0].y), "They are gone in a third of a second")
+	await _hit(screen, notes[1].y, notes[1].x + at + screen.params.perfect_ms + 10)
+	check(screen.judge.good == 1 and lanes.pieces(notes[1].y).is_empty() and not lanes.is_sunk(notes[1].y), "A Good has neither")
+	check(popup.show_behind_parent and lanes.get_child(0, true).name == "Ground", "The grade text lies behind the falling notes")
+	check(lanes.note_position(0, 0).x > PianoLanes.EDGE_WIDTH
+			and lanes.note_position(PianoChart.LANES - 1, 0).x + PianoLanes.NOTE_SIZE.x < lanes.size.x - PianoLanes.EDGE_WIDTH, "and the edge beside them")
+
+	await _hit(screen, notes[2].y, notes[2].x + at - good - 40)
+	check(screen.judge.stray == 1 and popup.text == "Sớm", "A key pressed too early for its note says Sớm")
+	check(popup.theme_type_variation == PianoScreen.POPUP_SMALL and popup.get_theme_color(&"font_color") == PianoScreen.MISS_COLOR, "small and not in red")
+	popup.hide()
+	_seek(screen, notes[2].x + at + good + 5)
+	await ticks(1)
+	check(screen.judge.miss == 1 and popup.visible and popup.text == "Sớm", "and so does the note it missed")
+	_seek(screen, notes[3].x + at + good + 5)
+	await ticks(1)
+	check(screen.judge.miss == 2 and popup.text == "Trượt", "A note nobody pressed a key for says no more than Trượt")
+	await _hit(screen, notes[3].y, notes[3].x + at + good + 30)
+	check(screen.judge.stray == 2 and popup.text == "Muộn", "A key pressed too late says Muộn")
+
+	# The final chord rings however short the song writes it.
+	var last := screen.run.backing[-1]
+	var early := screen.run.backing[0]
+	screen.chart._lengths[Vector2i(last.x, last.y)] = 300
+	screen.chart._lengths[Vector2i(early.x, early.y)] = 300
+	check(screen._length_ms(last.x, last.y) == 0 and screen._length_ms(early.x, early.y) == 300, "The final chord is held, the other notes keep their length")
+	piano.close()
+	await ticks(2)
+
+
+## Leaves a play of the first song in its final chord, `after_ms` after the last note.
+func _start_ending(after_ms: int) -> PianoScreen:
+	var screen := await _start_play()
+	if screen != null:
+		_seek(screen, screen._last_ms + maxi(after_ms, screen.params.good_ms + screen.offset_ms + 5))
+		await ticks(2)
+	return screen
+
+
+func _press(event: InputEvent) -> void:
+	event.set(&"pressed", true)
+	Input.parse_input_event(event)
+	await ticks(2)
+	event = event.duplicate() as InputEvent
+	event.set(&"pressed", false)
+	Input.parse_input_event(event)
+	await ticks(2)
+
+
+## PX-41: any key, click or tap ends the whole ending, and presses nothing under it.
+func _test_skip_ending() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.physical_keycode = KEY_SPACE
+	var screen := await _start_ending(PianoScreen.SKIP_AFTER_MS + 50)
+	check(screen != null and piano.screen == screen and not screen.finished, "The final chord is held")
+	await _press(key)
+	var result := piano.screen as PianoResult
+	check(result != null and not result.is_ending() and not (result.get_node("%Stage") as Control).visible, "A key during the chord goes straight to the whole result")
+	piano.close()
+	await ticks(2)
+
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	var tap := InputEventScreenTouch.new()
+	var esc := InputEventAction.new()
+	esc.action = &"pause"
+	for press: Array in [[key, "A key"], [click, "A click"], [tap, "A tap"], [esc, "Esc"]]:
+		screen = await _start_ending(PianoScreen.TAIL_MS + PianoScreen.RELEASE_MS + 10)
+		result = piano.screen as PianoResult
+		if result == null or not result.is_bowing():
+			check(false, "The play ends on the bow (%s)" % press[1])
+			piano.close()
+			await ticks(2)
+			continue
+		if press[0] is InputEventMouse or press[0] is InputEventScreenTouch:
+			press[0].position = (result.get_node("%Replay") as Control).get_global_rect().get_center()
+		await _press(press[0])
+		check(piano.screen == result and not result.is_ending() and not (result.get_node("%Stage") as Control).visible,
+				"%s during the bow shows the whole result and presses nothing on it" % press[1])
+		piano.close()
+		await ticks(2)
+
+
+## Cài đặt, Giảm chuyển động: no pieces, no sinking key, no bow and no count; the chord and the edge stay.
+func _test_reduced_motion() -> void:
+	piano.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, true)
+	var screen := await _start_play()
+	if screen == null:
+		check(false, "A play starts with less motion")
+		return
+	var lanes := screen.get_node("%Lanes") as PianoLanes
+	var note := screen.run.notes[0]
+	await _hit(screen, note.y, note.x + screen.offset_ms)
+	check(screen.judge.perfect == 1 and lanes.pieces(note.y).is_empty() and not lanes.is_sunk(note.y), "With less motion a Perfect moves nothing")
+	lanes.combo = PianoLanes.EDGE_COMBOS[0]
+	check_eq(lanes.edge_step(), 0, "The edge, which does not move, still gets brighter")
+	_seek(screen, screen._last_ms + PianoScreen.TAIL_MS - 20)
+	await ticks(2)
+	check(piano.screen == screen, "The final chord is held all the same")
+	_seek(screen, screen._last_ms + PianoScreen.TAIL_MS + PianoScreen.RELEASE_MS + 10)
+	await ticks(2)
+	var result := piano.screen as PianoResult
+	check(result != null and not result.is_ending() and not (result.get_node("%Stage") as Control).visible, "and the result shows at once, whole")
+	piano.settings.set_value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false)
 	piano.close()
 	await ticks(2)
 
@@ -245,6 +382,14 @@ func _test_tune() -> void:
 	_seek(screen, notes[3].x + screen.params.good_ms + 5)
 	await ticks(1)
 	check(screen.judge.miss == 1 and _loud(screen) == ([PianoScreen.SOFT_DB] as Array[float]), "A missed note is heard softly all the same")
+	_seek(screen, notes[5].x - 10)
+	await ticks(1)
+	strikes = voices._last_note
+	var down := InputEventAction.new()
+	down.action = PianoScreen.ACTIONS[notes[5].y]
+	down.pressed = true
+	screen._input(down)
+	check_eq(voices._last_note, strikes + 1, "A hit sounds within the key event itself, no frame later")
 	piano.close()
 	await ticks(2)
 	# Nghe mẫu: the game hits every note itself; none sounds twice.
@@ -492,7 +637,8 @@ func _test_play() -> void:
 	check(screen != null and screen.chart.song_id == PianoChart.SONG_IDS[0] and screen.difficulty == &"easy", "Enter starts the chosen song at the chosen difficulty")
 	if screen == null:
 		return
-	check_eq(screen.song_ms(), -screen.chart.lead_in_ms, "The song clock starts in the lead-in")
+	check_eq(screen.song_ms(), screen.run.notes[0].x - (screen.get_node("%Lanes") as PianoLanes).lead_ms() - PianoScreen.COUNT_IN_MS,
+			"The song clock starts with the count before the first note falls")
 	check_eq(str(screen.get_node("%SongTitle").get(&"text")), "Ode an die Freude", "The song's title shows")
 	check((screen.get_node("%Player") as Control).visible and (screen.get_node("%PlayerName") as Label).text == game._player_name()
 			and (screen.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(game.gameplay.player.paperdoll().look),
@@ -511,11 +657,11 @@ func _test_play() -> void:
 	check(screen.judge.good == 1 and screen.judge.combo == 2, "A late key is Good")
 	await _hit(screen, (notes[2].y + 2) % 4, notes[2].x)
 	check(screen.judge.stray == 1 and screen.judge.combo == 0 and played.size() == 2, "A key in the wrong lane hits nothing and breaks the combo")
-	check_eq(str(screen.get_node("%Popup").get(&"text")), PianoScreen.STRAY_TEXT, "and the lanes say so")
+	check_eq(str(screen.get_node("%Popup").get(&"text")), "Trượt", "and the lanes say so")
 	_seek(screen, notes[2].x + screen.params.good_ms + 5)
 	await ticks(2)
 	check(screen.judge.miss == 1, "A note left alone is a Miss")
-	check_eq(str(screen.get_node("%Popup").get(&"text")), "TRƯỢT", "TRƯỢT (Miss) shows")
+	check_eq(str(screen.get_node("%Popup").get(&"text")), "Trượt", "Trượt (Miss) shows")
 	check_eq(str(screen.get_node("%MissValue").get(&"text")), "1", "and is counted on the HUD")
 	check(str(screen.get_node("%Accuracy").get(&"text")).begins_with("Chính xác 42.9"), "Accuracy counts the judged notes and the stray press (1.5 of 3.5)")
 	check(gameplay.player.global_position == before, "The lane keys do not walk the player")
@@ -565,7 +711,7 @@ func _test_pause() -> void:
 	check(not piano.is_open() and gameplay.modes.is_exploring(), "Rời đàn in the pause leaves the piano")
 
 
-## MG-piano-01: a song left to run without a key does not count: "Chưa xong, thử lại", no record, no letter.
+## MG-piano-01: a song left to run without a key does not count: "Thêm một lượt nữa nhé!", no record, no letter.
 func _test_not_counted() -> void:
 	var screen := await _start_play()
 	if screen == null:
@@ -579,7 +725,7 @@ func _test_not_counted() -> void:
 	check(result != null and finished.size() == 1 and float(finished[0][1].accuracy) == 0.0, "A song left to run ends on the result at 0 %")
 	if result == null:
 		return
-	check_eq(str(result.get_node("TitleFrame/Heading").get(&"text")), PianoResult.NOT_COUNTED_TITLE, "which says Chưa xong, thử lại")
+	check_eq(str(result.get_node("TitleFrame/Heading").get(&"text")), "Thêm một lượt nữa nhé!", "which asks for one more play and blames nobody")
 	check(not (result.get_node("%NewRecord") as Control).visible and not piano.best_scores.has(key), "It is no record")
 	check_eq(piano.library.letters, letters, "and gives the song list no letter")
 	check_eq(str(result.board().get_node("%Status").get(&"text")), PianoResult.NOT_COUNTED_FORMAT % 30, "The leaderboard says why it is not counted")
@@ -598,15 +744,59 @@ func _test_whole_song() -> void:
 		return
 	var notes := screen.chart.notes(&"easy")
 	var finished := record(piano.round_finished)
+	var lanes := screen.get_node("%Lanes") as PianoLanes
+	var edges := {}
 	for note in notes:
 		await _hit(screen, note.y, note.x)
+		if not edges.has(lanes.edge_step()):
+			edges[lanes.edge_step()] = screen.judge.combo
 	check(screen.judge.is_done() and screen.judge.perfect == notes.size(), "Every note of the song can be hit Perfect")
-	_seek(screen, screen.chart.duration_ms + PianoScreen.TAIL_MS + 10)
-	await ticks(3)
+	check_eq(edges, {-1: 1, 0: 10, 1: 25, 2: 50}, "The edge gets brighter at a combo of 10, 25 and 50")
+	check(PianoLanes.EDGE_COLOURS[0].get_luminance() < PianoLanes.EDGE_COLOURS[1].get_luminance()
+			and PianoLanes.EDGE_COLOURS[1].get_luminance() < PianoLanes.EDGE_COLOURS[2].get_luminance()
+			and not PianoLanes.PANEL in PianoLanes.EDGE_COLOURS, "step by step, and never in the colour of the paper around it")
+	_seek(screen, screen._last_ms + 5)
+	await ticks(2)
+	await _hit(screen, 1, screen._last_ms + 100)
+	check(screen.judge.stray == 0 and piano.screen == screen, "A key right after the last note is no stray and skips nothing")
+	_seek(screen, screen._last_ms + PianoScreen.TAIL_MS - 20)
+	await ticks(2)
+	check(piano.screen == screen and finished.is_empty(), "The final chord is held for 1.2 seconds")
+	_seek(screen, screen._last_ms + PianoScreen.TAIL_MS + PianoScreen.RELEASE_MS + 10)
+	await ticks(1)
 	var result := piano.screen as PianoResult
 	check(result != null and finished.size() == 1, "The song ends on the result")
 	if result == null:
 		return
+	var stage := result.get_node("%Stage") as Control
+	check(result.is_bowing() and stage.visible and stage.get_index() == result.get_child_count() - 1 and stage.size == result.size,
+			"behind the player's bow; the play has gone out for the server and the claps already")
+	var doll := (result.get_node("%StagePlayer") as LookPortrait).paperdoll()
+	check(doll.look.equals(gameplay.player.paperdoll().look), "It is the player, as they look on campus")
+	var poses: Array = []
+	var bow_ticks := 0
+	while result.is_bowing() and bow_ticks < 300:
+		if poses.is_empty() or poses.back() != [doll.facing, doll.sitting]:
+			poses.append([doll.facing, doll.sitting])
+		bow_ticks += 1
+		await ticks(1)
+	check_eq(poses, PianoResult.BOW.map(func(step: Array) -> Array: return step.slice(1)), "They stand up, turn round, bow and rise")
+	check(not stage.visible and result.is_ending(), "Then the result shows and counts up")
+	var letters: Array[String] = []
+	var score := -1
+	var rising := true
+	var count_ticks := 0
+	while result.is_ending() and count_ticks < 300:
+		var letter := str(result.get_node("%Letter").get(&"text"))
+		if letters.is_empty() or letters.back() != letter:
+			letters.append(letter)
+		var shown := int(str(result.get_node("%ScoreLabel").get(&"text")).replace(" ", ""))
+		rising = rising and shown >= score
+		score = shown
+		count_ticks += 1
+		await ticks(1)
+	check(rising and letters == (["D", "C", "B", "A", "S"] as Array[String]), "from nothing, the letter with it")
+	check(absi(count_ticks - roundi(PianoResult.COUNT_SECONDS * 60.0)) <= 2, "in 0.8 seconds (%d frames)" % count_ticks)
 	var summary: Dictionary = finished[0][1]
 	check(summary.song == "song_ode_to_joy_v2" and summary.difficulty == "easy" and summary.letter == "S", "The summary names the song, the difficulty and the letter")
 	check((result.get_node("%Portrait") as Control).visible, "The result shows the player's portrait before the letter (character sync S8b)")
