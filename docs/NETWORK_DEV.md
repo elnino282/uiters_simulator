@@ -88,7 +88,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   `progress_test`), SEC-M4. Receiving the student card adds the lanyard to the saved look and the room sees it at
   once. Huy's polo and cap are stored in the inventory and can be equipped through a profile save. Logging in again
   restores the step and the items; the player always starts at the gate spawn.
-- **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floor 1, the Tòa C
+- **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floors 1 and 2, the Tòa C
   classroom and floors, the Tòa B floors) are shared: players of the same room inside them see each other, and the server keeps their positions
   inside the level's bounds. Any other interior is private: the player is hidden from the room and sends no position.
 - **Wardrobe** (G5b, G12): **I** opens Tủ đồ (the second tab of the **Esc** menu). Closing it sends the look
@@ -130,8 +130,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   the old token is still accepted for one more login within 120 s (`ServerLogin.GRACE_SECONDS`, a reconnect whose new
   token was lost with the connection), then never again. A token expires 30 days after its last use, and every token of
   a session 90 days after the Google or dev login it started from (`SESSION_MAX_DAYS`). The Web build saves the token in
-  `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
-  screen (the connection screen says "Đang đăng nhập…" meanwhile); a refused token is forgotten and the login screen
+  `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next press
+  of the boot screen, straight back into the last room (the connection screen says "Đang đăng nhập…" meanwhile; the room
+  screen opens instead when that room is closed or none is remembered); a refused token is forgotten and the login screen
   opens without an error line. Desktop builds do not save it
   (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
   session on the server and on the device; **Đăng xuất mọi nơi** (Cài đặt → Quyền riêng tư, asked twice) deletes every
@@ -251,8 +252,9 @@ notes and NPC match checks.
 2. Serve `builds/web` on port 8060 (section 3, step 4) and open `http://localhost:8060/index.html?server=ws://127.0.0.1:9080`
    in a normal browser (Chrome, Safari, Edge). Use `localhost`, not `127.0.0.1`: only the registered origin works.
    The built-in browser of the Claude desktop app blocks Google's sign-in popup.
-3. Press **Bắt đầu**, then Google's **Đăng nhập bằng Google** button in the panel, and pick a Google account, UIT or not.
-   The room screen opens with the Google name filled in (empty if it is longer than 16 characters). The server stores
+3. Press anywhere on the boot screen ("Nhấn để bắt đầu"), then Google's **Đăng nhập bằng Google** button in the panel,
+   and pick a Google account, UIT or not. A new account gets the character creator with the Google name filled in (empty
+   if it is longer than 16 characters), then enters the room UIT; a known one gets the room screen. The server stores
    one `google:` account in SQLite.
 
 ## Known limits
@@ -412,8 +414,8 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
    create a private room: it shows "Phòng riêng" (no code).
 8. Match lobby (section 5, step 3): friends in the same room come first in the invite list, marked
    "Bạn bè · đang rảnh".
-9. Decline a request, then send one back at once from the declined side: it must wait 10 minutes. Send and cancel
-   4 times in a row: the fourth is blocked.
+9. Decline a request, then send one back at once from the declined side: it must wait 10 minutes. Send a request,
+   cancel it and send it again: the second one is refused for 2 minutes (`FriendRules.WITHDRAW_COOLDOWN`).
 
 ## 7. Blocking, reporting and the moderation CLI (PD-084)
 
@@ -492,8 +494,8 @@ Run both clients and the local server on protocol 30. An older build must prompt
 2. Đổi phòng, then **Vào phòng**: back in the room UIT; the private room closes at once (the server log shows it).
 3. **Esc → Cài đặt → Đăng xuất**: the button asks "Bấm lần nữa để thoát"; the second press returns to the title screen.
    No "Mất kết nối" screen shows.
-4. Remembered login needs the Web build (section 3): log in, reload the page, press **Bắt đầu**: the room screen opens
-   without the login screen. Press **Đăng xuất** on the room screen, reload, **Bắt đầu**: the login screen opens.
+4. Remembered login needs the Web build (section 3): log in, join a room, reload the page and press the boot screen: the
+   player is back in that room without the login screen. **Đăng xuất**, reload, press again: the login screen opens.
 
 ## 12. Discord account linking (PD-105)
 

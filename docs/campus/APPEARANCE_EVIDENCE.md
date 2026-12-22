@@ -42,7 +42,7 @@ panoramas outrank the older Việt Panorama tour for appearance.
 Not opened: the indoor scenes 08, 09, 12–18, 22, 23, 33, 36–39, 42–52.
 
 ## Tòa A
-Game: cream/white walls, louvred windows, green roof with round skylights over two octagonal wings.
+Game: light-blue walls with blue bands (`uit_building_toa_a_v02`, C-21), louvred windows, green roof with round skylights over two octagonal wings.
 
 | Fact | Value | Scene | Conf. |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Game: cream/white walls, louvred windows, green roof with round skylights over t
 | Library porch | light-blue walls, blue column, red mat, black railing | 11 | medium |
 
 ## Tòa B
-Game: white walls, green plinth, teal glass strips, galleries on the plaza side.
+Game: light-blue walls (`uit_building_b_v03`, C-22), green plinth, teal glass strips, galleries on the plaza side.
 
 | Fact | Value | Scene | Conf. |
 |---|---|---|---|
@@ -197,8 +197,8 @@ at 2:24–2:39. Counts, spacings and the hall's layout are game choices.
 
 | # | Building | Panoramas | Game | Conflict |
 |---|---|---|---|---|
-| 1 | Tòa A | light-blue walls, blue bands | cream/white | C-21 |
-| 2 | Tòa B | light-blue walls (mid blue at rear) | white | C-22 |
+| 1 | Tòa A | light-blue walls, blue bands | the same since the v02 repaint | C-21 (resolved) |
+| 2 | Tòa B | light-blue walls (mid blue at rear) | light blue on every side since v03 | C-22 (resolved) |
 | 3 | Tòa C | centre block 4 levels with fins and lattice, red parapet letters; no red roofs seen; left wing unpainted above | 3 storeys, red-orange roofs | C-23 |
 | 4 | Tòa D | stepped flat parapet, slab porch on round columns (identity inferred) | hipped blue roof, two-post porch | C-24 |
 | 5 | Tòa E | straight entrance stair; spiral stair not seen | white spiral stair at the SE end | C-25 |
