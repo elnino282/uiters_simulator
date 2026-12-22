@@ -110,6 +110,15 @@ export function guildPermissions(guildId, roles, memberRoleIds, isOwner = false)
 	return bits;
 }
 
+/** A member's permissions in a channel or category: Discord's order is @everyone, then its roles, then the member. */
+export function permissionsIn(base, overwrites, guildId, memberRoleIds, userId) {
+	const sum = (list, field) => list.reduce((bits, overwrite) => bits | BigInt(overwrite[field] ?? '0'), 0n);
+	return [[guildId], memberRoleIds, [userId]].reduce((bits, ids) => {
+		const own = overwrites.filter((overwrite) => ids.includes(overwrite.id));
+		return (bits & ~sum(own, 'deny')) | sum(own, 'allow');
+	}, base);
+}
+
 /** Highest role position among the member's roles (0 = only @everyone). */
 export function highestPosition(roles, memberRoleIds) {
 	let top = 0;

@@ -1,5 +1,5 @@
-// patch_note.mjs: the player-facing embed, refusing notes about code, the ledger (one note per SHA) and failures that
-// never leak the URL.
+// patch_note.mjs: the player-facing embed, refusing notes about code, the ledger (one note per SHA and per text, unknown
+// results), --check, --no-ping, --resend, and failures that never leak the URL.
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -105,7 +105,14 @@ describe('run', () => {
 		assert.equal(result.code, 1);
 		assert.match(result.out, /ERROR {4}patch note not sent: HTTP 401 code 50027/);
 		assert.ok(!result.out.includes('secretWebhookToken'), result.out);
-		assert.ok(!existsSync(ledgerPath));
+		assert.deepEqual(JSON.parse(readFileSync(ledgerPath, 'utf8')), { sent: {}, pending: {} }, 'a refused note can be sent again');
+	});
+
+	it('names the field Discord refused', async () => {
+		const ledgerPath = join(mkdtempSync(join(tmpdir(), 'uiters-ledger-')), 'ledger.json');
+		const errors = { embeds: { 0: { description: { _errors: [{ code: 'BASE_TYPE_MAX_LENGTH', message: 'Must be 4096 or fewer in length.' }] } } } };
+		const result = await note(['--version', 'v1', '--sha', SHA, '--notes', notesFile()], { fetchImpl: async () => response(400, { message: 'Invalid Form Body', code: 50035, errors }), ledgerPath });
+		assert.match(result.out, /HTTP 400 code 50035 Invalid Form Body \(embeds\.0\.description: Must be 4096 or fewer in length\.\)/);
 	});
 
 	it('rejects a malformed webhook URL without printing it', async () => {
@@ -209,5 +216,123 @@ describe('ping and publish', () => {
 		assert.deepEqual(JSON.parse(requests[0].init.body).allowed_mentions, { parse: [] });
 		assert.match(result.out, /WARNING {2}no ping: the ID of role role_ping_updates is not known/);
 		assert.match(result.out, /WARNING {2}patch note not published to following servers: DISCORD_BOT_TOKEN is not set/);
+	});
+});
+
+describe('sending twice', () => {
+	const ledger = () => join(mkdtempSync(join(tmpdir(), 'uiters-ledger-')), 'ledger.json');
+	const OTHER_SHA = 'b'.repeat(40);
+	const argv = (sha = SHA, text = NOTES, ...flags) => ['--version', 'v1', '--sha', sha, '--notes', notesFile(text), ...flags];
+	const counter = (answer = async () => response(200, { id: '999' })) => {
+		const sent = [];
+		return { sent, fetchImpl: async (url, init) => { sent.push(JSON.parse(init.body)); return answer(sent.length); } };
+	};
+
+	it('refuses a text it already posted under another SHA, unless --resend', async () => {
+		const { sent, fetchImpl } = counter();
+		const ledgerPath = ledger();
+		await note(argv(), { fetchImpl, ledgerPath });
+		const again = await note(argv(OTHER_SHA, `\n${NOTES}\n`), { fetchImpl, ledgerPath });
+		assert.equal(again.code, 1);
+		assert.match(again.out, /ERROR {4}patch note not sent: the same text was already posted for v1/);
+		assert.equal(sent.length, 1);
+		assert.equal((await note(argv(OTHER_SHA, '• Tin khác.'), { fetchImpl, ledgerPath })).code, 0);
+		assert.equal((await note(argv(OTHER_SHA, NOTES, '--resend'), { fetchImpl, ledgerPath })).code, 0);
+		assert.equal(sent.length, 3);
+	});
+
+	it('loads a ledger from before the text hash', async () => {
+		const { sent, fetchImpl } = counter();
+		const ledgerPath = ledger();
+		writeFileSync(ledgerPath, JSON.stringify({ sent: { [SHA]: { version: 'v0', message_id: '1', at: '2026-12-01T00:00:00.000Z' } } }));
+		assert.match((await note(argv(), { fetchImpl, ledgerPath })).out, /SKIP {5}patch note for aaaaaaa was already sent \(v0\)/);
+		assert.equal((await note(argv(OTHER_SHA), { fetchImpl, ledgerPath })).code, 0);
+		assert.equal(sent.length, 1);
+		assert.deepEqual(Object.keys(JSON.parse(readFileSync(ledgerPath, 'utf8')).sent), [SHA, OTHER_SHA]);
+	});
+
+	for (const [name, answer] of [
+		['a timeout', async () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError'); }],
+		['a dropped connection', async () => { throw new TypeError('fetch failed'); }],
+		['a 502', async () => response(502, {})],
+	]) {
+		it(`calls ${name} an unknown result and does not post again without --resend`, async () => {
+			const { sent, fetchImpl } = counter((call) => (call === 1 ? answer() : response(200, { id: '999' })));
+			const ledgerPath = ledger();
+			const first = await note(argv(), { fetchImpl, ledgerPath });
+			assert.equal(first.code, 1);
+			assert.match(first.out, /ERROR {4}patch note result UNKNOWN: .*Check #changelog first/);
+			assert.ok(!first.out.includes('not sent'), first.out);
+			for (const sha of [SHA, OTHER_SHA]) {
+				const rerun = await note(argv(sha), { fetchImpl, ledgerPath });
+				assert.equal(rerun.code, 1);
+				assert.match(rerun.out, /an earlier attempt has an unknown result: check #changelog/);
+			}
+			assert.equal(sent.length, 1);
+			assert.equal((await note(argv(SHA, NOTES, '--resend'), { fetchImpl, ledgerPath })).code, 0);
+			assert.equal(sent.length, 2);
+			const saved = JSON.parse(readFileSync(ledgerPath, 'utf8'));
+			assert.deepEqual(saved.pending, {});
+			assert.equal(saved.sent[SHA].message_id, '999');
+		});
+	}
+
+	it('sends nothing when the ledger cannot be written or read', async () => {
+		const { sent, fetchImpl } = counter();
+		const dir = mkdtempSync(join(tmpdir(), 'uiters-ledger-'));
+		writeFileSync(join(dir, 'file'), '');
+		const unwritable = await note(argv(), { fetchImpl, ledgerPath: join(dir, 'file', 'ledger.json') });
+		assert.equal(unwritable.code, 1);
+		assert.match(unwritable.out, /patch note not sent: the ledger .* cannot be written/);
+		writeFileSync(join(dir, 'broken.json'), '{');
+		const unreadable = await note(argv(), { fetchImpl, ledgerPath: join(dir, 'broken.json') });
+		assert.equal(unreadable.code, 1);
+		assert.match(unreadable.out, /patch note not sent: the ledger .* cannot be used/);
+		assert.equal(sent.length, 0);
+	});
+
+	it('--no-ping posts without the role mention', async () => {
+		const { sent, fetchImpl } = counter();
+		const result = await note(argv(SHA, NOTES, '--no-ping'), { fetchImpl, ledgerPath: ledger(), config: FULL });
+		assert.equal(result.code, 0, result.out);
+		assert.deepEqual(sent[0].allowed_mentions, { parse: [] });
+		assert.equal(sent[0].content, undefined);
+		assert.ok(!/mentioned|no ping/.test(result.out), result.out);
+	});
+});
+
+describe('--check', () => {
+	const fresh = () => join(mkdtempSync(join(tmpdir(), 'uiters-ledger-')), 'sub', 'ledger.json');
+	const never = () => assert.fail('--check sent a request');
+	const check = (options = {}, notes = NOTES, extra = []) => note(['--check', '--version', 'v1', '--sha', SHA, '--notes', notesFile(notes), ...extra], { fetchImpl: never, ledgerPath: fresh(), ...options });
+
+	it('passes, posts nothing and leaves no ledger behind', async () => {
+		const ledgerPath = fresh();
+		const result = await check({ ledgerPath });
+		assert.equal(result.code, 0, result.out);
+		assert.match(result.out, /INFO {5}patch note check passed for v1: nothing sent/);
+		assert.ok(!existsSync(ledgerPath) && !existsSync(`${ledgerPath}.tmp`));
+	});
+
+	it('fails on every problem of a real run, and on a missing webhook', async () => {
+		const failed = async (result, pattern) => {
+			const { code, out } = await result;
+			assert.equal(code, 1, out);
+			assert.match(out, pattern);
+		};
+		await failed(check({ env: {} }), /ERROR {4}patch note check failed: DISCORD_PATCH_WEBHOOK_URL is not set/);
+		await failed(check({ env: { DISCORD_PATCH_WEBHOOK_URL: 'https://example.com/x' } }), /check failed: DISCORD_PATCH_WEBHOOK_URL is not a Discord webhook URL/);
+		await failed(check({}, '• Sửa (#288)'), /check failed: the notes mention a pull request number/);
+		await failed(check({}, 'x'.repeat(5000)), /check failed: the notes are too long/);
+		await failed(note(['--check', '--version', 'v1', '--sha', SHA, '--notes', '/nonexistent/notes.md'], { fetchImpl: never }), /check failed: cannot read/);
+		await failed(note(['--check', '--version', 'v1', '--sha', SHA], { fetchImpl: never }), /check failed: no --notes/);
+		await failed(note(['--check', '--version', 'v1', '--sha', 'abc', '--notes', notesFile()], { fetchImpl: never }), /usage:/);
+		await failed(note(['--check', '--sha', SHA, '--notes', notesFile()], { fetchImpl: never }), /usage:/);
+		const dir = mkdtempSync(join(tmpdir(), 'uiters-ledger-'));
+		writeFileSync(join(dir, 'file'), '');
+		await failed(check({ ledgerPath: join(dir, 'file', 'ledger.json') }), /check failed: the ledger .* cannot be used/);
+		const ledgerPath = join(dir, 'ledger.json');
+		await note(['--version', 'v0', '--sha', 'c'.repeat(40), '--notes', notesFile()], { fetchImpl: async () => response(200, { id: '1' }), ledgerPath });
+		await failed(check({ ledgerPath }), /check failed: the same text was already posted for v0/);
 	});
 });

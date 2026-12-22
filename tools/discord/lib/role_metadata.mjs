@@ -14,9 +14,10 @@ export const METADATA_TYPE = Object.freeze({
 	BOOLEAN_NOT_EQUAL: 8,
 });
 
+// `year` is compared with "equal": the roles are the exact years, and "at least" would give a year-4 player all four.
 export const ROLE_METADATA = Object.freeze([
-	{ key: 'year', name: 'School year', description: 'UITERS school year (1-4) at least', type: METADATA_TYPE.INTEGER_GREATER_THAN_OR_EQUAL,
-		name_localizations: { vi: 'Năm học' }, description_localizations: { vi: 'Năm học trong UITERS (1-4) từ' } },
+	{ key: 'year', name: 'School year', description: 'UITERS school year (1-4), exactly', type: METADATA_TYPE.INTEGER_EQUAL,
+		name_localizations: { vi: 'Năm học' }, description_localizations: { vi: 'Đúng năm học trong UITERS (1-4)' } },
 	{ key: 'graduated', name: 'Graduated', description: 'Graduated in UITERS (800 ĐRL)', type: METADATA_TYPE.BOOLEAN_EQUAL,
 		name_localizations: { vi: 'Tốt nghiệp' }, description_localizations: { vi: 'Đã tốt nghiệp trong UITERS (800 ĐRL)' } },
 	{ key: 'drl', name: 'ĐRL', description: 'Training points (ĐRL) at least', type: METADATA_TYPE.INTEGER_GREATER_THAN_OR_EQUAL,

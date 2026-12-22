@@ -1,13 +1,15 @@
 // The planner: (config, server state, saved IDs) → findings and the CREATE actions to run, in dependency order.
 // Pure: no network, no files. It never plans a change to something that exists: those become PROPOSE findings. The one
 // exception is the bot's own seed message, which --apply-messages edits when its text differs from config (UPDATE).
+// An existing item is compared with config (lib/drift.mjs); a difference that its "accepted" note covers is a SKIP.
 //
 // Matching, for every role, category and channel: (1) an "id" pinned in config, (2) the ID an earlier apply saved,
 // (3) the name (NFC, case-insensitive) with the right type and category. Exactly one fit → SKIP; none → CREATE;
 // anything else (wrong type, other category, several fits) → CONFLICT, and whatever depends on it is not created.
 import { AUTOMOD_CAPS, LIMITS, TYPES, WEEKDAYS } from './config.mjs';
+import { automodDrift, dangerousOf, norm, onboardingDrift, overwriteDrift, roleDrift } from './drift.mjs';
 import { embedOf, mentionedKeys, sameEmbed } from './messages.mjs';
-import { DANGEROUS, NEEDED, P, bitsOf, everyoneCan, guildPermissions, has, highestPosition, namesOf } from './permissions.mjs';
+import { NEEDED, P, bitsOf, everyoneCan, guildPermissions, has, highestPosition, namesOf, permissionsIn } from './permissions.mjs';
 import { nextWeekly } from './time.mjs';
 
 const TRIGGER_TYPES = { keyword: 1, spam: 3, keyword_preset: 4, mention_spam: 5 };
@@ -15,8 +17,6 @@ const PRESET_TYPES = { profanity: 1, sexual_content: 2, slurs: 3 };
 const ACCEPT = { text: [0, 5], announcement: [5, 0], forum: [15], voice: [2] };
 const TYPE_NAMES = { 0: 'text', 2: 'voice', 4: 'category', 5: 'announcement', 13: 'stage', 15: 'forum', 16: 'media' };
 const DISCORD_EPOCH = 1420070400000n;
-
-export const norm = (value) => String(value ?? '').normalize('NFC').trim().toLowerCase();
 
 /**
  * @param config   validated config.json
@@ -67,10 +67,23 @@ export function buildPlan(config, state, saved, options = {}) {
 	const describeChannel = (channel) => `#${channel.name} (${TYPE_NAMES[channel.type] ?? `type ${channel.type}`})`;
 	const channelName = (id) => state.channels.find((channel) => channel.id === id)?.name ?? null;
 
+	// One PROPOSE per difference of an existing item, or a SKIP when config's "accepted" note covers it.
+	const report = (item, label, drifts) => {
+		for (const { aspect, text } of drifts) {
+			const reason = item.accepted?.[aspect];
+			if (reason) note('SKIP', `${label}: ${text}; accepted: ${reason}`);
+			else note('PROPOSE', `${label}: ${text}`);
+		}
+	};
+	const pinned = (item, label, existing) => {
+		if (!item.id) note('PROPOSE', `${label}: pin "id": "${existing.id}" for ${item.key} in config.json, so that a rename in Discord cannot make --apply create a second one`);
+	};
+
 	// ---- Roles -----------------------------------------------------------------------------------------------------
 	const selfAssignable = new Set();
 	for (const prompt of config.onboarding?.prompts ?? []) for (const option of prompt.options) for (const key of option.roles ?? []) selfAssignable.add(key);
 	let roleCount = state.roles.length;
+	const knownRoles = new Set([guildId, ...botRoles]);
 	for (const role of config.roles ?? []) {
 		const label = `role ${role.name}`;
 		const found = matchOne(role, state.roles, savedIds, (candidate) => norm(candidate.name) === norm(role.name));
@@ -81,23 +94,28 @@ export function buildPlan(config, state, saved, options = {}) {
 		}
 		if (found.item) {
 			const existing = found.item;
-			if (existing.managed) {
+			knownRoles.add(existing.id);
+			// Discord marks a role managed once it has a Links requirement, which is what a linked role is for.
+			const linked = role.group === 'linked' && 'guild_connections' in (existing.tags ?? {});
+			if (existing.managed && !linked) {
 				note('CONFLICT', `${label}: "${existing.name}" is managed by an integration`);
-				refs.set(role.key, { status: 'blocked', why: 'managed role' });
+				refs.set(role.key, { status: 'blocked', why: 'managed role', id: existing.id });
 				continue;
 			}
-			const dangerous = DANGEROUS.filter((name) => (BigInt(existing.permissions) & P[name]) === P[name]);
+			const dangerous = dangerousOf(existing);
 			if (selfAssignable.has(role.key) && dangerous.length) {
 				note('CONFLICT', `${label}: has ${dangerous.join(', ')}, so onboarding will not offer it (remove those permissions by hand)`);
-				refs.set(role.key, { status: 'blocked', why: 'role has permissions' });
+				refs.set(role.key, { status: 'blocked', why: 'role has permissions', id: existing.id });
 				continue;
 			}
 			if (selfAssignable.has(role.key) && existing.position >= botTop) {
 				note('CONFLICT', `${label}: sits above the bot's highest role, so onboarding cannot hand it out (drag the bot role above it)`);
-				refs.set(role.key, { status: 'blocked', why: 'above the bot' });
+				refs.set(role.key, { status: 'blocked', why: 'above the bot', id: existing.id });
 				continue;
 			}
 			note('SKIP', `${label} exists (${existing.id})`);
+			pinned(role, label, existing);
+			report(role, label, roleDrift(role, existing));
 			refs.set(role.key, { status: 'existing', id: existing.id });
 			continue;
 		}
@@ -122,6 +140,18 @@ export function buildPlan(config, state, saved, options = {}) {
 		actions.push({ key: role.key, gate: 'apply', label, method: 'post', route: () => `/guilds/${guildId}/roles`, body: () => body, records: true });
 	}
 
+	const everyoneRole = state.roles.find((role) => role.id === guildId);
+	if (everyoneRole && dangerousOf(everyoneRole).length) note('PROPOSE', `role @everyone: has ${dangerousOf(everyoneRole).join(', ')}: remove (Server Settings → Roles → Default Permissions)`);
+	for (const role of state.roles) {
+		if (knownRoles.has(role.id) || !dangerousOf(role).length) continue;
+		if (role.managed) {
+			// Another bot's role: config cannot hold it, and an admin chose its permissions when adding the bot.
+			if (dangerousOf(role).includes('ADMINISTRATOR')) note('PROPOSE', `role "${role.name}" (${role.id}) belongs to an integration and has ADMINISTRATOR: give it only the permissions it needs (Server Settings → Roles), or remove the integration (Server Settings → Integrations)`);
+			continue;
+		}
+		note('PROPOSE', `role "${role.name}" (${role.id}) is not in config and has ${dangerousOf(role).join(', ')}: remove them, or add the role to config.json (Server Settings → Roles)`);
+	}
+
 	// ---- Overwrites -------------------------------------------------------------------------------------------------
 	// Config overwrites → API overwrites, resolved at apply time. Returns { problem } when a target is unusable or a bit
 	// cannot be set by the bot (Discord: only permissions the bot has in the guild can be allowed or denied).
@@ -142,8 +172,18 @@ export function buildPlan(config, state, saved, options = {}) {
 		}
 		return {
 			everyone: (list ?? []).find((o) => o.target === '@everyone'),
+			bits: targets.reduce((bits, t) => bits | t.allow | t.deny, 0n),
 			build: (ids) => targets.map((t) => ({ id: t.id(ids), type: t.type, allow: String(t.allow), deny: String(t.deny) })),
 		};
+	};
+	// `reported`: the "@everyone can see it" PROPOSE was printed, so View Channel is not repeated.
+	const permissionDrift = (list, raw, reported = false) => overwriteDrift(
+		reported ? (list ?? []).map((o) => (o.target === '@everyone' ? { ...o, deny: o.deny.filter((name) => name !== 'VIEW_CHANNEL') } : o)) : list,
+		raw ?? [],
+		{ guildId, everyonePerms, bot: { ids: [state.botUser.id, ...botRoles] }, roles: state.roles, roleId: (key) => refs.get(key)?.id ?? null },
+	);
+	const reportPermissions = (label, drift, where) => {
+		if (drift.length) note('PROPOSE', `${label} permissions: ${drift.join('; ')} (${where} → Permissions)`);
 	};
 	const isPrivateRaw = (overwrites) => !everyoneCan(guildId, everyonePerms, overwrites, ['VIEW_CHANNEL']);
 
@@ -161,7 +201,13 @@ export function buildPlan(config, state, saved, options = {}) {
 			const isPublic = category.private && !isPrivateRaw(found.item.permission_overwrites);
 			if (isPublic) note('PROPOSE', `${label} exists but @everyone can see it: deny View Channel for @everyone by hand (private channels inside will not be created until then)`);
 			note('SKIP', `${label} exists (${found.item.id})`);
-			parent = { status: 'existing', id: found.item.id, raw: found.item.permission_overwrites ?? [], isPublic };
+			pinned(category, label, found.item);
+			report(category, label, nameDrift(category, found.item, 'Edit Category → Overview'));
+			reportPermissions(label, permissionDrift(category.overwrites, found.item.permission_overwrites, isPublic), 'Edit Category');
+			const raw = found.item.permission_overwrites ?? [];
+			// Whether a channel that copies these permissions would not get what config says.
+			const differs = category.overwrites ? permissionDrift(category.overwrites, raw).length > 0 : raw.length > 0;
+			parent = { status: 'existing', id: found.item.id, raw, isPublic, differs };
 		} else if (lacks('channels', label)) {
 			parent = { status: 'blocked', why: 'no permission' };
 		} else {
@@ -208,25 +254,32 @@ export function buildPlan(config, state, saved, options = {}) {
 				const existing = found.item;
 				if (!ACCEPT[channel.type].includes(existing.type)) {
 					note('CONFLICT', `${chLabel}: ${describeChannel(existing)} exists with another type`);
-					refs.set(channel.key, { status: 'blocked', why: 'type' });
+					refs.set(channel.key, { status: 'blocked', why: 'type', id: existing.id });
 					continue;
 				}
 				const expectedParent = parent.status === 'existing' ? parent.id : null;
 				if (parent.status !== 'existing' || existing.parent_id !== expectedParent) {
 					const where = existing.parent_id ? `category ${channelName(existing.parent_id) ?? existing.parent_id}` : 'no category';
 					note('CONFLICT', `${chLabel}: #${existing.name} exists under ${where}, config wants ${category.name} (move it by hand, or pin its "id" in config)`);
-					refs.set(channel.key, { status: 'blocked', why: 'category' });
+					refs.set(channel.key, { status: 'blocked', why: 'category', id: existing.id });
 					continue;
 				}
 				const isPublic = Boolean(channel.private) && !isPrivateRaw(existing.permission_overwrites);
 				if (isPublic) note('PROPOSE', `${chLabel} exists but @everyone can see it: make it private by hand`);
-				if (channel.type === 'announcement' && existing.type === 0 && news) note('PROPOSE', `${chLabel} exists as a text channel: convert it to an announcement channel by hand if wanted`);
+				const drifts = nameDrift(channel, existing, 'Edit Channel → Overview');
+				if (channel.type === 'announcement' && existing.type === 0 && news) drifts.push({ aspect: 'type', text: 'exists as a text channel: convert it to an announcement channel (Edit Channel → Overview)' });
+				if (channel.topic && String(existing.topic ?? '').trim() !== channel.topic.trim()) {
+					drifts.push({ aspect: 'topic', text: `the ${channel.type === 'forum' ? 'post guidelines are' : 'topic is'} ${existing.topic ? 'different' : 'empty'}, config has "${channel.topic}" (Edit Channel → Overview)` });
+				}
 				if (channel.type === 'forum') {
 					const have = new Set((existing.available_tags ?? []).map((tag) => norm(tag.name)));
 					const missingTags = (channel.tags ?? []).filter((tag) => !have.has(norm(tag)));
-					if (missingTags.length) note('PROPOSE', `forum #${existing.name}: add tags ${missingTags.join(', ')} (${(existing.available_tags ?? []).length}/${LIMITS.forumTags} used) by hand`);
+					if (missingTags.length) drifts.push({ aspect: 'tags', text: `add tags ${missingTags.join(', ')} (${(existing.available_tags ?? []).length}/${LIMITS.forumTags} used) by hand` });
 				}
 				note('SKIP', `${chLabel} exists (${existing.id})`);
+				pinned(channel, chLabel, existing);
+				report(channel, chLabel, drifts);
+				reportPermissions(chLabel, permissionDrift(channel.overwrites ?? category.overwrites, existing.permission_overwrites, isPublic), 'Edit Channel');
 				refs.set(channel.key, { status: 'existing', id: existing.id, isPublic, raw: existing.permission_overwrites ?? [] });
 				plannedChannels.set(channel.key, { raw: existing.permission_overwrites ?? [] });
 				continue;
@@ -247,10 +300,11 @@ export function buildPlan(config, state, saved, options = {}) {
 			else if (parent.status === 'new') overwrites = parent.overwrites;
 			else {
 				rawCopy = parent.raw.map(({ id, type, allow, deny }) => ({ id, type, allow, deny }));
-				const missing = namesOf(rawCopy.reduce((bits, o) => bits | BigInt(o.allow) | BigInt(o.deny), 0n) & ~botPerms);
+				const bits = rawCopy.reduce((sum, o) => sum | BigInt(o.allow) | BigInt(o.deny), 0n);
+				const missing = namesOf(bits & ~botPerms);
 				overwrites = missing.length && !has(botPerms, 'ADMINISTRATOR')
 					? { problem: `the category's permissions include ${missing.join(', ')}, which the bot does not hold` }
-					: { build: () => rawCopy };
+					: { bits, build: () => rawCopy };
 			}
 			if (overwrites.problem) {
 				note('CONFLICT', `${chLabel}: ${overwrites.problem}`);
@@ -270,7 +324,16 @@ export function buildPlan(config, state, saved, options = {}) {
 				refs.set(channel.key, { status: 'blocked', why: 'limit' });
 				continue;
 			}
-			note('CREATE', `${wanted === channel.type ? chLabel : `text #${channel.name}`} in ${category.name}${channel.private ? ' (private)' : ''}`);
+			const effective = rawCopy ?? everyoneOverwrite(channel.overwrites ?? category.overwrites ?? [], guildId);
+			const access = !everyoneCan(guildId, everyonePerms, effective, ['VIEW_CHANNEL']) ? 'hidden from @everyone'
+				: everyoneCan(guildId, everyonePerms, effective, ['SEND_MESSAGES']) ? '@everyone can send' : '@everyone can read, not send';
+			const copied = rawCopy && parent.differs ? `; WARNING: it copies the live permissions of ${category.name}, which differ from config: fix the category first` : '';
+			// Discord documents that a channel edit may set only bits the bot has in the guild or the parent, and does not say
+			// whether creating a channel follows the category too.
+			const parentRaw = parent.raw ?? configOverwrites(category.overwrites, { '@everyone': guildId, '@bot': state.botUser.id });
+			const lacking = has(botPerms, 'ADMINISTRATOR') ? [] : namesOf(overwrites.bits & ~permissionsIn(botPerms, parentRaw, guildId, botRoles, state.botUser.id));
+			const refusable = lacking.length ? `; WARNING: Discord may refuse it, because the bot lacks ${lacking.join(', ')} in ${category.name}: if it does, create the channel by hand` : '';
+			note('CREATE', `${wanted === channel.type ? chLabel : `text #${channel.name}`} in ${category.name}${channel.private ? ' (private)' : ''}: ${access}${copied}${refusable}`);
 			refs.set(channel.key, { status: 'new' });
 			plannedChannels.set(channel.key, { config: channel.overwrites ?? (parent.status === 'new' ? category.overwrites : null), raw: rawCopy });
 			const type = TYPES[wanted];
@@ -368,7 +431,14 @@ export function buildPlan(config, state, saved, options = {}) {
 			note('WARNING', 'onboarding needs a Community server: not written (proposal saved)');
 		} else if (existing && (existing.enabled || (existing.prompts ?? []).length || (existing.default_channel_ids ?? []).length)) {
 			note('SKIP', `onboarding is already set up (${(existing.prompts ?? []).length} questions${existing.enabled ? ', enabled' : ''}): not changed`);
-			note('PROPOSE', 'onboarding: compare with reports/onboarding-proposal.json and change it by hand if wanted');
+			report(config.onboarding, 'onboarding', onboardingDrift(config.onboarding, existing, refs, {
+				roleName: (id) => state.roles.find((role) => role.id === id)?.name ?? id,
+				channelName: (id) => {
+					const live = state.channels.find((channel) => channel.id === id);
+					return !live ? id : live.type === 4 ? `category ${live.name}` : `#${live.name}`;
+				},
+				configName: (key) => (config.roles ?? []).find((role) => role.key === key)?.name ?? `#${configChannelName(config, key)}`,
+			}));
 		} else if (saved.onboarding_written) {
 			note('SKIP', 'onboarding was written by an earlier apply');
 		} else if (!lacks('onboarding', 'onboarding')) {
@@ -389,8 +459,8 @@ export function buildPlan(config, state, saved, options = {}) {
 				body: (ids) => proposal.build(ids, defaults),
 			});
 		}
-		manual.push('Rules Screening (Discord has no public API for it): Server Settings → Access → Server Rules: turn it on and add the rules from config.json messages.msg_rules, one per line, pasted (not typed through a Vietnamese input method).');
-		manual.push('Onboarding: review the questions in Server Settings → Onboarding, then switch it on (this tool leaves it off).');
+		if (!features.has('MEMBER_VERIFICATION_GATE_ENABLED')) manual.push('Rules Screening (Discord has no public API for it): Server Settings → Access → Server Rules: turn it on and add the rules from config.json messages.msg_rules, one per line, pasted (not typed through a Vietnamese input method).');
+		if (!existing?.enabled) manual.push('Onboarding: review the questions in Server Settings → Onboarding, then switch it on (this tool leaves it off).');
 	}
 
 	// ---- AutoMod -----------------------------------------------------------------------------------------------------
@@ -402,13 +472,19 @@ export function buildPlan(config, state, saved, options = {}) {
 	for (const rule of config.automod ?? []) {
 		const label = `automod "${rule.name}"`;
 		if ('automod' in (state.unavailable ?? {})) continue;
+		// Where Discord allows one rule of a trigger, that rule is the one to compare, whatever its name.
+		const existing = (state.automod ?? []).find((r) => r.name === rule.name)
+			?? (AUTOMOD_CAPS[rule.trigger] === 1 ? (state.automod ?? []).find((r) => r.trigger_type === TRIGGER_TYPES[rule.trigger]) : undefined);
 		if (rule.create === false) {
 			note('SKIP', `${label}: off in config`);
+			if (existing?.enabled) report(rule, label, [{ aspect: 'enabled', text: `config keeps it off, but the server's ${rule.trigger} rule "${existing.name}" is on: switch it off, or accept it in config (Server Settings → AutoMod)` }]);
 			continue;
 		}
-		const existing = (state.automod ?? []).find((r) => r.name === rule.name);
 		if (existing) {
-			note('SKIP', `${label} exists (${existing.id}); existing AutoMod rules are never changed`);
+			const named = existing.name === rule.name ? `exists (${existing.id})` : `Discord allows 1 ${rule.trigger} rule and "${existing.name}" is it (${existing.id})`;
+			note('SKIP', `${label}${existing.name === rule.name ? ' ' : ': '}${named}; existing AutoMod rules are never changed`);
+			const alertRef = refs.get(rule.alert_channel);
+			report(rule, label, automodDrift(rule, existing, { alertId: alertRef?.id, alertName: configChannelName(config, rule.alert_channel) }));
 			continue;
 		}
 		const used = usedSlots[rule.trigger] ?? [];
@@ -425,7 +501,7 @@ export function buildPlan(config, state, saved, options = {}) {
 		const exemptRoles = (rule.exempt_roles ?? []).filter((key) => refs.get(key)?.status !== 'blocked');
 		const exemptChannels = (rule.exempt_channels ?? []).filter((key) => refs.get(key)?.status !== 'blocked');
 		(usedSlots[rule.trigger] ??= []).push(rule.name);
-		note('CREATE', `${label} (${rule.trigger}): block the message and alert #${configChannelName(config, rule.alert_channel)}; no timeout, kick or ban`);
+		note('CREATE', `${label} (${rule.trigger}): ${rule.block === false ? 'only' : 'block the message and'} alert #${configChannelName(config, rule.alert_channel)}; no timeout, kick or ban`);
 		actions.push({
 			key: rule.key, gate: 'apply', label, method: 'post',
 			route: () => `/guilds/${guildId}/auto-moderation/rules`,
@@ -500,11 +576,12 @@ export function buildPlan(config, state, saved, options = {}) {
 	{
 		const wantNick = config.branding.name;
 		const nick = state.botMember.nick ?? null;
-		const avatarOurs = saved.branding_avatar && state.botMember.avatar === saved.branding_avatar;
+		// With no record of what was uploaded (a new checkout), an avatar that is there is taken as ours.
+		const avatarOurs = state.botMember.avatar && (!saved.branding_avatar || state.botMember.avatar === saved.branding_avatar);
 		const body = {};
 		if (nick !== wantNick) body.nick = wantNick;
 		if (!avatarOurs) body.avatar = true;
-		if (!Object.keys(body).length) note('SKIP', `bot server profile: already "${wantNick}" with the Đậu Đậu avatar`);
+		if (!Object.keys(body).length) note('SKIP', `bot server profile: already "${wantNick}" with a server avatar`);
 		else if (!lacks('branding', 'bot server profile')) {
 			const changes = [];
 			if (body.nick) changes.push(`nickname "${nick ?? state.botUser.username}" → "${wantNick}"`);
@@ -527,14 +604,28 @@ export function buildPlan(config, state, saved, options = {}) {
 		if (ref.status === 'existing' && current === ref.id) continue;
 		note('PROPOSE', `server setting ${field.replace(/_/g, ' ')}: #${configChannelName(config, key)}${current ? ` (now #${channelName(current) ?? current})` : ''}; change it in Server Settings`);
 	}
-	manual.push('Give the management roles their permissions by hand (this tool creates every role with none): Moderator → Manage Messages, Moderate Members, Manage Threads; Developer and Founder as you decide. Keep the bot role above every role it should hand out.');
-	manual.push('Server icon and the Developer Portal app icon: upload the Đậu Đậu avatar by hand if wanted.');
+	const powerless = (config.roles ?? []).filter((role) => {
+		if (role.group !== 'management' || role.accepted?.no_permissions) return false;
+		const live = state.roles.find((candidate) => candidate.id === refs.get(role.key)?.id);
+		return !live || BigInt(live.permissions) === 0n;
+	});
+	if (powerless.length) manual.push(`Give the management roles their permissions by hand (this tool creates every role with none; none yet: ${powerless.map((role) => role.name).join(', ')}): Moderator → Manage Messages, Moderate Members, Manage Threads; Developer and Founder as you decide. Keep the bot role above every role it should hand out.`);
+	if (!state.guild.icon) manual.push('Server icon and the Developer Portal app icon: upload the Đậu Đậu avatar by hand if wanted.');
 	const existingIds = new Map([...refs].filter(([, ref]) => ref.status === 'existing').map(([key, ref]) => [key, ref.id]));
 	return { findings, actions, manual, onboardingProposal, existingIds };
 }
 
+/** Config overwrites of the targets in `ids` (target → live ID), in the API's shape. */
+function configOverwrites(list, ids) {
+	return (list ?? []).filter((o) => o.target in ids).map((o) => ({ id: ids[o.target], allow: String(bitsOf(o.allow)), deny: String(bitsOf(o.deny)) }));
+}
+
 function everyoneOverwrite(list, guildId) {
-	return list.filter((o) => o.target === '@everyone').map((o) => ({ id: guildId, allow: String(bitsOf(o.allow)), deny: String(bitsOf(o.deny)) }));
+	return configOverwrites(list, { '@everyone': guildId });
+}
+
+function nameDrift(item, existing, where) {
+	return norm(existing.name) === norm(item.name) ? [] : [{ aspect: 'name', text: `is named "${existing.name}": rename it, or change config (${where})` }];
 }
 
 function isPrivateConfig(list) {
@@ -627,7 +718,7 @@ function onboardingFromConfig(config, refs) {
 
 function automodBody(rule, ids, exemptRoles, exemptChannels) {
 	const actions = [];
-	actions.push({ type: 1, metadata: rule.block_message ? { custom_message: rule.block_message } : {} });
+	if (rule.block !== false) actions.push({ type: 1, metadata: rule.block_message ? { custom_message: rule.block_message } : {} });
 	actions.push({ type: 2, metadata: { channel_id: ids.get(rule.alert_channel) } });
 	const metadata = {};
 	if (rule.trigger === 'keyword') {

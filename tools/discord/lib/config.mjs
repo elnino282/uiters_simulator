@@ -40,6 +40,15 @@ export const LIMITS = Object.freeze({
 });
 // Discord's per-guild cap on each AutoMod trigger type.
 export const AUTOMOD_CAPS = Object.freeze({ keyword: 6, spam: 1, keyword_preset: 1, mention_spam: 1 });
+// The differences from the server an item's "accepted" note ({ "<aspect>": "why" }) may cover. Permissions are not among
+// them: a wanted permission is written in config itself (overwrites, "administrator").
+export const ACCEPTABLE = Object.freeze({
+	role: ['name', 'color', 'hoist', 'links', 'no_permissions'],
+	category: ['name'],
+	channel: ['name', 'type', 'topic', 'tags'],
+	automod: ['enabled', 'block', 'alert', 'actions', 'mention_limit', 'raid_protection', 'filter'],
+	onboarding: ['mode', 'questions', 'default_channels', 'extra_default_channels'],
+});
 
 /** Returns a list of problems (empty when the config is usable). */
 export function validateConfig(config) {
@@ -52,6 +61,12 @@ export function validateConfig(config) {
 	};
 	const permissionList = (list, where) => {
 		for (const name of list ?? []) if (!(name in P)) errors.push(`${where}: unknown permission ${name}`);
+	};
+	const accepted = (item, kind, where) => {
+		for (const [aspect, reason] of Object.entries(item.accepted ?? {})) {
+			if (!ACCEPTABLE[kind].includes(aspect)) errors.push(`${where}: "accepted" cannot cover "${aspect}" (${ACCEPTABLE[kind].join(', ')})`);
+			if (typeof reason !== 'string' || !reason.trim()) errors.push(`${where}: "accepted" ${aspect} needs a reason`);
+		}
 	};
 
 	const branding = config.branding ?? {};
@@ -68,6 +83,9 @@ export function validateConfig(config) {
 		if (roleNames.has(folded)) errors.push(`role ${role.key}: name "${role.name}" is used twice`);
 		roleNames.add(folded);
 		if (role.color !== undefined && !COLOR.test(role.color)) errors.push(`role ${role.key}: color must be #rrggbb`);
+		accepted(role, 'role', `role ${role.key}`);
+		if (role.group === 'linked' && !role.condition) errors.push(`role ${role.key}: a linked role needs its "condition" (what an admin sets in the role's Links tab)`);
+		if (role.administrator !== undefined && (typeof role.administrator !== 'boolean' || role.group !== 'management')) errors.push(`role ${role.key}: "administrator" is true or false, on a management role`);
 		if (role.permissions !== undefined && role.permissions !== '0') {
 			const bits = BigInt(role.permissions);
 			const dangerous = DANGEROUS.filter((name) => (bits & P[name]) === P[name]);
@@ -89,6 +107,7 @@ export function validateConfig(config) {
 		claim(category.key, 'category', `category ${category.name}`);
 		if (!category.name || category.name.length > 100) errors.push(`category ${category.key}: name must be 1–100 characters`);
 		overwrites(category.overwrites, `category ${category.key}`);
+		accepted(category, 'category', `category ${category.key}`);
 		if (category.private && !isPrivate(category.overwrites)) errors.push(`category ${category.key}: private but @everyone is not denied VIEW_CHANNEL`);
 		if ((category.channels ?? []).length > LIMITS.perCategory) errors.push(`category ${category.key}: more than ${LIMITS.perCategory} channels`);
 		for (const channel of category.channels ?? []) {
@@ -98,6 +117,7 @@ export function validateConfig(config) {
 			if (channel.type === 'voice' && (!channel.name || channel.name.length > 100)) errors.push(`channel ${channel.key}: name must be 1–100 characters`);
 			if ((channel.topic ?? '').length > LIMITS.topic) errors.push(`channel ${channel.key}: topic over ${LIMITS.topic} characters`);
 			overwrites(channel.overwrites, `channel ${channel.key}`);
+			accepted(channel, 'channel', `channel ${channel.key}`);
 			const effective = channel.overwrites ?? category.overwrites;
 			if (channel.private && !isPrivate(effective)) errors.push(`channel ${channel.key}: private but @everyone is not denied VIEW_CHANNEL`);
 			if (channel.type === 'forum') {
@@ -120,6 +140,7 @@ export function validateConfig(config) {
 	const channelKind = (key) => keys.get(key) === 'channel';
 	const onboarding = config.onboarding;
 	if (onboarding) {
+		accepted(onboarding, 'onboarding', 'onboarding');
 		if (![0, 1].includes(onboarding.mode)) errors.push('onboarding.mode must be 0 (default) or 1 (advanced)');
 		for (const key of onboarding.default_channels ?? []) if (!channelKind(key)) errors.push(`onboarding: default channel ${key} is not a channel key`);
 		if ((onboarding.prompts ?? []).length > LIMITS.prompts) errors.push(`onboarding: more than ${LIMITS.prompts} questions`);
@@ -143,9 +164,12 @@ export function validateConfig(config) {
 	const automodNames = new Set();
 	for (const rule of config.automod ?? []) {
 		claim(rule.key, 'automod', `automod ${rule.name}`);
+		accepted(rule, 'automod', `automod ${rule.key}`);
 		if (!rule.name || rule.name.length > 100) errors.push(`automod ${rule.key}: name must be 1–100 characters`);
 		if (automodNames.has(rule.name)) errors.push(`automod ${rule.key}: name used twice`);
 		automodNames.add(rule.name);
+		if (rule.block !== undefined && typeof rule.block !== 'boolean') errors.push(`automod ${rule.key}: block must be true or false`);
+		if (rule.block === false && rule.block_message) errors.push(`automod ${rule.key}: a rule that only alerts has no block_message`);
 		if (!TRIGGERS.includes(rule.trigger)) errors.push(`automod ${rule.key}: trigger must be one of ${TRIGGERS.join(', ')}`);
 		if (!channelKind(rule.alert_channel)) errors.push(`automod ${rule.key}: alert_channel must be a channel key`);
 		if ((rule.block_message ?? '').length > LIMITS.blockMessage) errors.push(`automod ${rule.key}: block_message over ${LIMITS.blockMessage} characters`);
