@@ -39,3 +39,8 @@ text = "· Mỗi bên một Siêu sút (I)"
 
 [node name="Rule5" parent="RulesPanel/Rows"]
 text = "· Không phạm lỗi · không tính Elo"
+
+[node name="Rule6" type="Label" parent="RulesPanel/Rows"]
+layout_mode = 2
+text = "· Sút hụt liên tiếp thì chậm lại"
+autowrap_mode = 3

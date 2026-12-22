@@ -737,9 +737,10 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   shared mode menu with Đá ngay and Thử một cú sút. "Giảm chuyển động (mọi môn)"
   (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball, pool, table tennis) or a
   shootout round starts, and by the classroom. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
-  not send `NOTIFICATION_APPLICATION_FOCUS_OUT`.
-  Tests: `head_football_test`, `football_ai_test`, `football_balance_test`, `football_versus_test`,
-  `football_tutorial_test`, `football_touch_test`.
+  not send `NOTIFICATION_APPLICATION_FOCUS_OUT`. The rules against mashing (recovery after a kick, tired hops, the
+  varied serve) and against jams live in the core, so a scripted, a computer and a later remote seat meet the same ones.
+  Tests: `head_football_test`, `football_fair_play_test`, `football_ai_test`, `football_balance_test`,
+  `football_versus_test`, `football_tutorial_test`, `football_touch_test`.
 - **Badminton** ([BADMINTON.md](BADMINTON.md), PD-074). `BadmintonMatch`, `BadmintonFlight`, `BadmintonPlayer`,
   `BadmintonAI`; the playtest scene `BadmintonScreen` and its campus subclass `BadmintonVersusScreen` (plus
   `BadmintonTouchHud` on touch screens). `BadmintonFlight` slows the shuttle by quadratic drag. Within a tick
