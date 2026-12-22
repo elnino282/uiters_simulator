@@ -974,7 +974,7 @@ text = "Quyền riêng tư"
 
 [node name="Kept" type="Label" parent="Settings/PrivacyInfo"]
 layout_mode = 2
-text = "Game lưu trên máy chủ: mã tài khoản Google, tên hiển thị, ngành, MSSV, ngoại hình, điểm, bạn bè và tiến độ. Game không lưu email hay mật khẩu. MSSV chỉ mình bạn thấy."
+text = "Game lưu trên máy chủ: mã tài khoản Google, tên hiển thị, ngành, mã số sinh viên (MSSV), ngoại hình, điểm, bạn bè và tiến độ. Game không lưu email hay mật khẩu. MSSV chỉ mình bạn thấy."
 autowrap_mode = 3
 
 [node name="Erase" type="Label" parent="Settings/PrivacyInfo"]

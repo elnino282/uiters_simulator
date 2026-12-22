@@ -2,8 +2,8 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd
 ## G12c/G12d (PD-076; Figma 25 "Thẻ SV" 195:4218, 26 "Tủ đồ" 195:4306): the menu's first two tabs.
 ## Thẻ SV: the shared StudentCard with the player's name, major, MSSV and Khoá; the Hồ sơ strip (year, title, badges);
-## the ĐRL, the bar to the next year, the road of nine milestones (done, next, locked) and Hôm nay with the week's
-## check-ins. Tủ đồ: ten named categories (Q / E), "đã có x/y", items not owned greyed with their condition,
+## the ĐRL, the bar to the next year, the road of nine milestones (done, next, locked) and Hôm nay with the stamps of
+## the check-in card; its button opens the DrlTable, whose numbers are DrlRules' (PX-22). Tủ đồ: ten named categories (Q / E), "đã có x/y", items not owned greyed with their condition,
 ## worn ones ticked, new ones dotted until seen, event items "Giới hạn"; pressing wears at once, a worn optional item
 ## comes off, the bachelor's gown covers the bottom, the title choice; closing saves the look once. Text fits. Then the
 ## shell: offline a change applies on closing; online the server stores the look (a backpack and a hat the player
@@ -13,7 +13,8 @@ const SCREEN := "res://scenes/ui/wardrobe_screen.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_wardrobe_settings.cfg"
 const SAFE := Rect2(8, 8, 624, 344)
-const STATE := {"drl": 320, "badge": 2, "next_year_at": 400, "today_drl": 32, "today_cap": 60, "week_checkins": [0, 1, 3, 4],
+const STATE := {"drl": 320, "badge": 2, "next_year_at": 400, "today_drl": 32, "today_cap": 40, "card_stamps": 4,
+		"minigame_today": 12, "awards": {"checkin": 1, "daily": 1, "daily_all": 0, "class": 1, "quest": 1, "explore": 7},
 		"mssv": "26520001", "cohort": 2026}
 
 
@@ -77,8 +78,10 @@ func _test_card_page() -> void:
 	var row_400 := road.get_node("Milestone400")
 	check(row_400.find_child("*", true, false) != null and _text_in(row_400).contains("Tiếp theo"), "400 is next")
 	check(not _text_in(road.get_node("Milestone300")).contains("Tiếp theo"), "300 is done")
-	check(_text_in(screen.find_child("Today", true, false)).contains("32 / 60 ĐRL") and _text_in(screen.find_child("Today", true, false)).contains("4/5"),
-			"Hôm nay: today's ĐRL and the week's check-ins")
+	check(_text_in(screen.find_child("Today", true, false)).contains("32 / 40 ĐRL")
+			and _text_in(screen.find_child("Today", true, false)).contains("4/5 dấu · +15 ĐRL"), "Hôm nay: today's ĐRL and the check-in card")
+	check_eq(screen._ui.stamps.map(func(m: TextureRect) -> bool: return m.texture != null), [true, true, true, true, false],
+			"with a tick on each of its four stamps")
 	check(_text_in(screen.find_child("Profile", true, false)).contains("Năm 2"), "The Hồ sơ strip shows the year")
 	# The year leads the box on a highlight band, and the five years are a track (owner, 2026-12-08).
 	var band := screen.find_child("YearBand", true, false) as PanelContainer
@@ -95,6 +98,7 @@ func _test_card_page() -> void:
 	_fits_all(screen, "Thẻ SV")
 	ContrastSupport.check_text(self, screen.find_child("CardPage", true, false), "Thẻ SV", [card])
 	_no_scale_overrides(screen.find_child("CardPage", true, false), "Thẻ SV", [card])
+	await _test_drl_table(screen)
 	var change := screen.find_child("ChangeTitle", true, false) as Button
 	check(change.theme_type_variation == &"UiSmall" and change.get_theme_font_size(&"font_size") == 9, "Đổi is 9 px through UiSmall")
 	check(change.get_theme_stylebox(&"normal") == ThemeDB.get_project_theme().get_stylebox(&"normal", &"Button"),
@@ -104,6 +108,34 @@ func _test_card_page() -> void:
 	check_eq((screen.get_node("%Tabs") as TabBar).current_tab, GameMenu.Tab.WARDROBE, "and the bar follows")
 	cell.queue_free()
 	await ticks(1)
+
+
+## PX-22: "Hôm nay" opens the table of the sources in place of the card page.
+func _test_drl_table(screen: WardrobeScreen) -> void:
+	var table := screen.find_child("DrlTable", true, false) as DrlTable
+	var card_page := screen.find_child("CardPage", true, false) as Control
+	check(not table.visible, "The ĐRL table is closed at first")
+	(screen.find_child("TodayButton", true, false) as Button).pressed.emit()
+	await ticks(2)
+	check(table.visible and not card_page.visible, "Pressing Hôm nay opens it on the page")
+	var left := {}
+	for row in DrlTable.rows(STATE):
+		left[row[0]] = row[2]
+	check_eq(left.values(), ["Xong", "4/5 dấu", "+15", "+8", "tối đa +8", "+9", "Xong", "—", "—"], "What is left today of each source")
+	check_eq(DrlTable.rows({}).map(func(row: PackedStringArray) -> String: return row[2]),
+			["+3", "0/5 dấu", "+20", "+20", "tối đa +16", "+30", "+30", "—", "—"], "all of it for a new account")
+	for points: int in DrlRules.POINTS.values():
+		check(_text_in(table).contains("+%d" % points), "The table names the +%d of DrlRules" % points)
+	check(_text_in(table).contains("Mục tiêu mỗi ngày là %d ĐRL" % DrlRules.DAY_TARGET), "and the day's goal")
+	_fits_all(screen, "Bảng ĐRL")
+	ContrastSupport.check_text(self, table, "Bảng ĐRL")
+	table.back.pressed.emit()
+	check(card_page.visible and not table.visible, "Quay lại shows the card again")
+	(screen.find_child("TodayButton", true, false) as Button).pressed.emit()
+	screen.show_page(WardrobeScreen.Page.WARDROBE)
+	check(not table.visible, "Another tab closes the table")
+	screen.show_page(WardrobeScreen.Page.CARD)
+	check(card_page.visible and not table.visible, "and Thẻ SV opens on the card")
 
 
 ## UI-03: 8, 9 and 10 px come from the theme (UiTiny, UiSmall, the default); only headline sizes off the type scale
@@ -183,7 +215,13 @@ func _test_wardrobe_page() -> void:
 	check(santa.limited, "The Santa hat is a limited item")
 	check((screen.find_child("Grid", true, false).get_node("Item_santa_hat")).find_children("*", "Label", true, false)
 			.any(func(l: Node) -> bool: return (l as Label).text == WardrobeScreen.LIMITED), "marked Giới hạn")
+	screen.press(&"santa_hat")
+	var line := screen._ui.detail.line as Label
+	await ticks(2)
+	check(line.text.contains("Quay lại mỗi tháng 12") and line.get_line_count() <= line.max_lines_visible,
+			"and its details say it comes back every December (PX-25)")
 	screen.press(&"helmet_uit")
+	check(not line.text.contains("Quay lại"), "which another item does not")
 	screen.show_category(5)
 	screen.press(&"intern")
 	check_eq(screen.look.get_id(&"card"), &"intern", "Thẻ: the intern card instead of the student card")

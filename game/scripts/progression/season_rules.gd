@@ -20,10 +20,33 @@ static func short_date(date: String) -> String:
 	return "%d/%d" % [int(parts[2]), int(parts[1])] if day_number(date) >= 0 else ""
 
 
-## Whether `event` runs at Unix time `now`.
+## Whether `event` runs at Unix time `now` (a yearly one: in its first year or a later one).
 static func runs(event: SeasonalEvent, now: int) -> bool:
+	if event == null:
+		return false
 	var day := DailyRules.day_of(now)
-	return event != null and day >= day_number(event.first_day) and day <= day_number(event.last_day)
+	if not event.yearly:
+		return day >= day_number(event.first_day) and day <= day_number(event.last_day)
+	var year := int(Time.get_datetime_dict_from_unix_time(now + DailyRules.TIME_ZONE).year)
+	# The run that started last year too: an event may go past New Year.
+	for later: int in [year - 1 - _year(event.first_day), year - _year(event.first_day)]:
+		if later >= 0 and day >= day_number(_later(event.first_day, later)) and day <= day_number(_later(event.last_day, later)):
+			return true
+	return false
+
+
+## The month a yearly event comes back in (1 to 12); 0 for one that does not.
+static func return_month(event: SeasonalEvent) -> int:
+	return int(event.first_day.get_slice("-", 1)) if event != null and event.yearly else 0
+
+
+static func _year(date: String) -> int:
+	return int(date.get_slice("-", 0))
+
+
+## `date` ("YYYY-MM-DD") `years` later.
+static func _later(date: String, years: int) -> String:
+	return "%04d%s" % [_year(date) + years, date.substr(4)]
 
 
 ## The event running at `now`, or `forced` (an event ID, dev builds) whatever the date; null for none.

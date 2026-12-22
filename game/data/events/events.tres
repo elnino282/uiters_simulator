@@ -18,6 +18,7 @@ event_id = &"xmas_2026"
 display_name = "Giáng sinh"
 first_day = "2026-12-15"
 last_day = "2026-12-31"
+yearly = true
 challenge = SubResource("xmas_challenge")
 limited_item = &"item_santa_hat"
 drl_multiplier = 1.5

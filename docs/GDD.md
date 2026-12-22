@@ -87,7 +87,7 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - **Hiển thị:** sau khi xong "Trở thành Uiter", thẻ nhiệm vụ ở góc trên trái thành thẻ "Thử thách hôm nay" (Tab mở/gập), mỗi dòng có tiến độ.
 - **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Đã có thì giữ luôn, không cần làm lại thử thách của các ngày sau (PD-081). Ai đang là "Thủ khoa Ghế nóng" của Lớp học (đứng đầu bảng kỷ lục tuần trước, CLASSROOM.md mục 2) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
 - Ghế nóng có hai mục tiêu ngày là trả lời đúng ít nhất 3 hoặc 5 câu trong một lượt.
-- **ĐRL:** mỗi thử thách +5, đủ 3 thêm +5; điểm danh tuần và mũ Noel của thử thách Giáng sinh là phần thưởng theo tuần và theo mùa ([PROGRESSION.md](PROGRESSION.md)). Không có chuỗi ngày (cố ý: lỡ ngày không bị phạt). Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
+- **ĐRL:** mỗi thử thách +5, đủ 3 thêm +5; thẻ điểm danh 5 dấu và mũ Noel của thử thách Giáng sinh là phần thưởng riêng ([PROGRESSION.md](PROGRESSION.md)). Không có chuỗi ngày (luật "Phần thưởng biết chờ", §2f). Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
 
 ### 2e. Cầu lông (PD-074; trên campus từ 27/11)
 - **Đấu máy 1v1**, nhìn ngang, ba mức Dễ / Vừa / Khó. Luật arcade có biên sân: chạm 11, cách 2, trần 15; ai thắng điểm thì giao cầu.
@@ -101,10 +101,16 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 
 ### 2f. ĐRL & năm học (G12, PD-075…077; chi tiết [PROGRESSION.md](PROGRESSION.md))
 - **Điểm rèn luyện (ĐRL)** là tiền tệ duy nhất: chỉ tăng, server tính. Nguồn: nhiệm vụ đầu, tem địa điểm, lượt minigame (trần 20/ngày), thử thách ngày, buổi Lớp học (2 buổi/ngày), điểm danh ở cổng, quay lại sau ≥ 3 ngày; chơi cùng bạn +20%.
+- **Phần thưởng biết chờ** (luật cho mọi phần thưởng, cả cái thêm sau này):
+  - Không chuỗi ngày: nghỉ một ngày hay một tháng cũng không bị phạt. Điểm danh cộng dồn 5 dấu, không gắn với tuần.
+  - Không đếm ngược phần thưởng trên bất kỳ màn nào.
+  - Không mất thứ đã có: ĐRL, dấu điểm danh, danh hiệu "Chăm chỉ" và vật phẩm chỉ tăng. (Danh hiệu "Thủ khoa" theo bảng tuần là ngoại lệ: nó nói ai đang đứng đầu.)
+  - Đồ theo mùa quay lại mỗi năm và ghi rõ tháng quay lại.
+- **Nói rõ nguồn:** mọi thông báo ĐRL kèm lý do; ô "Hôm nay" trên Thẻ SV mở bảng cách nhận ĐRL. Mục tiêu ngày là 40, phần vượt vẫn tính.
 - **Năm học:** mỗi năm 200 ĐRL (Năm 2 = 200 … Tốt nghiệp = 800). Huy hiệu số năm trước tên trên bảng tên; tốt nghiệp thì có pháo giấy và thông báo toàn server.
 - **Phần thưởng chỉ để trang trí** theo mốc (áo CLB, áo Đoàn, Mùa hè xanh, thẻ thực tập, áo cử nhân…) và danh hiệu ("Qua môn", "Sinh viên 5 tốt", "Đạt chuẩn đầu ra ngoại ngữ"). Không ảnh hưởng BXH, Elo hay minigame nào.
 - **Thẻ SV giống thẻ thật** (MSSV từ email `@gm.uit.edu.vn`, hoặc ngẫu nhiên cho người ngoài UIT; Khoá từ MSSV) và **Tủ đồ** 10 mục (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc).
-- **Sự kiện theo mùa** bằng dữ liệu; Giáng sinh 15–31/12/2026 làm trước.
+- **Sự kiện theo mùa** bằng dữ liệu; Giáng sinh 15–31/12 mỗi năm, từ 2026.
 
 ### 2g. NPC nhớ bạn là ai (PX-32)
 - **Ai:** Bình (sinh viên **năm hai**, trước căng tin), bảo vệ Tòa B và Thầy Đông. Mỗi lần nói chuyện là **một câu ngắn**; riêng lần đầu gặp, Bình chào, cho hỏi lại một câu rồi trả lời. Bảo vệ cổng, An và Huy vẫn nói theo nhiệm vụ đầu (2a).

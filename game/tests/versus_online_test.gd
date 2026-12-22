@@ -317,7 +317,7 @@ func _test_shell(uptime: Array) -> void:
 	var basketball := game.minigames.basketball
 	check(basketball.open(COURT), "The court menu opens")
 	var menu := basketball.screen as CourtMenu
-	check(await _wait(func() -> bool: return (menu.get_node("%VersusChip") as Label).text == "Elo: 1200"), "Online the court menu shows the player's Elo")
+	check(await _wait(func() -> bool: return (menu.get_node("%VersusChip") as Label).text == "Điểm xếp hạng (Elo): 1200"), "Online the court menu shows the player's Elo")
 	(menu.get_node("%PlayVersus") as Button).pressed.emit()
 	await ticks(2)
 	var kinds := basketball.screen as VersusModeMenu

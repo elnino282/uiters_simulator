@@ -14,8 +14,8 @@ signal versus_chosen
 signal back_requested
 
 const PLAY_NOW := "Chơi ngay · máy %s"
-const ELO_FORMAT := "Elo: %d"
-const NO_ELO := "Elo: —"
+const ELO_FORMAT := "Điểm xếp hạng (Elo): %d"
+const NO_ELO := "Điểm xếp hạng (Elo): —"
 const RECORD_FORMAT := "Kỷ lục: %d điểm"
 const NO_RECORD := "Kỷ lục: —"
 const TOP_FORMAT := "Top tuần: %s · %d điểm"
