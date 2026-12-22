@@ -227,6 +227,15 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
   nhau.
 - Trên điện thoại: đi vài vòng tầng 2, để ý FPS (thêm một ảnh nền lớn 1600×704).
 
+## Chơi thử NPC nhớ bạn
+
+- Vào phòng, nói chuyện với **Bình** trước căng tin 5 lần liên tiếp: ít nhất 4 câu khác nhau, câu nào cũng đúng với bạn
+  lúc đó (năm học, buổi trong ngày). Lần đầu Bình tự giới thiệu là sinh viên năm hai và có hai câu để hỏi lại.
+- Thắng hoặc thua một trận với máy rồi quay lại gặp Bình: Bình nhắc đúng môn và đúng kết quả. Hôm sau câu đó nói "hôm qua".
+- Làm tương tự với **bảo vệ Tòa B** và **Thầy Đông**. Đăng xuất rồi vào bằng tài khoản khác trên cùng máy: không NPC nào
+  nhắc trận của tài khoản trước.
+- Tắt server, chọn Xem thử trường: không câu nào nhắc năm học hay Giáng sinh.
+
 ## Nghe thử ba minigame
 
 Thử trên Chrome máy tính với tai nghe và trên loa điện thoại. Đặt Hiệu ứng ở 80%, chơi liên tục 10 phút.
