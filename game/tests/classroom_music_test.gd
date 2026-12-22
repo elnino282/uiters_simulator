@@ -13,8 +13,9 @@ func run_tests() -> void:
 	check_eq(MillionaireAudioController.bed_of(14), [&"bed_3", 3], "Question 14 is the third bed, three half steps up")
 	check_eq(MillionaireAudioController.bed_of(15), [&"bed_4", 0], "Question 15 has its own")
 	for cue: StringName in MillionaireAudioController.BEDS:
-		var stream := MillionaireAudioController.BEDS[cue] as AudioStreamWAV
-		check(stream != null and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "%s loops" % cue)
+		var stream := MillionaireAudioController.BEDS[cue] as AudioStreamOggVorbis
+		check(stream != null and stream.loop and stream.loop_offset == 0.0, "%s is compressed and loops" % cue)
+		_check_join(cue, stream)
 	for cue: StringName in MillionaireAudioController.STINGS:
 		var stream := MillionaireAudioController.STINGS[cue] as AudioStreamWAV
 		check(stream != null and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, "%s plays once" % cue)
@@ -91,6 +92,26 @@ func run_tests() -> void:
 	check(late.bed == &"bed_3" and is_equal_approx(late.bed_pitch, pow(2.0, 2.0 / 12.0)), "and the next question starts its bed")
 	late.queue_free()
 	await ticks(1)
+
+
+## The bed runs over its own end without a gap or a click: after `get_length()` the start plays again, sample for sample,
+## and no step between two samples at the join is larger than the bed's own.
+func _check_join(cue: StringName, stream: AudioStreamOggVorbis) -> void:
+	var rate := AudioServer.get_mix_rate()
+	var length := roundi(stream.get_length() * rate)
+	var playback := stream.instantiate_playback()
+	playback.start(0.0)
+	var frames := playback.mix_audio(1.0, length + roundi(rate))
+	var largest := 0.0
+	for index in range(roundi(rate), length - roundi(rate)):
+		largest = maxf(largest, absf(frames[index + 1].x - frames[index].x))
+	var step := 0.0
+	var drift := 0.0
+	for index in range(-100, 100):
+		step = maxf(step, absf(frames[length + index + 1].x - frames[length + index].x))
+	for index in range(1000, 20000):
+		drift = maxf(drift, absf(frames[length + index].x - frames[index].x))
+	check(step <= largest and drift < 0.01, "%s joins its own start (step %.4f of %.4f, drift %.4f)" % [cue, step, largest, drift])
 
 
 func _at(phase: String, number: int, more: Dictionary = {}) -> Dictionary:

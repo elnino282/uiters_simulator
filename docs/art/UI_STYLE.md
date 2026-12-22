@@ -28,7 +28,9 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 > **28/11/2026 (chủ dự án, bản production):**
 > - **Màn logo:** khẩu hiệu viết hoa "CHỌN UIT, CHỌN ĐỂ DẪN ĐẦU" và dòng "NHẤN ĐỂ BẮT ĐẦU" dùng Uiters Pixel Bold
 >   16 px (chữ khối như chữ "UIT" trong logo), vẫn màu xanh logo `#0954d3`. Màn tải Web không còn dòng "Dự án của
->   sinh viên UIT…"; tiêu đề tab là "UITERS".
+>   sinh viên UIT…"; tiêu đề tab là "UITERS". Dưới thanh tải: dòng "Đang tải… 42% · 9,3 trên 22,0 MB" (đúng số MB trình
+>   duyệt phải tải) và một câu về trường đã có nguồn trong `docs/CAMPUS_REFERENCE.md`: "Bạn có biết? Vào trường, sinh
+>   viên UIT phải đeo thẻ sinh viên." Khi tải lỗi, câu này ẩn đi.
 > - **Màn tiêu đề:** không còn nút "Toàn màn hình" (vẫn có trong Esc → Cài đặt). Khung nút rộng vừa các nút đang hiện.
 > - **Đăng nhập = thẻ sinh viên UIT.** Nền là ảnh Sân cờ của màn tiêu đề (`ui_title_flag_yard_v01`) dưới lớp phủ
 >   `#222034` alpha 0.50. Khung rộng 480, viền mực 2 px, nền giấy: thẻ sinh viên bên trái, phần giới thiệu bên

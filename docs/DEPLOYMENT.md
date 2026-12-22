@@ -105,7 +105,8 @@ are not verified ([PIANO.md](PIANO.md) §3). `deploy.sh` calls it before uploadi
 CI's `web-export` job (`.github/workflows/ci.yml`) runs `deploy/build.sh` too, after every test passed: on each push to
 `main`, and on a pull request that can change the build. It keeps the result as the artifact `release` for 3 days,
 without `.br` files (`UITERS_NO_BROTLI=1`: CI's builds are never deployed). `deploy/build.sh` runs brotli on each file in
-its own process. Deploying is still `deploy/deploy.sh` from the Mac.
+its own process, then `deploy/web_size.py`: it writes the compressed sizes into `index.html` for the loading screen and
+stops a release whose first load is over `BUDGET` (§6; CI's builds are held to the gzip number). Deploying is still `deploy/deploy.sh` from the Mac.
 
 ## 2. One-time setup
 
@@ -235,7 +236,20 @@ own error page. A running Web build with only the game server down uses the exis
 - Containers healthy; `index.wasm` served as `application/wasm` with `Content-Encoding: br` (39.5 MB → 6.9 MB;
   gzip 10.1 MB for clients without brotli); a repeat request answers 304.
 - Browser (Chromium, through the SSH tunnel): title screen without console errors, client connects through `/ws`,
-  login screen shows Google's button only (no dev field: release server). First load ≈ 10.4 MB, wasm ≈ 1.9 s.
+  login screen shows Google's button only (no dev field: release server).
+- **First load** (`deploy/build.sh` on 2026-12-22; `deploy/web_size.py` prints it for every release):
+
+  | File | Unpacked | brotli | gzip |
+  |---|---|---|---|
+  | `.wasm` (Godot's own template) | 39.5 MB | 6.90 MB | 10.05 MB |
+  | `.pck` | 26.3 MB | 15.07 MB | 17.04 MB |
+  | `.js` | 0.3 MB | 0.06 MB | 0.07 MB |
+  | Together | 66.1 MB | **22.03 MB** | **27.17 MB** |
+  | Budget | | 22.55 MB | 27.70 MB |
+
+  Ogg music and ambience is 10.0 MB of the pack and does not shrink on the way; other sounds are 2.2 MB, scripts, scenes
+  and pictures the rest. The product target of 12 MB is not met and one pack cannot meet it: PD-119. The Web presets
+  export scripts as plain tokens (`script_export_mode=1`): compressed one by one (mode 2) they cost 0.9 MB more after brotli.
 - Manual rollback and roll-forward; a deliberately broken release was rolled back automatically.
 - Backup is a consistent SQLite copy (`PRAGMA integrity_check` = ok); restore round-trip worked.
 - Cockpit, Portainer (local and tailnet), SSH and Tailscale answered after every deploy; port 8080 is closed on the LAN.

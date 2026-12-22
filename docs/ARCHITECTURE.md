@@ -1029,7 +1029,9 @@ bus (Stream playback) and one sting player on the SFX bus, and while its `in_tur
 match so the campus music is silent. `GameFeel` plays its tap, chime, jingle and soft loss sound (`assets/audio/shared/`) on the SFX bus.
 Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,pp,cl,gf}_sfx.py`, `make_cl_music.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
-into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
+into `assets/audio/` (CI checks they are current). The hot seat's long beds are Ogg Vorbis, encoded by the same tool from
+the WAV masters in `art_source/classroom_hotseat_v01`; a sound that must answer at once, and a match's loops (browser
+samples), stay WAV. Per-game sound sets are data (`versus_sounds.tres`,
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,
 `PoolAudio` with a `PoolSounds` list (`pool_sounds.tres`): it plays the hits the simulation reports (`PoolSim.hits`),
 each as loud and bright as it was hard, from one of several variants, on its side of the table (2D players placed on
@@ -1058,6 +1060,12 @@ and no adjacent repeats. The door cue belongs to the level exit. Every player us
 types in the engine (checked on a Web export: the cross-fade and a layer's volume change both sound), while Sample
 playback plays neither. On Web, TitleScreen passes the prior press to the shell. Standalone shells wait for a key, click or touch. An empty entry plays nothing; the files
 needed and their credits are in `assets/audio/campus/README.md`.
+
+**Download progress (PX-47).** `window.uitersDownload` in `web/shell.html` counts the engine's two downloads itself, because
+the engine reports unpacked bytes (the `.wasm` is 60 % of those and 31 % of the traffic). `deploy/web_size.py` writes each file's
+brotli and gzip size and the curve from unpacked to sent bytes into the release's `index.html`; the page picks the size by the
+answer's `Content-Encoding` and shows "Đang tải… 42% · 9,3 trên 22,0 MB". A plain export has no sizes: uncompressed files
+show their own, any other encoding a percent only.
 
 **Before Web startup (PD-117).** `deploy/build_outage.py` inlines the title background and login portrait in
 `game/web/outage.html`. The Cloudflare Worker can serve it on a failed game page request
