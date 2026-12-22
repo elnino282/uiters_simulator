@@ -707,7 +707,7 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
 
 - **Nguyên tắc chung:** chỉ đổi kích thước/nhãn khi `TouchSettings.is_enabled()` bật; tắt cảm ứng giữ nguyên bố cục desktop.
   Vùng chạm chính ≥ 44×44 game px (`Close` góc phải đổi sang nút `Đóng`, thanh `BackPanel` đổi `Esc Quay lại` thành
-  `‹ Quay lại`, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
+  `‹ Quay lại` căn giữa theo cả hai chiều, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
   đều ẩn).
 - **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Cài đặt, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
   Ba thẻ cao hơn để các nút nằm gọn trong thẻ. Ô tên hiển thị nằm bên dưới ba thẻ.
