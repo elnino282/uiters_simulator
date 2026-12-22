@@ -19,11 +19,11 @@
     }
   },
   "counts": {
-    "approved": 174,
+    "approved": 176,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
-    "review": 119
+    "review": 117
   },
   "assets": [
     {
@@ -2285,12 +2285,12 @@
       "godot_scenes": [
         "game/data/avatar/avatar_catalog.tres"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "Direction B chosen in chat by the project owner (elnino282, 2026-12-22) from three samples; the full set waits for the owner's review in the pull request.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Direction B chosen in chat by the project owner (elnino282, 2026-12-22) from three samples; the full set approved in chat by the project owner on 2026-12-22, after the side view was redrawn at their request.",
       "rights": "Project-owned original pixel art made for this game; no third-party art and no character of another game copied.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/char_paperdoll_v04.json"
     },
     {
@@ -6674,12 +6674,12 @@
         "game/data/avatar/avatar_catalog.tres",
         "game/scenes/ui/wardrobe_screen.tscn"
       ],
-      "art_status": "review",
-      "review_status": "in_review",
-      "reviewer": "Direction B chosen in chat by the project owner (elnino282, 2026-12-22) from three samples; the full set waits for the owner's review in the pull request.",
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Direction B chosen in chat by the project owner (elnino282, 2026-12-22) from three samples; the full set approved in chat by the project owner on 2026-12-22, after the side view was redrawn at their request.",
       "rights": "Project-owned original pixel art made for this game; no third-party art and no character of another game copied.",
       "campus_verified": false,
-      "pipeline_status": "review",
+      "pipeline_status": "approved",
       "manifest": "docs/art/manifests/ui_wardrobe_icons_v04.json"
     },
     {

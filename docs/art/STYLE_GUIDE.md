@@ -67,7 +67,7 @@ chairs and blue desks match them; first used by `prop_class_chair_{back,front}_v
 
 ## Paperdoll: char_paperdoll_v04
 
-The owner chose this direction from three samples on 2026-12-22; the full set waits for the owner's review.
+The owner chose this direction from three samples and approved the full set on 2026-12-22.
 `python game/art_source/char_paperdoll_v04/make_paperdoll_v04.py` draws the sheets, the hair icons and the avatar
 catalog. It first checks every combination of layers in all 48 cells and writes nothing when one fails; `--check` only
 compares.

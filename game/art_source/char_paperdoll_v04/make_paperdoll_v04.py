@@ -40,8 +40,8 @@ PROVENANCE = ("Code-drawn, no image model, no paid API: game/art_source/char_pap
 	"with binary alpha, and checks every combination of layers. UIT gear follows the owner's reference images in "
 	"game/references/uit_gear/. Generated 2026-12-22.")
 RIGHTS = "Project-owned original pixel art made for this game; no third-party art and no character of another game copied."
-REVIEWER = ("Direction B chosen in chat by the project owner (elnino282, 2026-12-22) from three samples; the full set waits for the "
-	"owner's review in the pull request.")
+REVIEWER = ("Direction B chosen in chat by the project owner (elnino282, 2026-12-22) from three samples; the full set "
+	"approved in chat by the project owner on 2026-12-22, after the side view was redrawn at their request.")
 
 
 def hair_icon(style: str) -> Image.Image:
@@ -64,7 +64,7 @@ def manifest(asset_id: str, kind: str, description: str, size: tuple[int, int], 
 		depends_on: list[str], integration: list[str]) -> str:
 	dimensions = {"width": size[0], "height": size[1], "frame_width": frame[0], "frame_height": frame[1]}
 	return json.dumps({
-		"schema_version": 1, "asset_id": asset_id, "kind": kind, "status": "review", "description": description,
+		"schema_version": 1, "asset_id": asset_id, "kind": kind, "status": "approved", "description": description,
 		"palette": "upl_core_v1", "tile_size": 16, "target": dimensions, "campus_verified": False,
 		"provenance": PROVENANCE, "rights": RIGHTS, "reviewer": REVIEWER,
 		"files": [{"path": p, "role": "production", "dimensions": dimensions, "transparency": True} for p in sorted(paths)],
