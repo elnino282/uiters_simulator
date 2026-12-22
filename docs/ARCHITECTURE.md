@@ -123,8 +123,8 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 `LevelDefinition` resources (`data/levels/*.tres`, `scripts/data/level_definition.gd`) list them on `LevelHost.levels`.
 
 **Doors.** `LevelExit` (`scripts/world/level_exit.gd`, extends `Interactable`) names `target_level` and
-`target_spawn` by ID and emits `exit_requested(level_id, spawn_id)`; the shell calls `LevelHost.enter()` deferred
-or through `SceneTransition` (opaque `#222034` stepped pixel shutter curtain in `game.tscn`) when `transition = true` (PD-091). Stairs and lifts between floors are plain `LevelExit`s with the curtain: E changes the floor at once.
+`target_spawn` by ID and emits `exit_requested(level_id, spawn_id)`; the shell calls `LevelHost.enter()`
+through `SceneTransition` (opaque `#222034` stepped pixel shutter curtain in `game.tscn`, PD-091). `LevelExit.transition` is on by default and every door uses it; `false` changes the level without the curtain. The curtain moves one step at most per drawn frame and opens only after the new level was drawn once, so the time a level takes to load never makes it jump. A move key held through a door stays held (`Player.set_controls_enabled(true, true)`); every other return of the controls lets the keys go. Stairs and lifts between floors are plain `LevelExit`s: E changes the floor at once. `building_travel_test` goes through every door of the game.
 `Interactable` supports custom `interact_action` (`interact_alt` = O at the Tòa B Floor 1 mini-stage exit, PD-091) and clickable `InteractionPrompt` badges; the prompt stands above the player's own name tag rather than on it (`OverheadLabels.tag_rect`). `GameplayRoot` takes no interaction for `REOPEN_DELAY` (0.3 s) after a dialogue closes, so a repeated E does not reopen it. A `LevelExit` with `closed = true` plays its `dialogue` and leads nowhere (no door uses it now; an open door has no `dialogue`, because the shell plays any `dialogue` an `Interactable` carries).
 `leads_to` lists the levels behind its target (the campus Tòa C and Tòa B doors), and
 `LevelFacade.exit_to()` uses it before falling back to the level's first door, so guidance points through it.
@@ -527,16 +527,16 @@ Phase 03 PNGs come from `tools/art/render_phase03_art.py`; `docs/campus/UIT_LAND
 from `tools/build_uit_campus.py`. The layout workflow is in `docs/campus/LAYOUT_WORKFLOW.md`.
 
 **Campus level.** `scenes/main/main.tscn` inherits `CampusPixelArt.tscn` (root script `campus_pixel_art.gd`) and adds
-only hand-owned level content: the building art sets `ToaB`, `ToaE`, `ToaC`, `LinkCE`, `ToaD`, `NhaAn`, `CafeVoi`,
+only hand-owned level content: the building art sets `ToaA`, `ToaB`, `ToaE`, `ToaC`, `LinkCE`, `ToaD`, `NhaAn`, `CafeVoi`,
 `GateFrontage`, `GateBArtSet`, `ToaAForecourt`, `Boundary` and `Landscape`; ground overlays (`CampusGroundV02`,
 boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court markings, `GateStreet`); `Locations`, `NPCs`, `GateA` (checkpoint and stone sign); `NetLobby`; the doors `ToaADoor`, `ToaABackDoor` (PD-092), `ToaCClassroomDoor`, `ToaCCafeDoor`, `ToaCBackDoor`, `ToaBFrontDoor` and `ToaBBackDoor` (both `O`/click, PD-091); `BasketballCourts`, `BadmintonCourts` and `FootballPitch` (minigame entries);
 `Spawns`; `LevelFacade`; and `BuildingOcclusion`. The campus map (`CampusPixelMap`, `HUD/CampusMap`) and the
 inspection `Camera2D` come from the generated scene. No gameplay HUD lives in the level: it is in the shell.
 
-`World/Landscape/Lawns` also holds `PropRow` tree rows and segmented `StaticBody2D` barriers along the marked
-grass-plot boundaries. The rows are open lines, not hedges: trees stand about 64 px apart, at least 48 px from a tree
-of another row and 40 px from a single lawn tree, so a row is drawn shorter than its barrier at a join. Tree roots and
-barriers avoid paved surfaces and courts; the west lawn boundary follows the expanded southwest grass edge. The
+`World/Landscape/Lawns` also holds `PropRow` tree rows along the marked grass-plot boundaries. The lawns are open: the
+player walks across the grass, and only trunks, props and the map edge (`World/Boundary/Blocker`) stop them. The rows are open lines, not hedges: trees stand about 64 px apart, at least 48 px from a tree
+of another row and 40 px from a single lawn tree, so a row stops short of a join. Tree roots avoid
+paved surfaces and courts. The
 `World/Boundary/Trees` rows stand on the lawn, off the edge road and its verge (`campus_boundary_test.gd`). Over the whole campus, generated trees included, two trees
 stand at least 24 px apart and none stands on a road or its kerb (`landscape_test.gd`); a generated tree that breaks
 this is hidden by an override in `main.tscn`. The hand-owned level supplies these, not a generated scene.
@@ -571,7 +571,7 @@ wraps around its north and east sides and uses a separate collision footprint.
 The nine benches flank the north-east walkway mouth along the circular paving edge (`r ~ 113 px`) and use the campus `BenchSeats` wiring (PD-087).
 
 **Y-sort and occlusion.** `World` is Y-sorted; the player, NPCs, trees, props and building uppers sort against each
-other. Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030). Walk-under
+other. Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030, PD-118). Walk-under
 roofs sit at `z_index = 1` and fade through `CanopyFade` (PD-027). `BuildingOcclusionController`
 (`scripts/world/building_occlusion_controller.gd`) opens a dithered pixel window in building uppers that cover the
 player, and `PlayerSilhouette` draws a rim over occluders (PD-073). It tests the opaque pixels of a sprite's picture,

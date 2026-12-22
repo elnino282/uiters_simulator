@@ -16,16 +16,6 @@ const ON_ROAD_BY_DESIGN: Array[String] = ["Parking/Gate2/Rail", "Parking/Lane/L2
 ## The paved verge east of the entrance road, from the gate to the Tòa E forecourt.
 const FOOTPATH_FROM := Vector2(72, -40)
 const FOOTPATH_TO := Vector2(72, -700)
-const BARRIER_POINTS: Array[Vector2] = [
-	Vector2(-1927, -2466),
-	Vector2(-927, -2351),
-	Vector2(-2002, -1281),
-	Vector2(-1642, -573),
-	Vector2(-1142, -256),
-	Vector2(-202, -506),
-	Vector2(488, -2206),
-	Vector2(183, -456),
-]
 ## Trunks of two trees stand at least this far apart (a round or tall canopy is 32 px wide), over the whole campus.
 const TREE_GAP := 24.0
 ## Grass-plot rows are open lines of trees, not hedges: a canopy is 32 px wide.
@@ -54,7 +44,7 @@ func run_tests() -> void:
 	_test_areas()
 	_test_props()
 	_test_clearances()
-	_test_grass_plot_barriers()
+	_test_lawns_are_open()
 	_test_san_co()
 	_test_trees()
 
@@ -154,86 +144,16 @@ func _test_clearances() -> void:
 	check(blocked.is_empty(), "The footpath beside the entrance road is clear (%s)" % [blocked])
 
 
-func _test_grass_plot_barriers() -> void:
-	var blockers := landscape.get_node_or_null("Lawns/GrassPlotBlockers") as Node2D
-	check(blockers != null, "Grass plot boundaries have blockers")
-	if blockers == null:
-		return
-	var shape := RectangleShape2D.new()
-	shape.size = PLAYER_BOX
-	for at in BARRIER_POINTS:
-		var query := PhysicsShapeQueryParameters2D.new()
-		query.shape = shape
-		query.transform = Transform2D(0.0, at)
-		query.collision_mask = WORLD_LAYER
-		var blocked := false
-		for hit in main.get_world_2d().direct_space_state.intersect_shape(query, 64):
-			var body := hit["collider"] as Node
-			if body != null and blockers.is_ancestor_of(body):
-				blocked = true
-				break
-		check(blocked, "Grass plot boundary at %s blocks the player" % at)
+## The lawns are open (owner, 2026-12-22): no invisible wall along their edges, so the player walks across the grass and
+## only trunks and props stop it. campus_boundary_test walks onto the lawns and checks the map edge.
+func _test_lawns_are_open() -> void:
+	check(landscape.get_node_or_null("Lawns/GrassPlotBlockers") == null, "No invisible walls along the lawns")
 	var trees := landscape.get_node_or_null("Lawns/GrassPlotTrees") as Node2D
 	check(trees != null and trees.get_child_count() > 0, "Tree rows mark the grass boundaries")
 	if trees != null:
 		_test_grass_plot_tree_placement(trees)
-	_test_west_lawn_boundary(blockers)
-	for layer in ["Roads", "Verges", "Courts", "Pavement"]:
-		var overlaps := PackedStringArray()
-		for body in blockers.get_children():
-			var wall_shape := body.get_node("CollisionPolygon2D") as CollisionPolygon2D
-			var wall := wall_shape.global_transform * wall_shape.polygon
-			for ground in main.get_node("CampusGroundV02/%s" % layer).get_children():
-				var surface := ground as Polygon2D
-				if surface == null or not surface.visible:
-					continue
-				if layer == "Pavement" and not String(surface.name).begins_with("walkway_"):
-					continue
-				if not Geometry2D.intersect_polygons(wall, surface.global_transform * surface.polygon).is_empty():
-					overlaps.append("%s/%s" % [body.name, surface.name])
-		check(overlaps.is_empty(), "Grass barriers keep off %s (%s)" % [layer, overlaps])
-	var forecourt_overlaps := PackedStringArray()
-	for body in blockers.get_children():
-		var wall_shape := body.get_node("CollisionPolygon2D") as CollisionPolygon2D
-		var wall := wall_shape.global_transform * wall_shape.polygon
-		for name in ["Plaza", "Path"]:
-			var surface := main.get_node("ToaAForecourtGround/%s" % name) as Polygon2D
-			if not Geometry2D.intersect_polygons(wall, surface.global_transform * surface.polygon).is_empty():
-				forecourt_overlaps.append("%s/%s" % [body.name, name])
-	check(forecourt_overlaps.is_empty(), "Grass barriers keep off the Tòa A forecourt and path (%s)" % [forecourt_overlaps])
 	for at in OPEN_PAVED_POINTS:
 		check(not _occupied(at), "Paved area at %s stays open" % at)
-
-
-func _test_west_lawn_boundary(blockers: Node2D) -> void:
-	var edges := [
-		[Vector2(-1527, -706), Vector2(-1950, -216)],
-		[Vector2(-1950, -216), Vector2(-2052, -216)],
-		[Vector2(-2052, -216), Vector2(-2044, -510)],
-		[Vector2(-2044, -510), Vector2(-1934, -800)],
-		[Vector2(-1934, -800), Vector2(-1862, -921)],
-	]
-	var shape := RectangleShape2D.new()
-	shape.size = PLAYER_BOX
-	var gaps := PackedVector2Array()
-	for edge in edges:
-		var start: Vector2 = edge[0]
-		var end: Vector2 = edge[1]
-		var steps := ceili(start.distance_to(end) / 8.0)
-		for i in steps + 1:
-			var at := start.lerp(end, float(i) / steps)
-			var query := PhysicsShapeQueryParameters2D.new()
-			query.shape = shape
-			query.transform = Transform2D(0.0, at)
-			query.collision_mask = WORLD_LAYER
-			var blocked := false
-			for hit in main.get_world_2d().direct_space_state.intersect_shape(query, 64):
-				if blockers.is_ancestor_of(hit["collider"] as Node):
-					blocked = true
-					break
-			if not blocked:
-				gaps.append(at)
-	check(gaps.is_empty(), "The expanded west lawn boundary has no gaps (%s)" % [gaps])
 
 
 func _test_grass_plot_tree_placement(trees: Node2D) -> void:

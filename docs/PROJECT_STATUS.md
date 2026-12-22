@@ -260,7 +260,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 175 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 177 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -274,7 +274,8 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 - Khi có server phát triển nghe ở cổng 9080, `ui_screens_test` có thể hỏng chập chờn ("rpc node checksum failed").
 - Trên site public, kết nối WebSocket có lúc bị đóng giữa chừng khi người chơi đang đi lại; server, Caddy và
   cloudflared không ghi lý do (nghi phía Cloudflare hoặc mạng). Game tự nối lại và vào lại phòng.
-- Tòa nhà sắp xếp theo điểm chân trước nhất, nên người chơi sát tường trong hốc có thể bị tường che đỉnh đầu.
+- Tòa nhà sắp xếp theo điểm chân trước nhất, nên người chơi sát tường trong hốc có thể bị tường che đỉnh đầu (Tòa A
+  không còn lỗi này, PD-118).
 - Campus còn vài mảng nhựa đường (ví dụ gần cổng B); vỉa hè và đường chạy quá đầu hàng rào ở mép tây và đông; một
   mảnh lối đi 12 điểm (`walkway_d88ad6ef`) không được vẽ.
 - `main.tscn` ẩn ba placeholder layout sinh ra và tắt hai collision hàng rào theo tên; ID dữ liệu mới sẽ làm chúng hiện

@@ -370,12 +370,12 @@ func _test_resume_indoors() -> void:
 	for door in campus.exits:
 		if door.name == "ToaCCafeDoor":
 			door.interact(campus.player)
-	await ticks(3)
+	await through_door(game.scene_transition)
 	var lobby := game.level_host.facade()
 	for door in lobby.exits:
 		if door.name == "StairC":
 			door.interact(lobby.player)
-	await ticks(3)
+	await through_door(game.scene_transition)
 	var floor := game.level_host.facade()
 	check(floor != null and floor.level_id == FLOOR_2 and game.net.level_id == FLOOR_2, "and climbs stair C to Tòa C floor 2")
 	if floor == null or floor.level_id != FLOOR_2:
@@ -442,7 +442,7 @@ func _test_offline() -> void:
 		if door.name == "ToaADoor":
 			door.interact(campus.player)
 			break
-	await ticks(4)
+	await through_door(game.scene_transition)
 	check(game.level_host.facade() != null and game.level_host.facade().level_id == &"level_toa_a",
 			"Entering Tòa A loads level_toa_a in offline mode")
 	check(game.net.offline and not game.net.is_online() and not screen.visible,

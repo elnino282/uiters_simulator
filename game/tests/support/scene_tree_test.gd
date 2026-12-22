@@ -74,6 +74,16 @@ func ticks(count: int = 1) -> void:
 		await process_frame
 
 
+## Waits until the curtain of a door is open again (PD-091) and the new level ran two frames.
+func through_door(transition: SceneTransition) -> void:
+	await ticks(1)
+	for i in 120:
+		if not transition.is_playing():
+			break
+		await ticks(1)
+	await ticks(2)
+
+
 ## Presses and releases an InputMap action through the real input pipeline.
 func tap_action(action: StringName) -> void:
 	var press := InputEventAction.new()

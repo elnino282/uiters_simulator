@@ -331,7 +331,8 @@ stone tables at Tòa C seen in the panoramas are not drawn. Two Gate A dressing 
 Since 2026-12-09 (owner) no two trees on the campus stand closer than 24 px and none stands on a road or its kerb
 (`landscape_test.gd`): the model trees and hand-placed trees that broke this were hidden or removed, and three tree
 rows were shortened where they ran into another row. The tree rows along the grass plots are spaced about 64 px (owner,
-2026-12-10), so they read as lines of trees and not as hedges; the invisible barriers along them are unchanged.
+2026-12-10), so they read as lines of trees and not as hedges. The invisible barriers along them were
+removed on 2026-12-22 (owner): the lawns are open to walk on.
 
 The apron, the curved planters, the parked motorbikes and the trees, lamps, bench, bin and notice board around Tòa B are
 game choices. Their species, count and positions are not surveyed.

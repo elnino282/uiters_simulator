@@ -119,12 +119,12 @@
       "export_id": "building_07",
       "display_name": "Tòa A",
       "scene_paths": [
-        "World/BuildingArt/building_07 (texture override)",
+        "World/ToaA",
         "World/ToaAForecourt",
         "ToaAForecourtGround",
         "Phase02/Buildings/building_07 (collision)"
       ],
-      "decision": null,
+      "decision": "PD-118",
       "implementation_status": "implemented",
       "in_game_label": "Tòa A",
       "other_names": [],
