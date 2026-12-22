@@ -391,6 +391,10 @@ func _test_shell_connection() -> void:
 	var back := badminton.screen as BadmintonVersusScreen
 	check(back.client.my_seat == mine and badminton.is_online_match() and not back.gone and back.page == BadmintonScreen.Page.LIVE,
 			"on the same seat, live")
+	check(back.client.resume_left() > 0 and str(back.get_node("%Banner").get(&"text")) in ["1", "2", "3"] and str(back.get_node("%Status").get(&"text")) == BadmintonVersusScreen.RESUMING,
+			"A 3-2-1 says when play goes on (%d ticks left)" % back.client.resume_left())
+	var stood_at := found.sim.ticks
+	check(await _wait(func() -> bool: return found.sim.ticks > stood_at + 5 and back.client.resume_left() == 0) and back.sim.ticks > stood_at, "and then it does, on both sides")
 	check(_heard("A", &"away", mine, heard) and await _wait(func() -> bool: return _heard("A", &"back", mine, heard)),
 			"The other player was told it was away and is back")
 	check_eq(results["A"].size(), count, "Nobody has lost")

@@ -167,7 +167,7 @@ func _test_drill() -> void:
 	check(drill.page == Page.PAUSED and (drill.get_node("VersusPause") as Control).visible, "Leaving the window pauses it")
 	await _press(drill.get_node("VersusPause").get_node("%Resume"))
 	# Standing still and swinging once when the ring shows is enough for the first shuttle, quickly or slowly.
-	for delay: int in [2, 12, 22]:
+	for delay: int in [2, 12, 20]:
 		drill.start()
 		var model := drill.sim
 		var since := -1

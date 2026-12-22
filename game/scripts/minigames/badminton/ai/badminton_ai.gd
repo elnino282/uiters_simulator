@@ -14,7 +14,7 @@ enum Stroke { NONE, CLEAR, DRIVE, DROP, SMASH, KILL, LIFT, NET_SHOT, SCRAMBLE, L
 ## Where it wants the shuttle from its chest for each stroke, facing the net.
 const SPOTS := {Stroke.CLEAR: Vector2(-26, -40), Stroke.DRIVE: Vector2(2, -52), Stroke.DROP: Vector2(8, -50),
 		Stroke.SMASH: Vector2(44, -30), Stroke.KILL: Vector2(57, -8), Stroke.LIFT: Vector2(30, 26),
-		Stroke.NET_SHOT: Vector2(30, 26)}
+		Stroke.NET_SHOT: Vector2(43, 24)}
 const JUMPED: Array[Stroke] = [Stroke.KILL, Stroke.SMASH]
 ## Strokes it plays holding toward the net (a touch).
 const TOUCHED: Array[Stroke] = [Stroke.DROP, Stroke.NET_SHOT]
@@ -62,6 +62,9 @@ var _fresh: bool = false
 var _misread: bool = false
 ## Whether it throws itself at this shuttle if it cannot run to it (slide_rate).
 var _will_slide: bool = false
+## Whether it blocks this shuttle softly to the net if it only gets its racket in the way (drop_rate), so a flat
+## exchange at the net does not go on until both are out of breath.
+var _soft: bool = false
 
 
 func _init(ai_params: BadmintonAIParams, ai_seat: int, rng_seed: int) -> void:
@@ -81,8 +84,8 @@ func decide(sim: BadmintonMatch) -> int:
 		_forget()
 		return _serve(sim, me)
 	_serve_wait = -1
-	if sim.phase != Phase.RALLY or sim.under_net:
-		# Between points, or the shuttle went under the net: the rally is over.
+	if sim.phase != Phase.RALLY or sim.is_dead():
+		# Between points, or the shuttle is dead (under the net, or it touched a player): the rally is over.
 		_forget()
 		return 0
 	if sim.last_hitter == seat:
@@ -102,6 +105,7 @@ func decide(sim: BadmintonMatch) -> int:
 		_fresh = true
 		_error = rng.randfn(0.0, params.read_error)
 		_will_slide = rng.randf() < params.slide_rate
+		_soft = rng.randf() < params.drop_rate
 		_offset = rng.randi_range(-params.timing_jitter, params.timing_jitter)
 		# A smash it did not see coming (smash_read): a late start and a bad read.
 		var smashed := sim.last_shot == &"smash" or sim.last_shot == &"jump_smash"
@@ -120,7 +124,7 @@ func decide(sim: BadmintonMatch) -> int:
 		_think_left = params.think_ticks
 		_plan(sim, me)
 	var keys := 0 if _swung else _walk(me, target_x)
-	if _swung and stroke in TOUCHED and not me.hit:
+	if _swung and (stroke in TOUCHED or (_soft and stroke == Stroke.SCRAMBLE)) and not me.hit:
 		keys = Keys.RIGHT if side > 0 else Keys.LEFT
 	if stroke == Stroke.SCRAMBLE and not _swung:
 		if _in_reach(sim, me):
@@ -229,7 +233,7 @@ func _choose(path: PackedVector2Array, me: BadmintonPlayer) -> Stroke:
 	var lift := _arrival(path, Stroke.LIFT)
 	var lift_ok := lift >= 0 and _reachable(path, Stroke.LIFT, lift, me)
 	var low: Stroke = Stroke.LIFT
-	if lift_ok and drop and absf(path[lift].x - BadmintonMatch.NET_X) <= NET_PLAY:
+	if lift_ok and drop and absf(path[lift].x - BadmintonMatch.NET_X) <= NET_PLAY - 6.0:
 		low = Stroke.NET_SHOT
 	if lift_ok and rng.randf() < params.lift_rate:
 		return low

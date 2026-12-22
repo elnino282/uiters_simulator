@@ -308,7 +308,10 @@ notes and NPC match checks.
    toward the net for a short serve). First to 11, win by 2, cap 15.
 4. Check:
    - **Timing:** a swing that looks on time in the window hits; with `--net-lag-ms 200` the player's own run, jump and
-     swing still answer at once. Right after the other player's stroke the shuttle may jump a little on a slow link.
+     swing still answer at once. Right after the other player's stroke the shuttle may slide a little on a slow link.
+   - **Fairness:** with `--net-lag-ms 200` on one window only, the other one's chip climbs by up to 100 ms: the server
+     holds what it sends to the faster player by the difference (`BadmintonServerMatch.BALANCE_LIMIT`), so both have
+     about the same time to answer. The delay comes from the `view_tick` of the clients' input message.
    - **Points:** both windows show the same score; a point never shows in one window and is then taken back.
    - **Pause:** Esc opens the pause; the other window sees the match run on and the paused player stand still.
 5. End of the match: both windows show the result with "Máy chủ đã nhận kết quả". Đấu lại leads back to the court's
@@ -318,9 +321,10 @@ notes and NPC match checks.
 7. Dropping out (NET-04): cut one window's connection for 5 s in the middle of a rally (stop the server's port with a
    firewall rule, or close the window and log in again). The court stands still in both, the other window reads "Đối
    thủ mất kết nối · chờ N giây" counting down from 30; once the window is back in the room it is put back into the
-   match on its own half, with the same score, and play goes on. Away for more than 30 s
-   (`BadmintonServerMatch.REJOIN_TICKS`) it has lost; the server keeps that match's result for the account for 120
-   seconds (`ServerBadmintonMatches.MISSED_SECONDS`) and sends it (`ended`, marked `missed`) when the account is back
+   match on its own half, with the same score, both count 3-2-1 for 2 s (`RESUME_TICKS`), and play goes on. Away for more
+   than 30 s (`BadmintonServerMatch.REJOIN_TICKS`), or for more than 60 s in all of the match (`AWAY_BUDGET`), it has
+   lost, once the other player is there; with both out of time the match is cancelled. The server keeps a match's result
+   for the account for 120 seconds (`ServerBadmintonMatches.MISSED_SECONDS`) and sends it (`ended`, marked `missed`) when the account is back
    in the same room: the card "Trận đã kết thúc" then reads "Bạn bị xử thua vì mất kết nối". Without it (too late,
    another room) the card keeps "lúc bạn mất kết nối".
 8. A third player at that court who picks Giao hữu during the match is told "Sân đang có trận".
@@ -364,7 +368,7 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
 
 ### 5d. Shared private games and ranked courts (PD-115)
 
-Use protocol 29 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
+Use protocol 30 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
 Keep one account in UIT and one in a private campus room. At any of the four sports, open the shared online
 page (Bạn bè 1v1 for table tennis, the bottom button for the other sports), then Tạo phòng. On the other
 client use Bạn bè → Nhập mã trận, or accept a friend's invitation. The guest is ready on arrival: start as host.
@@ -470,7 +474,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 
 ## 10. Bench seats (PD-087)
 
-Run both clients and the local server on protocol 29. An older build must prompt for a reload during the handshake.
+Run both clients and the local server on protocol 30. An older build must prompt for a reload during the handshake.
 
 1. In UIT, walk both players to the same end of a bench in front of Tòa A. Press **E** or tap “Ngồi” together.
    Exactly one player sits. The other receives a notice and can sit at the other end. Chat and check both bubbles.
@@ -543,6 +547,6 @@ Troubleshooting:
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 29 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
+| The game asks to reload for a new version | An older Web build against protocol 30 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
 | The page before Discord does not mention badges, and the toast names only the link | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | A link finishes without badges and the log says `"discord_error":"invalid_scope"` | Discord refuses `role_connections.write` in a request with PKCE (`code_challenge`): the badge request must not carry it. Else the `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

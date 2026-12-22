@@ -742,7 +742,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `football_tutorial_test`, `football_touch_test`.
 - **Badminton** ([BADMINTON.md](BADMINTON.md), PD-074). `BadmintonMatch`, `BadmintonFlight`, `BadmintonPlayer`,
   `BadmintonAI`; the playtest scene `BadmintonScreen` and its campus subclass `BadmintonVersusScreen` (plus
-  `BadmintonTouchHud` on touch screens). Within a tick `BadmintonMatch` settles racket, net and floor in the order the
+  `BadmintonTouchHud` on touch screens). `BadmintonFlight` slows the shuttle by quadratic drag. Within a tick
+  `BadmintonMatch` settles racket, bodies, net and floor in the order the
   shuttle meets them; `forecast()` is that flight with nobody striking, read by the landing mark and the computer.
   `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
   Against the computer; results reported as `badminton_npc` (`BadmintonResult` shows the server's answer, or that none
@@ -750,11 +751,15 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   Friendly court games (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
   `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
   seat, a snapshot every 3 ticks, a player who leaves forfeits; one whose connection ends holds its seat for 30 s while
-  the match stands still, and `ServerBadmintonMatches.member_ready` gives it back, NET-04); `net/BadmintonMatchClient`
+  the match stands still (60 s in all of a match), and `ServerBadmintonMatches.member_ready` gives it back, NET-04; play
+  goes on 2 s later). The server measures each seat's delay from the snapshot tick that comes with its masks and holds
+  the messages to the faster one by the difference, 100 ms at most, so both have about the same time to answer a stroke; `net/BadmintonMatchClient`
   restores each snapshot and plays the unanswered masks again, so `BadmintonVersusScreen.start_online()` draws the court at the tick the player's
   keys are for, and it passes events to the court on `sim.event` (the player's own at once, the rest from the server).
-  A snapshot that moves the shuttle or the other player more than 4 px leaves draw-only offsets on the client
-  (`shuttle_offset`, `opponent_offset`, fading 25 % a frame) that `BadmintonCourtView` adds when it draws (NET-05); the
+  Ahead of the server a shuttle that is down waits for its word while the players go on (`BadmintonMatch.await_verdict`), and
+  one that passes the other player is not stopped on its body: whether it struck is not known yet (`unseen_seat`).
+  A snapshot that moves the shuttle or a player more than 4 px leaves draw-only offsets on the client
+  (`shuttle_offset`, `opponent_offset`, `own_offset`, fading 25 % a frame) that `BadmintonCourtView` adds when it draws (NET-05); the
   client measures the delay as `MatchClient` does and the screen's `%OnlineChip` shows it in `VersusHud`'s words.
   `BadmintonWiring` asks for the lobby over `NetRoom.badminton`, shows `badminton_lobby.tscn` (the shared `VersusLobby`
   with badminton's words), the match and the server's result.

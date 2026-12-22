@@ -57,7 +57,7 @@ func input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array) -> void:
 		NetMatchLobby.BASKETBALL:
 			simulation.input(peer, seq, tick_no, packed)
 		NetMatchLobby.BADMINTON:
-			simulation.input(peer, seq, packed)
+			simulation.input(peer, seq, packed, tick_no)
 		NetMatchLobby.POOL:
 			simulation.input(peer, packed)
 

@@ -21,10 +21,10 @@ text = "Nhảy · Đập cầu trên không"
 text = "Đánh · Giao cầu"
 
 [node name="K" parent="Panel/Rows/Columns/Right/Steal/Row/Keys"]
-text = "D"
+text = "D / A"
 
 [node name="Name" parent="Panel/Rows/Columns/Right/Steal/Row"]
-text = "Bỏ nhỏ (giữ lúc chạm)"
+text = "Giữ lúc đánh: Bỏ nhỏ / Phông cao"
 
 [node name="Name" parent="Panel/Rows/Columns/Right/Dash/Row"]
 text = "Trượt cứu cầu"
@@ -42,7 +42,7 @@ visible = false
 text = "Trái / Phải : Chạy · Mũi tên lên : Nhảy đập cầu"
 
 [node name="Down" parent="Panel/Rows/AndroidColumns/Left"]
-text = "Giữ Phải + Đánh : Bỏ nhỏ sát lưới"
+text = "Giữ Phải + Đánh : Bỏ nhỏ · Giữ Trái + Đánh : Phông cao"
 
 [node name="Pause" parent="Panel/Rows/AndroidColumns/Left"]
 text = "II (góc trên phải) : Tạm dừng"

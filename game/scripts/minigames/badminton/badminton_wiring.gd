@@ -357,6 +357,8 @@ func _begin_online(info: Dictionary, snapshot: PackedByteArray) -> void:
 	mode = ONLINE_MODE
 	_client = BadmintonMatchClient.new(BadmintonMatch.PARAMS, int(info.seat), int(info.tick), snapshot)
 	_client.send_input = _match.send_input
+	if bool(info.get("resumed", false)):
+		_client.stand_still(BadmintonServerMatch.RESUME_TICKS, int(info.tick))
 	_client.lag_ticks = VersusWiring.simulated_lag_ticks(OS.get_cmdline_user_args())
 	var game := _open_court(MATCH)
 	game.leave_requested.connect(close)

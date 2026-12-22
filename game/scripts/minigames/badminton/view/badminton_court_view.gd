@@ -12,9 +12,11 @@ const GREY := Color("c7c7b3")
 const SOUNDS: VersusSounds = preload("res://data/minigames/badminton/badminton_sounds.tres")
 const Grade = BadmintonMatch.Grade
 const Phase = BadmintonMatch.Phase
-const SHOT_WORDS := {&"smash": "ĐẬP CẦU!", &"jump_smash": "ĐẬP CẦU!", &"save": "CỨU CẦU!", &"drop": "BỎ NHỎ!"}
+const SHOT_WORDS := {&"smash": "ĐẬP CẦU!", &"jump_smash": "ĐẬP CẦU!", &"save": "CỨU CẦU!", &"drop": "BỎ NHỎ!", &"net_shot": "BỎ NHỎ!"}
 const POINT_WORDS := {&"in": "ĂN ĐIỂM!", &"out": "RA NGOÀI!", &"net": "MẮC LƯỚI!", &"short": "KHÔNG QUA LƯỚI!",
-		&"under": "CHUI GẦM LƯỚI!", &"fault": "GIAO CẦU NGẮN!"}
+		&"under": "CHUI GẦM LƯỚI!", &"fault": "GIAO CẦU NGẮN!", &"body": "TRÚNG NGƯỜI!"}
+## Strokes that sound soft.
+const SOFT_SHOTS: Array[StringName] = [&"lift", &"save", &"drop", &"net_shot"]
 const GRADE_WORDS := {Grade.EARLY: "Sớm", Grade.LATE: "Muộn"}
 const WHIFF_WORDS := {&"early": "HỤT · Sớm", &"late": "HỤT · Muộn", &"reach": "HỤT · Ngoài tầm", &"miss": "HỤT"}
 ## A point won after saving the shuttle and striking it again in the same rally.
@@ -32,8 +34,23 @@ const LOW_SAVE := 30.0
 const CALLOUT_TICKS := 60
 const TRAIL := 8
 const TRAIL_SPEED := 420.0
-## A step of the shuttle longer than this is a cut (a new point): the view does not slide across it.
-const SNAP_DISTANCE := 60.0
+## A step of the shuttle longer than this is a cut (the drill's next shuttle); so is everybody back in place for a
+## serve. The view does not slide across it. The hardest smash flies some 55 px a tick, twice that while it catches up.
+const SNAP_DISTANCE := 130.0
+## What the shuttle did while the view held (hitstop) is shown after it, this many ticks of it at a time.
+const CATCH_UP := 2
+## The shuttle turns cork first into its flight like a weighted vane: how hard the air turns it (more at speed) and how
+## much of its turning each tick keeps. A stroke sends it off feathers first: it flips, swings past and settles.
+const VANE_SPEED := 700.0
+const VANE_TURN := Vector2(0.05, 0.3)
+const VANE_KEEP := 0.55
+## A shuttle that comes down hops once this high at most, for this many ticks, and lies on its side.
+const HOP_TICKS := 12
+const HOP_HEIGHT := 6.0
+## A smash knocks a feather or two off and rings: how many (Perfect: twice that), for how long.
+const FEATHERS := 2
+const FEATHER_TICKS := 40
+const RING_TICKS := 7
 ## Ticks the spark of a stroke, the dust of a landing and the net's shake last, and a frame of the swaying trees.
 const FLASH_TICKS := 8
 const DUST_TICKS := 12
@@ -41,7 +58,9 @@ const NET_SHAKE_TICKS := 12
 const TREE_SWAY_TICKS := 60
 ## Heights above the floor from which the shuttle's shadow is the mid and the small one.
 const SHADOW_HEIGHTS: Array[float] = [70.0, 160.0]
-## Hitstop (the view holds while the match runs on) and shake, by how hard the stroke is.
+## The sound of a stroke by how fast the shuttle leaves (px/s): quiet and dull to loud and bright.
+const SOUND_SPEEDS := Vector2(500, 2800)
+## Hitstop (the view holds on the contact while the match runs on) and shake, by how hard the stroke is.
 const SMASH_HOLD := 2
 const PERFECT_HOLD := 3
 const SMASH_SHAKE := 5
@@ -88,6 +107,8 @@ var flash_colour := CHALK
 var dust_ticks: int = 0
 var dust_at: Vector2
 var callout: String = ""
+## A second, smaller line under it: how fast a smash is.
+var callout_note: String = ""
 var callout_at: Vector2
 var callout_age: int = CALLOUT_TICKS
 var callout_colour := Color.WHITE
@@ -99,9 +120,21 @@ var fx_node := Node2D.new()
 ## Ticks left of the net's shake, and the frame of its two layers on show.
 var net_shake: int = 0
 var net_frame: int = 0
-## Which of the shuttle's frames is on show (the way it flies; cork down in the hand).
+## Which of the shuttle's frames is on show (the way its cork points; down in the hand).
 var shuttle_frame: int = 4
+## Feathers in the air: [place, speed, ticks left].
+var feathers: Array = []
 var _hot_trail: int = 0
+## Hitstop that begins once the contact is on show, and the shuttle's places the view has still to show.
+var _hold_next: int = 0
+var _behind := PackedVector2Array()
+## The way the cork points (radians) and how fast it turns (a tick).
+var _vane: float = PI / 2.0
+var _vane_turn: float = 0.0
+## Ticks left of the hop, its height, and of the smash's ring.
+var _hop: int = 0
+var _hop_height: float = 0.0
+var _ring: int = 0
 var _landing_x: float = -1.0
 ## Per seat, in this rally: 1 once it saved the shuttle, 2 once it struck it again after that.
 var _comeback := PackedInt32Array([0, 0])
@@ -165,7 +198,15 @@ func bind(model: BadmintonMatch, with_effects: bool, reduced: bool) -> void:
 	dust_ticks = 0
 	net_shake = 0
 	shuttle_frame = 4
+	_vane = PI / 2.0
+	_vane_turn = 0.0
+	_hold_next = 0
+	_behind.clear()
+	_hop = 0
+	_ring = 0
+	feathers.clear()
 	callout = ""
+	callout_note = ""
 	callout_age = CALLOUT_TICKS
 	trail.clear()
 	_hot_trail = 0
@@ -187,6 +228,7 @@ func bind(model: BadmintonMatch, with_effects: bool, reduced: bool) -> void:
 func advance() -> void:
 	if hold > 0:
 		hold -= 1
+		_behind.append(sim.shuttle + shuttle_offset)
 		return
 	ticks += 1
 	shake = maxi(shake - 1, 0)
@@ -199,18 +241,22 @@ func advance() -> void:
 	if net_shake > 0 and not shaken.is_empty():
 		net_frame = int(shaken[mini((NET_SHAKE_TICKS - net_shake) * shaken.size() / NET_SHAKE_TICKS, shaken.size() - 1)])
 	net_front.region_rect = art.part_region("net_front", net_frame)
-	if sim.phase == Phase.SERVE:
-		shuttle_frame = 4
-	elif sim.phase == Phase.RALLY and sim.velocity.length() > 20.0:
-		shuttle_frame = BadmintonArt.direction(sim.velocity)
+	_turn_shuttle()
+	_ring = maxi(_ring - 1, 0)
+	_drift_feathers()
 	_hot_trail = maxi(_hot_trail - 1, 0)
 	callout_age = mini(callout_age + 1, CALLOUT_TICKS)
-	var shuttle := sim.shuttle + shuttle_offset
-	_from = _to if _to.distance_to(shuttle) <= SNAP_DISTANCE else shuttle
+	var shuttle := _next_place()
+	var cut := _to.distance_to(shuttle) > SNAP_DISTANCE or (sim.phase == Phase.SERVE and _last_phase != Phase.SERVE)
+	if cut:
+		trail.clear()
+	_from = shuttle if cut else _to
 	_to = shuttle
 	_advanced_on = Engine.get_physics_frames()
 	shown_shuttle = shuttle.round()
 	if effects and not reduced_motion and sim.phase == Phase.RALLY and sim.velocity.length() > TRAIL_SPEED:
+		if trail.is_empty():
+			trail.append(_from.round())
 		trail.append(shown_shuttle)
 		if trail.size() > TRAIL:
 			trail.remove_at(0)
@@ -233,6 +279,49 @@ func advance() -> void:
 	shuttle_node.queue_redraw()
 	fx_node.queue_redraw()
 	queue_redraw()
+	hold = _hold_next
+	_hold_next = 0
+
+
+## Where the shuttle is shown this tick: where the match has it, or, after a hitstop, further along what it did then.
+func _next_place() -> Vector2:
+	var place := sim.shuttle + shuttle_offset
+	if _behind.is_empty() or sim.phase == Phase.SERVE:
+		_behind.clear()
+		return place
+	_behind.append(place)
+	var step := mini(CATCH_UP, _behind.size())
+	place = _behind[step - 1]
+	_behind = _behind.slice(step)
+	return place
+
+
+## Turns the cork toward the way the shuttle flies.
+func _turn_shuttle() -> void:
+	if sim.phase == Phase.SERVE or sim.phase == Phase.COUNTDOWN:
+		_vane = PI / 2.0
+		_vane_turn = 0.0
+	elif sim.velocity.length() > 20.0:
+		var off := wrapf(sim.velocity.angle() - _vane, -PI, PI)
+		_vane_turn = _vane_turn * VANE_KEEP + off * lerpf(VANE_TURN.x, VANE_TURN.y, minf(sim.velocity.length() / VANE_SPEED, 1.0))
+		_vane += _vane_turn
+	elif sim.phase != Phase.RALLY or sim.grounded:
+		# Down: it lies on its side, the cork where it was heading.
+		_vane = 0.0 if cos(_vane) >= 0.0 else PI
+		_vane_turn = 0.0
+	_hop = maxi(_hop - 1, 0)
+	shuttle_frame = BadmintonArt.direction(Vector2.from_angle(_vane))
+
+
+func _drift_feathers() -> void:
+	for feather: Array in feathers:
+		feather[2] = int(feather[2]) - 1
+		var speed: Vector2 = feather[1]
+		# Light as they are, they stop in the air and rock down.
+		speed = Vector2(speed.x * 0.86 + sin(float(feather[2]) * 0.35) * 0.12, minf(speed.y * 0.86 + 0.12, 0.8))
+		feather[1] = speed
+		feather[0] = (feather[0] as Vector2) + speed
+	feathers = feathers.filter(func(feather: Array) -> bool: return int(feather[2]) > 0)
 
 
 ## What the flight tells: the mark where it comes down, the ring and the touch's word.
@@ -298,6 +387,7 @@ func set_paused(paused: bool) -> void:
 func shout(text: String, at: Vector2, colour: Color = Color.WHITE) -> void:
 	shouted.emit(text, at, colour)
 	callout = text
+	callout_note = ""
 	callout_at = Vector2(clampf(at.x, 80, BadmintonMatch.WIDTH - 80), clampf(at.y - 26, 64, 230))
 	callout_age = 0
 	callout_colour = colour
@@ -335,15 +425,25 @@ func _on_event(kind: StringName, seat: int) -> void:
 			audio.play(&"floor")
 			dust_ticks = DUST_TICKS
 			dust_at = sim.landed_at
+			if effects and not reduced_motion:
+				_hop = HOP_TICKS
+				_hop_height = HOP_HEIGHT
+		&"body":
+			audio.play(&"floor", 3.0, 0.75)
+			if effects:
+				flash_ticks = FLASH_TICKS
+				flash_at = sim.shuttle.round()
+				flash_colour = GOLD
+				shake = maxi(shake, HIT_SHAKE) if not reduced_motion else 0
 		&"point":
 			if not effects:
 				return
-			var landed_in := sim.point_reason == &"in"
+			var landed_in := sim.point_reason == &"in" or sim.point_reason == &"body"
 			var word: String = POINT_WORDS.get(sim.point_reason, "")
 			if landed_in and practice:
 				landed_in = seat == coached_seat
 				word = PRACTICE_IN if landed_in else PRACTICE_MISSED
-			elif landed_in and _comeback[seat] == 2:
+			elif sim.point_reason == &"in" and _comeback[seat] == 2:
 				word = COUNTER_WORD
 			audio.play(&"cheer" if landed_in else &"ooh")
 			shout(word, Vector2(sim.landed_at.x, 200), GOLD if landed_in else GREY)
@@ -361,7 +461,8 @@ func _on_hit(seat: int) -> void:
 		_comeback[seat] = 2
 	var smash := sim.last_shot == &"smash" or sim.last_shot == &"jump_smash"
 	var perfect := sim.last_grade == Grade.PERFECT
-	audio.play(&"smash" if smash else (&"lift" if sim.last_shot in [&"lift", &"save", &"drop"] else &"hit"))
+	var force := clampf(inverse_lerp(SOUND_SPEEDS.x, SOUND_SPEEDS.y, sim.hit_speed), 0.0, 1.0)
+	audio.play(&"smash" if smash else (&"lift" if sim.last_shot in SOFT_SHOTS else &"hit"), lerpf(-5.0, 1.5, force), lerpf(0.92, 1.08, force))
 	if not effects:
 		return
 	if perfect:
@@ -378,11 +479,17 @@ func _on_hit(seat: int) -> void:
 		shout("HOÀN HẢO!", sim.hit_at, GOLD)
 	elif seat == coached_seat and GRADE_WORDS.has(sim.last_grade):
 		shout(GRADE_WORDS[sim.last_grade], sim.hit_at, GREY)
+	if smash:
+		callout_note = "%d km/h" % roundi(sim.hit_speed * BadmintonParams.KMH_PER_PX)
 	if reduced_motion:
 		return
 	if smash:
-		hold = PERFECT_HOLD if perfect else SMASH_HOLD
+		_hold_next = PERFECT_HOLD if perfect else SMASH_HOLD
 		shake = SMASH_SHAKE
+		_ring = RING_TICKS
+		var back := -sim.velocity.normalized()
+		for i in FEATHERS * (2 if perfect else 1):
+			feathers.append([sim.hit_at, back.rotated((i - 0.5) * 0.7) * (1.6 + 0.5 * i), FEATHER_TICKS - 5 * i])
 	else:
 		shake = maxi(shake, HIT_SHAKE)
 
@@ -415,13 +522,23 @@ func _draw() -> void:
 func _draw_shuttle() -> void:
 	if sim == null:
 		return
-	for i in trail.size():
-		var strength := float(i + 1) / trail.size()
-		var side := 1.0 + roundf(2.0 * strength)
-		shuttle_node.draw_rect(Rect2((trail[i] - Vector2(side, side) * 0.5).round(), Vector2(side, side)), Color(GOLD if _hot_trail > 0 else CHALK, 0.45 * strength))
+	# The trail runs up to the shuttle as it is drawn now, not to where this tick ends.
+	for i in range(1, trail.size()):
+		var strength := float(i) / (trail.size() - 1)
+		var end := trail[i] if i < trail.size() - 1 else shown_shuttle
+		shuttle_node.draw_line(trail[i - 1], end, Color(GOLD if _hot_trail > 0 else CHALK, 0.5 * strength), 1.0 + roundf(2.0 * strength))
+	for feather: Array in feathers:
+		var tint := Color(Color.WHITE, minf(int(feather[2]) / 10.0, 1.0))
+		var lean := Vector2(2, 1) if int(feather[2]) / 6 % 2 == 0 else Vector2(1, 2)
+		shuttle_node.draw_rect(Rect2((feather[0] as Vector2).round(), lean), tint)
+	if _ring > 0:
+		var grown := float(RING_TICKS - _ring) / RING_TICKS
+		shuttle_node.draw_arc(flash_at, lerpf(8.0, 26.0, grown), 0.0, TAU, 32, Color(flash_colour, 0.8 * (1.0 - grown)), 2.0)
 	if dust_ticks > 0:
 		art.draw_part(shuttle_node, "fx_dust", (DUST_TICKS - dust_ticks) * 4 / DUST_TICKS, Vector2(dust_at.x, BadmintonMatch.FLOOR))
 	var at := shown_shuttle
+	if _hop > 0:
+		at.y -= roundf(sin(PI * float(HOP_TICKS - _hop) / HOP_TICKS) * _hop_height)
 	if at.y < TOP:
 		# Off the top: an arrow under the HUD shows where it is.
 		art.draw_part(shuttle_node, "fx_arrow", 0, Vector2(at.x, TOP + 2))
@@ -453,8 +570,16 @@ func _draw_fx() -> void:
 	var fade := clampf((CALLOUT_TICKS - callout_age) / 15.0, 0.0, 1.0)
 	var size := 10
 	var width := font.get_string_size(callout, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	fx_node.draw_set_transform(callout_at.round(), 0, Vector2(grow, grow))
+	# Whole on the screen, however long.
+	var half := width * grow * 0.5 + 6.0
+	var middle := Vector2(clampf(callout_at.x, half, BadmintonMatch.WIDTH - half), callout_at.y).round()
+	fx_node.draw_set_transform(middle, 0, Vector2(grow, grow))
 	var origin := Vector2(-width * 0.5, 0).round()
 	fx_node.draw_string_outline(font, origin, callout, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(INK, fade))
 	fx_node.draw_string(font, origin, callout, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(callout_colour, fade))
 	fx_node.draw_set_transform(Vector2.ZERO)
+	if not callout_note.is_empty():
+		var note_width := font.get_string_size(callout_note, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var under := (middle + Vector2(-note_width * 0.5, 14.0)).round()
+		fx_node.draw_string_outline(font, under, callout_note, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(INK, fade))
+		fx_node.draw_string(font, under, callout_note, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(CHALK, fade))

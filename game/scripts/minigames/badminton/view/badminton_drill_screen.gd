@@ -22,8 +22,8 @@ const TITLE := "Tập trả cầu"
 const COUNT_FORMAT := "Quả %d / %d"
 const HINT_FORMAT := "Khi vòng vàng hiện quanh quả cầu: %s"
 const DONE := "Trả được cầu rồi!"
-const DONE_LINE := "Vung một lần khi cầu tới tầm, đừng bấm liên tục.\nGiữ phím về phía lưới lúc đánh là bỏ nhỏ."
-const DONE_LINE_TOUCH := "Vung một lần khi cầu tới tầm, đừng bấm liên tục.\nGiữ nút Phải lúc đánh là bỏ nhỏ."
+const DONE_LINE := "Vung một lần khi cầu tới tầm, đừng bấm liên tục.\nLúc đánh: giữ về phía lưới là bỏ nhỏ, giữ ra sau là phông cầu cao."
+const DONE_LINE_TOUCH := "Vung một lần khi cầu tới tầm, đừng bấm liên tục.\nLúc đánh: giữ nút Phải là bỏ nhỏ, giữ nút Trái là phông cầu cao."
 
 ## Which shuttle it is (0: with help).
 var shuttle_index: int = 0
@@ -81,8 +81,9 @@ func _target(x: float) -> float:
 	return clampf(x + FRONT if shuttle_index == 0 else aside, BadmintonMatch.LINE_LEFT + BACK_ROOM, near)
 
 
+## A return is over the net and in; the feeder only stands there, so one that meets it on the way counts too.
 func _judge() -> void:
-	if sim.point_winner == 0 and sim.point_reason == &"in":
+	if sim.point_winner == 0 and sim.point_reason in [&"in", &"body"]:
 		shuttle_index += 1
 		if shuttle_index >= SHUTTLES:
 			_finish()

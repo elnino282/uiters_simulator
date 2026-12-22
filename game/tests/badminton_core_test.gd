@@ -13,6 +13,8 @@ const NET_X := BadmintonMatch.NET_X
 
 func run_tests() -> void:
 	_flight()
+	_drag()
+	_no_tunnelling()
 	_net_and_tape()
 	_floor_first()
 	_net_first()
@@ -25,6 +27,10 @@ func run_tests() -> void:
 	_touch()
 	_block()
 	_reach_limits()
+	_body()
+	_strokes_differ()
+	_near_the_net()
+	_footwork()
 	_face_height()
 	_assists()
 	_stamina()
@@ -34,6 +40,8 @@ func run_tests() -> void:
 	_whiff_reasons()
 	_serve()
 	_serve_edges()
+	_held_through_serve()
+	_awaited_verdict()
 	_scoring()
 	_possible_scores()
 	_countdown()
@@ -76,8 +84,8 @@ func _flight() -> void:
 		var next := BadmintonFlight.tick(at, speed, p)
 		at = next[0]
 		speed = next[1]
-	check(absf(speed.y - p.shuttle_gravity / p.shuttle_drag) < 3.0, "The shuttle falls at its terminal speed (%.1f)" % speed.y)
-	check(absf(speed.x) < 1.0 and at.x > 395.0 and at.x < 425.0, "Drag stops a hard flat shot after about 300 px (%.1f)" % (at.x - 100))
+	check(absf(speed.y - p.shuttle_terminal) < 3.0, "The shuttle falls at its terminal speed (%.1f)" % speed.y)
+	check(absf(speed.x) < 1.0 and at.x > 390.0 and at.x < 440.0, "The air stops a hard flat shot after some 315 px (%.1f)" % (at.x - 100))
 	# The match flies the shuttle exactly as the predictions do.
 	var sim := BadmintonMatch.new()
 	sim.put_in_play(Vector2(120, 200), Vector2(900, -700), 0)
@@ -93,6 +101,234 @@ func _flight() -> void:
 	var row := BadmintonFlight.height_at(Vector2(120, 200), Vector2(900, -700), p, NET_X, FLOOR)
 	check(row < BadmintonMatch.NET_TOP and row > 0.0, "height_at() gives the row at the net's line (%.1f)" % row)
 	check(BadmintonFlight.height_at(Vector2(120, 200), Vector2(100, 0), p, NET_X, FLOOR) == INF, "A flight that comes down first never reaches the line")
+
+
+## The air's drag grows with the square of the speed: a hard stroke loses most of its speed early, a harder one gains
+## less and less length, the flight ends steeper than it began, and a tick is as good as many small steps.
+func _drag() -> void:
+	var p := BadmintonMatch.PARAMS
+	var soft := Vector2(300, 0) - BadmintonFlight.tick(Vector2(100, 100), Vector2(300, 0), p)[1]
+	var hard := Vector2(1200, 0) - BadmintonFlight.tick(Vector2(100, 100), Vector2(1200, 0), p)[1]
+	check(hard.x > soft.x * 11.0, "Four times the speed meets some sixteen times the drag (%.1f against %.1f px/s a tick)" % [hard.x, soft.x])
+	var speed := Vector2(2400, 0)
+	var at := Vector2(0, -2000)
+	var last := INF
+	var slows := true
+	for i in 30:
+		var next := BadmintonFlight.tick(at, speed, p)
+		at = next[0]
+		speed = next[1]
+		slows = slows and speed.x < last and speed.x > 0.0
+		last = speed.x
+		if i == 9:
+			check(speed.x < 1200.0, "A 2400 px/s stroke has lost half its speed after 10 ticks (%.0f)" % speed.x)
+	check(slows, "It slows on every tick and never turns back")
+	var lengths := PackedFloat64Array()
+	for power: float in [800.0, 1600.0, 3200.0]:
+		lengths.append(BadmintonFlight.landing(Vector2(60, 200), Vector2(power, -power), p, FLOOR).x - 60.0)
+	check(lengths[1] > lengths[0] and lengths[2] > lengths[1] and lengths[2] < lengths[0] * 2.5, "Four times the power is not even 2.5 times the length (%s)" % [lengths])
+	for case: Array in [[Vector2(60, 200), Vector2(1900, -2300)], [Vector2(60, 200), Vector2(2200, -300)], [Vector2(230, 260), Vector2(300, -500)], [Vector2(200, 150), Vector2(2600, 500)]]:
+		var from: Vector2 = case[0]
+		var out: Vector2 = case[1]
+		var here := from
+		var v := out
+		var tick := 0
+		# A thousand steps a tick, plain Euler: the reference.
+		var fine := 0.001 * BadmintonFlight.DT
+		var worst := 0.0
+		var x: float = from.x
+		var y: float = from.y
+		var vx: float = out.x
+		var vy: float = out.y
+		while here.y < FLOOR and tick < 200:
+			var next := BadmintonFlight.tick(here, v, p)
+			here = next[0]
+			v = next[1]
+			for i in 1000:
+				var k := BadmintonFlight.drag(p) * sqrt(vx * vx + vy * vy)
+				vx -= k * vx * fine
+				vy += (p.shuttle_gravity - k * vy) * fine
+				x += vx * fine
+				y += vy * fine
+			worst = maxf(worst, Vector2(x, y).distance_to(here))
+			tick += 1
+		check(worst < 6.0, "The flight from %s at %s stays with one of 1000 steps a tick (off by %.2f px in %d ticks)" % [from, out, worst, tick])
+	var clear := BadmintonFlight.path(Vector2(80, 200), Vector2(1900, -2300), p, FLOOR, 400)
+	var end := clear[clear.size() - 1] - clear[clear.size() - 3]
+	check(rad_to_deg(atan2(end.y, end.x)) > 75.0, "A clear comes down almost straight (%.0f degrees)" % rad_to_deg(atan2(end.y, end.x)))
+
+
+## Whatever its speed and angle, a shuttle meets the mesh, a racket and a body it flies through, and always comes down.
+func _no_tunnelling() -> void:
+	var p := BadmintonMatch.PARAMS
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var through := 0
+	var missed := 0
+	var lost := 0
+	for i in 400:
+		var sim := BadmintonMatch.new()
+		var pace := rng.randf_range(300.0, 6000.0)
+		# Through the mesh's middle, from somewhere near it.
+		var from := Vector2(NET_X - rng.randf_range(2.0, 90.0), rng.randf_range(200.0, 300.0))
+		sim.put_in_play(from, (Vector2(NET_X, rng.randf_range(254.0, 272.0)) - from).normalized() * pace, 0)
+		if BadmintonFlight.trace(sim.shuttle, sim.velocity, p, FLOOR).z > BadmintonMatch.NET_TOP \
+				and BadmintonFlight.trace(sim.shuttle, sim.velocity, p, FLOOR).z < BadmintonMatch.NET_TOP + BadmintonMatch.NET_DEPTH:
+			for t in 300:
+				sim.step(0, 0)
+				if sim.phase != Phase.RALLY:
+					break
+			through += int(sim.landed_at.x > NET_X)
+		lost += int(sim.phase == Phase.RALLY and sim.net_touched)
+		# Through the middle of the racket's ring, in its window.
+		var play := BadmintonMatch.new()
+		play.players[0].feet = Vector2(170, FLOOR)
+		_open_racket(play, 0)
+		var aim := play.players[0].chest() + Vector2.from_angle(rng.randf_range(-1.8, 0.6)) * 45.0
+		var way := Vector2.from_angle(rng.randf_range(2.4, 3.5))
+		play.put_in_play(aim - way * pace * BadmintonFlight.DT * 0.5, way * pace, 1)
+		play.step(0, 0)
+		missed += int(play.last_hitter != 0)
+	check_eq(through, 0, "No shuttle up to 6000 px/s goes through the mesh")
+	check_eq(missed, 0, "None goes through a racket in its window")
+	check_eq(lost, 0, "None stays in the net")
+	# Any rally ends by itself, in the court's picture.
+	var stuck := 0
+	for i in 200:
+		var sim := BadmintonMatch.new()
+		sim.put_in_play(Vector2(rng.randf_range(30.0, 610.0), rng.randf_range(20.0, 315.0)), Vector2.from_angle(rng.randf_range(-PI, PI)) * rng.randf_range(0.0, 5000.0), i % 2)
+		var t := 0
+		while sim.phase == Phase.RALLY and t < 400:
+			sim.step(0, 0)
+			t += 1
+		stuck += int(sim.phase == Phase.RALLY or not is_finite(sim.landed_at.x) or sim.landed_at.y != FLOOR)
+	check_eq(stuck, 0, "Every shuttle comes down within 400 ticks")
+
+
+## A shuttle that touches a player whose racket is not on the way falls dead at its feet: the other seat's point.
+func _body() -> void:
+	for seat in 2:
+		var side := 1.0 if seat == 0 else -1.0
+		var flat := Vector2(-1500.0 * side, 0.0)
+		# [what, height above the feet, what the player does, whether the body stops it]
+		for case: Array in [["standing", 46.0, &"stand", true], ["standing, a shuttle over the head", 64.0, &"stand", false],
+				["swinging on time", 46.0, &"swing", false], ["a spent swing", 46.0, &"spent", true]]:
+			var sim := BadmintonMatch.new()
+			var p := sim.players[seat]
+			p.feet = _for_seat(seat, Vector2(150, FLOOR))
+			sim.put_in_play(_for_seat(seat, Vector2(230, FLOOR - float(case[1]))), flat, 1 - seat)
+			var seen := record(sim.event)
+			if case[2] == &"spent":
+				_open_racket(sim, seat)
+				p.swing_tick = sim.params.windup_ticks + sim.params.active_ticks + 1
+			for i in 90:
+				var keys := Keys.SWING if case[2] == &"swing" and i == 0 else 0
+				sim.step(keys if seat == 0 else 0, keys if seat == 1 else 0)
+				if sim.phase != Phase.RALLY:
+					break
+			check_eq(_kinds(seen, &"body"), int(case[3]), "Seat %d %s: the shuttle %s the body" % [seat, case[0], "touches" if case[3] else "does not touch"])
+			if case[3]:
+				check(sim.point_reason == &"body" and sim.point_winner == 1 - seat and sim.score[1 - seat] == 1 and sim.stats[1 - seat][&"winners"] == 1,
+						"Seat %d %s: the point is the other's (%s)" % [seat, case[0], sim.point_reason])
+				check(absf(sim.landed_at.x - p.feet.x) < 40.0, "It falls at the feet (%.0f px away)" % absf(sim.landed_at.x - p.feet.x))
+	# Dead is dead: neither player strikes it before it is down. And the striker's own body is never in the way.
+	var dead := BadmintonMatch.new()
+	dead.put_in_play(Vector2(200, FLOOR - 46), Vector2(-1500, 0), 1)
+	var told := record(dead.event)
+	for i in 90:
+		dead.step(Keys.SWING if dead.touched_body >= 0 and i % 2 == 0 else 0, 0)
+		if dead.phase != Phase.RALLY:
+			break
+	check(_kinds(told, &"body") == 1 and _kinds(told, &"hit") == 0 and dead.point_winner == 1, "After the touch nobody strikes it")
+	check(dead.is_dead() and dead.forecast().dead, "The rally is told dead")
+	var own := BadmintonMatch.new()
+	own.put_in_play(Vector2(240, FLOOR - 50), Vector2(-1500, 0), 0)
+	var own_seen := record(own.event)
+	for i in 60:
+		own.step(0, 0)
+	check_eq(_kinds(own_seen, &"body"), 0, "Its own shuttle does not touch the striker")
+
+
+## Each stroke has a speed, a height and a length of its own.
+func _strokes_differ() -> void:
+	var p := BadmintonMatch.PARAMS
+	var flown := {}
+	# [name, from the chest, keys, in the air]
+	for case: Array in [[&"clear", Vector2(-37, -37), 0, false], [&"high", Vector2(0, -53), Keys.LEFT, false], [&"drive", Vector2(0, -53), 0, false],
+			[&"drop", Vector2(0, -53), Keys.RIGHT, false], [&"lift", Vector2(36, 39), 0, false], [&"net_shot", Vector2(36, 39), Keys.RIGHT, false],
+			[&"jump_smash", Vector2(38, -38), 0, true]]:
+		var sim := BadmintonMatch.new()
+		var feet := Vector2(230.0 if case[0] == &"net_shot" else 150.0, FLOOR - (50.0 if case[3] else 0.0))
+		sim.players[0].feet = feet
+		sim.players[0].previous = case[2]
+		var at := sim.players[0].chest() + (case[1] as Vector2)
+		sim.put_in_play(at, Vector2.ZERO, 1)
+		sim._hit(0, at, case[1], false)
+		var end := BadmintonFlight.trace(sim.shuttle, sim.velocity, p, FLOOR)
+		var top := at.y
+		for point: Vector2 in BadmintonFlight.path(sim.shuttle, sim.velocity, p, FLOOR, 400):
+			top = minf(top, point.y)
+		flown[case[0]] = {"speed": sim.hit_speed, "ticks": end.y, "past": end.x - NET_X, "top": top, "tape": BadmintonMatch.NET_TOP - end.z, "shot": sim.last_shot}
+		check(is_equal_approx(sim.hit_speed, sim.velocity.length()), "The %s's speed is told (%.0f px/s, %.0f km/h)" % [case[0], sim.hit_speed, sim.hit_speed * BadmintonParams.KMH_PER_PX])
+	check_eq([flown[&"clear"].shot, flown[&"high"].shot, flown[&"drive"].shot, flown[&"drop"].shot, flown[&"lift"].shot, flown[&"net_shot"].shot, flown[&"jump_smash"].shot],
+			[&"clear", &"clear", &"drive", &"drop", &"lift", &"net_shot", &"jump_smash"], "Each is named for what it is")
+	check(flown[&"jump_smash"].ticks < flown[&"drive"].ticks * 0.6 and flown[&"jump_smash"].ticks <= 26.0, "The smash is down first (%d ticks)" % flown[&"jump_smash"].ticks)
+	check(flown[&"jump_smash"].speed > flown[&"drop"].speed * 3.0, "And many times faster than a drop")
+	check(flown[&"drop"].past < 60.0 and flown[&"net_shot"].past < 60.0 and flown[&"net_shot"].tape < 20.0, "A drop and a net shot die just past the net, the net shot tight over the tape (%.0f px)" % flown[&"net_shot"].tape)
+	check(flown[&"clear"].past > 180.0 and flown[&"clear"].top < 100.0 and flown[&"clear"].ticks > 70.0, "A clear is high, long and slow to come down (%s)" % [flown[&"clear"]])
+	check(flown[&"high"].top < flown[&"drive"].top - 80.0 and flown[&"high"].past > 200.0, "Holding away from the net sends the same contact high and deep")
+	check(flown[&"drive"].top > 150.0 and flown[&"drive"].ticks < flown[&"clear"].ticks * 0.7, "A drive stays low and quick (top row %.0f)" % flown[&"drive"].top)
+	check(flown[&"lift"].top < 130.0 and flown[&"lift"].past > 180.0, "A lift goes up and to the back (%s)" % [flown[&"lift"]])
+
+
+## However low and close to the net the contact, a stroke that is not Late goes over it, in ordinary speeds.
+func _near_the_net() -> void:
+	var p := BadmintonMatch.PARAMS
+	var sim := BadmintonMatch.new()
+	var into := 0
+	var wild := 0
+	var count := 0
+	for x in range(240, 320, 6):
+		for y in range(200, 315, 9):
+			var at := Vector2(x, y)
+			var under := y > 270
+			# On the tip without the depth assist: it may fly out, but over the net.
+			var early := sim._assisted(at, Vector2(p.lift_speed.x, -p.lift_speed.y), false)
+			count += 1
+			into += int(BadmintonFlight.trace(at, early, p, FLOOR).z > BadmintonMatch.NET_TOP)
+			var speeds: Array[Vector2] = [sim._touch(at, under, Grade.EARLY), sim._touch(at, under, Grade.GOOD), sim._touch(at, under, Grade.PERFECT),
+					sim._assisted(at, Vector2(p.lift_speed.x, -p.lift_speed.y), true), sim._placed(at, NET_X + p.block_depth, p.block_rise, p.net_clearance)]
+			for speed in speeds:
+				var flown := BadmintonFlight.trace(at, speed, p, FLOOR)
+				count += 1
+				into += int(flown.z > BadmintonMatch.NET_TOP or flown.x <= NET_X or flown.x > BadmintonMatch.LINE_RIGHT)
+				wild += int(speed.length() > 4000.0)
+	check(count > 800 and into == 0 and wild == 0, "From %d contacts at the net every one goes over and stays in (%d do not, %d too fast)" % [count, into, wild])
+
+
+## Setting off, stopping and turning round; a player never leaves its side of the net.
+func _footwork() -> void:
+	var p := BadmintonMatch.PARAMS
+	for seat in 2:
+		var side := 1 if seat == 0 else -1
+		var ahead := Keys.RIGHT if seat == 0 else Keys.LEFT
+		var back := Keys.LEFT if seat == 0 else Keys.RIGHT
+		var sim := BadmintonMatch.new()
+		var p0 := sim.players[seat]
+		var go := func(keys: int, count: int) -> void:
+			for i in count:
+				sim.put_in_play(_for_seat(seat, Vector2(500, 60)), Vector2.ZERO, seat)
+				sim.step(keys if seat == 0 else 0, keys if seat == 1 else 0)
+		go.call(ahead, 6)
+		check_eq(p0.velocity.x * side, p.run_speed, "Seat %d is at full speed within 6 ticks" % seat)
+		var at := p0.feet.x
+		go.call(0, 4)
+		check(p0.velocity.x == 0.0 and absf(p0.feet.x - at) < 10.0, "Seat %d stops within 4 ticks and 10 px (%.1f)" % [seat, absf(p0.feet.x - at)])
+		go.call(ahead, 6)
+		go.call(back, 7)
+		check(p0.velocity.x * side < -p.run_speed * 0.5, "Seat %d turns round within 7 ticks (%.0f px/s)" % [seat, p0.velocity.x * side])
+		go.call(ahead | Keys.JUMP, 90)
+		check_eq(absf(p0.feet.x - NET_X), BadmintonMatch.NET_GAP, "Seat %d stops short of the net" % seat)
 
 
 func _net_and_tape() -> void:
@@ -363,7 +599,7 @@ func _shots() -> void:
 	check(land.x > NET_X and land.x <= BadmintonMatch.LINE_RIGHT and land.y < 40.0, "The smash comes down in the far half within 40 ticks (%d)" % land.y)
 	var standing := _held(front, 150.0)
 	_swing_at(standing, front, Keys.SWING, 4)
-	check(standing.last_shot != &"smash" and standing.last_shot != &"jump_smash", "From the floor the same contact is flat, not a smash")
+	check_eq(standing.last_shot, &"drive", "From the floor the same contact is flat, not a smash")
 
 
 ## Holding toward the net at contact plays a touch: a drop that dies just past the net, nearer the better the contact.
@@ -384,14 +620,14 @@ func _touch() -> void:
 	check(past[Grade.PERFECT] < past[Grade.GOOD] and past[Grade.GOOD] < past[Grade.EARLY], "The better the contact, the tighter the drop")
 	var under := _held(Vector2(25, 20), 250.0)
 	_swing_at(under, Vector2(25, 20), Keys.SWING | Keys.RIGHT, 4)
-	check(under.last_shot == &"drop" and BadmintonFlight.landing(under.shuttle, under.velocity, p, FLOOR).x - NET_X < p.touch_good + 8.0,
+	check(under.last_shot == &"net_shot" and BadmintonFlight.landing(under.shuttle, under.velocity, p, FLOOR).x - NET_X < p.touch_good + 8.0,
 			"Below the chest the touch is a net shot")
 	var late := _held(Vector2(10, -24), 150.0)
 	_swing_at(late, Vector2(10, -24), Keys.SWING | Keys.RIGHT, 4)
-	check(late.last_grade == Grade.LATE and BadmintonFlight.landing(late.shuttle, late.velocity, p, FLOOR).x < NET_X, "A Late touch falls short")
+	check(late.last_grade == Grade.LATE and BadmintonFlight.height_at(late.shuttle, late.velocity, p, NET_X, FLOOR) > BadmintonMatch.NET_TOP, "A Late touch does not get over the net")
 	var plain := _held(back * 53.0, 150.0)
 	_swing_at(plain, back * 53.0, Keys.SWING | Keys.LEFT, 4)
-	check_eq(plain.last_shot, &"clear", "Holding away from the net changes nothing")
+	check_eq(plain.last_shot, &"clear", "Holding away from the net plays a clear")
 	var off := p.duplicate() as BadmintonParams
 	off.touch_enabled = false
 	var none := _held(back * 53.0, 150.0, off)
@@ -422,7 +658,7 @@ func _block() -> void:
 			check(sim.last_hitter == 0 and sim.last_grade == case[1], "The contact below the chest is grade %d" % case[1])
 			past[[case[1], smashed]] = BadmintonFlight.landing(sim.shuttle, sim.velocity, p, FLOOR).x - NET_X
 	check(absf(past[[Grade.GOOD, true]] - p.block_depth) < 8.0, "A smash is only blocked: it comes down short (%.1f px past the net)" % past[[Grade.GOOD, true]])
-	check(past[[Grade.GOOD, false]] > 200.0, "Any other shuttle is lifted deep (%.1f)" % past[[Grade.GOOD, false]])
+	check(past[[Grade.GOOD, false]] > 180.0, "Any other shuttle is lifted deep (%.1f)" % past[[Grade.GOOD, false]])
 	check(past[[Grade.PERFECT, true]] > 200.0, "A Perfect contact lifts a smash back deep (%.1f)" % past[[Grade.PERFECT, true]])
 
 
@@ -482,7 +718,8 @@ func _assists() -> void:
 	var jam := Vector2(10, -24)
 	var late := _held(jam, 60.0)
 	_swing_at(late, jam, Keys.SWING, 4)
-	check(late.last_grade == Grade.LATE and BadmintonFlight.landing(late.shuttle, late.velocity, p, FLOOR).x < NET_X, "A Late contact from the back falls short")
+	var weak := BadmintonFlight.landing(late.shuttle, late.velocity, p, FLOOR).x - NET_X
+	check(late.last_grade == Grade.LATE and weak < 110.0, "A Late contact from the back comes down short, there to be attacked (%.1f px past the net)" % weak)
 
 
 ## Seat 0 swings once at a shuttle pinned at `rel` from its chest (jumping first with `jump`), starting with
@@ -873,6 +1110,46 @@ func _serve() -> void:
 	var seen_idle := record(no_swing.event)
 	no_swing.step(0, Keys.SWING)
 	check(_kinds(seen_idle, &"swing") == 0, "Nobody swings while a serve is waiting")
+
+
+## Keys the server holds while it serves do not fire by themselves once the shuttle is on its way.
+func _held_through_serve() -> void:
+	for server in 2:
+		for held: int in [Keys.JUMP, Keys.DASH, Keys.JUMP | Keys.DASH]:
+			var sim := BadmintonMatch.new(BadmintonMatch.PARAMS, server)
+			var seen := record(sim.event)
+			for i in 20:
+				var keys := held | (Keys.SWING if i >= 10 else 0)
+				sim.step(keys if server == 0 else 0, keys if server == 1 else 0)
+			var p := sim.players[server]
+			check(_kinds(seen, &"serve") == 1 and p.feet.y == FLOOR and _kinds(seen, &"slide") == 0 and p.stamina == sim.params.stamina_max,
+					"Seat %d's held keys (%d) do nothing after its serve" % [server, held])
+
+
+## A copy that plays ahead of the server leaves the point to it: the shuttle rests, the players play on.
+func _awaited_verdict() -> void:
+	var sim := BadmintonMatch.new()
+	sim.await_verdict = true
+	sim.put_in_play(Vector2(450, FLOOR - 4), Vector2(0, 200), 0)
+	var seen := record(sim.event)
+	var from := sim.players[0].feet.x
+	for i in 30:
+		sim.step(Keys.RIGHT, 0)
+	check(sim.grounded and sim.phase == Phase.RALLY and sim.score == PackedInt32Array([0, 0]) and _kinds(seen, &"point") + _kinds(seen, &"floor") == 0,
+			"No point and no word of one before the verdict")
+	check(sim.shuttle.y == FLOOR and sim.velocity == Vector2.ZERO, "The shuttle rests where it came down")
+	check(sim.players[0].feet.x > from + 50.0, "The players play on")
+	var plain := BadmintonMatch.new()
+	plain.copy_state_from(sim)
+	check(not plain.await_verdict, "It is the copy's own setting")
+	# Whether a player whose keys are not here yet was touched is for the server to say.
+	for unseen: int in [-1, 1]:
+		var smash := BadmintonMatch.new()
+		smash.unseen_seat = unseen
+		smash.put_in_play(smash.players[1].chest() + Vector2(-60, 0), Vector2(1500, 0), 0)
+		for i in 6:
+			smash.step(0, 0)
+		check_eq(smash.touched_body, 1 if unseen < 0 else -1, "A shuttle at the body of %s" % ["a player", "one whose keys are not known"][int(unseen >= 0)])
 
 
 ## Drops the shuttle inside the other seat's half, struck by `seat`: a point for `seat`.
