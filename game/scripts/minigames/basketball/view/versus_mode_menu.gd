@@ -1,7 +1,7 @@
 class_name VersusModeMenu
 extends Control
 ## 12 · Vào trận (G8, Figma 61:150; one screen for the five match games since PX-12). On top the match against the
-## computer: the levels Dễ, Vừa, Khó with what the player reached at each, and Chơi ngay, which has the focus and starts
+## computer: the levels Dễ, Vừa, Khó with the stars held at each and what they ask (PX-36), and Chơi ngay, which has the focus and starts
 ## at the level played last (Dễ at first). Under it Chơi với người: Đấu tại chỗ (the lobby of this court or table) and,
 ## where the game has it, the matches by code, link and ranking; the first is lit only while someone else is in the
 ## room, and both are off outside a room. The last row holds what is read or practised. Esc (or Quay lại) goes back. A
@@ -22,6 +22,7 @@ const PEOPLE_LINE := "%d người khác đang ở trong phòng"
 const PLAY_FORMAT := "%s · %s"
 const RIVAL_FORMAT := "%s (%s)"
 const COMPUTER_FORMAT := "máy %s"
+const LEVEL_FORMAT := "%s · %s"
 ## The button of each mode.
 const BUTTONS := {&"npc_1v1": ^"%Npc1v1", &"friend_1v1": ^"%Friend1v1"}
 const LEVEL_BUTTONS := {&"easy": ^"%Easy", &"normal": ^"%Normal", &"hard": ^"%Hard"}
@@ -33,6 +34,9 @@ const LEVEL_BUTTONS := {&"easy": ^"%Easy", &"normal": ^"%Normal", &"hard": ^"%Ha
 @export var play_word: String = "Chơi ngay"
 ## False: this game is not played online yet.
 @export var has_online: bool = true
+
+var _section: String = ""
+var _marks := {}
 
 
 func _ready() -> void:
@@ -63,13 +67,17 @@ func set_touch_enabled(on: bool) -> void:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 
 
-## The level played last on this device picked, and what the player reached at each (MatchEntry).
-func show_levels(settings: LocalSettings, section: String) -> void:
+## The level played last on this device picked, and the stars held at each (MatchEntry, StarRules); above the levels what
+## the picked one's three stars ask, ticked when held.
+func show_levels(settings: LocalSettings, section: String, report: GameReport = null) -> void:
+	_section = section
 	for id: StringName in LEVEL_BUTTONS:
-		var reached := MatchEntry.mark(settings, section, id)
+		_marks[id] = MatchEntry.marks(settings, section, id, report)
 		var level_name: String = MatchEntry.LEVEL_NAMES[id]
-		(get_node(LEVEL_BUTTONS[id]) as Button).text = level_name if reached.is_empty() else "%s · %s" % [level_name, reached]
+		(get_node(LEVEL_BUTTONS[id]) as Button).text = level_name if _marks[id] == 0 \
+				else LEVEL_FORMAT % [level_name, StarRules.COUNT_FORMAT % StarRules.count(_marks[id])]
 	(get_node(LEVEL_BUTTONS[MatchEntry.last_level(settings, section)]) as Button).button_pressed = true
+	_show_level()
 
 
 ## The level picked now: &"easy", &"normal" or &"hard".
@@ -85,6 +93,12 @@ func _show_level() -> void:
 	(%Npc1v1 as Button).text = play_text(level())
 	if at < level_lines.size():
 		(get_node("Cards/Npc1v1Card/Rows/Line1") as Label).text = level_lines[at]
+	(%Stars as Control).visible = StarRules.GAMES.has(_section)
+	if (%Stars as Control).visible:
+		for i in 3:
+			(get_node("%%Star%d" % (i + 1)) as UiCheckMark).checked = bool(int(_marks.get(level(), 0)) & (1 << i))
+			var ask: String = StarRules.GAMES[_section].asks[i]
+			(get_node("%%Ask%d" % (i + 1)) as Label).text = ask[0].to_upper() + ask.substr(1)
 
 
 ## "Chơi ngay · Minh (Dễ)".

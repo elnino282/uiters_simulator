@@ -236,7 +236,7 @@ func _test_saving() -> void:
 	net.round_result.emit({"game": PingpongScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.NOT_AT_COURT})
 	check_eq(strip.text(), "Đang lưu…", "Nor is the refusal of the round's opening")
 	net.round_result.emit({"game": PingpongScoreGame.GAME, "saved": true})
-	check_eq(strip.text(), "", "Saved, it says nothing about the saving")
+	check_eq(strip.text(), "Sao mới ở mức Dễ: 2/3 sao", "Saved, it tells the stars and nothing about the saving")
 	await _press(result.get_node("%Rematch"))
 	await _end(flow.screen as PingpongScreen, 9, 11)
 	result = flow.screen as VersusResult

@@ -300,6 +300,20 @@ func _test_server() -> void:
 	check(int(list.day) == DailyRules.day_of(now[0]), "for the server's day")
 	var account := server.login.account_of(a_id)
 	var day := DailyRules.day_of(now[0])
+	check_eq(list.stars, {}, "and no star yet")
+
+	# The stars come from the saved matches (PX-36), each on its own, and only from the account's own wins.
+	var games := {NpcMatchScoreGame.BASKETBALL: {"score": 9, "against": 7, "stats": {"shots": 9, "makes": 5}},
+			PoolScoreGame.GAME: {"score": 8, "against": 3, "stats": {"fouls": 2, "best_run": 4}}}
+	for game: String in games:
+		var row: Dictionary = games[game]
+		server.accounts.add_score(account, game, row.score, 1.0, JSON.stringify({"against": row.against, "stats": row.stats}), now[0] - 90000, "easy")
+	check_eq(server.daily.stars(account), {"versus_npc": {"easy": 3}, "pool_npc": {"easy": 5}}, "Two wins on an earlier day hold two stars each")
+	server.accounts.add_score(account, NpcMatchScoreGame.BASKETBALL, 5, 0.0, JSON.stringify({"against": 7, "stats": {"blocks": 3}}), now[0] - 90000, "easy")
+	server.accounts.add_score(account, NpcMatchScoreGame.BASKETBALL, 8, 1.0, "", now[0] - 90000, "hard")
+	check_eq(server.daily.stars(account).versus_npc, {"easy": 3, "hard": 1}, "A loss adds none, a win without details its first")
+	check_eq(ServerDaily.new(server.lobby, server.accounts, server.login).stars(account), server.daily.stars(account), "A server started again reads the same")
+	check_eq(server.daily.stars(server.login.account_of(net_b.api.get_unique_id())), {}, "Another account has its own")
 
 	# A match against the computer is saved and the list comes again.
 	_stand(server, a, a_id, COURT_AT)

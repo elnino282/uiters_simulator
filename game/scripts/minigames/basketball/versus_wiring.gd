@@ -186,7 +186,7 @@ func open(court: StringName) -> void:
 	court_id = court
 	_guest = false
 	var menu := _show(MODE_MENU)
-	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION)
+	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION, report)
 	(menu as VersusModeMenu).set_online_enabled(is_online(), _net.others_in_room() if _net != null else 0, lobbies != null)
 	(menu as VersusModeMenu).matches_requested.connect(func() -> void:
 		leave_requested.emit()
@@ -236,7 +236,7 @@ func _start_match() -> void:
 		["J: ném khi có bóng, cướp khi không", "Nút Ném: ném khi có bóng, cướp khi không", MatchCoach.pressed([&"bb_throw"])],
 		["W: nhảy lên chặn bóng", "Nút Nhảy: nhảy lên chặn bóng", MatchCoach.pressed([&"bb_jump"])],
 	])
-	report.begin()
+	report.begin(MatchEntry.marks(settings, SETTINGS_SECTION, difficulty, report))
 	# The server notes the match (ServerScores, NpcMatchScoreGame); offline nothing is sent.
 	if _net != null:
 		_net.open_round(NpcMatchScoreGame.BASKETBALL, court_id, String(difficulty))
@@ -299,7 +299,7 @@ func _on_chapter_completed(chapter: int) -> void:
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	MatchEntry.keep_win(settings, SETTINGS_SECTION, summary)
+	MatchEntry.keep_marks(settings, SETTINGS_SECTION, summary)
 	report.send(summary)
 	var looks: Array = (_screen as VersusScreen).team_looks if _screen is VersusScreen else []
 	var result := _show(RESULT)
@@ -308,7 +308,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", leave_requested.emit)
-	MatchEntry.offer_next(result as VersusResult, SETTINGS_SECTION, summary, _play, open_quick, "Thử 30 giây")
+	MatchEntry.offer_next(result as VersusResult, SETTINGS_SECTION, summary, report, _play, open_quick, "Thử 30 giây")
 	result.call(&"focus_default")
 
 

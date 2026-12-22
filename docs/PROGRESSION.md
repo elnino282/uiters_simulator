@@ -191,6 +191,19 @@ Hai cột (số đo: [art/UI_STYLE.md](art/UI_STYLE.md), "Trang Tủ đồ"):
 
 ---
 
+### 2.11 Sao đấu với máy
+
+Mỗi môn đối kháng, mỗi mức có ba sao, mỗi sao lấy riêng và giữ mãi (`StarRules`). Tổng 5 × 3 × 3 = 45 sao. Sao không đổi ra ĐRL
+hay đồ. Trong phòng, server tính sao từ các trận đã lưu; ngoài phòng là sao của máy này.
+
+| Môn | Sao 1 | Sao 2 | Sao 3 |
+|---|---|---|---|
+| Bóng rổ | Thắng | Thắng, ném vào từ 50% | Thắng, có một cú chặn |
+| Bóng đá | Thắng | Thắng hơn 2 bàn trở lên | Thắng, có một cú vô-lê hoặc móc bóng |
+| Cầu lông | Thắng | Thắng hơn 3 điểm trở lên | Thắng, có 3 cú đập Hoàn hảo |
+| Bida | Thắng | Thắng, không phạm lỗi | Thắng, ăn liền 3 bi |
+| Bóng bàn | Thắng | Thắng hơn 4 điểm trở lên | Thắng, có một loạt 6 chạm |
+
 ## 3. Art
 Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và các script trong `game/art_source/`), kèm icon 24×24 cho lưới Tủ đồ; trạng thái trong manifest và ghi chú màu ở §7. Paperdoll sau đó lên v03 (PR #105, PD-078…080).
 

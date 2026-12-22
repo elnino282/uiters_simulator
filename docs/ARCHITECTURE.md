@@ -705,11 +705,15 @@ pool inherit `versus_mode_menu.tscn`, `versus_how_to.tscn` and `versus_result.ts
 (their own `football_*`/`badminton_*`/`pool_*` scenes add a pitch, court or table view; badminton and pool also inherit
 `versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Vào trận (level, play
 now, play with people, learn, on one page) → match → result (Đấu lại / Rời sân, Rời bàn for pool). `MatchEntry`
-(`scripts/minigames/shared/`) remembers the last level and what was reached at each in `LocalSettings`, and gives a first
+(`scripts/minigames/shared/`) remembers the last level and the stars held at each in `LocalSettings`, and gives a first
 match its `MatchCoach`: one short line at a time, gone when the player did what it says. After a match against the
 computer `MatchEntry.offer_next` puts `MatchAdvice`'s line under the table (one praise from a statistic that is not
 zero, one tip unless the match was won; fixed rules per game, PX-03) and a third button (PX-20): the next level after a
 win, an easier one after a loss, the game's practice after a loss at Dễ. Online results have neither.
+**Stars (PX-36).** `StarRules` gives each match three independent stars as bits (the win, a skill, a fine play; five
+games, three levels). Nothing is stored for them on the server: `ServerDaily.stars` reads them from the saved rounds
+(`AccountStore.won_rounds`) and sends them in the daily state; in a room `GameReport` holds those, outside one
+`MatchEntry` keeps this device's own. The level menu, the result and Sổ tay (`MinigamesWiring.stars`) show the same bits.
 `VersusPause`'s Cài đặt (`settings_requested`, MENU-02) goes up through the match screen and its wiring (connected in
 `_swap`) to `MinigamesWiring`; the shell's `MenuPages.open_settings_over()` shows the Cài đặt page alone over the match
 (`GameMenu.open_over`: only that tab, drawn above `MinigameHost`, no account buttons). The pause stays open under it,
@@ -793,7 +797,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `BadmintonMatch` settles racket, bodies, net and floor in the order the
   shuttle meets them; `forecast()` is that flight with nobody striking, read by the landing mark and the computer.
   `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
-  Against the computer; results reported as `badminton_npc`, stars and the longest rally kept on the device.
+  Against the computer; results reported as `badminton_npc`, the longest rally kept on the device.
   Friendly court games (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
   `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
   seat, a snapshot every 3 ticks, a player who leaves forfeits; one whose connection ends holds its seat for 30 s while
@@ -823,7 +827,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `PoolSim.hits`; all drawn in code, the table itself once),
   `PoolHud`, `PoolPowerBar`, `PoolSpinPicker`, `PoolTouchHud`, `PoolResult`; `PoolPrototype` is the standalone playtest
   scene with a tick-time readout. `PoolWiring` runs the flow; a match against the computer is reported as `pool_npc`
-  (`PoolScoreGame`, whose place check is by level: `pool_places.tres`), stars kept on the device.
+  (`PoolScoreGame`, whose place check is by level: `pool_places.tres`).
   Friendly court games (PD-103): the client sends `PoolWire` records (AIM, PLACE, SHOOT with a sequence number and the
   shot number) over `NetRoom.pool`; `net/PoolServerMatch` is the lobby and the match on the server (it takes a command
   once, from the seat whose turn it is, for the current shot; a snapshot when a shot is struck, every 3 ticks while

@@ -362,6 +362,7 @@ layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
 [node name="RecordsTitle" type="Label" parent="Notebook/Margin/Cards/Now"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UiSection"
 text = "Thành tích"
@@ -372,6 +373,12 @@ layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 3
+
+[node name="Stars" type="GridContainer" parent="Notebook/Margin/Cards/Now"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+columns = 5
 
 [node name="Explore" type="PanelContainer" parent="Notebook/Margin/Cards"]
 custom_minimum_size = Vector2(196, 0)

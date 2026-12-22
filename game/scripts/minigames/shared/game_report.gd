@@ -4,7 +4,7 @@ extends RefCounted
 ## the summary of a round or a match against the computer; or, for a game the server runs itself (a match with a friend,
 ## a lesson), `begin_online`, then `ended`. The result screen's RewardStrip shows it. The server answers a round with its
 ## round_result, then the ĐRL state, then the day's challenges; `lines()` puts them in at most three: a record or new
-## stars, the challenge, the ĐRL with the nearest milestone. Nothing is guessed here; only the stars are this device's.
+## stars, the challenge, the ĐRL with the nearest milestone. Nothing is guessed here.
 ## Only the answer to the last summary sent counts: they come in the order the summaries went. With none after
 ## CONFIRM_SECONDS the saving is not confirmed (UI-06): a later answer still counts, and `retry` sends the same summary
 ## again, which the server saves once (ServerScores).
@@ -25,7 +25,7 @@ const REFUSED_AWAY := "Không lưu: bạn không đứng ở sân"
 const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
 ## A match the server ran and could not save.
 const UNSAVED := "Máy chủ chưa lưu được trận này"
-const STARS_FORMAT := "Sao mới ở mức %s: %d sao"
+const STARS_FORMAT := "Sao mới ở mức %s: %s"
 const RECORD_FORMAT := "Kỷ lục mới ở mức %s: %d %s"
 ## What a score counts, for the games whose best score is a record worth telling here. Badminton, pool and table tennis
 ## end at a fixed score; Ném bóng, the piano and the classroom mark theirs beside the score.
@@ -60,8 +60,11 @@ var _telling: bool = false
 ## Summaries sent on this connection and not answered yet, and how many were ever sent.
 var _unanswered: int = 0
 var _sent: int = 0
-## The stars held at this level when the game began.
-var _stars: int = 0
+## The stars held at this level when the game began (StarRules' bits), and what the server said the account holds at each
+## level; it has not said anything while `_knows_marks` is false.
+var held: int = 0
+var _marks: Dictionary = {}
+var _knows_marks: bool = false
 ## Today's challenges as last sent ({id, progress, target, done}), and as they were before the game.
 var _challenges: Array = []
 var _before: Array = []
@@ -84,11 +87,21 @@ func bind_net(net: NetClient) -> void:
 	net.daily_received.connect(_on_daily)
 	net.drl_received.connect(_on_drl)
 	net.connected.connect(func() -> void: _unanswered = 0)
+	net.disconnected.connect(func() -> void: _knows_marks = false)
 
 
-## A game begins on this device; `stars` are those held at its level.
-func begin(stars: int = 0) -> void:
-	_stars = stars
+## The server told the stars the account holds.
+func knows_marks() -> bool:
+	return _knows_marks
+
+
+func marks_at(level: StringName) -> int:
+	return int(_marks.get(String(level), 0))
+
+
+## A game begins on this device; `marks` are the stars held at its level (MatchEntry.marks).
+func begin(marks: int = 0) -> void:
+	held = marks
 	_telling = false
 	_not_at_court = false
 
@@ -175,8 +188,9 @@ func _record_line() -> String:
 	if not StringName(level) in MatchEntry.LEVELS:
 		return ""
 	var level_name: String = MatchEntry.LEVEL_NAMES[StringName(level)]
-	if int(_summary.get("stars", 0)) > _stars:
-		return STARS_FORMAT % [level_name, int(_summary.stars)]
+	var marks := StarRules.marks(StarRules.section_of(game), _summary)
+	if marks & ~held:
+		return STARS_FORMAT % [level_name, StarRules.COUNT_FORMAT % StarRules.count(marks | held)]
 	# The first game at a level is no record to tell.
 	var played_before: bool = answer.get("previous") is Dictionary and not (answer.previous as Dictionary).is_empty()
 	if SCORE_UNITS.has(game) and played_before and bool(answer.get("new_record", false)):
@@ -269,6 +283,9 @@ func _on_round_result(result: Dictionary) -> void:
 func _on_daily(state: Dictionary) -> void:
 	var list: Variant = state.get("challenges", [])
 	_challenges = (list as Array).filter(func(row: Variant) -> bool: return row is Dictionary) if list is Array else []
+	if state.get("stars") is Dictionary:
+		_knows_marks = true
+		_marks = state.stars.get(game, {})
 	if is_waiting():
 		_before = _challenges
 		return

@@ -129,6 +129,19 @@ func open(game_id: StringName, court_id: StringName) -> bool:
 	return false
 
 
+## The stars held in each game against the computer, of nine: [[its name, how many]] (Sổ tay, PX-36).
+func stars() -> Array:
+	var reports := {"basketball": basketball.versus.report, "football": football.report, "badminton": badminton.report,
+			"pool": pool.report, "pingpong": pingpong.report}
+	var out := []
+	for section: String in StarRules.GAMES:
+		var held := 0
+		for level in MatchEntry.LEVELS:
+			held += StarRules.count(MatchEntry.marks(football.settings, section, level, reports[section]))
+		out.append([StarRules.GAMES[section].name, held])
+	return out
+
+
 ## The first play offer's choice (PX-09): the game starts at once at `court_id`, at its easiest and with nothing to choose.
 func play_first(game_id: StringName, court_id: StringName) -> bool:
 	match game_id:

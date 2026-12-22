@@ -2,7 +2,7 @@ class_name NotebookPage
 extends PanelContainer
 ## The menu's Sổ tay tab (G10, Figma 101:150, half scale). What to do now leads: the quest and its steps (done, the
 ## current one, to come), or once the quests are done, today's challenges. Under it Thành tích: one tile per best, with
-## in a room the year and the ĐRL (and today's) first (UX audit 2026-12-02). Beside them Khám phá: the share of the campus
+## in a room the year and the ĐRL (and today's) first (UX audit 2026-12-02), and the stars of each match game (PX-36). Beside them Khám phá: the share of the campus
 ## visited and the places. A view only: the shell gives it the numbers when the tab opens.
 
 const NO_QUEST := "Chưa có nhiệm vụ"
@@ -23,6 +23,10 @@ const GRADUATED := "Tốt nghiệp"
 const TODAY := "ĐRL hôm nay"
 const TODAY_FORMAT := "+%d/%d"
 const DAILY_TITLE := "Thử thách hôm nay · %d/%d"
+const STARS_TITLE := "Thành tích · %d/%d sao đấu với máy"
+const STARS_FORMAT := "%s %d/%d"
+## Three levels of three stars.
+const STARS_EACH := 9
 const MARK := Vector2(14, 14)
 const TILE_HEIGHT := 40
 ## Columns of tiles: in a room there are six (with the ĐRL), outside four.
@@ -83,6 +87,18 @@ func show_records(shootout_best: int, piano_letter: String, elo: int, accessorie
 	_tile(PIANO_FORMAT % piano_letter if not piano_letter.is_empty() else "", PIANO)
 	_tile(str(elo) if elo >= 0 else "", VERSUS)
 	_tile(SHARE_FORMAT % [accessories, accessories_total], ACCESSORIES)
+
+
+## The stars against the computer: [[game, how many of nine]] (StarRules).
+func show_stars(games: Array) -> void:
+	var total := games.reduce(func(sum: int, row: Array) -> int: return sum + int(row[1]), 0) as int
+	(%RecordsTitle as Label).text = STARS_TITLE % [total, games.size() * STARS_EACH]
+	_clear(%Stars)
+	for row: Array in games:
+		var label := Label.new()
+		label.text = STARS_FORMAT % [row[0], int(row[1]), STARS_EACH]
+		label.size_flags_horizontal = SIZE_EXPAND_FILL
+		(%Stars as Container).add_child(label)
 
 
 func _clear(box: Container) -> void:

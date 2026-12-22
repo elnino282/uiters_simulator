@@ -241,8 +241,8 @@ Ba lối chơi một kiểu của máy Vừa gặp nhau (24 trận mỗi cặp, 
 - Tiếng cầu lông riêng (`tools/audio/make_bd_sfx.py`, tổng hợp bằng script, không dùng mẫu ngoài): vợt chạm
   cầu, đập cầu (smash), cú mềm, vung, vung hụt, cầu rơi, chạm lưới, trượt, thở mệt. Khán giả, còi, nhạc vẫn của bóng rổ.
 
-Kết quả trận: sao (thắng; thắng cách từ 3 điểm; thắng và có từ 3 Perfect Smash) và rally dài nhất, lưu trên máy
-(`LocalSettings`, mục `badminton`).
+Kết quả trận: ba sao của mức (thắng; thắng cách từ 3 điểm; thắng và có từ 3 Perfect Smash; [PROGRESSION.md](PROGRESSION.md) §2.11)
+và rally dài nhất, lưu trên máy (`LocalSettings`, mục `badminton`).
 
 ## 7b. Art (bản nháp)
 

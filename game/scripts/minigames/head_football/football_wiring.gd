@@ -74,7 +74,7 @@ func close() -> void:
 
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU)
-	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION)
+	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION, report)
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", open_tutorial)
@@ -110,14 +110,14 @@ func _start_match() -> void:
 		["J: sút khi bóng tới chân", "Nút Sút: sút khi bóng tới chân", MatchCoach.pressed([&"hf_p1_kick"])],
 		["W: nhảy lên đánh đầu", "Mũi tên lên: nhảy lên đánh đầu", MatchCoach.pressed([&"hf_p1_jump"])],
 	])
-	report.begin()
+	report.begin(MatchEntry.marks(settings, SETTINGS_SECTION, difficulty, report))
 	if _net != null:
 		_net.open_round(NpcMatchScoreGame.FOOTBALL, court_id, String(difficulty))
 
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	MatchEntry.keep_win(settings, SETTINGS_SECTION, summary)
+	MatchEntry.keep_marks(settings, SETTINGS_SECTION, summary)
 	report.send(summary)
 	var looks: Array = (screen as FootballVersusScreen).team_looks if screen is FootballVersusScreen else []
 	var result := _show(RESULT)
@@ -126,7 +126,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
-	MatchEntry.offer_next(result as VersusResult, SETTINGS_SECTION, summary, _play, _start_first_shot, "Thử một cú sút")
+	MatchEntry.offer_next(result as VersusResult, SETTINGS_SECTION, summary, report, _play, _start_first_shot, "Thử một cú sút")
 	result.call(&"focus_default")
 
 

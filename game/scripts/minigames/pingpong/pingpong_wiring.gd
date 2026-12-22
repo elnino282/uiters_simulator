@@ -92,7 +92,7 @@ func close() -> void:
 
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU) as VersusModeMenu
-	menu.show_levels(settings, SETTINGS_SECTION)
+	menu.show_levels(settings, SETTINGS_SECTION, report)
 	_show_people(menu)
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
@@ -152,14 +152,14 @@ func _start_match() -> void:
 		["Quẹt vợt qua bóng về phía lưới để đánh", "Quẹt vợt qua bóng về phía lưới để đánh",
 				func() -> bool: return float(game.readout.stroke_speed) > 0.0],
 	])
-	report.begin()
+	report.begin(MatchEntry.marks(settings, SETTINGS_SECTION, difficulty, report))
 	if _net != null:
 		_net.open_round(PingpongScoreGame.GAME, court_id, String(difficulty))
 
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	MatchEntry.keep_win(settings, SETTINGS_SECTION, summary)
+	MatchEntry.keep_marks(settings, SETTINGS_SECTION, summary)
 	report.send(summary)
 	var looks: Array = (screen as PingpongScreen).team_looks if screen is PingpongScreen else []
 	var result := _show(RESULT) as VersusResult
@@ -168,7 +168,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.show_faces(looks)
 	result.rematch_requested.connect(_start_match)
 	result.leave_requested.connect(close)
-	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, _play)
+	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, report, _play)
 	result.call(&"focus_default")
 
 

@@ -69,7 +69,7 @@ lực tách nhau vì kéo một lần cho cả hai thiếu chính xác trên đi
 Không gọi lỗ ở bất kỳ cú nào, kể cả bi 8.
 
 Điểm trên trang kết quả là số bi của mỗi bên: bi nhóm mình đã vào lỗ, cộng bi 8 nếu thắng bằng bi 8 (tối đa 8). Đấu máy
-có sao lưu trên máy: thắng 1 sao, thắng không phạm lỗi 2 sao, thêm một chuỗi ba bi liền trở lên là 3 sao.
+mỗi mức có ba sao riêng: thắng; thắng không phạm lỗi; thắng và có chuỗi ba bi liền ([PROGRESSION.md](PROGRESSION.md) §2.11).
 
 ## 4. Trợ giúp ngắm
 

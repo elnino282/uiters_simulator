@@ -330,6 +330,8 @@ chọn mức → Đã hiểu, vào trận.
 - Màn kết quả đấu máy của năm môn (bóng rổ, bóng đá, cầu lông, bida, bóng bàn): dưới bảng có một câu khen đúng với số
   trong bảng; thua thì thêm một gợi ý. Thắng ở Dễ thì nút giữa là "Lên mức Vừa", thua ở Vừa là "Thử mức Dễ"; bấm một
   lần là vào trận. Thua ở Dễ thì nút giữa là bài tập của môn đó (bóng bàn chưa có).
+- Ba sao: màn vào trận ghi ba điều kiện của mức đang chọn, sao đã có thì có dấu tick. Thắng thì màn kết quả ghi còn thiếu
+  sao nào. Sổ tay ghi số sao từng môn. Đăng nhập cùng tài khoản ở máy khác: số sao giống hệt.
 
 ### Bóng bàn với bạn bè
 

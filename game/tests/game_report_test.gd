@@ -5,7 +5,9 @@ extends SceneTreeTest
 
 const STRIP := preload("res://scenes/minigames/shared/reward_strip.tscn")
 const GAME := NpcMatchScoreGame.BASKETBALL
-const WON := {"winner": 0, "my_team": 0, "difficulty": "easy", "stars": 0}
+const WON := {"winner": 0, "my_team": 0, "difficulty": "easy"}
+const SETTINGS := "user://test_game_report_settings.cfg"
+const FINE := {"winner": 0, "my_team": 0, "difficulty": "easy", "stats": {"blocks": 1}}
 
 var net: OnlineNet
 var report: GameReport
@@ -26,6 +28,7 @@ class OnlineNet extends NetClient:
 
 func run_tests() -> void:
 	_test_lines()
+	_test_marks()
 	_test_record()
 	_test_challenges()
 	_test_drl()
@@ -45,7 +48,7 @@ func _open(game_id: String = GAME, tells_record: bool = true) -> void:
 	strip = STRIP.instantiate() as RewardStrip
 	strip.tells_record = tells_record
 	root.add_child(strip)
-	report.begin()
+	report.begin(StarRules.ALL)  # every star is held already: these games bring no star unless a test says so
 
 
 func _answer(extra: Dictionary = {}) -> void:
@@ -84,17 +87,32 @@ func _test_lines() -> void:
 	check_eq(strip.text(), "", "A screen with its own record chip does not say it twice")
 
 
+## The stars on show are the account's in a room and this device's outside one (PX-36).
+func _test_marks() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
+	var settings := LocalSettings.new(SETTINGS)
+	_open()
+	MatchEntry.keep_marks(settings, "basketball", FINE)
+	check_eq(MatchEntry.marks(settings, "basketball", &"easy", report), StarRules.WIN | StarRules.PLAY, "Before the server says, this device's")
+	net.daily_received.emit({"challenges": [], "stars": {"versus_npc": {"easy": 3.0, "hard": 1.0}}})
+	check_eq([&"easy", &"normal", &"hard"].map(func(level: StringName) -> int: return MatchEntry.marks(settings, "basketball", level, report)),
+			[3, 0, 1], "In a room the account's, whatever this device holds")
+	net.disconnected.emit()
+	check_eq(MatchEntry.marks(settings, "basketball", &"easy", report), StarRules.WIN | StarRules.PLAY, "Out of it this device's again")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
+
+
 func _test_record() -> void:
 	_open()
 	report.send(WON)
 	_answer({"new_record": true})
 	check_eq(report.lines(), [], "The first game at a level is no record")
-	report.begin(2)
-	report.send(WON.merged({"stars": 3}, true))
+	report.begin(StarRules.WIN | StarRules.SKILL)
+	report.send(FINE)
 	_answer()
-	check_eq(report.lines(), [["Sao mới ở mức Dễ: 3 sao", true]], "More stars than before are told")
-	report.begin(3)
-	report.send(WON.merged({"stars": 3}, true))
+	check_eq(report.lines(), [["Sao mới ở mức Dễ: 3/3 sao", true]], "A star not held before is told")
+	report.begin(StarRules.ALL)
+	report.send(FINE)
 	_answer()
 	check_eq(report.lines(), [], "as many are not")
 	_open(PoolScoreGame.GAME)
@@ -113,13 +131,13 @@ func _test_challenges() -> void:
 	check_eq(report.lines(), [["Thử thách: 11/20 điểm", false]], "One still open tells how far it is")
 	_daily([["daily_football_play", 0, 1]])
 	check_eq(report.lines(), [], "Another minigame's is not told")
-	report.begin()
+	report.begin(StarRules.ALL)
 	_daily([["daily_versus_points", 20, 20], ["daily_football_play", 0, 1]])
 	report.send(WON)
 	_answer()
 	_daily([["daily_versus_points", 41, 20], ["daily_football_play", 0, 1]])
 	check_eq(report.lines(), [], "nor one done before")
-	report.begin()
+	report.begin(StarRules.ALL)
 	_daily([["daily_versus_points", 0, 20], ["daily_versus_play", 0, 1], ["daily_football_play", 0, 1]])
 	report.send(WON)
 	_answer()
@@ -181,7 +199,7 @@ func _test_saving() -> void:
 func _test_order() -> void:
 	_open()
 	report.send(WON)
-	report.begin()
+	report.begin(StarRules.ALL)
 	report.send(WON)
 	net.round_result.emit({"game": NpcMatchScoreGame.FOOTBALL, "saved": true})
 	check(report.is_waiting() and report.saving == GameReport.Saving.WAITING, "Another minigame's answer is not this one's")
@@ -197,7 +215,7 @@ func _test_order() -> void:
 	check(report.is_waiting(), "A refused start does not use up the answer")
 	net.connected.emit()
 	check(not report.is_waiting(), "Answers lost with the connection are not waited for")
-	report.begin()
+	report.begin(StarRules.ALL)
 	check(not report.tells_gains(), "In the next game the notice speaks again")
 	net.round_result.emit({"game": GAME, "saved": false, "reason": ServerScores.Refusal.NOT_AT_COURT})
 	report.send(WON)

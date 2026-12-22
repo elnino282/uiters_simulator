@@ -323,6 +323,7 @@ func _test_exploration_and_notebook() -> void:
 	check_eq(page.get_node("%NotebookPlaces").get_child_count(), places.names.size(), "every place")
 	check_eq((page.get_node("%NotebookBar") as UiProgressBar).percent, places.percent(gameplay.state.visited), "and the bar")
 	check_eq(page.get_node("%Records").get_child_count(), 4, "and four bests")
+	check_eq([str(page.get_node("%RecordsTitle").get(&"text")), page.get_node("%Stars").get_child_count()], ["Thành tích · 0/45 sao đấu với máy", 5], "and the stars of the five match games (PX-36)")
 	var first_tile := page.get_node("%Records").get_child(0)
 	check_eq(_texts(first_tile), ["—", "Kỷ lục ném bóng"], "A best that does not exist yet is a dash over its name")
 	var tile_labels := first_tile.find_children("*", "Label", true, false)
@@ -340,6 +341,7 @@ func _test_exploration_and_notebook() -> void:
 	check_eq([_texts(records.get_child(0)), _texts(records.get_child(1))],
 			[["Năm 1", "75 ĐRL"], ["+12/60", "ĐRL hôm nay"]], "the year with the ĐRL, and today's")
 	await ticks(2)
+	check(Rect2(0, 0, 640, 354).encloses(page.get_global_rect()), "Sổ tay stays on the screen (%s)" % page.get_global_rect())
 	for node in page.find_children("*", "Control", true, false):
 		check(page.get_global_rect().encloses((node as Control).get_global_rect()), "Sổ tay: %s fits the page (%s)" % [node.name, (node as Control).get_global_rect()])
 	ContrastSupport.check_text(self, page, "Sổ tay in a room")

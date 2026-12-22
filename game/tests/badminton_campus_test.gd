@@ -246,7 +246,7 @@ func _test_late_answer() -> void:
 	var real := badminton._net
 	var net := FakeNet.new()
 	badminton.bind_net(net)
-	badminton.settings.set_value(BadmintonWiring.SETTINGS_SECTION, "stars_easy", 0)
+	badminton.settings.set_value(BadmintonWiring.SETTINGS_SECTION, "marks_easy", 0)
 	await _open_court()
 	badminton.difficulty = &"easy"
 	badminton._start_match()
@@ -374,7 +374,7 @@ func _test_match() -> void:
 	var kept := LocalSettings.new(TEST_SETTINGS)
 	check(int(kept.value("badminton", "longest_rally", 0)) > 0, "The longest rally is kept on the device")
 	if int(summary.winner) == 0:
-		check(int(kept.value("badminton", "stars_easy", 0)) >= 1, "A win keeps its stars")
+		check(int(kept.value("badminton", "marks_easy", 0)) & StarRules.WIN, "A win keeps its stars")
 	_bot = null
 	await _press(result.get_node("%Rematch"))
 	var again := badminton.screen as BadmintonVersusScreen

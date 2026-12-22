@@ -183,6 +183,7 @@ func _ready() -> void:
 		return _in_room and gameplay.modes.is_exploring() and chat.shows_expressions(pianist), chat.show_clap)
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)
 	menu_pages = MenuPages.new(gameplay, game_menu, clock_panel, minigames.basketball, minigames.piano, settings_path)
+	menu_pages.stars = minigames.stars
 	menu.fill_page = menu_pages.fill
 	online.menu = menu
 	menu_pages.logout_requested.connect(online.logout)

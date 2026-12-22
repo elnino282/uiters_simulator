@@ -38,6 +38,8 @@ var level_id: StringName = &""
 var friends: FriendsWiring
 ## The room's ĐRL and today's challenges for Sổ tay (the shell sets them; either may be null).
 var drl: DrlWiring
+## The stars against the computer, for Sổ tay: () → [[game, how many of nine]] (MinigamesWiring.stars).
+var stars: Callable
 var daily: DailyWiring
 var _calibration: PianoCalibration
 ## What had the keyboard when Cài đặt opened over a match (the pause's Cài đặt); it gets it back when the page closes.
@@ -96,6 +98,8 @@ func fill(tab: GameMenu.Tab) -> void:
 						owned += 1
 			page.show_records(basketball.best_points, piano.best_letter(), elo, owned, catalog.accessories.size(),
 					drl.state if drl != null else {})
+			if stars.is_valid():
+				page.show_stars(stars.call())
 			basketball.versus.request_rating()
 		GameMenu.Tab.SETTINGS:
 			var page := menu.page(tab) as SettingsPage

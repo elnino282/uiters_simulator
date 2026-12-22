@@ -154,6 +154,8 @@ thật và Đấu lại vào thẳng phòng chờ; Học chơi 3 chương, 12 b�
 Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 
 Kết quả đấu máy của cả năm môn có một câu khen, một gợi ý khi không thắng và nút đổi mức ngay tại chỗ.
+Mỗi mức có ba sao (thắng, một điều kiện kỹ năng, một pha đẹp); điều kiện ghi sẵn ở màn vào trận, sao hiện ở đó, ở màn kết quả và trong Sổ tay.
+Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn còn.
 
 **Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
 đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_mode_menu.gd" id="1_view"]
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_court.gd" id="2_court"]
 [ext_resource type="Script" path="res://scripts/ui/key_cap.gd" id="3_key"]
+[ext_resource type="Script" path="res://scripts/ui/ui_check_mark.gd" id="star_mark"]
 
 [sub_resource type="StyleBoxFlat" id="chip_offline"]
 content_margin_left = 5.0
@@ -137,6 +138,55 @@ theme_override_styles/panel = SubResource("chip_offline")
 layout_mode = 2
 theme_type_variation = &"UiInkLabel"
 text = "60 giây"
+
+[node name="Stars" type="HBoxContainer" parent="Cards/Npc1v1Card/Rows/Head"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"UiHStackTight"
+
+[node name="Star1" type="Control" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("star_mark")
+boxed = true
+
+[node name="Ask1" type="Label" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="Star2" type="Control" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("star_mark")
+boxed = true
+
+[node name="Ask2" type="Label" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="Star3" type="Control" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("star_mark")
+boxed = true
+
+[node name="Ask3" type="Label" parent="Cards/Npc1v1Card/Rows/Head/Stars"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
 
 [node name="Levels" type="HBoxContainer" parent="Cards/Npc1v1Card/Rows"]
 layout_mode = 2

@@ -118,7 +118,7 @@ func close() -> void:
 
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU)
-	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION)
+	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION, report)
 	(menu as VersusModeMenu).set_online_enabled(is_online(), _net.others_in_room() if _net != null else 0, lobbies != null)
 	(menu as VersusModeMenu).matches_requested.connect(func() -> void:
 		close()
@@ -184,14 +184,14 @@ func _start_match() -> void:
 		["J: đánh cầu, cũng là giao cầu", "Nút Đánh: đánh cầu, cũng là giao cầu", MatchCoach.pressed([&"bd_swing"])],
 		["W: nhảy lên đập cầu", "Mũi tên lên: nhảy lên đập cầu", MatchCoach.pressed([&"bd_jump"])],
 	])
-	report.begin(MatchEntry.stars(settings, SETTINGS_SECTION, difficulty))
+	report.begin(MatchEntry.marks(settings, SETTINGS_SECTION, difficulty, report))
 	if _net != null:
 		_net.open_round(BadmintonScoreGame.GAME, court_id, String(difficulty))
 
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	MatchEntry.keep_win(settings, SETTINGS_SECTION, summary)
+	MatchEntry.keep_marks(settings, SETTINGS_SECTION, summary)
 	report.send(summary)
 	var looks: Array = (screen as BadmintonVersusScreen).team_looks if screen is BadmintonVersusScreen else []
 	var result := _show(RESULT) as VersusResult
@@ -200,7 +200,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
-	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, _play, _start_drill, "Tập trả cầu")
+	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, report, _play, _start_drill, "Tập trả cầu")
 	result.call(&"focus_default")
 
 

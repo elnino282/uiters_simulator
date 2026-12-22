@@ -3,7 +3,7 @@ extends SceneTreeTest
 ## The end of a match against the computer (PX-03, PX-20): the praise comes from the player's own numbers and only from
 ## one that is not zero, a match not won gets one tip, a win none; the third button leads one level up after a win, one
 ## down after a loss, to the practice from a loss at Dễ, and is hidden otherwise; every line fits the card of its game,
-## with a mouse and on a touch screen.
+## with a mouse and on a touch screen. The three stars of a level (StarRules, PX-36).
 
 const RESULTS := {
 	"basketball": "res://scenes/minigames/basketball/versus_result.tscn",
@@ -11,6 +11,13 @@ const RESULTS := {
 	"badminton": "res://scenes/minigames/badminton/badminton_result.tscn",
 	"pool": "res://scenes/minigames/pool/pool_result.tscn",
 	"pingpong": "res://scenes/minigames/pingpong/pingpong_result.tscn",
+}
+const MENUS := {
+	"basketball": "res://scenes/minigames/basketball/versus_mode_menu.tscn",
+	"football": "res://scenes/minigames/head_football/football_mode_menu.tscn",
+	"badminton": "res://scenes/minigames/badminton/badminton_mode_menu.tscn",
+	"pool": "res://scenes/minigames/pool/pool_mode_menu.tscn",
+	"pingpong": "res://scenes/minigames/pingpong/pingpong_mode_menu.tscn",
 }
 ## Each game's statistics, as its match screen reports them.
 const KEYS := {
@@ -25,6 +32,7 @@ const KEYS := {
 func run_tests() -> void:
 	_test_lines()
 	_test_rules()
+	_test_stars()
 	for game: String in RESULTS:
 		await _test_buttons(game)
 		await _test_fits(game)
@@ -59,6 +67,29 @@ func _test_rules() -> void:
 	check_eq(MatchAdvice.tip("pingpong", {"strokes": 30, "best_rally": 7, "errors": 8}, {}), "Thử vung nhẹ hơn một chút để bóng rơi trong bàn.", "Balls out")
 
 
+## The stars (PX-36): none without the win, each on its own, together all three.
+func _test_stars() -> void:
+	# [the match's score, the statistics that bring the skill star, those that bring the fine play].
+	var fine := {
+		"basketball": [[9, 8], {"shots": 6, "makes": 3}, {"shots": 6, "blocks": 1}],
+		"football": [[3, 1], {}, {"volleys": 1}],
+		"badminton": [[11, 8], {}, {"perfect_smashes": 3}],
+		"pool": [[8, 2], {}, {"fouls": 1, "best_run": 3}],
+		"pingpong": [[11, 7], {}, {"best_rally": 6}],
+	}
+	for game: String in fine:
+		var won := {"winner": 0, "my_team": 0, "score": fine[game][0], "stats": fine[game][1]}
+		check_eq(StarRules.marks(game, won), StarRules.WIN | StarRules.SKILL, "%s: the win and the skill" % game)
+		check_eq(StarRules.marks(game, won.merged({"winner": 1}, true)), 0, "%s: nothing for a lost match" % game)
+		var close := won.merged({"score": [2, 1], "stats": fine[game][2]}, true)
+		check_eq(StarRules.marks(game, close), StarRules.WIN | StarRules.PLAY, "%s: the win and the fine play" % game)
+		check_eq(StarRules.section_of(StarRules.GAMES[game].round), game, "%s is found by its saved rounds" % game)
+	check_eq([0, 1, 5, 7].map(StarRules.count), [0, 1, 2, 3], "Bits are counted")
+	check_eq(StarRules.progress("basketball", 3), "2/3 sao · còn thiếu: một cú chặn", "The line names the star still open")
+	check_eq(StarRules.progress("pool", StarRules.ALL), StarRules.FULL, "or says all three are held")
+	check_eq(StarRules.marks("darts", {"winner": 0, "my_team": 0}), 0, "An unknown game has none")
+
+
 func _open(game: String) -> VersusResult:
 	var result := (load(RESULTS[game]) as PackedScene).instantiate() as VersusResult
 	root.add_child(result)
@@ -67,6 +98,7 @@ func _open(game: String) -> VersusResult:
 
 func _test_buttons(game: String) -> void:
 	var played: Array = []
+	var report := GameReport.new(StarRules.GAMES[game].round)
 	var play := func(level: StringName) -> void: played.append(level)
 	var drill := func() -> void: played.append(&"drill")
 	# [won, level, the button ("" hidden), what it plays].
@@ -75,7 +107,9 @@ func _test_buttons(game: String) -> void:
 		var result := _open(game)
 		var summary := _summary(row[0], {}, row[1])
 		result.show_result(summary)
-		MatchEntry.offer_next(result, game, summary, play, drill, "Luyện tập")
+		MatchEntry.offer_next(result, game, summary, report, play, drill, "Luyện tập")
+		var told := (result.get_node("%Advice") as Label).text
+		check(told.contains("/3 sao · còn thiếu: ") == row[0], "%s: only a win says which star is open (%s)" % [game, told])
 		var button := result.get_node("%Level") as Button
 		check(button.visible == (row[2] != "") and (row[2] == "" or button.text == row[2]), "%s %s: %s" % [game, row.slice(0, 2), row[2]])
 		if button.visible:
@@ -85,10 +119,10 @@ func _test_buttons(game: String) -> void:
 		result.queue_free()
 	var plain := _open(game)
 	var lost := _summary(false, {}, "easy")
-	MatchEntry.offer_next(plain, game, lost, play)
+	MatchEntry.offer_next(plain, game, lost, report, play)
 	check(not (plain.get_node("%Level") as Button).visible, "%s: no practice, no button" % game)
 	lost.winner = -1
-	MatchEntry.offer_next(plain, game, lost, play, drill, "Luyện tập")
+	MatchEntry.offer_next(plain, game, lost, report, play, drill, "Luyện tập")
 	check(not (plain.get_node("%Level") as Button).visible, "%s: a draw offers only Đấu lại" % game)
 	plain.queue_free()
 	await ticks(1)
@@ -114,4 +148,15 @@ func _test_fits(game: String) -> void:
 		for path: String in ["%Advice", "%Rematch", "%Level", "%Leave"]:
 			check(card.encloses((result.get_node(path) as Control).get_global_rect()), "%s: %s is inside it" % [game, path])
 		result.queue_free()
+		# The menu before it: the levels with their stars, and what the picked one asks.
+		var menu := (load(MENUS[game]) as PackedScene).instantiate() as VersusModeMenu
+		root.add_child(menu)
+		menu.set_touch_enabled(touch)
+		menu.show_levels(null, game)
+		await ticks(3)
+		var cards := (menu.get_node("Cards") as Control).get_global_rect()
+		check(Rect2(0, 0, 640, 360).encloses(cards) and cards.encloses((menu.get_node("%Stars") as Control).get_global_rect()),
+				"%s touch=%s: the menu fits (%s)" % [game, touch, cards])
+		check((menu.get_node("%Stars") as Control).visible, "%s: it says what the stars ask" % game)
+		menu.queue_free()
 		await ticks(1)
