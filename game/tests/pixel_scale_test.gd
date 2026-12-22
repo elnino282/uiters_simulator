@@ -31,6 +31,25 @@ func _test_rule() -> void:
 	check_eq(WindowFit.aspect_for(Vector2i(1366, 650), BASE), keep, "A wide, short window keeps the proportions")
 	check_eq(WindowFit.aspect_for(Vector2i(2400, 1080), BASE), keep, "A 20:9 phone keeps the proportions")
 	check_eq(WindowFit.aspect_for(Vector2i(0, 0), BASE), keep, "A window with no size is left alone")
+	# The shell on a phone or a tablet (PD-069, 2026-12-22): a wider or taller view instead of bars.
+	var expand := Window.CONTENT_SCALE_ASPECT_EXPAND
+	check_eq(WindowFit.aspect_for(Vector2i(2400, 1080), BASE, true), expand, "A 20:9 phone's shell gets a wider view")
+	check_eq(WindowFit.aspect_for(Vector2i(2532, 1170), BASE, true), expand, "A 19.5:9 phone's shell gets a wider view")
+	check_eq(WindowFit.aspect_for(Vector2i(1024, 768), BASE, true), expand, "A 4:3 tablet's shell gets a taller view")
+	check_eq(WindowFit.aspect_for(Vector2i(2640, 1080), BASE, true), expand, "22:9 is the widest view")
+	check_eq(WindowFit.aspect_for(Vector2i(1280, 720), BASE, true), cover, "A 16:9 window is covered as before")
+	check_eq(WindowFit.aspect_for(Vector2i(1340, 720), BASE, true), cover, "and so is one within 5 % of it")
+	check_eq(WindowFit.aspect_for(Vector2i(3000, 1080), BASE, true), keep, "A window wider than 22:9 keeps the proportions")
+	check_eq(WindowFit.aspect_for(Vector2i(1080, 2400), BASE, true), keep, "A phone held upright keeps the proportions")
+	check_eq(WindowFit.aspect_for(Vector2i(1000, 1000), BASE, true), keep, "A square window keeps the proportions")
+	var wide := Window.new()
+	wide.content_scale_size = BASE
+	wide.size = Vector2i(780, 360)
+	WindowFit.apply(wide)
+	check_eq(wide.content_scale_aspect, keep, "apply() without expand keeps a wide window's proportions")
+	WindowFit.apply(wide, true)
+	check_eq(wide.content_scale_aspect, expand, "apply() with expand gives it the wider view")
+	wide.free()
 	var page := FileAccess.get_file_as_string("res://web/shell.html")
 	check(page.contains("const STRETCH_TOLERANCE = %s;" % str(WindowFit.STRETCH_TOLERANCE)), "The page uses the same tolerance (window.uitersFit)")
 

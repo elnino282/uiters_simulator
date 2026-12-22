@@ -330,8 +330,12 @@ func _effective_safe_rect() -> Rect2:
 	var top := float(_safe_insets.get("top", 0.0))
 	var right := float(_safe_insets.get("right", 0.0))
 	var bottom := float(_safe_insets.get("bottom", 0.0))
-	return Rect2(SAFE.position.x + left, SAFE.position.y + top,
-			maxf(120.0, SAFE.size.x - left - right), maxf(120.0, SAFE.size.y - top - bottom))
+	# SAFE is the 640x360 view less its margin; a wider or taller view (PD-069) keeps the same margin.
+	var area := SAFE
+	if is_inside_tree():
+		area = get_viewport_rect().grow(-SAFE.position.x)
+	return Rect2(area.position.x + left, area.position.y + top,
+			maxf(120.0, area.size.x - left - right), maxf(120.0, area.size.y - top - bottom))
 
 
 func peer() -> int:

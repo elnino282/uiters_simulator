@@ -38,7 +38,7 @@ class WebShellMobileTests(unittest.TestCase):
     def test_page_can_be_zoomed(self) -> None:
         # A11Y-07: the page allows pinch zoom; the game canvas keeps touch-action: none.
         html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
-        self.assertIn('content="width=device-width, initial-scale=1.0"', html)
+        self.assertIn('content="width=device-width, initial-scale=1.0, viewport-fit=cover"', html)
         self.assertNotIn("user-scalable", html)
         self.assertNotIn("(640×360)", html)
 
@@ -68,6 +68,16 @@ class WebShellMobileTests(unittest.TestCase):
         result = subprocess.run(["node", str(ROOT / "tests/web_screen.mjs"), str(ROOT / "game/web/shell.html")],
                                 capture_output=True, text=True, encoding="utf-8", timeout=20)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_page_reports_the_display_cutouts(self) -> None:
+        # The page is drawn under a notch (viewport-fit=cover) and tells the game where it is, since the engine
+        # knows no cutout in a browser (MobilePlatform.safe_area_insets asks with this very expression).
+        html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
+        self.assertIn("window.uitersSafeArea = (function () {", html)
+        for side in ("top", "right", "bottom", "left"):
+            self.assertIn(f"env(safe-area-inset-{side},0px)", html)
+        platform = (ROOT / "game/scripts/ui/touch/mobile_platform.gd").read_text(encoding="utf-8")
+        self.assertIn("window.uitersSafeArea ? window.uitersSafeArea() : ''", platform)
 
     def test_page_can_be_added_to_the_home_screen(self) -> None:
         html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
