@@ -202,7 +202,7 @@ gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server ch�
 
 **Đo ẩn danh (PD-122).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS), không
 tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; `tools/playtest_report.py` đọc và chỉ in tỉ lệ từ 20
-người. Luôn bật, không có nút trong game; trang Quyền riêng tư trên web ghi rõ. Chưa chạy trên server thật.
+người. Luôn bật, không có nút trong game; trang Quyền riêng tư trên web ghi rõ. Đang chạy trên server thật.
 
 **Phản hồi chung của minigame.** Bảy màn minigame kết thúc trận cùng một kiểu trong 1,7 giây (khựng hình, chữ, nhạc, màn kết quả trượt lên), bấm
 là bỏ qua, thắng thua sát nút có thêm "Sát nút!". Điện thoại rung khi hết trận, tắt được trong Cài đặt. Bóng đá có tiếng sút, nảy, xà và lưới
