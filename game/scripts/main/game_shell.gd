@@ -121,7 +121,7 @@ var _waiting_for_card := false
 
 
 func _ready() -> void:
-	WindowFit.apply(get_window())
+	WindowFit.apply(get_window(), TouchSettings.is_mobile_platform())
 	MobilePlatform.configure_back_handling(get_tree())
 	if OS.has_feature("web"):
 		_match_link = MatchLobby.code_from_fragment(str(JavaScriptBridge.eval("window.location.hash", true)))
@@ -270,7 +270,7 @@ func _cover_under_login() -> void:
 
 ## The window may be resized at any time and sends nothing when it is (WindowFit).
 func _process(_delta: float) -> void:
-	WindowFit.apply(get_window())
+	WindowFit.apply(get_window(), TouchSettings.is_mobile_platform())
 	# A link waits through login, character creation and onboarding. It then
 	# takes the seat at once, but never interrupts a match being recovered after a drop.
 	if not _match_link.is_empty() and _in_room and gameplay.modes.is_exploring():

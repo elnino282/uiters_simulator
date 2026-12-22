@@ -8,6 +8,7 @@ const TEST_SETTINGS := "user://test_android_platform_settings.cfg"
 
 
 func run_tests() -> void:
+	_test_web_safe_rect()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	TouchSettings.reset_session_touch()
 	await _test_mobile_platform_and_safe_area()
@@ -575,3 +576,18 @@ class BackProbe extends Node:
 			backs += 1
 			if release:
 				MobilePlatform.release_web_back()
+
+
+## The page gives a browser's cutouts as text (window.uitersSafeArea); the game makes the safe rect of them.
+func _test_web_safe_rect() -> void:
+	var window := Vector2i(2532, 1170)
+	check_eq(MobilePlatform.safe_rect_from_edges(window, "141,0,141,63"), Rect2i(141, 0, 2250, 1107),
+			"A notch on both sides and a home bar leave the rect between them")
+	check_eq(MobilePlatform.safe_rect_from_edges(window, "0,0,0,0"), Rect2i(Vector2i.ZERO, window), "No cutout is the whole window")
+	check_eq(MobilePlatform.safe_rect_from_edges(window, ""), Rect2i(Vector2i.ZERO, window), "A page that says nothing is no cutout")
+	check_eq(MobilePlatform.safe_rect_from_edges(window, "null"), Rect2i(Vector2i.ZERO, window), "nor is an answer that is no four numbers")
+	# The shell's view on that phone is 779x360 (EXPAND): 3.25 window pixels to one of the game's.
+	var insets := MobilePlatform.safe_area_insets_for_rect(Vector2(779, 360), window, MobilePlatform.safe_rect_from_edges(window, "141,0,141,63"))
+	check(absf(float(insets["left"]) - 43.4) < 0.2 and absf(float(insets["right"]) - 43.4) < 0.2
+			and absf(float(insets["bottom"]) - 19.4) < 0.2 and is_zero_approx(float(insets["top"])),
+			"In the wide view the notch is about 43 game pixels on each side and the home bar 19 (%s)" % insets)

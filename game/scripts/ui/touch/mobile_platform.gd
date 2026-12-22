@@ -118,7 +118,22 @@ static func virtual_keyboard_height_px() -> int:
 static func safe_area_insets(viewport_size: Vector2, window_size: Vector2i) -> Dictionary:
 	if DisplayServer.get_name() == "headless":
 		return _zero_insets()
+	if OS.has_feature("web"):
+		# The engine knows no cutout in a browser: the page reads env(safe-area-inset-*) (window.uitersSafeArea).
+		var edges: Variant = JavaScriptBridge.eval("window.uitersSafeArea ? window.uitersSafeArea() : ''", true)
+		return safe_area_insets_for_rect(viewport_size, window_size, safe_rect_from_edges(window_size, str(edges)))
 	return safe_area_insets_for_rect(viewport_size, window_size, DisplayServer.get_display_safe_area())
+
+
+## The safe rect of a `window_size` window whose cutouts are `edges`: "left,top,right,bottom" in window pixels, as the
+## page gives them. Anything else is no cutout (the whole window).
+static func safe_rect_from_edges(window_size: Vector2i, edges: String) -> Rect2i:
+	var parts := edges.split_floats(",", false)
+	if parts.size() != 4:
+		return Rect2i(Vector2i.ZERO, window_size)
+	var left := maxi(0, roundi(parts[0]))
+	var top := maxi(0, roundi(parts[1]))
+	return Rect2i(left, top, window_size.x - left - maxi(0, roundi(parts[2])), window_size.y - top - maxi(0, roundi(parts[3])))
 
 
 ## Pure coordinate conversion for any display safe rect (`safe`) within `window_size` mapped to `viewport_size`.

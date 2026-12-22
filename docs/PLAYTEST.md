@@ -387,6 +387,12 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   **Chơi toàn màn hình**; bấm thì trang tự xoay ngang và chơi được.
 - [ ] **iPhone và iPad:** cầm dọc: lớp "Xoay ngang điện thoại" không có nút, có dòng nhắc tắt khóa xoay. Xoay ngang rồi
   chơi: trang không cuộn, không nảy khi kéo, không bị kéo xuống để tải lại.
+- [ ] **Màn hình dài (điện thoại, ngang):** vào game: campus phủ kín màn hình, không còn dải đen hai bên; cần gạt sát
+  mép trái, nút Tương tác và Menu sát mép phải, đồng hồ ở góc phải trên; không nút nào nằm dưới tai thỏ hay góc bo.
+  Mở Menu, Tủ đồ, Chọn phòng: khung nằm giữa, phần còn lại của màn hình tối đi, tab Bản đồ vẽ đúng trong khung.
+  Vào một minigame (bóng rổ, bida): sân nằm giữa, hai bên là ảnh nền tối, chạm vào hai bên không làm gì.
+- [ ] **Máy tính bảng (ngang, gần 4:3):** như trên, khung nhìn cao hơn thay vì rộng hơn; minigame và Menu nằm giữa
+  theo chiều dọc.
 - [ ] **Cử chỉ của trình duyệt:** giữ ngón trên cần gạt và trên một nút trong 2 giây: không hiện menu, không bôi đen,
   không chớp xám. Chạm đúp và chụm hai ngón trên game: không phóng to. Trên trang quyền riêng tư và ghi công vẫn phóng
   to được.
