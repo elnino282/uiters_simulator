@@ -23,8 +23,8 @@ def hx(c: str) -> Colour:
 
 
 OUTLINE = hx("#222034")
-## Ramps, lightest first: upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1 (game/art_source/palettes). `skin` and
-## `hair` are the key ramps the game swaps per player (paperdoll_swap.gdshader).
+## Ramps, lightest first, from upl_core_v1 and upl_avatar_v1 (game/art_source/palettes). `skin` and `hair` are the key
+## ramps the game swaps per player (paperdoll_swap.gdshader).
 RAMPS: dict[str, list[Colour]] = {name: [hx(c) for c in ramp.split()] for name, ramp in {
 	"skin": "#ffe3c2 #f6cfa6 #dba07c #a8685a",
 	"hair": "#c38558 #9b6440 #774631 #552f27",
@@ -50,9 +50,8 @@ RAMPS: dict[str, list[Colour]] = {name: [hx(c) for c in ramp.split()] for name, 
 	"shoe": "#6a5a70 #463a4e #33293a #261e2c",
 	"cream": "#fbfcff #eee5cf #c7c7b3 #9b9c91",
 	"red": "#f07a6e #d8343a #a3222f #6e1a2a",
-	"yellow": "#fbe08a #f0c040 #c9942a #8f6420",
 	"orange": "#ffb066 #f08a2e #c4641e #8a4416",
-	"gold": "#fff1a6 #f7d44c #e5ac47 #a8742c",
+	"gold": "#fbe08a #f0c040 #c9942a #8f6420",
 	"dark": "#9b9c91 #696a6a #3f3f55 #222034",
 	"cool": "#fbfcff #8bbbc1 #558999 #35566b",
 }.items()}

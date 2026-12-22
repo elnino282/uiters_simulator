@@ -22,7 +22,7 @@ SKIN = set(RAMPS["skin"])
 
 def approved_colours() -> set[Colour]:
 	out: set[Colour] = set()
-	for name in ("upl_core_v1", "upl_avatar_v1", "upl_flag_v1", "upl_gold_v1"):
+	for name in ("upl_core_v1", "upl_avatar_v1"):
 		out |= {hx(c["hex"]) for c in json.loads((PALETTES / f"{name}.json").read_text(encoding="utf-8"))["colors"]}
 	return out
 

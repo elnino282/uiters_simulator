@@ -275,7 +275,7 @@ GLASSES: dict[str, dict[str, Part]] = {
 }
 FRAME = {
 	"square": {"f": OUTLINE, "b": DARK[2], "w": WHITE},
-	"round": {"f": GOLD[3], "e": GOLD[2], "b": GOLD[2], "w": WHITE},
+	"round": {"f": GOLD[2], "e": GOLD[1], "b": GOLD[1], "w": WHITE},
 }
 
 
@@ -291,7 +291,7 @@ def glasses_layer(r: Rig, name: str) -> Layer:
 
 
 # -- backpacks ------------------------------------------------------------------------------------------------------------
-BAGS = {"uit_red": "red", "uit_yellow": "yellow"}
+BAGS = {"uit_red": "red", "uit_yellow": "gold"}
 BAG: dict[str, Part] = {
 	## The straps, with a coloured edge.
 	"down": (14, [

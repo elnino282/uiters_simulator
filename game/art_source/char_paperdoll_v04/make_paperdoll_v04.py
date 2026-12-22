@@ -36,7 +36,7 @@ MANIFESTS = "docs/art/manifests"
 PLAYER_HAIR = ("short", "side_part", "curly", "ponytail", "long", "bun")
 ICON = 24
 PROVENANCE = ("Code-drawn, no image model, no paid API: game/art_source/char_paperdoll_v04/make_paperdoll_v04.py (Python + Pillow) "
-	"draws every cell from hand-made masks lit from the upper left, in upl_core_v1, upl_avatar_v1, upl_flag_v1 and upl_gold_v1, "
+	"draws every cell from hand-made masks lit from the upper left, in upl_core_v1 and upl_avatar_v1, "
 	"with binary alpha, and checks every combination of layers. UIT gear follows the owner's reference images in "
 	"game/references/uit_gear/. Generated 2026-12-22.")
 RIGHTS = "Project-owned original pixel art made for this game; no third-party art and no character of another game copied."
