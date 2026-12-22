@@ -198,7 +198,7 @@ Mở [sân thử trên máy](http://127.0.0.1:8822/).
 ## Vô-lê và lốp bóng
 
 - Bấm sút khi bóng ở trong vùng quanh hông, bán kính 54 px. Vùng này với tới bóng ở ngang đầu. Bóng có tâm cao hơn đỉnh đầu không sút được và thành đánh đầu. Bóng ở sau lưng không sút được.
-- B và C: hướng sút là đường từ một điểm ngay dưới mặt cỏ, sát gót, tới bóng, cộng thêm một độ nâng. Vì vậy bóng nằm trên cỏ luôn bay chếch lên. Bóng sát mũi chân (dưới 15 px) hất khoảng 54° qua đầu đối thủ đứng cách từ 130 px trở lên. Bóng cách 25 px đi khoảng 47°, cách 36 px khoảng 41°, ở mép vùng sút khoảng 36°. Bóng ngang gối đi khoảng 60°, bóng ngang đầu đi lốp tối đa 68°. Khi đang ở trên không, bóng thấp hơn chân thì bị sút chúc xuống, tối đa 30°.
+- B và C: hướng sút là đường từ một điểm ngay dưới mặt cỏ, sát gót, tới bóng, cộng thêm một độ nâng. Vì vậy bóng nằm trên cỏ luôn bay chếch lên. Bóng sát mũi chân (dưới 15 px) hất khoảng 54° qua đầu đối thủ đứng cách từ 130 px trở lên. Bóng cách 25 px đi khoảng 47°, cách 36 px khoảng 41°. Bóng trên cỏ ở xa hơn 39 px trước chân thì đi thấp và căng, chỉ 14° (`ground_drive_angle`). Bóng ngang gối đi khoảng 60°, bóng ngang đầu đi lốp tối đa 68°. Khi đang ở trên không, bóng thấp hơn chân thì bị sút chúc xuống, tối đa 30°.
 - A: bóng có tâm cao hơn 24 px trên chân, hoặc bóng trên cỏ cách mũi chân không quá 18 px, đi lốp 55°. Các trường hợp còn lại đi căng 19°.
 - Bóng dưới đất: muốn đưa bóng qua người đang đứng chặn, hãy bước sát bóng rồi sút. Đứng lùi lại thì cú sút thấp và căng hơn, hợp để sút vào khung từ xa. Mũi tên dự báo cho thấy trước góc bay.
 - Cú sút căng nhanh hơn cú lốp. Chân vẽ trong lúc sút hướng về phía bóng, nên cú vô-lê nhìn ra là chân giơ cao.

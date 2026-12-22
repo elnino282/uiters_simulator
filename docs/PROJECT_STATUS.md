@@ -5,7 +5,7 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 ## Định hướng
 
 - **Game chỉ chơi online.** Chapter 1 (chơi một mình) và ý tưởng chia chương đã bỏ. Người chơi đăng nhập bằng tài
-  khoản Google, gặp nhau trong phòng, chat và chơi minigame (piano, bóng rổ, bóng đá, cầu lông, lớp học).
+  khoản Google, gặp nhau trong phòng, chat và chơi minigame (piano, bóng rổ, bóng đá, cầu lông, bóng bàn, bida, lớp học).
 - Thiết kế: [GDD.md](GDD.md). Quyết định kiến trúc: [PATTERN_DECISIONS.md](PATTERN_DECISIONS.md) (chỉ làm mục
   `Accepted`). Kiến trúc của code hiện có: [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -84,7 +84,7 @@ Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105):
 công tắc "Bạn bè thấy" Bật/Tắt ở Thẻ SV cho **bạn bè** thấy `@tên` trên thẻ khi bấm vào nhân vật (có nút Chép),
 người lạ không bao giờ thấy. Huy hiệu Discord (PD-107, giao thức 22): đi kèm liên kết, một lần đồng ý, không có nút Bật/Tắt (ai liên kết từ trước thì ngắt rồi kết nối lại), để Discord nhận năm học,
 tốt nghiệp, ĐRL, Elo cao nhất và ngày bắt đầu chơi (Linked Roles), server giữ refresh token đã mã hóa và cập nhật khi
-giá trị đổi; Ngắt kết nối hay xóa tài khoản là xóa và thu hồi. Cần `DISCORD_TOKEN_KEY` trên VPS, chưa bật. Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
+giá trị đổi; Ngắt kết nối hay xóa tài khoản là xóa và thu hồi. Khóa `DISCORD_TOKEN_KEY` đã đặt trên VPS. Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
 Discord ở tab Bạn bè đều mở link cộng đồng, không liên kết tài khoản. Đã bật trên bản public. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): chạm màn logo là vào thẳng phòng gần nhất (phòng đó đã đóng thì mở màn Chọn phòng kèm lý do). Đăng xuất (ở Cài đặt, hỏi lại
 một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,
@@ -93,7 +93,7 @@ máy người chơi không lưu gì.
 **Campus và nội thất.** Campus pixel art ngoài trời (scene sinh bằng builder), shell `game.tscn` nạp level qua
 `LevelHost`/`LevelFacade` (PD-018), campus được giữ trong cây khi vào nội thất (PD-049). Nhiệm vụ đầu "Trở thành
 Uiter": cổng A → bảo vệ → sảnh Tòa A (sau bảo vệ, mũi tên dẫn qua các điểm đặt tay: vào cổng, theo đường nội bộ tới chân lối đi chéo, giữa công viên, bậc thềm Tòa A; An đưa thẻ SV, Huy đưa áo polo UIT và mũ, mỗi người hai câu, đồ hiện trong hộp Nhận vật phẩm có nút Mặc ngay; đóng hộp thì Huy rủ "Chơi bida", "Chơi bóng bàn" hoặc "Để sau": chọn trò nào thì người chơi tới ngay bàn số 1 ở Tòa A tầng 2 và mở trò đó, "Để sau" thì Huy chỉ sang cây đàn; tới cây đàn là xong; chưa có thẻ SV thì tòa khác, tầng trên Tòa A, minigame và Đi nhanh khóa, có thẻ nhắc chỉ về quầy; xong nhiệm vụ thì mũi tên dẫn tới chỗ chơi gần nhất chưa ghé). Bản đồ có mục Đi nhanh (Bida, Bóng bàn, Piano, Lớp học): bấm là tới ngay; online mục này chỉ hiện sau khi nhận áo polo ở quầy (cùng lúc Huy rủ chơi) hoặc khi xong nhiệm vụ, chơi thử offline thì luôn có; online không đi nhanh được trong cùng một tầng (server sẽ thấy như trượt dài), hàng đó ghi "Đang ở đây". Tòa A tầng 1 dựng lại theo video đi bộ của chủ dự án (PD-092): vào bằng bậc đá ở quảng trường là sảnh piano, rẽ phải là hành lang A.113, A.111, thang 1, A.109, hành lang khoa học ốp gỗ có poster, hành lang sau có chữ UIT, sảnh vườn, hộp gỗ A116/A118 có cây đàn ở góc, tủ thư, hành lang xanh, hành lang tây có phòng 123, sảnh kính màu có bàn dài, sảnh chính có quầy lễ tân (An, Huy và bàn phát thẻ đứng cạnh quầy); sảnh chính là cửa sau ra campus phía sau Tòa A. Thang 1 và thang 3 lên tầng 2 (bấm E là đi, không hỏi lại), thang 2 vẽ đóng. Tòa A tầng 2 dựng theo video của chủ dự án (PD-093): lên thang 3 là chiếu nghỉ có ban công, sảnh trò chơi cao hai tầng có 4 bàn bida, 3 bàn bi lắc, xe đạp tập, tường panel cam xanh và thang đỏ lên gác lửng (gác lửng vẽ, mờ đi khi đi bên dưới, chưa lên được); đi dưới gác lửng sang sảnh học tập phía nam và thang 1, vòng qua sảnh học tập phía đông, sảnh cột, đoạn tối có văn phòng vách kính, sảnh sáng có hàng ghế, khu 4 bàn bóng bàn và hành lang tây. Bấm E ở bàn bida thì mở minigame bida (mục Bida); ở bàn bóng bàn thì mở bóng bàn, ở bàn bi lắc thì báo minigame đang làm; thang lên tầng 3 đóng. Art tầng 2 đang chờ duyệt (`review`); chỗ khớp và chưa biết ghi ở mục Tòa A floor 2. Dùng chung (PD-050), camera theo người chơi; art vẽ bằng code, chủ dự án đã duyệt; chỗ khớp và chưa biết ghi trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1. Tòa C có ba lối vào (PD-090): cửa chính ở mép dưới sảnh tầng 1, người chơi vào là nhìn lên cổng torii; cổng torii vào từ phía sân bóng đá; cửa phía quán cafe vào tháp thang C. Ra bằng cửa chính, torii hoặc cửa tháp thang C (ra phía quán cafe). Sảnh tầng 1: hàng cột mở có cổng torii, dây cờ, hai hàng cột đá, các dãy bàn dài, thang A ngắn có
-tay vịn ngay bên trái cửa chính, hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, tháp thang B (đầu phải) và tháp thang C (đầu trái) vẽ gọn, có tay vịn và biển tên thang; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh), thang B và thang C (hai đầu hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C, sân bóng đá giữa Tòa C và Tòa D, 2 sân
+tay vịn ngay bên trái cửa chính, hai hành lang quanh sân trong trồng cây và bờ cây cắt vuông, hồ cá và hòn non bộ ở khoảng đất giữa hai hành lang cánh bên trái torii, tháp thang B (đầu phải) và tháp thang C (đầu trái) vẽ gọn, có tay vịn và biển tên thang; cửa CLC ở sảnh vào lớp học. Tầng 2, 3 (PD-090) là hành lang rộng như tầng 1 quanh giếng trời, sảnh đối xứng hai bên giếng trời, nhìn xuống sân trong và hồ cá; số phòng cả ba tầng xếp theo bản đồ myuit.vercel.app, có cửa WC và Kho; thang A (mép nam sảnh), thang B và thang C (hai đầu hành lang) nối ba tầng, bấm E ở thanh xanh có mũi tên để lên hoặc xuống. Khu thể thao: 2 sân bóng rổ sau Tòa C và sân thứ ba đối diện sân cầu lông, sân bóng đá giữa Tòa C và Tòa D, 2 sân
 cầu lông phía tây (mỗi bãi một sân); mỗi sân có biển tên ở mép sân, bấm E tại biển để chơi. Bản đồ (M) đánh dấu chỗ chơi; HUD có
 giờ Việt Nam, buổi và % khám phá (10 nơi); trong nhà, dưới giờ có thêm dòng tên tòa và tầng (vd. "Tòa C tầng 2", lấy
 từ `display_name` của level) để hẹn bạn đúng tầng. Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
@@ -139,7 +139,7 @@ dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ
 có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: tạo nhân vật, tủ đồ, phòng chờ, kết quả, HUD cầu
 lông, ghế nóng lớp học, Ném bóng, piano) hiện look của người chơi.
 
-**Bóng rổ.** Ném bóng ở 2 sân sau Tòa C: Arcade 60 giây và Luyện tập, góc nhìn thứ nhất, vuốt để ném (vuốt gần thẳng
+**Bóng rổ.** Ném bóng ở 3 sân (2 sân sau Tòa C, 1 sân đối diện sân cầu lông): Arcade 60 giây và Luyện tập, góc nhìn thứ nhất, vuốt để ném (vuốt gần thẳng
 tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); online điểm được
 server kiểm và lưu, có kỷ lục và bảng xếp hạng (Tuần này / Mọi lúc), băng đô khi ghi 20 quả; màn kết quả so với
 lượt trước ("Lượt trước 5/12"), hiện tiến độ thử thách ngày của Ném bóng và góc cần tập (**Tập góc này**). Đối kháng nhìn ngang 1v1
@@ -258,11 +258,11 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android chạy trên máy ảo, cả bản Hosted release (đã có khóa phát hành và OAuth client Android cho cả khóa debug lẫn khóa phát hành); còn thử bản Hosted release trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
 | DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở màn hình chính, Bạn bè thấy Bật/Tắt ở Thẻ SV, tên Discord trên thẻ của bạn bè, Mở Discord ở tab Bạn bè | Đợt 1 đã deploy và bật; đợt 2 đã code (giao thức 20), chờ chơi thử và deploy |
-| DB | Huy hiệu Discord (PD-107): Linked Roles theo năm học, tốt nghiệp, ĐRL, Elo; bảng `discord_role_sync` (schema 10), giao thức 22, `tools/discord/role_metadata.mjs` | Đã code, suite `discord_roles_test`; chờ khóa trên VPS, đăng ký metadata, chơi thử và deploy |
+| DB | Huy hiệu Discord (PD-107): Linked Roles theo năm học, tốt nghiệp, ĐRL, Elo; bảng `discord_role_sync` (schema 10), giao thức 22, `tools/discord/role_metadata.mjs` | Đã code (suite `discord_roles_test`) và thiết lập trên server thật; còn chơi thử |
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 175 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 176 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
@@ -293,11 +293,11 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 | Ai cũng tạo được nhiều tài khoản Google nên khóa tài khoản dễ bị lách | Chặn và báo cáo trong game; theo dõi `deploy/ctl.sh mod reports` |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
-| `NetServer` dài khoảng 980 dòng (phần quản lý trận đã tách sang `ServerMatchHub`; giới hạn và vị trí giữ lại khi rớt mạng thêm vào đợt sửa bảo mật) | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
+| `NetServer` dài khoảng 1.070 dòng (phần quản lý trận đã tách sang `ServerMatchHub`; giới hạn và vị trí giữ lại khi rớt mạng thêm vào đợt sửa bảo mật) | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
 | Ba registry trận online (`ServerMatches`, `ServerBadmintonMatches`, `ServerPoolMatches`) cùng một khuôn | Gộp lớp cơ sở chung trong một PR riêng (PD-103) |
 | Kết quả bida giữa trình duyệt (WASM) và server Linux chưa được so; client luôn theo snapshot của server nên lệch chỉ là bi giật nhẹ | Đã có cách đo (hash 100 cú phá, log số lần sửa mỗi cú; [NETWORK_DEV.md](NETWORK_DEV.md) mục 5c): còn lấy hash trên Linux và Web để so |
 | `GameShell` đã tách `OnlineScreensWiring`, `WardrobeWiring`, `ShellHudWiring` và `MinigamesWiring` | Tiếp tục tách phần vòng đời phòng / đổi level nếu shell phình thêm khi bổ sung tính năng |
-| `GameplayRoot` dài 214 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
+| `GameplayRoot` dài 300 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server chỉ kiểm sự kiện nhiệm vụ xảy ra gần mục tiêu (`ServerProgress.SPOTS`), không kiểm được cuộc trò chuyện có thật | Chấp nhận cho nhiệm vụ đầu. Điểm minigame vẫn do client báo; server chỉ kiểm giới hạn (PD-047): Ném bóng do server tự tính lại từ từng cú ném (PD-108; bot ngắm chuẩn đúng nhịp vẫn có thể); piano theo các nốt client đã gửi qua relay, đúng nhịp đồng hồ server |
 | Hiệu năng Web trên máy yếu và điện thoại: khởi động chặn luồng chính khoảng 1,2 s trên máy bàn và 4,8 s trên điện thoại giả lập; khoảng 12.000 node campus, 4.349 node ẩn | Đã làm (PERF-06): index SQLite theo người chơi, cache dài cho file phát hành, Paperdoll không ghi lại frame khi đứng yên, bản đồ M dựng sẵn (gói client bỏ JSON 4,7 MB), campus ẩn dưới màn đăng nhập. Các hướng còn lại chờ chủ dự án chọn (mục 12 bên dưới) |
 | Vị trí đặt trên bản đồ bị hiểu là thông tin thật về campus | Cờ provisional trong dữ liệu và `CAMPUS_REFERENCE.md` |

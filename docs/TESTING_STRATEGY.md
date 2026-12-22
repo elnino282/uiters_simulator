@@ -77,7 +77,7 @@ checks there.
 
 ## UI gallery
 
-`game/scenes/tests/ui_gallery.tscn` shows every UI sample at once on a 1920x1440 page of 640x360 screens, because the
+`game/scenes/tests/ui_gallery.tscn` shows every UI sample at once on a 1920x1800 page of 640x360 screens, because the
 real scenes keep their in-game size. It hosts four preview scenes from `scenes/tests/gallery/` plus its own widget
 samples:
 

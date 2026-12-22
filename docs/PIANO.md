@@ -175,6 +175,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
   rời giữa chừng và rớt mạng.
 - `piano_mail_test`: luật giai điệu, lưu và hết hạn, nâng database schema 7, chỉ bạn bè, chặn, hộp đầy, gửi dồn; ghi → nghe lại →
   gửi lúc bạn offline → bạn vào được báo → nghe → đáp.
+- `piano_mailbox_test`: danh sách Hộp thư dưới bàn phím (ô đang chọn giữ nguyên người bạn hay lá thư khi danh sách đổi).
+- `piano_touch_test`: điều khiển chạm của piano và Ném bóng.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
 - Python `tests/test_music_rights.py` (cổng bản quyền, kể cả `deploy/build.sh`), `tests/test_midi_to_beatmap.py` (beatmap, chart chỉnh tay, tay theo kịp, bộ sưu tập), `tests/test_piano_song.py` (thêm rồi gỡ bài trả lại y như cũ, đủ nguồn, test không gọi bài gỡ được).
 
@@ -183,7 +185,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 1. Chạy server dev và hai cửa sổ game theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 1–2; đăng nhập hai tên khác nhau, cùng
    vào phòng UIT.
 2. Cả hai đi vào tòa A (cửa giữa mặt trước). Hai người phải **thấy nhau** trong sảnh.
-3. Người 1 tới đàn ở góc phải, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm Esc rồi "Hiệu chỉnh độ trễ".
+3. Người 1 tới cây đàn ở góc hộp gỗ A116/A118, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm Esc rồi "Hiệu chỉnh độ trễ".
 4. Người 2 đứng trong sảnh: nghe tiếng đàn, thấy người 1 ngồi và có nốt nhạc trên đầu.
 5. Hết bài: màn kết quả có hạng và BXH; đạt A thì có thông báo nhận Tai nghe, vào Tủ đồ (I) đội thử.
 6. Bản Web: xuất theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 3, mở trang, bấm vào game trước (trình duyệt chặn âm thanh tới khi có thao tác).

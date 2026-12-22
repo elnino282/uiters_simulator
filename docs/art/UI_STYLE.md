@@ -6,7 +6,7 @@
 Trạng thái: **đã chốt hướng** (UI-1, 06/11/2026). Đây là spec cho các slice UI (HUD quest, hộp thoại,
 prompt [E], Sổ tay, menu tạm dừng). Đã triển khai: font
 Uiters Pixel, `game/assets/ui/ui_theme.tres` (GUI custom theme của project), hộp thoại,
-prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Menu tạm dừng nằm trong HUD của shell `game.tscn`. Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
+prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng và khung Sổ tay (UI-6). Trang xem thử mọi mẫu: `game/scenes/tests/ui_gallery.tscn` (ảnh trong
 `docs/art/ui_font_test/`: `ui_gallery_{1x,2x}.png`, `title_screen_{1x,2x}.png`). Quy tắc pixel chung vẫn theo
 [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
@@ -317,8 +317,8 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
     vào rổ", không có đồng hồ, hai nút mũi tên 28×28 ở hai góc dưới; từ quả vào đầu tiên, nút "Thử Arcade 60 giây"
     (`OnlineButton`, cao 28, cảm ứng 44) canh phải ngay dưới nút tạm dừng.
   - **Ngắm:** vuốt về phía rổ; đường vuốt nét đứt từ bóng, vòng lực quanh bóng (`#dfbf8a` / `#674c3b`, đủ lực thì
-    `#a4bb72`), chấm quỹ đạo nhỏ dần (Arcade 25 % đường bay, Luyện tập cả đường). Quả đầu: bàn tay cạnh bóng vuốt lên và
-    "Kéo lên phía rổ · thả để ném" ở đáy.
+    `#a4bb72`), chấm quỹ đạo nhỏ dần (Arcade 25 % đường bay, Luyện tập cả đường). Quả đầu: bàn tay bên phải bóng vuốt lên và
+    "Vuốt về phía rổ" bên trái bóng.
   - **Phản hồi** dưới vành, chữ Bold viền mực 1 px: "Hoàn hảo!" (32, `#e5ac69`, kèm hạt pixel và rung 2 px),
     "Bóng sạch!" (`#a4bb72`), "Đập bảng!" (`#eee5cf`), "Chạm vành" (`#dfbf8a`), "+N" (`#a4bb72`), "xN" (`#e5ac69`);
     bay lên 16 px trong 0,8 s, chỉ dịch theo pixel nguyên. Lưới rung sau mỗi quả vào; vành rung 1 px khi bị chạm.
@@ -540,7 +540,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
     khung mà không đẩy khung rộng ra.
   - Ô chưa chụp: tên "???", thẻ không có ảnh và ghi "Chưa chụp".
 
-### Túi đồ
+### Túi đồ (không còn trong luồng chơi; I mở Tủ đồ)
 
 - Panel chuẩn phủ màn trong lề an toàn 8 px. Tiêu đề "Túi đồ" (bậc Tiêu đề) và nút Đóng cùng một hàng.
 - Bên trái: mỗi món là một `UiMenuButton` 240×24, chữ căn giữa (con trỏ ▸ nằm bên trái chữ).
@@ -550,7 +550,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   - nút "Mặc" 160×24 cho món mặc được, hoặc nút khoá "Đang mặc" khi đã mặc.
 - Chưa có icon món đồ.
 
-### Chế độ chụp ảnh
+### Chế độ chụp ảnh (không còn trong luồng chơi)
 
 - Bốn góc khung ngắm quanh tâm màn hình (người chơi), khung (176, 92, 288, 176). Mỗi góc là chữ L dài 16 px, nét
   2 px `#eee5cf` có viền 1 px `#222034`.
@@ -571,16 +571,15 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   `animate = false` cho màn đứng yên (test, bản xem trước).
 - **Discord (PD-105, 11/12/2026):** nút thứ ba của hàng, cùng cỡ 144×24 và kiểu nút phụ như Thoát, chữ "Discord" với dấu
   Discord 16 px bên trái (`UiMenuButton.mark`; con trỏ ▸ nằm bên trái dấu). Trên Web hàng là Bắt đầu · Discord.
-- `scenes/ui/title_screen.tscn`: các nút Bắt đầu / Toàn màn
-  hình / Thoát (24/11/2026; "Tiếp tục" đã bỏ từ G0b). Thoát ẩn trên Web. "Toàn màn hình" đổi nhãn thành "Thoát toàn
-  màn hình" khi đang bật và lưu cùng lựa chọn của trang Cài đặt. Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
+- `scenes/ui/title_screen.tscn`: các nút Bắt đầu / Thoát / Discord; Thoát ẩn trên Web. Toàn màn hình bật ở trang Cài đặt.
+  Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
 - Phóng hình (PD-069, sửa 15/12/2026): game luôn phóng vừa khít cửa sổ ở tỉ lệ lớn nhất, kể cả tỉ lệ lẻ. Cửa
   sổ lệch 16:9 không quá 5% (như cửa sổ trình duyệt dưới thanh công cụ) được phủ kín bằng cách giãn hình nhẹ; lệch
   nhiều hơn thì giữ khung 16:9 và còn hai dải đen. Ở tỉ lệ lẻ pixel không đều hẳn, chữ vẫn nét. Mọi số đo
   trong tài liệu này vẫn tính trên 640×360.
-- Nút "Về màn hình chính" của menu tạm dừng quay về màn này.
+- Đăng xuất (Cài đặt hoặc màn Chọn phòng) quay về màn này.
 
-### Menu tạm dừng
+### Menu tạm dừng (không còn trong luồng chơi; Esc mở menu sáu tab)
 
 - Lớp phủ `#222034` alpha 0.70 phủ toàn màn chơi (HUD quest cũng bị phủ).
 - Panel chuẩn ở giữa màn, tiêu đề bậc Tiêu đề `#3f3f55`, các nút theo mục 7 xếp dọc cách nhau 4 px.
@@ -668,7 +667,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - **Bảng tên chỉ có huy hiệu năm và tên.** Danh hiệu không hiện trên đầu nhân vật trong thế giới game; nó hiện ở Thẻ SV,
   thẻ thu nhỏ và hình xem trước của Tủ đồ. Nhãn giấy (`UiTagLabel`) sát trên nhãn tên chỉ còn dùng cho trạng thái
   "Đang đàn" và cho hình xem trước Tủ đồ. Huy hiệu năm 9×9 nằm trước tên, cách 2 px.
-- **Câu hướng dẫn ném:** mọi màn Ném bóng dùng một câu "Kéo lên phía rổ · thả để ném".
+- **Câu hướng dẫn ném:** menu sân ghi "Kéo lên phía rổ · thả để ném"; trong lượt ghi "Vuốt về phía rổ" (`AimHint`).
 
 ## 11. Lớp học
 

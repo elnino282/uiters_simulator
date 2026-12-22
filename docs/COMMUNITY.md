@@ -44,7 +44,7 @@ công cụ, quyền của bot và cách gửi patch note nằm ở [tools/discor
 | Thứ Bảy | Giải đấu hoặc buổi chơi chung (mục 7) | Moderator |
 | Chủ nhật | Đổi tag trạng thái cho các bài đã xử lý trong tuần, đóng bài trùng | Moderator |
 
-Lịch thứ Sáu và thứ Bảy là hai sự kiện mẫu trong `tools/discord/config.json`; chúng chỉ được tạo trên Discord sau khi
+Lịch thứ Sáu và thứ Bảy là hai sự kiện mẫu lặp hằng tuần trong `tools/discord/config.json`, cạnh Đêm khai trương (một lần); cả ba chỉ được tạo trên Discord sau khi
 chủ dự án duyệt ngày giờ (`"approved": true`, rồi `setup.mjs --apply-events`).
 
 ## 4. Patch note
