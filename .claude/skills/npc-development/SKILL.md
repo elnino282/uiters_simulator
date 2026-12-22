@@ -45,7 +45,7 @@ the existing `scripts/player/player_animation.gd` (reused for NPC presentation);
 - An interaction test covers detector focus → `interaction_requested` → dialogue start → controls disabled → re-enabled.
 - A data test covers unique NPC IDs and an existing home location and dialogue.
 - The player cannot walk through the NPC, and Y-sorting is correct (manual playtest note).
-- Import, smoke and all CI suites run and reported.
+- The import passes. The checks for the change's scope (`AGENTS.md`, "Testing requirements") pass, run and reported.
 
 ## Deliverables
 `.tres` definition(s), scene placement, tests, a playtest checklist entry and a status update.
