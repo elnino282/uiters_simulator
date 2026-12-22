@@ -18,7 +18,8 @@ stack "uiters" (deploy/compose.yaml)
   caddy  127.0.0.1:8080 ─┬─ /        static Web build (br/gzip precompressed; no-cache + ETag, release files immutable)
                          ├─ /ws      reverse proxy -> server:9080 (WebSocket; a foreign Origin gets 403)
                          ├─ /api/auth/discord/{start,callback} -> server:9081 (HTTP, Discord linking, PD-105)
-                         └─ /healthz
+                         ├─ /healthz        "ok" from Caddy itself
+                         └─ /healthz/game   -> server:9081 /internal/health ({"discord":"on","http":"ok"}; 502 without the server)
   server  debian:bookworm-slim + exported dedicated server (release template) + godot-sqlite, read-only rootfs
   cloudflared (profile "public", off until go-public) -> http://caddy:80
   networks: frontend = cloudflared + caddy, backend = caddy + server (the tunnel cannot reach the server directly)
@@ -127,14 +128,14 @@ its own process. Deploying is still `deploy/deploy.sh` from the Mac.
 | Backup the database now | `deploy/ctl.sh backup` |
 | Restore the database | `deploy/ctl.sh restore uiters-<timestamp>-<label>.db.zst` (safety backup first); only a plain file directly in `backups/` with that name is accepted, no other path |
 | Follow logs | `deploy/ctl.sh logs` or `deploy/ctl.sh logs server` |
-| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` · `mod rename <account>` · `mod wipe-scores <account> [game]` (`unmute`, `unban`) · `mod discord-feed` (prints the weekly Discord leaderboard, PD-116) |
+| Moderation (PD-084): reports, mutes, bans | `deploy/ctl.sh mod reports` · `mod find <name>` · `mod mute <account> <hours>` · `mod ban <account> <days>` · `mod done <report>` · `mod rename <account>` · `mod wipe-scores <account> [game]` (`unmute`, `unban`) · `mod discord-feed` (prints the weekly Discord leaderboard, PD-116) · `mod discord-status` (linked accounts, badges on and failing, last leaderboard week, open reports) |
 | Open staging in a browser | `deploy/ctl.sh tunnel`, then <http://localhost:8060> (no Google sign-in: the release OAuth client allows only the public site, [NETWORK_DEV.md](NETWORK_DEV.md)) |
 
 What `deploy.sh` does: refuses a commit that is not in `origin/main` or has not passed CI (`deploy/ci_gate.sh`:
 the newest GitHub Actions `ci` check a success, or both `mac/assets` and `mac/headless` from `tools/ci_local.sh`, read
 with `gh`; only a `ci` check made by the GitHub Actions app counts, only statuses created by the repository's owner
 count, and the newest of each context decides), uncommitted work and a `game/override.cfg` →
-checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → renames the files the page loads to
+checks Godot 4.7.2 → tests the Discord patch note when `UITERS_PATCH_NOTES` is set (§10) → exports both presets into `builds/release/<ver>/` → renames the files the page loads to
 `index.<ver>.wasm/.pck/.js…` and points `index.html` at them (`deploy/version_web.sh`, OPS-01) → precompresses
 `.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html`, the credits page `game/web/credits.html`, the
 home-screen manifest `game/web/manifest.webmanifest` and its `icons/`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
@@ -142,6 +143,8 @@ home-screen manifest `game/web/manifest.webmanifest` and its `icons/`) → copie
 hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel; `--fuzzy` sends a renamed
 Web file as its difference from the live one) → runs `remote/activate.sh`: the players' notice (below), DB backup, switch `current`, `docker compose up -d --force-recreate --no-deps server`, and once the new server is healthy the same for `caddy`, which serves the new Web build (until then the old Caddy keeps serving the old one, so a client never meets an older server; cloudflared keeps running, so the tunnel is not cut; a last `up -d` starts only what is not running), then a health check
 (both containers healthy, `/healthz`, `index.html`, served `VERSION` equals the new version, WebSocket 101 on `/ws`).
+With `DISCORD_LINK_ENABLED=1` it then asks `/healthz/game` for the linking port (§9 "Health"); a wrong answer is a `WARNING`
+in the log, never a failed deploy.
 If `docker compose` or the check fails it starts the previous release again and exits non-zero
 (`tests/test_deploy_activate.py`, Linux only). It keeps the newest 5 releases and 20
 database backups. A full run takes about 1.5 minutes, plus the notice; players are disconnected for a few seconds (the health checks run every second while a container starts; the log line `outage: Ns` gives the time from stopping the server to the new one healthy) and the game reconnects by itself (NET-08).
@@ -160,7 +163,8 @@ so a reloaded tab gets the new client whatever the browser or Cloudflare cached,
 `WARNING` with Cloudflare's answer; the deploy still goes on).
 
 A rollback changes code only; the database stays. If a release changed the database in a way the old code cannot
-read, restore the `pre-<version>` backup taken by that deploy.
+read, restore the `pre-<version>` backup taken by that deploy. After restoring an older database some players may have to
+unlink and link Discord again to get their badges back: Discord replaced their stored tokens since that backup.
 
 ## 4. Portainer and Cockpit
 
@@ -253,9 +257,11 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
   the binary runs the command and quits before it listens. (An exported build ignores `--script`: run that way it
   started a second server that could not listen and never quit.) A ban stops the next login, mutes the player at
   once and disconnects a player who is online at the server's next ban check (`ModerationRules.BAN_CHECK_SECONDS`).
-- Backups are made on the VPS's own disk. `deploy/pull_backups.sh --install` copies them to the Mac every day
-  (`~/Backups/uiters`, log `pull.log`), checks the newest with `PRAGMA integrity_check` and, only if it passes, keeps the
-  newest 20 there, as the privacy page promises. It needs the Mac awake once a day with Tailscale up.
+- Backups are made on the VPS's own disk. `deploy/pull_backups.sh --install`, done on the owner's Mac, copies them there
+  every day at 12:00 (`~/Backups/uiters`, log `pull.log`; a Mac that takes over the deploys needs its own `--install`),
+  checks the newest with `PRAGMA integrity_check` and, only if it passes, keeps the newest 20 there, as the privacy page
+  promises. It needs the Mac awake once a day with Tailscale up. Nothing alerts when the nightly backup or the copy
+  fails: look at the newest file's date in `~/Backups/uiters` and at `deploy/ctl.sh status` now and then.
 
 ## 8. Android
 
@@ -356,8 +362,10 @@ data-safety form, and a Web page where an account can be deleted without the app
 ## 9. Discord account linking (PD-105)
 
 The game server answers Discord's redirect itself on port 9081 inside the stack (never published); Caddy routes only
-`/api/auth/discord/start` and `/api/auth/discord/callback` there, sets `X-Real-IP` (the visitor's address, §1 "Client IP") and drops `code`, `state` and `t` from its access log. Design and limits:
-[ARCHITECTURE.md](ARCHITECTURE.md) §3 "Discord account linking", PD-105.
+`/api/auth/discord/start`, `/api/auth/discord/callback` and the health check `/healthz/game` there, sets `X-Real-IP`
+(the visitor's address, §1 "Client IP") and drops `code`, `state` and `t` from its access log, as well as the `Location`
+header of the answers (the redirect to Discord carries the state). Design and limits: [ARCHITECTURE.md](ARCHITECTURE.md)
+§3 "Discord account linking", PD-105.
 
 **Turn it on.** In `~/apps/uiters/.env` on the VPS (chmod 600, never in git; the names are in `deploy/.env.example`):
 
@@ -385,8 +393,17 @@ UITERS SIMULATOR; the tool uses its bot token `DISCORD_LINK_BOT_TOKEN`, never Đ
 that application → General Information set the Linked Roles Verification URL to `https://uiters.vinci-048.tech/` (the
 player gets the badges by linking in the game). Add the application to the Discord server with no permissions, then Server
 Settings → Roles → a role → Links → add the UITERS SIMULATOR requirement (steps: `tools/discord/README.md`). Changing or losing the key
-turns every player's badges off (their stored tokens no longer open); they unlink and link again. Removing the key keeps
-linking and turns the badges off.
+turns every player's badges off (their stored tokens no longer open); they unlink and link again.
+
+**Turn the badges off.** Without the key linking goes on, but the server can no longer clear what Discord holds: a player who
+unlinks or deletes the account after that leaves the values and the grant on Discord. So, in this order:
+
+1. `deploy/ctl.sh mod discord-status`: how many accounts have badges on.
+2. While the key is still set, ask those players to press **Ngắt kết nối** (Cài đặt → Liên kết), until the count is 0.
+3. Set `DISCORD_TOKEN_KEY=` and re-activate. Whoever linked in the meantime links again after the badges come back.
+
+The same holds for `DISCORD_LINK_ENABLED=`. For a short pause leave the rows alone: they are kept, and the badges go on when
+the same key is back.
 
 **Check before going live.** A release build accepts only an `https://` redirect, so the staging tunnel
 (`deploy/ctl.sh tunnel`, `http://localhost:8060`) cannot finish a link. Check the whole flow locally first
@@ -397,12 +414,19 @@ an extension by default, and every callback answer is `Cache-Control: no-store`,
 does not keep request logs on this plan.
 
 **Rotate the secret** (it leaked, or someone left the Team): Developer Portal → the application → OAuth2 → Reset Secret;
-put the new value in `.env` on the VPS; re-activate. Links already made stay; links in progress fail with "Phiên liên
-kết đã hết hạn" and the player presses Thử lại.
+put the new value in `.env` on the VPS; re-activate. Links already made and their badges stay; links in progress fail with
+"Phiên liên kết đã hết hạn" and the player presses Thử lại. While the server has a wrong or old secret, Discord refuses the
+badge updates: the server keeps every badge row, logs `ServerDiscordRoles: Discord refused the app's credentials` and tries
+again after 60 minutes or a restart. Only a grant Discord calls revoked (`invalid_grant`: the player removed the app) ends a
+player's badges. Do it quickly all the same: a player who unlinks meanwhile leaves the values on Discord. The other
+secrets: §10 "Discord secrets".
 
-**Health.** Inside the container: `bash -c 'exec 3<>/dev/tcp/127.0.0.1/9081; printf "GET /internal/health HTTP/1.1\r\n\r\n" >&3; cat <&3'`
-answers `{"http":"ok","discord":"on"}`. Every 10 minutes the server logs a `discord_link_stats` line (started, linked,
-failed by reason, p95 time).
+**Health.** `curl https://uiters.vinci-048.tech/healthz/game` (Caddy passes it to `/internal/health` on 9081) answers
+`{"discord":"on","http":"ok"}`: the game server is running, and linking is on. It is a 502 when the server or its HTTP
+port is down, while `/healthz` stays `ok` because Caddy answers that one itself; an outside check must use
+`/healthz/game` (PD-119) with GET: a HEAD request (`curl -I`) gets a 405 from a healthy server.
+`"discord":"off"` means a missing setting, named in the start line. `activate.sh` checks it on every deploy (§3). Every
+10 minutes the server logs a `discord_link_stats` line (started, linked, failed by reason, p95 time).
 
 **Rollback.** `deploy/ctl.sh rollback` is safe: an older build ignores the `discord_links` and `discord_role_sync`
 tables and the env vars (its Settings has no row); `activate.sh` backed the database up before the release. If an older
@@ -418,18 +442,24 @@ community is run day to day (owner and moderators): [COMMUNITY.md](COMMUNITY.md)
 
 **Patch notes.** After `activate.sh` succeeds (live, health check passed, no rollback) `deploy/deploy.sh` runs
 `tools/discord/patch_note.mjs` for a CI-passed deploy (not `--skip-ci`). The note says only what is new for players:
-`UITERS_PATCH_NOTES=<file>` holds those Vietnamese bullets, and without it nothing is posted. Pull request titles,
-numbers, the release and the commit are never posted (the tool refuses notes that mention them). The webhook URL is
-`DISCORD_PATCH_WEBHOOK_URL` in `tools/discord/.env` of the deploying checkout (a temporary worktree has none); without
-it the step prints a warning. The note mentions the Game Updates role only and is then published to the servers that
-follow the channel (`config.json` `patch_notes`; publishing uses `DISCORD_BOT_TOKEN` from the same `.env` and needs
-the bot's Manage Messages permission in that channel; when it cannot publish, the note stays posted and a warning says
-to publish it by hand). One note per commit SHA (ledger `~/.config/uiters/discord_patch_notes.json`). A failure prints
-`== patch note not sent (the release is live)` and the deploy still succeeds; `deploy/ctl.sh rollback` sends nothing.
+`UITERS_PATCH_NOTES=<file>` holds those Vietnamese bullets, and without it nothing is posted. With it, `deploy.sh` first
+runs `patch_note.mjs --check` before the build (the text, the webhook, the ledger; nothing is sent) and stops when it
+fails: fix the note, or unset the variable to deploy without one. `UITERS_PATCH_NOTES_NO_PING=1` posts the note without
+mentioning anyone, for a second release on the same day. Pull request titles, numbers, the release and the commit are
+never posted (the tool refuses notes that mention them). The webhook URL is `DISCORD_PATCH_WEBHOOK_URL` in
+`tools/discord/.env` of the deploying checkout (a temporary worktree has none, so the check stops a deploy with notes
+there). The note mentions the Game Updates role only and is then published to the servers that follow the channel
+(`config.json` `patch_notes`; publishing uses `DISCORD_BOT_TOKEN` from the same `.env` and needs the bot's Manage
+Messages permission in that channel; when it cannot publish, the note stays posted and a warning says to publish it by
+hand). One note per commit SHA, and the same text only once (ledger `~/.config/uiters/discord_patch_notes.json`). A
+failure at this point prints the tool's reason and `== patch note not confirmed: see the line above (the release is
+live)`, and the deploy still succeeds. When the reason is `patch note result UNKNOWN` (a timeout), look in #changelog
+before sending it again with `--resend`. `deploy/ctl.sh rollback` sends nothing.
 
 **The server's own posts (PD-116).** The game server posts the week's leaderboard (from Monday 08:00 Vietnam time)
-and a notice of new in-game reports through two Discord webhooks. Both are optional and off until their URL is in
-`~/apps/uiters/.env` on the VPS:
+and, for the moderators, a notice of new in-game reports and a reminder while reports are open (after a start, then once a
+day from 09:00) through two Discord webhooks. Each is optional and off until its URL is in `~/apps/uiters/.env` on the VPS;
+the live server has both. To set one up:
 
 1. In Discord, make one webhook in `#leaderboard` and one in the private `#admin-log` (channel → Edit Channel →
    Integrations → Webhooks → New Webhook; give it the Đậu Đậu name and avatar) and copy each URL. A webhook URL is a
@@ -441,4 +471,22 @@ and a notice of new in-game reports through two Discord webhooks. Both are optio
    prints the leaderboard the server would post now, without sending it.
 
 A week in which nobody played posts nothing. The notice of reports says how many and why, never who: read them with
-`deploy/ctl.sh mod reports`.
+`deploy/ctl.sh mod reports`. A post that fails is tried again after 10 minutes. When Discord answers 401 or 404 (the
+webhook was deleted) that feed stops until a restart, and the log says which variable needs a new URL. `deploy/ctl.sh
+mod discord-status` shows the last week done and the open reports, not whether a feed stopped.
+
+**Discord secrets.** No value belongs in git, chat or a log. "Re-activate" is section 5, step 2.
+
+| Secret | Where it lives | How to rotate | What breaks meanwhile |
+|---|---|---|---|
+| `DISCORD_CLIENT_SECRET` (UITERS SIMULATOR) | VPS `~/apps/uiters/.env` | §9 "Rotate the secret" | New links fail and badge updates pause; links and badge rows stay |
+| `DISCORD_TOKEN_KEY` | VPS `.env` only, never copied anywhere else | New `openssl rand -base64 32`, re-activate; only if it leaked | Every stored badge token: those players unlink and link again. Losing the VPS disk loses it too |
+| `DISCORD_FEED_WEBHOOK_URL` (#leaderboard) | VPS `.env` | Delete the webhook in the channel's Integrations, make a new one, paste its URL, re-activate | The weekly leaderboard |
+| `DISCORD_MOD_WEBHOOK_URL` (#admin-log) | VPS `.env` | The same | Report notices and reminders; the reports stay in the database |
+| `DISCORD_PATCH_WEBHOOK_URL` (#changelog) | Mac `tools/discord/.env` | The same, without re-activating | Patch notes: a deploy with notes stops at the check while the variable is empty. With the old URL still there the check passes (it tests the URL's form only), the release goes live and the note fails: send it by hand |
+| `DISCORD_BOT_TOKEN` (Đậu Đậu) | Mac `tools/discord/.env` | Developer Portal → Đậu Đậu → Bot → Reset Token | `setup.mjs` and publishing patch notes; the game server does not use it |
+| `DISCORD_LINK_BOT_TOKEN` (UITERS SIMULATOR) | Mac `tools/discord/.env` | Developer Portal → UITERS SIMULATOR → Bot → Reset Token | `role_metadata.mjs` only |
+
+When someone with Administrator or Manage Webhooks leaves: remove the role first, then replace the three webhooks, and
+reset whatever else that person could read (a portal Team member the client secret and both tokens; a user of the VPS
+everything in its `.env`).
