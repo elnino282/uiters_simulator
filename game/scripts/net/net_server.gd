@@ -333,6 +333,9 @@ func start() -> Error:
 	moderation.may_query = may_query
 	match_hub.may_query = may_query
 	chat.account_of = login.account_of
+	chat.name_of = func(peer_id: int) -> String: return _names.get(peer_id, "")
+	chat.greeted = func(peer_id: int, member: int) -> void:
+		(lobby.get_node("Friends") as NetFriends).send_event(member, "greeted", _names.get(peer_id, ""))
 	match_hub.lobbies.blocked = moderation.accounts_blocked
 	match_hub.lobbies.banned = moderation.is_banned
 	match_hub.basketball.blocked = moderation.is_blocked
@@ -1021,7 +1024,7 @@ func _on_profile_requested(peer_id: int, other_peer: int) -> void:
 	var profile := {"peer": other_peer, "name": _names.get(other_peer, str(row.get("name", ""))),
 			"major": str(row.get("major", "")), "cohort": state.cohort, "badge": state.badge,
 			"title": daily.title_of(other_peer), "drl": state.drl, "avatar_json": str(row.get("avatar_json", "")),
-			"friend": friend, "common": Array(common)}
+			"friend": friend, "common": Array(common), "greeting": chat.greeting(peer_id, other_peer)}
 	# A linked Discord account, only to friends and only when its owner shows it (PD-105).
 	if friend == "friend" and discord != null:
 		var shown := discord.shown_to_friends(other)

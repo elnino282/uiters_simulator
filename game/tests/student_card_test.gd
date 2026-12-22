@@ -100,8 +100,58 @@ func _test_mini_card() -> void:
 	mini.show_profile({"peer": 5, "name": "Lan Anh", "badge": 5, "drl": 800, "friend": "friend"}, Vector2(100, 100))
 	check(not add.visible and mini.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text == MiniCard.FRIEND),
 			"Friends: Đã là bạn")
+	await _test_mini_greeting(mini)
 	cell.queue_free()
 	await ticks(1)
+
+
+## Chào on the card and what the two share (PX-14, PX-27); Esc closes the card and nothing else.
+func _test_mini_greeting(mini: MiniCard) -> void:
+	var greet := mini.find_child("Greet", true, false) as Button
+	var common := mini.find_child("Common", true, false) as Label
+	var profile := {"peer": 5, "name": "Lan Anh", "badge": 2, "friend": "none", "common": ["Cùng ngành", "Cùng khóa"],
+			"greeting": ChatRules.Greeting.OPEN}
+	mini.show_profile(profile, Vector2(100, 100))
+	await ticks(1)
+	var row := (mini.find_child("Actions", true, false) as Control).get_children().filter(func(b: Node) -> bool: return (b as Control).visible)
+	check_eq(row.map(func(b: Node) -> String: return (b as Button).text), [MiniCard.GREET, MiniCard.MEET, MiniCard.ADD, MiniCard.MORE], "The main row: Chào, Rủ chơi, Kết bạn, ···")
+	check(common.is_visible_in_tree() and common.text == "Cùng ngành · Cùng khóa" and common.get_global_rect().end.y <= (mini.find_child("Info", true, false) as Control).get_global_rect().position.y
+			and common.get_global_rect().position.y >= mini.card().get_global_rect().end.y, "What the two share stands right under the student card")
+	var greets := record(mini.greet_requested)
+	greet.pressed.emit()
+	check_eq(greets, [[5]], "Chào asks to greet that player")
+	mini.show_greeting(ChatRules.Greeting.SAID)
+	check(greet.disabled and greet.text == MiniCard.GREETED, "Once said it reads Đã chào")
+	mini.show_greeting(ChatRules.Greeting.HEARD)
+	check(not greet.disabled and greet.text == MiniCard.GREET_BACK, "To someone who greeted first it is Chào lại")
+	mini.show_greeting(ChatRules.Greeting.MET)
+	check(greet.disabled and common.text == "Cùng ngành · Cùng khóa · " + MiniCard.MET, "When both have greeted the card says so (%s)" % common.text)
+	profile.erase("greeting")
+	mini.show_profile(profile, Vector2(100, 100))
+	check(not greet.visible, "Without the server's word (a block, an old server) there is no Chào")
+	profile["greeting"] = ChatRules.Greeting.OPEN
+	profile["hidden"] = true
+	mini.show_profile(profile, Vector2(100, 100))
+	check(not greet.visible, "nor to someone whose chat is hidden")
+	(mini.find_child("Hide", true, false) as Button).pressed.emit()
+	check(greet.visible, "until it is shown again")
+	var past := EscProbe.new()
+	root.add_child(past)
+	var closed := record(mini.dismissed)
+	await tap_action(&"pause")
+	check(not mini.visible and closed.size() == 1 and past.seen == 0, "Esc closes the card and goes no further")
+	await tap_action(&"pause")
+	check(closed.size() == 1 and past.seen == 1, "With the card closed Esc is the menu's again")
+	past.queue_free()
+
+
+## Counts the Esc presses nothing else took, as the game menu would.
+class EscProbe extends Node:
+	var seen: int = 0
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed(&"pause"):
+			seen += 1
 
 
 func _test_picker() -> void:

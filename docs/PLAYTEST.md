@@ -477,7 +477,7 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt cho từng lượt; 
   hai bên bậc thềm Tòa A, kiểm tra chỉ đường bám theo cửa khi đã tới gần.
 - [ ] **Bản đồ và Menu:** mở bản đồ bằng tab **Bản đồ** trong Menu, rồi thử nút đóng và chuyển tab. **Menu** mở đủ 6 tab (Thẻ SV, Tủ đồ, Bản
   đồ, Bạn bè, Sổ tay, Cài đặt). Trong lúc mở Menu, thoại hoặc bản đồ, cần gạt và nút cảm ứng tự ẩn, không kẹt hướng đi.
-- [ ] **Thẻ bạn bè và Cài đặt:** chạm mép dưới **Nhắn riêng**, rồi mở lại thẻ và thử **Ẩn tin**. Vuốt từ một nút để
+- [ ] **Thẻ bạn bè và Cài đặt:** chạm mép dưới **Nhắn riêng**, rồi mở lại thẻ, chạm **···** và thử **Ẩn tin**. Vuốt từ một nút để
   cuộn thẻ. Trong **Cài đặt**, kéo thanh âm lượng và vuốt để tới **Quyền riêng tư**.
 - [ ] **Bàn phím ảo:** chạm vào ô nhập tên, mã phòng, ô Chat thì bàn phím điện thoại bật lên
   (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).
@@ -586,6 +586,19 @@ Ma trận trình duyệt (đánh dấu khi đạt mục Liên kết và Tải l�
 | Safari | [ ] | — | — | [ ] |
 | Firefox | [ ] | [ ] | — | — |
 | Edge | — | [ ] | — | — |
+
+## Hai người: chào nhau và thẻ người chơi
+
+Hai tài khoản chưa là bạn, cùng Phòng UIT (cần server mới).
+
+1. A đi tới cách B khoảng 2 ô, xa NPC và cửa: gợi ý là **[E] Chào <tên B>**. Bấm E: A quay về phía B, trên đầu A có "Chào!".
+   B đọc "<tên A> chào bạn" và gợi ý của B thành **[E] Chào lại**.
+2. B bấm E. Mở thẻ của nhau: dưới hình thẻ sinh viên có "Đã gặp hôm nay". Không ai còn được mời chào người kia tới hết ngày.
+3. Cả hai đứng cạnh một NPC, một cửa hoặc một bàn chơi: gợi ý luôn là của NPC, cửa hoặc bàn chơi.
+4. Mở thẻ của B rồi nhấn Esc: chỉ thẻ đóng. Nhấn Esc lần nữa mới mở Menu.
+5. A mở thẻ của B, chạm **···** rồi **Ẩn tin**: gợi ý chào B mất. **Hiện tin** đưa nó về. **Chặn**: không bên nào còn được mời
+   chào bên kia.
+6. Rủ thêm người, đứng sáu người sát nhau: đọc được đủ sáu tên, không tên nào đè tên nào.
 
 ## Demo hai người: hẹn nhau nghe đàn
 

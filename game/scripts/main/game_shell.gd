@@ -112,6 +112,8 @@ var hud: ShellHudWiring
 ## Where Đăng xuất goes; tests clear it to stay in the shell (read once, when the shell is ready).
 var logout_scene: String = PauseMenu.TITLE_SCENE
 var player_card: PlayerCardWiring
+## Chào with one press to whoever stands near (PX-27).
+var greet: GreetWiring
 ## The chat box and the bubbles over the speakers (G2c).
 var chat: ChatWiring
 ## Meeting invitations: Rủ gặp on the mini card, the invitations waiting and the pointer to the place (PD-085, PD-098).
@@ -215,7 +217,9 @@ func _ready() -> void:
 		daily.changed.connect(_refresh_bottom_hud)
 		daily.changed.connect(_show_decor)
 	if mini_card != null and player_picker != null:
-		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast, chat)
+		greet = GreetWiring.new(net, chat, toast, func() -> Array: return player_picker.candidates.call(),
+				func() -> Player: return gameplay.player)
+		player_card = PlayerCardWiring.new(net, player_picker, mini_card, toast, chat, greet)
 		player_card.friend_account = menu_pages.friends.account_of_peer
 		player_card.whisper_requested.connect(_on_whisper_requested)
 		chat_panel.name_pressed.connect(player_card.show_member)
@@ -337,6 +341,8 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	_show_decor()
 	gameplay.bind_level(facade, level_host.away_map())
 	net.bind_level(facade)
+	if greet != null:
+		greet.bind_level(facade)
 	if meet != null:
 		meet.level_loaded(facade)
 	var seats := facade.bench_seats

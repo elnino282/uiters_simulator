@@ -427,13 +427,13 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 
 ## 7. Blocking, reporting and the moderation CLI (PD-084)
 
-1. Two windows in the room UIT as in section 6. Window 1: click window 2's player, press **Ẩn tin**: window 2's
+1. Two windows in the room UIT as in section 6. Window 1: click window 2's player, press **···**, then **Ẩn tin**: window 2's
    messages no longer show in window 1 (log and bubble); **Hiện tin** brings them back.
-2. Window 1: **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
+2. Window 1: **···**, **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
    cannot send window 1 a friend request ("Không gửi được tới người này"). Window 1's Bạn bè tab lists window 2 under
    "Đã chặn"; **Bỏ chặn** lifts it. With an invitation from window 2 on the card (or the arrow already leading to
    window 2) at that moment, the card and the arrow go at once (PD-099).
-3. Window 2 says something, then window 1 reports it (**Báo cáo**, a reason): "Đã gửi báo cáo…".
+3. Window 2 says something, then window 1 reports it (**···**, **Báo cáo**, a reason): "Đã gửi báo cáo…".
 4. With the server's database (the server may keep running):
 
    ```sh
@@ -452,7 +452,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 ## 8. Meeting invitations (PD-085, PD-098)
 
 1. Two windows in the room UIT. Window 1: click window 2's player; the card says "Cùng ngành" when both chose the same
-   major. Press **Rủ gặp**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
+   major. Press **Rủ chơi**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
 2. Window 2 gets the card "… rủ bạn / Đấu bóng rổ · Sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads
    "… đang tới"; window 2's quest arrow points at the court, and the card says where it leads, with **Hủy chỉ đường**
    (window 1 then reads "… không tới nữa"). On arrival the card offers **Vào trận**. **Bỏ qua** gives "… chưa rảnh".
