@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/interaction_prompt.tscn" id="16_prompt"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="17_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/sign_view.tscn" id="18_sign_view"]
+[ext_resource type="PackedScene" path="res://scenes/ui/news_view.tscn" id="18_news_view"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="19_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="34_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/clock_panel.tscn" id="35_clock"]
@@ -79,7 +80,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="p91_transition"]
 [ext_resource type="PackedScene" path="res://scenes/ui/gate_opening.tscn" id="px44_gate_opening"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "return_card", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "minigame_backdrop", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "gate_opening", "bubble_arranger", "campus_audio")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "return_card", "news_view", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "minigame_backdrop", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "gate_opening", "bubble_arranger", "campus_audio")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -92,6 +93,7 @@ toast = NodePath("HUD/Toast")
 chat_panel = NodePath("HUD/ChatPanel")
 invite_card = NodePath("HUD/InviteCard")
 return_card = NodePath("HUD/ReturnCard")
+news_view = NodePath("HUD/NewsView")
 invite_badge = NodePath("HUD/InviteBadge")
 clap_card = NodePath("HUD/ClapCard")
 key_hints = NodePath("HUD/KeyHints")
@@ -216,6 +218,8 @@ grow_vertical = 2
 [node name="DialogueBox" parent="HUD" instance=ExtResource("17_dialogue")]
 
 [node name="SignView" parent="HUD" instance=ExtResource("18_sign_view")]
+
+[node name="NewsView" parent="HUD" instance=ExtResource("18_news_view")]
 
 [node name="LoginScreen" parent="HUD" instance=ExtResource("25_login")]
 

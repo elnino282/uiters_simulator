@@ -84,7 +84,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `MinigamesWiring` (which makes the seven minigame wirings, section 6),
-`MenuWiring`, `MenuPages`, `ChatWiring`, `GreetWiring`, `TipWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
+`MenuWiring`, `MenuPages`, `ChatWiring`, `GreetWiring`, `TipWiring`, `NewsWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
 `DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `DiscordWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
 `ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
 screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất,
@@ -104,7 +104,7 @@ online, so nothing pauses the tree.
 
 **Levels.** A level is a hand-owned scene with a `LevelFacade` child (`scripts/world/level_facade.gd`) at its root.
 The facade is the only thing the shell reads: `level_id`, `player`, `detector`, `hint_sensor`, `locations`, `npcs`,
-`gate`, `campus_map`, `net_lobby`, `presence`, `bench_seats`, `readable_signs`, `spawns` (`Marker2D` children named by spawn ID),
+`gate`, `campus_map`, `net_lobby`, `presence`, `bench_seats`, `readable_signs`, `news_boards`, `spawns` (`Marker2D` children named by spawn ID),
 `exits`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd`, `projector`, `lesson_sign` and `decorations`.
 Optional entries stay empty. `LevelHost.level_loaded(facade)` tells the shell; `GameShell._on_level_loaded` connects doors, minigame
 entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` rebinds the simulation. `LevelLinks`
@@ -430,7 +430,8 @@ the server's rate, mutes, filter and blocks apply as to any room line. `ServerCh
 of the room, remembers the first one of the Vietnam day per pair of accounts (`greeting`, in memory only: a restart
 forgets the day's) and `NetServer` tells the member greeted with the `NetFriends` event `"greeted"`; an older client
 ignores that kind. The profile card carries `greeting` (`ChatRules.Greeting`: CLOSED across a block, OPEN, SAID, HEARD,
-MET). `TipWiring` (PX-10) shows a tip once each on this device: a player's card, Đi nhanh, the room chat. On the client `GreetWiring` (shell) picks whom to offer within 48 px: whoever greeted first, then the nearest,
+MET). `NewsWiring` (PX-31) fills the page the campus notice boards open (`LevelFacade.news_boards`, `NewsView`) from the leaderboards the server
+already sends (`request_board`), today's `DailyShot` twist and the running event. `TipWiring` (PX-10) shows a tip once each on this device: a player's card, Đi nhanh, the room chat. On the client `GreetWiring` (shell) picks whom to offer within 48 px: whoever greeted first, then the nearest,
 never a hidden peer. It asks for the profile of someone who comes near and keeps the answer 60 s, at most one question a
 second; `PlayerCardWiring` ignores those answers. Its `GreetOffer`, a child of each level's player, puts the offer in
 `InteractionDetector.fallback`, which takes the focus only while nothing is in reach. `ChatWiring` shows only "Chào!" in the bubble.

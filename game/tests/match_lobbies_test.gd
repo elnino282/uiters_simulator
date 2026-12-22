@@ -50,6 +50,7 @@ func run_tests() -> void:
 	var table := &"loc_pingpong_toa_a_1"
 	await _sport(NetMatchLobby.PP, table, PingpongScoreGame.PLACES.areas[table].get_center(), FLOOR, shell.minigames.pingpong)
 	await _host_away(table)
+	await _news_boards()
 	await _guest_waits(table)
 	await _host_plays_on(table)
 	await _link_gone(table)
@@ -331,6 +332,16 @@ func _guest_waits(court: StringName) -> void:
 	check(await _wait(func() -> bool: return shell.minigames.pingpong.screen is VersusResult), "to the end")
 	shell.minigames.pingpong.close()
 	await ticks(5)
+
+
+## PX-31: a notice board read in a room gets this week's boards from the real server.
+func _news_boards() -> void:
+	shell.news._on_read(null)
+	check(shell.news_view.visible and shell.news.lines()[0].text == NewsWiring.WAITING, "The news opens at once and waits for the records")
+	check(await _wait(func() -> bool: return shell.news.lines().all(func(line: Dictionary) -> bool: return line.text != NewsWiring.WAITING)), "Both records arrive")
+	check_eq(shell.news.lines()[0], {"title": "Ném bóng tuần này", "text": NewsWiring.EMPTY}, "Nobody has played: the board says so")
+	shell.news_view.close()
+	check(shell.gameplay.modes.is_exploring(), "and gives the controls back")
 
 
 ## PX-28: a host nobody has come to yet plays the computer; what changes at the empty table leaves that game alone, and

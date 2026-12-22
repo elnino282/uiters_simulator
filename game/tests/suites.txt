@@ -158,6 +158,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/discord_feed_test.gd | The serve
 suite | 2 | --fixed-fps 60 --script res://tests/whisper_test.gd | Private messages between friends and the chat conversations (any room, own copy, refusals; drafts, unread, outbox, resend; P1-4, PD-097)
 suite | 3 | --fixed-fps 60 --script res://tests/bench_seats_test.gd | Bench seats (campus and interior anchors, approach, exits, concurrent claims, room and floor isolation, release, reconnect, chat; PD-087)
 suite | 3 | --fixed-fps 60 --script res://tests/readable_sign_test.gd | Readable sign (main scene)
+suite | 2 | --fixed-fps 60 --script res://tests/news_board_test.gd | Campus notice boards (five reachable boards, true lines only, page fits, closes; PX-31)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_frontage_test.gd | Gate frontage (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/toa_a_forecourt_test.gd | Toa A forecourt (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/toa_b_area_test.gd | Toa B area (main scene)

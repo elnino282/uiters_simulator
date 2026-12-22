@@ -53,6 +53,8 @@ const SPREAD_DELAY := 0.5
 @export var invite_badge: InviteBadge
 ## A returning player's day, once a day (PX-46).
 @export var return_card: ReturnCard
+## What the campus notice boards say (PX-31).
+@export var news_view: NewsView
 ## Vỗ tay after someone nearby finished a song (PD-094).
 @export var clap_card: ClapCard
 @export var key_hints: Control
@@ -116,6 +118,8 @@ var player_card: PlayerCardWiring
 var greet: GreetWiring
 ## Tips shown once each, when they are of use (PX-10).
 var tips: TipWiring
+## The campus notice boards (PX-31).
+var news: NewsWiring
 ## The chat box and the bubbles over the speakers (G2c).
 var chat: ChatWiring
 ## Meeting invitations: Rủ gặp on the mini card, the invitations waiting and the pointer to the place (PD-085, PD-098).
@@ -262,6 +266,9 @@ func _ready() -> void:
 		net.member_count_changed.connect(tips.count_changed)
 		chat_panel.message_submitted.connect(func(_text: String) -> void: tips.learned(TipWiring.CHAT))
 		mini_card.visibility_changed.connect(func() -> void: tips.learned(TipWiring.CARD))
+	if news_view != null:
+		news = NewsWiring.new(net, news_view, gameplay)
+		news.daily = daily
 	drl = DrlWiring.new(net, toast)
 	drl.holds_quiet = func() -> bool: return not gameplay.state.has_student_card
 	drl.told_elsewhere = minigames.tells_gains
@@ -360,6 +367,8 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	_show_decor()
 	gameplay.bind_level(facade, level_host.away_map())
 	net.bind_level(facade)
+	if news != null:
+		news.bind_level(facade)
 	if greet != null:
 		greet.bind_level(facade)
 	if meet != null:

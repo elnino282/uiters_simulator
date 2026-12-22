@@ -286,6 +286,11 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Chỉ hiện cho mục tiêu đang được `InteractionDetector` chọn; ẩn khi hộp thoại mở (detector phát
   `focus_changed(null)`). Ẩn khi menu mở chưa cần xử lý riêng: lớp phủ menu nằm trên.
 
+### Bảng tin (trên sân trường)
+
+- `NewsView`: nền mờ như màn xem biển, một `OnlinePanel` rộng 360 ở giữa, đầu đề "Bảng tin" (`OnlineHeading`); mỗi tin là một
+  dòng tên (`UiSection`) và một dòng nội dung (`UiMetaLabel`, tự xuống dòng). Đóng bằng E, Esc, bấm ra ngoài hoặc nút Đóng khi chơi cảm ứng.
+
 ### Biển minigame (trên sân trường)
 
 - Mỗi sân minigame (3 sân bóng rổ, sân bóng đá, 2 bãi cầu lông) có một biển ở mép sân phía lối đi, để thấy từ xa:
