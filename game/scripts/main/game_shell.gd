@@ -75,6 +75,8 @@ const SPREAD_DELAY := 0.5
 @export var bubble_arranger: BubbleArranger
 ## The campus's music and ambience by zone (unset in tests that build the shell without it).
 @export var campus_audio: CampusAudio
+## The first pass through gate A (PX-44).
+@export var gate_opening: GateOpening
 
 var _in_room: bool = false
 ## True while the room panel has something to say: the joined room, or "Ngoại tuyến".
@@ -289,6 +291,8 @@ func _ready() -> void:
 	ui_audio.bind(toast, gameplay.inventory, gameplay.quest_tracker)
 	if campus_audio != null:
 		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open, _match_audio)
+	if gate_opening != null:
+		gate_opening.bind(gameplay, level_host, campus_audio, settings_path)
 	connection.offline_started.connect(_on_offline_started)
 	_measure = MeasureWiring.new(net, "match" if not _match_link.is_empty() else ("room" if not online.room_link.is_empty() else ""))
 	if not net.server_url.is_empty():

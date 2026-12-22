@@ -78,7 +78,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (minigame screens are added to its `Stage`, 640x360 in the middle; its `Backdrop` fills the view
   around the stage while a game covers the screen),
-  `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
+  `ConnectionScreen`, `GateOpening` (the first pass through gate A, section 2) and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
 
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
@@ -172,6 +172,12 @@ player turns to face whom they talk to. NPCs
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
 when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule and
 shows its distance hint while its `GateBarrier` is closed. The open gate offers a greeting through the Nói chuyện prompt.
+The barrier frees the way at once and slides its leaves aside (`GateBarrier.slide`, whole pixels, 0.25 s on an ordinary
+pass). `GateOpening` (`scenes/ui/gate_opening.tscn`, PX-44) plays the first pass: it starts when `passage_granted` is
+followed by a `QuestTracker.quest_updated` that sets `map_unlocked`, so progress loaded from the server never starts it and nothing
+new is saved. It holds `ModeController.Mode.MENU`, points `PrototypeCamera.target` at a node of its own (`flag_yard` is
+the exported end point) and holds the music back until the name shows; a press, another level, or MENU released by the
+shell when the connection is lost ends it and gives the camera back.
 `GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037); a quest step's door with a
 `LevelExit.guide_route` hands its waypoints to `ObjectivePointer`. After the gate, crossing the nearest waypoint
 in the direction of the next leg counts as passing it even on a wide turn. The arrow takes its direction from
@@ -191,7 +197,7 @@ guiding the player. Photo mode, the bag and the album screens
 shell.
 
 Tests: `game_shell_test`, `level_swap_test`, `gameplay_loop_test`, `interior_presence_test`, `mode_controller_test`,
-`quest_tracker_test`, `inventory_system_test`, `dialogue_runner_test`, `npc_interaction_test`, `gate_checkpoint_test`,
+`quest_tracker_test`, `inventory_system_test`, `dialogue_runner_test`, `npc_interaction_test`, `gate_checkpoint_test`, `gate_opening_test`,
 `orientation_quest_test`, `first_play_offer_test`, `guidance_test`, `scene_load_test`; the parked photo, bag and album screens: `photo_view_test`,
 `album_test`, `bag_screen_test`.
 
@@ -1076,7 +1082,8 @@ zone's radius, kept for `edge_margin` past it, else the default zone) and the si
 dialogue, minigame, the piano), and targets levels through `CampusAudio.levels()`. Two ambience players cross-fade in power immediately.
 The Music bus carries ambience 6 dB below the score outdoors (8 indoors and in the canteen). A new song waits for 1.25 s
 of continuous presence, then `AudioStreamInteractive` switches on the next bar for matching tempi (immediate otherwise).
-Music rests 20–40 s after one or two loops. The shell supplies the match situation through a callable. Scored matches and
+Music rests 20–40 s after one or two loops. `hold_music(true)` keeps the music out, ambience going on, until
+`hold_music(false)` lets it in from its beginning, even out of a rest (`GateOpening`). The shell supplies the match situation through a callable. Scored matches and
 piano silence the campus score. During active shootout play only, the court's `AudioStreamSynchronized` enables
 its second stem at unity relative to the ducked parent. Footsteps use SFX every 40 px with gain and pitch variation
 and no adjacent repeats. The door cue belongs to the level exit. Every player uses Stream playback: the Web build mixes both stream

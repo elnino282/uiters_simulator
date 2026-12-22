@@ -26,11 +26,15 @@ shape = SubResource("RectangleShape2D_span")
 texture = ExtResource("2_left")
 centered = false
 offset = Vector2(-96, -20)
+region_enabled = true
+region_rect = Rect2(0, 0, 96, 21)
 
 [node name="LeafRight" type="Sprite2D" parent="ClosedArt"]
 texture = ExtResource("3_right")
 centered = false
 offset = Vector2(0, -20)
+region_enabled = true
+region_rect = Rect2(0, 0, 96, 21)
 
 [node name="OpenArt" type="Node2D" parent="."]
 visible = false

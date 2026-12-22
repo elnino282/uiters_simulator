@@ -199,6 +199,12 @@ trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) (mục Tòa B interior floors).
 
 ## Chơi thử nội thất Tòa A
 
+- Tài khoản mới, bấm E ở bảo vệ rồi đọc hết thoại: cánh cổng trượt mở, máy quay lướt lên Sân cờ, tên trường hiện và nhạc
+  vào cùng lúc, máy quay về nhân vật, thẻ nhiệm vụ "Vào tòa A nhận thẻ sinh viên" hiện. Máy quay không được rung hay nhòe pixel.
+  Làm lại với tài khoản mới khác và bấm phím, chuột hoặc chạm giữa chừng: về ngay nhân vật, đi được liền, cú bấm không
+  làm gì khác. Vào lại bằng tài khoản cũ: qua cổng chỉ thấy cánh cổng mở nhanh. Bật **Giảm chuyển động** trước khi qua
+  cổng lần đầu: máy quay đứng yên, tên trường hiện 3 giây. Hai người cùng phòng: người kia vẫn chơi bình thường. Ngắt mạng
+  giữa cảnh: thẻ mất kết nối hiện ra, nối lại thì đi được và máy quay ở nhân vật.
 - Sau khi qua bảo vệ, đi lệch sang hai bên quảng trường và bậc thềm. Mũi tên phải dẫn tiếp tới cửa,
   rồi chuyển sang An khi vào sảnh. Đứng sát cửa từ phía trước, kiểm tra Tòa A vẫn rõ khi chân còn trên sân.
 
