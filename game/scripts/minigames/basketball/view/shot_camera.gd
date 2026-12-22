@@ -48,9 +48,9 @@ func scale_at(point: Vector3) -> float:
 
 ## The power and the angle off the hoop of a swipe of `swipe` screen pixels (up the screen towards the hoop) by a
 ## ball held at `ball`: a swipe straight at the hoop on screen throws straight at it, and so does one within
-## `straight_snap_degrees` of it (past that band the angle counts from its edge).
-func swipe_to_aim(ball: Vector3, swipe: Vector2) -> Vector2:
-	var to_hoop := project(Vector3(0, 0, params.rim_z)) - project(ball)
+## `straight_snap_degrees` of it (past that band the angle counts from its edge). The hoop has slid to `hoop_x`.
+func swipe_to_aim(ball: Vector3, swipe: Vector2, hoop_x: float = 0.0) -> Vector2:
+	var to_hoop := project(Vector3(hoop_x, 0, params.rim_z)) - project(ball)
 	var side := 0.0
 	if not swipe.is_zero_approx():
 		var raw := to_hoop.angle_to(swipe)
@@ -58,7 +58,7 @@ func swipe_to_aim(ball: Vector3, swipe: Vector2) -> Vector2:
 	return Vector2(ShotSolver.power_of(swipe, params), side)
 
 
-## The swipe that throws from `ball` onto the rim's centre (tests and the hint).
-func swipe_for_rim(ball: Vector3) -> Vector2:
-	var to_hoop := (project(Vector3(0, 0, params.rim_z)) - project(ball)).normalized()
-	return to_hoop * ShotSolver.power_for_rim(ball, params) * params.max_drag
+## The swipe that throws from `ball` onto the centre of the rim slid to `hoop_x` (tests and the hint).
+func swipe_for_rim(ball: Vector3, hoop_x: float = 0.0) -> Vector2:
+	var to_hoop := (project(Vector3(hoop_x, 0, params.rim_z)) - project(ball)).normalized()
+	return to_hoop * ShotSolver.power_for_rim(ball, params, hoop_x) * params.max_drag

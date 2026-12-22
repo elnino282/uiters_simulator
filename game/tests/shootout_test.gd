@@ -14,7 +14,8 @@ extends SceneTreeTest
 ## challenge line's rules. An aim dropped by changing the spot frees the pointer; leaving the window cancels the aim and
 ## pauses, and a ball in the air is counted once; a ball released before 0:00 counts once and nothing is thrown after.
 ## The fastest round the screen allows fits the server's limits (SEC-02) and replays on the server to the same summary
-## (SEC-H2).
+## (SEC-H2), also on a phone that draws few frames. After the warm-up nothing tells a throw will go in; the thrown ball
+## drops on while the next one comes; from 0:40 left the hoop slides, is announced once and pays one point more.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_shootout_settings.cfg"
@@ -27,7 +28,7 @@ const COURTS := {
 }
 const MENU_TEXT := {
 	"BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Sân bóng rổ", "ShootoutCard/Rows/Title": "Ném bóng",
-	"ShootoutCard/Rows/Line1": "Kéo lên phía rổ · thả để ném", "ShootoutCard/Rows/Line2": "Ném càng nhiều quả càng tốt",
+	"ShootoutCard/Rows/Line1": "Kéo lên phía rổ · thả để ném", "ShootoutCard/Rows/Line2": "Từ giây 20 rổ di động · thêm +1",
 	"%PlayShootout": "Arcade · 60 giây", "%PlayPractice": "Luyện tập", "VersusCard/Rows/Title": "Đối kháng",
 	"VersusCard/Rows/Line1": "1v1 · nhìn ngang · 2 rổ", "VersusCard/Rows/Line2": "60 giây · 2/3 điểm · Siêu ném",
 	"VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chơi Đối kháng",
@@ -68,9 +69,12 @@ func run_tests() -> void:
 	await _test_practice()
 	await _test_cancelled_aim()
 	await _test_left_window()
+	await _test_early_press()
 	await _test_buzzer_beater()
 	await _test_hot_streak()
 	await _test_weak_spot()
+	await _test_moving_hoop()
+	await _test_slow_frames()
 	await _test_fastest_round()
 	check(true, "Ran to the end")
 	game.queue_free()
@@ -330,6 +334,9 @@ func _test_round() -> void:
 	check_eq((hud.get_node("%Score") as OutlineLabel).text, str(screen.rules.points), "and then the score shows the points")
 	check(await _ready_for_ball(screen), "The next ball comes")
 	check(_at_spot(screen, 1), "at the next spot: the camera glided, the ball is at the bottom centre again")
+	var old_view := screen.get_node("%OldBallView") as BallView
+	check(old_view.visible and old_view.ball != screen.ball and old_view.ball.phase == BallSim.Phase.SCORED, "and the ball just thrown still drops")
+	check(await _wait_for(func() -> bool: return not old_view.visible, 60), "for a moment")
 	grades = await _shoot_at_rim(screen)
 	if screen.rules.streak == 2:
 		check((hud.get_node("%Combo") as Control).visible and (hud.get_node("%ComboLabel") as Label).text == "x2", "Two in a row show the combo chip x2")
@@ -350,6 +357,12 @@ func _test_round() -> void:
 	check(_at_spot(screen, 2), "A miss stays on spot 2 instead of shifting the camera")
 	check(not hint.visible, "One miss brings no line by the ball")
 	check(not ball_view.show_target, "After %d warm-up throws Arcade hides the landing ring" % screen.params.warmup_marker_shots)
+	screen.audio.played.clear()
+	await _hold_aim(screen)
+	check(screen.can_throw() and not (screen.get_node("%HoopView") as CourtView).aim_locked and not screen.audio.played.has(&"ding"),
+			"and neither the rim nor the bell tells a throw will go in")
+	await _tap_key(KEY_ESCAPE)
+	await _press(Vector2(500, 200), MOUSE_BUTTON_LEFT, false)
 
 	var pause_menu := game.get_node("HUD/PauseMenu") as PauseMenu
 	var pause := screen.get_node("%Pause") as ShootoutPause
@@ -610,6 +623,68 @@ func _test_fastest_round() -> void:
 	await ticks(1)
 
 
+## From 0:40 left the hoop slides: announced once, drawn where the flying ball meets it, one point more for a make; it
+## waits while the game is paused.
+func _test_moving_hoop() -> void:
+	var screen := await _start("%PlayShootout")
+	var fx := screen.get_node("%ShotFx") as ShotFx
+	var hoop := screen.get_node("%HoopView") as CourtView
+	var grades := await _shoot_at_rim(screen)
+	await _ready_for_ball(screen)
+	check(screen.hoop_x() == 0.0 and hoop.hoop_x == 0.0, "The hoop stands still at first")
+	var stage := screen.params.hoop_stages[0]
+	screen.rules.time_left = screen.params.duration - stage.x + 0.02
+	await ticks(3)
+	var word := ShotFx.MOVING_WORD % screen.params.moving_bonus
+	check(fx.texts().count(word) == 1 and screen.audio.played.has(&"whistle"), "The moving hoop is announced (%s)" % [fx.texts()])
+	await ticks(60)
+	check(hoop.hoop_x != 0.0 and hoop.hoop_x == screen.hoop_x() and not fx.texts().has(word), "and slides")
+	screen.pause()
+	var stays := screen.hoop_x()
+	await ticks(30)
+	check_eq(screen.hoop_x(), stays, "but not while paused")
+	screen.resume()
+	# Half a flight before it turns, a swipe straight at the hoop goes in.
+	screen.rules.time_left = screen.params.duration - (stage.x + stage.z * 1.25 - ShotSolver.seconds_to_rim(screen.params) / 2.0)
+	await ticks(1)
+	grades = record(screen.shot_resolved)
+	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position, screen.hoop_x()), Vector2(500, 200))
+	var apart := 0.0
+	while grades.is_empty() and screen.ball.phase == BallSim.Phase.FLYING:
+		await ticks(1)
+		if screen.ball.phase == BallSim.Phase.FLYING:
+			apart = maxf(apart, absf(hoop.hoop_x - screen.params.hoop_x(screen.ball.clock)))
+	check_eq(apart, 0.0, "The hoop is drawn where the ball meets it")
+	var result: Dictionary = grades[0][1] if not grades.is_empty() else {}
+	check(not grades.is_empty() and ShootoutRules.is_make(grades[0][0]) and int(result.extra) >= screen.params.moving_bonus,
+			"A swipe at the hoop just before it turns scores, with the extra point (%s)" % [grades])
+	basketball.close()
+	await ticks(1)
+
+
+## A phone that draws 8 to 25 frames a second: the quickest player's whole round is still one the server takes, with the
+## screen's own numbers.
+func _test_slow_frames() -> void:
+	for frames: int in [8, 12, 15, 25]:
+		var screen := await _start("%PlayShootout")
+		screen.set_process(false)
+		var finishes := record(screen.round_finished)
+		for frame in 90 * frames:
+			if not finishes.is_empty():
+				break
+			if screen._can_press_aim() and not screen.aiming:
+				screen._begin_aim(Vector2(500, 200))
+				screen._end_aim(Vector2(500, 200) + screen.camera.swipe_for_rim(screen.ball.position, screen.hoop_x()))
+			screen._process(1.0 / frames)
+		var summary: Dictionary = finishes[0][0] if not finishes.is_empty() else {}
+		var replayed := ShootoutRules.replay(summary.get("throws", PackedFloat32Array()), screen.params, screen.params.duration)
+		check(int(summary.get("points", -1)) == int(replayed.get("points", -2)) and int(replayed.get("mismatches", -1)) == 0,
+				"%d frames a second: %d throws, %d points, the server counts %d" % [frames, int(summary.get("attempts", 0)),
+				int(summary.get("points", -1)), int(replayed.get("points", -2))])
+		basketball.close()
+		await ticks(1)
+
+
 func _start(button: String) -> ShootoutScreen:
 	var menu := await _open_menu()
 	(menu.get_node(button) as Button).pressed.emit()
@@ -662,6 +737,36 @@ func _test_left_window() -> void:
 	await ticks(60)
 	var gained := int((grades[0][1] as Dictionary).gained) if not grades.is_empty() else -1
 	check(grades.size() == 1 and screen.rules.attempts == 1 and screen.rules.points == gained, "and is counted once (%s)" % [grades])
+	basketball.close()
+	await ticks(1)
+
+
+## A press before the next ball came: held, it aims from where it pressed once the ball is there; let go early, it throws
+## nothing, and the next press aims again.
+func _test_early_press() -> void:
+	var screen := await _start("%PlayShootout")
+	var at := Vector2(500, 200)
+	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position), at)
+	await _press(at, MOUSE_BUTTON_LEFT, true)
+	check(not screen.aiming and screen.ball.phase == BallSim.Phase.FLYING, "A press while the ball flies does not aim")
+	await _press(at, MOUSE_BUTTON_LEFT, false)
+	check(await _ready_for_ball(screen), "The next ball comes")
+	await ticks(2)
+	check(not screen.aiming and screen.rules.attempts == 1, "and a press let go before that is forgotten")
+	await _drag(screen, screen.camera.swipe_for_rim(screen.ball.position), at)
+	await _hold_aim(screen)
+	check(not screen.aiming, "A press held while the ball flies")
+	check(await _wait_for(func() -> bool: return screen.aiming), "aims as soon as the next ball is there")
+	check(screen.can_throw() and screen.ball.phase == BallSim.Phase.HELD, "with the swipe made so far")
+	await _press(at + Vector2(0, -80), MOUSE_BUTTON_LEFT, false)
+	check(screen.rules.attempts == 3 and screen.ball.phase == BallSim.Phase.FLYING, "and letting go throws once")
+	await _press(at, MOUSE_BUTTON_LEFT, true)
+	await _tap_key(KEY_ESCAPE)
+	check(not screen.paused, "Esc drops an early press before it pauses")
+	await _ready_for_ball(screen)
+	await ticks(2)
+	check(not screen.aiming and screen.rules.attempts == 3, "and it never aims")
+	await _press(at, MOUSE_BUTTON_LEFT, false)
 	basketball.close()
 	await ticks(1)
 

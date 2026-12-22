@@ -723,7 +723,10 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `ShotCamera`, an Arcade round and Luyện tập from the court menu. The aim's forgiveness (straight snap, release
   smoothing, the landing ring's warm-up) is pure logic in `ShotCamera`, `ShotSolver` and `ShootoutRules` tuned in
   `shootout.tres`, and so is the coaching word after a miss (`ShotSolver.aim_error`, `ShootoutRules.coach_word`);
-  `BallView`, `ShotFx` and `ShootoutHud` only draw it. Godot's Web build reports the browser's `touchcancel` as a plain
+  `BallView`, `ShotFx` and `ShootoutHud` only draw it. The Arcade hoop slides in stages (`hoop_stages`): its place is
+  `ShootoutParams.hoop_x(clock)`, a function of the round clock without `sin`, and `BallSim` runs the board, the rim and
+  the score in the hoop's frame, so the screen and the server's replay see the same hoop. `board_solid`, `net_drag` and
+  `hoop_stages` are off by default: the versus ball does not use them. Godot's Web build reports the browser's `touchcancel` as a plain
   release, so `TouchInput.watch_web_cancel()` (one listener for the page; the pool pointers and `TouchActionButton`
   use it too) sends a cancelled `InputEventScreenTouch` ahead of it, and the aim is cancelled instead of thrown.
   A finger let go within 24 px of its press cancels as well. `WebShare.copy()` is what the copy buttons (match link

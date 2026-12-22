@@ -368,18 +368,18 @@ func _test_server() -> void:
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_a.finish_round(GAME, _summary(12, 20, 36))
+	net_a.finish_round(GAME, _summary(12, 20, 40))
 	check(await answered.call(6), "A valid round is answered")
 	var saved: Dictionary = answers.back()[0]
-	check(saved.saved and int(saved.score) == 36 and int(saved.best) == 36 and saved.new_record and int(saved.rank_week) == 1, "and saved as a new record, first this week (%s)" % saved)
+	check(saved.saved and int(saved.score) == 40 and int(saved.best) == 40 and saved.new_record and int(saved.rank_week) == 1, "and saved as a new record, first this week (%s)" % saved)
 	check_eq(saved.get("previous"), {}, "A first saved round has no round before it (refused ones do not count)")
 	check((saved.items as Array).is_empty(), "12 makes give no headband")
 	net_a.request_board(GAME, COURT)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 1), "The leaderboard comes")
 	var board: Dictionary = boards.back()[0]
 	var top: Array = board.week.top
-	check(top.size() == 1 and top[0].name == "Minh Khoa" and int(top[0].score) == 36 and top[0].mine and int(top[0].rank) == 1, "with A first this week (%s)" % [top])
-	check(int(board.week.own.rank) == 1 and int(board.best) == 36, "A's own row and best")
+	check(top.size() == 1 and top[0].name == "Minh Khoa" and int(top[0].score) == 40 and top[0].mine and int(top[0].rank) == 1, "with A first this week (%s)" % [top])
+	check(int(board.week.own.rank) == 1 and int(board.best) == 40, "A's own row and best")
 	check_eq(int(board.watching), 1, "Đang xem: B stands at the court")
 
 	net_a.open_round(GAME, COURT)
@@ -400,7 +400,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_a.finish_round(GAME, _summary(21, 30, 70))
+	net_a.finish_round(GAME, _summary(21, 30, 80))
 	check(await answered.call(8) and (answers.back()[0].items as Array).is_empty() and not answers.back()[0].new_record, "A second 20-make round gives nothing again and is no record")
 
 	# SEC-02 (audit 2026-12-11): 60 Hoàn hảo of 60 throws, with no throws to replay (SEC-H2).
@@ -431,7 +431,7 @@ func _test_server() -> void:
 	net_b.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_b.finish_round(GAME, _summary(18, 25, 60))
+	net_b.finish_round(GAME, _summary(18, 25, 72))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return b_answers.size() == 1) and b_answers[0][0].saved, "B saves a round next week")
 	net_a.request_board(GAME, COURT)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 2), "A asks again")
@@ -529,8 +529,8 @@ func _test_round_survives_drop() -> void:
 	check(second != 0 and second != first and server.login.account_of(second) == account, "The same account logs in again on a new connection")
 	check_eq(server.scores.open_place(second, GAME, ""), String(COURT), "The round is the new connection's")
 	now[0] += 32
-	net_a.finish_round(GAME, _summary(12, 20, 36))
-	check(await answered.call(1) and answers.back()[0].saved and int(answers.back()[0].score) == 36, "and its summary is saved (%s)" % [answers.back()[0] if not answers.is_empty() else {}])
+	net_a.finish_round(GAME, _summary(12, 20, 40))
+	check(await answered.call(1) and answers.back()[0].saved and int(answers.back()[0].score) == 40, "and its summary is saved (%s)" % [answers.back()[0] if not answers.is_empty() else {}])
 	check(not server.scores._rounds.has(account), "The round is closed")
 
 	net_a.open_round(GAME, COURT)
@@ -541,7 +541,7 @@ func _test_round_survives_drop() -> void:
 	check(third != 0, "A comes back after %d s" % (ServerScores.RESUME_SECONDS + 1))
 	check(not server.scores._rounds.has(account), "The round is gone")
 	now[0] += 62
-	net_a.finish_round(GAME, _summary(12, 20, 36))
+	net_a.finish_round(GAME, _summary(12, 20, 40))
 	check(await answered.call(2) and int(answers.back()[0].get("reason", -1)) == ServerScores.Refusal.NO_ROUND, "and its summary is refused: no open round")
 	NetTestSupport.cleanup(server, [a])
 	await ticks(2)
@@ -576,7 +576,7 @@ func _test_failed_insert() -> void:
 	net.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net.finish_round(GAME, _summary(20, 30, 60))
+	net.finish_round(GAME, _summary(20, 30, 72))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 1), "The round is answered")
 	check_eq(answers[0][0] if not answers.is_empty() else {}, {"game": GAME, "saved": false, "reason": float(ServerScores.Refusal.NOT_SAVED)}, "as not saved, with the reason")
 	check_eq(server.classroom._save_lesson(peer, lesson), {"saved": false}, "A lesson is not saved either")
@@ -590,7 +590,7 @@ func _test_failed_insert() -> void:
 	net.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net.finish_round(GAME, _summary(20, 30, 60))
+	net.finish_round(GAME, _summary(20, 30, 72))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 2) and answers[1][0].saved
 			and answers[1][0].items == ["item_headband"], "The next round is saved, with the headband")
 	check(bool(server.classroom._save_lesson(peer, lesson).saved), "and so is a lesson")

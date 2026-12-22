@@ -2,8 +2,9 @@ class_name ShootoutRules
 extends RefCounted
 ## Rules of Ném bóng (G6): Arcade (a 60-second round that starts its clock on the first throw) or Luyện tập (no
 ## clock, no end, the player picks the spot). A make scores 2, or 3 from beyond the three-point radius, plus the grade
-## bonus (Bóng sạch +1, Hoàn hảo +2) and a streak bonus of (streak − 1) from the second make in a row. A miss ends the
-## streak. In Arcade the player moves to the next spot after every shot. Pure data, no nodes.
+## bonus (Bóng sạch +1, Hoàn hảo +2), moving_bonus when it was thrown at the moving hoop (ShootoutParams.hoop_stages,
+## Arcade only) and a streak bonus of (streak − 1) from the second make in a row. A miss ends the streak. In Arcade the
+## player moves to the next spot after every make. Pure data, no nodes.
 
 signal finished
 
@@ -54,6 +55,8 @@ var spot_tries := PackedInt32Array()
 var spot_makes := PackedInt32Array()
 ## An Arcade round's throws, THROW_SIZE numbers each (record_attempt()), sent in the summary for the server's replay().
 var throws := PackedFloat32Array()
+## The last throw left the hands while the hoop was moving.
+var _thrown_at_moving: bool = false
 ## The coaching word of the last miss from this spot ("" after a make, a near miss or a new spot).
 var _last_miss: String = ""
 
@@ -100,6 +103,7 @@ func repeat_fix(word: String) -> String:
 
 func reset() -> void:
 	_last_miss = ""
+	_thrown_at_moving = false
 	throws.clear()
 	spot_tries.resize(params.spots.size())
 	spot_tries.fill(0)
@@ -147,12 +151,19 @@ func tick(delta: float, ball_in_flight: bool = false) -> void:
 			finished.emit()
 
 
+## Seconds on the round clock now, at the precision a throw is recorded with: the screen throws at this clock, so the
+## server's replay() finds the hoop in the same place. Always 0 in Luyện tập (the hoop stands still).
+func clock() -> float:
+	return PackedFloat32Array([params.duration - time_left])[0]
+
+
 ## A ball left the hands (the first one starts the clock) with `power` and `side_angle` (ShotCamera.swipe_to_aim); an
 ## Arcade round keeps it in `throws` for the server's replay().
 func record_attempt(power: float = 0.0, side_angle: float = 0.0) -> void:
 	if running and not buzzer_pending:
 		if not practice and throws.size() < max_attempts(params, params.duration) * THROW_SIZE:
-			throws.append_array(PackedFloat32Array([params.duration - time_left, spot_index, power, side_angle]))
+			throws.append_array(PackedFloat32Array([clock(), spot_index, power, side_angle]))
+		_thrown_at_moving = params.hoop_stage(clock()) > 0
 		attempts += 1
 		clock_started = true
 
@@ -164,7 +175,7 @@ func choose_spot(index: int) -> void:
 		_last_miss = ""
 
 
-## The shot from the current spot ended with `shot`. Returns {gained, extra (grade bonus), bonus (streak), streak,
+## The shot from the current spot ended with `shot`. Returns {gained, extra (grade and moving hoop), bonus (streak), streak,
 ## buzzer}; in Arcade the player moves to the next spot after a make (a miss stays so the player can adjust).
 func record_result(shot: Grade) -> Dictionary:
 	var result := {"gained": 0, "extra": 0, "bonus": 0, "streak": 0, "buzzer": false}
@@ -186,6 +197,8 @@ func record_result(shot: Grade) -> Dictionary:
 			extra = params.swish_bonus
 		if shot == Grade.PERFECT or shot == Grade.SWISH:
 			clean_makes += 1
+		if _thrown_at_moving:
+			extra += params.moving_bonus
 		bonus_points += bonus
 		result.gained = (3 if params.is_three(spot_index) else 2) + extra + bonus
 		result.extra = extra
@@ -241,8 +254,8 @@ const FLOAT_SLACK := 0.000001
 
 
 ## The score of an Arcade round as the server counts it (audit 2026-12-12, SEC-H2): every throw of `throws` (THROW_SIZE
-## numbers each) flies again in a BallSim from its spot, is graded and scored as record_result() does (2 or 3 by the
-## spot, the grade bonus, the streak bonus). Returns the round's summary() without `throws`, plus `mismatches`; or {}
+## numbers each) flies again in a BallSim from its spot, at the hoop where it was at that clock, is graded and scored as record_result() does (2 or 3 by the
+## spot, the grade bonus, the moving hoop's, the streak bonus). Returns the round's summary() without `throws`, plus `mismatches`; or {}
 ## for a record no real round makes:
 ## - no throw (the clock starts at the first), more throws than max_attempts() for `seconds` (the clock the server
 ##   measured, at most the round's duration), numbers that are not finite, a spot, power or angle out of range;
@@ -294,11 +307,12 @@ static func replay(throws: PackedFloat32Array, shootout_params: ShootoutParams, 
 			if at < last_at + gap + (glide if moved else 0.0) - GAP_SLACK:
 				return {}
 		ball.hold(p.spot_point(spot))
-		ball.launch(ShotSolver.aim(ball.position, power, side, p))
+		ball.launch(ShotSolver.aim(ball.position, power, side, p, at), at)
 		while not ball.is_resolved():
 			ball.step()
 		var shot := grade(ball, p)
 		rules.spot_index = spot
+		rules.time_left = p.duration - at
 		rules.record_attempt(power, side)
 		rules.record_result(shot)
 		last_at = at
@@ -313,7 +327,8 @@ static func replay(throws: PackedFloat32Array, shootout_params: ShootoutParams, 
 	return summary
 
 
-## The landing ring shows while aiming: always in Luyện tập, and for the warm-up throws of an Arcade round.
+## The guide shows while aiming (the landing ring, and the green of a throw that goes in): always in Luyện tập, and for
+## the warm-up throws of an Arcade round.
 func shows_landing_marker() -> bool:
 	return practice or attempts < params.warmup_marker_shots
 

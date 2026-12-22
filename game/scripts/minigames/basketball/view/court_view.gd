@@ -46,6 +46,12 @@ var aim_locked: bool = false:
 		if aim_locked != value:
 			aim_locked = value
 			queue_redraw()
+## How far the hoop has slid to the side (court units): the whole HOOP part moves, its stand included.
+var hoop_x: float = 0.0:
+	set(value):
+		if hoop_x != value:
+			hoop_x = value
+			queue_redraw()
 var _backdrop: Texture2D
 ## The walk's leaf shade (x, y, radius), hairline cracks (court polylines) and dry leaves (court points).
 var _shade: Array[Vector3] = []
@@ -101,7 +107,7 @@ func backdrop_origin() -> Vector2:
 
 
 func _p(point: Vector3) -> Vector2:
-	return camera.project(point).round()
+	return camera.project(point + Vector3(hoop_x, 0, 0)).round()
 
 
 ## A court polyline cut into short pieces; pieces behind the eye are dropped.

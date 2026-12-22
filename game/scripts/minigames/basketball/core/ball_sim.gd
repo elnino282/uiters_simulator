@@ -26,6 +26,8 @@ var touched_board: bool = false
 ## How far from the rim's centre a scored ball fell through (Hoàn hảo near the centre); -1 until it scores.
 var score_offset: float = -1.0
 var flight_time: float = 0.0
+## The round clock at this step: where the hoop is (ShootoutParams.hoop_x).
+var clock: float = 0.0
 ## CONTACT_* bits of the last step(); not part of any snapshot because the next step overwrites it.
 var contacts: int = 0
 var _left_over: float = 0.0
@@ -44,13 +46,16 @@ func hold(at: Vector3) -> void:
 	touched_board = false
 	score_offset = -1.0
 	flight_time = 0.0
+	clock = 0.0
 	_left_over = 0.0
 
 
-func launch(initial_velocity: Vector3) -> void:
+## Throws the held ball, at `at_clock` on the round clock (the hoop moves by it).
+func launch(initial_velocity: Vector3, at_clock: float = 0.0) -> void:
 	if phase != Phase.HELD:
 		return
 	velocity = initial_velocity
+	clock = at_clock
 	phase = Phase.FLYING
 
 
@@ -80,10 +85,23 @@ func step() -> void:
 	position += velocity * STEP
 	if phase == Phase.FLYING:
 		flight_time += STEP
-	_collide_board(before)
+	# The board, the rim and the net work in the hoop's own frame.
+	var hoop_before := params.hoop_x(clock)
+	clock += STEP
+	var hoop := params.hoop_x(clock)
+	var hoop_speed := (hoop - hoop_before) / STEP
+	before.x -= hoop_before
+	position.x -= hoop
+	velocity.x -= hoop_speed
+	if params.board_solid:
+		_collide_solid_board()
+	else:
+		_collide_board(before)
 	_collide_rim()
 	if phase == Phase.FLYING:
 		_check_score(before)
+	position.x += hoop
+	velocity.x += hoop_speed
 	_collide_floor()
 	if phase == Phase.FLYING and flight_time > params.max_flight_seconds:
 		phase = Phase.MISSED
@@ -95,15 +113,34 @@ func _collide_board(before: Vector3) -> void:
 			and position.z >= params.board_z_min and position.z <= params.board_z_max:
 		position.y = face
 		velocity.y = -velocity.y * params.board_restitution
-		if params.board_bank_assist > 0.0 and absf(position.x) <= 18.0 \
-				and position.z >= params.rim_z + 2.0 and position.z <= params.rim_z + 32.0:
-			var apex := maxf(position.z + 4.0, params.rim_z + 8.0)
-			var up := sqrt(2.0 * params.gravity * maxf(apex - position.z, 0.0))
-			var flight := up / params.gravity + sqrt(2.0 * maxf(apex - params.rim_z, 0.0) / params.gravity)
-			var ideal := Vector3(-position.x / flight, -position.y / flight, up)
-			velocity = velocity.lerp(ideal, params.board_bank_assist)
 		touched_board = true
 		contacts |= CONTACT_BOARD
+
+
+## The backboard as a thin solid plate: the ball bounces off its nearest point, front, back or edge. A ball that meets
+## the target square is helped towards the rim (board_bank_assist).
+func _collide_solid_board() -> void:
+	var nearest := Vector3(clampf(position.x, -params.board_half_width, params.board_half_width), params.board_y,
+			clampf(position.z, params.board_z_min, params.board_z_max))
+	var offset := position - nearest
+	var distance := offset.length()
+	if distance >= params.ball_radius or distance == 0.0:
+		return
+	var normal := offset / distance
+	var into := velocity.dot(normal)
+	position = nearest + normal * params.ball_radius
+	if into >= 0.0:
+		return
+	velocity -= normal * into * (1.0 + params.board_restitution)
+	touched_board = true
+	contacts |= CONTACT_BOARD
+	var above := position.z - params.rim_z
+	if params.board_bank_assist > 0.0 and normal.y == 1.0 and absf(position.x) <= params.bank_half_width \
+			and above >= params.bank_height.x and above <= params.bank_height.y:
+		var apex := maxf(position.z + 4.0, params.rim_z + 8.0)
+		var up := sqrt(2.0 * params.gravity * (apex - position.z))
+		var flight := up / params.gravity + sqrt(2.0 * (apex - params.rim_z) / params.gravity)
+		velocity = velocity.lerp(Vector3(-position.x / flight, -position.y / flight, up), params.board_bank_assist)
 
 
 ## The rim is a ring: the ball bounces off the ring's nearest point when it overlaps it.
@@ -145,6 +182,8 @@ func _check_score(before: Vector3) -> void:
 	if offset < params.rim_radius - params.ball_radius * 0.5:
 		phase = Phase.SCORED
 		score_offset = offset
+		velocity.x *= 1.0 - params.net_drag
+		velocity.y *= 1.0 - params.net_drag
 
 
 func _collide_floor() -> void:

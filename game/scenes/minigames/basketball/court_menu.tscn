@@ -93,7 +93,7 @@ text = "Kéo lên phía rổ · thả để ném"
 [node name="Line2" type="Label" parent="ShootoutCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Ném càng nhiều quả càng tốt"
+text = "Từ giây 20 rổ di động · thêm +1"
 
 [node name="Chip" type="PanelContainer" parent="ShootoutCard/Rows"]
 layout_mode = 2

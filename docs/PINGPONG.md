@@ -197,7 +197,7 @@ nửa.
 - Đo bản Web trên điện thoại: FPS, thời gian tick; chưa ai chơi thử bằng tay trên điện thoại.
 - Khung Figma cho menu, HUD và màn kết quả. Hiện dùng khung chung của các môn đối kháng và bảng điểm riêng.
 - Thử thách ngày cho `pingpong_npc`.
-- Khi phát hành, cần cập nhật máy chủ và bản Web cùng giao thức 30. Giữ nguyên cấu trúc cơ sở dữ liệu.
+- Khi phát hành, cần cập nhật máy chủ và bản Web cùng giao thức 31. Giữ nguyên cấu trúc cơ sở dữ liệu.
 
 ## 9. Nguồn và giấy phép
 

@@ -27,7 +27,7 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 | Bước | Việc | Ghi lại |
 |---|---|---|
 | 1 | Tự vào game, làm "Trở thành Uiter". Không giải thích gì | Chỗ nào dừng lại quá 10 giây, hỏi gì |
-| 2 | Ném bóng: 3 lượt Arcade | Lượt đầu có hiểu "Vuốt về phía rổ" không |
+| 2 | Ném bóng: 3 lượt Arcade | Lượt đầu có hiểu "Vuốt về phía rổ" không; sau 3 cú khởi động có tự ước được lực không; tới giây 20 có nhận ra rổ di động và ném đón đầu không; số quả vào mỗi lượt |
 | 3 | Bóng rổ đối kháng, đấu máy: mức **Vừa** 3 trận. Thua cả 3 thì thêm **Dễ** 3 trận; thắng cả 3 thì thêm **Khó** 3 trận | Có xem "Học chơi" không; câu than phiền đầu tiên |
 | 4 | Bóng đá, đấu máy: làm như bước 3 (người mới tự chọn Thử một cú sút hay Đá ngay) | Như trên. Mỗi lần hụt, ghi thuộc loại nào: **không kịp chạm bóng** hay **chạm được nhưng không hiểu vì sao bóng bổng** |
 | 5 | Piano: một bài, mức tự chọn | Có nhận ra phím nào ứng với cột nào không |
@@ -255,7 +255,7 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 
 ## Chơi thử giao hữu và xếp hạng của bốn môn
 
-Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 30.
+Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 31.
 Thử từng môn với hai người ở khác phòng campus, sau đó quay về cùng phòng.
 
 1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida và cầu lông chọn **Chơi với bạn bè**.
@@ -451,6 +451,8 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt cho từng lượt; 
   nào; khi thanh ẩn hiện lúc chạm, game co giãn theo mà không lệch nút.
 - [ ] **Hủy cú ném (Ném bóng):** đang kéo ngắm, đưa ngón về lại quả bóng rồi thả: không ném. Đang ngắm mà có thông báo
   kéo xuống hoặc chuyển ứng dụng: cú ngắm bị hủy, quay lại không tự ném.
+- [ ] **Rổ di động (Ném bóng):** chơi một lượt Arcade tới hết giờ: chữ "Rổ di động! +1" và "Nhanh hơn!" đọc được, rổ trượt
+  mượt, điểm trên màn kết quả sau khi lưu bằng điểm lúc hết giờ.
 - [ ] **Nút giữ rồi thả:** trong Đối kháng bóng rổ, giữ **Ném** rồi chuyển sang ứng dụng khác: quay lại không có cú ném
   nào tự bay, không nút nào còn sáng.
 - [ ] **Chia sẻ link trận:** ở phòng chờ một trận 1v1, chạm **Chép link**: bảng chia sẻ của máy mở ra (máy không có thì
