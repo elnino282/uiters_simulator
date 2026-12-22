@@ -188,9 +188,8 @@ Bản server và bản Web phải dùng cùng `NetProtocol.VERSION` khi phát h�
   đa 28 dấu cùng lúc, tự tắt trong chưa tới nửa giây. Bật "Giảm chuyển động (mọi môn)" thì chỉ còn quầng sáng ở lỗ.
 - Phản hồi chung (`GameFeel`, giống bóng bàn và Lớp học): bi cái chạm bi là mức nhỏ (vài tia, không rung); bi của chính
   mình vào lỗ hợp lệ là mức vừa (bàn khựng 4 khung hình, rung nhẹ, "+1" bay lên phía trên lỗ, chỉ nghe tiếng bi rơi,
-  không có chuông thưởng; cú không vào bi nào của mình hay phạm lỗi thì chuỗi về lại từ đầu); thắng trận là mức
-  lớn (khựng 8 khung hình, pháo giấy, băng "CHIẾN THẮNG!" bấm để bỏ qua, nhạc thắng 2 giây, nhạc nền nhỏ đi 6 dB; màn
-  kết quả chờ băng và nhạc xong); thua là một tiếng nhẹ và câu "Ván sau nhé". Không rung khi đang ngắm; khựng chỉ dừng
+  không có chuông thưởng; cú không vào bi nào của mình hay phạm lỗi thì chuỗi về lại từ đầu); hết ván là đoạn kết
+  chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận"), "Sát nút!" khi người thua chỉ còn bi 8. Không rung khi đang ngắm; khựng chỉ dừng
   hình vẽ của bàn, trận (và kết nối online) vẫn chạy. Bật "Giảm chuyển động (mọi môn)" thì không rung, không khựng, tia
   và pháo giấy còn một nửa.
 - Âm thanh theo va chạm vật lý (`PoolAudio`, danh sách âm `pool_sounds.tres`): mỗi tick màn trận đưa các va chạm của

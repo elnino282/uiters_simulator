@@ -178,6 +178,9 @@ Lượt chơi có nhạc riêng; nhạc campus tắt khi có người trên gh�
 | Ba giây cuối | Tích tắc mỗi giây |
 | Kết lượt | Mô-típ trưởng nếu giữ được điểm, thứ nếu về 0; thắng 1.000.000 có kèn chiến thắng và vỗ tay |
 
+Cùng lúc đó là đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") trên câu hỏi cuối: chữ là số điểm giữ được
+("1.000.000 ĐIỂM" như một trận thắng), về 0 thì chỉ có câu động viên, người xem thấy thêm tên người chơi; rồi kết quả trượt lên.
+
 Nhạc nền theo thanh Nhạc, các tiếng còn lại theo thanh Hiệu ứng trong Cài đặt. Vào xem giữa lượt thì chỉ nghe
 nhạc nền từ câu kế tiếp. Tiếng mới luôn ngắt tiếng trước nên không chồng nhau.
 

@@ -10,8 +10,6 @@ const POINT_THEIRS := "%s ghi điểm"
 const REASONS := {PingpongMatch.DOUBLE_BOUNCE: "Bóng nảy hai lần", PingpongMatch.OWN_HALF: "Bóng không qua lưới",
 		PingpongMatch.OUT: "Bóng ra ngoài", PingpongMatch.WINNER: "Không đỡ được",
 		PingpongMatch.TIMEOUT: "Quá giờ giao bóng", PingpongMatch.FORFEIT: "Bỏ cuộc"}
-const WON := "Bạn thắng!"
-const LOST := "Bạn thua"
 ## The score lights up for this long (seconds) after a point.
 const FLASH_TIME := 0.5
 const FLASH := Color("e5ac69")
@@ -70,12 +68,9 @@ func show_point(mine: bool, reason: StringName) -> void:
 	_flash.tween_callback(func() -> void: flashing = false)
 
 
-func show_end(won: bool) -> void:
+func hide_clock() -> void:
 	if _clock != null:
 		_clock.hide()
-	_banner.text = WON if won else LOST
-	_reason.text = ""
-	_banner.show()
 
 
 func clear_point() -> void:

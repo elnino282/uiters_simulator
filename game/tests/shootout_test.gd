@@ -375,8 +375,8 @@ func _test_round() -> void:
 	var points := screen.rules.points
 	screen.rules.time_left = 0.2
 	check(await _wait_for(func() -> bool: return not screen.rules.running), "The clock runs out with the ball in hand")
-	check(basketball.screen == screen and screen.audio.played.back() == &"buzzer" and fx.texts().has(ShotFx.TIME_UP_WORD),
-			"The horn sounds and Hết giờ! shows before the result (%s, %s)" % [screen.audio.played, fx.texts()])
+	check(basketball.screen == screen and screen.audio.played.back() == &"buzzer" and screen.feel.end_word() == ShootoutScreen.TIME_UP_WORD,
+			"The horn sounds and HẾT GIỜ! lands before the result (%s, %s)" % [screen.audio.played, screen.feel.end_word()])
 	check(await _wait_for(func() -> bool: return basketball.screen is ShootoutResult), "At zero the result shows")
 	var result := basketball.screen as ShootoutResult
 	check((result.get_node("%Portrait") as LookPortrait).visible and (result.get_node("%Portrait") as LookPortrait).paperdoll().look.equals(gameplay_look()), "The result shows the player's portrait (character sync S7b)")
@@ -732,6 +732,7 @@ func _test_weak_spot() -> void:
 	var row := (result.get_node("%SpotRow") as Control).get_global_rect()
 	check(SAFE.encloses(row) and row.position.y >= (result.get_node("Card") as Control).get_global_rect().end.y, "under the card, inside the safe margin (%s)" % row)
 	check((result.get_node("%Replay") as Button).has_focus(), "Chơi lại keeps the keyboard")
+	check(await _wait_for(func() -> bool: return not result.has_node("ResultSlide"), 40), "The result has slid into its place")
 	await _tap_key(KEY_DOWN)
 	check((result.get_node("%PracticeSpot") as Button).has_focus(), "↓ goes to Tập góc này")
 	await _tap_key(KEY_ENTER)

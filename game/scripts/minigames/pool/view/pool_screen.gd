@@ -17,7 +17,7 @@ extends Control
 ## `match_finished`.
 ##
 ## Game feel (GameFeel, under the HUD): the cue ball meeting a ball is SMALL, the player's own legal pot MEDIUM ("+N"),
-## a won match BIG (the result waits for its banner and jingle unless the banner is tapped away) and a lost one LOSS.
+## and a finished match the shared end (GameFeel.finish, "Sát nút!" when the loser had only the 8 left), then the result.
 ## A shot that pots none of the player's balls, or a foul, starts the chime's streak again. Nothing shakes while a shot
 ## is aimed, and the hit-stop only stops the table's drawing: the match (or the online client) steps on under it.
 
@@ -52,8 +52,8 @@ const WAIT_TO_RERACK := "Chờ bi dừng để xếp lại"
 ## server's answer took lately, up to STROKE_MOST, so that the ball leaves as the cue arrives.
 const STROKE_TICKS := 5
 const STROKE_MOST := 24
-## Ticks the table stays on show after the last ball before the result.
-const FINISH_TICKS := 100
+## Ticks the table stays on show after the last ball before the result: the end's sequence (GameFeel.hold_frames()).
+const FINISH_TICKS := 84
 ## How close to the cue ball a press picks it up (with a mouse, with a finger), in table units.
 const GRAB := 11.0
 const GRAB_TOUCH := 22.0
@@ -66,7 +66,6 @@ const SHAKE_POWER := 800
 const BREAK_TRAUMA := 0.3
 ## The bottom of the HUD's strip: pop-ups and confetti stay under it.
 const HUD_STRIP := 24.0
-const WIN_LINE := "Bạn thắng ván bida"
 const NOTICE_TICKS := 170
 ## How far from its pocket, towards the middle of the table, a pot's "+N" starts.
 const POT_WORD := 30.0
@@ -335,7 +334,7 @@ func start_online(match_client: PoolMatchClient, seat_names: PackedStringArray, 
 func _start() -> void:
 	_pending_foul = false
 	feel.stop()
-	feel.reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	feel.follow(settings)
 	table_view.fx.reduced = feel.reduced_motion
 	_my_shot = false
 	_my_pot = false
@@ -417,7 +416,7 @@ func _physics_process(_delta: float) -> void:
 		_advance_table()
 		_refresh()
 		hud.advance()
-		if _finish_ticks >= FINISH_TICKS and not feel.holds_result():
+		if _finish_ticks >= FINISH_TICKS or not feel.holds_result():
 			_finish()
 		return
 	_tick()
@@ -674,12 +673,10 @@ func _on_event(kind: StringName, a: int, b: int) -> void:
 				_note("%s đã quay lại" % opponent_name())
 		&"win":
 			_pending_foul = false
-			var middle := _on_screen(Vector2(game.table.width, game.table.height) * 0.5)
-			if a == my_seat:
-				feel.play(GameFeel.Tier.BIG, middle, 0, {"line": WIN_LINE})
-			else:
-				hud.shout("THUA")
-				feel.play(GameFeel.Tier.LOSS, middle)
+			# One ball apart: the loser had only the 8 left.
+			var close := game.ending == PoolRules.Ending.EIGHT and absi(game.score_of(0) - game.score_of(1)) == 1
+			feel.finish(GameFeel.Outcome.WIN if a == my_seat else GameFeel.Outcome.LOSS,
+					{"line": GameFeel.CLOSE_LINE if close else "", "skippable": not menu_open})
 
 
 ## A line under the table that stays for a while.
@@ -889,7 +886,7 @@ func _refresh_touch_hud() -> void:
 
 
 func _pause() -> void:
-	if page != Page.LIVE or gone:
+	if page != Page.LIVE or gone or feel.holds_result():
 		return
 	aim_pad.cancel()
 	power_bar.cancel()

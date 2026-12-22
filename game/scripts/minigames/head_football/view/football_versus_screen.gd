@@ -5,8 +5,9 @@ extends Control
 ## Esc, the words, the 3-2-1 and the banners), the shared pause (VersusPause: Tiếp tục, Cách chơi, Cài đặt, Rời trận)
 ## and the football controls page. It owns the FootballMatch (rules B with the feedback and the one Super of C) and
 ## steps it once per physics frame with the player's keys (hf_p1_*, short taps kept between ticks) and the computer's
-## mask, counts each side's statistics for the result, and 90 ticks after the final whistle reports through
-## `match_finished`, once. A goal's words stay GOAL_TICKS: a match that ends meanwhile says "Hết giờ!" after them. A goal
+## mask, counts each side's statistics for the result, and after the final whistle plays the shared end (GameFeel.finish,
+## at most END_TICKS) and reports through `match_finished`, once. A goal's words stay GOAL_TICKS: a match that ends
+## meanwhile says "Hết giờ!" after them. A goal
 ## in the last second that ties or takes the lead has its own line ("SÁT GIỜ · VÔ-LÊ GỠ HÒA") and a bigger show.
 ## A decisive shot bound for the computer's goal plays at half speed on screen (the match itself is unchanged): one that
 ## would tie or win in the last ten seconds, or a Siêu sút. Never one the player is defending, nor with "Bóng đá: giảm
@@ -30,8 +31,8 @@ const HOW_TO_SCENE := "res://scenes/minigames/head_football/football_how_to.tscn
 const ACTIONS: Array[StringName] = [&"left", &"right", &"jump", &"kick", &"super"]
 ## Fictional students on the computer's seat.
 const NPC_NAMES: PackedStringArray = ["Gia Huy", "Minh Anh", "Lan Chi", "Quốc Bảo"]
-## Ticks the finished match stays on screen before the result.
-const END_TICKS := 90
+## Ticks the finished match stays on screen before the result: the end's sequence (GameFeel.hold_frames()).
+const END_TICKS := 84
 ## A goal's words are on show at least this long before "Hết giờ!", the final whistle and END_TICKS.
 const GOAL_TICKS := 72
 ## A goal with at most this much left on the clock is a last-second one.
@@ -55,6 +56,8 @@ const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys"
 @onready var pitch: FootballPitchView = %Pitch
 @onready var hud: FootballHud = %Hud
 @onready var _touch_hud: FootballTouchHud = %TouchHud
+## The shared end of a match, under the HUD.
+var feel: GameFeel
 var sim: FootballMatch
 var settings: LocalSettings
 ## Set false by FootballTutorial during the demo: the playing buttons hide, Pause stays.
@@ -104,6 +107,12 @@ func _ready() -> void:
 	_pause.connect(&"how_to_requested", _open_how_to)
 	_pause.connect(&"settings_requested", settings_requested.emit)
 	_how_to.connect(&"back_requested", _close_how_to)
+	feel = GameFeel.new()
+	feel.name = "Feel"
+	add_child(feel)
+	move_child(feel, hud.get_index())
+	feel.hud_bottom = VersusHudBase.BANNER_TOP
+	feel.bind(%World as Node2D)
 	pitch.draw_words = false
 	pitch.shouted.connect(func(text: String, at: Vector2, colour: Color) -> void:
 		hud.call_out(text, at, colour if colour != Color.WHITE else FootballHud.HIGHLIGHT))
@@ -142,7 +151,9 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	if my_look != null:
 		pitch.set_look(0, my_look)
 	pitch.set_look(1, looks[1])
-	var reduced := settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	feel.stop()
+	feel.follow(settings)
+	var reduced := feel.reduced_motion
 	pitch.bind(sim, true, reduced)
 	hud.reduced_motion = reduced
 	sim.contact.connect(_on_contact)
@@ -239,24 +250,39 @@ func _physics_process(_delta: float) -> void:
 		_end_left = END_TICKS + _goal_left
 		pitch.clear_aim()
 		if _goal_left == 0:
-			hud.show_banner(FootballHud.TIME_UP)
+			_full_time()
 	_refresh()
 	stepped.emit()
 
 
-## One frame after the match ended: the last goal's words first, then "Hết giờ!" and the whistle, then the report.
+## One frame after the match ended: the last goal's words first, then "Hết giờ!", the whistle and the shared end, then
+## the report (at once when the player skips the end).
 func _advance_end() -> void:
 	if _end_left == 0:
 		return
 	_end_left -= 1
-	if _goal_left > 0 and _end_left == END_TICKS:
+	var whistle := _goal_left > 0 and _end_left == END_TICKS
+	if whistle:
 		_goal_left = 0
 		pitch.full_time_held = false
-		hud.show_banner(FootballHud.TIME_UP)
 	pitch.advance()
 	hud.advance()
-	if _end_left == 0:
+	if whistle:
+		_full_time()
+	if _end_left == 0 or (_goal_left == 0 and not feel.holds_result()):
+		_end_left = 0
 		match_finished.emit(summary())
+
+
+## The whistle has gone: "Hết giờ!" and the shared end. The pitch's drawing stands still for its hit-stop.
+func _full_time() -> void:
+	hud.show_banner(FootballHud.TIME_UP)
+	var lead := sim.score[0] - sim.score[1]
+	if lead == 0:
+		pitch.hold = feel.finish(GameFeel.Outcome.EVEN, {"word": GameFeel.DRAW_WORD})
+	else:
+		pitch.hold = feel.finish(GameFeel.Outcome.WIN if lead > 0 else GameFeel.Outcome.LOSS,
+				{"line": GameFeel.CLOSE_LINE if absi(lead) == 1 else ""})
 
 
 func _refresh() -> void:

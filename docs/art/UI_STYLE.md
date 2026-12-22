@@ -332,6 +332,19 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
   riêng khi ngoài top 5), dòng trạng thái ("Đang lưu…", "Đang tải…", "Không lưu: …", "Ngoại tuyến · điểm không lưu"),
   "Chỉ tính tài khoản UIT".
 
+### Đoạn kết trận (chung cho bảy màn: đối kháng bóng rổ, Ném bóng, bóng đá, cầu lông, bida, bóng bàn, Ghế nóng)
+- `GameFeel.finish()` vẽ dưới HUD, dài 1,4 giây, rồi thẻ kết quả trượt từ đáy lên trong 0,3 giây (tối đa 1,8 giây cả hai).
+- **Thắng:** hình đứng 6 khung, chữ `MinigamePopup` "THẮNG" `#e5ac69` viền mực rơi từ cỡ ×7 xuống ×4 (số nguyên), chạm
+  xuống thì rung màn, pháo giấy và nhạc ngắn 1,1 giây.
+- **Thua:** không có chữ to, chỉ tiếng nhẹ và một câu động viên. **Hòa, hết giờ, xem người khác chơi:** chữ `#eee5cf` ("HÒA",
+  "HẾT GIỜ!", "HẾT TRẬN", số điểm), tiếng nhẹ, không pháo giấy.
+- **Sát nút!** (×2, `#eee5cf`) ngay dưới chữ, khi hơn đúng 1 điểm hoặc phải qua hiệp phụ, deuce.
+- Chữ ở 40 % chiều cao màn; cầu lông 28 % (trên lời hô của điểm cuối), Ném bóng 56 % (dưới đồng hồ).
+- Chơi cảm ứng thì điện thoại rung 30 ms một lần khi chữ hoặc câu động viên hiện, ở mọi kết quả (Cài đặt → Minigame →
+  "Rung điện thoại").
+- Phím, chuột hoặc chạm bất kỳ bỏ qua ngay; 0,2 giây sau đó không nhận bấm để khỏi trúng nút của thẻ kết quả.
+- Giảm chuyển động: chữ đứng yên ngay, không khựng, không rung màn hay điện thoại, thẻ kết quả không trượt.
+
 ### Thẻ SV và Tủ đồ (bố cục 07/12/2026)
 
 Hai tab đầu của menu (GDD #14), là hai trang của cùng một màn (`WardrobeScreen`) nên đổi qua lại không lưu trang phục hai

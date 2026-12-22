@@ -12,8 +12,9 @@ extends Control
 ## the spot, and leaving the window or the tab (which also
 ## pauses: a ball in the air waits and is counted once). Every shot ends with feedback (ShotFx, the rim and the net): a make slows the ball for a moment, its "+N"
 ## flies into the score and a phone buzzes (the net first, its words and the crowd's cheer a moment later); a miss says
-## what to fix with a low "ồ" from the crowd, and the ring keeps a tick at that throw's power. When the clock runs out the horn sounds and "Hết giờ!" shows for TIME_UP_HOLD_SECONDS
-## before the result, so the end of the round is seen and heard, not only a screen that changes.
+## what to fix with a low "ồ" from the crowd, and the ring keeps a tick at that throw's power. When the clock runs out
+## the horn sounds and the shared end plays with "HẾT GIỜ!" (GameFeel.finish; a win's when the round beats the best score
+## so far) before the result, so the end of the round is seen and heard, not only a screen that changes.
 ## Esc or the pause button opens the minigame's own pause. Rules and flight come from the headless core
 ## (ShootoutRules, BallSim, ShotSolver); the signals drive the sounds (VersusAudio with the versus match's set). Every
 ## Arcade throw is kept (clock, spot, power, angle: ShootoutRules.throws) and graded at the step that decides it, so the
@@ -29,10 +30,9 @@ signal replay_requested
 signal arcade_requested
 signal leave_requested
 
-## Brief hold after a buzzer-beater resolves so the player sees the ball splash and "Sát giờ!" before the result screen.
+## Brief hold after a buzzer-beater resolves so the player sees the ball splash and "Sát giờ!" before the round's end.
 const BUZZER_HOLD_SECONDS := 0.55
-## Hold when the clock runs out with the ball in hand: the horn (1 s) and "Hết giờ!" before the result screen.
-const TIME_UP_HOLD_SECONDS := 0.9
+const TIME_UP_WORD := "HẾT GIỜ!"
 ## The crowd's "ồ" after a miss, quieter than the net of a make.
 const MISS_DB := -6.0
 ## Final tail of the camera glide during which a press snaps to the spot and starts aiming at once (the server's replay
@@ -61,6 +61,8 @@ const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATI
 
 var rules: ShootoutRules
 var audio: VersusAudio
+## The shared end of a round, under the HUD, and what lets the phone vibrate.
+var feel: GameFeel
 var ball: BallSim
 var camera: ShotCamera
 var practice: bool = false
@@ -83,6 +85,9 @@ var _move_left: float = 0.0
 var _was_in_sweet_spot: bool = false
 var _buzzer_resolving: bool = false
 var _buzzer_finish_in: float = -1.0
+## The round's end is playing; its result comes when it is over.
+var _ending: bool = false
+var _best: int = -1
 ## (swipe.x, swipe.y, seconds) while aiming, oldest first (ShotSolver.settled_swipe).
 var _samples := PackedVector3Array()
 var _clock: float = 0.0
@@ -110,6 +115,13 @@ func _ready() -> void:
 	audio = VersusAudio.new()
 	add_child(audio)
 	audio.setup(sounds, 7)
+	feel = GameFeel.new()
+	feel.name = "Feel"
+	add_child(feel)
+	move_child(feel, _hud.get_index())
+	feel.hud_bottom = VersusHudBase.BANNER_TOP
+	# Under the clock on the backboard.
+	feel.word_height = 0.56
 	shot_released.connect(audio.play.bind(&"dash"))
 	rim_hit.connect(audio.play.bind(&"rim"))
 	board_hit.connect(audio.play.bind(&"board"))
@@ -162,9 +174,13 @@ func start(best_points: int, practice_mode: bool = false, spot: int = 0) -> void
 	practice = practice_mode
 	rules.start(practice)
 	rules.choose_spot(spot)
-	_fx.reduced = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	feel.stop()
+	feel.follow(settings)
+	_fx.reduced = feel.reduced_motion
 	_ball_view.reduced = _fx.reduced
 	_hud.setup(practice, best_points)
+	_best = best_points
+	_ending = false
 	_ball_view.preview_fraction = params.practice_preview_fraction if practice else params.preview_fraction
 	_cancel_aim()
 	paused = false
@@ -286,7 +302,16 @@ func _process(delta: float) -> void:
 		_stage.position = _fx.shake
 		_ball_view.tick(ball_delta)
 		if _buzzer_finish_in < 0.0:
-			_emit_round_finished()
+			_end_round()
+		return
+	if _ending:
+		_stage.position = _fx.shake + feel.offset
+		if not feel.is_frozen():
+			ball.advance(ball_delta)
+			_ball_view.tick(ball_delta)
+		if not feel.holds_result():
+			_ending = false
+			round_finished.emit(rules.summary())
 		return
 	if not rules.running:
 		return
@@ -342,7 +367,7 @@ func _resolve() -> void:
 	if ShootoutRules.is_make(grade):
 		_hoop.swish(grade == ShootoutRules.Grade.PERFECT or bool(result.get("buzzer", false)))
 		_slow_left = 0.0 if _fx.reduced else SLOW_SECONDS
-		_buzz(BUZZ_PERFECT if grade == ShootoutRules.Grade.PERFECT else BUZZ_MAKE)
+		feel.vibrate(BUZZ_PERFECT if grade == ShootoutRules.Grade.PERFECT else BUZZ_MAKE)
 	if was_buzzer:
 		audio.play(&"buzzer")
 		_buzzer_finish_in = BUZZER_HOLD_SECONDS
@@ -478,7 +503,7 @@ func _throw() -> void:
 	ball.launch(ShotSolver.aim(ball.position, aim.x, aim.y, params))
 	rules.record_attempt(aim.x, aim.y)
 	shot_released.emit()
-	_buzz(BUZZ_RELEASE)
+	feel.vibrate(BUZZ_RELEASE)
 
 
 ## Records the swipe now for settled_swipe().
@@ -486,12 +511,6 @@ func _sample() -> void:
 	_samples.append(Vector3(swipe.x, swipe.y, _clock))
 	if _samples.size() > MAX_SAMPLES:
 		_samples.remove_at(0)
-
-
-## A short vibration on phones (touch play only; desktop never buzzes).
-func _buzz(milliseconds: int) -> void:
-	if TouchSettings.is_enabled(settings):
-		Input.vibrate_handheld(milliseconds)
 
 
 ## Esc cancels the aim, else opens or closes the pause, before the game's pause menu sees it.
@@ -529,14 +548,16 @@ func _on_finished() -> void:
 	_hud.show_state(rules)
 	if _buzzer_resolving:
 		return
-	# Time is up with the ball in hand: the horn and the word, then the result (_process counts the hold down).
+	# Time is up with the ball in hand: the horn and the round's end.
 	audio.play(&"buzzer")
-	_fx.time_up(hoop_screen())
-	_buzzer_finish_in = TIME_UP_HOLD_SECONDS
+	_end_round()
 
 
-func _emit_round_finished() -> void:
-	round_finished.emit(rules.summary())
+## The shared end: nobody lost, so its word is the clock's; the best score so far beaten gets a win's jingle and confetti.
+func _end_round() -> void:
+	_ending = true
+	var best := rules.makes > 0 and rules.points > _best
+	feel.finish(GameFeel.Outcome.WIN if best else GameFeel.Outcome.EVEN, {"word": TIME_UP_WORD})
 
 
 func _sync_aim() -> void:

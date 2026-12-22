@@ -11,7 +11,8 @@ extends PanelContainer
 ## privacy page's link, Ghi công (the credits and licences page, audit LEGAL-01) and, in a room, Đăng xuất mọi nơi (the
 ## account's sessions end on every device, SEC-L2) and Xóa tài khoản, each of which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Giảm chuyển động
-## (mọi môn)" for every sport and the classroom (no shake, hit-stop, slow motion or bouncing words; fewer particles). Liên kết (PD-105) shows, in place of the settings,
+## (mọi môn)" for every sport and the classroom (no shake, hit-stop, slow motion or bouncing words; fewer particles) and,
+## with touch controls only (a computer never vibrates), "Rung điện thoại". Liên kết (PD-105) shows, in place of the settings,
 ## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
 ## once more), with their brand logos, and the community card's Tham gia, which opens the server and links nothing.
 
@@ -57,6 +58,8 @@ const EXPRESSIONS_FRIENDS := "expressions_friends"
 ## FootballVersusScreen, BadmintonVersusScreen, ShootoutScreen, VersusScreen, PoolScreen, PingpongScreen and
 ## ClassroomScreen read it.
 const FOOTBALL_REDUCED := "football_reduced_motion"
+## LocalSettings key (SECTION) of the phone's vibration in minigames, on by default (GameFeel.vibrate asks vibrates()).
+const VIBRATION := "vibration"
 
 var settings := LocalSettings.new()
 var _touch_enabled: bool = false
@@ -86,6 +89,8 @@ var _touch_guide: VBoxContainer
 @onready var _expressions_friends: Button = %ExpressionsFriends
 @onready var _football_reduced: Button = %FootballReduced
 @onready var _football_full: Button = %FootballFull
+@onready var _vibration_on: Button = %VibrationOn
+@onready var _vibration_off: Button = %VibrationOff
 @onready var _logout: Button = %Logout
 @onready var _everywhere: Button = %LogoutEverywhere
 @onready var _switch_room: Button = %SwitchRoom
@@ -121,8 +126,12 @@ func _ready() -> void:
 	var motion_group := ButtonGroup.new()
 	_football_reduced.button_group = motion_group
 	_football_full.button_group = motion_group
+	var vibration_group := ButtonGroup.new()
+	_vibration_on.button_group = vibration_group
+	_vibration_off.button_group = vibration_group
 	for toggle: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off, _text_normal,
-			_text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends, _football_reduced, _football_full]:
+			_text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends, _football_reduced, _football_full,
+			_vibration_on, _vibration_off]:
 		toggle.toggled.connect(func(on: bool) -> void:
 			# A button group toggles two buttons: save once, for the one turned on (or a lone toggle).
 			if on or toggle.button_group == null:
@@ -171,7 +180,7 @@ func set_touch_enabled(on: bool) -> void:
 		TouchUi.apply_min_height(slider, on, 50.0)
 	for button: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off,
 			_text_normal, _text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends,
-			_football_reduced, _football_full, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
+			_football_reduced, _football_full, _vibration_on, _vibration_off, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
 		TouchUi.apply_min_height(button, on, 50.0)
 		button.custom_minimum_size.x = 50.0 if on else 0.0
 		button.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
@@ -187,6 +196,7 @@ func set_touch_enabled(on: bool) -> void:
 		var row := right.get_node_or_null("Key%d" % i) as Control
 		if row != null:
 			row.visible = not on
+	(%VibrationRow as Control).visible = on
 	if _touch_guide != null:
 		_touch_guide.visible = on
 
@@ -251,6 +261,8 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	var reduced := bool(settings.value(SECTION, FOOTBALL_REDUCED, false))
 	_football_reduced.set_pressed_no_signal(reduced)
 	_football_full.set_pressed_no_signal(not reduced)
+	_vibration_on.set_pressed_no_signal(vibrates(settings))
+	_vibration_off.set_pressed_no_signal(not vibrates(settings))
 	(%Offset as Label).text = OFFSET_FORMAT % settings.piano_offset_ms()
 	(%Account as Label).text = display_name
 	(%Status as Label).text = ""
@@ -277,6 +289,7 @@ func save() -> void:
 	settings.set_value(SECTION, EXPRESSIONS_REDUCED, _expressions_reduced.button_pressed)
 	settings.set_value(SECTION, EXPRESSIONS_FRIENDS, _expressions_friends.button_pressed)
 	settings.set_value(SECTION, FOOTBALL_REDUCED, _football_reduced.button_pressed)
+	settings.set_value(SECTION, VIBRATION, _vibration_on.button_pressed)
 	touch_mode_changed.emit()
 	chat_settings_changed.emit()
 	(%Status as Label).text = SAVED
@@ -287,7 +300,8 @@ func restore_defaults() -> void:
 		_sliders[bus].value = DEFAULT_VOLUMES[bus]
 	# Without signals a button group does not let go of the other button: set each one.
 	for pair: Array in [[_fullscreen_off, true], [_fullscreen_on, false], [_touch_auto, true], [_touch_on, false],
-			[_touch_off, false], [_text_normal, true], [_text_large, false], [_football_full, true], [_football_reduced, false]]:
+			[_touch_off, false], [_text_normal, true], [_text_large, false], [_football_full, true], [_football_reduced, false],
+			[_vibration_on, true], [_vibration_off, false]]:
 		(pair[0] as Button).set_pressed_no_signal(pair[1])
 	_chat_bubbles.set_pressed_no_signal(true)
 	_chat_presence.set_pressed_no_signal(true)
@@ -386,6 +400,11 @@ func _on_delete_pressed() -> void:
 		return
 	show_privacy(false)
 	account_deletion_requested.emit()
+
+
+## Whether minigames may vibrate the phone (no settings yet: they may).
+static func vibrates(local: LocalSettings) -> bool:
+	return local == null or bool(local.value(SECTION, VIBRATION, true))
 
 
 ## Applies the saved settings when the game starts.
