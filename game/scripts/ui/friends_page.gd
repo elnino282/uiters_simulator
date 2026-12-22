@@ -1,7 +1,7 @@
 class_name FriendsPage
 extends PanelContainer
 ## The menu's Bạn bè tab (G10, Figma 100:140, half scale). Left: "Bạn bè (n/50)" and the friends, each with a dot and
-## where it is (its room, Trực tuyến, Ngoại tuyến); picking one opens its buttons, the useful one first (PD-098): Rủ gặp
+## where it is (its room, Trực tuyến, Ngoại tuyến); picking one opens its buttons, the useful one first (PD-098): Rủ chơi
 ## for a friend in the player's room, Nhắn riêng for one online elsewhere, and for one offline a line saying nothing can
 ## be sent; then Xóa bạn and Báo cáo. Right: "Lời mời đang chờ (n)", the invitations to meet or play (show_invites; hidden while
 ## there are none), "Lời mời (n/10)" with Chấp nhận and Từ chối, "Đã gửi" with Hủy, and Thêm
@@ -14,7 +14,7 @@ extends PanelContainer
 signal request_submitted(display_name: String)
 signal answered(account_id: int, accept: bool)
 signal removed(account_id: int)
-## Rủ gặp: that friend's peer in this room.
+## Rủ chơi: that friend's peer in this room.
 signal meet_requested(peer_id: int, display_name: String)
 ## An answer to one of show_invites' rows.
 signal invite_answered(id: int, accept: bool)
@@ -35,7 +35,7 @@ const EMPTY := "Chưa có bạn nào. Gửi lời mời cho người cùng phòn
 const OFFLINE_NOTE := "Vào phòng online để dùng danh sách bạn bè."
 const ONLINE := "Trực tuyến"
 const OFFLINE := "Ngoại tuyến"
-const MEET := "Rủ gặp"
+const MEET := MiniCard.MEET
 const INVITE_ACCEPT := "Đồng ý"
 const INVITE_DECLINE := "Bỏ qua"
 const REMOVE := "Xóa bạn"
@@ -351,7 +351,7 @@ func _focus_in(box: Control) -> Array:
 
 
 ## Focuses the button `focus` names (from _focus_in) in the rows built since; when the row lost that button (the
-## friend left the room: no Rủ gặp), the row's first button. A row that is gone gets nothing.
+## friend left the room: no Rủ chơi), the row's first button. A row that is gone gets nothing.
 func _restore_focus(box: Control, focus: Array) -> void:
 	if focus.is_empty():
 		return

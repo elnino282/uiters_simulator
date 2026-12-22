@@ -39,6 +39,7 @@ func run_tests() -> void:
 	await _test_portrait()
 	await _test_gate()
 	await _test_choices()
+	await _test_npc_lines()
 	await _test_preview()
 
 
@@ -429,6 +430,29 @@ func _test_portrait() -> void:
 	await ticks(3)
 	check(box.is_typing(), "A portrait set during a line wraps it again and restarts it")
 	check_eq(text.get_line_count(), 3, "The running line wraps to the new width")
+	await _close_box()
+
+
+## The lines NPCs pick from (PX-32), with the longest words they may hold, and their replies fit one page.
+func _test_npc_lines() -> void:
+	_open_box()
+	box.chars_per_second = 0.0
+	var facts := DialogueFacts.new()
+	facts.words = {"day": "hôm nay", "game": "bóng bàn", "opponent": "Quốc Bảo", "year": "4"}
+	for file: String in DirAccess.get_files_at("res://data/npcs"):
+		var npc := load("res://data/npcs/" + file) as NPCDefinition
+		if npc == null or npc.dialogue == null or not npc.dialogue.one_at_a_time:
+			continue
+		box.set_portrait(npc.portrait_for())
+		for line in npc.dialogue.lines:
+			var texts: Array[String] = [facts.fill(line.text)]
+			for choice in line.choices:
+				texts.append_array(Array(choice.reply))
+			for said in texts:
+				runner.start(_data([said]), &"npc_x")
+				await ticks(2)
+				check(text.get_line_count() <= DialogueBox.MAX_LINES, "%s fits one page: %s" % [npc.display_name, said])
+				runner.advance()
 	await _close_box()
 
 

@@ -38,6 +38,8 @@ var level_id: StringName = &""
 var friends: FriendsWiring
 ## The room's ĐRL and today's challenges for Sổ tay (the shell sets them; either may be null).
 var drl: DrlWiring
+## The stars against the computer, for Sổ tay: () → [[game, how many of nine]] (MinigamesWiring.stars).
+var stars: Callable
 var daily: DailyWiring
 var _calibration: PianoCalibration
 ## What had the keyboard when Cài đặt opened over a match (the pause's Cài đặt); it gets it back when the page closes.
@@ -77,7 +79,10 @@ func fill(tab: GameMenu.Tab) -> void:
 			var rows: Array = []
 			if QuickTravel.unlocked(gameplay.quest_tracker, in_room):
 				rows = QuickTravel.ORDER.map(func(id: StringName) -> Array:
-					return [id, QuickTravel.name_of(id), QuickTravel.can_go(id, level_id, in_room)])
+					var blocked := "" if QuickTravel.can_go(id, level_id, in_room) else MapSide.HERE
+					if in_room and not QuickTravel.is_known(id, gameplay.state.visited):
+						blocked = MapSide.WALK_FIRST
+					return [id, QuickTravel.name_of(id), blocked])
 			menu.map_side().show_travel(rows)
 		GameMenu.Tab.FRIENDS:
 			friends.open()
@@ -93,6 +98,8 @@ func fill(tab: GameMenu.Tab) -> void:
 						owned += 1
 			page.show_records(basketball.best_points, piano.best_letter(), elo, owned, catalog.accessories.size(),
 					drl.state if drl != null else {})
+			if stars.is_valid():
+				page.show_stars(stars.call())
 			basketball.versus.request_rating()
 		GameMenu.Tab.SETTINGS:
 			var page := menu.page(tab) as SettingsPage
@@ -118,7 +125,9 @@ func _fill_quest(page: NotebookPage) -> void:
 		if tracker.current_objective(quest) != null:
 			break
 	if (shown == null or tracker.current_objective(shown) == null) and daily != null and not daily.challenges.is_empty():
-		page.show_daily(daily.challenges)
+		page.show_daily(daily.challenges, daily.challenges.map(func(row: Dictionary) -> StringName:
+			var target := ReturnWiring.target_of(str(row.get("game", "")))
+			return target if target != &"" and QuickTravel.unlocked(tracker, in_room) and QuickTravel.can_go(target, level_id, in_room) else &""))
 		return
 	if shown == null:
 		page.show_quest("", [])

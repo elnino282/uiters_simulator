@@ -134,10 +134,10 @@ func _test_reward_ui() -> void:
 	check_eq(dialog.title_text(), "Lên Năm 2!", "A new school year: Lên Năm 2!")
 	var row := dialog.find_child("Items", true, false)
 	check(row.get_child_count() == 2 and row.get_node_or_null("Item_item_club_shirt") != null, "with its two shirts")
-	# UI-03, A11Y-03: an item's explanation is 8 px from the theme (UiTiny) in the body colour, readable on paper.
+	# UI-03, A11Y-03: an item's explanation is 9 px from the theme (UiSmall) in the body colour, readable on paper.
 	var description := (row.get_node("Item_item_club_shirt") as Control).get_child(2) as Label
-	check(description.theme_type_variation == &"UiTiny" and not description.has_theme_font_size_override(&"font_size")
-			and description.get_theme_font_size(&"font_size") == 8, "An item's line is 8 px through UiTiny, not an override")
+	check(description.theme_type_variation == &"UiSmall" and not description.has_theme_font_size_override(&"font_size")
+			and description.get_theme_font_size(&"font_size") == 9, "An item's line is 9 px through UiSmall, not an override")
 	check(ContrastSupport.ratio(description.get_theme_color(&"font_color"), ContrastSupport.PAPER) >= ContrastSupport.MIN_RATIO,
 			"and reads at 4.5:1 or more on paper")
 	var panel := (dialog.find_child("Panel", true, false) as Control).get_global_rect()

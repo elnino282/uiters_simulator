@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/daily_shot_result.gd" id="1_result"]
+[ext_resource type="Script" path="res://scripts/minigames/basketball/view/court_floor.gd" id="2_floor"]
+
+[node name="DailyShotResult" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_result")
+
+[node name="Floor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_floor")
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133333, 0.12549, 0.203922, 0.7)
+
+[node name="TitleFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+grow_horizontal = 2
+theme_type_variation = &"OnlineTitlePanel"
+
+[node name="Heading" type="Label" parent="TitleFrame"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Cú ném hôm nay"
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 64.0
+offset_right = 480.0
+offset_bottom = 320.0
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="DayLabel" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Đề ngày 1/1"
+horizontal_alignment = 1
+
+[node name="Makes" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "0/10 vào rổ"
+horizontal_alignment = 1
+
+[node name="Marks" type="Control" parent="Card/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Best" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Tốt nhất của bạn với đề này: 0/10"
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+text = "Ai cũng ném cùng đề. Thử bao nhiêu lần cũng được."
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Card/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="First" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="Replay" type="Button" parent="Card/Rows/First"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlinePrimary"
+text = "Ném lại"
+
+[node name="Copy" type="Button" parent="Card/Rows/First"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Chép kết quả"
+
+[node name="Second" type="HBoxContainer" parent="Card/Rows"]
+layout_mode = 2
+
+[node name="OtherDay" type="Button" parent="Card/Rows/Second"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Đề hôm qua"
+
+[node name="Leave" type="Button" parent="Card/Rows/Second"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Rời sân"

@@ -18,7 +18,7 @@
 ## 1. Tổng quan
 - **Vị trí:** 2 sân bóng rổ phía sau Tòa C và 1 sân dài đối diện sân cầu lông, cạnh Nhà ăn (ID sân ở
   [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). Mỗi sân có một biển
-  **Sân bóng rổ** ở góc phía lối đi; tới biển, bấm **E** ("Chơi bóng rổ") → màn "Chọn trò ở sân" (`CourtMenu`) với hai thẻ **Ném bóng** và **Đối kháng**. Thẻ Đối kháng hiện Elo của người chơi.
+  **Sân bóng rổ** ở góc phía lối đi; tới biển, bấm **E** ("Chơi bóng rổ") → màn "Chọn trò ở sân" (`CourtMenu`) với hai thẻ **Ném bóng** (Arcade, Cú ném hôm nay, Luyện tập) và **Đối kháng**. Thẻ Đối kháng hiện Elo của người chơi.
 - **Kiến trúc:** module `game/scripts/minigames/basketball/` (PD-045): lõi `core/` không có node, chạy headless, tất
   định; `ai/`, `input/`, `net/`, `view/`; nối vào shell qua `BasketballWiring` và `VersusWiring`. Trong trận, mode là
   `MINIGAME` (PD-044); phím là action `bb_*` chỉ chạy trong mode này (PD-046). Không có autoload.
@@ -29,8 +29,8 @@
 
 ## 2. Ném bóng
 - **Arcade:** 60 giây, đồng hồ chạy từ cú ném đầu; bóng đã rời tay trước mốc `0:00` vẫn bay hết quỹ đạo và được tính là
-  cú ném **Sát giờ!**. Hết giờ khi bóng còn trong tay thì còi kêu và chữ **Hết giờ!** hiện 0,9 giây rồi mới tới màn
-  kết quả. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→). Từ quả vào rổ đầu tiên của buổi tập, nút **Thử
+  cú ném **Sát giờ!**. Hết giờ thì còi kêu và đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") hiện chữ
+  **HẾT GIỜ!** (hơn kỷ lục thì có nhạc và pháo giấy như trận thắng) rồi mới tới màn kết quả. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→). Từ quả vào rổ đầu tiên của buổi tập, nút **Thử
   Arcade 60 giây** hiện ngay dưới nút tạm dừng (góc phải trên, không che rổ hay bóng; cao 44 px khi chơi cảm ứng) và ở
   đó tới khi bấm hoặc rời buổi tập; bấm là vào ngay một lượt Arcade. Arcade không bao giờ hiện nút này. Bàn phím và tay
   cầm tới nút bằng ↑ hoặc Tab (có viền và ▸), Enter để vào, ↓ hoặc Tab để thôi; nút không bao giờ tự lấy focus và không
@@ -59,7 +59,8 @@
   thay chữ đó bằng cách sửa, hiện cạnh bóng tới cú ném kế: **Kéo ngắn hơn / dài hơn vạch vừa rồi**, **Vuốt sang trái / phải
   một chút**. Suýt vào! không tính vì đã ngắm đúng.
 - **Hiệu ứng vào rổ:** bóng chậm lại 0,15 s khi lọt lưới (đồng hồ vẫn chạy), "+N" bay vào ô điểm và ô điểm nảy lên;
-  điện thoại rung nhẹ khi thả bóng và khi vào rổ (mạnh hơn khi Hoàn hảo; chỉ khi chơi cảm ứng). Chuỗi từ 3 thì bóng bốc
+  điện thoại rung nhẹ khi thả bóng và khi vào rổ (mạnh hơn khi Hoàn hảo; chỉ khi chơi cảm ứng, tắt được ở Cài đặt →
+  Minigame → **Rung điện thoại**). Chuỗi từ 3 thì bóng bốc
   lửa. HUD: điểm và đồng hồ nằm trên tấm nền mực, chữ Be Vietnam Pro Bold có viền.
 - **Cảm giác ném & âm thanh:** `BallSim` tự tích phân bước cố định (không `RigidBody2D`), `ShotSolver` giải cú ném với
   hỗ trợ ngắm mượt quanh rổ, vòng cung bổng, vành cuốn bóng rơi nhẹ khi chạm mép trong và ô vuông bảng rổ hỗ trợ pha
@@ -91,6 +92,12 @@
   Ném bóng (kể cả thử thách Giáng sinh), dưới thanh Băng đô có một dòng tiến độ sau lượt này, ví dụ **"Thử thách: 4/5
   quả"**, hoặc **"Xong thử thách · 5/5 quả"** (chữ xanh) khi chính lượt này hoàn thành nó; thử thách đã xong từ trước
   thì không hiện. Offline không có hai dòng này.
+- **Cú ném hôm nay** (`DailyShot`): mỗi ngày một đề **10 quả**, giống nhau cho mọi người (tính từ số ngày theo giờ Việt
+  Nam, không cần server), mỗi vị trí ném đúng một quả, vào hay trượt đều sang quả kế, không có đồng hồ. Mỗi ngày một nét
+  riêng, lần lượt: **Gió nhẹ sang trái**, **Toàn ném xa**, **Gió nhẹ sang phải**, **Hai bên cánh** (tên hiện dưới ô "vào/đã ném").
+  Ngày có gió, đường chấm, vòng đích và dấu ✓ Đủ lực đã tính cả gió. Ném lại không giới hạn, lấy lượt tốt nhất; đề hôm qua vẫn chơi được.
+  Màn kết quả có 10 dấu vào/trượt và nút **Chép kết quả** (dòng chữ kèm link game). Chỉ lưu lượt tốt nhất **trên máy
+  này**: không gửi server, không BXH, không ĐRL, không tính vào thử thách ngày, không chuỗi ngày.
 - **Góc cần tập:** sau một lượt Arcade (cả online lẫn offline), dưới thẻ kết quả hiện góc kém nhất của lượt đó, ví dụ
   **"Góc phải 3 điểm: vào 1/4"**, kèm nút **Tập góc này** mở Luyện tập ngay tại góc ấy. Chỉ tính góc đã ném từ 3 cú và vào
   không quá một nửa; không có góc nào như vậy thì ẩn. Chơi lại vẫn là nút chính. Số liệu này chỉ ở máy người chơi,
@@ -106,7 +113,8 @@
 
 ## 4. Đối kháng
 Kiểu đấu: **Đấu NPC 1v1** (offline, 3 mức Dễ / Vừa / Khó) và **Đấu tại sân** hoặc **Chơi với bạn bè** khi online.
-Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách chơi → trận → Kết quả. Có thêm **Học chơi** (mục 4.5).
+Luồng: màn vào trận (chọn mức, nhớ mức lần trước; **Chơi ngay**, chơi với người, Học chơi, Thử 30 giây) → trận, hoặc Phòng
+chờ khi chơi với người → Kết quả. Trận đầu có từng câu nhắc ngắn trên sân. Có thêm **Học chơi** (mục 4.5).
 
 ### 4.1 Luật trận
 - 1v1 nhìn ngang, mỗi người tấn công rổ của đối thủ; Đỏ (ghế 0) tấn công rổ phải. Sàn từ x 20 tới 620, vành ở x 58 và
@@ -126,9 +134,9 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
 - **Bóng bật ra:** cú ném đã chạm vành hoặc bảng thì tranh được ngay và không tính là chặn. Chỉ khi bóng đang rơi trong
   lòng vành thì chưa ai được chạm.
 - Trận với NPC không tính Elo. Đấu tại sân giữa hai người thật tính Elo (mục 4.6). Rời trận tính thua.
-- Online, trận với NPC được lưu là `versus_npc`; thẻ kết quả nói "Đang lưu…", rồi "Máy chủ đã nhận kết quả" khi server
-  trả lời, hoặc "Chưa xác nhận lưu" sau 6 giây không có trả lời (trả lời đến muộn vẫn được tính); offline thì "Ngoại
-  tuyến · kết quả không lưu".
+- Online, trận với NPC được lưu là `versus_npc`. Màn kết quả nói trận đó mang về gì (kỷ lục, thử thách, ĐRL và mốc gần
+  nhất); chưa lưu được thì nói lý do kèm Thử lại (quá 6 giây không có trả lời: "Chưa xác nhận lưu", trả lời đến muộn vẫn
+  được tính); offline thì "Ngoại tuyến · kết quả không lưu".
 - Đòn của hai người trong cùng một tick được xét sau khi cả hai đã di chuyển, nên ghế 0 và ghế 1 như nhau.
 
 ### 4.2 Điều khiển
@@ -339,6 +347,8 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   "Hiệp phụ" / "Cú cuối"); hai ô Siêu ném hai bên, ô của người chơi khi đầy ghi "SIÊU NÉM sẵn sàng · I"; thanh lực 28×5 trên thẻ tên;
   dải phím ở y 336–360, "Esc Tạm dừng" góc phải dưới. Đếm 3-2-1 trong lần giao bóng đầu, rồi "Bắt đầu!"; "Hiệp phụ!";
   "Hết giờ!". Bảng tỉ số cao 40 px (Figma 36) để vừa hai dòng chữ Uiters Pixel 16 px.
+- **Hết trận:** đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") dưới chữ "Hết giờ!", "Sát nút!" khi hơn 1 điểm hoặc
+  có hiệp phụ; người xem thấy "HẾT TRẬN".
 - **Chữ nổi:** CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2 / +3, HOÀN HẢO!, SÁT GIỜ!, HỤT!, CHẶN GHI ĐIỂM!, CHẶN ÚP RỔ!,
   CƯỚP TRÊN KHÔNG!, ĐÂM ĐỔ!, BẮT BÀI!, SIÊU ÚP!; màu nhạt hơn cho đòn hỏng: CƯỚP HỤT!, BỊ BẮT BÀI!. HOÀN HẢO! chỉ hiện cho cú ném của người chơi (người xem thấy cả hai bên).
 - **Âm thanh** (S1, PD-060; `VersusAudio`, `versus_sounds.tres`, 18 âm tự tổng hợp bằng `tools/audio/make_bb_sfx.py`):
@@ -348,7 +358,7 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   khi đồng hồ về 0. Phát qua bus SFX/Music.
 - **Slow-motion** (chỉ offline): cú ném đang bay khi đồng hồ còn ≤ 90 tick và bên ném hòa hoặc kém tối đa bằng số điểm
   của cú ném: màn đấu bước sim 1 lần mỗi 3 khung hình. Phím bấm giữa hai bước vẫn được tính.
-- **Menu** (Figma v2): Kiểu đấu, Độ khó, Cách chơi, Tạm dừng, Kết quả (Bạn và đối thủ cạnh nhau, có Úp rổ và Siêu ném);
+- **Menu** (theo Figma v2, hai màn Kiểu đấu và Độ khó đã gộp thành một): Vào trận, Cách chơi, Tạm dừng, Kết quả (Bạn và đối thủ cạnh nhau, có Úp rổ và Siêu ném);
   nền là sân v02 dưới lớp mực 45 % (55 % ở Kết quả và Tạm dừng).
 
 ### 4.8 Kiến trúc và art
@@ -373,7 +383,7 @@ File `x5P1rmDvcDGn8Jp3A7Yxiz`, section "Đối kháng bóng rổ (11–19)". Fra
 |---|---|
 | 11 Chọn trò ở sân | 61:49 |
 | Ném bóng | 17:38, 59:146, frame 07b |
-| Menu Đối kháng v2 (Kiểu đấu, Độ khó, Cách chơi, Kết quả) | 109:152, 109:287, 109:522, 109:642 |
+| Menu Đối kháng v2 (Kiểu đấu, Độ khó nay gộp một màn, Cách chơi, Kết quả) | 109:152, 109:287, 109:522, 109:642 |
 | 14 Phòng chờ 1v1 | 62:58 |
 | 16 HUD màn đấu (bản cuối) | 112:173 |
 | 17 HUD cảm ứng | 112:294 (và 63:201) |

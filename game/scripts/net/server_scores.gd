@@ -26,6 +26,8 @@ signal round_saved(peer_id: int)
 ## A round the client played was saved (G12a, the ĐRL ledger): {row_id, new_record, won} (`won` for matches against
 ## the computer).
 signal round_recorded(peer_id: int, game: String, info: Dictionary)
+## The peer started a round of `game` (ServerMeasure).
+signal round_opened(peer_id: int, game: String)
 
 enum Refusal { NONE, NOT_LOGGED_IN, NOT_AT_COURT, UNKNOWN_GAME, NO_ROUND, TOO_EARLY, TOO_LATE, IMPOSSIBLE, NOT_SAVED }
 
@@ -69,6 +71,9 @@ var uptime: Callable = RemotePlayer.now
 ## account → {game, court, variant, started, peer, notes}: `peer` is the connection playing it, 0 once that ended (at
 ## the Unix time `dropped`).
 var _rounds: Dictionary[int, Dictionary] = {}
+## account → {summary (its hash), answer, at (Unix time)} of the round saved last, for one sent again; kept
+## RESUME_SECONDS.
+var _saved: Dictionary[int, Dictionary] = {}
 var _board_limit := RateLimit.new(BOARD_PER_SECOND, BOARD_BURST)
 ## peer → {"game|variant|court": the board JSON last sent}.
 var _boards_sent: Dictionary[int, Dictionary] = {}
@@ -117,6 +122,7 @@ func open_round(peer_id: int, game: String, court_id: String, variant: String = 
 		return
 	_rounds[login.account_of(peer_id)] = {"game": game, "court": court_id, "variant": variant, "started": int(clock.call()),
 			"peer": peer_id}
+	round_opened.emit(peer_id, game)
 
 
 ## Checks and saves the summary of the peer's open round; answers round_result.
@@ -131,12 +137,14 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 		summary = games[game].recount(summary, str(_rounds[player_id].variant), _played(_rounds[player_id]))
 		if (summary as Dictionary).is_empty():
 			refusal = Refusal.IMPOSSIBLE
+	if refusal == Refusal.NO_ROUND and _saved.has(player_id) and _saved[player_id].summary == summary_json.hash():
+		lobby.send_round_result(peer_id, _saved[player_id].answer)  # sent again (PX-21): its answer was lost
+		return
 	if refusal != Refusal.NONE:
 		_rounds.erase(player_id)
 		lobby.send_round_result(peer_id, JSON.stringify({"game": game, "saved": false, "reason": refusal}))
 		return
 	var variant := str(_rounds[player_id].variant)
-	_rounds.erase(player_id)
 	var rules := games[game]
 	var now := int(clock.call())
 	var score := rules.score(summary)
@@ -145,15 +153,18 @@ func finish_round(peer_id: int, game: String, summary_json: String) -> void:
 	var row_id := accounts.add_score(player_id, game, score, rules.accuracy(summary), JSON.stringify(rules.detail(summary)), now, variant)
 	if row_id == 0:
 		lobby.send_round_result(peer_id, JSON.stringify({"game": game, "saved": false, "reason": Refusal.NOT_SAVED}))
-		return
+		return  # the round stays open: the player may send it again
+	_rounds.erase(player_id)
 	var items: Array[String] = []
 	for item_id in rules.rewards(summary):
 		if progress.grant(peer_id, item_id):
 			items.append(String(item_id))
-	lobby.send_round_result(peer_id, JSON.stringify({"game": game, "variant": variant, "saved": true, "score": score,
+	var answer := JSON.stringify({"game": game, "variant": variant, "saved": true, "score": score,
 			"best": maxi(best_before, score), "new_record": score > best_before,
 			"rank_week": accounts.rank_of(player_id, game, week_start(now), variant), "items": items,
-			"previous": previous}))
+			"previous": previous})
+	_saved[player_id] = {"summary": summary_json.hash(), "answer": answer, "at": now}
+	lobby.send_round_result(peer_id, answer)
 	var won: bool = summary.has("winner") and summary.has("my_team") and int(summary.winner) == int(summary.my_team)
 	round_recorded.emit(peer_id, game, {"row_id": row_id, "new_record": score > best_before, "won": won})
 	round_saved.emit(peer_id)
@@ -322,6 +333,9 @@ func _forget_dropped() -> void:
 	for account: int in _rounds.keys():
 		if now - int(_rounds[account].get("dropped", now)) > RESUME_SECONDS:
 			_rounds.erase(account)
+	for account: int in _saved.keys():
+		if now - int(_saved[account].at) > RESUME_SECONDS:
+			_saved.erase(account)
 
 
 ## The peer's connection ended: its open round waits RESUME_SECONDS for the account (resume).

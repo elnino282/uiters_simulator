@@ -10,10 +10,12 @@ code trong `game/art_source/`.
 
 ## 1. Chạy
 
-- **Trên campus:** lên Tòa A tầng 2, tới một trong bốn bàn bida ở sảnh trò chơi, bấm E ("Chơi bida"): Kiểu đấu → Độ khó
-  → Cách chơi → trận → kết quả (Đấu lại hoặc Rời bàn), như bóng đá và cầu lông. Đấu 1v1 mở khi đang ở trong phòng
-  online: Kiểu đấu → phòng chờ của bàn đó → trận → kết quả.
-- **Luyện tập:** thẻ Luyện tập ở Kiểu đấu vào thẳng bàn, một mình: đủ 15 bi, không lượt, không lỗi, không nhóm, không
+- **Trên campus:** lên Tòa A tầng 2, tới một trong bốn bàn bida ở sảnh trò chơi, bấm E ("Chơi bida"): màn vào trận
+  (chọn mức, nhớ mức lần trước) → trận → kết quả (Đấu lại hoặc Rời bàn), như bóng đá và cầu lông. Cách chơi là một nút ở màn đó; ván đầu có câu nhắc ngắn trên bàn. Đấu 1v1 mở khi đang ở trong phòng
+  online: màn vào trận → phòng chờ của bàn đó → trận → kết quả.
+- **3 cú mẫu:** lần đầu vào Luyện tập có ba cú xếp sẵn (thẳng, chéo, nhẹ tay), mỗi cú tối đa ba lần, rồi thành bàn tập tự do.
+  Enter hoặc Bỏ qua là vào bàn tự do ngay; sau đó nút **3 cú mẫu** nằm cạnh Xếp lại bàn.
+- **Luyện tập:** nút Luyện tập ở màn vào trận vào thẳng bàn, một mình: đủ 15 bi, không lượt, không lỗi, không nhóm, không
   thắng thua. Bi cái rơi lỗ thì được đặt lại ở bất kỳ đâu; hết bi thì bàn tự xếp lại; nút **Xếp lại bàn** xếp lại khi
   bi đã dừng (cú đầu là cú phá, bi cái sau vạch đầu bàn); lúc bi đang lăn nút tắt và dòng thông báo ghi "Chờ bi dừng để
   xếp lại". Khay trên cùng hiện cả 15 bi, bi đã vào lỗ mờ đi. Thoát bằng
@@ -30,7 +32,7 @@ Một ván dài khoảng 3 đến 6 phút.
 | Giao hữu, mời xuyên phòng, xếp hạng Elo tại bàn | 9 bi, giải đấu, cược |
 | Đường ngắm, kéo lực, xoáy trên, dưới, trái, phải | Nhảy bi, massé, nâng gậy |
 | Giữ chỗ khi rớt mạng, đấu lại | Gọi lỗ, luật ba lỗi liên tiếp |
-| Luyện tập một mình; chỉ chuột và cảm ứng (Web di động) | Gậy và bàn sưu tầm, vật phẩm, thử thách ngày |
+| Luyện tập một mình; chỉ chuột và cảm ứng (Web di động) | Gậy và bàn sưu tầm, vật phẩm |
 
 ## 2. Điều khiển
 
@@ -69,7 +71,7 @@ lực tách nhau vì kéo một lần cho cả hai thiếu chính xác trên đi
 Không gọi lỗ ở bất kỳ cú nào, kể cả bi 8.
 
 Điểm trên trang kết quả là số bi của mỗi bên: bi nhóm mình đã vào lỗ, cộng bi 8 nếu thắng bằng bi 8 (tối đa 8). Đấu máy
-có sao lưu trên máy: thắng 1 sao, thắng không phạm lỗi 2 sao, thêm một chuỗi ba bi liền trở lên là 3 sao.
+mỗi mức có ba sao riêng: thắng; thắng không phạm lỗi; thắng và có chuỗi ba bi liền ([PROGRESSION.md](PROGRESSION.md) §2.11).
 
 ## 4. Trợ giúp ngắm
 
@@ -188,9 +190,8 @@ Bản server và bản Web phải dùng cùng `NetProtocol.VERSION` khi phát h�
   đa 28 dấu cùng lúc, tự tắt trong chưa tới nửa giây. Bật "Giảm chuyển động (mọi môn)" thì chỉ còn quầng sáng ở lỗ.
 - Phản hồi chung (`GameFeel`, giống bóng bàn và Lớp học): bi cái chạm bi là mức nhỏ (vài tia, không rung); bi của chính
   mình vào lỗ hợp lệ là mức vừa (bàn khựng 4 khung hình, rung nhẹ, "+1" bay lên phía trên lỗ, chỉ nghe tiếng bi rơi,
-  không có chuông thưởng; cú không vào bi nào của mình hay phạm lỗi thì chuỗi về lại từ đầu); thắng trận là mức
-  lớn (khựng 8 khung hình, pháo giấy, băng "CHIẾN THẮNG!" bấm để bỏ qua, nhạc thắng 2 giây, nhạc nền nhỏ đi 6 dB; màn
-  kết quả chờ băng và nhạc xong); thua là một tiếng nhẹ và câu "Ván sau nhé". Không rung khi đang ngắm; khựng chỉ dừng
+  không có chuông thưởng; cú không vào bi nào của mình hay phạm lỗi thì chuỗi về lại từ đầu); hết ván là đoạn kết
+  chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận"), "Sát nút!" khi người thua chỉ còn bi 8. Không rung khi đang ngắm; khựng chỉ dừng
   hình vẽ của bàn, trận (và kết nối online) vẫn chạy. Bật "Giảm chuyển động (mọi môn)" thì không rung, không khựng, tia
   và pháo giấy còn một nửa.
 - Âm thanh theo va chạm vật lý (`PoolAudio`, danh sách âm `pool_sounds.tres`): mỗi tick màn trận đưa các va chạm của
@@ -292,5 +293,5 @@ Các bài báo gốc: Han 2005 (băng), Alciatore TP A-5, A-14 (bi chạm bi), T
 - Khung Figma và art chính thức (mục 8): màu nỉ (xanh dương như bàn ở Tòa A hay màu khác) chốt khi duyệt Figma.
 - Đo bản Web trên điện thoại (mục 9) và chơi thử trên điện thoại.
 - Số liệu vật lý và dải cân bằng của máy là số ban đầu: chỉnh theo cảm giác chơi thật.
-- Thử thách ngày cho bida, chỗ hẹn "Rủ gặp" ở bàn bida: chưa quyết.
+- Chỗ hẹn "Rủ gặp" ở bàn bida: chưa quyết.
 - Để sau: xem trận, gọi lỗ cho bi 8.

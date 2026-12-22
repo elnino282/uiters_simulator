@@ -11,10 +11,12 @@ const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_login_settings.cfg"
 const SAFE := Rect2(8, 8, 624, 344)
 const CARD := "Panel/Rows/Body/Rows/"
-## The copy around the student card (owner, 2026-11-28; the card itself is StudentCard, G12c); it replaces Figma 56:42.
+## The copy around the student card (owner, 2026-11-28; the card itself is StudentCard, G12c; the game's name, line and
+## the note on accounts: PX-07); it replaces Figma 56:42.
 const FIGMA_TEXT := {
-	CARD + "Intro": "Đăng nhập để nhận thẻ sinh viên của bạn.",
-	CARD + "Google": "Đăng nhập bằng Google", CARD + "FooterRow/Privacy": "Quyền riêng tư",
+	CARD + "Top/About/GameName": "UITERS SIMULATOR",
+	CARD + "Top/About/Tagline": "Đi học ở UIT phiên bản pixel: chơi bóng, đánh đàn, gặp bạn trong trường",
+	CARD + "Google": "Đăng nhập bằng Google", CARD + "AnyAccount": "Tài khoản Google nào cũng chơi được", CARD + "FooterRow/Privacy": "Quyền riêng tư",
 }
 const UIT_BLUE := "0954d3"
 
@@ -36,6 +38,24 @@ func _fits(control: Control) -> bool:
 	if control is Button:
 		room -= control.get_theme_stylebox(&"normal").get_minimum_size().x
 	return width <= room + 0.5
+
+
+## PX-07: the first screen says what the game is: its name, one line and three pictures beside the student card.
+func _check_about(screen: LoginScreen, panel: Rect2) -> void:
+	var about := screen.get_node(CARD + "Top/About") as Control
+	var card := screen.get_node("%Card") as Control
+	check(about.is_visible_in_tree() and panel.encloses(about.get_global_rect())
+			and not about.get_global_rect().intersects(card.get_global_rect()), "The game's name stands beside the student card")
+	var tagline := about.get_node("Tagline") as Label
+	check(tagline.get_line_count() == tagline.get_visible_line_count() and tagline.get_line_count() <= 2, "The line about the game shows whole in two lines")
+	for path: String in ["Ball", "Piano"]:
+		var picture := about.get_node("Pictures/" + path) as TextureRect
+		check(picture.texture != null and picture.size == picture.texture.get_size() and panel.encloses(picture.get_global_rect()),
+				"%s shows at its own pixels" % path)
+	var people: Array[Paperdoll] = [screen.get_node("%An") as Paperdoll, screen.get_node("%Huy") as Paperdoll]
+	check(people[0].look.equals(AvatarLook.from_json(LoginScreen.AN.avatar_json, people[0].catalog))
+			and not people[0].look.equals(people[1].look), "and two people of the campus stand there")
+	check(not people[0].can_process(), "who keep still")
 
 
 func _test_screen() -> void:
@@ -80,7 +100,8 @@ func _test_screen() -> void:
 		var control := node as Control
 		if control.is_visible_in_tree() and (control is Button or (control is Label and (control as Label).autowrap_mode == TextServer.AUTOWRAP_OFF)):
 			check(_fits(control), "Text fits: %s '%s'" % [control.name, control.get("text")])
-	check((screen.get_node(CARD + "Intro") as Label).get_line_count() <= 2, "The intro needs at most two lines")
+	_check_about(screen, panel)
+	check(not (screen.get_node("%AnyAccount") as Control).visible, "Without Google's button nothing is said of Google accounts")
 	check(settings_button.is_visible_in_tree() and SAFE.encloses(settings_button.get_global_rect())
 			and not settings_button.get_global_rect().intersects(panel), "Cài đặt shows beside the card (MENU-03)")
 	settings_button.pressed.emit()
@@ -109,6 +130,10 @@ func _test_screen() -> void:
 	await ticks(1)
 	check((screen.get_node("%Google") as Control).visible and screen.status_text().is_empty(), "Web with a client ID shows the Google slot")
 	check(not (screen.get_node("%Status") as Control).visible, "An empty status takes no room")
+	var any_account := screen.get_node("%AnyAccount") as Label
+	check(any_account.is_visible_in_tree() and _fits(any_account)
+			and any_account.get_global_rect().position.y >= (screen.get_node("%Google") as Control).get_global_rect().end.y,
+			"Under the Google slot: any Google account may play (the server's rule, PD-100: auth_test)")
 	# The centred card grows with the status line and moves the Google slot: Google's own button follows the card.
 	var slot := screen.get_node("%Google") as Control
 	var slot_y := slot.get_global_rect().position.y
@@ -118,6 +143,12 @@ func _test_screen() -> void:
 	await ticks(3)
 	check(slot.get_global_rect().position.y < slot_y and not moves.is_empty(), "A refusal line moves the Google slot up with the card")
 	check(card_panel.item_rect_changed.is_connected(screen._place_google_button), "and Google's button is placed again when the card moves")
+	# The tallest the card gets: a phone's buttons and a status line.
+	screen.set_touch_enabled(true)
+	await ticks(2)
+	check(SAFE.encloses(card_panel.get_global_rect()) and not settings_button.get_global_rect().intersects(card_panel.get_global_rect()),
+			"With a phone's taller buttons and a status line the card still fits, clear of Cài đặt (%s)" % card_panel.get_global_rect())
+	screen.set_touch_enabled(false)
 	# WEB-01: a click lands on Google's own button, so a press of the slot comes from a key: it asks the page for Google's
 	# account chooser.
 	var page_sign_in := screen._sign_in

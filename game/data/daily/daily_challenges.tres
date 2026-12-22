@@ -92,7 +92,55 @@ game = "classroom"
 metric = &"correct"
 target = 5
 
+[sub_resource type="Resource" id="c11"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_pool_play"
+text = "Bida: đấu một trận với máy"
+game = "pool_npc"
+metric = &"rounds"
+target = 1
+
+[sub_resource type="Resource" id="c12"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_pool_balls"
+text = "Bida: cho 4 bi vào lỗ trong một trận với máy"
+game = "pool_npc"
+metric = &"score"
+target = 4
+
+[sub_resource type="Resource" id="c13"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_pingpong_play"
+text = "Bóng bàn: đấu một trận với máy"
+game = "pingpong_npc"
+metric = &"rounds"
+target = 1
+
+[sub_resource type="Resource" id="c14"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_pingpong_points"
+text = "Bóng bàn: ghi 7 điểm trong một trận với máy"
+game = "pingpong_npc"
+metric = &"score"
+target = 7
+
+[sub_resource type="Resource" id="c15"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_badminton_play"
+text = "Cầu lông: đấu một trận với máy"
+game = "badminton_npc"
+metric = &"rounds"
+target = 1
+
+[sub_resource type="Resource" id="c16"]
+script = ExtResource("2_challenge")
+challenge_id = &"daily_badminton_points"
+text = "Cầu lông: ghi 7 điểm trong một trận với máy"
+game = "badminton_npc"
+metric = &"score"
+target = 7
+
 [resource]
 script = ExtResource("1_list")
-challenges = Array[ExtResource("2_challenge")]([SubResource("c0"), SubResource("c1"), SubResource("c2"), SubResource("c3"), SubResource("c4"), SubResource("c5"), SubResource("c6"), SubResource("c7"), SubResource("c8"), SubResource("c9"), SubResource("c10")])
-metadata/note = "The pool of the daily challenges (PD-070). Targets are provisional until the playtest (docs/PLAYTEST.md); the classroom's joined with C7 (2026-11-24)."
+challenges = Array[ExtResource("2_challenge")]([SubResource("c0"), SubResource("c1"), SubResource("c2"), SubResource("c3"), SubResource("c4"), SubResource("c5"), SubResource("c6"), SubResource("c7"), SubResource("c8"), SubResource("c9"), SubResource("c10"), SubResource("c11"), SubResource("c12"), SubResource("c13"), SubResource("c14"), SubResource("c15"), SubResource("c16")])
+metadata/note = "The pool of the daily challenges (PD-070). Targets are provisional until the playtest (docs/PLAYTEST.md); the classroom's joined with C7 (2026-11-24), pool's, table tennis's and badminton's with PX-16."

@@ -12,13 +12,17 @@ extends RefCounted
 signal look_changed(peer_id: int, avatar_json: String)
 ## The saved progress of `peer_id` moved on (a quest step, a first visit): ServerDrl awards what it now holds (G12a).
 signal progress_changed(peer_id: int)
+## `peer_id` just finished `quest_id` (never for progress that was loaded).
+signal quest_finished(peer_id: int, quest_id: StringName)
 
+## The quest every new account starts with.
+const FIRST_QUEST: StringName = &"quest_orientation_day"
 const EVENT_KINDS: Array[StringName] = [QuestTracker.TALKED_TO, QuestTracker.VISITED, QuestTracker.PHOTOGRAPHED,
 		QuestTracker.EQUIPPED]
 ## Where the targets of the talks and visits that count stand: ID -> [level ID (&"" the campus), position in that
-## level's coordinates, as the server keeps net_position]. Every quest's giver and target and every place of the
-## exploration list (G10), read off the level scenes: the NPC, the gate's GateCheckpoint (whose subject is the guard) or
-## the LocationTrigger. progress_test keeps them equal to the scenes.
+## level's coordinates, as the server keeps net_position]. Every quest's giver and target, every place of the
+## exploration list (G10) and every court Đi nhanh opens after a first visit (PX-17), read off the level scenes: the NPC, the gate's GateCheckpoint (whose subject is the guard),
+## the LocationTrigger or the court's MinigameEntry. progress_test keeps them equal to the scenes.
 const SPOTS := {
 	&"npc_gate_guard": [&"", Vector2(-4, 6)],
 	&"npc_guide_an": [&"level_toa_a", Vector2(524, 534)],
@@ -34,6 +38,8 @@ const SPOTS := {
 	&"loc_cafe_voi": [&"", Vector2(-492, -2278)],
 	&"loc_basketball_court_1": [&"", Vector2(478, -1886)],
 	&"loc_nha_xe": [&"", Vector2(-2064, -20)],
+	&"loc_football_pitch": [&"", Vector2(30, -2175)],
+	&"loc_badminton_court_1": [&"", Vector2(-2006, -1920)],
 }
 ## How close to a spot a talk or a visit counts: a trigger's radius (at most 40 px) and the few steps the server's
 ## position can be behind the player's (NetMovementRules), with room to spare.
@@ -71,11 +77,16 @@ func load_player(peer_id: int) -> void:
 	var inventory := InventorySystem.new(state, items)
 	var tracker := QuestTracker.new(state, quests, inventory)
 	_players[peer_id] = [state, inventory, tracker]
+	tracker.quest_completed.connect(_on_quest_completed.bind(peer_id))
 	var stored := str(accounts.player(login.account_of(peer_id)).get("progress_json", ""))
 	if not state.apply_progress_json(stored):
 		tracker.start_auto_quests()
 		_save(peer_id)
 	_send(peer_id)
+
+
+func _on_quest_completed(quest: QuestDefinition, peer_id: int) -> void:
+	quest_finished.emit(peer_id, quest.quest_id)
 
 
 func state_of(peer_id: int) -> GameState:
@@ -113,6 +124,11 @@ func has_card(peer_id: int) -> bool:
 	return state != null and state.has_student_card
 
 
+## Whether Đi nhanh is open to the peer.
+func may_travel(peer_id: int) -> bool:
+	return _players.has(peer_id) and QuickTravel.unlocked(_players[peer_id][2], true)
+
+
 ## Replays a reported quest event on the server's copy; answers with the server's progress. An event reported away from
 ## where it happens (is_there) is only answered.
 func report(peer_id: int, kind: String, id: String) -> void:
@@ -121,21 +137,35 @@ func report(peer_id: int, kind: String, id: String) -> void:
 	if not is_there(peer_id, StringName(kind), StringName(id)):
 		_send(peer_id)
 		return
+	if not _record(peer_id, StringName(kind), StringName(id)):
+		_send(peer_id)
+
+
+## The peer played a game to its end and the server saved it: a quest step that accepts any game is done (PX-09).
+## Clients cannot report this one (EVENT_KINDS).
+func played(peer_id: int) -> void:
+	if _players.has(peer_id):
+		_record(peer_id, QuestTracker.PLAYED, &"")
+
+
+## Records an event on the server's copy; when it moved something on, saves it, sends the progress and says so.
+func _record(peer_id: int, kind: StringName, id: StringName) -> bool:
 	var inventory: InventorySystem = _players[peer_id][1]
 	var given: Array[StringName] = []
 	var on_added := func(item_id: StringName) -> void: given.append(item_id)
 	inventory.item_added.connect(on_added)
-	var changed := (_players[peer_id][2] as QuestTracker).record_event(StringName(kind), StringName(id))
-	# A first visit to a place of the exploration list counts (G10), whether a quest wanted it or not.
-	if StringName(kind) == QuestTracker.VISITED and places.has(StringName(id)):
-		changed = (_players[peer_id][0] as GameState).mark_visited(StringName(id)) or changed
+	var changed := (_players[peer_id][2] as QuestTracker).record_event(kind, id)
+	# A first visit to a place of the exploration list counts (G10), whether a quest wanted it or not; one to a court
+	# opens its Đi nhanh (PX-17).
+	if kind == QuestTracker.VISITED and (places.has(id) or QuickTravel.opens_with(id)):
+		changed = (_players[peer_id][0] as GameState).mark_visited(id) or changed
 	inventory.item_added.disconnect(on_added)
 	if changed:
 		_save(peer_id)
 		_wear(peer_id, given)
-	_send(peer_id)
-	if changed:
+		_send(peer_id)
 		progress_changed.emit(peer_id)
+	return changed
 
 
 ## Whether the peer can have had event `kind` `id` where its node stands (SEC-M4). A talk, visit or photo of a target in

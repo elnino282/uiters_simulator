@@ -88,6 +88,11 @@ func _bind_friends() -> void:
 		_net.friends.friends_received.connect(_on_friends)
 
 
+## The player says `text` in the room, as if written in the box.
+func say(text: String) -> void:
+	_send(text, ChatOutbox.ROOM)
+
+
 ## Sends `text` to the room, or to the friend `target`.
 func _send(text: String, target: int) -> void:
 	_transmit(outbox.entry(outbox.add(target, _net.room_code if target == ChatOutbox.ROOM else "", text)))
@@ -170,7 +175,13 @@ func _on_chat_received(sender_id: int, display_name: String, text: String) -> vo
 		place = str(level_name.call(sender.level_id))
 	var mine := _net.is_me(sender_id)
 	_panel.add_message(display_name, text, not mine, place, 0 if mine else sender_id)
-	show_bubble(sender_id, text)
+	show_bubble(sender_id, ChatRules.GREETING if _greets_a_member(text) else text)
+
+
+## A greeting names a member (PX-27): the log keeps the name, the bubble needs only the greeting.
+func _greets_a_member(text: String) -> bool:
+	return _net.room != null and _net.room.players.get_children().any(func(node: Node) -> bool:
+		return node is RemotePlayer and text == ChatRules.greeting_to((node as RemotePlayer).display_name))
 
 
 ## A bubble over a room member's head (or the player's own), unless the player turned bubbles off or hid them.
@@ -230,6 +241,18 @@ func _on_system(text: String) -> void:
 ## shared interior), the same members a pointer can pick (PlayerCardWiring.members_here).
 func speakers_here() -> Array:
 	return _labels_here(false)
+
+
+## How far above its feet the name tag of a member drawn in the player's level reaches.
+func label_top(peer_id: int) -> float:
+	var presence := _presence.call() as LevelPresence
+	var figure: Node2D = _net.room.player_node(peer_id) if _net.room != null else null
+	if presence != null:
+		figure = presence.proxy_of(peer_id)
+	if figure == null:
+		return 0.0
+	var labels: OverheadLabels = figure.call(&"overhead")
+	return -(labels.position.y + labels.tag_rect().position.y)
 
 
 ## The OverheadLabels drawn in the player's level, the player's own first; with `friends_only`, only the player's and

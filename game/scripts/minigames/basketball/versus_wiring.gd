@@ -33,8 +33,6 @@ signal rating_received(rating: int)
 
 const SCENE_DIR := "res://scenes/minigames/basketball/"
 const MODE_MENU := SCENE_DIR + "versus_mode_menu.tscn"
-const DIFFICULTY := SCENE_DIR + "versus_difficulty.tscn"
-const HOW_TO := SCENE_DIR + "versus_how_to.tscn"
 const MATCH := SCENE_DIR + "versus.tscn"
 const RESULT := SCENE_DIR + "versus_result.tscn"
 const LOBBY := SCENE_DIR + "versus_lobby.tscn"
@@ -42,7 +40,6 @@ const TUTORIAL_MENU := SCENE_DIR + "versus_tutorial_menu.tscn"
 const TUTORIAL := SCENE_DIR + "versus_tutorial.tscn"
 ## Where Học chơi is kept in LocalSettings.
 const SETTINGS_SECTION := "basketball"
-const OFFERED_KEY := "tutorial_offered"
 const CHAPTERS_KEY := "tutorial_chapters"
 ## Since the side view (G8R, PD-059) only 1v1 is played: Đấu NPC 1v1 offline and Bạn bè 1v1 online.
 const ONLINE_MODES: Array[StringName] = [&"friend_1v1"]
@@ -89,8 +86,8 @@ var _guest: bool = false
 var _in_lobby: bool = false
 ## Rời trận was chosen while disconnected: the seat is given up once the server gives it back.
 var _leave_on_return: bool = false
-## Matches against the computer sent to the server and not answered yet: only the answer to the last one is shown.
-var _unanswered: int = 0
+## What the match just played brought, for its result.
+var report := GameReport.new(NpcMatchScoreGame.BASKETBALL)
 
 
 func _init(swap_screen: Callable) -> void:
@@ -102,9 +99,7 @@ func bind_net(net: NetClient) -> void:
 	_net = net
 	net.room_joined.connect(_on_room_joined)
 	net.disconnected.connect(_on_disconnected)
-	if not net.round_result.is_connected(_on_round_result):
-		net.round_result.connect(_on_round_result)
-		net.connected.connect(_forget_unanswered)
+	report.bind_net(net)
 
 
 func is_online() -> bool:
@@ -191,21 +186,17 @@ func open(court: StringName) -> void:
 	court_id = court
 	_guest = false
 	var menu := _show(MODE_MENU)
-	menu.call(&"set_online_enabled", is_online())
-	if is_online() and lobbies != null:
-		(menu as VersusModeMenu).enable_matches(true)
-		(menu as VersusModeMenu).matches_requested.connect(func() -> void:
-			leave_requested.emit()
-			lobbies.open(NetMatchLobby.BASKETBALL, court_id))
+	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION, report)
+	(menu as VersusModeMenu).set_online_enabled(is_online(), _net.others_in_room() if _net != null else 0, lobbies != null)
+	(menu as VersusModeMenu).matches_requested.connect(func() -> void:
+		leave_requested.emit()
+		lobbies.open(NetMatchLobby.BASKETBALL, court_id))
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", back_requested.emit)
 	menu.connect(&"tutorial_chosen", open_tutorial)
 	menu.connect(&"quick_chosen", open_quick)
 	menu.call(&"enable_quick")
 	menu.call(&"focus_default")
-	if settings != null and not bool(settings.value(SETTINGS_SECTION, OFFERED_KEY, false)):
-		settings.set_value(SETTINGS_SECTION, OFFERED_KEY, true)
-		menu.call(&"show_offer")
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
@@ -213,21 +204,22 @@ func _on_mode_chosen(chosen: StringName) -> void:
 	if chosen in ONLINE_MODES:
 		_ask_for_lobby()  # the server answers with the lobby's state, or a refusal
 		return
-	var screen := _show(DIFFICULTY)
-	screen.call(&"setup", chosen)
-	screen.connect(&"difficulty_chosen", _on_difficulty_chosen)
-	screen.connect(&"back_requested", open.bind(court_id))
-	screen.call(&"focus_default")
+	_play((_screen as VersusModeMenu).level() if _screen is VersusModeMenu else MatchEntry.last_level(settings, SETTINGS_SECTION))
 
 
-func _on_difficulty_chosen(level: StringName) -> void:
+## A match against the computer at `level`, which this device remembers.
+func _play(level: StringName) -> void:
+	mode = &"npc_1v1"
 	difficulty = level
-	var screen := _show(HOW_TO)
-	screen.call(&"setup", true)
-	screen.connect(&"start_requested", _start_match)
-	screen.connect(&"back_requested", _on_mode_chosen.bind(mode))
-	screen.connect(&"tutorial_requested", open_tutorial)
-	screen.call(&"focus_default")
+	MatchEntry.remember(settings, SETTINGS_SECTION, level)
+	_start_match()
+
+
+## Chơi ngay on the court menu: a match at the level played last, with no screen between.
+func play_now(court: StringName) -> void:
+	court_id = court
+	_guest = false
+	_play(MatchEntry.last_level(settings, SETTINGS_SECTION))
 
 
 func _start_match() -> void:
@@ -239,6 +231,12 @@ func _start_match() -> void:
 	screen.settings = settings
 	screen.my_look = _player_look()
 	screen.start(mode, difficulty, rng_seed)
+	MatchEntry.coach(screen, settings, SETTINGS_SECTION, [
+		["A, D: chạy tới, lùi lại", "Nút trái, phải: chạy tới, lùi lại", MatchCoach.pressed([&"move_left", &"move_right"])],
+		["J: ném khi có bóng, cướp khi không", "Nút Ném: ném khi có bóng, cướp khi không", MatchCoach.pressed([&"bb_throw"])],
+		["W: nhảy lên chặn bóng", "Nút Nhảy: nhảy lên chặn bóng", MatchCoach.pressed([&"bb_jump"])],
+	])
+	report.begin(MatchEntry.marks(settings, SETTINGS_SECTION, difficulty, report))
 	# The server notes the match (ServerScores, NpcMatchScoreGame); offline nothing is sent.
 	if _net != null:
 		_net.open_round(NpcMatchScoreGame.BASKETBALL, court_id, String(difficulty))
@@ -269,10 +267,7 @@ func _start_tutorial(chapter: int) -> void:
 ## Thử 30 giây: one shot and one stance, then a match against Dễ at once.
 func open_quick() -> void:
 	var screen := _tutorial_screen()
-	screen.match_requested.connect(func() -> void:
-		mode = &"npc_1v1"
-		difficulty = &"easy"
-		_start_match())
+	screen.match_requested.connect(_play.bind(&"easy"))
 	screen.start_quick(_new_seed())
 
 
@@ -304,34 +299,17 @@ func _on_chapter_completed(chapter: int) -> void:
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	var online := _net != null and _net.is_online()
-	if online:
-		_unanswered += 1
-		_net.finish_round(NpcMatchScoreGame.BASKETBALL, summary)
+	MatchEntry.keep_marks(settings, SETTINGS_SECTION, summary)
+	report.send(summary)
 	var looks: Array = (_screen as VersusScreen).team_looks if _screen is VersusScreen else []
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
-	result.call(&"show_sent", online)
+	result.call(&"follow", report)
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", leave_requested.emit)
+	MatchEntry.offer_next(result as VersusResult, SETTINGS_SECTION, summary, report, _play, open_quick, "Thử 30 giây")
 	result.call(&"focus_default")
-
-
-## A new connection: answers to matches sent before it will not come.
-func _forget_unanswered() -> void:
-	_unanswered = 0
-
-
-## The server's answer to a match against the computer (UI-06). Another minigame's, an earlier match's, or one that
-## comes once the result is closed is not shown.
-func _on_round_result(answer: Dictionary) -> void:
-	if str(answer.get("game", "")) != NpcMatchScoreGame.BASKETBALL \
-			or int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
-		return
-	_unanswered = maxi(_unanswered - 1, 0)
-	if _unanswered == 0 and is_instance_valid(_screen) and _screen is VersusResult:
-		(_screen as VersusResult).show_saved(answer)
 
 
 # --- online ---
@@ -440,6 +418,7 @@ func _on_started(info: Dictionary, snapshot: PackedByteArray) -> void:
 	_client = MatchClient.new(VersusScreen.PARAMS, int(info.team_size), int(info.seat), int(info.tick), snapshot)
 	_client.send_input = _match.send_input
 	_client.lag_ticks = simulated_lag_ticks(OS.get_cmdline_user_args())
+	report.begin_online()
 	var screen := _show(MATCH) as VersusScreen
 	screen.leave_requested.connect(func() -> void:
 		_leave()
@@ -469,6 +448,7 @@ func _on_ended(result: Dictionary) -> void:
 		notice.emit(CANCELLED)
 		leave_requested.emit()
 		return
+	report.ended(bool(result.get("saved", true)))
 	if is_online_match():
 		# The last play first: the view is a moment behind, and so are its events.
 		var finished := _client
@@ -496,6 +476,8 @@ func _show_online_result(result: Dictionary) -> void:
 	var view := _show(RESULT)
 	view.call(&"show_result", summary)
 	view.call(&"show_faces", looks)
+	if int(summary.my_team) >= 0:
+		view.call(&"follow", report)
 	if result.get("paired", false):
 		lobbies.result(view as VersusResult, result)
 		view.connect(&"leave_requested", leave_requested.emit)

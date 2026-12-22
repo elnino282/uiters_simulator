@@ -218,7 +218,6 @@ func _test_wiring() -> void:
 	wiring.settings = LocalSettings.new(TEST_SETTINGS)
 	check(wiring.open(&"pitch_test"), "The pitch opens")
 	await ticks(1)
-	check((wiring.screen as VersusModeMenu).get_node("%Offer").visible, "The first time, Lần đầu chơi bóng đá? is asked")
 	wiring.open_tutorial()
 	await ticks(1)
 	var menu := wiring.screen as VersusTutorialMenu
@@ -235,10 +234,6 @@ func _test_wiring() -> void:
 	check((wiring.screen as VersusTutorialMenu).chapter_finished(0), "The chapter screen marks it Đã xong")
 	wiring.close()
 	check(modes.is_exploring(), "Closing gives the campus back")
-	wiring.open(&"pitch_test")
-	await ticks(1)
-	check(not (wiring.screen as VersusModeMenu).get_node("%Offer").visible, "The question is asked only once")
-	wiring.close()
 	host.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	await ticks(1)

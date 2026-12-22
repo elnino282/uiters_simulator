@@ -235,12 +235,14 @@ Ba lối chơi một kiểu của máy Vừa gặp nhau (24 trận mỗi cặp, 
 - Quả cầu có viền tối để nổi trên nền tường sáng; dấu điểm rơi màu vàng, tính cả khi cầu sẽ mắc lưới.
 - Vệt cầu khi bay nhanh, bóng cầu trên sàn, dấu điểm rơi, mũi tên khi cầu vượt mép trên màn hình.
 - Khán giả to dần khi rally từ 8 chạm hoặc ở điểm quyết định. Sau điểm kết thúc trận, phần ăn mừng chiếu chậm một nửa; trong lúc còn đánh thì nhịp phím không đổi.
+- Hết trận trên campus là đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận"); "Sát nút!" khi hơn 1 điểm hoặc cả hai
+  đã cùng tới điểm quyết định (deuce).
 - Tất cả chỉ ở phần hình: bật "Giảm chuyển động" (trên campus: Cài đặt → Minigame, chung với bóng đá) cho cùng một trận đấu (`badminton_prototype_test` kiểm).
 - Tiếng cầu lông riêng (`tools/audio/make_bd_sfx.py`, tổng hợp bằng script, không dùng mẫu ngoài): vợt chạm
   cầu, đập cầu (smash), cú mềm, vung, vung hụt, cầu rơi, chạm lưới, trượt, thở mệt. Khán giả, còi, nhạc vẫn của bóng rổ.
 
-Kết quả trận: sao (thắng; thắng cách từ 3 điểm; thắng và có từ 3 Perfect Smash) và rally dài nhất, lưu trên máy
-(`LocalSettings`, mục `badminton`).
+Kết quả trận: ba sao của mức (thắng; thắng cách từ 3 điểm; thắng và có từ 3 Perfect Smash; [PROGRESSION.md](PROGRESSION.md) §2.11)
+và rally dài nhất, lưu trên máy (`LocalSettings`, mục `badminton`).
 
 ## 7b. Art (bản nháp)
 
@@ -284,9 +286,9 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   trần 15 (11–0 đến 11–9, 12–10, 13–11, 14–12, 15–13, 15–14).
   Không có bảng xếp hạng và không tính Elo. Mỗi trận lưu được cộng ĐRL như minigame khác (+2, +1 khi thắng, chung
   trần 20/ngày, [PROGRESSION.md](PROGRESSION.md) §2.2). Sao và rally dài nhất vẫn lưu trên máy.
-  Màn kết quả chỉ nói "Máy chủ đã nhận kết quả" khi server trả lời; quá 6 giây thì "Chưa xác nhận lưu", ngoại tuyến thì
-  "kết quả không lưu". Phản hồi của trận trước đến muộn không đổi thẻ của trận sau. Game không tự gửi lại; Đấu lại luôn
-  bấm được.
+  Màn kết quả nói trận đó mang về gì (sao mới, thử thách, ĐRL và mốc gần nhất); chưa lưu được thì nói lý do kèm **Thử lại**
+  (server chỉ lưu một lần), quá 6 giây thì "Chưa xác nhận lưu", ngoại tuyến thì "kết quả không lưu". Phản hồi của trận
+  trước đến muộn không đổi thẻ của trận sau. Đấu lại luôn bấm được.
 - **Thanh điểm trên bản export (28/11/2026):** bản Web hiện nút Tạm dừng ở góc trái và mất thanh điểm. Bản export
   đóng gói lại scene từ các node; node `Control` viết tay thiếu `layout_mode` bị ghi `layout_mode = 0` thành phần ghi
   đè của scene kế thừa (`badminton_versus.tscn`), áp sau anchor và offset nên bị đẩy về góc trái trên. Các node HUD
@@ -295,7 +297,7 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   Lưu ý khi export: Godot giữ bản đã chuyển đổi của từng scene trong `game/.godot/exported/` và không làm lại
   `badminton_versus.tscn` khi chỉ scene gốc của nó đổi. Sau lần sửa này phải xoá mục `*-badminton_versus.scn` ở đó
   (hoặc cả thư mục) trước khi export, nếu không bản build vẫn mang scene cũ.
-- Chưa có: thử thách ngày, mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
+- Chưa có: mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
 
 ## 7d. Online 1v1 (PD-101, PD-115)
 
@@ -323,7 +325,7 @@ chế độ tại cùng sân trong cùng phòng. Trận riêng và trận xếp 
   thì về Kiểu đấu kèm thông báo. Chọn Xem thử trường ở màn kết nối thì ngay lúc đó trận đang hiện thành thẻ "Trận đã
   kết thúc" với nút Về sân (server vẫn giữ ghế tới hết 30 giây), phòng chờ về Kiểu đấu kèm thông báo.
 - **Kết quả:** server lưu một trận `badminton` (chỉ tính Elo ở chế độ xếp hạng) và gửi kết quả
-  cho cả hai; màn kết quả ghi "Máy chủ đã nhận kết quả" hoặc "Máy chủ chưa lưu được trận này". Trận lưu được cộng ĐRL
+  cho cả hai; màn kết quả nói trận mang về gì, hoặc "Máy chủ chưa lưu được trận này". Trận lưu được cộng ĐRL
   như trận bóng rổ online (minigame, chung trần ngày, +20 % khi đấu với bạn bè, [PROGRESSION.md](PROGRESSION.md) §2.2).
   Sao và rally dài nhất trên máy không đổi. Khi giao hữu tại sân, Đấu lại đưa về phòng chờ của sân, chờ người kia.
 - **Mạng:** client gửi mặt nạ nút mỗi tick (kèm hai mặt nạ trước đó), server áp mỗi tick một mặt nạ và gửi snapshot 20
@@ -348,7 +350,7 @@ chế độ tại cùng sân trong cùng phòng. Trận riêng và trận xếp 
 ## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
-- Chưa có: thử thách ngày, Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu).
+- Chưa có: Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu).
 - Online (mục 7d) chưa có chế độ xem trận.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`.
 

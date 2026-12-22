@@ -103,7 +103,8 @@ Hàng dưới luôn ghi điểm của câu, số điểm còn lại nếu sai v�
 ## 5. Nhịp chơi
 
 Sau 1,8 giây mở màn, câu 1–5 có 10 giây mỗi câu, câu 6–10 có 15 giây, câu 11–15 có 20 giây.
-Sau khi chốt có 1 giây hồi hộp, 3,5 giây công bố kèm lời giải thích. Kết quả hiện trong 6,5 giây trước khi chuyển lượt.
+Sau khi chốt có 1 giây hồi hộp, 3,5 giây công bố kèm lời giải thích. Kết quả hiện trong 6,5 giây trước khi chuyển lượt. Ở đó người vừa chơi có nút **Chơi lại**: chưa ai chờ thì vào
+lượt mới ngay, có người chờ thì nút là **Đăng ký ghế nóng** và xếp sau họ.
 Khi mất kết nối giữa lượt, máy chủ giữ ghế tối đa 30 giây. Đồng hồ vẫn chạy.
 
 ## 6. Thang điểm
@@ -178,6 +179,9 @@ Lượt chơi có nhạc riêng; nhạc campus tắt khi có người trên gh�
 | Ba giây cuối | Tích tắc mỗi giây |
 | Kết lượt | Mô-típ trưởng nếu giữ được điểm, thứ nếu về 0; thắng 1.000.000 có kèn chiến thắng và vỗ tay |
 
+Cùng lúc đó là đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") trên câu hỏi cuối: chữ là số điểm giữ được
+("1.000.000 ĐIỂM" như một trận thắng), về 0 thì chỉ có câu động viên, người xem thấy thêm tên người chơi; rồi kết quả trượt lên.
+
 Nhạc nền theo thanh Nhạc, các tiếng còn lại theo thanh Hiệu ứng trong Cài đặt. Vào xem giữa lượt thì chỉ nghe
 nhạc nền từ câu kế tiếp. Tiếng mới luôn ngắt tiếng trước nên không chồng nhau.
 
@@ -198,7 +202,8 @@ vai trò quản trị của [thibault-roger/millionaire-game](https://github.com
 (chưa thấy giấy phép tại thư mục gốc) và nhịp đếm giờ, thang thưởng của
 [REDLANTERNDEV/millionaire-quiz](https://github.com/REDLANTERNDEV/millionaire-quiz) (MIT).
 Không nhập mã, bộ đề, nhạc hay hình ảnh từ ba dự án. Âm thanh lớp học tạo bằng `tools/audio/make_cl_sfx.py`, nhạc
-bằng `tools/audio/make_cl_music.py`: giai điệu và hòa âm viết riêng cho game. Thư mục `sounds/` của
+bằng `tools/audio/make_cl_music.py`: giai điệu và hòa âm viết riêng cho game; nhạc nền dài là Ogg Vorbis cho nhẹ bản
+tải (bản gốc WAV ở `game/art_source/classroom_hotseat_v01`), các tiếng ngắn giữ WAV. Thư mục `sounds/` của
 [Liozon/WhoWantsToBeAMillionaire-Soundboard](https://github.com/Liozon/WhoWantsToBeAMillionaire-Soundboard) là
 nhạc của chương trình truyền hình (giấy phép MIT của repo chỉ phủ phần mã) nên không dùng; chỉ tham khảo cách
 mỗi lúc phát một tiếng và danh sách các thời điểm có nhạc.

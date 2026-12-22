@@ -17,9 +17,11 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
   "Hiện số đo" để xem tốc độ cú đánh, số tick tới lần nảy, độ cao đỉnh, độ dài loạt đánh, thời gian tick, FPS và kích
   thước lớp 3D. Khi export, feature tag `pingpong_playtest` đổi scene chính sang scene này (chưa có preset riêng): thêm
   tag vào Custom Features của preset Web, xuất ra `builds/pingpong/`, rồi bỏ thay đổi của `export_presets.cfg`.
-- **Trên campus:** lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → Đấu máy 1v1 → chọn mức →
-  Đã hiểu, vào trận. Esc lùi một màn; trong trận Esc hoặc nút Dừng mở bảng tạm dừng (Rời trận thì không tính kết quả).
-  Hết trận có màn kết quả (điểm, số cú đánh, cú ăn điểm, lỗi tự đánh hỏng, loạt đánh dài nhất) với Đấu lại và Rời bàn.
+- **Trên campus:** lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → chọn mức (nhớ mức lần trước) → vào
+  trận; Cách chơi là một nút ở màn đó, trận đầu có câu nhắc ngắn. Esc lùi một màn; trong trận Esc hoặc nút Dừng mở bảng tạm dừng (Rời trận thì không tính kết quả).
+  **Tập 5 quả** (nút ở màn vào trận): năm quả giao chậm, mỗi quả một điều (đỡ, đánh chéo, vung mạnh, xoáy ngược, tự do), mỗi
+  quả đánh tối đa hai lần, cả bài dưới 40 giây. Enter hoặc Bỏ qua là xong ngay; không gửi server, không sao, không ĐRL.
+  Hết trận có màn kết quả (điểm, số cú đánh, cú ăn điểm, lỗi tự đánh hỏng, loạt đánh dài nhất) với Đấu lại, Rời bàn, một câu khen hoặc gợi ý, và nút lên mức khi thắng hay thử mức dễ hơn khi thua.
   `PingpongWiring` chạy luồng này; các màn là khung dùng chung của các minigame đối kháng với chữ của bóng bàn, nền là
   phòng bóng bàn 3D. Khi đã vào phòng online, chọn **Bạn bè 1v1** để tạo hoặc nhập mã trận.
 - **Lưu kết quả:** khi online, mỗi trận đấu máy gửi lên server là `pingpong_npc` (`PingpongScoreGame`): người chơi phải
@@ -45,11 +47,13 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
    - Bấm **Làm mới** để cập nhật danh sách. Người đang chơi trò khác hoặc đang có ghế online hiện **Đang bận**.
      Máy chủ kiểm tra lại lúc mời và thu hồi lời mời đang chờ nếu bạn đó vào trò khác.
    - Lời mời không giữ ghế. Hủy lời mời không thu hồi mã đã gửi riêng. Muốn vô hiệu hóa cả link lẫn mã cũ, bấm **Đổi mã**.
-3. Mã trận gồm 6 ký tự, bỏ I, O, 0, 1, có hiệu lực 5 phút và tách riêng với mã phòng campus. Ai có mã cũng có thể
+3. Mã trận gồm 6 ký tự, bỏ I, O, 0, 1, có hiệu lực 10 phút (bàn cũng được giữ chừng đó) và tách riêng với mã phòng campus. Ai có mã cũng có thể
    vào ghế trống nếu hai bên không chặn nhau. Chủ trận có thể **Đổi mã** hoặc **Mời ra** (tự đổi mã).
    Khách vào là đã sẵn sàng, chủ phòng chỉ bấm **Bắt đầu**. Khách cần thêm thời gian thì bấm **Chờ mình chút**; khi
    đó chủ phòng chưa bắt đầu được. Mã hết hiệu lực lúc trận bắt đầu. Giao hữu tại bàn và Xếp hạng vẫn cần cả hai bấm
    **Sẵn sàng**.
+   Trong lúc chờ có thể sang tab khác để gửi link: ghế vẫn giữ, tên tab đổi thành "● … đang chờ bạn · UITERS" khi bạn vào.
+   Người kia vắng thì màn chờ ghi rõ và có nút **Chơi với máy trong lúc chờ**; họ quay lại thì ván với máy kết thúc.
 4. Sau 3 giây đếm ngược, mỗi người nhìn từ phía gần bàn. Bảng điểm hiện hai người, quyền giao, thời gian còn lại
    và độ trễ xác nhận thao tác ước tính. Khi trễ từ 150 ms hoặc lâu chưa có cập nhật, chỉ báo mạng đổi màu.
    Mỗi lần giao có 15 giây. Quá giờ mất điểm, hai lần giao liên tiếp của cùng người đó quá giờ
@@ -187,8 +191,8 @@ Khi đấu online, tiếng và chớp phát đúng lúc quả bóng đang hiện
 
 Phản hồi chung (`GameFeel`, giống bida và Lớp học): vợt chạm bóng là mức nhỏ (vài tia phía trên chỗ chạm, càng về
 cuối loạt đánh dài càng ít tia); mình ghi điểm là mức vừa (sân khựng 4 khung hình, rung nhẹ, "+1", một nốt nhẹ sau khoảng 60 ms,
-cao dần mỗi điểm liên tiếp, mất điểm thì về lại); thắng trận là mức lớn (khựng 8 khung hình, pháo giấy, băng bấm để bỏ qua,
-nhạc thắng 2 giây, nhạc nền nhỏ đi 6 dB; màn kết quả chờ băng và nhạc xong); thua là tiếng nhẹ và một câu động viên.
+cao dần mỗi điểm liên tiếp, mất điểm thì về lại); hết trận là đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết
+trận"), "Sát nút!" khi hơn 1 điểm hoặc thắng sau 10-10.
 Khựng chỉ dừng hình vẽ của sân, trận vẫn chạy. Bật "Giảm chuyển động (mọi môn)" thì không rung, không khựng, tia còn một
 nửa.
 
@@ -196,7 +200,6 @@ nửa.
 
 - Đo bản Web trên điện thoại: FPS, thời gian tick; chưa ai chơi thử bằng tay trên điện thoại.
 - Khung Figma cho menu, HUD và màn kết quả. Hiện dùng khung chung của các môn đối kháng và bảng điểm riêng.
-- Thử thách ngày cho `pingpong_npc`.
 - Khi phát hành, cần cập nhật máy chủ và bản Web cùng giao thức 30. Giữ nguyên cấu trúc cơ sở dữ liệu.
 
 ## 9. Nguồn và giấy phép

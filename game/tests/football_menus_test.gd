@@ -11,25 +11,12 @@ const BIG := [&"OnlineHeading"]
 const BOLD := [&"OnlineTitle", &"OnlineOnDark"]
 const MODE_TEXT := {
 	"TitleFrame/Heading": "Sân bóng đá",
-	"Npc1v1Card/Rows/Head/Title": "Đấu máy 1v1",
-	"Npc1v1Card/Rows/Line1": "Trận 60 giây · không tính Elo",
-	"Npc1v1Card/Rows/PlayNow": "Đá ngay · máy Dễ",
-	"Npc1v1Card/Rows/Npc1v1": "Chọn độ khó",
-	"TutorialCard/Row/FirstShot": "Thử một cú sút",
-	"Friend1v1Card/Rows/Head/Title": "Bạn bè 1v1",
-	"TutorialCard/Row/Text/Line1": "2 chương · 8 bài ngắn",
-}
-const DIFFICULTY_TEXT := {
-	"TitleFrame/Heading": "Đấu máy 1v1",
-	"LevelPanel/Rows/Easy/Row/Text": "Máy phản ứng chậm, hay sút hụt",
-	"LevelPanel/Rows/Normal/Row/Text": "Đoán điểm rơi, biết chọn cú sút",
-	"LevelPanel/Rows/Hard/Row/Text": "Phản ứng nhanh, hay đánh đầu, móc bóng",
-	"RulesPanel/Rows/Rule1": "· Nhìn ngang · 1 đấu 1 · 2 khung thành",
-	"RulesPanel/Rows/Rule2": "· Trận 60 giây · bằng điểm là hòa",
-	"RulesPanel/Rows/Rule3": "· Bóng qua hết vạch, dưới xà là bàn",
-	"RulesPanel/Rows/Rule4": "· Mỗi bên một Siêu sút (I)",
-	"RulesPanel/Rows/Rule5": "· Không phạm lỗi · không tính Elo",
-	"RulesPanel/Rows/Rule6": "· Sút hụt liên tiếp thì chậm lại",
+	"Cards/Npc1v1Card/Rows/Head/Title": "Đấu với máy",
+	"Cards/Npc1v1Card/Rows/Line1": "Máy phản ứng chậm, hay sút hụt",
+	"%Npc1v1": "Đá ngay · máy Dễ",
+	"%Line1": "Sắp có cho bóng đá",
+	"%FirstShot": "Thử một cú sút",
+	"Cards/TutorialCard/Row/Line1": "2 chương · 8 bài ngắn",
 }
 ## The controls: each row's keys and what they do.
 const HOW_TO_ROWS := {
@@ -46,7 +33,6 @@ const RESULT_ROWS := {"Points": "Bàn thắng", "OwnGoals": "Phản lưới", "S
 
 func run_tests() -> void:
 	await _test_mode_menu()
-	await _test_difficulty()
 	await _test_how_to()
 	await _test_result()
 	await _test_tutorial_menu()
@@ -123,52 +109,31 @@ func _check_backdrop(screen: Control) -> void:
 
 func _test_mode_menu() -> void:
 	var menu := await _open("football_mode_menu", false) as FootballModeMenu
-	menu.set_online_enabled(false)
-	await ticks(1)
-	_check_screen(menu, MODE_TEXT, "Kiểu đấu")
+	_check_screen(menu, MODE_TEXT, "Vào trận")
 	_check_backdrop(menu)
-	check((menu.get_node("%Friend1v1") as Button).disabled and (menu.get_node("%Friend1v1Soon") as Control).visible,
-			"Bạn bè 1v1 is locked as Sắp có")
+	menu.set_online_enabled(true, 3, true)
+	check((menu.get_node("%Friend1v1") as Button).disabled and not (menu.get_node("%Matches") as Control).visible
+			and (menu.get_node("%Line1") as Label).text == "Sắp có cho bóng đá", "Football is not played with people yet, even in a full room")
 	var chosen := record(menu.mode_chosen)
-	var now := record(menu.play_now_chosen)
 	var shot := record(menu.first_shot_chosen)
 	var lessons := record(menu.tutorial_chosen)
 	menu.focus_default()
-	check(_focused() == menu.get_node("%PlayNow"), "Đá ngay has the focus")
-	await _click(menu.get_node("%PlayNow"))
-	check(now.size() == 1 and chosen.is_empty(), "Đá ngay is chosen by a click")
-	await _click(menu.get_node("Npc1v1Card/Rows/Line1"))
-	check(now.size() == 2 and chosen.is_empty(), "A tap on the card is Đá ngay too")
+	check(_focused() == menu.get_node("%Npc1v1"), "Đá ngay has the focus")
+	await _click(menu.get_node("%Hard"))
+	check(menu.level() == &"hard" and chosen.is_empty(), "Khó is picked, and nothing starts yet")
+	_check_screen(menu, {"%Npc1v1": "Đá ngay · máy Khó", "Cards/Npc1v1Card/Rows/Line1": "Phản ứng nhanh, hay đánh đầu, móc bóng"}, "Vào trận at Khó")
 	await _click(menu.get_node("%Npc1v1"))
-	check(chosen.size() == 1 and chosen[0][0] == &"npc_1v1" and now.size() == 2, "Chọn độ khó keeps the way through the levels")
+	check_eq(chosen, [[&"npc_1v1"]], "Đá ngay is chosen by a click")
 	await _click(menu.get_node("%FirstShot"))
 	check(shot.size() == 1 and lessons.is_empty(), "Thử một cú sút is chosen by a click, and is not Học chơi")
 	await _click(menu.get_node("%Tutorial"))
 	check(shot.size() == 1 and lessons.size() == 1, "Học chơi still opens the lessons")
-	menu.show_offer()
-	await ticks(1)
-	_check_screen(menu, {"Offer/Center/Card/Rows/Title": "Lần đầu chơi bóng đá?", "%OfferYes": "Thử một cú sút"}, "Câu hỏi lần đầu")
-	await _click(menu.get_node("%OfferYes"))
-	check(shot.size() == 2 and lessons.size() == 1, "The first-time card offers Thử một cú sút")
 	await _close(menu)
-
-
-func _test_difficulty() -> void:
-	var page := await _open("football_difficulty", false) as VersusDifficulty
-	_check_screen(page, DIFFICULTY_TEXT, "Độ khó")
-	_check_backdrop(page)
-	var chosen := record(page.difficulty_chosen)
-	await _click(page.get_node("%Hard"))
-	await _click(page.get_node("%Start"))
-	check(chosen.size() == 1 and chosen[0][0] == &"hard", "Khó then Bắt đầu trận chooses it")
-	await _close(page)
 
 
 func _test_how_to() -> void:
 	var page := await _open("football_how_to", false) as VersusHowTo
-	page.setup(true)
-	await ticks(1)
-	var copy := {}
+	var copy := {"Panel/Rows/Rules": "Trận 60 giây, bằng điểm là hòa · Bóng qua hết vạch, dưới xà là bàn · Mỗi bên một Siêu sút · Sút hụt liên tiếp thì chậm lại"}
 	for row: String in HOW_TO_ROWS:
 		copy[row + "/Row/Name"] = HOW_TO_ROWS[row][1]
 	_check_screen(page, copy, "Cách chơi")
@@ -190,7 +155,7 @@ func _test_result() -> void:
 			"opponent": "Minh Anh", "rated": false})
 	await ticks(1)
 	var copy := {"Center/Card/Columns/Left/ScoreRow/Heading": "Thắng!", "Center/Card/Columns/Left/ScoreRow/RedChip": "XANH",
-			"Center/Card/Columns/Left/ScoreRow/GreenChip": "TRẮNG", "Center/Card/Columns/Left/Unrated": "Đấu máy không tính Elo"}
+			"Center/Card/Columns/Left/ScoreRow/GreenChip": "TRẮNG", "Center/Card/Columns/Left/Unrated": ""}
 	for row: String in RESULT_ROWS:
 		copy["Center/Card/Columns/Left/Table/TableRows/%s/Cells/Name" % row] = RESULT_ROWS[row]
 	_check_screen(result, copy, "Kết quả")

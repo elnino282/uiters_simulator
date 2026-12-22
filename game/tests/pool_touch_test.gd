@@ -76,14 +76,12 @@ func _test_input_map() -> void:
 func _test_how_to() -> void:
 	var page := (load(HOW_TO_SCENE) as PackedScene).instantiate() as VersusHowTo
 	root.add_child(page)
-	page.setup(true)
 	page.set_touch_enabled(true)
 	await ticks(2)
 	check(page.android_enabled, "The pool controls page has touch controls")
 	check_eq(page.layout_kind, VersusHowTo.LayoutKind.POOL, "It draws the pool layout")
 	check((page.get_node("%AndroidColumns") as Control).visible and not (page.get_node("Panel/Rows/Columns") as Control).visible,
 			"A touch screen sees the touch rows, not the keys")
-	check((page.get_node("%Start") as Control).visible, "Đã hiểu, vào trận shows on touch")
 	check(page.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null, "The small diagram is there")
 	for row: String in ["Left/Move", "Left/Down", "Left/Pause", "Right/ThrowJump", "Right/StealDash", "Right/Super"]:
 		var label := page.get_node("%AndroidColumns").get_node(row) as Label

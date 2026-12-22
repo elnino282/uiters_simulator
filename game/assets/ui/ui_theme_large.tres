@@ -1,0 +1,6 @@
+[gd_resource type="Theme" format=3]
+
+[resource]
+default_font_size = 12
+UiSmall/base_type = &"Control"
+UiSmall/font_sizes/font_size = 11

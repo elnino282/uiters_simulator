@@ -1,26 +1,36 @@
 class_name GameFeel
 extends Control
-## Shared "game feel" of the pool, table-tennis and classroom screens: one entry point, play(tier, at), with four
-## tiers whose numbers live in GameFeelParams (game/data/minigames/shared/game_feel.tres).
+## Shared "game feel" of the minigames: one entry point, play(tier, at), with four tiers whose numbers live in
+## GameFeelParams (game/data/minigames/shared/game_feel.tres), and the end of a match, finish(outcome).
 ## - SMALL: a short sound at a random pitch (±5%) and a few sparks; no hit-stop, no shake.
 ## - MEDIUM: a hit-stop of a few frames, trauma, a "+N" that rises and fades, a burst of sparks and a chime whose
 ##   pitch climbs a semitone for each success in a row (at most `streak_steps`; miss() starts it again).
-## - BIG: a longer hit-stop (never more than MAX_HIT_STOP_FRAMES), more trauma, confetti, Celebration's banner
-##   (skippable by a tap or a click) and a win jingle, with the Music bus ducked while it plays.
+## - BIG: a longer hit-stop (never more than MAX_HIT_STOP_FRAMES), more trauma, confetti and a win jingle, with the Music
+##   bus ducked while it plays.
 ## - LOSS: no shake, no hit-stop: a soft sound and a short kind line.
+## The end of a match (PX-43) is the same on every screen and lasts `end_seconds`, then ResultSlide.SECONDS for the
+## result: a win holds the picture for BIG's hit-stop, its word lands (WIN_WORD), and with it come the shake, the confetti,
+## the jingle and a short vibration; a loss is the LOSS tier; an EVEN end (a draw, a round without a rival, a watcher)
+## lands its own word softly. An extra line may stand under it (CLOSE_LINE for a close match). A new key, click or tap
+## skips it at once, whatever it had left. The screen shows its result once holds_result() is false; the result page that
+## then takes the screen's place under the same parent slides up (ResultSlide), so neither the wirings nor the result
+## scenes know of it.
 ## The screen shake is a trauma model: trauma 0…1 decays `trauma_decay` a second and moves `shake_target` by
 ## max_offset * trauma² * smooth noise (FastNoiseLite), leaning toward the hit's direction when one is given.
 ## The hit-stop freezes only visuals: this node's sparks, confetti and pop-ups, and whatever the screen draws while
 ## is_frozen() says so. It never touches Engine.time_scale, the match's step or the network: a screen keeps stepping
 ## its match and sending under it. With `reduced_motion` (Cài đặt, "Giảm chuyển động (mọi môn)") there is no shake
-## and no hit-stop and the bursts are halved; sounds, pop-ups and the banner stay. With `calm` (a pool shot being
-## aimed) nothing shakes. Particles are CPUParticles2D nodes made once and reused (Compatibility renderer); nothing
-## flashes. A view only: the screen tells it what happened and it never decides whether something succeeded.
+## and no hit-stop, the bursts are halved, the end's word stands still at once, nothing vibrates for it and the result
+## does not slide; sounds and pop-ups stay. With `calm` (a pool shot being aimed) nothing shakes. Particles are
+## CPUParticles2D nodes made once and reused (Compatibility renderer); nothing flashes. A view only: the screen tells it
+## what happened and it never decides whether something succeeded.
 
 ## The hit-stop began (true) or ended (false).
 signal freeze_changed(frozen: bool)
 
 enum Tier { SMALL, MEDIUM, BIG, LOSS }
+## How a match ended for the player. EVEN: neither won nor lost (a draw, a round without a rival, somebody else's match).
+enum Outcome { WIN, LOSS, EVEN }
 
 const PARAMS: GameFeelParams = preload("res://data/minigames/shared/game_feel.tres")
 ## The longest hit-stop, in frames at 60 fps, whatever the parameters say.
@@ -36,7 +46,20 @@ const COLOURS: Array[Color] = [Color("c46c56"), Color("e5ac69"), Color("a4bb72")
 const POINTS_COLOUR := Color("a4bb72")
 const LINE_COLOUR := Color("eee5cf")
 const POPUP_FONT := &"MinigamePopup"
-const WIN_TITLE := "CHIẾN THẮNG!"
+const WORD_COLOUR := Color("e5ac69")
+const WIN_WORD := "THẮNG"
+const DRAW_WORD := "HÒA"
+## A match somebody else played (the player watched it).
+const OVER_WORD := "HẾT TRẬN"
+## The extra line of a match decided by one point or in overtime.
+const CLOSE_LINE := "Sát nút!"
+## The end's word is the pixel font at this whole-number scale; it lands from LAND_SCALE steps bigger. The line stands
+## LINE_GAP pixels under its box (less than 0: the box of capital letters is empty at the bottom).
+const WORD_SCALE := 4
+const LAND_SCALE := 3
+const LINE_SCALE := 2
+const LINE_GAP := -12.0
+const WORD_MARGIN := 8.0
 
 var params: GameFeelParams = PARAMS
 ## Less motion: no shake and no hit-stop, half the particles.
@@ -53,10 +76,12 @@ var trauma: float = 0.0
 var streak: int = 0
 ## Pop-ups and confetti stay below this line (the bottom of the screen's HUD strip).
 var hud_bottom: float = 0.0
+## The middle of the end's word, as a share of the screen's height: where the screen has nothing to read.
+var word_height: float = 0.4
 ## The shake's offset and turn this frame (whole pixels).
 var offset := Vector2.ZERO
 var tilt: float = 0.0
-## What the last play() did: {tier, hit_stop_frames, trauma, particles, pitch, popup, banner, sound}.
+## What the last play() did: {tier, hit_stop_frames, trauma, particles, pitch, popup, sound}.
 var last: Dictionary = {}
 var shake_target: CanvasItem
 var _home := Vector2.ZERO
@@ -77,7 +102,22 @@ var _jingle_left: float = 0.0
 ## The Music bus's volume before the duck and while ducked; NAN when not ducked.
 var _duck_from: float = NAN
 var _duck_to: float = NAN
-var _banner: Celebration
+## The end on show: {outcome, word, line}, or empty. It stays after the sequence is over, until the result replaces the
+## screen.
+var _end: Dictionary = {}
+## Seconds since finish(), or -1 when no sequence runs; when its word lands, and whether it has.
+var _end_age: float = -1.0
+var _land_at: float = 0.0
+var _landed: bool = false
+var _skippable: bool = true
+## The result that comes next slides up (not after a skip, nor with less motion).
+var _slides: bool = false
+## Where the next result appears (the screen's own parent), while finish() waits for it.
+var _host: Node
+## This device's settings (follow), read again before each vibration.
+var _settings: LocalSettings
+## Milliseconds of the last vibration that was asked for (0: none).
+var vibrated: int = 0
 var _rng := RandomNumberGenerator.new()
 ## The target is moved off its place now (so it is put back once, and left alone while nothing shakes).
 var _moved: bool = false
@@ -129,10 +169,6 @@ func _ready() -> void:
 		for stream: AudioStream in [params.tap, params.chime, params.jingle, params.soft]:
 			if stream != null and not AudioServer.is_stream_registered_as_sample(stream):
 				AudioServer.register_stream_as_sample(stream)
-	_banner = Celebration.new()
-	_banner.name = "Banner"
-	add_child(_banner)
-	_banner.skipped.connect(_stop_jingle)
 
 
 func _emitter(ramp: Gradient) -> CPUParticles2D:
@@ -153,6 +189,20 @@ func _exit_tree() -> void:
 	_unduck()
 
 
+## Takes what Cài đặt says before a match: less motion, and (read when it is time) whether the phone may vibrate.
+func follow(settings: LocalSettings) -> void:
+	_settings = settings
+	reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+
+
+## A short vibration on a phone (touch play only; a computer never buzzes), unless Cài đặt turns it off.
+func vibrate(milliseconds: int) -> void:
+	vibrated = 0
+	if TouchSettings.is_enabled(_settings) and SettingsPage.vibrates(_settings):
+		vibrated = milliseconds
+		Input.vibrate_handheld(milliseconds)
+
+
 ## The shake moves `target` (a Node2D or a Control) from where it stands now.
 func bind(target: CanvasItem) -> void:
 	_restore_target()
@@ -165,10 +215,10 @@ func bind(target: CanvasItem) -> void:
 ## The feedback of `tier` at `at` (this node's coordinates: the screen's), `points` for MEDIUM's "+N" (0: none).
 ## `options`: "direction" (Vector2, the hit's way: the shake leans to it), "sound" (false: the screen plays its own),
 ## "shake" and "hit_stop" (false: none for this event), "burst" (false: no particles), "rally" (strokes of the rally:
-## fewer particles), "title" and "line" (BIG's banner; LOSS's line). Returns what it did (also kept in `last`).
+## fewer particles), "line" (LOSS's line). Returns what it did (also kept in `last`).
 func play(tier: Tier, at: Vector2, points: int = 0, options: Dictionary = {}) -> Dictionary:
 	var result := {"tier": tier, "hit_stop_frames": 0, "trauma": 0.0, "particles": 0, "pitch": 1.0, "popup": "",
-			"banner": false, "sound": null}
+			"sound": null}
 	match tier:
 		Tier.SMALL:
 			result.pitch = 1.0 + _rng.randf_range(-params.pitch_jitter, params.pitch_jitter)
@@ -193,13 +243,93 @@ func play(tier: Tier, at: Vector2, points: int = 0, options: Dictionary = {}) ->
 		result.popup = str(options.get("line", lines[_rng.randi() % lines.size()] if not lines.is_empty() else ""))
 		if not result.popup.is_empty():
 			_popup(result.popup, spawn, params.line_seconds, LINE_COLOUR)
-	if tier == Tier.BIG:
-		_banner.announce(str(options.get("title", WIN_TITLE)), str(options.get("line", "")), params.banner_seconds)
-		result.banner = true
 	if bool(options.get("sound", true)):
 		result.sound = _sound(tier, result.pitch)
 	last = result
 	return result
+
+
+## The end of a match, once: the sequence the class comment tells. `options`: "word" (instead of WIN_WORD or, for an EVEN
+## end, OVER_WORD; a loss has none, its kind line speaks), "line" (the extra line, CLOSE_LINE for a close match) and
+## "skippable" (false: a card is open over the screen, whose clicks are its own). Returns the frames it holds the picture.
+func finish(outcome: Outcome, options: Dictionary = {}) -> int:
+	stop()
+	var word: String = options.get("word", WIN_WORD if outcome == Outcome.WIN else OVER_WORD)
+	_end = {"outcome": outcome, "word": "" if outcome == Outcome.LOSS else word, "line": str(options.get("line", ""))}
+	_end_age = 0.0
+	_landed = false
+	_skippable = bool(options.get("skippable", true))
+	_slides = not reduced_motion
+	var frames := 0 if outcome == Outcome.LOSS else hit_stop(params.hit_stop_frames[Tier.BIG])
+	_land_at = 0.0 if reduced_motion or outcome == Outcome.LOSS else frames / FPS + params.land_seconds
+	_watch_host()
+	_advance_end(0.0)
+	queue_redraw()
+	return frames
+
+
+## The word is down: what comes with it.
+func _land() -> void:
+	_landed = true
+	var middle := Vector2(size.x / 2.0, size.y * word_height)
+	match _end.outcome:
+		Outcome.WIN:
+			play(Tier.BIG, middle, 0, {"hit_stop": false})
+		Outcome.LOSS:
+			play(Tier.LOSS, middle)
+		Outcome.EVEN:
+			play(Tier.LOSS, middle, 0, {"line": ""})
+	if not reduced_motion:
+		vibrate(params.vibration_ms)
+
+
+func _advance_end(delta: float) -> void:
+	if _end_age < 0.0:
+		return
+	_end_age += delta
+	if not _landed and _end_age >= _land_at:
+		_land()
+	if _end_age >= params.end_seconds:
+		_end_age = -1.0
+		_stop_jingle()
+
+
+## Ends the sequence now: no word, sound, shake or confetti any more, and the result comes without its slide.
+func skip() -> void:
+	if _end_age < 0.0:
+		return
+	_quiet()
+	_slides = false
+
+
+func _input(event: InputEvent) -> void:
+	if _end_age < 0.0 or not _skippable or not is_visible_in_tree() or not ResultSlide.is_press(event):
+		return
+	if event is InputEventKey and get_viewport().gui_get_focus_owner() is LineEdit:
+		return  # typing in the room's chat
+	get_viewport().set_input_as_handled()
+	skip()
+
+
+## The result takes the screen's place under the screen's parent: wait for it there.
+func _watch_host() -> void:
+	var page := get_parent()
+	_host = page.get_parent() if page != null else null
+	if _host != null:
+		_host.child_entered_tree.connect(_on_next_page)
+
+
+func _unwatch_host() -> void:
+	if is_instance_valid(_host) and _host.child_entered_tree.is_connected(_on_next_page):
+		_host.child_entered_tree.disconnect(_on_next_page)
+	_host = null
+
+
+func _on_next_page(page: Node) -> void:
+	if not (page.has_method(&"show_result") or page.has_method(&"show_summary")):
+		return
+	_unwatch_host()
+	ResultSlide.attach(page, ResultSlide.cards_of(page), _slides)
 
 
 ## A miss: the next success's chime starts at its own pitch again.
@@ -235,14 +365,35 @@ func add_trauma(amount: float, direction: Vector2 = Vector2.ZERO) -> float:
 	return trauma - before
 
 
-## Whether the screen should wait before its result: the banner is up or the jingle still plays (a tap on the banner
-## ends both waits).
+## Whether the screen should wait before its result: the end's sequence runs or a jingle still plays.
 func holds_result() -> bool:
-	return _banner.visible or _jingle_left > 0.0
+	return _end_age >= 0.0 or _jingle_left > 0.0
 
 
-## Everything stops at once (a new match, the screen going idle): no shake, freeze, pop-up, particle, banner or duck.
+## Whether the result that comes now slides up: the sequence was played, not skipped, and motion is not reduced.
+func slides() -> bool:
+	return _slides
+
+
+## The word and the line on show ("" for none): what tests read.
+func end_word() -> String:
+	return str(_end.get("word", ""))
+
+
+func end_line() -> String:
+	return str(_end.get("line", ""))
+
+
+## Everything stops at once (a new match, the screen going idle): no shake, freeze, pop-up, particle, word or duck, and
+## no result is waited for.
 func stop() -> void:
+	_quiet()
+	_unwatch_host()
+
+
+func _quiet() -> void:
+	_end = {}
+	_end_age = -1.0
 	trauma = 0.0
 	streak = 0
 	_lean = Vector2.ZERO
@@ -252,8 +403,6 @@ func stop() -> void:
 		_set_frozen(false)
 	for node: CPUParticles2D in _sparks + [_confetti]:
 		node.emitting = false
-	if _banner.visible:
-		_banner.skip()
 	for player in _players:
 		player.stop()
 	_stop_jingle()
@@ -277,9 +426,15 @@ func particle_count(tier: Tier, rally: int = 0) -> int:
 	return count
 
 
-## The longest a screen's result waits after a BIG for its jingle (holds_result), in frames at 60 fps.
+## How long a screen's result waits for the end's sequence (holds_result), in frames at 60 fps.
 static func hold_frames() -> int:
-	return ceili(PARAMS.jingle.get_length() * FPS) if PARAMS.jingle != null else ceili(PARAMS.banner_seconds * FPS)
+	return roundi(PARAMS.end_seconds * FPS)
+
+
+## Whether a rally match (badminton, table tennis) that ended `won` to `lost` was close: one point apart, or past the
+## score where both could have won with the next point. One that ended before `points_to_win` (somebody left) was not.
+static func close_rally(won: int, lost: int, points_to_win: int) -> bool:
+	return won >= points_to_win and (won - lost == 1 or lost >= points_to_win - 1)
 
 
 static func capped_frames(frames: int) -> int:
@@ -313,7 +468,8 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-## Time goes by: the hit-stop runs out, trauma decays and shakes the target, pop-ups rise, the jingle ends.
+## Time goes by: the hit-stop runs out, trauma decays and shakes the target, pop-ups rise, the jingle ends and the end's
+## sequence goes on.
 func advance(delta: float) -> void:
 	if is_frozen():
 		_freeze_left -= delta
@@ -345,10 +501,12 @@ func advance(delta: float) -> void:
 		_jingle_left -= delta
 		if _jingle_left <= 0.0:
 			_unduck()
+	_advance_end(delta)
 	queue_redraw()
 
 
 func _draw() -> void:
+	_draw_end()
 	if _popups.is_empty():
 		return
 	var font := get_theme_font(&"font", POPUP_FONT)
@@ -362,6 +520,30 @@ func _draw() -> void:
 		var base := ((popup.at as Vector2) + Vector2(-width / 2.0, -rise)).round()
 		var colour: Color = popup.colour
 		OutlineLabel.draw_outlined(self, font, base, popup.text, font_size, Color(colour, fade))
+
+
+## The end's word at a whole-number scale, a step smaller every moment until it is down (LAND_SCALE), and the extra line
+## under it once it is.
+func _draw_end() -> void:
+	if _end.is_empty():
+		return
+	var font := get_theme_font(&"font", POPUP_FONT)
+	var font_size := get_theme_font_size(&"font_size", POPUP_FONT)
+	var middle := Vector2(size.x / 2.0, size.y * word_height)
+	var word: String = _end.word
+	var under := middle.y
+	if not word.is_empty() and (_landed or not is_frozen()):
+		var left := 0.0 if _landed or params.land_seconds <= 0.0 else clampf((_land_at - _end_age) / params.land_seconds, 0.0, 1.0)
+		var fits := maxi(floori((size.x - 2.0 * WORD_MARGIN) / OutlineLabel.chunky_size(font, word, font_size, 1).x), 1)
+		var scale_now := mini(WORD_SCALE + ceili(left * LAND_SCALE), fits)
+		var box := OutlineLabel.chunky_size(font, word, font_size, scale_now)
+		OutlineLabel.draw_chunky(self, font, middle - box / 2.0, word, font_size, scale_now,
+				WORD_COLOUR if _end.outcome == Outcome.WIN else LINE_COLOUR)
+		under += box.y / 2.0
+	if _landed and not str(_end.line).is_empty():
+		var box := OutlineLabel.chunky_size(font, _end.line, font_size, LINE_SCALE)
+		OutlineLabel.draw_chunky(self, font, Vector2(middle.x - box.x / 2.0, under + LINE_GAP), _end.line, font_size, LINE_SCALE,
+				LINE_COLOUR)
 
 
 func _set_frozen(frozen: bool) -> void:

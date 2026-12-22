@@ -106,7 +106,6 @@ func _test_versus_touch() -> void:
 func _test_how_to_android() -> void:
 	var page := (load(HOW_TO_SCENE) as PackedScene).instantiate() as VersusHowTo
 	root.add_child(page)
-	page.setup(true)
 	await ticks(1)
 	check(not page.has_node("%AndroidTab"), "FootballHowTo has no PC/Android tabs")
 	page.set_touch_enabled(true)

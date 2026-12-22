@@ -6,7 +6,8 @@ extends RefCounted
 ## ServerScores.round_recorded (a minigame round), ServerMatches.match_saved (an online match),
 ## ServerClassroom.lesson_saved (a lesson), ServerProgress.progress_changed (the first quest, a first visit), and the
 ## room entry (on_room_ready: what the saved progress already holds, last week's Thủ khoa, the return after days away).
-## After each award the player gets its state (`send`), with what was just gained for the "+N ĐRL" toast.
+## After each award the player gets its state (`send`), with what was just gained and from which sources, for the
+## "+N ĐRL · điểm danh" toast.
 ## The rules (points, caps, friend bonus, years) are DrlRules'.
 ## Milestones (G12b, PD-076): before each send the server gives every item of the milestones the total has reached
 ## (ServerProgress.grant never gives one twice) and says which were new, whether a school year started, and whether the
@@ -33,6 +34,8 @@ var multiplier: Callable
 var milestones: DrlMilestoneList = preload("res://data/progression/drl_milestones.tres")
 ## peer → ĐRL gained since the last send.
 var _gained: Dictionary[int, int] = {}
+## peer → the sources (DrlRules) of that gain, in the order they came.
+var _reasons: Dictionary[int, Array] = {}
 ## peer → the badge of the last send (a year that starts is told once).
 var _badge: Dictionary[int, int] = {}
 
@@ -56,10 +59,15 @@ func add(peer_id: int, source: String, ref: String, amount: int) -> int:
 	if not accounts.add_drl_event(login.account_of(peer_id), source, ref, amount, DailyRules.day_of(now), now):
 		return 0
 	_gained[peer_id] = _gained.get(peer_id, 0) + amount
+	var reasons: Array = _reasons.get_or_add(peer_id, [])
+	if not reasons.has(source):
+		reasons.append(source)
 	return amount
 
 
-## {drl, year, badge, graduated, next_year_at, today_drl, today_cap, minigame_today, minigame_cap, gained} of an account.
+## {drl, year, badge, graduated, next_year_at, next_milestone, next_label, today_drl, today_cap, minigame_today,
+## minigame_cap, gained, reasons, card_stamps, awards, week_checkins, mssv, cohort} of an account. `week_checkins` is for
+## clients from before the check-in card (they speak the same protocol version).
 func state(player_id: int, now: int) -> Dictionary:
 	var drl := accounts.drl_total(player_id)
 	var day := DailyRules.day_of(now)
@@ -69,7 +77,9 @@ func state(player_id: int, now: int) -> Dictionary:
 			"next_milestone": next.drl if next != null else -1, "next_label": next.label if next != null else "",
 			"today_drl": accounts.drl_on_day(player_id, day), "today_cap": DrlRules.DAY_TARGET,
 			"minigame_today": accounts.drl_on_day(player_id, day, [DrlRules.MINIGAME]),
-			"minigame_cap": DrlRules.MINIGAME_DAY_CAP, "gained": 0, "week_checkins": week_checkins(player_id, now)}
+			"minigame_cap": DrlRules.MINIGAME_DAY_CAP, "gained": 0, "reasons": [],
+			"card_stamps": card_stamps(player_id, day), "awards": awards(player_id, day),
+			"week_checkins": week_checkins(player_id, now)}
 	out.merge(card_of(player_id))
 	return out
 
@@ -81,6 +91,34 @@ func card_of(player_id: int) -> Dictionary:
 	return {"mssv": mssv, "cohort": LoginRules.cohort(mssv, str(row.get("created_at", "")))}
 
 
+## How many awards of each limited source the account has (what is left, DrlTable): today's, and ever for the sources
+## given once.
+func awards(player_id: int, day: int) -> Dictionary:
+	var out := {}
+	for source: String in [DrlRules.CHECKIN, DrlRules.DAILY, DrlRules.DAILY_ALL, DrlRules.CLASS]:
+		out[source] = accounts.drl_count(player_id, source, day, day)
+	for source: String in [DrlRules.QUEST, DrlRules.EXPLORE]:
+		out[source] = accounts.drl_count(player_id, source, 0, day)
+	return out
+
+
+## The stamps on the check-in card on `day`, 0 to CHECKINS_PER_CARD. A card filled that day still shows full: the next
+## check-in starts the new one.
+func card_stamps(player_id: int, day: int) -> int:
+	var open := _open_stamps(player_id, day)
+	if open == 0 and accounts.drl_count(player_id, DrlRules.CHECKIN_CARD, day, day) > 0:
+		return DrlRules.CHECKINS_PER_CARD
+	return mini(open, DrlRules.CHECKINS_PER_CARD)
+
+
+## The check-ins no card has paid for yet, from the ledger alone: every one since the cards began, less those of the
+## full cards. No date takes one away.
+func _open_stamps(player_id: int, day: int) -> int:
+	var since := SeasonRules.day_number(DrlRules.CARDS_SINCE)
+	return maxi(0, accounts.drl_count(player_id, DrlRules.CHECKIN, since, day)
+			- DrlRules.CHECKINS_PER_CARD * accounts.drl_count(player_id, DrlRules.CHECKIN_CARD, since, day))
+
+
 ## The days of this week (0 Monday … 6 Sunday, Vietnam time) the player checked in at the gate.
 func week_checkins(player_id: int, now: int) -> Array[int]:
 	var monday := DailyRules.day_of(ServerScores.week_start(now))
@@ -90,18 +128,18 @@ func week_checkins(player_id: int, now: int) -> Array[int]:
 	return out
 
 
-## The peer swiped its card at the gate (G12c): the first swipe of a day is the day's check-in (+3), and the fifth
-## check-in of a week (Monday to Sunday) gives the week's bonus (+15) once.
+## The peer swiped its card at the gate (G12c): the first swipe of a day is the day's check-in (+3) and a stamp on its
+## card; the stamp that fills the card gives the card's bonus (+15).
 func on_checkin(peer_id: int) -> void:
 	if not login.is_logged_in(peer_id):
 		return
-	var now := int(clock.call())
+	var day := DailyRules.day_of(int(clock.call()))
 	var player := login.account_of(peer_id)
-	if add(peer_id, DrlRules.CHECKIN, str(DailyRules.day_of(now)), DrlRules.POINTS[DrlRules.CHECKIN]) == 0:
+	if add(peer_id, DrlRules.CHECKIN, str(day), DrlRules.POINTS[DrlRules.CHECKIN]) == 0:
 		return
-	var week := ServerScores.week_start(now)
-	if week_checkins(player, now).size() >= DrlRules.CHECKINS_PER_WEEK:
-		add(peer_id, DrlRules.CHECKIN_WEEK, str(week), DrlRules.POINTS[DrlRules.CHECKIN_WEEK])
+	if _open_stamps(player, day) >= DrlRules.CHECKINS_PER_CARD:
+		add(peer_id, DrlRules.CHECKIN_CARD, "card:%d" % (accounts.drl_count(player, DrlRules.CHECKIN_CARD, 0, day) + 1),
+				DrlRules.POINTS[DrlRules.CHECKIN_CARD])
 	send(peer_id)
 
 
@@ -125,6 +163,7 @@ func send(peer_id: int) -> void:
 		progress.send_progress(peer_id)
 	var out := state(player, int(clock.call()))
 	out.gained = _gained.get(peer_id, 0)
+	out.reasons = _reasons.get(peer_id, [])
 	out.items = new_items
 	out.milestones = labels
 	var before: int = _badge.get(peer_id, 0)
@@ -134,6 +173,7 @@ func send(peer_id: int) -> void:
 	out.first = before == 0
 	_badge[peer_id] = int(out.badge)
 	_gained.erase(peer_id)
+	_reasons.erase(peer_id)
 	lobby.send_drl(peer_id, JSON.stringify(out))
 	state_sent.emit(peer_id, out)
 	if out.just_graduated:
@@ -142,6 +182,7 @@ func send(peer_id: int) -> void:
 
 func forget(peer_id: int) -> void:
 	_gained.erase(peer_id)
+	_reasons.erase(peer_id)
 	_badge.erase(peer_id)
 
 

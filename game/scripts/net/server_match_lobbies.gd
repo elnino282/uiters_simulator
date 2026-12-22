@@ -1,6 +1,11 @@
 class_name ServerMatchLobbies
 extends RefCounted
 ## PD-115. The table belongs to the host's room. Only its two peers receive state.
+## A shared link lives as long as its table (PX-26): inviting a friend means leaving the tab, so a private table waits
+## HOLD seconds, and a seat whose player hid the tab or lost the connection is held as long (`away`). The other seat may
+## play the computer meanwhile; the player who returns gets the seat back on any connection of the account. An absent
+## host's table does not keep the court from the others in the room. The link of a table that is gone still says whose it
+## was, for REMEMBER seconds, so the friend can be asked again.
 signal match_saved(match_id: int, players: Array, reward_game: String)
 
 const A = NetMatchLobby.Action
@@ -10,6 +15,11 @@ const MODE := "friend_1v1"
 const EXPIRED := "Mã trận không còn hiệu lực"
 const BUSY := "Bạn đang ở một trận khác"
 const WAIT := 300
+## A private table waits this long for its players, counted again when one steps away.
+const HOLD := 600
+## How long, and for how many tables, the link of a table that is gone tells whose it was.
+const REMEMBER := 86400
+const REMEMBER_MAX := 200
 const VOTE := 60
 
 class Table:
@@ -28,6 +38,8 @@ class Table:
 	var names: Array[String] = []
 	var looks: Array[String] = []
 	var ready: Array[bool] = [false, false]
+	## Seats whose player hid the tab, or whose connection dropped (then its peer is 0).
+	var away: Array[bool] = [false, false]
 	var invitations: Dictionary[int, int] = {}
 	var play: PingpongServerMatch
 	var started: int
@@ -39,6 +51,7 @@ var accounts: AccountStore
 var scores: ServerScores
 var room_of: Callable
 var name_of: Callable
+## (account_a, account_b) -> bool
 var blocked: Callable
 var banned: Callable
 var occupied: Callable
@@ -50,6 +63,8 @@ var _limit := RateLimit.new(1.0, 8.0)
 var _invites := RateLimit.new(0.25, 3.0)
 var _tables: Array[Table] = []
 var _codes: Dictionary[String, Table] = {}
+## Codes whose table is gone → {account, game, at}, the oldest first.
+var _gone: Dictionary[String, Dictionary] = {}
 var _by_peer: Dictionary[int, Table] = {}
 var _round := 0
 var _busy: Dictionary[int, bool] = {}
@@ -131,7 +146,9 @@ func request(peer: int, action: int, value: String, target: int, game: String) -
 		_notice(peer, "Máy chủ sắp bảo trì")
 		return
 	if action in [A.CREATE, A.LOCAL, A.RANKED, A.JOIN, A.ACCEPT]:
-		if t != null or occupied.call(peer) or held(account):
+		if t != null and action == A.JOIN and not t.code.is_empty() and RoomRules.normalize_code(value) == t.code:
+			_lobby(t)  # the link of the table it sits at
+		elif t != null or occupied.call(peer) or held(account):
 			_notice(peer, BUSY)
 		elif action in [A.CREATE, A.LOCAL, A.RANKED]:
 			_open(peer, game, value, action)
@@ -142,7 +159,7 @@ func request(peer: int, action: int, value: String, target: int, game: String) -
 		return
 	var seat := t.peers.find(peer)
 	if t.ended:
-		if blocked.call(t.peers[0], t.peers[1]):
+		if blocked.call(t.ids[0], t.ids[1]):
 			_close(t, "Không thể đấu lại")
 		elif action == A.REMATCH:
 			t.ready[seat] = true
@@ -156,6 +173,10 @@ func request(peer: int, action: int, value: String, target: int, game: String) -
 		return
 	if action == A.READY:
 		t.ready[seat] = target == 1
+	elif action == A.AWAY:
+		if t.local:
+			return
+		_step_away(t, seat, target == 1)
 	elif seat != 0:
 		return
 	elif t.local and action != A.START:
@@ -171,9 +192,9 @@ func request(peer: int, action: int, value: String, target: int, game: String) -
 		_rotate(t)
 	elif action == A.ROTATE:
 		_rotate(t)
-	elif action == A.START and t.peers.size() == 2 and t.ready[1] and (t.ready[0] or not t.local):
+	elif action == A.START and t.peers.size() == 2 and t.ready[1] and not t.away[1] and (t.ready[0] or not t.local):
 		# In a private game the host's Bắt đầu is also its Sẵn sàng.
-		if blocked.call(peer, t.peers[1]):
+		if blocked.call(t.ids[0], t.ids[1]):
 			_close(t, EXPIRED)
 		else:
 			_start(t, 0)
@@ -191,9 +212,10 @@ func held(account: int) -> bool:
 	return false
 
 
+## The table that has the court; one waiting for an absent host leaves it to the others.
 func at(game: String, room: String, court: String) -> Table:
 	for t in _tables:
-		if t.room == room and t.court == court and t.game == game:
+		if t.room == room and t.court == court and t.game == game and not (t.round_id == 0 and t.away[0]):
 			return t
 	return null
 
@@ -221,7 +243,7 @@ func _open(peer: int, game: String, court: String, action: int) -> void:
 		t = null
 	if t != null or court_busy.call(game, room, court):
 		if t != null and local and t.local and t.ranked == ranked and t.round_id == 0 and t.peers.size() == 1 \
-				and not blocked.call(peer, t.peers[0]):
+				and not blocked.call(login.account_of(peer), t.ids[0]):
 			_sit(t, peer)
 		else:
 			_notice(peer, "Sân hoặc bàn này đang bận")
@@ -244,9 +266,14 @@ func _join(peer: int, raw: String, invited: bool) -> void:
 	var code := RoomRules.normalize_code(raw)
 	var t: Table = _codes.get(code)
 	var now := int(clock.call())
-	if t == null or now >= t.expires or (invited and t.invitations.get(peer, 0) <= now):
+	if t != null and now >= t.expires:
+		_close(t, EXPIRED)
+		t = null
+	if t == null and _tell_gone(peer, code):
+		return
+	if t == null or (invited and t.invitations.get(peer, 0) <= now):
 		_notice(peer, EXPIRED)
-	elif blocked.call(peer, t.peers[0]) or login.account_of(peer) in t.ids:
+	elif blocked.call(login.account_of(peer), t.ids[0]) or login.account_of(peer) in t.ids:
 		_notice(peer, "Không thể vào trận này")
 	elif t.peers.size() >= 2:
 		_notice(peer, "Trận đã đủ hai người")
@@ -267,18 +294,49 @@ func _sit(t: Table, peer: int) -> void:
 	_lobby(t)
 
 
-func _lobby(t: Table) -> void:
+## A seat's player hid the tab or lost the connection (`on`), or is back. The first absence starts the HOLD anew.
+func _step_away(t: Table, seat: int, on: bool) -> void:
+	if on and not t.away[seat]:
+		t.expires = int(clock.call()) + HOLD
+	t.away[seat] = on
+
+
+## A link whose table is gone: tells whose it was, unless one of the two blocked the other. False for an unknown code.
+func _tell_gone(peer: int, code: String) -> bool:
+	var gone: Dictionary = _gone.get(code, {})
+	if gone.is_empty() or int(gone.at) + REMEMBER <= int(clock.call()):
+		return false
+	var account := login.account_of(peer)
+	var host := accounts.player(gone.account)
+	if host.is_empty() or account == int(gone.account) or blocked.call(account, gone.account):
+		return false
+	channel.deliver(peer, &"gone", {"name": host.name, "game": gone.game})
+	return true
+
+
+func _remember(t: Table) -> void:
+	if t.code.is_empty():
+		return
+	_gone.erase(t.code)
+	_gone[t.code] = {"account": t.ids[0], "game": t.game, "at": int(clock.call())}
+	if _gone.size() > REMEMBER_MAX:
+		_gone.erase(_gone.keys()[0])
+
+
+## `back`: the peer that got its held seat back, whose client opens the lobby page for it.
+func _lobby(t: Table, back: int = 0) -> void:
 	for seat in t.peers.size():
 		channel.deliver(t.peers[seat], &"lobby", {"game": t.game, "local": t.local, "rated": t.ranked,
 				"seat": seat, "code": t.code, "court": t.court,
-				"names": t.names, "ready": t.ready, "seconds": t.expires - int(clock.call())})
+				"names": t.names, "ready": t.ready, "away": t.away, "resumed": back != 0 and t.peers[seat] == back,
+				"seconds": t.expires - int(clock.call())})
 
 
 func _invite(t: Table, account: int) -> void:
 	var host := t.peers[0]
 	var peer := login.peer_of(account)
 	if not _invites.allow(t.ids[0], RemotePlayer.now()) or peer == 0 or peer == host or banned.call(host) \
-			or blocked.call(host, peer) or str(room_of.call(peer)).is_empty() \
+			or blocked.call(t.ids[0], account) or str(room_of.call(peer)).is_empty() \
 			or int(accounts.friendship(t.ids[0], account).get("status", -1)) != AccountStore.FRIEND_ACCEPTED:
 		_notice(host, "Chưa thể gửi lời mời")
 		return
@@ -333,7 +391,7 @@ func _rotate(t: Table) -> void:
 	_codes.erase(t.code)
 	_codes[code] = t
 	t.code = code
-	t.expires = int(clock.call()) + WAIT
+	t.expires = int(clock.call()) + HOLD
 	t.ready = [false, t.peers.size() == 2]
 
 
@@ -345,6 +403,7 @@ func _start(t: Table, first: int) -> void:
 				return
 	_revoke(t)
 	_codes.erase(t.code)
+	_remember(t)
 	t.code = ""
 	_round += 1
 	t.round_id = _round
@@ -411,7 +470,14 @@ func peer_left(peer: int, dropped: bool) -> void:
 	var t := match_of(peer)
 	if t == null:
 		return
-	if t.ended or (t.round_id == 0 and peer == t.peers[0]):
+	if t.round_id == 0 and dropped and not t.local:
+		_by_peer.erase(peer)
+		var held := t.peers.find(peer)
+		t.peers[held] = 0
+		t.ready[held] = false
+		_step_away(t, held, true)
+		_lobby(t)
+	elif t.ended or (t.round_id == 0 and peer == t.peers[0]):
 		_by_peer.erase(peer)
 		t.peers[t.peers.find(peer)] = 0
 		_close(t, "Đối thủ đã rời bàn")
@@ -434,9 +500,17 @@ func peer_left(peer: int, dropped: bool) -> void:
 func member_ready(peer: int, account: int) -> void:
 	for t in _tables:
 		var seat := t.ids.find(account)
-		if seat >= 0 and t.round_id != 0 and not t.ended and t.peers[seat] == 0:
+		if seat >= 0 and not t.ended and t.peers[seat] == 0:
+			if t.round_id == 0 and t.expires <= int(clock.call()):
+				_close(t, EXPIRED)
+				return
 			t.peers[seat] = peer
 			_by_peer[peer] = t
+			if t.round_id == 0:
+				t.away[seat] = false
+				t.ready[seat] = seat == 1
+				_lobby(t, peer)
+				return
 			if t.pair != null:
 				t.pair.rejoin(peer, account)
 				return
@@ -452,6 +526,7 @@ func _remove_guest(t: Table, reason: String) -> void:
 	t.names.pop_back()
 	t.looks.pop_back()
 	t.ready = [false, false]
+	t.away[1] = false
 	if not reason.is_empty():
 		channel.deliver(guest, &"closed", {"text": reason})
 
@@ -459,6 +534,7 @@ func _remove_guest(t: Table, reason: String) -> void:
 func _close(t: Table, reason: String) -> void:
 	_revoke(t)
 	_codes.erase(t.code)
+	_remember(t)
 	_tables.erase(t)
 	for peer in t.peers:
 		if peer != 0:
@@ -507,7 +583,7 @@ func _save(t: Table, result: Dictionary) -> void:
 		rewards.append({"peer_id": t.peers[i], "account_id": t.ids[i], "won": won})
 	var saved := ServerRatings.save(accounts, t.game, {"mode": MODE, "room": t.room, "court": t.court,
 			"score": result.score, "winner": result.winner, "rated": t.ranked, "players": players}, t.started, now)
-	var rematch: bool = not t.peers.has(0) and not blocked.call(t.peers[0], t.peers[1])
+	var rematch: bool = not t.peers.has(0) and not blocked.call(t.ids[0], t.ids[1])
 	# Only public result fields cross the wire. Never send the room code or account ids.
 	var common := {"winner": result.winner, "score": result.score, "stats": result.stats, "mode": MODE,
 			"saved": saved.id > 0, "rematch": rematch, "paired": true, "rated": t.ranked, "seconds": result.ticks / 60.0}

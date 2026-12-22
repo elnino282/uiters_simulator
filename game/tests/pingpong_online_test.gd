@@ -108,7 +108,7 @@ func _create() -> MatchLobby:
 func _lobby() -> void:
 	var page := await _create()
 	var code: String = page.state.code
-	check(RoomRules.is_private_code(code) and page.state.seconds == 300, "Five minute six-letter code")
+	check(RoomRules.is_private_code(code) and page.state.seconds == ServerMatchLobbies.HOLD, "Ten minute six-letter code (PX-26)")
 	wire.request(A.JOIN, "AAAAAA" if code != "AAAAAA" else "BBBBBB")
 	check(await _wait(func() -> bool: return received.has(&"notice")), "Mistyped code is rejected")
 	_press("Đổi mã")
@@ -239,10 +239,10 @@ func _match() -> void:
 	table.play.game.score = [10, 5]
 	table.play.game.server = 1
 	table.play.remaining = 1
-	check(await _wait(func() -> bool: return flow.screen is BadmintonResult), "Server ends the match")
+	check(await _wait(func() -> bool: return flow.screen is VersusResult), "Server ends the match")
 	check_eq(server.accounts.match_count(), 1, "Exactly one match stored")
 	check(int(server.drl.state(account, int(server.drl.clock.call())).drl) > points, "Host received ĐRL")
-	check_eq((flow.screen as BadmintonResult).saving, VersusResult.Saving.SAVED, "Result confirmed")
+	check_eq(flow.report.saving, GameReport.Saving.SAVED, "Result confirmed")
 	matches._limit.forget(account)
 	(flow.screen.get_node("%Rematch") as Button).pressed.emit()
 	await ticks(8)
@@ -251,7 +251,7 @@ func _match() -> void:
 	check(await _wait(func() -> bool: return flow.is_online_match()), "Two votes restart")
 	check_eq(table.play.game.first_server, 1, "First serve swaps")
 	wire.request(A.LEAVE)
-	check(await _wait(func() -> bool: return flow.screen is BadmintonResult), "Leaving forfeits")
+	check(await _wait(func() -> bool: return flow.screen is VersusResult), "Leaving forfeits")
 	check_eq(server.accounts.match_count(), 2, "Forfeit saved once")
 	flow.close()
 	check(shell.gameplay.modes.is_exploring() and shell.net.room_code == "UIT", "Back on campus")
@@ -367,7 +367,7 @@ func _same_room() -> void:
 	check(inbox.end.reason.is_empty() and inbox.end.score.max() >= 11, "A full game decided by play")
 	check_eq(first.game.score, inbox.end.score, "Both clients agree on final points")
 	check_eq(server.accounts.match_count(), before + 1, "Full game recorded once")
-	check(await _wait(func() -> bool: return flow.screen is BadmintonResult), "Full game result")
+	check(await _wait(func() -> bool: return flow.screen is VersusResult), "Full game result")
 	flow.close()
 	await ticks(5)
 
@@ -407,7 +407,7 @@ func _expiry_and_block() -> void:
 		other.request(A.JOIN, "ZZZZZZ")
 	check(await _wait(func() -> bool: return calls.size() >= 11), "All code requests answered")
 	check(str(calls.back()).contains("quá nhanh"), "Rate limited by account")
-	now[0] += 301
+	now[0] += ServerMatchLobbies.HOLD + 1
 	await ticks(8)
 	check(matches.match_of(host_id) == null and flow.screen is VersusModeMenu, "Expired lobby releases table")
 	flow.close()

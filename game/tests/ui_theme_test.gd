@@ -43,6 +43,8 @@ func run_tests() -> void:
 	_test_focus_rings()
 	_test_tabs()
 	_test_scenes_have_no_overrides()
+	await _test_contrast()
+	await _test_large_text()
 	await _test_layout()
 
 
@@ -100,7 +102,7 @@ func _test_font_and_scale() -> void:
 	check_eq(theme.get_font_size(&"font_size", &"UiTitleLabel"), TITLE_SIZE, "Title size is 22 px logical")
 	check_eq(theme.get_constant(&"line_spacing", &"Label"), 2, "Body line pitch is 18 px")
 	check_eq(theme.get_color(&"font_color", &"Label").to_html(false), "3f3f55", "Body text color")
-	check_eq(theme.get_color(&"font_color", &"UiMetaLabel").to_html(false), "987051", "Secondary text color")
+	check_eq(theme.get_color(&"font_color", &"UiMetaLabel").to_html(false), "674c3b", "Secondary text color")
 	check_eq(theme.get_color(&"font_color", &"UiSpeakerLabel").to_html(false), "222034", "Speaker text color")
 	check_eq(theme.get_color(&"font_color", &"UiInkLabel").to_html(false), "222034", "Ink text color")
 	check_eq(theme.get_constant(&"separation", &"UiHudRows"), 2, "HUD rows keep the 18 px line pitch")
@@ -110,11 +112,12 @@ func _test_font_and_scale() -> void:
 		check_eq(theme.get_constant(&"separation", variation), 8, "Loose gap: " + variation)
 	check_eq(theme.get_constant(&"h_separation", &"UiGridTight"), 4, "Grid column gap")
 	check_eq(theme.get_constant(&"v_separation", &"UiGridTight"), 4, "Grid row gap")
-	# UI-03: the two small steps of the type scale, for any control (base Control, so a Button keeps its own look).
+	# UI-03: the small step of the type scale, for any control (base Control, so a Button keeps its own look).
 	check_eq(theme.get_font_size(&"font_size", &"UiSmall"), 9, "UiSmall is 9 px")
-	check_eq(theme.get_font_size(&"font_size", &"UiTiny"), 8, "UiTiny is 8 px")
-	check(theme.get_type_variation_base(&"UiSmall") == &"Control" and theme.get_type_variation_base(&"UiTiny") == &"Control",
-			"UiSmall and UiTiny are variations of Control")
+	for type in theme.get_type_list():
+		if theme.has_font_size(&"font_size", type):
+			check(theme.get_font_size(&"font_size", type) >= 9, "No text under 9 px: %s (PX-13)" % type)
+	check(theme.get_type_variation_base(&"UiSmall") == &"Control", "UiSmall is a variation of Control")
 	check_eq(theme.get_font_size(&"font_size", &"EmoteSlot"), 16, "The chat's emoji slots are 16 px")
 
 
@@ -201,6 +204,83 @@ func _test_tabs() -> void:
 func _test_scenes_have_no_overrides() -> void:
 	for path in UI_SCENES:
 		check(not FileAccess.get_file_as_string(path).contains("theme_override"), "No theme overrides in " + path)
+
+
+## PX-13: in every screen of the UI and the minigames, text reads at 4.5:1 or better on the box it stands on. Light text
+## without a box stands on the game's picture or a dark cover and is left out, as is the printed student card.
+func _test_contrast() -> void:
+	# These take their colour from the script when they have something to say (light on the ink of their box).
+	var coloured_later: Array[StringName] = [&"Phase", &"Turn"]
+	var low := PackedStringArray()
+	var measured := 0
+	for path in _scenes("res://scenes/ui") + _scenes("res://scenes/minigames"):
+		var screen := (load(path) as PackedScene).instantiate()
+		root.add_child(screen)
+		await process_frame
+		for node in screen.find_children("*", "Label", true, false):
+			var label := node as Label
+			var colour := label.get_theme_color(&"font_color")
+			var behind := ContrastSupport.background(label)
+			if label.get_parent() is StudentCard or label.name in coloured_later \
+					or (behind.is_equal_approx(ContrastSupport.PAPER) and colour.get_luminance() > 0.5):
+				continue
+			measured += 1
+			if ContrastSupport.ratio(colour, behind) < ContrastSupport.MIN_RATIO:
+				low.append("%s %s: %s on %s" % [path.get_file(), screen.get_path_to(label), colour.to_html(false), behind.to_html(false)])
+		screen.queue_free()
+		await process_frame
+	check(measured > 500, "The screens' text is measured (%d labels)" % measured)
+	check(low.is_empty(), "All of it reads at 4.5:1 (%s)" % "\n".join(low))
+
+
+func _scenes(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for file in DirAccess.get_files_at(dir):
+		if file.ends_with(".tscn"):
+			out.append(dir.path_join(file))
+	for child in DirAccess.get_directories_at(dir):
+		out.append_array(_scenes(dir.path_join(child)))
+	return out
+
+
+## Cài đặt › Cỡ chữ at Lớn (UiTextSize): 12 px, and the quest card, every line and every choice still fit.
+func _test_large_text() -> void:
+	UiTextSize.large = true
+	var ui := Control.new()
+	ui.size = Vector2(640, 360)
+	root.add_child(ui)
+	var hud := (load(UI_SCENES[2]) as PackedScene).instantiate() as QuestHud
+	ui.add_child(hud)
+	hud.fit_text()
+	hud.show()
+	for file in DirAccess.get_files_at("res://data/quests"):
+		var quest := load("res://data/quests".path_join(file)) as QuestDefinition
+		for objective in quest.objectives if quest != null else []:
+			hud.text = "Sáng · Nhiệm vụ\n%s\n• %s" % [quest.title, objective.description]
+			await process_frame
+			check(hud.size.x == QuestHud.CARD_WIDTH_LARGE and hud.size.y <= 80.0, "The step fits the wider card: %s (%s)" % [objective.description, hud.size])
+	var box := (load(UI_SCENES[0]) as PackedScene).instantiate() as DialogueBox
+	ui.add_child(box)
+	box.fit_text()
+	check_eq((box.get_node("%Text") as Label).get_theme_font_size(&"font_size"), 12, "Lớn is 12 px")
+	var runner := DialogueRunner.new(GameState.new())
+	box.bind(runner)
+	for file in DirAccess.get_files_at(DIALOGUE_DIR):
+		var data := load(DIALOGUE_DIR.path_join(file)) as DialogueData
+		for line in data.lines:
+			if line.choices.is_empty():
+				continue
+			box._open_choices(line.choices)
+			for button in box.choice_buttons():
+				check(button.get_combined_minimum_size().x <= DialogueBox.CHOICE_WIDTH_LARGE, "A choice fits its row: %s" % button.text)
+			box._close_choices()
+	box._text.text = "Chữ dài để chia trang. ".repeat(40)
+	box.show()
+	box._text.max_lines_visible = DialogueBox.MAX_LINES
+	await ticks(2)
+	check(box.get_global_rect().position.y >= 0.0 and box.get_global_rect().end.y <= 360.0, "Three lines stay on the screen (%s)" % box.get_rect())
+	ui.free()
+	UiTextSize.large = false
 
 
 func _test_layout() -> void:

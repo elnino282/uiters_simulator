@@ -46,6 +46,8 @@ class AndroidExportTests(unittest.TestCase):
         self.assertIn("data/minigames/badminton/*.json", preset.get("include_filter", ""))
 
         self.assertEqual(options.get("permissions/internet"), "true")
+        # Input.vibrate_handheld does nothing without it (GameFeel.vibrate).
+        self.assertEqual(options.get("permissions/vibrate"), "true")
         self.assertEqual(options.get("architectures/arm64-v8a"), "true")
         self.assertEqual(options.get("screen/immersive_mode"), "true")
         self.assertEqual(options.get("screen/background_color"), "Color(1, 1, 1, 1)")
@@ -70,6 +72,8 @@ class AndroidExportTests(unittest.TestCase):
         self.assertEqual(options.get("gradle_build/use_gradle_build"), "true")
         self.assertEqual(options.get("package/unique_name"), '"com.uiters.simulator"')
         self.assertEqual(options.get("permissions/internet"), "true")
+        # Input.vibrate_handheld does nothing without it (GameFeel.vibrate).
+        self.assertEqual(options.get("permissions/vibrate"), "true")
         self.assertEqual(options.get("screen/background_color"), "Color(1, 1, 1, 1)")
         self.assertEqual(options.get("splash_screen/background_color"), "Color(1, 1, 1, 1)")
         self.assertEqual(options.get("splash_screen/disable_godot_boot_splash"), "true")

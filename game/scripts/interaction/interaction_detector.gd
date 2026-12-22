@@ -22,6 +22,8 @@ var enabled: bool = true:
 		enabled = value
 		_refresh_focus()
 var focus: Interactable = null
+## Offered only while nothing is in reach (a greeting, PX-27): whatever comes into reach takes the focus at once.
+var fallback: Interactable = null
 var _focus_prompt: String = ""
 var _nearby: Array[Interactable] = []
 
@@ -82,6 +84,8 @@ func _refresh_focus() -> void:
 				best = candidate
 		if best != null and focus_score < best_score + SWITCH_MARGIN:
 			best = focus
+		if best == null and is_instance_valid(fallback):
+			best = fallback
 	var next_prompt := best.prompt if best != null else ""
 	if best != focus or next_prompt != _focus_prompt:
 		focus = best

@@ -9,6 +9,7 @@ extends SceneTreeTest
 ## UI-02: a saved session waits on the connection screen, and with no answer its buttons come back (Thử lại logs in
 ## again); a join with no answer gives the room screen's buttons back. MENU-03: Cài đặt on the room screen opens the
 ## settings page over it, and Back closes the page, not the screen.
+## PX-26: a room's link goes into that room, a match's link into the shared one, without the room screen.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_session_settings.cfg"
@@ -24,6 +25,7 @@ func run_tests() -> void:
 	await _test_logout_everywhere(server)
 	await _test_account_deletion(server)
 	await _test_android_store()
+	await _test_links(server)
 	server.stop()
 	server.queue_free()
 	await ticks(2)
@@ -78,6 +80,52 @@ func _test_first_login_and_switch(server: NetServer) -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.lobby.room(private_code) == null), "The emptied private room closes at once")
 	await _close(game)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.login._account_of.is_empty()), "Closing the page leaves the server")
+
+
+## PX-26: a page opened with a room's link goes into that room after the login, before the last one; with a match's link,
+## into the shared room. A link whose room has closed opens the room screen with the reason.
+func _test_links(server: NetServer) -> void:
+	server.empty_room_grace = 0.2
+	var host := _shell(server)
+	check(await NetTestSupport.login_shell(self, host, "Chu Phong"), "A player logs in")
+	host.room_screen.create_requested.emit("Chu Phong", false)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return RoomRules.is_private_code(host.net.room_code)), "and makes a private room")
+	var code := host.net.room_code
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var guest := _shell(server)
+	guest.online.room_link = code
+	check(await _log_in(guest, "Khach Moi"), "A friend opens the link and logs in")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return guest.net.room_code == code), "and is in the room")
+	check(guest.online.room_link.is_empty() and not guest.room_screen.visible, "without the room screen, once")
+	await _close(guest)
+	await _close(host)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.lobby.room(code) == null), "The room closes")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	guest = _shell(server)
+	guest.online.room_link = code
+	check(await _log_in(guest, "Khach Moi"), "The link of a closed room")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return guest.room_screen.visible), "opens the room screen")
+	check_eq((guest.room_screen.get_node("%Status") as Label).text, RoomRules.refusal_text(RoomRules.Refusal.NO_SUCH_ROOM), "which says why")
+	await _close(guest)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	guest = _shell(server)
+	guest.online.to_match = true
+	check(await _log_in(guest, "Khach Moi"), "A match's link")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return guest.net.room_code == RoomRules.PUBLIC_CODE), "leads through the shared room")
+	await _close(guest)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+## Logs in on the login screen, through the character creator for a new account.
+func _log_in(game: GameShell, display_name: String) -> bool:
+	if not await NetTestSupport.wait_until(self, func() -> bool: return game.login_screen.visible):
+		return false
+	(game.login_screen.get_node("%DevName") as LineEdit).text = display_name
+	(game.login_screen.get_node("%DevLogin") as Button).pressed.emit()
+	await NetTestSupport.wait_until(self, func() -> bool: return game.character_screen.visible or not game.net.room_code.is_empty() or game.room_screen.visible)
+	if game.character_screen.visible:
+		(game.character_screen.get_node("%Continue") as Button).pressed.emit()
+	return not game.login_screen.visible
 
 
 ## The server's answers are held back by unhooking its handlers.

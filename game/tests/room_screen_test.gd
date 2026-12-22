@@ -184,6 +184,8 @@ func _test_panel() -> void:
 	check(script.contains("if (!navigator.share) { return false; }"), "The page script gives up without navigator.share")
 	check(script.contains(JSON.stringify({"text": "a\"); alert(1); (\"\n"})) and not script.contains("\n"),
 			"and carries the text as JSON, never as script")
+	script = WebShare.title_script("● a\"); alert(1); (\" đang chờ bạn")
+	check(script.ends_with("(%s)" % JSON.stringify("● a\"); alert(1); (\" đang chờ bạn")), "So does the tab's title, with a player's name in it (PX-26)")
 	check(SAFE.encloses(panel.get_global_rect()) and _fits(copy), "The panel fits the corner and its button text fits")
 	panel.show_room(RoomRules.PUBLIC_CODE, 12)
 	check(not copy.visible and (panel.get_node("%RoomTitle") as Label).text == RoomPanel.PUBLIC_TITLE, "The shared room has no code to copy")

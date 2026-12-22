@@ -35,9 +35,6 @@ text = "Esc"
 [node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
 text = "Tạm dừng"
 
-[node name="Tutorial" parent="Panel/Rows/Actions"]
-visible = false
-
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Trái / Phải : Chạy · Mũi tên lên : Nhảy đập cầu"
 
@@ -55,3 +52,6 @@ text = "Trượt : Lao cứu cầu thấp (tốn thể lực)"
 
 [node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
 visible = false
+
+[node name="Rules" parent="Panel/Rows"]
+text = "Chạm 11, cách 2, trần 15 · Ai thắng điểm thì giao cầu · Hụt, smash, trượt tốn thể lực · Chui gầm lưới là lỗi"

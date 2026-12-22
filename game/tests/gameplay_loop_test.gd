@@ -202,7 +202,7 @@ func _test_loop() -> void:
 	await ticks(6)
 	Input.action_release(&"move_left")
 	check(player.global_position.is_equal_approx(before), "Movement keys ignored during dialogue")
-	for i in 4:  # 3 lines + the reply to the first choice
+	for i in 2:  # the greeting + the reply to its first choice
 		await _next_line()
 	check(not box.visible and binh.mode == NPC.Mode.IDLE, "Default dialogue finished; NPC idle again")
 	check_eq(state.step_of(QUEST_ID), 0, "Talking to Bình does not skip the gate")
@@ -215,7 +215,12 @@ func _test_loop() -> void:
 	check(not box.is_choosing(), "The guard asks nothing: the gate check has no choices")
 	for i in 2:
 		await _next_line()
-	check(not box.visible and player.controls_enabled, "The gate dialogue ends after two lines")
+	check(not box.visible, "The gate dialogue ends after two lines")
+	# The gate's opening scene (gate_opening_test) holds the player until a key skips it.
+	check((game as GameShell).gate_opening.is_playing() and not player.controls_enabled, "The gate opens with its scene")
+	await ticks(ceili(GateOpening.SKIP_AFTER * 60.0))
+	await _tap_key(KEY_SPACE)
+	check(player.controls_enabled, "A key skips it")
 	check(barrier.is_open(), "Letter: barrier opens after gate_no_card")
 	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Letter: talking to the guard is recorded")
 	check(state.status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and state.step_of(QUEST_ID) == 1, "The gate check moves on to the card")
@@ -240,9 +245,9 @@ func _test_loop() -> void:
 			"The player is in hint range but outside interaction range")
 	check(not gameplay.interact_hints.shown_targets().has(checkpoint), "The eye disappears when the guard opens the gate")
 
-	# Bình waits at the Canteen: one-level choice, no state change.
+	# Bình waits at the Canteen: another line this time, no state change.
 	await _go_to(binh, Vector2(0, 24))
-	await _talk("Bình", 4)  # 3 lines + the reply to the first choice
+	await _talk("Nhận thẻ sinh viên", 1)
 	check_eq(state.step_of(QUEST_ID), 1, "Talking to Bình does not move the quest")
 
 
@@ -320,8 +325,7 @@ func _test_reopen_delay() -> void:
 	await _go_to(_npc(&"npc_student_binh"), Vector2(0, 24))
 	var starts := record(gameplay.dialogue.started)
 	await tap_action(&"interact")
-	for i in 4:
-		await _next_line()
+	await _next_line()
 	check(not box.visible and starts.size() == 1, "Reopen: Bình's dialogue opened once and closed")
 	# Presses at 0, 0.1 and 0.2 s after the close (6 frames apart at 60 fps), all within 0.25 s.
 	for i in 3:
@@ -332,8 +336,7 @@ func _test_reopen_delay() -> void:
 	await _after_dialogue()
 	await tap_action(&"interact")
 	check(box.visible and starts.size() == 2, "Reopen: after %.1f s E talks again" % GameplayRoot.REOPEN_DELAY)
-	for i in 4:
-		await _next_line()
+	await _next_line()
 
 
 ## The inspection zoom and the campus debug keys act only while exploring: the mouse wheel and the keys of a
@@ -368,8 +371,7 @@ func _test_modes() -> void:
 	check(not hud.visible, "The quest tracker hides during a dialogue")
 	await _tap_key(KEY_M)
 	check(not map.visible, "M does not open the map over a dialogue")
-	for i in 4:
-		await _next_line()
+	await _next_line()
 	check(gameplay.modes.is_exploring() and not box.visible, "The dialogue ends in EXPLORE")
 	await _tap_key(KEY_M)
 	check(map.visible and gameplay.modes.current() == ModeController.Mode.MAP, "M opens the map while exploring")

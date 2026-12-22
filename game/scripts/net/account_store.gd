@@ -416,6 +416,31 @@ func rounds_between(player_id: int, since: int, until: int) -> Array[Dictionary]
 	return out
 
 
+## The rounds `player_id` won in `games` saved after row `after_id`, oldest first: {id, game, song_id, score, detail}
+## (accuracy 1 is a win of a match against the computer, NpcMatchScoreGame).
+func won_rounds(player_id: int, games: Array, after_id: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var marks := ", ".join(games.map(func(_game: String) -> String: return "?"))
+	for row: Dictionary in _select("""SELECT id, game, song_id, score, detail_json FROM scores WHERE player_id = ?
+			AND game IN (%s) AND accuracy >= 1 AND id > ? ORDER BY id ASC""" % marks, [player_id] + games + [after_id]):
+		var detail: Variant = JSON.parse_string(str(row.detail_json))
+		out.append({"id": int(row.id), "game": str(row.game), "song_id": str(row.song_id), "score": int(row.score),
+				"detail": detail if detail is Dictionary else {}})
+	return out
+
+
+## What `player_id` played last: {game, score} of their newest saved round, or {game} of a newer match with another
+## player; {} for none.
+func last_played(player_id: int) -> Dictionary:
+	var rounds := _select("""SELECT game, score, created_at FROM scores WHERE player_id = ?
+			ORDER BY created_at DESC, id DESC LIMIT 1""", [player_id])
+	var versus := _select("""SELECT m.game, m.ended_at FROM match_players p JOIN matches m ON m.id = p.match_id
+			WHERE p.player_id = ? ORDER BY p.match_id DESC LIMIT 1""", [player_id])
+	if not versus.is_empty() and (rounds.is_empty() or int(versus[0].ended_at) > int(rounds[0].created_at)):
+		return {"game": str(versus[0].game)}
+	return {"game": str(rounds[0].game), "score": int(rounds[0].score)} if not rounds.is_empty() else {}
+
+
 ## The details of the last saved round of `player_id` in `game` (and `song_id`), parsed; {} if none (the Ném bóng
 ## result compares with it).
 func last_detail(player_id: int, game: String, song_id: String = "") -> Dictionary:

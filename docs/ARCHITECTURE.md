@@ -70,7 +70,8 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   last tap that reached the campus) and `BubbleArranger` (each frame,
   lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place;
-  where name tags cover each other it hides all but the player's, friends', speakers' and the six nearest, and the one
+  where name tags cover each other the nearest keeps its place and each one further off rises a line (`name_lifts`, the
+  same `BubbleLayout`); past six of them it hides all but the player's, friends', speakers' and the six nearest, and the one
   under the pointer, `ChatWiring` giving it the kept labels).
 - `CampusAudio`: the campus's music and ambience by zone (section 10).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
@@ -78,12 +79,12 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
   `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (minigame screens are added to its `Stage`, 640x360 in the middle; its `Backdrop` fills the view
   around the stage while a game covers the screen),
-  `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
+  `ConnectionScreen`, `GateOpening` (the first pass through gate A, section 2) and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
 
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `MinigamesWiring` (which makes the seven minigame wirings, section 6),
-`MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
+`MenuWiring`, `MenuPages`, `ChatWiring`, `GreetWiring`, `TipWiring`, `NewsWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
 `DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `DiscordWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
 `ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
 screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất,
@@ -103,7 +104,7 @@ online, so nothing pauses the tree.
 
 **Levels.** A level is a hand-owned scene with a `LevelFacade` child (`scripts/world/level_facade.gd`) at its root.
 The facade is the only thing the shell reads: `level_id`, `player`, `detector`, `hint_sensor`, `locations`, `npcs`,
-`gate`, `campus_map`, `net_lobby`, `presence`, `bench_seats`, `readable_signs`, `spawns` (`Marker2D` children named by spawn ID),
+`gate`, `campus_map`, `net_lobby`, `presence`, `bench_seats`, `readable_signs`, `news_boards`, `spawns` (`Marker2D` children named by spawn ID),
 `exits`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd`, `projector`, `lesson_sign` and `decorations`.
 Optional entries stay empty. `LevelHost.level_loaded(facade)` tells the shell; `GameShell._on_level_loaded` connects doors, minigame
 entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` rebinds the simulation. `LevelLinks`
@@ -158,7 +159,13 @@ budget (`NetServer._arriving`).
 **Gameplay layer.** `GameState` (`scripts/state/game_state.gd`) holds all mutable gameplay state as plain data; the
 server keeps its progress part (`to_progress_json`, PD-048) and there is no local save. `QuestTracker` advances quests
 from gameplay events and applies step rewards (PD-032); `InventorySystem` owns key-item rules (PD-034);
-`DialogueRunner` plays `DialogueData` with flag conditions and choices. `Interactable` areas use their own physics
+`DialogueRunner` plays `DialogueData` with flag conditions and choices. A line may also carry a `DialogueCondition` (period
+of the day, year badge, latest match, running event, days since the last talk, first talk) and words in braces (`{day}`,
+`{game}`, `{opponent}`, `{year}`); it is left out while something it needs is not known. With `one_at_a_time` each talk
+says one line: the first in the file never heard, else the one heard longest ago. `NpcMemory` (`DialogueRunner.memory`)
+answers with `DialogueFacts`; it keeps the talks, the lines heard and the latest match per account in `LocalSettings`
+(section `npc`, never on the server), and `NpcTalkWiring` feeds it from `DrlWiring`, `DailyWiring` and the minigames'
+`match_finished`. `Interactable` areas use their own physics
 layer (PD-015); the player's `InteractionDetector` focuses the nearest, scored by distance minus 8 px times how much
 the paperdoll faces it, and moves the focus only to a target better by 6 px; it emits `interaction_requested` and the
 player turns to face whom they talk to. NPCs
@@ -166,6 +173,12 @@ player turns to face whom they talk to. NPCs
 enum state machine (PD-006) and draw a `Paperdoll` from their `avatar_json` (legacy frames through `PlayerAnimation`
 when it is empty), with optional 48x48 dialogue portraits (PD-080). `GateCheckpoint` owns the gate's card rule and
 shows its distance hint while its `GateBarrier` is closed. The open gate offers a greeting through the Nói chuyện prompt.
+The barrier frees the way at once and slides its leaves aside (`GateBarrier.slide`, whole pixels, 0.25 s on an ordinary
+pass). `GateOpening` (`scenes/ui/gate_opening.tscn`, PX-44) plays the first pass: it starts when `passage_granted` is
+followed by a `QuestTracker.quest_updated` that sets `map_unlocked`, so progress loaded from the server never starts it and nothing
+new is saved. It holds `ModeController.Mode.MENU`, points `PrototypeCamera.target` at a node of its own (`flag_yard` is
+the exported end point) and holds the music back until the name shows; a press, another level, or MENU released by the
+shell when the connection is lost ends it and gives the camera back.
 `GuidanceWiring` drives the "!" marker, the edge arrow and the map marker (PD-037); a quest step's door with a
 `LevelExit.guide_route` hands its waypoints to `ObjectivePointer`. After the gate, crossing the nearest waypoint
 in the direction of the next leg counts as passing it even on a wide turn. The arrow takes its direction from
@@ -185,7 +198,7 @@ guiding the player. Photo mode, the bag and the album screens
 shell.
 
 Tests: `game_shell_test`, `level_swap_test`, `gameplay_loop_test`, `interior_presence_test`, `mode_controller_test`,
-`quest_tracker_test`, `inventory_system_test`, `dialogue_runner_test`, `npc_interaction_test`, `gate_checkpoint_test`,
+`quest_tracker_test`, `inventory_system_test`, `dialogue_runner_test`, `npc_interaction_test`, `gate_checkpoint_test`, `gate_opening_test`,
 `orientation_quest_test`, `first_play_offer_test`, `guidance_test`, `scene_load_test`; the parked photo, bag and album screens: `photo_view_test`,
 `album_test`, `bag_screen_test`.
 
@@ -211,9 +224,11 @@ itself, so the server also sends each logged-in player a keepalive RPC every 5 s
 client that hears none for 15 s while its loop runs closes the connection and `ConnectionWiring` picks it up. On the Web a page being left (`pagehide`) closes its
 connection (`NetClient.drop`): a browser that keeps the page (bfcache) keeps the connection too, and the account would
 stay "in the game". A tab hidden for `HIDDEN_DROP_SECONDS` (60 s) closes it too (`visibilitychange` and a browser
-timer, since a hidden tab stops the game loop; NET-01), and each connection buffers 4 MiB / 65536 messages, so a full
+timer, since a hidden tab stops the game loop; NET-01); with a private table waiting for a friend (`hold_hidden`, set by
+`MatchLobbyWiring`) it stays connected for `HIDDEN_HOLD_SECONDS` (10 min), polls every 5 s and `WebShare.call_back` puts the
+friend's name in the tab's title. Each connection buffers 4 MiB / 65536 messages, so a full
 room's traffic until then is kept. A private room is freed when its last member leaves;
-when that member's connection ended instead, only after `empty_room_grace` (60 s), so that `ConnectionWiring` can
+when that member's connection ended instead, only after `empty_room_grace` (10 min, as long as a private table is held), so that `ConnectionWiring` can
 put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 
 **Wire nodes.** The same node paths exist on the server and on each client, so RPCs match:
@@ -247,12 +262,13 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame`; an invited member may open its lobby away from the court (PD-083) |
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
-| `ServerMatchLobbies` | Owns private codes, friend invitations, same-court queues, account holds, table tennis and rematch voting (PD-115). A private game never awards Elo. |
+| `ServerMatchLobbies` | Owns private codes, friend invitations, same-court queues, account holds, table tennis and rematch voting (PD-115). A table waits `HOLD` (10 min); a seated player who hides the tab or drops keeps the seat (`away` in the table's state) and gets it back with the room. A private game never awards Elo. |
 | `ServerCourtPair` | Runs the existing basketball, pool or badminton simulation for two pre-seated players. Sends game traffic to the matching sport node in each recipient's current room. |
 | `ServerMatchHub` | Ticks the registries, enforces exclusive access to courts and accounts and routes room signals, reconnects and departures. |
 | `ServerRatings` | Computes per-game boards and rating changes, then persists both player rows and the match together through `AccountStore.record_match`. |
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
+| `ServerMeasure` | anonymous measurements (PD-122): one JSON line per visit, written when it ends to `measure/<day>.jsonl` beside the database: seconds to the login, the campus, each step of the first quest and the first game, games started and finished, loading time and median FPS (told by `MeasureWiring` as the `measure` kind of `report_quest_event`). No account, name or address; a person's random ID lasts one day and lives in memory only; files go after 90 days. Read by `tools/playtest_report.py` |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058); a sender that takes its request back waits `FriendRules.WITHDRAW_COOLDOWN` (120 s) before asking the same player again (SEC-L4) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
@@ -407,12 +423,23 @@ the invite list of the versus lobby.
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
 `deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows), `discord-feed` and `discord-status` (print only). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
-client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
+client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons) behind its "···" button; `ChatWiring` drops the chat of
 hidden peers until the next room; the Bạn bè tab lists the blocked players with Báo cáo and Bỏ chặn, and a picked friend's
 buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in the row (`FriendsPage.report_requested` →
 `FriendsWiring` → `NetFriends.report_whispers`).
 
-**Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ gặp sends `NetFriends.meet(peer, spot)` (places in
+**Greetings.** No RPC of their own. The client says `ChatRules.greeting_to(name)` ("Chào An!") through `ChatWiring.say`, so
+the server's rate, mutes, filter and blocks apply as to any room line. `ServerChat` recognises a line that greets a member
+of the room, remembers the first one of the Vietnam day per pair of accounts (`greeting`, in memory only: a restart
+forgets the day's) and `NetServer` tells the member greeted with the `NetFriends` event `"greeted"`; an older client
+ignores that kind. The profile card carries `greeting` (`ChatRules.Greeting`: CLOSED across a block, OPEN, SAID, HEARD,
+MET). `NewsWiring` (PX-31) fills the page the campus notice boards open (`LevelFacade.news_boards`, `NewsView`) from the leaderboards the server
+already sends (`request_board`), today's `DailyShot` twist and the running event. `TipWiring` (PX-10) shows a tip once each on this device: a player's card, Đi nhanh, the room chat. On the client `GreetWiring` (shell) picks whom to offer within 48 px: whoever greeted first, then the nearest,
+never a hidden peer. It asks for the profile of someone who comes near and keeps the answer 60 s, at most one question a
+second; `PlayerCardWiring` ignores those answers. Its `GreetOffer`, a child of each level's player, puts the offer in
+`InteractionDetector.fallback`, which takes the focus only while nothing is in reach. `ChatWiring` shows only "Chào!" in the bubble.
+
+**Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ chơi sends `NetFriends.meet(peer, spot)` (places in
 `MeetRules`); `ServerMeets` gives every invitation an id and an end (120 s, at most five waiting per player, none
 replacing another's) and tells both players each `MeetRules.State` (`NetFriends.meet_changed`). On the client
 `MeetWiring` (shell) keeps them in `MeetInbox` with the basketball invitations: `InviteCard` shows one at a time while
@@ -471,10 +498,9 @@ board requests pass a `RateLimit` bucket (three at once, then one a second); one
 answered with the last board sent to the peer for that game, variant and place, or an empty board
 (`ServerScores.empty_board`), so a screen waiting for its board (the classroom's Sổ điểm) always gets one. Accepted rounds may grant items through
 `ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`). A round the database cannot write is answered
-as a refused one (`Refusal.NOT_SAVED`): no item, no signal. The save answer also carries the details of the
-player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước"), and
-`BasketballWiring` pairs the daily list that follows a saved round with the one before it for the result's challenge
-line (`ShootoutResult.challenge_line`).
+as a refused one (`Refusal.NOT_SAVED`): no item, no signal, and the round stays open, so Thử lại can send it again. A
+summary sent again after it was saved gets the same answer for `RESUME_SECONDS` and is not saved twice. The save answer also carries the details of the
+player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước").
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
 `SCHEMA_VERSION` is **11**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
@@ -491,7 +517,8 @@ A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock
 round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05).
 
 **Online 1v1 (PD-115).** `MatchLobbyWiring` opens `MatchLobby` from a sport, Friends, `MeetInbox` or a Web link.
-`GameShell` holds a validated code through login and onboarding for confirmation. The server checks the host at
+`GameShell` holds a validated code through login and onboarding; a page opened with a match link goes straight to the
+shared room (`OnlineScreensWiring.to_match`), one opened with `#room=` to that room. The server checks the host at
 the court and uses one code space across sports. Same-court games have no code and require both players there.
 The server revokes invitations when a friend becomes busy, declines, is blocked or the code changes. Neither
 guest nor host switches campus rooms. The sport's start message takes control from the shared page. A late start after leaving is ignored.
@@ -678,10 +705,22 @@ time in `MinigameHost`, steps back on Esc and `release()`s the mode when it clos
 chapters are kept in `LocalSettings`.
 
 **Shared versus screens.** The basketball versus scenes are the base for the other games: football, badminton and
-pool inherit `versus_mode_menu.tscn`, `versus_difficulty.tscn`, `versus_how_to.tscn` and `versus_result.tscn`
+pool inherit `versus_mode_menu.tscn`, `versus_how_to.tscn` and `versus_result.tscn`
 (their own `football_*`/`badminton_*`/`pool_*` scenes add a pitch, court or table view; badminton and pool also inherit
-`versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Kiểu đấu → độ khó → cách chơi → match → result
-(Đấu lại / Rời sân, Rời bàn for pool).
+`versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Vào trận (level, play
+now, play with people, learn, on one page) → match → result (Đấu lại / Rời sân, Rời bàn for pool). `MatchEntry`
+(`scripts/minigames/shared/`) remembers the last level and the stars held at each in `LocalSettings`, and gives a first
+match its `MatchCoach`: one short line at a time, gone when the player did what it says. After a match against the
+computer `MatchEntry.offer_next` puts `MatchAdvice`'s line under the table (one praise from a statistic that is not
+zero, one tip unless the match was won; fixed rules per game, PX-03) and a third button (PX-20): the next level after a
+win, an easier one after a loss, the game's practice after a loss at Dễ. Online results have neither.
+**Short practices (PX-39).** `PingpongDrillScreen` (a `PingpongScreen` whose feeder serves through `PingpongMatch.feed`)
+and `PoolLesson` (a node on the practice `PoolScreen` that places the balls and listens to the match's events) show their
+lines with `MatchCoach`; neither opens a round. `MatchEntry.is_new_to_drill` keeps on this device that they were seen.
+**Stars (PX-36).** `StarRules` gives each match three independent stars as bits (the win, a skill, a fine play; five
+games, three levels). Nothing is stored for them on the server: `ServerDaily.stars` reads them from the saved rounds
+(`AccountStore.won_rounds`) and sends them in the daily state; in a room `GameReport` holds those, outside one
+`MatchEntry` keeps this device's own. The level menu, the result and Sổ tay (`MinigamesWiring.stars`) show the same bits.
 `VersusPause`'s Cài đặt (`settings_requested`, MENU-02) goes up through the match screen and its wiring (connected in
 `_swap`) to `MinigamesWiring`; the shell's `MenuPages.open_settings_over()` shows the Cài đặt page alone over the match
 (`GameMenu.open_over`: only that tab, drawn above `MinigameHost`, no account buttons). The pause stays open under it,
@@ -689,37 +728,52 @@ so Esc or Đóng goes back to the pause; table tennis shares this pause too.
 
 **Score saving.** Each wiring has `bind_net(net)`. Online, a round is opened on the server when it starts and its
 summary sent when it ends (section 3, Scores); the answer (saved, best, record, items) fills the menus and results.
-Offline nothing is saved and the record is the session's. `VersusResult` (so every shared result) has the line that says
-what is known of the saving (`show_sent`, `show_saved`): "Đang lưu…" until the server answers, "Chưa xác nhận lưu" after
-`CONFIRM_SECONDS` without one, and a later answer still counts; `ShootoutResult` does the same on its status line.
+Offline nothing is saved and the record is the session's. Each wiring has a `GameReport` (`scripts/minigames/shared/`),
+which puts what the server sent after the game into at most three lines: the record or new stars, the day's challenge, the
+ĐRL with the nearest milestone. Every result shows it in the same `RewardStrip`; while it does, `DrlWiring` keeps its own
+notice back. A saved result says nothing about the saving; otherwise it reads "Đang lưu…", "Chưa xác nhận lưu" after
+`CONFIRM_SECONDS` (a later answer still counts) or the reason, with Thử lại where sending the summary again can help.
 
 **Shared minigame feedback.** `GameFeel` (`scripts/minigames/shared/game_feel.gd`, a `Control` the screen makes in
 code and places under its HUD) gives pool, table tennis and the classroom one entry point, `play(tier, at, points,
-options)`, with the tiers `SMALL`, `MEDIUM`, `BIG` and `LOSS`; its numbers are a `GameFeelParams` resource
+options)`, with the tiers `SMALL`, `MEDIUM`, `BIG` and `LOSS`, and the seven match screens (these three, the basketball
+versus match, Ném bóng, head football, badminton) one end, `finish(outcome, options)`; its numbers are a `GameFeelParams` resource
 (`data/minigames/shared/game_feel.tres`). The screen decides what succeeded and passes where (its own coordinates):
-pool's cue-ball contact and the player's own legal pot, a won or lost match; table tennis's paddle hit, the player's
-point, a won or lost match; the classroom's picked answer, right answer (MEDIUM without hit-stop or shake) and a
-jackpot celebration. It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
+pool's cue-ball contact and the player's own legal pot; table tennis's paddle hit and the player's point; the
+classroom's picked answer and right answer (MEDIUM without hit-stop or shake). It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
 × trauma² × `FastNoiseLite` noise in whole pixels, leaning toward a given direction; none while `calm`, as pool sets
 while a shot is aimed), a hit-stop capped at `MAX_HIT_STOP_FRAMES` (9) that freezes only visuals (its own reused
 `CPUParticles2D` sparks and confetti and its pop-ups; screens skip their own drawing while `is_frozen()`, never the
 match's step, so an online client keeps sending and receiving), "+N" pop-ups and a loss's kind line drawn by
 `OutlineLabel.draw_outlined` above the scoring point and below `hud_bottom`, the chime's streak pitch (a semitone a
-success, at most 5, `miss()` resets it), fewer particles as a rally grows, `Celebration.announce()`'s skippable banner
-and the win jingle with the Music bus ducked 6 dB (put back afterwards unless the slider moved). Pool and table tennis
-hold their result while `holds_result()` (banner or jingle). Skipping stops the jingle and restores Music immediately.
+success, at most 5, `miss()` resets it), fewer particles as a rally grows, and the win jingle with the Music bus ducked
+6 dB (put back afterwards unless the slider moved).
+The end of a match (`finish`) lasts `end_seconds` (1.4 s) and is timed by the view only: a `WIN` holds the picture 6
+frames, then THẮNG lands with the shake, the confetti and the jingle; a `LOSS` is the LOSS tier; `EVEN` (a draw, a round
+without a rival, a watched match) lands its own word softly; each vibrates the phone once for 30 ms. "line" adds `CLOSE_LINE` for a match
+decided by one point or in overtime (`close_rally` for the rally games). A new key, click or tap skips it at once unless
+a card is open ("skippable"). A screen reports its match when its own `END_TICKS`/`FINISH_TICKS` (`hold_frames()`) are up
+or `holds_result()` is false. The feel then waits for the page that enters under the screen's parent with a
+`show_result` or `show_summary`, and `ResultSlide` slides that page's cards up (0.3 s, `offset_transform_*`, so layout and
+focus stay) and takes the presses meanwhile (0.2 s after a skip); neither the wirings nor the result scenes know of it.
+The classroom has no result page: it keeps the last question until the end is over, then slides its own stage up.
+Online the server's flow and times are the same: the wirings show the result by their own timers, so a skip there only
+ends the word and the jingle.
+`vibrate()` needs touch controls and `SettingsPage.VIBRATION` ("Rung điện thoại"), and on Android the `VIBRATE` permission of
+the export presets; Safari on iOS has no vibration.
 `GameFeelParams.level_db` stores playback gains in tier order. Pool keeps the visual streak with only the recorded
 drop and defers a foul until the end of the step so a simultaneous result takes priority. Table tennis plays a
 single delayed note for a point. The classroom passes the streak pitch to its own ting. Its answer buttons set
 `custom_press_sound` before entering the HUD so `UiAudio` skips the standard confirmation.
-"Giảm chuyển động (mọi môn)" (`SettingsPage.FOOTBALL_REDUCED`) sets `reduced_motion`: no shake, no hit-stop, half the
-particles. Tests: `game_feel_test`.
+"Giảm chuyển động (mọi môn)" (`SettingsPage.FOOTBALL_REDUCED`, read by `follow(settings)`) sets `reduced_motion`: no shake,
+no hit-stop, half the particles, and at the end a still word, no vibration and no slide. Tests: `game_feel_test`.
 
 Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (NPC match rounds).
 
 ## 7. Minigames
 
 - **Basketball** ([BASKETBALL.md](BASKETBALL.md)). Ném bóng (shootout): `ShootoutRules`, `BallSim`, `ShotSolver`,
+  `DailyShot` (Cú ném hôm nay: a day's ten spots and wind as a `ShootoutParams`, seeded by the day number; client only),
   `ShotCamera`, an Arcade round and Luyện tập from the court menu. The aim's forgiveness (straight snap, release
   smoothing, the landing ring's warm-up) is pure logic in `ShotCamera`, `ShotSolver` and `ShootoutRules` tuned in
   `shootout.tres`, and so is the coaching word after a miss (`ShotSolver.aim_error`, `ShootoutRules.coach_word`);
@@ -750,9 +804,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `BadmintonTouchHud` on touch screens). `BadmintonFlight` slows the shuttle by quadratic drag. Within a tick
   `BadmintonMatch` settles racket, bodies, net and floor in the order the
   shuttle meets them; `forecast()` is that flight with nobody striking, read by the landing mark and the computer.
-  `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
-  Against the computer; results reported as `badminton_npc` (`BadmintonResult` shows the server's answer, or that none
-  came), stars and the longest rally kept on the device.
+  `BadmintonDrillScreen` (Tập trả cầu, offered by its menu) feeds two shuttles and opens no server round.
+  Against the computer; results reported as `badminton_npc`, the longest rally kept on the device.
   Friendly court games (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
   `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
   seat, a snapshot every 3 ticks, a player who leaves forfeits; one whose connection ends holds its seat for 30 s while
@@ -782,7 +835,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `PoolSim.hits`; all drawn in code, the table itself once),
   `PoolHud`, `PoolPowerBar`, `PoolSpinPicker`, `PoolTouchHud`, `PoolResult`; `PoolPrototype` is the standalone playtest
   scene with a tick-time readout. `PoolWiring` runs the flow; a match against the computer is reported as `pool_npc`
-  (`PoolScoreGame`, whose place check is by level: `pool_places.tres`), stars kept on the device.
+  (`PoolScoreGame`, whose place check is by level: `pool_places.tres`).
   Friendly court games (PD-103): the client sends `PoolWire` records (AIM, PLACE, SHOOT with a sequence number and the
   shot number) over `NetRoom.pool`; `net/PoolServerMatch` is the lobby and the match on the server (it takes a command
   once, from the seat whose turn it is, for the current shot; a snapshot when a shot is struck, every 3 ticks while
@@ -839,7 +892,8 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   through `PianoListener`; their proxies sit at the piano. A saved song lets them clap (`PianoAudience`, `ClapCard`, PD-094). `PianoJam` (Đàn tự do) plays `PianoJamLoop` and five keys
   locally; it opens no round and relays nothing. `PianoScreen` plays a `PianoRun`: the whole song (`FULL`, the only
   ranked and relayed kind) or one phrase to practise, which ends on `PianoPracticeEnd` (`DEMO` then `PHRASE` is
-  Tập câu, the phrase missed most in the play just ended).
+  Tập câu, the phrase missed most in the play just ended). The screen holds the final chord; `PianoResult` plays the bow
+  and the count-up when the summary's `ending` says so (PX-41), so the play is saved before them.
   Song tấu (PD-095): `ServerPianoDuet` pairs two members, `PianoDuetWiring` follows it on the client, and each plays its
   part of the song (`PianoRun.Kind.DUET`) by its own clock.
   Melodies between friends (PD-096): `PianoJam` records and plays one (`PianoLetter`'s numbers), `PianoMailbox` lists them,
@@ -874,7 +928,12 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   per award, unique per `(player, source, ref)`, only while the player is in a room. Sources arrive as signals:
   `ServerScores.round_recorded`, the four match registries' `match_saved`, `ServerClassroom.lesson_saved`,
   `ServerProgress.progress_changed`, the room entry and the gate check-in (`GateCheckpoint.card_shown` →
-  `NetClient.report_checkin`). After each award the server sends the state; `DrlWiring` keeps it and shows "+N ĐRL".
+  `NetClient.report_checkin`). After each award the server sends the state with the sources of what
+  was gained (`reasons`); `DrlWiring` keeps it and shows "+N ĐRL · <source>" (`DrlRules.NAMES`). `DrlTable`, behind Thẻ SV's
+  "Hôm nay", lists every source from `DrlRules` and what is left today (`awards`).
+- **Check-in card.** Five check-ins on any days fill a card (+15). `ServerDrl.card_stamps` derives the stamps from the
+  ledger: check-ins since `DrlRules.CARDS_SINCE` less five per full card. The bonus keeps the stored source ID
+  `checkin_week` (a weekly bonus before the cards); `week_checkins` stays in the state for older clients.
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
@@ -884,15 +943,17 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   the title; it shows on the cards and in the wardrobe preview, not over the head.
 - **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
   (`LoginRules.cohort`). `PlayerPicker` and
-  `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn and the safety row (PD-084).
+  `PlayerCardWiring` open another member's `MiniCard` (same room only), with Chào, Rủ chơi, Kết bạn and
+  the safety row behind "···" (PD-084). `MiniCard` takes Esc in `_input`, before the menu's `_unhandled_input`.
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
-  the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds (a challenge's `min_accuracy` leaves
+  the Vietnam day number, the eight games taking turns so that each comes up within every block of three days (PX-16); `ServerDaily` derives progress from the day's saved rounds (a challenge's `min_accuracy` leaves
   out weaker rounds), and the daily title, kept once earned, from the ĐRL
   ledger's `daily_all` rows (PD-081); `DailyWiring`
-  shows them on the quest card.
+  shows them on the quest card, and Sổ tay with Tới đó (`ReturnWiring.target_of` the challenge's game, then `travel`).
 - **Seasonal events (PD-077).** `SeasonalEventList` (`data/events/events.tres`) and `SeasonRules`; while an event runs
-  its challenge replaces the day's third, it can give a limited item and multiply ĐRL. Levels list `SeasonalDecor`
+  its challenge replaces the day's third, it can give a limited item and multiply ĐRL. A
+  `yearly` event runs on the same dates every year, and the wardrobe names its month on the item. Levels list `SeasonalDecor`
   nodes in `LevelFacade.decorations` (props in `scenes/props/xmas_*.tscn`), shown for the event the server names.
 
 Tests: `drl_test`, `progression_test`, `seasonal_test`, `student_card_test`, `daily_test`, `wardrobe_screen_test`.
@@ -943,13 +1004,17 @@ gate names beside their dots, kept inside the panel and clear of the player's pi
 (`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` (pointed at, or focused from the keyboard) marks that place
 (`place_focused`): a building's or a gate's tag, else the place's location anchor (`MenuWiring.place_positions`).
 Below the places, `MapSide` lists the Đi nhanh rows (`show_travel`, filled by `MenuPages` from `QuickTravel.ORDER`:
-billiards, table tennis, the piano, the classroom); a click, a tap or Enter on one emits `travel_requested` and
+the basketball court, the football pitch, the badminton courts, billiards, table tennis, the piano, the classroom); a click, a tap or Enter on one emits `travel_requested` and
 `GameShell.travel()` closes the menu and, a frame later, moves the player to the target's spawn through
 `LevelHost.enter`, as a door does (in the level the player is in, `LevelFacade.place_player`). Every target spawn is
 also an arrival of its shared level (`SharedLevels.arrivals`), so the server takes the first position there as it is,
 and `RemotePlayer.level_id` clears the remote players' interpolation, so nobody is seen sliding. A jump inside the
 level the player is in would be cut to the movement budget on the server (SEC-M2) and seen as a slide, so online
-`QuickTravel.can_go` refuses it and the row says "Đang ở đây"; offline it moves the player. Online the column (title and
+`QuickTravel.can_go` refuses it inside a building and the row says "Đang ở đây"; offline it moves the player. On the
+campus the client asks for the court instead (`NetLobby.TRAVEL`, a kind of the existing `report_quest_event` RPC) and
+`NetServer._on_travel_reported` moves the member to one of `NetMovementRules.CAMPUS_ARRIVALS` itself; the others drop
+their interpolation on a step longer than `RemotePlayer.JUMP_DISTANCE` (PX-17). A court's row says "Đi bộ tới để mở"
+until the player has been at its sign once (`GameplayRoot`, `ServerProgress` keeps the visit in `visited`). Online the column (title and
 rows) shows only once `QuickTravel.unlocked` reads from `QuestTracker` that the orientation quest is past its step with
 the first play offer (the polo) or done, and `GameShell.travel()` refuses a move before that; offline it always shows.
 A visit reported right after a level change (the piano's trigger the player lands in) waits in `NetClient` for the
@@ -982,7 +1047,7 @@ button active during `DEMO` while hiding `%Pad`, without shifting the centered n
 its current size, so the folded quest chip and the clock's status line keep their own width), and `ClassroomScreen`
 (MC, question tiles, controls, ladder and result inside the safe rect). `InteractionPrompt` keeps its 19 px visual
 bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `InviteCard`, `FriendsPage`, `GameMenu` tabs, `PianoMailbox`,
-`CourtMenu`, `VersusModeMenu`/`BadmintonModeMenu`/`FootballModeMenu`/`PoolModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutPause` (44 px buttons), `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / `touch_instruction` / touch button caps / `_touch_hint` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
+`CourtMenu`, `VersusModeMenu`/`FootballModeMenu`/`PoolModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutPause` (44 px buttons), `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / `touch_instruction` / touch button caps / `_touch_hint` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
 guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
@@ -1030,9 +1095,11 @@ none). `ClassroomAudio` (a child of `ClassroomScreen`) plays the last-seconds ti
 cues; `MillionaireAudioController` (its sibling, PD-112) follows the snapshots: two cross-fading bed players on the Music
 bus (Stream playback) and one sting player on the SFX bus, and while its `in_turn()` holds the shell reports a scored
 match so the campus music is silent. `GameFeel` plays its tap, chime, jingle and soft loss sound (`assets/audio/shared/`) on the SFX bus.
-Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,pp,cl,gf}_sfx.py`, `make_cl_music.py` and `make_piano_samples.py` (pool's
+Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,fb,pl,pp,cl,gf}_sfx.py`, `make_cl_music.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
-into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
+into `assets/audio/` (CI checks they are current). The hot seat's long beds are Ogg Vorbis, encoded by the same tool from
+the WAV masters in `art_source/classroom_hotseat_v01`; a sound that must answer at once, and a match's loops (browser
+samples), stay WAV. Per-game sound sets are data (`versus_sounds.tres`,
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,
 `PoolAudio` with a `PoolSounds` list (`pool_sounds.tres`): it plays the hits the simulation reports (`PoolSim.hits`),
 each as loud and bright as it was hard, from one of several variants, on its side of the table (2D players placed on
@@ -1054,13 +1121,20 @@ zone's radius, kept for `edge_margin` past it, else the default zone) and the si
 dialogue, minigame, the piano), and targets levels through `CampusAudio.levels()`. Two ambience players cross-fade in power immediately.
 The Music bus carries ambience 6 dB below the score outdoors (8 indoors and in the canteen). A new song waits for 1.25 s
 of continuous presence, then `AudioStreamInteractive` switches on the next bar for matching tempi (immediate otherwise).
-Music rests 20–40 s after one or two loops. The shell supplies the match situation through a callable. Scored matches and
+Music rests 20–40 s after one or two loops. `hold_music(true)` keeps the music out, ambience going on, until
+`hold_music(false)` lets it in from its beginning, even out of a rest (`GateOpening`). The shell supplies the match situation through a callable. Scored matches and
 piano silence the campus score. During active shootout play only, the court's `AudioStreamSynchronized` enables
 its second stem at unity relative to the ducked parent. Footsteps use SFX every 40 px with gain and pitch variation
 and no adjacent repeats. The door cue belongs to the level exit. Every player uses Stream playback: the Web build mixes both stream
 types in the engine (checked on a Web export: the cross-fade and a layer's volume change both sound), while Sample
 playback plays neither. On Web, TitleScreen passes the prior press to the shell. Standalone shells wait for a key, click or touch. An empty entry plays nothing; the files
 needed and their credits are in `assets/audio/campus/README.md`.
+
+**Download progress (PX-47).** `window.uitersDownload` in `web/shell.html` counts the engine's two downloads itself, because
+the engine reports unpacked bytes (the `.wasm` is 60 % of those and 31 % of the traffic). `deploy/web_size.py` writes each file's
+brotli and gzip size and the curve from unpacked to sent bytes into the release's `index.html`; the page picks the size by the
+answer's `Content-Encoding` and shows "Đang tải… 42% · 9,3 trên 22,0 MB". A plain export has no sizes: uncompressed files
+show their own, any other encoding a percent only.
 
 **Before Web startup (PD-117).** `deploy/build_outage.py` inlines the title background and login portrait in
 `game/web/outage.html`. The Cloudflare Worker can serve it on a failed game page request

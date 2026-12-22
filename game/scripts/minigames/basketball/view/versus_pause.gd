@@ -53,5 +53,19 @@ func open_ended(note: String = ENDED_NOTE) -> void:
 	(%Leave as Button).grab_focus()
 
 
+## The card at the end of a short practice: into a match at Dễ (resume_requested), again (how_to_requested) or back
+## (leave_requested).
+func open_done(title: String, line: String) -> void:
+	(get_node("Center/Card/Rows/Title") as Label).text = title
+	(%OnlineNote as Label).text = line
+	(%OnlineNote as Label).show()
+	(%Resume as Button).text = "Vào trận máy Dễ"
+	(%HowTo as Button).text = "Tập lại"
+	(%Settings as Button).hide()
+	(%Leave as Button).text = "Quay lại"
+	show()
+	(%Resume as Button).grab_focus()
+
+
 func close() -> void:
 	hide()

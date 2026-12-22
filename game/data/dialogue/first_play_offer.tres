@@ -16,6 +16,12 @@ text = "Chơi bóng bàn"
 reply = PackedStringArray("Lên bàn bóng bàn tầng 2 đánh thử nè!")
 travel_to = &"pingpong"
 
+[sub_resource type="Resource" id="Choice_shootout"]
+script = ExtResource("3_choice")
+text = "Ném bóng"
+reply = PackedStringArray("Ra sân bóng rổ ném thử 60 giây nè!")
+travel_to = &"shootout"
+
 [sub_resource type="Resource" id="Choice_later"]
 script = ExtResource("3_choice")
 text = "Để sau"
@@ -24,9 +30,9 @@ reply = PackedStringArray("Ok! Cây đàn ở góc hộp gỗ cạnh quầy, qua
 [sub_resource type="Resource" id="Line_0"]
 script = ExtResource("1_line")
 speaker = "Huy"
-text = "Làm một ván cho vui không em? Bida với bóng bàn ở ngay tầng 2."
+text = "Làm một ván cho vui không em? Bida, bóng bàn hay ra sân ném bóng?"
 expression = &"happy"
-choices = Array[ExtResource("3_choice")]([SubResource("Choice_pool"), SubResource("Choice_pingpong"), SubResource("Choice_later")])
+choices = Array[ExtResource("3_choice")]([SubResource("Choice_pool"), SubResource("Choice_pingpong"), SubResource("Choice_shootout"), SubResource("Choice_later")])
 
 [resource]
 script = ExtResource("2_data")

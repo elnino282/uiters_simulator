@@ -35,6 +35,21 @@ func _test_rules() -> void:
 			"active() finds the event of the date")
 	check(SeasonRules.active(list, XMAS_START - 30 * DAY, &"xmas_2026") == xmas, "A forced event runs out of season")
 	check(SeasonRules.active(list, XMAS_START, &"nope") == null, "an unknown forced ID runs nothing")
+	# PX-25: a yearly event keeps the promise of "Quay lại mỗi tháng 12".
+	check(xmas.yearly and SeasonRules.return_month(xmas) == 12 and list.with_item(&"item_santa_hat") == xmas,
+			"Christmas comes back every December, and the hat knows its event")
+	check(SeasonRules.runs(xmas, XMAS_START + 365 * DAY) and not SeasonRules.runs(xmas, XMAS_START + 365 * DAY - 1),
+			"It runs again from 15 Dec 2027")
+	check(not SeasonRules.runs(xmas, XMAS_START - 365 * DAY), "but not before its first year")
+	var new_year := SeasonalEvent.new()
+	new_year.first_day = "2026-12-28"
+	new_year.last_day = "2027-01-03"
+	check(SeasonRules.runs(new_year, XMAS_START + 18 * DAY) and SeasonRules.return_month(new_year) == 0, "An event may pass New Year")
+	check(not SeasonRules.runs(new_year, XMAS_START + (365 + 18) * DAY), "and one that is not yearly runs once")
+	new_year.yearly = true
+	check(SeasonRules.runs(new_year, XMAS_START + (365 + 18) * DAY) and not SeasonRules.runs(new_year, XMAS_START + (365 + 25) * DAY),
+			"A yearly one passes the next New Year too")
+	check(list.with_item(&"item_uit_shirt") == null and list.with_item(&"") == null, "Other items have no event")
 	check(is_equal_approx(SeasonRules.multiplier(xmas, "basketball_shootout"), 1.5) and is_equal_approx(SeasonRules.multiplier(xmas, "piano"), 1.0)
 			and is_equal_approx(SeasonRules.multiplier(null, "basketball_shootout"), 1.0), "×1.5 for Ném bóng only")
 

@@ -19,6 +19,7 @@ extends Control
 ## the green says HOÀN HẢO! and makes the meter glow; a dunk that goes down holds the drawing; a basket flashes the
 ## scorer's number; one after the clock ran out says SÁT GIỜ!. Offline, a shot that would tie or win in the last
 ## moment is shown slower (the screen steps the match less often; the match itself is the same).
+## The end (PX-43): the shared sequence (GameFeel.finish, `ending`) over "Hết giờ!", then the result.
 ## Online (G9, start_online): the server runs the match and this screen only shows a MatchClient's view of it: the
 ## player's keys go to the client, which predicts the player's athlete and shows the others and the ball 100 ms
 ## behind; someone who watches has no seat and no keys. The pause does not stop an online match; the key hints give
@@ -43,8 +44,8 @@ const CLOCK_FORMAT := VersusHud.CLOCK_FORMAT
 const YOU := "Bạn"
 ## Fictional students on the other seat.
 const NPC_NAMES: PackedStringArray = ["Gia Huy", "Minh Anh", "Lan Chi", "Quốc Bảo"]
-## Ticks the finished match stays on screen before the result.
-const END_TICKS := 90
+## Ticks the finished match stays on screen before the result: the end's sequence (GameFeel.hold_frames()).
+const END_TICKS := 84
 ## Pixels kept between two name tags that would touch.
 const TAG_SPACING := 2.0
 ## The player went to another window, tab or app.
@@ -83,7 +84,11 @@ var _shake_ticks: int = 1
 var _shake_amplitude: float = 0.0
 var _shake_rng := RandomNumberGenerator.new()
 var _local := LocalInput.new()
+## Ticks until the finished match is reported (-1: still playing, 0: reported).
 var _end_ticks: int = -1
+## The shared end of a match, under the HUD; _ended once it began.
+var ending: GameFeel
+var _ended: bool = false
 ## The seat whose super shot is winding up (its next shot is the release), or -1.
 var _super_seat: int = -1
 ## Per seat: the feet's height and the action on the last drawn tick (dust on landing and dashing).
@@ -132,6 +137,11 @@ func _ready() -> void:
 		_how_to.connect(&"back_requested", _close_how_to)
 	for node: Node in [court_back, court_front, shadows, ball_view, fx]:
 		node.call(&"setup", art, feel)
+	ending = GameFeel.new()
+	ending.name = "Ending"
+	add_child(ending)
+	move_child(ending, hud.get_index())
+	ending.hud_bottom = VersusHudBase.BANNER_TOP
 	_touch_hud.interrupted.connect(_interrupt)
 	add_child(audio)
 	audio.setup(SOUNDS, 0)
@@ -263,14 +273,18 @@ func _physics_process(_delta: float) -> void:
 		# The server decides everything, also when the match is over; the pause only takes the keys away.
 		_local.enabled = not paused and not get_viewport().gui_get_focus_owner() is LineEdit
 		online.advance(_local.intent(sim) if my_seat >= 0 and not is_over() else null)
+		_watch_end()
 		_refresh()
 		return
 	if paused:
 		return
 	if is_over():
-		_end_ticks -= 1
-		if _end_ticks == 0:
-			match_finished.emit(_summary())
+		_watch_end()
+		if _end_ticks > 0:
+			_end_ticks -= 1
+			if _end_ticks == 0 or not ending.holds_result():
+				_end_ticks = 0
+				match_finished.emit(_summary())
 		_refresh()
 		return
 	_frame += 1
@@ -284,6 +298,20 @@ func _physics_process(_delta: float) -> void:
 	else:
 		_local.latch()
 	_refresh()
+
+
+## Plays the shared end once the match is over: close when an overtime or one point decided it. One that somebody left
+## stopped with time on the clock.
+func _watch_end() -> void:
+	if _ended or not is_over():
+		return
+	_ended = true
+	var rules := sim.rules
+	var close := rules.ticks_left <= 0 and (rules.overtime > 0 or absi(rules.score[0] - rules.score[1]) == 1)
+	var outcome := GameFeel.Outcome.EVEN
+	if my_seat >= 0:
+		outcome = GameFeel.Outcome.WIN if rules.winner == sim.team_of(my_seat) else GameFeel.Outcome.LOSS
+	hitstop(ending.finish(outcome, {"line": GameFeel.CLOSE_LINE if close else "", "skippable": not paused}))
 
 
 ## Offline only: a shot that would tie or win is in the air in the match's last moment, so it is shown slower.
@@ -361,7 +389,8 @@ func _build(names: PackedStringArray = PackedStringArray(), seat_looks: PackedSt
 		_last_action[i] = sim.athletes[i].action
 	team_looks = looks
 	# Cài đặt: no shake, no held drawing, no slow motion and still words (the same key as head football's).
-	hud.reduced_motion = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
+	ending.follow(settings)
+	hud.reduced_motion = ending.reduced_motion
 	hud.setup(art, feel, PARAMS, looks)
 
 
@@ -376,7 +405,7 @@ func _refresh() -> void:
 		var strength := _shake_amplitude * float(shake_left) / _shake_ticks
 		offset = Vector2(_shake_rng.randf_range(-1.0, 1.0), _shake_rng.randf_range(-1.0, 1.0)) * strength
 		shake_left -= 1
-	world.position = offset.round()
+	world.position = offset.round() + ending.offset
 	var meter_head: Variant = null
 	if my_seat >= 0 and my_seat < views.size():
 		var tag := views[my_seat].tag_rect()
@@ -609,14 +638,10 @@ func _open_how_to() -> void:
 		return
 	if _pause != null:
 		_pause.call(&"close")
-	if _how_to.has_method(&"setup"):
-		_how_to.call(&"setup", false)
 	if _how_to.has_method(&"set_touch_enabled"):
 		_how_to.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 	_how_to.show()
 	_refresh_touch_hud()
-	if _how_to.has_method(&"focus_default"):
-		_how_to.call(&"focus_default")
 
 
 func _close_how_to() -> void:

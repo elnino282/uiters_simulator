@@ -1,7 +1,8 @@
 # Playtest: cân bằng máy và ngưỡng thử thách
 
 Tài liệu này dùng cho buổi chơi thử 5 người, làm trước khi chỉnh độ khó của máy và ngưỡng thử thách ngày. Chưa có số
-liệu nào từ người chơi mới, nên mọi chỉ số của máy vẫn như cũ.
+liệu nào từ người chơi mới, nên mọi chỉ số của máy vẫn như cũ. Năm người đủ để **thấy chỗ vướng**, không đủ để nói **tỉ lệ**:
+báo cáo chỉ in phần trăm khi một mục có từ 20 người trở lên (gộp nhiều buổi, hoặc dữ liệu thật).
 
 ## Mục tiêu
 
@@ -78,11 +79,12 @@ python tools/playtest_report.py --db "<thư mục dữ liệu Godot>/University 
 
 Thư mục dữ liệu Godot: macOS `~/Library/Application Support/Godot/app_userdata/`, Windows
 `%APPDATA%\Godot\app_userdata\`. Thêm `--since 2026-12-01` để chỉ lấy từ một ngày. Lệnh chỉ đọc, chạy được khi server
-đang mở.
+đang mở. `--min-players 5` hạ ngưỡng in tỉ lệ (chỉ để xem thử, đừng dùng để chốt); `--measure <thư mục>` chỉ chỗ số đo ẩn
+danh nếu không nằm ở thư mục `measure` cạnh database.
 
 Bảng Lớp học tách riêng từng môn cũ và `hotseat_v1`. Với Ghế nóng, Đúng TB tính trên 15 câu và Đạt mục tiêu tính theo lượt đúng từ 3 câu.
 
-Phần cuối là **Phễu người chơi**, tính từ các bảng server đã có (không ghi thêm gì). Với `--since`, phễu chỉ tính các
+Phần **Phễu người chơi** tính từ các bảng server đã có (không ghi thêm gì). Với `--since`, phễu chỉ tính các
 tài khoản tạo từ ngày đó.
 
 | Mục | Nghĩa |
@@ -97,13 +99,30 @@ Một ngày được tính là **hoạt động** khi tài khoản lưu một l�
 (quẹt thẻ ở cổng cũng tính). Người chỉ vào phòng đi dạo và chat thì không để lại dấu, nên không được tính. "Xong nhiệm
 vụ đầu" đọc từ sổ ĐRL, nên chỉ tính khi người chơi xong nhiệm vụ lúc đang ở trong phòng.
 
+Phần **Đo ẩn danh** (PD-122) đọc các dòng server ghi mỗi khi một lượt vào kết thúc: tới màn đăng nhập, vào trường, từng
+bước của nhiệm vụ đầu mất bao lâu và dừng ở đâu, lượt chơi bắt đầu và chơi xong, link mời, thời gian tải, FPS. Không có tên, tài
+khoản hay địa chỉ; mã của một người chỉ sống trong một ngày, nên người chơi hai ngày đếm là hai. Người rời đi khi trang còn đang
+tải thì không được đếm.
+
 Bảng "Đấu với máy" có một dòng cho mỗi trò và mỗi mức:
 
 | Cột | Nghĩa |
 |---|---|
 | Tỉ lệ thắng | Số trận người chơi thắng trên tổng số trận ở mức đó |
 | Khoảng đề xuất | Dễ 60–85%, Vừa 40–60%, Khó 15–40%. Đây là **đề xuất**, chủ dự án chốt |
-| Nhận xét | "chưa đủ dữ liệu" khi dưới 5 người hoặc dưới 15 trận; "máy quá mạnh" / "máy quá yếu" khi ngoài khoảng |
+| Nhận xét | "chưa đủ dữ liệu" khi dưới 20 người hoặc dưới 60 trận; "máy quá mạnh" / "máy quá yếu" khi ngoài khoảng |
+
+## Người mới và người quay lại (P0 của audit trải nghiệm)
+
+Làm bằng một tài khoản mới, online, trên máy tính rồi lặp lại trên điện thoại.
+
+1. Tạo nhân vật rồi vào trường. Thẻ nhiệm vụ mở tới khi đi được vài bước, rồi thu thành một dòng ghi đúng bước đang làm.
+2. Trình giấy báo, theo mũi tên tới Tòa A, nói chuyện với An. An và Huy nói liền một mạch; chọn **Mặc ngay**, rồi chọn một trò.
+3. Trận đầu có câu nhắc ngắn trên sân, làm theo thì câu đó mất. Chơi xong: màn kết quả ghi trận mang về gì, nhiệm vụ hoàn thành, và khi
+   về lại trường thì thẻ sinh viên lật ra dưới băng "TRỞ THÀNH UITER". Cửa sổ khác trong phòng thấy "… vừa trở thành Uiter".
+4. Mở lại trò đó: mức vừa chơi được chọn sẵn, một lần bấm là vào trận.
+5. Tắt mạng ngay trước khi hết trận, rồi bật lại: màn kết quả nói chưa lưu được kèm **Thử lại**, và bấm nhiều lần chỉ lưu một lần.
+6. Hôm sau (hoặc đổi ngày của server thử) vào lại: có thẻ "Chơi tiếp"; tới gần cổng thì cổng tự mở và bảo vệ chào tên.
 
 ## Sau buổi thử
 
@@ -180,6 +199,12 @@ trong [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md) (mục Tòa B interior floors).
 
 ## Chơi thử nội thất Tòa A
 
+- Tài khoản mới, bấm E ở bảo vệ rồi đọc hết thoại: cánh cổng trượt mở, máy quay lướt lên Sân cờ, tên trường hiện và nhạc
+  vào cùng lúc, máy quay về nhân vật, thẻ nhiệm vụ "Vào tòa A nhận thẻ sinh viên" hiện. Máy quay không được rung hay nhòe pixel.
+  Làm lại với tài khoản mới khác và bấm phím, chuột hoặc chạm giữa chừng: về ngay nhân vật, đi được liền, cú bấm không
+  làm gì khác. Vào lại bằng tài khoản cũ: qua cổng chỉ thấy cánh cổng mở nhanh. Bật **Giảm chuyển động** trước khi qua
+  cổng lần đầu: máy quay đứng yên, tên trường hiện 3 giây. Hai người cùng phòng: người kia vẫn chơi bình thường. Ngắt mạng
+  giữa cảnh: thẻ mất kết nối hiện ra, nối lại thì đi được và máy quay ở nhân vật.
 - Sau khi qua bảo vệ, đi lệch sang hai bên quảng trường và bậc thềm. Mũi tên phải dẫn tiếp tới cửa,
   rồi chuyển sang An khi vào sảnh. Đứng sát cửa từ phía trước, kiểm tra Tòa A vẫn rõ khi chân còn trên sân.
 
@@ -205,10 +230,11 @@ So với ảnh trong `game/references/uit_toa_a_video_v01/` (ảnh tĩnh từ ha
 - Tài khoản mới, qua cổng nhưng chưa nhận thẻ: thử vào Tòa B, lên tầng 2 Tòa A, bấm một minigame trên campus và Đi
   nhanh. Không đi được, thẻ nhắc "Nhận thẻ sinh viên tại quầy lễ tân Tòa A để mở khu này" hiện dưới thẻ nhiệm vụ, vẫn đi
   lại được, mũi tên vẫn chỉ quầy; **Đóng** tắt thẻ. Nhận thẻ từ An xong thì các chỗ đó mở ngay.
-- **Đi nhanh** (Esc → Bản đồ, cột bên phải): bấm Bida, Bóng bàn, Piano, Lớp học thì tới ngay chỗ đó. Online với
+- **Đi nhanh** (Esc → Bản đồ, cột bên phải): bấm Bida, Bóng bàn, Piano, Lớp học thì tới ngay chỗ đó. Bóng rổ, Bóng đá, Cầu lông
+  ghi "Đi bộ tới để mở" cho tới khi đi bộ tới biển của sân một lần, sau đó bấm là đứng ngay cạnh sân, kể cả khi đang ở ngoài sân trường. Online với
   tài khoản mới, mục Đi nhanh chưa hiện khi mới qua cổng và lúc nhận thẻ; nhận áo polo xong mới hiện. Đi nhanh tới
   Piano khi nhiệm vụ đang ở bước cây đàn: nhiệm vụ xong ngay, không bị quay lại bước cây đàn. Online, đứng ở
-  tầng 2 thì hàng Bida và Bóng bàn ghi "Đang ở đây" và bấm không đi; người khác cùng phòng thấy mình đổi tầng, không
+  tầng 2 thì hàng Bida và Bóng bàn ghi "Đang ở đây" và bấm không đi; người khác cùng phòng thấy mình đổi tầng hoặc hiện ra ở sân, không
   thấy trượt dài trên bản đồ.
 - Thử va chạm: không đi xuyên tường, quầy, bàn, cột, đàn; ghế đàn đi qua được. Không có chỗ bị kẹt.
 - Ra bằng **cửa sảnh chính** (mép dưới, dưới quầy lễ tân): ra campus ở sân lát đá phía sau Tòa A. Bấm **Vào tòa A**
@@ -235,6 +261,15 @@ So với ảnh trong `game/references/uit_toa_a_f2_video_v01/` (ảnh tĩnh từ
 - Hai người cùng phòng (cần server mới): người ở tầng 1 và người ở tầng 2 không thấy nhau; hai người cùng ở tầng 2 thấy
   nhau.
 - Trên điện thoại: đi vài vòng tầng 2, để ý FPS (thêm một ảnh nền lớn 1600×704).
+
+## Chơi thử NPC nhớ bạn
+
+- Vào phòng, nói chuyện với **Bình** trước căng tin 5 lần liên tiếp: ít nhất 4 câu khác nhau, câu nào cũng đúng với bạn
+  lúc đó (năm học, buổi trong ngày). Lần đầu Bình tự giới thiệu là sinh viên năm hai và có hai câu để hỏi lại.
+- Thắng hoặc thua một trận với máy rồi quay lại gặp Bình: Bình nhắc đúng môn và đúng kết quả. Hôm sau câu đó nói "hôm qua".
+- Làm tương tự với **bảo vệ Tòa B** và **Thầy Đông**. Đăng xuất rồi vào bằng tài khoản khác trên cùng máy: không NPC nào
+  nhắc trận của tài khoản trước.
+- Tắt server, chọn Xem thử trường: không câu nào nhắc năm học hay Giáng sinh.
 
 ## Nghe thử ba minigame
 
@@ -291,7 +326,15 @@ chọn mức → Đã hiểu, vào trận.
     chế độ Cảm ứng và đóng trang. Tiếp tục trận, kéo vợt rồi chuyển ứng dụng hoặc tab và quay lại. Chạm Tiếp tục và
     kéo vợt bằng một lượt chạm mới.
 - Hết trận (11 điểm, hơn 2): màn kết quả có điểm và bốn dòng thống kê. Ngoại tuyến ghi "kết quả không lưu"; online ghi
-  "Máy chủ đã nhận kết quả" sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
+  trận mang về gì (thử thách, ĐRL) sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
+- Màn kết quả đấu máy của năm môn (bóng rổ, bóng đá, cầu lông, bida, bóng bàn): dưới bảng có một câu khen đúng với số
+  trong bảng; thua thì thêm một gợi ý. Thắng ở Dễ thì nút giữa là "Lên mức Vừa", thua ở Vừa là "Thử mức Dễ"; bấm một
+  lần là vào trận. Thua ở Dễ thì nút giữa là bài tập của môn đó.
+- Tập 5 quả (bóng bàn): máy mới thì dòng dưới màn vào trận nhắc tới bài này. Làm theo từng câu bằng chuột rồi bằng ngón tay;
+  quả đánh khác cách được giao lại một lần. Enter bỏ qua. 3 cú mẫu (bida): vào Luyện tập lần đầu là có, cú thứ ba kéo mạnh thì bi
+  cái rơi theo.
+- Ba sao: màn vào trận ghi ba điều kiện của mức đang chọn, sao đã có thì có dấu tick. Thắng thì màn kết quả ghi còn thiếu
+  sao nào. Sổ tay ghi số sao từng môn. Đăng nhập cùng tài khoản ở máy khác: số sao giống hệt.
 
 ### Bóng bàn với bạn bè
 
@@ -300,7 +343,9 @@ chọn mức → Đã hiểu, vào trận.
 2. B chọn **Menu → Bạn bè → Nhập mã trận**. Thử một mã sai, mã cũ sau khi A đổi mã, rồi mã đúng.
    Thử thêm một lần nhập từ bàn. Chỉ một khách vào được. A bấm **Mời ra**, kiểm tra mã cũ hết hiệu lực.
 3. Khi hai tài khoản là bạn, A bấm **Mời** cạnh tên B. B để thẻ thu lại sau 15 giây rồi mở Bạn bè để đồng ý trong
-   2 phút. Thử lại bằng cách bấm thẳng trên thẻ. Kiểm tra mã hết hiệu lực sau 5 phút nếu chưa bắt đầu.
+   2 phút. Thử lại bằng cách bấm thẳng trên thẻ. Kiểm tra mã hết hiệu lực sau 10 phút nếu chưa bắt đầu.
+   - A tạo phòng rồi sang tab khác hơn một phút. B vào bằng link: tên tab của A phải gọi "● … đang chờ bạn", màn của B ghi A đang
+     vắng và có **Chơi với máy trong lúc chờ**. A quay lại thì ván với máy của B kết thúc và cả hai còn nguyên ghế.
    - A thử **Hủy mời**. Thẻ và hàng chờ bên B phải biến mất. Mời lại, B bấm **Bỏ qua**, A thấy thông báo
      từ chối. Cho B chơi bida rồi bấm **Làm mới** trên máy A. B hiện **Đang bận** và không thể bấm mời.
    - Trên hai thiết bị thật, A bấm **Chép link** rồi gửi cho B. Mở link ở trình duyệt
@@ -441,7 +486,7 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt cho từng lượt; 
   hai bên bậc thềm Tòa A, kiểm tra chỉ đường bám theo cửa khi đã tới gần.
 - [ ] **Bản đồ và Menu:** mở bản đồ bằng tab **Bản đồ** trong Menu, rồi thử nút đóng và chuyển tab. **Menu** mở đủ 6 tab (Thẻ SV, Tủ đồ, Bản
   đồ, Bạn bè, Sổ tay, Cài đặt). Trong lúc mở Menu, thoại hoặc bản đồ, cần gạt và nút cảm ứng tự ẩn, không kẹt hướng đi.
-- [ ] **Thẻ bạn bè và Cài đặt:** chạm mép dưới **Nhắn riêng**, rồi mở lại thẻ và thử **Ẩn tin**. Vuốt từ một nút để
+- [ ] **Thẻ bạn bè và Cài đặt:** chạm mép dưới **Nhắn riêng**, rồi mở lại thẻ, chạm **···** và thử **Ẩn tin**. Vuốt từ một nút để
   cuộn thẻ. Trong **Cài đặt**, kéo thanh âm lượng và vuốt để tới **Quyền riêng tư**.
 - [ ] **Bàn phím ảo:** chạm vào ô nhập tên, mã phòng, ô Chat thì bàn phím điện thoại bật lên
   (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).
@@ -449,6 +494,8 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt cho từng lượt; 
   đóng và trang trở về đúng chỗ, không bị lệch lên trên hay chừa dải đen.
 - [ ] **Thanh địa chỉ còn hiện (iPhone, hoặc Android khi tắt toàn màn hình):** xoay ngang: thanh địa chỉ không che nút
   nào; khi thanh ẩn hiện lúc chạm, game co giãn theo mà không lệch nút.
+- [ ] **Cú ném hôm nay:** ở sân bóng rổ bấm **Cú ném hôm nay**, ném đủ 10 quả, bấm **Chép kết quả** rồi dán vào một ô chat
+  (điện thoại: bảng chia sẻ mở ra). Hai máy cùng ngày phải ra cùng nét riêng và cùng các vị trí. Ngày có gió: gió có dễ hiểu không?
 - [ ] **Hủy cú ném (Ném bóng):** đang kéo ngắm, đưa ngón về lại quả bóng rồi thả: không ném. Đang ngắm mà có thông báo
   kéo xuống hoặc chuyển ứng dụng: cú ngắm bị hủy, quay lại không tự ném.
 - [ ] **Nút giữ rồi thả:** trong Đối kháng bóng rổ, giữ **Ném** rồi chuyển sang ứng dụng khác: quay lại không có cú ném
@@ -550,6 +597,21 @@ Ma trận trình duyệt (đánh dấu khi đạt mục Liên kết và Tải l�
 | Safari | [ ] | — | — | [ ] |
 | Firefox | [ ] | [ ] | — | — |
 | Edge | — | [ ] | — | — |
+
+## Hai người: chào nhau và thẻ người chơi
+
+Hai tài khoản chưa là bạn, cùng Phòng UIT (cần server mới).
+
+1. A đi tới cách B khoảng 2 ô, xa NPC và cửa: gợi ý là **[E] Chào <tên B>**. Bấm E: A quay về phía B, trên đầu A có "Chào!".
+   B đọc "<tên A> chào bạn" và gợi ý của B thành **[E] Chào lại**.
+2. B bấm E. Mở thẻ của nhau: dưới hình thẻ sinh viên có "Đã gặp hôm nay". Không ai còn được mời chào người kia tới hết ngày.
+3. Cả hai đứng cạnh một NPC, một cửa hoặc một bàn chơi: gợi ý luôn là của NPC, cửa hoặc bàn chơi.
+4. Mở thẻ của B rồi nhấn Esc: chỉ thẻ đóng. Nhấn Esc lần nữa mới mở Menu.
+   Đứng cạnh nhau 3 giây khi chưa từng mở thẻ ai: góc phải trên có "Bấm vào <tên B> để xem thẻ", chỉ một lần trên máy đó. Tắt
+   ở **Cài đặt › Gợi ý** thì không hiện.
+5. A mở thẻ của B, chạm **···** rồi **Ẩn tin**: gợi ý chào B mất. **Hiện tin** đưa nó về. **Chặn**: không bên nào còn được mời
+   chào bên kia.
+6. Rủ thêm người, đứng sáu người sát nhau: đọc được đủ sáu tên, không tên nào đè tên nào.
 
 ## Demo hai người: hẹn nhau nghe đàn
 

@@ -3,7 +3,8 @@ extends RefCounted
 ## Rules of Ném bóng (G6): Arcade (a 60-second round that starts its clock on the first throw) or Luyện tập (no
 ## clock, no end, the player picks the spot). A make scores 2, or 3 from beyond the three-point radius, plus the grade
 ## bonus (Bóng sạch +1, Hoàn hảo +2) and a streak bonus of (streak − 1) from the second make in a row. A miss ends the
-## streak. In Arcade the player moves to the next spot after every shot. Pure data, no nodes.
+## streak. In Arcade the player moves to the next spot after every shot. Cú ném hôm nay (`daily`, DailyShot) has no clock:
+## one throw from each spot, make or miss, then it ends. Pure data, no nodes.
 
 signal finished
 
@@ -33,6 +34,9 @@ const MAX_ATTEMPTS := 60
 
 var params: ShootoutParams
 var practice: bool = false
+var daily: bool = false
+## Cú ném hôm nay: whether each throw so far went in.
+var shots: Array[bool] = []
 var time_left: float = 0.0
 var running: bool = false
 ## The Arcade clock runs from the first throw.
@@ -101,6 +105,7 @@ func repeat_fix(word: String) -> String:
 func reset() -> void:
 	_last_miss = ""
 	throws.clear()
+	shots.clear()
 	spot_tries.resize(params.spots.size())
 	spot_tries.fill(0)
 	spot_makes.resize(params.spots.size())
@@ -120,9 +125,10 @@ func reset() -> void:
 	perfect_makes = 0
 
 
-## Starts an Arcade round, or a Luyện tập session when `practice_mode`.
-func start(practice_mode: bool = false) -> void:
+## Starts an Arcade round, a Luyện tập session when `practice_mode`, or the day's set when `daily_mode`.
+func start(practice_mode: bool = false, daily_mode: bool = false) -> void:
 	practice = practice_mode
+	daily = daily_mode
 	reset()
 	running = true
 
@@ -130,7 +136,7 @@ func start(practice_mode: bool = false) -> void:
 ## Runs the Arcade clock once it started; at zero a ball already in flight may finish as a buzzer-beater, else the
 ## round ends at once.
 func tick(delta: float, ball_in_flight: bool = false) -> void:
-	if not running or practice or not clock_started:
+	if not running or practice or daily or not clock_started:
 		return
 	if buzzer_pending:
 		if not ball_in_flight:
@@ -151,10 +157,15 @@ func tick(delta: float, ball_in_flight: bool = false) -> void:
 ## Arcade round keeps it in `throws` for the server's replay().
 func record_attempt(power: float = 0.0, side_angle: float = 0.0) -> void:
 	if running and not buzzer_pending:
-		if not practice and throws.size() < max_attempts(params, params.duration) * THROW_SIZE:
+		if not practice and not daily and throws.size() < max_attempts(params, params.duration) * THROW_SIZE:
 			throws.append_array(PackedFloat32Array([params.duration - time_left, spot_index, power, side_angle]))
 		attempts += 1
 		clock_started = true
+
+
+## The ball in play is the round's last: after it, the round is over.
+func is_last_ball() -> bool:
+	return buzzer_pending or (daily and shots.size() == params.spots.size() - 1)
 
 
 ## Luyện tập only: the player walks to `index`.
@@ -196,7 +207,14 @@ func record_result(shot: Grade) -> Dictionary:
 	else:
 		streak = 0
 	result.streak = streak
-	if not practice and is_make(shot):
+	if daily:
+		shots.append(is_make(shot))
+		if shots.size() < params.spots.size():
+			spot_index += 1
+		else:
+			running = false
+			finished.emit()
+	elif not practice and is_make(shot):
 		spot_index = (spot_index + 1) % params.spots.size()
 	if buzzer_pending:
 		buzzer_pending = false

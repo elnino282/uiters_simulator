@@ -63,3 +63,6 @@ text = "Đứng yên đón bóng : Đệm ngực, đệm đùi"
 
 [node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Siêu sút : Dùng 1 lần mỗi trận"
+
+[node name="Rules" parent="Panel/Rows"]
+text = "Trận 60 giây, bằng điểm là hòa · Bóng qua hết vạch, dưới xà là bàn · Mỗi bên một Siêu sút · Sút hụt liên tiếp thì chậm lại"

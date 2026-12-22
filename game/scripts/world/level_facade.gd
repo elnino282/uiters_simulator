@@ -20,6 +20,8 @@ extends Node
 @export var presence: LevelPresence
 ## Signs that open the shell's SignView.
 @export var readable_signs: Array[ReadableSign] = []
+## Notice boards that open the shell's page of news (NewsWiring, PX-31).
+@export var news_boards: Array[ReadableSign] = []
 ## Where doors put the player: Marker2D children named by spawn ID; an optional `facing` metadata (Vector2) turns
 ## the player on arrival.
 @export var spawns: Node2D

@@ -1,12 +1,12 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/friends_page_test.gd
 ## G10, PD-058: the menu's Bạn bè tab (Figma 100:140). The page alone: the counters, a row per friend with its dot
-## and status, the picked friend's buttons (Rủ gặp for a friend in the room, Nhắn riêng first for
+## and status, the picked friend's buttons (Rủ chơi for a friend in the room, Nhắn riêng first for
 ## one elsewhere, a line for one offline), the invitations waiting, the requests with their
 ## buttons, Thêm bạn, the empty and the offline state, fifty friends inside the panel, and every notice short enough
 ## for the toast. The versus lobby lists friends first. In the shell against a real server: the tab opens, a request
 ## goes out by name and shows under Đã gửi, the other accepts and the friend shows with its room, in the map column
-## and to the lobby; refusals and events show as notices; Rủ gặp opens the friend's card at the places, the
+## and to the lobby; refusals and events show as notices; Rủ chơi opens the friend's card at the places, the
 ## friend's own invitation waits in the tab while the menu is open and leads the way once taken; Xóa bạn and Từ chối work.
 
 const MENU_SCENE := "res://scenes/ui/game_menu.tscn"
@@ -79,20 +79,20 @@ func _test_focus() -> void:
 	await ticks(2)
 	var meet := _friend_list(page).get_child(1).find_child("Meet", true, false) as Button
 	meet.grab_focus()
-	check(meet.has_focus(), "Rủ gặp of the second friend has the focus")
+	check(meet.has_focus(), "Rủ chơi of the second friend has the focus")
 	var friends: Array = (SAMPLE.friends as Array).duplicate(true)
 	friends.push_front({"id": 17, "name": "An", "online": true, "room": "Phòng UIT", "here": true, "peer": 503})
 	page.show_list({"friends": friends, "incoming": [], "outgoing": []}, true)
 	await ticks(2)
 	var again := _friend_list(page).get_child(2).find_child("Meet", true, false) as Button
-	check(again != null and again != meet and again.has_focus(), "The list sent again, with a friend more above: the focus is on that friend's Rủ gặp")
+	check(again != null and again != meet and again.has_focus(), "The list sent again, with a friend more above: the focus is on that friend's Rủ chơi")
 	await tap_action(&"ui_accept")
 	check_eq(meetings, [[502, "Gia Huy"]], "and Enter asks that friend")
 	friends[2].here = false
 	friends[2].room = "Phòng riêng"
 	page.show_list({"friends": friends, "incoming": [], "outgoing": []}, true)
 	await ticks(2)
-	check(_head(page, 2).has_focus() and page.selected == 12, "The friend left the room: no Rủ gặp any more, the focus goes to the friend's row")
+	check(_head(page, 2).has_focus() and page.selected == 12, "The friend left the room: no Rủ chơi any more, the focus goes to the friend's row")
 	friends.remove_at(2)
 	page.show_list({"friends": friends, "incoming": [], "outgoing": []}, true)
 	await ticks(2)
@@ -146,7 +146,7 @@ func _test_page() -> void:
 	var open := _friend_list(page).get_child(0)
 	for button: Button in _buttons(open).slice(1):
 		check(button.get_global_rect().end.x <= open.get_global_rect().end.x + 0.5, "%s fits the row" % button.text)
-	check_eq(_buttons(open).map(func(button: Button) -> String: return button.text), ["", "Rủ gặp", "Nhắn riêng", "Xóa bạn", "Báo cáo"], "and opens its buttons, Rủ gặp first for a friend in the room")
+	check_eq(_buttons(open).map(func(button: Button) -> String: return button.text), ["", "Rủ chơi", "Nhắn riêng", "Xóa bạn", "Báo cáo"], "and opens its buttons, Rủ chơi first for a friend in the room")
 	var whispers := record(page.whisper_requested)
 	(open.find_child("Whisper", true, false) as Button).pressed.emit()
 	check_eq(whispers, [[11, "Minh Anh"]], "Nhắn riêng reports the friend")
@@ -169,7 +169,7 @@ func _test_page() -> void:
 	_head(page, 2).pressed.emit()
 	await ticks(2)
 	var away := _friend_list(page).get_child(2)
-	check_eq(_buttons(away).map(func(button: Button) -> String: return button.text), ["", "Nhắn riêng", "Xóa bạn", "Báo cáo"], "A friend in another room: Nhắn riêng first, no Rủ gặp")
+	check_eq(_buttons(away).map(func(button: Button) -> String: return button.text), ["", "Nhắn riêng", "Xóa bạn", "Báo cáo"], "A friend in another room: Nhắn riêng first, no Rủ chơi")
 	check_eq((away.find_child("Whisper", true, false) as Button).theme_type_variation, &"OnlinePrimary", "as the main button")
 	# SEC-L7: Báo cáo shows the three reasons inside the row; one reports the friend's private messages.
 	var reports := record(page.report_requested)
@@ -329,13 +329,13 @@ func _test_shell() -> void:
 	game.menu_pages.fill(GameMenu.Tab.MAP)
 	check_eq(str(game.game_menu.get_node("%FriendsInRoom").get_child(0).get_child(0).get(&"text")), "Minh Khoa", "The map column lists the friend")
 
-	# Rủ gặp opens the friend's card at the places to meet; the server's word comes back as a notice and in the list.
+	# Rủ chơi opens the friend's card at the places to meet; the server's word comes back as a notice and in the list.
 	_head(page, 0).pressed.emit()
 	await ticks(2)
 	var other_meets := record(other_net.friends.meet_changed)
 	(_friend_list(page).get_child(0).find_child("Meet", true, false) as Button).pressed.emit()
 	var row := game.mini_card.find_child("MeetRow", true, false) as Control
-	check(await _wait(func() -> bool: return row.is_visible_in_tree()), "Rủ gặp closes the menu and opens the friend's card at the places")
+	check(await _wait(func() -> bool: return row.is_visible_in_tree()), "Rủ chơi closes the menu and opens the friend's card at the places")
 	(row.find_child("Spot_" + MeetRules.PIANO, true, false) as Button).pressed.emit()
 	check(await _wait(func() -> bool: return other_meets.size() == 1) and str(other_meets[0][0].spot) == MeetRules.PIANO, "The invitation reaches the friend")
 	check(await _toast(game, MeetWiring.SENT_FORMAT % ["Minh Khoa", "Piano"]), "and the player reads that it was sent")

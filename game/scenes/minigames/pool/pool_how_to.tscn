@@ -50,9 +50,6 @@ visible = false
 [node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
 text = "Esc hoặc nút Dừng: tạm dừng"
 
-[node name="Tutorial" parent="Panel/Rows/Actions"]
-visible = false
-
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Kéo trên bàn : Xoay gậy ngắm"
 
@@ -70,3 +67,6 @@ text = "Bi trắng góc phải : Kéo chấm đỏ để xoáy"
 
 [node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Bi cái trong tay : Kéo bi trắng để đặt"
+
+[node name="Rules" parent="Panel/Rows"]
+text = "Bạn phá bi, bàn mở sau cú phá · Vào bi một nhóm thì nhận nhóm đó · Lỗi: đối thủ đặt bi cái ở đâu cũng được · Hết nhóm mình mới đánh bi 8; bi 8 rơi sớm hoặc kèm lỗi là thua"

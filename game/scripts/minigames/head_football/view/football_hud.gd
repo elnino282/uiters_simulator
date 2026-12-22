@@ -15,6 +15,8 @@ const SUPER_USED := "Đã dùng"
 const TRACK := Color("674c3b")
 const HURRY := Color("ff6b6b")
 const TEAM_COLOURS: Array[Color] = [Color("0954d3"), Color("558999")]
+## The teams' names stand on these: paper text at 4.5:1 or better (PX-13).
+const CHIP_COLOURS: Array[Color] = [Color("0954d3"), Color("35566b")]
 ## The Siêu sút panels: height (bottom-aligned with the scoreboard), padding, label baseline and the pip.
 const PANEL_HEIGHT := 23.0
 const PANEL_PADDING := 4.0
@@ -41,8 +43,8 @@ func setup(versus_art: VersusArt, versus_feel: VersusFeel, looks: Array[AvatarLo
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_bind_faces([get_node("%RedFace") as Control, get_node("%GreenFace") as Control], looks)
-	_style_chip(%RedChipBox, TEAM_COLOURS[0])
-	_style_chip(%GreenChipBox, TEAM_COLOURS[1])
+	_style_chip(%RedChipBox, CHIP_COLOURS[0])
+	_style_chip(%GreenChipBox, CHIP_COLOURS[1])
 
 
 ## Shows the match now; `my_seat` is the player's seat. `supers`: whether this match has the one Siêu sút each.

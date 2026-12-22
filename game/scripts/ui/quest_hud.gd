@@ -5,11 +5,12 @@ extends PanelContainer
 ## Three views (progressive disclosure):
 ## - CARD: "<period> · <quest>" and the current step. It shows by itself when a quest starts, a step changes or a
 ##   quest completes, then folds back after `peek_seconds` (4 s). Tab (`toggle_quest`) pins it open or folds it.
-## - CHIP: a line as thin as the room's, "Nhiệm vụ · Tab" ("· chạm để mở" on touch), while a quest is active and the
-##   card is folded.
+## - CHIP: a line as thin as the room's with the current step, "Trình giấy báo ở cổng A · Tab" ("· chạm để mở" on
+##   touch), while a quest is active and the card is folded; a step too long for CHIP_TEXT_WIDTH ends in "…".
 ## - HIDDEN: no active quest and no daily challenges.
 ## Daily challenges (PD-070, show_daily): with no quest left to do, the card lists the day's challenges with their
 ## progress and the chip reads "Hôm nay 1/3 · Tab". It opens by itself when they arrive and when one is finished.
+## A new player's quest card stays open until they have walked a few steps (hold_open; ShellHudWiring says when).
 ## While another overlay holds the controls (dialogue, sign, map, see ModeController) it hides completely.
 ## `text` sets the card rows directly (previews): three lines are period, quest and step; two lines are a header
 ## and the step; one line is a single headline.
@@ -24,8 +25,12 @@ const HEADER_FORMAT := "%s · %s"
 ## Appended to a step that needs several landmarks (CHAPTER_1 step 4).
 const PROGRESS_FORMAT := "%s (%d/%d)"
 const CARD_WIDTH := 320.0
+## With Cài đặt › Cỡ chữ at Lớn, for the same step on one line.
+const CARD_WIDTH_LARGE := 384.0
 const CARD_HEIGHT := 32.0
-const QUEST_CHIP := "Nhiệm vụ"
+## The widest quest step on the chip: with its key hint the chip stays clear of the clock on the right.
+const CHIP_TEXT_WIDTH := 190.0
+const CUT := "…"
 const DAILY_CHIP := "Hôm nay %d/%d"
 ## How the folded chip opens, after its text (HUD-01): Tab on a keyboard, a tap on a touch screen.
 const CHIP_KEY_HINT := "%s · Tab"
@@ -80,6 +85,8 @@ var _daily: Array = []
 ## True while the card's rows are the daily challenges.
 var _showing_daily: bool = false
 var _suppressed: bool = false
+## An open quest card does not fold by itself (hold_open).
+var _held_open: bool = false
 var _touch_enabled: bool = false
 var _flash_tween: Tween = null
 var _peek_tween: Tween = null
@@ -99,6 +106,12 @@ func _ready() -> void:
 	_chip.gui_input.connect(_on_hud_gui_input)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	tooltip_text = CLICK_TOOLTIP
+	_show_lines()
+
+
+## The text at the size chosen in Cài đặt (UiTextSize), now and after it changes.
+func fit_text() -> void:
+	UiTextSize.fit(self)
 	_show_lines()
 
 
@@ -139,12 +152,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Shows the current quest at once, as when it starts (after loading a save, when no quest signal fires). With no
-## quest left to do (the loaded progress finished them), the card of the quest that started by itself goes away.
+## quest left to do (the loaded progress finished them), the card of the quest that started by itself goes away; the
+## "Hoàn thành" line of a quest just finished here keeps its time, however fast the server's progress arrives.
 func show_current() -> void:
 	for quest in _tracker.quests():
 		if _tracker.current_objective(quest) != null:
 			_on_started(quest)
 			return
+	if _completion_shown():
+		return
 	_stop_peek()
 	_set_flash(false)
 	_quest = null
@@ -162,7 +178,7 @@ func show_daily(challenges: Array) -> void:
 	var first := _daily.is_empty()
 	var more_done := _count_done(challenges) > _count_done(_daily)
 	_daily = challenges
-	if has_active_quest() or (_peek_tween != null and not _showing_daily):
+	if has_active_quest() or _completion_shown():
 		return  # a quest, or its "Hoàn thành" line, has the card; the challenges follow it
 	if _daily.is_empty():
 		_stop_peek()
@@ -198,6 +214,21 @@ static func _count_done(challenges: Array) -> int:
 ## The period of the day for the card's first row; the shell's clock sends it (ClockPanel.period_changed).
 func set_period(value: String) -> void:
 	period = value
+
+
+## A new player's first steps: while on, the quest card stays open instead of folding after `peek_seconds`; turned off,
+## an open card folds after its usual time.
+func hold_open(on: bool) -> void:
+	if on == _held_open:
+		return
+	_held_open = on
+	if not on and view == View.CARD and not _pinned and _peek_tween == null:
+		_peek()
+
+
+## The "Hoàn thành" line is on the card and its time is not over.
+func _completion_shown() -> bool:
+	return _quest == null and _peek_tween != null and not _showing_daily
 
 
 ## Tab: pins the card open, or folds it to the chip. Returns false when there is nothing to show.
@@ -266,7 +297,7 @@ func step_text(objective: QuestObjective) -> String:
 func _peek() -> void:
 	_stop_peek()
 	view = View.CARD
-	if _pinned:
+	if _pinned or (_held_open and has_active_quest()):
 		return
 	_peek_tween = create_tween()
 	_peek_tween.tween_interval(peek_seconds)
@@ -291,10 +322,22 @@ func _stop_peek() -> void:
 		_peek_tween = null
 
 
-## The folded chip: the quest, or the day's challenges done, then how to open it in the current input mode.
+## The folded chip: the current step, or the day's challenges done, then how to open it in the current input mode.
 func chip_text() -> String:
-	var what := DAILY_CHIP % [_count_done(_daily), _daily.size()] if _showing_daily else QUEST_CHIP
+	var what := DAILY_CHIP % [_count_done(_daily), _daily.size()] if _showing_daily else _cut(_lines[-1])
 	return (CHIP_TOUCH_HINT if _touch_enabled else CHIP_KEY_HINT) % what
+
+
+## `line`, cut with "…" when it is wider than CHIP_TEXT_WIDTH in the chip's font.
+func _cut(line: String) -> String:
+	var font := _chip_label.get_theme_font(&"font")
+	var font_size := _chip_label.get_theme_font_size(&"font_size")
+	if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= CHIP_TEXT_WIDTH:
+		return line
+	var kept := line
+	while not kept.is_empty() and font.get_string_size(kept + CUT, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > CHIP_TEXT_WIDTH:
+		kept = kept.left(-1)
+	return kept.strip_edges() + CUT
 
 
 func _show_lines() -> void:
@@ -314,8 +357,8 @@ func _show_lines() -> void:
 	_title.text = _lines[1] if count >= 3 else (_lines[0] if count == 1 else "")
 	_step.visible = not chip and count >= 2
 	_step.text = "\n".join(_lines.slice(2 if count >= 3 else 1)) if count >= 2 else ""
-	# The card keeps its 320 px width (and grows downward with its rows); the chip shrinks to its content.
-	offset_right = offset_left + (0.0 if chip else CARD_WIDTH)
+	# The card keeps its width (and grows downward with its rows); the chip shrinks to its content.
+	offset_right = offset_left + (0.0 if chip else CARD_WIDTH_LARGE if UiTextSize.large else CARD_WIDTH)
 	offset_bottom = offset_top + (0.0 if chip else CARD_HEIGHT)
 	# Previews set `text` and call show() themselves; only a tracker-driven HUD manages its own visibility.
 	if _tracker != null:

@@ -8,6 +8,10 @@ extends RefCounted
 ## the per-player buckets.
 
 enum Refusal { NONE, EMPTY, TOO_LONG, TOO_FAST, MUTED }
+## Where two players stand with today's greeting (PX-27), as the one who looks at the other sees it. CLOSED: none can be
+## sent (a block between them, or a server that does not say). OPEN: neither greeted. SAID: this player did. HEARD: the
+## other did. MET: both did.
+enum Greeting { CLOSED, OPEN, SAID, HEARD, MET }
 
 const MAX_LENGTH := 120
 const RATE_PER_SECOND := 1.0
@@ -47,7 +51,12 @@ const LOOKALIKES := {
 const BLOCKED_WORDS_PATH := "res://data/chat/blocked_words.txt"
 const SYSTEM_NAME := "Hệ thống"
 const JOINED_FORMAT := "%s đã vào phòng"
+## The room's line when a member finishes the first quest (PX-01).
+const UITER_FORMAT := "%s vừa trở thành Uiter"
 const LEFT_FORMAT := "%s đã rời phòng"
+## A greeting is a room line that names a member; the bubble over the one who greets says only GREETING.
+const GREETING := "Chào!"
+const GREETING_FORMAT := "Chào %s!"
 
 const REFUSAL_TEXT := {
 	Refusal.TOO_LONG: "Tin nhắn dài quá 120 ký tự",
@@ -312,6 +321,11 @@ static func check(text: String) -> Refusal:
 ## Whether a system line is a join or leave line ("X đã vào phòng"), which players may hide (chat settings).
 static func is_presence_line(text: String) -> bool:
 	return text.ends_with(JOINED_FORMAT.trim_prefix("%s")) or text.ends_with(LEFT_FORMAT.trim_prefix("%s"))
+
+
+## The line that greets the member `display_name`.
+static func greeting_to(display_name: String) -> String:
+	return GREETING_FORMAT % display_name
 
 
 static func refusal_text(reason: Refusal) -> String:

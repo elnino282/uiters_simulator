@@ -13,10 +13,11 @@ signal settings_requested
 const A = NetMatchLobby.Action
 const SCENE_DIR := "res://scenes/minigames/pingpong/"
 const MODE_MENU := SCENE_DIR + "pingpong_mode_menu.tscn"
-const DIFFICULTY := SCENE_DIR + "pingpong_difficulty.tscn"
 const HOW_TO := SCENE_DIR + "pingpong_how_to.tscn"
 const MATCH := SCENE_DIR + "pingpong_match.tscn"
+const DRILL := SCENE_DIR + "pingpong_drill.tscn"
 const RESULT := SCENE_DIR + "pingpong_result.tscn"
+const SETTINGS_SECTION := "pingpong"
 
 var modes: ModeController
 var host: Control
@@ -40,9 +41,8 @@ var _wire: NetMatchLobby
 var _client: PingpongMatchClient
 var _online_result := false
 var _pending_start: Dictionary = {}
-## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
-## the last answer awaited is about the result on show.
-var _unanswered: int = 0
+## What the match just played brought, for its result.
+var report := GameReport.new(PingpongScoreGame.GAME)
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -53,8 +53,7 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 ## Online, each match is reported to the server (ServerScores, PingpongScoreGame).
 func bind_net(net: NetClient) -> void:
 	_net = net
-	net.round_result.connect(_on_round_result)
-	net.connected.connect(func() -> void: _unanswered = 0)
+	report.bind_net(net)
 	net.room_joined.connect(_bind)
 	net.disconnected.connect(_lost)
 	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void:
@@ -66,10 +65,16 @@ func is_open() -> bool:
 
 
 func open(court: StringName) -> bool:
+	if not _take_controls(court):
+		return false
+	_show_modes()
+	return true
+
+
+func _take_controls(court: StringName) -> bool:
 	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	court_id = court
-	_show_modes()
 	return true
 
 
@@ -88,19 +93,24 @@ func close() -> void:
 
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU) as VersusModeMenu
-	menu.set_online_enabled(_available())
-	if _available():
-		(menu.get_node("Friend1v1Card/Rows/Line1") as Label).text = "Giao hữu · Trận riêng · Xếp hạng Elo"
+	menu.show_levels(settings, SETTINGS_SECTION, report)
+	_show_people(menu)
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", _read_how_to)
+	menu.connect(&"drill_chosen", _start_drill)
+	if MatchEntry.is_new_to_drill(settings, SETTINGS_SECTION):
+		menu.suggest_drill("Mới chơi? Tập 5 quả, chưa tới 40 giây")
 	menu.call(&"focus_default")
+
+
+func _show_people(menu: VersusModeMenu) -> void:
+	menu.set_online_enabled(_available(), _net.others_in_room() if _available() else 0)
 
 
 ## Cách chơi from its card: the page to read, with only the way back.
 func _read_how_to() -> void:
 	var page := _show(HOW_TO)
-	page.call(&"setup", false)
 	page.connect(&"back_requested", _show_modes)
 
 
@@ -109,63 +119,76 @@ func _on_mode_chosen(chosen: StringName) -> void:
 		close()
 		lobbies.open(NetMatchLobby.PP, court_id)
 		return
-	if chosen != &"npc_1v1":
-		return
-	var page := _show(DIFFICULTY)
-	page.connect(&"difficulty_chosen", _on_difficulty_chosen)
-	page.connect(&"back_requested", _show_modes)
-	page.call(&"focus_default")
+	if chosen == &"npc_1v1":
+		_play((screen as VersusModeMenu).level())
 
 
-func _on_difficulty_chosen(level: StringName) -> void:
+## A match against the computer at `level`, which this device remembers.
+func _play(level: StringName) -> void:
 	difficulty = level
-	var page := _show(HOW_TO)
-	page.call(&"setup", true)
-	(page.get_node("%Tutorial") as Button).hide()
-	page.connect(&"start_requested", _start_match)
-	page.connect(&"back_requested", _on_mode_chosen.bind(&"npc_1v1"))
-	page.call(&"focus_default")
+	MatchEntry.remember(settings, SETTINGS_SECTION, level)
+	_start_match()
 
 
-func _start_match() -> void:
-	var game := (load(MATCH) as PackedScene).instantiate() as PingpongScreen
+## Huy's play offer: straight into a match at Dễ at `court`, with nothing to choose (PX-09).
+func play_first(court: StringName) -> bool:
+	if not _take_controls(court):
+		return false
+	_play(&"easy")
+	return true
+
+
+## A match or drill screen on show, with this device's settings and the player's look.
+func _open_court(path: String) -> PingpongScreen:
+	var game := (load(path) as PackedScene).instantiate() as PingpongScreen
 	game.touch_enabled = TouchSettings.is_enabled(settings)
 	game.settings = settings
 	game.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
 	_swap(game)
+	return game
+
+
+## Tập 5 quả: nothing is sent to the server and no result follows.
+func _start_drill() -> void:
+	var drill := _open_court(DRILL) as PingpongDrillScreen
+	drill.drilled.connect(MatchEntry.keep_drilled.bind(settings, SETTINGS_SECTION))
+	drill.match_requested.connect(_play.bind(&"easy"))
+	drill.leave_requested.connect(_show_modes)
+	drill.begin_drill()
+
+
+func _start_match() -> void:
+	var game := _open_court(MATCH)
 	game.match_finished.connect(_show_result)
 	game.leave_requested.connect(close)
 	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
 	next_seed = 0
 	game.begin(difficulty, rng_seed)
+	var paddle := game.game.paddles[0].position
+	MatchEntry.coach(game, settings, SETTINGS_SECTION, [
+		["Di chuột: vợt đi theo con trỏ", "Kéo ngón tay: vợt nằm phía trên ngón tay",
+				func() -> bool: return game.game.paddles[0].position.distance_to(paddle) > 0.1],
+		["Quẹt vợt qua bóng về phía lưới để đánh", "Quẹt vợt qua bóng về phía lưới để đánh",
+				func() -> bool: return float(game.readout.stroke_speed) > 0.0],
+	])
+	report.begin(MatchEntry.marks(settings, SETTINGS_SECTION, difficulty, report))
 	if _net != null:
 		_net.open_round(PingpongScoreGame.GAME, court_id, String(difficulty))
 
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	var online := _net != null and _net.is_online()
-	if online:
-		_unanswered += 1
-		_net.finish_round(PingpongScoreGame.GAME, summary)
+	MatchEntry.keep_marks(settings, SETTINGS_SECTION, summary)
+	report.send(summary)
 	var looks: Array = (screen as PingpongScreen).team_looks if screen is PingpongScreen else []
-	var result := _show(RESULT) as BadmintonResult
+	var result := _show(RESULT) as VersusResult
 	result.show_result(summary)
-	result.show_sent(online)
+	result.follow(report)
 	result.show_faces(looks)
 	result.rematch_requested.connect(_start_match)
 	result.leave_requested.connect(close)
+	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, report, _play, _start_drill, "Tập 5 quả")
 	result.call(&"focus_default")
-
-
-## The server's answer to a round. Another minigame's, an earlier match's, or one that comes once the result is closed
-## is not shown.
-func _on_round_result(answer: Dictionary) -> void:
-	if str(answer.get("game", "")) != PingpongScoreGame.GAME or int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
-		return
-	_unanswered = maxi(_unanswered - 1, 0)
-	if _unanswered == 0 and not _online_result and screen is BadmintonResult:
-		(screen as BadmintonResult).show_saved(answer)
 
 
 func _show(path: String) -> Control:
@@ -200,7 +223,7 @@ func _bind(_room: String) -> void:
 	if not _wire.received.is_connected(_receive):
 		_wire.received.connect(_receive)
 	if screen is VersusModeMenu:
-		(screen as VersusModeMenu).set_online_enabled(true)
+		_show_people(screen as VersusModeMenu)
 	if _client != null:
 		var waiting := _client
 		host.get_tree().create_timer(5.0).timeout.connect(func() -> void:
@@ -217,7 +240,7 @@ func _lost() -> void:
 	elif _online_result:
 		went_offline()
 	elif screen is VersusModeMenu:
-		(screen as VersusModeMenu).set_online_enabled(false)
+		_show_people(screen as VersusModeMenu)
 
 
 func went_offline() -> void:
@@ -262,6 +285,7 @@ func _resume() -> void:
 	court_id = info.court
 	_client = PingpongMatchClient.new(info.seat, info.snapshot)
 	_client.send_input = _wire.move
+	report.begin_online()
 	var view := (load(MATCH) as PackedScene).instantiate() as PingpongScreen
 	view.touch_enabled = TouchSettings.is_enabled(settings)
 	view.settings = settings
@@ -275,6 +299,7 @@ func _finish_online(data: Dictionary) -> void:
 	var me := _client.seat
 	_client = null
 	_online_result = true
+	report.ended(data.saved)
 	view.finish_online(data.winner)
 	var summary := {"winner": 0 if data.winner == me else 1, "my_team": 0, "mode": "friend_1v1",
 			"score": [data.score[me], data.score[1 - me]], "stats": data.stats[me], "opponent_stats": data.stats[1 - me],
@@ -286,10 +311,10 @@ func _finish_online(data: Dictionary) -> void:
 		await host.get_tree().process_frame
 	if screen != view:
 		return
-	var page := _show(RESULT) as BadmintonResult
+	var page := _show(RESULT) as VersusResult
 	page.show_result(summary)
 	page.show_faces(looks)
-	page.show_match_saved(data.saved)
+	page.follow(report)
 	(page.get_node("Center/Card/Columns/Left/ScoreRow/GreenChip") as Label).text = "ĐỐI THỦ"
 	lobbies.result(page, data)
 	if not str(data.reason).is_empty():

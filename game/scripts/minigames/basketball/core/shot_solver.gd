@@ -39,11 +39,20 @@ static func target_of(from: Vector3, power: float, side_angle: float, params: Sh
 	return Vector3(flat.x, flat.y, params.rim_z)
 
 
-## True when the throw's target on the rim plane lies comfortably inside the hoop (reliably scores).
+## Where a throw really comes down on the rim's plane: target_of() and how far the wind carries it on the way.
+static func landing_of(from: Vector3, power: float, side_angle: float, params: ShootoutParams) -> Vector3:
+	var target := target_of(from, power, side_angle, params)
+	if params.wind != 0.0:
+		var time := flight_time(from, aim(from, power, side_angle, params), params)
+		target.x += 0.5 * params.wind * time * time
+	return target
+
+
+## True when the throw's landing on the rim plane lies comfortably inside the hoop (reliably scores).
 static func is_in_sweet_spot(from: Vector3, power: float, side_angle: float, params: ShootoutParams) -> bool:
 	if power < params.min_power:
 		return false
-	var target := target_of(from, power, side_angle, params)
+	var target := landing_of(from, power, side_angle, params)
 	return Vector2(target.x, target.y).length() <= params.rim_radius * 0.75
 
 

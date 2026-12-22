@@ -8,7 +8,7 @@
 
 [resource]
 script = ExtResource("1")
-hit_stop_frames = PackedInt32Array(0, 4, 8, 0)
+hit_stop_frames = PackedInt32Array(0, 4, 6, 0)
 trauma = PackedFloat32Array(0, 0.6, 0.95, 0)
 particles = PackedInt32Array(3, 10, 32, 0)
 trauma_decay = 1.5
@@ -29,6 +29,8 @@ chime = ExtResource("3")
 jingle = ExtResource("4")
 soft = ExtResource("5")
 level_db = PackedFloat32Array(-8, -16, -16, -15)
-banner_seconds = 1.8
+end_seconds = 1.4
+land_seconds = 0.12
+vibration_ms = 30
 loss_lines = PackedStringArray("Ván sau nhé", "Suýt nữa rồi", "Thử lại nhé")
 rally_step = 6
