@@ -70,7 +70,8 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   last tap that reached the campus) and `BubbleArranger` (each frame,
   lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place;
-  where name tags cover each other it hides all but the player's, friends', speakers' and the six nearest, and the one
+  where name tags cover each other the nearest keeps its place and each one further off rises a line (`name_lifts`, the
+  same `BubbleLayout`); past six of them it hides all but the player's, friends', speakers' and the six nearest, and the one
   under the pointer, `ChatWiring` giving it the kept labels).
 - `CampusAudio`: the campus's music and ambience by zone (section 10).
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
@@ -83,7 +84,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `MinigamesWiring` (which makes the seven minigame wirings, section 6),
-`MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
+`MenuWiring`, `MenuPages`, `ChatWiring`, `GreetWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
 `DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `DiscordWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
 `ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
 screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất,
@@ -404,12 +405,22 @@ the invite list of the versus lobby.
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
 `deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
-client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
+client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons) behind its "···" button; `ChatWiring` drops the chat of
 hidden peers until the next room; the Bạn bè tab lists the blocked players with Báo cáo and Bỏ chặn, and a picked friend's
 buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in the row (`FriendsPage.report_requested` →
 `FriendsWiring` → `NetFriends.report_whispers`).
 
-**Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ gặp sends `NetFriends.meet(peer, spot)` (places in
+**Greetings.** No RPC of their own. The client says `ChatRules.greeting_to(name)` ("Chào An!") through `ChatWiring.say`, so
+the server's rate, mutes, filter and blocks apply as to any room line. `ServerChat` recognises a line that greets a member
+of the room, remembers the first one of the Vietnam day per pair of accounts (`greeting`, in memory only: a restart
+forgets the day's) and `NetServer` tells the member greeted with the `NetFriends` event `"greeted"`; an older client
+ignores that kind. The profile card carries `greeting` (`ChatRules.Greeting`: CLOSED across a block, OPEN, SAID, HEARD,
+MET). On the client `GreetWiring` (shell) picks whom to offer within 48 px: whoever greeted first, then the nearest,
+never a hidden peer. It asks for the profile of someone who comes near and keeps the answer 60 s, at most one question a
+second; `PlayerCardWiring` ignores those answers. Its `GreetOffer`, a child of each level's player, puts the offer in
+`InteractionDetector.fallback`, which takes the focus only while nothing is in reach. `ChatWiring` shows only "Chào!" in the bubble.
+
+**Meeting invitations (PD-085, PD-098).** The `MiniCard`'s Rủ chơi sends `NetFriends.meet(peer, spot)` (places in
 `MeetRules`); `ServerMeets` gives every invitation an id and an end (120 s, at most five waiting per player, none
 replacing another's) and tells both players each `MeetRules.State` (`NetFriends.meet_changed`). On the client
 `MeetWiring` (shell) keeps them in `MeetInbox` with the basketball invitations: `InviteCard` shows one at a time while
@@ -881,7 +892,8 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   the title; it shows on the cards and in the wardrobe preview, not over the head.
 - **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
   (`LoginRules.cohort`). `PlayerPicker` and
-  `PlayerCardWiring` open another member's `MiniCard` (same room only), with Kết bạn and the safety row (PD-084).
+  `PlayerCardWiring` open another member's `MiniCard` (same room only), with Chào, Rủ chơi, Kết bạn and
+  the safety row behind "···" (PD-084). `MiniCard` takes Esc in `_input`, before the menu's `_unhandled_input`.
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
   the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds (a challenge's `min_accuracy` leaves

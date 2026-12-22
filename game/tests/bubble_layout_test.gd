@@ -13,7 +13,8 @@ func run_tests() -> void:
 	await _test_two_bubbles()
 	await _test_crowd()
 	await _test_priority()
-	_test_shown_names()
+	_test_name_lifts()
+	await _test_six_close()
 	await _test_name_crowd()
 	await _test_spawn_spread()
 
@@ -177,30 +178,125 @@ func _test_priority() -> void:
 	holder.free()
 
 
-## The pure choice of name tags: tags apart all show; in a pile the pinned ones and the nearest that cover none.
-func _test_shown_names() -> void:
-	var apart: Array[Rect2] = [Rect2(0, 0, 40, 18), Rect2(100, 0, 40, 18), Rect2(30, 14, 40, 18)]
+## The pure layout of name tags: tags apart keep their place; in a pile the nearest does and the others rise, within the
+## limit, the pinned ones finding room first.
+func _test_name_lifts() -> void:
+	var apart: Array[Rect2] = [Rect2(0, 0, 40, 18), Rect2(100, 0, 40, 18), Rect2(40, 0, 40, 18)]
 	var none: Array[bool] = [false, false, false]
-	var distances_apart: Array[float] = [0.0, 1.0, 2.0]
-	check_eq(BubbleArranger.shown_names(apart, distances_apart, none).count(true), 3, "Tags apart (or touching a little) all show")
-	check(not BubbleArranger.tags_cover(apart[0], apart[2]) and BubbleArranger.tags_cover(Rect2(0, 0, 40, 18), Rect2(10, 5, 40, 18)),
-			"Two tags cover each other past 30% of the smaller one")
+	var far: Array[float] = [0.0, 1.0, 2.0]
+	check_eq(BubbleArranger.name_lifts(apart, far, none), PackedFloat32Array([0, 0, 0]), "Tags apart (or side by side) keep their place")
+	var pair: Array[Rect2] = [Rect2(0, 0, 40, 18), Rect2(10, 3, 40, 18)]
+	var two: Array[bool] = [false, false]
+	var nearer: Array[float] = [20.0, 5.0]
+	var lifts := BubbleArranger.name_lifts(pair, nearer, two)
+	check(lifts[1] == 0.0 and lifts[0] > 0.0 and not pair[1].intersects(Rect2(pair[0].position - Vector2(0, lifts[0]), pair[0].size)),
+			"Of two that cover each other the farther one moves up a line (%s)" % lifts)
+	two = [true, false]
+	check_eq(BubbleArranger.name_lifts(pair, nearer, two), lifts, "also when it belongs to a friend or a speaker")
 	var pile: Array[Rect2] = []
 	var distances: Array[float] = []
 	var pinned: Array[bool] = []
 	for i in 20:
 		pile.append(Rect2(i % 5 * 3, i % 4 * 2, 40, 18))
 		distances.append(float(i))
-		pinned.append(i == 19)
-	var shown := BubbleArranger.shown_names(pile, distances, pinned)
-	check(shown[19] and shown.count(true) == 1, "A pinned name (a friend, a speaker) shows even furthest off in a pile, over the others")
-	pinned[19] = false
-	shown = BubbleArranger.shown_names(pile, distances, pinned)
-	check(shown[0] and shown.count(true) <= BubbleArranger.MAX_CROWD_NAMES, "Without one the nearest shows, within the limit")
+		pinned.append(false)
+	lifts = BubbleArranger.name_lifts(pile, distances, pinned)
+	check(lifts[0] == 0.0 and _shown(lifts) == BubbleArranger.MAX_CROWD_NAMES, "In a pile the nearest keeps its place and the limit shows (%d)" % _shown(lifts))
+	check(not _any_overlap(_raised(pile, lifts)), "each on its own line")
+	pinned[19] = true
+	lifts = BubbleArranger.name_lifts(pile, distances, pinned)
+	check(lifts[19] != BubbleLayout.FOLD and lifts[0] == 0.0, "A pinned name (a friend, a speaker) finds room even furthest off")
+	check(not _any_overlap(_raised(pile, lifts)), "and covers nobody's")
+
+
+## Six people within a tile or two of each other (PX-14): every name shows and none covers another, wherever they stand,
+## and someone who steps back and forth does not make the names swap lines.
+func _test_six_close() -> void:
+	var holder := Node2D.new()
+	root.add_child(holder)
+	var labels: Array = []
+	for i in 6:
+		var overhead := (load(OVERHEAD) as PackedScene).instantiate() as OverheadLabels
+		holder.add_child(overhead)
+		labels.append(overhead)
+	await ticks(1)
+	for i in labels.size():
+		(labels[i] as OverheadLabels).set_display_name("Nguyễn Văn %d" % i)
+		(labels[i] as OverheadLabels).set_year(1 + i % 5)
+	var me := labels[0] as OverheadLabels
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 14
+	var worst := 6
+	var overlaps := 0
+	for round in 200:
+		for item in labels:
+			var label := item as OverheadLabels
+			label.position = Vector2(300 + rng.randi_range(-24, 24), 200 + rng.randi_range(-24, 24))
+		BubbleArranger.arrange_names(labels, me.global_position, [me])
+		worst = mini(worst, labels.filter(func(label: OverheadLabels) -> bool: return label.name_shown()).size())
+		if _any_overlap(_tags(labels)):
+			overlaps += 1
+	check_eq(worst, 6, "Six people close together all show their names")
+	check_eq(overlaps, 0, "and none covers another, in 200 ways to stand")
+	for i in labels.size():
+		(labels[i] as OverheadLabels).position = Vector2(300, 200)
+	BubbleArranger.arrange_names(labels, me.global_position, [me])
+	check(me.name_lift() == 0.0 and not _any_overlap(_tags(labels)) and labels.all(func(label: OverheadLabels) -> bool: return label.name_shown()),
+			"All six on one spot: six lines, the player's own the lowest")
+	# Two people as far as each other, one of them stepping a pixel back and forth.
+	var left := labels[1] as OverheadLabels
+	var right := labels[2] as OverheadLabels
+	left.position = Vector2(290, 200)
+	right.position = Vector2(311, 200)
+	var pair: Array = [left, right]
+	var swaps := 0
+	var was_left := left.name_lift() > 0.0
+	for step in 20:
+		right.position.x = 309.0 if step % 2 == 0 else 311.0
+		BubbleArranger.arrange_names(pair, Vector2(300, 200))
+		swaps += int((left.name_lift() > 0.0) != was_left)
+		was_left = left.name_lift() > 0.0
+	check(swaps <= 1, "A step back and forth does not swap two names (%d swaps)" % swaps)
+	# A name raised into someone else's bubble hides while the bubble is there.
+	left.position = Vector2(300, 200)
+	right.position = Vector2(300, 201)
+	left.set_name_lift(0.0)
+	right.set_name_lift(0.0)
+	for turn in 3:
+		BubbleArranger.arrange_names(pair, Vector2(300, 205))
+	check(left.name_lift() > 0.0 and left.name_shown(), "The farther of two names stands on the second line")
+	right.say("Chào")
+	BubbleArranger.arrange(pair, Vector2(300, 205))
+	BubbleArranger.arrange_names(pair, Vector2(300, 205))
+	check(not left.name_shown() or not _tags([left])[0].intersects(right.shown_bubble_rect()), "Said by the nearer one, a line is not covered by that name")
+	holder.free()
+
+
+func _shown(lifts: PackedFloat32Array) -> int:
+	return lifts.size() - lifts.count(BubbleLayout.FOLD)
+
+
+## `rects` where their `lifts` put them, without the ones that hide.
+func _raised(rects: Array[Rect2], lifts: PackedFloat32Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in rects.size():
+		if lifts[i] != BubbleLayout.FOLD:
+			out.append(Rect2(rects[i].position - Vector2(0, lifts[i]), rects[i].size))
+	return out
+
+
+## The name tags (with badge and title) `labels` show, in global coordinates.
+func _tags(labels: Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for item in labels:
+		var label := item as OverheadLabels
+		if label.name_shown():
+			out.append(Rect2(label.global_position + label.tag_rect().position, label.tag_rect().size))
+	return out
 
 
 ## Twenty players in 170×70 px, one a friend and one speaking: the names shown stay under the limit and none covers
-## another past 30% (the 18-bot criterion of UI-10, measured on the tags); the pointer shows a hidden one.
+## another (the 18-bot criterion of UI-10, measured on the tags); the pointer shows a hidden one.
 func _test_name_crowd() -> void:
 	var holder := Node2D.new()
 	root.add_child(holder)
@@ -230,12 +326,7 @@ func _test_name_crowd() -> void:
 			shown.append(Rect2((label.get_node("Tag") as Label).global_position, (label.get_node("Tag") as Label).size))
 	check(shown.size() < labels.size(), "A crowd hides some names (%d of %d shown)" % [shown.size(), labels.size()])
 	check(shown.size() <= BubbleArranger.MAX_CROWD_NAMES + 3, "no more than the limit plus the player, a friend and a speaker")
-	var worst := 0.0
-	for i in shown.size():
-		for j in range(i + 1, shown.size()):
-			var smaller := minf(shown[i].get_area(), shown[j].get_area())
-			worst = maxf(worst, shown[i].intersection(shown[j]).get_area() / smaller)
-	check(worst <= 0.3, "No two names shown cover each other past 30%% (worst %.0f%%)" % (worst * 100.0))
+	check(not _any_overlap(shown), "No two names shown cover each other")
 	check(me.name_shown() and friend.name_shown() and speaker.name_shown(), "The player's, a friend's and a speaker's names show")
 	# A hidden one with no other character in front of it where the pointer goes.
 	var hidden: OverheadLabels = null

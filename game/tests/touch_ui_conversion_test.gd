@@ -699,12 +699,16 @@ func _test_chat_and_menus() -> void:
 	var mnotch := {"left": 24.0, "top": 12.0, "right": 20.0, "bottom": 16.0}
 	mcard.apply_safe_area(mnotch)
 	var profile := {"peer": 8, "name": "Huy", "major": "major_se", "cohort": 2024, "badge": 1, "drl": 50,
-			"friend": "friend", "hidden": false, "common": ["Cùng ngành"]}
+			"friend": "friend", "hidden": false, "common": ["Cùng ngành"], "greeting": ChatRules.Greeting.OPEN}
 	mcard.show_profile(profile, Vector2(620, 350))
 	await ticks(2)
 	check(Rect2(32.0, 20.0, 624.0 - 44.0, 344.0 - 28.0).encloses(mcard.get_global_rect()),
 			"MiniCard fits inside notch-inset safe rect (%s)" % mcard.get_global_rect())
-	for cname: String in ["Whisper", "Meet", "Hide", "Block", "Report"]:
+	var mc_more := mcard.find_child("More", true, false) as TouchHitButton
+	await _finger_tap(mc_more.global_touch_hit_rect().get_center())
+	await ticks(1)
+	check(Rect2(32.0, 20.0, 624.0 - 44.0, 344.0 - 28.0).encloses(mcard.get_global_rect()), "and so does it with the row behind ··· open")
+	for cname: String in ["Greet", "Meet", "Whisper", "More", "Hide", "Block", "Report"]:
 		var mcbtn := mcard.find_child(cname, true, false) as Control
 		check(mcbtn != null and _has_min_hit(mcbtn), "MiniCard %s has >= 44x44 touch hit target" % cname)
 	var hidden_sigs := record(mcard.hide_toggled)
@@ -716,6 +720,8 @@ func _test_chat_and_menus() -> void:
 	await _finger_tap(Vector2(whisper_at.get_center().x, whisper_at.end.y - 2.0))
 	check(whisper_sigs == [[8, "Huy"]] and hidden_sigs.is_empty(), "A tap on the lower edge of Nhắn riêng only opens chat")
 	mcard.show_profile(profile, Vector2(620, 350))
+	await ticks(1)
+	await _finger_tap(mc_more.global_touch_hit_rect().get_center())
 	await ticks(2)
 	var swipe_at := hide_btn.get_global_rect().get_center()
 	await _finger_swipe(swipe_at, Vector2(0.0, -52.0))

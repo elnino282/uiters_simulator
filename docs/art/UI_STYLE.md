@@ -473,28 +473,38 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   giữ chỗ trước, rồi tới người vừa nói sau cùng; không bong bóng nào đè nút [E] hay dấu chỉ đường. Bong bóng nào đè lên bong bóng đã đặt thì được nâng lên trên nó, cách 2 px, và đuôi kéo thành vạch 1 px xuống
   đầu người nói. Nâng quá 64 px thì thu thành một bong bóng nhỏ "…" ở chỗ cũ. Tên và bong bóng vẽ trên thế giới
   (`z_index` 100), cỡ chữ mặc định của theme (10) vì camera zoom 1.
-- **Tên trong đám đông** (`BubbleArranger`): bảng tên nào bị bảng tên khác che quá 30% thì chỉ giữ tên của mình, của
-  bạn bè, của người đang nói và 6 người gần nhất (không chồng nhau quá 30%); tên khác ẩn hẳn (không dùng alpha, mục 1),
-  bong bóng giữ nguyên chỗ. Trỏ chuột hoặc chạm lên một nhân vật thì tên người đó hiện lại.
+- **Tên trong đám đông** (`BubbleArranger`): hai bảng tên đè lên nhau thì tên của người gần người chơi hơn giữ chỗ, tên của
+  người ở xa hơn lên một dòng, cách 2 px; 6 người đứng sát nhau vẫn đọc đủ 6 tên và không tên nào đè tên nào. Tên lên cao
+  nhất 128 px. Hai người đi sát nhau không đổi dòng qua lại ở từng bước (`NAME_STAY`, `NAME_CLEAR`). Đông hơn thì chỉ giữ
+  tên của mình, của bạn bè, của người đang nói và 6 người gần nhất; tên khác ẩn hẳn (không dùng alpha, mục 1), và một tên
+  đã lên dòng cũng ẩn trong lúc bong bóng của người khác nằm đúng chỗ đó. Bong bóng đi theo bảng tên. Trỏ chuột hoặc chạm
+  lên một nhân vật thì tên người đó hiện lại.
 - **Vào phòng**: mọi người bắt đầu ở cùng điểm xuất hiện; người thứ n bước sang ô n quanh đó (`SpawnSpread`: tại chỗ,
   ±36 ngang, hàng dưới cách 24, rồi ±72), bỏ qua ô bị tường chặn và ô đang có người đứng (đợi 0,5 s sau khi vào
   để biết chỗ của người đã ở đó), để tên và bong bóng không chồng lên nhau.
-- **Nhắn riêng trên thẻ người chơi** (PD-097): thẻ của một người bạn có nút "Nhắn riêng" (`OnlinePrimary`) ở đầu hàng, thay
-  dòng "Nhấn ra ngoài để đóng".
-- **An toàn trên thẻ người chơi** (`MiniCard`, PD-084): dưới hàng Kết bạn là một hàng nút `OnlineButton` cách nhau
+- **Hàng nút chính trên thẻ người chơi** (`MiniCard`): các nút `OnlinePrimary` bằng nhau, theo thứ tự "Chào", "Rủ chơi",
+  "Kết bạn"; thẻ của một người bạn có "Nhắn riêng" (PD-097) thay "Kết bạn". Cuối hàng là nút nhỏ "···" (`OnlineButton`; ba
+  dấu chấm giữa, vì font không có "⋯"). "Chào" thành "Chào lại" khi người kia đã chào trước, "Đã chào" (mờ) khi mình đã
+  chào hôm nay; nút ẩn khi đang ẩn tin người đó hoặc có chặn. Dòng cuối là "Esc hoặc nhấn ra ngoài để đóng" (chạm: "Nhấn
+  ra ngoài để đóng"); nó nhường chỗ khi mở hàng an toàn, ba lý do hoặc chỗ hẹn. Esc chỉ đóng thẻ, không mở Menu.
+- **Điểm chung trên thẻ người chơi** (PD-085): ngay dưới hình thẻ sinh viên, trên dòng năm học (`OnlineTitle`, căn giữa:
+  "Cùng ngành · Cùng khóa 2024"), thêm "Đã gặp hôm nay" khi hai bên đã chào nhau; ẩn khi không có gì chung.
+- **An toàn trên thẻ người chơi** (`MiniCard`, PD-084): "···" mở dưới hàng nút chính một hàng nút `OnlineButton` cách nhau
   4 px: "Ẩn tin" (thành "Hiện tin" khi đã ẩn), "Chặn" (bấm lần đầu đổi thành "Bấm lần nữa để chặn") và "Báo cáo" (thay
   hàng bằng ba lý do "Quấy rối", "Thô tục", "Spam" và "Hủy"). Dưới hàng nút là hai dòng `OnlineMeta` ghi phạm vi của Ẩn tin
-  và của Chặn; chúng ẩn cùng hàng nút. Chặn hoặc chọn lý do thì thẻ đóng; thông báo xác nhận là
+  và của Chặn; chúng chỉ hiện cùng hàng nút này. Chặn hoặc chọn lý do thì thẻ đóng; thông báo xác nhận là
   toast. Hàng nút của một bạn trong tab Bạn bè, việc hữu ích đứng đầu (`OnlinePrimary`, PD-098): cùng phòng là "Rủ gặp" rồi
   "Nhắn riêng", khác phòng là "Nhắn riêng", ngoại tuyến thì không có nút mà có dòng "Đang ngoại tuyến, chưa gửi được"; cuối hàng là "Xóa bạn" (bấm
   lần đầu đổi thành "Bấm lần nữa để xóa"). Tab "Bạn bè" có chấm như tab Tủ đồ khi có lời mời chờ trả lời. Tab Bạn bè có mục "Đã chặn" (tiêu đề `OnlineTitle`, mỗi dòng tên + "Bỏ chặn") dưới "Đã gửi", ẩn khi trống.
 - **Ghế đá** (PD-087): mỗi ghế có 2 chỗ ngồi (cách tâm ghế ±6 px), lời nhắc [E] "Ngồi", không có icon gợi ý. Ngồi thì
   nhân vật dùng khung `sit` quay mặt xuống, nâng 4 px lên mặt ghế; đứng dậy ra trước ghế 10 px. Hai người ngồi trong
   vòng 40 px thì bong bóng chat hiện gấp đôi thời gian.
-- **Rủ gặp trên thẻ người chơi** (PD-085): nút "Rủ gặp" (`OnlinePrimary`) cạnh "Kết bạn" mở một hàng nút
+- **Rủ gặp trên thẻ người chơi** (PD-085): nút "Rủ chơi" (`OnlinePrimary`) mở một hàng nút
   `OnlineButton` (lưới 3 cột) các chỗ hẹn của màn ("Chỗ mình", "Bóng rổ", "Bóng đá", "Cầu lông", "Piano", "Lớp học") và "Hủy"; chọn
-  chỗ thì thẻ đóng. Dưới dòng năm học là dòng điểm chung (`OnlineMeta`, căn giữa, "Cùng ngành · Cùng khóa 2024"),
-  ẩn khi không có gì chung.
+  chỗ thì thẻ đóng.
+- **Chào một lần bấm** (`GreetWiring`, `GreetOffer`): gợi ý [E] "Chào <tên>" (hoặc "Chào lại") đứng trên bảng tên của người
+  kia, chỉ khi trong tầm không có gì khác để bấm E. Bong bóng ghi "Chào!", khung chat ghi "Chào <tên>!". Người được chào
+  đọc toast "<tên> chào bạn", theo cài đặt Biểu cảm (tắt hoặc chỉ bạn bè).
 - **Thẻ mời** (`InviteCard`, PD-083/085): dưới hai nút là thanh đếm ngược cao 2 px màu `#c46c56`, ngắn dần theo 15 giây
   còn lại; hết giờ thì thẻ thu vào danh sách. Lời rủ gặp có hai dòng: "Lan rủ bạn" và chỗ hẹn ("Piano · Sảnh Tòa A", "Gặp Lan ·
   Tòa C tầng 2"). Khi đang được dẫn đường (PD-098), thẻ ghi chỗ hẹn, "Đi theo mũi tên" hoặc "Đang cập nhật đường…" và một nút

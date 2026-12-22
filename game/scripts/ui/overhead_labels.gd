@@ -6,7 +6,8 @@ extends Node2D
 ## A new message pushes the previous one up, its text in the secondary colour (two at most; no alpha, UI_STYLE.md
 ## section 1); each hides after its time, longer for longer lines.
 ## BubbleArranger may lift the bubbles clear of other characters' (the tail then runs down to the head) or fold them
-## to "…" in a crowd, and hide the name in a crowd of name tags (set_name_hidden). clap() shows the clapping hands between the name and the bubble for CLAP_SECONDS. Presentation only; it draws above the world (z_index) and takes no input.
+## to "…" in a crowd, raise the name above a nearer character's (set_name_lift) and hide it in a crowd of name tags
+## (set_name_hidden). clap() shows the clapping hands between the name and the bubble for CLAP_SECONDS. Presentation only; it draws above the world (z_index) and takes no input.
 
 const GAP := 2.0
 const BUBBLE_MAX_WIDTH := 160.0
@@ -46,6 +47,8 @@ var _lift: float = 0.0
 var _collapsed: bool = false
 ## The name, badge and title are hidden in a crowd (BubbleArranger); they keep their place.
 var _name_hidden: bool = false
+## How far the name, and all that stands on it, is raised above its place (BubbleArranger).
+var _name_lift: float = 0.0
 ## The stack of bubbles as it stands unlifted, local to this node: what BubbleArranger lays out.
 var _stack_rect: Rect2 = Rect2()
 ## Where the tail meets the head (the bottom of the bubbles when they are not lifted).
@@ -124,6 +127,18 @@ func set_name_hidden(on: bool) -> void:
 		_layout()
 
 
+## Raises the name, its badge and title, and the bubbles on them, `pixels` above their place (BubbleArranger).
+func set_name_lift(pixels: float) -> void:
+	pixels = maxf(roundf(pixels), 0.0)
+	if pixels != _name_lift:
+		_name_lift = pixels
+		_layout()
+
+
+func name_lift() -> float:
+	return _name_lift
+
+
 ## Whether the name shows over the head (it has one and a crowd does not hide it).
 func name_shown() -> bool:
 	return not _tag.text.is_empty() and not _name_hidden
@@ -189,6 +204,11 @@ func bubble_rect() -> Rect2:
 	return Rect2(global_position + _stack_rect.position, _stack_rect.size)
 
 
+## The newest bubble as it is drawn now, in global coordinates (empty without a bubble).
+func shown_bubble_rect() -> Rect2:
+	return Rect2(global_position + _bubble.position, _bubble.size) if _bubble.visible else Rect2()
+
+
 ## Raises the bubbles `pixels` above their place (BubbleArranger); the tail runs down to the head.
 func set_bubble_lift(pixels: float) -> void:
 	pixels = maxf(roundf(pixels), 0.0)
@@ -238,7 +258,7 @@ func _process(delta: float) -> void:
 func _layout() -> void:
 	if not is_node_ready():
 		return
-	var top := -GAP
+	var top := -GAP - _name_lift
 	var named := not _tag.text.is_empty()
 	_tag.visible = named and not _name_hidden
 	if named:

@@ -100,6 +100,12 @@ func clear() -> void:
 		_release()
 
 
+## The card was closed with Esc: the member stays picked until the mouse leaves it, so the card does not come straight back
+## under a mouse that still rests there.
+func hold() -> void:
+	_from_hover = true
+
+
 ## Picks a member chosen elsewhere (its name in the chat), as a click on it does.
 func pick(peer_id: int, near: Vector2) -> void:
 	current = peer_id
