@@ -66,6 +66,11 @@ func building_occluded(index: int) -> bool:
 	return bool(_buildings[index].get("occluded", false)) if index >= 0 and index < _buildings.size() else false
 
 
+## How many sprite pictures have been read back so far (one per texture, the first time the player's body meets it).
+func read_image_count() -> int:
+	return _image_cache.size()
+
+
 ## Immediately evaluates occlusion at the player's current position (useful on spawn or in deterministic tests).
 func refresh_now() -> void:
 	_step(0.0, true)
@@ -171,7 +176,6 @@ func _register_building(label: String, sprites: Array[Sprite2D]) -> void:
 		items.append({
 			"sprite": sprite,
 			"rect": rect,
-			"image": _cached_image(sprite.texture),
 		})
 	_buildings.append({
 		"name": label,
@@ -198,7 +202,9 @@ func _is_building_covering(entry: Dictionary, feet: Vector2, body_rect: Rect2) -
 		var rect: Rect2 = item["rect"]
 		if not rect.intersects(body_rect):
 			continue
-		var image := item["image"] as Image
+		# Read here, the first time the player's body meets this sprite, not for every building when the level loads:
+		# reading a texture back from the GPU is slow (a phone's browser most of all) and the picture stays in memory.
+		var image := _cached_image(sprite.texture)
 		if image == null:
 			return true
 		if _sprite_has_opaque_sample(sprite, image, feet):
