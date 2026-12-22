@@ -120,7 +120,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var tap := (event is InputEventScreenTouch or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)) and event.is_pressed()
 	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept") or (tap and not _choices.visible):
 		get_viewport().set_input_as_handled()
-		if is_input_locked():
+		# A tap arrives as a touch and again as an emulated mouse click: the click is taken, but counts for nothing.
+		if is_input_locked() or (tap and event.device == InputEvent.DEVICE_ID_EMULATION):
 			return
 		if _choices.visible:
 			var focused := get_viewport().gui_get_focus_owner()

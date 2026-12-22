@@ -134,6 +134,8 @@ func _test_card_reminder(campus: LevelFacade) -> void:
 	game.hud.sync_touch_ui(true, false)
 	game.apply_safe_area({"left": 24.0, "top": 12.0})
 	await ticks(2)
+	check((game.reward_dialog.find_child("Accept", true, false) as Button).custom_minimum_size.y >= 44.0,
+			"Touch mode reaches the reward box: Nhận is finger-height")
 	var close := reminder.get_node("%Decline") as Button
 	check(not (reminder.get_node("%Accept") as Button).visible, "The reminder has no separate directions button")
 	check(close.visible and close.text == InviteCard.CLOSE and close.size.y >= 44.0, "Đóng has a full-height mobile button")

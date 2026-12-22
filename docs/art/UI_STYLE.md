@@ -735,11 +735,16 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
 - **Chat và emote trên cảm ứng:** 2 dòng chat gần nhất và nút "N tin riêng" cao 44 nằm phía trên cần gạt khi chat đóng.
   Hai dòng tự ẩn sau 8 giây. Nút `Chat` mở kênh phòng và ghi số tin chưa đọc ở góc trên phải (nền `#c46c56`,
   viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Bốn câu Nói nhanh nằm trong ngăn Nói nhanh của khung chat.
+  Khi khung chat mở, kéo ngón tay trên log để cuộn; nhấc ngón sau khi kéo không tính là chạm vào tên người nói.
+- **Chạm vào người chơi khác:** một cú chạm chọn người gần nhất có tâm hình nhân vật trong 22 px quanh điểm chạm
+  (`PlayerPicker.TOUCH_RADIUS`); chuột vẫn phải trỏ đúng hình 16×34. Tên bị ẩn trong đám đông hiện lại ở điểm chạm gần
+  nhất trên sân trường, không tính cú chạm lên cần gạt hay nút HUD.
+- **Nhận vật phẩm:** ba nút Mở Tủ đồ, Mặc ngay và Nhận có vùng chạm ít nhất 44×44.
 - **Minigame & Lớp học:** Shootout `PauseButton` 44×44 giữ để chạm lần 2 tiếp tục; `VersusHowTo` không có tab, trên
   cảm ứng chỉ hiện sơ đồ mini và chức năng từng nút, không có dòng mẹo (trò chưa có nút cảm ứng thì hiện một dòng báo cần bàn phím
   và ẩn `Đã hiểu, vào trận`, khung giấy thu vừa nội dung); Piano
   `II` 44×44, bốn làn chạm và ô hiệu chỉnh `CHẠM`. Màn Chọn bài nhắc chạm làn khi nốt tới vạch đỏ. Dòng bài hát,
-  ô tìm, nút độ khó và nút chơi cao ít nhất 44 px. Các nút ở màn Tạm dừng và Kết quả piano cũng cao ít nhất 44 px.
+  ô tìm, nút độ khó và nút chơi cao ít nhất 44 px. Các nút ở màn Tạm dừng, Kết quả và cuối lượt tập piano cũng cao ít nhất 44 px.
   Đàn tự do ghi tên nốt trên năm ô chạm và có nút chức năng cao 50 px. Khung Tạm dừng chung của bida, bóng rổ đối
   kháng, bóng đá, cầu lông và bóng bàn dùng nút cao ít nhất 50 px. Màn chọn chương Học chơi ghi `II` trên cảm ứng.
   Lớp học có nút Rời lớp, bốn ô đáp án, nút Chốt riêng và hàng trợ giúp. Xem mục 11.

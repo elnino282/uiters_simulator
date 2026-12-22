@@ -64,7 +64,9 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   and wires the HUD once in `_ready()` and the level in `bind_level()`. It holds no rules or state of its own. Items
   come from the shared `ItemCatalog` (`data/items/item_catalog.tres`, PD-079); the quest is
   `data/quests/quest_orientation_day.tres`.
-- `Net` (`NetClient`), `PlayerPicker` (finds a room member under the pointer) and `BubbleArranger` (each frame,
+- `Net` (`NetClient`), `PlayerPicker` (finds a room member under the pointer; in touch mode the nearest one within
+  `TOUCH_RADIUS` of a tap, and its `pointer_world` is the pointer of the `BubbleArranger`: the mouse, or on touch the
+  last tap that reached the campus) and `BubbleArranger` (each frame,
   lifts the chat bubbles of the characters in view clear of each other, of the [E] prompt and of the guidance mark, and
   folds the rest to "…", using the pure `BubbleLayout`; people near the player, then whoever spoke last, keep their place;
   where name tags cover each other it hides all but the player's, friends', speakers' and the six nearest, and the one

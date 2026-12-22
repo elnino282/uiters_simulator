@@ -5,8 +5,8 @@ extends Node
 ## (BubbleLayout). People within NEAR of the player keep their place first, and among them whoever spoke last; no bubble
 ## covers the [E] prompt or the guidance mark. It also thins the name tags of a crowd (UI-10): where tags cover each other,
 ## only the player's own, friends', speakers' and the MAX_CROWD_NAMES nearest show, none covering another; the rest
-## hide until the pointer (a mouse, or the last touch) is on that character. ChatWiring sets `source`, `listener` and
-## `kept`; without a source it does nothing.
+## hide until the pointer (`pointer_at`: a mouse, or on touch the last tap on the campus) is on that character.
+## ChatWiring sets `source`, `listener` and `kept`; without a source it does nothing.
 
 ## How far a bubble may rise before it folds to "…".
 const MAX_LIFT := 64.0
@@ -30,6 +30,9 @@ var source: Callable
 var listener: Callable
 ## Returns the OverheadLabels whose name always shows (an Array: the player's own and friends').
 var kept: Callable
+## Returns where the pointer is in the level (a Vector2, INF for nowhere); unset, the mouse position. The shell sets
+## PlayerPicker.pointer_world: on a phone the mouse is wherever the last touch landed, often the stick.
+var pointer_at: Callable
 
 
 func _process(_delta: float) -> void:
@@ -37,10 +40,12 @@ func _process(_delta: float) -> void:
 		var labels: Array = source.call()
 		var at: Vector2 = listener.call() if listener.is_valid() else Vector2.INF
 		arrange(labels, at, _obstacles(labels))
-		var pointer := Vector2.INF
-		if not labels.is_empty():
-			pointer = (labels[0] as CanvasItem).get_global_mouse_position()
-		arrange_names(labels, at, kept.call() if kept.is_valid() else [], pointer)
+		var where := Vector2.INF
+		if pointer_at.is_valid():
+			where = pointer_at.call()
+		elif not labels.is_empty():
+			where = (labels[0] as CanvasItem).get_global_mouse_position()
+		arrange_names(labels, at, kept.call() if kept.is_valid() else [], where)
 
 
 ## The prompt and the pointer's mark, in the coordinates of the characters.
