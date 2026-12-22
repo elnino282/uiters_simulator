@@ -351,10 +351,13 @@ lần. Esc mở Thẻ SV, I mở thẳng Tủ đồ; I hoặc Esc đóng màn.
   "Bật / Tắt" như trong Cài đặt; chưa liên kết thì "Chưa liên kết" và nút "Liên kết" (mở Cài đặt › Liên kết). Nhãn các
   hàng cùng một cột 56 px, nút hành động bên phải cùng bề rộng 60 px (Đổi, Liên kết, cặp Bật/Tắt); các hàng cách 4 px.
   Thẻ sinh viên không có MSSV thì để trống dòng MSSV (không còn dấu "—").
-- **Phải (304):** tổng ĐRL (Bold 20) và "Còn N ĐRL lên Năm X", thanh năm cao 8; thẻ **Hôm nay** (`UiCard`): "50 / 60 ĐRL",
-  thanh cao 6, bảy ô điểm danh (ô đã điểm danh nền `#a4bb72`, hôm nay viền mực) và "2/5 ngày · +15 ĐRL"; rồi **Quà theo
+- **Phải (304):** tổng ĐRL (Bold 20) và "Còn N ĐRL lên Năm X", thanh năm cao 8; thẻ **Hôm nay** (`UiCard`): "xem cách
+  nhận ›" và "32 / 40 ĐRL", thanh cao 6, năm ô dấu điểm danh 17×13 (có dấu: nền `#a4bb72`, viền mực, ✓) và "4/5 dấu · +15 ĐRL". Cả
+  thẻ là một nút, rê chuột hoặc chọn bằng phím thì hiện viền mực; bấm thì mở bảng ĐRL (dưới đây). Rồi **Quà theo
   mốc ĐRL**: 9 hàng cao 17, không kẻ sọc. Chỉ mốc kế tiếp có nền `#e5ac69` và chữ "Tiếp theo"; mốc đã qua có ✓, mốc
   chưa tới có ổ khóa và chữ `#674c3b`.
+- **Bảng ĐRL** (`DrlTable`, thay chỗ cả trang): tiêu đề `UiSection` "Cách nhận điểm rèn luyện (ĐRL)" và nút "Quay lại"; một `UiCard`
+  ba cột "Việc · Điểm · Còn hôm nay", 9 hàng, điểm in đậm, hết phần thì "Xong" (`UiNote`); dưới cùng hai dòng ghi chú.
 
 #### Trang Tủ đồ
 
@@ -517,8 +520,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - **Việc cần làm** (`UiCard`, chiếm hết chỗ trống): tên nhiệm vụ, hoặc "Thử thách hôm nay · 1/3" (`UiSection`). Mỗi bước
   một hàng: dấu ✓ hoặc ô trống 10×10 (`UiCheckMark.boxed`), nội dung, rồi "Xong", "Đang làm" (Bold) hoặc "0/1".
 - **Thành tích:** lưới ô `UiTile` cao 40 trở lên, cách nhau 8, số ở trên (`UiSection`), nhãn ở dưới (chữ mực;
-  `UiNote` trên ô không đủ tương phản 4,5:1). Trong phòng có 6 ô, 3 cột: "Năm 2 / 250 ĐRL", "+50/60 / ĐRL hôm nay", "Kỷ lục ném bóng", "Piano",
-  "Elo đối kháng", "Phụ kiện đã mở". Ngoài phòng không có hai ô đầu, lưới 2 cột. Chưa có kết quả thì số là "—".
+  `UiNote` trên ô không đủ tương phản 4,5:1). Trong phòng có 6 ô, 3 cột: "Năm 2 / 250 ĐRL", "+32/40 / ĐRL hôm nay", "Kỷ lục ném bóng", "Piano",
+  "Điểm xếp hạng (Elo)", "Phụ kiện đã mở". Ngoài phòng không có hai ô đầu, lưới 2 cột. Chưa có kết quả thì số là "—".
 - **Khám phá** (`UiCard`): "20%" (viết liền như cột Bản đồ), thanh tiến độ, mỗi địa điểm một hàng có ✓ hoặc ô trống.
 
 ### Sổ tay cũ (phím J, không còn trong luồng chơi)

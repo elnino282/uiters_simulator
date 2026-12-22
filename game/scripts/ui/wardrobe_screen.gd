@@ -3,8 +3,8 @@ extends Control
 ## Thẻ SV and Tủ đồ, the first two tabs of the menu (G12c/G12d, PD-076; Figma 25 "Thẻ SV" 195:4218 and 26 "Tủ đồ"
 ## 195:4306, half scale). One screen with two pages, so the look is saved once however the player moves between them:
 ## - Thẻ SV: the shared StudentCard and the "Hồ sơ" card (year badge, title and Đổi, the badges of the years), then the
-##   ĐRL (total, the bar to the next year), Hôm nay (today's ĐRL against the day's target, the week's check-ins) and the
-##   road of nine milestones, where only the next one is filled.
+##   ĐRL (total, the bar to the next year), Hôm nay (today's ĐRL against the day's goal, the stamps of the check-in
+##   card) and the road of nine milestones, where only the next one is filled. Pressing Hôm nay shows the DrlTable.
 ## - Tủ đồ: the WardrobeStage (room, platform, the doll that faces front until the player turns it, the name tag as in the
 ##   world) with Đi học / Thể thao and the turn buttons on it; and the store: ten category tabs with their name and what
 ##   is worn in them, "đã có x/y", a grid of six columns of icons at ×2 where items not owned show dark with a lock (their
@@ -35,7 +35,9 @@ const NEXT_YEAR_FORMAT := "Còn %d ĐRL lên %s"
 const YEAR_FORMAT := "Năm %d"
 const GRADUATED := "Tốt nghiệp"
 const TODAY_FORMAT := "%d / %d ĐRL"
-const WEEK_FORMAT := "%d/5 ngày · +15 ĐRL"
+const STAMPS_FORMAT := "%d/%d dấu · +%d ĐRL"
+const TABLE_HINT := "xem cách nhận ›"
+const RETURNS_FORMAT := " Quay lại mỗi tháng %d."
 const WORN_CHIP := "Đang mặc"
 const LOCKED_FORMAT := "Mở khóa: %s"
 const BASIC := "Có sẵn"
@@ -50,7 +52,6 @@ const AUTO_TITLE := "Tự động"
 const WEAR := "Mặc"
 const TAKE_OFF := "Cởi"
 const LIMITED := "Giới hạn"
-const DAYS: Array[String] = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
 ## Categories in order: (kind, label, tab icon). Indices 0..6 keep G12d shortcuts; 7..9 add Kính, Kiểu tóc & Màu tóc
 ## (PD-078).
 const CATEGORIES: Array = [
@@ -115,6 +116,7 @@ const NEW_DOT := preload("res://assets/ui/progression/ui_new_dot.png")
 const BOLD := preload("res://assets/ui/font/be_vietnam_pro_bold.ttf")
 const CARD_SCENE := preload("res://scenes/ui/student_card.tscn")
 const MILESTONES: DrlMilestoneList = preload("res://data/progression/drl_milestones.tres")
+const EVENTS: SeasonalEventList = preload("res://data/events/events.tres")
 
 @export var catalog: AvatarCatalog = preload("res://data/avatar/avatar_catalog.tres")
 @export var majors: MajorList = preload("res://data/avatar/majors.tres")
@@ -182,6 +184,9 @@ func set_touch_enabled(on: bool) -> void:
 	for key: String in ["discord_on", "discord_off", "discord_link"]:
 		if _ui.has(key):
 			(_ui[key] as TouchHitButton).touch_hit_enabled = on
+	if _ui.has("today_button"):
+		(_ui.today_button as TouchHitButton).touch_hit_enabled = on
+		(_ui.drl_table as DrlTable).back.touch_hit_enabled = on
 	for btn: TouchHitButton in _ui.get("rotate_buttons", []):
 		btn.touch_hit_enabled = on
 		var step: int = -1 if btn.name == "RotateLeft" else 1
@@ -280,11 +285,17 @@ func show_refusal(_text: String) -> void:
 
 func show_page(which: Page) -> void:
 	page = which
-	(_ui.card_page as Control).visible = which == Page.CARD
+	_show_table(false)
 	(_ui.wear_page as Control).visible = which == Page.WARDROBE
 	_select_tab(which)
 	if which == Page.WARDROBE:
 		show_category(category)
+
+
+## The ĐRL table in place of the card page's content (Thẻ SV only).
+func _show_table(on: bool) -> void:
+	(_ui.card_page as Control).visible = page == Page.CARD and not on
+	(_ui.drl_table as Control).visible = page == Page.CARD and on
 
 
 ## The first two tabs are this screen's pages; another one is the shell's to open (this one stays picked until then).
@@ -482,14 +493,14 @@ func _refresh_card() -> void:
 	var cap := int(_drl.get("today_cap", DrlRules.DAY_TARGET))
 	(_ui.today as Label).text = TODAY_FORMAT % [today, cap]
 	(_ui.today_bar as UiProgressBar).percent = roundi(100.0 * today / maxf(cap, 1))
-	var checked: Array = _drl.get("week_checkins", [])
-	var weekday := posmod(DailyRules.day_of(int(Time.get_unix_time_from_system())) + 3, 7)
-	for i in 7:
-		var cell := _ui.days[i] as Label
-		var on := checked.has(i) or checked.has(float(i))
-		cell.add_theme_color_override(&"font_color", INK if on or i == weekday else NOTE)
-		cell.add_theme_stylebox_override(&"normal", _box(PROGRESS if on else PANEL, INK if i == weekday else SOFT, 1))
-	(_ui.week as Label).text = WEEK_FORMAT % mini(checked.size(), 5)
+	var stamps := int(_drl.get("card_stamps", 0))
+	for i in DrlRules.CHECKINS_PER_CARD:
+		var mark := _ui.stamps[i] as TextureRect
+		mark.texture = TICK if i < stamps else null
+		(mark.get_parent() as PanelContainer).add_theme_stylebox_override(&"panel",
+				_box(PROGRESS if i < stamps else PANEL, INK if i < stamps else SOFT, 1))
+	(_ui.stamp_count as Label).text = STAMPS_FORMAT % [stamps, DrlRules.CHECKINS_PER_CARD, DrlRules.POINTS[DrlRules.CHECKIN_CARD]]
+	(_ui.drl_table as DrlTable).show_state(_drl)
 
 
 func _refresh_wear() -> void:
@@ -621,6 +632,9 @@ func _show_detail(kind: StringName) -> void:
 	else:
 		source.text = item.received_at if item != null and not item.received_at.is_empty() else BASIC
 	(box.line as Label).text = item.description if item != null else BASIC_LINE % CATEGORIES[category][1].to_lower()
+	var month := SeasonRules.return_month(EVENTS.with_item(item.item_id)) if item != null else 0
+	if month > 0:
+		(box.line as Label).text += RETURNS_FORMAT % month
 	var button := box.button as Button
 	var worn: bool = entry.id == _worn(kind)
 	var fixed := worn and not OPTIONAL.has(kind)
@@ -671,6 +685,11 @@ func _build() -> void:
 	_ui.card_page = _build_card_page()
 	_ui.wear_page = _build_wear_page()
 	margin.add_child(_ui.card_page)
+	var table := DrlTable.new()
+	table.name = "DrlTable"
+	table.back_pressed.connect(_show_table.bind(false))
+	_ui.drl_table = table
+	margin.add_child(table)
 	margin.add_child(_ui.wear_page)
 
 
@@ -869,7 +888,7 @@ func _profile_row(rows: Container, caption: String) -> HBoxContainer:
 	return line
 
 
-## Hôm nay: the day's ĐRL against the target, then the week's check-ins.
+## Hôm nay: the day's ĐRL against the goal, then the stamps of the check-in card. Pressing it shows how to get ĐRL.
 func _build_today() -> Control:
 	var today := PanelContainer.new()
 	today.name = "Today"
@@ -878,31 +897,46 @@ func _build_today() -> Control:
 	rows.add_theme_constant_override(&"separation", 3)
 	today.add_child(rows)
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override(&"separation", 6)
 	rows.add_child(head)
-	var title := _label("Hôm nay", 10, INK, true)
+	head.add_child(_label("Hôm nay", 10, INK, true))
+	var title := _label(TABLE_HINT, 9, NOTE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	_ui.today = _label("", 10, INK, true)
 	head.add_child(_ui.today)
 	_ui.today_bar = _bar(6)
 	rows.add_child(_ui.today_bar)
-	var week := HBoxContainer.new()
-	week.add_theme_constant_override(&"separation", 2)
-	rows.add_child(week)
-	var caption := _label("Điểm danh ", 9, NOTE)
-	week.add_child(caption)
-	_ui.days = []
-	for day in DAYS:
-		var cell := _label(day, 8, INK)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 2)
+	rows.add_child(line)
+	line.add_child(_label("Điểm danh ", 9, NOTE))
+	_ui.stamps = []
+	for i in DrlRules.CHECKINS_PER_CARD:
+		var cell := PanelContainer.new()
 		cell.custom_minimum_size = Vector2(17, 13)
-		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_ui.days.append(cell)
-		week.add_child(cell)
-	_ui.week = _label("", 9, NOTE)
-	_ui.week.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_ui.week.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	week.add_child(_ui.week)
+		cell.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(cell)
+		var mark := _texture(null, Vector2(7, 7))
+		_ui.stamps.append(mark)
+		cell.add_child(mark)
+	_ui.stamp_count = _label("", 9, NOTE)
+	_ui.stamp_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ui.stamp_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	line.add_child(_ui.stamp_count)
+	# The whole card is the button, over its content: it takes no room and is easy to hit on a phone.
+	var open_table := TouchHitButton.new()
+	open_table.name = "TodayButton"
+	open_table.flat = true
+	open_table.tooltip_text = DrlTable.TITLE
+	open_table.touch_hit_enabled = _touch_enabled
+	for state: StringName in [&"hover", &"pressed", &"focus"]:
+		var ring := _box(Color.TRANSPARENT, INK, 1)
+		ring.set_expand_margin_all(4)
+		open_table.add_theme_stylebox_override(state, ring)
+	open_table.pressed.connect(_show_table.bind(true))
+	_ui.today_button = open_table
+	today.add_child(open_table)
 	return today
 
 

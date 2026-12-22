@@ -182,7 +182,7 @@ func _test_menu() -> void:
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "and the mode stays")
 	_check_screen(menu, MENU_TEXT, "Menu")
 	check(SAFE.encloses((menu.get_node("BackPanel") as Control).get_global_rect()), "Esc Quay lại stays in the safe margin")
-	check(not (menu.get_node("%PlayVersus") as Button).disabled and (menu.get_node("%VersusChip") as Label).text == "Elo: —", "Đối kháng is open since G8; its chip has no Elo offline")
+	check(not (menu.get_node("%PlayVersus") as Button).disabled and (menu.get_node("%VersusChip") as Label).text == "Điểm xếp hạng (Elo): —", "Đối kháng is open since G8; its chip has no Elo offline")
 	check_eq((menu.get_node("%RecordChip") as Label).text, "Kỷ lục: —", "No record yet")
 	check((menu.get_node("%TopWeek") as Label).text == "Ngoại tuyến · điểm không lưu" and not (menu.get_node("%Watching") as Control).visible, "Offline the menu says scores are not saved")
 	var closes := record(basketball.closed)

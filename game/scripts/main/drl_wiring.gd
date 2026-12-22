@@ -1,7 +1,8 @@
 class_name DrlWiring
 extends RefCounted
 ## Điểm rèn luyện in the shell (G12a, PD-075): keeps the last state the server sent (NetClient.drl_received) for the
-## screens that show it, and says what was just gained in a notice ("+3 ĐRL"). The client never adds points itself.
+## screens that show it, and says what was just gained and why in a notice ("+3 ĐRL · điểm danh"). The client never
+## adds points itself.
 
 ## A new state arrived.
 signal changed
@@ -9,7 +10,9 @@ signal changed
 ## milestone (its ĐRL), graduated}.
 signal reward_received(reward: Dictionary)
 
-const GAINED_FORMAT := "+%d ĐRL"
+const GAINED_FORMAT := "+%d ĐRL · %s"
+## The first ĐRL an account gets says what the letters stand for.
+const FIRST_GAINED_FORMAT := "+%d điểm rèn luyện (ĐRL) · %s"
 ## Items given on entering a room (the Năm 1 gear, milestones passed while away) are told in a notice, not a box.
 const QUIET_FORMAT := "Nhận %d món mới · xem trong Tủ đồ"
 const MILESTONES: DrlMilestoneList = preload("res://data/progression/drl_milestones.tres")
@@ -43,7 +46,9 @@ func _on_received(received: Dictionary) -> void:
 	state = received
 	var gained := int(received.get("gained", 0))
 	if gained > 0:
-		_toast.show_message(GAINED_FORMAT % gained)
+		var first_ever := int(received.get("drl", 0)) == gained
+		_toast.show_message((FIRST_GAINED_FORMAT if first_ever else GAINED_FORMAT)
+				% [gained, DrlRules.reason_text(received.get("reasons", []))])
 	var items: Array = received.get("items", [])
 	if not items.is_empty() and bool(received.get("first", false)):
 		_toast.show_message(QUIET_FORMAT % items.size())

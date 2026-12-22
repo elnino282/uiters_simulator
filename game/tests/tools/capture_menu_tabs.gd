@@ -11,7 +11,7 @@ const DAILY: Array = [
 	{"text": "Bóng đá: đấu một trận với máy", "progress": 0, "target": 1, "done": false},
 	{"text": "Lớp học: học trọn một buổi", "progress": 0, "target": 1, "done": false},
 ]
-const DRL := {"drl": 250, "badge": 2, "next_year_at": 400, "today_drl": 50, "today_cap": 60, "week_checkins": [0, 1],
+const DRL := {"drl": 250, "badge": 2, "next_year_at": 400, "today_drl": 50, "today_cap": 40, "card_stamps": 2,
 		"mssv": "26520001", "cohort": 2026}
 const ITEMS: Array[StringName] = [&"item_student_card", &"item_uit_shirt", &"item_freshman_cap", &"item_faculty_shirt",
 		&"item_uit_backpack_red", &"item_uit_helmet", &"item_club_shirt", &"item_title_qua_mon"]

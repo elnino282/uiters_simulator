@@ -871,7 +871,12 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   per award, unique per `(player, source, ref)`, only while the player is in a room. Sources arrive as signals:
   `ServerScores.round_recorded`, the four match registries' `match_saved`, `ServerClassroom.lesson_saved`,
   `ServerProgress.progress_changed`, the room entry and the gate check-in (`GateCheckpoint.card_shown` →
-  `NetClient.report_checkin`). After each award the server sends the state; `DrlWiring` keeps it and shows "+N ĐRL".
+  `NetClient.report_checkin`). After each award the server sends the state with the sources of what
+  was gained (`reasons`); `DrlWiring` keeps it and shows "+N ĐRL · <source>" (`DrlRules.NAMES`). `DrlTable`, behind Thẻ SV's
+  "Hôm nay", lists every source from `DrlRules` and what is left today (`awards`).
+- **Check-in card.** Five check-ins on any days fill a card (+15). `ServerDrl.card_stamps` derives the stamps from the
+  ledger: check-ins since `DrlRules.CARDS_SINCE` less five per full card. The bonus keeps the stored source ID
+  `checkin_week` (a weekly bonus before the cards); `week_checkins` stays in the state for older clients.
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
   announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
@@ -889,7 +894,8 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   ledger's `daily_all` rows (PD-081); `DailyWiring`
   shows them on the quest card.
 - **Seasonal events (PD-077).** `SeasonalEventList` (`data/events/events.tres`) and `SeasonRules`; while an event runs
-  its challenge replaces the day's third, it can give a limited item and multiply ĐRL. Levels list `SeasonalDecor`
+  its challenge replaces the day's third, it can give a limited item and multiply ĐRL. A
+  `yearly` event runs on the same dates every year, and the wardrobe names its month on the item. Levels list `SeasonalDecor`
   nodes in `LevelFacade.decorations` (props in `scenes/props/xmas_*.tscn`), shown for the event the server names.
 
 Tests: `drl_test`, `progression_test`, `seasonal_test`, `student_card_test`, `daily_test`, `wardrobe_screen_test`.
