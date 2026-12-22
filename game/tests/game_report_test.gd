@@ -149,6 +149,12 @@ func _test_challenges() -> void:
 		_answer()
 		_daily([[metric[0], 2, 5]])
 		check_eq(report.lines(), [[metric[1], false]], "The unit of %s" % metric[0])
+	for unit: Array in [["pool_npc", "daily_pool_balls", "bi"], ["pingpong_npc", "daily_pingpong_points", "điểm"], ["badminton_npc", "daily_badminton_points", "điểm"]]:
+		_open(unit[0])
+		report.send(WON)
+		_answer()
+		_daily([[unit[1], 2, 7]])
+		check_eq(report.lines(), [["Thử thách: 2/7 " + unit[2], false]], "The unit of %s" % unit[1])
 
 
 func _test_drl() -> void:

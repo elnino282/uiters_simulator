@@ -32,7 +32,7 @@ Một ván dài khoảng 3 đến 6 phút.
 | Giao hữu, mời xuyên phòng, xếp hạng Elo tại bàn | 9 bi, giải đấu, cược |
 | Đường ngắm, kéo lực, xoáy trên, dưới, trái, phải | Nhảy bi, massé, nâng gậy |
 | Giữ chỗ khi rớt mạng, đấu lại | Gọi lỗ, luật ba lỗi liên tiếp |
-| Luyện tập một mình; chỉ chuột và cảm ứng (Web di động) | Gậy và bàn sưu tầm, vật phẩm, thử thách ngày |
+| Luyện tập một mình; chỉ chuột và cảm ứng (Web di động) | Gậy và bàn sưu tầm, vật phẩm |
 
 ## 2. Điều khiển
 
@@ -293,5 +293,5 @@ Các bài báo gốc: Han 2005 (băng), Alciatore TP A-5, A-14 (bi chạm bi), T
 - Khung Figma và art chính thức (mục 8): màu nỉ (xanh dương như bàn ở Tòa A hay màu khác) chốt khi duyệt Figma.
 - Đo bản Web trên điện thoại (mục 9) và chơi thử trên điện thoại.
 - Số liệu vật lý và dải cân bằng của máy là số ban đầu: chỉnh theo cảm giác chơi thật.
-- Thử thách ngày cho bida, chỗ hẹn "Rủ gặp" ở bàn bida: chưa quyết.
+- Chỗ hẹn "Rủ gặp" ở bàn bida: chưa quyết.
 - Để sau: xem trận, gọi lỗ cho bi 8.

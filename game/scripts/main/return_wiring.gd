@@ -98,10 +98,15 @@ func show_gone(host_name: String, game: String) -> void:
 			INVITE_AGAIN if QuickTravel.unlocked(_gameplay.quest_tracker, true) else "")
 
 
+## The QuickTravel target of a saved round's game, &"" for a game with none.
+static func target_of(game_id: String) -> StringName:
+	return GAMES[game_id][1] if GAMES.has(game_id) else &""
+
+
 ## Takes the player to `game_id`, with its menu open.
 func _go_to(game_id: String) -> void:
-	if GAMES.has(game_id):
-		travel.call(GAMES[game_id][1])
+	if target_of(game_id) != &"":
+		travel.call(target_of(game_id))
 
 
 func _on_room_joined(_code: String) -> void:

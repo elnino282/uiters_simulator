@@ -125,7 +125,9 @@ func _fill_quest(page: NotebookPage) -> void:
 		if tracker.current_objective(quest) != null:
 			break
 	if (shown == null or tracker.current_objective(shown) == null) and daily != null and not daily.challenges.is_empty():
-		page.show_daily(daily.challenges)
+		page.show_daily(daily.challenges, daily.challenges.map(func(row: Dictionary) -> StringName:
+			var target := ReturnWiring.target_of(str(row.get("game", "")))
+			return target if target != &"" and QuickTravel.unlocked(tracker, in_room) and QuickTravel.can_go(target, level_id, in_room) else &""))
 		return
 	if shown == null:
 		page.show_quest("", [])

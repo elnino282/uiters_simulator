@@ -33,7 +33,7 @@ func _init(daily_lobby: NetLobby, store: AccountStore, server_login: ServerLogin
 	login = server_login
 
 
-## {day, challenges: [{id, text, progress, target, done}], done, total, title, event, event_name, event_until} for
+## {day, challenges: [{id, game, text, progress, target, done}], done, total, title, event, event_name, event_until} for
 ## `player_id` at Unix time `now`.
 func state(player_id: int, now: int) -> Dictionary:
 	var day := DailyRules.day_of(now)
@@ -44,7 +44,7 @@ func state(player_id: int, now: int) -> Dictionary:
 	for challenge in picked(day, event):
 		var finished := DailyRules.is_done(challenge, rounds)
 		done += int(finished)
-		rows.append({"id": String(challenge.challenge_id), "text": challenge.text,
+		rows.append({"id": String(challenge.challenge_id), "game": challenge.game, "text": challenge.text,
 				"progress": DailyRules.progress(challenge, rounds), "target": challenge.target, "done": finished})
 	var held := (not rows.is_empty() and done == rows.size()) or accounts.drl_count(player_id, DrlRules.DAILY_ALL, 0, day) > 0
 	var champion := str(extra_title.call(player_id, now)) if extra_title.is_valid() else ""

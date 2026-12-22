@@ -216,7 +216,7 @@ func _challenge_line() -> Array:
 		elif open.is_empty() and mine.has(id):
 			var metric: StringName = (mine[id] as DailyChallenge).metric
 			open = CHALLENGE_FORMAT % [int(row.get("progress", 0)), int(row.get("target", 0)),
-					CHALLENGE_UNITS.get(metric, " " + SCORE_UNITS.get(game, "điểm"))]
+					CHALLENGE_UNITS.get(metric, " " + SCORE_UNITS.get(game, "bi" if game == PoolRules.NPC_GAME_ID else "điểm"))]
 	if finished == 0:
 		return [open, false]
 	return [CHALLENGE_DONE_FORMAT % [done, _challenges.size()] if finished == 1

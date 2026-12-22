@@ -5,6 +5,10 @@ extends PanelContainer
 ## in a room the year and the ĐRL (and today's) first (UX audit 2026-12-02), and the stars of each match game (PX-36). Beside them Khám phá: the share of the campus
 ## visited and the places. A view only: the shell gives it the numbers when the tab opens.
 
+## Tới đó beside a challenge: the way to its game (a QuickTravel target).
+signal travel_requested(target: StringName)
+
+const GO := "Tới đó"
 const NO_QUEST := "Chưa có nhiệm vụ"
 const DONE := "Xong"
 const NOW := "Đang làm"
@@ -33,12 +37,27 @@ const TILE_HEIGHT := 40
 const COLUMNS := 2
 const ROOM_COLUMNS := 3
 
+var _touch_enabled: bool = false
 @onready var _quest_title: Label = %QuestTitle
 @onready var _steps: VBoxContainer = %Steps
 @onready var _explore: Label = %ExplorePercent
 @onready var _bar: UiProgressBar = %NotebookBar
 @onready var _places: VBoxContainer = %NotebookPlaces
 @onready var _records: GridContainer = %Records
+
+
+## On touch the Tới đó buttons are 44 px tall, and the column scrolls under the finger when it outgrows the page.
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	(%NowScroll as ScrollContainer).get_v_scroll_bar().theme_type_variation = &"SongScrollBar"
+	(%NowScroll as ScrollContainer).vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if on else ScrollContainer.SCROLL_MODE_DISABLED
+	for button in _steps.find_children("*", "Button", true, false):
+		_fit_way(button as Button)
+
+
+func _fit_way(button: Button) -> void:
+	TouchUi.apply_min_height(button, _touch_enabled)
+	button.mouse_filter = MOUSE_FILTER_PASS if _touch_enabled else MOUSE_FILTER_STOP
 
 
 ## The quest's title and its steps as [text, state] with state -1 done, 0 current, 1 to come; "" for no quest.
@@ -61,15 +80,25 @@ func show_explored(places: ExplorationPlaces, visited: Array[StringName]) -> voi
 		_places.add_child(row)
 
 
-## Today's challenges ({text, progress, target, done}, as DailyWiring keeps them) in place of the finished quest.
-func show_daily(challenges: Array) -> void:
+## Today's challenges ({text, progress, target, done}, as DailyWiring keeps them) in place of the finished quest. `targets`:
+## for each the QuickTravel target of its game, &"" for no Tới đó (PX-16).
+func show_daily(challenges: Array, targets: Array = []) -> void:
 	_clear(_steps)
 	var done := 0
-	for challenge: Dictionary in challenges:
+	for index in challenges.size():
+		var challenge: Dictionary = challenges[index]
 		var finished := bool(challenge.get("done", false))
 		done += int(finished)
-		_steps.add_child(_row(str(challenge.get("text", "")), finished, DONE if finished
-				else SHARE_FORMAT % [int(challenge.get("progress", 0)), int(challenge.get("target", 0))]))
+		var row := _row(str(challenge.get("text", "")), finished, DONE if finished
+				else SHARE_FORMAT % [int(challenge.get("progress", 0)), int(challenge.get("target", 0))])
+		_steps.add_child(row)
+		var target: StringName = targets[index] if index < targets.size() else &""
+		if not finished and target != &"":
+			var go := Button.new()
+			go.text = GO
+			go.pressed.connect(func() -> void: travel_requested.emit(target))
+			_fit_way(go)
+			row.add_child(go)
 	_quest_title.text = DAILY_TITLE % [done, challenges.size()]
 
 

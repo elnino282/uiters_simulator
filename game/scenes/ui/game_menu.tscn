@@ -335,46 +335,54 @@ theme_override_constants/margin_bottom = 4
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Now" type="VBoxContainer" parent="Notebook/Margin/Cards"]
+[node name="NowScroll" type="ScrollContainer" parent="Notebook/Margin/Cards"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 0
+
+[node name="Now" type="VBoxContainer" parent="Notebook/Margin/Cards/NowScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_type_variation = &"UiVStackLoose"
 
-[node name="Quest" type="PanelContainer" parent="Notebook/Margin/Cards/Now"]
+[node name="Quest" type="PanelContainer" parent="Notebook/Margin/Cards/NowScroll/Now"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"UiCard"
 
-[node name="Rows" type="VBoxContainer" parent="Notebook/Margin/Cards/Now/Quest"]
+[node name="Rows" type="VBoxContainer" parent="Notebook/Margin/Cards/NowScroll/Now/Quest"]
 layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
-[node name="QuestTitle" type="Label" parent="Notebook/Margin/Cards/Now/Quest/Rows"]
+[node name="QuestTitle" type="Label" parent="Notebook/Margin/Cards/NowScroll/Now/Quest/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UiSection"
 text = "Chưa có nhiệm vụ"
 autowrap_mode = 3
 
-[node name="Steps" type="VBoxContainer" parent="Notebook/Margin/Cards/Now/Quest/Rows"]
+[node name="Steps" type="VBoxContainer" parent="Notebook/Margin/Cards/NowScroll/Now/Quest/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UiVStackTight"
 
-[node name="RecordsTitle" type="Label" parent="Notebook/Margin/Cards/Now"]
+[node name="RecordsTitle" type="Label" parent="Notebook/Margin/Cards/NowScroll/Now"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UiSection"
 text = "Thành tích"
 
-[node name="Records" type="GridContainer" parent="Notebook/Margin/Cards/Now"]
+[node name="Records" type="GridContainer" parent="Notebook/Margin/Cards/NowScroll/Now"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 3
 
-[node name="Stars" type="GridContainer" parent="Notebook/Margin/Cards/Now"]
+[node name="Stars" type="GridContainer" parent="Notebook/Margin/Cards/NowScroll/Now"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 8

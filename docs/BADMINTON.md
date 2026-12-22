@@ -297,7 +297,7 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   Lưu ý khi export: Godot giữ bản đã chuyển đổi của từng scene trong `game/.godot/exported/` và không làm lại
   `badminton_versus.tscn` khi chỉ scene gốc của nó đổi. Sau lần sửa này phải xoá mục `*-badminton_versus.scn` ở đó
   (hoặc cả thư mục) trước khi export, nếu không bản build vẫn mang scene cũ.
-- Chưa có: thử thách ngày, mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
+- Chưa có: mở khóa đối thủ theo sao, địa điểm "đã ghé" trên bản đồ khám phá.
 
 ## 7d. Online 1v1 (PD-101, PD-115)
 
@@ -350,7 +350,7 @@ chế độ tại cùng sân trong cùng phòng. Trận riêng và trận xếp 
 ## 8. Chưa có và việc tiếp theo
 
 - Chưa mở khóa đối thủ theo sao: cả ba mức mở sẵn.
-- Chưa có: thử thách ngày, Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu).
+- Chưa có: Học chơi từng bài (hiện có trang Cách chơi và Tập trả cầu).
 - Online (mục 7d) chưa có chế độ xem trận.
 - Art mới ở mức bản nháp (mục 7b): chờ chủ dự án xem, rồi mới chỉnh tay và đổi manifest sang `approved`.
 

@@ -566,7 +566,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 
 `NotebookPage`, trang 560×270. Bên trái là việc cần làm và thành tích, bên phải là Khám phá (rộng 196).
 - **Việc cần làm** (`UiCard`, chiếm hết chỗ trống): tên nhiệm vụ, hoặc "Thử thách hôm nay · 1/3" (`UiSection`). Mỗi bước
-  một hàng: dấu ✓ hoặc ô trống 10×10 (`UiCheckMark.boxed`), nội dung, rồi "Xong", "Đang làm" (Bold) hoặc "0/1".
+  một hàng: dấu ✓ hoặc ô trống 10×10 (`UiCheckMark.boxed`), nội dung, rồi "Xong", "Đang làm" (Bold) hoặc "0/1". Thử thách chưa xong có nút **Tới đó** ở cuối hàng (cảm ứng cao 44,
+  khi đó cột trái cuộn được).
 - **Thành tích:** lưới ô `UiTile` cao 40 trở lên, cách nhau 8, số ở trên (`UiSection`), nhãn ở dưới (chữ mực;
   `UiNote` trên ô không đủ tương phản 4,5:1). Trong phòng có 6 ô, 3 cột: "Năm 2 / 250 ĐRL", "+32/40 / ĐRL hôm nay", "Kỷ lục ném bóng", "Piano",
   "Điểm xếp hạng (Elo)", "Phụ kiện đã mở". Ngoài phòng không có hai ô đầu, lưới 2 cột. Chưa có kết quả thì số là "—".

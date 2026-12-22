@@ -942,10 +942,10 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   the safety row behind "···" (PD-084). `MiniCard` takes Esc in `_input`, before the menu's `_unhandled_input`.
 - **Wardrobe.** Items unlock options; `WardrobeScreen` edits the look and title and saves once on close (section 5).
 - **Daily challenges (PD-070).** `DailyRules` picks three challenges a day from `data/daily/daily_challenges.tres` by
-  the Vietnam day number; `ServerDaily` derives progress from the day's saved rounds (a challenge's `min_accuracy` leaves
+  the Vietnam day number, the eight games taking turns so that each comes up within every block of three days (PX-16); `ServerDaily` derives progress from the day's saved rounds (a challenge's `min_accuracy` leaves
   out weaker rounds), and the daily title, kept once earned, from the ĐRL
   ledger's `daily_all` rows (PD-081); `DailyWiring`
-  shows them on the quest card.
+  shows them on the quest card, and Sổ tay with Tới đó (`ReturnWiring.target_of` the challenge's game, then `travel`).
 - **Seasonal events (PD-077).** `SeasonalEventList` (`data/events/events.tres`) and `SeasonRules`; while an event runs
   its challenge replaces the day's third, it can give a limited item and multiply ĐRL. A
   `yearly` event runs on the same dates every year, and the wardrobe names its month on the item. Levels list `SeasonalDecor`

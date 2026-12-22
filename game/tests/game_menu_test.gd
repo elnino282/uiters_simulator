@@ -362,6 +362,30 @@ func _test_exploration_and_notebook() -> void:
 	var statuses := gameplay.state.quest_status.duplicate()
 	for done_quest in gameplay.quest_tracker.quests():
 		gameplay.state.quest_status[done_quest.quest_id] = GameState.QuestStatus.COMPLETED
+	# Tới đó beside what is open, for a game the player can be taken to (PX-16): it closes the menu and goes there.
+	game.daily.challenges = [{"text": "Bida: đấu một trận với máy", "game": "pool_npc", "progress": 0, "target": 1, "done": false},
+			{"text": "Piano: đạt 70% chính xác ở một bài", "game": "piano", "progress": 70, "target": 70, "done": true},
+			{"text": "Bóng đá: ghi 3 bàn trong một trận với máy", "game": "football_npc", "progress": 1, "target": 3, "done": false}]
+	for touch: bool in [true, false]:
+		game.menu.open(GameMenu.Tab.NOTEBOOK)
+		page.set_touch_enabled(touch)
+		await ticks(2)
+		var ways := steps.find_children("*", "Button", true, false)
+		check(ways.size() == 2 and (not touch or (ways[0] as Button).size.y >= TouchUi.DEFAULT_TOUCH_MIN_HEIGHT) and page.get_global_rect().end.y <= 352.0
+				and (touch or page.get_global_rect().encloses((page.get_node("%Stars") as Control).get_global_rect())),
+				"Two ways, and the page keeps its size (touch=%s, %s)" % [touch, page.get_global_rect()])
+		for row in steps.get_children():
+			check((row.get_child(1) as Label).get_minimum_size().x <= (row.get_child(1) as Label).size.x + 0.5
+					and text_width((row.get_child(1) as Label).text) <= (row.get_child(1) as Label).size.x, "Its text is not cut: %s" % (row.get_child(1) as Label).text)
+		if not touch:
+			# The shell's own answer (travel) would open the pitch's menu, which return_test covers with Chơi tiếp.
+			for link: Dictionary in page.travel_requested.get_connections():
+				check_eq((link.callable as Callable).get_method(), &"travel", "Tới đó goes to the shell's travel")
+				page.travel_requested.disconnect(link.callable)
+			var asked := record(page.travel_requested)
+			(ways[1] as Button).pressed.emit()
+			check_eq(asked, [[&"football"]], "Tới đó names the pitch")
+		game.menu.close()
 	game.daily.challenges = [{"text": "Ghé Thư viện", "progress": 1, "target": 1, "done": true}]
 	game.menu.open(GameMenu.Tab.NOTEBOOK)
 	check_eq(str(page.get_node("%QuestTitle").get(&"text")), "Thử thách hôm nay · 1/1", "Once the quests are done, Sổ tay shows them")

@@ -181,6 +181,7 @@ func _ready() -> void:
 	# The first play offer's choice takes the player to the table and opens its game; the map's rows only move.
 	gameplay.travel_requested.connect(travel.bind(true))
 	game_menu.map_side().travel_requested.connect(travel.bind(false))
+	(game_menu.page(GameMenu.Tab.NOTEBOOK) as NotebookPage).travel_requested.connect(travel.bind(true, false))
 	piano_audience = PianoAudience.new(net, clap_card, func(pianist: int) -> bool:
 		return _in_room and gameplay.modes.is_exploring() and chat.shows_expressions(pianist), chat.show_clap)
 	menu = MenuWiring.new(gameplay.modes, game_menu, wardrobe_screen, toast)

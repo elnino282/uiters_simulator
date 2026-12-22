@@ -81,10 +81,10 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Điều khiển cảm ứng có trên Web di động và bản Android (PD-068).
 
 ### 2d. Thử thách ngày (24/11, PD-070)
-- **Mỗi ngày 3 thử thách**, giống nhau cho mọi người chơi, đổi lúc 00:00 giờ Việt Nam. Ba thử thách thuộc ba trò khác nhau, lấy từ một danh sách (`data/daily/daily_challenges.tres`, hiện có 11 thử thách của 5 trò: Ném bóng, Piano, đấu máy bóng rổ, đấu máy bóng đá, Lớp học). Cầu lông và đối kháng online chưa có thử thách.
+- **Mỗi ngày 3 thử thách**, giống nhau cho mọi người chơi, đổi lúc 00:00 giờ Việt Nam. Ba thử thách thuộc ba trò khác nhau, lấy từ một danh sách (`data/daily/daily_challenges.tres`, hiện có 17 thử thách của 8 trò: Ném bóng, Piano, Lớp học và đấu máy ở bóng rổ, bóng đá, bida, bóng bàn, cầu lông). Các trò thay phiên: cứ 3 ngày thì đủ 8 trò (khi có sự kiện, thử thách sự kiện chiếm chỗ thứ ba). Đối kháng online chưa có thử thách.
 - Ví dụ: "Ném bóng: vào 5 quả trong một lượt", "Piano: đạt 70% chính xác ở một bài", "Bóng đá: ghi 3 bàn trong một trận với máy".
 - **Tiến độ do server tính** từ các lượt chơi đã lưu trong ngày; chỉ tính khi đang online trong một phòng.
-- **Hiển thị:** sau khi xong "Trở thành Uiter", thẻ nhiệm vụ ở góc trên trái thành thẻ "Thử thách hôm nay" (Tab mở/gập), mỗi dòng có tiến độ.
+- **Hiển thị:** sau khi xong "Trở thành Uiter", thẻ nhiệm vụ ở góc trên trái thành thẻ "Thử thách hôm nay" (Tab mở/gập), mỗi dòng có tiến độ. Trong Sổ tay, thử thách chưa xong có nút **Tới đó** đưa tới đúng trò (khi đã mở Đi nhanh).
 - **Phần thưởng:** xong cả 3 thì có danh hiệu **"Chăm chỉ"** trên bảng tên, mọi người trong phòng đều thấy. Đã có thì giữ luôn, không cần làm lại thử thách của các ngày sau (PD-081). Ai đang là "Thủ khoa Ghế nóng" của Lớp học (đứng đầu bảng kỷ lục tuần trước, CLASSROOM.md mục 2) thì bảng tên hiện danh hiệu đó thay cho "Chăm chỉ".
 - Ghế nóng có hai mục tiêu ngày là trả lời đúng ít nhất 3 hoặc 5 câu trong một lượt.
 - **ĐRL:** mỗi thử thách +5, đủ 3 thêm +5; thẻ điểm danh 5 dấu và mũ Noel của thử thách Giáng sinh là phần thưởng riêng ([PROGRESSION.md](PROGRESSION.md)). Không có chuỗi ngày (luật "Phần thưởng biết chờ", §2f). Các ngưỡng (5 quả, 70%, 3 bàn…) là tạm, chốt sau playtest ([PLAYTEST.md](PLAYTEST.md)).
@@ -203,13 +203,13 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 ## 8. Còn mở [MỞ]
 - Cài font Uiters Pixel lên máy → đổi 6 text style trong Figma + cập nhật khung "Kiểu chữ".
 - Ý tưởng minigame tiếp theo và địa điểm của chúng. Đã chốt chỗ: **bida, bi lắc, bóng bàn ở Tòa A tầng 2** (sảnh trò chơi và khu bóng bàn, bàn đã đặt sẵn, PD-093). Bida và bóng bàn đã chơi được (dòng 22, 23). Bi lắc chưa có luật chơi.
-- Bida (dòng 22): khung Figma và màu nỉ, art chính thức, thử thách ngày cho bida chưa quyết ([POOL.md](POOL.md) mục 13).
+- Bida (dòng 22): khung Figma và màu nỉ, art chính thức chưa quyết ([POOL.md](POOL.md) mục 13).
 - Nhiệm vụ đầu: pin chỗ nhận đồ trong tòa A (xem 2a).
 - Chụp ảnh / album: có giữ cho tab Sổ tay không (code còn, tắt khỏi luồng).
 - Chế độ khách: hoãn; khi làm lại cần chốt thẻ + dây của khách.
 - Icon pixel cho tab menu, nút HUD.
 - Đối kháng: giới hạn thời gian dự phòng cho trận online, zoom camera cả sân, hằng số Elo.
 - Nhịp ĐRL: hiện chơi đủ trần thì Năm 2 sớm nhất ngày 3, tốt nghiệp sau khoảng 12–13 ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Có tăng số để lên Năm 2 ngay ngày đầu không, và có đo nhịp này trong buổi playtest không?
-- Thử thách ngày: có thêm thử thách cho cầu lông (`badminton_npc`) và đối kháng bóng rổ online (`basketball_versus`) không? Hiện pool chỉ kéo người chơi đi chơi một mình hoặc đấu máy.
+- Thử thách ngày: có thêm loại "đi" (ghé một nơi, nói chuyện với NPC) và "cùng nhau" (chào, chơi với người khác), đổi được một thử thách mỗi ngày (cần server lưu thêm trạng thái theo ngày), và thử thách cho đối kháng bóng rổ online (`basketball_versus`) không? Hiện pool chỉ kéo người chơi đi chơi một mình hoặc đấu máy.
 - Bí mật UIT (+10 ĐRL): có làm không; nếu có, đặt điểm ẩn nào.
 - G12 ([PROGRESSION.md](PROGRESSION.md) §6): số liệu ĐRL chốt sau playtest; ngày sự kiện Giáng sinh (mặc định 15–31/12/2026); ảnh thật cho áo khoa và khung chân dung; để sau: Xu, căng tin, lưu bộ đồ phối sẵn, thử thách tuần cả phòng, giờ vàng, rủ bạn, thời tiết.

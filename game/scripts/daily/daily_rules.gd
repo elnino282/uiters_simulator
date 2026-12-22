@@ -23,21 +23,26 @@ static func day_start(day: int) -> int:
 	return day * DAY - TIME_ZONE
 
 
-## The challenges of day `day`: PER_DAY of them from different games while the pool has that many games.
+## The challenges of day `day`: PER_DAY of them from different games while the pool has that many games. The games take
+## turns (PX-16): they are shuffled anew every few days, just enough days for each of them to come up, and a game's own
+## challenges follow one another from one such turn to the next.
 static func pick(pool: Array[DailyChallenge], day: int) -> Array[DailyChallenge]:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(day)
 	var by_game: Dictionary[String, Array] = {}
 	for challenge in pool:
 		if not by_game.has(challenge.game):
 			by_game[challenge.game] = []
 		by_game[challenge.game].append(challenge)
 	var games: Array[String] = by_game.keys()
+	var days := maxi(ceili(float(games.size()) / PER_DAY), 1)
+	var turn := floori(float(day) / days)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(turn)
 	_shuffle(games, rng)
 	var picked: Array[DailyChallenge] = []
-	for game in games.slice(0, PER_DAY):
+	for index in mini(PER_DAY, games.size()):
+		var game := games[(posmod(day, days) * PER_DAY + index) % games.size()]
 		var options: Array = by_game[game]
-		picked.append(options[rng.randi_range(0, options.size() - 1)])
+		picked.append(options[posmod(turn, options.size())])
 	# A pool with fewer games than PER_DAY: fill up with whatever is left.
 	var rest: Array = pool.filter(func(challenge: DailyChallenge) -> bool: return not picked.has(challenge))
 	_shuffle(rest, rng)

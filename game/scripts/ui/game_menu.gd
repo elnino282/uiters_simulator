@@ -66,6 +66,7 @@ func set_touch_enabled(on: bool) -> void:
 		show_tab_keys(_tabs, _titles, not on)
 	if _pages[Tab.SETTINGS].has_method(&"set_touch_enabled"):
 		_pages[Tab.SETTINGS].call(&"set_touch_enabled", on)
+	(_pages[Tab.NOTEBOOK] as NotebookPage).set_touch_enabled(on)
 	if _pages[Tab.FRIENDS].has_method(&"set_touch_enabled"):
 		_pages[Tab.FRIENDS].call(&"set_touch_enabled", on)
 

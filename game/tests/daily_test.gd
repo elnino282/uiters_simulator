@@ -75,6 +75,16 @@ func _test_pick() -> void:
 		changes += int(picked != DailyRules.pick(pool, day + offset + 1))
 	check(changes >= 20, "The list changes from day to day (%d of 30)" % changes)
 	check_eq(seen.size(), pool.size(), "Over a month every challenge of the pool comes up")
+	var all_games := {}
+	for challenge in pool:
+		all_games[challenge.game] = true
+	check_eq(all_games.size(), 8, "The pool covers all eight games (PX-16)")
+	for start in 14:
+		var in_five := {}
+		for offset in 5:
+			for challenge in DailyRules.pick(pool, day + start + offset):
+				in_five[challenge.game] = true
+		check_eq(in_five.size(), 8, "Any five days in a row have every game (from day %d)" % start)
 	var small: Array[DailyChallenge] = [_challenge(&"daily_a", "one", &"rounds", 1), _challenge(&"daily_b", "one", &"score", 5)]
 	check_eq(DailyRules.pick(small, day).size(), 2, "A pool smaller than a day gives what it has, once each")
 	var empty: Array[DailyChallenge] = []
@@ -108,7 +118,7 @@ func _test_pool() -> void:
 	var pool: Array[DailyChallenge] = (load(POOL) as DailyChallengeList).challenges
 	var games := {}
 	for game: ScoreGame in [ShootoutScoreGame.new(), PianoScoreGame.new(), NpcMatchScoreGame.basketball(), NpcMatchScoreGame.football(),
-			ClassroomScoreGame.new()]:
+			ClassroomScoreGame.new(), PoolScoreGame.new(), PingpongScoreGame.new(), BadmintonScoreGame.new()]:
 		games[game.game_id()] = true
 	var ids := {}
 	var used := {}
@@ -118,6 +128,7 @@ func _test_pool() -> void:
 		ids[id] = true
 		used[challenge.game] = true
 		check(games.has(challenge.game), "%s: a game the server saves rounds for" % id)
+		check(QuickTravel.has(ReturnWiring.target_of(challenge.game)), "%s: Tới đó leads to its game" % id)
 		check(challenge.target >= 1 and not challenge.text.is_empty(), "%s: a text and a target" % id)
 		var longest := QuestHud.DAILY_ROW % [challenge.text, challenge.target, challenge.target]
 		check(text_width(longest) <= ROW_WIDTH, "%s: its row fits the card (%d px)" % [id, text_width(longest)])
