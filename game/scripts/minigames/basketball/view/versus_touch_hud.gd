@@ -68,3 +68,9 @@ func set_active(active: bool) -> void:
 	if not active:
 		release_all()
 
+
+## Shows or hides the playing buttons; the Pause button stays (a lesson's demo plays by itself but can be paused).
+func set_play_controls(shown: bool) -> void:
+	($LeftCluster as Control).visible = shown
+	($RightCluster as Control).visible = shown
+

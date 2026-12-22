@@ -160,7 +160,7 @@ func _ready() -> void:
 	_discord_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	discord_row.add_child(_discord_name)
 	var copy := _small_button("DiscordCopy", COPY, func() -> void:
-		DisplayServer.clipboard_set(_discord_name.text)
+		WebShare.copy(_discord_name.text)
 		discord_copied.emit(_discord_name.text), discord_row)
 	copy.tooltip_text = "Chép tên Discord để kết bạn trên Discord"
 	# The buttons share the card's width in equal columns.

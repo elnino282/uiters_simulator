@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/versus_touch_test.gd
-## PD-068 Pha 2: VersusTouchHud on VersusScreen (visibility by TouchSettings, paused, spectator, tutorial DEMO/PLAY),
+## PD-068 Pha 2: VersusTouchHud on VersusScreen (visibility by TouchSettings, paused, spectator, tutorial DEMO with Pause alone / PLAY),
 ## driving LocalInput Intents (move, down, jump, throw, steal, dash, super), super highlight, pause button,
 ## and VersusTutorial SkipDemo button.
 
@@ -161,12 +161,26 @@ func _test_tutorial_touch() -> void:
 	var skip_btn := tut.get_node("%SkipDemo") as Button
 	check(tut.phase == VersusTutorial.Phase.DEMO, "Tutorial starts in DEMO")
 	check(skip_btn.visible, "SkipDemo button is visible during DEMO")
-	check(not touch_hud.visible, "VersusTouchHud stays hidden during DEMO")
+	var pause_btn := touch_hud.get_node("%PauseBtn") as TouchActionButton
+	var throw_btn := touch_hud.get_node("%ThrowBtn") as TouchActionButton
+	check(pause_btn.is_visible_in_tree() and not throw_btn.is_visible_in_tree()
+			and not (touch_hud.get_node("%LeftBtn") as Control).is_visible_in_tree(),
+			"During DEMO only the Pause button of VersusTouchHud shows")
+	for down: bool in [true, false]:
+		var tap := InputEventScreenTouch.new()
+		tap.pressed = down
+		tap.position = root.get_final_transform() * pause_btn.get_global_rect().get_center()
+		Input.parse_input_event(tap)
+		await ticks(2)
+	check(tut.is_paused() and tut.phase == VersusTutorial.Phase.DEMO, "Tapping Pause during DEMO opens the lesson's pause")
+	tut.resume()
+	await ticks(2)
+	check(pause_btn.is_visible_in_tree() and not throw_btn.is_visible_in_tree(), "and resuming the demo shows Pause alone again")
 	skip_btn.pressed.emit()
 	await ticks(2)
 	check(tut.phase == VersusTutorial.Phase.PLAY, "SkipDemo moves tutorial to PLAY")
 	check(not skip_btn.visible, "SkipDemo hides during PLAY")
-	check(touch_hud.visible, "VersusTouchHud shows during PLAY")
+	check(touch_hud.visible and throw_btn.is_visible_in_tree(), "VersusTouchHud shows its playing buttons during PLAY")
 	tut.queue_free()
 	await ticks(1)
 

@@ -267,7 +267,7 @@ func _share_card(parent: Control) -> void:
 		field.add_theme_color_override(&"font_uneditable_color", field.get_theme_color(&"font_color", &"LineEdit"))
 		card.add_child(field)
 		_button(card, "Chép link", func() -> void:
-			DisplayServer.clipboard_set(link)
+			WebShare.copy(link)
 			field.grab_focus()
 			field.select_all()
 			message("Đã chép link. Nếu chưa dán được, hãy chép dòng đang chọn."), true)
@@ -304,7 +304,7 @@ func _row_height() -> float:
 
 
 func _copy() -> void:
-	DisplayServer.clipboard_set(state.code)
+	WebShare.copy(state.code)
 	message("Đã chép mã  %s" % state.code)
 
 

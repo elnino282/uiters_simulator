@@ -149,6 +149,9 @@ func _test_wardrobe_page() -> void:
 	await ticks(1)
 	var tops := screen.entries(&"top")
 	check_eq(tops.size(), 11, "Áo lists every top")
+	# A phone shows no tooltip: opening a category names what it wears in the details.
+	check(not screen.worn_name(&"top").is_empty() and _text_in(screen.find_child("Detail", true, false)).contains(screen.worn_name(&"top")),
+			"Opening Áo names the worn top in the details, not only in the tab's tooltip")
 	check(tops[0].owned and not tops.back().owned, "owned first, then the ones to unlock")
 	var grid := screen.find_child("Grid", true, false) as GridContainer
 	check(grid.columns == 6 and grid.get_child_count() == 11, "in a grid of six columns")

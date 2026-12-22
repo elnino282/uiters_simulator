@@ -93,7 +93,7 @@ var _pause: Control
 var _how_to: Control
 var audio := VersusAudio.new()
 var settings: LocalSettings
-## Set false by VersusTutorial during DEMO/DONE so touch buttons hide while watching the bot.
+## Set false by VersusTutorial during the demo so the playing buttons hide while watching the bot (Pause stays).
 var touch_allowed: bool = true
 ## Physics frames since the start (the slow motion steps the match on every slowmo_every-th one).
 var _frame: int = 0
@@ -408,8 +408,9 @@ func _refresh_touch_hud() -> void:
 	if _touch_hud == null:
 		return
 	hud.touch_enabled = touch
-	var active := touch and touch_allowed and sim != null and my_seat >= 0 and not paused and not is_over() and (_how_to == null or not _how_to.visible)
+	var active := touch and sim != null and my_seat >= 0 and not paused and not is_over() and (_how_to == null or not _how_to.visible)
 	_touch_hud.set_active(active)
+	_touch_hud.set_play_controls(touch_allowed)
 	if active and my_seat < sim.athletes.size():
 		_touch_hud.set_super_ready(sim.athletes[my_seat].energy >= sim.params.energy_max)
 		_touch_hud.set_ball_possession(sim.holder == my_seat)

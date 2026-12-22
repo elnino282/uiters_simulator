@@ -216,12 +216,15 @@ func _test_cancelled_touch() -> void:
 	# The Web build hears the browser's touchcancel before Godot reports a plain release.
 	await _touch(top, true, 3)
 	await _drag(top + Vector2(0.0, 120.0), 3)
-	screen.power_bar.call(&"_cancel_pointer", 3)
+	TouchInput.cancel_touch(9)
+	await ticks(1)
+	check(screen.power_bar.is_held(), "The browser cancelling another finger keeps the bar held")
+	TouchInput.cancel_touch(3)
+	await ticks(1)
+	check(not screen.power_bar.is_held(), "The browser cancelling the holding finger lets the bar go")
 	await _touch(top + Vector2(0.0, 120.0), false, 3)
 	await ticks(PoolScreen.STROKE_TICKS + 1)
 	check_eq(screen.game.shot_no, shots, "A touch the browser took away plays no shot either")
-	screen.power_bar.call(&"_cancel_pointer", 9)
-	check(not screen.power_bar.is_held(), "A cancel for a finger that holds nothing changes nothing")
 	# The aim: a cancelled finger leaves the cue where it was and frees the table for the next one.
 	var cue := _cue()
 	var aim := screen.aim

@@ -52,6 +52,33 @@ func _test_widgets() -> void:
 	await ticks(1)
 	check(not btn.is_pressed(), "TouchActionButton releases when hidden")
 	check(not Input.is_action_pressed(&"interact"), "InputMap action is released when button hides")
+	# A touch the system takes away: the button says so before it lets the action go. On the Web the browser's
+	# touchcancel comes through TouchInput.cancel_touch, and the plain release Godot reports after it changes nothing.
+	btn.show()
+	var cancels := record(btn.touch_cancelled)
+	var held_at_cancel: Array[bool] = []
+	btn.touch_cancelled.connect(func() -> void: held_at_cancel.append(Input.is_action_pressed(&"interact")))
+	Input.parse_input_event(touch_down)
+	await ticks(1)
+	TouchInput.cancel_touch(3)
+	await ticks(1)
+	check(btn.is_pressed() and cancels.is_empty(), "Cancelling another finger leaves the TouchActionButton held")
+	TouchInput.cancel_touch(0)
+	await ticks(1)
+	check_eq(cancels.size(), 1, "A cancelled touch makes the TouchActionButton emit touch_cancelled")
+	check(held_at_cancel == [true], "touch_cancelled comes before the action is let go")
+	check(not btn.is_pressed() and not Input.is_action_pressed(&"interact"), "and the button is let go")
+	var touch_up := InputEventScreenTouch.new()
+	touch_up.index = 0
+	touch_up.position = Vector2(22, 22)
+	Input.parse_input_event(touch_up)
+	await ticks(1)
+	check_eq(cancels.size(), 1, "The release Godot's Web build reports after a touchcancel emits nothing more")
+	Input.parse_input_event(touch_down)
+	await ticks(1)
+	Input.parse_input_event(touch_up)
+	await ticks(1)
+	check(cancels.size() == 1 and not btn.is_pressed(), "A release by the player is not a cancel")
 	btn.queue_free()
 
 	var stick := VirtualStick.new()
