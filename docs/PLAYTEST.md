@@ -370,7 +370,8 @@ Giao diện cảm ứng (PD-068) đã có test tự động, nhưng các mục d
 - **Như thật (HTTPS/WSS, đăng nhập Google):** mở tunnel cho server và cho bản Web theo [NETWORK_DEV.md](NETWORK_DEV.md)
   mục 3, rồi mở `https://<tunnel web>/?server=wss://<tunnel server>`.
 
-Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Safari iPhone).
+Chạy cả danh sách trên ba máy: một điện thoại Android (Chrome), một iPhone (Safari) và một iPad hoặc máy tính bảng.
+Ghi lại mẫu máy, hệ điều hành và trình duyệt cho từng lượt; mục nào chỉ dành cho một loại máy thì có ghi trong ngoặc.
 
 - [ ] **Toàn màn hình (Android):** mở trang, chờ tải xong rồi chạm màn logo: trang vào toàn màn hình, thanh địa chỉ và
   thanh điều hướng biến mất, màn hình khóa ngang. Nút **Đăng nhập bằng Google** vẫn hiện và bấm được. Sau khi đăng nhập
@@ -431,12 +432,19 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).
 - [ ] **Cất bàn phím ảo (Android và iPhone):** thanh nhập nằm trên bàn phím; cất bàn phím (Back, **Xong**) thì thanh nhập tự
   đóng và trang trở về đúng chỗ, không bị lệch lên trên hay chừa dải đen.
-- [ ] **Màn hình:** xoay ngang, thanh địa chỉ trình duyệt và hai dải đen trên màn hình dài (20:9) không che hay làm khó bấm
-  nút nào.
+- [ ] **Thanh địa chỉ còn hiện (iPhone, hoặc Android khi tắt toàn màn hình):** xoay ngang: thanh địa chỉ không che nút
+  nào; khi thanh ẩn hiện lúc chạm, game co giãn theo mà không lệch nút.
+- [ ] **Hủy cú ném (Ném bóng):** đang kéo ngắm, đưa ngón về lại quả bóng rồi thả: không ném. Đang ngắm mà có thông báo
+  kéo xuống hoặc chuyển ứng dụng: cú ngắm bị hủy, quay lại không tự ném.
+- [ ] **Nút giữ rồi thả:** trong Đối kháng bóng rổ, giữ **Ném** rồi chuyển sang ứng dụng khác: quay lại không có cú ném
+  nào tự bay, không nút nào còn sáng.
+- [ ] **Chia sẻ link trận:** ở phòng chờ một trận 1v1, chạm **Chép link**: bảng chia sẻ của máy mở ra (máy không có thì
+  link được chép và có thông báo). Gửi link sang máy kia và mở: vào đúng phòng chờ.
 - [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 4 làn của Piano
   (`PianoTouchHud`, kể cả hợp âm nhiều ngón) bấm kịp và không kẹt.
 - [ ] **Hướng dẫn:** mở **Học chơi** ở bóng rổ và bóng đá, **Chọn bài** và **Đàn tự do** ở piano. Làm theo chỉ dẫn
-  chạm trên màn hình, rồi mở **Cách chơi** trong bảng tạm dừng của bóng bàn.
+  chạm trên màn hình, rồi mở **Cách chơi** trong bảng tạm dừng của bóng bàn. Trong lúc bài học bóng rổ và bóng đá tự
+  chạy mẫu, nút tạm dừng vẫn hiện và bấm được.
 - [ ] **Bóng đá:** lần đầu tới sân, chọn **Thử một cú sút**: thẻ ghi "Sút" (không ghi phím J), sút vào rồi **Vào trận 60
   giây**. Trong trận, giữ → và Nhảy rồi chạm Sút nhiều lần thật nhanh: cú nào cũng ăn. Đang giữ nút thì chuyển sang ứng
   dụng khác: trận tự tạm dừng, quay lại không có nút nào kẹt.
@@ -448,6 +456,28 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   - Chơi lại (ở tạm dừng và ở kết quả) bắt đầu lại từ đầu, không chồng hai lớp tiếng.
   - Rời đàn ở tạm dừng và ở kết quả: hết tiếng ngay. Người thứ hai đứng nghe trong sảnh rồi đi ra campus: hết tiếng
     ngay, quay vào thì nghe lại.
+
+### Đo hiệu năng trên điện thoại
+
+Chưa có số đo nào trên máy thật. Đo trên bản Web phát hành (không phải bản debug), mạng Wi-Fi, mỗi máy một lượt sau khi
+xóa dữ liệu trang (lần tải đầu) và một lượt mở lại (đã có cache). Xem FPS bằng Chrome remote debugging (Android) hoặc
+Safari Web Inspector (iPhone, iPad).
+
+| Số đo | Android | iPhone | iPad |
+|---|---|---|---|
+| Từ lúc mở link tới màn logo, lần tải đầu (giây) | | | |
+| Từ lúc mở link tới màn logo, đã có cache (giây) | | | |
+| Từ lúc chạm **Bắt đầu** tới lúc đi được trên campus (giây) | | | |
+| FPS khi đi qua cổng A | | | |
+| FPS ở nhà xe lớn | | | |
+| FPS ở Tòa A tầng 2 | | | |
+| FPS trong một trận bida và một trận bóng bàn | | | |
+| Bộ nhớ của tab sau 15 phút chơi (MB) | | | |
+
+- [ ] **Lần đầu tới gần một tòa nhà:** đi tới sát từng tòa một lần: có khựng hình thấy được không (ảnh tòa nhà được đọc
+  ở lần chạm đầu), tòa nào và khoảng bao lâu.
+- [ ] **Âm thanh sau khi rời trang:** đang có nhạc nền, chuyển sang ứng dụng khác 10 giây rồi quay lại; nhận một cuộc
+  gọi rồi cúp máy: nhạc và hiệu ứng có trở lại không, có cần chạm màn hình không.
 
 ## Kiểm tra gõ tiếng Việt trong ô chat
 
