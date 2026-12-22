@@ -201,7 +201,8 @@ vai trò quản trị của [thibault-roger/millionaire-game](https://github.com
 (chưa thấy giấy phép tại thư mục gốc) và nhịp đếm giờ, thang thưởng của
 [REDLANTERNDEV/millionaire-quiz](https://github.com/REDLANTERNDEV/millionaire-quiz) (MIT).
 Không nhập mã, bộ đề, nhạc hay hình ảnh từ ba dự án. Âm thanh lớp học tạo bằng `tools/audio/make_cl_sfx.py`, nhạc
-bằng `tools/audio/make_cl_music.py`: giai điệu và hòa âm viết riêng cho game. Thư mục `sounds/` của
+bằng `tools/audio/make_cl_music.py`: giai điệu và hòa âm viết riêng cho game; nhạc nền dài là Ogg Vorbis cho nhẹ bản
+tải (bản gốc WAV ở `game/art_source/classroom_hotseat_v01`), các tiếng ngắn giữ WAV. Thư mục `sounds/` của
 [Liozon/WhoWantsToBeAMillionaire-Soundboard](https://github.com/Liozon/WhoWantsToBeAMillionaire-Soundboard) là
 nhạc của chương trình truyền hình (giấy phép MIT của repo chỉ phủ phần mã) nên không dùng; chỉ tham khảo cách
 mỗi lúc phát một tiếng và danh sách các thời điểm có nhạc.

@@ -51,15 +51,21 @@ bash deploy/version_web.sh "$stage/web" "$ver"
 # brotli -q 11 is slow (the .wasm alone takes most of a minute), so each file gets its own process. UITERS_NO_BROTLI=1
 # leaves the .br files out (CI's builds, which are never deployed; Caddy then serves the .gz).
 echo "== precompress (brotli + gzip)"
-brotli_pids=()
-for f in "$stage"/web/*.{wasm,pck,js,html}; do
-	gzip -9 -k -n "$f"
-	if [[ -z "${UITERS_NO_BROTLI:-}" ]] && command -v brotli >/dev/null; then
-		brotli -q 11 -k "$f" &
-		brotli_pids+=($!)
-	fi
-done
-for pid in ${brotli_pids[@]+"${brotli_pids[@]}"}; do wait "$pid"; done
+precompress() {
+	local f pid brotli_pids=()
+	for f in "$@"; do
+		gzip -9 -k -n "$f"
+		if [[ -z "${UITERS_NO_BROTLI:-}" ]] && command -v brotli >/dev/null; then
+			brotli -q 11 -k "$f" &
+			brotli_pids+=($!)
+		fi
+	done
+	for pid in ${brotli_pids[@]+"${brotli_pids[@]}"}; do wait "$pid"; done
+}
+precompress "$stage"/web/*.{wasm,pck,js}
+# PX-47: the loading screen says how many MB the download is, and a release over the budget of the first load stops here.
+"$(command -v python3 || command -v python)" deploy/web_size.py "$stage/web"
+precompress "$stage"/web/*.html
 echo "$ver" > "$stage/web/VERSION"
 echo "$ver" > "$stage/VERSION"
 du -sh "$stage/web" "$stage/server"

@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://scripts/net/google_sign_in_web.gd" id="2_sign_in"]
 [ext_resource type="Texture2D" path="res://assets/ui/title/ui_title_flag_yard_v01.png" id="3_backdrop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/student_card.tscn" id="6_card"]
+[ext_resource type="Texture2D" path="res://assets/minigames/basketball/side_v02/bb_side_v02_ball.png" id="7_ball"]
+[ext_resource type="Texture2D" path="res://assets/interiors/toa_a/prop_toa_a_piano_v01.png" id="8_piano"]
+[ext_resource type="PackedScene" path="res://scenes/characters/paperdoll.tscn" id="9_doll"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 bg_color = Color(0.933333, 0.898039, 0.811765, 1)
@@ -16,6 +19,10 @@ shadow_color = Color(0.133333, 0.12549, 0.203922, 0.6)
 shadow_size = 1
 shadow_offset = Vector2(3, 3)
 anti_aliasing = false
+
+[sub_resource type="AtlasTexture" id="ball"]
+atlas = ExtResource("7_ball")
+region = Rect2(0, 0, 16, 16)
 
 [node name="LoginScreen" type="Control"]
 layout_mode = 3
@@ -57,12 +64,12 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -160.0
-offset_right = 160.0
+offset_left = -240.0
+offset_right = 240.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("card")
-metadata/note = "The login screen holds the shared StudentCard (G12c, PROGRESSION §2.8): the real UIT card layout in the UIT brand blues, Đậu Đậu (the UIT panda mascot) in the photo, the fields empty until the player signs in."
+metadata/note = "The login screen holds the shared StudentCard (G12c, PROGRESSION §2.8): the real UIT card layout in the UIT brand blues, Đậu Đậu (the UIT panda mascot) in the photo, the fields empty until the player signs in. Beside it (PX-07) the game says what it is: its name, one line and three pictures the game already has."
 
 [node name="Rows" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
@@ -79,35 +86,95 @@ theme_override_constants/margin_bottom = 8
 layout_mode = 2
 theme_type_variation = &"UiVStackLoose"
 
-[node name="Card" parent="Panel/Rows/Body/Rows" instance=ExtResource("6_card")]
+[node name="Top" type="HBoxContainer" parent="Panel/Rows/Body/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Card" parent="Panel/Rows/Body/Rows/Top" instance=ExtResource("6_card")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_vertical = 4
 
-[node name="Intro" type="Label" parent="Panel/Rows/Body/Rows"]
+[node name="About" type="VBoxContainer" parent="Panel/Rows/Body/Rows/Top"]
 layout_mode = 2
-text = "Đăng nhập để nhận thẻ sinh viên của bạn."
+size_flags_horizontal = 3
+theme_type_variation = &"UiVStackLoose"
+alignment = 1
+
+[node name="GameName" type="Label" parent="Panel/Rows/Body/Rows/Top/About"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+theme_override_font_sizes/font_size = 20
+text = "UITERS SIMULATOR"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="Panel/Rows/Body/Rows/Top/About"]
+layout_mode = 2
+text = "Đi học ở UIT phiên bản pixel: chơi bóng, đánh đàn, gặp bạn trong trường"
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="Pictures" type="HBoxContainer" parent="Panel/Rows/Body/Rows/Top/About"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Ball" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Pictures"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+texture = SubResource("ball")
+
+[node name="Piano" type="TextureRect" parent="Panel/Rows/Body/Rows/Top/About/Pictures"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+texture = ExtResource("8_piano")
+
+[node name="Friends" type="Control" parent="Panel/Rows/Body/Rows/Top/About/Pictures"]
+custom_minimum_size = Vector2(44, 32)
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="An" parent="Panel/Rows/Body/Rows/Top/About/Pictures/Friends" instance=ExtResource("9_doll")]
+unique_name_in_owner = true
+process_mode = 4
+position = Vector2(11, 24)
+
+[node name="Huy" parent="Panel/Rows/Body/Rows/Top/About/Pictures/Friends" instance=ExtResource("9_doll")]
+unique_name_in_owner = true
+process_mode = 4
+position = Vector2(33, 24)
+
 [node name="Google" type="Button" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(296, 30)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"OnlinePrimary"
 text = "Đăng nhập bằng Google"
 
+[node name="AnyAccount" type="Label" parent="Panel/Rows/Body/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Tài khoản Google nào cũng chơi được"
+horizontal_alignment = 1
+
 [node name="Guest" type="Button" parent="Panel/Rows/Body/Rows"]
 visible = false
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(296, 30)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"OnlineButton"
 text = "Vào với tư cách khách"
 
 [node name="DevRow" type="HBoxContainer" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
 visible = false
+custom_minimum_size = Vector2(296, 0)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"UiHStackTight"
 
 [node name="DevName" type="LineEdit" parent="Panel/Rows/Body/Rows/DevRow"]
@@ -134,8 +201,9 @@ autowrap_mode = 3
 [node name="Offline" type="Button" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(296, 30)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"OnlineButton"
 text = "Xem thử trường (không lưu)"
 

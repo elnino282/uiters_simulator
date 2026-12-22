@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
 """Synthesised music of Ghế nóng UITERS (PD-112, CLASSROOM.md §9): the beds under a question and the stings of a turn.
 
-Writes mono 16-bit WAV files to game/assets/audio/classroom/hotseat/: four looping beds that grow with the ladder
-(questions 1-5, 6-10, 11-14 and 15), a looping bed for a lifeline that waits, and the stings (into the seat, 50:50,
-locked in, right, a safe step, wrong, the top step, a turn's end with points and at zero). No recording, no
+Makes four looping beds that grow with the ladder (questions 1-5, 6-10, 11-14 and 15), a looping bed for a lifeline
+that waits, and the stings (into the seat, 50:50, locked in, right, a safe step, wrong, the top step, a turn's end with
+points and at zero). The stings are mono 16-bit WAV files in game/assets/audio/classroom/hotseat/, which answer at
+once. A bed is long and only fades in, so the game carries it as Ogg Vorbis (PX-47: about 60 % of its size as an
+imported WAV) and its WAV master stays in game/art_source/classroom_hotseat_v01/. No recording, no
 third-party sample and no tune of a television show: the four-note motif (D A G B flat) and the chord row are written
 for this game, and every sound is computed here from sines, saws and seeded noise, so the files are the project's own.
 
-    python tools/audio/make_cl_music.py            # rebuild the sounds
+    python tools/audio/make_cl_music.py            # rebuild the sounds (a changed bed needs ffmpeg with libvorbis)
     python tools/audio/make_cl_music.py --check    # fail if a sound on disk is stale
 
-The check allows a difference of two steps per sample value: the FFT may round differently on another machine.
+The check allows a difference of two steps per sample value: the FFT may round differently on another machine. Each
+Ogg file names the SHA-256 of the master it was encoded from in a comment and has as many samples as it (a bed one
+sample short would click at the join), so the check needs no encoder.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -24,6 +31,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_bb_sfx as bb  # noqa: E402
 
 OUT_DIR = bb.ROOT / "game" / "assets" / "audio" / "classroom" / "hotseat"
+MASTER_DIR = bb.ROOT / "game" / "art_source" / "classroom_hotseat_v01"
+VORBIS_QUALITY = "4"
+MASTER_TAG = b"MASTER_SHA256="
 SR = bb.RATE
 # Saws are computed at this many times the rate and filtered down, so their overtones do not fold back.
 OVER = 4
@@ -355,30 +365,65 @@ STINGS = {
 }
 
 
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def encode(master: Path, target: Path) -> None:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(master), "-map_metadata", "-1", "-c:a", "libvorbis",
+                    "-q:a", VORBIS_QUALITY, "-metadata", MASTER_TAG.decode() + digest(master),
+                    "-fflags", "+bitexact", "-flags:a", "+bitexact", str(target)], check=True)
+
+
+def read_ogg(path: Path) -> tuple[str, int]:
+    """The master's SHA-256 a Vorbis file names and its number of samples; ("", 0) without them."""
+    data = path.read_bytes() if path.exists() else b""
+    tag, last_page = data.find(MASTER_TAG), data.rfind(b"OggS")
+    if tag < 0 or last_page < 0:
+        return "", 0
+    named = data[tag + len(MASTER_TAG):][:64].decode("ascii", "replace")
+    return named, struct.unpack_from("<q", data, last_page + 6)[0]
+
+
+def is_stale(path: Path, pcm: np.ndarray, looped: bool) -> bool:
+    on_disk = bb.read_wav(path)
+    return (on_disk is None or on_disk.size != pcm.size or np.max(np.abs(on_disk.astype(np.int32) - pcm)) > 2
+            or bb.has_loop(path) != looped)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if a sound on disk differs from a fresh build")
     args = parser.parse_args(argv)
-    wanted = {f"{name}.wav": bb.to_pcm(build()) for name, build in {**LOOPS, **STINGS}.items()}
-    looped = {f"{name}.wav" for name in LOOPS}
+    beds = {name: bb.to_pcm(build()) for name, build in LOOPS.items()}
+    stings = {name: bb.to_pcm(build()) for name, build in STINGS.items()}
+    # A master within the tolerance is kept as it is, so its Ogg file is not encoded again for nothing.
+    stale_masters = [name for name, pcm in beds.items() if is_stale(MASTER_DIR / f"{name}.wav", pcm, True)]
     if args.check:
-        stale = []
-        for name, pcm in wanted.items():
-            on_disk = bb.read_wav(OUT_DIR / name)
-            if (on_disk is None or on_disk.size != pcm.size or np.max(np.abs(on_disk.astype(np.int32) - pcm)) > 2
-                    or bb.has_loop(OUT_DIR / name) != (name in looped)):
-                stale.append(name)
-        extra = sorted(path.name for path in OUT_DIR.glob("*.wav") if path.name not in wanted)
+        stale = [f"{name}.wav" for name, pcm in stings.items() if is_stale(OUT_DIR / f"{name}.wav", pcm, False)]
+        stale += [f"{name}.wav (master)" for name in stale_masters]
+        stale += [f"{name}.ogg" for name, pcm in beds.items() if name not in stale_masters
+                  and read_ogg(OUT_DIR / f"{name}.ogg") != (digest(MASTER_DIR / f"{name}.wav"), pcm.size)]
+        wanted = {f"{name}.wav" for name in stings} | {f"{name}.ogg" for name in beds}
+        extra = sorted(path.name for path in OUT_DIR.iterdir() if path.suffix in (".wav", ".ogg") and path.name not in wanted)
         if stale or extra:
             print(f"Stale hot seat music: {stale}; not built by this tool: {extra}", file=sys.stderr)
             return 1
         print(f"Hot seat music up to date: {len(wanted)} files")
         return 0
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, pcm in wanted.items():
-        bb.write_wav(OUT_DIR / name, pcm, name in looped)
-    total = sum(pcm.size * 2 for pcm in wanted.values())
-    print(f"{len(wanted)} files, {total / 1_000:.0f} KB, {sum(pcm.size for pcm in wanted.values()) / SR:.1f} s")
+    MASTER_DIR.mkdir(parents=True, exist_ok=True)
+    for name, pcm in stings.items():
+        bb.write_wav(OUT_DIR / f"{name}.wav", pcm, False)
+    for name, pcm in beds.items():
+        master, target = MASTER_DIR / f"{name}.wav", OUT_DIR / f"{name}.ogg"
+        if name in stale_masters:
+            bb.write_wav(master, pcm, True)
+        if read_ogg(target) != (digest(master), pcm.size):
+            encode(master, target)
+    files = [path for path in OUT_DIR.iterdir() if path.suffix in (".wav", ".ogg")]
+    print(f"{len(files)} files, {sum(path.stat().st_size for path in files) / 1_000:.0f} KB, "
+          f"{sum(pcm.size for pcm in [*beds.values(), *stings.values()]) / SR:.1f} s")
     return 0
 
 

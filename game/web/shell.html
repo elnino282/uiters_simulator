@@ -86,6 +86,10 @@ body {
 	top: 66%;
 }
 
+#uiters-opening-fact {
+	margin: 0.5em 1em 0;
+}
+
 #uiters-opening-links {
 	position: absolute;
 	left: 0;
@@ -206,6 +210,8 @@ body {
 				<div id="uiters-opening-note">
 					<div id="uiters-opening-text">Đang tải…</div>
 					<button id="uiters-opening-reload" type="button">Tải lại</button>
+					<!-- A verified rule, with its source: docs/CAMPUS_REFERENCE.md. -->
+					<div id="uiters-opening-fact">Bạn có biết? Vào trường, sinh viên UIT phải đeo thẻ sinh viên.</div>
 				</div>
 				<div id="uiters-opening-links">
 					<a href="privacy.html" target="_blank" rel="noopener">Quyền riêng tư</a>
@@ -274,6 +280,7 @@ window.uitersOpening = (function () {
 	const view = document.getElementById('uiters-opening-view');
 	const text = document.getElementById('uiters-opening-text');
 	const reload = document.getElementById('uiters-opening-reload');
+	const fact = document.getElementById('uiters-opening-fact');
 	const small = document.createElement('canvas');
 	const logo = new Image();
 	let logoReady = false;
@@ -336,12 +343,11 @@ window.uitersOpening = (function () {
 	reload.addEventListener('click', () => window.location.reload());
 
 	return {
-		progress(current, total) {
-			if (current > 0 && total > 0) {
-				share = Math.min(1, current / total);
-				text.textContent = share < 1 ? 'Đang tải… ' + Math.round(share * 100) + '%' : 'Đang khởi động…';
-				draw();
-			}
+		// How much of the download has arrived (0 to 1) and the line that says so (window.uitersDownload).
+		progress(arrived, line) {
+			share = arrived;
+			text.textContent = line;
+			draw();
 		},
 		// The engine runs and the splash is drawn under this screen, with the logo whole.
 		settle() {
@@ -368,9 +374,104 @@ window.uitersOpening = (function () {
 				return;
 			}
 			showBar = false;
+			fact.style.display = 'none';
 			draw();
 			text.textContent = message;
 			reload.style.display = 'inline-block';
+		},
+	};
+}());
+
+// What the loading screen says of the download (PX-47). The engine's own progress counts the unpacked bytes: the .wasm is
+// two thirds of those and under a third of what the network carries, so its percent ran ahead on a slow network. This
+// counts each file by itself and turns what is unpacked into what was sent, with what deploy/web_size.py writes into
+// the release: the size sent for the answer's Content-Encoding, and the curve between the two (evenly spaced points of the
+// unpacked bytes). Without that size there is a percent and no MB.
+window.uitersDownload = (function () {
+	// File name -> { raw: its unpacked bytes, sent: { br, gzip, curve }, loaded: bytes unpacked so far, encoding: undefined before the answer }.
+	const files = new Map();
+
+	function counted(file, response) {
+		if (!response.ok || !response.body) {
+			return response;
+		}
+		file.encoding = response.headers.get('content-encoding') || '';
+		const reader = response.body.getReader();
+		return new Response(new ReadableStream({
+			pull(controller) {
+				return reader.read().then(({ done, value }) => {
+					if (done) {
+						controller.close();
+						return;
+					}
+					file.loaded += value.length;
+					controller.enqueue(value);
+				});
+			},
+			cancel(reason) { return reader.cancel(reason); },
+		}), { status: response.status, statusText: response.statusText, headers: response.headers });
+	}
+
+	// The size of a file on the network; 0 when it is not known.
+	function size(file, encoding) {
+		return encoding === '' ? file.raw : file.sent[encoding] || 0;
+	}
+
+	// The part of a file's download that has arrived, 0 to 1.
+	function arrived(file) {
+		const unpacked = Math.min(1, file.loaded / file.raw);
+		const curve = file.encoding && file.sent.curve;
+		if (!curve) {
+			return unpacked;
+		}
+		const at = unpacked * curve.length;
+		const index = Math.min(curve.length - 1, Math.floor(at));
+		const from = index > 0 ? curve[index - 1] : 0;
+		return from + (curve[index] - from) * (at - index);
+	}
+
+	function megabytes(bytes) {
+		return (bytes / 1e6).toFixed(1).replace('.', ',');
+	}
+
+	return {
+		// Counts the engine's downloads of `sizes` (GODOT_CONFIG.fileSizes: name -> unpacked bytes) from now on.
+		watch(sizes, sent) {
+			for (const name of Object.keys(sizes)) {
+				files.set(name, { raw: sizes[name], sent: sent[name] || {}, loaded: 0, encoding: undefined });
+			}
+			const plain = window.fetch;
+			window.fetch = function (resource, options) {
+				const answer = plain.call(window, resource, options);
+				const file = files.get(resource);
+				if (!file) {
+					return answer;
+				}
+				// The engine asks again after a failure: that file starts over.
+				file.loaded = 0;
+				return answer.then((response) => counted(file, response));
+			};
+		},
+		// { share: 0 to 1, line: what to say }.
+		now() {
+			const all = Array.from(files.values());
+			// A file not answered yet is taken to come as the others do.
+			const answered = all.find((file) => file.encoding !== undefined);
+			const encodings = all.map((file) => (file.encoding === undefined && answered ? answered.encoding : file.encoding));
+			const known = all.length > 0 && all.every((file, index) => encodings[index] !== undefined && size(file, encodings[index]) > 0);
+			let loaded = 0;
+			let total = 0;
+			all.forEach((file, index) => {
+				const weight = known ? size(file, encodings[index]) : file.raw;
+				total += weight;
+				loaded += weight * arrived(file);
+			});
+			const share = total > 0 ? loaded / total : 0;
+			if (all.length > 0 && all.every((file) => file.loaded >= file.raw)) {
+				return { share: 1, line: 'Đang khởi động…' };
+			}
+			const line = 'Đang tải… ' + Math.floor(share * 100) + '%';
+			return { share, line: known ? line + ' · ' + megabytes(loaded) + ' trên ' + megabytes(total) + ' MB' : line };
 		},
 	};
 }());
@@ -782,8 +883,14 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		// Godot 4.7.2's init() doesn't forward a failed WASM fetch to startGame().
 		// Wait for the headers here. startGame() reuses that same streaming response.
 		const base = GODOT_CONFIG.executable;
+		window.uitersDownload.watch(GODOT_CONFIG.fileSizes, /* UITERS_SENT_SIZES */ {});
 		Engine.load(base, GODOT_CONFIG.fileSizes[base + '.wasm']).then(() => {
-			return engine.startGame({ onProgress: window.uitersOpening.progress });
+			return engine.startGame({
+				onProgress() {
+					const download = window.uitersDownload.now();
+					window.uitersOpening.progress(download.share, download.line);
+				},
+			});
 		}).then(window.uitersOpening.settle, showLoadFailure);
 	}
 }());
