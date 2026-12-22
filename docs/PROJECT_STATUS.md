@@ -172,7 +172,7 @@ Máy chủ tính điểm, giữ ghế 30 giây mỗi lần rớt mạng (tối �
 **Đấu online 1v1 (PD-115).** Cả bốn môn có mã trận riêng, liên kết Web, mời bạn xuyên phòng, đấu lại và bảng Elo
 riêng. Trận riêng là giao hữu: mã, link và bạn bè để mời nằm chung một màn, link đưa thẳng vào ghế, khách vào là sẵn
 sàng và chủ phòng chỉ bấm Bắt đầu. Xếp hạng yêu cầu cùng sân hoặc bàn trong cùng phòng, bóng rổ giữ cách tính Elo và
-mời tại sân. Chưa phát hành giao thức 30. Còn [chơi thử](PLAYTEST.md) trên hai thiết bị thật.
+mời tại sân. Còn [chơi thử](PLAYTEST.md) trên hai thiết bị thật.
 
 **Phản hồi chung của minigame.** Bida, bóng bàn và Lớp học dùng chung `GameFeel` bốn mức (nhỏ, vừa, lớn, thua): khựng
 hình ngắn (tối đa 9 khung hình, không dừng trận hay kết nối), rung theo trauma, "+N", tia và pháo giấy, bida chỉ nghe bi rơi khi ghi điểm,
