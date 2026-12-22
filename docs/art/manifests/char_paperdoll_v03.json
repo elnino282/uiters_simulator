@@ -3,7 +3,7 @@
   "asset_id": "char_paperdoll_v03",
   "kind": "character",
   "status": "approved",
-  "description": "Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back.",
+  "description": "Superseded by char_paperdoll_v04 (2026-12-22): the game no longer draws these sheets. Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {
@@ -602,7 +602,5 @@
     }
   ],
   "depends_on": [],
-  "integration": [
-    "game/data/avatar/avatar_catalog.tres"
-  ]
+  "integration": []
 }

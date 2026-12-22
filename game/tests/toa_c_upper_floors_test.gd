@@ -206,7 +206,7 @@ func _take(game: GameShell, door_name: String, level: StringName, spawn: StringN
 	if door == null:
 		return
 	door.interact(here.player)
-	await ticks(3)
+	await through_door(game.scene_transition)
 	var there := game.level_host.facade()
 	check(there != null and there.level_id == level, what)
 	check(there != null and there.player.global_position == there.spawn_point(spawn).global_position, "at its %s" % spawn)
@@ -235,7 +235,7 @@ func _test_shell_journey() -> void:
 	var door := campus.exit_to(&"level_toa_c_f3")
 	check(door != null and door.name == "ToaCClassroomDoor", "On the campus, guidance to T3 points at the Tòa C door")
 	door.interact(campus.player)
-	await ticks(3)
+	await through_door(game.scene_transition)
 	var t1 := game.level_host.facade()
 	check(t1 != null and t1.level_id == &"level_toa_c_f1", "The Tòa C door enters the T1 lobby")
 	_check_place(game, "Tòa C tầng 1")
@@ -254,7 +254,7 @@ func _test_shell_journey() -> void:
 	var floor := game.level_host.facade()
 	if floor != null:
 		floor.exit_to(&"level_campus").interact(floor.player)
-		await ticks(3)
+		await through_door(game.scene_transition)
 	campus = game.level_host.facade()
 	check(campus != null and campus.level_id == &"level_campus", "and the main entrance leads out to the campus")
 	_check_place(game, "")
@@ -269,7 +269,7 @@ func _test_shell_journey() -> void:
 	check(cafe != null, "The campus has the café door of Tòa C")
 	if cafe != null:
 		cafe.interact(campus.player)
-		await ticks(3)
+		await through_door(game.scene_transition)
 		await _take(game, "StairC", &"level_toa_c_f2", &"stair_c", "Stair C climbs from the tower C street door to T2")
 		await _take(game, "StairCUp", &"level_toa_c_f3", &"stair_c", "and on to T3")
 		await _take(game, "StairCDown", &"level_toa_c_f2", &"stair_c", "Stair C goes down to T2")

@@ -18,8 +18,9 @@ func _ready() -> void:
         motion_updated.emit(start_facing, Vector2.ZERO)
 
 
-func set_controls_enabled(enabled: bool) -> void:
-    if enabled and not controls_enabled:
+## `keep_held_keys` lets a key that is still down walk the player on at once (after a door).
+func set_controls_enabled(enabled: bool, keep_held_keys: bool = false) -> void:
+    if enabled and not controls_enabled and not keep_held_keys:
         release_move_keys()
     controls_enabled = enabled
 
@@ -27,6 +28,7 @@ func set_controls_enabled(enabled: bool) -> void:
 ## Forgets the held move keys. A key's release can get lost while something else has the keyboard: a Vietnamese IME
 ## composing in the chat field (Telex uses W, A, S, D) or the window losing focus. The key would stay "pressed" and
 ## walk the player on its own, so the keys are let go whenever the controls come back or the window loses focus.
+## Nothing takes the keyboard during a level transition, so the keys held through a door stay held.
 func release_move_keys() -> void:
     for action: StringName in MOVE_ACTIONS:
         Input.action_release(action)

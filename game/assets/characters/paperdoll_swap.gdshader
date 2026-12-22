@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // Paperdoll palette swap (G4): every layer sheet is drawn with the skin and hair key ramps of
-// game/art_source/char_paperdoll_v02/make_paperdoll.py; each is replaced by the player's skin tone and hair colour.
+// game/art_source/char_paperdoll_v04/forms.py; each is replaced by the player's skin tone and hair colour.
 // Exact colour match (nearest filtering, binary alpha); outlines and clothes are never touched.
 
 uniform vec4 skin_from[4] : source_color;

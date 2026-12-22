@@ -5,11 +5,11 @@
 [resource]
 script = ExtResource("1_places")
 anchors = Dictionary[String, Vector2]({
-"campus/Benches_Item_000": Vector2(-640, -634),
-"campus/Benches_Item_001": Vector2(-596, -634),
-"campus/Benches_Item_002": Vector2(-552, -634),
-"campus/Benches_Item_003": Vector2(-508, -634),
-"campus/Benches_Item_004": Vector2(-464, -634),
+"campus/Benches_Item_000": Vector2(-596, -596),
+"campus/Benches_Item_001": Vector2(-558, -596),
+"campus/Benches_Item_002": Vector2(-520, -596),
+"campus/Benches_Item_003": Vector2(-482, -596),
+"campus/Benches_Item_004": Vector2(-444, -596),
 "campus/GateA_Bench0": Vector2(152, -299),
 "campus/GateA_Bench1": Vector2(152, -456),
 "campus/North_BenchB0": Vector2(-940, -2312),
@@ -27,7 +27,7 @@ anchors = Dictionary[String, Vector2]({
 "campus/StageCourt_Bench6": Vector2(-673, -1840),
 "campus/StageCourt_Bench7": Vector2(-675, -1810),
 "campus/StageCourt_Bench8": Vector2(-685, -1782),
-"campus/ToaA_Bench0": Vector2(-631, -598),
+"campus/ToaA_Bench0": Vector2(-634, -596),
 "campus/ToaA_Bench1": Vector2(-631, -550),
 "campus/ToaA_Bench2": Vector2(-631, -438),
 "campus/ToaB_Bench0": Vector2(-913, -1456),

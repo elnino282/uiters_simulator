@@ -310,6 +310,8 @@ func _on_prompt_clicked() -> void:
 
 func set_transition_locked(locked: bool) -> void:
 	_transition_locked = locked
+	if not locked and player != null and modes.is_exploring():
+		player.set_controls_enabled(true, true)
 	_on_mode_changed(modes.current())
 
 

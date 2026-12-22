@@ -162,6 +162,7 @@ suite | 1 | --fixed-fps 60 --script res://tests/toa_e_area_test.gd | Toa E area 
 suite | 2 | --fixed-fps 60 --script res://tests/toa_c_area_test.gd | Toa C area (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/canopy_fade_test.gd | Canopy fade (PD-027)
 suite | 1 | --fixed-fps 60 --script res://tests/building_occlusion_test.gd | Building occlusion and player silhouette (PD-073)
+suite | 6 | --fixed-fps 60 --script res://tests/building_travel_test.gd | Building travel (every door in the shell: curtain, arrival, held key; canopies and the window on arrival)
 suite | 2 | --fixed-fps 60 --script res://tests/c_e_link_test.gd | C-E link (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/toa_d_area_test.gd | Toa D area (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/canteen_area_test.gd | Nha an area (main scene)

@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/avatar_test.gd
-## G4 / G12d / PD-078..080 avatars & items: 24x32 (12x4 = 288x128) paperdoll v03 sheets, separate `glasses` slot,
+## G4 / G12d / PD-078..080 avatars & items: 24x32 (12x4 = 288x128) paperdoll v04 sheets, separate `glasses` slot,
 ## direction-aware layer Z-order, 6-frame walk, blink, sit, raise_hand, item_overhead celebration, role NPCs with
 ## 48x48 portraits, ItemCatalog parity, Minigame headgear bridge, and the UIT majors list.
 
@@ -82,7 +82,7 @@ func _test_item_catalog_and_portraits() -> void:
 			check(item.icon != null and item.icon.get_size() == Vector2(24, 24), "%s has a 24x24 icon" % item.item_id)
 	for npc_path: String in ["res://data/npcs/npc_gate_guard.tres", "res://data/npcs/npc_guide_an.tres", "res://data/npcs/npc_lecturer_bien.tres"]:
 		var def := load(npc_path) as NPCDefinition
-		check(def != null and not def.avatar_json.is_empty(), "%s uses Paperdoll v03" % npc_path)
+		check(def != null and not def.avatar_json.is_empty(), "%s uses the paperdoll" % npc_path)
 		for expr: StringName in [&"default", &"happy", &"thinking"]:
 			var ptex := def.portrait_for(expr) if def != null else null
 			check(ptex != null and ptex.get_size() == Vector2(48, 48), "%s has 48x48 %s portrait" % [npc_path, expr])
@@ -254,7 +254,7 @@ func _walk_frame_changes(doll: Paperdoll, velocity: Vector2) -> int:
 	return changes
 
 
-## v03d art, checked on the sheets' pixels: no hair, glasses or hat covers a raised arm; facing down, the pixels beside
+## The art's rules, checked on the sheets' pixels: no hair, glasses or hat covers a raised arm; facing down, the pixels beside
 ## the eyes are never the hair's outline; every hat that covers the hair has a capped sheet under it with nothing above
 ## the hat, and no capped sheet keeps hair above the hat line.
 func _test_paperdoll_fit() -> void:
@@ -268,12 +268,12 @@ func _test_paperdoll_fit() -> void:
 		gear.append(option.capped.get_image())
 	for option in catalog.player_options(&"glasses") + catalog.player_options(&"accessory"):
 		gear.append(option.texture.get_image())
-	# Raised arms: above the shoulders (y < 16) and clear of the head and its outline (x <= 5 or x >= 18), the body's
+	# Raised arms: above the shoulders (y < 14) and clear of the head and its outline (x <= 5 or x >= 18), the body's
 	# pixels are the arm.
 	var covered := 0
 	for column: int in [Paperdoll.RAISE_HAND_COLUMN, Paperdoll.ITEM_OVERHEAD_COLUMN]:
 		for row in Paperdoll.ROWS:
-			for y in 16:
+			for y in 14:
 				for x in Paperdoll.CELL_SIZE.x:
 					# Seen from the side only the front side holds the arm (the back one is the ear, under the hair).
 					if (x > 5 and x < 18) or (row == 1 and x >= 18) or (row == 2 and x <= 5):
@@ -284,12 +284,12 @@ func _test_paperdoll_fit() -> void:
 					for img in gear:
 						covered += int(img.get_pixelv(at).a > 0.5)
 	check_eq(covered, 0, "No hair, glasses or hat covers a raised arm")
-	# Facing down, idle: the eyes are at x 9 and 14 (row hy0 + 7 = 11); x 8 and 15 stay skin.
+	# Facing down, idle: the eyes are at x 9 and 14 (rows 9 and 10); x 8 and 15 stay skin down to the chin (row 12).
 	var crowding: Array[StringName] = []
 	for id: StringName in hairs:
 		var hair := hairs[id].texture.get_image()
 		for x in [8, 15]:
-			for y in range(9, 14):
+			for y in range(7, 13):
 				var c := hair.get_pixel(x, y)
 				if c.a > 0.5 and c.is_equal_approx(ink):
 					crowding.append(id)

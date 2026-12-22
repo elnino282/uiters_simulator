@@ -34,7 +34,7 @@ func run_tests() -> void:
 	_flood(main.get_node("World/Locations/ArrivalGateA").global_position)
 	_test_player_stays_on_ground()
 	_test_campus_reachable()
-	_test_landscape_boundaries()
+	_test_lawns_reachable()
 
 
 func _test_underlay() -> void:
@@ -169,10 +169,10 @@ func _test_campus_reachable() -> void:
 		check(_near((entry as Node2D).global_position, 3), "%s remains reachable" % entry.name)
 
 
-func _test_landscape_boundaries() -> void:
-	for at in [Vector2(-967, -2681), Vector2(-1567, -1156), Vector2(-1207, -331), Vector2(-377, -491), Vector2(483, -506)]:
-		check(not _near(at, 0), "Grass plot interior %s is unreachable from Gate A" % at)
-	for at in [Vector2(-2020, -250), Vector2(-1950, -275)]:
-		check(not _near(at, 0), "Expanded west lawn interior %s is unreachable from Gate A" % at)
+## The lawns inside the campus are open to walk on (owner, 2026-12-22), one cell of slack for a trunk on the point.
+func _test_lawns_reachable() -> void:
+	for at in [Vector2(-967, -2681), Vector2(-1567, -1156), Vector2(-1207, -331), Vector2(-377, -491), Vector2(483, -506),
+			Vector2(-2020, -250), Vector2(-1950, -275)]:
+		check(_near(at, 1), "The lawn at %s is reachable from Gate A" % at)
 	for at in [Vector2(-2090, -350), Vector2(-1870, -250)]:
-		check(_near(at, 0), "Pavement beside the expanded west lawn remains reachable at %s" % at)
+		check(_near(at, 0), "Pavement beside the west lawn remains reachable at %s" % at)

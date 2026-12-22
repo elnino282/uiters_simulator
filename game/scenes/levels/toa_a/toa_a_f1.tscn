@@ -207,7 +207,7 @@ position = Vector2(1096, 648)
 position = Vector2(624, 320)
 
 [node name="Standee1" parent="World/Props" instance=ExtResource("p5_standee")]
-position = Vector2(580, 208)
+position = Vector2(584, 208)
 
 [node name="AFrameSign1" parent="World/Props" instance=ExtResource("p6_a_frame_sign")]
 position = Vector2(1208, 612)
@@ -237,10 +237,10 @@ position = Vector2(736, 80)
 position = Vector2(976, 76)
 
 [node name="PosterStand1" parent="World/Props" instance=ExtResource("p11_poster_stand")]
-position = Vector2(36, 224)
+position = Vector2(43, 224)
 
 [node name="PosterStand2" parent="World/Props" instance=ExtResource("p11_poster_stand")]
-position = Vector2(92, 336)
+position = Vector2(85, 336)
 
 [node name="PosterStand3" parent="World/Props" instance=ExtResource("p11_poster_stand")]
 position = Vector2(1568, 224)
