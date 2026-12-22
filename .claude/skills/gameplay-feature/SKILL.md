@@ -6,8 +6,8 @@ description: Implement one vertical gameplay slice in University Pixel Life (int
 # Gameplay feature slice
 
 ## Purpose
-Ship one small, verifiable piece of player-facing behaviour that fits the proposed
-architecture, without touching the campus layout or art.
+Ship one small, verifiable piece of player-facing behaviour that fits the current
+architecture (`docs/ARCHITECTURE.md`), without touching the campus layout or art.
 
 ## Trigger conditions
 "Add E interaction", "show dialogue", "add a quest step", "HUD for X", "reward the player",

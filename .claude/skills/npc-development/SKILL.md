@@ -1,6 +1,6 @@
 ---
 name: npc-development
-description: Create or change an NPC in University Pixel Life — NPCDefinition data, the npc.tscn component scene, enum state machine, placement on a location anchor, dialogue hookup and tests. Use for any request mentioning NPCs, students, characters to talk to, schedules or NPC behaviour. Does not generate art; uses existing placeholder frames unless the user asks for art.
+description: Create or change an NPC in University Pixel Life — NPCDefinition data, the npc.tscn component scene, enum state machine, placement on a location anchor, dialogue hookup and tests. Use for any request mentioning NPCs, students, characters to talk to, schedules or NPC behaviour. Does not generate art; builds the look from existing Paperdoll parts unless the user asks for art.
 ---
 
 # NPC development
@@ -15,7 +15,7 @@ Add NPCs with stable IDs, data-driven definitions and tested behaviour, followin
 ## Required context
 `AGENTS.md`; `docs/GDD.md` (§2a, the first quest and its NPCs); the gameplay layer in `docs/ARCHITECTURE.md` and
 `docs/DESIGN_RATIONALE.md`; PD-006, PD-010 and PD-011 in `docs/PATTERN_DECISIONS.md`;
-the existing `scripts/player/player_animation.gd` (reused for NPC presentation); and
+the look code in `scripts/npc/npc.gd` (`avatar_json` drawn by a `Paperdoll`); and
 `docs/CAMPUS_REFERENCE.md` (placement claims).
 
 ## Inputs
@@ -31,13 +31,14 @@ the existing `scripts/player/player_animation.gd` (reused for NPC presentation);
 3. **Behaviour:** use the enum FSM in `npc.gd` with `state_changed(from, to)`. Add a state only
    with a transition test. If behaviour needs more than about 4 states or per-state logic, stop
    and use godot-architecture (trigger for PD-006 promotion and PD-010 Strategy).
-4. **Placement:** put it under `Main/World/NPCs` in the campus level `scenes/main/main.tscn` (Y-sorted with the
-   Player), at a `World/Locations` anchor; the shell finds the NPCs through the level's `LevelFacade` (PD-018). Mark provisional positions in `CAMPUS_REFERENCE.md`.
+4. **Placement:** put it under `World/NPCs` of the level where it stands: the campus (`scenes/main/main.tscn`) or an
+   interior in `scenes/levels/`, Y-sorted with the Player, at a `World/Locations` anchor. The shell finds the NPCs
+   through that level's `LevelFacade` (PD-018). Mark provisional positions in `CAMPUS_REFERENCE.md`.
    Never place NPCs inside the generated `CampusPixelArt.tscn`.
-5. **Dialogue:** reference a `DialogueData` resource on the `Interactable`. Side effects are
-   routed by the composition root. NPCs never call the quest system directly.
-6. **Art:** reuse existing frames (for example, tinted player frames) by default. New sprites
-   only on explicit user request, through pixel-art-integration and the Sprite Forge rules in `AGENTS.md`.
+5. **Dialogue:** set `dialogue` (a `DialogueData`) on the `NPCDefinition`; `npc.gd` copies it to the
+   `Interactable` and overwrites a value set there. Side effects are routed by the composition root. NPCs never call the quest system directly.
+6. **Art:** set `avatar_json` on the definition, using parts the avatar catalog already has. `sprite_frames` and `tint`
+   are the legacy fallback for an empty `avatar_json`. New sprites only on explicit user request, through pixel-art-integration and the Sprite Forge rules in `AGENTS.md`.
 
 ## Verification
 - An NPC state test covers allowed transitions, `state_changed` emitted once per change, and

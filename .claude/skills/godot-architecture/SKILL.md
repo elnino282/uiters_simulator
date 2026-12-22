@@ -37,7 +37,7 @@ The problem statement, the affected systems, and the requirement source (GDD, a 
 5. **Respect the dependency rules** (`docs/DESIGN_RATIONALE.md`): data → nothing;
    simulation → data; world/UI → simulation via signals or injection; only the composition
    root knows everything; no new autoload without an accepted decision (PD-018 replaced PD-009).
-6. **Record the decision**: add a new `PD-0xx` row with status `Proposed`, pattern,
+6. **Record the decision**: add a new `PD-xxx` row (the next free number) with status `Proposed`, pattern,
    trigger/scope and rationale. Supersede old rows; never edit them.
 7. Implement only after the owner marks the row `Accepted`.
 
