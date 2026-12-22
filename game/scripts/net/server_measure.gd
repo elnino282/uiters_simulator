@@ -1,6 +1,6 @@
 class_name ServerMeasure
 extends RefCounted
-## Anonymous measurements (PX-49, PD-119): one line of JSON for each visit (a connection), written when it ends to
+## Anonymous measurements (PX-49, PD-122): one line of JSON for each visit (a connection), written when it ends to
 ## `measure/<day>.jsonl` beside the database, for the funnel of tools/playtest_report.py. The accounts database does not
 ## hold them, so neither do its backups. A line has no account, name, address, clock time, chat or position: only how
 ## many seconds into the visit each step came, and a random ID for the person that is forgotten when the day ends (or

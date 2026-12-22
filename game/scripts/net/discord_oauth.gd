@@ -3,9 +3,9 @@ extends Node
 ## Discord's side of account linking (PD-105), on the server only: the authorization code flow with the client secret
 ## and S256 PKCE, scope `identify`. Builds the authorize URL, trades a code for a token, reads `/users/@me` and
 ## revokes the token at once: nothing of Discord's is kept but the profile. Huy hiệu Discord (PD-107) adds the scope
-## `role_connections.write`: then the refresh token is handed back (ServerDiscord seals it) instead of revoked, and
-## `push_roles` trades it for a new pair and writes the player's role connection. Every call is an HTTPRequest child on its
-## own thread with a timeout and a body limit, freed when it answers, so the game loop never waits for Discord.
+## `role_connections.write`: then the refresh token is handed back (ServerDiscord seals it) instead of revoked,
+## `refresh_roles` trades it for a new pair and `write_roles` writes the player's role connection. Every call is
+## an HTTPRequest child on its own thread with a timeout and a body limit, freed when it answers, so the game loop never waits for Discord.
 ## Codes, verifiers, tokens and the secret are never logged.
 ## Tests set `transport_override`: Callable(method: int, url: String, headers: PackedStringArray, body: String) that
 ## returns {result, code, body} (HTTPRequest.Result, HTTP status, text), or a Signal that later carries one.
@@ -93,30 +93,40 @@ func fetch_profile(code: String, verifier: String, roles: bool = false) -> Dicti
 	return profile
 
 
-## Writes the player's role connection with a stored refresh token: {refusal, refresh_token} where `refresh_token` is
-## the one Discord rotated to (keep it; the old one no longer works). GRANT_REVOKED when Discord no longer accepts the
-## token (the player removed the app). `metadata` empty clears every value.
-func push_roles(refresh_token: String, platform_username: String, metadata: Dictionary) -> Dictionary:
+## Trades a stored refresh token for {refusal, access_token, refresh_token}, where `refresh_token` is the one Discord
+## rotated to (store it before anything else; the old one no longer works). GRANT_REVOKED only when Discord says
+## `invalid_grant` (the player removed the app). `credentials_refused` is true when it refused the app itself (a 401 or
+## `invalid_client`: a wrong or reset client secret), which says nothing about the player's grant.
+func refresh_roles(refresh_token: String) -> Dictionary:
 	var answer := await _call(HTTPClient.METHOD_POST, API + "/oauth2/token",
 			PackedStringArray(["Content-Type: application/x-www-form-urlencoded"]),
 			_form({"grant_type": "refresh_token", "refresh_token": refresh_token, "client_id": client_id,
 					"client_secret": client_secret}))
 	if int(answer.get("result", -1)) == HTTPRequest.RESULT_SUCCESS and int(answer.get("code", 0)) in [400, 401]:
-		return {"refusal": DiscordRules.Refusal.GRANT_REVOKED}
+		var data: Variant = _json(str(answer.get("body", "")))
+		var error := str((data as Dictionary).get("error", "")) if data is Dictionary else ""
+		if error == "invalid_grant":
+			return {"refusal": DiscordRules.Refusal.GRANT_REVOKED}
+		if int(answer.code) == 401 or error == "invalid_client":
+			return {"refusal": DiscordRules.Refusal.DISCORD_ERROR, "credentials_refused": true}
 	var refusal := refusal_of(answer, false)
 	if refusal != DiscordRules.Refusal.NONE:
 		return {"refusal": refusal}
 	var token: Variant = _json(str(answer.body))
 	if not _has_scopes(token, ROLES_SCOPE) or not (token as Dictionary).get("refresh_token") is String:
-		return {"refusal": DiscordRules.Refusal.GRANT_REVOKED}
-	var out := {"refusal": DiscordRules.Refusal.NONE, "refresh_token": str(token.refresh_token)}
+		return {"refusal": DiscordRules.Refusal.DISCORD_ERROR}
+	return {"refusal": DiscordRules.Refusal.NONE, "access_token": str(token.access_token),
+			"refresh_token": str(token.refresh_token)}
+
+
+## Writes the role connection of the player `access_token` belongs to. `metadata` empty clears every value.
+func write_roles(access_token: String, platform_username: String, metadata: Dictionary) -> DiscordRules.Refusal:
 	var body := {"platform_name": DiscordRules.ROLE_PLATFORM, "platform_username": platform_username.left(100),
 			"metadata": metadata}
 	var put := await _call(HTTPClient.METHOD_PUT, API + "/users/@me/applications/%s/role-connection" % client_id,
-			PackedStringArray(["Authorization: Bearer " + str(token.access_token), "Content-Type: application/json"]),
+			PackedStringArray(["Authorization: Bearer " + access_token, "Content-Type: application/json"]),
 			JSON.stringify(body))
-	out.refusal = refusal_of(put, false)
-	return out
+	return refusal_of(put, false)
 
 
 ## Ends a stored grant (Huy hiệu Discord turned off, unlink, account deletion). Nobody waits for it.

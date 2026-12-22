@@ -3,13 +3,15 @@ extends SceneTreeTest
 ## The server's own Discord posts (PD-116): when the week's leaderboard is due, its payload (names and scores only,
 ## nothing mentionable, empty weeks), the store's `meta` values and a past week's board, the configuration, then
 ## ServerDiscordFeed with a fake transport: one post a week also after a restart, a failed post tried again later, new
-## reports announced together at most once every five minutes without names, and the moderation CLI's
-## `discord-feed`. moderation_test checks that ServerModeration tells of new report rows only.
+## reports announced together at most once every five minutes without names, the reminder of open reports (at start, once
+## a day), a webhook that is gone, a database that refuses the posted week, and the moderation CLI's `discord-feed` and
+## `discord-status`. moderation_test checks that ServerModeration tells of new report rows only.
 
 const FEED := "https://discord.com/api/webhooks/1/feed-secret"
 const MOD := "https://discord.com/api/webhooks/2/mod-secret"
 ## Monday 2026-12-14 00:00 Vietnam time.
 const MONDAY := 1797181200
+const LOCK_DB := "user://discord_feed_lock_test.db"
 
 
 func run_tests() -> void:
@@ -18,6 +20,9 @@ func run_tests() -> void:
 	_test_config()
 	await _test_weekly()
 	await _test_reports()
+	await _test_reminder()
+	await _test_locked_reminder()
+	await _test_gone_webhooks()
 	_test_cli()
 
 
@@ -41,6 +46,14 @@ func _test_rules() -> void:
 	check(not JSON.stringify(payload).contains("100"), "No account ID in the payload")
 	var notice := DiscordFeedRules.report_payload(3, {ModerationRules.Reason.SPAM: 2, ModerationRules.Reason.OFFENSIVE: 1})
 	check(str(notice.content).contains("3 báo cáo") and str(notice.content).contains("Spam × 2"), "The notice counts reports by reason")
+	check_eq(DiscordFeedRules.post_url(FEED), FEED + "?wait=true", "A post waits for Discord to save it")
+	check_eq(DiscordFeedRules.post_url(FEED + "?thread_id=5"), FEED + "?thread_id=5&wait=true", "also when the URL has a query")
+	var day := DailyRules.day_of(MONDAY)
+	var hour := DiscordFeedRules.REMINDER_HOUR * 3600
+	check(not DiscordFeedRules.reminder_due(MONDAY + hour - 1, day - 1, false) and DiscordFeedRules.reminder_due(MONDAY + hour, day - 1, false),
+			"The reminder is due from its hour on, Vietnam time")
+	check(DiscordFeedRules.reminder_due(MONDAY + 60, day - 1, true), "or at once after a start")
+	check(not DiscordFeedRules.reminder_due(MONDAY + hour, day, false) and not DiscordFeedRules.reminder_due(MONDAY + hour, day, true), "but once a day")
 	check(DiscordFeedRules.is_webhook_url(FEED) and not DiscordFeedRules.is_webhook_url("https://example.com/api/webhooks/1/x")
 			and not DiscordFeedRules.is_webhook_url(DiscordFeedRules.WEBHOOK_PREFIX), "Only Discord webhook URLs count")
 
@@ -115,13 +128,23 @@ func _test_weekly() -> void:
 	feed.tick()
 	await process_frame
 	check(sent.size() == 2 and store.meta_get(DiscordFeedRules.META_WEEK) == str(next), "Later it is posted and the week recorded")
-	check(sent[1][0] == FEED and str(sent[1][1]).contains("An") and str(sent[1][1]).contains("21"), "to the feed webhook, with the name and score")
+	check(sent[1][0] == FEED + "?wait=true" and str(sent[1][1]).contains("An") and str(sent[1][1]).contains("21"), "to the feed webhook, with the name and score")
 	feed.queue_free()
 	# A restart in the same week posts nothing.
 	var again := _feed(store, {"feed_url": FEED}, now, sent, answer)
 	again.tick()
 	await process_frame
 	check_eq(sent.size(), 2, "A restarted server posts nothing twice")
+	# The database refuses the week after the post.
+	store._exec("CREATE TRIGGER no_week BEFORE UPDATE ON meta BEGIN SELECT RAISE(ABORT, 'test'); END")
+	store.add_score(a, ShootoutRules.GAME_ID, 22, 1.0, "{}", next + 86400)
+	now[0] = next + 7 * 86400 + 8 * 3600
+	for i in 3:
+		again.tick()
+		await process_frame
+		now[0] += ServerDiscordFeed.RETRY_SECONDS
+	check(sent.size() == 3 and store.meta_get(DiscordFeedRules.META_WEEK) == str(next), "A week that could not be recorded is not posted again")
+	store._exec("DROP TRIGGER no_week")
 	again.queue_free()
 	store.close()
 
@@ -140,7 +163,7 @@ func _test_reports() -> void:
 	now[0] += ServerDiscordFeed.CHECK_SECONDS
 	feed.tick()
 	await process_frame
-	check(sent.size() == 1 and sent[0][0] == MOD and str(sent[0][1]).contains("2 báo cáo"), "Two reports make one notice")
+	check(sent.size() == 1 and sent[0][0] == MOD + "?wait=true" and str(sent[0][1]).contains("2 báo cáo"), "Two reports make one notice")
 	feed.report_added(ModerationRules.Reason.OFFENSIVE)
 	now[0] += ServerDiscordFeed.CHECK_SECONDS
 	feed.tick()
@@ -162,6 +185,122 @@ func _test_reports() -> void:
 	store.close()
 
 
+## Another process locks the database at the look for open reports: that is not "no open report", the next look asks again.
+func _test_locked_reminder() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOCK_DB))
+	var store := AccountStore.new()
+	store.open(LOCK_DB)
+	var other := AccountStore.new()
+	other.open(LOCK_DB)
+	var a := int(store.find_or_create("t:a", "An").id)
+	var b := int(store.find_or_create("t:b", "Binh").id)
+	var now := [MONDAY + 12 * 3600]
+	store.add_report(a, b, ModerationRules.Reason.SPAM, "ABCD", "[]", int(now[0]))
+	var sent: Array = []
+	var feed := _feed(store, {"mod_url": MOD}, now, sent, [204])
+	check(other._exec("BEGIN EXCLUSIVE"), "Another process locks the database")
+	feed.tick()
+	await process_frame
+	check(sent.is_empty() and store.open_reports().is_empty(), "A locked database tells nothing about the reports")
+	other._exec("COMMIT")
+	now[0] += ServerDiscordFeed.CHECK_SECONDS
+	feed.tick()
+	await process_frame
+	check_eq(sent.size(), 1, "The reminder goes out once the lock is gone")
+	feed.queue_free()
+	store.close()
+	other.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOCK_DB))
+
+
+func _test_reminder() -> void:
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var a := int(store.find_or_create("t:a", "An").id)
+	var b := int(store.find_or_create("t:b", "Binh").id)
+	var now := [MONDAY + 12 * 3600]
+	var sent: Array = []
+	var answer := [204]
+	var feed := _feed(store, {"mod_url": MOD}, now, sent, answer)
+	feed.tick()
+	await process_frame
+	check(sent.is_empty(), "No open report: no reminder")
+	store.add_report(a, b, ModerationRules.Reason.SPAM, "ABCD", "[{\"text\":\"chat\"}]", int(now[0]))
+	now[0] += 3600
+	feed.tick()
+	await process_frame
+	check(sent.is_empty(), "The day was looked at: a report after it has its own notice only")
+	feed.queue_free()
+	# A restart before that notice went out.
+	answer[0] = 500
+	feed = _feed(store, {"mod_url": MOD}, now, sent, answer)
+	feed.tick()
+	await process_frame
+	check(sent.size() == 1 and store.meta_get(DiscordFeedRules.META_REPORT_DAY) == "", "A restarted server tells of the open report")
+	answer[0] = 204
+	now[0] += ServerDiscordFeed.RETRY_SECONDS
+	feed.tick()
+	await process_frame
+	check(sent.size() == 2 and str(sent[1][1]).contains("Còn 1 báo cáo chưa xử lý, cũ nhất chưa đến 1 ngày"), "and tries again when Discord did not take it")
+	check(not str(sent[1][1]).contains("An") and not str(sent[1][1]).contains("Binh") and not str(sent[1][1]).contains("chat"), "without a name or a chat line")
+	feed.queue_free()
+	feed = _feed(store, {"mod_url": MOD}, now, sent, answer)
+	feed.tick()
+	await process_frame
+	check_eq(sent.size(), 2, "Another restart that day says nothing")
+	now[0] = MONDAY + 3 * 86400 + 8 * 3600
+	feed.tick()
+	await process_frame
+	check_eq(sent.size(), 2, "On another day it waits for the hour")
+	now[0] = MONDAY + 3 * 86400 + 13 * 3600
+	feed.tick()
+	await process_frame
+	check(sent.size() == 3 and str(sent[2][1]).contains("cũ nhất 3 ngày"), "then reminds, with the age of the oldest")
+	now[0] += 3600
+	feed.tick()
+	await process_frame
+	check_eq(sent.size(), 3, "once")
+	store.set_report_handled(1)
+	now[0] += 86400
+	feed.tick()
+	await process_frame
+	check_eq(sent.size(), 3, "and no more when every report is handled")
+	feed.queue_free()
+	store.close()
+
+
+## A deleted webhook turns its own part off; the other goes on.
+func _test_gone_webhooks() -> void:
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var a := int(store.find_or_create("t:a", "An").id)
+	store.add_score(a, ShootoutRules.GAME_ID, 21, 1.0, "{}", MONDAY - 86400)
+	var now := [MONDAY + 8 * 3600]
+	for gone: int in [401, 404]:
+		var sent: Array = []
+		var answer := [gone]
+		store._exec("DELETE FROM meta WHERE key = ?", [DiscordFeedRules.META_WEEK])
+		var feed := _feed(store, {"feed_url": FEED, "mod_url": MOD}, now, sent, answer)
+		feed.tick()
+		await process_frame
+		answer[0] = 204
+		now[0] += ServerDiscordFeed.RETRY_SECONDS
+		feed.report_added(ModerationRules.Reason.SPAM)
+		feed.tick()
+		await process_frame
+		check(sent.size() == 2 and str(sent[0][0]).begins_with(FEED) and str(sent[1][0]).begins_with(MOD),
+				"HTTP %d ends the leaderboard's posts only" % gone)
+		answer[0] = gone
+		for i in 3:
+			feed.report_added(ModerationRules.Reason.SPAM)
+			now[0] += ServerDiscordFeed.RETRY_SECONDS
+			feed.tick()
+			await process_frame
+		check(sent.size() == 3 and not feed.is_on(), "and the notices' once their webhook is gone too")
+		feed.queue_free()
+	store.close()
+
+
 func _test_cli() -> void:
 	var store := AccountStore.new()
 	store.open(AccountStore.MEMORY)
@@ -170,4 +309,18 @@ func _test_cli() -> void:
 	store.add_score(a, ShootoutRules.GAME_ID, 17, 1.0, "{}", MONDAY - 86400)
 	var out := ModerationCli.run(store, PackedStringArray(["discord-feed"]), MONDAY + 86400)
 	check(int(out[0]) == 0 and str(out[1]).contains("Ném bóng") and str(out[1]).contains("An · 17"), "and prints the board otherwise")
+	check_eq(ModerationCli.run(store, PackedStringArray(["discord-status"]), MONDAY), [0, "Tài khoản đã liên kết Discord: 0\n"
+			+ "Huy hiệu Discord đang bật: 0 (lần gửi gần nhất bị lỗi: 0)\nBảng xếp hạng trên Discord: chưa đăng tuần nào\n"
+			+ "Báo cáo: không có báo cáo chưa xử lý"], "discord-status on an empty database")
+	var b := int(store.find_or_create("t:b", "Binh").id)
+	store.discord_link(a, "111", "an", "", 1)
+	store.discord_link(b, "222", "binh", "", 1)
+	store.discord_roles_enable(a, "sealed", "k", 1)
+	store.discord_roles_pushed(a, "", 2, false)
+	store.meta_set(DiscordFeedRules.META_WEEK, str(MONDAY))
+	store.add_report(a, b, ModerationRules.Reason.SPAM, "ABCD", "[]", MONDAY)
+	check_eq(ModerationCli.run(store, PackedStringArray(["discord-status"]), MONDAY + 2 * 86400), [0, "Tài khoản đã liên kết Discord: 2\n"
+			+ "Huy hiệu Discord đang bật: 1 (lần gửi gần nhất bị lỗi: 1)\n"
+			+ "Bảng xếp hạng trên Discord: xong đến tuần 07/12 – 13/12 (tuần không có điểm thì không đăng)\n"
+			+ "Báo cáo: 1 báo cáo chưa xử lý, cũ nhất 2 ngày"], "and with links, a failed push, a posted week and a report")
 	store.close()

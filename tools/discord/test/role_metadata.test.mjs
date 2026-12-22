@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ROLE_METADATA, sameMetadata, validateRoleMetadata } from '../lib/role_metadata.mjs';
+import { METADATA_TYPE, ROLE_METADATA, sameMetadata, validateRoleMetadata } from '../lib/role_metadata.mjs';
 import { run } from '../role_metadata.mjs';
 
 function fakeClient(live = []) {
@@ -63,4 +63,28 @@ test('--apply writes the list once, and again changes nothing', async () => {
 	assert.ok(sameMetadata(ROLE_METADATA, ROLE_METADATA));
 	assert.equal(await run(['--apply'], { client: again, write: () => {} }), 0);
 	assert.equal(again.calls.filter(([method]) => method === 'PUT').length, 0);
+});
+
+test('DONE is printed after the write only, with the refused field and no token', async () => {
+	const client = fakeClient([]);
+	const secret = 'MTAwMDAwMDAwMDAwMDAwMDAy.GfakeT.abcdefghijklmnopqrstuvwxyz0123456789AB';
+	client.put = async () => {
+		throw Object.assign(new Error('Invalid Form Body'), { status: 400, code: 50035, rawError: { message: `Invalid Form Body ${secret}`, errors: { 0: { name: { _errors: [{ message: 'Must be 100 or fewer in length.' }] } } } } });
+	};
+	const lines = [];
+	assert.equal(await run(['--apply'], { client, write: (line) => lines.push(line) }), 1);
+	const out = lines.join('\n');
+	assert.ok(!out.includes('DONE'), out);
+	assert.match(out, /ERROR {4}HTTP 400 code 50035 Invalid Form Body \[redacted token\] \(0\.name: Must be 100 or fewer in length\.\)$/);
+	client.put = async () => { throw new Error('This operation was aborted'); };
+	assert.equal(await run(['--apply'], { client, write: (line) => lines.push(line) }), 1);
+	assert.match(lines.at(-1), /unknown result: run the dry-run/);
+});
+
+test('the year is matched exactly, and every linked role in config.json has a condition on a registered key', () => {
+	assert.equal(ROLE_METADATA.find((record) => record.key === 'year').type, METADATA_TYPE.INTEGER_EQUAL);
+	const config = JSON.parse(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
+	const conditions = config.roles.filter((role) => role.group === 'linked').map((role) => role.condition);
+	assert.deepEqual(conditions, ['year = 1', 'year = 2', 'year = 3', 'year = 4', 'graduated = true', 'best_elo >= 1300']);
+	for (const condition of conditions) assert.ok(ROLE_METADATA.some((record) => record.key === condition.split(' ')[0]), condition);
 });

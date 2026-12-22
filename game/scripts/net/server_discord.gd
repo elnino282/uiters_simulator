@@ -39,6 +39,13 @@ const MAX_EXCHANGES := 4
 ## Seconds between sweeps of expired transactions and between the counter lines in the log.
 const SWEEP_SECONDS := 30.0
 const STATS_SECONDS := 600.0
+## Page requests (starts and, apart, callbacks) one address may make: a class of 40 behind one address can press Kết nối
+## and Tiếp tục together (two requests each), with room to retry.
+const IP_PER_SECOND := 0.5
+const IP_BURST := 80.0
+## The same for the whole server: well above one address, so no single one can use it up.
+const GLOBAL_PER_SECOND := 5.0
+const GLOBAL_BURST := 300.0
 
 var lobby: NetLobby
 var accounts: AccountStore
@@ -68,11 +75,11 @@ var _exchanges := 0
 var _next_op := 0
 ## Link requests per account, callbacks per client IP and callbacks on the whole server.
 var _request_limit := RateLimit.new(3.0 / 60.0, 3.0)
-var _ip_limit := RateLimit.new(10.0 / 60.0, 10.0)
-var _global_limit := RateLimit.new(1.0, 60.0)
+var _ip_limit := RateLimit.new(IP_PER_SECOND, IP_BURST)
+var _global_limit := RateLimit.new(GLOBAL_PER_SECOND, GLOBAL_BURST)
 ## The same limits for opening start URLs.
-var _start_ip_limit := RateLimit.new(10.0 / 60.0, 10.0)
-var _start_global_limit := RateLimit.new(1.0, 60.0)
+var _start_ip_limit := RateLimit.new(IP_PER_SECOND, IP_BURST)
+var _start_global_limit := RateLimit.new(GLOBAL_PER_SECOND, GLOBAL_BURST)
 ## Hiện/Ẩn on Thẻ SV: a few presses at once, then one every two seconds.
 var _visibility_limit := RateLimit.new(0.5, 4.0)
 var _last_sweep := 0.0
@@ -207,6 +214,33 @@ static func origin_of(url: String) -> String:
 	return url if path_at < 0 else url.substr(0, path_at)
 
 
+## What the per-IP limits count `ip` as: an IPv6 address by its /64 prefix (one connection usually has a whole /64), an
+## IPv4 address, also one mapped into IPv6 (::ffff:a.b.c.d), as itself.
+static func ip_key(ip: String) -> String:
+	var address := ip.get_slice("%", 0)
+	if not address.contains(":") or not address.is_valid_ip_address():
+		return ip
+	var last := address.get_slice(":", address.get_slice_count(":") - 1)
+	if last.contains("."):
+		# A dotted tail is the last two groups.
+		var bytes := last.split(".")
+		address = address.trim_suffix(last) + "%x:%x" % [int(bytes[0]) * 256 + int(bytes[1]), int(bytes[2]) * 256 + int(bytes[3])]
+	# "::" stands for the groups of zeros left out.
+	var halves := address.split("::")
+	var head := halves[0].split(":", false)
+	var tail := halves[1].split(":", false) if halves.size() == 2 else PackedStringArray()
+	var groups: Array[int] = []
+	for group in head:
+		groups.append(group.hex_to_int())
+	for i in 8 - head.size() - tail.size():
+		groups.append(0)
+	for group in tail:
+		groups.append(group.hex_to_int())
+	if groups.slice(0, 6) == [0, 0, 0, 0, 0, 0xffff]:
+		return "%d.%d.%d.%d" % [groups[6] >> 8, groups[6] & 0xff, groups[7] >> 8, groups[7] & 0xff]
+	return "%x:%x:%x:%x::/64" % groups.slice(0, 4)
+
+
 ## The owner gives up the link it started: its callback will not write.
 func cancel(peer_id: int) -> void:
 	var account := login.account_of(peer_id)
@@ -279,7 +313,8 @@ func _open_start(request: Dictionary) -> Dictionary:
 	if not enabled:
 		return _page(503, DiscordRules.Refusal.DISABLED)
 	var now: float = clock.call()
-	if not _start_global_limit.allow(0, now) or not _start_ip_limit.allow(str(request.get("client_ip", "")), now):
+	# The address first: a request refused for it must not use up the whole server's limit.
+	if not _start_ip_limit.allow(ip_key(str(request.get("client_ip", ""))), now) or not _start_global_limit.allow(0, now):
 		return _page(429, DiscordRules.Refusal.RATE_LIMITED)
 	var start_id := str((request.get("query", {}) as Dictionary).get("t", ""))
 	if start_id.is_empty():
@@ -341,7 +376,7 @@ func _callback(query: Dictionary, client_ip: String, cookies: Dictionary) -> Dic
 	if not enabled:
 		return _page(503, DiscordRules.Refusal.DISABLED)
 	var now: float = clock.call()
-	if not _global_limit.allow(0, now) or not _ip_limit.allow(client_ip, now):
+	if not _ip_limit.allow(ip_key(client_ip), now) or not _global_limit.allow(0, now):
 		return _page(429, DiscordRules.Refusal.RATE_LIMITED)
 	var state := str(query.get("state", ""))
 	var has_code := query.has("code") and not str(query.code).is_empty()
@@ -395,13 +430,13 @@ func _finish(tx: Dictionary, query: Dictionary, has_code: bool) -> Dictionary:
 		still = DiscordRules.Refusal.WRONG_ACCOUNT
 	if still != DiscordRules.Refusal.NONE:
 		if with_roles:
-			oauth.revoke_refresh(str(profile.refresh_token))
+			_drop_grant(profile)
 		return _fail(tx, 409, still)
 	var result := accounts.discord_link(int(tx.account), str(profile.id), str(profile.username), str(profile.display_name),
 			int(clock.call()))
 	if result != AccountStore.LinkResult.LINKED:
 		if with_roles:
-			oauth.revoke_refresh(str(profile.refresh_token))
+			_drop_grant(profile)
 		return _fail(tx, 409, DiscordRules.Refusal.ALREADY_LINKED) if result == AccountStore.LinkResult.TAKEN \
 				else _fail(tx, 500, DiscordRules.Refusal.DISCORD_ERROR)
 	_stats.linked += 1
@@ -416,6 +451,13 @@ func _finish(tx: Dictionary, query: Dictionary, has_code: bool) -> Dictionary:
 	_log(int(tx.op), "linked", float(clock.call()) - float(tx.started))
 	_push(int(tx.account), DiscordRules.EVENT_LINKED, int(tx.op))
 	return {"status": 200, "html": _linked_page(tx, profile, badges)}
+
+
+## Ends the grant of a link that was not made. Not when an account holds badges for that Discord user: Discord may end
+## all of the user's tokens for the app with it, and so those badges; the new token is then only forgotten.
+func _drop_grant(profile: Dictionary) -> void:
+	if not roles.is_on(accounts.discord_owner(str(profile.id))):
+		oauth.revoke_refresh(str(profile.refresh_token))
 
 
 ## Discord's OAuth error name for the log: it comes from the browser, so anything but a plain name is dropped.

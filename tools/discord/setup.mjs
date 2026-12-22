@@ -33,7 +33,8 @@ Without a flag nothing on the server changes. Invite permission integer: ${invit
 /**
  * @param argv  command-line arguments
  * @param deps  for tests: { client, env, now, write, dirs: { state, snapshots, reports }, repo }
- * @returns the exit code (0 clean, 1 error, 2 conflicts or proposals pending)
+ * @returns the exit code (0 clean, 1 error, 2 conflicts, proposals, a part that could not be read or, in a dry-run,
+ *          planned changes)
  */
 export async function run(argv, deps = {}) {
 	const write = deps.write ?? ((line) => process.stdout.write(`${line}\n`));
@@ -106,7 +107,7 @@ export async function run(argv, deps = {}) {
 
 	const savePath = join(dirs.state, `${guildId}.json`);
 	const saved = readSaved(savePath);
-	await fetchSeedMessages(client, config, state, saved.ids);
+	await fetchSeedMessages(client, config, state, saved);
 	let avatarCache = null;
 	const avatar = () => (avatarCache ??= avatarDataUri(readFileSync(join(repo, config.branding.avatar_source)), config.branding.avatar_scale));
 	const plan = buildPlan(config, state, saved, { now: deps.now ?? Date.now(), avatar });
@@ -146,7 +147,10 @@ export async function run(argv, deps = {}) {
 		logger.log('INFO', `dry-run: nothing was changed. ${plan.actions.length} change(s) planned; review them, then run with --apply (and --apply-messages / --apply-branding / --apply-events for those parts)`);
 	}
 	for (const step of plan.manual) logger.log('MANUAL', step);
-	return logger.summary();
+	const code = logger.summary();
+	if (code !== 0) return code;
+	const planned = !writes && !args['snapshot-only'] && plan.actions.length > 0;
+	return planned || Object.keys(state.unavailable).length ? 2 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

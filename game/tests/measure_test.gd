@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/measure_test.gd
-## PX-49 (PD-119): the server's anonymous measurements. ServerMeasure alone: one line for each visit, what it holds and
+## PX-49 (PD-122): the server's anonymous measurements. ServerMeasure alone: one line for each visit, what it holds and
 ## what it never holds, bad client reports, the person's ID that lasts a day, files of 90 days, a folder that cannot be
 ## written. Then a real server and shells: open, login, campus, quest step, game, link, room, frame rate.
 

@@ -6,12 +6,16 @@ extends RefCounted
 ## few players not looked at for DiscordRules.ROLE_PUSH_GAP and pushes the ones whose values changed
 ## (DiscordRules.role_push_due), at most MAX_RUNNING at once. Turning it off (or unlinking, or deleting the account)
 ## removes the row first, then clears the values on Discord and revokes the grant; a push that was running when that
-## happened revokes the token Discord rotated to instead of storing it. Logs carry no token, key or Discord ID.
+## happened revokes the token Discord rotated to instead of storing it. When Discord refuses the app's own credentials
+## (a wrong or reset client secret) every row is kept and pushes stop for CREDENTIALS_PAUSE. Logs carry no token, key or
+## Discord ID.
 
 const SWEEP_SECONDS := 60.0
 ## Players read per sweep, and pushes running at once.
 const SWEEP_LIMIT := 20
 const MAX_RUNNING := 2
+## Seconds without pushes after Discord refused the app's credentials (a restart, as an activation does, ends it).
+const CREDENTIALS_PAUSE := 3600.0
 
 var accounts: AccountStore
 var oauth: DiscordOAuth
@@ -24,6 +28,7 @@ var turned_off: Callable = func(_account: int) -> void: pass
 
 var _running: Dictionary[int, bool] = {}
 var _last_sweep := 0.0
+var _paused_until := 0.0
 
 
 func _init(store: AccountStore, discord_oauth: DiscordOAuth, token_vault: DiscordTokenVault) -> void:
@@ -68,13 +73,15 @@ func disable(account: int) -> void:
 	var token := _open(row)
 	if token.is_empty() or oauth == null:
 		return
-	var answer: Dictionary = await oauth.push_roles(token, "", {})
-	oauth.revoke_refresh(str(answer.get("refresh_token", token)))
+	var grant: Dictionary = await oauth.refresh_roles(token)
+	if grant.refusal == DiscordRules.Refusal.NONE:
+		await oauth.write_roles(str(grant.access_token), "", {})
+	oauth.revoke_refresh(str(grant.get("refresh_token", token)))
 
 
-## Pushes the player's values now (unless a push for it is running).
+## Pushes the player's values now (unless a push for it is running, or pushes are paused).
 func push(account: int) -> void:
-	if _running.has(account) or _running.size() >= MAX_RUNNING or not enabled():
+	if _running.has(account) or _running.size() >= MAX_RUNNING or not enabled() or clock.call() < _paused_until:
 		return
 	var row := accounts.discord_roles_of(account)
 	if row.is_empty():
@@ -88,29 +95,51 @@ func push(account: int) -> void:
 		return
 	_running[account] = true
 	var values := values_of(account)
-	var answer: Dictionary = await oauth.push_roles(token, str(accounts.player(account).get("name", "")), values)
+	var player_name := str(accounts.player(account).get("name", ""))
+	var grant: Dictionary = await oauth.refresh_roles(token)
+	var refusal: DiscordRules.Refusal = grant.refusal
+	if refusal == DiscordRules.Refusal.NONE:
+		# The old token is dead: keep the new one before anything else can fail.
+		var rotated := str(grant.refresh_token)
+		var stored := accounts.discord_roles_set_token(account, vault.seal(rotated))
+		if not stored and accounts.discord_roles_gone(account):
+			# Turned off while Discord answered: the new token must not outlive the row.
+			_running.erase(account)
+			oauth.revoke_refresh(rotated)
+			return
+		refusal = await oauth.write_roles(str(grant.access_token), player_name, values)
+		# The write failed (a locked database): once more, unless it was turned off meanwhile.
+		if not stored and not accounts.discord_roles_set_token(account, vault.seal(rotated)) \
+				and accounts.discord_roles_gone(account):
+			oauth.revoke_refresh(rotated)
 	_running.erase(account)
-	var refusal := int(answer.get("refusal", DiscordRules.Refusal.DISCORD_ERROR)) as DiscordRules.Refusal
+	if bool(grant.get("credentials_refused", false)):
+		_pause()
 	if refusal == DiscordRules.Refusal.GRANT_REVOKED:
 		accounts.discord_roles_clear(account)
 		_log("revoked")
 		turned_off.call(account)
-		return
-	var rotated := str(answer.get("refresh_token", ""))
-	if not rotated.is_empty() and not accounts.discord_roles_set_token(account, vault.seal(rotated)):
-		# Turned off while Discord answered: the new token must not outlive the row.
-		oauth.revoke_refresh(rotated)
 		return
 	var ok := refusal == DiscordRules.Refusal.NONE
 	accounts.discord_roles_pushed(account, JSON.stringify(values), int(clock.call()), ok)
 	_log("pushed" if ok else DiscordRules.Refusal.keys()[refusal])
 
 
+## Discord refused the app's credentials: no push can work until they are fixed. One warning per pause.
+func _pause() -> void:
+	var now: float = clock.call()
+	if now < _paused_until:
+		return
+	_paused_until = now + CREDENTIALS_PAUSE
+	push_warning("ServerDiscordRoles: Discord refused the app's credentials: check DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET. Every badge row is kept; no push for %d minutes or until a restart" % int(CREDENTIALS_PAUSE / 60.0))
+
+
 ## Called every frame by ServerDiscord: now and then, pushes the players whose values changed.
 func tick() -> void:
 	var now: float = clock.call()
 	# A clock set back (an NTP step) starts the wait over instead of stopping the sweeps.
-	if not enabled() or (now >= _last_sweep and now - _last_sweep < SWEEP_SECONDS) or not accounts.is_open():
+	if not enabled() or now < _paused_until or (now >= _last_sweep and now - _last_sweep < SWEEP_SECONDS) \
+			or not accounts.is_open():
 		return
 	_last_sweep = now
 	for account: int in accounts.discord_roles_due(int(now) - DiscordRules.ROLE_PUSH_GAP, SWEEP_LIMIT):
