@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/pingpong_physics_test.gd
 ## The table-tennis ball and paddle (PD-104): the input as a whole number, a dropped ball, energy, the net, the
-## floor, a serve by a swing (over the net, onto the far half, deeper when harder), no ball passing through a fast
+## table's rim, sides and underside, the floor, the wall, a stroke from beyond the table's end, a serve by a swing (over the net, onto the far half, deeper when harder), no ball passing through a fast
 ## paddle, the ball going the way the swing is seen to go, the same swing at 30 and at 60 pointer samples a second, repeatability, the snapshot, mirrored play and
 ## the time of a tick.
 
@@ -16,7 +16,10 @@ func run_tests() -> void:
 	_drop()
 	_energy()
 	_net()
+	_rim()
+	_solid()
 	_floor()
+	_beyond()
 	_serve()
 	_cover()
 	_spin()
@@ -25,6 +28,7 @@ func run_tests() -> void:
 	_frame_rates()
 	_repeatable()
 	_snapshot()
+	_between()
 	_mirror()
 	_tick_time()
 	check(true, "Ran to the end")
@@ -120,6 +124,19 @@ func _energy() -> void:
 			break
 	check(grew < 0.0005, "The ball's energy never grows in flight or in a bounce (worst %.6f)" % grew)
 	check(sim.gone, "A ball left alone comes to rest or leaves")
+	# Nor does a bounce give a spinning ball more than it came with, however it turns.
+	grew = 0.0
+	for speed: float in [1.0, 4.0, 8.0]:
+		for top: float in [-200.0, -80.0, 80.0, 200.0]:
+			for side: float in [-200.0, 0.0, 200.0]:
+				sim.velocity = Vector3(0.5, -1.5, -speed)
+				sim.spin = Vector3(top, 0.0, side)
+				energy = sim.energy()
+				var after := sim.rebound(sim.velocity, sim.spin)
+				sim.velocity = after[0]
+				sim.spin = after[1]
+				grew = maxf(grew, sim.energy() - energy)
+	check(grew < 0.0005, "Spin gives a bounce no energy from nowhere (worst %.4f)" % grew)
 
 
 func _net() -> void:
@@ -145,6 +162,95 @@ func _net() -> void:
 	check(sim.position.z < 0.0, "A ball round the net's post flies on")
 
 
+## The events of a ball from `at` at `speed` for `ticks` ticks, and its places in `path`.
+func _fly(at: Vector3, speed: Vector3, ticks: int, path: Array[Vector3] = [], turning := Vector3.ZERO) -> Array[int]:
+	var sim := PingpongSim.new(PARAMS)
+	sim.place(at)
+	sim.velocity = speed
+	sim.spin = turning
+	var kinds: Array[int] = []
+	for tick in ticks:
+		sim.step([])
+		path.append(sim.position)
+		for event in range(0, sim.events.size(), PingpongSim.EVENT_SIZE):
+			kinds.append(sim.events[event])
+	return kinds
+
+
+## An edge ball counts as a bounce and is thrown outward; the side and the underside only turn the ball away.
+func _rim() -> void:
+	var r := PARAMS.ball_radius
+	var end := PARAMS.half_length()
+	var path: Array[Vector3] = []
+	var kinds := _fly(Vector3(0.2, 0.3, end + r * 0.6), Vector3.ZERO, 40, path)
+	check(kinds.size() > 0 and kinds[0] == PingpongSim.Event.TABLE, "A ball falling on the end's rim bounces on the table (%s)" % [kinds])
+	check(path[-1].z > end + 0.05, "Which throws it outward (%.3f)" % path[-1].z)
+	kinds = _fly(Vector3(-PARAMS.half_width() - r * 0.5, 0.3, -0.6), Vector3.ZERO, 40, path)
+	check(kinds.size() > 0 and kinds[0] == PingpongSim.Event.TABLE and path[-1].x < -PARAMS.half_width() - 0.05, "So does the side's")
+	kinds = _fly(Vector3(0.0, 0.3, end + r * 1.3), Vector3.ZERO, 30, path)
+	check(not PingpongSim.Event.TABLE in kinds, "A ball a hair beside the table falls past it")
+	path.clear()
+	kinds = _fly(Vector3(0.0, -0.04, end + 0.3), Vector3(0.0, 0.3, -4.0), 30, path)
+	check(not PingpongSim.Event.TABLE in kinds, "A ball into the end of the table has not bounced on it")
+	check(path.all(func(at: Vector3) -> bool: return at.z > end), "And comes back off it")
+	path.clear()
+	kinds = _fly(Vector3(0.0, -0.5, 0.7), Vector3(0.0, 4.0, 0.0), 30, path)
+	check(not PingpongSim.Event.TABLE in kinds and path.all(func(at: Vector3) -> bool: return at.y < -PARAMS.table_thickness),
+			"A ball from under the table does not come up through it")
+
+
+## No ball gets into the table or through the net, wherever and however fast it flies.
+func _solid() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var half := Vector3(PARAMS.half_width(), PARAMS.table_thickness, PARAMS.half_length())
+	var inside := 0
+	var through := 0
+	var restless := 0
+	for shot in 1500:
+		var from := Vector3(rng.randf_range(-1.3, 1.3), rng.randf_range(-0.5, 0.8), rng.randf_range(-2.2, 2.2))
+		if from.y < 0.03 and absf(from.x) < half.x + 0.03 and absf(from.z) < half.z + 0.03:
+			continue
+		var sim := PingpongSim.new(PARAMS)
+		sim.place(from)
+		sim.velocity = Vector3(rng.randf_range(-4.0, 4.0), rng.randf_range(-7.0, 7.0), rng.randf_range(-9.0, 9.0))
+		sim.spin = Vector3(rng.randf_range(-200.0, 200.0), rng.randf_range(-200.0, 200.0), 0.0)
+		for tick in 240:
+			var before := sim.position
+			sim.step([])
+			var now := sim.position
+			if absf(now.x) < half.x and absf(now.z) < half.z and now.y < 0.0 and now.y > -half.y:
+				inside += 1
+			for level: float in [0.0, -half.y]:
+				if (before.y - level) * (now.y - level) < 0.0:
+					var at := before.lerp(now, (before.y - level) / (before.y - now.y))
+					inside += int(absf(at.x) < half.x and absf(at.z) < half.z)
+			if before.z * now.z < 0.0:
+				var at := before.lerp(now, before.z / (before.z - now.z))
+				through += int(at.y > 0.0 and at.y < PARAMS.net_height - 0.01 and absf(at.x) < half.x + PARAMS.net_overhang)
+			restless += int(not now.is_finite() or now.length() > 8.0)
+	check_eq(inside, 0, "No ball gets into the table or through its top")
+	check_eq(through, 0, "Nor through the net")
+	check_eq(restless, 0, "And none flies off for good")
+
+
+## A ball struck low from beyond the end of the table goes up over that end, not through it.
+func _beyond() -> void:
+	var sim := PingpongSim.new(PARAMS)
+	for at: Vector3 in [Vector3(0.0, 0.05, 1.7), Vector3(0.2, -0.05, 1.8), Vector3(0.0, -0.2, 1.7), Vector3(0.0, -0.2, 2.0)]:
+		for swing: float in [1.0, 2.0, 4.0, 8.0]:
+			var off := sim.stroke(0, at, Vector3(0.0, -1.0, 2.5), Vector3.ZERO, Vector3(0.0, 0.0, -swing))
+			var path: Array[Vector3] = []
+			_fly(at, off[0], 40, path, off[1])
+			check(path.any(func(place: Vector3) -> bool: return place.z < PARAMS.half_length() - 0.1 and place.y > 0.0),
+					"Struck at %s with %.0f m/s it comes over the end of the table" % [at, swing])
+	# High enough already, it is not lifted over the other end.
+	var hard := sim.stroke(0, Vector3(0.0, 0.0, 1.45), Vector3(0.0, -1.0, 2.5), Vector3.ZERO, Vector3(0.0, 0.0, -9.0))
+	var low := sim.stroke(0, Vector3(0.0, 0.0, 1.36), Vector3(0.0, -1.0, 2.5), Vector3.ZERO, Vector3(0.0, 0.0, -9.0))
+	check(absf(hard[0].y - low[0].y) < 0.3, "A drive from just behind the table is lifted as one from over it (%.1f and %.1f m/s)"
+			% [hard[0].y, low[0].y])
+
+
 func _floor() -> void:
 	var sim := PingpongSim.new(PARAMS)
 	sim.place(Vector3(1.5, 0.2, 0.5))
@@ -157,9 +263,16 @@ func _floor() -> void:
 	check(sim.gone and is_equal_approx(sim.position.y, -PARAMS.table_height + PARAMS.ball_radius), "And comes to rest on it")
 	sim.place(Vector3(0.0, 0.3, 0.5))
 	sim.velocity = Vector3(0.0, 6.0, 12.0)
-	for tick in 600:
+	var out := 0
+	var farthest := 0.0
+	for tick in 900:
 		sim.step([])
-	check(sim.gone, "A ball hit out of the hall is gone")
+		farthest = maxf(farthest, Vector2(sim.position.x, sim.position.z).length())
+		for at in range(0, sim.events.size(), PingpongSim.EVENT_SIZE):
+			out += int(sim.events[at] == PingpongSim.Event.OUT)
+	check(out > 0 and farthest < PARAMS.out_distance + 0.2, "A ball hit out of the hall meets its wall (%.2f m)" % farthest)
+	check(sim.gone and is_equal_approx(sim.position.y, -PARAMS.table_height + PARAMS.ball_radius),
+			"And drops to rest on the floor, not in the air")
 
 
 func _serve() -> void:
@@ -333,10 +446,43 @@ func _snapshot() -> void:
 	for tick in range(300, 900):
 		copy.step(inputs[0][tick], inputs[1][tick])
 	check(copy.snapshot() == end, "A restored match plays on as the first one did")
+	# Also from the middle of a swing at the ball, and with nothing left of it once the ball is struck.
+	var same := true
+	var strokes := 0
+	var clean := true
+	game = PingpongMatch.new(PARAMS)
+	for tick in 900:
+		copy = PingpongMatch.new(PARAMS)
+		copy.restore(game.snapshot())
+		game.step(inputs[0][tick], inputs[1][tick])
+		copy.step(inputs[0][tick], inputs[1][tick])
+		same = same and copy.snapshot() == game.snapshot() and copy.sim.hits == game.sim.hits
+		if not game.sim.hits.is_empty() and int(game.sim.hits[0]) == PingpongSim.Event.PADDLE:
+			strokes += 1
+			clean = clean and game.sim._off == PackedFloat32Array([PingpongSim.OFF_AWAY, PingpongSim.OFF_AWAY])
+	end = game.snapshot()
+	check(same and strokes > 2, "Restored at any tick it steps the same (%d strokes)" % strokes)
+	check(clean, "A stroke forgets how near the paddles came")
 	var twin := PingpongMatch.new(PARAMS)
 	twin.copy_state_from(game)
 	twin.step(_idle, _idle)
 	check(twin.tick == game.tick + 1 and game.snapshot() == end, "A copy plays on without touching the match")
+
+
+## The ball drawn within a tick goes through what it met, and is not drawn on its way to a new serve.
+func _between() -> void:
+	var sim := PingpongSim.new(PARAMS)
+	var r := PARAMS.ball_radius
+	var from := Vector3(0.0, 0.05, 1.0)
+	var to := Vector3(0.0, 0.05, 0.9)
+	for floor_y: float in [0.0, -PARAMS.table_height]:
+		var kind := PingpongSim.Event.TABLE if floor_y == 0.0 else PingpongSim.Event.FLOOR
+		var drop := Vector3(0.0, floor_y, 0.0)
+		var met := PackedFloat32Array([kind, 0.0, floor_y, 0.95, 1.0])
+		var middle := sim.between(from + drop, to + drop, met, 0.5) - drop
+		check(middle.is_equal_approx(Vector3(0.0, r, 0.95)), "A bounce is drawn where the ball touches (%s)" % middle)
+	check(sim.between(from, to, PackedFloat32Array(), 0.5).is_equal_approx((from + to) * 0.5), "Else straight on")
+	check_eq(sim.between(from, from + Vector3.BACK, PackedFloat32Array(), 0.1), from + Vector3.BACK, "A ball put elsewhere is there at once")
 
 
 func _mirror() -> void:

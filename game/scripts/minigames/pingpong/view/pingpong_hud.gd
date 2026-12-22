@@ -8,7 +8,7 @@ extends Control
 const POINT_MINE := "Bạn ghi điểm!"
 const POINT_THEIRS := "%s ghi điểm"
 const REASONS := {PingpongMatch.DOUBLE_BOUNCE: "Bóng nảy hai lần", PingpongMatch.OWN_HALF: "Bóng không qua lưới",
-		PingpongMatch.OUT: "Bóng ra ngoài", PingpongMatch.WINNER: "Không đỡ được", PingpongMatch.VOLLEY: "Đánh khi bóng chưa nảy",
+		PingpongMatch.OUT: "Bóng ra ngoài", PingpongMatch.WINNER: "Không đỡ được",
 		PingpongMatch.TIMEOUT: "Quá giờ giao bóng", PingpongMatch.FORFEIT: "Bỏ cuộc"}
 const WON := "Bạn thắng!"
 const LOST := "Bạn thua"
@@ -26,7 +26,7 @@ var _clock: OutlineLabel
 ## The other side's name, for the words of a point.
 var _their_name: String = ""
 @onready var _banner: OutlineLabel = %Banner
-@onready var _reason: Label = %Reason
+@onready var _reason: OutlineLabel = %Reason
 @onready var _serve: Array[ColorRect] = [%ServeMine, %ServeTheirs]
 @onready var _faces: Array[TextureRect] = [%FaceMine, %FaceTheirs]
 
@@ -117,7 +117,7 @@ func online_status(client: PingpongMatchClient, names: Array[String]) -> void:
 		text = "Đang chờ máy chủ…"
 	elif client.away > 0:
 		text = "Đối thủ mất kết nối · %d giây" % ceili(client.away / 60.0)
-	elif client.countdown > 0:
+	elif client.countdown > 0 and client.frozen():
 		text = "Bắt đầu sau %d" % ceili(client.countdown / 60.0)
 	elif client.game.phase == PingpongMatch.Phase.SERVE:
 		text = "%s giao bóng · %d giây" % ["Bạn" if client.game.server == seat else "Đối thủ", ceili(client.remaining / 60.0)]

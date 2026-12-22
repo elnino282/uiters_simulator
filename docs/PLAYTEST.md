@@ -256,7 +256,7 @@ Thử từng môn với hai người ở khác phòng campus, sau đó quay về
 3. Khách vào là đã sẵn sàng, chủ phòng bấm **Bắt đầu**. Thử **Chờ mình chút** ở máy khách: chủ phòng phải chờ. So sánh điểm, lượt chơi và kết quả lưu. Cùng chọn
    **Đấu lại** trong 60 giây. Kiểm tra đổi người phá bida và đổi người giao bóng bàn. Giao hữu không đổi Elo.
 4. Ngắt mạng ở một máy rồi nối lại đúng tài khoản trong 45 giây với bida, 30 giây với môn khác. Phải nhận lại
-   đúng ghế. Bóng rổ có máy chơi thay, bida cho bi lăn hết cú, bóng bàn và cầu lông dừng chờ.
+   đúng ghế. Bóng rổ có máy chơi thay, bida cho bi lăn hết cú, bóng bàn chơi nốt quả đang đánh rồi dừng chờ, cầu lông dừng chờ.
 5. Vào cùng phòng và cùng sân hoặc bàn. Cả hai chọn **Xếp hạng**, riêng bóng rổ chọn **Đấu tại sân**.
    Hai tài khoản mới có 1.200 Elo sẽ thành 1.216 và 1.184 sau trận. Kiểm tra hạng ở **BXH Elo** và xác nhận
    các môn khác giữ nguyên điểm. Đấu lại để kiểm tra mức thay đổi giảm. Thử thêm một trận có người rời sớm.
@@ -272,6 +272,9 @@ chọn mức → Đã hiểu, vào trận.
   bóng đang chờ.
 - Vung thẳng lên: bóng đi thẳng dọc bàn, kể cả khi vợt ở sát biên. Vung từ phải sang trái: bóng sang trái; từ trái
   sang phải: sang phải. Vung nhanh thì bóng mạnh và thấp; giữ vợt yên thì chặn bóng.
+- Đưa vợt sát lưới và vẩy trước khi bóng nảy: bóng đi qua vợt, không tính là đánh. Đợi bóng nảy rồi mới đánh trúng.
+- Bóng rơi trúng mép bàn thì dội ra ngoài và tính là một lần nảy. Bóng hỏng rơi ra sàn hoặc dội tường, không xuyên bàn,
+  không dừng giữa không trung.
 - Trong loạt đánh chỉ nghe tiếng vợt chạm bóng và tiếng bóng nảy bàn. Tấm điểm nhỏ ở trên có mặt hai bên, tỉ số và
   chấm vàng cạnh bên đang giao; không có dòng hướng dẫn nào dưới tấm điểm.
 - Esc hoặc nút Dừng: tạm dừng; Rời trận về lại tầng 2, không tính kết quả.
@@ -298,7 +301,8 @@ chọn mức → Đã hiểu, vào trận.
    thì bóng sang phải ở cả hai máy. Đối chiếu tỉ số, lượt giao và mỗi lần nghe tiếng bóng. Mở Esc khi tới lượt
    giao, đồng hồ vẫn chạy. Chờ 15 giây để mất điểm và bỏ tiếp lần giao của mình để thử xử thua.
 5. Cùng bấm **Đấu lại**, kiểm tra đổi người giao. Ngắt kết nối B giữa một loạt rồi nối lại đúng tài khoản
-   trước 30 giây. Bóng đứng yên cho tới khi đếm ngược xong. Thử quá hạn và rời chủ động ở trận khác.
+   trước 30 giây. Quả bóng đang bay vẫn chơi nốt và tính điểm, tới lần giao kế tiếp trận đứng yên cho tới khi đếm ngược xong; màn của A
+   không mở lại từ đầu. Thử quá hạn, rớt mạng nhiều lần tới quá 60 giây và rời chủ động ở trận khác.
    Xem thống kê, xác nhận lưu, ĐRL và vị trí hai bên sau khi rời bàn. Xem [luật](PINGPONG.md).
 6. Lặp lại bằng chuột trên máy tính và cảm ứng trên điện thoại, một máy dùng Wi-Fi và một máy dùng mạng di động.
    Ghi lại độ trễ hiển thị mỗi bên khi giao, khi đỡ bóng nhanh và lúc đổi mạng. Kiểm tra cảnh báo mạng, bóng

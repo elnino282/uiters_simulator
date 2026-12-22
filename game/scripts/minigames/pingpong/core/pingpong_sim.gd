@@ -6,7 +6,9 @@ extends RefCounted
 ## (for the sound).
 ## Flight is gravity, a quadratic drag and the push of spin (`magnus`). The table bounce loses more of a
 ## hard ball than of a soft one and rubs the ball along the table (friction up to the grip of a hollow ball, which
-## also turns into spin). The paddle meets the ball it covers as its seat sees it: the ball takes its forward speed
+## also turns into spin); no bounce gives the ball energy. The table is a slab: its rim, sides and underside turn the
+## ball away too, and only a ball whose middle is above the top counts as having bounced on it (an edge ball). The
+## paddle meets the ball it covers as its seat sees it: the ball takes its forward speed
 ## and its direction from the paddle's swing (PingpongParams, Stroke) and its spin from it (Spin), and its lift is
 ## solved so that it clears the net, since a pointer moves a paddle along two axes and cannot lift it.
 
@@ -28,9 +30,13 @@ const SOFT_BOUNCE := 0.35
 const LIFT_TRIES := 5
 const SERVE_TRIES := 14
 const LIFT_LIMIT := 6.0
+## How far over the end of the table a ball struck from beyond it passes.
+const END_CLEAR := 0.02
 ## A ball seen nearer the paddle's middle than this share of its ellipse is struck at once.
 const HIT_CORE := 0.45
 const OFF_AWAY := 9.0
+## A ball that moved further than this in a tick was put somewhere (a serve), not flown.
+const JUMP := 0.5
 
 var params: PingpongParams
 var position := Vector3.ZERO
@@ -39,7 +45,7 @@ var velocity := Vector3.ZERO
 var spin := Vector3.ZERO
 ## Who struck the ball last (-1: nobody yet); that seat cannot strike it again.
 var hitter: int = -1
-## The ball left the hall, or lies still: nothing moves any more.
+## The ball lies still on the floor: nothing moves any more.
 var gone: bool = false
 ## How far from each seat's paddle middle the ball was last seen (OFF_AWAY: not near it).
 var _off := PackedFloat32Array([OFF_AWAY, OFF_AWAY])
@@ -72,7 +78,8 @@ func step(paddles: Array[PingpongPaddle], held: int = -1) -> void:
 		var from := position
 		if held < 0:
 			_fly()
-			_table(from)
+			if not _table(from):
+				_rim(from)
 			_net(from)
 			_floor()
 		for paddle in paddles:
@@ -104,15 +111,16 @@ func _fly() -> void:
 	position = snap_position(position + velocity * H)
 
 
-func _table(from: Vector3) -> void:
+## The bounce off the table's top; whether there was one.
+func _table(from: Vector3) -> bool:
 	var r := params.ball_radius
 	if velocity.y >= 0.0 or position.y >= r or from.y < r:
-		return
+		return false
 	var share := (from.y - r) / (from.y - position.y)
 	var x := lerpf(from.x, position.x, share)
 	var z := lerpf(from.z, position.z, share)
 	if absf(x) > params.half_width() or absf(z) > params.half_length():
-		return
+		return false
 	var down := -velocity.y
 	var after := rebound(velocity, spin)
 	spin = after[1]
@@ -126,6 +134,42 @@ func _table(from: Vector3) -> void:
 	velocity = snap_speed(velocity)
 	position = snap_position(position)
 	_event(Event.TABLE, PingpongParams.side_of(z))
+	return true
+
+
+## The ball against the slab anywhere else: it bounces off the slab's nearest point, met on the way from `from` in
+## steps no ball can jump the slab with. Above the top's plane that is an edge ball, a bounce on that half; the side
+## and the underside only turn it away.
+func _rim(from: Vector3) -> void:
+	var r := params.ball_radius
+	var half := Vector3(params.half_width(), params.table_thickness, params.half_length())
+	if minf(from.y, position.y) >= r or maxf(from.y, position.y) <= -half.y - r \
+			or minf(absf(from.x), absf(position.x)) >= half.x + r or minf(absf(from.z), absf(position.z)) >= half.z + r:
+		return
+	var parts := maxi(ceili(from.distance_to(position) / (r * 0.5)), 1)
+	for part in parts:
+		var at := from.lerp(position, float(part + 1) / parts)
+		var near := Vector3(clampf(at.x, -half.x, half.x), clampf(at.y, -half.y, 0.0), clampf(at.z, -half.z, half.z))
+		var gap := at.distance_to(near)
+		if gap >= r:
+			continue
+		var away := (at - near) / gap if gap > 0.0 else Vector3.UP
+		var onto := -velocity.dot(away)
+		if onto <= 0.0:
+			return
+		# rebound() knows a table that faces up: turn the ball into the frame of the point it met, and back.
+		var side := Vector3.RIGHT if absf(away.x) < 0.9 else Vector3.BACK
+		side = (side - away * side.dot(away)).normalized()
+		var frame := Basis(side, away, side.cross(away))
+		var after := rebound(velocity * frame, spin * frame)
+		velocity = snap_speed(frame * after[0])
+		spin = frame * after[1]
+		position = snap_position(near + away * r)
+		if onto >= SOFT_BOUNCE:
+			_hit(Event.TABLE, near, onto)
+		if at.y > 0.0:
+			_event(Event.TABLE, PingpongParams.side_of(near.z))
+		return
 
 
 func _net(from: Vector3) -> void:
@@ -143,7 +187,7 @@ func _net(from: Vector3) -> void:
 		velocity = Vector3(velocity.x * params.net_keep, absf(velocity.y) * params.net_keep, velocity.z * params.net_keep)
 	else:
 		velocity = Vector3(velocity.x * params.net_keep, velocity.y * params.net_keep, -velocity.z * params.net_rebound)
-		position = Vector3(x, y, signf(from.z) * r * 0.5 if from.z != 0.0 else -signf(position.z) * r * 0.5)
+		position = Vector3(x, y, signf(from.z) * r if from.z != 0.0 else -signf(position.z) * r)
 	velocity = snap_speed(velocity)
 	position = snap_position(position)
 	_hit(Event.NET, Vector3(x, y, 0.0), through)
@@ -166,9 +210,13 @@ func _floor() -> void:
 				velocity.z * params.floor_bounce))
 		position.y = floor_y
 		spin = Vector3.ZERO
-	if Vector2(position.x, position.z).length() > params.out_distance:
-		gone = true
-		_event(Event.OUT, -1)
+	var wall := Vector3(position.x, 0.0, position.z)
+	if wall.length() > params.out_distance:
+		wall = wall.normalized()
+		var onto := velocity.dot(wall)
+		if onto > 0.0:
+			velocity = snap_speed(velocity - wall * onto * (1.0 + params.wall_bounce))
+			_event(Event.OUT, -1)
 
 
 ## The contact of `paddle` with the ball at the part `t1` of this tick; true when it struck. The paddle meets a
@@ -178,7 +226,8 @@ func _floor() -> void:
 func _paddle(paddle: PingpongPaddle, t1: float, serve: bool) -> bool:
 	var seat := paddle.seat
 	var turn := 1.0 if seat == 0 else -1.0
-	if position.z * turn <= 0.0:
+	var under := position.y < 0.0 and absf(position.x) < params.half_width() and absf(position.z) < params.half_length()
+	if position.z * turn <= 0.0 or under:
 		_off[seat] = OFF_AWAY
 		return false
 	var forward := PingpongParams.forward(seat)
@@ -208,6 +257,7 @@ func _paddle(paddle: PingpongPaddle, t1: float, serve: bool) -> bool:
 	velocity = snap_speed(out[0])
 	spin = out[1]
 	hitter = seat
+	_off.fill(OFF_AWAY)
 	_hit(Event.PADDLE, position, closing)
 	_event(Event.PADDLE, seat)
 	return true
@@ -244,6 +294,11 @@ func stroke(seat: int, at: Vector3, incoming: Vector3, turning: Vector3, swing: 
 		var soft := inverse_lerp(params.clear_hard_speed, params.stroke_min, ahead)
 		var clearance := lerpf(params.clear_hard, params.clear_soft, clampf(soft, 0.0, 1.0))
 		lift = lift_for(at, flat, left, params.net_height + r + clearance)
+		# Struck beyond the end of the table and too low to come up over that end by itself, it is lifted more.
+		var beyond := (absf(at.z) - params.half_length()) / ahead
+		var fall := 0.5 * (params.gravity + params.magnus * top_spin * ahead) * beyond
+		if beyond > 0.0 and at.y + (lift - fall) * beyond < r:
+			lift = clampf((r + END_CLEAR - at.y) / beyond + fall, -LIFT_LIMIT, LIFT_LIMIT)
 	return PackedVector3Array([Vector3(flat.x, lift, flat.z), left])
 
 
@@ -334,10 +389,12 @@ func landing(at: Vector3, speed: Vector3, turning: Vector3 = Vector3.ZERO, limit
 
 ## A ball's [velocity, spin] after a bounce off the table that it meets at `speed` with the spin `turning`: it
 ## loses more of a hard fall than of a soft one, the table rubs its underside (up to the grip of a hollow ball that
-## stops sliding), which changes both its speed along the table and its spin, and it bites on the spin (`spin_bite`).
+## stops sliding), which changes both its speed along the table and its spin, and it bites on the spin (`spin_bite`),
+## giving the ball at most the energy the bounce took from it.
 func rebound(speed: Vector3, turning: Vector3) -> PackedVector3Array:
 	var r := params.ball_radius
 	var down := -speed.y
+	var before := _motion(speed, turning)
 	var e := clampf(params.bounce - params.bounce_loss * down, params.bounce_min, 1.0)
 	# The speed of the ball's underside along the table: its own and that of its spin.
 	var slip := Vector2(speed.x + r * turning.z, speed.z - r * turning.x)
@@ -349,19 +406,52 @@ func rebound(speed: Vector3, turning: Vector3) -> PackedVector3Array:
 		speed.z += change.y
 		turning.x -= 1.5 * change.y / r
 		turning.z += 1.5 * change.x / r
+	speed.y = down * e
 	# The table also bites on the spin itself: a share of its surface's speed goes into the ball (topspin shoots
 	# it forward, backspin holds it back), and that share of the spin is gone.
-	speed.x -= params.spin_bite * r * turning.z
-	speed.z += params.spin_bite * r * turning.x
-	turning.x *= 1.0 - params.spin_bite
-	turning.z *= 1.0 - params.spin_bite
-	speed.y = down * e
+	var push := Vector3(-r * turning.z, 0.0, r * turning.x)
+	var surface := push.length_squared()
+	if surface > 0.0:
+		# The share at which the ball would have all the energy back that it came with: the root of
+		# 5/6 surface s^2 + (speed . push - 2/3 surface) s = what the bounce took.
+		var square := surface * 5.0 / 6.0
+		var line := speed.dot(push) - surface * 2.0 / 3.0
+		var spare := maxf(before - _motion(speed, turning), 0.0)
+		var bite := minf(params.spin_bite, (sqrt(line * line + 4.0 * square * spare) - line) / (2.0 * square))
+		speed += push * bite
+		turning.x *= 1.0 - bite
+		turning.z *= 1.0 - bite
 	return PackedVector3Array([speed, turning])
 
 
-## The ball's energy for a unit of mass (tests): motion and height.
+## The energy of a unit of mass of a hollow ball in its flight and in its spin about the level axes.
+func _motion(speed: Vector3, turning: Vector3) -> float:
+	return 0.5 * speed.length_squared() + (turning.x * turning.x + turning.z * turning.z) * params.ball_radius ** 2 / 3.0
+
+
+## The ball `share` of the way through a tick that took it `from` one place `to` another: straight, or through the
+## last thing it met in that tick (`met`, as in `hits`), so a bounce is drawn on the table and not cut short above it.
+## A ball that was put somewhere (further than JUMP) is not drawn in between.
+func between(from: Vector3, to: Vector3, met: PackedFloat32Array, share: float) -> Vector3:
+	if from.distance_to(to) > JUMP:
+		return to
+	if met.is_empty():
+		return from.lerp(to, share)
+	var at := met.size() - HIT_SIZE
+	var bend := Vector3(met[at + 1], met[at + 2], met[at + 3])
+	if int(met[at]) == Event.TABLE or int(met[at]) == Event.FLOOR:
+		bend.y += params.ball_radius
+	var first := from.distance_to(bend)
+	var second := bend.distance_to(to)
+	var gone_by := share * (first + second)
+	if gone_by <= first:
+		return from.lerp(bend, gone_by / maxf(first, 0.0001))
+	return bend.lerp(to, (gone_by - first) / maxf(second, 0.0001))
+
+
+## The ball's energy for a unit of mass (tests): motion, spin and height.
 func energy() -> float:
-	return 0.5 * velocity.length_squared() + params.gravity * position.y
+	return 0.5 * velocity.length_squared() + spin.length_squared() * params.ball_radius ** 2 / 3.0 + params.gravity * position.y
 
 
 func snapshot() -> Array:

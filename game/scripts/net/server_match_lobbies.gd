@@ -354,18 +354,18 @@ func _start(t: Table, first: int) -> void:
 	t.ready = [false, false]
 	if t.game == NetMatchLobby.PP:
 		t.play = PingpongServerMatch.new(_round, first)
-		_begin(t, false)
+		for seat in 2:
+			_begin(t, seat, false)
 	else:
 		t.pair = ServerCourtPair.new(scores.lobby, room_of, t.game, t.ranked)
 		t.pair.finished.connect(_court_finished.bind(t.round_id))
 		t.pair.start(t.room, t.court, t.peers, t.ids, t.names, t.looks, t.first, t.round_id)
 
 
-func _begin(t: Table, resumed: bool) -> void:
-	for i in 2:
-		if t.peers[i] != 0:
-			channel.deliver(t.peers[i], &"start", {"seat": i, "court": t.court, "names": t.names, "looks": t.looks,
-					"resumed": resumed, "snapshot": t.play.snapshot(i)})
+func _begin(t: Table, seat: int, resumed: bool) -> void:
+	if t.peers[seat] != 0:
+		channel.deliver(t.peers[seat], &"start", {"seat": seat, "court": t.court, "names": t.names, "looks": t.looks,
+				"resumed": resumed, "snapshot": t.play.snapshot(seat)})
 
 
 func input(peer: int, id: int, seq: int, tick_no: int, paddle: int) -> void:
@@ -441,7 +441,7 @@ func member_ready(peer: int, account: int) -> void:
 				t.pair.rejoin(peer, account)
 				return
 			t.play.resume(seat)
-			_begin(t, true)
+			_begin(t, seat, true)
 			return
 
 

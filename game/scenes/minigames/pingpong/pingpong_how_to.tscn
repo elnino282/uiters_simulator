@@ -46,7 +46,7 @@ text = "Vung chéo sang trái hay phải: bóng đi bên đó"
 visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Right/Steal/Row"]
-text = "Giữ vợt yên trên đường bóng: chặn bóng"
+text = "Đợi bóng nảy bên mình rồi đánh · giữ yên là chặn"
 
 [node name="Keys" parent="Panel/Rows/Columns/Right/Dash/Row"]
 visible = false
@@ -74,6 +74,9 @@ text = "Chạm II ở góc trên phải : Tạm dừng"
 
 [node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Vung chéo : Bóng đi sang bên đó"
+
+[node name="Stance" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Bóng nảy bên mình : Rồi mới đánh được"
 
 [node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Giữ vợt yên : Chặn bóng"

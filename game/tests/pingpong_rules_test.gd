@@ -1,7 +1,7 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/pingpong_rules_test.gd
-## The table-tennis rules (PD-104): the verdict on each thing the ball does in a rally, the two rules a match file
-## can turn on (a serve's bounce on its own half, a volley), who serves, when a match is decided, and a whole match
+## The table-tennis rules (PD-104): the verdict on each thing the ball does in a rally, the rule a match file can turn
+## off (a serve's bounce on its own half), who may strike and when, who serves, when a match is decided, and a whole match
 ## played by serves nobody returns: points, the pause, the serve changing hands, the end, the statistics, giving up.
 
 const PARAMS: PingpongParams = preload("res://data/minigames/pingpong/match.tres")
@@ -12,6 +12,7 @@ const DT := PingpongSim.DT
 func run_tests() -> void:
 	_verdicts()
 	_options()
+	_turns()
 	_server()
 	_decides()
 	_match()
@@ -33,10 +34,10 @@ func _verdicts() -> void:
 	var rules := _rally(plain)
 	check_eq(rules.bounced(0), NOBODY, "A bounce before any stroke decides nothing")
 	check_eq(rules.lost(), NOBODY, "Nor does the floor")
-	check_eq(rules.struck(0), NOBODY, "The serve is struck")
-	check(rules.serving and rules.strokes == 1, "And counted as the serve")
+	rules.struck(0)
+	check(rules.serving and rules.strokes == 1, "The first stroke is counted as the serve")
 	check_eq(rules.bounced(1), NOBODY, "A first bounce on the receiver's half: play on")
-	check_eq(rules.struck(1), NOBODY, "The receiver returns")
+	rules.struck(1)
 	check(not rules.serving and rules.striker == 1 and rules.bounces == 0, "The return is not a serve")
 	check_eq(rules.bounced(0), NOBODY, "It bounces on the first seat's half")
 	check_eq(rules.bounced(0), 1, "A second bounce there: the striker's point")
@@ -53,7 +54,8 @@ func _verdicts() -> void:
 	check_eq(rules.lost(), 1, "A ball that leaves after its bounce on the receiver's half: the striker's point")
 	rules = _rally(plain)
 	rules.struck(0)
-	check_eq(rules.struck(1), NOBODY, "A volley is played on")
+	rules.bounced(1)
+	rules.struck(1)
 	check_eq(rules.strokes, 2, "Strokes are counted")
 	rules.restore(_rally(plain).snapshot())
 	check(rules.striker == NOBODY and rules.strokes == 0, "A snapshot restores the rally")
@@ -77,16 +79,32 @@ func _options() -> void:
 	rules.struck(1)
 	check_eq(rules.bounced(1), 0, "The option is for the serve only")
 
-	var volley := PARAMS.duplicate() as PingpongParams
-	volley.volley_fault = true
-	volley.serve_own_bounce = false
-	rules = _rally(volley)
-	check_eq(rules.struck(0), NOBODY, "With the volley rule the serve is still a stroke")
-	check_eq(rules.struck(1), 0, "A volley gives the point away")
-	rules = _rally(volley)
+
+## Only the receiver strikes, and only after the bounce on its half: no volley, no second stroke, no early one.
+func _turns() -> void:
+	var rules := _rally()
+	check(not rules.may_strike(0) and not rules.may_strike(1), "Before the serve nobody returns")
 	rules.struck(0)
+	rules.bounced(0)
+	check(not rules.may_strike(0) and not rules.may_strike(1), "Nor while the serve is on its way")
 	rules.bounced(1)
-	check_eq(rules.struck(1), NOBODY, "A stroke after the bounce does not")
+	check(rules.may_strike(1) and not rules.may_strike(0), "After its bounce there the receiver may, the server may not")
+	rules.struck(1)
+	check(not rules.may_strike(1) and not rules.may_strike(0), "A stroke is over once struck")
+	# A paddle at the net that covers every ball as soon as it has crossed: the ball goes by it to its bounce.
+	for depth: float in [0.2, 0.5, 0.9]:
+		var game := PingpongMatch.new(PARAMS)
+		var early := 0
+		for tick in 400:
+			var before := game.rules.bounces
+			var ball := game.sim.position
+			var net := PingpongInput.pack(-ball.x, clampf(PARAMS.cover_point(1, ball).y + 0.03 * (tick % 4), 0.15, depth))
+			game.step(_swing(tick, 0, 4.0) if game.phase == PingpongMatch.Phase.SERVE else PingpongInput.pack(-1.2, 2.2), net)
+			if game.sim.hitter == 1 and game.rules.strokes == 2 and before == 0:
+				early += 1
+			if game.phase == PingpongMatch.Phase.POINT:
+				break
+		check_eq(early, 0, "A paddle at the net (%.1f m) does not take the ball before its bounce" % depth)
 
 
 func _server() -> void:
@@ -146,6 +164,7 @@ func _match() -> void:
 			"Each won by the serve (%s)" % [points.slice(0, 3)])
 	check(PARAMS.decides(game.score[game.winner], game.score[1 - game.winner]) and ends[0][0] == game.winner,
 			"The winner has a deciding score (%s)" % [game.score])
+	check(game.is_decided() and not PingpongMatch.new(PARAMS).is_decided(), "And the match knows its score is one")
 	check_eq(game.stats[0].winners + game.stats[1].winners, points.size(), "Every point is a winner in the statistics")
 	check(game.stats[0].errors == 0 and game.stats[0].best_rally == 1 and game.stats[0].strokes == servers.count(0),
 			"Which count strokes and the longest rally (%s)" % [game.stats])

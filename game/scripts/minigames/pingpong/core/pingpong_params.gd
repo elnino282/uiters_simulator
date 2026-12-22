@@ -16,19 +16,18 @@ extends Resource
 @export var point_pause_ticks: int = 45
 ## Whether a serve must bounce on the server's own half first.
 @export var serve_own_bounce: bool = true
-## Whether striking the ball before it bounces on one's own half gives the point away.
-@export var volley_fault: bool = false
 
 @export_group("Table")
 @export var table_length: float = 2.74
 @export var table_width: float = 1.525
-## The floor under the table's top.
+## The floor under the table's top, and how thick the top is.
 @export var table_height: float = 0.76
+@export var table_thickness: float = 0.05
 @export var net_height: float = 0.1525
 ## How far the net reaches past each side of the table.
 @export var net_overhang: float = 0.1525
-## A ball this far from the table's middle on the floor plan is gone.
-@export var out_distance: float = 4.0
+## A ball this far from the table's middle on the floor plan has met the hall's wall.
+@export var out_distance: float = 4.5
 
 @export_group("Ball")
 @export var ball_radius: float = 0.02
@@ -49,6 +48,8 @@ extends Resource
 @export_range(0.0, 1.0) var net_keep: float = 0.4
 ## Bounce and grip of the floor (the ball is out by then; this is only seen and heard).
 @export_range(0.0, 1.0) var floor_bounce: float = 0.75
+## Share of its speed onto the hall's wall a ball comes back with.
+@export_range(0.0, 1.0) var wall_bounce: float = 0.4
 ## No ball flies faster.
 @export var ball_speed_cap: float = 30.0
 
@@ -112,7 +113,8 @@ extends Resource
 @export var spin_back: float = 0.6
 ## No stroke leaves more spin than this (rad/s) about either axis.
 @export var spin_cap: float = 200.0
-## Share of the speed of a spinning ball's surface that a bounce off the table turns into the ball's own speed.
+## Share of the speed of a spinning ball's surface that a bounce off the table turns into the ball's own speed, as
+## far as the energy that bounce lost allows.
 @export_range(0.0, 1.0) var spin_bite: float = 0.35
 ## A ball that comes with sidespin leaves the paddle sideways by this share of its surface's speed.
 @export var spin_react: float = 0.2

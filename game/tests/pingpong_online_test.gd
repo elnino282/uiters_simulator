@@ -225,6 +225,7 @@ func _match() -> void:
 	guest_id = guest.net.api.get_unique_id()
 	wire = guest.lobby.get_node("Matches")
 	check(await _wait(func() -> bool: return table.peers[1] == guest_id), "Seat recovered in another campus room")
+	check(flow.screen == view and view.client != null, "The player who stayed keeps the same match on screen")
 	check(guest_id != old and table.play.countdown > 0, "Reconnect starts another countdown")
 	var previous := guest
 	guest = await _connect("Takeover", "Hải Nam", true)
@@ -302,7 +303,8 @@ func _guest_ui() -> void:
 	(shell.invite_card.get_node("%Accept") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return shell.minigames.lobbies.screen is MatchLobby and not shell.minigames.lobbies.screen.state.is_empty()), "Card opens remote lobby")
 	_press("Chờ mình chút")
-	check(await _wait(func() -> bool: return not table.ready[1]), "Guest asks for a moment through the UI")
+	check(await _wait(func() -> bool: return not table.ready[1] and not shell.minigames.lobbies.screen.state.ready[1]),
+			"Guest asks for a moment through the UI")
 	_press("Sẵn sàng")
 	check(await _wait(func() -> bool: return table.ready == [false, true]), "Guest ready through the UI")
 	wire.request(A.START)

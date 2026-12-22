@@ -787,8 +787,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
 - **Table tennis** ([PINGPONG.md](PINGPONG.md), PD-104, PD-114). Four tables on Tòa A floor 2 support computer, friendly and ranked 1v1 play.
   Core (`scripts/minigames/pingpong/core`, `RefCounted`, 60 Hz with four sub-steps, metres): `PingpongParams`,
   `PingpongInput` (the paddle's place as one integer a seat a tick), `PingpongPaddle` (its velocity from the last
-  inputs), `PingpongSim` (the ball: gravity, drag, spin, table, net, swept paddle contact; `stroke` turns the swing as
-  its seat sees it into speed, direction and spin; `hits` of the last tick for sounds and sparks), `PingpongRules`,
+  inputs), `PingpongSim` (the ball: gravity, drag, spin, the table as a slab, net, wall, swept paddle contact; `stroke` turns the swing as
+  its seat sees it into speed, direction and spin; `hits` of the last tick for sounds and sparks), `PingpongRules`
+  (verdicts, and `may_strike`: only the receiver, once the ball bounced on its half),
   `PingpongMatch` (serve, rally, point, `snapshot()`/`restore()`). `PingpongAI` picks a swing by flying candidates on a
   copy of the ball; three `PingpongAIParams` levels. View: the court is the game's only 3D scene, `PingpongCourt3D`
   inside `PingpongStage`'s `SubViewport` (its own `World3D`, unsmoothed, a whole multiple of 640x360 by the window),
@@ -802,11 +803,17 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   standalone playtest scene.
   `PingpongServerMatch` runs the same simulation at 60 Hz, accepts sequenced packed inputs for the current round
   and sends a full snapshot with an acknowledgement every three ticks, also on the tick of a contact, a point,
-  a drop or countdown completion. A duplicate held position can yield to a newer move in the same tick.
-  `PingpongMatchClient`
-  restores it, replays unacknowledged input and smooths small visual corrections. Only fresh server frames trigger
-  point and contact effects. Seat 1 rotates the view by 180 degrees. Rejoining by account restores the held game,
-  resets input history and starts another countdown. The server writes one `pingpong` / `friend_1v1` result
+  a drop or countdown completion. Inputs that arrive in a burst wait their turn (up to six) while the seat has a ball
+  to meet, so a swing is played sample by sample; else all but a cushion are given up, and a paddle that lost more than
+  `GAP` in a row starts from its new place, not with a swing. `PingpongServerMatch.holds`
+  says when the match stands still (an absence or a countdown, only before a serve): a seat that drops in a rally has its
+  paddle put aside, and its absences with the countdowns after them add up to at most `HOLD_TOTAL`.
+  `PingpongMatchClient` restores the state and replays unacknowledged input. It keeps the ball, the contacts and the
+  other paddle by match tick and shows them at a time that slides between "as predicted" (the own stroke, a ball coming
+  in) and "as confirmed" (a ball on its way to the other seat, whose swing is only known later), so an answer never makes
+  the ball jump. A contact is told as the shown ball passes it, once; points come from server frames only. Seat 1
+  rotates the view by 180 degrees. Rejoining by account restores the held game for that seat only, resets its input
+  history and starts another countdown. The server writes one `pingpong` / `friend_1v1` result
   through `AccountStore.record_match` and signals `ServerDrl` on success.
   Tests: `pingpong_physics_test`, `pingpong_rules_test`, `pingpong_ai_test`, `pingpong_view_test`,
   `pingpong_audio_test`, `pingpong_prototype_test`, `pingpong_campus_test`, `pingpong_netcode_test`, `pingpong_online_test`.
