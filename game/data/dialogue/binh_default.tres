@@ -3,34 +3,128 @@
 [ext_resource type="Script" uid="uid://cd5j0daxm0c27" path="res://scripts/data/dialogue_line.gd" id="1_line"]
 [ext_resource type="Script" uid="uid://dg1i0fs82mii4" path="res://scripts/data/dialogue_data.gd" id="2_data"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_choice.gd" id="3_choice"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_condition.gd" id="4_condition"]
 
 [sub_resource type="Resource" id="Choice_0"]
 script = ExtResource("3_choice")
-text = "Mình cũng mới tới"
-reply = PackedStringArray("Vậy là có đồng minh rồi!")
+text = "Bạn học ngành gì?"
+reply = PackedStringArray("Kỹ thuật phần mềm. Nghe oai vậy chứ ngày nào cũng ngồi sửa lỗi.")
 
 [sub_resource type="Resource" id="Choice_1"]
 script = ExtResource("3_choice")
 text = "Bạn đứng đây làm gì?"
 reply = PackedStringArray("Canh chỗ ngồi đẹp nhất chứ gì nữa.")
 
-[sub_resource type="Resource" id="Line_0"]
+[sub_resource type="Resource" id="When_hello"]
+script = ExtResource("4_condition")
+first_talk = true
+
+[sub_resource type="Resource" id="Line_hello"]
 script = ExtResource("1_line")
 speaker = "Bình"
-text = "Ê, bạn cũng tân sinh viên hả? Mình là Bình, cùng khoá nè."
+text = "Ê, chào bạn! Mình là Bình, sinh viên năm hai."
+condition = SubResource("When_hello")
 choices = Array[ExtResource("3_choice")]([SubResource("Choice_0"), SubResource("Choice_1")])
 
-[sub_resource type="Resource" id="Line_1"]
+[sub_resource type="Resource" id="When_away"]
+script = ExtResource("4_condition")
+min_days_away = 7
+
+[sub_resource type="Resource" id="Line_away"]
 script = ExtResource("1_line")
 speaker = "Bình"
-text = "Nhận thẻ sinh viên ở tòa A chưa? Trong sảnh có cây đàn piano, ai cũng chơi thử được."
+text = "Lâu rồi mới gặp bạn đó! Ghé chơi là vui rồi."
+condition = SubResource("When_away")
 
-[sub_resource type="Resource" id="Line_2"]
+[sub_resource type="Resource" id="When_won_close"]
+script = ExtResource("4_condition")
+last_match = 2
+
+[sub_resource type="Resource" id="Line_won_close"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Nghe nói {day} bạn thắng {opponent} sát nút hả? Đỉnh ghê!"
+condition = SubResource("When_won_close")
+
+[sub_resource type="Resource" id="When_won"]
+script = ExtResource("4_condition")
+last_match = 1
+
+[sub_resource type="Resource" id="Line_won"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Nghe đồn {day} bạn thắng một trận {game}. Bữa nào chỉ mình với nha."
+condition = SubResource("When_won")
+
+[sub_resource type="Resource" id="When_lost"]
+script = ExtResource("4_condition")
+last_match = 3
+
+[sub_resource type="Resource" id="Line_lost"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Nghe nói {day} bạn thua một trận {game}. Không sao, mình thua hoài nè."
+condition = SubResource("When_lost")
+
+[sub_resource type="Resource" id="When_year_1"]
+script = ExtResource("4_condition")
+badges = Array[int]([1])
+
+[sub_resource type="Resource" id="Line_year_1"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Bạn năm nhất hả? Mình trên bạn một năm, bí gì cứ hỏi mình."
+condition = SubResource("When_year_1")
+
+[sub_resource type="Resource" id="When_year_3"]
+script = ExtResource("4_condition")
+badges = Array[int]([3, 4])
+
+[sub_resource type="Resource" id="Line_year_3"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Năm {year} rồi à? Nhanh ghê. Mình vẫn năm hai nè."
+condition = SubResource("When_year_3")
+
+[sub_resource type="Resource" id="When_xmas"]
+script = ExtResource("4_condition")
+event_id = &"xmas_2026"
+
+[sub_resource type="Resource" id="Line_xmas"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Trường trang trí Giáng sinh rồi đó, bạn đi ngắm chưa?"
+condition = SubResource("When_xmas")
+
+[sub_resource type="Resource" id="Line_card"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Nhận thẻ sinh viên ở tòa A chưa? Có thẻ rồi mới chơi được ở các sân nha."
+blocks_flags = Array[StringName]([&"has_student_card"])
+
+[sub_resource type="Resource" id="Line_piano"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Trong sảnh tòa A có cây đàn piano, ai cũng chơi thử được."
+requires_flags = Array[StringName]([&"has_student_card"])
+
+[sub_resource type="Resource" id="Line_courts"]
 script = ExtResource("1_line")
 speaker = "Bình"
 text = "Sau tòa C còn có sân bóng rổ với sân bóng đá. Rảnh thì ra làm vài trận nha."
 
+[sub_resource type="Resource" id="Line_course"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Năm ngoái mình học Nhập môn lập trình tới hai lần. Thuộc luôn ví dụ của thầy."
+
+[sub_resource type="Resource" id="Line_spot"]
+script = ExtResource("1_line")
+speaker = "Bình"
+text = "Mình đứng đây canh chỗ ngồi đẹp. Ai đứng dậy là mình chiếm liền."
+
 [resource]
 script = ExtResource("2_data")
 dialogue_id = &"binh_default"
-lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])
+one_at_a_time = true
+lines = Array[ExtResource("1_line")]([SubResource("Line_hello"), SubResource("Line_away"), SubResource("Line_won_close"), SubResource("Line_won"), SubResource("Line_lost"), SubResource("Line_year_1"), SubResource("Line_year_3"), SubResource("Line_xmas"), SubResource("Line_card"), SubResource("Line_piano"), SubResource("Line_courts"), SubResource("Line_course"), SubResource("Line_spot")])

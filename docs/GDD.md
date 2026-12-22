@@ -105,6 +105,14 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - **Thẻ SV giống thẻ thật** (MSSV từ email `@gm.uit.edu.vn`, hoặc ngẫu nhiên cho người ngoài UIT; Khoá từ MSSV) và **Tủ đồ** 10 mục (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc).
 - **Sự kiện theo mùa** bằng dữ liệu; Giáng sinh 15–31/12/2026 làm trước.
 
+### 2g. NPC nhớ bạn là ai (PX-32)
+- **Ai:** Bình (sinh viên **năm hai**, trước căng tin), bảo vệ Tòa B và Thầy Đông. Mỗi lần nói chuyện là **một câu ngắn**; riêng lần đầu gặp, Bình chào, cho hỏi lại một câu rồi trả lời. Bảo vệ cổng, An và Huy vẫn nói theo nhiệm vụ đầu (2a).
+- **Câu chọn theo điều kiện có thật:** buổi trong ngày (cùng đồng hồ HUD), năm học, trận gần nhất nếu là hôm nay hoặc hôm qua (thắng, thắng sát nút, thua; môn nào; tên đối thủ máy), sự kiện đang chạy, từ 7 ngày chưa nói chuyện, lần đầu gặp, đã có thẻ SV hay chưa. Ví dụ: "Nghe nói hôm qua bạn thắng Gia Huy sát nút hả?".
+- **Không biết thì không nói:** ngoại tuyến hoặc máy chủ chưa gửi năm học, sự kiện thì các câu đó không xuất hiện. Mỗi NPC có ít nhất 4 câu lúc nào cũng đúng.
+- **Không lặp:** câu đã nghe chỉ trở lại khi đã nghe hết các câu đang hợp. Cùng một câu về đối thủ khác hoặc môn khác tính là câu mới.
+- **Trí nhớ nằm trên máy**, tách theo tài khoản, không gửi máy chủ; đổi máy thì NPC coi như mới gặp. Trận với bạn bè không lưu tên bạn.
+- Lời thoại do người viết, không dùng AI (PD-012 hoãn). NPC đứng yên (PD-010 hoãn). Không nhắc chuỗi ngày, không trách người chơi vắng mặt.
+
 ## 3. Kỹ thuật
 - **Server:** Godot headless, `WebSocketMultiplayerPeer` (web không dùng ENet/UDP). Bắt buộc **WSS (TLS)**. (PD-047)
 - **Phòng:** nhiều phòng trong **1 tiến trình server**; mỗi phòng là một node con, lọc đồng bộ bằng visibility của `MultiplayerSynchronizer`.

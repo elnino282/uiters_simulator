@@ -248,6 +248,9 @@ func _ready() -> void:
 	menu_pages.drl = drl
 	menu_pages.daily = daily
 	drl.changed.connect(_refresh_bottom_hud)
+	gameplay.dialogue.memory.settings = LocalSettings.new(settings_path)
+	gameplay.dialogue.memory.clock = func() -> int: return int(clock_panel.clock.call())
+	NpcTalkWiring.bind(gameplay.dialogue.memory, net, drl, daily, minigames)
 	wardrobe = WardrobeWiring.new(net, gameplay, wardrobe_screen, character_screen, game_menu, toast,
 			reward_dialog, celebration, online, settings_path)
 	wardrobe.refresh_hud = _refresh_bottom_hud

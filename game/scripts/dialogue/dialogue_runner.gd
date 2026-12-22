@@ -2,7 +2,8 @@ class_name DialogueRunner
 extends RefCounted
 ## Pure dialogue progress: one conversation at a time. No nodes, no input, no UI.
 ## Lines with flag conditions (DialogueLine.requires_flags / blocks_flags) are filtered against the
-## injected GameState when a conversation starts; lines without conditions always play.
+## injected GameState when a conversation starts, and lines with a DialogueCondition against what NpcMemory knows of the
+## player; lines without conditions always play. A DialogueData with `one_at_a_time` plays a single one of them.
 ## Observers (DialogueBox, GameplayRoot) react to its signals (PD-001).
 ## A line with `choices` waits for choose(): advance() does nothing until one is picked, and the chosen reply lines
 ## are inserted right after it (one level deep), so `index`/`count` refer to the list including the reply.
@@ -15,6 +16,8 @@ signal choice_made(index: int, choice: DialogueChoice)
 
 ## Read-only source of flag values. Null = every flag reads as false.
 var state: GameState
+## What the NPCs know and remember of the player. On its own it lasts for the session; the shell feeds it and keeps it.
+var memory := NpcMemory.new()
 var _lines: Array[DialogueLine] = []
 var _index: int = -1
 var _subject_id: StringName = &""
@@ -65,13 +68,17 @@ func choose(index: int) -> bool:
 	return true
 
 
-## The lines of `data` whose conditions hold right now, in authored order. `data` is not changed.
-func available_lines(data: DialogueData) -> Array[DialogueLine]:
+## The lines of `data` whose conditions hold right now for a talk with `subject`, in authored order. `data` is not changed.
+func available_lines(data: DialogueData, subject: StringName = &"") -> Array[DialogueLine]:
+	return _fitting(data, memory.facts_for(subject))
+
+
+func _fitting(data: DialogueData, facts: DialogueFacts) -> Array[DialogueLine]:
 	var result: Array[DialogueLine] = []
 	if data == null:
 		return result
 	for line in data.lines:
-		if line != null and _passes(line):
+		if line != null and _passes(line, facts):
 			result.append(line)
 	return result
 
@@ -80,9 +87,21 @@ func available_lines(data: DialogueData) -> Array[DialogueLine]:
 func start(data: DialogueData, subject: StringName) -> bool:
 	if is_active():
 		return false
-	var lines := available_lines(data)
+	var facts := memory.facts_for(subject)
+	var lines := _fitting(data, facts)
 	if lines.is_empty():
 		return false
+	var heard: Array[int] = []
+	if data.one_at_a_time:
+		var keys: Array[int] = []
+		for line in lines:
+			keys.append(facts.key(line.text))
+		var next := memory.pick(subject, keys)
+		lines = [lines[next]]
+		heard = [keys[next]]
+	memory.note_talk(subject, heard)
+	for i in lines.size():
+		lines[i] = facts.spoken(lines[i])
 	_lines = lines
 	_subject_id = subject
 	_index = 0
@@ -113,7 +132,11 @@ func _begin_line() -> void:
 		choices_offered.emit(current_line().choices)
 
 
-func _passes(line: DialogueLine) -> bool:
+func _passes(line: DialogueLine, facts: DialogueFacts) -> bool:
+	if line.condition != null and not line.condition.fits(facts):
+		return false
+	if facts.fill(line.text).is_empty() and not line.text.is_empty():
+		return false
 	for flag in line.requires_flags:
 		if not _flag(flag):
 			return false

@@ -599,8 +599,8 @@ func _test_main_scene() -> void:
 	await ticks(SLIDE_TICKS)
 	check(box.visible, "Main: dialogue opens")
 	check(not prompt.visible, "Main: prompt is hidden while the dialogue is open")
-	# Bình's three lines and the reply to the first choice (binh_default).
-	for i in 4:
+	# Bình's greeting and the reply to its first choice (binh_default).
+	for i in 2:
 		await _next_line(box)
 	await ticks(SLIDE_TICKS)
 	check(not box.visible and prompt.visible, "Main: prompt returns after the dialogue")

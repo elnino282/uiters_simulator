@@ -158,7 +158,13 @@ budget (`NetServer._arriving`).
 **Gameplay layer.** `GameState` (`scripts/state/game_state.gd`) holds all mutable gameplay state as plain data; the
 server keeps its progress part (`to_progress_json`, PD-048) and there is no local save. `QuestTracker` advances quests
 from gameplay events and applies step rewards (PD-032); `InventorySystem` owns key-item rules (PD-034);
-`DialogueRunner` plays `DialogueData` with flag conditions and choices. `Interactable` areas use their own physics
+`DialogueRunner` plays `DialogueData` with flag conditions and choices. A line may also carry a `DialogueCondition` (period
+of the day, year badge, latest match, running event, days since the last talk, first talk) and words in braces (`{day}`,
+`{game}`, `{opponent}`, `{year}`); it is left out while something it needs is not known. With `one_at_a_time` each talk
+says one line: the first in the file never heard, else the one heard longest ago. `NpcMemory` (`DialogueRunner.memory`)
+answers with `DialogueFacts`; it keeps the talks, the lines heard and the latest match per account in `LocalSettings`
+(section `npc`, never on the server), and `NpcTalkWiring` feeds it from `DrlWiring`, `DailyWiring` and the minigames'
+`match_finished`. `Interactable` areas use their own physics
 layer (PD-015); the player's `InteractionDetector` focuses the nearest, scored by distance minus 8 px times how much
 the paperdoll faces it, and moves the focus only to a target better by 6 px; it emits `interaction_requested` and the
 player turns to face whom they talk to. NPCs

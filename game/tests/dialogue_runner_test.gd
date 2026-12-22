@@ -1,11 +1,16 @@
 extends SceneTreeTest
 ## godot --headless --path game --script res://tests/dialogue_runner_test.gd
-## DialogueRunner unit + signal tests (linear and flag-conditioned lines), and integrity of every
-## authored dialogue resource.
+## DialogueRunner unit + signal tests (linear and flag-conditioned lines), the lines that depend on what NpcMemory knows
+## of the player and never repeat early (PX-32), and integrity of every authored dialogue resource.
 
 
 ## A choice button's text room: the button minus the menu cursor and its gap on each side.
 const CHOICE_ROOM := DialogueBox.CHOICE_SIZE.x - 2.0 * (UiMenuButton.CURSOR_GAP + UiMarks.CURSOR_SIZE.x + 2.0)
+const TEST_SETTINGS := "user://test_npc_memory_settings.cfg"
+## 2026-12-22 09:00 in Việt Nam.
+const MORNING := 1797904800
+const HOUR := 3600
+const NPC_ID := &"npc_x"
 
 
 func run_tests() -> void:
@@ -16,6 +21,11 @@ func run_tests() -> void:
 	_test_authored_dialogue()
 	_test_choices()
 	_test_authored_choices()
+	_test_condition_fields()
+	_test_match_facts()
+	_test_no_repeat()
+	_test_memory_kept()
+	_test_authored_talks()
 
 
 func _make(count: int) -> DialogueData:
@@ -152,13 +162,8 @@ func _test_authored_dialogue() -> void:
 	var no_card := load("res://data/dialogue/gate_no_card.tres") as DialogueData
 	check_eq(no_card.lines[0].requires_flags, [&"has_admission_letter"] as Array[StringName], "gate_no_card uses a flag condition")
 	check_eq(DialogueRunner.new(GameState.new()).available_lines(no_card).size(), no_card.lines.size(), "gate_no_card plays in full with the letter")
-	for file in ["an_completed", "binh_default"]:
-		var old := load("res://data/dialogue/%s.tres" % file) as DialogueData
-		var conditional := false
-		for line in old.lines:
-			conditional = conditional or not line.requires_flags.is_empty() or not line.blocks_flags.is_empty()
-		check(not conditional, "Existing dialogue has no conditions: " + file)
-		check_eq(DialogueRunner.new(GameState.new()).available_lines(old), old.lines, "Existing dialogue plays every line: " + file)
+	var old := load("res://data/dialogue/an_completed.tres") as DialogueData
+	check_eq(DialogueRunner.new(GameState.new()).available_lines(old), old.lines, "Dialogue without conditions plays every line")
 
 
 func _choice(label: String, reply: PackedStringArray) -> DialogueChoice:
@@ -215,3 +220,236 @@ func _test_authored_choices() -> void:
 				check(not choice.text.is_empty() and text_width(choice.text, true) <= CHOICE_ROOM, "Choice fits one button: '%s' in %s" % [choice.text, file])
 				check(not choice.reply.is_empty(), "Choice has a reply: '%s' in %s" % [choice.text, file])
 	check(with_choices >= 5, "The gate and the card desk offer choices (%d)" % with_choices)
+
+
+# --- What the NPCs know of the player (PX-32) ---
+
+func _memory(at: int = MORNING) -> NpcMemory:
+	var memory := NpcMemory.new()
+	memory.clock = func() -> int: return at
+	return memory
+
+
+func _when(fields: Dictionary) -> DialogueCondition:
+	var condition := DialogueCondition.new()
+	for field: StringName in fields:
+		condition.set(field, fields[field])
+	return condition
+
+
+func _summary(changes: Dictionary = {}) -> Dictionary:
+	var summary := {"winner": 0, "my_team": 0, "score": [9, 7], "mode": "npc_1v1", "level_name": "Vừa", "opponent": "Gia Huy"}
+	summary.merge(changes, true)
+	return summary
+
+
+## Every field of a condition, with what makes it hold, what does not, and nothing known (never a guess).
+func _test_condition_fields() -> void:
+	var unknown := DialogueFacts.new()
+	check(DialogueCondition.new().fits(unknown), "A condition that asks nothing always holds")
+	var memory := _memory()
+	check(_when({&"first_talk": true}).fits(memory.facts_for(NPC_ID)), "First talk: nothing remembered")
+	memory.note_talk(NPC_ID)
+	check(not _when({&"first_talk": true}).fits(memory.facts_for(NPC_ID)), "First talk: not after one")
+	check(_when({&"first_talk": true}).fits(memory.facts_for(&"npc_y")), "First talk: each NPC has its own")
+	var away := _when({&"min_days_away": 7})
+	check(not away.fits(unknown) and not away.fits(memory.facts_for(NPC_ID)), "Away: neither unknown nor today")
+	memory.clock = func() -> int: return MORNING + 6 * 86400
+	check(not away.fits(memory.facts_for(NPC_ID)), "Away: six days are not seven")
+	memory.clock = func() -> int: return MORNING + 7 * 86400 - 8 * HOUR
+	check(away.fits(memory.facts_for(NPC_ID)), "Away: seven days, counted from midnight")
+	memory.clock = func() -> int: return MORNING - 9 * 86400
+	check(not away.fits(memory.facts_for(NPC_ID)), "Away: a clock set back is no absence")
+
+	var morning := _when({&"periods": ["Sáng"] as Array[String]})
+	check(morning.fits(_memory().facts_for(NPC_ID)) and not morning.fits(_memory(MORNING + 3 * HOUR).facts_for(NPC_ID))
+			and not morning.fits(unknown), "Period: 9:00 is Sáng, 12:00 is not")
+	var third := _when({&"badges": [3, 4] as Array[int]})
+	memory = _memory()
+	check(not third.fits(memory.facts_for(NPC_ID)), "Year: not known yet")
+	memory.badge = 3
+	check(third.fits(memory.facts_for(NPC_ID)) and memory.facts_for(NPC_ID).fill("Năm {year}") == "Năm 3", "Year: 3")
+	memory.badge = 5
+	check(not third.fits(memory.facts_for(NPC_ID)) and memory.facts_for(NPC_ID).fill("Năm {year}") == "", "Year: a graduate has none")
+	var xmas := _when({&"event_id": &"xmas_2026"})
+	check(not xmas.fits(memory.facts_for(NPC_ID)), "Event: not known yet")
+	memory.set_event(&"xmas_2026")
+	check(xmas.fits(memory.facts_for(NPC_ID)), "Event: the server runs it")
+	memory.clock = func() -> int: return MORNING + 86400
+	check(not xmas.fits(memory.facts_for(NPC_ID)), "Event: past midnight it may be over")
+	memory.set_event(&"")
+	check(not xmas.fits(memory.facts_for(NPC_ID)), "Event: none runs")
+
+
+func _test_match_facts() -> void:
+	var won := _when({&"last_match": DialogueCondition.LastMatch.WON})
+	var close := _when({&"last_match": DialogueCondition.LastMatch.WON_CLOSE})
+	var lost := _when({&"last_match": DialogueCondition.LastMatch.LOST})
+	var text := "{day} {game} {opponent}"
+	var memory := _memory()
+	for condition: DialogueCondition in [won, close, lost]:
+		check(not condition.fits(memory.facts_for(NPC_ID)), "Match: none is known")
+	memory.note_match(&"badminton", _summary())
+	var facts := memory.facts_for(NPC_ID)
+	check(won.fits(facts) and close.fits(facts) and not lost.fits(facts), "Match: a close win")
+	check_eq(facts.fill(text), "hôm nay cầu lông Gia Huy", "Match: its words")
+	memory.clock = func() -> int: return MORNING + 86400
+	check_eq(memory.facts_for(NPC_ID).fill(text), "hôm qua cầu lông Gia Huy", "Match: yesterday")
+	memory.clock = func() -> int: return MORNING + 2 * 86400
+	check(not won.fits(memory.facts_for(NPC_ID)) and memory.facts_for(NPC_ID).fill(text) == "", "Match: two days ago is no news")
+	memory = _memory()
+	memory.note_match(&"badminton", _summary({"score": [11, 2]}))
+	check(won.fits(memory.facts_for(NPC_ID)) and not close.fits(memory.facts_for(NPC_ID)), "Match: a clear win")
+	memory.note_match(&"badminton", _summary({"winner": 1, "score": [7, 9]}))
+	check(lost.fits(memory.facts_for(NPC_ID)) and not won.fits(memory.facts_for(NPC_ID)), "Match: only the latest counts")
+	memory.note_match(&"football", _summary({"winner": -1, "score": [1, 1]}))
+	check(not lost.fits(memory.facts_for(NPC_ID)) and not won.fits(memory.facts_for(NPC_ID)), "Match: a draw is neither")
+	memory.note_match(&"basketball", _summary({"winner": 1, "my_team": 1, "score": [10, 12]}))
+	check(close.fits(memory.facts_for(NPC_ID)), "Match: won from the second seat")
+	memory.note_match(&"pool", _summary({"score": [8, 7]}))
+	check(won.fits(memory.facts_for(NPC_ID)) and not close.fits(memory.facts_for(NPC_ID)), "Match: a rack's score does not say it was close")
+	memory.note_match(&"pingpong", _summary({"opponent": "Vừa"}))
+	check(won.fits(memory.facts_for(NPC_ID)) and memory.facts_for(NPC_ID).fill(text) == "", "Match: a level is not a name")
+	memory.note_match(&"basketball", _summary({"mode": "friend_1v1", "opponent": "Lan"}))
+	facts = memory.facts_for(NPC_ID)
+	check(won.fits(facts) and not close.fits(facts) and not facts.words.has("opponent"), "Match: a friend is not named and may have left early")
+	memory.note_match(&"basketball", _summary({"winner": 1, "my_team": -1}))
+	check(won.fits(memory.facts_for(NPC_ID)), "Match: one the player only watched is not theirs")
+
+
+func _talks(texts: Array[String]) -> DialogueData:
+	var data := DialogueData.new()
+	data.one_at_a_time = true
+	for text in texts:
+		data.lines.append(_line(text))
+	return data
+
+
+## One talk: the text said.
+func _say(runner: DialogueRunner, data: DialogueData, subject: StringName = NPC_ID) -> String:
+	if not runner.start(data, subject):
+		return ""
+	var text := runner.current_line().text
+	while runner.is_active():
+		if runner.current_choices().is_empty():
+			runner.advance()
+		else:
+			runner.choose(0)
+	return text
+
+
+func _test_no_repeat() -> void:
+	var data := _talks(["morning", "a", "b", "c"])
+	data.lines[0].condition = _when({&"periods": ["Sáng"] as Array[String]})
+	var runner := DialogueRunner.new()
+	runner.memory = _memory(MORNING + 5 * HOUR)
+	var said: Array[String] = []
+	for i in 6:
+		said.append(_say(runner, data))
+	check_eq(said, ["a", "b", "c", "a", "b", "c"] as Array[String], "Each line once, then the one heard longest ago")
+	check_eq(_say(runner, data, &"npc_y"), "a", "Another NPC starts its own round")
+	runner.memory.clock = func() -> int: return MORNING + 86400
+	check_eq(_say(runner, data), "morning", "A line that fits for the first time comes first")
+	check_eq([_say(runner, data), _say(runner, data), _say(runner, data), _say(runner, data)], ["a", "b", "c", "morning"],
+			"and does not come back before the others")
+	check_eq(data.lines[1].text, "a", "The DialogueData is not changed")
+
+	# The words count: a win over somebody else is another line, the same win a day later is not.
+	data = _talks(["{day} thắng {opponent}", "a"])
+	runner = DialogueRunner.new()
+	runner.memory = _memory()
+	check_eq(_say(runner, data), "a", "A line with a word that is not known is left out")
+	runner.memory.note_match(&"football", _summary())
+	check_eq(_say(runner, data), "hôm nay thắng Gia Huy", "Known, it is said with its words")
+	check_eq(data.lines[0].text, "{day} thắng {opponent}", "on a copy of the line")
+	runner.memory.clock = func() -> int: return MORNING + 86400
+	check_eq(_say(runner, data), "a", "The same win a day later is no new line")
+	runner.memory.note_match(&"football", _summary({"opponent": "Lan Chi"}))
+	check_eq(_say(runner, data), "hôm nay thắng Lan Chi", "A win over somebody else is")
+
+
+## Kept on this device per account; before the account is known, for the session only.
+func _test_memory_kept() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var data := _talks(["a", "b"])
+	var runner := DialogueRunner.new()
+	runner.memory = _memory()
+	runner.memory.settings = LocalSettings.new(TEST_SETTINGS)
+	check_eq(_say(runner, data), "a", "No account yet: a talk")
+	check(not FileAccess.file_exists(TEST_SETTINGS), "is not saved")
+	runner.memory.use_account("26990001")
+	check_eq(_say(runner, data), "a", "An account starts with its own memory")
+	runner.memory.note_match(&"badminton", _summary())
+	check(not FileAccess.get_file_as_string(TEST_SETTINGS).contains("26990001"), "The student number itself is not written")
+	runner.memory.use_account("26990002")
+	check(runner.memory.facts_for(NPC_ID).days_away < 0 and runner.memory.facts_for(NPC_ID).match_result.is_empty(),
+			"Another account on the same device: no talk and no match of the first")
+	check_eq(_say(runner, data), "a", "and it hears the first line")
+
+	var later := DialogueRunner.new()
+	later.memory = _memory(MORNING + 86400)
+	later.memory.settings = LocalSettings.new(TEST_SETTINGS)
+	later.memory.use_account("26990001")
+	var facts := later.memory.facts_for(NPC_ID)
+	check(facts.days_away == 1 and facts.match_result == DialogueFacts.WON and facts.match_close, "The next start remembers the talk and the match")
+	check_eq(_say(later, data), "b", "and goes on with the line not heard yet")
+	check_eq(_say(later, data, &"sign_x"), "a", "A sign talks too")
+	check(later.memory.facts_for(&"sign_x").days_away < 0, "but remembers nobody")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+## Bình, the Tòa B guard and Thầy Đông in every state a player can be in: at least 4 lines in 5 talks, each one true.
+func _test_authored_talks() -> void:
+	var events := (load("res://data/events/events.tres") as SeasonalEventList)
+	var periods: Array = WallClock.PERIODS.map(func(period: Array) -> String: return period[0])
+	var said_somewhere: Dictionary[String, bool] = {}
+	for file: String in ["binh_default", "toa_b_guard", "lecturer_bien_default"]:
+		var data := load("res://data/dialogue/%s.tres" % file) as DialogueData
+		check(data.one_at_a_time and data.lines.size() >= 8, "%s: one of %d lines a talk" % [file, data.lines.size()])
+		for line in data.lines:
+			if line.condition == null:
+				continue
+			for period in line.condition.periods:
+				check(periods.has(period), "%s: known period %s" % [file, period])
+			check(line.condition.event_id.is_empty() or events.find(line.condition.event_id) != null, "%s: known event" % file)
+			check(line.condition.badges.all(func(badge: int) -> bool: return badge >= 1 and badge <= DrlRules.MAX_YEAR + 1), "%s: known years" % file)
+		var fewest := 5
+		for hour: int in [2, 9, 12, 15, 20]:
+			for badge in 6:
+				for event: StringName in [&"", &"xmas_2026"]:
+					for last: Dictionary in [{}, {"winner": 0}, {"winner": 1, "score": [7, 9]}, {"mode": "friend_1v1", "opponent": "Lan"}]:
+						for card: bool in [false, true]:
+							var runner := DialogueRunner.new(GameState.new())
+							runner.state.has_student_card = card
+							runner.memory = _memory(MORNING + (hour - 9) * HOUR)
+							runner.memory.badge = badge
+							runner.memory.set_event(event)
+							if not last.is_empty():
+								runner.memory.note_match(&"badminton", _summary(last))
+							var said: Dictionary[String, bool] = {}
+							for i in 5:
+								var text := _say(runner, data)
+								said[text] = true
+								check(not text.is_empty() and not text.contains("{"), "%s: a whole line (%s)" % [file, text])
+								_check_true(text, hour, badge, event, last, card)
+							fewest = mini(fewest, said.size())
+							said_somewhere.merge(said)
+		check(fewest >= 4, "%s: 5 talks in a row give at least 4 lines (%d)" % [file, fewest])
+	check(said_somewhere.has("Nghe nói hôm nay bạn thắng Gia Huy sát nút hả? Đỉnh ghê!"), "Bình heard of the close win")
+	check(said_somewhere.has("Năm 3 rồi à? Nhanh ghê. Mình vẫn năm hai nè."), "and sees the year")
+
+
+## What a line claims, read from its words, against the state it was said in.
+func _check_true(text: String, hour: int, badge: int, event: StringName, last: Dictionary, card: bool) -> void:
+	var claims := {
+		"buổi sáng": hour == 9, "Khuya": hour == 2, "năm nhất": badge == 1, "Năm 3": badge == 3, "Năm 4": badge == 4,
+		"ốt nghiệp": badge == 5, "Giáng sinh": event == &"xmas_2026", "thắng": _won(last),
+		"thua một trận": int(last.get("winner", 0)) == 1, "Gia Huy": _won(last) and not last.has("mode"), "sát nút": _won(last) and not last.has("mode"),
+		"Lâu": false, "Nhận thẻ": not card, "ai cũng chơi thử": card,
+	}
+	for words: String in claims:
+		check(not text.contains(words) or claims[words], "True for this player (%s): %s" % [words, text])
+
+
+func _won(last: Dictionary) -> bool:
+	return not last.is_empty() and int(last.get("winner", 0)) == 0
