@@ -504,6 +504,38 @@ window.uitersGoogle = (function () {
 	};
 })();
 
+// A phone's keyboard. The engine does not know how much of the page the keyboard covers, so the page keeps that
+// height (device pixels) for the game to read (MobilePlatform.virtual_keyboard_height_px). It is 0 with no text field
+// in use and while the page is pinch-zoomed (the visual viewport is then smaller for another reason). An iPhone moves
+// the page up instead of making it shorter: it is put back when the field is left.
+window.uitersKeyboard = (function () {
+	const api = { height: 0 };
+	const isField = (element) => Boolean(element && element.matches && element.matches('input, textarea'));
+	function update(field) {
+		const viewport = window.visualViewport;
+		if (!viewport || viewport.scale !== 1 || !isField(field)) {
+			api.height = 0;
+			return;
+		}
+		const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+		api.height = Math.round(Math.max(0, covered) * window.devicePixelRatio);
+	}
+	const refresh = () => update(document.activeElement);
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', refresh);
+		window.visualViewport.addEventListener('scroll', refresh);
+	}
+	document.addEventListener('focusin', refresh);
+	// The field that is left may still be the active element here: the one the focus goes to (or none) counts.
+	document.addEventListener('focusout', (event) => {
+		update(event.relatedTarget);
+		if (!isField(event.relatedTarget)) {
+			window.scrollTo(0, 0);
+		}
+	});
+	return api;
+}());
+
 // A phone's Back. The page keeps one entry of its own in the history, so the browser's Back comes here instead of
 // leaving the game: the game closes what is open (MobilePlatform.dispatch_web_back) and asks for the entry again with
 // arm(). A screen with nothing behind it (the title) does not ask, and the next Back leaves the page. An entry added

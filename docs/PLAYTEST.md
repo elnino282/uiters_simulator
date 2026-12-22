@@ -429,6 +429,8 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   cuộn thẻ. Trong **Cài đặt**, kéo thanh âm lượng và vuốt để tới **Quyền riêng tư**.
 - [ ] **Bàn phím ảo:** chạm vào ô nhập tên, mã phòng, ô Chat thì bàn phím điện thoại bật lên
   (`html/experimental_virtual_keyboard` đã bật trong `game/export_presets.cfg`).
+- [ ] **Cất bàn phím ảo (Android và iPhone):** thanh nhập nằm trên bàn phím; cất bàn phím (Back, **Xong**) thì thanh nhập tự
+  đóng và trang trở về đúng chỗ, không bị lệch lên trên hay chừa dải đen.
 - [ ] **Màn hình:** xoay ngang, thanh địa chỉ trình duyệt và hai dải đen trên màn hình dài (20:9) không che hay làm khó bấm
   nút nào.
 - [ ] **Minigame:** nút cảm ứng của Đối kháng bóng rổ (`VersusTouchHud`), bóng đá (`FootballTouchHud`) và 4 làn của Piano

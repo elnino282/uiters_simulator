@@ -944,7 +944,8 @@ cards and drawers (`ChatPanel` `%Quick` and `%Prefix`,
 `WardrobeScreen` `ChangeTitle`/`RotateLeft`/`RotateRight`/`SchoolMode`/`SportMode`);
 `MiniCard` and `SettingsPage` use full-size buttons in scroll containers in touch mode.
 `ChatPanel` fits two rows of 44×44 emoji buttons into the safe area, reducing the column count as needed.
-`MobilePlatform.virtual_keyboard_height_px()` uses the visual viewport on Web and the display server on native builds.
+`MobilePlatform.virtual_keyboard_height_px()` reads `window.uitersKeyboard.height` on Web (the page, `web/shell.html`,
+updates it from the visual viewport's and the focus events) and asks the display server on native builds.
 `TouchComposeBar` keeps text entry
 above the virtual keyboard (a tap arrives as an emulated click, `DEVICE_ID_EMULATION`, then the touch: it opens and
 closes on the touch only; a press outside the bar and its field closes it in `_input()` before the GUI routes it, so

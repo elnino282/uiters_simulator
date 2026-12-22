@@ -69,6 +69,15 @@ class WebShellMobileTests(unittest.TestCase):
                                 capture_output=True, text=True, encoding="utf-8", timeout=20)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    @unittest.skipUnless(shutil.which("node"), "The page's script runs in Node.js")
+    def test_keyboard_api(self) -> None:
+        # The height the phone's keyboard covers, kept by the page for MobilePlatform.virtual_keyboard_height_px.
+        result = subprocess.run(["node", str(ROOT / "tests/web_keyboard.mjs"), str(ROOT / "game/web/shell.html")],
+                                capture_output=True, text=True, encoding="utf-8", timeout=20)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        script = (ROOT / "game/scripts/ui/touch/mobile_platform.gd").read_text(encoding="utf-8")
+        self.assertIn('"window.uitersKeyboard ? window.uitersKeyboard.height : 0"', script)
+
     def test_page_reports_the_display_cutouts(self) -> None:
         # The page is drawn under a notch (viewport-fit=cover) and tells the game where it is, since the engine
         # knows no cutout in a browser (MobilePlatform.safe_area_insets asks with this very expression).
