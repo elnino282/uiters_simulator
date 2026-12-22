@@ -4856,9 +4856,9 @@ metadata/placement = "provisional: benches, beds and trees follow the tour views
 
 [node name="Benches" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
 scene = ExtResource("39_bench")
-from = Vector2(-640, -634)
-to = Vector2(-464, -634)
-step = 44
+from = Vector2(-596, -596)
+to = Vector2(-444, -596)
+step = 38
 
 [node name="PathTreesLeft" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
 scene = ExtResource("30_tree_street")
@@ -5094,7 +5094,7 @@ y_sort_enabled = true
 metadata/note = "Approach to Tòa A: lettered benches along the path and bowl planters on the plaza edge (panorama 03)."
 
 [node name="Bench0" parent="World/Landscape/ToaA" instance=ExtResource("72_bench_lettered")]
-position = Vector2(-631, -598)
+position = Vector2(-634, -596)
 
 [node name="Bench1" parent="World/Landscape/ToaA" instance=ExtResource("72_bench_lettered")]
 position = Vector2(-631, -550)
@@ -8570,8 +8570,8 @@ step = 66
 
 [node name="SoutheastLawn00" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-578, -561)
-to = Vector2(-437, -566)
+from = Vector2(-578, -536)
+to = Vector2(-437, -541)
 step = 70
 
 [node name="SoutheastLawn01" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
