@@ -59,6 +59,11 @@ const KICK_CLASH_RECOVERY := 16
 const JAM_TURNS := 3
 const JAM_DISTANCE := 24.0
 const JAM_FREE_TICKS := 4
+## Hybrid: both players at the ball (each touched it within CONTEST_APART ticks) without it getting this far to one side
+## is a contest. A second pinch in it, or this many ticks of it, throws them apart like two kicks head on.
+const DEADLOCK_DISTANCE := 70.0
+const DEADLOCK_TICKS := 210
+const CONTEST_APART := 120
 ## A player this many ticks without the ball has let go of it: the next touch is a new one.
 const TOUCH_APART := 6
 const TOUCH_HEAD := 1
@@ -100,10 +105,20 @@ var touch_style: StringName = &""
 var goal_style: StringName = &""
 ## The live match looks ahead for saves; kick previews and projections switch it off.
 var projections: bool = true
-## Seat whose goal the ball is flying into at the start of this tick (-1: none), and who touched it since.
+## The ball at the start of this tick, and the seat whose goal it was flying into (-1: none), worked out only when a
+## player touches it (_threatened_seat). `_save_candidate`: who touched it since.
+var _threat_ball: Vector2
+var _threat_velocity: Vector2
+var _threat_touch: int = -1
+var _threat_style: StringName = &""
+var _threat_known: bool = false
 var _threat_seat: int = -1
 var _save_candidate: int = -1
 var _ahead_defender: int = -1
+## A shot on its way into seat `_deflected_seat`'s goal has only been deflected by that player (-1: no such shot): if it
+## goes in it is still the shooter's goal, scored with the touch `_deflected_style`.
+var _deflected_seat: int = -1
+var _deflected_style: StringName = &""
 ## Bits of what the ball touched this tick: 1 and 2 the players, 4 the frame or a wall.
 var _contacts: int = 0
 ## A ball going back and forth between the players: where it began, who touched it last (bits), how many times it changed
@@ -116,6 +131,10 @@ var _jam_kicked: bool = false
 ## Per seat: the ticks since it last met the ball, and what it has been credited with since the ball came to it (bits).
 var _apart_ticks := PackedInt32Array([0, 0])
 var _told := PackedInt32Array([0, 0])
+## Where both players began to contest the ball (-INF: they do not), for how many ticks, and the pinches since.
+var _contest_x: float = -INF
+var _contest_ticks: int = 0
+var _pinches: int = 0
 var _stuck_ticks: int = 0
 var _stuck_anchor: Vector2
 ## Which way the last kick clash on the halfway line sent the ball (0: none yet).
@@ -165,9 +184,19 @@ func _serve() -> void:
 	else:
 		players[0].reset(Vector2(left, FLOOR))
 		players[1].reset(Vector2(right, FLOOR))
+	if hybrid and scenario == Scenario.MATCH and scorer >= 0:
+		# The one who conceded kicks off: the ball drops nearer to them.
+		# The clock of the goal varies the drop a little (no RNG here), so one learnt rush does not fit every serve.
+		var place := float(ticks_left % 61) / 30.0 - 1.0
+		var height := float(ticks_left % 37) / 36.0
+		ball.x += roundf(params.serve_offset * (1.0 + params.serve_spread * place)) * players[scorer].side
+		ball.y -= roundf(params.serve_rise * height)
 	last_touch = -1
+	_deflected_seat = -1
 	_end_jam()
+	_end_deadlock()
 	_told.fill(0)
+	_apart_ticks.fill(CONTEST_APART + 1)
 	_heads_touching = false
 	spin = 0.0
 	phase = Phase.LIVE
@@ -194,13 +223,18 @@ func step(left_keys: int, right_keys: int) -> void:
 	players[0].step(left_keys, hybrid, params, ball)
 	players[1].step(right_keys, hybrid, params, ball)
 	_separate_players()
-	_threat_seat = _threatened_seat()
+	_threat_known = false
+	_threat_ball = ball
+	_threat_velocity = velocity
+	_threat_touch = last_touch
+	_threat_style = touch_style
 	_save_candidate = -1
 	_advance_ball(true)
 	if _save_candidate >= 0 and phase == Phase.LIVE:
 		if goal_ahead(60) < 0 or _ahead_defender != _save_candidate:
 			if _tell(1 << _save_candidate, TOUCH_SAVE):
 				contact.emit(&"save", _save_candidate)
+	_follow_contest()
 	_check_stuck()
 	if ball.y >= FLOOR - BALL - 0.5:
 		spin = velocity.x / BALL
@@ -250,16 +284,21 @@ func _tick_clock() -> void:
 ## Ticks until the ball, flying free of the players, would cross a goal line under the bar; -1 if it does not within
 ## `ticks`. Records whose goal that is (_ahead_defender). Uses this match's own ball physics on a copy.
 func goal_ahead(ticks: int) -> int:
-	_ahead_defender = -1
 	if phase != Phase.LIVE:
+		_ahead_defender = -1
 		return -1
+	return _goal_ahead(ticks, ball, velocity, last_touch, touch_style)
+
+
+func _goal_ahead(ticks: int, from: Vector2, speed: Vector2, touched_by: int, style: StringName) -> int:
+	_ahead_defender = -1
 	var trial := FootballMatch.new(VariantMode.HYBRID if hybrid else VariantMode.CLASSIC, scenario, mirrored, false,
 			params)
 	trial.projections = false
-	trial.ball = ball
-	trial.velocity = velocity
-	trial.last_touch = last_touch
-	trial.touch_style = touch_style
+	trial.ball = from
+	trial.velocity = speed
+	trial.last_touch = touched_by
+	trial.touch_style = style
 	for t in ticks:
 		trial._advance_ball(false)
 		if trial.phase == Phase.GOAL:
@@ -269,10 +308,15 @@ func goal_ahead(ticks: int) -> int:
 	return -1
 
 
+## The seat whose goal the ball was flying into when this tick began (-1: none).
 func _threatened_seat() -> int:
-	if not projections or velocity.length() < 120.0:
-		return -1
-	return _ahead_defender if goal_ahead(60) >= 0 else -1
+	if not _threat_known:
+		_threat_known = true
+		_threat_seat = -1
+		if projections and _threat_velocity.length() >= 120.0 \
+				and _goal_ahead(60, _threat_ball, _threat_velocity, _threat_touch, _threat_style) >= 0:
+			_threat_seat = _ahead_defender
+	return _threat_seat
 
 
 ## A ball wedged between players, or between a player and the frame, or lying up on someone's head or the bar, that
@@ -288,8 +332,12 @@ func _check_stuck() -> void:
 			return
 		_stuck_anchor = ball
 	_stuck_ticks += 1
-	if _stuck_ticks >= params.stuck_ticks:
+	if _stuck_ticks >= params.stuck_ticks and not (_contest_x != -INF and _kick_pending()):
 		_stuck_ticks = 0
+		if _contest_x != -INF:
+			# Held between the two of them: it would drop back into the same place.
+			_clash_kicks(&"drop_ball")
+			return
 		var side := _escape_side() if _contacts & 3 == 3 else (1.0 if ball.x < WIDTH * 0.5 else -1.0)
 		velocity = Vector2(side * SQUEEZE_SIDE, -260.0)
 		last_touch = -1
@@ -307,8 +355,9 @@ func _separate_players() -> void:
 			contact.emit(&"clash", -1)
 		var upper := a if offset.y > 0 else b
 		var lower := b if upper == a else a
-		if absf(offset.y) > 1.5 * HEAD and absf(offset.x) < HEAD and upper.velocity.y > 0:
-			# Coming down on the other's head: bounce off it instead of being shoved aside.
+		if absf(offset.y) > 1.5 * HEAD and absf(offset.x) < HEAD and upper.velocity.y > 0 and not upper.stomped:
+			# Coming down on the other's head: bounce off it (Hybrid: once) instead of being shoved aside.
+			upper.stomped = hybrid
 			var rise := sqrt(maxf(0, 4.0 * HEAD * HEAD - offset.x * offset.x))
 			upper.feet.y = lower.head().y - rise + (upper.feet.y - upper.head().y)
 			upper.velocity.y = -params.jump_speed * 0.2
@@ -347,6 +396,7 @@ func _touch_players() -> void:
 	var normals: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 	var crowns := 0
 	var headed := false
+	var header_cap := params.header_max_speed
 	for i in players.size():
 		var p := players[i]
 		var reach := _in_bicycle_reach(p) if p.move == &"bicycle" else _in_kick_reach(p)
@@ -420,6 +470,8 @@ func _touch_players() -> void:
 			seat = i
 			kind = surface
 			headed = headed or surface == &"head"
+			if surface == &"head":
+				header_cap = minf(header_cap, params.header_max_speed * p.freshness(params))
 			if -along > 22:
 				audible |= 1 << i
 	if beside != 0:
@@ -429,11 +481,18 @@ func _touch_players() -> void:
 		_clash_kicks()
 		return
 	if (strikes == 0 and touches > 0 and _jam_kicked and _jam_turns >= JAM_TURNS and velocity.y > -params.squeeze_pop * 0.5
-			and not players[0].kick_pending() and not players[1].kick_pending()):
+			and not _kick_pending()):
 		# Kicked into the other player's body with no room to go: it would rattle from one to the other.
 		_clash_kicks()
 		return
-	if strikes == 0 and _pinched(normals):
+	var pinched := strikes == 0 and _pinched(normals)
+	if pinched:
+		_pinches += 1
+	if _deadlocked() and strikes == 0 and not _kick_pending():
+		# Again and again in the same place: up and over, away from both.
+		_clash_kicks()
+		return
+	if pinched:
 		# Pinched between two players pushing from opposite sides: they bounce off each other and the ball squirts
 		# straight up between their heads.
 		for i in players.size():
@@ -473,15 +532,16 @@ func _touch_players() -> void:
 			_record_impact(Impact.PLAYER, ball)
 		velocity += impulses
 		if touches > 0:
-			velocity = velocity.limit_length(params.header_max_speed if hybrid and headed else params.touch_max_speed)
+			velocity = velocity.limit_length(header_cap if hybrid and headed else params.touch_max_speed)
 	if touches > 0:
 		# A touch shared by both players is nobody's, unless it is one player's Super: that beat the other's touch.
 		if supers == 1:
 			seat = super_seat
 		var credited := touches == 1 or supers == 1
+		_watch_deflection(seat if credited and strikes == 0 else -1)
 		last_touch = seat if credited else -1
 		touch_style = (style if strikes > 0 else kind) if credited else &""
-		if seat == _threat_seat and credited:
+		if credited and seat == _threatened_seat():
 			_save_candidate = seat
 		if strikes > 0:
 			_told.fill(0)
@@ -490,6 +550,18 @@ func _touch_players() -> void:
 			contact.emit(kind, last_touch)
 			if _tell(audible, TOUCH_HEAD if kind == &"head" else TOUCH_BODY):
 				touched.emit(kind, last_touch)
+
+
+## `seat` (-1: a kick, or a touch of both) is about to be the last to touch the ball. A header or body touch on a shot that
+## was going into that player's own goal leaves the goal to the shooter; any other touch ends that.
+func _watch_deflection(seat: int) -> void:
+	if seat < 0 or _threatened_seat() != seat:
+		_deflected_seat = -1
+	elif last_touch == 1 - seat:
+		_deflected_seat = seat
+		_deflected_style = touch_style
+	elif last_touch < 0:
+		_deflected_seat = -1
 
 
 ## Credits the players in `seats` (bits) with `what`; false if all of them already have it since the ball came to them.
@@ -520,6 +592,34 @@ func _end_jam() -> void:
 	_jam_kicked = false
 
 
+## Both are at a ball that has not got away to one side for too long: time to break it up.
+func _deadlocked() -> bool:
+	return _contest_x != -INF and _contacts & 3 != 0 and (_pinches > 1 or _contest_ticks >= DEADLOCK_TICKS)
+
+
+## Once a tick: a contest begins when both players are at the ball, and goes on until one of them leaves it (one who still
+## presses against the other beside it has not) or the ball gets away from where it began.
+func _follow_contest() -> void:
+	var both := true
+	for i in players.size():
+		both = both and (_contacts & 1 << i != 0 or _apart_ticks[i] <= CONTEST_APART)
+	var pressing := _heads_touching and absf(ball.x - (players[0].feet.x + players[1].feet.x) * 0.5) <= DEADLOCK_DISTANCE
+	if not hybrid or not both and (_contest_x == -INF or not pressing):
+		_end_deadlock()
+	elif _contest_x == -INF:
+		_contest_x = ball.x
+	else:
+		_contest_ticks += 1
+		if absf(ball.x - _contest_x) > DEADLOCK_DISTANCE:
+			_end_deadlock()
+
+
+func _end_deadlock() -> void:
+	_contest_x = -INF
+	_contest_ticks = 0
+	_pinches = 0
+
+
 ## Whether both players push the ball sideways from opposite sides and it is not already on its way up and out.
 func _pinched(pushes: Array[Vector2]) -> bool:
 	return (pushes[0].x * pushes[1].x < 0 and absf(pushes[0].y) < 0.5 and absf(pushes[1].y) < 0.5
@@ -528,8 +628,8 @@ func _pinched(pushes: Array[Vector2]) -> bool:
 
 ## Two kicks meet the ball head on, or one jams it against the other player, and neither wins: both players are thrown
 ## back and the ball goes up and over, toward the half with more room. On the halfway line the clock picks the first side
-## and each clash there takes the other.
-func _clash_kicks() -> void:
+## and each clash there takes the other. `shown` is what the view is told it was.
+func _clash_kicks(shown: StringName = &"scramble") -> void:
 	var apart := signf(players[1].feet.x - players[0].feet.x)
 	if apart == 0.0:
 		apart = 1.0
@@ -546,8 +646,14 @@ func _clash_kicks() -> void:
 	last_touch = -1
 	touch_style = &""
 	_end_jam()
+	_end_deadlock()
 	_record_impact(Impact.PLAYER, ball)
-	contact.emit(&"scramble", -1)
+	contact.emit(shown, -1)
+
+
+## A kick or a Super under way that may still meet the ball: throwing the players apart would cut it short.
+func _kick_pending() -> bool:
+	return players[0].kick_pending() or players[1].kick_pending()
 
 
 ## Which way a ball trapped between the two players gets out: away from the middle between them, toward the lower
@@ -681,13 +787,17 @@ func _touch_ground_and_frame(from: Vector2, slice_dt: float) -> void:
 				contact.emit(&"bar", -1)
 		if normal.y < -0.8 and velocity.length() < BAR_ROLL:
 			velocity.x = side * BAR_ROLL
+	# The whole ball past the line under the bar is a goal, however it got there: flying, or pushed in by a body while it
+	# was on its way out.
 	var goal_threshold := line - side * BALL
-	if ((from.x - goal_threshold) * side > 0 and (ball.x - goal_threshold) * side <= 0
-			and velocity.x * side < 0):
-		var crossing := from.lerp(ball, (goal_threshold - from.x) / (ball.x - from.x))
-		if crossing.y >= BAR_Y + BALL + 3.0 and crossing.y <= FLOOR - BALL:
-			_score_goal(left, crossing)
-			return
+	var under_bar := BAR_Y + BALL + 3.0
+	if (ball.x - goal_threshold) * side <= 0 and ball.y >= under_bar - 0.01:
+		var crossing := ball
+		if (from.x - goal_threshold) * side > 0:
+			crossing = from.lerp(ball, (goal_threshold - from.x) / (ball.x - from.x))
+			crossing.y = clampf(crossing.y, under_bar, FLOOR - BALL)
+		_score_goal(left, crossing)
+		return
 	if ball.x < BALL or ball.x > WIDTH - BALL:
 		ball.x = clampf(ball.x, BALL, WIDTH - BALL)
 		_contacts |= 4
@@ -702,8 +812,9 @@ func _score_goal(left: bool, crossing: Vector2) -> void:
 	_record_impact(Impact.GOAL, ball)
 	scorer = 1 if left else 0
 	score[scorer] += 1
-	own_goal = last_touch == 1 - scorer
-	goal_style = touch_style if last_touch == scorer else &""
+	var deflected := last_touch == 1 - scorer and _deflected_seat == last_touch
+	own_goal = last_touch == 1 - scorer and not deflected
+	goal_style = _deflected_style if deflected else (touch_style if last_touch == scorer else &"")
 	phase = Phase.GOAL
 	goal_ticks = 42
 	contact.emit(&"goal", scorer)
@@ -743,6 +854,10 @@ func preview_kick(seat: int, left_keys: int, right_keys: int, through: bool = fa
 	trial._jam_turns = _jam_turns
 	trial._jam_free = _jam_free
 	trial._jam_kicked = _jam_kicked
+	trial._contest_x = _contest_x
+	trial._contest_ticks = _contest_ticks
+	trial._pinches = _pinches
+	trial._apart_ticks = _apart_ticks.duplicate()
 	for i in players.size():
 		trial.players[i].copy_state_from(players[i])
 	const MOVEMENT := FootballPlayer.Action.LEFT | FootballPlayer.Action.RIGHT

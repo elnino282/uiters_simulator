@@ -1,6 +1,6 @@
 # UIT Badminton (PD-074)
 
-Minigame cầu lông 1 đấu 1 với máy, nhìn ngang: một nút đánh và một nút trượt cứu cầu. **Đã có trên
+Minigame cầu lông 1 đấu 1, đấu máy hoặc online (mục 7d), nhìn ngang: một nút đánh và một nút trượt cứu cầu. **Đã có trên
 campus** (hai bãi sân cầu lông, mục 7c), kết quả trận lưu lên server khi online; vẫn giữ scene chơi thử
 riêng. Có thể lực, cú trượt bằng Shift và luật chống bấm loạn (mục 4b). Art (mục 7b) và tiếng cầu lông ở mức bản
 nháp, chủ dự án chưa duyệt. Vật lý, luật và mạng đã được chơi thử bằng máy trên bản game thật (mục 7d); chưa có số đo với người chơi.

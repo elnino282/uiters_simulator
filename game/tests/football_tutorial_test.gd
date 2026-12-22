@@ -432,7 +432,8 @@ func _test_whiff_tips() -> void:
 	var rules := FootballTutorialRules.new(lesson)
 	var sim := rules.stage()
 	var whiff := func(at: Vector2) -> void:
-		for tick in 14:
+		# The swing, then the recovery from the miss.
+		for tick in 40:
 			sim.ball = at
 			sim.velocity = Vector2.ZERO
 			sim.step(FootballPlayer.Action.KICK if tick == 0 else 0, 0)

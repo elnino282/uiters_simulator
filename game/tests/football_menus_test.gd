@@ -29,6 +29,7 @@ const DIFFICULTY_TEXT := {
 	"RulesPanel/Rows/Rule3": "· Bóng qua hết vạch, dưới xà là bàn",
 	"RulesPanel/Rows/Rule4": "· Mỗi bên một Siêu sút (I)",
 	"RulesPanel/Rows/Rule5": "· Không phạm lỗi · không tính Elo",
+	"RulesPanel/Rows/Rule6": "· Sút hụt liên tiếp thì chậm lại",
 }
 ## The controls: each row's keys and what they do.
 const HOW_TO_ROWS := {

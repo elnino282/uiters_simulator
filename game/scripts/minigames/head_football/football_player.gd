@@ -14,6 +14,18 @@ var super_available: bool
 var hit: bool = false
 ## Ticks before a new kick may begin (thrown back from a kick clash).
 var stun: int = 0
+## A kick or a Super (its key bits) pressed in the last ticks of a recovery is kept and begins as soon as it may.
+const STRIKE_BUFFER_TICKS := 6
+var buffered: int = 0
+var buffer_ticks: int = 0
+## Swings in a row that met nothing, and the ticks since the last swing ended.
+var whiffs: int = 0
+var idle_ticks: int = 0
+## Ticks on the grass since the last landing, and the hops in a row begun before `hop_rest` of them.
+var ground_ticks: int = 1000
+var hops: int = 0
+## Already bounced off the other player's head since it left the grass: it slides off instead of riding there.
+var stomped: bool = false
 var previous: int = 0
 var jump_buffer: int = 0
 ## The football move on show (&"kick_drive", &"kick_chip", &"volley", &"bicycle", &"header", &"trap_chest",
@@ -46,6 +58,12 @@ func reset(at: Vector2) -> void:
 	charged = false
 	hit = false
 	stun = 0
+	buffered = 0
+	whiffs = 0
+	idle_ticks = 0
+	ground_ticks = 1000
+	hops = 0
+	stomped = false
 	jump_buffer = 0
 	move = &""
 	move_age = 0
@@ -85,6 +103,8 @@ func throw_back(ticks: int) -> void:
 	swing = 0
 	hit = true
 	charged = false
+	buffered = 0
+	whiffs = 0
 	move = &""
 	stun = ticks
 
@@ -100,39 +120,77 @@ func step(keys: int, hybrid: bool, params: FootballParams, ball: Vector2) -> voi
 	var axis := int(bool(keys & Action.RIGHT)) - int(bool(keys & Action.LEFT))
 	if axis != 0:
 		movement_facing = axis
-	velocity.x = move_toward(velocity.x, axis * params.run_speed, 42.0)
+	var pace := params.whiff_pace if hybrid and stun > 0 and whiffs > 0 else 1.0
+	pace *= freshness(params)
+	velocity.x = move_toward(velocity.x, axis * params.run_speed * pace, 42.0)
 	if pressed & Action.JUMP:
 		jump_buffer = 6 if hybrid else 1
 	if jump_buffer > 0:
 		jump_buffer -= 1
 		if feet.y >= FootballMatch.FLOOR:
-			velocity.y = -params.jump_speed
+			hops = mini(hops + 1, 3) if hybrid and ground_ticks < params.hop_rest else 0
+			ground_ticks = 0
+			velocity.y = -params.jump_speed * freshness(params)
 			jump_buffer = 0
-	swing = maxi(0, swing - 1)
 	stun = maxi(0, stun - 1)
+	buffer_ticks -= 1
+	if buffer_ticks < 0:
+		buffered = 0
+	idle_ticks += 1
+	if swing > 0:
+		swing -= 1
+		if swing == 0 and hybrid:
+			_end_swing(params)
+	if idle_ticks > params.whiff_forget:
+		whiffs = 0
 	move_age += 1
 	if (move in KICKS and swing == 0) or (move_age > TOUCH_MOVE_TICKS and move not in KICKS):
 		move = &""
 	if swing == 0:
 		facing = movement_facing
 		charged = false
+		var fresh := pressed & (Action.KICK | (Action.SUPER if super_available else 0))
+		var strike := fresh | buffered
 		if stun > 0:
-			pass
-		elif super_available and pressed & Action.SUPER:
+			if hybrid and fresh:
+				buffered = strike
+				buffer_ticks = STRIKE_BUFFER_TICKS
+		elif strike & Action.SUPER:
+			buffered = 0
 			super_available = false
 			charged = true
 			swing = 26
 			_begin_strike(ball, params)
-		elif pressed & Action.KICK:
+		elif strike & Action.KICK:
+			buffered = 0
 			swing = 11 if hybrid else 8
 			_begin_strike(ball, params)
+	ground_ticks = ground_ticks + 1 if feet.y >= FootballMatch.FLOOR and velocity.y >= 0.0 else 0
 	velocity.y += params.player_gravity / 60.0
 	feet += velocity / 60.0
 	feet.x = clampf(feet.x, 38.0, FootballMatch.WIDTH - 38.0)
 	if feet.y >= FootballMatch.FLOOR:
 		feet.y = FootballMatch.FLOOR
 		velocity.y = 0.0
+		stomped = false
 	feet = FootballMatch.snap_position(feet)
+
+
+## Recovering from the second miss in a row or a later one: slow, and seen to be.
+func off_balance() -> bool:
+	return stun > 0 and whiffs > 1
+
+
+## 1 for rested legs, less after hopping again and again (`hop_loss`): the share of its jump, run and header it has.
+func freshness(params: FootballParams) -> float:
+	return 1.0 - params.hop_loss * hops if ground_ticks < params.hop_rest else 1.0
+
+
+## The swing is over: a moment before the next, longer after misses.
+func _end_swing(params: FootballParams) -> void:
+	whiffs = 0 if hit else whiffs + 1
+	idle_ticks = 0
+	stun = maxi(stun, params.kick_recovery if hit else mini(params.whiff_recovery * whiffs, params.whiff_most))
 
 
 func _begin_strike(ball: Vector2, params: FootballParams) -> void:
@@ -179,6 +237,13 @@ func copy_state_from(source: FootballPlayer) -> void:
 	super_available = source.super_available
 	hit = source.hit
 	stun = source.stun
+	buffered = source.buffered
+	buffer_ticks = source.buffer_ticks
+	whiffs = source.whiffs
+	idle_ticks = source.idle_ticks
+	ground_ticks = source.ground_ticks
+	hops = source.hops
+	stomped = source.stomped
 	previous = source.previous
 	jump_buffer = source.jump_buffer
 	move = source.move

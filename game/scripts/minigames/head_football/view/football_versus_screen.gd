@@ -338,8 +338,9 @@ func _on_contact(kind: StringName, seat: int) -> void:
 				stats[seat].saves += 1
 		&"goal":
 			# A kick that scores was on target, whatever the look-ahead said when it left the foot (a bounce off the
-			# ground or the bar, a goal later than the look-ahead reaches).
-			if sim.last_touch == seat and sim.touch_style == sim.last_kick_style and _kick_missed[seat]:
+			# ground or the bar, a goal later than the look-ahead reaches). `goal_style` is the scorer's own touch, also
+			# when the defender only deflected the shot.
+			if sim.goal_style == sim.last_kick_style and _kick_missed[seat]:
 				_kick_missed[seat] = false
 				stats[seat].on_target += 1
 			if sim.own_goal:

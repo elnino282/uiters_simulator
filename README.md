@@ -41,7 +41,7 @@
 - **Shared campus:** rooms of up to 20 players; when a shared room is full, the next one opens.
 - **Chat and friends:** room chat, private messages, meet-up invites and private rooms.
 - **Minigames:** basketball, head football, badminton, table tennis, 8-ball pool, piano and the UITERS BILLIONAIRE quiz.
-- **Online 1v1:** challenge friends in basketball, badminton and pool.
+- **Online 1v1:** challenge friends in basketball, badminton, table tennis and pool.
 - **Progression:** create a student, collect outfits and earn ĐRL points through the school years. Scores and daily
   challenges are kept on the server.
 - **Cross-platform:** desktop and mobile browsers, keyboard or touch controls, Google sign-in.

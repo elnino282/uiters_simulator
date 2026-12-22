@@ -17,7 +17,7 @@ MacBook (build)                         VPS computerscience (Ubuntu 24.04, 4 GB,
 stack "uiters" (deploy/compose.yaml)
   caddy  127.0.0.1:8080 ─┬─ /        static Web build (br/gzip precompressed; no-cache + ETag, release files immutable)
                          ├─ /ws      reverse proxy -> server:9080 (WebSocket; a foreign Origin gets 403)
-                         ├─ /api/auth/discord/callback -> server:9081 (HTTP, Discord linking, PD-105)
+                         ├─ /api/auth/discord/{start,callback} -> server:9081 (HTTP, Discord linking, PD-105)
                          └─ /healthz
   server  debian:bookworm-slim + exported dedicated server (release template) + godot-sqlite, read-only rootfs
   cloudflared (profile "public", off until go-public) -> http://caddy:80
@@ -101,7 +101,7 @@ stack "uiters" (deploy/compose.yaml)
 are not verified ([PIANO.md](PIANO.md) §3). `deploy.sh` calls it before uploading. The **Release build** workflow
 (`.github/workflows/build.yml`) runs the same script for every `v*` tag (or by hand from the Actions tab) and keeps the result as the artifact
 `uiters-<version>` for 3 days; it downloads the Godot editor and export templates and checks their SHA-512 on every run
-(no `actions/cache`, so no cache entry can stand in for them). On a pull request CI (`headless`) exports both packs, so an export problem shows up before the merge.
+(no `actions/cache`, so no cache entry can stand in for them). On a pull request CI (`godot-tests`) exports both packs, so an export problem shows up before the merge.
 CI's `web-export` job (`.github/workflows/ci.yml`) runs `deploy/build.sh` too, after every test passed: on each push to
 `main`, and on a pull request that can change the build. It keeps the result as the artifact `release` for 3 days,
 without `.br` files (`UITERS_NO_BROTLI=1`: CI's builds are never deployed). `deploy/build.sh` runs brotli on each file in
@@ -251,8 +251,8 @@ rooms and chat between two tabs on the public site (needs a UIT test account), f
 - The VPS is a laptop on home Wi-Fi: uptime depends on power and Wi-Fi (lid close is ignored, it runs on AC).
 - `deploy/ctl.sh mod` runs the server binary inside the running container as `-- --db /data/uiters.db --mod <command>`:
   the binary runs the command and quits before it listens. (An exported build ignores `--script`: run that way it
-  started a second server that could not listen and never quit.) A ban stops the next login and mutes the player at
-  once; there is no kick.
+  started a second server that could not listen and never quit.) A ban stops the next login, mutes the player at
+  once and disconnects a player who is online at the server's next ban check (`ModerationRules.BAN_CHECK_SECONDS`).
 - Backups are made on the VPS's own disk. `deploy/pull_backups.sh --install` copies them to the Mac every day
   (`~/Backups/uiters`, log `pull.log`), checks the newest with `PRAGMA integrity_check` and, only if it passes, keeps the
   newest 20 there, as the privacy page promises. It needs the Mac awake once a day with Tailscale up.
@@ -356,7 +356,7 @@ data-safety form, and a Web page where an account can be deleted without the app
 ## 9. Discord account linking (PD-105)
 
 The game server answers Discord's redirect itself on port 9081 inside the stack (never published); Caddy routes only
-`/api/auth/discord/callback` there, sets `X-Real-IP` (the visitor's address, §1 "Client IP") and drops `code` and `state` from its access log. Design and limits:
+`/api/auth/discord/start` and `/api/auth/discord/callback` there, sets `X-Real-IP` (the visitor's address, §1 "Client IP") and drops `code`, `state` and `t` from its access log. Design and limits:
 [ARCHITECTURE.md](ARCHITECTURE.md) §3 "Discord account linking", PD-105.
 
 **Turn it on.** In `~/apps/uiters/.env` on the VPS (chmod 600, never in git; the names are in `deploy/.env.example`):

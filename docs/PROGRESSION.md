@@ -27,7 +27,7 @@
 | 12 | Thẻ SV | **Giống thẻ thật UIT** (mẫu thẻ mới). MSSV **lấy thật từ tên gmail** `@gm.uit.edu.vn`; người ngoài UIT được cấp MSSV ngẫu nhiên; Khoá suy ra từ MSSV (§2.8) |
 | 13 | Menu | **Thẻ SV** và **Tủ đồ** là hai tab riêng của menu (07/12/2026, thay hai tab con) |
 | 14 | Tủ đồ | Hiện cả đồ **chưa mở khóa** (xám + ổ khóa + điều kiện). Nhấn là mặc ngay; đóng menu thì lưu |
-| 15 | Ngoại hình | Tạo nhân vật thì đổi được nhiều kiểu; **sau khi tạo không đổi tóc, màu tóc, da nữa** |
+| 15 | Ngoại hình | Tạo nhân vật thì đổi được nhiều kiểu; sau đó đổi được kính, tóc và màu tóc trong Tủ đồ (PD-078), **không đổi màu da** |
 | 16 | Thẻ thực tập | Năm 4 mở; người chơi **tự chọn đeo thẻ SV hay thẻ thực tập** |
 
 ---
@@ -123,7 +123,7 @@ Mẫu: thẻ SV mới của UIT (không dùng mẫu cũ "Khóa 8 - 2013").
 | "Khoá 2019" | **Khoá = 2000 + 2 số đầu MSSV** |
 | Ngành ("Kỹ thuật Phần mềm") | Ngành chọn lúc tạo nhân vật (`MajorList`). Thẻ ghi **ngành, không ghi khoa** |
 | Ảnh thẻ viền xanh mảnh | Chân dung tự cắt từ paperdoll |
-| MSSV dưới ảnh (`19520324`) | Email `@gm.uit.edu.vn`: **phần trước `@`**, nếu đúng 8 chữ số (`^\d{8}$`); không khớp thì hiện "—" và Khoá theo năm tạo tài khoản. Tài khoản Google khác: **`YY99xxxx`** (hai số cuối của năm, `99`, bốn số ngẫu nhiên), cấp ở lần đăng nhập đầu rồi giữ nguyên |
+| MSSV dưới ảnh (`19520324`) | Email `@gm.uit.edu.vn`: **phần trước `@`**, nếu đúng 8 chữ số (`^\d{8}$`); không khớp thì để trống và Khoá theo năm tạo tài khoản. Tài khoản Google khác: **`YY99xxxx`** (hai số cuối của năm, `99`, bốn số ngẫu nhiên), cấp ở lần đăng nhập đầu rồi giữ nguyên |
 | Dải xanh chân thẻ "http://www.uit.edu.vn" | Giữ |
 | Hoa văn chìm | Vòng tròn mờ đơn giản |
 
@@ -135,10 +135,9 @@ Mẫu: thẻ SV mới của UIT (không dùng mẫu cũ "Khóa 8 - 2013").
 - Người ngoài UIT chọn ngành ở ô **Ngành** như mọi người khi tạo nhân vật; "Cùng khóa" không tính họ.
 
 ### 2.9 Tủ đồ
-Bố cục theo Figma 26 (`195:4306`):
-- **Trái – Xem trước:** nhân vật ×4, xoay 4 hướng, bảng tên giống trong thế giới, thanh ĐRL năm hiện tại.
-- **Giữa – Đang mặc:** 7 ô: Mũ · Áo · Quần · Balo · Cầm tay · Thẻ · Danh hiệu. Nhấn một ô → lưới nhảy tới mục đó.
-- **Phải – Kho đồ:** mục (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu), bộ đếm "đã có x/y", lưới 6 cột, ô chi tiết (tên, nguồn, câu mô tả vui, ngày nhận, Mặc/Cởi).
+Hai cột (số đo: [art/UI_STYLE.md](art/UI_STYLE.md), "Trang Tủ đồ"):
+- **Trái – Sân khấu:** nhân vật ×5, xoay 4 hướng, bảng tên giống trong thế giới, nút Đi học / Thể thao.
+- **Phải – Kho đồ:** 10 mục (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc), mỗi mục hiện món đang mặc; bộ đếm "đã có x/y", lưới 6 cột, ô chi tiết (tên, nguồn, câu mô tả vui, Mặc/Cởi).
 
 | Slot | Luật |
 |---|---|
@@ -149,6 +148,8 @@ Bố cục theo Figma 26 (`195:4306`):
 | Cầm tay | 1 món mỗi lúc: ổ cắm, khóa luận, bằng… (lớp paperdoll mới) |
 | Thẻ | Dây luôn đeo; chọn thẻ SV hoặc thẻ thực tập |
 | Danh hiệu | 1 danh hiệu hoặc "Tự động" |
+| Kính | Bỏ trống được |
+| Tóc, Màu tóc | Luôn có 1 kiểu và 1 màu |
 
 | Trạng thái ô | Hiển thị |
 |---|---|
@@ -157,8 +158,8 @@ Bố cục theo Figma 26 (`195:4306`):
 | Chưa mở khóa | Bóng xám + ổ khóa + điều kiện ("Năm 3", "Tốt nghiệp", "Sự kiện") |
 | Đồ sự kiện | Nhãn "Giới hạn" |
 
-- Phím: Q/E đổi mục, mũi tên chọn ô, E mặc/cởi. Cảm ứng: chạm.
-- Tóc, màu tóc, da: **không đổi** sau khi tạo nhân vật.
+- Phím: Q/E đổi mục, mũi tên chọn ô, Enter mặc/cởi. Cảm ứng: chạm.
+- Màu da: **không đổi** sau khi tạo nhân vật.
 - Lưu bộ đồ phối sẵn: **để sau**.
 
 ### 2.10 Dữ liệu và server
