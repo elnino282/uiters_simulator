@@ -200,6 +200,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
+	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, _play, _start_drill, "Tập trả cầu")
 	result.call(&"focus_default")
 
 

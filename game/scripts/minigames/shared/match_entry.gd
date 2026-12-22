@@ -11,6 +11,8 @@ const LEVEL_KEY := "last_level"
 const COACHED_KEY := "coached"
 const WON := "đã thắng"
 const STARS := "%d sao"
+const LEVEL_UP := "Lên mức %s"
+const LEVEL_DOWN := "Thử mức %s"
 
 
 static func last_level(settings: LocalSettings, section: String) -> StringName:
@@ -42,6 +44,25 @@ static func mark(settings: LocalSettings, section: String, level: StringName) ->
 	if held > 0:
 		return STARS % held
 	return WON if bool(settings.value(section, "won_%s" % level, false)) else ""
+
+
+## The end of a match against the computer (PX-03, PX-20): the line of MatchAdvice, and one press to the next level
+## after a win, to an easier one after a loss, or from a loss at Dễ to a short practice (`drill`, named `drill_name`;
+## none when the game has none). `play` starts a match at a level.
+static func offer_next(result: VersusResult, section: String, summary: Dictionary, play: Callable, drill := Callable(),
+		drill_name: String = "") -> void:
+	result.show_advice(MatchAdvice.line(section, summary))
+	var at := LEVELS.find(StringName(str(summary.get("difficulty", ""))))
+	var winner := int(summary.get("winner", -1))
+	if at < 0 or winner < 0:
+		return
+	if winner == int(summary.get("my_team", 0)):
+		if at + 1 < LEVELS.size():
+			result.offer(LEVEL_UP % LEVEL_NAMES[LEVELS[at + 1]], play.bind(LEVELS[at + 1]))
+	elif at > 0:
+		result.offer(LEVEL_DOWN % LEVEL_NAMES[LEVELS[at - 1]], play.bind(LEVELS[at - 1]))
+	elif drill.is_valid():
+		result.offer(drill_name, drill)
 
 
 ## Shows `steps` (MatchCoach.begin) over `screen`, under its pause, until each was done once on this device.

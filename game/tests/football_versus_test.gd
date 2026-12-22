@@ -408,6 +408,16 @@ func _test_result() -> void:
 	var again := football.screen as FootballVersusScreen
 	check(again != null and again.sim.score == PackedInt32Array([0, 0]) and again.difficulty == &"normal",
 			"Đấu lại plays the same level again")
+	again.sim.score = PackedInt32Array([2, 1])
+	again.sim.ticks_left = 1
+	for i in 600:
+		if football.screen is VersusResult:
+			break
+		await ticks(1)
+	check_eq((football.screen.get_node("%Level") as Button).text, "Lên mức Khó", "A win offers the next level")
+	await _press(football.screen.get_node("%Level"))
+	again = football.screen as FootballVersusScreen
+	check(again != null and again.difficulty == &"hard", "and one press starts it")
 	_test_super_stat(again)
 	await tap_action(&"pause")
 	await _press(again.get_node("VersusPause").get_node("%Leave"))
@@ -446,7 +456,7 @@ func _test_rounds() -> void:
 	var net := FakeNet.new()
 	football.bind_net(net)
 	var menu := await _open_pitch()
-	check_eq(menu.level(), &"normal", "The level played last is lit")
+	check_eq(menu.level(), &"hard", "The level played last is lit")
 	(menu.get_node("%Easy") as Button).button_pressed = true
 	await _press(menu.get_node("%Npc1v1"))
 	var screen := football.screen as FootballVersusScreen

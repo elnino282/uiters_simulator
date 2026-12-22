@@ -205,6 +205,7 @@ func _test_match() -> void:
 	check(Rect2(0, 0, 640, 360).encloses((result.get_node("Center/Card") as Control).get_global_rect()), "The card fits the screen")
 	check(result.get_node("%RedFace").visible and result.get_node("%GreenFace").visible, "Both heads are beside the chips")
 	check_eq((result.get_node("%Leave") as Button).text, "Rời bàn", "The way out is Rời bàn")
+	check((result.get_node("%Advice") as Label).visible and not (result.get_node("%Level") as Button).visible, "It says what went well; there is no level above Khó")
 	await _press(result.get_node("%Rematch"))
 	live = flow.screen as PingpongScreen
 	check(live != null and live.page == Page.LIVE and live.game.score == [0, 0] and live.difficulty == &"hard", "Đấu lại starts a new match at the same level")
@@ -240,6 +241,7 @@ func _test_saving() -> void:
 	await _end(flow.screen as PingpongScreen, 9, 11)
 	result = flow.screen as VersusResult
 	check_eq((result.get_node("%Heading") as Label).text, "Thua!", "A match the computer wins is lost")
+	check(not (result.get_node("%Level") as Button).visible, "at Dễ, the lowest level")
 	net.round_result.emit({"game": PingpongScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
 	check_eq((result.get_node("%Rewards") as RewardStrip).text(), GameReport.REFUSED_OTHER, "A refusal says the round does not count")
 	check_eq(net.results_sent, 2, "Nothing was sent again")

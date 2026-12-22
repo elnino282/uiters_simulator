@@ -220,6 +220,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
+	MatchEntry.offer_next(result, PoolScreen.SETTINGS_SECTION, summary, _play, _start_practice, "Luyện tập")
 	result.call(&"focus_default")
 
 

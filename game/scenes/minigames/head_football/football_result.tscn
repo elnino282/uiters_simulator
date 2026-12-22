@@ -45,6 +45,9 @@ text = "XANH"
 theme_override_styles/normal = SubResource("team_white")
 text = "TRẮNG"
 
+[node name="TableRows" parent="Center/Card/Columns/Left/Table"]
+theme_override_constants/separation = -2
+
 [node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Points/Cells"]
 text = "Bàn thắng"
 

@@ -308,6 +308,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", leave_requested.emit)
+	MatchEntry.offer_next(result as VersusResult, SETTINGS_SECTION, summary, _play, open_quick, "Thử 30 giây")
 	result.call(&"focus_default")
 
 

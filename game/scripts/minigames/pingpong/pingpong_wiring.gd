@@ -168,6 +168,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.show_faces(looks)
 	result.rematch_requested.connect(_start_match)
 	result.leave_requested.connect(close)
+	MatchEntry.offer_next(result, SETTINGS_SECTION, summary, _play)
 	result.call(&"focus_default")
 
 

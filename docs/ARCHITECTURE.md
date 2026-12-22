@@ -706,7 +706,10 @@ pool inherit `versus_mode_menu.tscn`, `versus_how_to.tscn` and `versus_result.ts
 `versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Vào trận (level, play
 now, play with people, learn, on one page) → match → result (Đấu lại / Rời sân, Rời bàn for pool). `MatchEntry`
 (`scripts/minigames/shared/`) remembers the last level and what was reached at each in `LocalSettings`, and gives a first
-match its `MatchCoach`: one short line at a time, gone when the player did what it says.
+match its `MatchCoach`: one short line at a time, gone when the player did what it says. After a match against the
+computer `MatchEntry.offer_next` puts `MatchAdvice`'s line under the table (one praise from a statistic that is not
+zero, one tip unless the match was won; fixed rules per game, PX-03) and a third button (PX-20): the next level after a
+win, an easier one after a loss, the game's practice after a loss at Dễ. Online results have neither.
 `VersusPause`'s Cài đặt (`settings_requested`, MENU-02) goes up through the match screen and its wiring (connected in
 `_swap`) to `MinigamesWiring`; the shell's `MenuPages.open_settings_over()` shows the Cài đặt page alone over the match
 (`GameMenu.open_over`: only that tab, drawn above `MinigameHost`, no account buttons). The pause stays open under it,

@@ -220,7 +220,7 @@ func _apply_state(state: Dictionary) -> void:
 			_net.request_board(ClassRules.GAME_ID, &"", ClassRules.VARIANT)
 			if state.get("mine", false):
 				report.ended(bool(state.result.get("saved", false)), ClassroomScreen.UNSAVED)
-		elif state.get("mine", false) and not screen.state.get("mine", false):
+		elif state.get("mine", false) and (not screen.state.get("mine", false) or state.phase != "result" and screen.state.phase == "result"):
 			report.begin_online()
 		screen.show_state(state)
 

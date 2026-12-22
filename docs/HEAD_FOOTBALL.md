@@ -12,7 +12,7 @@
 3. Trận đầu tiên có từng câu nhắc ngắn (chạy, sút, nhảy) trên sân; làm theo thì câu đó biến mất. Muốn tập trước thì chọn **Thử một cú sút** (xem dưới).
 4. Màn vào trận **Sân bóng đá** giống bóng rổ, mọi thứ trên một trang: chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay** là vào trận; cạnh đó là Chơi với người (Sắp có), **Thử một cú sút** và **Học chơi**. Esc lùi lại một màn.
 5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, J sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
-6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Chọn **Đấu lại** để chơi tiếp cùng mức, hoặc rời sân để về campus.
+6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Dưới bảng có một câu khen từ số liệu trận và, khi không thắng, một gợi ý. Chọn **Đấu lại** để chơi tiếp cùng mức, nút giữa để lên mức (khi thắng), thử mức dễ hơn hoặc **Thử một cú sút** (khi thua), hoặc rời sân để về campus.
 
 Khi online, mỗi trận với máy được lưu lên server là `football_npc` (không tính Elo): +2 ĐRL, +1 khi thắng, chung trần
 minigame 20 ĐRL/ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Bóng đá có 2 thử thách ngày: chơi một trận với máy, ghi 3

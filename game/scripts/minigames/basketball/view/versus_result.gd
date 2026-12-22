@@ -9,6 +9,8 @@ extends Control
 ## is hidden and one line says so. Esc leaves. A view only: VersusWiring listens to its signals.
 ## Under the table a RewardStrip tells what the match brought, or why it was not saved (`follow`, PX-21); it is hidden
 ## for someone who only watched. Đấu lại never waits for it.
+## After a match against the computer (MatchEntry.offer_next) one line says what went well and what to try, and a third
+## button leads to another level or a short practice.
 
 signal rematch_requested
 signal leave_requested
@@ -71,6 +73,8 @@ func _ready() -> void:
 	_unrated = (%Unrated as Label).text
 	(%RedFace as Control).hide()
 	(%GreenFace as Control).hide()
+	(%Level as Button).hide()
+	(%Advice as Label).hide()
 	(%Rematch as Button).pressed.connect(rematch_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
 	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
@@ -90,9 +94,9 @@ func focus_default() -> void:
 	(%Rematch as Button).grab_focus()
 
 
-## Enlarges Đấu lại and Rời sân action buttons to >= 44 px tall on touch screens while preserving desktop 33 px.
+## Enlarges the action buttons to >= 44 px tall on touch screens while preserving desktop 33 px.
 func set_touch_enabled(on: bool) -> void:
-	for path: String in ["%Rematch", "%Leave"]:
+	for path: String in ["%Rematch", "%Level", "%Leave"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 	(%Rewards as RewardStrip).set_touch_enabled(on)
 
@@ -140,6 +144,22 @@ func show_unsaved() -> void:
 	(%EloColumn as Control).hide()
 	(%Unrated as Label).text = UNSAVED
 	(%Unrated as Label).show()
+
+
+## One line under the table ("" hides it), in the place of the line about Elo: with both the card is too tall.
+func show_advice(text: String) -> void:
+	(%Advice as Label).text = text
+	(%Advice as Label).visible = not text.is_empty()
+	if not text.is_empty():
+		(%Unrated as Label).hide()
+
+
+## The third button, between Đấu lại and Rời sân: named `label`, it calls `action`.
+func offer(label: String, action: Callable) -> void:
+	var button := %Level as Button
+	button.text = label
+	button.pressed.connect(action)
+	button.show()
 
 
 ## The strip under the table tells what `report`'s match brought.

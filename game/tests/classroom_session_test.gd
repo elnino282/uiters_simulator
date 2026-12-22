@@ -41,6 +41,29 @@ func run_tests() -> void:
 		s.act(2, s.run_id, 0, A.JOIN, -1, s.deadline - 1)
 		check_eq(s.host, 2, "Next contestant")
 	check_eq(saved.size(), 7, "Exactly once")
+	_test_again(bank)
+
+
+## Chơi lại from the result (PX-20): at once when nobody waits, else a place in the queue.
+func _test_again(bank: QuestionBank) -> void:
+	for waiting: bool in [false, true]:
+		var s := ClassSession.new(ClassParams.new(), bank, _receive, func() -> Array: return [1, 2], 3)
+		s.sit(1, "Lan", 1, 0)
+		s.sit(2, "Nam", 2, 0)
+		s.act(1, s.run_id, 0, A.JOIN, -1, 0)
+		if waiting:
+			s.act(2, s.run_id, 0, A.JOIN, -1, 0)
+		s.tick(s.deadline)
+		s.act(1, s.run_id, 1, A.LOCK, (s.current_question().answer + 1) % 4, s.deadline - 1)
+		s.tick(s.deadline)
+		s.tick(s.deadline)
+		check_eq(s.phase, ClassSession.Phase.RESULT, "The run ended")
+		var run := s.run_id
+		s.act(1, run, s.number, A.JOIN, -1, s.deadline - 1)
+		if waiting:
+			check(s.phase == ClassSession.Phase.RESULT and s.host == 1 and s._queue == ([2, 1] as Array[int]), "Someone waits: Lan goes behind them (%s)" % [s._queue])
+		else:
+			check(s.phase == ClassSession.Phase.INTRO and s.host == 1 and s.run_id == run + 1 and s.number == 0, "Nobody waits: Lan's next run starts at once")
 
 
 func _receive(peer: int, kind: StringName, data: Dictionary) -> void:

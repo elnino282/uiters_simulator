@@ -510,15 +510,20 @@ func _stage(w: float, h: float, wide: bool) -> void:
 		_text("KỶ LỤC MỚI!", chip, &"OnlineTitle", INK).name = "Record"
 		detail_top = 72.0
 	_text(detail, Rect2(words.position + Vector2(0, detail_top), words.size - Vector2(0, detail_top)), &"OnlineMeta")
-	_button("Xem lại", Rect2(4, h - 50, mid - 6, 46), _open.bind("review"))
+	var third := floorf((w - 4) / 3)
+	if state.mine:
+		_queue_button(Rect2(4, h - 50, third - 4, 46))
+	_button("Xem lại", Rect2(4 + third, h - 50, third - 4, 46), _open.bind("review"))
 	if not practice:
-		_button("Xếp hạng", Rect2(mid + 2, h - 50, mid - 6, 46), _open.bind("week"))
+		_button("Xếp hạng", Rect2(4 + third * 2, h - 50, third - 4, 46), _open.bind("week"))
 
 
 func _queue_button(rect: Rect2) -> void:
-	if state.phase == "lobby" and (state.queue.is_empty() or state.position == 0):
+	if state.phase == "result" and state.get("queue", []).is_empty():
+		_button("Chơi lại", rect, _act.bind(A.JOIN), &"OnlinePrimary", "cl_lock")
+	elif state.phase == "lobby" and (state.queue.is_empty() or state.position == 0):
 		_button("Bắt đầu luyện tập" if practice else "Vào ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary", "cl_lock")
-	elif state.position >= 0:
+	elif int(state.get("position", -1)) >= 0:
 		_button("Rời hàng chờ  ·  #%d" % (state.position + 1), rect, _act.bind(A.UNQUEUE))
 	else:
 		_button("Đăng ký ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary")

@@ -327,6 +327,9 @@ chọn mức → Đã hiểu, vào trận.
     kéo vợt bằng một lượt chạm mới.
 - Hết trận (11 điểm, hơn 2): màn kết quả có điểm và bốn dòng thống kê. Ngoại tuyến ghi "kết quả không lưu"; online ghi
   trận mang về gì (thử thách, ĐRL) sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
+- Màn kết quả đấu máy của năm môn (bóng rổ, bóng đá, cầu lông, bida, bóng bàn): dưới bảng có một câu khen đúng với số
+  trong bảng; thua thì thêm một gợi ý. Thắng ở Dễ thì nút giữa là "Lên mức Vừa", thua ở Vừa là "Thử mức Dễ"; bấm một
+  lần là vào trận. Thua ở Dễ thì nút giữa là bài tập của môn đó (bóng bàn chưa có).
 
 ### Bóng bàn với bạn bè
 
