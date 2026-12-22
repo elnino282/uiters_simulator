@@ -1,89 +1,136 @@
-"""What a drawn figure must keep (the owner's "Giữ nguyên" and "Tiêu chuẩn đạt" lists), tested on every cell."""
+"""Checks of the drawn cells: every combination a player or an NPC can wear, in all 12 columns and 4 facings.
+
+What must hold: an outline closed all round, no skin through clothes, eyes and mouth never covered, a raised arm never
+covered, nothing above a hat that covers the hair, only approved colours, and a walk that never slides forward.
+"""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from PIL import Image
+from body import FACE, NECK, NECK_ROWS, torso
+from clothes import BOTTOMS, LANYARDS, TOPS, bare_arm, drape
+from doll import COVERING_HATS, FULL_BODY, Cell
+from forms import CH, CW, OUTLINE, RAMPS, Colour, Pixel, hx, pieces, spans
+from gear import BAGS, HATS, HELD
+from hair import HAIR
+from rig import ARM_TOP, DIRECTIONS, GROUND, WALK
 
-from figure import COLUMNS, DIRECTIONS, Figure, Look
-from forms import CH, CW, OUTLINE, Colour, hx
-
-PALETTES = Path(__file__).resolve().parent.parent / "palettes"
-## The game walks at 120 px/s and shows 9 walk frames a second (paperdoll.gd).
-PIXELS_PER_FRAME = 120.0 / 9.0
-GROUND_ROW = 30
+PALETTES = Path(__file__).resolve().parents[1] / "palettes"
+SKIN = set(RAMPS["skin"])
 
 
-def palette() -> set[Colour]:
+def approved_colours() -> set[Colour]:
 	out: set[Colour] = set()
-	for name in ("upl_core_v1", "upl_avatar_v1"):
+	for name in ("upl_core_v1", "upl_avatar_v1", "upl_flag_v1", "upl_gold_v1"):
 		out |= {hx(c["hex"]) for c in json.loads((PALETTES / f"{name}.json").read_text(encoding="utf-8"))["colors"]}
 	return out
 
 
-def check_cell(img: Image.Image, allowed: set[Colour]) -> list[str]:
-	"""Hard alpha, palette colours only, and a closed 1 px #222034 outline that the cell's edge does not cut."""
-	px = img.load()
-	errors: list[str] = []
-	for y in range(CH):
-		for x in range(CW):
-			c = px[x, y]
-			if c[3] == 0:
-				continue
-			if c[3] != 255:
-				errors.append(f"alpha {c[3]} at {x},{y}")
-			elif c not in allowed:
-				errors.append(f"colour {c} at {x},{y}")
-			if c != OUTLINE:
-				around = ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
-				if any(not (0 <= a < CW and 0 <= b < CH) or px[a, b][3] == 0 for a, b in around):
-					errors.append(f"no outline at {x},{y}")
-	return errors
+def _open_edges(px: dict[Pixel, Colour]) -> list[Pixel]:
+	"""Coloured pixels that touch the background or the cell's border: the outline has a gap there."""
+	return [(x, y) for (x, y), colour in px.items() if colour != OUTLINE and any(
+		c not in px for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))]
 
 
-def check_figure(fig: Figure, looks: list[Look]) -> tuple[int, list[str]]:
-	allowed = palette()
-	errors: list[str] = []
-	count = 0
-	for look in looks:
-		for facing in DIRECTIONS:
-			for column in COLUMNS:
-				where = f"{fig.key}/{look.hair}/{look.top}/{facing}/{column}"
-				img = fig.cell(look, facing, column)
-				errors += [f"{where}: {e}" for e in check_cell(img, allowed)]
-				layers = fig.layers(look, facing, column)
-				clothes = set(layers["bottom"].px) | set(layers["top"].px) | set(layers["hair"].px)
-				bare = layers["body"].covered - clothes
-				if bare:
-					errors.append(f"{where}: skin shows through the clothes at {sorted(bare)}")
-				if img.getbbox()[3] != GROUND_ROW + 2:
-					errors.append(f"{where}: the feet are not on the ground row")
-				count += 1
-		for column in COLUMNS:
-			left = fig.cell(look, "left", column)
-			if left == fig.cell(look, "right", column).transpose(Image.Transpose.FLIP_LEFT_RIGHT):
-				errors.append(f"{fig.key}/{look.hair}/{look.top}/{column}: the left row is a mirrored picture (light from the right)")
-	return count, errors
+def outfits() -> list[tuple[str, ...]]:
+	return [(f"top_{t}",) if t in FULL_BODY else (f"top_{t}", f"bottom_{b}") for t in TOPS
+		for b in (["jeans"] if t in FULL_BODY else BOTTOMS)]
 
 
-def stride(fig: Figure) -> dict:
-	"""How the feet of the side walk move: the toe of the planted foot over its four frames, and how high the other lifts."""
-	legs = fig.legs["right"]["walk"]
-	toes = [max(s[1] for s in leg.shoe if s) for leg in legs[:4]]
-	lift = max(GROUND_ROW - (leg.shoe_y + len(leg.shoe) - 1) for leg in legs[4:])
-	steps = [a - b for a, b in zip(toes, toes[1:])]
-	return {"toes": toes, "steps": steps, "lift": lift, "slip": round(PIXELS_PER_FRAME - sum(steps) / len(steps), 1)}
+def heads() -> list[tuple[str, ...]]:
+	"""Every hair with every hat, as the game pairs them."""
+	out = [(f"hair_{h}",) for h in HAIR]
+	return out + [(f"hair_{h}" + ("_capped" if a in COVERING_HATS else ""), f"accessory_{a}") for h in HAIR for a in HATS]
 
 
-def check_walk(fig: Figure) -> list[str]:
-	s = stride(fig)
-	errors = []
-	if len(set(s["steps"])) != 1 or s["steps"][0] <= 0:
-		errors.append(f"{fig.key}: the planted foot does not go back evenly: {s['toes']}")
-	if s["lift"] < 2:
-		errors.append(f"{fig.key}: the swinging foot drags on the ground")
-	for i, leg in enumerate(fig.legs["right"]["walk"][:4]):
-		if leg.shoe_y + len(leg.shoe) - 1 != GROUND_ROW:
-			errors.append(f"{fig.key}: the planted foot leaves the ground in frame {i}")
-	return errors
+def check_cell(cell: Cell, colours: set[Colour]) -> list[str]:
+	r, bad = cell.rig, []
+	at = f"{r.facing}/{r.column}"
+	for name, layer in cell.layers.items():
+		strange = set(layer.px.values()) - colours
+		if strange:
+			bad.append(f"{at} {name}: colours outside the palettes {sorted(strange)[:3]}")
+		strays = [sorted(piece) for piece in pieces(layer.px) if len(piece) < 4]
+		if strays:
+			bad.append(f"{at} {name}: stray pixels {strays}")
+	# 1. The outline is closed: clothes, heads, and everything worn over each top.
+	stacks = outfits() + heads()
+	stacks += [(f"top_{t}", f"bag_{b}") for t in TOPS for b in BAGS] + [(f"top_{t}", f"held_{h}") for t in TOPS for h in HELD]
+	stacks += [(f"top_{t}", name) for t in TOPS for name in LANYARDS]
+	stacks += [(hair[0], f"bag_{b}") for hair in heads()[:len(HAIR)] for b in BAGS]
+	for names in stacks:
+		gaps = _open_edges(cell.stack(*names))
+		if gaps:
+			bad.append(f"{at} {'+'.join(names)}: open outline at {gaps[:4]}")
+	# 2. No skin through clothes.
+	neck = set(spans([NECK[r.src]] * (NECK_ROWS[1] - NECK_ROWS[0] + 1), NECK_ROWS[0] + r.dy, r.mirror))
+	legs = {c for leg in r.legs for c in leg.part}
+	for names in outfits():
+		top = TOPS[names[0][4:]]
+		px = cell.stack(*names)
+		bare = {c for arm in r.arms for c in bare_arm(arm, top)}
+		sleeves = {c for arm in r.arms for c in arm.part}
+		# A skirt covers the legs down to its hem; a shin swung out behind it stays bare.
+		below = legs & set(drape(r, "skirt")) if names[-1] == "bottom_skirt_navy" else legs
+		leaks = [c for c in (torso(r) - neck) | below | sleeves if c not in bare and px.get(c) in SKIN]
+		if leaks:
+			bad.append(f"{at} {'+'.join(names)}: skin shows at {sorted(set(leaks))[:5]}")
+	# 3. Eyes and mouth are never covered; a raised arm only by its own sleeve.
+	face = {(r.x(x), y + r.dy) for x, y, _c in FACE[r.face].get(r.src, [])}
+	face |= {(r.x(x), 11 + r.dy) for x in ({"down": (11, 12), "right": (16,)}.get(r.src, ()))}
+	arm = {c for a in r.arms if a.raised for c in a.part if c[1] < ARM_TOP - 2}  # above the shoulder
+	for name, layer in cell.layers.items():
+		if name != "body" and face & set(layer.px):
+			bad.append(f"{at} {name}: covers the eyes or the mouth at {sorted(face & set(layer.px))}")
+		if name.split("_")[0] in ("hair", "glasses", "accessory", "bag", "held") and arm & set(layer.px):
+			bad.append(f"{at} {name}: covers the raised arm")
+	# 4. Nothing above a hat that covers the hair.
+	for hat in COVERING_HATS:
+		crown: dict[int, int] = {}
+		for x, y in cell.layers[f"accessory_{hat}"].px:
+			crown[x] = min(y, crown.get(x, CH))
+		for hair in HAIR:
+			under = set(cell.layers[f"hair_{hair}_capped"].px) | set(cell.layers["body"].px)
+			over = [c for c in under if c[0] in crown and c[1] < crown[c[0]] and c not in r.raised()]
+			if over:
+				bad.append(f"{at} {hair} under {hat}: shows above the hat at {sorted(over)[:4]}")
+	return bad
+
+
+def check_walk(cells: list[Cell]) -> list[str]:
+	"""Seen from the side, the foot on the ground goes back by the same distance every frame and never forward: its heel
+	from touching down to passing, then its toes until it leaves. No walk frame repeats another one or the standing figure."""
+	bad = []
+	soles = [[x for x, y in cells_of(cells, "right", column).rig.legs[1].shoe if y == GROUND] for column in WALK[:4]]
+	back = [min(soles[i]) - min(soles[i + 1]) for i in (0, 1)] + [max(soles[i]) - max(soles[i + 1]) for i in (1, 2)]
+	if back[0] <= 0 or len(set(back)) > 1:
+		bad.append(f"walk: the planted foot goes back by {back}")
+	for facing in DIRECTIONS:
+		if len({frozenset(cells_of(cells, facing, c).layers["body"].px.items()) for c in ["idle0", *WALK]}) < len(WALK) + 1:
+			bad.append(f"walk {facing}: a frame looks like another one")
+	return bad
+
+
+def cells_of(cells: list[Cell], facing: str, column: str) -> Cell:
+	return next(c for c in cells if c.rig.facing == facing and c.rig.column == column)
+
+
+def check_light(cells: list[Cell]) -> list[str]:
+	"""The left row is the right row's shape, lit again: same mask mirrored, other tones."""
+	bad = []
+	for name in ("body", "top_tee", "hair_short"):
+		right, left = (cells_of(cells, f, "idle0").layers[name].px for f in ("right", "left"))
+		if {(CW - 1 - x, y) for x, y in right} != set(left):
+			bad.append(f"{name}: the left row has another shape than the right one")
+		if {(CW - 1 - x, y): c for (x, y), c in right.items()} == left:
+			bad.append(f"{name}: the left row is a mirrored picture, its light comes from the wrong side")
+	return bad
+
+
+def run(cells: list[Cell]) -> list[str]:
+	colours = approved_colours()
+	bad = check_walk(cells) + check_light(cells)
+	for cell in cells:
+		bad += check_cell(cell, colours)
+	return bad

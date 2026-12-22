@@ -2,93 +2,93 @@
 
 [ext_resource type="Script" path="res://scripts/avatar/avatar_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://scripts/avatar/avatar_option.gd" id="2_option"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_short.png" id="sh_hair_short"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_short_capped.png" id="sh_hair_short_capped"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_short_v02.png" id="ic_icon_hair_short_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_side_part.png" id="sh_hair_side_part"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_side_part_capped.png" id="sh_hair_side_part_capped"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_side_part_v02.png" id="ic_icon_hair_side_part_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_curly.png" id="sh_hair_curly"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_curly_capped.png" id="sh_hair_curly_capped"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_curly_v02.png" id="ic_icon_hair_curly_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_ponytail.png" id="sh_hair_ponytail"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_ponytail_capped.png" id="sh_hair_ponytail_capped"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_ponytail_v02.png" id="ic_icon_hair_ponytail_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_long.png" id="sh_hair_long"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_long_capped.png" id="sh_hair_long_capped"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_long_v02.png" id="ic_icon_hair_long_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_bun.png" id="sh_hair_bun"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_bun_capped.png" id="sh_hair_bun_capped"]
-[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hair_bun_v02.png" id="ic_icon_hair_bun_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_silver.png" id="sh_hair_lecturer_silver"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_silver_capped.png" id="sh_hair_lecturer_silver_capped"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_short.png" id="sh_hair_lecturer_short"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_hair_lecturer_short_capped.png" id="sh_hair_lecturer_short_capped"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_square.png" id="sh_glasses_square"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_short.png" id="sh_hair_short"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_short_capped.png" id="sh_hair_short_capped"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v04/icon_hair_short_v04.png" id="ic_icon_hair_short_v04"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_side_part.png" id="sh_hair_side_part"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_side_part_capped.png" id="sh_hair_side_part_capped"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v04/icon_hair_side_part_v04.png" id="ic_icon_hair_side_part_v04"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_curly.png" id="sh_hair_curly"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_curly_capped.png" id="sh_hair_curly_capped"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v04/icon_hair_curly_v04.png" id="ic_icon_hair_curly_v04"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_ponytail.png" id="sh_hair_ponytail"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_ponytail_capped.png" id="sh_hair_ponytail_capped"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v04/icon_hair_ponytail_v04.png" id="ic_icon_hair_ponytail_v04"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_long.png" id="sh_hair_long"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_long_capped.png" id="sh_hair_long_capped"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v04/icon_hair_long_v04.png" id="ic_icon_hair_long_v04"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_bun.png" id="sh_hair_bun"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_bun_capped.png" id="sh_hair_bun_capped"]
+[ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v04/icon_hair_bun_v04.png" id="ic_icon_hair_bun_v04"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_lecturer_silver.png" id="sh_hair_lecturer_silver"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_lecturer_silver_capped.png" id="sh_hair_lecturer_silver_capped"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_lecturer_short.png" id="sh_hair_lecturer_short"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_hair_lecturer_short_capped.png" id="sh_hair_lecturer_short_capped"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_glasses_square.png" id="sh_glasses_square"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_glasses_square_v02.png" id="ic_icon_glasses_square_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_glasses_round.png" id="sh_glasses_round"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_glasses_round.png" id="sh_glasses_round"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_glasses_round_v02.png" id="ic_icon_glasses_round_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_tee.png" id="sh_top_tee"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_tee.png" id="sh_top_tee"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_tee_v03.png" id="ic_icon_top_tee_v03"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_shirt.png" id="sh_top_shirt"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_shirt.png" id="sh_top_shirt"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_shirt_v03.png" id="ic_icon_top_shirt_v03"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_hoodie.png" id="sh_top_hoodie"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_hoodie.png" id="sh_top_hoodie"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_hoodie_v03.png" id="ic_icon_top_hoodie_v03"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_uit_polo.png" id="sh_top_uit_polo"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_uit_polo.png" id="sh_top_uit_polo"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_uit_polo_v02.png" id="ic_icon_top_uit_polo_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_faculty_shirt.png" id="sh_top_faculty_shirt"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_faculty_shirt.png" id="sh_top_faculty_shirt"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_faculty_shirt_v02.png" id="ic_icon_top_faculty_shirt_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_club_shirt.png" id="sh_top_club_shirt"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_club_shirt.png" id="sh_top_club_shirt"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_club_shirt_v02.png" id="ic_icon_top_club_shirt_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_youth_union.png" id="sh_top_youth_union"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_youth_union.png" id="sh_top_youth_union"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_youth_union_v02.png" id="ic_icon_top_youth_union_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_raincoat.png" id="sh_top_raincoat"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_raincoat.png" id="sh_top_raincoat"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_raincoat_v03.png" id="ic_icon_top_raincoat_v03"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_mhx.png" id="sh_top_mhx"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_mhx.png" id="sh_top_mhx"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_mhx_v02.png" id="ic_icon_top_mhx_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_xyt.png" id="sh_top_xyt"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_xyt.png" id="sh_top_xyt"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_top_xyt_v02.png" id="ic_icon_top_xyt_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_grad_gown.png" id="sh_top_grad_gown"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_grad_gown.png" id="sh_top_grad_gown"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v03/icon_top_grad_gown_v03.png" id="ic_icon_top_grad_gown_v03"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_guard_uniform.png" id="sh_top_guard_uniform"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_lecturer_vest.png" id="sh_top_lecturer_vest"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_top_lecturer_shirt.png" id="sh_top_lecturer_shirt"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_jeans.png" id="sh_bottom_jeans"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_guard_uniform.png" id="sh_top_guard_uniform"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_lecturer_vest.png" id="sh_top_lecturer_vest"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_top_lecturer_shirt.png" id="sh_top_lecturer_shirt"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_bottom_jeans.png" id="sh_bottom_jeans"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_bottom_jeans_v02.png" id="ic_icon_bottom_jeans_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_kaki.png" id="sh_bottom_kaki"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_bottom_kaki.png" id="sh_bottom_kaki"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_bottom_kaki_v02.png" id="ic_icon_bottom_kaki_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_slacks_navy.png" id="sh_bottom_slacks_navy"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bottom_skirt_navy.png" id="sh_bottom_skirt_navy"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_headphones.png" id="sh_accessory_headphones"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_bottom_slacks_navy.png" id="sh_bottom_slacks_navy"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_bottom_skirt_navy.png" id="sh_bottom_skirt_navy"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_accessory_headphones.png" id="sh_accessory_headphones"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_headphones_v02.png" id="ic_icon_hat_headphones_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_headband.png" id="sh_accessory_headband"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_accessory_headband.png" id="sh_accessory_headband"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_headband_v02.png" id="ic_icon_hat_headband_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_freshman_cap.png" id="sh_accessory_freshman_cap"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_accessory_freshman_cap.png" id="sh_accessory_freshman_cap"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_freshman_cap_v02.png" id="ic_icon_hat_freshman_cap_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_helmet_uit.png" id="sh_accessory_helmet_uit"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_accessory_helmet_uit.png" id="sh_accessory_helmet_uit"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_helmet_uit_v02.png" id="ic_icon_hat_helmet_uit_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_grad_cap.png" id="sh_accessory_grad_cap"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_accessory_grad_cap.png" id="sh_accessory_grad_cap"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_grad_cap_v02.png" id="ic_icon_hat_grad_cap_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_santa_hat.png" id="sh_accessory_santa_hat"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_accessory_santa_hat.png" id="sh_accessory_santa_hat"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_hat_santa_hat_v02.png" id="ic_icon_hat_santa_hat_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_accessory_guard_cap.png" id="sh_accessory_guard_cap"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bag_uit_red.png" id="sh_bag_uit_red"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_accessory_guard_cap.png" id="sh_accessory_guard_cap"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_bag_uit_red.png" id="sh_bag_uit_red"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_bag_uit_red_v02.png" id="ic_icon_bag_uit_red_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_bag_uit_yellow.png" id="sh_bag_uit_yellow"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_bag_uit_yellow.png" id="sh_bag_uit_yellow"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_bag_uit_yellow_v02.png" id="ic_icon_bag_uit_yellow_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_power_strip.png" id="sh_held_power_strip"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_held_power_strip.png" id="sh_held_power_strip"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_held_power_strip_v02.png" id="ic_icon_held_power_strip_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_thesis.png" id="sh_held_thesis"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_held_thesis.png" id="sh_held_thesis"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_held_thesis_v02.png" id="ic_icon_held_thesis_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_diploma.png" id="sh_held_diploma"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_held_diploma.png" id="sh_held_diploma"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_held_diploma_v02.png" id="ic_icon_held_diploma_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_uit_folder.png" id="sh_held_uit_folder"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_held_lecture_notes.png" id="sh_held_lecture_notes"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_lanyard.png" id="sh_lanyard"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_held_uit_folder.png" id="sh_held_uit_folder"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_held_lecture_notes.png" id="sh_held_lecture_notes"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_lanyard.png" id="sh_lanyard"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_card_student_v02.png" id="ic_icon_card_student_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_lanyard_intern.png" id="sh_lanyard_intern"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_lanyard_intern.png" id="sh_lanyard_intern"]
 [ext_resource type="Texture2D" path="res://assets/ui/wardrobe/icons_v02/icon_card_intern_v02.png" id="ic_icon_card_intern_v02"]
-[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_body.png" id="sh_body"]
+[ext_resource type="Texture2D" path="res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_body.png" id="sh_body"]
 
 [sub_resource type="Resource" id="skin_skin_light"]
 script = ExtResource("2_option")
@@ -114,7 +114,7 @@ id = &"short"
 display_name = "Ngắn gọn"
 texture = ExtResource("sh_hair_short")
 capped = ExtResource("sh_hair_short_capped")
-icon = ExtResource("ic_icon_hair_short_v02")
+icon = ExtResource("ic_icon_hair_short_v04")
 
 [sub_resource type="Resource" id="hair_style_side_part"]
 script = ExtResource("2_option")
@@ -122,7 +122,7 @@ id = &"side_part"
 display_name = "Rẽ ngôi"
 texture = ExtResource("sh_hair_side_part")
 capped = ExtResource("sh_hair_side_part_capped")
-icon = ExtResource("ic_icon_hair_side_part_v02")
+icon = ExtResource("ic_icon_hair_side_part_v04")
 
 [sub_resource type="Resource" id="hair_style_curly"]
 script = ExtResource("2_option")
@@ -130,7 +130,7 @@ id = &"curly"
 display_name = "Uốn nhẹ"
 texture = ExtResource("sh_hair_curly")
 capped = ExtResource("sh_hair_curly_capped")
-icon = ExtResource("ic_icon_hair_curly_v02")
+icon = ExtResource("ic_icon_hair_curly_v04")
 
 [sub_resource type="Resource" id="hair_style_ponytail"]
 script = ExtResource("2_option")
@@ -138,7 +138,7 @@ id = &"ponytail"
 display_name = "Buộc đuôi ngựa"
 texture = ExtResource("sh_hair_ponytail")
 capped = ExtResource("sh_hair_ponytail_capped")
-icon = ExtResource("ic_icon_hair_ponytail_v02")
+icon = ExtResource("ic_icon_hair_ponytail_v04")
 
 [sub_resource type="Resource" id="hair_style_long"]
 script = ExtResource("2_option")
@@ -146,7 +146,7 @@ id = &"long"
 display_name = "Dài thẳng"
 texture = ExtResource("sh_hair_long")
 capped = ExtResource("sh_hair_long_capped")
-icon = ExtResource("ic_icon_hair_long_v02")
+icon = ExtResource("ic_icon_hair_long_v04")
 
 [sub_resource type="Resource" id="hair_style_bun"]
 script = ExtResource("2_option")
@@ -154,7 +154,7 @@ id = &"bun"
 display_name = "Búi tóc"
 texture = ExtResource("sh_hair_bun")
 capped = ExtResource("sh_hair_bun_capped")
-icon = ExtResource("ic_icon_hair_bun_v02")
+icon = ExtResource("ic_icon_hair_bun_v04")
 
 [sub_resource type="Resource" id="hair_style_lecturer_silver"]
 script = ExtResource("2_option")
