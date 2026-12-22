@@ -45,6 +45,9 @@ extends Resource
 @export var settle_ticks: int = 30
 ## Ticks a dropped player's seat is held (online). Under NetServer.empty_room_grace.
 @export var hold_ticks: int = 2700
+## Ticks a seat may be held in one match, all its absences together: dropping out again and again does not stop the
+## shot clock for ever.
+@export var hold_total_ticks: int = 5400
 
 
 func slide_decel() -> float:

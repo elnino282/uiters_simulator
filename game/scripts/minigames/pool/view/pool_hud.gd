@@ -19,6 +19,11 @@ const ICON := 4.5
 const TURN_BAR_Y := 21.0
 ## Seconds left from which the clock turns red.
 const LOW_SECONDS := 5
+## The bar under the clock that runs out with it: its middle, and its size when full.
+const CLOCK_BAR := Vector2(320.0, 21.0)
+const CLOCK_BAR_SIZE := Vector2(72.0, 2.0)
+## Ticks the bar under a name shines when that player's turn begins.
+const TURN_TICKS := 45
 const BANNER_TICKS := 80
 const SAFE_CONTROLS: Array[NodePath] = [
 	^"Strip", ^"%FaceLeft", ^"%NameLeft", ^"%Clock", ^"%NameRight", ^"%FaceRight", ^"%Status"
@@ -28,6 +33,8 @@ var game: PoolMatch
 ## The seat shown on the left (the player's own).
 var left_seat: int = 0
 var _banner_left: int = 0
+var _turn_seen: int = -1
+var _turn_left: int = 0
 var _top_in: float = 0.0
 var _base_offsets: Dictionary[String, Array] = {}
 ## Drawn over the strip: the trays and the bar of the player at the table.
@@ -89,6 +96,8 @@ func setup(played: PoolMatch, names: PackedStringArray, mine: int) -> void:
 		_faces[side].visible = side == 0 or not game.practice
 	(%Banner as Label).hide()
 	_banner_left = 0
+	_turn_seen = game.turn
+	_turn_left = 0
 	_trays.queue_redraw()
 
 
@@ -132,6 +141,10 @@ func advance() -> void:
 		var seconds := ceili(game.clock_left / 60.0)
 		clock.text = "0:%02d" % seconds
 		clock.add_theme_color_override(&"font_color", CLOCK_LOW if seconds <= LOW_SECONDS else CLOCK_CALM)
+	_turn_left = maxi(_turn_left - 1, 0)
+	if game.turn != _turn_seen:
+		_turn_seen = game.turn
+		_turn_left = TURN_TICKS
 	_trays.queue_redraw()
 
 
@@ -166,4 +179,14 @@ func _draw_trays() -> void:
 			PoolBallArt.draw_icon(_trays, start + Vector2(step * slot, 0.0), ICON, ball, not game.sim.on_table(ball))
 		if game.turn == seat and game.phase != PoolMatch.Phase.FINISHED and not game.practice:
 			var label := _names[side]
-			_trays.draw_rect(Rect2(label.position.x, TURN_BAR_Y + _top_in, label.size.x, 2.0), GOLD)
+			var bar := Rect2(label.position.x, TURN_BAR_Y + _top_in, label.size.x, 2.0)
+			if _turn_left > 0:
+				# The turn has just come here: a light behind the name that goes out.
+				_trays.draw_rect(Rect2(bar.position.x, _top_in, bar.size.x, TURN_BAR_Y), Color(GOLD, 0.35 * _turn_left / TURN_TICKS))
+			_trays.draw_rect(bar, GOLD)
+	if (%Clock as Label).visible and game.params.shot_clock_ticks > 0:
+		var share := clampf(game.clock_left / float(game.params.shot_clock_ticks), 0.0, 1.0)
+		var full := Rect2(CLOCK_BAR + Vector2(-CLOCK_BAR_SIZE.x * 0.5, _top_in), CLOCK_BAR_SIZE)
+		_trays.draw_rect(full, RING)
+		_trays.draw_rect(Rect2(full.position, Vector2(full.size.x * share, full.size.y)),
+				CLOCK_LOW if game.clock_left <= LOW_SECONDS * 60 else GOLD)

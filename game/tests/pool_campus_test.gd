@@ -50,6 +50,7 @@ func run_tests() -> void:
 	_test_entries()
 	await _test_flow()
 	await _test_match()
+	await _test_result_of_the_second_seat()
 	await _test_saving()
 	_test_server_rules()
 	check(true, "Ran to the end")
@@ -220,6 +221,23 @@ func _test_match() -> void:
 	await ticks(2)
 	check(game.minigame_host.get_child_count() == 0, "and nothing stays in the minigame host")
 	_reports.clear()
+
+
+## Online the player may hold the second seat: the page puts it on the left all the same, as the table did.
+func _test_result_of_the_second_seat() -> void:
+	var result := (load("res://scenes/minigames/pool/pool_result.tscn") as PackedScene).instantiate() as PoolResult
+	root.add_child(result)
+	await ticks(1)
+	result.show_result({"winner": 1, "my_team": 1, "score": [4, 8], "opponent": "An", "stats": {}, "opponent_stats": {}, "rated": false,
+			"ending": PoolRules.Ending.EIGHT, "groups": [PoolRules.Group.STRIPES, PoolRules.Group.SOLIDS]})
+	result.show_faces([VersusArt.look_for("a"), VersusArt.look_for("b")])
+	check_eq([(result.get_node("%Heading") as Label).text, (result.get_node("%Score") as Label).text], [VersusResult.WON, "8 – 4"],
+			"The second seat's win reads from its own side")
+	check_eq([(result.get_node(PoolResult.CHIP_PATH % "RedChip") as Label).text, (result.get_node(PoolResult.CHIP_PATH % "GreenChip") as Label).text],
+			["BI TRƠN", "BI SỌC"], "with its group on its side")
+	check((result.get_node("%RedFace") as AthleteFace).star and not (result.get_node("%GreenFace") as AthleteFace).star, "and the winner's star on its face")
+	result.queue_free()
+	await ticks(1)
 
 
 ## Online, each match against the computer opens a round and is sent once; the page shows the server's answer.

@@ -161,10 +161,10 @@ khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và c
 **Bida.** UIT 8-Ball Pool ở bốn bàn Tòa A tầng 2 (PD-102, PD-103): bấm E ở bàn → Kiểu đấu → đấu máy ba mức,
 **luyện tập một mình** (không lượt, không lỗi, không lưu gì) hoặc **online 1v1**. Lõi vật lý tự viết (trượt, lăn, xoáy trên, dưới, ngang), luật WPA rút gọn, đường ngắm, thanh
 lực, bảng xoáy, chỉ chơi bằng chuột hoặc cảm ứng (không phím nào ngoài Esc; có `PoolHud` chừa lề khoét màn hình và nút Back lúc hết trận), âm thanh phát theo va chạm (tiếng bàn là bản thu CC0). Đấu máy khi online lưu `pool_npc`. Online: server chạy
-trận, 30 giây mỗi cú, rớt mạng thì ghế được giữ 45 giây và vào lại nhận nguyên bàn, Rời trận là thua, đấu lại đổi người
+trận, 30 giây mỗi cú, mạng khựng thì bi vẫn lăn đều (client tự chạy trọn cú từ ảnh chụp đầu tiên, server vẫn là bên xét), rớt mạng thì ghế được giữ 45 giây (tổng 90 giây mỗi trận) và vào lại nhận nguyên bàn, Rời trận là thua, đấu lại đổi người
 phá, trận lưu là `pool` và cộng ĐRL. Bản phối mới tăng độ rõ của gậy và bi theo lực, giảm tiếng phụ khi phá,
 còn cần nghe thử trên loa và tai nghe. Bản Web đạt ngưỡng hiệu năng trên máy bàn. Chưa có: khung Figma và art chính thức (bàn, bi, HUD đang vẽ bằng code), đo bản Web trên điện thoại,
-thử thách ngày, xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; còn thiếu chơi thử trận 1v1 online hai máy thật. Chi tiết: [POOL.md](POOL.md).
+thử thách ngày, xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; trận 1v1 online đã chạy trọn ván bằng hai cửa sổ thật trên một máy (trễ 200 ms, tắt hẳn một cửa sổ rồi vào lại); còn thiếu chơi thử online trên hai máy thật. Chi tiết: [POOL.md](POOL.md).
 
 **Bóng bàn.** Bốn bàn 3D ở Tòa A tầng 2 có đấu máy ba mức (`pingpong_npc`) và online 1v1 (`pingpong`).
 Máy chủ tính điểm, giữ ghế 30 giây và đổi người giao khi đấu lại. Chi tiết ở [PINGPONG.md](PINGPONG.md).
