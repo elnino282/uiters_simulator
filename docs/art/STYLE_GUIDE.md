@@ -11,7 +11,7 @@ Status: production baseline. It does not retroactively require repainting existi
 - Reference viewport: 640×360. Work at native resolution; preview at integer zoom.
 - Characters: NPC art defaults to 16×24 frames, roughly 8px head and 16px body/legs,
   with the feet anchored at bottom center. **Players and campus role NPCs use the 24×32
-  semi-chibi paperdoll** (`char_paperdoll_v03`, PD-078, owner approved 2026-11-29 with the lighter face, superseding `char_paperdoll_v02` 16×32):
+  semi-chibi paperdoll** (`char_paperdoll_v04`, PD-078; how it is drawn: [Paperdoll](#paperdoll-char_paperdoll_v04)):
   layered sheets of 12 × 4 frames (`idle0`, `idle1`, `blink`, `walk0..5`, `sit`, `raise_hand`, `item_overhead` × `down`, `left`, `right`, `up`, `288×128 px`),
   feet at bottom centre (`offset = Vector2(-12, -24)`). Keep the same anchor and canvas across all layers and directions.
 - Architecture is gameplay-scaled, not a surveyed model. Do not infer gate
@@ -57,18 +57,35 @@ hue-shifted ramps. Skin bases are the Figma 56:85 swatches `#f6cfa6`, `#e3a77d`,
 `#2b1d2a`, `#6e432b`, `#9b6440`, `#c99a5b`, `#8a8f99`, `#b5524a`; clothing ramps for the tee, shirt, hoodie,
 UIT polo (UIT brand blues), jeans, kaki and shoes. Outline `#222034`. The sheets are drawn with the
 `skin_light` and `hair_brown` ramps as keys; the game swaps them per player (`paperdoll_swap.gdshader`).
-Look: Asian students (narrow eyes, full bangs, black hair first).
-Accessory layer (G5b; v03d 2026-11-29): the freshman cap is a UIT-blue cap (the `uit_blue` ramp) with a white logo dot,
-on its own sheet (`char_paperdoll_v03_accessory_freshman_cap.png`). A hat that covers the hair (cap, helmet, santa hat,
-graduation cap, guard cap) is worn over the hair style's `_capped` sheet: nothing shows above or through the hat (the
-bun hides under it); a ponytail and long hair still hang below and behind it. Headbands and headphones sit on the
-whole hair.
+Look: Asian students, black hair first.
 
 **UIT brand ramp** (owner approved 2026-11-11): the three blues of the owner's UIT polo sample
 (`shirt_polo_uit_v01`). Use them only for UIT-branded items: the polo's collar and cuffs, the UIT mark, the card-desk
 cloth and banner. Buildings and other blue things keep the cool ramp.
 Exception (owner approved 2026-11-23): the CLC classroom furniture in Tòa C (C1) uses the UIT blues, because its navy
 chairs and blue desks match them; first used by `prop_class_chair_{back,front}_v01`.
+
+## Paperdoll: char_paperdoll_v04
+
+The owner chose this direction from three samples on 2026-12-22; the full set waits for the owner's review.
+`python game/art_source/char_paperdoll_v04/make_paperdoll_v04.py` draws the sheets, the hair icons and the avatar
+catalog. It first checks every combination of layers in all 48 cells and writes nothing when one fails; `--check` only
+compares.
+
+- **Figure:** about 2.5 heads tall. The face is 10 px wide, the soles stand on row 30, hair and hats reach row 1; their
+  outlines take rows 31 and 0.
+- **Face:** eyes 1×2 px, cheeks and mouth on one row. No hair, hat, frame or raised arm covers the eyes or the mouth.
+- **Light:** from the upper left in all four directions. The tones follow the form (the head is a ball, the torso and the
+  limbs are cylinders) and folds are placed by hand; no diagonal bands. The left row is the right row's shape lit again,
+  never a mirrored picture.
+- **Outline:** 1 px `#222034` around the figure. Where a layer lies on another one (a fringe on the face, a hand on the
+  trousers, headphones on the hair) its own dark tone makes the edge.
+- **Silhouettes:** every hair style and every kind of top has its own outline, so it can be told at 1×.
+- **Walk:** contact, weight (the body sinks 1 px) and passing, then the same on the other leg. The planted foot goes back
+  3 px a frame on one ground row, and no frame repeats another one.
+- **Hats:** a hat that covers the hair (cap, helmet, santa hat, graduation cap, guard cap) is worn over the hair style's
+  `_capped` sheet: nothing shows above or through it (the bun hides under it); a ponytail and long hair still hang below
+  and behind it. Headbands and headphones sit on the whole hair. The freshman cap is UIT blue with a white logo dot.
 
 ## Flag palette extension: upl_flag_v1
 
@@ -136,7 +153,7 @@ hand-made art before approval. Evidence: `docs/campus/phase03/` (the Phase 03 va
   - 16×24 stays readable next to all of them and matches the existing player atlas.
   - 16×32 reads as clearly taller but would require redrawing every player frame.
   - Recommendation then: keep **16×24**. **Superseded for characters:** players and the drawn NPCs use the 24×32
-    paperdoll `char_paperdoll_v03` (PD-078…080).
+    paperdoll `char_paperdoll_v04` (PD-078…080).
 - **Building ↔ character ratio:**
   - The layout scale is about 8.5–12.8 px per metre horizontally (unverified 20–30 m per unit), so a 24 px
     character is ≈ 2–2.8 m. Characters are ~1.5× larger than the ground plan, intentionally, for readability.
