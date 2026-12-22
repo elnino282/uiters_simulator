@@ -67,8 +67,16 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	if level.campus_map != null and level.locations != null:
 		level.campus_map.set_places(place_positions(PLACES, level.locations))
 	if _map != null:
-		_map.set_panel(MAP_PANEL)
+		_place_map()
 		_map.visibility_changed.connect(_on_map_visibility)
+		if not menu.item_rect_changed.is_connected(_place_map):
+			menu.item_rect_changed.connect(_place_map)
+
+
+## The map is drawn in the view, the menu in the 640x360 stage in its middle (PD-069): the panel moves with the menu.
+func _place_map() -> void:
+	if _map != null and is_instance_valid(_map):
+		_map.set_panel(Rect2(MAP_PANEL.position + menu.global_position, MAP_PANEL.size))
 
 
 ## Closes what is open and opens the screen of `tab`. False if that tab cannot open now.

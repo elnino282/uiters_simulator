@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/title/ui_title_flag_yard_v01.png" id="stage_backdrop"]
 [ext_resource type="Script" path="res://scripts/main/game_shell.gd" id="1_shell"]
 [ext_resource type="Script" path="res://scripts/world/level_host.gd" id="2_level_host"]
 [ext_resource type="PackedScene" path="res://scenes/main/main.tscn" id="3_campus"]
@@ -76,7 +77,7 @@
 [ext_resource type="Script" path="res://scripts/ui/bubble_arranger.gd" id="chat_arranger"]
 [ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="p91_transition"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "bubble_arranger", "campus_audio")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "minigame_backdrop", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "bubble_arranger", "campus_audio")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -95,7 +96,8 @@ touch_hud = NodePath("HUD/CampusTouchHud")
 login_screen = NodePath("HUD/LoginScreen")
 character_screen = NodePath("HUD/CharacterScreen")
 wardrobe_screen = NodePath("HUD/WardrobeScreen")
-minigame_host = NodePath("HUD/MinigameHost")
+minigame_host = NodePath("HUD/MinigameHost/Stage")
+minigame_backdrop = NodePath("HUD/MinigameHost/Backdrop")
 game_menu = NodePath("HUD/GameMenu")
 clock_panel = NodePath("HUD/ClockPanel")
 connection_screen = NodePath("HUD/ConnectionScreen")
@@ -232,6 +234,37 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 metadata/note = "Minigame screens (G6, BasketballWiring): above the room HUD and wardrobe, below the pause menu."
+
+[node name="Backdrop" type="TextureRect" parent="HUD/MinigameHost"]
+visible = false
+modulate = Color(0.3, 0.3, 0.36, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+texture = ExtResource("stage_backdrop")
+expand_mode = 1
+stretch_mode = 6
+metadata/note = "Fills the view beside the stage while a game that covers the screen is open (PD-069): the title key art, darkened. It also takes the touches there."
+
+[node name="Stage" type="Control" parent="HUD/MinigameHost"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -180.0
+offset_right = 320.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+metadata/note = "The 640x360 stage every minigame screen is added to, in the middle of a view that is wider or taller (PD-069)."
 
 [node name="InviteBadge" parent="HUD" instance=ExtResource("p98_invite_badge")]
 visible = false

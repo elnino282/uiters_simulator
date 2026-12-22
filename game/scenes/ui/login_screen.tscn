@@ -36,6 +36,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("3_backdrop")
+expand_mode = 1
+stretch_mode = 6
 metadata/note = "The title screen's key art (ui_title_flag_yard_v01), one screen exactly, so the title and the login read as one place."
 
 [node name="Overlay" type="ColorRect" parent="."]
@@ -148,11 +150,18 @@ theme_override_colors/font_color = Color(0.0588, 0.1725, 0.5882, 1)
 text = "Quyền riêng tư"
 
 [node name="Settings" type="Button" parent="."]
-layout_mode = 0
-offset_left = 563.0
-offset_top = 315.0
-offset_right = 630.0
-offset_bottom = 345.0
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -77.0
+offset_top = -45.0
+offset_right = -10.0
+offset_bottom = -15.0
+grow_horizontal = 0
+grow_vertical = 0
 theme_type_variation = &"OnlineButton"
 text = "Cài đặt"
 

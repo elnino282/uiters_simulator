@@ -85,7 +85,7 @@ func celebrate(text: String, confetti: bool, mine: bool = false) -> void:
 	_pieces.clear()
 	if confetti:
 		for i in PIECES:
-			_pieces.append({"at": Vector2(_rng.randf_range(0, 640), _rng.randf_range(-120, 0)),
+			_pieces.append({"at": Vector2(_rng.randf_range(0, maxf(size.x, 640.0)), _rng.randf_range(-120, 0)),
 					"speed": _rng.randf_range(40, 90), "drift": _rng.randf_range(-12, 12), "turn": _rng.randf() * TAU,
 					"colour": COLOURS[i % COLOURS.size()]})
 	_left = SECONDS
