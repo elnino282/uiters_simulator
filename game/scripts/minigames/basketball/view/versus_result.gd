@@ -2,7 +2,7 @@ class_name VersusResult
 extends Control
 ## 19 · Kết quả trận + Elo (G8; v2 G8R, Figma 109:642, half scale). Left: "Thắng!" or "Thua!", the score between the
 ## two teams' chips, the statistics of the player and of the opponent side by side (Điểm, Ném vào / ném, Ném 3 điểm,
-## Úp rổ, Siêu ném, Cướp, Chặn), Đấu lại and Rời sân.
+## Úp rổ, Siêu ném, Cướp, Chặn). The bottom row spans both columns, with Đấu lại on the left and Leave on the right.
 ## Each chip has its side's athlete head beside it (AthleteFace, show_faces; character sync S4), the winner's with a star.
 ## Right, for a rated match (G9): the Elo change, the player's rank and the top five of the Elo leaderboard with the
 ## player's own row lit (below the five when outside them). A match against the computer is not rated: the right side

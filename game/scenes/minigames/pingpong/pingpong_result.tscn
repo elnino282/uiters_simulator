@@ -18,12 +18,7 @@ visible = false
 visible = false
 
 [node name="Backdrop" type="Control" parent="." index="2"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2_back")
 
@@ -57,5 +52,5 @@ visible = false
 [node name="Unrated" parent="Center/Card/Columns/Left"]
 text = "Bóng bàn không tính Elo"
 
-[node name="Leave" parent="Center/Card/Columns/Left/Buttons"]
+[node name="Leave" parent="Center/Card/Buttons"]
 text = "Rời bàn"

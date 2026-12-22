@@ -670,8 +670,9 @@ chapters are kept in `LocalSettings`.
 **Shared versus screens.** The basketball versus scenes are the base for the other games: football, badminton and
 pool inherit `versus_mode_menu.tscn`, `versus_difficulty.tscn`, `versus_how_to.tscn` and `versus_result.tscn`
 (their own `football_*`/`badminton_*`/`pool_*` scenes add a pitch, court or table view; badminton and pool also inherit
-`versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Kiểu đấu → độ khó → cách chơi → match → result
-(Đấu lại / Rời sân, Rời bàn for pool).
+`versus_lobby.tscn`), and their matches use `VersusPause`. The flow is Kiểu đấu → độ khó → cách chơi → match → result.
+Table tennis also inherits `versus_result.tscn`. The bottom row spans the statistics and optional Elo columns.
+Đấu lại sits at the bottom left and Rời sân at the bottom right (Rời bàn for pool and table tennis).
 `VersusPause`'s Cài đặt (`settings_requested`, MENU-02) goes up through the match screen and its wiring (connected in
 `_swap`) to `MinigamesWiring`; the shell's `MenuPages.open_settings_over()` shows the Cài đặt page alone over the match
 (`GameMenu.open_over`: only that tab, drawn above `MinigameHost`, no account buttons). The pause stays open under it,
