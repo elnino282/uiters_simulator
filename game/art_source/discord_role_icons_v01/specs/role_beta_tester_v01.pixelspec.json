@@ -1,0 +1,65 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "role_beta_tester_v01",
+ "canvas": [
+  32,
+  32
+ ],
+ "palette": {
+  "P": "#f4d9a2",
+  "S": "#e3e9ef",
+  "V": "#cf9bf5",
+  "k": "#222034",
+  "p": "#d9a35c",
+  "s": "#aab5c1",
+  "u": "#6b35a0",
+  "v": "#9b59d0",
+  "w": "#ffffff"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "............kkkkkkkk............",
+    "...........kPPPpppppk...........",
+    "...........kPPPpppppk...........",
+    "...........kPPPpppppk...........",
+    "...........kPPPpppppk...........",
+    "..........kSSSSSSSSSSk..........",
+    ".........kSSSSSSSSSSSSk.........",
+    "..........kSSSSSSSSSSk..........",
+    "...........kSSSSSSssk...........",
+    "...........kSSSSSSssk...........",
+    "...........kSSSSSSssk...........",
+    "..........kkSSSSSSsskk..........",
+    ".........kSSSSSSSSssSSk.........",
+    "........kSSSSSSSSSSSSSSk........",
+    ".......kwwSSSSSSSSSSSSSSk.......",
+    "......kSwwSSSSSSSSSSSSSSSk......",
+    ".....kSSwwSSSSSSSSSSSSSSSSk.....",
+    ".....kSSSSSSSSSSSSSSSSSSSSk.....",
+    ".....kVVVVVVVVVVVVVVVVVVVVk.....",
+    "....kVVVVVVVVVVVVVVVVVVVVVVk....",
+    "....kvvvvvvvvvvvvvwwwvvvuuuk....",
+    "....kvvvvvvvvvvvvvwwwvvuuuuk....",
+    ".....kvvvvvwwwvvvvvvvvvuuuk.....",
+    ".....kvvvvwwwwwvvvvvvvuuuuk.....",
+    ".....kvvvvwwwwwvvvvVVvuuuuk.....",
+    "......kvvvvwwwvvvvVVVVuuuk......",
+    ".......kvvvvvvvvvvvVVuuuk.......",
+    "........kvvvvvvvvvuuuuuk........",
+    ".........kuuuuuuuuuuuuk.........",
+    "..........kkuuuuuuuukk..........",
+    "............kkkkkkkk............",
+    "................................"
+   ]
+  }
+ ]
+}

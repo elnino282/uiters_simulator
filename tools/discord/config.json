@@ -205,7 +205,7 @@
 		}
 	},
 	"onboarding": {
-		"_note": "Written once, only to a server without onboarding. On the UITERS server an admin then turned it on in Server Settings.",
+		"_note": "Written once, only to a server without onboarding. On the UITERS server an admin then turned it on in Server Settings. There the five options show the server emoji uit_student, alumni, guest, game_updates and tournament (game/art_source/discord_role_icons_v01) instead of the emoji below.",
 		"accepted": { "extra_default_channels": "An admin added the two forums, #help and the voice category to the default channels." },
 		"mode": 0,
 		"enabled": false,

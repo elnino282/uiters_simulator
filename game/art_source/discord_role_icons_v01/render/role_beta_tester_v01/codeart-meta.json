@@ -1,0 +1,127 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "09f1b3709a78758b34b40efbdf0fa58b7754298572c5d9b29c936d6cd2062cf6",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "P": "#f4d9a2",
+      "S": "#e3e9ef",
+      "V": "#cf9bf5",
+      "k": "#222034",
+      "p": "#d9a35c",
+      "s": "#aab5c1",
+      "u": "#6b35a0",
+      "v": "#9b59d0",
+      "w": "#ffffff"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/role_beta_tester_v01.png",
+      "sha256": "3e3a006e0a33e880155a119de3d3a3684c76e2255c8f8fff706f72796ee43304",
+      "bytes": 418
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec.",
+      "Outline continuity and L-corners: the spec has no outline, so they were not measured."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "skipped",
+        "value": null,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/role_beta_tester_v01.pixelspec.json",
+        "sha256": "09f1b3709a78758b34b40efbdf0fa58b7754298572c5d9b29c936d6cd2062cf6",
+        "bytes": 1690
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/role_beta_tester_v01.png",
+        "sha256": "3e3a006e0a33e880155a119de3d3a3684c76e2255c8f8fff706f72796ee43304",
+        "bytes": 418
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.5.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/role_beta_tester_v01.png",
+        "variant": "base",
+        "frame": "role_beta_tester_v01",
+        "visible": 488,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 9,
+        "orphans": 22,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          4,
+          0,
+          28,
+          31
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "role_beta_tester_v01",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      32,
+      32
+    ],
+    "anchor_px": null,
+    "outline": "none",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/role_beta_tester_v01.png"
+      }
+    ]
+  }
+}
