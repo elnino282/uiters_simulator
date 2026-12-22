@@ -181,6 +181,8 @@ func _notification(what: int) -> void:
 			return
 		if state == State.INTRO:
 			skip()
+		elif OS.has_feature("web"):
+			MobilePlatform.release_web_back()
 		else:
 			get_tree().quit()
 

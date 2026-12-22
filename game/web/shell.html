@@ -504,6 +504,31 @@ window.uitersGoogle = (function () {
 	};
 })();
 
+// A phone's Back. The page keeps one entry of its own in the history, so the browser's Back comes here instead of
+// leaving the game: the game closes what is open (MobilePlatform.dispatch_web_back) and asks for the entry again with
+// arm(). A screen with nothing behind it (the title) does not ask, and the next Back leaves the page. An entry added
+// without a touch may be skipped by the browser, so the first one is added at a touch on the running game.
+window.uitersBack = (function () {
+	let listener = null;
+	let armed = false;
+	window.addEventListener('popstate', () => {
+		if (armed) {
+			armed = false;
+			listener();
+		}
+	});
+	return {
+		listen(callback) { listener = callback; },
+		arm() {
+			if (listener && !armed) {
+				armed = true;
+				history.pushState({ uiters: 'back' }, '');
+			}
+		},
+		isArmed() { return armed; },
+	};
+}());
+
 // The screen of a phone or a tablet. The engine's own fullscreen takes the canvas alone, which would hide Google's
 // button and the rotate card (they are page elements), so the whole page goes fullscreen here and turns to landscape
 // where the browser can (Android: a phone with its rotation locked turns too). An iPhone's Safari has no fullscreen for
@@ -602,6 +627,7 @@ window.uitersScreen = (function () {
 				return;
 			}
 			keepAwake();
+			window.uitersBack.arm();
 			if (resume && event.target === canvas && automatic() && !isStandalone()) {
 				resume = false;
 				enter();
@@ -627,6 +653,16 @@ window.uitersScreen = (function () {
 	return {
 		enter: enter,
 		exit: exit,
+		// The player's choice in Cài đặt: it is applied now, and it decides whether a phone enters by itself next time.
+		choose(on) {
+			try {
+				localStorage.setItem(AUTO_KEY, on ? 'on' : 'off');
+			} catch (err) {
+				// Private browsing: the choice lasts for this visit.
+			}
+			resume = false;
+			return on ? enter() : exit();
+		},
 		canFullscreen: canFullscreen,
 		isStandalone: isStandalone,
 		isFullscreen() { return !!element(); },

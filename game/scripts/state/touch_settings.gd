@@ -11,6 +11,9 @@ const KEY := "touch_mode"
 const MODE_NAMES := {Mode.AUTO: "auto", Mode.ON: "on", Mode.OFF: "off"}
 
 static var _touched_in_session: bool = false
+## What the page says of the device (-1: not asked yet). An iPad's Safari calls itself a Mac, so the engine's
+## `web_ios` is false there; window.uitersScreen tells it apart by its touch screen.
+static var _page_mobile: int = -1
 
 
 static func note_touch_event(event: InputEvent) -> void:
@@ -51,5 +54,19 @@ static func is_enabled(local: LocalSettings) -> bool:
 
 
 static func is_mobile_platform() -> bool:
-	return OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile")
+	return OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile") or page_is_mobile()
+
+
+## True in a browser whose page found a phone or a tablet (asked once).
+static func page_is_mobile() -> bool:
+	if _page_mobile < 0:
+		_page_mobile = 0
+		if OS.has_feature("web"):
+			_page_mobile = int(bool(JavaScriptBridge.eval("!!(window.uitersScreen && window.uitersScreen.isMobile())", true)))
+	return _page_mobile == 1
+
+
+## For tests: what the page would say (-1 asks the page again).
+static func set_page_mobile(value: int) -> void:
+	_page_mobile = value
 

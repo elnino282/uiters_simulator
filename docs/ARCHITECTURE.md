@@ -969,11 +969,19 @@ page** in fullscreen (not the canvas, as the engine's own fullscreen does, which
 lock it to landscape while it lasts; `canFullscreen()`, `isFullscreen()`, `isStandalone()` (opened from the home
 screen), `isIOS()` (an iPad too, which calls itself a Mac), `isMobile()` and `onChange(listener)` report the state. On a
 phone the first touch that ends on the running game (the press on the logo) enters fullscreen, because a browser grants
-it only inside the event of a gesture; `localStorage['uiters.fullscreen'] = 'off'` turns that off. Fullscreen taken by
+it only inside the event of a gesture; `localStorage['uiters.fullscreen'] = 'off'` turns that off, written by
+`choose(on)`, which Cài đặt → Toàn màn hình calls in a browser (`SettingsPage.apply_fullscreen`; the row shows the
+page's real state and is hidden where a page cannot go fullscreen, an iPhone). Fullscreen taken by
 another window (Google's popup) comes back at the next touch; fullscreen the player left stays off until the page is
 opened again. The same touch asks for a screen wake lock, asked again when the tab comes back. `manifest.webmanifest`
 (name, landscape, fullscreen, three icons) lets a phone add the game to its home screen; there is no service worker,
-so the game still needs the network. `tests/web_screen.mjs` runs this script in a simulated browser.
+so the game still needs the network. **Back** on a phone's browser: `window.uitersBack` keeps one history entry of
+the page's own (added at a touch, once the game listens), so Back comes to the game instead of leaving it.
+`MobilePlatform.configure_back_handling()` registers the listener and `dispatch_web_back()` sends the scenes the same
+`NOTIFICATION_WM_GO_BACK_REQUEST` an Android app gets, then asks for the entry again; the splash and the title call
+`release_web_back()`, so the next Back leaves the page. An iPad's Safari calls itself a Mac, so
+`TouchSettings.is_mobile_platform()` also asks the page (`page_is_mobile()`). `tests/web_screen.mjs` runs the page's
+script in a simulated browser.
 
 Tests: `ui_theme_test`, `ui_screens_test`, `hud_widgets_test`, `dialogue_box_test`, `toast_test`, `pixel_scale_test`,
 `game_menu_test`, `touch_controls_test`, `touch_ui_conversion_test`, `android_platform_test`.
