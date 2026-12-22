@@ -605,6 +605,8 @@ Hai tài khoản chưa là bạn, cùng Phòng UIT (cần server mới).
 2. B bấm E. Mở thẻ của nhau: dưới hình thẻ sinh viên có "Đã gặp hôm nay". Không ai còn được mời chào người kia tới hết ngày.
 3. Cả hai đứng cạnh một NPC, một cửa hoặc một bàn chơi: gợi ý luôn là của NPC, cửa hoặc bàn chơi.
 4. Mở thẻ của B rồi nhấn Esc: chỉ thẻ đóng. Nhấn Esc lần nữa mới mở Menu.
+   Đứng cạnh nhau 3 giây khi chưa từng mở thẻ ai: góc phải trên có "Bấm vào <tên B> để xem thẻ", chỉ một lần trên máy đó. Tắt
+   ở **Cài đặt › Gợi ý** thì không hiện.
 5. A mở thẻ của B, chạm **···** rồi **Ẩn tin**: gợi ý chào B mất. **Hiện tin** đưa nó về. **Chặn**: không bên nào còn được mời
    chào bên kia.
 6. Rủ thêm người, đứng sáu người sát nhau: đọc được đủ sáu tên, không tên nào đè tên nào.

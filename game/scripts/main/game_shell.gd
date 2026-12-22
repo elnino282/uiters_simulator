@@ -114,6 +114,8 @@ var logout_scene: String = PauseMenu.TITLE_SCENE
 var player_card: PlayerCardWiring
 ## Chào with one press to whoever stands near (PX-27).
 var greet: GreetWiring
+## Tips shown once each, when they are of use (PX-10).
+var tips: TipWiring
 ## The chat box and the bubbles over the speakers (G2c).
 var chat: ChatWiring
 ## Meeting invitations: Rủ gặp on the mini card, the invitations waiting and the pointer to the place (PD-085, PD-098).
@@ -246,6 +248,17 @@ func _ready() -> void:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []
 			return PlayerCardWiring.members_here(net, _facade.presence if _facade != null and is_instance_valid(_facade) else null)
+		tips = TipWiring.new(settings_path, toast, {
+			"members": func() -> Array: return player_picker.candidates.call(),
+			"player": func() -> Player: return gameplay.player,
+			"free": func() -> bool: return gameplay.modes.is_exploring() and gameplay.state.has_student_card and not gameplay.is_transition_locked(),
+			"can_travel": func() -> bool: return _facade != null and is_instance_valid(_facade) and _facade.net_lobby != null \
+					and QuickTravel.unlocked(gameplay.quest_tracker, _in_room),
+			"name_of": func(peer: int) -> String: return net.room.player_node(peer).display_name,
+		})
+		net.member_count_changed.connect(tips.count_changed)
+		chat_panel.message_submitted.connect(func(_text: String) -> void: tips.learned(TipWiring.CHAT))
+		mini_card.visibility_changed.connect(func() -> void: tips.learned(TipWiring.CARD))
 	drl = DrlWiring.new(net, toast)
 	drl.holds_quiet = func() -> bool: return not gameplay.state.has_student_card
 	drl.told_elsewhere = minigames.tells_gains
@@ -310,8 +323,10 @@ func _cover_under_login() -> void:
 
 
 ## The window may be resized at any time and sends nothing when it is (WindowFit).
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	WindowFit.apply(get_window(), TouchSettings.is_mobile_platform())
+	if tips != null:
+		tips.advance(delta)
 	# A link waits through login, character creation and onboarding. It then
 	# takes the seat at once, but never interrupts a match being recovered after a drop.
 	if not _match_link.is_empty() and _in_room and gameplay.modes.is_exploring():
@@ -397,6 +412,8 @@ func travel(target: StringName, open_game: bool = false, first: bool = true) -> 
 			or not gameplay.allow_student_activity(QuickTravel.level_of(target)):
 		return false
 	menu.close()
+	if tips != null:
+		tips.learned(TipWiring.TRAVEL)
 	if gameplay.gate != null:
 		gameplay.gate.swipe()
 	_travel_now.call_deferred(target, open_game, first)
@@ -594,6 +611,8 @@ func _on_left_room() -> void:
 	room_panel.clear()
 	_room_shown = false
 	_in_room = false
+	if tips != null:
+		tips.left_room()
 	menu_pages.in_room = false
 	if daily != null:
 		daily.clear()

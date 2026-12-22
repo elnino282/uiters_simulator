@@ -113,6 +113,7 @@ suite | 1 | --fixed-fps 60 --script res://tests/classroom_music_test.gd | Classr
 suite | 25 | --fixed-fps 60 --script res://tests/classroom_regression_test.gd | Classroom hot seat (practice, reconnect and timeout, PD-111)
 suite | 2 | --fixed-fps 60 --script res://tests/daily_test.gd | Daily challenges (rules, pool, NPC match rounds, card, title, PD-070)
 suite | 1 | --fixed-fps 60 --script res://tests/return_test.gd | Coming back (gate opens for the card, the guard greets, the once-a-day card and Chơi tiếp, PX-46)
+suite | 1 | --script res://tests/tip_test.gd | Tips shown once each (another player's card, Đi nhanh, the room chat; limits, Cài đặt › Gợi ý; PX-10)
 suite | 1 | --fixed-fps 60 --script res://tests/measure_test.gd | Anonymous measurements (one line per visit, nothing personal, daily person ID, 90 days, bad reports; shell and server, PX-49)
 suite | 2 | --fixed-fps 60 --script res://tests/match_advice_test.gd | The end of a match against the computer (one praise and one tip from the statistics, the next level or a practice in one press, fits the card; PX-03, PX-20)
 suite | 1 | --fixed-fps 60 --script res://tests/game_report_test.gd | Game report (what a result brought: record, challenge, ĐRL; saving failures and Thử lại, PX-21)

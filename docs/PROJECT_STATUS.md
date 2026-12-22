@@ -186,6 +186,9 @@ sàng và chủ phòng chỉ bấm Bắt đầu. Phòng và ghế giữ 10 phút
 trong lúc chờ. Phòng campus riêng cũng có link `#room=` và giữ 10 phút khi trống vì rớt mạng. Xếp hạng yêu cầu cùng sân hoặc bàn trong cùng phòng, bóng rổ giữ cách tính Elo và
 mời tại sân. Còn [chơi thử](PLAYTEST.md) trên hai thiết bị thật.
 
+**Gợi ý đúng lúc.** Xem thẻ người đứng cạnh, Đi nhanh khi đi bộ lâu, chat khi có người vào phòng: mỗi câu hiện một lần trên một máy,
+cách nhau ít nhất 60 giây, đã tự làm rồi thì không hiện; tắt ở Cài đặt › Gợi ý.
+
 **Làm quen.** Đứng gần người khác thì có gợi ý [E] "Chào <tên>", mỗi cặp một lần mỗi ngày, server nhớ trong bộ nhớ. Thẻ
 thu nhỏ có Chào, Rủ chơi, Kết bạn; Ẩn tin, Chặn, Báo cáo nằm sau "···". Sáu người đứng sát nhau vẫn đọc đủ tên. Chưa thử với
 người thật và điện thoại (PLAYTEST "Hai người: chào nhau và thẻ người chơi").
@@ -291,7 +294,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 183 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 184 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).

@@ -12,7 +12,7 @@ extends PanelContainer
 ## account's sessions end on every device, SEC-L2) and Xóa tài khoản, each of which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Giảm chuyển động
 ## (mọi môn)" for every sport and the classroom (no shake, hit-stop, slow motion or bouncing words; fewer particles) and,
-## with touch controls only (a computer never vibrates), "Rung điện thoại". Liên kết (PD-105) shows, in place of the settings,
+## with touch controls only (a computer never vibrates), "Rung điện thoại". Gợi ý turns the tips of TipWiring off (PX-10). Liên kết (PD-105) shows, in place of the settings,
 ## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
 ## once more), with their brand logos, and the community card's Tham gia, which opens the server and links nothing.
 
@@ -61,6 +61,9 @@ const FOOTBALL_REDUCED := "football_reduced_motion"
 ## LocalSettings key (SECTION) of the phone's vibration in minigames, on by default (GameFeel.vibrate asks vibrates()).
 const VIBRATION := "vibration"
 
+## LocalSettings key (SECTION) of the tips shown once each (TipWiring), on by default.
+const TIPS := "tips"
+
 var settings := LocalSettings.new()
 var _touch_enabled: bool = false
 ## True once open() read a settings file: before that nothing is written.
@@ -91,6 +94,8 @@ var _touch_guide: VBoxContainer
 @onready var _football_full: Button = %FootballFull
 @onready var _vibration_on: Button = %VibrationOn
 @onready var _vibration_off: Button = %VibrationOff
+@onready var _tips_on: Button = %TipsOn
+@onready var _tips_off: Button = %TipsOff
 @onready var _logout: Button = %Logout
 @onready var _everywhere: Button = %LogoutEverywhere
 @onready var _switch_room: Button = %SwitchRoom
@@ -129,9 +134,12 @@ func _ready() -> void:
 	var vibration_group := ButtonGroup.new()
 	_vibration_on.button_group = vibration_group
 	_vibration_off.button_group = vibration_group
+	var tips_group := ButtonGroup.new()
+	_tips_on.button_group = tips_group
+	_tips_off.button_group = tips_group
 	for toggle: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off, _text_normal,
 			_text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends, _football_reduced, _football_full,
-			_vibration_on, _vibration_off]:
+			_vibration_on, _vibration_off, _tips_on, _tips_off]:
 		toggle.toggled.connect(func(on: bool) -> void:
 			# A button group toggles two buttons: save once, for the one turned on (or a lone toggle).
 			if on or toggle.button_group == null:
@@ -180,7 +188,7 @@ func set_touch_enabled(on: bool) -> void:
 		TouchUi.apply_min_height(slider, on, 50.0)
 	for button: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off,
 			_text_normal, _text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends,
-			_football_reduced, _football_full, _vibration_on, _vibration_off, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
+			_football_reduced, _football_full, _vibration_on, _vibration_off, _tips_on, _tips_off, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
 		TouchUi.apply_min_height(button, on, 50.0)
 		button.custom_minimum_size.x = 50.0 if on else 0.0
 		button.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
@@ -203,8 +211,8 @@ func set_touch_enabled(on: bool) -> void:
 
 func _build_touch_guide() -> void:
 	var right := _columns.get_node("Right")
-	var keys_title := right.get_node("KeysTitle")
-	if right == null or keys_title == null:
+	var title_row := right.get_node("TipsRow")
+	if right == null or title_row == null:
 		return
 	_touch_guide = VBoxContainer.new()
 	_touch_guide.name = "TouchGuide"
@@ -220,7 +228,7 @@ func _build_touch_guide() -> void:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_touch_guide.add_child(lbl)
 	right.add_child(_touch_guide)
-	right.move_child(_touch_guide, keys_title.get_index() + 1)
+	right.move_child(_touch_guide, title_row.get_index() + 1)
 
 
 ## Reads the saved settings into the controls; `display_name` is the account's name. `online`: in a room, so Đổi
@@ -263,9 +271,15 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	_football_full.set_pressed_no_signal(not reduced)
 	_vibration_on.set_pressed_no_signal(vibrates(settings))
 	_vibration_off.set_pressed_no_signal(not vibrates(settings))
+	_tips_on.set_pressed_no_signal(shows_tips(settings))
+	_tips_off.set_pressed_no_signal(not shows_tips(settings))
 	(%Offset as Label).text = OFFSET_FORMAT % settings.piano_offset_ms()
 	(%Account as Label).text = display_name
 	(%Status as Label).text = ""
+
+
+static func shows_tips(from: LocalSettings) -> bool:
+	return bool(from.value(SECTION, TIPS, true))
 
 
 func focus_default() -> void:
@@ -290,6 +304,7 @@ func save() -> void:
 	settings.set_value(SECTION, EXPRESSIONS_FRIENDS, _expressions_friends.button_pressed)
 	settings.set_value(SECTION, FOOTBALL_REDUCED, _football_reduced.button_pressed)
 	settings.set_value(SECTION, VIBRATION, _vibration_on.button_pressed)
+	settings.set_value(SECTION, TIPS, _tips_on.button_pressed)
 	touch_mode_changed.emit()
 	chat_settings_changed.emit()
 	(%Status as Label).text = SAVED
@@ -301,7 +316,7 @@ func restore_defaults() -> void:
 	# Without signals a button group does not let go of the other button: set each one.
 	for pair: Array in [[_fullscreen_off, true], [_fullscreen_on, false], [_touch_auto, true], [_touch_on, false],
 			[_touch_off, false], [_text_normal, true], [_text_large, false], [_football_full, true], [_football_reduced, false],
-			[_vibration_on, true], [_vibration_off, false]]:
+			[_vibration_on, true], [_vibration_off, false], [_tips_on, true], [_tips_off, false]]:
 		(pair[0] as Button).set_pressed_no_signal(pair[1])
 	_chat_bubbles.set_pressed_no_signal(true)
 	_chat_presence.set_pressed_no_signal(true)
