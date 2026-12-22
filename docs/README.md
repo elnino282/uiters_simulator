@@ -12,7 +12,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [GDD.md](GDD.md) | VI | Game design: vision, decisions, first quest, avatars, screen flow, technology |
 | [PLAYTEST.md](PLAYTEST.md) | VI | Playtest session plan, the two-player demo script, and the real-phone checks still open |
 | [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md) | EN | Walk-through of the campus lawns, tree rows and motorbike parking |
-| [COMMUNITY.md](COMMUNITY.md) | VI | Running the Discord community: weekly rhythm, patch notes, bug and idea forums, moderation, events, opening in stages |
+| [COMMUNITY.md](COMMUNITY.md) | VI | Running the Discord community: what one person keeps up, patch notes, bug and idea forums, moderation, events, the checklist of what is still open on Discord, opening in stages |
 
 ## Engineering
 

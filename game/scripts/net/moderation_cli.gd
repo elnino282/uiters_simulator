@@ -18,13 +18,15 @@ extends SceneTree
 ##   wipe-scores <account> [game]  removes its saved rounds and versus rating in that game (all games without one):
 ##                           the leaderboards no longer show it (OPS-02)
 ##   discord-feed            prints the weekly leaderboard the server would post to Discord now (PD-116); sends nothing
+##   discord-status          how many accounts are linked, badges on and failing, the last leaderboard week done and the
+##                           open reports; reads the database only
 ## run() is pure apart from the store, so tests call it directly.
 
 ## The server binary's flag that runs a command instead of the server.
 const MOD_FLAG := "--mod"
 const USAGE := """Lệnh: reports [--all] | done <báo cáo> | find <tên> | mute <tài khoản> <giờ> | unmute <tài khoản>
 	| ban <tài khoản> <ngày> | unban <tài khoản> | rename <tài khoản> | wipe-scores <tài khoản> [trò chơi]
-	| discord-feed"""
+	| discord-feed | discord-status"""
 ## The name `rename` gives, with the account id: a valid room name (RoomRules) for ids up to 999999.
 const RENAMED_FORMAT := "Sinh viên %d"
 
@@ -73,6 +75,8 @@ static func run(store: AccountStore, args: PackedStringArray, now: int) -> Array
 			var week := ServerScores.week_start(now)
 			return [0, DiscordFeedRules.payload_text(DiscordFeedRules.leaderboard_payload(
 					ServerDiscordFeed.sections(store, week), week))]
+		"discord-status":
+			return [0, _discord_status(store, now)]
 		"rename":
 			if id == 0:
 				return [2, USAGE]
@@ -112,6 +116,22 @@ static func _reports(store: AccountStore, all: bool) -> String:
 			lines.append("    %s  %s: %s" % [ModerationRules.clock_text(int(line.get("at", 0))).left(5),
 					str(line.get("name", "")), str(line.get("text", ""))])
 	return "\n".join(lines)
+
+
+static func _discord_status(store: AccountStore, now: int) -> String:
+	var counts := store.discord_counts()
+	var week := int(store.meta_get(DiscordFeedRules.META_WEEK))
+	var open := store.open_reports()
+	var reports := "không đọc được (cơ sở dữ liệu đang bận)"
+	if not open.is_empty():
+		reports = DiscordFeedRules.open_reports_text(open, now) if int(open.count) > 0 else "không có báo cáo chưa xử lý"
+	return "\n".join(PackedStringArray([
+		"Tài khoản đã liên kết Discord: %d" % int(counts.linked),
+		"Huy hiệu Discord đang bật: %d (lần gửi gần nhất bị lỗi: %d)" % [int(counts.badges), int(counts.failing)],
+		"Bảng xếp hạng trên Discord: %s" % ("xong đến tuần %s (tuần không có điểm thì không đăng)" % DiscordFeedRules.week_text(week)
+				if week > 0 else "chưa đăng tuần nào"),
+		"Báo cáo: %s" % reports,
+	]))
 
 
 static func _find(store: AccountStore, part: String) -> String:

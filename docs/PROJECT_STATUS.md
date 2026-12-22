@@ -84,7 +84,7 @@ Cài đặt → Liên kết cho liên kết một tài khoản Discord (PD-105):
 công tắc "Bạn bè thấy" Bật/Tắt ở Thẻ SV cho **bạn bè** thấy `@tên` trên thẻ khi bấm vào nhân vật (có nút Chép),
 người lạ không bao giờ thấy. Huy hiệu Discord (PD-107, giao thức 22): đi kèm liên kết, một lần đồng ý, không có nút Bật/Tắt (ai liên kết từ trước thì ngắt rồi kết nối lại), để Discord nhận năm học,
 tốt nghiệp, ĐRL, Elo cao nhất và ngày bắt đầu chơi (Linked Roles), server giữ refresh token đã mã hóa và cập nhật khi
-giá trị đổi; Ngắt kết nối hay xóa tài khoản là xóa và thu hồi. Khóa `DISCORD_TOKEN_KEY` đã đặt trên VPS. Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
+giá trị đổi; Ngắt kết nối hay xóa tài khoản là xóa và thu hồi. Khóa `DISCORD_TOKEN_KEY` đã đặt trên VPS, nhưng trên server Discord thật chưa ai nhận được vai trò (việc 9 bên dưới). Nút "Discord" (logo kèm chữ) ở hàng nút màn hình chính, nút Tham gia ở Cài đặt và Mở
 Discord ở tab Bạn bè đều mở link cộng đồng, không liên kết tài khoản. Đã bật trên bản public. Tên Google hiện họ trước. Bản Web nhớ
 đăng nhập 30 ngày, tự gia hạn khi chơi (PD-088): chạm màn logo là vào thẳng phòng gần nhất (phòng đó đã đóng thì mở màn Chọn phòng kèm lý do). Đăng xuất (ở Cài đặt, hỏi lại
 một lần, hoặc ở màn Chọn phòng) xóa phiên ở cả trình duyệt lẫn server rồi về màn tiêu đề. Ngoài phiên này và cài đặt,
@@ -217,7 +217,7 @@ trang khi bản Web sẵn sàng, giữ nguyên liên kết mời vào trận.
 `deploy/deploy.sh` chỉ deploy commit đã vào `main` và CI xanh (khẩn cấp: `--skip-ci "<lý do>"`, được ghi lại), dựng trên
 máy Mac, tải lên, kích hoạt và tự rollback khi Docker Compose lỗi hoặc health check hỏng; `deploy/ctl.sh rollback` cũng tự
 quay lại bản đang chạy nếu bản cũ hỏng. Trước khi đổi bản, người đang chơi được báo trước 60 giây, không mở trận hay tiết học mới
-và trận đang chơi được chờ xong (tối đa 5 phút); tên file Web theo phiên bản nên tải lại trang một lần là có bản mới. Mac chép bản sao lưu từ VPS mỗi ngày (`deploy/pull_backups.sh`). Mỗi deploy cập
+và trận đang chơi được chờ xong (tối đa 5 phút); tên file Web theo phiên bản nên tải lại trang một lần là có bản mới. Máy Mac của chủ dự án tự chép bản sao lưu từ VPS lúc 12:00 mỗi ngày (`deploy/pull_backups.sh --install`, đã cài); chưa có cảnh báo tự động khi sao lưu hỏng hay khi máy chủ sập (phần máy chủ: PD-119, chờ duyệt). Mỗi deploy cập
 nhật site public. Bản đang chạy: xem bằng `deploy/ctl.sh status`.
 Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -257,8 +257,8 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41; trang Web cho điện thoại (toàn màn hình, Back, bàn phím ảo, khung nhìn mở rộng) xong, còn chơi thử trên máy thật |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android chạy trên máy ảo, cả bản Hosted release (đã có khóa phát hành và OAuth client Android cho cả khóa debug lẫn khóa phát hành); còn thử bản Hosted release trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
-| DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở màn hình chính, Bạn bè thấy Bật/Tắt ở Thẻ SV, tên Discord trên thẻ của bạn bè, Mở Discord ở tab Bạn bè | Đợt 1 đã deploy và bật; đợt 2 đã code (giao thức 20), chờ chơi thử và deploy |
-| DB | Huy hiệu Discord (PD-107): Linked Roles theo năm học, tốt nghiệp, ĐRL, Elo; bảng `discord_role_sync` (schema 10), giao thức 22, `tools/discord/role_metadata.mjs` | Đã code (suite `discord_roles_test`) và thiết lập trên server thật; còn chơi thử |
+| DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở màn hình chính, Bạn bè thấy Bật/Tắt ở Thẻ SV, tên Discord trên thẻ của bạn bè, Mở Discord ở tab Bạn bè | Đã deploy và bật; còn chơi thử |
+| DB | Huy hiệu Discord (PD-107): Linked Roles theo năm học, tốt nghiệp, ĐRL, Elo; bảng `discord_role_sync` (schema 10), giao thức 22, `tools/discord/role_metadata.mjs` | Phần game đã deploy và bật; trên server Discord thật đã nối lại app và đặt điều kiện cho 6 vai trò, chưa thử bằng tài khoản thật (việc 9) |
 
 ## Mốc kiểm thử
 
@@ -322,17 +322,17 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 8. Việc còn lại của G11 và sau đó: Google Console (External, Branding), thử bản Android Hosted release trên máy thật ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), chọn người xử lý báo cáo; bảng xếp hạng đặt trong thế giới cạnh sân và cạnh
     đàn; gắn `versus_dust_v01.png` (bụi lướt) và `versus_hoop_front_v01.png` (nửa trước vành rổ); bạn bè: tìm ngoài phòng, vào phòng của bạn, chân dung
     trong danh sách; chưa thử: mạng chậm thật, 20 người một phòng, luồng vào lại trận ở mức shell.
-9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord" rồi duyệt deploy
-   đợt 2. Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đã dựng xong: 16 vai trò, onboarding 3 câu
-   (đủ 7 minigame) đang bật, Rules Screening, quyền cho Founder, Developer, Moderator, forum `bao-loi` và `gop-y`.
-   Server game tự đăng bảng xếp hạng tuần (thứ Hai 08:00) và nhắc khi có báo cáo mới qua hai webhook (PD-116; tắt
-   cho tới khi thêm hai URL vào `.env` trên VPS, [DEPLOYMENT.md](DEPLOYMENT.md) mục 10).
-   Patch note nhắc role Game Updates và tự Publish (Đậu Đậu có quyền Manage Messages ở #changelog; cần
-   `tools/discord/.env` trên máy deploy). Còn lại, làm tay theo [COMMUNITY.md](COMMUNITY.md) mục 8: xác nhận app
-   UITERS SIMULATOR còn trong server, bài mẫu ghim ở `bao-loi`, duyệt lịch sự kiện mẫu, mời 1–2 Moderator. Dùng chân dung
-   Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Huy hiệu Discord (PD-107)
-   đã thiết lập xong trên server thật (khóa trên VPS, 5 giá trị và 6 vai trò có điều kiện trên app UITERS SIMULATOR);
-   còn chơi thử mục "Huy hiệu Discord" trong PLAYTEST.md.
+9. Liên kết Discord (PD-105): chơi thử theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra liên kết Discord".
+   Server Discord ([tools/discord/README.md](../tools/discord/README.md)) đang chạy: kênh, vai trò, onboarding 2 câu,
+   Hướng dẫn máy chủ, Rules Screening, forum `bao-loi` và `gop-y`, `#lien-he` cho chuyện riêng; bảy kênh minigame đang ẩn, gom
+   về `#minigames`; các kênh THÔNG TIN và `#leaderboard` đã khóa gửi tin. Link mời mới vào `#welcome` có trong bản game kế tiếp.
+   Server game tự đăng bảng xếp hạng tuần (thứ Hai 08:00), báo khi có báo cáo mới và nhắc mỗi ngày khi còn báo cáo chưa xử
+   lý, qua hai webhook đang bật (PD-116, [DEPLOYMENT.md](DEPLOYMENT.md) mục 10). Patch note nhắc role Game Updates và tự
+   Publish, được kiểm tra trước khi dựng bản (cần `tools/discord/.env` trên máy deploy).
+   **Huy hiệu Discord (PD-107) đã nối lại trên server thật** (22/12/2026): app UITERS SIMULATOR ở trong server, 6 vai trò
+   có điều kiện. Chưa thử bằng tài khoản thật.
+   Mọi việc còn lại trên Discord, theo thứ tự và kèm cách kiểm tra: [COMMUNITY.md](COMMUNITY.md) mục 8. Dùng chân dung
+   Đậu Đậu làm avatar bot là bạn duyệt nó cho việc này. Chờ duyệt: kiểm tra máy chủ từ bên ngoài (PD-119, `Proposed`).
 10. Thử gõ tiếng Việt, dán và emoji trong ô chat trên máy thật theo [PLAYTEST.md](PLAYTEST.md) mục "Kiểm tra gõ
     tiếng Việt trong ô chat".
 11. Chạy 3 lượt demo hai người theo [PLAYTEST.md](PLAYTEST.md) mục "Demo hai người: hẹn nhau nghe đàn" và gửi lại phiếu ghi.

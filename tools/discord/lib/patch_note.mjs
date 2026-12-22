@@ -1,8 +1,10 @@
 // Patch notes: the team's player-facing "what's new" → one Đậu Đậu embed, which can mention the opt-in notification
 // role and be published to following servers. Pure functions, the two HTTP calls, plus the ledger that keeps one note
-// per commit SHA. The note says what is new for players only: no pull request titles or numbers, decision IDs,
+// per commit SHA and per text. The note says what is new for players only: no pull request titles or numbers, decision IDs,
 // release names or commit hashes (the owner's rule).
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { writeJson } from './apply.mjs';
 
 const EMBED_DESCRIPTION = 4096;
@@ -78,13 +80,46 @@ export async function publishMessage(botToken, channelId, messageId, fetchImpl =
 	throw error;
 }
 
+/**
+ * The ledger: `sent` (SHA → { version, message_id, at, text_sha256 }) and `pending`, the same without a message ID for
+ * a note whose POST started and has no known result. Files from before `pending` and `text_sha256` load as they are.
+ */
 export function readLedger(path) {
-	if (!existsSync(path)) return { sent: {} };
-	return { sent: {}, ...JSON.parse(readFileSync(path, 'utf8')) };
+	const ledger = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+	return { ...ledger, sent: ledger.sent ?? {}, pending: ledger.pending ?? {} };
 }
 
-export function recordSent(path, ledger, sha, entry) {
-	ledger.sent[sha] = entry;
+/** Throws when the ledger could not be saved (it is replaced through a temporary file next to it). */
+export function checkLedgerWritable(path) {
+	mkdirSync(dirname(path), { recursive: true });
+	writeFileSync(`${path}.tmp`, '', { mode: 0o600 });
+	rmSync(`${path}.tmp`);
+}
+
+export function textHash(notes) {
+	return createHash('sha256').update(notes.trim()).digest('hex');
+}
+
+/** Why this note should not be posted (again), as { sent } or { problem }, or null when it is new. */
+export function ledgerRefusal(ledger, sha, hash) {
+	const same = (entries) => Object.values(entries).find((entry) => entry.text_sha256 === hash);
+	if (ledger.sent[sha]) return { sent: ledger.sent[sha] };
+	if (ledger.pending[sha] ?? same(ledger.pending)) return { problem: 'an earlier attempt has an unknown result: check #changelog; if the note is not there, run again with --resend' };
+	const posted = same(ledger.sent);
+	if (posted) return { problem: `the same text was already posted for ${posted.version} (${posted.at}): write new notes, or pass --resend` };
+	return null;
+}
+
+export function recordPending(path, ledger, sha, entry) {
+	ledger.pending[sha] = entry;
+	writeJson(path, ledger, 0o600);
+}
+
+/** Settles a pending note: `entry` when it was posted, null when Discord refused it. */
+export function settle(path, ledger, sha, entry) {
+	// Only this attempt's record and one of the same text are settled by it.
+	for (const [key, pending] of Object.entries(ledger.pending)) if (key === sha || (entry && pending.text_sha256 === entry.text_sha256)) delete ledger.pending[key];
+	if (entry) ledger.sent[sha] = entry;
 	writeJson(path, ledger, 0o600);
 }
 
@@ -115,6 +150,7 @@ export async function sendWebhook(url, payload, fetchImpl = fetch, sleep = (ms) 
 		const error = new Error(data.message ?? `HTTP ${response.status}`);
 		error.status = response.status;
 		error.code = data.code;
+		error.rawError = data;
 		throw error;
 	}
 	throw new Error('rate limited twice');

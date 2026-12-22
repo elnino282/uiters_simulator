@@ -54,6 +54,7 @@ var last_start_id := ""
 
 func run_tests() -> void:
 	_test_parser()
+	_test_ip_key()
 	_test_page()
 	_test_pkce_and_url()
 	_test_discord_answers()
@@ -83,9 +84,22 @@ func run_tests() -> void:
 	NetTestSupport.cleanup(server, clients.values())
 	await ticks(2)
 	await _test_load()
+	await _test_shared_address()
 
 
 # --- units ---
+
+func _test_ip_key() -> void:
+	for same: String in ["10.9.9.9", "", "unknown"]:
+		check_eq(ServerDiscord.ip_key(same), same, "'%s' is counted as itself" % same)
+	for mapped: String in ["::ffff:10.9.9.9", "::FFFF:a09:909", "0:0:0:0:0:ffff:10.9.9.9"]:
+		check_eq(ServerDiscord.ip_key(mapped), "10.9.9.9", "%s is counted as its IPv4 address" % mapped)
+	for host: String in ["2001:db8:1:2::1", "2001:db8:1:2:aaaa:bbbb:cccc:dddd", "2001:0DB8:0001:0002::", "2001:db8:1:2::1%eth0"]:
+		check_eq(ServerDiscord.ip_key(host), "2001:db8:1:2::/64", "%s is counted by its /64" % host)
+	check_eq(ServerDiscord.ip_key("2001:db8:1:3::1"), "2001:db8:1:3::/64", "The next /64 is another client")
+	check_eq(ServerDiscord.ip_key("2001:db8::1"), "2001:db8:0:0::/64", "Left-out zeros are filled in")
+	check_eq(ServerDiscord.ip_key("::1"), "0:0:0:0::/64", "also at the start")
+
 
 func _test_parser() -> void:
 	var ok := HttpCallbackServer.parse_request("GET /api/auth/discord/callback?code=abc&state=x%2By+z HTTP/1.1\r\nHost: a\r\nX-Real-IP: 9.9.9.9", "10.0.0.1")
@@ -216,7 +230,7 @@ func _test_config() -> void:
 	check(not NetConfig.discord_config(local, true).enabled, "but never in a release build")
 	check_eq(NetConfig.http_port(PackedStringArray(["--http-port", "9081"])), 9081, "--http-port is read")
 	check_eq(NetConfig.http_port(PackedStringArray(["--http-port=70000"])), 0, "and a port out of range keeps it closed")
-	check_eq(NetConfig.discord_invite_url(), "https://discord.gg/Ub6SKEUkWq", "The community invite is a project setting")
+	check_eq(NetConfig.discord_invite_url(), "https://discord.gg/MAzgd4v8MP", "The community invite is a project setting")
 
 
 func _test_store() -> void:
@@ -764,6 +778,7 @@ func _test_http_door() -> void:
 	check_eq((await _raw(big)).status, 431, "A head over %d bytes is 431" % HttpCallbackServer.MAX_HEAD)
 	var health := await _raw("GET /internal/health HTTP/1.1\r\n\r\n")
 	check(health.status == 200 and health.body.contains("\"discord\":\"on\"") and health.body.contains("\"http\":\"ok\""), "The health check says both are up")
+	check_eq((await _raw("HEAD /internal/health HTTP/1.1\r\n\r\n")).status, 405, "to a GET only")
 	# Connections that never send a head are closed when the cap is reached and after the head timeout.
 	var idle: Array[StreamPeerTCP] = []
 	for i in HttpCallbackServer.MAX_CONNECTIONS + 5:
@@ -801,6 +816,10 @@ func _test_rate_limits() -> void:
 		codes.append(int((await _raw("GET %s?state=nope%d HTTP/1.1\r\nX-Real-IP: 10.9.9.9\r\n\r\n" % [HttpCallbackServer.CALLBACK_PATH, i])).status))
 	check(codes.slice(0, 10).all(func(code: int) -> bool: return code == 400) and codes[10] == 429, "The eleventh callback from one IP in a minute is 429")
 	check(not (await _callback("state=other")).status == 429, "another IP is still served")
+	codes.clear()
+	for i in 11:
+		codes.append(int((await _raw("GET %s?state=six%d HTTP/1.1\r\nX-Real-IP: 2001:db8:1:2::%x\r\n\r\n" % [HttpCallbackServer.CALLBACK_PATH, i, i + 1])).status))
+	check_eq(codes[10], 429, "Changing the address inside one IPv6 /64 does not get round the limit")
 	server.discord._global_limit = RateLimit.new(1.0, 2.0)
 	server.discord._ip_limit = RateLimit.new(100.0, 100.0)
 	codes.clear()
@@ -887,6 +906,69 @@ func _test_load() -> void:
 		discord.request_link(6000 + i)
 	check(discord.open_transactions() <= ServerDiscord.MAX_TRANSACTIONS, "Open transactions never pass %d" % ServerDiscord.MAX_TRANSACTIONS)
 	check_eq(discord.request_link(5000), DiscordRules.Refusal.BUSY, "and one more is refused as busy")
+	oauth.queue_free()
+	lobby.queue_free()
+	store.close()
+	await ticks(2)
+
+
+## With the real limits: a class of 40 behind one address links in the same moment, and an address that floods the pages
+## for ten minutes stops only itself.
+func _test_shared_address() -> void:
+	var lobby := RecordingLobby.new()
+	root.add_child(lobby)
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var login := ServerLogin.new(lobby, store, null, true, "")
+	var oauth := DiscordOAuth.new()
+	root.add_child(oauth)
+	oauth.client_id = CLIENT_ID
+	oauth.redirect_uri = REDIRECT
+	oauth.transport_override = _transport
+	var discord := ServerDiscord.new(lobby, store, login, {"enabled": true}, oauth)
+	discord.log_line = func(_line: String) -> void: pass
+	var at := [Time.get_unix_time_from_system()]
+	discord.clock = func() -> float: return at[0]
+	var statuses: Array[int] = []
+	var opened: Array[String] = []
+	var start := func(method: String, url: String, ip: String) -> void:
+		discord.handle_start({"method": method, "query": _query_of(url), "client_ip": ip, "origin": "", "fetch_site": "same-origin"},
+				func(status: int, _html: String, headers: PackedStringArray) -> void:
+					statuses.append(status)
+					opened.append("\r\n".join(headers)))
+	for i in 40:
+		var id := int(store.find_or_create("class:%d" % i, "L%d" % i).id)
+		store.create_session(id, "c%d" % i, int(at[0]) + 3600, int(at[0]))
+		login._account_of[100 + i] = id
+		login._session_of[100 + i] = "c%d" % i
+		discord.request_link(100 + i)
+	for i in 40:
+		start.call("GET", str(lobby.urls[i][1]), "10.4.4.4")
+	check_eq(statuses.count(200), 40, "40 players behind one address open their start page together")
+	opened.clear()
+	for i in 40:
+		start.call("POST", str(lobby.urls[i][1]), "10.4.4.4")
+	check_eq(statuses.count(303), 40, "and press Tiếp tục")
+	statuses.clear()
+	for i in 40:
+		var state := str(_query_of(_header(opened[i], "Location")).state)
+		var nonce := _header(opened[i], "Set-Cookie").get_slice(";", 0).trim_prefix(ServerDiscord.COOKIE_NAME + "=")
+		discord.handle_callback({"code": "ok:7%03d:l" % i, "state": state}, "10.4.4.4", {ServerDiscord.COOKIE_NAME: nonce},
+				func(status: int, _html: String, _headers: PackedStringArray) -> void: statuses.append(status))
+	check_eq(statuses.count(200), 40, "and all 40 link")
+	statuses.clear()
+	var callbacks: Array[int] = []
+	var count := func(status: int, _html: String, _headers: PackedStringArray) -> void: callbacks.append(status)
+	for i in 6000:
+		at[0] += 0.1
+		start.call("GET", "?t=junk", "10.5.5.5")
+		discord.handle_callback({"state": "junk", "code": "x"}, "10.5.5.5", {}, count)
+	check(statuses.count(429) > 5000 and callbacks.count(429) > 5000, "An address that floods the pages is refused")
+	statuses.clear()
+	callbacks.clear()
+	start.call("GET", "?t=junk", "10.6.6.6")
+	discord.handle_callback({"state": "junk", "code": "x"}, "10.6.6.6", {}, count)
+	check(statuses == [400] and callbacks == [400], "and another address is still served, on both pages")
 	oauth.queue_free()
 	lobby.queue_free()
 	store.close()

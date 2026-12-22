@@ -42,12 +42,27 @@ export class Logger {
 	}
 }
 
-/** A Discord API error as one line: status, Discord's code and message; never headers or request bodies. */
+/** The refused fields of a "50035 Invalid Form Body" answer: "topic: Must be 1024 or fewer in length." for each. */
+function fieldErrors(errors, path = '') {
+	if (!errors || typeof errors !== 'object') return [];
+	return Object.entries(errors).flatMap(([key, value]) => (key === '_errors'
+		? value.map((entry) => `${path || 'body'}: ${entry.message ?? entry.code}`)
+		: fieldErrors(value, path ? `${path}.${key}` : key)));
+}
+
+/** A Discord API error as one line: status, Discord's code, message and refused fields; never headers or request bodies. */
 export function describeError(error) {
 	if (!error) return 'unknown error';
 	const parts = [];
 	if (error.status) parts.push(`HTTP ${error.status}`);
 	if (error.code !== undefined && typeof error.code === 'number') parts.push(`code ${error.code}`);
 	parts.push(error.rawError?.message ?? error.message ?? String(error));
+	const fields = fieldErrors(error.rawError?.errors);
+	if (fields.length) parts.push(`(${fields.join('; ')})`);
 	return parts.join(' ');
+}
+
+/** True when a failed write may still have reached Discord: a timeout, a dropped connection or a 5xx answer. */
+export function unknownResult(error) {
+	return !(error?.status < 500);
 }

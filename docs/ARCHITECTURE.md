@@ -258,7 +258,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
 | `ServerPianoMail` | the only writer of `piano_letters`, the melodies between friends (PD-096) |
 | `ServerCleanup` | once an hour, ticked on `physics_frame`: drops the letters older than 14 days, the expired sessions (DATA-04) and the handled reports older than 180 days (SEC-L7) |
-| `ServerDiscordFeed` | a node, ticked on `physics_frame`, looks once a minute (PD-116): posts the week's leaderboard to a Discord webhook from Monday 08:00 Vietnam time (the last week posted is `meta.discord_feed_week`) and a notice of new reports (`ServerModeration.report_saved`, at most one every five minutes) to another; payloads come from `DiscordFeedRules`. Absent without `DISCORD_FEED_WEBHOOK_URL` / `DISCORD_MOD_WEBHOOK_URL` |
+| `ServerDiscordFeed` | a node, ticked on `physics_frame`, looks once a minute (PD-116): posts the week's leaderboard to a Discord webhook from Monday 08:00 Vietnam time (the last week posted is `meta.discord_feed_week`) and a notice of new reports (`ServerModeration.report_saved`, at most one every five minutes) to another, with a reminder while reports are open (after a start, then once a day from 09:00; `meta.discord_report_day`); payloads come from `DiscordFeedRules`. A 401 or 404 turns that webhook's posts off until a restart; other failures are tried again after 10 minutes. Absent without `DISCORD_FEED_WEBHOOK_URL` / `DISCORD_MOD_WEBHOOK_URL` |
 | `ServerModeration` | blocks (no chat, request or invitation across one), reports with the room's chat or a pair's private messages (PD-110); reads the CLI's mutes and bans (PD-084) |
 | `ServerDiscord` | Discord account linking (PD-105): link transactions, their generations and limits, the HTTP callback's answer, the owner's status |
 | `ServerDiscordRoles` | Huy hiệu Discord (PD-107): the only writer of `discord_role_sync`; seals refresh tokens (`DiscordTokenVault`), pushes role connections, sweeps for changed values |
@@ -357,8 +357,9 @@ sequenceDiagram
   from the same origin (`Sec-Fetch-Site`, else `Origin`), uses the id up, sets the `uiters_discord` cookie (32 random
   bytes; the transaction keeps its SHA-256; `Path=/api/auth/discord`, HttpOnly, SameSite=Lax, Secure when the redirect
   is https) and answers 303 to Discord. A callback without the matching cookie is refused as `WRONG_BROWSER` and writes
-  nothing. The success page names the in-game account. The start route has its own limits (10 a minute per IP, 60
-  burst on the server).
+  nothing. The success page names the in-game account. Starts and callbacks have separate limits: per address
+  (`ServerDiscord.ip_key`: IPv6 by its /64) 80 at once, then 30 a minute; for the server 300 at once, then 5 a second. The
+  address is checked first.
 - **Transactions.** One per account in memory, keyed by the SHA-256 of `state`, 10 minutes. A request, Hủy, Ngắt kết
   nối, logout and deletion raise the account's generation; a callback whose generation, session or account no longer
   matches is refused before and after Discord answers, so a late callback never writes. 4 Discord exchanges run at once.
@@ -386,10 +387,12 @@ sequenceDiagram
   AES-256-CBC + HMAC-SHA256 under keys derived from the env key, `key_id` names the key) into `discord_role_sync` and
   pushes at once. Every 60 s it reads up to 20 rows not looked at for 10 minutes (`checked_at`) and pushes those whose
   `DiscordRules.role_values` changed (`year`, `graduated`, `drl`, `best_elo`, `first_played`; ĐRL alone at most once a
-  day), 2 at a time: refresh grant, then `PUT /users/@me/applications/{id}/role-connection`, then the rotated token is
-  sealed back (never into a row that was removed meanwhile: it is revoked instead). An older app's Tắt, Ngắt
+  day), 2 at a time: refresh grant, then the rotated token is sealed back (never into a row that was removed meanwhile:
+  it is revoked instead), then `PUT /users/@me/applications/{id}/role-connection`. An older app's Tắt, Ngắt
   kết nối and account deletion remove the row first, then push an empty connection and revoke the grant. A refresh
-  Discord refuses (the member removed the app) turns the row off and tells the owner. Logs say `discord_roles` and the
+  that Discord answers with `invalid_grant` (the member removed the app) turns the row off and tells the owner. When Discord
+  refuses the app's credentials instead, every row stays and pushes pause for `CREDENTIALS_PAUSE` (60 minutes) or until a
+  restart. Logs say `discord_roles` and the
   outcome only. The five metadata records are registered by `tools/discord/role_metadata.mjs` on the
   `DISCORD_CLIENT_ID` application (not the community bot's).
 
@@ -403,7 +406,7 @@ the invite list of the versus lobby.
 (`ServerModeration.cut`, set by `NetServer`: meeting and match invitations, and a walk under way; PD-099). `ServerChat` keeps each room's latest 50 lines for reports, as said (cleaned, before the word filter: SEC-L7). `_report_whispers(account, reason)` (PD-110, protocol 25) reports the private messages of a friend, a player with a request between the two, a blocked player or one whispered with in the last hour: the report takes the pair's latest 30 private messages that `ServerFriends` keeps in memory (`whispers_between`, an hour after the last one) and is saved with the room `ModerationRules.WHISPER_ROOM`, under the same rate, merge and open-report rules. The owner works on the live
 database with `ModerationCli`, run by the server binary itself: `-- --db <file> --mod <command>` makes `NetServer`
 hand over to `ModerationCli.main` and quit before listening (an exported build ignores `--script`); on the VPS
-`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
+`deploy/ctl.sh mod <command>`: `reports`, `done`, `find`, `mute`/`unmute` (hours), `ban`/`unban` (days), `rename` (back to "Sinh viên <id>"), `wipe-scores <account> [game]` (its `scores` and `ratings` rows), `discord-feed` and `discord-status` (print only). `ServerModeration.tick` reads the online players' bans every 60 s and has `NetServer` close a banned peer's connection; until then `ServerFriends`, `ServerMeets` and `ServerMatches` refuse its invitations (`is_banned`). A report of the same pair within 10 minutes joins the open row; a reporter has at most 10 open reports (OPS-02), then is refused with `FriendRules.Refusal.TOO_MANY_REPORTS`. `wipe-scores` that finds no row exits 1 and says so. On the
 client the `MiniCard` has Ẩn tin, Chặn (pressed twice) and Báo cáo (three reasons); `ChatWiring` drops the chat of
 hidden peers until the next room; the Bạn bè tab lists the blocked players with Báo cáo and Bỏ chặn, and a picked friend's
 buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in the row (`FriendsPage.report_requested` →
