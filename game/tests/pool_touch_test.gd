@@ -323,8 +323,28 @@ func _test_safe_area() -> void:
 			s.get_node("%TouchHud").get_node("%PauseBtn") as Control]:
 		check(safe_rect.encloses(control.get_global_rect()),
 				"PoolScreen %s stays inside safe-area (%s)" % [control.name, control.get_global_rect()])
+	var frame := s.table_view.frame_rect()
+	check(safe_rect.encloses(frame) and frame.position.y >= PoolScreen.HUD_STRIP + 6.0, "The table stays under the strip, inside the safe area (%s)" % frame)
+	for control: Control in [s.power_bar, s.spin_picker, s.hud.get_node("%Status") as Control]:
+		check(not frame.intersects(control.get_global_rect()), "The table stays clear of %s with insets" % control.name)
+	s.apply_safe_area({"left": 40.0, "top": 34.0, "right": 40.0, "bottom": 0.0})
+	frame = s.table_view.frame_rect()
+	check(frame.position.y >= PoolScreen.HUD_STRIP + 34.0 and not frame.intersects(s.power_bar.get_global_rect())
+			and not frame.intersects(s.spin_picker.get_global_rect()), "also with the notch of a phone (%s)" % frame)
+	var stands := s.table_view.position
+	s.set_physics_process(false)
+	s.feel.calm = false
+	s.feel.add_trauma(1.0, Vector2.RIGHT)
+	var moved := 0.0
+	for tick in 90:
+		await ticks(1)
+		moved = maxf(moved, s.table_view.position.distance_to(stands))
+	check(moved > 0.5 and s.table_view.position.is_equal_approx(stands), "A shake (%.1f px) puts it back where it was fitted" % moved)
+	s.set_physics_process(true)
 	s.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	check_eq(s.power_bar.offset_left, 2.0, "PoolScreen zero safe-area restores PowerBar left offset")
+	check(s.table_view.position.is_equal_approx(Vector2(65.0, 46.0)) and s.table_view.scale.is_equal_approx(Vector2(1.1, 1.1)),
+			"and the table's place and size")
 	await _test_practice_and_mode_menu_touch(safe_rect)
 	var leaves := record(s.leave_requested)
 	s.show_gone()

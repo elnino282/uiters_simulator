@@ -40,6 +40,8 @@ const RESULT_CAP_SECONDS := 4.0
 const RESUME_SECONDS := 3.0
 const LOBBY_GONE := "Mất kết nối nên bạn đã rời phòng chờ"
 const OPPONENT_LEFT := "Đối thủ đã rời trận · bạn thắng"
+const ENDED_WON := "Trận bida của bạn đã kết thúc · bạn thắng"
+const ENDED_LOST := "Trận bida của bạn đã kết thúc · bạn thua"
 const REFUSED := {ServerMatches.Refusal.NOT_LOGGED_IN: "Chưa vào phòng nên chưa đấu online được",
 		ServerMatches.Refusal.NOT_AT_COURT: "Bạn không đứng ở bàn bida", ServerMatches.Refusal.FULL: "Phòng chờ đã đủ người",
 		ServerMatches.Refusal.BUSY: "Bàn đang có trận · chờ trận xong nhé", ServerMatches.Refusal.UNKNOWN_MODE: "Kiểu đấu không hợp lệ"}
@@ -373,6 +375,11 @@ static func _log_corrections(shot_no: int, corrected: int, compared: int, larges
 func _on_ended(result: Dictionary) -> void:
 	if result.get("paired", false):
 		lobbies.ended(result)
+	if not _resume.is_empty():
+		# It ended while a menu kept the match given back off the screen: there is no table to come back to.
+		_resume.clear()
+		notice.emit(ENDED_WON if int(result.winner) == int(result.get("my_team", -1)) else ENDED_LOST)
+		return
 	if not is_online_match():
 		return  # already left
 	_wait_for_result(_client, result, 0.0)

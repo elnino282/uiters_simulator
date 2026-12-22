@@ -773,16 +773,19 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   clock, forfeit, `event`, `snapshot()`/`restore()`). `PoolAI` lists ghost-ball shots and tries the best on a copy of
   the table in slices of a frame; three `PoolAIParams` levels. View: `PoolScreen` (the match page: mouse and touch only, the
   computer's turn, the stroke, notices; `begin_practice` runs a `PoolMatch` with `practice` set, one player with no
-  turns, fouls or end, which the wiring opens from `PoolModeMenu`'s Luyện tập card and never reports) over `PoolTableView` with `PoolAimGuide` and `PoolBallArt` (all drawn in code),
+  turns, fouls or end, which the wiring opens from `PoolModeMenu`'s Luyện tập card and never reports) over `PoolTableView` with `PoolAimGuide`, `PoolBallArt` and `PoolFx` (streaks, chalk, rings, dust and pocket glow from
+  `PoolSim.hits`; all drawn in code, the table itself once),
   `PoolHud`, `PoolPowerBar`, `PoolSpinPicker`, `PoolTouchHud`, `PoolResult`; `PoolPrototype` is the standalone playtest
   scene with a tick-time readout. `PoolWiring` runs the flow; a match against the computer is reported as `pool_npc`
   (`PoolScoreGame`, whose place check is by level: `pool_places.tres`), stars kept on the device.
   Friendly court games (PD-103): the client sends `PoolWire` records (AIM, PLACE, SHOOT with a sequence number and the
   shot number) over `NetRoom.pool`; `net/PoolServerMatch` is the lobby and the match on the server (it takes a command
-  once, from the seat whose turn it is, for the current shot; a snapshot every 3 ticks while balls move and every 6
-  otherwise; a seat held for `hold_ticks` when its connection ends, the shot clock standing while that seat has the
-  table); `net/PoolMatchClient` restores each snapshot and steps the shared core between snapshots while the balls
-  run, never past the tick that judges the shot, so the balls glide and a verdict only ever comes from the server.
+  once, from the seat whose turn it is, for the current shot; a snapshot when a shot is struck, every 3 ticks while
+  balls move and every 6 otherwise; a seat held for `hold_ticks` when its connection ends, at most `hold_total_ticks`
+  over the match, the seconds in the `away` event, the shot clock standing while that seat has the table);
+  `net/PoolMatchClient` runs the whole shot on the shared core from its first snapshot, a few ticks a frame when it is
+  behind, never past the tick that judges the shot, and compares every snapshot at its tick, so the balls glide through
+  a stall and a verdict only ever comes from the server.
   Measuring (QA-03): the client compares each snapshot with the tick it ran itself and reports a shot's corrections
   over 1 px (`shot_measured`, logged in debug builds); `core/PoolSimHash` fingerprints 100 breaks to compare the
   simulation across machines (`pool_physics_test -- --hash`, `uitersPoolSimHash()` in the Web build's console).

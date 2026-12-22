@@ -64,7 +64,7 @@ func _verdicts() -> void:
 	var cases: Array[Array] = [
 		["break, nothing drops", Group.NONE, false, true, 1, true, [], Foul.NONE, false, Group.NONE, Outcome.NONE, Ending.NONE, false],
 		["break, a solid drops: shoots again, table still open", Group.NONE, false, true, 1, true, [3], Foul.NONE, true, Group.NONE, Outcome.NONE, Ending.NONE, false],
-		["break without a rail is no foul", Group.NONE, false, true, 1, false, [], Foul.NONE, false, Group.NONE, Outcome.NONE, Ending.NONE, false],
+		["soft break, no ball to a rail", Group.NONE, false, true, 1, false, [], Foul.NO_RAIL, false, Group.NONE, Outcome.NONE, Ending.NONE, false],
 		["break, cue ball drops", Group.NONE, false, true, 1, true, [3, CUE], Foul.SCRATCH, false, Group.NONE, Outcome.NONE, Ending.NONE, false],
 		["break, the 8 drops: it comes back", Group.NONE, false, true, 1, true, [EIGHT], Foul.NONE, false, Group.NONE, Outcome.NONE, Ending.NONE, true],
 		["break, the 8 and a stripe drop", Group.NONE, false, true, 1, true, [EIGHT, 12], Foul.NONE, true, Group.NONE, Outcome.NONE, Ending.NONE, true],
