@@ -4,7 +4,8 @@ extends Control
 ## Tracks its own finger index (`InputEventScreenTouch`) and also accepts mouse clicks for PC testing.
 
 signal tapped
-## The system took the finger away: the release that follows is not the player's.
+## The system took the finger away (also the browser's touchcancel, TouchInput.watch_web_cancel): the action is let
+## go right after this, and that release is not the player's.
 signal touch_cancelled
 
 const INK := Color("222034")
@@ -59,6 +60,7 @@ func _ready() -> void:
 	if custom_minimum_size == Vector2.ZERO:
 		custom_minimum_size = Vector2(44, 44)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	TouchInput.watch_web_cancel()
 
 
 func _notification(what: int) -> void:

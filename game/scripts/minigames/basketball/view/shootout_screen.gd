@@ -7,8 +7,9 @@ extends Control
 ## ring round the ball), its angle off the hoop turns the throw, and dots show part of the flight (all of it in Luyện
 ## tập). A swipe near the hoop's direction throws straight, and a steady hold ignores the jitter of lifting the finger
 ## (ShotCamera, ShotSolver.settled_swipe). While aiming, a landing ring marks where the throw meets the rim's height (in
-## Luyện tập, and for the first throws of an Arcade round). Release to throw; a right click, Esc or a short swipe
-## cancels, and so does a touch the system takes away, changing the spot, and leaving the window or the tab (which also
+## Luyện tập, and for the first throws of an Arcade round). Release to throw; a right click, Esc, a short swipe or a
+## finger let go within TOUCH_CANCEL_PIXELS of its press cancels, and so does a touch the system takes away, changing
+## the spot, and leaving the window or the tab (which also
 ## pauses: a ball in the air waits and is counted once). Every shot ends with feedback (ShotFx, the rim and the net): a make slows the ball for a moment, its "+N"
 ## flies into the score and a phone buzzes (the net first, its words and the crowd's cheer a moment later); a miss says
 ## what to fix with a low "ồ" from the crowd, and the ring keeps a tick at that throw's power. When the clock runs out the horn sounds and "Hết giờ!" shows for TIME_UP_HOLD_SECONDS
@@ -46,6 +47,9 @@ const BUZZ_MAKE := 40
 const BUZZ_PERFECT := 70
 ## Swipe samples kept while aiming (the last fraction of a second is enough for settled_swipe).
 const MAX_SAMPLES := 32
+## A finger let go this close to where it pressed cancels the aim (about a fingertip; a throw this weak never
+## reaches the hoop).
+const TOUCH_CANCEL_PIXELS := 24.0
 ## The player left the window or the tab. A browser only reports the window's own.
 const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED,
 		NOTIFICATION_WM_WINDOW_FOCUS_OUT]
@@ -90,8 +94,6 @@ var _slow_left: float = 0.0
 var _swiped: bool = false
 ## Seconds until the crowd cheers a hot streak or a buzzer-beater (negative: none waits).
 var _cheer_in: float = -1.0
-## Web: the browser's touchcancel listener (_on_web_touch_cancel).
-var _web_cancel: JavaScriptObject
 
 @onready var _stage: Control = %Stage
 @onready var _court: CourtView = %CourtView
@@ -138,15 +140,7 @@ func _ready() -> void:
 	_hold(params.spot_point(0))
 	_hud.show_state(rules)
 	_refresh_touch_ui()
-	if OS.has_feature("web"):
-		_web_cancel = JavaScriptBridge.create_callback(_on_web_touch_cancel)
-		JavaScriptBridge.get_interface("window").addEventListener("touchcancel", _web_cancel, true)
-
-
-func _exit_tree() -> void:
-	if _web_cancel != null:
-		JavaScriptBridge.get_interface("window").removeEventListener("touchcancel", _web_cancel, true)
-		_web_cancel = null
+	TouchInput.watch_web_cancel()
 
 
 func _notification(what: int) -> void:
@@ -385,7 +379,10 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 		elif not touch.pressed and aiming and touch.index == _aim_finger:
 			_aim_finger = -1
-			_end_aim(touch.position)
+			if touch.position.distance_to(_press_at) <= TOUCH_CANCEL_PIXELS:
+				_drop_aim()
+			else:
+				_end_aim(touch.position)
 			accept_event()
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
@@ -421,18 +418,11 @@ func _cancel_aim() -> void:
 	_sync_aim()
 
 
-## The system took pointer `index` (as _aim_finger) away: only the aiming one cancels the aim.
+## The system took pointer `index` (as _aim_finger) away: only the aiming one cancels the aim. On the Web the
+## browser's touchcancel arrives here too (TouchInput.watch_web_cancel), ahead of the plain release Godot reports.
 func _cancel_touch(index: int) -> void:
 	if aiming and index == _aim_finger:
 		_cancel_aim()
-
-
-## Godot's Web build reports the browser's touchcancel as an ordinary release (never `canceled`), which would throw:
-## this hears it first, in the capture phase.
-func _on_web_touch_cancel(args: Array) -> void:
-	var touches: Variant = args[0].changedTouches
-	for i in int(touches.length):
-		_cancel_touch(int(touches.item(i).identifier))
 
 
 func _begin_aim(pos: Vector2) -> bool:
@@ -464,6 +454,12 @@ func _end_aim(pos: Vector2) -> void:
 	swipe = pos - _press_at
 	_sample()
 	swipe = ShotSolver.settled_swipe(_samples, _clock, params.release_smooth_seconds, params.release_still_pixels)
+	_throw()
+
+
+## A finger let go back where it pressed: no throw (a phone has no right click or Esc to cancel with).
+func _drop_aim() -> void:
+	swipe = Vector2.ZERO
 	_throw()
 
 

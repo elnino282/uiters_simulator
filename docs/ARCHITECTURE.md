@@ -711,7 +711,10 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   smoothing, the landing ring's warm-up) is pure logic in `ShotCamera`, `ShotSolver` and `ShootoutRules` tuned in
   `shootout.tres`, and so is the coaching word after a miss (`ShotSolver.aim_error`, `ShootoutRules.coach_word`);
   `BallView`, `ShotFx` and `ShootoutHud` only draw it. Godot's Web build reports the browser's `touchcancel` as a plain
-  release, so `ShootoutScreen` listens for it itself (`JavaScriptBridge`) to cancel the aim instead of throwing.
+  release, so `TouchInput.watch_web_cancel()` (one listener for the page; the pool pointers and `TouchActionButton`
+  use it too) sends a cancelled `InputEventScreenTouch` ahead of it, and the aim is cancelled instead of thrown.
+  A finger let go within 24 px of its press cancels as well. `WebShare.copy()` is what the copy buttons (match link
+  and code, room code, Discord name) call: the clipboard everywhere, plus the share sheet on a touch browser.
   `ShootoutRules.weak_spot()` gives the result screen its Tập góc này; it stays on the client. Đối kháng (versus, PD-059…065): a 1v1 side view on
   `MatchSim` driven by `Intent`s from `LocalInput`, `AIInput`/`BasketballAI` or the network; Học chơi lessons are
   `TutorialLesson` data in `tutorial_course.tres`; `VersusFeel`, `VersusAudio` and `VersusSounds` add feel and sound

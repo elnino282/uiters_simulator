@@ -57,6 +57,7 @@ const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys"
 @onready var _touch_hud: FootballTouchHud = %TouchHud
 var sim: FootballMatch
 var settings: LocalSettings
+## Set false by FootballTutorial during the demo: the playing buttons hide, Pause stays.
 var touch_allowed: bool = true
 ## The computer on seat 1, or null (a lesson's still defender).
 var ai: FootballAI
@@ -271,8 +272,9 @@ func _refresh_touch_hud() -> void:
 	if _touch_hud == null:
 		return
 	hud.touch_enabled = touch
-	var active := touch and touch_allowed and sim != null and not paused and not is_over() and (_how_to == null or not _how_to.visible)
+	var active := touch and sim != null and not paused and not is_over() and (_how_to == null or not _how_to.visible)
 	_touch_hud.set_active(active)
+	_touch_hud.set_play_controls(touch_allowed)
 	if active:
 		_touch_hud.set_super_ready(sim.players[0].super_available)
 	(hud.get_node("%Hints") as Control).visible = not touch

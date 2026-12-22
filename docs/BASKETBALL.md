@@ -40,7 +40,8 @@
 - **Góc nhìn ngôi thứ nhất** kiểu Basketball FRVR (không thấy nhân vật): bóng ở giữa đáy màn hình, nhấn rồi vuốt lên
   phía rổ và thả (độ dài là lực, góc lệch là hướng). Vòng lực quanh bóng có vạch **vùng lực chuẩn** và đổi màu khi
   trúng tầm, thêm dấu ✓ **Đủ lực** cạnh bóng (kèm tiếng `ding` nhẹ, vành rổ sáng nhẹ và đường chấm quỹ đạo 62% chặng bay trong Arcade / 100% trong Luyện
-  tập) hoặc cảnh báo cam đỏ khi kéo quá mạnh. Chuột phải hoặc Esc để hủy. Sân vẽ bằng code theo ảnh sân sau Tòa C.
+  tập) hoặc cảnh báo cam đỏ khi kéo quá mạnh. Chuột phải hoặc Esc để hủy; trên cảm ứng, kéo ngón về lại chỗ vừa chạm
+  (trong 24 px) rồi thả. Sân vẽ bằng code theo ảnh sân sau Tòa C.
 - **Cú ngắm bị hủy** (không ném, không tốn lượt, không chạy giờ) khi đổi góc, khi hệ thống hủy ngón đang ngắm (cuộc gọi,
   cử chỉ mép màn hình; hủy ngón khác thì vẫn ngắm), và khi chuyển cửa sổ hoặc tab. Chuyển cửa sổ hoặc tab còn mở màn tạm
   dừng: bóng đang bay thì dừng lại, quay về mới bay tiếp và chỉ tính một lần.
@@ -153,7 +154,8 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
 **Cảm ứng** (`VersusTouchHud`, PD-068): bên trái mũi tên lên để **Nhảy**, phía trên hai mũi tên di chuyển. Bên phải có
 nút tròn lớn **Ném / Cướp**, đổi theo quyền giữ bóng. **Lướt** nằm chếch bên trái nút lớn. **Siêu** xám khi chưa đầy
 năng lượng và sáng vàng khi đã sẵn sàng. **Thủ** đổi thành **Giả ném** khi cầm bóng. Tạm dừng ở góc trái trên. Nút chỉ hiện khi máy dùng cảm ứng
-(`TouchSettings`), và ẩn khi tạm dừng, hết trận hoặc khi máy đang làm mẫu trong Học chơi. Màn **Cách chơi** (cả trước
+(`TouchSettings`), và ẩn khi tạm dừng hoặc hết trận. Khi máy đang làm mẫu trong Học chơi, các nút chơi ẩn còn nút
+Tạm dừng vẫn hiện. Màn **Cách chơi** (cả trước
 trận lẫn mở từ màn tạm dừng) chỉ hiện điều khiển của máy đang dùng, không có tab: máy tính thấy bảng phím, màn cảm
 ứng thấy sơ đồ nút; trang chỉ nói nút nào làm gì, không có dòng mẹo, và khung giấy cao vừa nội dung. Bóng đá và cầu lông
 dùng chung trang này.

@@ -59,5 +59,5 @@ func bottom() -> float:
 
 
 func _on_copy() -> void:
-	DisplayServer.clipboard_set(room_code)
+	WebShare.copy(room_code)
 	code_copied.emit(room_code)

@@ -3,7 +3,7 @@ extends Control
 ## An area of the pool screen that one pointer holds at a time: a finger or the left mouse button (PD-102). The table
 ## (aiming, moving the cue ball), the power bar and the spin picker are each one. It follows that pointer from the
 ## press to the release, also outside the area, and tells a release from a pointer the system took away (a cancelled
-## touch; on the Web the browser's touchcancel, which Godot reports as a plain release): that one ends the hold
+## touch; on the Web the browser's touchcancel, which TouchInput.watch_web_cancel turns into one): that one ends the hold
 ## without acting, so a shot is never played by an incoming call or a gesture of the browser.
 
 signal pointer_pressed(at: Vector2)
@@ -20,19 +20,10 @@ const MOUSE := -2
 var holder: int = NONE
 ## Where the held pointer is, in the area's own units.
 var held_at := Vector2.ZERO
-var _web_cancel: JavaScriptObject
 
 
 func _ready() -> void:
-	if OS.has_feature("web"):
-		_web_cancel = JavaScriptBridge.create_callback(_on_web_touch_cancel)
-		JavaScriptBridge.get_interface("window").addEventListener("touchcancel", _web_cancel, true)
-
-
-func _exit_tree() -> void:
-	if _web_cancel != null:
-		JavaScriptBridge.get_interface("window").removeEventListener("touchcancel", _web_cancel, true)
-		_web_cancel = null
+	TouchInput.watch_web_cancel()
 
 
 func _notification(what: int) -> void:
@@ -117,12 +108,6 @@ func _let_go(at: Vector2) -> void:
 func _cancel_pointer(pointer: int) -> void:
 	if pointer == holder:
 		cancel()
-
-
-func _on_web_touch_cancel(args: Array) -> void:
-	var touches: Variant = args[0].changedTouches
-	for index in int(touches.length):
-		_cancel_pointer(int(touches.item(index).identifier))
 
 
 ## Whether a press at `at` takes the area. For the kinds of area to override, with the three moments of a hold.

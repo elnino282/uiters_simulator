@@ -175,6 +175,15 @@ func _test_panel() -> void:
 	check_eq((panel.get_node("%RoomCount") as Label).text, "· 8/20", "Member count")
 	copy.pressed.emit()
 	check_eq(copies, [["K7F2QA"]], "Sao chép mã reports the code")
+	# WebShare: the copy buttons also open a phone browser's share sheet; elsewhere they only copy.
+	check(not WebShare.copy("K7F2QA"), "Off the Web a copy opens no share sheet")
+	check_eq(WebShare.share_data("https://game.test/game/#match=K7F2QA"), {"url": "https://game.test/game/#match=K7F2QA"},
+			"A link is shared as a URL")
+	check_eq(WebShare.share_data("K7F2QA"), {"text": "K7F2QA"}, "and a code or a name as text")
+	var script := WebShare.share_script("a\"); alert(1); (\"\n")
+	check(script.contains("if (!navigator.share) { return false; }"), "The page script gives up without navigator.share")
+	check(script.contains(JSON.stringify({"text": "a\"); alert(1); (\"\n"})) and not script.contains("\n"),
+			"and carries the text as JSON, never as script")
 	check(SAFE.encloses(panel.get_global_rect()) and _fits(copy), "The panel fits the corner and its button text fits")
 	panel.show_room(RoomRules.PUBLIC_CODE, 12)
 	check(not copy.visible and (panel.get_node("%RoomTitle") as Label).text == RoomPanel.PUBLIC_TITLE, "The shared room has no code to copy")

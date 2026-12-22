@@ -182,6 +182,24 @@ func _test_character_and_room_compose_bars() -> void:
 	for panel: Control in [preview, customize, char_scr.get_node("CardPanel") as Control]:
 		check(Rect2(0, 0, 640, 352).encloses(panel.get_global_rect()), "A06: %s keeps the 8 px bottom margin" % panel.name)
 	check(not preview.get_global_rect().intersects(customize.get_global_rect()), "A06: Preview controls do not widen over the customization panel")
+	# A phone shows no tooltip: the chosen colour's name is under each colour row's title.
+	var hair_title := char_scr.get_node("CustomPanel/Rows/HairColourRow/Label") as Label
+	var skin_title := char_scr.get_node("CustomPanel/Rows/SkinRow/Label") as Label
+	char_scr.pick(&"hair_colour", &"hair_dark_brown")
+	char_scr.pick(&"skin", char_scr.catalog.choosable(&"skin")[1].id)
+	await ticks(1)
+	check_eq(hair_title.text, "Màu tóc\nNâu đậm", "A06: The hair colour row names the chosen colour on touch")
+	check_eq(skin_title.text, "Màu da\nTrung bình", "A06: and so does the skin row")
+	for title: Label in [hair_title, skin_title]:
+		check(title.get_line_count() == 2 and title.get_minimum_size().x <= title.size.x
+				and customize.get_global_rect().encloses((title.get_parent() as Control).get_global_rect()),
+				"A06: %s fits its row on two lines (%s)" % [title.text.replace("\n", " / "), title.size])
+	check(Rect2(0, 0, 640, 352).encloses(customize.get_global_rect())
+			and customize.get_global_rect().encloses((char_scr.get_node("%Accessories") as Control).get_global_rect()),
+			"A06: The customization panel still keeps its content and the 8 px bottom margin")
+	char_scr.set_touch_enabled(false)
+	check(hair_title.text == "Màu tóc" and skin_title.text == "Màu da", "A06: Off touch the colour rows keep their titles alone")
+	char_scr.set_touch_enabled(true)
 	var name_input := char_scr.get_node("%NameInput") as LineEdit
 	await _tap_gui(name_input.get_global_rect().get_center())
 	var char_bar := char_scr.get_node("TouchComposeBar") as TouchComposeBar
@@ -887,10 +905,13 @@ func _test_shootout_and_versus_menus() -> void:
 	root.push_input(down0, true)
 	root.push_input(drag0, true)
 	await ticks(1)
-	# What the Web build does: its own listener hears touchcancel, then Godot reports a plain release.
-	shootout._cancel_touch(1)
+	# What the Web build does: TouchInput hears touchcancel, then Godot reports a plain release.
+	TouchInput.cancel_touch(1)
+	await ticks(1)
 	check(shootout.aiming, "The browser cancelling another touch keeps the aim")
-	shootout._cancel_touch(0)
+	TouchInput.cancel_touch(0)
+	await ticks(1)
+	check(not shootout.aiming, "The browser cancelling the aiming touch drops the aim")
 	root.push_input(up0, true)
 	await ticks(1)
 	check(not shootout.aiming and shootout.rules.attempts == 0, "The browser cancelling the aiming touch throws nothing")
@@ -899,6 +920,32 @@ func _test_shootout_and_versus_menus() -> void:
 	root.push_input(up0, true)
 	await ticks(1)
 	check_eq(shootout.rules.attempts, 1, "and the next swipe throws")
+
+	# A phone has no right click or Esc: a finger brought back to where it pressed and let go cancels the aim.
+	shootout.start(10, false)
+	await ticks(2)
+	var back0 := InputEventScreenDrag.new()
+	back0.index = 0
+	back0.position = aim_start + Vector2(0, -(ShootoutScreen.TOUCH_CANCEL_PIXELS - 2.0))
+	up0.position = back0.position
+	root.push_input(down0, true)
+	root.push_input(drag0, true)
+	await ticks(1)
+	check(shootout.can_throw(), "The swipe is long enough to throw")
+	root.push_input(back0, true)
+	root.push_input(up0, true)
+	await ticks(1)
+	check(not shootout.aiming and shootout.rules.attempts == 0 and not shootout.rules.clock_started,
+			"A finger let go back where it pressed throws nothing and starts no clock")
+	check(not (shootout.get_node("%BallView") as BallView).aiming, "and the aim's drawing is gone")
+	back0.position = aim_start + Vector2(0, -(ShootoutScreen.TOUCH_CANCEL_PIXELS + 2.0))
+	up0.position = back0.position
+	root.push_input(down0, true)
+	root.push_input(back0, true)
+	root.push_input(up0, true)
+	await ticks(1)
+	check_eq(shootout.rules.attempts, 1, "A finger let go just outside that circle still throws")
+	up0.position = aim_end
 
 	shootout.queue_free()
 	await ticks(1)
