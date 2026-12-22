@@ -12,7 +12,7 @@ extends RefCounted
 ## opened with a friend's link, asked / login / campus: seconds to the first login request (a saved session asks by itself), the login and the first room,
 ## from: steps of the first quest done before the visit, steps: {step number: seconds}, plays: {game: [started,
 ## finished]}, first_play: seconds, room: people in the room at the end, fps: the client's median}.
-## A key is left out when it did not happen. A player who turned the measurements off leaves no line at all.
+## A key is left out when it did not happen.
 
 const FOLDER := "measure"
 const KEEP_DAYS := 90
@@ -48,8 +48,7 @@ func opened(peer_id: int) -> void:
 		_visits[peer_id] = {"at": now, "day": DailyRules.day_of(now), "line": {"p": ""}}
 
 
-## What only the client knows (MeasureWiring): {load, link} on its first connection, {fps} once a minute, or {off}: the
-## player does not want to be measured, so what the visit has so far is dropped and nothing of it is written.
+## What only the client knows (MeasureWiring): {load, link} on its first connection, {fps} once a minute.
 func report(peer_id: int, kind: String, json: String) -> void:
 	if kind != NetLobby.MEASURE or not _visits.has(peer_id) or json.length() > REPORT_MAX or not _limit.allow(peer_id, float(clock.call())):
 		return
@@ -57,9 +56,6 @@ func report(peer_id: int, kind: String, json: String) -> void:
 	if parser.parse(json) != OK or not parser.data is Dictionary:
 		return
 	var data: Dictionary = parser.data
-	if data.get("off") is bool and data.off:
-		_visits.erase(peer_id)
-		return
 	var line: Dictionary = _visits[peer_id].line
 	if _is_number(data.get("load")) and not line.has("load"):
 		line.load = clampi(int(data.load), 0, LOAD_MAX_MS)

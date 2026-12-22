@@ -202,7 +202,7 @@ gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server ch�
 
 **Đo ẩn danh (PD-122).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS), không
 tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; `tools/playtest_report.py` đọc và chỉ in tỉ lệ từ 20
-người. Người chơi tắt được ở Cài đặt › Quyền riêng tư; trang Quyền riêng tư đã ghi rõ. Chưa chạy trên server thật.
+người. Luôn bật, không có nút trong game; trang Quyền riêng tư trên web ghi rõ. Chưa chạy trên server thật.
 
 **Phản hồi chung của minigame.** Bảy màn minigame kết thúc trận cùng một kiểu trong 1,7 giây (khựng hình, chữ, nhạc, màn kết quả trượt lên), bấm
 là bỏ qua, thắng thua sát nút có thêm "Sát nút!". Điện thoại rung khi hết trận, tắt được trong Cài đặt. Bóng đá có tiếng sút, nảy, xà và lưới
@@ -349,8 +349,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 và Tòa B tầng G, tầng 1 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2 và Chơi thử nội thất Tòa B); Tòa B tầng G còn thiếu video phần phía tây (từ WC nữ tới thang bộ 4); Tòa A tầng 3 cần video đi bộ hoặc ảnh khảo sát. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
 4. Ghế nóng. Duyệt ngân hàng câu hỏi và chơi thử theo [PLAYTEST.md](PLAYTEST.md).
-5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó. Cho Thầy Đông xem 7 câu
-   thoại mới (`lecturer_bien_default.tres`) trước khi deploy.
+5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
    Nghe và duyệt “Morning at UIT” trên tai nghe và loa điện thoại theo PLAYTEST.md.
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).

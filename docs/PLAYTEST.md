@@ -102,7 +102,7 @@ vụ đầu" đọc từ sổ ĐRL, nên chỉ tính khi người chơi xong nhi
 Phần **Đo ẩn danh** (PD-122) đọc các dòng server ghi mỗi khi một lượt vào kết thúc: tới màn đăng nhập, vào trường, từng
 bước của nhiệm vụ đầu mất bao lâu và dừng ở đâu, lượt chơi bắt đầu và chơi xong, link mời, thời gian tải, FPS. Không có tên, tài
 khoản hay địa chỉ; mã của một người chỉ sống trong một ngày, nên người chơi hai ngày đếm là hai. Người rời đi khi trang còn đang
-tải, hoặc đã tắt Số đo ẩn danh trong Cài đặt, thì không được đếm.
+tải thì không được đếm.
 
 Bảng "Đấu với máy" có một dòng cho mỗi trò và mỗi mức:
 

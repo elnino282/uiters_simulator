@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/measure_test.gd
 ## PX-49 (PD-122): the server's anonymous measurements. ServerMeasure alone: one line for each visit, what it holds and
 ## what it never holds, bad client reports, the person's ID that lasts a day, files of 90 days, a folder that cannot be
-## written, a player who turned it off. Then a real server and shells: open, login, campus, quest step, game, link, room, frame rate.
+## written. Then a real server and shells: open, login, campus, quest step, game, link, room, frame rate.
 
 const DIR := "user://test_measure"
 const TEST_SETTINGS := "user://test_measure_settings.cfg"
@@ -20,7 +20,6 @@ func run_tests() -> void:
 	_test_reports()
 	_test_people_and_days()
 	_test_off()
-	_test_opted_out()
 	await _test_wiring()
 	await _test_server()
 	_clear()
@@ -157,31 +156,6 @@ func _test_off() -> void:
 	DirAccess.remove_absolute("user://test_measure_file")
 
 
-## Cài đặt › Quyền riêng tư › Số đo ẩn danh off: the server writes no line, whatever it saw before and sees after.
-func _test_opted_out() -> void:
-	_clear()
-	_now = MORNING
-	var measure := _measure()
-	measure.opened(1)
-	measure.opened(2)
-	measure.report(1, NetLobby.MEASURE, '{"load": 900}')
-	measure.logged_in(1, 41, 0)
-	measure.report(1, NetLobby.MEASURE, '{"off": true}')
-	measure.report(2, NetLobby.MEASURE, '{"off": "yes"}')
-	for peer: int in [1, 2]:
-		measure.logged_in(peer, 40 + peer, 0)
-		measure.in_room(peer)
-		measure.counted([1, 2])
-		measure.quest_step(peer, 2)
-		measure.play_started(peer, "pool_npc")
-		measure.report(peer, NetLobby.MEASURE, '{"fps": 60}')
-		measure.closed(peer)
-	check_eq(_lines("2026-11-16").size(), 1, "Off: no line, and only a true off counts")
-	measure.opened(1)
-	measure.closed(1)
-	check_eq(_lines("2026-11-16").size(), 2, "On again: the next connection is measured")
-
-
 func _test_wiring() -> void:
 	var net := NetClient.new()
 	net.server_url = ""
@@ -196,11 +170,6 @@ func _test_wiring() -> void:
 		frames[0] = fps
 		wiring.sample()
 	check_eq(wiring.median(), 59, "The median, not the mean")
-	wiring.allowed = func() -> bool: return false
-	for i in 9:
-		frames[0] = 200
-		wiring.sample()
-	check_eq(wiring.median(), 59, "Off: no frame rate is taken")
 	net.free()
 	await ticks(1)
 
@@ -236,42 +205,6 @@ func _test_server() -> void:
 			"the login, the campus, the first step, the room and the frame rate")
 	check(not FileAccess.get_file_as_string(DIR.path_join("2026-11-16.jsonl")).contains("Khoa"), "No name")
 	game.free()
-	await _test_setting(server)
 	server.stop()
 	server.queue_free()
 	await ticks(2)
-
-
-## The setting on the real page: turned off in the middle of a visit, kept for the next start, not undone by Khôi phục mặc định.
-func _test_setting(server: NetServer) -> void:
-	_clear()
-	var game := _shell(server)
-	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "Another visit")
-	var peer := game.net.api.get_unique_id()
-	check(server.measure._visits.has(peer), "is measured")
-	var page := game.game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
-	page.open(LocalSettings.new(TEST_SETTINGS), "Minh Khoa")
-	check((page.get_node("%MeasureOn") as Button).button_pressed, "The setting is on at first")
-	(page.get_node("%MeasureOff") as Button).button_pressed = true
-	check(await NetTestSupport.wait_until(self, func() -> bool: return not server.measure._visits.has(peer)), "Tắt ends the measuring at once")
-	page.restore_defaults()
-	check(not SettingsPage.measures(LocalSettings.new(TEST_SETTINGS)), "and Khôi phục mặc định leaves it off")
-	game.net.disconnect_from_server()
-	await ticks(5)
-	game.free()
-	game = _shell(server)
-	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The next start")
-	var next := game.net.api.get_unique_id()
-	check(await NetTestSupport.wait_until(self, func() -> bool: return not server.measure._visits.has(next)), "is not measured either")
-	game.net.disconnect_from_server()
-	await ticks(20)
-	check(not DirAccess.dir_exists_absolute(DIR), "Neither visit left a line")
-	game.free()
-
-
-func _shell(server: NetServer) -> GameShell:
-	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
-	game.settings_path = TEST_SETTINGS
-	game.net.server_url = NetTestSupport.url(server)
-	root.add_child(game)
-	return game

@@ -323,8 +323,6 @@ func _ready() -> void:
 		gate_opening.bind(gameplay, level_host, campus_audio, settings_path)
 	connection.offline_started.connect(_on_offline_started)
 	_measure = MeasureWiring.new(net, "match" if not _match_link.is_empty() else ("room" if not online.room_link.is_empty() else ""))
-	_measure.allowed = func() -> bool: return SettingsPage.measures(LocalSettings.new(settings_path))
-	(game_menu.page(GameMenu.Tab.SETTINGS) as SettingsPage).measuring_changed.connect(_measure.setting_changed)
 	if not net.server_url.is_empty():
 		connection.show_startup()
 	level_host.load_level(start_level)
