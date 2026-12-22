@@ -3,7 +3,8 @@ extends SceneTreeTest
 ## CampusAudio and its data (data/audio/campus_audio.tres): every level and campus anchor finds its zone, the walk
 ## Cổng A → Sân bóng rổ → Tòa A changes zone, Nhà xe never has music; the mix levels (minigame, dialogue, jingle, piano,
 ## rest, the court's drum layer) and how fast they move and come back; the music clips and their transitions; the
-## ambience cross-fade; footsteps; the Web press gate; missing files play nothing and break nothing; the Music and SFX
+## ambience cross-fade; footsteps; the Web press gate; missing files play nothing and break nothing; the
+## sounds that arrive after the start (PD-121), and the WebPack that brings them; the Music and SFX
 ## defaults and a saved slider; the UI clicks are short and vary in pitch.
 
 const CONFIG: CampusAudioConfig = preload("res://data/audio/campus_audio.tres")
@@ -27,6 +28,8 @@ func run_tests() -> void:
 	await _test_footsteps()
 	await _test_web_gate()
 	await _test_missing_files()
+	_test_late_sounds()
+	await _test_web_pack()
 	await _test_sliders()
 	await _test_ui_clicks()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
@@ -423,6 +426,77 @@ func _test_missing_files() -> void:
 	check(audio.get_children().all(func(node: Node) -> bool: return not (node as AudioStreamPlayer).playing), "Every zone without its files stays silent")
 	check(audio.music_db() <= CampusAudio.SILENT_DB, "and nothing breaks")
 	audio.free()
+
+
+## The hosted Web page starts without the sounds: silence, then as if the player had just arrived.
+func _test_late_sounds() -> void:
+	var audio := _audio(CampusAudioConfig.new())
+	audio.set_state(audio.config.zone_for(&"level_campus", Vector2.ZERO, {}), CampusAudio.Situation.EXPLORE)
+	audio.walk(1000.0)
+	audio.hold_music(true)
+	audio.hold_music(false)
+	_run(audio, 1.0)
+	check(audio.zone == null and audio.steps == 0 and audio.music_db() <= CampusAudio.SILENT_DB, "Before the sounds arrive the campus is silent")
+	var config := _config()
+	audio.use_config(config)
+	audio.set_state(config.zone(&"courtyard"), CampusAudio.Situation.EXPLORE)
+	_run(audio, config.crossfade_seconds + 0.1)
+	check(_near(audio.music_db(), 0.0) and audio._music_player.playing, "They arrive: the music fades in where the player stands")
+	check(audio.ambience_db() > CampusAudio.SILENT_DB, "and the ambience")
+	audio.free()
+	audio = CampusAudio.new()
+	root.add_child(audio)
+	check(CampusAudio.is_complete() and audio.config == CONFIG, "A game that has the sounds uses them from the start")
+	audio.free()
+
+
+## WebPack against a small HTTP server: a failed answer is tried again, the pack's file can be loaded, an unreachable one ends.
+func _test_web_pack() -> void:
+	const FILE := "user://test_web_pack.pck"
+	const INSIDE := "res://test_web_pack_inside.txt"
+	var packer := PCKPacker.new()
+	packer.pck_start(FILE)
+	packer.add_file_from_buffer(INSIDE, "arrived".to_utf8_buffer())
+	packer.flush()
+	var content := FileAccess.get_file_as_bytes(FILE)
+	var server := TCPServer.new()
+	server.listen(0, "127.0.0.1")
+	var asked := [0]
+	var clients: Array[StreamPeerTCP] = []
+	var answer := func() -> void:
+		if not server.is_connection_available():
+			return
+		var client := server.take_connection()
+		clients.append(client)
+		asked[0] += 1
+		var body: PackedByteArray = "no".to_utf8_buffer() if asked[0] == 1 else content
+		client.put_data(("HTTP/1.1 %s\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % ["502 Bad Gateway" if asked[0] == 1 else "200 OK", body.size()]).to_utf8_buffer())
+		client.put_data(body)
+	process_frame.connect(answer)
+	var arrived := [false]
+	var pack := WebPack.new("http://127.0.0.1:%d/index.v1.campus_audio.pck" % server.get_local_port(), "user://test_web_pack_download.pck")
+	pack.retry_seconds = 0.05
+	pack.added.connect(func() -> void: arrived[0] = true)
+	root.add_child(pack)
+	for i in 600:
+		if arrived[0]:
+			break
+		await process_frame
+	check(arrived[0] and asked[0] == 2, "A failed download is tried again")
+	check_eq(FileAccess.get_file_as_string(INSIDE), "arrived", "and the pack's files are in the game")
+	process_frame.disconnect(answer)
+	server.stop()
+	var gone := WebPack.new("http://127.0.0.1:1/none.pck", "user://test_web_pack_download.pck")
+	gone.retry_seconds = 0.01
+	gone.added.connect(func() -> void: check(false, "Nothing arrives from nowhere"))
+	root.add_child(gone)
+	for i in 1200:
+		if not is_instance_valid(gone):
+			break
+		await process_frame
+	check(not is_instance_valid(gone), "A pack that never arrives is given up")
+	for path: String in [FILE, "user://test_web_pack_download.pck"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _test_sliders() -> void:

@@ -34,8 +34,9 @@ class WebSizeTests(unittest.TestCase):
             (self.web / f"index.v1.{name}.gz").write_bytes(gzip.compress(content, mtime=0))
         self.gzip = sum(path.stat().st_size for path in self.web.glob("*.gz"))
         self.br = sum(path.stat().st_size for path in self.web.glob("*.br"))
-        # The engine's other scripts are not part of the first load.
+        # The engine's other scripts and a pack the game fetches later (PD-121) are not part of the first load.
         (self.web / "index.v1.audio.worklet.js").write_bytes(b"x")
+        (self.web / "index.v1.campus_audio.pck").write_bytes(b"x")
 
     def _run(self, budget: dict[str, int]) -> tuple[int, str]:
         """Exit code and error text of the tool on a freshly exported page."""
@@ -78,7 +79,7 @@ class WebSizeTests(unittest.TestCase):
 
     def test_build_measures_every_release_between_its_two_compressions(self) -> None:
         build = (ROOT / "deploy/build.sh").read_text(encoding="utf-8")
-        engine = build.index('precompress "$stage"/web/*.{wasm,pck,js}')
+        engine = build.index('precompress "$stage"/web/*.{wasm,js} "$stage/web/index.$ver.pck"')
         size = build.index('deploy/web_size.py "$stage/web"')
         self.assertLess(build.index("deploy/version_web.sh \"$stage"), engine, "the sizes are kept under the final names")
         self.assertLess(engine, size)

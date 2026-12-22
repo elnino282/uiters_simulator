@@ -15,11 +15,11 @@ from pathlib import Path
 import sys
 import zlib
 
-# Bytes of the .wasm, .pck and .js together, as sent. Set from the release measured on 2026-12-22 (docs/DEPLOYMENT.md §6)
+# Bytes of the .wasm, .pck and .js together, as sent. Set from the build measured on 2026-12-23 (docs/DEPLOYMENT.md §6)
 # plus about 0.5 MB, so the game may grow by scenes and scripts but not by another set of music unseen. The product target
-# is 12 MB, which one pack cannot reach: the engine alone is 6.9 MB (PATTERN_DECISIONS.md, PD-121). When a release goes
+# is 12 MB: the engine alone is 6.9 MB, and more has to move to later packs (PATTERN_DECISIONS.md, PD-121). When a release goes
 # over: make something smaller first, and raise a number here only on purpose, in the pull request that needs it.
-BUDGET = {"br": 22_550_000, "gzip": 27_700_000}
+BUDGET = {"br": 16_000_000, "gzip": 21_050_000}
 SUFFIX = {"br": ".br", "gzip": ".gz"}
 MARKER = "/* UITERS_SENT_SIZES */ {}"
 # Points of a file's curve, evenly spaced over its unpacked bytes.
@@ -28,9 +28,11 @@ POINTS = 20
 
 def first_load(web: Path) -> dict[str, dict[str, int]]:
     """File name -> encoding -> bytes sent, for the files the page loads before the game starts."""
-    names = [next(iter(sorted(web.glob("index*.wasm"))), None), next(iter(sorted(web.glob("index*.pck"))), None)]
-    if None in names:
+    engine = next(iter(sorted(web.glob("index*.wasm"))), None)
+    if engine is None or not engine.with_suffix(".pck").exists():
         raise ValueError(f"no index*.wasm and index*.pck in {web}")
+    # Another .pck is a part the game fetches while it runs (PD-121), not part of the first load.
+    names = [engine, engine.with_suffix(".pck")]
     files = [*names, names[0].with_suffix(".js")]
     for path in files:
         if not path.with_name(path.name + ".gz").exists():

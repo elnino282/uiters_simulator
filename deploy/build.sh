@@ -5,7 +5,7 @@
 # keeps the folder as a CI artifact. Env: GODOT (the Godot 4.7.2 editor with its 4.7.2 export templates installed),
 # UITERS_NO_BROTLI=1 (no .br files).
 # Writes <stage>/web (index.html and index.<version>.wasm/.pck/.js…, deploy/version_web.sh; their .gz and, with brotli
-# installed, .br; opening/logo.png; privacy.html, credits.html; manifest.webmanifest and icons/; VERSION),
+# installed, .br; index.<version>.campus_audio.pck, the "Web Campus Audio" export (PD-121); opening/logo.png; privacy.html, credits.html; manifest.webmanifest and icons/; VERSION),
 # <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
 set -euo pipefail
 
@@ -24,10 +24,14 @@ rm -rf game/.godot/exported
 echo "== export Web Hosted"
 "$GODOT" --headless --path game --export-release "Web Hosted" "$stage/web/index.html" >"$stage/export-web.log" 2>&1 \
 	|| { tail -20 "$stage/export-web.log"; exit 1; }
+# PD-121: the campus's music, ambience and footsteps, which the page fetches once the game runs (scripts/main/web_pack.gd).
+echo "== export Web Campus Audio"
+"$GODOT" --headless --path game --export-pack "Web Campus Audio" "$stage/web/index.campus_audio.pck" >"$stage/export-audio.log" 2>&1 \
+	|| { tail -20 "$stage/export-audio.log"; exit 1; }
 echo "== export Linux Server"
 "$GODOT" --headless --path game --export-release "Linux Server" "$stage/server/uiters_server.x86_64" >"$stage/export-server.log" 2>&1 \
 	|| { tail -20 "$stage/export-server.log"; exit 1; }
-for f in index.html index.wasm index.pck index.js; do [[ -s "$stage/web/$f" ]] || { echo "missing web/$f" >&2; exit 1; }; done
+for f in index.html index.wasm index.pck index.campus_audio.pck index.js; do [[ -s "$stage/web/$f" ]] || { echo "missing web/$f" >&2; exit 1; }; done
 [[ -s "$stage/server/uiters_server.pck" ]] || { echo "missing server pck" >&2; exit 1; }
 rm -f "$stage"/export-*.log
 # The loading screen of web/shell.html shows the boot splash's own logo.
@@ -62,7 +66,8 @@ precompress() {
 	done
 	for pid in ${brotli_pids[@]+"${brotli_pids[@]}"}; do wait "$pid"; done
 }
-precompress "$stage"/web/*.{wasm,pck,js}
+# The second pack is Ogg, which does not shrink: it is served as it is.
+precompress "$stage"/web/*.{wasm,js} "$stage/web/index.$ver.pck"
 # PX-47: the loading screen says how many MB the download is, and a release over the budget of the first load stops here.
 "$(command -v python3 || command -v python)" deploy/web_size.py "$stage/web"
 precompress "$stage"/web/*.html

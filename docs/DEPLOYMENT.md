@@ -138,7 +138,8 @@ the newest GitHub Actions `ci` check a success, or both `mac/assets` and `mac/he
 with `gh`; only a `ci` check made by the GitHub Actions app counts, only statuses created by the repository's owner
 count, and the newest of each context decides), uncommitted work and a `game/override.cfg` →
 checks Godot 4.7.2 → tests the Discord patch note when `UITERS_PATCH_NOTES` is set (§10) → exports both presets into `builds/release/<ver>/` → renames the files the page loads to
-`index.<ver>.wasm/.pck/.js…` and points `index.html` at them (`deploy/version_web.sh`, OPS-01) → precompresses
+`index.<ver>.wasm/.pck/.js…` and points `index.html` at them (`deploy/version_web.sh`, OPS-01), the campus sounds'
+`index.<ver>.campus_audio.pck` among them, which the running game fetches by itself (PD-121) → precompresses
 `.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html`, the credits page `game/web/credits.html`, the
 home-screen manifest `game/web/manifest.webmanifest` and its `icons/`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
 `skipped: <why>`, shown by `deploy/ctl.sh status`) → makes a
@@ -247,13 +248,14 @@ own error page. A running Web build with only the game server down uses the exis
   | File | Unpacked | brotli | gzip |
   |---|---|---|---|
   | `.wasm` (Godot's own template) | 39.5 MB | 6.90 MB | 10.05 MB |
-  | `.pck` | 26.3 MB | 15.07 MB | 17.04 MB |
+  | `.pck` | 19.6 MB | 8.53 MB | 10.42 MB |
   | `.js` | 0.3 MB | 0.06 MB | 0.07 MB |
-  | Together | 66.1 MB | **22.03 MB** | **27.17 MB** |
-  | Budget | | 22.55 MB | 27.70 MB |
+  | Together | 59.4 MB | **15.49 MB** | **20.54 MB** |
+  | Budget | | 16.00 MB | 21.05 MB |
+  | `.campus_audio.pck`, fetched while the game runs (PD-121) | 7.4 MB | sent as it is | sent as it is |
 
-  Ogg music and ambience is 10.0 MB of the pack and does not shrink on the way; other sounds are 2.2 MB, scripts, scenes
-  and pictures the rest. The product target of 12 MB is not met and one pack cannot meet it: PD-121. The Web presets
+  Ogg music does not shrink on the way: 7.1 MB of it is in the second pack, and the opening song is 2.7 MB of the first.
+  The product target of 12 MB is not met yet: PD-121 names what can move next. The Web presets
   export scripts as plain tokens (`script_export_mode=1`): compressed one by one (mode 2) they cost 0.9 MB more after brotli.
 - Manual rollback and roll-forward; a deliberately broken release was rolled back automatically.
 - Backup is a consistent SQLite copy (`PRAGMA integrity_check` = ok); restore round-trip worked.
