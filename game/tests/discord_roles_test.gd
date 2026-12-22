@@ -5,8 +5,9 @@ extends SceneTreeTest
 ## clean-up), the configuration and the Settings row's state machine. A real server with its HTTP port and real clients,
 ## Discord faked behind DiscordOAuth.transport_override: a link that turns the badges on with one consent (scope without
 ## PKCE, a sealed and rotated token, the first push), a link Discord refuses the badges for, Bật/Tắt as older apps send them, pushes after a year and after ĐRL alone, a grant for another Discord account, a grant without the scope,
-## turning it off, Discord revoking the grant, unlink, account deletion, a server without the key, and logs without a
-## token or Discord ID.
+## turning it off, Discord revoking the grant, refusing the app's credentials (rows kept, pushes paused), a rotated token
+## stored before the values are written, also when another process locks the database, unlink,
+## account deletion, a server without the key, and logs without a token or Discord ID.
 
 const SECRET := "test-secret-value-xyz"
 const CLIENT_ID := "1580716894455857164"
@@ -14,6 +15,7 @@ const REDIRECT := "http://localhost:9081/api/auth/discord/callback"
 ## 32 bytes, base64: a test key only.
 const KEY := "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
 const OTHER_KEY := "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA="
+const LOCK_DB := "user://test_discord_roles_lock.db"
 
 var server: NetServer
 var http_port := 0
@@ -39,6 +41,8 @@ func run_tests() -> void:
 	_test_migration()
 	_test_config()
 	_test_state_machine()
+	_test_pushes()
+	_test_locked_push()
 	await _start()
 	await _test_turn_on()
 	await _test_sweep()
@@ -163,6 +167,126 @@ func _test_config() -> void:
 	env["DISCORD_TOKEN_KEY"] = " " + KEY + " "
 	check_eq(NetConfig.discord_config(env, false).token_key, KEY, "The key is read and trimmed")
 	check(NetConfig.DISCORD_ENV.has("DISCORD_TOKEN_KEY"), "and comes from the environment")
+
+
+## Pushes against Discord's answers, without a server: only `invalid_grant` ends a row.
+func _test_pushes() -> void:
+	var store := AccountStore.new()
+	store.open(AccountStore.MEMORY)
+	var a := int(store.find_or_create("t:a", "An").id)
+	store.discord_link(a, "111", "an", "An", 10)
+	var vault := DiscordTokenVault.from_base64(KEY)
+	var oauth := DiscordOAuth.new()
+	oauth.client_id = CLIENT_ID
+	var at := [100000.0]
+	var refresh := [_ok("")]
+	var calls := {"refresh": 0, "put": 0, "revoke": 0}
+	var stored_at_put: Array[String] = []
+	oauth.transport_override = func(_method: int, url: String, _headers: PackedStringArray, _body: String) -> Dictionary:
+		if url.ends_with("/oauth2/token"):
+			calls.refresh += 1
+			return refresh[0]
+		if url.ends_with("/role-connection"):
+			calls.put += 1
+			stored_at_put.append(vault.open(str(store.discord_roles_of(a).refresh_sealed)))
+			return _ok("{}")
+		calls.revoke += 1
+		return _ok("")
+	var ended: Array[int] = []
+	var make := func() -> ServerDiscordRoles:
+		var out := ServerDiscordRoles.new(store, oauth, vault)
+		out.clock = func() -> float: return at[0]
+		out.log_line = func(_line: String) -> void: pass
+		out.turned_off = func(account: int) -> void: ended.append(account)
+		return out
+	store.discord_roles_enable(a, vault.seal("rt-1"), vault.key_id, 10)
+	var http := func(code: int, body: String) -> Dictionary: return {"result": HTTPRequest.RESULT_SUCCESS, "code": code, "body": body}
+	for refused: Dictionary in [http.call(401, ""), http.call(401, "{\"error\":\"invalid_client\"}"), http.call(400, "{\"error\":\"invalid_client\"}")]:
+		refresh[0] = refused
+		var roles: ServerDiscordRoles = make.call()
+		calls.refresh = 0
+		at[0] += DiscordRules.ROLE_PUSH_GAP
+		roles.tick()
+		check(calls.refresh == 1 and vault.open(str(store.discord_roles_of(a).refresh_sealed)) == "rt-1" and ended.is_empty(),
+				"HTTP %d '%s': the app is refused, the row stays" % [refused.code, refused.body])
+		at[0] += ServerDiscordRoles.CREDENTIALS_PAUSE - 1.0
+		roles.tick()
+		roles.push(a)
+		check_eq(calls.refresh, 1, "and nothing is pushed for a while")
+		at[0] += 1.0
+		roles.tick()
+		check_eq(calls.refresh, 2, "then it is tried again")
+	var after: ServerDiscordRoles = make.call()
+	refresh[0] = http.call(400, "")
+	at[0] += DiscordRules.ROLE_PUSH_GAP
+	after.tick()
+	check(not store.discord_roles_of(a).is_empty() and int(store.discord_counts().failing) == 1, "A 400 without a reason only counts as a failure")
+	var token := func(name: String) -> Dictionary: return _ok(JSON.stringify({"access_token": "t",
+			"scope": "identify role_connections.write", "refresh_token": name}))
+	refresh[0] = token.call("rt-2")
+	at[0] += DiscordRules.ROLE_PUSH_GAP
+	after.tick()
+	check(calls.put == 1 and stored_at_put[-1] == "rt-2", "The rotated token is stored before the values are written")
+	check_eq(int(store.discord_counts().failing), 0, "and the push that worked clears the failures")
+	store._exec("CREATE TRIGGER no_token BEFORE UPDATE OF refresh_sealed ON discord_role_sync BEGIN SELECT RAISE(ABORT, 'test'); END")
+	check(not store.discord_roles_set_token(a, "x"), "A token the database refuses is reported")
+	refresh[0] = token.call("rt-3")
+	calls.revoke = 0
+	after.push(a)
+	check(calls.put == 2 and calls.revoke == 0 and not store.discord_roles_of(a).is_empty(), "and the grant is not revoked for it")
+	store._exec("DROP TRIGGER no_token")
+	refresh[0] = http.call(400, "{\"error\":\"invalid_grant\"}")
+	after.push(a)
+	check(store.discord_roles_of(a).is_empty() and ended == [a], "invalid_grant ends the row and tells its owner")
+	oauth.free()
+	store.close()
+
+
+## Another process locks the database, reads too, while Discord answers a push: the rotated token is not taken for one of
+## a sync that was turned off, and is stored once the lock is gone. Turned off while the values are written: revoked.
+func _test_locked_push() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOCK_DB))
+	var store := AccountStore.new()
+	store.open(LOCK_DB)
+	var other := AccountStore.new()
+	other.open(LOCK_DB)
+	var a := int(store.find_or_create("t:a", "An").id)
+	store.discord_link(a, "111", "an", "An", 10)
+	var vault := DiscordTokenVault.from_base64(KEY)
+	var oauth := DiscordOAuth.new()
+	oauth.client_id = CLIENT_ID
+	var calls: Array[String] = []
+	var turn_off := [false]
+	oauth.transport_override = func(_method: int, url: String, _headers: PackedStringArray, body: String) -> Dictionary:
+		if url.ends_with("/oauth2/token"):
+			calls.append("token")
+			check(other._exec("BEGIN EXCLUSIVE"), "Another process locks the database")
+			return _ok(JSON.stringify({"access_token": "t", "scope": "identify role_connections.write", "refresh_token": "rt-2"}))
+		if url.ends_with("/role-connection"):
+			calls.append("put")
+			check_eq(JSON.parse_string(body).platform_username, "An", "The player's name was read before the lock")
+			check(not store.discord_roles_gone(a), "A locked database does not say the sync is off")
+			other._exec("COMMIT")
+			if turn_off[0]:
+				store.discord_roles_clear(a)
+			return _ok("{}")
+		calls.append("revoke")
+		return _ok("")
+	var roles := ServerDiscordRoles.new(store, oauth, vault)
+	roles.log_line = func(_line: String) -> void: pass
+	store.discord_roles_enable(a, vault.seal("rt-1"), vault.key_id, 10)
+	roles.push(a)
+	check_eq(calls, ["token", "put"], "The values are written and the grant is not revoked")
+	check_eq(vault.open(str(store.discord_roles_of(a).get("refresh_sealed", ""))), "rt-2", "and the rotated token is stored after the lock")
+	calls.clear()
+	turn_off[0] = true
+	roles.push(a)
+	check_eq(calls, ["token", "put", "revoke"], "Turned off before the token could be stored: it is revoked")
+	check(store.discord_roles_gone(a), "and the row stays gone")
+	oauth.free()
+	store.close()
+	other.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOCK_DB))
 
 
 func _test_state_machine() -> void:
@@ -366,8 +490,16 @@ func _test_taken() -> void:
 	var revoked := revokes.size()
 	check_eq(await _link("C", "111", "anh"), 409, "A's Discord account cannot link to C")
 	check(server.accounts.discord_of(_account("C")).is_empty() and server.accounts.discord_roles_of(_account("C")).is_empty(), "C gets nothing")
+	await ticks(3)
+	check(revokes.size() == revoked and server.discord.roles.is_on(_account("A")),
+			"and nothing is revoked: Discord could end A's badges with that grant")
+	(clients.A.net as NetClient).lobby.request_discord_roles(false)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return not server.discord.roles.is_on(_account("A"))), "Once A's badges are off")
+	revoked = revokes.size()
+	check_eq(await _link("C", "111", "anh"), 409, "C is still refused")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		return revokes.slice(revoked).any(func(r: Array) -> bool: return r[0] == "rt-111-1" and r[1] == "refresh_token")), "and that grant is revoked")
+	await _test_turn_on_again()
 
 
 func _test_turn_on_again() -> void:
