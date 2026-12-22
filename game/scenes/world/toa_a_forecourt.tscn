@@ -11,10 +11,15 @@ metadata/note = "Display only, above Ground: the plaza in front of Tòa A and th
 [node name="Plaza" type="Polygon2D" parent="."]
 texture_repeat = 2
 texture = ExtResource("plaza")
-polygon = PackedVector2Array(-790, -790, -276, -790, -400, -630, -790, -630)
+polygon = PackedVector2Array(-790, -790, -276, -790, -431, -590, -690, -590, -690, -630, -790, -630)
 
 [node name="PlazaEdge" type="Line2D" parent="."]
-points = PackedVector2Array(-790, -630, -400, -630, -276, -790)
+points = PackedVector2Array(-690, -590, -431, -590, -276, -790)
+width = 2.0
+default_color = Color(0.607843, 0.611765, 0.568627, 1)
+
+[node name="PlazaEdgeLeft" type="Line2D" parent="."]
+points = PackedVector2Array(-790, -630, -750, -630)
 width = 2.0
 default_color = Color(0.607843, 0.611765, 0.568627, 1)
 
@@ -29,6 +34,6 @@ width = 2.0
 default_color = Color(0.607843, 0.611765, 0.568627, 1)
 
 [node name="PathEdgeRight" type="Line2D" parent="."]
-points = PackedVector2Array(-690, -630, -690, -420, -450, -198)
+points = PackedVector2Array(-690, -590, -690, -420, -450, -198)
 width = 2.0
 default_color = Color(0.607843, 0.611765, 0.568627, 1)

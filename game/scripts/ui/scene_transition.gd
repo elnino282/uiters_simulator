@@ -30,8 +30,13 @@ func is_playing() -> bool:
 	return _phase != Phase.IDLE
 
 
-## Closes the shutters in STEPS discrete increments, invokes `on_midpoint`, waits one physics frame for camera snap,
-## then opens back out. Returns false when a transition is already active.
+## How much of the screen the shutters cover now: 0 (open) to STEPS (closed).
+func coverage_step() -> int:
+	return _step
+
+
+## Closes the shutters in STEPS discrete increments, invokes `on_midpoint`, stays closed until the new level has been
+## drawn once, then opens back out. Returns false when a transition is already active.
 func play(on_midpoint: Callable, on_done: Callable = Callable()) -> bool:
 	if _phase != Phase.IDLE:
 		return false
@@ -46,7 +51,14 @@ func play(on_midpoint: Callable, on_done: Callable = Callable()) -> bool:
 	return true
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
+	advance(delta)
+
+
+## One drawn frame of the transition. It moves by one step at most, however long the frame took: loading a level can
+## take several hundred milliseconds, and counting them would open the shutters in one jump.
+func advance(delta: float) -> void:
+	delta = minf(delta, STEP_SECONDS)
 	match _phase:
 		Phase.IDLE:
 			return
@@ -65,7 +77,7 @@ func _physics_process(delta: float) -> void:
 			if _step < STEPS:
 				_set_coverage(_step)
 				return
-			_set_coverage(STEPS)
+			_set_coverage(_step)
 			_phase = Phase.HOLDING
 			if _on_midpoint.is_valid():
 				_on_midpoint.call()
@@ -84,7 +96,8 @@ func _physics_process(delta: float) -> void:
 
 func _finish() -> void:
 	_phase = Phase.IDLE
-	_set_coverage(0)
+	_step = 0
+	_set_coverage(_step)
 	hide()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var done := _on_done

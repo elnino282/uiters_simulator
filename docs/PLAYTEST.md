@@ -138,6 +138,15 @@ Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 5. Ngồi đúng một vị trí ở hai tầng khác nhau của Tòa C (tầng 2 và 3). Cả hai đều ngồi được. Khi gặp lại trên
    cùng tầng, kiểm tra tư thế, tên và thời gian hiện bong bóng trò chuyện.
 
+## Chơi thử đi giữa các tòa nhà
+
+1. Đi sát mặt trước Tòa A từ đầu này sang đầu kia, đứng ngay cửa chính. Không chỗ nào tường che nhân vật hay mở ô cắt.
+   Vòng ra sau tòa thì ô cắt hiện quanh nhân vật.
+2. Đi thẳng qua các bãi cỏ. Chỉ gốc cây và đồ vật cản lại; đi tới mép bản đồ thì dừng.
+3. Giữ phím đi (WASD hoặc mũi tên) rồi bấm **E** ở cửa Tòa A, Tòa C và thang bộ. Lần nào cũng có màn chuyển cảnh đóng rồi
+   mở từng nấc, và nhân vật đi tiếp ngay khi màn mở, không phải bấm lại.
+4. Ra cửa sau Tòa C: nhân vật đứng khuất sau tòa thì ô cắt có sẵn, không nháy.
+
 ## Chơi thử sân khấu Tòa B
 
 Vào campus, mở bản đồ bằng **M** để tìm Tòa B. Theo lối lát đá dọc hông đông tòa nhà để vào thẳng vòng đi bộ

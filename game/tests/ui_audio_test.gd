@@ -99,17 +99,14 @@ func _test_shell() -> void:
 	var campus_door := game.level_host.facade().exit_to(&"level_toa_a")
 	campus_door.exit_requested.emit(campus_door.target_level, campus_door.target_spawn)
 	check_eq(audio.played.back(), &"door", "Going through a campus door thumps at once")
-	await ticks(2)
+	await through_door(game.scene_transition)
 	check_eq(game.level_host.facade().level_id, &"level_toa_a", "and the player is in Tòa A")
 	await ticks(1)
 	var count := audio.played.size()
 	var stair := game.level_host.facade().exit_to(&"level_toa_a_f2")
 	check(stair != null and stair.subject_id.begins_with("stair_"), "Tòa A has a stair up (%s)" % [stair.subject_id if stair != null else &""])
 	stair.exit_requested.emit(stair.target_level, stair.target_spawn)
-	for i in 600:
-		if game.level_host.facade().level_id == &"level_toa_a_f2" and not game.scene_transition.is_playing():
-			break
-		await ticks(1)
+	await through_door(game.scene_transition)
 	check_eq(game.level_host.facade().level_id, &"level_toa_a_f2", "The stair takes the player up")
 	check(not audio.played.slice(count).has(&"door"), "without a door's thump (played %s)" % [audio.played.slice(count)])
 	await ticks(1)
