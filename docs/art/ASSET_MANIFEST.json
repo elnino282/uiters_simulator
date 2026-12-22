@@ -19,7 +19,7 @@
     }
   },
   "counts": {
-    "approved": 174,
+    "approved": 176,
     "draft": 28,
     "missing": 2,
     "reference_ready": 4,
@@ -2240,7 +2240,7 @@
     {
       "id": "char_paperdoll_v03",
       "category": "character",
-      "description": "Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back.",
+      "description": "Superseded by char_paperdoll_v04 (2026-12-22): the game no longer draws these sheets. Modular 24x32 semi-chibi paperdoll v03d (12 columns idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead x 4 directions = 288x128 px): expressive vertical eyes with catchlight & blink, outer-only #222034 outline, high-clarity glasses slot, G4/G12 outfits, and 3 distinct NPC role silhouettes. v03d: a raised arm is never covered by hair, glasses or a hat; hair keeps no side outline inside the face; each hair style has a `_capped` sheet worn under the hats that cover the hair; the santa pompom and the graduation tassel hang on the other side seen from the back.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -2255,9 +2255,7 @@
         "frame_height": 32
       },
       "pivot": null,
-      "godot_scenes": [
-        "game/data/avatar/avatar_catalog.tres"
-      ],
+      "godot_scenes": [],
       "art_status": "approved",
       "review_status": "approved",
       "reviewer": "v03c approved in chat by project owner (elnino282, 2026-11-29); v03d fixes (raised arm, hair outline, hair under hats, back-view hat details) approved in chat by project owner (elnino282, 2026-11-29).",
@@ -2265,6 +2263,35 @@
       "campus_verified": false,
       "pipeline_status": "approved",
       "manifest": "docs/art/manifests/char_paperdoll_v03.json"
+    },
+    {
+      "id": "char_paperdoll_v04",
+      "category": "character",
+      "description": "The 24x32 paperdoll of players and campus NPCs, one 288x128 sheet per layer: 12 columns (idle0, idle1, blink, walk0..5, sit, raise_hand, item_overhead) x 4 rows (down, left, right, up), feet at the bottom centre. About 2.5 heads tall, tall dark eyes, light worked out from the form (a head is a ball, a torso and a limb are cylinders) with hand-placed folds. The left row is lit again, not mirrored. A walk of contact, weight and passing on each leg. Each hair style has a `_capped` sheet for the hats that cover the hair. Same sheet layout, layer names and key ramps as char_paperdoll_v03, which it replaces.",
+      "source_refs": {
+        "depends_on": [],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API: game/art_source/char_paperdoll_v04/make_paperdoll_v04.py (Python + Pillow) draws every cell from hand-made masks lit from the upper left, in upl_core_v1 and upl_avatar_v1, with binary alpha, and checks every combination of layers. UIT gear follows the owner's reference images in game/references/uit_gear/. Generated 2026-12-22."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/characters/char_paperdoll_v04/char_paperdoll_v04_accessory_freshman_cap.png",
+      "expected_size": {
+        "width": 288,
+        "height": 128,
+        "frame_width": 24,
+        "frame_height": 32
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/avatar/avatar_catalog.tres"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Direction B chosen in chat by the project owner (elnino282, 2026-12-22) from three samples; the full set approved in chat by the project owner on 2026-12-22, after the side view was redrawn at their request.",
+      "rights": "Project-owned original pixel art made for this game; no third-party art and no character of another game copied.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/char_paperdoll_v04.json"
     },
     {
       "id": "class_aircon_v01",
@@ -2581,7 +2608,7 @@
       ],
       "art_status": "approved",
       "review_status": "approved",
-      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames.",
+      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames. The headband was recoloured on 2026-12-22 to match its wardrobe icon and char_paperdoll_v04; the owner approved that recolour in chat on 2026-12-22.",
       "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
       "campus_verified": false,
       "pipeline_status": "approved",
@@ -6621,6 +6648,39 @@
       "campus_verified": false,
       "pipeline_status": "approved",
       "manifest": "docs/art/manifests/ui_wardrobe_icons_v03.json"
+    },
+    {
+      "id": "ui_wardrobe_icons_v04",
+      "category": "ui",
+      "description": "Six 24x24 wardrobe icons of the hair styles: the head of char_paperdoll_v04 seen from the front. They replace the icon_hair_*_v02 icons, which show the head of char_paperdoll_v03.",
+      "source_refs": {
+        "depends_on": [
+          "char_paperdoll_v04",
+          "ui_g12_wardrobe_icons_v02"
+        ],
+        "reference_files": [],
+        "provenance": "Code-drawn, no image model, no paid API: game/art_source/char_paperdoll_v04/make_paperdoll_v04.py (Python + Pillow) draws every cell from hand-made masks lit from the upper left, in upl_core_v1 and upl_avatar_v1, with binary alpha, and checks every combination of layers. UIT gear follows the owner's reference images in game/references/uit_gear/. Generated 2026-12-22."
+      },
+      "editable_source": null,
+      "exported_png": "game/assets/ui/wardrobe/icons_v04/icon_hair_bun_v04.png",
+      "expected_size": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "pivot": null,
+      "godot_scenes": [
+        "game/data/avatar/avatar_catalog.tres",
+        "game/scenes/ui/wardrobe_screen.tscn"
+      ],
+      "art_status": "approved",
+      "review_status": "approved",
+      "reviewer": "Direction B chosen in chat by the project owner (elnino282, 2026-12-22) from three samples; the full set approved in chat by the project owner on 2026-12-22, after the side view was redrawn at their request.",
+      "rights": "Project-owned original pixel art made for this game; no third-party art and no character of another game copied.",
+      "campus_verified": false,
+      "pipeline_status": "approved",
+      "manifest": "docs/art/manifests/ui_wardrobe_icons_v04.json"
     },
     {
       "id": "ui_year_badges_v02",

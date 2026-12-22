@@ -79,7 +79,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   protocol is unchanged.
 - **Character** (G4): the first login of an account opens the character creator (hair, colours, skin, top, bottom,
   display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Characters are 24×32
-  paperdolls (`char_paperdoll_v03`, PD-078). Every player sees the others' looks.
+  paperdolls (`char_paperdoll_v04`, PD-078). Every player sees the others' looks.
 - **First quest and progress** (G5a): the server keeps each account's quest step and items (`players.progress_json`;
   an older `uiters.db` is migrated in place when the server opens it). The client sends each quest event that moved its
   quest on; the server replays it on its own copy and answers with its progress, so a client that went wrong is put

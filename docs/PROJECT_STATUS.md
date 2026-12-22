@@ -133,8 +133,8 @@ Nhà xe chỉ có tiếng môi trường. Môi trường chuyển ngay, nhạc c
 trong 2,5 giây. Sau một hoặc hai vòng nhạc nghỉ 20–40 giây; ngoài trời tiếng môi trường nhỏ hơn nhạc 6 dB, trong nhà 8 dB. Nhạc nhường cho piano và trận có nhạc riêng, giảm khi
 hội thoại, nhận thưởng và chơi minigame. Trên Web lần bấm ở logo mở âm thanh. Cách thử ở [PLAYTEST.md](PLAYTEST.md#nghe-thử-âm-thanh-campus).
 
-**Nhân vật.** Paperdoll `char_paperdoll_v03` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
-nâng vật phẩm; chủ dự án đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
+**Nhân vật.** Paperdoll `char_paperdoll_v04` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
+nâng vật phẩm; hướng vẽ do chủ dự án chọn, cả bộ đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
 dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Đông đã vẽ lại,
 có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: tạo nhân vật, tủ đồ, phòng chờ, kết quả, HUD cầu
 lông, ghế nóng lớp học, Ném bóng, piano) hiện look của người chơi.

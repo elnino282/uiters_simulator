@@ -2,7 +2,7 @@ class_name AvatarOption
 extends Resource
 ## One choice of the character creator or wardrobe (G4, G12d, PD-078): a hair style, hair colour, skin tone, glasses,
 ## top, bottom, hat, backpack, held prop or lanyard card. Read-only at runtime.
-## Visual sheets are 12 x 4 frames of 24x32 (char_paperdoll_v03); colour options carry a 4-step ramp.
+## Visual sheets are 12 x 4 frames of 24x32 (char_paperdoll_v04); colour options carry a 4-step ramp.
 
 @export var id: StringName
 @export var display_name: String

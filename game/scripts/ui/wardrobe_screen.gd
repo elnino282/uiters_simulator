@@ -62,7 +62,7 @@ const CATEGORIES: Array = [
 	[&"card", "Thẻ", preload("res://assets/ui/wardrobe/icons_v02/icon_card_student_v02.png")],
 	[&"title", "Danh hiệu", preload("res://assets/ui/wardrobe/icons_v02/icon_title_v02.png")],
 	[&"glasses", "Kính", preload("res://assets/ui/wardrobe/icons_v02/icon_glasses_round_v02.png")],
-	[&"hair_style", "Tóc", preload("res://assets/ui/wardrobe/icons_v02/icon_hair_short_v02.png")],
+	[&"hair_style", "Tóc", preload("res://assets/ui/wardrobe/icons_v04/icon_hair_short_v04.png")],
 	[&"hair_colour", "Màu tóc", preload("res://assets/ui/wardrobe/icons_v03/icon_tab_hair_colour_v03.png")],
 ]
 ## Kinds that may be empty (nothing worn): pressing a worn item takes it off.

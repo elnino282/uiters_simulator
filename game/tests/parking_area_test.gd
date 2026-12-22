@@ -37,7 +37,7 @@ const BAY := Vector2(14, 34)
 const HALL_BAY := Vector2(68, 12)
 const HALL_BAY_X: Array[float] = [17.0, 51.0]
 ## Character scale (docs/art/STYLE_GUIDE.md): the player's height in px is measured from the paperdoll body frame.
-const PAPERDOLL_BODY := "res://assets/characters/char_paperdoll_v03/char_paperdoll_v03_body.png"
+const PAPERDOLL_BODY := "res://assets/characters/char_paperdoll_v04/char_paperdoll_v04_body.png"
 const PAPERDOLL_FRAME := Rect2i(0, 0, 24, 32)
 const BIKES_ATLAS := "uit_parking_bikes_v02"
 ## How far each prop's sprite rises above its ground line, in player heights (the 1.7 m player): its real height plus

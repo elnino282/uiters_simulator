@@ -123,10 +123,10 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 
 ## 5. Avatar & phong cách nhân vật
 - **Tham chiếu phong cách:** Stardew Valley – pixel 2D retro 16-bit, nhân vật cao 32 px, tỷ lệ stylized đầu tương đối lớn (~1/3), top-down 3/4, màu tươi ấm, đổ bóng theo cụm pixel, ít frame. Portrait (nếu có) 64×64. Chỉ học nguyên tắc, không chép tài nguyên của Stardew.
-- **Kích thước:** ô sprite 24×32 (paperdoll v03, PD-078). Thân nhân vật vẫn rộng khoảng 16 px; phần đệm hai bên là
+- **Kích thước:** ô sprite 24×32 (paperdoll v04, PD-078). Thân nhân vật vẫn rộng khoảng 16 px; phần đệm hai bên là
   chỗ cho tay vung, balo và đồ cầm. Hitbox vật lý là dải 12×8 ở chân (từ −1 tới +7 dưới gốc), ô map 16×16.
 - **Hướng:** vẽ 4 hướng (xuống, lên, ngang; lật ngang), di chuyển 8 hướng.
-- **Hoạt ảnh:** đứng 2 khung và 1 khung chớp mắt, đi 6 khung, ngồi, giơ tay và nâng vật phẩm mỗi thứ 1 khung. Sheet v03: 12×4 ô 24×32 (PD-078). Minigame đối kháng dùng athlete nhìn ngang riêng (64×96, mặc look của người chơi).
+- **Hoạt ảnh:** đứng 2 khung và 1 khung chớp mắt, đi 6 khung, ngồi, giơ tay và nâng vật phẩm mỗi thứ 1 khung. Sheet v04: 12×4 ô 24×32 (PD-078). Minigame đối kháng dùng athlete nhìn ngang riêng (64×96, mặc look của người chơi).
 - **Paperdoll:** thân → quần → áo → **dây đeo thẻ** → tóc → phụ kiện; đổi màu bằng shader palette swap.
 - **Áo đồng phục UIT:** polo trắng, cổ và viền tay áo xanh dương, logo UIT ở ngực trái (ở 16px thể hiện bằng 1 chấm xanh). **Không chọn được lúc tạo nhân vật** – nhận qua nhiệm vụ đầu, nằm trong Tủ đồ.
 - **Dây đeo thẻ:** lớp riêng vài pixel (dây quanh cổ + thẻ SV nhỏ trước ngực), vẽ đủ 4 hướng và mọi khung hoạt ảnh, phải nổi trên mọi màu áo; **luôn hiện từ khi nhận thẻ SV** (thẻ và dây là một vật phẩm).
@@ -139,7 +139,7 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - **Slot trang phục (G12d, PD-076):** Mũ (gộp mũ tân SV, băng đô, tai nghe và đồ mới) · Áo (áo cử nhân là đồ cả bộ) · Quần · Balo · Cầm tay · Thẻ (thẻ SV hoặc thẻ thực tập) · Danh hiệu. Tủ đồ đổi thêm được Kính, Tóc và Màu tóc (PD-078); màu da giữ như lúc tạo nhân vật.
 - **Art G12 (28/11):** balo UIT (navy, viền đỏ/vàng), mũ bảo hiểm UIT và các món theo mốc vẽ bằng code, trạng thái review.
 - **Quy trình art:** Claude thiết kế (theo ảnh/mô tả) bằng script sinh sprite → PNG mỗi lớp → người dùng mở Pixelorama duyệt / chỉnh.
-- **Trạng thái:** bộ đang dùng là `char_paperdoll_v03` (PD-078), vẽ bằng code (`game/art_source/char_paperdoll_v03/make_paperdoll_v03.py`), chủ dự án đã duyệt: nét sinh viên châu Á (mắt hẹp, tóc mái, tóc đen là chính), ramp 4 sắc, nhún người khi đi. Màn Tạo nhân vật (Figma 56:85) và Tủ đồ lưu `avatar_json` trên server.
+- **Trạng thái:** bộ đang dùng là `char_paperdoll_v04` (PD-078), vẽ bằng code (`game/art_source/char_paperdoll_v04/make_paperdoll_v04.py`); chủ dự án chọn hướng vẽ này trong ba bản mẫu và đã duyệt cả bộ. Sinh viên châu Á, tóc đen là chính, cao khoảng 2,5 đầu, ramp 4 sắc, sáng từ trên bên trái; bước đi có chạm đất, dồn trọng lượng và đổi chân. Quy tắc vẽ: [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md#paperdoll-char_paperdoll_v04). Màn Tạo nhân vật (Figma 56:85) và Tủ đồ lưu `avatar_json` trên server.
 
 ## 6. Luồng màn hình
 Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Online – UI v2" (bản cũ đã xóa), 10 màn 1280×720, tất cả dùng khung gỗ pixel. Node ID của từng màn: [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.

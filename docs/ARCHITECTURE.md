@@ -596,7 +596,7 @@ Tests: `campus_pixel_art_test`, `campus_2d_prototype_test`, `gate_pixel_art_demo
 **Paperdoll (PD-078).** `scenes/characters/paperdoll.tscn` (`Paperdoll`, `scripts/avatar/paperdoll.gd`) draws a 24x32
 character from synchronised `Sprite2D` layers: body, bottom, top, lanyard, bag, held, hair, glasses, accessory, with a
 per-direction sibling order (`LAYER_ORDER`). The sprite layers share one world depth so the same Y-sort also hides
-clothes and accessories behind signs. Sheets (`assets/characters/char_paperdoll_v03/`) are 12 columns x 4 rows
+clothes and accessories behind signs. Sheets (`assets/characters/char_paperdoll_v04/`) are 12 columns x 4 rows
 of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up); the walk plays at
 `WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
@@ -612,7 +612,7 @@ level's spawn; on joining a room the shell steps its player to a free slot aroun
 already there, skipping slots another member stands on and those `test_move` finds blocked), and the server takes that first position within `NetMovementRules.FIRST_REACH` of the spawn.
 
 **Look data.** `AvatarCatalog` (`data/avatar/avatar_catalog.tres`, generated with the sheets by
-`art_source/char_paperdoll_v03/make_paperdoll_v03.py`) lists `AvatarOption`s by kind: `skin`, `hair_style`,
+`art_source/char_paperdoll_v04/make_paperdoll_v04.py`) lists `AvatarOption`s by kind: `skin`, `hair_style`,
 `hair_colour`, `top`, `bottom`, `accessory` (the Mũ slot), `glasses`, `bag`, `held`, `card`; the last five are optional.
 Options carry a 24x24 icon, a lock reason, `full_body`, `covers_hair` and `npc_only`. `AvatarLook`
 (`scripts/avatar/avatar_look.gd`) is one option ID per kind plus `lanyard` and the chosen `title`; it is stored as
