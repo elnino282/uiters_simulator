@@ -129,7 +129,18 @@ layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
 text = "Arcade · 60 giây"
 
-[node name="PlayPractice" type="Button" parent="ShootoutCard/Rows"]
+[node name="More" type="HBoxContainer" parent="ShootoutCard/Rows"]
+layout_mode = 2
+
+[node name="PlayDaily" type="Button" parent="ShootoutCard/Rows/More"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Cú ném hôm nay"
+
+[node name="PlayPractice" type="Button" parent="ShootoutCard/Rows/More"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2

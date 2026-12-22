@@ -18,7 +18,7 @@
 ## 1. Tổng quan
 - **Vị trí:** 2 sân bóng rổ phía sau Tòa C và 1 sân dài đối diện sân cầu lông, cạnh Nhà ăn (ID sân ở
   [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). Mỗi sân có một biển
-  **Sân bóng rổ** ở góc phía lối đi; tới biển, bấm **E** ("Chơi bóng rổ") → màn "Chọn trò ở sân" (`CourtMenu`) với hai thẻ **Ném bóng** và **Đối kháng**. Thẻ Đối kháng hiện Elo của người chơi.
+  **Sân bóng rổ** ở góc phía lối đi; tới biển, bấm **E** ("Chơi bóng rổ") → màn "Chọn trò ở sân" (`CourtMenu`) với hai thẻ **Ném bóng** (Arcade, Cú ném hôm nay, Luyện tập) và **Đối kháng**. Thẻ Đối kháng hiện Elo của người chơi.
 - **Kiến trúc:** module `game/scripts/minigames/basketball/` (PD-045): lõi `core/` không có node, chạy headless, tất
   định; `ai/`, `input/`, `net/`, `view/`; nối vào shell qua `BasketballWiring` và `VersusWiring`. Trong trận, mode là
   `MINIGAME` (PD-044); phím là action `bb_*` chỉ chạy trong mode này (PD-046). Không có autoload.
@@ -92,6 +92,12 @@
   Ném bóng (kể cả thử thách Giáng sinh), dưới thanh Băng đô có một dòng tiến độ sau lượt này, ví dụ **"Thử thách: 4/5
   quả"**, hoặc **"Xong thử thách · 5/5 quả"** (chữ xanh) khi chính lượt này hoàn thành nó; thử thách đã xong từ trước
   thì không hiện. Offline không có hai dòng này.
+- **Cú ném hôm nay** (`DailyShot`): mỗi ngày một đề **10 quả**, giống nhau cho mọi người (tính từ số ngày theo giờ Việt
+  Nam, không cần server), mỗi vị trí ném đúng một quả, vào hay trượt đều sang quả kế, không có đồng hồ. Mỗi ngày một nét
+  riêng, lần lượt: **Gió nhẹ sang trái**, **Toàn ném xa**, **Gió nhẹ sang phải**, **Hai bên cánh** (tên hiện dưới ô "vào/đã ném").
+  Ngày có gió, đường chấm, vòng đích và dấu ✓ Đủ lực đã tính cả gió. Ném lại không giới hạn, lấy lượt tốt nhất; đề hôm qua vẫn chơi được.
+  Màn kết quả có 10 dấu vào/trượt và nút **Chép kết quả** (dòng chữ kèm link game). Chỉ lưu lượt tốt nhất **trên máy
+  này**: không gửi server, không BXH, không ĐRL, không tính vào thử thách ngày, không chuỗi ngày.
 - **Góc cần tập:** sau một lượt Arcade (cả online lẫn offline), dưới thẻ kết quả hiện góc kém nhất của lượt đó, ví dụ
   **"Góc phải 3 điểm: vào 1/4"**, kèm nút **Tập góc này** mở Luyện tập ngay tại góc ấy. Chỉ tính góc đã ném từ 3 cú và vào
   không quá một nửa; không có góc nào như vậy thì ẩn. Chơi lại vẫn là nút chính. Số liệu này chỉ ở máy người chơi,

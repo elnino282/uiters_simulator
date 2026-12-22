@@ -163,4 +163,3 @@ func _test_fits(game: String) -> void:
 		menu.queue_free()
 		await ticks(1)
 	UiTextSize.large = false
-

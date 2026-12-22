@@ -769,6 +769,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
 ## 7. Minigames
 
 - **Basketball** ([BASKETBALL.md](BASKETBALL.md)). Ném bóng (shootout): `ShootoutRules`, `BallSim`, `ShotSolver`,
+  `DailyShot` (Cú ném hôm nay: a day's ten spots and wind as a `ShootoutParams`, seeded by the day number; client only),
   `ShotCamera`, an Arcade round and Luyện tập from the court menu. The aim's forgiveness (straight snap, release
   smoothing, the landing ring's warm-up) is pure logic in `ShotCamera`, `ShotSolver` and `ShootoutRules` tuned in
   `shootout.tres`, and so is the coaching word after a miss (`ShotSolver.aim_error`, `ShootoutRules.coach_word`);

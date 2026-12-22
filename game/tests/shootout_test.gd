@@ -64,6 +64,7 @@ func run_tests() -> void:
 	await _test_menu()
 	await _test_round()
 	await _test_practice()
+	await _test_daily()
 	await _test_cancelled_aim()
 	await _test_left_window()
 	await _test_buzzer_beater()
@@ -604,6 +605,58 @@ func _start(button: String) -> ShootoutScreen:
 
 
 ## Changing the spot in the middle of a swipe drops the aim and frees the pointer.
+## Cú ném hôm nay (PX-37): ten throws, its result, the best kept, a text to pass on, yesterday's set.
+func _test_daily() -> void:
+	var day := [20445]  # Toàn ném xa: no wind, so a swipe at the rim goes in
+	basketball.today = func() -> int: return day[0]
+	var menu := await _open_menu()
+	var play := menu.get_node("%PlayDaily") as Button
+	check_eq(play.text, "Cú ném hôm nay", "The court menu offers Cú ném hôm nay")
+	play.pressed.emit()
+	await ticks(2)
+	var screen := basketball.screen as ShootoutScreen
+	var hud := screen.get_node("%Hud") as ShootoutHud
+	_check_screen(hud, {"%Score": "0/0", "%Caption": "Toàn ném xa", "%Clock": "Quả 1/10"}, "Daily HUD")
+	var rounds := record(basketball.round_finished)
+	for index in DailyShot.SHOTS:
+		check(await _ready_for_ball(screen) and _at_spot(screen, index), "Daily throw %d from its spot" % (index + 1))
+		if index == 1:
+			await _drag(screen, Vector2(0, -30))
+			await _wait_for(func() -> bool: return screen.rules.shots.size() == 2)
+		else:
+			await _shoot_at_rim(screen)
+	check(await _wait_for(func() -> bool: return basketball.screen is DailyShotResult), "The tenth throw ends the set")
+	var result := basketball.screen as DailyShotResult
+	_check_screen(result, {"%DayLabel": "Đề ngày 23/12 · Toàn ném xa", "%Makes": "9/10 vào rổ", "%Best": "Tốt nhất của bạn với đề này: 9/10", "%OtherDay": "Đề hôm qua"}, "Daily result")
+	check(rounds.is_empty() and basketball.best_points >= 0, "It is no Arcade round")
+	(result.get_node("%Copy") as Button).pressed.emit()
+	await ticks(1)
+	_check_screen(result, {"%Note": DailyShotResult.COPIED}, "Daily result, copied")
+	result.set_touch_enabled(true)
+	await ticks(1)
+	_check_screen(result, {}, "Daily result, touch")
+	(result.get_node("%OtherDay") as Button).pressed.emit()
+	await ticks(2)
+	screen = basketball.screen as ShootoutScreen
+	check(screen != null and screen.rules.daily and screen.params.spots == DailyShot.params_for(screen.params, 20444).spots, "Yesterday's set can still be played")
+	screen.pause()
+	(screen.get_node("%Pause/%Leave") as Button).pressed.emit()
+	await ticks(2)
+	menu = await _open_menu()
+	check_eq((menu.get_node("%PlayDaily") as Button).text, "Cú ném hôm nay 9/10", "The menu shows the best try")
+	_check_screen(menu, {}, "Menu with a daily best")
+	menu.set_touch_enabled(true)
+	await ticks(1)
+	_check_screen(menu, {}, "Menu, touch")
+	check(menu.get_node("ShootoutCard").size.y <= 244.0, "and the card keeps its size (%s)" % menu.get_node("ShootoutCard").size)
+	basketball.close()
+	day[0] = 20446
+	menu = await _open_menu()
+	check_eq((menu.get_node("%PlayDaily") as Button).text, "Cú ném hôm nay", "A new day starts without one")
+	basketball.close()
+	await ticks(1)
+
+
 func _test_cancelled_aim() -> void:
 	var screen := await _start("%PlayPractice")
 	var finishes := record(screen.round_finished)

@@ -494,6 +494,8 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt cho từng lượt; 
   đóng và trang trở về đúng chỗ, không bị lệch lên trên hay chừa dải đen.
 - [ ] **Thanh địa chỉ còn hiện (iPhone, hoặc Android khi tắt toàn màn hình):** xoay ngang: thanh địa chỉ không che nút
   nào; khi thanh ẩn hiện lúc chạm, game co giãn theo mà không lệch nút.
+- [ ] **Cú ném hôm nay:** ở sân bóng rổ bấm **Cú ném hôm nay**, ném đủ 10 quả, bấm **Chép kết quả** rồi dán vào một ô chat
+  (điện thoại: bảng chia sẻ mở ra). Hai máy cùng ngày phải ra cùng nét riêng và cùng các vị trí. Ngày có gió: gió có dễ hiểu không?
 - [ ] **Hủy cú ném (Ném bóng):** đang kéo ngắm, đưa ngón về lại quả bóng rồi thả: không ném. Đang ngắm mà có thông báo
   kéo xuống hoặc chuyển ứng dụng: cú ngắm bị hủy, quay lại không tự ném.
 - [ ] **Nút giữ rồi thả:** trong Đối kháng bóng rổ, giữ **Ném** rồi chuyển sang ứng dụng khác: quay lại không có cú ném

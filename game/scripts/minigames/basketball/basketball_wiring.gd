@@ -9,6 +9,8 @@ extends RefCounted
 ## ends; the server's answer (saved, best, record, items) and the leaderboard (this week, all time, "Đang xem") fill
 ## the menu and the result. Offline nothing is saved and the record is the session's best. The daily list the server
 ## sends after a saved round (PD-070) gives the result its line for today's Ném bóng challenge.
+## Cú ném hôm nay (PX-37, DailyShot): the day's ten throws, played on this device alone: the best try of today's and
+## yesterday's set stays in the settings, nothing goes to the server.
 ## Đối kháng (G8): the court menu hands over to VersusWiring, which shows its screens in the same host while this
 ## object keeps holding the mode; Quay lại there comes back to the court menu, Rời sân closes everything.
 
@@ -25,7 +27,12 @@ signal settings_requested
 
 const MENU := preload("res://scenes/minigames/basketball/court_menu.tscn")
 const SHOOTOUT := preload("res://scenes/minigames/basketball/shootout.tscn")
+const DAILY_RESULT := preload("res://scenes/minigames/basketball/daily_shot_result.tscn")
 const RESULT := preload("res://scenes/minigames/basketball/shootout_result.tscn")
+
+## Where the best tries of Cú ném hôm nay are kept: {day: makes}, of today and yesterday.
+const DAILY_SECTION := "daily_shot"
+const DAILY_KEY := "best"
 
 var modes: ModeController
 var host: Control
@@ -42,6 +49,8 @@ var versus: VersusWiring
 var player_look: Callable
 var player_name: Callable = func() -> String: return "Bạn"
 var _net: NetClient
+## The day now (tests replace it).
+var today: Callable = func() -> int: return DailyRules.day_of(int(Time.get_unix_time_from_system()))
 ## What the round just played brought, for its result.
 var report := GameReport.new(ShootoutRules.GAME_ID)
 
@@ -120,6 +129,8 @@ func _show_menu() -> void:
 	menu.show_online(is_online())
 	menu.focus_default()
 	menu.shootout_chosen.connect(_start_shootout)
+	menu.show_daily(_daily_best(today.call()))
+	menu.daily_chosen.connect(func() -> void: _start_daily(today.call()))
 	menu.show_level(MatchEntry.last_level(settings, VersusWiring.SETTINGS_SECTION))
 	menu.versus_now_chosen.connect(func() -> void: versus.play_now(court_id))
 	menu.versus_chosen.connect(func() -> void: versus.open(court_id))
@@ -142,6 +153,54 @@ func _start_shootout(practice: bool = false, spot: int = 0) -> void:
 	report.begin()
 	if not practice and is_online():
 		_net.open_round(ShootoutRules.GAME_ID, court_id)
+
+
+## The set of day `day`, which stays that day's past midnight.
+func _start_daily(day: int) -> void:
+	var game := SHOOTOUT.instantiate() as ShootoutScreen
+	game.settings = settings
+	game.params = DailyShot.params_for(game.params, day)
+	_swap(game)
+	game.round_finished.connect(_show_daily_result.bind(day))
+	game.replay_requested.connect(_start_daily.bind(day))
+	game.leave_requested.connect(close)
+	game.start_daily(_daily_best(day), DailyShot.twist_name(day))
+	if player_look.is_valid():
+		game.show_player(player_look.call(), str(player_name.call()))
+
+
+func _show_daily_result(_summary: Dictionary, day: int) -> void:
+	var shots: Array[bool] = (screen as ShootoutScreen).rules.shots.duplicate()
+	var best := maxi(_daily_best(day), DailyShot.makes_of(shots))
+	_keep_daily_best(day, best)
+	var is_today: bool = day == int(today.call())
+	var result := DAILY_RESULT.instantiate() as DailyShotResult
+	_swap(result)
+	result.set_touch_enabled(TouchSettings.is_enabled(settings))
+	result.show_result(day, is_today, shots, best)
+	result.focus_default()
+	result.replay_requested.connect(_start_daily.bind(day))
+	result.other_day_requested.connect(func() -> void: _start_daily(int(today.call()) - (1 if is_today else 0)))
+	result.leave_requested.connect(close)
+	result.copy_requested.connect(func() -> void:
+		WebShare.copy(DailyShot.share_text(day, shots, WebShare.page(_net.server_url if _net != null else "")))
+		result.show_copied())
+
+
+## The most makes of day `day`'s set on this device (below 0: not played).
+func _daily_best(day: int) -> int:
+	var kept: Variant = settings.value(DAILY_SECTION, DAILY_KEY, {}) if settings != null else {}
+	return int(kept.get(day, -1)) if kept is Dictionary else -1
+
+
+func _keep_daily_best(day: int, best: int) -> void:
+	if settings == null:
+		return
+	var kept := {day: best}
+	for other: int in [int(today.call()), int(today.call()) - 1]:
+		if other != day and _daily_best(other) >= 0:
+			kept[other] = _daily_best(other)
+	settings.set_value(DAILY_SECTION, DAILY_KEY, kept)
 
 
 func _show_result(summary: Dictionary) -> void:

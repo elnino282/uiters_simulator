@@ -7,12 +7,16 @@ extends Control
 
 ## Ném bóng was chosen: Arcade, or Luyện tập when `practice`.
 signal shootout_chosen(practice: bool)
+## Cú ném hôm nay was chosen (PX-37).
+signal daily_chosen
 ## Chơi ngay of Đối kháng: a match against the computer at once.
 signal versus_now_chosen
 ## The rest of Đối kháng: the levels, matches with people, the lessons.
 signal versus_chosen
 signal back_requested
 
+const DAILY := "Cú ném hôm nay"
+const DAILY_BEST := "Cú ném hôm nay %d/%d"
 const PLAY_NOW := "Chơi ngay · máy %s"
 const ELO_FORMAT := "Điểm xếp hạng (Elo): %d"
 const NO_ELO := "Điểm xếp hạng (Elo): —"
@@ -27,6 +31,7 @@ const OFFLINE := "Ngoại tuyến · điểm không lưu"
 func _ready() -> void:
 	(%PlayShootout as Button).pressed.connect(shootout_chosen.emit.bind(false))
 	(%PlayPractice as Button).pressed.connect(shootout_chosen.emit.bind(true))
+	(%PlayDaily as Button).pressed.connect(daily_chosen.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
 	(%PlayNow as Button).pressed.connect(versus_now_chosen.emit)
 	(%PlayVersus as Button).pressed.connect(versus_chosen.emit)
@@ -37,7 +42,7 @@ func _ready() -> void:
 func set_touch_enabled(on: bool) -> void:
 	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
 			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
-	for path: String in ["%PlayShootout", "%PlayPractice", "%PlayNow", "%PlayVersus"]:
+	for path: String in ["%PlayShootout", "%PlayPractice", "%PlayDaily", "%PlayNow", "%PlayVersus"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 
 
@@ -49,6 +54,11 @@ func focus_default() -> void:
 ## The level Chơi ngay of Đối kháng plays at.
 func show_level(level: StringName) -> void:
 	(%PlayNow as Button).text = PLAY_NOW % MatchEntry.LEVEL_NAMES[level]
+
+
+## The best try at today's set (fewer than 0: none yet).
+func show_daily(best_makes: int) -> void:
+	(%PlayDaily as Button).text = DAILY_BEST % [best_makes, DailyShot.SHOTS] if best_makes >= 0 else DAILY
 
 
 ## The player's versus rating (fewer than 0: none yet, or offline).

@@ -15,6 +15,7 @@ extends Control
 ## what to fix with a low "ồ" from the crowd, and the ring keeps a tick at that throw's power. When the clock runs out
 ## the horn sounds and the shared end plays with "HẾT GIỜ!" (GameFeel.finish; a win's when the round beats the best score
 ## so far) before the result, so the end of the round is seen and heard, not only a screen that changes.
+## Cú ném hôm nay (PX-37): start_daily() plays the day's set of DailyShot params, one throw from each spot, no clock.
 ## Esc or the pause button opens the minigame's own pause. Rules and flight come from the headless core
 ## (ShootoutRules, BallSim, ShotSolver); the signals drive the sounds (VersusAudio with the versus match's set). Every
 ## Arcade throw is kept (clock, spot, power, angle: ShootoutRules.throws) and graded at the step that decides it, so the
@@ -33,6 +34,7 @@ signal leave_requested
 ## Brief hold after a buzzer-beater resolves so the player sees the ball splash and "Sát giờ!" before the round's end.
 const BUZZER_HOLD_SECONDS := 0.55
 const TIME_UP_WORD := "HẾT GIỜ!"
+const DAILY_END_WORD := "XONG ĐỀ!"
 ## The crowd's "ồ" after a miss, quieter than the net of a make.
 const MISS_DB := -6.0
 ## Final tail of the camera glide during which a press snaps to the spot and starts aiming at once (the server's replay
@@ -171,14 +173,24 @@ func show_player(look: AvatarLook, display_name: String) -> void:
 ## Starts an Arcade round, or Luyện tập at `spot` when `practice_mode`; `best_points` is the best Arcade score so far
 ## (below 0: none).
 func start(best_points: int, practice_mode: bool = false, spot: int = 0) -> void:
+	_start(best_points, practice_mode, spot, "")
+
+
+## Starts the day's set (`params` is the day's, set before the screen entered the tree); `best_makes` is the best try so
+## far (below 0: none) and `twist` what is new today.
+func start_daily(best_makes: int, twist: String) -> void:
+	_start(best_makes, false, 0, twist)
+
+
+func _start(best_points: int, practice_mode: bool, spot: int, twist: String) -> void:
 	practice = practice_mode
-	rules.start(practice)
+	rules.start(practice, not twist.is_empty())
 	rules.choose_spot(spot)
 	feel.stop()
 	feel.follow(settings)
 	_fx.reduced = feel.reduced_motion
 	_ball_view.reduced = _fx.reduced
-	_hud.setup(practice, best_points)
+	_hud.setup(practice, best_points, twist)
 	_best = best_points
 	_ending = false
 	_ball_view.preview_fraction = params.practice_preview_fraction if practice else params.preview_fraction
@@ -348,7 +360,7 @@ func _process(delta: float) -> void:
 
 func _resolve() -> void:
 	_counted = true
-	var was_buzzer := rules.buzzer_pending
+	var was_buzzer := rules.is_last_ball()
 	var grade := ShootoutRules.grade(ball, params)
 	_buzzer_resolving = was_buzzer
 	var result := rules.record_result(grade)
@@ -361,9 +373,10 @@ func _resolve() -> void:
 			coach = ""
 			_hint.show_line(camera.project(_at), fix)
 	var points_to := _fx.get_global_transform().affine_inverse() * _hud.score_anchor()
-	if not practice and int(result.get("gained", 0)) > 0:
+	var scored := not practice and not rules.daily
+	if scored and int(result.get("gained", 0)) > 0:
 		_hud.hold_points(int(result.gained))
-	_fx.play(grade, result, hoop_screen(), not practice, coach, points_to)
+	_fx.play(grade, result, hoop_screen(), scored, coach, points_to)
 	if ShootoutRules.is_make(grade):
 		_hoop.swish(grade == ShootoutRules.Grade.PERFECT or bool(result.get("buzzer", false)))
 		_slow_left = 0.0 if _fx.reduced else SLOW_SECONDS
@@ -498,7 +511,7 @@ func _throw() -> void:
 	_hint.dismiss()
 	var aim := camera.swipe_to_aim(ball.position, swipe)
 	_throw_from = ball.position
-	_throw_target = ShotSolver.target_of(ball.position, aim.x, aim.y, params)
+	_throw_target = ShotSolver.landing_of(ball.position, aim.x, aim.y, params)
 	_ball_view.last_power = aim.x
 	ball.launch(ShotSolver.aim(ball.position, aim.x, aim.y, params))
 	rules.record_attempt(aim.x, aim.y)
@@ -556,8 +569,9 @@ func _on_finished() -> void:
 ## The shared end: nobody lost, so its word is the clock's; the best score so far beaten gets a win's jingle and confetti.
 func _end_round() -> void:
 	_ending = true
-	var best := rules.makes > 0 and rules.points > _best
-	feel.finish(GameFeel.Outcome.WIN if best else GameFeel.Outcome.EVEN, {"word": TIME_UP_WORD})
+	var best := rules.makes > 0 and (rules.makes if rules.daily else rules.points) > _best
+	feel.finish(GameFeel.Outcome.WIN if best else GameFeel.Outcome.EVEN,
+			{"word": DAILY_END_WORD if rules.daily else TIME_UP_WORD})
 
 
 func _sync_aim() -> void:
