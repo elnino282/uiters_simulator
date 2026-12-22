@@ -54,7 +54,7 @@ func run_tests() -> void:
 	_test_sidewalk_is_clear()
 	check_eq(_leaks(), PackedInt32Array(), "With the gate closed the frontage has no gap a player fits through")
 	barrier.open()
-	await ticks(3)
+	await ticks(ceili(GateBarrier.QUICK_SECONDS * 60.0) + 3)
 	_test_open_gate()
 	barrier.close()
 	await ticks(3)

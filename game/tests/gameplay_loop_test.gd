@@ -215,7 +215,12 @@ func _test_loop() -> void:
 	check(not box.is_choosing(), "The guard asks nothing: the gate check has no choices")
 	for i in 2:
 		await _next_line()
-	check(not box.visible and player.controls_enabled, "The gate dialogue ends after two lines")
+	check(not box.visible, "The gate dialogue ends after two lines")
+	# The gate's opening scene (gate_opening_test) holds the player until a key skips it.
+	check((game as GameShell).gate_opening.is_playing() and not player.controls_enabled, "The gate opens with its scene")
+	await ticks(ceili(GateOpening.SKIP_AFTER * 60.0))
+	await _tap_key(KEY_SPACE)
+	check(player.controls_enabled, "A key skips it")
 	check(barrier.is_open(), "Letter: barrier opens after gate_no_card")
 	check_eq(state.count_of(QuestTracker.TALKED_TO, &"npc_gate_guard"), 1, "Letter: talking to the guard is recorded")
 	check(state.status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and state.step_of(QUEST_ID) == 1, "The gate check moves on to the card")

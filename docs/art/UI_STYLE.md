@@ -233,6 +233,12 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Các tin xếp hàng, mỗi tin hiện 2,5 s. Tin trùng với tin đang hiện chỉ làm nó hiện lâu thêm; trùng với tin cuối hàng
   đợi thì bỏ qua. Không dùng alpha: tin hiện ra rồi mất. Đứng yên khi game tạm dừng.
 
+### Tên trường khi cổng A mở (lần đầu qua cổng)
+
+- Khung chuẩn (`OnlinePanel`) ôm một dòng `OnlineHeading` "Trường Đại học Công nghệ Thông tin", giữa màn theo chiều ngang,
+  mép dưới cách đáy 40 px, để cột cờ và chữ UIT ở Sân cờ nằm trọn phía trên. HUD khác ẩn trong lúc cảnh chạy.
+- Không dùng alpha: khung hiện ra rồi mất. **Giảm chuyển động**: máy quay đứng yên, khung hiện 3 giây rồi tắt.
+
 ### Hộp thoại (đáy màn)
 
 - Vị trí (8, 302), rộng 624, cao 50; đáy cách mép 8 px. Vùng chữ rộng 608 px, 2 dòng bậc Thân (khoảng 110 ký tự

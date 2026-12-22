@@ -45,6 +45,7 @@ suite | 3 | --fixed-fps 60 --script res://tests/character_screen_test.gd | Chara
 suite | 1 | --fixed-fps 60 --script res://tests/npc_interaction_test.gd | NPC and interaction
 suite | 1 | --fixed-fps 60 --script res://tests/gate_checkpoint_test.gd | Gate checkpoint
 suite | 3 | --fixed-fps 60 --script res://tests/game_shell_test.gd | Game shell and level host (PD-018)
+suite | 4 | --fixed-fps 60 --script res://tests/gate_opening_test.gd | Gate opening (first pass through gate A: the camera to Sân cờ, name, music, skip, later passes, loaded progress, less motion, lost connection, level change, PX-44)
 suite | 2 | --fixed-fps 60 --script res://tests/gameplay_loop_test.gd | Gameplay loop (main scene, gate hint and greeting)
 suite | 3 | --fixed-fps 60 --script res://tests/level_swap_test.gd | Level swap (G5)
 suite | 2 | --fixed-fps 60 --script res://tests/orientation_quest_test.gd | First quest (G5; places closed until the student card)

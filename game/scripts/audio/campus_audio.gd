@@ -64,6 +64,8 @@ var _clip: CampusAudioZone
 var _clip_seconds: float = 0.0
 var _loops_wanted: int = 1
 var _rest_left: float = 0.0
+## True while hold_music() keeps the music out.
+var _music_held: bool = false
 var _last_step: Vector2 = Vector2.INF
 var _walked: float = 0.0
 var _had_zone: bool = false
@@ -146,6 +148,17 @@ func duck_for(seconds: float) -> void:
 	jingle_left = maxf(jingle_left, seconds)
 	if not was_ducked:
 		_retarget(config.duck_seconds, config.restore_seconds)
+
+
+## Keeps the music out while `on`, the ambience alone playing; let in again it starts from its beginning, a rest under
+## way or not (the first pass through gate A, PX-44).
+func hold_music(on: bool) -> void:
+	if on == _music_held:
+		return
+	_music_held = on
+	if not on:
+		resting = false
+	_retarget(config.duck_seconds, config.duck_seconds)
 
 
 ## Whether someone else plays the piano in the player's level.
@@ -374,6 +387,8 @@ func _retarget(down: float, up: float) -> void:
 		wanted.layer = SILENT_DB
 		if _clip == null or _music.silent():
 			wanted.music = SILENT_DB
+	if _music_held:
+		wanted.music = SILENT_DB
 	_music.set_target(wanted.music, down if wanted.music < _music.now else up)
 	_layer.set_target(wanted.layer, down if wanted.layer < _layer.now else up)
 	for index in _ambience.size():
