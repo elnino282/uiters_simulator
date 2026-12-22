@@ -340,10 +340,20 @@ func _test_practice_and_mode_menu_touch(safe_rect: Rect2) -> void:
 	root.add_child(menu)
 	menu.set_touch_enabled(true)
 	await ticks(1)
+	_check_mode_cards(menu)
 	var practice_btn := menu.get_node("%Practice") as Control
 	check(practice_btn.size.y >= 44.0, "PoolModeMenu Practice button is at least 44 px tall on touch")
+	menu.set_online_enabled(true)
+	menu.enable_matches(false)
+	await ticks(1)
+	_check_mode_cards(menu)
+	var matches := (menu.get_node("Matches") as Control).get_rect()
+	var row := (menu.get_node("PracticeCard") as Control).get_rect().merge((menu.get_node("TutorialCard") as Control).get_rect())
+	check(matches.position.x == row.position.x and matches.size.x == row.size.x and matches.position.y > row.end.y
+			and matches.size.y >= MIN_TOUCH and matches.end.y <= 360, "Online matches span both columns below the pool cards")
 	menu.set_touch_enabled(false)
 	await ticks(1)
+	_check_mode_cards(menu)
 	check(practice_btn.size.y < 44.0, "PoolModeMenu Practice button restores compact desktop height")
 	menu.queue_free()
 	await ticks(1)
@@ -371,3 +381,18 @@ func _test_practice_and_mode_menu_touch(safe_rect: Rect2) -> void:
 	check_eq(rerack.offset_top, 330.0, "PoolScreen Rerack restores desktop top offset")
 	p.queue_free()
 	await ticks(1)
+
+
+func _check_mode_cards(menu: PoolModeMenu) -> void:
+	var npc := (menu.get_node("Npc1v1Card") as Control).get_rect()
+	var friend := (menu.get_node("Friend1v1Card") as Control).get_rect()
+	var practice := (menu.get_node("PracticeCard") as Control).get_rect()
+	var tutorial := (menu.get_node("TutorialCard") as Control).get_rect()
+	check(npc.size == friend.size and npc.position.y == friend.position.y and npc.end.x < friend.position.x,
+			"Pool match cards share one row with equal sizes and a gap")
+	check(practice.size == tutorial.size and practice.position.y == tutorial.position.y and npc.end.y < practice.position.y,
+			"Practice and instructions share the next row")
+	check(practice.position.x == npc.position.x and tutorial.position.x == friend.position.x and practice.size.x == npc.size.x,
+			"Both pool rows align at both edges of each column")
+	var table := (menu.get_node("CourtBack") as PoolTableView).frame_rect()
+	check_eq(npc.merge(tutorial).get_center(), table.get_center(), "The pool cards are centered on the table")

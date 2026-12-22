@@ -16,6 +16,20 @@ func _ready() -> void:
 func set_touch_enabled(on: bool) -> void:
 	super(on)
 	TouchUi.apply_min_height(get_node_or_null("%Practice") as Control, on)
-	var card := get_node_or_null("PracticeCard") as Control
-	if card != null:
-		card.reset_size()
+
+
+func set_online_enabled(on: bool) -> void:
+	super(on)
+	($Friend1v1Card/Rows/Head/Chip as Control).visible = on
+	if not on:
+		(%Friend1v1 as Button).tooltip_text = (%Friend1v1Soon/SoonLabel as Label).text
+
+
+func enable_matches(basketball: bool) -> void:
+	super(basketball)
+	var matches := get_node("Matches") as Button
+	var row := ($PracticeCard as Control).get_rect().merge(($TutorialCard as Control).get_rect())
+	matches.custom_minimum_size.x = row.size.x
+	matches.reset_size()
+	var gap := row.position.y - ($Npc1v1Card as Control).get_rect().end.y
+	matches.position = Vector2(row.position.x, row.end.y + gap)

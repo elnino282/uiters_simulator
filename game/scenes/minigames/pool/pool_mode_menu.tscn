@@ -18,19 +18,57 @@ visible = false
 [node name="Heading" parent="TitleFrame"]
 text = "Bàn bida"
 
+[node name="Npc1v1Card" parent="."]
+offset_left = 98.0
+offset_top = 80.0
+offset_right = 314.0
+offset_bottom = 221.0
+
 [node name="Title" parent="Npc1v1Card/Rows/Head"]
+size_flags_horizontal = 3
+theme_type_variation = &"UiSection"
 text = "Đấu máy 1v1"
 
 [node name="Line1" parent="Npc1v1Card/Rows"]
-text = "8 bi · 3 độ khó · không tính Elo"
+size_flags_vertical = 3
+text = "8 bi · 3 độ khó · Không tính Elo"
+vertical_alignment = 1
+
+[node name="Spacer" parent="Npc1v1Card/Rows"]
+visible = false
+
+[node name="Friend1v1Card" parent="."]
+offset_left = 326.0
+offset_top = 80.0
+offset_right = 542.0
+offset_bottom = 221.0
+
+[node name="Title" parent="Friend1v1Card/Rows/Head"]
+size_flags_horizontal = 3
+theme_type_variation = &"UiSection"
+
+[node name="SoonLabel" parent="Friend1v1Card/Rows/Head/Friend1v1Soon"]
+text = "Cần vào phòng"
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
-text = "Trực tuyến trong phòng · bạn tới cùng bàn · không tính Elo"
+size_flags_vertical = 3
+text = "Cùng bàn · Không tính Elo"
+vertical_alignment = 1
+
+[node name="Spacer" parent="Friend1v1Card/Rows"]
+visible = false
 
 [node name="TutorialCard" parent="."]
-offset_left = 325.0
+offset_left = 326.0
+offset_top = 229.0
+offset_right = 542.0
+offset_bottom = 296.0
+
+[node name="Text" parent="TutorialCard/Row"]
+size_flags_vertical = 4
 
 [node name="Title" parent="TutorialCard/Row/Text"]
+theme_type_variation = &"UiSection"
 text = "Cách chơi"
 
 [node name="Line1" parent="TutorialCard/Row/Text"]
@@ -42,10 +80,10 @@ text = "Xem"
 
 [node name="PracticeCard" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 65.0
-offset_top = 194.0
-offset_right = 315.0
-offset_bottom = 242.0
+offset_left = 98.0
+offset_top = 229.0
+offset_right = 314.0
+offset_bottom = 296.0
 theme_type_variation = &"OnlinePanel"
 
 [node name="Row" type="HBoxContainer" parent="PracticeCard"]
@@ -55,11 +93,12 @@ theme_type_variation = &"UiHStackLoose"
 [node name="Text" type="VBoxContainer" parent="PracticeCard/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_type_variation = &"UiVStackTight"
 
 [node name="Title" type="Label" parent="PracticeCard/Row/Text"]
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
+theme_type_variation = &"UiSection"
 text = "Luyện tập"
 
 [node name="Line1" type="Label" parent="PracticeCard/Row/Text"]
