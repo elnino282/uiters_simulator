@@ -38,6 +38,8 @@ const SPREAD_DELAY := 0.5
 @export var wardrobe_screen: WardrobeScreen
 ## Where minigame screens show (above the room HUD, below the pause menu).
 @export var minigame_host: Control
+## Fills the view around the stage while a game that covers the screen is open.
+@export var minigame_backdrop: Control
 @export var game_menu: GameMenu
 @export var clock_panel: ClockPanel
 @export var connection_screen: ConnectionScreen
@@ -119,7 +121,7 @@ var _waiting_for_card := false
 
 
 func _ready() -> void:
-	WindowFit.apply(get_window())
+	WindowFit.apply(get_window(), TouchSettings.is_mobile_platform())
 	MobilePlatform.configure_back_handling(get_tree())
 	if OS.has_feature("web"):
 		_match_link = MatchLobby.code_from_fragment(str(JavaScriptBridge.eval("window.location.hash", true)))
@@ -156,6 +158,7 @@ func _ready() -> void:
 	minigames = MinigamesWiring.new(gameplay.modes, minigame_host, net, settings_path, gameplay.inventory.has_item,
 			func() -> Player: return gameplay.player, _player_name)
 	minigames.level_host = level_host
+	minigames.backdrop = minigame_backdrop
 	minigames.notice.connect(toast.show_message)
 	minigames.basketball.versus.online_changed.connect(_refresh_bottom_hud)
 	# The first play offer's choice takes the player to the table and opens its game; the map's rows only move.
@@ -171,7 +174,8 @@ func _ready() -> void:
 	menu_pages.logout_everywhere_requested.connect(online.logout_everywhere)
 	menu_pages.account_deletion_requested.connect(online.delete_account)
 	menu_pages.switch_room_requested.connect(online.switch_room)
-	minigames.settings_requested.connect(menu_pages.open_settings_over.bind(minigame_host))
+	# The menu's sibling is the host the stage stands in, not the stage.
+	minigames.settings_requested.connect(menu_pages.open_settings_over.bind(minigame_host.get_parent() as Control))
 	if key_hints is KeyHints:
 		(key_hints as KeyHints).map_pressed.connect(func() -> void: menu.open(GameMenu.Tab.MAP))
 		(key_hints as KeyHints).menu_pressed.connect(func() -> void: menu.open(GameMenu.Tab.CARD))
@@ -266,7 +270,7 @@ func _cover_under_login() -> void:
 
 ## The window may be resized at any time and sends nothing when it is (WindowFit).
 func _process(_delta: float) -> void:
-	WindowFit.apply(get_window())
+	WindowFit.apply(get_window(), TouchSettings.is_mobile_platform())
 	# A link waits through login, character creation and onboarding. It then
 	# takes the seat at once, but never interrupts a match being recovered after a drop.
 	if not _match_link.is_empty() and _in_room and gameplay.modes.is_exploring():
@@ -578,7 +582,7 @@ func _on_chat_closed() -> void:
 func _on_meet_requested(peer_id: int, display_name: String) -> void:
 	menu.close()
 	if player_card != null:
-		player_card.show_member.call_deferred(peer_id, display_name, CARD_AT, true)
+		player_card.show_member.call_deferred(peer_id, display_name, CARD_AT + menu.menu.global_position, true)
 
 
 func _refresh_bottom_hud() -> void:

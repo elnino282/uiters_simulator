@@ -25,6 +25,8 @@ var pool: PoolWiring
 var pingpong: PingpongWiring
 ## The shell's LevelHost (unset: the level is never covered).
 var level_host: LevelHost
+## Shown beside the stage while a game covers the screen: the view may be wider or taller than the stage (PD-069).
+var backdrop: Control
 
 
 ## `has_item`: (StringName) -> bool; `player`: () -> Player; `player_name`: () -> String.
@@ -150,14 +152,18 @@ func pause_for_lost_connection() -> void:
 
 ## A game takes the controls before it shows its first screen: the level is covered at the end of the frame.
 func _on_mode_changed(mode: ModeController.Mode) -> void:
-	if level_host == null:
-		return
 	if mode == ModeController.Mode.MINIGAME:
 		_cover_level.call_deferred()
 	else:
-		level_host.cover(false)
+		_set_covered(false)
 
 
 func _cover_level() -> void:
+	_set_covered(covers_screen())
+
+
+func _set_covered(on: bool) -> void:
 	if level_host != null:
-		level_host.cover(covers_screen())
+		level_host.cover(on)
+	if backdrop != null:
+		backdrop.visible = on

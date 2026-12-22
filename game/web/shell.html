@@ -2,7 +2,7 @@
 <html lang="vi">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 		<title>UITERS SIMULATOR</title>
 		<meta name="description" content="UITERS SIMULATOR: game pixel art về đời sống sinh viên UIT. Gặp bạn bè trong trường, chat và chơi minigame ngay trên trình duyệt.">
 		<meta name="theme-color" content="#222034">
@@ -540,6 +540,27 @@ window.uitersKeyboard = (function () {
 // leaving the game: the game closes what is open (MobilePlatform.dispatch_web_back) and asks for the entry again with
 // arm(). A screen with nothing behind it (the title) does not ask, and the next Back leaves the page. An entry added
 // without a touch may be skipped by the browser, so the first one is added at a touch on the running game.
+// The display's cutouts (a notch, a rounded corner, the home bar), as "left,top,right,bottom" in canvas pixels. The
+// page is drawn under them (viewport-fit=cover) so the game can fill the screen; the game keeps its HUD clear of
+// them (MobilePlatform.safe_area_insets). The engine itself knows no cutout in a browser.
+window.uitersSafeArea = (function () {
+	let probe = null;
+	return function () {
+		if (!probe) {
+			probe = document.createElement('div');
+			probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;'
+				+ 'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) '
+				+ 'env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+			document.body.appendChild(probe);
+		}
+		const style = window.getComputedStyle(probe);
+		const ratio = window.devicePixelRatio || 1;
+		return ['paddingLeft', 'paddingTop', 'paddingRight', 'paddingBottom']
+			.map(function (side) { return Math.round((parseFloat(style[side]) || 0) * ratio); })
+			.join(',');
+	};
+}());
+
 window.uitersBack = (function () {
 	let listener = null;
 	let armed = false;

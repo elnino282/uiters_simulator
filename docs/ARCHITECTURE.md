@@ -15,7 +15,11 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   largest scale that fits, whole or not (PD-069). `WindowFit` (`scripts/main/window_fit.gd`, applied every frame by
   the splash, the title screen and the shell) sets the aspect: a window within 5 % of 16:9 is covered edge to edge by
   a slight stretch, one further off keeps 16:9 with bars. `web/shell.html` places the loading screen and Google's
-  button by the same rule (`window.uitersFit`). Textures default
+  button by the same rule (`window.uitersFit`). The shell on a phone or a tablet passes `expand`: a window between
+  4:3 and 22:9 then gets a wider or taller view instead of bars (360 px high and up to 880 wide, or 640 wide and up
+  to 480 high). The walking HUD is anchored to the view's edges; minigames (`MinigameHost/Stage`) and the menu
+  screens stay a 640x360 frame in its middle (`wide_view_test.gd`). Code that places something by view coordinates
+  asks the viewport for its size, never assumes 640x360. Textures default
   to nearest filtering and 2D transforms snap to pixels.
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
   on a dedicated server and the standalone playtest scenes `scenes/minigames/{head_football,badminton}/prototype.tscn`.
@@ -69,7 +73,8 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 - `HUD` (a `CanvasLayer`): `UiAudio`, `InteractHints`, `ObjectivePointer`, `RoomPanel`, `QuestHud`, `Celebration`,
   `Toast`, `ChatPanel` (its Nói nhanh drawer sends the four quick lines; one log holds the room's and the private lines; the prefix before the field names where a line goes, and Tab in the field or a press on the prefix changes it: the room asks for a friend's name, Tab again completes it by account id, Tab there goes back to the room), `InviteBadge`, `InviteCard` (PD-083), `MiniCard`, `KeyHints`, `CampusTouchHud`,
   `InteractionPrompt`, `DialogueBox`, `SignView`, `LoginScreen`, `CharacterScreen`, `RoomScreen`, `WardrobeScreen`,
-  `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (a `Control` where minigame screens show),
+  `ClockPanel`, `RewardDialog`, `GameMenu`, `MinigameHost` (minigame screens are added to its `Stage`, 640x360 in the middle; its `Backdrop` fills the view
+  around the stage while a game covers the screen),
   `ConnectionScreen` and `PauseMenu` (kept with `listens = false`; out of the game flow since PD-057).
 
 `GameShell` holds most of these as `@export` references (`GameplayRoot` holds the dialogue box, prompt, sign view,
@@ -948,7 +953,7 @@ the control under it gets the same tap; `LoginScreen`, `FriendsPage`, `Character
 (`NOTIFICATION_WM_GO_BACK_REQUEST` on `BootSplash`, `TitleScreen`, and `GameShell`: dismisses `TouchComposeBar`, closes
 Cài đặt over the online screens, `Đổi phòng` via `OnlineScreensWiring.close_room_switch()`, exits onboarding screens, hides open `MiniCard`, keeps
 active `DialogueBox` intact, absorbs Back during `SceneTransition`, else dispatches `&"pause"`) and non-cumulative
-display-cutout safe-area helpers (`MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
+display-cutout safe-area helpers (on Web the engine knows no cutout, so `safe_area_insets()` asks the page, `window.uitersSafeArea`; `viewport_safe_insets()` gives a node inside a frame that does not reach the view's edges, such as a screen on the minigames' stage, only the part of an inset that reaches into that frame; `MobilePlatform.apply_full_rect_safe_area()`, `apply_anchored_safe_area()` across
 `CampusTouchHud`, shell top chips `RoomPanel`/`ClockPanel`/`QuestHud`/`Toast`/`InviteCard`/`ClapCard` (`Toast` also tracks
 `ClockPanel.resized`), `InviteBadge`, `MiniCard`, 4-edge safe-area + portrait width clamping + `%FinderScroll` keyboard-height clamping + virtual keyboard + viewport resize layout on `ChatPanel`, minigame HUDs, `PoolHud`/`PoolScreen` (including non-cumulative safe-area + 44 px `%Rerack` on touch and `gone`-state Back like `BadmintonVersusScreen`), `PianoMenu`'s `%TouchClose` (with `PianoTouchHud` keeping its pause
 button active during `DEMO` while hiding `%Pad`, without shifting the centered note pad; an anchored chip moves by the inset and keeps

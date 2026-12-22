@@ -111,7 +111,22 @@ static func virtual_keyboard_height_px() -> int:
 static func safe_area_insets(viewport_size: Vector2, window_size: Vector2i) -> Dictionary:
 	if DisplayServer.get_name() == "headless":
 		return _zero_insets()
+	if OS.has_feature("web"):
+		# The engine knows no cutout in a browser: the page reads env(safe-area-inset-*) (window.uitersSafeArea).
+		var edges: Variant = JavaScriptBridge.eval("window.uitersSafeArea ? window.uitersSafeArea() : ''", true)
+		return safe_area_insets_for_rect(viewport_size, window_size, safe_rect_from_edges(window_size, str(edges)))
 	return safe_area_insets_for_rect(viewport_size, window_size, DisplayServer.get_display_safe_area())
+
+
+## The safe rect of a `window_size` window whose cutouts are `edges`: "left,top,right,bottom" in window pixels, as the
+## page gives them. Anything else is no cutout (the whole window).
+static func safe_rect_from_edges(window_size: Vector2i, edges: String) -> Rect2i:
+	var parts := edges.split_floats(",", false)
+	if parts.size() != 4:
+		return Rect2i(Vector2i.ZERO, window_size)
+	var left := maxi(0, roundi(parts[0]))
+	var top := maxi(0, roundi(parts[1]))
+	return Rect2i(left, top, window_size.x - left - maxi(0, roundi(parts[2])), window_size.y - top - maxi(0, roundi(parts[3])))
 
 
 ## Pure coordinate conversion for any display safe rect (`safe`) within `window_size` mapped to `viewport_size`.
@@ -144,7 +159,20 @@ static func viewport_safe_insets(node: Node) -> Dictionary:
 	var viewport_size := vp.get_visible_rect().size if vp != null else Vector2(640.0, 360.0)
 	var window := node.get_window()
 	var window_size := window.size if window != null else Vector2i.ZERO
-	return safe_area_insets(viewport_size, window_size)
+	var frame := node.get_parent() as Control
+	var insets := safe_area_insets(viewport_size, window_size)
+	return insets if frame == null else insets_within(insets, frame.get_global_rect(), viewport_size)
+
+
+## The part of the view's `insets` that still reaches into `frame`. A node inside a Control that does not reach the
+## view's edges (a screen in the 640x360 stage of a wider view, PD-069) is already that far from the cutout.
+static func insets_within(insets: Dictionary, frame: Rect2, view_size: Vector2) -> Dictionary:
+	return {
+		"left": maxf(0.0, float(insets.get("left", 0.0)) - maxf(0.0, frame.position.x)),
+		"top": maxf(0.0, float(insets.get("top", 0.0)) - maxf(0.0, frame.position.y)),
+		"right": maxf(0.0, float(insets.get("right", 0.0)) - maxf(0.0, view_size.x - frame.end.x)),
+		"bottom": maxf(0.0, float(insets.get("bottom", 0.0)) - maxf(0.0, view_size.y - frame.end.y)),
+	}
 
 
 ## Connects viewport size_changed to `handler` (no duplicates) and returns the current insets.
