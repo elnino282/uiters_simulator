@@ -100,6 +100,8 @@ abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISI
   (`generate2dsprite`, `generate2dmap`, `video2dsprite`, routed via `generate2dmedia`) after
   reading their `SKILL.md`. Use `codeart2d` only when code-drawn art is requested. If a skill is
   unavailable, report it. Never install tools silently or substitute a paid image API.
+- These rules take priority over the Forge skills' own route order. A configured API key is not permission: ask before
+  a call to a paid API. When no permitted route exists, report it instead of switching to `codeart2d`.
 - References and production sources only in `game/references/` and `game/art_source/`
   (`.gdignore`). Runtime exports go in `game/assets/`. Register images in
   `docs/art/manifests/` before integration. Record provenance, rights and review.
