@@ -29,8 +29,8 @@
 
 ## 2. Ném bóng
 - **Arcade:** 60 giây, đồng hồ chạy từ cú ném đầu; bóng đã rời tay trước mốc `0:00` vẫn bay hết quỹ đạo và được tính là
-  cú ném **Sát giờ!**. Hết giờ khi bóng còn trong tay thì còi kêu và chữ **Hết giờ!** hiện 0,9 giây rồi mới tới màn
-  kết quả. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→). Từ quả vào rổ đầu tiên của buổi tập, nút **Thử
+  cú ném **Sát giờ!**. Hết giờ thì còi kêu và đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") hiện chữ
+  **HẾT GIỜ!** (hơn kỷ lục thì có nhạc và pháo giấy như trận thắng) rồi mới tới màn kết quả. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→). Từ quả vào rổ đầu tiên của buổi tập, nút **Thử
   Arcade 60 giây** hiện ngay dưới nút tạm dừng (góc phải trên, không che rổ hay bóng; cao 44 px khi chơi cảm ứng) và ở
   đó tới khi bấm hoặc rời buổi tập; bấm là vào ngay một lượt Arcade. Arcade không bao giờ hiện nút này. Bàn phím và tay
   cầm tới nút bằng ↑ hoặc Tab (có viền và ▸), Enter để vào, ↓ hoặc Tab để thôi; nút không bao giờ tự lấy focus và không
@@ -59,7 +59,8 @@
   thay chữ đó bằng cách sửa, hiện cạnh bóng tới cú ném kế: **Kéo ngắn hơn / dài hơn vạch vừa rồi**, **Vuốt sang trái / phải
   một chút**. Suýt vào! không tính vì đã ngắm đúng.
 - **Hiệu ứng vào rổ:** bóng chậm lại 0,15 s khi lọt lưới (đồng hồ vẫn chạy), "+N" bay vào ô điểm và ô điểm nảy lên;
-  điện thoại rung nhẹ khi thả bóng và khi vào rổ (mạnh hơn khi Hoàn hảo; chỉ khi chơi cảm ứng). Chuỗi từ 3 thì bóng bốc
+  điện thoại rung nhẹ khi thả bóng và khi vào rổ (mạnh hơn khi Hoàn hảo; chỉ khi chơi cảm ứng, tắt được ở Cài đặt →
+  Minigame → **Rung điện thoại**). Chuỗi từ 3 thì bóng bốc
   lửa. HUD: điểm và đồng hồ nằm trên tấm nền mực, chữ Be Vietnam Pro Bold có viền.
 - **Cảm giác ném & âm thanh:** `BallSim` tự tích phân bước cố định (không `RigidBody2D`), `ShotSolver` giải cú ném với
   hỗ trợ ngắm mượt quanh rổ, vòng cung bổng, vành cuốn bóng rơi nhẹ khi chạm mép trong và ô vuông bảng rổ hỗ trợ pha
@@ -340,6 +341,8 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   "Hiệp phụ" / "Cú cuối"); hai ô Siêu ném hai bên, ô của người chơi khi đầy ghi "SIÊU NÉM sẵn sàng · I"; thanh lực 28×5 trên thẻ tên;
   dải phím ở y 336–360, "Esc Tạm dừng" góc phải dưới. Đếm 3-2-1 trong lần giao bóng đầu, rồi "Bắt đầu!"; "Hiệp phụ!";
   "Hết giờ!". Bảng tỉ số cao 40 px (Figma 36) để vừa hai dòng chữ Uiters Pixel 16 px.
+- **Hết trận:** đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") dưới chữ "Hết giờ!", "Sát nút!" khi hơn 1 điểm hoặc
+  có hiệp phụ; người xem thấy "HẾT TRẬN".
 - **Chữ nổi:** CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2 / +3, HOÀN HẢO!, SÁT GIỜ!, HỤT!, CHẶN GHI ĐIỂM!, CHẶN ÚP RỔ!,
   CƯỚP TRÊN KHÔNG!, ĐÂM ĐỔ!, BẮT BÀI!, SIÊU ÚP!; màu nhạt hơn cho đòn hỏng: CƯỚP HỤT!, BỊ BẮT BÀI!. HOÀN HẢO! chỉ hiện cho cú ném của người chơi (người xem thấy cả hai bên).
 - **Âm thanh** (S1, PD-060; `VersusAudio`, `versus_sounds.tres`, 18 âm tự tổng hợp bằng `tools/audio/make_bb_sfx.py`):

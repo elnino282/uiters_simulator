@@ -903,6 +903,32 @@ button_pressed = true
 theme_type_variation = &"OnlineToggle"
 text = "Tắt"
 
+[node name="VibrationRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Right/VibrationRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Rung điện thoại"
+
+[node name="VibrationOn" type="Button" parent="Settings/SettingsScroll/Columns/Right/VibrationRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"OnlineToggle"
+text = "Bật"
+
+[node name="VibrationOff" type="Button" parent="Settings/SettingsScroll/Columns/Right/VibrationRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"OnlineToggle"
+text = "Tắt"
+
 [node name="AccountRow" type="HBoxContainer" parent="Settings/SettingsScroll/Columns/Right"]
 layout_mode = 2
 

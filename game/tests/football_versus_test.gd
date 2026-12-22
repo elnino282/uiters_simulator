@@ -259,6 +259,10 @@ func _test_show() -> void:
 			and screen.hud.score_flashing(0), "The goal is shouted with how it was scored and the score flashes")
 	var audio := screen.pitch.audio
 	check(&"goal" in audio.played and audio.loops_playing(), "The goal sounds over the crowd and the music (played: %s)" % [audio.played])
+	var sounds: VersusSounds = load("res://data/minigames/head_football/football_sounds.tres")
+	var own: Dictionary = {&"kick": "kick", &"bounce": "ground", &"bar": "crossbar", &"goal": "net"}
+	for cue: StringName in own:
+		check_eq(sounds.cues[cue].resource_path, "res://assets/audio/football/%s.wav" % own[cue], "Football has its own sound for %s" % cue)
 	while sim.phase == FootballMatch.Phase.GOAL:
 		await physics_frame
 

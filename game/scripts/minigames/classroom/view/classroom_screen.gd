@@ -60,6 +60,10 @@ var _clock_ink: Color = PAPER
 var _vote: int = -1
 ## The last 3 seconds of the player's own time to answer: the MC and the lock hurry it.
 var _urgent: bool = false
+## The run's end plays over the last question (GameFeel.finish); the result is drawn once it is over.
+var _held: bool = false
+## Where the stage's nodes begin in _body (what slides up with the result).
+var _stage_from: int = 0
 
 
 static func reduced_motion(stored: LocalSettings) -> bool:
@@ -72,7 +76,7 @@ func _ready() -> void:
 	add_child(audio)
 	add_child(music)
 	add_child(feel)
-	feel.reduced_motion = reduced_motion(settings)
+	feel.follow(settings)
 	MobilePlatform.bind_viewport_safe_area(self, _safe_area)
 	_safe_area()
 
@@ -99,6 +103,8 @@ func _process(_delta: float) -> void:
 	elif _last_frame > 0 and now - _last_frame > 1000:
 		resumed.emit()
 	_last_frame = now
+	if _held and not feel.holds_result():
+		_show_result()
 	if is_instance_valid(_clock):
 		var ms := maxi(0, _end - now)
 		var seconds := ceili(ms / 1000.0)
@@ -132,6 +138,8 @@ func show_state(data: Dictionary) -> void:
 	# A lifeline pauses the question and gives it back: the provisional pick stays through it.
 	var same_question: bool = data.run == state.get("run") and data.number == number \
 			and state.get("phase") in ["question", "help"] and data.phase in ["question", "help"]
+	# Somebody who comes in on a result only sees it: its end was played before.
+	var watched: bool = data.run == state.get("run") and state.get("phase") in ["question", "locked", "reveal", "help"]
 	state = data
 	number = int(data.number)
 	_end = Time.get_ticks_msec() + int(data.ms)
@@ -148,6 +156,9 @@ func show_state(data: Dictionary) -> void:
 		if not (state.phase == "lobby" and _menu in ["week", "all", "review", "guide"]):
 			_menu = ""
 		audio.stop_countdown()
+		if _held:
+			_held = false
+			feel.stop()
 		match data.phase:
 			"help":
 				if data.get("hint", false) or data.get("poll", false):
@@ -169,10 +180,37 @@ func show_state(data: Dictionary) -> void:
 				_last = data.result
 				if int(_last.step) == 15:
 					audio.play(&"applause")
-					feel.play(GameFeel.Tier.BIG, Vector2(320, 155), 0, {"title": "1.000.000 ĐIỂM", "line": data.who})
+				if watched:
+					_play_end()
 	if state.hidden.has(picked):
 		picked = -1
 	_render()
+
+
+## The shared end over the last question: the million is a win, nothing is the player's loss, and a kept score (or
+## somebody else's run) says its points.
+func _play_end() -> void:
+	_held = true
+	var step := int(_last.step)
+	var word := "%s ĐIỂM" % ClassRules.points(step)
+	if step == 15:
+		feel.finish(GameFeel.Outcome.WIN, {"word": word, "line": state.who})
+	elif step == 0 and state.mine:
+		feel.finish(GameFeel.Outcome.LOSS)
+	else:
+		feel.finish(GameFeel.Outcome.EVEN, {"word": word, "line": "" if state.mine else str(state.who)})
+
+
+## The end is over: the result, sliding up unless the player skipped it.
+func _show_result() -> void:
+	_held = false
+	var slides := feel.slides()
+	feel.stop()
+	_render()
+	var cards: Array[CanvasItem] = []
+	for node in _body.get_children().slice(_stage_from):
+		cards.append(node as CanvasItem)
+	ResultSlide.attach(self, cards, slides)
 
 
 func _act(command: int, value: int = -1) -> void:
@@ -286,6 +324,8 @@ func _keyed(label: String, key: String) -> String:
 
 
 func _render() -> void:
+	if _held:
+		return
 	_clock = null
 	_clock_ink = PAPER
 	_bar = null
@@ -309,6 +349,7 @@ func _render() -> void:
 	if playing:
 		_question(width, h, wide)
 	else:
+		_stage_from = _body.get_child_count()
 		_stage(width, h, wide)
 	if _menu != "":
 		_overlay(w, h)

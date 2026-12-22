@@ -117,6 +117,10 @@ func run_tests() -> void:
 	check_eq(wiring.screen.music.played.back(), &"win", "to the fanfare")
 	var result: Dictionary = wiring.screen.state.get("result", {})
 	check(result.get("saved", false) and result.get("score") == 1000000 and result.get("drl") == 10, "Saved winner")
+	var held: GameFeel = wiring.screen.feel
+	await tap_action(&"pause")
+	check(wiring.screen != null and not held.holds_result(), "Esc skips the end of the run")
+	await ticks(ceili(ResultSlide.SHIELD_SECONDS * GameFeel.FPS) + 2)
 	await tap_action(&"pause")
 	check(wiring.screen == null and game.gameplay.modes.is_exploring(), "Esc gets up and gives the controls back")
 	check(not player.is_sitting() and player.global_position == PLACES.seats[SEAT_A] + PLACES.stand_offset, "A stands in front of the chair")

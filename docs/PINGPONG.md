@@ -189,8 +189,8 @@ Khi đấu online, tiếng và chớp phát đúng lúc quả bóng đang hiện
 
 Phản hồi chung (`GameFeel`, giống bida và Lớp học): vợt chạm bóng là mức nhỏ (vài tia phía trên chỗ chạm, càng về
 cuối loạt đánh dài càng ít tia); mình ghi điểm là mức vừa (sân khựng 4 khung hình, rung nhẹ, "+1", một nốt nhẹ sau khoảng 60 ms,
-cao dần mỗi điểm liên tiếp, mất điểm thì về lại); thắng trận là mức lớn (khựng 8 khung hình, pháo giấy, băng bấm để bỏ qua,
-nhạc thắng 2 giây, nhạc nền nhỏ đi 6 dB; màn kết quả chờ băng và nhạc xong); thua là tiếng nhẹ và một câu động viên.
+cao dần mỗi điểm liên tiếp, mất điểm thì về lại); hết trận là đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết
+trận"), "Sát nút!" khi hơn 1 điểm hoặc thắng sau 10-10.
 Khựng chỉ dừng hình vẽ của sân, trận vẫn chạy. Bật "Giảm chuyển động (mọi môn)" thì không rung, không khựng, tia còn một
 nửa.
 

@@ -33,7 +33,8 @@ Nút **Siêu sút** hiện quả bóng có vệt lửa khi dùng được và ch
 
 **Học chơi** (2 chương, 8 bài): Cơ bản (sút căng, hất bổng qua người, đánh đầu, đệm bóng) và Nâng cao (vô-lê, móc bóng, Siêu sút, cứu thua). Mỗi bài cho máy làm mẫu trước (Enter bỏ qua), rồi tới lượt bạn; trượt ba lần thì hiện mẹo. Sút hụt từ hai lần liên tiếp thì nhắc **Đợi bóng rơi** (bóng cao hơn tầm chân) hoặc **Tiến gần bóng** (trừ bài móc bóng). Đến lượt bạn, khi bóng vào tầm sút thì cạnh bóng có chữ báo cú sẽ bay thế nào: **Sút căng**, **Bóng bổng** (góc trên 30°) hoặc **Có thể bật biên** (bóng sẽ đập biên phía trên xà); trận thật không có chữ này. Esc mở pause của bài (Xem mẫu lại, Bỏ qua bài, Chọn chương, Thoát). Chương đã xong được nhớ trên máy.
 
-Âm thanh: nhạc nền và tiếng khán giả như bóng rổ, khán giả căng lên ở cuối trận khi tỉ số sát nút.
+Âm thanh: nhạc nền và tiếng khán giả như bóng rổ, khán giả căng lên ở cuối trận khi tỉ số sát nút. Sút bóng, bóng chạm đất,
+trúng xà và vào lưới có tiếng riêng (`tools/audio/make_fb_sfx.py`, tổng hợp bằng script, không dùng mẫu ngoài).
 
 Máy dùng cùng luật với bản B, có phản hồi hình, tiếng và cú siêu sút của C. Ba mức chỉ khác thông số, lưu trong `data/minigames/head_football/ai_*.tres`:
 - độ trễ phản xạ: Dễ 16 tick, Vừa 12, Khó 7;
@@ -148,6 +149,8 @@ Phần trình diễn có ở trận trên campus và bản C:
 - **Lời hô theo kiểu cú sút:** VÔ-LÊ!, HẤT BỔNG!, SIÊU SÚT!, ĐÁNH ĐẦU!, PHẢN LƯỚI!, CHẠM XÀ!
 - **Banner bàn thắng** ghi cả kiểu cú, ví dụ "Bạn ghi bàn bằng cú vô-lê!".
 - **Hết giờ chờ bàn thắng:** chữ của bàn ở lại 72 tick (1,2 giây), xong mới tới "Hết giờ!", còi và kết quả.
+- **Hết trận:** đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") dưới chữ "Hết giờ!"; hòa thì chữ "HÒA", hơn kém một
+  bàn thì "Sát nút!".
 - **Bàn sát giờ:** bàn trong giây cuối mà gỡ hòa hay vượt lên có dòng riêng: "SÁT GIỜ · VÔ-LÊ GỠ HÒA",
   "… VƯỢT LÊN", "… THẮNG TRẬN" (máy ghi thì hiện tên máy). Bóng rơi xuống trong lưới, lưới phồng hai nhịp, khán giả reo
   hai lần.

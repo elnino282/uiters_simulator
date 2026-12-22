@@ -699,25 +699,37 @@ notice back. A saved result says nothing about the saving; otherwise it reads "�
 
 **Shared minigame feedback.** `GameFeel` (`scripts/minigames/shared/game_feel.gd`, a `Control` the screen makes in
 code and places under its HUD) gives pool, table tennis and the classroom one entry point, `play(tier, at, points,
-options)`, with the tiers `SMALL`, `MEDIUM`, `BIG` and `LOSS`; its numbers are a `GameFeelParams` resource
+options)`, with the tiers `SMALL`, `MEDIUM`, `BIG` and `LOSS`, and the seven match screens (these three, the basketball
+versus match, Ném bóng, head football, badminton) one end, `finish(outcome, options)`; its numbers are a `GameFeelParams` resource
 (`data/minigames/shared/game_feel.tres`). The screen decides what succeeded and passes where (its own coordinates):
-pool's cue-ball contact and the player's own legal pot, a won or lost match; table tennis's paddle hit, the player's
-point, a won or lost match; the classroom's picked answer, right answer (MEDIUM without hit-stop or shake) and a
-jackpot celebration. It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
+pool's cue-ball contact and the player's own legal pot; table tennis's paddle hit and the player's point; the
+classroom's picked answer and right answer (MEDIUM without hit-stop or shake). It owns a screen shake on a bound target (trauma 0…1 decaying 1.5 a second, offset `max_offset`
 × trauma² × `FastNoiseLite` noise in whole pixels, leaning toward a given direction; none while `calm`, as pool sets
 while a shot is aimed), a hit-stop capped at `MAX_HIT_STOP_FRAMES` (9) that freezes only visuals (its own reused
 `CPUParticles2D` sparks and confetti and its pop-ups; screens skip their own drawing while `is_frozen()`, never the
 match's step, so an online client keeps sending and receiving), "+N" pop-ups and a loss's kind line drawn by
 `OutlineLabel.draw_outlined` above the scoring point and below `hud_bottom`, the chime's streak pitch (a semitone a
-success, at most 5, `miss()` resets it), fewer particles as a rally grows, `Celebration.announce()`'s skippable banner
-and the win jingle with the Music bus ducked 6 dB (put back afterwards unless the slider moved). Pool and table tennis
-hold their result while `holds_result()` (banner or jingle). Skipping stops the jingle and restores Music immediately.
+success, at most 5, `miss()` resets it), fewer particles as a rally grows, and the win jingle with the Music bus ducked
+6 dB (put back afterwards unless the slider moved).
+The end of a match (`finish`) lasts `end_seconds` (1.4 s) and is timed by the view only: a `WIN` holds the picture 6
+frames, then THẮNG lands with the shake, the confetti and the jingle; a `LOSS` is the LOSS tier; `EVEN` (a draw, a round
+without a rival, a watched match) lands its own word softly; each vibrates the phone once for 30 ms. "line" adds `CLOSE_LINE` for a match
+decided by one point or in overtime (`close_rally` for the rally games). A new key, click or tap skips it at once unless
+a card is open ("skippable"). A screen reports its match when its own `END_TICKS`/`FINISH_TICKS` (`hold_frames()`) are up
+or `holds_result()` is false. The feel then waits for the page that enters under the screen's parent with a
+`show_result` or `show_summary`, and `ResultSlide` slides that page's cards up (0.3 s, `offset_transform_*`, so layout and
+focus stay) and takes the presses meanwhile (0.2 s after a skip); neither the wirings nor the result scenes know of it.
+The classroom has no result page: it keeps the last question until the end is over, then slides its own stage up.
+Online the server's flow and times are the same: the wirings show the result by their own timers, so a skip there only
+ends the word and the jingle.
+`vibrate()` needs touch controls and `SettingsPage.VIBRATION` ("Rung điện thoại"), and on Android the `VIBRATE` permission of
+the export presets; Safari on iOS has no vibration.
 `GameFeelParams.level_db` stores playback gains in tier order. Pool keeps the visual streak with only the recorded
 drop and defers a foul until the end of the step so a simultaneous result takes priority. Table tennis plays a
 single delayed note for a point. The classroom passes the streak pitch to its own ting. Its answer buttons set
 `custom_press_sound` before entering the HUD so `UiAudio` skips the standard confirmation.
-"Giảm chuyển động (mọi môn)" (`SettingsPage.FOOTBALL_REDUCED`) sets `reduced_motion`: no shake, no hit-stop, half the
-particles. Tests: `game_feel_test`.
+"Giảm chuyển động (mọi môn)" (`SettingsPage.FOOTBALL_REDUCED`, read by `follow(settings)`) sets `reduced_motion`: no shake,
+no hit-stop, half the particles, and at the end a still word, no vibration and no slide. Tests: `game_feel_test`.
 
 Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (NPC match rounds).
 
@@ -1033,7 +1045,7 @@ none). `ClassroomAudio` (a child of `ClassroomScreen`) plays the last-seconds ti
 cues; `MillionaireAudioController` (its sibling, PD-112) follows the snapshots: two cross-fading bed players on the Music
 bus (Stream playback) and one sting player on the SFX bus, and while its `in_turn()` holds the shell reports a scored
 match so the campus music is silent. `GameFeel` plays its tap, chime, jingle and soft loss sound (`assets/audio/shared/`) on the SFX bus.
-Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,pp,cl,gf}_sfx.py`, `make_cl_music.py` and `make_piano_samples.py` (pool's
+Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,fb,pl,pp,cl,gf}_sfx.py`, `make_cl_music.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,

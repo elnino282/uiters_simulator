@@ -235,6 +235,8 @@ Ba lối chơi một kiểu của máy Vừa gặp nhau (24 trận mỗi cặp, 
 - Quả cầu có viền tối để nổi trên nền tường sáng; dấu điểm rơi màu vàng, tính cả khi cầu sẽ mắc lưới.
 - Vệt cầu khi bay nhanh, bóng cầu trên sàn, dấu điểm rơi, mũi tên khi cầu vượt mép trên màn hình.
 - Khán giả to dần khi rally từ 8 chạm hoặc ở điểm quyết định. Sau điểm kết thúc trận, phần ăn mừng chiếu chậm một nửa; trong lúc còn đánh thì nhịp phím không đổi.
+- Hết trận trên campus là đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận"); "Sát nút!" khi hơn 1 điểm hoặc cả hai
+  đã cùng tới điểm quyết định (deuce).
 - Tất cả chỉ ở phần hình: bật "Giảm chuyển động" (trên campus: Cài đặt → Minigame, chung với bóng đá) cho cùng một trận đấu (`badminton_prototype_test` kiểm).
 - Tiếng cầu lông riêng (`tools/audio/make_bd_sfx.py`, tổng hợp bằng script, không dùng mẫu ngoài): vợt chạm
   cầu, đập cầu (smash), cú mềm, vung, vung hụt, cầu rơi, chạm lưới, trượt, thở mệt. Khán giả, còi, nhạc vẫn của bóng rổ.
