@@ -6,7 +6,7 @@ extends Control
 signal requested(action: NetMatchLobby.Action, value: String, target: int)
 signal back_requested
 signal friends_requested
-## The other player is away: play the computer until they are back (PX-26).
+## The other player is away (PX-26) or nobody has come yet (PX-28): play the computer until they are here.
 signal wait_game_requested
 
 const A = NetMatchLobby.Action
@@ -225,7 +225,7 @@ func _lobby_action(row: Control) -> void:
 	var host := int(state.seat) == 0
 	var full: bool = state.names.size() == 2
 	var ready := bool(state.ready[state.seat])
-	if _other_away():
+	if _other_away() or not full:
 		_button(row, "Chơi với máy trong lúc chờ", wait_game_requested.emit, true)
 		return
 	if state.local or not host:

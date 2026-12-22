@@ -51,6 +51,7 @@ func run_tests() -> void:
 	await _sport(NetMatchLobby.PP, table, PingpongScoreGame.PLACES.areas[table].get_center(), FLOOR, shell.minigames.pingpong)
 	await _host_away(table)
 	await _guest_waits(table)
+	await _host_plays_on(table)
 	await _link_gone(table)
 	check_eq(server.accounts.rating(owner, NetMatchLobby.BASKETBALL, 1200), 1200, "Private basketball never affects Elo")
 	check_eq(server.accounts.best_rating(owner), 1223, "Highest rating includes new sports")
@@ -329,6 +330,37 @@ func _guest_waits(court: StringName) -> void:
 	wire.request(A.LEAVE)
 	check(await _wait(func() -> bool: return shell.minigames.pingpong.screen is VersusResult), "to the end")
 	shell.minigames.pingpong.close()
+	await ticks(5)
+
+
+## PX-28: a host nobody has come to yet plays the computer; what changes at the empty table leaves that game alone, and
+## a guest who comes ends it with a word and no loss.
+func _host_plays_on(court: StringName) -> void:
+	registry._limit.forget(owner)
+	controller.open(NetMatchLobby.PP, court)
+	controller.screen.requested.emit(A.CREATE, String(court), 0)
+	check(await _wait(func() -> bool: return not _state().is_empty()), "A table with nobody at it yet")
+	var t := registry.match_of(shell.net.api.get_unique_id())
+	var said := record(controller.notice)
+	_press("Chơi với máy trong lúc chờ")
+	check(await _wait(func() -> bool: return shell.minigames.pingpong.screen is PingpongScreen), "The host plays the computer while waiting")
+	check(said.any(func(entry: Array) -> bool: return entry[0] == MatchLobbyWiring.MEANWHILE), "and reads that the room stays open")
+	registry._lobby(t)
+	await ticks(10)
+	check(shell.minigames.pingpong.screen is PingpongScreen and controller.screen == null, "News of the empty table does not end the game")
+	var finished := record(shell.minigames.pingpong.match_finished)
+	var peer: int = rival.net.api.get_unique_id()
+	registry._limit.forget(server.login.account_of(peer))
+	_wire(rival).request(A.JOIN, t.code)
+	check(await _wait(func() -> bool: return _state().get("names", []).size() == 2), "A guest comes: the page is back with both")
+	check(shell.minigames.pingpong.screen == null and finished.is_empty(), "The game against the computer ends without a result")
+	check(said.any(func(entry: Array) -> bool: return entry[0] == MatchLobbyWiring.ARRIVED % "Quang Minh"), "and the host reads why (%s)" % [said])
+	check(_state().ready[1] and t.round_id == 0, "The match waits for the host's Bắt đầu")
+	registry._limit.forget(owner)
+	_press("Rời phòng")
+	check(await _wait(func() -> bool: return registry._tables.is_empty() and controller.screen == null), "The table is closed again")
+	if shell.minigames.pingpong.is_open():
+		shell.minigames.pingpong.close()
 	await ticks(5)
 
 

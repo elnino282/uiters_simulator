@@ -379,7 +379,8 @@ for pool or 30 seconds for the other sports. Finish, then have both players requ
 
 A table waits ten minutes for its guest (`ServerMatchLobbies.HOLD`), and so does its code. A player who hides the tab or
 loses the connection keeps the seat meanwhile: the other page says "Đang chờ … quay lại. Phòng vẫn giữ chỗ." and offers
-**Chơi với máy trong lúc chờ**, a game that ends when the other one is back. The match starts only with both there. On the
+**Chơi với máy trong lúc chờ**, a game that ends (no result, no loss) when the other one is back. A host nobody has come to
+yet has the same button (PX-28). The match starts only with both there. On the
 Web a tab hidden while such a table waits stays connected up to ten minutes (`NetClient.HIDDEN_HOLD_SECONDS`, polled every
 5 s) and its title calls: "● Gia Bình đang chờ bạn · UITERS". To check: create a table, switch to another tab for over a
 minute, let the guest open the link, and come back.

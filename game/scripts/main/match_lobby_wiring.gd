@@ -2,8 +2,8 @@ class_name MatchLobbyWiring
 extends RefCounted
 ## PD-115. One code box and invitation inbox for every sport. After seating,
 ## the selected game's start message takes control from this lobby.
-## The seat outlives the page (PX-26): while the other player is away this one may play the computer (`aside`), and a
-## player who dropped gets the seat back with the room. `_seat` is the state then; the page opens again as soon as the
+## The seat outlives the page (PX-26): while the other player is away, or nobody has come yet (PX-28), this one may play
+## the computer, and a player who dropped gets the seat back with the room. `_seat` is the state then; the page opens again as soon as the
 ## player is free, and when the other one is back the game against the computer ends for it.
 signal invitation(data: Dictionary)
 signal revoked(code: String)
@@ -11,7 +11,7 @@ signal notice(text: String)
 signal back_to_court(game: String, court: StringName)
 ## This player has a seat at the table of `code`: a link to it has done its work.
 signal seated(code: String)
-## The other player is away: a game against the computer at `court` meanwhile; and that game must end now.
+## The other player is away or still to come: a game against the computer at `court` meanwhile; and that game must end now.
 signal wait_game_requested(game: String, court: StringName)
 signal wait_game_over
 ## The shared link's table is gone; it was `host_name`'s.
@@ -20,6 +20,8 @@ signal host_gone(host_name: String, game: String)
 const A = NetMatchLobby.Action
 ## The hidden tab's title when the other player is there.
 const CALL_FORMAT := "● %s đang chờ bạn · UITERS"
+const MEANWHILE := "Phòng vẫn mở. Có người vào thì trận với máy dừng lại, không tính thua."
+const ARRIVED := "%s đã vào phòng. Trận với máy dừng ở đây, không tính thua."
 var screen: MatchLobby
 var settings: LocalSettings
 var _net: NetClient
@@ -155,6 +157,7 @@ func _play_meanwhile() -> void:
 	_remove()
 	_seat = data
 	_keep_tab(data)
+	notice.emit(MEANWHILE)
 	wait_game_requested.emit(game, StringName(str(data.court)))
 
 
@@ -233,7 +236,9 @@ func _take_seat(data: Dictionary) -> void:
 		screen.show_lobby(data)
 	else:
 		_seat = data
-		if data.names.size() < 2 or not data.away[1 - int(data.seat)]:
+		if data.names.size() == 2 and not data.away[1 - int(data.seat)]:
+			if _modes.current() == ModeController.Mode.MINIGAME:
+				notice.emit(ARRIVED % data.names[1 - int(data.seat)])
 			wait_game_over.emit()
 		_show_seat()
 	_keep_tab(data)
