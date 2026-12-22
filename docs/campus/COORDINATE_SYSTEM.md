@@ -39,7 +39,7 @@ rotation_2d = −rotationY + rotation                      (Three.js yaw → Nod
 
 | Property | Default | Meaning |
 |---|---|---|
-| `pixels_per_unit` | **256** | Godot px per scene unit. Chosen so the existing 13×14 px player is ≈1.3 m wide *if* a unit is ≈25 m. Not a survey value. |
+| `pixels_per_unit` | **256** | Godot px per scene unit. Chosen so the first 13×14 px player (now a 24×32 sprite with a 12×8 px foot box) is ≈1.3 m wide *if* a unit is ≈25 m. Not a survey value. |
 | `origin_mode` | `IMAGE_FRAME` | 2D origin = top-left of the Phase 01 image frame (`minX`, `minZ`). `CUSTOM` uses `custom_origin_xz`. |
 | `custom_origin_xz` | (0, 0) | World (x, z) used as origin in `CUSTOM` mode. |
 | `rotation_degrees` | 0 | Extra rotation after scaling. Keep 0 until north is verified. |

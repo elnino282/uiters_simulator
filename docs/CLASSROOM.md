@@ -66,7 +66,7 @@ Nguồn: UIT Tour 360 (tuyensinh.uit.edu.vn), cảnh "Phòng học CLC nhà C". 
   - dãy phải (phía cửa sổ) gồm 1 bàn 2 chỗ;
   - mỗi chỗ rộng 2 ô, mỗi hàng sâu 2 ô;
   - **6 hàng × 6 chỗ = 36 chỗ**.
-  - Phòng mạng tối đa 20 người, nên NPC bạn học lấp chỗ để lớp luôn trông đông (mục 8.2).
+  - Phòng mạng tối đa 20 người, nên NPC bạn học lấp chỗ khi có người ở Ghế nóng (mục 8.2).
 - **Khu sau** sâu 2 ô, để trống.
 - Máy chiếu treo trần ở giữa phòng, vẽ mờ bằng nét đứt. Khi chiếu thì có tia sáng hắt lên màn chiếu.
 - Sơ đồ (không đúng tỉ lệ ô, chỉ để thấy vị trí):
@@ -133,7 +133,7 @@ tỉ lệ của lớp chia lại cho hai ô còn, gợi ý của bạn giữ ngu
 
 ### 8.2 Sinh viên
 
-NPC ngồi vào các ghế còn trống để lớp có ít nhất 12 người. Gợi ý của NPC có thể sai.
+Khi có người ở Ghế nóng, NPC ngồi vào các ghế còn trống để lớp có ít nhất 12 người. Gợi ý của NPC có thể sai.
 
 ### 8.3 Giảng viên
 

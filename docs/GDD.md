@@ -8,7 +8,7 @@
 - Trụ cột trải nghiệm: (A) tụ họp, gặp gỡ · (B) minigame thi đua.
 - **Piano và bóng rổ chỉ là 2 minigame đầu tiên**; game sẽ có thêm minigame khác ở các địa điểm khác trong trường.
 - Mục tiêu nộp: **cuộc thi**, tiêu chí **ý tưởng + đồ họa**. Không đặt hạn ngày cho dự án.
-- Nền tảng: **Web, máy tính trước**; điện thoại để sau (xem 2b). Riêng Đối kháng bóng rổ có kế hoạch **APK Android** (xem 2c).
+- Nền tảng: **Web** trên máy tính và điện thoại, cùng **APK Android** (xem 2b).
 
 ## 2. Các quyết định (nháp)
 | # | Hạng mục | Quyết định |
@@ -21,13 +21,13 @@
 | 6 | Khám phá | Bảng tin và hội thoại với NPC chạy trên máy người chơi. Bấm **E** hoặc chạm **Ngồi** ở ghế ngoài sân, sảnh hay bàn tự học. Khi chơi trực tuyến, máy chủ xác nhận chỗ trống trong phòng và trên tầng hiện tại. Di chuyển để đứng dậy. |
 | 7 | Chat | Gõ tay + emote; bong bóng trên đầu + khung chat; lọc từ, giới hạn độ dài/tần suất; người chơi tự ẩn tin, chặn, báo cáo; nhắn riêng cho bạn bè (PD-086); chủ dự án khóa chat/khóa tài khoản bằng lệnh trên server (PD-084) |
 | 8 | Minigame: piano | **Piano nhịp điệu 4 phím** (`D F J K`), kiểu osu. Đàn đặt **ở tầng trệt tòa A, góc hộp gỗ phòng A116 và A118, cạnh sảnh chính** (vị trí thật, chủ dự án chỉ ngày 2026-11-17; vị trí trong tầng theo video đi bộ, PD-092). Nhạc **cổ điển phạm vi công cộng**: Ode an die Freude, Canon in D, Für Elise, cùng bài "Khát Vọng 20" của UIT ([PIANO.md](PIANO.md)); thêm bài sau |
-| 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11) và **sân đối diện sân cầu lông** (09/12). Hai chế độ: **Ném bóng** – **kéo lên phía rổ rồi thả để ném** (nhấn vào bóng, kéo về phía rổ, thả; kéo càng xa lực càng mạnh; câu hướng dẫn duy nhất trên mọi màn là "Kéo lên phía rổ · thả để ném", chốt 24/11; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
+| 9 | Minigame: bóng rổ | Ở **2 sân bóng rổ phía sau Tòa C** (chủ dự án xác nhận 15/11) và **sân đối diện sân cầu lông** (09/12). Hai chế độ: **Ném bóng** – **vuốt về phía rổ rồi thả để ném** (nhấn vào bóng, kéo về phía rổ, thả; kéo càng xa lực càng mạnh; câu hướng dẫn: menu sân ghi "Kéo lên phía rổ · thả để ném", trong lượt ghi "Vuốt về phía rổ"; quỹ đạo dự đoán nửa đầu; lượt 60 giây). **Đối kháng** – xem 2c |
 | 10 | Bảng xếp hạng | **Chung toàn server, lưu lâu dài**, **riêng cho từng minigame** (Đối kháng dùng **Elo**). **Chỉ xuất hiện ở minigame**: ô kỷ lục trong màn chơi, bảng ở menu minigame và màn kết quả; bảng đặt trong thế giới cạnh chỗ chơi là dự kiến, chưa làm. **Không** đặt ở màn chọn phòng, **không** có tab Xếp hạng trong menu |
 | 11 | Xem người khác chơi | Người đứng gần thấy/nghe người đang chơi (server phát sự kiện phím / cú ném) |
 | 12 | UI | **v2: bố cục kiểu Stardew + tông màu sổ tay gỗ cũ** (`ui-style-decisions.md`), **khung gỗ pixel nhiều lớp**, font **Uiters Pixel** (font tự làm) cho chữ hiển thị, **Be Vietnam Pro** cho chữ thân và chữ UI (PD-072; xem 6a). Tông gỗ cam kiểu Stardew và bộ Handjet/VT323 đã thử và **bỏ** |
-| 13 | HUD trên phải | Cụm đồng hồ **giờ thật VN** (thứ, ngày, giờ, buổi + icon) – ánh sáng map đổi theo buổi thật; dưới là **% khám phá trường**; trong nhà thêm dòng tên tòa và tầng ("Tòa C tầng 2"). Chưa có tiền tệ |
+| 13 | HUD trên phải | Cụm đồng hồ **giờ thật VN** (thứ, ngày, giờ, buổi + icon); ánh sáng map đổi theo buổi thật chưa làm (Cài đặt để khóa, "Sắp có"); dưới là **% khám phá trường**; trong nhà thêm dòng tên tòa và tầng ("Tòa C tầng 2"). Chưa có tiền tệ |
 | 14 | Menu | **Một bảng có tab** (Esc; phím I mở thẳng Tủ đồ, M mở thẳng Bản đồ; khi menu mở, phím 1–6 nhảy thẳng tới tab): **Thẻ SV · Tủ đồ · Bản đồ · Bạn bè · Sổ tay · Cài đặt**. Không có tab Xếp hạng |
-| 15 | Chân dung | Người chơi: **tự động** – cắt đầu 16×16 của sprite, phóng ×4 = 64×64; sau này vẽ tay dần. NPC: chưa làm ở bản đầu |
+| 15 | Chân dung | Người chơi: **tự động**, cắt từ paperdoll đang mặc (thẻ SV phóng ×3). NPC: chân dung 48×48 vẽ riêng, có biểu cảm, hiện trong hộp thoại |
 | 16 | Emoji, Nói nhanh, Biểu cảm | Ba hành động tách nhau: emoji chèn vào tin đang soạn (bộ nhỏ, font Twemoji có màu); Nói nhanh gửi ngay một trong bốn câu "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" (từ ngăn Nói nhanh của khung chat, tới nơi gửi đã chọn; HUD không có thanh riêng); biểu cảm duy nhất là vỗ tay sau bài đàn (icon trên đầu, không âm thanh, không điểm, tắt được) (chủ dự án, 07/12; [art/UI_STYLE.md](art/UI_STYLE.md) "HUD trong phòng") |
 | 17 | Kết quả minigame | Mỗi minigame có màn kết quả: điểm/hạng, thống kê, kỷ lục mới, tiến độ mở khóa phụ kiện, nút Chơi lại / Rời; bên phải là BXH của minigame đó (tab Tuần này / Mọi lúc, dòng của mình được tô sáng) |
 | 18 | Nhiệm vụ đầu | **"Trở thành Uiter"** – người mới vào trường nhận đồ UIT ở **tòa A**, nhân vật thay đổi ngay khi nhận; nhận thẻ SV là **đeo luôn dây thẻ** (xem 2a) |
@@ -54,10 +54,9 @@
 - Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện. Áo polo UIT mặc ngay khi nhận; áo và mũ hiện trong hộp **Nhận vật phẩm** có nút **Mặc ngay** (đội mũ luôn).
 - (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
-### 2b. Laptop + điện thoại chơi chung (hướng đề xuất)
-- Khả thi: chung server, chung tài khoản UIT → nhân vật, đồ, điểm đi theo người; người laptop và điện thoại gặp nhau trong cùng phòng.
-- Khác biệt cần xử lý: điều khiển cảm ứng (cần gạt ảo, nút chạm; piano 4 làn chạm), UI chữ/nút to hơn, BXH công bằng giữa bàn phím và cảm ứng (tách bảng hoặc gắn icon 💻/📱), một tài khoản vào 2 máy → máy sau đẩy máy trước ra.
-- Lộ trình: (1) bây giờ làm laptop, lưu mọi thứ theo tài khoản + UI co giãn; (2) điện thoại mở bản web qua trình duyệt; (3) app Android (APK) khi cần; iPhone để cuối.
+### 2b. Laptop + điện thoại chơi chung
+- Đã có: chung server, chung tài khoản Google → nhân vật, đồ, điểm đi theo người; người laptop và điện thoại gặp nhau trong cùng phòng. Điện thoại chơi bằng trình duyệt hoặc **APK Android** ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), có cần gạt ảo, nút chạm và giao diện cảm ứng riêng (PD-068).
+- Còn mở: BXH công bằng giữa bàn phím và cảm ứng (tách bảng hoặc gắn icon 💻/📱). App iPhone để cuối.
 
 ### Đấu online 1v1 (PD-115)
 
@@ -76,8 +75,8 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - Ném: giữ rồi thả J theo thanh lực trên đầu. Chế độ Ném bóng vẫn kéo chuột. Hai chế độ dùng chung lõi `BallSim` / `ShotSolver`.
 - Phím PC: A/D chạy, W (↑, Space, L) nhảy và chặn, J ném (chạm nhanh là giả ném), K cướp, Shift lướt, I siêu ném. Cầm bóng nhảy sát rổ đối phương là úp rổ. Là action riêng `bb_*`, chỉ chạy trong mode `MINIGAME` (PD-046).
 - Nhân vật mặc look của người chơi (da, tóc), áo theo đội Đỏ / Xanh lá. Chi tiết: [BASKETBALL.md](BASKETBALL.md) mục 4.
-- Sân: 2 sân sau Tòa C. Ném bóng mỗi rổ 1 người; Đối kháng chiếm cả sân, mỗi sân 1 trận một lúc trong mỗi phòng.
-- BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Điều khiển cảm ứng đã có trên Web di động (PD-068); bản Android **APK** chưa làm.
+- Sân: 3 sân (2 sân sau Tòa C, 1 sân đối diện sân cầu lông). Ném bóng mỗi rổ 1 người; Đối kháng chiếm cả sân, mỗi sân 1 trận một lúc trong mỗi phòng.
+- BXH: **Elo** (Đấu NPC không đổi Elo). Không đặt NPC luyện tập ở sân. Điều khiển cảm ứng có trên Web di động và bản Android (PD-068).
 
 ### 2d. Thử thách ngày (24/11, PD-070)
 - **Mỗi ngày 3 thử thách**, giống nhau cho mọi người chơi, đổi lúc 00:00 giờ Việt Nam. Ba thử thách thuộc ba trò khác nhau, lấy từ một danh sách (`data/daily/daily_challenges.tres`, hiện có 11 thử thách của 5 trò: Ném bóng, Piano, đấu máy bóng rổ, đấu máy bóng đá, Lớp học). Cầu lông và đối kháng online chưa có thử thách.
@@ -96,13 +95,13 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - **Khắc chế:** đối thủ đứng sâu thì bỏ nhỏ, lên lưới thì đánh sâu ra sau, cầu cao ngắn thì smash, đỡ smash phải chạm Perfect, đối thủ vừa trượt thì đánh vào khoảng trống.
 - **Trên campus (27/11):** hai bãi sân cầu lông ở phía tây (chủ dự án chỉ vị trí, chưa khảo sát), bấm E để vào: Kiểu đấu → độ khó → Cách chơi → trận → kết quả; người mới có Tập trả cầu (hai quả, không tính điểm). Kết quả lưu lên server khi online (`badminton_npc`), không tính Elo; sao và rally dài nhất lưu trên máy. Art và tiếng cầu lông ở mức bản nháp, chờ duyệt. Chi tiết và số liệu: [BADMINTON.md](BADMINTON.md).
 - **Online 1v1 (PD-101, PD-115)** có giao hữu và xếp hạng. Máy chủ giữ ghế 30 giây khi mất mạng. Rời trận là thua. Trận lưu thành công có ĐRL.
-- **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, HUD cảm ứng, Học chơi từng bài; với online còn thiếu xem trận.
+- **Còn mở:** khảo sát vị trí và số sân, duyệt và chỉnh tay art, thử thách ngày, Học chơi từng bài; với online còn thiếu xem trận.
 
 ### 2f. ĐRL & năm học (G12, PD-075…077; chi tiết [PROGRESSION.md](PROGRESSION.md))
 - **Điểm rèn luyện (ĐRL)** là tiền tệ duy nhất: chỉ tăng, server tính. Nguồn: nhiệm vụ đầu, tem địa điểm, lượt minigame (trần 20/ngày), thử thách ngày, buổi Lớp học (2 buổi/ngày), điểm danh ở cổng, quay lại sau ≥ 3 ngày; chơi cùng bạn +20%.
 - **Năm học:** mỗi năm 200 ĐRL (Năm 2 = 200 … Tốt nghiệp = 800). Huy hiệu số năm trước tên trên bảng tên; tốt nghiệp thì có pháo giấy và thông báo toàn server.
 - **Phần thưởng chỉ để trang trí** theo mốc (áo CLB, áo Đoàn, Mùa hè xanh, thẻ thực tập, áo cử nhân…) và danh hiệu ("Qua môn", "Sinh viên 5 tốt", "Đạt chuẩn đầu ra ngoại ngữ"). Không ảnh hưởng BXH, Elo hay minigame nào.
-- **Thẻ SV giống thẻ thật** (MSSV từ email `@gm.uit.edu.vn`, hoặc ngẫu nhiên cho người ngoài UIT; Khoá từ MSSV) và **Tủ đồ** 7 slot (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu) theo Figma 25/26.
+- **Thẻ SV giống thẻ thật** (MSSV từ email `@gm.uit.edu.vn`, hoặc ngẫu nhiên cho người ngoài UIT; Khoá từ MSSV) và **Tủ đồ** 10 mục (Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc).
 - **Sự kiện theo mùa** bằng dữ liệu; Giáng sinh 15–31/12/2026 làm trước.
 
 ## 3. Kỹ thuật
@@ -114,7 +113,7 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
     ĐRL, năm học và phiên đăng nhập. Bảng và schema hiện tại: [ARCHITECTURE.md](ARCHITECTURE.md).
   - Nâng lên Postgres khi cần.
 - **Deploy:** VPS + Docker Compose + Caddy, ra internet qua Cloudflare Tunnel tại `uiters.vinci-048.tech` ([DEPLOYMENT.md](DEPLOYMENT.md)).
-- **Kiến trúc client:** shell `game.tscn` giữ `GameplayRoot`, HUD và `LevelHost` (PD-018); campus và nội thất tòa A là level. Không thêm autoload. Hệ thống tương tác, thoại, nhiệm vụ, `ModeController` dùng lại từ code cũ. Mỗi minigame là một module riêng (scene + script + dữ liệu) để dễ thêm minigame mới.
+- **Kiến trúc client:** shell `game.tscn` giữ `GameplayRoot`, HUD và `LevelHost` (PD-018); campus và nội thất Tòa A, B, C là level. Không thêm autoload. Hệ thống tương tác, thoại, nhiệm vụ, `ModeController` dùng lại từ code cũ. Mỗi minigame là một module riêng (scene + script + dữ liệu) để dễ thêm minigame mới.
 
 ## 4. Piano – beatmap tự sinh
 - Tool Python ngoài game: **MIDI → JSON beatmap** (`mido`): gán nốt vào 4 làn đi theo giai điệu, lọc mật độ + gộp hợp âm → Dễ / Thường / Khó.
@@ -127,27 +126,26 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 - **Kích thước:** ô sprite 24×32 (paperdoll v03, PD-078). Thân nhân vật vẫn rộng khoảng 16 px; phần đệm hai bên là
   chỗ cho tay vung, balo và đồ cầm. Hitbox vật lý là dải 12×8 ở chân (từ −1 tới +7 dưới gốc), ô map 16×16.
 - **Hướng:** vẽ 4 hướng (xuống, lên, ngang; lật ngang), di chuyển 8 hướng.
-- **Hoạt ảnh:** đứng 2 khung, đi 4 khung, ngồi 1 khung. Sheet v03: 12×4 ô 24×32 (PD-078). Minigame đối kháng dùng athlete nhìn ngang riêng (64×96, mặc look của người chơi).
+- **Hoạt ảnh:** đứng 2 khung và 1 khung chớp mắt, đi 6 khung, ngồi, giơ tay và nâng vật phẩm mỗi thứ 1 khung. Sheet v03: 12×4 ô 24×32 (PD-078). Minigame đối kháng dùng athlete nhìn ngang riêng (64×96, mặc look của người chơi).
 - **Paperdoll:** thân → quần → áo → **dây đeo thẻ** → tóc → phụ kiện; đổi màu bằng shader palette swap.
 - **Áo đồng phục UIT:** polo trắng, cổ và viền tay áo xanh dương, logo UIT ở ngực trái (ở 16px thể hiện bằng 1 chấm xanh). **Không chọn được lúc tạo nhân vật** – nhận qua nhiệm vụ đầu, nằm trong Tủ đồ.
 - **Dây đeo thẻ:** lớp riêng vài pixel (dây quanh cổ + thẻ SV nhỏ trước ngực), vẽ đủ 4 hướng và mọi khung hoạt ảnh, phải nổi trên mọi màu áo; **luôn hiện từ khi nhận thẻ SV** (thẻ và dây là một vật phẩm).
 - **Mức 2 (làm trước):**
   - 3 màu da · 6 kiểu tóc × 6 màu · 3 kiểu áo khi tạo nhân vật (thun, sơ mi, hoodie) + polo UIT nhận qua nhiệm vụ · 2 kiểu quần
-  - Huy hiệu ngành trên áo và thẻ (9 ngành)
+  - Huy hiệu ngành trên áo và thẻ (12 ngành)
   - Dây đeo thẻ (nhận cùng thẻ SV)
   - 3 phụ kiện mở khóa: tai nghe (piano hạng A+), băng đô (20 quả bóng rổ), mũ tân sinh viên (hoàn thành nhiệm vụ "Trở thành Uiter")
 - **Mức 3 (sau):** cửa hàng, thú cưng. Balo UIT, mũ bảo hiểm, áo khoa đã chuyển lên **đồ Năm 1** và đồ theo mùa thuộc G12 ([PROGRESSION.md](PROGRESSION.md) §2.3, §2.7).
-- **Slot trang phục (G12d, PD-076):** Mũ (gộp mũ tân SV, băng đô, tai nghe và đồ mới) · Áo (áo cử nhân là đồ cả bộ) · Quần · Balo · Cầm tay · Thẻ (thẻ SV hoặc thẻ thực tập) · Danh hiệu. Tóc, màu tóc, da không đổi sau khi tạo nhân vật.
+- **Slot trang phục (G12d, PD-076):** Mũ (gộp mũ tân SV, băng đô, tai nghe và đồ mới) · Áo (áo cử nhân là đồ cả bộ) · Quần · Balo · Cầm tay · Thẻ (thẻ SV hoặc thẻ thực tập) · Danh hiệu. Tủ đồ đổi thêm được Kính, Tóc và Màu tóc (PD-078); màu da giữ như lúc tạo nhân vật.
 - **Art G12 (28/11):** balo UIT (navy, viền đỏ/vàng), mũ bảo hiểm UIT và các món theo mốc vẽ bằng code, trạng thái review.
 - **Quy trình art:** Claude thiết kế (theo ảnh/mô tả) bằng script sinh sprite → PNG mỗi lớp → người dùng mở Pixelorama duyệt / chỉnh.
-- **Trạng thái (16/11, G4):** đã có **v02** vẽ bằng code (`game/art_source/char_paperdoll_v02/make_paperdoll.py`), chủ dự án duyệt: đủ mức 2 ở trên + dây đeo thẻ, nét sinh viên châu Á (mắt hẹp, tóc mái, tóc đen là chính), ramp 4 sắc, nhún người khi đi; màn Tạo nhân vật (Figma 56:85) lưu `avatar_json` trên server. Phụ kiện mới chỉ là dòng khóa, chưa có art.
-- **Trạng thái cũ (15/11):** đã có **v1 nháp**: thân gốc + tóc ngắn + polo UIT + quần jeans, script `make_paperdoll.py` (bản sao cục bộ, không commit: `ref/uiters_online_handoff/paperdoll_v1/`). Cần tinh chỉnh: dáng nghiêng còn mảnh, frame ngồi, chưa có nhún người khi đi.
+- **Trạng thái:** bộ đang dùng là `char_paperdoll_v03` (PD-078), vẽ bằng code (`game/art_source/char_paperdoll_v03/make_paperdoll_v03.py`), chủ dự án đã duyệt: nét sinh viên châu Á (mắt hẹp, tóc mái, tóc đen là chính), ramp 4 sắc, nhún người khi đi. Màn Tạo nhân vật (Figma 56:85) và Tủ đồ lưu `avatar_json` trên server.
 
 ## 6. Luồng màn hình
 Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Online – UI v2" (bản cũ đã xóa), 10 màn 1280×720, tất cả dùng khung gỗ pixel. Node ID của từng màn: [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.
 
-1. **Vào game:** logo "UITERS", nền cổng UIT + mây; bảng gỗ: đăng nhập Google UIT / vào với tư cách khách (**nút khách ẩn ở bản đầu** – chế độ khách hoãn); góc dưới: phiên bản, Cài đặt.
-2. **Tạo nhân vật** (đã duyệt: khá ổn): Xem trước (sprite, xoay, Ngẫu nhiên) · Tùy biến (kiểu tóc, màu tóc, màu da, áo, quần, phụ kiện khóa) · Thẻ SV (chân dung tự động, tên hiển thị, ngành, Tiếp tục). **Cần sửa:** bỏ polo UIT khỏi lựa chọn áo (nhận qua nhiệm vụ).
+1. **Vào game:** logo "UITERS", nền cổng UIT + mây; bảng gỗ: đăng nhập Google / vào với tư cách khách (**nút khách ẩn ở bản đầu** – chế độ khách hoãn); góc dưới: phiên bản, Cài đặt.
+2. **Tạo nhân vật** (đã duyệt: khá ổn): Xem trước (sprite, xoay, Ngẫu nhiên) · Tùy biến (kiểu tóc, màu tóc, màu da, áo, quần, phụ kiện khóa) · Thẻ SV (chân dung tự động, tên hiển thị, ngành, Tiếp tục). Polo UIT không nằm trong lựa chọn áo (nhận qua nhiệm vụ).
 3. **Chọn phòng:** 3 thẻ – Phòng UIT chung (sĩ số, ai đang ở đây) · Nhập mã 6 ký tự · Tạo phòng riêng (Riêng tư/Công khai); dưới là **phòng bạn bè đang mở** (tên phòng, ai trong đó, sĩ số, Vào). Không có BXH.
 4. **HUD:** trên trái = phòng + mã + Sao chép mã; trên phải = đồng hồ giờ thật + buổi + % khám phá; dưới trái = chat (có ngăn Nói nhanh với 4 câu có sẵn); dưới phải = M Bản đồ, Esc Menu; tên trên đầu, bong bóng chat; gợi ý [E] Chơi đàn piano. Bảng BXH piano đặt trong thế giới cạnh đàn: dự kiến (hiện BXH nằm trong menu đàn và màn kết quả).
 5. **Piano:** trái = bài, độ khó, tiến độ, độ trễ; giữa = khung đàn 4 làn, vạch đỏ, làn đang bấm sáng, PERFECT, phím; phải = điểm, combo, Perfect/Good/Miss, người đang xem; Esc tạm dừng.
@@ -155,7 +153,7 @@ Figma: https://www.figma.com/design/x5P1rmDvcDGn8Jp3A7Yxiz – khung "Uiters Onl
 7. **Bóng rổ:** nhìn từ sau lưng về phía rổ; bóng trong tay, vòng lực quanh bóng ("Lực 78%"), đường kéo nét đứt tới con trỏ, quỹ đạo dự đoán (nửa đầu); trái = thời gian, vào rổ, liên tiếp, điểm; phải = kỷ lục; dưới = hướng dẫn kéo-thả.
 8. **Kết quả bóng rổ:** "Hết giờ!"; số quả vào/ném, điểm, tỉ lệ, chuỗi dài nhất, thưởng liên tiếp, bóng sạch; tiến độ mở khóa Băng đô; Chơi lại / Rời sân; phải = BXH bóng rổ.
 9. **Bản đồ (M):** tab Bản đồ của menu; bản đồ trường (tòa, cổng, điểm minigame, vị trí mình + bạn bè) – bố cục minh họa, khi làm thật dùng bản đồ UIT; phải = % khám phá tổng và từng khu, bạn bè đang ở đâu, Đặt điểm hẹn.
-10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật, cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh, giảm chuyển động cho mọi môn), tài khoản (Đổi phòng, đăng xuất hỏi lại một lần); đổi là lưu ngay, Khôi phục mặc định.
+10. **Cài đặt:** âm thanh (nhạc nền, hiệu ứng, đàn piano), hiển thị (toàn màn hình, ánh sáng theo giờ thật đang khóa "Sắp có", cỡ chữ), điều khiển (xem phím), minigame (độ trễ + Hiệu chỉnh, giảm chuyển động cho mọi môn), tài khoản (Đổi phòng, đăng xuất hỏi lại một lần); đổi là lưu ngay, Khôi phục mặc định.
 
 ### 6b. Đối kháng bóng rổ (màn 11–19, 15/11)
 Section "Đối kháng bóng rổ (11–19)" cùng file, flow prototype "Đối kháng bóng rổ": 11 Chọn trò ở sân · 12 Chọn kiểu đấu · 13 Chọn độ khó · 14 Phòng chờ trận · 15 Cách chơi (PC hoặc Android, theo máy đang dùng) · 16 HUD PC · 17 HUD Android · 18 Tạm dừng · 19 Kết quả + Elo. Chi tiết ở [BASKETBALL.md](BASKETBALL.md); node ID ở [art/UI_STYLE.md](art/UI_STYLE.md) mục 13.

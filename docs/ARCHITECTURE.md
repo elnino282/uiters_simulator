@@ -22,7 +22,8 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   asks the viewport for its size, never assumes 640x360. Textures default
   to nearest filtering and 2D transforms snap to pixels.
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
-  on a dedicated server and the standalone playtest scenes `scenes/minigames/{head_football,badminton}/prototype.tscn`.
+  on a dedicated server and the standalone playtest scenes
+  `scenes/minigames/{head_football,badminton,pool,pingpong}/prototype.tscn`.
 - **Folders.** Code, scenes and data follow `game/{scenes,scripts,data}/<domain>/`. Runtime art is in `game/assets/`;
   art sources and references in `game/art_source/` and `game/references/` (both `.gdignore`). Tests are in
   `game/tests/` (harness in `game/tests/support/`).
@@ -47,7 +48,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `android/publish.sh` publishes a release build as a GitHub Release). Both Android presets carry the app's
   `version/code` and `version/name`. Web and Android presets exclude
   `tests/`, `scenes/tests/`, `addons/godot-sqlite/`, the competitive classroom question bank (with its answers) and the server-only
-  scripts no client script needs (`server_main.tscn`, `NetServer`, `ModerationCli`, `HttpCallbackServer` and fifteen
+  scripts no client script needs (`server_main.tscn`, `NetServer`, `ModerationCli`, `HttpCallbackServer` and seventeen
   `server_*.gd`; SEC-M5). `ServerScores`, `ServerMatches`, `AccountStore` and what they load stay, because client
   scripts read their enums and constants; `tests/test_export_presets.py` checks the list. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
   the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, the Android USB debug APK build and the
@@ -83,7 +84,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
 objective pointer and interact hints; nothing references `PauseMenu`) and creates the feature helpers (`RefCounted`, one
 per feature, each connected to the nodes it needs): `MinigamesWiring` (which makes the seven minigame wirings, section 6),
 `MenuWiring`, `MenuPages`, `ChatWiring`, `MeetWiring`, `FriendsWiring`, `ConnectionWiring`,
-`DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
+`DailyWiring`, `PlayerCardWiring`, `DrlWiring`, `SessionWiring`, `DiscordWiring`, `OnlineScreensWiring`, `WardrobeWiring` and
 `ShellHudWiring` (`scripts/main/` and `scripts/minigames/<game>/`). `OnlineScreensWiring` runs the login and room
 screens (auth_info, a refused login, a stopped resume, join and create with the display name it keeps), Đăng xuất,
 Đổi phòng and Cài đặt over the login and room screens (`MenuWiring.open_over_screens`, alone: no tab bar, no mode, no account buttons). A login, a
@@ -737,9 +738,10 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   shared mode menu with Đá ngay and Thử một cú sút. "Giảm chuyển động (mọi môn)"
   (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball, pool, table tennis) or a
   shootout round starts, and by the classroom. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
-  not send `NOTIFICATION_APPLICATION_FOCUS_OUT`.
-  Tests: `head_football_test`, `football_ai_test`, `football_balance_test`, `football_versus_test`,
-  `football_tutorial_test`, `football_touch_test`.
+  not send `NOTIFICATION_APPLICATION_FOCUS_OUT`. The rules against mashing (recovery after a kick, tired hops, the
+  varied serve) and against jams live in the core, so a scripted, a computer and a later remote seat meet the same ones.
+  Tests: `head_football_test`, `football_fair_play_test`, `football_ai_test`, `football_balance_test`,
+  `football_versus_test`, `football_tutorial_test`, `football_touch_test`.
 - **Badminton** ([BADMINTON.md](BADMINTON.md), PD-074). `BadmintonMatch`, `BadmintonFlight`, `BadmintonPlayer`,
   `BadmintonAI`; the playtest scene `BadmintonScreen` and its campus subclass `BadmintonVersusScreen` (plus
   `BadmintonTouchHud` on touch screens). `BadmintonFlight` slows the shuttle by quadratic drag. Within a tick
@@ -1025,7 +1027,7 @@ none). `ClassroomAudio` (a child of `ClassroomScreen`) plays the last-seconds ti
 cues; `MillionaireAudioController` (its sibling, PD-112) follows the snapshots: two cross-fading bed players on the Music
 bus (Stream playback) and one sting player on the SFX bus, and while its `in_turn()` holds the shell reports a scored
 match so the campus music is silent. `GameFeel` plays its tap, chime, jingle and soft loss sound (`assets/audio/shared/`) on the SFX bus.
-Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,cl,gf}_sfx.py`, `make_cl_music.py` and `make_piano_samples.py` (pool's
+Sound streams are synthesised by `tools/audio/make_{ui,bb,bd,pl,pp,cl,gf}_sfx.py`, `make_cl_music.py` and `make_piano_samples.py` (pool's
 table sounds are cut by `make_pl_sfx.py` from the CC0 recordings of `art_source/pool_sfx_papapley_v01`)
 into `assets/audio/` (CI checks they are current). Per-game sound sets are data (`versus_sounds.tres`,
 `football_sounds.tres`, `badminton_sounds.tres`); the piano plays through `PianoVoices`. Pool has its own player,

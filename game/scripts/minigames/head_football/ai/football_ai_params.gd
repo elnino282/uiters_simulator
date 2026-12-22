@@ -24,6 +24,8 @@ enum Prediction { NONE, LANDING, INTERCEPT }
 @export_range(0.0, 1.0) var header_aggression: float = 0.85
 ## Chance per thought it falls back to guard its goal when the ball heads that way.
 @export_range(0.0, 1.0) var defense_priority: float = 0.85
+## Chance per thought it holds a covering position goal-side of a ball the rival gets to first, instead of running in.
+@export_range(0.0, 1.0) var cover_chance: float = 0.85
 ## Ticks it stands still after each kick.
 @export var recover_ticks: int = 15
 ## Chance it spends its one Super on a ball set up at its feet (when Super is on).

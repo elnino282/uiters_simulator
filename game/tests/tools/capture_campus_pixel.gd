@@ -1,9 +1,9 @@
 extends SceneTree
-## Renders CampusPixelArt (full campus) to PNGs (needs a real renderer, not --headless):
+## Renders the main scene's whole campus (scenes/main/main.tscn) to PNGs (needs a real renderer, not --headless):
 ##   godot --path game --script res://tests/tools/capture_campus_pixel.gd -- --out ../docs/campus/full_pixel
-## Shots: whole campus (fit), 1x/2x crops at Gate A, Gate B and the central buildings, and the M map.
+## Shots: whole campus (fit), 1x/2x crops at Gate A, Gate B and the central buildings (capture_map_menu.gd takes the map).
 
-const SCENE: PackedScene = preload("res://scenes/campus/CampusPixelArt.tscn")
+const SCENE: PackedScene = preload("res://scenes/main/main.tscn")
 
 
 func _initialize() -> void:
@@ -58,19 +58,4 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		var img := vp.get_texture().get_image()
 		print("%s (%dx%d) %s" % [shot.file, img.get_width(), img.get_height(), error_string(img.save_png(out_dir.path_join(shot.file)))])
-	# The M map, rendered in its own 640x360 viewport.
-	var map_vp := SubViewport.new()
-	map_vp.size = Vector2i(640, 360)
-	map_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(map_vp)
-	var map_script: Script = load("res://scripts/campus/campus_pixel_map.gd")
-	var map := Control.new()
-	map.set_script(map_script)
-	map.size = Vector2(640, 360)
-	map_vp.add_child(map)
-	map.configure(area, player)
-	for i in 4:
-		await process_frame
-	await RenderingServer.frame_post_draw
-	print("campus_map.png %s" % error_string(map_vp.get_texture().get_image().save_png(out_dir.path_join("campus_map.png"))))
 	quit(0)

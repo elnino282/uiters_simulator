@@ -125,7 +125,7 @@ bước con. Mọi con số nằm trong `game/data/minigames/pingpong/match.tres
   không trung.
 - **Vợt:** tốc độ vợt đo trên bốn tick gần nhất (máy vẽ 30 hay 60 khung/giây đều ra cùng cú đánh). Độ lớn tăng nhanh
   giảm chậm để đỉnh của cú vung còn nguyên lúc chạm bóng; hướng là hướng vợt vừa đi, và chỉ phần tốc độ cũ theo hướng
-  đó được giữ, nên cú lấy đà hay cú di vợt ngang trước đó không lẫn vào. Vùng trúng là một elip 12 × 14 cm quanh tâm vợt, xét trên tia nhìn từ
+  đó được giữ, nên cú lấy đà hay cú di vợt ngang trước đó không lẫn vào. Vùng trúng là một elip nửa rộng 12 cm, nửa cao 14 cm quanh tâm vợt, xét trên tia nhìn từ
   mắt của ghế (`sight_height`, `sight_depth`, `hit_reach`).
 - **Cú đánh:** tốc độ tới của bóng = `stroke_swing` × tốc độ vung tới + `stroke_rebound` × tốc độ bóng dội lại, kẹp
   trong 2,5–8 m/s (giao bóng 2,4–3,7 m/s); hướng theo độ chéo của cú vung *như mắt của ghế nhìn thấy*
@@ -166,7 +166,7 @@ thẳng, nhanh); các nhóm còn lại cần khung trình duyệt hiển thị s
 | Vợt nghiêng theo hướng vung | Có | Có | Đã làm |
 | Camera | Ước lượng từ ảnh chụp | mắt (0; 1,05; 3,22), nhìn về (0; 0; 0,86), 42° | Ước lượng |
 | Xoáy: bóng cong, lệch khi nảy, chúi, nảy ngắn bao nhiêu | Chưa đo | Hệ số ở mục 4 | **Chưa đo**: xoáy hiện theo cơ học bóng bàn, chưa khớp số |
-| Vợt lệch bao xa vẫn trúng | Chưa đo | Elip 12 × 14 cm | Chưa đo |
+| Vợt lệch bao xa vẫn trúng | Chưa đo | Elip nửa rộng 12 cm, nửa cao 14 cm | Chưa đo |
 | Điểm thắng, số quả giao mỗi lượt | Chưa đo | 11 điểm, 2 quả | Chưa đo |
 | Độ dài loạt đánh với máy ở trận đầu và trận sau | Chưa đo | Mục 5 | Chưa đo |
 
