@@ -209,7 +209,8 @@ temporary `wss://` address without an account.
    ```
 
    `opening/logo.png` is the loading screen's logo (`deploy/deploy.sh` copies it too). Without it the page still
-   loads, with a plain progress bar.
+   loads, with a plain progress bar. The page also links `manifest.webmanifest` (a phone's "add to home screen"), which
+   only `deploy/build.sh` copies: a local build logs one 404 for it and works the same.
 
 4. Serve it over HTTP and open it with the server in the query:
 

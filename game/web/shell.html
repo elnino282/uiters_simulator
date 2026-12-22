@@ -3,7 +3,15 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>UITERS</title>
+		<title>UITERS SIMULATOR</title>
+		<meta name="description" content="UITERS SIMULATOR: game pixel art về đời sống sinh viên UIT. Gặp bạn bè trong trường, chat và chơi minigame ngay trên trình duyệt.">
+		<meta name="theme-color" content="#222034">
+		<!-- A phone can add the page to its home screen and open it without the browser's bars (manifest.webmanifest). -->
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="apple-mobile-web-app-title" content="UITERS">
+		<link rel="manifest" href="manifest.webmanifest">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -11,15 +19,30 @@ html, body, #canvas {
 	border: 0;
 }
 
+/* A phone's browser must not scroll, bounce or pull-to-refresh the page under the game. */
+html {
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
 body {
+	position: fixed;
+	inset: 0;
 	color: white;
 	background-color: black;
 	overflow: hidden;
+	overscroll-behavior: none;
 	touch-action: none;
 }
 
+/* A finger held on the game (the stick, a held button) is not a long press on a picture: no callout, no selection,
+   no grey flash. The page's own layers (Google's button, the rotate card, the outage screen) keep the defaults. */
 #canvas {
 	display: block;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
 }
 
 #canvas:focus {
@@ -107,8 +130,7 @@ body {
 	padding: 20px;
 	box-sizing: border-box;
 	text-align: center;
-	font-family: monospace;
-	image-rendering: pixelated;
+	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 #uiters-rotate .card {
@@ -138,6 +160,27 @@ body {
 	font-size: 14px;
 	line-height: 1.45;
 	color: #3f3f55;
+}
+
+/* Shown by window.uitersScreen where the browser can go fullscreen: it also turns the page, so a phone with its
+   rotation locked is not stuck on this card. */
+#uiters-rotate-fullscreen {
+	display: none;
+	margin-top: 14px;
+	min-height: 44px;
+	padding: 0 18px;
+	border: 2px solid #222034;
+	background-color: #e5ac69;
+	color: #222034;
+	font: inherit;
+	font-size: 15px;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+#uiters-rotate-locked {
+	display: none;
+	margin-top: 10px;
 }
 
 @media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 720px) and (hover: none) {
@@ -186,6 +229,8 @@ body {
 				</svg>
 				<h2>Xoay ngang điện thoại</h2>
 				<p>Xoay ngang điện thoại để chơi.</p>
+				<button id="uiters-rotate-fullscreen" type="button">Chơi toàn màn hình</button>
+				<p id="uiters-rotate-locked">Máy không xoay? Tắt khóa xoay màn hình trong Trung tâm điều khiển.</p>
 			</div>
 		</div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
@@ -458,6 +503,139 @@ window.uitersGoogle = (function () {
 		},
 	};
 })();
+
+// The screen of a phone or a tablet. The engine's own fullscreen takes the canvas alone, which would hide Google's
+// button and the rotate card (they are page elements), so the whole page goes fullscreen here and turns to landscape
+// where the browser can (Android: a phone with its rotation locked turns too). An iPhone's Safari has no fullscreen for
+// a page; there the game loses the browser's bars when it is added to the home screen (manifest.webmanifest).
+window.uitersScreen = (function () {
+	// 'off' under this key stops the page from entering fullscreen by itself.
+	const AUTO_KEY = 'uiters.fullscreen';
+	const ua = navigator.userAgent;
+	// An iPad's Safari says it is a Mac; it is the only "Mac" with a touch screen.
+	const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+	const mobile = ios || /Android/.test(ua);
+	const root = document.documentElement;
+	const canvas = document.getElementById('canvas');
+	const request = root.requestFullscreen || root.webkitRequestFullscreen;
+	const leave = document.exitFullscreen || document.webkitExitFullscreen;
+	const listeners = [];
+	// The next touch on the game may enter fullscreen.
+	let resume = true;
+	let lastBlur = -Infinity;
+	let wakeLock = null;
+	let wakeLockAsked = false;
+
+	function element() {
+		return document.fullscreenElement || document.webkitFullscreenElement || null;
+	}
+	function canFullscreen() {
+		return !!request && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+	}
+	function isStandalone() {
+		return navigator.standalone === true
+			|| window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+	}
+	function automatic() {
+		try {
+			return localStorage.getItem(AUTO_KEY) !== 'off';
+		} catch (err) {
+			return true;
+		}
+	}
+	function enter() {
+		if (!canFullscreen() || element()) {
+			return false;
+		}
+		try {
+			Promise.resolve(request.call(root, { navigationUI: 'hide' })).catch(() => {});
+		} catch (err) {
+			return false;
+		}
+		return true;
+	}
+	function exit() {
+		if (element() && leave) {
+			leave.call(document);
+		}
+	}
+	function changed() {
+		if (element()) {
+			// Only a fullscreen page may be turned; the lock ends with the fullscreen.
+			if (screen.orientation && screen.orientation.lock) {
+				screen.orientation.lock('landscape').catch(() => {});
+			}
+		} else {
+			// Taken by another window (Google's sign-in popup: the page loses the focus first): the next touch on the
+			// game takes it back. Left by the player (Back, a swipe, Cài đặt): theirs until the page is opened again.
+			resume = document.visibilityState === 'hidden' || !document.hasFocus() || performance.now() - lastBlur < 1000;
+		}
+		for (const listener of listeners) {
+			listener(!!element());
+		}
+	}
+	// The screen stays on while the game is in front (the engine's keep_screen_on reaches the apps only).
+	function keepAwake() {
+		if (wakeLock || wakeLockAsked || !('wakeLock' in navigator) || document.visibilityState !== 'visible') {
+			return;
+		}
+		wakeLockAsked = true;
+		navigator.wakeLock.request('screen').then((lock) => {
+			wakeLockAsked = false;
+			wakeLock = lock;
+			lock.addEventListener('release', () => { wakeLock = null; });
+		}, () => { wakeLockAsked = false; });
+	}
+
+	// The browser's own gestures on the game: the long-press menu, Safari's pinch and the double-tap zoom.
+	for (const type of ['contextmenu', 'gesturestart', 'gesturechange', 'dblclick']) {
+		canvas.addEventListener(type, (event) => event.preventDefault());
+	}
+	document.addEventListener('fullscreenchange', changed);
+	document.addEventListener('webkitfullscreenchange', changed);
+	window.addEventListener('blur', () => { lastBlur = performance.now(); });
+	if (mobile) {
+		// A touch that ends on the running game (the first is the press on the logo). A browser grants fullscreen
+		// only inside the event of a user's gesture: asked later, from a frame of the game, it may be refused.
+		document.addEventListener('touchend', (event) => {
+			if (!window.uitersOpeningDone) {
+				return;
+			}
+			keepAwake();
+			if (resume && event.target === canvas && automatic() && !isStandalone()) {
+				resume = false;
+				enter();
+			}
+		}, { passive: true });
+		document.addEventListener('visibilitychange', () => {
+			if (window.uitersOpeningDone) {
+				keepAwake();
+			}
+		});
+		if (canFullscreen()) {
+			const button = document.getElementById('uiters-rotate-fullscreen');
+			button.style.display = 'inline-block';
+			button.addEventListener('click', () => {
+				resume = false;
+				enter();
+			});
+		} else if (ios) {
+			document.getElementById('uiters-rotate-locked').style.display = 'block';
+		}
+	}
+
+	return {
+		enter: enter,
+		exit: exit,
+		canFullscreen: canFullscreen,
+		isStandalone: isStandalone,
+		isFullscreen() { return !!element(); },
+		isIOS() { return ios; },
+		isMobile() { return mobile; },
+		// `listener(isFullscreen)` runs whenever the page enters or leaves fullscreen.
+		onChange(listener) { listeners.push(listener); },
+	};
+}());
 		</script>
 		<template id="uiters-outage"><!-- UITERS_OUTAGE --></template>
 		<script src="$GODOT_URL"></script>

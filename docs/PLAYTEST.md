@@ -372,6 +372,23 @@ Giao diện cảm ứng (PD-068) đã có test tự động, nhưng các mục d
 
 Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Safari iPhone).
 
+- [ ] **Toàn màn hình (Android):** mở trang, chờ tải xong rồi chạm màn logo: trang vào toàn màn hình, thanh địa chỉ và
+  thanh điều hướng biến mất, màn hình khóa ngang. Nút **Đăng nhập bằng Google** vẫn hiện và bấm được. Sau khi đăng nhập
+  xong (cửa sổ Google đóng lại), chạm vào game một lần thì trang vào lại toàn màn hình. Vuốt hoặc nhấn Back để thoát
+  toàn màn hình: các lần chạm sau không tự vào lại.
+- [ ] **Máy khóa xoay (Android):** bật khóa xoay của máy, cầm dọc rồi mở trang: lớp "Xoay ngang điện thoại" có nút
+  **Chơi toàn màn hình**; bấm thì trang tự xoay ngang và chơi được.
+- [ ] **iPhone và iPad:** cầm dọc: lớp "Xoay ngang điện thoại" không có nút, có dòng nhắc tắt khóa xoay. Xoay ngang rồi
+  chơi: trang không cuộn, không nảy khi kéo, không bị kéo xuống để tải lại.
+- [ ] **Cử chỉ của trình duyệt:** giữ ngón trên cần gạt và trên một nút trong 2 giây: không hiện menu, không bôi đen,
+  không chớp xám. Chạm đúp và chụm hai ngón trên game: không phóng to. Trên trang quyền riêng tư và ghi công vẫn phóng
+  to được.
+- [ ] **Giữ sáng màn hình:** vào campus rồi để yên lâu hơn thời gian tự tắt màn hình của máy: màn hình vẫn sáng. Chuyển
+  sang ứng dụng khác rồi quay lại, để yên lần nữa: vẫn sáng.
+- [ ] **Thêm vào màn hình chính (cần HTTPS):** Android: menu Chrome → **Thêm vào màn hình chính** (hoặc **Cài đặt ứng
+  dụng**); iPhone: Chia sẻ → **Thêm vào MH chính**. Biểu tượng là huy hiệu UIT trên nền trắng, tên **UITERS**. Mở từ
+  biểu tượng: không có thanh địa chỉ, màn hình ngang. **Đăng nhập bằng Google ở chế độ này phải thử riêng trên iPhone**
+  (cửa sổ Google có thể không trả kết quả về); ghi lại kết quả trước khi giới thiệu cách cài này cho người chơi.
 - [ ] **Tự bật trên điện thoại:** để Cảm ứng là `Tự động` (hoặc chạm màn hình lần đầu) thì cần gạt và các nút tự hiện; trên
   PC không chạm thì vẫn ẩn.
 - [ ] **Đa chạm:** vừa kéo cần gạt vừa chạm nút tương tác hoặc **Menu**. Khi vào phòng, cần gạt và các nút giữ vị trí,

@@ -5,8 +5,8 @@
 # keeps the folder as a CI artifact. Env: GODOT (the Godot 4.7.2 editor with its 4.7.2 export templates installed),
 # UITERS_NO_BROTLI=1 (no .br files).
 # Writes <stage>/web (index.html and index.<version>.wasm/.pck/.js…, deploy/version_web.sh; their .gz and, with brotli
-# installed, .br; opening/logo.png; privacy.html, credits.html; VERSION), <stage>/server (uiters_server.x86_64 and
-# .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
+# installed, .br; opening/logo.png; privacy.html, credits.html; manifest.webmanifest and icons/; VERSION),
+# <stage>/server (uiters_server.x86_64 and .pck) and <stage>/VERSION. See docs/DEPLOYMENT.md.
 set -euo pipefail
 
 stage="${1:?usage: deploy/build.sh <stage_dir> <version>}"
@@ -37,6 +37,12 @@ cp game/assets/ui/boot/ui_logo_uit_mark_v02.png "$stage/web/opening/logo.png"
 cp game/web/privacy.html "$stage/web/privacy.html"
 # The credits and licences (audit LEGAL-01): linked from the loading screen and Cài đặt → Quyền riêng tư.
 cp game/web/credits.html "$stage/web/credits.html"
+# A phone's home screen: web/shell.html links this manifest, which names the app icon at the sizes a launcher asks for.
+cp game/web/manifest.webmanifest "$stage/web/manifest.webmanifest"
+mkdir -p "$stage/web/icons"
+cp game/assets/ui/icon/app_icon_uit_web_192_v01.png "$stage/web/icons/icon-192.png"
+cp game/assets/ui/icon/app_icon_uit_web_512_v01.png "$stage/web/icons/icon-512.png"
+cp game/assets/ui/icon/app_icon_uit_web_maskable_512_v01.png "$stage/web/icons/icon-maskable-512.png"
 # OPS-01: the files index.html loads carry the version in their names.
 bash deploy/version_web.sh "$stage/web" "$ver"
 # A failed engine download must not require another request to the failed origin.

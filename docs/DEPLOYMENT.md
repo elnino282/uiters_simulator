@@ -136,7 +136,8 @@ with `gh`; only a `ci` check made by the GitHub Actions app counts, only statuse
 count, and the newest of each context decides), uncommitted work and a `game/override.cfg` →
 checks Godot 4.7.2 → exports both presets into `builds/release/<ver>/` → renames the files the page loads to
 `index.<ver>.wasm/.pck/.js…` and points `index.html` at them (`deploy/version_web.sh`, OPS-01) → precompresses
-`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html` and the credits page `game/web/credits.html`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
+`.wasm/.pck/.js/.html` (with the privacy page `game/web/privacy.html`, the credits page `game/web/credits.html`, the
+home-screen manifest `game/web/manifest.webmanifest` and its `icons/`) → copies `deploy/compose.yaml`, `Caddyfile` and `remote/*.sh` into the release, and writes its `CI` file (`passed: <commit>` or
 `skipped: <why>`, shown by `deploy/ctl.sh status`) → makes a
 hard-linked copy of the live release on the VPS and rsyncs over it (only changed files travel; `--fuzzy` sends a renamed
 Web file as its difference from the live one) → runs `remote/activate.sh`: the players' notice (below), DB backup, switch `current`, `docker compose up -d --force-recreate --no-deps server`, and once the new server is healthy the same for `caddy`, which serves the new Web build (until then the old Caddy keeps serving the old one, so a client never meets an older server; cloudflared keeps running, so the tunnel is not cut; a last `up -d` starts only what is not running), then a health check

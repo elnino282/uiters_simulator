@@ -1,8 +1,11 @@
-"""Static checks for the Web shell: rotation overlay, virtual keyboard preset, sign-in, the privacy and credits pages."""
+"""Checks for the Web shell: rotation overlay, fullscreen, home screen, keyboard preset, sign-in, privacy and credits."""
 from __future__ import annotations
 
 import json
 from pathlib import Path
+import shutil
+import struct
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +41,75 @@ class WebShellMobileTests(unittest.TestCase):
         self.assertIn('content="width=device-width, initial-scale=1.0"', html)
         self.assertNotIn("user-scalable", html)
         self.assertNotIn("(640×360)", html)
+
+    def test_browser_gestures_stay_off_the_game(self) -> None:
+        # The page under the game does not scroll, bounce or pull to refresh, and a held finger is not a long press.
+        html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
+        page, canvas = html.split("\n#canvas {")[0], html.split("\n#canvas {")[1].split("}")[0]
+        self.assertIn("position: fixed", page)
+        self.assertEqual(page.count("overscroll-behavior: none"), 2)
+        for rule in ("-webkit-touch-callout: none", "user-select: none", "-webkit-tap-highlight-color: transparent"):
+            self.assertIn(rule, canvas)
+
+    def test_rotate_card_offers_a_way_out(self) -> None:
+        # RESP-03: readable text, and a phone with its rotation locked is not stuck (window.uitersScreen shows one).
+        html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
+        card = html.split('<div id="uiters-rotate"')[1].split("<script")[0]
+        self.assertIn('<button id="uiters-rotate-fullscreen" type="button">Chơi toàn màn hình</button>', card)
+        self.assertIn('id="uiters-rotate-locked"', card)
+        style = html.split("\n#uiters-rotate {")[1].split("}")[0]
+        self.assertNotIn("monospace", style)
+        for name in ("uiters-rotate-fullscreen", "uiters-rotate-locked"):
+            self.assertIn("display: none", html.split("\n#%s {" % name)[1].split("}")[0])
+
+    @unittest.skipUnless(shutil.which("node"), "The page's script runs in Node.js")
+    def test_screen_api(self) -> None:
+        # Fullscreen with the landscape lock on the first touch, the screen kept on, iPhone and iPad, the gestures.
+        result = subprocess.run(["node", str(ROOT / "tests/web_screen.mjs"), str(ROOT / "game/web/shell.html")],
+                                capture_output=True, text=True, encoding="utf-8", timeout=20)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_page_can_be_added_to_the_home_screen(self) -> None:
+        html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
+        self.assertIn("<title>UITERS SIMULATOR</title>", html)
+        for tag in ('<meta name="description" content="UITERS SIMULATOR', '<meta name="theme-color" content="#222034">',
+                    '<meta name="mobile-web-app-capable" content="yes">',
+                    '<meta name="apple-mobile-web-app-capable" content="yes">',
+                    '<meta name="apple-mobile-web-app-title" content="UITERS">',
+                    '<link rel="manifest" href="manifest.webmanifest">'):
+            self.assertIn(tag, html)
+        # The export adds the favicon and the apple-touch-icon (the project icon) where the page has $GODOT_HEAD_INCLUDE.
+        presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+        self.assertEqual(presets.count("html/export_icon=true"), 2)
+        self.assertIn("$GODOT_HEAD_INCLUDE", html)
+
+        manifest = json.loads((ROOT / "game/web/manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["name"], "UITERS SIMULATOR")
+        self.assertEqual((manifest["display"], manifest["orientation"]), ("fullscreen", "landscape"))
+        self.assertEqual((manifest["start_url"], manifest["scope"]), ("./", "./"))
+        self.assertEqual(manifest["theme_color"], "#222034")
+        build = (ROOT / "deploy/build.sh").read_text(encoding="utf-8")
+        self.assertIn('cp game/web/manifest.webmanifest "$stage/web/manifest.webmanifest"', build)
+        self.assertLess(build.index("manifest.webmanifest\""), build.index("== precompress"))
+        shipped = {}
+        for line in build.splitlines():
+            if line.startswith("cp game/assets/ui/icon/"):
+                source, target = line.split()[1:]
+                shipped[target.strip('"').removeprefix("$stage/web/")] = ROOT / source
+        self.assertEqual({icon["src"] for icon in manifest["icons"]}, set(shipped))
+        for icon in manifest["icons"]:
+            with self.subTest(icon=icon["src"]):
+                header = shipped[icon["src"]].read_bytes()[:24]
+                self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual("%dx%d" % struct.unpack(">II", header[16:24]), icon["sizes"])
+                self.assertEqual(icon["type"], "image/png")
+        # A launcher needs both sizes as they are, and one it may cut to its own shape.
+        self.assertEqual(sorted((icon["sizes"], icon["purpose"]) for icon in manifest["icons"]),
+                         [("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")])
+        # The page's files: deploy/build.sh copies them, so no pack carries them.
+        self.assertEqual(presets.count(",assets/ui/icon/app_icon_uit_web_*\"\n"), presets.count("exclude_filter="))
+        caddy = (ROOT / "deploy/Caddyfile").read_text(encoding="utf-8")
+        self.assertIn('header @web_manifest Content-Type "application/manifest+json"', caddy)
 
     def test_privacy_page_is_linked_and_shipped(self) -> None:
         html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
