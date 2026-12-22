@@ -7316,7 +7316,17 @@
         "frame_width": 995,
         "frame_height": 940
       },
-      "pivot": null,
+      "pivot": {
+        "x": 0.0,
+        "y": 127.0,
+        "units": "texture px",
+        "scene_scale": [
+          1.0,
+          1.0
+        ],
+        "meaning": "ground pivot = node origin (bottom centre); Y-sort uses this point",
+        "scene": "game/scenes/main/main.tscn"
+      },
       "godot_scenes": [
         "game/scenes/main/main.tscn"
       ],
