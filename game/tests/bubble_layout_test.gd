@@ -249,6 +249,22 @@ func _test_name_crowd() -> void:
 			break
 	BubbleArranger.arrange_names(labels, me.global_position, [me, friend], hidden.global_position + Vector2(0, 16))
 	check(hidden.name_shown(), "The pointer on a character shows its hidden name")
+	# In the shell the pointer comes from `pointer_at` (PlayerPicker: the mouse, or on touch the last tap), not from the
+	# mouse itself, which on a phone is wherever the last touch landed (often the stick).
+	var arranger := BubbleArranger.new()
+	var tapped: Array[Vector2] = [Vector2.INF]
+	arranger.source = func() -> Array: return labels
+	arranger.listener = func() -> Vector2: return me.global_position
+	arranger.kept = func() -> Array: return [me, friend]
+	arranger.pointer_at = func() -> Vector2: return tapped[0]
+	holder.add_child(arranger)
+	Input.warp_mouse(hidden.get_global_transform_with_canvas().origin + Vector2(0, 16))
+	await ticks(2)
+	check(not hidden.name_shown(), "Touch, before any tap: the mouse position shows no hidden name")
+	tapped[0] = hidden.global_position + Vector2(0, 16)
+	await ticks(2)
+	check(hidden.name_shown(), "A tap on a character shows its hidden name")
+	arranger.free()
 	var bubble_y := (speaker.get_node("Bubble") as Label).position.y
 	speaker.set_name_hidden(true)
 	check(not speaker.name_shown() and (speaker.get_node("Bubble") as Label).position.y == bubble_y,

@@ -377,7 +377,52 @@ func _test_touch_layout() -> void:
 	check_eq(hud.chat_unread(), 1, "The Chat button counts the unread message")
 	chat.open()
 	check_eq(hud.chat_unread(), 0, "and clears once the chat opens")
+	# A finger drag scrolls the open log (RichTextLabel takes the wheel and its bar only).
+	for i in ChatPanel.MAX_MESSAGES:
+		chat.add_message("An", "tin %d" % i, true, "", 7)
+	await ticks(3)
+	var log := chat.get_node("%Log") as RichTextLabel
+	var bar := log.get_v_scroll_bar()
+	var bottom := bar.value
+	check(bar.max_value > bar.page and bottom >= bar.max_value - bar.page - 1.0, "The open touch log overflows and starts at its last line")
+	var at := log.get_global_rect().get_center()
+	var names := record(chat.name_pressed)
+	await _drag_log(at, 30.0)
+	check_eq(bar.value, bottom - 30.0, "Dragging a finger down 30 px shows 30 px of older lines")
+	log.meta_clicked.emit([7, "An"])
+	check(names.is_empty(), "Lifting the finger after a drag opens nobody's card")
+	chat.add_message("An", "tin mới")
+	await ticks(1)
+	var new_below := chat.get_node("%NewBelow") as Button
+	check(chat.new_below() == 1 and new_below.visible and bar.value == bottom - 30.0, "Scrolled up by finger, a new line is counted below")
+	await _drag_log(at, -400.0)
+	check(chat.new_below() == 0 and not new_below.visible, "Dragging back to the bottom clears the count")
+	await _drag_log(at, 0.0)
+	log.meta_clicked.emit([7, "An"])
+	check(names.size() == 1 and names[0].slice(0, 2) == [7, "An"], "A tap without a drag still opens the speaker's card")
+	chat.set_touch_enabled(false)
+	await ticks(3)
+	bar.value = 0.0
+	await _drag_log(log.get_global_rect().get_center(), -30.0)
+	check_eq(bar.value, 0.0, "Without touch mode a drag leaves the log alone")
 	cell.free()
+
+
+## A finger pressed at `at` on the log, dragged `down` pixels in three steps and lifted (through the real GUI input).
+func _drag_log(at: Vector2, down: float) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.position = at
+	touch.pressed = true
+	root.push_input(touch)
+	for i in 3 if down != 0.0 else 0:
+		var drag := InputEventScreenDrag.new()
+		drag.position = at + Vector2(0.0, down * (i + 1) / 3.0)
+		drag.relative = Vector2(0.0, down / 3.0)
+		root.push_input(drag)
+	var lift := InputEventScreenTouch.new()
+	lift.position = at + Vector2(0.0, down)
+	root.push_input(lift)
+	await ticks(1)
 
 
 ## Chat settings and places (chat audit P1-5, P1-8): a speaker elsewhere is named with the place, the text can be

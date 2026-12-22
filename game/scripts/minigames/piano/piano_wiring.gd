@@ -304,6 +304,7 @@ func _show_practice_end(result: Dictionary, run: PianoRun) -> void:
 		again = _ask_duet.bind(run.chart.song_id, run.difficulty)
 	var end := PRACTICE_END.instantiate() as PianoPracticeEnd
 	_swap(end)
+	end.set_touch_enabled(TouchSettings.is_enabled(settings))
 	end.show_result(result)
 	end.focus_default()
 	end.again_requested.connect(again)

@@ -25,6 +25,11 @@ func _ready() -> void:
 	(%Songs as Button).pressed.connect(songs_requested.emit)
 
 
+func set_touch_enabled(on: bool) -> void:
+	for target: Control in [%Again, %Demo, %Full, %Songs]:
+		TouchUi.apply_min_height(target, on)
+
+
 ## Shows a PianoScreen practice result (`result.kind` a PianoRun.Kind).
 func show_result(result: Dictionary) -> void:
 	var duet := int(result.kind) == PianoRun.Kind.DUET

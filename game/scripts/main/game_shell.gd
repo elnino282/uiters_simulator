@@ -222,6 +222,8 @@ func _ready() -> void:
 		minigames.lobbies.revoked.connect(meet.inbox.revoke_private_match)
 		meet.private_match_requested.connect(_join_private_match)
 		meet.private_match_declined.connect(minigames.lobbies.decline)
+		if bubble_arranger != null:
+			bubble_arranger.pointer_at = player_picker.pointer_world
 		player_picker.candidates = func() -> Array:
 			if not _in_room or not gameplay.modes.is_exploring():
 				return []

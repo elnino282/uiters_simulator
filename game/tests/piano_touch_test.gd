@@ -4,6 +4,7 @@ extends SceneTreeTest
 ## presses into PianoScreen/PianoJudge, PauseBtn, and ShootoutHud touch readiness.
 
 const PIANO_SCENE := "res://scenes/minigames/piano/piano_screen.tscn"
+const PRACTICE_END_SCENE := "res://scenes/minigames/piano/piano_practice_end.tscn"
 const RESULT_SCENE := "res://scenes/minigames/piano/piano_result.tscn"
 const DUET_LOBBY_SCENE := "res://scenes/minigames/piano/piano_duet_lobby.tscn"
 const MAILBOX_SCENE := "res://scenes/minigames/piano/piano_mailbox.tscn"
@@ -115,6 +116,46 @@ func _test_piano_screens_touch() -> void:
 	await tap_action(&"pause")
 	check_eq(back_songs.size(), 1, "PianoResult emits songs_requested on Back/pause")
 	result.queue_free()
+	await ticks(1)
+
+	# PianoPracticeEnd: finger-height buttons on touch, the card still on screen, desktop sizes back.
+	var end := (load(PRACTICE_END_SCENE) as PackedScene).instantiate() as PianoPracticeEnd
+	root.add_child(end)
+	end.show_result({"kind": PianoRun.Kind.PHRASE, "perfect": 3, "good": 1, "phrase": 0, "total": 5, "accuracy": 0.8})
+	await ticks(2)
+	var end_buttons: Array[Button] = []
+	for path: String in ["%Again", "%Demo", "%Full", "%Songs"]:
+		end_buttons.append(end.get_node(path) as Button)
+	var end_desktop := end_buttons[0].size.y
+	check(end_desktop < 44.0, "Piano practice end keeps compact buttons on desktop (%.0f)" % end_desktop)
+	end.set_touch_enabled(true)
+	await ticks(2)
+	for button in end_buttons:
+		check(button.size.x >= 44.0 and button.size.y >= 44.0, "Piano practice end %s has a 44x44 target" % button.name)
+		check(end.get_global_rect().encloses(button.get_global_rect()), "Piano practice end %s stays on screen" % button.name)
+	check(end.get_global_rect().encloses((end.get_node("Card") as Control).get_global_rect()), "Piano practice end card fits the screen on touch")
+	end.set_touch_enabled(false)
+	await ticks(2)
+	check_eq(end_buttons[0].size.y, end_desktop, "Piano practice end restores the desktop height")
+	end.queue_free()
+	await ticks(1)
+
+	# The piano flow opens the practice end with the touch state (as it does the result).
+	var local := LocalSettings.new(TEST_SETTINGS)
+	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+	var host := Control.new()
+	host.size = Vector2(640, 360)
+	root.add_child(host)
+	var piano := PianoWiring.new(ModeController.new(), host)
+	piano.settings = local
+	var chart := PianoChart.load_song(PianoChart.SONG_IDS[0])
+	var run := PianoRun.phrase_of(chart, &"easy", 0)
+	piano._show_practice_end({"kind": PianoRun.Kind.PHRASE, "perfect": 3, "good": 1, "phrase": 0, "total": 5, "accuracy": 0.8}, run)
+	await ticks(2)
+	var shown := piano.screen as PianoPracticeEnd
+	check(shown != null and (shown.get_node("%Again") as Button).size.y >= 44.0, "PianoWiring shows the practice end with touch-height buttons")
+	TouchSettings.set_mode(local, TouchSettings.Mode.OFF)
+	host.free()
 	await ticks(1)
 
 	# PianoDuetLobby switches E key hint cleanly on touch.

@@ -122,6 +122,46 @@ func _test_picker() -> void:
 	click.position = Vector2(600, 20)
 	picker._unhandled_input(click)
 	check(releases.size() == 1 and picker.current == 0, "a click elsewhere lets go")
+	# Touch: a finger is far wider than the 16x34 sprite, so a tap picks the nearest member within TOUCH_RADIUS of its
+	# box centre; the mouse stays exact.
+	var to_screen := picker.get_viewport().get_canvas_transform()
+	var centre := Vector2(100, 100) + PlayerPicker.BOX.get_center()
+	var beside := centre + Vector2(PlayerPicker.TOUCH_RADIUS - 2.0, 0)
+	picker.candidates = func() -> Array: return [[7, Vector2(100, 100)], [8, Vector2(160, 100)]]
+	check_eq(picker.peer_at(beside), 0, "A point beside the sprite is not on it")
+	click.position = to_screen * beside
+	picker._unhandled_input(click)
+	check(picks.size() == 1 and picker.current == 0, "so a mouse click there picks nobody")
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	tap.position = to_screen * beside
+	picker._unhandled_input(tap)
+	check(picks.size() == 1, "nor does a tap while touch mode is off")
+	check(picker.pointer_world().is_finite(), "Without touch the pointer is the mouse")
+	picker.set_touch_enabled(true)
+	check(not picker.pointer_world().is_finite(), "On touch there is no pointer before a tap")
+	picker._unhandled_input(tap)
+	check(picks.size() == 2 and picks[1][0] == 7 and picker.current == 7, "On touch a tap within 22 px of a member picks it")
+	check_eq(picker.pointer_world(), beside, "and the pointer is where the tap landed")
+	# The click the engine makes from that tap neither lets go nor hovers.
+	var emulated := InputEventMouseButton.new()
+	emulated.device = InputEvent.DEVICE_ID_EMULATION
+	emulated.button_index = MOUSE_BUTTON_LEFT
+	emulated.pressed = true
+	emulated.position = tap.position
+	picker._unhandled_input(emulated)
+	check(releases.size() == 1 and picker.current == 7, "The emulated click of the tap does not let go")
+	picker.candidates = func() -> Array: return [[7, Vector2(100, 100)], [8, Vector2(130, 100)]]
+	tap.position = to_screen * Vector2(118, 91)
+	picker._unhandled_input(tap)
+	check(picks.size() == 3 and picks[2][0] == 8, "Between two members the nearer one is picked")
+	tap.position = to_screen * (centre + Vector2(0, PlayerPicker.TOUCH_RADIUS + 12.0))
+	picker._unhandled_input(tap)
+	check(releases.size() == 2 and picker.current == 0, "A tap farther than that lets go")
+	click.position = to_screen * Vector2(93, 90)
+	picker._unhandled_input(click)
+	check(picks.size() == 4 and picks[3][0] == 7, "A real mouse click still picks exactly")
+	picker.set_touch_enabled(false)
 	picker.candidates = func() -> Array: return []
 	check_eq(picker.peer_at(Vector2(100, 90)), 0, "Without candidates (a menu open) nothing is picked")
 	picker.queue_free()

@@ -30,6 +30,8 @@ var _web: bool = false
 var _android_sign_in: AndroidSignIn
 var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
+## The settings page is open over this screen: Google's own button (a page element, Web) stays hidden under it.
+var _covered_by_settings: bool = false
 
 @onready var _panel: Control = $Panel
 @onready var _google: Button = %Google
@@ -74,6 +76,7 @@ func open(dev_login: bool, client_id: String, nonce: String, saved_name: String 
 	_client_id = client_id
 	_nonce = nonce
 	_web = web
+	_covered_by_settings = false
 	var native := android and _android_sign_in != null
 	_google.visible = web or native
 	_dev_row.visible = dev_login
@@ -137,6 +140,7 @@ func show_no_answer(text: String) -> void:
 
 ## The settings page over this screen closed: Google's own button (Web) shows again.
 func settings_closed() -> void:
+	_covered_by_settings = false
 	_place_google_button()
 
 
@@ -163,6 +167,7 @@ func _submit_dev() -> void:
 
 ## Google's own button is a page element over the game (Web): it would cover the settings page.
 func _on_settings_pressed() -> void:
+	_covered_by_settings = true
 	_sign_in.hide_button()
 	settings_requested.emit()
 
@@ -214,6 +219,11 @@ func _set_busy(busy: bool) -> void:
 		_sign_in.hide_button()
 
 
+## Also runs when the page resizes the canvas (a phone's address bar, a rotation, the keyboard): under the settings
+## page that must not draw the button again.
 func _place_google_button() -> void:
+	if _covered_by_settings:
+		_sign_in.hide_button()
+		return
 	if visible and _web and not _client_id.is_empty() and not _google.disabled:
 		_sign_in.show_button(_client_id, _nonce, _google)

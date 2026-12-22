@@ -19,8 +19,8 @@ extends PanelContainer
 ## Closed, the box folds to a thin line (owner, 2026-11-28: the HUD leaves the screen to the campus): the key that opens
 ## it with the number of unread room messages, and above it the room's last lines for RECENT_SECONDS after one arrives.
 ## On touch it folds to those lines only: the touch HUD's Chat button opens it and carries the count. Open, the log
-## scrolls with the wheel; scrolled up, new lines are counted on "Xem N tin mới", which scrolls back down. A speaker in
-## another place than the player carries that place after the name ("Lan · Tòa A"), and a speaker's name opens that
+## scrolls with the wheel, or on touch with a finger drag; scrolled up, new lines are counted on "Xem N tin mới", which
+## scrolls back down. A speaker in another place than the player carries that place after the name ("Lan · Tòa A"), and a speaker's name opens that
 ## player's card. The text can be larger (chat settings). From COUNT_FROM characters a "N/120" count shows beside the
 ## field, in the accent from COUNT_WARN (UX audit 2026-12-02).
 ## Keyboard: while open, the arrows and Shift+Tab go round the box's own buttons; closed, none of them takes focus, so
@@ -143,6 +143,8 @@ var _find_fresh: bool = true
 ## The friend last written to (0: none yet): the search starts on that name.
 var _last_friend: int = 0
 var _touch_enabled: bool = false
+## A finger moved over the log since it touched down: lifting it on a speaker's name is not a tap on the name.
+var _log_dragged: bool = false
 var _safe_insets: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var keyboard_height_override_px: int = -1
 var _last_kb_px: int = -1
@@ -230,6 +232,7 @@ func _ready() -> void:
 		button.pressed.connect(send_quick.bind(line))
 		_quick_row.add_child(button)
 	_log.meta_clicked.connect(_on_name_clicked)
+	_log.gui_input.connect(_on_log_gui_input)
 	var bar := _log.get_v_scroll_bar()
 	var grabber := StyleBoxFlat.new()
 	grabber.bg_color = GRABBER_COLOR
@@ -1039,7 +1042,21 @@ func _refresh_focus() -> void:
 
 
 ## A speaker's name in a room line opens that player's card; a friend's in a private line writes to that friend.
+## A finger drag scrolls the open log on touch: RichTextLabel itself scrolls with the wheel and its bar only.
+func _on_log_gui_input(event: InputEvent) -> void:
+	if not _touch_enabled or not _open:
+		return
+	if event is InputEventScreenTouch and event.is_pressed():
+		_log_dragged = false
+	elif event is InputEventScreenDrag:
+		_log_dragged = true
+		_log.get_v_scroll_bar().value -= (event as InputEventScreenDrag).relative.y
+		_log.accept_event()
+
+
 func _on_name_clicked(meta: Variant) -> void:
+	if _touch_enabled and _log_dragged:
+		return
 	if meta is Dictionary:
 		select(int((meta as Dictionary).account))
 		return

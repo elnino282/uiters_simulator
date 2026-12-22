@@ -178,8 +178,8 @@ func sync_touch_ui(touch: bool, in_room: bool) -> void:
 	for control: Variant in [
 		gameplay.prompt, gameplay.dialogue_box, gameplay.sign_view, gameplay.student_card_reminder,
 		quest_hud as QuestHud, chat_panel, invite_card, clap_card, mini_card,
-		menu.menu, wardrobe.wardrobe, online.login_screen,
-		connection_screen, wardrobe.character, online.room_screen,
+		menu.menu, wardrobe.wardrobe, wardrobe.reward_dialog, online.login_screen,
+		connection_screen, wardrobe.character, online.room_screen, player_picker,
 	]:
 		if control != null and (control as Object).has_method(&"set_touch_enabled"):
 			(control as Object).call(&"set_touch_enabled", touch)

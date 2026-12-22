@@ -127,6 +127,18 @@ func _test_screen() -> void:
 	check_eq(fake.prompts, 1, "Web: pressing the Google slot with a key asks Google for its account chooser")
 	screen._place_google_button()
 	check_eq(fake.shown, [["abc.apps.googleusercontent.com", "nonce-1"]], "Google's button is drawn for the client and the connection's nonce (PD-109)")
+	# Cài đặt covers the screen: a resize of the page (address bar, rotation, keyboard) must not draw Google's button
+	# over the settings page.
+	(screen.get_node("Settings") as Button).pressed.emit()
+	check_eq(fake.hidden, 1, "Cài đặt hides Google's button")
+	root.size_changed.emit()
+	card_panel.item_rect_changed.emit()
+	check_eq(fake.shown.size(), 1, "A resize under the settings page does not draw Google's button again")
+	check(fake.hidden >= 2, "and keeps it hidden")
+	screen.settings_closed()
+	check_eq(fake.shown.size(), 2, "Closing the settings draws it again")
+	root.size_changed.emit()
+	check_eq(fake.shown.size(), 3, "and a resize then places it as before")
 	screen._sign_in = page_sign_in
 	fake.free()
 	screen.close()
@@ -278,8 +290,10 @@ class FakeWebSignIn extends GoogleSignInWeb:
 	func show_button(client_id: String, nonce: String, _control: Control) -> void:
 		shown.append([client_id, nonce])
 
+	var hidden: int = 0
+
 	func hide_button() -> void:
-		pass
+		hidden += 1
 
 	func prompt() -> void:
 		prompts += 1

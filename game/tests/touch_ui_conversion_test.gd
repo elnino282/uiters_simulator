@@ -15,6 +15,7 @@ func run_tests() -> void:
 	await _test_compose_bar_finger_tap()
 	await _test_campus_hud_prompt_quest_dialogue_sign()
 	await _test_chat_and_menus()
+	await _test_reward_dialog()
 	await _test_discord_touch_actions()
 	await _test_shootout_and_versus_menus()
 	await _test_piano_touch_conversion()
@@ -434,6 +435,33 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	await _press_at(Vector2(16, 16))
 	check(not sign.visible, "A11: Tapping outside the image closes SignView")
 	sign.get_parent().free()
+
+
+## Nhận vật phẩm: its buttons are finger-height on touch and the box with four items still fits the screen.
+func _test_reward_dialog() -> void:
+	var dialog := await _mount_control("res://scenes/ui/reward_dialog.tscn") as RewardDialog
+	var items: Array[ItemDefinition] = []
+	for id: String in ["item_club_shirt", "item_youth_union_shirt", "item_freshman_cap", "item_faculty_shirt"]:
+		items.append(load("res://data/items/%s.tres" % id) as ItemDefinition)
+	dialog.add_reward(items, 2, 50, true)
+	await ticks(2)
+	var buttons: Array[Button] = []
+	for path: String in ["OpenWardrobe", "WearNow", "Accept"]:
+		buttons.append(dialog.find_child(path, true, false) as Button)
+	var desktop := buttons[2].size.y
+	check(desktop < 44.0, "Reward dialog: desktop buttons keep their compact height (%.0f)" % desktop)
+	dialog.set_touch_enabled(true)
+	await ticks(2)
+	var screen := Rect2(0, 0, 640, 360)
+	for button in buttons:
+		check(button.visible and _has_min_hit(button), "Reward dialog: %s is >= 44x44 on touch (%s)" % [button.name, button.size])
+		check(screen.encloses(button.get_global_rect()), "Reward dialog: %s stays on screen" % button.name)
+	check(screen.encloses((dialog.get_node("Panel") as Control).get_global_rect()), "Reward dialog: the box with four items fits the screen on touch")
+	dialog.set_touch_enabled(false)
+	await ticks(2)
+	check_eq(buttons[2].size.y, desktop, "Reward dialog: desktop height comes back")
+	dialog.get_parent().free()
+	await ticks(1)
 
 
 func _test_chat_and_menus() -> void:
