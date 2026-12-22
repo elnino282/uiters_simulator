@@ -149,14 +149,16 @@ func _ready() -> void:
 		locked.disabled = true
 		locked.tooltip_text = SOON
 	_build_touch_guide()
-	apply_platform(MobilePlatform.is_android())
+	var page := MobilePlatform.web_screen()
+	apply_platform(MobilePlatform.is_android(), page == null or bool(page.canFullscreen()))
 
 
-## Hides the Desktop/Web fullscreen toggle row on Android where the app is natively immersive fullscreen.
-func apply_platform(is_android: bool) -> void:
+## Hides the fullscreen toggle row on Android, where the app is natively immersive fullscreen, and in a browser that
+## has no fullscreen for a page (an iPhone's Safari).
+func apply_platform(is_android: bool, can_fullscreen: bool = true) -> void:
 	var row := _columns.get_node_or_null("Left/FullscreenRow") as Control
 	if row != null:
-		row.visible = not is_android
+		row.visible = not is_android and can_fullscreen
 
 
 ## Swaps the PC key legend for the touch controls summary and expands action touch targets when touch is enabled (Figma A17).
@@ -229,6 +231,10 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus]))
 		_percents[bus].text = PERCENT_FORMAT % int(_sliders[bus].value)
 	var fullscreen := bool(settings.value(SECTION, "fullscreen", false))
+	var page := MobilePlatform.web_screen()
+	if page != null:
+		# A phone's page enters fullscreen by itself and the player may leave it with Back: show what is true now.
+		fullscreen = bool(page.isFullscreen())
 	_fullscreen_on.set_pressed_no_signal(fullscreen)
 	_fullscreen_off.set_pressed_no_signal(not fullscreen)
 	var touch_mode := TouchSettings.mode_of(settings)
@@ -386,7 +392,8 @@ func _on_delete_pressed() -> void:
 static func apply_saved(local: LocalSettings) -> void:
 	for bus: StringName in BUSES:
 		apply_volume(bus, int(local.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus])))
-	if bool(local.value(SECTION, "fullscreen", false)):
+	# A browser grants fullscreen only inside a gesture: at the start the page asks by itself (web/shell.html).
+	if bool(local.value(SECTION, "fullscreen", false)) and not OS.has_feature("web"):
 		apply_fullscreen(true)
 
 
@@ -398,5 +405,9 @@ static func apply_volume(bus: StringName, percent: int) -> void:
 
 
 static func apply_fullscreen(on: bool) -> void:
-	if DisplayServer.get_name() != "headless" and not MobilePlatform.is_android():
+	var page := MobilePlatform.web_screen()
+	if page != null:
+		# The player's choice also decides whether a phone's page enters fullscreen by itself next time.
+		page.choose(on)
+	elif DisplayServer.get_name() != "headless" and not MobilePlatform.is_android():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)

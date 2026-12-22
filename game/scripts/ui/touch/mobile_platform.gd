@@ -2,10 +2,16 @@ class_name MobilePlatform
 extends RefCounted
 ## Android native platform helpers (no autoload per PD-009): Android detection, hardware/gesture
 ## Back dispatch via InputMap (`pause`), active TouchComposeBar dismissal, and display cutout safe-area insets.
+## On a phone's browser the page (web/shell.html, window.uitersBack and window.uitersScreen) stands in for the system:
+## its Back arrives as the same NOTIFICATION_WM_GO_BACK_REQUEST, and fullscreen is the page's.
 
 
 const OS_BACK_DEBOUNCE_MS := 200
 static var _last_go_back_msec: int = -1
+## The page's Back listener (kept: a JavaScript callback lives as long as its reference).
+static var _web_back_callback: JavaScriptObject
+## Set by a screen that has nothing to go back to: the page lets the next Back leave the game.
+static var _web_back_released: bool = false
 
 
 static func is_android() -> bool:
@@ -41,11 +47,46 @@ static func dismiss_open_compose_bar(containers: Array[Node]) -> bool:
 
 
 ## Disables Godot's default quit-on-Back and auto-accept-quit on Android so scene Back handlers run cleanly.
+## On a phone's browser, has the page send its Back here (once: the tree outlives every scene).
 static func configure_back_handling(tree: SceneTree, android: bool = is_android()) -> void:
-	if tree == null or not android:
+	if tree == null:
 		return
-	tree.set_auto_accept_quit(false)
-	tree.set_quit_on_go_back(false)
+	if android:
+		tree.set_auto_accept_quit(false)
+		tree.set_quit_on_go_back(false)
+	elif OS.has_feature("web") and _web_back_callback == null and TouchSettings.is_mobile_platform():
+		var page := JavaScriptBridge.get_interface("uitersBack")
+		if page != null:
+			# The page calls from its own event: the game answers at the end of the frame it is in.
+			_web_back_callback = JavaScriptBridge.create_callback(func(_args: Array) -> void:
+				dispatch_web_back.call_deferred(tree))
+			page.listen(_web_back_callback)
+
+
+## The browser's Back on a phone, sent to the scenes as the system's Back. Returns true when the game keeps the
+## next Back too (it closed something, or there is a game to stay in), false when a screen let go of it with
+## `release_web_back()`: the next Back then leaves the page.
+static func dispatch_web_back(tree: SceneTree) -> bool:
+	_web_back_released = false
+	# Sent to the scene, not from the root: a notification keeps its sender's children in place while it travels, and
+	# Back may change the scene (the shell goes back to the title).
+	var scene: Node = tree.current_scene if tree.current_scene != null else tree.root
+	scene.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if _web_back_released:
+		return false
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.uitersBack && window.uitersBack.arm()", true)
+	return true
+
+
+## Called by a screen with nothing behind it (the splash, the title) while it handles Back in a browser.
+static func release_web_back() -> void:
+	_web_back_released = true
+
+
+## The page's fullscreen (window.uitersScreen): the whole page, so the HTML over the canvas stays visible.
+static func web_screen() -> JavaScriptObject:
+	return JavaScriptBridge.get_interface("uitersScreen") if OS.has_feature("web") else null
 
 
 ## Sends a synthetic `pause` InputMap action press/release for Android system Back button/gesture.

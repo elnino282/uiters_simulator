@@ -376,6 +376,13 @@ Ghi lại mẫu máy, hệ điều hành và trình duyệt (Chrome Android, Saf
   thanh điều hướng biến mất, màn hình khóa ngang. Nút **Đăng nhập bằng Google** vẫn hiện và bấm được. Sau khi đăng nhập
   xong (cửa sổ Google đóng lại), chạm vào game một lần thì trang vào lại toàn màn hình. Vuốt hoặc nhấn Back để thoát
   toàn màn hình: các lần chạm sau không tự vào lại.
+- [ ] **Toàn màn hình trong Cài đặt:** mở Cài đặt: hàng **Toàn màn hình** đang ở **Bật** khi trang đang toàn màn hình.
+  Chọn **Tắt**: trang thoát toàn màn hình; tải lại trang rồi chạm màn logo: không tự vào toàn màn hình nữa. Chọn
+  **Bật**: vào lại, và lần mở sau lại tự vào. Trên iPhone không có hàng này.
+- [ ] **Nút Back của trình duyệt (Android, khi không toàn màn hình):** đang đi trên campus, nhấn Back: Menu mở; Back
+  lần nữa: Menu đóng. Mở Cài đặt, bản đồ, thẻ người chơi, thanh nhập chat, tạm dừng minigame rồi nhấn Back: thứ đang mở
+  đóng lại, không rời trang. Ở màn đăng nhập, Back đưa về màn tiêu đề; ở màn tiêu đề, Back lần nữa mới rời trang.
+- [ ] **iPad:** mở trang lần đầu: cần gạt và nút cảm ứng hiện ngay, không cần chạm trước.
 - [ ] **Máy khóa xoay (Android):** bật khóa xoay của máy, cầm dọc rồi mở trang: lớp "Xoay ngang điện thoại" có nút
   **Chơi toàn màn hình**; bấm thì trang tự xoay ngang và chơi được.
 - [ ] **iPhone và iPad:** cầm dọc: lớp "Xoay ngang điện thoại" không có nút, có dòng nhắc tắt khóa xoay. Xoay ngang rồi

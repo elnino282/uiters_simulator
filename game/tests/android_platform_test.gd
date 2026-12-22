@@ -156,6 +156,24 @@ func _test_title_and_settings_platform() -> void:
 	check_eq(splash.state, BootSplash.State.TITLE, "Android Back during BootSplash intro skips cleanly to TitleScreen")
 	splash_cell.free()
 
+	# A phone's browser: the page's Back reaches the scenes as the system's Back (MobilePlatform.dispatch_web_back).
+	var heard := BackProbe.new()
+	root.add_child(heard)
+	check(MobilePlatform.dispatch_web_back(self), "A Back from the page that nobody lets go of stays with the game")
+	check_eq(heard.backs, 1, "The page's Back arrives as NOTIFICATION_WM_GO_BACK_REQUEST")
+	heard.release = true
+	check(not MobilePlatform.dispatch_web_back(self), "A screen with nothing behind it lets the next Back leave the page")
+	heard.release = false
+	check(MobilePlatform.dispatch_web_back(self), "The release lasts for one Back")
+	heard.free()
+
+	# An iPad's Safari calls itself a Mac: the page tells the game it is a tablet.
+	TouchSettings.set_page_mobile(1)
+	check(TouchSettings.is_mobile_platform(), "A page that found a phone or a tablet makes the platform mobile")
+	TouchSettings.set_page_mobile(0)
+	check(not TouchSettings.is_mobile_platform(), "A computer's page does not")
+	TouchSettings.set_page_mobile(-1)
+
 	var title := await _mount_control("res://scenes/ui/title_screen.tscn") as TitleScreen
 	title.animate = false
 	title.handle_navigation = false
@@ -175,6 +193,8 @@ func _test_title_and_settings_platform() -> void:
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	settings.apply_platform(true)
 	check(not (settings.get_node("%Columns/Left/FullscreenRow") as CanvasItem).visible, "Android SettingsPage hides FullscreenRow")
+	settings.apply_platform(false, false)
+	check(not (settings.get_node("%Columns/Left/FullscreenRow") as CanvasItem).visible, "A browser without fullscreen for a page (iPhone) hides FullscreenRow")
 	settings.apply_platform(false)
 	check((settings.get_node("%Columns/Left/FullscreenRow") as CanvasItem).visible, "Desktop SettingsPage keeps FullscreenRow")
 	menu.get_parent().free()
@@ -543,3 +563,15 @@ func _test_shell_touch_focus_reset() -> void:
 
 	game.queue_free()
 	await ticks(2)
+
+
+## Counts the Backs it hears and, when asked, lets go of the next one like a screen with nothing behind it.
+class BackProbe extends Node:
+	var backs: int = 0
+	var release: bool = false
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+			backs += 1
+			if release:
+				MobilePlatform.release_web_back()

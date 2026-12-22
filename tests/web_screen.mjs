@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const html = readFileSync(process.argv[2], 'utf8');
-const start = html.indexOf('window.uitersScreen = (function () {');
-const script = html.slice(start, html.indexOf('\n}());\n', start) + 6);
+// window.uitersBack and window.uitersScreen, which follows it.
+const start = html.indexOf('window.uitersBack = (function () {');
+const script = html.slice(start, html.indexOf('\n}());\n', html.indexOf('window.uitersScreen = (function () {')) + 6);
 assert.ok(start > 0 && script.endsWith('}());'));
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36';
@@ -46,6 +47,7 @@ function page({ ua, touchPoints = 5, fullscreen = true, standalone = false, stor
 		};
 		document.exitFullscreen = () => { calls.exit += 1; };
 	}
+	const history = [];
 	const window = Object.assign(target(), {
 		uitersOpeningDone: false,
 		matchMedia: (query) => ({ matches: standalone && query.includes('display-mode: fullscreen') }),
@@ -62,8 +64,9 @@ function page({ ua, touchPoints = 5, fullscreen = true, standalone = false, stor
 	const clock = { now: 10000 };
 	runInNewContext(script, {
 		window, document, navigator, Promise,
+		history: { pushState(state) { history.push(state.uiters); } },
 		screen: { orientation: { lock(side) { calls.lock.push(side); return Promise.resolve(); } } },
-		localStorage: { getItem: () => stored },
+		localStorage: { getItem: () => stored, setItem(key, value) { stored = value; calls.stored = [key, value]; } },
 		performance: { now: () => clock.now },
 	});
 	// What the browser does once the request is granted, or the page leaves fullscreen.
@@ -72,7 +75,7 @@ function page({ ua, touchPoints = 5, fullscreen = true, standalone = false, stor
 		document.fire('fullscreenchange');
 	};
 	const touch = (on = canvas) => document.fire('touchend', { target: on });
-	return { api: window.uitersScreen, window, document, canvas, button, hint, root, calls, clock, set, touch };
+	return { api: window.uitersScreen, back: window.uitersBack, history, window, document, canvas, button, hint, root, calls, clock, set, touch };
 }
 
 // An Android phone: the first touch on the running game enters fullscreen and turns the page.
@@ -179,4 +182,43 @@ assert.equal(page({ ua: IPAD, touchPoints: 0 }).api.isMobile(), false);
 	}
 	assert.equal(p.api.enter(), true);
 	assert.equal(p.calls.enter.length, 1);
+}
+
+// Back on a phone: one history entry of the page's own, added at a touch once the game listens, and asked for again
+// by the game after each Back it used.
+{
+	const p = page({ ua: ANDROID });
+	p.window.uitersOpeningDone = true;
+	p.touch();
+	assert.deepEqual(p.history, []); // The game does not listen yet.
+	let backs = 0;
+	p.back.listen(() => { backs += 1; });
+	p.touch();
+	p.touch();
+	assert.deepEqual(p.history, ['back']);
+	assert.equal(p.back.isArmed(), true);
+	p.window.fire('popstate');
+	assert.equal(backs, 1);
+	assert.equal(p.back.isArmed(), false);
+	p.window.fire('popstate'); // Not the page's entry: the browser is leaving.
+	assert.equal(backs, 1);
+	p.back.arm(); // The game used the press.
+	assert.deepEqual(p.history, ['back', 'back']);
+}
+
+// Cài đặt: the choice is applied and kept; "off" also stops the page from entering by itself.
+{
+	const p = page({ ua: ANDROID });
+	p.window.uitersOpeningDone = true;
+	p.touch();
+	p.set(true);
+	p.api.choose(false);
+	assert.equal(p.calls.exit, 1);
+	assert.deepEqual(p.calls.stored, ['uiters.fullscreen', 'off']);
+	p.set(false);
+	p.touch();
+	assert.equal(p.calls.enter.length, 1);
+	assert.equal(p.api.choose(true), true);
+	assert.equal(p.calls.enter.length, 2);
+	assert.deepEqual(p.calls.stored, ['uiters.fullscreen', 'on']);
 }

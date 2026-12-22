@@ -115,7 +115,11 @@ func _process(_delta: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and MobilePlatform.claim_go_back_request():
-		_on_quit_pressed()
+		if OS.has_feature("web"):
+			# A tab cannot be closed by the game: the browser's next Back leaves the page.
+			MobilePlatform.release_web_back()
+		else:
+			_on_quit_pressed()
 
 
 ## A browser tab cannot be closed by the game, so Web builds have no Thoát.
