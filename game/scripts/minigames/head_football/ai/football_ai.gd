@@ -22,6 +22,12 @@ const PATIENCE := 45
 const HEADER_GAP := 22.0
 const VOLLEY_GAP := 40.0
 const DEFEND_GAP := 26.0
+## When the rival gets to the ball first, it waits this far goal-side of it instead of running in under it: a ball flicked
+## over its head there would leave the goal open.
+const COVER_GAP := 78.0
+## A ball this close ahead at jumping height, with the rival this close to it, is worth going up for.
+const CHALLENGE_REACH := 46.0
+const CHALLENGE_RIVAL := 62.0
 
 enum Plan { ATTACK, DEFEND }
 
@@ -42,6 +48,8 @@ var _picky: bool = true
 ## Ticks it has had the ball in reach without a shot at the goal.
 var _waited: int = 0
 var _willing_jump: bool = true
+## This thought it covers its goal when the rival is first to the ball (cover_chance).
+var _cover: bool = false
 var _careless: bool = false
 ## This thought it goes for an overhead kick when the chance comes (bicycle_rate).
 var _bicycle: bool = false
@@ -51,6 +59,8 @@ var _volley: bool = false
 var _swing_move: int = 0
 ## Thoughts left in which it goes right up to the ball for a chip.
 var _blocked: int = 0
+## Ticks the rival has stood in its way to a ball beyond them.
+var _held: int = 0
 var _changes: Array[int] = []
 var _hold_left: int = 0
 var _tick: int = 0
@@ -72,6 +82,7 @@ func decide(sim: FootballMatch) -> int:
 		_seen.clear()
 		_think_left = 0
 		_recover_left = 0
+		_held = 0
 		return 0
 	if not _was_live:
 		_was_live = true
@@ -99,7 +110,8 @@ func decide(sim: FootballMatch) -> int:
 	if strike != 0:
 		return keys | strike
 	var jump := _jump(sim, me)
-	if jump == 0 and _must_hop(sim, me):
+	_held = _held + 1 if _rival_blocks(sim, me) else 0
+	if jump == 0 and (_must_hop(sim, me) or _held > params.reaction_ticks and me.ground_ticks >= sim.params.hop_rest):
 		jump = Keys.JUMP
 		_jump_wait = JUMP_COOLDOWN
 	return keys | jump
@@ -122,9 +134,12 @@ func _think(sim: FootballMatch, me: FootballPlayer) -> void:
 		if _changes.size() > 5:
 			_hold_left = HOLD_TICKS
 		plan = next
+	_cover = rng.randf() < params.cover_chance
 	if _wrong_side(me, ball):
 		# The ball is between it and its own goal: get back round it first (hopping over it, see decide).
 		target_x = ball.x - side * 30.0
+	elif _cover and _rival_first(sim, landing, me):
+		target_x = landing - side * COVER_GAP
 	elif plan == Plan.DEFEND:
 		target_x = landing - side * DEFEND_GAP
 	elif _blocked > 0:
@@ -168,12 +183,14 @@ func _jump(sim: FootballMatch, me: FootballPlayer) -> int:
 	for t in range(1, _seen.size()):
 		velocity = _fly(sim, ball, velocity)
 		ball += velocity * FootballMatch.DT
+	var rival := sim.players[1 - seat]
+	var reach := CHALLENGE_REACH if _cover and absf(rival.feet.x - ball.x) < CHALLENGE_RIVAL else 24.0
 	for t in range(1, 21):
 		velocity = _fly(sim, ball, velocity)
 		ball += velocity * FootballMatch.DT
 		if t < 4:
 			continue
-		var over := absf(ball.x - me.feet.x) < 24.0 and (ball.x - me.feet.x) * side >= -4.0
+		var over := absf(ball.x - me.feet.x) < reach and (ball.x - me.feet.x) * side >= -4.0
 		var height := ball.y >= me.head().y - 60.0 and ball.y <= me.head().y + 6.0
 		if over and height:
 			_jump_wait = JUMP_COOLDOWN
@@ -229,6 +246,12 @@ func _wrong_side(me: FootballPlayer, ball: Vector2) -> bool:
 	return (me.feet.x - ball.x) * side > 6.0
 
 
+## The rival is nearer to where the ball comes down, on the far side of it.
+func _rival_first(sim: FootballMatch, landing: float, me: FootballPlayer) -> bool:
+	var rival := sim.players[1 - seat]
+	return absf(rival.feet.x - landing) + 12.0 < absf(me.feet.x - landing) and (rival.feet.x - landing) * side > -20.0
+
+
 ## Going back toward its own goal, the ball just ahead at body or head height (it waits for such a ball). A ball
 ## higher than the head is run under; one on the grass is hopped over (_must_hop).
 func _in_the_way(me: FootballPlayer, ball: Vector2) -> bool:
@@ -242,6 +265,16 @@ func _must_hop(sim: FootballMatch, me: FootballPlayer) -> bool:
 	var gap := (me.feet.x - sim.ball.x) * side
 	return (me.feet.y >= FootballMatch.FLOOR and _jump_wait == 0 and gap > 6.0 and gap < 40.0
 			and FootballMatch.FLOOR - sim.ball.y <= 24.0 and (target_x - me.feet.x) * side < 0)
+
+
+## The rival stands right in its way, with the ball beyond: the two would push each other in place while the ball lies
+## there, so it goes over them, with rested legs.
+func _rival_blocks(sim: FootballMatch, me: FootballPlayer) -> bool:
+	var rival := sim.players[1 - seat]
+	var way := signf(sim.ball.x - me.feet.x)
+	var gap := (rival.feet.x - me.feet.x) * way
+	return (me.feet.y >= FootballMatch.FLOOR and _jump_wait == 0 and gap > 0.0 and gap < 2.0 * FootballMatch.HEAD + 4.0
+			and (sim.ball.x - rival.feet.x) * way > 0.0)
 
 
 ## A slow ball on the grass just in front of it: worth the Super's long wind-up.

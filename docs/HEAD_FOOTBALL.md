@@ -41,7 +41,12 @@ Máy dùng cùng luật với bản B, có phản hồi hình, tiếng và cú s
 - mức kén chọn cú sút: máy giỏi chỉ sút khi đường bay kết thúc trong khung, nếu bị chắn thì áp sát để hất bổng;
 - tỉ lệ đứng lùi để vô-lê thay vì đánh đầu (`volley_preference`: Dễ 0.7, Vừa và Khó 0.85). Máy luôn thử sút trước, chỉ nhảy đánh đầu khi không có cú sút;
 - tỉ lệ nhảy đánh đầu;
+- tỉ lệ đứng lùi che khung khi bạn tới bóng trước, thay vì lao vào để bóng bị hất qua đầu (`cover_chance`: Dễ 0, Vừa 0.28,
+  Khó 0.4);
 - tỉ lệ sút hụt.
+
+Bạn đứng chắn hoặc chạy ép vào máy khi bóng nằm sau lưng bạn thì máy nhảy qua đầu bạn để tới bóng, nên không thể giữ một
+phím chờ hết giờ.
 
 So với lúc đầu, bóng bay chậm hơn 25% nhưng giữ nguyên quỹ đạo. Bóng chịu thêm các tác động sau:
 - cản không khí (mất 10% tốc độ mỗi giây);
@@ -62,8 +67,8 @@ Cân bằng "sút là chính" (luật B/C; luật A, Classic, giữ nguyên):
   vẫn tính. **Số tạm**, chờ người chơi tay A/B: người chơi giả lập bằng script (6 kiểu bấm, 3 mức, 2 phía, 216 trận) có
   phản lưới do móc bóng giảm từ 224 xuống 48, bàn thắng nhờ móc bóng gần như không đổi (2 128 và 2 149). Trong sân thử
   bật **Móc bóng bật biên: như cũ** để so sánh.
-- Số đo máy đấu máy (120 trận mỗi cặp): Vừa đấu Vừa có 40 % bàn từ cú sút và 28 % bàn đánh đầu; Khó đấu Dễ 48 % và
-  26 %. Phần còn lại là phản lưới (khoảng 20–30 %) và bàn chạm thân.
+- Số đo máy đấu máy (60 trận mỗi cặp): Vừa đấu Vừa có 56 % bàn từ cú sút và 23 % bàn đánh đầu; Khó đấu Dễ 62 % và
+  19 %. Phần còn lại là phản lưới và bàn chạm thân.
 
 Chuyển động và khung thành:
 - Sân chỉ đứng hình khi có bàn, cứu thua hoặc Siêu sút; cú chạm thường chỉ rung nhẹ.
@@ -75,6 +80,31 @@ Chuyển động và khung thành:
 - Khi bóng vừa vào tầm sút, một vòng xanh nhỏ hiện quanh bóng 12 tick; mũi tên ngắm ở lại.
 - Khung thành `fb_goal_v01` (vẽ bằng script, chờ duyệt): cột, xà, lưới hai lớp có chiều sâu, đế và bóng đổ. Bóng vào lưới
   nằm sau lưới gần; lưới phồng khi có bàn, xà rung khi bóng trúng xà.
+
+## Chống bấm loạn (luật B/C)
+
+Bấm loạn phím không được lợi hơn nhìn bóng rồi mới bấm. Các số nằm trong `football_params.gd`; luật A giữ nguyên.
+
+| Luật | Điều xảy ra |
+|---|---|
+| Hồi sau cú sút | Sút trúng bóng: 6 tick sau mới sút tiếp (`kick_recovery`). Sút hụt: 8 tick, mỗi lần hụt liên tiếp thêm 8 tick, tối đa 45 (`whiff_recovery`, `whiff_most`), và chỉ chạy được một nửa tốc độ trong lúc đó (`whiff_pace`). Từ lần hụt thứ hai cầu thủ loạng choạng. Sút trúng, hoặc 60 tick không sút, thì xóa hết |
+| Bấm sớm | Bấm **Sút** hoặc **Siêu sút** trong 6 tick cuối của lúc hồi thì cú sút tự ra ngay khi hồi xong (`STRIKE_BUFFER_TICKS`), không bị mất phím. Bấm sớm hơn thì không tính |
+| Nhảy liên tục | Nhảy lại trong 28 tick sau khi chạm đất là nhảy mệt: mỗi lần liên tiếp giảm 20 % lực nhảy, tốc độ chạy và tốc độ đánh đầu, tối đa ba bậc (`hop_loss`, `hop_rest`) |
+| Giao bóng sau bàn thắng | Bóng rơi lệch khoảng 60 px về phía người vừa thua bàn, chỗ rơi và độ cao đổi theo đồng hồ (`serve_offset`, `serve_spread`, `serve_rise`), nên không học thuộc được một cú lao lên ghi bàn. Lần giao đầu trận vẫn ở chính giữa. Hai phía đối xứng |
+
+Số đo bằng người chơi giả lập thấy bóng trễ 12 tick như người thật (24 trận mỗi dòng, ghi số trận **thắng - hòa - thua** của
+người chơi giả lập):
+
+| Cách chơi | Đấu Vừa | Đấu Khó |
+|---|---|---|
+| Chỉ chạy theo bóng và nhảy liên tục, không sút | 8 - 2 - 14 | 1 - 1 - 22 |
+| Chạy, nhảy và sút liên tục | 0 - 0 - 24 | 0 - 0 - 24 |
+| Đứng trong khung bấm loạn | 0 - 0 - 24 | 0 - 0 - 24 |
+| Người mới: chạy theo bóng, sút khi bóng gần (48 trận với Vừa) | 13 - 7 - 28 | 0 - 0 - 24 |
+
+Người mới giả lập thắng Dễ 28 trong 32 trận. Chưa đo bằng người thật. Nếu Vừa hoặc Khó quá sức người mới thì giảm
+`cover_chance`, nhưng giảm nhiều là bấm loạn có lợi trở lại: Vừa về 0 thì người mới giả lập thắng 20 trong 48 trận, còn chỉ
+nhảy liên tục thắng 19 trong 24.
 
 ## Động tác bóng đá
 
@@ -100,15 +130,18 @@ Lõi trận xử lý những tình huống hai người cùng tranh một quả 
 |---|---|---|
 | Hai người chạy ép vào bóng từ hai phía | Hai người bật lùi, bóng vọt lên giữa hai đầu, có lời hô TRANH CHẤP! | Sân thử, hai người cùng giữ phím chạy vào bóng ở giữa sân |
 | Bóng nằm ngay dưới chân, hoặc bị người đang rơi xuống đè lên | Bóng trượt ra phía trước, không bị dí xuống cỏ | Đứng lên bóng, hoặc nhảy rồi rơi xuống đúng chỗ bóng |
+| Luật B/C: hai người giằng co mãi một chỗ (cả hai chạm bóng trong 2 giây gần nhất hoặc còn ép sát nhau ngay cạnh bóng, bóng chưa đi ngang quá 70 px): bóng bị ép giữa hai thân lần thứ hai, hoặc giằng co đã 210 tick (3,5 giây) | Hai người văng ra như hai cú sút chạm nhau, bóng bổng về nửa sân rộng hơn. Không bao giờ cắt ngang cú sút hay Siêu sút đang lấy đà | Hai người cùng giữ phím chạy vào nhau và nhảy liên tục |
 | Bóng nằm vắt trên hai đầu | Bóng nảy nhẹ qua một bên đầu | Hai người đứng sát nhau, cho bóng rơi đúng giữa hai đầu |
 | Bóng kẹt trên xà, sát tường hoặc giữa người với khung | Sau 75 tick (1,25 giây) bóng tự nảy ra giữa sân, có lời hô BÓNG KẸT! | Nhảy ép bóng vào góc trên xà |
 | Chạy vào bóng trên cỏ | Bóng lăn trước chân (dắt bóng), không văng đi | Giữ phím chạy về phía bóng |
-| Một người rơi xuống đầu người kia | Người ở trên bật nhẹ lên (DẬM ĐẦU!); không ai bị đẩy ngang quá 6 px mỗi tick | Nhảy lên rồi rơi đúng đầu đối thủ |
+| Một người rơi xuống đầu người kia | Người ở trên bật nhẹ lên (DẬM ĐẦU!); không ai bị đẩy ngang quá 6 px mỗi tick. Ở luật B/C mỗi lần nhảy chỉ bật một lần, sau đó trượt xuống, không cưỡi trên đầu mãi | Nhảy lên rồi rơi đúng đầu đối thủ |
 | Hai cú sút ngược hướng chạm bóng cùng lúc (cùng sút thường hoặc cùng Siêu sút) | Không ai thắng: hai người văng ra, bóng bổng qua đầu về nửa sân rộng hơn, ngoài tầm sút của cả hai; 16 tick sau mới sút lại được, và phải bấm lại (giữ phím hay đang lấy đà đều không tự thành cú sút). Ngay vạch giữa sân thì mỗi lần bóng đổi sang một bên. Có lời hô TRANH CHẤP! và không tính cú sút cho ai | Hai người đứng hai bên bóng, bấm sút cùng lúc |
 | Sút bóng vào người đối phương đang ép sát, bóng dội qua lại giữa hai thân | Từ lần thứ ba bóng đổi người mà chưa thoát ra (chưa đi ngang quá 24 px) thì thành tranh chấp như trên, không cộng dồn "Cứu thua". Bóng chỉ bật một thân rồi thoát thì đá tiếp; ai đang lấy đà thì cú đó được chạm bóng trước | Hai người cùng giữ phím chạy vào nhau và bấm sút lệch nhịp |
 | Siêu sút và sút thường chạm bóng cùng lúc | Siêu sút thắng và được ghi công (cú sút, Siêu sút, bàn thắng); đối phương chạm bóng sau đó thì tính như thường | Bản C có Siêu sút, hai người cùng sút một quả |
 | Hết giờ khi bóng đang bay vào khung | Trận kết thúc ngay, bóng vào lưới sau đó không tính | Sút xa ở giây cuối |
 | Bóng nằm trên đầu hay ép vào người nhiều tick liền | Tính một lần đánh đầu (hoặc chạm người) và một tiếng; bóng rời ra hơn 6 tick rồi quay lại, hoặc có cú sút, mới là lần mới | Đội bóng trên đầu rồi nhảy |
+| Cả quả bóng qua hết vạch, dưới xà | Là bàn thắng, kể cả khi bóng bị người đẩy hay ép qua vạch lúc đang bật ra | Đứng trong khung ép bóng về phía lưới |
+| Cú sút đang vào khung chỉ sượt đầu hoặc người của người thủ | Vẫn là bàn của người sút, giữ kiểu cú sút và tính "Sút trúng"; không ghi "Phản lưới". Người thủ sút, hoặc tự đưa vào quả không phải cú dứt điểm, thì vẫn là phản lưới | Sút sát đầu người thủ |
 | Đánh đầu hoặc chặn cú sút đang bay vào khung mình | Lời hô CỨU THUA! và tiếng "ồ" | Bài **Cứu bóng sát xà** |
 
 Phần trình diễn có ở trận trên campus và bản C:

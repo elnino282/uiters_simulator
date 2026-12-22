@@ -120,7 +120,7 @@ Bảng "Đấu với máy" có một dòng cho mỗi trò và mỗi mức:
 Từ audit 24/11, người chơi điều khiển bằng script đơn giản, chỉ để biết nên nhìn vào đâu:
 
 - Bóng rổ đối kháng, mức Vừa: máy ném 10/10, thắng 27–9.
-- Bóng đá, mức Vừa: 14–6 trong 60 giây.
+- Bóng đá, mức Vừa (đo lại 22/12): người mới giả lập thắng 13, hòa 7, thua 28 trong 48 trận ([cách đo](HEAD_FOOTBALL.md#chống-bấm-loạn-luật-bc)).
 - Ném bóng: 19 quả được tính, 0 quả vào, với các cú vuốt thẳng lên.
 
 Các số này là **giả thuyết**, không dùng để chỉnh độ khó.

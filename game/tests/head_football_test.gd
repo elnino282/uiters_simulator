@@ -909,7 +909,7 @@ func _after_a_clash() -> void:
 							sim.step(keys[0], keys[1])
 							if clashed and events.any(func(e: Array) -> bool: return e[0] == &"kick"):
 								unpressed.append(label)
-							if not clashed and sim.players[0].stun > 0:
+							if not clashed and events.has([&"scramble", -1]) and sim.players[0].stun == FootballMatch.KICK_CLASH_RECOVERY:
 								clashed = true
 								clashes += 1
 								# A kick that was still to meet the ball met it on this tick, or there was none.

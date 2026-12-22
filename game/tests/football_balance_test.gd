@@ -5,7 +5,7 @@ extends SceneTree
 ## minority, the players kick at least 0.6 times per header, a match still has goals in it, and Khó still beats Dễ.
 ## (Before round 7, Vừa against Vừa: 28% of goals from kicks, 47% headers, 0.46 kicks per header.)
 ## Any change to the core reshuffles every match, so a few matches measure luck: over 6 the kick share swings by tens of
-## points. Over 60 it stays within a few points of its real value (Vừa against Vừa: about 40% kicks, 27% headers), and
+## points. Over 60 it stays within a few points of its real value (Vừa against Vừa: about 56% kicks, 23% headers), and
 ## the bars below leave that much room.
 
 const KICK_STYLES: Array[StringName] = [&"drive", &"chip", &"volley", &"bicycle", &"super", &"down"]

@@ -55,6 +55,7 @@ suite | 4 | --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd | Thẻ 
 suite | 16 | --fixed-fps 60 --script res://tests/head_football_test.gd | Head football prototype (mirrored contacts, scoring, variants and local flow)
 suite | 26 | --fixed-fps 60 --script res://tests/football_ai_test.gd | Head football computer player (PD-066)
 suite | 145 | --fixed-fps 60 --script res://tests/football_balance_test.gd | Head football balance, shooting first (PD-066)
+suite | 29 | --fixed-fps 60 --script res://tests/football_fair_play_test.gd | Head football fair play (no jammed ball, no mashing, goal line and credit)
 suite | 3 | --fixed-fps 60 --script res://tests/football_versus_test.gd | Head football on the campus (PD-066)
 suite | 1 | --fixed-fps 60 --script res://tests/football_menus_test.gd | Head football screens in the versus frame (PD-066)
 suite | 13 | --fixed-fps 60 --script res://tests/football_tutorial_test.gd | Head football Học chơi (PD-066)
