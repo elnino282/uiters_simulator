@@ -204,6 +204,7 @@ func _test_hidden_tab() -> void:
 	await process_frame
 	check(not NetClient.hidden_too_long(59.0), "A tab hidden 59 s keeps its connection")
 	check(NetClient.hidden_too_long(61.0), "A tab hidden 61 s closes it")
+	check(not NetClient.hidden_too_long(599.0, true) and NetClient.hidden_too_long(601.0, true), "With a table waiting it has ten minutes (PX-26)")
 
 
 ## NET-13: the server sends a keepalive to each logged-in player every KEEPALIVE_SECONDS; a client that hears none for

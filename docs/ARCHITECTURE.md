@@ -211,9 +211,11 @@ itself, so the server also sends each logged-in player a keepalive RPC every 5 s
 client that hears none for 15 s while its loop runs closes the connection and `ConnectionWiring` picks it up. On the Web a page being left (`pagehide`) closes its
 connection (`NetClient.drop`): a browser that keeps the page (bfcache) keeps the connection too, and the account would
 stay "in the game". A tab hidden for `HIDDEN_DROP_SECONDS` (60 s) closes it too (`visibilitychange` and a browser
-timer, since a hidden tab stops the game loop; NET-01), and each connection buffers 4 MiB / 65536 messages, so a full
+timer, since a hidden tab stops the game loop; NET-01); with a private table waiting for a friend (`hold_hidden`, set by
+`MatchLobbyWiring`) it stays connected for `HIDDEN_HOLD_SECONDS` (10 min), polls every 5 s and `WebShare.call_back` puts the
+friend's name in the tab's title. Each connection buffers 4 MiB / 65536 messages, so a full
 room's traffic until then is kept. A private room is freed when its last member leaves;
-when that member's connection ended instead, only after `empty_room_grace` (60 s), so that `ConnectionWiring` can
+when that member's connection ended instead, only after `empty_room_grace` (10 min, as long as a private table is held), so that `ConnectionWiring` can
 put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
 
 **Wire nodes.** The same node paths exist on the server and on each client, so RPCs match:
@@ -247,12 +249,13 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerMatches` | online versus lobbies and matches, one `ServerMatch` per court, ticked on `physics_frame`; an invited member may open its lobby away from the court (PD-083) |
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
-| `ServerMatchLobbies` | Owns private codes, friend invitations, same-court queues, account holds, table tennis and rematch voting (PD-115). A private game never awards Elo. |
+| `ServerMatchLobbies` | Owns private codes, friend invitations, same-court queues, account holds, table tennis and rematch voting (PD-115). A table waits `HOLD` (10 min); a seated player who hides the tab or drops keeps the seat (`away` in the table's state) and gets it back with the room. A private game never awards Elo. |
 | `ServerCourtPair` | Runs the existing basketball, pool or badminton simulation for two pre-seated players. Sends game traffic to the matching sport node in each recipient's current room. |
 | `ServerMatchHub` | Ticks the registries, enforces exclusive access to courts and accounts and routes room signals, reconnects and departures. |
 | `ServerRatings` | Computes per-game boards and rating changes, then persists both player rows and the match together through `AccountStore.record_match`. |
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
+| `ServerMeasure` | anonymous measurements (PD-119, `Proposed`): one JSON line per visit, written when it ends to `measure/<day>.jsonl` beside the database: seconds to the login, the campus, each step of the first quest and the first game, games started and finished, loading time and median FPS (told by `MeasureWiring` as the `measure` kind of `report_quest_event`). No account, name or address; a person's random ID lasts one day and lives in memory only; files go after 90 days. Read by `tools/playtest_report.py` |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058); a sender that takes its request back waits `FriendRules.WITHDRAW_COOLDOWN` (120 s) before asking the same player again (SEC-L4) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
@@ -468,10 +471,9 @@ board requests pass a `RateLimit` bucket (three at once, then one a second); one
 answered with the last board sent to the peer for that game, variant and place, or an empty board
 (`ServerScores.empty_board`), so a screen waiting for its board (the classroom's Sổ điểm) always gets one. Accepted rounds may grant items through
 `ServerProgress.grant` and feed the ĐRL ledger (`round_recorded`). A round the database cannot write is answered
-as a refused one (`Refusal.NOT_SAVED`): no item, no signal. The save answer also carries the details of the
-player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước"), and
-`BasketballWiring` pairs the daily list that follows a saved round with the one before it for the result's challenge
-line (`ShootoutResult.challenge_line`).
+as a refused one (`Refusal.NOT_SAVED`): no item, no signal, and the round stays open, so Thử lại can send it again. A
+summary sent again after it was saved gets the same answer for `RESUME_SECONDS` and is not saved twice. The save answer also carries the details of the
+player's round before it (`previous`, `AccountStore.last_detail`; the Ném bóng result shows "Lượt trước").
 
 **Database.** `AccountStore` (`scripts/net/account_store.gd`) is the only class that touches SQLite;
 `SCHEMA_VERSION` is **11**, and `open()` migrates older files in place. Tables: `meta`, `players` (incl.
@@ -488,7 +490,8 @@ A query waits up to `BUSY_TIMEOUT_MS` (200 ms, `PRAGMA busy_timeout`) for a lock
 round, profile, progress, friend or report write that still fails logs a warning naming it (DATA-05).
 
 **Online 1v1 (PD-115).** `MatchLobbyWiring` opens `MatchLobby` from a sport, Friends, `MeetInbox` or a Web link.
-`GameShell` holds a validated code through login and onboarding for confirmation. The server checks the host at
+`GameShell` holds a validated code through login and onboarding; a page opened with a match link goes straight to the
+shared room (`OnlineScreensWiring.to_match`), one opened with `#room=` to that room. The server checks the host at
 the court and uses one code space across sports. Same-court games have no code and require both players there.
 The server revokes invitations when a friend becomes busy, declines, is blocked or the code changes. Neither
 guest nor host switches campus rooms. The sport's start message takes control from the shared page. A late start after leaving is ignored.
@@ -675,10 +678,12 @@ time in `MinigameHost`, steps back on Esc and `release()`s the mode when it clos
 chapters are kept in `LocalSettings`.
 
 **Shared versus screens.** The basketball versus scenes are the base for the other games: football, badminton and
-pool inherit `versus_mode_menu.tscn`, `versus_difficulty.tscn`, `versus_how_to.tscn` and `versus_result.tscn`
+pool inherit `versus_mode_menu.tscn`, `versus_how_to.tscn` and `versus_result.tscn`
 (their own `football_*`/`badminton_*`/`pool_*` scenes add a pitch, court or table view; badminton and pool also inherit
-`versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Kiểu đấu → độ khó → cách chơi → match → result
-(Đấu lại / Rời sân, Rời bàn for pool).
+`versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Vào trận (level, play
+now, play with people, learn, on one page) → match → result (Đấu lại / Rời sân, Rời bàn for pool). `MatchEntry`
+(`scripts/minigames/shared/`) remembers the last level and what was reached at each in `LocalSettings`, and gives a first
+match its `MatchCoach`: one short line at a time, gone when the player did what it says.
 `VersusPause`'s Cài đặt (`settings_requested`, MENU-02) goes up through the match screen and its wiring (connected in
 `_swap`) to `MinigamesWiring`; the shell's `MenuPages.open_settings_over()` shows the Cài đặt page alone over the match
 (`GameMenu.open_over`: only that tab, drawn above `MinigameHost`, no account buttons). The pause stays open under it,
@@ -686,9 +691,11 @@ so Esc or Đóng goes back to the pause; table tennis shares this pause too.
 
 **Score saving.** Each wiring has `bind_net(net)`. Online, a round is opened on the server when it starts and its
 summary sent when it ends (section 3, Scores); the answer (saved, best, record, items) fills the menus and results.
-Offline nothing is saved and the record is the session's. `VersusResult` (so every shared result) has the line that says
-what is known of the saving (`show_sent`, `show_saved`): "Đang lưu…" until the server answers, "Chưa xác nhận lưu" after
-`CONFIRM_SECONDS` without one, and a later answer still counts; `ShootoutResult` does the same on its status line.
+Offline nothing is saved and the record is the session's. Each wiring has a `GameReport` (`scripts/minigames/shared/`),
+which puts what the server sent after the game into at most three lines: the record or new stars, the day's challenge, the
+ĐRL with the nearest milestone. Every result shows it in the same `RewardStrip`; while it does, `DrlWiring` keeps its own
+notice back. A saved result says nothing about the saving; otherwise it reads "Đang lưu…", "Chưa xác nhận lưu" after
+`CONFIRM_SECONDS` (a later answer still counts) or the reason, with Thử lại where sending the summary again can help.
 
 **Shared minigame feedback.** `GameFeel` (`scripts/minigames/shared/game_feel.gd`, a `Control` the screen makes in
 code and places under its HUD) gives pool, table tennis and the classroom one entry point, `play(tier, at, points,
@@ -748,8 +755,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   `BadmintonMatch` settles racket, bodies, net and floor in the order the
   shuttle meets them; `forecast()` is that flight with nobody striking, read by the landing mark and the computer.
   `BadmintonDrillScreen` (Tập trả cầu, offered by `BadmintonModeMenu`) feeds two shuttles and opens no server round.
-  Against the computer; results reported as `badminton_npc` (`BadmintonResult` shows the server's answer, or that none
-  came), stars and the longest rally kept on the device.
+  Against the computer; results reported as `badminton_npc`, stars and the longest rally kept on the device.
   Friendly court games (PD-101): `BadmintonMatch.snapshot()`/`restore()` carry the whole state bit for bit and
   `forfeit()` ends a match; `net/BadmintonServerMatch` is the lobby and the 60 Hz match on the server (a mask queue per
   seat, a snapshot every 3 ticks, a player who leaves forfeits; one whose connection ends holds its seat for 30 s while

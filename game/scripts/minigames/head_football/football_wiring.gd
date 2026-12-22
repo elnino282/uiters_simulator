@@ -2,13 +2,11 @@ class_name FootballWiring
 extends RefCounted
 ## The head-football flow on the campus (PD-066), a Mediator laid out like the basketball versus flow (VersusWiring).
 ## The shell opens it when the player presses E at the football pitch's MinigameEntry; it holds ModeController's
-## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Kiểu đấu (Đấu máy 1v1;
-## Bạn bè 1v1 "Sắp có"; Học chơi) → độ khó → cách chơi → the match → the result (Đấu lại or Rời sân). Đá ngay goes
-## from Kiểu đấu straight into a match at Dễ. Esc goes one screen back; from Kiểu đấu it leaves. Học chơi opens from its
-## card and from the controls page. Thử một cú sút (one goal on an empty net, nothing reported) opens from Kiểu đấu,
-## which offers it once the first time; its goal leads into a match at Dễ. The question asked and the chapters finished
-## are kept on this device (LocalSettings section `football`; without settings, tests, the question is not asked and
-## the chapters are kept for the session). Matches against the computer run on this device and are not rated; `match_finished` reports
+## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Vào trận (Đá ngay at the level
+## picked there; Chơi với người "Sắp có"; Thử một cú sút; Học chơi) → the match → the result (Đấu lại or Rời sân). Esc
+## goes one screen back; from Vào trận it leaves. Thử một cú sút (one goal on an empty net, nothing reported) leads into
+## a match at Dễ. The chapters finished are kept on this device (LocalSettings section `football`; without settings,
+## tests, for the session). Matches against the computer run on this device and are not rated; `match_finished` reports
 ## each one, and online the server keeps its result (bind_net).
 
 signal match_finished(court_id: StringName, summary: Dictionary)
@@ -18,14 +16,11 @@ signal settings_requested
 
 const SCENE_DIR := "res://scenes/minigames/head_football/"
 const MODE_MENU := SCENE_DIR + "football_mode_menu.tscn"
-const DIFFICULTY := SCENE_DIR + "football_difficulty.tscn"
-const HOW_TO := SCENE_DIR + "football_how_to.tscn"
 const MATCH := SCENE_DIR + "football_versus.tscn"
 const RESULT := SCENE_DIR + "football_result.tscn"
 const TUTORIAL_MENU := SCENE_DIR + "football_tutorial_menu.tscn"
 const TUTORIAL := SCENE_DIR + "football_tutorial.tscn"
 const SETTINGS_SECTION := "football"
-const OFFERED_KEY := "tutorial_offered"
 const CHAPTERS_KEY := "tutorial_chapters"
 
 var modes: ModeController
@@ -42,8 +37,8 @@ var player_look: Callable
 var settings: LocalSettings
 var _chapters_done: Array = []
 var _net: NetClient
-## Matches sent to the server and not answered yet: only the answer to the last one is shown (UI-06).
-var _unanswered: int = 0
+## What the match just played brought, for its result.
+var report := GameReport.new(NpcMatchScoreGame.FOOTBALL)
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -54,9 +49,7 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 ## Online, each match against the computer is reported to the server (ServerScores, NpcMatchScoreGame).
 func bind_net(net: NetClient) -> void:
 	_net = net
-	if not net.round_result.is_connected(_on_round_result):
-		net.round_result.connect(_on_round_result)
-		net.connected.connect(_forget_unanswered)
+	report.bind_net(net)
 
 
 func is_open() -> bool:
@@ -81,43 +74,26 @@ func close() -> void:
 
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU)
-	menu.call(&"set_online_enabled", false)
+	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION)
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", open_tutorial)
-	menu.connect(&"play_now_chosen", _play_now)
 	menu.connect(&"first_shot_chosen", _start_first_shot)
 	menu.call(&"focus_default")
-	if settings != null and not bool(settings.value(SETTINGS_SECTION, OFFERED_KEY, false)):
-		settings.set_value(SETTINGS_SECTION, OFFERED_KEY, true)
-		menu.call(&"show_offer")
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
 	if chosen != &"npc_1v1":
-		return  # online football is not there yet; its card says "Sắp có"
-	mode = chosen
-	var page := _show(DIFFICULTY)
-	page.connect(&"difficulty_chosen", _on_difficulty_chosen)
-	page.connect(&"back_requested", _show_modes)
-	page.call(&"focus_default")
+		return  # online football is not there yet; its button says "Sắp có"
+	_play((screen as VersusModeMenu).level() if screen is VersusModeMenu else MatchEntry.last_level(settings, SETTINGS_SECTION))
 
 
-## Đá ngay: a match at Dễ without the screens between.
-func _play_now() -> void:
+## A match against the computer at `level`, which this device remembers.
+func _play(level: StringName) -> void:
 	mode = &"npc_1v1"
-	difficulty = &"easy"
-	_start_match()
-
-
-func _on_difficulty_chosen(level: StringName) -> void:
 	difficulty = level
-	var page := _show(HOW_TO)
-	page.call(&"setup", true)
-	page.connect(&"start_requested", _start_match)
-	page.connect(&"back_requested", _on_mode_chosen.bind(mode))
-	page.connect(&"tutorial_requested", open_tutorial)
-	page.call(&"focus_default")
+	MatchEntry.remember(settings, SETTINGS_SECTION, level)
+	_start_match()
 
 
 func _start_match() -> void:
@@ -129,40 +105,28 @@ func _start_match() -> void:
 	game.settings = settings
 	game.my_look = player_look.call() as AvatarLook if player_look.is_valid() else null
 	game.start(difficulty, rng_seed)
+	MatchEntry.coach(game, settings, SETTINGS_SECTION, [
+		["A, D: chạy tới, lùi lại", "Nút trái, phải: chạy tới, lùi lại", MatchCoach.pressed([&"hf_p1_left", &"hf_p1_right"])],
+		["J: sút khi bóng tới chân", "Nút Sút: sút khi bóng tới chân", MatchCoach.pressed([&"hf_p1_kick"])],
+		["W: nhảy lên đánh đầu", "Mũi tên lên: nhảy lên đánh đầu", MatchCoach.pressed([&"hf_p1_jump"])],
+	])
+	report.begin()
 	if _net != null:
 		_net.open_round(NpcMatchScoreGame.FOOTBALL, court_id, String(difficulty))
 
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	var online := _net != null and _net.is_online()
-	if online:
-		_unanswered += 1
-		_net.finish_round(NpcMatchScoreGame.FOOTBALL, summary)
+	MatchEntry.keep_win(settings, SETTINGS_SECTION, summary)
+	report.send(summary)
 	var looks: Array = (screen as FootballVersusScreen).team_looks if screen is FootballVersusScreen else []
 	var result := _show(RESULT)
 	result.call(&"show_result", summary)
-	result.call(&"show_sent", online)
+	result.call(&"follow", report)
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
 	result.call(&"focus_default")
-
-
-## A new connection: answers to matches sent before it will not come.
-func _forget_unanswered() -> void:
-	_unanswered = 0
-
-
-## The server's answer to a match (UI-06). Another minigame's, an earlier match's, or one that comes once the result is
-## closed is not shown.
-func _on_round_result(answer: Dictionary) -> void:
-	if str(answer.get("game", "")) != NpcMatchScoreGame.FOOTBALL \
-			or int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
-		return
-	_unanswered = maxi(_unanswered - 1, 0)
-	if _unanswered == 0 and is_instance_valid(screen) and screen is VersusResult:
-		(screen as VersusResult).show_saved(answer)
 
 
 ## Học chơi: the chapter screen.
@@ -190,7 +154,7 @@ func _start_tutorial(chapter: int) -> void:
 
 func _start_first_shot() -> void:
 	var lessons := _show_lessons()
-	lessons.match_requested.connect(_play_now)
+	lessons.match_requested.connect(_play.bind(&"easy"))
 	lessons.start_first_shot()
 
 

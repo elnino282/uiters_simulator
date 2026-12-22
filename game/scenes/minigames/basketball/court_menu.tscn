@@ -183,9 +183,16 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="PlayVersus" type="Button" parent="VersusCard/Rows"]
+[node name="PlayNow" type="Button" parent="VersusCard/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
-text = "Chơi Đối kháng"
+text = "Chơi ngay · máy Dễ"
+
+[node name="PlayVersus" type="Button" parent="VersusCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Chọn mức, chơi với người"

@@ -66,7 +66,6 @@ func _ready() -> void:
 	_pause_menu.connect(&"leave_requested", leave_requested.emit)
 	_pause_menu.connect(&"how_to_requested", _open_how_to)
 	_pause_menu.connect(&"settings_requested", settings_requested.emit)
-	_how_to.call(&"setup", false)
 	for team in 2:
 		var face := TextureRect.new()
 		face.name = "RedFace" if team == 0 else "GreenFace"

@@ -171,7 +171,6 @@ func _ready() -> void:
 	_pause_menu.connect(&"leave_requested", leave_requested.emit)
 	_pause_menu.connect(&"how_to_requested", _open_how_to)
 	_pause_menu.connect(&"settings_requested", settings_requested.emit)
-	_how_to.call(&"setup", false)
 	_how_to.connect(&"back_requested", _close_how_to)
 	(%Pause as Button).pressed.connect(_pause)
 	aim_pad.pointer_pressed.connect(_on_pad_pressed)

@@ -13,6 +13,10 @@ extends Node2D
 ## Scores (G6b): a client opens a minigame round (open_round), sends its summary when it ends (finish_round) and asks
 ## for a leaderboard (request_board); the server answers round_result and board (JSON, ServerScores).
 
+## The kind of a report_quest_event that carries measurements instead of a quest event (ServerMeasure, PX-49); a server
+## that does not know it drops it.
+const MEASURE := "measure"
+
 ## Server side.
 signal login_requested(peer_id: int, kind: String, value: String)
 ## Server side: the peer logs out for good (PD-088): forget its session and close the connection.

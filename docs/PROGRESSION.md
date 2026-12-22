@@ -100,7 +100,10 @@ Nhịp theo số hiện tại (`DrlRules`), khi chơi đủ mọi trần:
 - Di chuột (PC) hoặc nhấn (cảm ứng) vào người chơi khác → **thẻ SV thu nhỏ**: chân dung, tên, ngành, năm, danh hiệu, ĐRL. Có nút "Kết bạn" nếu chưa là bạn. Figma 27 (`208:4223`).
 
 ### 2.6 Điểm danh tuần
-- Ghi bằng sự kiện ĐRL `checkin:<ngày>` khi quẹt thẻ ở `GateCheckpoint` lần đầu trong ngày (đang online trong phòng).
+- Ghi bằng sự kiện ĐRL `checkin:<ngày>` khi quẹt thẻ ở `GateCheckpoint` lần đầu trong ngày (đang online trong phòng). Có thẻ thì
+  tới gần cổng là tự quẹt, cổng mở, bảo vệ chào tên; không phải bấm E (PX-46).
+- Lần đầu vào phòng trong ngày, người đã có thẻ thấy một thẻ nhỏ 6 giây: trò chơi lần trước, số thử thách hôm nay, sự kiện đang
+  có; **Chơi tiếp** đưa về trò đó. Thẻ không nói đã vắng bao lâu và bỏ qua thì không mất gì.
 - Hiển thị ở tab Thẻ SV, ô "Hôm nay": 7 ô T2–CN, ô hôm nay viền đậm, "4/5 → +15".
 - Lỡ ngày không bị phạt, không có chuỗi liên tục.
 
@@ -232,7 +235,7 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
 2. Vào phòng: toast "Nhận N món mới · xem trong Tủ đồ" và chấm đỏ trên tab menu (đồ Năm 1); toast "+N ĐRL" nếu có tiến độ cũ. Esc → Thẻ SV: thẻ có tên in hoa, MSSV 26520001,
    Khoá 2026; ĐRL, 9 mốc, ô Hôm nay.
 3. Chơi một trận bóng rổ với máy: "+2 ĐRL" (thắng hoặc kỷ lục: +3). Chơi tiếp tới khi hết cộng (20/ngày).
-4. Ra cổng, quẹt thẻ (E ở bốt gác khi đã có thẻ): "+3 ĐRL", ô điểm danh hôm nay sáng.
+4. Ra cổng, tới gần bốt gác khi đã có thẻ (tự quẹt): "+3 ĐRL", ô điểm danh hôm nay sáng.
 5. Tủ đồ: mặc balo UIT, mũ bảo hiểm, đổi thẻ; đóng menu: client kia thấy đồ mới. Di chuột vào người chơi kia: thẻ thu nhỏ, Kết bạn.
 6. Với `--event-now=xmas_2026`: cây thông ở Sân cờ và sảnh tòa A, thử thách thứ 3 là thử thách Giáng sinh, xong thì có mũ Noel.
 - **Logo trên thẻ SV** dùng `ui_logo_uit_mark_v02` đã có trong repo.

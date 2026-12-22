@@ -285,7 +285,6 @@ func _open_how_to() -> void:
 	if _how_to == null:
 		_how_to = (load(HOW_TO_SCENE) as PackedScene).instantiate() as PingpongHowTo
 		add_child(_how_to)
-		_how_to.setup(false)
 		_how_to.back_requested.connect(_close_how_to)
 	_pause_menu.hide()
 	_how_to.set_touch_enabled(touch_enabled)

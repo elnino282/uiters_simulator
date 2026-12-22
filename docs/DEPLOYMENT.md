@@ -13,6 +13,7 @@ MacBook (build)                         VPS computerscience (Ubuntu 24.04, 4 GB,
   brotli + gzip precompress                 backups/*.db.zst        (daily 03:00 + before every deploy; chmod 700/600)
   rsync over ssh (host "vps") ───────────►  .env                    (chmod 600: COMPOSE_PROFILES, TUNNEL_TOKEN, DISCORD_*)
                                             data/status.json, data/maintenance.json  (the deploy's notice, §3)
+                                            data/measure/<day>.jsonl  (anonymous visits, PD-119; deleted after 90 days, not backed up)
 
 stack "uiters" (deploy/compose.yaml)
   caddy  127.0.0.1:8080 ─┬─ /        static Web build (br/gzip precompressed; no-cache + ETag, release files immutable)

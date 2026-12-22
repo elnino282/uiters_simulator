@@ -14,6 +14,12 @@ static func day_number(date: String) -> int:
 	return DailyRules.day_of(int(unix))
 
 
+## "2026-12-31" as "31/12" ("" if it does not parse).
+static func short_date(date: String) -> String:
+	var parts := date.split("-")
+	return "%d/%d" % [int(parts[2]), int(parts[1])] if day_number(date) >= 0 else ""
+
+
 ## Whether `event` runs at Unix time `now`.
 static func runs(event: SeasonalEvent, now: int) -> bool:
 	var day := DailyRules.day_of(now)

@@ -108,6 +108,11 @@ func _test_wiring() -> void:
 	check(toast.current().is_empty(), "nothing gained, no notice")
 	net.drl_received.emit({"drl": 123, "badge": 1, "gained": 3})
 	check_eq(toast.current(), "+3 ĐRL", "What was gained shows in a notice")
+	toast._process(10.0)
+	wiring.told_elsewhere = func() -> bool: return true
+	net.drl_received.emit({"drl": 126, "badge": 1, "gained": 3})
+	check(wiring.drl() == 126 and toast.current().is_empty(), "but not when a minigame's result says it (PX-21)")
+	wiring.told_elsewhere = Callable()
 	var rewards := record(wiring.reward_received)
 	net.drl_received.emit({"drl": 0, "badge": 1, "gained": 0, "items": ["item_uit_helmet", "item_uit_backpack_red"], "first": true})
 	check(rewards.is_empty(), "Items on entering a room come without the reward box (G12b)")

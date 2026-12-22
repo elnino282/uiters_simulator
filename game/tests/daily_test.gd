@@ -195,7 +195,7 @@ func _test_card() -> void:
 	hud.show_daily(_rows(0))
 	check(hud.visible and not hud.text.contains("Thử thách"), "While a quest is active the card stays the quest's")
 	await ticks(20)
-	check(hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text == "Nhiệm vụ · Tab", "and its chip reads Nhiệm vụ · Tab")
+	check(hud.view == QuestHud.View.CHIP and (hud.get_node("%Chip/Label") as Label).text.ends_with(" · Tab") and not (hud.get_node("%Chip/Label") as Label).text.begins_with("Hôm nay"), "and its chip reads the quest's step")
 	tracker.record_event(QuestTracker.VISITED, &"loc_step")
 	check(hud.text.begins_with("Hoàn thành"), "The finished quest says so first")
 	await ticks(20)

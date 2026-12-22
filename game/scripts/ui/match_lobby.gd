@@ -6,10 +6,11 @@ extends Control
 signal requested(action: NetMatchLobby.Action, value: String, target: int)
 signal back_requested
 signal friends_requested
+## The other player is away: play the computer until they are back (PX-26).
+signal wait_game_requested
 
 const A = NetMatchLobby.Action
 
-const FRAGMENT := "#match="
 const LEGACY := "#pingpong="
 var game := NetMatchLobby.PP
 var _board := false
@@ -40,17 +41,11 @@ var _invite_title: Label
 
 
 static func code_from_fragment(fragment: String) -> String:
-	var prefix := LEGACY if fragment.begins_with(LEGACY) else FRAGMENT
-	if not fragment.begins_with(prefix):
-		return ""
-	var code := RoomRules.normalize_code(fragment.trim_prefix(prefix))
-	return code if RoomRules.is_private_code(code) else ""
+	return WebShare.code_from(fragment, LEGACY if fragment.begins_with(LEGACY) else WebShare.MATCH)
 
 
 static func match_link(base: String, code: String) -> String:
-	if not RoomRules.is_private_code(code) or not (base.begins_with("https://") or base.begins_with("http://")):
-		return ""
-	return base.get_slice("?", 0).get_slice("#", 0) + FRAGMENT + code
+	return WebShare.link(base, WebShare.MATCH, code)
 
 
 func _ready() -> void:
@@ -209,11 +204,13 @@ func show_lobby(data: Dictionary) -> void:
 			_seat_card(columns, i)
 	_footer(_lobby_action)
 	if waiting:
-		message(_status if not _status.is_empty() else "Mời bạn bè hoặc gửi link, mã cho bạn")
+		message(_status if not _status.is_empty() else "Gửi link rồi sang tab khác cũng được, phòng giữ 10 phút")
 		if not was_waiting:
 			friends_requested.emit()
 	elif not full:
 		message("Chờ đối thủ chọn cùng chế độ tại đây")
+	elif _other_away():
+		message("Đang chờ %s quay lại. Phòng vẫn giữ chỗ." % str(data.names[1 - int(data.seat)]))
 	elif not data.local:
 		if not data.ready[1]:
 			message("Khách cần thêm chút thời gian" if host else "Bấm Sẵn sàng khi bạn muốn chơi")
@@ -228,6 +225,9 @@ func _lobby_action(row: Control) -> void:
 	var host := int(state.seat) == 0
 	var full: bool = state.names.size() == 2
 	var ready := bool(state.ready[state.seat])
+	if _other_away():
+		_button(row, "Chơi với máy trong lúc chờ", wait_game_requested.emit, true)
+		return
 	if state.local or not host:
 		var rest := "Hủy sẵn sàng" if state.local else "Chờ mình chút"
 		_button(row, rest if ready else "Sẵn sàng",
@@ -235,6 +235,11 @@ func _lobby_action(row: Control) -> void:
 	if host:
 		var can_start: bool = full and state.ready[1] and (state.ready[0] or not state.local)
 		_button(row, "Bắt đầu" if full else "Đang chờ bạn…", _ask.bind(A.START), true).disabled = not can_start
+
+
+## The other seat is held for a player who hid the tab or lost the connection.
+func _other_away() -> bool:
+	return state.names.size() == 2 and bool(state.get("away", [false, false])[1 - int(state.seat)])
 
 
 func _seat_card(parent: Control, i: int) -> void:
@@ -246,6 +251,8 @@ func _seat_card(parent: Control, i: int) -> void:
 	var status := "Ghế trống"
 	if taken:
 		status = "Sẵn sàng" if state.ready[i] or (i == 0 and not state.local) else "Chưa sẵn sàng"
+		if i != int(state.seat) and _other_away():
+			status = "Đang vắng"
 	_label(status, &"Label", seat)
 	if i == 1 and taken and state.seat == 0 and not state.local:
 		_button(seat, "Mời ra", _ask.bind(A.KICK))

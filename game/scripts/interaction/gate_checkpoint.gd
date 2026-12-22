@@ -4,8 +4,9 @@ extends Interactable
 ## the injected GameState and reports the result as typed signals. It owns the card-check rule
 ## (kept out of GameplayRoot and UI, PD-002). The level scene connects `passage_granted` to the barrier;
 ## the checkpoint reads whether it is open to decide whether to show its hint from a distance.
+## A player with a card does not stop: it is swiped as soon as they come within reach (swipe, PX-46).
 
-## A student card was shown; nothing is said (a quick card visual can observe this later).
+## A student card was shown: the day's check-in (the shell), and the guard's greeting (ReturnWiring).
 signal card_shown
 ## The player may pass: at once with a card, after the guard's dialogue with only the letter.
 signal passage_granted
@@ -38,8 +39,10 @@ func _ready() -> void:
 		_refresh_prompt()
 
 
+## With the gate open the guard is only someone to talk to: the prompt goes under the feet, clear of the greeting.
 func _refresh_prompt() -> void:
 	prompt = TALK_PROMPT if _gate_is_open() else _paper_prompt
+	hint = Hint.TALK if _gate_is_open() else Hint.LOOK
 
 
 func _gate_is_open() -> bool:
@@ -77,6 +80,15 @@ func current_dialogue() -> DialogueData:
 	return null
 
 
+## Shows the card at the closed gate, which opens. False without a card, or when the gate is open.
+func swipe() -> bool:
+	if _gate_is_open() or outcome() != Outcome.PASS:
+		return false
+	card_shown.emit()
+	passage_granted.emit()
+	return true
+
+
 func interact(actor: Node2D) -> void:
 	if _gate_is_open():
 		super.interact(actor)
@@ -85,8 +97,7 @@ func interact(actor: Node2D) -> void:
 	_in_progress = true
 	super.interact(actor)
 	if _pending == Outcome.PASS:
-		card_shown.emit()
-		passage_granted.emit()
+		swipe()
 
 
 func finish_interaction() -> void:

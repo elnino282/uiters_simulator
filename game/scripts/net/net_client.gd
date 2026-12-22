@@ -29,6 +29,8 @@ signal disconnected
 ## The server could not be reached (the shell's ConnectionScreen says so), or an open connection dropped.
 signal connect_failed
 signal connection_lost
+## Web: the tab was hidden, or shown again.
+signal tab_hidden(hidden: bool)
 ## Login protocol (G3, relayed from the NetLobby).
 signal auth_info(dev_login: bool, client_id: String, nonce: String)
 signal logged_in(display_name: String, major: String, is_new: bool, avatar_json: String)
@@ -101,6 +103,11 @@ const INBOUND_BUFFER_SIZE := 1 << 22
 const MAX_QUEUED_PACKETS := 65536
 ## Web: a tab hidden this long closes its connection (NET-01); shown again, ConnectionWiring picks the session up.
 const HIDDEN_DROP_SECONDS := 60.0
+## With a table waiting for a friend (`hold_hidden`, PX-26) it keeps the connection this long instead, and takes in what
+## the server sent every HIDDEN_POLL_SECONDS (a browser may stretch that to a minute): the buffer never fills, and the
+## page's title can say that the friend came.
+const HIDDEN_HOLD_SECONDS := 600.0
+const HIDDEN_POLL_SECONDS := 5.0
 ## A connection that brought no keepalive for this long while the game loop runs is dead (NET-13: a changed network or
 ## a stuck Wi-Fi closes nothing, and the browser may notice only minutes later): it is closed, and ConnectionWiring
 ## picks the session up. The server sends one every NetServer.KEEPALIVE_SECONDS.
@@ -153,9 +160,11 @@ var _since_send: float = 0.0
 ## The last position sent, in the coordinates it was sent in (INF: send the next one), and the seconds since (NET-11).
 var _sent_position: Vector2 = Vector2.INF
 var _since_position: float = 0.0
-## A level change since the last position sent: quest events wait in _held_quest_events ([kind, id]) for the next one.
+## A level change since the last position sent: quest events wait in _held_quest_events ([kind, id]) for the next one,
+## and so does the round of a game started on arrival (_held_round, open_round's arguments).
 var _awaiting_position: bool = false
 var _held_quest_events: Array = []
+var _held_round: Array = []
 var _confirmed: Array[int] = []
 ## Piano notes waiting for the next batch: [t_ms, midi, t_ms, midi, …].
 var _piano_notes: PackedInt32Array = PackedInt32Array()
@@ -170,6 +179,8 @@ var _web_hidden_timer: JavaScriptObject
 ## The browser's id of that timer, and when the tab was hidden (Time.get_ticks_msec(); -1 while it is shown).
 var _hidden_timer_id: Variant = null
 var _hidden_since_ms: int = -1
+## A friend is expected or waiting at this player's table (MatchLobbyWiring): a hidden tab stays connected.
+var hold_hidden: bool = false
 ## Seconds (tests replace it), and when the last keepalive arrived; -1 before the first one of this connection, so a
 ## connection that has not logged in yet (which gets none) is never judged.
 var clock: Callable = RemotePlayer.now
@@ -345,13 +356,23 @@ func report_quest_event(kind: StringName, id: StringName) -> void:
 	lobby.report_quest_event(String(kind), String(id))
 
 
-## The quest events held for the first position in a new level go out, in order (just after that position).
+## Tells the server what it cannot see itself for its anonymous measurements (MeasureWiring, PX-49); before the login too.
+func send_measure(values: Dictionary) -> void:
+	if is_online():
+		lobby.report_quest_event(NetLobby.MEASURE, JSON.stringify(values))
+
+
+## What waited for the first position in a new level goes out, in order (just after that position).
 func _flush_quest_events() -> void:
 	_awaiting_position = false
 	var held := _held_quest_events
 	_held_quest_events = []
 	for event: Array in held:
 		report_quest_event(event[0], event[1])
+	if not _held_round.is_empty():
+		var opening := _held_round
+		_held_round = []
+		open_round(opening[0], opening[1], opening[2])
 
 
 ## Whether this client sends its position where it is: on the campus and in a shared level, not in a private interior.
@@ -362,7 +383,9 @@ func _sends_position() -> bool:
 ## Opens a minigame round of `game` at `court` (the server notes when and where it starts); `variant` is the piano's
 ## song and difficulty.
 func open_round(game: String, court: StringName, variant: String = "") -> void:
-	if is_online():
+	if is_online() and _awaiting_position and _sends_position():
+		_held_round = [game, court, variant]
+	elif is_online():
 		lobby.open_round(game, String(court), variant)
 
 
@@ -439,6 +462,11 @@ func set_level(level: StringName) -> void:
 	level_changed.emit(level)
 
 
+## How many other people are in the room (0 outside one).
+func others_in_room() -> int:
+	return maxi(room.players.get_child_count() - 1, 0) if room != null else 0
+
+
 func request_rooms() -> void:
 	if is_online():
 		lobby.request_rooms()
@@ -484,6 +512,7 @@ func disconnect_from_server() -> void:
 	room_code = ""
 	_awaiting_position = false
 	_held_quest_events = []
+	_held_round = []
 
 
 ## The player leaves the page, or hid it for HIDDEN_DROP_SECONDS (Web): the connection closes now. The browser may keep
@@ -497,8 +526,8 @@ func drop() -> void:
 
 
 ## True when a tab hidden for `seconds` should have closed its connection (NET-01).
-static func hidden_too_long(seconds: float) -> bool:
-	return seconds >= HIDDEN_DROP_SECONDS
+static func hidden_too_long(seconds: float, held: bool = false) -> bool:
+	return seconds >= (HIDDEN_HOLD_SECONDS if held else HIDDEN_DROP_SECONDS)
 
 
 ## True when a connection that brought nothing for `seconds` is dead (NET-13).
@@ -516,23 +545,37 @@ func _on_web_visibility() -> void:
 	if JavaScriptBridge.get_interface("document").hidden:
 		if _hidden_since_ms < 0:
 			_hidden_since_ms = now
-			_hidden_timer_id = window.setTimeout(_web_hidden_timer, HIDDEN_DROP_SECONDS * 1000.0)
+			_time_hidden_tab()
+			tab_hidden.emit(true)
 		return
 	if _hidden_since_ms < 0:
 		return
 	window.clearTimeout(_hidden_timer_id)
-	if hidden_too_long((now - _hidden_since_ms) / 1000.0):
+	if hidden_too_long((now - _hidden_since_ms) / 1000.0, hold_hidden):
 		drop()
 	elif _heard_at >= 0.0:
 		# The loop stood still while the tab was hidden: the silence counts from now (NET-13).
 		_heard_at = float(clock.call())
 	_hidden_since_ms = -1
+	tab_hidden.emit(false)
 
 
-## Web (NET-01): HIDDEN_DROP_SECONDS after the tab was hidden; shown again first, the timer was cleared.
+func _time_hidden_tab() -> void:
+	_hidden_timer_id = JavaScriptBridge.get_interface("window").setTimeout(_web_hidden_timer,
+			(HIDDEN_POLL_SECONDS if hold_hidden else HIDDEN_DROP_SECONDS) * 1000.0)
+
+
+## Web (NET-01): the hidden tab's time is up, or (`hold_hidden`) it is time to take in what came; shown again first, the
+## timer was cleared.
 func _on_web_hidden_timer() -> void:
-	if _hidden_since_ms >= 0:
+	if _hidden_since_ms < 0:
+		return
+	# Half a second for the browser's rounding of the timer.
+	if hidden_too_long((Time.get_ticks_msec() - _hidden_since_ms) / 1000.0 + 0.5, hold_hidden) or not is_online():
 		drop()
+		return
+	api.poll()
+	_time_hidden_tab()
 
 
 func _exit_tree() -> void:

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_backdrop.gd" id="2_back"]
 
 [node name="PingpongModeMenu" instance=ExtResource("1_base")]
+level_lines = Array[String](["Phản xạ chậm, đánh nhẹ và hay hỏng", "Đỡ đều tay, biết đánh sang hai bên", "Phản xạ nhanh, đánh mạnh và đánh góc"])
 metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), table-tennis copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -25,20 +26,17 @@ script = ExtResource("2_back")
 [node name="Heading" parent="TitleFrame"]
 text = "Bàn bóng bàn"
 
-[node name="Title" parent="Npc1v1Card/Rows/Head"]
-text = "Đấu máy 1v1"
+[node name="ChipLabel" parent="Cards/Npc1v1Card/Rows/Head/Chip"]
+text = "11 điểm"
 
-[node name="Line1" parent="Npc1v1Card/Rows"]
-text = "11 điểm · 3 độ khó · không tính Elo"
+[node name="Line1" parent="Cards/Npc1v1Card/Rows"]
+text = "Phản xạ chậm, đánh nhẹ và hay hỏng"
 
-[node name="Line1" parent="Friend1v1Card/Rows"]
-text = "Tạo mã trận · Mời bạn online"
+[node name="Friend1v1" parent="Cards/Friend1v1Card/Row"]
+text = "Tạo hoặc vào bàn"
 
-[node name="Title" parent="TutorialCard/Row/Text"]
-text = "Cách chơi"
-
-[node name="Line1" parent="TutorialCard/Row/Text"]
+[node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "Vợt theo con trỏ · vung để đánh"
 
-[node name="Tutorial" parent="TutorialCard/Row"]
-text = "Xem"
+[node name="Tutorial" parent="Cards/TutorialCard/Row"]
+text = "Cách chơi"

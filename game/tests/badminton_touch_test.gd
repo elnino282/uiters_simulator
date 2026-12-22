@@ -32,7 +32,6 @@ func _test_input_map_actions() -> void:
 func _test_how_to_badminton() -> void:
 	var page := (load(HOW_TO_SCENE) as PackedScene).instantiate() as VersusHowTo
 	root.add_child(page)
-	page.setup(true)
 	page.set_touch_enabled(true)
 	await ticks(2)
 	check(page.android_enabled, "BadmintonHowTo enables android_enabled")
@@ -40,7 +39,6 @@ func _test_how_to_badminton() -> void:
 	check((page.get_node("%AndroidColumns") as Control).visible, "BadmintonHowTo shows AndroidColumns on touch")
 	check(not (page.get_node("Panel/Rows/Columns") as Control).visible, "BadmintonHowTo hides PC keys on touch")
 	check(not (page.get_node("%TouchSoon") as Control).visible, "BadmintonHowTo hides TouchSoon notice")
-	check((page.get_node("%Start") as Control).visible, "BadmintonHowTo shows Đã hiểu, vào trận on touch")
 	check(page.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null,
 			"BadmintonHowTo creates MiniLayout diagram")
 	var move_label := (page.get_node("%AndroidColumns/Left/Move") as Label).text
@@ -234,7 +232,7 @@ func _test_drill_touch() -> void:
 	root.add_child(menu)
 	await ticks(2)
 	var drill_btn := menu.get_node("%Drill") as Button
-	for btn_path: String in ["%Npc1v1", "%Friend1v1", "%Drill", "%Tutorial", "%OfferYes", "%OfferNo"]:
+	for btn_path: String in ["%Npc1v1", "%Friend1v1", "%Drill", "%Tutorial"]:
 		var btn := menu.get_node(btn_path) as Button
 		check(btn.size.y >= 44.0, "BadmintonModeMenu %s >= 44 px tall on touch (%s)" % [btn_path, btn.size])
 	var drill_picks := record(menu.drill_chosen)

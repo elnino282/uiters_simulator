@@ -20,7 +20,10 @@ signal state_changed(from: Mode, to: Mode)
 
 var mode: Mode = Mode.IDLE
 const PAPERDOLL := preload("res://scenes/characters/paperdoll.tscn")
+const OVERHEAD := preload("res://scenes/ui/overhead_labels.tscn")
 
+## The bubble over the head; made for the first line said (say).
+var _overhead: OverheadLabels
 ## The drawing that turns: the AnimatedSprite2D, or the Paperdoll that replaces it.
 @onready var _sprite: Node2D = $AnimatedSprite2D
 @onready var interactable: Interactable = $Interactable
@@ -75,6 +78,27 @@ func _use_paperdoll() -> void:
 func face(direction: Vector2) -> void:
 	if not direction.is_zero_approx():
 		_sprite.call(&"update_motion", direction, Vector2.ZERO)
+
+
+## Says `text` in a bubble, turned to the point `toward` until the bubble goes. No conversation starts.
+func say(text: String, toward: Vector2) -> void:
+	if _overhead == null:
+		_overhead = OVERHEAD.instantiate() as OverheadLabels
+		_overhead.position.y = -interactable.marker_height
+		add_child(_overhead)
+	_overhead.say(text)
+	face(toward - global_position)
+	get_tree().create_timer(_overhead.bubble_time(text)).timeout.connect(_turn_back)
+
+
+func _turn_back() -> void:
+	if mode == Mode.IDLE and definition != null:
+		face(definition.facing)
+
+
+## The line said last, while its bubble shows.
+func saying() -> String:
+	return _overhead.bubble_text() if _overhead != null else ""
 
 
 func _on_interacted(actor: Node2D) -> void:

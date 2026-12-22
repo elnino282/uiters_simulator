@@ -13,6 +13,10 @@ const A := ClassRules.Action
 const MC: TeacherLines = preload("res://data/minigames/classroom/teacher_lines.tres")
 const LECTURER: NPCDefinition = preload("res://data/npcs/npc_lecturer_bien.tres")
 const DOLL := preload("res://scenes/characters/paperdoll.tscn")
+const REWARDS := preload("res://scenes/minigames/shared/reward_strip.tscn")
+const UNSAVED := "Không lưu điểm"
+## The height the result keeps for the RewardStrip under it.
+const REWARDS_HEIGHT := 34.0
 const INK := Color("222034")
 const PAPER := Color("eee5cf")
 const GOLD := Color("e5ac69")
@@ -28,6 +32,8 @@ const HELP_KEYS := ["cl_half", "cl_poll", "cl_friend"]
 const HELP_HINTS := ["F", "P", "H"]
 var settings: LocalSettings
 var practice: bool = false
+## What the player's own lesson brought (ClassroomWiring), told under its result.
+var report: GameReport
 var state: Dictionary = {}
 var number: int = 0
 var picked: int = -1
@@ -447,8 +453,15 @@ func _stage(w: float, h: float, wide: bool) -> void:
 			&"OnlineHeading")
 	var detail: String = str(_last.reason)
 	if state.mine and not practice:
-		detail += "\n" + ("+%d ĐRL  ·  Kỷ lục %s  ·  Hạng tuần %d" % [_last.drl, ClassRules.dotted(int(_last.best)), _last.week_rank]
-				if _last.get("saved", false) else "Không lưu điểm")
+		if _last.get("saved", false):
+			detail += "\nKỷ lục %s  ·  Hạng tuần %d" % [ClassRules.dotted(int(_last.best)), _last.week_rank]
+		if report != null:
+			var rewards := REWARDS.instantiate() as RewardStrip
+			rewards.tells_record = false
+			rewards.centred = true
+			_put(rewards, Rect2(words.position.x, words.end.y - REWARDS_HEIGHT, words.size.x, REWARDS_HEIGHT))
+			rewards.follow(report)
+			words.size.y -= REWARDS_HEIGHT
 	var detail_top := 54.0
 	if state.mine and _last.get("saved", false) and _last.get("new_record", false):
 		var chip := Rect2(words.position.x + words.size.x / 2 - 55, words.position.y + 54, 110, 16)

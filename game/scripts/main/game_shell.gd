@@ -51,6 +51,8 @@ const SPREAD_DELAY := 0.5
 @export var chat_panel: ChatPanel
 @export var invite_card: InviteCard
 @export var invite_badge: InviteBadge
+## A returning player's day, once a day (PX-46).
+@export var return_card: ReturnCard
 ## Vỗ tay after someone nearby finished a song (PD-094).
 @export var clap_card: ClapCard
 @export var key_hints: Control
@@ -99,6 +101,10 @@ var discord: DiscordWiring
 var online: OnlineScreensWiring
 ## Wardrobe, character creation look and milestone reward dialogs (G5b, G12b, G12d).
 var wardrobe: WardrobeWiring
+## The student card and the confetti at the end of the first quest (PX-01).
+var welcome: WelcomeWiring
+## The guard's greeting and the card of a returning player (PX-46).
+var returning: ReturnWiring
 ## Top/bottom HUD visibility, touch UI sync and safe-area positioning (PD-018, PD-068).
 var hud: ShellHudWiring
 ## Where Đăng xuất goes; tests clear it to stay in the shell (read once, when the shell is ready).
@@ -117,6 +123,7 @@ var _spread_pending := false
 ## The room the player last joined.
 var _last_room: String = ""
 var _match_link := ""
+var _measure: MeasureWiring
 var _waiting_for_card := false
 
 
@@ -124,7 +131,7 @@ func _ready() -> void:
 	WindowFit.apply(get_window(), TouchSettings.is_mobile_platform())
 	MobilePlatform.configure_back_handling(get_tree())
 	if OS.has_feature("web"):
-		_match_link = MatchLobby.code_from_fragment(str(JavaScriptBridge.eval("window.location.hash", true)))
+		_match_link = MatchLobby.code_from_fragment(WebShare.fragment())
 	level_host.level_loaded.connect(_on_level_loaded)
 	# PERF-06: the login screen hides the whole view, so the level under it is neither drawn nor run (a new level too).
 	login_screen.visibility_changed.connect(_cover_under_login)
@@ -134,6 +141,8 @@ func _ready() -> void:
 	session = SessionWiring.new(net, LocalSettings.new(settings_path), persist_session, AndroidSignIn.find())
 	online = OnlineScreensWiring.new(net, session, login_screen, room_screen, gameplay.modes, settings_path)
 	online.logout_scene = logout_scene
+	online.room_link = WebShare.code_from(WebShare.fragment(), WebShare.ROOM)
+	online.to_match = not _match_link.is_empty()
 	online.in_room = func() -> bool: return _in_room
 	online.refresh_hud = _refresh_bottom_hud
 	login_screen.offline_requested.connect(_on_login_offline_requested)
@@ -141,7 +150,8 @@ func _ready() -> void:
 	net.room_joined.connect(_on_room_joined)
 	net.member_count_changed.connect(room_panel.set_count)
 	net.member_count_changed.connect(_on_member_count)
-	room_panel.code_copied.connect(func(_code: String) -> void: toast.show_message(RoomPanel.COPIED_TEXT))
+	room_panel.code_copied.connect(func(_code: String) -> void:
+		toast.show_message(RoomPanel.COPIED_TEXT if room_panel.link().is_empty() else RoomPanel.LINK_COPIED_TEXT))
 	chat = ChatWiring.new(net, chat_panel, bubble_arranger, func() -> Player: return gameplay.player,
 			func() -> LevelPresence: return _facade.presence if _facade != null and is_instance_valid(_facade) else null,
 			touch_hud)
@@ -160,6 +170,7 @@ func _ready() -> void:
 	minigames.level_host = level_host
 	minigames.backdrop = minigame_backdrop
 	minigames.notice.connect(toast.show_message)
+	minigames.lobbies.seated.connect(_forget_match_link)
 	minigames.basketball.versus.online_changed.connect(_refresh_bottom_hud)
 	# The first play offer's choice takes the player to the table and opens its game; the map's rows only move.
 	gameplay.travel_requested.connect(travel.bind(true))
@@ -229,6 +240,11 @@ func _ready() -> void:
 				return []
 			return PlayerCardWiring.members_here(net, _facade.presence if _facade != null and is_instance_valid(_facade) else null)
 	drl = DrlWiring.new(net, toast)
+	drl.holds_quiet = func() -> bool: return not gameplay.state.has_student_card
+	drl.told_elsewhere = minigames.tells_gains
+	gameplay.inventory.item_added.connect(func(id: StringName) -> void:
+		if id == GameState.STUDENT_CARD:
+			drl.release_quiet())
 	menu_pages.drl = drl
 	menu_pages.daily = daily
 	drl.changed.connect(_refresh_bottom_hud)
@@ -238,7 +254,17 @@ func _ready() -> void:
 	wardrobe.open_wardrobe_tab = func() -> void: menu.open(GameMenu.Tab.WARDROBE)
 	wardrobe.bind_progression(drl, daily)
 	menu.open_wardrobe = wardrobe.open
+	welcome = WelcomeWiring.new(gameplay, celebration, wardrobe.card_data, settings_path)
+	if daily != null and return_card != null:
+		returning = ReturnWiring.new(net, gameplay, daily, return_card, toast, settings_path)
+		returning.player_name = func() -> String: return online.display_name
+		returning.travel = travel.bind(true, false)
+		minigames.lobbies.host_gone.connect(returning.show_gone)
+		invite_card.visibility_changed.connect(func() -> void:
+			if invite_card.visible:
+				return_card.dismiss())
 	minigames.items_received.connect(wardrobe.notify_items)
+	minigames.played_offline.connect(gameplay.count_game)
 	net.announcement.connect(func(text: String, here: bool) -> void:
 		chat_panel.add_system(text)
 		toast.show_message(text)
@@ -246,7 +272,7 @@ func _ready() -> void:
 	hud = ShellHudWiring.new(gameplay, online, wardrobe, menu, menu_pages, connection_screen, {
 		"room_panel": room_panel, "clock_panel": clock_panel, "quest_hud": quest_hud, "toast": toast,
 		"chat_panel": chat_panel, "invite_card": invite_card, "invite_badge": invite_badge, "clap_card": clap_card,
-		"mini_card": mini_card, "key_hints": key_hints, "touch_hud": touch_hud, "player_picker": player_picker,
+		"mini_card": mini_card, "return_card": return_card, "key_hints": key_hints, "touch_hud": touch_hud, "player_picker": player_picker,
 	}, settings_path)
 	hud.bind_systems(drl, daily, minigames.basketball, minigames.piano, [
 		minigames.basketball, minigames.basketball.versus, minigames.piano, minigames.football,
@@ -261,6 +287,7 @@ func _ready() -> void:
 	if campus_audio != null:
 		campus_audio.bind(level_host, gameplay.modes, net, ui_audio, minigames.piano.is_open, _match_audio)
 	connection.offline_started.connect(_on_offline_started)
+	_measure = MeasureWiring.new(net, "match" if not _match_link.is_empty() else ("room" if not online.room_link.is_empty() else ""))
 	if not net.server_url.is_empty():
 		connection.show_startup()
 	level_host.load_level(start_level)
@@ -282,9 +309,13 @@ func _process(_delta: float) -> void:
 			_waiting_for_card = true
 			return
 		minigames.lobbies.join_from_menu("", _match_link)
+		_forget_match_link(_match_link)
+
+
+func _forget_match_link(code: String) -> void:
+	if code == _match_link and not code.is_empty():
 		_match_link = ""
-		if OS.has_feature("web"):
-			JavaScriptBridge.eval("history.replaceState(history.state, '', location.pathname + location.search)", true)
+		WebShare.clear_fragment()
 
 
 func _on_level_loaded(facade: LevelFacade) -> void:
@@ -294,6 +325,8 @@ func _on_level_loaded(facade: LevelFacade) -> void:
 	# The first swipe of the student card at the gate each day is the day's check-in (G12c); the server decides.
 	if facade.gate != null and not facade.gate.card_shown.is_connected(net.report_checkin):
 		facade.gate.card_shown.connect(net.report_checkin)
+	if returning != null:
+		returning.bind_level(facade)
 	_show_decor()
 	gameplay.bind_level(facade, level_host.away_map())
 	net.bind_level(facade)
@@ -340,20 +373,23 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 ## Đi nhanh to QuickTravel target `target`: the menu closes and, a frame later (the dialogue or the row that asked
 ## may belong to the level being left), the player stands on the target's spawn, through LevelHost.enter as at a door,
 ## so the server places it near that level's arrival points and nobody sees it slide. In the level the player is in it
-## is only moved, which QuickTravel.can_go allows offline only. `open_game` opens the target's minigame there. False
-## when the move cannot be made now (or online before Đi nhanh is unlocked, QuickTravel.unlocked).
-func travel(target: StringName, open_game: bool = false) -> bool:
+## is only moved, which QuickTravel.can_go allows offline only. `open_game` opens the target's game there: its easiest
+## match at once (`first`, play_first) or its menu. A closed gate is passed with the card on the way: the day's check-in
+## counts (PX-46). False when the move cannot be made now (or online before Đi nhanh is unlocked, QuickTravel.unlocked).
+func travel(target: StringName, open_game: bool = false, first: bool = true) -> bool:
 	var here := _facade.level_id if _facade != null and is_instance_valid(_facade) else &""
 	if gameplay.player == null or gameplay.is_transition_locked() or (scene_transition != null and scene_transition.is_playing()) \
 			or not QuickTravel.can_go(target, here, _in_room) or not QuickTravel.unlocked(gameplay.quest_tracker, _in_room) \
 			or not gameplay.allow_student_activity(QuickTravel.level_of(target)):
 		return false
 	menu.close()
-	_travel_now.call_deferred(target, open_game)
+	if gameplay.gate != null:
+		gameplay.gate.swipe()
+	_travel_now.call_deferred(target, open_game, first)
 	return true
 
 
-func _travel_now(target: StringName, open_game: bool) -> void:
+func _travel_now(target: StringName, open_game: bool, first: bool) -> void:
 	var level := QuickTravel.level_of(target)
 	var spawn := QuickTravel.spawn_of(target)
 	if _facade != null and is_instance_valid(_facade) and _facade.level_id == level:
@@ -367,7 +403,10 @@ func _travel_now(target: StringName, open_game: bool) -> void:
 		return
 	for entry in _facade.minigame_entries:
 		if entry.court_id == court:
-			minigames.open(entry.game_id, entry.court_id)
+			if first:
+				minigames.play_first(entry.game_id, entry.court_id)
+			else:
+				minigames.open(entry.game_id, entry.court_id)
 			return
 
 
@@ -502,6 +541,7 @@ func _on_room_joined(code: String) -> void:
 	_stop_waiting_for_menu()
 	room_screen.close()
 	gameplay.modes.release(ModeController.Mode.MENU)
+	room_panel.share_base = WebShare.page(net.server_url)
 	room_panel.show_room(code)
 	_room_shown = true
 	_in_room = true

@@ -39,7 +39,7 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 >   Thay cho khung Figma 56:42.
 > - **HUD trong phòng gọn lại** để nhường màn hình cho campus (thay số đo ở mục "HUD trong phòng"). Biến thể theme mới
 >   `HudChip`: nền giấy, viền gỗ 1 px, lề trong 6/2. Các thẻ cách mép 8 px.
->   - Phòng: một dòng "Phòng UIT chung · 8/20" (phòng riêng thêm nút "Sao chép mã").
+>   - Phòng: một dòng "Phòng UIT chung · 8/20" (phòng riêng thêm nút "Chép link", bản không có trang Web thì "Sao chép mã").
 >   - Đồng hồ: một dòng "T7 28/11 · 01:26"; dòng "Đêm · Khám phá 44%" chỉ hiện 4 giây khi buổi hoặc phần trăm đổi,
 >     hoặc khi rê chuột vào hay bấm vào đồng hồ (02/12).
 >   - Trong nhà, dưới dòng giờ luôn có dòng tên tòa và tầng "Tòa C tầng 2" (kiểu `OnlineMeta`, căn phải, là
@@ -161,7 +161,7 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 
 ```
 0,0 ───────────────────────────────────────────────────────── 640
-│ ┌ HUD quest (8,8) 320×50 ┐  thu gọn: Nhiệm vụ · Tab         │
+│ ┌ HUD quest (8,8) 320×50 ┐  thu gọn: <bước> · Tab           │
 │ │ Sáng · Nhiệm vụ: …     │                                   │
 │ │ Trình giấy báo ở cổng A│            ┌─┐                    │
 │ └────────────────────────┘            │E│  ← prompt          │
@@ -184,7 +184,8 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Mô tả bước rộng tối đa 304 px (một dòng, đo bằng font); `quest_tracker_test` kiểm tra. Chữ dài hơn vẫn xuống dòng
   (panel cao thêm 18 px) nhưng không được viết như vậy.
 - **Hiện/ẩn:** thẻ tự mở khi quest bắt đầu, đổi bước hoặc hoàn thành, sau `peek_seconds` (4 s) thu về **chip**
-  "Nhiệm vụ · Tab", mỏng như thẻ phòng (lề trong 6/2); trên màn cảm ứng là "Nhiệm vụ · chạm để mở" (HUD-01). Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
+  ghi bước đang làm, "Trình giấy báo ở cổng A · Tab", mỏng như thẻ phòng (lề trong 6/2); bước dài hơn 190 px cắt bằng "…"; trên
+  màn cảm ứng là "… · chạm để mở" (HUD-01). Người mới: thẻ mở tới khi đi được vài bước rồi mới thu, và thẻ phòng ẩn trong lúc đó. Phím **Tab** (`toggle_quest`) mở thẻ (giữ mở) hoặc thu về chip.
   Bấm chuột vào thẻ hoặc chip làm giống Tab (con trỏ bàn tay, tooltip "Bấm hoặc nhấn Tab để mở/gấp").
   Không còn quest đang làm thì ẩn hẳn. Ẩn toàn bộ khi hộp thoại, biển đọc hoặc bản đồ đang mở (PD-033).
 - Hoàn thành quest: thẻ một dòng "Hoàn thành: <tên quest>", cao 32 px, rồi ẩn sau `peek_seconds`.
@@ -329,8 +330,11 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
   tiếp, Bóng sạch, Hoàn hảo), "Mở khóa Băng đô · n/20 quả" (hoặc "Đã mở khóa Băng đô!") và thanh `OnlineBar`, "Chơi lại"
   (chính) / "Rời sân". Bảng xếp hạng (342, 64)–(614, 300) (G6b): "Bảng xếp hạng · Ném bóng" (`OnlineTitle`), tab
   "Tuần này" / "Mọi lúc" (`OnlineToggle`), 5 dòng (hạng, tên, điểm), dòng của mình đậm trên `ScoreChip` (và một dòng
-  riêng khi ngoài top 5), dòng trạng thái ("Đang lưu…", "Đang tải…", "Không lưu: …", "Ngoại tuyến · điểm không lưu"),
+  riêng khi ngoài top 5), dòng trạng thái của bảng ("Đang tải…"). Việc lưu và phần nhận được nằm ở dải chung bên dưới,
   "Chỉ tính tài khoản UIT".
+- **Dải nhận được** (`RewardStrip`, PX-21): chân mọi màn kết quả minigame, tối đa 3 dòng cao 16 px: kỷ lục hoặc sao mới, thử thách,
+  "+N ĐRL · còn M nữa: …". Lưu được thì không nói gì về việc lưu; chưa được thì nói lý do kèm nút "Thử lại". Online, chỗ cho ba
+  dòng được chừa từ đầu để nút bên dưới không nhảy.
 
 ### Thẻ SV và Tủ đồ (bố cục 07/12/2026)
 
@@ -507,7 +511,10 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
 - **Phòng chờ 1v1** (`MatchLobby`, PD-115; chưa có frame Figma): khung `OnlinePanel` rộng 560, hai cột `UiCard` bằng nhau.
   Trang đầu: Tạo phòng và nhập mã. Chủ phòng đang đợi: trái là mã (`OnlineHeading`), link, các nút chép; phải là bạn online,
   mỗi dòng một nút (cao 28 px, cảm ứng 44 px). Đủ người: hai ghế. Hàng cuối luôn là nút rời bên trái, bước kế tiếp
-  (`OnlinePrimary`) bên phải; dòng ngay trên nó nói đang chờ gì.
+  (`OnlinePrimary`) bên phải; dòng ngay trên nó nói đang chờ gì. Người kia vắng: ghế ghi "Đang vắng", nút chính là "Chơi với máy
+  trong lúc chờ".
+- **Thẻ quay lại** (`ReturnCard`, PX-46): cùng khung và chỗ với thẻ rủ gặp, tối đa 3 dòng, "Chơi tiếp" (chính) / "Đóng", tự ẩn sau 6
+  giây hoặc khi bấm phím; không chặn đi lại.
 - Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.
   Enter gửi và giữ ô mở; Enter khi ô trống hoặc Esc đóng ô (Esc không mở menu tạm dừng).
 
@@ -794,7 +801,7 @@ Bố cục hai cột do chủ dự án duyệt từ bản phác, chưa vẽ lạ
 | 60:168 | 10 Cài đặt |
 | 61:49 | 11 Chọn trò ở sân |
 | 61:150 | 12 Chọn kiểu đấu |
-| 61:292 | 13 Đấu NPC: chọn độ khó |
+| 61:292 | 13 Đấu NPC: chọn độ khó (trong game đã gộp vào màn 12) |
 | 62:58 | 14 Phòng chờ trận |
 | 62:200 | 15 Hướng dẫn điều khiển |
 | 63:75 | 16 HUD thi đấu PC |
@@ -803,7 +810,7 @@ Bố cục hai cột do chủ dự án duyệt từ bản phác, chưa vẽ lạ
 | 64:161 | 19 Kết quả trận + Elo |
 | 109:151 | Section Đối kháng bóng rổ v2 (G8R) |
 | 109:152 | 12 Chọn kiểu đấu v2 (G8R) |
-| 109:287 | 13 Đấu NPC: chọn độ khó v2 (G8R) |
+| 109:287 | 13 Đấu NPC: chọn độ khó v2 (G8R; trong game đã gộp vào màn 12) |
 | 109:386 | 14 Phòng chờ trận v2 (G8R) |
 | 109:522 | 15 Hướng dẫn điều khiển v2 (G8R) |
 | 109:642 | 19 Kết quả trận + Elo v2 (G8R) |

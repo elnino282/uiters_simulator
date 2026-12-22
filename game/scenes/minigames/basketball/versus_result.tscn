@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/versus_result.gd" id="1_view"]
 [ext_resource type="Script" path="res://scripts/minigames/basketball/view/side_court.gd" id="2_court"]
 [ext_resource type="Script" path="res://scripts/minigames/shared/athlete_face.gd" id="3_face"]
+[ext_resource type="PackedScene" path="res://scenes/minigames/shared/reward_strip.tscn" id="4_rewards"]
 
 [sub_resource type="StyleBoxFlat" id="team_red"]
 content_margin_left = 5.0
@@ -30,9 +31,9 @@ anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="row_lit"]
 content_margin_left = 3.0
-content_margin_top = 2.0
+content_margin_top = 1.0
 content_margin_right = 3.0
-content_margin_bottom = 2.0
+content_margin_bottom = 1.0
 bg_color = Color(0.898039, 0.67451, 0.411765, 1)
 anti_aliasing = false
 
@@ -46,9 +47,9 @@ anti_aliasing = false
 
 [sub_resource type="StyleBoxEmpty" id="row_plain"]
 content_margin_left = 3.0
-content_margin_top = 2.0
+content_margin_top = 1.0
 content_margin_right = 3.0
-content_margin_bottom = 2.0
+content_margin_bottom = 1.0
 
 [node name="VersusResult" type="Control"]
 layout_mode = 3
@@ -381,11 +382,10 @@ layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 text = "Đấu NPC không tính Elo"
 
-[node name="Saving" type="Label" parent="Center/Card/Columns/Left"]
+[node name="Rewards" parent="Center/Card/Columns/Left" instance=ExtResource("4_rewards")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_type_variation = &"OnlineMeta"
 
 [node name="Spacer" type="Control" parent="Center/Card/Columns/Left"]
 layout_mode = 2

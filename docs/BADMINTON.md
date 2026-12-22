@@ -284,9 +284,9 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
   trần 15 (11–0 đến 11–9, 12–10, 13–11, 14–12, 15–13, 15–14).
   Không có bảng xếp hạng và không tính Elo. Mỗi trận lưu được cộng ĐRL như minigame khác (+2, +1 khi thắng, chung
   trần 20/ngày, [PROGRESSION.md](PROGRESSION.md) §2.2). Sao và rally dài nhất vẫn lưu trên máy.
-  Màn kết quả chỉ nói "Máy chủ đã nhận kết quả" khi server trả lời; quá 6 giây thì "Chưa xác nhận lưu", ngoại tuyến thì
-  "kết quả không lưu". Phản hồi của trận trước đến muộn không đổi thẻ của trận sau. Game không tự gửi lại; Đấu lại luôn
-  bấm được.
+  Màn kết quả nói trận đó mang về gì (sao mới, thử thách, ĐRL và mốc gần nhất); chưa lưu được thì nói lý do kèm **Thử lại**
+  (server chỉ lưu một lần), quá 6 giây thì "Chưa xác nhận lưu", ngoại tuyến thì "kết quả không lưu". Phản hồi của trận
+  trước đến muộn không đổi thẻ của trận sau. Đấu lại luôn bấm được.
 - **Thanh điểm trên bản export (28/11/2026):** bản Web hiện nút Tạm dừng ở góc trái và mất thanh điểm. Bản export
   đóng gói lại scene từ các node; node `Control` viết tay thiếu `layout_mode` bị ghi `layout_mode = 0` thành phần ghi
   đè của scene kế thừa (`badminton_versus.tscn`), áp sau anchor và offset nên bị đẩy về góc trái trên. Các node HUD
@@ -323,7 +323,7 @@ chế độ tại cùng sân trong cùng phòng. Trận riêng và trận xếp 
   thì về Kiểu đấu kèm thông báo. Chọn Xem thử trường ở màn kết nối thì ngay lúc đó trận đang hiện thành thẻ "Trận đã
   kết thúc" với nút Về sân (server vẫn giữ ghế tới hết 30 giây), phòng chờ về Kiểu đấu kèm thông báo.
 - **Kết quả:** server lưu một trận `badminton` (chỉ tính Elo ở chế độ xếp hạng) và gửi kết quả
-  cho cả hai; màn kết quả ghi "Máy chủ đã nhận kết quả" hoặc "Máy chủ chưa lưu được trận này". Trận lưu được cộng ĐRL
+  cho cả hai; màn kết quả nói trận mang về gì, hoặc "Máy chủ chưa lưu được trận này". Trận lưu được cộng ĐRL
   như trận bóng rổ online (minigame, chung trần ngày, +20 % khi đấu với bạn bè, [PROGRESSION.md](PROGRESSION.md) §2.2).
   Sao và rally dài nhất trên máy không đổi. Khi giao hữu tại sân, Đấu lại đưa về phòng chờ của sân, chờ người kia.
 - **Mạng:** client gửi mặt nạ nút mỗi tick (kèm hai mặt nạ trước đó), server áp mỗi tick một mặt nạ và gửi snapshot 20

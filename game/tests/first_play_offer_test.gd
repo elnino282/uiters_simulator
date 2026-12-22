@@ -1,8 +1,9 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/first_play_offer_test.gd
 ## The first fun moment (owner, 2026-12-12), offline in the shell: Huy's play offer (data/dialogue/first_play_offer.tres)
-## comes only after the student card and the polo, once the reward box closes; Chơi bida and Chơi bóng bàn move the
-## player to that table on Tòa A floor 2 and open its game, Để sau keeps the quest going. Đi nhanh (QuickTravel): every
+## comes only after the student card and the polo, once the reward box closes; Chơi bida, Chơi bóng bàn and Ném bóng move
+## the player to that table or court and start a game there at once, at its easiest (PX-09), Để sau keeps the quest
+## going, and a game played to its end is its last step as the piano is. Đi nhanh (QuickTravel): every
 ## target is a spawn of its level and an arrival the server accepts there; the map's rows move the player, and online
 ## a place in the level the player is in is not offered, and before the polo step (QuickTravel.unlocked) nothing is.
 
@@ -30,15 +31,17 @@ func run_tests() -> void:
 	await _test_billiards()
 	await _test_table_tennis()
 	await _test_later()
+	await _test_shootout()
 	await _test_map_rows()
 	await _test_map_rows_locked()
+	await _test_played()
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
-## The quest keeps its four steps; only the polo step (after the card) has the play offer, whose three choices are
-## the two tables and Để sau.
+## The quest keeps its four steps; only the polo step (after the card) has the play offer, whose four choices are
+## the two tables, the court and Để sau.
 func _test_data() -> void:
 	var quest := load("res://data/quests/quest_orientation_day.tres") as QuestDefinition
 	check_eq(quest.objectives.map(func(o: QuestObjective) -> StringName: return o.target_id),
@@ -47,9 +50,9 @@ func _test_data() -> void:
 			"Only the polo step, after the card, has a follow-up")
 	check(quest.objectives[2].follow_up == OFFER, "and it is the first play offer")
 	var choices := OFFER.lines[OFFER.lines.size() - 1].choices
-	check_eq(choices.map(func(c: DialogueChoice) -> String: return c.text), ["Chơi bida", "Chơi bóng bàn", "Để sau"], "Three answers")
-	check_eq(choices.map(func(c: DialogueChoice) -> StringName: return c.travel_to), [&"pool", &"pingpong", &""],
-			"The two tables, and Để sau goes nowhere")
+	check_eq(choices.map(func(c: DialogueChoice) -> String: return c.text), ["Chơi bida", "Chơi bóng bàn", "Ném bóng", "Để sau"], "Four answers")
+	check_eq(choices.map(func(c: DialogueChoice) -> StringName: return c.travel_to), [&"pool", &"pingpong", &"shootout", &""],
+			"The two tables and the court, and Để sau goes nowhere")
 	for line in (load("res://data/dialogue/an_card.tres") as DialogueData).lines + (load("res://data/dialogue/desk_staff_shirt.tres") as DialogueData).lines:
 		check(line.choices.is_empty() and line.text.length() <= 90, "A short pickup-desk line: %s" % line.text)
 	check_eq((load("res://data/dialogue/an_card.tres") as DialogueData).lines.size() + (load("res://data/dialogue/desk_staff_shirt.tres") as DialogueData).lines.size(),
@@ -61,7 +64,7 @@ func _test_data() -> void:
 func _test_targets() -> void:
 	var shared := load("res://data/net/shared_levels.tres") as SharedLevels
 	var host := (load("res://scenes/main/game.tscn") as PackedScene).instantiate().get_node("LevelHost") as LevelHost
-	for id in QuickTravel.ORDER:
+	for id: StringName in QuickTravel.TARGETS:
 		var definition := host.find_level(QuickTravel.level_of(id))
 		check(definition != null, "%s: the shell knows its level" % id)
 		var level := definition.scene.instantiate()
@@ -70,8 +73,10 @@ func _test_targets() -> void:
 		check(marker != null, "%s: its level has the spawn '%s'" % [id, QuickTravel.spawn_of(id)])
 		if marker != null:
 			var at := marker.position + facade.spawns.position
-			check(shared.arrivals_of(QuickTravel.level_of(id)).has(at), "%s: the spawn is an arrival of the shared level" % id)
-			check_eq(NetMovementRules.place(at, shared.arrivals_of(QuickTravel.level_of(id)), NetMovementRules.ARRIVAL_REACH), at,
+			var arrivals := shared.arrivals_of(QuickTravel.level_of(id)) if definition.level_id != QuestObjective.CAMPUS \
+					else PackedVector2Array([NetMovementRules.COURT_ARRIVAL])
+			check(arrivals.has(at), "%s: the spawn is an arrival of the shared level, or the server's court on the campus" % id)
+			check_eq(NetMovementRules.place(at, arrivals, NetMovementRules.ARRIVAL_REACH), at,
 					"%s: the server takes the first position there as it is" % id)
 		var court := QuickTravel.court_of(id)
 		if not court.is_empty():
@@ -93,8 +98,10 @@ func _test_offer_after_card_and_polo() -> void:
 	gameplay._on_dialogue_finished(&"npc_gate_guard")
 	gameplay._on_dialogue_finished(&"npc_guide_an")
 	await ticks(3)
-	check(state.has_student_card and not gameplay.dialogue.is_active(), "After the card nothing is offered yet")
-	gameplay._on_dialogue_finished(&"npc_desk_staff")
+	check(state.has_student_card and gameplay.dialogue.subject_id() == &"npc_desk_staff" and not game.reward_dialog.visible,
+			"After the card Huy goes on (PX-08); nothing is offered yet")
+	gameplay.dialogue.advance()
+	gameplay.dialogue.advance()
 	await ticks(3)
 	check(game.reward_dialog.visible and not gameplay.dialogue.is_active(), "After the polo the reward box comes first")
 	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
@@ -104,7 +111,7 @@ func _test_offer_after_card_and_polo() -> void:
 	check_eq(state.step_of(QUEST_ID), 3, "The piano step is current")
 
 
-## Chơi bida: the player stands at pool table 1 on floor 2 and the pool flow opens there; the quest still waits.
+## Chơi bida: the player stands at pool table 1 on floor 2 in a match at Dễ; the quest still waits.
 func _test_billiards() -> void:
 	gameplay.dialogue.choose(0)
 	check(gameplay.dialogue.is_active() and not game.minigames.pool.is_open(), "Huy answers first")
@@ -114,6 +121,7 @@ func _test_billiards() -> void:
 	check_eq(floor_2.level_id, &"level_toa_a_f2", "Chơi bida moves the player to Tòa A floor 2")
 	check_eq(gameplay.player.global_position, floor_2.spawn_point(&"pool").global_position, "in front of pool table 1")
 	check(game.minigames.pool.is_open() and game.minigames.pool.court_id == &"loc_pool_toa_a_1", "and opens its game")
+	check(game.minigames.pool.screen is PoolScreen and game.minigames.pool.difficulty == &"easy", "already in a match at Dễ: no menu, no level to pick")
 	check_eq(gameplay.modes.current(), ModeController.Mode.MINIGAME, "which holds the controls")
 	check_eq(gameplay.state.step_of(QUEST_ID), 3, "The piano step still waits")
 	game.minigames.pool.close()
@@ -123,7 +131,7 @@ func _test_billiards() -> void:
 	await _walks_from_spawn(&"move_up", "pool")
 
 
-## Chơi bóng bàn (offered again here as the follow-up would be): the table-tennis flow opens at table 1.
+## Chơi bóng bàn (offered again here as the follow-up would be): a table-tennis match at Dễ at table 1.
 func _test_table_tennis() -> void:
 	gameplay._follow_up = [OFFER, &"npc_desk_staff"]
 	gameplay._say_follow_up()
@@ -134,6 +142,7 @@ func _test_table_tennis() -> void:
 	var floor_2 := game.level_host.facade()
 	check_eq(gameplay.player.global_position, floor_2.spawn_point(&"pingpong").global_position, "Chơi bóng bàn: in front of table-tennis table 1")
 	check(game.minigames.pingpong.is_open() and game.minigames.pingpong.court_id == &"loc_pingpong_toa_a_1", "and its game opens (against the computer)")
+	check(game.minigames.pingpong.screen is PingpongScreen and game.minigames.pingpong.difficulty == &"easy", "already in a match at Dễ")
 	game.minigames.pingpong.close()
 	await ticks(2)
 	await _walks_from_spawn(&"move_down", "pingpong")
@@ -164,12 +173,50 @@ func _test_later() -> void:
 	var level := game.level_host.facade()
 	gameplay._follow_up = [OFFER, &"npc_desk_staff"]
 	gameplay._say_follow_up()
-	gameplay.dialogue.choose(2)
+	gameplay.dialogue.choose(3)
 	check(gameplay.dialogue.is_active() and gameplay.dialogue.current_line().text.contains("Cây đàn"), "Để sau: Huy points at the piano")
 	gameplay.dialogue.advance()
 	await ticks(4)
 	check(game.level_host.facade() == level and gameplay.player.global_position == at and gameplay.modes.is_exploring(),
 			"and the player stays where it was")
+
+
+## Ném bóng: the player stands at basketball court 1 on the campus, already in a round.
+func _test_shootout() -> void:
+	gameplay._follow_up = [OFFER, &"npc_desk_staff"]
+	gameplay._say_follow_up()
+	gameplay.dialogue.choose(2)
+	gameplay.dialogue.advance()
+	await ticks(4)
+	var campus := game.level_host.facade()
+	check_eq(campus.level_id, QuestObjective.CAMPUS, "Ném bóng: out on the campus")
+	check_eq(gameplay.player.global_position, campus.spawn_point(&"court_1").global_position, "at basketball court 1")
+	var basketball := game.minigames.basketball
+	check(basketball.court_id == &"loc_basketball_court_1" and basketball.screen is ShootoutScreen
+			and not (basketball.screen as ShootoutScreen).practice, "already in an Arcade round")
+	basketball.close()
+	await ticks(2)
+	check(gameplay.modes.is_exploring(), "Leaving it gives the controls back")
+	await _walks_from_spawn(&"move_down", "court_1")
+	var areas := load("res://data/minigames/basketball/courts.tres") as CourtAreas
+	check(areas.is_at(&"loc_basketball_court_1", campus.spawn_point(&"court_1").position), "The server has the player at the court there")
+	game.travel(&"pool")
+	await ticks(4)
+
+
+## A game played to its end offline is the quest's last step, wherever the player plays it.
+func _test_played() -> void:
+	gameplay.state.quest_status[QUEST_ID] = GameState.QuestStatus.ACTIVE
+	gameplay.state.quest_step[QUEST_ID] = 2
+	game.minigames.pool.match_finished.emit(&"loc_pool_toa_a_1", {})
+	check_eq(gameplay.state.step_of(QUEST_ID), 2, "Before its step a game played changes nothing")
+	gameplay.state.quest_step[QUEST_ID] = 3
+	var done := record(gameplay.quest_tracker.quest_completed)
+	game.minigames.pool.match_finished.emit(&"loc_pool_toa_a_1", {})
+	check(done.size() == 1 and gameplay.state.status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "A match played to its end ends the quest")
+	game.minigames.basketball.round_finished.emit(&"loc_basketball_court_1", {})
+	check_eq(done.size(), 1, "once")
+	await ticks(2)
 
 
 ## The map's Đi nhanh rows: four places, each moving the player there; a row that cannot be used asks nothing.

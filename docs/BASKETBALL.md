@@ -106,7 +106,8 @@
 
 ## 4. Đối kháng
 Kiểu đấu: **Đấu NPC 1v1** (offline, 3 mức Dễ / Vừa / Khó) và **Đấu tại sân** hoặc **Chơi với bạn bè** khi online.
-Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách chơi → trận → Kết quả. Có thêm **Học chơi** (mục 4.5).
+Luồng: màn vào trận (chọn mức, nhớ mức lần trước; **Chơi ngay**, chơi với người, Học chơi, Thử 30 giây) → trận, hoặc Phòng
+chờ khi chơi với người → Kết quả. Trận đầu có từng câu nhắc ngắn trên sân. Có thêm **Học chơi** (mục 4.5).
 
 ### 4.1 Luật trận
 - 1v1 nhìn ngang, mỗi người tấn công rổ của đối thủ; Đỏ (ghế 0) tấn công rổ phải. Sàn từ x 20 tới 620, vành ở x 58 và
@@ -126,9 +127,9 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
 - **Bóng bật ra:** cú ném đã chạm vành hoặc bảng thì tranh được ngay và không tính là chặn. Chỉ khi bóng đang rơi trong
   lòng vành thì chưa ai được chạm.
 - Trận với NPC không tính Elo. Đấu tại sân giữa hai người thật tính Elo (mục 4.6). Rời trận tính thua.
-- Online, trận với NPC được lưu là `versus_npc`; thẻ kết quả nói "Đang lưu…", rồi "Máy chủ đã nhận kết quả" khi server
-  trả lời, hoặc "Chưa xác nhận lưu" sau 6 giây không có trả lời (trả lời đến muộn vẫn được tính); offline thì "Ngoại
-  tuyến · kết quả không lưu".
+- Online, trận với NPC được lưu là `versus_npc`. Màn kết quả nói trận đó mang về gì (kỷ lục, thử thách, ĐRL và mốc gần
+  nhất); chưa lưu được thì nói lý do kèm Thử lại (quá 6 giây không có trả lời: "Chưa xác nhận lưu", trả lời đến muộn vẫn
+  được tính); offline thì "Ngoại tuyến · kết quả không lưu".
 - Đòn của hai người trong cùng một tick được xét sau khi cả hai đã di chuyển, nên ghế 0 và ghế 1 như nhau.
 
 ### 4.2 Điều khiển
@@ -348,7 +349,7 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   khi đồng hồ về 0. Phát qua bus SFX/Music.
 - **Slow-motion** (chỉ offline): cú ném đang bay khi đồng hồ còn ≤ 90 tick và bên ném hòa hoặc kém tối đa bằng số điểm
   của cú ném: màn đấu bước sim 1 lần mỗi 3 khung hình. Phím bấm giữa hai bước vẫn được tính.
-- **Menu** (Figma v2): Kiểu đấu, Độ khó, Cách chơi, Tạm dừng, Kết quả (Bạn và đối thủ cạnh nhau, có Úp rổ và Siêu ném);
+- **Menu** (theo Figma v2, hai màn Kiểu đấu và Độ khó đã gộp thành một): Vào trận, Cách chơi, Tạm dừng, Kết quả (Bạn và đối thủ cạnh nhau, có Úp rổ và Siêu ném);
   nền là sân v02 dưới lớp mực 45 % (55 % ở Kết quả và Tạm dừng).
 
 ### 4.8 Kiến trúc và art
@@ -373,7 +374,7 @@ File `x5P1rmDvcDGn8Jp3A7Yxiz`, section "Đối kháng bóng rổ (11–19)". Fra
 |---|---|
 | 11 Chọn trò ở sân | 61:49 |
 | Ném bóng | 17:38, 59:146, frame 07b |
-| Menu Đối kháng v2 (Kiểu đấu, Độ khó, Cách chơi, Kết quả) | 109:152, 109:287, 109:522, 109:642 |
+| Menu Đối kháng v2 (Kiểu đấu, Độ khó nay gộp một màn, Cách chơi, Kết quả) | 109:152, 109:287, 109:522, 109:642 |
 | 14 Phòng chờ 1v1 | 62:58 |
 | 16 HUD màn đấu (bản cuối) | 112:173 |
 | 17 HUD cảm ứng | 112:294 (và 63:201) |

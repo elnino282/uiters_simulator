@@ -1036,15 +1036,9 @@ func _test_shootout_and_versus_menus() -> void:
 	check((mode_menu.get_node("BackPanel") as Control).size.y >= 44.0, "A32: BackPanel >= 44 px tall")
 	check_eq((mode_menu.get_node("BackPanel/Row/BackLabel") as Label).text, "‹ Quay lại", "A32: BackPanel shows ‹ Quay lại")
 	var chosen := record(mode_menu.mode_chosen)
-	await _tap_gui((mode_menu.get_node("Npc1v1Card") as Control).get_global_rect().position + Vector2(12, 12))
-	check_eq(chosen, [[&"npc_1v1"]], "A32: Tapping mode card chooses mode")
+	await _tap_gui((mode_menu.get_node("%Npc1v1") as Control).get_global_rect().position + Vector2(12, 12))
+	check_eq(chosen, [[&"npc_1v1"]], "A32: Tapping Chơi ngay starts the match")
 	mode_menu.get_parent().free()
-
-	var fdiff := await _mount_control("res://scenes/minigames/head_football/football_difficulty.tscn") as VersusDifficulty
-	fdiff.set_touch_enabled(true)
-	await ticks(1)
-	check((fdiff.get_node("RulesPanel/Rows/Rule4") as Label).text.contains("nút Siêu sút"), "A37: FootballDifficulty replaces (I) with (nút Siêu sút)")
-	fdiff.get_parent().free()
 
 	var how_to := await _mount_control("res://scenes/minigames/basketball/versus_how_to.tscn") as VersusHowTo
 	how_to.set_touch_enabled(true)
@@ -1053,11 +1047,9 @@ func _test_shootout_and_versus_menus() -> void:
 	check((how_to.get_node("%AndroidColumns") as Control).visible, "A20: AndroidColumns shows mini diagram")
 	check(how_to.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null, "A20: MiniLayout diagram exists")
 	how_to.android_enabled = false
-	how_to.setup(true)
 	how_to.set_touch_enabled(true)
 	await ticks(2)
-	check((how_to.get_node("%TouchSoon") as Control).visible and not (how_to.get_node("%Start") as Control).visible,
-			"VersusHowTo fallback hides Start and shows TouchSoon when android_enabled = false")
+	check((how_to.get_node("%TouchSoon") as Control).visible, "VersusHowTo shows TouchSoon when android_enabled = false")
 	how_to.get_parent().free()
 
 	for path: String in ["res://scenes/minigames/basketball/versus_tutorial_menu.tscn",

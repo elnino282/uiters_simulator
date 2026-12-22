@@ -7,14 +7,11 @@ extends Control
 ## Right, for a rated match (G9): the Elo change, the player's rank and the top five of the Elo leaderboard with the
 ## player's own row lit (below the five when outside them). A match against the computer is not rated: the right side
 ## is hidden and one line says so. Esc leaves. A view only: VersusWiring listens to its signals.
-## Under it, for a match against the computer, a line says what is known of its saving (UI-06): only the server's answer
-## says it was saved; with none after CONFIRM_SECONDS it says so, and an answer that comes later still counts. Đấu lại
-## never waits for it, and nothing is sent again.
+## Under the table a RewardStrip tells what the match brought, or why it was not saved (`follow`, PX-21); it is hidden
+## for someone who only watched. Đấu lại never waits for it.
 
 signal rematch_requested
 signal leave_requested
-
-enum Saving { OFFLINE, WAITING, UNCONFIRMED, SAVED, REFUSED }
 
 const WON := "Thắng!"
 const LOST := "Thua!"
@@ -57,9 +54,6 @@ const SCORE_KEY := "score"
 ## the Godot 4.7.2 Web export dropped the football and badminton results' PackedStringArray overrides (a 7-entry list
 ## like the default, or one holding ""), so their tables fell back to basketball's keys and showed zeros.
 const STAT_KEYS: Array[String] = [SCORE_KEY, "makes/shots", "threes", "dunks", "supers", "steals", "blocks"]
-const CONFIRM_SECONDS := 6.0
-const SAVING_LINES := {Saving.OFFLINE: "Ngoại tuyến · kết quả không lưu", Saving.WAITING: "Đang lưu…",
-		Saving.UNCONFIRMED: "Chưa xác nhận lưu", Saving.SAVED: "Máy chủ đã nhận kết quả"}
 
 ## How each `stat_rows` row reads from a stats dictionary: SCORE_KEY is the side's score, "a/b" reads "a/b", any other
 ## key its count. Another minigame's result (head football, PD-066) sets its own keys and row names in its inherited scene.
@@ -67,9 +61,8 @@ const SAVING_LINES := {Saving.OFFLINE: "Ngoại tuyến · kết quả không l�
 ## The table's rows (node prefixes, one per `stat_keys` entry). An inherited scene that adds a row lists it here.
 @export var stat_rows: Array[String] = STAT_ROWS
 
-var saving := Saving.OFFLINE
 var _elo_colour := ELO_UP
-## The scene's own line for a match that is not rated.
+## The scene's own line for a match that is not rated (head football, never rated, has none).
 var _unrated: String = ""
 var _row_padding := StyleBoxEmpty.new()
 
@@ -101,6 +94,7 @@ func focus_default() -> void:
 func set_touch_enabled(on: bool) -> void:
 	for path: String in ["%Rematch", "%Leave"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
+	(%Rewards as RewardStrip).set_touch_enabled(on)
 
 
 ## Shows a match summary: {"winner": 0 red / 1 green, "my_team", "score": [red, green], "stats": {"shots", "makes",
@@ -131,7 +125,7 @@ func show_result(summary: Dictionary) -> void:
 		(get_node("%%%sTheirs" % stat_rows[i]) as Label).text = theirs[i]
 	var rated := bool(summary.get("rated", false))
 	(%EloColumn as Control).visible = rated and my_team >= 0
-	(%Unrated as Label).visible = not rated
+	(%Unrated as Label).visible = not rated and not _unrated.is_empty()
 	(%Unrated as Label).text = _unrated
 	(%EloBefore as Label).text = ""
 	(%EloChange as Label).text = WAITING
@@ -148,30 +142,10 @@ func show_unsaved() -> void:
 	(%Unrated as Label).show()
 
 
-## Whether the match was sent to the server, whose answer is then awaited. Until this is called the line is hidden.
-func show_sent(sent: bool) -> void:
-	_show_saving(Saving.WAITING if sent else Saving.OFFLINE)
-	if sent:
-		get_tree().create_timer(CONFIRM_SECONDS).timeout.connect(give_up_waiting)
-
-
-## The server's answer (ServerScores.finish_round).
-func show_saved(answer: Dictionary) -> void:
-	_show_saving(Saving.SAVED if bool(answer.get("saved", false)) else Saving.REFUSED)
-	if saving == Saving.REFUSED:
-		(%Saving as Label).text = ShootoutResult.REFUSED.get(int(answer.get("reason", -1)), ShootoutResult.REFUSED_OTHER)
-
-
-func give_up_waiting() -> void:
-	if saving == Saving.WAITING:
-		_show_saving(Saving.UNCONFIRMED)
-
-
-func _show_saving(state: Saving) -> void:
-	saving = state
-	var line := %Saving as Label
-	line.text = SAVING_LINES.get(state, "")
-	line.visible = true
+## The strip under the table tells what `report`'s match brought.
+func follow(report: GameReport) -> void:
+	(%Rewards as RewardStrip).follow(report)
+	(%Rewards as Control).show()
 
 
 ## The two sides' looks [red, green] as the match showed them: their heads beside the chips. Until then (or for a

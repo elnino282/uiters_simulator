@@ -17,8 +17,8 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
   "Hiện số đo" để xem tốc độ cú đánh, số tick tới lần nảy, độ cao đỉnh, độ dài loạt đánh, thời gian tick, FPS và kích
   thước lớp 3D. Khi export, feature tag `pingpong_playtest` đổi scene chính sang scene này (chưa có preset riêng): thêm
   tag vào Custom Features của preset Web, xuất ra `builds/pingpong/`, rồi bỏ thay đổi của `export_presets.cfg`.
-- **Trên campus:** lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → Đấu máy 1v1 → chọn mức →
-  Đã hiểu, vào trận. Esc lùi một màn; trong trận Esc hoặc nút Dừng mở bảng tạm dừng (Rời trận thì không tính kết quả).
+- **Trên campus:** lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → chọn mức (nhớ mức lần trước) → vào
+  trận; Cách chơi là một nút ở màn đó, trận đầu có câu nhắc ngắn. Esc lùi một màn; trong trận Esc hoặc nút Dừng mở bảng tạm dừng (Rời trận thì không tính kết quả).
   Hết trận có màn kết quả (điểm, số cú đánh, cú ăn điểm, lỗi tự đánh hỏng, loạt đánh dài nhất) với Đấu lại và Rời bàn.
   `PingpongWiring` chạy luồng này; các màn là khung dùng chung của các minigame đối kháng với chữ của bóng bàn, nền là
   phòng bóng bàn 3D. Khi đã vào phòng online, chọn **Bạn bè 1v1** để tạo hoặc nhập mã trận.
@@ -45,11 +45,13 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
    - Bấm **Làm mới** để cập nhật danh sách. Người đang chơi trò khác hoặc đang có ghế online hiện **Đang bận**.
      Máy chủ kiểm tra lại lúc mời và thu hồi lời mời đang chờ nếu bạn đó vào trò khác.
    - Lời mời không giữ ghế. Hủy lời mời không thu hồi mã đã gửi riêng. Muốn vô hiệu hóa cả link lẫn mã cũ, bấm **Đổi mã**.
-3. Mã trận gồm 6 ký tự, bỏ I, O, 0, 1, có hiệu lực 5 phút và tách riêng với mã phòng campus. Ai có mã cũng có thể
+3. Mã trận gồm 6 ký tự, bỏ I, O, 0, 1, có hiệu lực 10 phút (bàn cũng được giữ chừng đó) và tách riêng với mã phòng campus. Ai có mã cũng có thể
    vào ghế trống nếu hai bên không chặn nhau. Chủ trận có thể **Đổi mã** hoặc **Mời ra** (tự đổi mã).
    Khách vào là đã sẵn sàng, chủ phòng chỉ bấm **Bắt đầu**. Khách cần thêm thời gian thì bấm **Chờ mình chút**; khi
    đó chủ phòng chưa bắt đầu được. Mã hết hiệu lực lúc trận bắt đầu. Giao hữu tại bàn và Xếp hạng vẫn cần cả hai bấm
    **Sẵn sàng**.
+   Trong lúc chờ có thể sang tab khác để gửi link: ghế vẫn giữ, tên tab đổi thành "● … đang chờ bạn · UITERS" khi bạn vào.
+   Người kia vắng thì màn chờ ghi rõ và có nút **Chơi với máy trong lúc chờ**; họ quay lại thì ván với máy kết thúc.
 4. Sau 3 giây đếm ngược, mỗi người nhìn từ phía gần bàn. Bảng điểm hiện hai người, quyền giao, thời gian còn lại
    và độ trễ xác nhận thao tác ước tính. Khi trễ từ 150 ms hoặc lâu chưa có cập nhật, chỉ báo mạng đổi màu.
    Mỗi lần giao có 15 giây. Quá giờ mất điểm, hai lần giao liên tiếp của cùng người đó quá giờ

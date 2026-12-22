@@ -17,10 +17,11 @@ const TARGETS := {
 	&"pingpong": {"name": "Bóng bàn", "level": &"level_toa_a_f2", "spawn": &"pingpong", "court": &"loc_pingpong_toa_a_1"},
 	&"piano": {"name": "Piano", "level": &"level_toa_a", "spawn": &"piano", "court": &"loc_piano_toa_a"},
 	&"classroom": {"name": "Lớp học", "level": &"level_toa_c_classroom", "spawn": &"front_door", "court": &""},
+	&"shootout": {"name": "Ném bóng", "level": &"level_campus", "spawn": &"court_1", "court": &"loc_basketball_court_1"},
 }
 ## The quest whose step with a follow-up (the first play offer) unlocks Đi nhanh online.
 const UNLOCK_QUEST: StringName = &"quest_orientation_day"
-## The order of the rows.
+## The order of the map's rows (Ném bóng is only in the play offer: from the campus the server would cut the jump).
 const ORDER: Array[StringName] = [&"pool", &"pingpong", &"piano", &"classroom"]
 
 

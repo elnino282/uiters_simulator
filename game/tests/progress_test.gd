@@ -7,6 +7,7 @@ extends SceneTreeTest
 ## step and items; and the shell sending its quest events and taking the server's progress. SEC-M4: a talk or a visit
 ## counts only in the target's level and close to it (ServerProgress.SPOTS, kept equal to the level scenes); a visit
 ## reported right after a level change (Đi nhanh to the piano) waits for the first position there.
+## PX-09: a game the server saved ends a step that accepts any; clients cannot report one.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const V1_DB := "user://test_progress_v1.db"
@@ -238,6 +239,13 @@ func _test_server() -> void:
 	check(await _wait_reply(received, 3), "The polo event is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and _progress(received).step_of(QUEST_ID) == 3, "The server moves on to the piano step")
 	check(_progress(received).items.has(&"item_uit_shirt") and _progress(received).items.has(&"item_freshman_cap"), "with the polo and the cap")
+	var read_by_b := record((b.net as NetClient).system_message)
+	# PX-09: a game is counted by the server alone; a client that says it played one gets no answer.
+	net_a.report_quest_event(QuestTracker.PLAYED, &"")
+	server.progress.played(net_b.api.get_unique_id())
+	await ticks(10)
+	check_eq([received.size(), server.progress.state_of(a_id).step_of(QUEST_ID), server.progress.state_of(net_b.api.get_unique_id()).step_of(QUEST_ID)],
+			[3, 3, 0], "A game a client claims ends nothing, nor does a saved one before the last step")
 	# Đi nhanh to the piano from the campus (QuickTravel): the level change, then the visit of the piano's trigger the
 	# player is placed in, before its first position there; the server must judge the visit where the player stands.
 	check(await _enter(a, server, a_id, &"", Vector2(-4, -140)), "A goes out to the campus")
@@ -246,6 +254,12 @@ func _test_server() -> void:
 	net_a.report_quest_event(QuestTracker.VISITED, &"loc_toa_a_piano")
 	check(await _wait_reply(received, 4), "Đi nhanh to the piano: the visit is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "The quest is complete on the server")
+	var uiter_line: String = ChatRules.UITER_FORMAT % "Minh Khoa"
+	check(await NetTestSupport.wait_until(self, func() -> bool: return read_by_b.any(func(e: Array) -> bool: return e[0] == uiter_line)),
+			"PX-01: the room reads that A became a Uiter")
+	net_a.report_quest_event(QuestTracker.VISITED, &"loc_toa_a_piano")
+	check(await _wait_reply(received, 5), "The visit again is answered")
+	check_eq(read_by_b.filter(func(e: Array) -> bool: return e[0] == uiter_line).size(), 1, "and the room reads it once")
 	check(await NetTestSupport.wait_until(self, func() -> bool:
 		var node: RemotePlayer = seen_by_b.call()
 		return node != null and node.paperdoll().look.get_id(&"top") == &"uit_polo"), "B sees A in the polo")
@@ -306,6 +320,20 @@ func _test_shell() -> void:
 	check(next.gameplay.state.has_flag(&"map_unlocked"), "with the map unlocked")
 	check((next.quest_hud as QuestHud).text.contains("Vào tòa A nhận thẻ sinh viên"), "and the card step on the quest card")
 	check(next.gameplay.objective_pointer.target == next.level_host.facade().exits[0], "and the guidance at the Tòa A door")
+	# PX-09: at the last step a game the server saved ends the quest, and the shell celebrates it.
+	next.room_screen.join_requested.emit("Thu Ha", RoomRules.PUBLIC_CODE)
+	peer = next.net.api.get_unique_id()
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.room_of(peer) == RoomRules.PUBLIC_CODE), "It joins the room")
+	server.progress.state_of(peer).quest_step[QUEST_ID] = 3
+	server.progress.send_progress(peer)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return next.gameplay.state.step_of(QUEST_ID) == 3), "The piano step is current")
+	var finished := record(next.gameplay.quest_tracker.quest_completed)
+	server.scores.round_recorded.emit(peer, PoolScoreGame.GAME, {"row_id": 1, "new_record": false, "won": false})
+	check(await NetTestSupport.wait_until(self, func() -> bool: return finished.size() == 1), "A saved round of pool ends it in the shell")
+	check_eq(server.progress.state_of(peer).status_of(QUEST_ID), GameState.QuestStatus.COMPLETED, "and on the server")
+	server.match_hub.pool.match_saved.emit(7, [{"peer_id": peer, "account_id": 1, "won": true}])
+	await ticks(5)
+	check_eq(finished.size(), 1, "The next game says nothing more")
 	next.net.disconnect_from_server()
 	next.queue_free()
 	server.stop()

@@ -416,6 +416,18 @@ func rounds_between(player_id: int, since: int, until: int) -> Array[Dictionary]
 	return out
 
 
+## What `player_id` played last: {game, score} of their newest saved round, or {game} of a newer match with another
+## player; {} for none.
+func last_played(player_id: int) -> Dictionary:
+	var rounds := _select("""SELECT game, score, created_at FROM scores WHERE player_id = ?
+			ORDER BY created_at DESC, id DESC LIMIT 1""", [player_id])
+	var versus := _select("""SELECT m.game, m.ended_at FROM match_players p JOIN matches m ON m.id = p.match_id
+			WHERE p.player_id = ? ORDER BY p.match_id DESC LIMIT 1""", [player_id])
+	if not versus.is_empty() and (rounds.is_empty() or int(versus[0].ended_at) > int(rounds[0].created_at)):
+		return {"game": str(versus[0].game)}
+	return {"game": str(rounds[0].game), "score": int(rounds[0].score)} if not rounds.is_empty() else {}
+
+
 ## The details of the last saved round of `player_id` in `game` (and `song_id`), parsed; {} if none (the Ném bóng
 ## result compares with it).
 func last_detail(player_id: int, game: String, song_id: String = "") -> Dictionary:

@@ -2,12 +2,24 @@ class_name MatchLobbyWiring
 extends RefCounted
 ## PD-115. One code box and invitation inbox for every sport. After seating,
 ## the selected game's start message takes control from this lobby.
+## The seat outlives the page (PX-26): while the other player is away this one may play the computer (`aside`), and a
+## player who dropped gets the seat back with the room. `_seat` is the state then; the page opens again as soon as the
+## player is free, and when the other one is back the game against the computer ends for it.
 signal invitation(data: Dictionary)
 signal revoked(code: String)
 signal notice(text: String)
 signal back_to_court(game: String, court: StringName)
+## This player has a seat at the table of `code`: a link to it has done its work.
+signal seated(code: String)
+## The other player is away: a game against the computer at `court` meanwhile; and that game must end now.
+signal wait_game_requested(game: String, court: StringName)
+signal wait_game_over
+## The shared link's table is gone; it was `host_name`'s.
+signal host_gone(host_name: String, game: String)
 
 const A = NetMatchLobby.Action
+## The hidden tab's title when the other player is there.
+const CALL_FORMAT := "● %s đang chờ bạn · UITERS"
 var screen: MatchLobby
 var settings: LocalSettings
 var _net: NetClient
@@ -19,6 +31,8 @@ var _court: StringName
 var _busy := false
 var _result: VersusResult
 var _can_vote := false
+## The table's state while its page is not on show ({}: no seat, or the page shows it).
+var _seat: Dictionary = {}
 
 
 func _init(net: NetClient, host: Control, modes: ModeController) -> void:
@@ -27,7 +41,10 @@ func _init(net: NetClient, host: Control, modes: ModeController) -> void:
 	_modes = modes
 	net.room_joined.connect(_bind)
 	net.disconnected.connect(_lost)
-	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _report_busy.call_deferred())
+	net.tab_hidden.connect(_on_tab_hidden)
+	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void:
+		_report_busy.call_deferred()
+		_show_seat.call_deferred())
 
 
 func _bind(_code: String) -> void:
@@ -49,6 +66,7 @@ func _report_busy() -> void:
 
 func _lost() -> void:
 	_wire = null
+	_seat = {}
 	_remove()
 	_stop_vote()
 
@@ -79,6 +97,9 @@ func open(game: String, court: StringName, suggested: String = "") -> void:
 	if _wire == null or not _net.is_online() or _net.room == null:
 		notice.emit("Hãy vào phòng online để chơi")
 		return
+	if not _seat.is_empty():
+		_show_seat()
+		return
 	if screen != null or not _modes.is_exploring() or not _modes.request(ModeController.Mode.MINIGAME):
 		return
 	_game = game
@@ -87,14 +108,12 @@ func open(game: String, court: StringName, suggested: String = "") -> void:
 	screen.game = game
 	screen.court = court
 	screen.suggested = suggested
-	if OS.has_feature("web"):
-		screen.share_base = str(JavaScriptBridge.eval("location.origin + location.pathname", true))
-	elif _net.server_url.begins_with("wss://") and _net.server_url.ends_with(NetConfig.SAME_ORIGIN_PATH):
-		screen.share_base = "https://" + _net.server_url.trim_prefix("wss://").trim_suffix(NetConfig.SAME_ORIGIN_PATH) + "/"
+	screen.share_base = WebShare.page(_net.server_url)
 	screen.set_touch_enabled(TouchSettings.is_enabled(settings))
 	screen.requested.connect(request)
 	screen.back_requested.connect(_back)
 	screen.friends_requested.connect(_net.friends.request_list)
+	screen.wait_game_requested.connect(_play_meanwhile)
 	_host.add_child(screen)
 
 
@@ -108,7 +127,53 @@ func _remove() -> void:
 		_host.remove_child(screen)
 		screen.queue_free()
 		screen = null
+		_net.hold_hidden = false
 		_modes.release(ModeController.Mode.MINIGAME)
+
+
+## The page of the seat this player holds, once nothing else has the controls.
+func _show_seat() -> void:
+	if _seat.is_empty() or screen != null or not _modes.is_exploring():
+		return
+	var data := _seat
+	_seat = {}
+	open(str(data.game), StringName(str(data.court)))
+	if screen == null:
+		_seat = data
+		return
+	screen.show_lobby(data)
+	if int(data.seat) == 1 and not data.ready[1]:
+		request(A.READY, "", 1)
+
+
+## Chơi với máy trong lúc chờ: the seat stays, not ready, so that the match never starts without this player.
+func _play_meanwhile() -> void:
+	var data := screen.state
+	var game := _game
+	if int(data.seat) == 1:
+		request(A.READY, "", 0)
+	_remove()
+	_seat = data
+	_keep_tab(data)
+	wait_game_requested.emit(game, StringName(str(data.court)))
+
+
+## A tab hidden with a seat at a private table tells the server, which keeps the seat (ServerMatchLobbies).
+func _on_tab_hidden(hidden: bool) -> void:
+	if not hidden:
+		WebShare.call_back("")
+	if _net.hold_hidden:
+		request(A.AWAY, "", int(hidden))
+
+
+## Whether a hidden tab should stay connected, and what its title says: someone came while it was hidden.
+func _keep_tab(data: Dictionary) -> void:
+	_net.hold_hidden = not data.is_empty() and not data.local
+	if not _net.hold_hidden or data.names.size() < 2:
+		return
+	var away: Array = data.get("away", [false, false])
+	if away[data.seat] and not away[1 - int(data.seat)]:
+		WebShare.call_back(CALL_FORMAT % data.names[1 - int(data.seat)])
 
 
 func _back() -> void:
@@ -145,16 +210,33 @@ func _receive(kind: StringName, data: Dictionary) -> void:
 				notice.emit(data.text)
 		&"closed":
 			_stop_vote()
+			_seat = {}
+			_net.hold_hidden = false
 			if screen != null and not screen.state.is_empty():
 				_return()
 			notice.emit(data.text)
+		&"gone":
+			_remove()
+			host_gone.emit(data.name, data.game)
 		&"lobby":
-			if screen == null:
-				request(A.LEAVE)
-				return
-			screen.show_lobby(data)
+			_take_seat(data)
 		&"end":
 			ended(data)
+
+
+func _take_seat(data: Dictionary) -> void:
+	if screen == null and _seat.is_empty() and not data.get("resumed", false):
+		request(A.LEAVE)
+		return
+	seated.emit(str(data.code))
+	if screen != null:
+		screen.show_lobby(data)
+	else:
+		_seat = data
+		if data.names.size() < 2 or not data.away[1 - int(data.seat)]:
+			wait_game_over.emit()
+		_show_seat()
+	_keep_tab(data)
 
 
 ## A start may cross a leave in transit. Only a held seat can reopen a closed game.

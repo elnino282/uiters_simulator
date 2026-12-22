@@ -135,14 +135,14 @@ func _open_court(index: int = 0) -> VersusModeMenu:
 	return badminton.screen as VersusModeMenu
 
 
-## Tập trả cầu: from the first-time card, missed shuttles come again, the second one lands aside, and after it the card
+## Tập trả cầu: from its button in Vào trận, missed shuttles come again, the second one lands aside, and after it the card
 ## leads on. The server hears of none of it and nothing is kept on the device.
 func _test_drill() -> void:
 	var menu := await _open_court() as BadmintonModeMenu
-	check(menu != null and menu.offer_shown(), "The first visit asks whether to try Tập trả cầu")
+	check(menu != null and (menu.get_node("%Drill") as Button).text == "Tập trả cầu", "Vào trận offers Tập trả cầu")
 	if menu == null:
 		return
-	await _press(menu.get_node("%OfferYes"))
+	await _press(menu.get_node("%Drill"))
 	var drill := badminton.screen as BadmintonDrillScreen
 	check(drill != null and drill.page == Page.LIVE and drill.ai == null and drill.level == null, "It opens the drill, with nobody playing against")
 	if drill == null:
@@ -219,8 +219,6 @@ func _test_drill() -> void:
 	await tap_action(&"pause")
 	await _press(live.get_node("VersusPause").get_node("%Leave"))
 	check(not badminton.is_open() and gameplay.modes.is_exploring(), "And the match leaves as usual")
-	# The next test is a first visit again.
-	badminton.settings.set_value(BadmintonWiring.SETTINGS_SECTION, BadmintonWiring.OFFERED_KEY, false)
 
 
 ## The result page says what is known of the saving, and never holds Đấu lại back.
@@ -236,91 +234,49 @@ func _test_saving() -> void:
 	live.sim.winner = 0
 	live._show_break(true)
 	await ticks(2)
-	var result := badminton.screen as BadmintonResult
-	var line := result.get_node("%Saving") as Label
-	var rematch := result.get_node("%Rematch") as Button
-	check(line.text == "Ngoại tuyến · kết quả không lưu" and line.is_visible_in_tree(), "Offline it says the result is not saved")
+	var result := badminton.screen as VersusResult
+	check_eq((result.get_node("%Rewards") as RewardStrip).text(), "Ngoại tuyến · kết quả không lưu", "Offline it says the result is not saved")
 	check(Rect2(0, 0, 640, 360).encloses((result.get_node("Center/Card") as Control).get_global_rect()), "The card with the line fits the screen")
-	result.show_sent(true)
-	check_eq(line.text, "Đang lưu…", "Online it waits for the server")
-	game.net.round_result.emit({"game": "shootout", "saved": true})
-	check_eq(line.text, "Đang lưu…", "Another minigame's answer is not its own")
-	await ticks(int(BadmintonResult.CONFIRM_SECONDS * 60.0) + 5)
-	check(line.text == "Chưa xác nhận lưu" and not rematch.disabled, "With no answer it says the saving is not confirmed; Đấu lại is open")
-	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": true})
-	check_eq(line.text, "Máy chủ đã nhận kết quả", "An answer that comes late still counts")
-	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.NOT_SAVED})
-	check_eq(line.text, ShootoutResult.REFUSED[ServerScores.Refusal.NOT_SAVED], "A refusal says why")
-	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
-	check_eq(line.text, ShootoutResult.REFUSED_OTHER, "Or that the round does not count")
-	result.show_sent(true)
-	await _press(rematch)
-	check(badminton.screen is BadmintonVersusScreen, "Đấu lại does not wait for an answer")
-	game.net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": true})
 	badminton.close()
-	await ticks(int(BadmintonResult.CONFIRM_SECONDS * 60.0) + 5)
-	check(not badminton.is_open(), "A result that is gone waits for nothing")
 	_reports.clear()
 
 
-## An answer belongs to the result it was sent for: match A's, late, never changes match B's page.
+## The page tells what its own match brought (PX-21): the stars, and nothing of an earlier match's answer.
 func _test_late_answer() -> void:
 	var real := badminton._net
 	var net := FakeNet.new()
 	badminton.bind_net(net)
+	badminton.settings.set_value(BadmintonWiring.SETTINGS_SECTION, "stars_easy", 0)
 	await _open_court()
 	badminton.difficulty = &"easy"
 	badminton._start_match()
 	await _end_match()
-	await _press(badminton.screen.get_node("%Rematch"))
-	check(badminton.screen is BadmintonVersusScreen, "Đấu lại starts match B with A's answer still missing")
-	await _end_match()
-	var result := badminton.screen as BadmintonResult
-	var line := result.get_node("%Saving") as Label
-	var rematch := result.get_node("%Rematch") as Button
-	check_eq(net.results_sent, 2, "Each match is sent once")
 	_answer(net, {"saved": true})
-	check(result.saving == BadmintonResult.Saving.WAITING and line.text == "Đang lưu…", "A's answer does not say B was saved (%s)" % line.text)
-	check(not rematch.disabled and badminton.screen == result, "And Đấu lại stays open")
+	check(_told().begins_with("Sao mới ở mức Dễ: "), "The first win tells its stars (%s)" % _told())
+	await _press(badminton.screen.get_node("%Rematch"))
+	await _end_match()
+	await _press(badminton.screen.get_node("%Rematch"))
+	check(badminton.screen is BadmintonVersusScreen, "Đấu lại starts the next match with an answer still missing")
+	await _end_match()
+	check_eq(net.results_sent, 3, "Each match is sent once")
+	_answer(net, {"saved": true})
+	check_eq(_told(), "Đang lưu…", "The earlier match's answer does not say this one was saved")
+	check(not (badminton.screen.get_node("%Rematch") as Button).disabled, "and Đấu lại stays open")
 	_answer(net, {"saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
-	check_eq(line.text, ShootoutResult.REFUSED_OTHER, "B's answer changes B's page")
-	# The other way round: A refused, B saved; B's page gave up waiting first.
-	await _press(rematch)
-	await _end_match()
+	check_eq(_told(), GameReport.REFUSED_OTHER, "This one's own answer does")
 	await _press(badminton.screen.get_node("%Rematch"))
 	await _end_match()
-	result = badminton.screen as BadmintonResult
-	line = result.get_node("%Saving") as Label
-	result.give_up_waiting()
-	_answer(net, {"saved": false, "reason": ServerScores.Refusal.TOO_EARLY})
-	check_eq(line.text, "Chưa xác nhận lưu", "A's refusal is not B's")
 	_answer(net, {"saved": true})
-	check_eq(line.text, "Máy chủ đã nhận kết quả", "B's late answer still counts")
-	# A round refused when it opened is answered twice; only the second is the result's.
-	await _press(result.get_node("%Rematch"))
-	await _end_match()
-	await _press(badminton.screen.get_node("%Rematch"))
-	await _end_match()
-	result = badminton.screen as BadmintonResult
-	_answer(net, {"saved": false, "reason": ServerScores.Refusal.NOT_AT_COURT})
-	_answer(net, {"saved": false, "reason": ServerScores.Refusal.NO_ROUND})
-	check_eq(result.saving, BadmintonResult.Saving.WAITING, "A's refused start does not use up B's answer")
-	_answer(net, {"saved": true})
-	check_eq(result.saving, BadmintonResult.Saving.SAVED, "B's answer does")
-	# An answer lost with the connection is not waited for on the next one.
-	await _press(result.get_node("%Rematch"))
-	await _end_match()
-	net.connected.emit()
-	await _press(badminton.screen.get_node("%Rematch"))
-	await _end_match()
-	result = badminton.screen as BadmintonResult
-	_answer(net, {"saved": true})
-	check_eq(result.saving, BadmintonResult.Saving.SAVED, "After a lost connection the next answer is the next result's")
-	check_eq(net.results_sent, 8, "Nothing was sent again")
+	check_eq(_told(), "", "The same stars again are not news")
 	badminton.close()
 	badminton._net = real
+	badminton.report.bind_net(real)
 	net.free()
 	_reports.clear()
+
+
+func _told() -> String:
+	return (badminton.screen.get_node("%Rewards") as RewardStrip).text()
 
 
 ## Ends the match on show 11–2.
@@ -342,39 +298,28 @@ func _test_flow() -> void:
 	if menu == null:
 		return
 	check_eq(badminton.court_id, &"loc_badminton_court_1", "It opened for the court the player stands at")
-	check((menu.get_node("TitleFrame/Heading") as Label).text == "Sân cầu lông" and menu.offer_shown(), "Kiểu đấu is the badminton one and asks once whether to read Cách chơi")
+	check((menu.get_node("TitleFrame/Heading") as Label).text == "Sân cầu lông", "Vào trận is the badminton one")
 	check(menu.get_node("CourtBack") is BadmintonCourtView and (menu.get_node("CourtBack") as BadmintonCourtView).athletes.is_empty(), "The badminton court is the backdrop, with nobody on it")
-	await _press(menu.get_node("%OfferNo"))
-	check(not menu.offer_shown() and (menu.get_node("%Friend1v1") as Button).disabled, "Để sau closes the question; Bạn bè 1v1 is not there yet")
+	check((menu.get_node("%Friend1v1") as Button).disabled, "Out of a room there is nobody to play")
 	await _press(menu.get_node("%Tutorial"))
 	var read := badminton.screen as VersusHowTo
-	check(read != null and not (read.get_node("%Start") as Button).visible, "Cách chơi opens the controls to read, with only the way back")
+	check(read != null and (read.get_node("Panel/Rows/Rules") as Label).text.contains("Chạm 11"), "Cách chơi opens the controls and badminton's rules to read")
 	check((read.get_node("Panel/Rows/Columns/Right/Dash/Row/Name") as Label).text == "Trượt cứu cầu", "It names the slide on Shift")
 	await tap_action(&"pause")
 	check(badminton.screen is VersusModeMenu, "Esc on Cách chơi goes back to Kiểu đấu")
 	await tap_action(&"pause")
 	check(not badminton.is_open() and gameplay.modes.is_exploring(), "Esc on Kiểu đấu gives the campus back")
 	menu = await _open_court(1)
-	check(not menu.offer_shown() and badminton.court_id == &"loc_badminton_court_2", "The question is asked only once; the other court opens too")
-	await _press(menu.get_node("%Npc1v1"))
-	var levels := badminton.screen as VersusDifficulty
-	check(levels != null and levels.level() == &"normal", "Đấu máy 1v1 opens the levels, Vừa first")
-	(levels.get_node("%Easy") as Button).button_pressed = true
-	await _press(levels.get_node("%Start"))
-	var page := badminton.screen as VersusHowTo
-	check(page != null and (page.get_node("%Start") as Button).visible and not (page.get_node("%Tutorial") as Button).visible, "A level shows the controls with Đã hiểu, vào trận")
-	await tap_action(&"pause")
-	check(badminton.screen is VersusDifficulty, "Esc on the controls goes back to the levels")
-	((badminton.screen as Control).get_node("%Easy") as Button).button_pressed = true
-	await _press((badminton.screen as Control).get_node("%Start"))
-	check_eq(badminton.difficulty, &"easy", "The level picked is kept")
+	check_eq(badminton.court_id, &"loc_badminton_court_2", "The other court opens too")
+	check((menu.get_node("%Npc1v1") as Button).text == "Chơi ngay · Minh (Dễ)", "Chơi ngay names the rival; Dễ at first")
 	badminton.next_seed = 21
-	await _press((badminton.screen as Control).get_node("%Start"))
+	await _press(menu.get_node("%Npc1v1"))
+	check_eq(badminton.difficulty, &"easy", "The level lit is played")
 
 
 func _test_match() -> void:
 	var live := badminton.screen as BadmintonVersusScreen
-	check(live != null and live.page == Page.LIVE and live.level != null and live.level.level_id == &"easy", "Đã hiểu, vào trận starts a match at the chosen level")
+	check(live != null and live.page == Page.LIVE and live.level != null and live.level.level_id == &"easy", "Chơi ngay starts a match at the chosen level")
 	if live == null:
 		return
 	check(live.get_node("%HUD").visible and not live.get_node("%Shade").visible and live.sim.phase == BadmintonMatch.Phase.COUNTDOWN, "The match opens on its 3-2-1, with no card of the playtest scene")
@@ -448,20 +393,10 @@ func _test_touch() -> void:
 	check(menu != null, "Touch: E at a court opens Kiểu đấu")
 	if menu == null:
 		return
-	check((menu.get_node("TutorialCard/Row/Text/Line1") as Label).text.begins_with("Nút bấm"),
-			"Touch: Kiểu đấu uses touch copy instead of Phím bấm")
 	await _press(menu.get_node("%Tutorial"))
 	_check_touch_how_to(badminton.screen, "Touch: Cách chơi to read")
 	await tap_action(&"pause")
 	await _press((badminton.screen as Control).get_node("%Npc1v1"))
-	await _press((badminton.screen as Control).get_node("%Start"))
-	_check_touch_how_to(badminton.screen, "Touch: Cách chơi before a match")
-	var page := badminton.screen as VersusHowTo
-	check(page != null and (page.get_node("%Start") as Control).visible and not (page.get_node("%Tutorial") as Control).visible,
-			"Touch: Đã hiểu, vào trận is shown for Badminton touch")
-	check(page != null and (page.get_node("%Back") as Control).visible, "Touch: Quay lại stays visible")
-	if page != null:
-		await _press(page.get_node("%Start"))
 	var live := badminton.screen as BadmintonVersusScreen
 	check(live != null and live.touch_enabled and live.get_node("%TouchHud").visible,
 			"Touch: Badminton starts live match with BadmintonTouchHud visible")

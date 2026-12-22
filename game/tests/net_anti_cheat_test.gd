@@ -290,6 +290,27 @@ func _test_movement_online() -> void:
 	node_c = joined[2]
 	check(await NetTestSupport.wait_until(self, func() -> bool: return node_c.level_id == LEVEL_C2), "C comes back on floor 2")
 	check(await _placed(server, joined[1]) and node_c.net_position.is_equal_approx(inside), "where it stood, not at a stair")
+
+	# Out to the campus: the court of the play offer (PX-09) is taken, with the round of the game that starts there;
+	# anywhere else is near where C stood on the campus.
+	net_c = (joined[0] as Dictionary).net as NetClient
+	var refused := record(net_c.round_result)
+	(joined[0].player as Node2D).position = NetMovementRules.COURT_ARRIVAL
+	net_c.set_level(&"")
+	net_c.open_round(ShootoutRules.GAME_ID, &"loc_basketball_court_1")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return node_c.level_id == &"" and not server._arriving.has(joined[1])), "C comes out at basketball court 1")
+	check(node_c.net_position.is_equal_approx(NetMovementRules.COURT_ARRIVAL), "which is taken as it is (%s)" % node_c.net_position)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return server.scores._rounds.has(server.login.account_of(joined[1]))) and refused.is_empty(),
+			"and the round opened on arrival waits for that position")
+	node_c.net_position = spawn
+	net_c.set_level(LEVEL_C2)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return node_c.level_id == LEVEL_C2), "C goes inside again")
+	(joined[0].player as Node2D).position = far
+	net_c.set_level(&"")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return node_c.level_id == &"" and not server._arriving.has(joined[1])), "and out, saying it is far away")
+	check(minf(node_c.net_position.distance_to(spawn), node_c.net_position.distance_to(NetMovementRules.COURT_ARRIVAL))
+			<= NetMovementRules.ARRIVAL_REACH + NetMovementRules.MAX_BUDGET and node_c.net_position.distance_to(far) > 1000.0,
+			"which puts C near where it stood or the court, not there (%s)" % node_c.net_position)
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
 

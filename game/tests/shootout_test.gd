@@ -30,7 +30,7 @@ const MENU_TEXT := {
 	"ShootoutCard/Rows/Line1": "Kéo lên phía rổ · thả để ném", "ShootoutCard/Rows/Line2": "Ném càng nhiều quả càng tốt",
 	"%PlayShootout": "Arcade · 60 giây", "%PlayPractice": "Luyện tập", "VersusCard/Rows/Title": "Đối kháng",
 	"VersusCard/Rows/Line1": "1v1 · nhìn ngang · 2 rổ", "VersusCard/Rows/Line2": "60 giây · 2/3 điểm · Siêu ném",
-	"VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chơi Đối kháng",
+	"VersusCard/Rows/Line3": "Đấu NPC hoặc người trong phòng", "%PlayVersus": "Chọn mức, chơi với người",
 }
 const HUD_TEXT := {"%Score": "0", "%Caption": "Kỷ lục —", "%Clock": "1:00"}
 const PAUSE_TEXT := {"Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Chơi lại", "%Leave": "Rời sân",
@@ -42,7 +42,6 @@ const RESULT_TEXT := {
 	"Card/Rows/BonusRow/Label": "Thưởng liên tiếp", "Card/Rows/CleanRow/Label": "Bóng sạch",
 	"Card/Rows/PerfectRow/Label": "Hoàn hảo", "%Replay": "Chơi lại", "%Leave": "Rời sân",
 	"BoardPanel/Rows/Title": "Bảng xếp hạng · Ném bóng", "%ThisWeek": "Tuần này", "%AllTime": "Mọi lúc",
-	"BoardPanel/Rows/Footer": "Chỉ tính tài khoản UIT",
 }
 const BIG := [&"OnlineHeading", &"MinigameHudBig", &"MinigamePopupBig"]
 const BOLD := [&"OnlineTitle", &"OnlineOnDark", &"OnlineGoodTitle", &"MinigamePopup"]
@@ -62,7 +61,6 @@ func run_tests() -> void:
 	gameplay = game.gameplay
 	basketball = game.minigames.basketball
 	_test_entries()
-	_test_challenge_line()
 	await _test_menu()
 	await _test_round()
 	await _test_practice()
@@ -76,22 +74,6 @@ func run_tests() -> void:
 	game.queue_free()
 	await ticks(1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
-
-
-## Today's Ném bóng challenge on the result (PD-070): the line after a round, from the lists before and after it.
-func _test_challenge_line() -> void:
-	var challenges := BasketballWiring.shootout_challenges()
-	check(challenges.has("daily_shootout_makes") and challenges.has("daily_xmas_shootout") and not challenges.has("daily_piano_play"), "The Ném bóng challenges come from the pool and the events (%s)" % [challenges.keys()])
-	var makes := func(progress: int) -> Dictionary:
-		return {"id": "daily_shootout_makes", "text": "", "progress": progress, "target": 5, "done": progress >= 5}
-	var piano := {"id": "daily_piano_play", "progress": 0, "target": 1, "done": false}
-	var streak := {"id": "daily_shootout_streak", "progress": 2, "target": 3, "done": false}
-	check_eq(ShootoutResult.challenge_line([makes.call(2), piano], [makes.call(4), piano], challenges), "Thử thách: 4/5 quả", "An open challenge shows its progress after the round")
-	check_eq(ShootoutResult.challenge_line([makes.call(2)], [makes.call(5)], challenges), "Xong thử thách · 5/5 quả", "One this round finished says so")
-	check_eq(ShootoutResult.challenge_line([makes.call(5)], [makes.call(5)], challenges), "", "One done before shows nothing")
-	check_eq(ShootoutResult.challenge_line([piano], [piano], challenges), "", "No Ném bóng challenge today: nothing")
-	check_eq(ShootoutResult.challenge_line([streak, makes.call(3)], [streak, makes.call(5)], challenges), "Xong thử thách · 5/5 quả", "A finished one comes before an open one")
-	check_eq(ShootoutResult.challenge_line([], [streak], challenges), "Thử thách: 2/3 quả liên tiếp", "The streak's unit")
 
 
 func _fits(control: Control) -> bool:
@@ -386,8 +368,10 @@ func _test_round() -> void:
 	check((result.get_node("%NewRecord") as Control).visible, "The first round with a make is a new record")
 	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Mở khóa Băng đô · %d/20 quả" % makes, "Băng đô progress")
 	check_eq((result.get_node("%HeadbandBar") as ProgressBar).value, float(makes), "and its bar")
-	check((result.get_node("%Status") as Label).text == "Ngoại tuyến · điểm không lưu" and not (result.get_node("%Tabs") as Control).visible, "Offline the leaderboard says scores are not saved")
-	check(not (result.get_node("%PreviousLabel") as Control).visible and not (result.get_node("%ChallengeLabel") as Control).visible, "Offline: no Lượt trước and no challenge line")
+	var strip := result.get_node("%Rewards") as RewardStrip
+	check(strip.text() == "Ngoại tuyến · kết quả không lưu" and not (result.get_node("%Status") as Control).visible
+			and not (result.get_node("%Tabs") as Control).visible, "Offline the round is not saved and there is no leaderboard")
+	check(not (result.get_node("%PreviousLabel") as Control).visible, "Offline: no Lượt trước")
 	var card := (result.get_node("Card") as Control).get_global_rect()
 	var board := (result.get_node("BoardPanel") as Control).get_global_rect()
 	check(not (result.get_node("%SpotRow") as Control).visible, "A round with no weak spot offers no practice")
@@ -396,12 +380,14 @@ func _test_round() -> void:
 	check(result.get_node("%Replay") == result.get_viewport().gui_get_focus_owner(), "Chơi lại has the keyboard (Enter/Space)")
 	# The longest online lines (as a saved round would show them) still fit the card at 640x360.
 	result.show_saved({"saved": true, "previous": {"makes": 88, "attempts": 88}})
-	var streak := {"id": "daily_shootout_streak", "progress": 3, "target": 3, "done": true}
-	result.show_challenge([], [streak], BasketballWiring.shootout_challenges())
+	basketball.report.answer = {"saved": true}
+	basketball.report.saving = GameReport.Saving.SAVED
+	basketball.report._on_daily({"challenges": [{"id": "daily_shootout_streak", "progress": 2, "target": 3, "done": false}]})
+	basketball.report._on_drl({"drl": 495, "gained": 3, "next_milestone": 500, "next_label": "Danh hiệu “Sinh viên 5 tốt”"})
 	(result.get_node("%MakesValue") as Label).text = "88 / 88 quả"
 	await ticks(2)
 	check_eq((result.get_node("%PreviousLabel") as Label).text, "Lượt trước 88/88", "Online the makes row shows the round before")
-	check_eq((result.get_node("%ChallengeLabel") as Label).text, "Xong thử thách · 3/3 quả liên tiếp", "and the challenge line")
+	check_eq(strip.text(), "Thử thách: 2/3 quả liên tiếp\n+3 ĐRL · còn 5 nữa: “Sinh viên 5 tốt”", "and the strip what the round brought")
 	_check_screen(result, {}, "Result online")
 	card = (result.get_node("Card") as Control).get_global_rect()
 	check(card.end.y <= board.end.y + 0.5, "The card does not grow past the leaderboard (%s)" % card)

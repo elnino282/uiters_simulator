@@ -8983,6 +8983,10 @@ metadata/facing = Vector2(1, 0)
 position = Vector2(-1170, -1824)
 metadata/facing = Vector2(-1, 0)
 
+[node name="court_1" type="Marker2D" parent="World/Spawns"]
+position = Vector2(384, -1826)
+metadata/facing = Vector2(1, 0)
+
 [node name="XmasDecor" type="Node2D" parent="World/Landscape/SanCo"]
 y_sort_enabled = true
 script = ExtResource("g12_decor")

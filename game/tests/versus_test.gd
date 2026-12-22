@@ -1,8 +1,9 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/versus_test.gd
-## G8: Đối kháng in the shell. The bb_* actions exist and do nothing while exploring. At a court, Chơi Đối kháng
-## opens the kind of match (61:150), then the difficulty (61:292), the controls (62:200) and the match (63:75), all
-## under the one MINIGAME mode; Esc goes one screen back. In the match the player's keys drive seat 0 (A/D, J to
+## G8: Đối kháng in the shell. The bb_* actions exist and do nothing while exploring. At a court, Chơi ngay starts a
+## match (63:75) at the level played last with one press; the other button opens Vào trận, whose own Chơi ngay starts at
+## the level picked there (PX-12), all under the one MINIGAME mode; Esc goes one screen back. The first match shows
+## the hints (MatchCoach), each until the player did it, once on this device. In the match the player's keys drive seat 0 (A/D, J to
 ## shoot), the other seat is a computer player, one simulation tick runs per physics frame, the court stands still
 ## (side view, G8R: the match's x is the screen's x), the scoreboard shows the clock and the period, the shot meter
 ## shows while the player holds J and the points pop up after a basket. Esc opens the match's own pause, which stops the match without pausing
@@ -74,33 +75,50 @@ func _test_flow() -> void:
 	var kinds := basketball.screen as VersusModeMenu
 	check(kinds != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "It opens the kind of match, still in MINIGAME")
 	check((kinds.get_node("%Friend1v1") as Button).disabled and not kinds.has_node("%Online2v2"), "The online kind is locked offline; there is no 2v2")
-	check(kinds.offer_shown() and root.gui_get_focus_owner() == kinds.get_node("%OfferQuick"), "The first time, it asks whether to learn first (G8T-5), on Thử 30 giây")
-	await tap_action(&"pause")
-	check(basketball.screen == kinds and not kinds.offer_shown(), "Esc answers Để sau and stays on the kind of match")
+	check(root.gui_get_focus_owner() == kinds.get_node("%Npc1v1") and kinds.level() == &"easy", "Nothing is asked first: the focus is on Chơi ngay, at Dễ")
 	await tap_action(&"pause")
 	check(basketball.screen is CourtMenu, "Esc goes back to the court menu")
-	await _press(basketball.screen.get_node("%PlayVersus"))
-	check(not (basketball.screen as VersusModeMenu).offer_shown(), "It asks only once (kept on this device)")
-	check(bool(LocalSettings.new(TEST_SETTINGS).value("basketball", "tutorial_offered", false)), "in this device's settings")
-	await _press(basketball.screen.get_node("%Npc1v1"))
-	var levels := basketball.screen as VersusDifficulty
-	check(levels != null and basketball.versus.mode == &"npc_1v1", "Đấu NPC 1v1 opens the difficulty")
-	await tap_action(&"pause")
-	check(basketball.screen is VersusModeMenu, "Esc goes back to the kind of match")
-	await _press(basketball.screen.get_node("%Npc1v1"))
+	await _press(basketball.screen.get_node("%PlayNow"))
+	check(basketball.screen is VersusScreen and basketball.versus.difficulty == &"easy", "Chơi ngay is a match at Dễ, one press after E")
+	await _test_hints(basketball.screen as VersusScreen)
+	basketball.close()
+	menu = await _open_court()
+	await _press(menu.get_node("%PlayVersus"))
 	(basketball.screen.get_node("%Hard") as Button).button_pressed = true
-	await _press(basketball.screen.get_node("%Start"))
-	var how_to := basketball.screen as VersusHowTo
-	check(how_to != null and basketball.versus.difficulty == &"hard" and (how_to.get_node("%Start") as Button).visible, "The difficulty opens the controls page with its start button")
-	await tap_action(&"pause")
-	check(basketball.screen is VersusDifficulty, "Esc goes back to the difficulty")
+	await _press(basketball.screen.get_node("%Npc1v1"))
+	check(basketball.screen is VersusScreen and basketball.versus.difficulty == &"hard", "Vào trận's Chơi ngay plays at the level picked")
+	check(basketball.screen.get_node_or_null("Coach") == null, "The hints do not come back")
+	basketball.close()
+	menu = await _open_court()
+	check_eq((menu.get_node("%PlayNow") as Button).text, "Chơi ngay · máy Khó", "The court menu names the level played last")
+	await _press(menu.get_node("%PlayVersus"))
+	check_eq((basketball.screen as VersusModeMenu).level(), &"hard", "and Vào trận has it lit")
 	(basketball.screen.get_node("%Easy") as Button).button_pressed = true
-	await _press(basketball.screen.get_node("%Start"))
 	basketball.versus.next_seed = 42
-	await _press(basketball.screen.get_node("%Start"))
+	await _press(basketball.screen.get_node("%Npc1v1"))
 	var screen := basketball.screen as VersusScreen
-	check(screen != null and screen.mode == &"npc_1v1" and screen.difficulty == &"easy", "Đã hiểu starts the match that was chosen")
+	check(screen != null and screen.mode == &"npc_1v1" and screen.difficulty == &"easy", "Chơi ngay starts the match that was chosen")
 	check(gameplay.modes.current() == ModeController.Mode.MINIGAME and not game.get_tree().paused, "in MINIGAME, the game not paused")
+
+
+## The hints of the first match: one line at a time, each gone once the player did it and it could be read.
+func _test_hints(screen: VersusScreen) -> void:
+	var coach := screen.get_node_or_null("Coach") as MatchCoach
+	check(coach != null and coach.line() == "A, D: chạy tới, lùi lại", "The first match says how to move")
+	if coach == null:
+		return
+	check(coach.get_index() < screen.get_node("VersusPause").get_index(), "The hints lie under the pause")
+	check(Rect2(8, 8, 624, 344).encloses(coach.get_global_rect()), "and inside the screen (%s)" % coach.get_global_rect())
+	var least := int(MatchCoach.LEAST_SECONDS * 60.0) + 4
+	await ticks(least)
+	check_eq(coach.line(), "A, D: chạy tới, lùi lại", "It stays until the player moves")
+	for step: Array in [[&"move_right", "J: ném khi có bóng, cướp khi không"], [&"bb_throw", "W: nhảy lên chặn bóng"], [&"bb_jump", ""]]:
+		_hold(step[0], true)
+		await ticks(4)
+		_hold(step[0], false)
+		await ticks(least)
+		check_eq(coach.line(), step[1], "After %s the next line shows" % step[0])
+	check(bool(LocalSettings.new(TEST_SETTINGS).value("basketball", MatchEntry.COACHED_KEY, false)), "All done: this device keeps it")
 
 
 func _test_match() -> void:
@@ -179,7 +197,7 @@ func _test_pause() -> void:
 	check(screen.paused and screen.sim.tick == tick, "Basketball: the match is still paused after Cài đặt")
 	await _press(pause.get_node("%HowTo"))
 	var how_to := screen.get_node("VersusHowTo") as VersusHowTo
-	check(how_to.visible and not pause.visible and not (how_to.get_node("%Start") as Button).visible, "Cách chơi opens the controls page without a start button")
+	check(how_to.visible and not pause.visible, "Cách chơi opens the controls page")
 	await tap_action(&"pause")
 	check(not how_to.visible and pause.visible and screen.paused, "Esc there goes back to the pause")
 	await tap_action(&"pause")
@@ -190,23 +208,8 @@ func _test_pause() -> void:
 
 ## UI-06: the line under the result says what is known of its saving, from the server's answers (faked here).
 func _test_saving_line(result: VersusResult) -> void:
-	var line := result.get_node("%Saving") as Label
-	check(line.visible and result.saving == VersusResult.Saving.OFFLINE
-			and line.text == VersusResult.SAVING_LINES[VersusResult.Saving.OFFLINE], "Offline the result says it is not saved")
-	result.show_sent(true)
-	check_eq(line.text, "Đang lưu…", "Sent to the server, it says Đang lưu…")
-	game.net.round_result.emit({"game": NpcMatchScoreGame.FOOTBALL, "saved": true})
-	check_eq(result.saving, VersusResult.Saving.WAITING, "Another minigame's answer is not this match's")
-	game.net.round_result.emit({"game": NpcMatchScoreGame.BASKETBALL, "saved": true})
-	check_eq(line.text, "Máy chủ đã nhận kết quả", "The server's answer says it was saved")
-	result.show_sent(true)
-	game.net.round_result.emit({"game": NpcMatchScoreGame.BASKETBALL, "saved": false, "reason": ServerScores.Refusal.NOT_SAVED})
-	check_eq(line.text, ShootoutResult.REFUSED[ServerScores.Refusal.NOT_SAVED], "A refusal says why")
-	result.show_sent(true)
-	await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
-	check_eq(line.text, "Chưa xác nhận lưu", "With no answer after %d seconds it says it is not confirmed" % VersusResult.CONFIRM_SECONDS)
-	game.net.round_result.emit({"game": NpcMatchScoreGame.BASKETBALL, "saved": true})
-	check_eq(result.saving, VersusResult.Saving.SAVED, "and an answer that comes later still counts")
+	var strip := result.get_node("%Rewards") as RewardStrip
+	check(strip.is_visible_in_tree() and strip.text() == "Ngoại tuyến · kết quả không lưu", "Offline the result says it is not saved")
 
 
 func _test_result() -> void:

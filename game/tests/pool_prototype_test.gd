@@ -437,7 +437,6 @@ func _test_pause() -> void:
 	var how_to := screen.get("_how_to") as VersusHowTo
 	check(how_to.visible, "Cách chơi opens from the pause")
 	check_eq(how_to.layout_kind, VersusHowTo.LayoutKind.POOL, "It is the pool page")
-	check(not (how_to.get_node("%Start") as Control).visible, "It starts nothing in the middle of a match")
 	await tap_action(&"pause")
 	check(not how_to.visible and (screen.get("_pause_menu") as Control).visible, "Esc goes back to the pause")
 	await tap_action(&"pause")

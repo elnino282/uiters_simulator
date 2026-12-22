@@ -26,6 +26,8 @@ const ARRIVAL_REACH := 96.0
 ## The campus frame in main-scene pixels: CampusPixelArt.tscn's `demo_area` meta (the camera and map frame; a test
 ## keeps the two equal). The edge blocker keeps the local Player inside it.
 const CAMPUS_AREA := Rect2(-2304, -2976, 3152, 3376)
+## Where the first play offer's "Ném bóng" puts the player on the campus (main.tscn World/Spawns/court_1, PX-09).
+const COURT_ARRIVAL := Vector2(384, -1826)
 ## Gate A's check (main.tscn World/GateA/Checkpoint), where the student card is shown: a check-in counts only this
 ## close to it (the speed limit can leave the server's position a few steps behind the player's).
 const GATE := Vector2(-4, 6)

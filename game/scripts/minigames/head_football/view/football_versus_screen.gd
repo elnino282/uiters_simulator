@@ -190,11 +190,9 @@ func resume() -> void:
 
 func _open_how_to() -> void:
 	_pause.call(&"close")
-	_how_to.call(&"setup", false)
 	_how_to.call(&"set_touch_enabled", TouchSettings.is_enabled(settings))
 	_how_to.show()
 	_refresh_touch_hud()
-	_how_to.call(&"focus_default")
 
 
 func _close_how_to() -> void:

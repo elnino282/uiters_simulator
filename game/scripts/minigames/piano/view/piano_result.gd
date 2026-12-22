@@ -3,9 +3,9 @@ extends Control
 ## 06 · Kết quả piano (G7, Figma 59:49, half scale) under "Hoàn thành!". Left, the play: the letter, the song and
 ## difficulty, the score, "Kỷ lục mới!", accuracy, the longest combo, Perfect / Good / Miss, the headphones line
 ## (unlocked by a play graded A), and Chơi lại, Tập câu N (the phrase missed most, when there is one), Chọn bài khác, Rời đàn. Right, the leaderboard of this song and
-## difficulty with a status line while the server saves and loads, or when the play was not saved. A play below
-## PianoParams.min_counted_accuracy does not count (MG-piano-01): "Chưa xong, thử lại" instead of "Hoàn thành!", no
-## "Kỷ lục mới!", and the status says why. With the player's look (show_player; character sync S8b) their portrait
+## difficulty with a status line while it loads. A RewardStrip tells what the play brought, or why it was not saved
+## (`follow`, PX-21). A play below PianoParams.min_counted_accuracy does not count (MG-piano-01): "Chưa xong, thử lại"
+## instead of "Hoàn thành!", and no "Kỷ lục mới!". With the player's look (show_player; character sync S8b) their portrait
 ## stands before the letter.
 
 signal replay_requested
@@ -23,16 +23,8 @@ const PERCENT_FORMAT := "%.1f%%"
 const UNLOCKED := "Đã mở khóa: Tai nghe (đạt hạng A)"
 const LOCKED := "Tai nghe: đạt hạng A để mở khóa"
 const OWNED := "Tai nghe: đã có"
-## Why the server did not save the play (ServerScores.Refusal), short.
-const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng nhập",
-		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở đàn",
-		ServerScores.Refusal.NO_ROUND: "Không lưu: mất kết nối giữa lượt",
-		ServerScores.Refusal.NOT_SAVED: "Không lưu: máy chủ bị lỗi"}
-const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
 const DONE_TITLE := "Hoàn thành!"
 const NOT_COUNTED_TITLE := "Chưa xong, thử lại"
-## Why a play that does not count is not saved (the server refuses it too); the percent is the floor.
-const NOT_COUNTED_FORMAT := "Không tính: dưới %d%% chính xác"
 const BOX := Color("e5ac69")
 const INK := Color("222034")
 
@@ -57,6 +49,7 @@ func _ready() -> void:
 func set_touch_enabled(on: bool) -> void:
 	for target: Control in [%Replay, %Practise, %Songs, %Leave]:
 		TouchUi.apply_min_height(target, on)
+	(%Rewards as RewardStrip).set_touch_enabled(on)
 
 
 ## The player's portrait (LookPortrait, as they look on campus) before the letter.
@@ -102,22 +95,22 @@ func show_summary(title: String, difficulty_name: String, summary: Dictionary, n
 	var earned := PianoRules.unlocks_headphones(float(summary.accuracy), PianoScreen.PARAMS)
 	(%Unlock as Label).text = OWNED if has_headphones else (UNLOCKED if earned and online else LOCKED)
 	_board.show_song(title, difficulty_name, online)
-	if not _counted:
-		_board.show_refused(NOT_COUNTED_FORMAT % roundi(PianoScreen.PARAMS.min_counted_accuracy * 100.0))
-	elif online:
-		_board.show_status(PianoBoard.SAVING)
+	if not online:
+		_board.show_status("")  # the strip says it
+
+
+## The strip tells what `report`'s play brought.
+func follow(report: GameReport) -> void:
+	(%Rewards as RewardStrip).follow(report)
 
 
 ## The server's answer for this play (ServerScores.finish_round).
 func show_saved(answer: Dictionary) -> void:
 	if not bool(answer.get("saved", false)):
-		if _counted:
-			_board.show_refused(REFUSED.get(int(answer.get("reason", -1)), REFUSED_OTHER))
 		if (%Unlock as Label).text == UNLOCKED:
 			(%Unlock as Label).text = LOCKED  # shown before the server answered; no item came
 		return
 	(%NewRecord as Control).visible = bool(answer.get("new_record", false))
-	_board.show_status(PianoBoard.LOADING)
 	if (answer.get("items", []) as Array).has(String(PianoRules.HEADPHONES_ITEM)):
 		(%Unlock as Label).text = UNLOCKED
 

@@ -378,7 +378,7 @@ func _test_shell_online() -> void:
 		return stored.get_id(&"bag") == &"uit_red"), "Closing sends the look and the server keeps it")
 	var stored := AvatarLook.from_json(str(server.accounts.player(server.login.account_of(peer)).avatar_json), wardrobe.catalog)
 	check(stored.get_id(&"accessory") == &"freshman_cap" and stored.get_id(&"top") == &"tee" and stored.lanyard, "with the cap, the tee and the lanyard")
-	check(game.room_panel.visible and not game.room_screen.visible, "The room screen does not open again")
+	check(game._in_room and not game.room_screen.visible, "The room screen does not open again")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.gameplay.player.paperdoll().look.get_id(&"bag") == &"uit_red"),
 			"The local player wears the backpack")
 	check(await NetTestSupport.wait_until(self, func() -> bool:

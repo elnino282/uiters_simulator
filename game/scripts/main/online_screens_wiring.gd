@@ -51,6 +51,10 @@ var _session_shown := false
 var _auth_info: Array = []
 ## Off: every login opens the room screen (tests that choose their rooms).
 var quick_join := true
+## The room of the link the page was opened with (PX-26): entered after the login, before any other room.
+var room_link := ""
+## The page was opened with the link of a friend's match: any room will do, so the room screen is not asked (PX-26).
+var to_match := false
 ## True while the room screen is open over a room the player is still in (Đổi phòng).
 var _switching_room := false
 ## True from a join without the room screen until the server answers it.
@@ -183,23 +187,30 @@ func open_rooms(name: String) -> void:
 
 ## After a login of an account that has its look: back into the remembered login's last room, else the room screen.
 func enter(name: String) -> void:
-	var code := session.last_room() if quick_join else ""
+	var code := room_link
+	if code.is_empty() and quick_join:
+		code = session.last_room()
+	if code.is_empty() and to_match:
+		code = RoomRules.PUBLIC_CODE
 	if code.is_empty():
 		open_rooms(name)
 	else:
 		_join_now(name, code)
 
 
-## After the character creator of a new account: the shared room, without the room screen.
+## After the character creator of a new account: the link's room or the shared one, without the room screen.
 func enter_first_room(name: String) -> void:
-	if quick_join:
-		_join_now(name, RoomRules.PUBLIC_CODE)
+	if quick_join or not room_link.is_empty():
+		_join_now(name, RoomRules.PUBLIC_CODE if room_link.is_empty() else room_link)
 	else:
 		open_rooms(name)
 
 
 func _join_now(name: String, code: String) -> void:
 	_quick_joining = true
+	if not room_link.is_empty():
+		room_link = ""
+		WebShare.clear_fragment()
 	_on_join_requested(name, code)
 
 

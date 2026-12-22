@@ -9,15 +9,15 @@
 
 1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
 2. Tới biển **Sân bóng đá** ở mép sân, phía con đường dọc Tòa C. Khi hiện chữ **Chơi bóng đá**, bấm E.
-3. Lần đầu sẽ có câu hỏi **Lần đầu chơi bóng đá?**: **Thử một cú sút** (xem dưới), hoặc **Để sau** để chọn kiểu đấu.
-4. Màn **Kiểu đấu** giống bóng rổ: **Đấu máy 1v1**, **Bạn bè 1v1** (Sắp có) và thẻ **Học chơi**. **Đá ngay** (được chọn sẵn) vào thẳng trận mức Dễ. **Chọn độ khó** đi qua **Dễ / Vừa / Khó** và **Cách chơi** rồi vào trận. Esc lùi lại một màn.
+3. Trận đầu tiên có từng câu nhắc ngắn (chạy, sút, nhảy) trên sân; làm theo thì câu đó biến mất. Muốn tập trước thì chọn **Thử một cú sút** (xem dưới).
+4. Màn vào trận **Sân bóng đá** giống bóng rổ, mọi thứ trên một trang: chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay** là vào trận; cạnh đó là Chơi với người (Sắp có), **Thử một cú sút** và **Học chơi**. Esc lùi lại một màn.
 5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, J sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
 6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Chọn **Đấu lại** để chơi tiếp cùng mức, hoặc rời sân để về campus.
 
 Khi online, mỗi trận với máy được lưu lên server là `football_npc` (không tính Elo): +2 ĐRL, +1 khi thắng, chung trần
 minigame 20 ĐRL/ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Bóng đá có 2 thử thách ngày: chơi một trận với máy, ghi 3
-bàn trong một trận. Thẻ kết quả nói "Đang lưu…", rồi "Máy chủ đã nhận kết quả" khi server trả lời, hoặc "Chưa xác nhận
-lưu" sau 6 giây không có trả lời; offline thì "Ngoại tuyến · kết quả không lưu".
+bàn trong một trận. Màn kết quả nói trận đó mang về gì (kỷ lục, thử thách, ĐRL và mốc gần nhất); chưa lưu được thì nói lý do
+kèm **Thử lại**; offline thì "Ngoại tuyến · kết quả không lưu".
 
 **Thử một cú sút:** bóng lăn tới chân, hậu vệ đứng sau lưng, không có máy làm mẫu. Cứ bấm J (hoặc nút **Sút**) khi thấy
 mũi tên ngắm là bóng vào; hụt thì bóng trở lại sau khoảng 1/4 giây. Ghi bàn xong có nút **Vào trận 60 giây** (mức Dễ,

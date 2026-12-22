@@ -13,6 +13,8 @@ const VISITED: StringName = &"visited"
 const PHOTOGRAPHED: StringName = &"photographed"
 ## A wearable item put on from the bag (CHAPTER_1 step 6).
 const EQUIPPED: StringName = &"equipped"
+## A game played to its end (PX-09). Online only the server counts one it saved (ServerProgress.played).
+const PLAYED: StringName = &"played"
 
 var state: GameState
 var _quests: Array[QuestDefinition] = []
@@ -60,6 +62,16 @@ func current_objective(quest: QuestDefinition) -> QuestObjective:
 	return quest.objectives[state.step_of(quest.quest_id)]
 
 
+## Who answers when the player talks to `subject_id`: the current step's target when `subject_id` stands at the same desk
+## (QuestObjective.desk_mates), else `subject_id`.
+func speaker_for(subject_id: StringName) -> StringName:
+	for quest in _quests:
+		var objective := current_objective(quest)
+		if objective != null and objective.kind == QuestObjective.Kind.TALK_TO and objective.desk_mates.has(subject_id):
+			return objective.target_id
+	return subject_id
+
+
 ## The quest-specific lines `subject_id` should say right now, or null for its default dialogue.
 func dialogue_for(subject_id: StringName) -> DialogueData:
 	for quest in _quests:
@@ -77,7 +89,7 @@ func dialogue_for(subject_id: StringName) -> DialogueData:
 	return null
 
 
-## Feeds one gameplay event (TALKED_TO npc_id / VISITED loc_id / PHOTOGRAPHED loc_id / EQUIPPED item_id) into
+## Feeds one gameplay event (TALKED_TO npc_id / VISITED loc_id / PHOTOGRAPHED loc_id / EQUIPPED item_id / PLAYED) into
 ## every quest. True if it started, advanced or updated a quest (the server replays such events, G5).
 func record_event(kind: StringName, id: StringName) -> bool:
 	state.record(kind, id)
@@ -123,7 +135,19 @@ func is_satisfied(objective: QuestObjective) -> bool:
 	return objective.kind == QuestObjective.Kind.PHOTOGRAPH and progress(objective) >= objective.required_count
 
 
+## `saved` is the server's progress: a step that accepts any game ends here too, with its signals, once the server is
+## past it. Every other step ends here first and is then reported.
+func follow_played(saved: GameState) -> void:
+	for quest in _quests:
+		var objective := current_objective(quest)
+		if objective != null and objective.any_game and (saved.status_of(quest.quest_id) == GameState.QuestStatus.COMPLETED \
+				or saved.step_of(quest.quest_id) > state.step_of(quest.quest_id)):
+			_advance(quest)
+
+
 func _matches(objective: QuestObjective, kind: StringName, id: StringName) -> bool:
+	if kind == PLAYED:
+		return objective.any_game
 	if objective.target_id != id:
 		return false
 	match objective.kind:

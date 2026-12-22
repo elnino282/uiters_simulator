@@ -1,7 +1,8 @@
 # Playtest: cân bằng máy và ngưỡng thử thách
 
 Tài liệu này dùng cho buổi chơi thử 5 người, làm trước khi chỉnh độ khó của máy và ngưỡng thử thách ngày. Chưa có số
-liệu nào từ người chơi mới, nên mọi chỉ số của máy vẫn như cũ.
+liệu nào từ người chơi mới, nên mọi chỉ số của máy vẫn như cũ. Năm người đủ để **thấy chỗ vướng**, không đủ để nói **tỉ lệ**:
+báo cáo chỉ in phần trăm khi một mục có từ 20 người trở lên (gộp nhiều buổi, hoặc dữ liệu thật).
 
 ## Mục tiêu
 
@@ -78,11 +79,12 @@ python tools/playtest_report.py --db "<thư mục dữ liệu Godot>/University 
 
 Thư mục dữ liệu Godot: macOS `~/Library/Application Support/Godot/app_userdata/`, Windows
 `%APPDATA%\Godot\app_userdata\`. Thêm `--since 2026-12-01` để chỉ lấy từ một ngày. Lệnh chỉ đọc, chạy được khi server
-đang mở.
+đang mở. `--min-players 5` hạ ngưỡng in tỉ lệ (chỉ để xem thử, đừng dùng để chốt); `--measure <thư mục>` chỉ chỗ số đo ẩn
+danh nếu không nằm ở thư mục `measure` cạnh database.
 
 Bảng Lớp học tách riêng từng môn cũ và `hotseat_v1`. Với Ghế nóng, Đúng TB tính trên 15 câu và Đạt mục tiêu tính theo lượt đúng từ 3 câu.
 
-Phần cuối là **Phễu người chơi**, tính từ các bảng server đã có (không ghi thêm gì). Với `--since`, phễu chỉ tính các
+Phần **Phễu người chơi** tính từ các bảng server đã có (không ghi thêm gì). Với `--since`, phễu chỉ tính các
 tài khoản tạo từ ngày đó.
 
 | Mục | Nghĩa |
@@ -97,13 +99,30 @@ Một ngày được tính là **hoạt động** khi tài khoản lưu một l�
 (quẹt thẻ ở cổng cũng tính). Người chỉ vào phòng đi dạo và chat thì không để lại dấu, nên không được tính. "Xong nhiệm
 vụ đầu" đọc từ sổ ĐRL, nên chỉ tính khi người chơi xong nhiệm vụ lúc đang ở trong phòng.
 
+Phần **Đo ẩn danh** (PD-119, `Proposed`) đọc các dòng server ghi mỗi khi một lượt vào kết thúc: tới màn đăng nhập, vào trường, từng
+bước của nhiệm vụ đầu mất bao lâu và dừng ở đâu, lượt chơi bắt đầu và chơi xong, link mời, thời gian tải, FPS. Không có tên, tài
+khoản hay địa chỉ; mã của một người chỉ sống trong một ngày, nên người chơi hai ngày đếm là hai. Người rời đi khi trang còn đang
+tải thì không được đếm.
+
 Bảng "Đấu với máy" có một dòng cho mỗi trò và mỗi mức:
 
 | Cột | Nghĩa |
 |---|---|
 | Tỉ lệ thắng | Số trận người chơi thắng trên tổng số trận ở mức đó |
 | Khoảng đề xuất | Dễ 60–85%, Vừa 40–60%, Khó 15–40%. Đây là **đề xuất**, chủ dự án chốt |
-| Nhận xét | "chưa đủ dữ liệu" khi dưới 5 người hoặc dưới 15 trận; "máy quá mạnh" / "máy quá yếu" khi ngoài khoảng |
+| Nhận xét | "chưa đủ dữ liệu" khi dưới 20 người hoặc dưới 60 trận; "máy quá mạnh" / "máy quá yếu" khi ngoài khoảng |
+
+## Người mới và người quay lại (P0 của audit trải nghiệm)
+
+Làm bằng một tài khoản mới, online, trên máy tính rồi lặp lại trên điện thoại.
+
+1. Tạo nhân vật rồi vào trường. Thẻ nhiệm vụ mở tới khi đi được vài bước, rồi thu thành một dòng ghi đúng bước đang làm.
+2. Trình giấy báo, theo mũi tên tới Tòa A, nói chuyện với An. An và Huy nói liền một mạch; chọn **Mặc ngay**, rồi chọn một trò.
+3. Trận đầu có câu nhắc ngắn trên sân, làm theo thì câu đó mất. Chơi xong: màn kết quả ghi trận mang về gì, nhiệm vụ hoàn thành, và khi
+   về lại trường thì thẻ sinh viên lật ra dưới băng "TRỞ THÀNH UITER". Cửa sổ khác trong phòng thấy "… vừa trở thành Uiter".
+4. Mở lại trò đó: mức vừa chơi được chọn sẵn, một lần bấm là vào trận.
+5. Tắt mạng ngay trước khi hết trận, rồi bật lại: màn kết quả nói chưa lưu được kèm **Thử lại**, và bấm nhiều lần chỉ lưu một lần.
+6. Hôm sau (hoặc đổi ngày của server thử) vào lại: có thẻ "Chơi tiếp"; tới gần cổng thì cổng tự mở và bảo vệ chào tên.
 
 ## Sau buổi thử
 
@@ -282,7 +301,7 @@ chọn mức → Đã hiểu, vào trận.
     chế độ Cảm ứng và đóng trang. Tiếp tục trận, kéo vợt rồi chuyển ứng dụng hoặc tab và quay lại. Chạm Tiếp tục và
     kéo vợt bằng một lượt chạm mới.
 - Hết trận (11 điểm, hơn 2): màn kết quả có điểm và bốn dòng thống kê. Ngoại tuyến ghi "kết quả không lưu"; online ghi
-  "Máy chủ đã nhận kết quả" sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
+  trận mang về gì (thử thách, ĐRL) sau khi server trả lời. Đấu lại mở trận mới cùng mức; Rời bàn về lại tầng 2.
 
 ### Bóng bàn với bạn bè
 
@@ -291,7 +310,9 @@ chọn mức → Đã hiểu, vào trận.
 2. B chọn **Menu → Bạn bè → Nhập mã trận**. Thử một mã sai, mã cũ sau khi A đổi mã, rồi mã đúng.
    Thử thêm một lần nhập từ bàn. Chỉ một khách vào được. A bấm **Mời ra**, kiểm tra mã cũ hết hiệu lực.
 3. Khi hai tài khoản là bạn, A bấm **Mời** cạnh tên B. B để thẻ thu lại sau 15 giây rồi mở Bạn bè để đồng ý trong
-   2 phút. Thử lại bằng cách bấm thẳng trên thẻ. Kiểm tra mã hết hiệu lực sau 5 phút nếu chưa bắt đầu.
+   2 phút. Thử lại bằng cách bấm thẳng trên thẻ. Kiểm tra mã hết hiệu lực sau 10 phút nếu chưa bắt đầu.
+   - A tạo phòng rồi sang tab khác hơn một phút. B vào bằng link: tên tab của A phải gọi "● … đang chờ bạn", màn của B ghi A đang
+     vắng và có **Chơi với máy trong lúc chờ**. A quay lại thì ván với máy của B kết thúc và cả hai còn nguyên ghế.
    - A thử **Hủy mời**. Thẻ và hàng chờ bên B phải biến mất. Mời lại, B bấm **Bỏ qua**, A thấy thông báo
      từ chối. Cho B chơi bida rồi bấm **Làm mới** trên máy A. B hiện **Đang bận** và không thể bấm mời.
    - Trên hai thiết bị thật, A bấm **Chép link** rồi gửi cho B. Mở link ở trình duyệt

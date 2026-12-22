@@ -31,6 +31,8 @@ var _level: LevelFacade
 ## From joining a room until the player sits or gets up itself: a seat the state shows it on is one the server gave
 ## back.
 var _may_resume: bool = false
+## What the player's own lesson brought, for its result.
+var report := GameReport.new(ClassRules.GAME_ID)
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -40,6 +42,7 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 
 func bind_net(net: NetClient) -> void:
 	_net = net
+	report.bind_net(net)
 	net.room_joined.connect(_on_room_joined)
 	net.disconnected.connect(_on_disconnected)
 	net.board_received.connect(_on_board)
@@ -98,6 +101,7 @@ func _open_screen() -> void:
 	screen = SCREEN.instantiate() as ClassroomScreen
 	screen.settings = settings
 	screen.practice = _local != null
+	screen.report = report
 	host.add_child(screen)
 	screen.leave_requested.connect(close)
 	screen.action.connect(_act)
@@ -214,6 +218,10 @@ func _apply_state(state: Dictionary) -> void:
 			_crowd.celebrate(state.get("result", {}).get("step", 0) == 15)
 		if state.phase == "result" and screen.state.get("phase") != "result" and _local == null:
 			_net.request_board(ClassRules.GAME_ID, &"", ClassRules.VARIANT)
+			if state.get("mine", false):
+				report.ended(bool(state.result.get("saved", false)), ClassroomScreen.UNSAVED)
+		elif state.get("mine", false) and not screen.state.get("mine", false):
+			report.begin_online()
 		screen.show_state(state)
 
 

@@ -1,17 +1,13 @@
 class_name VersusHowTo
 extends Control
 ## 15 · Hướng dẫn điều khiển (G8; v2 G8R, Figma 109:522, half scale): the six actions of a side-view match and their
-## keys on PC (Chạy, Nhảy, Ném | Cướp, Lướt, Siêu ném), and nothing else: what each button does, no tips (owner,
-## 2026-12-08), on a paper that is as tall as its rows. Before
-## a match "Đã hiểu, vào trận" starts it; opened from the pause it only goes back. The page shows the controls of this
-## device only: the PC keys, or on a touch screen the touch buttons (Figma A20/A22); a game
-## without touch controls (`android_enabled` false) says so instead and offers no way into a match it cannot be played
-## in. Esc (or Quay lại) goes back. A view only.
+## keys on PC (Chạy, Nhảy, Ném | Cướp, Lướt, Siêu ném): what each button does, no tips (owner, 2026-12-08), and under
+## them the game's rules in a line or two, on a paper that is as tall as its rows. It is read from the match's menu or
+## its pause; no match waits for it (PX-12). The page shows the controls of this device only: the PC keys, or on a touch
+## screen the touch buttons (Figma A20/A22); a game without touch controls (`android_enabled` false) says so instead.
+## Esc (or Quay lại) goes back. A view only.
 
-signal start_requested
 signal back_requested
-## Học chơi (G8T-5, PD-065), shown with Đã hiểu, vào trận.
-signal tutorial_requested
 
 enum LayoutKind { BASKETBALL, FOOTBALL, BADMINTON, POOL }
 
@@ -29,26 +25,21 @@ const SUPER_RED := Color("c46c56")
 @onready var _android_columns: Control = %AndroidColumns
 @onready var _touch_soon: Control = %TouchSoon
 var _touch_enabled: bool = false
-var _can_start: bool = true
 var _mini_layout: Control
 
 
 func _ready() -> void:
-	(%Start as Button).pressed.connect(start_requested.emit)
-	(%Tutorial as Button).pressed.connect(tutorial_requested.emit)
 	(%Back as Button).pressed.connect(back_requested.emit)
 	(_android_columns.get_node("Right/Stance") as Label).visible = layout_kind == LayoutKind.BASKETBALL
 	_build_android_diagram()
 	_show_scheme(_touch_enabled)
 
 
-## Adapts the Back button, >= 44 px action buttons, and shows this device's controls: the touch ones on a touch screen (Figma A20/A22).
+## Adapts the Back button and shows this device's controls: the touch ones on a touch screen (Figma A20/A22).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	TouchUi.apply_back_panel(get_node_or_null("BackPanel") as Control, get_node_or_null("BackPanel/Row/EscKey") as Control,
 			get_node_or_null("BackPanel/Row/BackLabel") as Label, on)
-	for path: String in ["%Start", "%Tutorial"]:
-		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
 	if is_node_ready():
 		_show_scheme(on)
 
@@ -134,32 +125,6 @@ func _show_scheme(touch: bool) -> void:
 	_pc_columns.visible = not touch
 	_android_columns.visible = use_android
 	_touch_soon.visible = touch and not android_enabled
-	_show_start()
-
-
-## Đã hiểu, vào trận and Học chơi when the page may start a match that this device can play (owner, 2026-12-02).
-func _show_start() -> void:
-	var playable := not _touch_enabled or android_enabled
-	(%Start as Button).visible = _can_start and playable
-	if not playable:
-		(%Tutorial as Button).hide()
-	# Nothing to start: no button row. The paper has no height of its own, so it ends under its last row.
-	$Panel/Rows/Actions.visible = playable
-	$Panel/Rows/Spacer.visible = playable
-
-
-## `can_start` shows "Đã hiểu, vào trận" and Học chơi; false when the page is read during a match (only back). A
-## touch screen in a game without touch controls never shows them.
-func setup(can_start: bool) -> void:
-	_can_start = can_start
-	(%Tutorial as Button).visible = can_start
-	_show_start()
-
-
-## Keyboard focus on Đã hiểu, vào trận when it shows.
-func focus_default() -> void:
-	if (%Start as Button).visible:
-		(%Start as Button).grab_focus()
 
 
 func _input(event: InputEvent) -> void:

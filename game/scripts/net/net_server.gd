@@ -85,7 +85,7 @@ const POSITION_HOLD_SECONDS := 180.0
 ## Seconds an emptied private room stays open after its last member's connection ended: the client connects again,
 ## logs in again and joins the same code (ConnectionWiring, which tries for about two minutes); a friend may come in
 ## meanwhile too.
-@export var empty_room_grace: float = 60.0
+@export var empty_room_grace: float = 600.0
 ## How many shared rooms ("UIT", "UIT2"…) may be open at once.
 @export var max_public_rooms: int = RoomRules.MAX_PUBLIC_ROOMS
 ## Login by bare name (development only). Read from the command line when the server starts on ready.
@@ -101,6 +101,8 @@ const POSITION_HOLD_SECONDS := 180.0
 @export var maintenance_dir: String = ""
 ## The deleted accounts' file (DeletedAccounts, SEC-L6): beside the database file; empty for none (a database in memory).
 @export var deleted_accounts_path: String = ""
+## The folder of the anonymous measurements (ServerMeasure, PX-49): beside the database file; empty for none (tests set one).
+@export var measure_dir: String = ""
 var maintenance: ServerMaintenance
 var _maintenance_timer: Timer
 ## The Discord app (NetConfig.discord_config); tests set it before start().
@@ -134,6 +136,7 @@ var moderation: ServerModeration
 var piano_mail: ServerPianoMail
 ## Drops old letters and expired sessions every hour (DATA-04).
 var cleanup: ServerCleanup
+var measure: ServerMeasure
 var daily: ServerDaily
 var drl: ServerDrl
 ## The line every player reads when someone graduates (G12b).
@@ -153,9 +156,10 @@ var _last_seen: Dictionary[int, float] = {}
 ## player who joins again after a lost connection is not at the gate), near where the server holds it or the spawn
 ## point (NetMovementRules.place, SEC-M2).
 var _unplaced: Dictionary[int, bool] = {}
-## Members who just entered a shared level (PD-090): the first position they report there is taken near one of the
-## level's arrival points, inside the level's box, because a level can have several doors (a floor of Tòa C: the
-## entrance, the classroom door, the stairs) and the client stands at the one it used.
+## Members who just entered a shared level (PD-090) or came back to the campus from one: the first position they report
+## there is taken near one of the level's arrival points, inside the level's box, because a level can have several doors
+## (a floor of Tòa C: the entrance, the classroom door, the stairs) and the client stands at the one it used
+## (_first_anchors).
 var _arriving: Dictionary[int, bool] = {}
 ## Each member's distance budget (NetMovementRules.refill, SEC-M2), in pixels.
 var _move_budget: Dictionary[int, float] = {}
@@ -199,6 +203,7 @@ func _ready() -> void:
 		db_path = NetConfig.db_path(args)
 		maintenance_dir = db_path.get_base_dir()
 		deleted_accounts_path = db_path.get_base_dir().path_join(DeletedAccounts.FILE_NAME)
+		measure_dir = db_path.get_base_dir().path_join(ServerMeasure.FOLDER)
 		client_id = NetConfig.google_client_id(args)
 		event_now = NetConfig.event_now(args)
 		dev_mssv = NetConfig.dev_mssv(args)
@@ -248,6 +253,7 @@ func start() -> Error:
 	login.progress = progress
 	progress.look_changed.connect(_on_look_changed)
 	lobby.quest_event_reported.connect(progress.report)
+	progress.quest_finished.connect(_on_quest_finished)
 	scores = ServerScores.new(lobby, accounts, login, progress, room_of, members)
 	lobby.round_open_requested.connect(scores.open_round)
 	lobby.round_finish_requested.connect(scores.finish_round)
@@ -268,6 +274,13 @@ func start() -> Error:
 	daily.extra_title = classroom.champion_title
 	if not get_tree().physics_frame.is_connected(classroom.tick):
 		get_tree().physics_frame.connect(classroom.tick)
+	# A saved game may end a quest step (PX-09), before its ĐRL is told.
+	scores.round_recorded.connect(func(peer_id: int, _game: String, _info: Dictionary) -> void: progress.played(peer_id))
+	match_hub.basketball.match_saved.connect(_on_match_saved)
+	match_hub.badminton.match_saved.connect(_on_match_saved)
+	match_hub.pool.match_saved.connect(_on_match_saved)
+	match_hub.lobbies.match_saved.connect(_on_match_saved)
+	classroom.lesson_saved.connect(func(peer_id: int, _row: int, _step: int, _others: Array) -> void: progress.played(peer_id))
 	drl = ServerDrl.new(lobby, accounts, login, progress, daily, room_of)
 	scores.round_recorded.connect(drl.on_round)
 	match_hub.basketball.match_saved.connect(drl.on_match)
@@ -320,7 +333,7 @@ func start() -> Error:
 	moderation.may_query = may_query
 	match_hub.may_query = may_query
 	chat.account_of = login.account_of
-	match_hub.lobbies.blocked = moderation.is_blocked
+	match_hub.lobbies.blocked = moderation.accounts_blocked
 	match_hub.lobbies.banned = moderation.is_banned
 	match_hub.basketball.blocked = moderation.is_blocked
 	match_hub.basketball.banned = moderation.is_banned
@@ -332,6 +345,7 @@ func start() -> Error:
 	piano_mail.blocked = moderation.accounts_blocked
 	piano_mail.may_query = may_query
 	cleanup = ServerCleanup.new(accounts)
+	_start_measure()
 	if not get_tree().physics_frame.is_connected(cleanup.tick):
 		get_tree().physics_frame.connect(cleanup.tick)
 	if not get_tree().physics_frame.is_connected(keepalive_tick):
@@ -389,6 +403,8 @@ func stop() -> void:
 		http.stop()
 	if _maintenance_timer != null:
 		_maintenance_timer.stop()
+	if measure != null:
+		measure.close_all()
 	accounts.close()
 
 
@@ -463,6 +479,7 @@ func _on_peer_connected(peer_id: int) -> void:
 	if socket != null:
 		socket.heartbeat_interval = HEARTBEAT_INTERVAL
 	_connected_at[peer_id] = float(uptime.call())
+	measure.opened(peer_id)
 	login.greet(peer_id)
 	peer_joined.emit(peer_id)
 
@@ -500,6 +517,7 @@ func _clean_up(peer_id: int) -> void:
 	piano_mail.forget(peer_id)
 	scores.forget(peer_id)
 	drl.forget(peer_id)
+	measure.closed(peer_id)
 	peer_left.emit(peer_id)
 
 
@@ -554,6 +572,20 @@ func _start_discord() -> void:
 	print("NetServer: %s, HTTP callback port %s" % [discord.describe(), str(http_port) if http_port > 0 else "closed"])
 
 
+## Anonymous measurements (PX-49): the server sees every step itself but the loading time, the link and the frame rate.
+func _start_measure() -> void:
+	measure = ServerMeasure.new(measure_dir)
+	cleanup.measure = measure
+	lobby.quest_event_reported.connect(measure.report)
+	room_joined.connect(func(peer_id: int, _code: String) -> void: measure.in_room(peer_id))
+	progress.progress_changed.connect(func(peer_id: int) -> void:
+		measure.quest_step(peer_id, progress.state_of(peer_id).step_of(ServerProgress.FIRST_QUEST)))
+	scores.round_opened.connect(measure.play_started)
+	scores.round_recorded.connect(func(peer_id: int, game: String, _info: Dictionary) -> void: measure.play_finished(peer_id, game))
+	classroom.lesson_saved.connect(func(peer_id: int, _row: int, _step: int, _others: Array) -> void:
+		measure.played(peer_id, ClassRules.GAME_ID))
+
+
 func _start_maintenance() -> void:
 	maintenance = ServerMaintenance.new(maintenance_dir, int(Time.get_unix_time_from_system()))
 	if maintenance_dir.is_empty():
@@ -586,12 +618,14 @@ func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
 	if not _login_limit.allow(peer_id, float(uptime.call())):
 		_count_login_refusal(peer_id)
 		return
+	measure.login_asked(peer_id)
 	var refusal: LoginRules.Refusal = await login.login(peer_id, kind, value,
 			func() -> bool: return api != null and api.get_peers().has(peer_id))
 	if refusal != LoginRules.Refusal.NONE:
 		_count_login_refusal(peer_id)
 	elif login.is_logged_in(peer_id):
 		_connected_at.erase(peer_id)
+		measure.logged_in(peer_id, login.account_of(peer_id), progress.state_of(peer_id).step_of(ServerProgress.FIRST_QUEST))
 		scores.resume(peer_id)  # a round left open by a lost connection (NET-06)
 
 
@@ -849,6 +883,7 @@ func _send_count(code: String) -> void:
 	var list := members(code)
 	for member in list:
 		lobby.send_member_count(member, list.size())
+	measure.counted(list)
 
 
 func _on_chat_submitted(peer_id: int, text: String, id: int, code: String) -> void:
@@ -911,6 +946,7 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 	_arriving.erase(peer_id)
 	if level_id == &"":
 		node.net_position = _campus_position.get(peer_id, SPAWN)
+		_arriving[peer_id] = true
 	elif shared_levels.is_shared(level_id):
 		node.net_position = shared_levels.entry(level_id)
 		_arriving[peer_id] = true
@@ -939,6 +975,19 @@ func _on_drl_sent(peer_id: int, state: Dictionary) -> void:
 	node.year = int(state.badge)
 	if not (state.items as Array).is_empty():
 		node.title = daily.title_of(peer_id)
+
+
+func _on_match_saved(_match_id: int, players: Array, _game: String = "") -> void:
+	for entry: Dictionary in players:
+		progress.played(int(entry.peer_id))
+		measure.played(int(entry.peer_id), ServerMeasure.ONLINE)
+
+
+## A member finished the first quest: its room reads it (PX-01).
+func _on_quest_finished(peer_id: int, quest_id: StringName) -> void:
+	var code := room_of(peer_id)
+	if quest_id == ServerProgress.FIRST_QUEST and not code.is_empty():
+		chat.announce(code, members(code), ChatRules.UITER_FORMAT % _names.get(peer_id, ""))
 
 
 ## A player graduated (800 ĐRL, G12b): its room sees confetti, every logged-in player reads it in the chat.
@@ -1017,10 +1066,11 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 	var at := RemotePlayer.now()
 	var budget := NetMovementRules.refill(_move_budget.get(peer_id, NetMovementRules.MAX_BUDGET), at - _last_seen.get(peer_id, at))
 	var accepted: Vector2
-	var placed := _arriving.erase(peer_id) if node.away else _unplaced.erase(peer_id)
-	if placed:
-		accepted = NetMovementRules.place(where, _first_anchors(peer_id, node),
-				NetMovementRules.ARRIVAL_REACH if node.away else NetMovementRules.FIRST_REACH)
+	var first := not node.away and _unplaced.erase(peer_id)
+	var arrived := _arriving.erase(peer_id)
+	if first or arrived:
+		accepted = NetMovementRules.place(where, _first_anchors(peer_id, node, first, arrived),
+				NetMovementRules.FIRST_REACH if first else NetMovementRules.ARRIVAL_REACH)
 		_position_holds.erase(login.account_of(peer_id))
 	else:
 		accepted = NetMovementRules.reach(node.net_position, where, budget)
@@ -1032,12 +1082,18 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 
 
 ## Where a member's first position may be: where the server holds it (on the campus where it left the campus or stood
-## when its connection ended, in a shared level its entry); on the campus also the spawn point (a new login on another
-## device starts there); in a shared level its arrival points and where it stood in that level when its connection
+## when its connection ended, in a shared level its entry); on the campus also the spawn point for the `first` one of
+## the connection (a new login on another device starts there) and, `arrived` from another level, the court of the
+## first play offer (PX-09); in a shared level its arrival points and where it stood in that level when its connection
 ## ended.
-func _first_anchors(peer_id: int, node: RemotePlayer) -> PackedVector2Array:
+func _first_anchors(peer_id: int, node: RemotePlayer, first: bool, arrived: bool) -> PackedVector2Array:
 	if not node.away:
-		return PackedVector2Array([node.net_position, SPAWN])
+		var campus := PackedVector2Array([node.net_position])
+		if first:
+			campus.append(SPAWN)
+		if arrived:
+			campus.append(NetMovementRules.COURT_ARRIVAL)
+		return campus
 	var held := _held_position(login.account_of(peer_id))
 	var anchors := shared_levels.arrivals_of(node.level_id)
 	anchors.append(node.net_position)

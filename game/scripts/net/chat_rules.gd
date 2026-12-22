@@ -47,6 +47,8 @@ const LOOKALIKES := {
 const BLOCKED_WORDS_PATH := "res://data/chat/blocked_words.txt"
 const SYSTEM_NAME := "Hệ thống"
 const JOINED_FORMAT := "%s đã vào phòng"
+## The room's line when a member finishes the first quest (PX-01).
+const UITER_FORMAT := "%s vừa trở thành Uiter"
 const LEFT_FORMAT := "%s đã rời phòng"
 
 const REFUSAL_TEXT := {

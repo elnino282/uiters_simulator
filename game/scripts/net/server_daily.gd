@@ -30,7 +30,8 @@ func _init(daily_lobby: NetLobby, store: AccountStore, server_login: ServerLogin
 	login = server_login
 
 
-## {day, challenges: [{id, text, progress, target, done}], done, total, title} for `player_id` at Unix time `now`.
+## {day, challenges: [{id, text, progress, target, done}], done, total, title, event, event_name, event_until} for
+## `player_id` at Unix time `now`.
 func state(player_id: int, now: int) -> Dictionary:
 	var day := DailyRules.day_of(now)
 	var rounds := _rounds(player_id, day)
@@ -47,7 +48,8 @@ func state(player_id: int, now: int) -> Dictionary:
 	var mine: Dictionary = titles.call(player_id) if titles.is_valid() else {}
 	var title := TitleRules.pick(mine.get("choice", TitleRules.AUTO), champion, held, mine.get("owned", {}))
 	return {"day": day, "challenges": rows, "done": done, "total": rows.size(), "title": title,
-			"event": String(event.event_id) if event != null else "", "event_name": event.display_name if event != null else ""}
+			"event": String(event.event_id) if event != null else "", "event_name": event.display_name if event != null else "",
+			"event_until": SeasonRules.short_date(event.last_day) if event != null else ""}
 
 
 ## The seasonal event running at Unix time `now`, or null.
@@ -70,10 +72,13 @@ func title_of(peer_id: int) -> String:
 	return str(state(login.account_of(peer_id), int(clock.call())).title)
 
 
-## Sends the peer its challenges of today.
+## Sends the peer its challenges of today, with `last`, the game it played last (AccountStore.last_played, PX-46).
 func send(peer_id: int) -> void:
 	if login.is_logged_in(peer_id):
-		lobby.send_daily(peer_id, JSON.stringify(state(login.account_of(peer_id), int(clock.call()))))
+		var account := login.account_of(peer_id)
+		var data := state(account, int(clock.call()))
+		data["last"] = accounts.last_played(account)
+		lobby.send_daily(peer_id, JSON.stringify(data))
 
 
 func _rounds(player_id: int, day: int) -> Array[Dictionary]:
