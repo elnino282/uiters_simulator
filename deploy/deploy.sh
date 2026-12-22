@@ -5,7 +5,8 @@
 # Without --skip-ci the commit must be in origin/main and have passed CI (deploy/ci_gate.sh). The release's CI file
 # says which it was, and `deploy/ctl.sh status` shows it.
 # Env: GODOT (Godot 4.7.2 editor binary), UITERS_HOST (ssh host, default "vps"), UITERS_PATCH_NOTES (optional file:
-# the Discord patch note's "Có gì mới", written for players; without it no note is posted). See docs/DEPLOYMENT.md.
+# the Discord patch note's "Có gì mới", written for players; without it no note is posted; checked before the build),
+# UITERS_PATCH_NOTES_NO_PING=1 (post it without mentioning the Game Updates role). See docs/DEPLOYMENT.md.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -51,6 +52,20 @@ else
 	exit 1
 fi
 ver="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)$suffix"
+
+# The patch note is posted at the very end, once the release is live. A note that could not be posted then (its text, a
+# missing or malformed webhook URL, the ledger) stops the deploy here instead, before the build. --skip-ci posts none, so it checks none.
+note_args=(--version "$ver" --sha "$sha")
+[[ -z "${UITERS_PATCH_NOTES:-}" ]] || note_args+=(--notes "$UITERS_PATCH_NOTES")
+[[ "${UITERS_PATCH_NOTES_NO_PING:-}" != 1 ]] || note_args+=(--no-ping)
+if [[ -z "$skip_reason" && -n "${UITERS_PATCH_NOTES:-}" ]]; then
+	echo "== patch note check"
+	node "$ROOT/tools/discord/patch_note.mjs" "${note_args[@]}" --check || {
+		echo "Not deploying: fix the patch note, or unset UITERS_PATCH_NOTES to deploy without one" >&2
+		exit 1
+	}
+fi
+
 stage="$ROOT/builds/release/$ver"
 mkdir -p "$stage/deploy/remote"
 echo "== release $ver"
@@ -75,10 +90,8 @@ rm -rf "$stage"
 # Đậu Đậu's patch note in Discord, for a CI-passed release only; it can never fail the deploy (tools/discord/README.md).
 if [[ -z "$skip_reason" ]]; then
 	if command -v node >/dev/null 2>&1; then
-		note_args=(--version "$ver" --sha "$sha")
-		[[ -z "${UITERS_PATCH_NOTES:-}" ]] || note_args+=(--notes "$UITERS_PATCH_NOTES")
 		echo "== patch note"
-		node "$ROOT/tools/discord/patch_note.mjs" "${note_args[@]}" || echo "== patch note not sent (the release is live)" >&2
+		node "$ROOT/tools/discord/patch_note.mjs" "${note_args[@]}" || echo "== patch note not confirmed: see the line above (the release is live)" >&2
 	else
 		echo "== patch note skipped: node not found"
 	fi
