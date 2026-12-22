@@ -167,7 +167,7 @@ còn cần nghe thử trên loa và tai nghe. Bản Web đạt ngưỡng hiệu 
 thử thách ngày, xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; còn thiếu chơi thử trận 1v1 online hai máy thật. Chi tiết: [POOL.md](POOL.md).
 
 **Bóng bàn.** Bốn bàn 3D ở Tòa A tầng 2 có đấu máy ba mức (`pingpong_npc`) và online 1v1 (`pingpong`).
-Máy chủ tính điểm, giữ ghế 30 giây và đổi người giao khi đấu lại. Chi tiết ở [PINGPONG.md](PINGPONG.md).
+Máy chủ tính điểm, giữ ghế 30 giây mỗi lần rớt mạng (tối đa 60 giây cả trận) và đổi người giao khi đấu lại. Chi tiết ở [PINGPONG.md](PINGPONG.md).
 
 **Đấu online 1v1 (PD-115).** Cả bốn môn có mã trận riêng, liên kết Web, mời bạn xuyên phòng, đấu lại và bảng Elo
 riêng. Trận riêng là giao hữu: mã, link và bạn bè để mời nằm chung một màn, link đưa thẳng vào ghế, khách vào là sẵn

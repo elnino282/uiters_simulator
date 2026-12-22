@@ -182,6 +182,8 @@ func _test_match() -> void:
 	var how_to := live.get_node_or_null("PingpongHowTo") as PingpongHowTo
 	check(how_to != null and how_to.visible and not pause.visible and (how_to.get_node("%AndroidColumns") as Control).visible
 			and not (how_to.get_node("%Start") as Control).visible, "Cách chơi in the pause opens the touch guide")
+	var lines := (how_to.get_node("%AndroidColumns/Right") as Control).get_children().map(func(line: Label) -> String: return line.text if line.visible else "")
+	check("Bóng nảy bên mình : Rồi mới đánh được" in lines and not str(lines).contains("Giả ném"), "It has table tennis' own lines (%s)" % [lines])
 	game.handle_back_request()
 	await ticks(2)
 	check(how_to != null and not how_to.visible and pause.visible and live.page == Page.PAUSED,
