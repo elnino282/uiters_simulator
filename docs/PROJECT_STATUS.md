@@ -12,7 +12,7 @@ Chỉ ghi trạng thái hiện tại; lịch sử thay đổi nằm trong mô t�
 ## Trạng thái theo mảng
 
 **Online (phòng, chat, bạn bè).** Server Godot headless, client nối qua WebSocket. Trên Web, chạm ở màn logo để vào game,
-khẩu hiệu phát trọn ở lần mở đầu tiên. Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
+khẩu hiệu phát trọn ở lần mở đầu tiên. Màn đăng nhập nói rõ game là gì và tài khoản Google nào cũng chơi được. Tài khoản mới tạo nhân vật xong thì vào thẳng Phòng UIT chung. Các lần
 đăng nhập khác, màn phòng hỏi tên
 hiển thị (server từ chối tên có từ cấm, giả "Hệ thống", trộn chữ Latin với chữ Kirin hay Hy Lạp giống Latin, hoặc trùng tên người trong phòng riêng) và phòng: phòng chung UIT, phòng riêng theo mã 6 ký tự, hoặc phòng mới (tối đa 20 người; phòng chung
 đầy, hoặc đã có người trùng tên, thì tự sang "Phòng UIT chung 2", 3…). Người cùng phòng
@@ -102,6 +102,10 @@ từ `display_name` của level) để hẹn bạn đúng tầng. Tòa nhà mở
 Các bãi cỏ bốn phía có hàng cây viền cách nhau khoảng 64 px và vùng chặn liên tục. Cây bên trong mọc thành cụm so le.
 Hai hàng cây dọc lối vào Tòa A thẳng hàng, chừa khoảng trống quanh ghế. Xem [hướng dẫn chơi thử](LANDSCAPE_PLAYTEST.md).
 
+Lần đầu qua cổng A có cảnh ngắn khoảng 6 giây: cổng mở, máy quay lướt lên Sân cờ, tên trường và nhạc vào cùng lúc, bấm là bỏ qua; các lần
+sau cổng chỉ mở nhanh. Bình, bảo vệ Tòa B và Thầy Đông nói một câu ngắn mỗi lần, chọn theo điều kiện có thật và không lặp sớm; trí nhớ
+nằm trên máy, theo tài khoản ([GDD.md](GDD.md) 2g).
+
 **Tòa B.** Sân khấu mini trước Tòa B theo mặt bằng mô hình campus: vòng đi bộ, dải bậc cong nối vào chân tòa nhà,
 9 ghế đá ngồi được. Khi đi sau khối Tòa B, game mở ô sáng nhỏ viền dither quanh nhân vật (PD-073). Hai cửa vào tầng G
 (cửa chính mặt đường, cửa phụ vỉa hè phía tây) dùng phím E và đã mở lại. Tầng G dựng lại theo hai video đi bộ của chủ
@@ -177,6 +181,10 @@ sàng và chủ phòng chỉ bấm Bắt đầu. Phòng và ghế giữ 10 phút
 trong lúc chờ. Phòng campus riêng cũng có link `#room=` và giữ 10 phút khi trống vì rớt mạng. Xếp hạng yêu cầu cùng sân hoặc bàn trong cùng phòng, bóng rổ giữ cách tính Elo và
 mời tại sân. Còn [chơi thử](PLAYTEST.md) trên hai thiết bị thật.
 
+**Làm quen.** Đứng gần người khác thì có gợi ý [E] "Chào <tên>", mỗi cặp một lần mỗi ngày, server nhớ trong bộ nhớ. Thẻ
+thu nhỏ có Chào, Rủ chơi, Kết bạn; Ẩn tin, Chặn, Báo cáo nằm sau "···". Sáu người đứng sát nhau vẫn đọc đủ tên. Chưa thử với
+người thật và điện thoại (PLAYTEST "Hai người: chào nhau và thẻ người chơi").
+
 **Vào trận và kết quả.** Năm môn đấu máy dùng chung một màn vào trận: mức chơi lần trước chọn sẵn, một lần bấm là vào; trận đầu có từng
 câu nhắc ngắn thay cho trang hướng dẫn. Mọi màn kết quả có chung một dải nói ván đó mang về gì (kỷ lục, thử thách, ĐRL và mốc
 gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server chỉ lưu một lần. Chưa ai chơi thử bằng tay với người mới.
@@ -185,13 +193,16 @@ gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server ch�
 tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; `tools/playtest_report.py` đọc và chỉ in tỉ lệ từ 20
 người. Trang Quyền riêng tư đã ghi rõ. Chưa chạy trên server thật.
 
-**Phản hồi chung của minigame.** Bida, bóng bàn và Lớp học dùng chung `GameFeel` bốn mức (nhỏ, vừa, lớn, thua): khựng
+**Phản hồi chung của minigame.** Bảy màn minigame kết thúc trận cùng một kiểu trong 1,7 giây (khựng hình, chữ, nhạc, màn kết quả trượt lên), bấm
+là bỏ qua, thắng thua sát nút có thêm "Sát nút!". Điện thoại rung khi hết trận, tắt được trong Cài đặt. Bóng đá có tiếng sút, nảy, xà và lưới
+riêng, chờ chủ dự án nghe. Bida, bóng bàn và Lớp học dùng chung `GameFeel` bốn mức (nhỏ, vừa, lớn, thua): khựng
 hình ngắn (tối đa 9 khung hình, không dừng trận hay kết nối), rung theo trauma, "+N", tia và pháo giấy, bida chỉ nghe bi rơi khi ghi điểm,
 bóng bàn và Lớp học có nốt cao dần theo chuỗi, băng thắng bấm để bỏ qua kèm nhạc thắng và hạ nhạc nền; "Giảm chuyển động (mọi môn)" tắt rung
 và khựng. Số liệu chỉnh ở `game_feel.tres`; chưa ai chơi thử bằng tay hay đo khung hình trên bản Web.
 
 **Piano.** Trong Tòa A: 4 phím D F J K ở mọi độ khó, 30 bài có quyền rõ ràng, ghi trong `MUSIC_CREDITS.md` (thêm hoặc gỡ bằng `tools/piano_song.py`; bài chưa xác minh quyền bị chặn ở CI và khi build; chỉ Ode an die Freude luôn giữ), 3 độ khó, tiếng đàn tổng hợp, hiệu chỉnh độ trễ, điểm và bảng
-xếp hạng theo bài (lượt dưới 30% chính xác không tính), người đứng gần nghe được tiếng và vỗ tay khi xong bài. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
+xếp hạng theo bài (lượt dưới 30% chính xác không tính), người đứng gần nghe được tiếng và vỗ tay khi xong bài. Bấm trúng thì phím lún và có hạt màu,
+hụt thì báo "Sớm" hoặc "Muộn"; hết bài nhân vật đứng dậy cúi chào rồi điểm mới đếm lên, bấm là bỏ qua. Màn Chọn bài hai cột cho thư viện nhiều bài: tìm không dấu, yêu thích, sắp xếp, nghe thử; chưa thử trên điện thoại thật. Menu có Chơi, Đàn tự do và Chơi cùng bạn (hai người thay
 phiên từng câu của bài có câu nhạc, không tính điểm). Hộp thư giai điệu: ghi 8 giây trong Đàn tự do, gửi cho bạn bè nghe và đáp lại. Có bàn phím chạm 4 phím. Đàn tự do: 5 phím ngũ cung trên vòng đệm, không
 tính điểm. Sau lượt thi có Tập câu: nghe
 mẫu rồi tập lại câu hụt nhiều nhất. Ode chỉnh tay theo 4 câu ; chưa ai nghe thử ba mức, chưa ai chơi tay bản 4 phím. Nốt Khát Vọng 20 do máy tách từ bản thu, chủ dự án nghe nhận ra bài; chưa ai chơi thử ba mức. 26 bài của bộ sưu tập chưa ai nghe bằng tai. Chi tiết: [PIANO.md](PIANO.md).
@@ -204,8 +215,9 @@ nhạc riêng tự tổng hợp (bốn nền theo thang điểm, nền trợ gi�
 
 **Tiến trình (G12).** Sổ ĐRL (nhận từ minigame, trận online, buổi học, thử thách hằng ngày, nhiệm vụ, điểm danh cổng,
 có trần theo ngày), con đường cột mốc theo năm học, huy hiệu năm trước tên, vật phẩm và danh hiệu do server cấp, tốt
-nghiệp. Thẻ SV dùng chung (MSSV, Khoá), điểm danh tuần. Tủ đồ có sân khấu nhân vật và mười mục có tên
-(Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc). Sự kiện Giáng sinh 15–31/12/2026 (`--event-now` để thử). Chi tiết:
+nghiệp. Thẻ SV dùng chung (MSSV, Khoá), thẻ điểm danh 5 dấu không hết hạn. Mỗi lần nhận ĐRL đều nói từ đâu, ô
+"Hôm nay" mở bảng mọi cách nhận, mục tiêu ngày là 40.  Tủ đồ có sân khấu nhân vật và mười mục có tên
+(Mũ, Áo, Quần, Balo, Cầm tay, Thẻ, Danh hiệu, Kính, Tóc, Màu tóc). Sự kiện Giáng sinh 15–31/12, lặp lại mỗi năm (`--event-now` để thử). Chi tiết:
 [PROGRESSION.md](PROGRESSION.md).
 
 **Cảm ứng.** PD-068: `TouchSettings` trong Cài đặt, `CampusTouchHud`, `VersusTouchHud`, `FootballTouchHud`,
@@ -218,6 +230,9 @@ CI chạy trên GitHub Actions (`ci.yml`, đã thay CircleCI): job `lint` chạy
 nhóm song song, rồi `web-export` dựng bản phát hành giữ 3 ngày; job `ci` tổng hợp và là check bắt buộc để merge vào
 `main`; PR chỉ sửa tài liệu bỏ qua phần Godot. `deploy/deploy.sh` chỉ deploy commit có check `ci` xanh (hoặc đã qua
 `tools/ci_local.sh`). `tools/ci_local.sh` chạy các check đó trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy).
+
+**Tải bản Web.** Lần tải đầu là 22,0 MB (brotli), có ngưỡng chặn trong `deploy/web_size.py`; trang tải hiện đúng phần trăm và số MB.
+Mục tiêu 12 MB chưa đạt, chờ quyết định PD-121 (chia gói).
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. Khi tải game lỗi, màn “Chưa thể vào trường” tự kiểm tra và tải lại
@@ -324,7 +339,7 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
 4. Ghế nóng. Duyệt ngân hàng câu hỏi và chơi thử theo [PLAYTEST.md](PLAYTEST.md).
 5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó. Duyệt PD-119 (đo ẩn danh) trước khi deploy, gồm cả việc
-   có cần nút tắt đo hay không.
+   có cần nút tắt đo hay không. PD-120 (lưu lời chào trong ngày vào database) và PD-121 (chia gói Web) cũng đang `Proposed`.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
    Nghe và duyệt “Morning at UIT” trên tai nghe và loa điện thoại theo PLAYTEST.md.
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
