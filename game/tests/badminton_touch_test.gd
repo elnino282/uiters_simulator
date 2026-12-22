@@ -226,6 +226,20 @@ func _test_touch_hud_and_gameplay() -> void:
 	await ticks(1)
 
 
+func _check_mode_layout(menu: BadmintonModeMenu) -> void:
+	var npc := (menu.get_node("Npc1v1Card") as Control).get_rect()
+	var friend := (menu.get_node("Friend1v1Card") as Control).get_rect()
+	var guide := (menu.get_node("TutorialCard") as Control).get_rect()
+	check(npc.size == friend.size and npc.position.y == friend.position.y and npc.end.x < friend.position.x,
+			"Badminton match cards share a row with equal sizes")
+	check(guide.position.x == npc.position.x and guide.end.x == friend.end.x and guide.position.y > npc.end.y
+			and guide.get_center().x == 320.0, "Cách chơi spans both columns in the center of the screen")
+	var drill := (menu.get_node("%Drill") as Control).get_global_rect()
+	var read := (menu.get_node("%Tutorial") as Control).get_global_rect()
+	check(drill.size == read.size and drill.position.y == read.position.y and drill.end.x < read.position.x,
+			"Tập trả cầu and Xem have equal, separate targets")
+
+
 func _test_drill_touch() -> void:
 	var local := LocalSettings.new(TEST_SETTINGS)
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
@@ -233,6 +247,7 @@ func _test_drill_touch() -> void:
 	menu.set_touch_enabled(true)
 	root.add_child(menu)
 	await ticks(2)
+	_check_mode_layout(menu)
 	var drill_btn := menu.get_node("%Drill") as Button
 	for btn_path: String in ["%Npc1v1", "%Friend1v1", "%Drill", "%Tutorial", "%OfferYes", "%OfferNo"]:
 		var btn := menu.get_node(btn_path) as Button
@@ -245,8 +260,17 @@ func _test_drill_touch() -> void:
 		Input.parse_input_event(tap)
 		await ticks(2)
 	check_eq(drill_picks.size(), 1, "Tapping bottom edge of Tập trả cầu emits drill_chosen")
+	menu.set_online_enabled(true)
+	menu.enable_matches(false)
+	await ticks(2)
+	_check_mode_layout(menu)
+	var matches := (menu.get_node("Matches") as Control).get_rect()
+	var guide := (menu.get_node("TutorialCard") as Control).get_rect()
+	check(matches.position.x == guide.position.x and matches.size.x == guide.size.x and matches.position.y > guide.end.y
+			and matches.end.y <= 360.0, "Online matches sit below Cách chơi and fit the screen")
 	menu.set_touch_enabled(false)
 	await ticks(1)
+	_check_mode_layout(menu)
 	check_eq(drill_btn.size.y, 33.0, "BadmintonModeMenu restores 33 px Drill button when touch is OFF")
 	menu.queue_free()
 	await ticks(1)

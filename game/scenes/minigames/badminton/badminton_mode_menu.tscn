@@ -18,16 +18,51 @@ visible = false
 [node name="Heading" parent="TitleFrame"]
 text = "Sân cầu lông"
 
+[node name="Npc1v1Card" parent="."]
+offset_top = 70.0
+offset_bottom = 206.0
+
 [node name="Title" parent="Npc1v1Card/Rows/Head"]
+size_flags_horizontal = 3
+theme_type_variation = &"UiSection"
 text = "Đấu máy 1v1"
 
 [node name="Line1" parent="Npc1v1Card/Rows"]
-text = "Chạm 11 điểm · 3 độ khó · không tính Elo"
+size_flags_vertical = 3
+text = "Chạm 11 điểm · 3 độ khó · Không tính Elo"
+vertical_alignment = 1
+
+[node name="Spacer" parent="Npc1v1Card/Rows"]
+visible = false
+
+[node name="Friend1v1Card" parent="."]
+offset_top = 70.0
+offset_bottom = 206.0
+
+[node name="Title" parent="Friend1v1Card/Rows/Head"]
+size_flags_horizontal = 3
+theme_type_variation = &"UiSection"
+
+[node name="SoonLabel" parent="Friend1v1Card/Rows/Head/Friend1v1Soon"]
+text = "Trực tuyến"
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
-text = "Trực tuyến trong phòng · bạn tới cùng sân · không tính Elo"
+size_flags_vertical = 3
+text = "Cùng phòng · Cùng sân · Không tính Elo"
+vertical_alignment = 1
+
+[node name="Spacer" parent="Friend1v1Card/Rows"]
+visible = false
+
+[node name="TutorialCard" parent="."]
+offset_top = 216.0
+offset_bottom = 292.0
+
+[node name="Text" parent="TutorialCard/Row"]
+size_flags_vertical = 4
 
 [node name="Title" parent="TutorialCard/Row/Text"]
+theme_type_variation = &"UiSection"
 text = "Cách chơi"
 
 [node name="Line1" parent="TutorialCard/Row/Text"]
@@ -35,7 +70,7 @@ text = "Phím bấm · cú đánh · cách khắc chế"
 
 [node name="Drill" type="Button" parent="TutorialCard/Row" index="1"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 33)
+custom_minimum_size = Vector2(110, 33)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"OnlineButton"

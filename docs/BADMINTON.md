@@ -244,7 +244,8 @@ Vẽ bằng script của dự án, không dùng mô hình sinh ảnh hay API tr�
 - **Vào chơi:** bấm E ở biển của bãi (`World/BadmintonCourts/Court1`, `Court2`, cạnh `Sign1`, `Sign2`). Hai biển nằm ở phía đông, phía người đi từ Tòa B gặp trước: biển 1 ở góc lát gạch giữa hai bãi (-2006, -1920), biển 2 ở mũi phía đông của bãi 2 cạnh đường chéo (-1908, -1884) → Kiểu đấu → độ khó → Cách chơi → trận →
   kết quả (Đấu lại / Rời sân). Lần đầu được mời **Tập trả cầu** (mục dưới). Rời cửa sổ hay
   chuyển app thì trận tự tạm dừng và nhả mọi phím. Esc trong trận mở màn tạm dừng dùng chung.
-  Các màn kế thừa khung đối kháng (`versus_*`), nền là sân cầu lông.
+  Các màn kế thừa khung đối kháng (`versus_*`), nền là sân cầu lông. Màn **Sân cầu lông** đặt hai thẻ đấu cạnh nhau,
+  bên dưới là thẻ **Cách chơi** với hai nút **Tập trả cầu** và **Xem**. Khi vào phòng, nút **Chơi với bạn bè** nằm dưới thẻ này.
 - **Tập trả cầu** (`BadmintonDrillScreen`, nút trên thẻ Cách chơi): quả 1 rơi ngay chỗ đứng, có lời nhắc và vòng vàng
   quanh cầu khi bấm là trúng; quả 2 rơi lệch vài bước, không nhắc. Đánh hỏng thì phát lại ngay. Xong có thẻ Vào trận máy
   Dễ / Tập lại / Quay lại. Bỏ ngang được bằng Esc. Không mở lượt trên server, không ĐRL, không lưu sao.
