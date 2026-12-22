@@ -3,12 +3,15 @@ extends RefCounted
 ## Tells the server what only the client can measure, for ServerMeasure's anonymous lines (PX-49): how long the game took
 ## to open and whether a friend's link opened it, once, on the first connection; and the median of the frames per second
 ## in a room, every minute. Nothing waits for it: with the server gone or not listening, the game plays on unchanged.
+## With Cài đặt › Quyền riêng tư › Số đo ẩn danh off it tells only that, on every connection, and the server keeps no line.
 
 const SAMPLE_SECONDS := 1.0
 ## Samples between two reports.
 const REPORT_EVERY := 60
 const FPS_MAX := 240
 
+## Whether the player lets this device be measured (SettingsPage.measures).
+var allowed: Callable = func() -> bool: return true
 ## Tests replace it.
 var frames_per_second: Callable = func() -> int: return int(Engine.get_frames_per_second())
 var _net: NetClient
@@ -36,14 +39,23 @@ func _init(net: NetClient, link: String = "") -> void:
 
 
 func _on_connected() -> void:
-	if not _opening.is_empty():
+	if not allowed.call():
+		_opening = {}
+		_net.send_measure({"off": true})
+	elif not _opening.is_empty():
 		_net.send_measure(_opening)
 		_opening = {}
 
 
+## The setting changed. Off ends the visit under way for the server; on counts from the next connection.
+func setting_changed() -> void:
+	if not allowed.call():
+		_on_connected()
+
+
 ## One look at the frame rate; only in a room, where the game is really running.
 func sample() -> void:
-	if _net.room_code.is_empty():
+	if _net.room_code.is_empty() or not allowed.call():
 		return
 	_counts[clampi(int(frames_per_second.call()), 0, FPS_MAX)] += 1
 	_samples += 1

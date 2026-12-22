@@ -417,7 +417,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
    "Bạn bè (1/50)" with a green dot and "Phòng UIT".
 5. Duplicates: send a request again to someone who is already a friend, or send one back while a request is pending:
    a refusal notice and no new line.
-6. Pick a friend in the list: **Rủ gặp** comes first for one in the same room (section 8), **Nhắn riêng** for one in
+6. Pick a friend in the list: **Rủ chơi** comes first for one in the same room (section 8), **Nhắn riêng** for one in
    another room; one offline has only a line saying nothing can be sent. **Xóa bạn** asks twice.
 7. Close window 2: in window 1 the friend turns to a grey dot "Ngoại tuyến". Reopen it, log in with the same name and
    create a private room: it shows "Phòng riêng" (no code).

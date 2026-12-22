@@ -210,9 +210,9 @@ Lộ trình và trạng thái từng bước: [PROJECT_STATUS.md](PROJECT_STATUS
 - Icon pixel cho tab menu, nút HUD.
 - Đối kháng: giới hạn thời gian dự phòng cho trận online, zoom camera cả sân, hằng số Elo.
 - Nhịp ĐRL: hiện chơi đủ trần thì Năm 2 sớm nhất ngày 3, tốt nghiệp sau khoảng 12–13 ngày ([PROGRESSION.md](PROGRESSION.md) §2.2). Có tăng số để lên Năm 2 ngay ngày đầu không, và có đo nhịp này trong buổi playtest không?
-- Thử thách ngày: có thêm loại "đi" (ghé một nơi, nói chuyện với NPC) và "cùng nhau" (chào, chơi với người khác), đổi được một thử thách mỗi ngày (cần server lưu thêm trạng thái theo ngày), và thử thách cho đối kháng bóng rổ online (`basketball_versus`) không? Hiện pool chỉ kéo người chơi đi chơi một mình hoặc đấu máy.
-- Cú ném hôm nay ([BASKETBALL.md](BASKETBALL.md) mục 2): có đưa lên bảng xếp hạng ngày không (cần ID điểm mới trên server)?
-- Bảng tin: có thêm bài piano được đàn nhiều nhất, ai vừa tốt nghiệp, so với tuần trước, và mục "Không nêu tên tôi trên bảng tin" không (cần server thêm dữ liệu)?
-- Rủ cả phòng khi chờ đối thủ: có cho gửi thẻ mời tới người chưa phải bạn bè không (cần mục tắt và giới hạn số lần)?
+- Thử thách ngày: có thêm loại "đi" (ghé một nơi, nói chuyện với NPC) và "cùng nhau" (chào, chơi với người khác), đổi được một thử thách mỗi ngày (cần server lưu thêm trạng thái theo ngày), và thử thách cho đối kháng bóng rổ online (`basketball_versus`) không? (23/12: chưa cần làm.) Hiện pool chỉ kéo người chơi đi chơi một mình hoặc đấu máy.
+- Cú ném hôm nay ([BASKETBALL.md](BASKETBALL.md) mục 2): có đưa lên bảng xếp hạng ngày không (cần ID điểm mới trên server)? (23/12: chưa cần làm.)
+- Bảng tin: có thêm bài piano được đàn nhiều nhất, ai vừa tốt nghiệp, so với tuần trước, và mục "Không nêu tên tôi trên bảng tin" không (cần server thêm dữ liệu)? (23/12: chưa cần làm.)
+- Rủ cả phòng khi chờ đối thủ: có cho gửi thẻ mời tới người chưa phải bạn bè không (cần mục tắt và giới hạn số lần)? (23/12: chưa cần làm.)
 - Bí mật UIT (+10 ĐRL): có làm không; nếu có, đặt điểm ẩn nào.
 - G12 ([PROGRESSION.md](PROGRESSION.md) §6): số liệu ĐRL chốt sau playtest; ngày sự kiện Giáng sinh (mặc định 15–31/12/2026); ảnh thật cho áo khoa và khung chân dung; để sau: Xu, căng tin, lưu bộ đồ phối sẵn, thử thách tuần cả phòng, giờ vàng, rủ bạn, thời tiết.

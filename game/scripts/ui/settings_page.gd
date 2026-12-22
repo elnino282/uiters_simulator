@@ -12,7 +12,8 @@ extends PanelContainer
 ## account's sessions end on every device, SEC-L2) and Xóa tài khoản, each of which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Giảm chuyển động
 ## (mọi môn)" for every sport and the classroom (no shake, hit-stop, slow motion or bouncing words; fewer particles) and,
-## with touch controls only (a computer never vibrates), "Rung điện thoại". Gợi ý turns the tips of TipWiring off (PX-10). Liên kết (PD-105) shows, in place of the settings,
+## with touch controls only (a computer never vibrates), "Rung điện thoại". Gợi ý turns the tips of TipWiring off (PX-10). Số đo ẩn danh, under
+## Quyền riêng tư, turns the measurements of this device off (PD-122); Khôi phục mặc định does not turn them on again. Liên kết (PD-105) shows, in place of the settings,
 ## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
 ## once more), with their brand logos, and the community card's Tham gia, which opens the server and links nothing.
 
@@ -26,6 +27,8 @@ signal account_deletion_requested
 signal switch_room_requested
 signal touch_mode_changed
 signal chat_settings_changed
+## Số đo ẩn danh was turned on or off (PD-122).
+signal measuring_changed
 ## The Discord card's buttons (DiscordLinkState.ACTION_*): Ngắt kết nối only after its second press.
 signal discord_action_requested(action: String)
 ## Tham gia: the community invite.
@@ -63,6 +66,8 @@ const VIBRATION := "vibration"
 
 ## LocalSettings key (SECTION) of the tips shown once each (TipWiring), on by default.
 const TIPS := "tips"
+## LocalSettings key (SECTION) of the anonymous measurements (MeasureWiring), on by default.
+const MEASURE := "measure"
 
 var settings := LocalSettings.new()
 var _touch_enabled: bool = false
@@ -96,6 +101,8 @@ var _touch_guide: VBoxContainer
 @onready var _vibration_off: Button = %VibrationOff
 @onready var _tips_on: Button = %TipsOn
 @onready var _tips_off: Button = %TipsOff
+@onready var _measure_on: Button = %MeasureOn
+@onready var _measure_off: Button = %MeasureOff
 @onready var _logout: Button = %Logout
 @onready var _everywhere: Button = %LogoutEverywhere
 @onready var _switch_room: Button = %SwitchRoom
@@ -137,6 +144,12 @@ func _ready() -> void:
 	var tips_group := ButtonGroup.new()
 	_tips_on.button_group = tips_group
 	_tips_off.button_group = tips_group
+	var measure_group := ButtonGroup.new()
+	_measure_on.button_group = measure_group
+	_measure_off.button_group = measure_group
+	_measure_on.toggled.connect(func(on: bool) -> void:
+		settings.set_value(SECTION, MEASURE, on)
+		measuring_changed.emit())
 	for toggle: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off, _text_normal,
 			_text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends, _football_reduced, _football_full,
 			_vibration_on, _vibration_off, _tips_on, _tips_off]:
@@ -181,7 +194,7 @@ func apply_platform(is_android: bool, can_fullscreen: bool = true) -> void:
 ## Swaps the PC key legend for the touch controls summary and expands action touch targets when touch is enabled (Figma A17).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
-	for path: String in ["%PrivacyBack", "%PrivacyPage", "%Credits", "%DeleteAccount", "%LogoutEverywhere"]:
+	for path: String in ["%PrivacyBack", "%PrivacyPage", "%Credits", "%DeleteAccount", "%LogoutEverywhere", "%MeasureOn", "%MeasureOff"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if on else ScrollContainer.SCROLL_MODE_DISABLED
 	for slider: HSlider in _sliders.values():
@@ -273,6 +286,8 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	_vibration_off.set_pressed_no_signal(not vibrates(settings))
 	_tips_on.set_pressed_no_signal(shows_tips(settings))
 	_tips_off.set_pressed_no_signal(not shows_tips(settings))
+	_measure_on.set_pressed_no_signal(measures(settings))
+	_measure_off.set_pressed_no_signal(not measures(settings))
 	(%Offset as Label).text = OFFSET_FORMAT % settings.piano_offset_ms()
 	(%Account as Label).text = display_name
 	(%Status as Label).text = ""
@@ -280,6 +295,10 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 
 static func shows_tips(from: LocalSettings) -> bool:
 	return bool(from.value(SECTION, TIPS, true))
+
+
+static func measures(from: LocalSettings) -> bool:
+	return bool(from.value(SECTION, MEASURE, true))
 
 
 func focus_default() -> void:

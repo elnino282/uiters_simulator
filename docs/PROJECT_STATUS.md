@@ -35,7 +35,7 @@ chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; serv
 phòng, nguyên văn trước khi lọc từ cấm; báo cáo cùng một người trong 10 phút gộp một dòng, mỗi người tối đa 10 báo cáo chưa xử lý).
 Tab Bạn bè có Báo cáo cho bạn bè và người đã chặn: báo cáo kèm 30 tin nhắn riêng gần nhất giữa hai người (server chỉ giữ
 trong bộ nhớ, một giờ sau tin cuối; PD-110). Báo cáo đã xử lý tự xóa sau 180 ngày. Chủ dự án xem báo cáo và khóa chat, khóa tài khoản (người đang online bị ngắt trong vòng 60 giây) hoặc xóa điểm xếp hạng bằng `deploy/ctl.sh mod`.
-Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ gặp của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
+Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ chơi của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
 mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học. Lời rủ chờ 2 phút, giữ trong phiên: người được rủ đang đi lại thì
 thấy thẻ mời 15 giây, sau đó (hoặc khi đang bận) nó nằm ở "Lời mời đang chờ" trong tab Bạn bè, kèm chấm đỏ; nhiều lời rủ
 không đè nhau. Cả hai phía thấy kết quả: đã gửi, đang tới, chưa rảnh, hết hạn, rời phòng. Đồng ý thì mũi tên dẫn tới chỗ
@@ -200,9 +200,9 @@ người thật và điện thoại (PLAYTEST "Hai người: chào nhau và th�
 câu nhắc ngắn thay cho trang hướng dẫn. Mọi màn kết quả có chung một dải nói ván đó mang về gì (kỷ lục, thử thách, ĐRL và mốc
 gần nhất); chưa lưu được thì nói lý do kèm Thử lại, server chỉ lưu một lần. Chưa ai chơi thử bằng tay với người mới.
 
-**Đo ẩn danh (PD-122, `Proposed`).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS), không
+**Đo ẩn danh (PD-122).** Server ghi một dòng cho mỗi lượt vào (thời gian tới từng bước, lượt chơi, thời gian tải, FPS), không
 tên, không tài khoản, mã người chỉ sống một ngày, tự xóa sau 90 ngày; `tools/playtest_report.py` đọc và chỉ in tỉ lệ từ 20
-người. Trang Quyền riêng tư đã ghi rõ. Chưa chạy trên server thật.
+người. Người chơi tắt được ở Cài đặt › Quyền riêng tư; trang Quyền riêng tư đã ghi rõ. Chưa chạy trên server thật.
 
 **Phản hồi chung của minigame.** Bảy màn minigame kết thúc trận cùng một kiểu trong 1,7 giây (khựng hình, chữ, nhạc, màn kết quả trượt lên), bấm
 là bỏ qua, thắng thua sát nút có thêm "Sát nút!". Điện thoại rung khi hết trận, tắt được trong Cài đặt. Bóng đá có tiếng sút, nảy, xà và lưới
@@ -243,7 +243,7 @@ nhóm song song, rồi `web-export` dựng bản phát hành giữ 3 ngày; job 
 `tools/ci_local.sh`). `tools/ci_local.sh` chạy các check đó trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy).
 
 **Tải bản Web.** Lần tải đầu là 22,0 MB (brotli), có ngưỡng chặn trong `deploy/web_size.py`; trang tải hiện đúng phần trăm và số MB.
-Mục tiêu 12 MB chưa đạt, chờ quyết định PD-121 (chia gói).
+Mục tiêu 12 MB chưa đạt; việc chia gói (PD-121) đã được duyệt, làm sau lần phát hành tới.
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
 `uiters.vinci-048.tech` qua Cloudflare Tunnel. Khi tải game lỗi, màn “Chưa thể vào trường” tự kiểm tra và tải lại
@@ -349,8 +349,8 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 3. Nội thất: chơi thử và duyệt art Tòa A tầng 2 và Tòa B tầng G, tầng 1 ([PLAYTEST.md](PLAYTEST.md), mục Chơi thử Tòa A tầng 2 và Chơi thử nội thất Tòa B); Tòa B tầng G còn thiếu video phần phía tây (từ WC nữ tới thang bộ 4); Tòa A tầng 3 cần video đi bộ hoặc ảnh khảo sát. Số phòng Tòa C
    lấy theo myuit (bản đồ bên thứ ba), chưa đối chiếu tại trường.
 4. Ghế nóng. Duyệt ngân hàng câu hỏi và chơi thử theo [PLAYTEST.md](PLAYTEST.md).
-5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó. Duyệt PD-122 (đo ẩn danh) trước khi deploy, gồm cả việc
-   có cần nút tắt đo hay không. PD-120 (lưu lời chào trong ngày vào database) và PD-121 (chia gói Web) cũng đang `Proposed`.
+5. Buổi chơi thử 5 người ([PLAYTEST.md](PLAYTEST.md)); độ khó máy giữ nguyên tới lúc đó. Cho Thầy Đông xem 7 câu
+   thoại mới (`lecturer_bien_default.tres`) trước khi deploy.
 6. Nghe thử trong game: tiếng đàn tổng hợp, giọng và nhạc ở màn mở đầu; duyệt logo pixel (trạng thái `review`).
    Nghe và duyệt “Morning at UIT” trên tai nghe và loa điện thoại theo PLAYTEST.md.
 7. G12: duyệt Figma 27–29 và art vẽ bằng code (trạng thái `review`).
