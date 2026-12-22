@@ -989,13 +989,17 @@ gate names beside their dots, kept inside the panel and clear of the player's pi
 (`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` (pointed at, or focused from the keyboard) marks that place
 (`place_focused`): a building's or a gate's tag, else the place's location anchor (`MenuWiring.place_positions`).
 Below the places, `MapSide` lists the Đi nhanh rows (`show_travel`, filled by `MenuPages` from `QuickTravel.ORDER`:
-billiards, table tennis, the piano, the classroom); a click, a tap or Enter on one emits `travel_requested` and
+the basketball court, the football pitch, the badminton courts, billiards, table tennis, the piano, the classroom); a click, a tap or Enter on one emits `travel_requested` and
 `GameShell.travel()` closes the menu and, a frame later, moves the player to the target's spawn through
 `LevelHost.enter`, as a door does (in the level the player is in, `LevelFacade.place_player`). Every target spawn is
 also an arrival of its shared level (`SharedLevels.arrivals`), so the server takes the first position there as it is,
 and `RemotePlayer.level_id` clears the remote players' interpolation, so nobody is seen sliding. A jump inside the
 level the player is in would be cut to the movement budget on the server (SEC-M2) and seen as a slide, so online
-`QuickTravel.can_go` refuses it and the row says "Đang ở đây"; offline it moves the player. Online the column (title and
+`QuickTravel.can_go` refuses it inside a building and the row says "Đang ở đây"; offline it moves the player. On the
+campus the client asks for the court instead (`NetLobby.TRAVEL`, a kind of the existing `report_quest_event` RPC) and
+`NetServer._on_travel_reported` moves the member to one of `NetMovementRules.CAMPUS_ARRIVALS` itself; the others drop
+their interpolation on a step longer than `RemotePlayer.JUMP_DISTANCE` (PX-17). A court's row says "Đi bộ tới để mở"
+until the player has been at its sign once (`GameplayRoot`, `ServerProgress` keeps the visit in `visited`). Online the column (title and
 rows) shows only once `QuickTravel.unlocked` reads from `QuestTracker` that the orientation quest is past its step with
 the first play offer (the polo) or done, and `GameShell.travel()` refuses a move before that; offline it always shows.
 A visit reported right after a level change (the piano's trigger the player lands in) waits in `NetClient` for the

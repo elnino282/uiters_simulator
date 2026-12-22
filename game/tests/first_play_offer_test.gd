@@ -5,7 +5,7 @@ extends SceneTreeTest
 ## the player to that table or court and start a game there at once, at its easiest (PX-09), Để sau keeps the quest
 ## going, and a game played to its end is its last step as the piano is. Đi nhanh (QuickTravel): every
 ## target is a spawn of its level and an arrival the server accepts there; the map's rows move the player, and online
-## a place in the level the player is in is not offered, and before the polo step (QuickTravel.unlocked) nothing is.
+## a place in the building the player is in is not offered, a court on the campus is once it was walked to, and before the polo step (QuickTravel.unlocked) nothing is.
 
 const QUEST_ID := &"quest_orientation_day"
 const TEST_SETTINGS := "user://test_first_play_offer_settings.cfg"
@@ -74,7 +74,7 @@ func _test_targets() -> void:
 		if marker != null:
 			var at := marker.position + facade.spawns.position
 			var arrivals := shared.arrivals_of(QuickTravel.level_of(id)) if definition.level_id != QuestObjective.CAMPUS \
-					else PackedVector2Array([NetMovementRules.COURT_ARRIVAL])
+					else PackedVector2Array([NetMovementRules.CAMPUS_ARRIVALS.get(id, Vector2.INF)])
 			check(arrivals.has(at), "%s: the spawn is an arrival of the shared level, or the server's court on the campus" % id)
 			check_eq(NetMovementRules.place(at, arrivals, NetMovementRules.ARRIVAL_REACH), at,
 					"%s: the server takes the first position there as it is" % id)
@@ -89,6 +89,10 @@ func _test_can_go() -> void:
 	check(QuickTravel.can_go(&"pool", &"level_toa_a_f2", false), "Offline a place in the same level can be reached")
 	check(not QuickTravel.can_go(&"pingpong", &"level_toa_a_f2", true), "Online it is not offered (the server would slide it)")
 	check(QuickTravel.can_go(&"pool", &"level_campus", true), "Online another level is offered")
+	check(QuickTravel.can_go(&"football", &"level_campus", true), "and a court from anywhere on the campus (PX-17)")
+	check(not QuickTravel.is_known(&"football", [&"loc_basketball_court_1"] as Array[StringName]), "A court waits for a first visit")
+	check(QuickTravel.is_known(&"football", [&"loc_football_pitch"] as Array[StringName]) and QuickTravel.is_known(&"pool", [] as Array[StringName]),
+			"which opens it; the places inside need none")
 	check(not QuickTravel.can_go(&"nowhere", &"level_campus", false), "An unknown target is not")
 
 
@@ -219,21 +223,21 @@ func _test_played() -> void:
 	await ticks(2)
 
 
-## The map's Đi nhanh rows: four places, each moving the player there; a row that cannot be used asks nothing.
+## The map's Đi nhanh rows: seven places, each moving the player there; a row that cannot be used asks nothing.
 func _test_map_rows() -> void:
 	check(game.menu.open(GameMenu.Tab.MAP), "The map opens on floor 2 (the campus map)")
 	await ticks(1)
 	var side := game.game_menu.map_side()
 	var rows := side.travel_rows()
-	check_eq(rows.map(func(r: Control) -> String: return (r.get_child(0) as Label).text), ["Bida", "Bóng bàn", "Piano", "Lớp học"],
-			"Đi nhanh lists billiards, table tennis, the piano and the classroom")
+	check_eq(rows.map(func(r: Control) -> String: return (r.get_child(0) as Label).text), ["Bóng rổ", "Bóng đá", "Cầu lông", "Bida", "Bóng bàn", "Piano", "Lớp học"],
+			"Đi nhanh lists all seven places to play")
 	check(rows.all(func(r: Control) -> bool: return (r.get_child(1) as Label).text == MapSide.GO), "Offline every row can be used")
 	var panel := side.get_global_rect()
 	check(Rect2(0, 0, 640, 360).encloses(panel), "The column stays on screen (%s)" % panel)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	rows[3].gui_input.emit(click)
+	rows[6].gui_input.emit(click)
 	await ticks(4)
 	check(not game.menu.is_open() and gameplay.modes.is_exploring(), "Pressing Lớp học closes the map")
 	var classroom := game.level_host.facade()
@@ -245,13 +249,19 @@ func _test_map_rows() -> void:
 	check_eq(gameplay.player.global_position, game.level_host.facade().spawn_point(&"piano").global_position, "in front of the piano")
 	await _walks_from_spawn(&"move_down", "piano")
 	var asked := record(side.travel_requested)
-	side.show_travel([[&"piano", "Piano", false]])
+	side.show_travel([[&"piano", "Piano", MapSide.HERE]])
 	check_eq((side.travel_rows()[0].get_child(1) as Label).text, MapSide.HERE, "A row for the level the player is in online says so")
 	side.travel_rows()[0].gui_input.emit(click)
 	check(asked.is_empty(), "and pressing it asks nothing")
 	game._in_room = true
 	check(not game.travel(&"piano"), "Online the shell refuses a move inside the level")
 	game._in_room = false
+	for id: StringName in [&"football", &"badminton"]:
+		check(game.travel(id), "Đi nhanh to the %s court" % id)
+		await ticks(4)
+		check_eq(gameplay.player.global_position, game.level_host.facade().spawn_point(id).global_position, "stands the player at it")
+		check(gameplay.state.visited.has(QuickTravel.TARGETS[id].place), "and it counts as visited")
+		await _walks_from_spawn(&"move_down", String(id))
 
 
 ## Online, the map's Đi nhanh column (title and rows) is hidden before the polo step and back after it; the shell
@@ -276,7 +286,7 @@ func _test_map_rows_locked() -> void:
 	state.quest_step[QUEST_ID] = 3
 	check(game.menu.open(GameMenu.Tab.MAP), "The map opens again after the polo")
 	await ticks(1)
-	check(side.travel_rows().size() == QuickTravel.ORDER.size() and title.visible, "After the polo: the four rows are back")
+	check(side.travel_rows().size() == QuickTravel.ORDER.size() and title.visible, "After the polo: the rows are back")
 	game.menu.close()
 	await ticks(1)
 	state.quest_status[QUEST_ID] = saved_status

@@ -265,7 +265,7 @@ func _ready() -> void:
 	menu.open_wardrobe = wardrobe.open
 	welcome = WelcomeWiring.new(gameplay, celebration, wardrobe.card_data, settings_path)
 	if daily != null and return_card != null:
-		returning = ReturnWiring.new(net, gameplay, daily, return_card, toast, settings_path)
+		returning = ReturnWiring.new(net, gameplay, daily, return_card, settings_path)
 		returning.player_name = func() -> String: return online.display_name
 		returning.travel = travel.bind(true, false)
 		minigames.lobbies.host_gone.connect(returning.show_gone)
@@ -386,7 +386,7 @@ func _on_minigame_requested(game_id: StringName, court_id: StringName) -> void:
 ## Đi nhanh to QuickTravel target `target`: the menu closes and, a frame later (the dialogue or the row that asked
 ## may belong to the level being left), the player stands on the target's spawn, through LevelHost.enter as at a door,
 ## so the server places it near that level's arrival points and nobody sees it slide. In the level the player is in it
-## is only moved, which QuickTravel.can_go allows offline only. `open_game` opens the target's game there: its easiest
+## is only moved, and online the server is asked to move its copy (a court on the campus, QuickTravel.can_go). `open_game` opens the target's game there: its easiest
 ## match at once (`first`, play_first) or its menu. A closed gate is passed with the card on the way: the day's check-in
 ## counts (PX-46). False when the move cannot be made now (or online before Đi nhanh is unlocked, QuickTravel.unlocked).
 func travel(target: StringName, open_game: bool = false, first: bool = true) -> bool:
@@ -407,6 +407,8 @@ func _travel_now(target: StringName, open_game: bool, first: bool) -> void:
 	var spawn := QuickTravel.spawn_of(target)
 	if _facade != null and is_instance_valid(_facade) and _facade.level_id == level:
 		_facade.place_player(spawn)
+		if _in_room:
+			net.travel(target)
 		if _facade.camera is Camera2D:
 			(_facade.camera as Camera2D).reset_smoothing()
 	elif level_host.enter(level, spawn) == null:

@@ -102,7 +102,9 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	_links.link(detector.focus_changed, func(target: Interactable) -> void:
 		_sync_own_tag()
 		if target != null and target == gate:
-			gate.swipe())
+			gate.swipe()
+		elif target is MinigameEntry and QuickTravel.opens_with((target as MinigameEntry).court_id):
+			_on_location_entered((target as MinigameEntry).court_id))  # its Đi nhanh opens (PX-17)
 	prompt.own_labels = player.overhead() if player != null else null
 	prompt.player = player
 	_links.link(detector.interaction_requested, _on_interaction_requested)

@@ -101,9 +101,10 @@ func _test_spots() -> void:
 		scene.free()
 
 
-## The positions in `scene` of the NPC, the interactable subject or the location trigger `id`.
+## The positions in `scene` of the NPC, the interactable subject, the location trigger or the court `id`.
 func _scene_spot(scene: Node, id: StringName) -> Array:
 	var found := []
+	var courts := []  # a court without a location trigger counts from its entry (Đi nhanh, PX-17)
 	var stack: Array[Node] = [scene]
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
@@ -111,15 +112,16 @@ func _scene_spot(scene: Node, id: StringName) -> Array:
 		var named := (node is NPC and (node as NPC).interactive and (node as NPC).definition != null and (node as NPC).definition.npc_id == id) \
 				or (node is Interactable and not node.get_parent() is NPC and (node as Interactable).subject_id == id) \
 				or (node is LocationTrigger and (node as LocationTrigger).location_id() == id)
-		if named:
+		var court := node is MinigameEntry and (node as MinigameEntry).court_id == id
+		if named or court:
 			var at := Transform2D.IDENTITY
 			var step: Node = node
 			while step != scene:
 				if step is Node2D:
 					at = (step as Node2D).transform * at
 				step = step.get_parent()
-			found.append(at.origin)
-	return found
+			(found if named else courts).append(at.origin)
+	return found if not found.is_empty() else courts
 
 
 ## Puts A's local player and its node on the server at `where` in the level it is in (the server takes a jump in small

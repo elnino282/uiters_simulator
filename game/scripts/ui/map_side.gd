@@ -12,17 +12,19 @@ signal travel_requested(target: StringName)
 const TITLE_FORMAT := "Khám phá trường · %d%%"
 const FRIENDS_TITLE := "Bạn bè trong phòng"
 const NO_FRIENDS := "Chưa có bạn nào trong phòng"
-const VISITED := "Đã đến"
+const VISITED := "Rồi"
 const NOT_YET := "—"
-## A Đi nhanh row that moves the player, and one in the level the player is in online (QuickTravel.can_go).
+## A Đi nhanh row that moves the player, one in the building the player is in online (QuickTravel.can_go), and a court
+## the player has not walked to yet (QuickTravel.is_known).
 const GO := "Đi"
 const HERE := "Đang ở đây"
+const WALK_FIRST := "Đi bộ tới để mở"
 ## The fill of the row that has the keyboard focus (UI_STYLE §2: focus, highlight).
 const FOCUS := Color("e5ac69")
 
 @onready var _title: Label = %ExploreTitle
 @onready var _bar: UiProgressBar = %ExploreBar
-@onready var _places: VBoxContainer = %Places
+@onready var _places: GridContainer = %Places
 @onready var _travel: VBoxContainer = %Travel
 @onready var _friends: VBoxContainer = %FriendsInRoom
 
@@ -44,16 +46,16 @@ func show_explored(places: ExplorationPlaces, visited: Array[StringName]) -> voi
 		_make_pressable(row, func() -> void: place_focused.emit(place_name))
 
 
-## The Đi nhanh rows: `rows` holds [target ID, name, whether it can be used now] (MenuPages, QuickTravel.can_go).
+## The Đi nhanh rows: `rows` holds [target ID, name, why it cannot be used now ("" when it can)] (MenuPages).
 ## No rows (Đi nhanh not unlocked yet, QuickTravel.unlocked): the column hides its Đi nhanh title too.
 func show_travel(rows: Array) -> void:
 	_travel.visible = not rows.is_empty()
 	(_travel.get_parent().get_node(^"TravelTitle") as Control).visible = _travel.visible
-	_fill(_travel, rows.map(func(row: Array) -> Array: return [row[1], GO if row[2] else HERE, row[2]]))
+	_fill(_travel, rows.map(func(row: Array) -> Array: return [row[1], GO if row[2] == "" else row[2], row[2] == ""]))
 	var lines := _travel.get_children()
 	for i in lines.size():
 		var target: StringName = rows[i][0]
-		var usable: bool = rows[i][2]
+		var usable: bool = rows[i][2] == ""
 		_make_pressable(lines[i] as Control, func() -> void:
 			if usable:
 				travel_requested.emit(target))
@@ -120,7 +122,7 @@ func show_friends(names: PackedStringArray) -> void:
 	_fill(_friends, rows)
 
 
-static func _fill(box: VBoxContainer, rows: Array) -> void:
+static func _fill(box: Container, rows: Array) -> void:
 	for child in box.get_children():
 		box.remove_child(child)
 		child.queue_free()
@@ -135,6 +137,7 @@ static func _fill(box: VBoxContainer, rows: Array) -> void:
 		right.theme_type_variation = &"OnlineGood" if row[2] else &"OnlineMeta"
 		if not row[2]:
 			left.theme_type_variation = &"OnlineMeta"
+		line.size_flags_horizontal = SIZE_EXPAND_FILL
 		line.add_child(left)
 		line.add_child(right)
 		box.add_child(line)

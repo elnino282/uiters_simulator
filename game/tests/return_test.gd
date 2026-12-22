@@ -51,7 +51,7 @@ func _test_text() -> void:
 func _test_games() -> void:
 	for game: String in server.scores.games.keys() + [NetMatchLobby.BASKETBALL, "badminton", "pool", NetMatchLobby.PP]:
 		var entry: Array = ReturnWiring.GAMES.get(game, [])
-		check(entry.size() == 3 and (QuickTravel.has(entry[1]) or MeetRules.is_spot(entry[2])), "%s leads somewhere" % game)
+		check(entry.size() == 2 and QuickTravel.has(entry[1]), "%s leads somewhere" % game)
 
 
 func _test_card() -> void:
@@ -154,14 +154,15 @@ func _test_next_day() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.return_card.visible), "The next day has its card")
 	check(game.return_card.text().begins_with("Lần trước: Ném bóng · 21 điểm\n"), "with the new last game (%s)" % game.return_card.text())
 	(game.return_card.get_node("%Accept") as Button).pressed.emit()
-	await ticks(2)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return game.minigames.basketball.is_open()), "Chơi tiếp opens the court's menu")
 	var facade := game.level_host.facade()
-	var guidance := game.gameplay.guidance
-	var court := guidance.meet_target() as Interactable
-	check(court != null and court.subject_id == &"court_basketball_1" and facade.gate.barrier.is_open(), "On the campus Chơi tiếp opens the gate and points at the court")
-	check(_said(game, MeetWiring.GUIDE_TEXT), "and says to follow the arrow")
-	game.gameplay.player.global_position = court.global_position
-	check(await NetTestSupport.wait_until(self, func() -> bool: return guidance.meet_target() == null), "until the player stands there")
+	check(facade.level_id == QuestObjective.CAMPUS and facade.gate.barrier.is_open(), "on the campus, past the open gate")
+	check_eq(game.gameplay.player.global_position, facade.spawn_point(&"court_1").global_position, "with the player at basketball court 1")
+	var peer := game.net.api.get_unique_id()
+	var node := server.lobby.room(server.room_of(peer)).player_node(peer)
+	check(await NetTestSupport.wait_until(self, func() -> bool: return node.net_position.distance_to(NetMovementRules.CAMPUS_ARRIVALS[&"shootout"]) < 1.0),
+			"and the server has them there at once (PX-17)")
+	game.minigames.basketball.close()
 	await _leave(game)
 
 

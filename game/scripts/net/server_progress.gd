@@ -20,9 +20,9 @@ const FIRST_QUEST: StringName = &"quest_orientation_day"
 const EVENT_KINDS: Array[StringName] = [QuestTracker.TALKED_TO, QuestTracker.VISITED, QuestTracker.PHOTOGRAPHED,
 		QuestTracker.EQUIPPED]
 ## Where the targets of the talks and visits that count stand: ID -> [level ID (&"" the campus), position in that
-## level's coordinates, as the server keeps net_position]. Every quest's giver and target and every place of the
-## exploration list (G10), read off the level scenes: the NPC, the gate's GateCheckpoint (whose subject is the guard) or
-## the LocationTrigger. progress_test keeps them equal to the scenes.
+## level's coordinates, as the server keeps net_position]. Every quest's giver and target, every place of the
+## exploration list (G10) and every court Đi nhanh opens after a first visit (PX-17), read off the level scenes: the NPC, the gate's GateCheckpoint (whose subject is the guard),
+## the LocationTrigger or the court's MinigameEntry. progress_test keeps them equal to the scenes.
 const SPOTS := {
 	&"npc_gate_guard": [&"", Vector2(-4, 6)],
 	&"npc_guide_an": [&"level_toa_a", Vector2(524, 534)],
@@ -38,6 +38,8 @@ const SPOTS := {
 	&"loc_cafe_voi": [&"", Vector2(-492, -2278)],
 	&"loc_basketball_court_1": [&"", Vector2(478, -1886)],
 	&"loc_nha_xe": [&"", Vector2(-2064, -20)],
+	&"loc_football_pitch": [&"", Vector2(30, -2175)],
+	&"loc_badminton_court_1": [&"", Vector2(-2006, -1920)],
 }
 ## How close to a spot a talk or a visit counts: a trigger's radius (at most 40 px) and the few steps the server's
 ## position can be behind the player's (NetMovementRules), with room to spare.
@@ -122,6 +124,11 @@ func has_card(peer_id: int) -> bool:
 	return state != null and state.has_student_card
 
 
+## Whether Đi nhanh is open to the peer.
+func may_travel(peer_id: int) -> bool:
+	return _players.has(peer_id) and QuickTravel.unlocked(_players[peer_id][2], true)
+
+
 ## Replays a reported quest event on the server's copy; answers with the server's progress. An event reported away from
 ## where it happens (is_there) is only answered.
 func report(peer_id: int, kind: String, id: String) -> void:
@@ -148,8 +155,9 @@ func _record(peer_id: int, kind: StringName, id: StringName) -> bool:
 	var on_added := func(item_id: StringName) -> void: given.append(item_id)
 	inventory.item_added.connect(on_added)
 	var changed := (_players[peer_id][2] as QuestTracker).record_event(kind, id)
-	# A first visit to a place of the exploration list counts (G10), whether a quest wanted it or not.
-	if kind == QuestTracker.VISITED and places.has(id):
+	# A first visit to a place of the exploration list counts (G10), whether a quest wanted it or not; one to a court
+	# opens its Đi nhanh (PX-17).
+	if kind == QuestTracker.VISITED and (places.has(id) or QuickTravel.opens_with(id)):
 		changed = (_players[peer_id][0] as GameState).mark_visited(id) or changed
 	inventory.item_added.disconnect(on_added)
 	if changed:

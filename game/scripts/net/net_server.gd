@@ -253,6 +253,7 @@ func start() -> Error:
 	login.progress = progress
 	progress.look_changed.connect(_on_look_changed)
 	lobby.quest_event_reported.connect(progress.report)
+	lobby.quest_event_reported.connect(_on_travel_reported)
 	progress.quest_finished.connect(_on_quest_finished)
 	scores = ServerScores.new(lobby, accounts, login, progress, room_of, members)
 	lobby.round_open_requested.connect(scores.open_round)
@@ -1086,8 +1087,8 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 
 ## Where a member's first position may be: where the server holds it (on the campus where it left the campus or stood
 ## when its connection ended, in a shared level its entry); on the campus also the spawn point for the `first` one of
-## the connection (a new login on another device starts there) and, `arrived` from another level, the court of the
-## first play offer (PX-09); in a shared level its arrival points and where it stood in that level when its connection
+## the connection (a new login on another device starts there) and, `arrived` from another level, the courts of Đi
+## nhanh (PX-17); in a shared level its arrival points and where it stood in that level when its connection
 ## ended.
 func _first_anchors(peer_id: int, node: RemotePlayer, first: bool, arrived: bool) -> PackedVector2Array:
 	if not node.away:
@@ -1095,7 +1096,7 @@ func _first_anchors(peer_id: int, node: RemotePlayer, first: bool, arrived: bool
 		if first:
 			campus.append(SPAWN)
 		if arrived:
-			campus.append(NetMovementRules.COURT_ARRIVAL)
+			campus.append_array(PackedVector2Array(NetMovementRules.CAMPUS_ARRIVALS.values()))
 		return campus
 	var held := _held_position(login.account_of(peer_id))
 	var anchors := shared_levels.arrivals_of(node.level_id)
@@ -1103,6 +1104,19 @@ func _first_anchors(peer_id: int, node: RemotePlayer, first: bool, arrived: bool
 	if held.get("level", &"") == node.level_id:
 		anchors.append(held.at)
 	return anchors
+
+
+## Đi nhanh from the campus to a court on it (NetLobby.TRAVEL, PX-17): the server moves the member there itself, so no
+## walking budget is spent. Only once Đi nhanh is open to it (ServerProgress.may_travel), and not from a bench.
+func _on_travel_reported(peer_id: int, kind: String, target: String) -> void:
+	if kind != NetLobby.TRAVEL or not NetMovementRules.CAMPUS_ARRIVALS.has(StringName(target)) or not progress.may_travel(peer_id):
+		return
+	var code := room_of(peer_id)
+	var node := lobby.room(code).player_node(peer_id) if not code.is_empty() else null
+	if node == null or node.away or node.on_bench:
+		return
+	node.net_position = NetMovementRules.CAMPUS_ARRIVALS[StringName(target)]  # a first report still to come lands near it
+	_last_seen[peer_id] = RemotePlayer.now()
 
 
 ## The peer's connection ended in room `code`: where it stood is held for its account (_position_holds).

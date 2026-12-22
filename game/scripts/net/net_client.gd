@@ -356,6 +356,12 @@ func report_quest_event(kind: StringName, id: StringName) -> void:
 	lobby.report_quest_event(String(kind), String(id))
 
 
+## Đi nhanh to `target` on the campus the player already walks on (PX-17): the server moves its copy there.
+func travel(target: StringName) -> void:
+	if is_online():
+		lobby.report_quest_event(NetLobby.TRAVEL, String(target))
+
+
 ## Tells the server what it cannot see itself for its anonymous measurements (MeasureWiring, PX-49); before the login too.
 func send_measure(values: Dictionary) -> void:
 	if is_online():

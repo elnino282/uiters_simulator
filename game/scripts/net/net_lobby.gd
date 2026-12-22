@@ -16,6 +16,8 @@ extends Node2D
 ## The kind of a report_quest_event that carries measurements instead of a quest event (ServerMeasure, PX-49); a server
 ## that does not know it drops it.
 const MEASURE := "measure"
+## The kind that asks for Đi nhanh to a court on the campus (NetServer, PX-17); the ID is the QuickTravel target.
+const TRAVEL := "travel"
 
 ## Server side.
 signal login_requested(peer_id: int, kind: String, value: String)

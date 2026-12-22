@@ -295,11 +295,11 @@ func _test_movement_online() -> void:
 	# anywhere else is near where C stood on the campus.
 	net_c = (joined[0] as Dictionary).net as NetClient
 	var refused := record(net_c.round_result)
-	(joined[0].player as Node2D).position = NetMovementRules.COURT_ARRIVAL
+	(joined[0].player as Node2D).position = NetMovementRules.CAMPUS_ARRIVALS[&"shootout"]
 	net_c.set_level(&"")
 	net_c.open_round(ShootoutRules.GAME_ID, &"loc_basketball_court_1")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return node_c.level_id == &"" and not server._arriving.has(joined[1])), "C comes out at basketball court 1")
-	check(node_c.net_position.is_equal_approx(NetMovementRules.COURT_ARRIVAL), "which is taken as it is (%s)" % node_c.net_position)
+	check(node_c.net_position.is_equal_approx(NetMovementRules.CAMPUS_ARRIVALS[&"shootout"]), "which is taken as it is (%s)" % node_c.net_position)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return server.scores._rounds.has(server.login.account_of(joined[1]))) and refused.is_empty(),
 			"and the round opened on arrival waits for that position")
 	node_c.net_position = spawn
@@ -308,9 +308,30 @@ func _test_movement_online() -> void:
 	(joined[0].player as Node2D).position = far
 	net_c.set_level(&"")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return node_c.level_id == &"" and not server._arriving.has(joined[1])), "and out, saying it is far away")
-	check(minf(node_c.net_position.distance_to(spawn), node_c.net_position.distance_to(NetMovementRules.COURT_ARRIVAL))
-			<= NetMovementRules.ARRIVAL_REACH + NetMovementRules.MAX_BUDGET and node_c.net_position.distance_to(far) > 1000.0,
-			"which puts C near where it stood or the court, not there (%s)" % node_c.net_position)
+	nearest = node_c.net_position.distance_to(spawn)
+	for arrival: Vector2 in NetMovementRules.CAMPUS_ARRIVALS.values():
+		nearest = minf(nearest, node_c.net_position.distance_to(arrival))
+	check(nearest <= NetMovementRules.ARRIVAL_REACH + NetMovementRules.MAX_BUDGET and node_c.net_position.distance_to(far) > 200.0,
+			"which puts C near where it stood or one of the courts, not there (%s)" % node_c.net_position)
+
+	# Đi nhanh from the campus to a court on it (PX-17): the server moves C there itself, but only once Đi nhanh is open.
+	var pitch := NetMovementRules.CAMPUS_ARRIVALS[&"football"]
+	var state_c := server.progress.state_of(joined[1])
+	node_c.net_position = spawn
+	(joined[0].player as Node2D).position = pitch
+	net_c.travel(&"football")
+	await ticks(20)
+	check(node_c.net_position.distance_to(pitch) > 1000.0, "Before the first quest's polo C cannot jump (%s)" % node_c.net_position)
+	state_c.quest_status[ServerProgress.FIRST_QUEST] = GameState.QuestStatus.COMPLETED
+	net_c.travel(&"nowhere")
+	await ticks(20)
+	check(node_c.net_position.distance_to(pitch) > 1000.0, "nor to a place that is not in the list")
+	net_c.travel(&"football")
+	check(await NetTestSupport.wait_until(self, func() -> bool: return node_c.net_position.is_equal_approx(pitch)), "after it C stands at the pitch")
+	node_c.level_id = LEVEL_C2
+	server._on_travel_reported(joined[1], NetLobby.TRAVEL, "badminton")
+	check(node_c.net_position.is_equal_approx(pitch), "From inside a building it goes through the door instead")
+	node_c.level_id = &""
 	NetTestSupport.cleanup(server, clients)
 	await ticks(2)
 

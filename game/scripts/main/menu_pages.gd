@@ -77,7 +77,10 @@ func fill(tab: GameMenu.Tab) -> void:
 			var rows: Array = []
 			if QuickTravel.unlocked(gameplay.quest_tracker, in_room):
 				rows = QuickTravel.ORDER.map(func(id: StringName) -> Array:
-					return [id, QuickTravel.name_of(id), QuickTravel.can_go(id, level_id, in_room)])
+					var blocked := "" if QuickTravel.can_go(id, level_id, in_room) else MapSide.HERE
+					if in_room and not QuickTravel.is_known(id, gameplay.state.visited):
+						blocked = MapSide.WALK_FIRST
+					return [id, QuickTravel.name_of(id), blocked])
 			menu.map_side().show_travel(rows)
 		GameMenu.Tab.FRIENDS:
 			friends.open()
