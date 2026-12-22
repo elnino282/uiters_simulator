@@ -252,7 +252,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | PL | UIT 8-Ball Pool ở bốn bàn bida Tòa A tầng 2 (PD-102, PD-103), [POOL.md](POOL.md) | Xong và đã deploy: đấu máy, luyện tập, online 1v1 có giữ chỗ và đấu lại, âm thanh theo va chạm; bản Web máy bàn đạt ngưỡng; còn khung Figma, art chính thức, đo trên điện thoại, chơi thử bằng tay |
 | PP | [Bóng bàn](PINGPONG.md) ở Tòa A tầng 2 | Đã có đấu máy và 1v1 xuyên phòng. Còn thử Web hai máy, đo trên điện thoại, duyệt giao diện và phát hành cùng server. |
 | P0–P9 | UITERS BILLIONAIRE (PD-111) | Đã tích hợp. Còn duyệt nội dung, cân bằng và thử nhiều thiết bị với người thật. |
-| Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41 |
+| Touch | Giao diện cảm ứng Web mobile (PD-068), Figma A00–A42 | Xong (PR #98), trừ A01, A03, A41; trang Web cho điện thoại (toàn màn hình, Back, bàn phím ảo, khung nhìn mở rộng) xong, còn chơi thử trên máy thật |
 | G11 | Phát hành: server container, bản Web, Android | Web public xong; APK debug đã test ngoại tuyến + `--dev-login` (chat, bạn bè, minigame, Lớp học) trên điện thoại Android 16 thật; đăng nhập Google Android chạy trên máy ảo, cả bản Hosted release (đã có khóa phát hành và OAuth client Android cho cả khóa debug lẫn khóa phát hành); còn thử bản Hosted release trên máy thật |
 | G12 | ĐRL, năm học, thẻ SV, tủ đồ, Giáng sinh (PD-075…077) | Xong (PR #103) |
 | DL | Liên kết Discord (PD-105): đợt 1 server, database, Cài đặt; đợt 2 nút Discord ở màn hình chính, Bạn bè thấy Bật/Tắt ở Thẻ SV, tên Discord trên thẻ của bạn bè, Mở Discord ở tab Bạn bè | Đợt 1 đã deploy và bật; đợt 2 đã code (giao thức 20), chờ chơi thử và deploy |
@@ -337,3 +337,6 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
     trước); SQLite chế độ WAL + `synchronous=NORMAL` (chỉ khi tick server giật lúc ghi; mất tối đa vài giao dịch cuối
     nếu VPS mất điện; cần kiểm `backup.sh` với file `-wal`); giới hạn độ nét canvas trên điện thoại DPR 3 xuống 2; gộp
     sheet Paperdoll (khi buổi chơi thử đông người cho thấy FPS tụt).
+13. Bản Web trên điện thoại: chạy mục "Kiểm tra trên điện thoại thật" của [PLAYTEST.md](PLAYTEST.md) trên Android
+    (Chrome), iPhone (Safari) và iPad, kèm bảng "Đo hiệu năng trên điện thoại". Cần kết quả riêng cho ba việc: đăng nhập
+    Google khi mở game từ màn hình chính của iPhone, lề tai thỏ trên iPhone, và gõ tiếng Việt với bàn phím ảo.
