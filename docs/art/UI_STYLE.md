@@ -31,9 +31,16 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 >   sinh viên UIT…"; tiêu đề tab là "UITERS".
 > - **Màn tiêu đề:** không còn nút "Toàn màn hình" (vẫn có trong Esc → Cài đặt). Khung nút rộng vừa các nút đang hiện.
 > - **Đăng nhập = thẻ sinh viên UIT.** Nền là ảnh Sân cờ của màn tiêu đề (`ui_title_flag_yard_v01`) dưới lớp phủ
->   `#222034` alpha 0.50. Thẻ rộng 320, viền mực 2 px, nền giấy; dải đầu **xanh UIT `#0954d3`** (viền dưới `#0f2c96`)
->   với chữ "UITERS" Uiters Pixel Bold 32 màu trắng và "THẺ SINH VIÊN"; ô ảnh thẻ là chân dung linh vật **Đậu Đậu** 88×88 đúng
->   từng pixel (`ui_portrait_dau_dau_v01`, đang chờ duyệt); hai dòng "Họ tên", "MSSV" để trống; nút "Đăng nhập bằng Google"; dưới nút chỉ còn liên kết "Quyền riêng tư" căn giữa.
+>   `#222034` alpha 0.50. Khung rộng 480, viền mực 2 px, nền giấy: thẻ sinh viên bên trái, phần giới thiệu bên
+>   phải. Trên thẻ, dải đầu **xanh UIT `#0954d3`** (viền dưới `#0f2c96`) với chữ "UITERS" Uiters Pixel Bold 32 màu
+>   trắng và "THẺ SINH VIÊN"; ô ảnh thẻ là chân dung linh vật **Đậu Đậu** 88×88 đúng từng pixel
+>   (`ui_portrait_dau_dau_v01`, đang chờ duyệt); hai dòng "Họ tên", "MSSV" để trống. Dưới thẻ: nút "Đăng nhập bằng
+>   Google" (296×30, căn giữa), dòng "Tài khoản Google nào cũng chơi được" (chỉ hiện cùng nút) và liên kết "Quyền
+>   riêng tư" căn giữa.
+>   Phần giới thiệu để người lạ biết ngay đây là gì: tên "UITERS SIMULATOR" (`OnlineHeading`, 20 px), câu "Đi học ở
+>   UIT phiên bản pixel: chơi bóng, đánh đàn, gặp bạn trong trường" (tối đa hai dòng) và ba hình từ art đã có, đúng
+>   từng pixel, đứng yên: quả bóng (`bb_side_v02_ball`), cây đàn (`prop_toa_a_piano_v01`), hai người
+>   (`paperdoll.tscn`, mặc như An và Huy).
 >   Không còn "v0.1" và "Chỉ nhận email @gm.uit.edu.vn". **Đây là ngoại lệ của mục 1** (không dùng xanh dương): xanh
 >   UIT chỉ dùng trên tấm thẻ này, đúng quy tắc "dải màu thương hiệu chỉ cho vật mang thương hiệu UIT" của STYLE_GUIDE.
 >   Thay cho khung Figma 56:42.

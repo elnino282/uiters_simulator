@@ -1,7 +1,8 @@
 class_name LoginScreen
 extends Control
 ## The login screen (G3; owner 2026-11-28): the shared UIT student card (StudentCard, G12c) over the Sân cờ key art,
-## the mascot Đậu Đậu as its photo and the card's fields empty until the player signs in. On the Web build Google's own sign-in button sits over the
+## the mascot Đậu Đậu as its photo and the card's fields empty until the player signs in. Beside it (PX-07) stand the
+## game's name, one line and three pictures that say what the game is. On the Web build Google's own sign-in button sits over the
 ## "Đăng nhập bằng Google" slot (GoogleSignInWeb); on Android the slot itself opens Google's account sheet
 ## (AndroidSignIn, PD-100). A desktop build cannot show Google's sign-in, so a development server offers a name field. Only a view: it
 ## emits what the player chose and shows the server's answer. Cài đặt (bottom right) asks for the settings page over this
@@ -22,6 +23,9 @@ const NO_ACCOUNT := "Máy chưa có tài khoản Google nào"
 const SIGN_IN_AGAIN := "Vừa thêm tài khoản Google? Bấm đăng nhập lần nữa nhé"
 const SIGN_IN_FAILED := "Không đăng nhập Google được, bạn thử lại nhé"
 const NO_CLIENT_ID := "Máy chủ chưa cấu hình đăng nhập Google"
+## Whose looks the two people of the "gặp bạn" picture wear (%An, %Huy).
+const AN: NPCDefinition = preload("res://data/npcs/npc_guide_an.tres")
+const HUY: NPCDefinition = preload("res://data/npcs/npc_desk_staff.tres")
 
 var _client_id: String = ""
 ## The nonce the server gave this connection (PD-109): Google writes it into the ID token.
@@ -35,6 +39,8 @@ var _covered_by_settings: bool = false
 
 @onready var _panel: Control = $Panel
 @onready var _google: Button = %Google
+## True of the server's rule: any Google account may play (PD-100, GoogleIdToken).
+@onready var _any_account: Label = %AnyAccount
 @onready var _card: StudentCard = %Card
 @onready var _dev_row: Control = %DevRow
 @onready var _dev_name: LineEdit = %DevName
@@ -49,6 +55,9 @@ func _ready() -> void:
 	hide()
 	_card.show_card({})
 	_card.show_picture(MASCOT)
+	for person: Array in [[%An, AN], [%Huy, HUY]]:
+		var doll := person[0] as Paperdoll
+		doll.apply(AvatarLook.from_json((person[1] as NPCDefinition).avatar_json, doll.catalog))
 	_dev_button.pressed.connect(_submit_dev)
 	_dev_name.text_submitted.connect(func(_text: String) -> void: _submit_dev())
 	_offline.pressed.connect(offline_requested.emit)
@@ -79,6 +88,7 @@ func open(dev_login: bool, client_id: String, nonce: String, saved_name: String 
 	_covered_by_settings = false
 	var native := android and _android_sign_in != null
 	_google.visible = web or native
+	_any_account.visible = _google.visible
 	_dev_row.visible = dev_login
 	_dev_name.text = saved_name
 	_offline.visible = android and not web and not dev_login

@@ -358,7 +358,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/minigames/basketball/versus.tscn"
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/ui/login_screen.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
@@ -3984,7 +3985,8 @@
         "scene": "game/scenes/levels/toa_a/toa_a_f1.tscn"
       },
       "godot_scenes": [
-        "game/scenes/levels/toa_a/toa_a_f1.tscn"
+        "game/scenes/levels/toa_a/toa_a_f1.tscn",
+        "game/scenes/ui/login_screen.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
