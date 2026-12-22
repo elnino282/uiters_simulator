@@ -1,0 +1,62 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "role_tournament_ping_v01",
+ "canvas": [
+  32,
+  32
+ ],
+ "palette": {
+  "A": "#ffd67a",
+  "R": "#ff8d80",
+  "a": "#f2a83b",
+  "k": "#222034",
+  "m": "#972f3a",
+  "r": "#dd4b47"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "......kkkkkkkkkkkkkkkkkkkk......",
+    ".....kAAAAAAAAAAaaaaaaaaaak.....",
+    ".....kAAAAAAAAAAaaaaaaaaaak.....",
+    ".....kAAAAAAAAAAaaaaaaaaaak.....",
+    "....kAAARRRRrrrrrrrrrmmmaaak....",
+    "...kAAAARRRRrrrAArrrrmmmaaaak...",
+    "..kAAAAARRRRrrrAArrrrmmmaaaaak..",
+    ".kAAAAkkRRRRrrAAAArrrmmmkkaaaak.",
+    ".kAAAk.kRRRAAAAAAAAAAmmmk.kaaak.",
+    ".kAAAk.kRRRRAAAAAAAArmmmk.kaaak.",
+    ".kAAAk.kRRRRrAAAAAArrmmmk.kaaak.",
+    ".kAAAAkkRRRRrAAAAAArrmmmkkaaaak.",
+    "..kAAAAARRRRAAArrAAArmmmaaaaak..",
+    "...kAAAARRRRAArrrrAAmmmmaaaak...",
+    "....kAAAARRRRrrrrrrrmmmaaaak....",
+    ".....kkkkkRRRrrrrrrmmmkkkkk.....",
+    ".........kRRRRrrrrrmmmk.........",
+    "..........kRRRrrrrmmmk..........",
+    "...........kRRrrrrmmk...........",
+    "...........kRRRrrmmmk...........",
+    "............kaaaaaak............",
+    "............kAAaaaak............",
+    "............kAAaaaak............",
+    "............kAAaaaak............",
+    ".........kkkkAAaaaakkkk.........",
+    "........krrrrrrrrrrrrrrk........",
+    ".......kmrrrrrrrrrrrrrrmk.......",
+    ".......kmmmmmmmmmmmmmmmmk.......",
+    ".......kmmmmmmmmmmmmmmmmk.......",
+    "........kmmmmmmmmmmmmmmk........",
+    ".........kkkkkkkkkkkkkk.........",
+    "................................"
+   ]
+  }
+ ]
+}

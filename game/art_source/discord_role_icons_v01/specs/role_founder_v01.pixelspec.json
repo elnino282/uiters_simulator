@@ -1,0 +1,64 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "role_founder_v01",
+ "canvas": [
+  32,
+  32
+ ],
+ "palette": {
+  "A": "#ffd67a",
+  "L": "#b5e550",
+  "a": "#f2a83b",
+  "k": "#222034",
+  "l": "#6fae35",
+  "o": "#bf7422",
+  "r": "#dd4b47",
+  "w": "#ffffff"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    ".......kkkkk........kkkkk.......",
+    "......kLLLLLk......kLLLLLk......",
+    ".......kLLLLLk....klLLLLk.......",
+    ".......kLLLLLLk..klLLLLlk.......",
+    ".......kLLLLLLLkklLlllllk.......",
+    ".......kLLLLLLLkklllllllk.......",
+    "........kkkLLLLllllllkkk........",
+    "...........kkkLlllkkk...........",
+    "...k..........kllk..........k...",
+    "..kAk.........kllk.........kak..",
+    ".kAAAk........kllk........kaaak.",
+    "kAAAAAk.......kllk.......kaaaaak",
+    ".kAAAk........kllk........kaaak.",
+    "..kAAk.......kAAAAk.......koak..",
+    "...kAAk.....kAAAaaAk.....kook...",
+    "...kAAAk....kAAaaaak....koook...",
+    "...kAAaAk..kAAaaaaaak..kooook...",
+    "...kAAaaAkkAAAaaaaaaAkkAooook...",
+    "...kAAaaaAAAAaaaaaaaaAAAooook...",
+    "...kAAaaaaAAaaaaaaaaaaAAooook...",
+    "...kAAaaaaaaaaaaaaaaaaaaooook...",
+    "....kAAaaaaaaaaaaaaaaaaaoook....",
+    "....kooooooooooooooooooooook....",
+    "....kAAaaaaaaaaaaaaaaaaaoook....",
+    "....kAAaaaaaaarrrraaaaaaoook....",
+    "....kAAaawwaaarrrraaawwaoook....",
+    "....kAAaawwaaarrrraaawwaoook....",
+    "....kAAaaaaaaaaaaaaaaaaaoook....",
+    "....kAAaaaaaaaaaaaaaaaaooook....",
+    ".....kkkkkkkkkkkkkkkkkkkkkk.....",
+    "................................",
+    "................................"
+   ]
+  }
+ ]
+}

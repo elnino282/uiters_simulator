@@ -1,0 +1,63 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "role_game_updates_v01",
+ "canvas": [
+  32,
+  32
+ ],
+ "palette": {
+  "A": "#ffd67a",
+  "H": "#ffb38c",
+  "c": "#eee5cf",
+  "h": "#ee7a52",
+  "i": "#b04a34",
+  "k": "#222034",
+  "n": "#c7c7b3"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "................................",
+    "................................",
+    ".....................kk.........",
+    "....................kcck........",
+    "..................kkcccck....kk.",
+    ".................kHHcccck...kAAk",
+    "...............kkHHHcccck..kAAAk",
+    ".............kkHHHHHccnnk.kAAAk.",
+    "............kHHHHHHcccnnckAAAk..",
+    "..........kkHHHHHHHcccnnckAAk...",
+    ".........kHHHHHHHHHcccnnckkk....",
+    "...kkkkkkHHHHHHHhhhcccnnck......",
+    "..kHHHHHkHHHHHhhhhhcccnnck......",
+    "..kHHHHHkHHhhhhhhhhcccnnck.kkkk.",
+    "..kHHHHHkhhhhhhhhhhcccnnckkAAAAk",
+    "..khhhhhkhhhhhhhhhhcccnnckkAAAAk",
+    "..khhhhhkhhhhhhhhhhcccnnckkAAAAk",
+    "..khhhhhkhhhhhhhhhhcccnnck.kkkk.",
+    "..kiiiiikhhhhhhhhhhcccnnck......",
+    "..kiiiiikiihhhhhhhhcccnnck......",
+    "...kkkkkkiiiiihhhhhcccnnckkk....",
+    "........kiiiiiiihhhcccnnckAAk...",
+    "........kiiiiiiiiiicccnnckAAAk..",
+    "........kiiiiiiiiiiiccnnk.kAAAk.",
+    "........kiiiiiiiiiiicccck..kAAAk",
+    ".........kiiiiiikkiicccck...kAAk",
+    ".........kiiiiiik.kkcccck....kk.",
+    ".........kiiiiiik...kcck........",
+    ".........kiiiiiik....kk.........",
+    ".........kiiiiiik...............",
+    "..........kkkkkk................",
+    "................................"
+   ]
+  }
+ ]
+}
