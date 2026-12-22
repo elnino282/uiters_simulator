@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 29); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 30); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -154,9 +154,9 @@ Chi tiết: [BASKETBALL.md](BASKETBALL.md).
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
-11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Đấu online** (PD-101, PD-115): hai người gặp nhau ở phòng chờ, server chạy trận, rời trận là thua, rớt mạng thì server giữ ghế 30 giây (trận đứng yên, vào lại thì chơi tiếp, quá hạn thì thua), trận lưu là `badminton` và cộng ĐRL. Chưa có xem trận. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
+11 cách 2 trần 15, một nút đánh, thể lực và trượt cứu cầu (Shift); online lưu `badminton_npc`, có `BadmintonTouchHud` cho điện thoại. **Đấu online** (PD-101, PD-115): hai người gặp nhau ở phòng chờ, server chạy trận, rời trận là thua, rớt mạng thì server giữ ghế 30 giây (trận đứng yên, vào lại thì đếm 2 giây rồi chơi tiếp, quá hạn hoặc quá 60 giây cả trận thì thua), server bù chênh lệch độ trễ tối đa 100 ms, trận lưu là `badminton` và cộng ĐRL. Chưa có xem trận. Có Tập trả cầu cho người mới (không tính điểm), game nói lý do mỗi cú hụt. Scene chơi thử riêng
 vẫn còn. Chưa có: Học chơi từng bài, art chính thức (art hiện là bản nháp),
-khảo sát vị trí sân thật. Chưa ai chơi luật mới bằng tay, và chưa ai thử trận online bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
+khảo sát vị trí sân thật. Vật lý cầu dùng lực cản bình phương, cầu chạm người là lỗi. Mới thử bằng máy (kể cả hai bản game thật qua server cục bộ); chưa ai chơi luật mới hay trận online bằng tay. Chi tiết: [BADMINTON.md](BADMINTON.md).
 
 **Bida.** UIT 8-Ball Pool ở bốn bàn Tòa A tầng 2 (PD-102, PD-103): bấm E ở bàn → Kiểu đấu → đấu máy ba mức,
 **luyện tập một mình** (không lượt, không lỗi, không lưu gì) hoặc **online 1v1**. Lõi vật lý tự viết (trượt, lăn, xoáy trên, dưới, ngang), luật WPA rút gọn, đường ngắm, thanh
@@ -172,7 +172,7 @@ Máy chủ tính điểm, giữ ghế 30 giây và đổi người giao khi đ�
 **Đấu online 1v1 (PD-115).** Cả bốn môn có mã trận riêng, liên kết Web, mời bạn xuyên phòng, đấu lại và bảng Elo
 riêng. Trận riêng là giao hữu: mã, link và bạn bè để mời nằm chung một màn, link đưa thẳng vào ghế, khách vào là sẵn
 sàng và chủ phòng chỉ bấm Bắt đầu. Xếp hạng yêu cầu cùng sân hoặc bàn trong cùng phòng, bóng rổ giữ cách tính Elo và
-mời tại sân. Chưa phát hành giao thức 29. Còn [chơi thử](PLAYTEST.md) trên hai thiết bị thật.
+mời tại sân. Chưa phát hành giao thức 30. Còn [chơi thử](PLAYTEST.md) trên hai thiết bị thật.
 
 **Phản hồi chung của minigame.** Bida, bóng bàn và Lớp học dùng chung `GameFeel` bốn mức (nhỏ, vừa, lớn, thua): khựng
 hình ngắn (tối đa 9 khung hình, không dừng trận hay kết nối), rung theo trauma, "+N", tia và pháo giấy, bida chỉ nghe bi rơi khi ghi điểm,

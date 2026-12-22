@@ -184,7 +184,7 @@ func _forecast() -> void:
 
 ## A shuttle the net will stop is nobody's to play: the computer does not run or swing for it.
 func _leaves_dead() -> void:
-	for case: Array in [[Vector2(220, 180), Vector2(420, 60)], [Vector2(240, 290), Vector2(900, 0)]]:
+	for case: Array in [[Vector2(220, 180), Vector2(300, 60)], [Vector2(240, 290), Vector2(900, 0)]]:
 		var moved := 0.0
 		var swings := 0
 		for seed_value in 8:

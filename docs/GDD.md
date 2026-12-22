@@ -90,7 +90,7 @@ tại sân và lời mời nội bộ như mục 2c. Mỗi môn có bảng Elo r
 
 ### 2e. Cầu lông (PD-074; trên campus từ 27/11)
 - **Đấu máy 1v1**, nhìn ngang, ba mức Dễ / Vừa / Khó. Luật arcade có biên sân: chạm 11, cách 2, trần 15; ai thắng điểm thì giao cầu.
-- **Một nút đánh.** Cú đánh do vị trí của cầu quanh ngực lúc chạm quyết định (clear, drive, smash khi nhảy, đỡ nâng, cứu cầu); giữ hướng về lưới là bỏ nhỏ. Chạm đúng mặt vợt là **Perfect**; chạm sớm dễ ra ngoài, chạm muộn dễ rúc lưới.
+- **Một nút đánh.** Cú đánh do vị trí của cầu quanh ngực lúc chạm quyết định (clear, drive, smash khi nhảy, đỡ nâng, cứu cầu); giữ hướng về lưới là bỏ nhỏ, giữ hướng ra sau là phông cầu cao. Cầu chạm người là mất điểm. Chạm đúng mặt vợt là **Perfect**; chạm sớm dễ ra ngoài, chạm muộn dễ rúc lưới.
 - **Lưới và giao cầu theo luật thật (26/11):** lưới chỉ có mắt lưới ở nửa trên, cầu chui gầm lưới là lỗi; người giao đứng yên trong ô giao cầu, người nhận đứng sau vạch giao cầu ngắn, quả giao rơi trước vạch là lỗi.
 - **Thể lực và trượt cứu cầu (27/11):** vung hụt, smash và trượt tốn thể lực; hết hơi thì đánh yếu và không trượt được. Cầu thấp ngoài tầm chỉ cứu được bằng **Shift** (trượt), không còn tự cứu. Bấm đánh liên tục sẽ thua người đánh đúng nhịp.
 - **Khắc chế:** đối thủ đứng sâu thì bỏ nhỏ, lên lưới thì đánh sâu ra sau, cầu cao ngắn thì smash, đỡ smash phải chạm Perfect, đối thủ vừa trượt thì đánh vào khoảng trống.

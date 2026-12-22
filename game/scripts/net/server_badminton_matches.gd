@@ -116,10 +116,10 @@ func start(peer_id: int) -> void:
 		_started_at[_of_peer[peer_id]] = int(clock.call())
 
 
-func input(peer_id: int, first_seq: int, _view_tick: int, packed: PackedInt32Array) -> void:
+func input(peer_id: int, first_seq: int, view_tick: int, packed: PackedInt32Array) -> void:
 	var found := match_of(peer_id)
 	if found != null:
-		found.input(peer_id, first_seq, packed)
+		found.input(peer_id, first_seq, packed, view_tick)
 
 
 ## Rời phòng chờ / Rời trận, or the peer left its room: a match is lost by it.

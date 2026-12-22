@@ -7,7 +7,7 @@ extends NpcMatchScoreGame
 
 const GAME := "badminton_npc"
 ## Eleven points, each a serve, a flight and the pause after it, take longer than this.
-const MIN_SECONDS := 23
+const MIN_SECONDS := 21
 const RULES: BadmintonParams = preload("res://data/minigames/badminton/match.tres")
 
 

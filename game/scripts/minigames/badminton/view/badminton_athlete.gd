@@ -12,6 +12,21 @@ const LANDING_HEIGHT := 24.0
 const SNAP_DISTANCE := 40.0
 ## Ticks the contact pose stays on show before the follow-through; the racket points at the shuttle meanwhile.
 const CONTACT_TICKS := 4
+## The poses a stroke may meet the shuttle in, the usual one first: over the head, below the chest, in the air, a touch
+## from below. The one whose racket comes nearest to the shuttle is shown; another than the usual only when it is
+## nearer by POSE_CHANGE px or more.
+const CONTACT_POSES := {&"over": [[&"over", 2], [&"over", 1], [&"over", 0], [&"under", 2], [&"net", 0]],
+		&"under": [[&"under", 1], [&"under", 0], [&"under", 2]],
+		&"air": [[&"smash", 1], [&"smash", 0], [&"smash", 2]], &"net": [[&"net", 0], [&"under", 1], [&"under", 2]]}
+const POSE_CHANGE := 6.0
+## From the racket hand to the middle of the strings, and how far off it the shuttle may be without a step.
+const RACKET_LENGTH := 27.0
+const STRINGS := 8.0
+## A shuttle further out still is reached with a lunge: the athlete is drawn up to this far forward at contact (more in
+## a slide) and comes back by LUNGE_KEEP a tick after it.
+const LUNGE_MAX := 14.0
+const LUNGE_SLIDE := 24.0
+const LUNGE_KEEP := 0.75
 ## Ticks of a slide's start and of its getting up.
 const SLIDE_START_TICKS := 3
 const SLIDE_RISE_TICKS := 8
@@ -42,7 +57,9 @@ var _placed: bool = false
 ## Ticks since the racket met the shuttle (-1: it has not), and how that swing began.
 var _since_hit: int = -1
 var _wind: StringName = &"over"
-var _struck_in_air: bool = false
+## The pose on show at contact, and how far the athlete is drawn from its feet for it.
+var _contact: Array = [&"over", 2]
+var _lunge: float = 0.0
 var _seat: int = 0
 ## Breath shown (0 to 1), whether it is enough for a slide, and ticks left of the red flash.
 var stamina_share: float = 1.0
@@ -115,9 +132,11 @@ func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, 
 		_since_hit = -1
 	elif _since_hit < 0:
 		_since_hit = 0
-		_struck_in_air = airborne
+		_reach_for(p, airborne, Vector2((aim.x - p.feet.x) * scale.x, aim.y - p.feet.y))
 	else:
 		_since_hit += 1
+	if _since_hit < 0 or _since_hit >= CONTACT_TICKS:
+		_lunge = _lunge * LUNGE_KEEP if absf(_lunge) > 1.0 else 0.0
 	if p.swing_tick > 0 and not p.hit and p.move in [&"over", &"under"]:
 		_wind = p.move
 	stamina_share = clampf(p.stamina / maxf(params.stamina_max, 1.0), 0.0, 1.0)
@@ -158,13 +177,13 @@ func present(p: BadmintonPlayer, params: BadmintonParams, reaction: StringName, 
 	racket_frame = art.racket(stance, frame)
 	if _since_hit >= 0 and _since_hit < CONTACT_TICKS and p.move != &"serve":
 		# At contact the racket points at the shuttle, whatever the pose's own angle.
-		var reach := Vector2((aim.x - p.feet.x) * scale.x, aim.y - p.feet.y) - hand
+		var reach := Vector2((aim.x - p.feet.x) * scale.x - _lunge, aim.y - p.feet.y) - hand
 		if reach.length() > 4.0:
 			racket_frame = BadmintonArt.direction(reach)
 	racket.region_rect = art.part_region("racket", racket_frame)
 	racket.position = hand - VersusArt.vector(art.part("racket").get("pivot", [0, 0]))
 	from_position = to_position
-	to_position = p.feet + offset
+	to_position = p.feet + offset + Vector2(_lunge * scale.x, 0.0)
 	if not _placed or from_position.distance_to(to_position) > SNAP_DISTANCE:
 		from_position = to_position
 		_placed = true
@@ -207,14 +226,35 @@ func _swing_pose(p: BadmintonPlayer, params: BadmintonParams, airborne: bool) ->
 		if airborne:
 			return [&"smash", 2 if missed else 0]
 		return [&"over", 3 if missed else (0 if p.swing_tick <= params.windup_ticks else 1)]
-	var struck := _since_hit < CONTACT_TICKS
+	if _since_hit < CONTACT_TICKS:
+		return _contact
 	if _wind == &"under":
-		if p.move == &"drop":
-			return [&"net", 0 if struck else 1]
-		return [&"under", 1 if struck else 2]
-	if _struck_in_air and airborne:
-		return [&"smash", 1 if struck else 2]
-	return [&"over", 2 if struck else 3]
+		return [&"net", 1] if p.move == &"drop" or p.move == &"net_shot" else [&"under", 2]
+	return [&"smash", 2] if airborne else [&"over", 3]
+
+
+## The racket meets the shuttle at `at` (from the feet, facing right): settles the pose whose racket comes nearest, and
+## the lunge for what is still missing.
+func _reach_for(p: BadmintonPlayer, airborne: bool, at: Vector2) -> void:
+	var poses: Array = [[&"slide", 1]]
+	if not p.saved:
+		if _wind == &"under":
+			poses = CONTACT_POSES[&"net" if p.move == &"drop" or p.move == &"net_shot" else &"under"]
+		else:
+			poses = CONTACT_POSES[&"air" if airborne else &"over"]
+	var best := INF
+	for pose: Array in poses:
+		var off := absf(at.distance_to(art.anchor(pose[0], "hand", pose[1])) - RACKET_LENGTH)
+		off += 0.0 if pose == poses[0] else POSE_CHANGE
+		if off < best:
+			best = off
+			_contact = pose
+	var hand := art.anchor(_contact[0], "hand", _contact[1])
+	var length := RACKET_LENGTH + STRINGS
+	var drop := at.y - hand.y
+	# What the shuttle is beyond the racket's length, level with it.
+	var gap := absf(at.x - hand.x) - sqrt(maxf(length * length - drop * drop, 0.0))
+	_lunge = clampf(gap, 0.0, LUNGE_SLIDE if p.saved else LUNGE_MAX) * signf(at.x - hand.x)
 
 
 func _jump_frame(p: BadmintonPlayer) -> int:
