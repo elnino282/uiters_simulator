@@ -567,7 +567,9 @@ The nine benches flank the north-east walkway mouth along the circular paving ed
 other. Buildings are split into a base layer under the player and Y-sorted upper slices (PD-024…PD-030). Walk-under
 roofs sit at `z_index = 1` and fade through `CanopyFade` (PD-027). `BuildingOcclusionController`
 (`scripts/world/building_occlusion_controller.gd`) opens a dithered pixel window in building uppers that cover the
-player, and `PlayerSilhouette` draws a rim over occluders (PD-073). Tòa B uses the same local per-player dithered window (`outer_radii`) whenever an opaque upper block covers the player, keeping the surrounding roof opaque instead of opening the whole courtyard. Fences use `fence_row.tscn`, `FenceRun` and their
+player, and `PlayerSilhouette` draws a rim over occluders (PD-073). It tests the opaque pixels of a sprite's picture,
+which it reads back from the GPU the first time the player's body meets that sprite, not for every building when the
+level loads (a slow read-back in a phone's browser, and the picture stays in memory). Tòa B uses the same local per-player dithered window (`outer_radii`) whenever an opaque upper block covers the player, keeping the surrounding roof opaque instead of opening the whole courtyard. Fences use `fence_row.tscn`, `FenceRun` and their
 segment and pillar scenes under `scenes/world/entrance/`.
 
 **Inspection keys.** The three campus scene scripts share `CampusDebugKeys` (`scripts/campus/campus_debug_keys.gd`,

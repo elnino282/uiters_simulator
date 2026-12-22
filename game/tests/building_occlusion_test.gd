@@ -49,6 +49,7 @@ func run_tests() -> void:
 
 func _test_registration_and_materials() -> void:
 	check_eq(controller.building_count(), 7, "All 7 campus buildings are registered")
+	check_eq(controller.read_image_count(), 0, "At the spawn no building picture has been read back from the GPU")
 	for building_path in ["World/ToaB", "World/ToaE", "World/ToaC", "World/ToaD", "World/NhaAn", "World/CafeVoi"]:
 		var node := main.get_node(building_path) as Node2D
 		var base := node.get_node("Base") as Sprite2D
@@ -87,6 +88,7 @@ func _test_no_false_positives() -> void:
 
 
 func _test_behind_toa_e_and_exit() -> void:
+	var read_before := controller.read_image_count()
 	var events := record(controller.occluded_changed)
 	var toa_e_index := _building_index("ToaE")
 	check(toa_e_index >= 0, "ToaE is registered")
@@ -104,6 +106,8 @@ func _test_behind_toa_e_and_exit() -> void:
 	check(is_equal_approx(silhouette.strength(), 1.0),
 			"PlayerSilhouette reaches full strength (got %.3f)" % silhouette.strength())
 
+	var read_behind := controller.read_image_count()
+	check(read_behind > read_before, "Standing behind Tòa E reads its picture (%d before, %d now)" % [read_before, read_behind])
 	player.global_position = TOA_E_IN_FRONT
 	await ticks(FADE_TICKS)
 	check(not controller.is_occluded(), "Walking back in front of Tòa E clears occlusion")
