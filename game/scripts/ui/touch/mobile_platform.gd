@@ -95,18 +95,11 @@ static func trigger_back() -> void:
 	TouchInput.set_action(&"pause", false)
 
 
-## Godot Web supports keyboard input but its display server does not report keyboard height.
+## Godot Web supports keyboard input but its display server does not report keyboard height: the page keeps it
+## (web/shell.html, window.uitersKeyboard, updated by the browser's events), and reading it is one property.
 static func virtual_keyboard_height_px() -> int:
 	if OS.has_feature("web"):
-		var height: Variant = JavaScriptBridge.eval("""
-			(() => {
-				const viewport = window.visualViewport;
-				const field = document.activeElement;
-				if (!viewport || viewport.scale !== 1 || !field || !field.matches('input, textarea')) return 0;
-				const covered = window.innerHeight - viewport.height - viewport.offsetTop;
-				return Math.round(Math.max(0, covered) * window.devicePixelRatio);
-			})()
-		""", true)
+		var height: Variant = JavaScriptBridge.eval("window.uitersKeyboard ? window.uitersKeyboard.height : 0", true)
 		return int(height) if height != null else 0
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		return DisplayServer.virtual_keyboard_get_height()
