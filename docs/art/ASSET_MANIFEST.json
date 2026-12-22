@@ -2608,7 +2608,7 @@
       ],
       "art_status": "approved",
       "review_status": "approved",
-      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames. The headband was recoloured on 2026-12-22 to match its wardrobe icon and char_paperdoll_v04; that recolour waits for the owner's review in the pull request.",
+      "reviewer": "Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames. The headband was recoloured on 2026-12-22 to match its wardrobe icon and char_paperdoll_v04; the owner approved that recolour in chat on 2026-12-22.",
       "rights": "Project-owned original pixel art created specifically for University Pixel Life; 0 third-party image files redistributed.",
       "campus_verified": false,
       "pipeline_status": "approved",

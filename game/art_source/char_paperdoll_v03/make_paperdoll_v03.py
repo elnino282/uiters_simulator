@@ -1783,7 +1783,7 @@ def write_headgear_v02(check: bool) -> list[str]:
 			"Side-view 52x42 headgear & glasses overlays v02 for the 64x96 athlete_v02 rig (Basketball Versus, Head Football, Badminton): drawn on the athlete's own head (lenses round the eyes, hats covering every hair style), the `head` anchor at (28,26). Glasses are drawn under the hair, hats over it; hats follow `head_tilt`. Replaces v01 (frames in the outline colour, lenses 2 px high, hats narrower than the hair).",
 			52, 42, 52, 42, True, paths, ["game/scenes/minigames/basketball/versus.tscn",
 				"game/scenes/minigames/head_football/football_versus.tscn", "game/scenes/minigames/badminton/badminton_versus.tscn"],
-			"Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames. The headband was recoloured on 2026-12-22 to match its wardrobe icon and char_paperdoll_v04; that recolour waits for the owner's review in the pull request.",
+			"Approved in chat by project owner (elnino282, 2026-11-29) after the review sheets (game/art_source/char_paperdoll_v03/review/headgear_v02/, made by game/tests/tools/capture_character_review.gd), the in-game captures and the Figma S1–S8 frames. The headband was recoloured on 2026-12-22 to match its wardrobe icon and char_paperdoll_v04; the owner approved that recolour in chat on 2026-12-22.",
 			"approved",
 		)
 	return paths
