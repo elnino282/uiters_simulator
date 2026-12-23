@@ -106,7 +106,7 @@ static func virtual_keyboard_height_px() -> int:
 	return 0
 
 
-## Converts `DisplayServer.get_display_safe_area()` insets into 640x360 game viewport margins.
+## Converts `DisplayServer.get_display_safe_area()` insets into logical viewport margins.
 ## Returns {left, top, right, bottom} floats clamped >= 0; returns zeros on headless/desktop or empty rect.
 static func safe_area_insets(viewport_size: Vector2, window_size: Vector2i) -> Dictionary:
 	if DisplayServer.get_name() == "headless":
@@ -133,18 +133,17 @@ static func safe_rect_from_edges(window_size: Vector2i, edges: String) -> Rect2i
 static func safe_area_insets_for_rect(viewport_size: Vector2, window_size: Vector2i, safe: Rect2i) -> Dictionary:
 	if window_size.x <= 0 or window_size.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0:
 		return _zero_insets()
-	var scale := minf(float(window_size.x) / maxf(viewport_size.x, 1.0), float(window_size.y) / maxf(viewport_size.y, 1.0))
-	if scale <= 0.0:
-		return _zero_insets()
+	var fit := minf(float(window_size.x) / maxf(viewport_size.x, 1.0), float(window_size.y) / maxf(viewport_size.y, 1.0))
+	var scale := maxf(1.0, floorf(fit))
 	var game_w := viewport_size.x * scale
 	var game_h := viewport_size.y * scale
-	var letterbox_x := (float(window_size.x) - game_w) * 0.5
-	var letterbox_y := (float(window_size.y) - game_h) * 0.5
+	var letterbox_x := roundf((float(window_size.x) - game_w) * 0.5)
+	var letterbox_y := roundf((float(window_size.y) - game_h) * 0.5)
 	return {
 		"left": maxf(0.0, (float(safe.position.x) - letterbox_x) / scale),
 		"top": maxf(0.0, (float(safe.position.y) - letterbox_y) / scale),
-		"right": maxf(0.0, ((float(window_size.x) - letterbox_x) - float(safe.end.x)) / scale),
-		"bottom": maxf(0.0, ((float(window_size.y) - letterbox_y) - float(safe.end.y)) / scale),
+		"right": maxf(0.0, ((letterbox_x + game_w) - float(safe.end.x)) / scale),
+		"bottom": maxf(0.0, ((letterbox_y + game_h) - float(safe.end.y)) / scale),
 	}
 
 

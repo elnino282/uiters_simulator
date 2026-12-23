@@ -630,10 +630,11 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   Discord 16 px bên trái (`UiMenuButton.mark`; con trỏ ▸ nằm bên trái dấu). Trên Web hàng là Bắt đầu · Discord.
 - `scenes/ui/title_screen.tscn`: các nút Bắt đầu / Thoát / Discord; Thoát ẩn trên Web. Toàn màn hình bật ở trang Cài đặt.
   Dòng lý do khóa dưới các nút chỉ hiện khi có nội dung (25/11/2026), nên panel không còn dải giấy trống.
-- Phóng hình (PD-069, sửa 15/12/2026): game luôn phóng vừa khít cửa sổ ở tỉ lệ lớn nhất, kể cả tỉ lệ lẻ. Cửa
-  sổ lệch 16:9 không quá 5% (như cửa sổ trình duyệt dưới thanh công cụ) được phủ kín bằng cách giãn hình nhẹ; lệch
-  nhiều hơn thì giữ khung 16:9 và còn hai dải đen. Ở tỉ lệ lẻ pixel không đều hẳn, chữ vẫn nét. Mọi số đo
-  trong tài liệu này vẫn tính trên 640×360.
+- Phóng hình (PD-069) theo bội số nguyên lớn nhất của 640×360 vừa màn hình, tối thiểu 1×.
+  Khi đi ngoài khuôn viên, camera hiện thêm cảnh đến sát mép theo kích thước chẵn và các nút bám theo mép mới.
+  Ví dụ ở 1366×768, khuôn viên hiện 682×384 ở 2×. Khi vào nhà, mở menu hoặc chơi minigame, khung trở về
+  640×360 ở 2×, căn giữa và chừa viền đen. Mọi người chơi đối kháng thấy cùng một sân.
+  Cần ít nhất 640×360 pixel thiết bị. Nếu thiếu, bản Web nhắc mở rộng cửa sổ hoặc bật toàn màn hình.
 - Đăng xuất (Cài đặt hoặc màn Chọn phòng) quay về màn này.
 
 ### Menu tạm dừng (không còn trong luồng chơi; Esc mở menu sáu tab)

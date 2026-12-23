@@ -11,16 +11,12 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   project root is `game/project.godot`. No autoloads. The one addon is the `godot-sqlite` GDExtension, used by the
   server only (PD-048) and excluded from the Web exports.
 - **Picture.** 640x360 base viewport and a 16 px grid. `project.godot` sets stretch mode `canvas_items`, so dynamic
-  fonts rasterise at the window's own resolution (PD-072), with scale mode `fractional`: the game fills its window at the
-  largest scale that fits, whole or not (PD-069). `WindowFit` (`scripts/main/window_fit.gd`, applied every frame by
-  the splash, the title screen and the shell) sets the aspect: a window within 5 % of 16:9 is covered edge to edge by
-  a slight stretch, one further off keeps 16:9 with bars. `web/shell.html` places the loading screen and Google's
-  button by the same rule (`window.uitersFit`). The shell on a phone or a tablet passes `expand`: a window between
-  4:3 and 22:9 then gets a wider or taller view instead of bars (360 px high and up to 880 wide, or 640 wide and up
-  to 480 high). The walking HUD is anchored to the view's edges; minigames (`MinigameHost/Stage`) and the menu
-  screens stay a 640x360 frame in its middle (`wide_view_test.gd`). Code that places something by view coordinates
-  asks the viewport for its size, never assumes 640x360. Textures default
-  to nearest filtering and 2D transforms snap to pixels.
+  fonts rasterise at the window's own resolution (PD-072). The project uses nearest filtering, 2D transform snapping
+  and integer scaling only (PD-069). `WindowFit` chooses the largest whole multiple of 640x360 that fits, minimum 1x.
+  Only during EXPLORE on `level_campus`, `GameShell` expands the logical viewport to even dimensions at that scale.
+  The camera stays at 1x and HUD anchors follow the viewport. Mode and level changes restore the fixed stage immediately
+  for menus, interiors and all matches. Unused space is letterboxed. The desktop minimum is 640x360. The Web shell
+  requests a larger window below that size and places the loader and Google button in device pixels (`uitersFit`).
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
   on a dedicated server and the standalone playtest scenes
   `scenes/minigames/{head_football,badminton,pool,pingpong}/prototype.tscn`.

@@ -138,7 +138,7 @@ var _waiting_for_card := false
 
 
 func _ready() -> void:
-	WindowFit.apply(get_window(), TouchSettings.is_mobile_platform())
+	WindowFit.apply(get_window())
 	MobilePlatform.configure_back_handling(get_tree())
 	if OS.has_feature("web"):
 		_match_link = MatchLobby.code_from_fragment(WebShare.fragment())
@@ -171,7 +171,9 @@ func _ready() -> void:
 	chat.apply_settings(LocalSettings.new(settings_path))
 	chat_panel.opened.connect(_on_chat_opened)
 	chat_panel.closed.connect(_on_chat_closed)
-	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _refresh_bottom_hud())
+	gameplay.modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void:
+		_fit_view()
+		_refresh_bottom_hud())
 	if quest_hud is QuestHud:
 		(quest_hud as QuestHud).view_changed.connect(_refresh_bottom_hud)
 	gameplay.quest_event.connect(net.report_quest_event)
@@ -334,9 +336,14 @@ func _cover_under_login() -> void:
 	level_host.cover(login_screen.visible, LevelHost.COVER_LOGIN)
 
 
-## The window may be resized at any time and sends nothing when it is (WindowFit).
+## Restore the fixed stage before a minigame lays out its court, even on the mode-change frame.
+func _fit_view() -> void:
+	var campus := is_instance_valid(_facade) and _facade.level_id == &"level_campus"
+	WindowFit.apply(get_window(), campus and gameplay.modes.is_exploring())
+
+
 func _process(delta: float) -> void:
-	WindowFit.apply(get_window(), TouchSettings.is_mobile_platform())
+	_fit_view()
 	if tips != null:
 		tips.advance(delta)
 	# A link waits through login, character creation and onboarding. It then
@@ -359,6 +366,7 @@ func _forget_match_link(code: String) -> void:
 
 func _on_level_loaded(facade: LevelFacade) -> void:
 	_facade = facade
+	_fit_view()
 	if _spawn == Vector2.INF and facade.net_lobby != null and facade.player != null:
 		_spawn = facade.player.global_position
 	# The first swipe of the student card at the gate each day is the day's check-in (G12c); the server decides.

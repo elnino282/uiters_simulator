@@ -123,6 +123,7 @@ body {
 	text-align: center;
 }
 
+#uiters-small,
 #uiters-rotate {
 	display: none;
 	position: fixed;
@@ -187,6 +188,8 @@ body {
 	margin-top: 10px;
 }
 
+#uiters-small[data-small] { display: flex; }
+
 @media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 720px) and (hover: none) {
 	#uiters-rotate {
 		display: flex;
@@ -221,6 +224,7 @@ body {
 
 		<!-- Uiters (G3): Google Identity Services for the login screen (game/scripts/net/google_sign_in_web.gd). -->
 		<div id="uiters-google" style="position: absolute; display: none; z-index: 2;"></div>
+		<div id="uiters-small" role="status">Hãy mở rộng cửa sổ hoặc bật toàn màn hình để chơi. Game cần ít nhất 640 × 360 pixel.</div>
 		<div id="uiters-rotate" role="dialog" aria-live="polite">
 			<div class="card">
 				<svg class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
@@ -241,25 +245,30 @@ body {
 		</div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
 		<script>
+// A fixed court smaller than 1x would either lose a side or require uneven pixels.
+function checkStageSize() {
+	const dpr = window.devicePixelRatio || 1;
+	document.getElementById('uiters-small').toggleAttribute('data-small',
+		Math.round(window.innerWidth * dpr) < 640 || Math.round(window.innerHeight * dpr) < 360);
+}
+window.addEventListener('resize', checkStageSize);
+checkStageSize();
+
 // The loading screen (PD-071). It is the first half of the boot splash (game/scenes/boot/splash.tscn): the same
 // white ground and the same UIT logo at the same place. While the engine downloads, the logo is drawn in blocks that
 // get smaller with the progress (the splash's own block sizes), over a thin progress bar. When the engine has
 // started, the splash is already drawn on the game canvas underneath with the logo whole, so this screen simply goes
 // away and sets window.uitersOpeningDone, which the splash waits for before it asks for the press. Without the logo
 // picture (a build copied without opening/) it is a plain progress screen.
-// Where a baseW x baseH game is drawn in a width x height area (PD-069; the rule of game/scripts/main/window_fit.gd,
-// which web_shell tests compare): the largest fit, whole or not, centred, and an area within STRETCH_TOLERANCE of the
-// game's proportions is covered edge to edge by stretching the picture that little.
+// Match WindowFit in device pixels, including Godot's rounding of odd margins.
 window.uitersFit = function (width, height, baseW, baseH) {
-	const STRETCH_TOLERANCE = 0.05;
-	const ratio = (width / height) / (baseW / baseH);
-	if (Math.abs(ratio - 1) <= STRETCH_TOLERANCE) {
-		return { scaleX: width / baseW, scaleY: height / baseH, left: 0, top: 0 };
-	}
-	const scale = Math.min(width / baseW, height / baseH);
+	const fit = Math.min(width / baseW, height / baseH);
+	const scale = Math.max(1, Math.floor(fit));
+	const w = Math.floor(baseW * scale);
+	const h = Math.floor(baseH * scale);
 	return {
-		scaleX: scale, scaleY: scale,
-		left: Math.floor((width - baseW * scale) / 2), top: Math.floor((height - baseH * scale) / 2),
+		scaleX: w / baseW, scaleY: h / baseH,
+		left: Math.round((width - w) / 2), top: Math.round((height - h) / 2),
 	};
 };
 
@@ -291,15 +300,13 @@ window.uitersOpening = (function () {
 	// The rectangle the game fills, centred.
 	function place() {
 		const ratio = window.devicePixelRatio || 1;
-		const fit = window.uitersFit(window.innerWidth, window.innerHeight, BASE_W, BASE_H);
-		const width = BASE_W * fit.scaleX;
-		const height = BASE_H * fit.scaleY;
-		stage.style.left = fit.left + 'px';
-		stage.style.top = fit.top + 'px';
-		stage.style.width = width + 'px';
-		stage.style.height = height + 'px';
-		view.width = Math.round(width * ratio);
-		view.height = Math.round(height * ratio);
+		const fit = window.uitersFit(Math.round(window.innerWidth * ratio), Math.round(window.innerHeight * ratio), BASE_W, BASE_H);
+		view.width = BASE_W * fit.scaleX;
+		view.height = BASE_H * fit.scaleY;
+		stage.style.left = fit.left / ratio + 'px';
+		stage.style.top = fit.top / ratio + 'px';
+		stage.style.width = view.width / ratio + 'px';
+		stage.style.height = view.height / ratio + 'px';
 		draw();
 	}
 
