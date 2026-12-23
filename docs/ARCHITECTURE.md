@@ -237,7 +237,7 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
   RPCs; its children include `Friends` (`NetFriends`) and `Matches` (`NetMatchLobby`, PD-115). On the client it lives in the campus level (`World/NetLobby`).
 - `NetRoom` (`scenes/net/net_room.tscn`), one child `room_<CODE>` per room: `Players` and its `PlayerSpawner`
   (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`, basketball),
-  `Badminton` and `Pool` (a second and a third `NetMatch`, PD-101 and PD-103: the three games never hear each other)
+  `Football`, `Badminton` and `Pool` (each sport has its own `NetMatch`)
   and `Classroom` (`NetClassroom`). A client holds only the room it joined.
 - `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
   `level_id`, replicated only to members of its room and only when they change (`net_position` too, at most every
@@ -263,7 +263,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
 | `ServerMatchLobbies` | Owns private codes, friend invitations, same-court queues, account holds, table tennis and rematch voting (PD-115). A table waits `HOLD` (10 min); a seated player who hides the tab or drops keeps the seat (`away` in the table's state) and gets it back with the room. A private game never awards Elo. |
-| `ServerCourtPair` | Runs the existing basketball, pool or badminton simulation for two pre-seated players. Sends game traffic to the matching sport node in each recipient's current room. |
+| `ServerCourtPair` | Runs the basketball, football, pool or badminton simulation for two pre-seated players. Sends game traffic to the matching sport node in each recipient's current room. |
 | `ServerMatchHub` | Ticks the registries, enforces exclusive access to courts and accounts and routes room signals, reconnects and departures. |
 | `ServerRatings` | Computes per-game boards and rating changes, then persists both player rows and the match together through `AccountStore.record_match`. |
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
@@ -524,6 +524,14 @@ The server revokes invitations when a friend becomes busy, declines, is blocked 
 guest nor host switches campus rooms. The sport's start message takes control from the shared page. A late start after leaving is ignored.
 The two players can vote for a rematch within 60 seconds. See [NETWORK_DEV.md](NETWORK_DEV.md) §5d.
 
+**Head football (PD-115, PD-123).** `ServerCourtPair` runs `FootballServerMatch` on the server at 60 Hz. The player's
+`NetRoom/Football` channel carries a sequence number, the last server tick seen and a packed pair of round ID and
+button mask. The server rejects stale input and expires held keys after 12 ticks. `FootballSnapshot` sends state
+and contact events every three ticks to the two seats. `FootballMatchClient` predicts its own player, replays up to
+12 unacknowledged masks and interpolates the opponent and ball. Only the server decides goals, time and results.
+A dropped seat freezes the match for up to 30 seconds per drop and 60 seconds total per player. Resuming takes two
+seconds. `FootballStats` counts the same moves and contacts for server matches and local matches against the computer.
+
 **Basketball.** `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
 `MatchClient` predicts the local athlete (run, jump and shot meter, `MatchSim.predict`), interpolates the rest 100 ms
@@ -531,7 +539,8 @@ behind, holds each event until the tick on show, and resends recent Intents (PD-
 lost the keys (focus, menu, stalled link), which is not a release: a held shot comes down. After a stall `ServerMatch`
 drains its Intent queue without losing a press. A match whose two people are both gone is cancelled and not saved; a
 match the database refused is sent with `saved: false` and no Elo.
-Rated matches change Elo independently for `basketball_versus`, `badminton`, `pool` and `pingpong`. The existing
+Rated matches change Elo independently for `basketball_versus`, `football`, `badminton`, `pool` and `pingpong`.
+A draw (`winner == -1`) scores 0.5 for both teams and increments neither wins nor losses. The existing
 `friend_1v1` mode stays on disk. The server sets `rated` from the lobby rules. For the same opponents in the same sport over the last 24 h,
 K halves for each such match (`EloRules.repeat_k`, counted by `AccountStore.rated_meetings` before the match is saved; SEC-L5). In-match chat is the room chat (PD-054).
 
@@ -796,14 +805,14 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
 - **Head football** ([HEAD_FOOTBALL.md](HEAD_FOOTBALL.md), PD-066). `FootballMatch`/`FootballPlayer` (core),
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
-  (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
+  (`FootballScreen`). Results use `football_npc` against the computer and `football` online. `FootballModeMenu` extends the
   shared mode menu with Đá ngay and Thử một cú sút. "Giảm chuyển động (mọi môn)"
   (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball, pool, table tennis) or a
-  shootout round starts, and by the classroom. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
-  not send `NOTIFICATION_APPLICATION_FOCUS_OUT`. The rules against mashing (recovery after a kick, tired hops, the
-  varied serve) and against jams live in the core, so a scripted, a computer and a later remote seat meet the same ones.
+  shootout round starts, and by the classroom. Focus loss (`NOTIFICATION_WM_WINDOW_FOCUS_OUT` on the Web)
+  pauses a local game. Online it releases the controls while the server keeps playing. The rules against mashing (recovery after a kick, tired hops, the
+  varied serve) and against jams live in the core, so a scripted, a computer and a remote seat meet the same ones.
   Tests: `head_football_test`, `football_fair_play_test`, `football_ai_test`, `football_balance_test`,
-  `football_versus_test`, `football_tutorial_test`, `football_touch_test`.
+  `football_versus_test`, `football_tutorial_test`, `football_touch_test`, `football_netcode_test`, `football_online_test`.
 - **Badminton** ([BADMINTON.md](BADMINTON.md), PD-074). `BadmintonMatch`, `BadmintonFlight`, `BadmintonPlayer`,
   `BadmintonAI`; the playtest scene `BadmintonScreen` and its campus subclass `BadmintonVersusScreen` (plus
   `BadmintonTouchHud` on touch screens). `BadmintonFlight` slows the shuttle by quadratic drag. Within a tick

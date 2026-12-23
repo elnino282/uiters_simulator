@@ -370,9 +370,9 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
 
 ### 5d. Shared private games and ranked courts (PD-115)
 
-Use protocol 31 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
-Keep one account in UIT and one in a private campus room. At any of the four sports, open the shared online
-page (Bạn bè 1v1 for table tennis, the bottom button for the other sports), then Tạo phòng. On the other
+Use protocol 32 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
+Keep one account in UIT and one in a private campus room. At any of the five sports, open the shared online
+page (Bạn bè 1v1 for table tennis, Mã, link, xếp hạng for football), then Tạo phòng. On the other
 client use Bạn bè → Nhập mã trận, or accept a friend's invitation. The guest is ready on arrival: start as host.
 Verify that room codes and positions stay unchanged. Drop and reconnect as the same account within 45 seconds
 for pool or 30 seconds for the other sports. Finish, then have both players request a rematch within 60 seconds.
@@ -401,9 +401,15 @@ and each account's rank. Private codes, links and cross-room invitations always 
 `NetLobby/Matches` handles seating, invitations, votes, boards and table-tennis traffic. Table-tennis inputs
 carry round, sequence, simulation tick and packed paddle. Snapshots go out at 20 Hz and on contacts, points,
 drops and countdown completion. The HUD warns at 150 ms or after 12 ticks without a snapshot. The other
-three sports use their existing NetMatch inputs and snapshots, routed only to their two seats for private games.
+four sports use separate NetMatch nodes, routed only to their two seats for private games.
 
-Run `python3 tools/run_godot_suites.py --godot <editor> --only match_lobbies --only pingpong_online --only netcode_test --only net_protocol`.
+For football, also try Đấu tại chỗ in the same room at `loc_football_pitch`. Both seats must be ready.
+Check that the right player can jump, kick and spend a super from touch controls. Pausing locally should keep
+the clock running. Drop either connection and verify that the server freezes both players and the clock, then
+restores the correct seat after login. Compare the final score and per-seat statistics, including a draw.
+Ranked matches use the `football` board. Matches against the computer still report `football_npc`.
+
+Run `python3 tools/run_godot_suites.py --godot <editor> --only match_lobbies --only football_online --only pingpong_online --only netcode_test --only net_protocol`.
 The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks. Check real browser latency separately.
 
 ## 6. Menu and friends on one machine (G10)
@@ -485,7 +491,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 
 ## 10. Bench seats (PD-087)
 
-Run both clients and the local server on protocol 31. An older build must prompt for a reload during the handshake.
+Run both clients and the local server on protocol 32. An older build must prompt for a reload during the handshake.
 
 1. In UIT, walk both players to the same end of a bench in front of Tòa A. Press **E** or tap “Ngồi” together.
    Exactly one player sits. The other receives a notice and can sit at the other end. Chat and check both bubbles.
@@ -558,6 +564,6 @@ Troubleshooting:
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client or the app's credentials | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal). Badge rows are kept; pushes start again after a restart or 60 minutes |
-| The game asks to reload for a new version | An older Web build against protocol 31 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
+| The game asks to reload for a new version | An older Web build against protocol 32 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
 | The page before Discord does not mention badges, and the toast names only the link | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | A link finishes without badges and the log says `"discord_error":"invalid_scope"` | Discord refuses `role_connections.write` in a request with PKCE (`code_challenge`): the badge request must not carry it. Else the `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

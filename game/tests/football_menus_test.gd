@@ -14,7 +14,7 @@ const MODE_TEXT := {
 	"Cards/Npc1v1Card/Rows/Head/Title": "Đấu với máy",
 	"Cards/Npc1v1Card/Rows/Line1": "Máy phản ứng chậm, hay sút hụt",
 	"%Npc1v1": "Đá ngay · máy Dễ",
-	"%Line1": "Sắp có cho bóng đá",
+	"%Line1": VersusModeMenu.OFFLINE_LINE,
 	"%FirstShot": "Thử một cú sút",
 	"Cards/TutorialCard/Row/Line1": "2 chương · 8 bài ngắn",
 }
@@ -111,9 +111,11 @@ func _test_mode_menu() -> void:
 	var menu := await _open("football_mode_menu", false) as FootballModeMenu
 	_check_screen(menu, MODE_TEXT, "Vào trận")
 	_check_backdrop(menu)
+	check((menu.get_node("%Friend1v1") as Button).disabled, "Offline the pitch only offers practice and NPC games")
 	menu.set_online_enabled(true, 3, true)
-	check((menu.get_node("%Friend1v1") as Button).disabled and not (menu.get_node("%Matches") as Control).visible
-			and (menu.get_node("%Line1") as Label).text == "Sắp có cho bóng đá", "Football is not played with people yet, even in a full room")
+	check(not (menu.get_node("%Friend1v1") as Button).disabled and (menu.get_node("%Matches") as Control).visible
+			and (menu.get_node("%Line1") as Label).text == VersusModeMenu.PEOPLE_LINE % 3, "In-room and shared football matches")
+	var matches := record(menu.matches_requested)
 	var chosen := record(menu.mode_chosen)
 	var shot := record(menu.first_shot_chosen)
 	var lessons := record(menu.tutorial_chosen)
@@ -124,6 +126,10 @@ func _test_mode_menu() -> void:
 	_check_screen(menu, {"%Npc1v1": "Đá ngay · máy Khó", "Cards/Npc1v1Card/Rows/Line1": "Phản ứng nhanh, hay đánh đầu, móc bóng"}, "Vào trận at Khó")
 	await _click(menu.get_node("%Npc1v1"))
 	check_eq(chosen, [[&"npc_1v1"]], "Đá ngay is chosen by a click")
+	await _click(menu.get_node("%Friend1v1"))
+	await _click(menu.get_node("%Matches"))
+	check_eq(chosen.back(), [&"friend_1v1"], "At the pitch")
+	check_eq(matches.size(), 1, "By code or ranked")
 	await _click(menu.get_node("%FirstShot"))
 	check(shot.size() == 1 and lessons.is_empty(), "Thử một cú sút is chosen by a click, and is not Học chơi")
 	await _click(menu.get_node("%Tutorial"))

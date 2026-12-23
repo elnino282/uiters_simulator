@@ -599,7 +599,7 @@ func record_match(info: Dictionary, players: Array[Dictionary]) -> int:
 			if info.rated and not is_deleted(int(entry.player_id)) and not _exec("""INSERT INTO ratings (player_id, game, rating, wins, losses, updated_at)
 					VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(player_id, game) DO UPDATE SET rating = excluded.rating,
 					wins = wins + excluded.wins, losses = losses + excluded.losses, updated_at = excluded.updated_at""",
-					[entry.player_id, info.game, entry.rating_after, 1 if entry.won else 0, 0 if entry.won else 1, info.ended_at]):
+					[entry.player_id, info.game, entry.rating_after, 1 if entry.won else 0, 0 if entry.won or info.winner == -1 else 1, info.ended_at]):
 				return false
 		return true)
 	return saved[0] if ok else 0

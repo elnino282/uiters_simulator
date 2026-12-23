@@ -61,7 +61,7 @@
 
 ### Đấu online 1v1 (PD-115)
 
-Bóng bàn, bida, cầu lông và bóng rổ đều có giao hữu và xếp hạng. Tạo trận riêng tại sân hoặc bàn để gửi mã,
+Bóng bàn, bida, cầu lông, bóng rổ và [bóng đá](HEAD_FOOTBALL.md) đều có giao hữu và xếp hạng. Tạo trận riêng tại sân hoặc bàn để gửi mã,
 liên kết Web hoặc lời mời cho bạn ở phòng campus khác. Khách vẫn ở phòng của mình. Giao hữu không đổi Elo.
 Phòng giữ 10 phút kể cả khi một người sang tab khác hay rớt mạng; trong lúc chờ có thể chơi với máy.
 Để tính Elo, cả hai chọn **Xếp hạng** tại cùng sân hoặc bàn trong cùng phòng. Riêng bóng rổ giữ cách đấu

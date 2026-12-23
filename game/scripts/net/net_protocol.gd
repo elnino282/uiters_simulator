@@ -24,7 +24,8 @@ extends RefCounted
 ## 29 shares 1v1 lobbies and per-sport ratings (PD-115).
 ## 30 changes badminton's flight and rules: a client playing ahead by the old ones is wrong about every stroke.
 ## 31 moves Ném bóng's hoop and retunes its throw: the server replays every throw by its own rules.
-const VERSION := 31
+## 32 adds the Football NetMatch to every room. Both endpoints need the new path.
+const VERSION := 32
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
 const RPC_FINGERPRINT := "f3a9283514ac87a9"
 const PREFIX := "upl:"

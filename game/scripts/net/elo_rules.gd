@@ -16,7 +16,7 @@ static func expected(own: float, opponent: float) -> float:
 	return 1.0 / (1.0 + pow(10.0, (opponent - own) / 400.0))
 
 
-## The rating change of a side rated `own` against `opponent` that scored `result` (1 win, 0 loss).
+## The rating change of a side rated `own` against `opponent` that scored `result` (1 win, 0.5 draw, 0 loss).
 static func delta(own: float, opponent: float, result: float, k: int) -> int:
 	return roundi(k * (result - expected(own, opponent)))
 
@@ -28,18 +28,19 @@ static func mean(ratings: Array[int]) -> float:
 	return sum / ratings.size() if not ratings.is_empty() else 0.0
 
 
-## The rating change of every player: `team_a` and `team_b` hold the members' ratings, `winner` is 0 (team_a) or 1,
+## The rating change of every player: `team_a` and `team_b` hold the members' ratings, `winner` is 0 (team_a), 1 or -1 (draw),
 ## `left_a` / `left_b` say which members left. Returns [changes of team_a, changes of team_b]. Teammates get the
 ## same change (the team's mean against the other team's mean); a member who left gets the loser's change.
 static func team_deltas(team_a: Array[int], team_b: Array[int], winner: int, left_a: Array[bool], left_b: Array[bool], k: int) -> Array:
 	var mean_a := mean(team_a)
 	var mean_b := mean(team_b)
+	var points_a := 0.5 if winner == -1 else float(winner == 0)
 	var out_a: Array[int] = []
 	var out_b: Array[int] = []
 	for index in team_a.size():
-		out_a.append(delta(mean_a, mean_b, 1.0 if winner == 0 and not left_a[index] else 0.0, k))
+		out_a.append(delta(mean_a, mean_b, 0.0 if left_a[index] else points_a, k))
 	for index in team_b.size():
-		out_b.append(delta(mean_b, mean_a, 1.0 if winner == 1 and not left_b[index] else 0.0, k))
+		out_b.append(delta(mean_b, mean_a, 0.0 if left_b[index] else 1.0 - points_a, k))
 	return [out_a, out_b]
 
 

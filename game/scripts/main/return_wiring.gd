@@ -25,6 +25,7 @@ const GAMES := {
 	ShootoutRules.GAME_ID: ["Ném bóng · %d điểm", &"shootout"],
 	NpcMatchScoreGame.BASKETBALL: ["Bóng rổ · %d điểm", &"shootout"],
 	NetMatchLobby.BASKETBALL: ["Bóng rổ", &"shootout"],
+	NetMatchLobby.FOOTBALL: ["Bóng đá", &"football"],
 	NpcMatchScoreGame.FOOTBALL: ["Bóng đá · %d bàn", &"football"],
 	BadmintonScoreGame.GAME: ["Cầu lông", &"badminton"],
 	"badminton": ["Cầu lông", &"badminton"],
