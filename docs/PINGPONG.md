@@ -54,7 +54,8 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
    **Sẵn sàng**.
    Trong lúc chờ có thể sang tab khác để gửi link: ghế vẫn giữ, tên tab đổi thành "● … đang chờ bạn · UITERS" khi bạn vào.
    Người kia vắng thì màn chờ ghi rõ và có nút **Chơi với máy trong lúc chờ**; họ quay lại thì ván với máy kết thúc.
-4. Sau 3 giây đếm ngược, mỗi người nhìn từ phía gần bàn. Bảng điểm hiện hai người, quyền giao, thời gian còn lại
+4. Sau 3 giây đếm ngược, mỗi người nhìn từ phía gần bàn. Trên cả hai máy, người ở ghế đầu cầm vợt đỏ,
+   người ở ghế thứ hai cầm vợt xanh dương. Bảng điểm hiện hai người, quyền giao, thời gian còn lại
    và độ trễ xác nhận thao tác ước tính. Khi trễ từ 150 ms hoặc lâu chưa có cập nhật, chỉ báo mạng đổi màu.
    Mỗi lần giao có 15 giây. Quá giờ mất điểm, hai lần giao liên tiếp của cùng người đó quá giờ
    thì thua trận. Mở menu vẫn chạy đồng hồ và trận.
