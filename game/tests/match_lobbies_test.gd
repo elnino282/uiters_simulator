@@ -41,6 +41,7 @@ func run_tests() -> void:
 	server.accounts.add_friend_request(owner, friend, now)
 	server.accounts.accept_friend(owner, friend)
 	await _sport(NetMatchLobby.BASKETBALL, &"loc_basketball_court_1", Vector2(478, -1886), &"", shell.minigames.basketball)
+	await _sport(NetMatchLobby.FOOTBALL, &"loc_football_pitch", Vector2(118, -2268), &"", shell.minigames.football)
 	await _sport(NetMatchLobby.BADMINTON, &"loc_badminton_court_1", Vector2(-2081, -1992), &"", shell.minigames.badminton)
 	shell.level_host.enter(FLOOR, &"stair_3")
 	rival.player.position = (load("res://data/net/shared_levels.tres") as SharedLevels).entry(FLOOR)
@@ -90,6 +91,8 @@ func _court(client: Dictionary, game: String) -> NetMatch:
 	match game:
 		NetMatchLobby.POOL:
 			return client.net.room.pool
+		NetMatchLobby.FOOTBALL:
+			return client.net.room.football
 		NetMatchLobby.BADMINTON:
 			return client.net.room.badminton
 	return client.net.room.match
@@ -163,6 +166,8 @@ func _private(game: String, court: StringName, flow: Variant) -> void:
 	var guest_peer: int = guest.net.api.get_unique_id()
 	var account := server.login.account_of(guest_peer)
 	registry._limit.forget(account)
+	# Each sport is independent. Four invitations in quick succession hit the per-host burst limit.
+	registry._invites.forget(owner)
 	var incoming := record(_wire(guest).received)
 	controller.request(A.INVITE, "", account)
 	check(await _wait(func() -> bool: return not incoming.is_empty()), "Friend invitation")
@@ -171,8 +176,13 @@ func _private(game: String, court: StringName, flow: Variant) -> void:
 	var refusals := record(_court(rival, game).refused)
 	_court(rival, game).open(court, &"friend_1v1")
 	check(await _wait(func() -> bool: return not refusals.is_empty()), "Private court cannot be taken by local lobby")
+	if game == NetMatchLobby.FOOTBALL:
+		_press("Chơi với máy trong lúc chờ")
+		check(flow.screen is FootballVersusScreen and not flow.is_online_match(), "Football warm-up while waiting")
 	_wire(guest).request(A.ACCEPT, t.code)
-	check(await _wait(func() -> bool: return controller.screen.state.names.size() == 2), "Joined from remote room")
+	check(await _wait(func() -> bool: return _state().get("names", []).size() == 2), "Joined from remote room")
+	if game == NetMatchLobby.FOOTBALL:
+		check(not flow.is_open(), "A guest arriving closes the warm-up")
 	var snapshots := record(_court(guest, game).snapshot_received)
 	var starts := record(_court(guest, game).started)
 	var count := server.accounts.match_count()
