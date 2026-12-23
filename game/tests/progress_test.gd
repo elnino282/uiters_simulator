@@ -2,7 +2,7 @@ extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/progress_test.gd
 ## G5, PD-048: the first quest's progress lives on the server. AccountStore schema 2 (progress_json, migrated from a
 ## schema 1 file); GameState progress JSON; ServerProgress replaying reported events (out of order ones change
-## nothing); the card's lanyard and the polo stored in the look and seen by another player mid-session; `away` hiding
+## nothing); the card's lanyard and the explicitly equipped polo seen by another player mid-session; `away` hiding
 ## a player inside an interior; the polo allowed in a saved profile only once owned; logging in again gives the same
 ## step and items; and the shell sending its quest events and taking the server's progress. SEC-M4: a talk or a visit
 ## counts only in the target's level and close to it (ServerProgress.SPOTS, kept equal to the level scenes); a visit
@@ -238,6 +238,8 @@ func _test_server() -> void:
 	check(await _wait_reply(received, 3), "The polo event is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.ACTIVE and _progress(received).step_of(QUEST_ID) == 3, "The server moves on to the piano step")
 	check(_progress(received).items.has(&"item_uit_shirt") and _progress(received).items.has(&"item_freshman_cap"), "with the polo and the cap")
+	check(AvatarLook.from_json(received.back()[1], server.login.catalog).get_id(&"top") == &"tee",
+			"The server grants the polo without changing the saved shirt")
 	# Đi nhanh to the piano from the campus (QuickTravel): the level change, then the visit of the piano's trigger the
 	# player is placed in, before its first position there; the server must judge the visit where the player stands.
 	check(await _enter(a, server, a_id, &"", Vector2(-4, -140)), "A goes out to the campus")
@@ -246,12 +248,13 @@ func _test_server() -> void:
 	net_a.report_quest_event(QuestTracker.VISITED, &"loc_toa_a_piano")
 	check(await _wait_reply(received, 4), "Đi nhanh to the piano: the visit is answered")
 	check(_progress(received).status_of(QUEST_ID) == GameState.QuestStatus.COMPLETED, "The quest is complete on the server")
-	check(await NetTestSupport.wait_until(self, func() -> bool:
-		var node: RemotePlayer = seen_by_b.call()
-		return node != null and node.paperdoll().look.get_id(&"top") == &"uit_polo"), "B sees A in the polo")
+	check((seen_by_b.call() as RemotePlayer).paperdoll().look.get_id(&"top") == &"tee", "B still sees A's original shirt")
 	net_a.save_profile("Minh Khoa", &"major_se", AvatarLook.new().to_json().replace("tee", "uit_polo"))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return saved.size() == 2), "Once owned, the polo may be saved")
 	check(AvatarLook.from_json(saved.back()[2], server.login.catalog).lanyard, "and the lanyard stays with the card")
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		var node: RemotePlayer = seen_by_b.call()
+		return node != null and node.paperdoll().look.get_id(&"top") == &"uit_polo"), "B sees A in the polo after equipping it")
 
 	# Leave and come back: same step, same things.
 	net_a.disconnect_from_server()

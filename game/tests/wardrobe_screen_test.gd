@@ -269,14 +269,20 @@ func _test_shell_offline() -> void:
 	root.add_child(game)
 	await ticks(3)
 	var wardrobe := game.wardrobe_screen
-	for id: StringName in [GameState.STUDENT_CARD, &"item_uit_shirt", &"item_freshman_cap"]:
-		game.gameplay.inventory.give(id)
+	var doll := game.gameplay.player.paperdoll()
+	game.gameplay.inventory.give(GameState.STUDENT_CARD)
+	var original := doll.look.duplicate_look()
+	var gifts := _items(["item_uit_shirt", "item_freshman_cap", "item_faculty_shirt"])
+	for item in gifts:
+		game.gameplay.inventory.give(item.item_id)
 	await ticks(1)
-	check(game.gameplay.player.paperdoll().look.lanyard and game.gameplay.player.paperdoll().look.get_id(&"top") == &"uit_polo", "The card and polo show (G5a)")
-	check_eq(game.gameplay.player.paperdoll().look.get_id(&"accessory"), &"", "The cap is only unlocked")
-	check(game.reward_dialog.visible, "The polo and the cap show in the reward box (ONB-03); Nhận keeps the cap off")
+	check(original.lanyard and doll.look.equals(original), "Only the student card changes the look")
+	check(game.reward_dialog.visible, "The three clothing rewards share one box")
 	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
 	await ticks(1)
+	check(doll.look.equals(original) and not game.reward_dialog.visible, "Nhận closes the box without changing clothes")
+	for item in gifts:
+		check(game.gameplay.inventory.has_item(item.item_id), "Nhận keeps %s in the wardrobe" % item.item_id)
 	await tap_action(&"toggle_bag")
 	check(wardrobe.visible and game.gameplay.modes.current() == ModeController.Mode.MENU, "I opens the wardrobe, holding MENU")
 	check(not game.gameplay.player.controls_enabled and not game.key_hints.visible, "The player stands still and the key hints hide")
@@ -290,6 +296,9 @@ func _test_shell_offline() -> void:
 	await tap_action(&"toggle_bag")
 	check(not wardrobe.visible, "I does nothing during a dialogue")
 	game.gameplay.modes.release(ModeController.Mode.DIALOGUE)
+	game.wardrobe.wear(gifts)
+	check(doll.look.get_id(&"top") == &"uit_polo" and doll.look.get_id(&"accessory") == &"freshman_cap",
+			"Mặc ngay uses the first shirt and the cap even when a second shirt follows")
 	game.queue_free()
 	await ticks(2)
 
@@ -305,6 +314,8 @@ func _test_shell_online() -> void:
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.chat_panel.visible), "and joins UIT")
 	var peer := game.net.api.get_unique_id()
+	var original := game.gameplay.player.paperdoll().look.duplicate_look()
+	original.lanyard = true
 	# The server counts each step only where it happens (SEC-M4): the shell's reports are held back and sent below, its
 	# copy of the player on the server put at each step's place.
 	var held := record(game.gameplay.quest_event)
@@ -344,6 +355,7 @@ func _test_shell_online() -> void:
 	game.gameplay.dialogue.advance()
 	await ticks(2)
 	check(not game.reward_dialog.visible and game.gameplay.modes.is_exploring(), "Năm 1 gear on entering a room comes quietly (no box)")
+	check(game.gameplay.player.paperdoll().look.equals(original), "Online Nhận keeps the original clothes and the lanyard")
 	check(game.game_menu.get_node("%Tabs").get_tab_icon(GameMenu.Tab.WARDROBE) != null, "the menu's Tủ đồ tab has a red dot")
 
 	var other: Dictionary = NetTestSupport.make_client(self, "Other")

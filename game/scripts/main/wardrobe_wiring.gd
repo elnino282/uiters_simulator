@@ -169,11 +169,12 @@ func wear(items: Array[ItemDefinition]) -> void:
 		return
 	var doll := gameplay.player.paperdoll()
 	var look := doll.look.duplicate_look() if avatar_json.is_empty() else AvatarLook.from_json(avatar_json, doll.catalog)
-	for item in items:
-		if item.wearable and not item.avatar_option.is_empty():
-			for kind: StringName in AvatarCatalog.KINDS:
-				if doll.catalog.find(kind, item.avatar_option) != null:
-					look.set_id(kind, item.avatar_option)
+	# When two rewards share a slot, wear the first one shown in the box.
+	for kind: StringName in AvatarCatalog.KINDS:
+		for item in items:
+			if item.wearable and not item.avatar_option.is_empty() and doll.catalog.find(kind, item.avatar_option) != null:
+				look.set_id(kind, item.avatar_option)
+				break
 	var new_json := look.to_json()
 	if new_json == avatar_json:
 		return
@@ -234,15 +235,13 @@ func _on_progress_received(progress_json: String, account_avatar_json: String) -
 		apply_look()
 
 
-## The card brings the lanyard and clothes are worn at once (GDD §2a). Online the server does the same and its look
-## replaces this one; offline this is the only look. Clothes also show in the reward box, with Mặc ngay for the ones
-## (the cap) that are not put on by themselves.
+## The card brings the lanyard. Clothes go to the wardrobe and the reward box offers Mặc ngay (GDD §2a).
 func _on_item_added(item_id: StringName) -> void:
 	if gameplay.player == null:
 		return
 	var doll := gameplay.player.paperdoll()
 	var look := doll.look.duplicate_look() if avatar_json.is_empty() else AvatarLook.from_json(avatar_json, doll.catalog)
-	if look.receive_item(item_id, gameplay.inventory, doll.catalog):
+	if look.receive_item(item_id):
 		avatar_json = look.to_json()
 		apply_look()
 	var item := gameplay.inventory.definition(item_id)

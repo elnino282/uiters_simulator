@@ -10,7 +10,7 @@ extends Node
 ## head; typing holds MENU. The bottom HUD (with the key hints) hides while another overlay holds the controls.
 ## Doors (G5): a level's exits ask LevelHost to enter another level; inside a level without a NetLobby (an interior)
 ## the player is away for the room. Progress (G5, PD-048): quest events go to the server, which answers with the
-## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
+## account's progress and look. The student card adds the lanyard immediately. Clothing waits for the player's choice.
 ## Wardrobe (G5b): I opens Tủ đồ while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
 ## Minigames (G6): a level's minigame entries open their game's flow in MinigameHost through MinigamesWiring (the
