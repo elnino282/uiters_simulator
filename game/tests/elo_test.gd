@@ -25,6 +25,8 @@ func _test_rules() -> void:
 	check(EloRules.delta(1600, 1200, 1.0, 32) < 5 and EloRules.delta(1600, 1200, 0.0, 32) < -25, "A favourite wins little and loses much")
 	var single: Array = EloRules.team_deltas([1300], [1200], 1, [false], [false], 32)
 	check(single[0][0] < 0 and single[1][0] > 0 and single[0][0] == -single[1][0], "In 1v1 the winner gains what the loser loses (%s)" % [single])
+	var draw := EloRules.team_deltas([1400], [1200], -1, [false], [false], 32)
+	check(draw[0][0] < 0 and draw[0][0] == -draw[1][0], "The underdog gains for a draw")
 	var teams: Array = EloRules.team_deltas([1400, 1000], [1200, 1200], 0, [false, false], [false, false], 32)
 	check(teams[0] == [16, 16] and teams[1] == [-16, -16], "2v2 uses the team means: teammates get the same change (%s)" % [teams])
 	var left: Array = EloRules.team_deltas([1200, 1200], [1200, 1200], 0, [false, true], [false, false], 32)
@@ -117,4 +119,11 @@ func _test_store() -> void:
 		{"player_id": chi, "team": 1, "seat": 1, "left": false, "rating_before": 1200, "rating_after": 1200, "won": false}]
 	store.record_match(info.merged({"rated": false, "mode": "online_2v2"}, true), unrated_pair)
 	check(store.rated_meetings(an, chi_only, GAME, 0) == 0, "An unrated match is not a meeting")
+	var tied := ServerRatings.save(store, NetMatchLobby.FOOTBALL, {"winner": -1, "rated": true, "score": [2, 2],
+			"mode": "friend_1v1", "room": "UIT", "court": "loc_football_pitch", "players": [
+			{"account_id": an, "seat": 0, "team": 0, "left": false}, {"account_id": binh, "seat": 1, "team": 1, "left": false}]}, 2000, 2060)
+	check(tied.id > 0, "A football draw is saved")
+	for account: int in [an, binh]:
+		check_eq(store.rating_row(account, NetMatchLobby.FOOTBALL, 1200), {"rating": 1200, "wins": 0, "losses": 0},
+				"A draw between equals changes neither the rating nor the win/loss counts")
 	store.close()

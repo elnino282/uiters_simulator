@@ -10,9 +10,10 @@ enum Action { CREATE, JOIN, INVITE, ROTATE, KICK, READY, START, LEAVE, REMATCH, 
 
 const PP := "pingpong"
 const POOL := "pool"
+const FOOTBALL := "football"
 const BADMINTON := "badminton"
 const BASKETBALL := EloRules.GAME_ID
-const NAMES := {PP: "Bóng bàn", POOL: "Bida", BADMINTON: "Cầu lông", BASKETBALL: "Bóng rổ"}
+const NAMES := {FOOTBALL: "Bóng đá", PP: "Bóng bàn", POOL: "Bida", BADMINTON: "Cầu lông", BASKETBALL: "Bóng rổ"}
 
 
 func request(action: Action, value: String = "", target: int = 0, game: String = PP) -> void:

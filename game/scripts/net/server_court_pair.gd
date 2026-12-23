@@ -9,7 +9,7 @@ var _game: String
 var _rated: bool
 var _lobby: NetLobby
 var _room_of: Callable
-var simulation: Variant  # ServerMatch, PoolServerMatch or BadmintonServerMatch
+var simulation: Variant  # ServerMatch, PoolServerMatch, FootballServerMatch or BadmintonServerMatch
 
 
 func _init(lobby: NetLobby, room_of: Callable, game: String, rated: bool) -> void:
@@ -22,6 +22,13 @@ func _init(lobby: NetLobby, room_of: Callable, game: String, rated: bool) -> voi
 func start(room: String, court: String, peers: Array[int], ids: Array[int], names: Array[String],
 		looks: Array[String], first: int, seed_value: int) -> void:
 	match _game:
+		NetMatchLobby.FOOTBALL:
+			var football := FootballServerMatch.new(seed_value, deliver)
+			simulation = football
+			football.cancelled.connect(_cancel)
+			football.ended.connect(finished.emit)
+			football.start(court, peers, ids, names, looks)
+			return
 		NetMatchLobby.BASKETBALL:
 			var basketball := ServerMatch.new(preload("res://data/minigames/basketball/match.tres"), MODE, room, court, deliver)
 			basketball.rng_seed = seed_value
@@ -54,7 +61,7 @@ func tick() -> void:
 
 func input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array) -> void:
 	match _game:
-		NetMatchLobby.BASKETBALL:
+		NetMatchLobby.BASKETBALL, NetMatchLobby.FOOTBALL:
 			simulation.input(peer, seq, tick_no, packed)
 		NetMatchLobby.BADMINTON:
 			simulation.input(peer, seq, packed, tick_no)
@@ -89,3 +96,5 @@ func deliver(peer: int, kind: StringName, payload: Array) -> void:
 			room.badminton.deliver(peer, kind, payload)
 		NetMatchLobby.POOL:
 			room.pool.deliver(peer, kind, payload)
+		NetMatchLobby.FOOTBALL:
+			room.football.deliver(peer, kind, payload)

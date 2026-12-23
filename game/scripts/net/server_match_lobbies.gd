@@ -9,7 +9,8 @@ extends RefCounted
 signal match_saved(match_id: int, players: Array, reward_game: String)
 
 const A = NetMatchLobby.Action
-const PLACES := {NetMatchLobby.PP: PingpongScoreGame.GAME, NetMatchLobby.POOL: PoolScoreGame.GAME,
+const PLACES := {NetMatchLobby.FOOTBALL: NpcMatchScoreGame.FOOTBALL,
+		NetMatchLobby.PP: PingpongScoreGame.GAME, NetMatchLobby.POOL: PoolScoreGame.GAME,
 		NetMatchLobby.BADMINTON: BadmintonScoreGame.GAME, NetMatchLobby.BASKETBALL: ShootoutRules.GAME_ID}
 const MODE := "friend_1v1"
 const EXPIRED := "Mã trận không còn hiệu lực"

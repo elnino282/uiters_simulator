@@ -48,6 +48,7 @@ const PIANO_BATCH_NOTES := 16
 @onready var badminton: NetMatch = $Badminton
 ## Online pool's RPCs: a third NetMatch (PD-103).
 @onready var pool: NetMatch = $Pool
+@onready var football: NetMatch = $Football
 ## The classroom's RPCs (PD-067).
 @onready var classroom: NetClassroom = $Classroom
 
