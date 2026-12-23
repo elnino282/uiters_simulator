@@ -5,12 +5,34 @@
 > đang chạy; lịch sử các vòng chỉnh nằm trong
 > git, bản cuối trước khi dọn: [HEAD_FOOTBALL_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/HEAD_FOOTBALL_PLAYTEST.md).
 
+## Chơi với người trên campus (PD-115, PD-123)
+
+Đăng nhập, vào phòng và tới biển **Sân bóng đá**. Mở **Chơi bóng đá** bằng phím E hoặc nút tương tác.
+Ở hàng **Chơi với người**, chọn cách vào trận.
+
+- **Đấu tại chỗ** mở trận giao hữu cho hai người ở cùng sân trong cùng phòng campus. Cả hai chọn **Sẵn sàng**, chủ trận bấm **Bắt đầu**.
+- **Mã, link, xếp hạng → Tạo phòng** mở trận giao hữu riêng. Gửi mã, liên kết hoặc lời mời cho bạn ở phòng khác.
+  Khách nhập mã trong **Bạn bè** hoặc nhận lời mời. Chủ trận có thể đá với máy trong lúc chờ. Khi khách vào, trận với máy dừng và chủ trận có thể bấm **Bắt đầu**.
+- Muốn tính Elo, cả hai tới cùng sân trong cùng phòng và chọn **Mã, link, xếp hạng → Xếp hạng**.
+  Hai bên cùng sẵn sàng như khi đấu tại chỗ. Xem thứ hạng bóng đá ở **BXH Elo**.
+
+Cả hai nhìn sân cùng chiều. Nhãn **BẠN** đánh dấu bên mình. Dùng A/D để chạy, W để nhảy, J để sút và I để
+Siêu sút hoặc dùng các nút cảm ứng tương ứng. Mỗi người có một Siêu sút trong 60 giây thi đấu.
+Mở bảng tạm dừng chỉ ngưng điều khiển của mình. **Rời trận** tính thua ngay. Khi mất mạng, trận dừng tối đa
+30 giây mỗi lần, tổng cộng 60 giây mỗi người. Đăng nhập lại đúng tài khoản để giữ bên sân, tỉ số và lượt
+Siêu sút còn lại. Hai bên đếm ngược 2 giây trước khi đá tiếp. Hết hạn mà đối thủ còn ở sân thì người mất mạng thua.
+Nếu cả hai đều quá hạn, trận bị hủy.
+
+Máy chủ lưu trận dưới mã `football`. Giao hữu giữ nguyên Elo. Khi hòa ở trận xếp hạng, mỗi bên được tính 0,5
+trong công thức Elo và số trận thắng, thua giữ nguyên. Muốn chơi tiếp, cả hai chọn **Đấu lại** trong 60 giây.
+Xem [cách thử với hai thiết bị](PLAYTEST.md#chơi-thử-giao-hữu-và-xếp-hạng-của-năm-môn).
+
 ## Chơi trên campus: đấu máy (PD-066)
 
 1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
 2. Tới biển **Sân bóng đá** ở mép sân, phía con đường dọc Tòa C. Khi hiện chữ **Chơi bóng đá**, bấm E.
 3. Trận đầu tiên có từng câu nhắc ngắn (chạy, sút, nhảy) trên sân; làm theo thì câu đó biến mất. Muốn tập trước thì chọn **Thử một cú sút** (xem dưới).
-4. Màn vào trận **Sân bóng đá** giống bóng rổ, mọi thứ trên một trang: chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay** là vào trận; cạnh đó là Chơi với người (Sắp có), **Thử một cú sút** và **Học chơi**. Esc lùi lại một màn.
+4. Màn vào trận **Sân bóng đá** giống bóng rổ, mọi thứ trên một trang: chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay** là vào trận; cạnh đó là **Chơi với người**, **Thử một cú sút** và **Học chơi**. Esc lùi lại một màn.
 5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, J sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
 6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Dưới bảng có một câu khen từ số liệu trận và, khi không thắng, một gợi ý. Chọn **Đấu lại** để chơi tiếp cùng mức, nút giữa để lên mức (khi thắng), thử mức dễ hơn hoặc **Thử một cú sút** (khi thua), hoặc rời sân để về campus.
 

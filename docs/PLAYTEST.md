@@ -288,23 +288,26 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 - Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực
   và khả năng phân biệt sự kiện. Mục tiêu ít nhất hai người chọn bản mới.
 
-## Chơi thử giao hữu và xếp hạng của bốn môn
+## Chơi thử giao hữu và xếp hạng của năm môn
 
-Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 31.
+Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 32.
 Thử từng môn với hai người ở khác phòng campus, sau đó quay về cùng phòng.
 
-1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida và cầu lông chọn **Chơi với bạn bè**.
+1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida, cầu lông và bóng đá chọn **Mã, link, xếp hạng**.
    Bóng rổ chọn **Đối kháng → Chơi với bạn bè**.
 2. Chọn **Tạo phòng**. Thử lần lượt nhập mã từ Bạn bè, mở liên kết khi chưa đăng nhập và nhận thẻ mời.
    Kiểm tra tên môn, tên chủ trận và dòng **Không Elo**. Đổi mã và thử lại mã cũ. Không đổi phòng hoặc vị trí.
 3. Khách vào là đã sẵn sàng, chủ phòng bấm **Bắt đầu**. Thử **Chờ mình chút** ở máy khách: chủ phòng phải chờ. So sánh điểm, lượt chơi và kết quả lưu. Cùng chọn
    **Đấu lại** trong 60 giây. Kiểm tra đổi người phá bida và đổi người giao bóng bàn. Giao hữu không đổi Elo.
 4. Ngắt mạng ở một máy rồi nối lại đúng tài khoản trong 45 giây với bida, 30 giây với môn khác. Phải nhận lại
-   đúng ghế. Bóng rổ có máy chơi thay, bida cho bi lăn hết cú, bóng bàn chơi nốt quả đang đánh rồi dừng chờ, cầu lông dừng chờ.
+   đúng ghế. Bóng rổ có máy chơi thay, bida cho bi lăn hết cú, bóng bàn chơi nốt quả đang đánh rồi dừng chờ, cầu lông và bóng đá dừng chờ.
 5. Vào cùng phòng và cùng sân hoặc bàn. Cả hai chọn **Xếp hạng**, riêng bóng rổ chọn **Đấu tại sân**.
-   Hai tài khoản mới có 1.200 Elo sẽ thành 1.216 và 1.184 sau trận. Kiểm tra hạng ở **BXH Elo** và xác nhận
+   Hai tài khoản mới có 1.200 Elo sẽ thành 1.216 và 1.184 sau trận có thắng thua. Kiểm tra hạng ở **BXH Elo** và xác nhận
    các môn khác giữ nguyên điểm. Đấu lại để kiểm tra mức thay đổi giảm. Thử thêm một trận có người rời sớm.
-6. Trên điện thoại, kiểm tra nhập mã, chép liên kết, cuộn danh sách bạn, nút Quay lại, bảng điểm và vùng khuyết.
+6. Riêng [bóng đá](HEAD_FOOTBALL.md), thử cả **Đấu tại chỗ**. Kiểm tra **BẠN** ở đúng hai phía, dùng Siêu sút trên
+   điện thoại rồi nối lại. Đồng hồ phải đợi 2 giây, lượt Siêu sút đã dùng vẫn hết. Thử một trận xếp hạng hòa
+   giữa hai tài khoản bằng điểm. Cả hai phải thấy **Hòa!** và giữ nguyên Elo.
+7. Trên điện thoại, kiểm tra nhập mã, chép liên kết, cuộn danh sách bạn, nút Quay lại, bảng điểm và vùng khuyết.
    Ghi rõ môn, thiết bị, mạng và thao tác nếu hai máy thấy kết quả khác nhau hoặc nút bị che.
 
 ## Chơi thử bóng bàn

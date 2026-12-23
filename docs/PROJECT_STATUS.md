@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 31); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 32); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -161,8 +161,9 @@ Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn
 
 **Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
 đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
-Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Chưa có đấu online giữa người với người
-(thẻ **Bạn bè 1v1** ghi "Sắp có"); độ khó Vừa và Khó chưa đo lại bằng người thật.
+Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có giao hữu tại sân, mời bạn xuyên phòng,
+xếp hạng, đấu lại và giữ chỗ khi mất mạng. Máy chủ lưu trận `football` và tính Elo riêng, kể cả khi hòa.
+Độ khó Vừa và Khó chưa đo lại bằng người thật.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
@@ -181,7 +182,7 @@ xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thậ
 **Bóng bàn.** Bốn bàn 3D ở Tòa A tầng 2 có đấu máy ba mức (`pingpong_npc`) và online 1v1 (`pingpong`).
 Máy chủ tính điểm, giữ ghế 30 giây mỗi lần rớt mạng (tối đa 60 giây cả trận) và đổi người giao khi đấu lại. Chi tiết ở [PINGPONG.md](PINGPONG.md).
 
-**Đấu online 1v1 (PD-115).** Cả bốn môn có mã trận riêng, liên kết Web, mời bạn xuyên phòng, đấu lại và bảng Elo
+**Đấu online 1v1 (PD-115).** Cả năm môn có mã trận riêng, liên kết Web, mời bạn xuyên phòng, đấu lại và bảng Elo
 riêng. Trận riêng là giao hữu: mã, link và bạn bè để mời nằm chung một màn, link đưa thẳng vào ghế, khách vào là sẵn
 sàng và chủ phòng chỉ bấm Bắt đầu. Phòng và ghế giữ 10 phút kể cả khi một người sang tab khác hay rớt mạng; người kia chơi với máy
 trong lúc chờ. Phòng campus riêng cũng có link `#room=` và giữ 10 phút khi trống vì rớt mạng. Xếp hạng yêu cầu cùng sân hoặc bàn trong cùng phòng, bóng rổ giữ cách tính Elo và
@@ -282,7 +283,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | G8R | Đối kháng làm lại nhìn ngang 1v1 (PD-059) | Xong (PR #74) |
 | G8S | Âm thanh, kiểu cầu thủ, Đang nóng, vật phẩm (PD-060) | S1 xong (PR #75); S2–S4 chưa làm |
 | G8T…T-5 | Lối chơi theo thể loại, thanh lực, khắc chế, Học chơi (PD-061…065) | Xong (PR #75) |
-| HF | UIT Head Football trên campus (PD-066) | Xong (PR #78); PD-066 `Accepted` |
+| HF | [UIT Head Football](HEAD_FOOTBALL.md) trên campus (PD-066, PD-115) | Đã có đấu máy và online 1v1. Còn thử hai thiết bị thật và phát hành cùng máy chủ. |
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
 | NX | Nhà xe theo video của chủ dự án, điểm khám phá thứ 10 | Đã dựng, art đã duyệt; còn đo FPS ở nhà xe lớn trên điện thoại |
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; ba lối vào (cửa chính, torii, cửa phía quán cafe); art đã duyệt |

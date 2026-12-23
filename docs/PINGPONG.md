@@ -200,7 +200,7 @@ nửa.
 
 - Đo bản Web trên điện thoại: FPS, thời gian tick; chưa ai chơi thử bằng tay trên điện thoại.
 - Khung Figma cho menu, HUD và màn kết quả. Hiện dùng khung chung của các môn đối kháng và bảng điểm riêng.
-- Khi phát hành, cần cập nhật máy chủ và bản Web cùng giao thức 31. Giữ nguyên cấu trúc cơ sở dữ liệu.
+- Khi phát hành, cần cập nhật máy chủ và bản Web cùng [phiên bản giao thức](NETWORK_DEV.md#5d-shared-private-games-and-ranked-courts-pd-115). Giữ nguyên cấu trúc cơ sở dữ liệu.
 
 ## 9. Nguồn và giấy phép
 
