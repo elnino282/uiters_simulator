@@ -314,7 +314,7 @@ func _header(width: float, playing: bool, wide: bool) -> void:
 	if playing and not wide:
 		_button("Tháp · Câu %d / 15" % number, Rect2(2, 1, 150, 44), _open.bind("ladder"))
 	else:
-		_text("LUYỆN TẬP · Không lưu" if practice else "UITERS BILLIONAIRE", Rect2(4, 0, 150, 46), &"UiSection", GOLD)
+		_text("UITERS BILLIONAIRE", Rect2(4, 0, 150, 46), &"UiSection", GOLD)
 	_text("%s  •  Câu %02d / 15" % [state.who, number] if number else "Lớp CLC · Tòa C", Rect2(156, 0, width - 316, 46),
 			&"OnlineTitle", PAPER)
 	if playing or (state.phase == "lobby" and not state.queue.is_empty()):
@@ -408,13 +408,16 @@ func _stage(w: float, h: float, wide: bool) -> void:
 	var inner := board.grow(-8)
 	if lobby:
 		var names: Array = state.queue
-		var heading := "Hàng chờ"
+		var heading := "Chinh phục 1.000.000 điểm" if practice else "Hàng chờ"
 		if state.position == 0:
 			heading = "Đến lượt bạn! Bấm Vào ghế nóng"
 		elif not names.is_empty():
 			heading = "Hàng chờ · Đang mời %s" % names[0]
 		_text(heading, Rect2(inner.position, Vector2(inner.size.x, 16)), &"UiSection").name = "QueueTitle"
 		var lines: Array[String] = []
+		if practice:
+			lines.append("Chơi ngoại tuyến cùng NPC · Không lưu điểm")
+			lines.append("Đăng nhập và vào phòng để được xếp hạng.")
 		for i in mini(names.size(), 6):
 			lines.append("%d.  %s%s" % [i + 1, names[i], "  (bạn)" if i == state.position else ""])
 		if names.size() > 6:
@@ -446,7 +449,7 @@ func _stage(w: float, h: float, wide: bool) -> void:
 	_text("%s điểm" % ClassRules.points(int(_last.step)), Rect2(words.position + Vector2(0, 18), Vector2(words.size.x, 34)),
 			&"OnlineHeading")
 	var detail: String = str(_last.reason)
-	if state.mine and not practice:
+	if state.mine:
 		detail += "\n" + ("+%d ĐRL  ·  Kỷ lục %s  ·  Hạng tuần %d" % [_last.drl, ClassRules.dotted(int(_last.best)), _last.week_rank]
 				if _last.get("saved", false) else "Không lưu điểm")
 	var detail_top := 54.0
@@ -456,14 +459,14 @@ func _stage(w: float, h: float, wide: bool) -> void:
 		_text("KỶ LỤC MỚI!", chip, &"OnlineTitle", INK).name = "Record"
 		detail_top = 72.0
 	_text(detail, Rect2(words.position + Vector2(0, detail_top), words.size - Vector2(0, detail_top)), &"OnlineMeta")
-	_button("Xem lại", Rect2(4, h - 50, mid - 6, 46), _open.bind("review"))
+	_button("Xem lại", Rect2(4, h - 50, w - 8 if practice else mid - 6, 46), _open.bind("review"))
 	if not practice:
 		_button("Xếp hạng", Rect2(mid + 2, h - 50, mid - 6, 46), _open.bind("week"))
 
 
 func _queue_button(rect: Rect2) -> void:
 	if state.phase == "lobby" and (state.queue.is_empty() or state.position == 0):
-		_button("Bắt đầu luyện tập" if practice else "Vào ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary", "cl_lock")
+		_button("Vào ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary", "cl_lock")
 	elif state.position >= 0:
 		_button("Rời hàng chờ  ·  #%d" % (state.position + 1), rect, _act.bind(A.UNQUEUE))
 	else:

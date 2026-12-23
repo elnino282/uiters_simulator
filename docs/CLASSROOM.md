@@ -2,15 +2,16 @@
 
 ## 1. Vào lớp
 
-Đến phòng CLC Tòa C, tới gần ghế trống và bấm E. Thầy Đông vừa là giảng viên vừa là MC.
+Đến phòng CLC Tòa C, tới gần ghế trống và chạm **Tương tác** hoặc bấm E. Thầy Đông vừa là giảng viên vừa là MC.
 Bấm **Vào ghế nóng** để chơi hoặc xếp hàng theo thứ tự đăng ký. Mỗi phòng có một người chơi chính.
 Người đứng đầu có 10 giây nhận lượt. Các bạn còn lại được xem và trợ giúp khi có lời mời.
 
 ## 2. Đề và xếp hạng
 
 Mỗi lượt rút một câu ở mỗi bậc khó từ 1 đến 15 và đảo vị trí đáp án. Đề trực tuyến có 225 câu,
-đề luyện tập có 75 câu riêng. Chủ đề gồm UIT, đời sống sinh viên, công nghệ, khoa học, Việt Nam và thế giới.
-Luyện tập dùng cùng luật với NPC và không lưu điểm, ĐRL hay thử thách.
+đề ngoại tuyến có 75 câu riêng. Chủ đề gồm UIT, đời sống sinh viên, công nghệ, khoa học, Việt Nam và thế giới.
+Khi **Xem thử trường**, chạm **Cách chơi** để xem luật rồi **Vào ghế nóng** để chơi đủ 15 câu với ba trợ giúp.
+NPC trả lời thay bạn học. Lượt ngoại tuyến không lưu điểm, ĐRL hay thử thách. Đăng nhập và vào phòng để được xếp hạng.
 
 Bảng xếp hạng tính kỷ lục của từng người. Khi bằng điểm, ưu tiên ít lần trợ giúp hơn, rồi người đạt trước.
 Người dẫn đầu tuần trước với điểm dương nhận danh hiệu **Thủ khoa Ghế nóng**.

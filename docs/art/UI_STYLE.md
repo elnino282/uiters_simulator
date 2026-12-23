@@ -698,6 +698,8 @@ chữ ở mục 5). Mọi nút cao ít nhất 44 px.
   giúp thành một hàng trên bốn ô, thầy hiện bằng chân dung 48×48 và bong bóng cao 20 px.
 - **Sảnh**: bảng "Hàng chờ" có số thứ tự, tiêu đề đổi thành "Đến lượt bạn! Bấm Vào ghế nóng" hoặc "Đang mời <tên>",
   nút chính "Vào ghế nóng" (hoặc Đăng ký / Rời hàng chờ), dưới là Cách chơi, Bảng xếp hạng và Xem lại chia đều hàng.
+  Khi chơi ngoại tuyến, bảng giới thiệu mục tiêu 1.000.000 điểm và báo không lưu điểm thay cho hàng chờ.
+  Ẩn bảng xếp hạng và cho nút "Xem lại" chiếm trọn hàng ở màn kết quả ngoại tuyến.
   **Kết quả**: điểm Bold 22, nhãn "KỶ LỤC MỚI!" nền `#e5ac69` khi có, lý do, ĐRL và hạng tuần, nhân vật của người
   chơi đứng trong bảng.
 - Thẻ phủ (xác nhận Dừng hoặc Rời lớp, Cách chơi, Bảng xếp hạng "Tuần này" / "Mọi lúc", Xem lại, chọn bạn hoặc Hỏi
