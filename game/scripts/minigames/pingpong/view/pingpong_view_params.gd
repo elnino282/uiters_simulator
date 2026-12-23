@@ -17,7 +17,7 @@ extends Resource
 @export_range(0.0, 1.0) var sway_follow: float = 0.08
 
 @export_group("Pixels")
-## Both input modes use the same logical grid as the 2D courts (PD-123).
+## Both input modes use the same logical grid as the 2D courts (PD-124).
 @export_range(1, 4) var pixel_scale_max: int = 1
 @export_range(1, 4) var pixel_scale_touch: int = 1
 ## Rows of the game's grid, and the width of a prop's ink outline in pixels of it (whatever the scale).

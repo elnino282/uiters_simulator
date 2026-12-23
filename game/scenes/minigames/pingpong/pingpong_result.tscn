@@ -55,5 +55,5 @@ visible = false
 [node name="Unrated" parent="Center/Card/Columns/Left"]
 text = "Bóng bàn không tính Elo"
 
-[node name="Leave" parent="Center/Card/Columns/Left/Buttons"]
+[node name="Leave" parent="Center/Card/Buttons"]
 text = "Rời bàn"

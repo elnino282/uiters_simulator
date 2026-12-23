@@ -318,14 +318,20 @@ func _test_shell_offline() -> void:
 	root.add_child(game)
 	await ticks(3)
 	var wardrobe := game.wardrobe_screen
-	for id: StringName in [GameState.STUDENT_CARD, &"item_uit_shirt", &"item_freshman_cap"]:
-		game.gameplay.inventory.give(id)
+	var doll := game.gameplay.player.paperdoll()
+	game.gameplay.inventory.give(GameState.STUDENT_CARD)
+	var original := doll.look.duplicate_look()
+	var gifts := _items(["item_uit_shirt", "item_freshman_cap", "item_faculty_shirt"])
+	for item in gifts:
+		game.gameplay.inventory.give(item.item_id)
 	await ticks(1)
-	check(game.gameplay.player.paperdoll().look.lanyard and game.gameplay.player.paperdoll().look.get_id(&"top") == &"uit_polo", "The card and polo show (G5a)")
-	check_eq(game.gameplay.player.paperdoll().look.get_id(&"accessory"), &"", "The cap is only unlocked")
-	check(game.reward_dialog.visible, "The polo and the cap show in the reward box (ONB-03); Nhận keeps the cap off")
+	check(original.lanyard and doll.look.equals(original), "Only the student card changes the look")
+	check(game.reward_dialog.visible, "The three clothing rewards share one box")
 	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
 	await ticks(1)
+	check(doll.look.equals(original) and not game.reward_dialog.visible, "Nhận closes the box without changing clothes")
+	for item in gifts:
+		check(game.gameplay.inventory.has_item(item.item_id), "Nhận keeps %s in the wardrobe" % item.item_id)
 	await tap_action(&"toggle_bag")
 	check(wardrobe.visible and game.gameplay.modes.current() == ModeController.Mode.MENU, "I opens the wardrobe, holding MENU")
 	check(not game.gameplay.player.controls_enabled and not game.key_hints.visible, "The player stands still and the key hints hide")
@@ -339,21 +345,40 @@ func _test_shell_offline() -> void:
 	await tap_action(&"toggle_bag")
 	check(not wardrobe.visible, "I does nothing during a dialogue")
 	game.gameplay.modes.release(ModeController.Mode.DIALOGUE)
+	# More clothes arrived together than fit in one row. The backpack is owned but not shown.
+	gifts.append_array(_items(["item_uit_helmet", "item_uit_backpack_red"]))
+	for item in gifts:
+		game.gameplay.inventory.take(item.item_id)
+		game.gameplay.inventory.give(item.item_id)
+	await ticks(1)
+	check(game.reward_dialog.find_child("Item_item_uit_backpack_red", true, false) == null, "The backpack is outside the row")
+	(game.reward_dialog.find_child("WearNow", true, false) as Button).pressed.emit()
+	check(doll.look.get_id(&"top") == &"uit_polo" and doll.look.get_id(&"accessory") == &"freshman_cap",
+			"Mặc ngay uses the first shirt and the cap even when a second shirt follows")
+	check(doll.look.get_id(&"bag").is_empty(), "Mặc ngay leaves the hidden backpack in the wardrobe")
 	game.queue_free()
 	await ticks(2)
 
 
-func _test_shell_online() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
-	var server := NetTestSupport.start_server(self)
+func _join_uit(server: NetServer) -> GameShell:
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
+	game.logout_scene = ""
 	game.settings_path = TEST_SETTINGS
 	game.net.server_url = NetTestSupport.url(server)
 	root.add_child(game)
 	check(await NetTestSupport.login_shell(self, game, "Thanh Tam"), "The shell logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.chat_panel.visible), "and joins UIT")
+	return game
+
+
+func _test_shell_online() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var server := NetTestSupport.start_server(self)
+	var game := await _join_uit(server)
 	var peer := game.net.api.get_unique_id()
+	var original := game.gameplay.player.paperdoll().look.duplicate_look()
+	original.lanyard = true
 	# The server counts each step only where it happens (SEC-M4): the shell's reports are held back and sent below, its
 	# copy of the player on the server put at each step's place.
 	var held := record(game.gameplay.quest_event)
@@ -389,11 +414,25 @@ func _test_shell_online() -> void:
 	(game.reward_dialog.find_child("Accept", true, false) as Button).pressed.emit()
 	# Huy's first play offer follows the box; Để sau leaves the player where it stands.
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.gameplay.dialogue.is_active()), "Huy's play offer follows the box")
-	game.gameplay.dialogue.choose(2)
+	game.gameplay.dialogue.choose(game.gameplay.dialogue.current_choices().size() - 1)
 	game.gameplay.dialogue.advance()
 	await ticks(2)
 	check(not game.reward_dialog.visible and game.gameplay.modes.is_exploring(), "Năm 1 gear on entering a room comes quietly (no box)")
+	check(game.gameplay.player.paperdoll().look.equals(original), "Online Nhận keeps the original clothes and the lanyard")
 	check(game.game_menu.get_node("%Tabs").get_tab_icon(GameMenu.Tab.WARDROBE) != null, "the menu's Tủ đồ tab has a red dot")
+
+	await game.online.logout()
+	game.queue_free()
+	await ticks(2)
+	game = await _join_uit(server)
+	peer = game.net.api.get_unique_id()
+	var doll := game.gameplay.player.paperdoll()
+	check(game.gameplay.inventory.has_item(&"item_uit_shirt") and game.gameplay.inventory.has_item(&"item_uit_backpack_red"),
+			"Logging back in restores the polo and backpack in the wardrobe")
+	check(doll.look.equals(original) and doll.layer_texture(&"bag") == null, "Nhận leaves the backpack off across logins")
+	# The daily challenges briefly cover the room panel when returning after the quest.
+	check(await NetTestSupport.wait_until(self, func() -> bool:
+		return not game.daily.challenges.is_empty() and game.room_panel.visible), "The room panel returns after the daily card")
 
 	var other: Dictionary = NetTestSupport.make_client(self, "Other")
 	var other_net := other.net as NetClient

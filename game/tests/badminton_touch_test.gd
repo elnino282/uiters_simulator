@@ -224,6 +224,20 @@ func _test_touch_hud_and_gameplay() -> void:
 	await ticks(1)
 
 
+func _check_mode_layout(menu: VersusModeMenu) -> void:
+	var npc := (menu.get_node("Cards/Npc1v1Card") as Control).get_global_rect()
+	var friend := (menu.get_node("Cards/Friend1v1Card") as Control).get_global_rect()
+	var guide := (menu.get_node("Cards/TutorialCard") as Control).get_global_rect()
+	check(npc.position.x == friend.position.x and npc.size.x == friend.size.x and npc.end.y < friend.position.y,
+			"The computer and online rows align with a gap")
+	check(guide.position.x == npc.position.x and guide.size.x == npc.size.x and guide.position.y > friend.end.y
+			and guide.get_center().x == 320.0 and guide.end.y <= 360.0, "The practice row is centered below both match rows")
+	var practice := (menu.get_node("%Drill") as Control).get_global_rect()
+	var read := (menu.get_node("%Tutorial") as Control).get_global_rect()
+	check(practice.size == read.size and practice.position.y == read.position.y and practice.end.x < read.position.x,
+			"Practice and instructions have equal, separate targets")
+
+
 func _test_drill_touch() -> void:
 	var local := LocalSettings.new(TEST_SETTINGS)
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
@@ -231,6 +245,7 @@ func _test_drill_touch() -> void:
 	menu.set_touch_enabled(true)
 	root.add_child(menu)
 	await ticks(2)
+	_check_mode_layout(menu)
 	var drill_btn := menu.get_node("%Drill") as Button
 	for btn_path: String in ["%Npc1v1", "%Friend1v1", "%Drill", "%Tutorial"]:
 		var btn := menu.get_node(btn_path) as Button
@@ -243,8 +258,17 @@ func _test_drill_touch() -> void:
 		Input.parse_input_event(tap)
 		await ticks(2)
 	check_eq(drill_picks.size(), 1, "Tapping bottom edge of Tập trả cầu emits drill_chosen")
+	menu.set_online_enabled(true, 1, true)
+	await ticks(2)
+	_check_mode_layout(menu)
+	var matches := (menu.get_node("%Matches") as Control).get_global_rect()
+	var here := (menu.get_node("%Friend1v1") as Control).get_global_rect()
+	var row := (menu.get_node("Cards/Friend1v1Card") as Control).get_global_rect()
+	check(row.encloses(matches) and matches.position.x > here.end.x and matches.position.y == here.position.y
+			and matches.size.y >= 44.0, "Online actions fit side by side in the touch row")
 	menu.set_touch_enabled(false)
 	await ticks(1)
+	_check_mode_layout(menu)
 	check_eq(drill_btn.size.y, 33.0, "VersusModeMenu restores 33 px Drill button when touch is OFF")
 	menu.queue_free()
 	await ticks(1)

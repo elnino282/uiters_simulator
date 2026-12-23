@@ -162,7 +162,7 @@ Hai cột (số đo: [art/UI_STYLE.md](art/UI_STYLE.md), "Trang Tủ đồ"):
 | Mũ | Mũ tân SV, mũ bảo hiểm, mũ cử nhân, mũ Noel…; bỏ trống được |
 | Áo | Luôn có 1 áo. **Áo cử nhân là đồ cả bộ**, che áo + quần |
 | Quần | Luôn có |
-| Balo | Bỏ trống được |
+| Balo | Đăng nhập lại giữ nguyên balo đã chọn hoặc để trống nếu chưa đeo hay đã tháo. Nhận áo UIT không tự đeo balo. |
 | Cầm tay | 1 món mỗi lúc: ổ cắm, khóa luận, bằng… (lớp paperdoll mới) |
 | Thẻ | Dây luôn đeo; chọn thẻ SV hoặc thẻ thực tập |
 | Danh hiệu | 1 danh hiệu hoặc "Tự động" |
@@ -176,6 +176,7 @@ Hai cột (số đo: [art/UI_STYLE.md](art/UI_STYLE.md), "Trang Tủ đồ"):
 | Chưa mở khóa | Bóng xám + ổ khóa + điều kiện ("Năm 3", "Tốt nghiệp", "Sự kiện") |
 | Đồ sự kiện | Nhãn "Giới hạn" |
 
+- Trong hộp quà, **Mặc ngay** chỉ áp dụng cho các món hiển thị (tối đa 4 món). Các món còn lại vẫn vào Tủ đồ.
 - Phím: Q/E đổi mục, mũi tên chọn ô, Enter mặc/cởi. Cảm ứng: chạm.
 - Màu da: **không đổi** sau khi tạo nhân vật.
 - Lưu bộ đồ phối sẵn: **để sau**.
@@ -264,7 +265,9 @@ Các món dưới đây đã vẽ bằng code trong G12 (`make_paperdoll.py` và
    Khoá 2026; ĐRL, 9 mốc, ô Hôm nay. Bấm ô Hôm nay: bảng cách nhận ĐRL, "Quay lại" về thẻ.
 3. Chơi một trận bóng rổ với máy: "+2 ĐRL · minigame" (thắng hoặc kỷ lục: +3). Chơi tiếp tới khi hết cộng (20/ngày).
 4. Ra cổng, tới gần bốt gác khi đã có thẻ (tự quẹt): "+3 ĐRL · điểm danh", thêm một dấu ✓ trên thẻ điểm danh.
-5. Tủ đồ: mặc balo UIT, mũ bảo hiểm, đổi thẻ; đóng menu: client kia thấy đồ mới. Di chuột vào người chơi kia: thẻ thu nhỏ, Kết bạn.
+5. Để trống ô Balo, nhận áo UIT ở tòa A rồi đăng xuất và đăng nhập lại. Balo UIT vẫn có trong Tủ đồ, nhân vật không đeo balo.
+   Đeo balo, đóng Tủ đồ rồi đăng nhập lại để kiểm tra đúng màu đã chọn. Tháo balo và lặp lại để kiểm tra ô trống.
+   Thử thêm mũ bảo hiểm và đổi thẻ. Sau khi đóng menu, người chơi kia thấy đồ mới. Di chuột vào người chơi kia để xem thẻ thu nhỏ và nút Kết bạn.
 6. Với `--event-now=xmas_2026`: cây thông ở Sân cờ và sảnh tòa A, thử thách thứ 3 là thử thách Giáng sinh, xong thì có mũ Noel. Chi tiết mũ Noel trong Tủ đồ ghi "Quay lại mỗi tháng 12".
 - **Logo trên thẻ SV** dùng `ui_logo_uit_mark_v02` đã có trong repo.
 - **Game đang chạy thật** trên VPS. Deploy một bản có đổi schema (như migration 4 → 5 của G12) phải sao lưu DB trên VPS trước (xem [DEPLOYMENT.md](DEPLOYMENT.md)).

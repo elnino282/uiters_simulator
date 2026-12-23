@@ -17,7 +17,7 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   The camera stays at 1x and HUD anchors follow the viewport. Mode and level changes restore the fixed stage immediately
   for menus, interiors and all matches. Unused space is letterboxed. The desktop minimum is 640x360. The Web shell
   requests a larger window below that size and places the loader and Google button in device pixels (`uitersFit`).
-- **World rendering (PD-123).** Above 1x, PixelSurface routes the level or 2D court canvas item to a separate
+- **World rendering (PD-124).** Above 1x, PixelSurface routes the level or 2D court canvas item to a separate
   logical-size SubViewport using RenderingServer. The nearest-filtered picture replaces only that draw subtree.
   LevelHost keeps the level under its original parent, preserving simulation, input and RPC paths. The buffer copies
   the window camera before drawing. Covered scenes and 1x windows bypass the pass. OverheadLabels stays on the
@@ -107,7 +107,7 @@ online, so nothing pauses the tree.
 **Levels.** A level is a hand-owned scene with a `LevelFacade` child (`scripts/world/level_facade.gd`) at its root.
 The facade is the only thing the shell reads: `level_id`, `player`, `detector`, `hint_sensor`, `locations`, `npcs`,
 `gate`, `campus_map`, `net_lobby`, `presence`, `bench_seats`, `readable_signs`, `news_boards`, `spawns` (`Marker2D` children named by spawn ID),
-`exits`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd`, `projector`, `lesson_sign` and `decorations`.
+`exits`, `corner_exit`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd`, `projector`, `lesson_sign` and `decorations`.
 Optional entries stay empty. `LevelHost.level_loaded(facade)` tells the shell; `GameShell._on_level_loaded` connects doors, minigame
 entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` rebinds the simulation. `LevelLinks`
 (`scripts/gameplay/level_links.gd`) records every connection to the bound level so the next bind undoes them first.
@@ -118,7 +118,7 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 | `level_toa_a` | `scenes/levels/toa_a/toa_a_f1.tscn` | Tòa A tầng 1 (PD-092): shared; the whole floor after the owner's walk videos (`CAMPUS_REFERENCE.md`, Tòa A floor 1): the granite steps (`entrance`, `ExitDoor` = `exits[0]`, back to the plaza), the main lobby with the reception, An, Huy and the card desk (`back_door`, `BackDoor` to `ToaABackDoor` behind Tòa A), the piano at the A116/A118 wood box, the corridors and halls, stairs 1 and 3 up to floor 2 (`Stair3`, `Stair1` = `exits[2]`, `exits[3]`, spawns `stair_3`, `stair_1` for the way down), stair 2 closed, readable signs; the camera follows the player |
 | `level_toa_a_f2` | `scenes/levels/toa_a/toa_a_f2.tscn` | Tòa A tầng 2 (PD-093): shared; the floor after the owner's walk video (`CAMPUS_REFERENCE.md`, Tòa A floor 2): stairs 3 and 1 down to floor 1 (`Stair3Down` = `exits[0]`, `Stair1Down`, spawns `stair_3`, `stair_1`), the double-height game hall with the four billiard tables (each a `MinigameEntry` of the pool minigame, PD-102) and the table-tennis tables (`MinigameEntry`, PD-104), foosball tables (`InspectableSpot`s), the mezzanine slab that fades over the player (`CanopyFade`), the study halls, the balcony, closed flights to floor 3; the camera follows the player |
 | `level_toa_c_classroom` | `scenes/levels/toa_c_classroom.tscn` | shared interior with 36 seats (the classroom); its doors lead to the T1 lobby |
-| `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the main entrance (`entrance`, `exits[0]`) and the torii (`torii`), both back to the campus, the CLC door, both corridors, stairs A, B and C up to T2, tower C's street door (`street_c`) to the campus; the camera follows the player |
+| `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the main entrance (`entrance`, `exits[0]`) and the torii (`torii`), both back to the campus, the CLC door, both corridors, stairs A, B and C up to T2, street doors to the café side (`street_c`) and Tòa E side (`street_b`); the camera follows the player |
 | `level_toa_c_f2` | `scenes/levels/toa_c/toa_c_f2.tscn` | Tòa C tầng 2 (PD-090): shared; the gallery around the atrium, both corridors, stairs A, B and C down to T1 and up to T3; entry at stair A |
 | `level_toa_c_f3` | `scenes/levels/toa_c/toa_c_f3.tscn` | Tòa C tầng 3 (PD-090): shared; the loggia and gallery around the atrium, both corridors, stairs A, B and C down to T2; entry at stair A |
 | `level_toa_b_g` | `scenes/levels/toa_b/toa_b_g.tscn` | Tòa B tầng G (PD-091): shared; the open ground-floor car park after the owner's walk videos: the curved core in five flat faces (`Walls/Core1..5`) with lift lobbies, stairs, WCs and fire cabinets, the yellow walkway, columns, parked cars and the guard `npc_toa_b_guard` at a desk on the floor (order and what is filmed: `CAMPUS_REFERENCE.md`, Tòa B interior floors), only two campus exits down the ramps of the open south edge (`ExitCampusFront` east at `ToaBFrontDoor`, `ExitCampusBack` west at `ToaBBackDoor`); camera follows player |
@@ -239,7 +239,7 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
   RPCs; its children include `Friends` (`NetFriends`) and `Matches` (`NetMatchLobby`, PD-115). On the client it lives in the campus level (`World/NetLobby`).
 - `NetRoom` (`scenes/net/net_room.tscn`), one child `room_<CODE>` per room: `Players` and its `PlayerSpawner`
   (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`, basketball),
-  `Badminton` and `Pool` (a second and a third `NetMatch`, PD-101 and PD-103: the three games never hear each other)
+  `Football`, `Badminton` and `Pool` (each sport has its own `NetMatch`)
   and `Classroom` (`NetClassroom`). A client holds only the room it joined.
 - `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
   `level_id`, replicated only to members of its room and only when they change (`net_position` too, at most every
@@ -265,7 +265,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerBadmintonMatches` | online badminton lobbies and matches (PD-101), one `BadmintonServerMatch` per badminton court, ticked on `physics_frame`, over the room's `Badminton` node; saves each match as game `badminton`, unrated; opening a lobby of one game leaves the other's |
 | `ServerPoolMatches` | online pool lobbies and matches (PD-103), one `PoolServerMatch` per pool table, over the room's `Pool` node; saves each match as game `pool`, unrated; a player whose connection ends keeps its seat for 45 s and gets it back when its room is ready again (`member_ready`); two accounts that play again at a table take turns to break |
 | `ServerMatchLobbies` | Owns private codes, friend invitations, same-court queues, account holds, table tennis and rematch voting (PD-115). A table waits `HOLD` (10 min); a seated player who hides the tab or drops keeps the seat (`away` in the table's state) and gets it back with the room. A private game never awards Elo. |
-| `ServerCourtPair` | Runs the existing basketball, pool or badminton simulation for two pre-seated players. Sends game traffic to the matching sport node in each recipient's current room. |
+| `ServerCourtPair` | Runs the basketball, football, pool or badminton simulation for two pre-seated players. Sends game traffic to the matching sport node in each recipient's current room. |
 | `ServerMatchHub` | Ticks the registries, enforces exclusive access to courts and accounts and routes room signals, reconnects and departures. |
 | `ServerRatings` | Computes per-game boards and rating changes, then persists both player rows and the match together through `AccountStore.record_match`. |
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
@@ -526,6 +526,14 @@ The server revokes invitations when a friend becomes busy, declines, is blocked 
 guest nor host switches campus rooms. The sport's start message takes control from the shared page. A late start after leaving is ignored.
 The two players can vote for a rematch within 60 seconds. See [NETWORK_DEV.md](NETWORK_DEV.md) §5d.
 
+**Head football (PD-115, PD-123).** `ServerCourtPair` runs `FootballServerMatch` on the server at 60 Hz. The player's
+`NetRoom/Football` channel carries a sequence number, the last server tick seen and a packed pair of round ID and
+button mask. The server rejects stale input and expires held keys after 12 ticks. `FootballSnapshot` sends state
+and contact events every three ticks to the two seats. `FootballMatchClient` predicts its own player, replays up to
+12 unacknowledged masks and interpolates the opponent and ball. Only the server decides goals, time and results.
+A dropped seat freezes the match for up to 30 seconds per drop and 60 seconds total per player. Resuming takes two
+seconds. `FootballStats` counts the same moves and contacts for server matches and local matches against the computer.
+
 **Basketball.** `ServerMatch` (`scripts/minigames/basketball/net/`) runs
 `MatchSim` at 60 Hz, sends a snapshot every 3 ticks (20 Hz) and keeps a dropped seat for 30 s (`REJOIN_TICKS`).
 `MatchClient` predicts the local athlete (run, jump and shot meter, `MatchSim.predict`), interpolates the rest 100 ms
@@ -533,7 +541,8 @@ behind, holds each event until the tick on show, and resends recent Intents (PD-
 lost the keys (focus, menu, stalled link), which is not a release: a held shot comes down. After a stall `ServerMatch`
 drains its Intent queue without losing a press. A match whose two people are both gone is cancelled and not saved; a
 match the database refused is sent with `saved: false` and no Elo.
-Rated matches change Elo independently for `basketball_versus`, `badminton`, `pool` and `pingpong`. The existing
+Rated matches change Elo independently for `basketball_versus`, `football`, `badminton`, `pool` and `pingpong`.
+A draw (`winner == -1`) scores 0.5 for both teams and increments neither wins nor losses. The existing
 `friend_1v1` mode stays on disk. The server sets `rated` from the lobby rules. For the same opponents in the same sport over the last 24 h,
 K halves for each such match (`EloRules.repeat_k`, counted by `AccountStore.rated_meetings` before the match is saved; SEC-L5). In-match chat is the room chat (PD-054).
 
@@ -562,7 +571,7 @@ from `tools/build_uit_campus.py`. The layout workflow is in `docs/campus/LAYOUT_
 **Campus level.** `scenes/main/main.tscn` inherits `CampusPixelArt.tscn` (root script `campus_pixel_art.gd`) and adds
 only hand-owned level content: the building art sets `ToaA`, `ToaB`, `ToaE`, `ToaC`, `LinkCE`, `ToaD`, `NhaAn`, `CafeVoi`,
 `GateFrontage`, `GateBArtSet`, `ToaAForecourt`, `Boundary` and `Landscape`; ground overlays (`CampusGroundV02`,
-boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court markings, `GateStreet`); `Locations`, `NPCs`, `GateA` (checkpoint and stone sign); `NetLobby`; the doors `ToaADoor`, `ToaABackDoor` (PD-092), `ToaCClassroomDoor`, `ToaCCafeDoor`, `ToaCBackDoor`, `ToaBFrontDoor` and `ToaBBackDoor` (both `O`/click, PD-091); `BasketballCourts`, `BadmintonCourts` and `FootballPitch` (minigame entries);
+boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court markings, `GateStreet`); `Locations`, `NPCs`, `GateA` (checkpoint and stone sign); `NetLobby`; the doors `ToaADoor`, `ToaABackDoor` (PD-092), `ToaCClassroomDoor`, `ToaCCafeDoor`, `ToaCBackDoor`, `ToaCTowerBDoor`, `ToaBFrontDoor` and `ToaBBackDoor` (both `O`/click, PD-091); `BasketballCourts`, `BadmintonCourts` and `FootballPitch` (minigame entries);
 `Spawns`; `LevelFacade`; and `BuildingOcclusion`. The campus map (`CampusPixelMap`, `HUD/CampusMap`) and the
 inspection `Camera2D` come from the generated scene. No gameplay HUD lives in the level: it is in the shell.
 
@@ -710,12 +719,14 @@ chapters are kept in `LocalSettings`.
 pool inherit `versus_mode_menu.tscn`, `versus_how_to.tscn` and `versus_result.tscn`
 (their own `football_*`/`badminton_*`/`pool_*` scenes add a pitch, court or table view; badminton and pool also inherit
 `versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Vào trận (level, play
-now, play with people, learn, on one page) → match → result (Đấu lại / Rời sân, Rời bàn for pool). `MatchEntry`
+now, play with people, learn, on one page) → match → result (Đấu lại / Rời sân, Rời bàn for pool and table tennis). `MatchEntry`
 (`scripts/minigames/shared/`) remembers the last level and the stars held at each in `LocalSettings`, and gives a first
 match its `MatchCoach`: one short line at a time, gone when the player did what it says. After a match against the
 computer `MatchEntry.offer_next` puts `MatchAdvice`'s line under the table (one praise from a statistic that is not
 zero, one tip unless the match was won; fixed rules per game, PX-03) and a third button (PX-20): the next level after a
 win, an easier one after a loss, the game's practice after a loss at Dễ. Online results have neither.
+Table tennis also inherits `versus_result.tscn`. The bottom row spans the statistics and optional Elo columns.
+Đấu lại sits at the bottom left and Rời sân at the bottom right (Rời bàn for pool and table tennis).
 **Short practices (PX-39).** `PingpongDrillScreen` (a `PingpongScreen` whose feeder serves through `PingpongMatch.feed`)
 and `PoolLesson` (a node on the practice `PoolScreen` that places the balls and listens to the match's events) show their
 lines with `MatchCoach`; neither opens a round. `MatchEntry.is_new_to_drill` keeps on this device that they were seen.
@@ -796,14 +807,14 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
 - **Head football** ([HEAD_FOOTBALL.md](HEAD_FOOTBALL.md), PD-066). `FootballMatch`/`FootballPlayer` (core),
   `FootballAI`, `FootballVersusScreen` with `FootballHud`, Học chơi from `football_course.tres`, Thử một cú sút and its
   optional Tập thêm (the same `FootballTutorial`, from `football_first_shot.tres`, no server round), and a standalone playtest scene
-  (`FootballScreen`). Against the computer only; results are reported as `football_npc`. `FootballModeMenu` extends the
+  (`FootballScreen`). Results use `football_npc` against the computer and `football` online. `FootballModeMenu` extends the
   shared mode menu with Đá ngay and Thử một cú sút. "Giảm chuyển động (mọi môn)"
   (`SettingsPage.FOOTBALL_REDUCED`) is read when a match (football, badminton, basketball, pool, table tennis) or a
-  shootout round starts, and by the classroom. The match pauses on `NOTIFICATION_WM_WINDOW_FOCUS_OUT` too: in a browser, losing the focus does
-  not send `NOTIFICATION_APPLICATION_FOCUS_OUT`. The rules against mashing (recovery after a kick, tired hops, the
-  varied serve) and against jams live in the core, so a scripted, a computer and a later remote seat meet the same ones.
+  shootout round starts, and by the classroom. Focus loss (`NOTIFICATION_WM_WINDOW_FOCUS_OUT` on the Web)
+  pauses a local game. Online it releases the controls while the server keeps playing. The rules against mashing (recovery after a kick, tired hops, the
+  varied serve) and against jams live in the core, so a scripted, a computer and a remote seat meet the same ones.
   Tests: `head_football_test`, `football_fair_play_test`, `football_ai_test`, `football_balance_test`,
-  `football_versus_test`, `football_tutorial_test`, `football_touch_test`.
+  `football_versus_test`, `football_tutorial_test`, `football_touch_test`, `football_netcode_test`, `football_online_test`.
 - **Badminton** ([BADMINTON.md](BADMINTON.md), PD-074). `BadmintonMatch`, `BadmintonFlight`, `BadmintonPlayer`,
   `BadmintonAI`; the playtest scene `BadmintonScreen` and its campus subclass `BadmintonVersusScreen` (plus
   `BadmintonTouchHud` on touch screens). `BadmintonFlight` slows the shuttle by quadratic drag. Within a tick
@@ -1002,7 +1013,9 @@ While the menu (or the wardrobe) is open, keys 1–6 (`menu_tab_1`…`menu_tab_6
 click on the bar does, except while a text field has the focus; while a page shows alone (`open_over`, Cài đặt over a
 match) or the piano calibration covers Cài đặt they are swallowed and change nothing; closed, the keys are free (the
 classroom's `cl_answer_*` share 1–4). On a computer the bar shows each key before the tab's name (`GameMenu.show_tab_keys`), not on touch.
-Settings are saved on the device only (`LocalSettings`), at each change. Inside a building the map is the campus's:
+Reselecting Cài đặt from Quyền riêng tư or Liên kết returns to the top of the main settings page and focuses the
+music slider. The menu stays open and retains the current values. Settings are saved on the device only
+(`LocalSettings`), at each change. Inside a building the map is the campus's:
 the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
 the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
 the open tab and a toast says why. `CampusPixelMap` draws its shapes from `CampusMapShapes` (baked from the layout
@@ -1059,7 +1072,10 @@ guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
-`BadmintonTouchHud`, `PianoTouchHud`. The football and badminton HUDs reuse the basketball movement and jump arrows
+`BadmintonTouchHud`, `PianoTouchHud`. When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
+uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
+Leaving hint range or changing levels restores their anchors. `Interactable.prompt_offset` places the exit label
+beside the door while leaving its hint and interaction area in place. The football and badminton HUDs reuse the basketball movement and jump arrows
 and draw live captions on their own action button textures. Football selects the grey super texture when the local
 player's super is unavailable. `ShootoutScreen`
 handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44

@@ -373,10 +373,20 @@ func _test_practice_and_mode_menu_touch(safe_rect: Rect2) -> void:
 	root.add_child(menu)
 	menu.set_touch_enabled(true)
 	await ticks(1)
+	_check_mode_cards(menu)
 	var practice_btn := menu.get_node("%Practice") as Control
 	check(practice_btn.size.y >= 44.0, "PoolModeMenu Practice button is at least 44 px tall on touch")
+	menu.set_online_enabled(true, 1, true)
+	await ticks(1)
+	_check_mode_cards(menu)
+	var matches := (menu.get_node("%Matches") as Control).get_global_rect()
+	var here := (menu.get_node("%Friend1v1") as Control).get_global_rect()
+	var row := (menu.get_node("Cards/Friend1v1Card") as Control).get_global_rect()
+	check(row.encloses(matches) and matches.position.x > here.end.x and matches.position.y == here.position.y
+			and matches.size.y >= 44.0, "Online actions fit side by side in the touch row")
 	menu.set_touch_enabled(false)
 	await ticks(1)
+	_check_mode_cards(menu)
 	check(practice_btn.size.y < 44.0, "PoolModeMenu Practice button restores compact desktop height")
 	menu.queue_free()
 	await ticks(1)
@@ -404,3 +414,17 @@ func _test_practice_and_mode_menu_touch(safe_rect: Rect2) -> void:
 	check_eq(rerack.offset_top, 330.0, "PoolScreen Rerack restores desktop top offset")
 	p.queue_free()
 	await ticks(1)
+
+
+func _check_mode_cards(menu: PoolModeMenu) -> void:
+	var npc := (menu.get_node("Cards/Npc1v1Card") as Control).get_global_rect()
+	var friend := (menu.get_node("Cards/Friend1v1Card") as Control).get_global_rect()
+	var guide := (menu.get_node("Cards/TutorialCard") as Control).get_global_rect()
+	check(npc.position.x == friend.position.x and npc.size.x == friend.size.x and npc.end.y < friend.position.y,
+			"The computer and online rows align with a gap")
+	check(guide.position.x == npc.position.x and guide.size.x == npc.size.x and guide.position.y > friend.end.y
+			and guide.get_center().x == 320.0 and guide.end.y <= 360.0, "The practice row is centered below both match rows")
+	var practice := (menu.get_node("%Practice") as Control).get_global_rect()
+	var read := (menu.get_node("%Tutorial") as Control).get_global_rect()
+	check(practice.size == read.size and practice.position.y == read.position.y and practice.end.x < read.position.x,
+			"Practice and instructions have equal, separate targets")

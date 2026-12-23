@@ -52,7 +52,7 @@
 - Code: viết lại nội dung `quest_orientation_day`, dùng lại `QuestTracker`, `GateCheckpoint`, `InventorySystem`, `GuidanceWiring`; NPC An/Huy đổi vai thành cán bộ quầy tòa A. Tiến độ nhiệm vụ lưu theo tài khoản trên server.
 - [MỞ] Pin phòng / quầy cụ thể trong tòa A. Từ PD-092 (6/12) bàn phát thẻ của An và Huy đặt **cạnh quầy lễ tân ở sảnh chính tầng 1** theo lựa chọn của chủ dự án; quầy thật phát thẻ vẫn chưa xác minh ([CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md), mục Tòa A floor 1).
 - Máy chủ lưu tiến độ và vật phẩm. Tủ đồ mở bằng phím I (tab "Thẻ SV & Tủ đồ") để đổi áo, quần, đội hoặc bỏ mũ. Mũ tân sinh viên là mũ lưỡi trai xanh UIT.
-- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện. Áo polo UIT mặc ngay khi nhận; áo và mũ hiện trong hộp **Nhận vật phẩm** có nút **Mặc ngay** (đội mũ luôn).
+- Người mới: góc dưới bên phải ghi "WASD / mũi tên: Di chuyển" tới khi nhân vật đi được 32 px trong phiên; thông báo "Nhận: …" chờ thoại đóng rồi mới hiện. Trong hộp **Nhận vật phẩm**, bấm **Nhận** để cất áo và mũ vào Tủ đồ, giữ nguyên trang phục đang mặc. Bấm **Mặc ngay** để mặc áo polo UIT và đội mũ tân sinh viên. Nếu có nhiều áo trong cùng hộp, nhân vật mặc chiếc đầu tiên.
 - (Sau, khi làm chế độ khách) khách làm cùng chuỗi, nhận **thẻ "Khách tham quan"** + dây đeo khác màu – đề xuất, chưa chốt.
 
 ### 2b. Laptop + điện thoại chơi chung
@@ -61,7 +61,7 @@
 
 ### Đấu online 1v1 (PD-115)
 
-Bóng bàn, bida, cầu lông và bóng rổ đều có giao hữu và xếp hạng. Tạo trận riêng tại sân hoặc bàn để gửi mã,
+Bóng bàn, bida, cầu lông, bóng rổ và [bóng đá](HEAD_FOOTBALL.md) đều có giao hữu và xếp hạng. Tạo trận riêng tại sân hoặc bàn để gửi mã,
 liên kết Web hoặc lời mời cho bạn ở phòng campus khác. Khách vẫn ở phòng của mình. Giao hữu không đổi Elo.
 Phòng giữ 10 phút kể cả khi một người sang tab khác hay rớt mạng; trong lúc chờ có thể chơi với máy.
 Để tính Elo, cả hai chọn **Xếp hạng** tại cùng sân hoặc bàn trong cùng phòng. Riêng bóng rổ giữ cách đấu

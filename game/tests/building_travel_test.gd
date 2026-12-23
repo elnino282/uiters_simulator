@@ -11,8 +11,8 @@ const WALLS := 2
 const FOOT_BOX := Vector2(12, 8)
 const FOOT_OFFSET := Vector2(0, 3)
 const HELD := &"move_left"
-## Doors in the game: 7 on the campus, 4 + 2 in Tòa A, 9 + 8 in Tòa B, 7 + 6 + 3 in Tòa C, 2 in the classroom.
-const DOORS := 48
+## Doors in the game: 8 on the campus, 4 + 2 in Tòa A, 9 + 8 in Tòa B, 8 + 6 + 3 in Tòa C, 2 in the classroom.
+const DOORS := 50
 ## A curtain takes about 25 ticks; more than this is stuck.
 const CURTAIN_LIMIT := 90
 ## A spawn of each level, to come back to between two doors.

@@ -170,7 +170,7 @@ func _test_match() -> void:
 	# A kick that scores was on target, even when the look-ahead did not see it as goal-bound when it left the foot.
 	var kept: Dictionary = screen.stats[1].duplicate()
 	var touch := [sim.last_touch, sim.touch_style]
-	screen._kick_missed[1] = true
+	screen.tally.kick_missed[1] = true
 	sim.last_touch = 1
 	sim.touch_style = sim.last_kick_style
 	screen._on_contact(&"goal", 1)

@@ -193,13 +193,14 @@ func _show_next() -> void:
 		_badge.texture = OverheadLabels.BADGES[clampi(badge, 1, 5)]
 	_title.text = YEAR_UP % ("Năm %d" % badge if badge <= DrlRules.MAX_YEAR else "Tốt nghiệp") if badge > 0 else RECEIVED
 	var items: Array = reward.items
-	_shown_items.assign(items)
+	# Mặc ngay must only save items the player can see, even when more rewards went into the wardrobe.
+	_shown_items.assign(items.slice(0, MAX_ITEMS))
 	_line.text = LINE_FORMAT % [int(reward.drl), items.size()] if int(reward.drl) > 0 else QUEST_LINE_FORMAT % items.size()
 	_wear.visible = bool(reward.get("wear", false))
 	for child in _row.get_children():
 		_row.remove_child(child)
 		child.queue_free()
-	for item: ItemDefinition in items.slice(0, MAX_ITEMS):
+	for item in _shown_items:
 		_row.add_child(_tile(item))
 	show()
 	if is_inside_tree():

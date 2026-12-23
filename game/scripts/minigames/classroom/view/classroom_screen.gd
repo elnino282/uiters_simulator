@@ -361,7 +361,7 @@ func _header(width: float, playing: bool, wide: bool) -> void:
 	if playing and not wide:
 		_button("Tháp · Câu %d / 15" % number, Rect2(2, 1, 150, 44), _open.bind("ladder"))
 	else:
-		_text("LUYỆN TẬP · Không lưu" if practice else "UITERS BILLIONAIRE", Rect2(4, 0, 150, 46), &"UiSection", GOLD)
+		_text("UITERS BILLIONAIRE", Rect2(4, 0, 150, 46), &"UiSection", GOLD)
 	_text("%s  •  Câu %02d / 15" % [state.who, number] if number else "Lớp CLC · Tòa C", Rect2(156, 0, width - 316, 46),
 			&"OnlineTitle", PAPER)
 	if playing or (state.phase == "lobby" and not state.queue.is_empty()):
@@ -443,7 +443,6 @@ func _ladder(rect: Rect2, helps: bool) -> void:
 
 
 func _stage(w: float, h: float, wide: bool) -> void:
-	var mid := w / 2
 	var lobby: bool = state.phase == "lobby"
 	var bottom := h - (104.0 if lobby else 54.0)
 	var speech: String = str(state.line)
@@ -455,13 +454,16 @@ func _stage(w: float, h: float, wide: bool) -> void:
 	var inner := board.grow(-8)
 	if lobby:
 		var names: Array = state.queue
-		var heading := "Hàng chờ"
+		var heading := "Chinh phục 1.000.000 điểm" if practice else "Hàng chờ"
 		if state.position == 0:
 			heading = "Đến lượt bạn! Bấm Vào ghế nóng"
 		elif not names.is_empty():
 			heading = "Hàng chờ · Đang mời %s" % names[0]
 		_text(heading, Rect2(inner.position, Vector2(inner.size.x, 16)), &"UiSection").name = "QueueTitle"
 		var lines: Array[String] = []
+		if practice:
+			lines.append("Chơi ngoại tuyến cùng NPC · Không lưu điểm")
+			lines.append("Đăng nhập và vào phòng để được xếp hạng.")
 		for i in mini(names.size(), 6):
 			lines.append("%d.  %s%s" % [i + 1, names[i], "  (bạn)" if i == state.position else ""])
 		if names.size() > 6:
@@ -493,7 +495,9 @@ func _stage(w: float, h: float, wide: bool) -> void:
 	_text("%s điểm" % ClassRules.points(int(_last.step)), Rect2(words.position + Vector2(0, 18), Vector2(words.size.x, 34)),
 			&"OnlineHeading")
 	var detail: String = str(_last.reason)
-	if state.mine and not practice:
+	if state.mine and practice:
+		detail += "\nKhông lưu điểm"
+	elif state.mine:
 		if _last.get("saved", false):
 			detail += "\nKỷ lục %s  ·  Hạng tuần %d" % [ClassRules.dotted(int(_last.best)), _last.week_rank]
 		if report != null:
@@ -510,19 +514,19 @@ func _stage(w: float, h: float, wide: bool) -> void:
 		_text("KỶ LỤC MỚI!", chip, &"OnlineTitle", INK).name = "Record"
 		detail_top = 72.0
 	_text(detail, Rect2(words.position + Vector2(0, detail_top), words.size - Vector2(0, detail_top)), &"OnlineMeta")
-	var third := floorf((w - 4) / 3)
+	var action_width := floorf((w - 4) / (2 if practice else 3))
 	if state.mine:
-		_queue_button(Rect2(4, h - 50, third - 4, 46))
-	_button("Xem lại", Rect2(4 + third, h - 50, third - 4, 46), _open.bind("review"))
+		_queue_button(Rect2(4, h - 50, action_width - 4, 46))
+	_button("Xem lại", Rect2(4 + action_width, h - 50, action_width - 4, 46), _open.bind("review"))
 	if not practice:
-		_button("Xếp hạng", Rect2(4 + third * 2, h - 50, third - 4, 46), _open.bind("week"))
+		_button("Xếp hạng", Rect2(4 + action_width * 2, h - 50, action_width - 4, 46), _open.bind("week"))
 
 
 func _queue_button(rect: Rect2) -> void:
 	if state.phase == "result" and state.get("queue", []).is_empty():
 		_button("Chơi lại", rect, _act.bind(A.JOIN), &"OnlinePrimary", "cl_lock")
 	elif state.phase == "lobby" and (state.queue.is_empty() or state.position == 0):
-		_button("Bắt đầu luyện tập" if practice else "Vào ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary", "cl_lock")
+		_button("Vào ghế nóng", rect, _act.bind(A.JOIN), &"OnlinePrimary", "cl_lock")
 	elif int(state.get("position", -1)) >= 0:
 		_button("Rời hàng chờ  ·  #%d" % (state.position + 1), rect, _act.bind(A.UNQUEUE))
 	else:

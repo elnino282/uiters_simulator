@@ -1,0 +1,131 @@
+extends SceneTreeTest
+## Two actual game shells on the same pitch over loopback. Only the server sets the end-of-match fixture.
+const COURT := &"loc_football_pitch"
+const PITCH := Vector2(118, -2268)
+const SETTINGS := "user://test_football_online_%s.cfg"
+var server: NetServer
+var host: GameShell
+var guest: GameShell
+
+
+func run_tests() -> void:
+	server = NetTestSupport.start_server(self)
+	host = await _join("Nam", false)
+	guest = await _join("Lan", true)
+	await _play()
+	for game: GameShell in [host, guest]:
+		game.net.disconnect_from_server()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.settings_path))
+		game.queue_free()
+	server.stop()
+	server.queue_free()
+	await ticks(3)
+
+
+func _join(who: String, touch: bool) -> GameShell:
+	var game := (load("res://scenes/main/game.tscn") as PackedScene).instantiate() as GameShell
+	game.settings_path = SETTINGS % who
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.settings_path))
+	TouchSettings.set_mode(LocalSettings.new(game.settings_path), TouchSettings.Mode.ON if touch else TouchSettings.Mode.OFF)
+	game.net.server_url = NetTestSupport.url(server)
+	root.add_child(game)
+	check(await NetTestSupport.login_shell(self, game, who), "Login " + who)
+	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return game.chat_panel.visible or game.minigames.football.is_online_match()), "Enter UIT " + who)
+	return game
+
+
+func _wait(condition: Callable) -> bool:
+	return await NetTestSupport.wait_until(self, condition, 10.0)
+
+
+func _play() -> void:
+	var a := host.minigames.football
+	var b := guest.minigames.football
+	var lobbies := server.match_hub.lobbies
+	var peer := host.net.api.get_unique_id()
+	var count := server.accounts.match_count()
+	for game: GameShell in [host, guest]:
+		game.gameplay.player.global_position = PITCH
+		check(await NetTestSupport.walk_on_server(self, server, game.net.api.get_unique_id(), PITCH), "At the pitch")
+		var flow := game.minigames.football
+		check(flow.open(COURT), "Enter football")
+		var local := flow.screen.get_node("%Friend1v1") as Button
+		check(not local.disabled, "Đấu tại chỗ is available")
+		local.pressed.emit()
+		var lobby := game.minigames.lobbies.screen
+		check(await _wait(func() -> bool: return not lobby.state.is_empty()), "Local seat")
+		check(lobby.state.local and not lobby.state.rated, "Friendly at the pitch")
+		game.minigames.lobbies.request(NetMatchLobby.Action.READY, "", 1)
+	var table := lobbies.match_of(peer)
+	check(await _wait(func() -> bool: return table.ready == [true, true]), "Both ready")
+	host.minigames.lobbies.request(NetMatchLobby.Action.START)
+	check(await _wait(func() -> bool: return a.is_online_match() and b.is_online_match()), "Two live games")
+	var left := a.screen as FootballVersusScreen
+	var right := b.screen as FootballVersusScreen
+	check(left.my_seat == 0 and right.my_seat == 1 and left.ai == null and right.ai == null, "Two people, no AI")
+	check(left.opponent == "Lan" and right.opponent == "Nam", "Other player's name on each device")
+	check(right.get_node("%TouchHud").visible and not left.get_node("%TouchHud").visible, "One touch and one keyboard")
+	var match_server := table.pair.simulation as FootballServerMatch
+	check(await _wait(func() -> bool: return right.sim.phase == FootballMatch.Phase.LIVE), "Kickoff")
+	left.pause()
+	check((left._pause.get_node("%OnlineNote") as Control).visible, "Pause explains play continues")
+	var remaining := match_server.sim.ticks_left
+	var button := right.get_node("%TouchHud").get_node("%SuperBtn") as TouchActionButton
+	_touch(button, true)
+	await ticks(3)
+	_touch(button, false)
+	check(await _wait(func() -> bool: return not match_server.sim.players[1].super_available), "Touch super reaches server")
+	check(await _wait(func() -> bool: return not button.accent and not left.sim.players[1].super_available),
+			"Both see the guest use its super")
+	check(match_server.sim.players[0].super_available and match_server.sim.ticks_left < remaining, "Host still has its super and clock ran")
+	left.resume()
+	var key := InputEventAction.new()
+	key.action = &"hf_p1_jump"
+	key.pressed = true
+	left._input(key)
+	check(await _wait(func() -> bool: return match_server.sim.players[0].feet.y < FootballMatch.FLOOR), "Keyboard host jumps")
+	# Stage a last-tick goal for the right side. The server decides who crossed the goal line.
+	var sim := match_server.sim
+	sim.ticks_left = 1
+	sim.ball = Vector2(FootballMatch.LINE - FootballMatch.BALL + 1, 254)
+	sim.velocity = Vector2(-500, 0)
+	check(await _wait(func() -> bool: return a.screen is VersusResult and b.screen is VersusResult), "Both results")
+	check_eq((a.screen.get_node("%Heading") as Label).text, VersusResult.LOST, "Left player lost")
+	check_eq((b.screen.get_node("%Heading") as Label).text, VersusResult.WON, "Guest won")
+	check_eq((b.screen.get_node("%PointsValue") as Label).text, "1", "The guest's own statistics come first")
+	check_eq(server.accounts.match_count(), count + 1, "One shared match written")
+	for flow: FootballWiring in [a, b]:
+		await ticks(2)
+		check((flow.screen.get_node("Center/Card") as Control).size.y <= 360, "Result within screen")
+		(flow.screen.get_node("%Rematch") as Button).pressed.emit()
+	check(await _wait(func() -> bool: return a.is_online_match() and b.is_online_match()), "Two votes bring back both players")
+	check((b.screen as FootballVersusScreen).sim.players[1].super_available, "Rematch restores the super")
+	# A transport drop does not count as leaving. Re-enter from a fresh game shell as the same account.
+	guest.net.disconnect_from_server()
+	guest.queue_free()
+	check(await _wait(func() -> bool: return table.peers[1] == 0 and a._client.away_left > 0), "Guest seat held")
+	await ticks(2)
+	var hud := (a.screen as FootballVersusScreen).hud
+	check(hud.countdown().is_empty() and hud.banner().begins_with("Chờ đối thủ"), "Reconnection notice takes priority over kickoff")
+	remaining = a._client.sim.ticks_left
+	guest = await _join("Lan", true)
+	var back := guest.minigames.football
+	check(await _wait(func() -> bool: return back.is_online_match() and a._client.resume_left > 0), "Resume countdown on rejoin")
+	check_eq(back._client.seat, 1, "Guest gets the same side")
+	check_eq(back._client.sim.ticks_left, remaining, "No time lost during reconnection")
+	check(await _wait(func() -> bool: return back._client.sim.ticks_left < remaining), "Clock resumes")
+	check_eq(guest.gameplay.player.global_position, guest._spawn, "The stopped campus stays still under a resumed match")
+	back.close()
+	check(await _wait(func() -> bool: return a.screen is VersusResult), "Host gets a result on leave")
+	check((a.screen.get_node("%Rematch") as Button).disabled, "No vote after forfeit")
+	a.close()
+	check(host.gameplay.modes.is_exploring() and guest.gameplay.modes.is_exploring(), "Both released to campus")
+	check(lobbies.match_of(peer) == null, "Pitch released")
+
+
+func _touch(button: TouchActionButton, down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.position = button.get_global_rect().get_center()
+	event.pressed = down
+	Input.parse_input_event(event)

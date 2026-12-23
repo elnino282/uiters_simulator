@@ -344,6 +344,17 @@ func _text(screen: Node, path: String) -> String:
 	return str(screen.get_node(path).get("text"))
 
 
+func _check_result_buttons(result: VersusResult) -> void:
+	var card := (result.get_node("Center/Card") as Control).get_global_rect()
+	var columns := (result.get_node("Center/Card/Columns") as Control).get_global_rect()
+	var rematch := (result.get_node("%Rematch") as Button).get_global_rect()
+	var leave := (result.get_node("%Leave") as Button).get_global_rect()
+	check(rematch.position.x == card.position.x and rematch.end.y == card.end.y, "Đấu lại sits at the bottom left")
+	check_eq(leave.end, card.end, "Rời sân sits at the bottom right")
+	check(rematch.position.y == leave.position.y and rematch.position.y > columns.end.y and rematch.end.x < leave.position.x,
+			"The two actions share a row below the stats and any Elo board")
+
+
 func _test_result() -> void:
 	var result := await _open("versus_result") as VersusResult
 	var rematches := record(result.rematch_requested)
@@ -358,6 +369,7 @@ func _test_result() -> void:
 	result.show_result(_summary(0, 0, [11, 8], false))
 	await ticks(2)
 	_check_screen(result, RESULT_TEXT, "Kết quả thắng")
+	_check_result_buttons(result)
 	check_eq(heading.text, "Thắng!", "Kết quả: the winner reads Thắng!")
 	check_eq(heading.get_theme_color(&"font_color").to_html(false), "365b3d", "Kết quả: Thắng! is green")
 	check_eq(_text(result, "%Score"), "11 – 8", "Kết quả: the score, red first")
@@ -380,6 +392,7 @@ func _test_result() -> void:
 	check_eq(heading.get_theme_color(&"font_color").to_html(false), "222034", "Kết quả: Thua! is ink")
 	check_eq([_text(result, "%Score"), _text(result, "%PointsValue")], ["6 – 11", "6"], "Kết quả thua: the score and the player's points")
 	_check_screen(result, {}, "Kết quả thua")
+	_check_result_buttons(result)
 	result.show_result(_summary(1, 1, [6, 11], false))
 	check_eq([heading.text, _text(result, "%PointsValue")], ["Thắng!", "11"], "Kết quả: the green team's player wins with 11")
 
@@ -414,6 +427,7 @@ func _test_result() -> void:
 	check_eq(rows[6].get_child(0).get_children().map(func(label: Label) -> String: return label.text), ["37", "Bạn", "1258"], "Kết quả online: the player's own row")
 	check_eq((rows[6] as Control).theme_type_variation, &"ScoreChip", "Kết quả online: the player's own row is lit")
 	_check_screen(result, RESULT_TEXT.merged({"%Unrated": unrated.text}), "Kết quả online")
+	_check_result_buttons(result)
 	var top_mine: Dictionary = BOARD.duplicate(true)
 	top_mine.top[2].mine = true
 	top_mine.own = {"rank": 3, "score": 1497}
@@ -426,6 +440,8 @@ func _test_result() -> void:
 	_check_screen(result, {}, "Kết quả online, in the top five")
 	result.show_result(_summary(0, 0, [11, 8], false))
 	check(not elo.visible and result.row_count() == 0, "Kết quả: an NPC match after a rated one hides Elo again")
+	await ticks(2)
+	check_eq((result.get_node("Center/Card") as Control).get_global_rect(), small, "The card shrinks and recenters when Elo disappears")
 
 	await _click(result.get_node("%Rematch"))
 	await _click(result.get_node("%Leave"))

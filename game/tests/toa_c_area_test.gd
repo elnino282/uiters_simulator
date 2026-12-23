@@ -190,21 +190,26 @@ func _test_paths_are_clear() -> void:
 	_walk([door + FRONT_NORMAL * 36.0, door], "lobby entrance")
 	# from the east part of the forecourt, past the front of the stair tower
 	_walk([door + FRONT_NORMAL * 40.0 + LONG_AXIS * 70.0, door + FRONT_NORMAL * 40.0, door], "lobby entrance from the east")
-	# along the walkway from the north wing to the entrance
-	# Known limit (PD-026 keeps the generated collision): the Phase 01 footprint has a thin wall spike where the north
-	# wing meets the lobby (u ~1427, about 60 px out of the face), so the walkway along the wing does not lead straight
-	# to the opening; players come in from the forecourt side, as checked above.
+	# The north wing meets the lobby beside Bin0. Use the player's foot collider in the narrow gap.
+	var player := main.get_node("World/Player") as CharacterBody2D
+	var wing := Vector2(-164, -1830)
+	var corner := Vector2(-207, -1873)
+	check(not player.test_move(Transform2D(0, wing), corner - wing), "Walk past the bin towards the lobby")
+	check(not player.test_move(Transform2D(0, corner), wing - corner), "Walk back along the north wing")
+	_walk([corner, door], "lobby entrance from the north wing")
+	check(player.test_move(Transform2D(0, wing), -FRONT_NORMAL * 24.0), "The north wing wall still blocks entry")
 
 
-## The café door at the east stair tower and the back door behind the lobby (owner, chat 2026-12-05).
+## Both tower doors and the back door behind the lobby.
 func _test_side_doors() -> void:
 	var space := main.get_world_2d().direct_space_state
 	var facade := main.get_node("LevelFacade") as LevelFacade
 	var east_tower := Vector2(-335.6, -2170.0)   # building_c_geometry_v01 stair_towers[2], the café end
 	var cafe := Vector2(-492, -2278)               # CafeVoiDoor, the Canteen's location trigger
 	var back_opening := Vector2(-87.9, -2079.9)    # uit_building_c_landmarks_v01 south_exit
-	var reached := _flood(space, facade.spawn_point(&"toa_c_door").global_position, Rect2(-720, -2520, 1000, 660))
+	var reached := _flood(space, facade.spawn_point(&"toa_c_door").global_position, Rect2(-720, -2520, 1200, 1200))
 	for way: Array in [["ToaCCafeDoor", &"street_c", &"toa_c_cafe_door", east_tower, "the café door at the east tower"],
+			["ToaCTowerBDoor", &"street_b", &"toa_c_tower_b_door", Vector2(317, -1454), "the side entrance by Tòa E"],
 			["ToaCBackDoor", &"torii", &"toa_c_back_door", back_opening, "the back door behind the lobby"]]:
 		var door := main.get_node("World/" + way[0]) as LevelExit
 		check(door != null and facade.exits.has(door), "%s is a campus door" % way[4])

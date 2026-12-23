@@ -1,6 +1,6 @@
 class_name PixelSurface
 extends TextureRect
-## PD-123. Route only the draw subtree into a logical canvas. Keeping the nodes in
+## PD-124. Route only the draw subtree into a logical canvas. Keeping the nodes in
 ## place preserves physics, pointer coordinates, camera, node paths and RPCs.
 var _source: CanvasItem
 var _buffer: SubViewport

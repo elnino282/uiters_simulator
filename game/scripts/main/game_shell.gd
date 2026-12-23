@@ -10,7 +10,7 @@ extends Node
 ## head; typing holds MENU. The bottom HUD (with the key hints) hides while another overlay holds the controls.
 ## Doors (G5): a level's exits ask LevelHost to enter another level; inside a level without a NetLobby (an interior)
 ## the player is away for the room. Progress (G5, PD-048): quest events go to the server, which answers with the
-## account's progress and look; items with an avatar option (the polo) and the student card's lanyard show at once.
+## account's progress and look. The student card adds the lanyard immediately. Clothing waits for the player's choice.
 ## Wardrobe (G5b): I opens Tủ đồ while exploring (holding MENU); Lưu saves the look through the G4 profile
 ## protocol online (with the account's name and major), or applies it at once offline.
 ## Minigames (G6): a level's minigame entries open their game's flow in MinigameHost through MinigamesWiring (the
@@ -616,6 +616,9 @@ func _on_member_count(count: int) -> void:
 		return
 	_spread_pending = false
 	get_tree().create_timer(SPREAD_DELAY).timeout.connect(func() -> void:
+		# A match restored immediately after login has already stopped the level's physics bodies.
+		if level_host.is_covered():
+			return
 		var taken: Array[Vector2] = []
 		if net.room != null:
 			for node in net.room.players.get_children():
@@ -648,6 +651,7 @@ func _on_left_room() -> void:
 func _on_offline_started() -> void:
 	_stop_waiting_for_menu()
 	minigames.basketball.versus.went_offline()
+	minigames.football.went_offline()
 	minigames.badminton.went_offline()
 	minigames.pool.went_offline()
 	minigames.pingpong.went_offline()

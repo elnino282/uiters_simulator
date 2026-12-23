@@ -200,6 +200,17 @@ func _lobby() -> void:
 	check(guest.net.room_code != shell.net.room_code and guest.net.room_code != "", "Campus rooms stay distinct")
 
 
+func _check_paddles(screen: PingpongScreen, near_seat: int) -> void:
+	var palette := PingpongScreen.VIEW
+	for side in 2:
+		var paddle := screen.stage.court.paddles[side]
+		var red := side == near_seat
+		var rim := (paddle.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D
+		var face := (paddle.get_child(1) as MeshInstance3D).material_override as StandardMaterial3D
+		check_eq(face.albedo_color, palette.paddle_mine if red else palette.paddle_theirs, "Face colour for seat %d, side %d" % [near_seat, side])
+		check_eq(rim.albedo_color, palette.paddle_mine_rim if red else palette.paddle_theirs_rim, "Rim colour for seat %d, side %d" % [near_seat, side])
+
+
 func _match() -> void:
 	var table := matches.match_of(host_id)
 	var view := flow.screen as PingpongScreen
@@ -207,6 +218,8 @@ func _match() -> void:
 	var other := (load(PingpongWiring.MATCH) as PackedScene).instantiate() as PingpongScreen
 	root.add_child(other)
 	other.begin_online(remote, received.start)
+	_check_paddles(view, 0)
+	_check_paddles(other, 1)
 	check(other._local(remote.game.paddles[1].position).z > 0, "Second player at near end")
 	check(other._local(PingpongParams.right(1)) == Vector3.RIGHT, "Right is right")
 	other.queue_free()
@@ -319,6 +332,7 @@ func _guest_ui() -> void:
 	check(await _wait(func() -> bool: return flow.is_online_match() and flow.screen.get_instance_id() != previous_id), "Shell automatically resumes")
 	host_id = shell.net.api.get_unique_id()
 	check_eq(table.peers[1], host_id, "Restored account in its own room")
+	_check_paddles(flow.screen as PingpongScreen, 1)
 	flow.close()
 	check(await _wait(func() -> bool: return matches.match_of(guest_id) == null), "Leave after resume cleans up")
 
