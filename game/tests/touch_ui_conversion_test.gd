@@ -321,13 +321,25 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	hud.set_has_focus(true, &"interact", "Xem phòng A118")
 	check_eq(interact.label_text, "Xem", "also for a room that is only looked into")
 	hud.set_has_focus(true, &"interact_alt", "Ra sân")
+	var detector := InteractionDetector.new()
+	var exit := Interactable.new()
+	exit.interact_action = &"interact_alt"
+	detector.fallback = exit
+	hud.add_child(detector)
+	hud.add_child(exit)
+	var requests := record(detector.interaction_requested)
 	interact._set_pressed(true)
 	await ticks(1)
-	check(Input.is_action_pressed(&"interact_alt"), "Touch sends the focused target's action")
-	hud.set_has_focus(false)
+	check(requests.is_empty() and not Input.is_action_pressed(&"interact_alt"), "Touch waits to distinguish a tap from a hold")
+	interact._set_pressed(false)
 	await ticks(1)
-	check(not Input.is_action_pressed(&"interact_alt") and interact.label_text == "Tương tác",
-			"Changing focus releases the old action and restores the touch label")
+	check_eq(requests, [[exit]], "A short release sends the focused target's alternate action exactly once")
+	interact._set_pressed(true)
+	hud.set_has_focus(false)
+	interact._set_pressed(false)
+	await ticks(1)
+	check(requests.size() == 1 and not Input.is_action_pressed(&"interact_alt") and interact.label_text == "Tương tác",
+			"Changing focus cancels the pending tap and restores the touch label")
 	hud.get_parent().free()
 
 	var prompt := await _mount_control("res://scenes/ui/interaction_prompt.tscn") as InteractionPrompt

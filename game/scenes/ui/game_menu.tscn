@@ -788,10 +788,24 @@ quiet = true
 layout_mode = 2
 theme_override_constants/separation = 2
 
+[node name="Jump" type="Label" parent="Settings/SettingsScroll/Columns/Right/Key1"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Nhảy"
+
+[node name="Space" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key1"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_key")
+text = "Space"
+quiet = true
+
 [node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Right/Key1"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Tương tác"
+horizontal_alignment = 1
 
 [node name="Cap0" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key1"]
 layout_mode = 2
@@ -805,10 +819,24 @@ quiet = true
 layout_mode = 2
 theme_override_constants/separation = 2
 
+[node name="Sprint" type="Label" parent="Settings/SettingsScroll/Columns/Right/Key2"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Chạy nhanh"
+
+[node name="Shift" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key2"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_key")
+text = "Shift"
+quiet = true
+
 [node name="Label" type="Label" parent="Settings/SettingsScroll/Columns/Right/Key2"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Bản đồ"
+horizontal_alignment = 1
 
 [node name="Cap0" type="Control" parent="Settings/SettingsScroll/Columns/Right/Key2"]
 layout_mode = 2

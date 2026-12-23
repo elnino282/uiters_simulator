@@ -220,8 +220,9 @@ func _build_touch_guide() -> void:
 	_touch_guide.add_theme_constant_override(&"separation", 2)
 	for line_text: String in [
 		"Tự động: bật khi chạm hoặc trên điện thoại.",
-		"Kéo cần gạt bên trái để đi.",
-		"Tới gần người, cửa hoặc bàn chơi rồi chạm nút góc phải dưới.",
+		"Kéo cần gạt để đi. Chạm mũi tên lên để nhảy.",
+		"Giữ nút bàn tay khi di chuyển để chạy nhanh.",
+		"Chạm nhanh nút bàn tay để tương tác.",
 	]:
 		var lbl := Label.new()
 		lbl.text = line_text

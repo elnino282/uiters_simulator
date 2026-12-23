@@ -420,8 +420,11 @@ func _test_shell_back_navigation() -> void:
 	# 10. GameShell syncs badminton settings, hides/releases touch HUD during SceneTransition, and absorbs Back.
 	check(game.minigames.badminton.settings != null, "GameShell syncs active LocalSettings to BadmintonWiring")
 	game.touch_hud._interact._set_pressed(true)
-	await ticks(1)
-	check(game.touch_hud._interact.is_pressed() and Input.is_action_pressed(&"interact"), "Sanity: touch interact held before SceneTransition")
+	game.touch_hud._jump._set_pressed(true)
+	await ticks(15)
+	check(game.touch_hud._interact.is_pressed() and Input.is_action_pressed(&"campus_sprint")
+			and Input.is_action_pressed(&"campus_jump") and not Input.is_action_pressed(&"interact"),
+			"Holding the hand and arrow before SceneTransition requests sprint and jump without a tap")
 	game.gameplay.set_transition_locked(true)
 	game._refresh_bottom_hud()
 	var flags := {"mid": false, "done": false}
@@ -431,7 +434,9 @@ func _test_shell_back_navigation() -> void:
 		game._refresh_bottom_hud())
 	await ticks(1)
 	check(game.scene_transition.is_playing(), "SceneTransition starts playing")
-	check(not game.touch_hud.visible and not game.touch_hud._interact.is_pressed() and not Input.is_action_pressed(&"interact"),
+	check(not game.touch_hud.visible and not game.touch_hud._interact.is_pressed() and not Input.is_action_pressed(&"interact")
+			and not game.touch_hud._jump.is_pressed() and not Input.is_action_pressed(&"campus_jump")
+			and not Input.is_action_pressed(&"campus_sprint"),
 			"CampusTouchHud hides and releases held buttons while transition_locked")
 	check(game.handle_back_request(), "Back during active SceneTransition is absorbed cleanly")
 	await ticks(1)
