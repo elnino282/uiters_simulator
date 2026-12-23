@@ -117,9 +117,9 @@ def save(a: np.ndarray, path: Path) -> tuple[int, int]:
 
 # ---------------------------------------------------------------------------------------------------------- roofs
 
-def corrugated(a: np.ndarray, x0: int, y0: int, x1: int, y1: int, base: str, rib: str, vertical: bool, every: int = 3,
+def corrugated(a: np.ndarray, x0: int, y0: int, x1: int, y1: int, base: str, rib: str, vertical: bool, every: int = 6,
                light: str | None = None) -> None:
-    """Corrugated sheet: ribs every `every` px running down the slope (vertical = ribs run up-down on screen)."""
+    """Calm standing-seam / corrugated sheet: clean ribs spaced evenly without high-frequency Moiré shimmer or noise."""
     rect(a, x0, y0, x1, y1, base)
     yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
     inside = (xx >= x0) & (xx <= x1) & (yy >= y0) & (yy <= y1)
@@ -127,8 +127,6 @@ def corrugated(a: np.ndarray, x0: int, y0: int, x1: int, y1: int, base: str, rib
     a[inside & (k % every == 0)] = P[rib]
     if light:
         a[inside & (k % every == 1)] = P[light]
-    # a few weathering marks
-    a[inside & (hash01(xx, yy, 7) < 0.015)] = P[rib]
 
 
 def gate_roof() -> np.ndarray:
@@ -138,13 +136,14 @@ def gate_roof() -> np.ndarray:
     w, d, r = 72, 96, 8
     a = canvas(w + 2, d + 8)
     ridge = d // 2 - r
-    corrugated(a, 1, 1, w, ridge - 1, "n3", "n2", True, 3, "n4")        # north slope, lit
-    corrugated(a, 1, ridge + 2, w, d, "n2", "n1", True, 3)               # south slope, facing the viewer, shaded
+    corrugated(a, 1, 1, w, ridge - 1, "n3", "n2", True, 6, "n4")        # north slope, lit (clean 6 px ribs)
+    corrugated(a, 1, ridge + 2, w, d, "n2", "n1", True, 6)               # south slope, shaded (calm 6 px ribs)
     rect(a, 1, ridge, w, ridge + 1, "n4")                                # ridge cap
     rect(a, 1, ridge + 1, w, ridge + 1, "n3")
+    rect(a, 1, ridge + 2, w, ridge + 2, "n1")                            # under-ridge slope shadow
     rect(a, 1, d - 1, w, d, "n1")                                        # south eave edge
     a = outline(a)
-    # teal eave beam under the south edge
+    # teal eave beam under the south edge with subtle lit top highlight
     rect(a, 0, d + 1, w + 1, d + 3, "ink")
     rect(a, 1, d + 2, w, d + 2, "cool2")
     # bunting: a sagging string with small triangular flags (0:12)
@@ -165,8 +164,9 @@ def booth_roof() -> np.ndarray:
     """Checkpoint 2 shed (0:45-0:53): flat sheet roof with a deep white fascia and a floodlight. Plan 56 x 44, eave 48."""
     w, d, f = 56, 44, 7
     a = canvas(w + 2, d + f + 2)
-    corrugated(a, 1, 1, w, d, "n2", "n1", True, 4, "n3")
+    corrugated(a, 1, 1, w, d, "n2", "n1", True, 6, None)
     rect(a, 1, 1, w, 2, "n4"); rect(a, 1, 1, 2, d, "n4"); rect(a, w - 1, 1, w, d, "n3")   # white rim
+    rect(a, 3, 3, w - 2, 3, "n1")                                                         # NW inner parapet shadow
     rect(a, 1, d + 1, w, d + f, "n4")                                    # south fascia face
     rect(a, 1, d + f, w, d + f, "n3")
     rect(a, 1, d + 1, w, d + 1, "n3")
@@ -177,12 +177,16 @@ def booth_roof() -> np.ndarray:
 
 def lane_roof() -> np.ndarray:
     """Lane shed sheet, a 64 x 16 module repeated north-south (Sprite2D region + repeat). Mono-pitch sloping down to
-    the lane (west): lit, ribs run east-west down the slope."""
+    the lane (west): lit, clean 8 px standing-seam ribs without shimmer."""
     w, h = 64, 16
     a = canvas(w, h)
-    corrugated(a, 1, 0, w - 2, h - 1, "n3", "n2", False, 4, "n4")
+    corrugated(a, 1, 0, w - 2, h - 1, "n3", "n2", False, 8, None)
+    # Crisp 1 px lit edge on upper side of each 8 px standing seam
+    for y in range(0, h, 8):
+        if y - 1 >= 0:
+            rect(a, 2, y - 1, w - 4, y - 1, "n4")
     rect(a, 0, 0, 0, h - 1, "ink"); rect(a, w - 1, 0, w - 1, h - 1, "ink")
-    rect(a, 1, 0, 1, h - 1, "n2")                                         # west eave lip
+    rect(a, 1, 0, 2, h - 1, "n2")                                         # west eave lip
     rect(a, w - 3, 0, w - 2, h - 1, "n4")                                 # east ridge flashing
     return a
 
@@ -216,12 +220,16 @@ STRIP_DEPTH = 110                                                         # plan
 
 def strip_roof() -> np.ndarray:
     """South strip shed roof, a 64 px module repeated east-west (Sprite2D region + repeat) so the strip reads as one
-    long roof: plan 110 deep, eave 48, mono-pitch sloping south to the viewer (shaded), ribs north-south, teal eave
-    beam and a yellow truss under the eave every 32 px. No side outline: `strip_roof_end` closes both ends."""
+    long roof: plan 110 deep, eave 48, calm 8 px standing-seam corrugated slope, teal eave beam and yellow truss."""
     w, d = 64, STRIP_DEPTH
     a = canvas(w, d + 6)
-    corrugated(a, 0, 1, w - 1, d, "n2", "n1", True, 4, "n3")
+    corrugated(a, 0, 1, w - 1, d, "n2", "n1", True, 8, None)
+    # Crisp 1 px subtle mid-grey ridge highlight on sunlit left side of each 8 px seam + purlin horizontal bands
+    yy, xx = np.mgrid[0:a.shape[0], 0:w]
+    in_s = (yy >= 4) & (yy <= d - 2)
+    a[in_s & (xx % 8 == 1)] = P["n3"]
     rect(a, 0, 1, w - 1, 2, "n4")                                         # high north edge
+    rect(a, 0, 3, w - 1, 3, "n3")
     rect(a, 0, d - 1, w - 1, d, "n1")
     rect(a, 0, 0, w - 1, 0, "ink")
     rect(a, 0, d + 1, w - 1, d + 3, "ink"); rect(a, 0, d + 2, w - 1, d + 2, "cool2")
@@ -239,8 +247,7 @@ def strip_roof_end() -> np.ndarray:
 
 def hall_roof() -> tuple[np.ndarray, dict]:
     """The big hall (2:39-3:00): gable over 138 x 183 px, ridge north-south, eave 48, ridge 10 higher; west slope lit,
-    east slope shaded, ribs east-west down the slopes; an open south gable showing the steel truss; a hole where a tree
-    grows through (game choice for its place)."""
+    east slope shaded, clean 6 px standing seams down the slopes without random pixel speckles."""
     w, d, r = 138, 183, 10
     hw = w / 2
     a = canvas(w + 2, d + r + 3)
@@ -250,10 +257,16 @@ def hall_roof() -> tuple[np.ndarray, dict]:
     roof = (pxp >= 0) & (pxp < w) & (yy >= top) & (yy <= top + d - 1)
     west = roof & (pxp < hw)
     east = roof & (pxp >= hw)
-    a[west] = P["n3"]; a[west & ((yy - top) % 6 == 0)] = P["n2"]
-    a[east] = P["n2"]; a[east & ((yy - top) % 6 == 0)] = P["n1"]
+    a[west] = P["n3"]
+    a[west & ((yy - top) % 6 == 0)] = P["n2"]
+    a[west & ((yy - top) % 6 == 1)] = P["n4"]
+    a[east] = P["n2"]
+    a[east & ((yy - top) % 6 == 0)] = P["n1"]
     a[roof & (np.abs(pxp - hw) < 1.5)] = P["n4"]                          # ridge cap
-    a[roof & (hash01(xx, yy, 11) < 0.012)] = P["n1"]
+    a[east & (pxp - hw >= 1.5) & (pxp - hw < 3.0)] = P["n1"]             # ridge shadow onto east slope
+    # Subtle purlin lap joints running north-south every 46 px across each slope
+    a[west & (np.mod(np.floor(pxp), 28) == 0) & ((yy - top) % 6 != 0)] = P["n2"]
+    a[east & (np.mod(np.floor(pxp - hw), 28) == 0) & ((yy - top) % 6 != 0)] = P["n1"]
     # tree hole (owner's video 2:45: a tree grows through the roof)
     hx, hy = int(w * 0.30), int(d * 0.68)                                  # over the hall's cross aisle
     hole = (xx - hx) ** 2 / 64.0 + (yy - hy) ** 2 / 36.0 <= 1.0
@@ -300,11 +313,11 @@ def net_beam() -> np.ndarray:
 
 
 def shade() -> np.ndarray:
-    """Cast shade of a roof on the ground: 25 % ordered dither in ink, 4 x 4 module repeating both ways. It belongs to
-    its roof's prop (STYLE_GUIDE 'Outline, light and shadow'); the ground textures stay unshaded."""
+    """Cast shade of a roof on the ground: calmer cool-slate 25% ordered dither in ink2 (instead of harsh ink black),
+    eliminating abrasive screen-door glitter over pale pavement while keeping consistent binary alpha footprint."""
     a = canvas(4, 4)
     yy, xx = np.mgrid[0:4, 0:4]
-    a[(xx + 2 * yy) % 4 == 0] = P["ink"]
+    a[(xx + 2 * yy) % 4 == 0] = P["ink2"]
     return a
 
 
@@ -844,18 +857,19 @@ def drain() -> np.ndarray:
 
 def cabin() -> np.ndarray:
     """Guard cabin under checkpoint 2's roof (0:45-0:53): plan 24 x 20 (1.4 x 1.2 m), walls 40 high (2.35 m, under
-    the 48 px eave); white walls, a glass window and a door."""
+    the 48 px eave); white walls, glass window with sky glint & sill shadow, door & under-eave shadow."""
     w, d, h = 24, 20, 40
     a = canvas(w + 2, d + h + 2)
     rect(a, 1, 1, w, d, "n2"); rect(a, 1, 1, w, 1, "n3")                 # roof top
     rect(a, 1, d + 1, w, d + h, "n4")                                    # south wall
-    rect(a, 1, d + 1, w, d + 2, "n3")
-    rect(a, 3, d + 9, 12, d + 22, "cool1"); rect(a, 3, d + 9, 12, d + 9, "cool3")      # window
-    px(a, 4, d + 10, "cool3"); px(a, 5, d + 11, "cool3")
-    rect(a, 3, d + 23, 12, d + 23, "n3")                                 # sill
+    rect(a, 1, d + 1, w, d + 3, "n2")                                    # deeper eave overhang shadow
+    rect(a, 3, d + 9, 12, d + 22, "cool1"); rect(a, 3, d + 9, 12, d + 9, "ink2")      # window + top recess shadow
+    px(a, 4, d + 11, "cool2"); px(a, 5, d + 12, "cool3"); px(a, 6, d + 13, "cool2")  # clean glint
+    rect(a, 3, d + 23, 12, d + 23, "n2")                                 # crisp sill shadow
     rect(a, 15, d + 10, 21, d + h, "n3"); rect(a, 15, d + 10, 21, d + 10, "n2")         # door
+    rect(a, 15, d + 10, 15, d + h - 1, "n2")                             # jamb shadow
     px(a, 16, d + 26, "ink2")
-    rect(a, 1, d + h - 1, w, d + h, "n3")
+    rect(a, 1, d + h - 1, w, d + h, "n2")                                # contact plinth
     return outline(a)
 
 
@@ -1025,40 +1039,38 @@ def rail_line() -> np.ndarray:
 
 def bank_slope() -> np.ndarray:
     """Grass-lattice embankment (ta-luy lưới cỏ, 0:28-0:45, 1:00-1:50) seen from above, rising to the west: 24 x 16
-    module repeating north-south. Concrete lattice cells with grass; the lower east edge is darker."""
+    module repeating north-south. Concrete lattice cells with soft clustered grass (no random pixel static)."""
     w, h = 24, 16
     a = canvas(w, h)
     yy, xx = np.mgrid[0:h, 0:w]
     a[:, :] = P["veg2"]
     a[(xx % 6 == 0) | (yy % 4 == 0)] = P["n2"]
     a[((xx % 6 == 0) | (yy % 4 == 0)) & (xx < 8)] = P["n3"]
-    a[(hash01(xx, yy, 5) < 0.18) & (a == P["veg2"])] = P["veg3"]
-    a[(hash01(xx, yy, 6) < 0.10) & (a == P["veg2"])] = P["veg1"]
+    # Cohesive small tuft cluster inside upper-left corner of cells instead of 18% random confetti
+    tuft = (xx % 6 >= 1) & (xx % 6 <= 2) & (yy % 4 == 1) & (xx < 18) & ((xx // 6 + yy // 4) % 2 == 0)
+    a[tuft & (a == P["veg2"])] = P["veg3"]
     a[:, w - 3:] = np.where(a[:, w - 3:] == P["n2"], P["n1"], P["veg1"])
     return a
 
 
 def wall_top() -> np.ndarray:
-    """Top of the tall white wall (tường trắng cao) running north-south: 8 x 16 module. The wall's east face with its
-    vents faces sideways and does not show in this projection; its shade band on the lane gives the height."""
+    """Top of the tall white wall (tường trắng cao) running north-south: 8 x 16 module with crisp expansion joint."""
     a = canvas(8, 16)
     rect(a, 0, 0, 0, 15, "ink"); rect(a, 7, 0, 7, 15, "ink")
     rect(a, 1, 0, 2, 15, "n4"); rect(a, 3, 0, 6, 15, "n3")
-    for y in (5, 13):
-        px(a, 4, y, "n2")
+    rect(a, 1, 8, 6, 8, "n2")
     return a
 
 
 def wall_end() -> np.ndarray:
-    """South end face of the tall white wall: 8 x 103 (about 6 m high at character scale), weathered, with vent
-    slots."""
+    """South end face of the tall white wall: 8 x 103 (about 6 m high at character scale), clean stone courses + vents."""
     h = 102
     a = canvas(8, h + 1)
     rect(a, 0, 0, 7, h, "ink"); rect(a, 1, 1, 6, h - 1, "n3"); rect(a, 1, 1, 2, h - 1, "n4")
-    yy, xx = np.mgrid[0:h + 1, 0:8]
-    inner = (xx >= 1) & (xx <= 6) & (yy >= 1) & (yy < h)
-    a[inner & (hash01(xx, yy, 21) < 0.08)] = P["n2"]
-    a[inner & (yy > h - 12) & (hash01(xx, yy, 22) < 0.25)] = P["n2"]
+    rect(a, 1, 1, 6, 2, "n4")
+    for y in range(16, h - 10, 16):
+        rect(a, 1, y, 6, y, "n2")
+    rect(a, 1, h - 8, 6, h - 1, "n2")
     for y in (10, 26, 42):
         rect(a, 3, y, 4, y + 2, "ink2")
     return a

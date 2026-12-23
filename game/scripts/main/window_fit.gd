@@ -1,38 +1,30 @@
 class_name WindowFit
 extends RefCounted
-## How the 640x360 game fills a window that is not 16:9 (PD-069). A window within STRETCH_TOLERANCE of 16:9 (a browser
-## window under its toolbars, most often) is covered edge to edge: the picture is stretched by that little, which the
-## eye does not see. A window further off keeps the picture's proportions, with bars. Static, no autoload and no node
-## of its own: the splash, the title screen and the shell call apply() every frame, since a window may be resized at
-## any time. web/shell.html (window.uitersFit) uses the same rule for the loading screen and Google's button.
-##
-## The shell on a phone or a tablet asks for more (`expand`, owner 2026-12-22): a window between 4:3 and 22:9 gets a
-## wider or taller view instead of bars (EXPAND: 360 px high and up to 880 wide, or 640 wide and up to 480 high). The
-## walking HUD is anchored to the view's edges; minigames and the menu screens stay a 640x360 frame in its middle.
+## PD-069. Only free exploration on the outdoor campus may reveal extra world pixels.
+## The Web opening and sign-in button use the fixed stage (uitersFit in web/shell.html).
 
-## The most a window's proportions may differ from the base's and still be covered by stretching.
-const STRETCH_TOLERANCE := 0.05
-## The window shapes (width / height) the shell's view grows to fill on a phone or a tablet.
-const EXPAND_MIN_SHAPE := 4.0 / 3.0
-const EXPAND_MAX_SHAPE := 22.0 / 9.0
+const BASE := Vector2i(640, 360)
 
 
-## IGNORE (cover the window) when `window_size` is within STRETCH_TOLERANCE of `base`'s proportions; else EXPAND when
-## `expand` is asked for and the window is between EXPAND_MIN_SHAPE and EXPAND_MAX_SHAPE; else KEEP.
-static func aspect_for(window_size: Vector2i, base: Vector2i, expand: bool = false) -> Window.ContentScaleAspect:
-	if window_size.x <= 0 or window_size.y <= 0 or base.x <= 0 or base.y <= 0:
-		return Window.CONTENT_SCALE_ASPECT_KEEP
-	var ratio := (float(window_size.x) / window_size.y) / (float(base.x) / base.y)
-	if absf(ratio - 1.0) <= STRETCH_TOLERANCE:
-		return Window.CONTENT_SCALE_ASPECT_IGNORE
-	var shape := float(window_size.x) / window_size.y
-	if expand and shape >= EXPAND_MIN_SHAPE - 0.001 and shape <= EXPAND_MAX_SHAPE + 0.001:
-		return Window.CONTENT_SCALE_ASPECT_EXPAND
-	return Window.CONTENT_SCALE_ASPECT_KEEP
+static func stage_size(window_size: Vector2i, campus: bool) -> Vector2i:
+	if not campus or window_size.x < BASE.x or window_size.y < BASE.y:
+		return BASE
+	# Round down to even dimensions so the camera centre stays on the world pixel grid.
+	@warning_ignore("integer_division")
+	var scale := mini(window_size.x / BASE.x, window_size.y / BASE.y)
+	@warning_ignore("integer_division")
+	return (window_size / (2 * scale)) * 2
 
 
-## Sets the aspect `window` should have at its size now; does nothing when it already has it.
-static func apply(window: Window, expand: bool = false) -> void:
-	var aspect := aspect_for(window.size, window.content_scale_size, expand)
+static func apply(window: Window, campus: bool = false) -> void:
+	if DisplayServer.get_name() in ["Windows", "macOS", "X11", "Wayland"] and window.min_size != BASE:
+		window.min_size = BASE
+	var stage := stage_size(window.size, campus)
+	# KEEP rounds the fitted rectangle down before integer scaling (1218x494 at
+	# 2436x990 can drop to 1x). The expanded dimensions already fit at the same
+	# whole scale on both axes, so skip that extra aspect calculation on campus.
+	var aspect := Window.CONTENT_SCALE_ASPECT_KEEP if stage == BASE else Window.CONTENT_SCALE_ASPECT_IGNORE
 	if window.content_scale_aspect != aspect:
 		window.content_scale_aspect = aspect
+	if window.content_scale_size != stage:
+		window.content_scale_size = stage

@@ -77,6 +77,7 @@ var online: MatchClient
 ## The online match is gone (show_gone): only its card is left.
 var gone: bool = false
 var views: Array[AthleteView] = []
+var _tags := Node2D.new()
 ## View ticks the court's drawing still stands still (hitstop), and the shake still running.
 var hitstop_left: int = 0
 var shake_left: int = 0
@@ -122,6 +123,11 @@ var _whistled_overtime: int = 0
 
 
 func _ready() -> void:
+	PixelSurface.attach(world)
+	_tags.name = "AthleteTags"
+	add_child(_tags)
+	move_child(_tags, world.get_index() + 1)
+	_tags.draw.connect(_draw_tags)
 	for scene: Array in [[PAUSE_SCENE, &"_pause"], [HOW_TO_SCENE, &"_how_to"]]:
 		if ResourceLoader.exists(scene[0]):
 			var node := (load(scene[0]) as PackedScene).instantiate() as Control
@@ -394,6 +400,11 @@ func _build(names: PackedStringArray = PackedStringArray(), seat_looks: PackedSt
 	hud.setup(art, feel, PARAMS, looks)
 
 
+func _draw_tags() -> void:
+	for view in views:
+		view.draw_tag(_tags)
+
+
 ## Moves everything on screen to the match's state: the court only when no hitstop holds it, the HUD always.
 func _refresh() -> void:
 	if hitstop_left > 0:
@@ -405,7 +416,9 @@ func _refresh() -> void:
 		var strength := _shake_amplitude * float(shake_left) / _shake_ticks
 		offset = Vector2(_shake_rng.randf_range(-1.0, 1.0), _shake_rng.randf_range(-1.0, 1.0)) * strength
 		shake_left -= 1
-	world.position = offset.round() + ending.offset
+	world.position = (offset + ending.offset).round()
+	_tags.position = world.position
+	_tags.queue_redraw()
 	var meter_head: Variant = null
 	if my_seat >= 0 and my_seat < views.size():
 		var tag := views[my_seat].tag_rect()

@@ -27,6 +27,7 @@ func run_tests() -> void:
 	_test_display_only()
 	_test_coverage()
 	_test_surfaces()
+	_test_phase1a_cleanup()
 	_test_fresh()
 
 
@@ -58,6 +59,12 @@ func _test_coverage() -> void:
 	var kerbs := _ids("Kerbs")
 	var verges := _ids("Verges")
 	for rec in result.records_in(["road"]):
+		var road_entry: Dictionary = builder.road_surfaces.get(rec.id, {})
+		if road_entry.get("surface", "road") == "none":
+			check(road_entry.has("basis"), "%s has a basis for road exclusion" % rec.id)
+			check(not roads.has(rec.id) and not kerbs.has(rec.id) and not verges.has(rec.id),
+				"Excluded road %s is absent from Roads, Kerbs and Verges" % rec.id)
+			continue
 		if not (roads.has(rec.id) and kerbs.has(rec.id) and verges.has(rec.id)):
 			missing.append(rec.id)
 	check(missing.is_empty(), "Every road record has asphalt, a kerb and a paved verge (%s)" % [missing])
@@ -69,6 +76,11 @@ func _test_coverage() -> void:
 	var paving := _ids("Pavement")
 	var paving_missing := PackedStringArray()
 	for rec in result.records_in(["pavement", "walkway", "ground_surface_unidentified"]):
+		var paving_entry: Dictionary = builder.paving_surfaces.get(rec.id, {})
+		if paving_entry.get("surface", "paver") == "none":
+			check(paving_entry.has("basis"), "%s has a basis for paving exclusion" % rec.id)
+			check(not paving.has(rec.id), "Excluded paving %s is absent from Pavement" % rec.id)
+			continue
 		if not paving.has(rec.id):
 			paving_missing.append(rec.id)
 	# One 12-point walkway sliver does not triangulate; nothing else may be left out.
@@ -88,6 +100,56 @@ func _test_surfaces() -> void:
 		if tex != null and not CampusGroundV02Builder.TEXTURES.values().has(tex.resource_path):
 			off_kit.append(tex.resource_path)
 	check(off_kit.is_empty(), "Only ground v02 textures are used (%s)" % [off_kit])
+
+
+func _test_phase1a_cleanup() -> void:
+	var road_patch := overlay.get_node_or_null("Roads/road_cb2cbab6_7") as Polygon2D
+	var kerb_patch := overlay.get_node_or_null("Kerbs/road_cb2cbab6_7") as Polygon2D
+	var cafe_voi_gap := Vector2(-273.0, -2390.0)
+	check(road_patch != null and Geometry2D.is_point_in_polygon(cafe_voi_gap, road_patch.polygon),
+		"Café Vối road patch fills the isolated pavement cutout")
+	check(kerb_patch != null and Geometry2D.is_point_in_polygon(cafe_voi_gap, kerb_patch.polygon),
+		"Café Vối road kerb no longer surrounds a cutout hole")
+	check(not _ids("Roads").has("road_1f7baa80"),
+		"Misclassified perimeter strip road_1f7baa80 behind Tòa D is omitted")
+	check(not _ids("Roads").has("road_31305141"),
+		"Misclassified perimeter strip road_31305141 west of Gate B is omitted")
+	check(not _ids("Pavement").has("ground_surface_unidentified_4e430567"),
+		"Northern fence sliver strip ground_surface_unidentified_4e430567 is omitted")
+	var north_spike_points: Array[Vector2] = [
+		Vector2(-350.0, -2850.0),
+		Vector2(-1500.0, -2888.0),
+		Vector2(450.0, -2582.0),
+		Vector2(650.0, -2513.0),
+	]
+	var north_hits := 0
+	var toa_d_east_courtyard := false
+	for node in overlay.get_node("Pavement").get_children():
+		if node.get_meta(&"campus_id", "") != &"pavement_95957e27":
+			continue
+		var poly := node as Polygon2D
+		if Geometry2D.is_point_in_polygon(Vector2(290.0, -2580.0), poly.polygon):
+			toa_d_east_courtyard = true
+		for pt in north_spike_points:
+			if Geometry2D.is_point_in_polygon(pt, poly.polygon):
+				north_hits += 1
+	check(toa_d_east_courtyard, "Tòa D east paved courtyard remains intact")
+	check(north_hits == 0, "No northern perimeter pavement fence spikes remain (%d hits)" % north_hits)
+	var streak_points: Array[Vector2] = [
+		Vector2(-460.0, -1910.2),
+		Vector2(-460.0, -1903.2),
+		Vector2(-395.0, -1848.5),
+		Vector2(-395.0, -1841.5),
+	]
+	var stray_hits := 0
+	for node in overlay.get_node("Pavement").get_children():
+		if node.get_meta(&"campus_id", "") != &"walkway_773fd6da":
+			continue
+		var poly := node as Polygon2D
+		for pt in streak_points:
+			if Geometry2D.is_point_in_polygon(pt, poly.polygon):
+				stray_hits += 1
+	check(stray_hits == 0, "No Tòa B east walkway diagonal streaks remain across lawn_73ef113a (%d hits)" % stray_hits)
 
 
 func _test_fresh() -> void:

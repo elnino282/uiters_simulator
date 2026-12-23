@@ -72,11 +72,14 @@ func _test_mobile_platform_and_safe_area() -> void:
 			[20.0, 10.0, 0.0, 0.0],
 			"Corner hole-punch cutout maps only top-left inset")
 
-	# Portrait orientation (1080x2400) where game fills full width (1080) with top/bottom letterbox, horizontal cutout inset.
+	# At 1x the portrait side bars absorb the entire 54 px cutout.
 	var portrait := MobilePlatform.safe_area_insets_for_rect(
 		Vector2(640, 360), Vector2i(1080, 2400), Rect2i(54, 120, 972, 2160))
-	check(portrait["left"] > 30.0 and portrait["right"] > 30.0 and portrait["top"] == 0.0 and portrait["bottom"] == 0.0,
-			"Portrait mode maps horizontal cutouts cleanly without false vertical insets inside letterbox")
+	check_eq(portrait, insets, "Portrait bars absorb the cutouts on all sides")
+	var inset := MobilePlatform.safe_area_insets_for_rect(
+		Vector2(640, 360), Vector2i(1366, 768), Rect2i(63, 44, 1240, 680))
+	check_eq(inset, {"left": 10.0, "top": 10.0, "right": 10.0, "bottom": 10.0},
+			"Only the part of a cutout inside the centred 2x stage affects the HUD")
 
 	var hud := await _mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
 	hud.apply_safe_area({"left": 14.0, "top": 4.0, "right": 10.0, "bottom": 2.0})
@@ -586,8 +589,8 @@ func _test_web_safe_rect() -> void:
 	check_eq(MobilePlatform.safe_rect_from_edges(window, "0,0,0,0"), Rect2i(Vector2i.ZERO, window), "No cutout is the whole window")
 	check_eq(MobilePlatform.safe_rect_from_edges(window, ""), Rect2i(Vector2i.ZERO, window), "A page that says nothing is no cutout")
 	check_eq(MobilePlatform.safe_rect_from_edges(window, "null"), Rect2i(Vector2i.ZERO, window), "nor is an answer that is no four numbers")
-	# The shell's view on that phone is 779x360 (EXPAND): 3.25 window pixels to one of the game's.
-	var insets := MobilePlatform.safe_area_insets_for_rect(Vector2(779, 360), window, MobilePlatform.safe_rect_from_edges(window, "141,0,141,63"))
-	check(absf(float(insets["left"]) - 43.4) < 0.2 and absf(float(insets["right"]) - 43.4) < 0.2
-			and absf(float(insets["bottom"]) - 19.4) < 0.2 and is_zero_approx(float(insets["top"])),
-			"In the wide view the notch is about 43 game pixels on each side and the home bar 19 (%s)" % insets)
+	var view := WindowFit.stage_size(window, true)
+	check_eq(view, Vector2i(844, 390), "The campus uses the full phone at 3x")
+	var insets := MobilePlatform.safe_area_insets_for_rect(Vector2(view), window, MobilePlatform.safe_rect_from_edges(window, "141,0,141,63"))
+	check_eq(insets, {"left": 47.0, "right": 47.0, "top": 0.0, "bottom": 21.0},
+			"The wide view accounts for both notches and the home bar at 3x")

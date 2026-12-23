@@ -33,6 +33,10 @@ func run_tests() -> void:
 	check(screen._tiles[0].disabled and screen._tiles[0].text == "—", "50:50 empties two answers")
 	screen.show_state(QUESTION.merged({"phase": "locked", "choice": 1, "ms": 1000}, true))
 	check_eq(_face(screen), &"thinking", "The MC thinks while the answer is locked")
+	for tick in 12:
+		check_eq(_mc(screen).scale, Vector2.ONE, "The MC keeps native pixels during the bounce")
+		check_eq(_mc(screen).position, _mc(screen).position.round(), "The expression stays on the pixel grid")
+		await ticks(1)
 	check(not screen._buttons.has("cl_lock"), "and nothing is left to press")
 	screen.show_state(QUESTION.merged({"phase": "reveal", "choice": 1, "answer": 1, "why": "Vì thế.", "ms": 2000}, true))
 	check_eq(_face(screen), &"happy", "happy at a right answer")

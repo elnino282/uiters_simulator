@@ -7,7 +7,7 @@
   "asset_id": "building_d_v02",
   "kind": "building",
   "status": "integrated",
-  "description": "Tòa D v02 atlas (PD-028): region `base` (walls below 12 px, under the player at the pivot 135,-2471, z_index -2), `upper_porch` (porch roof and posts at the porch's front edge), 9 rows `upper_e00`..`upper_e08` on the visible short end and 17 strips `upper_s00`..`upper_s16` along the long axis, each Y-sorted at its front-most ground point. Regions: game/art_source/uit_building_d_v01/export_draft/uit_building_d_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up layer (eave shadow on the walls, lettering on the porch banner and the sign).",
+  "description": "Tòa D v02 atlas (PD-028): region `base` (walls below 12 px, under the player at the pivot 135,-2471, z_index -2), `upper_porch` (porch roof and posts at the porch's front edge), 9 rows `upper_e00`..`upper_e08` on the visible short end and 17 strips `upper_s00`..`upper_s16` along the long axis, each Y-sorted at its front-most ground point. Phase 1C + Revision: 3D hip-slope lighting separation (`cool2` NW/west, `cool1` front, `ink2` shaded east), simplified 4 px tile courses without cross-hatching, eave/porch overhangs, and clean sign/banner pixels. Regions: game/art_source/uit_building_d_v01/export_draft/uit_building_d_v02.atlas.json.",
   "target": {
     "width": 498,
     "height": 570,

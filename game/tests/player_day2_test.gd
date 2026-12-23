@@ -135,8 +135,8 @@ func _run() -> void:
 
 
 func _check_rendered_camera() -> void:
-    # Optional real-renderer check: the unchanged head pixels must stay fixed
-    # on screen while fractional diagonal physics movement crosses pixel edges.
+    # Run with --fixed-fps 60 --resolution 1280x720 --script res://tests/player_day2_test.gd -- --visual.
+    # Compare against the current pose so intentional head bob is not mistaken for camera drift.
     camera.limit_left = -10000000
     camera.limit_top = -10000000
     camera.limit_right = 10000000
@@ -144,26 +144,34 @@ func _check_rendered_camera() -> void:
     player.position = Vector2(100, 100)
     Input.action_press(&"move_right")
     Input.action_press(&"move_down")
-    var first_head := Vector2i(-1, -1)
+    player.reset_physics_interpolation()
+    camera.call(&"snap_to_target")
     var seen_frames: Dictionary = {}
     for step in 24:
         await _tick()
         await RenderingServer.frame_post_draw
-        seen_frames[sprite.frame] = true
+        var frame := sprite.current_frame()
+        seen_frames[frame] = true
         var image := root.get_texture().get_image()
-        var head := Vector2i(-1, -1)
-        for y in range(150, 190):
-            for x in range(300, 340):
-                if image.get_pixel(x, y).is_equal_approx(Color("49342d")):
-                    head = Vector2i(x, y)
+        var scale := image.get_width() / 640
+        var origin := image.get_size() / 2 + Vector2i(Paperdoll.CELL_OFFSET) * scale
+        var cell := Vector2i(sprite.current_column(), Paperdoll.ROW_OF[sprite.facing]) * Paperdoll.CELL_SIZE
+        var mask := Image.create_empty(24, 32, false, Image.FORMAT_RGBA8)
+        for layer: StringName in Paperdoll.LAYER_ORDER:
+            var texture := sprite.layer_texture(layer)
+            if texture != null:
+                mask.blend_rect(texture.get_image(), Rect2i(cell, Paperdoll.CELL_SIZE), Vector2i.ZERO)
+        var background := image.get_pixel(0, 0)
+        var aligned := scale > 0 and not mask.is_empty() and mask.get_used_rect().has_area()
+        for y in 32 * scale:
+            for x in 24 * scale:
+                var visible_pixel := image.get_pixelv(origin + Vector2i(x, y)) != background
+                if visible_pixel != (mask.get_pixel(x / scale, y / scale).a > 0.0):
+                    aligned = false
                     break
-            if head.x >= 0:
+            if not aligned:
                 break
-        if step == 0:
-            first_head = head
-            _check(head.x >= 0, "Renderer displays the placeholder sprite")
-            image.save_png("res://.godot/day2_preview.png")
-        _check(head == first_head, "Rendered player head stays pixel aligned during diagonal travel")
+        _check(aligned, "Rendered player matches the centred pose at step %d, frame %d" % [step, frame])
     _check(seen_frames.size() > 1, "Walk animation advances frames while moving")
     _release_actions()
     await _tick()

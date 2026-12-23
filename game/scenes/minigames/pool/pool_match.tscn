@@ -27,8 +27,7 @@ color = Color(0.247, 0.247, 0.333, 1)
 
 [node name="Table" type="Node2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(65, 46)
-scale = Vector2(1.1, 1.1)
+position = Vector2(88, 58)
 script = ExtResource("2_table")
 
 [node name="AimPad" type="Control" parent="."]

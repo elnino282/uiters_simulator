@@ -172,14 +172,14 @@ Bản server và bản Web phải dùng cùng `NetProtocol.VERSION` khi phát h�
 - Bàn nằm ngang giữa màn 640×360, mặt chơi tỉ lệ 2:1, nỉ xanh dương như bàn ở Tòa A tầng 2
   (`prop_toa_a_billiard_table_v01`), bảng màu `upl_core_v1`, viền `#222034`. Bàn, bi, gậy, HUD hiện **vẽ bằng code lúc
   chạy** (`PoolTableView`, `PoolBallArt`, `PoolFx`, `PoolHud`); chưa có file art nào trong `game/assets/`.
-- Bố cục màn trận (640×360): dải trên cao 24 px chỉ có đầu, tên, khay bi và đồng hồ; bàn vẽ ở tỉ lệ 1,1 chiếm phần
-  giữa (vật lý vẫn tính theo đơn vị bàn cũ); thanh lực sát mép trái, bảng xoáy và các nút cảm ứng sát mép phải; hàng
+- Bố cục màn trận (640×360): dải trên cao 24 px chỉ có đầu, tên, khay bi và đồng hồ; mặt bàn 464×232 px ở
+  tỉ lệ 1×, cả khung là 496×264 px; thanh lực sát mép trái, bảng xoáy và các nút cảm ứng sát mép phải; hàng
   dưới có nút Xếp lại bàn (chỉ khi luyện tập), dòng thông báo và nút Dừng. Dòng thông báo chỉ hiện khi có việc: lỗi,
   chia nhóm, bi cái trong tay, đối thủ đang ngắm, mất kết nối, chờ bi dừng (luyện tập); không còn chú giải điều khiển.
 - Bi 12 px không đủ chỗ cho số: phân biệt bằng màu và dải sọc. Khay bi ở HUD cho thấy bi của mỗi nhóm (bi đã vào lỗ
   mờ đi), cũng không có số.
-- Có lề an toàn (tai thỏ, thanh hệ thống) thì các nút dời vào trong và bàn thu nhỏ vừa phần còn lại, không bị dải trên
-  hay thanh lực che; không có lề thì bàn đúng chỗ và cỡ cũ.
+- Khi có tai thỏ hoặc thanh hệ thống, các nút dời vào trong và bàn giữ nguyên kích thước. Nếu vùng an toàn
+  rộng dưới 588 px, thanh lực chuyển sang phải, dưới bảng xoáy và trên hai nút chỉnh hướng.
 - Phản hồi: bi trượt mượt giữa các tick, bóng đổ và ánh đèn trên bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo
   lực, lao tới, đi tiếp qua chỗ bi rồi rút ra (cả cú của máy và của đối thủ online), rung nhẹ khi phá mạnh, bi vào lỗ
   chìm dần, chữ lớn khi phạm lỗi, khi chia nhóm và khi thua. Thanh lực đổi màu và ghi phần trăm khi kéo; đồng hồ có vạch

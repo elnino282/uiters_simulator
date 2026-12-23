@@ -29,10 +29,28 @@ def ipt(p):
     return [int(round(float(p[0]))), int(round(float(p[1])))]
 
 
+def _with_d_apron_contact_ao(arr):
+    """Calm apron grain and bake 1 px wall/step contact AO where apron meets building footprint."""
+    from building_kit.upl_pixel import P
+    out = arr.copy()
+    pav = out > 0
+    top_edge = pav & (np.roll(out, 1, 0) == 0)
+    top_edge[0, :] = False
+    out[top_edge & (out == P["n3"])] = P["n2"]
+    return out
+
+
 def main():
     arr, tl = S1.apron()
-    atlas, rects = pack({"apron": arr}, min_width=256)
+    arr = _with_d_apron_contact_ao(arr)
+    approved = json.loads((OUT / "uit_building_d_props_v02.atlas.json").read_text(encoding="utf-8"))
+    rx, ry, rw, rh = approved["regions"]["apron"]["region"]
+    assert arr.shape[1] == rw and arr.shape[0] == rh
+    atlas = np.zeros((approved["size"][1], approved["size"][0]), np.uint8)
+    atlas[ry:ry + rh, rx:rx + rw] = arr
     size = save(atlas, OUT / "uit_building_d_props_v02.png")
+    save(atlas, HERE.parents[2] / "assets/campus/toa_d/uit_building_d_props_v02.png")
+    rects = {"apron": [rx, ry, rw, rh]}
     meta = {"asset": "uit_building_d_props_v02", "texture": "uit_building_d_props_v02.png", "size": list(size),
             "regions": {n: {"region": r} for n, r in rects.items()}}
     place = {"pivot_game_px": V1.PIVOT, "props_atlas": "uit_building_d_props_v02.atlas.json",

@@ -47,6 +47,7 @@ func load_level(scene: PackedScene) -> LevelFacade:
 	cached = null
 	current = scene.instantiate()
 	add_child(current)
+	_attach_surface()
 	return _arrive()
 
 
@@ -77,6 +78,7 @@ func enter(level_id: StringName, spawn_id: StringName) -> LevelFacade:
 		target = definition.scene.instantiate()
 		current = target
 		add_child(target)
+		_attach_surface()
 		facade().place_player(spawn_id)
 	else:
 		current = target
@@ -125,6 +127,11 @@ func find_level(level_id: StringName) -> LevelDefinition:
 		if definition.level_id == level_id:
 			return definition
 	return null
+
+
+func _attach_surface() -> void:
+	if current is CanvasItem:
+		PixelSurface.attach(current as CanvasItem, true)
 
 
 func _arrive() -> LevelFacade:

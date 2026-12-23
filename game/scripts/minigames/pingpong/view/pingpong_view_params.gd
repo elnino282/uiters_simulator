@@ -17,12 +17,9 @@ extends Resource
 @export_range(0.0, 1.0) var sway_follow: float = 0.08
 
 @export_group("Pixels")
-## The court is drawn unsmoothed on the game's 640 x 360 grid times a whole number: the scale the window shows
-## the game at, at most `pixel_scale_max` (on a touch screen `pixel_scale_touch`). At 1 a 3D pixel is a pixel of
-## the game and things move a game pixel at a time; above it the textures keep their big pixels and things move
-## by screen pixels.
-@export_range(1, 4) var pixel_scale_max: int = 3
-@export_range(1, 4) var pixel_scale_touch: int = 2
+## Both input modes use the same logical grid as the 2D courts (PD-124).
+@export_range(1, 4) var pixel_scale_max: int = 1
+@export_range(1, 4) var pixel_scale_touch: int = 1
 ## Rows of the game's grid, and the width of a prop's ink outline in pixels of it (whatever the scale).
 @export var pixel_rows: float = 360.0
 @export var outline_pixels: float = 1.0

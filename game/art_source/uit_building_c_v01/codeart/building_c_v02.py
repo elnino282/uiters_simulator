@@ -38,6 +38,7 @@ BLOCKS = V1.WINGS + [V1.LOBBY, V1.WEST] + V1.TOWERS                       # soli
 
 # ---- generator changes ------------------------------------------------------------------------------------------
 def v02_shade(zb, img):
+    from building_kit.solids import edge_distance
     z, gx, gy = zb.wz, zb.wx, zb.wy
     nx, ny = zb.field("nx", 0.0), zb.field("ny", 0.0)
     tone = tones(nx, ny)
@@ -105,19 +106,81 @@ def v02_shade(zb, img):
         touched |= band
     paint(img, m & (z < 1.5), "c_wall_dark", tone)
 
-    # red-orange roofs: even courses along u (every 4 px of v), joints staggered every 6 px
+    # red-orange terracotta roofs: clean sculpted courses, sunlit tile glints & NW parapet shadow
     for kind, poly in (("lobby_roof", V1.rect(V1.LOBBY)), ("west_roof", V1.rect(V1.WEST))):
         mk = zb.kind_mask(kind)
         from building_kit.solids import edge_distance
         dist = edge_distance(gx, gy, poly)
-        body = mk & (dist >= 2)
+        lit = np.zeros(mk.shape, bool)
+        best = np.full(mk.shape, np.inf)
+        for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+            L = math.hypot(bx - ax, by - ay) or 1e-9
+            enx, eny = -(by - ay) / L, (bx - ax) / L
+            d = edge_distance(gx, gy, [(ax, ay), (bx, by)])
+            closer = d < best
+            best = np.where(closer, d, best)
+            lit = np.where(closer, (enx * V1.LIGHT[0] + eny * V1.LIGHT[1]) > 0, lit)
+        body = mk & (dist >= 2.0)
         img[body] = P["warm2"]
-        course = np.floor(v / 4)
-        img[body & (np.mod(np.floor(v), 4) == 0)] = P["warm1"]
-        joint = np.mod(np.floor(u) + 3 * np.mod(course, 2), 6) == 0
-        img[body & joint & (np.mod(np.floor(v), 4) == 2)] = P["warm1"]
-        img[body & (dist < 3)] = P["earth1"]
-        touched |= body
+        v_mod = np.mod(np.floor(v), 5)
+        img[body & (v_mod == 0)] = P["warm1"]
+        # Crisp warm3 sunlit terracotta glint only along exposed NW tile edge (no mid-roof diagonal cut!)
+        if body.any():
+            img[body & (v_mod == 1) & (dist < 10.0) & lit] = P["warm3"]
+        # Staggered vertical terracotta joints every 10 px cleanly (2 px tall segments)
+        course = np.floor(v / 5)
+        joint = np.mod(np.floor(u) + 5 * np.mod(course, 2), 10) == 0
+        img[body & joint & ((v_mod == 2) | (v_mod == 3))] = P["warm1"]
+        # Crisp NW inner parapet cast shadow + subtle dark rim
+        img[body & (dist < 4.2) & lit] = P["earth1"]
+        img[body & (dist < 2.8) & ~lit] = P["warm1"]
+        # Clean coping on red-orange blocks
+        cap = mk & (dist < 2.0)
+        img[cap] = np.where(lit[cap], P["n4"], P["n3"])
+        touched |= mk
+
+    # flat concrete wing roofs & tower roofs: remove random 1 px speckles, add crisp expansion seams & NW parapet shadow
+    from building_kit.solids import edge_distance
+    for kind, poly_list in (("roof", [V1.rect(r) for r in V1.WINGS]),
+                            ("tower_roof", [V1.rect(r) for r in V1.TOWERS])):
+        mk = zb.kind_mask(kind)
+        if not mk.any():
+            continue
+        dist = np.full(mk.shape, np.inf)
+        lit = np.zeros(mk.shape, bool)
+        for pl in poly_list:
+            for (ax, ay), (bx, by) in zip(pl, pl[1:] + pl[:1]):
+                L = math.hypot(bx - ax, by - ay) or 1e-9
+                enx, eny = -(by - ay) / L, (bx - ax) / L
+                d = edge_distance(gx, gy, [(ax, ay), (bx, by)])
+                closer = d < dist
+                dist = np.where(closer, d, dist)
+                lit = np.where(closer, (enx * V1.LIGHT[0] + eny * V1.LIGHT[1]) > 0, lit)
+        img[mk] = P["n3"]
+        well = mk & (dist >= 4.5)
+        seam_u = (np.mod(np.floor(u), 44) == 0) & (np.mod(np.floor(v), 2) == 0)
+        seam_v = (np.mod(np.floor(v), 36) == 0) & (np.mod(np.floor(u), 2) == 0)
+        img[well & (seam_u | seam_v)] = P["n2"]
+        img[mk & (dist >= 2.0) & (dist < 4.5) & lit] = P["n2"]
+        img[mk & (dist >= 2.0) & (dist < 2.9) & lit] = P["n1"]
+        cap = mk & (dist < 2.0)
+        img[cap] = np.where(lit[cap], P["n4"], P["n3"])
+        touched |= mk
+
+    # calm courtyard grass noise (clustered soft tufts instead of random static)
+    ym = zb.kind_mask("yard")
+    if ym.any():
+        img[ym] = P["veg2"]
+        tuft = (hash01(np.floor(u / 3), np.floor(v / 3), 4) < 0.09) & (np.mod(np.floor(u + v), 3) != 0)
+        img[ym & tuft] = P["veg3"]
+        rim = np.zeros(ym.shape, bool)
+        for c in V1.COURTS:
+            (u0, u1), (v0, v1) = c["u"], c["v"]
+            inside_c = (u >= u0) & (u <= u1) & (v >= v0) & (v <= v1)
+            rim |= inside_c & ((u - u0 < 4) | (u1 - u < 4) | (v - v0 < 4) | (v1 - v < 4))
+        img[ym & rim] = P["n3"]
+        img[ym & rim & (np.mod(np.floor(u + v), 8) == 0)] = P["n2"]
+        touched |= ym
 
     # air-conditioner units on some hood tops (one per chosen bay and storey)
     ht = zb.kind_mask("hood_top")
@@ -130,6 +193,20 @@ def v02_shade(zb, img):
     img[ac] = P["n4"]
     img[ac & ((rel >= 16) | (np.mod(np.floor(v), 5) == 0))] = P["n2"]
     touched |= ac
+
+    # cast 1 px cool1/ink2 shadow directly below sun hoods & top white coping onto wing/west/tower walls
+    hood_slab = zb.kind_mask("hood") | zb.kind_mask("hood_fin")
+    sh_hood = np.roll(hood_slab, 1, 0) & ~hood_slab
+    wing_wall = (zb.kind_mask("wing") | zb.kind_mask("west")) & facing_n
+    img[wing_wall & sh_hood & (tone != "S")] = P["cool1"]
+    img[wing_wall & sh_hood & (tone == "S")] = P["ink2"]
+    under_wing_cap = zb.kind_mask("wing") & (z < V1.WING_TOP - 2) & (z >= V1.WING_TOP - 3.2)
+    img[under_wing_cap & (tone != "S")] = P["cool1"]
+    img[under_wing_cap & (tone == "S")] = P["ink2"]
+    under_west_cap = zb.kind_mask("west") & (z < V1.WEST["roof_z"] - 2) & (z >= V1.WEST["roof_z"] - 3.2)
+    img[under_west_cap & (tone != "S")] = P["cool1"]
+    img[under_west_cap & (tone == "S")] = P["ink2"]
+    touched |= wing_wall | zb.kind_mask("west")
 
     # re-draw the silhouette edges that the repaint covered
     part = zb.field("part", -1).astype(int)
@@ -225,8 +302,18 @@ def main():
         rx0, ry0 = xs.min(), ys.min()
         regions[name] = a[ry0:ys.max() + 1, rx0:xs.max() + 1]
         nodes[name] = (pivots[k], (int(rx0), int(ry0)))
-    atlas, rects = pack(regions)
+    approved = json.loads((OUT / "uit_building_c_v02.atlas.json").read_text(encoding="utf-8"))
+    old_regions = {n: r["region"] for n, r in approved["regions"].items()}
+    atlas = np.zeros((approved["size"][1], approved["size"][0]), np.uint8)
+    rects = {}
+    for n, patch in regions.items():
+        rx, ry, rw, rh = old_regions[n]
+        assert patch.shape[1] <= rw and patch.shape[0] <= rh, f"C region {n} grew {patch.shape[::-1]} > {(rw, rh)}"
+        atlas[ry:ry + patch.shape[0], rx:rx + patch.shape[1]] = patch
+        rects[n] = [rx, ry, patch.shape[1], patch.shape[0]]
     size = save(atlas, OUT / "uit_building_c_v02.png")
+    publish = HERE.parents[2] / "assets/campus/buildings/uit_building_c_v02.png"
+    save(atlas, publish)
     meta = {"asset": "uit_building_c_v02", "texture": "uit_building_c_v02.png", "size": list(size),
             "decision": "PD-026: base under the player (z_index -2, over the apron decal at -3); the upper layer in 16 px "
                         "strips along the long axis, each at the front-most ground point of the building in the strip, "

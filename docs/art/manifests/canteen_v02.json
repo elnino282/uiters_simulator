@@ -7,7 +7,7 @@
   "asset_id": "canteen_v02",
   "kind": "building",
   "status": "integrated",
-  "description": "Nhà ăn v02 atlas (PD-029): region `base` (plinth, walls below 12 px and the railing, under the player at the pivot -1468,-2092, z_index -2) and 29 upper columns `upper_c00`..`upper_c28`, 16 px wide on screen, each Y-sorted at the front-most ground point of the walls in its column. Regions: game/art_source/uit_canteen_v01/export_draft/uit_canteen_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up (the parapet edge straightened over three jogs of the footprint on the north-east wall).",
+  "description": "Nhà ăn v02 atlas (PD-029): region `base` (plinth, walls below 12 px and the railing, under the player at the pivot -1468,-2092, z_index -2) and 29 upper columns `upper_c00`..`upper_c28`, 16 px wide on screen, each Y-sorted at the front-most ground point of the walls in its column. Regions: game/art_source/uit_canteen_v01/export_draft/uit_canteen_v02.atlas.json. Phase 1C + Revision: smoothed curved glass bays, layered blinds, unbroken fascia ledges, quiet warm roof membrane without dot speckles or technical grids, and exact pre-remaster exterior binary-alpha silhouette preservation (`0` alpha diff).",
   "target": {
     "width": 503,
     "height": 1103,

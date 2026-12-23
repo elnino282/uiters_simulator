@@ -49,7 +49,62 @@ def render():
     return full, layer, (float(zb.x0 + cx0), float(zb.y0 + cy0))
 
 
+def _pack_preserving_slots(regions: dict, baseline_atlas: dict):
+    """Place each refined region inside its exact baseline slot [x, y, w, h] so main.tscn region_rects stay valid."""
+    if not baseline_atlas:
+        return pack(regions, min_width=512)
+    bw, bh = baseline_atlas["size"]
+    atlas = np.zeros((bh, bw), np.uint8)
+    rects = {}
+    for n, arr in regions.items():
+        rx, ry, rw, rh = baseline_atlas["regions"][n]["region"]
+        h, w = arr.shape
+        assert h <= rh and w <= rw, f"Region {n} grew from {(rw, rh)} to {(w, h)}"
+        atlas[ry:ry + h, rx:rx + w] = arr
+        rects[n] = [rx, ry, rw, rh]
+    return atlas, rects
+
+
+def _clean_nw_rear_wall_sliver(full: np.ndarray, layer: np.ndarray) -> None:
+    """Repair internal ledge ink pinholes/runs inside cream floor dividers and smooth the NW rear corner seam."""
+    # 1. Remove horizontal dark ink/ink2 runs (1..10 px wide) trapped inside cream fascia ledges (above & below opaque)
+    cream = (full == P["n4"]) | (full == P["n3"])
+    dark = (full == P["ink"]) | (full == P["ink2"])
+    H, W = full.shape
+    for y in range(4, H - 4):
+        x = 5
+        while x < W - 5:
+            if dark[y, x]:
+                x0 = x
+                while x < W - 5 and dark[y, x]:
+                    x += 1
+                run_len = x - x0
+                # Check if flanked horizontally on both sides by cream and sandwiched between opaque ledge/wall/roof rows
+                left_ok = cream[y, x0 - 1]
+                right_ok = cream[y, x]
+                above_ok = np.all(cream[y - 1, x0:x] | cream[y - 2, x0:x] | (full[y - 1, x0:x] == P["earth4"]) | (full[y - 1, x0:x] == P["earth3"]) | (full[y - 1, x0:x] == P["earth2"]) | (full[y - 1, x0:x] == P["cool3"]))
+                below_ok = np.all(cream[y + 1, x0:x] | (full[y + 1, x0:x] == P["cool3"]) | (full[y + 1, x0:x] == P["cool2"]))
+                # Exclude true architectural V-corners or steep structural steps
+                is_ledge_band = np.any(cream[y - 1, x0:x]) and (np.any(cream[y + 1, x0:x]) or np.any(full[y + 1, x0:x] == P["cool3"]) or np.any(full[y + 1, x0:x] == P["cool2"]))
+                if run_len <= 10 and left_ok and right_ok and above_ok and below_ok and is_ledge_band:
+                    fill_col = full[y, x0 - 1]
+                    full[y, x0:x] = fill_col
+            else:
+                x += 1
+
+    # 2. Smooth internal NW rear corner ledge ink/wall glitches inside coping (never smear wall cool3 onto parapet)
+    sub_f = full[24:96, 171:179]
+    for y in range(sub_f.shape[0]):
+        for x in range(1, sub_f.shape[1] - 1):
+            is_parapet_row = (sub_f[y - 1, x] in (P["n4"], P["n3"]) or sub_f[min(y + 1, sub_f.shape[0] - 1), x] in (P["n4"], P["n3"]))
+            if sub_f[y, x] in (P["ink"], P["ink2"], P["cool3"], P["cool2"]) and is_parapet_row and sub_f[y, x + 1] in (P["n4"], P["n3"]):
+                if x >= 1 and sub_f[y, x - 1] in (P["ink"], P["ink2"], P["n4"], P["n3"]):
+                    sub_f[y, x] = sub_f[y, x + 1]
+
+
 def main():
+    baseline_path = OUT / "uit_canteen_v02.atlas.json"
+    baseline_atlas = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else None
     full, layer, (ox, oy) = render()
     TOUCH.mkdir(exist_ok=True)
     save(full, TOUCH / "canteen_generated_v02.png")
@@ -60,6 +115,7 @@ def main():
         t = from_rgba(Image.open(tp))
         assert t.shape == full.shape, f"touch-up canvas {t.shape} != {full.shape}"
         tm = t > 0
+        # Preserve walkway-join silhouette touchups carefully
         new = tm & (layer == 0)
         full[tm] = t[tm]
         layer[new] = 2
@@ -71,6 +127,8 @@ def main():
         full[e] = 0
         layer[e] = 0
         n_touch += int(e.sum())
+
+    _clean_nw_rear_wall_sliver(full, layer)
 
     walls = V1.offset_polygon(V1.WALLS, V1.FIN_OUT)
     regions = {"base": np.where(layer == 1, full, 0).astype(np.uint8)}
@@ -86,10 +144,24 @@ def main():
             pivot = front_most_in_columns(walls, gx0 - STEP, gx0 + a.shape[1] + STEP)
         ys, xs = np.nonzero(a)
         name = f"upper_c{c0 // STEP:02d}"
-        regions[name] = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-        nodes[name] = (pivot, (c0 + int(xs.min()), int(ys.min())))
-    atlas, rects = pack(regions, min_width=512)
+        if baseline_atlas and name in baseline_atlas["regions"]:
+            br = baseline_atlas["regions"][name]
+            bx0 = int(br["node_pos_game_px"][0] + br["offset"][0] - ox)
+            by0 = int(br["node_pos_game_px"][1] + br["offset"][1] - oy)
+            bw, bh = br["region"][2], br["region"][3]
+            regions[name] = up[by0:by0 + bh, bx0:bx0 + bw]
+            nodes[name] = (pivot, (bx0, by0))
+        else:
+            regions[name] = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            nodes[name] = (pivot, (c0 + int(xs.min()), int(ys.min())))
+    if baseline_atlas and "base" in baseline_atlas["regions"]:
+        br = baseline_atlas["regions"]["base"]
+        regions["base"] = regions["base"][:br["region"][3], :br["region"][2]]
+    atlas, rects = _pack_preserving_slots(regions, baseline_atlas)
     size = save(atlas, OUT / "uit_canteen_v02.png")
+    assets_dst = V1.ROOT / "game/assets/campus/buildings/uit_canteen_v02.png"
+    if assets_dst.parent.exists():
+        save(atlas, assets_dst)
     meta = {"asset": "uit_canteen_v02", "texture": "uit_canteen_v02.png", "size": list(size),
             "decision": "PD-029: base under the player (z_index -2, over the apron decal at -3); the upper layer in 16 px "
                         "screen columns, each at the front-most ground point of the walls in its column",

@@ -24,15 +24,64 @@ def load(name):
     return from_rgba(Image.open(OUT / name))
 
 
+def _with_wall_contact_ao(apron: np.ndarray, origin) -> np.ndarray:
+    """Add crisp 1-2 px baked ambient occlusion along Café Vối's wall base and brick planters on the light apron."""
+    from building_kit.upl_pixel import P
+    from building_kit.solids import edge_distance
+    out = apron.copy()
+    h, w = out.shape
+    xs = origin[0] + np.arange(w)[None, :] + 0.5
+    ys = origin[1] + np.arange(h)[:, None] + 0.5
+    d_hall = edge_distance(xs, ys, V1.HALL)
+    d_west = edge_distance(xs, ys, V1.WEST)
+    near_wall = ((d_hall >= 0.0) & (d_hall < 1.8)) | ((d_west >= 0.0) & (d_west < 1.8))
+    for poly in V1.PLANTERS:
+        dp = edge_distance(xs, ys, poly)
+        near_wall |= (dp >= 0.0) & (dp < 1.3)
+    out[near_wall & (out == P["n4"])] = P["n3"]
+    return out
+
+
+def _pack_props_preserving_slots(regions: dict, baseline_atlas: dict):
+    if not baseline_atlas:
+        return pack(regions, min_width=512)
+    bw, bh = baseline_atlas["size"]
+    atlas = np.zeros((bh, bw), np.uint8)
+    rects = {}
+    for n, arr in regions.items():
+        rx, ry, rw, rh = baseline_atlas["regions"][n]["region"]
+        h, w = arr.shape
+        assert h <= rh and w <= rw, f"Prop region {n} grew from {(rw, rh)} to {(w, h)}"
+        atlas[ry:ry + h, rx:rx + w] = arr
+        rects[n] = [rx, ry, rw, rh]
+    return atlas, rects
+
+
 def main():
+    baseline_props_path = OUT / "uit_cafe_voi_props_v02.atlas.json"
+    baseline_props = json.loads(baseline_props_path.read_text(encoding="utf-8")) if baseline_props_path.exists() else None
     s1 = json.loads((OUT / "uit_cafe_voi_surroundings_v01.json").read_text(encoding="utf-8"))
     # v02 change: the third table and the middle umbrella move from u 1338 to u 1346, so its chair no longer stands in
     # front of the counter (u 1322-1336); everything else as the approved v01.
     V1.TABLES_U = [1224.0, 1282.0, 1346.0, 1404.0, 1428.0]
     V1.UMBRELLAS_U = [1224.0, 1346.0, 1416.0]
-    _, parts, canopy_meta, rects, atlas = V1.outdoor(extra={"apron": load(s1["decals"][0]["texture"])}, min_width=512)
+    apron_img = _with_wall_contact_ao(load(s1["decals"][0]["texture"]), s1["decals"][0]["node_pos_game_px"])
+    _, parts, canopy_meta, _, _ = V1.outdoor(extra={"apron": apron_img}, min_width=512)
     od = {"parts": parts, "canopies": canopy_meta}
+    # Reconstruct exact region arrays cleanly and place into fixed baseline atlas slots
+    from building_cafe_voi_v01 import render_props, render_canopies, crop_regions, UMBRELLAS_U
+    pzb, pimg, plab, names = render_props()
+    regs, _ = crop_regions(pzb, pimg, plab, names)
+    czb, cimg, clab = render_canopies()
+    cnames = {200 + k: f"umbrella_{k}" for k in range(len(UMBRELLAS_U))}
+    cnames[300] = "tarp"
+    cregs, _ = crop_regions(czb, cimg, clab, cnames)
+    all_regs = {"apron": apron_img, **regs, **cregs}
+    atlas, rects = _pack_props_preserving_slots(all_regs, baseline_props)
     size = save(atlas, OUT / "uit_cafe_voi_props_v02.png")
+    assets_dst = V1.ROOT / "game/assets/campus/cafe_voi/uit_cafe_voi_props_v02.png"
+    if assets_dst.parent.exists():
+        save(atlas, assets_dst)
     meta = {"asset": "uit_cafe_voi_props_v02", "texture": "uit_cafe_voi_props_v02.png", "size": list(size),
             "regions": {n: {"region": r} for n, r in rects.items()}}
     props = []

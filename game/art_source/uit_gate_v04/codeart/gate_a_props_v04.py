@@ -46,9 +46,9 @@ def booth() -> Image.Image:
             else:
                 c = "g3" if u < 0 else "g2"          # left mid, right shaded
             px(im, x, y, c)
-    for t in range(0, 16):                            # hip lines to the four corners
+    for t in range(0, 16):                            # crisp hip ridge ribs
         f = t / 15
-        for (cx, cy), c in (((0, 0), "g3"), ((W - 1, 0), "g2"), ((0, RB), "g2"), ((W - 1, RB), "g1")):
+        for (cx, cy), c in (((0, 0), "g4"), ((W - 1, 0), "g2"), ((0, RB), "g2"), ((W - 1, RB), "g1")):
             px(im, round(ax + (cx - ax) * f), round(ay + (cy - ay) * f), c)
     for x in range(W): px(im, x, 0, "ink"); px(im, x, 26, "ink"); px(im, x, 27, "g2"); px(im, x, 28, "ink")
     for y in range(0, 29): px(im, 0, y, "ink"); px(im, W - 1, y, "ink")
@@ -56,14 +56,18 @@ def booth() -> Image.Image:
     # cabin 23 px wide, 23 px tall
     x0, x1, y0, y1 = 4, 26, 29, 51
     rect(im, x0, y0, x1, y1, "navy")
-    rect(im, x0 + 2, y0 + 1, x1 - 2, y0 + 10, "glass")           # big front window
+    rect(im, x0, y0, x1, y0 + 1, "ink2")                         # under-eave cast shadow across cabin top
+    rect(im, x0 + 2, y0 + 2, x1 - 2, y0 + 10, "glass")           # big front window (under overhang shadow)
+    rect(im, x0 + 2, y0 + 2, x1 - 2, y0 + 2, "blue_l")           # window header tint
     rect(im, x0 + 2, y0 + 7, x1 - 2, y0 + 10, "blue_l")
-    for x in (x0 + 8, x0 + 14): rect(im, x, y0 + 1, x, y0 + 10, "g4")   # mullions
+    px(im, x0 + 4, y0 + 4, "g4"); px(im, x0 + 5, y0 + 5, "g4"); px(im, x0 + 11, y0 + 4, "g4")
+    for x in (x0 + 8, x0 + 14): rect(im, x, y0 + 2, x, y0 + 10, "g4")   # mullions
     rect(im, x0 + 2, y0 + 11, x1 - 2, y0 + 11, "g4")             # sill
+    rect(im, x0 + 2, y0 + 12, x1 - 2, y0 + 12, "ink2")           # sill cast shadow
     rect(im, x0 + 3, y0 + 14, x0 + 9, y0 + 17, "g4")             # notice board
     rect(im, x0 + 4, y0 + 15, x0 + 8, y0 + 15, "navy")
     for y in range(y0, y1 + 1): px(im, x0 - 1, y, "ink"); px(im, x1 + 1, y, "ink"); px(im, x1, y, "ink2")
-    rect(im, 2, 52, 28, 53, "g3"); rect(im, 2, 54, 28, 54, "g2"); rect(im, 2, 55, 28, 55, "ink")
+    rect(im, 2, 52, 28, 53, "g3"); rect(im, 2, 54, 28, 54, "g1"); rect(im, 2, 55, 28, 55, "ink")
     return im
 
 FONT = {  # 3x5 caps
@@ -116,6 +120,7 @@ def main():
     P, F, BO, S = rg.pillar(), fence(53 - 7), booth(), sign_v04.world("current", cfg["current"])
     for name, im in (("pillar", P), ("fence_panel", fence(16)), ("guard_booth", BO), ("stone_sign", S)):
         im.save(OUT / f"uit_gate_{name}_v04.png")
+    BO.save(HERE.parents[2] / "assets/campus/uit_gate/uit_gate_guard_booth_v04.png")
     L, R = rg.gate_leaf(11, "left"), rg.gate_leaf(11, "right")
     # layout (px from gate centre, 11 px/m) taken from the Blender layout
     m = lambda metres: round(metres * 11)

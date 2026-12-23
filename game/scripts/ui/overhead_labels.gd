@@ -65,6 +65,25 @@ var _tail: Node2D
 @onready var _clap: Sprite2D = $Clap
 
 
+## Keep labels on the window canvas even when the actor's draw subtree goes
+## into PixelSurface. The server interpolates the world transform with the actor.
+func _enter_tree() -> void:
+	if get_canvas_layer_node() == null:
+		RenderingServer.canvas_item_set_parent(get_canvas_item(), get_canvas())
+		set_notify_transform(true)
+		_sync_label()
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_TRANSFORM_CHANGED, NOTIFICATION_VISIBILITY_CHANGED] and is_inside_tree() and is_transform_notification_enabled():
+		_sync_label()
+
+
+func _sync_label() -> void:
+	RenderingServer.canvas_item_set_transform(get_canvas_item(), global_transform)
+	RenderingServer.canvas_item_set_visible(get_canvas_item(), is_visible_in_tree())
+
+
 func _ready() -> void:
 	_bubble.hide()
 	_older.hide()

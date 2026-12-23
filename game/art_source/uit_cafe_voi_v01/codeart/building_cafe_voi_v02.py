@@ -49,7 +49,24 @@ def render():
     return full, layer, (float(zb.x0 + cx0), float(zb.y0 + cy0))
 
 
+def _pack_preserving_slots(regions: dict, baseline_atlas: dict):
+    if not baseline_atlas:
+        return pack(regions, min_width=512)
+    bw, bh = baseline_atlas["size"]
+    atlas = np.zeros((bh, bw), np.uint8)
+    rects = {}
+    for n, arr in regions.items():
+        rx, ry, rw, rh = baseline_atlas["regions"][n]["region"]
+        h, w = arr.shape
+        assert h <= rh and w <= rw, f"Region {n} grew from {(rw, rh)} to {(w, h)}"
+        atlas[ry:ry + h, rx:rx + w] = arr
+        rects[n] = [rx, ry, rw, rh]
+    return atlas, rects
+
+
 def main():
+    baseline_path = OUT / "uit_cafe_voi_v02.atlas.json"
+    baseline_atlas = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else None
     full, layer, (ox, oy) = render()
     TOUCH.mkdir(exist_ok=True)
     save(full, TOUCH / "cafe_voi_generated_v02.png")
@@ -88,10 +105,24 @@ def main():
         pivot = max(cands, key=lambda q: q[1])
         ys, xs = np.nonzero(a)
         name = f"upper_c{c0 // STEP:02d}"
-        regions[name] = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-        nodes[name] = (pivot, (c0 + int(xs.min()), int(ys.min())))
-    atlas, rects = pack(regions, min_width=512)
+        if baseline_atlas and name in baseline_atlas["regions"]:
+            br = baseline_atlas["regions"][name]
+            bx0 = int(br["node_pos_game_px"][0] + br["offset"][0] - ox)
+            by0 = int(br["node_pos_game_px"][1] + br["offset"][1] - oy)
+            bw, bh = br["region"][2], br["region"][3]
+            regions[name] = up[by0:by0 + bh, bx0:bx0 + bw]
+            nodes[name] = (pivot, (bx0, by0))
+        else:
+            regions[name] = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            nodes[name] = (pivot, (c0 + int(xs.min()), int(ys.min())))
+    if baseline_atlas and "base" in baseline_atlas["regions"]:
+        br = baseline_atlas["regions"]["base"]
+        regions["base"] = regions["base"][:br["region"][3], :br["region"][2]]
+    atlas, rects = _pack_preserving_slots(regions, baseline_atlas)
     size = save(atlas, OUT / "uit_cafe_voi_v02.png")
+    assets_dst = V1.ROOT / "game/assets/campus/buildings/uit_cafe_voi_v02.png"
+    if assets_dst.parent.exists():
+        save(atlas, assets_dst)
     meta = {"asset": "uit_cafe_voi_v02", "texture": "uit_cafe_voi_v02.png", "size": list(size),
             "decision": "PD-030 (PD-029's method): base under the player (z_index -2, over the apron decal at -3); the upper layer in 16 px "
                         "screen columns, each at the front-most ground point of the walls in its column",

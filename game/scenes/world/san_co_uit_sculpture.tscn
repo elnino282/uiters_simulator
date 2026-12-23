@@ -16,7 +16,7 @@ metadata/note = "UIT steel-and-teal-glass letter sculpture on posts (owner's pho
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("1_tex")
 centered = false
-offset = Vector2(-45, -45)
+offset = Vector2(-45, -52)
 
 [node name="Footprint" type="CollisionShape2D" parent="."]
 position = Vector2(0, -2)

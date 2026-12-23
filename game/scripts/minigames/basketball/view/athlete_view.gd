@@ -158,7 +158,6 @@ func _draw() -> void:
 	if pose == &"stun":
 		_draw_stars(head_top() - position - Vector2(0.0, STARS_GAP))
 	if not display_name.is_empty():
-		_draw_tag(tag_rect())
 		_draw_stamina(stamina_rect())
 
 
@@ -198,13 +197,17 @@ func _draw_stamina(box: Rect2) -> void:
 	draw_rect(Rect2(box.position + Vector2.ONE, Vector2(roundf(STAMINA_SIZE.x * share), STAMINA_SIZE.y)), stamina_colour())
 
 
-func _draw_tag(box: Rect2) -> void:
-	box.position -= position
-	draw_rect(box, TEAM_COLOURS[state.team])
+## The match draws names on its native canvas, above the logical court.
+func draw_tag(canvas: Node2D) -> void:
+	if display_name.is_empty():
+		return
+	var box := tag_rect()
+	box.size.x = ceilf(box.size.x)
+	canvas.draw_rect(box, TEAM_COLOURS[state.team])
 	var font := _font()
 	var font_size := _font_size()
 	var baseline := roundf((box.size.y + font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)
-	draw_string(font, box.position + Vector2(TAG_PADDING, baseline), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PANEL)
+	canvas.draw_string(font, box.position + Vector2(TAG_PADDING, baseline), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PANEL)
 
 
 static func _font() -> Font:

@@ -290,7 +290,7 @@ layout_mode = 2
 theme_type_variation = &"UiHStackTight"
 
 [node name="Logo" type="TextureRect" parent="Friends/Columns/Right/DiscordRow"]
-texture_filter = 2
+texture_filter = 1
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1116,7 +1116,7 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Logo" type="TextureRect" parent="Settings/LinkedInfo/LinkedScroll/Rows/GoogleCard/Row"]
-texture_filter = 2
+texture_filter = 1
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1169,7 +1169,7 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Logo" type="TextureRect" parent="Settings/LinkedInfo/LinkedScroll/Rows/DiscordCard/Rows/Row"]
-texture_filter = 2
+texture_filter = 1
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 size_flags_vertical = 4
@@ -1235,7 +1235,7 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Logo" type="TextureRect" parent="Settings/LinkedInfo/LinkedScroll/Rows/CommunityCard/Row"]
-texture_filter = 2
+texture_filter = 1
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 size_flags_vertical = 4

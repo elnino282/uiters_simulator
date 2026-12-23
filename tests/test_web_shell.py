@@ -21,18 +21,14 @@ class WebShellMobileTests(unittest.TestCase):
         self.assertIn("fitButton", html)
         self.assertIn("box.style.overflow = 'hidden'", html)
 
-    def test_page_and_game_fill_the_window(self) -> None:
-        # PD-069: the game fills the window at the largest scale that fits and covers a window close to 16:9
-        # (WindowFit); the page places the loading screen and Google's button by the same rule (window.uitersFit).
+    def test_page_and_game_use_device_pixels(self) -> None:
         html = (ROOT / "game/web/shell.html").read_text(encoding="utf-8")
         project = (ROOT / "game/project.godot").read_text(encoding="utf-8")
-        self.assertIn('window/stretch/scale_mode="fractional"', project)
-        self.assertNotIn("uitersPixelScale", html)
-        self.assertNotIn("Math.floor(fit)", html)
-        rule = (ROOT / "game/scripts/main/window_fit.gd").read_text(encoding="utf-8")
-        self.assertIn("const STRETCH_TOLERANCE := 0.05", rule)
-        self.assertIn("const STRETCH_TOLERANCE = 0.05;", html)
-        self.assertIn("window.uitersFit(window.innerWidth, window.innerHeight, BASE_W, BASE_H)", html)
+        self.assertIn('window/stretch/scale_mode="integer"', project)
+        self.assertIn("window.addEventListener('resize', checkStageSize)", html)
+        self.assertIn("Math.max(1, Math.floor(fit))", html)
+        self.assertIn("window.uitersFit(Math.round(window.innerWidth * ratio), Math.round(window.innerHeight * ratio)", html)
+        self.assertIn("stage.style.width = view.width / ratio", html)
         self.assertIn("window.uitersFit(canvas.width, canvas.height, baseW, baseH)", html)
 
     def test_page_can_be_zoomed(self) -> None:

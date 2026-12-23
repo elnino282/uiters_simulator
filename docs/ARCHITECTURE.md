@@ -11,16 +11,18 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   project root is `game/project.godot`. No autoloads. The one addon is the `godot-sqlite` GDExtension, used by the
   server only (PD-048) and excluded from the Web exports.
 - **Picture.** 640x360 base viewport and a 16 px grid. `project.godot` sets stretch mode `canvas_items`, so dynamic
-  fonts rasterise at the window's own resolution (PD-072), with scale mode `fractional`: the game fills its window at the
-  largest scale that fits, whole or not (PD-069). `WindowFit` (`scripts/main/window_fit.gd`, applied every frame by
-  the splash, the title screen and the shell) sets the aspect: a window within 5 % of 16:9 is covered edge to edge by
-  a slight stretch, one further off keeps 16:9 with bars. `web/shell.html` places the loading screen and Google's
-  button by the same rule (`window.uitersFit`). The shell on a phone or a tablet passes `expand`: a window between
-  4:3 and 22:9 then gets a wider or taller view instead of bars (360 px high and up to 880 wide, or 640 wide and up
-  to 480 high). The walking HUD is anchored to the view's edges; minigames (`MinigameHost/Stage`) and the menu
-  screens stay a 640x360 frame in its middle (`wide_view_test.gd`). Code that places something by view coordinates
-  asks the viewport for its size, never assumes 640x360. Textures default
-  to nearest filtering and 2D transforms snap to pixels.
+  fonts rasterise at the window's own resolution (PD-072). The project uses nearest filtering, 2D transform snapping
+  and integer scaling only (PD-069). `WindowFit` chooses the largest whole multiple of 640x360 that fits, minimum 1x.
+  Only during EXPLORE on `level_campus`, `GameShell` expands the logical viewport to even dimensions at that scale.
+  The camera stays at 1x and HUD anchors follow the viewport. Mode and level changes restore the fixed stage immediately
+  for menus, interiors and all matches. Unused space is letterboxed. The desktop minimum is 640x360. The Web shell
+  requests a larger window below that size and places the loader and Google button in device pixels (`uitersFit`).
+- **World rendering (PD-124).** Above 1x, PixelSurface routes the level or 2D court canvas item to a separate
+  logical-size SubViewport using RenderingServer. The nearest-filtered picture replaces only that draw subtree.
+  LevelHost keeps the level under its original parent, preserving simulation, input and RPC paths. The buffer copies
+  the window camera before drawing. Covered scenes and 1x windows bypass the pass. OverheadLabels stays on the
+  window canvas with the actor's global transform. Match names, cues and HUD use the native canvas. Piano and
+  classroom questions are UI. Table tennis renders its own 3D viewport at 640x360.
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
   on a dedicated server and the standalone playtest scenes
   `scenes/minigames/{head_football,badminton,pool,pingpong}/prototype.tscn`.
@@ -845,7 +847,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   clock, forfeit, `event`, `snapshot()`/`restore()`). `PoolAI` lists ghost-ball shots and tries the best on a copy of
   the table in slices of a frame; three `PoolAIParams` levels. View: `PoolScreen` (the match page: mouse and touch only, the
   computer's turn, the stroke, notices; `begin_practice` runs a `PoolMatch` with `practice` set, one player with no
-  turns, fouls or end, which the wiring opens from `PoolModeMenu`'s Luyện tập card and never reports) over `PoolTableView` with `PoolAimGuide`, `PoolBallArt` and `PoolFx` (streaks, chalk, rings, dust and pocket glow from
+  turns, fouls or end, which the wiring opens from `PoolModeMenu`'s Luyện tập card and never reports) over a native-size
+  `PoolTableView` (496x264 including the frame). Below 588 logical pixels of safe width, the power bar joins the
+  right-hand controls. The table uses `PoolAimGuide`, `PoolBallArt` and `PoolFx` (streaks, chalk, rings, dust and pocket glow from
   `PoolSim.hits`; all drawn in code, the table itself once),
   `PoolHud`, `PoolPowerBar`, `PoolSpinPicker`, `PoolTouchHud`, `PoolResult`; `PoolPrototype` is the standalone playtest
   scene with a tick-time readout. `PoolWiring` runs the flow; a match against the computer is reported as `pool_npc`
@@ -872,7 +876,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   (verdicts, and `may_strike`: only the receiver, once the ball bounced on its half),
   `PingpongMatch` (serve, rally, point, `snapshot()`/`restore()`). `PingpongAI` picks a swing by flying candidates on a
   copy of the ball; three `PingpongAIParams` levels. View: the court is the game's only 3D scene, `PingpongCourt3D`
-  inside `PingpongStage`'s `SubViewport` (its own `World3D`, unsmoothed, a whole multiple of 640x360 by the window),
+  inside `PingpongStage`'s `SubViewport` (its own `World3D`, unsmoothed, 640x360 on both desktop and touch),
   with `PingpongCamera` a node-free pinhole camera that also maps the pointer to the paddle, so suites run headless;
   `PingpongScreen` (the match page: the pointer is the paddle, drawn each frame between ticks), `PingpongHud`,
   `PingpongBackdrop` (the room behind the menus), `PingpongHowTo`; sounds through the pool's `PoolAudio` with

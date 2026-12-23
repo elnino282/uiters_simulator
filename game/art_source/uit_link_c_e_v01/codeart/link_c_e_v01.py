@@ -127,15 +127,26 @@ def render_roof():
     nx, ny = zb.field("nx", 0.0), zb.field("ny", 0.0)
     tone = tones(nx, ny)
     v = zb.wx * NV[0] + zb.wy * NV[1]
+    u = zb.wx * EU[0] + zb.wy * EU[1]
     top = zb.kind_mask("l_roof")
     s = CAN["v"][1] - v                                                # distance along the walkway from its north end
     p0 = CAN["v"][1] - CAN["posts"][0]["uv"][1]
     canopy.paint_roof(out, top, s, tone, CAN["bays"]["pitch_px"], offset=p0, prefix="l_canopy")
+    # Crisp architectural standing seam & lit panel highlight along long u center ridge
+    mid_u = (CAN["u"][0] + CAN["u"][1]) / 2.0
+    ridge = top & (np.abs(u - mid_u) < 1.2)
+    out[ridge] = P["cool3"]
+    # Subtle longitudinal panel seam lines every ~14 px across width
+    seam_u = top & (np.mod(np.floor(u - CAN["u"][0]), 14) == 0) & ~ridge
+    out[seam_u] = P["cool1"]
     edge = zb.kind_mask("l_edge")
     paint(out, edge, "l_canopy_edge", tone)
     paint(out, edge & (zb.wz < ROOF_Z0 + 1.5), "l_canopy_rib", tone)
+    # 1 px overhang shadow lip right under canopy fascia top
+    paint(out, edge & (zb.wz >= ROOF_Z1 - 1.2), "l_canopy_fascia", tone)
     d = edge_distance(zb.wx, zb.wy, ROOF)
-    out[top & (d < 1.0)] = P["cool3"]                                  # lit rim along the roof edges
+    out[top & (d < 1.2)] = P["cool3"]                                  # lit rim along the roof edges
+    out[top & (d >= 1.2) & (d < 2.2) & ((nx * LIGHT[0] + ny * LIGHT[1]) < 0)] = P["cool1"]
     e = zb.depth_edges(3.0, group=zb.field("part", -1).astype(int))
     out[e & (top | edge)] = P["ink2"]
     return zb, out
@@ -166,9 +177,15 @@ def render_props():
     dist = np.full(out.shape, np.inf)
     for _, poly, _ in BEDS:
         dist = np.minimum(dist, edge_distance(zb.wx, zb.wy, poly))
-    terrace.paint_bed(out, zb.kind_mask("l_bed"), bed_top, dist, tone, rim=1.5, prefix="l", plants="veg2", seed=3,
-                      gx=zb.wx, gy=zb.wy)
-    out[bed_top & (dist >= 1.5) & (hash01(np.floor(zb.wx), np.floor(zb.wy), 8) < 0.15)] = P["veg3"]
+    # Calm noisy 45% single-pixel planter soil static into soft clustered 2 px foliage tufts
+    terrace.paint_bed(out, zb.kind_mask("l_bed"), bed_top, dist, tone, rim=1.5, prefix="l", plants=None)
+    soil = bed_top & (dist >= 1.5)
+    tuft2 = hash01(np.floor(zb.wx / 2), np.floor(zb.wy / 2), 3) < 0.34
+    tuft3 = hash01(np.floor(zb.wx / 3), np.floor(zb.wy / 3), 8) < 0.14
+    out[soil & tuft2] = P["veg2"]
+    out[soil & tuft3] = P["veg3"]
+    # Inner curb crease shadow along planter soil rim
+    out[soil & (dist < 2.5)] = P["veg1"]
     paint(out, zb.kind_mask("l_pole"), "l_umbrella_pole", tone)
     umb = zb.kind_mask("l_umb")
     paint(out, umb, "l_umbrella", tone)
@@ -176,9 +193,12 @@ def render_props():
     ang = np.zeros(out.shape)
     for _, c, r in UMBRELLAS:
         dx, dy = zb.wx - c[0], zb.wy - c[1]
-        ang = np.where(np.hypot(dx, dy) <= r + 1, np.degrees(np.arctan2(dy, dx)), ang)
+        rr = np.hypot(dx, dy)
+        ang = np.where(rr <= r + 1, np.degrees(np.arctan2(dy, dx)), ang)
         lit = (dx * LIGHT[0] + dy * LIGHT[1]) / max(r, 1)
-        out[top & (np.hypot(dx, dy) <= r + 1)] = np.where(lit[top & (np.hypot(dx, dy) <= r + 1)] > 0.25, P["cool3"], P["cool2"])
+        in_u = top & (rr <= r + 1)
+        out[in_u] = np.where(lit[in_u] > 0.20, P["cool3"], np.where(lit[in_u] > -0.35, P["cool2"], P["cool1"]))
+        out[in_u & (rr < 1.6)] = P["n4"]                             # umbrella center finial cap
     out[top & (np.mod(np.floor(ang / 45.0), 2) == 0) & (out == P["cool2"])] = P["cool1"]      # canopy panels
     e = zb.depth_edges(3.0, group=zb.field("part", -1).astype(int))
     out[e & (zb.field("part", -1) >= 100)] = P["ink2"]
@@ -205,11 +225,12 @@ def terrace_decal():
     lab[(u < U_MIN) | (v > V_MAX) | (v < C_FACE_V)] = 0
     a = np.zeros(u.shape, np.uint8)
     M = lambda *names: np.isin(lab, [CL[n] for n in names])
-    terrace.paint_pavers(a, M("walkway"), u, v, 8, "n3", "n2", seed=5, speckle="n4")
+    terrace.paint_pavers(a, M("walkway"), u, v, 8, "n3", "n2", seed=5)
     a[M("verge", "lawn", "bed", "planter_soil")] = P["veg2"]
-    a[M("verge", "lawn") & (hash01(np.floor(gx), np.floor(gy), 6) < 0.08)] = P["veg3"]
+    tuft_l = hash01(np.floor(gx / 2), np.floor(gy / 2), 6) < 0.055
+    a[M("verge", "lawn") & tuft_l & (np.mod(np.floor(gx + gy), 2) == 0)] = P["veg3"]
     terrace.paint_pavers(a, M("path"), u, v, 6, "n3", "n2", stagger=True, seed=7)
-    terrace.paint_pavers(a, M("plaza"), u, v, 12, "n4", "n3", seed=9, speckle="n3")
+    terrace.paint_pavers(a, M("plaza"), u, v, 12, "n4", "n3", seed=9)
     a[M("curb", "planter_curb")] = P["n4"]
     st = M("steps")
     edges = sorted({t["v"][0] for s in G["steps"] for t in s["treads"]} | {s["v"][1] for s in G["steps"]})
@@ -279,8 +300,20 @@ def main():
         a, (ax, ay) = crop(part_img, (zb.x0, zb.y0))
         regions[n] = a
         nodes[n] = (pivot, (ax, ay))
-    atlas, rects = pack(regions, min_width=512)
+    # Preserve exact c_e_link_props_v01.atlas.json region coordinates & dimensions
+    approved = json.loads((OUT / "c_e_link_props_v01.atlas.json").read_text(encoding="utf-8"))
+    old_regions = {n: r["region"] for n, r in approved["regions"].items()}
+    atlas = np.zeros((approved["size"][1], approved["size"][0]), np.uint8)
+    rects = {}
+    for n, patch in regions.items():
+        rx, ry, rw, rh = old_regions[n]
+        assert patch.shape[1] == rw and patch.shape[0] == rh, f"LinkCE prop {n} shape changed {patch.shape[::-1]} != {(rw, rh)}"
+        atlas[ry:ry + rh, rx:rx + rw] = patch
+        rects[n] = [rx, ry, rw, rh]
     size = save(atlas, OUT / "c_e_link_props_v01.png")
+    pub_dir = ART.parent / "assets/campus/c_e_link"
+    save(roof, pub_dir / "c_e_link_roof_v01.png")
+    save(atlas, pub_dir / "c_e_link_props_v01.png")
     meta = {"asset": "c_e_link_props_v01", "texture": "c_e_link_props_v01.png", "size": list(size), "regions": {}}
     for n in sorted(nodes):
         pivot, tl_ = nodes[n]
@@ -298,6 +331,7 @@ def main():
     dec, tl = terrace_decal()
     a, tl = crop(dec, tl)
     save(a, OUT / "c_e_link_terrace_v01.png")
+    save(a, ART.parent / "assets/campus/c_e_link/c_e_link_terrace_v01.png")
     layout["terrace"] = {"texture": "c_e_link_terrace_v01.png", "node_pos_game_px": list(tl), "z_index": -4,
                          "note": "flat ground decal (walkable, nothing blocks); under the C and E aprons (z -3)"}
     layout["steps"] = G["steps"]

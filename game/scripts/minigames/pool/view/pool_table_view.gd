@@ -85,8 +85,7 @@ var _indices := PackedInt32Array()
 
 func _ready() -> void:
 	_home = position
-	# The light on the balls is one small picture, drawn at any size.
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_surface = Node2D.new()
 	_surface.name = "Surface"
 	_surface.show_behind_parent = true
@@ -130,11 +129,10 @@ func bind(played: PoolMatch) -> void:
 	queue_redraw()
 
 
-## Stands the table at `at` with `size` as its scale (the screen fits it between its controls).
-func stand(at: Vector2, size: float) -> void:
-	position = at
-	scale = Vector2(size, size)
-	_home = at
+## Keep one table unit per logical pixel. Touch input uses this same transform.
+func stand(at: Vector2) -> void:
+	position = at.round()
+	_home = position
 
 
 ## A shot was struck from where the cue ball lies: the cue goes on through and is taken away.
@@ -223,7 +221,7 @@ func to_table(screen_point: Vector2) -> Vector2:
 ## The rectangle of the whole table (frame included) on the screen.
 func frame_rect() -> Rect2:
 	var table := PoolMatch.TABLE if game == null else game.table
-	return Rect2(_home - Vector2(FRAME, FRAME) * scale, (Vector2(table.width, table.height) + Vector2(FRAME, FRAME) * 2.0) * scale)
+	return Rect2(_home - Vector2(FRAME, FRAME), Vector2(table.width, table.height) + Vector2(FRAME, FRAME) * 2.0)
 
 
 func drops() -> int:
@@ -250,9 +248,9 @@ func _draw() -> void:
 	_colours.clear()
 	_indices.clear()
 	for ball in on_table:
-		_draw_disc(self, ball_at(ball) + Vector2(1.8, 2.4), radius, PoolBallArt.SHADOW)
+		_draw_disc(self, ball_at(ball).round() + Vector2(2, 2), radius, PoolBallArt.SHADOW)
 	for ball in on_table:
-		var at := ball_at(ball)
+		var at := ball_at(ball).round()
 		_draw_disc(self, at, radius, PoolBallArt.INK)
 		_draw_disc(self, at, radius - 0.7, PoolBallArt.body(ball))
 		for cap: Array in PoolBallArt.caps(ball):
@@ -262,7 +260,7 @@ func _draw() -> void:
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _indices, _points, _colours)
 	var light := PoolBallArt.light()
 	for ball in on_table:
-		draw_texture_rect(light, Rect2(ball_at(ball) - Vector2(radius, radius), Vector2(radius, radius) * 2.0), false)
+		draw_texture_rect(light, Rect2(ball_at(ball).round() - Vector2(radius, radius), Vector2(radius, radius) * 2.0), false)
 	_draw_marks(radius)
 	if _was[PoolSim.CUE] == 0:
 		if hand_ring:

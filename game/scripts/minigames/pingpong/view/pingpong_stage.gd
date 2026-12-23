@@ -47,10 +47,14 @@ func build(params: PingpongParams, view: PingpongViewParams) -> void:
 	_fit()
 
 
-## The whole-number scale a window of `window` pixels shows the 640 x 360 game at, at most `most`.
+## Use the largest divisor within the GPU budget. A 2x texture on a 3x canvas would stretch by 1.5x.
 static func scale_for(window: Vector2i, most: int) -> int:
 	@warning_ignore("integer_division")
-	return clampi(mini(window.x / BASE.x, window.y / BASE.y), 1, maxi(most, 1))
+	var display_scale := maxi(1, mini(window.x / BASE.x, window.y / BASE.y))
+	var layer_scale := clampi(most, 1, display_scale)
+	while display_scale % layer_scale != 0:
+		layer_scale -= 1
+	return layer_scale
 
 
 ## The SubViewport's size at `pixel_scale`.
