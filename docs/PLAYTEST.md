@@ -23,12 +23,6 @@ godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --
 - Mỗi người chơi **phải vào một phòng** (online): chơi ở chế độ "Xem thử trường" thì không có gì được lưu.
 - Nếu được, quay màn hình và ghi âm lời người chơi nói.
 
-## Kiểm tra nhanh khuôn viên trong Godot
-
-Chạy F5 và chọn **Xem thử trường** khi máy chủ không kết nối được. Đi thẳng qua cổng A, thử cửa các tòa A, B, C
-và mở bản đồ bằng M để dùng **Đi nhanh**. Cổng vẫn mở khi quay ra sân. Chế độ tạm này chỉ dành cho việc kiểm tra
-giao diện trong trình biên tập. Vào phòng trực tuyến để thử nhiệm vụ nhận thẻ như bình thường.
-
 ## Trình tự cho mỗi người (khoảng 30 phút)
 
 | Bước | Việc | Ghi lại |

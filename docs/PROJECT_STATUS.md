@@ -101,7 +101,6 @@ từ `display_name` của level) để hẹn bạn đúng tầng. Tòa nhà mở
 
 Các bãi cỏ bốn phía có hàng cây viền cách nhau khoảng 64 px và vùng chặn liên tục. Cây bên trong mọc thành cụm so le.
 Hai hàng cây dọc lối vào Tòa A thẳng hàng, chừa khoảng trống quanh ghế. Xem [hướng dẫn chơi thử](LANDSCAPE_PLAYTEST.md).
-Godot có [chế độ đi tự do tạm thời](PLAYTEST.md#kiểm-tra-nhanh-khuôn-viên-trong-godot) để kiểm tra giao diện ngoại tuyến.
 
 Lần đầu qua cổng A có cảnh ngắn khoảng 6 giây: cổng mở, máy quay lướt lên Sân cờ, tên trường và nhạc vào cùng lúc, bấm là bỏ qua; các lần
 sau cổng chỉ mở nhanh. Bình, bảo vệ Tòa B và Thầy Đông nói một câu ngắn mỗi lần, chọn theo điều kiện có thật và không lặp sớm; trí nhớ
