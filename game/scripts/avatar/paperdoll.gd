@@ -53,7 +53,7 @@ var raising_hand: bool = false:
 		_update_frame()
 var look: AvatarLook = AvatarLook.new()
 var _time: float = 0.0
-## Share of WALK_FPS the walk plays at, from the last update_motion: clamped to 0.35..1.0.
+## Scale the cadence up to sprint speed, even if a remote player catches up faster.
 var _speed_ratio: float = 1.0
 var _celebrate_left: float = 0.0
 var _clap_left: float = 0.0
@@ -97,7 +97,7 @@ func update_motion(direction: Vector2, actual_velocity: Vector2) -> void:
 		else:
 			facing = &"up" if direction.y < 0.0 else &"down"
 	var now_walking := not direction.is_zero_approx() and actual_velocity.length_squared() > 0.01
-	_speed_ratio = clampf(actual_velocity.length() / full_speed, 0.35, 1.0) if full_speed > 0.0 else 1.0
+	_speed_ratio = clampf(actual_velocity.length() / full_speed, 0.35, 1.4) if full_speed > 0.0 else 1.0
 	if now_walking and _celebrate_left > 0.0:
 		_clear_celebration()
 	if now_walking != walking:

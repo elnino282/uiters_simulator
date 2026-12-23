@@ -390,7 +390,8 @@
       },
       "pivot": null,
       "godot_scenes": [
-        "game/scenes/minigames/basketball/versus.tscn"
+        "game/scenes/minigames/basketball/versus.tscn",
+        "game/scenes/player/player.tscn"
       ],
       "art_status": "approved",
       "review_status": "approved",
