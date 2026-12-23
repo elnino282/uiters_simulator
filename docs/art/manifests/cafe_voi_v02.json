@@ -7,7 +7,7 @@
   "asset_id": "cafe_voi_v02",
   "kind": "building",
   "status": "integrated",
-  "description": "Café Vối v02 atlas (PD-030): region `base` (walls below 12 px, under the player at the pivot -553,-2229, z_index -2) and 17 upper columns `upper_c00`..`upper_c16`, 16 px wide on screen, each Y-sorted at the front-most ground point of the walls in its column. Regions: game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up (the north-east stair redrawn as open treads between two stringers).",
+  "description": "Café Vối v02 atlas (PD-030): region `base` (walls below 12 px, under the player at the pivot -553,-2229, z_index -2) and 17 upper columns `upper_c00`..`upper_c16`, 16 px wide on screen, each Y-sorted at the front-most ground point of the walls in its column. Regions: game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_v02.atlas.json. Phase 1C + Revision: fixed 3D gable slope lighting, eave overhang shadows, glass door/window refinements, calmed tarp seams, and exact pre-remaster stair/building binary-alpha preservation (`0` alpha diff).",
   "target": {
     "width": 503,
     "height": 378,

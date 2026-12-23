@@ -17,6 +17,12 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   The camera stays at 1x and HUD anchors follow the viewport. Mode and level changes restore the fixed stage immediately
   for menus, interiors and all matches. Unused space is letterboxed. The desktop minimum is 640x360. The Web shell
   requests a larger window below that size and places the loader and Google button in device pixels (`uitersFit`).
+- **World rendering (PD-123).** Above 1x, PixelSurface routes the level or 2D court canvas item to a separate
+  logical-size SubViewport using RenderingServer. The nearest-filtered picture replaces only that draw subtree.
+  LevelHost keeps the level under its original parent, preserving simulation, input and RPC paths. The buffer copies
+  the window camera before drawing. Covered scenes and 1x windows bypass the pass. OverheadLabels stays on the
+  window canvas with the actor's global transform. Match names, cues and HUD use the native canvas. Piano and
+  classroom questions are UI. Table tennis renders its own 3D viewport at 640x360.
 - **Scenes.** The main scene is `scenes/boot/splash.tscn`. Feature-tag overrides start `scenes/net/server_main.tscn`
   on a dedicated server and the standalone playtest scenes
   `scenes/minigames/{head_football,badminton,pool,pingpong}/prototype.tscn`.
@@ -830,7 +836,9 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   clock, forfeit, `event`, `snapshot()`/`restore()`). `PoolAI` lists ghost-ball shots and tries the best on a copy of
   the table in slices of a frame; three `PoolAIParams` levels. View: `PoolScreen` (the match page: mouse and touch only, the
   computer's turn, the stroke, notices; `begin_practice` runs a `PoolMatch` with `practice` set, one player with no
-  turns, fouls or end, which the wiring opens from `PoolModeMenu`'s Luyện tập card and never reports) over `PoolTableView` with `PoolAimGuide`, `PoolBallArt` and `PoolFx` (streaks, chalk, rings, dust and pocket glow from
+  turns, fouls or end, which the wiring opens from `PoolModeMenu`'s Luyện tập card and never reports) over a native-size
+  `PoolTableView` (496x264 including the frame). Below 588 logical pixels of safe width, the power bar joins the
+  right-hand controls. The table uses `PoolAimGuide`, `PoolBallArt` and `PoolFx` (streaks, chalk, rings, dust and pocket glow from
   `PoolSim.hits`; all drawn in code, the table itself once),
   `PoolHud`, `PoolPowerBar`, `PoolSpinPicker`, `PoolTouchHud`, `PoolResult`; `PoolPrototype` is the standalone playtest
   scene with a tick-time readout. `PoolWiring` runs the flow; a match against the computer is reported as `pool_npc`
@@ -857,7 +865,7 @@ Tests: `versus_menus_test`, `football_menus_test`, `scores_test`, `daily_test` (
   (verdicts, and `may_strike`: only the receiver, once the ball bounced on its half),
   `PingpongMatch` (serve, rally, point, `snapshot()`/`restore()`). `PingpongAI` picks a swing by flying candidates on a
   copy of the ball; three `PingpongAIParams` levels. View: the court is the game's only 3D scene, `PingpongCourt3D`
-  inside `PingpongStage`'s `SubViewport` (its own `World3D`, unsmoothed, a whole multiple of 640x360 by the window),
+  inside `PingpongStage`'s `SubViewport` (its own `World3D`, unsmoothed, 640x360 on both desktop and touch),
   with `PingpongCamera` a node-free pinhole camera that also maps the pointer to the paddle, so suites run headless;
   `PingpongScreen` (the match page: the pointer is the paddle, drawn each frame between ticks), `PingpongHud`,
   `PingpongBackdrop` (the room behind the menus), `PingpongHowTo`; sounds through the pool's `PoolAudio` with

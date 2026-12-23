@@ -41,6 +41,10 @@ var _finish_ticks: int = 0
 
 
 func _ready() -> void:
+	PixelSurface.attach(court)
+	# Cues and callouts stay at native font resolution above the court.
+	court.fx_node.reparent(self, false)
+	move_child(court.fx_node, court.get_index() + 1)
 	for title: String in RIVALS:
 		rival.add_item(title)
 	rival.select(2)

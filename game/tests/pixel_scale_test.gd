@@ -8,6 +8,7 @@ const BASE := Vector2i(640, 360)
 func run_tests() -> void:
 	_test_settings()
 	await _test_scenes()
+	await _test_surfaces()
 
 
 func _test_settings() -> void:
@@ -27,6 +28,12 @@ func _test_scenes() -> void:
 		if node is TitleScreen:
 			(node as TitleScreen).handle_navigation = false
 		root.add_child(node)
+		await ticks(2)
+		var filtered: Array[String] = []
+		for item: CanvasItem in node.find_children("*", "CanvasItem", true, false):
+			if item.texture_filter not in [CanvasItem.TEXTURE_FILTER_PARENT_NODE, CanvasItem.TEXTURE_FILTER_NEAREST]:
+				filtered.append(str(item.get_path()))
+		check(filtered.is_empty(), "%s: no smoothing overrides %s" % [scene.get_file(), filtered])
 		var cases := {
 			Vector2i(1366, 650): 1.0, Vector2i(1366, 768): 2.0, Vector2i(1367, 769): 2.0,
 			Vector2i(3024, 1724): 4.0, Vector2i(2400, 1080): 3.0, Vector2i(2436, 990): 2.0,
@@ -52,6 +59,17 @@ func _test_scenes() -> void:
 			if node is GameShell:
 				var game := node as GameShell
 				var modes := game.gameplay.modes
+				var level := game.level_host.current
+				var surface := level.find_child("PixelSurface", true, false) as PixelSurface
+				check(surface != null, label + " attaches a world surface")
+				check_eq(surface.visible, scale > 1, label + " only renders a second pass above 1x")
+				if scale > 1:
+					check_eq(surface.size, expected, label + " matches the logical camera area")
+					check_eq(surface.texture.get_size(), expected, label + " buffer is one sample per pixel")
+					game.level_host.cover(true)
+					check(not surface.is_visible_in_tree(), label + " stops rendering when covered")
+					game.level_host.cover(false)
+					check(surface.is_visible_in_tree(), label + " restores the level")
 				check_eq(game.touch_hud.size, expected, label + " anchors touch controls to the viewport")
 				check(modes.request(ModeController.Mode.MINIGAME), label + " enters a match")
 				check_eq(root.content_scale_aspect, Window.CONTENT_SCALE_ASPECT_KEEP, label + " restores the court aspect")
@@ -64,3 +82,27 @@ func _test_scenes() -> void:
 		await ticks(2)
 	root.size = size
 	root.content_scale_size = original_stage
+
+
+func _test_surfaces() -> void:
+	var original := root.size
+	root.size = BASE * 3
+	WindowFit.apply(root)
+	for path: String in ["basketball/versus", "basketball/shootout", "head_football/football_versus",
+			"badminton/badminton_versus", "pool/pool_match"]:
+		var screen := (load("res://scenes/minigames/" + path + ".tscn") as PackedScene).instantiate() as Control
+		root.add_child(screen)
+		await ticks(2)
+		var surface := screen.get_node("PixelSurface") as PixelSurface
+		check_eq(surface.size, Vector2(BASE), path + " fixed stage at 3x")
+		check_eq(surface.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, path + " nearest")
+		check_eq(surface.mouse_filter, Control.MOUSE_FILTER_IGNORE, path + " keeps pointer input")
+		var buffer := surface.get_child(0) as SubViewport
+		check(buffer.snap_2d_transforms_to_pixel and buffer.gui_disable_input and buffer.disable_3d, path + " render only")
+		screen.hide()
+		check(not surface.visible, path + " bypass when hidden")
+		screen.show()
+		check(surface.visible, path + " returns when shown")
+		screen.queue_free()
+		await ticks(1)
+	root.size = original

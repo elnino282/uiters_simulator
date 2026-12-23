@@ -93,6 +93,8 @@ func _sway() -> void:
 
 
 func _pixels() -> void:
+	check_eq(VIEW.pixel_scale_max, 1, "Desktop court renders one sample per logical pixel")
+	check_eq(VIEW.pixel_scale_touch, 1, "Touch court uses the same logical grid")
 	check_eq(PingpongStage.pixels_for(1), Vector2i(640, 360), "The 3D layer is the game's own 640 x 360 grid")
 	check_eq(PingpongStage.pixels_for(2), Vector2i(1280, 720), "Or a whole multiple of it")
 	check_eq(PingpongStage.pixels_for(0), Vector2i(640, 360), "Never less than the grid")
@@ -101,6 +103,12 @@ func _pixels() -> void:
 	check_eq(PingpongStage.scale_for(Vector2i(1800, 1000), 3), 2, "Between whole scales, the lower one")
 	check_eq(PingpongStage.scale_for(Vector2i(2560, 1440), 2), 2, "Never above its cap (a touch screen's is lower)")
 	check_eq(PingpongStage.scale_for(Vector2i(500, 300), 3), 1, "Never under the grid itself")
+	check_eq(PingpongStage.scale_for(Vector2i(1920, 1080), 2), 1, "A 3x phone never resamples a 2x court at 1.5x")
+	check_eq(PingpongStage.scale_for(Vector2i(2560, 1440), 3), 2, "A 4x display doubles the 2x court")
+	for display in range(1, 9):
+		for limit in range(1, 5):
+			var layer := PingpongStage.scale_for(PingpongStage.BASE * display + Vector2i(19, 7), limit)
+			check(layer > 0 and layer <= limit and display % layer == 0, "Whole pixels at %dx, cap %d" % [display, limit])
 	check_eq(VIEW.pixel_rows, 360.0, "The outline's pixel is a pixel of the game's grid at any scale")
 	var stage := PingpongStage.new()
 	root.add_child(stage)

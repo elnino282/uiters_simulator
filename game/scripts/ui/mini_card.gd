@@ -168,7 +168,7 @@ func _ready() -> void:
 	logo.custom_minimum_size = Vector2(16, 16)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	discord_row.add_child(logo)
 	_discord_name = _label(10)

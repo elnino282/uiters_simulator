@@ -44,8 +44,88 @@ def _front_most(poly, lo, hi, axis):
     return [int(round(best[0])), int(round(best[1]))]
 
 
+def _remaster_d_shade(zb, out):
+    """Phase 1C remaster for Tòa D:
+    1) True 3D directional lighting on hip roof slopes + calm excessive dark stripes + crisp ridge/hip caps;
+    2) Add crisp eave overhang shadows onto blue walls, clean signboard & red porch banner, refine window glass."""
+    z, gx, gy = zb.wz, zb.wx, zb.wy
+    nx, ny = zb.field("nx", 0.0), zb.field("ny", 0.0)
+    tone = V1.tones(nx, ny)
+    u = gx * EU[0] + gy * EU[1]
+    w = gx * NV[0] + gy * NV[1]
+    front = (nx * NV[0] + ny * NV[1]) > 0.9
+
+    # ---- 1. Re-shade hip roof with distinct slope separation & simplified teal-blue tile courses ----
+    roof = zb.kind_mask("d_roof_slope")
+    if roof.any():
+        face_arr = np.array([s.data.get("face", "") for s in zb.surfaces] + [""], object)
+        sid = np.clip(zb.sid, 0, len(zb.surfaces))
+        face_at = face_arr[sid]
+        nw_lit = (face_at == "back") | (face_at == "end_b")     # NW sunlit main slope & west hip
+        fr_mid = (face_at == "front")                            # South camera-facing slope (dark blue-teal, NOT black)
+        se_shd = (face_at == "end_a")                            # East shaded hip (deep slate-blue)
+
+        # Clear value hierarchy: sunlit cool2, front camera slope cool1, shaded east hip ink2
+        base_c = np.where(nw_lit, P["cool2"], np.where(fr_mid, P["cool1"], P["ink2"]))
+        course_dark = np.where(nw_lit, P["cool1"], np.where(fr_mid, P["ink2"], P["ink"]))
+        out[roof] = base_c[roof]
+
+        # Simplified low-frequency horizontal courses (1 line every 4 px of rise -> half the previous stripe density)
+        # Keep 2-tone material discipline per slope (cool3 reserved cleanly for ridge & lit hip bevels)
+        hz = z * 2.0
+        c_mod = np.mod(np.floor(hz), 8)
+        in_courses = roof & (c_mod == 0) & (z > V1.EAVE + 1.5) & (z < V1.RIDGE - 1.5)
+        out[in_courses] = course_dark[in_courses]
+
+        # Clean ridge + 4 hip seams + bright eave rim bevel
+        ridge = roof & (z >= V1.RIDGE - 1.2)
+        d_end = np.minimum(np.abs(u - V1.U0 + V1.OVERHANG), np.abs(V1.U1 + V1.OVERHANG - u))
+        d_side = np.minimum(np.abs(w - V1.W0 + V1.OVERHANG), np.abs(V1.W1 + V1.OVERHANG - w))
+        hips = roof & (np.abs(d_end - d_side) < 0.85)
+        out[(ridge | hips) & nw_lit] = P["cool3"]
+        out[(ridge | hips) & ~nw_lit] = P["cool2"]
+        out[ridge & (z >= V1.RIDGE - 0.6)] = P["cool3"]
+        out[roof & (z < V1.EAVE + 1.1) & ~se_shd] = P["cool2"]
+
+    # ---- 2. Eave & porch overhang shadow onto walls + window glass/sign/banner polish ----
+    wall = zb.kind_mask("wall")
+    # 1.5 px cast shadow right below white fascia (WALL = 26)
+    under_eave = wall & (z >= V1.WALL - 1.8)
+    out[under_eave & (tone != "S")] = P["cool1"]
+    out[under_eave & (tone == "S")] = P["ink2"]
+    # Subtle porch cast overhang shadow on door wall beneath porch slab
+    porch_sh = wall & front & (np.abs(u - V1.DOOR_U) < V1.PORCH_HALF + 2) & (z >= V1.PORCH_Z0 - 4) & (z < V1.PORCH_Z0)
+    out[porch_sh] = P["cool1"]
+
+    # Clean diagonal window glass reflections & upper frame shadow
+    for win in V1.WINDOWS:
+        u0, u1 = win["u"]
+        z0, z1 = int(round(win["z"][0])), int(round(win["z"][1]))
+        win_m = wall & front & (u >= u0 + 1.0) & (u < u1 - 1.0) & (z >= z0 + 1.0) & (z < z1 - 1.0)
+        mul = np.abs(u - (u0 + u1) / 2.0) < 0.6
+        glint = win_m & ~mul & (np.mod(np.floor((u - u0) + (z - z0)), 6) == 0)
+        out[win_m & ~mul] = P["ink2"]
+        out[glint] = P["cool2"]
+        out[win_m & ~mul & (np.floor(z) >= z1 - 2)] = P["ink"]
+
+    # Clean signboard ('SAY HI UIT') — crisp beveled cream card + continuous readable dark ink lines
+    sign = wall & front & (u >= V1.SIGN_U[0]) & (u < V1.SIGN_U[1]) & (z >= V1.SIGN_Z[0]) & (z < V1.SIGN_Z[1])
+    out[sign] = P["n4"]
+    srel = u - V1.SIGN_U[0]
+    sw = V1.SIGN_U[1] - V1.SIGN_U[0]
+    out[sign & ((srel < 0.7) | (srel >= sw - 0.7) | (np.floor(z) == V1.SIGN_Z[0]))] = P["n2"]
+    out[sign & (srel >= 2.2) & (srel < sw - 2.2) & (np.floor(z) == V1.SIGN_Z[0] + 5) & (np.mod(np.floor(srel), 5) != 0)] = P["cool1"]
+    out[sign & (srel >= 2.2) & (srel < sw - 2.2) & (np.floor(z) == V1.SIGN_Z[0] + 2) & (np.mod(np.floor(srel), 4) != 0)] = P["ink2"]
+
+    # Clean red porch banner: solid rich red + gold-cream trim & center emblem (replacing 0.35 random speckle noise)
+    pe = zb.kind_mask("porch_edge")
+    banner = pe & front & (np.abs(u - V1.DOOR_U) < V1.PORCH_HALF - 3)
+    out[banner] = P["warm1"]
+    out[banner & ((np.floor(z) == math.floor(V1.PORCH_Z0) + 1) & (np.abs(u - V1.DOOR_U) < V1.PORCH_HALF - 5))] = P["warm3"]
+
+
 def render():
-    zb, full, base, upper, (cx0, cy0) = V1.render()
+    zb, full, base, upper, (cx0, cy0) = V1.render(post_shade=_remaster_d_shade)
     H, W = full.shape
     cr = lambda a: a[cy0:cy0 + H, cx0:cx0 + W]
     info = {"sid": cr(zb.sid), "wx": cr(zb.wx), "wy": cr(zb.wy)}
@@ -113,8 +193,17 @@ def main():
         rx0, ry0 = xs.min(), ys.min()
         regions[name] = a[ry0:ys.max() + 1, rx0:xs.max() + 1]
         nodes[name] = (pivots[k], (int(rx0), int(ry0)))
-    atlas, rects = pack(regions, min_width=512)
+    approved = json.loads((OUT / "uit_building_d_v02.atlas.json").read_text(encoding="utf-8"))
+    old_regions = {n: r["region"] for n, r in approved["regions"].items()}
+    atlas = np.zeros((approved["size"][1], approved["size"][0]), np.uint8)
+    rects = {}
+    for n, patch in regions.items():
+        rx, ry, rw, rh = old_regions[n]
+        assert patch.shape[1] <= rw and patch.shape[0] <= rh, f"D region {n} grew {patch.shape[::-1]} > {(rw, rh)}"
+        atlas[ry:ry + patch.shape[0], rx:rx + patch.shape[1]] = patch
+        rects[n] = [rx, ry, patch.shape[1], patch.shape[0]]
     size = save(atlas, OUT / "uit_building_d_v02.png")
+    save(atlas, HERE.parents[2] / "assets/campus/buildings/uit_building_d_v02.png")
     meta = {"asset": "uit_building_d_v02", "texture": "uit_building_d_v02.png", "size": list(size),
             "decision": "PD-028: base under the player (z_index -2, over the apron decal at -3); the porch as its own "
                         "region at its front edge; 16 px rows on the visible short end and 16 px strips along the long "

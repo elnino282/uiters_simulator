@@ -233,9 +233,7 @@ không dùng hình, âm thanh, bố cục hay tên của nó.
 
 ## 11. Hình ảnh
 
-Sân là 3D thật, vẽ trên lưới 640×360 của game nhân với hệ số phóng nguyên mà cửa sổ đang hiện game (1280×720 → 2×,
-1920×1080 → 3×; tối đa `pixel_scale_max`, màn chạm `pixel_scale_touch`), không khử răng cưa: họa tiết vẫn là pixel to
-của game, còn bóng, vợt và cảnh di chuyển mịn tới từng điểm ảnh màn hình. Bóng (vị trí, độ quay, cả lúc nảy), vợt và
+Sân là 3D thật, vẽ trên lưới 640×360 ở cả máy tính và màn chạm, rồi phóng nguyên lần như sân 2D. Không khử răng cưa, không thay đổi góc nhìn hoặc vị trí điều khiển. Bóng (vị trí, độ quay, cả lúc nảy), vợt và
 độ nghiêng của vợt được vẽ theo từng khung hình giữa hai tick 60 Hz, nên màn hình 120 Hz cũng mượt. Không có đèn: mỗi mặt là một màu `upl_core_v1` hoặc một họa tiết pixel; khối nào cũng
 tô theo ánh sáng từ trên bên trái ([STYLE_GUIDE.md](art/STYLE_GUIDE.md)); bóng, vợt và bàn có viền mực `#222034` rộng
 1 điểm ảnh của game.

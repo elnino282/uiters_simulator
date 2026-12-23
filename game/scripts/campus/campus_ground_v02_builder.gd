@@ -37,9 +37,12 @@ var result: CampusLayoutImporter.Result
 var conv: CampusCoordinateConverter
 var area := Rect2()
 var surfaces: Dictionary = {}
+var road_surfaces: Dictionary = {}
+var paving_surfaces: Dictionary = {}
 var errors := PackedStringArray()
 ## Polygons that could not be triangulated and were left out (reported by the CLI).
 var skipped := PackedStringArray()
+var _toa_b_east_lawn := PackedVector2Array()
 
 
 func _init(layout: CampusLayoutImporter.Result, config: CampusConversionConfig) -> void:
@@ -48,9 +51,15 @@ func _init(layout: CampusLayoutImporter.Result, config: CampusConversionConfig) 
 	conv = CampusCoordinateConverter.from_metadata(layout.metadata, config)
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SURFACES_PATH))
 	if parsed is Dictionary and (parsed as Dictionary).get("courts") is Dictionary:
-		surfaces = parsed.courts
+		var data := parsed as Dictionary
+		surfaces = data.courts
+		if data.get("roads") is Dictionary:
+			road_surfaces = data.roads
+		if data.get("paving") is Dictionary:
+			paving_surfaces = data.paving
 	else:
 		errors.append("Cannot read %s" % SURFACES_PATH)
+	_toa_b_east_lawn = _find_lawn_ring("lawn_73ef113a")
 
 
 ## Returns a new scene root (caller owns it). Check `errors` afterwards.
@@ -78,6 +87,8 @@ func build() -> Node2D:
 	for rec in result.records_in(["lawn"]):
 		_add_record(root, layers["Lawn"], rec, "grass")
 	for rec in result.records_in(["pavement", "walkway", "ground_surface_unidentified"]):
+		if String(paving_surfaces.get(rec.id, {}).get("surface", "paver")) == "none":
+			continue
 		_add_record(root, layers["Pavement"], rec, "paver")
 	for rec in result.records_in(["court_or_plaza"]):
 		var surface := String(surfaces.get(rec.id, {}).get("surface", ""))
@@ -91,38 +102,107 @@ func build() -> Node2D:
 	for rec in result.records_in(["court_marking"]):
 		_add_record(root, layers["Markings"], rec, "court_green")
 	for rec in result.records_in(["road"]):
+		if String(road_surfaces.get(rec.id, {}).get("surface", "road")) == "none":
+			continue
 		_add_record(root, layers["Verges"], rec, "paver", VERGE_PX, "", ROAD_SIMPLIFY_PX)
 		_add_record(root, layers["Kerbs"], rec, "", KERB_PX, "", ROAD_SIMPLIFY_PX)
 		_add_record(root, layers["Roads"], rec, "asphalt", 0.0, "", ROAD_SIMPLIFY_PX)
 	return root
 
 
+func _find_lawn_ring(target_id: String) -> PackedVector2Array:
+	for rec in result.records_in(["lawn"]):
+		if rec.id == target_id and not rec.footprint.polygons.is_empty():
+			return simplify(conv.ring_to_2d(rec.footprint.polygons[0].outer), SIMPLIFY_PX)
+	return PackedVector2Array()
+
+
+func _is_excluded_hole(rec_id: String, poly_index: int, raw_hole: PackedVector2Array) -> bool:
+	# Spurious 5-vertex pavement cutout inside road asphalt near Café Vối (road_cb2cbab6 poly[7] hole[2]).
+	if rec_id == "road_cb2cbab6" and poly_index == 7 and raw_hole.size() == 5:
+		return Rect2(-281.0, -2401.0, 15.0, 22.0).encloses(_ring_bounds(raw_hole))
+	# walkway_773fd6da poly[0] hole[11] surrounds lawn_73ef113a; omitted when poly[0] outer is clipped by that lawn.
+	if rec_id == "walkway_773fd6da" and poly_index == 0 and not _toa_b_east_lawn.is_empty():
+		var bounds := _ring_bounds(raw_hole)
+		return Rect2(-712.0, -2052.0, 345.0, 336.0).encloses(bounds) and bounds.size.x > 300.0
+	return false
+
+
+func _cleaned_outers(rec_id: String, poly_index: int, outer: PackedVector2Array) -> Array[PackedVector2Array]:
+	# Unintended diagonal walkway ribbons on walkway_773fd6da overlap lawn_73ef113a east of Tòa B:
+	# poly[0]'s thin sliver along hole[11] and standalone L-ribbon poly[54].
+	if rec_id == "walkway_773fd6da" and (poly_index == 0 or poly_index == 54) and not _toa_b_east_lawn.is_empty():
+		return _clip_out_ccw(outer, [_toa_b_east_lawn])
+	if rec_id == "pavement_95957e27":
+		# Two thin northern perimeter fence-base spikes protrude from poly[0]: NW of Gate B and east of Tòa D.
+		if poly_index == 0:
+			var nw_fence_spike := PackedVector2Array([
+				Vector2(-530.0, -2910.0), Vector2(-97.0, -2910.0),
+				Vector2(-97.0, -2761.0), Vector2(-530.0, -2761.0),
+			])
+			var toa_d_east_spike := PackedVector2Array([
+				Vector2(320.5, -2645.0), Vector2(750.0, -2645.0),
+				Vector2(750.0, -2475.0), Vector2(320.5, -2475.0),
+			])
+			return _clip_out_ccw(outer, [nw_fence_spike, toa_d_east_spike])
+		# 26 fragmented perimeter fence-base slivers strictly north of -2750 px along fence_fa3dbe3f.
+		if _ring_bounds(outer).end.y < -2750.0:
+			return []
+	return [outer]
+
+
+static func _clip_out_ccw(ring: PackedVector2Array, cutouts: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
+	var current: Array[PackedVector2Array] = [ring]
+	for cutout in cutouts:
+		var next_rings: Array[PackedVector2Array] = []
+		for r in current:
+			for part in Geometry2D.clip_polygons(r, cutout):
+				if not Geometry2D.is_polygon_clockwise(part):
+					next_rings.append(part)
+		current = next_rings
+	return current
+
+
+static func _ring_bounds(ring: PackedVector2Array) -> Rect2:
+	if ring.is_empty():
+		return Rect2()
+	var bounds := Rect2(ring[0], Vector2.ZERO)
+	for p in ring:
+		bounds = bounds.expand(p)
+	return bounds
+
+
 func _add_record(root: Node2D, layer: Node2D, rec: Dictionary, surface: String, grow := 0.0, suffix := "", tolerance := SIMPLIFY_PX) -> void:
 	var index := 0
-	for poly in rec.footprint.polygons:
+	for poly_index in rec.footprint.polygons.size():
+		var poly: Dictionary = rec.footprint.polygons[poly_index]
 		var holes: Array[PackedVector2Array] = []
 		for h in poly.holes:
-			holes.append(simplify(conv.ring_to_2d(h), tolerance))
-		var rings: Array[PackedVector2Array] = [CampusSceneBuilder.bridge_holes(simplify(conv.ring_to_2d(poly.outer), tolerance), holes)]
-		if grow == 0.0 and Geometry2D.triangulate_polygon(rings[0]).is_empty():
-			# A ring with very many bridged holes may not triangulate. Draw the outline at the bottom of the layer
-			# and the holes as lawn right above it; later records of the layer still draw on top.
-			var outline := simplify(conv.ring_to_2d(poly.outer), tolerance)
-			if not Geometry2D.triangulate_polygon(outline).is_empty():
-				layer.move_child(_polygon(root, layer, "%s%s_%d" % [rec.id, suffix, index], outline, surface, rec.id), 0)
-				for k in holes.size():
-					if not Geometry2D.triangulate_polygon(holes[k]).is_empty():
-						layer.move_child(_polygon(root, layer, "%s%s_%d_hole%d" % [rec.id, suffix, index, k], holes[k], "grass", rec.id), 1)
+			var raw_hole: PackedVector2Array = conv.ring_to_2d(h)
+			if _is_excluded_hole(rec.id, poly_index, raw_hole):
+				continue
+			holes.append(simplify(raw_hole, tolerance))
+		var outers := _cleaned_outers(rec.id, poly_index, simplify(conv.ring_to_2d(poly.outer), tolerance))
+		for outer in outers:
+			var rings: Array[PackedVector2Array] = [CampusSceneBuilder.bridge_holes(outer, holes)]
+			if grow == 0.0 and Geometry2D.triangulate_polygon(rings[0]).is_empty():
+				# A ring with very many bridged holes may not triangulate. Draw the outline at the bottom of the layer
+				# and the holes as lawn right above it; later records of the layer still draw on top.
+				if not Geometry2D.triangulate_polygon(outer).is_empty():
+					layer.move_child(_polygon(root, layer, "%s%s_%d" % [rec.id, suffix, index], outer, surface, rec.id), 0)
+					for k in holes.size():
+						if not Geometry2D.triangulate_polygon(holes[k]).is_empty():
+							layer.move_child(_polygon(root, layer, "%s%s_%d_hole%d" % [rec.id, suffix, index, k], holes[k], "grass", rec.id), 1)
+					index += 1
+					continue
+			if grow != 0.0:
+				rings = _offset(rings[0], grow)
+			for ring in rings:
+				if Geometry2D.triangulate_polygon(ring).is_empty():
+					skipped.append("%s/%s (%d points)" % [layer.name, rec.id, ring.size()])
+					continue
+				_polygon(root, layer, "%s%s_%d" % [rec.id, suffix, index], ring, surface, rec.id)
 				index += 1
-				continue
-		if grow != 0.0:
-			rings = _offset(rings[0], grow)
-		for ring in rings:
-			if Geometry2D.triangulate_polygon(ring).is_empty():
-				skipped.append("%s/%s (%d points)" % [layer.name, rec.id, ring.size()])
-				continue
-			_polygon(root, layer, "%s%s_%d" % [rec.id, suffix, index], ring, surface, rec.id)
-			index += 1
 
 
 func _polygon(root: Node2D, layer: Node2D, node_name: String, ring: PackedVector2Array, surface: String, id: String) -> Polygon2D:

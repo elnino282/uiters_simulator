@@ -32,10 +32,25 @@ def ipt(p):
     return [int(round(p[0])), int(round(p[1]))]
 
 
+def _with_b_apron_contact_ao(apron: np.ndarray, tl) -> np.ndarray:
+    """Add crisp 1-2 px baked ambient occlusion where Tòa B's base plinth meets the curved apron tiles."""
+    from modules.upl_pixel import P
+    out = apron.copy()
+    h, w = out.shape
+    xs = tl[0] + np.arange(w)[None, :] + 0.5
+    ys = tl[1] + np.arange(h)[:, None] + 0.5
+    rr = np.hypot(xs - CX, ys - CY)
+    ang = np.degrees(np.arctan2(ys - CY, xs - CX)) % 360
+    in_arc = (ang >= V1.BLOCKS[0]["a0"] - 1.0) & (ang <= 170.0)
+    near_plinth = in_arc & (rr >= R) & (rr < R + 2.0)
+    out[near_plinth & (out == P["n4"])] = P["n3"]
+    return out
+
+
 def main():
     regions, tl = {}, {}
     arr, pos = S1.apron(V1.BLOCKS[0]["a0"] - 2, 200.0)
-    regions["apron"], tl["apron"] = arr, pos
+    regions["apron"], tl["apron"] = _with_b_apron_contact_ao(arr, pos), pos
     steps = from_rgba(Image.open(HERE / "touchup/uit_steps_b_v02.png"))
     dx, dy = polar(DOOR, R)
     regions["steps"], tl["steps"] = steps, (round(dx) - steps.shape[1] // 2, round(dy) - 1)
@@ -46,6 +61,7 @@ def main():
         regions[name], tl[name] = arr, pos
     atlas, rects = B2.pack(regions)
     size = save(atlas, OUT / "uit_building_b_props_v02.png")
+    save(atlas, V1.ROOT / "game/assets/campus/toa_b/uit_building_b_props_v02.png")
 
     # node position (ground pivot) per region; decals sort under everything (z -2 apron, -1 steps)
     nodes = {

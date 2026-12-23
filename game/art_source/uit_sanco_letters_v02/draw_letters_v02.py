@@ -35,7 +35,7 @@ for c in json.loads((ROOT / "game/art_source/palettes/upl_glass_v1.json").read_t
 
 FACE_H = 34           # letter face height
 DEPTH = 3             # top face (letter thickness seen from above)
-LEGS = 6              # posts under the letters
+LEGS = 13             # posts under the letters (tall enough for WelcomeSign clearance while hiding post bases)
 FRAME = 3             # steel frame width
 U_W, I_W, T_W = 32, 10, 35
 GAP_UI, GAP_IT = 7, 4
@@ -118,6 +118,13 @@ def draw() -> np.ndarray:
     H = DEPTH + FACE_H + LEGS + 2
     a = up.canvas(W, H)
     face_top = 1 + DEPTH
+    plinth_top = face_top + FACE_H + 1
+    # Continuous low stone plinth grounding U, I, T cleanly behind WelcomeSign (no exposed spindly posts).
+    a[plinth_top, 1:W - 1] = P["n4"]
+    a[plinth_top + 1:plinth_top + 3, 1:W - 1] = P["n3"]
+    a[plinth_top + 3:H - 1, 1:W - 1] = P["n2"]
+    for jx in range(12, W - 4, 18):
+        a[plinth_top + 1:H - 1, jx] = P["n1"]
     x = 1
     for kind, w, mk in (("U", U_W, mask_u), ("I", I_W, mask_i), ("T", T_W, mask_t)):
         m = mk(w, FACE_H)
@@ -125,10 +132,10 @@ def draw() -> np.ndarray:
         for d in range(DEPTH, 0, -1):
             sub = a[face_top - d:face_top - d + FACE_H, x:x + w]
             sub[m & (sub == 0)] = P["n3"] if d == DEPTH else P["n4"]
-        # posts under the letter
-        for lx in legs_for(kind, w):
-            a[face_top + FACE_H:face_top + FACE_H + LEGS, x + lx] = P["n3"]
-            a[face_top + FACE_H:face_top + FACE_H + LEGS, x + lx + 1] = P["n1"]
+        # 1 px mounting shadow under each letter's bottom contact onto the plinth
+        bottom_cols = np.where(m[-1])[0]
+        if bottom_cols.size > 0:
+            a[face_top + FACE_H, x + bottom_cols] = P["n1"]
         f = letter_face(m)
         sub = a[face_top:face_top + FACE_H, x:x + w]
         sub[m] = f[m]

@@ -131,6 +131,7 @@ var _cheer_in: float = -1.0
 
 
 func _ready() -> void:
+	PixelSurface.attach(_stage)
 	rules = ShootoutRules.new(params)
 	audio = VersusAudio.new()
 	add_child(audio)

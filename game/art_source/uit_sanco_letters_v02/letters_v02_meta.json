@@ -1,14 +1,14 @@
 {
   "size": [
     90,
-    45
+    52
   ],
   "face_h": 34,
   "depth": 3,
-  "legs": 6,
+  "legs": 13,
   "block_w": 88,
   "ground_anchor": [
     45,
-    44
+    51
   ]
 }

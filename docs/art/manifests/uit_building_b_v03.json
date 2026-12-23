@@ -3,7 +3,7 @@
   "asset_id": "uit_building_b_v03",
   "kind": "building",
   "status": "integrated",
-  "description": "Tòa B atlas with the 2026 light-blue walls: the v02 geometry and atlas regions rendered with cool_3 wall faces, cool_2 slab lines and trims and darker glazing. Green base band, white roofs and railings unchanged. Regions, pivots and offsets are identical to v02.",
+  "description": "Tòa B atlas with the 2026 light-blue walls, Phase 1B parapet seam fix, and Phase 1C + Revision architectural polish: quiet concrete roof decks with NW inner parapet shadows, expansion seams and pergola shadows, floor-band overhangs, and varied deterministic window glazing with mullions and bright sills. Regions, pivots and offsets are identical to v02.",
   "palette": "upl_core_v1",
   "tile_size": 16,
   "target": {

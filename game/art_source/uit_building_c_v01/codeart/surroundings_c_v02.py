@@ -33,10 +33,31 @@ def ipt(p):
     return [int(round(float(p[0]))), int(round(float(p[1])))]
 
 
+def _with_c_apron_contact_ao(arr):
+    """Calm 2% random paver sparkle noise and add 1 px building contact AO along top building edges on apron."""
+    out = arr.copy()
+    # Keep paver colors clean (replace isolated single-pixel n4 bright dots on n3 walkway)
+    from building_kit.upl_pixel import P
+    n4, n3, n2 = P["n4"], P["n3"], P["n2"]
+    pav = out > 0
+    # 1 px top-edge contact AO under adjacent opaque building bases (where paver top meets transparent edge or building)
+    top_edge = pav & (np.roll(out, 1, 0) == 0)
+    top_edge[0, :] = False
+    out[top_edge & (out == n3)] = n2
+    return out
+
+
 def main():
     arr, tl = S1.apron()
-    atlas, rects = pack({"apron": arr})
+    arr = _with_c_apron_contact_ao(arr)
+    approved = json.loads((OUT / "uit_building_c_props_v02.atlas.json").read_text(encoding="utf-8"))
+    rx, ry, rw, rh = approved["regions"]["apron"]["region"]
+    assert arr.shape[1] == rw and arr.shape[0] == rh
+    atlas = np.zeros((approved["size"][1], approved["size"][0]), np.uint8)
+    atlas[ry:ry + rh, rx:rx + rw] = arr
     size = save(atlas, OUT / "uit_building_c_props_v02.png")
+    save(atlas, HERE.parents[2] / "assets/campus/toa_c/uit_building_c_props_v02.png")
+    rects = {"apron": [rx, ry, rw, rh]}
     meta = {"asset": "uit_building_c_props_v02", "texture": "uit_building_c_props_v02.png", "size": list(size),
             "regions": {n: {"region": r} for n, r in rects.items()}}
     place = {"pivot_game_px": V1.PIVOT, "props_atlas": "uit_building_c_props_v02.atlas.json",

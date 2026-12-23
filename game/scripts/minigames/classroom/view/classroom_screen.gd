@@ -390,9 +390,9 @@ func _mc(top: float, bottom: float, width: float, wide: bool, speech: String) ->
 	var plate_top := minf(top + side + 2, bubble_top - 16)
 	_put(bust, Rect2(4, plate_top - 2 - side, side, side))
 	if face != _face and _face != &"" and not feel.reduced_motion:
-		bust.pivot_offset = Vector2(side / 2, side)
-		bust.scale = Vector2(1.06, 1.06)
-		bust.create_tween().tween_property(bust, "scale", Vector2.ONE, 0.18)
+		var rest := roundf(bust.position.y)
+		bust.position.y = rest - 3
+		bust.create_tween().tween_method(func(y: float) -> void: bust.position.y = roundf(y), rest - 3, rest, 0.18)
 	_face = face
 	_fill(Rect2(4, plate_top, side, 14), GOLD)
 	_text(MC.speaker if wide else "Thầy", Rect2(4, plate_top, side, 14), &"OnlineTitle", INK)

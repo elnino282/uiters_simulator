@@ -1,6 +1,6 @@
 {
   "schema": "upl.ground_v02_surfaces/1",
-  "note": "Surface of every Phase 01 court_or_plaza record for the ground v02 overlay (PD-031). 'court' = green surround with a blue playing surface; 'none' = not drawn. 'basis' says what supports the choice; 'game choice' means no source shows what the real surface is. Read by res://scripts/campus/campus_ground_v02_builder.gd.",
+  "note": "Surface of every Phase 01 court_or_plaza record (and targeted road exclusions) for the ground v02 overlay (PD-031). 'court' = green surround with a blue playing surface; 'none' = not drawn. 'basis' says what supports the choice; 'game choice' means no source shows what the real surface is. Read by res://scripts/campus/campus_ground_v02_builder.gd.",
   "courts": {
     "court_or_plaza_1355dcb5": {"surface": "court", "basis": "court rectangle beside Nhà phục vụ sinh viên; sports courts there in the 3D site and panoramas 26-29"},
     "court_or_plaza_1736d837": {"surface": "court", "basis": "as above"},
@@ -21,5 +21,12 @@
     "court_or_plaza_8d07ca1f": {"surface": "paver", "basis": "game choice: small paved patch"},
     "court_or_plaza_7705013d": {"surface": "paver", "basis": "game choice: small paved patch near the Canteen"},
     "court_or_plaza_7e32a67b": {"surface": "none", "basis": "under the Gate A guard booth; already hidden in main.tscn"}
+  },
+  "roads": {
+    "road_1f7baa80": {"surface": "none", "basis": "Phase 01 northern perimeter fence base behind Toa D (same footprint as fence_617962b8); misclassified as road and renders as a torn asphalt fissure across the paved walkway"},
+    "road_31305141": {"surface": "none", "basis": "Phase 01 northern perimeter fence base west of Gate B (same footprint as fence_fa3dbe3f); misclassified as road and renders as a torn asphalt fissure across the northern grass"}
+  },
+  "paving": {
+    "ground_surface_unidentified_4e430567": {"surface": "none", "basis": "148 fragmented northern perimeter fence strips along fence_fa3dbe3f (-2233.3, -2900.2 .. -479.2, -2874.3); exposed as white pavement slivers across northern grass once road_31305141 is omitted"}
   }
 }

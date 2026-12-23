@@ -144,10 +144,6 @@ var _my_shot: bool = false
 var _pending_foul: bool = false
 var _my_pot: bool = false
 var _base_offsets: Dictionary[String, Array] = {}
-## The table's place, scale and frame in the scene, before any inset.
-var _table_at := Vector2.ZERO
-var _table_scale: float = 1.0
-var _table_frame := Rect2()
 var _safe_insets: Dictionary = {}
 @onready var table_view: PoolTableView = %Table
 @onready var hud: PoolHud = %HUD
@@ -158,13 +154,11 @@ var _safe_insets: Dictionary = {}
 
 
 func _ready() -> void:
+	PixelSurface.attach(table_view)
 	for control: Control in [power_bar, spin_picker, aim_pad, %Pause as Control,
 			get_node_or_null("%Rerack") as Control, %Shots as Control]:
 		if control != null:
 			_base_offsets[control.name] = [control.offset_left, control.offset_top, control.offset_right, control.offset_bottom]
-	_table_at = table_view.position
-	_table_scale = table_view.scale.x
-	_table_frame = table_view.frame_rect()
 	for scene: Array in [[PAUSE_SCENE, &"_pause_menu"], [HOW_TO_SCENE, &"_how_to"]]:
 		var node := (load(scene[0]) as PackedScene).instantiate() as Control
 		node.hide()
@@ -226,17 +220,24 @@ func apply_safe_area(insets: Dictionary) -> void:
 		feel.hud_bottom = HUD_STRIP + top_in
 
 
-## The table keeps the space the controls leave it: with an inset it is smaller, in the middle of what is left.
+## Keep the full 1:1 table. If two 46 px side strips no longer fit, put the
+## power bar between spin and the turn buttons in the right strip.
 func _fit_table(left_in: float, top_in: float, right_in: float, bottom_in: float) -> void:
-	if _table_frame.size.x <= 0.0:
-		return
-	var room := _table_frame.grow_individual(-left_in, -top_in, -right_in, -bottom_in)
-	var share := clampf(minf(room.size.x / _table_frame.size.x, room.size.y / _table_frame.size.y), 0.5, 1.0)
-	var corner := room.get_center() - _table_frame.size * share * 0.5
-	# The game feel keeps the place it shakes the table around.
+	var frame := table_view.frame_rect().size
+	var room := size - Vector2(left_in + right_in, top_in + bottom_in)
+	var compact := room.x < frame.x + 92.0
+	var centre_x := left_in + (room.x - (46.0 if compact else 0.0)) * 0.5
+	var top := maxf(HUD_STRIP + top_in, top_in + (room.y - frame.y) * 0.5 - 6.0)
+	var corner := Vector2(centre_x - frame.x * 0.5, top).round()
+	_touch_hud.set_compact(compact)
+	if compact:
+		power_bar.position = Vector2(spin_picker.position.x, spin_picker.position.y + spin_picker.size.y + 4)
+		power_bar.size.y = maxf(44.0, size.y - bottom_in - 146.0 - power_bar.position.y)
+		aim_pad.position = corner
+		aim_pad.size = frame
 	if feel != null:
 		feel.bind(null)
-	table_view.stand(corner + (_table_at - _table_frame.position) * share, _table_scale * share)
+	table_view.stand(corner + Vector2.ONE * PoolTableView.FRAME)
 	if feel != null:
 		feel.bind(table_view)
 

@@ -20,7 +20,7 @@ prompt [E], HUD quest (UI-4, UI-5), màn hình tiêu đề, menu tạm dừng v�
 > **Ngoại lệ màu trắng (chủ dự án, 25/11/2026):** màn tải Web, màn logo (boot splash) và icon game dùng nền trắng
 > `#ffffff`, ngoài palette `upl_core_v1`; không áp dụng cho các màn khác.
 > **Ngoại lệ logo thương hiệu (chủ dự án, 11/12/2026):** trang Cài đặt › Liên kết dùng logo chính thức có màu của
-> Google (`ui_brand_google_v01`) và Discord (`ui_brand_discord_v01`, nền Blurple `#5865F2`), ô 20×20, lọc mịn, giữ
+> Google (`ui_brand_google_v01`) và Discord (`ui_brand_discord_v01`, nền Blurple `#5865F2`), ô 20×20, lọc nearest, giữ
 > nguyên hình và màu. Mỗi dịch vụ một thẻ `UiCard`: logo, tên đậm và trạng thái `OnlineMeta`, nút bên phải; nút
 > Kết nối / Thử lại là `OnlinePrimary`. Trang kết quả liên kết trong trình duyệt dùng biểu tượng Discord trắng trên
 > Blurple. Không dùng màu thương hiệu ở chỗ khác.
@@ -414,7 +414,7 @@ Bên trái là sân khấu, bên phải là kho đồ, hai cột cách nhau 12 p
     ẩn nút xoay. Vận động viên mặc đúng áo và quần đang thử (`char_athlete_outfit_v01`: 11 áo, 2 quần; lễ phục cử nhân
     che quần); vào trận vẫn mặc áo đội. Balo, đồ cầm tay và thẻ không hiện ở Thể thao.
   - Khi mặc một món: nhân vật quay ra trước, nhảy 4 px trong 0,24 s, và 8 đốm chữ thập (`#fbfcff` / `#e5ac69`) bung
-    từ bán kính 28 đến 64 px trong 0,4 s. Tab của danh mục đó nảy (scale 1,1).
+    từ bán kính 28 đến 64 px trong 0,4 s. Biểu tượng của danh mục đó nảy lên 2 px rồi trở về chỗ cũ.
 - **Tab danh mục:** 10 nút 72×28 xếp 5 cột × 2 hàng, mỗi nút có icon 24 px của món đang mặc và tên danh mục (9). Tooltip ghi
   "Danh mục: món". Tab thường nền `#eee5cf`, viền `#c49a6c`; tab đang chọn nền `#e5ac69`, viền mực. Danh mục trống hiện
   icon của danh mục, nhuộm tối; Màu tóc hiện ô màu.
@@ -707,7 +707,7 @@ Tính theo công thức relative luminance của WCAG 2.x.
 - Dấu luôn đi kèm chữ ("Discord", "Google", "UITERS Community"): trang thương hiệu của Discord chỉ cho dùng biểu tượng
   một mình khi người xem đã nhận ra thương hiệu. Không đặt dấu trơn không chữ trên đầu menu hay ở góc màn hình.
 - Cỡ: ô 20 px trong thẻ Cài đặt › Liên kết (`ui_brand_*_v01`, 80×80); 16 px trên nút và dòng
-  (`ui_brand_discord_small_v01`, 48×48, lọc linear để nét ở 2× và 3×). Không lồng dấu trong một khung nút riêng.
+  (`ui_brand_discord_small_v01`, 48×48, lọc nearest). Không lồng dấu trong một khung nút riêng.
 
 ## 9. Không làm
 
@@ -736,7 +736,7 @@ chữ ở mục 5). Mọi nút cao ít nhất 44 px.
 
 - **Thanh trên** (y 0–46): tên màn, "Tên • Câu 07 / 15", đồng hồ (đỏ gạch `#c46c56` trong 3 giây cuối), nút Rời lớp.
 - **Thầy Đông** (trái, từ y 48): hình bán thân 96×96 trên bảng tên nền `#e5ac69`. Biểu cảm theo pha: đang hỏi là bình
-  thường, đã chốt là suy nghĩ, đúng là vui, sai hoặc hết giờ là tiếc; đổi biểu cảm thì hình nảy nhẹ (tắt khi giảm
+  thường, đã chốt là suy nghĩ, đúng là vui, sai hoặc hết giờ là tiếc; đổi biểu cảm thì hình nảy 3 px theo từng pixel (tắt khi giảm
   chuyển động). Lời thầy nằm trong bong bóng giấy cao 36 px ngay dưới, có đuôi chỉ lên thầy.
 - **Bảng chiếu** (`OnlinePanel`, bên phải thầy): câu hỏi Bold 16, câu dài hơn 60 ký tự dùng Bold 13; thanh giờ 3 px ở
   đáy bảng.

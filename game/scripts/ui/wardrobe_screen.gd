@@ -664,13 +664,17 @@ func _rotate(step: int) -> void:
 ## The doll celebrates what was just worn, and the category's tab pops.
 func _celebrate(index: int) -> void:
 	(_ui.stage as WardrobeStage).celebrate()
-	var button := (_ui.categories[index] as Dictionary).button as Button
-	if not button.is_inside_tree():
+	var tab: Dictionary = _ui.categories[index]
+	var icon := tab.icon as TextureRect
+	if not icon.is_inside_tree():
 		return
-	button.pivot_offset = button.size / 2.0
-	var pop := button.create_tween()
-	pop.tween_property(button, ^"scale", Vector2.ONE * 1.1, 0.08)
-	pop.tween_property(button, ^"scale", Vector2.ONE, 0.12)
+	# Bounce the contents, leaving the touch target and the container layout alone.
+	var pop := icon.create_tween()
+	var move := func(lift: float) -> void:
+		icon.position.y = TAB_ICON.position.y - roundf(lift)
+		(tab.swatch as ColorRect).position.y = icon.position.y + 5
+	pop.tween_method(move, 0.0, 2.0, 0.08)
+	pop.tween_method(move, 2.0, 0.0, 0.12)
 
 
 # --- building ----------------------------------------------------------------------------------------------------
@@ -803,7 +807,6 @@ func _build_profile() -> Control:
 	discord_line.hide()
 	_ui.discord_line = discord_line
 	var mark := _texture(DISCORD_MARK, Vector2(16, 16))
-	mark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_ui.discord_mark = mark
 	discord_line.add_child(mark)

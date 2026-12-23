@@ -45,6 +45,21 @@ def without_patch(apron, origin):
     return out
 
 
+def without_stray_fence_noise(apron):
+    """Trim the 34 broken 1-4 px curb-sliver clusters, their floating ends, and two exterior gravel sprays."""
+    out = apron.copy()
+    # 1. Remove the two noisy turf/gravel spray strips outside the curved fence ends (preserving solid tile walkways).
+    out[320:375, 50:82] = 0
+    for y in range(430, 500):
+        x_end = min(232, int(185 + (y - 430) * 0.72))
+        if y >= 480:
+            x_end = min(x_end, 229 if y < 487 else 227)
+        out[y, 150:x_end] = 0
+    # 2. Remove the broken 1-4 px curb-sliver line along (88..185, 328..423).
+    out[328:423, 88:185] = 0
+    return out
+
+
 def ipt(p):
     return [int(round(float(p[0]))), int(round(float(p[1])))]
 
@@ -86,18 +101,59 @@ def band(poly, half=1.0):
     return left + right[::-1]
 
 
+def with_plinth_contact_shadow(apron: np.ndarray, origin) -> np.ndarray:
+    """Add a subtle 1-2 px baked ambient occlusion rim where Nhà Ăn's front plinth meets the light apron tiles."""
+    from building_kit.upl_pixel import P
+    from building_kit.solids import edge_distance
+    out = apron.copy()
+    h, w = out.shape
+    xs = origin[0] + np.arange(w)[None, :] + 0.5
+    ys = origin[1] + np.arange(h)[:, None] + 0.5
+    d = edge_distance(xs, ys, V1.WALLS)
+    # Apply subtle grounding shadow only on existing light paver tiles (n4/n3) within 2.0 px outside plinth foot
+    near = (d >= 0.0) & (d < 2.2)
+    out[near & (out == P["n4"])] = P["n3"]
+    out[near & (out == P["n3"]) & (d < 1.3)] = P["n2"]
+    return out
+
+
+def _pack_props_preserving_slots(regions: dict, baseline_atlas: dict):
+    if not baseline_atlas:
+        return pack(regions, min_width=512)
+    bw, bh = baseline_atlas["size"]
+    atlas = np.zeros((bh, bw), np.uint8)
+    rects = {}
+    for n, arr in regions.items():
+        rx, ry, rw, rh = baseline_atlas["regions"][n]["region"]
+        h, w = arr.shape
+        assert h <= rh and w <= rw, f"Prop region {n} grew from {(rw, rh)} to {(w, h)}"
+        atlas[ry:ry + h, rx:rx + w] = arr
+        rects[n] = [rx, ry, rw, rh]
+    return atlas, rects
+
+
 def main():
+    baseline_props_path = OUT / "uit_canteen_props_v02.atlas.json"
+    baseline_props = json.loads(baseline_props_path.read_text(encoding="utf-8")) if baseline_props_path.exists() else None
     s1 = json.loads((OUT / "uit_canteen_surroundings_v01.json").read_text(encoding="utf-8"))
     wk = json.loads((OUT / "uit_canteen_walkway_v01.json").read_text(encoding="utf-8"))
     patlas = load(wk["props_atlas"])
-    apron = without_patch(load(s1["decals"][0]["texture"]), s1["decals"][0]["node_pos_game_px"])
+    apron = with_plinth_contact_shadow(
+        without_stray_fence_noise(
+            without_patch(load(s1["decals"][0]["texture"]), s1["decals"][0]["node_pos_game_px"])
+        ),
+        s1["decals"][0]["node_pos_game_px"],
+    )
     regions = {"apron": apron, "walkway_roof": load(wk["roof"]["texture"])}
     for n, r in wk["props"].items():
         if "region" in r:
             x, y, w, h = r["region"]
             regions[n] = patlas[y:y + h, x:x + w]
-    atlas, rects = pack(regions, min_width=512)
+    atlas, rects = _pack_props_preserving_slots(regions, baseline_props)
     size = save(atlas, OUT / "uit_canteen_props_v02.png")
+    assets_dst = V1.ROOT / "game/assets/campus/nha_an/uit_canteen_props_v02.png"
+    if assets_dst.parent.exists():
+        save(atlas, assets_dst)
     meta = {"asset": "uit_canteen_props_v02", "texture": "uit_canteen_props_v02.png", "size": list(size),
             "regions": {n: {"region": r} for n, r in rects.items()}}
 

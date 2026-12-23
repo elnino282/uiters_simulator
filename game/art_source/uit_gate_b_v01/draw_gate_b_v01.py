@@ -60,6 +60,7 @@ def pillar() -> np.ndarray:
         up.rect(a, 2, y, 6, y, "earth2")
         up.px(a, 2, y, "earth3")
     up.rect(a, 1, 32, 7, 32, "earth2")       # contact band
+    up.rect(a, 1, 4, 7, 4, "earth1")         # under-cap overhang shadow
     up.rect(a, 1, 33, 7, 33, "ink")
     return a
 
@@ -93,19 +94,24 @@ def booth() -> np.ndarray:
     up.rect(a, 0, 0, 31, 14, "ink")          # roof slab
     up.rect(a, 1, 1, 30, 10, "n3")           # roof top face
     up.rect(a, 1, 1, 30, 2, "n4")            # lit front lip of the parapet
+    up.rect(a, 2, 3, 29, 3, "n2")            # inner NW parapet shadow
     up.rect(a, 1, 11, 30, 13, "n2")          # roof fascia
     up.rect(a, 1, 15, 30, 40, "ink")         # wall block
     up.rect(a, 2, 15, 29, 39, "n4")
     up.rect(a, 26, 15, 29, 39, "n3")         # shaded right wall
+    up.rect(a, 2, 15, 25, 16, "n2")          # roof eave overhang shadow on lit wall
+    up.rect(a, 26, 15, 29, 16, "ink2")       # roof eave overhang shadow on shaded wall
     up.rect(a, 2, 36, 29, 39, "n2")          # plinth
+    up.rect(a, 2, 39, 29, 39, "n1")          # bottom contact band
     for x0 in (4, 17):                       # two grilled windows
         up.rect(a, x0, 19, x0 + 9, 31, "ink")
         up.rect(a, x0 + 1, 20, x0 + 8, 30, "warm3")
         for x in range(x0 + 2, x0 + 8, 2):
             up.rect(a, x, 20, x, 30, "warm2")
-        up.rect(a, x0 + 1, 20, x0 + 8, 20, "n3")
+        up.rect(a, x0 + 1, 20, x0 + 8, 20, "earth2")
     up.rect(a, 13, 24, 18, 39, "ink")        # doorway on the campus side
     up.rect(a, 14, 25, 17, 38, "cool1")
+    up.px(a, 15, 28, "cool2"); up.px(a, 16, 27, "cool2")
     up.rect(a, 14, 25, 14, 38, "ink2")
     up.rect(a, 1, 41, 30, 41, "ink")
     return a
@@ -166,6 +172,7 @@ def parasol() -> np.ndarray:
                 a[y, x] = up.P["warm1"]
     up.rect(a, 14, 17, 15, 28, "n2")                    # pole
     up.rect(a, 14, 17, 14, 28, "n3")
+    up.rect(a, 14, 17, 15, 18, "n1")                    # under-canopy pole shadow
     out = up.outline(a, "ink")
     up.rect(out, 12, 29, 17, 29, "ink")                 # contact shadow line
     return out

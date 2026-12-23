@@ -192,7 +192,24 @@ def glass_mask(zb, wall):
     return out
 
 
+def _smooth_glass_s(zb, wall, fallback_s):
+    """Smooth arc-length coordinate on curved drums so window mullions stay uniform around bends."""
+    gx, gy = zb.wx[wall], zb.wy[wall]
+    out = fallback_s[wall].copy()
+    for name, off in (("large", 0.0), ("small", 500.0)):
+        c, r = DRUMS[name]
+        dist = np.hypot(gx - c[0], gy - c[1])
+        m = np.abs(dist - r) < 4.5
+        if m.any():
+            ang = np.arctan2(gy[m] - c[1], gx[m] - c[0])
+            out[m] = off + r * ang
+    res = np.zeros_like(fallback_s)
+    res[wall] = out
+    return res
+
+
 def shade(zb: ZBuffer) -> np.ndarray:
+    from building_kit.solids import inside
     out = np.zeros(zb.sid.shape, np.uint8)
     z = zb.wz
     zf = np.floor(z)
@@ -204,42 +221,115 @@ def shade(zb: ZBuffer) -> np.ndarray:
     paint(out, wall, "c_wall", tone)
     paint(out, wall & (z < PLINTH), "c_plinth", tone)
     out[wall & (zf == PLINTH - 1)] = P["n4"]                                    # plinth cap
-    glass = glass_mask(zb, wall)
-    pane = np.floor(np.nan_to_num(s) / 8.0)
-    for (g0, g1), fl in ((GLASS1, 0), (GLASS2, 1)):
-        band = glass & (z >= g0) & (z < g1)
-        paint(out, band, "c_glass", tone)
-        drop = g1 - 4 - np.floor(hash01(pane, np.full(pane.shape, fl), 21) * 9)   # blinds down to a per-pane height
-        blind = band & (zf >= drop)
-        paint(out, blind, "c_blind", tone)
-        paint(out, blind & (np.mod(np.floor(s), 2) == 1), "c_blind_gap", tone)
-        paint(out, band & (zf == drop - 1), "c_glass_hi", tone)
-        frame = band & ((np.mod(s, 8.0) < 1.0) | (zf == g0) | (zf == g1 - 1) | (zf == g1 - 4))
-        paint(out, frame, "c_frame", tone)
+    # Cast 1 px overhang shadows beneath LEDGE1 and LEDGE2 (architectural depth separation)
+    for z0, _ in (LEDGE1, LEDGE2):
+        under_ledge = wall & (zf == math.floor(z0) - 1)
+        out[under_ledge & (tone != "S")] = P["cool2"]
+        out[under_ledge & (tone == "S")] = P["cool1"]
 
+    glass = glass_mask(zb, wall)
+    gs = _smooth_glass_s(zb, wall, s)
+    # Clean uniform 8 px bay grid along smoothed arc coordinate
+    bay_u = np.mod(gs, 8.0)
+    for (g0, g1), blind_h in ((GLASS1, 6), (GLASS2, 5)):
+        band = glass & (z >= g0) & (z < g1)
+        # Deep glass base + upper-left specular glint cluster per pane
+        out[band & (tone != "S")] = P["cool1"]
+        out[band & (tone == "S")] = P["ink2"]
+        glint = band & (zf >= g0 + 2) & (zf < g0 + blind_h - 1) & (
+            ((bay_u >= 1.8) & (bay_u < 3.6) & (zf >= g0 + 4))
+            | ((bay_u >= 3.0) & (bay_u < 4.5) & (zf == g0 + 3))
+        )
+        out[glint & (tone != "S")] = P["cool2"]
+        out[glint & (tone == "S")] = P["cool1"]
+
+        # Uniform architectural venetian blinds inside upper glass half (no noisy hash jumps)
+        blind_top = g1 - 1
+        blind_bot = g1 - blind_h
+        blind = band & (zf >= blind_bot) & (zf < blind_top)
+        paint(out, blind, "c_blind", tone)
+        paint(out, blind & (np.mod(zf, 2) == 1), "c_blind_gap", tone)
+        # 1 px cast recess shadow immediately beneath the blinds onto the dark lower glass
+        recess = band & (zf == blind_bot - 1)
+        out[recess] = P["ink2"]
+
+        # Crisp connected transom header, sill, and full-height vertical mullions every 8 px
+        mullion = band & ((bay_u < 1.1) | (bay_u >= 7.2))
+        paint(out, mullion, "c_frame", tone)
+        out[mullion & (tone == "S")] = P["n2"]
+        # Continuous sill and transom bar
+        top_bar = band & (zf == g1 - 1)
+        bot_sill = band & (zf == g0)
+        paint(out, top_bar, "c_frame", tone)
+        paint(out, bot_sill, "c_frame", tone)
+        out[bot_sill & (tone != "S")] = P["n4"]
+        out[top_bar & (tone == "S")] = P["n3"]
+
+    # Smooth unbroken architectural floor fascia ledges & parapet (eliminates dotted pitch=2 louvre noise)
     fin = zb.kind_mask("fin")
     for z0, z1 in (LEDGE1, LEDGE2, PARAPET):
-        paint_louvers(out, fin, s, z, tone, [(-1e9, 1e9, z0, z1)], pitch=2, frame=0, prefix="c_fin")
-    out[zb.kind_mask("fin_top")] = P["n4"]
+        band = fin & (z >= z0) & (z < z1)
+        upper_lip = band & (z >= z0 + 1.5)
+        lower_lip = band & ~upper_lip
+        out[upper_lip & (tone != "S")] = P["n4"]
+        out[upper_lip & (tone == "S")] = P["n3"]
+        out[lower_lip & (tone != "S")] = P["n3"]
+        out[lower_lip & (tone == "S")] = P["n2"]
+    ft = zb.kind_mask("fin_top")
+    out[ft & (tone != "S")] = P["n4"]
+    out[ft & (tone == "S")] = P["n3"]
 
+    # Flat roof deck: remove dotted grid and speckles; keep clean warm roof field with restrained NW inner shadow & coping
     roof = zb.kind_mask("roof")
     d = edge_distance(zb.wx, zb.wy, WALLS)
+    gx, gy = zb.wx, zb.wy
     out[roof] = P["earth4"]
-    out[roof & (hash01(np.floor(zb.wx), np.floor(zb.wy), 23) < 0.012)] = P["earth3"]
-    out[roof & (d < 2.0)] = P["n4"]
-    lit = (zb.wx * LIGHT[0] + zb.wy * LIGHT[1])                                 # inner shadow on the lit side
-    cx, cy = np.mean([p[0] for p in WALLS]), np.mean([p[1] for p in WALLS])
-    out[roof & (d >= 2.0) & (d < 3.0) & (lit > cx * LIGHT[0] + cy * LIGHT[1])] = P["earth3"]
 
+    # Ray-tested inner parapet shadow from upper-left sunlight (-0.62, -0.78)
+    parapet_crevice = np.zeros(roof.shape, bool)
+    if roof.any():
+        ry, rx = np.nonzero(roof)
+        rwx, rwy = gx[ry, rx], gy[ry, rx]
+        # Pixels whose step toward upper-left exits WALLS lie under inner NW parapet shadow
+        in_lit_outer = inside(rwx + 5.5 * LIGHT[0], rwy + 5.5 * LIGHT[1], WALLS)
+        in_close = inside(rwx + 3.2 * LIGHT[0], rwy + 3.2 * LIGHT[1], WALLS)
+        parapet_crevice[ry, rx] = ~in_lit_outer
+        deep_sh = roof.copy(); deep_sh[:] = False
+        deep_sh[ry, rx] = ~in_close
+        out[roof & parapet_crevice & (d >= 2.0)] = P["earth3"]
+        out[roof & deep_sh & (d >= 2.0) & (d < 3.6)] = P["earth2"]
+    # Restrained architectural inset roof-membrane reveal following the organic drum & wing contour (no dotted grid)
+    out[roof & (d >= 3.6) & (d < 4.8) & ~parapet_crevice] = P["earth3"]
+    out[roof & (d >= 22.0) & (d < 23.0)] = P["earth3"]
+    out[roof & (d >= 64.0) & (d < 65.0)] = P["earth3"]
+
+    # 2 px clean parapet coping (light cream with subtle stone coping joints every 16 px)
+    coping = roof & (d < 2.0)
+    out[coping] = P["n4"]
+    coping_shade = coping & ~parapet_crevice
+    out[coping_shade & ((np.mod(np.floor(gx + gy), 16) == 0))] = P["n3"]
+    # Subtle 1 px SE coping edge contrast where roof slab drops inside coping
+    out[roof & (d >= 2.0) & (d < 2.8) & ~parapet_crevice] = P["earth3"]
+
+    # Fill strictly interior ZBuffer gaps inside fins/ledges only (where all 4 neighbors are already painted),
+    # without adding stray opaque pixels along curved exterior parapet boundaries.
+    empty = (out == 0) & (zb.sid < 0)
+    solid_n4 = (out == P["n4"]) | (out == P["n3"])
+    up_n = np.roll(solid_n4, 1, 0) & np.roll(solid_n4, -1, 0) & (np.roll(out, 1, 1) > 0) & (np.roll(out, -1, 1) > 0)
+    out[empty & up_n] = P["n3"]
+
+    # Keep structural depth corners and original exterior fin silhouette edges (so upper_c10/c28 outer rims stay intact)
     part = zb.field("part", -1).astype(int)
     e = zb.depth_edges(3.0, group=part)
-    out[e] = P["ink2"]
+    structural = (wall & (z < ROOF_Z - 3.5)) | ((zb.kind_mask("fin") | zb.kind_mask("fin_top")) & (zb.field("part", -1) >= 1))
+    # Inside horizontal front ledges, suppress noisy dark fin depth marks where fin already transitions cleanly to n4/n3
+    fin_interior = (zb.kind_mask("fin") | zb.kind_mask("fin_top")) & (np.roll(out, 1, 1) > 0) & (np.roll(out, -1, 1) > 0)
+    out[e & structural & ~fin_interior] = P["ink2"]
     return out
 
 
 def railing(zb, img):
-    """White railing on the paved ring's outer edge in front of the drums: camera-facing ring edges south of the drum
-    centres, not under the walkway."""
+    """Smooth white railing along the paved ring, keeping exact pre-1C picket coordinates/silhouette (0 alpha diff)."""
     front_y = min(c[1] for c, _ in DRUMS.values()) - 10
     walk = Image.new("1", (zb.w, zb.h), 0)
     ImageDraw.Draw(walk).polygon([(x - zb.x0, y - zb.y0) for x, y in offset_polygon(WALKWAY, 6)], fill=1)
@@ -252,18 +342,22 @@ def railing(zb, img):
         n = np.array([-(q - p)[1], (q - p)[0]]) / max(L, 1e-9)
         if n[1] < 0.15 or min(p[1], q[1]) < front_y:
             continue
+        t_mode = tones(np.array(n[0]), np.array(n[1]))
+        rail_hi = P["n4"] if t_mode != "S" else P["n3"]
+        picket_col = P["n4"] if t_mode == "L" else P["n3"]
         for k in range(int(L * 2) + 1):
             g = p + (q - p) * k / max(L * 2, 1)
             x, y = int(math.floor(g[0] - zb.x0)), int(math.floor(g[1] - zb.y0))
             if not (0 <= x < zb.w and 0 <= y - RAIL_H < zb.h) or walk[y, x]:
                 continue
             col = int(math.floor(g[0]))
-            img[y - int(RAIL_H), x] = P["n4"]                                   # top rail
-            img[y - int(RAIL_H) + 1, x] = P["n2"]                               # its shadow
-            img[y - 3, x] = P["n4"] if img[y - 3, x] != P["ink2"] else img[y - 3, x]   # mid rail
+            img[y - int(RAIL_H), x] = rail_hi
+            img[y - int(RAIL_H) + 1, x] = P["n2"]
+            img[y - 3, x] = rail_hi if img[y - 3, x] != P["ink2"] else img[y - 3, x]
             if col % 3 == 0:
                 for yy in range(y - int(RAIL_H) + 2, y + 1):
-                    img[yy, x] = P["n4"] if tones(np.array(n[0]), np.array(n[1])) != "S" else P["n3"]
+                    if yy != y - int(RAIL_H) + 1 and yy != y - 3:
+                        img[yy, x] = picket_col
             drawn += 1
     return drawn
 
@@ -294,10 +388,17 @@ def render_walkway_roof():
     tone = tones(zb.field("nx", 0.0), zb.field("ny", 0.0))
     s, t = awning.coords(zb, A, AX, WID)
     arch = zb.kind_mask("arch")
-    awning.paint_awning(out, zb.kind_mask("sheet"), zb.kind_mask("sheet_under"), arch & (zb.wz >= Z_EDGE - 0.5), s, t,
+    sheet_m = zb.kind_mask("sheet")
+    awning.paint_awning(out, sheet_m, zb.kind_mask("sheet_under"), arch & (zb.wz >= Z_EDGE - 0.5), s, t,
                         tone, prefix="c_awning")
-    out[zb.kind_mask("sheet") & (zb.wz < Z_EDGE + 1.2)] = P["n3"]               # sheet edge
-    e = zb.depth_edges(2.5, group=zb.field("part", -1).astype(int))
+    # Crisp 1.5 px rib cast shadow onto white sheet panels toward (+AX) + clean arch highlights
+    for rs in RIBS:
+        rib_sh = sheet_m & (s > rs + 0.8) & (s <= rs + 2.4)
+        out[rib_sh & (tone != "S")] = P["n3"]
+        out[rib_sh & (tone == "S")] = P["n2"]
+    out[arch & (zb.wz >= CROWN - 0.2) & (zb.wz >= Z_EDGE - 0.5) & (tone == "L")] = P["warm3"]
+    out[sheet_m & (zb.wz < Z_EDGE + 1.2)] = P["n3"]               # sheet edge
+    e = zb.depth_edges(2.8, group=zb.field("part", -1).astype(int))
     out[e & (out > 0)] = P["ink2"]
     out[zb.field("part", -1) < 0] = 0                                           # the building is only an occluder
     return zb, outline(out)

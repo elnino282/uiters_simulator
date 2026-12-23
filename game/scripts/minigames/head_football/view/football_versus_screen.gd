@@ -97,6 +97,7 @@ var _kick_missed: Array[bool] = [false, false]
 
 
 func _ready() -> void:
+	PixelSurface.attach(%World as Node2D)
 	for scene: Array in [[PAUSE_SCENE, &"_pause"], [HOW_TO_SCENE, &"_how_to"]]:
 		var node := (load(scene[0]) as PackedScene).instantiate() as Control
 		node.hide()

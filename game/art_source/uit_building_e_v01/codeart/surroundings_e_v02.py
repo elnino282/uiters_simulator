@@ -77,9 +77,24 @@ def with_touchup(arr, name):
     return out, int((t > 0).sum())
 
 
+def _calm_e_apron(arr):
+    """Calm 2% random sparkle dots on apron pavers and add subtle top-edge contact AO."""
+    out = arr.copy()
+    from building_kit.upl_pixel import P
+    pav = out > 0
+    # Soften harsh random n4 bright sparkles on granite apron while keeping paver joints
+    iso_n4 = (out == P["n4"]) & (np.roll(out, 1, 0) == P["n3"]) & (np.roll(out, -1, 0) == P["n3"])
+    out[iso_n4] = P["n3"]
+    top_edge = pav & (np.roll(out, 1, 0) == 0)
+    top_edge[0, :] = False
+    out[top_edge & (out == P["n3"])] = P["n2"]
+    return out
+
+
 def main():
     regions, tl, nodes = {}, {}, {}
     arr, pos = S1.apron()
+    arr = _calm_e_apron(arr)
     regions["apron"], tl["apron"], nodes["apron"] = arr, pos, (ipt(pos), -3, None)
     st, pos = stair_v02()
     st, n_touch = with_touchup(st, "uit_steps_e_v02")
@@ -87,8 +102,17 @@ def main():
     sprites = {"topiary": S1.topiary(), "palm_a": S1.palm(), "palm_b": np.fliplr(S1.palm(h=56, seed=37)).copy(),
                "flagpole": S1.flagpole(), "letters_uit": S1.letters_uit()}
     regions.update(sprites)
-    atlas, rects = pack(regions)
+    approved = json.loads((OUT / "uit_building_e_props_v02.atlas.json").read_text(encoding="utf-8"))
+    old_regions = {n: r["region"] for n, r in approved["regions"].items()}
+    atlas = np.zeros((approved["size"][1], approved["size"][0]), np.uint8)
+    rects = {}
+    for n, patch in regions.items():
+        rx, ry, rw, rh = old_regions[n]
+        assert patch.shape[1] == rw and patch.shape[0] == rh, f"E prop {n} shape mismatch"
+        atlas[ry:ry + rh, rx:rx + rw] = patch
+        rects[n] = [rx, ry, rw, rh]
     size = save(atlas, OUT / "uit_building_e_props_v02.png")
+    save(atlas, HERE.parents[2] / "assets/campus/toa_e/uit_building_e_props_v02.png")
 
     # placements (game px, ground pivot = bottom centre for standing props); all clear of the generated trees
     foot = FOOT

@@ -264,7 +264,6 @@ func _test_san_co_flags(san_co: Node2D) -> void:
 ## Front of the sculpture after the owner's photos: the welcome sign stands just in front of the letters and hides their
 ## posts, one continuous clipped hedge runs along the sign's foot, and six bowl planters stand in an even row centred on the letters.
 func _test_san_co_front(san_co: Node2D) -> void:
-	const LETTER_POSTS := 6
 	const HEDGE_MIN_WIDTH := 150
 	var sculpture := san_co.get_node_or_null("UITSculpture") as StaticBody2D
 	var sign := san_co.get_node_or_null("WelcomeSign") as StaticBody2D
@@ -279,10 +278,45 @@ func _test_san_co_front(san_co: Node2D) -> void:
 	var sign_sprites := sign.find_children("*", "Sprite2D", true, false)
 	check(sign_sprites.size() == 1 and sign.find_children("*", "Polygon2D", true, false).is_empty(),
 		"The welcome sign is one sprite, not per-pixel polygons")
-	if sign_sprites.size() == 1:
-		var sign_height := (sign_sprites[0] as Sprite2D).texture.get_height()
-		check(sign.position.y - sign_height < sculpture.position.y - LETTER_POSTS,
-			"The welcome sign hides the letters' posts (sign top %s)" % (sign.position.y - sign_height))
+	if sprites.size() == 1 and sign_sprites.size() == 1:
+		var sc_sprite := sprites[0] as Sprite2D
+		var sg_sprite := sign_sprites[0] as Sprite2D
+		var sc_img := sc_sprite.texture.get_image()
+		var sg_img := sg_sprite.texture.get_image()
+		var sc_origin := Vector2i((sculpture.position + sc_sprite.offset).round())
+		var sg_origin := Vector2i((sign.position + sg_sprite.offset).round())
+		# 1. Sculpture base extends down behind WelcomeSign (grounded, not floating above it).
+		check(sc_origin.y + sc_img.get_height() > sg_origin.y + 7,
+			"The UIT sculpture base grounds behind the welcome sign main line (base bottom %d vs main line %d)" % [
+				sc_origin.y + sc_img.get_height(), sg_origin.y + 7])
+		# 2. Zero pixel overlap between the UIT letter rows (0..37) and WelcomeSign lettering.
+		var letter_overlap := 0
+		for sy in mini(38, sc_img.get_height()):
+			var wy := sc_origin.y + sy
+			var gy := wy - sg_origin.y
+			if gy < 0 or gy >= sg_img.get_height():
+				continue
+			for sx in sc_img.get_width():
+				if sc_img.get_pixel(sx, sy).a <= 0.5:
+					continue
+				var gx := sc_origin.x + sx - sg_origin.x
+				if gx >= 0 and gx < sg_img.get_width() and sg_img.get_pixel(gx, gy).a > 0.5:
+					letter_overlap += 1
+		check(letter_overlap == 0, "WelcomeSign lettering does not overlap the UIT letters (%d px)" % letter_overlap)
+		# 3. No narrow exposed support-post rows above WelcomeSign's full-width main line.
+		var exposed_post_rows := 0
+		for sy in range(39, sc_img.get_height() - 1):
+			var wy := sc_origin.y + sy
+			if wy >= sg_origin.y + 7:
+				break
+			var opaque := 0
+			for sx in sc_img.get_width():
+				if sc_img.get_pixel(sx, sy).a > 0.5:
+					opaque += 1
+			if opaque > 0 and opaque < sc_img.get_width() - 4:
+				exposed_post_rows += 1
+		check(exposed_post_rows == 0,
+			"No exposed narrow UIT support posts appear above the welcome sign (%d rows)" % exposed_post_rows)
 	check_eq(sign.position.x, sculpture.position.x, "The welcome sign is centred on the letters")
 	var hedge := san_co.get_node_or_null("Hedge") as StaticBody2D
 	check(hedge != null, "SanCo has one Hedge")

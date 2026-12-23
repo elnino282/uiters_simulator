@@ -1657,7 +1657,7 @@
     {
       "id": "building_d_v02",
       "category": "architecture",
-      "description": "Tòa D v02 atlas (PD-028): region `base` (walls below 12 px, under the player at the pivot 135,-2471, z_index -2), `upper_porch` (porch roof and posts at the porch's front edge), 9 rows `upper_e00`..`upper_e08` on the visible short end and 17 strips `upper_s00`..`upper_s16` along the long axis, each Y-sorted at its front-most ground point. Regions: game/art_source/uit_building_d_v01/export_draft/uit_building_d_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up layer (eave shadow on the walls, lettering on the porch banner and the sign).",
+      "description": "Tòa D v02 atlas (PD-028): region `base` (walls below 12 px, under the player at the pivot 135,-2471, z_index -2), `upper_porch` (porch roof and posts at the porch's front edge), 9 rows `upper_e00`..`upper_e08` on the visible short end and 17 strips `upper_s00`..`upper_s16` along the long axis, each Y-sorted at its front-most ground point. Phase 1C + Revision: 3D hip-slope lighting separation (`cool2` NW/west, `cool1` front, `ink2` shaded east), simplified 4 px tile courses without cross-hatching, eave/porch overhangs, and clean sign/banner pixels. Regions: game/art_source/uit_building_d_v01/export_draft/uit_building_d_v02.atlas.json.",
       "source_refs": {
         "depends_on": [
           "building_d_v01"
@@ -1858,7 +1858,7 @@
     {
       "id": "cafe_voi_v02",
       "category": "architecture",
-      "description": "Café Vối v02 atlas (PD-030): region `base` (walls below 12 px, under the player at the pivot -553,-2229, z_index -2) and 17 upper columns `upper_c00`..`upper_c16`, 16 px wide on screen, each Y-sorted at the front-most ground point of the walls in its column. Regions: game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up (the north-east stair redrawn as open treads between two stringers).",
+      "description": "Café Vối v02 atlas (PD-030): region `base` (walls below 12 px, under the player at the pivot -553,-2229, z_index -2) and 17 upper columns `upper_c00`..`upper_c16`, 16 px wide on screen, each Y-sorted at the front-most ground point of the walls in its column. Regions: game/art_source/uit_cafe_voi_v01/export_draft/uit_cafe_voi_v02.atlas.json. Phase 1C + Revision: fixed 3D gable slope lighting, eave overhang shadows, glass door/window refinements, calmed tarp seams, and exact pre-remaster stair/building binary-alpha preservation (`0` alpha diff).",
       "source_refs": {
         "depends_on": [
           "cafe_voi_v01"
@@ -1955,7 +1955,7 @@
     {
       "id": "canteen_v02",
       "category": "architecture",
-      "description": "Nhà ăn v02 atlas (PD-029): region `base` (plinth, walls below 12 px and the railing, under the player at the pivot -1468,-2092, z_index -2) and 29 upper columns `upper_c00`..`upper_c28`, 16 px wide on screen, each Y-sorted at the front-most ground point of the walls in its column. Regions: game/art_source/uit_canteen_v01/export_draft/uit_canteen_v02.atlas.json. v02 = v01 (approved without changes) plus a Pixelorama touch-up (the parapet edge straightened over three jogs of the footprint on the north-east wall).",
+      "description": "Nhà ăn v02 atlas (PD-029): region `base` (plinth, walls below 12 px and the railing, under the player at the pivot -1468,-2092, z_index -2) and 29 upper columns `upper_c00`..`upper_c28`, 16 px wide on screen, each Y-sorted at the front-most ground point of the walls in its column. Regions: game/art_source/uit_canteen_v01/export_draft/uit_canteen_v02.atlas.json. Phase 1C + Revision: smoothed curved glass bays, layered blinds, unbroken fascia ledges, quiet warm roof membrane without dot speckles or technical grids, and exact pre-remaster exterior binary-alpha silhouette preservation (`0` alpha diff).",
       "source_refs": {
         "depends_on": [
           "canteen_v01"
@@ -7087,7 +7087,7 @@
     {
       "id": "uit_building_b_v03",
       "category": "architecture",
-      "description": "Tòa B atlas with the 2026 light-blue walls: the v02 geometry and atlas regions rendered with cool_3 wall faces, cool_2 slab lines and trims and darker glazing. Green base band, white roofs and railings unchanged. Regions, pivots and offsets are identical to v02.",
+      "description": "Tòa B atlas with the 2026 light-blue walls, Phase 1B parapet seam fix, and Phase 1C + Revision architectural polish: quiet concrete roof decks with NW inner parapet shadows, expansion seams and pergola shadows, floor-band overhangs, and varied deterministic window glazing with mullions and bright sills. Regions, pivots and offsets are identical to v02.",
       "source_refs": {
         "depends_on": [
           "uit_building_b_v02"
@@ -7292,7 +7292,7 @@
     {
       "id": "uit_building_e_v02",
       "category": "architecture",
-      "description": "Tòa E v02 atlas (PD-025): region `base` (podium storey and column feet, wall pixels below 33 px, drawn under the player at the building pivot 37,-1085, z_index -2 so the entrance stair draws over it), 19 strips `upper_s00`..`upper_s18` along the long axis, 7 rows `upper_e02`..`upper_e08` on the south-east face, `upper_spiral` and `upper_col1`..`upper_col6`, each Y-sorted at its front-most ground point. Region rects, node positions and offsets: game/art_source/uit_building_e_v01/export_draft/uit_building_e_v02.atlas.json. v02 changes: roof letters 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN' upright on stepped baselines along the canopy edges (2 px word gaps; since 2026-12-08 light letters on a dark stepped plate, and the back row reads left to right like the front one, at the owner's request), spiral stair treads, and a Pixelorama touch-up (spiral centre post, cap rim).",
+      "description": "Tòa E v02 atlas (PD-025): region `base` (podium storey and column feet, wall pixels below 33 px, under the player at the pivot 37,-1085, z_index -2 so the entrance stair draws over it), 19 strips `upper_s00`..`upper_s18`, 7 rows `upper_e02`..`upper_e08`, `upper_spiral` and `upper_col1`..`upper_col6`, each Y-sorted at its front-most ground point. Phase 1C + Revision: coherent non-periodic curtain-wall sky reflections and bay variation, 8 px steel mullions + 24 px piers, column cast separation shadows, coursed ashlar podium stone, quiet canopy seams behind the stepped UIT letters, and calm roof/spiral stair shading. Atlas: game/art_source/uit_building_e_v01/export_draft/uit_building_e_v02.atlas.json.",
       "source_refs": {
         "depends_on": [
           "building_e_v01"
@@ -7362,13 +7362,13 @@
     {
       "id": "uit_building_toa_a_v02",
       "category": "architecture",
-      "description": "Tòa A repainted with the 2026 light-blue walls: the v01 sprite with its wall faces in cool_3, the floor lines, sills and bands in cool_2, and the white louvred panels, green roof, glass gallery and silhouette unchanged.",
+      "description": "Tòa A exterior sprite (PD-118) with the 2026 light-blue walls (`cool_3`/`cool_2`/`cool_1` shading around curved bays), white slatted louvre panels, calmer green terraced roof without NW wall-bleed, specular skylight accents, continuous horizontal floor bands and under-ledge overhangs, softened internal `ink2` window frames, and exact `995×940` silhouette preservation (`0` alpha diff).",
       "source_refs": {
         "depends_on": [
           "uit_building_toa_a_v01"
         ],
         "reference_files": [],
-        "provenance": "Recoloured from uit_building_toa_a_v01.png by game/art_source/uit_toa_a_v01/repaint_toa_a_v02.py (Python + numpy + Pillow, building kit upl_pixel), because the Pixelorama bridge was not running; no image model and no paid API. Only wall pixels change; the script separates the louvre panels from the wall bands by their neutral_1 slat lines. Appearance after the owner's 2026 panorama \"Đường vào tòa nhà A\" of cs.uitmap.site (docs/campus/SOURCES.md S27); nothing traced. The v01 pixels come from game/art_source/uit_toa_a_v01/uit_building_toa_a_v01.pxo."
+        "provenance": "Generated from uit_building_toa_a_v01.png by game/art_source/uit_toa_a_v01/repaint_toa_a_v02.py (Python + numpy + Pillow, building kit upl_pixel) with Phase 1C + Revision facade continuity, slat-isolated louvre preservation, green-roof perimeter cleanup, and ground arcade glass polish. Appearance after the owner's 2026 panorama \"Đường vào tòa nhà A\" of cs.uitmap.site (docs/campus/SOURCES.md S27); nothing traced. The v01 pixels come from game/art_source/uit_toa_a_v01/uit_building_toa_a_v01.pxo."
       },
       "editable_source": null,
       "exported_png": "game/assets/campus/buildings/uit_building_toa_a_v02.png",
@@ -10616,7 +10616,7 @@
     {
       "id": "uit_sanco_letters_v02",
       "category": "prop",
-      "description": "Sân cờ UIT letter sculpture: stainless-steel framed U, I and T filled with vertical teal glass fins, top faces extruded 3 px, each letter on steel posts (hidden by the welcome sign in main.tscn). Letter faces 34 px tall; the block is 88 px wide.",
+      "description": "Sân cờ UIT letter sculpture: stainless-steel framed U, I and T filled with vertical teal glass fins, top faces extruded 3 px, grounded on a low stone plinth (lower base hidden behind the welcome sign in main.tscn). Letter faces 34 px tall; the block is 88 px wide.",
       "source_refs": {
         "depends_on": [],
         "reference_files": [],
@@ -10626,13 +10626,13 @@
       "exported_png": "game/assets/campus/landscape/uit_sanco_letters_v02.png",
       "expected_size": {
         "width": 90,
-        "height": 45,
+        "height": 52,
         "frame_width": 90,
-        "frame_height": 45
+        "frame_height": 52
       },
       "pivot": {
         "x": 45.0,
-        "y": 45.0,
+        "y": 52.0,
         "units": "texture px",
         "scene_scale": [
           1.0,

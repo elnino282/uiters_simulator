@@ -329,6 +329,18 @@ func _test_safe_area() -> void:
 	frame = s.table_view.frame_rect()
 	check(frame.position.y >= PoolScreen.HUD_STRIP + 34.0 and not frame.intersects(s.power_bar.get_global_rect())
 			and not frame.intersects(s.spin_picker.get_global_rect()), "also with the notch of a phone (%s)" % frame)
+	check_eq(s.table_view.scale, Vector2.ONE, "A notch never shrinks the table")
+	check_eq(s.table_view.position, s.table_view.position.round(), "The table sits on whole pixels")
+	check_eq(s.table_view.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "Ball highlights use nearest sampling")
+	var column: Array[Control] = [s.spin_picker, s.power_bar, s.get_node("%TouchHud/%TurnLeftBtn"),
+			s.get_node("%TouchHud/%TurnRightBtn"), s.get_node("%TouchHud/%PauseBtn")]
+	var previous := 34.0
+	for button in column:
+		var rect := button.get_global_rect()
+		check(rect.position.y >= previous and rect.end.y <= 360 and rect.position.x >= frame.end.x and rect.end.x <= 600,
+				"%s fits beside the table without overlaps: %s" % [button.name, rect])
+		check(rect.size.x >= MIN_TOUCH and rect.size.y >= MIN_TOUCH, "Compact targets remain at least 44 px")
+		previous = rect.end.y
 	var stands := s.table_view.position
 	s.set_physics_process(false)
 	s.feel.calm = false
@@ -341,7 +353,7 @@ func _test_safe_area() -> void:
 	s.set_physics_process(true)
 	s.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	check_eq(s.power_bar.offset_left, 2.0, "PoolScreen zero safe-area restores PowerBar left offset")
-	check(s.table_view.position.is_equal_approx(Vector2(65.0, 46.0)) and s.table_view.scale.is_equal_approx(Vector2(1.1, 1.1)),
+	check(s.table_view.position.is_equal_approx(Vector2(88.0, 58.0)) and s.table_view.scale.is_equal_approx(Vector2.ONE),
 			"and the table's place and size")
 	await _test_practice_and_mode_menu_touch(safe_rect)
 	var leaves := record(s.leave_requested)

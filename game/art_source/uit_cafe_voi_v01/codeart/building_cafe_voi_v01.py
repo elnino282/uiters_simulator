@@ -146,48 +146,120 @@ def build():
 def shade(zb: ZBuffer) -> np.ndarray:
     out = np.zeros(zb.sid.shape, np.uint8)
     z, zf = zb.wz, np.floor(zb.wz)
-    nx, ny = zb.field("nx", 0.0), zb.field("ny", 0.0)
+    # Use actual 3D surface normals (pitched_roof omitted nx/ny in s.data, causing wrong flat tones on gable slopes)
+    nxs = np.array([s.normal[0] for s in zb.surfaces] + [0.0], float)
+    nys = np.array([s.normal[1] for s in zb.surfaces] + [0.0], float)
+    sid = zb.sid
+    nx = np.where(sid >= 0, nxs[sid], 0.0)
+    ny = np.where(sid >= 0, nys[sid], 0.0)
     tone = tones(nx, ny)
     u = zb.wx * EU[0] + zb.wy * EU[1]
-    front = (nx * NV[0] + ny * NV[1]) > 0.9
+    front = (nx * NV[0] + ny * NV[1]) > 0.7
     for kind in ("wall", "annex_wall", "west_wall"):
         m = zb.kind_mask(kind)
         paint(out, m, "v_wall", tone)
         paint(out, m & (z < 1.5), "v_trim", tone)                                  # white plinth line
     m = zb.kind_mask("wall")
-    paint(out, m & (z >= WALL_TOP - 4.5), "v_trim", tone)                         # white band under the eaves
+    # Crisp roof-to-wall overhang shadow band beneath eaves + white under-eave fascia
+    paint(out, m & (z >= WALL_TOP - 4.5), "v_trim", tone)
+    eave_shadow = m & (z >= WALL_TOP - 5.5) & (z < WALL_TOP - 2.8)
+    out[eave_shadow & (z >= WALL_TOP - 4.5)] = P["n3"]
+    out[eave_shadow & (z < WALL_TOP - 4.5)] = P["cool1"]
+    # End walls under sloped eaves keep a clean 1 px roof shadow
+    west_w = zb.kind_mask("west_wall")
+    out[west_w & (z >= WL["roof_z"][0] - 2.0) & (tone == "S")] = P["cool1"]
+
+    # Refined recessed windows on front face with clean headers, coherent glass glint clusters, and sills
     mat = {"glass": "v_glass", "glass_hi": "v_glass_hi", "frame": "v_frame", "sill": "v_sill"}
     for a, b in FF["windows_u"]:
         st = BayStyle(pitch=10000.0, win_x0=a, win_w=b - a, win_v0=int(round(FF["windows_z"][0])),
                       win_v1=int(round(FF["windows_z"][1])), mullions=max(1, int((b - a) // 9)), sill=True)
-        paint_bays(out, m & front, u, zf, tone, st, mat=mat)
+        win_m = paint_bays(out, m & front, u, zf, tone, st, mat=mat)
+        # Replace flat dark void with coherent diagonal sky specular clusters & crisp head shadow
+        w_v0, w_v1 = st.win_v0, st.win_v1
+        rel = u - a
+        inner_glass = win_m & (rel >= 1.2) & (rel < (b - a) - 1.2) & (zf > w_v0) & (zf < w_v1)
+        out[inner_glass] = P["cool1"]
+        # Restore mullions inside inner glass
+        for km in range(1, st.mullions + 1):
+            mx = (b - a) * km / (st.mullions + 1)
+            out[inner_glass & (np.abs(rel - mx) < 0.55)] = P["n3"]
+        # Head recess shadow (dark ink2 row) + upper diagonal specular reflection streak
+        out[inner_glass & (zf == w_v1 - 1)] = P["ink2"]
+        glint = inner_glass & (zf >= w_v0 + 2) & (zf <= w_v1 - 2) & (np.mod(np.floor(rel - zf * 0.8), 7) < 2)
+        out[glint & (out == P["cool1"])] = P["cool2"]
+        # Sill shadow beneath window sill on wall
+        out[m & front & (u >= a - 1) & (u < b + 1) & (zf == w_v0 - 2)] = P["cool1"]
+
+    # Detailed front double glass door with crisp light frame, twin stiles, pull bars, and threshold reflection
     door = m & front & (u >= DOOR_U[0]) & (u < DOOR_U[1]) & (z < DOOR_Z)
-    paint(out, door, "v_glass", tone)
-    rel = u - DOOR_U[0]; dw = DOOR_U[1] - DOOR_U[0]
-    paint(out, door & ((rel < 1) | (rel >= dw - 1) | (np.abs(rel - dw / 2) < 0.6) | (zf == math.floor(DOOR_Z) - 1)
-                       | (zf == 10)), "v_frame", tone)
+    dw = DOOR_U[1] - DOOR_U[0]
+    rel = u - DOOR_U[0]
+    out[door] = P["cool1"]
+    out[door & (np.mod(np.floor(rel + zf), 8) < 2)] = P["cool2"]
+    out[door & (zf >= DOOR_Z - 3) & (zf < DOOR_Z - 1)] = P["ink2"]                 # transom shadow
+    # Outer frame, center meeting stile, transom bar & metallic door pulls
+    frame_d = door & ((rel < 1.2) | (rel >= dw - 1.2) | (np.abs(rel - dw / 2) < 0.7)
+                      | (zf >= math.floor(DOOR_Z) - 1) | (zf == 11))
+    out[frame_d] = P["n4"]
+    handles = door & (zf >= 6) & (zf <= 9) & (np.abs(rel - dw / 2) >= 1.2) & (np.abs(rel - dw / 2) < 2.2)
+    out[handles] = P["n3"]
+
+    # Clean gable triangle siding without jagged roof overlap edges
     gable = zb.kind_mask("v_roof_gable")
-    paint(out, gable, "v_wall", tones(zb.field("nx", 0.0), zb.field("ny", 0.0)))
-    out[gable & (np.mod(zf, 3) == 0)] = P["cool2"]                                 # board lines on the gable
+    paint(out, gable, "v_wall", tone)
+    out[gable & (np.mod(zf, 3) == 0) & (tone == "L")] = P["cool2"]
+    out[gable & (np.mod(zf, 3) == 0) & (tone != "L")] = P["cool1"]
+    out[gable & (z >= WALL_TOP - 1.0) & (z <= WALL_TOP + 1.5)] = P["n4"]          # gable cornice trim band
+
+    # Remaster gable roof lighting: sunlit NW slope (cool3 base, cool2 seams) vs shaded SE slope (cool2 base, cool1 seams)
     roof = zb.kind_mask("v_roof_slope")
-    ridge = roof & (z >= RIDGE - 1.0)
-    pitched_roof.paint_tiles(out, roof, u, tone, course=4.0, ridge_mask=ridge, prefix="v_roof")   # corrugation ribs
+    face_arr = np.array([s.data.get("face", "") for s in zb.surfaces] + [""], object)
+    face_at = np.where(sid >= 0, face_arr[sid], "")
+    nw_slope = roof & (face_at == "back")
+    se_slope = roof & (face_at == "front")
+    # Clean corrugated metal rib seams every 5 px in u without diagonal z-wobble
+    rib_valley = (np.mod(np.floor(u), 5) == 0)
+    out[nw_slope] = P["cool3"]
+    out[nw_slope & rib_valley & (z < RIDGE - 1.5)] = P["cool2"]
+    out[se_slope] = P["cool2"]
+    out[se_slope & rib_valley & (z < RIDGE - 1.5)] = P["cool1"]
+    # Crisp bright ridge cap + subtle ridge overhang shadow on SE slope
+    ridge = roof & (z >= RIDGE - 1.2)
+    out[nw_slope & ridge] = P["n4"]
+    out[se_slope & ridge] = P["cool3"]
+    out[se_slope & (z >= RIDGE - 2.3) & (z < RIDGE - 1.2)] = P["cool1"]
+    # Clean eave trim drip edge
+    out[se_slope & (z < EAVE + 1.5)] = P["cool1"]
+
+    # Back annex & SW lean-to roofs: upper-left sunlit cool3/cool2 instead of dark barcode ink2
     for k in ("annex_roof", "west_roof"):
         r = zb.kind_mask(k)
-        pitched_roof.paint_tiles(out, r, u, tone, course=4.0, prefix="v_roof")
+        is_nw = (k == "annex_roof")
+        base_c = P["cool3"] if is_nw else P["cool2"]
+        rib_c = P["cool2"] if is_nw else P["cool1"]
+        out[r] = base_c
+        out[r & (np.mod(np.floor(u), 5) == 0)] = rib_c
     for k in ("wall_top", "annex_top", "west_top"):
         out[zb.kind_mask(k)] = P["cool2"]
+
     paint(out, zb.kind_mask("landing_edge"), "v_metal", tone)
     out[zb.kind_mask("landing_top")] = P["n3"]
     paint(out, zb.kind_mask("tread"), "v_metal", tone)
     paint(out, zb.kind_mask("riser"), "v_metal", tone)
     out[zb.kind_mask("riser") & (np.mod(zf, 2) == 0)] = P["n2"]
+    # Preserve pre-1C open NE stair baluster cadence so hand touch-up treads/stringers keep 0 alpha difference
     paint(out, zb.kind_mask("stair_wall"), "v_metal", tone)
-    out[zb.kind_mask("stair_wall") & (np.mod(np.floor(u * 2), 3) != 0) & (z < z.max())] = 0      # open balusters
+    out[zb.kind_mask("stair_wall") & (np.mod(np.floor(u * 2), 3) != 0) & (z < z.max())] = 0
     out[zb.kind_mask("stair_rail")] = P["n4"]
+
     part = zb.field("part", -1).astype(int)
-    e = zb.depth_edges(3.0, group=part)
-    out[e & (out > 0)] = P["ink2"]
+    e = zb.depth_edges(3.2, group=part)
+    # Keep structural outlines crisp (including main hall roof eave over annex step!) while sparing flat tile surfaces
+    annex_r = zb.kind_mask("annex_roof")
+    eave_step = e & (part == 1) & (np.roll(annex_r, 1, 0) | np.roll(annex_r, -1, 0) | np.roll(annex_r, 1, 1) | np.roll(annex_r, -1, 1))
+    out[e & (out > 0) & ~nw_slope & ~se_slope] = P["ink2"]
+    out[eave_step] = P["ink"]
     return out
 
 
@@ -338,7 +410,10 @@ def render_canopies():
     paint(out, zb.kind_mask("tarp"), "v_tarp", tone)
     paint(out, zb.kind_mask("tarp_under"), "v_tarp_under", tone)
     paint(out, zb.kind_mask("tarp_valance"), "v_tarp", tone)
-    out[zb.kind_mask("tarp") & (np.mod(np.floor((zb.wx * NV[0] + zb.wy * NV[1]) / 1.0), 6) == 0)] = P["n2"]   # seams
+    # Softened canopy fabric panel seams (gentle n1/n2 highlight instead of stark zebra bars)
+    tarp_panel = zb.kind_mask("tarp")
+    out[tarp_panel & (np.mod(np.floor(zb.wx * NV[0] + zb.wy * NV[1]), 8) == 0)] = P["n2"]
+    out[zb.kind_mask("tarp_valance") & (np.floor(zb.wz) >= TARP["z_front"] - 1)] = P["n2"]
     part = zb.field("part", -1).astype(int)
     out[zb.depth_edges(2.5, group=part) & (part >= 200) & (out > 0)] = P["ink2"]
     out[part < 200] = 0

@@ -277,6 +277,8 @@ func advance() -> void:
 				reaction = &"celebrate" if sim.point_winner == i else &"stun"
 		athletes[i].present(sim.players[i], sim.params, reaction, sim.phase == Phase.SERVE and sim.server == i, sim.hit_at, athlete_offsets[i])
 	shuttle_node.queue_redraw()
+	if fx_node.get_parent() != self:
+		fx_node.position = position
 	fx_node.queue_redraw()
 	queue_redraw()
 	hold = _hold_next
@@ -566,7 +568,7 @@ func _draw_fx() -> void:
 		fx_node.draw_string(font, cue_at, TOUCH_CUE, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, CHALK)
 	if callout.is_empty() or callout_age >= CALLOUT_TICKS:
 		return
-	var grow := 2.0 if reduced_motion else lerpf(1.2, 2.0, minf(callout_age / 6.0, 1.0))
+	var grow := 2.0 if reduced_motion or callout_age >= 2 else 1.0
 	var fade := clampf((CALLOUT_TICKS - callout_age) / 15.0, 0.0, 1.0)
 	var size := 10
 	var width := font.get_string_size(callout, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x

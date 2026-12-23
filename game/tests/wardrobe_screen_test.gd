@@ -196,6 +196,14 @@ func _test_wardrobe_page() -> void:
 	screen.press(&"club_shirt")
 	check_eq(screen.look.get_id(&"top"), &"club_shirt", "Pressing an owned top wears it at once")
 	check(stage.is_celebrating() and stage.facing() == &"down", "Wearing it turns the doll to the front and celebrates")
+	var top_tab := screen.find_child("Category_top", true, false) as Button
+	var top_icon := top_tab.find_children("*", "TextureRect", true, false)[0] as TextureRect
+	var lifted := false
+	for tick in 15:
+		await ticks(1)
+		lifted = lifted or top_icon.position.y < WardrobeScreen.TAB_ICON.position.y
+		check(top_tab.scale == Vector2.ONE and top_icon.position == top_icon.position.round(), "The icon pops in whole pixels")
+	check(lifted and top_icon.position == WardrobeScreen.TAB_ICON.position, "The icon settles back in its slot")
 	screen.press(&"youth_union")
 	check_eq(screen.look.get_id(&"top"), &"club_shirt", "a top not owned is not worn")
 	check(_text_in(screen.find_child("Detail", true, false)).contains("Mở khóa: Năm 2"), "its details show how to unlock it")
