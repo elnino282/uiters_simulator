@@ -77,16 +77,20 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.133333, 0.12549, 0.203922, 0.55)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="Card" type="PanelContainer" parent="Center"]
-layout_mode = 2
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
 theme_type_variation = &"OnlinePanel"
+
+[node name="Card" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
 
 [node name="Columns" type="HBoxContainer" parent="Center/Card"]
 layout_mode = 2
@@ -394,36 +398,6 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Spacer" type="Control" parent="Center/Card/Columns/Left"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="Buttons" type="HBoxContainer" parent="Center/Card/Columns/Left"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="Rematch" type="Button" parent="Center/Card/Columns/Left/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 33)
-layout_mode = 2
-theme_type_variation = &"OnlinePrimary"
-text = "Đấu lại"
-
-[node name="Level" type="Button" parent="Center/Card/Columns/Left/Buttons"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(72, 33)
-layout_mode = 2
-theme_type_variation = &"OnlineButton"
-
-[node name="Leave" type="Button" parent="Center/Card/Columns/Left/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 33)
-layout_mode = 2
-theme_type_variation = &"OnlineButton"
-text = "Rời sân"
-
 [node name="EloColumn" type="VBoxContainer" parent="Center/Card/Columns"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(171, 0)
@@ -488,3 +462,29 @@ theme_override_styles/panel = SubResource("table_box")
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Rematch" type="Button" parent="Center/Card/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 33)
+layout_mode = 2
+theme_type_variation = &"OnlinePrimary"
+text = "Đấu lại"
+
+[node name="Level" type="Button" parent="Center/Card/Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(72, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+
+[node name="Leave" type="Button" parent="Center/Card/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 33)
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"OnlineButton"
+text = "Rời sân"

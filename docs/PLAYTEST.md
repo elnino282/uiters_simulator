@@ -144,6 +144,14 @@ Từ audit 24/11, người chơi điều khiển bằng script đơn giản, ch�
 
 Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 
+## Chơi thử cửa Tòa C phía Tòa E
+
+1. Đi sát tường Tòa C ở đoạn sân lát đá giữa Tòa C và Tòa E. Khi thấy **Vào Tòa C**, nhấn **E** hoặc chạm **Vào**.
+2. Nhân vật đứng ở tầng 1 giữa cửa và thang B. Đi lên thấy **Lên tầng 2**, đi xuống thấy **Ra ngoài**.
+3. Kiểm tra nút Tương tác và Chat (khi ở trong phòng) đã dịch sang trái, để lộ cửa và nhân vật. Đi về phía
+   hành lang để kiểm tra các nút trở về góc phải. Thử lại với thanh phím tắt khi tắt điều khiển cảm ứng.
+4. Quay về cửa, chạm **Ra** hoặc nhấn **E**. Nhân vật trở lại sân phía Tòa E và có thể đi tiếp.
+
 ## Chơi thử lối vào Tòa A và chỗ ngồi
 
 1. Từ đường phía nam, đi theo lối chéo lên Tòa A rồi quay lại. Quan sát ở cả hai chiều xem có tán cây nào che

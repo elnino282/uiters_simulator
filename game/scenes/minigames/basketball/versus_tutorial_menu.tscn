@@ -43,6 +43,7 @@ theme_type_variation = &"OnlineTitlePanel"
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"UiHStackTight"
+alignment = 1
 
 [node name="EscKey" type="Control" parent="BackPanel/Row"]
 layout_mode = 2
@@ -81,7 +82,7 @@ layout_mode = 0
 offset_left = 20.0
 offset_top = 60.0
 offset_right = 210.0
-offset_bottom = 196.0
+offset_bottom = 216.0
 theme_type_variation = &"OnlinePanel"
 
 [node name="Rows" type="VBoxContainer" parent="Card0"]
@@ -141,7 +142,7 @@ layout_mode = 0
 offset_left = 225.0
 offset_top = 60.0
 offset_right = 415.0
-offset_bottom = 196.0
+offset_bottom = 216.0
 theme_type_variation = &"OnlinePanel"
 
 [node name="Rows" type="VBoxContainer" parent="Card1"]
@@ -201,7 +202,7 @@ layout_mode = 0
 offset_left = 430.0
 offset_top = 60.0
 offset_right = 620.0
-offset_bottom = 196.0
+offset_bottom = 216.0
 theme_type_variation = &"OnlinePanel"
 
 [node name="Rows" type="VBoxContainer" parent="Card2"]
@@ -262,9 +263,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -250.0
-offset_top = 206.0
+offset_top = 226.0
 offset_right = 250.0
-offset_bottom = 206.0
+offset_bottom = 226.0
 grow_horizontal = 2
 theme_type_variation = &"OnlinePanel"
 

@@ -4,6 +4,8 @@ extends Control
 ## a finger is while it is down (it stays there when the finger lifts). `at` is that place on the canvas; `fresh`
 ## says the pointer came in or came down since it was last read, so the paddle's jump to it is not a swing.
 ## Emulated events (a mouse made from a touch and the other way round) are left out, as PoolPointer does.
+## Mobile Web can also send unmarked mouse motion alongside every drag. While a finger holds the paddle, mouse
+## events must not switch the input source or mark the swing fresh, which would reset its velocity every tick.
 
 signal moved(at: Vector2)
 
@@ -25,7 +27,8 @@ var _inside: bool = false
 func _ready() -> void:
 	mouse_entered.connect(func() -> void:
 		_inside = true
-		_fresh = true)
+		if finger == NONE:
+			_fresh = true)
 	mouse_exited.connect(func() -> void: _inside = false)
 
 
@@ -62,7 +65,7 @@ func _gui_input(event: InputEvent) -> void:
 		var drag := event as InputEventScreenDrag
 		if drag.index == finger:
 			_place(drag.position, true)
-	elif event is InputEventMouseMotion:
+	elif event is InputEventMouseMotion and finger == NONE:
 		_inside = true
 		_place((event as InputEventMouseMotion).position, false)
 

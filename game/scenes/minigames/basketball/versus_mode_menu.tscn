@@ -67,6 +67,7 @@ theme_type_variation = &"OnlineTitlePanel"
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"UiHStackTight"
+alignment = 1
 
 [node name="EscKey" type="Control" parent="BackPanel/Row"]
 layout_mode = 2

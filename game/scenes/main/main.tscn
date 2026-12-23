@@ -265,6 +265,10 @@ metadata/note = "Main scene: the full pixel-art UIT campus (inherits CampusPixel
 visible = false
 metadata/note = "Layout placeholder that the v04 guard booth no longer covers."
 
+[node name="Footprint0" parent="Phase02/Buildings/building_02/Adjust/Collision"]
+polygon = PackedVector2Array(219.52002, -74.88013, 271.99988, -74.88013, 272, -113.28015, 311.68005, -113.28015, 311.67993, -74.88013, 364.16003, -74.880005, 364.16003, -149.12, 365.43994, -149.12012, 365.44006, -94.08008, 517.76, -94.079956, 517.7599, -90.24011, 519.0399, -90.23999, 519.04004, 4.4798584, 557.43994, 4.4798584, 557.44006, 44.160034, 519.0399, 44.159912, 519.0399, 138.87988, 517.76, 138.88, 517.7599, 142.71985, 365.44006, 142.71997, 365.43994, 138.88, 364.1599, 138.87988, 364.1599, 124.80005, 316.80005, 124.80005, 316.80005, 149.12, 265.59985, 149.12, 265.59985, 124.79993, 219.52002, 124.80005, 219.52002, 138.87988, 218.23987, 138.87988, 218.23987, 142.71985, -356.48004, 142.71997, -356.47998, 138.88, -357.76013, 138.87988, -357.76007, 86.400024, -365.44012, 86.400024, -365.44006, 85.119995, -397.44006, 85.119995, -397.44, 86.400024, -403.84003, 86.400024, -403.8401, 85.119995, -435.8402, 85.11987, -435.84015, 86.3999, -442.2401, 86.3999, -442.24005, 85.11987, -474.24005, 85.11987, -474.2401, 86.3999, -478.08008, 86.400024, -478.0802, 85.119995, -554.88007, 85.119995, -554.88007, 74.880005, -557.4401, 74.87988, -557.44006, 54.400024, -554.88, 54.399902, -554.88, -5.76001, -557.44006, -5.760132, -557.44006, -24.960083, -554.8801, -24.960083, -554.8801, -36.480103, -478.0802, -36.480103, -478.08014, -37.76013, -474.2401, -37.76013, -474.2401, -36.480103, -442.2401, -36.47998, -442.24005, -37.76001, -435.8402, -37.76013, -435.8402, -36.480103, -403.8401, -36.480103, -403.8401, -37.76013, -397.44006, -37.76001, -397.44006, -36.47998, -365.44012, -36.480103, -365.44006, -37.76013, -357.76013, -37.76013, -357.76007, -90.23999, -356.48004, -90.23999, -356.47998, -94.08008, 219.52002, -94.08008)
+metadata/note = "Tòa C: trim the narrow projection at the north wing lobby corner to the wall line so the path beside Bin0 stays open."
+
 [node name="gate_structure_9b643db3" parent="Phase02/Gate" parent_id_path=PackedInt32Array(1495808478) index="4" unique_id=266379999]
 visible = false
 metadata/note = "Layout placeholder that the v04 stone sign no longer covers."
@@ -2455,12 +2459,6 @@ position = Vector2(-207, -1840)
 [node name="Bin1" parent="World/ToaC" instance=ExtResource("43_bin_small")]
 position = Vector2(-326, -1976)
 
-[node name="ShrubBed0" parent="World/ToaC" instance=ExtResource("27_shrub_bed")]
-position = Vector2(179, -1491)
-
-[node name="ShrubBed1" parent="World/ToaC" instance=ExtResource("27_shrub_bed")]
-position = Vector2(135, -1532)
-
 [node name="StreetLamp0" parent="World/ToaC" instance=ExtResource("33_lamp")]
 position = Vector2(90, -1557)
 
@@ -2531,17 +2529,100 @@ region_rect = Rect2(0, 0, 245, 396)
 polygon = PackedVector2Array(238.6, -223.9, 67.1, -387.5, -2.6, -314.4, 2.6, -305.3, 64.1, -368.3, 82.1, -351.1, 89.2, -351.2, 108, -333.3, 108.2, -326.2, 127, -308.3, 134.1, -308.4, 152.9, -290.5, 153, -283.4, 171.9, -265.5, 173.5, -255.6, 167.3, -249.1, 174.5, -242.2, 182.1, -248.7, 190.8, -240.4, 191, -233.4, 214.9, -210.6, 218.5, -205.7, 164.7, -149.3, 139.2, -148.7, 76.4, -82.9, 67.7, -89.7, 60.8, -82.5, 68.1, -74.2, -1.6, -1.1, -0.2, 0.3, 113.1, -118.4, 126.8, -106.7)
 
 [node name="Bed1" type="StaticBody2D" parent="World/LinkCE"]
+y_sort_enabled = true
 position = Vector2(-422, -1424)
 collision_layer = 2
 collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_1"
+metadata/note = "Sort the diagonal planter by its local edge beside each umbrella. The strips share one footprint and the original bed_1 atlas placement."
 
-[node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed1"]
+[node name="Strip00" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-127, -129)
 texture = ExtResource("53_link_props")
 centered = false
-offset = Vector2(-127, -141)
+offset = Vector2(0, -12)
 region_enabled = true
-region_rect = Rect2(247, 0, 134, 142)
+region_rect = Rect2(247, 0, 10, 27)
+
+[node name="Strip01" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-117, -120)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -21)
+region_enabled = true
+region_rect = Rect2(257, 0, 12, 42)
+
+[node name="Strip02" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-105, -102)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -18)
+region_enabled = true
+region_rect = Rect2(269, 21, 12, 32)
+
+[node name="Strip03" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-93, -90)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -19)
+region_enabled = true
+region_rect = Rect2(281, 32, 12, 33)
+
+[node name="Strip04" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-81, -79)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -8)
+region_enabled = true
+region_rect = Rect2(293, 54, 12, 22)
+
+[node name="Strip05" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-69, -67)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(305, 65, 12, 23)
+
+[node name="Strip06" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-57, -56)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -19)
+region_enabled = true
+region_rect = Rect2(317, 66, 12, 33)
+
+[node name="Strip07" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-45, -44)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -19)
+region_enabled = true
+region_rect = Rect2(329, 78, 12, 32)
+
+[node name="Strip08" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-33, -33)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -19)
+region_enabled = true
+region_rect = Rect2(341, 89, 12, 33)
+
+[node name="Strip09" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-21, -22)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -7)
+region_enabled = true
+region_rect = Rect2(353, 112, 12, 21)
+
+[node name="Strip10" type="Sprite2D" parent="World/LinkCE/Bed1"]
+position = Vector2(-9, -10)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -13)
+region_enabled = true
+region_rect = Rect2(365, 118, 16, 24)
 
 [node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed1"]
 polygon = PackedVector2Array(-115.2, -132.9, -118, -132.9, -125, -128.5, -114.7, -113.1, -112.5, -106.8, -0.3, 0.2, 5.9, -7.7, -1.4, -14.7, -7.6, -9.6, -33.7, -34.4, -28.9, -40.9, -57.1, -67.8, -63.3, -62.7, -89.4, -87.6, -84.6, -94, -104.8, -113.4)
@@ -8783,6 +8864,18 @@ metadata/note = "Model marking beside Nhà ăn (materials B03_Apricot_Glow / J05
 [node name="SanCoGround" parent="." instance=ExtResource("111_san_co_ground")]
 position = Vector2(-16, -880)
 
+[node name="ToaCJunctionKerb" type="Polygon2D" parent="."]
+z_index = -48
+texture_filter = 1
+color = Color(0.60784316, 0.6117647, 0.5686275, 1)
+polygon = PackedVector2Array(-303, -2366.5, -269.5, -2402.5, -267.5, -2389.5, -265.5, -2369.5, -284.5, -2349)
+metadata/note = "Display only (PD-031). Join the small paving island to the Tòa C sidewalk beside the football pitch. World coordinates keep the paver joints aligned with Ground v02."
+
+[node name="Paving" type="Polygon2D" parent="ToaCJunctionKerb"]
+texture_repeat = 2
+texture = ExtResource("54_paver_trim")
+polygon = PackedVector2Array(-303, -2364, -271, -2398, -269.5, -2389, -267.5, -2369, -265, -2362, -284.5, -2343)
+
 [node name="FootballPitchGround" parent="." instance=ExtResource("109_football_pitch")]
 position = Vector2(118.2, -2268)
 rotation = 0.7620135
@@ -8860,6 +8953,16 @@ target_level = &"level_toa_c_f1"
 target_spawn = &"torii"
 leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
 metadata/placement = "owner (chat 2026-12-05): the torii at the back of the Tòa C lobby can be entered from the football pitch side; the door stands outside the lobby's south face at the south_exit landmark (uit_building_c_landmarks_v01, hidden from the camera; PD-073 cuts the building open over the player). Leads under the torii on T1. The exact spot is game-only (the nearest walkable point outside the footprint collision)."
+
+[node name="ToaCTowerBDoor" parent="World" instance=ExtResource("104_level_exit")]
+position = Vector2(316, -1453)
+subject_id = &"door_toa_c_tower_b"
+prompt = "Vào Tòa C"
+marker_height = 36.0
+target_level = &"level_toa_c_f1"
+target_spawn = &"street_b"
+leads_to = Array[StringName]([&"level_toa_c_classroom", &"level_toa_c_f2", &"level_toa_c_f3"])
+metadata/placement = "Game-only: the paved side of Tòa C near Tòa E, paired with the street door at stair B on floor 1 (owner screenshots)."
 
 [node name="ToaBFrontDoor" parent="World" instance=ExtResource("104_level_exit")]
 position = Vector2(-849, -1444)
@@ -9012,6 +9115,10 @@ metadata/facing = Vector2(-1, 0)
 position = Vector2(-58, -2112)
 metadata/facing = Vector2(0, -1)
 
+[node name="toa_c_tower_b_door" type="Marker2D" parent="World/Spawns"]
+position = Vector2(300, -1437)
+metadata/facing = Vector2(-1, 1)
+
 [node name="toa_b_door" type="Marker2D" parent="World/Spawns"]
 position = Vector2(-849, -1410)
 metadata/facing = Vector2(0, 1)
@@ -9063,7 +9170,7 @@ net_lobby = NodePath("../World/NetLobby")
 readable_signs = [NodePath("../World/GateA/StoneSignReader"), NodePath("../World/Landscape/Parking/Gate1/Sign/Reader")]
 news_boards = [NodePath("../World/ToaB/NewsReader"), NodePath("../World/ToaE/NewsReader"), NodePath("../World/ToaC/NewsReader"), NodePath("../World/ToaD/NewsReader"), NodePath("../World/GateFrontage/Street/NewsReader")]
 spawns = NodePath("../World/Spawns")
-exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor"), NodePath("../World/ToaBFrontDoor"), NodePath("../World/ToaBBackDoor"), NodePath("../World/ToaABackDoor")]
+exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor"), NodePath("../World/ToaBFrontDoor"), NodePath("../World/ToaBBackDoor"), NodePath("../World/ToaABackDoor"), NodePath("../World/ToaCTowerBDoor")]
 camera = NodePath("../Camera2D")
 minigame_entries = [NodePath("../World/BasketballCourts/Court1"), NodePath("../World/BasketballCourts/Court2"), NodePath("../World/BasketballCourts/Court3"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1"), NodePath("../World/BadmintonCourts/Court2")]
 play_spots = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/BasketballCourts/Court1"), NodePath("../World/FootballPitch/Entry"), NodePath("../World/BadmintonCourts/Court1")]

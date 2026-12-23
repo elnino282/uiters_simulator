@@ -39,6 +39,7 @@ func run_tests() -> void:
 	await _test_not_in_other_modes()
 	await _test_exploration_and_notebook()
 	await _test_settings()
+	await _test_settings_reselect()
 	await _test_clock_panel()
 	check(not paused, "Nothing ever paused the game")
 	game.queue_free()
@@ -487,6 +488,53 @@ func _test_settings() -> void:
 	check(not (page.get_node("%SwitchRoom") as Control).visible, "Đổi phòng is hidden outside a room")
 	game.menu.close()
 	AudioServer.set_bus_volume_db(piano_bus, 0.0)
+
+
+func _test_settings_reselect() -> void:
+	check(game.menu.open(GameMenu.Tab.SETTINGS), "Open Cài đặt for subpage navigation")
+	var page := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	var scroll := page.get_node("%SettingsScroll") as ScrollContainer
+	var music := page.get_node("%MusicSlider") as HSlider
+	var tabs := _tabs(menu)
+	var closed := record(menu.closed)
+	music.value = 35
+	(page.get_node("%Linked") as Button).pressed.emit()
+	await ticks(2)
+	check((page.get_node("%LinkedInfo") as Control).is_visible_in_tree(), "Liên kết opens")
+	var point := tabs.global_position + tabs.get_tab_rect(GameMenu.Tab.SETTINGS).get_center()
+	for down in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.position = point
+		root.push_input(click, true)
+		await ticks(1)
+	check(scroll.is_visible_in_tree() and music.has_focus(), "Clicking Cài đặt leaves Liên kết and focuses Nhạc nền")
+	(page.get_node("%Privacy") as Button).pressed.emit()
+	await _tap_key(KEY_6)
+	check(scroll.is_visible_in_tree() and music.has_focus(), "6 also returns from Quyền riêng tư")
+	menu.set_touch_enabled(true)
+	await ticks(2)
+	var privacy := page.get_node("%Privacy") as Button
+	scroll.ensure_control_visible(privacy)
+	await ticks(1)
+	check(scroll.scroll_vertical > 0, "Scroll to Quyền riêng tư on touch")
+	privacy.pressed.emit()
+	await ticks(1)
+	check((page.get_node("%PrivacyInfo") as Control).is_visible_in_tree(), "Quyền riêng tư opens")
+	point = tabs.global_position + tabs.get_tab_rect(GameMenu.Tab.SETTINGS).get_center()
+	for down in [true, false]:
+		var tap := InputEventScreenTouch.new()
+		tap.pressed = down
+		tap.position = root.get_final_transform() * point
+		Input.parse_input_event(tap)
+		await ticks(2)
+	check(scroll.is_visible_in_tree() and scroll.scroll_vertical == 0 and music.has_focus(),
+			"Tapping Cài đặt returns to the top of the settings page")
+	check(closed.is_empty() and menu.current_tab() == GameMenu.Tab.SETTINGS, "Reselecting the tab keeps the menu open")
+	check_eq(music.value, 35.0, "Reselecting the tab preserves the current slider value")
+	game.menu.close()
+	menu.set_touch_enabled(false)
 
 
 func _test_clock_panel() -> void:

@@ -47,7 +47,7 @@ size = Vector2(56, 30)
 size = Vector2(62, 110)
 
 [node name="ToaCF1" type="Node2D"]
-metadata/note = "Tòa C, tầng 1 (PD-090): the lobby C under the atrium with the main entrance in its south wall facing the torii at the back, the flag strings, the CLC door, the two classroom corridors around the ground-floor courtyard, the fish pond between the wing corridors, stair A beside the entrance, the foot of stair tower B at the east end and stair tower C with its street door at the west end. Hand-owned level; layout and art from the owner-approved Figma page \"Tòa C – Nội thất\" (game/art_source/toa_c_interior_v01: make_toa_c_kit.py draws the ground and the props, all in review). Origin at the floor's top-left, 1 px = 1 game px. What is observed, inferred or unknown: docs/CAMPUS_REFERENCE.md (Tòa C interior)."
+metadata/note = "Tòa C, tầng 1 (PD-090): the lobby C under the atrium with the main entrance in its south wall facing the torii at the back, the flag strings, the CLC door, the two classroom corridors around the ground-floor courtyard, the fish pond between the wing corridors, stair A beside the entrance, the street doors at stair towers B (east) and C (west). Hand-owned level; layout and art from the owner-approved Figma page \"Tòa C – Nội thất\" (game/art_source/toa_c_interior_v01: make_toa_c_kit.py draws the ground and the props, all in review). Origin at the floor's top-left, 1 px = 1 game px. What is observed, inferred or unknown: docs/CAMPUS_REFERENCE.md (Tòa C interior)."
 
 [node name="Backdrop" type="ColorRect" parent="."]
 offset_left = -320.0
@@ -62,10 +62,18 @@ texture = ExtResource("6_ground")
 centered = false
 metadata/note = "Floors, wall faces and tops, ledges, the courtyard and its trees, the stair flights: everything the player never passes in front of (toa_c_f1_ground_v01)."
 
+[node name="StreetBThreshold" type="Sprite2D" parent="Ground"]
+position = Vector2(1576, 339)
+texture = ExtResource("6_ground")
+centered = false
+region_enabled = true
+region_rect = Rect2(72, 339, 48, 29)
+metadata/note = "Reuse tower C's exit mat and open threshold over the locked gate in the floor artwork."
+
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 2
 collision_mask = 0
-metadata/note = "The walkable floor is the two corridors (y 80-144 and 288-352), the lobby (x 384-704) and the floors of towers B and C; the wing middle (the fish-pond yard) and the courtyard are closed. StairA (the short flight beside the main entrance), StairB (the tower B flight along the east wall) and StairC (the tower C flight along the west wall) are walls: the doors at their green markers take the player up. The main entrance and the tower C street door are drawn into the south wall top; their doors stand just inside."
+metadata/note = "The walkable floor is the two corridors (y 80-144 and 288-352), the lobby (x 384-704) and the floors of towers B and C; the wing middle (the fish-pond yard) and the courtyard are closed. StairA (the short flight beside the main entrance), StairB (the tower B flight along the east wall) and StairC (the tower C flight along the west wall) are walls: the doors at their green markers take the player up. The main entrance and both street doors stand just inside the south wall."
 
 [node name="North" type="CollisionShape2D" parent="Walls"]
 position = Vector2(816, 40)
@@ -271,6 +279,11 @@ position = Vector2(96, 300)
 metadata/facing = Vector2(0, -1)
 metadata/note = "Just inside the tower C street door, for players who come in from the café side."
 
+[node name="street_b" type="Marker2D" parent="Spawns"]
+position = Vector2(1600, 302)
+metadata/facing = Vector2(0, -1)
+metadata/note = "Between the street door and stair B, outside both interaction areas."
+
 [node name="ExitCampus" parent="." instance=ExtResource("4_exit")]
 position = Vector2(544, 342)
 subject_id = &"door_toa_c_exit"
@@ -346,13 +359,21 @@ target_level = &"level_campus"
 target_spawn = &"toa_c_cafe_door"
 metadata/note = "The tower C door to the street, on the mat (owner, chat 2026-12-05): out to the campus at the east end of Tòa C, facing the café."
 
+[node name="ExitStreetB" parent="." instance=ExtResource("4_exit")]
+position = Vector2(1600, 342)
+subject_id = &"door_toa_c_tower_b"
+prompt = "Ra ngoài"
+prompt_offset = Vector2(-80, 16)
+target_level = &"level_campus"
+target_spawn = &"toa_c_tower_b_door"
+
 [node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player")]
 script = ExtResource("free_seats")
 level = &"level_toa_c_f1"
 benches = [NodePath("../World/Props/DeskLong1"), NodePath("../World/Props/DeskLong2"), NodePath("../World/Props/DeskLong3"), NodePath("../World/Props/DeskLong4"), NodePath("../World/Props/DeskLong5"), NodePath("../World/Props/DeskLong6"), NodePath("../World/Props/BenchWhite2"), NodePath("../World/Props/BenchBlue1"), NodePath("../World/Props/BenchBlue2"), NodePath("../World/Props/BenchBlue3"), NodePath("../World/Props/BenchBlue4")]
 player = NodePath("../World/Player")
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("bench_seats", "player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "camera", "play_spots", "lesson_sign")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("bench_seats", "player", "detector", "hint_sensor", "locations", "npcs", "presence", "spawns", "exits", "corner_exit", "camera", "play_spots", "lesson_sign")]
 script = ExtResource("1_facade")
 level_id = &"level_toa_c_f1"
 bench_seats = NodePath("../BenchSeats")
@@ -363,7 +384,8 @@ locations = NodePath("../Locations")
 npcs = NodePath("../World/NPCs")
 presence = NodePath("../World/Presence")
 spawns = NodePath("../Spawns")
-exits = [NodePath("../ExitCampus"), NodePath("../ExitTorii"), NodePath("../ClcDoor"), NodePath("../StairA"), NodePath("../StairB"), NodePath("../StairC"), NodePath("../ExitStreetC")]
+exits = [NodePath("../ExitCampus"), NodePath("../ExitTorii"), NodePath("../ClcDoor"), NodePath("../StairA"), NodePath("../StairB"), NodePath("../StairC"), NodePath("../ExitStreetC"), NodePath("../ExitStreetB")]
+corner_exit = NodePath("../ExitStreetB")
 camera = NodePath("../World/Player/FloorCamera")
 play_spots = [NodePath("../ClcDoor")]
 lesson_sign = NodePath("../LessonSign")

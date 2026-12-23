@@ -27,6 +27,8 @@ extends Node
 @export var spawns: Node2D
 ## Doors to other levels.
 @export var exits: Array[LevelExit] = []
+## An exit at the camera's lower-right limit that needs the HUD to move aside while nearby.
+@export var corner_exit: LevelExit
 ## Made current when the level becomes active (LevelHost).
 @export var camera: Camera2D
 ## Where minigames start (G6): the basketball courts; in the classroom, its seats (PD-067).

@@ -54,7 +54,8 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
    **Sẵn sàng**.
    Trong lúc chờ có thể sang tab khác để gửi link: ghế vẫn giữ, tên tab đổi thành "● … đang chờ bạn · UITERS" khi bạn vào.
    Người kia vắng thì màn chờ ghi rõ và có nút **Chơi với máy trong lúc chờ**; họ quay lại thì ván với máy kết thúc.
-4. Sau 3 giây đếm ngược, mỗi người nhìn từ phía gần bàn. Bảng điểm hiện hai người, quyền giao, thời gian còn lại
+4. Sau 3 giây đếm ngược, mỗi người nhìn từ phía gần bàn. Trên cả hai máy, người ở ghế đầu cầm vợt đỏ,
+   người ở ghế thứ hai cầm vợt xanh dương. Bảng điểm hiện hai người, quyền giao, thời gian còn lại
    và độ trễ xác nhận thao tác ước tính. Khi trễ từ 150 ms hoặc lâu chưa có cập nhật, chỉ báo mạng đổi màu.
    Mỗi lần giao có 15 giây. Quá giờ mất điểm, hai lần giao liên tiếp của cùng người đó quá giờ
    thì thua trận. Mở menu vẫn chạy đồng hồ và trận.
@@ -70,7 +71,8 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
 ## 2. Điều khiển
 
 - Vợt luôn nằm dưới con trỏ chuột, không cần bấm. Trên màn chạm, vợt đi theo ngón tay khi ngón đang chạm (vẽ cao hơn
-  ngón một chút để không bị che) và đứng yên khi nhấc ngón.
+  ngón một chút để không bị che) và đứng yên khi nhấc ngón. Khi một ngón đang giữ vợt, game bỏ qua chuyển động
+  chuột mà trình duyệt có thể gửi kèm mỗi lần kéo. Nhấc ngón lên là có thể dùng chuột lại.
 - Con trỏ lên cao thì vợt tiến về phía lưới và nhỏ dần; sang hai bên thì vợt nghiêng ra ngoài. Vợt còn nghiêng theo
   hướng đang vung.
 - **Trúng bóng:** vợt đánh trúng khi nó che quả bóng *như nhìn trên màn hình*, bóng đã nảy ở nửa bàn của mình; không cần
@@ -226,7 +228,7 @@ không dùng hình, âm thanh, bố cục hay tên của nó.
 | `pingpong_ai_test` | Máy đấu máy: trận nào cũng kết thúc, không hỏng quả giao, mức cao đánh dài hơn và thắng mức thấp, lặp lại y hệt |
 | `pingpong_audio_test` | Chỉ có tiếng vợt và tiếng bàn, file bắt đầu và kết thúc ở 0, hai bản thu vợt to bằng nhau, cú mạnh to và cao hơn, lệch đúng bên, một trận chỉ phát hai tiếng đó, im khi tạm dừng |
 | `pingpong_view_test` | Phép chiếu của camera, con trỏ lên mặt phẳng vợt, độ lắc; con trỏ đi thẳng lên thì bóng đi thẳng; lớp 3D theo hệ số phóng nguyên của cửa sổ, không làm mịn, màu trong bảng, vợt nghiêng theo cú vung, vệt bóng, bóng đổ, chớp chạm |
-| `pingpong_prototype_test` | Scene chơi thử qua đầu vào thật: sân 3D, vợt dưới chuột, giao bóng, máy trả bóng, tạm dừng, ngón tay, kết quả, trận thứ hai |
+| `pingpong_prototype_test` | Scene chơi thử qua đầu vào thật: sân 3D, vợt dưới chuột, giao bóng bằng cú vuốt xen lẫn sự kiện chuột trên Web di động, máy trả bóng, tạm dừng, nhấc ngón rồi dùng chuột, kết quả, trận thứ hai |
 | `pingpong_campus_test` | Bốn điểm vào ở tầng 2, các màn, trang Cách chơi, trận có mặt hai bên, tạm dừng, kết quả, gửi và nhận điểm `pingpong_npc`, luật kiểm tra của server; với server thật: đứng ngoài bàn bị từ chối, điểm không hợp lệ bị từ chối, trận hợp lệ được lưu và cộng ĐRL |
 | `pingpong_netcode_test` | Hai máy dự đoán và đối chiếu với server qua mạng mô phỏng trễ, gói dồn và trùng. Kiểm tra giao bóng, mất mạng giữa loạt đánh, tổng thời gian vắng, rời trận sau điểm cuối, hủy trận, bóng đang hiện không nhảy và hiệu ứng chỉ phát một lần |
 | `pingpong_online_test` | WebSocket thật, cùng và khác phòng, mã và lời mời, giao diện hai ghế, chặn, đổi phiên, khôi phục trận, lưu điểm, ĐRL và đấu lại |

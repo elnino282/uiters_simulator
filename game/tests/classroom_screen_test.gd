@@ -64,6 +64,7 @@ func run_tests() -> void:
 	await _explains(screen)
 	await _lifelines(screen)
 	await _cards(screen)
+	await _touch_lobby(screen)
 	screen.queue_free()
 	await ticks(1)
 
@@ -219,3 +220,28 @@ func _cards(screen: ClassroomScreen) -> void:
 	result.new_record = false
 	screen.show_state(QUESTION.merged({"phase": "result", "number": 8, "run": 2, "result": result, "ms": 6500}, true))
 	check_eq(_label(screen, "Record"), "(none)", "and only then")
+
+
+func _touch_lobby(screen: ClassroomScreen) -> void:
+	TouchSettings.note_touch_event(InputEventScreenTouch.new())
+	var lobby := QUESTION.merged({"phase": "lobby", "number": 0, "mine": false, "line": ""}, true)
+	var sent := record(screen.action)
+	for offline: bool in [true, false]:
+		screen.practice = offline
+		screen.apply_safe_area({"left": 30, "right": 30, "top": 8, "bottom": 8} if offline else {})
+		screen.show_state(lobby)
+		await ticks(2)
+		var texts := _texts(screen)
+		check(texts.has("UITERS BILLIONAIRE") and texts.has("Vào ghế nóng"), "Touch uses the same title and start button in both modes")
+		check(texts.has("Bảng xếp hạng") != offline, "Rankings require a room")
+		check("\n".join(texts).contains("Không lưu điểm") == offline, "Only the offline lobby warns that points are not saved")
+		_inside(screen, Rect2(30, 8, 580, 344) if offline else Rect2(0, 0, 640, 360), "the touch lobby")
+		for node: Node in screen._body.get_children():
+			if node is Button and (node as Button).text == "Cách chơi":
+				(node as Button).pressed.emit()
+				break
+		check(_label(screen, "Guide").contains("Chạm một đáp án"), "The guide explains how to play by touch")
+		screen._open("")
+		(screen._buttons["cl_lock"] as Button).pressed.emit()
+		check_eq(sent.pop_back(), [1, 0, A.JOIN, -1], "The touch button requests the hot seat")
+	TouchSettings.reset_session_touch()

@@ -216,6 +216,9 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
 - Trên cảm ứng, nút Menu nằm cạnh đồng hồ ở góc trên phải. Dưới màn hình là cần gạt tròn bên trái và nút Tương tác
   hình bàn tay bên phải, với Chat nằm liền bên trái nút Tương tác khi vào phòng. Mở Bản đồ từ Menu.
+- Khi đến gần cửa cạnh thang B ở tầng 1 Tòa C, cụm Tương tác và Chat dịch sang trái để chừa lối ra ở góc phải.
+  Nếu dùng bàn phím, thanh phím tắt cũng dịch sang trái. Nhãn "Ra ngoài" nằm bên trái cửa. Các nút giữ nguyên
+  kích thước và trở về chỗ cũ khi người chơi đi xa hoặc chuyển cảnh.
 
 ### Mất kết nối (24/11/2026, không có frame Figma)
 
@@ -752,6 +755,8 @@ chữ ở mục 5). Mọi nút cao ít nhất 44 px.
   giúp thành một hàng trên bốn ô, thầy hiện bằng chân dung 48×48 và bong bóng cao 20 px.
 - **Sảnh**: bảng "Hàng chờ" có số thứ tự, tiêu đề đổi thành "Đến lượt bạn! Bấm Vào ghế nóng" hoặc "Đang mời <tên>",
   nút chính "Vào ghế nóng" (hoặc Đăng ký / Rời hàng chờ), dưới là Cách chơi, Bảng xếp hạng và Xem lại chia đều hàng.
+  Khi chơi ngoại tuyến, bảng giới thiệu mục tiêu 1.000.000 điểm và báo không lưu điểm thay cho hàng chờ.
+  Ở màn kết quả ngoại tuyến, hai nút "Chơi lại" và "Xem lại" chia đều hàng dưới cùng.
   **Kết quả**: điểm Bold 22, nhãn "KỶ LỤC MỚI!" nền `#e5ac69` khi có, lý do, ĐRL và hạng tuần, nhân vật của người
   chơi đứng trong bảng.
 - Thẻ phủ (xác nhận Dừng hoặc Rời lớp, Cách chơi, Bảng xếp hạng "Tuần này" / "Mọi lúc", Xem lại, chọn bạn hoặc Hỏi
@@ -768,7 +773,7 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
 
 - **Nguyên tắc chung:** chỉ đổi kích thước/nhãn khi `TouchSettings.is_enabled()` bật; tắt cảm ứng giữ nguyên bố cục desktop.
   Vùng chạm chính ≥ 44×44 game px (`Close` góc phải đổi sang nút `Đóng`, thanh `BackPanel` đổi `Esc Quay lại` thành
-  `‹ Quay lại`, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
+  `‹ Quay lại` căn giữa theo cả hai chiều, bảng phím tắt `Key0…4` trong Cài đặt đổi sang `TouchGuide`, nhãn phím bàn phím `[E]`/`Tab`/`1–4`/`Space`
   đều ẩn).
 - **Chọn phòng:** nút vào phòng, tạo phòng, chế độ phòng, Quay lại, Cài đặt, Đăng xuất và hai ô nhập có vùng chạm tối thiểu 44×44.
   Ba thẻ cao hơn để các nút nằm gọn trong thẻ. Ô tên hiển thị nằm bên dưới ba thẻ.

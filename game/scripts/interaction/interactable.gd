@@ -15,6 +15,8 @@ enum Hint { TALK, LOOK }
 ## Stable id of the subject (e.g. &"npc_guide_an"). Quests and dialogue refer to it.
 @export var subject_id: StringName
 @export var prompt: String = "Tương tác"
+## Offset the action label beside a cramped doorway without moving the hint icon or interaction area.
+@export var prompt_offset: Vector2 = Vector2.ZERO
 ## Default lines when no quest overrides them. May be null.
 @export var dialogue: DialogueData
 @export var hint: Hint = Hint.LOOK

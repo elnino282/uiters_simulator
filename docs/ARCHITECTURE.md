@@ -105,7 +105,7 @@ online, so nothing pauses the tree.
 **Levels.** A level is a hand-owned scene with a `LevelFacade` child (`scripts/world/level_facade.gd`) at its root.
 The facade is the only thing the shell reads: `level_id`, `player`, `detector`, `hint_sensor`, `locations`, `npcs`,
 `gate`, `campus_map`, `net_lobby`, `presence`, `bench_seats`, `readable_signs`, `news_boards`, `spawns` (`Marker2D` children named by spawn ID),
-`exits`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd`, `projector`, `lesson_sign` and `decorations`.
+`exits`, `corner_exit`, `camera`, `minigame_entries`, `play_spots`, `classroom_crowd`, `projector`, `lesson_sign` and `decorations`.
 Optional entries stay empty. `LevelHost.level_loaded(facade)` tells the shell; `GameShell._on_level_loaded` connects doors, minigame
 entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` rebinds the simulation. `LevelLinks`
 (`scripts/gameplay/level_links.gd`) records every connection to the bound level so the next bind undoes them first.
@@ -116,7 +116,7 @@ entries, the gate check-in and the detector, and `GameplayRoot.bind_level()` reb
 | `level_toa_a` | `scenes/levels/toa_a/toa_a_f1.tscn` | Tòa A tầng 1 (PD-092): shared; the whole floor after the owner's walk videos (`CAMPUS_REFERENCE.md`, Tòa A floor 1): the granite steps (`entrance`, `ExitDoor` = `exits[0]`, back to the plaza), the main lobby with the reception, An, Huy and the card desk (`back_door`, `BackDoor` to `ToaABackDoor` behind Tòa A), the piano at the A116/A118 wood box, the corridors and halls, stairs 1 and 3 up to floor 2 (`Stair3`, `Stair1` = `exits[2]`, `exits[3]`, spawns `stair_3`, `stair_1` for the way down), stair 2 closed, readable signs; the camera follows the player |
 | `level_toa_a_f2` | `scenes/levels/toa_a/toa_a_f2.tscn` | Tòa A tầng 2 (PD-093): shared; the floor after the owner's walk video (`CAMPUS_REFERENCE.md`, Tòa A floor 2): stairs 3 and 1 down to floor 1 (`Stair3Down` = `exits[0]`, `Stair1Down`, spawns `stair_3`, `stair_1`), the double-height game hall with the four billiard tables (each a `MinigameEntry` of the pool minigame, PD-102) and the table-tennis tables (`MinigameEntry`, PD-104), foosball tables (`InspectableSpot`s), the mezzanine slab that fades over the player (`CanopyFade`), the study halls, the balcony, closed flights to floor 3; the camera follows the player |
 | `level_toa_c_classroom` | `scenes/levels/toa_c_classroom.tscn` | shared interior with 36 seats (the classroom); its doors lead to the T1 lobby |
-| `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the main entrance (`entrance`, `exits[0]`) and the torii (`torii`), both back to the campus, the CLC door, both corridors, stairs A, B and C up to T2, tower C's street door (`street_c`) to the campus; the camera follows the player |
+| `level_toa_c_f1` | `scenes/levels/toa_c/toa_c_f1.tscn` | Tòa C tầng 1 (PD-090): shared; the lobby with the main entrance (`entrance`, `exits[0]`) and the torii (`torii`), both back to the campus, the CLC door, both corridors, stairs A, B and C up to T2, street doors to the café side (`street_c`) and Tòa E side (`street_b`); the camera follows the player |
 | `level_toa_c_f2` | `scenes/levels/toa_c/toa_c_f2.tscn` | Tòa C tầng 2 (PD-090): shared; the gallery around the atrium, both corridors, stairs A, B and C down to T1 and up to T3; entry at stair A |
 | `level_toa_c_f3` | `scenes/levels/toa_c/toa_c_f3.tscn` | Tòa C tầng 3 (PD-090): shared; the loggia and gallery around the atrium, both corridors, stairs A, B and C down to T2; entry at stair A |
 | `level_toa_b_g` | `scenes/levels/toa_b/toa_b_g.tscn` | Tòa B tầng G (PD-091): shared; the open ground-floor car park after the owner's walk videos: the curved core in five flat faces (`Walls/Core1..5`) with lift lobbies, stairs, WCs and fire cabinets, the yellow walkway, columns, parked cars and the guard `npc_toa_b_guard` at a desk on the floor (order and what is filmed: `CAMPUS_REFERENCE.md`, Tòa B interior floors), only two campus exits down the ramps of the open south edge (`ExitCampusFront` east at `ToaBFrontDoor`, `ExitCampusBack` west at `ToaBBackDoor`); camera follows player |
@@ -560,7 +560,7 @@ from `tools/build_uit_campus.py`. The layout workflow is in `docs/campus/LAYOUT_
 **Campus level.** `scenes/main/main.tscn` inherits `CampusPixelArt.tscn` (root script `campus_pixel_art.gd`) and adds
 only hand-owned level content: the building art sets `ToaA`, `ToaB`, `ToaE`, `ToaC`, `LinkCE`, `ToaD`, `NhaAn`, `CafeVoi`,
 `GateFrontage`, `GateBArtSet`, `ToaAForecourt`, `Boundary` and `Landscape`; ground overlays (`CampusGroundV02`,
-boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court markings, `GateStreet`); `Locations`, `NPCs`, `GateA` (checkpoint and stone sign); `NetLobby`; the doors `ToaADoor`, `ToaABackDoor` (PD-092), `ToaCClassroomDoor`, `ToaCCafeDoor`, `ToaCBackDoor`, `ToaBFrontDoor` and `ToaBBackDoor` (both `O`/click, PD-091); `BasketballCourts`, `BadmintonCourts` and `FootballPitch` (minigame entries);
+boundary, gate B apron, Tòa A forecourt, flag-yard and pitch grounds, court markings, `GateStreet`); `Locations`, `NPCs`, `GateA` (checkpoint and stone sign); `NetLobby`; the doors `ToaADoor`, `ToaABackDoor` (PD-092), `ToaCClassroomDoor`, `ToaCCafeDoor`, `ToaCBackDoor`, `ToaCTowerBDoor`, `ToaBFrontDoor` and `ToaBBackDoor` (both `O`/click, PD-091); `BasketballCourts`, `BadmintonCourts` and `FootballPitch` (minigame entries);
 `Spawns`; `LevelFacade`; and `BuildingOcclusion`. The campus map (`CampusPixelMap`, `HUD/CampusMap`) and the
 inspection `Camera2D` come from the generated scene. No gameplay HUD lives in the level: it is in the shell.
 
@@ -708,12 +708,14 @@ chapters are kept in `LocalSettings`.
 pool inherit `versus_mode_menu.tscn`, `versus_how_to.tscn` and `versus_result.tscn`
 (their own `football_*`/`badminton_*`/`pool_*` scenes add a pitch, court or table view; badminton and pool also inherit
 `versus_lobby.tscn`), and their matches use `VersusPause`. Flow: Vào trận (level, play
-now, play with people, learn, on one page) → match → result (Đấu lại / Rời sân, Rời bàn for pool). `MatchEntry`
+now, play with people, learn, on one page) → match → result (Đấu lại / Rời sân, Rời bàn for pool and table tennis). `MatchEntry`
 (`scripts/minigames/shared/`) remembers the last level and the stars held at each in `LocalSettings`, and gives a first
 match its `MatchCoach`: one short line at a time, gone when the player did what it says. After a match against the
 computer `MatchEntry.offer_next` puts `MatchAdvice`'s line under the table (one praise from a statistic that is not
 zero, one tip unless the match was won; fixed rules per game, PX-03) and a third button (PX-20): the next level after a
 win, an easier one after a loss, the game's practice after a loss at Dễ. Online results have neither.
+Table tennis also inherits `versus_result.tscn`. The bottom row spans the statistics and optional Elo columns.
+Đấu lại sits at the bottom left and Rời sân at the bottom right (Rời bàn for pool and table tennis).
 **Short practices (PX-39).** `PingpongDrillScreen` (a `PingpongScreen` whose feeder serves through `PingpongMatch.feed`)
 and `PoolLesson` (a node on the practice `PoolScreen` that places the balls and listens to the match's events) show their
 lines with `MatchCoach`; neither opens a round. `MatchEntry.is_new_to_drill` keeps on this device that they were seen.
@@ -998,7 +1000,9 @@ While the menu (or the wardrobe) is open, keys 1–6 (`menu_tab_1`…`menu_tab_6
 click on the bar does, except while a text field has the focus; while a page shows alone (`open_over`, Cài đặt over a
 match) or the piano calibration covers Cài đặt they are swallowed and change nothing; closed, the keys are free (the
 classroom's `cl_answer_*` share 1–4). On a computer the bar shows each key before the tab's name (`GameMenu.show_tab_keys`), not on touch.
-Settings are saved on the device only (`LocalSettings`), at each change. Inside a building the map is the campus's:
+Reselecting Cài đặt from Quyền riêng tư or Liên kết returns to the top of the main settings page and focuses the
+music slider. The menu stays open and retains the current values. Settings are saved on the device only
+(`LocalSettings`), at each change. Inside a building the map is the campus's:
 the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
 the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
 the open tab and a toast says why. `CampusPixelMap` draws its shapes from `CampusMapShapes` (baked from the layout
@@ -1055,7 +1059,10 @@ guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
-`BadmintonTouchHud`, `PianoTouchHud`. The football and badminton HUDs reuse the basketball movement and jump arrows
+`BadmintonTouchHud`, `PianoTouchHud`. When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
+uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
+Leaving hint range or changing levels restores their anchors. `Interactable.prompt_offset` places the exit label
+beside the door while leaving its hint and interaction area in place. The football and badminton HUDs reuse the basketball movement and jump arrows
 and draw live captions on their own action button textures. Football selects the grey super texture when the local
 player's super is unavailable. `ShootoutScreen`
 handles direct `InputEventScreenTouch`/`Drag` (cancelling aim on touchcancel and pausing on focus loss) and `ShootoutHud` expands `PauseButton`/`PrevSpot`/`NextSpot` to 44×44

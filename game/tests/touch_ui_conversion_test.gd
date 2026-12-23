@@ -818,9 +818,22 @@ func _test_discord_touch_actions() -> void:
 	card.get_parent().free()
 
 
+func _check_touch_back_center(menu: Control) -> void:
+	var panel := menu.get_node("BackPanel") as Control
+	var label := panel.get_node("Row/BackLabel") as Label
+	var delta := label.get_global_rect().get_center() - panel.get_global_rect().get_center()
+	check(absf(delta.x) <= 0.5 and absf(delta.y) <= 0.5, "%s centers the touch back label (offset %s)" % [menu.name, delta])
+
+
 func _test_shootout_and_versus_menus() -> void:
 	var local := LocalSettings.new(TEST_SETTINGS)
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
+
+	var court := await _mount_control("res://scenes/minigames/basketball/court_menu.tscn") as CourtMenu
+	court.set_touch_enabled(true)
+	await ticks(1)
+	_check_touch_back_center(court)
+	court.get_parent().free()
 
 	var shootout := (load("res://scenes/minigames/basketball/shootout.tscn") as PackedScene).instantiate() as ShootoutScreen
 	shootout.settings = local
@@ -1041,6 +1054,7 @@ func _test_shootout_and_versus_menus() -> void:
 	check(not (mode_menu.get_node("BackPanel/Row/EscKey") as Control).visible, "A32: ModeMenu hides EscKey on touch")
 	check((mode_menu.get_node("BackPanel") as Control).size.y >= 44.0, "A32: BackPanel >= 44 px tall")
 	check_eq((mode_menu.get_node("BackPanel/Row/BackLabel") as Label).text, "‹ Quay lại", "A32: BackPanel shows ‹ Quay lại")
+	_check_touch_back_center(mode_menu)
 	var chosen := record(mode_menu.mode_chosen)
 	await _tap_gui((mode_menu.get_node("%Npc1v1") as Control).get_global_rect().position + Vector2(12, 12))
 	check_eq(chosen, [[&"npc_1v1"]], "A32: Tapping Chơi ngay starts the match")
@@ -1049,6 +1063,7 @@ func _test_shootout_and_versus_menus() -> void:
 	var how_to := await _mount_control("res://scenes/minigames/basketball/versus_how_to.tscn") as VersusHowTo
 	how_to.set_touch_enabled(true)
 	await ticks(2)
+	_check_touch_back_center(how_to)
 	check(not (how_to.get_node("Panel/Rows/Columns") as Control).visible, "A20: VersusHowTo shows no keys on touch")
 	check((how_to.get_node("%AndroidColumns") as Control).visible, "A20: AndroidColumns shows mini diagram")
 	check(how_to.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null, "A20: MiniLayout diagram exists")
@@ -1063,6 +1078,8 @@ func _test_shootout_and_versus_menus() -> void:
 		var course := await _mount_control(path) as VersusTutorialMenu
 		var note := course.get_node("NotePanel/Note") as Label
 		course.set_touch_enabled(true)
+		await ticks(1)
+		_check_touch_back_center(course)
 		check(note.text.contains("Chạm II") and not note.text.contains("Esc"), "Học chơi names the pause button on touch")
 		course.set_touch_enabled(false)
 		check(note.text.contains("Esc"), "Học chơi restores the keyboard hint")

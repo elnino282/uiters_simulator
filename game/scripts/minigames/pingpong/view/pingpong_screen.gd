@@ -196,6 +196,9 @@ func begin(level_id: StringName, match_seed: int = 0) -> void:
 func begin_online(remote: PingpongMatchClient, info: Dictionary) -> void:
 	client = remote
 	game = remote.game
+	# The court draws near first. Keep the red paddle with seat 0 and the blue one with seat 1.
+	if my_seat != remote.seat:
+		stage.court.paddles.reverse()
 	my_seat = remote.seat
 	names.assign(info.names)
 	remote.point.connect(_on_point)

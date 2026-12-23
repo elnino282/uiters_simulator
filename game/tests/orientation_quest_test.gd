@@ -4,9 +4,9 @@ extends SceneTreeTest
 ## gate check the guidance points at the Tòa A door; E on it goes inside, where the "!" is over An. An takes the
 ## admission letter and gives the student card, and the lanyard shows on the player at once. Until then other buildings,
 ## Tòa A's upper floors and the games stay closed behind a reminder card that leaves the arrow on the card desk; Huy goes on in the
-## same conversation (PX-08; E on Huy first starts with An too) and gives the UIT polo,
-## worn at once, and unlocks the freshman cap; once the reward box closes Huy offers a first game (billiards, table
-## tennis or later; the two games are first_play_offer_test), and Để sau keeps the quest going; it completes at the
+## same conversation (PX-08; E on Huy first starts with An too) and gives the UIT polo and freshman cap.
+## Mặc ngay puts them on. Once the reward box closes Huy offers a first game (billiards, table
+## tennis, basketball or later, covered by first_play_offer_test), and Để sau keeps the quest going; it completes at the
 ## piano, where nothing opens and E plays (ONB-04), and no basketball offer follows. E on the way out returns to the
 ## campus at the door, where the tour points at the nearest play spot, and the card now opens the gate with no
 ## conversation.
@@ -276,10 +276,10 @@ func _test_chain() -> void:
 	check(toast.current() == Toast.ITEM_FORMAT % "Thẻ sinh viên" or toast.pending() > 0, "A notice names the card")
 	check_eq(gameplay.dialogue.subject_id(), &"npc_desk_staff", "Huy goes on in the same conversation")
 	check(box.visible and gameplay.modes.current() == ModeController.Mode.DIALOGUE, "The box stays open")
+	var before_reward := doll.look.duplicate_look()
 	await _read_to_end()
 	check(state.items.has(&"item_uit_shirt") and state.items.has(&"item_freshman_cap"), "Huy gives the polo and the cap")
-	check(doll.look.get_id(&"top") == &"uit_polo" and doll.look.lanyard, "The polo is worn at once, over the lanyard's card")
-	# ONB-03: the clothes show in the reward box, whose Mặc ngay puts the cap on too.
+	check(doll.look.equals(before_reward), "Huy's gifts leave the current outfit unchanged until Mặc ngay")
 	await ticks(2)
 	var reward := game.reward_dialog
 	check(reward.visible and gameplay.modes.current() == ModeController.Mode.MENU, "The polo and the cap show in the reward box")
@@ -295,7 +295,7 @@ func _test_chain() -> void:
 	await ticks(1)
 	check(not reward.visible, "Mặc ngay closes the box")
 	check(doll.look.get_id(&"accessory") == &"freshman_cap" and doll.look.get_id(&"top") == &"uit_polo", "and the player wears the cap with the polo")
-	# Right after the card and the polo Huy offers a first game (owner, 2026-12-12): billiards, table tennis or later.
+	# Right after the card and the polo Huy offers a first game (owner, 2026-12-12): billiards, table tennis, basketball or later.
 	check(await NetTestSupport.wait_until(self, func() -> bool: return box.choice_buttons().size() == 4),
 			"Once the box closes Huy's play offer opens, with four answers")
 	check_eq(gameplay.dialogue.subject_id(), &"npc_desk_staff", "Huy asks")

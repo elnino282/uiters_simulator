@@ -3,18 +3,16 @@ extends SceneTreeTest
 ## PD-090: the floors of Tòa C as levels. Tầng 1 is listed in the shell and shared (its box is the walkable floor, its
 ## entry the entrance spawn). Its doors lead to levels and spawns that exist; every spawn stands clear of walls and
 ## props, out of reach of the doors; a player-sized walk from the entrance reaches every spawn and every door; the
-## camera follows the player inside the drawn floor; a door's leads_to points guidance through it. Three ways out
-## (owner, chat 2026-12-05): the main entrance in the lobby's south wall on the torii's axis is the way out and leads
-## back to the campus door the player came in by, the torii at the back of the hall leads out towards the football
-## pitch, the street door of stair tower C at the west end leads out towards the café; a player who comes in by the
-## main entrance or the street door faces into the building, one who comes in under the torii faces the hall. One flag
+## camera follows the player inside the drawn floor; a door's leads_to points guidance through it. Four ways out
+## lead to matching campus doors: the main entrance, the torii towards the pitch, tower C by the café and tower B
+## by Tòa E. Arrivals face into the building, or into the hall when entering under the torii. One flag
 ## image hangs over the lobby; the lobby has six stone columns and six long desks, the aisles between the desk rows and
 ## the lanes along the columns stay walkable, nothing stands either side of the torii or in front of the main entrance,
 ## stair A is a short flight beside the entrance (a wall) with its door up to T2 at its green bar, the courtyard and the
 ## fish pond yard stay closed and the palm planter by the pond leaves the lobby's north-west corner open; the wider
 ## corridors stay clear past their planters and benches and the tower B and tower C flights are walls with their doors
 ## up at their foot (the upper floors: toa_c_upper_floors_test.gd). The shell walks campus -> T1 -> classroom -> T1 ->
-## campus through the doors, and in and out by the café door and the back door. On the server a member who enters the
+## campus through the doors, and in and out by both towers and the back door. On the server a member who enters the
 ## floor by another door than the entrance is placed where it stands, not slid there from the entry.
 
 const LEVEL := &"level_toa_c_f1"
@@ -74,7 +72,7 @@ func _test_layout() -> void:
 
 	var space := floor.get_world_2d().direct_space_state
 	var spawns := facade.spawns.get_children()
-	check_eq(spawns.map(func(n: Node) -> String: return String(n.name)), ["entrance", "torii", "clc_door", "stair_a", "stair_b", "stair_c", "street_c"], "Seven spawns: the main entrance, the torii, the CLC door, the foot of each stair and the tower C street door")
+	check_eq(spawns.map(func(n: Node) -> String: return String(n.name)), ["entrance", "torii", "clc_door", "stair_a", "stair_b", "stair_c", "street_c", "street_b"], "Eight spawns: the main entrance, the torii, the CLC door, the foot of each stair and both tower street doors")
 	for marker: Marker2D in spawns:
 		check(WALK.has_point(marker.global_position) and _free_box(space, marker.global_position), "Spawn %s is on the floor, clear of walls and props" % marker.name)
 		for door in facade.exits:
@@ -101,6 +99,10 @@ func _test_layout() -> void:
 	check(street != null and street.target_level == &"level_campus" and street.target_spawn == &"toa_c_cafe_door" and street.prompt == "Ra ngoài", "The tower C street door leads out towards the café")
 	check(street != null and street.global_position.x < 128.0 and street.global_position.y > 330.0, "in the south wall of tower C at the west end")
 	check_eq(facade.spawn_point(&"street_c").get_meta(&"facing", Vector2.ZERO), Vector2(0, -1), "and a player who comes in by it faces into the tower")
+	var east := floor.get_node("ExitStreetB") as LevelExit
+	check(east != null and east.target_level == &"level_campus" and east.target_spawn == &"toa_c_tower_b_door" and east.prompt == "Ra ngoài", "Tower B leads out towards Tòa E")
+	check(facade.corner_exit == east and east.position.x >= 1576 and east.position.y > 330, "The HUD leaves room for the door in the south wall of tower B")
+	check_eq(facade.spawn_point(&"street_b").get_meta(&"facing", Vector2.ZERO), Vector2.UP, "Arrivals face stair B")
 	var clc := facade.exit_to(&"level_toa_c_classroom")
 	check(clc != null and clc.name == "ClcDoor" and clc.target_spawn == &"front_door", "The CLC door leads into the classroom")
 	check(clc != null and clc.subject_id == &"door_toa_c_classroom" and facade.play_spots.has(clc), "and is the floor's play spot, the meeting spot Lớp học")
@@ -247,8 +249,9 @@ func _test_shell_journey() -> void:
 	campus = host.facade()
 	check(campus != null and campus.level_id == &"level_campus", "and the main entrance leads out to the campus")
 	check(campus != null and campus.player.global_position == campus.spawn_point(&"toa_c_door").global_position, "at the Tòa C door")
-	# The other two ways (owner): opposite the café into tower C, from the football pitch side under the torii.
+	# Round trip by each side entrance.
 	for way: Array in [["ToaCCafeDoor", &"street_c", "ExitStreetC", &"toa_c_cafe_door", "the café door"],
+			["ToaCTowerBDoor", &"street_b", "ExitStreetB", &"toa_c_tower_b_door", "the door by Tòa E"],
 			["ToaCBackDoor", &"torii", "ExitTorii", &"toa_c_back_door", "the back door"]]:
 		campus = host.facade()
 		var outside: LevelExit = null

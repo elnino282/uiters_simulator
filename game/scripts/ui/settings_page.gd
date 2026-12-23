@@ -286,6 +286,18 @@ func focus_default() -> void:
 	_sliders[&"Music"].grab_focus()
 
 
+## Picking Cài đặt again leaves the subpage without reloading the current settings.
+func return_to_main() -> void:
+	if _privacy.visible:
+		show_privacy(false)
+	elif _linked.visible:
+		show_linked(false)
+	else:
+		return
+	focus_default()
+	_scroll.scroll_vertical = 0
+
+
 ## Keeps every value and applies it (called on each change).
 func save() -> void:
 	_save_volumes()

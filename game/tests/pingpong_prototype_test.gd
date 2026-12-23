@@ -22,6 +22,7 @@ func run_tests() -> void:
 	await _test_pause()
 	await _test_finger()
 	await _test_finish_and_replay()
+	await _test_mobile_web_serve()
 	check(true, "Ran to the end")
 
 
@@ -30,8 +31,9 @@ func _window(point: Vector2) -> Vector2:
 	return root.get_final_transform() * point
 
 
-func _mouse(point: Vector2) -> void:
+func _mouse(point: Vector2, device: int = 0) -> void:
 	var event := InputEventMouseMotion.new()
+	event.device = device
 	event.position = _window(point)
 	event.global_position = event.position
 	Input.parse_input_event(event)
@@ -262,3 +264,27 @@ func _test_finish_and_replay() -> void:
 	pause.leave_requested.emit()
 	await ticks(2)
 	check(screen.page == PingpongScreen.Page.IDLE and (scene.get_node("%Setup") as Control).is_visible_in_tree(), "Rời trận goes back to the setup card")
+
+
+## Chromium on Android sends mouse motion (device 32) before each drag, in addition to the emulated mouse.
+func _test_mobile_web_serve() -> void:
+	screen.touch_enabled = true
+	scene.start()
+	await ticks(2)
+	var point := _ball() + Vector2(0, 110 + screen.pad.touch_lift)
+	_touch(point, true, 1)
+	await ticks(3)
+	check_eq(screen.game.phase, PingpongMatch.Phase.SERVE, "Putting a finger down does not serve")
+	for step in 16:
+		point.y -= 9.0
+		_mouse(point, 32)
+		_mouse(point, InputEvent.DEVICE_ID_EMULATION)
+		_drag(point, 1)
+		await ticks(1)
+		if screen.game.phase == PingpongMatch.Phase.RALLY:
+			break
+	check(screen.game.phase == PingpongMatch.Phase.RALLY and screen.game.sim.velocity.z < 0.0,
+			"A continuous finger swipe serves through the browser's extra mouse events")
+	_touch(point, false, 1)
+	_mouse(Vector2(250, 270))
+	check(not screen.pad.touch and screen.pad.at.is_equal_approx(Vector2(250, 270)), "The mouse can take over after release")

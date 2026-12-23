@@ -47,18 +47,12 @@ func to_json() -> String:
 	return JSON.stringify(data)
 
 
-## Receiving item `item_id` (G5, GDD §2a): the student card brings the lanyard, and non-optional clothes (e.g. UIT polo)
-## are put on at once; optional accessories/hats/bags are unlocked for the wardrobe. True if it changed.
-func receive_item(item_id: StringName, inventory: InventorySystem, catalog: AvatarCatalog) -> bool:
-	var before := to_json()
-	if item_id == GameState.STUDENT_CARD:
-		lanyard = true
-	var item := inventory.definition(item_id)
-	if item != null and not item.avatar_option.is_empty():
-		for kind: StringName in AvatarCatalog.KINDS:
-			if not AvatarCatalog.OPTIONAL_KINDS.has(kind) and catalog.find(kind, item.avatar_option) != null:
-				set_id(kind, item.avatar_option)
-	return to_json() != before
+## Only the student card changes the look on receipt. Clothes wait for Mặc ngay or the wardrobe (GDD §2a).
+func receive_item(item_id: StringName) -> bool:
+	if item_id != GameState.STUDENT_CARD or lanyard:
+		return false
+	lanyard = true
+	return true
 
 
 ## Lenient (default, for drawing stored looks and NPCs): unknown/missing IDs fall back to defaults, NPC-only and locked

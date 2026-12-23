@@ -2,7 +2,7 @@ class_name VersusResult
 extends Control
 ## 19 · Kết quả trận + Elo (G8; v2 G8R, Figma 109:642, half scale). Left: "Thắng!" or "Thua!", the score between the
 ## two teams' chips, the statistics of the player and of the opponent side by side (Điểm, Ném vào / ném, Ném 3 điểm,
-## Úp rổ, Siêu ném, Cướp, Chặn), Đấu lại and Rời sân.
+## Úp rổ, Siêu ném, Cướp, Chặn). The bottom row spans both columns, with Đấu lại on the left and Leave on the right.
 ## Each chip has its side's athlete head beside it (AthleteFace, show_faces; character sync S4), the winner's with a star.
 ## Right, for a rated match (G9): the Elo change, the player's rank and the top five of the Elo leaderboard with the
 ## player's own row lit (below the five when outside them). A match against the computer is not rated: the right side
@@ -72,12 +72,15 @@ var _row_padding := StyleBoxEmpty.new()
 
 
 func _ready() -> void:
-	UiTextSize.fit_card(self, $Center/Card as Control, CARD_ROOM, $Center/Card/Columns/Left/Table as Control)
+	var panel := $Center as PanelContainer
+	UiTextSize.fit_card(self, panel, CARD_ROOM, $Center/Card/Columns/Left/Table as Control)
 	_unrated = (%Unrated as Label).text
 	(%RedFace as Control).hide()
 	(%GreenFace as Control).hide()
 	(%Level as Button).hide()
 	(%Advice as Label).hide()
+	panel.minimum_size_changed.connect(_center_panel)
+	_center_panel()
 	(%Rematch as Button).pressed.connect(rematch_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
 	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
@@ -90,6 +93,13 @@ func _ready() -> void:
 			for x in ARROW[y].length():
 				if ARROW[y][x] == "#":
 					arrow.draw_rect(Rect2(x, ARROW_TOP + y, 1, 1), _elo_colour))
+
+
+## Establish the slide's resting position immediately and refit when Elo, rewards or advice change.
+func _center_panel() -> void:
+	var panel := $Center as PanelContainer
+	panel.reset_size()
+	panel.position = ((size - panel.size) * 0.5).round()
 
 
 ## Keyboard focus on Đấu lại (the wiring calls it when the result opens in the game).

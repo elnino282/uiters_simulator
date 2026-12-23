@@ -62,5 +62,5 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
 
-[node name="Leave" parent="Center/Card/Columns/Left/Buttons"]
+[node name="Leave" parent="Center/Card/Buttons"]
 text = "Rời bàn"
