@@ -72,12 +72,15 @@ var _row_padding := StyleBoxEmpty.new()
 
 
 func _ready() -> void:
-	UiTextSize.fit_card(self, $Center as Control, CARD_ROOM, $Center/Card/Columns/Left/Table as Control)
+	var panel := $Center as PanelContainer
+	UiTextSize.fit_card(self, panel, CARD_ROOM, $Center/Card/Columns/Left/Table as Control)
 	_unrated = (%Unrated as Label).text
 	(%RedFace as Control).hide()
 	(%GreenFace as Control).hide()
 	(%Level as Button).hide()
 	(%Advice as Label).hide()
+	panel.minimum_size_changed.connect(_center_panel)
+	_center_panel()
 	(%Rematch as Button).pressed.connect(rematch_requested.emit)
 	(%Leave as Button).pressed.connect(leave_requested.emit)
 	for side: Side in [SIDE_LEFT, SIDE_RIGHT]:
@@ -90,6 +93,13 @@ func _ready() -> void:
 			for x in ARROW[y].length():
 				if ARROW[y][x] == "#":
 					arrow.draw_rect(Rect2(x, ARROW_TOP + y, 1, 1), _elo_colour))
+
+
+## Establish the slide's resting position immediately and refit when Elo, rewards or advice change.
+func _center_panel() -> void:
+	var panel := $Center as PanelContainer
+	panel.reset_size()
+	panel.position = ((size - panel.size) * 0.5).round()
 
 
 ## Keyboard focus on Đấu lại (the wiring calls it when the result opens in the game).

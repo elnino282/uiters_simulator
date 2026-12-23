@@ -51,7 +51,7 @@ content_margin_top = 1.0
 content_margin_right = 3.0
 content_margin_bottom = 1.0
 
-[node name="VersusResult" type="MarginContainer"]
+[node name="VersusResult" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -71,13 +71,21 @@ layer = 1
 standalone = true
 
 [node name="Overlay" type="ColorRect" parent="."]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 color = Color(0.133333, 0.12549, 0.203922, 0.55)
 
 [node name="Center" type="PanelContainer" parent="."]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
 theme_type_variation = &"OnlinePanel"
 
 [node name="Card" type="VBoxContainer" parent="Center"]

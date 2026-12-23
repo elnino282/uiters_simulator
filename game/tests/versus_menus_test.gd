@@ -440,6 +440,8 @@ func _test_result() -> void:
 	_check_screen(result, {}, "Kết quả online, in the top five")
 	result.show_result(_summary(0, 0, [11, 8], false))
 	check(not elo.visible and result.row_count() == 0, "Kết quả: an NPC match after a rated one hides Elo again")
+	await ticks(2)
+	check_eq((result.get_node("Center/Card") as Control).get_global_rect(), small, "The card shrinks and recenters when Elo disappears")
 
 	await _click(result.get_node("%Rematch"))
 	await _click(result.get_node("%Leave"))
