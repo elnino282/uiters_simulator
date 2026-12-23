@@ -138,7 +138,9 @@ Nhà xe chỉ có tiếng môi trường. Môi trường chuyển ngay, nhạc c
 trong 2,5 giây. Sau một hoặc hai vòng nhạc nghỉ 20–40 giây; ngoài trời tiếng môi trường nhỏ hơn nhạc 6 dB, trong nhà 8 dB. Nhạc nhường cho piano và trận có nhạc riêng, giảm khi
 hội thoại, nhận thưởng và chơi minigame. Trên Web lần bấm ở logo mở âm thanh. Cách thử ở [PLAYTEST.md](PLAYTEST.md#nghe-thử-âm-thanh-campus).
 
-**Nhân vật.** Paperdoll `char_paperdoll_v04` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
+**Nhân vật.** Khi khám phá ngoài sân và trong nhà, có thể vừa chạy nhanh vừa nhảy. **Space** hoặc **↑** trên màn hình
+để nhảy, giữ **Shift** hoặc nút bàn tay để chạy nhanh. Thanh thể lực hiện dưới chân. Người cùng phòng thấy tốc độ
+di chuyển, chỉ máy mình thấy nhảy ([GDD](GDD.md) mục 5). Paperdoll `char_paperdoll_v04` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
 nâng vật phẩm; hướng vẽ do chủ dự án chọn, cả bộ đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
 dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Đông đã vẽ lại,
 có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: tạo nhân vật, tủ đồ, phòng chờ, kết quả, HUD cầu
@@ -300,7 +302,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 185 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 188 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).

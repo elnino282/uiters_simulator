@@ -216,7 +216,7 @@ riêng trong scene: chọn biến thể theme ở bảng dưới (`ui_theme_test
 - Không có server mà người chơi chọn xem thử: bảng phòng ghi "Ngoại tuyến" và "Không lưu tiến độ".
 - Trên cảm ứng, nút Menu nằm cạnh đồng hồ ở góc trên phải. Dưới màn hình là cần gạt tròn bên trái và nút Tương tác
   hình bàn tay bên phải, với Chat nằm liền bên trái nút Tương tác khi vào phòng. Mở Bản đồ từ Menu.
-- Khi đến gần cửa cạnh thang B ở tầng 1 Tòa C, cụm Tương tác và Chat dịch sang trái để chừa lối ra ở góc phải.
+- Khi đến gần cửa cạnh thang B ở tầng 1 Tòa C, cụm Tương tác, Nhảy và Chat dịch sang trái để chừa lối ra ở góc phải.
   Nếu dùng bàn phím, thanh phím tắt cũng dịch sang trái. Nhãn "Ra ngoài" nằm bên trái cửa. Các nút giữ nguyên
   kích thước và trở về chỗ cũ khi người chơi đi xa hoặc chuyển cảnh.
 
@@ -792,9 +792,12 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
   Mở một trong hai ngăn sẽ cất bàn phím. Chọn emoji giữ ngăn mở để chạm tiếp. Chạm lại ô nhập sẽ đóng ngăn và mở bàn phím.
   Thanh soạn và khung chat chừa chiều cao bàn phím khi hệ điều hành hoặc vùng hiển thị của trình duyệt báo phần bị che.
 - **HUD campus:** cần gạt luôn ở góc trái dưới. Nút Tương tác 64×64 ở góc phải dưới, đổi sang động từ ngắn như Nói, Vào,
-  Chơi, Xem khi đứng gần đối tượng. Nút Chat 50×50 nằm liền bên trái nút Tương tác và chỉ hiện khi đã vào phòng. Nút Menu
+  Chơi, Xem khi đứng gần đối tượng. Chạm nhanh để tương tác, giữ để chạy nhanh. Nút nhảy **↑** 48×48 nằm cách
+  mép trên nút Tương tác 6 px. Nút Chat 50×50 nằm liền bên trái nút Tương tác và chỉ hiện khi đã vào phòng. Nút Menu
   50×50 ở góc trên phải, cạnh đồng hồ. Không có nút Bản đồ riêng: mở Bản đồ từ Menu. Nhắc kéo cần gạt tắt sau khi người
   chơi đi được 32 px trong phiên.
+- **Thể lực khi khám phá:** thanh 26×4 dưới chân nhân vật, viền mực, phần còn lại màu xanh `#a4bb72`. Khi cạn sức,
+  thanh hồi màu cam `#c46c56`. Thanh ẩn khi đầy, lúc ngồi và khi màn khác giữ điều khiển.
 - **Chat và emote trên cảm ứng:** 2 dòng chat gần nhất và nút "N tin riêng" cao 44 nằm phía trên cần gạt khi chat đóng.
   Hai dòng tự ẩn sau 8 giây. Nút `Chat` mở kênh phòng và ghi số tin chưa đọc ở góc trên phải (nền `#c46c56`,
   viền mực, chữ `#eee5cf`, cao 12, quá 9 thì "9+"). Bốn câu Nói nhanh nằm trong ngăn Nói nhanh của khung chat.

@@ -144,11 +144,23 @@ Từ audit 24/11, người chơi điều khiển bằng script đơn giản, ch�
 
 Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 
+## Chơi thử nhảy và chạy nhanh
+
+1. Ra chỗ trống ngoài sân. Bấm **Space** một lần, rồi giữ. Nhân vật nhảy một lần rồi nhảy liên tiếp khi giữ.
+   Bóng nằm ở chân, khung nhìn không nảy. Vừa nhảy vừa đi chéo vào tường để kiểm tra vẫn bị chặn.
+2. Giữ **Shift** và một hướng đi. Bấm **Space** rồi đổi hướng giữa cú nhảy. Chạy khoảng 4 giây cho cạn sức,
+   giữ nguyên để thấy nhân vật đi bộ, thanh cam hồi đầy rồi tự chạy tiếp. Thả **Shift** để đi bộ, chờ thanh ẩn.
+3. Bật Cảm ứng trong Cài đặt. Kéo cần gạt, giữ nút bàn tay và chạm **↑** bằng ngón thứ ba. Thử giữ **↑**.
+   Chạy ngang cửa rồi thả nút bàn tay, cửa phải vẫn đóng. Quay lại, chạm nhanh để vào. Thử lại trong nhà.
+4. Mở menu giữa lúc chạy, thả tay rồi đóng menu. Nhân vật đứng yên. Thử gõ dấu cách trong chat và dùng phím
+   nhảy của minigame, sau đó quay lại sân. Nhân vật không tự chạy hay nhảy.
+5. Nếu có hai máy cùng phòng, cho một người vừa chạy vừa nhảy. Máy kia thấy người đó chạy theo mặt đất.
+
 ## Chơi thử cửa Tòa C phía Tòa E
 
 1. Đi sát tường Tòa C ở đoạn sân lát đá giữa Tòa C và Tòa E. Khi thấy **Vào Tòa C**, nhấn **E** hoặc chạm **Vào**.
 2. Nhân vật đứng ở tầng 1 giữa cửa và thang B. Đi lên thấy **Lên tầng 2**, đi xuống thấy **Ra ngoài**.
-3. Kiểm tra nút Tương tác và Chat (khi ở trong phòng) đã dịch sang trái, để lộ cửa và nhân vật. Đi về phía
+3. Kiểm tra nút Tương tác, Nhảy và Chat (khi ở trong phòng) đã dịch sang trái, để lộ cửa và nhân vật. Đi về phía
    hành lang để kiểm tra các nút trở về góc phải. Thử lại với thanh phím tắt khi tắt điều khiển cảm ứng.
 4. Quay về cửa, chạm **Ra** hoặc nhấn **E**. Nhân vật trở lại sân phía Tòa E và có thể đi tiếp.
 

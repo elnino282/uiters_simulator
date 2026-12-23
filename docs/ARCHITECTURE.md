@@ -639,18 +639,25 @@ character from synchronised `Sprite2D` layers: body, bottom, top, lanyard, bag, 
 per-direction sibling order (`LAYER_ORDER`). The sprite layers share one world depth so the same Y-sort also hides
 clothes and accessories behind signs. Sheets (`assets/characters/char_paperdoll_v04/`) are 12 columns x 4 rows
 of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up); the walk plays at
-`WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
+`WALK_FPS` (9) at `full_speed` (120 px/s) and scales with actual speed from 35% to 140%.
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
 catalog's key ramps. A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
 The layers' frame and z order are set only when the shown sheet frame changes, not every frame (PERF-06).
 The local `Player` (`scenes/player/player.tscn`) has a 12x8 collision strip at the feet (-1 to +7 below the origin, GF-08). It is Y-sorted by
 its origin, 7 px above the feet: the strip reaches 1 px above the origin, so a player stopped against an object from
 the south keeps its origin below the object's lower edge (its sort line) and is drawn in front of it
-(`tests/foot_box_sort_test.gd`). It moves at 120 px/s and carries
+(`tests/foot_box_sort_test.gd`). It walks at 120 px/s and carries
 `Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, up to two chat bubbles with a tail;
 `BubbleArranger` may lift or fold them), a pixel-snapped camera and the interaction areas. Every client starts on the
 level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, 0.5 s after joining: slot = members
 already there, skipping slots another member stands on and those `test_move` finds blocked), and the server takes that first position within `NetMovementRules.FIRST_REACH` of the spawn.
+
+In exploration, `campus_jump` (Space) lifts the local paperdoll, silhouette and overhead labels along a 14 px,
+0.4 s parabola. Holding repeats on landing. The shadow, camera, collision, interaction areas and network position
+stay on the ground. `campus_sprint` (Shift) scales movement by 1.4, up to 168 px/s within the server's existing
+180 px/s distance budget. `GameplayRoot` supplies one session-local `Player.Stamina` to each level's player.
+Only actual movement while sprinting drains it. After exhaustion the player walks until fully recovered.
+Other clients receive ground movement as usual. Jump height and stamina stay local.
 
 **Look data.** `AvatarCatalog` (`data/avatar/avatar_catalog.tres`, generated with the sheets by
 `art_source/char_paperdoll_v04/make_paperdoll_v04.py`) lists `AvatarOption`s by kind: `skin`, `hair_style`,
@@ -1074,7 +1081,11 @@ the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
 `BadmintonTouchHud`, `PianoTouchHud`. When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
 uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
-Leaving hint range or changing levels restores their anchors. `Interactable.prompt_offset` places the exit label
+Leaving hint range or changing levels restores their anchors. The campus arrow drives `campus_jump` independently
+of the stick and hand. Only the hand sets `TouchActionButton.hold_action`. A short release taps the focused action,
+including `interact_alt`. A hold of 0.2 s engages `campus_sprint` until release. Focus changes cancel pending taps
+but preserve holds. Hiding the HUD, losing app focus or cancelling a touch releases input without a tap.
+`Interactable.prompt_offset` places the exit label
 beside the door while leaving its hint and interaction area in place. The football and badminton HUDs reuse the basketball movement and jump arrows
 and draw live captions on their own action button textures. Football selects the grey super texture when the local
 player's super is unavailable. `ShootoutScreen`
