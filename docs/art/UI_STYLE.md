@@ -341,7 +341,7 @@ Ném bóng theo kiểu *Minimal Arcade*: không có bảng nào che sân khi đa
     vào rổ", không có đồng hồ, hai nút mũi tên 28×28 ở hai góc dưới; từ quả vào đầu tiên, nút "Thử Arcade 60 giây"
     (`OnlineButton`, cao 28, cảm ứng 44) canh phải ngay dưới nút tạm dừng.
   - **Ngắm:** vuốt về phía rổ; đường vuốt nét đứt từ bóng, vòng lực quanh bóng (`#dfbf8a` / `#674c3b`, đủ lực thì
-    `#a4bb72`), chấm quỹ đạo nhỏ dần (Arcade 25 % đường bay, Luyện tập cả đường). Quả đầu: bàn tay bên phải bóng vuốt lên và
+    `#a4bb72`, chỉ ở 3 cú khởi động và Luyện tập), chấm quỹ đạo nhỏ dần (Arcade 25 % đường bay, Luyện tập cả đường). Quả đầu: bàn tay bên phải bóng vuốt lên và
     "Vuốt về phía rổ" bên trái bóng.
   - **Phản hồi** dưới vành, chữ Bold viền mực 1 px: "Hoàn hảo!" (32, `#e5ac69`, kèm hạt pixel và rung 2 px),
     "Bóng sạch!" (`#a4bb72`), "Đập bảng!" (`#eee5cf`), "Chạm vành" (`#dfbf8a`), "+N" (`#a4bb72`), "xN" (`#e5ac69`);

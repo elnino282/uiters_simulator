@@ -28,7 +28,7 @@ Khung chat có ngăn emoji (font Twemoji có màu, cắt gọn) chèn vào tin �
 "Chào!", "Tới ngay", "Chờ chút", "Hay quá!" tới nơi đang chọn (HUD không còn thanh riêng cho bốn câu này). Bấm Tab trong ô nhập (hoặc bấm tiền tố "Phòng UIT:"), gõ tên bạn rồi Tab lần nữa để nhắn riêng; Tab trong cuộc riêng trở về phòng. Vỗ tay sau
 bài đàn hiện icon trên đầu (hình `ui_clap_v01` chờ chủ dự án duyệt); Cài đặt có Giảm biểu cảm và Chỉ từ bạn bè. Bảng xếp hạng Ném bóng và Piano hiện "Còn N điểm để vượt <bạn>". Lời
 mời đấu bóng rổ là thẻ có nút Đồng ý, vào thẳng phòng chờ (PD-083). Client và server kiểm phiên bản giao thức trước
-khi trao đổi (giao thức 30); bản cũ được báo tải lại trang (PD-082).
+khi trao đổi (giao thức 31); bản cũ được báo tải lại trang (PD-082).
 An toàn (PD-084, PD-099): bấm vào một người trong phòng để Ẩn tin (ẩn chat phòng của họ trên máy mình, tới khi rời phòng),
 Chặn (hủy kết bạn; hai bên không thấy chat, vỗ tay hay lời mời của nhau, lời rủ đang chờ và chỉ đường dở dang mất ngay; bỏ
 chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; server lưu kèm 50 tin gần nhất của
@@ -145,7 +145,8 @@ có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: t�
 lông, ghế nóng lớp học, Ném bóng, piano) hiện look của người chơi.
 
 **Bóng rổ.** Ném bóng ở 3 sân (2 sân sau Tòa C, 1 sân đối diện sân cầu lông): Arcade 60 giây, Cú ném hôm nay (đề 10 quả chung cho mọi người, chỉ lưu trên máy) và Luyện tập, góc nhìn thứ nhất, vuốt để ném (vuốt gần thẳng
-tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); online điểm được
+tự nắn thẳng, vòng đích ở rổ khi khởi động, chữ chỉ dẫn sau cú trượt, "+N" bay vào ô điểm); trong Arcade từ giây 20 rổ trượt
+ngang và mỗi quả vào thêm 1 điểm, báo xanh chỉ ở 3 cú khởi động và Luyện tập; online điểm được
 server kiểm và lưu, có kỷ lục và bảng xếp hạng (Tuần này / Mọi lúc), băng đô khi ghi 20 quả; màn kết quả so với
 lượt trước ("Lượt trước 5/12"), hiện tiến độ thử thách ngày của Ném bóng và góc cần tập (**Tập góc này**). Đối kháng nhìn ngang 1v1
 (PD-059, PD-061…065): đấu máy 3 mức (lưu `versus_npc`) và đấu online do server chạy, có Elo, người xem, chip độ trễ

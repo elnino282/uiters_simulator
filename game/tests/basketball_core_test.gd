@@ -10,7 +10,9 @@ extends SceneTreeTest
 ## any power, angle or spot is decided sooner than min_throw_gap allows). The server's replay of an Arcade round's
 ## throws (SEC-H2): an honest round replays to its own summary, the same every time and whatever the frame rate; forged
 ## numbers are recounted, and a record no round makes (no throws, too many, too close, out of range, a skipped spot,
-## after the end) is refused.
+## after the end) is refused. The moving hoop of an Arcade round: where it is at every clock, the lead a throw needs, its
+## bonus point, and the replay of throws at it. The solid backboard (no ball passes through it), the net that keeps a
+## scored ball, a full pull that never scores and spam that earns little.
 
 ## The first spots of 22 December 2025: the day alone decides them.
 const PINNED_SPOTS: Array = [Vector2(-4, 159), Vector2(77, 150), Vector2(-1, 170)]
@@ -32,6 +34,9 @@ func run_tests() -> void:
 	_test_daily_set()
 	_test_daily_rules()
 	_test_throw_limits()
+	_test_board_and_net()
+	_test_moving_hoop()
+	_test_spam()
 	_test_replay()
 	_test_replay_refusals()
 
@@ -458,6 +463,160 @@ func _test_throw_limits() -> void:
 	check_eq(most, floori(PARAMS.duration / gap) + 1, "A %d-second round holds %d throws (one every %.3f s from the first)" % [int(PARAMS.duration), most, gap])
 	check(most < ShootoutRules.MAX_ATTEMPTS, "fewer than the old cap of %d" % ShootoutRules.MAX_ATTEMPTS)
 	check_eq(ShootoutRules.max_attempts(PARAMS, 1000.0), most, "A longer measured round (a pause) holds no more: the clock stops")
+
+
+## No ball ever passes through the backboard, hangs in the air or leaves the net sideways, from any spot, at a still or a
+## moving hoop; and a throw in the sweet spot goes in while a full pull never does.
+func _test_board_and_net() -> void:
+	var through := 0
+	var longest := 0.0
+	var makes := 0
+	var popped := 0
+	var untrue := 0
+	var green := 0
+	for spot in PARAMS.spots.size():
+		var from := PARAMS.spot_point(spot)
+		for step in 47:
+			for turn in range(-12, 13):
+				var aim := Vector2(PARAMS.min_power + step * 0.02, turn * 0.03)
+				for clock: float in [0.0, 23.0, 47.0]:
+					var ball := BallSim.new(PARAMS)
+					ball.hold(from)
+					ball.launch(ShotSolver.aim(from, aim.x, aim.y, PARAMS, clock), clock)
+					while not ball.is_resolved():
+						var before := ball.position
+						ball.step()
+						var across := absf(ball.position.x - PARAMS.hoop_x(ball.clock))
+						if (before.y > PARAMS.board_y) != (ball.position.y > PARAMS.board_y) and across < PARAMS.board_half_width \
+								and ball.position.z > PARAMS.board_z_min and ball.position.z < PARAMS.board_z_max:
+							through += 1
+					longest = maxf(longest, ball.flight_time)
+					var scored := ball.phase == BallSim.Phase.SCORED
+					if not scored:
+						continue
+					makes += 1
+					while ball.position.z > PARAMS.rim_z - 14.0 and ball.position.z < PARAMS.rim_z + PARAMS.ball_radius:
+						ball.step()
+					var off := Vector2(ball.position.x - PARAMS.hoop_x(ball.clock), ball.position.y).length()
+					if off > PARAMS.rim_radius + PARAMS.ball_radius or ball.position.z > PARAMS.rim_z:
+						popped += 1
+		# Fine steps: a corner throw can come out only in a sliver of power (0.4888 to 0.4895) near the straight line.
+		for step in 1300:
+			for turn in range(-4, 5):
+				var aim := Vector2(PARAMS.min_power + step * 0.0007, turn * 0.005)
+				if ShotSolver.is_in_sweet_spot(from, aim.x, aim.y, PARAMS):
+					green += 1
+					if ShootoutThrows.fly(PARAMS, from, aim, 0.0).phase != BallSim.Phase.SCORED:
+						untrue += 1
+		check_eq(_fly(from, ShotSolver.aim(from, 1.0, 0.0, PARAMS)).phase, BallSim.Phase.MISSED, "A full pull from spot %d is too long" % spot)
+	check_eq(through, 0, "No ball passes through the backboard")
+	check(longest < PARAMS.max_flight_seconds * 0.75, "No ball hangs on the hoop (longest flight %.2f s)" % longest)
+	check(makes > 500 and popped == 0, "Every ball that scores drops through the net (%d of %d do not)" % [popped, makes])
+	check(green > 500, "The guide shows green for %d of the throws tried" % green)
+	check_eq(untrue, 0, "and every one of them goes in")
+
+
+## The hoop stands still, then slides in stages; a throw at it must lead it, and the server replays it in its place.
+func _test_moving_hoop() -> void:
+	var g := ShootoutRules.Grade
+	var first := PARAMS.hoop_stages[0].x
+	check(PARAMS.hoop_stages.size() == 2 and first > PARAMS.max_flight_seconds, "Two stages, after a calm start")
+	check(VERSUS_PARAMS.hoop_stages.is_empty() and not VERSUS_PARAMS.board_solid and VERSUS_PARAMS.net_drag == 0.0, "The versus match keeps its still hoop, board and net")
+	var jump := 0.0
+	var reach := PackedFloat32Array([0.0, 0.0, 0.0])
+	for step in int(PARAMS.duration * 60.0) + 120:
+		var clock := step / 60.0
+		var x := PARAMS.hoop_x(clock)
+		jump = maxf(jump, absf(PARAMS.hoop_x(clock + 1.0 / 60.0) - x))
+		var stage := PARAMS.hoop_stage(clock)
+		reach[stage] = maxf(reach[stage], absf(x))
+	check(reach[0] == 0.0 and absf(reach[1] - PARAMS.hoop_stages[0].y) < 0.5 and absf(reach[2] - PARAMS.hoop_stages[1].y) < 0.5, "It slides as far as its stage says (%s)" % [reach])
+	check(jump < 1.0, "and never jumps (at most %.2f a step)" % jump)
+	check_eq(PARAMS.hoop_x(-1.0), 0.0, "Before the round it stands still")
+	# At the middle of its way the hoop is fastest: a throw straight at it lands behind it.
+	var from := PARAMS.spot_point(0)
+	var clock := PARAMS.hoop_stages[1].x + PARAMS.hoop_stages[1].z * 1.9
+	var now := PARAMS.hoop_x(clock)
+	var landing := ShotSolver.landing_hoop_x(PARAMS, clock)
+	var straight := Vector2(ShotSolver.power_for_rim(from, PARAMS, now), 0.0)
+	check(landing - now > PARAMS.rim_radius, "The hoop slides more than its radius while the ball flies (%.1f)" % (landing - now))
+	check_eq(ShootoutThrows.fly(PARAMS, from, straight, clock).phase, BallSim.Phase.MISSED, "A throw straight at it misses")
+	var error := ShotSolver.aim_error(from, ShotSolver.target_of(from, straight.x, 0.0, PARAMS, clock), landing)
+	check_eq(ShootoutRules.coach_word(error, PARAMS), ShootoutRules.COACH_LEFT, "and is told it was to the left")
+	check(ShootoutRules.is_make(ShootoutRules.grade(ShootoutThrows.fly(PARAMS, from, ShootoutThrows.aim_for(PARAMS, 0, g.SWISH, clock), clock), PARAMS)), "A throw that leads it goes in")
+	# Waiting for it to turn works as well: half a flight before the turn it comes back to where it was.
+	var turn := PARAMS.hoop_stages[1].x + PARAMS.hoop_stages[1].z * 1.25 - ShotSolver.seconds_to_rim(PARAMS) / 2.0
+	var at_turn := Vector2(ShotSolver.power_for_rim(from, PARAMS, PARAMS.hoop_x(turn)), 0.0)
+	check_eq(ShootoutThrows.fly(PARAMS, from, at_turn, turn).phase, BallSim.Phase.SCORED, "and so does one straight at it just before it turns")
+	# The bonus point of a make at the moving hoop.
+	var rules := ShootoutRules.new(PARAMS)
+	rules.start()
+	rules.record_attempt()
+	check_eq(int(rules.record_result(g.BANK).gained), 2, "A make at the still hoop: 2")
+	rules.record_attempt()
+	rules.record_result(g.MISS)
+	rules.time_left = PARAMS.duration - first - 1.0
+	rules.record_attempt()
+	rules.time_left -= 1.0
+	check_eq(rules.record_result(g.BANK), {"gained": 2 + PARAMS.moving_bonus, "extra": PARAMS.moving_bonus, "bonus": 0, "streak": 1, "buzzer": false},
+			"At the moving hoop: %d more" % PARAMS.moving_bonus)
+	rules.start(true)
+	check_eq(rules.clock(), 0.0, "Luyện tập keeps its hoop still")
+	# A whole round into the last stage replays to its own summary.
+	var grades: Array = []
+	for index in 36:
+		grades.append([g.PERFECT, g.SWISH, g.MISS, g.RIM_IN][index % 4])
+	var client := ShootoutThrows.summary_of(PARAMS, grades)
+	var throws: PackedFloat32Array = client.throws
+	var expected := client.duplicate()
+	expected.erase("throws")
+	expected["mismatches"] = 0
+	check(throws[throws.size() - 4] > PARAMS.hoop_stages[1].x + 5.0, "A round of 36 throws ends at the faster hoop (%.1f s)" % throws[throws.size() - 4])
+	check_eq(ShootoutRules.replay(throws, PARAMS), expected, "and the server's replay gives its summary (%d points)" % int(client.points))
+
+
+## Spam earns little: full pulls never score, and quick swipes of any length up the screen make far fewer points than a
+## steady player does.
+func _test_spam() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	var blind := Vector3.ZERO
+	for round_index in 12:
+		blind += _swipe_round(func(_perfect: Vector2) -> Vector2:
+			return Vector2(0.0, -rng.randf_range(40.0, 220.0)).rotated(rng.randfn(0.0, 0.2))) / 12.0
+	check(blind.y / blind.z < 0.25, "Blind swipes go in %.1f of %.1f times" % [blind.y, blind.z])
+	check(blind.x < 40.0, "and earn %.0f points a round" % blind.x)
+	var same := Vector3.ZERO
+	var aimed := Vector3.ZERO
+	for tenth in range(4, 10):
+		var length := PARAMS.max_drag * tenth * 0.1
+		var up := _swipe_round(func(_perfect: Vector2) -> Vector2: return Vector2(0.0, -length))
+		var turned := _swipe_round(func(perfect: Vector2) -> Vector2: return perfect.normalized() * length)
+		same = up if up.x > same.x else same
+		aimed = turned if turned.x > aimed.x else aimed
+	check(same.x < aimed.x * 0.5, "The best swipe repeated straight up earns %.0f points, turned to the hoop %.0f" % [same.x, aimed.x])
+	check(same.y < 20.0, "and its %.0f makes do not win the headband" % same.y)
+
+
+## A whole Arcade round thrown as fast as the game allows, each swipe `swipe_of`(the swipe at the hoop's centre):
+## (points, makes, throws).
+func _swipe_round(swipe_of: Callable) -> Vector3:
+	var rules := ShootoutRules.new(PARAMS)
+	rules.start()
+	var camera := ShotCamera.new(PARAMS)
+	var clock := 0.0
+	while clock < PARAMS.duration:
+		var from := PARAMS.spot_point(rules.spot_index)
+		var hoop_x := PARAMS.hoop_x(clock)
+		camera.look_from(from)
+		var aim := camera.swipe_to_aim(from, swipe_of.call(camera.swipe_for_rim(from, hoop_x)), hoop_x)
+		var ball := ShootoutThrows.fly(PARAMS, from, aim, clock)
+		rules.time_left = PARAMS.duration - clock
+		rules.record_attempt(aim.x, aim.y)
+		var grade := ShootoutRules.grade(ball, PARAMS)
+		rules.record_result(grade)
+		clock += ball.flight_time + PARAMS.next_ball_delay + 0.05 + (PARAMS.camera_move_seconds if ShootoutRules.is_make(grade) else 0.0)
+	return Vector3(rules.points, rules.makes, rules.attempts)
 
 
 ## SEC-H2 (audit 2026-12-12): an honest Arcade round, its throws recorded by ShootoutRules, replays on the server to its

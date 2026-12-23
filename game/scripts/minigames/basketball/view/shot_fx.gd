@@ -31,6 +31,9 @@ const STREAK_COLOUR := Color("e5ac69")
 const HOT_COLOUR := Color("c46c56")
 const BUZZER_WORD := "Sát giờ!"
 const HOT_WORD := "Nóng tay!"
+## The moving hoop's stages start (hoop_moves()).
+const MOVING_WORD := "Rổ di động! +%d"
+const FASTER_WORD := "Nhanh hơn!"
 ## Streaks that get HOT_WORD (and the crowd's cheer).
 const HOT_STREAKS: Array[int] = [3, 5, 10]
 ## Seconds after the ball drops through the net before a make's words, and before HOT_WORD and the cheer.
@@ -98,6 +101,12 @@ func play(grade: ShootoutRules.Grade, result: Dictionary, at: Vector2, show_poin
 		_burst(at, 6)
 		_shake_amp = 1
 		_shake_left = SHAKE_SECONDS * 0.65
+
+
+## The hoop starts to move (`stage` 1) or moves faster: big words centred at `at`, gone when the player aims.
+func hoop_moves(stage: int, bonus: int, at: Vector2) -> void:
+	_pop(MOVING_WORD % bonus if stage == 1 else FASTER_WORD, STREAK_COLOUR, at, true)
+	_popups.back().praise = true
 
 
 ## The texts on screen now (oldest first), without those still waiting.

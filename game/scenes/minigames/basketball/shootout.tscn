@@ -48,6 +48,16 @@ mouse_filter = 2
 script = ExtResource("2_court")
 part = 1
 
+[node name="OldBallView" type="Control" parent="Stage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_ball")
+
 [node name="BallView" type="Control" parent="Stage"]
 unique_name_in_owner = true
 layout_mode = 1

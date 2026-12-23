@@ -43,6 +43,11 @@ const EARLY_AIM_TAIL := ShootoutRules.GLIDE_AIM_TAIL
 ## A make plays the ball at SLOW_SCALE speed for SLOW_SECONDS (real time) as it drops through; the clock runs on.
 const SLOW_SECONDS := 0.15
 const SLOW_SCALE := 0.35
+## How long the ball of a shot shows after the next one came, and where the moving hoop's words show (between
+## the hoop's own words and the ball).
+const OLD_BALL_SECONDS := 0.7
+const STAGE_WORD_AT := Vector2(320, 212)
+const STAGE_DB := -8.0
 ## Phone vibration (milliseconds, touch only) on release and on a make (longer on Hoàn hảo).
 const BUZZ_RELEASE := 15
 const BUZZ_MAKE := 40
@@ -76,6 +81,11 @@ var settings: LocalSettings
 var _press_at := Vector2.ZERO
 ## Pointer id currently aiming (-1: none, -2: mouse, >= 0: touch finger index).
 var _aim_finger: int = -1
+## A pointer pressed before the next ball came (-1: none), where it pressed and where it is now: held on, it aims as soon
+## as the ball can be thrown, so an early press is not lost.
+var _early_finger: int = -1
+var _early_press := Vector2.ZERO
+var _early_at := Vector2.ZERO
 ## Where the ball is held (court units); the camera stands behind it.
 var _at := Vector3.ZERO
 var _counted: bool = false
@@ -96,6 +106,13 @@ var _clock: float = 0.0
 ## Where the last throw was aimed on the rim's plane, and from where (the coaching word after a miss).
 var _throw_from := Vector3.ZERO
 var _throw_target := Vector3.ZERO
+## Where the hoop was when the last throw came down to it.
+var _throw_hoop_x: float = 0.0
+## Seconds on the round clock, for the hoop's place: the ball's own while it flies, and running on past 0:00.
+var _hoop_clock: float = 0.0
+var _hoop_stage: int = 0
+## Seconds the ball of the last shot still shows, falling and bouncing, after the next one came to the hands.
+var _old_left: float = 0.0
 var _slow_left: float = 0.0
 ## The swipe held now was once long enough to throw (a tap never was: it brings the hint back).
 var _swiped: bool = false
@@ -106,6 +123,7 @@ var _cheer_in: float = -1.0
 @onready var _court: CourtView = %CourtView
 @onready var _hoop: CourtView = %HoopView
 @onready var _ball_view: BallView = %BallView
+@onready var _old_view: BallView = %OldBallView
 @onready var _fx: ShotFx = %ShotFx
 @onready var _hint: AimHint = %AimHint
 @onready var _hud: ShootoutHud = %Hud
@@ -134,10 +152,12 @@ func _ready() -> void:
 	for part: CourtView in [_court, _hoop]:
 		part.params = params
 		part.camera = camera
-	_ball_view.params = params
-	_ball_view.camera = camera
-	_ball_view.ball = ball
-	_ball_view.court = _hoop
+	for view: BallView in [_ball_view, _old_view]:
+		view.params = params
+		view.camera = camera
+		view.ball = ball
+		view.court = _hoop
+	_old_view.hide()
 	_hud.pause_pressed.connect(func() -> void:
 		if paused:
 			resume()
@@ -207,7 +227,11 @@ func _start(best_points: int, practice_mode: bool, spot: int, twist: String) -> 
 	_cheer_in = -1.0
 	_ball_view.last_power = -1.0
 	_hoop.aim_locked = false
+	_old_left = 0.0
+	_old_view.hide()
+	_hoop_stage = 0
 	_hold(params.spot_point(rules.spot_index))
+	_move_hoop(0.0)
 	_hint.show_at(ball_screen(), camera.swipe_for_rim(ball.position))
 	_hud.show_state(rules)
 	_refresh_touch_ui()
@@ -219,7 +243,12 @@ func ball_screen() -> Vector2:
 
 ## The hoop's screen point now.
 func hoop_screen() -> Vector2:
-	return camera.project(Vector3(0, 0, params.rim_z)).round()
+	return camera.project(Vector3(hoop_x(), 0, params.rim_z)).round()
+
+
+## How far the hoop has slid to the side now.
+func hoop_x() -> float:
+	return params.hoop_x(_hoop_clock)
 
 
 ## The swipe now gives a shot (not a cancel).
@@ -273,8 +302,15 @@ func _hold(at: Vector3) -> void:
 	_hoop.queue_redraw()
 
 
-## Glides the ball (and the camera behind it) to the current spot.
+## Glides the next ball (and the camera behind it) to the current spot; the ball just thrown drops on by itself.
 func _glide_to_spot() -> void:
+	if ball.is_resolved():
+		_old_view.follow(ball)
+		_old_view.show()
+		_old_left = OLD_BALL_SECONDS
+		ball = BallSim.new(params)
+		_ball_view.follow(ball)
+		_stage.move_child(_ball_view, _fx.get_index() - 1)
 	_move_from = _at
 	_move_to = params.spot_point(rules.spot_index)
 	if _move_to != _move_from:
@@ -308,9 +344,11 @@ func _process(delta: float) -> void:
 	if _slow_left > 0.0:
 		_slow_left = maxf(_slow_left - delta, 0.0)
 		ball_delta = delta * SLOW_SCALE
+	_drop_old_ball(delta)
 	if _buzzer_finish_in >= 0.0:
 		_buzzer_finish_in -= delta
 		ball.advance(ball_delta)
+		_move_hoop(delta)
 		_stage.position = _fx.shake
 		_ball_view.tick(ball_delta)
 		if _buzzer_finish_in < 0.0:
@@ -320,6 +358,7 @@ func _process(delta: float) -> void:
 		_stage.position = _fx.shake + feel.offset
 		if not feel.is_frozen():
 			ball.advance(ball_delta)
+			_move_hoop(delta)
 			_ball_view.tick(ball_delta)
 		if not feel.holds_result():
 			_ending = false
@@ -342,20 +381,60 @@ func _process(delta: float) -> void:
 	if ball.touched_rim and not on_rim:
 		_hoop.rim_hit()
 		rim_hit.emit()
-	if ball.is_resolved() and not _counted:
-		_resolve()
+	# The wait for the next ball starts on the frame after the shot ended: a long frame must not shorten it, or the
+	# server would find the next throw too soon (ShootoutRules.replay).
 	if _next_in >= 0.0:
 		_next_in -= delta
 		if _next_in < 0.0:
 			_glide_to_spot()
+	if ball.is_resolved() and not _counted:
+		_resolve()
+	_move_hoop(delta)
+	_take_early_press()
+	if aiming:
+		_sync_aim()
 	_stage.position = _fx.shake
-	var layer := 1 if ball.position.y < params.board_y - params.ball_radius else 2
-	if _ball_view.get_index() != layer:
-		_stage.move_child(_ball_view, layer)
+	_layer(_ball_view)
 	_ball_view.hot = rules.streak >= 3
 	_ball_view.show_target = rules.shows_landing_marker()
 	_ball_view.tick(ball_delta)
 	_hud.show_state(rules)
+
+
+## Moves the hoop to its place now and announces the stages of the moving hoop. A flying ball meets the hoop by its own
+## clock (which the server replays), so the hoop is drawn by that one until the ball is decided.
+func _move_hoop(delta: float) -> void:
+	if ball.phase == BallSim.Phase.FLYING:
+		_hoop_clock = ball.clock
+	elif rules.time_left > 0.0:
+		_hoop_clock = rules.clock()
+	else:
+		_hoop_clock += delta
+	_hoop.hoop_x = hoop_x()
+	_ball_view.clock = _hoop_clock
+	var stage := params.hoop_stage(_hoop_clock) if rules.time_left > 0.0 else _hoop_stage
+	if stage > _hoop_stage:
+		_fx.hoop_moves(stage, params.moving_bonus, STAGE_WORD_AT)
+		audio.play(&"whistle", STAGE_DB)
+	_hoop_stage = stage
+
+
+## The ball of the last shot falls through the net or bounces on for a moment, then goes.
+func _drop_old_ball(delta: float) -> void:
+	if _old_left <= 0.0:
+		return
+	_old_left -= delta
+	_old_view.visible = _old_left > 0.0
+	_old_view.ball.advance(delta)
+	_old_view.tick(delta)
+	_layer(_old_view)
+
+
+## A ball behind the backboard is drawn before the hoop, any other after it.
+func _layer(view: BallView) -> void:
+	var behind := view.ball.position.y < params.board_y
+	if behind != (view.get_index() < _hoop.get_index()):
+		_stage.move_child(view, _hoop.get_index())
 
 
 func _resolve() -> void:
@@ -367,7 +446,7 @@ func _resolve() -> void:
 	_buzzer_resolving = false
 	var coach := ""
 	if not ShootoutRules.is_make(grade):
-		coach = ShootoutRules.coach_word(ShotSolver.aim_error(_throw_from, _throw_target), params)
+		coach = ShootoutRules.coach_word(ShotSolver.aim_error(_throw_from, _throw_target, _throw_hoop_x), params)
 		var fix := rules.repeat_fix(coach)
 		if not fix.is_empty() and rules.running:
 			coach = ""
@@ -379,7 +458,8 @@ func _resolve() -> void:
 	_fx.play(grade, result, hoop_screen(), scored, coach, points_to)
 	if ShootoutRules.is_make(grade):
 		_hoop.swish(grade == ShootoutRules.Grade.PERFECT or bool(result.get("buzzer", false)))
-		_slow_left = 0.0 if _fx.reduced else SLOW_SECONDS
+		# No slow motion under a moving hoop: the ball would lag behind it.
+		_slow_left = 0.0 if _fx.reduced or _hoop_stage > 0 else SLOW_SECONDS
 		feel.vibrate(BUZZ_PERFECT if grade == ShootoutRules.Grade.PERFECT else BUZZ_MAKE)
 	if was_buzzer:
 		audio.play(&"buzzer")
@@ -412,9 +492,10 @@ func _gui_input(event: InputEvent) -> void:
 		var touch := event as InputEventScreenTouch
 		if touch.canceled:
 			_cancel_touch(touch.index)
-		elif touch.pressed and _aim_finger == -1 and _begin_aim(touch.position):
-			_aim_finger = touch.index
-			accept_event()
+		elif touch.pressed:
+			_press(touch.index, touch.position)
+		elif touch.index == _early_finger:
+			_early_finger = -1
 		elif not touch.pressed and aiming and touch.index == _aim_finger:
 			_aim_finger = -1
 			if touch.position.distance_to(_press_at) <= TOUCH_CANCEL_PIXELS:
@@ -427,30 +508,58 @@ func _gui_input(event: InputEvent) -> void:
 		if aiming and drag.index == _aim_finger:
 			_update_aim(drag.position)
 			accept_event()
+		elif drag.index == _early_finger:
+			_early_at = drag.position
 	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
 		if button.canceled:
 			_cancel_touch(-2)
-		elif button.pressed and button.button_index == MOUSE_BUTTON_LEFT and _aim_finger == -1 and _begin_aim(button.position):
-			_aim_finger = -2
-			accept_event()
+		elif button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+			_press(-2, button.position)
+		elif not button.pressed and button.button_index == MOUSE_BUTTON_LEFT and _early_finger == -2:
+			_early_finger = -1
 		elif not button.pressed and button.button_index == MOUSE_BUTTON_LEFT and aiming and _aim_finger == -2:
 			_aim_finger = -1
 			_end_aim(button.position)
 			accept_event()
-		elif button.pressed and button.button_index == MOUSE_BUTTON_RIGHT and aiming:
+		elif button.pressed and button.button_index == MOUSE_BUTTON_RIGHT and (aiming or _early_finger == -2):
 			_cancel_aim()
 			accept_event()
 	elif event is InputEventMouseMotion and aiming and _aim_finger == -2:
 		_update_aim((event as InputEventMouseMotion).position)
 		accept_event()
+	elif event is InputEventMouseMotion and _early_finger == -2:
+		_early_at = (event as InputEventMouseMotion).position
 	_sync_aim()
+
+
+## Pointer `index` (as _aim_finger) pressed at `pos`: it aims, or waits for the next ball while it is held.
+func _press(index: int, pos: Vector2) -> void:
+	if _aim_finger != -1 or _early_finger != -1:
+		return
+	if _begin_aim(pos):
+		_aim_finger = index
+	else:
+		_early_finger = index
+		_early_press = pos
+		_early_at = pos
+	accept_event()
+
+
+## The ball came to a pointer that already pressed: it aims from where it pressed.
+func _take_early_press() -> void:
+	if _early_finger == -1 or not _begin_aim(_early_press):
+		return
+	_aim_finger = _early_finger
+	_early_finger = -1
+	_update_aim(_early_at)
 
 
 ## Drops the aim and frees the pointer that held it: its release throws nothing and the next press aims again.
 func _cancel_aim() -> void:
 	aiming = false
 	_aim_finger = -1
+	_early_finger = -1
 	swipe = Vector2.ZERO
 	_samples.clear()
 	_sync_aim()
@@ -459,7 +568,7 @@ func _cancel_aim() -> void:
 ## The system took pointer `index` (as _aim_finger) away: only the aiming one cancels the aim. On the Web the
 ## browser's touchcancel arrives here too (TouchInput.watch_web_cancel), ahead of the plain release Godot reports.
 func _cancel_touch(index: int) -> void:
-	if aiming and index == _aim_finger:
+	if (aiming and index == _aim_finger) or (index == _early_finger and index != -1):
 		_cancel_aim()
 
 
@@ -509,11 +618,13 @@ func _throw() -> void:
 			_hint.show_at(ball_screen(), camera.swipe_for_rim(ball.position), AimHint.REMIND_SECONDS)
 		return
 	_hint.dismiss()
-	var aim := camera.swipe_to_aim(ball.position, swipe)
+	var clock := rules.clock()
+	var aim := camera.swipe_to_aim(ball.position, swipe, params.hoop_x(clock))
 	_throw_from = ball.position
-	_throw_target = ShotSolver.landing_of(ball.position, aim.x, aim.y, params)
+	_throw_target = ShotSolver.landing_of(ball.position, aim.x, aim.y, params, clock)
+	_throw_hoop_x = ShotSolver.landing_hoop_x(params, clock)
 	_ball_view.last_power = aim.x
-	ball.launch(ShotSolver.aim(ball.position, aim.x, aim.y, params))
+	ball.launch(ShotSolver.aim(ball.position, aim.x, aim.y, params, clock), clock)
 	rules.record_attempt(aim.x, aim.y)
 	shot_released.emit()
 	feel.vibrate(BUZZ_RELEASE)
@@ -534,7 +645,7 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not rules.running or event.is_echo() or not event.is_action_pressed(&"pause"):
 		return
 	get_viewport().set_input_as_handled()
-	if aiming:
+	if aiming or _early_finger != -1:
 		_cancel_aim()
 	elif paused:
 		resume()
@@ -576,9 +687,9 @@ func _end_round() -> void:
 
 func _sync_aim() -> void:
 	var in_sweet := false
-	if aiming and ShotSolver.power_of(swipe, params) >= params.min_power:
-		var aim := camera.swipe_to_aim(ball.position, swipe)
-		in_sweet = ShotSolver.is_in_sweet_spot(ball.position, aim.x, aim.y, params)
+	if can_throw() and rules.shows_landing_marker():
+		var aim := camera.swipe_to_aim(ball.position, swipe, hoop_x())
+		in_sweet = ShotSolver.is_in_sweet_spot(ball.position, aim.x, aim.y, params, _hoop_clock)
 	if in_sweet and not _was_in_sweet_spot:
 		audio.play(&"ding", -4.0)
 	_was_in_sweet_spot = in_sweet
