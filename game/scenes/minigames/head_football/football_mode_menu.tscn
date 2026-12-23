@@ -19,7 +19,7 @@ visible = false
 text = "Sân bóng đá"
 
 [node name="Npc1v1Card" parent="."]
-offset_bottom = 206.0
+offset_bottom = 220.0
 
 [node name="Title" parent="Npc1v1Card/Rows/Head"]
 text = "Đấu máy 1v1"
@@ -38,14 +38,14 @@ text = "Đá ngay · máy Dễ"
 text = "Chọn độ khó"
 
 [node name="Friend1v1Card" parent="."]
-offset_bottom = 206.0
+offset_bottom = 220.0
 
 [node name="Line1" parent="Friend1v1Card/Rows"]
 text = "Trực tuyến trong phòng · sắp có cho bóng đá"
 
 [node name="TutorialCard" parent="."]
-offset_top = 216.0
-offset_bottom = 264.0
+offset_top = 230.0
+offset_bottom = 278.0
 
 [node name="Line1" parent="TutorialCard/Row/Text"]
 text = "2 chương · 8 bài ngắn"
