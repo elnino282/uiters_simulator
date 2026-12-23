@@ -95,13 +95,15 @@ Nguồn: UIT Tour 360 (tuyensinh.uit.edu.vn), cảnh "Phòng học CLC nhà C". 
 
 ## 4. Chọn và chốt
 
-Bấm 1–4 hoặc chạm một ô, đổi lựa chọn nếu cần, rồi bấm Space hoặc **Chốt**. Khi đã chốt, chờ thầy công bố.
+Bấm A–D, 1–4 hoặc chạm một ô, đổi lựa chọn nếu cần, rồi bấm Space hoặc **Chốt**. Khi đã chốt, chờ thầy công bố.
+Hết giờ mà chưa chốt thì tính là sai, kể cả khi đã chọn một ô: ba giây cuối thầy nhắc và nút Chốt nhấp nháy.
 Từ câu 2, bấm X và xác nhận để dừng, giữ số điểm đã giành. Rời lớp giữa lượt sẽ bỏ lượt.
+Hàng dưới luôn ghi điểm của câu, số điểm còn lại nếu sai và số điểm giữ được nếu dừng.
 
 ## 5. Nhịp chơi
 
 Sau 1,8 giây mở màn, câu 1–5 có 10 giây mỗi câu, câu 6–10 có 15 giây, câu 11–15 có 20 giây.
-Sau khi chốt có 1 giây hồi hộp, 2 giây công bố. Kết quả hiện trong 6,5 giây trước khi chuyển lượt.
+Sau khi chốt có 1 giây hồi hộp, 3,5 giây công bố kèm lời giải thích. Kết quả hiện trong 6,5 giây trước khi chuyển lượt.
 Khi mất kết nối giữa lượt, máy chủ giữ ghế tối đa 30 giây. Đồng hồ vẫn chạy.
 
 ## 6. Thang điểm
@@ -116,12 +118,16 @@ Sai hoặc hết giờ thì về mốc cao nhất đã vượt ở câu 5 hoặc
 
 ## 7. Ba quyền trợ giúp
 
-Mỗi quyền dùng một lần. Khi chờ người khác hỗ trợ, đồng hồ câu hỏi tạm dừng tối đa 8 giây.
+Mỗi quyền dùng một lần. Khi chờ người khác hỗ trợ, đồng hồ câu hỏi tạm dừng tối đa 8 giây; ô đang chọn được giữ.
+Sau Hỏi lớp hoặc Hỏi bạn, người chơi còn ít nhất 5 giây để trả lời. Dùng 50:50 sau đó không xóa gợi ý đã nhận:
+tỉ lệ của lớp chia lại cho hai ô còn, gợi ý của bạn giữ nguyên nếu ô đó còn.
 
 - **F · 50:50** loại hai đáp án sai.
 - **P · Hỏi lớp** nhận một phiếu cho mỗi tài khoản đủ điều kiện đang ngồi trong lớp. Chỉ người chơi chính thấy tỉ lệ.
-- **H · Hỏi bạn** chọn một người bạn đang ngồi trong lớp. Lời gợi ý gửi riêng. Nếu không có bạn phù hợp,
-  bạn từ chối hoặc không trả lời kịp, NPC gợi ý. NPC cũng hỗ trợ khi lớp không có phiếu thật.
+  Mọi người bỏ phiếu xong thì kết thúc ngay. Người bỏ phiếu thấy ô mình đã bầu.
+- **H · Hỏi bạn** chọn một người bạn đang ngồi trong lớp. Lời gợi ý gửi riêng. Không có bạn nào trong lớp thì game
+  hỏi lại trước khi để NPC gợi ý. Bạn từ chối hoặc không trả lời kịp thì NPC gợi ý, và gợi ý ghi rõ điều đó.
+  NPC cũng hỗ trợ khi lớp không có phiếu thật.
 
 ## 8. Nhân vật
 
@@ -147,6 +153,10 @@ Lời chào nằm trong `lecturer_bien_default.tres`. Lời dẫn, câu chốt v
 Thầy Đông đứng bên trái làm MC, lời thầy hiện trong bong bóng ngay dưới. Câu hỏi nằm trên bảng chiếu, câu có minh
 họa phát trực tiếp trên bảng. Bên dưới là bốn đáp án, rồi hàng Dừng và Chốt. Thang điểm ở bên phải, ba quyền trợ giúp
 nằm trên đỉnh thang. Xem [Quy chuẩn giao diện](art/UI_STYLE.md) mục 11.
+
+Sảnh ghi rõ đang đến lượt ai và có nút **Cách chơi** (luật và ba trợ giúp trên một thẻ). Kết quả báo **Kỷ lục mới**
+khi vượt kỷ lục cá nhân. **Xem lại** ghi từng câu: ô đã chọn, đúng hay sai, đáp án và lời giải thích. **Bảng xếp
+hạng** là bảng có cột hạng, tên, điểm và số trợ giúp, dòng của mình được tô.
 
 ### 9.2 Âm thanh
 

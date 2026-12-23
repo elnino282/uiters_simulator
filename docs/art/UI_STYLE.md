@@ -688,17 +688,24 @@ chữ ở mục 5). Mọi nút cao ít nhất 44 px.
 - **Bốn ô A–D** hai hàng, mỗi ô cao 46. Ô đã chọn nền `#e5ac69`, đáp án đúng `#365b3d`, chọn sai `#914b4b`; đây là chỗ
   duy nhất nút rời bốn trạng thái của theme. Ô bị 50:50 loại hiện "—" ở trạng thái khóa. Hỏi lớp hiện phần trăm bằng
   số ở góc phải ô và một vạch 3 px.
-- **Hàng dưới** (cao 46): Dừng (trái, rộng 84), dòng thông tin ở giữa (điểm của câu, gợi ý của bạn, lời giải thích),
+- **Hàng dưới** (cao 46): Dừng (trái, rộng 84), dòng thông tin ở giữa ("Câu này X · Sai về Y · Dừng giữ Z", gợi ý
+  của bạn, lời giải thích, "Đồng hồ câu hỏi tạm dừng" khi chờ trợ giúp),
   bên phải là thứ duy nhất cần bấm: Chốt (`OnlinePrimary`, khóa khi chưa chọn), Đăng ký ghế nóng với người xem, hoặc
   Từ chối với người được hỏi.
 - **Thang điểm** (phải, rộng 116): ba quyền trợ giúp ở trên cùng, mỗi nút cao 44; quyền đã dùng ghi "Hết". Dưới là 15
   bậc: bậc hiện tại nền `#e5ac69`, mốc 5, 10, 15 chữ `#e5ac69`, bậc đã qua chữ `#9b9c91`.
 - **Màn hẹp** (vùng an toàn rộng dưới 590): thang điểm thu thành nút "Tháp · Câu n / 15" ở thanh trên, ba quyền trợ
   giúp thành một hàng trên bốn ô, thầy hiện bằng chân dung 48×48 và bong bóng cao 20 px.
-- **Sảnh**: bảng "Hàng chờ" có số thứ tự, nút chính "Vào ghế nóng" (hoặc Đăng ký / Rời hàng chờ), dưới là Bảng xếp
-  hạng và Xem lại. **Kết quả**: điểm Bold 22, lý do, ĐRL và hạng tuần, nhân vật của người chơi đứng trong bảng.
-- Thẻ phủ (xác nhận Dừng hoặc Rời lớp, Bảng xếp hạng "Tuần này" / "Mọi lúc", Xem lại, chọn bạn) là `OnlinePanel` trên
-  nền mờ 86%.
+- **Sảnh**: bảng "Hàng chờ" có số thứ tự, tiêu đề đổi thành "Đến lượt bạn! Bấm Vào ghế nóng" hoặc "Đang mời <tên>",
+  nút chính "Vào ghế nóng" (hoặc Đăng ký / Rời hàng chờ), dưới là Cách chơi, Bảng xếp hạng và Xem lại chia đều hàng.
+  **Kết quả**: điểm Bold 22, nhãn "KỶ LỤC MỚI!" nền `#e5ac69` khi có, lý do, ĐRL và hạng tuần, nhân vật của người
+  chơi đứng trong bảng.
+- Thẻ phủ (xác nhận Dừng hoặc Rời lớp, Cách chơi, Bảng xếp hạng "Tuần này" / "Mọi lúc", Xem lại, chọn bạn hoặc Hỏi
+  NPC) là `OnlinePanel` trên nền mờ 86%. Bảng xếp hạng có bốn cột (hạng, tên canh trái, điểm, trợ giúp), mỗi dòng
+  cao 18, dòng của người chơi nền `#e5ac69`.
+- **Được nhờ giúp** (Hỏi lớp, Hỏi bạn): lời thầy gọi tên người nhờ, bốn ô nhấp nháy bốn nhịp và có một tiếng tích;
+  ô đã bầu nền `#e5ac69` ghi "Phiếu". Ba giây cuối của người chơi chính: nút Chốt nhấp nháy. Giảm chuyển động tắt
+  cả hai kiểu nhấp nháy.
 
 Chọn ô rồi chốt riêng để tránh bấm nhầm. Sau khi chốt, khóa thao tác và phát tiếng chốt trước khi hiện đáp án.
 Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp pháo giấy và âm thanh với cài đặt giảm chuyển động.
