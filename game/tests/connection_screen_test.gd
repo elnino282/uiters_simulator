@@ -125,11 +125,11 @@ func _test_retry_and_lost() -> void:
 	check(not screen.visible and modes.current() == ModeController.Mode.MENU, "The screen is gone and the login screen holds the controls")
 	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return modes.is_exploring() and game.room_panel.visible), "and joins a room")
+	check(await _wait(func() -> bool: return modes.is_exploring() and game._in_room), "and joins a room")
 	server.stop()
 	check(await _wait(func() -> bool: return screen.visible), "A lost connection opens the screen again")
 	check_eq(screen.title_text(), NetClient.LOST_TEXT, "It says the connection was lost")
-	check(modes.current() == ModeController.Mode.MENU and not game.room_panel.visible, "The player stops and the room is gone")
+	check(modes.current() == ModeController.Mode.MENU and not game._in_room, "The player stops and the room is gone")
 	(screen.get_node("%Offline") as Button).pressed.emit()
 	await ticks(2)
 	check(not screen.visible and modes.is_exploring(), "Xem thử trường gives the controls back")
@@ -162,7 +162,7 @@ func _test_resume() -> void:
 	var modes := game.gameplay.modes
 	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return modes.is_exploring() and game.room_panel.visible), "and joins the shared room")
+	check(await _wait(func() -> bool: return modes.is_exploring() and game._in_room), "and joins the shared room")
 	check(game.net.can_resume(), "The session can be picked up from here")
 	var logins := record(game.login_screen.visibility_changed)
 	var rooms := record(game.room_screen.visibility_changed)
@@ -174,7 +174,7 @@ func _test_resume() -> void:
 	check((screen.get_node("%Retry") as Button).disabled and not (screen.get_node("%Offline") as Button).disabled, "Thử lại waits; Xem thử trường stays open")
 	check(game.connection.is_resuming() and modes.current() == ModeController.Mode.MENU, "The player stands still meanwhile")
 	server = _server(port)
-	check(await _wait(func() -> bool: return game.room_panel.visible and not screen.visible), "The server is back: the player is in the room again")
+	check(await _wait(func() -> bool: return game._in_room and not screen.visible), "The server is back: the player is in the room again")
 	check(modes.is_exploring() and game.gameplay.player.controls_enabled and not game.connection.is_resuming(), "with the controls")
 	check(logins.is_empty() and rooms.is_empty(), "without the login screen or the room screen")
 	check_eq(server.members(RoomRules.PUBLIC_CODE).size(), 1, "The server has the player in the shared room")
@@ -199,7 +199,7 @@ func _test_resume() -> void:
 	screen = game.connection_screen
 	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "A new session logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return game.room_panel.visible), "and joins")
+	check(await _wait(func() -> bool: return game._in_room), "and joins")
 	server.stop()
 	server.free()
 	check(await _wait(func() -> bool: return screen.visible and game.connection.is_resuming()), "The server goes away for good")
@@ -217,7 +217,7 @@ func _test_resume() -> void:
 	rooms = record(game.room_screen.visibility_changed)
 	(screen.get_node("%Retry") as Button).pressed.emit()
 	check(game.connection.is_resuming(), "Thử lại picks the session up (NET-08)")
-	check(await _wait(func() -> bool: return game.room_panel.visible and not screen.visible and not game.connection.is_resuming()),
+	check(await _wait(func() -> bool: return game._in_room and not screen.visible and not game.connection.is_resuming()),
 			"and the player is in the room again")
 	check(logins.is_empty() and rooms.is_empty(), "without the login screen or the room screen")
 	server.stop()
@@ -240,14 +240,14 @@ func _test_resume_private() -> void:
 	var screen := game.connection_screen
 	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
 	(game.room_screen.get_node("%Create") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return game.room_panel.visible and game.gameplay.modes.is_exploring()), "and makes a private room")
+	check(await _wait(func() -> bool: return game._in_room and game.gameplay.modes.is_exploring()), "and makes a private room")
 	var code := game.net.room_code
 	check(RoomRules.is_private_code(code) and server.members(code).size() == 1, "and is alone in it (%s)" % code)
 	var rooms := record(game.room_screen.visibility_changed)
 	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
 	check(await _wait(func() -> bool: return screen.visible and server.members(code).is_empty()), "The connection drops; the server stays up")
 	check(server.lobby.room(code) != null, "The server keeps the emptied private room")
-	check(await _wait(func() -> bool: return game.room_panel.visible and not screen.visible), "The player is in a room again")
+	check(await _wait(func() -> bool: return game._in_room and not screen.visible), "The player is in a room again")
 	check(game.net.room_code == code and server.members(code).size() == 1, "the same private room")
 	check(rooms.is_empty(), "without the room screen")
 
@@ -271,7 +271,7 @@ func _test_resume_banned() -> void:
 	var game := await _start(NetTestSupport.url(server))
 	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return game.room_panel.visible and game.gameplay.modes.is_exploring()), "and joins the shared room")
+	check(await _wait(func() -> bool: return game._in_room and game.gameplay.modes.is_exploring()), "and joins the shared room")
 	var account := server.login.account_of(game.net.api.get_unique_id())
 	server.accounts.set_banned_until(account, int(Time.get_unix_time_from_system()) + 86400)
 	server.moderation.uptime = func() -> float: return 1.0e9  # the next ban check is due now
@@ -290,13 +290,13 @@ func _test_page_left() -> void:
 	var game := await _start(NetTestSupport.url(server))
 	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return game.room_panel.visible), "and joins the room")
+	check(await _wait(func() -> bool: return game._in_room), "and joins the room")
 	var account := server.login.account_of(game.net.api.get_unique_id())
 	var left := record(server.peer_left)
 	game.net.drop()
 	check(await _wait(func() -> bool: return left.size() == 1), "Leaving the page closes the connection at once")
 	check(server.members(RoomRules.PUBLIC_CODE).is_empty() and server.login.peer_of(account) == 0, "The account is free for another page")
-	check(await _wait(func() -> bool: return game.room_panel.visible and server.login.peer_of(account) != 0 and not game.connection_screen.visible), "The page that comes back joins again by itself")
+	check(await _wait(func() -> bool: return game._in_room and server.login.peer_of(account) != 0 and not game.connection_screen.visible), "The page that comes back joins again by itself")
 	game.queue_free()
 	server.free()
 	await ticks(2)
@@ -311,7 +311,7 @@ func _test_lost_mid_round() -> void:
 	var screen := game.connection_screen
 	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return game.gameplay.modes.is_exploring() and game.room_panel.visible), "and joins the room")
+	check(await _wait(func() -> bool: return game.gameplay.modes.is_exploring() and game._in_room), "and joins the room")
 	var peer := game.net.api.get_unique_id()
 	var account := server.login.account_of(peer)
 	var node := func() -> RemotePlayer: return server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer)
@@ -364,18 +364,18 @@ func _test_resume_indoors() -> void:
 	var screen := game.connection_screen
 	check(await NetTestSupport.login_shell(self, game, "Minh Khoa"), "The player logs in")
 	(game.room_screen.get_node("%JoinPublic") as Button).pressed.emit()
-	check(await _wait(func() -> bool: return game.room_panel.visible and game.gameplay.modes.is_exploring()), "and joins the shared room")
+	check(await _wait(func() -> bool: return game._in_room and game.gameplay.modes.is_exploring()), "and joins the shared room")
 	# The café door, then stair C: floor 2 at stair C, far from the floor's entry at stair A.
 	var campus := game.level_host.facade()
 	for door in campus.exits:
 		if door.name == "ToaCCafeDoor":
 			door.interact(campus.player)
-	await ticks(3)
+	await through_door(game.scene_transition)
 	var lobby := game.level_host.facade()
 	for door in lobby.exits:
 		if door.name == "StairC":
 			door.interact(lobby.player)
-	await ticks(3)
+	await through_door(game.scene_transition)
 	var floor := game.level_host.facade()
 	check(floor != null and floor.level_id == FLOOR_2 and game.net.level_id == FLOOR_2, "and climbs stair C to Tòa C floor 2")
 	if floor == null or floor.level_id != FLOOR_2:
@@ -398,7 +398,7 @@ func _test_resume_indoors() -> void:
 	var logins := record(game.login_screen.visibility_changed)
 	server.api.multiplayer_peer.disconnect_peer(game.net.api.get_unique_id())
 	check(await _wait(func() -> bool: return screen.visible), "The connection drops on floor 2; the server stays up")
-	check(await _wait(func() -> bool: return game.room_panel.visible and not screen.visible), "The player is in a room again")
+	check(await _wait(func() -> bool: return game._in_room and not screen.visible), "The player is in a room again")
 	check(game.net.room_code == RoomRules.PUBLIC_CODE and server.members(RoomRules.PUBLIC_CODE).size() == 1, "the same shared room")
 	check(rooms.is_empty() and logins.is_empty(), "without the room screen or the login screen")
 	var here := game.level_host.facade()
@@ -442,7 +442,7 @@ func _test_offline() -> void:
 		if door.name == "ToaADoor":
 			door.interact(campus.player)
 			break
-	await ticks(4)
+	await through_door(game.scene_transition)
 	check(game.level_host.facade() != null and game.level_host.facade().level_id == &"level_toa_a",
 			"Entering Tòa A loads level_toa_a in offline mode")
 	check(game.net.offline and not game.net.is_online() and not screen.visible,

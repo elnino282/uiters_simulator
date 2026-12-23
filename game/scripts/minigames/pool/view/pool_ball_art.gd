@@ -16,6 +16,13 @@ const SPOT := 0.62
 const END := 0.95
 ## Corners of a cap's outline.
 const CAP_POINTS := 10
+## Where the lamp over the table stands as a ball sees it (z towards the viewer), and the side of the light's picture.
+const LAMP := Vector3(-0.42, -0.52, 0.74)
+const LIGHT_SIZE := 40
+const DISC_SIZE := 64
+
+static var _light: Texture2D
+static var _disc: Texture2D
 
 
 ## The colour that fills `ball`'s disc.
@@ -40,19 +47,53 @@ static func caps(ball: int) -> Array:
 	return [[1.0, SPOT]]
 
 
+## A white disc that fills its square, to be drawn in any colour. All discs of a frame are one draw (circles are one
+## each), and its edge is smooth.
+static func disc() -> Texture2D:
+	if _disc == null:
+		var image := Image.create_empty(DISC_SIZE, DISC_SIZE, false, Image.FORMAT_RGBA8)
+		for y in DISC_SIZE:
+			for x in DISC_SIZE:
+				var out := (Vector2(x, y) + Vector2(0.5, 0.5) - Vector2(DISC_SIZE, DISC_SIZE) * 0.5).length()
+				image.set_pixel(x, y, Color(1.0, 1.0, 1.0, clampf(DISC_SIZE * 0.5 - out, 0.0, 1.0)))
+		_disc = ImageTexture.create_from_image(image)
+	return _disc
+
+
+## The light on a ball, drawn over it: darker away from the lamp, a bright spot towards it. One small picture made once
+## (all balls are lit alike), so sixteen balls cost one draw.
+static func light() -> Texture2D:
+	if _light == null:
+		var lamp := LAMP.normalized()
+		var image := Image.create_empty(LIGHT_SIZE, LIGHT_SIZE, false, Image.FORMAT_RGBA8)
+		for y in LIGHT_SIZE:
+			for x in LIGHT_SIZE:
+				var flat := (Vector2(x, y) + Vector2(0.5, 0.5)) * 2.0 / LIGHT_SIZE - Vector2.ONE
+				var out := flat.length()
+				if out >= 1.0:
+					continue
+				var normal := Vector3(flat.x, flat.y, sqrt(1.0 - out * out))
+				var lit := maxf(normal.dot(lamp), 0.0)
+				var glint := smoothstep(0.93, 0.985, lit)
+				var shade := (1.0 - lit) * (1.0 - lit) * 0.6
+				var edge := clampf((1.0 - out) * LIGHT_SIZE * 0.5, 0.0, 1.0)
+				image.set_pixel(x, y, Color(INK, shade * edge).blend(Color(1.0, 0.98, 0.92, glint * 0.85)))
+		_light = ImageTexture.create_from_image(image)
+	return _light
+
+
 ## A ball as a flat icon (the trays of the HUD): `dim` for a ball that is no longer on the table.
 static func draw_icon(canvas: CanvasItem, centre: Vector2, radius: float, ball: int, dim: bool = false) -> void:
 	var fade := 0.35 if dim else 1.0
 	canvas.draw_circle(centre, radius, Color(INK, fade))
 	canvas.draw_circle(centre, radius - 1.0, Color(body(ball), fade))
 	if is_stripe(ball):
-		var half := radius * 0.45
-		canvas.draw_rect(Rect2(centre.x - radius + 1.0, centre.y - radius + 1.0, radius * 2.0 - 2.0, radius - half - 1.0),
-				Color(WHITE, fade))
-		canvas.draw_rect(Rect2(centre.x - radius + 1.0, centre.y + half, radius * 2.0 - 2.0, radius - half - 1.0),
-				Color(WHITE, fade))
-		# The corners of the two white ends lie outside the disc: the outline is drawn over them again.
-		canvas.draw_arc(centre, radius - 0.5, 0.0, TAU, 16, Color(INK, fade), 1.0)
+		# The two white ends: the parts of the disc above and below the band.
+		for turn: float in [0.0, PI]:
+			var end := PackedVector2Array()
+			for corner in 9:
+				end.append(centre + Vector2.from_angle(turn + lerpf(0.42, PI - 0.42, corner / 8.0)) * (radius - 1.0))
+			canvas.draw_colored_polygon(end, Color(WHITE, fade))
 	elif ball != PoolSim.CUE:
 		canvas.draw_circle(centre, maxf(radius * 0.35, 1.0), Color(WHITE, fade))
 

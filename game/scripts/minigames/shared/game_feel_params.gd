@@ -5,7 +5,7 @@ extends Resource
 ## Arrays are indexed by GameFeel.Tier (SMALL, MEDIUM, BIG, LOSS).
 
 ## Frames the minigame's visuals freeze for (GameFeel caps it at GameFeel.MAX_HIT_STOP_FRAMES whatever this says).
-@export var hit_stop_frames := PackedInt32Array([0, 4, 8, 0])
+@export var hit_stop_frames := PackedInt32Array([0, 4, 6, 0])
 ## Trauma added (0…1). The shake peaks near max_offset * trauma²: MEDIUM about 2 px, BIG about 5 px.
 @export var trauma := PackedFloat32Array([0.0, 0.6, 0.95, 0.0])
 ## Particles of the burst (BIG: the confetti).
@@ -47,8 +47,13 @@ extends Resource
 ## Playback gain in dB per tier, before the SFX slider.
 @export var level_db := PackedFloat32Array([-8, -16, -16, -15])
 
-@export_group("Banner")
-@export var banner_seconds: float = 1.8
+@export_group("End of a match")
+## How long the end's sequence holds the result back. With ResultSlide.SECONDS (0.3) it is at most 1.8 s.
+@export var end_seconds: float = 1.4
+## How long the word takes to land after the hit-stop.
+@export var land_seconds: float = 0.12
+## The vibration as it lands (phones), in milliseconds.
+@export var vibration_ms: int = 30
 ## Kind words after a loss (Vietnamese, player-facing); one is picked at random.
 @export var loss_lines := PackedStringArray(["Ván sau nhé", "Suýt nữa rồi", "Thử lại nhé"])
 

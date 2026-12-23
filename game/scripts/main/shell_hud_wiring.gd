@@ -8,7 +8,7 @@ extends RefCounted
 const QUEST_GAP := 4.0
 ## The tag above the player's own head (Figma 57:89).
 const SELF_NAME := "Bạn"
-## The key hints show how to move until the player has walked this far in the session (ONB-01).
+## The key hints show how to move, and the open quest card stays, until the player has walked this far in the session (ONB-01).
 const MOVE_HINT_DISTANCE := 32.0
 ## Space for the corner exit, its prompt and a player approaching from the corridor.
 const EXIT_CLEARANCE := 144.0
@@ -30,6 +30,7 @@ var invite_card: InviteCard
 var invite_badge: InviteBadge
 var clap_card: ClapCard
 var mini_card: MiniCard
+var return_card: ReturnCard
 var key_hints: Control
 var touch_hud: CampusTouchHud
 var player_picker: PlayerPicker
@@ -65,6 +66,7 @@ func _init(gameplay_root: GameplayRoot, online_wiring: OnlineScreensWiring, ward
 	invite_badge = hud_nodes.get("invite_badge") as InviteBadge
 	clap_card = hud_nodes["clap_card"] as ClapCard
 	mini_card = hud_nodes.get("mini_card") as MiniCard
+	return_card = hud_nodes.get("return_card") as ReturnCard
 	key_hints = hud_nodes["key_hints"] as Control
 	touch_hud = hud_nodes["touch_hud"] as CampusTouchHud
 	player_picker = hud_nodes["player_picker"] as PlayerPicker
@@ -74,6 +76,8 @@ func _init(gameplay_root: GameplayRoot, online_wiring: OnlineScreensWiring, ward
 	MobilePlatform.bind_viewport_safe_area(quest_hud, apply_viewport_safe_area)
 	if key_hints is KeyHints:
 		(key_hints as KeyHints).set_move_hint(true)
+	if quest_hud is QuestHud:
+		(quest_hud as QuestHud).hold_open(true)
 
 
 func bind_systems(drl_wiring: DrlWiring, daily_wiring: DailyWiring,
@@ -144,6 +148,8 @@ func _on_player_motion(_direction: Vector2, actual_velocity: Vector2) -> void:
 			(key_hints as KeyHints).set_move_hint(false)
 		if touch_hud != null:
 			touch_hud.set_move_hint(false)
+		if quest_hud is QuestHud:
+			(quest_hud as QuestHud).hold_open(false)
 
 
 func on_detector_focus_changed(target: Interactable) -> void:
@@ -200,9 +206,9 @@ func sync_touch_ui(touch: bool, in_room: bool) -> void:
 		gameplay.overlay_map.touch_enabled = touch
 	for control: Variant in [
 		gameplay.prompt, gameplay.dialogue_box, gameplay.sign_view, gameplay.student_card_reminder,
-		quest_hud as QuestHud, chat_panel, invite_card, clap_card, mini_card,
-		menu.menu, wardrobe.wardrobe, online.login_screen,
-		connection_screen, wardrobe.character, online.room_screen,
+		quest_hud as QuestHud, chat_panel, invite_card, return_card, clap_card, mini_card,
+		menu.menu, wardrobe.wardrobe, wardrobe.reward_dialog, online.login_screen,
+		connection_screen, wardrobe.character, online.room_screen, player_picker,
 	]:
 		if control != null and (control as Object).has_method(&"set_touch_enabled"):
 			(control as Object).call(&"set_touch_enabled", touch)
@@ -237,6 +243,8 @@ func apply_safe_area(insets: Dictionary) -> void:
 	if toast != null:
 		toast.apply_safe_area(clock_insets)
 	MobilePlatform.apply_anchored_safe_area(invite_card, insets, -1, 1)
+	if return_card != null:
+		MobilePlatform.apply_anchored_safe_area(return_card, insets, -1, 1)
 	if invite_badge != null:
 		MobilePlatform.apply_anchored_safe_area(invite_badge, insets, -1, -1)
 	MobilePlatform.apply_anchored_safe_area(clap_card, insets, 0, 1)

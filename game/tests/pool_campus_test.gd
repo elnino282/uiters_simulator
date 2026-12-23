@@ -50,6 +50,7 @@ func run_tests() -> void:
 	_test_entries()
 	await _test_flow()
 	await _test_match()
+	await _test_result_of_the_second_seat()
 	await _test_saving()
 	_test_server_rules()
 	check(true, "Ran to the end")
@@ -106,28 +107,26 @@ func _test_flow() -> void:
 	if menu == null:
 		return
 	check_eq(pool.court_id, &"loc_pool_toa_a_1", "It opened for the table the player stands at")
-	check((menu.get_node("TitleFrame/Heading") as Label).text == "Bàn bida" and not menu.offer_shown(), "Kiểu đấu is the pool one, with nothing asked")
+	check((menu.get_node("TitleFrame/Heading") as Label).text == "Bàn bida", "Vào trận is the pool one")
 	var backdrop := menu.get_node("CourtBack") as PoolTableView
 	check(backdrop != null and backdrop.standalone and backdrop.game.shot_no == 0 and not backdrop.stick_shown, "The pool table is the backdrop: an untouched rack, no cue")
 	check((menu.get_node("%Friend1v1") as Button).disabled, "Out of a room Bạn bè 1v1 cannot be chosen")
-	check(Rect2(0, 0, 640, 360).encloses((menu.get_node("TutorialCard") as Control).get_global_rect()), "The cards fit the screen")
+	check(Rect2(0, 0, 640, 360).encloses((menu.get_node("Cards") as Control).get_global_rect()), "The cards fit the screen")
 	await _press(menu.get_node("%Tutorial"))
 	var read := pool.screen as VersusHowTo
-	check(read != null and not (read.get_node("%Start") as Button).visible, "Cách chơi opens the controls to read, with only the way back")
+	check(read != null and (read.get_node("Panel/Rows/Rules") as Label).text.contains("bi 8"), "Cách chơi opens the controls and pool's rules to read")
 	await tap_action(&"pause")
 	check(pool.screen is VersusModeMenu, "Esc on Cách chơi goes back to Kiểu đấu")
 	await tap_action(&"pause")
 	check(not pool.is_open() and gameplay.modes.is_exploring(), "Esc on Kiểu đấu gives the floor back")
 	# Luyện tập: straight to the table, alone, with nothing reported.
 	menu = await _open_table()
-	var practice_card := (menu.get_node("PracticeCard") as Control).get_global_rect()
-	check(Rect2(0, 0, 640, 360).encloses(practice_card) and not practice_card.intersects((menu.get_node("TutorialCard") as Control).get_global_rect()),
-			"Luyện tập has its own card beside Cách chơi")
 	var reported := record(pool.match_finished)
 	await _press(menu.get_node("%Practice"))
 	var alone := pool.screen as PoolScreen
 	check(alone != null and alone.is_practice() and alone.page == Page.LIVE and alone.my_turn(), "Luyện tập opens the table at once, the player alone")
 	if alone != null:
+		await _test_lesson(alone)
 		check((alone.get_node("%Rerack") as Control).visible, "Xếp lại bàn shows")
 		alone.ask_shot(1.0)
 		for tick in 2400:
@@ -140,26 +139,57 @@ func _test_flow() -> void:
 	check(not pool.is_open() and gameplay.modes.is_exploring() and reported.is_empty(), "Leaving it gives the floor back and reports no match")
 	menu = await _open_table(3)
 	check_eq(pool.court_id, &"loc_pool_toa_a_4", "The fourth table opens too")
-	await _press(menu.get_node("%Npc1v1"))
-	var levels := pool.screen as VersusDifficulty
-	check(levels != null and levels.level() == &"normal", "Đấu máy 1v1 opens the levels, Vừa first")
-	check((levels.get_node("RulesPanel/Rows/Rule5") as Label).text.contains("Bi 8"), "The rules are pool's")
-	(levels.get_node("%Easy") as Button).button_pressed = true
-	await _press(levels.get_node("%Start"))
-	var page := pool.screen as VersusHowTo
-	check(page != null and (page.get_node("%Start") as Button).visible and not (page.get_node("%Tutorial") as Button).visible, "A level shows the controls with Đã hiểu, vào trận")
-	await tap_action(&"pause")
-	check(pool.screen is VersusDifficulty, "Esc on the controls goes back to the levels")
-	((pool.screen as Control).get_node("%Hard") as Button).button_pressed = true
-	await _press((pool.screen as Control).get_node("%Start"))
-	check_eq(pool.difficulty, &"hard", "The level picked is kept")
+	check(menu.level() == &"easy" and (menu.get_node("%Npc1v1") as Button).text == "Chơi ngay · Minh (Dễ)", "Chơi ngay names the rival; Dễ at first")
+	(menu.get_node("%Hard") as Button).button_pressed = true
 	pool.next_seed = 21
-	await _press((pool.screen as Control).get_node("%Start"))
+	await _press(menu.get_node("%Npc1v1"))
+	check_eq(pool.difficulty, &"hard", "The level picked is played")
+
+
+## Plays the shot on the table at `power`, `off` degrees away from the one that pots.
+func _lesson_shot(table: PoolScreen, power: float, off: float = 0.0) -> void:
+	var game := table.game
+	var shot := PoolLesson.SHOTS[(table.get_node("Lesson") as PoolLesson).index]
+	var ghost := game.sim.pos[PoolLesson.BALL] - game.table.pocket_axes[shot.pocket] * game.table.ball_radius * 2.0
+	table.aim = (ghost - game.sim.pos[PoolSim.CUE]).angle() + deg_to_rad(off)
+	table.ask_shot(power)
+	await ticks(PoolScreen.STROKE_TICKS + 2)
+	var count := 0
+	while not table.my_turn() and count < 1500:
+		await physics_frame
+		count += 1
+
+
+## 3 cú mẫu (PX-39): by itself the first time, then from its button; Enter skips.
+func _test_lesson(table: PoolScreen) -> void:
+	var lesson := table.get_node("Lesson") as PoolLesson
+	var again := table.get_node("%Shots") as Button
+	var rack := table.get_node("%Rerack") as Button
+	check(lesson.is_running() and lesson.index == 0 and rack.text == "Bỏ qua" and not again.visible, "The first Luyện tập starts with the three shots")
+	check_eq(lesson._coach.line(), PoolLesson.SHOTS[0].line, "with a line on what to do")
+	await _lesson_shot(table, 0.4, 20.0)
+	check_eq([lesson.index, lesson.tries], [0, 1], "A miss sets the same shot again")
+	await _lesson_shot(table, 0.4)
+	check_eq([lesson.index, lesson.tries], [1, 0], "The straight one potted: the next")
+	await _lesson_shot(table, 0.4)
+	check_eq(lesson.index, 2, "The cut potted: the last")
+	await _lesson_shot(table, 0.4)
+	check_eq([lesson.index, lesson.tries], [2, 1], "Too hard, the cue ball follows it down: again")
+	await _lesson_shot(table, 0.15)
+	check(not lesson.is_running() and table.game.balls_left() == 15 and table.my_turn(), "The soft one ends it, and the table is racked for free practice")
+	check(again.visible and rack.text == "Xếp lại bàn" and lesson._coach.line() == "", "Its button is there now")
+	await _press(again)
+	check(lesson.is_running() and lesson.index == 0, "It starts them again")
+	for miss in PoolLesson.TRIES:
+		await _lesson_shot(table, 0.4, 20.0)
+	check_eq(lesson.index, 1, "Three misses go on to the next one")
+	await tap_action(&"ui_accept")
+	check(not lesson.is_running() and table.game.balls_left() == 15, "Enter skips the rest")
 
 
 func _test_match() -> void:
 	var live := pool.screen as PoolScreen
-	check(live != null and live.page == Page.LIVE and live.level != null and live.level.level_id == &"hard", "Đã hiểu, vào trận starts a match at the chosen level")
+	check(live != null and live.page == Page.LIVE and live.level != null and live.level.level_id == &"hard", "Chơi ngay starts a match at the chosen level")
 	if live == null:
 		return
 	check(live.my_turn() and live.game.breaking and live.game.in_hand, "The player breaks, cue ball in hand")
@@ -201,8 +231,7 @@ func _test_match() -> void:
 	check(not (result.get_node("Center/Card/Columns/Left/Table/TableRows/Steals") as Control).visible, "Rows pool has no number for are hidden")
 	var why := result.get_node("%Why") as Label
 	check(why.is_visible_in_tree() and why.text == "Bi 8 rơi khi nhóm chưa hết", "A line says how the game ended")
-	var line := result.get_node("%Saving") as Label
-	check(line.text == "Ngoại tuyến · kết quả không lưu" and line.is_visible_in_tree(), "Offline it says the result is not saved")
+	check_eq((result.get_node("%Rewards") as RewardStrip).text(), "Ngoại tuyến · kết quả không lưu", "Offline it says the result is not saved")
 	check((result.get_node("%Unrated") as Label).text == "Bida không tính Elo" and not (result.get_node("%EloColumn") as Control).visible, "Nothing is rated")
 	check(Rect2(0, 0, 640, 360).encloses((result.get_node("Center/Card") as Control).get_global_rect()), "The card fits the screen")
 	check(result.get_node("%RedFace").visible and result.get_node("%GreenFace").visible, "Both heads are beside the chips")
@@ -222,6 +251,23 @@ func _test_match() -> void:
 	_reports.clear()
 
 
+## Online the player may hold the second seat: the page puts it on the left all the same, as the table did.
+func _test_result_of_the_second_seat() -> void:
+	var result := (load("res://scenes/minigames/pool/pool_result.tscn") as PackedScene).instantiate() as PoolResult
+	root.add_child(result)
+	await ticks(1)
+	result.show_result({"winner": 1, "my_team": 1, "score": [4, 8], "opponent": "An", "stats": {}, "opponent_stats": {}, "rated": false,
+			"ending": PoolRules.Ending.EIGHT, "groups": [PoolRules.Group.STRIPES, PoolRules.Group.SOLIDS]})
+	result.show_faces([VersusArt.look_for("a"), VersusArt.look_for("b")])
+	check_eq([(result.get_node("%Heading") as Label).text, (result.get_node("%Score") as Label).text], [VersusResult.WON, "8 – 4"],
+			"The second seat's win reads from its own side")
+	check_eq([(result.get_node(PoolResult.CHIP_PATH % "RedChip") as Label).text, (result.get_node(PoolResult.CHIP_PATH % "GreenChip") as Label).text],
+			["BI TRƠN", "BI SỌC"], "with its group on its side")
+	check((result.get_node("%RedFace") as AthleteFace).star and not (result.get_node("%GreenFace") as AthleteFace).star, "and the winner's star on its face")
+	result.queue_free()
+	await ticks(1)
+
+
 ## Online, each match against the computer opens a round and is sent once; the page shows the server's answer.
 func _test_saving() -> void:
 	var real := pool._net
@@ -234,24 +280,25 @@ func _test_saving() -> void:
 	(pool.screen as PoolScreen).game.forfeit(1)
 	await ticks(maxi(PoolScreen.FINISH_TICKS, GameFeel.hold_frames()) + 4)
 	var result := pool.screen as PoolResult
-	var line := result.get_node("%Saving") as Label
-	check(net.results_sent == 1 and line.text == "Đang lưu…", "The result is sent once and the page waits for the server")
+	var strip := result.get_node("%Rewards") as RewardStrip
+	check(net.results_sent == 1 and strip.text() == "Đang lưu…", "The result is sent once and the page waits for the server")
 	net.round_result.emit({"game": BadmintonScoreGame.GAME, "saved": true})
-	check_eq(line.text, "Đang lưu…", "Another minigame's answer is not its own")
+	check_eq(strip.text(), "Đang lưu…", "Another minigame's answer is not its own")
 	net.round_result.emit({"game": PoolScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.NOT_AT_COURT})
-	check_eq(line.text, "Đang lưu…", "Nor is the refusal of the round's opening")
+	check_eq(strip.text(), "Đang lưu…", "Nor is the refusal of the round's opening")
 	net.round_result.emit({"game": PoolScoreGame.GAME, "saved": true})
-	check_eq(line.text, "Máy chủ đã nhận kết quả", "The server's answer is shown")
+	check(strip.text().begins_with("Sao mới ở mức Dễ: ") and not strip.text().contains("\n"), "Saved, it tells the stars and nothing about the saving (%s)" % strip.text())
 	await _press(result.get_node("%Rematch"))
 	(pool.screen as PoolScreen).game.forfeit(0)
 	await ticks(maxi(PoolScreen.FINISH_TICKS, GameFeel.hold_frames()) + 4)
 	result = pool.screen as PoolResult
 	check_eq((result.get_node("%Heading") as Label).text, "Thua!", "A game the player gives up is lost")
 	net.round_result.emit({"game": PoolScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
-	check_eq((result.get_node("%Saving") as Label).text, ShootoutResult.REFUSED_OTHER, "A refusal says the round does not count")
+	check_eq((result.get_node("%Rewards") as RewardStrip).text(), GameReport.REFUSED_OTHER, "A refusal says the round does not count")
 	check_eq(net.results_sent, 2, "Nothing was sent again")
 	pool.close()
 	pool._net = real
+	pool.report.bind_net(real)
 	net.free()
 	_reports.clear()
 

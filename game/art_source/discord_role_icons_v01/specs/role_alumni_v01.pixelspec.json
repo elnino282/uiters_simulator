@@ -1,0 +1,62 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "role_alumni_v01",
+ "canvas": [
+  32,
+  32
+ ],
+ "palette": {
+  "A": "#ffd67a",
+  "P": "#f4d9a2",
+  "a": "#f2a83b",
+  "k": "#222034",
+  "p": "#d9a35c",
+  "q": "#a3692f"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "................................",
+    "................................",
+    "................................",
+    "...............kk...............",
+    ".............kkPPkk.............",
+    "...........kkPPPPPPkk...........",
+    ".........kkPPPPPPppppkk.........",
+    ".......kkPPPPPPppppppppkk.......",
+    ".....kkPPPPPPppppppppppppkk.....",
+    "...kkPPPPPPppppppppppppppppkk...",
+    ".kkPPPPPPppppppqqppppppppppppkk.",
+    "kPPPPPPpppppppqqqAAAAppppppppppk",
+    ".kkPPppppppppppqqAAAAAAAAppppkk.",
+    "...kkpppppppppppppppAAAAAAAAk...",
+    ".....kkpppppppppppppppppAAAAk...",
+    "......kkkppppppppppppppkkkAAk...",
+    "......kpkkkppppppppppkkkqkAAk...",
+    "......kpppkkkppppppkkkqqqkAAk...",
+    "......kppppkkkkppkkkkqqqqkAAk...",
+    "......kppppppkkkkkkqqqqqqkAAk...",
+    "......kpppppppkkkkqqqqqqqkAAk...",
+    "......kpppppppqqqqqqqqqqqaaaak..",
+    "......kpppppppqqqqqqqqqqqaaaak..",
+    "......kpppppppqqqqqqqqqqqaaaak..",
+    "......kpppppppqqqqqqqqqqqAAaak..",
+    ".......kkpppppqqqqqqqqqkkAAaak..",
+    ".........kppppqqqqqqqqk.kAAaak..",
+    "..........kpppqqqqqqqk..kAAaak..",
+    "...........kkkkkkkkkk...kAAaak..",
+    ".........................kkkk...",
+    "................................",
+    "................................"
+   ]
+  }
+ ]
+}

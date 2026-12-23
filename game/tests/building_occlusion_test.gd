@@ -41,6 +41,7 @@ func run_tests() -> void:
 	await _test_no_false_positives()
 	await _test_behind_toa_e_and_exit()
 	await _test_other_buildings_behind()
+	_test_front_of_toa_a()
 	await _test_toa_b_stage_court()
 	await _test_canopy_sync()
 	current_scene.queue_free()
@@ -49,6 +50,7 @@ func run_tests() -> void:
 
 func _test_registration_and_materials() -> void:
 	check_eq(controller.building_count(), 7, "All 7 campus buildings are registered")
+	check_eq(controller.read_image_count(), 0, "At the spawn no building picture has been read back from the GPU")
 	for building_path in ["World/ToaB", "World/ToaE", "World/ToaC", "World/ToaD", "World/NhaAn", "World/CafeVoi"]:
 		var node := main.get_node(building_path) as Node2D
 		var base := node.get_node("Base") as Sprite2D
@@ -63,10 +65,10 @@ func _test_registration_and_materials() -> void:
 						"%s/%s uses building_occlusion.gdshader" % [building_path, child.name])
 				upper_count += 1
 		check(upper_count > 0, "%s has Upper sprites" % building_path)
-	var toa_a := main.get_node("World/BuildingArt/building_07") as Sprite2D
+	var toa_a := main.get_node("World/ToaA/UpperC31") as Sprite2D
 	var toa_a_mat := toa_a.material as ShaderMaterial
 	check(toa_a_mat != null and toa_a_mat.shader != null and toa_a_mat.shader.resource_path == SHADER_PATH,
-			"Tòa A (building_07) uses building_occlusion.gdshader")
+			"Tòa A uses building_occlusion.gdshader")
 	# Owner, 2026-11-28: a small pixel window with a dithered rim, not a soft blurred hole.
 	var radii: Vector2 = toa_a_mat.get_shader_parameter(&"outer_radii")
 	check(radii.x <= 32.0 and radii.y <= 40.0, "The window is small: it keeps the building readable (%s)" % radii)
@@ -87,6 +89,7 @@ func _test_no_false_positives() -> void:
 
 
 func _test_behind_toa_e_and_exit() -> void:
+	var read_before := controller.read_image_count()
 	var events := record(controller.occluded_changed)
 	var toa_e_index := _building_index("ToaE")
 	check(toa_e_index >= 0, "ToaE is registered")
@@ -104,6 +107,8 @@ func _test_behind_toa_e_and_exit() -> void:
 	check(is_equal_approx(silhouette.strength(), 1.0),
 			"PlayerSilhouette reaches full strength (got %.3f)" % silhouette.strength())
 
+	var read_behind := controller.read_image_count()
+	check(read_behind > read_before, "Standing behind Tòa E reads its picture (%d before, %d now)" % [read_before, read_behind])
 	player.global_position = TOA_E_IN_FRONT
 	await ticks(FADE_TICKS)
 	check(not controller.is_occluded(), "Walking back in front of Tòa E clears occlusion")
@@ -114,7 +119,7 @@ func _test_behind_toa_e_and_exit() -> void:
 
 
 func _test_other_buildings_behind() -> void:
-	# Verify behind Tòa B (north of UpperB1/B2 arc) and Tòa A (north wing behind pivot -459) trigger their own building.
+	# Verify behind Tòa B (north of UpperB1/B2 arc) and Tòa A (north wing) trigger their own building.
 	var toa_b_index := _building_index("ToaB")
 	var toa_b_behind := Vector2(-860, -1620)
 	player.global_position = toa_b_behind
@@ -122,7 +127,7 @@ func _test_other_buildings_behind() -> void:
 	check(controller.building_occluded(toa_b_index), "ToaB detects occlusion behind its upper tower")
 	check(controller.building_fade(toa_b_index) > 0.9, "ToaB fades when player stands behind it")
 
-	var toa_a_index := _building_index("building_07")
+	var toa_a_index := _building_index("ToaA")
 	var toa_a_behind := Vector2(-716, -860)
 	player.global_position = toa_a_behind
 	await ticks(FADE_TICKS)
@@ -134,11 +139,42 @@ func _test_other_buildings_behind() -> void:
 	await ticks(FADE_TICKS)
 
 
+## Tòa A's front is concave: the main door stands 270 px north of its southernmost wall. A player anywhere along it is
+## in front of the building, the door included (PD-118); one pivot for the whole picture hid a quarter of the forecourt.
+func _test_front_of_toa_a() -> void:
+	var toa_a_index := _building_index("ToaA")
+	var shape := player.get_node("CollisionShape2D") as CollisionShape2D
+	var tried := 0
+	var covered := PackedVector2Array()
+	for x in range(-1212, -218, 4):
+		var from_y := INF
+		for column: Sprite2D in main.get_node("World/ToaA").get_children():
+			if x >= column.position.x and x < column.position.x + column.region_rect.size.x:
+				from_y = column.position.y
+		for depth in range(0, 64, 4):
+			var at := Vector2(x, from_y + depth)
+			var query := PhysicsShapeQueryParameters2D.new()
+			query.shape = shape.shape
+			query.transform = Transform2D(0.0, at + shape.position)
+			query.collision_mask = 2
+			if not main.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty():
+				continue
+			tried += 1
+			player.global_position = at
+			controller.refresh_now()
+			if controller.building_occluded(toa_a_index):
+				covered.append(at)
+	check(tried > 1000, "Tòa A's front is open ground (%d places)" % tried)
+	check(covered.is_empty(), "Tòa A never covers a player in front of it (%d of %d, first: %s)" % [covered.size(), tried, covered.slice(0, 5)])
+	player.global_position = SPAWN
+	controller.refresh_now()
+
+
 ## The stage court in front of Tòa B stays clear; behind its blocks only the player's own window opens (PD-073).
 func _test_toa_b_stage_court() -> void:
 	var toa_b_index := _building_index("ToaB")
 	var court := main.get_node("World/ToaB/StageCourt") as Node2D
-	var other := _building_index("building_07")
+	var other := _building_index("ToaA")
 	var open_court := court.global_position + Vector2(-20, -120)
 	player.global_position = open_court
 	await ticks(FADE_TICKS)

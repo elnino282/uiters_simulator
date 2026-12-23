@@ -13,6 +13,10 @@ const CAMPUS: StringName = &"level_campus"
 @export var description: String
 ## Optional lines the target says while this objective is current (TALK_TO only).
 @export var dialogue: DialogueData
+## TALK_TO only (PX-08): others at the same desk. Talking to one of them while this step is current talks to the target.
+@export var desk_mates: Array[StringName] = []
+## TALK_TO only (PX-08): once this step is done the next step's target goes on in the same conversation.
+@export var leads_on: bool = false
 ## Optional lines the target says on its own once this step is done and the player is free again (after the reward
 ## box): the first play offer after Huy's polo. Said once, in the session the step was done in; never saved.
 @export var follow_up: DialogueData
@@ -21,6 +25,8 @@ const CAMPUS: StringName = &"level_campus"
 @export var marker_location_id: StringName
 ## The `level_*` the target is in (G5); empty for the campus. In another level the guidance points at the door there.
 @export var level_id: StringName
+## Any finished game completes the step too (PX-09); online the server says when (ServerProgress.played).
+@export var any_game: bool = false
 ## Rewards applied when this step completes (PD-032), in this order: items taken, items given, flags set.
 @export var take_items: Array[StringName] = []
 @export var give_items: Array[StringName] = []

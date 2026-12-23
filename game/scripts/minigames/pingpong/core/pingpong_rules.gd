@@ -6,8 +6,8 @@ extends RefCounted
 ##   a bounce on the striker's own half: the other seat's point (a serve's first bounce there is allowed when
 ##   `serve_own_bounce` is set);
 ##   the floor or out of the hall: the striker's point after a bounce on the receiver's half, else the other's;
-##   the net: play on (the bounce that follows decides);
-##   a strike before the ball bounced on one's own half: play on, or the other seat's point with `volley_fault`.
+##   the net: play on (the bounce that follows decides).
+## Whether a seat may strike at all is `may_strike`: only the receiver, and only once the ball has bounced on its half.
 
 const NOBODY := -1
 
@@ -34,16 +34,18 @@ func begin() -> void:
 	strokes = 0
 
 
+## Whether `seat` may strike the ball in a rally: it is the receiver, and the ball has bounced on its half.
+func may_strike(seat: int) -> bool:
+	return striker == 1 - seat and bounces > 0
+
+
 ## `seat` struck the ball.
-func struck(seat: int) -> int:
-	var first := striker == NOBODY
-	var volley := not first and bounces == 0
+func struck(seat: int) -> void:
+	serving = striker == NOBODY
 	striker = seat
 	bounces = 0
-	serving = first
 	own_bounced = false
 	strokes += 1
-	return 1 - seat if volley and params.volley_fault else NOBODY
 
 
 ## The ball bounced on the half of `side`.

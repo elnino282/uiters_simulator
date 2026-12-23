@@ -29,22 +29,24 @@ export async function fetchState(client, guildId) {
 /**
  * Reads the bot's own recent messages in the channels that config seeds a message into (GET only), so the planner can
  * tell whether a Đậu Đậu embed is there and still says what config says. A channel is found by its pinned "id", the ID
- * an earlier apply saved, or its name. Sets state.botMessages: channel ID → [{ id, embeds }], or null when the channel
+ * an earlier apply saved, or its name. The message an earlier apply recorded is read by its ID, however many newer
+ * messages the channel has; without a record, or when it was deleted (404), the last 50 messages are searched. Sets state.botMessages: channel ID → [{ id, embeds }], or null when the channel
  * could not be read (the bot lacks View Channel or Read Message History there).
  */
-export async function fetchSeedMessages(client, config, state, savedIds = {}) {
+export async function fetchSeedMessages(client, config, state, saved = {}) {
 	state.botMessages = {};
 	const fold = (value) => String(value ?? '').normalize('NFC').trim().toLowerCase();
 	for (const category of config.categories ?? []) {
 		for (const entry of category.channels ?? []) {
 			if (!entry.seed) continue;
-			const wanted = entry.id ?? savedIds[entry.key];
+			const wanted = entry.id ?? saved.ids?.[entry.key];
 			const channel = wanted
 				? state.channels.find((candidate) => candidate.id === wanted)
 				: state.channels.find((candidate) => candidate.type !== 4 && fold(candidate.name) === fold(entry.name));
 			if (!channel) continue;
 			try {
-				const messages = await client.get(`/channels/${channel.id}/messages`, { query: new URLSearchParams({ limit: '50' }) });
+				const recorded = await recordedMessage(client, channel.id, saved.seeded?.[entry.key]);
+				const messages = recorded ? [recorded] : await client.get(`/channels/${channel.id}/messages`, { query: new URLSearchParams({ limit: '50' }) });
 				state.botMessages[channel.id] = messages
 					.filter((message) => message.author?.id === state.botUser.id)
 					.map((message) => ({ id: message.id, embeds: message.embeds ?? [] }));
@@ -55,6 +57,16 @@ export async function fetchSeedMessages(client, config, state, savedIds = {}) {
 		}
 	}
 	return state;
+}
+
+async function recordedMessage(client, channelId, messageId) {
+	if (!messageId) return null;
+	try {
+		return await client.get(`/channels/${channelId}/messages/${messageId}`);
+	} catch (error) {
+		if (error.status === 404) return null;
+		throw error;
+	}
 }
 
 /** The parts of the state worth keeping before a write: no member list, no tokens (the Redactor strips them too). */

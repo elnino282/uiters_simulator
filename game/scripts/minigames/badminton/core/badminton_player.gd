@@ -9,6 +9,11 @@ enum Action { LEFT = 1, RIGHT = 2, JUMP = 4, SWING = 8, DASH = 16 }
 const CHEST := Vector2(0, -46)
 ## Where the server holds the shuttle, from the feet, facing right.
 const HAND := Vector2(14, -30)
+## The body a shuttle can strike: half its width and its height above the feet, from BODY_FROM up; BODY_LOW is its
+## height while it gets up from a slide.
+const BODY := Vector2(5, 56)
+const BODY_FROM := 6.0
+const BODY_LOW := 44.0
 ## Ticks the serving pose stays on show.
 const SERVE_SHOW_TICKS := 12
 
@@ -89,6 +94,18 @@ func can_strike(params: BadmintonParams) -> bool:
 	return not hit and swing_tick > params.windup_ticks and swing_tick <= params.windup_ticks + params.active_ticks
 
 
+## Its racket is on the way to the shuttle (from the wind-up to the end of the window) or it is sliding for it: what
+## reaches it now meets the racket, or slips by, instead of its body.
+func guarded(params: BadmintonParams) -> bool:
+	return sliding(params) or (not hit and swing_tick > 0 and swing_tick <= params.windup_ticks + params.active_ticks)
+
+
+## A shuttle at `at` touches its body (upright, or low while it gets up from a slide).
+func body_at(at: Vector2) -> bool:
+	var up := feet.y - at.y
+	return absf(at.x - feet.x) <= BODY.x and up >= BODY_FROM and up <= (BODY_LOW if slide_tick > 0 else BODY.y)
+
+
 ## It is travelling along the floor in a slide (the part that can save a shuttle).
 func sliding(params: BadmintonParams) -> bool:
 	return slide_tick > 0 and slide_tick <= params.slide_ticks
@@ -137,8 +154,10 @@ func step(keys: int, params: BadmintonParams, low: float, high: float, may_swing
 	if sliding(params):
 		velocity.x = slide_dir * params.slide_speed
 	else:
-		var top := params.run_speed * (params.slide_run_share if on_slide else 1.0)
-		velocity.x = move_toward(velocity.x, axis * top, params.run_accel)
+		var target := axis * params.run_speed * (params.slide_run_share if on_slide else 1.0)
+		# Stopping and turning round bite harder than setting off; a slide glides out.
+		var braking := not on_slide and (target == 0.0 or target * velocity.x < 0.0)
+		velocity.x = move_toward(velocity.x, target, params.run_brake if braking else params.run_accel)
 	if not on_slide:
 		_step_swing(params, on_floor, may_swing)
 	stamina_idle += 1

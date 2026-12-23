@@ -46,7 +46,7 @@ text = "Vung chéo sang trái hay phải: bóng đi bên đó"
 visible = false
 
 [node name="Name" parent="Panel/Rows/Columns/Right/Steal/Row"]
-text = "Giữ vợt yên trên đường bóng: chặn bóng"
+text = "Đợi bóng nảy bên mình rồi đánh · giữ yên là chặn"
 
 [node name="Keys" parent="Panel/Rows/Columns/Right/Dash/Row"]
 visible = false
@@ -60,9 +60,6 @@ visible = false
 [node name="Name" parent="Panel/Rows/Columns/Right/Super/Row"]
 text = "Esc hoặc nút Dừng: tạm dừng"
 
-[node name="Tutorial" parent="Panel/Rows/Actions"]
-visible = false
-
 [node name="Move" parent="Panel/Rows/AndroidColumns/Left"]
 text = "Kéo ngón tay : Vợt nằm phía trên ngón tay"
 
@@ -75,8 +72,14 @@ text = "Chạm II ở góc trên phải : Tạm dừng"
 [node name="ThrowJump" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Vung chéo : Bóng đi sang bên đó"
 
+[node name="Stance" parent="Panel/Rows/AndroidColumns/Right"]
+text = "Bóng nảy bên mình : Rồi mới đánh được"
+
 [node name="StealDash" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Giữ vợt yên : Chặn bóng"
 
 [node name="Super" parent="Panel/Rows/AndroidColumns/Right"]
 text = "Giao bóng : Quẹt vợt qua bóng"
+
+[node name="Rules" parent="Panel/Rows"]
+text = "11 điểm, hơn 2 điểm mới thắng, tối đa 21 · Mỗi bên giao 2 quả rồi đổi · Quả giao nảy bên mình rồi mới qua lưới"

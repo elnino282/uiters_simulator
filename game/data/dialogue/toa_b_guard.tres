@@ -1,27 +1,77 @@
 [gd_resource type="Resource" script_class="DialogueData" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/dialogue_line.gd" id="1_line"]
-[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+[ext_resource type="Script" uid="uid://cd5j0daxm0c27" path="res://scripts/data/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" uid="uid://dg1i0fs82mii4" path="res://scripts/data/dialogue_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_condition.gd" id="4_condition"]
 
-[sub_resource type="Resource" id="Line_0"]
+[sub_resource type="Resource" id="When_away"]
+script = ExtResource("4_condition")
+min_days_away = 7
+
+[sub_resource type="Resource" id="Line_away"]
+script = ExtResource("1_line")
+speaker = "Bảo vệ Tòa B"
+text = "Lâu quá không thấy em. Dạo này khỏe không?"
+expression = &"happy"
+condition = SubResource("When_away")
+
+[sub_resource type="Resource" id="When_graduated"]
+script = ExtResource("4_condition")
+badges = Array[int]([5])
+
+[sub_resource type="Resource" id="Line_graduated"]
+script = ExtResource("1_line")
+speaker = "Bảo vệ Tòa B"
+text = "Nghe nói em tốt nghiệp rồi. Chú chúc mừng nha!"
+expression = &"happy"
+condition = SubResource("When_graduated")
+
+[sub_resource type="Resource" id="When_morning"]
+script = ExtResource("4_condition")
+periods = Array[String](["Sáng"])
+
+[sub_resource type="Resource" id="Line_morning"]
+script = ExtResource("1_line")
+speaker = "Bảo vệ Tòa B"
+text = "Chào buổi sáng em! Chú vừa pha bình trà, còn nóng đó."
+expression = &"happy"
+condition = SubResource("When_morning")
+
+[sub_resource type="Resource" id="When_night"]
+script = ExtResource("4_condition")
+periods = Array[String](["Đêm"])
+
+[sub_resource type="Resource" id="Line_night"]
+script = ExtResource("1_line")
+speaker = "Bảo vệ Tòa B"
+text = "Khuya rồi em. Chú trực đêm, chứ em nhớ về ngủ sớm nha."
+expression = &"thinking"
+condition = SubResource("When_night")
+
+[sub_resource type="Resource" id="Line_desk"]
 script = ExtResource("1_line")
 speaker = "Bảo vệ Tòa B"
 text = "Chào em! Chú trực ở bàn bảo vệ tầng G của Tòa B, màn hình camera ở ngay đây."
-expression = &"default"
 
-[sub_resource type="Resource" id="Line_1"]
-script = ExtResource("1_line")
-speaker = "Bảo vệ Tòa B"
-text = "Tầng này là nhà để ô tô, có 3 sảnh thang máy; cạnh mỗi sảnh có thang bộ và tủ chữa cháy."
-expression = &"thinking"
-
-[sub_resource type="Resource" id="Line_2"]
+[sub_resource type="Resource" id="Line_way"]
 script = ExtResource("1_line")
 speaker = "Bảo vệ Tòa B"
 text = "Em cứ theo lối sơn vàng dọc tường là tới thang máy và thang bộ lên tầng 1. Muốn ra ngoài thì xuống dốc đá trước thang máy 1 ra mặt đường, hoặc dốc trước thang máy 3 ra vỉa hè phía tây nhé."
 expression = &"happy"
 
+[sub_resource type="Resource" id="Line_floor"]
+script = ExtResource("1_line")
+speaker = "Bảo vệ Tòa B"
+text = "Tầng này là nhà để ô tô, có 3 sảnh thang máy; cạnh mỗi sảnh có thang bộ và tủ chữa cháy."
+expression = &"thinking"
+
+[sub_resource type="Resource" id="Line_cars"]
+script = ExtResource("1_line")
+speaker = "Bảo vệ Tòa B"
+text = "Đi bộ trong nhà xe thì nhớ nhìn trước nhìn sau nha em."
+
 [resource]
 script = ExtResource("2_data")
 dialogue_id = &"toa_b_guard"
-lines = Array[ExtResource("1_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])
+one_at_a_time = true
+lines = Array[ExtResource("1_line")]([SubResource("Line_away"), SubResource("Line_graduated"), SubResource("Line_morning"), SubResource("Line_night"), SubResource("Line_desk"), SubResource("Line_way"), SubResource("Line_floor"), SubResource("Line_cars")])

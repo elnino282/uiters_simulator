@@ -18,7 +18,7 @@
 ## 1. Tổng quan
 - **Vị trí:** 2 sân bóng rổ phía sau Tòa C và 1 sân dài đối diện sân cầu lông, cạnh Nhà ăn (ID sân ở
   [CAMPUS_REFERENCE.md](CAMPUS_REFERENCE.md)). Mỗi sân có một biển
-  **Sân bóng rổ** ở góc phía lối đi; tới biển, bấm **E** ("Chơi bóng rổ") → màn "Chọn trò ở sân" (`CourtMenu`) với hai thẻ **Ném bóng** và **Đối kháng**. Thẻ Đối kháng hiện Elo của người chơi.
+  **Sân bóng rổ** ở góc phía lối đi; tới biển, bấm **E** ("Chơi bóng rổ") → màn "Chọn trò ở sân" (`CourtMenu`) với hai thẻ **Ném bóng** (Arcade, Cú ném hôm nay, Luyện tập) và **Đối kháng**. Thẻ Đối kháng hiện Elo của người chơi.
 - **Kiến trúc:** module `game/scripts/minigames/basketball/` (PD-045): lõi `core/` không có node, chạy headless, tất
   định; `ai/`, `input/`, `net/`, `view/`; nối vào shell qua `BasketballWiring` và `VersusWiring`. Trong trận, mode là
   `MINIGAME` (PD-044); phím là action `bb_*` chỉ chạy trong mode này (PD-046). Không có autoload.
@@ -29,8 +29,8 @@
 
 ## 2. Ném bóng
 - **Arcade:** 60 giây, đồng hồ chạy từ cú ném đầu; bóng đã rời tay trước mốc `0:00` vẫn bay hết quỹ đạo và được tính là
-  cú ném **Sát giờ!**. Hết giờ khi bóng còn trong tay thì còi kêu và chữ **Hết giờ!** hiện 0,9 giây rồi mới tới màn
-  kết quả. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→). Từ quả vào rổ đầu tiên của buổi tập, nút **Thử
+  cú ném **Sát giờ!**. Hết giờ thì còi kêu và đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") hiện chữ
+  **HẾT GIỜ!** (hơn kỷ lục thì có nhạc và pháo giấy như trận thắng) rồi mới tới màn kết quả. **Luyện tập:** không giờ, tự chọn 1 trong 6 vị trí (←/→). Từ quả vào rổ đầu tiên của buổi tập, nút **Thử
   Arcade 60 giây** hiện ngay dưới nút tạm dừng (góc phải trên, không che rổ hay bóng; cao 44 px khi chơi cảm ứng) và ở
   đó tới khi bấm hoặc rời buổi tập; bấm là vào ngay một lượt Arcade. Arcade không bao giờ hiện nút này. Bàn phím và tay
   cầm tới nút bằng ↑ hoặc Tab (có viền và ▸), Enter để vào, ↓ hoặc Tab để thôi; nút không bao giờ tự lấy focus và không
@@ -38,31 +38,42 @@
 - **6 vị trí đối xứng:** bắt đầu ở chính giữa 2 điểm → hai cánh 2 điểm → đỉnh 3 điểm → hai góc 3 điểm. Trong Arcade,
   camera chỉ lướt sang vị trí kế sau mỗi cú **vào rổ** (ném trượt giữ nguyên chỗ để chỉnh tay ngay).
 - **Góc nhìn ngôi thứ nhất** kiểu Basketball FRVR (không thấy nhân vật): bóng ở giữa đáy màn hình, nhấn rồi vuốt lên
-  phía rổ và thả (độ dài là lực, góc lệch là hướng). Vòng lực quanh bóng có vạch **vùng lực chuẩn** và đổi màu khi
-  trúng tầm, thêm dấu ✓ **Đủ lực** cạnh bóng (kèm tiếng `ding` nhẹ, vành rổ sáng nhẹ và đường chấm quỹ đạo 62% chặng bay trong Arcade / 100% trong Luyện
-  tập) hoặc cảnh báo cam đỏ khi kéo quá mạnh. Chuột phải hoặc Esc để hủy. Sân vẽ bằng code theo ảnh sân sau Tòa C.
+  phía rổ và thả (độ dài là lực, góc lệch là hướng). Đường chấm quỹ đạo hiện 62% chặng bay trong Arcade, 100% trong
+  Luyện tập; vòng lực quanh bóng báo cam đỏ khi kéo quá mạnh (kéo hết cỡ là trượt ở mọi vị trí). Chuột phải hoặc Esc để hủy; trên cảm ứng, kéo ngón về lại chỗ vừa chạm
+  (trong 24 px) rồi thả. Sân vẽ bằng code theo ảnh sân sau Tòa C.
 - **Cú ngắm bị hủy** (không ném, không tốn lượt, không chạy giờ) khi đổi góc, khi hệ thống hủy ngón đang ngắm (cuộc gọi,
   cử chỉ mép màn hình; hủy ngón khác thì vẫn ngắm), và khi chuyển cửa sổ hoặc tab. Chuyển cửa sổ hoặc tab còn mở màn tạm
   dừng: bóng đang bay thì dừng lại, quay về mới bay tiếp và chỉ tính một lần.
 - **Gợi ý cạnh bóng:** quả đầu mỗi lượt hiện bàn tay vuốt và chữ **Vuốt về phía rổ**, chạm là ẩn; chỉ chạm mà không vuốt
   thì hiện lại khoảng 3 giây.
-- **Vuốt dễ:** vuốt lệch hướng rổ dưới 8° vẫn ném thẳng (quá 8° thì góc tính từ mép vùng này, không bị giật). Giữ yên
+- **Nhấn sớm:** nhấn khi quả trước chưa xong thì chưa ngắm; giữ tay tới lúc có bóng mới là ngắm luôn từ chỗ đã nhấn, thả
+  trước lúc đó thì không ném gì.
+- **Vuốt dễ:** vuốt lệch hướng rổ dưới 5° vẫn ném thẳng (quá 5° thì góc tính từ mép vùng này, không bị giật). Giữ yên
   ngón tay rồi thả thì cú ném lấy vị trí 0,08 s trước khi nhấc tay, bỏ cú giật lúc nhấc; vuốt nhanh (đi hơn 12 px trong
   0,08 s cuối) thì lấy đúng chỗ thả.
-- **Vòng đích:** trong lúc kéo, một vòng nhỏ ở độ cao vành chỉ chỗ bóng sẽ rơi tới, xanh khi vào rổ. Luyện tập luôn có;
-  Arcade chỉ 3 cú ném khởi động đầu lượt.
+- **Báo trúng:** trong lúc kéo, một vòng nhỏ ở độ cao vành chỉ chỗ bóng sẽ rơi tới. Khi cú ném chắc chắn vào, vòng này và
+  vòng lực chuyển xanh, hiện ✓ **Đủ lực**, vành rổ sáng nhẹ và có tiếng `ding`. Luyện tập luôn có; Arcade chỉ 3 cú khởi
+  động đầu lượt, sau đó người chơi tự ước lực (vạch mức lực cú trước vẫn còn).
+- **Rổ di động (chỉ Arcade):** rổ đứng yên 20 giây đầu. Từ giây 20 rổ trượt ngang 18 px mỗi bên, chu kỳ 5 giây (chữ
+  **Rổ di động! +1**); từ giây 40 là 26 px, chu kỳ 4 giây (**Nhanh hơn!**), kèm tiếng còi. Mỗi quả vào khi rổ đang di
+  động được thêm 1 điểm. Bóng bay mất hơn một giây nên phải ném đón đầu, hoặc chờ rổ đổi chiều. Vị trí rổ chỉ phụ thuộc
+  đồng hồ lượt (`ShootoutParams.hoop_x`), nên ai chơi cũng gặp như nhau và server tính lại được.
 - **Chỉ dẫn sau cú trượt:** chữ dưới rổ nói cần sửa gì theo chỗ đã nhắm: **Mạnh quá**, **Nhẹ quá**, **Lệch trái**,
   **Lệch phải** (theo trục lệch nhiều hơn), hoặc **Suýt vào!** khi đã nhắm trong vành mà bóng bật ra, kèm tiếng "ồ" nhỏ
   của khán giả (cả khi bóng chạm vành rồi bật ra) để không nhìn cũng biết là trượt. Vòng lực giữ một
   vạch ở mức lực cú vừa ném (tới khi đổi vị trí) để chỉnh tương đối. Trượt cùng một kiểu hai lần liền ở cùng vị trí thì
   thay chữ đó bằng cách sửa, hiện cạnh bóng tới cú ném kế: **Kéo ngắn hơn / dài hơn vạch vừa rồi**, **Vuốt sang trái / phải
   một chút**. Suýt vào! không tính vì đã ngắm đúng.
-- **Hiệu ứng vào rổ:** bóng chậm lại 0,15 s khi lọt lưới (đồng hồ vẫn chạy), "+N" bay vào ô điểm và ô điểm nảy lên;
-  điện thoại rung nhẹ khi thả bóng và khi vào rổ (mạnh hơn khi Hoàn hảo; chỉ khi chơi cảm ứng). Chuỗi từ 3 thì bóng bốc
+- **Bóng đã ném:** khi biết kết quả, bóng cũ còn rơi tiếp 0,7 giây rồi mới biến mất, trong lúc bóng mới đã sẵn trên tay.
+- **Hiệu ứng vào rổ:** bóng chậm lại 0,15 s khi lọt lưới (đồng hồ vẫn chạy; không chậm khi rổ đang di động), "+N" bay vào ô điểm và ô điểm nảy lên;
+  điện thoại rung nhẹ khi thả bóng và khi vào rổ (mạnh hơn khi Hoàn hảo; chỉ khi chơi cảm ứng, tắt được ở Cài đặt →
+  Minigame → **Rung điện thoại**). Chuỗi từ 3 thì bóng bốc
   lửa. HUD: điểm và đồng hồ nằm trên tấm nền mực, chữ Be Vietnam Pro Bold có viền.
 - **Cảm giác ném & âm thanh:** `BallSim` tự tích phân bước cố định (không `RigidBody2D`), `ShotSolver` giải cú ném với
-  hỗ trợ ngắm mượt quanh rổ, vòng cung bổng, vành cuốn bóng rơi nhẹ khi chạm mép trong và ô vuông bảng rổ hỗ trợ pha
-  **Đập bảng!** (các tham số hỗ trợ chỉ bật trong `shootout.tres`; Đối kháng dùng `versus_ball.tres` với hỗ trợ = 0).
+  hỗ trợ ngắm mượt quanh rổ, vòng cung bổng, vành cuốn bóng rơi nhẹ khi chạm mép trong. Bảng rổ là khối đặc ở mọi mặt và
+  mép nên bóng không xuyên qua; chỉ ô vuông vẽ trên bảng hỗ trợ pha **Đập bảng!**.
+  Lưới hãm bóng để bóng rơi thẳng xuống (các tham số này chỉ bật trong `shootout.tres`; Đối kháng dùng
+  `versus_ball.tres` với hỗ trợ = 0).
   Tiếng lưới/chuông tăng dần cao độ theo chuỗi ghi điểm; chuỗi 3, 5 và 10 hiện **Nóng tay!** kèm pháo giấy và
   tiếng reo. Vào rổ thì lưới và tiếng lưới trước, chữ khen và "+N" sau 0,12 giây, **Nóng tay!** và tiếng reo sau 0,25
   giây. Bắt đầu ngắm là chữ khen ẩn đi, lửa nằm dưới vòng lực, nên không gì che đường ngắm; tắt tiếng vẫn đọc được.
@@ -70,16 +81,17 @@
   pháo giấy, không quay chậm, lửa đứng yên; chữ và điểm vẫn hiện.
 - **Tính điểm** (`ShootoutRules`): vào rổ được 2, hoặc 3 khi ở ngoài vạch; cộng thưởng xếp loại **Hoàn hảo** +2 (không
   chạm vành hay bảng, lọt trong 35 % bán kính vành quanh tâm) hoặc **Bóng sạch** +1 (không chạm vành hay bảng);
-  **Đập bảng** và **Chạm vành** không có thưởng. Chuỗi: từ quả vào thứ 2 liên tiếp cộng thêm (chuỗi − 1). Trượt thì mất chuỗi.
+  **Đập bảng** và **Chạm vành** không có thưởng. Rổ đang di động: +1. Chuỗi: từ quả vào thứ 2 liên tiếp cộng thêm (chuỗi − 1). Trượt thì mất chuỗi.
 - **Điểm trên server** (G6b): online, một lượt Arcade được mở trên server khi đứng ở sân, kết quả được kiểm rồi lưu
   (`basketball_shootout`). **Server tự tính điểm** (SEC-H2, `ShootoutRules.replay`): client ghi mỗi cú ném gồm thời điểm
   trên đồng hồ lượt, vị trí, lực và góc lệch (sau các chỉnh "vuốt dễ"); server ném lại từng cú bằng cùng lõi mô phỏng,
-  tự xếp loại (Hoàn hảo, Bóng sạch, Đập bảng, Chạm vành, trượt), cộng điểm 2/3, thưởng xếp loại và thưởng chuỗi, rồi lưu
+  tự xếp loại (Hoàn hảo, Bóng sạch, Đập bảng, Chạm vành, trượt), cộng điểm 2/3, thưởng xếp loại, thưởng rổ di động và thưởng chuỗi, rồi lưu
   điểm của mình (kèm băng đô và ĐRL theo điểm đó), không lấy con số client báo. Lượt bị từ chối khi không có cú ném nào,
   quá 51 cú (hai cú cách nhau ít nhất `min_throw_gap`, 1,19 s với `shootout.tres`), cú ném đến sớm hơn lúc bóng trước
   rơi xong + 0,2 s chờ bóng mới (+ lúc camera lướt sang vị trí mới), cú ném sau `0:00`, lực/góc/vị trí ngoài giới hạn,
   hoặc nhảy cóc vị trí. Lõi mô phỏng chạy bước cố định 60 Hz và chấm cú ném đúng ở bước bóng vào/trượt, nên không phụ
-  thuộc tốc độ khung hình. Nếu số của client khác số của server (hiếm: phép tính số thực ở trình duyệt và server lệch
+  thuộc tốc độ khung hình; thời gian chờ bóng mới tính từ lúc bóng trước xong, nên máy chậm (12 hình/giây) cũng không bị từ
+  chối lượt. Nếu số của client khác số của server (hiếm: phép tính số thực ở trình duyệt và server lệch
   bit cuối làm một quả chạm vành đổi kết quả), server vẫn lưu số của mình, màn kết quả hiện điểm đã lưu và server ghi log.
   Menu sân hiện kỷ lục, người dẫn đầu tuần và số người "Đang xem"; màn kết quả có BXH
   **Tuần này / Mọi lúc**. 20 quả vào trong một lượt mở khóa **băng đô**. Phản hồi của lượt trước đến muộn không đổi màn
@@ -90,6 +102,12 @@
   Ném bóng (kể cả thử thách Giáng sinh), dưới thanh Băng đô có một dòng tiến độ sau lượt này, ví dụ **"Thử thách: 4/5
   quả"**, hoặc **"Xong thử thách · 5/5 quả"** (chữ xanh) khi chính lượt này hoàn thành nó; thử thách đã xong từ trước
   thì không hiện. Offline không có hai dòng này.
+- **Cú ném hôm nay** (`DailyShot`): mỗi ngày một đề **10 quả**, giống nhau cho mọi người (tính từ số ngày theo giờ Việt
+  Nam, không cần server), mỗi vị trí ném đúng một quả, vào hay trượt đều sang quả kế, không có đồng hồ. Mỗi ngày một nét
+  riêng, lần lượt: **Gió nhẹ sang trái**, **Toàn ném xa**, **Gió nhẹ sang phải**, **Hai bên cánh** (tên hiện dưới ô "vào/đã ném").
+  Rổ đứng yên cả đề; báo trúng chỉ ở 3 quả đầu, như Arcade. Ngày có gió, đường chấm, vòng đích và dấu ✓ Đủ lực đã tính cả gió. Ném lại không giới hạn, lấy lượt tốt nhất; đề hôm qua vẫn chơi được.
+  Màn kết quả có 10 dấu vào/trượt và nút **Chép kết quả** (dòng chữ kèm link game). Chỉ lưu lượt tốt nhất **trên máy
+  này**: không gửi server, không BXH, không ĐRL, không tính vào thử thách ngày, không chuỗi ngày.
 - **Góc cần tập:** sau một lượt Arcade (cả online lẫn offline), dưới thẻ kết quả hiện góc kém nhất của lượt đó, ví dụ
   **"Góc phải 3 điểm: vào 1/4"**, kèm nút **Tập góc này** mở Luyện tập ngay tại góc ấy. Chỉ tính góc đã ném từ 3 cú và vào
   không quá một nửa; không có góc nào như vậy thì ẩn. Chơi lại vẫn là nút chính. Số liệu này chỉ ở máy người chơi,
@@ -105,7 +123,8 @@
 
 ## 4. Đối kháng
 Kiểu đấu: **Đấu NPC 1v1** (offline, 3 mức Dễ / Vừa / Khó) và **Đấu tại sân** hoặc **Chơi với bạn bè** khi online.
-Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách chơi → trận → Kết quả. Có thêm **Học chơi** (mục 4.5).
+Luồng: màn vào trận (chọn mức, nhớ mức lần trước; **Chơi ngay**, chơi với người, Học chơi, Thử 30 giây) → trận, hoặc Phòng
+chờ khi chơi với người → Kết quả. Trận đầu có từng câu nhắc ngắn trên sân. Có thêm **Học chơi** (mục 4.5).
 
 ### 4.1 Luật trận
 - 1v1 nhìn ngang, mỗi người tấn công rổ của đối thủ; Đỏ (ghế 0) tấn công rổ phải. Sàn từ x 20 tới 620, vành ở x 58 và
@@ -125,9 +144,9 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
 - **Bóng bật ra:** cú ném đã chạm vành hoặc bảng thì tranh được ngay và không tính là chặn. Chỉ khi bóng đang rơi trong
   lòng vành thì chưa ai được chạm.
 - Trận với NPC không tính Elo. Đấu tại sân giữa hai người thật tính Elo (mục 4.6). Rời trận tính thua.
-- Online, trận với NPC được lưu là `versus_npc`; thẻ kết quả nói "Đang lưu…", rồi "Máy chủ đã nhận kết quả" khi server
-  trả lời, hoặc "Chưa xác nhận lưu" sau 6 giây không có trả lời (trả lời đến muộn vẫn được tính); offline thì "Ngoại
-  tuyến · kết quả không lưu".
+- Online, trận với NPC được lưu là `versus_npc`. Màn kết quả nói trận đó mang về gì (kỷ lục, thử thách, ĐRL và mốc gần
+  nhất); chưa lưu được thì nói lý do kèm Thử lại (quá 6 giây không có trả lời: "Chưa xác nhận lưu", trả lời đến muộn vẫn
+  được tính); offline thì "Ngoại tuyến · kết quả không lưu".
 - Đòn của hai người trong cùng một tick được xét sau khi cả hai đã di chuyển, nên ghế 0 và ghế 1 như nhau.
 
 ### 4.2 Điều khiển
@@ -153,7 +172,8 @@ Luồng: Kiểu đấu → Độ khó (hoặc Phòng chờ khi online) → Cách
 **Cảm ứng** (`VersusTouchHud`, PD-068): bên trái mũi tên lên để **Nhảy**, phía trên hai mũi tên di chuyển. Bên phải có
 nút tròn lớn **Ném / Cướp**, đổi theo quyền giữ bóng. **Lướt** nằm chếch bên trái nút lớn. **Siêu** xám khi chưa đầy
 năng lượng và sáng vàng khi đã sẵn sàng. **Thủ** đổi thành **Giả ném** khi cầm bóng. Tạm dừng ở góc trái trên. Nút chỉ hiện khi máy dùng cảm ứng
-(`TouchSettings`), và ẩn khi tạm dừng, hết trận hoặc khi máy đang làm mẫu trong Học chơi. Màn **Cách chơi** (cả trước
+(`TouchSettings`), và ẩn khi tạm dừng hoặc hết trận. Khi máy đang làm mẫu trong Học chơi, các nút chơi ẩn còn nút
+Tạm dừng vẫn hiện. Màn **Cách chơi** (cả trước
 trận lẫn mở từ màn tạm dừng) chỉ hiện điều khiển của máy đang dùng, không có tab: máy tính thấy bảng phím, màn cảm
 ứng thấy sơ đồ nút; trang chỉ nói nút nào làm gì, không có dòng mẹo, và khung giấy cao vừa nội dung. Bóng đá và cầu lông
 dùng chung trang này.
@@ -337,6 +357,8 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   "Hiệp phụ" / "Cú cuối"); hai ô Siêu ném hai bên, ô của người chơi khi đầy ghi "SIÊU NÉM sẵn sàng · I"; thanh lực 28×5 trên thẻ tên;
   dải phím ở y 336–360, "Esc Tạm dừng" góc phải dưới. Đếm 3-2-1 trong lần giao bóng đầu, rồi "Bắt đầu!"; "Hiệp phụ!";
   "Hết giờ!". Bảng tỉ số cao 40 px (Figma 36) để vừa hai dòng chữ Uiters Pixel 16 px.
+- **Hết trận:** đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết trận") dưới chữ "Hết giờ!", "Sát nút!" khi hơn 1 điểm hoặc
+  có hiệp phụ; người xem thấy "HẾT TRẬN".
 - **Chữ nổi:** CHẶN!, CƯỚP!, ÚP RỔ!, SIÊU NÉM!, +2 / +3, HOÀN HẢO!, SÁT GIỜ!, HỤT!, CHẶN GHI ĐIỂM!, CHẶN ÚP RỔ!,
   CƯỚP TRÊN KHÔNG!, ĐÂM ĐỔ!, BẮT BÀI!, SIÊU ÚP!; màu nhạt hơn cho đòn hỏng: CƯỚP HỤT!, BỊ BẮT BÀI!. HOÀN HẢO! chỉ hiện cho cú ném của người chơi (người xem thấy cả hai bên).
 - **Âm thanh** (S1, PD-060; `VersusAudio`, `versus_sounds.tres`, 18 âm tự tổng hợp bằng `tools/audio/make_bb_sfx.py`):
@@ -346,7 +368,7 @@ của người chơi bằng `TutorBot` ngay trên `MatchSim`, không dùng file 
   khi đồng hồ về 0. Phát qua bus SFX/Music.
 - **Slow-motion** (chỉ offline): cú ném đang bay khi đồng hồ còn ≤ 90 tick và bên ném hòa hoặc kém tối đa bằng số điểm
   của cú ném: màn đấu bước sim 1 lần mỗi 3 khung hình. Phím bấm giữa hai bước vẫn được tính.
-- **Menu** (Figma v2): Kiểu đấu, Độ khó, Cách chơi, Tạm dừng, Kết quả (Bạn và đối thủ cạnh nhau, có Úp rổ và Siêu ném);
+- **Menu** (theo Figma v2, hai màn Kiểu đấu và Độ khó đã gộp thành một): Vào trận, Cách chơi, Tạm dừng, Kết quả (Bạn và đối thủ cạnh nhau, có Úp rổ và Siêu ném);
   nền là sân v02 dưới lớp mực 45 % (55 % ở Kết quả và Tạm dừng).
 
 ### 4.8 Kiến trúc và art
@@ -371,7 +393,7 @@ File `x5P1rmDvcDGn8Jp3A7Yxiz`, section "Đối kháng bóng rổ (11–19)". Fra
 |---|---|
 | 11 Chọn trò ở sân | 61:49 |
 | Ném bóng | 17:38, 59:146, frame 07b |
-| Menu Đối kháng v2 (Kiểu đấu, Độ khó, Cách chơi, Kết quả) | 109:152, 109:287, 109:522, 109:642 |
+| Menu Đối kháng v2 (Kiểu đấu, Độ khó nay gộp một màn, Cách chơi, Kết quả) | 109:152, 109:287, 109:522, 109:642 |
 | 14 Phòng chờ 1v1 | 62:58 |
 | 16 HUD màn đấu (bản cuối) | 112:173 |
 | 17 HUD cảm ứng | 112:294 (và 63:201) |

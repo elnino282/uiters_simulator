@@ -1,10 +1,10 @@
 class_name BallView
 extends Control
 ## The ball of Ném bóng (G6, drawn in code) seen through the ShotCamera: big at the bottom of the screen, smaller as it
-## flies away, with its shadow on the ground. While aiming: the swipe line from the ball, the power ring (it turns
-## green in the sweet spot, with a ✓ and "Đủ lực" beside the ball: never colour alone), a faint tick at the last throw's power, dots along the first `preview_fraction` of the
-## flight, getting smaller, and (when `show_target`) a landing ring where the throw meets the rim's height, green when
-## it goes in. In flight the ball spins and leaves a short trail; while the streak is hot it also burns with flickering
+## flies away, with its shadow on the ground. While aiming: the swipe line from the ball, the power ring with the band of
+## the right power, a faint tick at the last throw's power and dots along the first `preview_fraction` of the flight,
+## getting smaller. With the guide (`show_target`) also a landing ring where the throw meets the rim's height, and in the
+## sweet spot everything turns green with a ✓ and "Đủ lực" beside the ball (never colour alone). In flight the ball spins and leaves a short trail; while the streak is hot it also burns with flickering
 ## pixel flames (still ones when `reduced`), behind the ball and the aim so they cover neither. The court's front rim and net are drawn over the ball when it drops through.
 
 const INK := Color("222034")
@@ -40,8 +40,10 @@ var preview_fraction: float = 0.25
 var hot: bool = false
 ## Less motion (the settings' switch): the flames do not flicker.
 var reduced: bool = false
-## The landing ring shows while aiming (ShootoutRules.shows_landing_marker()).
+## The guide shows while aiming (ShootoutRules.shows_landing_marker()).
 var show_target: bool = false
+## Seconds on the round clock now, where the moving hoop is read from (ShootoutParams.hoop_x).
+var clock: float = 0.0
 ## The power (0 to 1) of the last throw from this spot, shown as a faint tick on the ring (below 0: none).
 var last_power: float = -1.0
 var _time: float = 0.0
@@ -51,6 +53,12 @@ var _spin: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
+
+
+## Shows `shown` from now on, without the trail of the ball before it.
+func follow(shown: BallSim) -> void:
+	ball = shown
+	_trail.clear()
 
 
 func ball_screen() -> Vector2:
@@ -120,15 +128,16 @@ func _draw() -> void:
 
 func _draw_aim(at: Vector2, radius: float) -> void:
 	var power := ShotSolver.power_of(swipe, params)
-	var ideal := ShotSolver.power_for_rim(ball.position, params)
-	var aim := camera.swipe_to_aim(ball.position, swipe)
-	var in_sweet := ShotSolver.is_in_sweet_spot(ball.position, aim.x, aim.y, params)
+	var hoop_x := params.hoop_x(clock)
+	var ideal := ShotSolver.power_for_rim(ball.position, params, hoop_x)
+	var aim := camera.swipe_to_aim(ball.position, swipe, hoop_x)
+	var in_sweet := show_target and ShotSolver.is_in_sweet_spot(ball.position, aim.x, aim.y, params, clock)
 	if power >= params.min_power:
-		var velocity := ShotSolver.aim(ball.position, aim.x, aim.y, params)
+		var velocity := ShotSolver.aim(ball.position, aim.x, aim.y, params, clock)
 		var dots := ShotSolver.predict(ball.position, velocity,
 				ShotSolver.flight_time(ball.position, velocity, params) * preview_fraction, params, 3)
 		if show_target:
-			_draw_landing(ShotSolver.target_of(ball.position, aim.x, aim.y, params), in_sweet)
+			_draw_landing(ShotSolver.landing_of(ball.position, aim.x, aim.y, params, clock), in_sweet)
 		var dot_core := (TRAIL_HOT if hot else RING_FULL) if in_sweet else LINE
 		for i in dots.size():
 			if not camera.is_visible(dots[i]):

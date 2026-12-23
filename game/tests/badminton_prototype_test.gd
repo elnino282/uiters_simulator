@@ -124,9 +124,11 @@ func _art_on_court() -> void:
 	check(court.athletes[0].racket.texture != null and court.athletes[0].racket.region_rect.size == Vector2(80, 80), "The athlete carries the racket sprite")
 	_advance(court, serve, BadmintonPlayer.Action.SWING)
 	check_eq([court.athletes[0].stance, court.athletes[0].frame], [&"serve", 1], "A serve is struck underhand")
-	check(court.shuttle_frame != 4 and court.shuttle_frame == BadmintonArt.direction(serve.velocity), "The shuttle flies cork first")
 	var hand := court.art.anchor(&"serve", "hand", 1)
 	check_eq(court.athletes[0].racket.position, hand - Vector2(40, 40), "The racket's grip is on the pose's hand")
+	for i in 14:
+		_advance(court, serve)
+	check(absf(wrapf(court._vane - serve.velocity.angle(), -PI, PI)) < 0.35, "Struck feathers first, the shuttle flips and settles cork first within a quarter of a second")
 	# [where the shuttle is from the chest, extra keys, jumping, the pose at contact, the stroke]
 	for case: Array in [[Vector2(4, -50), 0, false, &"over", &"drive"], [Vector2(30, 26), 0, false, &"under", &"lift"],
 			[Vector2(30, 26), BadmintonPlayer.Action.RIGHT, false, &"net", &"drop"], [Vector2(40, -30), 0, true, &"smash", &"jump_smash"]]:
@@ -136,6 +138,8 @@ func _art_on_court() -> void:
 		var reach := sim.hit_at - sim.players[0].feet - court.art.anchor(athlete.stance, "hand", athlete.frame)
 		check_eq(athlete.racket_frame, BadmintonArt.direction(reach), "At contact the %s racket points at the shuttle" % case[4])
 		check(court.flash_ticks > 0, "A %s sparks" % case[4])
+	_racket_reaches(court)
+	_smash_on_show(court)
 	# A slide: the pose, the save, the stamina bar going down and grey, the red flash when the breath is gone.
 	var save := BadmintonMatch.new()
 	save.players[0].feet = Vector2(150, BadmintonMatch.FLOOR)
@@ -186,6 +190,62 @@ func _art_on_court() -> void:
 	check(court.get_children().find(court.net_front) > court.get_children().find(court.shuttle_node), "The near half of the net is drawn over the shuttle")
 	court.queue_free()
 	await ticks(1)
+
+
+## Wherever around the player a stroke meets the shuttle, the racket drawn reaches it: a pose near it and, for the last
+## few pixels, a lunge.
+func _racket_reaches(court: BadmintonCourtView) -> void:
+	var worst := 0.0
+	var worst_at := ""
+	for jumping: bool in [false, true]:
+		for x in range(-20, 65, 12):
+			for y in range(-60, 31, 10):
+				var rel := Vector2(x, y)
+				if rel.length() < 34.0 or rel.length() > 66.0:
+					continue
+				var sim := _struck(court, rel, 0, jumping)
+				if not sim.players[0].hit:
+					continue
+				var athlete := court.athletes[0]
+				var hand := athlete.to_position + court.art.anchor(athlete.stance, "hand", athlete.frame)
+				var gap := sim.hit_at.distance_to(hand) - BadmintonAthlete.RACKET_LENGTH - BadmintonAthlete.STRINGS
+				if gap > worst:
+					worst = gap
+					worst_at = "%s %s jumping %s" % [rel, athlete.stance, jumping]
+	check(worst <= 10.0, "The racket on show reaches the shuttle it strikes (%.0f px short at most: %s)" % [worst, worst_at])
+
+
+## A smash: the view holds on the contact and then shows all of the flight, a little faster, without a leap; its speed is
+## told, feathers fly. With reduced motion it neither holds nor sheds feathers.
+func _smash_on_show(court: BadmintonCourtView) -> void:
+	for reduced: bool in [false, true]:
+		var sim := BadmintonMatch.new()
+		sim.players[0].feet = Vector2(150, BadmintonMatch.FLOOR)
+		sim.put_in_play(Vector2(400, 100), Vector2.ZERO, 1)
+		court.bind(sim, true, reduced)
+		for i in 12:
+			sim.put_in_play(Vector2(400, 100), Vector2.ZERO, 1)
+			_advance(court, sim, BadmintonPlayer.Action.JUMP if i == 0 else 0)
+		for i in 14:
+			sim.put_in_play(sim.players[0].chest() + Vector2(40, -30), Vector2.ZERO, 1)
+			_advance(court, sim, BadmintonPlayer.Action.SWING if i == 0 else 0)
+			if sim.players[0].hit:
+				break
+		check_eq(sim.last_shot, &"jump_smash", "A smash off a jump")
+		check(court.shown_shuttle.distance_to(sim.hit_at) <= sim.hit_speed / 60.0 + 1.0, "The contact is on show before the view holds")
+		check_eq(court.hold > 0, not reduced, "Hitstop, unless motion is reduced")
+		check_eq(court.feathers.size() > 0, not reduced, "Feathers too")
+		check(court.callout_note == "%d km/h" % roundi(sim.hit_speed * BadmintonParams.KMH_PER_PX), "Its speed is told (%s)" % court.callout_note)
+		var most := 0.0
+		var step := sim.hit_speed / 60.0
+		for i in 12:
+			var before := court._to
+			_advance(court, sim)
+			if sim.phase != Phase.RALLY:
+				break
+			most = maxf(most, court._to.distance_to(before))
+		check(most <= step * BadmintonCourtView.CATCH_UP + 1.0, "The shuttle is never seen to leap (%.0f px, %.0f a tick)" % [most, step])
+		check(sim.phase != Phase.RALLY or court._to.distance_to(sim.shuttle) < 1.0, "And the view catches up with the match")
 
 
 ## What the court tells the player: why a swing missed, that it is about to play a touch, where the shuttle comes down

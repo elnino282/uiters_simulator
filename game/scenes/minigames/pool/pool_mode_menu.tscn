@@ -6,6 +6,8 @@
 
 [node name="PoolModeMenu" instance=ExtResource("1_base")]
 script = ExtResource("3_menu")
+level_lines = Array[String](["Ngắm hay lệch, đường ngắm dài cho bạn", "Biết thử cú trước khi đánh, biết đánh an toàn", "Ngắm chuẩn, dùng xoáy, tính bi cái cho cú sau"])
+ai_path = "res://data/minigames/pool/ai_%s.tres"
 metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), pool copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -18,98 +20,22 @@ visible = false
 [node name="Heading" parent="TitleFrame"]
 text = "Bàn bida"
 
-[node name="Npc1v1Card" parent="."]
-offset_left = 98.0
-offset_top = 80.0
-offset_right = 314.0
-offset_bottom = 221.0
+[node name="ChipLabel" parent="Cards/Npc1v1Card/Rows/Head/Chip"]
+text = "8 bi"
 
-[node name="Title" parent="Npc1v1Card/Rows/Head"]
-size_flags_horizontal = 3
-theme_type_variation = &"UiSection"
-text = "Đấu máy 1v1"
+[node name="Line1" parent="Cards/Npc1v1Card/Rows"]
+text = "Ngắm hay lệch, đường ngắm dài cho bạn"
 
-[node name="Line1" parent="Npc1v1Card/Rows"]
-size_flags_vertical = 3
-text = "8 bi · 3 độ khó · Không tính Elo"
-vertical_alignment = 1
+[node name="Line1" parent="Cards/TutorialCard/Row"]
+text = "Ngắm · lực · xoáy · luật 8 bi"
 
-[node name="Spacer" parent="Npc1v1Card/Rows"]
-visible = false
-
-[node name="Friend1v1Card" parent="."]
-offset_left = 326.0
-offset_top = 80.0
-offset_right = 542.0
-offset_bottom = 221.0
-
-[node name="Title" parent="Friend1v1Card/Rows/Head"]
-size_flags_horizontal = 3
-theme_type_variation = &"UiSection"
-
-[node name="SoonLabel" parent="Friend1v1Card/Rows/Head/Friend1v1Soon"]
-text = "Trực tuyến"
-
-[node name="Line1" parent="Friend1v1Card/Rows"]
-size_flags_vertical = 3
-text = "Cùng bàn · Không tính Elo"
-vertical_alignment = 1
-
-[node name="Spacer" parent="Friend1v1Card/Rows"]
-visible = false
-
-[node name="TutorialCard" parent="."]
-offset_left = 326.0
-offset_top = 229.0
-offset_right = 542.0
-offset_bottom = 296.0
-
-[node name="Text" parent="TutorialCard/Row"]
-size_flags_vertical = 4
-
-[node name="Title" parent="TutorialCard/Row/Text"]
-theme_type_variation = &"UiSection"
-text = "Cách chơi"
-
-[node name="Line1" parent="TutorialCard/Row/Text"]
-text = "Ngắm · lực · xoáy"
-
-[node name="Tutorial" parent="TutorialCard/Row"]
-custom_minimum_size = Vector2(64, 33)
-text = "Xem"
-
-[node name="PracticeCard" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 98.0
-offset_top = 229.0
-offset_right = 314.0
-offset_bottom = 296.0
-theme_type_variation = &"OnlinePanel"
-
-[node name="Row" type="HBoxContainer" parent="PracticeCard"]
-layout_mode = 2
-theme_type_variation = &"UiHStackLoose"
-
-[node name="Text" type="VBoxContainer" parent="PracticeCard/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_type_variation = &"UiVStackTight"
-
-[node name="Title" type="Label" parent="PracticeCard/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"UiSection"
-text = "Luyện tập"
-
-[node name="Line1" type="Label" parent="PracticeCard/Row/Text"]
-layout_mode = 2
-theme_type_variation = &"OnlineMeta"
-text = "Một mình · đánh tự do"
-
-[node name="Practice" type="Button" parent="PracticeCard/Row"]
+[node name="Practice" type="Button" parent="Cards/TutorialCard/Row" index="1"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 33)
+custom_minimum_size = Vector2(110, 33)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"OnlineButton"
-text = "Chọn"
+text = "Luyện tập"
+
+[node name="Tutorial" parent="Cards/TutorialCard/Row"]
+text = "Cách chơi"

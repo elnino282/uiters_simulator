@@ -11,7 +11,8 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | VI | State of each area, the roadmap, latest test baseline, known issues, risks, owner items |
 | [GDD.md](GDD.md) | VI | Game design: vision, decisions, first quest, avatars, screen flow, technology |
 | [PLAYTEST.md](PLAYTEST.md) | VI | Playtest session plan, the two-player demo script, and the real-phone checks still open |
-| [COMMUNITY.md](COMMUNITY.md) | VI | Running the Discord community: weekly rhythm, patch notes, bug and idea forums, moderation, events, opening in stages |
+| [LANDSCAPE_PLAYTEST.md](LANDSCAPE_PLAYTEST.md) | EN | Walk-through of the campus lawns, tree rows and motorbike parking |
+| [COMMUNITY.md](COMMUNITY.md) | VI | Running the Discord community: what one person keeps up, patch notes, bug and idea forums, moderation, events, the checklist of what is still open on Discord, opening in stages |
 
 ## Engineering
 
@@ -52,6 +53,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [campus/APPEARANCE_EVIDENCE.md](campus/APPEARANCE_EVIDENCE.md) | EN | What the 2026 panoramas show per building and area, next to what the game draws |
 | `campus/uit_layout.json` | — | Researched UIT layout (legacy schematic, no runtime use), source of the two generated files below |
 | `campus/UIT_BLUEPRINT.png`, `campus/UIT_LANDMARKS.json` | — | Generated from `campus/uit_layout.json` by `tools/build_uit_campus.py` |
+| `campus/full_pixel/`, `campus/gate_frontage/` | — | Screenshots of the campus as the game draws it ([campus/FULL_CAMPUS_PIXEL.md](campus/FULL_CAMPUS_PIXEL.md)) |
 | [campus/audit/REPORT.md](campus/audit/REPORT.md) | EN | Campus map audit (Phase 2): captures, asset checks and the fixes made after it |
 
 ## Art
@@ -63,7 +65,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | [art/ASSET_PIPELINE.md](art/ASSET_PIPELINE.md) | EN | Folders, manifests, statuses, validation |
 | [art/PIXEL_ART_WORKFLOW.md](art/PIXEL_ART_WORKFLOW.md) | EN | Code-drawn art tooling |
 | `art/manifests/`, `art/ASSET_MANIFEST.json`, `art/asset_manifest.schema.json` | — | Art registry and its generated index |
-| `art/ui_font_test/`, `art/online_ui/` | — | Screenshots captured from the game: the UI gallery and font tests ([TESTING_STRATEGY.md](TESTING_STRATEGY.md) "UI gallery"), and early online HUD and interior captures |
+| `art/ui_font_test/`, `art/online_ui/` | — | Screenshots captured from the game: the UI gallery and font tests ([TESTING_STRATEGY.md](TESTING_STRATEGY.md) "UI gallery"), and online play: the HUD at the gate, Tòa A's door, counter, dialogue and card, and three connected players |
 
 ## Media
 

@@ -233,7 +233,7 @@ func advance() -> void:
 				reaction = &"celebrate"
 			elif sim.own_goal:
 				reaction = &"stun"
-		elif clash > 0:
+		elif clash > 0 or sim.players[i].off_balance():
 			reaction = &"stun"
 		athletes[i].present(sim.players[i], ticks, reaction, sim.ball)
 		if sim.players[i].charged and sim.players[i].swing == 26:

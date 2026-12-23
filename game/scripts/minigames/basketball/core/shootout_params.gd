@@ -6,6 +6,8 @@ extends Resource
 
 @export_group("Ball and gravity")
 @export var gravity: float = 640.0
+## Sideways push on a flying ball, along x (0: still air; only a windy Cú ném hôm nay has any, DailyShot).
+@export var wind: float = 0.0
 @export var ball_radius: float = 6.0
 ## Height of the ball in the player's hands at release.
 @export var release_z: float = 26.0
@@ -27,6 +29,18 @@ extends Resource
 @export_range(0.0, 1.0) var board_restitution: float = 0.55
 ## Share of bounce velocity blended toward the rim when a shot strikes the backboard target square (0 keeps raw bounce).
 @export_range(0.0, 1.0) var board_bank_assist: float = 0.0
+## The target square on the backboard, drawn and assisted alike: its half width, and its height above the rim (from, to).
+@export var bank_half_width: float = 12.0
+@export var bank_height := Vector2(4.0, 22.0)
+## The ball meets the whole backboard, edges and back included (off: only its front face, by the ball's centre, as the
+## versus match was tuned with).
+@export var board_solid: bool = false
+## Share of the sideways speed the net takes from a ball that scores, so it drops out of the net's bottom (0: none).
+@export_range(0.0, 1.0) var net_drag: float = 0.0
+## The moving hoop of an Arcade round, one stage each: (round clock it starts at, how far it slides to each side,
+## seconds there and back). Empty: the hoop stands still. A stage should last whole periods, so the next one starts
+## from the middle. See hoop_x().
+@export var hoop_stages: PackedVector3Array = PackedVector3Array()
 
 @export_group("Aim")
 ## Screen pixels of swipe (towards the hoop) for full power.
@@ -56,8 +70,8 @@ extends Resource
 ## Share of the flight (to the rim's height) the aim dots show: part of it in Arcade, all of it in Luyện tập.
 @export_range(0.0, 1.0) var preview_fraction: float = 0.25
 @export_range(0.0, 1.0) var practice_preview_fraction: float = 1.0
-## The landing ring (where the throw meets the rim's height) shows while aiming in Luyện tập, and in Arcade for this
-## many warm-up throws of each round.
+## The guide (the landing ring where the throw meets the rim's height, and the green, ✓ and bell of a throw that goes in)
+## shows while aiming in Luyện tập, and in Arcade for this many warm-up throws of each round.
 @export var warmup_marker_shots: int = 3
 
 @export_group("Grades")
@@ -66,6 +80,8 @@ extends Resource
 ## Extra points of a clean make (Bóng sạch) and of a Hoàn hảo, on top of 2 or 3 and the streak bonus.
 @export var swish_bonus: int = 1
 @export var perfect_bonus: int = 2
+## Extra points of a make thrown at the moving hoop.
+@export var moving_bonus: int = 0
 
 @export_group("Round")
 @export var duration: float = 60.0
@@ -112,6 +128,29 @@ extends Resource
 @export var near: float = 8.0
 ## Seconds the camera glides to the next spot.
 @export var camera_move_seconds: float = 0.3
+
+
+## How far the hoop has slid to the side at `clock` (seconds on the round clock). Plain arithmetic, no sine: the browser
+## and the server must get the same number (ShootoutRules.replay).
+func hoop_x(clock: float) -> float:
+	var reach := 0.0
+	for index in range(hoop_stages.size() - 1, -1, -1):
+		var stage := hoop_stages[index]
+		if clock < stage.x:
+			continue
+		var turns := (clock - stage.x) / stage.z
+		reach = lerpf(hoop_stages[index - 1].y if index > 0 else 0.0, stage.y, minf(turns, 1.0))
+		var part := turns - floorf(turns)
+		return reach * (16.0 * part * (0.5 - part) if part < 0.5 else -16.0 * (part - 0.5) * (1.0 - part))
+	return reach
+
+
+## The stage of hoop_stages running at `clock`, from 1; 0 while the hoop stands still.
+func hoop_stage(clock: float) -> int:
+	var stage := 0
+	while stage < hoop_stages.size() and clock >= hoop_stages[stage].x:
+		stage += 1
+	return stage
 
 
 func spot_point(index: int) -> Vector3:

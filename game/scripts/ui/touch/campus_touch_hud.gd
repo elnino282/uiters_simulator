@@ -30,7 +30,7 @@ func set_has_focus(has_focus: bool, action: StringName = &"interact", prompt: St
 		_interact.release_all()
 		_interact.action = next_action
 	var verb := prompt.get_slice(" ", 0)
-	_interact.label_text = verb if has_focus and verb in ["Nói", "Vào", "Chơi", "Ngồi", "Đọc", "Ra", "Lên", "Xuống", "Xem"] else "Tương tác"
+	_interact.label_text = verb if has_focus and verb in ["Nói", "Vào", "Chơi", "Ngồi", "Đọc", "Ra", "Lên", "Xuống", "Xem", "Chào"] else "Tương tác"
 
 
 func apply_safe_area(insets: Dictionary) -> void:

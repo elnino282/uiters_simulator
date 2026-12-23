@@ -4,7 +4,8 @@ extends RefCounted
 ## seat's input (PingpongInput). No node, no random number, no clock, so the computer can try a ball on a copy
 ## (copy_state_from) and a server could run the same match from the same inputs.
 ## SERVE: the ball waits over the server's half, following the server's paddle from side to side, until that
-## paddle swings through it. RALLY: the ball flies and PingpongRules reads what it does. POINT: the point is given,
+## paddle swings through it. RALLY: the ball flies and PingpongRules reads what it does; only the receiver's paddle
+## meets it, and only once it has bounced on the receiver's half (no volley at the net). POINT: the point is given,
 ## the ball goes where it goes, and after `point_pause_ticks` the next serve is set, or the match is FINISHED.
 
 signal point_scored(seat: int, reason: StringName)
@@ -17,7 +18,6 @@ const DOUBLE_BOUNCE := &"double_bounce"
 const OWN_HALF := &"own_half"
 const OUT := &"out"
 const WINNER := &"winner"
-const VOLLEY := &"volley"
 const TIMEOUT := &"timeout"
 const FORFEIT := &"forfeit"
 const STAT_KEYS: PackedStringArray = ["strokes", "winners", "errors", "best_rally"]
@@ -65,7 +65,11 @@ func step(input0: int, input1: int) -> void:
 			sim.step(paddles, server)
 			_read_events()
 		Phase.RALLY:
-			sim.step(paddles)
+			var able: Array[PingpongPaddle] = []
+			for paddle in paddles:
+				if rules.may_strike(paddle.seat):
+					able.append(paddle)
+			sim.step(able)
 			_read_events()
 		Phase.POINT:
 			sim.step([])
@@ -76,12 +80,22 @@ func step(input0: int, input1: int) -> void:
 			sim.step([])
 
 
-## Where the ball waits for the serve: over the server's half, beside the server's paddle.
-func serve_spot() -> Vector3:
-	var right := PingpongParams.right(server)
-	var x := clampf(paddles[server].position.dot(right), -params.serve_reach_x, params.serve_reach_x)
+## Where the ball waits for the serve: over the server's half, beside the server's paddle (at `paddle`).
+func serve_spot(paddle: Vector3 = paddles[server].position) -> Vector3:
+	var x := clampf(paddle.dot(PingpongParams.right(server)), -params.serve_reach_x, params.serve_reach_x)
 	var spot := params.seat_point(server, x, params.serve_depth)
 	return Vector3(spot.x, params.serve_height, spot.z)
+
+
+## Serves the waiting ball as a paddle moving at `swing` would, wherever the server's paddle is (the drill's feeder).
+func feed(swing: Vector3) -> void:
+	if phase != Phase.SERVE:
+		return
+	var out := sim.stroke(server, sim.position, Vector3.ZERO, Vector3.ZERO, swing, true)
+	sim.velocity = sim.snap_speed(out[0])
+	sim.spin = out[1]
+	phase = Phase.RALLY
+	rules.struck(server)
 
 
 ## Only online play has a serve clock.
@@ -90,9 +104,12 @@ func expire_serve() -> void:
 		_give_point(1 - server, TIMEOUT)
 
 
-## `seat` gives the match up.
+## `seat` gives the match up; one that the last point decided already ends by its score.
 func forfeit(seat: int) -> void:
 	if phase == Phase.FINISHED:
+		return
+	if is_decided():
+		_next_point()
 		return
 	winner = 1 - seat
 	phase = Phase.FINISHED
@@ -102,6 +119,11 @@ func forfeit(seat: int) -> void:
 
 func is_over() -> bool:
 	return phase == Phase.FINISHED
+
+
+## Whether the score ends the match (its last pause may still run).
+func is_decided() -> bool:
+	return params.decides(score[0], score[1]) or params.decides(score[1], score[0])
 
 
 ## The whole state, as plain values.
@@ -143,8 +165,7 @@ func _read_events() -> void:
 				if phase == Phase.SERVE:
 					phase = Phase.RALLY
 				stats[seat].strokes += 1
-				won = rules.struck(seat)
-				reason = VOLLEY
+				rules.struck(seat)
 			PingpongSim.Event.TABLE:
 				won = rules.bounced(seat)
 				reason = DOUBLE_BOUNCE if won == rules.striker else OWN_HALF

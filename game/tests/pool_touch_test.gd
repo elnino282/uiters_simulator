@@ -76,14 +76,12 @@ func _test_input_map() -> void:
 func _test_how_to() -> void:
 	var page := (load(HOW_TO_SCENE) as PackedScene).instantiate() as VersusHowTo
 	root.add_child(page)
-	page.setup(true)
 	page.set_touch_enabled(true)
 	await ticks(2)
 	check(page.android_enabled, "The pool controls page has touch controls")
 	check_eq(page.layout_kind, VersusHowTo.LayoutKind.POOL, "It draws the pool layout")
 	check((page.get_node("%AndroidColumns") as Control).visible and not (page.get_node("Panel/Rows/Columns") as Control).visible,
 			"A touch screen sees the touch rows, not the keys")
-	check((page.get_node("%Start") as Control).visible, "Đã hiểu, vào trận shows on touch")
 	check(page.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null, "The small diagram is there")
 	for row: String in ["Left/Move", "Left/Down", "Left/Pause", "Right/ThrowJump", "Right/StealDash", "Right/Super"]:
 		var label := page.get_node("%AndroidColumns").get_node(row) as Label
@@ -216,12 +214,15 @@ func _test_cancelled_touch() -> void:
 	# The Web build hears the browser's touchcancel before Godot reports a plain release.
 	await _touch(top, true, 3)
 	await _drag(top + Vector2(0.0, 120.0), 3)
-	screen.power_bar.call(&"_cancel_pointer", 3)
+	TouchInput.cancel_touch(9)
+	await ticks(1)
+	check(screen.power_bar.is_held(), "The browser cancelling another finger keeps the bar held")
+	TouchInput.cancel_touch(3)
+	await ticks(1)
+	check(not screen.power_bar.is_held(), "The browser cancelling the holding finger lets the bar go")
 	await _touch(top + Vector2(0.0, 120.0), false, 3)
 	await ticks(PoolScreen.STROKE_TICKS + 1)
 	check_eq(screen.game.shot_no, shots, "A touch the browser took away plays no shot either")
-	screen.power_bar.call(&"_cancel_pointer", 9)
-	check(not screen.power_bar.is_held(), "A cancel for a finger that holds nothing changes nothing")
 	# The aim: a cancelled finger leaves the cue where it was and frees the table for the next one.
 	var cue := _cue()
 	var aim := screen.aim
@@ -320,8 +321,28 @@ func _test_safe_area() -> void:
 			s.get_node("%TouchHud").get_node("%PauseBtn") as Control]:
 		check(safe_rect.encloses(control.get_global_rect()),
 				"PoolScreen %s stays inside safe-area (%s)" % [control.name, control.get_global_rect()])
+	var frame := s.table_view.frame_rect()
+	check(safe_rect.encloses(frame) and frame.position.y >= PoolScreen.HUD_STRIP + 6.0, "The table stays under the strip, inside the safe area (%s)" % frame)
+	for control: Control in [s.power_bar, s.spin_picker, s.hud.get_node("%Status") as Control]:
+		check(not frame.intersects(control.get_global_rect()), "The table stays clear of %s with insets" % control.name)
+	s.apply_safe_area({"left": 40.0, "top": 34.0, "right": 40.0, "bottom": 0.0})
+	frame = s.table_view.frame_rect()
+	check(frame.position.y >= PoolScreen.HUD_STRIP + 34.0 and not frame.intersects(s.power_bar.get_global_rect())
+			and not frame.intersects(s.spin_picker.get_global_rect()), "also with the notch of a phone (%s)" % frame)
+	var stands := s.table_view.position
+	s.set_physics_process(false)
+	s.feel.calm = false
+	s.feel.add_trauma(1.0, Vector2.RIGHT)
+	var moved := 0.0
+	for tick in 90:
+		await ticks(1)
+		moved = maxf(moved, s.table_view.position.distance_to(stands))
+	check(moved > 0.5 and s.table_view.position.is_equal_approx(stands), "A shake (%.1f px) puts it back where it was fitted" % moved)
+	s.set_physics_process(true)
 	s.apply_safe_area({"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0})
 	check_eq(s.power_bar.offset_left, 2.0, "PoolScreen zero safe-area restores PowerBar left offset")
+	check(s.table_view.position.is_equal_approx(Vector2(65.0, 46.0)) and s.table_view.scale.is_equal_approx(Vector2(1.1, 1.1)),
+			"and the table's place and size")
 	await _test_practice_and_mode_menu_touch(safe_rect)
 	var leaves := record(s.leave_requested)
 	s.show_gone()
@@ -343,14 +364,14 @@ func _test_practice_and_mode_menu_touch(safe_rect: Rect2) -> void:
 	_check_mode_cards(menu)
 	var practice_btn := menu.get_node("%Practice") as Control
 	check(practice_btn.size.y >= 44.0, "PoolModeMenu Practice button is at least 44 px tall on touch")
-	menu.set_online_enabled(true)
-	menu.enable_matches(false)
+	menu.set_online_enabled(true, 1, true)
 	await ticks(1)
 	_check_mode_cards(menu)
-	var matches := (menu.get_node("Matches") as Control).get_rect()
-	var row := (menu.get_node("PracticeCard") as Control).get_rect().merge((menu.get_node("TutorialCard") as Control).get_rect())
-	check(matches.position.x == row.position.x and matches.size.x == row.size.x and matches.position.y > row.end.y
-			and matches.size.y >= MIN_TOUCH and matches.end.y <= 360, "Online matches span both columns below the pool cards")
+	var matches := (menu.get_node("%Matches") as Control).get_global_rect()
+	var here := (menu.get_node("%Friend1v1") as Control).get_global_rect()
+	var row := (menu.get_node("Cards/Friend1v1Card") as Control).get_global_rect()
+	check(row.encloses(matches) and matches.position.x > here.end.x and matches.position.y == here.position.y
+			and matches.size.y >= 44.0, "Online actions fit side by side in the touch row")
 	menu.set_touch_enabled(false)
 	await ticks(1)
 	_check_mode_cards(menu)
@@ -384,15 +405,14 @@ func _test_practice_and_mode_menu_touch(safe_rect: Rect2) -> void:
 
 
 func _check_mode_cards(menu: PoolModeMenu) -> void:
-	var npc := (menu.get_node("Npc1v1Card") as Control).get_rect()
-	var friend := (menu.get_node("Friend1v1Card") as Control).get_rect()
-	var practice := (menu.get_node("PracticeCard") as Control).get_rect()
-	var tutorial := (menu.get_node("TutorialCard") as Control).get_rect()
-	check(npc.size == friend.size and npc.position.y == friend.position.y and npc.end.x < friend.position.x,
-			"Pool match cards share one row with equal sizes and a gap")
-	check(practice.size == tutorial.size and practice.position.y == tutorial.position.y and npc.end.y < practice.position.y,
-			"Practice and instructions share the next row")
-	check(practice.position.x == npc.position.x and tutorial.position.x == friend.position.x and practice.size.x == npc.size.x,
-			"Both pool rows align at both edges of each column")
-	var table := (menu.get_node("CourtBack") as PoolTableView).frame_rect()
-	check_eq(npc.merge(tutorial).get_center(), table.get_center(), "The pool cards are centered on the table")
+	var npc := (menu.get_node("Cards/Npc1v1Card") as Control).get_global_rect()
+	var friend := (menu.get_node("Cards/Friend1v1Card") as Control).get_global_rect()
+	var guide := (menu.get_node("Cards/TutorialCard") as Control).get_global_rect()
+	check(npc.position.x == friend.position.x and npc.size.x == friend.size.x and npc.end.y < friend.position.y,
+			"The computer and online rows align with a gap")
+	check(guide.position.x == npc.position.x and guide.size.x == npc.size.x and guide.position.y > friend.end.y
+			and guide.get_center().x == 320.0 and guide.end.y <= 360.0, "The practice row is centered below both match rows")
+	var practice := (menu.get_node("%Practice") as Control).get_global_rect()
+	var read := (menu.get_node("%Tutorial") as Control).get_global_rect()
+	check(practice.size == read.size and practice.position.y == read.position.y and practice.end.x < read.position.x,
+			"Practice and instructions have equal, separate targets")

@@ -12,6 +12,9 @@ extends RefCounted
 ## Abuse (SEC-H1, SEC-M6): a text longer than RECEIVED_MAX is refused before any cleaning, and the rate is looked at
 ## before the cleaning too (spent only by an accepted message). The rate belongs to the account, not the connection or
 ## the room: leaving, joining again or connecting again gives no new allowance.
+## Greetings (PX-27): a room line that says ChatRules.greeting_to(a member's name) greets that member. It is a line like
+## any other (rate, mute, filter, block); the first one of the day (Vietnam time) from one account to another is
+## remembered, in memory only, and told to the member greeted (`greeted`). Nothing is remembered across a block.
 
 ## How many of an account's taken messages are remembered, and for how long (seconds), to recognise one sent again.
 const SENT_KEPT := 20
@@ -36,6 +39,13 @@ var account_of: Callable = func(peer: int) -> int: return peer
 var _sent: Dictionary[int, Array] = {}
 ## Room code → its latest lines, [{at, name, text}] (at most ModerationRules.CONTEXT_LINES).
 var _history: Dictionary[String, Array] = {}
+## The display name of a peer. NetServer sets it.
+var name_of: Callable = func(_peer: int) -> String: return ""
+## Called with (peer, member) for the first greeting of the day between their accounts. NetServer sets it.
+var greeted: Callable = func(_peer: int, _member: int) -> void: pass
+## Who greeted whom on day _greeting_day: Vector2i(from account, to account).
+var _greetings: Dictionary[Vector2i, bool] = {}
+var _greeting_day: int = 0
 
 
 func _init(chat_lobby: NetLobby, blocked_words: PackedStringArray) -> void:
@@ -73,7 +83,36 @@ func submit(code: String, members: Array[int], peer_id: int, display_name: Strin
 	for member in members:
 		if member == peer_id or not blocked.call(peer_id, member):
 			room.deliver_chat(member, peer_id, display_name, shown, id if member == peer_id else 0)
+	for member in members:
+		if member != peer_id and cleaned == ChatRules.greeting_to(name_of.call(member)):
+			_greet(peer_id, member)
 	return reason
+
+
+## Where today's greeting between two peers stands, as `peer_id` sees it.
+func greeting(peer_id: int, other: int) -> ChatRules.Greeting:
+	if bool(blocked.call(peer_id, other)):
+		return ChatRules.Greeting.CLOSED
+	_start_greeting_day()
+	var pair := Vector2i(account_of.call(peer_id), account_of.call(other))
+	var said := _greetings.has(pair)
+	if _greetings.has(Vector2i(pair.y, pair.x)):
+		return ChatRules.Greeting.MET if said else ChatRules.Greeting.HEARD
+	return ChatRules.Greeting.SAID if said else ChatRules.Greeting.OPEN
+
+
+func _greet(peer_id: int, member: int) -> void:
+	if greeting(peer_id, member) in [ChatRules.Greeting.OPEN, ChatRules.Greeting.HEARD]:
+		_greetings[Vector2i(account_of.call(peer_id), account_of.call(member))] = true
+		greeted.call(peer_id, member)
+
+
+## Yesterday's greetings are forgotten.
+func _start_greeting_day() -> void:
+	var today := DailyRules.day_of(int(clock.call()))
+	if today != _greeting_day:
+		_greeting_day = today
+		_greetings.clear()
 
 
 ## Checks a private message from `peer_id` like a room message (cleaning, length, mute, rate, filter): {text} to send

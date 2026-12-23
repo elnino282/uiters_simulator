@@ -9,12 +9,14 @@ extends RefCounted
 ## ready. `breaker` says which seat breaks (ServerPoolMatches alternates it between two players' games).
 ## Match: a client only says what it means to do (PoolWire: where the cue points, where the cue ball in hand goes, the
 ## shot). The server takes a command once, only from the seat whose turn it is and only for the shot being played,
-## and PoolMatch checks the rest. Every third tick while the balls run, and every sixth otherwise, each player gets a
-## snapshot with the number of its last command taken; every event of the match goes out with its tick.
+## and PoolMatch checks the rest. Every third tick while the balls run, every sixth otherwise, and at once when a shot
+## is played, each player gets a snapshot with the number of its last command taken; every event of the match goes out
+## with its tick.
 ## A player who presses Rời trận has lost. One whose connection ends keeps its seat for `params.hold_ticks`: the
 ## shot clock stands still while it is that seat's turn, the balls of a shot played run on and are judged, and the
-## account's next connection gets the seat back (rejoin) with the whole table. Not back in time, it has lost; with
-## both away when that time is up nobody has, and the match is cancelled unsaved.
+## account's next connection gets the seat back (rejoin) with the whole table. Not back in time, it has lost, as soon
+## as the other is there to win; when both have used up their time nobody has, and the match is cancelled unsaved. All the absences of a seat together
+## may take `params.hold_total_ticks`, so dropping out again and again buys no endless time to think.
 
 ## The match is over: {mode, court, room, score, winner, ticks, forfeit, ending, groups, players: [{account_id,
 ## peer_id, seat, left}], stats: [seat 0's counts, seat 1's]}.
@@ -36,7 +38,8 @@ var phase: Phase = Phase.LOBBY
 var game: PoolMatch
 ## Seat → {account_id, peer_id, name, look, ready} or null. `look` is the account's avatar_json.
 var slots: Array = [null, null]
-## Seat → {left: it gave the game up, away: ticks its player has been gone (-1: here), seq: its last command taken}.
+## Seat → {left: it gave the game up, away: ticks its player has been gone (-1: here), gone: ticks of all its absences
+## before this one, seq: its last command taken}.
 var seats: Array[Dictionary] = []
 var send: Callable
 ## Decides the rack.
@@ -140,7 +143,7 @@ func start(peer_id: int) -> bool:
 	game.event.connect(_on_event)
 	seats.clear()
 	for seat in slots.size():
-		seats.append({"left": false, "away": -1, "seq": 0})
+		seats.append({"left": false, "away": -1, "gone": 0, "seq": 0})
 	for peer in people():
 		send.call(peer, &"started", [_info(seat_of(peer), false), game.snapshot()])
 	return true
@@ -170,7 +173,9 @@ func input(peer_id: int, packed: PackedInt32Array) -> void:
 			PoolWire.Kind.PLACE:
 				game.place_cue(seat, PoolWire.point_of(Vector2i(packed[at + 3], packed[at + 4])))
 			PoolWire.Kind.SHOOT:
-				game.shoot(seat, PoolShot.from_numbers(packed[at + 3], packed[at + 4], packed[at + 5], packed[at + 6]))
+				if game.shoot(seat, PoolShot.from_numbers(packed[at + 3], packed[at + 4], packed[at + 5], packed[at + 6])):
+					# The struck table, before its first tick: both clients run the whole shot from here.
+					_send_snapshots()
 
 
 ## One server tick.
@@ -181,8 +186,12 @@ func tick() -> void:
 		if int(seats[seat].away) < 0:
 			continue
 		seats[seat].away = int(seats[seat].away) + 1
-		if int(seats[seat].away) > params.hold_ticks:
+		if int(seats[seat].away) > _hold_of(seat):
 			if int(seats[1 - seat].away) >= 0:
+				# The other is away too. It still has its own time to come back and win: a player who is losing cannot
+				# void the match by leaving while the other's connection is down.
+				if int(seats[1 - seat].away) <= _hold_of(1 - seat):
+					continue
 				phase = Phase.ENDED
 				cancelled.emit()
 				return
@@ -223,7 +232,7 @@ func peer_left(peer_id: int) -> void:
 		return
 	slots[seat].peer_id = 0
 	seats[seat].away = 0
-	_tell(&"away", seat)
+	_on_event(&"away", seat, ceili(_hold_of(seat) / 60.0))
 
 
 ## The account is back on a new connection: it sits where it sat, and gets the table as it is. False when it holds
@@ -235,11 +244,21 @@ func rejoin(peer_id: int, account_id: int) -> bool:
 		# A seat whose old connection the server has not seen end yet is taken over too: the account is the same.
 		if int(slots[seat].account_id) == account_id and int(slots[seat].peer_id) != peer_id:
 			slots[seat].peer_id = peer_id
+			seats[seat].gone = int(seats[seat].gone) + maxi(int(seats[seat].away), 0)
 			seats[seat].away = -1
 			send.call(peer_id, &"started", [_info(seat, true), game.snapshot()])
-			_tell(&"back", seat)
+			_on_event(&"back", seat, 0)
+			if int(seats[1 - seat].away) >= 0:
+				# It has not heard that the other is away: that happened while it was away itself.
+				var left := maxi(_hold_of(1 - seat) - int(seats[1 - seat].away), 0)
+				send.call(peer_id, &"event", [game.ticks, &"away", 1 - seat, ceili(left / 60.0)])
 			return true
 	return false
+
+
+## Ticks the absence of `seat` that runs now (or would begin now) may last.
+func _hold_of(seat: int) -> int:
+	return mini(params.hold_ticks, maxi(params.hold_total_ticks - int(seats[seat].gone), 0))
 
 
 func names() -> PackedStringArray:
@@ -256,14 +275,10 @@ func _info(seat: int, resumed: bool) -> Dictionary:
 			"seq": int(seats[seat].seq), "resumed": resumed}
 
 
+## The match's events, and two of the seats: `away` (seat, the seconds it is held for) and `back` (seat, 0).
 func _on_event(kind: StringName, a: int, b: int) -> void:
 	for peer in people():
 		send.call(peer, &"event", [game.ticks, kind, a, b])
-
-
-## Something of the seats, not of the table: `seat`'s player is away, or back.
-func _tell(kind: StringName, seat: int) -> void:
-	_on_event(kind, seat, 0)
 
 
 func _send_lobby() -> void:

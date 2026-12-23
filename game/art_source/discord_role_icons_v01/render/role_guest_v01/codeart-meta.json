@@ -1,0 +1,122 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "5a7fbc7954232a1e6bb74781c3fa9863091fd6d815c317d1ef5aafcbbb62ec2e",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "S": "#e3e9ef",
+      "k": "#222034",
+      "s": "#aab5c1",
+      "t": "#6d7a88"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/role_guest_v01.png",
+      "sha256": "50ed3363236e9b584b2271dd1fbe5074cbd8905e2dbc0f29b3d09ec733bf6a07",
+      "bytes": 379
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec.",
+      "Outline continuity and L-corners: the spec has no outline, so they were not measured."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "skipped",
+        "value": null,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/role_guest_v01.pixelspec.json",
+        "sha256": "5a7fbc7954232a1e6bb74781c3fa9863091fd6d815c317d1ef5aafcbbb62ec2e",
+        "bytes": 1594
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/role_guest_v01.png",
+        "sha256": "50ed3363236e9b584b2271dd1fbe5074cbd8905e2dbc0f29b3d09ec733bf6a07",
+        "bytes": 379
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.5.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/role_guest_v01.png",
+        "variant": "base",
+        "frame": "role_guest_v01",
+        "visible": 676,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 4,
+        "orphans": 22,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          3,
+          0,
+          29,
+          32
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "role_guest_v01",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      32,
+      32
+    ],
+    "anchor_px": null,
+    "outline": "none",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/role_guest_v01.png"
+      }
+    ]
+  }
+}

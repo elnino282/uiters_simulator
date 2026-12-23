@@ -31,6 +31,8 @@ const BOARD_WAIT := 0.2
 const FAVOURITES_SECTION := "piano"
 const FAVOURITES_KEY := "favourites"
 const CLAP_FORMAT := "%s vỗ tay cho bạn"
+## Why a play that does not count is not saved (the server refuses it too); the percent is the floor.
+const NOT_COUNTED_FORMAT := "Không tính: dưới %d%% chính xác"
 const MENU := preload("res://scenes/minigames/piano/piano_menu.tscn")
 const SCREEN := preload("res://scenes/minigames/piano/piano_screen.tscn")
 const RESULT := preload("res://scenes/minigames/piano/piano_result.tscn")
@@ -73,6 +75,8 @@ var _key: String = ""
 var _best_letter: String = ""
 ## Who clapped for the play on the result.
 var _claps: PackedStringArray = []
+## What the play just ended brought, for its result.
+var report := GameReport.new(PianoRules.GAME_ID)
 
 
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
@@ -88,6 +92,7 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 ## Sends plays to the server through `net` and fills records and leaderboards from it.
 func bind_net(net: NetClient) -> void:
 	_net = net
+	report.bind_net(net)
 	net.round_result.connect(_on_round_result)
 	net.board_received.connect(_on_board)
 	net.piano_clap_received.connect(_on_clap)
@@ -280,6 +285,7 @@ func _play(run: PianoRun) -> void:
 		game.note_played.connect(_net.send_piano_note)
 	if run.is_ranked():
 		_key = PianoChart.board_key(run.chart.song_id, run.difficulty)
+		report.begin()
 		if is_online():
 			game.note_played.connect(_net.send_piano_note)
 			game.session_changed.connect(_net.send_piano_session.bind(_key))
@@ -304,6 +310,7 @@ func _show_practice_end(result: Dictionary, run: PianoRun) -> void:
 		again = _ask_duet.bind(run.chart.song_id, run.difficulty)
 	var end := PRACTICE_END.instantiate() as PianoPracticeEnd
 	_swap(end)
+	end.set_touch_enabled(TouchSettings.is_enabled(settings))
 	end.show_result(result)
 	end.focus_default()
 	end.again_requested.connect(again)
@@ -368,7 +375,9 @@ func _show_result(summary: Dictionary) -> void:
 	var difficulty := StringName(str(summary.difficulty))
 	var new_record := false
 	# A play that does not count (MG-piano-01) keeps no record or letter here either; online the server refuses it.
-	if PianoRules.counts(float(summary.accuracy), PianoScreen.PARAMS):
+	var counts := PianoRules.counts(float(summary.accuracy), PianoScreen.PARAMS)
+	report.send(summary, "" if counts else NOT_COUNTED_FORMAT % roundi(PianoScreen.PARAMS.min_counted_accuracy * 100.0))
+	if counts:
 		if not is_online():
 			new_record = int(summary.score) > best_scores.get(_key, 0)
 			best_scores[_key] = maxi(best_scores.get(_key, 0), int(summary.score))
@@ -382,6 +391,7 @@ func _show_result(summary: Dictionary) -> void:
 	result.set_touch_enabled(TouchSettings.is_enabled(settings))
 	result.show_summary(chart.title, PianoScreen.DIFFICULTY_NAMES[difficulty], summary, new_record,
 			has_item.call(PianoRules.HEADPHONES_ITEM), is_online())
+	result.follow(report)
 	if player_look.is_valid():
 		result.show_player(player_look.call())
 	result.show_practise(worst)
@@ -390,8 +400,6 @@ func _show_result(summary: Dictionary) -> void:
 	result.replay_requested.connect(_start.bind(chart.song_id, difficulty))
 	result.songs_requested.connect(_show_menu)
 	result.leave_requested.connect(close)
-	if is_online():
-		_net.finish_round(PianoRules.GAME_ID, summary)
 
 
 func _load_favourites() -> void:
@@ -427,7 +435,7 @@ func _on_round_result(answer: Dictionary) -> void:
 	var items: Array[StringName] = []
 	for item_id: Variant in answer.get("items", []):
 		items.append(StringName(str(item_id)))
-	if screen is PianoResult:
+	if is_same(answer, report.answer) and screen is PianoResult:  # an earlier play's is not shown
 		(screen as PianoResult).show_saved(answer)
 		_net.request_board(PianoRules.GAME_ID, place_id, _key)
 	if not items.is_empty():

@@ -17,8 +17,9 @@ const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATI
 ## Once the match is decided the court moves at half speed for this many frames. Never before: the keys must always
 ## answer at the same pace.
 const SLOW_FRAMES := 40
-## Ticks the court stays on show after the last point before the result.
-const FINISH_TICKS := 80
+## Ticks the court stays on show after the last point before the result: on the campus the end's sequence
+## (GameFeel.hold_frames()).
+const FINISH_TICKS := 84
 
 @onready var court: BadmintonCourtView = $Court
 @onready var rival: OptionButton = %Rival

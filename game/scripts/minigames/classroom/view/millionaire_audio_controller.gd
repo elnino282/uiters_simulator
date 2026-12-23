@@ -9,16 +9,17 @@ extends Node
 ## - A snapshot that repeats the last one (a resend, a reconnect) changes nothing; the first snapshot of a screen
 ##   starts the bed of a turn already running but plays no sting.
 ## The campus music is not touched here: while in_turn() the shell reports a scored match and CampusAudio fades it out.
-## The files are synthesised by tools/audio/make_cl_music.py.
+## The files are synthesised by tools/audio/make_cl_music.py: the beds are Ogg Vorbis, which is smaller to download, and
+## the stings are WAV, which answers at once.
 
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
 const BEDS: Dictionary[StringName, AudioStream] = {
-	&"bed_1": preload("res://assets/audio/classroom/hotseat/bed_1.wav"),
-	&"bed_2": preload("res://assets/audio/classroom/hotseat/bed_2.wav"),
-	&"bed_3": preload("res://assets/audio/classroom/hotseat/bed_3.wav"),
-	&"bed_4": preload("res://assets/audio/classroom/hotseat/bed_4.wav"),
-	&"bed_help": preload("res://assets/audio/classroom/hotseat/bed_help.wav"),
+	&"bed_1": preload("res://assets/audio/classroom/hotseat/bed_1.ogg"),
+	&"bed_2": preload("res://assets/audio/classroom/hotseat/bed_2.ogg"),
+	&"bed_3": preload("res://assets/audio/classroom/hotseat/bed_3.ogg"),
+	&"bed_4": preload("res://assets/audio/classroom/hotseat/bed_4.ogg"),
+	&"bed_help": preload("res://assets/audio/classroom/hotseat/bed_help.ogg"),
 }
 const STINGS: Dictionary[StringName, AudioStream] = {
 	&"intro": preload("res://assets/audio/classroom/hotseat/intro.wav"),

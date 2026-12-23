@@ -32,6 +32,8 @@ var _queue: Array[Dictionary] = []
 ## The items of the reward on show (for Mặc ngay).
 var _shown_items: Array[ItemDefinition] = []
 var _guard: SceneTreeTimer
+var _touch_enabled: bool = false
+var _wardrobe: Button
 var _wear: Button
 var _title: Label
 var _badge: TextureRect
@@ -92,14 +94,14 @@ func _ready() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override(&"separation", 8)
 	rows.add_child(buttons)
-	var wardrobe := Button.new()
-	wardrobe.name = "OpenWardrobe"
-	wardrobe.text = "Mở Tủ đồ"
-	wardrobe.pressed.connect(func() -> void:
+	_wardrobe = Button.new()
+	_wardrobe.name = "OpenWardrobe"
+	_wardrobe.text = "Mở Tủ đồ"
+	_wardrobe.pressed.connect(func() -> void:
 		_queue.clear()
 		_close()
 		wardrobe_requested.emit())
-	buttons.add_child(wardrobe)
+	buttons.add_child(_wardrobe)
 	_wear = Button.new()
 	_wear.name = "WearNow"
 	_wear.text = WEAR_TEXT
@@ -113,6 +115,17 @@ func _ready() -> void:
 	_ok.theme_type_variation = &"OnlinePrimary"
 	_ok.pressed.connect(_next)
 	buttons.add_child(_ok)
+	set_touch_enabled(_touch_enabled)
+
+
+## The three buttons are a finger's target (at least 44x44) on touch; "Nhận" alone is narrower than that.
+func set_touch_enabled(on: bool) -> void:
+	_touch_enabled = on
+	if _ok == null:
+		return  # Before _ready: applied there.
+	for button: Button in [_wardrobe, _wear, _ok]:
+		TouchUi.apply_min_height(button, on)
+		button.custom_minimum_size.x = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT if on else 0.0
 
 
 ## E is always Nhận. Enter and Space press the focused button (A11Y-05: ← then Enter opens the wardrobe); they are Nhận
@@ -227,7 +240,7 @@ func _tile(item: ItemDefinition) -> Control:
 	var line := Label.new()
 	line.text = item.description
 	# Small, in the body colour: an explanation, not a short label (A11Y-03).
-	line.theme_type_variation = &"UiTiny"
+	line.theme_type_variation = &"UiSmall"
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tile.add_child(line)

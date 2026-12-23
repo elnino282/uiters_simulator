@@ -5,7 +5,7 @@ extends RefCounted
 ## request by name (the friends channel of G10). Only in a room, while exploring. Safety (PD-084): Ẩn tin hides
 ## the member's chat here (ChatWiring); Chặn and Báo cáo go to the server, and hide the member's chat at once too.
 ## A speaker's name in the chat opens the same card (PD-097), and the card of a friend offers Nhắn riêng;
-## the Bạn bè tab's Rủ gặp opens it at the places to meet (PD-098).
+## the Bạn bè tab's Rủ gặp opens it at the places to meet (PD-098). Chào goes to the GreetWiring (PX-27).
 
 ## The card's Nhắn riêng: the shell opens the chat to that friend.
 signal whisper_requested(account_id: int, display_name: String)
@@ -21,6 +21,8 @@ var _picker: PlayerPicker
 var _card: MiniCard
 var _toast: Toast
 var _near := Vector2.ZERO
+## The member whose card was asked for and has not come (0: none): the GreetWiring asks for profiles too.
+var _wanted: int = 0
 ## The member whose card opens at the places to meet (0: none).
 var _meet_peer: int = 0
 var _chat: ChatWiring
@@ -28,7 +30,7 @@ var _chat: ChatWiring
 var friend_account: Callable = func(_peer: int) -> int: return 0
 
 
-func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, chat: ChatWiring = null) -> void:
+func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, chat: ChatWiring = null, greet: GreetWiring = null) -> void:
 	_chat = chat
 	_net = net
 	_picker = picker
@@ -36,10 +38,18 @@ func _init(net: NetClient, picker: PlayerPicker, card: MiniCard, toast: Toast, c
 	_toast = toast
 	picker.picked.connect(func(peer_id: int, near: Vector2) -> void:
 		_near = near
+		_wanted = peer_id
 		net.request_profile(peer_id))
 	picker.released.connect(card.hide)
+	card.dismissed.connect(picker.hold)
+	if greet != null:
+		card.greet_requested.connect(greet.greet)
+		greet.changed.connect(func(peer_id: int, greeting: ChatRules.Greeting) -> void:
+			if card.visible and card.peer() == peer_id:
+				card.show_greeting(greeting))
 	net.profile_received.connect(func(profile: Dictionary) -> void:
-		if int(profile.get("peer", 0)) == _picker.current:
+		if int(profile.get("peer", 0)) == _picker.current and _wanted == _picker.current:
+			_wanted = 0
 			var shown := profile.duplicate()
 			shown["hidden"] = _chat != null and _chat.is_hidden(int(profile.get("peer", 0)))
 			_card.show_profile(shown, _near)

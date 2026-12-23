@@ -323,26 +323,8 @@ size_flags_horizontal = 3
 text = "Siêu ném"
 autowrap_mode = 3
 
-[node name="Spacer" type="Control" parent="Panel/Rows"]
-custom_minimum_size = Vector2(0, 4)
+[node name="Rules" type="Label" parent="Panel/Rows"]
 layout_mode = 2
-mouse_filter = 2
-
-[node name="Actions" type="HBoxContainer" parent="Panel/Rows"]
-layout_mode = 2
-theme_type_variation = &"UiHStackTight"
-
-[node name="Tutorial" type="Button" parent="Panel/Rows/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 33)
-layout_mode = 2
-theme_type_variation = &"OnlineButton"
-text = "Học chơi"
-
-[node name="Start" type="Button" parent="Panel/Rows/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"OnlinePrimary"
-text = "Đã hiểu, vào trận"
+theme_type_variation = &"OnlineMeta"
+text = "Trận 60 giây, hòa thì hiệp phụ 15 giây · 2 điểm trong vạch, 3 điểm ngoài vạch, úp rổ 2 · Đầy năng lượng: Siêu ném"
+autowrap_mode = 3

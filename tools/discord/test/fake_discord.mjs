@@ -1,5 +1,5 @@
 // An in-memory Discord guild with the REST shape setup.mjs uses (get/post/put/patch). Records every call. A message can
-// be edited by its author only, as on Discord.
+// be edited by its author only, and a list holds the last 50 messages, as on Discord.
 import { invitePermissions, P } from '../lib/permissions.mjs';
 
 export const GUILD = '100000000000000001';
@@ -81,10 +81,14 @@ export class FakeDiscord {
 		if (route === `/guilds/${GUILD}/auto-moderation/rules`) return section('automod', this.automod);
 		if (route === `/guilds/${GUILD}/webhooks`) return section('webhooks', this.webhooks);
 		if (route === `/guilds/${GUILD}/scheduled-events`) return section('events', this.events);
-		const match = route.match(/^\/channels\/(\d+)\/messages$/);
+		const match = route.match(/^\/channels\/(\d+)\/messages(?:\/(\d+))?$/);
 		if (match) {
 			if (this.unreadable.has(match[1])) throw new FakeApiError(403, 50001, 'Missing Access');
-			return structuredClone(this.messages.filter((message) => message.channel_id === match[1]).reverse());
+			const inChannel = this.messages.filter((message) => message.channel_id === match[1]).reverse();
+			if (!match[2]) return structuredClone(inChannel.slice(0, 50));
+			const message = inChannel.find((candidate) => candidate.id === match[2]);
+			if (!message) throw new FakeApiError(404, 10008, 'Unknown Message');
+			return structuredClone(message);
 		}
 		throw new FakeApiError(404, 10003, `unknown route ${route}`);
 	}

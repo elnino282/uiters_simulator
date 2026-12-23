@@ -2,14 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_result.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_backdrop.gd" id="2_back"]
-[ext_resource type="Script" path="res://scripts/minigames/badminton/view/badminton_result.gd" id="3_result"]
 
 [node name="PingpongResult" instance=ExtResource("1_base")]
-script = ExtResource("3_result")
 stat_keys = Array[String](["score", "strokes", "winners", "errors", "best_rally"])
 stat_rows = Array[String](["Points", "Shots", "Threes", "Dunks", "Supers"])
 metadata/figma = "No frame yet: 19 · Kết quả trận + Elo v2 (109:642), table-tennis copy"
-metadata/note = "PD-104: the shared result with the line about its saving (BadmintonResult, which holds nothing of badminton)."
+metadata/note = "PD-104: the shared result."
 
 [node name="CourtBack" parent="." index="0"]
 visible = false

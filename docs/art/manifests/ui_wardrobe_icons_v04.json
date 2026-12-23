@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "asset_id": "ui_wardrobe_icons_v04",
+  "kind": "ui",
+  "status": "approved",
+  "description": "Six 24x24 wardrobe icons of the hair styles: the head of char_paperdoll_v04 seen from the front. They replace the icon_hair_*_v02 icons, which show the head of char_paperdoll_v03.",
+  "palette": "upl_core_v1",
+  "tile_size": 16,
+  "target": {
+    "width": 24,
+    "height": 24,
+    "frame_width": 24,
+    "frame_height": 24
+  },
+  "campus_verified": false,
+  "provenance": "Code-drawn, no image model, no paid API: game/art_source/char_paperdoll_v04/make_paperdoll_v04.py (Python + Pillow) draws every cell from hand-made masks lit from the upper left, in upl_core_v1 and upl_avatar_v1, with binary alpha, and checks every combination of layers. UIT gear follows the owner's reference images in game/references/uit_gear/. Generated 2026-12-22.",
+  "rights": "Project-owned original pixel art made for this game; no third-party art and no character of another game copied.",
+  "reviewer": "Direction B chosen in chat by the project owner (elnino282, 2026-12-22) from three samples; the full set approved in chat by the project owner on 2026-12-22, after the side view was redrawn at their request.",
+  "files": [
+    {
+      "path": "game/assets/ui/wardrobe/icons_v04/icon_hair_bun_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v04/icon_hair_curly_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v04/icon_hair_long_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v04/icon_hair_ponytail_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v04/icon_hair_short_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    },
+    {
+      "path": "game/assets/ui/wardrobe/icons_v04/icon_hair_side_part_v04.png",
+      "role": "production",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "frame_width": 24,
+        "frame_height": 24
+      },
+      "transparency": true
+    }
+  ],
+  "depends_on": [
+    "char_paperdoll_v04",
+    "ui_g12_wardrobe_icons_v02"
+  ],
+  "integration": [
+    "game/data/avatar/avatar_catalog.tres",
+    "game/scenes/ui/wardrobe_screen.tscn"
+  ]
+}

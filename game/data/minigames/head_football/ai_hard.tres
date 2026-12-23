@@ -15,6 +15,7 @@ mistake_chance = 0.0
 jump_chance = 0.59
 header_aggression = 0.98
 defense_priority = 1.0
+cover_chance = 0.4
 recover_ticks = 9
 super_rate = 0.6
 bicycle_rate = 0.05

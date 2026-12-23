@@ -27,6 +27,8 @@ var _turn: int = 0
 ## The preview shows the minigame athlete instead of the campus paperdoll.
 var sport: bool = false
 var _swatch_groups: Dictionary = {}
+## kind -> the Label that titles its swatch row (its desktop text is kept in the meta "title").
+var _swatch_titles: Dictionary = {}
 var _touch_enabled: bool = false
 var _compose_bar: TouchComposeBar
 
@@ -107,6 +109,7 @@ func set_touch_enabled(on: bool) -> void:
 	preview_box.custom_minimum_size.y = 136.0 if on else 160.0
 	for target: Control in [%SchoolMode, %SportMode, %Random, _name, _continue]:
 		TouchUi.apply_min_height(target, on)
+	_refresh_swatch_titles()
 
 
 ## Shows the creator with the account's name and major and a starting look (lenient JSON; empty gives defaults).
@@ -215,7 +218,18 @@ func _refresh() -> void:
 	for kind: StringName in _swatch_groups:
 		for button: Button in (_swatch_groups[kind] as ButtonGroup).get_buttons():
 			button.set_pressed_no_signal(button.get_meta(&"option_id") == look.get_id(kind))
+	_refresh_swatch_titles()
 	_refresh_card()
+
+
+## A swatch names its colour in a tooltip, which a phone never shows: on touch each colour row's title has the chosen
+## colour's name on a second line.
+func _refresh_swatch_titles() -> void:
+	for kind: StringName in _swatch_titles:
+		var label := _swatch_titles[kind] as Label
+		var title := str(label.get_meta(&"title"))
+		var option := catalog.find(kind, look.get_id(kind))
+		label.text = "%s\n%s" % [title, option.display_name] if _touch_enabled and option != null else title
 
 
 func _refresh_card() -> void:
@@ -229,6 +243,10 @@ func _refresh_card() -> void:
 func _build_swatches(kind: StringName, row: HBoxContainer) -> void:
 	var group := ButtonGroup.new()
 	_swatch_groups[kind] = group
+	var title := row.get_parent().get_node("Label") as Label
+	title.set_meta(&"title", title.text)
+	title.add_theme_constant_override(&"line_spacing", 0)
+	_swatch_titles[kind] = title
 	for option in catalog.choosable(kind):
 		var button := Button.new()
 		button.name = "Swatch_" + String(option.id)
@@ -264,7 +282,6 @@ func _build_accessories() -> void:
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var hint := Label.new()
 		hint.text = option.unlock_hint
-		hint.theme_type_variation = &"OnlineMeta"
 		row.add_child(title)
 		row.add_child(hint)
 		slot.add_child(row)

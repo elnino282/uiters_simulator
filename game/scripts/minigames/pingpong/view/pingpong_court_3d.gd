@@ -204,7 +204,7 @@ func _chair(foot: Vector3) -> void:
 func _table(at: Vector3, mine: bool = true) -> void:
 	var half_w := params.half_width()
 	var half_l := params.half_length()
-	var apron := 0.05
+	var apron := params.table_thickness
 	_quad(Vector2(params.table_width, params.table_length), at, &"up", _textured(TABLE_TOP))
 	_quad(Vector2(params.table_width, apron), at + Vector3(0.0, -apron * 0.5, half_l), &"front", _flat(view.table_edge))
 	_quad(Vector2(params.table_length, apron), at + Vector3(-half_w, -apron * 0.5, 0.0), &"left", _flat(view.table_edge))

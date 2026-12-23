@@ -3,12 +3,12 @@ extends Node
 ## The game server's only HTTP door (PD-105): Discord's OAuth2 redirect lands here through Caddy
 ## (`/api/auth/discord/callback`), and so does the start of a link (`/api/auth/discord/start`: GET shows whose account
 ## is being linked, the page's POST sends the browser on to Discord with a cookie that ties the link to it, SEC-M7),
-## plus an internal health check that Caddy does not route. A deliberately small HTTP/1.1 server on TCPServer, polled
-## each frame without blocking: GET only (and a small form POST to the start), one request per connection
-## (`Connection: close`), a request head of at most MAX_HEAD bytes, at most MAX_CONNECTIONS open, separate deadlines to
-## read the head (and the start's body), to answer and to write the answer. The query is parsed strictly: bad
-## percent-encoding or a repeated parameter is a 400. Transport only: what a request means is decided by whoever
-## handles `callback_received` and `start_received`.
+## plus a health check that Caddy serves to everyone as `/healthz/game`, so its fields must hold nothing private.
+## A deliberately small HTTP/1.1 server on TCPServer, polled each frame without blocking: GET only (and a small form POST
+## to the start), one request per connection (`Connection: close`), a request head of at most MAX_HEAD bytes,
+## at most MAX_CONNECTIONS open, separate deadlines to read the head (and the start's body), to answer and to write the
+## answer. The query is parsed strictly: bad percent-encoding or a repeated parameter is a 400. Transport only:
+## what a request means is decided by whoever handles `callback_received` and `start_received`.
 
 ## A callback request, with the request's cookies (name → value): `reply.call(status: int, html: String,
 ## headers: PackedStringArray)` answers it once (later calls are ignored); `headers` are added to the answer.

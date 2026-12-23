@@ -2,8 +2,8 @@ class_name BuildingOcclusionController
 extends Node
 ## Y-sort-aware pixel window controller for campus buildings (PD-073): a small window with a dithered rim opens in
 ## the wall around the player by growing; nothing is blurred or half transparent (owner, 2026-11-28).
-## Assigns one shared ShaderMaterial per building to its Upper*/Porch sprites (and single-sprite buildings such as
-## Tòa A's building_07) at runtime without modifying generated CampusPixelArt.tscn or breaking PD-024..030 Y-sorting.
+## Assigns one shared ShaderMaterial per building to its Upper*/Porch sprites at runtime without modifying generated
+## CampusPixelArt.tscn or breaking PD-024..030 and PD-118 Y-sorting.
 ## A building fades only when an opaque pixel of a sprite with pivot_y > player_feet_y actually covers the player's
 ## 16x32 body, preventing false positives in front of buildings or inside concave courtyards (Tòa A, Tòa B, Tòa C).
 
@@ -21,10 +21,11 @@ const BODY_SAMPLES: Array[Vector2] = [
 ]
 const BODY_RECT_OFFSET := Vector2(-8.0, -24.0)
 const BODY_RECT_SIZE := Vector2(16.0, 26.0)
+## A move longer than this in one frame is an arrival (a door, Đi nhanh), not a walk: the window is there at once.
+const ARRIVAL_DISTANCE := 64.0
 
 @export var player: Node2D
 @export var building_roots: Array[NodePath] = []
-@export var single_sprites: Array[NodePath] = []
 @export var canopies: Array[CanopyFade] = []
 @export var silhouette: PlayerSilhouette
 @export var fade_in_duration: float = 0.16
@@ -37,6 +38,7 @@ var _buildings: Array[Dictionary] = []
 var _image_cache: Dictionary = {}
 var _active_canopies: int = 0
 var _occluded: bool = false
+var _last_feet: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -66,19 +68,25 @@ func building_occluded(index: int) -> bool:
 	return bool(_buildings[index].get("occluded", false)) if index >= 0 and index < _buildings.size() else false
 
 
+## How many sprite pictures have been read back so far (one per texture, the first time the player's body meets it).
+func read_image_count() -> int:
+	return _image_cache.size()
+
+
 ## Immediately evaluates occlusion at the player's current position (useful on spawn or in deterministic tests).
 func refresh_now() -> void:
 	_step(0.0, true)
 
 
 func _process(delta: float) -> void:
-	_step(delta, false)
+	_step(delta, player != null and player.global_position.distance_to(_last_feet) > ARRIVAL_DISTANCE)
 
 
 func _step(delta: float, snap: bool) -> void:
 	if player == null:
 		return
 	var feet := player.global_position
+	_last_feet = feet
 	var center := feet + body_center_offset
 	var body_rect := Rect2(feet + BODY_RECT_OFFSET, BODY_RECT_SIZE)
 	var any_building := false
@@ -123,10 +131,6 @@ func _setup_buildings() -> void:
 				sprites.append(child as Sprite2D)
 		if not sprites.is_empty():
 			_register_building(String(root_node.name), sprites)
-	for path in single_sprites:
-		var sprite := get_node_or_null(path) as Sprite2D
-		if sprite != null:
-			_register_building(String(sprite.name), [sprite])
 
 
 func _setup_canopies() -> void:
@@ -171,7 +175,6 @@ func _register_building(label: String, sprites: Array[Sprite2D]) -> void:
 		items.append({
 			"sprite": sprite,
 			"rect": rect,
-			"image": _cached_image(sprite.texture),
 		})
 	_buildings.append({
 		"name": label,
@@ -198,7 +201,9 @@ func _is_building_covering(entry: Dictionary, feet: Vector2, body_rect: Rect2) -
 		var rect: Rect2 = item["rect"]
 		if not rect.intersects(body_rect):
 			continue
-		var image := item["image"] as Image
+		# Read here, the first time the player's body meets this sprite, not for every building when the level loads:
+		# reading a texture back from the GPU is slow (a phone's browser most of all) and the picture stays in memory.
+		var image := _cached_image(sprite.texture)
 		if image == null:
 			return true
 		if _sprite_has_opaque_sample(sprite, image, feet):

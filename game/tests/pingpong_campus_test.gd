@@ -10,6 +10,8 @@ extends SceneTreeTest
 
 const TEST_SETTINGS := "user://test_pingpong_campus_settings.cfg"
 const GAME_SCENE := "res://scenes/main/game.tscn"
+## How far from the net the drill test meets the ball (metres).
+const MEET := 1.0
 const FLOOR := &"level_toa_a_f2"
 const Page = PingpongScreen.Page
 
@@ -49,6 +51,7 @@ func run_tests() -> void:
 	game.level_host.enter(FLOOR, &"stair_3")
 	await ticks(3)
 	_test_entries()
+	await _test_drill()
 	await _test_flow()
 	await _test_match()
 	await _test_saving()
@@ -103,19 +106,87 @@ func _open_table(index: int = 0) -> VersusModeMenu:
 	return flow.screen as VersusModeMenu
 
 
+## Plays the ball on show with a swing (across, to the net; m/s) that passes where the ball comes up; `skip_it` lets it go
+## by. Returns the ticks until the next ball, or the card.
+func _play_ball(drill: PingpongDrillScreen, swing: Vector2, skip_it: bool = false) -> int:
+	var params := PingpongScreen.PARAMS
+	var ball := drill.game
+	var count := 0
+	drill.pad.known = true
+	while drill.game == ball and drill.page == PingpongScreen.Page.LIVE and count < 900:
+		var at := ball.sim.position
+		var until := (MEET - at.z) / maxf(ball.sim.velocity.z, 1.0)
+		var left := clampf(until, 0.0, 0.2) if ball.rules.striker == 1 else 0.2
+		var meet := params.cover_point(0, Vector3(at.x + ball.sim.velocity.x * until, 0.2, MEET))
+		var place := Vector2(1.1, 2.0) if skip_it else meet - Vector2(swing.x, -swing.y) * left
+		drill.pad.at = drill.camera.project(params.seat_point(0, place.x, place.y))
+		await physics_frame
+		count += 1
+	return count
+
+
+## Tập 5 quả (PX-39): the menu speaks of it the first time; five balls, each its own thing; Enter skips.
+func _test_drill() -> void:
+	var menu := await _open_table()
+	var line := menu.get_node("Cards/TutorialCard/Row/Line1") as Label
+	check(line.text.begins_with("Mới chơi?"), "The menu speaks of the practice to a new player")
+	await _press(menu.get_node("%Drill"))
+	var drill := flow.screen as PingpongDrillScreen
+	check(drill != null and drill.page == PingpongScreen.Page.LIVE and drill.ai == null, "Tập 5 quả opens at once, with nobody playing against")
+	if drill == null:
+		return
+	var swings := [Vector2.ZERO, Vector2(0.8, 2.0), Vector2(0.0, 5.5), Vector2(0.0, -1.0), Vector2.ZERO]
+	var total := 0
+	for i in swings.size():
+		check_eq([drill.ball_index, drill.tries], [i, 0], "Ball %d is on, for the first time" % (i + 1))
+		check(drill._coach.line() == PingpongDrillScreen.BALLS[i].line and drill.hud._score.text == "Quả %d / 5" % (i + 1), "The line says what to try")
+		total += await _play_ball(drill, swings[i])
+	check(drill.page == PingpongScreen.Page.RESULT and drill.ball_index == 5, "Five balls played as asked end it (%d)" % drill.ball_index)
+	check(total < 40 * 60, "in less than 40 seconds (%.1f)" % (total / 60.0))
+	check(_reports.is_empty(), "Nothing is reported")
+	var card := drill.get_node("Done") as VersusPause
+	check(card.visible and (card.get_node("%Resume") as Button).text == "Vào trận máy Dễ", "The card leads to a match at Dễ")
+	# A player who meets nothing: each ball twice, and still less than 40 seconds.
+	await _press(card.get_node("%HowTo"))
+	total = await _play_ball(drill, Vector2.ZERO, true)
+	check_eq([drill.ball_index, drill.tries], [0, 1], "A ball let by is served once more")
+	while drill.page == PingpongScreen.Page.LIVE and total < 6000:
+		total += await _play_ball(drill, Vector2.ZERO, true)
+	check(drill.page == PingpongScreen.Page.RESULT and total < 40 * 60, "Missing them all still ends within 40 seconds (%.1f)" % (total / 60.0))
+	# A return that is not the thing asked is said so and served again.
+	await _press(card.get_node("%HowTo"))
+	await _play_ball(drill, Vector2.ZERO)
+	await _play_ball(drill, Vector2.ZERO)
+	check_eq([drill.ball_index, drill.tries], [1, 1], "A straight return is not a cross one: once more")
+	# The pause, and Enter as the one key that skips.
+	drill.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	check(drill.page == PingpongScreen.Page.PAUSED, "Leaving the window pauses it")
+	await _press(drill._pause_menu.get_node("%Resume"))
+	await tap_action(&"ui_accept")
+	await ticks(1)
+	check(drill.page == PingpongScreen.Page.RESULT and card.visible, "Enter skips to the card")
+	await tap_action(&"pause")
+	menu = flow.screen as VersusModeMenu
+	check(menu != null, "Esc on the card goes back to the menu")
+	check(not (menu.get_node("Cards/TutorialCard/Row/Line1") as Label).text.begins_with("Mới chơi?"), "which speaks of it no more")
+	check((menu.get_node("%Drill") as Button).is_visible_in_tree(), "but keeps the button")
+	flow.close()
+	await ticks(2)
+
+
 func _test_flow() -> void:
 	var menu := await _open_table()
 	check(menu != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E at a table opens Kiểu đấu in MINIGAME")
 	if menu == null:
 		return
 	check_eq(flow.court_id, &"loc_pingpong_toa_a_1", "It opened for the table the player stands at")
-	check((menu.get_node("TitleFrame/Heading") as Label).text == "Bàn bóng bàn" and not menu.offer_shown(), "Kiểu đấu is the table-tennis one, with nothing asked")
+	check((menu.get_node("TitleFrame/Heading") as Label).text == "Bàn bóng bàn", "Vào trận is the table-tennis one")
 	var backdrop := menu.get_node("Backdrop") as PingpongBackdrop
 	check(backdrop != null and backdrop.court != null and not (menu.get_node("CourtBack") as Node2D).visible, "The table-tennis room is the backdrop")
 	check((menu.get_node("%Friend1v1") as Button).disabled, "Bạn bè 1v1 cannot be chosen")
 	await _press(menu.get_node("%Tutorial"))
 	var read := flow.screen as PingpongHowTo
-	check(read != null and not (read.get_node("%Start") as Button).visible, "Cách chơi opens the controls to read, with only the way back")
+	check(read != null and (read.get_node("Panel/Rows/Rules") as Label).text.contains("11 điểm"), "Cách chơi opens the controls and table tennis' rules to read")
 	check((read.get_node("Panel/Rows/Columns/Left/Run/Row/Name") as Label).text.contains("con trỏ")
 			and not (read.get_node("Panel/Rows/Columns/Left/Run/Row/Keys") as Control).visible, "The controls are table tennis' own, with no key")
 	read.set_touch_enabled(true)
@@ -127,21 +198,11 @@ func _test_flow() -> void:
 	check(not flow.is_open() and gameplay.modes.is_exploring(), "Esc on Kiểu đấu gives the floor back")
 	menu = await _open_table(3)
 	check_eq(flow.court_id, &"loc_pingpong_toa_a_4", "The fourth table opens too")
-	await _press(menu.get_node("%Npc1v1"))
-	var levels := flow.screen as VersusDifficulty
-	check(levels != null and levels.level() == &"normal", "Đấu máy 1v1 opens the levels, Vừa first")
-	check((levels.get_node("RulesPanel/Rows/Rule1") as Label).text.contains("11 điểm"), "The rules are table tennis'")
-	(levels.get_node("%Easy") as Button).button_pressed = true
-	await _press(levels.get_node("%Start"))
-	var page := flow.screen as VersusHowTo
-	check(page != null and (page.get_node("%Start") as Button).visible and not (page.get_node("%Tutorial") as Button).visible, "A level shows the controls with Đã hiểu, vào trận")
-	await tap_action(&"pause")
-	check(flow.screen is VersusDifficulty, "Esc on the controls goes back to the levels")
-	((flow.screen as Control).get_node("%Hard") as Button).button_pressed = true
-	await _press((flow.screen as Control).get_node("%Start"))
-	check_eq(flow.difficulty, &"hard", "The level picked is kept")
+	check_eq(menu.level(), &"easy", "Dễ is lit at first")
+	(menu.get_node("%Hard") as Button).button_pressed = true
 	flow.next_seed = 21
-	await _press((flow.screen as Control).get_node("%Start"))
+	await _press(menu.get_node("%Npc1v1"))
+	check_eq(flow.difficulty, &"hard", "The level picked is played")
 
 
 ## Ends the match on show at `mine` points to `theirs`.
@@ -154,7 +215,7 @@ func _end(live: PingpongScreen, mine: int, theirs: int) -> void:
 
 func _test_match() -> void:
 	var live := flow.screen as PingpongScreen
-	check(live != null and live.page == Page.LIVE and live.level != null and live.difficulty == &"hard", "Đã hiểu, vào trận starts a match at the chosen level")
+	check(live != null and live.page == Page.LIVE and live.level != null and live.difficulty == &"hard", "Chơi ngay starts a match at the chosen level")
 	if live == null:
 		return
 	check(live.team_looks[0] == gameplay.player.paperdoll().look and live.team_looks[1] != null, "The player's head in the HUD wears the player's look")
@@ -180,8 +241,10 @@ func _test_match() -> void:
 	check(not game.game_menu.visible and pause.visible and live.page == Page.PAUSED, "Android Back returns to the match pause")
 	await _press(pause.get_node("%HowTo"))
 	var how_to := live.get_node_or_null("PingpongHowTo") as PingpongHowTo
-	check(how_to != null and how_to.visible and not pause.visible and (how_to.get_node("%AndroidColumns") as Control).visible
-			and not (how_to.get_node("%Start") as Control).visible, "Cách chơi in the pause opens the touch guide")
+	check(how_to != null and how_to.visible and not pause.visible and (how_to.get_node("%AndroidColumns") as Control).visible,
+			"Cách chơi in the pause opens the touch guide")
+	var lines := (how_to.get_node("%AndroidColumns/Right") as Control).get_children().map(func(line: Label) -> String: return line.text if line.visible else "")
+	check("Bóng nảy bên mình : Rồi mới đánh được" in lines and not str(lines).contains("Giả ném"), "It has table tennis' own lines (%s)" % [lines])
 	game.handle_back_request()
 	await ticks(2)
 	check(how_to != null and not how_to.visible and pause.visible and live.page == Page.PAUSED,
@@ -193,7 +256,7 @@ func _test_match() -> void:
 	live.game.stats[0].best_rally = 9
 	live.game.stats[1].errors = 5
 	await _end(live, 11, 7)
-	var result := flow.screen as BadmintonResult
+	var result := flow.screen as VersusResult
 	check(result != null, "The end of the match shows the result")
 	if result == null:
 		return
@@ -208,12 +271,12 @@ func _test_match() -> void:
 			(result.get_node("%DunksTheirs") as Label).text, (result.get_node("%SupersValue") as Label).text], ["31", "6", "5", "9"],
 			"The table shows strokes, winners, the rival's errors and the longest rally")
 	check(not (result.get_node("Center/Card/Columns/Left/Table/TableRows/Steals") as Control).visible, "Rows table tennis has no number for are hidden")
-	var line := result.get_node("%Saving") as Label
-	check(line.text == "Ngoại tuyến · kết quả không lưu" and line.is_visible_in_tree(), "Offline it says the result is not saved")
+	check_eq((result.get_node("%Rewards") as RewardStrip).text(), "Ngoại tuyến · kết quả không lưu", "Offline it says the result is not saved")
 	check((result.get_node("%Unrated") as Label).text == "Bóng bàn không tính Elo" and not (result.get_node("%EloColumn") as Control).visible, "Nothing is rated")
 	check(Rect2(0, 0, 640, 360).encloses((result.get_node("Center/Card") as Control).get_global_rect()), "The card fits the screen")
 	check(result.get_node("%RedFace").visible and result.get_node("%GreenFace").visible, "Both heads are beside the chips")
 	check_eq((result.get_node("%Leave") as Button).text, "Rời bàn", "The way out is Rời bàn")
+	check((result.get_node("%Advice") as Label).visible and not (result.get_node("%Level") as Button).visible, "It says what went well; there is no level above Khó")
 	await _press(result.get_node("%Rematch"))
 	live = flow.screen as PingpongScreen
 	check(live != null and live.page == Page.LIVE and live.game.score == [0, 0] and live.difficulty == &"hard", "Đấu lại starts a new match at the same level")
@@ -236,24 +299,26 @@ func _test_saving() -> void:
 	flow._start_match()
 	check_eq(net.opened, [[PingpongScoreGame.GAME, &"loc_pingpong_toa_a_2", "easy"]], "A match opens a pingpong_npc round at its table and level")
 	await _end(flow.screen as PingpongScreen, 11, 3)
-	var result := flow.screen as BadmintonResult
-	var line := result.get_node("%Saving") as Label
-	check(net.results_sent == 1 and line.text == "Đang lưu…", "The result is sent once and the page waits for the server")
+	var result := flow.screen as VersusResult
+	var strip := result.get_node("%Rewards") as RewardStrip
+	check(net.results_sent == 1 and strip.text() == "Đang lưu…", "The result is sent once and the page waits for the server")
 	net.round_result.emit({"game": PoolScoreGame.GAME, "saved": true})
-	check_eq(line.text, "Đang lưu…", "Another minigame's answer is not its own")
+	check_eq(strip.text(), "Đang lưu…", "Another minigame's answer is not its own")
 	net.round_result.emit({"game": PingpongScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.NOT_AT_COURT})
-	check_eq(line.text, "Đang lưu…", "Nor is the refusal of the round's opening")
+	check_eq(strip.text(), "Đang lưu…", "Nor is the refusal of the round's opening")
 	net.round_result.emit({"game": PingpongScoreGame.GAME, "saved": true})
-	check_eq(line.text, "Máy chủ đã nhận kết quả", "The server's answer is shown")
+	check_eq(strip.text(), "Sao mới ở mức Dễ: 2/3 sao", "Saved, it tells the stars and nothing about the saving")
 	await _press(result.get_node("%Rematch"))
 	await _end(flow.screen as PingpongScreen, 9, 11)
-	result = flow.screen as BadmintonResult
+	result = flow.screen as VersusResult
 	check_eq((result.get_node("%Heading") as Label).text, "Thua!", "A match the computer wins is lost")
+	check((result.get_node("%Level") as Button).visible and (result.get_node("%Level") as Button).text == "Tập 5 quả", "at Dễ, the lowest level, the short practice is offered (PX-20)")
 	net.round_result.emit({"game": PingpongScoreGame.GAME, "saved": false, "reason": ServerScores.Refusal.IMPOSSIBLE})
-	check_eq((result.get_node("%Saving") as Label).text, ShootoutResult.REFUSED_OTHER, "A refusal says the round does not count")
+	check_eq((result.get_node("%Rewards") as RewardStrip).text(), GameReport.REFUSED_OTHER, "A refusal says the round does not count")
 	check_eq(net.results_sent, 2, "Nothing was sent again")
 	flow.close()
 	flow._net = real
+	flow.report.bind_net(real)
 	net.free()
 	_reports.clear()
 

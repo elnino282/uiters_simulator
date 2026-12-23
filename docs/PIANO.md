@@ -21,18 +21,28 @@ Quyết định: PD-050 (nội thất dùng chung), PD-051 (module piano), PD-05
   vàng), hai ngón tay phải giữ J K (nốt xanh), không phải dời tay; chữ phím ghi trên nốt và trên phím đàn ngay dưới vạch. Mọi độ khó cùng
   4 phím, chỉ khác số nốt. Trên màn cảm ứng thì chạm vào phím hoặc phần làn ngay trên phím (`PianoTouchHud`, PD-068; bấm được hợp âm nhiều ngón),
   nút Tạm dừng thay dòng gợi ý Esc.
-  Perfect ±45 ms, Good ±100 ms; riêng **Dễ** Perfect ±70 ms, Good ±150 ms và nốt rơi chậm hơn (2 giây). Quá hạn là Miss. Trên làn hiện "HOÀN HẢO", "TỐT", "TRƯỢT";
+  Perfect ±45 ms, Good ±100 ms; riêng **Dễ** Perfect ±70 ms, Good ±150 ms và nốt rơi chậm hơn (2 giây). Quá hạn là Miss. Trên làn hiện "HOÀN HẢO", "TỐT";
   bảng điểm ghi Hoàn hảo, Tốt, Trượt và "Chuỗi x5" (combo). Bấm vào làn không có nốt
-  ("bấm trượt") thì hiện "TRƯỢT", mất combo, bị trừ 20 điểm và tính vào độ chính xác; giữ phím không tính là bấm lại.
+  ("bấm trượt") thì mất combo, bị trừ 20 điểm và tính vào độ chính xác; giữ phím không tính là bấm lại.
+- **Hụt thì báo cần sửa gì** (PX-03), chữ nhỏ màu nhạt: **"Sớm"** hoặc **"Muộn"** khi nốt gần nhất chưa trúng ở đúng phím đó, trong khoảng ba lần cửa
+  sổ Good. Không rõ (nốt để trôi, bấm nhầm phím) thì chỉ ghi "Trượt". Nốt đã bấm sớm rồi trôi qua vẫn ghi "Sớm".
+- **Phản hồi khi trúng** (PX-41): Hoàn hảo thì phím lún thêm 1 px và 4 mảnh sáng màu của cột bật lên từ vạch, trong 0,32 giây. Chuỗi 10, 25, 50 thì
+  viền khung làn sáng dần, không có chữ; mất chuỗi thì viền tắt. Mọi hiệu ứng và chữ chấm điểm nằm **dưới** nốt đang rơi.
 - **Giai điệu không đứt:** tới giờ của một nốt mà chưa ai bấm thì đàn kêu nốt đó thật nhỏ (−16 dB); bấm trúng thì nốt vang to lên, không gõ lại.
   Bấm sớm thì tiếng chờ tới 40 ms trước nhịp mới kêu (phím, điểm và chữ HOÀN HẢO/TỐT vẫn hiện ngay). Bấm hụt vẫn nghe tiếng nhỏ nhưng vẫn là Miss.
   Chỉ người đàn nghe tiếng nhỏ; người đứng gần và bạn đàn cùng chỉ nghe nốt bấm trúng.
-- Bấm **Chơi** thì đếm **3-2-1** trên làn trong 2 giây trước khi nốt đầu tới vạch (ít nhất 2 giây từ lúc bấm, kể cả khi độ trễ âm).
+- Bấm **Chơi** thì đếm **3-2-1** trên làn trong 2 giây (ít nhất, kể cả khi độ trễ âm), đếm xong nốt đầu mới bắt đầu rơi. Bấm phím trong lúc đếm không
+  bị trừ. Đếm lại sau khi tạm dừng, Tập câu và Song tấu thì nốt vẫn rơi trong lúc đếm.
 - **Esc** mở tạm dừng riêng của đàn (Figma 99:127); Tiếp tục thì bài lùi lại một chút và đếm 3 nhịp. Chuyển tab, chuyển
   cửa sổ hoặc đưa ứng dụng xuống nền thì bài tự tạm dừng và nhả các phím đang giữ.
 - **Hiệu chỉnh độ trễ** (Figma 98:123, mở từ Tạm dừng): gõ J theo 12 tiếng gõ nhịp; kết quả lưu trên máy (`LocalSettings`, khóa `piano/offset_ms`).
+- **Kết bài** (PX-41), theo thứ tự: hợp âm cuối ngân 1,2 giây → nhân vật đứng dậy, quay lại và cúi chào (1,8 giây) → hạng, điểm và độ chính xác đếm lên
+  trong 0,8 giây. Điểm được gửi ngay khi bắt đầu cúi chào, nên người đứng gần nhận lời mời vỗ tay lúc đó và từ đó đóng game cũng không mất
+  điểm. Phím, bấm chuột hoặc chạm bất kỳ thì bỏ qua cả đoạn (trừ 0,3 giây đầu sau nốt cuối, vì tay còn đang đàn). Nhân vật chưa có dáng cúi: đang dùng dáng
+  ngồi nhìn từ phía trước.
+- **Giảm chuyển động** (Cài đặt): không lún phím, không mảnh sáng, không cúi chào, không đếm điểm. Hợp âm ngân và viền theo chuỗi vẫn còn vì không chuyển động.
 - Hết bài → **Kết quả** (Figma 59:49): hạng chữ S/A/B/C/D, điểm, kỷ lục, BXH của đúng bài và độ khó đó.
-  Lượt dưới **30 % độ chính xác** không tính: màn ghi "Chưa xong, thử lại" thay cho "Hoàn thành!", không "Kỷ lục mới!", không hạng
+  Lượt dưới **30 % độ chính xác** không tính: màn ghi "Thêm một lượt nữa nhé!" thay cho "Hoàn thành!", không "Kỷ lục mới!", không hạng
   ở màn Chọn bài, BXH báo "Không tính: dưới 30% chính xác"; server cũng từ chối (không lưu, không ĐRL, không thử thách ngày).
   Đạt hạng **A** trở lên khi online thì mở khóa **Tai nghe**.
 - **Tập câu N** ở màn Kết quả (bài có câu nhạc, chỉ hiện khi có Miss): câu hụt nhiều nhất, hòa thì câu sớm hơn. Game đàn
@@ -157,6 +167,10 @@ hạn tần suất) và thời điểm của nốt trong bài không đi trướ
 con số hợp lý, không chứng minh được người chơi thật sự đàn. Câu trả lời BXH kèm `accuracies` (độ chính xác ở lượt điểm cao nhất của
 mọi bài và độ khó) để màn Chọn bài hiện đủ hạng cùng lúc.
 
+**Kết bài.** `PianoScreen` giữ hợp âm cuối rồi phát `round_finished`; `PianoResult` diễn phần cúi chào và đếm điểm khi `summary["ending"]` là
+`true` (`false` khi người chơi đã bỏ qua hoặc bật Giảm chuyển động). Khóa này đi kèm kết quả gửi lên server nhưng server không đọc.
+`PianoJudge.stray_timing` và `was_early()` cho biết sớm hay muộn; không đổi cách chấm và điểm.
+
 **Người nghe.** Client người đàn gửi phiên (bài, thời điểm, đang chơi hay dừng) và các nốt vừa đánh trúng, gộp 10 lô mỗi giây.
 `ServerPiano` chỉ chuyển cho thành viên cùng phòng **cùng level**, chỉ khi người gửi có lượt đang mở và đứng ở đàn, tối đa 16 nốt mỗi lô,
 có giới hạn tần suất. Người vào sau nhận phiên đang chạy kèm thời điểm hiện tại. `PianoListener` phát chậm hơn người đàn 150 ms
@@ -166,7 +180,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 ## 5. Test
 
 - `piano_core_test`: mọi beatmap (đủ nguồn, quyền), máy đàn cả thư viện ở ba mức (toàn Perfect, server chấp nhận điểm), đoạn nghe thử, câu nhạc và hợp âm của Ode chỉnh tay, từ chối beatmap hỏng (cả câu chồng nhau), chấm Perfect/Good/Miss, combo, điểm, hạng, kiểm tra của server, đồng hồ (kể cả khi vị trí phát nhảy không đều), tìm không dấu, lọc và xếp bài.
-- `piano_test`: luồng trong shell: E ở đàn, chọn bài (tìm, yêu thích, xếp, nghe thử, nhớ lựa chọn), chơi, đếm 3-2-1 trước nốt đầu, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả, lượt để bài tự chạy không tính,
+- `piano_test`: luồng trong shell: E ở đàn, chọn bài (tìm, yêu thích, xếp, nghe thử, nhớ lựa chọn), chơi, đếm 3-2-1 rồi nốt đầu mới rơi, phản hồi khi trúng và khi hụt, kết bài (hợp âm ngân, cúi chào, đếm điểm, bỏ qua bằng phím, chuột, chạm), Giảm chuyển động, tạm dừng và đếm lại, tự dừng khi mất focus, hết bài, kết quả, lượt để bài tự chạy không tính,
   giai điệu không đứt (nốt kêu nhỏ, vang to, bấm sớm, bấm hụt), 32 nốt cùng lúc, hiệu chỉnh và lưu, Đàn tự do (5 phím, vòng đệm quay vòng, không chấm, ra vào lại không chồng tiếng), Tập câu (đúng câu hụt nhiều nhất,
   nghe mẫu rồi tự tập, không lưu điểm), mẫu âm nạp một lần mỗi phiên và màn Chọn bài chỉ dựng một lần.
 - `piano_relay_test`: mở lượt, từ chối (cả lượt 0 nốt trúng và 29 %; 30 % thì lưu), lưu theo bài, tai nghe, BXH, chuyển tiếp cho đúng người, giới hạn, người vào sau,
@@ -175,6 +189,8 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
   rời giữa chừng và rớt mạng.
 - `piano_mail_test`: luật giai điệu, lưu và hết hạn, nâng database schema 7, chỉ bạn bè, chặn, hộp đầy, gửi dồn; ghi → nghe lại →
   gửi lúc bạn offline → bạn vào được báo → nghe → đáp.
+- `piano_mailbox_test`: danh sách Hộp thư dưới bàn phím (ô đang chọn giữ nguyên người bạn hay lá thư khi danh sách đổi).
+- `piano_touch_test`: điều khiển chạm của piano và Ném bóng.
 - `interior_presence_test` (31): nội thất tòa A dùng chung.
 - Python `tests/test_music_rights.py` (cổng bản quyền, kể cả `deploy/build.sh`), `tests/test_midi_to_beatmap.py` (beatmap, chart chỉnh tay, tay theo kịp, bộ sưu tập), `tests/test_piano_song.py` (thêm rồi gỡ bài trả lại y như cũ, đủ nguồn, test không gọi bài gỡ được).
 
@@ -183,14 +199,16 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 1. Chạy server dev và hai cửa sổ game theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 1–2; đăng nhập hai tên khác nhau, cùng
    vào phòng UIT.
 2. Cả hai đi vào tòa A (cửa giữa mặt trước). Hai người phải **thấy nhau** trong sảnh.
-3. Người 1 tới đàn ở góc phải, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm Esc rồi "Hiệu chỉnh độ trễ".
+3. Người 1 tới cây đàn ở góc hộp gỗ A116/A118, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm Esc rồi "Hiệu chỉnh độ trễ".
 4. Người 2 đứng trong sảnh: nghe tiếng đàn, thấy người 1 ngồi và có nốt nhạc trên đầu.
-5. Hết bài: màn kết quả có hạng và BXH; đạt A thì có thông báo nhận Tai nghe, vào Tủ đồ (I) đội thử.
+5. Hết bài: hợp âm cuối ngân, nhân vật cúi chào (người 2 thấy thẻ Vỗ tay ngay lúc này), rồi màn kết quả đếm hạng và điểm, có BXH; đạt A thì có thông báo nhận Tai nghe, vào Tủ đồ (I) đội thử.
 6. Bản Web: xuất theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 3, mở trang, bấm vào game trước (trình duyệt chặn âm thanh tới khi có thao tác).
 
 ## 7. Chưa làm / cần chủ dự án
 
 - **Chơi thử 4 phím:** chưa ai chơi bằng tay bản D F J K; cần xem tay có thoải mái, mức Dễ có vừa sức và menu có dễ hiểu không.
+- **Chơi thử phản hồi và kết bài (PX-41):** chưa ai chơi bằng tay; cần xem mảnh sáng và viền có vừa mắt không, và kết bài khoảng 4 giây có dài quá không.
+- **Dáng cúi chào:** bộ nhân vật chưa có; đang mượn dáng ngồi nhìn từ phía trước (`PianoResult.BOW`).
 - **Chơi thử độ mượt:** cần chủ dự án chơi một bài Dễ xem giai điệu còn vấp không và tiếng nhỏ (−16 dB) có vừa tai không.
 - **Nghe thử:** tiếng đàn tổng hợp và độ khớp nhịp trên Web chưa có ai nghe bằng tai; test chỉ kiểm tra logic và phổ tần của mẫu.
   Danh sách kiểm tay: [PLAYTEST.md](PLAYTEST.md), mục "Kiểm tra trên điện thoại thật", dòng Piano.

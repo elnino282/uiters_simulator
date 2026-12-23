@@ -17,9 +17,11 @@ và tên là của UITERS; không dùng mã nguồn hay tài nguyên của game 
   "Hiện số đo" để xem tốc độ cú đánh, số tick tới lần nảy, độ cao đỉnh, độ dài loạt đánh, thời gian tick, FPS và kích
   thước lớp 3D. Khi export, feature tag `pingpong_playtest` đổi scene chính sang scene này (chưa có preset riêng): thêm
   tag vào Custom Features của preset Web, xuất ra `builds/pingpong/`, rồi bỏ thay đổi của `export_presets.cfg`.
-- **Trên campus:** lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → Đấu máy 1v1 → chọn mức →
-  Đã hiểu, vào trận. Esc lùi một màn; trong trận Esc hoặc nút Dừng mở bảng tạm dừng (Rời trận thì không tính kết quả).
-  Hết trận có màn kết quả (điểm, số cú đánh, cú ăn điểm, lỗi tự đánh hỏng, loạt đánh dài nhất) với Đấu lại và Rời bàn.
+- **Trên campus:** lên Tòa A tầng 2, tới khu bóng bàn ở góc tây bắc, bấm **E** ở một bàn → chọn mức (nhớ mức lần trước) → vào
+  trận; Cách chơi là một nút ở màn đó, trận đầu có câu nhắc ngắn. Esc lùi một màn; trong trận Esc hoặc nút Dừng mở bảng tạm dừng (Rời trận thì không tính kết quả).
+  **Tập 5 quả** (nút ở màn vào trận): năm quả giao chậm, mỗi quả một điều (đỡ, đánh chéo, vung mạnh, xoáy ngược, tự do), mỗi
+  quả đánh tối đa hai lần, cả bài dưới 40 giây. Enter hoặc Bỏ qua là xong ngay; không gửi server, không sao, không ĐRL.
+  Hết trận có màn kết quả (điểm, số cú đánh, cú ăn điểm, lỗi tự đánh hỏng, loạt đánh dài nhất) với Đấu lại, Rời bàn, một câu khen hoặc gợi ý, và nút lên mức khi thắng hay thử mức dễ hơn khi thua.
   `PingpongWiring` chạy luồng này; các màn là khung dùng chung của các minigame đối kháng với chữ của bóng bàn, nền là
   phòng bóng bàn 3D. Khi đã vào phòng online, chọn **Bạn bè 1v1** để tạo hoặc nhập mã trận.
 - **Lưu kết quả:** khi online, mỗi trận đấu máy gửi lên server là `pingpong_npc` (`PingpongScoreGame`): người chơi phải
@@ -45,17 +47,22 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
    - Bấm **Làm mới** để cập nhật danh sách. Người đang chơi trò khác hoặc đang có ghế online hiện **Đang bận**.
      Máy chủ kiểm tra lại lúc mời và thu hồi lời mời đang chờ nếu bạn đó vào trò khác.
    - Lời mời không giữ ghế. Hủy lời mời không thu hồi mã đã gửi riêng. Muốn vô hiệu hóa cả link lẫn mã cũ, bấm **Đổi mã**.
-3. Mã trận gồm 6 ký tự, bỏ I, O, 0, 1, có hiệu lực 5 phút và tách riêng với mã phòng campus. Ai có mã cũng có thể
+3. Mã trận gồm 6 ký tự, bỏ I, O, 0, 1, có hiệu lực 10 phút (bàn cũng được giữ chừng đó) và tách riêng với mã phòng campus. Ai có mã cũng có thể
    vào ghế trống nếu hai bên không chặn nhau. Chủ trận có thể **Đổi mã** hoặc **Mời ra** (tự đổi mã).
    Khách vào là đã sẵn sàng, chủ phòng chỉ bấm **Bắt đầu**. Khách cần thêm thời gian thì bấm **Chờ mình chút**; khi
    đó chủ phòng chưa bắt đầu được. Mã hết hiệu lực lúc trận bắt đầu. Giao hữu tại bàn và Xếp hạng vẫn cần cả hai bấm
    **Sẵn sàng**.
+   Trong lúc chờ có thể sang tab khác để gửi link: ghế vẫn giữ, tên tab đổi thành "● … đang chờ bạn · UITERS" khi bạn vào.
+   Người kia vắng thì màn chờ ghi rõ và có nút **Chơi với máy trong lúc chờ**; họ quay lại thì ván với máy kết thúc.
 4. Sau 3 giây đếm ngược, mỗi người nhìn từ phía gần bàn. Bảng điểm hiện hai người, quyền giao, thời gian còn lại
    và độ trễ xác nhận thao tác ước tính. Khi trễ từ 150 ms hoặc lâu chưa có cập nhật, chỉ báo mạng đổi màu.
    Mỗi lần giao có 15 giây. Quá giờ mất điểm, hai lần giao liên tiếp của cùng người đó quá giờ
    thì thua trận. Mở menu vẫn chạy đồng hồ và trận.
-5. Mất kết nối thì trận đứng yên tối đa 30 giây. Đăng nhập lại đúng tài khoản trong hạn để nhận lại ghế và đếm
-   ngược 3 giây trước khi chơi tiếp. Rời trận hoặc hết hạn nối lại thì thua. Nếu cả hai đều vắng khi hết hạn thì hủy.
+5. Mất kết nối giữa loạt đánh thì quả bóng đó vẫn chơi nốt, vợt của người vắng không đỡ; rớt mạng không giữ lại được
+   một quả sắp thua. Tới lần giao kế tiếp trận đứng yên chờ, tối đa 30 giây một lần và 60 giây cả trận cho mỗi người (tính
+   cả các lần đếm ngược khi quay lại). Đăng nhập lại đúng tài khoản trong hạn để nhận lại ghế và đếm ngược 3 giây trước
+   khi chơi tiếp; màn của người ở lại giữ nguyên. Rời trận, hết hạn nối lại hoặc rớt mạng khi 60 giây đó không còn đủ thì thua;
+   nếu điểm cuối đã ngã ngũ thì tính theo tỉ số. Nếu cả hai đều vắng khi hết hạn thì hủy.
 6. Máy chủ ghi một kết quả cho cả trận (`pingpong`, `friend_1v1`), cộng ĐRL theo quy tắc chung, chỉ thay đổi Elo nếu đấu xếp hạng.
    Màn kết quả hiện trạng thái lưu, điểm, cú đánh, cú ăn điểm, lỗi và loạt dài nhất. Nếu cả hai còn ở bàn, hai bên
    có 60 giây cùng chọn **Đấu lại** để đổi người giao đầu tiên. Rời bàn trở về vị trí đang đứng trong phòng của mình.
@@ -67,8 +74,8 @@ Trận riêng dưới đây là giao hữu xuyên phòng.
   chuột mà trình duyệt có thể gửi kèm mỗi lần kéo. Nhấc ngón lên là có thể dùng chuột lại.
 - Con trỏ lên cao thì vợt tiến về phía lưới và nhỏ dần; sang hai bên thì vợt nghiêng ra ngoài. Vợt còn nghiêng theo
   hướng đang vung.
-- **Trúng bóng:** vợt đánh trúng khi nó che quả bóng *như nhìn trên màn hình*, bóng ở nửa bàn của mình; không cần đúng
-  độ sâu. Vợt chạm bóng ở chỗ gần tâm vợt nhất trên đường vung.
+- **Trúng bóng:** vợt đánh trúng khi nó che quả bóng *như nhìn trên màn hình*, bóng đã nảy ở nửa bàn của mình; không cần
+  đúng độ sâu. Vợt chạm bóng ở chỗ gần tâm vợt nhất trên đường vung. Trước khi bóng nảy, vợt đi qua bóng mà không chạm.
 - **Giao bóng:** bóng chờ lơ lửng trên nửa bàn của người giao và đi theo vợt sang hai bên. Quẹt vợt qua bóng để giao;
   vợt đứng yên hoặc nhích chậm thì không tính. Quả giao nảy bên sân mình rồi mới sang.
 - **Cú đánh:** vung về phía lưới càng nhanh thì bóng đi càng mạnh, bay càng thấp và rơi càng sâu. Giữ vợt đứng yên
@@ -98,10 +105,13 @@ trước.
 | Bóng nảy lần hai bên người nhận, hoặc rời bàn sau khi đã nảy ở đó | Điểm cho người đánh |
 | Bóng nảy bên sân của chính người đánh, hoặc ra ngoài mà chưa chạm sân đối thủ | Điểm cho đối thủ |
 | Bóng chạm lưới rồi vẫn sang | Đánh tiếp |
-| Đánh bóng khi nó chưa nảy bên mình | Đánh tiếp |
+| Bóng chạm mép trên của bàn (tâm bóng cao hơn mặt bàn) | Tính là một lần nảy ở nửa bàn đó |
+| Bóng chạm cạnh bên hay mặt dưới của bàn | Không tính là nảy |
+| Vợt gặp bóng khi nó chưa nảy bên mình, hoặc bóng do chính mình vừa đánh | Không chạm, đánh tiếp |
 
-Hai luật tuỳ chọn trong `match.tres`: quả giao phải nảy bên sân người giao trước (`serve_own_bounce`, **đang bật**, như
-bản tham chiếu) và đánh bóng chưa nảy là mất điểm (`volley_fault`, đang tắt).
+Không cho chặn bóng sát lưới trước khi nảy: ở đó chỉ cần vẩy vợt liên tục là thắng máy. Quả giao chạm lưới rồi sang vẫn
+đánh tiếp (không giao lại). Một luật tuỳ chọn trong `match.tres`: quả giao phải nảy bên sân người giao trước
+(`serve_own_bounce`, **đang bật**, như bản tham chiếu).
 
 ## 4. Vật lý và cú đánh
 
@@ -111,18 +121,23 @@ bước con. Mọi con số nằm trong `game/data/minigames/pingpong/match.tres
 - **Bay:** trọng lực 5,6 m/s² (thấp hơn thật để bóng bay chậm và nổi như bản tham chiếu, ước lượng từ số đo khoảng
   5 m/s²), lực cản bậc hai, lực Magnus của xoáy (`magnus`).
 - **Nảy bàn:** độ nảy giảm khi bóng rơi mạnh; bàn ma sát với bóng, và một phần tốc độ bề mặt của xoáy thành tốc độ bóng
-  (`spin_bite`): xoáy tới làm bóng vọt, xoáy lùi làm bóng khựng, xoáy ngang làm bóng lệch.
+  (`spin_bite`): xoáy tới làm bóng vọt, xoáy lùi làm bóng khựng, xoáy ngang làm bóng lệch. Phần này không vượt quá năng
+  lượng cú nảy vừa mất, nên bóng không bao giờ nảy ra mạnh hơn lúc tới.
+- **Cạnh bàn:** mặt bàn là một tấm dày 5 cm (`table_thickness`). Bóng dội ra khỏi mép, cạnh bên và mặt dưới theo hướng
+  của điểm chạm, không xuyên qua bàn.
 - **Lưới:** bóng thấp hơn mép lưới bị chặn lại; bóng chạm mép thì lăn qua và mất bớt tốc độ.
+- **Tường:** bóng bay ra quá 4,5 m (`out_distance`) thì dội vào tường và rơi xuống sàn (`wall_bounce`), không dừng giữa
+  không trung.
 - **Vợt:** tốc độ vợt đo trên bốn tick gần nhất (máy vẽ 30 hay 60 khung/giây đều ra cùng cú đánh). Độ lớn tăng nhanh
   giảm chậm để đỉnh của cú vung còn nguyên lúc chạm bóng; hướng là hướng vợt vừa đi, và chỉ phần tốc độ cũ theo hướng
-  đó được giữ, nên cú lấy đà hay cú di vợt ngang trước đó không lẫn vào. Vùng trúng là một elip 12 × 14 cm quanh tâm vợt, xét trên tia nhìn từ
+  đó được giữ, nên cú lấy đà hay cú di vợt ngang trước đó không lẫn vào. Vùng trúng là một elip nửa rộng 12 cm, nửa cao 14 cm quanh tâm vợt, xét trên tia nhìn từ
   mắt của ghế (`sight_height`, `sight_depth`, `hit_reach`).
 - **Cú đánh:** tốc độ tới của bóng = `stroke_swing` × tốc độ vung tới + `stroke_rebound` × tốc độ bóng dội lại, kẹp
   trong 2,5–8 m/s (giao bóng 2,4–3,7 m/s); hướng theo độ chéo của cú vung *như mắt của ghế nhìn thấy*
   (`PingpongSim.seen_across`: vợt đi xa dần ở một bên thì trông như trôi vào giữa, phần đó được trừ đi; `stroke_aim`,
   `aim_limit`); vợt đang vung thì bóng không giữ lại vận tốc ngang cũ, vợt đứng yên thì giữ một phần; độ nâng do trò
   chơi giải để bóng qua lưới, có tính lực Magnus (cú nhẹ qua cao 14 cm, cú mạnh qua sát 5 cm), vì con trỏ chỉ có hai
-  chiều.
+  chiều. Bóng thấp ở phía sau bàn được nâng thêm cho vừa qua đầu bàn.
 - **Xoáy của cú đánh:** ngang `spin_side` (nhỏ: lệch do xoáy không quá 1/4 độ lệch do hướng vung), tới `spin_top` (phần tốc độ vung vượt `top_from`), lùi `spin_back`, trần
   `spin_cap` 200 rad/s; `spin_react` là mức bóng xoáy bật lệch khỏi vợt. Quả giao chỉ nhận xoáy ngang.
 
@@ -134,8 +149,9 @@ phải với và độ dài loạt đánh; máy không còn "đoán sai hẳn" n
 để biết nó sẽ ở đâu (kể cả quả giao nảy bên sân người giao), thử vài cú vung có xoáy và chọn cú rơi gần điểm nhắm nhất,
 rồi điều khiển vợt bằng đúng loại đầu vào của người chơi.
 
-Máy đấu máy (16 trận mỗi cặp): loạt đánh trung bình 3,0 cú (Dễ), 5,3 cú (Vừa), 11,2 cú (Khó); mức trên thắng mức dưới
-16–0; không quả giao nào hỏng, không cú nào ra ngoài. Chưa so với độ khó của bản tham chiếu (mục 6).
+Máy đấu máy (16 trận mỗi cặp): loạt đánh trung bình 3,0 cú (Dễ), 5,3 cú (Vừa), 11,0 cú (Khó); mức trên thắng mức dưới
+16–0; không quả giao nào hỏng, không cú nào ra ngoài. Lối chơi rập khuôn (vẩy vợt liên tục, vòng tròn, chỉ chặn, chờ sát
+lưới) thua mức Vừa. Chưa so với độ khó của bản tham chiếu (mục 6).
 
 ## 6. Còn phải đo và chỉnh
 
@@ -155,7 +171,7 @@ thẳng, nhanh); các nhóm còn lại cần khung trình duyệt hiển thị s
 | Vợt nghiêng theo hướng vung | Có | Có | Đã làm |
 | Camera | Ước lượng từ ảnh chụp | mắt (0; 1,05; 3,22), nhìn về (0; 0; 0,86), 42° | Ước lượng |
 | Xoáy: bóng cong, lệch khi nảy, chúi, nảy ngắn bao nhiêu | Chưa đo | Hệ số ở mục 4 | **Chưa đo**: xoáy hiện theo cơ học bóng bàn, chưa khớp số |
-| Vợt lệch bao xa vẫn trúng | Chưa đo | Elip 12 × 14 cm | Chưa đo |
+| Vợt lệch bao xa vẫn trúng | Chưa đo | Elip nửa rộng 12 cm, nửa cao 14 cm | Chưa đo |
 | Điểm thắng, số quả giao mỗi lượt | Chưa đo | 11 điểm, 2 quả | Chưa đo |
 | Độ dài loạt đánh với máy ở trận đầu và trận sau | Chưa đo | Mục 5 | Chưa đo |
 
@@ -172,10 +188,12 @@ ngắn tiếng vang của phòng, bắt đầu và kết thúc ở 0, lưu khôn
 của OpenGameArt chỉ có 8 kHz nên tiếng bàn hơi đục; bản Freesound là bản nghe thử MP3 của trang (file WAV gốc cần tài
 khoản Freesound).
 
+Khi đấu online, tiếng và chớp phát đúng lúc quả bóng đang hiện đi qua chỗ chạm, mỗi cú một lần.
+
 Phản hồi chung (`GameFeel`, giống bida và Lớp học): vợt chạm bóng là mức nhỏ (vài tia phía trên chỗ chạm, càng về
 cuối loạt đánh dài càng ít tia); mình ghi điểm là mức vừa (sân khựng 4 khung hình, rung nhẹ, "+1", một nốt nhẹ sau khoảng 60 ms,
-cao dần mỗi điểm liên tiếp, mất điểm thì về lại); thắng trận là mức lớn (khựng 8 khung hình, pháo giấy, băng bấm để bỏ qua,
-nhạc thắng 2 giây, nhạc nền nhỏ đi 6 dB; màn kết quả chờ băng và nhạc xong); thua là tiếng nhẹ và một câu động viên.
+cao dần mỗi điểm liên tiếp, mất điểm thì về lại); hết trận là đoạn kết chung ([UI_STYLE.md](art/UI_STYLE.md) mục 6, "Đoạn kết
+trận"), "Sát nút!" khi hơn 1 điểm hoặc thắng sau 10-10.
 Khựng chỉ dừng hình vẽ của sân, trận vẫn chạy. Bật "Giảm chuyển động (mọi môn)" thì không rung, không khựng, tia còn một
 nửa.
 
@@ -183,8 +201,7 @@ nửa.
 
 - Đo bản Web trên điện thoại: FPS, thời gian tick; chưa ai chơi thử bằng tay trên điện thoại.
 - Khung Figma cho menu, HUD và màn kết quả. Hiện dùng khung chung của các môn đối kháng và bảng điểm riêng.
-- Thử thách ngày cho `pingpong_npc`.
-- Khi phát hành, cần cập nhật máy chủ và bản Web cùng giao thức 29. Giữ nguyên cấu trúc cơ sở dữ liệu.
+- Khi phát hành, cần cập nhật máy chủ và bản Web cùng giao thức 31. Giữ nguyên cấu trúc cơ sở dữ liệu.
 
 ## 9. Nguồn và giấy phép
 
@@ -205,14 +222,14 @@ không dùng hình, âm thanh, bố cục hay tên của nó.
 
 | Suite | Kiểm gì |
 |---|---|
-| `pingpong_physics_test` | Đầu vào số nguyên, thả bóng, năng lượng, lưới, sàn, giao bằng cú quẹt (nảy bên mình trước), vùng trúng theo mắt nhìn, xoáy ngang, tới, lùi và trần xoáy, hướng bóng theo cú vung nhìn thấy (thẳng, phải sang trái, trái sang phải, sau cú lấy đà), vợt nhanh không xuyên bóng, 30 và 60 mẫu/giây, lặp lại y hệt, snapshot, đối xứng hai bên, thời gian tick |
-| `pingpong_rules_test` | Bảng luật, hai luật tuỳ chọn, lượt giao, điểm kết thúc, cả một trận, chặn bóng, bỏ cuộc |
+| `pingpong_physics_test` | Đầu vào số nguyên, thả bóng, năng lượng, lưới, sàn, giao bằng cú quẹt (nảy bên mình trước), cạnh, mép và mặt dưới của bàn, bóng không kẹt trong bàn, tường, cú nảy có xoáy không sinh năng lượng, cú đánh từ sau bàn, vùng trúng theo mắt nhìn, xoáy ngang, tới, lùi và trần xoáy, hướng bóng theo cú vung nhìn thấy (thẳng, phải sang trái, trái sang phải, sau cú lấy đà), vợt nhanh không xuyên bóng, 30 và 60 mẫu/giây, lặp lại y hệt, snapshot, đối xứng hai bên, thời gian tick |
+| `pingpong_rules_test` | Bảng luật, luật tuỳ chọn, ai được đánh và lúc nào, lượt giao, điểm kết thúc, cả một trận, chặn bóng, bỏ cuộc |
 | `pingpong_ai_test` | Máy đấu máy: trận nào cũng kết thúc, không hỏng quả giao, mức cao đánh dài hơn và thắng mức thấp, lặp lại y hệt |
 | `pingpong_audio_test` | Chỉ có tiếng vợt và tiếng bàn, file bắt đầu và kết thúc ở 0, hai bản thu vợt to bằng nhau, cú mạnh to và cao hơn, lệch đúng bên, một trận chỉ phát hai tiếng đó, im khi tạm dừng |
 | `pingpong_view_test` | Phép chiếu của camera, con trỏ lên mặt phẳng vợt, độ lắc; con trỏ đi thẳng lên thì bóng đi thẳng; lớp 3D theo hệ số phóng nguyên của cửa sổ, không làm mịn, màu trong bảng, vợt nghiêng theo cú vung, vệt bóng, bóng đổ, chớp chạm |
 | `pingpong_prototype_test` | Scene chơi thử qua đầu vào thật: sân 3D, vợt dưới chuột, giao bóng bằng cú vuốt xen lẫn sự kiện chuột trên Web di động, máy trả bóng, tạm dừng, nhấc ngón rồi dùng chuột, kết quả, trận thứ hai |
 | `pingpong_campus_test` | Bốn điểm vào ở tầng 2, các màn, trang Cách chơi, trận có mặt hai bên, tạm dừng, kết quả, gửi và nhận điểm `pingpong_npc`, luật kiểm tra của server; với server thật: đứng ngoài bàn bị từ chối, điểm không hợp lệ bị từ chối, trận hợp lệ được lưu và cộng ĐRL |
-| `pingpong_netcode_test` | Hai máy dự đoán và đối chiếu với server qua mạng mô phỏng trễ, gói dồn và trùng. Kiểm tra giao bóng, mất mạng, hủy trận và hiệu ứng chỉ phát một lần |
+| `pingpong_netcode_test` | Hai máy dự đoán và đối chiếu với server qua mạng mô phỏng trễ, gói dồn và trùng. Kiểm tra giao bóng, mất mạng giữa loạt đánh, tổng thời gian vắng, rời trận sau điểm cuối, hủy trận, bóng đang hiện không nhảy và hiệu ứng chỉ phát một lần |
 | `pingpong_online_test` | WebSocket thật, cùng và khác phòng, mã và lời mời, giao diện hai ghế, chặn, đổi phiên, khôi phục trận, lưu điểm, ĐRL và đấu lại |
 
 ## 11. Hình ảnh
@@ -230,6 +247,6 @@ tô theo ánh sáng từ trên bên trái ([STYLE_GUIDE.md](art/STYLE_GUIDE.md))
 - **Họa tiết:** `game/assets/minigames/pingpong/pp_*_v01.png`, vẽ bằng
   `game/art_source/pingpong_room_v01/make_pingpong_room.py` (dùng bảng màu và hàm vẽ của bộ Tòa A; `--check` so file
   với bản vẽ lại). Trạng thái `review`, chờ chủ dự án duyệt.
-- **Phản hồi khi đánh:** vợt nghiêng và chúi theo cú vung (cả vợt máy), chớp nhỏ ở chỗ bóng chạm vợt, bàn, lưới, vệt
+- **Phản hồi khi đánh:** vợt nghiêng và chúi theo cú vung (cả vợt máy), vợt đối thủ vươn tới bóng lúc chạm, chớp nhỏ ở chỗ bóng chạm vợt, bàn, lưới, vệt
   sau bóng khi bóng nhanh hơn `trail_speed` (vị trí bóng ở các tick trước), bóng đổ nhỏ lại khi bóng lên cao và nằm trên sàn khi bóng ra ngoài bàn,
   tỉ số sáng lên khi có điểm.

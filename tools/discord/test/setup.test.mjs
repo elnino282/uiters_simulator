@@ -137,7 +137,7 @@ describe('apply', () => {
 		};
 		const first = await setup(fake, ['--apply'], { root });
 		assert.equal(first.code, 1);
-		assert.match(first.out, /ERROR {4}.*HTTP 500.*stopped here/);
+		assert.match(first.out, /ERROR {4}.*HTTP 500.*unknown result.*stopped here.*run the dry-run first/);
 		const saved = JSON.parse(readFileSync(join(root, 'state', `${GUILD}.json`), 'utf8'));
 		assert.equal(saved.created.length, verifiedRoles.length + 3);
 
@@ -196,7 +196,8 @@ describe('existing server', () => {
 		const result = await setup(fake, ['--apply']);
 		assert.ok(!fake.calls.some((call) => call.method === 'put'), 'onboarding was overwritten');
 		assert.match(result.out, /SKIP {5}onboarding is already set up/);
-		assert.match(result.out, /PROPOSE {2}automod "UITERS · Spam": Discord allows 1 spam rule\(s\) and "Old spam rule" uses it/);
+		assert.match(result.out, /SKIP {5}automod "UITERS · Spam": Discord allows 1 spam rule and "Old spam rule" is it/);
+		assert.match(result.out, /PROPOSE {2}automod "UITERS · Spam": does not block the message/);
 		assert.equal(fake.automod.filter((r) => r.trigger_type === 3).length, 1);
 		assert.ok(existsSync(join(result.root, 'reports', 'onboarding-proposal.json')));
 	});
@@ -265,6 +266,19 @@ describe('seed messages in existing channels', () => {
 		assert.match(applied.out, /CREATE {3}message ".*" in #chào-mừng: the bot has no message there \(needs --apply-messages\)/);
 		await setup(fake, ['--apply-messages']);
 		assert.deepEqual(toWelcome(fake).map((call) => call.method), ['post']);
+	});
+
+	it('finds the recorded message under any number of newer ones, and searches again when it was deleted', async () => {
+		const fake = server([]);
+		const root = sandbox();
+		await setup(fake, ['--apply', '--apply-messages'], { root });
+		const own = fake.messages.find((message) => message.channel_id === WELCOME);
+		for (let i = 0; i < 60; i++) fake.messages.push({ id: fake.id(), channel_id: WELCOME, author: { id: '900000000000000009' }, embeds: [] });
+		const found = await setup(fake, [], { root });
+		assert.match(found.out, new RegExp(`SKIP {5}message ".*" in #chào-mừng: up to date \\(${own.id}\\)`));
+		fake.messages = fake.messages.filter((message) => message !== own);
+		const gone = await setup(fake, [], { root });
+		assert.match(gone.out, /CREATE {3}message ".*" in #chào-mừng: the bot has no message there/);
 	});
 
 	it('plans nothing for a channel whose messages it cannot read', async () => {
@@ -372,6 +386,18 @@ describe('config safety', () => {
 		assert.match(result.out, /config: patch_notes.ping_role: ch_rules is not a role key/);
 		assert.match(result.out, /config: patch_notes.publish must be true or false/);
 		assert.equal(fake.calls.length, 0);
+	});
+
+	it('refuses a linked role without a condition and an "accepted" note that hides permissions', async () => {
+		const config = structuredClone(CONFIG);
+		config.roles[4].group = 'linked';
+		config.roles[5].accepted = { permissions: 'fine', color: '' };
+		config.roles[6].administrator = true;
+		const result = await setup(new FakeDiscord(), [], { config });
+		assert.match(result.out, /role role_player: a linked role needs its "condition"/);
+		assert.match(result.out, /role role_uit_student: "accepted" cannot cover "permissions"/);
+		assert.match(result.out, /role role_uit_student: "accepted" color needs a reason/);
+		assert.match(result.out, /role role_guest: "administrator" is true or false, on a management role/);
 	});
 
 	it('refuses AutoMod punishment and too many forum tags', async () => {

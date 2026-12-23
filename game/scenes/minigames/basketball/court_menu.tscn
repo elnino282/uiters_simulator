@@ -94,7 +94,7 @@ text = "Kéo lên phía rổ · thả để ném"
 [node name="Line2" type="Label" parent="ShootoutCard/Rows"]
 layout_mode = 2
 theme_type_variation = &"OnlineMeta"
-text = "Ném càng nhiều quả càng tốt"
+text = "Từ giây 20 rổ di động · thêm +1"
 
 [node name="Chip" type="PanelContainer" parent="ShootoutCard/Rows"]
 layout_mode = 2
@@ -130,7 +130,18 @@ layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
 text = "Arcade · 60 giây"
 
-[node name="PlayPractice" type="Button" parent="ShootoutCard/Rows"]
+[node name="More" type="HBoxContainer" parent="ShootoutCard/Rows"]
+layout_mode = 2
+
+[node name="PlayDaily" type="Button" parent="ShootoutCard/Rows/More"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Cú ném hôm nay"
+
+[node name="PlayPractice" type="Button" parent="ShootoutCard/Rows/More"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
@@ -177,16 +188,23 @@ theme_type_variation = &"ScoreChip"
 [node name="VersusChip" type="Label" parent="VersusCard/Rows/Chip"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Elo: —"
+text = "Điểm xếp hạng (Elo): —"
 
 [node name="Spacer" type="Control" parent="VersusCard/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="PlayVersus" type="Button" parent="VersusCard/Rows"]
+[node name="PlayNow" type="Button" parent="VersusCard/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
-text = "Chơi Đối kháng"
+text = "Chơi ngay · máy Dễ"
+
+[node name="PlayVersus" type="Button" parent="VersusCard/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Chọn mức, chơi với người"

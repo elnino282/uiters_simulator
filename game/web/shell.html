@@ -2,8 +2,16 @@
 <html lang="vi">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>UITERS</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+		<title>UITERS SIMULATOR</title>
+		<meta name="description" content="UITERS SIMULATOR: game pixel art về đời sống sinh viên UIT. Gặp bạn bè trong trường, chat và chơi minigame ngay trên trình duyệt.">
+		<meta name="theme-color" content="#222034">
+		<!-- A phone can add the page to its home screen and open it without the browser's bars (manifest.webmanifest). -->
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="apple-mobile-web-app-title" content="UITERS">
+		<link rel="manifest" href="manifest.webmanifest">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -11,15 +19,30 @@ html, body, #canvas {
 	border: 0;
 }
 
+/* A phone's browser must not scroll, bounce or pull-to-refresh the page under the game. */
+html {
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
 body {
+	position: fixed;
+	inset: 0;
 	color: white;
 	background-color: black;
 	overflow: hidden;
+	overscroll-behavior: none;
 	touch-action: none;
 }
 
+/* A finger held on the game (the stick, a held button) is not a long press on a picture: no callout, no selection,
+   no grey flash. The page's own layers (Google's button, the rotate card, the outage screen) keep the defaults. */
 #canvas {
 	display: block;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
 }
 
 #canvas:focus {
@@ -61,6 +84,10 @@ body {
 	left: 0;
 	right: 0;
 	top: 66%;
+}
+
+#uiters-opening-fact {
+	margin: 0.5em 1em 0;
 }
 
 #uiters-opening-links {
@@ -107,8 +134,7 @@ body {
 	padding: 20px;
 	box-sizing: border-box;
 	text-align: center;
-	font-family: monospace;
-	image-rendering: pixelated;
+	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 #uiters-rotate .card {
@@ -140,6 +166,27 @@ body {
 	color: #3f3f55;
 }
 
+/* Shown by window.uitersScreen where the browser can go fullscreen: it also turns the page, so a phone with its
+   rotation locked is not stuck on this card. */
+#uiters-rotate-fullscreen {
+	display: none;
+	margin-top: 14px;
+	min-height: 44px;
+	padding: 0 18px;
+	border: 2px solid #222034;
+	background-color: #e5ac69;
+	color: #222034;
+	font: inherit;
+	font-size: 15px;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+#uiters-rotate-locked {
+	display: none;
+	margin-top: 10px;
+}
+
 @media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 720px) and (hover: none) {
 	#uiters-rotate {
 		display: flex;
@@ -163,6 +210,8 @@ body {
 				<div id="uiters-opening-note">
 					<div id="uiters-opening-text">Đang tải…</div>
 					<button id="uiters-opening-reload" type="button">Tải lại</button>
+					<!-- A verified rule, with its source: docs/CAMPUS_REFERENCE.md. -->
+					<div id="uiters-opening-fact">Bạn có biết? Vào trường, sinh viên UIT phải đeo thẻ sinh viên.</div>
 				</div>
 				<div id="uiters-opening-links">
 					<a href="privacy.html" target="_blank" rel="noopener">Quyền riêng tư</a>
@@ -186,6 +235,8 @@ body {
 				</svg>
 				<h2>Xoay ngang điện thoại</h2>
 				<p>Xoay ngang điện thoại để chơi.</p>
+				<button id="uiters-rotate-fullscreen" type="button">Chơi toàn màn hình</button>
+				<p id="uiters-rotate-locked">Máy không xoay? Tắt khóa xoay màn hình trong Trung tâm điều khiển.</p>
 			</div>
 		</div>
 		<script src="https://accounts.google.com/gsi/client" async></script>
@@ -229,6 +280,7 @@ window.uitersOpening = (function () {
 	const view = document.getElementById('uiters-opening-view');
 	const text = document.getElementById('uiters-opening-text');
 	const reload = document.getElementById('uiters-opening-reload');
+	const fact = document.getElementById('uiters-opening-fact');
 	const small = document.createElement('canvas');
 	const logo = new Image();
 	let logoReady = false;
@@ -291,12 +343,11 @@ window.uitersOpening = (function () {
 	reload.addEventListener('click', () => window.location.reload());
 
 	return {
-		progress(current, total) {
-			if (current > 0 && total > 0) {
-				share = Math.min(1, current / total);
-				text.textContent = share < 1 ? 'Đang tải… ' + Math.round(share * 100) + '%' : 'Đang khởi động…';
-				draw();
-			}
+		// How much of the download has arrived (0 to 1) and the line that says so (window.uitersDownload).
+		progress(arrived, line) {
+			share = arrived;
+			text.textContent = line;
+			draw();
 		},
 		// The engine runs and the splash is drawn under this screen, with the logo whole.
 		settle() {
@@ -323,9 +374,104 @@ window.uitersOpening = (function () {
 				return;
 			}
 			showBar = false;
+			fact.style.display = 'none';
 			draw();
 			text.textContent = message;
 			reload.style.display = 'inline-block';
+		},
+	};
+}());
+
+// What the loading screen says of the download (PX-47). The engine's own progress counts the unpacked bytes: the .wasm is
+// two thirds of those and under a third of what the network carries, so its percent ran ahead on a slow network. This
+// counts each file by itself and turns what is unpacked into what was sent, with what deploy/web_size.py writes into
+// the release: the size sent for the answer's Content-Encoding, and the curve between the two (evenly spaced points of the
+// unpacked bytes). Without that size there is a percent and no MB.
+window.uitersDownload = (function () {
+	// File name -> { raw: its unpacked bytes, sent: { br, gzip, curve }, loaded: bytes unpacked so far, encoding: undefined before the answer }.
+	const files = new Map();
+
+	function counted(file, response) {
+		if (!response.ok || !response.body) {
+			return response;
+		}
+		file.encoding = response.headers.get('content-encoding') || '';
+		const reader = response.body.getReader();
+		return new Response(new ReadableStream({
+			pull(controller) {
+				return reader.read().then(({ done, value }) => {
+					if (done) {
+						controller.close();
+						return;
+					}
+					file.loaded += value.length;
+					controller.enqueue(value);
+				});
+			},
+			cancel(reason) { return reader.cancel(reason); },
+		}), { status: response.status, statusText: response.statusText, headers: response.headers });
+	}
+
+	// The size of a file on the network; 0 when it is not known.
+	function size(file, encoding) {
+		return encoding === '' ? file.raw : file.sent[encoding] || 0;
+	}
+
+	// The part of a file's download that has arrived, 0 to 1.
+	function arrived(file) {
+		const unpacked = Math.min(1, file.loaded / file.raw);
+		const curve = file.encoding && file.sent.curve;
+		if (!curve) {
+			return unpacked;
+		}
+		const at = unpacked * curve.length;
+		const index = Math.min(curve.length - 1, Math.floor(at));
+		const from = index > 0 ? curve[index - 1] : 0;
+		return from + (curve[index] - from) * (at - index);
+	}
+
+	function megabytes(bytes) {
+		return (bytes / 1e6).toFixed(1).replace('.', ',');
+	}
+
+	return {
+		// Counts the engine's downloads of `sizes` (GODOT_CONFIG.fileSizes: name -> unpacked bytes) from now on.
+		watch(sizes, sent) {
+			for (const name of Object.keys(sizes)) {
+				files.set(name, { raw: sizes[name], sent: sent[name] || {}, loaded: 0, encoding: undefined });
+			}
+			const plain = window.fetch;
+			window.fetch = function (resource, options) {
+				const answer = plain.call(window, resource, options);
+				const file = files.get(resource);
+				if (!file) {
+					return answer;
+				}
+				// The engine asks again after a failure: that file starts over.
+				file.loaded = 0;
+				return answer.then((response) => counted(file, response));
+			};
+		},
+		// { share: 0 to 1, line: what to say }.
+		now() {
+			const all = Array.from(files.values());
+			// A file not answered yet is taken to come as the others do.
+			const answered = all.find((file) => file.encoding !== undefined);
+			const encodings = all.map((file) => (file.encoding === undefined && answered ? answered.encoding : file.encoding));
+			const known = all.length > 0 && all.every((file, index) => encodings[index] !== undefined && size(file, encodings[index]) > 0);
+			let loaded = 0;
+			let total = 0;
+			all.forEach((file, index) => {
+				const weight = known ? size(file, encodings[index]) : file.raw;
+				total += weight;
+				loaded += weight * arrived(file);
+			});
+			const share = total > 0 ? loaded / total : 0;
+			if (all.length > 0 && all.every((file) => file.loaded >= file.raw)) {
+				return { share: 1, line: 'Đang khởi động…' };
+			}
+			const line = 'Đang tải… ' + Math.floor(share * 100) + '%';
+			return { share, line: known ? line + ' · ' + megabytes(loaded) + ' trên ' + megabytes(total) + ' MB' : line };
 		},
 	};
 }());
@@ -458,6 +604,228 @@ window.uitersGoogle = (function () {
 		},
 	};
 })();
+
+// A phone's keyboard. The engine does not know how much of the page the keyboard covers, so the page keeps that
+// height (device pixels) for the game to read (MobilePlatform.virtual_keyboard_height_px). It is 0 with no text field
+// in use and while the page is pinch-zoomed (the visual viewport is then smaller for another reason). An iPhone moves
+// the page up instead of making it shorter: it is put back when the field is left.
+window.uitersKeyboard = (function () {
+	const api = { height: 0 };
+	const isField = (element) => Boolean(element && element.matches && element.matches('input, textarea'));
+	function update(field) {
+		const viewport = window.visualViewport;
+		if (!viewport || viewport.scale !== 1 || !isField(field)) {
+			api.height = 0;
+			return;
+		}
+		const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+		api.height = Math.round(Math.max(0, covered) * window.devicePixelRatio);
+	}
+	const refresh = () => update(document.activeElement);
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', refresh);
+		window.visualViewport.addEventListener('scroll', refresh);
+	}
+	document.addEventListener('focusin', refresh);
+	// The field that is left may still be the active element here: the one the focus goes to (or none) counts.
+	document.addEventListener('focusout', (event) => {
+		update(event.relatedTarget);
+		if (!isField(event.relatedTarget)) {
+			window.scrollTo(0, 0);
+		}
+	});
+	return api;
+}());
+
+// A phone's Back. The page keeps one entry of its own in the history, so the browser's Back comes here instead of
+// leaving the game: the game closes what is open (MobilePlatform.dispatch_web_back) and asks for the entry again with
+// arm(). A screen with nothing behind it (the title) does not ask, and the next Back leaves the page. An entry added
+// without a touch may be skipped by the browser, so the first one is added at a touch on the running game.
+// The display's cutouts (a notch, a rounded corner, the home bar), as "left,top,right,bottom" in canvas pixels. The
+// page is drawn under them (viewport-fit=cover) so the game can fill the screen; the game keeps its HUD clear of
+// them (MobilePlatform.safe_area_insets). The engine itself knows no cutout in a browser.
+window.uitersSafeArea = (function () {
+	let probe = null;
+	return function () {
+		if (!probe) {
+			probe = document.createElement('div');
+			probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;'
+				+ 'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) '
+				+ 'env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+			document.body.appendChild(probe);
+		}
+		const style = window.getComputedStyle(probe);
+		const ratio = window.devicePixelRatio || 1;
+		return ['paddingLeft', 'paddingTop', 'paddingRight', 'paddingBottom']
+			.map(function (side) { return Math.round((parseFloat(style[side]) || 0) * ratio); })
+			.join(',');
+	};
+}());
+
+window.uitersBack = (function () {
+	let listener = null;
+	let armed = false;
+	window.addEventListener('popstate', () => {
+		if (armed) {
+			armed = false;
+			listener();
+		}
+	});
+	return {
+		listen(callback) { listener = callback; },
+		arm() {
+			if (listener && !armed) {
+				armed = true;
+				history.pushState({ uiters: 'back' }, '');
+			}
+		},
+		isArmed() { return armed; },
+	};
+}());
+
+// The screen of a phone or a tablet. The engine's own fullscreen takes the canvas alone, which would hide Google's
+// button and the rotate card (they are page elements), so the whole page goes fullscreen here and turns to landscape
+// where the browser can (Android: a phone with its rotation locked turns too). An iPhone's Safari has no fullscreen for
+// a page; there the game loses the browser's bars when it is added to the home screen (manifest.webmanifest).
+window.uitersScreen = (function () {
+	// 'off' under this key stops the page from entering fullscreen by itself.
+	const AUTO_KEY = 'uiters.fullscreen';
+	const ua = navigator.userAgent;
+	// An iPad's Safari says it is a Mac; it is the only "Mac" with a touch screen.
+	const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+	const mobile = ios || /Android/.test(ua);
+	const root = document.documentElement;
+	const canvas = document.getElementById('canvas');
+	const request = root.requestFullscreen || root.webkitRequestFullscreen;
+	const leave = document.exitFullscreen || document.webkitExitFullscreen;
+	const listeners = [];
+	// The next touch on the game may enter fullscreen.
+	let resume = true;
+	let lastBlur = -Infinity;
+	let wakeLock = null;
+	let wakeLockAsked = false;
+
+	function element() {
+		return document.fullscreenElement || document.webkitFullscreenElement || null;
+	}
+	function canFullscreen() {
+		return !!request && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+	}
+	function isStandalone() {
+		return navigator.standalone === true
+			|| window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+	}
+	function automatic() {
+		try {
+			return localStorage.getItem(AUTO_KEY) !== 'off';
+		} catch (err) {
+			return true;
+		}
+	}
+	function enter() {
+		if (!canFullscreen() || element()) {
+			return false;
+		}
+		try {
+			Promise.resolve(request.call(root, { navigationUI: 'hide' })).catch(() => {});
+		} catch (err) {
+			return false;
+		}
+		return true;
+	}
+	function exit() {
+		if (element() && leave) {
+			leave.call(document);
+		}
+	}
+	function changed() {
+		if (element()) {
+			// Only a fullscreen page may be turned; the lock ends with the fullscreen.
+			if (screen.orientation && screen.orientation.lock) {
+				screen.orientation.lock('landscape').catch(() => {});
+			}
+		} else {
+			// Taken by another window (Google's sign-in popup: the page loses the focus first): the next touch on the
+			// game takes it back. Left by the player (Back, a swipe, Cài đặt): theirs until the page is opened again.
+			resume = document.visibilityState === 'hidden' || !document.hasFocus() || performance.now() - lastBlur < 1000;
+		}
+		for (const listener of listeners) {
+			listener(!!element());
+		}
+	}
+	// The screen stays on while the game is in front (the engine's keep_screen_on reaches the apps only).
+	function keepAwake() {
+		if (wakeLock || wakeLockAsked || !('wakeLock' in navigator) || document.visibilityState !== 'visible') {
+			return;
+		}
+		wakeLockAsked = true;
+		navigator.wakeLock.request('screen').then((lock) => {
+			wakeLockAsked = false;
+			wakeLock = lock;
+			lock.addEventListener('release', () => { wakeLock = null; });
+		}, () => { wakeLockAsked = false; });
+	}
+
+	// The browser's own gestures on the game: the long-press menu, Safari's pinch and the double-tap zoom.
+	for (const type of ['contextmenu', 'gesturestart', 'gesturechange', 'dblclick']) {
+		canvas.addEventListener(type, (event) => event.preventDefault());
+	}
+	document.addEventListener('fullscreenchange', changed);
+	document.addEventListener('webkitfullscreenchange', changed);
+	window.addEventListener('blur', () => { lastBlur = performance.now(); });
+	if (mobile) {
+		// A touch that ends on the running game (the first is the press on the logo). A browser grants fullscreen
+		// only inside the event of a user's gesture: asked later, from a frame of the game, it may be refused.
+		document.addEventListener('touchend', (event) => {
+			if (!window.uitersOpeningDone) {
+				return;
+			}
+			keepAwake();
+			window.uitersBack.arm();
+			if (resume && event.target === canvas && automatic() && !isStandalone()) {
+				resume = false;
+				enter();
+			}
+		}, { passive: true });
+		document.addEventListener('visibilitychange', () => {
+			if (window.uitersOpeningDone) {
+				keepAwake();
+			}
+		});
+		if (canFullscreen()) {
+			const button = document.getElementById('uiters-rotate-fullscreen');
+			button.style.display = 'inline-block';
+			button.addEventListener('click', () => {
+				resume = false;
+				enter();
+			});
+		} else if (ios) {
+			document.getElementById('uiters-rotate-locked').style.display = 'block';
+		}
+	}
+
+	return {
+		enter: enter,
+		exit: exit,
+		// The player's choice in Cài đặt: it is applied now, and it decides whether a phone enters by itself next time.
+		choose(on) {
+			try {
+				localStorage.setItem(AUTO_KEY, on ? 'on' : 'off');
+			} catch (err) {
+				// Private browsing: the choice lasts for this visit.
+			}
+			resume = false;
+			return on ? enter() : exit();
+		},
+		canFullscreen: canFullscreen,
+		isStandalone: isStandalone,
+		isFullscreen() { return !!element(); },
+		isIOS() { return ios; },
+		isMobile() { return mobile; },
+		// `listener(isFullscreen)` runs whenever the page enters or leaves fullscreen.
+		onChange(listener) { listeners.push(listener); },
+	};
+}());
 		</script>
 		<template id="uiters-outage"><!-- UITERS_OUTAGE --></template>
 		<script src="$GODOT_URL"></script>
@@ -515,8 +883,14 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		// Godot 4.7.2's init() doesn't forward a failed WASM fetch to startGame().
 		// Wait for the headers here. startGame() reuses that same streaming response.
 		const base = GODOT_CONFIG.executable;
+		window.uitersDownload.watch(GODOT_CONFIG.fileSizes, /* UITERS_SENT_SIZES */ {});
 		Engine.load(base, GODOT_CONFIG.fileSizes[base + '.wasm']).then(() => {
-			return engine.startGame({ onProgress: window.uitersOpening.progress });
+			return engine.startGame({
+				onProgress() {
+					const download = window.uitersDownload.now();
+					window.uitersOpening.progress(download.share, download.line);
+				},
+			});
 		}).then(window.uitersOpening.settle, showLoadFailure);
 	}
 }());

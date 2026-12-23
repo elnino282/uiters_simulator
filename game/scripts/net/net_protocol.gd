@@ -22,7 +22,9 @@ extends RefCounted
 ## 27 identifies free seats and acknowledges claims in the room (PD-087).
 ## 28 adds private table-tennis matches across rooms (PD-114).
 ## 29 shares 1v1 lobbies and per-sport ratings (PD-115).
-const VERSION := 29
+## 30 changes badminton's flight and rules: a client playing ahead by the old ones is wrong about every stroke.
+## 31 moves Ném bóng's hoop and retunes its throw: the server replays every throw by its own rules.
+const VERSION := 31
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
 const RPC_FINGERPRINT := "f3a9283514ac87a9"
 const PREFIX := "upl:"

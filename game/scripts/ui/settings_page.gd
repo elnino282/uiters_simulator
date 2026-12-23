@@ -5,13 +5,14 @@ extends PanelContainer
 ## khoản: the player's name, Đổi phòng (online only) and Đăng xuất, which asks once more (PD-088). Every change is
 ## kept on this device at once (LocalSettings; PD-048: settings are the only thing the client saves) and applied at
 ## once; a volume slider is kept when it is let go and when the page closes. Khôi phục mặc định puts the defaults back
-## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ chat (Thường,
+## and keeps them. "Ánh sáng theo giờ thật" is shown locked ("Sắp có"). Chat (chat audit P1-8): Cỡ chữ (chat, and with UiTextSize the quest card, dialogue and results) (Thường,
 ## Lớn) for the chat box, and whether chat shows bubbles over heads and the "X đã vào phòng" lines
 ## (`chat_settings_changed`). Quyền riêng tư (PD-100) shows what the game keeps in place of the settings, with the
 ## privacy page's link, Ghi công (the credits and licences page, audit LEGAL-01) and, in a room, Đăng xuất mọi nơi (the
 ## account's sessions end on every device, SEC-L2) and Xóa tài khoản, each of which asks once more. Biểu cảm, apart from the bubbles: Giảm (no claps over heads, no offer to clap) and Chỉ bạn
 ## bè (only those of friends). Minigame also has "Giảm chuyển động
-## (mọi môn)" for every sport and the classroom (no shake, hit-stop, slow motion or bouncing words; fewer particles). Liên kết (PD-105) shows, in place of the settings,
+## (mọi môn)" for every sport and the classroom (no shake, hit-stop, slow motion or bouncing words; fewer particles) and,
+## with touch controls only (a computer never vibrates), "Rung điện thoại". Gợi ý turns the tips of TipWiring off (PX-10). Liên kết (PD-105) shows, in place of the settings,
 ## a card each for the Google account and the Discord link (DiscordWiring fills it with show_discord; Ngắt kết nối asks
 ## once more), with their brand logos, and the community card's Tham gia, which opens the server and links nothing.
 
@@ -57,6 +58,11 @@ const EXPRESSIONS_FRIENDS := "expressions_friends"
 ## FootballVersusScreen, BadmintonVersusScreen, ShootoutScreen, VersusScreen, PoolScreen, PingpongScreen and
 ## ClassroomScreen read it.
 const FOOTBALL_REDUCED := "football_reduced_motion"
+## LocalSettings key (SECTION) of the phone's vibration in minigames, on by default (GameFeel.vibrate asks vibrates()).
+const VIBRATION := "vibration"
+
+## LocalSettings key (SECTION) of the tips shown once each (TipWiring), on by default.
+const TIPS := "tips"
 
 var settings := LocalSettings.new()
 var _touch_enabled: bool = false
@@ -86,6 +92,10 @@ var _touch_guide: VBoxContainer
 @onready var _expressions_friends: Button = %ExpressionsFriends
 @onready var _football_reduced: Button = %FootballReduced
 @onready var _football_full: Button = %FootballFull
+@onready var _vibration_on: Button = %VibrationOn
+@onready var _vibration_off: Button = %VibrationOff
+@onready var _tips_on: Button = %TipsOn
+@onready var _tips_off: Button = %TipsOff
 @onready var _logout: Button = %Logout
 @onready var _everywhere: Button = %LogoutEverywhere
 @onready var _switch_room: Button = %SwitchRoom
@@ -121,8 +131,15 @@ func _ready() -> void:
 	var motion_group := ButtonGroup.new()
 	_football_reduced.button_group = motion_group
 	_football_full.button_group = motion_group
+	var vibration_group := ButtonGroup.new()
+	_vibration_on.button_group = vibration_group
+	_vibration_off.button_group = vibration_group
+	var tips_group := ButtonGroup.new()
+	_tips_on.button_group = tips_group
+	_tips_off.button_group = tips_group
 	for toggle: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off, _text_normal,
-			_text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends, _football_reduced, _football_full]:
+			_text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends, _football_reduced, _football_full,
+			_vibration_on, _vibration_off, _tips_on, _tips_off]:
 		toggle.toggled.connect(func(on: bool) -> void:
 			# A button group toggles two buttons: save once, for the one turned on (or a lone toggle).
 			if on or toggle.button_group == null:
@@ -149,14 +166,16 @@ func _ready() -> void:
 		locked.disabled = true
 		locked.tooltip_text = SOON
 	_build_touch_guide()
-	apply_platform(MobilePlatform.is_android())
+	var page := MobilePlatform.web_screen()
+	apply_platform(MobilePlatform.is_android(), page == null or bool(page.canFullscreen()))
 
 
-## Hides the Desktop/Web fullscreen toggle row on Android where the app is natively immersive fullscreen.
-func apply_platform(is_android: bool) -> void:
+## Hides the fullscreen toggle row on Android, where the app is natively immersive fullscreen, and in a browser that
+## has no fullscreen for a page (an iPhone's Safari).
+func apply_platform(is_android: bool, can_fullscreen: bool = true) -> void:
 	var row := _columns.get_node_or_null("Left/FullscreenRow") as Control
 	if row != null:
-		row.visible = not is_android
+		row.visible = not is_android and can_fullscreen
 
 
 ## Swaps the PC key legend for the touch controls summary and expands action touch targets when touch is enabled (Figma A17).
@@ -169,7 +188,7 @@ func set_touch_enabled(on: bool) -> void:
 		TouchUi.apply_min_height(slider, on, 50.0)
 	for button: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off,
 			_text_normal, _text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends,
-			_football_reduced, _football_full, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
+			_football_reduced, _football_full, _vibration_on, _vibration_off, _tips_on, _tips_off, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
 		TouchUi.apply_min_height(button, on, 50.0)
 		button.custom_minimum_size.x = 50.0 if on else 0.0
 		button.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
@@ -185,14 +204,15 @@ func set_touch_enabled(on: bool) -> void:
 		var row := right.get_node_or_null("Key%d" % i) as Control
 		if row != null:
 			row.visible = not on
+	(%VibrationRow as Control).visible = on
 	if _touch_guide != null:
 		_touch_guide.visible = on
 
 
 func _build_touch_guide() -> void:
 	var right := _columns.get_node("Right")
-	var keys_title := right.get_node("KeysTitle")
-	if right == null or keys_title == null:
+	var title_row := right.get_node("TipsRow")
+	if right == null or title_row == null:
 		return
 	_touch_guide = VBoxContainer.new()
 	_touch_guide.name = "TouchGuide"
@@ -208,7 +228,7 @@ func _build_touch_guide() -> void:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_touch_guide.add_child(lbl)
 	right.add_child(_touch_guide)
-	right.move_child(_touch_guide, keys_title.get_index() + 1)
+	right.move_child(_touch_guide, title_row.get_index() + 1)
 
 
 ## Reads the saved settings into the controls; `display_name` is the account's name. `online`: in a room, so Đổi
@@ -229,6 +249,10 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus]))
 		_percents[bus].text = PERCENT_FORMAT % int(_sliders[bus].value)
 	var fullscreen := bool(settings.value(SECTION, "fullscreen", false))
+	var page := MobilePlatform.web_screen()
+	if page != null:
+		# A phone's page enters fullscreen by itself and the player may leave it with Back: show what is true now.
+		fullscreen = bool(page.isFullscreen())
 	_fullscreen_on.set_pressed_no_signal(fullscreen)
 	_fullscreen_off.set_pressed_no_signal(not fullscreen)
 	var touch_mode := TouchSettings.mode_of(settings)
@@ -245,9 +269,17 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	var reduced := bool(settings.value(SECTION, FOOTBALL_REDUCED, false))
 	_football_reduced.set_pressed_no_signal(reduced)
 	_football_full.set_pressed_no_signal(not reduced)
+	_vibration_on.set_pressed_no_signal(vibrates(settings))
+	_vibration_off.set_pressed_no_signal(not vibrates(settings))
+	_tips_on.set_pressed_no_signal(shows_tips(settings))
+	_tips_off.set_pressed_no_signal(not shows_tips(settings))
 	(%Offset as Label).text = OFFSET_FORMAT % settings.piano_offset_ms()
 	(%Account as Label).text = display_name
 	(%Status as Label).text = ""
+
+
+static func shows_tips(from: LocalSettings) -> bool:
+	return bool(from.value(SECTION, TIPS, true))
 
 
 func focus_default() -> void:
@@ -278,11 +310,14 @@ func save() -> void:
 		touch_mode = TouchSettings.Mode.OFF
 	TouchSettings.set_mode(settings, touch_mode)
 	settings.set_value(SECTION, CHAT_LARGE, _text_large.button_pressed)
+	UiTextSize.large = _text_large.button_pressed
 	settings.set_value(SECTION, CHAT_BUBBLES, _chat_bubbles.button_pressed)
 	settings.set_value(SECTION, CHAT_PRESENCE, _chat_presence.button_pressed)
 	settings.set_value(SECTION, EXPRESSIONS_REDUCED, _expressions_reduced.button_pressed)
 	settings.set_value(SECTION, EXPRESSIONS_FRIENDS, _expressions_friends.button_pressed)
 	settings.set_value(SECTION, FOOTBALL_REDUCED, _football_reduced.button_pressed)
+	settings.set_value(SECTION, VIBRATION, _vibration_on.button_pressed)
+	settings.set_value(SECTION, TIPS, _tips_on.button_pressed)
 	touch_mode_changed.emit()
 	chat_settings_changed.emit()
 	(%Status as Label).text = SAVED
@@ -293,7 +328,8 @@ func restore_defaults() -> void:
 		_sliders[bus].value = DEFAULT_VOLUMES[bus]
 	# Without signals a button group does not let go of the other button: set each one.
 	for pair: Array in [[_fullscreen_off, true], [_fullscreen_on, false], [_touch_auto, true], [_touch_on, false],
-			[_touch_off, false], [_text_normal, true], [_text_large, false], [_football_full, true], [_football_reduced, false]]:
+			[_touch_off, false], [_text_normal, true], [_text_large, false], [_football_full, true], [_football_reduced, false],
+			[_vibration_on, true], [_vibration_off, false], [_tips_on, true], [_tips_off, false]]:
 		(pair[0] as Button).set_pressed_no_signal(pair[1])
 	_chat_bubbles.set_pressed_no_signal(true)
 	_chat_presence.set_pressed_no_signal(true)
@@ -394,11 +430,18 @@ func _on_delete_pressed() -> void:
 	account_deletion_requested.emit()
 
 
+## Whether minigames may vibrate the phone (no settings yet: they may).
+static func vibrates(local: LocalSettings) -> bool:
+	return local == null or bool(local.value(SECTION, VIBRATION, true))
+
+
 ## Applies the saved settings when the game starts.
 static func apply_saved(local: LocalSettings) -> void:
+	UiTextSize.large = bool(local.value(SECTION, CHAT_LARGE, false))
 	for bus: StringName in BUSES:
 		apply_volume(bus, int(local.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus])))
-	if bool(local.value(SECTION, "fullscreen", false)):
+	# A browser grants fullscreen only inside a gesture: at the start the page asks by itself (web/shell.html).
+	if bool(local.value(SECTION, "fullscreen", false)) and not OS.has_feature("web"):
 		apply_fullscreen(true)
 
 
@@ -410,5 +453,9 @@ static func apply_volume(bus: StringName, percent: int) -> void:
 
 
 static func apply_fullscreen(on: bool) -> void:
-	if DisplayServer.get_name() != "headless" and not MobilePlatform.is_android():
+	var page := MobilePlatform.web_screen()
+	if page != null:
+		# The player's choice also decides whether a phone's page enters fullscreen by itself next time.
+		page.choose(on)
+	elif DisplayServer.get_name() != "headless" and not MobilePlatform.is_android():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)

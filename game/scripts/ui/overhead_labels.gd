@@ -6,7 +6,8 @@ extends Node2D
 ## A new message pushes the previous one up, its text in the secondary colour (two at most; no alpha, UI_STYLE.md
 ## section 1); each hides after its time, longer for longer lines.
 ## BubbleArranger may lift the bubbles clear of other characters' (the tail then runs down to the head) or fold them
-## to "…" in a crowd, and hide the name in a crowd of name tags (set_name_hidden). clap() shows the clapping hands between the name and the bubble for CLAP_SECONDS. Presentation only; it draws above the world (z_index) and takes no input.
+## to "…" in a crowd, raise the name above a nearer character's (set_name_lift) and hide it in a crowd of name tags
+## (set_name_hidden). clap() shows the clapping hands between the name and the bubble for CLAP_SECONDS. Presentation only; it draws above the world (z_index) and takes no input.
 
 const GAP := 2.0
 const BUBBLE_MAX_WIDTH := 160.0
@@ -46,6 +47,10 @@ var _lift: float = 0.0
 var _collapsed: bool = false
 ## The name, badge and title are hidden in a crowd (BubbleArranger); they keep their place.
 var _name_hidden: bool = false
+## The name is put away while the player stands by someone to talk to (GameplayRoot, PX-08), whatever the crowd does.
+var _quiet: bool = false
+## How far the name, and all that stands on it, is raised above its place (BubbleArranger).
+var _name_lift: float = 0.0
 ## The stack of bubbles as it stands unlifted, local to this node: what BubbleArranger lays out.
 var _stack_rect: Rect2 = Rect2()
 ## Where the tail meets the head (the bottom of the bubbles when they are not lifted).
@@ -107,7 +112,7 @@ func display_name() -> String:
 ## The name tag with its badge and title, local to this node (empty without a name), hidden or not: the [E] prompt
 ## stays above it.
 func tag_rect() -> Rect2:
-	if not is_node_ready() or _tag.text.is_empty():
+	if not is_node_ready() or _tag.text.is_empty() or _quiet:
 		return Rect2()
 	var rect := _tag.get_rect()
 	if _year > 0:
@@ -124,9 +129,28 @@ func set_name_hidden(on: bool) -> void:
 		_layout()
 
 
-## Whether the name shows over the head (it has one and a crowd does not hide it).
+## Puts the name, its badge and title away beside someone to talk to; the bubbles keep their place.
+func set_quiet(on: bool) -> void:
+	if on != _quiet:
+		_quiet = on
+		_layout()
+
+
+## Raises the name, its badge and title, and the bubbles on them, `pixels` above their place (BubbleArranger).
+func set_name_lift(pixels: float) -> void:
+	pixels = maxf(roundf(pixels), 0.0)
+	if pixels != _name_lift:
+		_name_lift = pixels
+		_layout()
+
+
+func name_lift() -> float:
+	return _name_lift
+
+
+## Whether the name shows over the head (it has one and neither a crowd nor a conversation hides it).
 func name_shown() -> bool:
-	return not _tag.text.is_empty() and not _name_hidden
+	return not _tag.text.is_empty() and not _name_hidden and not _quiet
 
 
 ## Shows `text` in a bubble, `scale` times its usual time; a bubble already showing moves up, the one above it goes.
@@ -189,6 +213,11 @@ func bubble_rect() -> Rect2:
 	return Rect2(global_position + _stack_rect.position, _stack_rect.size)
 
 
+## The newest bubble as it is drawn now, in global coordinates (empty without a bubble).
+func shown_bubble_rect() -> Rect2:
+	return Rect2(global_position + _bubble.position, _bubble.size) if _bubble.visible else Rect2()
+
+
 ## Raises the bubbles `pixels` above their place (BubbleArranger); the tail runs down to the head.
 func set_bubble_lift(pixels: float) -> void:
 	pixels = maxf(roundf(pixels), 0.0)
@@ -238,16 +267,16 @@ func _process(delta: float) -> void:
 func _layout() -> void:
 	if not is_node_ready():
 		return
-	var top := -GAP
+	var top := -GAP - _name_lift
 	var named := not _tag.text.is_empty()
-	_tag.visible = named and not _name_hidden
+	_tag.visible = name_shown()
 	if named:
 		_tag.reset_size()
 		_tag.size.x = _even(_tag.size.x)
 		_tag.position = Vector2(-_tag.size.x / 2.0, top - _tag.size.y)
 		top = _tag.position.y - GAP
 	var badged := named and _year > 0
-	_badge.visible = badged and not _name_hidden
+	_badge.visible = badged and name_shown()
 	if badged:
 		# The badge and the tag are centred together; the badge sits level with the tag's middle.
 		var badge_w := _badge.texture.get_width()
@@ -256,7 +285,7 @@ func _layout() -> void:
 		_badge.position = Vector2(_tag.position.x - BADGE_GAP - badge_w,
 				_tag.position.y + floorf((_tag.size.y - _badge.size.y) / 2.0))
 	var titled := named and not _title.text.is_empty()
-	_title.visible = titled and not _name_hidden
+	_title.visible = titled and name_shown()
 	if titled:
 		_title.reset_size()
 		_title.size.x = _even(_title.size.x)

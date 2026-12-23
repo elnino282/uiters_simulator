@@ -2,9 +2,9 @@ class_name PoolWiring
 extends RefCounted
 ## The pool flow on the campus (PD-102), a Mediator laid out like the badminton flow (BadmintonWiring). The shell
 ## opens it when the player presses E at a pool table's MinigameEntry (Tòa A floor 2); it holds ModeController's
-## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Kiểu đấu (Đấu máy 1v1;
-## Bạn bè 1v1; Luyện tập; Cách chơi) → độ khó → cách chơi → the match → the result (Đấu lại or Rời bàn). Esc goes
-## one screen back; from Kiểu đấu it leaves. Luyện tập goes straight to the table, alone, and reports nothing: no
+## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Vào trận (Chơi ngay at the
+## level picked there; Chơi với người; Luyện tập; Cách chơi) → the match → the result (Đấu lại or Rời bàn). Esc goes
+## one screen back; from Vào trận it leaves. Huy's play offer skips Vào trận (play_first). Luyện tập goes straight to the table, alone, and reports nothing: no
 ## result, no round on the server. Matches against the computer run on this device and are not rated;
 ## `match_finished` reports each one, and online the server keeps its result (bind_net, PoolScoreGame) and the result
 ## page shows its answer. Stars stay on the device (PoolScreen keeps them).
@@ -24,7 +24,6 @@ signal notice(text: String)
 
 const SCENE_DIR := "res://scenes/minigames/pool/"
 const MODE_MENU := SCENE_DIR + "pool_mode_menu.tscn"
-const DIFFICULTY := SCENE_DIR + "pool_difficulty.tscn"
 const HOW_TO := SCENE_DIR + "pool_how_to.tscn"
 const MATCH := SCENE_DIR + "pool_match.tscn"
 const RESULT := SCENE_DIR + "pool_result.tscn"
@@ -40,6 +39,8 @@ const RESULT_CAP_SECONDS := 4.0
 const RESUME_SECONDS := 3.0
 const LOBBY_GONE := "Mất kết nối nên bạn đã rời phòng chờ"
 const OPPONENT_LEFT := "Đối thủ đã rời trận · bạn thắng"
+const ENDED_WON := "Trận bida của bạn đã kết thúc · bạn thắng"
+const ENDED_LOST := "Trận bida của bạn đã kết thúc · bạn thua"
 const REFUSED := {ServerMatches.Refusal.NOT_LOGGED_IN: "Chưa vào phòng nên chưa đấu online được",
 		ServerMatches.Refusal.NOT_AT_COURT: "Bạn không đứng ở bàn bida", ServerMatches.Refusal.FULL: "Phòng chờ đã đủ người",
 		ServerMatches.Refusal.BUSY: "Bàn đang có trận · chờ trận xong nhé", ServerMatches.Refusal.UNKNOWN_MODE: "Kiểu đấu không hợp lệ"}
@@ -60,9 +61,8 @@ var settings: LocalSettings
 var settings_path: String = LocalSettings.DEFAULT_PATH
 var lobbies: MatchLobbyWiring
 var _net: NetClient
-## Results sent on this connection and not answered yet. The server answers them in the order they were sent, so only
-## the last answer awaited is about the result on show.
-var _unanswered: int = 0
+## What the match just played brought, for its result.
+var report := GameReport.new(PoolScoreGame.GAME)
 ## The room's `Pool` NetMatch (null out of a room), the online match on show, and whether a lobby was asked for.
 var _match: NetMatch
 var _client: PoolMatchClient
@@ -80,8 +80,7 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 ## Online, each match against the computer is reported to the server (ServerScores, PoolScoreGame).
 func bind_net(net: NetClient) -> void:
 	_net = net
-	net.round_result.connect(_on_round_result)
-	net.connected.connect(func() -> void: _unanswered = 0)
+	report.bind_net(net)
 	net.room_joined.connect(_on_room_joined)
 	net.disconnected.connect(_on_disconnected)
 	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _try_resume())
@@ -92,10 +91,16 @@ func is_open() -> bool:
 
 
 func open(court: StringName) -> bool:
+	if not _take_controls(court):
+		return false
+	_show_modes()
+	return true
+
+
+func _take_controls(court: StringName) -> bool:
 	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
 		return false
 	court_id = court
-	_show_modes()
 	return true
 
 
@@ -120,22 +125,22 @@ func close() -> void:
 
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU)
-	menu.call(&"set_online_enabled", is_online())
-	if is_online() and lobbies != null:
-		(menu as VersusModeMenu).enable_matches(false)
-		(menu as VersusModeMenu).matches_requested.connect(func() -> void:
-			close()
-			lobbies.open(NetMatchLobby.POOL, court_id))
+	(menu as VersusModeMenu).show_levels(settings, PoolScreen.SETTINGS_SECTION, report)
+	(menu as VersusModeMenu).set_online_enabled(is_online(), _net.others_in_room() if _net != null else 0, lobbies != null)
+	(menu as VersusModeMenu).matches_requested.connect(func() -> void:
+		close()
+		lobbies.open(NetMatchLobby.POOL, court_id))
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", _read_how_to)
+	if MatchEntry.is_new_to_drill(settings, PoolScreen.SETTINGS_SECTION):
+		(menu as VersusModeMenu).suggest_drill("Mới chơi? Luyện tập có 3 cú mẫu")
 	menu.call(&"focus_default")
 
 
 ## Cách chơi from its card: the page to read, with only the way back.
 func _read_how_to() -> void:
 	var page := _show(HOW_TO)
-	page.call(&"setup", false)
 	page.connect(&"back_requested", _show_modes)
 
 
@@ -148,23 +153,24 @@ func _on_mode_chosen(chosen: StringName) -> void:
 		mode = chosen
 		_start_practice()
 		return
-	if chosen != &"npc_1v1":
-		return
-	mode = chosen
-	var page := _show(DIFFICULTY)
-	page.connect(&"difficulty_chosen", _on_difficulty_chosen)
-	page.connect(&"back_requested", _show_modes)
-	page.call(&"focus_default")
+	if chosen == &"npc_1v1":
+		_play((screen as VersusModeMenu).level())
 
 
-func _on_difficulty_chosen(level: StringName) -> void:
+## A match against the computer at `level`, which this device remembers.
+func _play(level: StringName) -> void:
+	mode = &"npc_1v1"
 	difficulty = level
-	var page := _show(HOW_TO)
-	page.call(&"setup", true)
-	(page.get_node("%Tutorial") as Button).hide()
-	page.connect(&"start_requested", _start_match)
-	page.connect(&"back_requested", _on_mode_chosen.bind(mode))
-	page.call(&"focus_default")
+	MatchEntry.remember(settings, PoolScreen.SETTINGS_SECTION, level)
+	_start_match()
+
+
+## Huy's play offer: straight into a match at Dễ at `court`, with nothing to choose (PX-09).
+func play_first(court: StringName) -> bool:
+	if not _take_controls(court):
+		return false
+	_play(&"easy")
+	return true
 
 
 ## The match screen on show, with this device's settings and the player's look.
@@ -185,43 +191,43 @@ func _start_match() -> void:
 	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
 	next_seed = 0
 	game.begin(difficulty, rng_seed)
+	var aim := game.aim
+	MatchEntry.coach(game, settings, PoolScreen.SETTINGS_SECTION, [
+		["Kéo trên bàn để xoay gậy ngắm", "Kéo trên bàn để xoay gậy ngắm", func() -> bool: return absf(game.aim - aim) > 0.02],
+		["Kéo thanh lực bên trái xuống rồi thả để đánh", "Kéo thanh lực bên trái xuống rồi thả để đánh",
+				func() -> bool: return game.game.shot_no > 0],
+	])
+	report.begin(MatchEntry.marks(settings, PoolScreen.SETTINGS_SECTION, difficulty, report))
 	if _net != null:
 		_net.open_round(PoolScoreGame.GAME, court_id, String(difficulty))
 
 
-## Luyện tập: the player alone at the table. Nothing is sent to the server and no result follows.
+## Luyện tập: the player alone at the table, the first time with the three prepared shots (PoolLesson). Nothing is sent to the server and no result follows.
 func _start_practice() -> void:
 	var game := _open_table()
 	game.leave_requested.connect(close)
 	var rng_seed := next_seed if next_seed != 0 else int(Time.get_ticks_usec() % 1_000_000) + 1
 	next_seed = 0
 	game.begin_practice(rng_seed)
+	var lesson := PoolLesson.new(game)
+	lesson.finished.connect(MatchEntry.keep_drilled.bind(settings, PoolScreen.SETTINGS_SECTION))
+	if MatchEntry.is_new_to_drill(settings, PoolScreen.SETTINGS_SECTION):
+		lesson.start()
 
 
 func _show_result(summary: Dictionary) -> void:
 	match_finished.emit(court_id, summary)
-	var online := _net != null and _net.is_online()
-	if online:
-		_unanswered += 1
-		_net.finish_round(PoolScoreGame.GAME, summary)
+	MatchEntry.keep_marks(settings, PoolScreen.SETTINGS_SECTION, summary)
+	report.send(summary)
 	var looks: Array = (screen as PoolScreen).team_looks if screen is PoolScreen else []
 	var result := _show(RESULT) as PoolResult
 	result.show_result(summary)
-	result.show_sent(online)
+	result.follow(report)
 	result.call(&"show_faces", looks)
 	result.connect(&"rematch_requested", _start_match)
 	result.connect(&"leave_requested", close)
+	MatchEntry.offer_next(result, PoolScreen.SETTINGS_SECTION, summary, report, _play, _start_practice, "Luyện tập")
 	result.call(&"focus_default")
-
-
-## The server's answer to a round. Another minigame's, an earlier match's, or one that comes once the result is closed
-## is not shown.
-func _on_round_result(answer: Dictionary) -> void:
-	if str(answer.get("game", "")) != PoolScoreGame.GAME or int(answer.get("reason", -1)) in ServerScores.OPENING_REFUSALS:
-		return
-	_unanswered = maxi(_unanswered - 1, 0)
-	if _unanswered == 0 and screen is PoolResult:
-		(screen as PoolResult).show_saved(answer)
 
 
 # --- Bạn bè 1v1 online (PD-103) ---
@@ -351,6 +357,7 @@ func _begin_online(info: Dictionary, snapshot: PackedByteArray) -> void:
 	_client.lag_ticks = VersusWiring.simulated_lag_ticks(OS.get_cmdline_user_args())
 	if OS.is_debug_build():
 		_client.shot_measured.connect(_log_corrections)
+	report.begin_online()
 	var game := _open_table()
 	game.leave_requested.connect(close)
 	var names := PackedStringArray()
@@ -373,8 +380,14 @@ static func _log_corrections(shot_no: int, corrected: int, compared: int, larges
 func _on_ended(result: Dictionary) -> void:
 	if result.get("paired", false):
 		lobbies.ended(result)
+	if not _resume.is_empty():
+		# It ended while a menu kept the match given back off the screen: there is no table to come back to.
+		_resume.clear()
+		notice.emit(ENDED_WON if int(result.winner) == int(result.get("my_team", -1)) else ENDED_LOST)
+		return
 	if not is_online_match():
 		return  # already left
+	report.ended(bool(result.get("saved", false)))
 	_wait_for_result(_client, result, 0.0)
 
 
@@ -412,7 +425,7 @@ func _show_online_result(result: Dictionary) -> void:
 		notice.emit(OPPONENT_LEFT)
 	var view := _show(RESULT) as PoolResult
 	view.show_result(summary)
-	view.show_match_saved(bool(result.get("saved", false)))
+	view.follow(report)
 	view.call(&"show_faces", looks)
 	if result.get("paired", false):
 		lobbies.result(view, result)

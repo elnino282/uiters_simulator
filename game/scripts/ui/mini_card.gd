@@ -1,15 +1,20 @@
 class_name MiniCard
 extends PanelContainer
 ## The mini student card over another player (G12c; Figma 27 "Thẻ thu nhỏ" 208:4223, half scale): the shared
-## StudentCard with that player's name, major and Khoá (never the MSSV, PD-100), then the game's line (year badge, title, ĐRL) and
-## "Kết bạn" when the two are not friends yet ("Đã là bạn", "Đã gửi lời mời" otherwise). It stands beside the player,
-## inside the screen's safe margin. A second row keeps the player safe (PD-084): Ẩn tin hides that player's chat for
-## this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows the three reasons;
-## two lines under the row say how far the first two reach.
-## A friend's card has Nhắn riêng (PD-097). Rủ gặp (PD-085) shows the places to meet that this level has (set_meet_spots), and a line under the game's line
-## says what the two share (the server's `common`: Cùng ngành, Cùng khóa).
+## StudentCard with that player's name, major and Khoá (never the MSSV, PD-100), under it what the two share (the server's
+## `common`: Cùng ngành, Cùng khóa; and "Đã gặp hôm nay" once both greeted, PX-27), then the game's line (year badge, title,
+## ĐRL). It stands beside the player, inside the screen's safe margin; Esc, or a click outside, closes it.
+## The buttons are for getting to know each other (PX-14): Chào (show_greeting), Rủ chơi, which shows the places to meet that
+## this level has (PD-085, set_meet_spots), and Kết bạn while the two are not friends ("Đã là bạn", "Đã gửi lời mời"
+## otherwise), or a friend's Nhắn riêng (PD-097). "···" opens the row that keeps the player safe (PD-084): Ẩn tin hides
+## that player's chat for this player only (Hiện tin brings it back), Chặn asks once more and then blocks, Báo cáo shows
+## the three reasons; two lines under the row say how far the first two reach.
 ## Only a view: the signals ask the shell to send the request, hide the chat or report.
 
+## Chào, or Chào lại.
+signal greet_requested(peer_id: int)
+## Esc closed the card.
+signal dismissed
 signal friend_requested(display_name: String)
 signal hide_toggled(peer_id: int, hidden: bool)
 signal block_requested(peer_id: int, display_name: String)
@@ -23,7 +28,15 @@ signal discord_copied(discord_name: String)
 const FRIEND := "Đã là bạn"
 const PENDING := "Đã gửi lời mời"
 const ADD := "Kết bạn"
-const CLOSE_HINT := "Nhấn ra ngoài để đóng"
+const CLOSE_HINT := "Esc hoặc nhấn ra ngoài để đóng"
+const CLOSE_HINT_TOUCH := "Nhấn ra ngoài để đóng"
+const GREET := "Chào"
+const GREET_BACK := "Chào lại"
+const GREETED := "Đã chào"
+const MET := "Đã gặp hôm nay"
+## Three middle dots: the font has no "⋯".
+const MORE := "···"
+const MORE_TIP := "Ẩn tin, chặn, báo cáo"
 const HIDE := "Ẩn tin"
 const UNHIDE := "Hiện tin"
 const BLOCK := "Chặn"
@@ -32,7 +45,7 @@ const BLOCK_CONFIRM := "Bấm lần nữa để chặn"
 const SAFETY_NOTE := "Ẩn tin: ẩn chat phòng trên máy bạn, tới khi rời phòng\nChặn: hủy kết bạn, hai bên không nhắn hay rủ được nhau"
 const REPORT := "Báo cáo"
 const REPORT_CANCEL := "Hủy"
-const MEET := "Rủ gặp"
+const MEET := "Rủ chơi"
 const WHISPER := "Nhắn riêng"
 const MEET_COLUMNS := 3
 const LINE_FORMAT := "%s · %d ĐRL"
@@ -44,11 +57,15 @@ const MAJORS: MajorList = preload("res://data/avatar/majors.tres")
 const DISCORD_MARK := preload("res://assets/ui/brand/ui_brand_discord_small_v01.png")
 const COPY := "Chép"
 
+## What shows under the main buttons: how to close the card, the safety row, the report's reasons or the places to meet.
+enum Page { MAIN, MORE, REASONS, MEET }
+
 var profile: Dictionary = {}
 var _card: StudentCard
 var _badge: TextureRect
 var _line: Label
 var _title: Label
+var _greet: TouchHitButton
 var _add: TouchHitButton
 var _state: Label
 var _whisper: TouchHitButton
@@ -75,8 +92,7 @@ var _common: Label
 ## [[spot id, label]] the Rủ gặp row offers.
 var _spots: Array = [[MeetRules.HERE, MeetRules.label(MeetRules.HERE)]]
 var _block_armed: bool = false
-## "none" | "pending" | "friend" of the card on show.
-var _friend_state: String = "none"
+var _greeting := ChatRules.Greeting.CLOSED
 
 
 func _ready() -> void:
@@ -103,6 +119,11 @@ func _ready() -> void:
 	rows.add_child(_card_row)
 	_card = CARD_SCENE.instantiate() as StudentCard
 	_card_row.add_child(_card)
+	_common = Label.new()
+	_common.name = "Common"
+	_common.theme_type_variation = &"OnlineTitle"
+	_common.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(_common)
 	var info := HBoxContainer.new()
 	info.name = "Info"
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -130,11 +151,6 @@ func _ready() -> void:
 	info.add_child(tag)
 	_state = _label()
 	tag.add_child(_state)
-	_common = Label.new()
-	_common.name = "Common"
-	_common.theme_type_variation = &"OnlineMeta"
-	_common.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rows.add_child(_common)
 	# A friend's Discord: one strip, the mark and the word-sized @name, then Chép.
 	var strip := PanelContainer.new()
 	strip.name = "Discord"
@@ -160,40 +176,24 @@ func _ready() -> void:
 	_discord_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	discord_row.add_child(_discord_name)
 	var copy := _small_button("DiscordCopy", COPY, func() -> void:
-		DisplayServer.clipboard_set(_discord_name.text)
+		WebShare.copy(_discord_name.text)
 		discord_copied.emit(_discord_name.text), discord_row)
 	copy.tooltip_text = "Chép tên Discord để kết bạn trên Discord"
-	# The buttons share the card's width in equal columns.
 	var actions := HBoxContainer.new()
 	actions.name = "Actions"
 	actions.add_theme_constant_override(&"separation", 4)
 	rows.add_child(actions)
-	_add = TouchHitButton.new()
-	_add.name = "AddFriend"
-	_add.text = ADD
-	_add.theme_type_variation = &"OnlinePrimary"
-	_add.pressed.connect(func() -> void:
+	_greet = _main_button("Greet", GREET, func() -> void: greet_requested.emit(peer()), actions)
+	_meet = _main_button("Meet", MEET, open_meet, actions)
+	_add = _main_button("AddFriend", ADD, func() -> void:
 		friend_requested.emit(str(profile.get("name", "")))
-		_show_friend("pending"))
-	actions.add_child(_add)
-	_whisper = TouchHitButton.new()
-	_whisper.name = "Whisper"
-	_whisper.text = WHISPER
-	_whisper.theme_type_variation = &"OnlinePrimary"
-	_whisper.focus_mode = Control.FOCUS_NONE
-	_whisper.pressed.connect(func() -> void:
+		_show_friend("pending"), actions)
+	_whisper = _main_button("Whisper", WHISPER, func() -> void:
 		hide()
-		whisper_requested.emit(peer(), str(profile.get("name", ""))))
-	actions.add_child(_whisper)
-	_meet = TouchHitButton.new()
-	_meet.name = "Meet"
-	_meet.text = MEET
-	_meet.theme_type_variation = &"OnlinePrimary"
-	_meet.focus_mode = Control.FOCUS_NONE
-	_meet.pressed.connect(open_meet)
-	actions.add_child(_meet)
-	for button: Button in [_add, _whisper, _meet]:
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		whisper_requested.emit(peer(), str(profile.get("name", ""))), actions)
+	var more := _small_button("More", MORE, func() -> void:
+		_show_page(Page.MAIN if _safety.visible else Page.MORE), actions)
+	more.tooltip_text = MORE_TIP
 	_safety = HBoxContainer.new()
 	_safety.name = "Safety"
 	_safety.add_theme_constant_override(&"separation", 4)
@@ -201,6 +201,7 @@ func _ready() -> void:
 	_hide = _small_button("Hide", HIDE, func() -> void:
 		_hidden = not _hidden
 		_hide.text = UNHIDE if _hidden else HIDE
+		show_greeting(_greeting)
 		hide_toggled.emit(peer(), _hidden))
 	_block = _small_button("Block", BLOCK, func() -> void:
 		if not _block_armed:
@@ -209,9 +210,7 @@ func _ready() -> void:
 			return
 		block_requested.emit(peer(), str(profile.get("name", "")))
 		hide())
-	_small_button("Report", REPORT, func() -> void:
-		_safety.hide()
-		_reasons.show())
+	_small_button("Report", REPORT, _show_page.bind(Page.REASONS))
 	for button: Button in _safety.get_children():
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_safety_note = Label.new()
@@ -223,50 +222,44 @@ func _ready() -> void:
 	_close_hint.text = CLOSE_HINT
 	_close_hint.theme_type_variation = &"OnlineMeta"
 	_close_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Not a friend: the card has room for how to close it, under the rest (a friend's card is taller); it goes with the
-	# safety row, as the reasons and the places take that room.
-	# The note goes with the row: the reasons and the places take their place.
-	_safety.visibility_changed.connect(func() -> void:
-		_safety_note.visible = _safety.visible
-		if _close_hint != null:
-			_close_hint.visible = _safety.visible and _friend_state != "friend")
 	_reasons = HBoxContainer.new()
 	_reasons.name = "Reasons"
 	_reasons.add_theme_constant_override(&"separation", 4)
-	_reasons.hide()
 	rows.add_child(_reasons)
 	for reason: int in ModerationRules.REASON_TEXT:
 		_small_button("Reason%d" % reason, ModerationRules.reason_text(reason), func() -> void:
 			report_requested.emit(peer(), str(profile.get("name", "")), reason)
 			hide(), _reasons)
-	_small_button("Cancel", REPORT_CANCEL, func() -> void:
-		_reasons.hide()
-		_safety.show(), _reasons)
+	_small_button("Cancel", REPORT_CANCEL, _show_page.bind(Page.MORE), _reasons)
 	_meet_row = GridContainer.new()
 	_meet_row.name = "MeetRow"
 	_meet_row.columns = MEET_COLUMNS
 	_meet_row.add_theme_constant_override(&"h_separation", 4)
 	_meet_row.add_theme_constant_override(&"v_separation", 4)
-	_meet_row.hide()
 	rows.add_child(_meet_row)
 	rows.add_child(_close_hint)
+	_show_page(Page.MAIN)
+
+
+## Read before the game menu, which Esc opens while the player explores: with the card open Esc only closes the card.
+func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event.is_action_pressed(&"pause") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		hide()
+		dismissed.emit()
 
 
 ## Shows another player's card beside `near` (its head on the screen): {peer, name, major, cohort, badge,
 ## title, drl, avatar_json, friend ("none" | "pending" | "friend"), hidden (its chat is hidden here), discord (a
-## friend's "@name" when shown, PD-105)}.
+## friend's "@name" when shown, PD-105), greeting (ChatRules.Greeting)}.
 func show_profile(data: Dictionary, near: Vector2) -> void:
 	profile = data
 	_hidden = bool(data.get("hidden", false))
 	_hide.text = UNHIDE if _hidden else HIDE
 	_block_armed = false
 	_block.text = BLOCK
-	_safety.show()
-	_reasons.hide()
-	_meet_row.hide()
-	var common: Array = data.get("common", [])
-	_common.text = " · ".join(PackedStringArray(common))
-	_common.visible = not common.is_empty()
+	_show_page(Page.MAIN)
+	show_greeting(int(data.get("greeting", ChatRules.Greeting.CLOSED)) as ChatRules.Greeting)
 	_discord_name.text = str(data.get("discord", ""))
 	_discord.visible = not _discord_name.text.is_empty()
 	_card.show_card({"name": str(data.get("name", "")), "major": MAJORS.name_of(StringName(str(data.get("major", "")))),
@@ -303,7 +296,8 @@ func set_touch_enabled(on: bool) -> void:
 			_discord.reparent(parent, false)
 			if not on:
 				rows.move_child(_discord, _common.get_index() + 1)
-	for btn: TouchHitButton in [_add, _whisper, _meet]:
+	_close_hint.text = CLOSE_HINT_TOUCH if on else CLOSE_HINT
+	for btn: TouchHitButton in [_greet, _meet, _add, _whisper]:
 		btn.custom_minimum_size = Vector2(44, 44) if on else Vector2.ZERO
 		btn.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
 	if _safety != null:
@@ -330,8 +324,12 @@ func _effective_safe_rect() -> Rect2:
 	var top := float(_safe_insets.get("top", 0.0))
 	var right := float(_safe_insets.get("right", 0.0))
 	var bottom := float(_safe_insets.get("bottom", 0.0))
-	return Rect2(SAFE.position.x + left, SAFE.position.y + top,
-			maxf(120.0, SAFE.size.x - left - right), maxf(120.0, SAFE.size.y - top - bottom))
+	# SAFE is the 640x360 view less its margin; a wider or taller view (PD-069) keeps the same margin.
+	var area := SAFE
+	if is_inside_tree():
+		area = get_viewport_rect().grow(-SAFE.position.x)
+	return Rect2(area.position.x + left, area.position.y + top,
+			maxf(120.0, area.size.x - left - right), maxf(120.0, area.size.y - top - bottom))
 
 
 func peer() -> int:
@@ -347,16 +345,36 @@ func _show_friend(state: String) -> void:
 	(_state.get_parent() as Control).visible = state != "none"
 	_state.text = FRIEND if state == "friend" else PENDING
 	_whisper.visible = state == "friend"
-	_friend_state = state
-	_close_hint.visible = state != "friend" and _safety.visible
 
 
-## Rủ gặp: shows the places.
+## Where today's greeting between the two stands (PX-27). No Chào to someone whose chat the player hid, nor where the
+## server says none can be sent.
+func show_greeting(greeting: ChatRules.Greeting) -> void:
+	_greeting = greeting
+	_greet.visible = greeting != ChatRules.Greeting.CLOSED and not _hidden
+	_greet.disabled = greeting in [ChatRules.Greeting.SAID, ChatRules.Greeting.MET]
+	_greet.text = GREETED if _greet.disabled else (GREET_BACK if greeting == ChatRules.Greeting.HEARD else GREET)
+	var shared := PackedStringArray(profile.get("common", []) as Array)
+	if greeting == ChatRules.Greeting.MET:
+		shared.append(MET)
+	_common.text = " · ".join(shared)
+	_common.visible = not shared.is_empty()
+
+
+func _show_page(page: Page) -> void:
+	_safety.visible = page == Page.MORE
+	_safety_note.visible = page == Page.MORE
+	_reasons.visible = page == Page.REASONS
+	_meet_row.visible = page == Page.MEET
+	_close_hint.visible = page == Page.MAIN
+	if visible:
+		_fit_on_screen.call_deferred()
+
+
+## Rủ chơi: shows the places to meet (Rủ gặp).
 func open_meet() -> void:
 	_fill_meet_row()
-	_safety.hide()
-	_reasons.hide()
-	_meet_row.show()
+	_show_page(Page.MEET)
 
 
 ## The places Rủ gặp offers: [[spot id, label]], the player's own spot first (MeetWiring, from the level).
@@ -374,11 +392,7 @@ func _fill_meet_row() -> void:
 		_small_button("Spot_" + spot, str(entry[1]), func() -> void:
 			meet_requested.emit(peer(), str(profile.get("name", "")), spot)
 			hide(), _meet_row)
-	_small_button("MeetCancel", REPORT_CANCEL, func() -> void:
-		_meet_row.hide()
-		_safety.show()
-		_fit_on_screen.call_deferred(), _meet_row)
-	_fit_on_screen.call_deferred()
+	_small_button("MeetCancel", REPORT_CANCEL, _show_page.bind(Page.MAIN), _meet_row)
 
 
 ## Shrinks to what shows and stays inside the safe margin (the rows change height).
@@ -395,6 +409,19 @@ func _resize_card(safe: Rect2) -> void:
 	var view_height := minf(_rows.get_combined_minimum_size().y, max_height)
 	_scroll.custom_minimum_size.y = view_height if _touch_enabled else 0.0
 	reset_size()
+
+
+## A button of the main row, `actions`: they share its width in equal columns.
+func _main_button(node_name: String, text: String, action: Callable, actions: Control) -> TouchHitButton:
+	var button := TouchHitButton.new()
+	button.name = node_name
+	button.text = text
+	button.theme_type_variation = &"OnlinePrimary"
+	button.focus_mode = Control.FOCUS_NONE
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(action)
+	actions.add_child(button)
+	return button
 
 
 ## A button in the safety row (or `parent`), named `node_name`.

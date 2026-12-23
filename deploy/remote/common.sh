@@ -167,3 +167,16 @@ check_health() {
 	[[ "$ws_code" == 101 ]] || { log "WebSocket upgrade on /ws answered $ws_code"; return 1; }
 	log "healthy: $ver"
 }
+
+# Discord linking's HTTP port (9081), through Caddy, when linking is enabled. The game runs without it, so a wrong answer
+# is a warning only: it never fails a deploy.
+check_discord_link() {
+	grep -q '^DISCORD_LINK_ENABLED=1' "$APP_DIR/.env" 2>/dev/null || return 0
+	local answer
+	answer="$(curl -s -m 5 -w ' HTTP %{http_code}' "http://127.0.0.1:$HTTP_PORT/healthz/game" || true)"
+	if grep -q '"discord":"on"' <<<"$answer"; then
+		log "Discord linking: on"
+	else
+		log "WARNING: Discord linking is enabled in .env but /healthz/game answered: ${answer:0:200} (see the server log's discord_link line)"
+	fi
+}

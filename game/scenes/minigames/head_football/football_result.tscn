@@ -16,14 +16,14 @@ content_margin_left = 5.0
 content_margin_top = 0.0
 content_margin_right = 5.0
 content_margin_bottom = 0.0
-bg_color = Color(0.333333, 0.537255, 0.6, 1)
+bg_color = Color(0.207843, 0.337255, 0.419608, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxEmpty" id="row_plain"]
 content_margin_left = 3.0
-content_margin_top = 2.0
+content_margin_top = 1.0
 content_margin_right = 3.0
-content_margin_bottom = 2.0
+content_margin_bottom = 1.0
 
 [node name="FootballResult" instance=ExtResource("1_base")]
 stat_keys = Array[String](["score", "own_goals", "on_target/shots", "headers", "volleys", "supers", "saves", "traps"])
@@ -44,6 +44,9 @@ text = "XANH"
 [node name="GreenChip" parent="Center/Card/Columns/Left/ScoreRow"]
 theme_override_styles/normal = SubResource("team_white")
 text = "TRẮNG"
+
+[node name="TableRows" parent="Center/Card/Columns/Left/Table"]
+theme_override_constants/separation = -2
 
 [node name="Name" parent="Center/Card/Columns/Left/Table/TableRows/Points/Cells"]
 text = "Bàn thắng"
@@ -95,4 +98,4 @@ text = "Cứu thua"
 text = "Đệm bóng"
 
 [node name="Unrated" parent="Center/Card/Columns/Left"]
-text = "Đấu máy không tính Elo"
+text = ""

@@ -1,9 +1,9 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/versus_menus_test.gd
-## G8: the view-only screens of Đối kháng, each alone under the root at 640x360 (copy of the v2 frames, G8R). Kiểu đấu
-## (Figma 109:152): the copy, Đấu NPC 1v1, Bạn bè 1v1 locked ("Sắp có") until set_online_enabled() (no 2v2 since G8R,
-## PD-059). Độ khó (109:287): the heading of the mode, Vừa picked at first, "Bắt đầu trận" confirms the row picked.
-## Cách chơi (109:522): the six actions and their keys, "Đã hiểu, vào trận" hidden when opened from the pause. Tạm dừng
+## G8: the view-only screens of Đối kháng, each alone under the root at 640x360 (copy of the v2 frames, G8R). Vào trận
+## (PX-12): one press on Chơi ngay plays at the level lit, the levels say what was reached there, Chơi với người is off
+## outside a room and lit only when someone else is in it. Cách chơi (109:522): the six actions, their keys and the
+## rules, to read only. Tạm dừng
 ## (64:81): hidden at first, the online line only online, Cài đặt locked, Esc left to the match screen. Kết quả
 ## (109:642): win and loss, the score, the player's and the opponent's statistics side by side (with Úp rổ and Siêu
 ## ném), unrated (one line, no Elo side) and rated (the Elo change and the top five).
@@ -11,22 +11,15 @@ extends SceneTreeTest
 
 const DIR := "res://scenes/minigames/basketball/"
 const SCREEN := Rect2(0, 0, 640, 360)
+const TEST_SETTINGS := "user://test_versus_menus_settings.cfg"
 const SAFE := Rect2(8, 8, 624, 344)
-const SOON := "Sắp có"
 const MODE_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Đối kháng",
-	"Npc1v1Card/Rows/Head/Title": "Đấu NPC 1v1", "Npc1v1Card/Rows/Head/Chip/ChipLabel": "Ngoại tuyến",
-	"Npc1v1Card/Rows/Line1": "Luyện với máy · 3 độ khó · không tính Elo", "%Npc1v1": "Chọn",
-	"Friend1v1Card/Rows/Head/Title": "Bạn bè 1v1", "Friend1v1Card/Rows/Head/Chip/ChipLabel": "Trực tuyến",
-	"Friend1v1Card/Rows/Line1": "Trực tuyến trong phòng · tính Elo",
-	"%Friend1v1": "Chọn", "%Friend1v1Soon/SoonLabel": SOON,
-	"TutorialCard/Row/Text/Title": "Học chơi", "TutorialCard/Row/Text/Line1": "3 chương · 12 bài ngắn · máy làm mẫu, bạn làm theo",
-	"%Tutorial": "Học chơi",
-}
-## The first-time card of Kiểu đấu (G8T-5, PD-065).
-const OFFER_TEXT := {
-	"Offer/Center/Card/Rows/Title": "Lần đầu chơi Đối kháng?", "%OfferNo": "Để sau", "%OfferYes": "Học chơi",
-	"Offer/Center/Card/Rows/Line": "Học chơi khoảng 5 phút: máy làm mẫu từng động tác, bạn làm theo. Học lại lúc nào cũng được.",
+	"Cards/Npc1v1Card/Rows/Head/Title": "Đấu với máy", "Cards/Npc1v1Card/Rows/Head/Chip/ChipLabel": "60 giây",
+	"%Easy": "Dễ", "%Normal": "Vừa", "%Hard": "Khó", "Cards/Npc1v1Card/Rows/Line1": "NPC phản ứng chậm, ít cướp bóng",
+	"%Npc1v1": "Chơi ngay · máy Dễ",
+	"Cards/Friend1v1Card/Row/Text/Title": "Chơi với người", "%Line1": VersusModeMenu.OFFLINE_LINE, "%Friend1v1": "Đấu tại chỗ",
+	"Cards/TutorialCard/Row/Line1": "3 chương · 12 bài ngắn", "%Tutorial": "Học chơi",
 }
 const CHAPTERS_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Học chơi",
@@ -40,18 +33,6 @@ const LESSON_PAUSE_TEXT := {
 	"Center/Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%Replay": "Xem mẫu lại", "%Skip": "Bỏ qua bài",
 	"%Chapters": "Chọn chương", "%Leave": "Thoát",
 }
-const DIFFICULTY_TEXT := {
-	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "%Heading": "Đấu NPC 1v1",
-	"LevelPanel/Rows/Title": "Độ khó",
-	"%Easy/Row/Name": "Dễ", "%Easy/Row/Text": "NPC phản ứng chậm, ít cướp bóng",
-	"%Normal/Row/Name": "Vừa", "%Normal/Row/Text": "Phản ứng nhanh hơn, biết chặn khi bạn ném",
-	"%Hard/Row/Name": "Khó", "%Hard/Row/Text": "Phản ứng nhanh, hay giả ném và lướt qua người",
-	"%Start": "Bắt đầu trận",
-	"RulesPanel/Rows/Title": "Luật trận", "RulesPanel/Rows/Rule1": "· Nhìn ngang · 1 đấu 1 · 2 rổ",
-	"RulesPanel/Rows/Rule2": "· Trận 60 giây · hòa thì hiệp phụ 15 giây",
-	"RulesPanel/Rows/Rule3": "· 2 điểm trong vạch · 3 điểm ngoài vạch · úp rổ 2",
-	"RulesPanel/Rows/Rule4": "· Đầy năng lượng: Siêu ném", "RulesPanel/Rows/Rule5": "· Không phạm lỗi · không tính Elo",
-}
 ## Each action of Cách chơi (v2): its row, its keys ("/" between alternatives) and its line.
 const HOW_TO_ACTIONS := [
 	["Left/Run", ["A", "D"], "Chạy"],
@@ -63,7 +44,7 @@ const HOW_TO_ACTIONS := [
 ]
 const HOW_TO_TEXT := {
 	"BackPanel/Row/EscKey": "Esc", "BackPanel/Row/BackLabel": "Quay lại", "TitleFrame/Heading": "Cách chơi",
-	"%Start": "Đã hiểu, vào trận", "%Tutorial": "Học chơi",
+	"Panel/Rows/Rules": "Trận 60 giây, hòa thì hiệp phụ 15 giây · 2 điểm trong vạch, 3 điểm ngoài vạch, úp rổ 2 · Đầy năng lượng: Siêu ném",
 }
 const PAUSE_TEXT := {
 	"Center/Card/Rows/Title": "Tạm dừng", "%Resume": "Tiếp tục", "%HowTo": "Cách chơi", "%Settings": "Cài đặt",
@@ -94,7 +75,6 @@ const BOLD := [&"OnlineTitle", &"OnlineOnDark"]
 
 func run_tests() -> void:
 	await _test_mode_menu()
-	await _test_difficulty()
 	await _test_how_to()
 	await _test_pause()
 	await _test_result()
@@ -168,110 +148,97 @@ func _check_screen(screen: Control, copy: Dictionary, label: String) -> void:
 
 func _test_mode_menu() -> void:
 	var menu := await _open("versus_mode_menu") as VersusModeMenu
-	_check_screen(menu, MODE_TEXT, "Kiểu đấu")
+	_check_screen(menu, MODE_TEXT, "Vào trận")
 	var chosen := record(menu.mode_chosen)
 	var backs := record(menu.back_requested)
 	menu.focus_default()
-	check(_focused() == menu.get_node("%Npc1v1"), "Kiểu đấu: focus starts on Đấu NPC 1v1")
+	check(_focused() == menu.get_node("%Npc1v1"), "Vào trận: focus starts on Chơi ngay")
 	await tap_action(&"ui_accept")
-	check_eq(chosen, [[&"npc_1v1"]], "Kiểu đấu: Enter on the focused card chooses Đấu NPC 1v1")
+	check_eq(chosen, [[&"npc_1v1"]], "Vào trận: Enter plays the computer at once")
 	await _click(menu.get_node("%Npc1v1"))
-	check_eq(chosen.back(), [&"npc_1v1"], "Kiểu đấu: a click chooses Đấu NPC 1v1")
-	check(not menu.has_node("%Npc2v2") and not menu.has_node("%Online2v2"), "Kiểu đấu: no 2v2 cards (side view, 1v1 only)")
-	var button := menu.get_node("%Friend1v1") as Button
-	check(button.disabled and button.tooltip_text == SOON, "Kiểu đấu: Friend1v1 is locked with the Sắp có tooltip")
-	check((menu.get_node("%Friend1v1Soon") as Control).is_visible_in_tree(), "Kiểu đấu: Friend1v1 shows the Sắp có chip")
-	await _click(button)
-	check_eq(chosen.size(), 2, "Kiểu đấu: a click on a locked mode chooses nothing")
-	menu.set_online_enabled(true)
-	await ticks(2)
-	check(not button.disabled and button.tooltip_text.is_empty(), "Kiểu đấu: Friend1v1 unlocks online")
-	check(not (menu.get_node("%Friend1v1Soon") as Control).visible, "Kiểu đấu: Friend1v1 drops the Sắp có chip")
-	await _click(menu.get_node("%Friend1v1"))
-	check_eq(chosen.slice(2), [[&"friend_1v1"]], "Kiểu đấu: the online mode is chosen once unlocked")
-	_check_screen(menu, {}, "Kiểu đấu online")
-	menu.set_online_enabled(false)
-	check(button.disabled, "Kiểu đấu: the online mode locks again")
+	check_eq(chosen.size(), 2, "Vào trận: so does a click")
+	check_eq(menu.level(), &"easy", "Vào trận: Dễ is lit at first")
+	for level: Array in [[&"hard", "%Hard", "Khó"], [&"normal", "%Normal", "Vừa"], [&"easy", "%Easy", "Dễ"]]:
+		await _click(menu.get_node(level[1]))
+		check_eq(menu.level(), level[0], "Vào trận: a click picks %s" % level[2])
+		check_eq(_text(menu, "%Npc1v1"), "Chơi ngay · máy " + level[2], "Vào trận: Chơi ngay names the level")
+		check_eq(_text(menu, "Cards/Npc1v1Card/Rows/Line1"), menu.level_lines[MatchEntry.LEVELS.find(level[0])], "Vào trận: the line tells how it plays")
+		_check_screen(menu, {}, "Vào trận at " + level[2])
+	await _click(menu.get_node("%Easy"))
+	check(menu.level() == &"easy" and chosen.size() == 2, "Vào trận: a second click keeps the level, and picking one starts nothing")
+	await _test_levels(menu)
+	await _test_people(menu, chosen)
 	await tap_action(&"pause")
-	check_eq(backs.size(), 1, "Kiểu đấu: Esc goes back")
+	check_eq(backs.size(), 1, "Vào trận: Esc goes back")
 	await _click(menu.get_node("%Back"))
-	check_eq(backs.size(), 2, "Kiểu đấu: Quay lại goes back")
+	check_eq(backs.size(), 2, "Vào trận: Quay lại goes back")
 	var learn := record(menu.tutorial_chosen)
 	await _click(menu.get_node("%Tutorial"))
-	check_eq(learn.size(), 1, "Kiểu đấu: Học chơi opens the lessons (G8T-5)")
-	check(not menu.offer_shown(), "Kiểu đấu: the first-time card is hidden at first")
-	menu.show_offer()
-	await ticks(1)
-	_check_screen(menu.get_node("Offer"), {}, "Kiểu đấu first-time card")
-	for path: String in OFFER_TEXT:
-		check_eq(menu.get_node(path).get("text"), OFFER_TEXT[path], "Kiểu đấu first-time copy: %s" % path)
-	check(_focused() == menu.get_node("%OfferYes"), "Kiểu đấu: the card's focus is on Học chơi")
-	await tap_action(&"pause")
-	check(not menu.offer_shown() and backs.size() == 2, "Kiểu đấu: Esc closes the card (Để sau) without going back")
-	check(_focused() == menu.get_node("%Npc1v1"), "and the focus goes back to Đấu NPC 1v1")
-	menu.show_offer()
-	await _click(menu.get_node("%OfferNo"))
-	check(not menu.offer_shown() and learn.size() == 1, "Kiểu đấu: Để sau closes it")
-	menu.show_offer()
-	await _click(menu.get_node("%OfferYes"))
-	check_eq(learn.size(), 2, "Kiểu đấu: the card's Học chơi opens the lessons")
-	menu.close_offer()
+	check_eq(learn.size(), 1, "Vào trận: Học chơi opens the lessons (G8T-5)")
 	# Thử 30 giây is basketball's: football and badminton use this menu too.
 	var quick := record(menu.quick_chosen)
-	check(not (menu.get_node("%Quick") as Control).visible and not (menu.get_node("%OfferQuick") as Control).visible, "Kiểu đấu: no Thử 30 giây until it is asked for")
+	check(not (menu.get_node("%Quick") as Control).visible, "Vào trận: no Thử 30 giây until it is asked for")
 	menu.enable_quick()
 	await ticks(2)
-	_check_screen(menu, {}, "Kiểu đấu with Thử 30 giây")
+	_check_screen(menu, {}, "Vào trận with Thử 30 giây")
 	await _click(menu.get_node("%Quick"))
-	check_eq(quick.size(), 1, "Kiểu đấu: Thử 30 giây")
-	menu.show_offer()
-	await ticks(2)
-	_check_screen(menu.get_node("Offer"), {}, "Kiểu đấu first-time card with Thử 30 giây")
-	check(_focused() == menu.get_node("%OfferQuick"), "Kiểu đấu: the card's focus is on Thử 30 giây")
-	await tap_action(&"ui_accept")
-	check_eq(quick.size(), 2, "Kiểu đấu: Enter takes it")
-	menu.close_offer()
+	check_eq(quick.size(), 1, "Vào trận: Thử 30 giây")
 	menu.hide()
 	await tap_action(&"pause")
-	check_eq(backs.size(), 2, "Kiểu đấu: hidden, Esc is not taken")
+	check_eq(backs.size(), 2, "Vào trận: hidden, Esc is not taken")
 	await _close(menu)
 
 
-func _test_difficulty() -> void:
-	var screen := await _open("versus_difficulty") as VersusDifficulty
-	screen.setup(&"npc_1v1")
+## The level played last is lit, and each level says what the player reached there on this device.
+func _test_levels(menu: VersusModeMenu) -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	var settings := LocalSettings.new(TEST_SETTINGS)
+	menu.show_levels(settings, "basketball")
+	check(menu.level() == &"easy" and _text(menu, "%Easy") == "Dễ", "Nothing played yet: Dễ, with no mark")
+	MatchEntry.remember(settings, "basketball", &"normal")
+	MatchEntry.keep_marks(settings, "basketball", {"winner": 0, "my_team": 0, "difficulty": "easy"})
+	MatchEntry.keep_marks(settings, "basketball", {"winner": 1, "my_team": 0, "difficulty": "normal"})
+	menu.show_levels(settings, "basketball")
 	await ticks(1)
-	_check_screen(screen, DIFFICULTY_TEXT, "Độ khó")
-	var chosen := record(screen.difficulty_chosen)
-	var backs := record(screen.back_requested)
-	check_eq(screen.level(), &"normal", "Độ khó: Vừa is picked at first")
-	screen.focus_default()
-	check(_focused() == screen.get_node("%Start"), "Độ khó: focus starts on Bắt đầu trận")
-	await tap_action(&"ui_accept")
-	check_eq(chosen, [[&"normal"]], "Độ khó: Enter starts with Vừa")
-	for level: Array in [[&"easy", "%Easy"], [&"hard", "%Hard"], [&"normal", "%Normal"]]:
-		await _click(screen.get_node(level[1]))
-		check_eq(screen.level(), level[0], "Độ khó: a click picks %s" % level[0])
-		var pressed := 0
-		for path: String in ["%Easy", "%Normal", "%Hard"]:
-			pressed += int((screen.get_node(path) as Button).button_pressed)
-		check_eq(pressed, 1, "Độ khó: one row is lit")
-		check_eq(chosen.size(), 1, "Độ khó: picking a row does not start the match")
-		await _click(screen.get_node("%Start"))
-		check_eq(chosen.back(), [level[0]], "Độ khó: Bắt đầu trận confirms %s" % level[0])
-		chosen.pop_back()
-	await _click(screen.get_node("%Hard"))
-	await _click(screen.get_node("%Hard"))
-	check_eq(screen.level(), &"hard", "Độ khó: a second click keeps the row picked")
-	screen.setup(&"npc_2v2")
-	await ticks(1)
-	check_eq((screen.get_node("%Heading") as Label).text, "Đấu NPC 1v1", "Độ khó: there is no 2v2 heading any more (PD-059)")
-	check(not screen.has_node("LevelPanel/Rows/Teammate"), "Độ khó: no 2v2 teammate line")
-	await tap_action(&"pause")
-	check_eq(backs.size(), 1, "Độ khó: Esc goes back")
-	await _click(screen.get_node("%Back"))
-	check_eq(backs.size(), 2, "Độ khó: Quay lại goes back")
-	await _close(screen)
+	check_eq(menu.level(), &"normal", "The level played last is lit")
+	check_eq([_text(menu, "%Easy"), _text(menu, "%Normal"), _text(menu, "%Hard")], ["Dễ · 1/3 sao", "Vừa", "Khó"], "A level beaten has its first star; a lost match does not count")
+	MatchEntry.keep_marks(settings, "basketball", {"winner": 0, "my_team": 0, "difficulty": "easy", "stats": {"blocks": 2}})
+	menu.show_levels(settings, "basketball")
+	(menu.get_node("%Easy") as Button).button_pressed = true
+	check_eq(_text(menu, "%Easy"), "Dễ · 2/3 sao", "Another win adds its own star")
+	check_eq([_text(menu, "%Ask1"), _text(menu, "%Ask2"), _text(menu, "%Ask3")], ["Thắng", "Ném vào từ 50%", "Một cú chặn"], "What the stars ask is said before the match")
+	check_eq([1, 2, 3].map(func(i: int) -> bool: return (menu.get_node("%%Star%d" % i) as UiCheckMark).checked), [true, false, true], "with the held ones ticked")
+	settings.set_value("basketball", MatchEntry.LEVEL_KEY, "brutal")
+	check_eq(MatchEntry.last_level(settings, "basketball"), &"easy", "A level nobody knows counts as Dễ")
+	_check_screen(menu, {}, "Vào trận with marks")
+	menu.show_levels(null, "basketball")
+	check(menu.level() == &"easy" and _text(menu, "%Easy") == "Dễ", "Without settings nothing is remembered")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+
+
+func _test_people(menu: VersusModeMenu, chosen: Array) -> void:
+	var here := menu.get_node("%Friend1v1") as Button
+	var by_code := menu.get_node("%Matches") as Button
+	var asked := record(menu.matches_requested)
+	var before := chosen.size()
+	check(here.disabled and not by_code.visible, "Out of a room there is nobody to play")
+	await _click(here)
+	check_eq(chosen.size(), before, "and a click chooses nothing")
+	menu.set_online_enabled(true, 0, true)
+	await ticks(2)
+	check(not here.disabled and here.theme_type_variation == &"OnlineButton" and _text(menu, "%Line1") == VersusModeMenu.ALONE_LINE,
+			"Alone in the room: both ways are open, neither is lit, and the line says why")
+	_check_screen(menu, {}, "Vào trận alone in a room")
+	await _click(by_code)
+	check_eq(asked.size(), 1, "Mã, link, xếp hạng asks for the matches")
+	menu.set_online_enabled(true, 3, true)
+	await ticks(2)
+	check(here.theme_type_variation == &"OnlinePrimary" and _text(menu, "%Line1") == "3 người khác đang ở trong phòng", "With others there Đấu tại chỗ is lit")
+	_check_screen(menu, {}, "Vào trận with others in the room")
+	await _click(here)
+	check_eq(chosen.back(), [&"friend_1v1"], "Đấu tại chỗ chooses the match with people")
+	menu.set_online_enabled(false)
+	check(here.disabled and not by_code.visible, "Out of the room both are off again")
 
 
 func _test_how_to() -> void:
@@ -287,38 +254,13 @@ func _test_how_to() -> void:
 	check_eq(copy.size(), HOW_TO_TEXT.size() + 6, "Cách chơi lists six actions")
 	check(not screen.has_node("Panel/Rows/Tips"), "Cách chơi: the buttons and what they do, no tips under them")
 	check(not screen.has_node("Panel/Rows/Columns/Right/Pass") and not screen.has_node("Panel/Rows/Columns/Right/Block"), "Cách chơi: no pass and no L block row (PD-059)")
-	screen.setup(true)
-	await ticks(1)
 	_check_screen(screen, copy, "Cách chơi")
-	var paper := screen.get_node("Panel") as Control
-	var actions := screen.get_node("Panel/Rows/Actions") as Control
-	check(paper.get_global_rect().end.y - actions.get_global_rect().end.y <= 12.0, "Cách chơi: the paper ends under the buttons (%s)" % paper.get_global_rect())
-	check(actions.get_global_rect().position.y - (screen.get_node("Panel/Rows/Columns") as Control).get_global_rect().end.y <= 16.0, "Cách chơi: no empty band between the keys and the buttons")
-	var starts := record(screen.start_requested)
+	check(not screen.has_node("%Start"), "Cách chơi is read only: no match waits for it")
 	var backs := record(screen.back_requested)
 	await _check_one_scheme(screen, "Cách chơi")
-	screen.focus_default()
-	check(_focused() == screen.get_node("%Start"), "Cách chơi: focus starts on Đã hiểu, vào trận")
-	await tap_action(&"ui_accept")
-	check_eq(starts.size(), 1, "Cách chơi: Enter starts the match")
-	await _click(screen.get_node("%Start"))
-	check_eq(starts.size(), 2, "Cách chơi: a click starts the match")
 	await tap_action(&"pause")
-	check_eq(backs.size(), 1, "Cách chơi: Esc goes back")
-	var learn := record(screen.tutorial_requested)
-	await _click(screen.get_node("%Tutorial"))
-	check_eq(learn.size(), 1, "Cách chơi: Học chơi opens the lessons (G8T-5)")
-	screen.setup(false)
-	await ticks(1)
-	check(not (screen.get_node("%Start") as Button).visible, "Cách chơi from the pause: no start button")
-	check(not (screen.get_node("%Tutorial") as Button).visible, "Cách chơi from the pause: no Học chơi either")
-	_check_screen(screen, {}, "Cách chơi from the pause")
-	screen.focus_default()
-	await tap_action(&"ui_accept")
-	check_eq(starts.size(), 2, "Cách chơi from the pause: Enter starts nothing")
 	await _click(screen.get_node("%Back"))
-	await tap_action(&"pause")
-	check_eq(backs.size(), 3, "Cách chơi from the pause: Quay lại and Esc go back")
+	check_eq(backs.size(), 2, "Cách chơi: Quay lại and Esc go back")
 	await _close(screen)
 
 
@@ -420,7 +362,7 @@ func _test_result() -> void:
 	var heading := result.get_node("%Heading") as Label
 	var elo := result.get_node("%EloColumn") as Control
 	var unrated := result.get_node("%Unrated") as Label
-	for chip: Array in [["ScoreRow/RedChip", "c46c56"], ["ScoreRow/GreenChip", "527a49"]]:
+	for chip: Array in [["ScoreRow/RedChip", "914b4b"], ["ScoreRow/GreenChip", "365b3d"]]:
 		var box := (result.get_node(RESULT_LEFT + chip[0]) as Label).get_theme_stylebox(&"normal") as StyleBoxFlat
 		check_eq(box.bg_color.to_html(false), chip[1], "Kết quả: team colour of %s" % chip[0])
 
@@ -429,7 +371,7 @@ func _test_result() -> void:
 	_check_screen(result, RESULT_TEXT, "Kết quả thắng")
 	_check_result_buttons(result)
 	check_eq(heading.text, "Thắng!", "Kết quả: the winner reads Thắng!")
-	check_eq(heading.get_theme_color(&"font_color").to_html(false), "527a49", "Kết quả: Thắng! is green")
+	check_eq(heading.get_theme_color(&"font_color").to_html(false), "365b3d", "Kết quả: Thắng! is green")
 	check_eq(_text(result, "%Score"), "11 – 8", "Kết quả: the score, red first")
 	check_eq(STAT_VALUES.map(func(path: String) -> String: return _text(result, path)),
 			["11", "5/8", "1", "2", "1", "3", "4"], "Kết quả: the player's column of statistics, Úp rổ and Siêu ném in it")

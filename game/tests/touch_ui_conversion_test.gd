@@ -15,6 +15,7 @@ func run_tests() -> void:
 	await _test_compose_bar_finger_tap()
 	await _test_campus_hud_prompt_quest_dialogue_sign()
 	await _test_chat_and_menus()
+	await _test_reward_dialog()
 	await _test_discord_touch_actions()
 	await _test_shootout_and_versus_menus()
 	await _test_piano_touch_conversion()
@@ -182,6 +183,24 @@ func _test_character_and_room_compose_bars() -> void:
 	for panel: Control in [preview, customize, char_scr.get_node("CardPanel") as Control]:
 		check(Rect2(0, 0, 640, 352).encloses(panel.get_global_rect()), "A06: %s keeps the 8 px bottom margin" % panel.name)
 	check(not preview.get_global_rect().intersects(customize.get_global_rect()), "A06: Preview controls do not widen over the customization panel")
+	# A phone shows no tooltip: the chosen colour's name is under each colour row's title.
+	var hair_title := char_scr.get_node("CustomPanel/Rows/HairColourRow/Label") as Label
+	var skin_title := char_scr.get_node("CustomPanel/Rows/SkinRow/Label") as Label
+	char_scr.pick(&"hair_colour", &"hair_dark_brown")
+	char_scr.pick(&"skin", char_scr.catalog.choosable(&"skin")[1].id)
+	await ticks(1)
+	check_eq(hair_title.text, "Màu tóc\nNâu đậm", "A06: The hair colour row names the chosen colour on touch")
+	check_eq(skin_title.text, "Màu da\nTrung bình", "A06: and so does the skin row")
+	for title: Label in [hair_title, skin_title]:
+		check(title.get_line_count() == 2 and title.get_minimum_size().x <= title.size.x
+				and customize.get_global_rect().encloses((title.get_parent() as Control).get_global_rect()),
+				"A06: %s fits its row on two lines (%s)" % [title.text.replace("\n", " / "), title.size])
+	check(Rect2(0, 0, 640, 352).encloses(customize.get_global_rect())
+			and customize.get_global_rect().encloses((char_scr.get_node("%Accessories") as Control).get_global_rect()),
+			"A06: The customization panel still keeps its content and the 8 px bottom margin")
+	char_scr.set_touch_enabled(false)
+	check(hair_title.text == "Màu tóc" and skin_title.text == "Màu da", "A06: Off touch the colour rows keep their titles alone")
+	char_scr.set_touch_enabled(true)
 	var name_input := char_scr.get_node("%NameInput") as LineEdit
 	await _tap_gui(name_input.get_global_rect().get_center())
 	var char_bar := char_scr.get_node("TouchComposeBar") as TouchComposeBar
@@ -416,6 +435,33 @@ func _test_campus_hud_prompt_quest_dialogue_sign() -> void:
 	await _press_at(Vector2(16, 16))
 	check(not sign.visible, "A11: Tapping outside the image closes SignView")
 	sign.get_parent().free()
+
+
+## Nhận vật phẩm: its buttons are finger-height on touch and the box with four items still fits the screen.
+func _test_reward_dialog() -> void:
+	var dialog := await _mount_control("res://scenes/ui/reward_dialog.tscn") as RewardDialog
+	var items: Array[ItemDefinition] = []
+	for id: String in ["item_club_shirt", "item_youth_union_shirt", "item_freshman_cap", "item_faculty_shirt"]:
+		items.append(load("res://data/items/%s.tres" % id) as ItemDefinition)
+	dialog.add_reward(items, 2, 50, true)
+	await ticks(2)
+	var buttons: Array[Button] = []
+	for path: String in ["OpenWardrobe", "WearNow", "Accept"]:
+		buttons.append(dialog.find_child(path, true, false) as Button)
+	var desktop := buttons[2].size.y
+	check(desktop < 44.0, "Reward dialog: desktop buttons keep their compact height (%.0f)" % desktop)
+	dialog.set_touch_enabled(true)
+	await ticks(2)
+	var screen := Rect2(0, 0, 640, 360)
+	for button in buttons:
+		check(button.visible and _has_min_hit(button), "Reward dialog: %s is >= 44x44 on touch (%s)" % [button.name, button.size])
+		check(screen.encloses(button.get_global_rect()), "Reward dialog: %s stays on screen" % button.name)
+	check(screen.encloses((dialog.get_node("Panel") as Control).get_global_rect()), "Reward dialog: the box with four items fits the screen on touch")
+	dialog.set_touch_enabled(false)
+	await ticks(2)
+	check_eq(buttons[2].size.y, desktop, "Reward dialog: desktop height comes back")
+	dialog.get_parent().free()
+	await ticks(1)
 
 
 func _test_chat_and_menus() -> void:
@@ -653,12 +699,16 @@ func _test_chat_and_menus() -> void:
 	var mnotch := {"left": 24.0, "top": 12.0, "right": 20.0, "bottom": 16.0}
 	mcard.apply_safe_area(mnotch)
 	var profile := {"peer": 8, "name": "Huy", "major": "major_se", "cohort": 2024, "badge": 1, "drl": 50,
-			"friend": "friend", "hidden": false, "common": ["Cùng ngành"]}
+			"friend": "friend", "hidden": false, "common": ["Cùng ngành"], "greeting": ChatRules.Greeting.OPEN}
 	mcard.show_profile(profile, Vector2(620, 350))
 	await ticks(2)
 	check(Rect2(32.0, 20.0, 624.0 - 44.0, 344.0 - 28.0).encloses(mcard.get_global_rect()),
 			"MiniCard fits inside notch-inset safe rect (%s)" % mcard.get_global_rect())
-	for cname: String in ["Whisper", "Meet", "Hide", "Block", "Report"]:
+	var mc_more := mcard.find_child("More", true, false) as TouchHitButton
+	await _finger_tap(mc_more.global_touch_hit_rect().get_center())
+	await ticks(1)
+	check(Rect2(32.0, 20.0, 624.0 - 44.0, 344.0 - 28.0).encloses(mcard.get_global_rect()), "and so does it with the row behind ··· open")
+	for cname: String in ["Greet", "Meet", "Whisper", "More", "Hide", "Block", "Report"]:
 		var mcbtn := mcard.find_child(cname, true, false) as Control
 		check(mcbtn != null and _has_min_hit(mcbtn), "MiniCard %s has >= 44x44 touch hit target" % cname)
 	var hidden_sigs := record(mcard.hide_toggled)
@@ -670,6 +720,8 @@ func _test_chat_and_menus() -> void:
 	await _finger_tap(Vector2(whisper_at.get_center().x, whisper_at.end.y - 2.0))
 	check(whisper_sigs == [[8, "Huy"]] and hidden_sigs.is_empty(), "A tap on the lower edge of Nhắn riêng only opens chat")
 	mcard.show_profile(profile, Vector2(620, 350))
+	await ticks(1)
+	await _finger_tap(mc_more.global_touch_hit_rect().get_center())
 	await ticks(2)
 	var swipe_at := hide_btn.get_global_rect().get_center()
 	await _finger_swipe(swipe_at, Vector2(0.0, -52.0))
@@ -900,10 +952,13 @@ func _test_shootout_and_versus_menus() -> void:
 	root.push_input(down0, true)
 	root.push_input(drag0, true)
 	await ticks(1)
-	# What the Web build does: its own listener hears touchcancel, then Godot reports a plain release.
-	shootout._cancel_touch(1)
+	# What the Web build does: TouchInput hears touchcancel, then Godot reports a plain release.
+	TouchInput.cancel_touch(1)
+	await ticks(1)
 	check(shootout.aiming, "The browser cancelling another touch keeps the aim")
-	shootout._cancel_touch(0)
+	TouchInput.cancel_touch(0)
+	await ticks(1)
+	check(not shootout.aiming, "The browser cancelling the aiming touch drops the aim")
 	root.push_input(up0, true)
 	await ticks(1)
 	check(not shootout.aiming and shootout.rules.attempts == 0, "The browser cancelling the aiming touch throws nothing")
@@ -912,6 +967,32 @@ func _test_shootout_and_versus_menus() -> void:
 	root.push_input(up0, true)
 	await ticks(1)
 	check_eq(shootout.rules.attempts, 1, "and the next swipe throws")
+
+	# A phone has no right click or Esc: a finger brought back to where it pressed and let go cancels the aim.
+	shootout.start(10, false)
+	await ticks(2)
+	var back0 := InputEventScreenDrag.new()
+	back0.index = 0
+	back0.position = aim_start + Vector2(0, -(ShootoutScreen.TOUCH_CANCEL_PIXELS - 2.0))
+	up0.position = back0.position
+	root.push_input(down0, true)
+	root.push_input(drag0, true)
+	await ticks(1)
+	check(shootout.can_throw(), "The swipe is long enough to throw")
+	root.push_input(back0, true)
+	root.push_input(up0, true)
+	await ticks(1)
+	check(not shootout.aiming and shootout.rules.attempts == 0 and not shootout.rules.clock_started,
+			"A finger let go back where it pressed throws nothing and starts no clock")
+	check(not (shootout.get_node("%BallView") as BallView).aiming, "and the aim's drawing is gone")
+	back0.position = aim_start + Vector2(0, -(ShootoutScreen.TOUCH_CANCEL_PIXELS + 2.0))
+	up0.position = back0.position
+	root.push_input(down0, true)
+	root.push_input(back0, true)
+	root.push_input(up0, true)
+	await ticks(1)
+	check_eq(shootout.rules.attempts, 1, "A finger let go just outside that circle still throws")
+	up0.position = aim_end
 
 	shootout.queue_free()
 	await ticks(1)
@@ -975,16 +1056,9 @@ func _test_shootout_and_versus_menus() -> void:
 	check_eq((mode_menu.get_node("BackPanel/Row/BackLabel") as Label).text, "‹ Quay lại", "A32: BackPanel shows ‹ Quay lại")
 	_check_touch_back_center(mode_menu)
 	var chosen := record(mode_menu.mode_chosen)
-	await _tap_gui((mode_menu.get_node("Npc1v1Card") as Control).get_global_rect().position + Vector2(12, 12))
-	check_eq(chosen, [[&"npc_1v1"]], "A32: Tapping mode card chooses mode")
+	await _tap_gui((mode_menu.get_node("%Npc1v1") as Control).get_global_rect().position + Vector2(12, 12))
+	check_eq(chosen, [[&"npc_1v1"]], "A32: Tapping Chơi ngay starts the match")
 	mode_menu.get_parent().free()
-
-	var fdiff := await _mount_control("res://scenes/minigames/head_football/football_difficulty.tscn") as VersusDifficulty
-	fdiff.set_touch_enabled(true)
-	await ticks(1)
-	_check_touch_back_center(fdiff)
-	check((fdiff.get_node("RulesPanel/Rows/Rule4") as Label).text.contains("nút Siêu sút"), "A37: FootballDifficulty replaces (I) with (nút Siêu sút)")
-	fdiff.get_parent().free()
 
 	var how_to := await _mount_control("res://scenes/minigames/basketball/versus_how_to.tscn") as VersusHowTo
 	how_to.set_touch_enabled(true)
@@ -994,11 +1068,9 @@ func _test_shootout_and_versus_menus() -> void:
 	check((how_to.get_node("%AndroidColumns") as Control).visible, "A20: AndroidColumns shows mini diagram")
 	check(how_to.get_node("%AndroidColumns").get_node_or_null("DiagramWrap/MiniLayout") != null, "A20: MiniLayout diagram exists")
 	how_to.android_enabled = false
-	how_to.setup(true)
 	how_to.set_touch_enabled(true)
 	await ticks(2)
-	check((how_to.get_node("%TouchSoon") as Control).visible and not (how_to.get_node("%Start") as Control).visible,
-			"VersusHowTo fallback hides Start and shows TouchSoon when android_enabled = false")
+	check((how_to.get_node("%TouchSoon") as Control).visible, "VersusHowTo shows TouchSoon when android_enabled = false")
 	how_to.get_parent().free()
 
 	for path: String in ["res://scenes/minigames/basketball/versus_tutorial_menu.tscn",

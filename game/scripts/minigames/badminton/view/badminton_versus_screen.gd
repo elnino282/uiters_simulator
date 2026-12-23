@@ -2,15 +2,16 @@ class_name BadmintonVersusScreen
 extends BadmintonScreen
 ## Đấu máy 1v1 on the campus (PD-074 part b): the playtest screen's match (court, HUD, keys, the pause on leaving the window, records)
 ## without its own cards. BadmintonWiring picks the level in the shared versus menus and calls begin(); Esc opens the
-## shared pause (VersusPause: Tiếp tục, Cách chơi, Rời trận); a finished match is reported through `match_finished`
-## instead of the playtest's result card. The score strip has each side's head (AthleteHead.small, as the basketball and
-## football scoreboards; character sync S5) on either side of the score.
+## shared pause (VersusPause: Tiếp tục, Cách chơi, Rời trận); a finished match plays the shared end (GameFeel.finish) and
+## is reported through `match_finished` instead of the playtest's result card. The score strip has each side's head
+## (AthleteHead.small, as the basketball and football scoreboards; character sync S5) on either side of the score.
 ## Bạn bè 1v1 online (PD-101, start_online): the server runs the match and `client` (BadmintonMatchClient) gives this
 ## screen a match to draw, so the player's seat may be the right one. Nothing here can stop an online match: Esc opens
 ## the pause over a court that plays on (the keys rest meanwhile), and the wiring shows the result when the server sends
 ## it. When the other player leaves the match ends and the status line says why; while its connection is gone the court
-## stands still and the status line counts down the server's wait (OPPONENT_AWAY, NET-04). The court draws the shuttle
-## and the other player with the client's fading offsets (NET-05), and a chip under the strip says the delay ("Trễ 62
+## stands still and the status line counts down the server's wait (OPPONENT_AWAY, NET-04); once it is back a 3-2-1 says
+## when play goes on. The court draws the shuttle
+## and the players with the client's fading offsets (NET-05), and a chip under the strip says the delay ("Trễ 62
 ## ms") or "Mạng nghẽn", in VersusHud's words.
 
 ## The match ended: {winner, my_team, score, mode, difficulty, level_name, opponent, seconds, points, stars, stats,
@@ -27,6 +28,8 @@ const FACE_GAP := 6.0
 const STRIP_HEIGHT := 32.0
 ## The status line while the other player's connection is gone: the seconds the server still waits for it.
 const OPPONENT_AWAY := "Đối thủ mất kết nối · chờ %d giây"
+## The status line under the count to play going on after somebody is back.
+const RESUMING := "Đã kết nối lại · chuẩn bị đánh tiếp"
 
 ## The player's look (BadmintonWiring sets it before begin()), or null for the default athlete.
 var my_look: AvatarLook
@@ -45,6 +48,9 @@ var menu_open: bool = false
 var gone: bool = false
 ## The other player left the match.
 var opponent_left: bool = false
+## The shared end of a match, under the HUD; _ended once it began.
+var feel: GameFeel
+var _ended: bool = false
 var _pause_menu: Control
 ## The strip heads [player, computer] (TextureRects in %HUD, 18 x 20).
 var _faces: Array[TextureRect] = []
@@ -53,6 +59,14 @@ var _how_to: Control
 
 
 func _ready() -> void:
+	feel = GameFeel.new()
+	feel.name = "Feel"
+	add_child(feel)
+	move_child(feel, (%HUD as Control).get_index())
+	feel.hud_bottom = STRIP_HEIGHT
+	# Over the court's own word for the last point.
+	feel.word_height = 0.28
+	feel.bind(court)
 	super()
 	for scene: Array in [[PAUSE_SCENE, &"_pause_menu"], [HOW_TO_SCENE, &"_how_to"]]:
 		var node := (load(scene[0]) as PackedScene).instantiate() as Control
@@ -63,7 +77,6 @@ func _ready() -> void:
 	_pause_menu.connect(&"leave_requested", leave_requested.emit)
 	_pause_menu.connect(&"how_to_requested", _open_how_to)
 	_pause_menu.connect(&"settings_requested", settings_requested.emit)
-	_how_to.call(&"setup", false)
 	for team in 2:
 		var face := TextureRect.new()
 		face.name = "RedFace" if team == 0 else "GreenFace"
@@ -116,6 +129,7 @@ func start_online(match_client: BadmintonMatchClient, seat_names: PackedStringAr
 	ai = null
 	level = null
 	sim = client.sim
+	feel.follow(settings)
 	var me := client.my_seat
 	reduced.button_pressed = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
 	var art := VersusArt.new()
@@ -170,7 +184,7 @@ func show_gone(note: String = VersusPause.ENDED_NOTE) -> void:
 ## Online the server keeps the pace: every frame sends the keys (none while the pause is open) and shows what came.
 func _physics_process(delta: float) -> void:
 	if client == null:
-		super(delta)
+		_offline_tick(delta)
 		return
 	if page != Page.LIVE or gone:
 		return
@@ -178,8 +192,36 @@ func _physics_process(delta: float) -> void:
 	pressed_between_ticks = 0
 	court.shuttle_offset = client.shuttle_offset
 	court.athlete_offsets[1 - client.my_seat] = client.opponent_offset
-	court.advance()
+	court.athlete_offsets[client.my_seat] = client.own_offset
+	if not feel.is_frozen():
+		court.advance()
 	_update_hud()
+	_watch_end()
+
+
+## Against the computer: the playtest's tick, with the picture held for the end's hit-stop; a skipped end reports at once.
+func _offline_tick(delta: float) -> void:
+	if page == Page.LIVE and _ended:
+		if not feel.holds_result():
+			_show_break(true)
+			return
+		if feel.is_frozen():
+			_finish_ticks += 1
+			return
+	super._physics_process(delta)
+	if page == Page.LIVE:
+		_watch_end()
+
+
+## Plays the shared end once the match is over.
+func _watch_end() -> void:
+	if _ended or sim.phase != BadmintonMatch.Phase.FINISHED:
+		return
+	_ended = true
+	var me := client.my_seat if client != null else 0
+	var close := GameFeel.close_rally(sim.score[sim.winner], sim.score[1 - sim.winner], sim.params.points_to_win)
+	feel.finish(GameFeel.Outcome.WIN if sim.winner == me else GameFeel.Outcome.LOSS,
+			{"line": GameFeel.CLOSE_LINE if close else "", "skippable": not menu_open})
 
 
 func _update_online_hud() -> void:
@@ -204,6 +246,9 @@ func _update_online_hud() -> void:
 		status = "%s đã rời trận · bạn thắng" % _name_of(1 - me)
 	elif client.opponent_wait_seconds() >= 0:
 		status = OPPONENT_AWAY % client.opponent_wait_seconds()
+	elif client.resume_left() > 0:
+		banner = str(ceili(client.resume_left() / 40.0))
+		status = RESUMING
 	elif client.is_stalled() and sim.phase != BadmintonMatch.Phase.FINISHED:
 		status = "Đang chờ máy chủ…"
 	%Banner.text = banner
@@ -234,6 +279,9 @@ func _online_serve_hint() -> String:
 
 ## The player's look and "giảm chuyển động" of Cài đặt (one switch for football, badminton and Ném bóng), before a start.
 func _prepare() -> void:
+	feel.stop()
+	feel.follow(settings)
+	_ended = false
 	reduced.button_pressed = settings != null and bool(settings.value(SettingsPage.SECTION, SettingsPage.FOOTBALL_REDUCED, false))
 	if my_look != null:
 		court.set_look(0, my_look)
@@ -287,7 +335,7 @@ func _place_faces() -> void:
 
 
 func _pause() -> void:
-	if page != Page.LIVE or gone:
+	if page != Page.LIVE or gone or feel.holds_result():
 		return
 	if client != null:
 		# The match plays on under the pause.

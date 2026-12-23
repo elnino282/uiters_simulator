@@ -58,7 +58,8 @@ checks there.
   on every `run:` script) and stops the run early; it also decides what the change touches. Then `python-tests`
   and `godot-tests` in 3 matrix shards (`run_godot_suites.py --shard k/3 --jobs 2`, balanced by the
   seconds of `suites.txt`, which are measured on Actions), then `web-export`: `deploy/build.sh` (no brotli), kept as the
-  artifact `release` for 3 days. On a pull request a change to documentation only (`docs/`, `*.md`; the rule of `tools/ci_scope.py`) skips
+  artifact `release` for 3 days; a first load over its gzip budget (`deploy/web_size.py`) fails it, and the music's own budget
+  already fails in `python-tests` (`tests/test_web_size.py`). On a pull request a change to documentation only (`docs/`, `*.md`; the rule of `tools/ci_scope.py`) skips
   `godot-tests` and `web-export`, and `web-export` runs only when the build can change (`game/`, `deploy/build.sh`,
   `deploy/version_web.sh`, `deploy/remote/`, `ci.yml`, `.github/actions/`); on `main` everything runs. The job `ci` fails
   unless every job passed or was skipped on purpose; it is the check to require. The editor zip and the two release
@@ -77,7 +78,7 @@ checks there.
 
 ## UI gallery
 
-`game/scenes/tests/ui_gallery.tscn` shows every UI sample at once on a 1920x1440 page of 640x360 screens, because the
+`game/scenes/tests/ui_gallery.tscn` shows every UI sample at once on a 1920x1800 page of 640x360 screens, because the
 real scenes keep their in-game size. It hosts four preview scenes from `scenes/tests/gallery/` plus its own widget
 samples:
 

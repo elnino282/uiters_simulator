@@ -135,7 +135,7 @@ func _test_barrier() -> void:
 	checkpoint.interact(player)
 	checkpoint.finish_interaction()
 	check(barrier.is_open() and opened.size() == 1, "passage_granted opens the barrier")
-	check(not (barrier.get_node("ClosedArt") as Node2D).visible, "Open barrier hides its leaves")
+	await _test_leaves()
 	barrier.open()
 	check_eq(opened.size(), 1, "open() is idempotent")
 	await _walk_up(40)
@@ -155,6 +155,29 @@ func _test_barrier() -> void:
 	checkpoint.finish_interaction()
 	await ticks(2)
 	check(not barrier.is_open(), "Refusal leaves the barrier closed")
+
+
+## The leaves slide to their pillars on whole pixels and give way to the folded stacks; slide() sets the pace.
+func _test_leaves() -> void:
+	var closed_art := barrier.get_node("ClosedArt") as Node2D
+	var left := barrier.get_node("ClosedArt/LeafLeft") as Sprite2D
+	var right := barrier.get_node("ClosedArt/LeafRight") as Sprite2D
+	for seconds: float in [GateBarrier.QUICK_SECONDS, 0.8]:
+		if seconds != GateBarrier.QUICK_SECONDS:
+			barrier.slide(seconds)
+		var frames := 0
+		var whole := true
+		var last := -1.0
+		while closed_art.visible and frames < 120:
+			var shift := right.position.x
+			whole = whole and shift == roundf(shift) and shift >= last and left.region_rect.position.x == shift \
+					and left.region_rect.size.x == 96.0 - shift and right.region_rect.size.x == 96.0 - shift
+			last = shift
+			frames += 1
+			await ticks(1)
+		check(absf(frames / 60.0 - seconds) < 0.07, "The leaves slide aside in %.2f s (%.2f)" % [seconds, frames / 60.0])
+		check(whole, "both alike, on whole pixels")
+		check((barrier.get_node("OpenArt") as Node2D).visible, "Open barrier hides its leaves and shows the folded stacks")
 
 
 func _walk_up(frames: int) -> void:

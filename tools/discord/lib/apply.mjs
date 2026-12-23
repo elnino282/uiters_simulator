@@ -1,9 +1,9 @@
 // Runs the planned CREATE actions in order. Each created ID is saved at once (state file), so a run that stops halfway
-// resumes cleanly: the next plan finds those items by ID. The first API error stops the run; nothing is retried here
-// beyond what @discordjs/rest does itself (429s waited out, 5xx retried).
+// resumes cleanly: the next plan finds those items by ID. The first API error stops the run. A write is sent once (only a
+// 429 is waited out): after a timeout or a 5xx nobody knows whether Discord made the change, so the run says so.
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { describeError } from './log.mjs';
+import { describeError, unknownResult } from './log.mjs';
 
 export function readSaved(path) {
 	if (!existsSync(path)) return { ids: {}, created: [], seeded: {} };
@@ -34,10 +34,15 @@ export async function applyActions(actions, gates, context) {
 	for (const action of actions) {
 		if (!gates[action.gate]) continue;
 		let result;
+		let sent = false;
 		try {
-			result = await client[action.method](action.route(ids), { body: action.body(ids) });
+			const route = action.route(ids);
+			const options = { body: action.body(ids) };
+			sent = true;
+			result = await client[action.method](route, options);
 		} catch (error) {
-			logger.log('ERROR', `${action.label}: ${describeError(error)}; stopped here (${applied} change(s) applied and saved; run again to resume)`);
+			if (sent && unknownResult(error)) logger.log('ERROR', `${action.label}: ${describeError(error)}; unknown result, Discord may have made this change; stopped here (${applied} change(s) applied and saved): run the dry-run first, then apply again`);
+			else logger.log('ERROR', `${action.label}: ${describeError(error)}; stopped here (${applied} change(s) applied and saved; run again to resume)`);
 			return { applied, failed: action };
 		}
 		if (action.webhook) {

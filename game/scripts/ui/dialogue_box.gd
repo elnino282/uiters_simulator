@@ -13,6 +13,8 @@ const PORTRAIT_GAP := 4.0
 ## Choice buttons: one row of the 16 px body text (G2f); 44 px on touch (A10).
 const CHOICE_SIZE := Vector2(288, 24)
 const CHOICE_SIZE_TOUCH := Vector2(288, 44)
+## The rows are this much wider with Cài đặt › Cỡ chữ at Lớn.
+const CHOICE_WIDTH_LARGE := 344.0
 ## How Label wraps with AUTOWRAP_WORD_SMART, so pages break exactly where the text does.
 const WRAP_FLAGS := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE \
 		| TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES
@@ -48,6 +50,16 @@ var _touch_enabled: bool = false
 func _ready() -> void:
 	hide()
 	_text.max_lines_visible = MAX_LINES
+
+
+## The text at the size chosen in Cài đặt (UiTextSize); the next line is split into pages for it.
+func fit_text() -> void:
+	UiTextSize.fit(self)
+
+
+func _choice_size() -> Vector2:
+	var row := CHOICE_SIZE_TOUCH if _touch_enabled else CHOICE_SIZE
+	return Vector2(CHOICE_WIDTH_LARGE, row.y) if UiTextSize.large else row
 
 
 func bind(runner: DialogueRunner) -> void:
@@ -120,7 +132,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var tap := (event is InputEventScreenTouch or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)) and event.is_pressed()
 	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept") or (tap and not _choices.visible):
 		get_viewport().set_input_as_handled()
-		if is_input_locked():
+		# A tap arrives as a touch and again as an emulated mouse click: the click is taken, but counts for nothing.
+		if is_input_locked() or (tap and event.device == InputEvent.DEVICE_ID_EMULATION):
 			return
 		if _choices.visible:
 			var focused := get_viewport().gui_get_focus_owner()
@@ -188,7 +201,7 @@ func _finish_page() -> void:
 ## Builds one UiMenuButton per choice. They take no focus and no clicks until _arm_choices().
 func _open_choices(choices: Array[DialogueChoice]) -> void:
 	_close_choices()
-	var choice_size := CHOICE_SIZE_TOUCH if _touch_enabled else CHOICE_SIZE
+	var choice_size := _choice_size()
 	for i in choices.size():
 		var button := UiMenuButton.new()
 		button.text = choices[i].text
@@ -205,7 +218,7 @@ func _open_choices(choices: Array[DialogueChoice]) -> void:
 ## Adapts choice button height (44 px on touch vs 24 px desktop, Figma A10).
 func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
-	var choice_size := CHOICE_SIZE_TOUCH if on else CHOICE_SIZE
+	var choice_size := _choice_size()
 	for button in choice_buttons():
 		button.custom_minimum_size = choice_size
 

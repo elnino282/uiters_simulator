@@ -11,8 +11,10 @@ extends SceneTreeTest
 ## shuttle and the other player do not jump when a late snapshot corrects them, and the chip's delay is the link's
 ## (NET-05). Leaving forfeits at once and the one who stays is told. A dropped connection holds the seat (NET-04): the
 ## match stands still with its score, the one who stays sees the wait count down, the account's next connection gets
-## the seat and the court back and play goes on; a hold that runs out is a forfeit, and with both away the match is
-## cancelled. Too many masks at once are cut down; a stalled link says so.
+## the seat and the court back and play goes on after a short count; a hold that runs out is a forfeit, dropping out again
+## and again uses up the match's allowance, and with both away the match is cancelled. With one player on a slower link
+## the faster one's messages wait, so both hear of a stroke about as late. Too many masks at once are cut down; a stalled
+## link says so.
 
 const PARAMS: BadmintonParams = preload("res://data/minigames/badminton/match.tres")
 const Keys = BadmintonPlayer.Action
@@ -53,6 +55,9 @@ func run_tests() -> void:
 		_test_smooth_strokes(there_and_back)
 	_test_leaving_forfeits()
 	_test_held_seat()
+	_test_return()
+	_test_late_keys()
+	_test_fair_delays()
 	_test_input_queue()
 	_test_stall()
 
@@ -152,8 +157,8 @@ func _to_client(peer_id: int, message: Array) -> void:
 			var info: Dictionary = payload[0]
 			started[peer_id] = info
 			var client := BadmintonMatchClient.new(PARAMS, int(info.seat), int(info.tick), payload[1])
-			client.send_input = func(first_seq: int, _view_tick: int, packed: PackedInt32Array) -> void:
-				up[peer_id].send(now, [first_seq, packed])
+			client.send_input = func(first_seq: int, view_tick: int, packed: PackedInt32Array) -> void:
+				up[peer_id].send(now, [first_seq, packed, view_tick])
 			told[peer_id] = record(client.sim.event)
 			clients[peer_id] = client
 		&"snapshot":
@@ -172,7 +177,7 @@ func _run(ticks: int, script: Callable = Callable()) -> void:
 			clients[peer_id].advance(int(script.call(peer_id)) if script.is_valid() else 0)
 		for peer_id: int in up:
 			for message: Array in up[peer_id].deliver(now):
-				server.input(peer_id, message[0], message[1])
+				server.input(peer_id, message[0], message[1], message[2])
 		server.tick()
 		for peer_id: int in down:
 			for message: Array in down_reliable[peer_id].deliver(now):
@@ -234,7 +239,8 @@ func _test_exact_on_a_clean_link() -> void:
 	var me := clients[1]
 	watch = func() -> void:
 		truth[server.sim.ticks] = server.sim.snapshot()
-		shown[me.sim.ticks] = me.sim.snapshot()
+		if not me.sim.grounded:  # a shuttle that is down waits for the server's word
+			shown[me.sim.ticks] = me.sim.snapshot()
 		# Once the first masks of both have reached the server.
 		if server.sim.ticks > 30 and shown.has(server.sim.ticks):
 			compared[0] += 1
@@ -289,14 +295,27 @@ func _test_whole_match() -> void:
 	for peer_id: int in [1, 2]:
 		ai[peer_id] = BadmintonAI.new(load("res://data/minigames/badminton/ai_normal.tres") as BadmintonAIParams, peer_id - 1, 40 + peer_id)
 	var ahead := [false]
+	var frozen := [0]
+	var longest_freeze := [0]
+	var last_ticks := [-1]
 	var points := [0]
 	server.sim.event.connect(func(kind: StringName, _seat: int) -> void:
 		if kind == &"point":
 			points[0] += 1)
+	var swung := {1: -1000, 2: -1000}
+	var closest := {1: 1000, 2: 1000}
+	for peer_id: int in [1, 2]:
+		clients[peer_id].sim.event.connect(func(kind: StringName, seat: int) -> void:
+			if kind == &"swing" and seat == peer_id - 1:
+				closest[peer_id] = mini(closest[peer_id], now - swung[peer_id])
+				swung[peer_id] = now)
 	watch = func() -> void:
 		for peer_id: int in clients:
 			var sim := clients[peer_id].sim
 			ahead[0] = ahead[0] or sim.score[0] + sim.score[1] > server.sim.score[0] + server.sim.score[1]
+		frozen[0] = frozen[0] + 1 if clients[1].sim.phase == Phase.RALLY and clients[1].sim.ticks == last_ticks[0] else 0
+		longest_freeze[0] = maxi(longest_freeze[0], frozen[0])
+		last_ticks[0] = clients[1].sim.ticks
 	var guard := 0
 	while results.is_empty() and guard < 60 * 600:
 		_run(1, func(peer_id: int) -> int: return ai[peer_id].decide(clients[peer_id].sim))
@@ -309,6 +328,7 @@ func _test_whole_match() -> void:
 	check(won + lost == points[0] and (result.players as Array).size() == 2 and not result.players[0].left
 			and int(result.stats[0].hits) + int(result.stats[1].hits) > 0, "The result names both players and their counts")
 	check(not ahead[0], "No client showed a point before the server had it")
+	check(longest_freeze[0] <= 3, "and none stood still while it waited for the word (%d frames in a row at most)" % longest_freeze[0])
 	_run(delay * 2 + 30)
 	for peer_id: int in [1, 2]:
 		var sim := clients[peer_id].sim
@@ -320,9 +340,13 @@ func _test_whole_match() -> void:
 		var seat := peer_id - 1
 		var swings := told[peer_id].filter(func(row: Array) -> bool: return row[0] == &"swing" and row[1] == seat).size()
 		var real := int(server.sim.stats[seat][&"swings"])
-		check(absi(swings - real) <= maxi(real / 10, 2), "Its own swings are told once each (%d told, %d on the server)" % [swings, real])
+		# One swung just as the point ended, before the word of it came, is on the screen only.
+		check(swings >= real - 1 and swings <= real + points[0], "Its own swings are told (%d told, %d on the server, %d points)" % [swings, real, points[0]])
+		check(closest[peer_id] >= PARAMS.windup_ticks + PARAMS.active_ticks, "once each (the closest two %d ticks apart)" % closest[peer_id])
 		var others := told[peer_id].filter(func(row: Array) -> bool: return row[0] == &"hit" and row[1] == 1 - seat).size()
 		check_eq(others, int(server.sim.stats[1 - seat][&"hits"]), "and every hit of the other player")
+		var mine := told[peer_id].filter(func(row: Array) -> bool: return row[0] == &"hit" and row[1] == seat).size()
+		check(absi(mine - int(server.sim.stats[seat][&"hits"])) <= 2, "and its own (%d told, %d on the server)" % [mine, int(server.sim.stats[seat][&"hits"])])
 
 
 ## NET-05: two computer players over a link of `there_and_back` ticks (150 and 300 ms). Each frame the shuttle and the
@@ -424,7 +448,7 @@ func _test_held_seat() -> void:
 			"It is told its seat and the match as it stands")
 	check(clients.has(3) and [clients[3].sim.score[0], clients[3].sim.score[1]] == score, "with the score as it stood")
 	check(me.opponent_wait_seconds() == -1, "The one who stays is told it is back")
-	_run(60, func(peer_id: int) -> int: return Keys.LEFT if peer_id == 3 else 0)
+	_run(BadmintonServerMatch.RESUME_TICKS + 60, func(peer_id: int) -> int: return Keys.LEFT if peer_id == 3 else 0)
 	check(server.sim.ticks > ticks_then and int(server.seats[1].applied_seq) > 0, "Play goes on, the new connection's keys taken")
 	# It drops again and stays away: the hold runs out.
 	server.peer_left(3)
@@ -442,8 +466,126 @@ func _test_held_seat() -> void:
 	server.peer_left(1)
 	server.peer_left(2)
 	server.seats[0].away = BadmintonServerMatch.REJOIN_TICKS - 5
+	server.seats[1].away = BadmintonServerMatch.REJOIN_TICKS - 20
 	_run(10)
-	check(cancelled.size() == 1 and results.is_empty() and server.phase == BadmintonServerMatch.Phase.ENDED, "With both away the match is cancelled, unsaved")
+	check(cancelled.is_empty() and results.is_empty() and server.phase == BadmintonServerMatch.Phase.PLAYING, "With both away, one out of time ends nothing yet")
+	_run(20)
+	check(cancelled.size() == 1 and results.is_empty() and server.phase == BadmintonServerMatch.Phase.ENDED, "With both out of time the match is cancelled, unsaved")
+
+
+## After a return the match stands still a moment longer, counted down on both screens; every absence takes from one
+## allowance for the whole match; and one who comes back to an empty court is told so.
+func _test_return() -> void:
+	var cancelled: Array
+	_start(6, 0, 0.0)
+	_run(PARAMS.countdown_ticks + PARAMS.serve_timeout_ticks + 40)
+	server.peer_left(2)
+	for links: Dictionary in [clients, up, down, down_reliable]:
+		links.erase(2)
+	_run(30)
+	var ticks_then := server.sim.ticks
+	var used := int(server.seats[1].used)
+	server.rejoin(3, 102)
+	_run(delay + 3)
+	clients[3].stand_still(BadmintonServerMatch.RESUME_TICKS, ticks_then)  # as BadmintonWiring does for a resumed match
+	_run(20)
+	check(server.is_still() and server.sim.ticks == ticks_then, "Back in its seat, the match still stands still")
+	check(clients[1].resume_left() > 60 and clients[3].resume_left() > 60, "and both screens count down (%d, %d ticks)" % [clients[1].resume_left(), clients[3].resume_left()])
+	check(clients[1].sim.ticks == ticks_then and clients[3].sim.ticks == ticks_then, "with the court as it was")
+	_run(BadmintonServerMatch.RESUME_TICKS + 10)
+	check(not server.is_still() and server.sim.ticks > ticks_then and clients[1].resume_left() == 0 and clients[3].resume_left() == 0
+			and clients[1].sim.ticks > server.sim.ticks - 3, "Then play goes on for both")
+	check_eq(int(server.seats[1].used) - used, BadmintonServerMatch.RESUME_TICKS, "The return counts toward the allowance")
+	# Dropping out again and again: what is left of the allowance is all the match waits.
+	server.seats[1].used = BadmintonServerMatch.AWAY_BUDGET - 90
+	server.peer_left(3)
+	check_eq(server.away_left(1), 90, "With the allowance nearly spent the match waits only what is left of it")
+	_run(delay + 3)
+	check_eq(clients[1].opponent_wait_seconds(), 2, "and says so")
+	_run(100)
+	check(results.size() == 1 and int(results[0][0].winner) == 0 and bool(results[0][0].forfeit), "The match cannot be stalled by dropping out again and again")
+	# One who is losing cannot take the match away by spending its allowance and waiting for the other to blink.
+	_start(6, 0, 0.0)
+	cancelled = record(server.cancelled)
+	_run(30)
+	server.seats[0].used = BadmintonServerMatch.AWAY_BUDGET - 10
+	server.peer_left(2)
+	server.peer_left(1)
+	_run(60)
+	check(cancelled.is_empty() and results.is_empty(), "Out of allowance while the other is briefly away too: the match waits for the other")
+	server.rejoin(5, 102)
+	_run(2)
+	check(results.size() == 1 and int(results[0][0].winner) == 1 and bool(results[0][0].forfeit) and cancelled.is_empty(), "and it wins once it is back")
+	# Taking the seat over again and again, with no tick away in between, does not hold the match either.
+	_start(6, 0, 0.0)
+	_run(30)
+	ticks_then = server.sim.ticks
+	for time in 60:
+		server.rejoin(10 + time, 102)
+		_run(100)
+	check(server.sim.ticks - ticks_then > 1500 and int(server.seats[1].used) <= BadmintonServerMatch.AWAY_BUDGET,
+			"Sixty takeovers stop using up time once the allowance is spent (%d of 6000 ticks played)" % (server.sim.ticks - ticks_then))
+	# Both away; the first one back is told the other is not there.
+	_start(6, 0, 0.0)
+	_run(30)
+	server.peer_left(1)
+	server.peer_left(2)
+	for links: Dictionary in [clients, up, down, down_reliable]:
+		links.clear()
+	_run(30)
+	server.rejoin(4, 101)
+	_run(delay + 6)
+	check(clients[4].opponent_wait_seconds() >= 28, "One who comes back to an empty court sees the wait for the other (%d s)" % clients[4].opponent_wait_seconds())
+
+
+## A mask the network holds up is played that much later on the server: the player still hears its own serve once.
+func _test_late_keys() -> void:
+	for stall: int in [0, 8, 16, 24]:
+		_start(3, 0, 0.0)
+		_run(PARAMS.countdown_ticks + 30)
+		var seat := server.sim.server
+		var peer := seat + 1
+		var server_told := record(server.sim.event)
+		told[peer].clear()
+		# As TCP does it: what follows waits behind the message that is held up.
+		up[peer].reliable = true
+		up[peer]._last_arrival = now + 1 + 3 + stall
+		_run(1, func(peer_id: int) -> int: return Keys.SWING if peer_id == peer else 0)
+		_run(90)
+		var heard := func(rows: Array) -> int: return rows.filter(func(row: Array) -> bool: return row[0] == &"serve" and row[1] == seat).size()
+		check_eq([heard.call(server_told), heard.call(told[peer])], [1, 1], "A serve held up %d ticks is told once" % stall)
+
+
+## The faster player's messages wait by the difference between the two links, at most BALANCE_LIMIT.
+func _test_fair_delays() -> void:
+	# [one-way ticks of each, what the faster one's messages wait]
+	for case: Array in [[2, 2, 0], [1, 4, 6], [4, 1, 6], [1, 2, 2], [1, 12, BadmintonServerMatch.BALANCE_LIMIT]]:
+		_start(1, 0, 0.0)
+		for peer_id: int in [1, 2]:
+			for link: LinkSim in [up[peer_id], down[peer_id], down_reliable[peer_id]]:
+				link.delay_ticks = int(case[peer_id - 1])
+		_run(PARAMS.countdown_ticks + 200)
+		var fast := 0 if int(case[0]) <= int(case[1]) else 1
+		var holds := [int(server.seats[0].hold), int(server.seats[1].hold)]
+		check(absi(holds[fast] - int(case[2])) <= 1 and holds[1 - fast] == 0, "Links of %d and %d ticks: the holds are %s" % [case[0], case[1], holds])
+		# How long after a stroke each hears of it, there from its key and back: how far ahead of the news its court is.
+		var lead: Array[int] = []
+		for peer_id: int in [1, 2]:
+			lead.append(clients[peer_id].sim.ticks - clients[peer_id].server_tick())
+		var gap := absi(int(case[0]) - int(case[1])) * 2
+		check(absi(lead[0] - lead[1]) <= maxi(gap - BadmintonServerMatch.BALANCE_LIMIT, 0) + 4, "and both hear of a stroke about as late (%s ticks)" % [lead])
+	# A client that does not say what it has seen is never held back for, nor held.
+	_start(1, 0, 0.0)
+	for tick in 200:
+		now += 1
+		server.input(1, tick + 500, PackedInt32Array([0]))
+		server.input(2, tick + 500, PackedInt32Array([0]), maxi(server.sim.ticks - 20, 1))
+		server.tick()
+	check_eq([int(server.seats[0].hold), int(server.seats[1].hold)], [0, 0], "Without both delays nothing waits")
+	# The end of a match does not wait.
+	server.seats[0].hold = BadmintonServerMatch.BALANCE_LIMIT
+	server.leave(2)
+	check((server.seats[0].held as Array).is_empty() and results.size() == 1, "What still waits goes out before the result")
 
 
 func _test_input_queue() -> void:

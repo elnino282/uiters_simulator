@@ -127,6 +127,8 @@ func act(peer: int, run: int, question: int, action: int, value: int, now: int) 
 	if not _seats.has(peer) or _held.has(peer) or run != run_id or number != question:
 		return
 	if action == A.JOIN and not paused:
+		if phase == Phase.RESULT and peer == host and _queue.is_empty():
+			_reset()  # Chơi lại: nobody waits, so the next run starts from the result (PX-20)
 		if phase == Phase.LOBBY and (_queue.is_empty() or _queue.front() == peer):
 			_queue.erase(peer)
 			host = peer
@@ -134,7 +136,7 @@ func act(peer: int, run: int, question: int, action: int, value: int, now: int) 
 			_look = avatar_of.call(peer)
 			_questions = _bank.draw(_rng, _seen) if fixed_lesson.is_empty() else fixed_lesson
 			_enter(Phase.INTRO, _params.intro_ms, MC.opening)
-		elif host != peer and not _queue.has(peer):
+		elif (host != peer or phase == Phase.RESULT) and not _queue.has(peer):
 			_queue.append(peer)
 		else:
 			return

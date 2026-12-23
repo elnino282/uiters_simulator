@@ -119,6 +119,7 @@ func _test_paddle_and_serve() -> void:
 	# The ball as drawn is on the path between the places of its last ticks, never ahead of the match.
 	var trail: Array[float] = [screen.game.sim.position.z]
 	var drawn_between := true
+	var reached := false
 	for tick in 240:
 		await physics_frame
 		await process_frame
@@ -129,10 +130,15 @@ func _test_paddle_and_serve() -> void:
 		if trail.size() >= 4:
 			drawn_between = drawn_between and drawn <= float(recent.max()) + 0.001 and drawn >= float(recent.min()) - 0.001
 		returned = returned or screen.game.stats[1].strokes > 0
+		if returned:
+			var ball := screen.game.sim.position
+			var apart := ball.distance_to(screen.game.paddles[1].position)
+			reached = apart < 0.05 or ball.distance_to(screen.game.paddles[1].position + screen._reach) < apart
 		if returned or screen.game.phase == PingpongMatch.Phase.POINT:
 			break
 	check(drawn_between, "The ball is drawn between its ticks")
 	check(returned, "The computer returns a plain serve")
+	check(reached and screen._reach.length() <= PingpongScreen.REACH, "Its paddle is drawn reaching for the ball (%.2f m)" % screen._reach.length())
 	check(float(screen.readout.stroke_speed) > 2.0 and int(screen.readout.rally) >= 1, "The readout has the stroke's numbers (%s)" % [screen.readout])
 	check(absf(screen.camera.eye.x) < absf(screen.game.sim.position.x) + 0.3, "The camera sways with the ball")
 

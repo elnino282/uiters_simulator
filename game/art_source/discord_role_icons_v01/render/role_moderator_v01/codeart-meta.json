@@ -1,0 +1,123 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "ea9fcd2648d99c2b81b96046a70b58ece5f32c62f1de26040b73bfd4e156c679",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "G": "#6fd08c",
+      "e": "#1f6f46",
+      "g": "#2f9e5b",
+      "k": "#222034",
+      "w": "#ffffff"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/role_moderator_v01.png",
+      "sha256": "d99c28ce4a6bbc52ecc5097bbc77314b2e678f928a58caa1bfa1e3fd32a84e7d",
+      "bytes": 387
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec.",
+      "Outline continuity and L-corners: the spec has no outline, so they were not measured."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "skipped",
+        "value": null,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/role_moderator_v01.pixelspec.json",
+        "sha256": "ea9fcd2648d99c2b81b96046a70b58ece5f32c62f1de26040b73bfd4e156c679",
+        "bytes": 1616
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/role_moderator_v01.png",
+        "sha256": "d99c28ce4a6bbc52ecc5097bbc77314b2e678f928a58caa1bfa1e3fd32a84e7d",
+        "bytes": 387
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.5.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/role_moderator_v01.png",
+        "variant": "base",
+        "frame": "role_moderator_v01",
+        "visible": 620,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 14,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          2,
+          1,
+          30,
+          31
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "role_moderator_v01",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      32,
+      32
+    ],
+    "anchor_px": null,
+    "outline": "none",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/role_moderator_v01.png"
+      }
+    ]
+  }
+}

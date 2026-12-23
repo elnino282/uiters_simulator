@@ -32,12 +32,14 @@ func run_tests() -> void:
 	await _test_input_lock()
 	await _test_burst()
 	await _test_echo()
+	await _test_tap()
 	await _test_pages()
 	await _test_page_counts()
 	await _test_cursor()
 	await _test_portrait()
 	await _test_gate()
 	await _test_choices()
+	await _test_npc_lines()
 	await _test_preview()
 
 
@@ -249,6 +251,48 @@ func _test_echo() -> void:
 	await _close_box()
 
 
+## A finger tap outside every control: the touch, then the mouse click the engine makes from it (both reach the box).
+func _tap(at: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var touch := InputEventScreenTouch.new()
+		touch.position = at
+		touch.pressed = pressed
+		Input.parse_input_event(touch)
+		await ticks(1)
+
+
+## One tap is one press, whatever the input lock: the click the engine emulates from the touch does not count again.
+func _test_tap() -> void:
+	check(Input.emulate_mouse_from_touch, "The engine makes a mouse click from every touch")
+	for lock: float in [0.15, 0.0]:
+		_open_box()
+		ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.input_lock_seconds = lock
+		var lines := record(runner.line_started)
+		var finished := record(runner.finished)
+		runner.start(_data([TWO_LINES, "Hẹn gặp lại!"]), &"npc_x")
+		await _unlocked()
+		await _tap(Vector2(320, 100))
+		check(not box.is_typing() and lines.size() == 1, "A tap shows the whole line and does not move on (lock %.2f)" % lock)
+		await _unlocked()
+		await _tap(Vector2(320, 100))
+		check(lines.size() == 2 and box.is_typing(), "The next tap moves one line on, which types (lock %.2f)" % lock)
+		await _typed()
+		await _unlocked()
+		check(finished.is_empty(), "and the last line waits for its own tap (lock %.2f)" % lock)
+		# A real mouse click on the desktop still counts.
+		for pressed: bool in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = pressed
+			click.position = Vector2(320, 100)
+			click.global_position = click.position
+			Input.parse_input_event(click)
+			await ticks(1)
+		check_eq(finished.size(), 1, "A mouse click advances too (lock %.2f)" % lock)
+		await _close_box()
+
+
 func _test_pages() -> void:
 	_open_box()
 	var lines := record(runner.line_started)
@@ -386,6 +430,29 @@ func _test_portrait() -> void:
 	await ticks(3)
 	check(box.is_typing(), "A portrait set during a line wraps it again and restarts it")
 	check_eq(text.get_line_count(), 3, "The running line wraps to the new width")
+	await _close_box()
+
+
+## The lines NPCs pick from (PX-32), with the longest words they may hold, and their replies fit one page.
+func _test_npc_lines() -> void:
+	_open_box()
+	box.chars_per_second = 0.0
+	var facts := DialogueFacts.new()
+	facts.words = {"day": "hôm nay", "game": "bóng bàn", "opponent": "Quốc Bảo", "year": "4"}
+	for file: String in DirAccess.get_files_at("res://data/npcs"):
+		var npc := load("res://data/npcs/" + file) as NPCDefinition
+		if npc == null or npc.dialogue == null or not npc.dialogue.one_at_a_time:
+			continue
+		box.set_portrait(npc.portrait_for())
+		for line in npc.dialogue.lines:
+			var texts: Array[String] = [facts.fill(line.text)]
+			for choice in line.choices:
+				texts.append_array(Array(choice.reply))
+			for said in texts:
+				runner.start(_data([said]), &"npc_x")
+				await ticks(2)
+				check(text.get_line_count() <= DialogueBox.MAX_LINES, "%s fits one page: %s" % [npc.display_name, said])
+				runner.advance()
 	await _close_box()
 
 

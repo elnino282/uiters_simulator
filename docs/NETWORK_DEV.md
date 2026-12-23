@@ -29,7 +29,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   name) and joins the same room (a
   private room by its code; the shared room it was in, `UIT2` included, for 30 s while that has a place, NET-12, then
   wherever there is one). A private room whose last member's connection
-  ended stays open for 60 s, so that member can come back to it. A player inside a building stays on its floor where it
+  ended stays open for ten minutes (`NetServer.empty_room_grace`, PX-26), so that member, or a friend with its link, can come to it. A player inside a building stays on its floor where it
   stood: the client keeps the level, sends it again on joining, and the server takes the first position reported there
   within 96 px (`ARRIVAL_REACH`) of one of the level's arrival points (`SharedLevels.arrivals`), its entry or the spot
   held for the player in that level (`connection_screen_test`, Tòa C floor 2). If the login or the room is refused, the login
@@ -56,7 +56,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   place (`NetServer.ROOM_HOLD_SECONDS`, NET-12); it holds no place against others. A player whose name
   someone in UIT already has (case and look-alike letters ignored) lands in `UIT2` the same way; a private room refuses
   it with "Tên đã có người dùng trong phòng". The joined room shows top-left
-  ("Phòng K7F2QA · 8/20 người", **Sao chép mã**); players in other rooms are not shown.
+  ("Phòng K7F2QA · 8/20", **Chép link**; a build with no Web page to link to has **Sao chép mã**); players in other rooms are not shown.
 - Other players appear with their own look and move smoothly (about 150 ms behind), with their name on a tag above
   the head; your own figure shows "Bạn".
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
@@ -79,7 +79,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   protocol is unchanged.
 - **Character** (G4): the first login of an account opens the character creator (hair, colours, skin, top, bottom,
   display name, major). **Tiếp tục** saves the profile on the server; later logins skip it. Characters are 24×32
-  paperdolls (`char_paperdoll_v03`, PD-078). Every player sees the others' looks.
+  paperdolls (`char_paperdoll_v04`, PD-078). Every player sees the others' looks.
 - **First quest and progress** (G5a): the server keeps each account's quest step and items (`players.progress_json`;
   an older `uiters.db` is migrated in place when the server opens it). The client sends each quest event that moved its
   quest on; the server replays it on its own copy and answers with its progress, so a client that went wrong is put
@@ -88,7 +88,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   `progress_test`), SEC-M4. Receiving the student card adds the lanyard to the saved look and the room sees it at
   once. Huy's polo and cap are stored in the inventory and can be equipped through a profile save. Logging in again
   restores the step and the items; the player always starts at the gate spawn.
-- **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floor 1, the Tòa C
+- **Interiors** (PD-050): the levels listed in `game/data/net/shared_levels.tres` (Tòa A floors 1 and 2, the Tòa C
   classroom and floors, the Tòa B floors) are shared: players of the same room inside them see each other, and the server keeps their positions
   inside the level's bounds. Any other interior is private: the player is hidden from the room and sends no position.
 - **Wardrobe** (G5b, G12): **I** opens Tủ đồ (the second tab of the **Esc** menu). Closing it sends the look
@@ -130,8 +130,9 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   the old token is still accepted for one more login within 120 s (`ServerLogin.GRACE_SECONDS`, a reconnect whose new
   token was lost with the connection), then never again. A token expires 30 days after its last use, and every token of
   a session 90 days after the Google or dev login it started from (`SESSION_MAX_DAYS`). The Web build saves the token in
-  `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next **Bắt đầu**, straight to the room
-  screen (the connection screen says "Đang đăng nhập…" meanwhile); a refused token is forgotten and the login screen
+  `user://settings.cfg` (IndexedDB in the browser) and logs in with it on the next press
+  of the boot screen, straight back into the last room (the connection screen says "Đang đăng nhập…" meanwhile; the room
+  screen opens instead when that room is closed or none is remembered); a refused token is forgotten and the login screen
   opens without an error line. Desktop builds do not save it
   (`GameShell.persist_session`), so several dev windows on one machine never share a login. **Đăng xuất** deletes the
   session on the server and on the device; **Đăng xuất mọi nơi** (Cài đặt → Quyền riêng tư, asked twice) deletes every
@@ -178,7 +179,7 @@ godot --path game
 
 Each window shows "Đã kết nối máy chủ" and the login screen: type a name in "Tên (dev)" and press **Vào (dev)** (each
 window its own name), then the room screen opens. To share a private room: in window 1 type a name and
-press **Tạo mã phòng**; the code shows top-left (**Sao chép mã** copies it). In window 2 type another name, enter the
+press **Tạo mã phòng**; the code shows top-left (**Sao chép mã** copies it; the hosted Web build has **Chép link**, a `#room=CODE` link). In window 2 type another name, enter the
 code and press **Vào phòng bạn**. Each window then shows the other player's figure at the gate. Walk in one window and watch the
 figure move in the other. Press **T** in one window, type a message and press **Enter**: both windows show it in the
 chat box and in a bubble over the sender. A third window in the shared room UIT sees neither the figures nor the chat.
@@ -209,7 +210,8 @@ temporary `wss://` address without an account.
    ```
 
    `opening/logo.png` is the loading screen's logo (`deploy/deploy.sh` copies it too). Without it the page still
-   loads, with a plain progress bar.
+   loads, with a plain progress bar. The page also links `manifest.webmanifest` (a phone's "add to home screen"), which
+   only `deploy/build.sh` copies: a local build logs one 404 for it and works the same.
 
 4. Serve it over HTTP and open it with the server in the query:
 
@@ -250,8 +252,9 @@ notes and NPC match checks.
 2. Serve `builds/web` on port 8060 (section 3, step 4) and open `http://localhost:8060/index.html?server=ws://127.0.0.1:9080`
    in a normal browser (Chrome, Safari, Edge). Use `localhost`, not `127.0.0.1`: only the registered origin works.
    The built-in browser of the Claude desktop app blocks Google's sign-in popup.
-3. Press **Bắt đầu**, then Google's **Đăng nhập bằng Google** button in the panel, and pick a Google account, UIT or not.
-   The room screen opens with the Google name filled in (empty if it is longer than 16 characters). The server stores
+3. Press anywhere on the boot screen ("Nhấn để bắt đầu"), then Google's **Đăng nhập bằng Google** button in the panel,
+   and pick a Google account, UIT or not. A new account gets the character creator with the Google name filled in (empty
+   if it is longer than 16 characters), then enters the room UIT; a known one gets the room screen. The server stores
    one `google:` account in SQLite.
 
 ## Known limits
@@ -307,19 +310,23 @@ notes and NPC match checks.
    toward the net for a short serve). First to 11, win by 2, cap 15.
 4. Check:
    - **Timing:** a swing that looks on time in the window hits; with `--net-lag-ms 200` the player's own run, jump and
-     swing still answer at once. Right after the other player's stroke the shuttle may jump a little on a slow link.
+     swing still answer at once. Right after the other player's stroke the shuttle may slide a little on a slow link.
+   - **Fairness:** with `--net-lag-ms 200` on one window only, the other one's chip climbs by up to 100 ms: the server
+     holds what it sends to the faster player by the difference (`BadmintonServerMatch.BALANCE_LIMIT`), so both have
+     about the same time to answer. The delay comes from the `view_tick` of the clients' input message.
    - **Points:** both windows show the same score; a point never shows in one window and is then taken back.
    - **Pause:** Esc opens the pause; the other window sees the match run on and the paused player stand still.
-5. End of the match: both windows show the result with "Máy chủ đã nhận kết quả". Đấu lại leads back to the court's
+5. End of the match: both windows show the result with what it brought (ĐRL, a challenge). Đấu lại leads back to the court's
    lobby, where the first to press waits for the other.
 6. Leaving: press Esc → Rời trận (xử thua) in one window. The other window reads "… đã rời trận · bạn thắng" and then
    shows the result as a win.
 7. Dropping out (NET-04): cut one window's connection for 5 s in the middle of a rally (stop the server's port with a
    firewall rule, or close the window and log in again). The court stands still in both, the other window reads "Đối
    thủ mất kết nối · chờ N giây" counting down from 30; once the window is back in the room it is put back into the
-   match on its own half, with the same score, and play goes on. Away for more than 30 s
-   (`BadmintonServerMatch.REJOIN_TICKS`) it has lost; the server keeps that match's result for the account for 120
-   seconds (`ServerBadmintonMatches.MISSED_SECONDS`) and sends it (`ended`, marked `missed`) when the account is back
+   match on its own half, with the same score, both count 3-2-1 for 2 s (`RESUME_TICKS`), and play goes on. Away for more
+   than 30 s (`BadmintonServerMatch.REJOIN_TICKS`), or for more than 60 s in all of the match (`AWAY_BUDGET`), it has
+   lost, once the other player is there; with both out of time the match is cancelled. The server keeps a match's result
+   for the account for 120 seconds (`ServerBadmintonMatches.MISSED_SECONDS`) and sends it (`ended`, marked `missed`) when the account is back
    in the same room: the card "Trận đã kết thúc" then reads "Bạn bị xử thua vì mất kết nối". Without it (too late,
    another room) the card keeps "lúc bạn mất kết nối".
 8. A third player at that court who picks Giao hữu during the match is told "Sân đang có trận".
@@ -340,12 +347,12 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
    - **Aim:** the other window sees the shooter's cue turn.
    - **Clock:** letting it run out is a foul and gives the other player the cue ball in hand; three in a row forfeit.
    - **Pause:** Esc opens the pause; the match runs on.
-5. End of the game: both windows show the result with "Máy chủ đã nhận kết quả" and how the game ended. Đấu lại leads
+5. End of the game: both windows show the result with what it brought and how the game ended. Đấu lại leads
    back to the table's lobby, where the first to press waits; in the next game the other player breaks.
-6. Dropping out: close one window while the balls run. The other window reads "… mất kết nối · chờ nối lại", the balls
+6. Dropping out: close one window while the balls run. The other window reads "… mất kết nối · giữ chỗ thêm N giây" and counts down, the balls
    run to rest and the shot is judged; the shot clock stands while it is the absent player's turn. Reopen the window
    within 45 seconds, log in with the same name and join the room UIT: the match is on screen again with the table as
-   it stands. After 45 seconds the absent player has lost. With both windows gone until then, the match is dropped and
+   it stands. After 45 seconds (90 over all absences in one match) the absent player has lost. With both windows gone until then, the match is dropped and
    not saved. Esc → Rời trận is a loss at once.
 7. A third player at that table who picks Giao hữu during the match is told "Bàn đang có trận".
 
@@ -363,15 +370,24 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
 
 ### 5d. Shared private games and ranked courts (PD-115)
 
-Use protocol 29 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
+Use protocol 31 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
 Keep one account in UIT and one in a private campus room. At any of the four sports, open the shared online
 page (Bạn bè 1v1 for table tennis, the bottom button for the other sports), then Tạo phòng. On the other
 client use Bạn bè → Nhập mã trận, or accept a friend's invitation. The guest is ready on arrival: start as host.
 Verify that room codes and positions stay unchanged. Drop and reconnect as the same account within 45 seconds
 for pool or 30 seconds for the other sports. Finish, then have both players request a rematch within 60 seconds.
 
-Web links use `#match=CODE` and omit query parameters. Once the player is in a room and free to play, the client
-joins at once; a refusal leaves the code page open with the code filled in. The parser also accepts `#pingpong=CODE`.
+A table waits ten minutes for its guest (`ServerMatchLobbies.HOLD`), and so does its code. A player who hides the tab or
+loses the connection keeps the seat meanwhile: the other page says "Đang chờ … quay lại. Phòng vẫn giữ chỗ." and offers
+**Chơi với máy trong lúc chờ**, a game that ends (no result, no loss) when the other one is back. A host nobody has come to
+yet has the same button (PX-28). The match starts only with both there. On the
+Web a tab hidden while such a table waits stays connected up to ten minutes (`NetClient.HIDDEN_HOLD_SECONDS`, polled every
+5 s) and its title calls: "● Gia Bình đang chờ bạn · UITERS". To check: create a table, switch to another tab for over a
+minute, let the guest open the link, and come back.
+
+Web links use `#match=CODE` and omit query parameters. A page opened with one skips the room screen: it enters the
+shared room and the client takes the seat as soon as the player is free; a refusal leaves the code page open with the
+code filled in, and a table that is gone shows "Phòng … của … đã đóng". `#room=CODE` opens the game in that private room. The parser also accepts `#pingpong=CODE`.
 Use a hosted build with the same backend on both devices. A development-only `?server=` override is not
 forwarded. Rotate the code to invalidate shared links. Cancelling an invitation only revokes its acceptance.
 
@@ -401,24 +417,24 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
    "Bạn bè (1/50)" with a green dot and "Phòng UIT".
 5. Duplicates: send a request again to someone who is already a friend, or send one back while a request is pending:
    a refusal notice and no new line.
-6. Pick a friend in the list: **Rủ gặp** comes first for one in the same room (section 8), **Nhắn riêng** for one in
+6. Pick a friend in the list: **Rủ chơi** comes first for one in the same room (section 8), **Nhắn riêng** for one in
    another room; one offline has only a line saying nothing can be sent. **Xóa bạn** asks twice.
 7. Close window 2: in window 1 the friend turns to a grey dot "Ngoại tuyến". Reopen it, log in with the same name and
    create a private room: it shows "Phòng riêng" (no code).
 8. Match lobby (section 5, step 3): friends in the same room come first in the invite list, marked
    "Bạn bè · đang rảnh".
-9. Decline a request, then send one back at once from the declined side: it must wait 10 minutes. Send and cancel
-   4 times in a row: the fourth is blocked.
+9. Decline a request, then send one back at once from the declined side: it must wait 10 minutes. Send a request,
+   cancel it and send it again: the second one is refused for 2 minutes (`FriendRules.WITHDRAW_COOLDOWN`).
 
 ## 7. Blocking, reporting and the moderation CLI (PD-084)
 
-1. Two windows in the room UIT as in section 6. Window 1: click window 2's player, press **Ẩn tin**: window 2's
+1. Two windows in the room UIT as in section 6. Window 1: click window 2's player, press **···**, then **Ẩn tin**: window 2's
    messages no longer show in window 1 (log and bubble); **Hiện tin** brings them back.
-2. Window 1: **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
+2. Window 1: **···**, **Chặn**, then **Bấm lần nữa để chặn**. Neither window gets the other's messages any more, and window 2
    cannot send window 1 a friend request ("Không gửi được tới người này"). Window 1's Bạn bè tab lists window 2 under
    "Đã chặn"; **Bỏ chặn** lifts it. With an invitation from window 2 on the card (or the arrow already leading to
    window 2) at that moment, the card and the arrow go at once (PD-099).
-3. Window 2 says something, then window 1 reports it (**Báo cáo**, a reason): "Đã gửi báo cáo…".
+3. Window 2 says something, then window 1 reports it (**···**, **Báo cáo**, a reason): "Đã gửi báo cáo…".
 4. With the server's database (the server may keep running):
 
    ```sh
@@ -437,7 +453,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 ## 8. Meeting invitations (PD-085, PD-098)
 
 1. Two windows in the room UIT. Window 1: click window 2's player; the card says "Cùng ngành" when both chose the same
-   major. Press **Rủ gặp**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
+   major. Press **Rủ chơi**, then **Bóng rổ**: "Đã rủ … · Bóng rổ".
 2. Window 2 gets the card "… rủ bạn / Đấu bóng rổ · Sân bóng rổ" with a shrinking bar. **Đồng ý**: window 1 reads
    "… đang tới"; window 2's quest arrow points at the court, and the card says where it leads, with **Hủy chỉ đường**
    (window 1 then reads "… không tới nữa"). On arrival the card offers **Vào trận**. **Bỏ qua** gives "… chưa rảnh".
@@ -469,7 +485,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 
 ## 10. Bench seats (PD-087)
 
-Run both clients and the local server on protocol 29. An older build must prompt for a reload during the handshake.
+Run both clients and the local server on protocol 31. An older build must prompt for a reload during the handshake.
 
 1. In UIT, walk both players to the same end of a bench in front of Tòa A. Press **E** or tap “Ngồi” together.
    Exactly one player sits. The other receives a notice and can sit at the other end. Chat and check both bubbles.
@@ -487,8 +503,8 @@ Run both clients and the local server on protocol 29. An older build must prompt
 2. Đổi phòng, then **Vào phòng**: back in the room UIT; the private room closes at once (the server log shows it).
 3. **Esc → Cài đặt → Đăng xuất**: the button asks "Bấm lần nữa để thoát"; the second press returns to the title screen.
    No "Mất kết nối" screen shows.
-4. Remembered login needs the Web build (section 3): log in, reload the page, press **Bắt đầu**: the room screen opens
-   without the login screen. Press **Đăng xuất** on the room screen, reload, **Bắt đầu**: the login screen opens.
+4. Remembered login needs the Web build (section 3): log in, join a room, reload the page and press the boot screen: the
+   player is back in that room without the login screen. **Đăng xuất**, reload, press again: the login screen opens.
 
 ## 12. Discord account linking (PD-105)
 
@@ -541,7 +557,7 @@ Troubleshooting:
 | "Phiên liên kết đã hết hạn hoặc đã được dùng" | More than 10 minutes, a newer request, Hủy, a server restart, the tab was reloaded, or Tiếp tục was pressed twice or more than 2 minutes after Kết nối |
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
-| The server log warns that Discord refused the client | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal) |
-| The game asks to reload for a new version | An older Web build against protocol 29 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
+| The server log warns that Discord refused the client or the app's credentials | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal). Badge rows are kept; pushes start again after a restart or 60 minutes |
+| The game asks to reload for a new version | An older Web build against protocol 31 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
 | The page before Discord does not mention badges, and the toast names only the link | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | A link finishes without badges and the log says `"discord_error":"invalid_scope"` | Discord refuses `role_connections.write` in a request with PKCE (`code_challenge`): the badge request must not carry it. Else the `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

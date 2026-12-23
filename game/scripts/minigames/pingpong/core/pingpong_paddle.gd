@@ -14,7 +14,7 @@ var position := Vector3.ZERO
 var previous := Vector3.ZERO
 var velocity := Vector3.ZERO
 ## The last places, newest first (at most speed_window + 1).
-var _trail: Array[Vector3] = []
+var trail: Array[Vector3] = []
 
 ## A paddle slower than this (m/s) has no direction of its own: it keeps the one it had.
 const STILL := 0.05
@@ -31,7 +31,7 @@ func reset() -> void:
 	position = params.seat_point(seat, 0.0, params.half_length() + 0.2)
 	previous = position
 	velocity = Vector3.ZERO
-	_trail = [position]
+	trail = [position]
 
 
 ## One tick: the paddle goes where `input` says, inside its reach.
@@ -43,15 +43,15 @@ func apply(input: int) -> void:
 		position = target
 		previous = target
 		velocity = Vector3.ZERO
-		_trail = [target]
+		trail = [target]
 		return
 	previous = position
 	position = target
-	_trail.push_front(target)
-	if _trail.size() > params.speed_window + 1:
-		_trail.resize(params.speed_window + 1)
-	var span := _trail.size() - 1
-	var measured := (_trail[0] - _trail[span]) / (span * PingpongSim.DT)
+	trail.push_front(target)
+	if trail.size() > params.speed_window + 1:
+		trail.resize(params.speed_window + 1)
+	var span := trail.size() - 1
+	var measured := (trail[0] - trail[span]) / (span * PingpongSim.DT)
 	var fast := measured.length()
 	if fast > STILL:
 		# What the paddle had of speed the way it goes now: none after a wind-up the other way or a move across.
@@ -63,11 +63,11 @@ func apply(input: int) -> void:
 
 
 func snapshot() -> Array:
-	return [position, previous, velocity, _trail.duplicate()]
+	return [position, previous, velocity, trail.duplicate()]
 
 
 func restore(state: Array) -> void:
 	position = state[0]
 	previous = state[1]
 	velocity = state[2]
-	_trail.assign(state[3])
+	trail.assign(state[3])

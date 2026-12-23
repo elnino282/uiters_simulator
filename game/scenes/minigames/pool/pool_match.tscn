@@ -172,6 +172,17 @@ offset_bottom = 356.0
 focus_mode = 0
 text = "Xếp lại bàn"
 
+[node name="Shots" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 100.0
+offset_top = 330.0
+offset_right = 180.0
+offset_bottom = 356.0
+focus_mode = 0
+text = "3 cú mẫu"
+
 [node name="TouchHud" parent="." instance=ExtResource("7_touch")]
 unique_name_in_owner = true
 visible = false

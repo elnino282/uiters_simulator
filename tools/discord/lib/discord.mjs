@@ -1,6 +1,6 @@
 // The REST client. setup.mjs talks to Discord only through an object with get/post/put/patch (no delete exists here):
-// the real one wraps @discordjs/rest (official discord.js package; it waits out 429 rate limits and retries 5xx),
-// tests pass a fake with the same shape. readOnly() is what a dry-run gets: every write throws before any network call.
+// the real one wraps @discordjs/rest (official discord.js package; it waits out 429 rate limits), tests pass a fake with
+// the same shape. A read is retried after a 5xx or a timeout, a write never: Discord may have done it already. readOnly() is what a dry-run gets: every write throws before any network call.
 
 export class DryRunWriteError extends Error {
 	constructor(method, route) {
@@ -11,11 +11,16 @@ export class DryRunWriteError extends Error {
 
 const REASON = 'UITERS setup (tools/discord/setup.mjs)';
 
-/** The real client. The import is dynamic so the rest of the tool (and its tests) needs no npm package. */
-export async function createRestClient(token) {
+/**
+ * The real client. The import is dynamic so the rest of the tool (and its tests) needs no npm package.
+ * @param options  for tests: { api, timeout } (a localhost server)
+ */
+export async function createRestClient(token, options = {}) {
 	const { REST } = await import('@discordjs/rest');
-	const rest = new REST({ version: '10', timeout: 15_000 }).setToken(token);
-	const write = (method) => (route, options = {}) => rest[method](route, { reason: REASON, ...options });
+	const settings = { version: '10', timeout: 15_000, ...options };
+	const rest = new REST(settings).setToken(token);
+	const writer = new REST({ ...settings, retries: 0 }).setToken(token);
+	const write = (method) => (route, options = {}) => writer[method](route, { reason: REASON, ...options });
 	return {
 		get: (route, options = {}) => rest.get(route, options),
 		post: write('post'),

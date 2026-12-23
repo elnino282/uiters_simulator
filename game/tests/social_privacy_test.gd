@@ -4,7 +4,8 @@ extends SceneTreeTest
 ## Privacy: An's private message reaches Binh only; Chi gets nothing and no head carries a bubble. The two-player demo
 ## (PLAYTEST): private message → invitation to the piano → the arrow through the Tòa A door → An finishes a song → Binh
 ## claps. Ẩn tin hides An's room chat for Binh alone. Chặn ends the invitations waiting and the walk under way on both
-## sides, and stops messages, claps and new invitations both ways; Chi still hears both (PD-084, PD-098).
+## sides, and stops messages, claps, greetings and new invitations both ways; Chi still hears both (PD-084, PD-098).
+## Greeting with one press (PX-27): An greets, Binh reads it and greets back; nobody hidden or blocked is offered.
 
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const TEST_SETTINGS := "user://test_social_privacy_settings.cfg"
@@ -35,6 +36,7 @@ func run_tests() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	await _start()
 	await _test_private_message()
+	await _test_greeting()
 	await _test_demo()
 	await _test_hide()
 	await _test_block()
@@ -105,6 +107,86 @@ func _test_private_message() -> void:
 	# The same checks see a room message, so they are not blind.
 	net_a.send_chat("chào cả phòng", 2)
 	check(await _wait(func() -> bool: return c_chat.size() == 1 and _bubble(net_c) and _bubble(game.net)), "A room message does reach both, with a bubble")
+
+
+## PX-27 on the campus: An and Chi stand by Binh. The prompt offers the nearest, then whoever greeted first.
+func _test_greeting() -> void:
+	server.chat.clock = func() -> int: return now[0]
+	var notices: Array[String] = []
+	game.toast.message_shown.connect(func() -> void: notices.append(game.toast.current()))
+	var heard := GreetWiring.HEARD_FORMAT % "An"
+	var player := game.gameplay.player
+	var detector := game.level_host.facade().detector
+	# Away from the spawn and from anything to press E on.
+	var at := await _clear_place()
+	await _stand(chi, at + Vector2(-20, 0))
+	await _stand(an, at + Vector2(30, 0))
+	check(await _wait(func() -> bool: return _prompt() == "Chào Chi"), "Two people near: the prompt offers to greet the nearer one (%s)" % _prompt())
+	await _stand(chi, at + Vector2(-200, 0))
+	check(await _wait(func() -> bool: return _prompt() == "Chào An"), "Chi walks off: it offers An (%s)" % _prompt())
+	check((detector.focus as GreetOffer).peer == a_id and game.gameplay.prompt.is_visible_in_tree(), "over An's head")
+	var labels := game.net.room.player_node(a_id).overhead()
+	var tag := labels.get_global_transform_with_canvas() * labels.tag_rect()
+	var prompt := game.gameplay.prompt.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, game.gameplay.prompt.size)
+	check(not prompt.intersects(tag) and absf(prompt.get_center().x - tag.get_center().x) < prompt.size.x, "clear of An's name (%s, %s)" % [prompt, tag])
+	player.paperdoll().set_facing(&"left")
+	var a_events := record(net_a.friends.event_received)
+	var c_events := record(net_c.friends.event_received)
+	var c_chat := record(net_c.chat_received)
+	server.chat._rate.forget(b_account)
+	await tap_action(&"interact")
+	check_eq(player.paperdoll().facing, &"right", "E: Binh turns to An")
+	check(await _wait(func() -> bool: return a_events == [["greeted", "Binh"]]), "and An is told that Binh greets")
+	check(await _wait(func() -> bool: return player.overhead().bubble_text() == ChatRules.GREETING), "Chào! stands over Binh's own head")
+	check(await _wait(func() -> bool: return c_chat.size() == 1) and c_events.is_empty(), "Chi only reads the line")
+	check(net_c.room.player_node(b_id).overhead().bubble_text() == ChatRules.GREETING, "with Chào! over Binh")
+	check(game.chat_panel.log_text().contains("Chào An!"), "The log names An")
+	check(await _wait(func() -> bool: return detector.focus == null), "Greeted: the prompt goes, for the rest of the day")
+	await _card()
+	var greet := game.mini_card.find_child("Greet", true, false) as Button
+	check(greet.is_visible_in_tree() and greet.disabled and greet.text == MiniCard.GREETED, "An's card reads Đã chào")
+	server.chat._rate.forget(a_account)
+	net_a.send_chat(ChatRules.greeting_to("Binh"), 30)
+	check(await _wait(func() -> bool: return _shared().contains(MiniCard.MET)), "An greets back: the open card says Đã gặp hôm nay (%s)" % _shared())
+	check(await _wait(func() -> bool: return notices.has(heard)), "and Binh reads '%s' (%s)" % [heard, notices])
+	await tap_action(&"pause")
+	check(not game.mini_card.visible and game.gameplay.modes.is_exploring(), "Esc closes the card and opens no menu")
+	await ticks(20)
+	check(not game.mini_card.visible, "and the card stays closed")
+	await tap_action(&"pause")
+	check_eq(game.gameplay.modes.current(), ModeController.Mode.MENU, "The next Esc opens the menu")
+	await tap_action(&"pause")
+	check(await _wait(func() -> bool: return game.gameplay.modes.is_exploring()), "and one more closes it")
+	# A new day: An greets first.
+	now[0] += DailyRules.DAY
+	game.greet._forget()
+	await _stand(chi, at + Vector2(-16, 0))
+	check(await _wait(func() -> bool: return _prompt() == "Chào Chi"), "The next day everyone can be greeted again (%s)" % _prompt())
+	await _wait(func() -> bool: return game.greet._known.has(a_id))
+	server.chat._rate.forget(a_account)
+	net_a.send_chat(ChatRules.greeting_to("Binh"), 31)
+	check(await _wait(func() -> bool: return _prompt() == "Chào lại" and (detector.focus as GreetOffer).peer == a_id),
+			"An greets first: the prompt turns to An, Chào lại, before the nearer Chi (%s)" % _prompt())
+	a_events.clear()
+	server.chat._rate.forget(b_account)
+	await tap_action(&"interact")
+	check(await _wait(func() -> bool: return a_events == [["greeted", "Binh"]]), "One press answers")
+	check(await _wait(func() -> bool: return _prompt() == "Chào Chi"), "and the prompt goes on to Chi")
+	# Ẩn tin: the player offers no greeting to someone it does not want to read, and reads none.
+	now[0] += DailyRules.DAY
+	game.greet._forget()
+	await _stand(chi, at + Vector2(-200, 0))
+	check(await _wait(func() -> bool: return _prompt() == "Chào An"), "Another day, An is offered (%s)" % _prompt())
+	game.chat.set_hidden(a_id, true)
+	check(await _wait(func() -> bool: return detector.focus == null), "Ẩn tin: An is no longer offered")
+	await _wait(func() -> bool: return game.toast.current().is_empty())
+	notices.clear()
+	server.chat._rate.forget(a_account)
+	net_a.send_chat(ChatRules.greeting_to("Binh"), 32)
+	check(await _wait(func() -> bool: return server.chat.greeting(b_id, a_id) == ChatRules.Greeting.HEARD), "An greets all the same")
+	await ticks(20)
+	check(detector.focus == null and notices.is_empty(), "Binh sees neither the greeting nor Chào lại")
+	game.chat.set_hidden(a_id, false)
 
 
 func _test_demo() -> void:
@@ -203,6 +285,27 @@ func _test_block() -> void:
 	check(not game.clap_card.visible and claps.is_empty(), "no offer to clap, and no clap crosses")
 	check(_from(a_chat, b_id).is_empty(), "and An gets nothing from Binh")
 
+	# Nor a greeting (PX-27): none is offered on the prompt or the card, and one typed by hand is told to nobody.
+	now[0] += DailyRules.DAY
+	game.greet._forget()
+	game.chat.set_hidden(a_id, false)  # Chặn hides An's chat here too: shown again, the server's block still stands.
+	var b_events := record(game.net.friends.event_received)
+	var a_events := record(net_a.friends.event_received)
+	game.gameplay.player.global_position = AT_PIANO + Vector2(0, 40)
+	server.chat._rate.forget(a_account)
+	server.chat._rate.forget(b_account)
+	net_a.send_chat(ChatRules.greeting_to("Binh"), 40)
+	game.net.send_chat(ChatRules.greeting_to("An"), 41)
+	check(await _wait(func() -> bool: return _from(c_chat, a_id).size() == 2 and _from(c_chat, b_id).size() == 2), "Both greet by hand: Chi reads both")
+	check(await _wait(func() -> bool: return game.greet._known.has(a_id)), "Binh stands by An")
+	await ticks(20)
+	check(b_events.is_empty() and a_events.is_empty(), "Neither is told")
+	check_eq([server.chat.greeting(a_id, b_id), server.chat.greeting(b_id, a_id)], [ChatRules.Greeting.CLOSED, ChatRules.Greeting.CLOSED], "nothing is remembered")
+	check_eq(game.greet.choose(), {}, "and the prompt never offers An")
+	await _card()
+	check(not (game.mini_card.find_child("Greet", true, false) as Button).visible, "nor does An's card")
+	game.mini_card.hide()
+
 	# A walk under way ends the same way.
 	game.net.friends.unblock(a_account)
 	check(await _wait(func() -> bool: return not server.moderation.accounts_blocked(a_account, b_account)), "The block is lifted")
@@ -253,13 +356,52 @@ func _card() -> void:
 	check(await _wait(func() -> bool: return game.mini_card.visible), "An's card opens")
 
 
-## Binh blocks An on the card: Chặn, then once more.
+## Binh blocks An on the card: ···, Chặn, then once more to confirm.
 func _block() -> void:
 	await _card()
+	(game.mini_card.find_child("More", true, false) as Button).pressed.emit()
 	var block := game.mini_card.find_child("Block", true, false) as Button
+	check(block.is_visible_in_tree(), "··· shows Chặn")
 	block.pressed.emit()
 	block.pressed.emit()
 	check(await _wait(func() -> bool: return server.moderation.accounts_blocked(a_account, b_account)), "Chặn blocks An")
+
+
+## What the player's [E] prompt offers, "" for nothing.
+func _prompt() -> String:
+	var focus := game.level_host.facade().detector.focus
+	return focus.prompt if focus != null else ""
+
+
+## The line on the open card about what the two share.
+func _shared() -> String:
+	return (game.mini_card.find_child("Common", true, false) as Label).text
+
+
+## Moves Binh on the campus to where nothing is in reach but the people around, and returns the place.
+func _clear_place() -> Vector2:
+	var player := game.gameplay.player
+	var detector := game.level_host.facade().detector
+	# A new member steps off the spawn a moment after joining.
+	await create_timer(GameShell.SPREAD_DELAY + 0.1).timeout
+	var start := player.global_position
+	for offset: Vector2 in [Vector2.ZERO, Vector2(0, 64), Vector2(0, -64), Vector2(96, 0), Vector2(-96, 0), Vector2(128, 64)]:
+		player.global_position = start + offset
+		await ticks(4)
+		if detector.focus == null or detector.focus is GreetOffer:
+			return player.global_position
+	check(false, "There is a clear place near the spawn")
+	return start
+
+
+## Puts a bare client on the campus at `at`, as Binh sees it.
+func _stand(client: Dictionary, at: Vector2) -> void:
+	var peer_id := (client.net as NetClient).api.get_unique_id()
+	(client.player as Node2D).position = at
+	check(await NetTestSupport.walk_on_server(self, server, peer_id, at), "They walk there")
+	check(await _wait(func() -> bool:
+		var member := game.net.room.player_node(peer_id)
+		return member != null and member.global_position.distance_to(at) < 2.0), "and Binh sees it")
 
 
 ## Puts a bare client inside Tòa A at `at`, as the shell does through the door.

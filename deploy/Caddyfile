@@ -19,6 +19,7 @@
 	log {
 		output stdout
 		# JSON lines without the Discord callback's one-time code and state, nor a link start's one-time id (PD-105).
+		# The start's answer carries the state too, in the Location of its redirect to Discord.
 		format filter {
 			wrap json
 			fields {
@@ -27,12 +28,20 @@
 					delete state
 					delete t
 				}
+				resp_headers>Location delete
 			}
 		}
 	}
 
 	handle /healthz {
 		respond "ok" 200
+	}
+
+	# The game server's own answer, {"discord":"on","http":"ok"} (HttpCallbackServer): /healthz stays "ok" when the game
+	# server is down, this one is then a 502. For a check from outside. It holds no version, count or name.
+	handle /healthz/game {
+		rewrite * /internal/health
+		reverse_proxy server:9081
 	}
 
 	# NetConfig.SAME_ORIGIN_PATH: the "Web Hosted" export connects to wss://<page host>/ws.
@@ -53,8 +62,8 @@
 
 	# The game server's HTTP port (PD-105): the game opens a link's start here (GET: a page naming the game account;
 	# its Tiếp tục is a POST to the same path that sets the cookie tying the link to this browser and redirects to
-	# Discord, SEC-M7), and Discord sends the player back after "Authorize". Only these two paths are routed;
-	# /internal/health stays inside the stack. X-Real-IP is the player's address for the per-IP limits.
+	# Discord, SEC-M7), and Discord sends the player back after "Authorize". Only these two paths
+	# and the health check above are routed. X-Real-IP is the player's address for the per-IP limits.
 	@discord_link path /api/auth/discord/start /api/auth/discord/callback
 	handle @discord_link {
 		header Cache-Control "no-store"
@@ -77,6 +86,9 @@
 		@other_file not path_regexp ^/index\.[^/]+\.(wasm|pck|js)$
 		header @release_file Cache-Control "public, max-age=31536000, immutable"
 		header @other_file Cache-Control "no-cache"
+		# The home-screen manifest (web/shell.html): its type is set here, whatever the server's MIME table knows.
+		@web_manifest path /manifest.webmanifest
+		header @web_manifest Content-Type "application/manifest+json"
 		header X-Content-Type-Options "nosniff"
 		header Referrer-Policy "strict-origin-when-cross-origin"
 		# SEC-M10. Only frame-ancestors for now: a full CSP needs 'unsafe-eval' (Godot's JavaScriptBridge.eval) and Google

@@ -115,11 +115,8 @@ func _test_flow() -> void:
 	check(menu != null and gameplay.modes.current() == ModeController.Mode.MINIGAME, "E at the pitch opens Kiểu đấu in MINIGAME")
 	if menu == null:
 		return
-	check((menu.get_node("TitleFrame/Heading") as Label).text == "Sân bóng đá" and menu.offer_shown(),
-			"Kiểu đấu is the football one and asks once whether to learn first")
-	await _press(menu.get_node("%OfferNo"))
-	check(not menu.offer_shown() and (menu.get_node("%Friend1v1") as Button).disabled,
-			"Để sau closes the question; Bạn bè 1v1 is not there yet")
+	check((menu.get_node("TitleFrame/Heading") as Label).text == "Sân bóng đá" and (menu.get_node("%Friend1v1") as Button).disabled,
+			"Vào trận is the football one; playing with people is not there yet")
 	await _press(menu.get_node("%Tutorial"))
 	check(football.screen is VersusTutorialMenu, "Học chơi opens the chapters")
 	await tap_action(&"pause")
@@ -127,23 +124,14 @@ func _test_flow() -> void:
 	await tap_action(&"pause")
 	check(not football.is_open() and gameplay.modes.is_exploring(), "Esc on Kiểu đấu gives the campus back")
 	menu = await _open_pitch()
-	check(not menu.offer_shown(), "The question is asked only once")
-	await _press(menu.get_node("%Npc1v1"))
-	var levels := football.screen as VersusDifficulty
-	check(levels != null and levels.level() == &"normal", "Đấu máy 1v1 opens the levels, Vừa first")
-	await _press(levels.get_node("%Hard"))
-	await _press(levels.get_node("%Normal"))
-	await _press(levels.get_node("%Start"))
-	var page := football.screen as VersusHowTo
-	check(page != null and (page.get_node("%Start") as Button).visible, "A level shows the controls with Đã hiểu, vào trận")
-	await tap_action(&"pause")
-	check(football.screen is VersusDifficulty, "Esc on the controls goes back to the levels")
-	await _press((football.screen as Control).get_node("%Start"))
+	check_eq(menu.level(), &"easy", "Dễ is lit at first")
+	await _press(menu.get_node("%Hard"))
+	(menu.get_node("%Normal") as Button).button_pressed = true
 	football.next_seed = 42
-	await _press((football.screen as Control).get_node("%Start"))
+	await _press(menu.get_node("%Npc1v1"))
 	var screen := football.screen as FootballVersusScreen
 	check(screen != null and screen.difficulty == &"normal" and screen.ai.params.level_id == &"normal",
-			"Vào trận starts a match against the computer at the chosen level")
+			"Đá ngay starts a match against the computer at the chosen level")
 
 
 func _test_match() -> void:
@@ -228,7 +216,7 @@ func _test_pause() -> void:
 	check(screen.paused and screen.sim.ticks_left == clock, "Head football: the match is still paused after Cài đặt")
 	await _press(pause.get_node("%HowTo"))
 	var page := screen.get_node("FootballHowTo") as Control
-	check(page.visible and not pause.visible and not (page.get_node("%Start") as Button).visible,
+	check(page.visible and not pause.visible,
 			"Cách chơi from the pause shows the controls without Vào trận")
 	await tap_action(&"pause")
 	check(not page.visible and pause.visible, "Esc on the controls goes back to the pause")
@@ -271,6 +259,10 @@ func _test_show() -> void:
 			and screen.hud.score_flashing(0), "The goal is shouted with how it was scored and the score flashes")
 	var audio := screen.pitch.audio
 	check(&"goal" in audio.played and audio.loops_playing(), "The goal sounds over the crowd and the music (played: %s)" % [audio.played])
+	var sounds: VersusSounds = load("res://data/minigames/head_football/football_sounds.tres")
+	var own: Dictionary = {&"kick": "kick", &"bounce": "ground", &"bar": "crossbar", &"goal": "net"}
+	for cue: StringName in own:
+		check_eq(sounds.cues[cue].resource_path, "res://assets/audio/football/%s.wav" % own[cue], "Football has its own sound for %s" % cue)
 	while sim.phase == FootballMatch.Phase.GOAL:
 		await physics_frame
 
@@ -405,8 +397,7 @@ func _test_result() -> void:
 	check(finished[0][0] == &"loc_football_pitch" and summary.winner == 0 and int(summary.score[0]) == 2
 			and summary.difficulty == "normal", "The report names the pitch, the winner and the level (%s)" % summary)
 	check((result.get_node("%Heading") as Label).text == "Thắng!", "A win says Thắng!")
-	check((result.get_node("%Saving") as Label).text == VersusResult.SAVING_LINES[VersusResult.Saving.OFFLINE],
-			"Offline the result says it is not saved")
+	check_eq((result.get_node("%Rewards") as RewardStrip).text(), "Ngoại tuyến · kết quả không lưu", "Offline the result says it is not saved")
 	var stats: Dictionary = summary.stats
 	check(stats.keys().size() == FootballVersusScreen.STAT_KEYS.size() and (result.get_node("%PointsValue") as Label).text == "2"
 			and (result.get_node("%ShotsValue") as Label).text == "%d/%d" % [int(stats.on_target), int(stats.shots)]
@@ -417,6 +408,16 @@ func _test_result() -> void:
 	var again := football.screen as FootballVersusScreen
 	check(again != null and again.sim.score == PackedInt32Array([0, 0]) and again.difficulty == &"normal",
 			"Đấu lại plays the same level again")
+	again.sim.score = PackedInt32Array([2, 1])
+	again.sim.ticks_left = 1
+	for i in 600:
+		if football.screen is VersusResult:
+			break
+		await ticks(1)
+	check_eq((football.screen.get_node("%Level") as Button).text, "Lên mức Khó", "A win offers the next level")
+	await _press(football.screen.get_node("%Level"))
+	again = football.screen as FootballVersusScreen
+	check(again != null and again.difficulty == &"hard", "and one press starts it")
 	_test_super_stat(again)
 	await tap_action(&"pause")
 	await _press(again.get_node("VersusPause").get_node("%Leave"))
@@ -455,7 +456,9 @@ func _test_rounds() -> void:
 	var net := FakeNet.new()
 	football.bind_net(net)
 	var menu := await _open_pitch()
-	await _press(menu.get_node("%PlayNow"))
+	check_eq(menu.level(), &"hard", "The level played last is lit")
+	(menu.get_node("%Easy") as Button).button_pressed = true
+	await _press(menu.get_node("%Npc1v1"))
 	var screen := football.screen as FootballVersusScreen
 	check(screen != null and screen.difficulty == &"easy" and net.opened == [[NpcMatchScoreGame.FOOTBALL, "easy"]],
 			"Đá ngay goes straight into a match at Dễ")
@@ -467,7 +470,7 @@ func _test_rounds() -> void:
 	await ticks(FootballVersusScreen.END_TICKS)
 	check(not football.is_open() and net.finished.is_empty(), "A match left early is not reported")
 	menu = await _open_pitch()
-	await _press(menu.get_node("%PlayNow"))
+	await _press(menu.get_node("%Npc1v1"))
 	for game_number in 3:
 		screen = football.screen as FootballVersusScreen
 		check(screen != null and screen.sim.score == PackedInt32Array([0, 0]) and not screen.is_over(),
@@ -479,19 +482,22 @@ func _test_rounds() -> void:
 		await ticks(FootballVersusScreen.END_TICKS + FootballVersusScreen.GOAL_TICKS + 6)
 		var result := football.screen as VersusResult
 		check(result != null and result.get_node("%Rematch") == root.gui_get_focus_owner(), "The result opens on Đấu lại")
-		check_eq(net.finished.size(), game_number + 1, "Match %d is reported once" % (game_number + 1))
-		var line := result.get_node("%Saving") as Label
-		check_eq(line.text, "Đang lưu…", "and its result says Đang lưu… (UI-06)")
+		check_eq(net.finished.size(), game_number + (2 if game_number == 2 else 1), "Match %d is reported once" % (game_number + 1))
+		var strip := result.get_node("%Rewards") as RewardStrip
+		check_eq(strip.text(), "Đang lưu…", "and its result says Đang lưu… (UI-06)")
 		if game_number == 0:
 			net.round_result.emit({"game": NpcMatchScoreGame.BASKETBALL, "saved": true})
-			check_eq(result.saving, VersusResult.Saving.WAITING, "Another minigame's answer is not this match's")
-			net.round_result.emit({"game": NpcMatchScoreGame.FOOTBALL, "saved": true})
-			check_eq(line.text, "Máy chủ đã nhận kết quả", "The server's answer says it was saved")
+			check_eq(strip.text(), "Đang lưu…", "Another minigame's answer is not this match's")
+			net.round_result.emit({"game": NpcMatchScoreGame.FOOTBALL, "saved": true, "score": 3, "new_record": true, "previous": {"goals": 1}})
+			check_eq(strip.text(), "Kỷ lục mới ở mức Dễ: 3 bàn", "The server's answer tells a record, not that it was saved")
 		elif game_number == 1:
-			await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
-			check_eq(line.text, "Chưa xác nhận lưu", "With no answer it says it is not confirmed")
+			await ticks(int(GameReport.CONFIRM_SECONDS * 60.0) + 5)
+			check_eq(strip.text(), "Chưa xác nhận lưu", "With no answer it says it is not confirmed")
+			check(Rect2(0, 0, 640, 360).encloses((result.get_node("Center/Card") as Control).get_global_rect()), "The card with Thử lại fits the screen")
+			await _press(strip.get_node("%Retry"))
+			check_eq(net.finished.size(), game_number + 2, "Thử lại sends it again")
 			net.round_result.emit({"game": NpcMatchScoreGame.FOOTBALL, "saved": true})
-			check_eq(result.saving, VersusResult.Saving.SAVED, "and an answer that comes later still counts")
+			check_eq(strip.text(), "", "and its answer ends it")
 		if game_number < 2:
 			await _press(result.get_node("%Rematch"))
 	check_eq(net.opened.size(), 4, "Each match opened one round (one left early, three played)")

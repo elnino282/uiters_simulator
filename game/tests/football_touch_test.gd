@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/football_touch_test.gd
-## PD-068 Pha 3: FootballTouchHud on FootballVersusScreen (visibility by TouchSettings, pause, tutorial DEMO/PLAY),
+## PD-068 Pha 3: FootballTouchHud on FootballVersusScreen (visibility by TouchSettings, pause, tutorial DEMO with Pause alone / PLAY),
 ## touch buttons feeding hf_p1_* actions (including short taps between ticks), super highlight, FootballHowTo on touch (touch buttons and tips only),
 ## and FootballTutorial SkipDemo button.
 
@@ -106,7 +106,6 @@ func _test_versus_touch() -> void:
 func _test_how_to_android() -> void:
 	var page := (load(HOW_TO_SCENE) as PackedScene).instantiate() as VersusHowTo
 	root.add_child(page)
-	page.setup(true)
 	await ticks(1)
 	check(not page.has_node("%AndroidTab"), "FootballHowTo has no PC/Android tabs")
 	page.set_touch_enabled(true)
@@ -130,12 +129,25 @@ func _test_tutorial_touch() -> void:
 	check(tut.phase == FootballTutorial.Phase.DEMO, "FootballTutorial starts in DEMO")
 	check_eq((tut.get_node("%Phase") as Label).text, FootballTutorial.DEMO_LABEL_TOUCH, "FootballTutorial hides Enter hint on touch DEMO")
 	check(skip_btn.visible and skip_btn.size.y >= 44.0, "FootballTutorial SkipDemo visible and >= 44 px tall during touch DEMO")
-	check(not touch_hud.visible, "FootballTouchHud hidden during DEMO")
+	var pause_btn := touch_hud.get_node("%PauseBtn") as TouchActionButton
+	check(pause_btn.is_visible_in_tree() and not (touch_hud.get_node("%KickBtn") as Control).is_visible_in_tree()
+			and not (touch_hud.get_node("%LeftBtn") as Control).is_visible_in_tree(),
+			"During DEMO only the Pause button of FootballTouchHud shows")
+	_touch(pause_btn.get_global_rect().get_center(), true)
+	await ticks(1)
+	_touch(pause_btn.get_global_rect().get_center(), false)
+	await ticks(1)
+	check(tut.is_paused() and tut.phase == FootballTutorial.Phase.DEMO, "Tapping Pause during DEMO opens the lesson's pause")
+	tut.resume()
+	await ticks(2)
+	check(pause_btn.is_visible_in_tree() and not (touch_hud.get_node("%KickBtn") as Control).is_visible_in_tree(),
+			"and resuming the demo shows Pause alone again")
 	skip_btn.pressed.emit()
 	await ticks(2)
 	check(tut.phase == FootballTutorial.Phase.PLAY, "FootballTutorial SkipDemo moves to PLAY")
 	check(not skip_btn.visible, "FootballTutorial SkipDemo hides during PLAY")
-	check(touch_hud.visible, "FootballTouchHud visible during PLAY")
+	check(touch_hud.visible and (touch_hud.get_node("%KickBtn") as Control).is_visible_in_tree(),
+			"FootballTouchHud shows its playing buttons during PLAY")
 	check_eq((tut.get_node("%Instruction") as Label).text, tut.lesson().touch_instruction, "FootballTutorial uses touch_instruction on touch")
 	check(not (tut.get_node("%Instruction") as Label).text.contains("bấm S"), "FootballTutorial touch instruction drops keyboard key")
 
@@ -201,8 +213,9 @@ func _test_first_shot_touch() -> void:
 			"Thử một cú sút DONE hides TouchHud and offers Tập thêm 2 bài")
 	extra_btn.pressed.emit()
 	await ticks(2)
-	check(tut.phase == FootballTutorial.Phase.DEMO and not (tut.screen.get_node("%TouchHud") as Control).visible,
-			"Tập thêm 2 bài starts in DEMO with TouchHud hidden")
+	check(tut.phase == FootballTutorial.Phase.DEMO and (tut.screen.get_node("%TouchHud/%PauseBtn") as Control).is_visible_in_tree()
+			and not (tut.screen.get_node("%TouchHud/%KickBtn") as Control).is_visible_in_tree(),
+			"Tập thêm 2 bài starts in DEMO with the Pause button alone")
 	check_eq((tut.get_node("%Phase") as Label).text, FootballTutorial.DEMO_LABEL_TOUCH, "Tập thêm DEMO hides Enter hint on touch")
 	(tut.get_node("%SkipDemo") as Button).pressed.emit()
 	await ticks(2)

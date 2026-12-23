@@ -83,6 +83,9 @@ abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISI
     (`python game/art_source/toa_b_interior_v01/make_toa_b_kit.py`).
   - the Tòa A floor kit `game/assets/interiors/toa_a/{toa_a_*,prop_toa_a_*}_v01.png`
     (`python game/art_source/toa_a_interior_v01/make_toa_a_kit.py`).
+  - the paperdoll sheets, hair icons and avatar catalog: `game/assets/characters/char_paperdoll_v04/`,
+    `game/assets/ui/wardrobe/icons_v04/`, `game/data/avatar/avatar_catalog.tres`
+    (`python game/art_source/char_paperdoll_v04/make_paperdoll_v04.py`).
 - Never add gameplay nodes to the generated campus scene. Gameplay systems and the gameplay HUD go in
   the persistent shell `scenes/main/game.tscn`; level-specific nodes (locations, NPCs, doors) go in
   hand-owned level scenes (campus: the inherited `scenes/main/main.tscn`) (PD-018). A level exposes what the shell
@@ -100,6 +103,8 @@ abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISI
   (`generate2dsprite`, `generate2dmap`, `video2dsprite`, routed via `generate2dmedia`) after
   reading their `SKILL.md`. Use `codeart2d` only when code-drawn art is requested. If a skill is
   unavailable, report it. Never install tools silently or substitute a paid image API.
+- These rules take priority over the Forge skills' own route order. A configured API key is not permission: ask before
+  a call to a paid API. When no permitted route exists, report it instead of switching to `codeart2d`.
 - References and production sources only in `game/references/` and `game/art_source/`
   (`.gdignore`). Runtime exports go in `game/assets/`. Register images in
   `docs/art/manifests/` before integration. Record provenance, rights and review.

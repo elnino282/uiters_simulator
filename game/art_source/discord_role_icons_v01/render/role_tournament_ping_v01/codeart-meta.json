@@ -1,0 +1,124 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "dbdecd88e5d8cdc4c1df7cdf1f1a72e4fdcd6e5099da4ed048fa0c3f831b4af6",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "A": "#ffd67a",
+      "R": "#ff8d80",
+      "a": "#f2a83b",
+      "k": "#222034",
+      "m": "#972f3a",
+      "r": "#dd4b47"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/role_tournament_ping_v01.png",
+      "sha256": "4a06c128fc78e901e311a0a8ce59fafc3f0e20e377f32d3f46538d2ff621eff7",
+      "bytes": 471
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec.",
+      "Outline continuity and L-corners: the spec has no outline, so they were not measured."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "skipped",
+        "value": null,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/role_tournament_ping_v01.pixelspec.json",
+        "sha256": "dbdecd88e5d8cdc4c1df7cdf1f1a72e4fdcd6e5099da4ed048fa0c3f831b4af6",
+        "bytes": 1640
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/role_tournament_ping_v01.png",
+        "sha256": "4a06c128fc78e901e311a0a8ce59fafc3f0e20e377f32d3f46538d2ff621eff7",
+        "bytes": 471
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.5.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/role_tournament_ping_v01.png",
+        "variant": "base",
+        "frame": "role_tournament_ping_v01",
+        "visible": 600,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 6,
+        "orphans": 18,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          1,
+          0,
+          31,
+          31
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "role_tournament_ping_v01",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      32,
+      32
+    ],
+    "anchor_px": null,
+    "outline": "none",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": null,
+        "name": null,
+        "file": "frames/role_tournament_ping_v01.png"
+      }
+    ]
+  }
+}

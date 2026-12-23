@@ -6,8 +6,8 @@ description: Implement one vertical gameplay slice in University Pixel Life (int
 # Gameplay feature slice
 
 ## Purpose
-Ship one small, verifiable piece of player-facing behaviour that fits the proposed
-architecture, without touching the campus layout or art.
+Ship one small, verifiable piece of player-facing behaviour that fits the current
+architecture (`docs/ARCHITECTURE.md`), without touching the campus layout or art.
 
 ## Trigger conditions
 "Add E interaction", "show dialogue", "add a quest step", "HUD for X", "reward the player",
@@ -19,8 +19,8 @@ architecture, without touching the campus layout or art.
 scripts in the affected domain; `scenes/main/game.tscn` (shell) and `scenes/main/main.tscn` (campus level).
 
 ## Inputs
-The feature request, acceptance criteria (write them yourself if missing and confirm them),
-and the affected stable IDs.
+The feature request, acceptance criteria (write them yourself if missing and state them in the report; `AGENTS.md`,
+"Decide or ask", lists what needs asking first), and the affected stable IDs.
 
 ## Workflow
 1. **Scope:** write 3–6 acceptance criteria and list affected files. Anything outside the
@@ -46,8 +46,7 @@ and the affected stable IDs.
    checklist in `docs/`, and update `docs/PROJECT_STATUS.md`.
 
 ## Verification
-- The new suites pass. The other checks follow the scope rules in `AGENTS.md` ("Testing requirements"): the related
-  suites through `--only` (confirmed with `--list`), or the full `python tools/run_godot_suites.py` for a broad change.
+- The new suites pass. The other checks follow the scope rules in `AGENTS.md` ("Testing requirements").
 - The import exits 0.
 - Manual playtest steps are written. If you could not run them, say so.
 - `git diff` reviewed: no unrelated files, no `.import` churn, no generated-scene edits.

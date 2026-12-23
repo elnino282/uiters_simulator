@@ -166,13 +166,13 @@ func _test_map_tab() -> void:
 	await tap_action(&"ui_focus_next")
 	check(rows[0].has_focus() and map.highlighted_label() == (rows[0].get_child(0) as Label).text, "Tab goes to the first place and marks it")
 	await tap_action(&"ui_down")
-	check(rows[1].has_focus() and map.highlighted_label() == (rows[1].get_child(0) as Label).text, "Down goes to the next one")
+	check(rows[2].has_focus() and map.highlighted_label() == (rows[2].get_child(0) as Label).text, "Down goes to the one below (two to a line)")
 	await tap_action(&"ui_focus_next")
-	check(rows[2].has_focus() and map.highlighted_label() == (rows[2].get_child(0) as Label).text, "and so does Tab")
+	check(rows[3].has_focus() and map.highlighted_label() == (rows[3].get_child(0) as Label).text, "and Tab to the next")
 	named.clear()
 	await tap_action(&"ui_accept")
-	check_eq(named, [[(rows[2].get_child(0) as Label).text]], "Enter does what a click does")
-	rows[2].release_focus()
+	check_eq(named, [[(rows[3].get_child(0) as Label).text]], "Enter does what a click does")
+	rows[3].release_focus()
 	check_eq(map.highlighted_label(), "", "Leaving the row clears the mark")
 	var canteen := menu.map_side().place_rows().any(func(row: Control) -> bool: return (row.get_child(0) as Label).text == "Canteen")
 	check(canteen, "The column calls building_03 Canteen, as the map does")
@@ -324,6 +324,7 @@ func _test_exploration_and_notebook() -> void:
 	check_eq(page.get_node("%NotebookPlaces").get_child_count(), places.names.size(), "every place")
 	check_eq((page.get_node("%NotebookBar") as UiProgressBar).percent, places.percent(gameplay.state.visited), "and the bar")
 	check_eq(page.get_node("%Records").get_child_count(), 4, "and four bests")
+	check_eq([str(page.get_node("%RecordsTitle").get(&"text")), page.get_node("%Stars").get_child_count()], ["Thành tích · 0/45 sao đấu với máy", 5], "and the stars of the five match games (PX-36)")
 	var first_tile := page.get_node("%Records").get_child(0)
 	check_eq(_texts(first_tile), ["—", "Kỷ lục ném bóng"], "A best that does not exist yet is a dash over its name")
 	var tile_labels := first_tile.find_children("*", "Label", true, false)
@@ -341,6 +342,7 @@ func _test_exploration_and_notebook() -> void:
 	check_eq([_texts(records.get_child(0)), _texts(records.get_child(1))],
 			[["Năm 1", "75 ĐRL"], ["+12/60", "ĐRL hôm nay"]], "the year with the ĐRL, and today's")
 	await ticks(2)
+	check(Rect2(0, 0, 640, 354).encloses(page.get_global_rect()), "Sổ tay stays on the screen (%s)" % page.get_global_rect())
 	for node in page.find_children("*", "Control", true, false):
 		check(page.get_global_rect().encloses((node as Control).get_global_rect()), "Sổ tay: %s fits the page (%s)" % [node.name, (node as Control).get_global_rect()])
 	ContrastSupport.check_text(self, page, "Sổ tay in a room")
@@ -361,6 +363,30 @@ func _test_exploration_and_notebook() -> void:
 	var statuses := gameplay.state.quest_status.duplicate()
 	for done_quest in gameplay.quest_tracker.quests():
 		gameplay.state.quest_status[done_quest.quest_id] = GameState.QuestStatus.COMPLETED
+	# Tới đó beside what is open, for a game the player can be taken to (PX-16): it closes the menu and goes there.
+	game.daily.challenges = [{"text": "Bida: đấu một trận với máy", "game": "pool_npc", "progress": 0, "target": 1, "done": false},
+			{"text": "Piano: đạt 70% chính xác ở một bài", "game": "piano", "progress": 70, "target": 70, "done": true},
+			{"text": "Bóng đá: ghi 3 bàn trong một trận với máy", "game": "football_npc", "progress": 1, "target": 3, "done": false}]
+	for touch: bool in [true, false]:
+		game.menu.open(GameMenu.Tab.NOTEBOOK)
+		page.set_touch_enabled(touch)
+		await ticks(2)
+		var ways := steps.find_children("*", "Button", true, false)
+		check(ways.size() == 2 and (not touch or (ways[0] as Button).size.y >= TouchUi.DEFAULT_TOUCH_MIN_HEIGHT) and page.get_global_rect().end.y <= 352.0
+				and (touch or page.get_global_rect().encloses((page.get_node("%Stars") as Control).get_global_rect())),
+				"Two ways, and the page keeps its size (touch=%s, %s)" % [touch, page.get_global_rect()])
+		for row in steps.get_children():
+			check((row.get_child(1) as Label).get_minimum_size().x <= (row.get_child(1) as Label).size.x + 0.5
+					and text_width((row.get_child(1) as Label).text) <= (row.get_child(1) as Label).size.x, "Its text is not cut: %s" % (row.get_child(1) as Label).text)
+		if not touch:
+			# The shell's own answer (travel) would open the pitch's menu, which return_test covers with Chơi tiếp.
+			for link: Dictionary in page.travel_requested.get_connections():
+				check_eq((link.callable as Callable).get_method(), &"travel", "Tới đó goes to the shell's travel")
+				page.travel_requested.disconnect(link.callable)
+			var asked := record(page.travel_requested)
+			(ways[1] as Button).pressed.emit()
+			check_eq(asked, [[&"football"]], "Tới đó names the pitch")
+		game.menu.close()
 	game.daily.challenges = [{"text": "Ghé Thư viện", "progress": 1, "target": 1, "done": true}]
 	game.menu.open(GameMenu.Tab.NOTEBOOK)
 	check_eq(str(page.get_node("%QuestTitle").get(&"text")), "Thử thách hôm nay · 1/1", "Once the quests are done, Sổ tay shows them")
@@ -395,12 +421,20 @@ func _test_settings() -> void:
 	(page.get_node("%TextNormal") as Button).button_pressed = true
 	(page.get_node("%FootballReduced") as Button).button_pressed = true
 	check(bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.FOOTBALL_REDUCED, false)), "Bóng đá: giảm chuyển động is kept at once")
+	var vibration := page.get_node("%VibrationRow") as Control
+	check(not vibration.visible and SettingsPage.vibrates(LocalSettings.new(TEST_SETTINGS)), "A computer has no vibration row, and it is on by default")
+	(page as SettingsPage).set_touch_enabled(true)
+	check(vibration.visible, "With touch controls Rung điện thoại shows")
+	(page.get_node("%VibrationOff") as Button).button_pressed = true
+	check(not SettingsPage.vibrates(LocalSettings.new(TEST_SETTINGS)), "Tắt is kept at once")
+	(page as SettingsPage).set_touch_enabled(false)
 	slider.value = 0
 	check(AudioServer.is_bus_mute(piano_bus), "Zero mutes the bus")
 	(page.get_node("%Defaults") as Button).pressed.emit()
 	check(int(slider.value) == SettingsPage.DEFAULT_VOLUME and not AudioServer.is_bus_mute(piano_bus), "Khôi phục mặc định puts the default back")
 	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), SettingsPage.DEFAULT_VOLUME, "and keeps it")
 	check(not bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.FOOTBALL_REDUCED, true)), "and turns less motion off again")
+	check(SettingsPage.vibrates(LocalSettings.new(TEST_SETTINGS)) and (page.get_node("%VibrationOn") as Button).button_pressed, "and the vibration on")
 	var right := page.get_node("%Columns/Right") as Control
 	check(right.get_combined_minimum_size().y <= right.size.y and page.get_rect().end.y <= 352.0,
 			"The motion row fits in Cài đặt (%s of %s, page end %s)" % [right.get_combined_minimum_size().y, right.size.y, page.get_rect().end.y])
@@ -424,7 +458,7 @@ func _test_settings() -> void:
 	for i in 5:
 		var row := right.get_node("Key%d" % i) as Control
 		check(row.get_combined_minimum_size().x <= row.size.x + 0.5, "Key row %d fits its column" % i)
-	check(not (page.get_node("%TextLarge") as Button).disabled, "Cỡ chữ chat is live (chat audit P1-8)")
+	check(not (page.get_node("%TextLarge") as Button).disabled, "Cỡ chữ is live (chat audit P1-8)")
 	var left := page.get_node("%Columns/Left") as Control
 	check(left.get_combined_minimum_size().y <= left.size.y and page.get_node("%ChatPresence").is_visible_in_tree(),
 			"The chat row fits in Cài đặt without pushing the buttons out (%s of %s)" % [left.get_combined_minimum_size().y, left.size.y])

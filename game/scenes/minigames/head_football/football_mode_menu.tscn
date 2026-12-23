@@ -6,6 +6,9 @@
 
 [node name="FootballModeMenu" instance=ExtResource("1_base")]
 script = ExtResource("3_menu")
+level_lines = Array[String](["Máy phản ứng chậm, hay sút hụt", "Đoán điểm rơi, biết chọn cú sút", "Phản ứng nhanh, hay đánh đầu, móc bóng"])
+play_word = "Đá ngay"
+has_online = false
 metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), football copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -18,51 +21,22 @@ visible = false
 [node name="Heading" parent="TitleFrame"]
 text = "Sân bóng đá"
 
-[node name="Npc1v1Card" parent="."]
-offset_bottom = 220.0
+[node name="Line1" parent="Cards/Npc1v1Card/Rows"]
+text = "Máy phản ứng chậm, hay sút hụt"
 
-[node name="Title" parent="Npc1v1Card/Rows/Head"]
-text = "Đấu máy 1v1"
-
-[node name="Line1" parent="Npc1v1Card/Rows"]
-text = "Trận 60 giây · không tính Elo"
-
-[node name="PlayNow" type="Button" parent="Npc1v1Card/Rows" index="3"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_type_variation = &"OnlinePrimary"
+[node name="Npc1v1" parent="Cards/Npc1v1Card/Rows"]
 text = "Đá ngay · máy Dễ"
 
-[node name="Npc1v1" parent="Npc1v1Card/Rows"]
-text = "Chọn độ khó"
+[node name="Line1" parent="Cards/Friend1v1Card/Row/Text"]
+text = "Sắp có cho bóng đá"
 
-[node name="Friend1v1Card" parent="."]
-offset_bottom = 220.0
-
-[node name="Line1" parent="Friend1v1Card/Rows"]
-text = "Trực tuyến trong phòng · sắp có cho bóng đá"
-
-[node name="TutorialCard" parent="."]
-offset_top = 230.0
-offset_bottom = 278.0
-
-[node name="Line1" parent="TutorialCard/Row/Text"]
+[node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "2 chương · 8 bài ngắn"
 
-[node name="FirstShot" type="Button" parent="TutorialCard/Row" index="1"]
+[node name="FirstShot" type="Button" parent="Cards/TutorialCard/Row" index="1"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(130, 33)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"OnlineButton"
-text = "Thử một cú sút"
-
-[node name="Title" parent="Offer/Center/Card/Rows"]
-text = "Lần đầu chơi bóng đá?"
-
-[node name="Line" parent="Offer/Center/Card/Rows"]
-text = "Bóng lăn tới chân, bạn sút vào khung trống. Chỉ vài giây, không tính ĐRL."
-
-[node name="OfferYes" parent="Offer/Center/Card/Rows/Buttons"]
 text = "Thử một cú sút"

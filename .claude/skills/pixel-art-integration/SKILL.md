@@ -42,10 +42,10 @@ Asset ID, runtime PNG path(s), review status and rights, and the target scene/no
    `python tools/art/build_asset_index.py`.
 
 ## Verification
-- `python tools/validate_repo.py` and `python -m unittest discover -s tests -v` pass.
-- `python tools/art/build_asset_index.py --check` passes.
-- Godot import, smoke and the affected suites (`gate_pixel_art_demo_test`, `campus_pixel_art_test`)
-  pass. The builder `--check` commands are fresh.
+- `python tools/validate_repo.py` and `python tools/art/build_asset_index.py --check` pass.
+- The Godot import and the suites of the affected scenes (for example `gate_pixel_art_demo_test`,
+  `campus_pixel_art_test`) pass, and the builder `--check` of each touched generated scene is fresh. Other checks follow
+  the scope rules in `AGENTS.md` ("Testing requirements").
 - Visual check at 1× beside existing art (a screenshot via `game/tests/tools/capture_*.gd` needs a
   window). Say so if it was not done.
 

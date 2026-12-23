@@ -163,7 +163,7 @@ func _use(game: GameShell, at: Vector2, text: String) -> void:
 	check(game.gameplay.prompt.visible and game.gameplay.prompt.text.contains(text), "The prompt offers '%s'" % text)
 	var loads := record(game.level_host.level_loaded)
 	await tap_action(&"interact")
-	await ticks(4)
+	await through_door(game.scene_transition)
 	check_eq(loads.size(), 1, "E on '%s' changes the level" % text)
 
 

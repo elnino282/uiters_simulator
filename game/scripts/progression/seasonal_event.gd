@@ -9,6 +9,9 @@ extends Resource
 ## First and last day, "YYYY-MM-DD" in Vietnam time, both included.
 @export var first_day: String = ""
 @export var last_day: String = ""
+## Comes back every year on the same dates, from the year of `first_day` on (PX-25): its limited item then says
+## "Quay lại mỗi tháng 12".
+@export var yearly: bool = false
 ## Replaces the third daily challenge while the event runs.
 @export var challenge: DailyChallenge
 ## Given (for good) when the event challenge is done.

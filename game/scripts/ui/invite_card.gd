@@ -23,6 +23,8 @@ const CLOSE := "Đóng"
 const BAR_COLOR := Color("c46c56")
 
 var mode: Mode = Mode.NONE
+## How long the card stays (ReturnCard's is shorter).
+var seconds: float = SECONDS
 ## The invitation on show (INVITE).
 var _id: int = 0
 var _left: float = 0.0
@@ -85,7 +87,7 @@ func text() -> String:
 
 ## The part of its time the card has left, 1 to 0 (the bar's width).
 func time_left() -> float:
-	return clampf(_left / SECONDS, 0.0, 1.0)
+	return clampf(_left / seconds, 0.0, 1.0)
 
 
 func _show(new_mode: Mode, text: String, accept: String, decline: String) -> void:
@@ -94,7 +96,7 @@ func _show(new_mode: Mode, text: String, accept: String, decline: String) -> voi
 	_accept.text = accept
 	_accept.visible = not accept.is_empty()
 	_decline.text = decline
-	_left = SECONDS
+	_left = seconds
 	_bar.visible = mode != Mode.GUIDE
 	show()
 	set_process(mode != Mode.GUIDE)

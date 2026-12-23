@@ -55,8 +55,7 @@ func run_tests() -> void:
 	_test_store()
 	_test_board_scale()
 	await _test_rival_line()
-	await _test_refused_line()
-	await _test_unconfirmed()
+	await _test_refused()
 	await _test_server()
 	await _test_round_survives_drop()
 	await _test_failed_insert()
@@ -102,53 +101,16 @@ func _test_rival_line() -> void:
 		await ticks(1)
 
 
-## A round that was not saved says why, also once the leaderboard is in; the piano takes back its unlocked headphones.
-func _test_refused_line() -> void:
-	var rows: Array = []
-	for rank in 5:
-		rows.append({"rank": rank + 1, "name": "Người chơi %d" % rank, "score": 90 - rank, "mine": false})
-	var period := {"top": rows, "own": {"rank": 9, "score": 40}}
-	var full := {"week": period, "all": period, "best": 40, "rival": {"name": "Bảo Ngọc", "score": 52}}
-	var none := {"top": [], "own": {"rank": 0, "score": -1}}
-	for path: String in ["res://scenes/minigames/basketball/shootout_result.tscn", "res://scenes/minigames/piano/piano_result.tscn"]:
-		var view := (load(path) as PackedScene).instantiate() as Control
-		root.add_child(view)
-		await ticks(2)
-		if view is PianoResult:
-			(view as PianoResult).show_summary("Ode to Joy", "Dễ", {"letter": "S", "score": 900, "accuracy": 1.0, "max_combo": 9,
-					"perfect": 9, "good": 0, "miss": 0}, false, false, true)
-		view.call(&"show_saved", {"saved": false, "reason": ServerScores.Refusal.NOT_SAVED})
-		var status := view.find_child("Status", true, false) as Label
-		for board: Dictionary in [{}, full, {"week": none, "all": none, "best": -1}]:
-			view.call(&"show_board", board)
-			await ticks(2)
-			check(status.visible and status.text == "Không lưu: máy chủ bị lỗi", "%s says the round was not saved (%s)" % [view.name, status.text])
-			check((status.get_parent_control().get_global_rect().grow(1.0)).encloses(status.get_global_rect()), "%s keeps it inside its board" % view.name)
-		view.call(&"show_saved", {"saved": false, "reason": ServerScores.Refusal.NO_ROUND})
-		view.call(&"show_board", full)
-		await ticks(2)
-		check_eq(status.text, "Không lưu: mất kết nối giữa lượt", "%s says a round without an open round lost its connection" % view.name)
-		if view is PianoResult:
-			check_eq((view.get_node("%Unlock") as Label).text, PianoResult.LOCKED, "The headphones did not come")
-		view.queue_free()
-		await ticks(1)
-
-
-## UI-06: a round the server does not answer stops saying it is being saved.
-func _test_unconfirmed() -> void:
-	var view := (load("res://scenes/minigames/basketball/shootout_result.tscn") as PackedScene).instantiate() as ShootoutResult
+## A play that was not saved takes back the headphones the piano's result had unlocked.
+func _test_refused() -> void:
+	var view := (load("res://scenes/minigames/piano/piano_result.tscn") as PackedScene).instantiate() as PianoResult
 	root.add_child(view)
 	await ticks(2)
-	var status := view.get_node("%Status") as Label
-	view.show_online(true)
-	check_eq(status.text, ShootoutResult.SAVING, "Online the result says Đang lưu…")
-	await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
-	check_eq(status.text, "Chưa xác nhận lưu", "With no answer after %d seconds it says Chưa xác nhận lưu" % VersusResult.CONFIRM_SECONDS)
-	view.show_saved({"saved": true, "items": []})
-	check_eq(status.text, ShootoutResult.LOADING, "A late answer still counts")
-	view.show_online(false)
-	await ticks(int(VersusResult.CONFIRM_SECONDS * 60.0) + 5)
-	check_eq(status.text, ShootoutResult.OFFLINE, "Offline it keeps saying scores are not saved")
+	view.show_summary("Ode to Joy", "Dễ", {"letter": "S", "score": 900, "accuracy": 1.0, "max_combo": 9, "perfect": 9, "good": 0,
+			"miss": 0}, false, false, true)
+	check_eq((view.get_node("%Unlock") as Label).text, PianoResult.UNLOCKED, "Hạng S unlocks the headphones")
+	view.show_saved({"saved": false, "reason": ServerScores.Refusal.NOT_SAVED})
+	check_eq((view.get_node("%Unlock") as Label).text, PianoResult.LOCKED, "Refused, they did not come")
 	view.queue_free()
 	await ticks(1)
 
@@ -368,18 +330,18 @@ func _test_server() -> void:
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_a.finish_round(GAME, _summary(12, 20, 36))
+	net_a.finish_round(GAME, _summary(12, 20, 40))
 	check(await answered.call(6), "A valid round is answered")
 	var saved: Dictionary = answers.back()[0]
-	check(saved.saved and int(saved.score) == 36 and int(saved.best) == 36 and saved.new_record and int(saved.rank_week) == 1, "and saved as a new record, first this week (%s)" % saved)
+	check(saved.saved and int(saved.score) == 40 and int(saved.best) == 40 and saved.new_record and int(saved.rank_week) == 1, "and saved as a new record, first this week (%s)" % saved)
 	check_eq(saved.get("previous"), {}, "A first saved round has no round before it (refused ones do not count)")
 	check((saved.items as Array).is_empty(), "12 makes give no headband")
 	net_a.request_board(GAME, COURT)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 1), "The leaderboard comes")
 	var board: Dictionary = boards.back()[0]
 	var top: Array = board.week.top
-	check(top.size() == 1 and top[0].name == "Minh Khoa" and int(top[0].score) == 36 and top[0].mine and int(top[0].rank) == 1, "with A first this week (%s)" % [top])
-	check(int(board.week.own.rank) == 1 and int(board.best) == 36, "A's own row and best")
+	check(top.size() == 1 and top[0].name == "Minh Khoa" and int(top[0].score) == 40 and top[0].mine and int(top[0].rank) == 1, "with A first this week (%s)" % [top])
+	check(int(board.week.own.rank) == 1 and int(board.best) == 40, "A's own row and best")
 	check_eq(int(board.watching), 1, "Đang xem: B stands at the court")
 
 	net_a.open_round(GAME, COURT)
@@ -400,7 +362,7 @@ func _test_server() -> void:
 	net_a.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_a.finish_round(GAME, _summary(21, 30, 70))
+	net_a.finish_round(GAME, _summary(21, 30, 80))
 	check(await answered.call(8) and (answers.back()[0].items as Array).is_empty() and not answers.back()[0].new_record, "A second 20-make round gives nothing again and is no record")
 
 	# SEC-02 (audit 2026-12-11): 60 Hoàn hảo of 60 throws, with no throws to replay (SEC-H2).
@@ -431,7 +393,7 @@ func _test_server() -> void:
 	net_b.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net_b.finish_round(GAME, _summary(18, 25, 60))
+	net_b.finish_round(GAME, _summary(18, 25, 72))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return b_answers.size() == 1) and b_answers[0][0].saved, "B saves a round next week")
 	net_a.request_board(GAME, COURT)
 	check(await NetTestSupport.wait_until(self, func() -> bool: return boards.size() >= 2), "A asks again")
@@ -529,8 +491,8 @@ func _test_round_survives_drop() -> void:
 	check(second != 0 and second != first and server.login.account_of(second) == account, "The same account logs in again on a new connection")
 	check_eq(server.scores.open_place(second, GAME, ""), String(COURT), "The round is the new connection's")
 	now[0] += 32
-	net_a.finish_round(GAME, _summary(12, 20, 36))
-	check(await answered.call(1) and answers.back()[0].saved and int(answers.back()[0].score) == 36, "and its summary is saved (%s)" % [answers.back()[0] if not answers.is_empty() else {}])
+	net_a.finish_round(GAME, _summary(12, 20, 40))
+	check(await answered.call(1) and answers.back()[0].saved and int(answers.back()[0].score) == 40, "and its summary is saved (%s)" % [answers.back()[0] if not answers.is_empty() else {}])
 	check(not server.scores._rounds.has(account), "The round is closed")
 
 	net_a.open_round(GAME, COURT)
@@ -541,7 +503,7 @@ func _test_round_survives_drop() -> void:
 	check(third != 0, "A comes back after %d s" % (ServerScores.RESUME_SECONDS + 1))
 	check(not server.scores._rounds.has(account), "The round is gone")
 	now[0] += 62
-	net_a.finish_round(GAME, _summary(12, 20, 36))
+	net_a.finish_round(GAME, _summary(12, 20, 40))
 	check(await answered.call(2) and int(answers.back()[0].get("reason", -1)) == ServerScores.Refusal.NO_ROUND, "and its summary is refused: no open round")
 	NetTestSupport.cleanup(server, [a])
 	await ticks(2)
@@ -576,7 +538,7 @@ func _test_failed_insert() -> void:
 	net.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net.finish_round(GAME, _summary(20, 30, 60))
+	net.finish_round(GAME, _summary(20, 30, 72))
 	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 1), "The round is answered")
 	check_eq(answers[0][0] if not answers.is_empty() else {}, {"game": GAME, "saved": false, "reason": float(ServerScores.Refusal.NOT_SAVED)}, "as not saved, with the reason")
 	check_eq(server.classroom._save_lesson(peer, lesson), {"saved": false}, "A lesson is not saved either")
@@ -585,14 +547,28 @@ func _test_failed_insert() -> void:
 	check_eq(server.accounts.drl_total(account), drl, "No ĐRL")
 	check_eq(server.accounts.best_score(account, GAME), -1, "No row")
 
-	# The database is back: the next round is saved as usual.
+	# The database is back: Thử lại sends the same summary, which is saved once however often it comes (PX-21).
 	server.accounts._exec("DROP TRIGGER no_scores")
+	var told := answers.size()
+	net.finish_round(GAME, _summary(20, 30, 72))
+	net.finish_round(GAME, _summary(20, 30, 72))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= told + 2), "The summary sent again is answered each time")
+	check(bool(answers[told][0].saved) and answers[told][0].items == ["item_headband"] and answers[told + 1][0] == answers[told][0],
+			"as saved, with the headband and the same answer")
+	check(saved.size() == 1 and server.accounts.rounds_between(account, now[0] - 100, now[0] + 100).size() == 1, "and there is one row")
+	net.finish_round(GAME, _summary(19, 30, 72))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= told + 3), "Another summary without a round is answered")
+	check_eq(answers[told + 2][0].reason, float(ServerScores.Refusal.NO_ROUND), "as one without a round")
+	server.accounts._exec("DELETE FROM scores")
+	for told_before: Array in [answers, saved, recorded]:
+		told_before.clear()
+
+	# The next round is saved as usual.
 	net.open_round(GAME, COURT)
 	await ticks(10)
 	now[0] += 62
-	net.finish_round(GAME, _summary(20, 30, 60))
-	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 2) and answers[1][0].saved
-			and answers[1][0].items == ["item_headband"], "The next round is saved, with the headband")
+	net.finish_round(GAME, _summary(20, 30, 72))
+	check(await NetTestSupport.wait_until(self, func() -> bool: return answers.size() >= 1) and answers[0][0].saved, "The next round is saved")
 	check(bool(server.classroom._save_lesson(peer, lesson).saved), "and so is a lesson")
 	check(saved.size() == 2 and recorded.size() == 1 and lessons.size() == 1 and server.accounts.drl_total(account) > drl, "with their signals and ĐRL")
 	NetTestSupport.cleanup(server, [a])
@@ -607,7 +583,7 @@ func _test_shell() -> void:
 	server.daily.clock = server.scores.clock
 	# Today's only challenge: 5 makes in one Ném bóng round.
 	var pool := DailyChallengeList.new()
-	pool.challenges.append(BasketballWiring.shootout_challenges()["daily_shootout_makes"])
+	pool.challenges.append(GameReport.challenges_of(GAME)["daily_shootout_makes"])
 	server.daily.pool = pool
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as GameShell
 	game.settings_path = TEST_SETTINGS
@@ -648,9 +624,12 @@ func _test_shell() -> void:
 	check(not (result.get_node("%Status") as Control).visible and (result.get_node("%NewRecord") as Control).visible, "with the new record")
 	check_eq((result.get_node("%HeadbandLabel") as Label).text, "Đã mở khóa Băng đô!", "and the headband unlocked")
 	check(not (result.get_node("%PreviousLabel") as Control).visible, "A first round has no Lượt trước")
-	var challenge := result.get_node("%ChallengeLabel") as Label
-	check(await NetTestSupport.wait_until(self, func() -> bool: return challenge.visible), "The daily list after the round shows the challenge line")
-	check(challenge.text == "Xong thử thách · 5/5 quả" and challenge.theme_type_variation == &"OnlineGoodTitle", "This round finished today's challenge (%s)" % challenge.text)
+	var strip := result.get_node("%Rewards") as RewardStrip
+	check(await NetTestSupport.wait_until(self, func() -> bool: return strip.text().contains("\n")), "The answers after the round fill the strip")
+	var told := strip.text().split("\n")
+	check_eq(told[0], "Xong thử thách · 1/1 hôm nay", "This round finished today's challenge")
+	check(told[1].begins_with("+") and told[1].contains(" ĐRL · còn "), "and gave ĐRL towards the next milestone (%s)" % told[1])
+	check(not toast.current().contains("ĐRL") and Array(toast._queue).all(func(text: String) -> bool: return not text.contains(" ĐRL")), "which no notice says again")
 	check(await NetTestSupport.wait_until(self, func() -> bool: return game.gameplay.inventory.has_item(&"item_headband")), "The headband reaches the inventory")
 	check(toast.current() == "Nhận: Băng đô" or toast._queue.has("Nhận: Băng đô"), "with its notice")
 	check_eq(basketball.best_points, points, "The record is the server's")
@@ -672,7 +651,7 @@ func _test_shell() -> void:
 	check_eq(previous.text, "Lượt trước %d/%d" % [int(played.makes), int(played.attempts)], "with its makes and attempts")
 	check_eq((result.get_node("%MakesValue") as Label).text, "3 / 9 quả", "beside this round's")
 	await ticks(20)
-	check(not (result.get_node("%ChallengeLabel") as Control).visible, "A challenge done before this round shows no line")
+	check(not (result.get_node("%Rewards") as RewardStrip).text().contains("thử thách"), "A challenge done before this round shows no line")
 	basketball.close()
 	server.scores._rounds.erase(account)
 	basketball.open(COURT)
@@ -738,38 +717,35 @@ func _test_late_answer() -> void:
 	var refused := func(reason: int) -> Dictionary: return {"game": GAME, "saved": false, "reason": reason}
 
 	var result: ShootoutResult = two_rounds.call()
-	var status := result.get_node("%Status") as Label
+	var told := func() -> String: return (basketball.screen.get_node("%Rewards") as RewardStrip).text()
 	var items := record(basketball.items_received)
 	check_eq(net.results_sent, 2, "Each round is sent once")
 	net.round_result.emit(saved.call(true, ["item_headband"], 1))
 	net.daily_received.emit(challenge.call(3))
-	check(status.text == ShootoutResult.SAVING and not (result.get_node("%NewRecord") as Control).visible
-			and not (result.get_node("%PreviousLabel") as Control).visible, "A's answer does not say B was saved (%s)" % status.text)
-	check(not (result.get_node("%ChallengeLabel") as Control).visible, "nor does A's daily list give B its line")
+	check(told.call() == "Đang lưu…" and not (result.get_node("%NewRecord") as Control).visible
+			and not (result.get_node("%PreviousLabel") as Control).visible, "A's answer does not say B was saved, nor does A's daily list give B its line (%s)" % told.call())
 	check(items.size() == 1 and basketball.best_points == 60, "What A earned is kept all the same")
 	check(not (result.get_node("%Replay") as Button).disabled, "Chơi lại stays open")
 	net.round_result.emit(saved.call(false, [], 2))
 	net.daily_received.emit(challenge.call(6))
-	check(status.text != ShootoutResult.SAVING and (result.get_node("%PreviousLabel") as Label).text == ShootoutResult.PREVIOUS_FORMAT % [2, 10], "B's answer changes B's page")
-	check((result.get_node("%ChallengeLabel") as Label).visible and (result.get_node("%ChallengeLabel") as Label).text.contains("6/9"), "and B's daily list gives its line")
+	check_eq((result.get_node("%PreviousLabel") as Label).text, ShootoutResult.PREVIOUS_FORMAT % [2, 10], "B's answer changes B's page")
+	check_eq(told.call(), "Thử thách: 6/9 quả", "and B's daily list gives its line")
 
 	result = two_rounds.call()
-	status = result.get_node("%Status") as Label
 	net.round_result.emit(refused.call(ServerScores.Refusal.NOT_SAVED))
-	check_eq(status.text, ShootoutResult.SAVING, "A's refusal is not B's")
+	check_eq(told.call(), "Đang lưu…", "A's refusal is not B's")
 	net.round_result.emit(saved.call(false, [], 4))
 	net.daily_received.emit(challenge.call(7))
-	check((result.get_node("%PreviousLabel") as Control).visible and (result.get_node("%ChallengeLabel") as Control).visible, "B is saved, with its challenge line")
+	check((result.get_node("%PreviousLabel") as Control).visible and told.call() == "Thử thách: 7/9 quả", "B is saved, with its challenge line")
 
 	# A's round was refused when it opened: that answer is not the one for a result.
 	net.round_result.emit(refused.call(ServerScores.Refusal.NOT_AT_COURT))
 	result = two_rounds.call()
-	status = result.get_node("%Status") as Label
 	net.round_result.emit(refused.call(ServerScores.Refusal.NOT_AT_COURT))
 	net.round_result.emit(refused.call(ServerScores.Refusal.NO_ROUND))
-	check_eq(status.text, ShootoutResult.SAVING, "A round refused when it opened does not use up B's answer")
+	check_eq(told.call(), "Đang lưu…", "A round refused when it opened does not use up B's answer")
 	net.round_result.emit(saved.call(false, [], 4))
-	check(status.text != ShootoutResult.SAVING, "B's own does")
+	check_eq(told.call(), "", "B's own does")
 
 	# The connection was lost with an answer on the way: the new one starts afresh.
 	result = two_rounds.call()

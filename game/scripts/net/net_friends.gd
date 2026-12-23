@@ -50,7 +50,8 @@ const WHISPER_REFUSED := 2
 signal friends_received(data: Dictionary)
 signal refused(reason: int)
 ## "asked" (someone sent a request), "accepted" (someone accepted one), "blocked" (the player's block is saved),
-## "reported" (its report is saved), "letter" (a melody waits, PD-096), with that player's name; "letters" has their number instead.
+## "reported" (its report is saved), "letter" (a melody waits, PD-096), "greeted" (a member of the room greets the player,
+## the first time today, PX-27), with that player's name; "letters" has their number instead.
 signal event_received(kind: String, display_name: String)
 
 

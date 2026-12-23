@@ -31,6 +31,7 @@ func run_tests() -> void:
 	root.add_child(world)
 	_test_prompt_style()
 	await _test_prompt_position()
+	await _test_prompt_under_feet()
 	await _test_prompt_follows_camera()
 	await _test_prompt_clamps()
 	await _test_prompt_avoids_panels()
@@ -46,6 +47,7 @@ func run_tests() -> void:
 	await _test_hud_completion()
 	await _test_hud_finished_progress()
 	await _test_hud_views()
+	await _test_hud_chip_and_hold()
 	await _test_hud_text_samples()
 	await _test_hud_click()
 	await _test_key_hints()
@@ -173,6 +175,39 @@ func _test_prompt_over_own_tag() -> void:
 	check_eq(prompt.get_global_rect().end.y, 200.0 - prompt.target_height - 4.0, "Without a name tag (offline) nothing moves")
 	prompt.free()
 	target.free()
+	labels.free()
+
+
+## PX-08: for someone to talk to the prompt stands under the lower of the two characters, clear of both faces; a quiet
+## name tag is not shown and keeps no room.
+func _test_prompt_under_feet() -> void:
+	var prompt := _make_prompt()
+	var walker := Node2D.new()
+	world.add_child(walker)
+	prompt.player = walker
+	var target := _make_target(Vector2(320, 160), "Nói chuyện với An")
+	target.hint = Interactable.Hint.TALK
+	for at: Vector2 in [Vector2(320, 190), Vector2(300, 140), Vector2(340, 160)]:
+		walker.position = at
+		prompt.show_target(target, false)
+		await ticks(2)
+		var lower := maxf(at.y, target.position.y)
+		check_eq(prompt.get_global_rect().position.y, lower + InteractionPrompt.FEET + 4.0, "Under the feet with the player at %s" % at)
+		check(_is_whole(prompt.position), "on whole pixels")
+	walker.position = Vector2(320, 340)
+	await ticks(2)
+	check(prompt.get_global_rect().end.y <= 352.0, "and inside the safe margin at the bottom edge")
+	var labels := (load("res://scenes/ui/overhead_labels.tscn") as PackedScene).instantiate() as OverheadLabels
+	world.add_child(labels)
+	labels.set_display_name("Bạn")
+	labels.set_quiet(true)
+	labels.set_name_hidden(false)
+	check(not labels.name_shown() and not (labels.get_node("Tag") as Label).visible and not labels.tag_rect().has_area(), "A quiet name is put away")
+	labels.set_quiet(false)
+	check(labels.name_shown() and (labels.get_node("Tag") as Label).visible, "and comes back")
+	prompt.free()
+	target.free()
+	walker.free()
 	labels.free()
 
 
@@ -558,15 +593,14 @@ func _test_main_scene() -> void:
 	var target := binh.get_node("Interactable") as Interactable
 	var origin := target.get_global_transform_with_canvas().origin
 	check_eq(prompt.get_rect().get_center().x, origin.x, "Main: prompt centers over Bình under the real camera")
-	# Bình is a 16x32 paperdoll (G4): the prompt rises to his head through her marker height.
 	check_eq(target.marker_height, Paperdoll.HEAD_TOP + 4.0, "Main: Bình's marker sits 4 px above his 32 px head")
-	check_eq(prompt.get_rect().end.y, origin.y - Paperdoll.HEAD_TOP - 4.0, "Main: prompt stands above Bình under the real camera")
+	check_eq(prompt.get_rect().position.y, origin.y + 24.0 + InteractionPrompt.FEET + 4.0, "Main: the prompt stands under the player's feet, 24 px south of Bình")
 	await tap_action(&"interact")
 	await ticks(SLIDE_TICKS)
 	check(box.visible, "Main: dialogue opens")
 	check(not prompt.visible, "Main: prompt is hidden while the dialogue is open")
-	# Bình's three lines and the reply to the first choice (binh_default).
-	for i in 4:
+	# Bình's greeting and the reply to its first choice (binh_default).
+	for i in 2:
 		await _next_line(box)
 	await ticks(SLIDE_TICKS)
 	check(not box.visible and prompt.visible, "Main: prompt returns after the dialogue")
@@ -715,6 +749,7 @@ func _test_hud_views() -> void:
 	check(hud.visible and hud.view == QuestHud.View.CHIP, "The card folds to the chip by itself")
 	check(chip.visible and not (hud.get_node("%Step") as Label).visible, "The chip shows no quest rows")
 	check(hud.get_rect().size.x < 120.0 and hud.get_rect().size.y <= 24.0, "The chip is a thin line (%s)" % hud.get_rect().size)
+	check_eq((hud.get_node("%Chip/Label") as Label).text, "Một · Tab", "PX-11: the chip says the current step")
 	check(SAFE_AREA.encloses(hud.get_rect()), "The chip stays in the safe margin")
 	await tap_action(&"toggle_quest")
 	await ticks(2)
@@ -733,8 +768,38 @@ func _test_hud_views() -> void:
 	check(hud.view == QuestHud.View.CARD and (hud.get_node("%Flash") as ColorRect).visible, "A new step peeks and flashes")
 	tracker.record_event(QuestTracker.VISITED, &"loc_step_1")
 	check(hud.view == QuestHud.View.CARD and hud.text.begins_with("Hoàn thành"), "Completion peeks")
+	# PX-01: the server's progress may answer at any moment of the peek; it does not take the line away.
+	hud.show_current()
+	check(hud.view == QuestHud.View.CARD and hud.text.begins_with("Hoàn thành"), "Progress arriving at once keeps the completion line")
+	await create_timer(0.1).timeout
+	hud.show_current()
+	check(hud.visible and hud.text.begins_with("Hoàn thành"), "and so does progress arriving halfway")
 	await create_timer(0.3).timeout
 	await ticks(2)
 	check(not hud.visible and hud.view == QuestHud.View.HIDDEN, "With no active quest the tracker hides after the peek")
 	check(not hud.toggle(), "Tab does nothing without a quest")
+	hud.free()
+
+
+## PX-11: a long step is cut to the chip's width, and a new player's card stays open until they have walked.
+func _test_hud_chip_and_hold() -> void:
+	var hud := _make_hud()
+	hud.peek_seconds = 0.1
+	var long_step := "Vào tòa A nhận thẻ sinh viên rồi qua quầy bên cạnh nhận áo polo và mũ tân sinh viên"
+	var quest := _make_quest("Tuần đầu", [long_step, "Hai"] as Array[String])
+	hud.bind(_make_tracker(quest))
+	hud.hold_open(true)
+	hud._tracker.record_event(QuestTracker.TALKED_TO, &"npc_giver")
+	await create_timer(0.3).timeout
+	check_eq(hud.view, QuestHud.View.CARD, "Held open, the card does not fold")
+	hud.hold_open(false)
+	check_eq(hud.view, QuestHud.View.CARD, "Released, it stays for its usual time")
+	await create_timer(0.3).timeout
+	await ticks(2)
+	check_eq(hud.view, QuestHud.View.CHIP, "and then folds")
+	var label := hud.get_node("%Chip/Label") as Label
+	check(label.text.begins_with("Vào tòa A") and label.text.ends_with("… · Tab"), "A long step is cut with … (%s)" % label.text)
+	hud.set_touch_enabled(true)
+	await ticks(2)
+	check(hud.get_rect().size.x <= 320.0, "The touch chip is no wider than the card (%s)" % hud.get_rect().size)
 	hud.free()

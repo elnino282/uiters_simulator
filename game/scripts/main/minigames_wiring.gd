@@ -15,6 +15,9 @@ signal notice(text: String)
 ## Cài đặt in a match's pause (basketball, head football, badminton, pool, table tennis): the shell opens the page.
 signal settings_requested
 
+## A game was played to its end outside a server, which counts the others itself (PX-09).
+signal played_offline
+
 var lobbies: MatchLobbyWiring
 var basketball: BasketballWiring
 var piano: PianoWiring
@@ -25,6 +28,8 @@ var pool: PoolWiring
 var pingpong: PingpongWiring
 ## The shell's LevelHost (unset: the level is never covered).
 var level_host: LevelHost
+## Shown beside the stage while a game covers the screen: the view may be wider or taller than the stage (PD-069).
+var backdrop: Control
 
 
 ## `has_item`: (StringName) -> bool; `player`: () -> Player; `player_name`: () -> String.
@@ -34,6 +39,8 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	lobbies = MatchLobbyWiring.new(net, host, modes)
 	lobbies.notice.connect(notice.emit)
 	lobbies.back_to_court.connect(_back_to_court)
+	lobbies.wait_game_requested.connect(func(game: String, court: StringName) -> void: play_first(StringName(game), court))
+	lobbies.wait_game_over.connect(_close_wait_game)
 	basketball = BasketballWiring.new(modes, host)
 	basketball.bind_net(net)
 	basketball.has_item = has_item
@@ -77,6 +84,11 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	for request: Signal in [basketball.settings_requested, football.settings_requested, badminton.settings_requested,
 			pool.settings_requested, pingpong.settings_requested]:
 		request.connect(settings_requested.emit)
+	for finished: Signal in [basketball.round_finished, basketball.match_finished, piano.round_finished, football.match_finished,
+			badminton.match_finished, pool.match_finished, pingpong.match_finished]:
+		finished.connect(func(_place: StringName, _summary: Dictionary) -> void:
+			if not net.is_online():
+				played_offline.emit())
 	apply_settings(LocalSettings.new(settings_path))
 	modes.mode_changed.connect(_on_mode_changed)
 	net.connection_lost.connect(pause_for_lost_connection)
@@ -88,6 +100,13 @@ func _back_to_court(game: String, court: StringName) -> void:
 			basketball.versus.open(court)
 	else:
 		open(StringName(game), court)
+
+
+## The other player is back at the table (MatchLobbyWiring): the game against the computer played meanwhile ends.
+func _close_wait_game() -> void:
+	for flow: Variant in [basketball, badminton, pool, pingpong]:
+		if flow.is_open():
+			flow.close()
 
 
 ## Opens the game a MinigameEntry asks for at its court or place. False for an unknown game or when it cannot open.
@@ -108,6 +127,31 @@ func open(game_id: StringName, court_id: StringName) -> bool:
 		&"pingpong":
 			return pingpong.open(court_id)
 	return false
+
+
+## The stars held in each game against the computer, of nine: [[its name, how many]] (Sổ tay, PX-36).
+func stars() -> Array:
+	var reports := {"basketball": basketball.versus.report, "football": football.report, "badminton": badminton.report,
+			"pool": pool.report, "pingpong": pingpong.report}
+	var out := []
+	for section: String in StarRules.GAMES:
+		var held := 0
+		for level in MatchEntry.LEVELS:
+			held += StarRules.count(MatchEntry.marks(football.settings, section, level, reports[section]))
+		out.append([StarRules.GAMES[section].name, held])
+	return out
+
+
+## The first play offer's choice (PX-09): the game starts at once at `court_id`, at its easiest and with nothing to choose.
+func play_first(game_id: StringName, court_id: StringName) -> bool:
+	match game_id:
+		&"pool":
+			return pool.play_first(court_id)
+		&"pingpong":
+			return pingpong.play_first(court_id)
+		&"basketball":
+			return basketball.play_first(court_id)
+	return open(game_id, court_id)
 
 
 ## This device's settings as they are now (the shell reads them again when they may have changed).
@@ -138,6 +182,16 @@ func covers_screen() -> bool:
 	return false
 
 
+## Whether the result of a game just played tells the ĐRL that comes now (GameReport), so no notice has to (PX-21).
+func tells_gains() -> bool:
+	if basketball.is_open() and basketball.versus.report.tells_gains():
+		return true
+	for flow: Variant in [basketball, piano, football, badminton, classroom, pool, pingpong]:
+		if flow.is_open() and flow.report.tells_gains():
+			return true
+	return false
+
+
 ## The connection was lost: the screen on show pauses as when the player leaves the window (each screen's LEFT_NOTICES:
 ## held keys are let go, a live round or match against the clock or the computer pauses). An online match is the
 ## server's and plays on (VersusScreen leaves its own alone).
@@ -150,14 +204,18 @@ func pause_for_lost_connection() -> void:
 
 ## A game takes the controls before it shows its first screen: the level is covered at the end of the frame.
 func _on_mode_changed(mode: ModeController.Mode) -> void:
-	if level_host == null:
-		return
 	if mode == ModeController.Mode.MINIGAME:
 		_cover_level.call_deferred()
 	else:
-		level_host.cover(false)
+		_set_covered(false)
 
 
 func _cover_level() -> void:
+	_set_covered(covers_screen())
+
+
+func _set_covered(on: bool) -> void:
 	if level_host != null:
-		level_host.cover(covers_screen())
+		level_host.cover(on)
+	if backdrop != null:
+		backdrop.visible = on

@@ -1,0 +1,62 @@
+{
+ "schema": "codeart2d.pixelspec.v1",
+ "name": "role_developer_v01",
+ "canvas": [
+  32,
+  32
+ ],
+ "palette": {
+  "B": "#7fb0ff",
+  "L": "#b5e550",
+  "b": "#2f74ea",
+  "d": "#0f3fae",
+  "k": "#222034",
+  "w": "#ffffff"
+ },
+ "outline": {
+  "mode": "none"
+ },
+ "layers": [
+  {
+   "name": "icon",
+   "origin": [
+    0,
+    0
+   ],
+   "rows": [
+    "................................",
+    "................................",
+    "..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..",
+    ".kBBBBBBBBBBBBBBBBBBBBBBBBBBBBk.",
+    "kBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbk",
+    "kBBbbbbbbbbbbbbbbbbbbbbbbbbbbbbk",
+    "kBBbkkkkkkkkkkkkkkkkkkkkkkkkbddk",
+    "kBBbkkkkkkkkkkkkkkkkkkkkkkkkbddk",
+    "kBBbkkkwwwkkkkkkkkkkkkkkkkkkbddk",
+    "kBBbkkkwwwwkkkkkkkkkkkkkkkkkbddk",
+    "kBBbkkkkwwwwkkkkkkkkkkkkkkkkbddk",
+    "kBBbkkkkkwwwwkkkkkkkkkkkkkkkbddk",
+    "kBBbkkkkkkwwwwkkkkkkkkkkkkkkbddk",
+    "kBBbkkkkkkkwwwwkkkkkkkkkkkkkbddk",
+    "kBBbkkkkkkkwwwwkkkkkkkkkkkkkbddk",
+    "kBBbkkkkkkwwwwkkkkkkkkkkkkkkbddk",
+    "kBBbkkkkkwwwwkkkkkkkkkkkkkkkbddk",
+    "kBBbkkkkwwwwkkkkLLLLLLLLkkkkbddk",
+    "kBBbkkkwwwwkkkkkLLLLLLLLkkkkbddk",
+    "kBBbkkkwwwkkkkkkLLLLLLLLkkkkbddk",
+    "kBBbkkkkkkkkkkkkkkkkkkkkkkkkbddk",
+    "kBBbbbbbbbbbbbbbbbbbbbbbbbbbbddk",
+    "kBBbbbbbbbbbbbbbbbbbbbbbbbbbbddk",
+    ".kbbbbbbbbbbbbbbbbbbbbbbbbbbbbk.",
+    "..kkkkkkkkkkddddddddkkkkkkkkkk..",
+    "...........kddddddddk...........",
+    ".........kkkddddddddkkk.........",
+    "........kBBBBBBBBBBBBBBk........",
+    ".......kbbbbbbbbbbbbbbbbk.......",
+    "........kbbbbbbbbbbbbbbk........",
+    ".........kkkkkkkkkkkkkk.........",
+    "................................"
+   ]
+  }
+ ]
+}

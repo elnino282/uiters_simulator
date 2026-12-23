@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://uiters.vinci-048.tech"><img src="https://img.shields.io/badge/Play_now-in_your_browser-0954D3?style=for-the-badge" alt="Play now in your browser"></a>
   <a href="https://github.com/elnino282/uiters_simulator/releases/latest"><img src="https://img.shields.io/badge/Android-Download_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android app (APK)"></a>
-  <a href="https://discord.gg/Ub6SKEUkWq"><img src="https://img.shields.io/badge/Discord-Join_us-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord server"></a>
+  <a href="https://discord.gg/MAzgd4v8MP"><img src="https://img.shields.io/badge/Discord-Join_us-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord server"></a>
   <a href="https://youtu.be/p2MLtlFORmw"><img src="https://img.shields.io/badge/Trailer-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the trailer on YouTube"></a>
   <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-Read-3F3F55?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read the documentation"></a>
 </p>
@@ -41,11 +41,11 @@
 - **Shared campus:** rooms of up to 20 players; when a shared room is full, the next one opens.
 - **Chat and friends:** room chat, private messages, meet-up invites and private rooms.
 - **Minigames:** basketball, head football, badminton, table tennis, 8-ball pool, piano and the UITERS BILLIONAIRE quiz.
-- **Online 1v1:** challenge friends in basketball, badminton and pool.
+- **Online 1v1:** challenge friends in basketball, badminton, table tennis and pool.
 - **Progression:** create a student, collect outfits and earn ĐRL points through the school years. Scores and daily
   challenges are kept on the server.
 - **Cross-platform:** desktop and mobile browsers, keyboard or touch controls, Google sign-in.
-- **Community and safety:** join the [Discord server](https://discord.gg/Ub6SKEUkWq) from the title screen and link your Discord account so friends can
+- **Community and safety:** join the [Discord server](https://discord.gg/MAzgd4v8MP) from the title screen and link your Discord account so friends can
   find you; hide, block or report a player from their card.
 
 ## Minigames
@@ -84,7 +84,7 @@ post bug reports or ideas in the forums. Link your Discord account in the game (
 find you.
 
 <p align="center">
-  <a href="https://discord.gg/Ub6SKEUkWq"><img src="https://img.shields.io/badge/Join_the_Discord_server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord server"></a>
+  <a href="https://discord.gg/MAzgd4v8MP"><img src="https://img.shields.io/badge/Join_the_Discord_server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord server"></a>
 </p>
 
 ## Getting started

@@ -72,12 +72,19 @@ func _draw() -> void:
 		draw_line(at - Vector2(arm, arm), at + Vector2(arm, arm), WRONG, 1.0)
 		draw_line(at - Vector2(arm, -arm), at + Vector2(arm, -arm), WRONG, 1.0)
 		return
+	draw_circle(at, radius - 0.5, Color(LINE, 0.16))
 	draw_arc(at, radius - 0.5, 0.0, TAU, 20, LINE, 1.0)
 	var long := lengths()
 	var normal: Vector2 = contact.normal
 	var glance: Vector2 = contact.glance
 	var struck := at + normal * (radius * 2.0)
 	if long.x > 1.0:
-		draw_line(struck + normal * radius, struck + normal * (radius + long.x), LINE, 1.0)
+		_line(struck + normal * radius, struck + normal * (radius + long.x), LINE)
 	if long.y > 1.0 and glance != Vector2.ZERO:
-		draw_line(at + glance * radius, at + glance * (radius + long.y), FAINT, 1.0)
+		_line(at + glance * radius, at + glance * (radius + long.y), FAINT)
+
+
+## A line that fades out towards its end.
+func _line(start: Vector2, end: Vector2, colour: Color) -> void:
+	draw_polyline_colors(PackedVector2Array([start, start.lerp(end, 0.55), end]),
+			PackedColorArray([colour, colour, Color(colour, 0.12)]), 1.4)

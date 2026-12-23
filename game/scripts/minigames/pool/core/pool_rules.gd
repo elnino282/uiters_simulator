@@ -75,7 +75,7 @@ static func judge(group: Group, cleared: bool, breaking: bool, trace: PoolTrace)
 		verdict.foul = Foul.NO_HIT
 	elif not may_hit(trace.first_hit, group, cleared, breaking):
 		verdict.foul = Foul.WRONG_BALL
-	elif not breaking and not trace.rail_after_hit and _dropped(trace) == 0:
+	elif not trace.rail_after_hit and _dropped(trace) == 0:
 		verdict.foul = Foul.NO_RAIL
 	var fouled := verdict.foul != Foul.NONE
 	if trace.eight_potted():

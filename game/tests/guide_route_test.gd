@@ -64,6 +64,10 @@ func _test_route_wiring() -> void:
 	check(prompt.visible and prompt.text.contains(campus.gate.prompt), "The bot stands at the guard")
 	await _talk_through()
 	check_eq(gameplay.state.step_of(QUEST_ID), 1, "The gate check moves on to the card step")
+	# The first pass's scene (PX-44) holds the player and the arrow; the way starts after it.
+	check(game.gate_opening.is_playing(), "The gate's scene plays first")
+	game.gate_opening.stop()
+	check(gameplay.modes.is_exploring(), "Then the player can walk")
 	check(pointer.target == door, "The guidance points at the Tòa A door")
 	var waypoints: Array[Node2D] = []
 	for child in door.guide_route.get_children():

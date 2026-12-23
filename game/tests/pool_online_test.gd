@@ -409,7 +409,7 @@ func _test_shell() -> void:
 	var said := record(pool.notice)
 	check(pool.open(SHELL_TABLE), "The pool table opens")
 	var kinds := pool.screen as VersusModeMenu
-	check(kinds != null and not (kinds.get_node("%Friend1v1") as Button).disabled and not (kinds.get_node("%Friend1v1Soon") as Control).visible, "Online in a room, Bạn bè 1v1 is open")
+	check(kinds != null and not (kinds.get_node("%Friend1v1") as Button).disabled, "Online in a room, Bạn bè 1v1 is open")
 	(kinds.get_node("%Friend1v1") as Button).pressed.emit()
 	check(await _wait(func() -> bool: return pool.screen is VersusLobby), "It shows the lobby")
 	var lobby := pool.screen as VersusLobby
@@ -429,8 +429,22 @@ func _test_shell() -> void:
 	var found := _table(SHELL_TABLE)
 	var tick := found.game.ticks
 	check(await _wait(func() -> bool: return found.game.ticks > tick + 30 and screen.client.server_tick() > tick), "The screen hears the server tick on")
+	# The other player's connection: the line under the table counts the seconds its seat is held for.
+	var friend := _peer("A")
+	found.peer_left(friend)
+	check(await _wait(func() -> bool: return screen.hud.status() == "Minh Khoa mất kết nối · giữ chỗ thêm %d giây" % (found.params.hold_ticks / 60)),
+			"A's connection ends: the line says how long its seat is held (%s)" % screen.hud.status())
+	check(found.rejoin(friend, _account("A")), "(A is back)")
+	check(await _wait(func() -> bool: return screen.hud.status().contains("đã quay lại")), "and says when A is back")
 	screen.aim = 0.0
 	screen.ask_shot(0.9)
+	var held := true
+	for i in 120:
+		if screen.game.phase == Phase.MOVING:
+			break
+		held = held and screen.table_view.stick_shown and not screen.my_turn()
+		await ticks(1)
+	check(held and screen.table_view.is_following(), "The cue stays at the ball until the server has played the shot, then goes through")
 	check(await _wait(func() -> bool: return found.game.shot_no == 1), "The player's shot is played by the server")
 	check(await _wait(func() -> bool: return screen.game.phase == Phase.MOVING or screen.game.shot_no == 1), "and the balls run on the screen")
 	await tap_action(&"pause")
@@ -449,7 +463,7 @@ func _test_shell() -> void:
 	_decide(found)
 	check(await _wait(func() -> bool: return pool.screen is PoolResult), "The server's result shows")
 	var result := pool.screen as PoolResult
-	check(not pool.is_online_match() and result.saving == BadmintonResult.Saving.SAVED, "saved by the server")
+	check(not pool.is_online_match() and pool.report.saving == GameReport.Saving.SAVED, "saved by the server")
 	check_eq([str(result.get_node("%Heading").get(&"text")), str(result.get_node("%Score").get(&"text")), str(result.get_node("%Opponent").get(&"text"))],
 			[VersusResult.WON, VersusResult.SCORE_FORMAT % [8, 0], "Minh Khoa"], "a win, 8-0, against A")
 	check_eq(str(result.get_node("%Why").get(&"text")), PoolResult.WHY[PoolRules.Ending.EIGHT], "with how the game ended")
@@ -544,6 +558,13 @@ func _test_shell_connection() -> void:
 	check(not pool.is_online_match() and (back._pause_menu.get_node("%Leave") as Button).visible and not (back._pause_menu.get_node("%Resume") as Button).visible, "with only the way out")
 	(back._pause_menu.get_node("%Leave") as Button).pressed.emit()
 	check(not pool.is_open() and game.gameplay.modes.is_exploring(), "which leads back to the floor")
+
+	# A match given back waits while a menu holds the controls; one that ends meanwhile does not open any more.
+	pool._resume = [{"court": SHELL_TABLE, "seat": 0, "tick": 0}, PoolMatch.new().snapshot()]
+	pool._on_ended({"winner": 0, "my_team": 0})
+	pool._try_resume()
+	check(not pool.is_open() and said.any(func(entry: Array) -> bool: return entry[0] == PoolWiring.ENDED_WON),
+			"A match that ends before it is shown again is told, not opened")
 	game.queue_free()
 	await ticks(5)
 
@@ -599,5 +620,8 @@ func _test_both_away() -> void:
 	await ticks(20)
 	check(found.phase == PoolServerMatch.Phase.PLAYING and _table() == found, "The match waits for them")
 	found.seats[0].away = found.params.hold_ticks - 5
+	await ticks(20)
+	check(found.phase == PoolServerMatch.Phase.PLAYING, "also when only one of them is out of time")
+	found.seats[1].away = found.params.hold_ticks - 5
 	check(await _wait(func() -> bool: return _table() == null), "Nobody comes back: the table is free")
 	check(found.phase == PoolServerMatch.Phase.ENDED and server.accounts.match_count() == matches and saved.is_empty(), "and nothing is saved")

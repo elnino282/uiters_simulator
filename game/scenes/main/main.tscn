@@ -561,7 +561,8 @@ metadata/note = "Replaced by the folded stacks in GateBarrier/OpenArt."
 visible = false
 
 [node name="building_07" parent="World/BuildingArt"]
-texture = ExtResource("37_toa_a")
+visible = false
+metadata/note = "Tòa A draft, replaced by World/ToaA (PD-118). Collision stays on Phase02/Buildings/building_07."
 
 [node name="building_06" parent="World/BuildingArt"]
 visible = false
@@ -622,6 +623,516 @@ metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBA
 [node name="site_furniture_ebc0c200" parent="Phase02/Details"]
 visible = false
 metadata/note = "Layout placeholder fragment at Gate B, replaced by World/GateBArtSet."
+
+[node name="ToaA" type="Node2D" parent="World"]
+texture_filter = 1
+y_sort_enabled = true
+metadata/decision = "PD-118: the approved picture cut into 16 px screen columns, each at the front-most ground point of its own walls (its northernmost one), so the concave front never covers a player who stands on the forecourt"
+metadata/source = "game/assets/campus/buildings/uit_building_toa_a_v02.png, unchanged; collision stays on Phase02/Buildings/building_07"
+
+[node name="UpperC00" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1213, -694)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -127)
+region_enabled = true
+region_rect = Rect2(0, 574, 16, 220)
+
+[node name="UpperC01" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1197, -603)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -218)
+region_enabled = true
+region_rect = Rect2(16, 574, 16, 219)
+
+[node name="UpperC02" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1181, -604)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -217)
+region_enabled = true
+region_rect = Rect2(32, 574, 16, 218)
+
+[node name="UpperC03" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1165, -604)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -220)
+region_enabled = true
+region_rect = Rect2(48, 571, 16, 220)
+
+[node name="UpperC04" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1149, -604)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -237)
+region_enabled = true
+region_rect = Rect2(64, 554, 16, 251)
+
+[node name="UpperC05" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1133, -589)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -269)
+region_enabled = true
+region_rect = Rect2(80, 537, 16, 284)
+
+[node name="UpperC06" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1117, -573)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -301)
+region_enabled = true
+region_rect = Rect2(96, 521, 16, 315)
+
+[node name="UpperC07" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1101, -558)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -333)
+region_enabled = true
+region_rect = Rect2(112, 504, 16, 347)
+
+[node name="UpperC08" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1085, -543)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -365)
+region_enabled = true
+region_rect = Rect2(128, 487, 16, 380)
+
+[node name="UpperC09" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1069, -528)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -442)
+region_enabled = true
+region_rect = Rect2(144, 425, 16, 503)
+
+[node name="UpperC10" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1053, -466)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -506)
+region_enabled = true
+region_rect = Rect2(160, 423, 16, 513)
+
+[node name="UpperC11" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1037, -463)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -511)
+region_enabled = true
+region_rect = Rect2(176, 421, 16, 517)
+
+[node name="UpperC12" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1021, -458)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -517)
+region_enabled = true
+region_rect = Rect2(192, 420, 16, 517)
+
+[node name="UpperC13" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-1005, -458)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -517)
+region_enabled = true
+region_rect = Rect2(208, 420, 16, 517)
+
+[node name="UpperC14" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-989, -458)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -518)
+region_enabled = true
+region_rect = Rect2(224, 419, 16, 518)
+
+[node name="UpperC15" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-973, -465)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -509)
+region_enabled = true
+region_rect = Rect2(240, 421, 16, 516)
+
+[node name="UpperC16" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-957, -467)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -522)
+region_enabled = true
+region_rect = Rect2(256, 406, 16, 528)
+
+[node name="UpperC17" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-941, -531)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -458)
+region_enabled = true
+region_rect = Rect2(272, 406, 16, 522)
+
+[node name="UpperC18" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-925, -548)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -441)
+region_enabled = true
+region_rect = Rect2(288, 406, 16, 456)
+
+[node name="UpperC19" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-909, -565)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -424)
+region_enabled = true
+region_rect = Rect2(304, 406, 16, 440)
+
+[node name="UpperC20" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-893, -582)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -407)
+region_enabled = true
+region_rect = Rect2(320, 406, 16, 423)
+
+[node name="UpperC21" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-877, -598)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -513)
+region_enabled = true
+region_rect = Rect2(336, 284, 16, 528)
+
+[node name="UpperC22" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-861, -612)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -534)
+region_enabled = true
+region_rect = Rect2(352, 249, 16, 547)
+
+[node name="UpperC23" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-845, -612)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -538)
+region_enabled = true
+region_rect = Rect2(368, 245, 16, 538)
+
+[node name="UpperC24" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-829, -612)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -548)
+region_enabled = true
+region_rect = Rect2(384, 235, 16, 548)
+
+[node name="UpperC25" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-813, -612)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -548)
+region_enabled = true
+region_rect = Rect2(400, 235, 16, 548)
+
+[node name="UpperC26" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-797, -731)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -430)
+region_enabled = true
+region_rect = Rect2(416, 234, 16, 549)
+
+[node name="UpperC27" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-781, -732)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -442)
+region_enabled = true
+region_rect = Rect2(432, 221, 16, 442)
+
+[node name="UpperC28" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-765, -732)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -449)
+region_enabled = true
+region_rect = Rect2(448, 214, 16, 449)
+
+[node name="UpperC29" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-749, -732)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -466)
+region_enabled = true
+region_rect = Rect2(464, 197, 16, 466)
+
+[node name="UpperC30" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-733, -733)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -482)
+region_enabled = true
+region_rect = Rect2(480, 180, 16, 482)
+
+[node name="UpperC31" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-717, -733)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -499)
+region_enabled = true
+region_rect = Rect2(496, 163, 16, 499)
+
+[node name="UpperC32" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-701, -734)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -514)
+region_enabled = true
+region_rect = Rect2(512, 147, 16, 515)
+
+[node name="UpperC33" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-685, -734)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -531)
+region_enabled = true
+region_rect = Rect2(528, 130, 16, 531)
+
+[node name="UpperC34" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-669, -734)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -548)
+region_enabled = true
+region_rect = Rect2(544, 113, 16, 548)
+
+[node name="UpperC35" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-653, -734)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -612)
+region_enabled = true
+region_rect = Rect2(560, 49, 16, 613)
+
+[node name="UpperC36" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-637, -732)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -647)
+region_enabled = true
+region_rect = Rect2(576, 16, 16, 680)
+
+[node name="UpperC37" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-621, -698)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -683)
+region_enabled = true
+region_rect = Rect2(592, 14, 16, 714)
+
+[node name="UpperC38" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-605, -671)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -721)
+region_enabled = true
+region_rect = Rect2(608, 3, 16, 726)
+
+[node name="UpperC39" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-589, -667)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -725)
+region_enabled = true
+region_rect = Rect2(624, 3, 16, 735)
+
+[node name="UpperC40" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-573, -657)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -735)
+region_enabled = true
+region_rect = Rect2(640, 3, 16, 735)
+
+[node name="UpperC41" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-557, -669)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -724)
+region_enabled = true
+region_rect = Rect2(656, 2, 16, 736)
+
+[node name="UpperC42" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-541, -665)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -728)
+region_enabled = true
+region_rect = Rect2(672, 2, 16, 735)
+
+[node name="UpperC43" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-525, -659)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -735)
+region_enabled = true
+region_rect = Rect2(688, 1, 16, 735)
+
+[node name="UpperC44" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-509, -659)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -735)
+region_enabled = true
+region_rect = Rect2(704, 1, 16, 735)
+
+[node name="UpperC45" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-493, -671)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -714)
+region_enabled = true
+region_rect = Rect2(720, 10, 16, 726)
+
+[node name="UpperC46" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-477, -674)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -711)
+region_enabled = true
+region_rect = Rect2(736, 10, 16, 716)
+
+[node name="UpperC47" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-461, -704)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -650)
+region_enabled = true
+region_rect = Rect2(752, 41, 16, 683)
+
+[node name="UpperC48" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-445, -754)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -551)
+region_enabled = true
+region_rect = Rect2(768, 90, 16, 600)
+
+[node name="UpperC49" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-429, -784)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -495)
+region_enabled = true
+region_rect = Rect2(784, 116, 16, 511)
+
+[node name="UpperC50" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-413, -801)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -463)
+region_enabled = true
+region_rect = Rect2(800, 131, 16, 479)
+
+[node name="UpperC51" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-397, -817)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -431)
+region_enabled = true
+region_rect = Rect2(816, 147, 16, 446)
+
+[node name="UpperC52" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-381, -834)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -399)
+region_enabled = true
+region_rect = Rect2(832, 162, 16, 415)
+
+[node name="UpperC53" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-365, -851)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -367)
+region_enabled = true
+region_rect = Rect2(848, 177, 16, 383)
+
+[node name="UpperC54" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-349, -868)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -335)
+region_enabled = true
+region_rect = Rect2(864, 192, 16, 351)
+
+[node name="UpperC55" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-333, -877)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -311)
+region_enabled = true
+region_rect = Rect2(880, 207, 16, 319)
+
+[node name="UpperC56" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-317, -889)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -296)
+region_enabled = true
+region_rect = Rect2(896, 210, 16, 308)
+
+[node name="UpperC57" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-301, -891)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -281)
+region_enabled = true
+region_rect = Rect2(912, 223, 16, 282)
+
+[node name="UpperC58" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-285, -891)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -282)
+region_enabled = true
+region_rect = Rect2(928, 222, 16, 282)
+
+[node name="UpperC59" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-269, -905)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -265)
+region_enabled = true
+region_rect = Rect2(944, 225, 16, 280)
+
+[node name="UpperC60" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-253, -904)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -260)
+region_enabled = true
+region_rect = Rect2(960, 231, 16, 263)
+
+[node name="UpperC61" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-237, -939)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -217)
+region_enabled = true
+region_rect = Rect2(976, 239, 16, 251)
+
+[node name="UpperC62" type="Sprite2D" parent="World/ToaA"]
+position = Vector2(-221, -940)
+texture = ExtResource("37_toa_a")
+centered = false
+offset = Vector2(0, -111)
+region_enabled = true
+region_rect = Rect2(992, 344, 3, 111)
 
 [node name="ToaB" type="Node2D" parent="World"]
 texture_filter = 1
@@ -844,6 +1355,12 @@ position = Vector2(-913, -1456)
 
 [node name="NoticeBoard0" parent="World/ToaB" instance=ExtResource("36_board")]
 position = Vector2(-798, -1418)
+
+[node name="NewsReader" parent="World/ToaB" instance=ExtResource("21_sign")]
+position = Vector2(-798, -1412)
+subject_id = &"sign_news_toa_b"
+prompt = "Đọc bảng tin"
+marker_height = 36.0
 
 [node name="ToaE" type="Node2D" parent="World"]
 texture_filter = 1
@@ -1259,6 +1776,12 @@ position = Vector2(-147, -1173)
 
 [node name="NoticeBoard0" parent="World/ToaE" instance=ExtResource("36_board")]
 position = Vector2(-83, -1124)
+
+[node name="NewsReader" parent="World/ToaE" instance=ExtResource("21_sign")]
+position = Vector2(-83, -1118)
+subject_id = &"sign_news_toa_e"
+prompt = "Đọc bảng tin"
+marker_height = 36.0
 
 [node name="ShrubBed0" parent="World/ToaE" instance=ExtResource("27_shrub_bed")]
 position = Vector2(-119, -1238)
@@ -1944,6 +2467,12 @@ position = Vector2(-358, -2000)
 
 [node name="NoticeBoard0" parent="World/ToaC" instance=ExtResource("36_board")]
 position = Vector2(-337, -1950)
+
+[node name="NewsReader" parent="World/ToaC" instance=ExtResource("21_sign")]
+position = Vector2(-337, -1944)
+subject_id = &"sign_news_toa_c"
+prompt = "Đọc bảng tin"
+marker_height = 36.0
 
 [node name="LinkCE" type="Node2D" parent="World"]
 texture_filter = 1
@@ -2894,6 +3423,12 @@ position = Vector2(235, -2440)
 
 [node name="NoticeBoard0" parent="World/ToaD" instance=ExtResource("36_board")]
 position = Vector2(121, -2487)
+
+[node name="NewsReader" parent="World/ToaD" instance=ExtResource("21_sign")]
+position = Vector2(121, -2481)
+subject_id = &"sign_news_toa_d"
+prompt = "Đọc bảng tin"
+marker_height = 36.0
 
 [node name="NhaAn" type="Node2D" parent="World"]
 texture_filter = 1
@@ -4408,6 +4943,12 @@ step = 90
 [node name="NoticeBoard" parent="World/GateFrontage/Street" instance=ExtResource("36_board")]
 position = Vector2(-300, 134)
 
+[node name="NewsReader" parent="World/GateFrontage/Street" instance=ExtResource("21_sign")]
+position = Vector2(-300, 140)
+subject_id = &"sign_news_street"
+prompt = "Đọc bảng tin"
+marker_height = 36.0
+
 [node name="StreetBin" parent="World/GateFrontage/Street" instance=ExtResource("35_bin")]
 position = Vector2(-262, 130)
 
@@ -4426,9 +4967,9 @@ metadata/placement = "provisional: benches, beds and trees follow the tour views
 
 [node name="Benches" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
 scene = ExtResource("39_bench")
-from = Vector2(-640, -634)
-to = Vector2(-464, -634)
-step = 44
+from = Vector2(-596, -596)
+to = Vector2(-444, -596)
+step = 38
 
 [node name="PathTreesLeft" parent="World/ToaAForecourt" instance=ExtResource("26_prop_row")]
 scene = ExtResource("30_tree_street")
@@ -4664,7 +5205,7 @@ y_sort_enabled = true
 metadata/note = "Approach to Tòa A: lettered benches along the path and bowl planters on the plaza edge (panorama 03)."
 
 [node name="Bench0" parent="World/Landscape/ToaA" instance=ExtResource("72_bench_lettered")]
-position = Vector2(-631, -598)
+position = Vector2(-634, -596)
 
 [node name="Bench1" parent="World/Landscape/ToaA" instance=ExtResource("72_bench_lettered")]
 position = Vector2(-631, -550)
@@ -5187,7 +5728,7 @@ position = Vector2(-1500, -1752)
 position = Vector2(-1540, -1756)
 
 [node name="Sign" parent="World/Landscape/Parking/Gate1" instance=ExtResource("p31_sign")]
-position = Vector2(-1462, -1830)
+position = Vector2(-1458, -1830)
 
 [node name="Gate2" type="Node2D" parent="World/Landscape/Parking"]
 y_sort_enabled = true
@@ -8140,8 +8681,8 @@ step = 66
 
 [node name="SoutheastLawn00" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
 scene = ExtResource("28_tree_round")
-from = Vector2(-578, -561)
-to = Vector2(-437, -566)
+from = Vector2(-578, -536)
+to = Vector2(-437, -541)
 step = 70
 
 [node name="SoutheastLawn01" parent="World/Landscape/Lawns/GrassPlotTrees" instance=ExtResource("26_prop_row")]
@@ -8269,506 +8810,6 @@ scene = ExtResource("28_tree_round")
 from = Vector2(272, -124)
 to = Vector2(727, -124)
 step = 65
-
-[node name="GrassPlotBlockers" type="Node2D" parent="World/Landscape/Lawns"]
-
-[node name="Northwest00" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-2180, -2281)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest00"]
-polygon = PackedVector2Array(-61.2572, 26.8570, 63.7428, -23.1430, 62.2572, -26.8570, -62.7428, 23.1430)
-
-[node name="Northwest01" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-2022, -2386)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest01"]
-polygon = PackedVector2Array(-93.7117, 81.5298, 96.2883, -78.4702, 93.7117, -81.5298, -96.2883, 78.4702)
-
-[node name="Northwest02" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1827, -2424)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest02"]
-polygon = PackedVector2Array(-100.7823, -40.1593, 99.2177, 44.8407, 100.7823, 41.1593, -99.2177, -43.8407)
-
-[node name="Northwest03" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1672, -2468)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest03"]
-polygon = PackedVector2Array(-53.3067, 88.0643, 56.6933, -86.9357, 53.3067, -89.0643, -56.6933, 85.9357)
-
-[node name="Northwest04" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1612, -2614)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest04"]
-polygon = PackedVector2Array(-3.0075, 58.1733, 6.9925, -56.8267, 3.0075, -57.1733, -6.9925, 57.8267)
-
-[node name="Northwest05" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1494, -2671)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest05"]
-polygon = PackedVector2Array(-113.0000, 2.0000, 112.0000, 2.0000, 112.0000, -2.0000, -113.0000, -2.0000)
-
-[node name="Northwest06" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1327, -2611)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest06"]
-polygon = PackedVector2Array(-56.4743, -58.6486, 53.5257, 61.3514, 56.4743, 58.6486, -53.5257, -61.3514)
-
-[node name="Northwest07" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1247, -2476)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest07"]
-polygon = PackedVector2Array(-26.8974, -74.3675, 23.1026, 75.6325, 26.8974, 74.3675, -23.1026, -75.6325)
-
-[node name="Northwest08" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1174, -2376)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest08"]
-polygon = PackedVector2Array(-48.9315, -23.2302, 46.0685, 26.7698, 47.9315, 23.2302, -47.0685, -26.7698)
-
-[node name="Northwest09" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-947, -2351)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest09"]
-polygon = PackedVector2Array(-180.0000, 2.0000, 180.0000, 2.0000, 180.0000, -2.0000, -180.0000, -2.0000)
-
-[node name="Northwest10" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-642, -2451)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest10"]
-polygon = PackedVector2Array(-123.7506, 101.5617, 126.2494, -98.4383, 123.7506, -101.5617, -126.2494, 98.4383)
-
-[node name="Northwest11" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-457, -2526)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest11"]
-polygon = PackedVector2Array(-60.7692, -23.1538, 59.2308, 26.8462, 60.7692, 23.1538, -59.2308, -26.8462)
-
-[node name="Northwest12" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-337, -2518)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest12"]
-polygon = PackedVector2Array(-59.4400, 18.9200, 60.5600, -16.0800, 59.4400, -19.9200, -60.5600, 15.0800)
-
-[node name="Northwest13" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-220, -2634)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northwest13"]
-polygon = PackedVector2Array(-55.2773, 99.0160, 59.7227, -95.9840, 56.2773, -98.0160, -58.7227, 96.9840)
-
-
-
-[node name="NorthwestForecourt01" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1388, -2023)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/NorthwestForecourt01"]
-polygon = PackedVector2Array(16.2111, -37.8944, -20.7889, 36.1056, -17.2111, 37.8944, 19.7889, -36.1056)
-
-[node name="NorthwestForecourt02" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1477, -1994)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/NorthwestForecourt02"]
-polygon = PackedVector2Array(70.2131, 6.0114, -69.7869, -8.9886, -70.2131, -5.0114, 69.7869, 9.9886)
-
-[node name="WestLawn00" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1844, -1301)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn00"]
-polygon = PackedVector2Array(-157.7481, 21.9841, 157.2519, -18.0159, 156.7481, -21.9841, -158.2519, 18.0159)
-
-[node name="WestLawn01" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1714, -1471)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn01"]
-polygon = PackedVector2Array(28.9672, 149.6393, -26.0328, -150.3607, -29.9672, -149.6393, 25.0328, 150.3607)
-
-[node name="WestLawn02" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1542, -1651)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn02"]
-polygon = PackedVector2Array(-199.7033, 31.9779, 200.2967, -28.0221, 199.7033, -31.9779, -200.2967, 28.0221)
-
-[node name="WestLawn03" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1314, -1614)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn03"]
-polygon = PackedVector2Array(-29.8522, -66.2454, 25.1478, 68.7546, 28.8522, 67.2454, -26.1478, -67.7546)
-
-[node name="WestLawn04" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1160, -1444)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn04"]
-polygon = PackedVector2Array(-128.2531, -100.4412, 126.7469, 104.5588, 129.2531, 101.4412, -125.7469, -103.5588)
-
-[node name="WestLawn05" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1122, -1256)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn05"]
-polygon = PackedVector2Array(88.6268, -86.4540, -91.3732, 83.5460, -88.6268, 86.4540, 91.3732, -83.5460)
-
-[node name="WestLawn06" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1250, -1076)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn06"]
-polygon = PackedVector2Array(36.1397, -95.7343, -38.8603, 94.2657, -35.1397, 95.7343, 39.8603, -94.2657)
-
-[node name="WestLawn07" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1407, -844)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn07"]
-polygon = PackedVector2Array(118.4932, -138.3151, -121.5068, 136.6849, -118.4932, 139.3151, 121.5068, -135.6849)
-
-[node name="WestLawn08" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1738, -461)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn08"]
-polygon = PackedVector2Array(209.4861, -246.3069, -213.5139, 243.6931, -210.4861, 246.3069, 212.5139, -243.6931)
-
-[node name="WestLawn09" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-2001, -216)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn09"]
-polygon = PackedVector2Array(51, -2, -51, -2, -51, 2, 51, 2)
-
-[node name="WestLawn10" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-2048, -363)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn10"]
-polygon = PackedVector2Array(-2.0007, 147.0544, 5.9993, -146.9456, 2.0007, -147.0544, -5.9993, 146.9456)
-
-[node name="WestLawn11" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1989, -655)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn11"]
-polygon = PackedVector2Array(-53.13, 145.7093, 56.87, -144.2907, 53.13, -145.7093, -56.87, 144.2907)
-
-[node name="WestLawn11a" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1898, -860)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn11a"]
-polygon = PackedVector2Array(-34.2813, 61.0227, 37.7187, -59.9773, 34.2813, -62.0227, -37.7187, 58.9773)
-
-[node name="WestLawn12" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1864, -1001)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn12"]
-polygon = PackedVector2Array(3.9990, 79.9375, -1.0010, -80.0625, -4.9990, -79.9375, 0.0010, 80.0625)
-
-[node name="WestLawn13" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1917, -1094)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn13"]
-polygon = PackedVector2Array(50.4851, 11.0597, -49.5149, -13.9403, -50.4851, -10.0597, 49.5149, 14.9403)
-
-[node name="WestLawn14" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1984, -1194)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/WestLawn14"]
-polygon = PackedVector2Array(18.9612, 87.6078, -16.0388, -87.3922, -19.9612, -86.6078, 15.0388, 88.3922)
-
-[node name="SouthwestLawn00" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1550, -431)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SouthwestLawn00"]
-polygon = PackedVector2Array(-165.5174, 186.3424, 169.4826, -183.6576, 166.5174, -186.3424, -168.4826, 183.6576)
-
-[node name="SouthwestLawn01" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1267, -536)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SouthwestLawn01"]
-polygon = PackedVector2Array(-116.1421, -78.3582, 113.8579, 81.6418, 116.1421, 78.3582, -113.8579, -81.6418)
-
-[node name="SouthwestLawn02" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1020, -406)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SouthwestLawn02"]
-polygon = PackedVector2Array(-132.7061, -48.1288, 132.2939, 51.8712, 133.7061, 48.1288, -131.2939, -51.8712)
-
-[node name="SouthwestLawn03" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-840, -396)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SouthwestLawn03"]
-polygon = PackedVector2Array(-45.7117, 41.5298, 49.2883, -38.4702, 46.7117, -41.5298, -48.2883, 38.4702)
-
-[node name="SouthwestLawn04" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-782, -406)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SouthwestLawn04"]
-polygon = PackedVector2Array(-11.8974, -29.3675, 8.1026, 30.6325, 11.8974, 29.3675, -8.1026, -30.6325)
-
-[node name="SouthwestLawn05" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-704, -316)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SouthwestLawn05"]
-polygon = PackedVector2Array(-69.3287, -58.5052, 65.6713, 61.4948, 68.3287, 58.5052, -66.6713, -61.4948)
-
-[node name="SouthwestLawn06" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-1177, -251)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SouthwestLawn06"]
-polygon = PackedVector2Array(539.9815, -6.9999, -540.0185, 3.0001, -539.9815, 6.9999, 540.0185, -3.0001)
-
-[node name="SoutheastLawn00" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-514, -564)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SoutheastLawn00"]
-polygon = PackedVector2Array(-77.9355, 4.9990, 77.0645, -0.0010, 76.9355, -3.9990, -78.0645, 1.0010)
-
-[node name="SoutheastLawn01" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-362, -636)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SoutheastLawn01"]
-polygon = PackedVector2Array(-73.6354, 71.4621, 76.3646, -68.5379, 73.6354, -71.4621, -76.3646, 68.5379)
-
-[node name="SoutheastLawn02" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-244, -731)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SoutheastLawn02"]
-polygon = PackedVector2Array(-41.9860, 26.7239, 43.0140, -23.2761, 40.9860, -26.7239, -44.0140, 23.2761)
-
-[node name="SoutheastLawn03" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-200, -528)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SoutheastLawn03"]
-polygon = PackedVector2Array(-3.9999, -227.9780, 1.0001, 227.0220, 4.9999, 226.9780, -0.0001, -228.0220)
-
-[node name="SoutheastLawn04" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-254, -298)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SoutheastLawn04"]
-polygon = PackedVector2Array(56.9131, -4.9981, -58.0869, 0.0019, -57.9131, 3.9981, 57.0869, -1.0019)
-
-[node name="SoutheastLawn05" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-390, -326)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SoutheastLawn05"]
-polygon = PackedVector2Array(78.7220, 28.1349, -76.2780, -31.8651, -77.7220, -28.1349, 77.2780, 31.8651)
-
-[node name="SoutheastLawn06" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-542, -428)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SoutheastLawn06"]
-polygon = PackedVector2Array(76.3900, 70.5620, -73.6100, -74.4380, -76.3900, -71.5620, 73.6100, 73.4380)
-
-[node name="SoutheastLawn07" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(-604, -531)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/SoutheastLawn07"]
-polygon = PackedVector2Array(-11.1538, 30.7692, 13.8462, -29.2308, 10.1538, -30.7692, -14.8462, 29.2308)
-
-[node name="Northeast00" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(343, -2490)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northeast00"]
-polygon = PackedVector2Array(13.0275, -90.3306, -16.9725, 88.6694, -13.0275, 89.3306, 16.9725, -89.6694)
-
-[node name="Northeast01" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(363, -2351)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northeast01"]
-polygon = PackedVector2Array(-36.6385, -48.8531, 33.3615, 51.1469, 36.6385, 48.8531, -33.3615, -51.1469)
-
-[node name="Northeast02" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(443, -2254)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northeast02"]
-polygon = PackedVector2Array(-46.4519, -45.6245, 43.5481, 49.3755, 46.4519, 46.6245, -43.5481, -48.3755)
-
-[node name="Northeast03" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(566, -2121)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northeast03"]
-polygon = PackedVector2Array(-79.4779, -83.6525, 75.5221, 86.3475, 78.4779, 83.6525, -76.5221, -86.3475)
-
-[node name="Northeast04" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(616, -1971)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northeast04"]
-polygon = PackedVector2Array(25.1581, -65.7793, -29.8419, 64.2207, -26.1581, 65.7793, 28.8419, -64.2207)
-
-[node name="Northeast05" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(536, -1828)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/Northeast05"]
-polygon = PackedVector2Array(50.3442, -79.1217, -54.6558, 75.8783, -51.3442, 78.1217, 53.6558, -76.8783)
-
-[node name="EastLawn00" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(576, -1671)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/EastLawn00"]
-polygon = PackedVector2Array(-94.3002, -78.4803, 92.6998, 81.5197, 95.3002, 78.4803, -91.6998, -81.5197)
-
-[node name="EastLawn01" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(710, -1511)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/EastLawn01"]
-polygon = PackedVector2Array(-41.7889, -79.1056, 38.2111, 80.8944, 41.7889, 79.1056, -38.2111, -80.8944)
-
-[node name="EastLawn02" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(709, -1354)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/EastLawn02"]
-polygon = PackedVector2Array(39.2321, -77.9353, -42.7679, 77.0647, -39.2321, 78.9353, 42.7679, -76.0647)
-
-[node name="EastLawn03" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(550, -1168)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/EastLawn03"]
-polygon = PackedVector2Array(116.6500, -109.4756, -118.3500, 105.5244, -115.6500, 108.4756, 119.3500, -106.5244)
-
-[node name="EastLawn04" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(320, -946)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/EastLawn04"]
-polygon = PackedVector2Array(111.5703, -116.3986, -113.4297, 113.6014, -110.5703, 116.3986, 114.4297, -113.6014)
-
-[node name="EastLawn05" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(180, -801)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/EastLawn05"]
-polygon = PackedVector2Array(26.5257, -31.3514, -28.4743, 28.6486, -25.5257, 31.3514, 29.4743, -28.6486)
-
-[node name="EastLawn06" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(168, -614)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/EastLawn06"]
-polygon = PackedVector2Array(-16.9910, -156.8104, 13.0090, 158.1896, 16.9910, 157.8104, -13.0090, -157.1896)
-
-[node name="EastLawn07" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(200, -281)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/EastLawn07"]
-polygon = PackedVector2Array(-18.9901, -174.8010, 16.0099, 175.1990, 19.9901, 174.8010, -15.0099, -175.1990)
-
-[node name="EastLawn08" type="StaticBody2D" parent="World/Landscape/Lawns/GrassPlotBlockers"]
-position = Vector2(483, -106)
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="World/Landscape/Lawns/GrassPlotBlockers/EastLawn08"]
-polygon = PackedVector2Array(-265.0000, 2.0000, 265.0000, 2.0000, 265.0000, -2.0000, -265.0000, -2.0000)
 
 [node name="HUD" parent="." index="6" unique_id=1699159294]
 
@@ -9090,6 +9131,18 @@ metadata/facing = Vector2(1, 0)
 position = Vector2(-1170, -1824)
 metadata/facing = Vector2(-1, 0)
 
+[node name="court_1" type="Marker2D" parent="World/Spawns"]
+position = Vector2(384, -1826)
+metadata/facing = Vector2(1, 0)
+
+[node name="football" type="Marker2D" parent="World/Spawns"]
+position = Vector2(30, -2150)
+metadata/facing = Vector2(0, -1)
+
+[node name="badminton" type="Marker2D" parent="World/Spawns"]
+position = Vector2(-1984, -1900)
+metadata/facing = Vector2(-1, 0)
+
 [node name="XmasDecor" type="Node2D" parent="World/Landscape/SanCo"]
 y_sort_enabled = true
 script = ExtResource("g12_decor")
@@ -9102,7 +9155,7 @@ position = Vector2(-118, -975)
 [node name="TreeEast" parent="World/Landscape/SanCo/XmasDecor" instance=ExtResource("g12_xmas_tree")]
 position = Vector2(90, -975)
 
-[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations", "bench_seats")]
+[node name="LevelFacade" type="Node" parent="." node_paths=PackedStringArray("player", "detector", "hint_sensor", "locations", "npcs", "gate", "campus_map", "net_lobby", "readable_signs", "news_boards", "spawns", "exits", "camera", "minigame_entries", "play_spots", "decorations", "bench_seats")]
 script = ExtResource("103_facade")
 bench_seats = NodePath("../BenchSeats")
 level_id = &"level_campus"
@@ -9115,6 +9168,7 @@ gate = NodePath("../World/GateA/Checkpoint")
 campus_map = NodePath("../HUD/CampusMap")
 net_lobby = NodePath("../World/NetLobby")
 readable_signs = [NodePath("../World/GateA/StoneSignReader"), NodePath("../World/Landscape/Parking/Gate1/Sign/Reader")]
+news_boards = [NodePath("../World/ToaB/NewsReader"), NodePath("../World/ToaE/NewsReader"), NodePath("../World/ToaC/NewsReader"), NodePath("../World/ToaD/NewsReader"), NodePath("../World/GateFrontage/Street/NewsReader")]
 spawns = NodePath("../World/Spawns")
 exits = [NodePath("../World/ToaADoor"), NodePath("../World/ToaCClassroomDoor"), NodePath("../World/ToaCCafeDoor"), NodePath("../World/ToaCBackDoor"), NodePath("../World/ToaBFrontDoor"), NodePath("../World/ToaBBackDoor"), NodePath("../World/ToaABackDoor"), NodePath("../World/ToaCTowerBDoor")]
 camera = NodePath("../Camera2D")
@@ -9126,8 +9180,7 @@ metadata/note = "What the shell (game.tscn, PD-018) binds to when LevelHost load
 [node name="BuildingOcclusion" type="Node" parent="." node_paths=PackedStringArray("player", "canopies", "silhouette")]
 script = ExtResource("110_occlusion")
 player = NodePath("../World/Player")
-building_roots = Array[NodePath]([NodePath("../World/ToaB"), NodePath("../World/ToaE"), NodePath("../World/ToaC"), NodePath("../World/ToaD"), NodePath("../World/NhaAn"), NodePath("../World/CafeVoi")])
-single_sprites = Array[NodePath]([NodePath("../World/BuildingArt/building_07")])
+building_roots = Array[NodePath]([NodePath("../World/ToaA"), NodePath("../World/ToaB"), NodePath("../World/ToaE"), NodePath("../World/ToaC"), NodePath("../World/ToaD"), NodePath("../World/NhaAn"), NodePath("../World/CafeVoi")])
 canopies = [NodePath("../World/LinkCE/CanopyFade"), NodePath("../World/NhaAn/CanopyFade"), NodePath("../World/CafeVoi/FadeTarp"), NodePath("../World/CafeVoi/FadeUmbrella0"), NodePath("../World/CafeVoi/FadeUmbrella1"), NodePath("../World/CafeVoi/FadeUmbrella2"), NodePath("../World/Landscape/Parking/Gate1/Shed/CanopyFade"), NodePath("../World/Landscape/Parking/Gate2/Shed/CanopyFade"), NodePath("../World/Landscape/Parking/Lane/L1/CanopyFade"), NodePath("../World/Landscape/Parking/Hall/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof0/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof1/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof2/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof3/CanopyFade"), NodePath("../World/Landscape/Parking/SouthStrip/Roof4/CanopyFade")]
 silhouette = NodePath("../World/Player/PlayerSilhouette")
 metadata/note = "Y-sort-aware character cutouts for campus buildings (PD-073)."

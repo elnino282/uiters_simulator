@@ -416,6 +416,31 @@ func rounds_between(player_id: int, since: int, until: int) -> Array[Dictionary]
 	return out
 
 
+## The rounds `player_id` won in `games` saved after row `after_id`, oldest first: {id, game, song_id, score, detail}
+## (accuracy 1 is a win of a match against the computer, NpcMatchScoreGame).
+func won_rounds(player_id: int, games: Array, after_id: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var marks := ", ".join(games.map(func(_game: String) -> String: return "?"))
+	for row: Dictionary in _select("""SELECT id, game, song_id, score, detail_json FROM scores WHERE player_id = ?
+			AND game IN (%s) AND accuracy >= 1 AND id > ? ORDER BY id ASC""" % marks, [player_id] + games + [after_id]):
+		var detail: Variant = JSON.parse_string(str(row.detail_json))
+		out.append({"id": int(row.id), "game": str(row.game), "song_id": str(row.song_id), "score": int(row.score),
+				"detail": detail if detail is Dictionary else {}})
+	return out
+
+
+## What `player_id` played last: {game, score} of their newest saved round, or {game} of a newer match with another
+## player; {} for none.
+func last_played(player_id: int) -> Dictionary:
+	var rounds := _select("""SELECT game, score, created_at FROM scores WHERE player_id = ?
+			ORDER BY created_at DESC, id DESC LIMIT 1""", [player_id])
+	var versus := _select("""SELECT m.game, m.ended_at FROM match_players p JOIN matches m ON m.id = p.match_id
+			WHERE p.player_id = ? ORDER BY p.match_id DESC LIMIT 1""", [player_id])
+	if not versus.is_empty() and (rounds.is_empty() or int(versus[0].ended_at) > int(rounds[0].created_at)):
+		return {"game": str(versus[0].game)}
+	return {"game": str(rounds[0].game), "score": int(rounds[0].score)} if not rounds.is_empty() else {}
+
+
 ## The details of the last saved round of `player_id` in `game` (and `song_id`), parsed; {} if none (the Ném bóng
 ## result compares with it).
 func last_detail(player_id: int, game: String, song_id: String = "") -> Dictionary:
@@ -755,6 +780,13 @@ func set_report_context(id: int, context_json: String) -> bool:
 	return _exec("UPDATE reports SET context_json = ? WHERE id = ?", [context_json, id])
 
 
+## The open reports: {count, oldest} (`oldest`: the Unix time of the first one, 0 without any); {} when the database
+## could not answer (a lock).
+func open_reports() -> Dictionary:
+	var rows := _select("SELECT COUNT(*) AS count, COALESCE(MIN(created_at), 0) AS oldest FROM reports WHERE handled = 0")
+	return rows[0] if not rows.is_empty() else {}
+
+
 ## How many of the reports `reporter` made are still open.
 func open_report_count(reporter: int) -> int:
 	var rows := _select("SELECT COUNT(*) AS n FROM reports WHERE reporter = ? AND handled = 0", [reporter])
@@ -972,8 +1004,8 @@ func transaction(work: Callable) -> bool:
 	return ok
 
 
-## A value the server keeps between runs in `meta` (ServerDiscordFeed's last posted week), "" if none. Not for
-## `schema_version`, which only open() and the migrations write.
+## A value the server keeps between runs in `meta` (ServerDiscordFeed's last posted week and reminder day), "" if none.
+## Not for `schema_version`, which only open() and the migrations write.
 func meta_get(key: String) -> String:
 	var rows := _select("SELECT value FROM meta WHERE key = ?", [key])
 	return str(rows[0].value) if not rows.is_empty() else ""
@@ -1024,10 +1056,18 @@ func discord_roles_of(player_id: int) -> Dictionary:
 	return rows[0] if not rows.is_empty() else {}
 
 
-## Replaces the refresh token Discord rotated. Never creates a row: a sync turned off meanwhile stays off.
+## Whether the sync is off for certain: false also when the database could not answer (a lock), where
+## `discord_roles_of` is {} as well.
+func discord_roles_gone(player_id: int) -> bool:
+	return _exec("SELECT 1 FROM discord_role_sync WHERE player_id = ?", [player_id]) \
+			and (_db.get(&"query_result") as Array).is_empty()
+
+
+## Replaces the refresh token Discord rotated. Never creates a row: a sync turned off meanwhile stays off. False when
+## the row is gone or the write failed.
 func discord_roles_set_token(player_id: int, sealed: String) -> bool:
-	_exec("UPDATE discord_role_sync SET refresh_sealed = ? WHERE player_id = ?", [sealed, player_id])
-	return not discord_roles_of(player_id).is_empty()
+	return _write("discord_roles_set_token", "UPDATE discord_role_sync SET refresh_sealed = ? WHERE player_id = ?",
+			[sealed, player_id]) and not discord_roles_of(player_id).is_empty()
 
 
 ## Records a push Discord accepted (`ok`) or one that failed (tried again after the gap).
@@ -1055,6 +1095,15 @@ func discord_roles_due(before: int, limit: int) -> Array[int]:
 			ORDER BY checked_at, player_id LIMIT ?""", [before, limit]):
 		out.append(int(row.player_id))
 	return out
+
+
+## How many accounts are linked, how many have the badges on and how many of those failed their last push:
+## {linked, badges, failing} (the moderation CLI's `discord-status`).
+func discord_counts() -> Dictionary:
+	var rows := _select("""SELECT (SELECT COUNT(*) FROM discord_links) AS linked,
+			(SELECT COUNT(*) FROM discord_role_sync) AS badges,
+			(SELECT COUNT(*) FROM discord_role_sync WHERE failures > 0) AS failing""")
+	return rows[0] if not rows.is_empty() else {"linked": 0, "badges": 0, "failing": 0}
 
 
 ## The highest versus rating of `player_id` in any game, or 0 before its first rated match.

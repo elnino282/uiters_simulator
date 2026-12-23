@@ -4,13 +4,10 @@ extends Control
 ## makes over attempts, accuracy, the longest streak, the streak bonus, Bóng sạch and Hoàn hảo, the progress towards
 ## the Băng đô (20 makes in one round, or "Đã mở khóa Băng đô!"), Chơi lại and Rời sân. Right, the leaderboard (G6b):
 ## Tuần này / Mọi lúc, the top five with the player's own row lit (and its rank below when outside the five), and a
-## status line while the server saves and loads, or when the round was not saved. Offline it says scores are not saved.
-## With no answer after VersusResult.CONFIRM_SECONDS "Đang lưu…" becomes "Chưa xác nhận lưu" (UI-06); a later answer
-## still counts.
+## status line while it loads. Under them a RewardStrip tells what the round brought, or why it was not saved (`follow`,
+## PX-21).
 ## Online, once saved: the points the server saved (its own count of the throws, SEC-H2), "Lượt trước 5/12" beside the
-## makes (the player's round before, from the server's answer), and one line for today's Ném bóng challenge (PD-070)
-## after this round: "Thử thách: 4/5 quả", or "Xong thử thách" when this round finished it (show_challenge, from the
-## daily list the server sends after the round).
+## makes (the player's round before, from the server's answer).
 ## Under the card, when one spot went badly (ShootoutRules.weak_spot()): "Góc phải 3 điểm: vào 1/4" and Tập góc này, which
 ## opens Luyện tập there; Chơi lại stays the main button.
 ## With the player's look (show_player; character sync S7b) their portrait heads the card, the ball shrunk beside it.
@@ -29,36 +26,24 @@ const BONUS_FORMAT := "+%d điểm"
 const HEADBAND_FORMAT := "Mở khóa Băng đô · %d/%d quả"
 const HEADBAND_OWNED := "Đã mở khóa Băng đô!"
 const PREVIOUS_FORMAT := "Lượt trước %d/%d"
-const CHALLENGE_FORMAT := "Thử thách: %d/%d %s"
-const CHALLENGE_DONE := "Xong thử thách"
-const CHALLENGE_DONE_FORMAT := CHALLENGE_DONE + " · %d/%d %s"
-## A challenge's unit by its metric (DailyChallenge.metric); others show the bare numbers.
-const CHALLENGE_UNITS := {&"makes": "quả", &"best_streak": "quả liên tiếp", &"rounds": "lượt"}
 const SPOT_FORMAT := "%s: vào %d/%d"
-const SAVING := "Đang lưu…"
-const UNCONFIRMED := "Chưa xác nhận lưu"
 const LOADING := "Đang tải…"
-const OFFLINE := "Ngoại tuyến · điểm không lưu"
 const EMPTY := "Chưa có ai trên bảng"
 const YOU := "Bạn"
-## Why the server did not save the round (ServerScores.Refusal), short.
-const REFUSED := {ServerScores.Refusal.NOT_LOGGED_IN: "Không lưu: chưa đăng nhập",
-		ServerScores.Refusal.NOT_AT_COURT: "Không lưu: bạn không đứng ở sân",
-		ServerScores.Refusal.NO_ROUND: "Không lưu: mất kết nối giữa lượt",
-		ServerScores.Refusal.NOT_SAVED: "Không lưu: máy chủ bị lỗi"}
-const REFUSED_OTHER := "Không lưu: lượt không hợp lệ"
 ## The ball beside the portrait.
 const SMALL_BALL := Vector2(16, 16)
+## Where Tập góc này starts on touch: the card ends above it.
+const SPOT_ROW_TOP_TOUCH := 310.0
 
 var _board: Dictionary = {}
-## Why this round was not saved; "" when it was. The leaderboard that follows keeps it on the status line.
-var _refused: String = ""
 var _touch_enabled: bool = false
 var _spot_row_top: float = 312.0
 var _spot_row_bottom: float = 345.0
 
 
 func _ready() -> void:
+	var card := $Card as Control
+	UiTextSize.fit_card(self, card, SPOT_ROW_TOP_TOUCH - card.offset_top)
 	var spot_row := %SpotRow as Control
 	_spot_row_top = spot_row.offset_top
 	_spot_row_bottom = spot_row.offset_bottom
@@ -87,9 +72,10 @@ func set_touch_enabled(on: bool) -> void:
 	_touch_enabled = on
 	for path: String in ["%Replay", "%Leave", "%PracticeSpot"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on)
+	(%Rewards as RewardStrip).set_touch_enabled(on)
 	var spot_row := get_node_or_null("%SpotRow") as Control
 	if spot_row != null:
-		spot_row.offset_top = 310.0 if on else _spot_row_top
+		spot_row.offset_top = SPOT_ROW_TOP_TOUCH if on else _spot_row_top
 		spot_row.offset_bottom = 354.0 if on else _spot_row_bottom
 
 
@@ -125,31 +111,26 @@ func show_weak_spot(spot_name: String, makes: int, tries: int) -> void:
 	(%SpotRow as Control).show()
 
 
-## Online the board waits for the server ("Đang lưu…"); offline it says scores are not saved.
+## Online the board waits for the server; offline there is none.
 func show_online(online: bool) -> void:
-	(%Status as Label).text = SAVING if online else OFFLINE
+	(%Status as Label).text = LOADING
+	(%Status as Label).visible = online
 	(%Tabs as Control).visible = online
-	if online and is_inside_tree():
-		get_tree().create_timer(VersusResult.CONFIRM_SECONDS).timeout.connect(give_up_waiting)
 
 
-## No answer yet: the status line stops saying it is saving.
-func give_up_waiting() -> void:
-	if (%Status as Label).text == SAVING:
-		(%Status as Label).text = UNCONFIRMED
+## The strip tells what `report`'s round brought.
+func follow(report: GameReport) -> void:
+	(%Rewards as RewardStrip).follow(report)
 
 
 ## The server's answer for this round (ServerScores.finish_round). The points are the ones it saved: its replay of the
 ## throws (SEC-H2), which only differs from the round's own count in a rare case.
 func show_saved(answer: Dictionary) -> void:
 	if not bool(answer.get("saved", false)):
-		_refused = REFUSED.get(int(answer.get("reason", -1)), REFUSED_OTHER)
-		(%Status as Label).text = _refused
 		return
 	(%NewRecord as Control).visible = bool(answer.get("new_record", false))
 	if answer.has("score"):
 		(%PointsLabel as Label).text = POINTS_FORMAT % int(answer.score)
-	(%Status as Label).text = LOADING
 	if (answer.get("items", []) as Array).has(String(ShootoutRules.HEADBAND_ITEM)):
 		_show_headband(HEADBAND_MAKES, true)
 	var previous: Variant = answer.get("previous", {})
@@ -157,39 +138,6 @@ func show_saved(answer: Dictionary) -> void:
 	before.visible = previous is Dictionary and previous.has("makes") and previous.has("attempts")
 	if before.visible:
 		before.text = PREVIOUS_FORMAT % [int(previous.makes), int(previous.attempts)]
-
-
-## Today's Ném bóng challenge after this round (challenge_line); "" hides the line.
-func show_challenge(before: Array, after: Array, challenges: Dictionary) -> void:
-	var line := challenge_line(before, after, challenges)
-	var label := %ChallengeLabel as Label
-	label.text = line
-	label.visible = not line.is_empty()
-	label.theme_type_variation = &"OnlineGoodTitle" if line.begins_with(CHALLENGE_DONE) else &"OnlineTitle"
-
-
-## The line for today's challenges `after` this round ({id, progress, target, done}, as the server sends them),
-## given the list `before` it and the Ném bóng challenges by ID (`challenges`: id → DailyChallenge): the first one
-## this round finished ("Xong thử thách · 5/5 quả"), else the first still open ("Thử thách: 4/5 quả"), else "" (none
-## is a Ném bóng challenge, or all were done before).
-static func challenge_line(before: Array, after: Array, challenges: Dictionary) -> String:
-	var done_before := {}
-	for row: Variant in before:
-		if row is Dictionary and bool(row.get("done", false)):
-			done_before[str(row.get("id", ""))] = true
-	var open_line := ""
-	for row: Variant in after:
-		if not row is Dictionary or not challenges.has(str(row.get("id", ""))):
-			continue
-		var id := str(row.id)
-		var unit: String = CHALLENGE_UNITS.get((challenges[id] as DailyChallenge).metric, "")
-		var numbers := [int(row.get("progress", 0)), int(row.get("target", 0)), unit]
-		if bool(row.get("done", false)):
-			if not done_before.has(id):
-				return (CHALLENGE_DONE_FORMAT % numbers).strip_edges()
-		elif open_line.is_empty():
-			open_line = (CHALLENGE_FORMAT % numbers).strip_edges()
-	return open_line
 
 
 ## The server's leaderboard (ServerScores.board).
@@ -220,8 +168,6 @@ func _show_rows() -> void:
 	var period: Dictionary = _board.get(tab(), {})
 	var top: Array = period.get("top", [])
 	var status := EMPTY if top.is_empty() else BoardRival.text(_board)
-	if not _refused.is_empty():
-		status = _refused
 	(%Status as Label).text = status
 	(%Status as Label).visible = not status.is_empty()
 	for entry: Dictionary in top:

@@ -6,6 +6,8 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/export_overrides_check.gd -- --dump <file.json>
 ##   godot --headless --path game --export-pack "Web Hosted" <web.pck>
 ##   godot --headless --main-pack <web.pck> --script <abs path to this file> -- --compare <file.json>
+## With `--later <pack> <res path>` after it, the compare adds a pack the game fetches later (PD-121), as WebPack does; the
+## file at <res path> must come from that pack alone.
 ## The dump lists, for every scene the export ships, the value each stored property has on the instanced scene, and for
 ## every data resource the value of each stored property (its sub-resources too); the compare loads the same files from
 ## the pack and reports each property that is missing or reads differently. It ends with one summary line
@@ -32,6 +34,12 @@ func _initialize() -> void:
 		return
 	at = args.find("--compare")
 	if at >= 0 and at + 1 < args.size():
+		var later := args.find("--later")
+		if later >= 0 and (later + 2 >= args.size() or ResourceLoader.exists(args[later + 2])
+				or not ProjectSettings.load_resource_pack(args[later + 1], false)):
+			push_error("the later pack is missing, or the main pack has its files too")
+			quit(1)
+			return
 		_compare(args[at + 1])
 		return
 	push_error("usage: -- --dump <file.json> | -- --compare <file.json>")

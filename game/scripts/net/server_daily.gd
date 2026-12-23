@@ -20,6 +20,9 @@ var extra_title: Callable
 ## The player's title choice and title items (G12b): player_id → {choice: StringName, owned: {item ID: text}} for
 ## TitleRules.pick; without it the choice is AUTO and no title item is held.
 var titles: Callable
+## The stars read so far: player_id → {"last": the newest round read, "marks": {game: {level: StarRules' bits}}}, so that
+## each saved round is read once while the server runs (stars of rounds an operator wiped go at the next start).
+var _stars: Dictionary[int, Dictionary] = {}
 ## Unix seconds now (tests replace it).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
@@ -30,7 +33,8 @@ func _init(daily_lobby: NetLobby, store: AccountStore, server_login: ServerLogin
 	login = server_login
 
 
-## {day, challenges: [{id, text, progress, target, done}], done, total, title} for `player_id` at Unix time `now`.
+## {day, challenges: [{id, game, text, progress, target, done}], done, total, title, event, event_name, event_until} for
+## `player_id` at Unix time `now`.
 func state(player_id: int, now: int) -> Dictionary:
 	var day := DailyRules.day_of(now)
 	var rounds := _rounds(player_id, day)
@@ -40,14 +44,15 @@ func state(player_id: int, now: int) -> Dictionary:
 	for challenge in picked(day, event):
 		var finished := DailyRules.is_done(challenge, rounds)
 		done += int(finished)
-		rows.append({"id": String(challenge.challenge_id), "text": challenge.text,
+		rows.append({"id": String(challenge.challenge_id), "game": challenge.game, "text": challenge.text,
 				"progress": DailyRules.progress(challenge, rounds), "target": challenge.target, "done": finished})
 	var held := (not rows.is_empty() and done == rows.size()) or accounts.drl_count(player_id, DrlRules.DAILY_ALL, 0, day) > 0
 	var champion := str(extra_title.call(player_id, now)) if extra_title.is_valid() else ""
 	var mine: Dictionary = titles.call(player_id) if titles.is_valid() else {}
 	var title := TitleRules.pick(mine.get("choice", TitleRules.AUTO), champion, held, mine.get("owned", {}))
 	return {"day": day, "challenges": rows, "done": done, "total": rows.size(), "title": title,
-			"event": String(event.event_id) if event != null else "", "event_name": event.display_name if event != null else ""}
+			"event": String(event.event_id) if event != null else "", "event_name": event.display_name if event != null else "",
+			"event_until": SeasonRules.short_date(event.last_day) if event != null else ""}
 
 
 ## The seasonal event running at Unix time `now`, or null.
@@ -70,10 +75,28 @@ func title_of(peer_id: int) -> String:
 	return str(state(login.account_of(peer_id), int(clock.call())).title)
 
 
-## Sends the peer its challenges of today.
+## The stars `player_id` holds against the computer (PX-36), from the matches the server saved.
+func stars(player_id: int) -> Dictionary:
+	var known: Dictionary = _stars.get_or_add(player_id, {"last": 0, "marks": {}})
+	var games := StarRules.GAMES.values().map(func(game: Dictionary) -> String: return game.round)
+	for row in accounts.won_rounds(player_id, games, known.last):
+		known.last = row.id
+		var levels: Dictionary = known.marks.get_or_add(row.game, {})
+		var stats: Variant = row.detail.get("stats")
+		levels[row.song_id] = int(levels.get(row.song_id, 0)) | StarRules.of_win(StarRules.section_of(row.game),
+				row.score - int(row.detail.get("against", 0)), stats if stats is Dictionary else {})
+	return known.marks
+
+
+## Sends the peer its challenges of today, with `last`, the game it played last (AccountStore.last_played, PX-46), and the
+## stars it holds.
 func send(peer_id: int) -> void:
 	if login.is_logged_in(peer_id):
-		lobby.send_daily(peer_id, JSON.stringify(state(login.account_of(peer_id), int(clock.call()))))
+		var account := login.account_of(peer_id)
+		var data := state(account, int(clock.call()))
+		data["last"] = accounts.last_played(account)
+		data["stars"] = stars(account)
+		lobby.send_daily(peer_id, JSON.stringify(data))
 
 
 func _rounds(player_id: int, day: int) -> Array[Dictionary]:

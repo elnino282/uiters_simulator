@@ -1,6 +1,6 @@
 extends SceneTreeTest
 ## godot --headless --path game --fixed-fps 60 --script res://tests/versus_touch_test.gd
-## PD-068 Pha 2: VersusTouchHud on VersusScreen (visibility by TouchSettings, paused, spectator, tutorial DEMO/PLAY),
+## PD-068 Pha 2: VersusTouchHud on VersusScreen (visibility by TouchSettings, paused, spectator, tutorial DEMO with Pause alone / PLAY),
 ## driving LocalInput Intents (move, down, jump, throw, steal, dash, super), super highlight, pause button,
 ## and VersusTutorial SkipDemo button.
 
@@ -8,7 +8,6 @@ const VERSUS_SCENE := "res://scenes/minigames/basketball/versus.tscn"
 const TUTORIAL_SCENE := "res://scenes/minigames/basketball/versus_tutorial.tscn"
 const MODE_MENU_SCENE := "res://scenes/minigames/basketball/versus_mode_menu.tscn"
 const COURT_MENU_SCENE := "res://scenes/minigames/basketball/court_menu.tscn"
-const DIFFICULTY_SCENE := "res://scenes/minigames/basketball/versus_difficulty.tscn"
 const LOBBY_SCENE := "res://scenes/minigames/basketball/versus_lobby.tscn"
 const RESULT_SCENE := "res://scenes/minigames/basketball/versus_result.tscn"
 const TEST_SETTINGS := "user://test_versus_touch_settings.cfg"
@@ -161,12 +160,26 @@ func _test_tutorial_touch() -> void:
 	var skip_btn := tut.get_node("%SkipDemo") as Button
 	check(tut.phase == VersusTutorial.Phase.DEMO, "Tutorial starts in DEMO")
 	check(skip_btn.visible, "SkipDemo button is visible during DEMO")
-	check(not touch_hud.visible, "VersusTouchHud stays hidden during DEMO")
+	var pause_btn := touch_hud.get_node("%PauseBtn") as TouchActionButton
+	var throw_btn := touch_hud.get_node("%ThrowBtn") as TouchActionButton
+	check(pause_btn.is_visible_in_tree() and not throw_btn.is_visible_in_tree()
+			and not (touch_hud.get_node("%LeftBtn") as Control).is_visible_in_tree(),
+			"During DEMO only the Pause button of VersusTouchHud shows")
+	for down: bool in [true, false]:
+		var tap := InputEventScreenTouch.new()
+		tap.pressed = down
+		tap.position = root.get_final_transform() * pause_btn.get_global_rect().get_center()
+		Input.parse_input_event(tap)
+		await ticks(2)
+	check(tut.is_paused() and tut.phase == VersusTutorial.Phase.DEMO, "Tapping Pause during DEMO opens the lesson's pause")
+	tut.resume()
+	await ticks(2)
+	check(pause_btn.is_visible_in_tree() and not throw_btn.is_visible_in_tree(), "and resuming the demo shows Pause alone again")
 	skip_btn.pressed.emit()
 	await ticks(2)
 	check(tut.phase == VersusTutorial.Phase.PLAY, "SkipDemo moves tutorial to PLAY")
 	check(not skip_btn.visible, "SkipDemo hides during PLAY")
-	check(touch_hud.visible, "VersusTouchHud shows during PLAY")
+	check(touch_hud.visible and throw_btn.is_visible_in_tree(), "VersusTouchHud shows its playing buttons during PLAY")
 	tut.queue_free()
 	await ticks(1)
 
@@ -175,13 +188,13 @@ func _test_quick_and_menus_touch() -> void:
 	var local := LocalSettings.new(TEST_SETTINGS)
 	TouchSettings.set_mode(local, TouchSettings.Mode.ON)
 
-	# VersusModeMenu Quick + OfferQuick >= 44 px & real tap flow.
+	# VersusModeMenu >= 44 px & a real tap on Thử 30 giây.
 	var menu := (load(MODE_MENU_SCENE) as PackedScene).instantiate() as VersusModeMenu
 	menu.enable_quick()
 	menu.set_touch_enabled(true)
 	root.add_child(menu)
 	await ticks(2)
-	for path: String in ["%Npc1v1", "%Friend1v1", "%Tutorial", "%Quick", "%OfferNo", "%OfferYes", "%OfferQuick"]:
+	for path: String in ["%Easy", "%Normal", "%Hard", "%Npc1v1", "%Friend1v1", "%Tutorial", "%Quick"]:
 		var btn := menu.get_node(path) as Button
 		check(btn.size.y >= 44.0, "VersusModeMenu %s >= 44 px tall on touch (%s)" % [path, btn.size])
 	var quicks := record(menu.quick_chosen)
@@ -193,16 +206,15 @@ func _test_quick_and_menus_touch() -> void:
 		Input.parse_input_event(tap)
 		await ticks(2)
 	check_eq(quicks.size(), 1, "Tapping bottom edge of Thử 30 giây (%Quick) emits quick_chosen")
-	menu.show_offer()
+	menu.set_online_enabled(true, 0, true)
 	await ticks(1)
-	var offer_quick := menu.get_node("%OfferQuick") as Button
-	for down: bool in [true, false]:
-		var tap := InputEventScreenTouch.new()
-		tap.pressed = down
-		tap.position = root.get_final_transform() * (offer_quick.get_global_rect().end - Vector2(4.0, 3.0))
-		Input.parse_input_event(tap)
-		await ticks(2)
-	check_eq(quicks.size(), 2, "Tapping OfferQuick inside Offer dialog emits quick_chosen")
+	check((menu.get_node("%Matches") as Button).size.y >= 44.0, "VersusModeMenu %Matches >= 44 px tall on touch")
+	var back := (menu.get_node("BackPanel") as Control).get_global_rect()
+	var bottom := back.end.y
+	for card in menu.get_node("Cards").get_children():
+		var rect := (card as Control).get_global_rect()
+		check(rect.position.y >= bottom and rect.end.y <= 360.0, "On touch %s is under the one before it and on the screen (%s)" % [card.name, rect])
+		bottom = rect.end.y
 	menu.set_touch_enabled(false)
 	await ticks(1)
 	check_eq(quick_btn.size.y, 33.0, "VersusModeMenu restores 33 px Quick button when touch is OFF")
@@ -262,26 +274,17 @@ func _test_quick_and_menus_touch() -> void:
 	tut.queue_free()
 	await ticks(1)
 
-	# CourtMenu, VersusDifficulty, VersusLobby, VersusResult >= 44 px buttons + desktop restore.
+	# CourtMenu, VersusLobby, VersusResult >= 44 px buttons + desktop restore.
 	var cmenu := (load(COURT_MENU_SCENE) as PackedScene).instantiate() as CourtMenu
 	cmenu.set_touch_enabled(true)
 	root.add_child(cmenu)
 	await ticks(1)
-	for path: String in ["%PlayShootout", "%PlayPractice", "%PlayVersus"]:
+	for path: String in ["%PlayShootout", "%PlayPractice", "%PlayNow", "%PlayVersus"]:
 		check((cmenu.get_node(path) as Button).size.y >= 44.0, "CourtMenu %s >= 44 px tall on touch" % path)
 	cmenu.set_touch_enabled(false)
 	await ticks(1)
 	check_eq((cmenu.get_node("%PlayShootout") as Button).size.y, 33.0, "CourtMenu restores 33 px height when touch is OFF")
 	cmenu.queue_free()
-	await ticks(1)
-
-	var diff := (load(DIFFICULTY_SCENE) as PackedScene).instantiate() as VersusDifficulty
-	diff.set_touch_enabled(true)
-	root.add_child(diff)
-	await ticks(1)
-	for path: String in ["%Easy", "%Normal", "%Hard", "%Start"]:
-		check((diff.get_node(path) as Button).size.y >= 44.0, "VersusDifficulty %s >= 44 px tall on touch" % path)
-	diff.queue_free()
 	await ticks(1)
 
 	var lobby := (load(LOBBY_SCENE) as PackedScene).instantiate() as VersusLobby
