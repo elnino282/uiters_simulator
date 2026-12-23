@@ -163,6 +163,9 @@ Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 3. Kiểm tra nút Tương tác, Nhảy và Chat (khi ở trong phòng) đã dịch sang trái, để lộ cửa và nhân vật. Đi về phía
    hành lang để kiểm tra các nút trở về góc phải. Thử lại với thanh phím tắt khi tắt điều khiển cảm ứng.
 4. Quay về cửa, chạm **Ra** hoặc nhấn **E**. Nhân vật trở lại sân phía Tòa E và có thể đi tiếp.
+5. Tìm cột đèn cạnh góc tường chéo gần các ô xanh. Từ phía bãi cỏ, đi sát tường rồi nhảy ở cạnh cột đèn.
+   Tường không che đầu hay thân nhân vật. Đi vòng lên sân lát đá, đứng sát mặt kia để kiểm tra tường che đúng
+   phần chân. Thử đi thẳng vào tường từ cả hai bên để kiểm tra va chạm.
 
 ## Chơi thử lối vào Tòa A và chỗ ngồi
 

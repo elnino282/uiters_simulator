@@ -2513,17 +2513,219 @@ begin_cap_mode = 2
 end_cap_mode = 2
 
 [node name="Bed0" type="StaticBody2D" parent="World/LinkCE"]
+y_sort_enabled = true
 position = Vector2(-399, -1402)
 collision_layer = 2
 collision_mask = 0
 metadata/asset_id = "c_e_link_props_v01:bed_0"
+metadata/note = "Sort the southeast retaining wall along its diagonal, independently of the north bed. All pieces keep the original bed_0 atlas placement and footprint."
 
 [node name="Sprite2D" type="Sprite2D" parent="World/LinkCE/Bed0"]
 texture = ExtResource("53_link_props")
 centered = false
 offset = Vector2(-5, -395)
 region_enabled = true
-region_rect = Rect2(0, 0, 245, 396)
+region_rect = Rect2(0, 0, 218, 184)
+
+[node name="Strip00" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(-5, -10)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -8)
+region_enabled = true
+region_rect = Rect2(0, 377, 12, 19)
+
+[node name="Strip01" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(7, -20)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(12, 366, 10, 22)
+
+[node name="Strip02" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(17, -31)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -8)
+region_enabled = true
+region_rect = Rect2(22, 356, 10, 21)
+
+[node name="Strip03" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(27, -41)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(32, 345, 10, 22)
+
+[node name="Strip04" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(37, -51)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(42, 335, 10, 21)
+
+[node name="Strip05" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(47, -62)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(52, 324, 10, 22)
+
+[node name="Strip06" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(57, -72)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -25)
+region_enabled = true
+region_rect = Rect2(62, 298, 10, 37)
+
+[node name="Strip07" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(67, -83)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -15)
+region_enabled = true
+region_rect = Rect2(72, 297, 10, 28)
+
+[node name="Strip08" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(77, -93)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -10)
+region_enabled = true
+region_rect = Rect2(82, 292, 10, 23)
+
+[node name="Strip09" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(87, -104)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(92, 282, 10, 22)
+
+[node name="Strip10" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(97, -114)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -10)
+region_enabled = true
+region_rect = Rect2(102, 271, 10, 23)
+
+[node name="Strip11" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(107, -121)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(112, 265, 6, 18)
+
+[node name="Strip12" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(113, -121)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -23)
+region_enabled = true
+region_rect = Rect2(118, 251, 14, 38)
+
+[node name="Strip13" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(127, -119)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -36)
+region_enabled = true
+region_rect = Rect2(132, 240, 10, 48)
+
+[node name="Strip14" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(137, -130)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -27)
+region_enabled = true
+region_rect = Rect2(142, 238, 10, 40)
+
+[node name="Strip15" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(147, -140)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -17)
+region_enabled = true
+region_rect = Rect2(152, 238, 10, 29)
+
+[node name="Strip16" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(157, -151)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -8)
+region_enabled = true
+region_rect = Rect2(162, 236, 10, 21)
+
+[node name="Strip17" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(167, -161)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(172, 225, 10, 21)
+
+[node name="Strip18" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(177, -172)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -8)
+region_enabled = true
+region_rect = Rect2(182, 215, 10, 21)
+
+[node name="Strip19" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(187, -182)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(192, 204, 10, 21)
+
+[node name="Strip20" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(197, -193)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -8)
+region_enabled = true
+region_rect = Rect2(202, 194, 10, 21)
+
+[node name="Strip21" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(207, -199)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -9)
+region_enabled = true
+region_rect = Rect2(212, 187, 6, 17)
+
+[node name="Strip22" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(213, -209)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -47)
+region_enabled = true
+region_rect = Rect2(218, 139, 10, 59)
+
+[node name="Strip23" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(223, -220)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -26)
+region_enabled = true
+region_rect = Rect2(228, 149, 10, 39)
+
+[node name="Strip24" type="Sprite2D" parent="World/LinkCE/Bed0"]
+position = Vector2(233, -227)
+texture = ExtResource("53_link_props")
+centered = false
+offset = Vector2(0, -10)
+region_enabled = true
+region_rect = Rect2(238, 158, 7, 19)
 
 [node name="Footprint" type="CollisionPolygon2D" parent="World/LinkCE/Bed0"]
 polygon = PackedVector2Array(238.6, -223.9, 67.1, -387.5, -2.6, -314.4, 2.6, -305.3, 64.1, -368.3, 82.1, -351.1, 89.2, -351.2, 108, -333.3, 108.2, -326.2, 127, -308.3, 134.1, -308.4, 152.9, -290.5, 153, -283.4, 171.9, -265.5, 173.5, -255.6, 167.3, -249.1, 174.5, -242.2, 182.1, -248.7, 190.8, -240.4, 191, -233.4, 214.9, -210.6, 218.5, -205.7, 164.7, -149.3, 139.2, -148.7, 76.4, -82.9, 67.7, -89.7, 60.8, -82.5, 68.1, -74.2, -1.6, -1.1, -0.2, 0.3, 113.1, -118.4, 126.8, -106.7)
