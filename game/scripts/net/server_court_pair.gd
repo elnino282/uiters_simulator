@@ -76,8 +76,11 @@ func depart(peer: int, dropped: bool) -> void:
 		simulation.leave(peer)
 
 
-func rejoin(peer: int, account: int) -> void:
+func rejoin(peer: int, account: int) -> bool:
+	if _game == NetMatchLobby.FOOTBALL:
+		return simulation.rejoin(peer, account)
 	simulation.rejoin(peer, account)
+	return true
 
 
 func deliver(peer: int, kind: StringName, payload: Array) -> void:

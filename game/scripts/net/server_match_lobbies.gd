@@ -513,7 +513,9 @@ func member_ready(peer: int, account: int) -> void:
 				_lobby(t, peer)
 				return
 			if t.pair != null:
-				t.pair.rejoin(peer, account)
+				if not t.pair.rejoin(peer, account):
+					t.peers[seat] = 0
+					_by_peer.erase(peer)
 				return
 			t.play.resume(seat)
 			_begin(t, seat, true)

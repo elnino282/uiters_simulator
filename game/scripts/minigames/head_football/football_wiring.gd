@@ -49,15 +49,21 @@ var report := GameReport.new(NpcMatchScoreGame.FOOTBALL)
 func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 	modes = mode_controller
 	host = minigame_host
+	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _try_resume())
 
 
 ## Online, each match against the computer is reported to the server (ServerScores, NpcMatchScoreGame).
 func bind_net(net: NetClient) -> void:
+	if _net == net:
+		return
+	if is_instance_valid(_net):
+		_net.room_joined.disconnect(_on_room_joined)
+		_net.disconnected.disconnect(_on_disconnected)
+		_on_disconnected()
 	_net = net
 	report.bind_net(net)
 	net.room_joined.connect(_on_room_joined)
 	net.disconnected.connect(_on_disconnected)
-	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _try_resume())
 
 
 func is_open() -> bool:

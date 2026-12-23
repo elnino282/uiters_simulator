@@ -48,7 +48,7 @@ func setup(versus_art: VersusArt, versus_feel: VersusFeel, looks: Array[AvatarLo
 
 
 ## Shows the match now; `my_seat` is the player's seat. `supers`: whether this match has the one Siêu sút each.
-func show_match(sim: FootballMatch, my_seat: int, supers: bool = true) -> void:
+func show_match(sim: FootballMatch, my_seat: int, supers: bool = true, waiting: bool = false) -> void:
 	_my_seat = my_seat
 	_shows_super = supers
 	(%RedScore as Label).text = str(sim.score[0])
@@ -66,7 +66,7 @@ func show_match(sim: FootballMatch, my_seat: int, supers: bool = true) -> void:
 	for seat in 2:
 		_super[seat] = sim.players[seat].super_available
 	_countdown = ""
-	if sim.phase == FootballMatch.Phase.KICKOFF:
+	if not waiting and sim.phase == FootballMatch.Phase.KICKOFF:
 		var count := clampi(ceili(sim.kickoff_ticks / 30.0), 1, COUNTDOWN.size())
 		_countdown = COUNTDOWN[COUNTDOWN.size() - count]
 	queue_redraw()

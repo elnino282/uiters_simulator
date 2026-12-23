@@ -83,6 +83,17 @@ func run_tests() -> void:
 		server.tick()
 	check(results.size() == 1 and results[0][0].winner == 1 and results[0][0].forfeit, "Missing player forfeits")
 	_start()
+	server.peer_left(11)
+	for i in 60:
+		server.tick()
+	server.peer_left(22)
+	for i in FootballServerMatch.REJOIN_TICKS - 59:
+		server.tick()
+	check(not server.rejoin(33, 101) and not views.has(33), "An expired seat cannot return while the other player is away")
+	check(server.rejoin(44, 102), "The later disconnect still has time to return")
+	server.tick()
+	check(results.size() == 1 and results[0][0].winner == 1, "The player who returned in time wins")
+	_start()
 	var cancelled := record(server.cancelled)
 	server.peer_left(11)
 	server.peer_left(22)

@@ -153,16 +153,18 @@ func peer_left(peer: int) -> void:
 	resume_left = 0
 
 
-func rejoin(peer: int, account: int) -> void:
+func rejoin(peer: int, account: int) -> bool:
 	var seat := _ids.find(account)
-	if seat < 0 or _peers[seat] != 0 or finished:
-		return
+	# When both links dropped, one seat can expire while the other still has time to return.
+	if seat < 0 or _peers[seat] != 0 or finished or _expired(seat):
+		return false
 	_peers[seat] = peer
 	_away[seat] = 0
 	_ack[seat] = 0
 	if not _peers.has(0):
 		resume_left = RESUME_TICKS
 	_begin(seat, true)
+	return true
 
 
 func leave(peer: int) -> void:

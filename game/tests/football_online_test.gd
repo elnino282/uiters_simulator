@@ -105,6 +105,9 @@ func _play() -> void:
 	guest.net.disconnect_from_server()
 	guest.queue_free()
 	check(await _wait(func() -> bool: return table.peers[1] == 0 and a._client.away_left > 0), "Guest seat held")
+	await ticks(2)
+	var hud := (a.screen as FootballVersusScreen).hud
+	check(hud.countdown().is_empty() and hud.banner().begins_with("Chờ đối thủ"), "Reconnection notice takes priority over kickoff")
 	remaining = a._client.sim.ticks_left
 	guest = await _join("Lan", true)
 	var back := guest.minigames.football

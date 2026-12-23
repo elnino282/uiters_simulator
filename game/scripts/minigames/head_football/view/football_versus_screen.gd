@@ -299,7 +299,9 @@ func _online_frame() -> void:
 	_pressed_between_ticks = 0
 	client.step(last_keys)
 	if stopped:
-		if client.away_left > 0:
+		if not client.send_input.is_valid():
+			hud.show_banner("Đang kết nối lại…")
+		elif client.away_left > 0:
 			hud.show_banner("Chờ đối thủ kết nối lại · %d giây" % ceili(client.away_left / 60.0))
 		elif client.resume_left > 0:
 			hud.show_banner("Đá tiếp sau %d" % ceili(client.resume_left / 60.0))
@@ -352,7 +354,8 @@ func _full_time() -> void:
 
 
 func _refresh() -> void:
-	hud.show_match(sim, my_seat, sim.players[0].super_available or sim.players[1].super_available or not tutorial)
+	var supers := not tutorial or sim.players[0].super_available or sim.players[1].super_available
+	hud.show_match(sim, my_seat, supers, _waiting)
 	hud.advance()
 	_refresh_touch_hud()
 
