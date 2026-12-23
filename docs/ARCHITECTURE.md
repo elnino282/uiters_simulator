@@ -906,7 +906,9 @@ While the menu (or the wardrobe) is open, keys 1–6 (`menu_tab_1`…`menu_tab_6
 click on the bar does, except while a text field has the focus; while a page shows alone (`open_over`, Cài đặt over a
 match) or the piano calibration covers Cài đặt they are swallowed and change nothing; closed, the keys are free (the
 classroom's `cl_answer_*` share 1–4). On a computer the bar shows each key before the tab's name (`GameMenu.show_tab_keys`), not on touch.
-Settings are saved on the device only (`LocalSettings`), at each change. Inside a building the map is the campus's:
+Reselecting Cài đặt from Quyền riêng tư or Liên kết returns to the top of the main settings page and focuses the
+music slider. The menu stays open and retains the current values. Settings are saved on the device only
+(`LocalSettings`), at each change. Inside a building the map is the campus's:
 the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
 the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
 the open tab and a toast says why. `CampusPixelMap` draws its shapes from `CampusMapShapes` (baked from the layout

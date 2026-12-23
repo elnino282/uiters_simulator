@@ -52,6 +52,7 @@ func _ready() -> void:
 	_titles = tab_titles(_tabs)
 	show_tab_keys(_tabs, _titles, not _touch_enabled)
 	_tabs.tab_changed.connect(func(tab: int) -> void: tab_requested.emit(tab as Tab))
+	_tabs.tab_selected.connect(_on_tab_selected)
 	(%Close as Button).pressed.connect(_on_close_pressed)
 
 
@@ -96,6 +97,12 @@ static func tab_key(event: InputEvent, viewport: Viewport) -> int:
 		if event.is_action_pressed(TAB_ACTIONS[index]):
 			return index
 	return -1
+
+
+## TabBar also emits tab_selected when the player picks the current tab again.
+func _on_tab_selected(tab: int) -> void:
+	if tab == Tab.SETTINGS and _pages[Tab.SETTINGS].is_visible_in_tree():
+		(_pages[Tab.SETTINGS] as SettingsPage).return_to_main()
 
 
 func _on_close_pressed() -> void:
@@ -206,7 +213,11 @@ func _input(event: InputEvent) -> void:
 	var tab := tab_key(event, get_viewport())
 	if tab >= 0:
 		get_viewport().set_input_as_handled()
-		if not _alone and tab != current_tab():
+		if _alone:
+			return
+		if tab == current_tab():
+			_on_tab_selected(tab)
+		else:
 			tab_requested.emit(tab as Tab)
 		return
 	if not over_map and not event.is_echo() and event.is_action_pressed(&"pause"):
