@@ -50,8 +50,7 @@ const YOU := "Bạn"
 ## The player left the window or the tab. A browser only reports the window's own.
 const LEFT_NOTICES: Array[int] = [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED,
 		NOTIFICATION_WM_WINDOW_FOCUS_OUT]
-## own_goals: balls this side put into its own goal (the other side's goal, though nobody there shot on target).
-const STAT_KEYS: PackedStringArray = ["shots", "on_target", "headers", "volleys", "supers", "saves", "traps", "own_goals"]
+const STAT_KEYS := FootballStats.STAT_KEYS
 
 @onready var pitch: FootballPitchView = %Pitch
 @onready var hud: FootballHud = %Hud
@@ -77,7 +76,10 @@ var tutorial: bool = false
 ## While set (a lesson's demo), it gives seat 0's keys for the next step instead of the player.
 var demo: Callable
 ## Each side's statistics this match (keys STAT_KEYS).
-var stats: Array[Dictionary] = []
+var tally: FootballStats
+var stats: Array[Dictionary]:
+	get:
+		return tally.stats
 ## Physics frames on which the match was not stepped (slow motion).
 var skipped_frames: int = 0
 ## Seat 0's keys on the last step (the lessons light their key caps from it).
@@ -91,9 +93,6 @@ var _end_left: int = -1
 var _goal_left: int = 0
 var _slow_frames: int = 0
 var _skip_frame: bool = false
-var _moves: Array[StringName] = [&"", &""]
-## Per seat: its last kick was not counted as on target (a goal from it corrects that).
-var _kick_missed: Array[bool] = [false, false]
 
 
 func _ready() -> void:
@@ -142,9 +141,7 @@ func start_lesson(staged: FootballMatch, defender: FootballAI) -> void:
 func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> void:
 	sim = model
 	ai = computer
-	stats = [_new_stats(), _new_stats()]
-	_moves = [&"", &""]
-	_kick_missed = [false, false]
+	tally = FootballStats.new()
 	# One look per seat for the pitch and the scoreboard heads alike (the computer's from its name).
 	var looks: Array[AvatarLook] = [my_look if my_look != null else VersusArt.look_for("seat0"),
 			VersusArt.look_for("football:%s" % opponent)]
@@ -157,7 +154,7 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	pitch.bind(sim, true, reduced)
 	hud.reduced_motion = reduced
 	sim.contact.connect(_on_contact)
-	sim.touched.connect(_on_touched)
+	sim.touched.connect(tally.touched)
 	team_looks = looks
 	hud.setup(VersusArt.new(), FEEL, looks, level_label)
 	(hud.get_node("%RedChip") as Label).text = "XANH"
@@ -240,7 +237,7 @@ func _physics_process(_delta: float) -> void:
 	_pressed_between_ticks = 0
 	if was_kickoff and sim.phase == FootballMatch.Phase.LIVE:
 		hud.show_banner(FootballHud.START)
-	_watch_moves()
+	tally.watch_moves(sim)
 	pitch.full_time_held = _goal_left > 0
 	pitch.advance()
 	pitch.set_aim(sim.preview_kick(0, _buttons(), 0) if not demo.is_valid() else null, null)
@@ -335,51 +332,15 @@ func _decisive() -> bool:
 	return behind == 0 or behind == 1
 
 
-## Counts chest and thigh traps (a move the match shows rather than reports).
-func _watch_moves() -> void:
-	for seat in 2:
-		var move := sim.players[seat].move
-		if move != _moves[seat] and String(move).begins_with("trap"):
-			stats[seat].traps += 1
-		_moves[seat] = move
-
-
 func _on_contact(kind: StringName, seat: int) -> void:
-	match kind:
-		&"kick":
-			if seat < 0:
-				return
-			stats[seat].shots += 1
-			if sim.last_kick_style in [&"volley", &"bicycle"]:
-				stats[seat].volleys += 1
-			if sim.last_kick_style == &"super":
-				stats[seat].supers += 1
-			_kick_missed[seat] = not (sim.goal_ahead(120) >= 0 and sim._ahead_defender == 1 - seat)
-			if not _kick_missed[seat]:
-				stats[seat].on_target += 1
-		&"save":
-			if seat >= 0:
-				stats[seat].saves += 1
-		&"goal":
-			# A kick that scores was on target, whatever the look-ahead said when it left the foot (a bounce off the
-			# ground or the bar, a goal later than the look-ahead reaches). `goal_style` is the scorer's own touch, also
-			# when the defender only deflected the shot.
-			if sim.goal_style == sim.last_kick_style and _kick_missed[seat]:
-				_kick_missed[seat] = false
-				stats[seat].on_target += 1
-			if sim.own_goal:
-				stats[1 - seat].own_goals += 1
-			_goal_left = GOAL_TICKS
-			hud.flash_score(seat)
-			var late := late_line()
-			hud.show_banner(goal_line() if late.is_empty() else late)
-			if not late.is_empty():
-				pitch.celebrate_late_goal()
-
-
-func _on_touched(kind: StringName, seat: int) -> void:
-	if kind == &"head" and seat >= 0:
-		stats[seat].headers += 1
+	tally.contact(sim, kind, seat)
+	if kind == &"goal":
+		_goal_left = GOAL_TICKS
+		hud.flash_score(seat)
+		var late := late_line()
+		hud.show_banner(goal_line() if late.is_empty() else late)
+		if not late.is_empty():
+			pitch.celebrate_late_goal()
 
 
 func goal_line() -> String:
@@ -415,13 +376,6 @@ func summary() -> Dictionary:
 			"difficulty": String(difficulty), "level_name": level_name, "opponent": opponent,
 			"seconds": sim.params.match_seconds, "stats": stats[0].duplicate(), "opponent_stats": stats[1].duplicate(),
 			"rated": false}
-
-
-static func _new_stats() -> Dictionary:
-	var counts := {}
-	for key in STAT_KEYS:
-		counts[key] = 0
-	return counts
 
 
 ## The player left the window or the tab: nothing stays held and the match waits.

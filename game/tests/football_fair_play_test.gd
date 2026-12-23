@@ -521,7 +521,7 @@ func _on_screen() -> void:
 	me.stun = 0
 	# The kick's look-ahead did not see the goal; the defender then got a touch to it.
 	screen.stats[0].shots = 1
-	screen._kick_missed[0] = true
+	screen.tally.kick_missed[0] = true
 	sim.last_kick_style = &"drive"
 	sim.touch_style = &"drive"
 	sim.last_touch = 0
