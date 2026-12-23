@@ -58,6 +58,7 @@ func _init(modes: ModeController, host: Control, net: NetClient, settings_path: 
 	piano.notice.connect(notice.emit)
 	football = FootballWiring.new(modes, host)
 	football.player_look = look
+	football.lobbies = lobbies
 	football.bind_net(net)
 	badminton = BadmintonWiring.new(modes, host)
 	badminton.player_look = look
@@ -104,7 +105,7 @@ func _back_to_court(game: String, court: StringName) -> void:
 
 ## The other player is back at the table (MatchLobbyWiring): the game against the computer played meanwhile ends.
 func _close_wait_game() -> void:
-	for flow: Variant in [basketball, badminton, pool, pingpong]:
+	for flow: Variant in [basketball, football, badminton, pool, pingpong]:
 		if flow.is_open():
 			flow.close()
 
@@ -145,6 +146,8 @@ func stars() -> Array:
 ## The first play offer's choice (PX-09): the game starts at once at `court_id`, at its easiest and with nothing to choose.
 func play_first(game_id: StringName, court_id: StringName) -> bool:
 	match game_id:
+		&"football":
+			return football.play_first(court_id)
 		&"pool":
 			return pool.play_first(court_id)
 		&"pingpong":
@@ -198,7 +201,7 @@ func tells_gains() -> bool:
 func pause_for_lost_connection() -> void:
 	for flow: Variant in [basketball, football, badminton, pool, pingpong]:
 		var screen: Control = flow.screen
-		if screen != null and is_instance_valid(screen) and not (flow in [badminton, pool, pingpong] and flow.is_online_match()):
+		if screen != null and is_instance_valid(screen) and not (flow in [football, badminton, pool, pingpong] and flow.is_online_match()):
 			screen.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 
 

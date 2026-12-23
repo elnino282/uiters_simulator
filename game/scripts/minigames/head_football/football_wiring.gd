@@ -3,7 +3,7 @@ extends RefCounted
 ## The head-football flow on the campus (PD-066), a Mediator laid out like the basketball versus flow (VersusWiring).
 ## The shell opens it when the player presses E at the football pitch's MinigameEntry; it holds ModeController's
 ## MINIGAME mode while open and shows one screen at a time in the shell's MinigameHost: Vào trận (Đá ngay at the level
-## picked there; Chơi với người "Sắp có"; Thử một cú sút; Học chơi) → the match → the result (Đấu lại or Rời sân). Esc
+## picked there; Chơi với người through the shared lobby; Thử một cú sút; Học chơi) → the match → the result (Đấu lại or Rời sân). Esc
 ## goes one screen back; from Vào trận it leaves. Thử một cú sút (one goal on an empty net, nothing reported) leads into
 ## a match at Dễ. The chapters finished are kept on this device (LocalSettings section `football`; without settings,
 ## tests, for the session). Matches against the computer run on this device and are not rated; `match_finished` reports
@@ -37,6 +37,11 @@ var player_look: Callable
 var settings: LocalSettings
 var _chapters_done: Array = []
 var _net: NetClient
+var lobbies: MatchLobbyWiring
+var _wire: NetMatch
+var _client: FootballMatchClient
+var _resume: Array = []
+
 ## What the match just played brought, for its result.
 var report := GameReport.new(NpcMatchScoreGame.FOOTBALL)
 
@@ -50,6 +55,9 @@ func _init(mode_controller: ModeController, minigame_host: Control) -> void:
 func bind_net(net: NetClient) -> void:
 	_net = net
 	report.bind_net(net)
+	net.room_joined.connect(_on_room_joined)
+	net.disconnected.connect(_on_disconnected)
+	modes.mode_changed.connect(func(_mode: ModeController.Mode) -> void: _try_resume())
 
 
 func is_open() -> bool:
@@ -67,6 +75,9 @@ func open(court: StringName) -> bool:
 func close() -> void:
 	if not is_open():
 		return
+	if _client != null and is_instance_valid(_wire):
+		_wire.leave()
+	_client = null
 	_swap(null)
 	modes.release(ModeController.Mode.MINIGAME)
 	closed.emit()
@@ -75,6 +86,8 @@ func close() -> void:
 func _show_modes() -> void:
 	var menu := _show(MODE_MENU)
 	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION, report)
+	_refresh_online()
+	(menu as VersusModeMenu).matches_requested.connect(_open_lobby.bind(false))
 	menu.connect(&"mode_chosen", _on_mode_chosen)
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", open_tutorial)
@@ -83,9 +96,19 @@ func _show_modes() -> void:
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
-	if chosen != &"npc_1v1":
-		return  # online football is not there yet; its button says "Sắp có"
+	if chosen == &"friend_1v1":
+		_open_lobby(true)
+		return
 	_play((screen as VersusModeMenu).level() if screen is VersusModeMenu else MatchEntry.last_level(settings, SETTINGS_SECTION))
+
+
+## A game against the computer while a guest is on the way.
+func play_first(court: StringName) -> bool:
+	if is_open() or not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME):
+		return false
+	court_id = court
+	_play(MatchEntry.last_level(settings, SETTINGS_SECTION))
+	return true
 
 
 ## A match against the computer at `level`, which this device remembers.
@@ -178,6 +201,118 @@ func _on_chapter_completed(chapter: int) -> void:
 		_chapters_done = done
 	else:
 		settings.set_value(SETTINGS_SECTION, CHAPTERS_KEY, done)
+
+
+# --- Two players through the shared lobby (PD-115) ---
+
+func is_online_match() -> bool:
+	return _client != null and screen is FootballVersusScreen
+
+
+func _refresh_online() -> void:
+	if screen is FootballModeMenu:
+		var online := is_instance_valid(_wire) and lobbies != null and _net.is_online()
+		(screen as FootballModeMenu).set_online_enabled(online, _net.others_in_room() if online else 0, lobbies != null)
+
+
+func _open_lobby(local: bool) -> void:
+	if not is_instance_valid(_wire) or lobbies == null or not _net.is_online():
+		return
+	close()
+	lobbies.open(NetMatchLobby.FOOTBALL, court_id)
+	if local and lobbies.screen != null and lobbies.screen.state.is_empty():
+		lobbies.request(NetMatchLobby.Action.LOCAL, String(court_id))
+
+
+func _on_room_joined(_code: String) -> void:
+	_wire = _net.room.football
+	_refresh_online()
+	if not _wire.started.is_connected(_on_started):
+		_wire.started.connect(_on_started)
+		_wire.snapshot_received.connect(_snapshot)
+		_wire.ended.connect(_ended)
+	if is_online_match():
+		var before := _client
+		screen.get_tree().create_timer(5.0).timeout.connect(func() -> void:
+			if is_online_match() and _client == before and not before.send_input.is_valid():
+				_show_gone())
+
+
+func _on_disconnected() -> void:
+	_wire = null
+	_resume.clear()
+	if _client != null:
+		_client.send_input = Callable()
+	_refresh_online()
+
+
+func went_offline() -> void:
+	_on_disconnected()
+	if is_online_match():
+		_show_gone()
+
+
+func _show_gone() -> void:
+	_client = null
+	(screen as FootballVersusScreen).show_gone()
+
+
+func _on_started(info: Dictionary, bytes: PackedByteArray) -> void:
+	if lobbies == null or not lobbies.accept_start(info):
+		_wire.leave()
+		return
+	_resume = [info, bytes]
+	_try_resume()
+
+
+func _try_resume() -> void:
+	if _resume.is_empty():
+		return
+	if not is_open() and (not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME)):
+		return
+	var info: Dictionary = _resume[0]
+	_client = FootballMatchClient.new(info, _resume[1])
+	_resume.clear()
+	_client.send_input = _wire.send_input
+	court_id = StringName(str(info.court))
+	mode = &"friend_1v1"
+	report.begin_online()
+	var game := _show(MATCH) as FootballVersusScreen
+	game.settings = settings
+	game.leave_requested.connect(close)
+	game.match_finished.connect(_online_result)
+	game.start_online(_client, info)
+
+
+func _snapshot(ack: int, tick: int, bytes: PackedByteArray) -> void:
+	if _client != null:
+		_client.on_snapshot(ack, tick, bytes)
+
+
+func _ended(result: Dictionary) -> void:
+	if not is_online_match():
+		return
+	lobbies.ended(result)
+	report.ended(bool(result.saved))
+	(screen as FootballVersusScreen).finish_online(result)
+
+
+func _online_result(result: Dictionary) -> void:
+	var game := screen as FootballVersusScreen
+	var me := _client.seat
+	_client = null
+	var summary := result.duplicate()
+	summary.stats = result.stats[me]
+	summary.opponent_stats = result.stats[1 - me]
+	summary.opponent = game.opponent
+	var view := _show(RESULT) as VersusResult
+	view.show_result(summary)
+	view.show_faces(game.team_looks)
+	view.follow(report)
+	lobbies.result(view, result)
+	if not result.rated:
+		(view.get_node("%Unrated") as Label).show()
+	view.leave_requested.connect(close)
 
 
 func _show(path: String) -> Control:

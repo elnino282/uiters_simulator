@@ -8,7 +8,6 @@
 script = ExtResource("3_menu")
 level_lines = Array[String](["Máy phản ứng chậm, hay sút hụt", "Đoán điểm rơi, biết chọn cú sút", "Phản ứng nhanh, hay đánh đầu, móc bóng"])
 play_word = "Đá ngay"
-has_online = false
 metadata/figma = "No frame yet: the cards of 12 · Chọn kiểu đấu v2 (109:152), football copy"
 
 [node name="CourtBack" parent="." index="0"]
@@ -26,9 +25,6 @@ text = "Máy phản ứng chậm, hay sút hụt"
 
 [node name="Npc1v1" parent="Cards/Npc1v1Card/Rows"]
 text = "Đá ngay · máy Dễ"
-
-[node name="Line1" parent="Cards/Friend1v1Card/Row/Text"]
-text = "Sắp có cho bóng đá"
 
 [node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "2 chương · 8 bài ngắn"

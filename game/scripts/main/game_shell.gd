@@ -608,6 +608,9 @@ func _on_member_count(count: int) -> void:
 		return
 	_spread_pending = false
 	get_tree().create_timer(SPREAD_DELAY).timeout.connect(func() -> void:
+		# A match restored immediately after login has already stopped the level's physics bodies.
+		if level_host.is_covered():
+			return
 		var taken: Array[Vector2] = []
 		if net.room != null:
 			for node in net.room.players.get_children():
@@ -640,6 +643,7 @@ func _on_left_room() -> void:
 func _on_offline_started() -> void:
 	_stop_waiting_for_menu()
 	minigames.basketball.versus.went_offline()
+	minigames.football.went_offline()
 	minigames.badminton.went_offline()
 	minigames.pool.went_offline()
 	minigames.pingpong.went_offline()

@@ -1,6 +1,6 @@
 class_name FootballVersusScreen
 extends Control
-## Đấu máy 1v1 (PD-066), laid out like the basketball versus match (VersusScreen): the pitch in %World (only it
+## Đấu máy and online 1v1 (PD-066, PD-115), laid out like the basketball versus match (VersusScreen): the pitch in %World (only it
 ## shakes), the HUD over it (FootballHud: the wood scoreboard with both heads, the Siêu sút panels, the key strip and
 ## Esc, the words, the 3-2-1 and the banners), the shared pause (VersusPause: Tiếp tục, Cách chơi, Cài đặt, Rời trận)
 ## and the football controls page. It owns the FootballMatch (rules B with the feedback and the one Super of C) and
@@ -58,6 +58,11 @@ const STAT_KEYS := FootballStats.STAT_KEYS
 ## The shared end of a match, under the HUD.
 var feel: GameFeel
 var sim: FootballMatch
+var client: FootballMatchClient
+var my_seat := 0
+var _online_result: Dictionary = {}
+var _waiting := false
+var _gone := false
 var settings: LocalSettings
 ## Set false by FootballTutorial during the demo: the playing buttons hide, Pause stays.
 var touch_allowed: bool = true
@@ -128,6 +133,37 @@ func start(level: StringName, rng_seed: int) -> void:
 			FootballMatch.PARAMS, true), FootballAI.new(params, 1, rng_seed), level_name)
 
 
+## MatchLobby seats are in pitch order. Both players use the same local controls.
+func start_online(remote: FootballMatchClient, info: Dictionary) -> void:
+	client = remote
+	my_seat = remote.seat
+	opponent = str(info.names[1 - my_seat])
+	for seat in 2:
+		team_looks[seat] = VersusArt.look_of(str(info.looks[seat]), "football:%s" % info.names[seat])
+	_begin(client.sim, null, "Xếp hạng" if info.rated else "Giao hữu")
+
+
+func finish_online(result: Dictionary) -> void:
+	_online_result = result
+	resume()
+	sim.phase = FootballMatch.Phase.FINISHED
+	sim.score = PackedInt32Array(result.score)
+	pitch.clear_aim()
+	_end_left = END_TICKS + _goal_left
+	if _goal_left == 0:
+		_full_time()
+	_refresh()
+
+
+func show_gone() -> void:
+	_gone = true
+	paused = true
+	pitch.set_paused(true)
+	_how_to.hide()
+	_pause.call(&"open_ended")
+	_refresh_touch_hud()
+
+
 ## Học chơi: `staged` is a match the lesson has set up (or null to keep the current one), `defender` the computer
 ## or null for a player who stands still.
 func start_lesson(staged: FootballMatch, defender: FootballAI) -> void:
@@ -145,8 +181,10 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	# One look per seat for the pitch and the scoreboard heads alike (the computer's from its name).
 	var looks: Array[AvatarLook] = [my_look if my_look != null else VersusArt.look_for("seat0"),
 			VersusArt.look_for("football:%s" % opponent)]
-	if my_look != null:
-		pitch.set_look(0, my_look)
+	if client != null:
+		looks = team_looks
+	if my_look != null or client != null:
+		pitch.set_look(0, looks[0])
 	pitch.set_look(1, looks[1])
 	feel.stop()
 	feel.follow(settings)
@@ -154,11 +192,12 @@ func _begin(model: FootballMatch, computer: FootballAI, level_label: String) -> 
 	pitch.bind(sim, true, reduced)
 	hud.reduced_motion = reduced
 	sim.contact.connect(_on_contact)
-	sim.touched.connect(tally.touched)
+	if client == null:
+		sim.touched.connect(tally.touched)
 	team_looks = looks
 	hud.setup(VersusArt.new(), FEEL, looks, level_label)
-	(hud.get_node("%RedChip") as Label).text = "XANH"
-	(hud.get_node("%GreenChip") as Label).text = "TRẮNG"
+	(hud.get_node("%RedChip") as Label).text = "BẠN" if client != null and my_seat == 0 else "XANH"
+	(hud.get_node("%GreenChip") as Label).text = "BẠN" if my_seat == 1 else "TRẮNG"
 	_end_left = -1
 	_goal_left = 0
 	skipped_frames = 0
@@ -176,8 +215,8 @@ func pause() -> void:
 		return
 	paused = true
 	pitch.clear_aim()
-	pitch.set_paused(true)
-	_pause.call(&"open", false)
+	pitch.set_paused(client == null)
+	_pause.call(&"open", client != null)
 	_refresh_touch_hud()
 
 
@@ -189,7 +228,7 @@ func resume() -> void:
 	_how_to.hide()
 	# Keys held through the pause (or the menus) do not fire on the first tick back.
 	_pressed_between_ticks = 0
-	if sim != null:
+	if sim != null and client == null:
 		sim.players[0].previous = _buttons()
 	if was_paused:
 		get_viewport().gui_release_focus()
@@ -206,7 +245,7 @@ func _open_how_to() -> void:
 func _close_how_to() -> void:
 	_how_to.hide()
 	_refresh_touch_hud()
-	_pause.call(&"open", false)
+	_pause.call(&"open", client != null)
 
 
 func _buttons() -> int:
@@ -218,10 +257,13 @@ func _buttons() -> int:
 
 
 func _physics_process(_delta: float) -> void:
-	if sim == null or paused:
+	if sim == null or _gone or (paused and client == null):
 		return
 	if _end_left >= 0:
 		_advance_end()
+		return
+	if client != null:
+		_online_frame()
 		return
 	if _slow_motion():
 		hud.advance()
@@ -250,6 +292,32 @@ func _physics_process(_delta: float) -> void:
 	stepped.emit()
 
 
+func _online_frame() -> void:
+	_goal_left = maxi(_goal_left - 1, 0)
+	var stopped := client.waiting() or not client.send_input.is_valid()
+	last_keys = 0 if paused or stopped else _buttons() | _pressed_between_ticks
+	_pressed_between_ticks = 0
+	client.step(last_keys)
+	if stopped:
+		if client.away_left > 0:
+			hud.show_banner("Chờ đối thủ kết nối lại · %d giây" % ceili(client.away_left / 60.0))
+		elif client.resume_left > 0:
+			hud.show_banner("Đá tiếp sau %d" % ceili(client.resume_left / 60.0))
+	elif _waiting:
+		hud.show_banner(FootballHud.START)
+	_waiting = stopped
+	pitch.full_time_held = _goal_left > 0
+	if not stopped:
+		pitch.advance()
+	if stopped or paused:
+		pitch.clear_aim()
+	elif my_seat == 0:
+		pitch.set_aim(sim.preview_kick(0, last_keys, 0), null)
+	else:
+		pitch.set_aim(null, sim.preview_kick(1, 0, last_keys))
+	_refresh()
+
+
 ## One frame after the match ended: the last goal's words first, then "Hết giờ!", the whistle and the shared end, then
 ## the report (at once when the player skips the end).
 func _advance_end() -> void:
@@ -266,13 +334,16 @@ func _advance_end() -> void:
 		_full_time()
 	if _end_left == 0 or (_goal_left == 0 and not feel.holds_result()):
 		_end_left = 0
-		match_finished.emit(summary())
+		match_finished.emit(summary() if client == null else _online_result)
 
 
 ## The whistle has gone: "Hết giờ!" and the shared end. The pitch's drawing stands still for its hit-stop.
 func _full_time() -> void:
 	hud.show_banner(FootballHud.TIME_UP)
-	var lead := sim.score[0] - sim.score[1]
+	var lead := sim.score[my_seat] - sim.score[1 - my_seat]
+	if _online_result.get("forfeit", false):
+		lead = 1 if int(_online_result.winner) == my_seat else -1
+		hud.show_banner("Đối thủ đã rời trận" if lead > 0 else "Bạn đã rời trận")
 	if lead == 0:
 		pitch.hold = feel.finish(GameFeel.Outcome.EVEN, {"word": GameFeel.DRAW_WORD})
 	else:
@@ -281,7 +352,7 @@ func _full_time() -> void:
 
 
 func _refresh() -> void:
-	hud.show_match(sim, 0, sim.players[0].super_available or sim.players[1].super_available or not tutorial)
+	hud.show_match(sim, my_seat, sim.players[0].super_available or sim.players[1].super_available or not tutorial)
 	hud.advance()
 	_refresh_touch_hud()
 
@@ -295,9 +366,9 @@ func _refresh_touch_hud() -> void:
 	hud.touch_enabled = touch
 	var active := touch and sim != null and not paused and not is_over() and (_how_to == null or not _how_to.visible)
 	_touch_hud.set_active(active)
-	_touch_hud.set_play_controls(touch_allowed)
+	_touch_hud.set_play_controls(touch_allowed and not _waiting)
 	if active:
-		_touch_hud.set_super_ready(sim.players[0].super_available)
+		_touch_hud.set_super_ready(sim.players[my_seat].super_available)
 	(hud.get_node("%Hints") as Control).visible = not touch
 	var pause_hint := hud.get_node_or_null("PauseHint") as Control
 	if pause_hint != null:
@@ -333,7 +404,8 @@ func _decisive() -> bool:
 
 
 func _on_contact(kind: StringName, seat: int) -> void:
-	tally.contact(sim, kind, seat)
+	if client == null:
+		tally.contact(sim, kind, seat)
 	if kind == &"goal":
 		_goal_left = GOAL_TICKS
 		hud.flash_score(seat)
@@ -344,7 +416,7 @@ func _on_contact(kind: StringName, seat: int) -> void:
 
 
 func goal_line() -> String:
-	var names := [YOU, opponent]
+	var names := [YOU, opponent] if my_seat == 0 else [opponent, YOU]
 	if sim.own_goal:
 		return "%s phản lưới!" % names[1 - sim.scorer]
 	var how := ""
@@ -362,8 +434,8 @@ func late_line() -> String:
 	if lead != 0 and lead != 1:
 		return ""
 	var outcome := LATE_TIE if lead == 0 else (LATE_WIN if sim.ticks_left <= 1 else LATE_LEAD)
-	var who := opponent if sim.scorer == 1 else ""
-	if sim.scorer == 0 and FootballPitchView.STYLE_NAMES.has(sim.goal_style) and sim.goal_style != &"body":
+	var who := opponent if sim.scorer != my_seat else ""
+	if sim.scorer == my_seat and FootballPitchView.STYLE_NAMES.has(sim.goal_style) and sim.goal_style != &"body":
 		who = String(FootballPitchView.STYLE_NAMES[sim.goal_style]).trim_prefix("cú ")
 	return LATE_FORMAT % ("%s %s" % [who.to_upper(), outcome]).strip_edges()
 
@@ -392,7 +464,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		TouchSettings.note_touch_event(event)
 		_refresh_touch_hud()
-	if sim == null or not is_visible_in_tree():
+	if sim == null or _gone or not is_visible_in_tree():
 		return
 	if event.is_action_pressed(&"pause") and not event.is_echo() and not tutorial:
 		if _how_to.visible:
