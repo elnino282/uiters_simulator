@@ -75,14 +75,14 @@ var flash_at: Vector2
 var net_seat: int
 var spin: float
 var paths: Array[FootballMatch.KickPreview] = [null, null]
-var ball_node := Node2D.new()
+var ball_node: Node2D
 ## The front of both goals, over the ball and the athletes.
-var goal_node := Node2D.new()
+var goal_node: Node2D
 ## Ticks left of the crossbar's shudder, and which goal's bar it is.
 var bar_ticks: int = 0
 var bar_seat: int = 0
 ## Words and other effects drawn above everything else.
-var fx_node := Node2D.new()
+var fx_node: Node2D
 ## The cues, the crowd and the music (VersusAudio with the football sound set).
 var audio: VersusAudio
 ## Whether the pitch draws its words itself (the playtest scene). The campus match leaves them to its HUD.
@@ -119,6 +119,9 @@ func _ready() -> void:
 		athlete.setup(art, seat, look)
 		athletes.append(athlete)
 		add_child(athlete)
+	ball_node = Node2D.new()
+	goal_node = Node2D.new()
+	fx_node = Node2D.new()
 	add_child(ball_node)
 	ball_node.draw.connect(_draw_ball)
 	add_child(goal_node)
