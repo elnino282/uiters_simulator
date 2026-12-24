@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_commands()
 	_snapshots()
 	_finish()
 	_defending()
@@ -191,3 +192,27 @@ func _snapshots() -> void:
 	check_eq(FivesSnapshot.unpack(bytes.slice(1), view), -1, "Malformed packet")
 	bytes.encode_s32(10 * 4, 3)
 	check_eq(FivesSnapshot.unpack(bytes, view), -1, "Reject duplicates")
+
+
+func _commands() -> void:
+	var sent: Array = []
+	var server := FivesServerMatch.new(func(peer: int, kind: StringName, payload: Array) -> void:
+		sent.append([peer, kind, payload]), [10, 20, 30, 40], ["An", "Bảo", "Chi", "Duy"])
+	server.start(7)
+	check_eq(sent.size(), 4, "Four starts")
+	server.game.countdown = 0
+	server.input(90, 1, 0, PackedInt32Array([7, R.Key.SHOOT]))
+	server.input(10, 1, 0, PackedInt32Array([6, R.Key.SHOOT]))
+	server.input(10, 1, 1, PackedInt32Array([7, R.Key.SHOOT]))
+	server.input(10, 2, 0, PackedInt32Array([7, 256]))
+	server.tick()
+	check_eq(server.game.owner, 3, "Wrong peer, round, tick or mask rejected")
+	server.input(10, 3, 1, PackedInt32Array([7, R.Key.PASS]))
+	server.input(10, 4, 1, PackedInt32Array([7, 0]))
+	server.input(10, 3, 1, PackedInt32Array([7, R.Key.SHOOT]))
+	server.tick()
+	check_eq(server.game.receiver, 4, "Movement burst preserves pass and ignores stale shot")
+	server.tick()
+	check_eq(sent.size(), 8, "Snapshots after three ticks")
+	check_eq(sent[4][2][0], 4, "Ack goes to its own seat")
+	check_eq(sent[5][2][0], 0, "No other input acknowledged")
