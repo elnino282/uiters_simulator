@@ -183,6 +183,8 @@ xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thậ
 
 **Bóng bàn.** Bốn bàn 3D ở Tòa A tầng 2 có đấu máy ba mức (`pingpong_npc`) và online 1v1 (`pingpong`).
 Có thể bấm E từ các phía có lối đi quanh bàn, tương tự bàn bida.
+Hàng Chơi với người dùng bố cục của bida. **Đấu tại chỗ** mở phòng chờ hai ghế và **Mã, link, xếp hạng** mở trang
+tạo phòng, nhập mã và Elo.
 Máy chủ tính điểm, giữ ghế 30 giây mỗi lần rớt mạng (tối đa 60 giây cả trận) và đổi người giao khi đấu lại. Chi tiết ở [PINGPONG.md](PINGPONG.md).
 
 **Đấu online 1v1 (PD-115).** Cả năm môn có mã trận riêng, liên kết Web, mời bạn xuyên phòng, đấu lại và bảng Elo

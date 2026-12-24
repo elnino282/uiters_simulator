@@ -32,9 +32,6 @@ text = "11 điểm"
 [node name="Line1" parent="Cards/Npc1v1Card/Rows"]
 text = "Phản xạ chậm, đánh nhẹ và hay hỏng"
 
-[node name="Friend1v1" parent="Cards/Friend1v1Card/Row"]
-text = "Tạo hoặc vào bàn"
-
 [node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "Vợt theo con trỏ · vung để đánh"
 

@@ -96,6 +96,7 @@ func _show_modes() -> void:
 	menu.show_levels(settings, SETTINGS_SECTION, report)
 	_show_people(menu)
 	menu.connect(&"mode_chosen", _on_mode_chosen)
+	menu.matches_requested.connect(_open_people.bind(false))
 	menu.connect(&"back_requested", close)
 	menu.connect(&"tutorial_chosen", _read_how_to)
 	menu.connect(&"drill_chosen", _start_drill)
@@ -105,7 +106,7 @@ func _show_modes() -> void:
 
 
 func _show_people(menu: VersusModeMenu) -> void:
-	menu.set_online_enabled(_available(), _net.others_in_room() if _available() else 0)
+	menu.set_online_enabled(_available(), _net.others_in_room() if _available() else 0, lobbies != null)
 
 
 ## Cách chơi from its card: the page to read, with only the way back.
@@ -115,12 +116,17 @@ func _read_how_to() -> void:
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
-	if chosen == &"friend_1v1" and _available():
-		close()
-		lobbies.open(NetMatchLobby.PP, court_id)
-		return
-	if chosen == &"npc_1v1":
+	if chosen == &"friend_1v1":
+		_open_people(true)
+	elif chosen == &"npc_1v1":
 		_play((screen as VersusModeMenu).level())
+
+
+func _open_people(local: bool) -> void:
+	if not _available() or lobbies == null:
+		return
+	close()
+	lobbies.open(NetMatchLobby.PP, court_id, "", local)
 
 
 ## A match against the computer at `level`, which this device remembers.

@@ -565,6 +565,9 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   mỗi dòng một nút (cao 28 px, cảm ứng 44 px). Đủ người: hai ghế. Hàng cuối luôn là nút rời bên trái, bước kế tiếp
   (`OnlinePrimary`) bên phải; dòng ngay trên nó nói đang chờ gì. Người kia vắng: ghế ghi "Đang vắng", nút chính là "Chơi với máy
   trong lúc chờ".
+- **Chơi với người ở bóng bàn** dùng hai nút như bida. **Đấu tại chỗ** mở khung `VersusLobby` với hai ghế bên trái,
+  lời rủ bạn cùng phòng bên phải và hai nút Sẵn sàng, Bắt đầu ở dưới. **Mã, link, xếp hạng** mở `MatchLobby` với
+  hai ô tạo và nhập mã, và hàng dưới gồm Quay lại, Xếp hạng, BXH Elo.
 - **Thẻ quay lại** (`ReturnCard`, PX-46): cùng khung và chỗ với thẻ rủ gặp, tối đa 3 dòng, "Chơi tiếp" (chính) / "Đóng", tự ẩn sau 6
   giây hoặc khi bấm phím; không chặn đi lại.
 - Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.

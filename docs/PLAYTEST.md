@@ -372,8 +372,11 @@ chọn mức → Đã hiểu, vào trận.
 
 ### Bóng bàn với bạn bè
 
+Trước khi thử mã, cho hai người cùng phòng campus đến đúng bàn và chọn **Đấu tại chỗ**. Người vào trước thấy một
+ghế trống và nút **Bắt đầu** bị khóa. Khi cả hai bấm **Sẵn sàng**, chủ trận có thể bắt đầu trận giao hữu.
+
 1. Đăng nhập hai tài khoản trên hai cửa sổ cùng phiên bản. Thử một lượt cùng phòng, một lượt khác phòng campus.
-   Ghi nhớ vị trí mỗi bên. Tài khoản A bấm **E → Bạn bè 1v1 → Tạo phòng → Chép mã** ở bàn.
+   Ghi nhớ vị trí mỗi bên. Tài khoản A bấm **E → Mã, link, xếp hạng → Tạo phòng → Chép mã** ở bàn.
 2. B chọn **Menu → Bạn bè → Nhập mã trận**. Thử một mã sai, mã cũ sau khi A đổi mã, rồi mã đúng.
    Thử thêm một lần nhập từ bàn. Chỉ một khách vào được. A bấm **Mời ra**, kiểm tra mã cũ hết hiệu lực.
 3. Khi hai tài khoản là bạn, A bấm **Mời** cạnh tên B. B để thẻ thu lại sau 15 giây rồi mở Bạn bè để đồng ý trong

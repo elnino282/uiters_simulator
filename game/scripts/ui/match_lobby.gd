@@ -10,6 +10,7 @@ signal friends_requested
 signal wait_game_requested
 
 const A = NetMatchLobby.Action
+const PINGPONG_LOCAL := preload("res://scenes/minigames/pingpong/pingpong_lobby.tscn")
 
 const LEGACY := "#pingpong="
 var game := NetMatchLobby.PP
@@ -24,6 +25,9 @@ var suggested := ""
 var share_base := ""
 var court: StringName
 var state: Dictionary = {}
+var opening_local := false
+var member_look: Callable
+var _local_lobby: VersusLobby
 var _center: CenterContainer
 var _rows: VBoxContainer
 var _note: Label
@@ -50,13 +54,9 @@ static func match_link(base: String, code: String) -> String:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var backdrop: Control
-	if game == NetMatchLobby.PP and not court.is_empty():
-		backdrop = PingpongBackdrop.new()
-	else:
-		var shade := ColorRect.new()
-		shade.color = Color("222034")
-		backdrop = shade
+	var backdrop := ColorRect.new()
+	backdrop.color = Color("222034")
+	backdrop.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_center = CenterContainer.new()
@@ -73,7 +73,12 @@ func _ready() -> void:
 	panel.add_child(_rows)
 	_compose = TouchUi.ensure_compose_bar(self)
 	_compose.enabled = _touch
-	_entry()
+	if opening_local:
+		_label("Bạn bè 1v1 · Phòng chờ", &"OnlineTitle")
+		_footer()
+		message("Đang vào phòng chờ…")
+	else:
+		_entry()
 
 
 func _apply_viewport_safe_area() -> void:
@@ -84,6 +89,8 @@ func set_touch_enabled(on: bool) -> void:
 	_touch = on
 	if _compose != null:
 		_compose.enabled = on
+	if is_instance_valid(_local_lobby):
+		_local_lobby.set_touch_enabled(on)
 
 
 func _clear() -> void:
@@ -120,8 +127,8 @@ func _entry() -> void:
 
 ## What else the court offers, beside Quay lại.
 func _entry_actions(row: Control) -> void:
-	if game in [NetMatchLobby.PP, NetMatchLobby.BASKETBALL]:
-		_button(row, "Giao hữu tại bàn" if game == NetMatchLobby.PP else "Giao hữu tại sân", _open.bind(A.LOCAL))
+	if game == NetMatchLobby.BASKETBALL:
+		_button(row, "Giao hữu tại sân", _open.bind(A.LOCAL))
 	if game != NetMatchLobby.BASKETBALL:
 		_button(row, "Xếp hạng", _open.bind(A.RANKED))
 	_button(row, "BXH Elo", _ask.bind(A.BOARD))
@@ -175,6 +182,15 @@ func _join(raw: String) -> void:
 
 func show_lobby(data: Dictionary) -> void:
 	_compose.dismiss()
+	opening_local = false
+	if data.game == NetMatchLobby.PP and data.local and not data.rated:
+		_show_pingpong_local(data)
+		return
+	if game == NetMatchLobby.PP and not court.is_empty() and state.is_empty():
+		var backdrop := PingpongBackdrop.new()
+		add_child(backdrop)
+		move_child(backdrop, _center.get_index())
+		backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var was_waiting := _friend_list != null
 	_clear()
 	if state.get("code", "") != data.code or data.names.size() == 2:
@@ -218,6 +234,31 @@ func show_lobby(data: Dictionary) -> void:
 			message("Đủ người rồi, bắt đầu thôi!" if host else "Chờ chủ phòng bắt đầu")
 	else:
 		message("Chủ phòng có thể bắt đầu" if data.ready[0] and data.ready[1] else "Cả hai cần sẵn sàng để bắt đầu")
+
+
+## Adapt the two seat indexes in NetMatchLobby to the IDs expected by the shared lobby view.
+func _show_pingpong_local(data: Dictionary) -> void:
+	state = data
+	game = data.game
+	if _local_lobby == null:
+		_center.hide()
+		_local_lobby = PINGPONG_LOCAL.instantiate() as VersusLobby
+		add_child(_local_lobby)
+		_local_lobby.set_touch_enabled(_touch)
+		_local_lobby.ready_toggled.connect(func(on: bool) -> void: requested.emit(A.READY, "", int(on)))
+		_local_lobby.start_requested.connect(_ask.bind(A.START))
+		_local_lobby.back_requested.connect(_back)
+		_local_lobby.focus_default()
+	_local_lobby.my_peer = int(data.seat) + 1
+	var seats: Array[Dictionary] = []
+	for i in 2:
+		var occupied: bool = i < data.names.size()
+		var display := str(data.names[i]) if occupied else ""
+		seats.append({"team": i, "seat": i, "npc": not occupied, "peer_id": i + 1, "name": display,
+				"look": member_look.call(display) if occupied and member_look.is_valid() else "",
+				"ready": occupied and data.ready[i]})
+	var can_start: bool = data.names.size() == 2 and data.ready[0] and data.ready[1] and not data.away[1]
+	_local_lobby.show_state({"mode": &"friend_1v1", "seats": seats, "host": 1, "can_start": can_start})
 
 
 ## The buttons beside Rời phòng: the one thing this seat does next.
@@ -393,7 +434,10 @@ func _ask(action: A) -> void:
 
 
 func message(text: String) -> void:
-	_note.text = text
+	if _local_lobby != null:
+		(_local_lobby.get_node("%LocalNotice") as Label).text = text
+	else:
+		_note.text = text
 
 
 func _process(_delta: float) -> void:
@@ -419,7 +463,7 @@ func _back() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause") and is_visible_in_tree():
+	if _local_lobby == null and event.is_action_pressed(&"pause") and is_visible_in_tree():
 		get_viewport().set_input_as_handled()
 		_back()
 

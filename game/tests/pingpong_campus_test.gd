@@ -196,7 +196,8 @@ func _test_flow() -> void:
 	check((menu.get_node("TitleFrame/Heading") as Label).text == "Bàn bóng bàn", "Vào trận is the table-tennis one")
 	var backdrop := menu.get_node("Backdrop") as PingpongBackdrop
 	check(backdrop != null and backdrop.court != null and not (menu.get_node("CourtBack") as Node2D).visible, "The table-tennis room is the backdrop")
-	check((menu.get_node("%Friend1v1") as Button).disabled, "Bạn bè 1v1 cannot be chosen")
+	check((menu.get_node("%Friend1v1") as Button).disabled and (menu.get_node("%Matches") as Button).disabled,
+			"Same-table play and the code menu are both unavailable offline")
 	await _press(menu.get_node("%Tutorial"))
 	var read := flow.screen as PingpongHowTo
 	check(read != null and (read.get_node("Panel/Rows/Rules") as Label).text.contains("11 điểm"), "Cách chơi opens the controls and table tennis' rules to read")
