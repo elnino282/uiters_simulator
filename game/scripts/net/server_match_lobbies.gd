@@ -614,3 +614,40 @@ func _save(t: Table, result: Dictionary) -> void:
 		match_saved.emit(saved.id, rewards, t.game if t.game == NetMatchLobby.BASKETBALL else PLACES[t.game])
 	if not rematch:
 		_close(t, "")
+
+
+## The same-court football button has no private code, rating or rematch vote.
+func open_fives(peer: int, court: String, mode: String, room: String, wire: NetMatch) -> void:
+	if room_of.call(peer) != room:
+		return
+	var account := login.account_of(peer)
+	if account == 0 or not _limit.allow(account, RemotePlayer.now()):
+		return
+	if mode != FivesRules.MODE or paused or held(account) or occupied.call(peer):
+		wire.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY])
+		return
+	if not _near(peer, NetMatchLobby.FOOTBALL, court):
+		wire.deliver(peer, &"refused", [ServerMatches.Refusal.NOT_AT_COURT])
+		return
+	var t := at(NetMatchLobby.FOOTBALL, room, court)
+	if t == null:
+		t = Table.new()
+		t.game = NetMatchLobby.FOOTBALL
+		t.local = true
+		t.court = court
+		t.room = room
+		t.ready = [false, false, false, false]
+		t.expires = int(clock.call()) + WAIT
+		t.fives = FivesServerMatch.new(wire.deliver, t.peers, t.names)
+		_tables.append(t)
+	elif t.fives == null:
+		wire.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY])
+		return
+	elif t.peers.size() >= FivesRules.SEATS:
+		wire.deliver(peer, &"refused", [ServerMatches.Refusal.FULL])
+		return
+	for other in t.ids:
+		if blocked.call(account, other):
+			wire.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY])
+			return
+	_sit(t, peer)
