@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_cpu_opponents()
 	_solo_receive()
 	_full_match()
 	_one_touch()
@@ -320,3 +321,30 @@ func _solo_receive() -> void:
 	var pair := FivesMatch.new(2, &"hard")
 	pair.receive(4)
 	check_eq(pair.controlled[0], 3, "Keep both human assignments in co-op")
+
+
+func _cpu_opponents() -> void:
+	for humans in [1, 2]:
+		var previous := 10000
+		for level: StringName in R.COOP.values():
+			var game := FivesMatch.new(humans, level)
+			var idle: Array[int] = [0, 0, R.Key.SWITCH, R.Key.SHOOT]
+			var first := -1
+			for tick in 3000:
+				game.step(idle)
+				if first < 0 and game.owner >= R.PER_TEAM:
+					first = tick
+				if game.score[1] > 0:
+					break
+			check(first > 0 and first < previous, "Higher levels win an idle kickoff sooner")
+			check(game.score[1] > 0, "CPU can finish against %d idle humans on %s" % [humans, level])
+			check_eq(idle, [0, 0, R.Key.SWITCH, R.Key.SHOOT], "No writes into the caller's input buffer")
+			previous = first
+	var team := FivesMatch.new(2, &"normal")
+	team.receive(8)
+	team.positions[8] = Vector2(360, 66)
+	team.positions[9] = Vector2(260, 66)
+	team.hold_ticks = 20
+	check_eq(FivesAI.command(team, 2, &"normal"), R.Key.PASS, "Combine when a forward is open")
+	team.positions[3] = Vector2(310, 66)
+	check(not (FivesAI.command(team, 2, &"normal") & R.Key.PASS), "Avoid an intercepted pass")
