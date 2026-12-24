@@ -4,6 +4,7 @@ const R = FivesRules
 
 
 func run_tests() -> void:
+	_delivery()
 	_seats()
 	_directions()
 	_pitch()
@@ -55,3 +56,17 @@ func _seats() -> void:
 	game.kickoff(1)
 	check_eq(game.controlled, [3, 4, 8, 9], "Kickoff restores the shape")
 	check_eq(game.owner, 8, "White restart")
+
+
+func _delivery() -> void:
+	var game := FivesMatch.new()
+	check_eq(R.receiver(game.positions, 3, 4, Vector2.ZERO), 4, "No aim finds teammate")
+	check_eq(R.receiver(game.positions, 3, 4, Vector2(-1, -0.4)), 1, "Can pass back to a defender")
+	game.pass_to(4, Vector2.RIGHT * 110)
+	check(game.velocity.x < 0 and game.velocity.y > 0, "Pass travels down and left")
+	check(game.velocity.x > -225, "Lead the moving teammate")
+	for side in 2:
+		game.kickoff(side)
+		game.shoot(Vector2.UP)
+		check(game.velocity.y < 0 and (game.velocity.x > 0) == (side == 0), "Aim at far top corner")
+		check_eq(game.owner, -1, "Shot is loose")
