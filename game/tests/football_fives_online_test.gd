@@ -19,6 +19,7 @@ func run_tests() -> void:
 	if _flow(0).screen is FivesScreen:
 		await _play()
 		await _reconnect()
+		await _finish()
 	for game in shells:
 		game.net.disconnect_from_server()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.settings_path))
@@ -127,3 +128,24 @@ func _reconnect() -> void:
 	check_eq(_flow(2).screen.client.game.score, [0, 1], "Score preserved")
 	check_eq(table.fives.game.ticks_left, left, "Clock held")
 	check(await _wait(func() -> bool: return table.fives.game.ticks_left < left), "Play resumed")
+
+
+func _finish() -> void:
+	var peer := shells[0].net.api.get_unique_id()
+	var table := server.match_hub.lobbies.match_of(peer)
+	var game := table.fives.game
+	var before := server.accounts.match_count()
+	game.ticks_left = 1
+	game.owner = -1
+	game.ball = Vector2(1, 122)
+	game.velocity = Vector2(-400, 0)
+	check(await _wait(func() -> bool:
+		return shells.all(func(shell: GameShell) -> bool: return shell.minigames.football.screen.finished)), "Four results")
+	for i in 4:
+		var screen := _flow(i).screen as FivesScreen
+		check_eq(screen.client.game.score, [0, 2], "Final score")
+		check_eq(screen.menu.get_node("Center/Card/Rows/Title").text, "Thua" if i < 2 else "Thắng!", "Correct outcome")
+		screen.menu.get_node("%Leave").pressed.emit()
+		check(shells[i].gameplay.modes.is_exploring(), "Campus unlocked")
+	check_eq(server.accounts.match_count(), before, "No 1v1 history or Elo")
+	check(server.match_hub.lobbies.match_of(peer) == null and server.match_hub.playing() == 0, "Released")
