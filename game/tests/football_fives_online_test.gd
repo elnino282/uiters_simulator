@@ -18,6 +18,7 @@ func run_tests() -> void:
 	await _start()
 	if _flow(0).screen is FivesScreen:
 		await _play()
+		await _reconnect()
 	for game in shells:
 		game.net.disconnect_from_server()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.settings_path))
@@ -111,3 +112,18 @@ func _play() -> void:
 	event.pressed = false
 	Input.parse_input_event(event)
 	check(await _wait(func() -> bool: return game.owner == 3), "Touch return")
+
+
+func _reconnect() -> void:
+	var table := server.match_hub.lobbies.match_of(shells[0].net.api.get_unique_id())
+	table.fives.game.score[1] = 1
+	shells[2].net.disconnect_from_server()
+	shells[2].queue_free()
+	check(await _wait(func() -> bool: return table.peers[2] == 0 and _flow(0).screen.client.away > 0), "Dropped seat held")
+	var left := table.fives.game.ticks_left
+	shells[2] = await _join(NAMES[2])
+	check(await _wait(func() -> bool: return _flow(2).screen is FivesScreen), "Rejoined the pitch")
+	check_eq(_flow(2).screen.client.seat, 2, "Same team seat")
+	check_eq(_flow(2).screen.client.game.score, [0, 1], "Score preserved")
+	check_eq(table.fives.game.ticks_left, left, "Clock held")
+	check(await _wait(func() -> bool: return table.fives.game.ticks_left < left), "Play resumed")
