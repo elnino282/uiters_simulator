@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_snapshots()
 	_finish()
 	_defending()
 	_combination()
@@ -172,3 +173,21 @@ func _finish() -> void:
 			game.step(keys)
 		check_eq(game.winner(), side, "Corner finish scores")
 		check_eq(game.owner, 8 if side == 0 else 3, "Conceding side kicks off")
+
+
+func _snapshots() -> void:
+	var game := FivesMatch.new()
+	game.switch_player(1)
+	game.positions[3] += Vector2(1.12, 0.9)
+	game.score[1] = 2
+	game.shoot(Vector2.DOWN)
+	var bytes := FivesSnapshot.pack(game, 42)
+	var view := FivesMatch.new()
+	check_eq(FivesSnapshot.unpack(bytes, view), 42, "Reconnect timer")
+	check_eq(view.controlled, game.controlled, "Selections")
+	check_eq(view.score, game.score, "Both scores")
+	check_eq(view.owner, -1, "Loose ball")
+	check(view.positions[3].distance_to(game.positions[3]) < 0.18, "Quarter pixel accuracy")
+	check_eq(FivesSnapshot.unpack(bytes.slice(1), view), -1, "Malformed packet")
+	bytes.encode_s32(10 * 4, 3)
+	check_eq(FivesSnapshot.unpack(bytes, view), -1, "Reject duplicates")
