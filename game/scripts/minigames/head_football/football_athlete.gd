@@ -42,6 +42,7 @@ var _clock: int = 0
 var _air_ticks: int = 0
 var _run_ball_left: int = 0
 var _placed: bool = false
+var _runner_facing := 1
 
 
 func setup(assets: VersusArt, seat: int, look: AvatarLook) -> void:
@@ -215,8 +216,8 @@ func show_runner(point: Vector2, attack: int, carrying: bool, kick: int, cheerin
 	if delta.length() > SNAP_DISTANCE:
 		delta = Vector2.ZERO
 	if not _placed or absf(delta.x) > 0.2:
-		scale.x = 0.5 * (attack if not _placed else signf(delta.x))
-	scale.y = 0.5
+		_runner_facing = attack if not _placed else int(signf(delta.x))
+	scale = Vector2(_runner_facing, 1) * 0.5
 	_placed = true
 	to_position = point
 	position = point.round()
@@ -233,4 +234,4 @@ func show_runner(point: Vector2, attack: int, carrying: bool, kick: int, cheerin
 	elif delta.length_squared() > 0.01:
 		stance = &"run_ball" if carrying else &"run"
 		frame = int(_stride / 8.0) % 6
-	_show_pose(1 if scale.x > 0 else -1)
+	_show_pose(_runner_facing)
