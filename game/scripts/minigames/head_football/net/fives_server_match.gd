@@ -4,7 +4,7 @@ extends RefCounted
 const GRACE := 30 * 60
 const INTERVAL := 3
 
-var game := FivesMatch.new()
+var game: FivesMatch
 var round_id := 0
 var clock := 0
 var peers: Array[int]
@@ -17,7 +17,8 @@ var _keys: Array[int] = [0, 0, 0, 0]
 var _at: Array[int] = [0, 0, 0, 0]
 
 
-func _init(sender: Callable, members: Array[int], players: Array[String]) -> void:
+func _init(sender: Callable, members: Array[int], players: Array[String], level: StringName = &"") -> void:
+	game = FivesMatch.new(FivesRules.SEATS if level.is_empty() else 2, level)
 	_send = sender
 	peers = members
 	names = players
@@ -25,13 +26,21 @@ func _init(sender: Callable, members: Array[int], players: Array[String]) -> voi
 
 func start(id: int) -> void:
 	round_id = id
-	for seat in FivesRules.SEATS:
+	for seat in peers.size():
 		_begin(seat, false)
 
 
 func _begin(seat: int, resumed: bool) -> void:
-	_send.call(peers[seat], &"started", [{"mode": FivesRules.MODE, "seat": seat, "names": names,
-			"round_id": round_id, "tick": clock, "resumed": resumed}, FivesSnapshot.pack(game, away)])
+	var info := _info(seat)
+	info.merge({"round_id": round_id, "tick": clock, "resumed": resumed})
+	_send.call(peers[seat], &"started", [info, FivesSnapshot.pack(game, away)])
+
+
+func _info(seat: int) -> Dictionary:
+	var info := {"mode": FivesRules.MODE, "seat": seat, "names": names}
+	if not game.difficulty.is_empty():
+		info.difficulty = game.difficulty
+	return info
 
 
 func input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array) -> void:
@@ -48,11 +57,11 @@ func input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array) -> void:
 
 func tick() -> bool:
 	clock += 1
-	for seat in FivesRules.SEATS:
+	for seat in peers.size():
 		if clock - _at[seat] > 12:
 			_keys[seat] = 0
 	away = 0
-	for seat in FivesRules.SEATS:
+	for seat in peers.size():
 		if peers[seat] == 0:
 			_budget[seat] -= 1
 			if _budget[seat] <= 0:
@@ -62,11 +71,11 @@ func tick() -> bool:
 		game.step(_keys)
 	else:
 		_keys.fill(0)
-	for seat in FivesRules.SEATS:
+	for seat in peers.size():
 		_keys[seat] &= ~FivesRules.PRESSES
 	if clock % INTERVAL == 0:
 		var bytes := FivesSnapshot.pack(game, away)
-		for seat in FivesRules.SEATS:
+		for seat in peers.size():
 			if peers[seat] != 0:
 				_send.call(peers[seat], &"snapshot", [_seq[seat], clock, bytes])
 	return game.ticks_left == 0
@@ -90,5 +99,6 @@ func finish(reason: String) -> void:
 
 func lobby(ready: Array[bool], seconds: int) -> void:
 	for seat in peers.size():
-		_send.call(peers[seat], &"lobby", [{"mode": FivesRules.MODE, "seat": seat, "names": names,
-				"ready": ready, "seconds": seconds}])
+		var info := _info(seat)
+		info.merge({"ready": ready, "seconds": seconds})
+		_send.call(peers[seat], &"lobby", [info])

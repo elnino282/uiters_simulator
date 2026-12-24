@@ -656,7 +656,7 @@ func open_fives(peer: int, court: String, mode: String, room: String, wire: NetM
 	var account := login.account_of(peer)
 	if account == 0 or not _limit.allow(account, RemotePlayer.now()):
 		return
-	if mode != FivesRules.MODE or paused or held(account) or occupied.call(peer):
+	if (mode != FivesRules.MODE and not FivesRules.COOP.has(mode)) or paused or held(account) or occupied.call(peer):
 		wire.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY])
 		return
 	if not _near(peer, NetMatchLobby.FOOTBALL, court):
@@ -669,14 +669,15 @@ func open_fives(peer: int, court: String, mode: String, room: String, wire: NetM
 		t.local = true
 		t.court = court
 		t.room = room
-		t.ready = [false, false, false, false]
+		var level: StringName = FivesRules.COOP.get(mode, &"")
+		t.fives = FivesServerMatch.new(wire.deliver, t.peers, t.names, level)
+		t.ready.resize(t.fives.game.humans)
 		t.expires = int(clock.call()) + WAIT
-		t.fives = FivesServerMatch.new(wire.deliver, t.peers, t.names)
 		_tables.append(t)
-	elif t.fives == null:
+	elif t.fives == null or (mode == FivesRules.MODE) != t.fives.game.difficulty.is_empty():
 		wire.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY])
 		return
-	elif t.peers.size() >= FivesRules.SEATS:
+	elif t.peers.size() >= t.fives.game.humans:
 		wire.deliver(peer, &"refused", [ServerMatches.Refusal.FULL])
 		return
 	for other in t.ids:
@@ -697,13 +698,13 @@ func ready_fives(peer: int, on: bool, room: String) -> void:
 		_close(t, "Trận chưa thể bắt đầu")
 		return
 	t.ready[seat] = on
-	if t.peers.size() < FivesRules.SEATS or false in t.ready:
+	if t.peers.size() < t.fives.game.humans or false in t.ready:
 		_lobby(t)
 		return
-	for i in FivesRules.SEATS:
+	for i in t.peers.size():
 		var member := t.peers[i]
 		if room_of.call(member) != room or not _near(member, t.game, t.court):
-			_close(t, "Cả bốn người cần ở sân bóng đá")
+			_close(t, "Mọi người cần ở sân bóng đá")
 			return
 		for j in i:
 			if blocked.call(t.ids[i], t.ids[j]):
