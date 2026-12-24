@@ -12,6 +12,10 @@ var score: Array[int] = [0, 0]
 var ball := R.MID
 var velocity := Vector2.ZERO
 var owner := -1
+var last_kicker := -1
+var release_ticks := 0
+var receiver := -1
+var passer := -1
 var ticks_left := DURATION
 var countdown := COUNTDOWN
 
@@ -21,6 +25,10 @@ func _init() -> void:
 
 
 func kickoff(side: int) -> void:
+	last_kicker = -1
+	release_ticks = 0
+	receiver = -1
+	passer = -1
 	positions.clear()
 	for i in R.NAMES.size():
 		positions.append(R.home(i))
@@ -58,3 +66,22 @@ func receive(player: int, preferred: int = -1) -> void:
 		var b := positions[controlled[first + 1]].distance_to(ball)
 		preferred = first if a <= b else first + 1
 	controlled[preferred] = player
+
+
+func pass_to(target: int, run: Vector2) -> void:
+	var distance := positions[target].distance_to(positions[owner])
+	var lead := run * minf(distance / 350.0, 0.24)
+	var destination := R.in_play(positions[target] + lead)
+	_launch(destination, clampf(270.0 + distance * 0.45, 300.0, 450.0))
+	receiver = target
+	passer = controlled.find(last_kicker)
+
+
+func _launch(destination: Vector2, speed: float) -> void:
+	ball = positions[owner]
+	velocity = ball.direction_to(destination) * speed
+	last_kicker = owner
+	owner = -1
+	release_ticks = 6
+	receiver = -1
+	passer = -1
