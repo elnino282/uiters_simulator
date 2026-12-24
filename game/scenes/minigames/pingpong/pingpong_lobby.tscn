@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_lobby.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/pingpong/view/pingpong_backdrop.gd" id="2_back"]
+
+[node name="PingpongLobby" instance=ExtResource("1_base")]
+team_names = PackedStringArray("Người chơi 1", "Người chơi 2")
+rules_unrated = "Luật: 11 điểm · hơn 2 điểm · tối đa 21 · không tính Elo"
+empty_note = "Chờ người thứ hai"
+shows_elo = false
+
+[node name="CourtBack" parent="." index="0"]
+visible = false
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Backdrop" type="Control" parent="." index="2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_back")
+
+[node name="Switch" parent="Card/Rows"]
+visible = false
+
+[node name="Title" parent="InvitePanel/Rows"]
+text = "Rủ bạn cùng phòng"
+
+[node name="Nobody" parent="InvitePanel/Rows"]
+text = "Bạn của bạn tới bàn này, chọn Đấu tại chỗ để vào cùng phòng chờ."
+
+[node name="LocalNotice" type="Label" parent="InvitePanel/Rows" index="3"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+autowrap_mode = 3

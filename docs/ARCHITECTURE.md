@@ -540,7 +540,10 @@ shared room (`OnlineScreensWiring.to_match`), one opened with `#room=` to that r
 the court and uses one code space across sports. Same-court games have no code and require both players there.
 The server revokes invitations when a friend becomes busy, declines, is blocked or the code changes. Neither
 guest nor host switches campus rooms. The sport's start message takes control from the shared page. A late start after leaving is ignored.
-The two players can vote for a rematch within 60 seconds. See [NETWORK_DEV.md](NETWORK_DEV.md) §5d.
+The two players can vote for a rematch within 60 seconds. Table tennis and football request the same-court friendly
+queue directly from `Đấu tại chỗ`. `MatchLobby` presents the two seats through scenes that inherit `VersusLobby`.
+Football also shows the lobby countdown and its existing warm-up action beside the seats. The code page handles
+private rooms, ranked play and the Elo board. See [NETWORK_DEV.md](NETWORK_DEV.md) §5d.
 
 **Head football (PD-115, PD-123).** `ServerCourtPair` runs `FootballServerMatch` on the server at 60 Hz. The player's
 `NetRoom/Football` channel carries a sequence number, the last server tick seen and a packed pair of round ID and
@@ -655,18 +658,27 @@ character from synchronised `Sprite2D` layers: body, bottom, top, lanyard, bag, 
 per-direction sibling order (`LAYER_ORDER`). The sprite layers share one world depth so the same Y-sort also hides
 clothes and accessories behind signs. Sheets (`assets/characters/char_paperdoll_v04/`) are 12 columns x 4 rows
 of 24x32 cells (idle, blink, six walk frames, sit, raise hand, item overhead; down, left, right, up); the walk plays at
-`WALK_FPS` (9) at `full_speed` (120 px/s) and slower in proportion below it, down to 35 %;
+`WALK_FPS` (9) at `full_speed` (120 px/s) and scales with actual speed from 35% to 140%.
 `CELL_OFFSET = (-12, -24)`, `HEAD_TOP = 24`. Skin and hair are recoloured by `paperdoll_swap.gdshader` from the
-catalog's key ramps. A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
+catalog's key ramps. At inspection zooms below 1x, the paperdoll material uses the eye columns and mouth row
+(`face_sample`) to shift all layers together by up to half a logical pixel when nearest sampling would skip them.
+A full-body top hides the bottom; a hat that covers the hair uses the hair style's capped sheet.
 The layers' frame and z order are set only when the shown sheet frame changes, not every frame (PERF-06).
 The local `Player` (`scenes/player/player.tscn`) has a 12x8 collision strip at the feet (-1 to +7 below the origin, GF-08). It is Y-sorted by
 its origin, 7 px above the feet: the strip reaches 1 px above the origin, so a player stopped against an object from
 the south keeps its origin below the object's lower edge (its sort line) and is drawn in front of it
-(`tests/foot_box_sort_test.gd`). It moves at 120 px/s and carries
+(`tests/foot_box_sort_test.gd`). It walks at 120 px/s and carries
 `Paperdoll`, `PlayerSilhouette`, `OverheadLabels` (name tag, title, year badge, up to two chat bubbles with a tail;
 `BubbleArranger` may lift or fold them), a pixel-snapped camera and the interaction areas. Every client starts on the
 level's spawn; on joining a room the shell steps its player to a free slot around it (`SpawnSpread`, 0.5 s after joining: slot = members
 already there, skipping slots another member stands on and those `test_move` finds blocked), and the server takes that first position within `NetMovementRules.FIRST_REACH` of the spawn.
+
+In exploration, `campus_jump` (Space) lifts the local paperdoll, silhouette and overhead labels along a 14 px,
+0.4 s parabola. Holding repeats on landing. The shadow, camera, collision, interaction areas and network position
+stay on the ground. `campus_sprint` (Shift) scales movement by 1.4, up to 168 px/s within the server's existing
+180 px/s distance budget. `GameplayRoot` supplies one session-local `Player.Stamina` to each level's player.
+Only actual movement while sprinting drains it. After exhaustion the player walks until fully recovered.
+Other clients receive ground movement as usual. Jump height and stamina stay local.
 
 **Look data.** `AvatarCatalog` (`data/avatar/avatar_catalog.tres`, generated with the sheets by
 `art_source/char_paperdoll_v04/make_paperdoll_v04.py`) lists `AvatarOption`s by kind: `skin`, `hair_style`,
@@ -716,10 +728,14 @@ the tutorial rules. Screens are in `scenes/minigames/<game>/`.
 it to `MinigamesWiring.open`, which opens the matching wiring: `basketball`, `football`, `badminton` (campus courts),
 `piano` (Tòa A), `classroom` (Tòa C seats), `pool` and `pingpong` (the four pool tables and the four table-tennis
 tables of Tòa A floor 2).
+Pool, table tennis and piano use a local `MinigameEntry.reach_rect` covering the furniture footprint. The piano
+rectangle also covers the bench approach. The player's circular detector overlaps the rectangle from any accessible
+side. The detector scores the closest point on the rectangle when several targets are in reach. The entry origin
+places the prompt and the guidance marker. The server's place boxes cover the resulting reach for online games.
 On the campus each court entry stands at a `MinigameSign` (`scenes/world/minigame_sign.tscn`, display only: the notice
 board with the court's name on a tag, set by its `title`) on the court's edge, where the server's court box plus its
-margin (`CourtAreas`) still takes the player as at the court. The campus court entries set `show_hint = false` and
-use the usual interaction prompt at the sign.
+margin (`CourtAreas`) still takes the player as at the court. The campus signs and classroom seats use a circular
+reach. The campus court entries set `show_hint = false` and use the usual interaction prompt at the sign.
 
 **Wirings.** `BasketballWiring` (with its `VersusWiring`), `FootballWiring`, `BadmintonWiring`, `PianoWiring`,
 `ClassroomWiring`, `PoolWiring` and `PingpongWiring` are `RefCounted` mediators made by `MinigamesWiring`
@@ -1030,8 +1046,10 @@ click on the bar does, except while a text field has the focus; while a page sho
 match) or the piano calibration covers Cài đặt they are swallowed and change nothing; closed, the keys are free (the
 classroom's `cl_answer_*` share 1–4). On a computer the bar shows each key before the tab's name (`GameMenu.show_tab_keys`), not on touch.
 Reselecting Cài đặt from Quyền riêng tư or Liên kết returns to the top of the main settings page and focuses the
-music slider. The menu stays open and retains the current values. Settings are saved on the device only
-(`LocalSettings`), at each change. Inside a building the map is the campus's:
+music slider. The menu stays open and retains the current values. `SettingsPage` saves each toggle or reset on the
+device in a single write (`LocalSettings.set_values`). Moving a volume slider applies the level immediately and saves
+on release or when leaving the page after a keyboard adjustment. Only touch and chat changes refresh their respective
+controls. Inside a building the map is the campus's:
 the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
 the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
 the open tab and a toast says why. `CampusPixelMap` draws its shapes from `CampusMapShapes` (baked from the layout
@@ -1090,7 +1108,11 @@ the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN
 while `transition_locked`), `VersusTouchHud`, `FootballTouchHud` (synced on `FootballTutorial` pause/done),
 `BadmintonTouchHud`, `PianoTouchHud`. When a level exposes a `corner_exit` (Tòa C, T1 at stair B), `ShellHudWiring`
 uses the hint sensor to move the touch action buttons and desktop key strip left before the door gains focus.
-Leaving hint range or changing levels restores their anchors. `Interactable.prompt_offset` places the exit label
+Leaving hint range or changing levels restores their anchors. The campus arrow drives `campus_jump` independently
+of the stick and hand. Only the hand sets `TouchActionButton.hold_action`. A short release taps the focused action,
+including `interact_alt`. A hold of 0.2 s engages `campus_sprint` until release. Focus changes cancel pending taps
+but preserve holds. Hiding the HUD, losing app focus or cancelling a touch releases input without a tap.
+`Interactable.prompt_offset` places the exit label
 beside the door while leaving its hint and interaction area in place. The football and badminton HUDs reuse the basketball movement and jump arrows
 and draw live captions on their own action button textures. Football selects the grey super texture when the local
 player's super is unavailable. `ShootoutScreen`

@@ -12,7 +12,7 @@
   "rights": "The project owner provided and authorized the source files for use in University Pixel Life.",
   "reviewer": "Project owner requested the icon-only jump button, readable labels and greyscale uncharged super state in chat.",
   "depends_on": ["bb_versus_touch_buttons_v01"],
-  "integration": ["game/scenes/minigames/basketball/versus_touch_hud.tscn"],
+  "integration": ["game/scenes/minigames/basketball/versus_touch_hud.tscn", "game/scenes/ui/touch/campus_touch_hud.tscn"],
   "files": [
     {
       "path": "game/assets/ui/basketball/versus_touch_buttons_v02.png",

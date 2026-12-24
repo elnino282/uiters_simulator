@@ -95,7 +95,7 @@ func join_from_menu(code: String = "", link_code: String = "") -> void:
 		request(A.ACCEPT, code)
 
 
-func open(game: String, court: StringName, suggested: String = "") -> void:
+func open(game: String, court: StringName, suggested: String = "", local: bool = false) -> void:
 	if _wire == null or not _net.is_online() or _net.room == null:
 		notice.emit("Hãy vào phòng online để chơi")
 		return
@@ -109,6 +109,8 @@ func open(game: String, court: StringName, suggested: String = "") -> void:
 	screen = MatchLobby.new()
 	screen.game = game
 	screen.court = court
+	screen.opening_local = local
+	screen.member_look = _member_look
 	screen.suggested = suggested
 	screen.share_base = WebShare.page(_net.server_url)
 	screen.set_touch_enabled(TouchSettings.is_enabled(settings))
@@ -117,6 +119,17 @@ func open(game: String, court: StringName, suggested: String = "") -> void:
 	screen.friends_requested.connect(_net.friends.request_list)
 	screen.wait_game_requested.connect(_play_meanwhile)
 	_host.add_child(screen)
+	if local:
+		request(A.LOCAL, String(court))
+
+
+## Same-room opponents already have a replicated look for the campus view.
+func _member_look(display_name: String) -> String:
+	if _net.room != null:
+		for player: RemotePlayer in _net.room.players.get_children():
+			if player.display_name == display_name:
+				return player.avatar_json
+	return ""
 
 
 func _friends(data: Dictionary) -> void:
@@ -180,7 +193,7 @@ func _keep_tab(data: Dictionary) -> void:
 
 
 func _back() -> void:
-	if not screen.state.is_empty():
+	if not screen.state.is_empty() or screen.opening_local:
 		request(A.LEAVE)
 	_return()
 

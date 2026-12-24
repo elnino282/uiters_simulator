@@ -143,7 +143,9 @@ Nhà xe chỉ có tiếng môi trường. Môi trường chuyển ngay, nhạc c
 trong 2,5 giây. Sau một hoặc hai vòng nhạc nghỉ 20–40 giây; ngoài trời tiếng môi trường nhỏ hơn nhạc 6 dB, trong nhà 8 dB. Nhạc nhường cho piano và trận có nhạc riêng, giảm khi
 hội thoại, nhận thưởng và chơi minigame. Trên Web lần bấm ở logo mở âm thanh. Cách thử ở [PLAYTEST.md](PLAYTEST.md#nghe-thử-âm-thanh-campus).
 
-**Nhân vật.** Paperdoll `char_paperdoll_v04` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
+**Nhân vật.** Khi khám phá ngoài sân và trong nhà, có thể vừa chạy nhanh vừa nhảy. **Space** hoặc **↑** trên màn hình
+để nhảy, giữ **Shift** hoặc nút bàn tay để chạy nhanh. Thanh thể lực hiện dưới chân. Người cùng phòng thấy tốc độ
+di chuyển, chỉ máy mình thấy nhảy ([GDD](GDD.md) mục 5). Paperdoll `char_paperdoll_v04` (ô 24×32, 3 màu da, 6 kiểu tóc × 6 màu, kính, đi 6 khung, ngồi, giơ tay,
 nâng vật phẩm; hướng vẽ do chủ dự án chọn, cả bộ đã duyệt). Tủ đồ đổi được tóc, màu tóc và kính; vật phẩm lấy từ `ItemCatalog`. Trong minigame
 dùng athlete nhìn ngang 64×96 mặc đúng look người chơi (kính và mũ theo `head`). Bảo vệ, An và thầy Đông đã vẽ lại,
 có chân dung 48×48 trong hộp thoại. Các màn quanh minigame (S1–S8: tạo nhân vật, tủ đồ, phòng chờ, kết quả, HUD cầu
@@ -166,7 +168,8 @@ Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn
 
 **Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
 đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
-Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có giao hữu tại sân, mời bạn xuyên phòng,
+Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có phòng chờ hai ghế khi
+giao hữu tại sân, mời bạn xuyên phòng,
 xếp hạng, đấu lại và giữ chỗ khi mất mạng. Máy chủ lưu trận `football` và tính Elo riêng, kể cả khi hòa.
 Độ khó Vừa và Khó chưa đo lại bằng người thật.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
@@ -185,6 +188,9 @@ còn cần nghe thử trên loa và tai nghe. Bản Web đạt ngưỡng hiệu 
 xem trận. Đã chơi thử ngoại tuyến trên điện thoại Android thật (`uiters_debug.apk`), gồm cả chế độ luyện tập mới, nút `Xếp lại bàn` 44 px và thanh HUD `24 px`; trận 1v1 online đã chạy trọn ván bằng hai cửa sổ thật trên một máy (trễ 200 ms, tắt hẳn một cửa sổ rồi vào lại); còn thiếu chơi thử online trên hai máy thật. Chi tiết: [POOL.md](POOL.md).
 
 **Bóng bàn.** Bốn bàn 3D ở Tòa A tầng 2 có đấu máy ba mức (`pingpong_npc`) và online 1v1 (`pingpong`).
+Có thể bấm E từ các phía có lối đi quanh bàn, tương tự bàn bida.
+Hàng Chơi với người dùng bố cục của bida. **Đấu tại chỗ** mở phòng chờ hai ghế và **Mã, link, xếp hạng** mở trang
+tạo phòng, nhập mã và Elo.
 Máy chủ tính điểm, giữ ghế 30 giây mỗi lần rớt mạng (tối đa 60 giây cả trận) và đổi người giao khi đấu lại. Chi tiết ở [PINGPONG.md](PINGPONG.md).
 
 **Đấu online 1v1 (PD-115).** Cả năm môn có mã trận riêng, liên kết Web, mời bạn xuyên phòng, đấu lại và bảng Elo
@@ -305,7 +311,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 187 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
+`game/tests/suites.txt` có 191 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
 là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
 của mỗi PR. Các check Python đạt. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).

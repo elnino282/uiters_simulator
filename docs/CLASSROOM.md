@@ -104,7 +104,8 @@ Hàng dưới luôn ghi điểm của câu, số điểm còn lại nếu sai v�
 
 ## 5. Nhịp chơi
 
-Sau 1,8 giây mở màn, câu 1–5 có 10 giây mỗi câu, câu 6–10 có 15 giây, câu 11–15 có 20 giây.
+Sau 1,8 giây mở màn, người chơi có 10 giây mỗi câu để suy nghĩ và chốt đáp án ở câu 1–5,
+20 giây mỗi câu ở câu 6–10 và 30 giây mỗi câu ở câu 11–15.
 Sau khi chốt có 1 giây hồi hộp, 3,5 giây công bố kèm lời giải thích. Kết quả hiện trong 6,5 giây trước khi chuyển lượt. Ở đó người vừa chơi có nút **Chơi lại**: chưa ai chờ thì vào
 lượt mới ngay, có người chờ thì nút là **Đăng ký ghế nóng** và xếp sau họ.
 Khi mất kết nối giữa lượt, máy chủ giữ ghế tối đa 30 giây. Đồng hồ vẫn chạy.

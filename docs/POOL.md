@@ -10,7 +10,7 @@ code trong `game/art_source/`.
 
 ## 1. Chạy
 
-- **Trên campus:** lên Tòa A tầng 2, tới một trong bốn bàn bida ở sảnh trò chơi, bấm E ("Chơi bida"): màn vào trận
+- **Trên campus:** lên Tòa A tầng 2, đứng sát một trong bốn bàn bida ở sảnh trò chơi từ phía có lối đi rồi bấm **E** ("Chơi bida"). Màn vào trận
   (chọn mức, nhớ mức lần trước) → trận → kết quả (Đấu lại hoặc Rời bàn), như bóng đá và cầu lông. Cách chơi là một nút ở màn đó; ván đầu có câu nhắc ngắn trên bàn. Đấu 1v1 mở khi đang ở trong phòng
   online: màn vào trận → phòng chờ của bàn đó → trận → kết quả.
 - **3 cú mẫu:** lần đầu vào Luyện tập có ba cú xếp sẵn (thẳng, chéo, nhẹ tay), mỗi cú tối đa ba lần, rồi thành bàn tập tự do.
@@ -176,8 +176,8 @@ Bản server và bản Web phải dùng cùng `NetProtocol.VERSION` khi phát h�
   tỉ lệ 1×, cả khung là 496×264 px; thanh lực sát mép trái, bảng xoáy và các nút cảm ứng sát mép phải; hàng
   dưới có nút Xếp lại bàn (chỉ khi luyện tập), dòng thông báo và nút Dừng. Dòng thông báo chỉ hiện khi có việc: lỗi,
   chia nhóm, bi cái trong tay, đối thủ đang ngắm, mất kết nối, chờ bi dừng (luyện tập); không còn chú giải điều khiển.
-- Bi 12 px không đủ chỗ cho số: phân biệt bằng màu và dải sọc. Khay bi ở HUD cho thấy bi của mỗi nhóm (bi đã vào lỗ
-  mờ đi), cũng không có số.
+- Bi đường kính 12 px, không ghi số. Bi trơn có chấm trắng rộng khoảng 3 px khi nhìn thẳng, bi sọc có hai đầu trắng
+  và dải màu ở giữa. Bi 8 màu đen có chấm trắng lớn hơn trên bàn. Khay bi hiển thị từng nhóm và làm mờ bi đã vào lỗ.
 - Khi có tai thỏ hoặc thanh hệ thống, các nút dời vào trong và bàn giữ nguyên kích thước. Nếu vùng an toàn
   rộng dưới 588 px, thanh lực chuyển sang phải, dưới bảng xoáy và trên hai nút chỉnh hướng.
 - Phản hồi: bi trượt mượt giữa các tick, bóng đổ và ánh đèn trên bi, chấm trên bi xoay theo khi bi lăn, gậy kéo lùi theo

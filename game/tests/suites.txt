@@ -50,6 +50,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/gameplay_loop_test.gd | Gameplay
 suite | 3 | --fixed-fps 60 --script res://tests/level_swap_test.gd | Level swap (G5)
 suite | 2 | --fixed-fps 60 --script res://tests/orientation_quest_test.gd | First quest (G5; places closed until the student card)
 suite | 2 | --fixed-fps 60 --script res://tests/first_play_offer_test.gd | First play offer after the card and the polo (billiards, table tennis, later) and Đi nhanh (QuickTravel)
+suite | 3 | --fixed-fps 60 --script res://tests/minigame_approach_test.gd | Minigame approaches around the piano, court signs and classroom seats
 suite | 2 | --fixed-fps 60 --script res://tests/guide_route_test.gd | First quest arrow route: a bot follows the arrow from the gate A guard, and from side approaches, to Tòa A (MAP-01)
 suite | 4 | --fixed-fps 60 --script res://tests/progress_test.gd | Server progress (G5; quest events only where they happen, SEC-M4)
 suite | 4 | --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd | Thẻ SV & Tủ đồ (G5b; StudentCard page, slots, grid, save on close, G12c/G12d)
@@ -181,6 +182,7 @@ suite | 2 | --fixed-fps 60 --script res://tests/parking_area_test.gd | Motorbike
 suite | 1 | --fixed-fps 60 --script res://tests/sports_ground_test.gd | Sports ground overlays (main scene)
 suite | 2 | --fixed-fps 60 --script res://tests/gate_b_test.gd | Gate B art set (main scene)
 suite | 1 | --fixed-fps 60 --script res://tests/player_day2_test.gd | Player regression
+suite | 2 | --fixed-fps 60 --script res://tests/campus_movement_test.gd | Campus jump and sprint, stamina, controls and collision
 suite | 2 | --fixed-fps 60 --script res://tests/foot_box_sort_test.gd | Player foot box and Y-sort (GF-08: drawn in front of the props, desks and chairs it walks up to)
 suite | 1 | --fixed-fps 60 --script res://tests/fence_row_test.gd | Fence row regression
 suite | 7 | --fixed-fps 60 --script res://tests/campus_2d_prototype_test.gd | Campus 2D prototype (Phase 02)

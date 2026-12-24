@@ -225,9 +225,7 @@ func _open_lobby(local: bool) -> void:
 	if not is_instance_valid(_wire) or lobbies == null or not _net.is_online():
 		return
 	close()
-	lobbies.open(NetMatchLobby.FOOTBALL, court_id)
-	if local and lobbies.screen != null and lobbies.screen.state.is_empty():
-		lobbies.request(NetMatchLobby.Action.LOCAL, String(court_id))
+	lobbies.open(NetMatchLobby.FOOTBALL, court_id, "", local)
 
 
 func _on_room_joined(_code: String) -> void:

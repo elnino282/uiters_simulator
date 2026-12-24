@@ -112,7 +112,7 @@ func _open(game: String, court: StringName, flow: Variant) -> void:
 	if game == NetMatchLobby.BASKETBALL:
 		flow.versus.open(court)
 	var menu := flow.screen as VersusModeMenu
-	(menu.get_node("%Friend1v1" if game == NetMatchLobby.PP else "%Matches") as Button).pressed.emit()
+	(menu.get_node("%Matches") as Button).pressed.emit()
 	check(controller.screen != null and controller.screen.game == game, "Shared entry " + game)
 	var center := controller.screen._center
 	MobilePlatform.apply_full_rect_safe_area(center, {"top": 12, "bottom": 8, "left": 20, "right": 10})

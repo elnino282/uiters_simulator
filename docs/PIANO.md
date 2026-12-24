@@ -199,7 +199,7 @@ thôi nghe ngay (`NetClient.level_changed`); quay vào thì server gửi lại p
 1. Chạy server dev và hai cửa sổ game theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 1–2; đăng nhập hai tên khác nhau, cùng
    vào phòng UIT.
 2. Cả hai đi vào tòa A (cửa giữa mặt trước). Hai người phải **thấy nhau** trong sảnh.
-3. Người 1 tới cây đàn ở góc hộp gỗ A116/A118, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm Esc rồi "Hiệu chỉnh độ trễ".
+3. Người 1 đứng sát trước hoặc bên cạnh cây đàn ở góc hộp gỗ A116/A118, bấm E, chọn "Ode an die Freude", Dễ, Enter. Lần đầu nên bấm Esc rồi "Hiệu chỉnh độ trễ".
 4. Người 2 đứng trong sảnh: nghe tiếng đàn, thấy người 1 ngồi và có nốt nhạc trên đầu.
 5. Hết bài: hợp âm cuối ngân, nhân vật cúi chào (người 2 thấy thẻ Vỗ tay ngay lúc này), rồi màn kết quả đếm hạng và điểm, có BXH; đạt A thì có thông báo nhận Tai nghe, vào Tủ đồ (I) đội thử.
 6. Bản Web: xuất theo [NETWORK_DEV.md](NETWORK_DEV.md) mục 3, mở trang, bấm vào game trước (trình duyệt chặn âm thanh tới khi có thao tác).

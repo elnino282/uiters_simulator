@@ -144,15 +144,41 @@ Từ audit 24/11, người chơi điều khiển bằng script đơn giản, ch�
 
 Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 
+## Chơi thử nhảy và chạy nhanh
+
+1. Ra chỗ trống ngoài sân. Bấm **Space** một lần, rồi giữ. Nhân vật nhảy một lần rồi nhảy liên tiếp khi giữ.
+   Bóng nằm ở chân, khung nhìn không nảy. Vừa nhảy vừa đi chéo vào tường để kiểm tra vẫn bị chặn.
+2. Giữ **Shift** và một hướng đi. Bấm **Space** rồi đổi hướng giữa cú nhảy. Chạy khoảng 4 giây cho cạn sức,
+   giữ nguyên để thấy nhân vật đi bộ, thanh cam hồi đầy rồi tự chạy tiếp. Thả **Shift** để đi bộ, chờ thanh ẩn.
+3. Bật Cảm ứng trong Cài đặt. Kéo cần gạt, giữ nút bàn tay và chạm **↑** bằng ngón thứ ba. Thử giữ **↑**.
+   Chạy ngang cửa rồi thả nút bàn tay, cửa phải vẫn đóng. Quay lại, chạm nhanh để vào. Thử lại trong nhà.
+4. Mở menu giữa lúc chạy, thả tay rồi đóng menu. Nhân vật đứng yên. Thử gõ dấu cách trong chat và dùng phím
+   nhảy của minigame, sau đó quay lại sân. Nhân vật không tự chạy hay nhảy.
+5. Nếu có hai máy cùng phòng, cho một người vừa chạy vừa nhảy. Máy kia thấy người đó chạy theo mặt đất.
+
+## Chơi thử vào minigame từ các phía
+
+1. Đến Tòa A tầng 2. Đứng sát cạnh trên, dưới, trái và phải của bàn bóng bàn. Mỗi lần thấy **Chơi bóng bàn**, bấm **E**
+   hoặc chạm nút bàn tay để mở đúng bàn, rồi thoát. Thử lại với bàn bida, lưu ý dải sàn hẹp sát tường.
+2. Lùi vài bước cho tới khi lời nhắc biến mất. Bấm **E** để kiểm tra bàn chỉ mở khi đứng gần.
+3. Ở tầng 1, thử đứng trước và hai bên piano. Ngoài sân, thử tiếp cận biển bóng rổ, bóng đá và cầu lông từ các phía
+   đi được. Trong lớp CLC, thử tới ghế từ lối đi trước và sau.
+
 ## Chơi thử cửa Tòa C phía Tòa E
 
 1. Đi sát tường Tòa C ở đoạn sân lát đá giữa Tòa C và Tòa E. Khi thấy **Vào Tòa C**, nhấn **E** hoặc chạm **Vào**.
 2. Nhân vật đứng ở tầng 1 giữa cửa và thang B. Đi lên thấy **Lên tầng 2**, đi xuống thấy **Ra ngoài**.
-3. Kiểm tra nút Tương tác và Chat (khi ở trong phòng) đã dịch sang trái, để lộ cửa và nhân vật. Đi về phía
+3. Kiểm tra nút Tương tác, Nhảy và Chat (khi ở trong phòng) đã dịch sang trái, để lộ cửa và nhân vật. Đi về phía
    hành lang để kiểm tra các nút trở về góc phải. Thử lại với thanh phím tắt khi tắt điều khiển cảm ứng.
 4. Quay về cửa, chạm **Ra** hoặc nhấn **E**. Nhân vật trở lại sân phía Tòa E và có thể đi tiếp.
+5. Tìm cột đèn cạnh góc tường chéo gần các ô xanh. Từ phía bãi cỏ, đi sát tường rồi nhảy ở cạnh cột đèn.
+   Tường không che đầu hay thân nhân vật. Đi vòng lên sân lát đá, đứng sát mặt kia để kiểm tra tường che đúng
+   phần chân. Thử đi thẳng vào tường từ cả hai bên để kiểm tra va chạm.
 
 ## Chơi thử lối vào Tòa A và chỗ ngồi
+
+Ở cửa chính Tòa A, đi từ sân lát gạch lên cho đến khi nhân vật chạm mặt tiền. Kiểm tra nhân vật hiện rõ khi đứng
+và khi nhảy sát cửa, lời nhắc **Vào tòa A** nằm phía trên. Bấm **E** hoặc chạm lời nhắc để vào sảnh.
 
 1. Từ đường phía nam, đi theo lối chéo lên Tòa A rồi quay lại. Quan sát ở cả hai chiều xem có tán cây nào che
    ghế, biển hay nhân vật. Thử hai đầu của năm ghế trước sảnh và ba ghế dọc lối đi.
@@ -312,7 +338,9 @@ Thử từng môn với hai người ở khác phòng campus, sau đó quay về
 5. Vào cùng phòng và cùng sân hoặc bàn. Cả hai chọn **Xếp hạng**, riêng bóng rổ chọn **Đấu tại sân**.
    Hai tài khoản mới có 1.200 Elo sẽ thành 1.216 và 1.184 sau trận có thắng thua. Kiểm tra hạng ở **BXH Elo** và xác nhận
    các môn khác giữ nguyên điểm. Đấu lại để kiểm tra mức thay đổi giảm. Thử thêm một trận có người rời sớm.
-6. Riêng [bóng đá](HEAD_FOOTBALL.md), thử cả **Đấu tại chỗ**. Kiểm tra **BẠN** ở đúng hai phía, dùng Siêu sút trên
+6. Riêng [bóng đá](HEAD_FOOTBALL.md), thử cả **Đấu tại chỗ**. Kiểm tra phòng chờ hiện hai ghế, **Bắt đầu** bị khóa
+   cho tới khi cả hai **Sẵn sàng**. Thử chơi với máy rồi quay lại khi còn ghế trống. Trong trận, kiểm tra **BẠN** ở đúng
+   hai phía, dùng Siêu sút trên
    điện thoại rồi nối lại. Đồng hồ phải đợi 2 giây, lượt Siêu sút đã dùng vẫn hết. Thử một trận xếp hạng hòa
    giữa hai tài khoản bằng điểm. Cả hai phải thấy **Hòa!** và giữ nguyên Elo.
 7. Trên điện thoại, kiểm tra nhập mã, chép liên kết, cuộn danh sách bạn, nút Quay lại, bảng điểm và vùng khuyết.
@@ -349,8 +377,11 @@ chọn mức → Đã hiểu, vào trận.
 
 ### Bóng bàn với bạn bè
 
+Trước khi thử mã, cho hai người cùng phòng campus đến đúng bàn và chọn **Đấu tại chỗ**. Người vào trước thấy một
+ghế trống và nút **Bắt đầu** bị khóa. Khi cả hai bấm **Sẵn sàng**, chủ trận có thể bắt đầu trận giao hữu.
+
 1. Đăng nhập hai tài khoản trên hai cửa sổ cùng phiên bản. Thử một lượt cùng phòng, một lượt khác phòng campus.
-   Ghi nhớ vị trí mỗi bên. Tài khoản A bấm **E → Bạn bè 1v1 → Tạo phòng → Chép mã** ở bàn.
+   Ghi nhớ vị trí mỗi bên. Tài khoản A bấm **E → Mã, link, xếp hạng → Tạo phòng → Chép mã** ở bàn.
 2. B chọn **Menu → Bạn bè → Nhập mã trận**. Thử một mã sai, mã cũ sau khi A đổi mã, rồi mã đúng.
    Thử thêm một lần nhập từ bàn. Chỉ một khách vào được. A bấm **Mời ra**, kiểm tra mã cũ hết hiệu lực.
 3. Khi hai tài khoản là bạn, A bấm **Mời** cạnh tên B. B để thẻ thu lại sau 15 giây rồi mở Bạn bè để đồng ý trong

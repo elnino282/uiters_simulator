@@ -45,6 +45,7 @@ var play_spots := PlaySpots.new()
 var touch_enabled: bool = false
 ## The bound level's nodes (LevelFacade); optional ones stay null in levels without them.
 var player: Player
+var _stamina := Player.Stamina.new()
 var detector: InteractionDetector
 var locations: CampusLocations
 var gate: GateCheckpoint
@@ -92,6 +93,8 @@ func bind_level(level: LevelFacade, away_map: CampusPixelMap = null) -> void:
 	_unbind_level()
 	_level = level
 	player = level.player
+	if player != null:
+		player.stamina = _stamina
 	detector = level.detector
 	locations = level.locations
 	gate = level.gate

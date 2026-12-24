@@ -4,6 +4,12 @@
 [ext_resource type="Script" path="res://scripts/ui/touch/virtual_stick.gd" id="2_stick"]
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_action_button.gd" id="3_btn"]
 [ext_resource type="Texture2D" path="res://assets/ui/touch/campus_touch_buttons_v01.png" id="4_atlas"]
+[ext_resource type="Texture2D" path="res://assets/ui/basketball/versus_touch_buttons_v02.png" id="5_shared"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jump"]
+atlas = ExtResource("5_shared")
+region = Rect2(96, 0, 48, 48)
+filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_menu"]
 atlas = ExtResource("4_atlas")
@@ -76,7 +82,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -128.0
-offset_top = -72.0
+offset_top = -126.0
 offset_right = -8.0
 offset_bottom = -8.0
 grow_horizontal = 0
@@ -85,9 +91,9 @@ mouse_filter = 2
 
 [node name="ChatBtn" type="Control" parent="RightButtons"]
 unique_name_in_owner = true
-offset_top = 14.0
+offset_top = 68.0
 offset_right = 50.0
-offset_bottom = 64.0
+offset_bottom = 118.0
 script = ExtResource("3_btn")
 action = &"chat_open"
 label_text = "Chat"
@@ -107,13 +113,25 @@ action = &"pause"
 label_text = "Menu"
 skin_texture = SubResource("AtlasTexture_menu")
 
+[node name="JumpBtn" type="Control" parent="RightButtons"]
+unique_name_in_owner = true
+offset_left = 64.0
+offset_right = 112.0
+offset_bottom = 48.0
+script = ExtResource("3_btn")
+action = &"campus_jump"
+label_text = "Nhảy"
+skin_texture = SubResource("AtlasTexture_jump")
+
 [node name="InteractBtn" type="Control" parent="RightButtons"]
 unique_name_in_owner = true
 offset_left = 56.0
+offset_top = 54.0
 offset_right = 120.0
-offset_bottom = 64.0
+offset_bottom = 118.0
 script = ExtResource("3_btn")
 action = &"interact"
+hold_action = &"campus_sprint"
 label_text = "Tương tác"
 skin_texture = SubResource("AtlasTexture_interact")
 skin_caption_size = 11
