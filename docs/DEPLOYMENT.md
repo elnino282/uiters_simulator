@@ -105,8 +105,9 @@ are not verified ([PIANO.md](PIANO.md) §3). `deploy.sh` calls it before uploadi
 (`.github/workflows/build.yml`) runs the same script for every `v*` tag (or by hand from the Actions tab) and keeps the result as the artifact
 `uiters-<version>` for 3 days; it downloads the Godot editor and export templates and checks their SHA-512 on every run
 (no `actions/cache`, so no cache entry can stand in for them). On a pull request CI (`godot-tests`) exports both packs, so an export problem shows up before the merge.
-CI's `web-export` job (`.github/workflows/ci.yml`) runs `deploy/build.sh` too, after every test passed: on each push to
-`main`, and on a pull request that can change the build. It keeps the result as the artifact `release` for 3 days,
+CI's `web-export` job (`.github/workflows/ci.yml`) runs `deploy/build.sh` too, beside the tests: on each push to
+`main`, and on a pull request that can change the build. It keeps the result as the artifact `release` for 3 days (it
+may exist for a commit whose tests failed: only the `ci` check says that a commit passed),
 without `.br` files (`UITERS_NO_BROTLI=1`: CI's builds are never deployed). `deploy/build.sh` runs brotli on each file in
 its own process, then `deploy/web_size.py`: it writes the compressed sizes into `index.html` for the loading screen and
 stops a release whose first load is over `BUDGET` (§6; CI's builds are held to the gzip number). Deploying is still `deploy/deploy.sh` from the Mac.
@@ -244,26 +245,30 @@ own error page. A running Web build with only the game server down uses the exis
   gzip 10.1 MB for clients without brotli); a repeat request answers 304.
 - Browser (Chromium, through the SSH tunnel): title screen without console errors, client connects through `/ws`,
   login screen shows Google's button only (no dev field: release server).
-- **First load** (`deploy/build.sh` on 2026-12-22; `deploy/web_size.py` prints it for every release):
+- **First load** (`deploy/build.sh` on 2026-12-25; `deploy/web_size.py` prints it for every release):
 
   | File | Unpacked | brotli | gzip |
   |---|---|---|---|
   | `.wasm` (Godot's own template) | 39.5 MB | 6.90 MB | 10.05 MB |
-  | `.pck` | 19.6 MB | 8.53 MB | 10.42 MB |
+  | `.pck` | 17.6 MB | 7.87 MB | 9.45 MB |
   | `.js` | 0.3 MB | 0.06 MB | 0.07 MB |
-  | Together | 59.4 MB | **15.49 MB** | **20.54 MB** |
-  | Budget | | 16.00 MB | 21.05 MB |
+  | Together | 57.4 MB | **14.83 MB** | **19.57 MB** |
+  | Budget | | 15.35 MB | 20.10 MB |
   | `.campus_audio.pck`, fetched while the game runs (PD-121) | 7.4 MB | sent as it is | sent as it is |
 
   Ogg music does not shrink on the way: 7.1 MB of it is in the second pack, and the opening song is 2.7 MB of the first.
   The product target of 12 MB is not met yet: PD-121 names what can move next. The Web presets
   export scripts as plain tokens (`script_export_mode=1`): compressed one by one (mode 2) they cost 0.9 MB more after brotli.
+  Textures are lossless WebP at quality 100, method 3 (`textures/webp_compression/*` in `project.godot`; the pixels do not change, and
+  method 6 would add about 95 s of CPU to a clean import). Godot
+  does not re-import when these settings change: a machine whose `game/.godot/imported` is older than the settings ships about
+  0.15 MB more until that folder is deleted once (the editor closed) and `godot --headless --path game --import` has run.
 - Manual rollback and roll-forward; a deliberately broken release was rolled back automatically.
 - Backup is a consistent SQLite copy (`PRAGMA integrity_check` = ok); restore round-trip worked.
 - Cockpit, Portainer (local and tailnet), SSH and Tailscale answered after every deploy; port 8080 is closed on the LAN.
 
 Public access through the tunnel works (`/VERSION` answers on the public hostname). Not checked yet: Google sign-in,
-rooms and chat between two tabs on the public site (needs a UIT test account), frame rate on a visible browser window.
+rooms and chat between two tabs on the public site, frame rate on a visible browser window.
 
 ## 7. Known limits
 

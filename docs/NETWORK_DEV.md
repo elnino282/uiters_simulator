@@ -246,7 +246,8 @@ shell against a real server. `progress_test.gd` covers the first quest's progres
 replayed events, the lanyard and polo seen by another client, `away`, and logging in again. `social_privacy_test.gd`
 covers privacy and blocking between three players, and the two-player demo of `PLAYTEST.md`. `net_abuse_test.gd`
 covers the limits against abusive clients and `net_anti_cheat_test.gd` the movement budget, first positions, piano
-notes and NPC match checks.
+notes and NPC match checks. `fuzz_server_test.gd` sends the server valid, altered and nonsense requests in any order, from
+fixed seeds (`-- --rounds 200 --seed 7` runs others): no script error, and nothing left of a peer that is gone.
 
 ## 4. Google sign-in on the Web build
 
@@ -389,7 +390,7 @@ minute, let the guest open the link, and come back.
 
 Web links use `#match=CODE` and omit query parameters. A page opened with one skips the room screen: it enters the
 shared room and the client takes the seat as soon as the player is free; a refusal leaves the code page open with the
-code filled in, and a table that is gone shows "Phòng … của … đã đóng". `#room=CODE` opens the game in that private room. The parser also accepts `#pingpong=CODE`.
+code filled in, and a table that is gone shows "Phòng … của … đã đóng". `#room=CODE` opens the game in that private room.
 Use a hosted build with the same backend on both devices. A development-only `?server=` override is not
 forwarded. Rotate the code to invalidate shared links. Cancelling an invitation only revokes its acceptance.
 

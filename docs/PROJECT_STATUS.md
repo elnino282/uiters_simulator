@@ -35,11 +35,6 @@ chặn ở tab Bạn bè) hoặc Báo cáo (Quấy rối, Thô tục, Spam; serv
 phòng, nguyên văn trước khi lọc từ cấm; báo cáo cùng một người trong 10 phút gộp một dòng, mỗi người tối đa 10 báo cáo chưa xử lý).
 Tab Bạn bè có Báo cáo cho bạn bè và người đã chặn: báo cáo kèm 30 tin nhắn riêng gần nhất giữa hai người (server chỉ giữ
 trong bộ nhớ, một giờ sau tin cuối; PD-110). Báo cáo đã xử lý tự xóa sau 180 ngày. Chủ dự án xem báo cáo và khóa chat, khóa tài khoản (người đang online bị ngắt trong vòng 60 giây) hoặc xóa điểm xếp hạng trên trang quản trị hoặc bằng `deploy/ctl.sh mod`.
-
-**Trang quản trị (PD-125).** Trang web riêng cho chủ dự án (`game/web/admin`), API nằm trong server game: tổng quan, báo cáo,
-người chơi (khóa chat, khóa tài khoản ngắt ngay, đăng xuất, đặt lại tên, xóa điểm), câu hỏi Ghế nóng (nháp, kiểm tra, xuất bản có
-hiệu lực từ lượt kế tiếp, quay lại bản cũ), thử thách ngày (bật tắt, mục tiêu, điểm thưởng, áp dụng từ 0 giờ hôm sau), số người ở từng bước
-nhiệm vụ đầu, nhật ký 180 ngày. Đăng nhập Google theo danh sách, đứng sau Cloudflare Access. Chưa bật trên site thật.
 Rủ gặp (PD-085, PD-098): trên thẻ người chơi (hoặc nút Rủ chơi của một người bạn cùng phòng trong tab Bạn bè) chọn "Chỗ
 mình", Bóng rổ, Bóng đá, Cầu lông, Piano hoặc Lớp học. Lời rủ chờ 2 phút, giữ trong phiên: người được rủ đang đi lại thì
 thấy thẻ mời 15 giây, sau đó (hoặc khi đang bận) nó nằm ở "Lời mời đang chờ" trong tab Bạn bè, kèm chấm đỏ; nhiều lời rủ
@@ -65,6 +60,11 @@ ngoại tuyến). Trên Web, tab bị ẩn quá 60 giây thì tự ngắt kết 
 Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặt phía trên, không có Đăng xuất, Đổi phòng, Xóa tài khoản;
 đóng là về đúng màn đó). Chi tiết:
 [NETWORK_DEV.md](NETWORK_DEV.md).
+
+**Trang quản trị (PD-125).** Trang web riêng cho chủ dự án (`game/web/admin`), API nằm trong server game: tổng quan, báo cáo,
+người chơi (khóa chat, khóa tài khoản ngắt ngay, đăng xuất, đặt lại tên, xóa điểm), câu hỏi Ghế nóng (nháp, kiểm tra, xuất bản có
+hiệu lực từ lượt kế tiếp, quay lại bản cũ), thử thách ngày (bật tắt, mục tiêu, điểm thưởng, áp dụng từ 0 giờ hôm sau), số người ở từng bước
+nhiệm vụ đầu, nhật ký 180 ngày. Đăng nhập Google theo danh sách, đứng sau Cloudflare Access. Chưa bật trên site thật.
 
 **App Android.** Khẩu hiệu phát mỗi khi khởi động app từ đầu. App Android thuần dùng `MobilePlatform` (PD-009). Nút và cử chỉ Back đi
 đúng từng màn mà không thoát nhầm, giao diện chừa lề khoét màn hình và bàn phím ảo, vùng chạm tối thiểu 44×44 trên các
@@ -104,7 +104,7 @@ cầu lông phía tây (mỗi bãi một sân); mỗi sân có biển tên ở m
 giờ Việt Nam, buổi và % khám phá (10 nơi); trong nhà, dưới giờ có thêm dòng tên tòa và tầng (vd. "Tòa C tầng 2", lấy
 từ `display_name` của level) để hẹn bạn đúng tầng. Tòa nhà mở ô cắt khi che người chơi (PD-073). Sân cờ có cột cờ, chữ UIT và biển chào v02.
 
-Các bãi cỏ bốn phía có hàng cây viền cách nhau khoảng 64 px và vùng chặn liên tục. Cây bên trong mọc thành cụm so le.
+Các bãi cỏ bốn phía có hàng cây viền cách nhau khoảng 64 px; người chơi đi qua bãi cỏ được, chỉ gốc cây, đồ vật và mép bản đồ chặn lại. Cây bên trong mọc thành cụm so le.
 Hai hàng cây dọc lối vào Tòa A thẳng hàng, chừa khoảng trống quanh ghế. Xem [hướng dẫn chơi thử](LANDSCAPE_PLAYTEST.md).
 
 Lần đầu qua cổng A có cảnh ngắn khoảng 6 giây: cổng mở, máy quay lướt lên Sân cờ, tên trường và nhạc vào cùng lúc, bấm là bỏ qua; các lần
@@ -250,12 +250,12 @@ trừ A01 và A03 (thiếu art) và A41 (hiệp 3 đã bỏ). Phạm vi đã ki�
 Trên máy tính và điện thoại, game phóng theo bội số nguyên. Khi đi ngoài khuôn viên, khung nhìn mở rộng và HUD bám theo mép. Trong nhà, menu và minigame giữ khung 640×360 ở giữa (PD-069). Chưa thử thay đổi này trên điện thoại thật.
 
 **CI/CD.** `game/tests/suites.txt` liệt kê mọi check Godot; `tools/run_godot_suites.py` chạy chúng ở máy và trên CI.
-CI chạy trên GitHub Actions (`ci.yml`, đã thay CircleCI): job `lint` chạy trước, `python-tests`, `godot-tests` chia 3
-nhóm song song, rồi `web-export` dựng bản phát hành giữ 3 ngày; job `ci` tổng hợp và là check bắt buộc để merge vào
+CI chạy trên GitHub Actions (`ci.yml`, đã thay CircleCI): job `lint` chạy trước, rồi `python-tests`, `godot-tests` chia 4
+nhóm và `web-export` (dựng bản phát hành giữ 3 ngày) chạy song song; job `ci` tổng hợp và là check bắt buộc để merge vào
 `main`; PR chỉ sửa tài liệu bỏ qua phần Godot. `deploy/deploy.sh` chỉ deploy commit có check `ci` xanh (hoặc đã qua
-`tools/ci_local.sh`). `tools/ci_local.sh` chạy các check đó trên Mac của owner; `validate.yml` và `assets.yml` của GitHub chỉ chạy tay. `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy).
+`tools/ci_local.sh`). `tools/ci_local.sh` chạy các check đó trên Mac của owner; `ci.yml` cũng chạy tay được (job tổng hợp khi đó tên `ci (manual)`, không tính là đạt). `build.yml` dựng bản phát hành khi có tag `v*` (giữ artifact 3 ngày, không deploy).
 
-**Tải bản Web.** Lần tải đầu là 15,5 MB (brotli), có ngưỡng chặn trong `deploy/web_size.py`; trang tải hiện đúng phần trăm và số MB.
+**Tải bản Web.** Lần tải đầu là 14,8 MB (brotli), có ngưỡng chặn trong `deploy/web_size.py`; trang tải hiện đúng phần trăm và số MB.
 Nhạc, âm nền và tiếng bước chân trong trường (7,4 MB) tải sau, lúc game đã mở, nên vài giây đầu có thể im tiếng (PD-121). Mục tiêu
 12 MB chưa đạt: còn nhạc màn mở đầu và âm thanh minigame có thể tách tiếp.
 
@@ -311,13 +311,15 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 192 check Godot. Lần chạy đủ gần nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web)
-là khi có 149 check, đã gồm bida: đạt; suite âm thanh bida thêm sau đó đã chạy riêng và đạt, và trên Windows các suite chạm, shell, chat, kết nối, lớp học, cầu lông, bóng rổ và bida đạt sau đợt chỉnh giao diện điện thoại. Cả danh sách chạy trên CI
-của mỗi PR. Các check Python đạt. Chạy ở máy:
+`game/tests/suites.txt` có 194 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
+nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web) đạt cả 194; các check Python và test công cụ Discord đạt. Cả
+danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
 
 ## Lỗi đã biết
 
+- Trận bóng rổ online mà cả hai người đứng yên hòa 0–0 thì vào hiệp phụ mãi và giữ sân; giới hạn thời gian là câu hỏi
+  mở trong [GDD.md](GDD.md) §8.
 - `python tools/art/render_phase03_art.py --check` render lại và ghi đè file đã xuất (tileset `.tres`, palette,
   `docs/art/manifests/*`, `docs/art/ASSET_MANIFEST.json`) trước khi so. Đừng chạy khi cây làm việc còn thay đổi chưa commit.
 - Godot vẫn thoát 0 sau lỗi script trong hàm `await` (xem `TESTING_STRATEGY.md`); `run_godot_suites.py` bắt dòng
@@ -343,11 +345,11 @@ của mỗi PR. Các check Python đạt. Chạy ở máy:
 | Ai cũng tạo được nhiều tài khoản Google nên khóa tài khoản dễ bị lách | Chặn và báo cáo trong game; theo dõi mục Báo cáo của trang quản trị hoặc `deploy/ctl.sh mod reports` |
 | Độ trễ và băng thông với 20 người một phòng trên Web chưa đo | Đo trong một buổi chơi thử trên site public |
 | `godot-sqlite` là plugin GDExtension (v4.9, binary trong repo, khoảng 13 MB) | Đã chạy trên Godot 4.7.2 (macOS, test headless, thư viện Linux trên CI); không đưa vào bản Web |
-| `NetServer` dài khoảng 1.070 dòng (phần quản lý trận đã tách sang `ServerMatchHub`; giới hạn và vị trí giữ lại khi rớt mạng thêm vào đợt sửa bảo mật) | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
+| `NetServer` dài khoảng 1.200 dòng (phần quản lý trận đã tách sang `ServerMatchHub`; giới hạn và vị trí giữ lại khi rớt mạng thêm vào đợt sửa bảo mật) | Tách phần join hoặc từng nhóm handler ra helper trước khi thêm tính năng server |
 | Ba registry trận online (`ServerMatches`, `ServerBadmintonMatches`, `ServerPoolMatches`) cùng một khuôn | Gộp lớp cơ sở chung trong một PR riêng (PD-103) |
 | Kết quả bida giữa trình duyệt (WASM) và server Linux chưa được so; client luôn theo snapshot của server nên lệch chỉ là bi giật nhẹ | Đã có cách đo (hash 100 cú phá, log số lần sửa mỗi cú; [NETWORK_DEV.md](NETWORK_DEV.md) mục 5c): còn lấy hash trên Linux và Web để so |
 | `GameShell` đã tách `OnlineScreensWiring`, `WardrobeWiring`, `ShellHudWiring` và `MinigamesWiring` | Tiếp tục tách phần vòng đời phòng / đổi level nếu shell phình thêm khi bổ sung tính năng |
-| `GameplayRoot` dài 300 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
+| `GameplayRoot` dài khoảng 350 dòng (giới hạn PD-002 khoảng 150) | Tách phần gắn level ra `*_wiring.gd` trước khi thêm nữa |
 | Server chỉ kiểm sự kiện nhiệm vụ xảy ra gần mục tiêu (`ServerProgress.SPOTS`), không kiểm được cuộc trò chuyện có thật | Chấp nhận cho nhiệm vụ đầu. Điểm minigame vẫn do client báo; server chỉ kiểm giới hạn (PD-047): Ném bóng do server tự tính lại từ từng cú ném (PD-108; bot ngắm chuẩn đúng nhịp vẫn có thể); piano theo các nốt client đã gửi qua relay, đúng nhịp đồng hồ server |
 | Hiệu năng Web trên máy yếu và điện thoại: khởi động chặn luồng chính khoảng 1,2 s trên máy bàn và 4,8 s trên điện thoại giả lập; khoảng 12.000 node campus, 4.349 node ẩn | Đã làm (PERF-06): index SQLite theo người chơi, cache dài cho file phát hành, Paperdoll không ghi lại frame khi đứng yên, bản đồ M dựng sẵn (gói client bỏ JSON 4,7 MB), campus ẩn dưới màn đăng nhập. Các hướng còn lại chờ chủ dự án chọn (mục 12 bên dưới) |
 | Vị trí đặt trên bản đồ bị hiểu là thông tin thật về campus | Cờ provisional trong dữ liệu và `CAMPUS_REFERENCE.md` |

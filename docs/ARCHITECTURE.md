@@ -48,11 +48,14 @@ below as PD-xxx) and their reasoning in [DESIGN_RATIONALE.md](DESIGN_RATIONALE.m
   `import_etc2_astc`, and `uiters/network/server_url.android_hosted` override), and `Android Hosted` (Gradle, feature
   `android_hosted`, with the sign-in plugin and the engine library compressed; `android/build.sh` builds it and
   `android/publish.sh` publishes a release build as a GitHub Release). Both Android presets carry the app's
-  `version/code` and `version/name`. Web and Android presets exclude
-  `tests/`, `scenes/tests/`, `addons/godot-sqlite/`, the competitive classroom question bank (with its answers) and the server-only
-  scripts no client script needs (`server_main.tscn`, `NetServer`, `ModerationCli`, `HttpCallbackServer` and seventeen
-  `server_*.gd`; SEC-M5). `ServerScores`, `ServerMatches`, `AccountStore` and what they load stay, because client
-  scripts read their enums and constants; `tests/test_export_presets.py` checks the list. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
+  `version/code` and `version/name`. Every preset excludes
+  `tests/`, `scenes/tests/`, the offline campus builders with their inputs and the two review scenes (§4), and superseded art
+  (the files stay in the repo); only `Head Football Playtest`, which no release ships, keeps the layout JSON (`data/campus_3d/*.json`). Web and Android presets also exclude
+  `addons/godot-sqlite/`, the competitive classroom question bank (with its answers) and the server-only
+  scripts no client script needs (`server_main.tscn`, `NetServer`, `ModerationCli`, `HttpCallbackServer`, `AdminHttpServer`,
+  `AdminRules`, `DeletedAccounts`, `NetMovementRules`, `PoolServerMatch` and the 21 `server_*.gd` the test lists; SEC-M5).
+  `Linux Server` also leaves out the campus's music and ambience (`assets/audio/campus/`). `ServerScores`, `ServerMatches`, `AccountStore` and what they load stay, because client
+  scripts read their enums and constants; `tests/test_export_presets.py` checks the lists and that no shipped file needs a left-out one. `deploy/build.sh` exports `Web Hosted` and `Linux Server`;
   the stack (`deploy/compose.yaml`, `deploy/Caddyfile`), manual deploy, the Android USB debug APK build and the
   release of the APK are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -527,7 +530,8 @@ names are 1–24 characters of `[a-z0-9_]`), `BadmintonScoreGame` (`badminton_np
 connection ends it waits `RESUME_SECONDS` (60 s) for the same account to log in again (`ServerScores.resume`), and a
 summary sent later finds none (`NO_ROUND`, "mất kết nối giữa lượt"). On the client `MinigamesWiring` pauses the screen
 on show when the connection is lost, as leaving the window does (NET-06). A board also names the friend just ahead of the
-player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`). A peer's
+player's best (`rival`, `AccountStore.friend_ahead`); the Ném bóng and piano boards show it (`BoardRival`, which also builds
+their lines and those of the versus result). A peer's
 board requests pass a `RateLimit` bucket (three at once, then one a second); one over the limit runs no query and is
 answered with the last board sent to the peer for that game, variant and place, or an empty board
 (`ServerScores.empty_board`), so a screen waiting for its board (the classroom's Sổ điểm) always gets one. Accepted rounds may grant items through
@@ -598,8 +602,8 @@ Tests: `net_test`, `net_rooms_test`, `room_screen_test`, `session_test`, `chat_t
 
 | Scene (`scenes/campus/`) | Built by | Role |
 |---|---|---|
-| `Campus2DPrototype.tscn` | `campus_reimport_cli.gd` (`CampusLayoutImporter`, `CampusCoordinateConverter`, `CampusSceneBuilder`) | Phase 02 review scene; collision source |
-| `GatePixelArtDemo.tscn` | `gate_demo_cli.gd` (`GateDemoBuilder`) | Phase 03 gate demo, build input |
+| `Campus2DPrototype.tscn` | `campus_reimport_cli.gd` (`CampusLayoutImporter`, `CampusCoordinateConverter`, `CampusSceneBuilder`) | Phase 02 review scene; collision source; in no export |
+| `GatePixelArtDemo.tscn` | `gate_demo_cli.gd` (`GateDemoBuilder`) | Phase 03 gate demo, build input; in no export |
 | `CampusPixelArt.tscn` | `campus_pixel_cli.gd` (`CampusPixelBuilder`) | the full pixel-art campus |
 | `CampusGroundV02.tscn` | `campus_ground_v02_cli.gd` | display-only polygon ground overlay (PD-031) |
 | `data/campus/campus_map_shapes.tres` | `campus_map_cli.gd` | the campus map's triangles and names (`CampusMapShapes`, PERF-06) |
@@ -1075,7 +1079,7 @@ controls. Inside a building the map is the campus's:
 the cached campus lends it (`LevelHost.away_map()`), shown on its own canvas layer while the campus stays parked, with
 the pin where the player left the campus; M and the Bản đồ tab open it as outdoors. A level with no map at all keeps
 the open tab and a toast says why. `CampusPixelMap` draws its shapes from `CampusMapShapes` (baked from the layout
-export, one mesh; the client packs leave the 4.7 MB layout JSON out, PERF-06), its building names as tags and
+export, one mesh; the released packs leave the 4.7 MB layout JSON out, PERF-06), its building names as tags and
 gate names beside their dots, kept inside the panel and clear of the player's pin, play spots, and each other
 (`label_rects()`); a play spot names itself under the pointer, and a place row in `MapSide` (pointed at, or focused from the keyboard) marks that place
 (`place_focused`): a building's or a gate's tag, else the place's location anchor (`MenuWiring.place_positions`).
@@ -1123,7 +1127,7 @@ button active during `DEMO` while hiding `%Pad`, without shifting the centered n
 its current size, so the folded quest chip and the clock's status line keep their own width), and `ClassroomScreen`
 (MC, question tiles, controls, ladder and result inside the safe rect). `InteractionPrompt` keeps its 19 px visual
 bar while expanding touch hit testing (`_has_point`) to at least 44×44 px on mobile; `ClapCard`, `InviteCard`, `FriendsPage`, `GameMenu` tabs, `PianoMailbox`,
-`CourtMenu`, `VersusModeMenu`/`FootballModeMenu`/`PoolModeMenu`, `VersusDifficulty`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutPause` (44 px buttons), `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / `touch_instruction` / touch button caps / `_touch_hint` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
+`CourtMenu`, `VersusModeMenu`/`FootballModeMenu`/`PoolModeMenu`, `VersusHowTo`, `VersusTutorialMenu`, `VersusLobby`, `VersusResult`, `ShootoutPause` (44 px buttons), `ShootoutResult` (44 px `%PracticeSpot`), `VersusTutorial` (`start_quick` / `DEMO_LABEL_TOUCH` / `touch_instruction` / touch button caps / `_touch_hint` / pause / done), and `BadmintonDrillScreen` (`DONE_LINE_TOUCH` / Done card buttons) expand action targets to >= 44 px on touch (`PianoMailbox` uses `MOUSE_FILTER_PASS` + scroll
 guard). On Android `LoginScreen` shows
 the Google button when the build has the sign-in plugin (else `ANDROID_NO_PLUGIN`) and, without `--dev-login`, an
 `%Offline` fallback inside the `StudentCard` layout, while `SettingsPage` hides `FullscreenRow`. HUDs: `CampusTouchHud` (shell, `EXPLORE` only and hidden/released
@@ -1221,7 +1225,7 @@ adds it with `ProjectSettings.load_resource_pack` and lets `CampusAudio.use_conf
 **Download progress (PX-47).** `window.uitersDownload` in `web/shell.html` counts the engine's two downloads itself, because
 the engine reports unpacked bytes (the `.wasm` is 60 % of those and 31 % of the traffic). `deploy/web_size.py` writes each file's
 brotli and gzip size and the curve from unpacked to sent bytes into the release's `index.html`; the page picks the size by the
-answer's `Content-Encoding` and shows "Đang tải… 42% · 6,5 trên 15,4 MB". A plain export has no sizes: uncompressed files
+answer's `Content-Encoding` and shows "Đang tải… 42% · 6,2 trên 14,8 MB". A plain export has no sizes: uncompressed files
 show their own, any other encoding a percent only.
 
 **Before Web startup (PD-117).** `deploy/build_outage.py` inlines the title background and login portrait in
@@ -1265,13 +1269,14 @@ Strategy and harness: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Suites extend 
   added here in the same change.
 - **`tools/run_godot_suites.py`** runs them: all in order locally, `--jobs n` suites at a time (CI uses 2), `--shard k/n`, `--only <name>` and `--list`.
   The Godot binary comes from `--godot`, `$GODOT` or `godot` on PATH.
-- **`.github/workflows/ci.yml`** runs them on GitHub Actions for every pull request and push to `main`: `lint`
-  (actionlint), then `godot-tests` in 3 shards (`--shard k/3`) and `python-tests`, then `web-export` building the release
+- **`.github/workflows/ci.yml`** runs them on GitHub Actions for every pull request, push to `main` and run by hand: `lint`
+  (actionlint), then `godot-tests` in 4 shards (`--shard k/4`), `python-tests` and `web-export` side by side, the last building the release
   with `deploy/build.sh`, summed up by `ci`, the required check ([TESTING_STRATEGY.md](TESTING_STRATEGY.md)). On a pull
   request `tools/ci_scope.py` skips the Godot checks when only documentation changed.
-- Its job `python-tests` runs the Python checks: `tools/validate_repo.py`, `tools/build_uit_campus.py
-  --check`, `tools/art/build_asset_index.py --check`, `tools/midi_to_beatmap.py --check`, the `tools/audio/*.py
-  --check` generators, `tools/check_questions.py --check` and `python -m unittest discover -s tests` (root `tests/`, including `test_android_export.py` and `test_web_shell.py`).
+- Its job `python-tests` runs `tools/run_python_checks.sh`, the authoritative list: `tools/validate_repo.py`, the
+  `--check` of every generator (campus data, asset index, beatmaps, sounds and the code-drawn art in
+  `game/art_source/`), the quiz question check (`tools/check_questions.py`) and every
+  `tests/test_*.py`, several at a time.
   Before them it scans the tree for secrets with a pinned, SHA-256-checked gitleaks (`.gitleaks.toml` allows the two
   known test keys and the RFC 6455 sample key by value).
   The same job runs the Discord tools' tests, `node --test tools/discord/test/*.test.mjs` (PD-106; no npm package needed).

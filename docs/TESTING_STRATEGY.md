@@ -22,6 +22,9 @@ each run go in the PR. Never report a check as passing unless it was run.
 **Strengths:** deterministic, dependency-free, pinned Godot download in CI,
 real physics walk tests, idempotent builder checks.
 
+**Fuzz.** `fuzz_rules_test.gd` runs a few seconds of seeded random input, the same in every run. After a change to a parser,
+a score game or a match state machine, run it longer: `-- --fuzz-rounds=20 --fuzz-seed=7 --fuzz-only=<text>`.
+
 **Gaps:**
 - Some suites (`player_day2`, `fence_row`, `campus_2d_prototype`, `gate_pixel_art_demo`, `campus_pixel_art`,
   `football_ai`, `football_balance`) still `extends SceneTree` with their own check boilerplate instead of
@@ -45,29 +48,30 @@ checks there.
 - **Godot checks**: `tools/run_godot_suites.py --jobs 2` runs `game/tests/suites.txt`. The import, the builder checks and the export run alone; then two
   suites at a time, the longest first, each worker with its own `user://`. A suite must not need the machine to itself.
   Every check runs even after one fails.
-- **Skipped repeats** (`tools/ci_scope.py`, decided on merge commits only; any doubt runs the check): the Godot checks
+- **Skipped for documentation** (`tools/ci_scope.py`, decided on merge commits only; any doubt runs the check): the Godot checks
   are skipped when only documentation (`docs/`, `*.md`) changed, as no Godot check reads those files.
 - **`--only` filters by substring** of each check's label and arguments and always keeps the import. A filter that
   matches nothing runs only the import and passes, so check the selection with `--only <text> --list` first.
 - **Release build** (`build.yml`): every `v*` tag (or a manual run) builds the release with `deploy/build.sh`
-  (the 4.7.2 Web and Linux templates, cached) and keeps it as the artifact `uiters-<version>` for 3 days. It
-  deploys nothing ([DEPLOYMENT.md](DEPLOYMENT.md)).
-- The Godot editor and the export templates are cached by version (`actions/cache`).
+  (the 4.7.2 editor and the Web and Linux templates, downloaded and SHA-512-checked on every run) and keeps it as the
+  artifact `uiters-<version>` for 3 days. It deploys nothing ([DEPLOYMENT.md](DEPLOYMENT.md)).
 - **GitHub Actions `ci.yml`** (the only CI; it replaced CircleCI): on every pull request
-  and push to `main`, on standard `ubuntu-latest` runners. `lint` runs first (actionlint, with the runner's shellcheck
-  on every `run:` script) and stops the run early; it also decides what the change touches. Then `python-tests`
-  and `godot-tests` in 3 matrix shards (`run_godot_suites.py --shard k/3 --jobs 2`, balanced by the
-  seconds of `suites.txt`, which are measured on Actions), then `web-export`: `deploy/build.sh` (no brotli), kept as the
-  artifact `release` for 3 days; a first load over its gzip budget (`deploy/web_size.py`) fails it, and the music's own budget
+  and push to `main`, and by hand (`Run workflow` in the Actions tab, any branch), on standard `ubuntu-latest` runners.
+  `lint` runs first (actionlint, with the runner's shellcheck
+  on every `run:` script) and stops the run early; it also decides what the change touches. Then, side by side, `python-tests`,
+  `godot-tests` in 4 matrix shards (`run_godot_suites.py --shard k/4 --jobs 2`, balanced by the
+  seconds of `suites.txt`: a runner's, or twice a Mac's) and `web-export`: `deploy/build.sh` (no brotli), kept as the
+  artifact `release` for 3 days (it may exist for a commit whose tests failed: only `ci` says that a commit passed); a first load over its gzip budget (`deploy/web_size.py`) fails it, and the music's own budget
   already fails in `python-tests` (`tests/test_web_size.py`). On a pull request a change to documentation only (`docs/`, `*.md`; the rule of `tools/ci_scope.py`) skips
   `godot-tests` and `web-export`, and `web-export` runs only when the build can change (`game/`, `deploy/build.sh`,
-  `deploy/version_web.sh`, `deploy/remote/`, `ci.yml`, `.github/actions/`); on `main` everything runs. The job `ci` fails
-  unless every job passed or was skipped on purpose; it is the check to require. The editor zip and the two release
+  `deploy/version_web.sh`, `deploy/remote/`, `ci.yml`, `.github/actions/`); on `main` and by hand everything runs. The job `ci` fails
+  unless every job passed or was skipped on purpose; it is the check to require. In a run by hand it is named
+  `ci (manual)`, which neither the branch rule nor `deploy/ci_gate.sh` accepts: such a run tests the branch without
+  `main`. The editor zip and the two release
   templates come from `actions/cache` (`.github/actions/setup-godot`, keyed by the Godot release) and are checked
   against pinned hashes on every run; pip is cached by `setup-python`, keyed by `tools/requirements-dev.txt`. One run
-  per branch (a newer push cancels the older). No secrets; it deploys nothing. Every third-party action is pinned by commit SHA (Dependabot
+  per branch and event (a newer push cancels the older). No secrets; it deploys nothing. Every third-party action is pinned by commit SHA (Dependabot
   moves the pins weekly) and every job has its own minimal `permissions`.
-- **GitHub Actions** (`validate.yml`, `assets.yml`): the same checks, started by hand from the Actions tab only, as a spare.
 - **On the owner's Mac** (`tools/ci_local.sh`, by hand): the same checks on a pushed commit merged with `main`, in a
   temporary worktree, reported as the statuses `mac/assets` and `mac/headless`. The Mac can reach production, so it is
   never a CI runner, and the script refuses a branch with commits it cannot tie to the owner unless told `--trust`: a
@@ -115,11 +119,11 @@ runs green in CI.
 | # | Layer | Purpose | How | When |
 |---|---|---|---|---|
 | 1 | Import/parse | All scripts and resources load | Existing command | Every change |
-| 2 | **Scene loading** (new) | Every `.tscn` under `scenes/` loads and instantiates without errors. Main-scene inherited paths (`World`, `HUD`) exist. | `tests/scene_load_test.gd` walks `res://scenes` with `DirAccess` | Phase B |
+| 2 | **Scene loading** | Every `.tscn` under `scenes/` loads and instantiates without errors. Main-scene inherited paths (`World`, `HUD`) exist. | `tests/scene_load_test.gd` walks `res://scenes` with `DirAccess` | Every change (CI) |
 | 3 | GDScript unit tests | Pure logic: `DialogueRunner`, `QuestTracker`, `GameState` | `RefCounted` objects without a tree. Assert return values and state. | With each system |
 | 4 | **NPC state transitions** | Allowed transitions only, `state_changed` emitted once per change, no emission on self-transition | Instantiate `npc.tscn` in a bare root and drive it | With NPC |
 | 5 | **Signal communication** | Detector focus/request, dialogue line/finished, quest updated/completed | Connect a lambda that appends to an array, then assert order and count | With each system |
-| 6 | Integration (gameplay loop) | Walk → focus → E → dialogue → advance → quest progresses → visit → complete | Load `main.tscn`, inject `InputEventAction`, step `physics_frame` (as `player_day2_test.gd` does) | Phase E |
+| 6 | Integration (gameplay loop) | Walk → focus → E → dialogue → advance → quest progresses → visit → complete | Load `main.tscn`, inject `InputEventAction`, step `physics_frame` (as `player_day2_test.gd` does) | Every change (CI) |
 | 7 | ~~Save/load serialization~~ | Dropped: there is no local save. Server data is covered by the account and score suites. | — | — |
 | 8 | Data integrity | Unique stable IDs. Every quest target refers to an existing NPC or location. No dangling `.tres` references. | GDScript test over `res://data/{npcs,quests,dialogue}` | With data |
 | 9 | Regression | All existing suites stay green, and generated scenes stay fresh | Existing CI. | Every change |
