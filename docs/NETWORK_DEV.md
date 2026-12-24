@@ -157,6 +157,10 @@ The client picks the first of:
 
 The server listens on `-- --port N` (default 9080).
 
+The public server has a second address (`uiters/network/fast_url`, PD-126), which `NetClient` uses instead of
+`wss://uiters.vinci-048.tech/ws` unless that one opened first at the start. It is used only when the address picked above
+is that one (`uiters/network/fast_url_of`), never by a local or staging build. Setup: [DEPLOYMENT.md](DEPLOYMENT.md) §12.
+
 ## 1. Run the server
 
 ```sh

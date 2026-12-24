@@ -36,6 +36,7 @@ func run_tests() -> void:
 	await _test_title_and_music()
 	await _test_return_in_the_same_run()
 	await _test_preload()
+	await _test_first_address()
 	_forget()
 	_done = true
 	check(_done, "The suite ran to its end")
@@ -381,3 +382,32 @@ func _test_preload() -> void:
 	await tap_action(&"ui_cancel")
 	check(splash.title != null, "The title comes from that load")
 	_unmount(splash)
+
+
+## PD-126: both addresses of the server are probed, and the first to open is the way the game goes.
+func _test_first_address() -> void:
+	var kept := [ProjectSettings.get_setting(NetConfig.FAST_SETTING), ProjectSettings.get_setting(NetConfig.FAST_OF_SETTING)]
+	var server := NetTestSupport.start_server(self)
+	var own := NetTestSupport.url(server)
+	ProjectSettings.set_setting(NetConfig.FAST_OF_SETTING, own)
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, "ws://127.0.0.1:1")
+	var splash := await _mount({"probe_url": own})
+	check(await NetTestSupport.wait_until(self, func() -> bool: return splash.server_seen), "One of the two addresses opens")
+	check(NetConfig.own_address_first, "The server's own one, as the second leads nowhere")
+	_unmount(splash)
+	var client := NetTestSupport.make_client(self, "Own")
+	var net := client.net as NetClient
+	net.connect_to(own)
+	check(not net._on_fast, "NetClient then goes by it at once")
+	net.disconnect_from_server()
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, own.replace("127.0.0.1", "localhost"))
+	ProjectSettings.set_setting(NetConfig.FAST_OF_SETTING, "ws://127.0.0.1:1")
+	splash = await _mount({"probe_url": "ws://127.0.0.1:1"})
+	check(await NetTestSupport.wait_until(self, func() -> bool: return splash.server_seen), "The other way round one opens too")
+	check(not NetConfig.own_address_first, "The second one, and the game goes by it")
+	_unmount(splash)
+	NetTestSupport.cleanup(server, [client])
+	NetConfig.own_address_first = false
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, kept[0])
+	ProjectSettings.set_setting(NetConfig.FAST_OF_SETTING, kept[1])
+	await process_frame

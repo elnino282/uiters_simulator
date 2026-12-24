@@ -13,7 +13,7 @@ suite | 1 | --script res://tests/ui_theme_test.gd | UI theme (and the tooltip pa
 suite | 1 | --fixed-fps 60 --script res://tests/dialogue_box_test.gd | Dialogue box
 suite | 2 | --fixed-fps 60 --script res://tests/hud_widgets_test.gd | HUD widgets
 suite | 3 | --fixed-fps 60 --script res://tests/ui_screens_test.gd | UI screens
-suite | 2 | --fixed-fps 60 --script res://tests/boot_splash_test.gd | Boot splash (config, Web press gate, per-platform slogan and scene loading, skip, hosted title and music, PD-071)
+suite | 2 | --fixed-fps 60 --script res://tests/boot_splash_test.gd | Boot splash (config, Web press gate, per-platform slogan and scene loading, skip, hosted title and music, PD-071; the address that opens first, PD-126)
 suite | 1 | --script res://tests/quest_tracker_test.gd | Quest tracker
 suite | 2 | --script res://tests/inventory_system_test.gd | Inventory and quest rewards
 suite | 1 | --script res://tests/mode_controller_test.gd | Mode controller
@@ -22,7 +22,7 @@ suite | 3 | --fixed-fps 60 --script res://tests/toast_test.gd | Toast and map lo
 suite | 1 | --fixed-fps 60 --script res://tests/photo_view_test.gd | Photo mode view (out of the game flow since G0b)
 suite | 1 | --script res://tests/album_test.gd | Album, photo rules and journal (out of the game flow since G0b)
 suite | 1 | --fixed-fps 60 --script res://tests/bag_screen_test.gd | Bag screen (out of the game flow since G0b)
-suite | 2 | --fixed-fps 60 --script res://tests/net_test.gd | Network spike (server and two clients, G1; buffers and hidden tab, NET-01; keepalive, NET-13; positions on change, NET-11; a deploy's notice, OPS-03)
+suite | 2 | --fixed-fps 60 --script res://tests/net_test.gd | Network spike (server and two clients, G1; buffers and hidden tab, NET-01; keepalive, NET-13; positions on change, NET-11; a deploy's notice, OPS-03; the second address, PD-126)
 suite | 2 | --fixed-fps 60 --script res://tests/remote_sync_test.gd | Other players over simulated links (stamps on the server clock, clock offset, adaptive delay, one sync for time and position, the proxy draws the same; protocol 33)
 suite | 1 | --fixed-fps 60 --script res://tests/net_rooms_test.gd | Rooms (UIT, private codes, full, isolation, shared room held after a drop, G2b, NET-12)
 suite | 2 | --fixed-fps 60 --script res://tests/net_abuse_test.gd | Server limits against abusive clients (huge texts refused before work, no relay, chat rate by account, join, database and login limits, repeated block, room info after login, login deadline, one login at a time; SEC-H1, SEC-M1, SEC-M6, SEC-L1, SEC-L2)
