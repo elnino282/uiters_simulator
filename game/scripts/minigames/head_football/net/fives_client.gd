@@ -1,7 +1,8 @@
 class_name FivesClient
 extends RefCounted
-## The display follows server snapshots. Only the controlled player's feet predict input.
-var game := FivesMatch.new()
+## Solo reads live positions. Online only the controlled player's feet predict input.
+var game: FivesMatch
+var _solo_keys: Array[int] = [0]
 var seat: int
 var round_id: int
 var tick := -1
@@ -16,7 +17,15 @@ var _pending: Array[Vector2] = []
 var _predicted := Vector2.ZERO
 
 
-func _init(info: Dictionary, bytes: PackedByteArray) -> void:
+func _init(info: Dictionary, bytes: PackedByteArray = PackedByteArray()) -> void:
+	var level: StringName = info.get("difficulty", &"")
+	if info.get("mode", &"") == FivesRules.SOLO:
+		game = FivesMatch.new(1, level)
+		feet = game.positions
+		ball = game.ball
+		tick = 0
+		return
+	game = FivesMatch.new(FivesRules.SEATS if level.is_empty() else 2, level)
 	seat = int(info.seat)
 	round_id = int(info.round_id)
 	snapshot(0, int(info.tick), bytes)
@@ -46,6 +55,12 @@ func snapshot(ack: int, at: int, bytes: PackedByteArray) -> void:
 
 
 func advance(mask: int) -> void:
+	if game.humans == 1:
+		_solo_keys[0] = mask
+		game.step(_solo_keys)
+		ball = game.ball
+		tick += 1
+		return
 	quiet += 1
 	if _blend > 0:
 		for i in feet.size():

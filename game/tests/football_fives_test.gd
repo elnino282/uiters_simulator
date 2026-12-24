@@ -4,6 +4,7 @@ const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 func run_tests() -> void:
+	_local_session()
 	_cpu_opponents()
 	_solo_receive()
 	_full_match()
@@ -348,3 +349,17 @@ func _cpu_opponents() -> void:
 	check_eq(FivesAI.command(team, 2, &"normal"), R.Key.PASS, "Combine when a forward is open")
 	team.positions[3] = Vector2(310, 66)
 	check(not (FivesAI.command(team, 2, &"normal") & R.Key.PASS), "Avoid an intercepted pass")
+
+
+func _local_session() -> void:
+	var client := FivesClient.new({"mode": R.SOLO, "difficulty": &"hard"})
+	client.game.countdown = 0
+	client.advance(R.Key.RIGHT)
+	check_eq(client.game.humans, 1, "One local input")
+	check(client.feet[3].x > R.MID.x - 8, "Immediate movement")
+	check_eq(client.ball, client.game.ball, "No snapshot lag")
+	client.game.kickoff(1)
+	client.advance(0)
+	check_eq(client.feet, client.game.positions, "Track restart positions")
+	check_eq(client.quiet, 0, "No network timeout")
+	check_eq(client.sequence, 0, "No network commands")
