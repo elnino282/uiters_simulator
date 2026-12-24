@@ -8,6 +8,7 @@ const COUNTDOWN := 3 * 60
 
 var humans: int
 var difficulty: StringName
+var _commands: Array[int] = [0, 0, 0, 0]
 var positions: Array[Vector2] = []
 var controlled: Array[int] = []
 var score: Array[int] = [0, 0]
@@ -32,6 +33,7 @@ func _init(human_count: int = R.SEATS, level: StringName = &"") -> void:
 
 
 func kickoff(side: int) -> void:
+	_commands.fill(0)
 	hold_ticks = 0
 	last_kicker = -1
 	release_ticks = 0
@@ -236,6 +238,16 @@ func step(keys: Array[int]) -> void:
 	ticks_left -= 1
 	for i in recovery.size():
 		recovery[i] = maxi(recovery[i] - 1, 0)
+	if humans < R.SEATS:
+		for seat in humans:
+			_commands[seat] = keys[seat]
+		for seat in range(humans, R.SEATS):
+			var level := &"normal" if seat == 1 else difficulty
+			if ticks_left % int(FivesAI.THINK[level]) == 0:
+				_commands[seat] = FivesAI.command(self, seat, level)
+			else:
+				_commands[seat] &= ~R.PRESSES
+		keys = _commands
 	_move(keys)
 	if owner >= 0:
 		_possess(keys)
