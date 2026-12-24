@@ -30,6 +30,15 @@ func run_tests() -> void:
 		await _reconnect()
 		await _finish()
 		await _coop(0, &"hard")
+		# A reconnect resumes the match while the new campus avatar starts back at spawn.
+		var guest := shells[2]
+		var wire := guest.net.room.football
+		var refusals := record(wire.refused)
+		wire.open(COURT, &"coop_easy")
+		check(await _wait(func() -> bool: return not refusals.is_empty()), "Co-op checks position after reconnect")
+		check_eq(refusals, [[ServerMatches.Refusal.NOT_AT_COURT]], "Outside the pitch")
+		guest.gameplay.player.global_position = PITCH
+		check(await NetTestSupport.walk_on_server(self, server, guest.net.api.get_unique_id(), PITCH), "Back at the pitch")
 		await _coop(2, &"easy")
 		await _coop(0, &"normal")
 	for game in shells:
@@ -191,8 +200,11 @@ func _coop(first: int, level: StringName) -> void:
 		menu.pick_fives_level(level if index == 0 else &"easy")
 		menu.get_node("%Coop").pressed.emit()
 		var waiting := flow.screen as FivesLobby
-		if waiting == null or not await _wait(func() -> bool: return waiting.state.has("difficulty")):
+		if waiting == null or not await _wait(func() -> bool: return waiting.state.has("difficulty") or waiting._waiting <= 0):
 			check(false, "Missing team lobby at %s" % level)
+			return
+		if not waiting.state.has("difficulty"):
+			check(false, "Rejected %s at %s: %s" % [first + index, level, waiting.get_node("%Status").text])
 			return
 		check_eq(StringName(waiting.state.difficulty), level, "Host level in team lobby")
 		check(waiting.get_node("%Status").text.contains("/2 người"), "Only two people needed")
