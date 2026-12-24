@@ -61,10 +61,10 @@ Màn đăng nhập và chọn phòng có nút Cài đặt (mở trang Cài đặ
 đóng là về đúng màn đó). Chi tiết:
 [NETWORK_DEV.md](NETWORK_DEV.md).
 
-**Trang quản trị (PD-125).** Trang web riêng cho chủ dự án (`game/web/admin`), API nằm trong server game: tổng quan, báo cáo,
-người chơi (khóa chat, khóa tài khoản ngắt ngay, đăng xuất, đặt lại tên, xóa điểm), câu hỏi Ghế nóng (nháp, kiểm tra, xuất bản có
-hiệu lực từ lượt kế tiếp, quay lại bản cũ), thử thách ngày (bật tắt, mục tiêu, điểm thưởng, áp dụng từ 0 giờ hôm sau), số người ở từng bước
-nhiệm vụ đầu, nhật ký 180 ngày. Đăng nhập Google theo danh sách, đứng sau Cloudflare Access. Chưa bật trên site thật.
+**Trang quản trị (PD-125).** Trang web riêng cho chủ dự án (`game/web/admin`), API nằm trong server game: tổng quan (việc cần xử lý, người chơi
+mỗi ngày, số người ở từng bước nhiệm vụ đầu), báo cáo gộp theo người, người chơi (khóa chat, khóa tài khoản ngắt ngay và đóng luôn báo cáo,
+đăng xuất, đặt lại tên, xóa điểm), câu hỏi Ghế nóng (nháp, xem câu cũ và mới, xuất bản có hiệu lực từ lượt kế tiếp, quay lại bản cũ),
+thử thách ngày (bật tắt, mục tiêu, điểm thưởng, áp dụng từ 0 giờ hôm sau), nhật ký 180 ngày. Đang bật trên site thật: Cloudflare chỉ cho thiết bị có chứng chỉ, rồi mới tới đăng nhập Google theo danh sách.
 
 **App Android.** Khẩu hiệu phát mỗi khi khởi động app từ đầu. App Android thuần dùng `MobilePlatform` (PD-009). Nút và cử chỉ Back đi
 đúng từng màn mà không thoát nhầm, giao diện chừa lề khoét màn hình và bàn phím ảo, vùng chạm tối thiểu 44×44 trên các
@@ -260,7 +260,8 @@ Nhạc, âm nền và tiếng bước chân trong trường (7,4 MB) tải sau, 
 12 MB chưa đạt: còn nhạc màn mở đầu và âm thanh minigame có thể tách tiếp.
 
 **Deploy.** VPS chạy Docker Compose (Caddy, server xuất headless, sao lưu, rollback), public tại
-`uiters.vinci-048.tech` qua Cloudflare Tunnel. Khi tải game lỗi, màn “Chưa thể vào trường” tự kiểm tra và tải lại
+`uiters.vinci-048.tech` qua Cloudflare Tunnel. Kết nối lúc chơi có thêm địa chỉ thứ hai `play.vinci-048.tech` (PD-126) để tránh
+tuyến Viettel hay mất gói: game thử cả hai lúc mở và dùng địa chỉ vào trước. Khi tải game lỗi, màn “Chưa thể vào trường” tự kiểm tra và tải lại
 trang khi bản Web sẵn sàng, giữ nguyên liên kết mời vào trận.
 Để hiện màn này cả khi VPS hoặc tunnel sập, cần bật riêng Cloudflare Worker (PD-117, chưa triển khai trên trang công khai).
 `deploy/deploy.sh` chỉ deploy commit đã vào `main` và CI xanh (khẩn cấp: `--skip-ci "<lý do>"`, được ghi lại), dựng trên
@@ -394,5 +395,4 @@ danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 13. Bản Web trên điện thoại: chạy mục "Kiểm tra trên điện thoại thật" của [PLAYTEST.md](PLAYTEST.md) trên Android
     (Chrome), iPhone (Safari) và iPad, kèm bảng "Đo hiệu năng trên điện thoại". Cần kết quả riêng cho ba việc: đăng nhập
     Google khi mở game từ màn hình chính của iPhone, lề tai thỏ trên iPhone, và gõ tiếng Việt với bàn phím ảo.
-14. Trang quản trị (PD-125): thử đăng nhập Google ở máy ([NETWORK_DEV.md](NETWORK_DEV.md) mục 13), rồi tạo OAuth client, Cloudflare Access và
-   hostname, điền `.env` ([DEPLOYMENT.md](DEPLOYMENT.md) mục 11).
+14. Trang quản trị (PD-125): gia hạn chứng chỉ thiết bị trước ngày 24/12/2027 ([DEPLOYMENT.md](DEPLOYMENT.md) mục 11).

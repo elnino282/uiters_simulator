@@ -157,8 +157,8 @@ database backups. A full run takes about 1.5 minutes, plus the notice; players a
 **The players' notice (OPS-03).** The server writes `data/status.json` every 5 seconds (players online, matches and lessons
 under way; `deploy/ctl.sh status` prints it). When it is recent and someone is online, `activate.sh` writes
 `data/maintenance.json` (`{"at": <unix>, "text": …}`) and waits 65 seconds: within 5 seconds every player reads "Máy chủ
-cập nhật sau 60 giây. …" over the announcement channel, and no new match or lesson starts (a lobby stays open; a lesson's
-countdown waits). Then it waits for the matches and lessons under way to end, at most 5 more minutes, so their results are
+cập nhật sau 60 giây. …" (a toast and a chat line, over the announcement channel), and no new match or lesson starts
+(a lobby stays open; a lesson's countdown waits). Then it waits for the matches and lessons under way to end, at most 5 more minutes, so their results are
 saved, and goes on. The file is removed when `activate.sh` ends; a server started after its time ignores it. Without a
 recent status (the server is down, or the live release is older than the notice) or with nobody online there is no wait.
 `rollback.sh` gives no notice.
@@ -516,36 +516,128 @@ everything in its `.env`).
 
 ## 11. Admin page (PD-125)
 
-`https://admin.vinci-048.tech` → Cloudflare Access → the tunnel → `caddy:8081` → the page (`./current/admin`) and
-`/api/admin/*` → `server:9083`. Neither port is published on the VPS. It is off until the steps below are done, and the
-game does not depend on it: questions and challenges already published keep working with the page off.
+`https://admin.vinci-048.tech` → Cloudflare (a client certificate is required) → the tunnel → `caddy:8081` → the page
+(`./current/admin`) and `/api/admin/*` → `server:9083`. Neither port is published on the VPS. There are two locks: Cloudflare
+blocks every device without a certificate it issued, then the page's Google login lets in only the listed accounts. The game
+does not depend on the page: questions and challenges already published keep working with it off.
 
-**Turn it on** (the owner; the order matters, so that the page is never public without Access):
+Cloudflare Access would do the first lock with a login instead, but it asks for a payment method even on its free plan.
+
+**Turn it on** (the owner; the order matters, so that the page is never public without the first lock):
 
 1. Google Cloud console → Clients → Create client → Web application, name "Uiters Admin", authorised JavaScript origin
    `https://admin.vinci-048.tech`, no redirect URI. Copy the client ID (it is public; the client secret is not used).
-2. Cloudflare Zero Trust → Access → Applications → Add → Self-hosted: hostname `admin.vinci-048.tech`, no path, one Allow
-   policy with your own email address only, session 24 hours.
-3. Only then: Networks → Tunnels → the UITERS tunnel → Public hostname → Add: `admin.vinci-048.tech`, service
-   `http://caddy:8081`.
-4. In a private window open `https://admin.vinci-048.tech`: Cloudflare must ask for a login first. If the page or an error of
-   Caddy shows without one, remove the hostname of step 3 and check step 2.
-5. In `~/apps/uiters/.env` on the VPS: `ADMIN_GOOGLE_CLIENT_ID` and `ADMIN_ORIGIN=https://admin.vinci-048.tech`, with
+2. Cloudflare → `vinci-048.tech` → Security → Security rules → Custom rules → Create rule → Edit expression, action **Block**:
+
+   ```text
+   (http.host eq "admin.vinci-048.tech" and (not cf.tls_client_auth.cert_verified or cf.tls_client_auth.cert_revoked))
+   ```
+
+   Keep the `http.host` part: without it the rule blocks the players too.
+3. Speed → Settings → Protocol Optimization → **HTTP/3 off**. Chrome sends no client certificate over HTTP/3, so the rule
+   blocks it even with the certificate installed. The switch is for the whole zone: the game's files are then served over HTTP/2.
+4. Networking → Tunnels → `uiters-vps` → Routes → Add route → Published application: `admin.vinci-048.tech`, no path, service
+   `http://caddy:8081`. Open the address: Cloudflare must answer "Sorry, you have been blocked". If anything else shows,
+   remove the route and check step 2.
+5. SSL/TLS → Client Certificates → Hosts → Edit: add `admin.vinci-048.tech`. Then make and install a certificate (below).
+6. In `~/apps/uiters/.env` on the VPS: `ADMIN_GOOGLE_CLIENT_ID` and `ADMIN_ORIGIN=https://admin.vinci-048.tech`, with
    `ADMIN_GOOGLE_SUB_HASHES` empty. Re-activate (section 5, step 2; players are disconnected for a few seconds).
    The log says `admin page: on`.
-6. Open the page, pass Access, press the Google button. The login is refused and shows your code. Put it in
-   `ADMIN_GOOGLE_SUB_HASHES` and re-activate once more.
+7. Open the page, choose the certificate, press the Google button. The login is refused and shows your code. Put it in
+   `ADMIN_GOOGLE_SUB_HASHES` and re-activate once more. (A code already known, for example from a local login, can go in at
+   step 6 and saves this second restart.)
 
-**Another admin:** a second email in the Access policy and a second code after a comma. There are no roles: every admin
-can do everything. **Remove one:** both places, then re-activate, which also ends every session.
+**Make and install a certificate** (macOS; the private key never leaves the Mac):
 
-**Turn it off:** empty `ADMIN_GOOGLE_CLIENT_ID` and re-activate; remove the tunnel hostname. `deploy/ctl.sh mod` does the
-moderation without the page and writes the same audit.
+1. Create the key and the request:
+
+   ```bash
+   mkdir -p -m 700 ~/uiters-admin-cert && cd ~/uiters-admin-cert && umask 077 && /usr/bin/openssl req -new -newkey rsa:2048 -nodes -keyout admin.key -out admin.csr -subj '/CN=UITERS Admin'
+   ```
+
+2. Cloudflare → SSL/TLS → Client Certificates → Add Certificate → "Use my private key and CSR": paste `admin.csr`, validity
+   1 year. Save the certificate it shows as `admin.pem` in the same folder, then Continue → Save.
+3. Put both in the login keychain:
+
+   ```bash
+   security import ~/uiters-admin-cert/admin.key -k ~/Library/Keychains/login.keychain-db -T "/Applications/Google Chrome.app"
+   security import ~/uiters-admin-cert/admin.pem -k ~/Library/Keychains/login.keychain-db
+   ```
+
+   Keychain Access calls it "not trusted", because macOS does not know Cloudflare's CA for this account. That is expected:
+   leave its trust settings alone.
+4. Quit Chrome completely (Cmd+Q), open the page, choose "UITERS Admin" and allow the use of the key with the Mac's password.
+
+For another device, export both files as a `.p12` with a password (`openssl pkcs12 -export`) and install that there. Never
+send or commit `admin.key` or the `.p12`.
+
+**Check from a terminal:** without the certificate the answer is 403, with it 200.
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://admin.vinci-048.tech/
+curl -s -o /dev/null -w '%{http_code}\n' --cert ~/uiters-admin-cert/admin.pem --key ~/uiters-admin-cert/admin.key https://admin.vinci-048.tech/
+```
+
+**"Sorry, you have been blocked" with the certificate installed:** look at the request in Security → Analytics → Events. HTTP
+version HTTP/3: step 3 was undone, or the browser still has the old DNS answer (wait 5 minutes, restart it). HTTP/2: the
+browser sent no certificate; Chrome remembers a cancelled choice until it is restarted.
+
+**Renewal.** The certificate in use ends on 2027-12-24. After that only the admin page is blocked; the game is not affected.
+Make and install a new one (above): no deploy and no restart. **Lost device:** revoke its certificate on the same Cloudflare
+page; the rule refuses revoked ones.
+
+**Another admin:** a certificate of their own and a second code after a comma in `ADMIN_GOOGLE_SUB_HASHES`. There are no
+roles: every admin can do everything. **Remove one:** revoke the certificate and remove the code, then re-activate, which
+also ends every session.
+
+**Turn it off:** empty `ADMIN_GOOGLE_CLIENT_ID` and re-activate; remove the tunnel route, and only then the rule of step 2.
+`deploy/ctl.sh mod` does the moderation without the page and writes the same audit.
 
 **Published content lives in the database**, so it is in the backups, and a restore brings back the questions and
 challenges of that day. After the first publication an edit of `data/minigames/classroom/questions/*.json` or
 `data/daily/daily_challenges.tres` no longer reaches the players until the page goes back to the packaged version. A
 rollback to a release before schema 12 uses the packaged files; the revisions stay for the next newer release.
 
-**Logs.** The `:8081` site has no access log, and Caddy's error log drops the Access token: do not add `log` to that site.
-After a deploy `check_admin` asks the API for a nonce from inside the caddy container; a wrong answer is a `WARNING`.
+**Logs.** The `:8081` site has no access log, because its requests carry the page's session token: do not add `log` to that
+site. After a deploy `check_admin` asks the API for a nonce from inside the caddy container; a wrong answer is a `WARNING`.
+
+## 12. The game socket's second address (PD-126)
+
+```
+player ── wss://play.vinci-048.tech/ws ──► Cloudflare Pages Function (deploy/play/_worker.js)
+                                             └─► https://uiters.vinci-048.tech/ws ─► tunnel ─► caddy ─► server
+player ── wss://uiters.vinci-048.tech/ws ──► tunnel ─► caddy ─► server        (when it opened first, or the other does not open)
+```
+
+The Function carries the game socket only; the page, the downloads, sign-in and Discord stay on the site. It holds no
+secret. `_routes.json` lets only `/ws` reach it, so other requests do not count against the free plan's 100,000 Function
+requests a day; an open socket counts once, whatever it carries. `deploy.sh` and the rollback leave it untouched: publish
+it again only when `deploy/play/` changes.
+
+**Publish**, after approval, from the repository root with an authenticated Wrangler:
+
+1. `python -m unittest tests.test_play_proxy -v`
+2. `wrangler pages deploy deploy/play --project-name uiters-play-4 --branch main` (the first time it asks to create the
+   project). Check `https://uiters-play-4.pages.dev/ws`: 426 for a plain request; a WebSocket opens and gets the server's
+   answer.
+3. Measure the project's addresses before giving it the name. Cloudflare gives each project two IPv4 and two IPv6
+   addresses, and Viettel's route differs from one address to the next: `curl https://<project>.pages.dev/cdn-cgi/trace`
+   from a Viettel line must say `colo=SIN` (the tunnel is there; `HKG` is a detour), and connecting to each address must
+   lose nothing in the evening. A project that fails keeps its addresses: use one with another name. Do not time it with
+   WebSocket pings, which Cloudflare answers itself; the close handshake and the game's own ping go to the server.
+4. Once: the Pages project → Custom domains → `play.vinci-048.tech`, then make its CNAME in the zone **DNS only** (grey
+   cloud). Proxied, the name gets the zone's own addresses and gains nothing.
+5. Only then deploy a client that knows the address (`uiters/network/fast_url` in `project.godot`). Before the name
+   exists such a client loses a moment on it and uses the site's `/ws`.
+
+**Turn it off:** delete the CNAME `play`; clients use the site's `/ws` from their next connection. Open sockets stay until
+they close, so to end those too, delete the Pages deployment. **Roll back the Function:** Pages project → Deployments →
+the previous one → Rollback.
+
+**Limits.** To the zone and to Caddy's log, every socket the Function hands over comes from Cloudflare's address, not the
+player's. So the rate-limit rule for `/ws` (30 in 10 seconds) counts all players of this address together: when more
+connect at the same moment (a class starting, a deploy) the rest get a 429 and go on by the site's address.
+Cloudflare also answers the server's WebSocket pings (`NetServer.HEARTBEAT_INTERVAL`) in the player's place, so the
+server notices a player whose network vanished only when Cloudflare gives that connection up, and the figure may stand in
+the room until then. A login from elsewhere still takes the session over (NET-07). When Cloudflare updates its runtime it
+may close long-lived sockets; the game picks the connection up (NET-08).

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 import unittest
 
@@ -25,15 +27,25 @@ class AdminPageTests(unittest.TestCase):
         self.assertIn('name="robots" content="noindex"', html)
 
     def test_player_text_never_becomes_html(self) -> None:
-        script = read("game/web/admin/admin.js")
-        for risky in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "localStorage", "document.cookie"):
-            self.assertNotIn(risky, script)
+        scripts = sorted((ROOT / "game/web/admin").glob("*.js"))
+        self.assertEqual([path.name for path in scripts], ["admin.js", "lib.js"])
+        for path in scripts:
+            script = path.read_text(encoding="utf-8")
+            for risky in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "localStorage", "document.cookie"):
+                self.assertNotIn(risky, script)
+
+    @unittest.skipUnless(shutil.which("node"), "the page's functions need Node.js")
+    def test_the_functions_of_the_page(self) -> None:
+        result = subprocess.run(["node", str(ROOT / "tests/web_admin.mjs"), str(ROOT / "game/web/admin/lib.js")],
+                capture_output=True, text=True, encoding="utf-8", timeout=20)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_every_request_of_the_page_exists_on_the_server(self) -> None:
         script = read("game/web/admin/admin.js")
         server = read("game/scripts/net/server_admin.gd")
-        paths = set(re.findall(r"(?:api|run|act)\('(\w+)'", script)) | {"mute", "ban"}
+        paths = set(re.findall(r"(?:api|act|confirmed)\('(\w+)'", script)) | set(re.findall(r"change\('(question_\w+)'", script)) | {"mute", "ban"}
         self.assertGreater(len(paths), 20)
+        self.assertLessEqual({"sign_out", "rename", "wipe_scores", "question_hide", "question_revert"}, paths)
         for path in paths:
             self.assertIn(f'"{path}"', server)
 

@@ -223,7 +223,9 @@ shell sets on Android).
 (`scripts/net/net_config.gd`) reads the options: `--port`, `--db <path>` (SQLite file, default `user://uiters.db`),
 `--google-client-id`, and the debug-only `--dev-login`, `--dev-mssv=<8 digits>` and `--event-now=<id>`. The client
 takes its server URL from `--server`, then the page query `?server=`, then the project setting
-`uiters/network/server_url` (`same-origin` in the hosted export, which ignores `?server=`). The server pings each
+`uiters/network/server_url` (`same-origin` in the hosted export, which ignores `?server=`). For the public server
+`BootSplash` probes its second address (`NetConfig.fast_url`, PD-126) along with its own, and `NetClient` goes by the one
+that opened first; when the second one does not open, `connect_to` goes on to the server's own. The server pings each
 client every 30 s (`HEARTBEAT_INTERVAL`) so proxies keep idle connections open. The browser answers those pings
 itself, so the server also sends each logged-in player a keepalive RPC every 5 s (`NetLobby._keepalive`, NET-13); a
 client that hears none for 15 s while its loop runs closes the connection and `ConnectionWiring` picks it up. On the Web a page being left (`pagehide`) closes its
@@ -453,16 +455,22 @@ buttons end with Báo cáo; there Báo cáo shows the three reasons and Hủy in
 
 **Admin page (PD-125).** `game/web/admin` (plain HTML, CSS, JS) calls `/api/admin/<request>` on `AdminHttpServer`
 (`--admin-port`), which hands the request to `ServerAdmin.handle` and writes its answer. Six pages: overview, reports,
-players, questions, daily challenges with the first quest's funnel, audit.
+players, questions, daily challenges, audit. `lib.js` holds what needs no page (`tests/web_admin.mjs`); `admin.js` starts with
+the three rules that keep unsaved text.
+- Every good answer carries `waiting` (`reports`, `draft`; null when the database is busy) for the numbers in the menu. The page
+  never polls: a request renews the session, which must end after 30 idle minutes.
 - `NetServer._start_admin` wires it; `NetConfig.admin_config` reads `ADMIN_GOOGLE_CLIENT_ID`, `ADMIN_ORIGIN` and
   `ADMIN_GOOGLE_SUB_HASHES`. `--admin-dev` (debug builds only) skips Google and listens on 127.0.0.1.
 - A change goes through `AccountStore.audited(actor, action, target, reason, detail, at, work)`: the work and its
   `admin_audit` row are one transaction. What reaches a player (closing the connection, logging out, new content)
   happens after it is saved. A ban from the page is immediate; one from the CLI takes up to 60 s.
+- `mute`, `ban` and `report_done` take the reports they close, all of one player, in the same `audited` call. A report closed
+  already is skipped, so a request whose answer was lost can be sent again.
 - An account whose hash is in the list cannot be banned from the page. No answer holds a `google_sub` or a whole MSSV.
 - `ServerContent.load_published` runs in `NetServer.start` whatever the admin configuration. Questions: `QuestionBank.from_texts`
   builds the bank, `ServerClassroom.set_bank` passes it to every `ClassSession`, and a lesson under way keeps the
-  questions it drew. Daily challenges: `ServerDaily.pool_of(day)`.
+  questions it drew. `ServerContent.differences` compares the draft with the bank in use (`changes` counts it); a draft without a
+  difference is dropped, and `question_revert` takes one question back. Daily challenges: `ServerDaily.pool_of(day)`.
 - These four scripts are in every client preset's `exclude_filter` (`tests/test_export_presets.py`).
 
 **Greetings.** No RPC of their own. The client says `ChatRules.greeting_to(name)` ("Chào An!") through `ChatWiring.say`, so
@@ -1012,9 +1020,10 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   `checkin_week` (a weekly bonus before the cards); `week_checkins` stays in the state for older clients.
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
-  announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
-  gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile online); it
-  ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
+  announced to every logged-in player (`Celebration`, for the lines `ChatRules.is_graduation_line` knows; any other
+  announcement, like the deploy's notice, is a toast and a chat line). `RewardDialog` shows milestone items, and the
+  clothes a quest gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile
+  online); it ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
   presses that button (A11Y-05). `TitleRules.pick` chooses
   the title; it shows on the cards and in the wardrobe preview, not over the head.
 - **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá

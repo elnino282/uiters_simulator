@@ -158,15 +158,11 @@ static func prompt_key(text: String) -> String:
 static func challenge_errors(row: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
 	_check_text(out, row.get("text"), "Nội dung", CHALLENGE_TEXT_MAX)
-	var metrics: Dictionary = METRICS.get(str(row.get("game")), {})
-	var most: int = metrics.get(str(row.get("metric")), 0)
+	var most := most_of(str(row.get("game")), str(row.get("metric")), row.get("total") is bool and row.total)
 	if most == 0:
 		out.append("Trò chơi này không có cách tính đó")
-	else:
-		if row.get("total") is bool and row.total:  # the day's rounds add up (`rounds` always does)
-			most = 5 if COUNTING.has(row.metric) else most * 3
-		if not whole(row.get("target")) or int(row.target) < 1 or int(row.target) > most:
-			out.append("Mục tiêu phải từ 1 đến %d" % most)
+	elif not whole(row.get("target")) or int(row.target) < 1 or int(row.target) > most:
+		out.append("Mục tiêu phải từ 1 đến %d" % most)
 	var floor_: Variant = row.get("min_accuracy", 0)
 	if not whole(floor_) or int(floor_) < 0 or int(floor_) > 100 or (int(floor_) > 0 and str(row.get("game")) != "piano"):
 		out.append("Độ chính xác tối thiểu chỉ dùng cho Piano, từ 0 đến 100")
@@ -174,6 +170,25 @@ static func challenge_errors(row: Dictionary) -> PackedStringArray:
 		out.append("Điểm thưởng phải từ %d đến %d" % [MIN_REWARD, MAX_REWARD])
 	if not row.get("enabled") is bool or not row.get("total") is bool:
 		out.append("Thiếu trạng thái bật/tắt")
+	return out
+
+
+## The highest target of `metric` in `game`, 0 when that game does not count it. `total`: the day's rounds add up (`rounds`
+## always does).
+static func most_of(game: String, metric: String, total: bool) -> int:
+	var most: int = (METRICS.get(game, {}) as Dictionary).get(metric, 0)
+	if most == 0 or not total:
+		return most
+	return 5 if COUNTING.has(metric) else most * 3
+
+
+## Game → metric → [the highest target in one round, the highest when the day's rounds add up].
+static func most_table() -> Dictionary:
+	var out := {}
+	for game: String in METRICS:
+		out[game] = {}
+		for metric: String in METRICS[game]:
+			out[game][metric] = [most_of(game, metric, false), most_of(game, metric, true)]
 	return out
 
 

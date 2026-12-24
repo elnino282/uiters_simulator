@@ -22,6 +22,13 @@ const DEFAULT_PORT := 9080
 ## export, feature `hosted`). `deploy/Caddyfile` proxies SAME_ORIGIN_PATH to the server.
 const SAME_ORIGIN := "same-origin"
 const SAME_ORIGIN_PATH := "/ws"
+## The public server's second address (PD-126, deploy/play/): `fast_url` leads to the server `fast_url_of`, and to no
+## other, so a local or staging build never leaves its own server.
+const FAST_SETTING := "uiters/network/fast_url"
+const FAST_OF_SETTING := "uiters/network/fast_url_of"
+## True once the server's own address answered before the second one in this run of the game (BootSplash): from some
+## networks the second one is the longer way, and NetClient then leaves it out.
+static var own_address_first: bool = false
 ## The OAuth client ID (Web) that Google ID tokens must be issued for. Public, not a secret.
 const CLIENT_ID_SETTING := "uiters/auth/google_client_id"
 ## The OAuth client that debug builds use instead (origins: localhost only), so the release client allows only the
@@ -46,6 +53,12 @@ static func server_url() -> String:
 		protocol = str(JavaScriptBridge.eval("window.location.protocol", true))
 		host = str(JavaScriptBridge.eval("window.location.host", true))
 	return resolve_same_origin(pick_url(OS.get_cmdline_user_args(), query, setting_url()), protocol, host)
+
+
+## The second address of the server `url` ("" when it has none).
+static func fast_url(url: String) -> String:
+	var fast := str(ProjectSettings.get_setting(FAST_SETTING, ""))
+	return fast if not url.is_empty() and url == str(ProjectSettings.get_setting(FAST_OF_SETTING, "")) else ""
 
 
 ## The project setting with its feature-tag override (`.hosted` in the "Web Hosted" export); get_setting() alone

@@ -21,7 +21,10 @@ const GUEST_BURST := 15.0
 const ACTIVITY_DAYS := 14
 const ACTIVITY_CACHE_SECONDS := 60
 const PREVIEW_DAYS := 14
+## How many audit rows, players and reports an answer holds at most.
 const PAGE := 50
+const PLAYERS := 200
+const REPORTS := 100
 const FIRST_QUEST := "quest_orientation_day"
 
 const BUSY := "Cơ sở dữ liệu đang bận, chưa lưu gì. Thử lại sau vài giây."
@@ -66,6 +69,7 @@ func _init(store: AccountStore, google_keys: GoogleKeys, admin_config: Dictionar
 		"players": _players, "player": _player, "mute": _mute, "ban": _ban, "sign_out": _sign_out, "rename": _rename,
 		"wipe_scores": _wipe_scores,
 		"questions": _questions, "question_save": _question_save, "question_hide": _question_hide,
+		"question_revert": _question_revert,
 		"questions_check": _questions_check, "questions_publish": _questions_publish,
 		"questions_discard": _questions_discard, "questions_restore": _questions_restore,
 		"daily": _daily, "daily_revision": _daily_revision, "daily_check": _daily_check, "daily_save": _daily_save,
@@ -106,11 +110,13 @@ func handle(request: Dictionary, reply: Callable) -> void:
 		_sessions.erase(str(request.token).sha256_text())
 		reply.call(200, {})
 	elif path == "session":
-		reply.call(200, {"name": session.name})
+		reply.call(200, {"name": session.name, "waiting": _waiting()})
 	elif _routes.has(path):
 		var answer: Dictionary = _routes[path].call(body, str(session.actor))
 		var status := int(answer.get("status", 200))
 		answer.erase("status")
+		if status == 200:
+			answer.waiting = _waiting()
 		reply.call(status, answer)
 	else:
 		reply.call(404, _error("Không có chức năng này."))
@@ -167,7 +173,13 @@ func _new_session(actor: String, name: String) -> Dictionary:
 	var token := _random()
 	var now := int(clock.call())
 	_sessions[token.sha256_text()] = {"actor": actor, "name": name, "started": now, "seen": now}
-	return {"token": token, "name": name}
+	return {"token": token, "name": name, "waiting": _waiting() if accounts.is_open() else {}}
+
+
+## What waits for the owner, for the page's menu: every good answer carries it, so that the numbers there follow each
+## change. null for what a locked database could not tell.
+func _waiting() -> Dictionary:
+	return {"reports": accounts.open_reports().get("count"), "draft": accounts.has_draft(ServerContent.QUESTIONS)}
 
 
 ## The session of `token` if it still runs, its idle time starting again; {} otherwise.
@@ -210,13 +222,14 @@ func _overview(_body: Dictionary, _actor: String) -> Dictionary:
 	for peer in login.logged_in_peers():
 		online.append({"id": login.account_of(peer), "name": str(accounts.player(login.account_of(peer)).get("name", "")),
 				"room": room_of.call(peer)})
+	var editing := content.editing()
 	return {"now": now, "online": online, "playing": playing.call(), "reports": accounts.open_reports(),
-			"activity": _activity, "questions": content.bank_id, "daily": content.daily_latest().id}
+			"changes": content.changes(editing.subjects) if editing.draft else null, "activity": _activity, "questions": content.bank_id, "daily": content.daily_latest().id}
 
 
 func _audit(body: Dictionary, _actor: String) -> Dictionary:
 	var before := _id(body, "before")
-	return {"rows": accounts.audit(before, PAGE).map(_audit_row), "page": PAGE}
+	return {"rows": accounts.audit(before, PAGE, "", body.get("players") == true).map(_audit_row), "page": PAGE}
 
 
 static func _audit_row(row: Dictionary) -> Dictionary:
@@ -229,51 +242,79 @@ static func _audit_row(row: Dictionary) -> Dictionary:
 
 # --- reports ---
 
+## The open reports, oldest first; with `handled` the handled ones, with `all` both, newest first.
 func _reports(body: Dictionary, _actor: String) -> Dictionary:
 	var all: bool = body.get("all") == true
-	var rows := accounts.reports(all)
-	if all:
+	var handled: bool = body.get("handled") == true
+	var rows := accounts.reports(all, handled)
+	if all or handled:
 		rows.reverse()
-	var out: Array = []
-	for row: Dictionary in rows.slice(0, 100):
-		var context: Variant = JSON.parse_string(str(row.context_json))
-		var target := accounts.player(int(row.target))
-		out.append({"id": row.id, "at": row.created_at, "handled": int(row.handled) != 0, "room": row.room,
-				"reason": ModerationRules.reason_text(int(row.reason)), "reporter": row.reporter,
-				"reporter_name": row.reporter_name, "target": row.target, "target_name": row.target_name,
-				"times": accounts.report_count_against(int(row.target)), "muted_until": target.get("chat_muted_until", 0),
-				"banned_until": target.get("banned_until", 0), "lines": context if context is Array else []})
-	return {"rows": out, "total": rows.size()}
+	return {"rows": rows.slice(0, REPORTS).map(_report_row), "total": rows.size(), "now": int(clock.call())}
 
 
+func _report_row(row: Dictionary) -> Dictionary:
+	var context: Variant = JSON.parse_string(str(row.context_json))
+	var target := accounts.player(int(row.target))
+	return {"id": row.id, "at": row.created_at, "handled": int(row.handled) != 0, "room": row.room,
+			"reason": ModerationRules.reason_text(int(row.reason)), "reporter": row.reporter,
+			"reporter_name": row.reporter_name, "target": row.target, "target_name": row.target_name,
+			"times": accounts.report_count_against(int(row.target)), "muted_until": target.get("chat_muted_until", 0),
+			"banned_until": target.get("banned_until", 0), "admin": not target.is_empty() and _is_admin(target),
+			"deleted": accounts.is_deleted(int(row.target)), "lines": context if context is Array else []}
+
+
+## Closes the reports `ids` (or the one `id`), all about one player.
 func _report_done(body: Dictionary, actor: String) -> Dictionary:
-	var id := _id(body)
-	var report := accounts.report(id)
-	if report.is_empty():
-		return _error("Không có báo cáo này.", 404)
-	if not accounts.audited(actor, "report_done", AccountStore.audit_player(int(report.target)), "", {"report": id},
-			int(clock.call()), accounts.set_report_handled.bind(id)):
+	var ids: Variant = body.ids if body.has("ids") else [body.get("id")]
+	var first: Variant = ids[0] if ids is Array and not (ids as Array).is_empty() else null
+	var target := int(accounts.report(int(first)).get("target", 0)) if AdminRules.whole(first) else 0
+	var listed := _open_reports_of(ids, target)
+	if listed.has("error"):
+		return listed
+	var open: Array = listed.open
+	if not open.is_empty() and not accounts.audited(actor, "report_done", AccountStore.audit_player(target), "",
+			{"reports": open}, int(clock.call()), func() -> bool: return open.all(accounts.set_report_handled)):
 		return _error(BUSY, 503)
-	return {}
+	return {"closed": open.size()}
+
+
+## {open: the IDs in `ids` that are still open}, or an error when one is no report or not about account `target`. A
+## handled one is no error: the page may send a request again whose answer was lost.
+func _open_reports_of(ids: Variant, target: int) -> Dictionary:
+	var open: Array[int] = []
+	if not ids is Array or (ids as Array).size() > REPORTS:
+		return _error("Danh sách báo cáo không đọc được.", 422)
+	for id: Variant in ids:
+		var report := accounts.report(int(id)) if AdminRules.whole(id) else {}
+		if report.is_empty():
+			return _error("Không có báo cáo này.", 404) if accounts.count() > 0 else _error(BUSY, 503)
+		if int(report.target) != target:
+			return _error("Có báo cáo không phải về người này. Tải lại trang.", 422)
+		if int(report.handled) == 0 and not open.has(int(id)):
+			open.append(int(id))
+	return {"open": open}
 
 
 # --- players ---
 
+## The players `text` finds, or without it the latest logins; `held` are those with a mute or a ban running.
 func _players(body: Dictionary, _actor: String) -> Dictionary:
 	var text := AdminRules.line(body.get("text"), 60)
+	var now := int(clock.call())
+	var held := accounts.held_players(now)
 	var rows: Array
 	if text.is_empty():
-		rows = accounts.recent_players(PAGE)
+		rows = accounts.recent_players(PLAYERS)
 	else:
-		rows = accounts.find_players(text, PAGE)
+		rows = accounts.find_players(text, PLAYERS)
 		var by_id := accounts.player(int(text)) if text.is_valid_int() and text.length() < 10 else {}
 		if not by_id.is_empty() and not accounts.is_deleted(int(text)) \
 				and not rows.any(func(row: Dictionary) -> bool: return int(row.id) == int(text)):
 			rows.push_front({"id": by_id.id, "name": by_id.name, "last_login": by_id.last_login,
 					"chat_muted_until": by_id.chat_muted_until, "banned_until": by_id.banned_until})
-	for row: Dictionary in rows:
+	for row: Dictionary in rows + held:
 		row.online = login.peer_of(int(row.id)) != 0
-	return {"rows": rows, "page": PAGE, "now": int(clock.call())}
+	return {"rows": rows, "held": held, "page": PLAYERS, "now": now}
 
 
 func _player(body: Dictionary, _actor: String) -> Dictionary:
@@ -284,13 +325,15 @@ func _player(body: Dictionary, _actor: String) -> Dictionary:
 	var peer := login.peer_of(id)
 	var mssv := str(row.mssv)
 	var played := accounts.played_by(id)
+	var reports := accounts.reports(true, false, id)
+	reports.reverse()
 	return {"id": id, "name": row.name, "major": row.major, "created_at": row.created_at, "last_login": row.last_login,
 			"mssv": mssv.left(2) + "••••••" if not mssv.is_empty() else "", "drl": row.drl_total,
 			"year": DrlRules.year_of(int(row.drl_total)), "muted_until": row.chat_muted_until,
 			"banned_until": row.banned_until, "online": peer != 0, "room": room_of.call(peer) if peer != 0 else "",
 			"deleted": accounts.is_deleted(id), "admin": _is_admin(row), "rounds": played.rounds, "ratings": played.ratings,
-			"reported": accounts.report_count_against(id), "now": int(clock.call()),
-			"audit": accounts.audit(0, 20, AccountStore.audit_player(id)).map(_audit_row)}
+			"reported": reports.size(), "reports": reports.slice(0, REPORTS).map(_report_row), "now": int(clock.call()),
+			"audit": accounts.audit(0, PAGE, AccountStore.audit_player(id)).map(_audit_row)}
 
 
 ## `hours` 0 lifts the mute.
@@ -307,6 +350,7 @@ func _ban(body: Dictionary, actor: String) -> Dictionary:
 	return answer
 
 
+## A hold can close reports about the player with it (`reports`: their IDs): both are saved, in one audit row, or neither.
 func _hold(body: Dictionary, actor: String, action: String, write: Callable) -> Dictionary:
 	var id := _id(body)
 	var row := accounts.player(id)
@@ -323,10 +367,17 @@ func _hold(body: Dictionary, actor: String, action: String, write: Callable) -> 
 			return _error("Cần ghi lý do.", 422)
 	var now := int(clock.call())
 	var until := now + int(hours) * 3600 if int(hours) > 0 else 0
-	if not accounts.audited(actor, action if until > 0 else "un" + action, AccountStore.audit_player(id), reason,
-			{"until": until} if until > 0 else {}, now, write.bind(id, until)):
+	var listed := _open_reports_of(body.get("reports", []) if until > 0 else [], id)
+	if listed.has("error"):
+		return listed
+	var open: Array = listed.open
+	var detail := {"until": until} if until > 0 else {}
+	if not open.is_empty():
+		detail.reports = open
+	if not accounts.audited(actor, action if until > 0 else "un" + action, AccountStore.audit_player(id), reason, detail, now,
+			func() -> bool: return write.call(id, until) and open.all(accounts.set_report_handled)):
 		return _error(BUSY, 503)
-	return {"until": until}
+	return {"until": until, "closed": open.size()}
 
 
 func _sign_out(body: Dictionary, actor: String) -> Dictionary:
@@ -407,7 +458,8 @@ func _questions(_body: Dictionary, _actor: String) -> Dictionary:
 			var row := entry.duplicate()
 			row.subject = subject
 			rows.append(row)
-	return {"rows": rows, "draft": editing.draft, "changes": content.changes(editing.subjects), "active": content.bank_id,
+	return {"rows": rows, "draft": editing.draft, "changes": content.changes(editing.subjects),
+			"differences": content.differences(editing.subjects) if editing.draft else [], "active": content.bank_id,
 			"revisions": accounts.revisions(ServerContent.QUESTIONS, ServerContent.PUBLISHED_KEPT),
 			"slots": AdminRules.slots(editing.subjects),
 			"limits": {"text": QuestionBank.MAX_TEXT, "choice": QuestionBank.MAX_CHOICE, "why": QuestionBank.MAX_WHY}}
@@ -430,6 +482,8 @@ func _question_save(body: Dictionary, actor: String) -> Dictionary:
 		errors.append("Chưa chọn môn")
 	if not errors.is_empty():
 		return _error("Câu hỏi chưa đạt.", 422, errors)
+	if not old.is_empty() and old.merged({"note": ""}) == old.merged(ServerContent.entry_fields(entry), true):
+		return {"id": id, "unchanged": true}
 	var result := {}
 	if not accounts.audited(actor, "question_save", "question:%s" % (id if not id.is_empty() else "new"), "", {},
 			int(clock.call()), content.save_question.bind(id, entry, actor, result)):
@@ -440,18 +494,35 @@ func _question_save(body: Dictionary, actor: String) -> Dictionary:
 func _question_hide(body: Dictionary, actor: String) -> Dictionary:
 	var id := str(body.get("id", ""))
 	var hidden: bool = body.get("hidden") == true
-	if content.question(id).is_empty():
+	var old := content.question(id)
+	if old.is_empty():
 		return _error("Không có câu hỏi này.", 404)
+	if (old.get("hidden") == true) == hidden:
+		return {}
 	if not accounts.audited(actor, "question_hide" if hidden else "question_show", "question:" + id, "", {},
 			int(clock.call()), content.hide_question.bind(id, hidden, actor)):
 		return _error(BUSY, 503)
 	return {}
 
 
+## Takes one question's changes out of the draft. `exists`: whether the question is still there.
+func _question_revert(body: Dictionary, actor: String) -> Dictionary:
+	var id := str(body.get("id", ""))
+	if content.question(id).is_empty() and content.in_use(id).is_empty():
+		return _error("Không có câu hỏi này.", 404)
+	if not content.editing().draft:
+		return _error("Không có bản nháp.", 409)
+	if not accounts.audited(actor, "question_revert", "question:" + id, "", {}, int(clock.call()),
+			content.revert_question.bind(id, actor)):
+		return _error(BUSY, 503)
+	return {"exists": not content.question(id).is_empty()}
+
+
 func _questions_check(_body: Dictionary, _actor: String) -> Dictionary:
 	var editing := content.editing()
 	return {"errors": content.bank_problems(editing.subjects), "warnings": AdminRules.bank_warnings(editing.subjects),
-			"changes": content.changes(editing.subjects), "draft": editing.draft}
+			"changes": content.changes(editing.subjects), "differences": content.differences(editing.subjects),
+			"draft": editing.draft}
 
 
 func _questions_publish(body: Dictionary, actor: String) -> Dictionary:
@@ -513,7 +584,7 @@ func _daily(_body: Dictionary, _actor: String) -> Dictionary:
 				return {"id": String(challenge.challenge_id), "text": challenge.text, "reward": challenge.reward}),
 			"preview": content.preview(latest.rows, today + 1, PREVIEW_DAYS),
 			"revisions": accounts.revisions(ServerContent.DAILY, ServerContent.PUBLISHED_KEPT),
-			"metrics": AdminRules.METRICS, "limits": {"text": AdminRules.CHALLENGE_TEXT_MAX,
+			"metrics": AdminRules.most_table(), "limits": {"text": AdminRules.CHALLENGE_TEXT_MAX,
 					"reward_min": AdminRules.MIN_REWARD, "reward_max": AdminRules.MAX_REWARD}}
 
 

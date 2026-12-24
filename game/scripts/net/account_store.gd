@@ -770,13 +770,14 @@ func add_report(reporter: int, target: int, reason: int, room: String, context_j
 
 
 ## Reports, oldest first, with both players' names: [{id, reporter, reporter_name, target, target_name, reason,
-## room, context_json, created_at, handled}]. Only the open ones unless `all`.
-func reports(all: bool = false) -> Array:
+## room, context_json, created_at, handled}]. Only the open ones unless `all`; only the handled ones with `handled`;
+## only those about account `target` unless 0.
+func reports(all: bool = false, handled: bool = false, target: int = 0) -> Array:
 	return _select("""SELECT r.id AS id, r.reporter AS reporter, a.name AS reporter_name, r.target AS target,
 		t.name AS target_name, r.reason AS reason, r.room AS room, r.context_json AS context_json,
 		r.created_at AS created_at, r.handled AS handled
 		FROM reports r JOIN players a ON a.id = r.reporter JOIN players t ON t.id = r.target
-		WHERE r.handled = 0 OR ? ORDER BY r.id""", [1 if all else 0])
+		WHERE (? OR r.handled = ?) AND (? = 0 OR r.target = ?) ORDER BY r.id""", [1 if all else 0, 1 if handled else 0, target, target])
 
 
 ## The latest open report of `reporter` against `target` made at or after Unix time `since`: {id, context_json}, or
@@ -855,15 +856,17 @@ const PLAYER_ROW := "SELECT id, name, last_login, chat_muted_until, banned_until
 var _folded: Dictionary[String, String] = {}
 
 
-## Accounts whose name contains `part`, whatever its case and diacritics ("dat" finds "Đạt"; SQLite's lower() knows only
-## A–Z), at most `limit`: [{id, name, last_login, chat_muted_until, banned_until}], by name.
+## Accounts whose name contains every word of `part`, in any order and whatever its case and diacritics ("dat nguyen"
+## finds "Nguyễn Đạt"; SQLite's lower() knows only A–Z), at most `limit`: [{id, name, last_login, chat_muted_until,
+## banned_until}], by name.
 func find_players(part: String, limit: int = 50) -> Array:
-	var wanted := _fold(part)
+	var wanted := _fold(part).split(" ", false)
 	var out: Array = []
 	if wanted.is_empty():
 		return out
 	for row: Dictionary in _select(PLAYER_ROW + " ORDER BY name, id"):
-		if _fold(str(row.name)).contains(wanted):
+		var name := _fold(str(row.name))
+		if Array(wanted).all(func(word: String) -> bool: return name.contains(word)):
 			out.append(row)
 			if out.size() >= limit:
 				break
@@ -873,6 +876,11 @@ func find_players(part: String, limit: int = 50) -> Array:
 ## The accounts that logged in last, as find_players gives them.
 func recent_players(limit: int = 50) -> Array:
 	return _select(PLAYER_ROW + " ORDER BY last_login DESC, id DESC LIMIT ?", [limit])
+
+
+## The accounts with a mute or a ban running at Unix time `now`, as find_players gives them, the first to end first.
+func held_players(now: int) -> Array:
+	return _select(PLAYER_ROW + " AND (chat_muted_until > ? OR banned_until > ?) ORDER BY max(chat_muted_until, banned_until), id", [now, now])
 
 
 func _fold(text: String) -> String:
@@ -1175,11 +1183,15 @@ func audited(actor: String, action: String, target: String, reason: String, deta
 				[at, actor, action, target, reason, JSON.stringify(detail) if not detail.is_empty() else ""]))
 
 
-## The audit, newest first: rows before id `before` (0: from the newest), of one `target` unless "", at most `limit`.
-func audit(before: int = 0, limit: int = 50, target: String = "") -> Array:
-	return _select("""SELECT id, at, actor, action, target, reason, detail_json FROM admin_audit
-			WHERE (? = 0 OR id < ?) AND (? = '' OR target = ?) ORDER BY id DESC LIMIT ?""",
-			[before, before, target, target, limit])
+## The audit, newest first: rows before id `before` (0: from the newest), of one `target` unless "", only about players
+## with `players`, at most `limit`. `target_name` is the account's name today (null for another target): it is read, not
+## stored, so that a deleted account leaves none here.
+func audit(before: int = 0, limit: int = 50, target: String = "", players: bool = false) -> Array:
+	return _select("""SELECT a.id AS id, a.at AS at, a.actor AS actor, a.action AS action, a.target AS target,
+			a.reason AS reason, a.detail_json AS detail_json, p.name AS target_name FROM admin_audit a
+			LEFT JOIN players p ON a.target LIKE 'player:%' AND p.id = CAST(substr(a.target, 8) AS INTEGER)
+			WHERE (? = 0 OR a.id < ?) AND (? = '' OR a.target = ?) AND (? = 0 OR a.target LIKE 'player:%')
+			ORDER BY a.id DESC LIMIT ?""", [before, before, target, target, 1 if players else 0, limit])
 
 
 ## Deletes the audit rows written before Unix time `before` (ServerCleanup).
@@ -1213,14 +1225,28 @@ func played_by(id: int) -> Dictionary:
 
 
 ## The numbers of the admin page's first screen since Unix time `since`: {players: how many accounts there are, new_players:
-## [{day, count}], rounds: [{game, count}], matches: [{game, count}]}; {} when the database could not answer. `day` is a
-## Vietnam day (DailyRules).
+## [{day, count}], active_players: [{day, count}], active_week, active_week_before, rounds: [{game, count}], matches:
+## [{game, count}]}; {} when the database could not answer. `day` is a Vietnam day (DailyRules). Active: played a round or
+## an online match, or earned ĐRL (the daily check-in too); the game keeps nothing about someone who only walked and
+## chatted. `active_week` counts the people of the days from the 8th after `since` on, `active_week_before` of the 7 days
+## before.
 func activity(since: int) -> Dictionary:
 	var players := _select("SELECT COUNT(*) AS n FROM players WHERE google_sub NOT LIKE ?", [DELETED + "%"])
 	if players.is_empty():
 		return {}
+	var first := DailyRules.day_of(since)
+	var active := """WITH seen AS (SELECT player_id, (created_at + %d) / %d AS day FROM scores WHERE created_at >= %d
+			UNION SELECT mp.player_id, (m.ended_at + %d) / %d FROM match_players mp JOIN matches m ON m.id = mp.match_id WHERE m.ended_at >= %d
+			UNION SELECT player_id, day FROM drl_events WHERE day >= %d)
+			SELECT %%s FROM seen JOIN players p ON p.id = seen.player_id WHERE p.google_sub NOT LIKE ? %%s""" % [
+			DailyRules.TIME_ZONE, DailyRules.DAY, since, DailyRules.TIME_ZONE, DailyRules.DAY, since, first]
+	var weeks := _select(active % ["""COUNT(DISTINCT CASE WHEN seen.day >= ? THEN seen.player_id END) AS week,
+			COUNT(DISTINCT CASE WHEN seen.day < ? THEN seen.player_id END) AS earlier""", ""], [first + 7, first + 7, DELETED + "%"])
 	# created_at is the text of a UTC time.
 	return {"players": int(players[0].n),
+			"active_players": _select(active % ["seen.day AS day, COUNT(*) AS count", "GROUP BY seen.day ORDER BY seen.day"], [DELETED + "%"]),
+			"active_week": int(weeks[0].week) if not weeks.is_empty() else 0,
+			"active_week_before": int(weeks[0].earlier) if not weeks.is_empty() else 0,
 			"new_players": _select("""SELECT (CAST(strftime('%s', created_at) AS INTEGER) + ?) / ? AS day, COUNT(*) AS count
 					FROM players WHERE google_sub NOT LIKE ? AND CAST(strftime('%s', created_at) AS INTEGER) >= ?
 					GROUP BY day ORDER BY day""", [DailyRules.TIME_ZONE, DailyRules.DAY, DELETED + "%", since]),
@@ -1261,6 +1287,13 @@ func revisions(kind: String, limit: int, body: bool = false) -> Array:
 func draft(kind: String) -> Dictionary:
 	var rows := _select("SELECT * FROM content_revisions WHERE kind = ? AND published_at = 0 ORDER BY id DESC LIMIT 1", [kind])
 	return rows[0] if not rows.is_empty() else {}
+
+
+## Whether there is a draft of `kind`, without reading it; null when the database could not answer (a lock).
+func has_draft(kind: String) -> Variant:
+	if not _exec("SELECT 1 FROM content_revisions WHERE kind = ? AND published_at = 0 LIMIT 1", [kind]):
+		return null
+	return not (_db.get(&"query_result") as Array).is_empty()
 
 
 func set_draft(id: int, body_json: String, at: int) -> bool:

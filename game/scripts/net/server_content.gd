@@ -106,12 +106,19 @@ func save_question(id: String, entry: Dictionary, actor: String, result: Diction
 		(subjects[entry.subject].questions as Array).append(row)
 	if row.is_empty() or str(row.kind) != "text":
 		return false
-	for key: String in ["text", "choices", "answer", "why", "category", "difficulty", "note"]:
-		row[key] = entry[key]
+	row.merge(entry_fields(entry), true)
 	if str(row.note).is_empty():
 		row.erase("note")
 	result.id = row.id
 	return _write_draft(subjects, actor)
+
+
+## What save_question() writes of `entry`.
+static func entry_fields(entry: Dictionary) -> Dictionary:
+	var out := {}
+	for key: String in ["text", "choices", "answer", "why", "category", "difficulty", "note"]:
+		out[key] = entry[key]
+	return out
 
 
 ## Work for AccountStore.audited: hides or shows question `id` in the draft.
@@ -124,6 +131,28 @@ func hide_question(id: String, hidden: bool, actor: String) -> bool:
 	if hidden:
 		row["hidden"] = true
 	return _write_draft(subjects, actor)
+
+
+## Work for AccountStore.audited: makes question `id` in the draft what it is in the bank in use: as it is there, gone when
+## it is not there, back when the draft lacks it.
+func revert_question(id: String, actor: String) -> bool:
+	var subjects: Dictionary = (editing().subjects as Dictionary).duplicate(true)
+	var used := in_use(id)
+	for subject: String in subjects:
+		var list: Array = subjects[subject].questions
+		var at := list.find_custom(func(entry: Dictionary) -> bool: return entry.id == id)
+		if at >= 0 and used.is_empty():
+			list.remove_at(at)
+		elif at >= 0:
+			list[at] = used.duplicate(true)
+		elif not _find({subject: _bank[subject]}, id).is_empty():
+			list.append(used.duplicate(true))
+	return _write_draft(subjects, actor)
+
+
+## The question as the lessons have it, or {}.
+func in_use(id: String) -> Dictionary:
+	return _find(_bank, id)
 
 
 ## What keeps `subjects` from being published, the game's own check last.
@@ -153,32 +182,45 @@ func use_bank(id: int, subjects: Dictionary) -> void:
 	classroom.set_bank(QuestionBank.from_texts(texts(_bank)))
 
 
-## How many questions differ between the bank in use and `subjects`: {added, changed, hidden, shown, removed}. `removed`:
-## in the lessons now and not in `subjects` at all (an older revision, or a draft older than the packaged bank).
-func changes(subjects: Dictionary) -> Dictionary:
-	var out := {"added": 0, "changed": 0, "hidden": 0, "shown": 0, "removed": 0}
-	var before := {}
+## The questions that differ between the bank in use and `subjects`: [{id, kinds, before, after}]. `kinds` holds one or two
+## of "added", "changed", "hidden", "shown" and "removed" (in the lessons now and not in `subjects` at all: an older
+## revision, or a draft older than the packaged bank); `before` and `after` are the entries, {} where there is none.
+func differences(subjects: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var used := {}
 	for subject: String in _bank:
 		for entry: Dictionary in _bank[subject].questions:
-			before[entry.id] = entry
+			used[entry.id] = entry
 	for subject: String in subjects:
 		for entry: Dictionary in subjects[subject].questions:
-			var old: Dictionary = before.get(entry.id, {})
-			before.erase(entry.id)
+			var old: Dictionary = used.get(entry.id, {})
+			used.erase(entry.id)
+			var kinds: Array[String] = []
 			if old.is_empty():
-				out.added += 1
-				continue
-			if (old.get("hidden") == true) != (entry.get("hidden") == true):
-				out["hidden" if entry.get("hidden") == true else "shown"] += 1
-			var a := old.duplicate()
-			var b := entry.duplicate()
-			a.erase("hidden")
-			b.erase("hidden")
-			if a != b:
-				out.changed += 1
-	for entry: Dictionary in before.values():
+				kinds.append("added")
+			else:
+				if (old.get("hidden") == true) != (entry.get("hidden") == true):
+					kinds.append("hidden" if entry.get("hidden") == true else "shown")
+				var a := old.duplicate()
+				var b := entry.duplicate()
+				a.erase("hidden")
+				b.erase("hidden")
+				if a != b:
+					kinds.append("changed")
+			if not kinds.is_empty():
+				out.append({"id": entry.id, "kinds": kinds, "before": old, "after": entry})
+	for entry: Dictionary in used.values():
 		if entry.get("hidden") != true:
-			out.removed += 1
+			out.append({"id": entry.id, "kinds": ["removed"], "before": entry, "after": {}})
+	return out
+
+
+## How many questions differ, by kind: {added, changed, hidden, shown, removed}.
+func changes(subjects: Dictionary) -> Dictionary:
+	var out := {"added": 0, "changed": 0, "hidden": 0, "shown": 0, "removed": 0}
+	for row in differences(subjects):
+		for kind: String in row.kinds:
+			out[kind] += 1
 	return out
 
 
@@ -212,7 +254,10 @@ static func _find(subjects: Dictionary, id: String) -> Dictionary:
 	return {}
 
 
+## Keeps `subjects` as the draft; without a difference from the bank in use there is none.
 func _write_draft(subjects: Dictionary, actor: String) -> bool:
+	if differences(subjects).is_empty():
+		return accounts.drop_draft(QUESTIONS)
 	var body := JSON.stringify(subjects)
 	var draft := accounts.draft(QUESTIONS)
 	var now := int(clock.call())

@@ -149,8 +149,6 @@ var cleanup: ServerCleanup
 var measure: ServerMeasure
 var daily: ServerDaily
 var drl: ServerDrl
-## The line every player reads when someone graduates (G12b).
-const GRADUATION_FORMAT := "Chúc mừng %s đã tốt nghiệp UIT!"
 var accounts := AccountStore.new()
 var google_keys: GoogleKeys
 ## Members only: peer → room code, and peer → display name.
@@ -1054,7 +1052,7 @@ func _on_quest_finished(peer_id: int, quest_id: StringName) -> void:
 
 ## A player graduated (800 ĐRL, G12b): its room sees confetti, every logged-in player reads it in the chat.
 func _on_graduated(peer_id: int) -> void:
-	var text := GRADUATION_FORMAT % _names.get(peer_id, "")
+	var text := ChatRules.GRADUATION_FORMAT % _names.get(peer_id, "")
 	var code := room_of(peer_id)
 	for peer in login.logged_in_peers():
 		lobby.send_announcement(peer, text, room_of(peer) == code and not code.is_empty())
