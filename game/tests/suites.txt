@@ -58,6 +58,7 @@ suite | 3 | --fixed-fps 60 --script res://tests/minigame_approach_test.gd | Mini
 suite | 2 | --fixed-fps 60 --script res://tests/guide_route_test.gd | First quest arrow route: a bot follows the arrow from the gate A guard, and from side approaches, to Tòa A (MAP-01)
 suite | 4 | --fixed-fps 60 --script res://tests/progress_test.gd | Server progress (G5; quest events only where they happen, SEC-M4)
 suite | 4 | --fixed-fps 60 --script res://tests/wardrobe_screen_test.gd | Thẻ SV & Tủ đồ (G5b; StudentCard page, slots, grid, save on close, G12c/G12d)
+suite | 3 | --fixed-fps 60 --script res://tests/football_fives_test.gd | Football 2v2 on a five-a-side pitch (rules, controls, snapshots)
 suite | 6 | --fixed-fps 60 --script res://tests/head_football_test.gd | Head football prototype (mirrored contacts, scoring, variants and local flow)
 suite | 26 | --fixed-fps 60 --script res://tests/football_ai_test.gd | Head football computer player (PD-066)
 suite | 145 | --fixed-fps 60 --script res://tests/football_balance_test.gd | Head football balance, shooting first (PD-066)

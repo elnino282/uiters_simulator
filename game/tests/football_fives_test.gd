@@ -1,0 +1,22 @@
+extends SceneTreeTest
+## godot --headless --path game --fixed-fps 60 --script res://tests/football_fives_test.gd
+const R = FivesRules
+
+
+func run_tests() -> void:
+	_squads()
+
+
+func _squads() -> void:
+	check_eq(R.NAMES.size(), 10, "Ten footballers")
+	for i in R.NAMES.size():
+		check_eq(R.NAMES.find(R.NAMES[i]), i, "Unique name")
+	for side in 2:
+		var roles: Array[String] = []
+		for i in 5:
+			var player := 5 * side + i
+			check_eq(R.team(player), side, "Five per side")
+			check_eq(R.keeper(player), i == 0, "Only the first wears gloves")
+			roles.append(R.role(player))
+		check_eq(roles.count("Hậu vệ"), 2, "Two defenders")
+		check_eq(roles.count("Tiền đạo"), 2, "Two forwards")
