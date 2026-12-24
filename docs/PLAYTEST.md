@@ -322,6 +322,24 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 - Cho ba người nghe hai bản theo thứ tự xen kẽ. Ghi riêng bản được chọn, độ dễ chịu, cảm giác chân thực
   và khả năng phân biệt sự kiện. Mục tiêu ít nhất hai người chọn bản mới.
 
+## Chơi thử Sân 5 giao hữu 2v2
+
+Dùng bốn tài khoản có thẻ sinh viên, ít nhất một máy tính và một điện thoại. Cả máy chủ và các máy chơi
+đều cần bản có [Sân 5](HEAD_FOOTBALL.md#sân-5-giao-hữu-2v2).
+
+1. Cùng vào một phòng, đến sân bóng đá. A, B, C, D lần lượt chọn **Sân 5 · 2v2**.
+   A và B thấy mình ở đội Đỏ, C và D ở đội Trắng. Ba người sẵn sàng vẫn phải chờ người thứ tư.
+2. D quay lại rồi vào lại. Cả bốn kiểm tra đội, bấm **Sẵn sàng**. Kiểm tra có mười cầu thủ,
+   hai thủ môn khác màu áo, đủ tên trong phòng chờ và mỗi người thấy một tam giác vàng riêng.
+3. A thả phím hướng và nhấn J. B chạy xuống nhận bóng rồi chạm Chuyền để trả lại.
+   A hướng về hậu vệ rồi chuyền, kiểm tra A chuyển sang hậu vệ, B vẫn giữ cầu thủ cũ.
+4. C đổi người, áp sát và cướp bóng. Thử sút chính diện và sút chéo góc.
+   Khi có bàn, so tỉ số ở bốn máy và kiểm tra đội thủng lưới được giao bóng.
+5. D mở bảng tạm dừng. Đồng hồ vẫn chạy. Ngắt mạng D vài giây, kiểm tra đồng hồ đứng lại,
+   nối lại đúng tài khoản và kiểm tra đội, tỉ số và thời gian. Đá hết trận và so kết quả cả bốn máy.
+6. Về sân và mở trận mới. A chủ động rời trận, ba máy kia phải thấy lý do kết thúc.
+   Kiểm tra có thể mở **Đấu tại chỗ** 1v1 ngay sau đó.
+
 ## Chơi thử giao hữu và xếp hạng của năm môn
 
 Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 33.
