@@ -9,3 +9,16 @@ static func keeper_target(side: int, ball: Vector2) -> Vector2:
 	var depth := clampf(32.0 - local.x * 0.16, 12.0, 26.0)
 	var offset := clampf((local.y - R.MID.y) * 0.68, -R.MOUTH + 7, R.MOUTH - 7)
 	return R.oriented(Vector2(depth, R.MID.y + offset), side)
+
+
+static func support(player: int, ball: Vector2, attacking: bool) -> Vector2:
+	var side := R.team(player)
+	var local := R.oriented(ball, side)
+	var start: Vector2 = R.HOMES[player % R.PER_TEAM]
+	var forward := player % R.PER_TEAM >= 3
+	var advance := (local.x - R.MID.x) * (0.78 if forward else 0.46)
+	var depth := start.x + advance + (88.0 if attacking else -34.0)
+	var width := start.y + (local.y - R.MID.y) * 0.28
+	if attacking and forward:
+		width += signf(start.y - R.MID.y) * 30.0
+	return R.oriented(Vector2(clampf(depth, 48, R.SIZE.x - 48), width), side)
