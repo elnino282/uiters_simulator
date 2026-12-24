@@ -4,6 +4,7 @@ const R = FivesRules
 
 
 func run_tests() -> void:
+	_combination()
 	_goals()
 	_shape()
 	_delivery()
@@ -108,3 +109,26 @@ func _goals() -> void:
 	check_eq(game.owner, 3, "Red would restart")
 	game.step(keys)
 	check_eq(game.ticks_left, 0, "Final state is stable")
+
+
+func _combination() -> void:
+	var game := FivesMatch.new()
+	var keys: Array[int] = [R.Key.PASS, 0, 0, 0]
+	game.countdown = 0
+	game.step(keys)
+	keys[0] = 0
+	for tick in 30:
+		game.step(keys)
+		if game.owner >= 0:
+			break
+	check_eq(game.owner, 4, "Partner receives the ball")
+	keys[1] = R.Key.PASS | R.Key.LEFT
+	game.step(keys)
+	keys[1] = 0
+	for tick in 50:
+		game.step(keys)
+		if game.owner >= 0:
+			break
+	check_eq(game.owner, 2, "Aimed pass to the defender")
+	check_eq(game.controlled[1], 2, "The passer takes over the defender")
+	check_eq(game.controlled[0], 3, "Other human is unaffected")
