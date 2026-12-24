@@ -149,6 +149,10 @@ func _defending() -> void:
 	game.step(keys)
 	check_eq(game.owner, 3, "Protected touch")
 	game.hold_ticks = 14
+	keys[2] = R.Key.LEFT
+	game.step(keys)
+	check_eq(game.owner, 3, "Running alone does not tackle")
+	keys[2] = R.Key.PASS
 	game.step(keys)
 	check_eq(game.owner, 8, "Tackle wins possession")
 	check(game.recovery[3] > 0, "No immediate steal back")

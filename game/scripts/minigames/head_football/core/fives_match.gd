@@ -187,7 +187,7 @@ func _challenge(keys: Array[int]) -> void:
 		if R.team(i) == R.team(owner) or recovery[i] > 0:
 			continue
 		var seat := controlled.find(i)
-		if seat >= 0 and not keys[seat] & K.PASS:
+		if seat >= 0 and (keys[seat] & K.PASS) == 0:
 			continue
 		var distance := positions[i].distance_to(ball)
 		var reach := 24.0 if seat >= 0 else 17.0
