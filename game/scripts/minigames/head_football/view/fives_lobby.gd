@@ -33,3 +33,24 @@ func _input(event: InputEvent) -> void:
 	if is_visible_in_tree() and event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		back_requested.emit()
+
+
+func set_touch_enabled(on: bool) -> void:
+	%Help.text = "Cần gạt để chạy · Chuyền để phối hợp hoặc cướp bóng · Sút · Đổi người" if on else \
+			"WASD chạy · Shift tăng tốc · J chuyền hoặc cướp · K sút · L đổi người"
+
+
+func refused(reason: int) -> void:
+	var line := "Sân đang bận, hãy thử lại sau"
+	if reason == ServerMatches.Refusal.FULL:
+		line = "Trận này đã đủ bốn người"
+	elif reason == ServerMatches.Refusal.NOT_AT_COURT:
+		line = "Hãy tới gần biển sân bóng đá"
+	closed(line)
+
+
+func closed(line: String) -> void:
+	state = {}
+	%Ready.disabled = true
+	%Status.text = line
+	%Back.grab_focus()
