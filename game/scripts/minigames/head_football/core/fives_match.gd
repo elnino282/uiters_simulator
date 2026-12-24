@@ -219,3 +219,24 @@ func _possess(keys: Array[int]) -> void:
 		pass_to(target, run)
 	else:
 		_challenge(keys)
+
+
+func step(keys: Array[int]) -> void:
+	if ticks_left <= 0:
+		return
+	if countdown > 0:
+		countdown -= 1
+		return
+	last_goal = -1
+	ticks_left -= 1
+	for i in recovery.size():
+		recovery[i] = maxi(recovery[i] - 1, 0)
+	_move(keys)
+	if owner >= 0:
+		_possess(keys)
+	else:
+		_roll()
+
+
+func winner() -> int:
+	return -1 if score[0] == score[1] else 0 if score[0] > score[1] else 1
