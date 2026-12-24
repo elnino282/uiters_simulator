@@ -59,6 +59,12 @@
 - Đã có: chung server, chung tài khoản Google → nhân vật, đồ, điểm đi theo người; người laptop và điện thoại gặp nhau trong cùng phòng. Điện thoại chơi bằng trình duyệt hoặc **APK Android** ([DEPLOYMENT.md](DEPLOYMENT.md) mục 8), có cần gạt ảo, nút chạm và giao diện cảm ứng riêng (PD-068).
 - Còn mở: BXH công bằng giữa bàn phím và cảm ứng (tách bảng hoặc gắn icon 💻/📱). App iPhone để cuối.
 
+### Sân 5 giao hữu 2v2
+
+Ở sân bóng đá, bốn người cùng phòng có thể chọn [Sân 5](HEAD_FOOTBALL.md#sân-5-giao-hữu-2v2).
+Mỗi đội có hai người chơi và ba cầu thủ máy. Cả hai cùng phối hợp chuyền, đổi người và dứt điểm.
+Đây là chế độ giao hữu riêng, không tính điểm xếp hạng.
+
 ### Đấu online 1v1 (PD-115)
 
 Bóng bàn, bida, cầu lông, bóng rổ và [bóng đá](HEAD_FOOTBALL.md) đều có giao hữu và xếp hạng. Tạo trận riêng tại sân hoặc bàn để gửi mã,
