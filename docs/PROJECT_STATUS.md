@@ -166,12 +166,13 @@ Bóng bàn có Tập 5 quả (dưới 40 giây), bida có 3 cú mẫu trong Luy�
 Mỗi mức có ba sao (thắng, một điều kiện kỹ năng, một pha đẹp); điều kiện ghi sẵn ở màn vào trận, sao hiện ở đó, ở màn kết quả và trong Sổ tay.
 Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn còn.
 
-**Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
+**Bóng đá.** E ở sân bóng đá mở menu chọn chế độ. Head Football có trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
 đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
 Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có phòng chờ hai ghế khi
 giao hữu tại sân, mời bạn xuyên phòng,
 xếp hạng, đấu lại và giữ chỗ khi mất mạng. Máy chủ lưu trận `football` và tính Elo riêng, kể cả khi hòa.
-Độ khó Vừa và Khó chưa đo lại bằng người thật.
+Sân 5 có giao hữu 2v2 cùng phòng, mỗi đội hai người điều khiển và ba cầu thủ máy, có chuyền, cướp, đổi người và sút.
+Trận 2v2 không tính Elo hay ĐRL. Độ khó Vừa và Khó của 1v1 chưa đo lại bằng người thật.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).
 
 **Cầu lông.** Hai khu sân trên campus (PD-074 a, b `Accepted`): menu đối kháng dùng chung, trận 1v1 với máy 3 mức, chạm
@@ -295,7 +296,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 | G8R | Đối kháng làm lại nhìn ngang 1v1 (PD-059) | Xong (PR #74) |
 | G8S | Âm thanh, kiểu cầu thủ, Đang nóng, vật phẩm (PD-060) | S1 xong (PR #75); S2–S4 chưa làm |
 | G8T…T-5 | Lối chơi theo thể loại, thanh lực, khắc chế, Học chơi (PD-061…065) | Xong (PR #75) |
-| HF | [UIT Head Football](HEAD_FOOTBALL.md) trên campus (PD-066, PD-115) | Đã có đấu máy và online 1v1. Còn thử hai thiết bị thật và phát hành cùng máy chủ. |
+| HF | [UIT Head Football](HEAD_FOOTBALL.md) trên campus (PD-066, PD-115) | Đã có đấu máy, online 1v1 và giao hữu Sân 5 2v2. Còn thử 1v1 và 2v2 trên thiết bị thật và phát hành cùng máy chủ. |
 | BD | UIT Badminton trên campus (PD-074) | Đã merge (PR #100, #101); còn thiếu như mục Cầu lông |
 | NX | Nhà xe theo video của chủ dự án, điểm khám phá thứ 10 | Đã dựng, art đã duyệt; còn đo FPS ở nhà xe lớn trên điện thoại |
 | TC | Nội thất Tòa C 3 tầng theo video (PD-090), prototype Figma "Tòa C – Nội thất" | T1, T2, T3 xong, nối bằng thang A, B, C; bốn lối ra vào (cửa chính, torii, phía quán cafe và phía Tòa E); art đã duyệt |
@@ -312,7 +313,7 @@ Chi tiết: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Mốc kiểm thử
 
-`game/tests/suites.txt` có 194 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
+`game/tests/suites.txt` có 197 check Godot, gồm hai suite fuzz (`fuzz_rules_test`, `fuzz_server_test`). Lần chạy đủ gần
 nhất ở máy (macOS, Godot 4.7.2, gồm check bản xuất Web) đạt cả 194; các check Python và test công cụ Discord đạt. Cả
 danh sách chạy trên CI của mỗi PR. Chạy ở máy:
 `python tools/run_godot_suites.py --godot <đường dẫn Godot 4.7.2>` (`--only <tên>` để chạy vài check, `--list` để xem).
