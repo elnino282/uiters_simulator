@@ -207,3 +207,30 @@ func _show_pose(facing: int) -> void:
 		sprite.position = VersusArt.headgear_position(gear.entry, head_offset, tilt)
 		if not bool(gear.entry[1]):
 			_tuck_under(sprite, layers[layers.size() - 1])
+
+
+## On the team pitch the match supplies ground positions in two dimensions.
+func show_runner(point: Vector2, attack: int, carrying: bool, kick: int, cheering: bool) -> void:
+	var delta := point - to_position if _placed else Vector2.ZERO
+	if delta.length() > SNAP_DISTANCE:
+		delta = Vector2.ZERO
+	if not _placed or absf(delta.x) > 0.2:
+		scale.x = 0.5 * (attack if not _placed else signf(delta.x))
+	scale.y = 0.5
+	_placed = true
+	to_position = point
+	position = point.round()
+	_clock += 1
+	_stride += delta.length()
+	stance = &"idle"
+	frame = int(_clock / 12.0) % 4
+	if cheering:
+		stance = &"celebrate"
+		frame = int(_clock / 8.0) % 4
+	elif kick > 0:
+		stance = &"kick_drive"
+		frame = clampi(4 - ceili(kick / 2.0), 0, 3)
+	elif delta.length_squared() > 0.01:
+		stance = &"run_ball" if carrying else &"run"
+		frame = int(_stride / 8.0) % 6
+	_show_pose(1 if scale.x > 0 else -1)
