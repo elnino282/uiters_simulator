@@ -251,6 +251,7 @@ func _prediction() -> void:
 	var start := match_state.positions[3]
 	client.advance(R.Key.RIGHT)
 	check(client.feet[3].x > start.x, "Move before the next snapshot")
+	check_eq(client.ball, client.feet[3] + Vector2(8, 0), "Dribble tracks local prediction")
 	check_eq(inputs[0], [1, 10, PackedInt32Array([8, R.Key.RIGHT])], "Round and sequence sent")
 	for i in 60:
 		client.advance(R.Key.RIGHT)

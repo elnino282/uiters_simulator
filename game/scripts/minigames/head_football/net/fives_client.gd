@@ -63,5 +63,10 @@ func advance(mask: int) -> void:
 		_predicted = FivesRules.in_play(_predicted + delta)
 		feet[player] += delta
 	feet[player] = feet[player].lerp(_predicted, 0.36) if feet[player].distance_to(_predicted) < 32 else _predicted
+	if game.owner == player and away == 0 and game.countdown == 0:
+		var aim := FivesRules.direction(mask)
+		if aim == Vector2.ZERO:
+			aim = Vector2.RIGHT if FivesRules.team(player) == 0 else Vector2.LEFT
+		ball = (feet[player] + aim * 8).clamp(Vector2.ONE, FivesRules.SIZE - Vector2.ONE)
 	sequence += 1
 	send_input.call(sequence, tick, PackedInt32Array([round_id, mask]))
