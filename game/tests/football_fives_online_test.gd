@@ -16,6 +16,8 @@ func run_tests() -> void:
 		check(await NetTestSupport.walk_on_server(self, server, game.net.api.get_unique_id(), PITCH), "At pitch")
 	await _queue()
 	await _start()
+	if _flow(0).screen is FivesScreen:
+		await _play()
 	for game in shells:
 		game.net.disconnect_from_server()
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(game.settings_path))
@@ -85,3 +87,27 @@ func _start() -> void:
 		check_eq(screen.client.seat, i, "Controls for the right seat")
 		check_eq(screen.get_node("Touch").visible, i == 1, "Per-device touch mode")
 		check_eq(screen.client.game.controlled[i], [3, 4, 8, 9][i], "Each starts on a different striker")
+
+
+func _play() -> void:
+	var table := server.match_hub.lobbies.match_of(shells[0].net.api.get_unique_id())
+	var game := table.fives.game
+	check(await _wait(func() -> bool: return game.countdown == 0), "Kickoff")
+	var key := InputEventAction.new()
+	key.action = &"fives_pass"
+	key.pressed = true
+	_flow(0).screen._input(key)
+	check(await _wait(func() -> bool: return game.owner == 4), "Keyboard pass")
+	check(await _wait(func() -> bool:
+		return shells.all(func(shell: GameShell) -> bool: return shell.minigames.football.screen.client.game.owner == 4)),
+		"All four see the receiving partner")
+	var touch := _flow(1).screen.get_node("Touch/Pass") as TouchActionButton
+	var event := InputEventScreenTouch.new()
+	event.position = touch.get_global_rect().get_center()
+	event.pressed = true
+	Input.parse_input_event(event)
+	await ticks(2)
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	check(await _wait(func() -> bool: return game.owner == 3), "Touch return")
