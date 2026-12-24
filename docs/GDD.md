@@ -61,8 +61,9 @@
 
 ### Sân 5 giao hữu 2v2
 
-Ở sân bóng đá, bốn người cùng phòng có thể chọn [Sân 5](HEAD_FOOTBALL.md#sân-5-giao-hữu-2v2).
-Mỗi đội có hai người chơi và ba cầu thủ máy. Cả hai cùng phối hợp chuyền, đổi người và dứt điểm.
+[Sân 5](HEAD_FOOTBALL.md#sân-5-giao-hữu-2v2) cho phép đá một mình hoặc cùng một bạn trong phòng
+đấu với máy ở ba mức Dễ, Vừa, Khó. Bốn người cùng phòng có thể chia hai đội đá 2v2.
+Mỗi bên có năm cầu thủ phối hợp chuyền, đổi người và dứt điểm.
 Đây là chế độ giao hữu riêng, không tính điểm xếp hạng.
 
 ### Đấu online 1v1 (PD-115)

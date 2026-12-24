@@ -2,10 +2,21 @@
 
 ## Sân 5 giao hữu 2v2
 
-Bốn người tới cùng biển **Sân bóng đá** trong một phòng campus, nhấn E rồi chọn **Sân 5 · 2v2**.
-Hai người vào trước cùng đội Đỏ, hai người sau cùng đội Trắng. Kiểm tra tên đồng đội trước khi bấm
-**Sẵn sàng**. Trận tự bắt đầu khi đủ bốn người sẵn sàng. Nếu có người rời phòng chờ, những người còn lại
-chọn lại **Sẵn sàng** sau khi kiểm tra đội mới. Phòng chờ mở tối đa 5 phút.
+Tới biển **Sân bóng đá**, nhấn E hoặc nút tương tác. Trong hàng **Sân 5 · Đá đội**, chọn cách chơi.
+
+| Nút | Cách vào trận |
+|---|---|
+| **1 người đấu máy** | Đá ngay với đội Trắng, kể cả khi ngoại tuyến. Bạn điều khiển cầu thủ Đỏ nhận bóng, máy hỗ trợ chạy chỗ. |
+| **2 người đấu máy** | Hai bạn dùng hai thiết bị, vào cùng phòng campus và cùng tới sân. Cả hai đá cho đội Đỏ. Phòng chờ hiện mức máy người vào trước đã chọn. |
+| **2v2 · 4 người** | Bốn người cùng phòng tới sân. Hai người vào trước cùng đội Đỏ, hai người sau cùng đội Trắng. |
+
+Hai kiểu đấu máy dùng chung ba mức, chọn độc lập với 1v1. Máy **Dễ** áp sát chậm, thường sút gần.
+Máy **Vừa** tăng tốc khi đuổi bóng và nhắm góc xa thủ môn. Máy **Khó** áp sát nhanh hơn, có thể sút từ xa,
+hậu vệ và thủ môn cũng di chuyển nhanh hơn. Trong trận 2v2, hai đội có cùng khả năng hỗ trợ.
+
+Khi chơi qua mạng, kiểm tra tên đồng đội và mức máy nếu có rồi bấm **Sẵn sàng**. Trận tự bắt đầu
+khi đủ người sẵn sàng. Nếu có người rời phòng chờ, những người còn lại chọn lại **Sẵn sàng**
+sau khi kiểm tra đội mới. Phòng chờ mở tối đa 5 phút.
 
 | Vai trò | Đỏ, tấn công sang phải | Trắng, tấn công sang trái |
 |---|---|---|
@@ -14,13 +25,13 @@ chọn lại **Sẵn sàng** sau khi kiểm tra đội mới. Phòng chờ mở 
 | Tiền đạo | Đình Bắc, Văn Tùng | Thanh Nhàn, Xuân Son |
 
 Mỗi người bắt đầu ở một tiền đạo. Tam giác vàng chỉ cầu thủ của bạn, xanh nhạt chỉ đồng đội cùng chơi.
-Tên hai cầu thủ hiện dưới sân, cạnh sơ đồ thu nhỏ. Máy điều khiển ba cầu thủ còn lại trong mỗi đội.
+Tên hai cầu thủ hiện dưới sân, cạnh sơ đồ thu nhỏ. Máy điều khiển các cầu thủ còn lại.
 Thủ môn tự khép góc, bắt bóng và chuyền lên. Cầu thủ máy còn lại chạy chỗ hoặc áp sát người cầm bóng.
 
 | Thao tác | Bàn phím | Cảm ứng |
 |---|---|---|
 | Di chuyển và tăng tốc | WASD hoặc phím mũi tên, giữ Shift để tăng tốc | Cần gạt và nút Chạy |
-| Chuyền cho đồng đội cùng chơi | Thả hướng rồi nhấn J | Thả cần gạt rồi chạm Chuyền |
+| Chuyền cho đồng đội được ghi tên | Thả hướng rồi nhấn J | Thả cần gạt rồi chạm Chuyền |
 | Chuyền theo hướng, kể cả về hậu vệ | Giữ hướng và nhấn J | Đẩy cần gạt rồi chạm Chuyền |
 | Cướp bóng khi áp sát | J | Cướp |
 | Sút về khung thành đối phương | K, giữ lên hoặc xuống để nhắm góc | Sút, kết hợp cần gạt |
@@ -32,7 +43,8 @@ Khi cầu thủ máy ngoài sân nhận đường chuyền của bạn, bạn ch
 khung thành. Đội thủng lưới giao bóng. Trận có 90 giây bóng sống, hòa thì giữ nguyên tỉ số.
 Đây là giao hữu tại sân, không lưu lịch sử, không tính Elo hay ĐRL.
 
-Mở bảng tạm dừng chỉ ngắt điều khiển của mình. Chủ động rời trận thì cả bốn dừng chơi.
+Khi đá một mình, tạm dừng sẽ dừng đồng hồ. Bấm **Về chọn trận** để đổi mức máy hoặc kiểu đấu.
+Khi chơi qua mạng, mở bảng tạm dừng chỉ ngắt điều khiển của mình. Chủ động rời trận thì mọi người dừng chơi.
 Khi mất kết nối, trận đứng lại và máy chủ giữ ghế tối đa 30 giây cộng dồn mỗi người.
 Vào lại cùng tài khoản và cùng phòng để đá tiếp. Hết thời gian chờ, trận bị hủy.
 Xem [các bước chơi thử](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
@@ -47,7 +59,7 @@ Xem [các bước chơi thử](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
 ## Chơi 1v1 với người trên campus (PD-115, PD-123)
 
 Đăng nhập, vào phòng và tới biển **Sân bóng đá**. Mở **Chơi bóng đá** bằng phím E hoặc nút tương tác.
-Ở hàng **Chơi với người**, chọn cách vào trận.
+Ở hàng **Bóng đá đầu to · 1v1**, chọn cách vào trận.
 
 - **Đấu tại chỗ** mở phòng chờ hai ghế trên nền sân bóng đá. Người còn lại đến cùng sân trong cùng phòng campus
   và cũng chọn **Đấu tại chỗ**. Cả hai bấm **Sẵn sàng**, rồi chủ trận bấm **Bắt đầu**. Khi ghế thứ hai còn trống,
@@ -78,7 +90,7 @@ Xem [cách thử với hai thiết bị](PLAYTEST.md#chơi-thử-giao-hữu-và-
 1. Vào game như bình thường. Đi tới sân bóng đá ở bãi cỏ giữa đường dọc Tòa C và quảng trường Tòa D, phía tây bắc hai sân bóng rổ.
 2. Tới biển **Sân bóng đá** ở mép sân, phía con đường dọc Tòa C. Khi hiện chữ **Chơi bóng đá**, bấm E.
 3. Trận đầu tiên có từng câu nhắc ngắn (chạy, sút, nhảy) trên sân; làm theo thì câu đó biến mất. Muốn tập trước thì chọn **Thử một cú sút** (xem dưới).
-4. Màn vào trận **Sân bóng đá** giống bóng rổ, mọi thứ trên một trang: chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay** là vào trận; cạnh đó là **Chơi với người**, **Thử một cú sút** và **Học chơi**. Esc lùi lại một màn.
+4. Trên màn **Sân bóng đá**, ở hàng 1v1, chọn **Dễ / Vừa / Khó** (nhớ mức chơi lần trước) rồi **Đá ngay**. **Thử một cú sút** và **Học chơi** ở hàng cuối. Esc lùi lại một màn.
 5. Trận đấu với máy dài 60 giây và mở bằng đếm ngược 3-2-1. HUD giống bóng rổ: bảng điểm gỗ có mặt hai cầu thủ, đồng hồ nháy đỏ 10 giây cuối, ô **Siêu sút** hai bên, thanh phím ở dưới. Phím: A/D chạy, W nhảy, J sút, I siêu sút (một lần mỗi trận). Esc mở màn tạm dừng (Tiếp tục, Cách chơi, Rời trận). Chuyển tab hoặc rời cửa sổ thì trận tự tạm dừng và nhả mọi phím.
 6. Hết giờ thì hiện **Thắng! / Thua / Hòa!** kèm bảng thống kê hai bên: Bàn thắng, Phản lưới (bóng mình đưa vào lưới nhà), Sút trúng / sút, Đánh đầu, Vô-lê · móc bóng, Siêu sút, Cứu thua, Đệm bóng. Dưới bảng có một câu khen từ số liệu trận và, khi không thắng, một gợi ý. Chọn **Đấu lại** để chơi tiếp cùng mức, nút giữa để lên mức (khi thắng), thử mức dễ hơn hoặc **Thử một cú sút** (khi thua), hoặc rời sân để về campus.
 

@@ -32,7 +32,7 @@ in git. Language: owner-facing docs are Vietnamese (VI), engineering docs are En
 | Doc | Lang | Contents |
 |---|---|---|
 | [BASKETBALL.md](BASKETBALL.md) | VI | Ném bóng and the 1v1 side-view versus, offline and online |
-| [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md) | VI | Five-a-side online 2v2, Head Football 1v1, moves and the A/B/C test scene (PD-066, PD-123) |
+| [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md) | VI | Five-a-side solo, co-op and online 2v2, Head Football 1v1, moves and the A/B/C test scene (PD-066, PD-123) |
 | [BADMINTON.md](BADMINTON.md) | VI | UIT Badminton: rules, timing, stamina, computer levels, courts |
 | [POOL.md](POOL.md) | VI | UIT 8-Ball Pool: rules, controls, physics, computer levels, online 1v1 with a held seat, what is still open, sources and licences |
 | [PINGPONG.md](PINGPONG.md) | VI | Table tennis (3D court, PD-104): controls, rules, physics, computer levels, what is still to measure and to build, sources and licences |
