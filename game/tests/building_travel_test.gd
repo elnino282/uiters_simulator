@@ -32,11 +32,47 @@ func run_tests() -> void:
 	current_scene = game
 	await ticks(3)
 	host = game.level_host
+	await _test_toa_a_entrance_visibility()
 	await _test_doors()
 	await _test_canopies()
 	await _test_arrival_behind_a_building()
 	game.queue_free()
 	await ticks(1)
+
+
+func _test_toa_a_entrance_visibility() -> void:
+	var door := _door("ToaADoor")
+	var player := host.facade().player
+	var prompt := game.gameplay.prompt
+	var building := host.current.get_node("World/ToaA")
+	for offset: float in [-20.0, 0.0, 20.0]:
+		await _put(&"level_campus", &"toa_a_door")
+		player.global_position.x += offset
+		Input.action_press(&"move_up")
+		await ticks(25)
+		Input.action_release(&"move_up")
+		await ticks(6)
+		check(player.is_on_wall() and host.facade().detector.focus == door,
+				"The front door is usable when pressed against the facade at %s" % player.global_position)
+		var body := Rect2(player.global_position + Paperdoll.CELL_OFFSET, Vector2(Paperdoll.CELL_SIZE))
+		for column: Sprite2D in building.get_children():
+			if (column.global_transform * column.get_rect()).intersects(body):
+				check(roundf(column.global_position.y) < roundf(player.global_position.y),
+						"%s sorts behind the player after pixel snapping" % column.name)
+		_check_clear_prompt(prompt, player)
+		Input.action_press(&"campus_jump")
+		await ticks(12)
+		Input.action_release(&"campus_jump")
+		check(player.paperdoll().position.y < 0.0, "Jump reaches the top of the doorway pose")
+		_check_clear_prompt(prompt, player)
+		await ticks(14)
+
+
+func _check_clear_prompt(prompt: InteractionPrompt, player: Player) -> void:
+	var body := Rect2(Paperdoll.CELL_OFFSET, Vector2(Paperdoll.CELL_SIZE))
+	var on_canvas := player.paperdoll().get_global_transform_with_canvas() * body
+	check(prompt.is_visible_in_tree() and not (prompt.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, prompt.size)).intersects(on_canvas),
+			"The door's prompt remains visible and clears the character")
 
 
 ## The frame that swaps the level can take hundreds of milliseconds, and the engine then catches up on physics ticks:

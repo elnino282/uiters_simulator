@@ -177,6 +177,9 @@ Các số này là **giả thuyết**, không dùng để chỉnh độ khó.
 
 ## Chơi thử lối vào Tòa A và chỗ ngồi
 
+Ở cửa chính Tòa A, đi từ sân lát gạch lên cho đến khi nhân vật chạm mặt tiền. Kiểm tra nhân vật hiện rõ khi đứng
+và khi nhảy sát cửa, lời nhắc **Vào tòa A** nằm phía trên. Bấm **E** hoặc chạm lời nhắc để vào sảnh.
+
 1. Từ đường phía nam, đi theo lối chéo lên Tòa A rồi quay lại. Quan sát ở cả hai chiều xem có tán cây nào che
    ghế, biển hay nhân vật. Thử hai đầu của năm ghế trước sảnh và ba ghế dọc lối đi.
 2. Nhấn **E** hoặc chạm **Ngồi**. Khi ngồi, lời nhắc biến mất. Dùng phím hoặc cần điều khiển để đứng dậy.

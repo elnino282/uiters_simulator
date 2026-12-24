@@ -629,6 +629,7 @@ texture_filter = 1
 y_sort_enabled = true
 metadata/decision = "PD-118: the approved picture cut into 16 px screen columns, each at the front-most ground point of its own walls (its northernmost one), so the concave front never covers a player who stands on the forecourt"
 metadata/source = "game/assets/campus/buildings/uit_building_toa_a_v02.png, unchanged; collision stays on Phase02/Buildings/building_07"
+metadata/note = "Columns at the entrance sort 2 px north of the facade ground line to clear the player after pixel snapping."
 
 [node name="UpperC00" type="Sprite2D" parent="World/ToaA"]
 position = Vector2(-1213, -694)
@@ -855,58 +856,58 @@ region_enabled = true
 region_rect = Rect2(432, 221, 16, 442)
 
 [node name="UpperC28" type="Sprite2D" parent="World/ToaA"]
-position = Vector2(-765, -732)
+position = Vector2(-765, -734)
 texture = ExtResource("37_toa_a")
 centered = false
-offset = Vector2(0, -449)
+offset = Vector2(0, -447)
 region_enabled = true
 region_rect = Rect2(448, 214, 16, 449)
 
 [node name="UpperC29" type="Sprite2D" parent="World/ToaA"]
-position = Vector2(-749, -732)
+position = Vector2(-749, -734)
 texture = ExtResource("37_toa_a")
 centered = false
-offset = Vector2(0, -466)
+offset = Vector2(0, -464)
 region_enabled = true
 region_rect = Rect2(464, 197, 16, 466)
 
 [node name="UpperC30" type="Sprite2D" parent="World/ToaA"]
-position = Vector2(-733, -733)
+position = Vector2(-733, -735)
 texture = ExtResource("37_toa_a")
 centered = false
-offset = Vector2(0, -482)
+offset = Vector2(0, -480)
 region_enabled = true
 region_rect = Rect2(480, 180, 16, 482)
 
 [node name="UpperC31" type="Sprite2D" parent="World/ToaA"]
-position = Vector2(-717, -733)
+position = Vector2(-717, -735)
 texture = ExtResource("37_toa_a")
 centered = false
-offset = Vector2(0, -499)
+offset = Vector2(0, -497)
 region_enabled = true
 region_rect = Rect2(496, 163, 16, 499)
 
 [node name="UpperC32" type="Sprite2D" parent="World/ToaA"]
-position = Vector2(-701, -734)
+position = Vector2(-701, -736)
 texture = ExtResource("37_toa_a")
 centered = false
-offset = Vector2(0, -514)
+offset = Vector2(0, -512)
 region_enabled = true
 region_rect = Rect2(512, 147, 16, 515)
 
 [node name="UpperC33" type="Sprite2D" parent="World/ToaA"]
-position = Vector2(-685, -734)
+position = Vector2(-685, -736)
 texture = ExtResource("37_toa_a")
 centered = false
-offset = Vector2(0, -531)
+offset = Vector2(0, -529)
 region_enabled = true
 region_rect = Rect2(528, 130, 16, 531)
 
 [node name="UpperC34" type="Sprite2D" parent="World/ToaA"]
-position = Vector2(-669, -734)
+position = Vector2(-669, -736)
 texture = ExtResource("37_toa_a")
 centered = false
-offset = Vector2(0, -548)
+offset = Vector2(0, -546)
 region_enabled = true
 region_rect = Rect2(544, 113, 16, 548)
 
@@ -9115,6 +9116,7 @@ position = Vector2(-712, -728)
 guide_route = NodePath("../GuideRoutes/ToaADoor")
 subject_id = &"door_toa_a"
 prompt = "Vào tòa A"
+prompt_offset = Vector2(0, -27)
 target_level = &"level_toa_a"
 target_spawn = &"entrance"
 leads_to = Array[StringName]([&"level_toa_a_f2"])
