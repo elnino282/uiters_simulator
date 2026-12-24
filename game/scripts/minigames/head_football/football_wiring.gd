@@ -42,6 +42,7 @@ var _net: NetClient
 var lobbies: MatchLobbyWiring
 var _wire: NetMatch
 var _client: FootballMatchClient
+var _fives: FivesClient
 var _resume: Array = []
 
 ## What the match just played brought, for its result.
@@ -83,9 +84,10 @@ func open(court: StringName) -> bool:
 func close() -> void:
 	if not is_open():
 		return
-	if (_client != null or screen is FivesLobby) and is_instance_valid(_wire):
+	if (_client != null or _fives != null or screen is FivesLobby) and is_instance_valid(_wire):
 		_wire.leave()
 	_client = null
+	_fives = null
 	_swap(null)
 	modes.release(ModeController.Mode.MINIGAME)
 	closed.emit()
@@ -217,7 +219,7 @@ func _on_chapter_completed(chapter: int) -> void:
 # --- Two players through the shared lobby (PD-115) ---
 
 func is_online_match() -> bool:
-	return _client != null and screen is FootballVersusScreen
+	return (_client != null and screen is FootballVersusScreen) or _fives != null
 
 
 func _refresh_online() -> void:
@@ -269,7 +271,11 @@ func _show_gone() -> void:
 
 
 func _on_started(info: Dictionary, bytes: PackedByteArray) -> void:
-	if lobbies == null or not lobbies.accept_start(info):
+	if info.get("mode", "") == FivesRules.MODE:
+		if not screen is FivesLobby and not info.get("resumed", false):
+			_wire.leave()
+			return
+	elif lobbies == null or not lobbies.accept_start(info):
 		_wire.leave()
 		return
 	_resume = [info, bytes]
@@ -282,6 +288,15 @@ func _try_resume() -> void:
 	if not is_open() and (not modes.is_exploring() or not modes.request(ModeController.Mode.MINIGAME)):
 		return
 	var info: Dictionary = _resume[0]
+	if info.get("mode", "") == FivesRules.MODE:
+		_fives = FivesClient.new(info, _resume[1])
+		_resume.clear()
+		_fives.send_input = _wire.send_input
+		mode = FivesRules.MODE
+		var field := _show(FIVES_MATCH) as FivesScreen
+		field.leave_requested.connect(close)
+		field.start(_fives)
+		return
 	_client = FootballMatchClient.new(info, _resume[1])
 	_resume.clear()
 	_client.send_input = _wire.send_input
@@ -296,7 +311,9 @@ func _try_resume() -> void:
 
 
 func _snapshot(ack: int, tick: int, bytes: PackedByteArray) -> void:
-	if _client != null:
+	if _fives != null:
+		_fives.snapshot(ack, tick, bytes)
+	elif _client != null:
 		_client.on_snapshot(ack, tick, bytes)
 
 
