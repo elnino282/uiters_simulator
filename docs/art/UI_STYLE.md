@@ -466,7 +466,7 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   tuyến thì dòng `OnlineMeta` trên ô nhập ghi "Lan đang ngoại tuyến, chưa gửi được". Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
   (2.98:1, mục 8).
 - **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
-  theo), hàng "Chat hiện" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
+  theo), hàng "Hiện trong chat" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
   phòng"); mặc định Thường, cả hai bật. Hàng "Biểu cảm", tách khỏi bong bóng: "Giảm" (không hiện vỗ tay và thẻ mời vỗ tay) và
   "Chỉ từ bạn bè"; mặc định cả hai tắt. Đổi là lưu và áp dụng ngay.
 - **Trạng thái gửi** (PD-097): tin chưa được máy chủ xác nhận nằm cuối log: "Đang gửi: …" (`#674c3b`) hoặc "Chưa gửi: …"
@@ -574,6 +574,16 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   giây hoặc khi bấm phím; không chặn đi lại.
 - Mở chat: **T** hoặc **Enter** (action `chat_open`) khi đang đi lại; gõ chữ giữ mode MENU nên người chơi đứng yên.
   Enter gửi và giữ ô mở; Enter khi ô trống hoặc Esc đóng ô (Esc không mở menu tạm dừng).
+
+### Cài đặt
+
+- Khung gỗ 590×300 chia đôi bằng đường kẻ 1 px. Bên trái là Âm thanh và Hiển thị, bên phải là Điều khiển và
+  Minigame. Mỗi tiêu đề nhóm dùng `UiSection` trên nền giấy sẫm. Các cặp Bật/Tắt thẳng cột. Ánh sáng theo giờ thật
+  chỉ hiện nhãn Sắp có.
+- Mức âm lượng hiện bằng thanh xanh và phần trăm. Phần trăm có nền vàng khi thanh đang được chọn. Sau khi lưu,
+  chữ **Đã lưu** nằm giữa các tab và nút Đóng để vẫn đọc được khi cuộn.
+- Tên người chơi nằm riêng phía trên Đổi phòng và Đăng xuất. Bấm Đăng xuất lần đầu thì nút đổi thành câu xác nhận
+  ngay tại chỗ. Mở Cài đặt từ màn đăng nhập, chọn phòng hoặc tạm dừng trận thì ẩn nhóm tài khoản.
 
 ### Sổ tay (tab của menu, G10; bố cục 07/12/2026)
 
@@ -785,7 +795,8 @@ Trên cảm ứng, nhãn nút không kèm tên phím. Khi thắng, phối hợp 
   Ba thẻ cao hơn để các nút nằm gọn trong thẻ. Ô tên hiển thị nằm bên dưới ba thẻ.
 - **Tạo nhân vật:** nút xoay, Đi học, Thể thao, Ngẫu nhiên, Tiếp tục và ô nhập tên có vùng chạm tối thiểu 44×44.
 - **Thẻ bạn bè và Cài đặt:** mỗi nút trên thẻ bạn bè có ô riêng ít nhất 44×44. Thẻ cuộn khi nội dung dài hơn vùng an
-  toàn. Trang Cài đặt chính cuộn trong khung, có nút lớn ít nhất 50×50 và thanh âm lượng cao 50 px.
+  toàn. Trang Cài đặt chính cuộn trong khung, có nút ít nhất 50×50 và thanh âm lượng cao 52 px. Hai cột cuộn cùng
+  nhau. Mục Gợi ý nằm dưới tiêu đề Điều khiển, hướng dẫn thao tác nằm ngay dưới hàng Cảm ứng.
 - **Discord:** Cài đặt › Liên kết dùng các nút ít nhất 44×44 và cuộn nội dung khi cần, giữ Quay lại ở cuối khung.
   Hai nút Bật/Tắt ở Thẻ SV có vùng chạm riêng. Trên thẻ thu nhỏ của bạn bè, ô Discord và nút Chép nằm cạnh Thẻ SV.
 - **Bàn phím ảo & Compose Bar:** `TouchComposeBar` (`scripts/ui/touch/touch_compose_bar.gd`, gắn qua `TouchUi.ensure_compose_bar`) neo ở mép trên

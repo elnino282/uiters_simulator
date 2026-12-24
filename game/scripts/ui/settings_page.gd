@@ -38,7 +38,6 @@ const DEFAULT_VOLUME := 80
 const DEFAULT_VOLUMES: Dictionary[StringName, int] = {&"Music": 60, &"SFX": DEFAULT_VOLUME, &"Piano": DEFAULT_VOLUME}
 const PERCENT_FORMAT := "%d%%"
 const OFFSET_FORMAT := "Độ trễ âm thanh: %+d ms"
-const SOON := "Sắp có"
 const SAVED := "Đã lưu"
 const LOGOUT := "Đăng xuất"
 const LOGOUT_CONFIRM := "Bấm lần nữa để thoát"
@@ -76,7 +75,6 @@ var _delete_armed: bool = false
 var _unlink_armed: bool = false
 ## The Discord row as DiscordLinkState.view() gave it last.
 var _discord_view: Dictionary = {}
-var _touch_guide: VBoxContainer
 
 @onready var _sliders: Dictionary[StringName, HSlider] = {&"Music": %MusicSlider, &"SFX": %SfxSlider, &"Piano": %PianoSlider}
 @onready var _percents: Dictionary[StringName, Label] = {&"Music": %MusicPercent, &"SFX": %SfxPercent, &"Piano": %PianoPercent}
@@ -122,12 +120,24 @@ func _ready() -> void:
 	var touch_group := ButtonGroup.new()
 	for btn: Button in [_touch_auto, _touch_on, _touch_off]:
 		btn.button_group = touch_group
+	# HSlider takes its track height from the style's content margins. Keep the shared progress bar untouched.
+	var track := get_theme_stylebox(&"background", &"OnlineBar").duplicate() as StyleBox
+	track.content_margin_top = 4.0
+	track.content_margin_bottom = 4.0
+	var fill := get_theme_stylebox(&"fill", &"OnlineBar")
 	for bus: StringName in _sliders:
-		_sliders[bus].value_changed.connect(func(percent: float) -> void:
+		var slider := _sliders[bus]
+		slider.add_theme_stylebox_override(&"slider", track)
+		for state in [&"grabber_area", &"grabber_area_highlight"]:
+			slider.add_theme_stylebox_override(state, fill)
+		slider.focus_entered.connect(_percents[bus].set.bind(&"theme_type_variation", &"UiSpeakerLabel"))
+		slider.focus_exited.connect(_percents[bus].set.bind(&"theme_type_variation", &"OnlineTitle"))
+		slider.value_changed.connect(func(percent: float) -> void:
 			_volumes_dirty = true
+			(%Status as Label).text = ""
 			_percents[bus].text = PERCENT_FORMAT % int(percent)
 			apply_volume(bus, int(percent)))
-		_sliders[bus].drag_ended.connect(func(changed: bool) -> void:
+		slider.drag_ended.connect(func(changed: bool) -> void:
 			if changed:
 				_store({}))
 	var motion_group := ButtonGroup.new()
@@ -164,10 +174,6 @@ func _ready() -> void:
 	(%JoinServer as Button).pressed.connect(community_requested.emit)
 	_discord_action.pressed.connect(_on_discord_action)
 	_discord_cancel.pressed.connect(func() -> void: discord_action_requested.emit(DiscordLinkState.ACTION_CANCEL))
-	for locked: Button in [%LightOn, %LightOff]:
-		locked.disabled = true
-		locked.tooltip_text = SOON
-	_build_touch_guide()
 	var page := MobilePlatform.web_screen()
 	apply_platform(MobilePlatform.is_android(), page == null or bool(page.canFullscreen()))
 
@@ -182,17 +188,24 @@ func apply_platform(is_android: bool, can_fullscreen: bool = true) -> void:
 
 ## Swaps the PC key legend for the touch controls summary and expands action touch targets when touch is enabled (Figma A17).
 func set_touch_enabled(on: bool) -> void:
+	if _touch_enabled == on:
+		return
 	_touch_enabled = on
 	for path: String in ["%PrivacyBack", "%PrivacyPage", "%Credits", "%DeleteAccount", "%LogoutEverywhere"]:
 		TouchUi.apply_min_height(get_node_or_null(path) as Control, on, TouchUi.DEFAULT_TOUCH_MIN_HEIGHT)
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if on else ScrollContainer.SCROLL_MODE_DISABLED
+	(_columns.get_node("ScrollGap") as Control).visible = on
+	(_columns.get_node("Right/TipsRow") as BoxContainer).vertical = on
+	# The first four rows fit above the fold. The last four and the account actions fit at the bottom.
+	for path: String in ["Left/SoundTitle", "Left/DisplayTitle", "Right/TipsRow/KeysTitle", "Right/MinigameTitle"]:
+		TouchUi.apply_min_height(_columns.get_node(path) as Control, on, 30.0)
 	for slider: HSlider in _sliders.values():
-		TouchUi.apply_min_height(slider, on, 50.0)
-	for button: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off,
+		TouchUi.apply_min_height(slider, on, 52.0)
+	for button: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off, _tips_on, _tips_off,
 			_text_normal, _text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends,
-			_football_reduced, _football_full, _vibration_on, _vibration_off, _tips_on, _tips_off, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
-		TouchUi.apply_min_height(button, on, 50.0)
-		button.custom_minimum_size.x = 50.0 if on else 0.0
+			_football_reduced, _football_full, _vibration_on, _vibration_off, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
+		var upper_row := button in [_touch_auto, _touch_on, _touch_off, _tips_on, _tips_off]
+		TouchUi.apply_min_height(button, on, 52.0 if upper_row else 50.0)
 		button.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
 	for path: String in ["%LinkedBack", "%DiscordAction", "%DiscordCancel", "%JoinServer"]:
 		var button := get_node(path) as Button
@@ -200,38 +213,10 @@ func set_touch_enabled(on: bool) -> void:
 		button.custom_minimum_size.x = TouchUi.DEFAULT_TOUCH_MIN_HEIGHT if on else 0.0
 	_linked_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if on else ScrollContainer.SCROLL_MODE_DISABLED
 	var right := _columns.get_node("Right")
-	if right == null:
-		return
 	for i in 5:
-		var row := right.get_node_or_null("Key%d" % i) as Control
-		if row != null:
-			row.visible = not on
+		(right.get_node("Key%d" % i) as Control).visible = not on
 	(%VibrationRow as Control).visible = on
-	if _touch_guide != null:
-		_touch_guide.visible = on
-
-
-func _build_touch_guide() -> void:
-	var right := _columns.get_node("Right")
-	var title_row := right.get_node("TipsRow")
-	if right == null or title_row == null:
-		return
-	_touch_guide = VBoxContainer.new()
-	_touch_guide.name = "TouchGuide"
-	_touch_guide.visible = false
-	_touch_guide.add_theme_constant_override(&"separation", 2)
-	for line_text: String in [
-		"Tự động: bật khi chạm hoặc trên điện thoại.",
-		"Kéo cần gạt để đi. Chạm mũi tên lên để nhảy.",
-		"Giữ nút bàn tay khi di chuyển để chạy nhanh.",
-		"Chạm nhanh nút bàn tay để tương tác.",
-	]:
-		var lbl := Label.new()
-		lbl.text = line_text
-		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_touch_guide.add_child(lbl)
-	right.add_child(_touch_guide)
-	right.move_child(_touch_guide, title_row.get_index() + 1)
+	(right.get_node("TouchGuide") as Control).visible = on
 
 
 ## Reads the saved settings into the controls; `display_name` is the account's name. `online`: in a room, so Đổi
@@ -243,6 +228,8 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	_logout_armed = false
 	_logout.text = LOGOUT
 	_logout.visible = not in_match
+	(_columns.get_node("Right/AccountRow") as Control).visible = not in_match
+	(_columns.get_node("Right/AccountActions") as Control).visible = not in_match
 	(%EverywhereRow as Control).visible = online and not in_match
 	_switch_room.visible = online and not in_match
 	_delete.visible = online and not in_match
@@ -386,6 +373,7 @@ func show_privacy(on: bool) -> void:
 	_columns.visible = not on
 	_scroll.visible = not on
 	_privacy.visible = on
+	(%Status as Label).visible = not on
 	if is_visible_in_tree():
 		(%PrivacyBack if on else %Privacy).grab_focus()
 
@@ -396,6 +384,7 @@ func show_linked(on: bool) -> void:
 	_columns.visible = not on
 	_scroll.visible = not on
 	_linked.visible = on
+	(%Status as Label).visible = not on
 	if on:
 		_linked_scroll.scroll_vertical = 0
 	_disarm_unlink()

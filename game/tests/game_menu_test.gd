@@ -39,6 +39,7 @@ func run_tests() -> void:
 	await _test_not_in_other_modes()
 	await _test_exploration_and_notebook()
 	await _test_settings()
+	await _test_settings_layout()
 	await _test_settings_reselect()
 	await _test_clock_panel()
 	check(not paused, "Nothing ever paused the game")
@@ -452,7 +453,9 @@ func _test_settings() -> void:
 	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), 40, "but is kept when the page closes")
 	check(game.menu.open(GameMenu.Tab.SETTINGS), "Cài đặt opens again")
 	check_eq(int(slider.value), 40, "with the kept volume")
-	check((page.get_node("%LightOn") as Button).disabled and (page.get_node("%LightOn") as Button).tooltip_text == "Sắp có", "%LightOn is shown locked")
+	var lighting := page.get_node("%Columns/Left/LightRow") as Control
+	check(lighting.tooltip_text == "Sắp có" and lighting.find_children("*", "BaseButton").is_empty(),
+			"Upcoming lighting is labelled and has no actionable toggle")
 	check((page.get_node("%LightSoon") as Label).is_visible_in_tree() and (page.get_node("%LightSoon") as Label).text == "Sắp có", "and says Sắp có on screen")
 	var keys: Array[String] = []
 	for i in 5:
@@ -496,6 +499,61 @@ func _test_settings() -> void:
 	check(not (page.get_node("%SwitchRoom") as Control).visible, "Đổi phòng is hidden outside a room")
 	game.menu.close()
 	AudioServer.set_bus_volume_db(piano_bus, 0.0)
+
+
+func _test_settings_layout() -> void:
+	check(game.menu.open(GameMenu.Tab.SETTINGS), "Open settings to compare input modes")
+	var page := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
+	var scroll := page.get_node("%SettingsScroll") as ScrollContainer
+	var left := page.get_node("%Columns/Left") as Control
+	var right := page.get_node("%Columns/Right") as Control
+	var account := page.get_node("%Account") as Label
+	var logout := page.get_node("%Logout") as Button
+	var status := page.get_node("%Status") as Label
+	var local := LocalSettings.new(TEST_SETTINGS)
+	# Rebuild the compact layout after scrolling on touch as well.
+	for touch: bool in [false, true, false]:
+		menu.set_touch_enabled(touch)
+		page.open(local, "W".repeat(RoomRules.NAME_MAX), true)
+		await ticks(3)
+		var content := scroll.get_global_rect()
+		check_eq(page.size, Vector2(590, 300), "The settings frame keeps its size (touch=%s)" % touch)
+		check_eq(scroll.get_v_scroll_bar().visible, touch, "Only touch needs scrolling")
+		check(absf(left.size.x - right.size.x) <= 1.0, "Both columns get equal space")
+		check(left.get_global_rect().end.x < right.global_position.x and right.get_global_rect().end.x <= content.end.x,
+				"The columns fit next to each other")
+		var before := right.get_global_rect()
+		var music := page.get_node("%MusicSlider") as HSlider
+		music.grab_focus()
+		music.value = 100 if music.value < 100 else 95
+		music.drag_ended.emit(true)
+		await ticks(2)
+		check_eq(right.get_global_rect(), before, "Volume and save feedback cannot move either column")
+		check_eq(status.text, SettingsPage.SAVED, "A slider release confirms the save")
+		var feedback := status.get_global_rect()
+		check(not feedback.intersects(_tabs(menu).get_global_rect()) and not feedback.intersects((menu.get_node("%Close") as Control).get_global_rect()),
+				"Save feedback clears the tabs and Close")
+		for path: String in ["%MusicSlider", "%SfxSlider", "%PianoSlider", "%TouchAuto", "%TouchOff", "%Calibrate", "%FullscreenOn"]:
+			check(content.encloses((page.get_node(path) as Control).get_global_rect()), "%s starts fully visible" % path)
+		if touch:
+			check_eq((left.get_node("DisplayTitle") as Control).global_position.y,
+					(right.get_node("MinigameTitle") as Control).global_position.y, "Touch section headings line up")
+			check(right.get_global_rect().end.x < scroll.get_v_scroll_bar().global_position.x, "Space before the scroll bar")
+			scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+			await ticks(2)
+		check_eq(status.get_global_rect(), feedback, "Saving stays visible when scrolled")
+		check(account.size.x >= text_width(account.text) and account.get_global_rect().end.y <= logout.global_position.y,
+				"The longest name has its own line above the account actions")
+		var account_area := account.get_global_rect()
+		logout.pressed.emit()
+		await ticks(2)
+		check_eq(account.get_global_rect(), account_area, "Asking again before logout cannot shorten the account name")
+		for path: String in ["%FullscreenOn", "%Calibrate", "%Defaults", "%Privacy", "%Linked", "%SwitchRoom", "%Logout"]:
+			var control := page.get_node(path) as Control
+			check(content.encloses(control.get_global_rect()) and (not touch or control.size.y >= 50.0),
+					"%s is fully reachable at the bottom" % path)
+		check_eq((page.get_node("%Defaults") as Control).global_position.y, logout.global_position.y, "The action rows line up")
+	menu.close()
 
 
 func _test_settings_reselect() -> void:
