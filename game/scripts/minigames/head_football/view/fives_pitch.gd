@@ -84,3 +84,15 @@ func _jersey(athlete: FootballAthlete, index: int) -> void:
 		ramp = PackedColorArray([Color("35566b"), Color("9b9c91"), CHALK, Color.WHITE])
 	for layer: Sprite2D in [athlete.sheets[1], athlete.move_sheets[1]]:
 		(layer.material as ShaderMaterial).set_shader_parameter(&"skin_to", ramp)
+
+
+func present(client: FivesClient) -> void:
+	var game := client.game
+	for i in runners.size():
+		var player := runners[i]
+		var point := ORIGIN + client.feet[i]
+		var team := FivesRules.team(i)
+		player.z_index = roundi(point.y)
+		player.show_runner(point, 1 - 2 * team, game.owner == i,
+				game.release_ticks if game.last_kicker == i else 0,
+				game.last_goal == team and game.countdown > 100)
