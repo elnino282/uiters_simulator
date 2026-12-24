@@ -22,3 +22,16 @@ static func support(player: int, ball: Vector2, attacking: bool) -> Vector2:
 	if attacking and forward:
 		width += signf(start.y - R.MID.y) * 30.0
 	return R.oriented(Vector2(clampf(depth, 48, R.SIZE.x - 48), width), side)
+
+
+static func presser(side: int, points: Array[Vector2], controlled: Array[int], ball: Vector2) -> int:
+	var closest := -1
+	var best := INF
+	for i in points.size():
+		if R.team(i) != side or i in controlled or R.keeper(i):
+			continue
+		var distance := points[i].distance_squared_to(ball)
+		if distance < best:
+			best = distance
+			closest = i
+	return closest
