@@ -12,6 +12,7 @@ var score: Array[int] = [0, 0]
 var ball := R.MID
 var velocity := Vector2.ZERO
 var owner := -1
+var recovery: Array[int] = []
 var hold_ticks := 0
 var last_kicker := -1
 var release_ticks := 0
@@ -32,6 +33,8 @@ func kickoff(side: int) -> void:
 	release_ticks = 0
 	receiver = -1
 	passer = -1
+	recovery.resize(R.NAMES.size())
+	recovery.fill(0)
 	positions.clear()
 	for i in R.NAMES.size():
 		positions.append(R.home(i))
@@ -172,3 +175,26 @@ func _collect() -> void:
 	release_ticks = maxi(0, release_ticks - 1)
 	if closest >= 0:
 		receive(closest, passer if closest == receiver else -1)
+
+
+func _challenge(keys: Array[int]) -> void:
+	if hold_ticks < 12 or R.keeper(owner):
+		return
+	var winner := -1
+	var best := INF
+	for i in positions.size():
+		if R.team(i) == R.team(owner) or recovery[i] > 0:
+			continue
+		var seat := controlled.find(i)
+		if seat >= 0 and not keys[seat] & K.PASS:
+			continue
+		var distance := positions[i].distance_to(ball)
+		var reach := 24.0 if seat >= 0 else 17.0
+		if seat >= 0 or distance <= reach:
+			recovery[i] = 32
+		if distance <= reach and distance < best:
+			winner = i
+			best = distance
+	if winner >= 0:
+		recovery[owner] = 26
+		receive(winner)
