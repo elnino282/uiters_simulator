@@ -479,6 +479,24 @@ func peer_left(peer: int, dropped: bool) -> void:
 	var t := match_of(peer)
 	if t == null:
 		return
+	if t.fives != null:
+		var index := t.peers.find(peer)
+		_by_peer.erase(peer)
+		if t.round_id == 0:
+			t.peers.remove_at(index)
+			t.names.remove_at(index)
+			t.ids.remove_at(index)
+			t.looks.remove_at(index)
+			t.ready.fill(false)
+			if t.peers.is_empty():
+				_close(t, "")
+			else:
+				_lobby(t)
+		else:
+			t.peers[index] = 0
+			if not dropped or t.peers.all(func(p: int) -> bool: return p == 0):
+				_close(t, "Có người đã rời trận")
+		return
 	if t.round_id == 0 and dropped and not t.local:
 		_by_peer.erase(peer)
 		var held := t.peers.find(peer)
