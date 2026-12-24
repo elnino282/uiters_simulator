@@ -68,6 +68,7 @@ var settings := LocalSettings.new()
 var _touch_enabled: bool = false
 ## True once open() read a settings file: before that nothing is written.
 var _opened: bool = false
+var _volumes_dirty: bool = false
 ## Đăng xuất was pressed once and waits for the second press.
 var _logout_armed: bool = false
 var _everywhere_armed: bool = false
@@ -123,11 +124,12 @@ func _ready() -> void:
 		btn.button_group = touch_group
 	for bus: StringName in _sliders:
 		_sliders[bus].value_changed.connect(func(percent: float) -> void:
+			_volumes_dirty = true
 			_percents[bus].text = PERCENT_FORMAT % int(percent)
 			apply_volume(bus, int(percent)))
 		_sliders[bus].drag_ended.connect(func(changed: bool) -> void:
 			if changed:
-				save())
+				_store({}))
 	var motion_group := ButtonGroup.new()
 	_football_reduced.button_group = motion_group
 	_football_full.button_group = motion_group
@@ -143,10 +145,10 @@ func _ready() -> void:
 		toggle.toggled.connect(func(on: bool) -> void:
 			# A button group toggles two buttons: save once, for the one turned on (or a lone toggle).
 			if on or toggle.button_group == null:
-				save())
+				save(toggle))
 	visibility_changed.connect(func() -> void:
-		if not is_visible_in_tree() and _opened:
-			_save_volumes())
+		if not is_visible_in_tree() and _opened and _volumes_dirty:
+			_store({}))
 	(%Defaults as Button).pressed.connect(restore_defaults)
 	(%Calibrate as Button).pressed.connect(calibrate_requested.emit)
 	_logout.pressed.connect(_on_logout_pressed)
@@ -249,6 +251,7 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	for bus: StringName in _sliders:
 		_sliders[bus].value = int(settings.value(SECTION, BUSES[bus], DEFAULT_VOLUMES[bus]))
 		_percents[bus].text = PERCENT_FORMAT % int(_sliders[bus].value)
+	_volumes_dirty = false
 	var fullscreen := bool(settings.value(SECTION, "fullscreen", false))
 	var page := MobilePlatform.web_screen()
 	if page != null:
@@ -299,29 +302,32 @@ func return_to_main() -> void:
 	_scroll.scroll_vertical = 0
 
 
-## Keeps every value and applies it (called on each change).
-func save() -> void:
-	_save_volumes()
-	settings.set_value(SECTION, "fullscreen", _fullscreen_on.button_pressed)
-	apply_fullscreen(_fullscreen_on.button_pressed)
+## A toggle refreshes only the affected controls. Restoring defaults applies all groups together.
+func save(changed: Button = null) -> void:
 	var touch_mode := TouchSettings.Mode.AUTO
 	if _touch_on.button_pressed:
 		touch_mode = TouchSettings.Mode.ON
 	elif _touch_off.button_pressed:
 		touch_mode = TouchSettings.Mode.OFF
-	TouchSettings.set_mode(settings, touch_mode)
-	settings.set_value(SECTION, CHAT_LARGE, _text_large.button_pressed)
-	UiTextSize.large = _text_large.button_pressed
-	settings.set_value(SECTION, CHAT_BUBBLES, _chat_bubbles.button_pressed)
-	settings.set_value(SECTION, CHAT_PRESENCE, _chat_presence.button_pressed)
-	settings.set_value(SECTION, EXPRESSIONS_REDUCED, _expressions_reduced.button_pressed)
-	settings.set_value(SECTION, EXPRESSIONS_FRIENDS, _expressions_friends.button_pressed)
-	settings.set_value(SECTION, FOOTBALL_REDUCED, _football_reduced.button_pressed)
-	settings.set_value(SECTION, VIBRATION, _vibration_on.button_pressed)
-	settings.set_value(SECTION, TIPS, _tips_on.button_pressed)
-	touch_mode_changed.emit()
-	chat_settings_changed.emit()
-	(%Status as Label).text = SAVED
+	_store({
+		"fullscreen": _fullscreen_on.button_pressed,
+		TouchSettings.KEY: TouchSettings.MODE_NAMES[touch_mode],
+		CHAT_LARGE: _text_large.button_pressed,
+		CHAT_BUBBLES: _chat_bubbles.button_pressed,
+		CHAT_PRESENCE: _chat_presence.button_pressed,
+		EXPRESSIONS_REDUCED: _expressions_reduced.button_pressed,
+		EXPRESSIONS_FRIENDS: _expressions_friends.button_pressed,
+		FOOTBALL_REDUCED: _football_reduced.button_pressed,
+		VIBRATION: _vibration_on.button_pressed,
+		TIPS: _tips_on.button_pressed,
+	})
+	if changed == null or changed in [_fullscreen_on, _fullscreen_off]:
+		apply_fullscreen(_fullscreen_on.button_pressed)
+	if changed == null or changed in [_touch_auto, _touch_on, _touch_off]:
+		touch_mode_changed.emit()
+	if changed == null or changed in [_text_normal, _text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends]:
+		UiTextSize.large = _text_large.button_pressed
+		chat_settings_changed.emit()
 
 
 func restore_defaults() -> void:
@@ -339,9 +345,13 @@ func restore_defaults() -> void:
 	save()
 
 
-func _save_volumes() -> void:
+## Slider release and closing after a keyboard adjustment only need to save the volumes.
+func _store(values: Dictionary) -> void:
 	for bus: StringName in _sliders:
-		settings.set_value(SECTION, BUSES[bus], int(_sliders[bus].value))
+		values[BUSES[bus]] = int(_sliders[bus].value)
+	var saved := settings.set_values(SECTION, values) == OK
+	_volumes_dirty = not saved
+	(%Status as Label).text = SAVED if saved else "Chưa lưu"
 
 
 ## The first press only asks again (as Xóa bạn and Chặn do); the second logs out.

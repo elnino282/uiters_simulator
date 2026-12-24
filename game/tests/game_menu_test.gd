@@ -408,6 +408,10 @@ func _test_settings() -> void:
 	var piano_bus := AudioServer.get_bus_index(&"Piano")
 	check(piano_bus >= 0 and AudioServer.get_bus_index(&"Music") >= 0 and AudioServer.get_bus_index(&"SFX") >= 0, "The three buses exist")
 	var slider := page.get_node("%PianoSlider") as HSlider
+	var chat_changes := record(page.chat_settings_changed)
+	var touch_changes := record(page.touch_mode_changed)
+	var local := LocalSettings.new(TEST_SETTINGS)
+	local.set_value("other", "kept", 42)
 	check_eq(int(slider.value), SettingsPage.DEFAULT_VOLUME, "Volumes start at the default")
 	slider.value = 40
 	check_eq(str(page.get_node("%PianoPercent").get(&"text")), "40%", "Moving a slider shows the percent")
@@ -416,10 +420,12 @@ func _test_settings() -> void:
 	slider.drag_ended.emit(true)
 	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), 40, "Letting go of a slider keeps it on this device")
 	check_eq(str(page.get_node("%Status").get(&"text")), "Đã lưu", "and says so")
+	check(chat_changes.is_empty() and touch_changes.is_empty(), "Volume changes leave chat and touch layout alone")
 	(page.get_node("%TextLarge") as Button).button_pressed = true
 	check(bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.CHAT_LARGE, false)), "A toggle is kept at once")
 	(page.get_node("%TextNormal") as Button).button_pressed = true
 	(page.get_node("%FootballReduced") as Button).button_pressed = true
+	check(chat_changes.size() == 2 and touch_changes.is_empty(), "Only the two text changes refresh the chat")
 	check(bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.FOOTBALL_REDUCED, false)), "Bóng đá: giảm chuyển động is kept at once")
 	var vibration := page.get_node("%VibrationRow") as Control
 	check(not vibration.visible and SettingsPage.vibrates(LocalSettings.new(TEST_SETTINGS)), "A computer has no vibration row, and it is on by default")
@@ -431,6 +437,8 @@ func _test_settings() -> void:
 	slider.value = 0
 	check(AudioServer.is_bus_mute(piano_bus), "Zero mutes the bus")
 	(page.get_node("%Defaults") as Button).pressed.emit()
+	check(chat_changes.size() == 3 and touch_changes.size() == 1, "Restoring all defaults updates each group once")
+	check_eq(local.value("other", "kept", 0), 42, "Batch saving keeps changes made elsewhere while the page was open")
 	check(int(slider.value) == SettingsPage.DEFAULT_VOLUME and not AudioServer.is_bus_mute(piano_bus), "Khôi phục mặc định puts the default back")
 	check_eq(int(LocalSettings.new(TEST_SETTINGS).value("settings", "piano", -1)), SettingsPage.DEFAULT_VOLUME, "and keeps it")
 	check(not bool(LocalSettings.new(TEST_SETTINGS).value("settings", SettingsPage.FOOTBALL_REDUCED, true)), "and turns less motion off again")

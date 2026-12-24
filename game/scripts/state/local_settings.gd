@@ -43,6 +43,17 @@ func set_value(section: String, key: String, new_value: Variant) -> void:
 	config.save(path)
 
 
+## Commit a settings page edit in one write. Other pages may have changed the file since this one opened.
+func set_values(section: String, values: Dictionary) -> Error:
+	var config := ConfigFile.new()
+	var result := config.load(path)
+	if result != OK and result != ERR_FILE_NOT_FOUND:
+		return result
+	for key: String in values:
+		config.set_value(section, key, values[key])
+	return config.save(path)
+
+
 ## The piano's latency offset in milliseconds (0 until calibrated).
 func piano_offset_ms() -> int:
 	var config := ConfigFile.new()
