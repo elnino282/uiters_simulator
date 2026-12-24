@@ -31,4 +31,32 @@ func run_tests() -> void:
 	lobby.refused(ServerMatches.Refusal.FULL)
 	check(lobby.get_node("%Ready").disabled, "A full lobby cannot start")
 	lobby.queue_free()
+	await _match_screen()
 	await ticks(2)
+
+
+func _match_screen() -> void:
+	var screen := (load(FootballWiring.FIVES_MATCH) as PackedScene).instantiate() as FivesScreen
+	screen.set_touch_enabled(true)
+	root.add_child(screen)
+	var client := FivesClient.new({"round_id": 2, "seat": 2, "tick": 0}, FivesSnapshot.pack(FivesMatch.new()))
+	var sent: Array = []
+	client.send_input = func(_seq: int, _tick: int, packet: PackedInt32Array) -> void: sent.append(packet[1])
+	screen.start(client)
+	await ticks(2)
+	check_eq(screen.pitch.runners.size(), 10, "Ten athletes")
+	for runner in screen.pitch.runners:
+		check_eq(runner.sheets.size(), 3, "Body, jersey and hair")
+		check_eq(runner.position, runner.position.round(), "Whole-pixel shoes")
+	for target: Control in screen.get_node("Touch").get_children():
+		check(target.is_visible_in_tree() and target.size.x >= 44 and target.size.y >= 44, "Touch " + target.name)
+	check(screen.hud.banner().contains("3"), "Countdown")
+	screen.pause()
+	check(screen.menu.visible and not screen.get_node("Touch").visible, "Pause clears touch")
+	screen.resume()
+	await tap_action(&"fives_switch")
+	check(FivesRules.Key.SWITCH in sent, "Switch sent")
+	screen.finish({"reason": "", "score": [1, 2], "winner": 1, "my_team": 1})
+	check_eq(screen.menu.get_node("Center/Card/Rows/Title").text, "Thắng!", "Winning result")
+	check(not screen.get_node("Touch").visible and screen.menu.visible, "Results cover controls")
+	screen.queue_free()
