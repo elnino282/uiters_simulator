@@ -163,7 +163,8 @@ Trong phòng, sao tính từ các trận server đã lưu nên đổi máy vẫn
 
 **Head football.** E ở sân bóng đá mở trận 1v1 với máy (Dễ / Vừa / Khó, 60 giây, một Siêu sút, có hòa), dùng khung UI
 đối kháng của bóng rổ, có thống kê (gồm "Phản lưới"), Thử một cú sút cho người mới (kèm 2 bài tập thêm), Học chơi 2 chương 8 bài; lượt đấu máy lưu `football_npc`.
-Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có giao hữu tại sân, mời bạn xuyên phòng,
+Bấm loạn phím bị chậm lại (hồi sau cú sút, nhảy mệt), bóng giằng co tự được gỡ. Online 1v1 có phòng chờ hai ghế khi
+giao hữu tại sân, mời bạn xuyên phòng,
 xếp hạng, đấu lại và giữ chỗ khi mất mạng. Máy chủ lưu trận `football` và tính Elo riêng, kể cả khi hòa.
 Độ khó Vừa và Khó chưa đo lại bằng người thật.
 PD-066 `Accepted` (scene thử A/B/C còn giữ). Chi tiết: [HEAD_FOOTBALL.md](HEAD_FOOTBALL.md).

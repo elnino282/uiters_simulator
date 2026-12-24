@@ -335,7 +335,9 @@ Thử từng môn với hai người ở khác phòng campus, sau đó quay về
 5. Vào cùng phòng và cùng sân hoặc bàn. Cả hai chọn **Xếp hạng**, riêng bóng rổ chọn **Đấu tại sân**.
    Hai tài khoản mới có 1.200 Elo sẽ thành 1.216 và 1.184 sau trận có thắng thua. Kiểm tra hạng ở **BXH Elo** và xác nhận
    các môn khác giữ nguyên điểm. Đấu lại để kiểm tra mức thay đổi giảm. Thử thêm một trận có người rời sớm.
-6. Riêng [bóng đá](HEAD_FOOTBALL.md), thử cả **Đấu tại chỗ**. Kiểm tra **BẠN** ở đúng hai phía, dùng Siêu sút trên
+6. Riêng [bóng đá](HEAD_FOOTBALL.md), thử cả **Đấu tại chỗ**. Kiểm tra phòng chờ hiện hai ghế, **Bắt đầu** bị khóa
+   cho tới khi cả hai **Sẵn sàng**. Thử chơi với máy rồi quay lại khi còn ghế trống. Trong trận, kiểm tra **BẠN** ở đúng
+   hai phía, dùng Siêu sút trên
    điện thoại rồi nối lại. Đồng hồ phải đợi 2 giây, lượt Siêu sút đã dùng vẫn hết. Thử một trận xếp hạng hòa
    giữa hai tài khoản bằng điểm. Cả hai phải thấy **Hòa!** và giữ nguyên Elo.
 7. Trên điện thoại, kiểm tra nhập mã, chép liên kết, cuộn danh sách bạn, nút Quay lại, bảng điểm và vùng khuyết.

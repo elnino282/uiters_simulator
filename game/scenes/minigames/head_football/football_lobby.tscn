@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigames/basketball/versus_lobby.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="2_pitch"]
+
+[node name="FootballLobby" instance=ExtResource("1_base")]
+team_names = PackedStringArray("Cầu thủ 1", "Cầu thủ 2")
+rules_unrated = "Luật: 60 giây · một Siêu sút mỗi bên · không tính Elo"
+empty_note = "Chờ cầu thủ thứ hai"
+shows_elo = false
+
+[node name="CourtBack" parent="." index="0"]
+script = ExtResource("2_pitch")
+standalone = true
+
+[node name="CourtFront" parent="." index="1"]
+visible = false
+
+[node name="Switch" parent="Card/Rows"]
+visible = false
+
+[node name="Title" parent="InvitePanel/Rows"]
+text = "Rủ bạn cùng phòng"
+
+[node name="Nobody" parent="InvitePanel/Rows"]
+text = "Bạn của bạn tới sân này, chọn Đấu tại chỗ để vào cùng phòng chờ."
+
+[node name="LocalExpiry" type="Label" parent="InvitePanel/Rows" index="3"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="LocalNotice" type="Label" parent="InvitePanel/Rows" index="4"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="InvitePanel/Rows" index="5"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Warmup" type="Button" parent="InvitePanel/Rows" index="6"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "Chơi với máy trong lúc chờ"

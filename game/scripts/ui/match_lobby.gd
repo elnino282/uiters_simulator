@@ -10,7 +10,10 @@ signal friends_requested
 signal wait_game_requested
 
 const A = NetMatchLobby.Action
-const PINGPONG_LOCAL := preload("res://scenes/minigames/pingpong/pingpong_lobby.tscn")
+const LOCAL_LOBBIES := {
+	NetMatchLobby.PP: preload("res://scenes/minigames/pingpong/pingpong_lobby.tscn"),
+	NetMatchLobby.FOOTBALL: preload("res://scenes/minigames/head_football/football_lobby.tscn"),
+}
 
 const LEGACY := "#pingpong="
 var game := NetMatchLobby.PP
@@ -183,8 +186,8 @@ func _join(raw: String) -> void:
 func show_lobby(data: Dictionary) -> void:
 	_compose.dismiss()
 	opening_local = false
-	if data.game == NetMatchLobby.PP and data.local and not data.rated:
-		_show_pingpong_local(data)
+	if data.local and not data.rated and LOCAL_LOBBIES.has(data.game):
+		_show_local(data, LOCAL_LOBBIES[data.game])
 		return
 	if game == NetMatchLobby.PP and not court.is_empty() and state.is_empty():
 		var backdrop := PingpongBackdrop.new()
@@ -237,18 +240,27 @@ func show_lobby(data: Dictionary) -> void:
 
 
 ## Adapt the two seat indexes in NetMatchLobby to the IDs expected by the shared lobby view.
-func _show_pingpong_local(data: Dictionary) -> void:
+func _show_local(data: Dictionary, scene: PackedScene) -> void:
 	state = data
 	game = data.game
 	if _local_lobby == null:
 		_center.hide()
-		_local_lobby = PINGPONG_LOCAL.instantiate() as VersusLobby
+		_local_lobby = scene.instantiate() as VersusLobby
 		add_child(_local_lobby)
 		_local_lobby.set_touch_enabled(_touch)
 		_local_lobby.ready_toggled.connect(func(on: bool) -> void: requested.emit(A.READY, "", int(on)))
 		_local_lobby.start_requested.connect(_ask.bind(A.START))
 		_local_lobby.back_requested.connect(_back)
 		_local_lobby.focus_default()
+		_expiry = _local_lobby.get_node_or_null("%LocalExpiry") as Label
+	var warmup := _local_lobby.get_node_or_null("%Warmup") as Button
+	if warmup != null:
+		if not warmup.pressed.is_connected(wait_game_requested.emit):
+			warmup.pressed.connect(wait_game_requested.emit)
+		warmup.visible = data.names.size() < 2 or _other_away()
+	if _expiry != null:
+		_until = Time.get_ticks_msec() + int(data.seconds) * 1000
+		_process(0.0)
 	_local_lobby.my_peer = int(data.seat) + 1
 	var seats: Array[Dictionary] = []
 	for i in 2:

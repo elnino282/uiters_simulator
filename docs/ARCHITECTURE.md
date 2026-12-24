@@ -524,10 +524,10 @@ shared room (`OnlineScreensWiring.to_match`), one opened with `#room=` to that r
 the court and uses one code space across sports. Same-court games have no code and require both players there.
 The server revokes invitations when a friend becomes busy, declines, is blocked or the code changes. Neither
 guest nor host switches campus rooms. The sport's start message takes control from the shared page. A late start after leaving is ignored.
-The two players can vote for a rematch within 60 seconds. The table-tennis `Đấu tại chỗ` action requests the
-existing same-court friendly queue immediately. `MatchLobby` presents that state's two seats through
-`pingpong_lobby.tscn`, which inherits the same `VersusLobby` layout used by pool. The code page retains private
-rooms, ranked play and the Elo board. See [NETWORK_DEV.md](NETWORK_DEV.md) §5d.
+The two players can vote for a rematch within 60 seconds. Table tennis and football request the same-court friendly
+queue directly from `Đấu tại chỗ`. `MatchLobby` presents the two seats through scenes that inherit `VersusLobby`.
+Football also shows the lobby countdown and its existing warm-up action beside the seats. The code page handles
+private rooms, ranked play and the Elo board. See [NETWORK_DEV.md](NETWORK_DEV.md) §5d.
 
 **Head football (PD-115, PD-123).** `ServerCourtPair` runs `FootballServerMatch` on the server at 60 Hz. The player's
 `NetRoom/Football` channel carries a sequence number, the last server tick seen and a packed pair of round ID and
