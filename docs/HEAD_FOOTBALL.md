@@ -1,11 +1,50 @@
-# UIT Head Football (bóng đá đầu to)
+# Bóng đá UIT
+
+## Sân 5 giao hữu 2v2
+
+Bốn người tới cùng biển **Sân bóng đá** trong một phòng campus, nhấn E rồi chọn **Sân 5 · 2v2**.
+Hai người vào trước cùng đội Đỏ, hai người sau cùng đội Trắng. Kiểm tra tên đồng đội trước khi bấm
+**Sẵn sàng**. Trận tự bắt đầu khi đủ bốn người sẵn sàng. Nếu có người rời phòng chờ, những người còn lại
+chọn lại **Sẵn sàng** sau khi kiểm tra đội mới. Phòng chờ mở tối đa 5 phút.
+
+| Vai trò | Đỏ, tấn công sang phải | Trắng, tấn công sang trái |
+|---|---|---|
+| Thủ môn | Trung Kiên | Lê Giang Patrik |
+| Hậu vệ | Đức Anh, Thành Chung | Chí Khải, Văn Hậu |
+| Tiền đạo | Đình Bắc, Văn Tùng | Thanh Nhàn, Xuân Son |
+
+Mỗi người bắt đầu ở một tiền đạo. Tam giác vàng chỉ cầu thủ của bạn, xanh nhạt chỉ đồng đội cùng chơi.
+Tên hai cầu thủ hiện dưới sân, cạnh sơ đồ thu nhỏ. Máy điều khiển ba cầu thủ còn lại trong mỗi đội.
+Thủ môn tự khép góc, bắt bóng và chuyền lên. Cầu thủ máy còn lại chạy chỗ hoặc áp sát người cầm bóng.
+
+| Thao tác | Bàn phím | Cảm ứng |
+|---|---|---|
+| Di chuyển và tăng tốc | WASD hoặc phím mũi tên, giữ Shift để tăng tốc | Cần gạt và nút Chạy |
+| Chuyền cho đồng đội cùng chơi | Thả hướng rồi nhấn J | Thả cần gạt rồi chạm Chuyền |
+| Chuyền theo hướng, kể cả về hậu vệ | Giữ hướng và nhấn J | Đẩy cần gạt rồi chạm Chuyền |
+| Cướp bóng khi áp sát | J | Cướp |
+| Sút về khung thành đối phương | K, giữ lên hoặc xuống để nhắm góc | Sút, kết hợp cần gạt |
+| Đổi sang người gần bóng khi không giữ bóng | L | Đổi |
+| Mở bảng tạm dừng | Esc | II |
+
+Khi cầu thủ máy ngoài sân nhận đường chuyền của bạn, bạn chuyển sang điều khiển người nhận.
+Đồng đội cùng chơi luôn giữ quyền điều khiển cầu thủ của họ. Bóng bật lại ở đường biên và khi sút ra ngoài
+khung thành. Đội thủng lưới giao bóng. Trận có 90 giây bóng sống, hòa thì giữ nguyên tỉ số.
+Đây là giao hữu tại sân, không lưu lịch sử, không tính Elo hay ĐRL.
+
+Mở bảng tạm dừng chỉ ngắt điều khiển của mình. Chủ động rời trận thì cả bốn dừng chơi.
+Khi mất kết nối, trận đứng lại và máy chủ giữ ghế tối đa 30 giây cộng dồn mỗi người.
+Vào lại cùng tài khoản và cùng phòng để đá tiếp. Hết thời gian chờ, trận bị hủy.
+Xem [các bước chơi thử](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
+
+## UIT Head Football 1v1
 
 > Minigame 1v1 nhìn ngang ở sân bóng đá campus: luật, động tác, trình diễn và cách chơi thử. Quyết định: **PD-066
 > `Accepted`** (chủ dự án, 02/12/2026: nhận bản đang chạy trên campus, không cần buổi thử 6 cặp). Tài liệu mô tả bản
 > đang chạy; lịch sử các vòng chỉnh nằm trong
 > git, bản cuối trước khi dọn: [HEAD_FOOTBALL_PLAYTEST.md @ 50a2307](https://github.com/elnino282/uiters_simulator/blob/50a2307/docs/HEAD_FOOTBALL_PLAYTEST.md).
 
-## Chơi với người trên campus (PD-115, PD-123)
+## Chơi 1v1 với người trên campus (PD-115, PD-123)
 
 Đăng nhập, vào phòng và tới biển **Sân bóng đá**. Mở **Chơi bóng đá** bằng phím E hoặc nút tương tác.
 Ở hàng **Chơi với người**, chọn cách vào trận.
