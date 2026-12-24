@@ -8,10 +8,10 @@ public. Files: `deploy/`. Local network development stays in [NETWORK_DEV.md](NE
 ```
 MacBook (build)                         VPS computerscience (Ubuntu 24.04, 4 GB, Docker Compose)
   Godot 4.7.2 export                      ~/apps/uiters/
-   "Web Hosted"   -> web/                   current -> releases/<ver>/{web,server,deploy,VERSION}
+   "Web Hosted"   -> web/                   current -> releases/<ver>/{web,admin,server,deploy,VERSION}
    "Linux Server" -> server/                data/uiters.db          (SQLite accounts, uid 1000; data/ chmod 700)
   brotli + gzip precompress                 backups/*.db.zst        (daily 03:00 + before every deploy; chmod 700/600)
-  rsync over ssh (host "vps") ───────────►  .env                    (chmod 600: COMPOSE_PROFILES, TUNNEL_TOKEN, DISCORD_*)
+  rsync over ssh (host "vps") ───────────►  .env                    (chmod 600: COMPOSE_PROFILES, TUNNEL_TOKEN, DISCORD_*, ADMIN_*)
                                             data/status.json, data/maintenance.json  (the deploy's notice, §3)
                                             data/measure/<day>.jsonl  (anonymous visits, PD-122; deleted after 90 days, not backed up)
 
@@ -21,8 +21,9 @@ stack "uiters" (deploy/compose.yaml)
                          ├─ /api/auth/discord/{start,callback} -> server:9081 (HTTP, Discord linking, PD-105)
                          ├─ /healthz        "ok" from Caddy itself
                          └─ /healthz/game   -> server:9081 /internal/health ({"discord":"on","http":"ok"}; 502 without the server)
+  caddy  :8081 (not published) ─┬─ /  the admin page    └─ /api/admin/* -> server:9083 (PD-125, §11)
   server  debian:bookworm-slim + exported dedicated server (release template) + godot-sqlite, read-only rootfs
-  cloudflared (profile "public", off until go-public) -> http://caddy:80
+  cloudflared (profile "public", off until go-public) -> http://caddy:80, and http://caddy:8081 for the admin host
   networks: frontend = cloudflared + caddy, backend = caddy + server (the tunnel cannot reach the server directly)
 ```
 
@@ -507,3 +508,39 @@ mod discord-status` shows the last week done and the open reports, not whether a
 When someone with Administrator or Manage Webhooks leaves: remove the role first, then replace the three webhooks, and
 reset whatever else that person could read (a portal Team member the client secret and both tokens; a user of the VPS
 everything in its `.env`).
+
+## 11. Admin page (PD-125)
+
+`https://admin.vinci-048.tech` → Cloudflare Access → the tunnel → `caddy:8081` → the page (`./current/admin`) and
+`/api/admin/*` → `server:9083`. Neither port is published on the VPS. It is off until the steps below are done, and the
+game does not depend on it: questions and challenges already published keep working with the page off.
+
+**Turn it on** (the owner; the order matters, so that the page is never public without Access):
+
+1. Google Cloud console → Clients → Create client → Web application, name "Uiters Admin", authorised JavaScript origin
+   `https://admin.vinci-048.tech`, no redirect URI. Copy the client ID (it is public; the client secret is not used).
+2. Cloudflare Zero Trust → Access → Applications → Add → Self-hosted: hostname `admin.vinci-048.tech`, no path, one Allow
+   policy with your own email address only, session 24 hours.
+3. Only then: Networks → Tunnels → the UITERS tunnel → Public hostname → Add: `admin.vinci-048.tech`, service
+   `http://caddy:8081`.
+4. In a private window open `https://admin.vinci-048.tech`: Cloudflare must ask for a login first. If the page or an error of
+   Caddy shows without one, remove the hostname of step 3 and check step 2.
+5. In `~/apps/uiters/.env` on the VPS: `ADMIN_GOOGLE_CLIENT_ID` and `ADMIN_ORIGIN=https://admin.vinci-048.tech`, with
+   `ADMIN_GOOGLE_SUB_HASHES` empty. Re-activate (section 5, step 2; players are disconnected for a few seconds).
+   The log says `admin page: on`.
+6. Open the page, pass Access, press the Google button. The login is refused and shows your code. Put it in
+   `ADMIN_GOOGLE_SUB_HASHES` and re-activate once more.
+
+**Another admin:** a second email in the Access policy and a second code after a comma. There are no roles: every admin
+can do everything. **Remove one:** both places, then re-activate, which also ends every session.
+
+**Turn it off:** empty `ADMIN_GOOGLE_CLIENT_ID` and re-activate; remove the tunnel hostname. `deploy/ctl.sh mod` does the
+moderation without the page and writes the same audit.
+
+**Published content lives in the database**, so it is in the backups, and a restore brings back the questions and
+challenges of that day. After the first publication an edit of `data/minigames/classroom/questions/*.json` or
+`data/daily/daily_challenges.tres` no longer reaches the players until the page goes back to the packaged version. A
+rollback to a release before schema 12 uses the packaged files; the revisions stay for the next newer release.
+
+**Logs.** The `:8081` site has no access log, and Caddy's error log drops the Access token: do not add `log` to that site.
+After a deploy `check_admin` asks the API for a nonce from inside the caddy container; a wrong answer is a `WARNING`.

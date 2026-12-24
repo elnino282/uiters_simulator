@@ -29,6 +29,8 @@ const WHISPER_KEEP_SECONDS := 3600
 const WHISPER_ROOM := "nhắn riêng"
 ## SEC-L7: a report the owner has handled is deleted this long after it was made (ServerCleanup); open ones stay.
 const HANDLED_REPORT_KEEP_SECONDS := 180 * 86400
+## The rows of the admin audit are deleted this long after they were written (PD-125, ServerCleanup).
+const AUDIT_KEEP_SECONDS := 180 * 86400
 ## Seconds between two reads of the online players' bans: a ban the CLI writes ends a session within this (OPS-02).
 const BAN_CHECK_SECONDS := 60.0
 ## Shown to a player whose chat is muted; %s is the end, "HH:MM dd/MM" in Vietnam time.

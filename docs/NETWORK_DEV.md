@@ -567,3 +567,34 @@ Troubleshooting:
 | The game asks to reload for a new version | An older Web build against protocol 32 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
 | The page before Discord does not mention badges, and the toast names only the link | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | A link finishes without badges and the log says `"discord_error":"invalid_scope"` | Discord refuses `role_connections.write` in a request with PKCE (`code_challenge`): the badge request must not carry it. Else the `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |
+
+## 13. Admin page (PD-125)
+
+Two processes: the game server with its admin port, and `tools/admin_dev.py`, which serves `game/web/admin` with the
+headers of `deploy/Caddyfile` and passes `/api/admin` on.
+
+```sh
+godot --headless --path game res://scenes/net/server_main.tscn -- --port 9080 --dev-login --db user://admin_dev.db --admin-port 9083 --admin-dev
+python tools/admin_dev.py
+```
+
+Open `http://localhost:8060` (not `127.0.0.1`: the origin must match) and press **Vào thử ở máy**. `--admin-dev` skips
+Google, works in debug builds only and listens on 127.0.0.1. Use a database of its own, never a copy of the live one.
+
+1. A desktop client on port 9080 joins the room UIT: **Tổng quan** lists it with its room.
+2. Report a player in the game: **Báo cáo** shows the chat. **Khóa tài khoản** closes that player's game at once.
+3. **Câu hỏi**: edit one, **Kiểm tra và xuất bản**. The next lesson uses it, a lesson under way keeps its questions.
+   **Các bản đã xuất bản** goes back to an older one.
+4. **Nhiệm vụ**: change a target or a reward and save. Today's three stay; the 14-day list shows tomorrow's.
+5. **Nhật ký** has a row for each change, also for `--mod` commands (actor `cli`).
+6. Restart the server without `--admin-port`: the published questions and challenges stay.
+
+**With a real Google login**, instead of `--admin-dev`: start the server with `ADMIN_GOOGLE_CLIENT_ID` (a Web client whose
+JavaScript origins hold `http://localhost` and `http://localhost:8060`), `ADMIN_ORIGIN=http://localhost:8060` and an empty
+`ADMIN_GOOGLE_SUB_HASHES`. The refused login shows your code; restart with it in the list.
+
+| Symptom | Cause and fix |
+|---|---|
+| "Yêu cầu không đến từ trang quản trị" | The address in the browser differs from `ADMIN_ORIGIN` (scheme, host, port) |
+| "Máy chủ game không trả lời (mã 502)" | No server on the admin port; the server's start line says `admin page off (…)` and why |
+| The login button does not appear | The browser console names what the Content-Security-Policy or Google (origin not allowed) refused |

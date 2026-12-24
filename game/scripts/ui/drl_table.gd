@@ -71,6 +71,13 @@ static func rows(state: Dictionary) -> Array[PackedStringArray]:
 	var count := func(source: String) -> int: return int(had.get(source, 0))
 	var daily: int = (DailyRules.PER_DAY - count.call(DrlRules.DAILY)) * points[DrlRules.DAILY] \
 			+ (1 - count.call(DrlRules.DAILY_ALL)) * points[DrlRules.DAILY_ALL]
+	# The server says what today's challenges give (the owner may change it, PD-125); an older one does not.
+	var each := "+%d" % points[DrlRules.DAILY]
+	var rewards: Array = state.get("daily_rewards", [])
+	if not rewards.is_empty():
+		daily = int(state.get("daily_left", daily))
+		each = "+%d" % int(rewards[0]) if rewards.all(func(one: Variant) -> bool: return int(one) == int(rewards[0])) \
+				else "/".join(rewards.map(func(one: Variant) -> String: return "+%d" % int(one)))
 	var lessons: int = DrlRules.CLASS_PER_DAY - count.call(DrlRules.CLASS)
 	var gives := PackedStringArray()
 	var steps := PackedStringArray()
@@ -82,7 +89,7 @@ static func rows(state: Dictionary) -> Array[PackedStringArray]:
 				_left((1 - count.call(DrlRules.CHECKIN)) * points[DrlRules.CHECKIN])),
 		_row("Đủ %d dấu điểm danh, dấu không hết hạn" % DrlRules.CHECKINS_PER_CARD, _plus(points[DrlRules.CHECKIN_CARD]),
 				STAMPS_FORMAT % [int(state.get("card_stamps", 0)), DrlRules.CHECKINS_PER_CARD]),
-		_row("Thử thách hôm nay", "+%d mỗi cái, đủ %d thêm +%d" % [points[DrlRules.DAILY], DailyRules.PER_DAY,
+		_row("Thử thách hôm nay", "%s mỗi cái, đủ %d thêm +%d" % [each, DailyRules.PER_DAY,
 				points[DrlRules.DAILY_ALL]], _left(daily)),
 		_row("Chơi minigame", "+%d mỗi lượt, thắng hoặc kỷ lục +%d" % [DrlRules.minigame_points(false, false),
 				DrlRules.minigame_points(true, false)], _left(DrlRules.MINIGAME_DAY_CAP - int(state.get("minigame_today", 0)))),
