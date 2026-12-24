@@ -90,3 +90,29 @@ func _launch(destination: Vector2, speed: float) -> void:
 func shoot(aim: Vector2) -> void:
 	var target := Vector2(R.SIZE.x, R.MID.y + signf(aim.y) * (R.MOUTH - 6))
 	_launch(R.oriented(target, R.team(owner)), 490.0)
+
+
+func _move(keys: Array[int]) -> void:
+	for seat in R.SEATS:
+		if keys[seat] & K.SWITCH:
+			switch_player(seat)
+	var pressing := [
+		FivesAI.presser(0, positions, controlled, ball),
+		FivesAI.presser(1, positions, controlled, ball),
+	]
+	for i in positions.size():
+		var seat := controlled.find(i)
+		if seat >= 0:
+			positions[i] = R.in_play(positions[i] + R.motion(keys[seat], owner == i) / 60.0)
+			continue
+		var side := R.team(i)
+		var attack := owner >= 0 and R.team(owner) == side
+		var target := FivesAI.support(i, ball, attack)
+		var speed := 87.0
+		if R.keeper(i):
+			target = FivesAI.keeper_target(side, ball)
+			speed = 96.0
+		elif receiver == i or (not attack and i == pressing[side] and (owner < 0 or positions[i].distance_to(ball) < 146.0)):
+			target = ball + velocity * 0.07
+			speed = 109.0
+		positions[i] = R.in_play(positions[i].move_toward(target, speed / 60.0))
