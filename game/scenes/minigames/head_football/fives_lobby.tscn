@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="1_pitch"]
+
+[node name="FivesLobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Pitch" type="Node2D" parent="."]
+script = ExtResource("1_pitch")
+standalone = true
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.133, 0.125, 0.204, 0.7)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Center"]
+layout_mode = 2
+theme_type_variation = &"OnlinePanel"
+
+[node name="Rows" type="VBoxContainer" parent="Center/Card"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_type_variation = &"UiVStackLoose"
+
+[node name="Heading" type="Label" parent="Center/Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"OnlineHeading"
+text = "Sân 5  ·  Giao hữu 2v2"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="Center/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Đang tìm đồng đội…"
+horizontal_alignment = 1
+
+[node name="Teams" type="HBoxContainer" parent="Center/Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Red" type="PanelContainer" parent="Center/Card/Rows/Teams"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiCard"
+
+[node name="Rows" type="VBoxContainer" parent="Center/Card/Rows/Teams/Red"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Team" type="Label" parent="Center/Card/Rows/Teams/Red/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiSection"
+text = "ĐỎ  ·  Tấn công sang phải"
+
+[node name="Seat0" type="Label" parent="Center/Card/Rows/Teams/Red/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Đang chờ…"
+text_overrun_behavior = 3
+
+[node name="Seat1" type="Label" parent="Center/Card/Rows/Teams/Red/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Đang chờ…"
+text_overrun_behavior = 3
+
+[node name="Squad0" type="Label" parent="Center/Card/Rows/Teams/Red/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="White" type="PanelContainer" parent="Center/Card/Rows/Teams"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"UiCard"
+
+[node name="Rows" type="VBoxContainer" parent="Center/Card/Rows/Teams/White"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+
+[node name="Team" type="Label" parent="Center/Card/Rows/Teams/White/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiSection"
+text = "TRẮNG  ·  Tấn công sang trái"
+
+[node name="Seat2" type="Label" parent="Center/Card/Rows/Teams/White/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Đang chờ…"
+text_overrun_behavior = 3
+
+[node name="Seat3" type="Label" parent="Center/Card/Rows/Teams/White/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Đang chờ…"
+text_overrun_behavior = 3
+
+[node name="Squad1" type="Label" parent="Center/Card/Rows/Teams/White/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="Help" type="Label" parent="Center/Card/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="Center/Card/Rows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Back" type="Button" parent="Center/Card/Rows/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlineButton"
+text = "Quay lại"
+
+[node name="Ready" type="Button" parent="Center/Card/Rows/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"OnlinePrimary"
+disabled = true
+text = "Sẵn sàng"
