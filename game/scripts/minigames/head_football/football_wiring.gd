@@ -43,6 +43,7 @@ var lobbies: MatchLobbyWiring
 var _wire: NetMatch
 var _client: FootballMatchClient
 var _fives: FivesClient
+var _fives_level := &"easy"
 var _resume: Array = []
 
 ## What the match just played brought, for its result.
@@ -94,8 +95,9 @@ func close() -> void:
 
 
 func _show_modes() -> void:
-	var menu := _show(MODE_MENU)
-	(menu as VersusModeMenu).show_levels(settings, SETTINGS_SECTION, report)
+	var menu := _show(MODE_MENU) as FootballModeMenu
+	menu.pick_fives_level(_fives_level)
+	menu.show_levels(settings, SETTINGS_SECTION, report)
 	_refresh_online()
 	(menu as VersusModeMenu).matches_requested.connect(_open_lobby.bind(false))
 	menu.connect(&"mode_chosen", _on_mode_chosen)
@@ -106,8 +108,17 @@ func _show_modes() -> void:
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
-	if chosen == FivesRules.MODE:
-		_open_fives()
+	if chosen == FivesRules.SOLO:
+		_fives_level = (screen as FootballModeMenu).fives_level
+		mode = chosen
+		var field := _show(FIVES_MATCH) as FivesScreen
+		field.settings = settings
+		field.leave_requested.connect(_show_modes)
+		field.start(FivesClient.new({"mode": chosen, "difficulty": _fives_level}))
+		return
+	if chosen == FivesRules.MODE or FivesRules.COOP.has(chosen):
+		_fives_level = (screen as FootballModeMenu).fives_level
+		_open_fives(chosen)
 		return
 	if chosen == &"friend_1v1":
 		_open_lobby(true)
@@ -383,7 +394,7 @@ func _swap(next: Control) -> void:
 			next.connect(&"settings_requested", settings_requested.emit)
 
 
-func _open_fives() -> void:
+func _open_fives(chosen: StringName) -> void:
 	if not is_instance_valid(_wire) or not _net.is_online():
 		return
 	var lobby := _show(FIVES_LOBBY) as FivesLobby
@@ -392,11 +403,12 @@ func _open_fives() -> void:
 		if is_instance_valid(_wire):
 			_wire.leave()
 		_show_modes())
-	_wire.open(court_id, FivesRules.MODE)
+	_wire.open(court_id, chosen)
 
 
 func _team_lobby(state: Dictionary) -> void:
 	if screen is FivesLobby and state.get("mode", "") == FivesRules.MODE:
+		_fives_level = state.get("difficulty", _fives_level)
 		(screen as FivesLobby).show_seats(state)
 
 
