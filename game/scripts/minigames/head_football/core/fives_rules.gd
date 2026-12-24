@@ -25,3 +25,15 @@ static func keeper(player: int) -> bool:
 
 static func role(player: int) -> String:
 	return ROLES[player % PER_TEAM]
+
+
+static func oriented(point: Vector2, side: int) -> Vector2:
+	return point if side == 0 else Vector2(SIZE.x - point.x, point.y)
+
+
+static func home(player: int) -> Vector2:
+	return oriented(HOMES[player % PER_TEAM], team(player))
+
+
+static func in_play(point: Vector2) -> Vector2:
+	return point.clamp(Vector2(6, 6), SIZE - Vector2(6, 6))
