@@ -16,6 +16,8 @@ var active: bool = true:
 var exclude_point: Vector2 = Vector2.INF
 var _sensor: InteractionHintSensor
 var _detector: InteractionDetector
+## What the last _draw showed (_marks).
+var _drawn: Array = []
 
 
 func _ready() -> void:
@@ -41,12 +43,27 @@ func shown_targets() -> Array[Interactable]:
 	return result
 
 
+## Compares once every node has processed (a deferred call, as a queued redraw is), so an icon never trails a camera or a
+## target that moves later in the frame.
 func _process(_delta: float) -> void:
-	queue_redraw()
+	_redraw_if_changed.call_deferred()
+
+
+func _redraw_if_changed() -> void:
+	if is_inside_tree() and is_visible_in_tree() and _marks() != _drawn:
+		queue_redraw()
+
+
+## Where each icon stands (this control's space, whole pixels) and its hint.
+func _marks() -> Array:
+	var marks: Array = []
+	for target in shown_targets():
+		var top := target.get_global_transform_with_canvas() * Vector2(0, -target.marker_height - GAP_ABOVE_TARGET)
+		marks.append([(get_global_transform_with_canvas().affine_inverse() * top).round(), target.hint])
+	return marks
 
 
 func _draw() -> void:
-	for target in shown_targets():
-		var top := target.get_global_transform_with_canvas() * Vector2(0, -target.marker_height - GAP_ABOVE_TARGET)
-		var anchor := (get_global_transform_with_canvas().affine_inverse() * top).round()
-		UiMarks.draw_bitmap(self, anchor, UiMarks.BUBBLE if target.hint == Interactable.Hint.TALK else UiMarks.EYE)
+	_drawn = _marks()
+	for mark: Array in _drawn:
+		UiMarks.draw_bitmap(self, mark[0], UiMarks.BUBBLE if mark[1] == Interactable.Hint.TALK else UiMarks.EYE)

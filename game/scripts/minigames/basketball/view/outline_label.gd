@@ -11,16 +11,22 @@ const OUTLINE_SIZE := 4
 
 @export var text: String = "":
 	set(value):
+		if value == text:
+			return
 		text = value
 		update_minimum_size()
 		queue_redraw()
 @export var font_type: StringName = &"MinigameHudLabel":
 	set(value):
+		if value == font_type:
+			return
 		font_type = value
 		update_minimum_size()
 		queue_redraw()
 @export var colour := Color("eee5cf"):
 	set(value):
+		if value == colour:
+			return
 		colour = value
 		queue_redraw()
 @export var centred: bool = false

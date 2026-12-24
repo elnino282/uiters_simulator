@@ -15,7 +15,6 @@ another machine.
 """
 from __future__ import annotations
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -78,28 +77,7 @@ CUES = {
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="fail if a sound on disk differs from a fresh build")
-    args = parser.parse_args(argv)
-    wanted = {f"{name}.wav": bb.to_pcm(build()) for name, build in CUES.items()}
-    if args.check:
-        stale = []
-        for name, pcm in wanted.items():
-            on_disk = bb.read_wav(OUT_DIR / name)
-            if on_disk is None or on_disk.size != pcm.size or np.max(np.abs(on_disk.astype(np.int32) - pcm)) > 1:
-                stale.append(name)
-        extra = sorted(path.name for path in OUT_DIR.glob("*.wav") if path.name not in wanted)
-        if stale or extra:
-            print(f"Stale football sounds: {stale}; not built by this tool: {extra}", file=sys.stderr)
-            return 1
-        print(f"Football sounds up to date: {len(wanted)} files")
-        return 0
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, pcm in wanted.items():
-        bb.write_wav(OUT_DIR / name, pcm, False)
-    total = sum(pcm.size * 2 for pcm in wanted.values())
-    print(f"{len(wanted)} files, {total / 1_000:.0f} KB")
-    return 0
+    return bb.run(argv, __doc__, "football", OUT_DIR, lambda: bb.cues(CUES))
 
 
 if __name__ == "__main__":

@@ -142,7 +142,7 @@ static func shown_questions(subjects: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for subject: Variant in subjects:
 		for entry: Dictionary in subjects[subject].questions:
-			if entry.get("hidden") != true:
+			if not (entry.get("hidden") is bool and entry.hidden):
 				out.append(entry)
 	return out
 
@@ -158,7 +158,7 @@ static func prompt_key(text: String) -> String:
 static func challenge_errors(row: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
 	_check_text(out, row.get("text"), "Nội dung", CHALLENGE_TEXT_MAX)
-	var most := most_of(str(row.get("game")), str(row.get("metric")), row.get("total") == true)
+	var most := most_of(str(row.get("game")), str(row.get("metric")), row.get("total") is bool and row.total)
 	if most == 0:
 		out.append("Trò chơi này không có cách tính đó")
 	elif not whole(row.get("target")) or int(row.target) < 1 or int(row.target) > most:
@@ -214,7 +214,7 @@ static func pool_errors(rows: Array) -> PackedStringArray:
 		if ids.has(row.get("id")):
 			out.append("Mã %s bị lặp" % str(row.get("id")))
 		ids[row.get("id")] = true
-		if row.get("enabled") == true:
+		if row.get("enabled") is bool and row.enabled:
 			games[row.get("game")] = true
 	if games.size() < MIN_GAMES:
 		out.append("Cần bật thử thách của ít nhất %d trò chơi khác nhau" % MIN_GAMES)

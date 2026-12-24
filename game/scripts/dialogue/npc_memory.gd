@@ -84,13 +84,13 @@ func facts_for(npc: StringName) -> DialogueFacts:
 		facts.event_id = _event
 	var talks := _part("talks")
 	if talks.has(String(npc)):
-		facts.days_away = maxi(today - DailyRules.day_of(int(talks[String(npc)])), 0)
+		facts.days_away = maxi(today - DailyRules.day_of(_time(talks[String(npc)])), 0)
 	var last := _part("match")
-	var ago := today - DailyRules.day_of(int(last.get("at", 0)))
+	var ago := today - DailyRules.day_of(_time(last.get("at")))
 	if ago < 0 or ago >= DAY_WORDS.size() or not GAME_NAMES.has(StringName(str(last.get("game", "")))):
 		return facts
 	facts.match_result = StringName(str(last.get("result", "")))
-	facts.match_close = bool(last.get("close", false))
+	facts.match_close = last.get("close") is bool and last.close
 	facts.words["day"] = DAY_WORDS[ago]
 	facts.words["game"] = GAME_NAMES[StringName(str(last.game))]
 	if not str(last.get("opponent", "")).is_empty():
@@ -101,7 +101,7 @@ func facts_for(npc: StringName) -> DialogueFacts:
 ## Which of `keys` (DialogueFacts.key) `npc` says next: the first never heard, else the one heard longest ago. So no line
 ## comes back before every other line that fits has been heard.
 func pick(npc: StringName, keys: Array[int]) -> int:
-	var heard: Array = _part("heard").get(String(npc), [])
+	var heard := _heard_from(npc)
 	var best := 0
 	for i in keys.size():
 		if heard.find(keys[i]) < heard.find(keys[best]):
@@ -117,7 +117,7 @@ func note_talk(npc: StringName, keys: Array[int] = []) -> void:
 	talks[String(npc)] = int(clock.call())
 	_kept["talks"] = talks
 	var all := _part("heard")
-	var heard: Array = all.get(String(npc), [])
+	var heard := _heard_from(npc)
 	for key in keys:
 		heard.erase(key)
 		heard.append(key)
@@ -133,6 +133,16 @@ func _today() -> int:
 func _part(name: String) -> Dictionary:
 	var part: Variant = _kept.get(name, {})
 	return part if part is Dictionary else {}
+
+
+func _heard_from(npc: StringName) -> Array:
+	var heard: Variant = _part("heard").get(String(npc))
+	return heard if heard is Array else []
+
+
+## A Unix time read from the settings file, 0 for anything else.
+static func _time(value: Variant) -> int:
+	return int(value) if value is int or value is float else 0
 
 
 func _save() -> void:

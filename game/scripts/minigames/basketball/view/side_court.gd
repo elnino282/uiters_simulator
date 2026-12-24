@@ -58,13 +58,29 @@ func net_frame(side: int) -> int:
 
 ## One view tick.
 func advance() -> void:
+	var before := _picture()
 	_ticks += 1
 	var entry := art.part("hoop_front") if art != null else {}
 	var length := (entry.get("swish_frames", []) as Array).size() * (feel.swish_frame_ticks if feel != null else 1)
 	for i in _swish.size():
 		if _swish[i] >= 0:
 			_swish[i] = _swish[i] + 1 if _swish[i] + 1 < length else -1
-	queue_redraw()
+	if _picture() != before:
+		queue_redraw()
+
+
+## What _draw shows that changes with the ticks: the tree sway (BACK) or the two nets (FRONT).
+func _picture() -> Array:
+	if art == null or feel == null:
+		return []
+	if layer == Layer.BACK:
+		return [_ticks / _sway_ticks()]
+	return [net_frame(-1), net_frame(1)]
+
+
+## View ticks a tree crown keeps one frame.
+func _sway_ticks() -> int:
+	return maxi(roundi(feel.tree_sway_seconds * 60.0), 1)
 
 
 func _draw() -> void:
@@ -90,8 +106,7 @@ func _draw_layer(entry: Dictionary) -> void:
 		draw_texture(sheet, at)
 		return
 	var size := VersusArt.vector(entry.frame)
-	var period := maxi(roundi(feel.tree_sway_seconds * 60.0), 1)
-	draw_texture_rect_region(sheet, Rect2(at, size), Rect2((_ticks / period) % count * size.x, 0.0, size.x, size.y))
+	draw_texture_rect_region(sheet, Rect2(at, size), Rect2((_ticks / _sway_ticks()) % count * size.x, 0.0, size.x, size.y))
 
 
 ## A hoop sprite drawn for the left end; the right end is the same sprite flipped about its own width.

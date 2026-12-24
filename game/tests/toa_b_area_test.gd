@@ -268,23 +268,10 @@ func _test_building_treads(court: Node2D) -> void:
 
 func _walk(points: Array[Vector2], label: String) -> void:
 	var space := main.get_world_2d().direct_space_state
-	var box := RectangleShape2D.new()
-	box.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = box
-	query.collision_mask = WORLD_LAYER
 	for point in points:
-		query.transform = Transform2D(0.0, point)
-		check(space.intersect_shape(query, 1).is_empty(), "A player can stand at %s on the %s route" % [point.round(), label])
-	for index in points.size() - 1:
-		query.transform = Transform2D(0.0, points[index])
-		query.motion = points[index + 1] - points[index]
-		check_eq(space.cast_motion(query)[0], 1.0,
-				"The way to the %s from %s to %s is clear" % [label, points[index].round(), points[index + 1].round()])
+		check(AreaChecks.is_free(space, point), "A player can stand at %s on the %s route" % [point.round(), label])
+	AreaChecks.check_way(self, space, points, label)
 
 
 func _test_imports() -> void:
-	for path in [ART, PROPS, BIKES]:
-		var text := FileAccess.get_file_as_string(path + ".import")
-		check(text.contains("compress/mode=0"), "%s is imported lossless" % path.get_file())
-		check(text.contains("mipmaps/generate=false"), "%s has no mipmaps" % path.get_file())
+	AreaChecks.check_imports(self, [ART, PROPS, BIKES])

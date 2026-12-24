@@ -25,9 +25,6 @@ extends Control
 ## CPUParticles2D nodes made once and reused (Compatibility renderer); nothing flashes. A view only: the screen tells it
 ## what happened and it never decides whether something succeeded.
 
-## The hit-stop began (true) or ended (false).
-signal freeze_changed(frozen: bool)
-
 enum Tier { SMALL, MEDIUM, BIG, LOSS }
 ## How a match ended for the player. EVEN: neither won nor lost (a draw, a round without a rival, somebody else's match).
 enum Outcome { WIN, LOSS, EVEN }
@@ -471,6 +468,8 @@ func _process(delta: float) -> void:
 ## Time goes by: the hit-stop runs out, trauma decays and shakes the target, pop-ups rise, the jingle ends and the end's
 ## sequence goes on.
 func advance(delta: float) -> void:
+	# With something on show before this step, draw again even if it goes now; what comes later queues its own redraw.
+	var had := not _popups.is_empty() or not _end.is_empty()
 	if is_frozen():
 		_freeze_left -= delta
 		if _freeze_left <= 0.0:
@@ -502,7 +501,8 @@ func advance(delta: float) -> void:
 		if _jingle_left <= 0.0:
 			_unduck()
 	_advance_end(delta)
-	queue_redraw()
+	if had:
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -549,7 +549,6 @@ func _draw_end() -> void:
 func _set_frozen(frozen: bool) -> void:
 	for node: CPUParticles2D in _sparks + [_confetti]:
 		node.speed_scale = 0.0 if frozen else 1.0
-	freeze_changed.emit(frozen)
 
 
 func _apply_shake() -> void:

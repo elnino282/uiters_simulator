@@ -59,16 +59,11 @@ const SHOT_LOOKAHEAD := 110
 const SHOT_HINT_TICKS := 6
 ## Where it is drawn: ahead of the ball and under its path.
 const SHOT_HINT_OFFSET := Vector2(8, 5)
-const CHECK_SCALE := 3
-const FEEDBACK_GAP := 6.0
 const KEY_DIM := Color(1, 1, 1, 0.5)
 const KEY_BITS := {"A": FootballPlayer.Action.LEFT, "D": FootballPlayer.Action.RIGHT, "W": FootballPlayer.Action.JUMP,
 		"J": FootballPlayer.Action.KICK, "I": FootballPlayer.Action.SUPER}
-const GOOD := Color("a4bb72")
-const BAD := Color("e5ac69")
 const DEMO_COLOUR := Color("e5ac69")
 const PLAY_COLOUR := Color("a4bb72")
-const INK := Color("222034")
 ## The tick drawn before a success: one character is one pixel.
 const CHECK: PackedStringArray = [
 	".......#",
@@ -330,16 +325,7 @@ func _say(text: String, good: bool) -> void:
 
 
 func _build_keys() -> void:
-	var row := %Keys as HBoxContainer
-	for child in row.get_children():
-		row.remove_child(child)
-		child.queue_free()
-	for key in lesson().keys:
-		var cap := KeyCap.new()
-		cap.text = key
-		cap.compact = true
-		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(cap)
+	KeyCap.fill(%Keys as HBoxContainer, lesson().keys)
 
 
 func _refresh_panel() -> void:
@@ -416,25 +402,7 @@ func _place_shot() -> void:
 func _draw_feedback() -> void:
 	if _flash_ticks <= 0 or _flash.is_empty():
 		return
-	var canvas := %Feedback as Control
-	var font := get_theme_font(&"font", VersusHudBase.FONT_TYPE)
-	var font_size := get_theme_default_font_size()
-	var box := OutlineLabel.chunky_size(font, _flash, font_size, VersusHudBase.WORD_SCALE)
-	var check := Vector2(CHECK[0].length(), CHECK.size()) * CHECK_SCALE if _flash_good else Vector2.ZERO
-	var gap := CHECK_SCALE * 3.0 if _flash_good else 0.0
-	var left := roundf((canvas.size.x - check.x - gap - box.x) / 2.0)
-	var top := (%Panel as Control).get_rect().end.y + FEEDBACK_GAP
-	if _flash_good:
-		var corner := Vector2(left, top + roundf((box.y - check.y) / 2.0))
-		for pass_index in 2:
-			for y in CHECK.size():
-				for x in CHECK[y].length():
-					if CHECK[y][x] != "#":
-						continue
-					var pixel := Rect2(corner + Vector2(x, y) * CHECK_SCALE, Vector2.ONE * CHECK_SCALE)
-					canvas.draw_rect(pixel.grow(CHECK_SCALE) if pass_index == 0 else pixel, INK if pass_index == 0 else GOOD)
-	OutlineLabel.draw_chunky(canvas, font, Vector2(left + check.x + gap, top), _flash, font_size, VersusHudBase.WORD_SCALE,
-			GOOD if _flash_good else BAD)
+	VersusHudBase.draw_feedback(%Feedback as Control, %Panel as Control, _flash, _flash_good, CHECK)
 
 
 ## What the feedback says now (tests read it).

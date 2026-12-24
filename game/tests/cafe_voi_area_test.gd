@@ -14,8 +14,6 @@ const ART := "res://assets/campus/buildings/uit_cafe_voi_v02.png"
 const PROPS := "res://assets/campus/cafe_voi/uit_cafe_voi_props_v02.png"
 const WORLD_LAYER := 2
 const INTERACTION_LAYER := 4
-const PLAYER_BOX := Vector2(13, 14)
-const MANNEQUIN := Vector2(16, 24)
 const FADE_TICKS := 30
 ## Building pivot (building_sprites.json of building_03) and the upper columns (uit_cafe_voi_v02.atlas.json).
 const PIVOT := Vector2(-553, -2229)
@@ -110,25 +108,7 @@ func _test_layers() -> void:
 
 ## Upper columns with an opaque pixel inside a 16x24 player standing at `ground`.
 func _covering(ground: Vector2) -> Array[Sprite2D]:
-	var player := Rect2(ground - Vector2(MANNEQUIN.x / 2.0, MANNEQUIN.y - 1.0), MANNEQUIN)
-	var out: Array[Sprite2D] = []
-	for column in _columns():
-		var rect := Rect2(column.position + column.offset, column.region_rect.size)
-		var overlap := rect.intersection(player)
-		if overlap.size.x <= 0.0 or overlap.size.y <= 0.0:
-			continue
-		var hit := false
-		for y in range(int(overlap.position.y), int(overlap.end.y)):
-			for x in range(int(overlap.position.x), int(overlap.end.x)):
-				var src := column.region_rect.position + Vector2(x, y) - rect.position
-				if art.get_pixel(int(src.x), int(src.y)).a > 0.5:
-					hit = true
-					break
-			if hit:
-				break
-		if hit:
-			out.append(column)
-	return out
+	return AreaChecks.covering(ground, _columns(), art)
 
 
 func _test_sort_around_the_cafe() -> void:
@@ -207,17 +187,7 @@ func _test_paths() -> void:
 
 
 func _walk(points: Array[Vector2], label: String, clear: bool) -> void:
-	var space := main.get_world_2d().direct_space_state
-	var box := RectangleShape2D.new()
-	box.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = box
-	query.collision_mask = WORLD_LAYER
-	var free := true
-	for index in points.size() - 1:
-		query.transform = Transform2D(0.0, points[index])
-		query.motion = points[index + 1] - points[index]
-		free = free and space.cast_motion(query)[0] >= 1.0
+	var free := AreaChecks.way_is_free(main.get_world_2d().direct_space_state, points)
 	if clear:
 		check(free, "The way to the %s is clear" % label)
 	else:
@@ -296,7 +266,4 @@ func _test_events() -> void:
 
 
 func _test_imports() -> void:
-	for path in [ART, PROPS]:
-		var text := FileAccess.get_file_as_string(path + ".import")
-		check(text.contains("compress/mode=0"), "%s is imported lossless" % path.get_file())
-		check(text.contains("mipmaps/generate=false"), "%s has no mipmaps" % path.get_file())
+	AreaChecks.check_imports(self, [ART, PROPS])

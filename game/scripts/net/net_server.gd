@@ -670,6 +670,8 @@ func check_maintenance() -> void:
 
 ## A login held back by the rate counts as refused; a connection with MAX_LOGIN_REFUSALS of them is closed (SEC-M6).
 func _on_login_requested(peer_id: int, kind: String, value: String) -> void:
+	if _taken_over.has(peer_id):
+		return  # this connection is being closed (NET-07): nothing would clean up after another login
 	if not _login_limit.allow(peer_id, float(uptime.call())):
 		_count_login_refusal(peer_id)
 		return
@@ -828,7 +830,7 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 		_open_room(target)
 		if create:
 			_listed[target] = listed
-	_leave(peer_id)
+	_leave(peer_id, false, target)
 	_closing.erase(target)
 	_room_holds.erase(login.account_of(peer_id))
 	_room_of[peer_id] = target
@@ -839,12 +841,12 @@ func _on_join_requested(peer_id: int, display_name: String, code: String, create
 
 ## The client has added the room node: spawn its player and show the room's members to each other.
 func _on_room_ready(peer_id: int, code: String) -> void:
-	if room_of(peer_id) != code:
+	if code.is_empty() or room_of(peer_id) != code:
 		return
 	var room := lobby.room(code)
 	# `_room_ready` is any_peer: a repeated call must not spawn a second node (its renamed copy would outlive
 	# despawn_player) nor announce the peer and run the arrival hooks again (audit 2026-12-11, NET-02).
-	if room.player_node(peer_id) != null:
+	if room == null or room.player_node(peer_id) != null:
 		return
 	var held := _held_position(login.account_of(peer_id))
 	var node := room.spawn_player(peer_id, held.get("campus", SPAWN), _names[peer_id], login.avatar_of(peer_id))
@@ -871,8 +873,9 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	piano_mail.on_room_ready(peer_id)
 
 
-## `dropped`: the peer's connection ended (it did not choose another room).
-func _leave(peer_id: int, dropped: bool = false) -> void:
+## `dropped`: the peer's connection ended (it did not choose another room). Room `keep`, which it joins next, stays open
+## though it may be empty now: joining the room it is alone in must not close that room.
+func _leave(peer_id: int, dropped: bool = false, keep: String = "") -> void:
 	var code := room_of(peer_id)
 	if code.is_empty():
 		return
@@ -904,7 +907,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 		var timer := get_tree().create_timer(empty_room_grace)
 		_closing[code] = timer
 		timer.timeout.connect(_on_grace_over.bind(code, timer))
-	elif code != RoomRules.PUBLIC_CODE and members(code).is_empty():
+	elif code != keep and code != RoomRules.PUBLIC_CODE and members(code).is_empty():
 		_close_room(code)
 	else:
 		_send_count(code)
@@ -1018,9 +1021,9 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 func _refresh_daily(peer_id: int) -> void:
 	var code := room_of(peer_id)
 	var node := lobby.room(code).player_node(peer_id) if not code.is_empty() else null
+	var title := daily.send(peer_id)
 	if node != null:
-		node.title = daily.title_of(peer_id)
-	daily.send(peer_id)
+		node.title = title
 
 
 ## A ĐRL state went to the peer (G12b): its node carries the year badge, and a title item it may just have received.

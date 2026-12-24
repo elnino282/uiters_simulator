@@ -27,7 +27,6 @@ var _field: LineEdit
 var _action: Button
 var _entries: Array[Dictionary] = []
 var _active: LineEdit = null
-var _active_submit: Callable
 var _active_bar_top: float = 8.0
 var _syncing: bool = false
 var _vk_was_open: bool = false
@@ -101,7 +100,6 @@ func open_for(target: LineEdit) -> void:
 		return
 	var opts := _options_of(target)
 	_active = target
-	_active_submit = opts.get("on_submit", Callable())
 	_active_bar_top = float(opts.get("bar_top", default_top))
 	_syncing = true
 	_field.text = target.text
@@ -124,7 +122,6 @@ func open_for(target: LineEdit) -> void:
 func dismiss(release_target_focus: bool = true) -> void:
 	var prev := _active
 	_active = null
-	_active_submit = Callable()
 	_vk_was_open = false
 	_vk_closed_frames = 0
 	hide()

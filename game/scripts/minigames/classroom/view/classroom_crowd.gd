@@ -55,7 +55,3 @@ func celebrate(active: bool) -> void:
 
 func bot_count() -> int:
 	return _dolls.size()
-
-
-func doll_at(seat: int) -> Paperdoll:
-	return _dolls.get(seat)

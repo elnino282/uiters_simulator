@@ -70,6 +70,8 @@
 | Key | Action |
 | --- | --- |
 | WASD / arrows | Move |
+| Space | Jump |
+| Shift (hold) | Sprint |
 | E | Interact |
 | T / Enter | Chat |
 | M | Map |

@@ -28,6 +28,12 @@ const CHIP_MARGIN := 2.0
 const STACK_WIDTH := 72.0
 const STACK_GAP := 30.0
 const FONT_TYPE := &"MinigamePopup"
+## The tutorials' word of the moment (draw_feedback): the tick's pixel scale, the gap under the panel, and the colours
+## of a success and of a miss.
+const TICK_SCALE := 3
+const FEEDBACK_GAP := 6.0
+const GOOD := Color("a4bb72")
+const BAD := Color("e5ac69")
 
 var feel: VersusFeel
 ## Words stand still instead of popping up and falling.
@@ -169,3 +175,26 @@ func _style_chip(chip: PanelContainer, colour: Color) -> void:
 	box.bg_color = colour
 	box.set_content_margin_all(CHIP_MARGIN)
 	chip.add_theme_stylebox_override(&"panel", box)
+
+
+## A tutorial's word of the moment on `canvas`, centred under `panel`; a success has a tick before it (`tick`: one
+## character is one pixel, "#" is filled).
+static func draw_feedback(canvas: Control, panel: Control, text: String, good: bool, tick: PackedStringArray) -> void:
+	var font := canvas.get_theme_font(&"font", FONT_TYPE)
+	var font_size := canvas.get_theme_default_font_size()
+	var box := OutlineLabel.chunky_size(font, text, font_size, WORD_SCALE)
+	var tick_size := Vector2(tick[0].length(), tick.size()) * TICK_SCALE if good else Vector2.ZERO
+	var gap := TICK_SCALE * 3.0 if good else 0.0
+	var left := roundf((canvas.size.x - tick_size.x - gap - box.x) / 2.0)
+	var top := panel.get_rect().end.y + FEEDBACK_GAP
+	if good:
+		var corner := Vector2(left, top + roundf((box.y - tick_size.y) / 2.0))
+		for pass_index in 2:
+			for y in tick.size():
+				for x in tick[y].length():
+					if tick[y][x] != "#":
+						continue
+					var pixel := Rect2(corner + Vector2(x, y) * TICK_SCALE, Vector2.ONE * TICK_SCALE)
+					canvas.draw_rect(pixel.grow(TICK_SCALE) if pass_index == 0 else pixel, INK if pass_index == 0 else GOOD)
+	OutlineLabel.draw_chunky(canvas, font, Vector2(left + tick_size.x + gap, top), text, font_size, WORD_SCALE,
+			GOOD if good else BAD)

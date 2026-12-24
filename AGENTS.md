@@ -86,6 +86,10 @@ abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISI
   - the paperdoll sheets, hair icons and avatar catalog: `game/assets/characters/char_paperdoll_v04/`,
     `game/assets/ui/wardrobe/icons_v04/`, `game/data/avatar/avatar_catalog.tres`
     (`python game/art_source/char_paperdoll_v04/make_paperdoll_v04.py`).
+  - the brand logo tiles `game/assets/ui/brand/ui_brand_*_v01.png`
+    (`python game/art_source/brand_logos_v01/make_brand_tiles.py`).
+  - the table-tennis room art `game/assets/minigames/pingpong/pp_*_v01.png`
+    (`python game/art_source/pingpong_room_v01/make_pingpong_room.py`).
 - Never add gameplay nodes to the generated campus scene. Gameplay systems and the gameplay HUD go in
   the persistent shell `scenes/main/game.tscn`; level-specific nodes (locations, NPCs, doors) go in
   hand-owned level scenes (campus: the inherited `scenes/main/main.tscn`) (PD-018). A level exposes what the shell
@@ -114,7 +118,7 @@ abstractions. Implement only decisions marked `Accepted` in `docs/PATTERN_DECISI
 Run from the repository root. If `godot` is not on PATH, ask for or locate the Godot 4.7.2 editor binary (on Windows
 the `_console.exe` variant, so headless output is captured); never download another version.
 - **Python** (CI `python-tests`): `tools/run_python_checks.sh` is the authoritative list: `python tools/validate_repo.py`, the
-  generators' `--check` and `python -m unittest discover -s tests -v`.
+  generators' `--check` and every `tests/test_*.py`, several at a time.
 - **Node** (CI `python-tests`, the Discord tools): `cd tools/discord && npm test` (no `npm ci` needed for the tests).
 - **Godot** (CI `godot-tests`): `python tools/run_godot_suites.py --godot <Godot 4.7.2>` runs every check of
   `game/tests/suites.txt` in order: the import (`--editor --quit`), the smoke run, the Web export check, every suite

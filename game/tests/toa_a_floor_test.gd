@@ -12,8 +12,6 @@ extends SceneTreeTest
 const LEVEL := &"level_toa_a"
 const FLOOR := "res://scenes/levels/toa_a/toa_a_f1.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
-const WALLS := 2
-const PLAYER_BOX := Vector2(13, 14)
 const REACH := 32.0
 const DRAWN := Rect2(0, 0, 1600, 704)
 const WALK := Rect2(16, 64, 1568, 640)
@@ -50,13 +48,7 @@ func _test_data() -> void:
 
 
 func _free_box(space: PhysicsDirectSpaceState2D, at: Vector2) -> bool:
-	var box := RectangleShape2D.new()
-	box.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = box
-	query.transform = Transform2D(0.0, at)
-	query.collision_mask = WALLS
-	return space.intersect_shape(query, 1).is_empty()
+	return AreaChecks.is_free(space, at)
 
 
 ## Grid points STEP apart inside `window` that a player box reaches from `start` without touching a wall or a prop.

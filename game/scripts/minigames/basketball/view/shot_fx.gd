@@ -148,6 +148,7 @@ func _pop(text: String, colour: Color, centre: Vector2, big: bool, delay: float 
 	if fly_to.is_finite():
 		popup["fly_to"] = (fly_to - text_size / 2.0).round()
 	_popups.append(popup)
+	queue_redraw()
 
 
 func _burst(at: Vector2, count: int = 14) -> void:
@@ -156,9 +157,12 @@ func _burst(at: Vector2, count: int = 14) -> void:
 		var speed := _rng.randf_range(50.0, 110.0)
 		_bits.append({"pos": at, "vel": Vector2(cos(angle), sin(angle)) * speed, "age": -MAKE_DELAY,
 				"colour": CONFETTI[i % CONFETTI.size()]})
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
+	# With something on show before this step, draw again even if it goes now; _pop() and _burst() queue their own.
+	var had := not _popups.is_empty() or not _bits.is_empty()
 	for popup in _popups.duplicate():
 		popup.age += delta
 		if float(popup.age) < 0.0:
@@ -189,7 +193,8 @@ func _process(delta: float) -> void:
 			_bits.erase(bit)
 	_shake_left = maxf(_shake_left - delta, 0.0)
 	shake = Vector2((_shake_amp if int(_shake_left * 60.0) % 2 == 0 else -_shake_amp), 0) if _shake_left > 0.0 else Vector2.ZERO
-	queue_redraw()
+	if had:
+		queue_redraw()
 
 
 func _draw() -> void:

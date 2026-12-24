@@ -10,7 +10,6 @@ const ROOF_TEX := "res://assets/campus/c_e_link/c_e_link_roof_v01.png"
 const PROPS_TEX := "res://assets/campus/c_e_link/c_e_link_props_v01.png"
 const TERRACE_TEX := "res://assets/campus/c_e_link/c_e_link_terrace_v01.png"
 const WORLD_LAYER := 2
-const PLAYER_BOX := Vector2(13, 14)
 ## Tòa C's facade axes (building_c_geometry_v01.json): game point = u * LONG_AXIS + v * FRONT_NORMAL.
 const LONG_AXIS := Vector2(-0.72345, -0.69038)
 const FRONT_NORMAL := Vector2(-0.69038, 0.72345)
@@ -166,17 +165,7 @@ func _test_walkable() -> void:
 
 
 func _walk(points: Array[Vector2], label: String, clear: bool) -> void:
-	var space := main.get_world_2d().direct_space_state
-	var box := RectangleShape2D.new()
-	box.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = box
-	query.collision_mask = WORLD_LAYER
-	var free := true
-	for index in points.size() - 1:
-		query.transform = Transform2D(0.0, points[index])
-		query.motion = points[index + 1] - points[index]
-		free = free and space.cast_motion(query)[0] >= 1.0
+	var free := AreaChecks.way_is_free(main.get_world_2d().direct_space_state, points)
 	if clear:
 		check(free, "The way over the %s is clear" % label)
 	else:

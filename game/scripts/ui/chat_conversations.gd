@@ -84,12 +84,6 @@ func count_unread(key: int) -> void:
 		_waiting.append(key)
 
 
-func mark_read(key: int) -> void:
-	if _all.has(key):
-		_all[key].unread = 0
-	_waiting.erase(key)
-
-
 ## The player sees the whole log.
 func mark_all_read() -> void:
 	for key in _all:

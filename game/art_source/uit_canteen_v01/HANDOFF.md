@@ -117,5 +117,5 @@ python review_canteen_v01.py
     "Đang chuẩn bị"), `CanopyFade` + `Roof` z 1;
   - `World/Locations/NhaAnDoor` (`loc_nha_an_door`, r 32);
   - collision tòa vẫn là `Phase02/Buildings/building_05`.
-- **Test:** `game/tests/canteen_area_test.gd` (trong `validate.yml`).
+- **Test:** `game/tests/canteen_area_test.gd` (trong `game/tests/suites.txt`).
 - **Manifest:** `docs/art/manifests/canteen_v01.json` (concept), `canteen_v02.json` (atlas tòa), `uit_canteen_props_v02.json`.

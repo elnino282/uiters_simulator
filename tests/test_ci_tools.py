@@ -1,10 +1,12 @@
-"""tools/ci_scope.py and tools/ci_prepare.sh (which checks CI may skip), tools/ci_local.sh, and the --jobs option of tools/run_godot_suites.py."""
+"""tools/ci_scope.py and tools/ci_prepare.sh (which checks CI may skip), tools/ci_local.sh, and the --jobs and --shard options of
+tools/run_godot_suites.py."""
 from __future__ import annotations
 
 import contextlib
 import io
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -59,21 +61,18 @@ class ScopeRepo(unittest.TestCase):
 
 
 class ScopeTest(ScopeRepo):
-    def needed(self, check: str, event: str, passed: bool = True) -> bool:
-        with mock.patch.object(ci_scope, "passed", return_value=passed):
-            return ci_scope.decide(check, event)[0]
+    def needed(self, event: str) -> bool:
+        return ci_scope.decide(event)[0]
 
-    def test_documentation_skips_godot_only(self) -> None:
+    def test_documentation_skips_godot(self) -> None:
         self.merge("docs/a.md", "README.md", main_moves=True)
         for event in ("pull_request", "push"):
-            self.assertFalse(self.needed("headless", event), event)
-            self.assertTrue(self.needed("assets", event), event)
+            self.assertFalse(self.needed(event), event)
 
-    def test_a_game_file_runs_both(self) -> None:
+    def test_a_game_file_runs_godot(self) -> None:
         self.merge("docs/a.md", "game/a.gd", main_moves=True)
-        for check in ci_scope.CHECKS:
-            for event in ("pull_request", "push"):
-                self.assertTrue(self.needed(check, event), (check, event))
+        for event in ("pull_request", "push"):
+            self.assertTrue(self.needed(event), event)
 
     def test_a_game_file_moved_into_docs_is_not_documentation(self) -> None:
         self.git("checkout", "-qb", "pr")
@@ -81,20 +80,13 @@ class ScopeTest(ScopeRepo):
         self.git("commit", "-qm", "x")
         self.git("checkout", "-q", "main")
         self.git("merge", "-q", "--no-ff", "-m", "merge", "pr")
-        self.assertTrue(self.needed("headless", "pull_request"))
-
-    def test_a_merge_with_the_files_of_its_pull_request(self) -> None:
-        self.merge("game/a.gd")
-        for check in ci_scope.CHECKS:
-            self.assertFalse(self.needed(check, "push"), check)
-            self.assertTrue(self.needed(check, "push", passed=False), "merged without passing (a bypass)")
-            self.assertTrue(self.needed(check, "pull_request"), "the pull request itself is always tested")
+        self.assertTrue(self.needed("pull_request"))
 
     def test_no_merge_commit_or_another_event_always_runs(self) -> None:
         self.commit("docs/a.md")
-        self.assertTrue(self.needed("headless", "push"), "a squash or rebase merge may hide earlier commits")
+        self.assertTrue(self.needed("push"), "a squash or rebase merge may hide earlier commits")
         self.merge("docs/a.md")
-        self.assertTrue(self.needed("headless", "workflow_dispatch"))
+        self.assertTrue(self.needed("workflow_dispatch"))
 
     def test_a_failing_command_runs_the_check(self) -> None:
         out = io.StringIO()
@@ -104,15 +96,6 @@ class ScopeTest(ScopeRepo):
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(ci_scope.main(), 0)
         self.assertEqual(out.getvalue(), "run=true\n")
-
-    def test_passed_needs_a_success_of_github_actions(self) -> None:
-        def answer(*runs: tuple[str, str]) -> str:
-            return ci_scope.json.dumps({"check_runs": [{"app": {"slug": a}, "conclusion": c} for a, c in runs]})
-        with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r"}):
-            for runs, expected in (((), False), ((("github-actions", "success"),), True), ((("other", "success"),), False),
-                                   ((("github-actions", "success"), ("github-actions", "failure")), False)):
-                with mock.patch.object(ci_scope, "output", return_value=answer(*runs)):
-                    self.assertEqual(ci_scope.passed("headless", "abc"), expected, runs)
 
 
 class PrepareTest(ScopeRepo):
@@ -220,6 +203,30 @@ class JobsTest(unittest.TestCase):
     def test_a_failed_suite_does_not_stop_the_others(self) -> None:
         for jobs in (1, 2):
             self.assertEqual(len(self.run_steps(jobs, "long")[1]), len(self.STEPS))
+
+
+class ShardTest(unittest.TestCase):
+    STEPS = suites.read_steps()
+
+    def test_the_shards_hold_every_check_once(self) -> None:
+        for jobs in (1, 2):
+            for n in (1, 3, 4, 5):
+                shards = [suites.shard(self.STEPS, k, n, jobs) for k in range(1, n + 1)]
+                self.assertEqual({s[0].kind for s in shards}, {"import"}, "each shard imports first")
+                rest = sorted(step.index for s in shards for step in s[1:])
+                self.assertEqual(rest, [step.index for step in self.STEPS[1:]], (jobs, n))
+
+    def test_a_step_that_runs_alone_counts_for_every_worker(self) -> None:
+        steps = [suites.Step(kind, seconds, name, name, i) for i, (kind, seconds, name) in enumerate(
+            [("import", 1, "import"), ("export", 5, "export"), ("suite", 6, "a"), ("suite", 4, "b"), ("suite", 3, "c")])]
+        labels = [[step.label for step in suites.shard(steps, k, 2, jobs)[1:]] for jobs in (1, 2) for k in (1, 2)]
+        self.assertEqual(labels, [["a", "c"], ["export", "b"], ["export", "c"], ["a", "b"]])
+
+    def test_ci_runs_every_shard(self) -> None:
+        text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        listed = [int(k) for k in re.search(r"shard: \[([\d, ]+)\]", text)[1].split(",")]
+        counts = {int(n) for n in re.findall(r"matrix\.shard \}\}/(\d+)", text)}
+        self.assertEqual((listed, counts), (list(range(1, len(listed) + 1)), {len(listed)}))
 
 
 class LocalTest(ScopeRepo):

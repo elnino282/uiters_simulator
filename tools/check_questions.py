@@ -129,7 +129,7 @@ def check_demo(text: str, questions: dict[str, dict]) -> list[str]:
     except json.JSONDecodeError as error:
         return [f"demo_lesson: not JSON ({error})"]
     ids = data.get("questions") if isinstance(data, dict) and data.get("format") == FORMAT else None
-    if not isinstance(ids, list) or len(ids) != DEMO_SIZE or len(set(map(str, ids))) != DEMO_SIZE:
+    if not isinstance(ids, list) or not all(isinstance(qid, str) for qid in ids) or len(ids) != DEMO_SIZE or len(set(ids)) != DEMO_SIZE:
         return [f"demo_lesson: needs format {FORMAT} and {DEMO_SIZE} different questions"]
     errors = [f"demo_lesson: no question {qid}" for qid in ids if qid not in questions]
     errors += [f"demo_lesson: {qid} needs a why" for qid in ids if qid in questions and not questions[qid].get("why", "").strip()]

@@ -55,8 +55,6 @@ func _apply_definition() -> void:
 		_use_paperdoll()
 	else:
 		var frames := $AnimatedSprite2D as PlayerAnimation
-		if definition.sprite_frames != null:
-			frames.sprite_frames = definition.sprite_frames
 		frames.modulate = definition.tint
 	face(definition.facing)
 

@@ -37,8 +37,8 @@ the look code in `scripts/npc/npc.gd` (`avatar_json` drawn by a `Paperdoll`); an
    Never place NPCs inside the generated `CampusPixelArt.tscn`.
 5. **Dialogue:** set `dialogue` (a `DialogueData`) on the `NPCDefinition`; `npc.gd` copies it to the
    `Interactable` and overwrites a value set there. Side effects are routed by the composition root. NPCs never call the quest system directly.
-6. **Art:** set `avatar_json` on the definition, using parts the avatar catalog already has. `sprite_frames` and `tint`
-   are the legacy fallback for an empty `avatar_json`. New sprites only on explicit user request, through pixel-art-integration and the Sprite Forge rules in `AGENTS.md`.
+6. **Art:** set `avatar_json` on the definition, using parts the avatar catalog already has. `tint`
+   colours the fallback sprite of `npc.tscn` when `avatar_json` is empty. New sprites only on explicit user request, through pixel-art-integration and the Sprite Forge rules in `AGENTS.md`.
 
 ## Verification
 - An NPC state test covers allowed transitions, `state_changed` emitted once per change, and

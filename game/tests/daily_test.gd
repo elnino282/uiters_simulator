@@ -373,6 +373,8 @@ func _test_server() -> void:
 	check(seen_by_b.call().overhead().title().is_empty() and seen_by_b.call().overhead().display_name() == "Minh Khoa",
 			"and keeps it for the card: over the head is the name alone (owner, 2026-12-08)")
 	check(server.daily.title_of(net_b.api.get_unique_id()).is_empty(), "The other player has no title")
+	for peer: int in [a_id, net_b.api.get_unique_id(), 1]:
+		check_eq(server.daily.send(peer), server.daily.title_of(peer), "send() returns the title title_of() gives (peer 1: not logged in)")
 
 	# The finished day is in the ĐRL ledger (ServerDrl, after a saved round), and the title is kept for good (PD-081).
 	check_eq(server.accounts.drl_count(account, DrlRules.DAILY_ALL, day, day), 0, "Rounds written past the server leave no ledger row")

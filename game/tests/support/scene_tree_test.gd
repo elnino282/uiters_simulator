@@ -96,3 +96,32 @@ func tap_action(action: StringName) -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 	await ticks(1)
+
+
+## The Control scene at `path` in a 640x360 cell of the window, two frames later.
+func mount_control(path: String) -> Control:
+	var cell := Control.new()
+	cell.size = Vector2(640, 360)
+	root.add_child(cell)
+	var scene := (load(path) as PackedScene).instantiate() as Control
+	cell.add_child(scene)
+	await ticks(2)
+	return scene
+
+
+## A left click of the mouse at `pos` of the window, press and release.
+func tap_gui(pos: Vector2) -> void:
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = pos
+	down.global_position = pos
+	root.push_input(down, true)
+	await ticks(1)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = pos
+	up.global_position = pos
+	root.push_input(up, true)
+	await ticks(1)

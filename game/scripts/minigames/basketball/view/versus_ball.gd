@@ -48,10 +48,6 @@ func frame() -> int:
 	return posmod(floori(travelled / feel.ball_px_per_frame), maxi(count, 1))
 
 
-func dot_count() -> int:
-	return _dots.size()
-
-
 func _draw() -> void:
 	if art == null:
 		return

@@ -651,22 +651,8 @@ func _next_ip() -> String:
 
 ## Sends a whole request to the test server: {status, body, head}.
 func _http(request: String) -> Dictionary:
-	var peer := StreamPeerTCP.new()
-	peer.connect_to_host("127.0.0.1", http_port)
-	await NetTestSupport.wait_until(self, func() -> bool:
-		peer.poll()
-		return peer.get_status() != StreamPeerTCP.STATUS_CONNECTING)
-	peer.put_data(request.to_utf8_buffer())
-	var data := PackedByteArray()
-	await NetTestSupport.wait_until(self, func() -> bool:
-		peer.poll()
-		if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
-			return true
-		var available := peer.get_available_bytes()
-		if available > 0:
-			data.append_array(peer.get_partial_data(available)[1])
-		return false)
-	var text := data.get_string_from_utf8()
+	var peer := await NetTestSupport.http_send(self, http_port, request)
+	var text := await NetTestSupport.http_read(self, peer)
 	var first := text.get_slice("\r\n", 0).split(" ")
 	return {"status": int(first[1]) if first.size() > 1 else 0, "body": text.substr(text.find("\r\n\r\n") + 4),
 			"head": text.substr(0, text.find("\r\n\r\n"))}
@@ -674,12 +660,4 @@ func _http(request: String) -> Dictionary:
 
 ## The query of a URL (or of "?" + a form body), decoded.
 func _query_of(url: String) -> Dictionary:
-	var out := {}
-	var at := url.find("?")
-	if at < 0:
-		return out
-	for pair in url.substr(at + 1).split("&"):
-		var eq := pair.find("=")
-		if eq > 0:
-			out[pair.substr(0, eq).uri_decode()] = pair.substr(eq + 1).replace("+", " ").uri_decode()
-	return out
+	return NetTestSupport.query_of(url)

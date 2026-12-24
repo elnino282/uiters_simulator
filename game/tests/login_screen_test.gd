@@ -69,7 +69,7 @@ func _test_screen() -> void:
 	for path: String in FIGMA_TEXT:
 		check_eq(screen.get_node(path).get("text"), FIGMA_TEXT[path], "Card copy: " + path)
 	check(screen.get_node_or_null("Version") == null, "No version tag on the production screen")
-	check(not (screen.get_node(CARD + "Guest") as Control).visible, "The guest button is hidden")
+	check(screen.get_node_or_null(CARD + "Guest") == null, "No guest button (guest mode is postponed)")
 	var settings_button := screen.get_node("Settings") as Button
 	var settings_asked := record(screen.settings_requested)
 	var devs := record(screen.dev_login_requested)

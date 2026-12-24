@@ -84,14 +84,14 @@ func muted_until(peer_id: int) -> int:
 	var account := login.account_of(peer_id)
 	if account == 0:
 		return 0
-	var row := accounts.player(account)
+	var row := accounts.restrictions(account)
 	return maxi(int(row.get("chat_muted_until", 0)), int(row.get("banned_until", 0)))
 
 
 ## Whether the peer's account is banned now (a ban the CLI wrote after its login).
 func is_banned(peer_id: int) -> bool:
 	var account := login.account_of(peer_id)
-	return account != 0 and int(accounts.player(account).get("banned_until", 0)) > int(clock.call())
+	return account != 0 and int(accounts.restrictions(account).get("banned_until", 0)) > int(clock.call())
 
 
 ## Every frame (NetServer); every BAN_CHECK_SECONDS it reads the bans of the logged-in players and kicks the banned ones,

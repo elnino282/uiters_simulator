@@ -32,7 +32,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_login")
-metadata/note = "Owner, 2026-11-28: the login is a UIT student card over the Sân cờ key art. It replaces Figma 56:42 (01 · Vào game); the guest button and Cài đặt stay hidden."
+metadata/note = "Owner, 2026-11-28: the login is a UIT student card over the Sân cờ key art. It replaces Figma 56:42 (01 · Vào game)."
 
 [node name="Backdrop" type="TextureRect" parent="."]
 layout_mode = 1
@@ -160,14 +160,6 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Tài khoản Google nào cũng chơi được"
 horizontal_alignment = 1
-
-[node name="Guest" type="Button" parent="Panel/Rows/Body/Rows"]
-visible = false
-custom_minimum_size = Vector2(296, 30)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_type_variation = &"OnlineButton"
-text = "Vào với tư cách khách"
 
 [node name="DevRow" type="HBoxContainer" parent="Panel/Rows/Body/Rows"]
 unique_name_in_owner = true
