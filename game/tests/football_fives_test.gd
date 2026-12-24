@@ -4,6 +4,7 @@ const R = FivesRules
 
 
 func run_tests() -> void:
+	_pitch()
 	_squads()
 
 
@@ -20,3 +21,11 @@ func _squads() -> void:
 			roles.append(R.role(player))
 		check_eq(roles.count("Hậu vệ"), 2, "Two defenders")
 		check_eq(roles.count("Tiền đạo"), 2, "Two forwards")
+
+
+func _pitch() -> void:
+	for i in 5:
+		var left := R.home(i)
+		check_eq(R.home(i + 5), R.oriented(left, 1), "Opposite sides line up")
+		check_eq(R.in_play(left), left, "Starting spot in bounds")
+	check_eq(R.in_play(Vector2(-10, 500)), Vector2(6, 238), "Keep feet on the pitch")
