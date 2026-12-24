@@ -17,6 +17,11 @@ func _draw() -> void:
 	_markers(game)
 	_players(game)
 	_radar(game)
+	var line := banner()
+	if not line.is_empty():
+		_label(Rect2(191, 92, 258, 30), line, INK, GOLD, &"UiSection")
+	if not touch:
+		_label(Rect2(348, 10, 222, 24), "J Chuyền / cướp · K Sút · L Đổi · Shift Chạy", INK, PAPER)
 	var seconds := ceili(game.ticks_left / 60.0)
 	_label(Rect2(12, 10, 59, 24), "%02d:%02d" % [int(seconds / 60.0), seconds % 60], INK, GOLD)
 	_label(Rect2(72, 10, 44, 24), "ĐỎ", RED, PAPER)
@@ -81,3 +86,16 @@ func _radar(game: FivesMatch) -> void:
 		draw_rect(dot, Color("ec8a6e") if i < 5 else PAPER)
 	var ball := (box.position + box.size * game.ball / FivesRules.SIZE).round()
 	draw_rect(Rect2(ball, Vector2(2, 2)), INK)
+
+
+func banner() -> String:
+	if client.quiet > 30 or not client.send_input.is_valid():
+		return "Đang chờ máy chủ…"
+	if client.away > 0:
+		return "Chờ kết nối lại · %d giây" % ceili(client.away / 60.0)
+	var game := client.game
+	if game.countdown <= 0:
+		return ""
+	if game.last_goal >= 0 and game.countdown > 100:
+		return "VÀO!  Đội " + ("Đỏ" if game.last_goal == 0 else "Trắng") + " ghi bàn"
+	return "Bắt đầu sau %d" % ceili(game.countdown / 60.0)
