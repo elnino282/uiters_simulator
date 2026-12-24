@@ -90,7 +90,7 @@ func _test_interpolation() -> void:
 	for i in RemotePlayer.MAX_SNAPSHOTS + 5:
 		node.push_snapshot(3.0 + i * 0.1, Vector2(i, 0))
 	check_eq(node.sample(0.0), Vector2(5, 0), "Old snapshots are dropped")
-	check(is_equal_approx(RemotePlayer.INTERP_DELAY, 0.15), "Clients draw 150 ms behind (NET-03)")
+	check(is_equal_approx(RemotePlayer.Playout.START_DELAY, 0.15), "Clients start drawing 150 ms behind (NET-03); remote_sync_test has the rest")
 	node.free()
 	# A start after standing: the standing position is put back 50 ms before the new one, not where the stop began.
 	var start := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
@@ -111,7 +111,7 @@ func _test_interpolation() -> void:
 
 
 ## NET-03: the server sends the position every 50 ms while it changes only every 67 ms (a player walking at 120 px/s
-## whose sends drift against the server's): drawn INTERP_DELAY behind at 60 fps, the player never stops for a frame
+## whose sends drift against the server's): drawn Playout.START_DELAY behind at 60 fps, the player never stops for a frame
 ## after the first 0.2 s and the Paperdoll keeps walking.
 func _test_smooth_walk() -> void:
 	var node := (load("res://scenes/net/remote_player.tscn") as PackedScene).instantiate() as RemotePlayer
@@ -127,7 +127,7 @@ func _test_smooth_walk() -> void:
 			node.push_snapshot(at, Vector2(120.0 * change * floorf(at / change + 0.000001), 0))
 			syncs += 1
 		var before := node.position
-		node.present(t - RemotePlayer.INTERP_DELAY, 1.0 / 60.0)
+		node.present(t - RemotePlayer.Playout.START_DELAY, 1.0 / 60.0)
 		if t > 0.2:
 			still += 1 if node.position.is_equal_approx(before) else 0
 			not_walking += 0 if node.paperdoll().walking else 1

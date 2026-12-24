@@ -298,7 +298,7 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 
 ## Chơi thử giao hữu và xếp hạng của năm môn
 
-Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 32.
+Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 33.
 Thử từng môn với hai người ở khác phòng campus, sau đó quay về cùng phòng.
 
 1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida, cầu lông và bóng đá chọn **Mã, link, xếp hạng**.

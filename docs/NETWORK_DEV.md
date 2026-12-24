@@ -57,7 +57,7 @@ Godot 4.7.2 editor if `godot` is not on `PATH` (on macOS: `/path/to/Godot.app/Co
   someone in UIT already has (case and look-alike letters ignored) lands in `UIT2` the same way; a private room refuses
   it with "Tên đã có người dùng trong phòng". The joined room shows top-left
   ("Phòng K7F2QA · 8/20", **Chép link**; a build with no Web page to link to has **Sao chép mã**); players in other rooms are not shown.
-- Other players appear with their own look and move smoothly (about 150 ms behind), with their name on a tag above
+- Other players appear with their own look and move smoothly (75 to 250 ms behind, as the connection needs), with their name on a tag above
   the head; your own figure shows "Bạn".
 - **Chat** (G2c): **T** or **Enter** opens the field in the bottom-left box (the player stands still while typing),
   **Enter** sends and keeps it open, **Enter** on an empty field or **Esc** closes it. Messages reach your room only and
@@ -370,7 +370,7 @@ The room’s third `NetMatch` node, `Pool`, was added in protocol 18. Both build
 
 ### 5d. Shared private games and ranked courts (PD-115)
 
-Use protocol 32 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
+Use protocol 33 on all clients and the server. Start the local server and two clients as in sections 1 and 2.
 Keep one account in UIT and one in a private campus room. At any of the five sports, open the shared online
 page (Bạn bè 1v1 for table tennis, Mã, link, xếp hạng for football), then Tạo phòng. On the other
 client use Bạn bè → Nhập mã trận, or accept a friend's invitation. The guest is ready on arrival: start as host.
@@ -491,7 +491,7 @@ The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks.
 
 ## 10. Bench seats (PD-087)
 
-Run both clients and the local server on protocol 32. An older build must prompt for a reload during the handshake.
+Run both clients and the local server on protocol 33. An older build must prompt for a reload during the handshake.
 
 1. In UIT, walk both players to the same end of a bench in front of Tòa A. Press **E** or tap “Ngồi” together.
    Exactly one player sits. The other receives a notice and can sit at the other end. Chat and check both bubbles.
@@ -564,6 +564,6 @@ Troubleshooting:
 | **Tiếp tục** ends on "Đường dẫn liên kết không hợp lệ" (403) | The POST did not come from the page itself: the browser sent neither `Sec-Fetch-Site: same-origin` nor an `Origin` equal to the redirect URI's origin (a proxy that strips both, or an address other than the one in `DISCORD_REDIRECT_URI`) |
 | "Trang Discord này không được mở từ game trên trình duyệt này" | The callback came without the `uiters_discord` cookie: Discord's page was opened in another browser, the browser blocks cookies, or (Android) the Discord app sent the player back to a different browser |
 | The server log warns that Discord refused the client or the app's credentials | `DISCORD_CLIENT_ID` or the secret is wrong (reset it in the portal). Badge rows are kept; pushes start again after a restart or 60 minutes |
-| The game asks to reload for a new version | An older Web build against protocol 32 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
+| The game asks to reload for a new version | An older Web build against protocol 33 (PD-082): reload the page. The Android app offers **Tải bản mới** instead ([DEPLOYMENT.md](DEPLOYMENT.md) §8) |
 | The page before Discord does not mention badges, and the toast names only the link | The server line says `roles: off`: `DISCORD_TOKEN_KEY` is missing or not 32 bytes in base64 |
 | A link finishes without badges and the log says `"discord_error":"invalid_scope"` | Discord refuses `role_connections.write` in a request with PKCE (`code_challenge`): the badge request must not carry it. Else the `DISCORD_CLIENT_ID` application has no role-connection metadata: run `tools/discord/role_metadata.mjs --apply` with that application's bot token (`DISCORD_LINK_BOT_TOKEN`) |

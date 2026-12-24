@@ -603,7 +603,7 @@ func _process(delta: float) -> void:
 		return
 	var where := _level_position() if away else room.to_local(player.global_position)
 	if _position_due(delta, where):
-		room.send_position(where)
+		room.send_position(where, RemotePlayer.now())
 		if _awaiting_position:
 			_flush_quest_events()
 

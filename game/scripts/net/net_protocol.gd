@@ -25,9 +25,11 @@ extends RefCounted
 ## 30 changes badminton's flight and rules: a client playing ahead by the old ones is wrong about every stroke.
 ## 31 moves Ném bóng's hoop and retunes its throw: the server replays every throw by its own rules.
 ## 32 adds the Football NetMatch to every room. Both endpoints need the new path.
-const VERSION := 32
+## 33 sends when the player was at each position (`_submit_position`) and replicates it (RemotePlayer.net_stamp); the
+## football snapshot says how many ticks were played on held keys.
+const VERSION := 33
 ## fingerprint() of the scripts in res://scripts/net at VERSION.
-const RPC_FINGERPRINT := "f3a9283514ac87a9"
+const RPC_FINGERPRINT := "e481c0f287a433ea"
 const PREFIX := "upl:"
 const NET_SCRIPTS := "res://scripts/net"
 

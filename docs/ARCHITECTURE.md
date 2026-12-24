@@ -241,12 +241,23 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
   (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`, basketball),
   `Football`, `Badminton` and `Pool` (each sport has its own `NetMatch`)
   and `Classroom` (`NetClassroom`). A client holds only the room it joined.
-- `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
+- `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_stamp`, `net_position`, `display_name`, `avatar_json`, `title`, `year` and
   `level_id`, replicated only to members of its room and only when they change (`net_position` too, at most every
   0.05 s: NET-11, protocol 21; the client sends its position only when it moved more than 0.5 px, and once a second
-  while it stands). Clients draw it `INTERP_DELAY` (0.15 s) behind, interpolated; a repeated position is not stored,
-  and past the newest snapshot it stays there (no run-on: a player who stops sends nothing more); it stands (walk
-  cycle off) only after 0.15 s without a move (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
+  while it stands). A repeated position is not stored, and past the newest snapshot the player stays there (no run-on:
+  a player who stops sends nothing more); it stands (walk cycle off) only after 0.15 s without a move
+  (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
+- **When a position was reached** (protocol 33). The client sends its own clock's time with each position. The server's
+  `PositionStamp` (one per member) turns it into server time with an offset fixed at the first position, so the member's
+  spacing survives a burst; a time that is not finite, not later than the last or over 1 s off (`MAX_SKEW`) is replaced
+  by the server's, and so are the server's own moves. `RemotePlayer.place()` sets `net_stamp` with `net_position`, only
+  when the position changes, and both are replicated in one message. `NetMovementRules` never sees the client's time.
+- **How late it is drawn.** `RemotePlayer.Playout` keeps the last 100 differences between arrival and stamp: the smallest
+  is the clock offset, and the 95th percentile above it plus 0.05 s is the wait, from 0.075 to 0.25 s (0.15 s until 20
+  have come). The wait changes by at most 0.12 s per second up and 0.03 down, at once while the player stands.
+  `render_time()` is a function of time, not of `_process`, because the campus is parked while an interior is active
+  (PD-049); `PlayerProxy` draws by it too. `tests/support/walk_link_print.gd` prints uneven frames and visible delay
+  over seeded links.
 
 The wire nodes hold no rules: server-side signals go to `NetServer` and its helpers, client-side signals are relayed
 by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `progress_received`, …).

@@ -107,7 +107,7 @@ func _test_room() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return on_server.level_id == NetClient.PRIVATE_LEVEL), "A private interior is still away")
 	var kept := on_server.net_position
 	(a.player as Node2D).position = campus_spot + Vector2(30, 0)
-	on_server.get_parent().get_parent().position_submitted.emit(a_id, campus_spot + Vector2(30, 0))
+	on_server.get_parent().get_parent().position_submitted.emit(a_id, campus_spot + Vector2(30, 0), RemotePlayer.now())
 	await ticks(10)
 	check_eq(on_server.net_position, kept, "and the server takes no position from it")
 	check(presence.proxy_of(a_id) == null, "nor is it drawn in Tòa A")
