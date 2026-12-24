@@ -54,6 +54,8 @@ const JOINED_FORMAT := "%s đã vào phòng"
 ## The room's line when a member finishes the first quest (PX-01).
 const UITER_FORMAT := "%s vừa trở thành Uiter"
 const LEFT_FORMAT := "%s đã rời phòng"
+## The line every player reads when someone graduates (G12b), over the announcement channel.
+const GRADUATION_FORMAT := "Chúc mừng %s đã tốt nghiệp UIT!"
 ## A greeting is a room line that names a member; the bubble over the one who greets says only GREETING.
 const GREETING := "Chào!"
 const GREETING_FORMAT := "Chào %s!"
@@ -321,6 +323,13 @@ static func check(text: String) -> Refusal:
 ## Whether a system line is a join or leave line ("X đã vào phòng"), which players may hide (chat settings).
 static func is_presence_line(text: String) -> bool:
 	return text.ends_with(JOINED_FORMAT.trim_prefix("%s")) or text.ends_with(LEFT_FORMAT.trim_prefix("%s"))
+
+
+## Whether an announcement is about a graduation (the "TỐT NGHIỆP" banner). The channel carries only a line and whether
+## it happened in this room, so any other line (a deploy's notice, OPS-03) is a plain notice.
+static func is_graduation_line(text: String) -> bool:
+	var parts := GRADUATION_FORMAT.split("%s")
+	return text.begins_with(parts[0]) and text.ends_with(parts[1])
 
 
 ## The line that greets the member `display_name`.

@@ -72,7 +72,8 @@ signal profile_received(profile_json: String)
 signal discord_link_url_received(url: String, op: int)
 ## Client side: the player's own Discord link (ServerDiscord.status_of as JSON).
 signal discord_status_received(status_json: String)
-## Client side: a line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
+## Client side: a line for every player (someone graduated, G12b; a deploy's notice, OPS-03); `celebrate` when a
+## graduation happened in this room.
 signal announcement_received(text: String, celebrate: bool)
 ## Client side: the server's keepalive (NET-13), sent to a logged-in player every NetServer.KEEPALIVE_SECONDS.
 signal keepalive_received

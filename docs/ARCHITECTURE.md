@@ -1008,9 +1008,10 @@ Design: [PROGRESSION.md](PROGRESSION.md). Everything is decided on the server; t
   `checkin_week` (a weekly bonus before the cards); `week_checkins` stays in the state for older clients.
 - **School years and milestones (PD-076).** `DrlMilestoneList` (`data/progression/drl_milestones.tres`) gives items at
   each milestone through `ServerProgress.grant`. `RemotePlayer.year` shows a badge before the name; a graduation is
-  announced to every logged-in player (`Celebration`). `RewardDialog` shows milestone items, and the clothes a quest
-  gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile online); it
-  ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
+  announced to every logged-in player (`Celebration`, for the lines `ChatRules.is_graduation_line` knows; any other
+  announcement, like the deploy's notice, is a toast and a chat line). `RewardDialog` shows milestone items, and the
+  clothes a quest gives (the polo and the cap) with a Mặc ngay button (`WardrobeWiring.wear`, saved through the profile
+  online); it ignores E and Enter (also on a focused button) for 0.3 s after a reward shows; after that Enter on a focused button
   presses that button (A11Y-05). `TitleRules.pick` chooses
   the title; it shows on the cards and in the wardrobe preview, not over the head.
 - **Student card.** `StudentCard` shows name, major, MSSV (the player's own card only, PD-100) and Khoá
