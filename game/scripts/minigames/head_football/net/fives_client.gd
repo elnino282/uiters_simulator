@@ -12,6 +12,8 @@ var quiet := 0
 var feet: Array[Vector2] = []
 var ball := Vector2.ZERO
 var _blend := 0
+var _pending: Array[Vector2] = []
+var _predicted := Vector2.ZERO
 
 
 func _init(info: Dictionary, bytes: PackedByteArray) -> void:
@@ -20,15 +22,23 @@ func _init(info: Dictionary, bytes: PackedByteArray) -> void:
 	snapshot(0, int(info.tick), bytes)
 
 
-func snapshot(_ack: int, at: int, bytes: PackedByteArray) -> void:
+func snapshot(ack: int, at: int, bytes: PackedByteArray) -> void:
 	if at <= tick:
 		return
+	var previous := game.controlled[seat]
 	var remaining := FivesSnapshot.unpack(bytes, game)
 	if remaining < 0:
 		return
 	if tick < 0 or (game.countdown > 0 and game.countdown >= FivesMatch.COUNTDOWN - 3):
 		feet = game.positions.duplicate()
 		ball = game.ball
+	if previous != game.controlled[seat] or remaining > 0 or game.countdown > 0:
+		_pending.clear()
+	while _pending.size() > maxi(sequence - ack, 0):
+		_pending.pop_front()
+	_predicted = game.positions[game.controlled[seat]]
+	for delta in _pending:
+		_predicted = FivesRules.in_play(_predicted + delta)
 	_blend = FivesServerMatch.INTERVAL
 	away = remaining
 	tick = at
@@ -39,10 +49,19 @@ func advance(mask: int) -> void:
 	quiet += 1
 	if _blend > 0:
 		for i in feet.size():
+			if i == game.controlled[seat]:
+				continue
 			feet[i] = feet[i].lerp(game.positions[i], 1.0 / _blend)
 		ball = ball.lerp(game.ball, 1.0 / _blend)
 		_blend -= 1
 	if not send_input.is_valid() or tick < 0:
 		return
+	var player := game.controlled[seat]
+	if away == 0 and game.countdown == 0 and _pending.size() < 12:
+		var delta := FivesRules.motion(mask, game.owner == player) / 60.0
+		_pending.append(delta)
+		_predicted = FivesRules.in_play(_predicted + delta)
+		feet[player] += delta
+	feet[player] = feet[player].lerp(_predicted, 0.36) if feet[player].distance_to(_predicted) < 32 else _predicted
 	sequence += 1
 	send_input.call(sequence, tick, PackedInt32Array([round_id, mask]))
