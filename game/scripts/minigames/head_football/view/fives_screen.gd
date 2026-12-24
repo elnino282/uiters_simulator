@@ -28,15 +28,15 @@ func _ready() -> void:
 	menu.get_node("%HowTo").hide()
 
 
-func start(remote: FivesClient) -> void:
-	client = remote
+func start(session: FivesClient) -> void:
+	client = session
 	hud.client = client
 	pitch.present(client)
 	hud.queue_redraw()
 
 
 func _physics_process(_delta: float) -> void:
-	if client == null or finished:
+	if client == null or finished or (client.game.humans == 1 and menu.visible):
 		return
 	var mask := _presses
 	_presses = 0
@@ -46,8 +46,13 @@ func _physics_process(_delta: float) -> void:
 	client.advance(0 if menu.visible else mask)
 	if _touch:
 		var can_pass := client.game.owner == client.game.controlled[client.seat]
-		($Touch/Pass as TouchActionButton).label_text = "Chuyền" if can_pass else "Cướp"
+		var action := $Touch/Pass as TouchActionButton
+		var caption := "Chuyền" if can_pass else "Cướp"
+		if action.label_text != caption:
+			action.label_text = caption
 	pitch.present(client)
+	if client.game.humans == 1 and client.game.ticks_left == 0:
+		finish({"winner": client.game.winner(), "my_team": 0, "score": client.game.score.duplicate()})
 	hud.queue_redraw()
 
 
@@ -88,8 +93,12 @@ func pause() -> void:
 	_presses = 0
 	$Touch.hide()
 	$PauseButton.hide()
-	menu.open(true)
-	(menu.get_node("%Leave") as Button).text = "Rời và hủy trận"
+	var online := client.game.humans > 1
+	menu.open(online)
+	if online:
+		(menu.get_node("%Leave") as Button).text = "Rời và hủy trận"
+	else:
+		(menu.get_node("%Leave") as Button).text = "Về chọn trận"
 
 
 func resume() -> void:
@@ -122,3 +131,5 @@ func finish(result: Dictionary) -> void:
 	client.game.ticks_left = 0
 	menu.open_ended("Đỏ   %d  –  %d   Trắng" % client.game.score)
 	(menu.get_node("Center/Card/Rows/Title") as Label).text = outcome
+	if client.game.humans == 1:
+		(menu.get_node("%Leave") as Button).text = "Về chọn trận"

@@ -27,7 +27,8 @@ func _draw() -> void:
 	_label(Rect2(12, 10, 59, 24), "%02d:%02d" % [int(seconds / 60.0), seconds % 60], INK, GOLD)
 	_label(Rect2(72, 10, 44, 24), "ĐỎ", RED, PAPER)
 	_label(Rect2(116, 10, 54, 24), "%d - %d" % game.score, INK, PAPER)
-	_label(Rect2(170, 10, 57, 24), "TRẮNG", PAPER, INK)
+	var white := "TRẮNG" if game.humans == FivesRules.SEATS else "Máy %s" % MatchEntry.LEVEL_NAMES[game.difficulty]
+	_label(Rect2(170, 10, 57, 24), white, PAPER, INK)
 
 
 func _label(box: Rect2, caption: String, bg: Color, ink: Color, style: StringName = &"OnlineTitle") -> void:
@@ -44,7 +45,8 @@ func _players(game: FivesMatch) -> void:
 	var side := FivesRules.team(me)
 	var x := 101 if touch else 14
 	_label(Rect2(x, 319, 166, 17), "BẠN  ·  " + FivesRules.NAMES[me], GOLD, INK)
-	_label(Rect2(x, 337, 166, 17), "ĐỒNG ĐỘI  ·  " + FivesRules.NAMES[partner], PAPER, INK)
+	var mate := "MÁY" if game.humans == 1 else "ĐỒNG ĐỘI"
+	_label(Rect2(x, 337, 166, 17), mate + "  ·  " + FivesRules.NAMES[partner], PAPER, INK)
 	if not touch:
 		var other := game.owner
 		if other < 0 or FivesRules.team(other) == side:
@@ -54,7 +56,7 @@ func _players(game: FivesMatch) -> void:
 
 
 func _markers(game: FivesMatch) -> void:
-	for seat in FivesRules.SEATS:
+	for seat in game.humans:
 		var at := FivesPitch.ORIGIN + client.feet[game.controlled[seat]].round()
 		var color := GOLD if seat == client.seat else MINT if seat == (client.seat ^ 1) else PAPER
 		var width := 6 if seat == client.seat else 4
@@ -93,7 +95,7 @@ func _radar(game: FivesMatch) -> void:
 func banner() -> String:
 	if ended:
 		return ""
-	if client.quiet > 30 or not client.send_input.is_valid():
+	if client.game.humans > 1 and (client.quiet > 30 or not client.send_input.is_valid()):
 		return "Đang chờ máy chủ…"
 	if client.away > 0:
 		return "Chờ kết nối lại · %d giây" % ceili(client.away / 60.0)
