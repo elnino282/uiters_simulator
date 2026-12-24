@@ -244,16 +244,25 @@ func _on_room_joined(_code: String) -> void:
 		_wire.started.connect(_on_started)
 		_wire.snapshot_received.connect(_snapshot)
 		_wire.ended.connect(_ended)
-	if is_online_match():
+	if _fives != null:
+		var waiting := _fives
+		screen.get_tree().create_timer(5.0).timeout.connect(func() -> void:
+			if _fives == waiting and not waiting.send_input.is_valid():
+				_show_gone())
+	elif is_online_match():
 		var before := _client
 		screen.get_tree().create_timer(5.0).timeout.connect(func() -> void:
-			if is_online_match() and _client == before and not before.send_input.is_valid():
+			if _client != null and _client == before and not before.send_input.is_valid():
 				_show_gone())
 
 
 func _on_disconnected() -> void:
 	_wire = null
 	_resume.clear()
+	if screen is FivesLobby:
+		(screen as FivesLobby).closed("Đã mất kết nối, hãy vào lại sân")
+	if _fives != null:
+		_fives.send_input = Callable()
 	if _client != null:
 		_client.send_input = Callable()
 	_refresh_online()
@@ -266,6 +275,10 @@ func went_offline() -> void:
 
 
 func _show_gone() -> void:
+	if _fives != null:
+		_fives = null
+		(screen as FivesScreen).finish({"reason": "Đã mất kết nối với trận"})
+		return
 	_client = null
 	(screen as FootballVersusScreen).show_gone()
 
