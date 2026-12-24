@@ -8,6 +8,10 @@ const NAMES := [
 	"Trung Kiên", "Đức Anh", "Thành Chung", "Đình Bắc", "Văn Tùng",
 	"Lê Giang Patrik", "Chí Khải", "Văn Hậu", "Thanh Nhàn", "Xuân Son",
 ]
+const SIZE := Vector2(552, 244)
+const MID := SIZE * 0.5
+const MOUTH := 39.0
+const HOMES := [Vector2(15, 122), Vector2(122, 66), Vector2(122, 178), Vector2(226, 83), Vector2(226, 161)]
 const ROLES := ["Thủ môn", "Hậu vệ", "Hậu vệ", "Tiền đạo", "Tiền đạo"]
 
 
