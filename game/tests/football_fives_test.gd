@@ -4,6 +4,7 @@ const R = FivesRules
 
 
 func run_tests() -> void:
+	_finish()
 	_defending()
 	_combination()
 	_goals()
@@ -157,3 +158,17 @@ func _defending() -> void:
 	for tick in 35:
 		game.step(keys)
 	check(game.owner != 5 and game.last_kicker == 5, "Keeper releases on time")
+
+
+func _finish() -> void:
+	var keys: Array[int] = [0, 0, 0, 0]
+	for side in 2:
+		var game := FivesMatch.new()
+		game.kickoff(side)
+		game.countdown = 0
+		game.positions[game.owner] = R.oriented(Vector2(486, 94), side)
+		game.shoot(Vector2.UP)
+		for tick in 16:
+			game.step(keys)
+		check_eq(game.winner(), side, "Corner finish scores")
+		check_eq(game.owner, 8 if side == 0 else 3, "Conceding side kicks off")
