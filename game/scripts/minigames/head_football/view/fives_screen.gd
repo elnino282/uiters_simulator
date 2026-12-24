@@ -106,6 +106,8 @@ func _notification(what: int) -> void:
 
 func finish(result: Dictionary) -> void:
 	finished = true
+	hud.ended = true
+	hud.queue_redraw()
 	client.send_input = Callable()
 	$Touch.hide()
 	$PauseButton.hide()
@@ -117,6 +119,6 @@ func finish(result: Dictionary) -> void:
 	var outcome := "Hòa!" if winner == -1 else "Thắng!" if winner == int(result.my_team) else "Thua"
 	client.game.score.assign(result.score)
 	client.game.countdown = 0
-	hud.queue_redraw()
+	client.game.ticks_left = 0
 	menu.open_ended("Đỏ   %d  –  %d   Trắng" % client.game.score)
 	(menu.get_node("Center/Card/Rows/Title") as Label).text = outcome

@@ -8,6 +8,7 @@ const MINT := Color("a4bb72")
 
 var client: FivesClient
 var touch := false
+var ended := false
 
 
 func _draw() -> void:
@@ -90,6 +91,8 @@ func _radar(game: FivesMatch) -> void:
 
 
 func banner() -> String:
+	if ended:
+		return ""
 	if client.quiet > 30 or not client.send_input.is_valid():
 		return "Đang chờ máy chủ…"
 	if client.away > 0:
