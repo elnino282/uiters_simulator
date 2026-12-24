@@ -15,6 +15,9 @@ func run_tests() -> void:
 	button.pressed.emit()
 	check_eq(choice, [[FivesRules.MODE]], "Independent choice")
 	check(menu.get_node("Cards").get_global_rect().end.x <= 632, "Menu fits")
+	menu.set_online_enabled(true, 0, true)
+	await ticks(2)
+	check(menu.get_node("Cards").get_global_rect().end.x <= 632, "Solo host can reach every choice")
 	menu.queue_free()
 	var lobby := (load(FootballWiring.FIVES_LOBBY) as PackedScene).instantiate() as FivesLobby
 	lobby.set_touch_enabled(false)

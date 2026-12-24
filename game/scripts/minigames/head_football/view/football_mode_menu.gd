@@ -15,6 +15,8 @@ func _ready() -> void:
 func set_online_enabled(on: bool, others: int = 0, matches: bool = false) -> void:
 	super(on, others, matches)
 	%Fives.disabled = not on
+	if on and matches and others == 0:
+		%Line1.text = "Phòng vắng · Rủ bạn bằng mã"
 
 
 func set_touch_enabled(on: bool) -> void:
