@@ -22,6 +22,7 @@ func _ready() -> void:
 		button.reparent(actions, false)
 	var status := $Cards/Friend1v1Card/Row as HBoxContainer
 	var footer := $Cards/TutorialCard/Row as HBoxContainer
+	$Cards/TutorialCard/Row/Line1.reparent($Cards/TutorialCard/Row/PracticeInfo, false)
 	status.reparent(footer, false)
 	footer.move_child(status, 0)
 	status.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -46,6 +47,8 @@ func pick_fives_level(level_id: StringName) -> void:
 
 func set_online_enabled(on: bool, others: int = 0, matches: bool = false) -> void:
 	super(on, others, matches)
+	%Matches.visible = true
+	%Matches.disabled = not on or not matches
 	%Fives.disabled = not on
 	%Coop.disabled = not on
 	if on and matches and others == 0:

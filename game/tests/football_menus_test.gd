@@ -15,7 +15,7 @@ const MODE_TEXT := {
 	"%Npc1v1": "Đá ngay · máy Dễ",
 	"%Line1": VersusModeMenu.OFFLINE_LINE,
 	"%FirstShot": "Thử một cú sút",
-	"Cards/TutorialCard/Row/Line1": "2 chương · 8 bài ngắn",
+	"Cards/TutorialCard/Row/PracticeInfo/Line1": "2 chương · 8 bài ngắn",
 }
 ## The controls: each row's keys and what they do.
 const HOW_TO_ROWS := {

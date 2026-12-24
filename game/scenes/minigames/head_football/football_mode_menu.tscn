@@ -59,6 +59,7 @@ alignment = 1
 size_flags_vertical = 3
 
 [node name="Title" parent="Cards/Npc1v1Card/Rows/Head"]
+theme_type_variation = &"UiSection"
 text = "Bóng đá đầu to  ·  1v1"
 
 [node name="Line1" parent="Cards/Npc1v1Card/Rows"]
@@ -89,8 +90,8 @@ theme_type_variation = &"UiHStackLoose"
 
 [node name="Title" type="Label" parent="Cards/Friend1v1Card/FivesRows/Head"]
 layout_mode = 2
-theme_type_variation = &"OnlineTitle"
-text = "Sân 5  ·  5 đấu 5"
+theme_type_variation = &"UiSection"
+text = "Sân 5  ·  Đá đội"
 
 [node name="Chip" type="PanelContainer" parent="Cards/Friend1v1Card/FivesRows/Head"]
 layout_mode = 2
@@ -106,7 +107,7 @@ text = "90 giây"
 layout_mode = 2
 size_flags_horizontal = 10
 theme_type_variation = &"OnlineMeta"
-text = "1 thủ môn  ·  2 hậu vệ  ·  2 tiền đạo"
+text = "Mỗi đội  ·  1 thủ môn  ·  2 hậu vệ  ·  2 tiền đạo"
 
 [node name="CpuHint" type="Label" parent="Cards/Friend1v1Card/FivesRows"]
 unique_name_in_owner = true
@@ -174,12 +175,26 @@ disabled = true
 [node name="Title" parent="Cards/Friend1v1Card/Row/Text"]
 text = "Chơi cùng bạn"
 
+[node name="PracticeInfo" type="VBoxContainer" parent="Cards/TutorialCard/Row" index="0"]
+custom_minimum_size = Vector2(126, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"UiVStackTight"
+
+[node name="Practice" type="Label" parent="Cards/TutorialCard/Row/PracticeInfo"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Luyện tập 1v1"
+
 [node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "2 chương · 8 bài ngắn"
 
+[node name="Tutorial" parent="Cards/TutorialCard/Row"]
+custom_minimum_size = Vector2(126, 44)
+
 [node name="FirstShot" type="Button" parent="Cards/TutorialCard/Row" index="1"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 33)
+custom_minimum_size = Vector2(112, 44)
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"OnlineButton"
