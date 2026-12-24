@@ -15,7 +15,6 @@ const LOCAL_LOBBIES := {
 	NetMatchLobby.FOOTBALL: preload("res://scenes/minigames/head_football/football_lobby.tscn"),
 }
 
-const LEGACY := "#pingpong="
 var game := NetMatchLobby.PP
 var _board := false
 const STATUS := {
@@ -48,7 +47,7 @@ var _invite_title: Label
 
 
 static func code_from_fragment(fragment: String) -> String:
-	return WebShare.code_from(fragment, LEGACY if fragment.begins_with(LEGACY) else WebShare.MATCH)
+	return WebShare.code_from(fragment, WebShare.MATCH)
 
 
 static func match_link(base: String, code: String) -> String:

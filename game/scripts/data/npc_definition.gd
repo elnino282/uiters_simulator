@@ -7,8 +7,7 @@ extends Resource
 @export var display_name: String
 @export_multiline var role: String
 @export var dialogue: DialogueData
-## Legacy fallback frames when `avatar_json` is empty.
-@export var sprite_frames: SpriteFrames
+## Tints the fallback sprite of npc.tscn when `avatar_json` is empty.
 @export var tint: Color = Color.WHITE
 ## Paperdoll look JSON (G4, PD-078).
 @export var avatar_json: String = ""

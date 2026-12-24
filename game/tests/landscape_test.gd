@@ -6,7 +6,6 @@ extends SceneTreeTest
 
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const WORLD_LAYER := 2
-const PLAYER_BOX := Vector2(13, 14)
 const AREAS: Array[String] = ["GateA", "ToaA", "SanCo", "ToaC", "North", "Parking", "Lawns"]
 ## The motorbike parking's parts (docs/CAMPUS_REFERENCE.md, Motorbike parking).
 const PARKING_PARTS: Array[String] = ["Marks", "Gate1", "Gate2", "Lane", "Hall", "HallBikes", "SouthStrip", "RoadSide"]
@@ -119,13 +118,7 @@ func _on_road_by_design(path: String) -> bool:
 
 
 func _occupied(at: Vector2) -> bool:
-	var shape := RectangleShape2D.new()
-	shape.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform = Transform2D(0.0, at)
-	query.collision_mask = WORLD_LAYER
-	return not main.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+	return not AreaChecks.is_free(main.get_world_2d().direct_space_state, at)
 
 
 func _test_clearances() -> void:

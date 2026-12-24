@@ -45,8 +45,6 @@ const FRIEND_ACCEPTED := 1
 ## players.google_sub of a deleted account starts with it (PD-100).
 const DELETED := "deleted:"
 const DELETED_NAME := "Đã xóa"
-## The most rows a ranking query reads.
-const MAX_ROWS := 100000
 const DEFAULT_PATH := "user://uiters.db"
 const MEMORY := ":memory:"
 ## How long a query waits for a lock another connection holds (the moderation CLI, a backup) before it fails (DATA-05).
@@ -314,6 +312,13 @@ func player(id: int) -> Dictionary:
 	return rows[0] if not rows.is_empty() else {}
 
 
+## {chat_muted_until, banned_until} of a player ({} for an unknown one): read for every chat line and in every ban
+## check, so without the look and the progress that player() reads.
+func restrictions(id: int) -> Dictionary:
+	var rows := _select("SELECT chat_muted_until, banned_until FROM players WHERE id = ?", [id])
+	return rows[0] if not rows.is_empty() else {}
+
+
 func count() -> int:
 	var rows := _select("SELECT COUNT(*) AS n FROM players")
 	return int(rows[0].n) if not rows.is_empty() else 0
@@ -562,30 +567,7 @@ func hotseat_board(player: int, since: int, until: int, limit: int) -> Dictionar
 	return {"top": top, "own": own}
 
 
-## The leaderboard of `game` (and `song_id`) by the sum of each player's scores from `since` up to (not including)
-## `until`, highest first (then whoever got there first), at most `limit` rows of {player_id, name, score}. The
-## classroom's week (PD-067: next week's "Thủ khoa" is its first place).
-func sum_board(game: String, since: int, until: int, limit: int, song_id: String = "") -> Array[Dictionary]:
-	var rows := _select("""SELECT s.player_id AS player_id, p.name AS name, SUM(s.score) AS score, MAX(s.created_at) AS last
-		FROM scores s JOIN players p ON p.id = s.player_id
-		WHERE s.game = ? AND s.song_id = ? AND s.created_at >= ? AND s.created_at < ?
-		GROUP BY s.player_id ORDER BY score DESC, last ASC, s.player_id ASC LIMIT ?""", [game, song_id, since, until, limit])
-	var out: Array[Dictionary] = []
-	for row: Dictionary in rows:
-		out.append({"player_id": int(row.player_id), "name": str(row.name), "score": int(row.score)})
-	return out
-
-
-## `player_id`'s place on that summed leaderboard: {rank (1-based, 0 if not on it), score (its sum, -1 if none)}.
-func sum_place(player_id: int, game: String, since: int, until: int, song_id: String = "") -> Dictionary:
-	var rows := sum_board(game, since, until, MAX_ROWS, song_id)
-	for index in rows.size():
-		if int(rows[index].player_id) == player_id:
-			return {"rank": index + 1, "score": int(rows[index].score)}
-	return {"rank": 0, "score": -1}
-
-
-## The 1-based rank of `player_id` on that leaderboard (0 if not on it).
+## The 1-based rank of `player_id` on the leaderboard of board() (0 if not on it).
 func rank_of(player_id: int, game: String, since: int, song_id: String = "") -> int:
 	var best := best_score(player_id, game, since, song_id)
 	if best < 0:

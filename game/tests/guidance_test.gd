@@ -15,9 +15,11 @@ func run_tests() -> void:
 	ui.size = SCREEN
 	root.add_child(ui)
 	await _test_pointer()
+	await _test_pointer_redraws()
 	await _test_arrow_avoids_panels()
 	_test_route()
 	await _test_hints()
+	await _test_hint_redraws()
 	_test_bitmaps()
 	_test_hud_peek_default()
 	_test_play_spots()
@@ -131,6 +133,29 @@ func _test_route() -> void:
 	_free_pointer(pointer)
 
 
+## The pointer draws again only when its picture changes, and what is on screen is always the current picture.
+func _test_pointer_redraws() -> void:
+	var pointer := _pointer_at(Vector2(300, 200))
+	await ticks(2)
+	var drawn := record(pointer.draw)
+	var fresh := true
+	for i in 120:
+		await ticks(1)
+		fresh = fresh and pointer._drawn == pointer._picture()
+	check(fresh and drawn.size() >= 3 and drawn.size() <= 5, "A target that stands still: one redraw for each bob beat (%d in 2 s)" % drawn.size())
+	drawn.clear()
+	for i in 30:
+		pointer.target.position.x += 40.0
+		await ticks(1)
+		fresh = fresh and pointer._drawn == pointer._picture()
+	check(fresh and pointer.shown == ObjectivePointer.Shown.ARROW, "A moving target: the ! and then the arrow are drawn in the same frame")
+	pointer.active = false
+	drawn.clear()
+	await ticks(5)
+	check(drawn.size() == 1 and pointer._drawn == [ObjectivePointer.Shown.NONE], "Switched off: cleared by one redraw")
+	_free_pointer(pointer)
+
+
 ## Owner playtest 2026-11-12: after the gate the arrow sat under the quest card. It now slides along its edge out of
 ## any visible panel in `avoid`, keeping its direction, and comes back when the panel hides.
 func _test_arrow_avoids_panels() -> void:
@@ -204,6 +229,50 @@ func _test_hints() -> void:
 	await ticks(3)
 	check(not hints.shown_targets().has(near_look), "Leaving the range removes the icon")
 	for node in [hints, sensor, near_talk, near_look, far]:
+		node.free()
+
+
+## Moves `target` in its own _process, which runs after the icons'.
+class _LateMover extends Node:
+	var target: Node2D
+
+	func _process(_delta: float) -> void:
+		target.position.x += 2.0
+
+
+## The icons draw again only when one changes, and follow a target that moves later in the frame without trailing it.
+func _test_hint_redraws() -> void:
+	var sensor := InteractionHintSensor.new()
+	root.add_child(sensor)
+	var target := _interactable(Vector2(260, 200), Interactable.Hint.TALK)
+	sensor._nearby.append(target)
+	var hints := (load("res://scenes/ui/interact_hints.tscn") as PackedScene).instantiate() as InteractHints
+	ui.add_child(hints)
+	hints.bind(sensor, null)
+	await ticks(2)
+	var drawn := record(hints.draw)
+	await ticks(30)
+	check_eq(drawn.size(), 0, "Icons that stay the same are not drawn again")
+	var mover := _LateMover.new()
+	mover.target = target
+	mover.process_priority = 10
+	root.add_child(mover)
+	var fresh := true
+	for i in 30:
+		await ticks(1)
+		fresh = fresh and hints._drawn == hints._marks()
+	check(fresh and drawn.size() >= 29, "A target moved after the icons' own _process: the icon keeps up in every frame (%d redraws)" % drawn.size())
+	mover.free()
+	hints.exclude_point = target.global_position
+	await ticks(1)
+	check_eq(hints._drawn, [], "The guided target's icon goes in the next frame")
+	hints.exclude_point = Vector2.INF
+	hints.hide()
+	await ticks(2)
+	hints.show()
+	await ticks(1)
+	check_eq(hints._drawn.size(), 1, "Shown again, the icons are up to date")
+	for node: Node in [hints, sensor, target]:
 		node.free()
 
 

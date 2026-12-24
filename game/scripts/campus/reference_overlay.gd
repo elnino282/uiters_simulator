@@ -22,7 +22,6 @@ extends Node2D
 		modulate.a = opacity
 
 var _texture: Texture2D
-var load_error: String = ""
 
 
 func _ready() -> void:
@@ -33,16 +32,12 @@ func _ready() -> void:
 
 func _load_texture() -> void:
 	_texture = null
-	load_error = ""
 	var path := ProjectSettings.globalize_path(image_path)
 	if not FileAccess.file_exists(path):
-		load_error = "Reference image not found: %s (expected in editor/desktop runs only)" % image_path
 		queue_redraw()
 		return
 	var image := Image.load_from_file(path)
-	if image == null or image.is_empty():
-		load_error = "Cannot decode %s" % image_path
-	else:
+	if image != null and not image.is_empty():
 		_texture = ImageTexture.create_from_image(image)
 	queue_redraw()
 

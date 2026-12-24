@@ -128,6 +128,13 @@ static func arrange_names(labels: Array, at: Vector2 = Vector2.INF, keep: Array 
 ## above those it would cover. Only MAX_CROWD_NAMES of them show besides the `pinned` ones, which find room first.
 static func name_lifts(rects: Array[Rect2], distances: Array[float], pinned: Array[bool]) -> PackedFloat32Array:
 	var count := rects.size()
+	if _all_apart(rects):
+		var still := PackedFloat32Array()
+		still.resize(count)
+		for i in count:
+			if not rects[i].has_area():
+				still[i] = BubbleLayout.FOLD
+		return still
 	var order: Array[int] = []
 	for i in count:
 		order.append(i)
@@ -144,7 +151,9 @@ static func name_lifts(rects: Array[Rect2], distances: Array[float], pinned: Arr
 		var i := order[place]
 		var alone := true
 		for j in count:
-			alone = alone and (j == i or not rects[i].intersects(rects[j]))
+			if j != i and rects[i].intersects(rects[j]):
+				alone = false
+				break
 		nearest[i] = count - place + (2 * count if alone else 0)
 		first[i] = nearest[i] + (count if pinned[i] and not alone else 0)
 		if not alone and not pinned[i]:
@@ -163,3 +172,12 @@ static func name_lifts(rects: Array[Rect2], distances: Array[float], pinned: Arr
 		if not shown[i].has_area():
 			lifts[i] = BubbleLayout.FOLD
 	return lifts
+
+
+## Whether no two of `rects` touch: every tag then keeps its place.
+static func _all_apart(rects: Array[Rect2]) -> bool:
+	for i in rects.size():
+		for j in i:
+			if rects[i].intersects(rects[j]):
+				return false
+	return true

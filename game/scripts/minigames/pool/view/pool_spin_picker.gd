@@ -4,8 +4,6 @@ extends PoolPointer
 ## the dot there: above the middle the ball follows, below it draws back, to a side it takes side spin. The dot stays
 ## inside the circle PoolShot allows; a double press puts it back in the middle. A view: PoolScreen reads `spin`.
 
-signal spin_changed(spin: Vector2)
-
 const INK := Color("222034")
 const BALL := Color("eee5cf")
 const SHADE := Color("c7c7b3")
@@ -38,7 +36,6 @@ func _pressed(at: Vector2) -> void:
 	if now - _last_press < DOUBLE_MSEC:
 		_last_press = -DOUBLE_MSEC
 		spin = Vector2.ZERO
-		spin_changed.emit(spin)
 		return
 	_last_press = now
 	_put(at)
@@ -52,7 +49,6 @@ func _put(at: Vector2) -> void:
 	var radius := minf(size.x, size.y) * 0.5 * TRAVEL
 	var offset := (at - size * 0.5) / maxf(radius, 1.0)
 	spin = Vector2(offset.x, -offset.y)
-	spin_changed.emit(spin)
 
 
 func _draw() -> void:

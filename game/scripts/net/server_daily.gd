@@ -106,14 +106,16 @@ func stars(player_id: int) -> Dictionary:
 
 
 ## Sends the peer its challenges of today, with `last`, the game it played last (AccountStore.last_played, PX-46), and the
-## stars it holds.
-func send(peer_id: int) -> void:
-	if login.is_logged_in(peer_id):
-		var account := login.account_of(peer_id)
-		var data := state(account, int(clock.call()))
-		data["last"] = accounts.last_played(account)
-		data["stars"] = stars(account)
-		lobby.send_daily(peer_id, JSON.stringify(data))
+## stars it holds. Returns the title in it, as title_of() gives it.
+func send(peer_id: int) -> String:
+	if not login.is_logged_in(peer_id):
+		return ""
+	var account := login.account_of(peer_id)
+	var data := state(account, int(clock.call()))
+	data["last"] = accounts.last_played(account)
+	data["stars"] = stars(account)
+	lobby.send_daily(peer_id, JSON.stringify(data))
+	return str(data.title)
 
 
 func _rounds(player_id: int, day: int) -> Array[Dictionary]:

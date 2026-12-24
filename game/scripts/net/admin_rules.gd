@@ -142,7 +142,7 @@ static func shown_questions(subjects: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for subject: Variant in subjects:
 		for entry: Dictionary in subjects[subject].questions:
-			if entry.get("hidden") != true:
+			if not (entry.get("hidden") is bool and entry.hidden):
 				out.append(entry)
 	return out
 
@@ -163,7 +163,7 @@ static func challenge_errors(row: Dictionary) -> PackedStringArray:
 	if most == 0:
 		out.append("Trò chơi này không có cách tính đó")
 	else:
-		if row.get("total") == true:  # the day's rounds add up (`rounds` always does)
+		if row.get("total") is bool and row.total:  # the day's rounds add up (`rounds` always does)
 			most = 5 if COUNTING.has(row.metric) else most * 3
 		if not whole(row.get("target")) or int(row.target) < 1 or int(row.target) > most:
 			out.append("Mục tiêu phải từ 1 đến %d" % most)
@@ -199,7 +199,7 @@ static func pool_errors(rows: Array) -> PackedStringArray:
 		if ids.has(row.get("id")):
 			out.append("Mã %s bị lặp" % str(row.get("id")))
 		ids[row.get("id")] = true
-		if row.get("enabled") == true:
+		if row.get("enabled") is bool and row.enabled:
 			games[row.get("game")] = true
 	if games.size() < MIN_GAMES:
 		out.append("Cần bật thử thách của ít nhất %d trò chơi khác nhau" % MIN_GAMES)

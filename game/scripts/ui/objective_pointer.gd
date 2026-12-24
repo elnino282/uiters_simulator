@@ -42,6 +42,8 @@ var shown: Shown = Shown.NONE
 var mark_position: Vector2 = Vector2.ZERO
 var arrow_direction: Vector2i = Vector2i.ZERO
 var _time: float = 0.0
+## What the last _draw showed (_picture).
+var _drawn: Array = []
 
 
 func _ready() -> void:
@@ -51,7 +53,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	refresh()
-	queue_redraw()
+	if _picture() != _drawn:
+		queue_redraw()
 
 
 ## Sets the waypoints on the way to `target`. The same route again keeps what the follower has passed.
@@ -155,7 +158,15 @@ func mark_rect() -> Rect2:
 	return Rect2(mark_position, Vector2.ZERO).grow(ARROW_EXTENT)
 
 
+## All that _draw depends on.
+func _picture() -> Array:
+	if shown == Shown.NONE:
+		return [Shown.NONE]
+	return [shown, mark_position, arrow_direction, int(_time / BOB_SECONDS) % 2]
+
+
 func _draw() -> void:
+	_drawn = _picture()
 	match shown:
 		Shown.MARK:
 			var bob := Vector2(0, -1) if int(_time / BOB_SECONDS) % 2 == 1 else Vector2.ZERO

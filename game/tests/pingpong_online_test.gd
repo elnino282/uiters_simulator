@@ -22,8 +22,8 @@ var now := [1700000000]
 func run_tests() -> void:
 	var url := MatchLobby.match_link("https://game.test/game/?private=123#old", "K7F2QA")
 	check_eq(url, "https://game.test/game/#match=K7F2QA", "Link strips other URL parameters")
-	check_eq(MatchLobby.code_from_fragment("#pingpong=k7f2qa"), "K7F2QA", "Link fragment normalized")
-	for bad: String in ["#pingpong=01IOAB", "#pingpong=AAAAAA&next=bad", "#other=K7F2QA", "K7F2QA"]:
+	check_eq(MatchLobby.code_from_fragment("#match=k7f2qa"), "K7F2QA", "Link fragment normalized")
+	for bad: String in ["#match=01IOAB", "#match=AAAAAA&next=bad", "#pingpong=K7F2QA", "#other=K7F2QA", "K7F2QA"]:
 		check(MatchLobby.code_from_fragment(bad).is_empty(), "Ignore malformed link " + bad)
 	server = NetTestSupport.start_server(self)
 	matches = server.match_hub.lobbies

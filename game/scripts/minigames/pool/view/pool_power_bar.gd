@@ -4,7 +4,6 @@ extends PoolPointer
 ## go plays the shot (`shot_asked`); letting go at the very top, or a pointer the system took away, plays nothing.
 ## With the keys the bar only shows the power they set (`shown`). A view: PoolScreen decides what a shot is.
 
-signal power_changed(power: float)
 signal shot_asked(power: float)
 
 const INK := Color("222034")
@@ -41,12 +40,10 @@ func _accepts(_at: Vector2) -> bool:
 func _pressed(at: Vector2) -> void:
 	_start = at.y
 	shown = 0.0
-	power_changed.emit(shown)
 
 
 func _dragged(at: Vector2) -> void:
 	shown = (at.y - _start) / maxf(size.y - MARGIN * 2.0, 1.0)
-	power_changed.emit(shown)
 
 
 func _released(_at: Vector2) -> void:
@@ -54,13 +51,10 @@ func _released(_at: Vector2) -> void:
 	shown = 0.0
 	if power >= DEAD:
 		shot_asked.emit(power)
-	else:
-		power_changed.emit(0.0)
 
 
 func _cancelled() -> void:
 	shown = 0.0
-	power_changed.emit(0.0)
 
 
 func _draw() -> void:

@@ -56,6 +56,8 @@ func _test_store() -> void:
 			"A handled report leaves the open list, not the full one")
 	check(not store.set_report_handled(999), "An unknown report is not handled")
 	check(store.set_chat_muted_until(c, 500) and int(store.player(c).chat_muted_until) == 500, "A mute is saved")
+	check_eq(store.restrictions(c), {"chat_muted_until": 500, "banned_until": store.player(c).banned_until}, "restrictions() reads the two dates alone")
+	check_eq(store.restrictions(987654), {}, "and nothing for an unknown player")
 	check(store.set_banned_until(c, 900) and int(store.player(c).banned_until) == 900, "and a ban")
 	check(not store.set_banned_until(999, 1), "not for an account that does not exist")
 	check_eq(store.find_players("bin").map(func(row: Dictionary) -> int: return int(row.id)), [b], "Accounts are found by part of the name")

@@ -24,8 +24,6 @@ const WEAR_TEXT := "Mặc ngay"
 const OPEN_GUARD := 0.3
 const HINT := "Đồ mới đã vào Tủ đồ · chấm đỏ là món chưa xem"
 const MAX_ITEMS := 4
-const BOLD := preload("res://assets/ui/font/be_vietnam_pro_bold.ttf")
-const MILESTONES: DrlMilestoneList = preload("res://data/progression/drl_milestones.tres")
 
 ## Rewards waiting: {items: Array[ItemDefinition], badge: int (0 when no year starts), drl: int, wear: bool}.
 var _queue: Array[Dictionary] = []

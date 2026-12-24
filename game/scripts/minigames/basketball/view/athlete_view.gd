@@ -16,7 +16,6 @@ const TEAM_COLOURS: Array[Color] = [Color("c46c56"), Color("527a49")]
 const HEAD_RADIUS := 21.0
 const TAG_HEIGHT := 13.0
 const TAG_PADDING := 3.0
-const TAG_BASELINE := 11.0
 ## Gap between the top of the head and the name tag (the shot meter sits above the tag).
 const TAG_GAP := 3.0
 const STARS_GAP := 6.0

@@ -42,7 +42,7 @@ static func _shown(text: String, subject: StringName) -> Variant:
 	if json.parse(text) != OK:
 		return null
 	var data: Variant = json.data
-	if not data is Dictionary or int(data.get("format", 0)) != FORMAT or str(data.get("subject", "")) != String(subject) \
+	if not data is Dictionary or not _is_format(data.get("format")) or str(data.get("subject", "")) != String(subject) \
 			or not data.get("questions") is Array or (data.questions as Array).is_empty():
 		return null
 	var prefix := "[a-z]+" if subject == &"practice" else String(subject)
@@ -53,7 +53,7 @@ static func _shown(text: String, subject: StringName) -> Variant:
 		if question == null or ids.has(question.id):
 			return null
 		ids[question.id] = true
-		if entry.get("hidden") != true:
+		if not (entry.get("hidden") is bool and entry.hidden):
 			result.append(question)
 	return result
 
@@ -100,7 +100,7 @@ func demo_lesson(path: String = DEMO_PATH) -> Array[ClassQuestion]:
 		for question: ClassQuestion in list:
 			by_id[String(question.id)] = question
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if not data is Dictionary or int(data.get("format", 0)) != FORMAT or not data.get("questions") is Array:
+	if not data is Dictionary or not _is_format(data.get("format")) or not data.get("questions") is Array:
 		return result
 	for id: Variant in data.questions:
 		if not by_id.has(str(id)):
@@ -126,6 +126,10 @@ func draw(rng: RandomNumberGenerator, seen: Dictionary) -> Array[ClassQuestion]:
 			seen[pick.id] = true
 			result.append(pick.shuffled(rng))
 	return result
+
+
+static func _is_format(value: Variant) -> bool:
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and int(value) == FORMAT
 
 
 static func _question(entry: Variant, subject: StringName, id_pattern: RegEx) -> ClassQuestion:

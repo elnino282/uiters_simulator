@@ -98,9 +98,12 @@ func accuracy(summary: Dictionary) -> float:
 	return 1.0 if int(summary.winner) == int(summary.my_team) else 0.0
 
 
+## `seconds` is the client's word and nothing checked it: 0 when it is no number, at most as long as a round may be open.
 func detail(summary: Dictionary) -> Dictionary:
+	var seconds: Variant = summary.get("seconds", 0)
 	return {"against": int(summary.score[1 - int(summary.my_team)]), "won": int(accuracy(summary)),
-			"seconds": int(summary.get("seconds", 0)), "stats": _numbers(summary.get("stats")),
+			"seconds": int(clampf(seconds, 0.0, ServerScores.MAX_ROUND_SECONDS)) if seconds is int or seconds is float else 0,
+			"stats": _numbers(summary.get("stats")),
 			"opponent_stats": _numbers(summary.get("opponent_stats"))}
 
 

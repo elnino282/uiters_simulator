@@ -45,9 +45,12 @@ var snapshot_due := false
 func _init(id: int, first: int) -> void:
 	round_id = id
 	game = PingpongMatch.new(PARAMS, first)
-	game.point_scored.connect(func(_seat: int, reason: StringName) -> void:
-		point_reason = reason
-		snapshot_due = true)
+	game.point_scored.connect(_on_point)  # not a lambda: `game` would hold it and it `self`, and no match would ever be freed
+
+
+func _on_point(_seat: int, reason: StringName) -> void:
+	point_reason = reason
+	snapshot_due = true
 
 
 ## Whether `match_now` stands still, for an absence or a countdown (the client asks the same): only before a serve.

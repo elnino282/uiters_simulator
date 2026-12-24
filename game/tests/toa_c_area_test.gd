@@ -13,7 +13,6 @@ const ART := "res://assets/campus/buildings/uit_building_c_v02.png"
 const PROPS := "res://assets/campus/toa_c/uit_building_c_props_v02.png"
 const WORLD_LAYER := 2
 const PLAYER_BOX := Vector2(13, 14)
-const MANNEQUIN := Vector2(16, 24)
 ## Building pivot (building_sprites.json of building_02) and the facade axes (building_c_geometry_v01.json).
 const PIVOT := Vector2(43, -1375)
 const LONG_AXIS := Vector2(-0.72345, -0.69038)
@@ -115,25 +114,7 @@ func _test_layers() -> void:
 
 ## Upper sprites with an opaque pixel inside a 16x24 player standing at `ground`.
 func _covering(ground: Vector2) -> Array[Sprite2D]:
-	var player := Rect2(ground - Vector2(MANNEQUIN.x / 2.0, MANNEQUIN.y - 1.0), MANNEQUIN)
-	var out: Array[Sprite2D] = []
-	for upper in _uppers():
-		var rect := Rect2(upper.position + upper.offset, upper.region_rect.size)
-		var overlap := rect.intersection(player)
-		if overlap.size.x <= 0.0 or overlap.size.y <= 0.0:
-			continue
-		var hit := false
-		for y in range(int(overlap.position.y), int(overlap.end.y)):
-			for x in range(int(overlap.position.x), int(overlap.end.x)):
-				var src := upper.region_rect.position + Vector2(x, y) - rect.position
-				if art.get_pixel(int(src.x), int(src.y)).a > 0.5:
-					hit = true
-					break
-			if hit:
-				break
-		if hit:
-			out.append(upper)
-	return out
+	return AreaChecks.covering(ground, _uppers(), art)
 
 
 func _test_sort_around_the_building() -> void:
@@ -275,21 +256,8 @@ func _near_cell(reached: Dictionary[Vector2, bool], at: Vector2, within: float) 
 
 
 func _walk(points: Array[Vector2], label: String) -> void:
-	var space := main.get_world_2d().direct_space_state
-	var box := RectangleShape2D.new()
-	box.size = PLAYER_BOX
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = box
-	query.collision_mask = WORLD_LAYER
-	for index in points.size() - 1:
-		query.transform = Transform2D(0.0, points[index])
-		query.motion = points[index + 1] - points[index]
-		check_eq(space.cast_motion(query)[0], 1.0,
-				"The way to the %s from %s to %s is clear" % [label, points[index].round(), points[index + 1].round()])
+	AreaChecks.check_way(self, main.get_world_2d().direct_space_state, points, label)
 
 
 func _test_imports() -> void:
-	for path in [ART, PROPS]:
-		var text := FileAccess.get_file_as_string(path + ".import")
-		check(text.contains("compress/mode=0"), "%s is imported lossless" % path.get_file())
-		check(text.contains("mipmaps/generate=false"), "%s has no mipmaps" % path.get_file())
+	AreaChecks.check_imports(self, [ART, PROPS])

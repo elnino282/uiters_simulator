@@ -21,33 +21,6 @@ func run_tests() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 
 
-func _mount_control(path: String) -> Control:
-	var cell := Control.new()
-	cell.size = Vector2(640, 360)
-	root.add_child(cell)
-	var scene := (load(path) as PackedScene).instantiate() as Control
-	cell.add_child(scene)
-	await ticks(2)
-	return scene
-
-
-func _tap_gui(pos: Vector2) -> void:
-	var down := InputEventMouseButton.new()
-	down.button_index = MOUSE_BUTTON_LEFT
-	down.pressed = true
-	down.position = pos
-	down.global_position = pos
-	root.push_input(down, true)
-	await ticks(1)
-	var up := InputEventMouseButton.new()
-	up.button_index = MOUSE_BUTTON_LEFT
-	up.pressed = false
-	up.position = pos
-	up.global_position = pos
-	root.push_input(up, true)
-	await ticks(1)
-
-
 func _test_mobile_platform_and_safe_area() -> void:
 	check(not MobilePlatform.is_android(), "Desktop/headless host is not reported as Android")
 	check_eq(MobilePlatform.virtual_keyboard_height_px(), 0, "A headless display reports no virtual keyboard height")
@@ -81,7 +54,7 @@ func _test_mobile_platform_and_safe_area() -> void:
 	check_eq(inset, {"left": 10.0, "top": 10.0, "right": 10.0, "bottom": 10.0},
 			"Only the part of a cutout inside the centred 2x stage affects the HUD")
 
-	var hud := await _mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
+	var hud := await mount_control("res://scenes/ui/touch/campus_touch_hud.tscn") as CampusTouchHud
 	hud.apply_safe_area({"left": 14.0, "top": 4.0, "right": 10.0, "bottom": 2.0})
 	hud.apply_safe_area({"left": 14.0, "top": 4.0, "right": 10.0, "bottom": 2.0})
 	check_eq(hud.offset_left, 14.0, "CampusTouchHud shifts left offset by safe area without accumulating")
@@ -99,7 +72,7 @@ func _test_mobile_platform_and_safe_area() -> void:
 		"res://scenes/minigames/badminton/badminton_touch_hud.tscn",
 		"res://scenes/minigames/basketball/shootout_hud.tscn",
 	]:
-		var mh := await _mount_control(path)
+		var mh := await mount_control(path)
 		mh.call(&"apply_safe_area", full_notch)
 		mh.call(&"apply_safe_area", full_notch)
 		check_eq([mh.offset_left, mh.offset_top, mh.offset_right, mh.offset_bottom],
@@ -110,7 +83,7 @@ func _test_mobile_platform_and_safe_area() -> void:
 				"%s restores zero offsets cleanly" % path.get_file())
 		mh.get_parent().free()
 
-	var phud := await _mount_control("res://scenes/minigames/piano/piano_touch_hud.tscn") as PianoTouchHud
+	var phud := await mount_control("res://scenes/minigames/piano/piano_touch_hud.tscn") as PianoTouchHud
 	var pad_before := (phud.get_node("%Pad") as Control).position
 	var ppause := phud.get_node("%PauseBtn") as Control
 	var ppause_base := ppause.offset_left
@@ -178,7 +151,7 @@ func _test_title_and_settings_platform() -> void:
 	check(not TouchSettings.is_mobile_platform(), "A computer's page does not")
 	TouchSettings.set_page_mobile(-1)
 
-	var title := await _mount_control("res://scenes/ui/title_screen.tscn") as TitleScreen
+	var title := await mount_control("res://scenes/ui/title_screen.tscn") as TitleScreen
 	title.animate = false
 	title.handle_navigation = false
 	check(title.get_node_or_null("%Fullscreen") == null, "Sân cờ TitleScreen has no Fullscreen button")
@@ -193,7 +166,7 @@ func _test_title_and_settings_platform() -> void:
 	check(not (title.get_node("%Quit") as CanvasItem).visible, "Web TitleScreen hides Quit button")
 	title.get_parent().free()
 
-	var menu := await _mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
+	var menu := await mount_control("res://scenes/ui/game_menu.tscn") as GameMenu
 	var settings := menu.page(GameMenu.Tab.SETTINGS) as SettingsPage
 	settings.apply_platform(true)
 	check(not (settings.get_node("%Columns/Left/FullscreenRow") as CanvasItem).visible, "Android SettingsPage hides FullscreenRow")
@@ -205,7 +178,7 @@ func _test_title_and_settings_platform() -> void:
 
 
 func _test_login_screen_android() -> void:
-	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
+	var login := await mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
 	login.open(false, "client-id", "", "", false, true)
 	await ticks(1)
 	check(not (login.get_node("%Google") as CanvasItem).visible, "Android LoginScreen hides the Google button without the plugin")
@@ -238,7 +211,7 @@ func _test_login_screen_android() -> void:
 ## PD-100: the slot opens Google's account sheet through the plugin (a stand-in here), and shows how it ended.
 func _test_android_google_sign_in() -> void:
 	check(not AndroidSignIn.is_installed() and AndroidSignIn.find() == null, "A desktop build has no sign-in plugin")
-	var login := await _mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
+	var login := await mount_control("res://scenes/ui/login_screen.tscn") as LoginScreen
 	var plugin := AndroidSignInStandIn.new()
 	login.use_android_sign_in(AndroidSignIn.new(plugin))
 	var google := login.get_node("%Google") as Button

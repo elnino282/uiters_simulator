@@ -372,27 +372,12 @@ func _raw(request: String) -> Dictionary:
 
 
 func _send(request: String) -> StreamPeerTCP:
-	var peer := StreamPeerTCP.new()
-	peer.connect_to_host("127.0.0.1", server.admin_port)
-	await NetTestSupport.wait_until(self, func() -> bool:
-		peer.poll()
-		return peer.get_status() != StreamPeerTCP.STATUS_CONNECTING)
-	peer.put_data(request.to_utf8_buffer())
-	return peer
+	return await NetTestSupport.http_send(self, server.admin_port, request)
 
 
 ## {status, text (the body), json (the body read, {} when it is not an object)}.
 func _read(peer: StreamPeerTCP) -> Dictionary:
-	var data := PackedByteArray()
-	await NetTestSupport.wait_until(self, func() -> bool:
-		peer.poll()
-		if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
-			return true
-		var available := peer.get_available_bytes()
-		if available > 0:
-			data.append_array(peer.get_partial_data(available)[1])
-		return false)
-	var text := data.get_string_from_utf8()
+	var text := await NetTestSupport.http_read(self, peer)
 	var end := text.find("\r\n\r\n")
 	var body := text.substr(end + 4) if end >= 0 else ""
 	var json := JSON.new()

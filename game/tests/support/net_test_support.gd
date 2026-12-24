@@ -16,11 +16,12 @@ static func start_server(tree: SceneTree, max_players: int = RoomRules.MAX_PLAYE
 	server.max_players = max_players
 	server.dev_login = true
 	tree.root.add_child(server)
-	# Let the OS pick a free port. Another worker can still bind it between
-	# releasing the probe and starting the WebSocket listener.
+	# Let the OS pick a port that is free on 127.0.0.1, where the clients connect: macOS also gives out, for every address,
+	# a port that another program holds on 127.0.0.1 alone, and that program would answer the clients. Another worker can
+	# still bind it between releasing the probe and starting the WebSocket listener.
 	var probe := TCPServer.new()
 	for attempt in 5:
-		var error := probe.listen(0)
+		var error := probe.listen(0, "127.0.0.1")
 		if error != OK:
 			push_error("Cannot allocate a test port: %s" % error_string(error))
 			break
@@ -109,6 +110,44 @@ static func wait_until(tree: SceneTree, condition: Callable, timeout: float = TI
 			return false
 		await tree.process_frame
 	return true
+
+
+## Sends a whole HTTP request to the server at `port` of this machine; read the answer with http_read().
+static func http_send(tree: SceneTree, port: int, request: String) -> StreamPeerTCP:
+	var peer := StreamPeerTCP.new()
+	peer.connect_to_host("127.0.0.1", port)
+	await wait_until(tree, func() -> bool:
+		peer.poll()
+		return peer.get_status() != StreamPeerTCP.STATUS_CONNECTING)
+	peer.put_data(request.to_utf8_buffer())
+	return peer
+
+
+## The whole answer, head and body, read until the server closes.
+static func http_read(tree: SceneTree, peer: StreamPeerTCP) -> String:
+	var data := PackedByteArray()
+	await wait_until(tree, func() -> bool:
+		peer.poll()
+		if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+			return true
+		var available := peer.get_available_bytes()
+		if available > 0:
+			data.append_array(peer.get_partial_data(available)[1])
+		return false)
+	return data.get_string_from_utf8()
+
+
+## The query of a URL (or of "?" + a form body), decoded.
+static func query_of(url: String) -> Dictionary:
+	var out := {}
+	var at := url.find("?")
+	if at < 0:
+		return out
+	for pair in url.substr(at + 1).split("&"):
+		var eq := pair.find("=")
+		if eq > 0:
+			out[pair.substr(0, eq).uri_decode()] = pair.substr(eq + 1).replace("+", " ").uri_decode()
+	return out
 
 
 static func cleanup(server: NetServer, clients: Array) -> void:

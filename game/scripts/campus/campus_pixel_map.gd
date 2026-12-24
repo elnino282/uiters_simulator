@@ -23,8 +23,6 @@ const TAG_PAD := Vector2(4, 1)
 const SPOT_HOVER_RADIUS := 7.0
 const HEADER_HEIGHT := 30.0
 const FOOTER_HEIGHT := 24.0
-## Uiters Pixel, the project font, at its 16 px cell (G2f): title, legend, place names and the pin tag.
-const UI_FONT_SIZE := 16
 const INK := Color("222034")
 const WOOD := Color("674c3b")
 const PAPER := Color("eee5cf")
@@ -130,10 +128,6 @@ func set_panel(rect: Rect2) -> void:
 	queue_redraw()
 
 
-func set_objective(world_position: Vector2, shown: bool) -> void:
-	set_objectives(PackedVector2Array([world_position]) if shown else PackedVector2Array())
-
-
 ## Marks every given quest target (world positions); an empty list hides the markers.
 func set_objectives(world_positions: PackedVector2Array) -> void:
 	_objectives = world_positions
@@ -226,10 +220,6 @@ func play_spot_marker_position(index: int) -> Vector2:
 
 func has_objective() -> bool:
 	return not _objectives.is_empty()
-
-
-func objective_count() -> int:
-	return _objectives.size()
 
 
 ## Where the "you are here" pin is drawn, in this control's space (whole pixels).

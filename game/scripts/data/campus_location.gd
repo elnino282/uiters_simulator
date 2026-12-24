@@ -10,7 +10,6 @@ extends Resource
 		emit_changed()
 @export var identity_verified: bool = false
 @export var placement_verified: bool = false
-@export var reference_url: String
 @export_multiline var notes: String = "Provisional gameplay placement and entrance; not surveyed."
 
 @export_group("Album (PD-035)")

@@ -46,7 +46,12 @@ static func parse(text: String) -> PianoChart:
 	if json.parse(text) != OK:
 		return null
 	var data: Variant = json.data
-	if not data is Dictionary or int(data.get("format", 0)) != FORMAT or not data.get("difficulties") is Dictionary:
+	if not data is Dictionary or not data.get("difficulties") is Dictionary:
+		return null
+	for key: String in ["format", "lead_in_ms", "duration_ms", "preview_ms", "beat_ms"]:
+		if typeof(data.get(key, 0)) not in [TYPE_INT, TYPE_FLOAT]:
+			return null
+	if int(data.get("format", 0)) != FORMAT:
 		return null
 	var chart := PianoChart.new()
 	chart.song_id = StringName(str(data.get("song_id", "")))
@@ -66,7 +71,7 @@ static func parse(text: String) -> PianoChart:
 		return null
 	var last_end := 0
 	for row: Variant in phrases:
-		if not row is Array or (row as Array).size() != 2:
+		if not _is_row(row, 2):
 			return null
 		var phrase := Vector2i(int(row[0]), int(row[1]))
 		if phrase.x < last_end or phrase.y <= phrase.x or phrase.y > chart.duration_ms:
@@ -77,7 +82,7 @@ static func parse(text: String) -> PianoChart:
 	if not lengths is Array:
 		return null
 	for row: Variant in lengths:
-		if not row is Array or (row as Array).size() != 3 or int(row[2]) <= 0:
+		if not _is_row(row, 3) or int(row[2]) <= 0:
 			return null
 		chart._lengths[Vector2i(int(row[0]), int(row[1]))] = int(row[2])
 	for difficulty in DIFFICULTIES:
@@ -141,6 +146,16 @@ static func board_key(id: StringName, difficulty: StringName) -> String:
 	return "%s:%s" % [id, difficulty]
 
 
+static func _is_row(row: Variant, size: int) -> bool:
+	if not row is Array or row.size() != size:
+		return false
+	# A plain loop: every song is read at start, about 29,000 rows.
+	for number: Variant in row:
+		if typeof(number) != TYPE_FLOAT and typeof(number) != TYPE_INT:
+			return false
+	return true
+
+
 ## A list of [a, b, c] integer rows as Vector3i, in time order; an empty Array for a bad list.
 static func _triples(rows: Variant) -> Array:
 	var result: Array = []
@@ -148,7 +163,7 @@ static func _triples(rows: Variant) -> Array:
 		return result
 	var last := -1
 	for row: Variant in rows:
-		if not row is Array or (row as Array).size() != 3:
+		if not _is_row(row, 3):
 			return []
 		var triple := Vector3i(int(row[0]), int(row[1]), int(row[2]))
 		if triple.x < last:

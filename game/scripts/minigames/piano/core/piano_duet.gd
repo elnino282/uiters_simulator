@@ -12,9 +12,8 @@ enum Ask { OPEN, JOIN, LEAVE, DONE }
 ## (LEFT); the ask was not possible (REFUSED).
 enum Tell { OFFER, CLOSED, WAITING, FIRST, SECOND, LEFT, REFUSED }
 
-## Beats before the song starts: both see who begins, and the last COUNT_BEATS are counted.
+## Beats before the song starts: both see who begins, and the last PianoRun.COUNT_IN_BEATS are counted.
 const LEAD_BEATS := 8
-const COUNT_BEATS := 4
 ## How far behind the song the partner's phrases sound (milliseconds): their notes come over the network in batches.
 const PARTNER_DELAY_MS := 250
 

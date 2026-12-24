@@ -45,7 +45,9 @@ func recount(summary: Dictionary, _variant: String, played: Dictionary) -> Dicti
 			float(played.get("seconds", 0)) + EARLY_SECONDS)
 	if counted.is_empty():
 		return counted
-	var differ := COMPARED.filter(func(key: String) -> bool: return float(summary.get(key, -1)) != float(counted[key]))
+	var differ := COMPARED.filter(func(key: String) -> bool:
+		var said: Variant = summary.get(key, -1)
+		return not (said is int or said is float) or float(said) != float(counted[key]))
 	if not differ.is_empty() or int(counted.mismatches) > 0:
 		log_line.call("ShootoutScoreGame: the replay differs from the client's summary in %d numbers (%s) and %d spot moves; saved %d points, the client said %s"
 				% [differ.size(), ", ".join(PackedStringArray(differ)), int(counted.mismatches), int(counted.points),

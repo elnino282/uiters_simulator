@@ -9,7 +9,6 @@ extends Control
 ## made-up company in the band and "THẺ THỰC TẬP SINH". Presentation only.
 
 const SIZE := Vector2(240, 152)
-const UIT_DEEP := Color("0f2c96")
 const UIT_BLUE := Color("0954d3")
 const UIT_LIGHT := Color("7fa0e6")
 const VNU_RED := Color("c0303c")
