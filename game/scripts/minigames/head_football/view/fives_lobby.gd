@@ -23,10 +23,15 @@ func show_seats(data: Dictionary) -> void:
 	state = data
 	_seconds = float(data.get("seconds", 0))
 	_status()
+	var coop := data.has("difficulty")
+	if coop:
+		%Heading.text = "Sân 5  ·  Hai người đấu máy %s" % MatchEntry.LEVEL_NAMES[data.difficulty]
 	for seat in FivesRules.SEATS:
 		var row := get_node("%%Seat%d" % seat) as Label
 		row.text = "Đang chờ…"
-		if seat < data.names.size():
+		if coop and seat >= 2:
+			row.text = "Máy %s  ·  Sẵn sàng" % MatchEntry.LEVEL_NAMES[data.difficulty]
+		elif seat < data.names.size():
 			row.text = "%s%s  ·  %s" % ["Bạn · " if seat == int(data.seat) else "", data.names[seat],
 					"Sẵn sàng" if data.ready[seat] else "Chưa sẵn sàng"]
 	%Ready.disabled = false
@@ -47,7 +52,7 @@ func set_touch_enabled(on: bool) -> void:
 func refused(reason: int) -> void:
 	var line := "Sân đang bận, hãy thử lại sau"
 	if reason == ServerMatches.Refusal.FULL:
-		line = "Trận này đã đủ bốn người"
+		line = "Trận này đã đủ người"
 	elif reason == ServerMatches.Refusal.NOT_AT_COURT:
 		line = "Hãy tới gần biển sân bóng đá"
 	closed(line)
@@ -75,5 +80,6 @@ func closed(line: String) -> void:
 
 func _status() -> void:
 	var left := ceili(_seconds)
-	%Status.text = "%d/4 người  ·  Chờ %d:%02d  ·  Đủ 4 sẵn sàng là đá  ·  90 giây/trận" % [
-			state.names.size(), int(left / 60.0), left % 60]
+	var slots := 2 if state.has("difficulty") else FivesRules.SEATS
+	%Status.text = "%d/%d người  ·  Chờ %d:%02d  ·  Đủ %d sẵn sàng là đá  ·  90 giây/trận" % [
+			state.names.size(), slots, int(left / 60.0), left % 60, slots]

@@ -38,6 +38,7 @@ layout_mode = 2
 theme_type_variation = &"UiVStackLoose"
 
 [node name="Heading" type="Label" parent="Center/Card/Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OnlineHeading"
 text = "Sân 5  ·  Giao hữu 2v2"
