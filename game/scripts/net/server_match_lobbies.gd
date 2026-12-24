@@ -455,6 +455,10 @@ func tick() -> void:
 					elif is_busy(peer):
 						_end_invite(t, peer, "busy")
 			continue
+		if t.fives != null:
+			if t.fives.tick():
+				_close(t, "Hết thời gian kết nối lại" if t.peers.has(0) else "")
+			continue
 		if t.pair != null:
 			t.pair.tick()
 			continue
@@ -543,6 +547,9 @@ func _close(t: Table, reason: String) -> void:
 	_codes.erase(t.code)
 	_remember(t)
 	_tables.erase(t)
+	if t.fives != null:
+		t.fives.finish(reason)
+		reason = ""
 	for peer in t.peers:
 		if peer != 0:
 			_by_peer.erase(peer)
