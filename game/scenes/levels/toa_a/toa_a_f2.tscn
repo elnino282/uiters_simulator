@@ -413,7 +413,8 @@ prompt_offset = Vector2(0, -14)
 marker_height = 2.0
 game_id = &"pool"
 court_id = &"loc_pool_toa_a_1"
-metadata/note = "The four pool tables open UIT 8-Ball Pool (PD-102): a MinigameEntry in front of each table, in place of the spot that said the minigame was coming (PD-093 (4)). The server knows the tables from data/minigames/pool/pool_places.tres."
+reach_rect = Rect2(-28, 12, 56, 28)
+metadata/note = "The four pool entries keep their front anchors and match the table footprints for interaction. The server checks the same tables through pool_places.tres."
 
 [node name="Billiards2" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(368, 604)
@@ -423,6 +424,7 @@ prompt_offset = Vector2(0, -14)
 marker_height = 2.0
 game_id = &"pool"
 court_id = &"loc_pool_toa_a_2"
+reach_rect = Rect2(-28, 12, 56, 28)
 
 [node name="Billiards3" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(464, 604)
@@ -432,6 +434,7 @@ prompt_offset = Vector2(0, -14)
 marker_height = 2.0
 game_id = &"pool"
 court_id = &"loc_pool_toa_a_3"
+reach_rect = Rect2(-28, 12, 56, 28)
 
 [node name="Billiards4" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(560, 604)
@@ -441,6 +444,7 @@ prompt_offset = Vector2(0, -14)
 marker_height = 2.0
 game_id = &"pool"
 court_id = &"loc_pool_toa_a_4"
+reach_rect = Rect2(-28, 12, 56, 28)
 
 [node name="Foosball1" parent="." instance=ExtResource("9_inspect")]
 position = Vector2(560, 276)
@@ -470,7 +474,8 @@ prompt = "Chơi bóng bàn"
 marker_height = 30.0
 game_id = &"pingpong"
 court_id = &"loc_pingpong_toa_a_1"
-metadata/note = "The four table-tennis tables open the table-tennis minigame (PD-104): a MinigameEntry in front of each table, in place of the spot that said the minigame was coming (PD-093 (4)). The server knows the tables from data/minigames/pingpong/pingpong_places.tres."
+reach_rect = Rect2(-26, -34, 52, 26)
+metadata/note = "The four table-tennis entries keep their front anchors and match the table footprints for interaction. The server checks the same tables through pingpong_places.tres."
 
 [node name="Pingpong2" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(176, 132)
@@ -479,6 +484,7 @@ prompt = "Chơi bóng bàn"
 marker_height = 30.0
 game_id = &"pingpong"
 court_id = &"loc_pingpong_toa_a_2"
+reach_rect = Rect2(-26, -34, 52, 26)
 
 [node name="Pingpong3" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(80, 288)
@@ -487,6 +493,7 @@ prompt = "Chơi bóng bàn"
 marker_height = 30.0
 game_id = &"pingpong"
 court_id = &"loc_pingpong_toa_a_3"
+reach_rect = Rect2(-26, -34, 52, 26)
 
 [node name="Pingpong4" parent="." instance=ExtResource("d5_pool_entry")]
 position = Vector2(176, 288)
@@ -495,6 +502,7 @@ prompt = "Chơi bóng bàn"
 marker_height = 30.0
 game_id = &"pingpong"
 court_id = &"loc_pingpong_toa_a_4"
+reach_rect = Rect2(-26, -34, 52, 26)
 
 [node name="BenchSeats" type="Node" parent="." node_paths=PackedStringArray("benches", "player")]
 script = ExtResource("free_seats")

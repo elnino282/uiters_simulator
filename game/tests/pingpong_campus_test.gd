@@ -50,7 +50,7 @@ func run_tests() -> void:
 	flow.match_finished.connect(func(court: StringName, summary: Dictionary) -> void: _reports.append([court, summary]))
 	game.level_host.enter(FLOOR, &"stair_3")
 	await ticks(3)
-	_test_entries()
+	await _test_entries()
 	await _test_drill()
 	await _test_flow()
 	await _test_match()
@@ -84,12 +84,25 @@ func _test_entries() -> void:
 		var entry := entries[i]
 		var court := StringName("loc_pingpong_toa_a_%d" % (i + 1))
 		check(entry.prompt == "Chơi bóng bàn" and entry.court_id == court, "Entry %d is table %d" % [i + 1, i + 1])
-		var reach := ((entry.get_node("Reach") as CollisionShape2D).shape as CircleShape2D).radius
-		var all_in := true
-		for step in 8:
-			var at := entry.global_position + Vector2.RIGHT.rotated(TAU * step / 8.0) * (reach + 6.0)
-			all_in = all_in and places.is_at_level(court, FLOOR, at)
-		check(all_in, "The server takes a player anywhere in reach of entry %d as at its table" % (i + 1))
+		var reach := entry.reach_rect
+		reach.position += entry.global_position
+		var server_area := places.areas[court].grow(places.margin)
+		check(server_area.encloses(reach.grow(18.0)), "The server covers the full detector reach of table %d" % (i + 1))
+		var center := reach.get_center()
+		var near := reach.grow(10.0)
+		for at: Vector2 in [Vector2(center.x, near.position.y), Vector2(center.x, near.end.y),
+				Vector2(near.position.x, center.y), Vector2(near.end.x, center.y)]:
+			gameplay.player.global_position = at
+			# Face away to exercise proximity without using the facing bonus.
+			gameplay.player.face_toward(at + (at - center))
+			await ticks(4)
+			check(gameplay.player.global_position.is_equal_approx(at) and gameplay.detector.focus == entry,
+					"Table %d is reachable and focused at %s" % [i + 1, at])
+			await tap_action(&"interact")
+			check(flow.screen is VersusModeMenu and flow.court_id == court, "E opens the matching table from %s" % at)
+			if flow.screen != null:
+				flow.close()
+				await ticks(3)
 		check(not places.is_at_level(court, &"level_toa_a", entry.global_position), "but not one at the same point of floor 1")
 		check(not places.is_at_level(court, &"", entry.global_position), "nor one on the campus")
 		for other in entries.size():
@@ -366,7 +379,7 @@ func _test_real_server() -> void:
 	var account := server.login.account_of(peer)
 	var node := server.lobby.room(RoomRules.PUBLIC_CODE).player_node(peer)
 	var court := &"loc_pingpong_toa_a_3"
-	var at := PingpongScoreGame.PLACES.areas[court].get_center()
+	var at := Vector2(80, 260)  # Above table 3, on the opposite side from its entry anchor.
 	var summary := {"winner": 0, "my_team": 0, "score": [11, 6], "mode": "npc_1v1", "difficulty": "normal", "level_name": "Vừa",
 			"opponent": "Vừa", "seconds": 95, "stats": {"strokes": 40, "winners": 7, "errors": 3, "best_rally": 12},
 			"opponent_stats": {"strokes": 36, "winners": 3, "errors": 4, "best_rally": 12}}

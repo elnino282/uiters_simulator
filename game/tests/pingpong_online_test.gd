@@ -52,7 +52,7 @@ func run_tests() -> void:
 	flow = shell.minigames.pingpong
 	shell.level_host.enter(FLOOR, &"stair_3")
 	await ticks(4)
-	var at := PingpongScoreGame.PLACES.areas[COURT].get_center()
+	var at := Vector2(80, 88)  # Clear floor north of table 1.
 	shell.gameplay.player.global_position = at
 	check(await NetTestSupport.walk_on_server(self, server, host_id, at, FLOOR), "Host at table 1")
 	await _lobby()

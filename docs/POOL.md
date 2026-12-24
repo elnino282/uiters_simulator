@@ -10,7 +10,7 @@ code trong `game/art_source/`.
 
 ## 1. Chạy
 
-- **Trên campus:** lên Tòa A tầng 2, tới một trong bốn bàn bida ở sảnh trò chơi, bấm E ("Chơi bida"): màn vào trận
+- **Trên campus:** lên Tòa A tầng 2, đứng sát một trong bốn bàn bida ở sảnh trò chơi từ phía có lối đi rồi bấm **E** ("Chơi bida"). Màn vào trận
   (chọn mức, nhớ mức lần trước) → trận → kết quả (Đấu lại hoặc Rời bàn), như bóng đá và cầu lông. Cách chơi là một nút ở màn đó; ván đầu có câu nhắc ngắn trên bàn. Đấu 1v1 mở khi đang ở trong phòng
   online: màn vào trận → phòng chờ của bàn đó → trận → kết quả.
 - **3 cú mẫu:** lần đầu vào Luyện tập có ba cú xếp sẵn (thẳng, chéo, nhẹ tay), mỗi cú tối đa ba lần, rồi thành bàn tập tự do.
