@@ -4,6 +4,7 @@ const R = FivesRules
 
 
 func run_tests() -> void:
+	_defending()
 	_combination()
 	_goals()
 	_shape()
@@ -132,3 +133,27 @@ func _combination() -> void:
 	check_eq(game.owner, 2, "Aimed pass to the defender")
 	check_eq(game.controlled[1], 2, "The passer takes over the defender")
 	check_eq(game.controlled[0], 3, "Other human is unaffected")
+
+
+func _defending() -> void:
+	var game := FivesMatch.new()
+	var keys: Array[int] = [0, 0, R.Key.PASS, 0]
+	game.countdown = 0
+	game.positions[8] = game.ball + Vector2(12, 0)
+	game.step(keys)
+	check_eq(game.owner, 3, "Protected touch")
+	game.hold_ticks = 14
+	game.step(keys)
+	check_eq(game.owner, 8, "Tackle wins possession")
+	check(game.recovery[3] > 0, "No immediate steal back")
+	game.kickoff(0)
+	game.countdown = 0
+	keys[2] = 0
+	game.positions[3] = Vector2(487, 122)
+	game.shoot(Vector2.ZERO)
+	for tick in 14:
+		game.step(keys)
+	check_eq(game.owner, 5, "Goalkeeper saves centrally")
+	for tick in 35:
+		game.step(keys)
+	check(game.owner != 5 and game.last_kicker == 5, "Keeper releases on time")
