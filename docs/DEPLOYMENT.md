@@ -156,8 +156,8 @@ database backups. A full run takes about 1.5 minutes, plus the notice; players a
 **The players' notice (OPS-03).** The server writes `data/status.json` every 5 seconds (players online, matches and lessons
 under way; `deploy/ctl.sh status` prints it). When it is recent and someone is online, `activate.sh` writes
 `data/maintenance.json` (`{"at": <unix>, "text": …}`) and waits 65 seconds: within 5 seconds every player reads "Máy chủ
-cập nhật sau 60 giây. …" over the announcement channel, and no new match or lesson starts (a lobby stays open; a lesson's
-countdown waits). Then it waits for the matches and lessons under way to end, at most 5 more minutes, so their results are
+cập nhật sau 60 giây. …" (a toast and a chat line, over the announcement channel), and no new match or lesson starts
+(a lobby stays open; a lesson's countdown waits). Then it waits for the matches and lessons under way to end, at most 5 more minutes, so their results are
 saved, and goes on. The file is removed when `activate.sh` ends; a server started after its time ignores it. Without a
 recent status (the server is down, or the live release is older than the notice) or with nobody online there is no wait.
 `rollback.sh` gives no notice.

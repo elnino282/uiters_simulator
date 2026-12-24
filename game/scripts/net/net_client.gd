@@ -75,7 +75,8 @@ signal daily_received(state: Dictionary)
 signal drl_received(state: Dictionary)
 ## Another room member's mini card (G12c).
 signal profile_received(profile: Dictionary)
-## A line for every player (someone graduated, G12b); `celebrate` when it happened in this room.
+## A line for every player (someone graduated, G12b; a deploy's notice, OPS-03); `celebrate` when a graduation happened
+## in this room.
 signal announcement(text: String, celebrate: bool)
 ## The page to approve a Discord link on, and that link's op id (PD-105).
 signal discord_link_url(url: String, op: int)

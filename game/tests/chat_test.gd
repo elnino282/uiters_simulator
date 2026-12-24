@@ -17,6 +17,8 @@ func run_tests() -> void:
 
 func _test_rules() -> void:
 	check_eq(ChatRules.clean("  xin \t chào\n bạn  "), "xin chào bạn", "Clean drops control characters and extra spaces")
+	check(ChatRules.is_graduation_line(ChatRules.GRADUATION_FORMAT % "Minh Khoa"), "A graduation is known by its line")
+	check(not ChatRules.is_graduation_line("Máy chủ cập nhật sau 60 giây.") and not ChatRules.is_graduation_line(""), "other announcements are not one")
 	check_eq(ChatRules.check(""), ChatRules.Refusal.EMPTY, "An empty message is refused")
 	check_eq(ChatRules.check("a".repeat(120)), ChatRules.Refusal.NONE, "120 characters pass")
 	check_eq(ChatRules.check("a".repeat(121)), ChatRules.Refusal.TOO_LONG, "121 characters are too long")
