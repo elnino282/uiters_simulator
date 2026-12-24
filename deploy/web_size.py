@@ -15,11 +15,11 @@ from pathlib import Path
 import sys
 import zlib
 
-# Bytes of the .wasm, .pck and .js together, as sent. Set from the build measured on 2026-12-23 (docs/DEPLOYMENT.md §6)
+# Bytes of the .wasm, .pck and .js together, as sent. Set from the build measured on 2026-12-25 (docs/DEPLOYMENT.md §6)
 # plus about 0.5 MB, so the game may grow by scenes and scripts but not by another set of music unseen. The product target
 # is 12 MB: the engine alone is 6.9 MB, and more has to move to later packs (PATTERN_DECISIONS.md, PD-121). When a release goes
 # over: make something smaller first, and raise a number here only on purpose, in the pull request that needs it.
-BUDGET = {"br": 16_000_000, "gzip": 21_050_000}
+BUDGET = {"br": 15_350_000, "gzip": 20_100_000}
 SUFFIX = {"br": ".br", "gzip": ".gz"}
 MARKER = "/* UITERS_SENT_SIZES */ {}"
 # Points of a file's curve, evenly spaced over its unpacked bytes.

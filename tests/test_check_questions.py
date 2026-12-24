@@ -92,6 +92,8 @@ class CheckQuestionsTest(unittest.TestCase):
 
         self.assertEqual(errors(ids), [])
         self.assertTrue(tool.check_demo("{", bank), "not JSON")
+        odd = [{"id": "q_uit_001"}, [], None, *range(tool.DEMO_SIZE - 3)]
+        self.assertTrue(tool.check_demo(json.dumps({"format": 2, "questions": odd}), bank), "IDs that are no text")
         self.assertTrue(errors(ids[:-1]), "too few")
         self.assertTrue(errors(ids[:-1] + ids[:1]), "twice")
         self.assertTrue(errors(ids[:-1] + ["q_net_999"]), "unknown")

@@ -13,9 +13,13 @@ extends SceneTree
 ## the pack and reports each property that is missing or reads differently. It ends with one summary line
 ## (EXPORT_OVERRIDES: ...) and exits 1 on any difference. Self-contained: tests/ is not in the pack.
 
-## Folders the "Web Hosted" preset leaves out (export_presets.cfg exclude_filter) and the import cache.
+## Folders every preset leaves out (export_presets.cfg exclude_filter; tests/test_export_presets.py) and the import cache.
 const DATA_DIR := "res://data"
-const SKIP_DIRS: PackedStringArray = ["res://.godot", "res://tests", "res://scenes/tests", "res://addons"]
+const SKIP_DIRS: PackedStringArray = ["res://.godot", "res://tests", "res://scenes/tests", "res://addons",
+		"res://data/campus_3d"]
+## Scenes every preset leaves out: inputs of the campus builders.
+const SKIP_FILES: PackedStringArray = ["res://scenes/campus/Campus2DPrototype.tscn",
+		"res://scenes/campus/GatePixelArtDemo.tscn"]
 ## Scenes the client presets leave out (export_presets.cfg exclude_filter, SEC-M5): only the server's pack, whose main
 ## scene is the first of them, has them.
 const SERVER_ONLY: PackedStringArray = ["res://scenes/net/server_main.tscn"]
@@ -124,8 +128,8 @@ func _compare(in_path: String) -> void:
 	quit(1 if differences > 0 else 0)
 
 
-## Every file with `extension` under `dir`, outside SKIP_DIRS and the folders Godot ignores (`.gdignore`, such as the
-## Android build template).
+## Every file with `extension` under `dir`, outside SKIP_DIRS, SKIP_FILES and the folders Godot ignores (`.gdignore`,
+## such as the Android build template).
 func _paths(dir: String, extension: String) -> PackedStringArray:
 	var found := PackedStringArray()
 	if FileAccess.file_exists(dir.path_join(".gdignore")):
@@ -134,7 +138,7 @@ func _paths(dir: String, extension: String) -> PackedStringArray:
 		if dir.trim_suffix("/") == skip:
 			return found
 	for file in DirAccess.get_files_at(dir):
-		if file.get_extension() == extension:
+		if file.get_extension() == extension and dir.path_join(file) not in SKIP_FILES:
 			found.append(dir.path_join(file))
 	for sub in DirAccess.get_directories_at(dir):
 		found.append_array(_paths(dir.path_join(sub), extension))

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import random
 import re
 import shutil
 import sys
@@ -131,6 +132,18 @@ class AddRemoveTest(unittest.TestCase):
                            (self.midi, SONG | {"rights": SONG["rights"] | {"status": "unverified"}})):
             with self.assertRaises(tool.SongError):
                 tool.add(midi, song)
+        self.assertEqual(self.files(), before)
+
+    def test_a_damaged_midi_file_is_refused(self) -> None:
+        """A SongError with one line to read, never another exception; seeded."""
+        rng = random.Random(1)
+        good = self.midi.read_bytes()
+        before = self.files()
+        for data in [b"", b"MThd", b"not a MIDI file", *(good[: rng.randrange(len(good) - 8)] for _ in range(20))]:
+            self.midi.write_bytes(data)
+            with self.assertRaises(tool.SongError):
+                tool.add(self.midi, SONG)
+        self.midi.write_bytes(good)
         self.assertEqual(self.files(), before)
 
     def test_a_blocked_song_cannot_go_in(self) -> None:

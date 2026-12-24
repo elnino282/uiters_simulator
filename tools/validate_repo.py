@@ -23,7 +23,7 @@ REQUIRED = (
     "game/references/.gdignore", "game/art_source/.gdignore",
     "tools/requirements-dev.in", "tools/requirements-dev.txt", "tools/godot_sqlite_bin.sha256",
     "tests/test_validate_repo.py",
-    ".github/workflows/assets.yml", "game/export_presets.cfg",
+    ".github/workflows/ci.yml", "game/export_presets.cfg",
 )
 # Both Web presets ship the same licence texts (audit LEGAL-01): "Web Hosted" once missed Be Vietnam Pro's.
 WEB_PRESETS = ("Web", "Web Hosted")

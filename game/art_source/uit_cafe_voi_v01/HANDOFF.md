@@ -109,5 +109,5 @@ python review_cafe_voi_v01.py
     `FadeUmbrella0`…`2` và `FadeTarp` (CanopyFade + Roof z 1), `CounterInteract`, `BoardInteract`;
   - `World/Locations/CafeVoiDoor` (`loc_cafe_voi`, r 32);
   - collision tòa giữ `Phase02/Buildings/building_03`. Footprint này dừng ở tường trước, nên dải lát đi được.
-- **Test:** `game/tests/cafe_voi_area_test.gd` (trong `validate.yml`).
+- **Test:** `game/tests/cafe_voi_area_test.gd` (trong `game/tests/suites.txt`).
 - **Manifest:** `cafe_voi_v01.json`, `cafe_voi_v02.json`, `uit_cafe_voi_props_v02.json`.

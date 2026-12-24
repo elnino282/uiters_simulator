@@ -21,8 +21,6 @@ The check allows a difference of one step per sample value: sin/exp may round di
 """
 from __future__ import annotations
 
-import argparse
-import struct
 import sys
 import wave
 from pathlib import Path
@@ -197,53 +195,8 @@ def sounds() -> dict[str, tuple[np.ndarray, int, bool]]:
     return {name: (bb.to_pcm(samples), rate, looped) for name, (samples, rate, looped) in out.items()}
 
 
-def write_wav(path: Path, pcm: np.ndarray, rate: int, looped: bool) -> None:
-    with wave.open(str(path), "wb") as out:
-        out.setnchannels(1)
-        out.setsampwidth(2)
-        out.setframerate(rate)
-        out.writeframes(pcm.tobytes())
-    if looped:
-        data = bytearray(path.read_bytes())
-        data += bb.smpl_chunk(pcm.size)
-        data[4:8] = struct.pack("<I", len(data) - 8)
-        path.write_bytes(bytes(data))
-
-
-def read_wav(path: Path, rate: int) -> np.ndarray | None:
-    if not path.exists():
-        return None
-    with wave.open(str(path), "rb") as source:
-        if (source.getnchannels(), source.getsampwidth(), source.getframerate()) != (1, 2, rate):
-            return None
-        return np.frombuffer(source.readframes(source.getnframes()), dtype="<i2")
-
-
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="fail if a sound on disk differs from a fresh build")
-    args = parser.parse_args(argv)
-    wanted = sounds()
-    if args.check:
-        stale = []
-        for name, (pcm, rate, looped) in wanted.items():
-            on_disk = read_wav(OUT_DIR / name, rate)
-            if on_disk is None or on_disk.size != pcm.size or np.max(np.abs(on_disk.astype(np.int32) - pcm)) > 1:
-                stale.append(name)
-            elif bb.has_loop(OUT_DIR / name) != looped:
-                stale.append(name)
-        extra = sorted(path.name for path in OUT_DIR.glob("*.wav") if path.name not in wanted)
-        if stale or extra:
-            print(f"Stale pool sounds: {stale}; not built by this tool: {extra}", file=sys.stderr)
-            return 1
-        print(f"Pool sounds up to date: {len(wanted)} files")
-        return 0
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, (pcm, rate, looped) in wanted.items():
-        write_wav(OUT_DIR / name, pcm, rate, looped)
-    total = sum(pcm.size * 2 for pcm, _, _ in wanted.values())
-    print(f"{len(wanted)} files, {total / 1_000_000:.2f} MB")
-    return 0
+    return bb.run(argv, __doc__, "pool", OUT_DIR, sounds)
 
 
 if __name__ == "__main__":

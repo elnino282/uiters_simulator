@@ -12,7 +12,6 @@ const CAMPUS_SCENE := "res://scenes/main/main.tscn"
 const GAME_MENU_SCENE := "res://scenes/ui/game_menu.tscn"
 const CREDITS := "res://assets/audio/campus/README.md"
 const TEST_SETTINGS := "user://test_campus_audio_settings.cfg"
-const MIX := 0.01
 
 
 func run_tests() -> void:
@@ -21,7 +20,7 @@ func run_tests() -> void:
 	_test_lookup()
 	_test_levels()
 	await _test_fades()
-	_test_route()
+	await _test_route()
 	await _test_rest()
 	await _test_clips()
 	await _test_sources()
@@ -88,6 +87,14 @@ func _audio(config: CampusAudioConfig) -> CampusAudio:
 func _run(audio: CampusAudio, seconds: float) -> void:
 	for index in roundi(seconds * 60.0):
 		audio.advance(1.0 / 60.0)
+
+
+## _run for a long walk, with a real frame after each simulated second: all the volume changes of ten minutes left to one
+## frame made that frame take about 19 s (locally).
+func _run_long(audio: CampusAudio, seconds: float) -> void:
+	for second in roundi(seconds):
+		_run(audio, 1.0)
+		await process_frame
 
 
 func _near(actual: float, expected: float) -> bool:
@@ -568,22 +575,22 @@ func _test_route() -> void:
 	for cycle in 3:
 		for zone in CONFIG.zones:
 			audio.set_state(zone, CampusAudio.Situation.EXPLORE)
-			_run(audio, 5.0)
+			await _run_long(audio, 5.0)
 			check(_near(audio.ambience_db(), CONFIG.ambience_offset_db + zone.ambience_db), "Real ambience settles")
 			if zone.music != null:
 				check(audio.clip() == zone, "Correct track after dwell")
 			if zone == court:
 				audio.set_state(zone, CampusAudio.Situation.SHOOTOUT)
-				_run(audio, 5.0)
+				await _run_long(audio, 5.0)
 				check(_near(audio.layer_db(), 0.0), "Drums during shootout")
 				audio.set_state(zone, CampusAudio.Situation.SCORED_MATCH)
-				_run(audio, 5.0)
+				await _run_long(audio, 5.0)
 				check(not audio._music_player.playing, "Match owns music")
 			if zone.quiet_for_piano:
 				audio.set_state(zone, CampusAudio.Situation.PIANO)
-				_run(audio, 5.0)
+				await _run_long(audio, 5.0)
 				check(not audio._music_player.playing, "Real piano zone quiet")
 			audio.set_state(zone, CampusAudio.Situation.EXPLORE)
-			_run(audio, 100.0 if zone == yard else 11.0)
+			await _run_long(audio, 100.0 if zone == yard else 11.0)
 	check_eq(audio.enter_sounds, 0, "Doors are owned by the shell")
 	audio.free()

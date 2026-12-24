@@ -9,7 +9,7 @@
 //   node tools/discord/setup.mjs --apply-branding   set the bot's server nickname and avatar to Đậu Đậu
 //   node tools/discord/setup.mjs --apply-events     create the scheduled events marked "approved": true
 //   node tools/discord/setup.mjs --snapshot-only    save a snapshot of the server and stop
-import { existsSync, readFileSync, writeFileSync, mkdirSync, chmodSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, chmodSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';

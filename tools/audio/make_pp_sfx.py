@@ -14,7 +14,6 @@ The check allows a difference of one step per sample value: rounding may differ 
 """
 from __future__ import annotations
 
-import argparse
 import sys
 import wave
 from pathlib import Path
@@ -23,7 +22,6 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_bb_sfx as bb  # noqa: E402
-import make_pl_sfx as pl  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "game" / "assets" / "audio" / "pingpong"
@@ -70,8 +68,8 @@ def loudness(signal: np.ndarray, rate: int) -> float:
     return float(np.sqrt(np.sum(signal[:window] ** 2) / window))
 
 
-# File name -> (its samples, its sample rate).
-def sounds() -> dict[str, tuple[np.ndarray, int]]:
+# File name -> (its samples, its sample rate, whether it loops: none does).
+def sounds() -> dict[str, tuple[np.ndarray, int, bool]]:
     hit, hit_rate = recording(HIT)
     bat, low_rate = recording(BAT)
     board, board_rate = recording(BOARD)
@@ -83,31 +81,11 @@ def sounds() -> dict[str, tuple[np.ndarray, int]]:
         "paddle_2.wav": (paddle_2 * (target / loudness(paddle_2, low_rate)), low_rate),
         "table_1.wav": (cut(board, board_rate, 0.16, 0.03), board_rate),
     }
-    return {name: (bb.to_pcm(samples), rate) for name, (samples, rate) in out.items()}
+    return {name: (bb.to_pcm(samples), rate, False) for name, (samples, rate) in out.items()}
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="fail if a sound on disk differs from a fresh build")
-    args = parser.parse_args(argv)
-    wanted = sounds()
-    if args.check:
-        stale = []
-        for name, (pcm, rate) in wanted.items():
-            on_disk = pl.read_wav(OUT_DIR / name, rate)
-            if on_disk is None or on_disk.size != pcm.size or np.max(np.abs(on_disk.astype(np.int32) - pcm)) > 1:
-                stale.append(name)
-        extra = sorted(path.name for path in OUT_DIR.glob("*.wav") if path.name not in wanted)
-        if stale or extra:
-            print(f"Stale table-tennis sounds: {stale}; not built by this tool: {extra}", file=sys.stderr)
-            return 1
-        print(f"Table-tennis sounds up to date: {len(wanted)} files")
-        return 0
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, (pcm, rate) in wanted.items():
-        pl.write_wav(OUT_DIR / name, pcm, rate, False)
-    print(f"{len(wanted)} files, {sum(pcm.size * 2 for pcm, _ in wanted.values()) / 1000:.0f} kB")
-    return 0
+    return bb.run(argv, __doc__, "table-tennis", OUT_DIR, sounds)
 
 
 if __name__ == "__main__":

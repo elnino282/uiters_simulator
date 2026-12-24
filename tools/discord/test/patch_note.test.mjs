@@ -155,6 +155,10 @@ describe('run', () => {
 		assert.equal(id, '1');
 		assert.equal(calls, 2);
 	});
+
+	it('reports the status when the answer is JSON but not an object', async () => {
+		await assert.rejects(sendWebhook(URL, { content: 'x' }, async () => response(502, null)), (error) => error.status === 502 && error.message === 'HTTP 502');
+	});
 });
 
 describe('ping and publish', () => {
