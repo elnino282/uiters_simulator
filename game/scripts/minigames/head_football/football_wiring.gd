@@ -17,6 +17,8 @@ signal settings_requested
 const SCENE_DIR := "res://scenes/minigames/head_football/"
 const MODE_MENU := SCENE_DIR + "football_mode_menu.tscn"
 const MATCH := SCENE_DIR + "football_versus.tscn"
+const FIVES_LOBBY := SCENE_DIR + "fives_lobby.tscn"
+const FIVES_MATCH := SCENE_DIR + "fives.tscn"
 const RESULT := SCENE_DIR + "football_result.tscn"
 const TUTORIAL_MENU := SCENE_DIR + "football_tutorial_menu.tscn"
 const TUTORIAL := SCENE_DIR + "football_tutorial.tscn"
@@ -81,7 +83,7 @@ func open(court: StringName) -> bool:
 func close() -> void:
 	if not is_open():
 		return
-	if _client != null and is_instance_valid(_wire):
+	if (_client != null or screen is FivesLobby) and is_instance_valid(_wire):
 		_wire.leave()
 	_client = null
 	_swap(null)
@@ -102,6 +104,9 @@ func _show_modes() -> void:
 
 
 func _on_mode_chosen(chosen: StringName) -> void:
+	if chosen == FivesRules.MODE:
+		_open_fives()
+		return
 	if chosen == &"friend_1v1":
 		_open_lobby(true)
 		return
@@ -336,3 +341,15 @@ func _swap(next: Control) -> void:
 		host.add_child(next)
 		if next.has_signal(&"settings_requested"):
 			next.connect(&"settings_requested", settings_requested.emit)
+
+
+func _open_fives() -> void:
+	if not is_instance_valid(_wire) or not _net.is_online():
+		return
+	var lobby := _show(FIVES_LOBBY) as FivesLobby
+	lobby.ready_requested.connect(_wire.set_ready)
+	lobby.back_requested.connect(func() -> void:
+		if is_instance_valid(_wire):
+			_wire.leave()
+		_show_modes())
+	_wire.open(court_id, FivesRules.MODE)
