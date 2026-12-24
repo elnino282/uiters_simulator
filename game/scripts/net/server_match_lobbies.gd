@@ -651,3 +651,31 @@ func open_fives(peer: int, court: String, mode: String, room: String, wire: NetM
 			wire.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY])
 			return
 	_sit(t, peer)
+
+
+func ready_fives(peer: int, on: bool, room: String) -> void:
+	var t := match_of(peer)
+	if t == null or t.fives == null or t.round_id != 0 or t.room != room:
+		return
+	var seat := t.peers.find(peer)
+	if t.ready[seat] == on or not _limit.allow(t.ids[seat], RemotePlayer.now()):
+		return
+	if paused or t.expires <= int(clock.call()):
+		_close(t, "Trận chưa thể bắt đầu")
+		return
+	t.ready[seat] = on
+	if t.peers.size() < FivesRules.SEATS or false in t.ready:
+		_lobby(t)
+		return
+	for i in FivesRules.SEATS:
+		var member := t.peers[i]
+		if room_of.call(member) != room or not _near(member, t.game, t.court):
+			_close(t, "Cả bốn người cần ở sân bóng đá")
+			return
+		for j in i:
+			if blocked.call(t.ids[i], t.ids[j]):
+				_close(t, "Không thể ghép đội")
+				return
+	_round += 1
+	t.round_id = _round
+	t.fives.start(_round)
