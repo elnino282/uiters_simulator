@@ -1,7 +1,7 @@
 class_name FivesMatch
 extends RefCounted
 ## Five-a-side friendly. Only the server advances this state, at 60 Hz.
-const R = FivesRules
+const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 const K = R.Key
 const DURATION := 90 * 60
 const COUNTDOWN := 3 * 60

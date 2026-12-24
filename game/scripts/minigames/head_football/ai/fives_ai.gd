@@ -1,7 +1,7 @@
 class_name FivesAI
 extends RefCounted
 ## Targets are computed in the team's attacking frame.
-const R = FivesRules
+const R = preload("res://scripts/minigames/head_football/core/fives_rules.gd")
 
 
 static func keeper_target(side: int, ball: Vector2) -> Vector2:
