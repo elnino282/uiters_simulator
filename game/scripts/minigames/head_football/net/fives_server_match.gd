@@ -79,3 +79,10 @@ func resume(seat: int) -> void:
 		away = 0
 		game.countdown = maxi(120, game.countdown)
 	_begin(seat, true)
+
+
+func finish(reason: String) -> void:
+	for seat in peers.size():
+		if peers[seat] != 0:
+			_send.call(peers[seat], &"ended", [{"mode": FivesRules.MODE, "round_id": round_id,
+					"score": game.score, "winner": game.winner(), "reason": reason, "my_team": seat >> 1}])
