@@ -419,6 +419,17 @@ Ranked matches use the `football` board. Matches against the computer still repo
 Run `python3 tools/run_godot_suites.py --godot <editor> --only match_lobbies --only football_online --only pingpong_online --only netcode_test --only net_protocol`.
 The simulated links approximate 30, 80, 150 and 250 ms RTT in whole 60 Hz ticks. Check real browser latency separately.
 
+### 5e. Five-a-side football on one machine
+
+Use the server and desktop clients from this revision. Start four clients with separate dev logins, join
+the same room and walk to `loc_football_pitch`. Follow the [four-person playtest](PLAYTEST.md#chơi-thử-sân-5-giao-hữu-2v2).
+The existing Football channel accepts `friend_2v2` on the local court. An older server with protocol 33
+can still accept a login but refuses this mode. Private links and ranked tables remain two-seat games.
+
+Run `python tools/run_godot_suites.py --godot <editor> --only football_fives` for the rules, scene and loopback
+checks. The loopback test needs the bundled SQLite extension visible to the editor, as for 1v1. It starts
+a server with an in-memory database, connects four game shells, checks a fifth login and restores a dropped seat.
+
 ## 6. Menu and friends on one machine (G10)
 
 1. Server and two windows as in section 5 (example names: Minh Khoa and Bao Ngoc), both in the room UIT.
