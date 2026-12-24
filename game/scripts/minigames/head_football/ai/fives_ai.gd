@@ -35,3 +35,20 @@ static func presser(side: int, points: Array[Vector2], controlled: Array[int], b
 			best = distance
 			closest = i
 	return closest
+
+
+static func outlet(keeper: int, points: Array[Vector2], controlled: Array[int]) -> int:
+	var best := -INF
+	var target := -1
+	for i in controlled:
+		if R.team(i) != R.team(keeper):
+			continue
+		var safety := 140.0
+		for opponent in points.size():
+			if R.team(opponent) != R.team(keeper):
+				safety = minf(safety, points[opponent].distance_to(points[i]))
+		var value := safety - points[keeper].distance_to(points[i]) * 0.24
+		if value > best:
+			best = value
+			target = i
+	return target
