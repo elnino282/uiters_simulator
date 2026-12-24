@@ -4,6 +4,7 @@ const R = FivesRules
 
 
 func run_tests() -> void:
+	_shape()
 	_delivery()
 	_seats()
 	_directions()
@@ -70,3 +71,15 @@ func _delivery() -> void:
 		game.shoot(Vector2.UP)
 		check(game.velocity.y < 0 and (game.velocity.x > 0) == (side == 0), "Aim at far top corner")
 		check_eq(game.owner, -1, "Shot is loose")
+
+
+func _shape() -> void:
+	var game := FivesMatch.new()
+	var post := FivesAI.keeper_target(0, Vector2(60, 0))
+	check_eq(FivesAI.keeper_target(1, Vector2(492, 0)), R.oriented(post, 1), "Same keeper reach")
+	check(post.y > R.MID.y - R.MOUTH, "Inside the posts")
+	check(FivesAI.support(3, R.MID, true).x > R.MID.x, "Forward pushes up")
+	check(FivesAI.support(2, R.MID, false).x < R.home(2).x, "Defender drops")
+	check_eq(FivesAI.presser(0, game.positions, game.controlled, R.home(1)), 1, "Nearest bot presses")
+	game.positions[8] = game.positions[4]
+	check_eq(FivesAI.outlet(0, game.positions, game.controlled), 3, "Avoid marked player")
