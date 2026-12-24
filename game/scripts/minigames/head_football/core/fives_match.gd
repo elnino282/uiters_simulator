@@ -30,3 +30,17 @@ func kickoff(side: int) -> void:
 	ball = R.MID
 	velocity = Vector2.ZERO
 	countdown = COUNTDOWN
+
+
+func switch_player(seat: int) -> void:
+	var current := controlled[seat]
+	if current == owner:
+		return
+	var best := INF
+	for i in positions.size():
+		if R.team(i) != R.team(current) or R.keeper(i) or i == current or i == controlled[seat ^ 1]:
+			continue
+		var distance := positions[i].distance_squared_to(ball)
+		if distance < best:
+			best = distance
+			controlled[seat] = i
