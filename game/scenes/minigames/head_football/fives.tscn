@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/head_football/view/fives_pitch.gd" id="1_field"]
+[ext_resource type="Script" path="res://scripts/minigames/head_football/view/fives_hud.gd" id="2_hud"]
+
+[node name="Fives" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture_filter = 1
+
+[node name="Pitch" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("1_field")
+
+[node name="Hud" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_hud")
+
+[node name="PauseButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 580.0
+offset_top = 8.0
+offset_right = 632.0
+offset_bottom = 52.0
+focus_mode = 0
+theme_type_variation = &"OnlineButton"
+text = "II"

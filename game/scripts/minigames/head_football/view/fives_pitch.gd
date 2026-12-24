@@ -92,7 +92,6 @@ func present(client: FivesClient) -> void:
 		var player := runners[i]
 		var point := ORIGIN + client.feet[i]
 		var team := FivesRules.team(i)
-		player.z_index = roundi(point.y)
 		player.show_runner(point, 1 - 2 * team, game.owner == i,
 				game.release_ticks if game.last_kicker == i else 0,
 				game.last_goal == team and game.countdown > 100)
