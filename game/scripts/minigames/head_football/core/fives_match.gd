@@ -44,3 +44,17 @@ func switch_player(seat: int) -> void:
 		if distance < best:
 			best = distance
 			controlled[seat] = i
+
+
+func receive(player: int, preferred: int = -1) -> void:
+	owner = player
+	velocity = Vector2.ZERO
+	ball = positions[player]
+	if R.keeper(player) or player in controlled:
+		return
+	var first := R.team(player) * 2
+	if preferred != first and preferred != first + 1:
+		var a := positions[controlled[first]].distance_to(ball)
+		var b := positions[controlled[first + 1]].distance_to(ball)
+		preferred = first if a <= b else first + 1
+	controlled[preferred] = player
