@@ -99,3 +99,21 @@ func resume() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and client != null:
 		pause()
+
+
+func finish(result: Dictionary) -> void:
+	finished = true
+	client.send_input = Callable()
+	$Touch.hide()
+	$PauseButton.hide()
+	var reason := str(result.get("reason", ""))
+	if not reason.is_empty():
+		menu.open_ended(reason)
+		return
+	var winner := int(result.winner)
+	var outcome := "Hòa!" if winner == -1 else "Thắng!" if winner == int(result.my_team) else "Thua"
+	client.game.score.assign(result.score)
+	client.game.countdown = 0
+	hud.queue_redraw()
+	menu.open_ended("Đỏ   %d  –  %d   Trắng" % client.game.score)
+	(menu.get_node("Center/Card/Rows/Title") as Label).text = outcome
