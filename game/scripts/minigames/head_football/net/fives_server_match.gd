@@ -42,3 +42,19 @@ func input(peer: int, seq: int, tick_no: int, packed: PackedInt32Array) -> void:
 	_at[seat] = clock
 	# Keep one-tick actions through a burst of movement packets.
 	_keys[seat] = packed[1] | (_keys[seat] & FivesRules.PRESSES)
+
+
+func tick() -> bool:
+	clock += 1
+	for seat in FivesRules.SEATS:
+		if clock - _at[seat] > 12:
+			_keys[seat] = 0
+	game.step(_keys)
+	for seat in FivesRules.SEATS:
+		_keys[seat] &= ~FivesRules.PRESSES
+	if clock % INTERVAL == 0:
+		var bytes := FivesSnapshot.pack(game)
+		for seat in FivesRules.SEATS:
+			if peers[seat] != 0:
+				_send.call(peers[seat], &"snapshot", [_seq[seat], clock, bytes])
+	return game.ticks_left == 0
