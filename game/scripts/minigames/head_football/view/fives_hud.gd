@@ -14,6 +14,7 @@ func _draw() -> void:
 	if client == null or client.tick < 0:
 		return
 	var game := client.game
+	_markers(game)
 	_players(game)
 	var seconds := ceili(game.ticks_left / 60.0)
 	_label(Rect2(12, 10, 59, 24), "%02d:%02d" % [int(seconds / 60.0), seconds % 60], INK, GOLD)
@@ -43,3 +44,23 @@ func _players(game: FivesMatch) -> void:
 			other = game.controlled[(1 - side) * 2]
 		_label(Rect2(468, 324, 155, 24), "ĐỐI THỦ  ·  " + FivesRules.NAMES[other], Color("3f3f55"), PAPER)
 	_label(Rect2(232, 10, 108, 24), "BẠN  ·  " + ("ĐỎ  →" if side == 0 else "←  TRẮNG"), INK, PAPER)
+
+
+func _markers(game: FivesMatch) -> void:
+	for seat in FivesRules.SEATS:
+		var at := FivesPitch.ORIGIN + client.feet[game.controlled[seat]].round()
+		var color := GOLD if seat == client.seat else MINT if seat == (client.seat ^ 1) else PAPER
+		var width := 6 if seat == client.seat else 4
+		for row in width:
+			var line := Rect2(at.x - width + row, at.y - 52 + row, 2 * (width - row), 1)
+			draw_rect(line.grow(1), INK)
+			draw_rect(line, color)
+		if seat == client.seat:
+			draw_rect(Rect2(at + Vector2(-9, 1), Vector2(18, 3)), INK)
+			draw_rect(Rect2(at + Vector2(-8, 2), Vector2(16, 1)), GOLD)
+	var pos := FivesPitch.ORIGIN + client.ball.round() - Vector2(0, 4)
+	draw_circle(pos, 5, INK)
+	draw_circle(pos, 4, PAPER)
+	draw_rect(Rect2(pos - Vector2(2, 1), Vector2(3, 3)), INK)
+	draw_rect(Rect2(pos + Vector2(1, -3), Vector2(2, 2)), INK)
+	draw_rect(Rect2(pos + Vector2(2, 2), Vector2(2, 1)), INK)
