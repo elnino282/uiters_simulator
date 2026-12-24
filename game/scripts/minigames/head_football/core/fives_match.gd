@@ -198,3 +198,24 @@ func _challenge(keys: Array[int]) -> void:
 	if winner >= 0:
 		recovery[owner] = 26
 		receive(winner)
+
+
+func _possess(keys: Array[int]) -> void:
+	hold_ticks += 1
+	var seat := controlled.find(owner)
+	var mask := keys[seat] if seat >= 0 else 0
+	var aim := R.direction(mask)
+	var facing := aim if aim != Vector2.ZERO else Vector2.RIGHT if R.team(owner) == 0 else Vector2.LEFT
+	ball = (positions[owner] + facing * 8.0).clamp(Vector2.ONE, R.SIZE - Vector2.ONE)
+	if seat < 0:
+		if hold_ticks >= 34:
+			pass_to(FivesAI.outlet(owner, positions, controlled), Vector2.ZERO)
+	elif mask & K.SHOOT:
+		shoot(aim)
+	elif mask & K.PASS:
+		var target := R.receiver(positions, owner, controlled[seat ^ 1], aim)
+		var teammate := controlled.find(target)
+		var run := R.motion(keys[teammate], false) if teammate >= 0 else Vector2.ZERO
+		pass_to(target, run)
+	else:
+		_challenge(keys)
