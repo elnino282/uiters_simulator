@@ -4,6 +4,28 @@
 [ext_resource type="Script" path="res://scripts/minigames/head_football/football_pitch_view.gd" id="2_pitch"]
 [ext_resource type="Script" path="res://scripts/minigames/head_football/view/football_mode_menu.gd" id="3_menu"]
 
+[sub_resource type="StyleBoxFlat" id="chip_offline"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.87451, 0.74902, 0.541176, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.133333, 0.12549, 0.203922, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="level_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.133333, 0.12549, 0.203922, 1)
+anti_aliasing = false
+
 [node name="FootballModeMenu" instance=ExtResource("1_base")]
 script = ExtResource("3_menu")
 level_lines = Array[String](["Máy phản ứng chậm, hay sút hụt", "Đoán điểm rơi, biết chọn cú sút", "Phản ứng nhanh, hay đánh đầu, móc bóng"])
@@ -20,20 +42,137 @@ visible = false
 [node name="Heading" parent="TitleFrame"]
 text = "Sân bóng đá"
 
+[node name="Cards" parent="."]
+offset_left = 12.0
+offset_top = 56.0
+offset_right = 628.0
+offset_bottom = 352.0
+theme_override_constants/separation = 6
+
+[node name="Npc1v1Card" parent="Cards"]
+size_flags_vertical = 3
+
+[node name="Rows" parent="Cards/Npc1v1Card"]
+alignment = 1
+
+[node name="Head" parent="Cards/Npc1v1Card/Rows"]
+size_flags_vertical = 3
+
+[node name="Title" parent="Cards/Npc1v1Card/Rows/Head"]
+text = "Bóng đá đầu to  ·  1v1"
+
 [node name="Line1" parent="Cards/Npc1v1Card/Rows"]
 text = "Máy phản ứng chậm, hay sút hụt"
 
 [node name="Npc1v1" parent="Cards/Npc1v1Card/Rows"]
+custom_minimum_size = Vector2(138, 44)
 text = "Đá ngay · máy Dễ"
 
-[node name="Fives" type="Button" parent="Cards/Friend1v1Card/Row" index="2"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(88, 33)
+[node name="Friend1v1Card" parent="Cards"]
+size_flags_vertical = 3
+
+[node name="Friend1v1" parent="Cards/Friend1v1Card/Row"]
+custom_minimum_size = Vector2(112, 44)
+
+[node name="Matches" parent="Cards/Friend1v1Card/Row"]
+custom_minimum_size = Vector2(126, 44)
+
+[node name="FivesRows" type="VBoxContainer" parent="Cards/Friend1v1Card"]
+layout_mode = 2
+theme_type_variation = &"UiVStackTight"
+alignment = 1
+
+[node name="Head" type="HBoxContainer" parent="Cards/Friend1v1Card/FivesRows"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"UiHStackLoose"
+
+[node name="Title" type="Label" parent="Cards/Friend1v1Card/FivesRows/Head"]
+layout_mode = 2
+theme_type_variation = &"OnlineTitle"
+text = "Sân 5  ·  5 đấu 5"
+
+[node name="Chip" type="PanelContainer" parent="Cards/Friend1v1Card/FivesRows/Head"]
 layout_mode = 2
 size_flags_vertical = 4
+theme_override_styles/panel = SubResource("chip_offline")
+
+[node name="Duration" type="Label" parent="Cards/Friend1v1Card/FivesRows/Head/Chip"]
+layout_mode = 2
+theme_type_variation = &"UiInkLabel"
+text = "90 giây"
+
+[node name="Team" type="Label" parent="Cards/Friend1v1Card/FivesRows/Head"]
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"OnlineMeta"
+text = "1 thủ môn  ·  2 hậu vệ  ·  2 tiền đạo"
+
+[node name="CpuHint" type="Label" parent="Cards/Friend1v1Card/FivesRows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnlineMeta"
+
+[node name="Actions" type="HBoxContainer" parent="Cards/Friend1v1Card/FivesRows"]
+layout_mode = 2
+theme_type_variation = &"UiHStackTight"
+
+[node name="FivesEasy" type="Button" parent="Cards/Friend1v1Card/FivesRows/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AvatarSlotButton"
+theme_override_styles/focus = SubResource("level_focus")
+toggle_mode = true
+button_pressed = true
+text = "Dễ"
+
+[node name="FivesNormal" type="Button" parent="Cards/Friend1v1Card/FivesRows/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AvatarSlotButton"
+theme_override_styles/focus = SubResource("level_focus")
+toggle_mode = true
+text = "Vừa"
+
+[node name="FivesHard" type="Button" parent="Cards/Friend1v1Card/FivesRows/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AvatarSlotButton"
+theme_override_styles/focus = SubResource("level_focus")
+toggle_mode = true
+text = "Khó"
+
+[node name="Solo" type="Button" parent="Cards/Friend1v1Card/FivesRows/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(138, 44)
+layout_mode = 2
 theme_type_variation = &"OnlinePrimary"
-text = "Sân 5 · 2v2"
+text = "1 người đấu máy"
+
+[node name="Coop" type="Button" parent="Cards/Friend1v1Card/FivesRows/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 44)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "2 người đấu máy"
 disabled = true
+
+[node name="Fives" type="Button" parent="Cards/Friend1v1Card/FivesRows/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(126, 44)
+layout_mode = 2
+theme_type_variation = &"OnlineButton"
+text = "2v2 · 4 người"
+disabled = true
+
+[node name="Title" parent="Cards/Friend1v1Card/Row/Text"]
+text = "Chơi cùng bạn"
 
 [node name="Line1" parent="Cards/TutorialCard/Row"]
 text = "2 chương · 8 bài ngắn"

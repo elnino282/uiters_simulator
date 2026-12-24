@@ -7,7 +7,10 @@ extends MenuScreensTest
 const DIR := "res://scenes/minigames/head_football/"
 const MODE_TEXT := {
 	"TitleFrame/Heading": "Sân bóng đá",
-	"Cards/Npc1v1Card/Rows/Head/Title": "Đấu với máy",
+	"Cards/Npc1v1Card/Rows/Head/Title": "Bóng đá đầu to  ·  1v1",
+	"%Solo": "1 người đấu máy",
+	"%Coop": "2 người đấu máy",
+	"%Fives": "2v2 · 4 người",
 	"Cards/Npc1v1Card/Rows/Line1": "Máy phản ứng chậm, hay sút hụt",
 	"%Npc1v1": "Đá ngay · máy Dễ",
 	"%Line1": VersusModeMenu.OFFLINE_LINE,
