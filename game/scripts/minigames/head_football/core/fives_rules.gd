@@ -46,3 +46,22 @@ static func direction(mask: int) -> Vector2:
 	var x := int(bool(mask & Key.RIGHT)) - int(bool(mask & Key.LEFT))
 	var y := int(bool(mask & Key.DOWN)) - int(bool(mask & Key.UP))
 	return Vector2(x, y).normalized()
+
+
+## With no aim, pass to the other human. Aim to pick a better lane.
+static func receiver(points: Array[Vector2], player: int, partner: int, aim: Vector2) -> int:
+	if aim.is_zero_approx():
+		return partner
+	var target := partner
+	var best := -INF
+	for i in points.size():
+		if i == player or team(i) != team(player) or keeper(i):
+			continue
+		var offset := points[i] - points[player]
+		var value := aim.dot(offset.normalized()) - offset.length() / 1400.0
+		if i == partner:
+			value += 0.12
+		if value > best:
+			best = value
+			target = i
+	return target
