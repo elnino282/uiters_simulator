@@ -91,12 +91,11 @@ func bind_room(room: NetRoom, code: String) -> void:
 	room.badminton.start_requested.connect(_start.bind(badminton.start))
 	room.badminton.leave_requested.connect(badminton.leave)
 	room.badminton.input_received.connect(badminton.input)
-	# Football always seats through the shared lobby, including the quick local button.
+	# Both football modes reserve the same pitch in ServerMatchLobbies.
 	room.football.input_received.connect(lobbies.court_input.bind(NetMatchLobby.FOOTBALL))
 	room.football.leave_requested.connect(lobbies.court_leave.bind(NetMatchLobby.FOOTBALL))
-	room.football.open_requested.connect(func(peer: int, _court: String, _mode: String) -> void:
-		if lobbies.room_of.call(peer) == code:
-			room.football.deliver(peer, &"refused", [ServerMatches.Refusal.BUSY]))
+	room.football.open_requested.connect(lobbies.open_fives.bind(code, room.football))
+	room.football.ready_requested.connect(lobbies.ready_fives.bind(code))
 	_bind_court(room.pool, code, ServerPoolMatches.GAME, pool.open)
 	room.pool.ready_requested.connect(pool.set_ready)
 	room.pool.start_requested.connect(_start.bind(pool.start))
