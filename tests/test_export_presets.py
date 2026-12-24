@@ -35,6 +35,10 @@ SERVER_ONLY = (
     "scripts/net/server_measure.gd",
     "scripts/net/server_court_pair.gd",
     "scripts/net/server_pool_matches.gd",
+    "scripts/net/admin_http_server.gd",
+    "scripts/net/admin_rules.gd",
+    "scripts/net/server_admin.gd",
+    "scripts/net/server_content.gd",
 )
 # The Phase 01 layout export (4.7 MB of JSON): read only by the campus builders and editor tools, so the client packs leave
 # it out (PERF-06); the game's map draws the baked CampusMapShapes. These are the files that may read it.

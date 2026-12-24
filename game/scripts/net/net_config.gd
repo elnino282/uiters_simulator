@@ -12,6 +12,8 @@ extends RefCounted
 ## DISCORD_TOKEN_KEY (32 random bytes, base64: without it linking works and the badges stay off).
 ## The server's own posts (PD-116): DISCORD_FEED_WEBHOOK_URL (weekly leaderboard) and DISCORD_MOD_WEBHOOK_URL (notice
 ## of new reports), each optional.
+## The admin page (PD-125): `--admin-port <n>` opens its HTTP port when the environment has ADMIN_GOOGLE_CLIENT_ID (its
+## own OAuth client) and ADMIN_ORIGIN (the page's address); ADMIN_GOOGLE_SUB_HASHES lists who may log in.
 
 const SETTING := "uiters/network/server_url"
 const DEFAULT_URL := "ws://127.0.0.1:9080"
@@ -29,6 +31,8 @@ const CLIENT_ID_DEV_SETTING := "uiters/auth/google_client_id_dev"
 const DISCORD_INVITE_SETTING := "uiters/community/discord_invite_url"
 const DISCORD_ENV := ["DISCORD_LINK_ENABLED", "DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_REDIRECT_URI",
 		"DISCORD_TOKEN_KEY", "DISCORD_FEED_WEBHOOK_URL", "DISCORD_MOD_WEBHOOK_URL"]
+
+const ADMIN_ENV := ["ADMIN_GOOGLE_CLIENT_ID", "ADMIN_ORIGIN", "ADMIN_GOOGLE_SUB_HASHES"]
 
 
 ## The server URL for this run.
@@ -115,7 +119,16 @@ static func class_demo(args: PackedStringArray) -> bool:
 
 ## `--http-port <n>`: the port of HttpCallbackServer, 0 (closed) when absent or outside 1…65535.
 static func http_port(args: PackedStringArray) -> int:
-	var value := _arg(args, "--http-port")
+	return _port(args, "--http-port")
+
+
+## `--admin-port <n>`: the port of the admin page's API, 0 (closed) when absent.
+static func admin_port(args: PackedStringArray) -> int:
+	return _port(args, "--admin-port")
+
+
+static func _port(args: PackedStringArray, name: String) -> int:
+	var value := _arg(args, name)
 	return int(value) if value.is_valid_int() and int(value) >= 1 and int(value) <= 65535 else 0
 
 
@@ -145,6 +158,38 @@ static func discord_config(env: Dictionary, is_release: bool = OS.has_feature("t
 		out.reason = "DISCORD_CLIENT_SECRET is missing"
 	elif not (redirect.begins_with("https://") or (local and not is_release)) or redirect.contains("?") or redirect.contains("#"):
 		out.reason = "DISCORD_REDIRECT_URI must be an https URL without a query (http://localhost only in debug builds)"
+	else:
+		out.enabled = true
+	return out
+
+
+static func admin_env() -> Dictionary:
+	var out := {}
+	for key: String in ADMIN_ENV:
+		out[key] = OS.get_environment(key)
+	return out
+
+
+## Checks the admin page's configuration (`env` as admin_env() returns it): {enabled, reason, dev, client_id, origin,
+## hashes}. `reason` says why the page is off and never contains a value. An empty list of hashes keeps it on: everyone is
+## refused and told their own hash. `--admin-dev` (never in a release export) logs in without Google; its port then
+## listens on this machine only.
+static func admin_config(env: Dictionary, args: PackedStringArray = PackedStringArray(),
+		is_release: bool = OS.has_feature("template_release")) -> Dictionary:
+	var out := {"enabled": false, "reason": "", "dev": args.has("--admin-dev") and not is_release,
+			"client_id": str(env.get("ADMIN_GOOGLE_CLIENT_ID", "")).strip_edges(),
+			"origin": str(env.get("ADMIN_ORIGIN", "")).strip_edges(), "hashes": PackedStringArray()}
+	for entry in str(env.get("ADMIN_GOOGLE_SUB_HASHES", "")).to_lower().split(","):
+		if entry.strip_edges().length() == 64 and entry.strip_edges().is_valid_hex_number():
+			out.hashes.append(entry.strip_edges())
+	if out.dev and str(out.origin).is_empty():
+		out.origin = "http://localhost:8060"
+	var origin := str(out.origin)
+	var local := origin.begins_with("http://localhost:") or origin.begins_with("http://127.0.0.1:")
+	if str(out.client_id).is_empty() and not out.dev:
+		out.reason = "ADMIN_GOOGLE_CLIENT_ID is missing"
+	elif not (origin.begins_with("https://") or (local and not is_release)) or origin.count("/") != 2:
+		out.reason = "ADMIN_ORIGIN must be https://<host> without a path (http://localhost only in debug builds)"
 	else:
 		out.enabled = true
 	return out

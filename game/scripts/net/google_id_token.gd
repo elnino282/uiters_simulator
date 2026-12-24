@@ -40,7 +40,7 @@ static func verify(token: String, keys: Dictionary, client_id: String, now: floa
 	if not header is Dictionary or not claims is Dictionary or signature.is_empty():
 		return result
 	result.claims = claims
-	if header.get("alg", "") != "RS256":
+	if str(header.get("alg", "")) != "RS256":
 		return _fail(result, Reason.BAD_ALGORITHM)
 	var key: CryptoKey = keys.get(str(header.get("kid", "")))
 	if key == null:

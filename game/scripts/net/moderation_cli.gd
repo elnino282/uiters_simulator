@@ -20,6 +20,7 @@ extends SceneTree
 ##   discord-feed            prints the weekly leaderboard the server would post to Discord now (PD-116); sends nothing
 ##   discord-status          how many accounts are linked, badges on and failing, the last leaderboard week done and the
 ##                           open reports; reads the database only
+## Each change is written to the admin audit with it, by ACTOR (PD-125): the admin page (ServerAdmin) shows it.
 ## run() is pure apart from the store, so tests call it directly.
 
 ## The server binary's flag that runs a command instead of the server.
@@ -27,6 +28,8 @@ const MOD_FLAG := "--mod"
 const USAGE := """Lệnh: reports [--all] | done <báo cáo> | find <tên> | mute <tài khoản> <giờ> | unmute <tài khoản>
 	| ban <tài khoản> <ngày> | unban <tài khoản> | rename <tài khoản> | wipe-scores <tài khoản> [trò chơi]
 	| discord-feed | discord-status"""
+## The `actor` of these commands in the audit.
+const ACTOR := "cli"
 ## The name `rename` gives, with the account id: a valid room name (RoomRules) for ids up to 999999.
 const RENAMED_FORMAT := "Sinh viên %d"
 
@@ -53,22 +56,27 @@ static func run(store: AccountStore, args: PackedStringArray, now: int) -> Array
 	var command := args[0] if not args.is_empty() else ""
 	var id := int(args[1]) if args.size() > 1 and args[1].is_valid_int() else 0
 	var amount := float(args[2]) if args.size() > 2 and args[2].is_valid_float() else 0.0
+	var audited := func(action: String, detail: Dictionary, work: Callable, account: int = id) -> bool:
+		return store.audited(ACTOR, action, AccountStore.audit_player(account), "", detail, now, work)
 	match command:
 		"reports":
 			return [0, _reports(store, args.has("--all"))]
 		"done":
-			return [0, "Đã xử lý báo cáo #%d" % id] if store.set_report_handled(id) else [1, "Không có báo cáo #%d" % id]
+			return [0, "Đã xử lý báo cáo #%d" % id] if audited.call("report_done", {"report": id}, store.set_report_handled.bind(id),
+					int(store.report(id).get("target", 0))) else [1, "Không có báo cáo #%d" % id]
 		"find":
 			return [0, _find(store, " ".join(args.slice(1)))] if args.size() > 1 else [2, USAGE]
 		"mute", "ban":
 			if id == 0 or amount <= 0.0:
 				return [2, USAGE]
 			var until := now + int(amount * (3600.0 if command == "mute" else 86400.0))
-			var ok := store.set_chat_muted_until(id, until) if command == "mute" else store.set_banned_until(id, until)
+			var ok: bool = audited.call(command, {"until": until},
+					(store.set_chat_muted_until if command == "mute" else store.set_banned_until).bind(id, until))
 			return [0, "%s tài khoản %d đến %s" % ["Khóa chat" if command == "mute" else "Khóa", id,
 					ModerationRules.clock_text(until)]] if ok else [1, "Không có tài khoản %d" % id]
 		"unmute", "unban":
-			var cleared := store.set_chat_muted_until(id, 0) if command == "unmute" else store.set_banned_until(id, 0)
+			var cleared: bool = audited.call(command, {},
+					(store.set_chat_muted_until if command == "unmute" else store.set_banned_until).bind(id, 0))
 			return [0, "Đã mở %s cho tài khoản %d" % ["chat" if command == "unmute" else "khóa", id]] if cleared \
 					else [1, "Không có tài khoản %d" % id]
 		"discord-feed":
@@ -82,7 +90,8 @@ static func run(store: AccountStore, args: PackedStringArray, now: int) -> Array
 				return [2, USAGE]
 			if store.player(id).is_empty():
 				return [1, "Không có tài khoản %d" % id]
-			store.set_name(id, RENAMED_FORMAT % id)
+			if not audited.call("rename", {}, store.set_name.bind(id, RENAMED_FORMAT % id)):
+				return [1, "Không đổi được tên tài khoản %d" % id]
 			return [0, "Đổi tên tài khoản %d thành %s" % [id, RENAMED_FORMAT % id]]
 		"wipe-scores":
 			if id == 0:
@@ -90,11 +99,15 @@ static func run(store: AccountStore, args: PackedStringArray, now: int) -> Array
 			if store.player(id).is_empty():
 				return [1, "Không có tài khoản %d" % id]
 			var game := args[2] if args.size() > 2 else ""
-			var removed := store.wipe_scores(id, game)
-			if removed.is_empty():
+			var removed := {}
+			var saved: bool = audited.call("wipe_scores", {"game": game}, func() -> bool:
+				removed.merge(store.remove_scores(id, game))
+				return int(removed.get("scores", 0)) + int(removed.get("ratings", 0)) > 0)
+			var found := int(removed.get("scores", 0)) + int(removed.get("ratings", 0)) > 0
+			if removed.is_empty() or found and not saved:
 				return [1, "Không xóa được điểm của tài khoản %d" % id]
 			# Nothing matched (a mistyped game, or the wrong account): say so, not "removed 0".
-			if int(removed.scores) + int(removed.ratings) == 0:
+			if not found:
 				return [1, "Không có điểm nào của tài khoản %d (%s) để xóa" % [id, game if not game.is_empty() else "mọi trò chơi"]]
 			return [0, "Đã xóa %d lượt chơi và %d hạng đấu của tài khoản %d (%s)" % [int(removed.scores),
 					int(removed.ratings), id, game if not game.is_empty() else "mọi trò chơi"]]

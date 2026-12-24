@@ -47,6 +47,16 @@ func _init(net_lobby: NetLobby, peer_room: Callable, room_members: Callable, pee
 	rng.randomize()
 
 
+## The questions the next lessons draw from (ServerContent, PD-125): a lesson under way keeps those it drew. The demo
+## (--class-demo) keeps the packaged bank.
+func set_bank(bank: QuestionBank) -> void:
+	if demo or bank == null:
+		return
+	_bank = bank
+	for classroom: ClassSession in _sessions.values():
+		classroom.set_bank(bank)
+
+
 ## The classroom of room `code`, or null when nobody used it yet.
 func session(code: String) -> ClassSession:
 	return _sessions.get(code)

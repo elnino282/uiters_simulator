@@ -79,7 +79,8 @@ func _compare(in_path: String) -> void:
 	var server := ResourceLoader.exists(SERVER_ONLY[0])
 	var bank_path := "res://data/minigames/classroom/"
 	for bank_file in ["practice/practice.json", "demo_lesson.json", "questions/net.json", "questions/science.json"]:
-		var expected_here: bool = not server if bank_file.begins_with("practice/") else server
+		# The server needs the practice bank too: the admin page refuses a question that is in it (PD-125).
+		var expected_here: bool = server or bank_file.begins_with("practice/")
 		if FileAccess.file_exists(bank_path + bank_file) != expected_here:
 			print("Wrong classroom bank contents: ", bank_file)
 			differences += 1
