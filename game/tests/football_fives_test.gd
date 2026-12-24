@@ -313,7 +313,15 @@ func _full_match() -> void:
 
 func _solo_receive() -> void:
 	var game := FivesMatch.new(1, &"normal")
-	game.receive(4)
+	game.countdown = 0
+	var keys: Array[int] = [R.Key.PASS]
+	game.step(keys)
+	keys[0] = 0
+	for tick in 30:
+		game.step(keys)
+		if game.owner >= 0:
+			break
+	check_eq(game.owner, 4, "The solo helper meets a kickoff pass")
 	check_eq(game.controlled, [4, 3, 8, 9], "Take over the supporting forward")
 	game.receive(2)
 	check_eq(game.controlled, [2, 3, 8, 9], "Take over an intercepting defender")
