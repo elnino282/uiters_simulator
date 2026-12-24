@@ -100,7 +100,7 @@ Một ngày được tính là **hoạt động** khi tài khoản lưu một l�
 vụ đầu" đọc từ sổ ĐRL, nên chỉ tính khi người chơi xong nhiệm vụ lúc đang ở trong phòng.
 
 Phần **Đo ẩn danh** (PD-122) đọc các dòng server ghi mỗi khi một lượt vào kết thúc: tới màn đăng nhập, vào trường, từng
-bước của nhiệm vụ đầu mất bao lâu và dừng ở đâu, lượt chơi bắt đầu và chơi xong, link mời, thời gian tải, FPS. Không có tên, tài
+bước của nhiệm vụ đầu mất bao lâu và dừng ở đâu, lượt chơi bắt đầu và chơi xong, link mời, thời gian tải, FPS, ping. Không có tên, tài
 khoản hay địa chỉ; mã của một người chỉ sống trong một ngày, nên người chơi hai ngày đếm là hai. Người rời đi khi trang còn đang
 tải thì không được đếm.
 
@@ -324,7 +324,7 @@ Ghi lại lúc phải đổi âm lượng, tiếng chói hoặc tiếng bị che
 
 ## Chơi thử giao hữu và xếp hạng của năm môn
 
-Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 32.
+Dùng hai tài khoản đã có thẻ sinh viên, một máy tính và một điện thoại cùng máy chủ giao thức 33.
 Thử từng môn với hai người ở khác phòng campus, sau đó quay về cùng phòng.
 
 1. Đến sân hoặc bàn. Bóng bàn chọn **Bạn bè 1v1**. Bida, cầu lông và bóng đá chọn **Mã, link, xếp hạng**.

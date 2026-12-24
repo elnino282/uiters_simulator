@@ -11,7 +11,8 @@ extends RefCounted
 ## took to download and start the game, 0 for an installed one (only on the first connection of an opened page), link: "match" or "room" when it was
 ## opened with a friend's link, asked / login / campus: seconds to the first login request (a saved session asks by itself), the login and the first room,
 ## from: steps of the first quest done before the visit, steps: {step number: seconds}, plays: {game: [started,
-## finished]}, first_play: seconds, room: people in the room at the end, fps: the client's median}.
+## finished]}, first_play: seconds, room: people in the room at the end, fps: the client's median, ping and ping95: the
+## median and 95th percentile of the client's pings (ms)}.
 ## A key is left out when it did not happen.
 
 const FOLDER := "measure"
@@ -22,6 +23,7 @@ const LINKS := ["match", "room"]
 const REPORT_MAX := 120
 const LOAD_MAX_MS := 600000
 const FPS_MAX := 240
+const PING_MAX_MS := 5000
 ## Reports a connection may send: a few at once, then one every ten seconds.
 const REPORT_RATE := 0.1
 const REPORT_BURST := 5.0
@@ -48,7 +50,7 @@ func opened(peer_id: int) -> void:
 		_visits[peer_id] = {"at": now, "day": DailyRules.day_of(now), "line": {"p": ""}}
 
 
-## What only the client knows (MeasureWiring): {load, link} on its first connection, {fps} once a minute.
+## What only the client knows (MeasureWiring): {load, link} on its first connection, {fps, ping, ping95} once a minute.
 func report(peer_id: int, kind: String, json: String) -> void:
 	if kind != NetLobby.MEASURE or not _visits.has(peer_id) or json.length() > REPORT_MAX or not _limit.allow(peer_id, float(clock.call())):
 		return
@@ -63,6 +65,9 @@ func report(peer_id: int, kind: String, json: String) -> void:
 		line.link = data.link
 	if _is_number(data.get("fps")):
 		line.fps = clampi(int(data.fps), 0, FPS_MAX)
+	for key: String in ["ping", "ping95"]:
+		if _is_number(data.get(key)):
+			line[key] = clampi(int(data[key]), 0, PING_MAX_MS)
 
 
 func login_asked(peer_id: int) -> void:

@@ -1,7 +1,7 @@
 class_name SettingsPage
 extends PanelContainer
 ## The menu's Cài đặt tab (G10, Figma 60:168, half scale). Âm thanh: Nhạc nền, Hiệu ứng, Đàn piano (the Music, SFX and
-## Piano buses). Hiển thị: Toàn màn hình. Điều khiển: the keys. Minigame: the piano's latency with Hiệu chỉnh. Tài
+## Piano buses). Hiển thị: Toàn màn hình, Hiện ping và FPS (NetStats, `net_stats_changed`). Điều khiển: the keys. Minigame: the piano's latency with Hiệu chỉnh. Tài
 ## khoản: the player's name, Đổi phòng (online only) and Đăng xuất, which asks once more (PD-088). Every change is
 ## kept on this device at once (LocalSettings; PD-048: settings are the only thing the client saves) and applied at
 ## once; a volume slider is kept when it is let go and when the page closes. Khôi phục mặc định puts the defaults back
@@ -26,6 +26,7 @@ signal account_deletion_requested
 signal switch_room_requested
 signal touch_mode_changed
 signal chat_settings_changed
+signal net_stats_changed
 ## The Discord card's buttons (DiscordLinkState.ACTION_*): Ngắt kết nối only after its second press.
 signal discord_action_requested(action: String)
 ## Tham gia: the community invite.
@@ -62,6 +63,8 @@ const VIBRATION := "vibration"
 
 ## LocalSettings key (SECTION) of the tips shown once each (TipWiring), on by default.
 const TIPS := "tips"
+## LocalSettings key (SECTION) of the ping and frame rate line (NetStats), off by default.
+const NET_STATS := "net_stats"
 
 var settings := LocalSettings.new()
 var _touch_enabled: bool = false
@@ -95,6 +98,8 @@ var _discord_view: Dictionary = {}
 @onready var _vibration_off: Button = %VibrationOff
 @onready var _tips_on: Button = %TipsOn
 @onready var _tips_off: Button = %TipsOff
+@onready var _stats_on: Button = %StatsOn
+@onready var _stats_off: Button = %StatsOff
 @onready var _logout: Button = %Logout
 @onready var _everywhere: Button = %LogoutEverywhere
 @onready var _switch_room: Button = %SwitchRoom
@@ -149,9 +154,12 @@ func _ready() -> void:
 	var tips_group := ButtonGroup.new()
 	_tips_on.button_group = tips_group
 	_tips_off.button_group = tips_group
+	var stats_group := ButtonGroup.new()
+	_stats_on.button_group = stats_group
+	_stats_off.button_group = stats_group
 	for toggle: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off, _text_normal,
 			_text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends, _football_reduced, _football_full,
-			_vibration_on, _vibration_off, _tips_on, _tips_off]:
+			_vibration_on, _vibration_off, _tips_on, _tips_off, _stats_on, _stats_off]:
 		toggle.toggled.connect(func(on: bool) -> void:
 			# A button group toggles two buttons: save once, for the one turned on (or a lone toggle).
 			if on or toggle.button_group == null:
@@ -196,14 +204,17 @@ func set_touch_enabled(on: bool) -> void:
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if on else ScrollContainer.SCROLL_MODE_DISABLED
 	(_columns.get_node("ScrollGap") as Control).visible = on
 	(_columns.get_node("Right/TipsRow") as BoxContainer).vertical = on
-	# The first four rows fit above the fold. The last four and the account actions fit at the bottom.
-	for path: String in ["Left/SoundTitle", "Left/DisplayTitle", "Right/TipsRow/KeysTitle", "Right/MinigameTitle"]:
+	(_columns.get_node("Left/StatsRow") as BoxContainer).vertical = on
+	# One row more than the right column with a mouse; on touch the headings of both columns line up.
+	(_columns.get_node("Left") as Control).add_theme_constant_override(&"separation", 2 if on else 1)
+	# The rows down to Hiện ping và FPS fit above the fold. The last four and the account actions fit at the bottom.
+	for path: String in ["Left/SoundTitle", "Left/StatsRow/DisplayTitle", "Right/TipsRow/KeysTitle", "Right/MinigameTitle"]:
 		TouchUi.apply_min_height(_columns.get_node(path) as Control, on, 30.0)
 	for slider: HSlider in _sliders.values():
 		TouchUi.apply_min_height(slider, on, 52.0)
 	for button: Button in [_fullscreen_on, _fullscreen_off, _touch_auto, _touch_on, _touch_off, _tips_on, _tips_off,
 			_text_normal, _text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends,
-			_football_reduced, _football_full, _vibration_on, _vibration_off, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
+			_football_reduced, _football_full, _vibration_on, _vibration_off, _stats_on, _stats_off, %Defaults, %Privacy, %Linked, %Calibrate, _switch_room, _logout]:
 		var upper_row := button in [_touch_auto, _touch_on, _touch_off, _tips_on, _tips_off]
 		TouchUi.apply_min_height(button, on, 52.0 if upper_row else 50.0)
 		button.mouse_filter = Control.MOUSE_FILTER_PASS if on else Control.MOUSE_FILTER_STOP
@@ -264,6 +275,8 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 	_vibration_off.set_pressed_no_signal(not vibrates(settings))
 	_tips_on.set_pressed_no_signal(shows_tips(settings))
 	_tips_off.set_pressed_no_signal(not shows_tips(settings))
+	_stats_on.set_pressed_no_signal(shows_net_stats(settings))
+	_stats_off.set_pressed_no_signal(not shows_net_stats(settings))
 	(%Offset as Label).text = OFFSET_FORMAT % settings.piano_offset_ms()
 	(%Account as Label).text = display_name
 	(%Status as Label).text = ""
@@ -271,6 +284,10 @@ func open(local: LocalSettings, display_name: String, online: bool = false, in_m
 
 static func shows_tips(from: LocalSettings) -> bool:
 	return bool(from.value(SECTION, TIPS, true))
+
+
+static func shows_net_stats(from: LocalSettings) -> bool:
+	return bool(from.value(SECTION, NET_STATS, false))
 
 
 func focus_default() -> void:
@@ -307,6 +324,7 @@ func save(changed: Button = null) -> void:
 		FOOTBALL_REDUCED: _football_reduced.button_pressed,
 		VIBRATION: _vibration_on.button_pressed,
 		TIPS: _tips_on.button_pressed,
+		NET_STATS: _stats_on.button_pressed,
 	})
 	if changed == null or changed in [_fullscreen_on, _fullscreen_off]:
 		apply_fullscreen(_fullscreen_on.button_pressed)
@@ -315,6 +333,8 @@ func save(changed: Button = null) -> void:
 	if changed == null or changed in [_text_normal, _text_large, _chat_bubbles, _chat_presence, _expressions_reduced, _expressions_friends]:
 		UiTextSize.large = _text_large.button_pressed
 		chat_settings_changed.emit()
+	if changed == null or changed in [_stats_on, _stats_off]:
+		net_stats_changed.emit()
 
 
 func restore_defaults() -> void:
@@ -323,7 +343,8 @@ func restore_defaults() -> void:
 	# Without signals a button group does not let go of the other button: set each one.
 	for pair: Array in [[_fullscreen_off, true], [_fullscreen_on, false], [_touch_auto, true], [_touch_on, false],
 			[_touch_off, false], [_text_normal, true], [_text_large, false], [_football_full, true], [_football_reduced, false],
-			[_vibration_on, true], [_vibration_off, false], [_tips_on, true], [_tips_off, false]]:
+			[_vibration_on, true], [_vibration_off, false], [_tips_on, true], [_tips_off, false],
+			[_stats_on, false], [_stats_off, true]]:
 		(pair[0] as Button).set_pressed_no_signal(pair[1])
 	_chat_bubbles.set_pressed_no_signal(true)
 	_chat_presence.set_pressed_no_signal(true)

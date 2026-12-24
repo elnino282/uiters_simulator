@@ -3,10 +3,10 @@ extends RefCounted
 ## Server → the two players only. The client runs the local player's movement, never decides goals.
 ## Include the player's buffers and recovery so replaying a tap after a correction has the same effect.
 
-static func encode(sim: FootballMatch, away: int, resume: int, events: Array) -> PackedByteArray:
+static func encode(sim: FootballMatch, away: int, resume: int, events: Array, ahead: Array[int]) -> PackedByteArray:
 	return var_to_bytes([sim.phase, sim.ticks_left, sim.kickoff_ticks, sim.goal_ticks, sim.score,
 			sim.ball, sim.velocity, sim.spin, sim.scorer, sim.own_goal, sim.goal_style, sim.last_kick_style,
-			_player(sim.players[0]), _player(sim.players[1]), away, resume, events])
+			_player(sim.players[0]), _player(sim.players[1]), away, resume, events, ahead])
 
 
 static func _player(p: FootballPlayer) -> Array:
@@ -15,7 +15,8 @@ static func _player(p: FootballPlayer) -> Array:
 			p.stomped, p.previous, p.jump_buffer, p.move, p.move_age]
 
 
-## Only called for the authority's NetMatch snapshots. Returns [away ticks left, resume ticks, contacts].
+## Only called for the authority's NetMatch snapshots. Returns [away ticks left, resume ticks, contacts,
+## each seat's ticks played on held keys since the mask acknowledged].
 static func apply(sim: FootballMatch, bytes: PackedByteArray) -> Array:
 	var data: Array = bytes_to_var(bytes)
 	sim.phase = data[0]

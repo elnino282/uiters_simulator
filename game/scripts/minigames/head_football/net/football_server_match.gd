@@ -2,12 +2,21 @@ class_name FootballServerMatch
 extends RefCounted
 ## The shared lobby has already checked the two accounts, court and readiness (PD-115).
 ## Only button masks cross from clients. Time, contacts, goals and the final statistics belong to the server.
+## Each seat's masks wait in a queue by sequence number and one is played per tick, as in basketball's ServerMatch; a
+## snapshot acknowledges the last one played. With none waiting the last keys are held for a moment (HOLD_TICKS), then
+## the player stands. Masks that come late with just the keys that were held for them are not played a second time
+## (`_ahead`); the snapshot says how many ticks were, so that the client replays what is really left.
 
 signal ended(result: Dictionary)
 signal cancelled
 
 const SNAPSHOT_EVERY := 3
 const HOLD_TICKS := 12
+## More masks than this waiting (a burst after a stall): the oldest are dropped, but no press in them.
+const QUEUE_LIMIT := 6
+## When so many ticks in a row always leave masks over, a repeated one is skipped: a stall does not delay the player for
+## the rest of the match.
+const DRAIN_TICKS := 60
 const REJOIN_TICKS := 1800
 const AWAY_BUDGET := 3600
 const RESUME_TICKS := 120
@@ -27,10 +36,20 @@ var _names: Array[String]
 var _looks: Array[String]
 var _court: String
 var _send: Callable
+## Per seat: the last mask played (its number and keys), the masks waiting as Vector2i(number, keys) and the newest
+## number taken in.
 var _ack := [0, 0] as Array[int]
 var _keys := [0, 0] as Array[int]
-var _pressed := [0, 0] as Array[int]
-var _last := [0, 0] as Array[int]
+var _queues: Array[Array] = [[], []]
+var _queued := [0, 0] as Array[int]
+## Action keys let go in a dropped mask: holding them again is a new press.
+var _released := [0, 0] as Array[int]
+## Ticks played on held keys that no mask has answered for yet.
+var _ahead := [0, 0] as Array[int]
+## Ticks without a mask, the fewest waiting lately, and how many may be skipped (DRAIN_TICKS).
+var _idle := [0, 0] as Array[int]
+var _low := [QUEUE_LIMIT, QUEUE_LIMIT] as Array[int]
+var _spare := [0, 0] as Array[int]
 var _away := [0, 0] as Array[int]
 var _used := [0, 0] as Array[int]
 var _events: Array = []
@@ -58,28 +77,73 @@ func _begin(seat: int, resumed: bool) -> void:
 			"names": _names, "looks": _looks, "resumed": resumed, "tick": _clock}, _snapshot()])
 
 
-## Sequence numbers acknowledge a player's inputs, never advance the clock. Keep quick taps across a burst.
+## Sequence numbers order a player's masks, never advance the clock. One already taken in is ignored.
 func input(peer: int, seq: int, view_tick: int, packed: PackedInt32Array) -> void:
 	var seat := _peers.find(peer)
 	if finished or seat < 0 or peer == 0 or packed.size() != 2 or packed[0] != round_id \
 			or packed[1] < 0 or packed[1] > BUTTONS or view_tick > _clock or view_tick < _clock - 120 \
-			or seq <= _ack[seat] or seq > _clock + 600:
+			or seq <= _queued[seat] or seq > _clock + 600:
 		return
-	_ack[seat] = seq
+	_queued[seat] = seq
 	if _peers.has(0) or resume_left > 0:
+		_ack[seat] = seq  # the match stands still: nothing to play it on
 		return
-	_last[seat] = _clock
-	_pressed[seat] |= packed[1] & ~_keys[seat] & ACTIONS
-	_keys[seat] = packed[1]
+	var queue := _queues[seat]
+	if queue.is_empty() and _ahead[seat] > 0:
+		if packed[1] == _keys[seat]:
+			_ahead[seat] -= 1
+			_ack[seat] = seq  # its tick has been played, with these keys
+			return
+		_ahead[seat] = 0
+	queue.append(Vector2i(seq, packed[1]))
+	while queue.size() > QUEUE_LIMIT:
+		_drop_oldest(seat)
 
 
+## Drops the oldest waiting mask; a key pressed in it is pressed in the next one instead.
+func _drop_oldest(seat: int) -> void:
+	var queue := _queues[seat]
+	var oldest: Vector2i = queue.pop_front()
+	_released[seat] |= _keys[seat] & ~oldest.y & ACTIONS
+	queue[0].y |= oldest.y & (~_keys[seat] | _released[seat]) & ACTIONS
+
+
+## The keys `seat` plays this tick: the next mask of its queue, or the last ones again when none has come.
 func _buttons(seat: int) -> int:
-	if _clock - _last[seat] > HOLD_TICKS:
-		_keys[seat] = 0
-	var mask := _keys[seat] | _pressed[seat]
-	sim.players[seat].previous &= ~_pressed[seat]
-	_pressed[seat] = 0
-	return mask
+	var queue := _queues[seat]
+	_low[seat] = mini(_low[seat], queue.size())
+	if _clock % DRAIN_TICKS == 0:
+		_spare[seat] = maxi(_low[seat] - 1, 0)
+		_low[seat] = QUEUE_LIMIT
+	if _spare[seat] > 0 and queue.size() > 1 and queue[0].y == queue[1].y:
+		queue.pop_front()
+		_spare[seat] -= 1
+	if queue.is_empty():
+		_idle[seat] += 1
+		if _idle[seat] > HOLD_TICKS:
+			return _keys[seat] & ACTIONS  # it stands, but lets go of nothing: a key held on is not a new press
+		_ahead[seat] += 1
+		return _keys[seat]
+	var next: Vector2i = queue.pop_front()
+	_idle[seat] = 0
+	_ahead[seat] = 0
+	_ack[seat] = next.x
+	_keys[seat] = next.y
+	sim.players[seat].previous &= ~_released[seat]
+	_released[seat] = 0
+	return next.y
+
+
+## Forgets what `seat` sent and has not been played: the match stands still, or somebody else's device takes over.
+func _clear_input(seat: int) -> void:
+	_queues[seat].clear()
+	_ack[seat] = _queued[seat]
+	_keys[seat] = 0
+	_released[seat] = 0
+	_ahead[seat] = 0
+	_idle[seat] = 0
+	_low[seat] = QUEUE_LIMIT
+	_spare[seat] = 0
 
 
 func tick() -> void:
@@ -132,7 +196,7 @@ func _snapshot() -> PackedByteArray:
 	var left := 0
 	if missing >= 0:
 		left = maxi(1, mini(REJOIN_TICKS - _away[missing], AWAY_BUDGET - _used[missing]))
-	return FootballSnapshot.encode(sim, left, resume_left, _events)
+	return FootballSnapshot.encode(sim, left, resume_left, _events, _ahead)
 
 
 func _broadcast() -> void:
@@ -148,8 +212,8 @@ func peer_left(peer: int) -> void:
 	if seat < 0 or finished:
 		return
 	_peers[seat] = 0
-	_keys.fill(0)
-	_pressed.fill(0)
+	for each in 2:
+		_clear_input(each)
 	resume_left = 0
 
 
@@ -160,7 +224,8 @@ func rejoin(peer: int, account: int) -> bool:
 		return false
 	_peers[seat] = peer
 	_away[seat] = 0
-	_ack[seat] = 0
+	_queued[seat] = 0
+	_clear_input(seat)
 	if not _peers.has(0):
 		resume_left = RESUME_TICKS
 	_begin(seat, true)

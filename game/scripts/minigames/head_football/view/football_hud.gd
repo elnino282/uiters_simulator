@@ -47,8 +47,12 @@ func setup(versus_art: VersusArt, versus_feel: VersusFeel, looks: Array[AvatarLo
 	_style_chip(%GreenChipBox, CHIP_COLOURS[1])
 
 
-## Shows the match now; `my_seat` is the player's seat. `supers`: whether this match has the one Siêu sút each.
-func show_match(sim: FootballMatch, my_seat: int, supers: bool = true, waiting: bool = false) -> void:
+## Shows the match now; `my_seat` is the player's seat. `supers`: whether this match has the one Siêu sút each. `chip`:
+## what the connection's chip says ("": none).
+func show_match(sim: FootballMatch, my_seat: int, supers: bool = true, waiting: bool = false, chip: String = "") -> void:
+	(%OnlineChip as Label).visible = not chip.is_empty()
+	(%OnlineChip as Label).text = chip
+	(%OnlineChip as Label).self_modulate = HIGHLIGHT if chip == VersusHud.STALLED else Color.WHITE
 	_my_seat = my_seat
 	_shows_super = supers
 	(%RedScore as Label).text = str(sim.score[0])

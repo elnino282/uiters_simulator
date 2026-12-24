@@ -71,6 +71,9 @@ const JOIN_BURST := 10.0
 ## screen asks for the letters and the friends list, and a request held back may get no answer, hence the burst.
 const QUERY_RATE := 2.0
 const QUERY_BURST := 20.0
+## Pings answered to a member in a room: a client sends one every NetClient.PING_SECONDS.
+const PING_RATE := 1.0
+const PING_BURST := 5.0
 ## Seconds where a player stood is held after its connection ended (_position_holds): longer than ConnectionWiring
 ## tries to pick the session up (RETRY_DELAYS, about two minutes).
 const POSITION_HOLD_SECONDS := 180.0
@@ -170,6 +173,8 @@ var _unplaced: Dictionary[int, bool] = {}
 var _arriving: Dictionary[int, bool] = {}
 ## Each member's distance budget (NetMovementRules.refill, SEC-M2), in pixels.
 var _move_budget: Dictionary[int, float] = {}
+## When each member was at the positions it reports, for the others to draw.
+var _stamps: Dictionary[int, PositionStamp] = {}
 ## Account → {campus, level, at, until: uptime}: where the player stood when its connection ended (`campus`: on the
 ## campus; `at` in `level` when it was in a shared level), POSITION_HOLD_SECONDS long, so that the session picked up
 ## again (NET-08) or taken over (NET-07) starts there and its first positions are placed near it.
@@ -197,6 +202,7 @@ var _login_refusals: Dictionary[int, int] = {}
 var _login_limit := RateLimit.new(LOGIN_RATE, LOGIN_BURST)
 var _join_limit := RateLimit.new(JOIN_RATE, JOIN_BURST)
 var _query_limit := RateLimit.new(QUERY_RATE, QUERY_BURST)
+var _ping_limit := RateLimit.new(PING_RATE, PING_BURST)
 
 
 func _ready() -> void:
@@ -366,6 +372,7 @@ func start() -> Error:
 	_start_discord()
 	_start_discord_feed()
 	_start_maintenance()
+	lobby.ping_received.connect(_on_ping)
 	content = ServerContent.new(accounts, classroom, daily)
 	if accounts.is_open():
 		content.load_published()
@@ -456,6 +463,11 @@ func may_query(peer_id: int) -> bool:
 	return _query_limit.allow(account if account != 0 else -peer_id, float(uptime.call()))
 
 
+func _on_ping(peer_id: int) -> void:
+	if not room_of(peer_id).is_empty() and _ping_limit.allow(peer_id, float(uptime.call())):
+		lobby.send_pong(peer_id)
+
+
 ## True when `seconds` have gone by since the last keepalive.
 static func keepalive_due(seconds: float) -> bool:
 	return seconds >= KEEPALIVE_SECONDS
@@ -508,6 +520,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	_connected_at.erase(peer_id)
 	_login_refusals.erase(peer_id)
 	_login_limit.forget(peer_id)
+	_ping_limit.forget(peer_id)
 	if not _taken_over.erase(peer_id):
 		_clean_up(peer_id)
 
@@ -838,6 +851,7 @@ func _on_room_ready(peer_id: int, code: String) -> void:
 	var held := _held_position(login.account_of(peer_id))
 	var node := room.spawn_player(peer_id, held.get("campus", SPAWN), _names[peer_id], login.avatar_of(peer_id))
 	_last_seen[peer_id] = RemotePlayer.now()
+	_stamps[peer_id] = PositionStamp.new()
 	_unplaced[peer_id] = true
 	for member in members(code):
 		if member == peer_id:
@@ -873,6 +887,7 @@ func _leave(peer_id: int, dropped: bool = false) -> void:
 	_unplaced.erase(peer_id)
 	_arriving.erase(peer_id)
 	_move_budget.erase(peer_id)
+	_stamps.erase(peer_id)
 	_campus_position.erase(peer_id)
 	piano.forget(peer_id)
 	match_hub.peer_left(peer_id, dropped)
@@ -961,7 +976,7 @@ func _on_bench_submitted(peer_id: int, id: String, request: int, code: String) -
 			return
 	node.bench_request = request
 	node.bench_id = id
-	node.net_position = at
+	_move(node, at)
 	room.answer_bench(peer_id, request, "")
 
 
@@ -969,7 +984,7 @@ func _on_bench_submitted(peer_id: int, id: String, request: int, code: String) -
 func _release_bench(node: RemotePlayer) -> void:
 	if node == null or not node.on_bench:
 		return
-	node.net_position += BenchPlaces.stand_offset(node.bench_id)
+	_move(node, node.net_position + BenchPlaces.stand_offset(node.bench_id))
 	node.bench_id = ""
 	node.bench_request = 0
 
@@ -989,10 +1004,10 @@ func _on_level_submitted(peer_id: int, level_id: StringName, code: String) -> vo
 	node.level_id = level_id
 	_arriving.erase(peer_id)
 	if level_id == &"":
-		node.net_position = _campus_position.get(peer_id, SPAWN)
+		_move(node, _campus_position.get(peer_id, SPAWN))
 		_arriving[peer_id] = true
 	elif shared_levels.is_shared(level_id):
-		node.net_position = shared_levels.entry(level_id)
+		_move(node, shared_levels.entry(level_id))
 		_arriving[peer_id] = true
 	_last_seen[peer_id] = RemotePlayer.now()
 	piano.member_arrived(peer_id)
@@ -1098,8 +1113,9 @@ func _on_look_changed(peer_id: int, avatar_json: String) -> void:
 
 
 ## A member's position: the first one on the campus (_unplaced) or in a shared level (_arriving) places it near where
-## it can stand (_first_anchors); every later one spends the member's distance budget (SEC-M2).
-func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
+## it can stand (_first_anchors); every later one spends the member's distance budget (SEC-M2), by the server's time.
+## `sent_at`, the member's own time, only goes into the stamp the others draw by.
+func _on_position_submitted(peer_id: int, where: Vector2, sent_at: float, code: String) -> void:
 	if room_of(peer_id) != code or not NetMovementRules.is_valid(where):
 		return
 	var node := lobby.room(code).player_node(peer_id)
@@ -1120,9 +1136,18 @@ func _on_position_submitted(peer_id: int, where: Vector2, code: String) -> void:
 		accepted = NetMovementRules.reach(node.net_position, where, budget)
 		budget -= node.net_position.distance_to(accepted)
 	_move_budget[peer_id] = maxf(budget, 0.0)
-	node.net_position = shared_levels.clamp_to(node.level_id, accepted) if node.away \
-			else NetMovementRules.clamp_to_campus(accepted)
+	node.place(shared_levels.clamp_to(node.level_id, accepted) if node.away else NetMovementRules.clamp_to_campus(accepted),
+			_stamp_of(peer_id).take(sent_at, at))
 	_last_seen[peer_id] = at
+
+
+func _stamp_of(peer_id: int) -> PositionStamp:
+	return _stamps.get_or_add(peer_id, PositionStamp.new())
+
+
+## The server puts a member somewhere itself.
+func _move(node: RemotePlayer, where: Vector2) -> void:
+	node.place(where, _stamp_of(node.peer_id).server_time(RemotePlayer.now()))
 
 
 ## Where a member's first position may be: where the server holds it (on the campus where it left the campus or stood
@@ -1155,7 +1180,7 @@ func _on_travel_reported(peer_id: int, kind: String, target: String) -> void:
 	var node := lobby.room(code).player_node(peer_id) if not code.is_empty() else null
 	if node == null or node.away or node.on_bench:
 		return
-	node.net_position = NetMovementRules.CAMPUS_ARRIVALS[StringName(target)]  # a first report still to come lands near it
+	_move(node, NetMovementRules.CAMPUS_ARRIVALS[StringName(target)])  # a first report still to come lands near it
 	_last_seen[peer_id] = RemotePlayer.now()
 
 

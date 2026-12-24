@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/invite_badge.tscn" id="p98_invite_badge"]
 [ext_resource type="PackedScene" path="res://scenes/ui/clap_card.tscn" id="p94_clap_card"]
 [ext_resource type="PackedScene" path="res://scenes/ui/key_hints.tscn" id="24_key_hints"]
+[ext_resource type="PackedScene" path="res://scenes/ui/net_stats.tscn" id="p33_net_stats"]
 [ext_resource type="PackedScene" path="res://scenes/ui/login_screen.tscn" id="25_login"]
 [ext_resource type="PackedScene" path="res://scenes/ui/character_screen.tscn" id="26_character"]
 [ext_resource type="Resource" path="res://data/items/item_freshman_cap.tres" id="27_item_cap"]
@@ -80,7 +81,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/scene_transition.tscn" id="p91_transition"]
 [ext_resource type="PackedScene" path="res://scenes/ui/gate_opening.tscn" id="px44_gate_opening"]
 
-[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "return_card", "news_view", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "minigame_backdrop", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "gate_opening", "bubble_arranger", "campus_audio")]
+[node name="Game" type="Node" node_paths=PackedStringArray("level_host", "gameplay", "net", "room_screen", "room_panel", "quest_hud", "toast", "chat_panel", "invite_card", "invite_badge", "return_card", "news_view", "clap_card", "key_hints", "touch_hud", "login_screen", "character_screen", "wardrobe_screen", "minigame_host", "minigame_backdrop", "game_menu", "clock_panel", "connection_screen", "ui_audio", "mini_card", "player_picker", "reward_dialog", "celebration", "scene_transition", "gate_opening", "bubble_arranger", "campus_audio", "net_stats")]
 script = ExtResource("1_shell")
 level_host = NodePath("LevelHost")
 gameplay = NodePath("Gameplay")
@@ -97,6 +98,7 @@ news_view = NodePath("HUD/NewsView")
 invite_badge = NodePath("HUD/InviteBadge")
 clap_card = NodePath("HUD/ClapCard")
 key_hints = NodePath("HUD/KeyHints")
+net_stats = NodePath("HUD/NetStats")
 touch_hud = NodePath("HUD/CampusTouchHud")
 login_screen = NodePath("HUD/LoginScreen")
 character_screen = NodePath("HUD/CharacterScreen")
@@ -206,6 +208,8 @@ metadata/note = "Vỗ tay for someone who just finished a song at the piano (PD-
 metadata/note = "The mini student card over another player (G12c, Figma 27): PlayerCardWiring shows it when the PlayerPicker picks a member."
 
 [node name="KeyHints" parent="HUD" instance=ExtResource("24_key_hints")]
+
+[node name="NetStats" parent="HUD" instance=ExtResource("p33_net_stats")]
 
 [node name="CampusTouchHud" parent="HUD" instance=ExtResource("36_touch_hud")]
 visible = false

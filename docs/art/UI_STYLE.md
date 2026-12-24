@@ -465,6 +465,8 @@ Số đo là một nửa frame Figma. Khung gỗ là biến thể theme `OnlineP
   gửi hoặc chưa gửi nằm cuối log, tin riêng ghi kèm "(Riêng) Tới <tên>". Khung thu gọn chỉ hiện tin phòng. Bạn ngoại
   tuyến thì dòng `OnlineMeta` trên ô nhập ghi "Lan đang ngoại tuyến, chưa gửi được". Không dùng xanh dương (mục 1; xanh UIT chỉ cho thẻ sinh viên) và không dùng `#c46c56` cho chữ
   (2.98:1, mục 8).
+- **Dòng ping và FPS** (Esc → Cài đặt › Hiển thị, mặc định tắt; `net_stats.tscn`): `HudChip` giữa mép dưới, cách mép
+  8 px, "Ping 45 ms · 60 FPS" (ngoại tuyến chỉ có FPS), không nhận chạm, ẩn khi mở menu, hội thoại hoặc minigame.
 - **Cài đặt chat** (Esc → Cài đặt, mục Hiển thị): "Cỡ chữ" Thường/Lớn (log cỡ 10 hoặc 13; 2 dòng xem trước cao
   theo), hàng "Hiện trong chat" với hai nút bật/tắt "Bong bóng" (bong bóng trên đầu) và "Vào/rời phòng" (các dòng "X đã vào
   phòng"); mặc định Thường, cả hai bật. Hàng "Biểu cảm", tách khỏi bong bóng: "Giảm" (không hiện vỗ tay và thẻ mời vỗ tay) và

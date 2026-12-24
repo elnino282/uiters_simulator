@@ -241,12 +241,28 @@ put the player back in it. Local runs: [NETWORK_DEV.md](NETWORK_DEV.md).
   (`MultiplayerSpawner`), the position, level, chat and piano RPCs, and the children `Match` (`NetMatch`, basketball),
   `Football`, `Badminton` and `Pool` (each sport has its own `NetMatch`)
   and `Classroom` (`NetClassroom`). A client holds only the room it joined.
-- `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_position`, `display_name`, `avatar_json`, `title`, `year` and
+- `RemotePlayer` (`scenes/net/remote_player.tscn`): `net_stamp`, `net_position`, `display_name`, `avatar_json`, `title`, `year` and
   `level_id`, replicated only to members of its room and only when they change (`net_position` too, at most every
   0.05 s: NET-11, protocol 21; the client sends its position only when it moved more than 0.5 px, and once a second
-  while it stands). Clients draw it `INTERP_DELAY` (0.15 s) behind, interpolated; a repeated position is not stored,
-  and past the newest snapshot it stays there (no run-on: a player who stops sends nothing more); it stands (walk
-  cycle off) only after 0.15 s without a move (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
+  while it stands). A repeated position is not stored, and past the newest snapshot the player stays there (no run-on:
+  a player who stops sends nothing more); it stands (walk cycle off) only after 0.15 s without a move
+  (`RemotePlayer.WalkHold`, also used by `PlayerProxy`).
+- **When a position was reached** (protocol 33). The client sends its own clock's time with each position. The server's
+  `PositionStamp` (one per member) turns it into server time with an offset fixed at the first position, so the member's
+  spacing survives a burst; a time that is not finite, not later than the last or over 1 s off (`MAX_SKEW`) is replaced
+  by the server's, and so are the server's own moves. `RemotePlayer.place()` sets `net_stamp` with `net_position`, only
+  when the position changes, and both are replicated in one message. `NetMovementRules` never sees the client's time.
+- **Ping.** In a room `NetClient` sends `NetLobby._ping` every 2 s, one at a time, and the server answers `_pong` (only
+  members of a room, `PING_RATE`). `ping_ms` and `pinged` time the way there and back with the wait for a frame at both
+  ends; an answer that waited for a stopped game loop (a hidden tab) is not counted. `NetStats` in the shell's HUD shows
+  it with the frame rate when Cài đặt → "Hiện ping và FPS" (`SettingsPage.NET_STATS`, off by default) is on and the
+  place is free (`ShellHudWiring.refresh`); it takes no touch. `MeasureWiring` reports it (PD-122).
+- **How late it is drawn.** `RemotePlayer.Playout` keeps the last 100 differences between arrival and stamp: the smallest
+  is the clock offset, and the 95th percentile above it plus 0.05 s is the wait, from 0.075 to 0.25 s (0.15 s until 20
+  have come). The wait changes by at most 0.12 s per second up and 0.03 down, at once while the player stands.
+  `render_time()` is a function of time, not of `_process`, because the campus is parked while an interior is active
+  (PD-049); `PlayerProxy` draws by it too. `tests/support/walk_link_print.gd` prints uneven frames and visible delay
+  over seeded links.
 
 The wire nodes hold no rules: server-side signals go to `NetServer` and its helpers, client-side signals are relayed
 by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `progress_received`, …).
@@ -272,7 +288,7 @@ by `NetClient` as typed signals (`logged_in`, `room_joined`, `chat_received`, `p
 | `ServerAdmin` | the admin page's API (PD-125): login, sessions, requests, the audit; off without `--admin-port` and its environment |
 | `ServerClassroom` | One authoritative `ClassSession` per room, ticked on physics frames. Holds a dropped seat for up to 30 seconds during play (PD-111). |
 | `ServerMaintenance` | the deploy's notice (OPS-03): reads `maintenance.json` beside the database every 5 s, tells each logged-in player once over the announcement channel and pauses `ServerMatchHub` and `ServerClassroom` (no new match or lesson); writes `status.json` (online, matches, lessons) for `deploy/remote/activate.sh` and `status.sh` ([DEPLOYMENT.md](DEPLOYMENT.md) §3) |
-| `ServerMeasure` | anonymous measurements (PD-122): one JSON line per visit, written when it ends to `measure/<day>.jsonl` beside the database: seconds to the login, the campus, each step of the first quest and the first game, games started and finished, loading time and median FPS (told by `MeasureWiring` as the `measure` kind of `report_quest_event`). No account, name or address; a person's random ID lasts one day and lives in memory only; files go after 90 days. Read by `tools/playtest_report.py` |
+| `ServerMeasure` | anonymous measurements (PD-122): one JSON line per visit, written when it ends to `measure/<day>.jsonl` beside the database: seconds to the login, the campus, each step of the first quest and the first game, games started and finished, loading time, median FPS, and median and 95th percentile of the ping (told by `MeasureWiring` as the `measure` kind of `report_quest_event`). No account, name or address; a person's random ID lasts one day and lives in memory only; files go after 90 days. Read by `tools/playtest_report.py` |
 | `ServerDrl` | the ĐRL ledger, milestones and graduation (PD-075, PD-076) |
 | `ServerFriends` | the only writer of friendships (PD-058); a sender that takes its request back waits `FriendRules.WITHDRAW_COOLDOWN` (120 s) before asking the same player again (SEC-L4) |
 | `ServerMeets` | meeting invitations and their states (PD-085, PD-098) |
@@ -547,9 +563,15 @@ private rooms, ranked play and the Elo board. See [NETWORK_DEV.md](NETWORK_DEV.m
 
 **Head football (PD-115, PD-123).** `ServerCourtPair` runs `FootballServerMatch` on the server at 60 Hz. The player's
 `NetRoom/Football` channel carries a sequence number, the last server tick seen and a packed pair of round ID and
-button mask. The server rejects stale input and expires held keys after 12 ticks. `FootballSnapshot` sends state
+button mask. The server queues each seat's masks by sequence number and plays one per tick; a snapshot acknowledges
+the last one **played**. With none waiting it holds the last keys for 12 ticks (`HOLD_TICKS`), then the player stands.
+Masks that come late with just the keys held for them are not played twice; the snapshot carries how many ticks were
+held, so the client replays only what is left. A burst longer than `QUEUE_LIMIT` (6) drops the oldest masks but keeps
+their presses, and a queue that never empties is shortened every `DRAIN_TICKS`. `FootballSnapshot` sends state
 and contact events every three ticks to the two seats. `FootballMatchClient` predicts its own player, replays up to
-12 unacknowledged masks and interpolates the opponent and ball. Only the server decides goals, time and results.
+30 unacknowledged masks and interpolates the opponent and ball. A correction of the own player moves `sim` at once;
+`own_offset` keeps the drawing where it was and fades (draw only, as in badminton). The `%OnlineChip` shows
+`delay_ms()` or "Mạng nghẽn", measured as in basketball. Only the server decides goals, time and results.
 A dropped seat freezes the match for up to 30 seconds per drop and 60 seconds total per player. Resuming takes two
 seconds. `FootballStats` counts the same moves and contacts for server matches and local matches against the computer.
 

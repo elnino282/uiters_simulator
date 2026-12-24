@@ -86,6 +86,10 @@ func _play() -> void:
 	check(right.get_node("%TouchHud").visible and not left.get_node("%TouchHud").visible, "One touch and one keyboard")
 	var match_server := table.pair.simulation as FootballServerMatch
 	check(await _wait(func() -> bool: return right.sim.phase == FootballMatch.Phase.LIVE), "Kickoff")
+	var chip := left.hud.get_node("%OnlineChip") as Label
+	check(await _wait(func() -> bool: return left.client.delay_ms() >= 0), "The delay is measured")
+	await ticks(1)
+	check(chip.visible and chip.text == VersusHud.DELAY_FORMAT % left.client.delay_ms(), "The chip says the delay (%s)" % chip.text)
 	left.pause()
 	check((left._pause.get_node("%OnlineNote") as Control).visible, "Pause explains play continues")
 	var remaining := match_server.sim.ticks_left

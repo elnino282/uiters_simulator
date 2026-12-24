@@ -200,6 +200,34 @@ func _placed(server: NetServer, peer_id: int) -> bool:
 		return node != null and not (server._arriving if node.away else server._unplaced).has(peer_id))
 
 
+func _test_fake_times(server: NetServer, net: NetClient, node: RemotePlayer) -> void:
+	net.set_process(false)  # only the positions below
+	await ticks(20)
+	var peer_id := node.peer_id
+	var began := RemotePlayer.now()
+	var start := node.net_position
+	var stamp := node.net_stamp
+	var ordered := true
+	var near := true
+	var sent := 0
+	for fake: float in [NAN, INF, -INF, 1e300, -1e300, began + 3600.0, began - 3600.0, 0.0, began + 7200.0, began]:
+		sent += 1
+		net.room.send_position(start + Vector2(0, 400.0 * sent), fake)
+		var before := node.net_position
+		check(await NetTestSupport.wait_until(self, func() -> bool: return node.net_position != before), "The position sent with time %s is taken" % fake)
+		ordered = ordered and node.net_stamp > stamp and is_finite(node.net_stamp)
+		stamp = node.net_stamp
+		near = near and absf(stamp - RemotePlayer.now()) <= PositionStamp.MAX_SKEW + 0.1
+	check(ordered, "Every stamp is a number later than the last one")
+	check(near, "and near the server's clock")
+	var spent := RemotePlayer.now() - began
+	check(node.net_position.distance_to(start) <= NetMovementRules.MAX_BUDGET + spent * NetMovementRules.MAX_SPEED * NetMovementRules.TOLERANCE + 1.0,
+			"Made-up times move A %.0f px in %.2f s: the server's clock limits the speed" % [node.net_position.distance_to(start), spent])
+	check(server._stamps.has(peer_id), "The member's stamps are kept while it is here")
+	(net.player as Node2D).position = node.net_position
+	net.set_process(true)
+
+
 func _test_movement_online() -> void:
 	var server := NetTestSupport.start_server(self)
 	var clients: Array = []
@@ -220,13 +248,16 @@ func _test_movement_online() -> void:
 	(joined[0].player as Node2D).position = start
 	var began := RemotePlayer.now()
 	for index in 1200:
-		net_a.room.send_position(start + Vector2(2.0 * (index + 1), 0))
+		net_a.room.send_position(start + Vector2(2.0 * (index + 1), 0), RemotePlayer.now())
 	await NetTestSupport.wait_until(self, func() -> bool: return node_a.net_position.x > start.x)
 	await ticks(10)
 	var spent := RemotePlayer.now() - began
 	var moved := node_a.net_position.distance_to(start)
 	check(moved <= NetMovementRules.MAX_BUDGET + spent * NetMovementRules.MAX_SPEED * NetMovementRules.TOLERANCE + 1.0,
 			"1 200 reports at once move A %.0f px in %.2f s: walking speed, not 2 400 px" % [moved, spent])
+
+	# The time sent with a position is a hint for drawing: a made-up one buys no distance and never reaches the others.
+	await _test_fake_times(server, net_a, node_a)
 
 	# A session picked up again (NET-08) starts where its player stood, and its first report there is taken.
 	var spot := spawn + Vector2(600, -900)  # inside the campus frame (x up to 848)
