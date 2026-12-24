@@ -406,6 +406,29 @@ func _test_first_address() -> void:
 	check(await NetTestSupport.wait_until(self, func() -> bool: return splash.server_seen), "The other way round one opens too")
 	check(not NetConfig.own_address_first, "The second one, and the game goes by it")
 	_unmount(splash)
+	# Frames that stop, as in a tab in the background: the probes of before tell nothing.
+	var silent := TCPServer.new()
+	silent.listen(0, "127.0.0.1")
+	var silent_url := "ws://127.0.0.1:%d" % silent.get_local_port()
+	ProjectSettings.set_setting(NetConfig.FAST_SETTING, silent_url)
+	ProjectSettings.set_setting(NetConfig.FAST_OF_SETTING, own)
+	splash = await _mount({"probe_url": silent_url})
+	check(splash._probe_tries == 1 and not splash.server_seen, "Without an answer and without a stall the probe goes on")
+	splash.probe_url = own
+	splash._polled_at_ms -= BootSplash.PROBE_STALL_MS * 4
+	check(await NetTestSupport.wait_until(self, func() -> bool: return splash.server_seen), "After a stall it starts again")
+	check(NetConfig.own_address_first and splash._probe_tries == 2, "And finds the address that opens")
+	splash._polled_at_ms -= BootSplash.PROBE_STALL_MS * 4
+	await ticks(2)
+	check(splash._probe_tries == 2, "A stall after the answer changes nothing")
+	_unmount(splash)
+	splash = await _mount({"probe_url": silent_url})
+	for i in BootSplash.PROBE_TRIES + 2:
+		splash._polled_at_ms -= BootSplash.PROBE_STALL_MS * 4
+		await ticks(1)
+	check(splash._probe_tries == BootSplash.PROBE_TRIES, "It does not start again for ever")
+	_unmount(splash)
+	silent.stop()
 	NetTestSupport.cleanup(server, [client])
 	NetConfig.own_address_first = false
 	ProjectSettings.set_setting(NetConfig.FAST_SETTING, kept[0])
