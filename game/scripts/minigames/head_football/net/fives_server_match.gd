@@ -1,0 +1,29 @@
+class_name FivesServerMatch
+extends RefCounted
+## Room-local football. The shared table owns identities and court access.
+const GRACE := 30 * 60
+const INTERVAL := 3
+
+var game := FivesMatch.new()
+var round_id := 0
+var clock := 0
+var peers: Array[int]
+var names: Array[String]
+var _send: Callable
+
+
+func _init(sender: Callable, members: Array[int], players: Array[String]) -> void:
+	_send = sender
+	peers = members
+	names = players
+
+
+func start(id: int) -> void:
+	round_id = id
+	for seat in FivesRules.SEATS:
+		_begin(seat, false)
+
+
+func _begin(seat: int, resumed: bool) -> void:
+	_send.call(peers[seat], &"started", [{"mode": FivesRules.MODE, "seat": seat, "names": names,
+			"round_id": round_id, "tick": clock, "resumed": resumed}, FivesSnapshot.pack(game)])
