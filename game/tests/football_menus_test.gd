@@ -72,6 +72,20 @@ func _test_mode_menu() -> void:
 	check(shot.size() == 1 and lessons.is_empty(), "Thử một cú sút is chosen by a click, and is not Học chơi")
 	await _click(menu.get_node("%Tutorial"))
 	check(shot.size() == 1 and lessons.size() == 1, "Học chơi still opens the lessons")
+	menu.set_touch_enabled(true)
+	menu.show_levels(null, "football")
+	await ticks(2)
+	for path: String in ["%Easy", "%Normal", "%Hard", "%Npc1v1", "%Friend1v1", "%Matches",
+			"%FivesEasy", "%FivesNormal", "%FivesHard", "%Solo", "%Coop", "%Fives", "%FirstShot", "%Tutorial"]:
+		var target := menu.get_node(path) as Control
+		check(target.size.x >= 44 and target.size.y >= 44, path + " is finger sized")
+	for level_id: StringName in MatchEntry.LEVELS:
+		await _click(menu.get_node(FootballModeMenu.CPU_BUTTONS[level_id]))
+		check_eq(menu.level(), &"easy", "Head football level is independent")
+		check_eq(menu.fives_level, level_id, "Selected team difficulty")
+		await _click(menu.get_node("%Coop"))
+		check_eq(chosen.back(), [FivesRules.COOP.find_key(level_id)], "Pair choice includes the level")
+	_check_screen(menu, {"%CpuHint": FootballModeMenu.CPU_LINES[&"hard"]}, "Sân 5 on touch")
 	await _close(menu)
 
 

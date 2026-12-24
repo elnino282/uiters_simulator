@@ -47,7 +47,7 @@ offset_left = 12.0
 offset_top = 56.0
 offset_right = 628.0
 offset_bottom = 352.0
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Npc1v1Card" parent="Cards"]
 size_flags_vertical = 3
@@ -171,6 +171,9 @@ layout_mode = 2
 theme_type_variation = &"OnlineButton"
 text = "2v2 · 4 người"
 disabled = true
+
+[node name="Text" parent="Cards/Friend1v1Card/Row"]
+size_flags_vertical = 4
 
 [node name="Title" parent="Cards/Friend1v1Card/Row/Text"]
 text = "Chơi cùng bạn"
