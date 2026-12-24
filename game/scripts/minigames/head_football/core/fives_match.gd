@@ -16,6 +16,7 @@ var last_kicker := -1
 var release_ticks := 0
 var receiver := -1
 var passer := -1
+var last_goal := -1
 var ticks_left := DURATION
 var countdown := COUNTDOWN
 
@@ -129,3 +130,23 @@ func _separate() -> void:
 			var push := normal * (15.0 - offset.length()) * 0.5
 			positions[i] = R.in_play(positions[i] + push)
 			positions[j] = R.in_play(positions[j] - push)
+
+
+func _roll() -> void:
+	var start := ball
+	ball += velocity / 60.0
+	velocity = velocity.move_toward(Vector2.ZERO, 1.5)
+	if ball.x < 0 or ball.x > R.SIZE.x:
+		var side := 0 if ball.x < 0 else 1
+		var line := R.SIZE.x * side
+		var crossing := lerpf(start.y, ball.y, (line - start.x) / (ball.x - start.x))
+		if absf(crossing - R.MID.y) < R.MOUTH - 3:
+			last_goal = 1 - side
+			score[last_goal] += 1
+			kickoff(side)
+			return
+		velocity.x *= -0.72
+		ball.x = line * 2 - ball.x
+	if ball.y < 0 or ball.y > R.SIZE.y:
+		ball.y = -ball.y if ball.y < 0 else R.SIZE.y * 2 - ball.y
+		velocity.y *= -0.72
