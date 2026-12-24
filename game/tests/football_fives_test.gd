@@ -4,6 +4,7 @@ const R = FivesRules
 
 
 func run_tests() -> void:
+	_seats()
 	_directions()
 	_pitch()
 	_squads()
@@ -36,3 +37,21 @@ func _directions() -> void:
 	check_eq(R.direction(R.Key.LEFT | R.Key.RIGHT), Vector2.ZERO, "Opposites cancel")
 	check(is_equal_approx(R.direction(R.Key.UP | R.Key.RIGHT).length(), 1.0), "Diagonal has unit speed")
 	check_eq(R.direction(R.PRESSES), Vector2.ZERO, "Actions do not steer")
+
+
+func _seats() -> void:
+	var game := FivesMatch.new()
+	check_eq(game.owner, 3, "Red starts")
+	game.switch_player(0)
+	check_eq(game.controlled[0], 3, "Carrier keeps control")
+	game.switch_player(1)
+	check(game.controlled[1] in [1, 2], "Partner can take a defender")
+	game.receive(4, 0)
+	check_eq(game.controlled[0], 4, "Passer follows an unoccupied receiver")
+	game.receive(4, 1)
+	check_eq(game.controlled[0], 4, "Cannot take partner's receiver")
+	game.receive(5)
+	check(5 not in game.controlled, "Keeper stays automatic")
+	game.kickoff(1)
+	check_eq(game.controlled, [3, 4, 8, 9], "Kickoff restores the shape")
+	check_eq(game.owner, 8, "White restart")
