@@ -4,6 +4,7 @@ const R = FivesRules
 
 
 func run_tests() -> void:
+	_directions()
 	_pitch()
 	_squads()
 
@@ -29,3 +30,9 @@ func _pitch() -> void:
 		check_eq(R.home(i + 5), R.oriented(left, 1), "Opposite sides line up")
 		check_eq(R.in_play(left), left, "Starting spot in bounds")
 	check_eq(R.in_play(Vector2(-10, 500)), Vector2(6, 238), "Keep feet on the pitch")
+
+
+func _directions() -> void:
+	check_eq(R.direction(R.Key.LEFT | R.Key.RIGHT), Vector2.ZERO, "Opposites cancel")
+	check(is_equal_approx(R.direction(R.Key.UP | R.Key.RIGHT).length(), 1.0), "Diagonal has unit speed")
+	check_eq(R.direction(R.PRESSES), Vector2.ZERO, "Actions do not steer")
