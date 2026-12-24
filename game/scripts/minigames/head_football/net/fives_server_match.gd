@@ -86,3 +86,9 @@ func finish(reason: String) -> void:
 		if peers[seat] != 0:
 			_send.call(peers[seat], &"ended", [{"mode": FivesRules.MODE, "round_id": round_id,
 					"score": game.score, "winner": game.winner(), "reason": reason, "my_team": seat >> 1}])
+
+
+func lobby(ready: Array[bool], seconds: int) -> void:
+	for seat in peers.size():
+		_send.call(peers[seat], &"lobby", [{"mode": FivesRules.MODE, "seat": seat, "names": names,
+				"ready": ready, "seconds": seconds}])

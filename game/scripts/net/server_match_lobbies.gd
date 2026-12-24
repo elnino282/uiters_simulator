@@ -327,6 +327,9 @@ func _remember(t: Table) -> void:
 
 ## `back`: the peer that got its held seat back, whose client opens the lobby page for it.
 func _lobby(t: Table, back: int = 0) -> void:
+	if t.fives != null:
+		t.fives.lobby(t.ready, t.expires - int(clock.call()))
+		return
 	for seat in t.peers.size():
 		channel.deliver(t.peers[seat], &"lobby", {"game": t.game, "local": t.local, "rated": t.ranked,
 				"seat": seat, "code": t.code, "court": t.court,
