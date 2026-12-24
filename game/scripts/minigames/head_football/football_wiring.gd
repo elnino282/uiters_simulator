@@ -237,6 +237,8 @@ func _on_room_joined(_code: String) -> void:
 	_wire = _net.room.football
 	_refresh_online()
 	if not _wire.started.is_connected(_on_started):
+		_wire.lobby_received.connect(_team_lobby)
+		_wire.refused.connect(_team_refused)
 		_wire.started.connect(_on_started)
 		_wire.snapshot_received.connect(_snapshot)
 		_wire.ended.connect(_ended)
@@ -353,3 +355,13 @@ func _open_fives() -> void:
 			_wire.leave()
 		_show_modes())
 	_wire.open(court_id, FivesRules.MODE)
+
+
+func _team_lobby(state: Dictionary) -> void:
+	if screen is FivesLobby and state.get("mode", "") == FivesRules.MODE:
+		(screen as FivesLobby).show_seats(state)
+
+
+func _team_refused(reason: int) -> void:
+	if screen is FivesLobby:
+		(screen as FivesLobby).refused(reason)
